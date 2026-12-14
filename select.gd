@@ -32,6 +32,7 @@ const RIGHT:=Rect2(1023,448,211,56)
 const BADGES:=Rect2(810,516,424,60)
 const WATCH:=Rect2(812,603,167,73)
 const RACE:=Rect2(992,603,241,73)
+const STUDIO:=Rect2(856,223,111,34)
 const HELP:=Rect2(810,23,166,41)
 var _park:=0
 var _driver:=0
@@ -185,6 +186,7 @@ func _at(p:Vector2)->String:
 		return ""
 	if OVERVIEW.has_point(p):return "index"
 	if HELP.has_point(p):return "guide"
+	if STUDIO.has_point(p) or Rect2(989,65,245,205).has_point(p):return "studio"
 	if RACE.has_point(p):return "race"
 	if WATCH.has_point(p):return "watch"
 	if LEFT.has_point(p):return "time"
@@ -211,6 +213,13 @@ func _activate(label:String)->void:
 		_focus=_park
 		_atlas=not _atlas
 		_hover=""
+	elif label=="studio":
+		var room:=preload("res://model_studio.gd").new()
+		_hover=""
+		hide()
+		get_parent().add_child(room)
+		room.closed.connect(_return_from_studio,CONNECT_ONE_SHOT)
+		room.open(_driver)
 	elif label=="guide":
 		_help=not _help
 	elif label=="race" or label=="watch":
@@ -233,6 +242,12 @@ func _activate(label:String)->void:
 		if id!=_driver:
 			_driver=id
 			_kart_age=0.
+	queue_redraw()
+
+func _return_from_studio(id:int)->void:
+	_driver=id
+	_kart_age=0.
+	show()
 	queue_redraw()
 
 func _input(event:InputEvent)->void:
@@ -261,6 +276,7 @@ func _input(event:InputEvent)->void:
 					get_viewport().set_input_as_handled()
 					get_tree().quit()
 					return
+			KEY_Z:label="studio"
 			KEY_C:label="index"
 			KEY_P:label="powerlist"
 			KEY_F1,KEY_SLASH,KEY_QUESTION:label="guide"
@@ -289,6 +305,7 @@ func _input(event:InputEvent)->void:
 			JOY_BUTTON_Y:label="watch"
 			JOY_BUTTON_START:label="guide"
 			JOY_BUTTON_LEFT_STICK:label="powerlist"
+			JOY_BUTTON_RIGHT_STICK:label="studio"
 			JOY_BUTTON_BACK:label="index"
 			JOY_BUTTON_B:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else ""))
 	else:return
@@ -473,9 +490,9 @@ func _driver_panel()->void:
 	_round(Vector2(831,240),16.,Color(Cast.TINTS[_driver][0]))
 	_round(Vector2(831,240),14.,PAPER)
 	_ink(NUMBERS[_driver],831,247,18,INK,true,1)
-	for i in 3:
-		var p:=Vector2(856.-i*2.,233.+i*6.)
-		draw_colored_polygon(PackedVector2Array([p,p+Vector2(65-i*16,1),p+Vector2(-1,4)]),[AMBER,APRICOT,ORANGE][i])
+	_box(STUDIO,AMBER if _hover=="studio" else INK,17,AMBER,1)
+	_ink("Studio",867,246,18,INK if _hover=="studio" else PAPER,true)
+	_cap("RS" if _pad else "Z",949,240,24.,_hover=="studio")
 	if _karts[_driver]:
 		var x:=1110.+pop*27.
 		var y:=141.-sin(pop*PI)*10.+sin(_clock*2.)*1.25

@@ -117,9 +117,10 @@ void fragment(){
 	tint*=mix(.84,1.,smoothstep(.01,.68,wood.y));
 	vec3 base=pow(clamp(tint,vec3(.01),vec3(1.)),vec3(2.2));
 	ALBEDO=base;
-	BACKLIGHT=base*foliage*(.22+.66*tip+.17*bloom)*vec3(1.16,1.,.81);
-	SPECULAR=.14+.13*tip;
-	ROUGHNESS=.93-.20*tip;
+	BACKLIGHT=base*foliage*(.22+.66*tip+.17*bloom)*(1.-.53*smoothstep(22.,123.,length(VERTEX)))*vec3(1.16,1.,.81);
+	float far_needles=smoothstep(18.,102.,length(VERTEX));
+	SPECULAR=(.14+.083*tip)*(1.-.86*far_needles);
+	ROUGHNESS=.93-.20*tip*(1.-far_needles);
 	EMISSION=base*(vec3(.026,.037,.055)+tip*.044+bloom*.061)+vec3(.013,.018,.022)*side*(.21+.55*high)*(.57+.63*foliage);
 }
 """
@@ -128,6 +129,15 @@ void fragment(){
 
 
 func _mesh()->ArrayMesh:
+	# Blades can grow on either side of a tilted stem. Align each triangle
+	# with its authored normals once, before all the instances share it.
+	for i in range(0,_ix.size(),3):
+		var a:=_ix[i]
+		var b:=_ix[i+1]
+		var c:=_ix[i+2]
+		if (_v[c]-_v[a]).cross(_v[b]-_v[a]).dot(_n[a]+_n[b]+_n[c])<0.:
+			_ix[i+1]=c
+			_ix[i+2]=b
 	var data:=[]
 	data.resize(Mesh.ARRAY_MAX)
 	data[Mesh.ARRAY_VERTEX]=_v
@@ -183,6 +193,7 @@ func _piece(a:Vector3,b:Vector3,ra:float,rb:float,col:Color,count:int,kind:=.12)
 # so that the bark follows the curve instead of pinching at every bend.
 func _branch(path:Array,radii:Array,count:int,col:Color)->void:
 	var frame:=Basis.IDENTITY
+	var start:=_v.size()
 	for j in path.size():
 		var previous:Vector3=path[maxi(j-1,0)]
 		var current:Vector3=path[j]
@@ -197,6 +208,36 @@ func _branch(path:Array,radii:Array,count:int,col:Color)->void:
 			var ridge:=.074*sin(angle*5.+j*.32)+_r(-.055,.061)
 			_vert(current+n*radius*(1.+ridge),n,col,_r(.81,1.077)+ridge,_r(.06,.22))
 		if j>0:_join(count)
+	if count>=9 or (count==7 and path.size()==3):
+		_ridges(start,count,path,radii,col)
+
+
+# Pull narrow flaking plates from the actual trunk rings so bark follows
+# the bent wood. Deep splits fade out along the younger, sunlit wood.
+func _ridges(start:int,count:int,path:Array,radii:Array,col:Color)->void:
+	for k in count:
+		var phase:=k*PHI+count*.73
+		var first:=1 if count==10 else 0
+		var length:=path.size()-1
+		var shade:=col.lerp(Color("b7a189"),.31+.21*sin(phase))
+		for j in range(first,length):
+			var ring:=start+j*count
+			var a:=ring+k
+			var b:=ring+(k+1)%count
+			var normal:=(_n[a]+_n[b]).normalized()
+			var spine:=_v[a].lerp(_v[b],.47+.14*cos(phase+.94*j))
+			var width:=.42-.087*sin(phase+j)
+			var h:float=radii[j]*(.113+.065*cos(phase+j*.7))
+			var i:=_v.size()
+			_vert(spine.lerp(_v[a],width),normal,col,.62,.11)
+			_vert(spine+normal*h,_n[a],shade,1.14,.13)
+			_vert(spine.lerp(_v[b],width),_n[b],col,.82,.12)
+			if j>first:
+				_ix.append_array(PackedInt32Array([i-3,i-2,i, i,i-2,i+1, i-2,i-1,i+1, i+1,i-1,i+2]))
+			if j==length-1:
+				var tip:=_v[a+count].lerp(_v[b+count],.41+.21*sin(phase))
+				_vert(spine.lerp(tip,.54+.42*cos(phase)),normal,col,.86,.12)
+				_ix.append_array(PackedInt32Array([i,i+1,i+3,i+1,i+2,i+3]))
 
 
 func _bulb(center:Vector3,frame:Basis,size:Vector3,col:Color,count:int,kind:=.48)->void:
@@ -218,6 +259,9 @@ func _bulb(center:Vector3,frame:Basis,size:Vector3,col:Color,count:int,kind:=.48
 
 func _thorn(base:Vector3,tip:Vector3,edge:Vector3,n:Vector3,col:Color,kind:=.86)->void:
 	var i:=_v.size()
+	var normal:=edge.cross(tip-base).normalized()
+	if normal.dot(n)<0.:normal=-normal
+	n=normal.lerp(n.normalized(),.46)
 	_vert(base-edge,n,col,.72,kind)
 	_vert(base+edge,n,col,.88,kind)
 	_vert(tip,n,col,1.23,kind)
@@ -238,7 +282,7 @@ func _tree(lod:int,style:int)->void:
 	var tilt:=_at(1.17*style+1.42)
 	var shoulder:=crotch+tilt*_r(.17,.46)+U*(tall-first)*.49
 	var head:=shoulder+tilt.rotated(U,.88)*_r(-.51,.66)+U*(tall-first)*.51
-	var bark:=BARK.lerp(RIND,_r(.12,.72))
+	var bark:=BARK.lerp(RIND,_r(.11,.61))
 	var foot:=lean*.26+tilt*.07
 	if far:
 		_branch([-U*.85,crotch,head],[.314,.213,.123],5,bark)
@@ -266,7 +310,9 @@ func _tree(lod:int,style:int)->void:
 		for k in 57:
 			var f:=_r(.18,.96)
 			var side:=_at(k*PHI)
-			var root:=crotch*f+side*lerpf(.269,.215,f)
+			var elbow:=foot+U*first*.45
+			var at:=elbow*f/.45 if f<.45 else elbow.lerp(crotch,(f-.45)/.55)
+			var root:=at+side*lerpf(.238,.196,f)
 			_thorn(root,root+side*.055-U*_r(.115,.36),U.cross(side)*_r(.019,.056),side,bark,.14)
 	var arms:int=[3,3,5,4,3,2,5][style]
 	for j in arms:
@@ -300,22 +346,23 @@ func _tree(lod:int,style:int)->void:
 			_thorn(stub,stub+ray*.36+U*.094,U.cross(ray)*.031,ray,RIND,.15)
 		if near:
 			for k in 17:
-				var center:=turn.lerp(tip,_r(-.56,.82))
+				var u:=_r(-.56,.82)
+				var center:=turn.lerp(corner,-u) if u<0. else turn.lerp(tip,u)
 				var side:=_at(k*PHI)
-				var root:=center+side*.123
+				var root:=center+side*.105
 				_thorn(root,root+side*.076-U*_r(.15,.38),U.cross(side)*.048,side,bark.lerp(STRAW,_r(.05,.38)),.15)
 
 
 func _top(tip:Vector3,axis:Vector3,lod:int,flower:bool)->void:
 	var frame:=_basis(axis)
 	var size:=_r(.422,.589)
-	var green:=NEEDLE.lerp(Color("aab343"),_r(.06,.53))
+	var green:=NEEDLE.lerp(Color("a4ae55"),_r(.09,.62))
 	var count:int=[8,6,4][lod]
-	var core:=.59 if lod==JOSHUA else .76
-	var old:=_r(.85,1.33)
+	var core:=.34 if lod==JOSHUA else .68
+	var old:=_r(.87,1.46)
 	var straw:=BARK.lerp(STRAW,_r(.28,.78))
 	var base:=tip-axis*size*old
-	_bulb(tip,frame,Vector3(core,.82,core)*size,Color("283b26").lerp(green,.3),count)
+	_bulb(tip,frame,Vector3(core,core*1.26,core)*size,Color("253218").lerp(green,.22),count)
 	if lod==DISTANT:
 		_piece(base,tip,size*.31,size*.73,straw,4)
 		for k in 5:
@@ -327,7 +374,7 @@ func _top(tip:Vector3,axis:Vector3,lod:int,flower:bool)->void:
 	for j in (48 if lod==JOSHUA else 13):
 		var ray:=frame*_at(j*PHI)
 		var progress:=_r(.05,.98)
-		var root:=tip-axis*size*progress*old+ray*size*lerpf(.51,.3,progress)
+		var root:=tip-axis*size*progress*old+ray*size*lerpf(.43,.248,progress)
 		var dieback:=(axis*.62+U*.38)*size*_r(.57,1.02)
 		var forward:=ray*size*_r(.08,.45)
 		var edge:=axis.cross(ray)*size*_r(.07,.16)
@@ -359,11 +406,23 @@ func _rosette(p:Vector3,frame:Basis,r:float,col:Color,count:int,broad:bool)->voi
 		var base:=p+direction*r*.091+up*r*(t-.47)*(.14 if broad else .46)
 		var length:=r*_r(.77,1.23)
 		var tip:=base+ray*length
+		if broad:tip+=up*.043*cos(a*2.41)
 		var tint:=col.lerp(Color("d4ce76"),_r(.0,.26)+t*.13)
 		var w:=r*(.044 if broad else .069)*_r(.66,1.24)
 		var mid:=base.lerp(tip,.39)+bend*w*.55
 		var i:=_v.size()
-		if broad:
+		if not broad and count>=64 and j%3==1:
+			# The longer Joshua blades catch a narrow ridge of sunlight.
+			# Angle the outer row down, leave the youngest ones upright.
+			mid+=up*length*.054*(1.-t)
+			tip-=up*length*.101*pow(1.-t,2.)
+			_vert(base,bend,col,.31,.82)
+			_vert(mid+side*w,bend+side*.63,tint,.89,.82)
+			_vert(mid-side*w,bend-side*.58,tint,.69,.82)
+			_vert(mid+bend*w*.73,bend,tint,1.22,.83)
+			_vert(tip,bend,tint,1.29,.85)
+			_ix.append_array(PackedInt32Array([i,i+1,i+3,i,i+3,i+2,i+3,i+1,i+4,i+3,i+4,i+2]))
+		elif broad:
 			# Mojave yucca blades are long and visibly channelled. Leaves near
 			# the base arch away while the core stays rigid and spear-shaped.
 			var arch:=smoothstep(.39,.96,1.-t)*length
@@ -386,12 +445,32 @@ func _rosette(p:Vector3,frame:Basis,r:float,col:Color,count:int,broad:bool)->voi
 func _blossom(base:Vector3,axis:Vector3,size:float)->void:
 	var frame:=_basis(axis)
 	var flower:=Color("ffedaf")
-	_piece(base,base+axis*size*.86,.046,.031,Color("ccba74"),5)
+	_piece(base,base+axis*size*.979,.042,.016,Color("ccba74"),5)
 	for i in 18:
 		var f:=i/17.
 		var ray:=frame*_at(i*PHI)
-		var center:=base+size*(axis*(.51+.46*f)+ray*(.138-.067*f))
-		_bulb(center,frame,Vector3(.085,.111,.085)*size,flower.lerp(Color("cccd79"),_r(0.,.41)),4,.96)
+		var root:=base+axis*size*(.49+.479*f)
+		var span:=(.176-.119*f)*(.9+.18*cos(PHI*i*.72))
+		var stem:=root+(ray*span+axis*.038)*size
+		var facing:=(ray*.79+axis*(1.86*f-.91)).normalized()
+		var bell:=_basis(facing)
+		var scale:=size*(1.-f*.31)
+		var tint:=flower.lerp(Color("b5bc77"),_r(0.,.41))
+		_thorn(root,stem,axis.cross(ray)*.019*size,ray,Color("99a05d"),.78)
+		_bulb(stem+facing*.042*scale,bell,Vector3(.041,.074,.041)*scale,tint,4,.96)
+		# Cream bells on the low panicles. The upper buds stay closed.
+		for k in 6:
+			var out:=bell*_at(k*TAU/6.)
+			var edge:=out.cross(facing)*scale*.035
+			var fold:=out*scale*(.059-.022*f)
+			var middle:=stem+fold+facing*.062*scale
+			var end:=stem+fold*(1.28-.81*f)+facing*scale*(.123+.016*sin(k+i))
+			var j:=_v.size()
+			_vert(stem,out,tint,.71,.96)
+			_vert(middle-edge,out,tint,1.04,.96)
+			_vert(middle+edge,out,flower,1.12,.96)
+			_vert(end,out+facing*.38,Color("fffbea"),1.16,.96)
+			_ix.append_array(PackedInt32Array([j,j+1,j+2,j+2,j+1,j+3]))
 
 
 func _yucca(style:int)->void:
@@ -408,7 +487,7 @@ func _yucca(style:int)->void:
 			_thorn(start-U*.08,tip-U*.096,U.cross(ray)*.084*w,ray,BARK,.21)
 		_rosette(p,Basis.IDENTITY,w,green,67,true)
 	if style==2:
-		var axis:=Vector3(.114,.99,.0)
+		var axis:=Vector3(.095,.994,.024)
 		_piece(U*.18,axis*1.38,.04,.028,STRAW,6)
 		_blossom(axis*.61,axis,1.48)
 
@@ -456,6 +535,29 @@ func _joint(base:Vector3,end:Vector3,r:float)->void:
 		_thorn(root,root+ray*_r(.029,.051)-axis*.017,(axis+w)*.006,ray,silk,.94)
 
 
+func _pad(center:Vector3,frame:Basis,col:Color)->void:
+	const STEPS:=10
+	var offset:=_v.size()
+	for j in 3:
+		var side:=j-1.
+		var amount:=1.-absf(side)*.218
+		for k in STEPS:
+			var a:=k*TAU/STEPS
+			var x:=cos(a)*(.92+.14*sin(a))
+			var y:=sin(a)
+			var pos:=Vector3(x*.17*amount,y*.222*amount,side*.034)
+			var normal:=Vector3(x,y*.77,side*2.42).normalized()
+			var tint:=col.lerp(Color("cbb365"),.12+.094*cos(k*PHI))
+			_vert(center+frame*pos,frame*normal,tint,.91+.14*y,.64)
+		if j>0:_join(STEPS)
+	for sign_ in [-1.,1.]:
+		var start:=offset if sign_<0. else offset+2*STEPS
+		var v:=_v.size()
+		_vert(center+frame.z*sign_*.047,frame.z*sign_,col,1.09,.61)
+		for k in STEPS:
+			_ix.append_array(PackedInt32Array([start+k,start+(k+1)%STEPS,v]))
+
+
 func _pear(style:int)->void:
 	for i in 7:
 		var ray:=_at(i*PHI)
@@ -466,18 +568,45 @@ func _pear(style:int)->void:
 			var r:=Basis(up.cross(ray.cross(U)).normalized(),up,ray.cross(U).normalized())
 			var center:=p+up*.157
 			var col:=Color("627750").lerp(Color("9bab79"),_r(.13,.97))
-			_bulb(center,r,Vector3(.156,.222,.046),col,9)
-			for k in 8:
-				var side:=r.x*sin(k*PHI)
-				var start:=center+side*.082+r.y*_r(-.11,.11)
+			r=Basis(up,.68*sin(i*1.731+j*PHI))*r
+			_pad(center,r,col)
+			for k in 12:
+				var theta:=k*PHI
+				var radial:=sqrt((k+.53)/12.)
+				var start:=center+(r.x*sin(theta)*.101+r.y*cos(theta)*.164)*radial
 				var face:=r.z*(-1. if k%2 else 1.)
-				_thorn(start+face*.034,start+face*.075+r.y*.021,r.x*.017,face,Color("f1d49b"))
+				var spot:=start+face*(.046-.01*radial)
+				_thorn(spot-r.y*.012,spot+r.y*.015+face*.007,r.x*.013,face,Color("a77347"),.56)
+				_thorn(spot-face*.008,spot+face*.026+r.y*.019,r.x*.004,face,Color("f1d49b"))
 			p=center+up*.145
 			if j==count-1 and (i+style)%3==0:
 				for k in 6:
 					var lobe:=p+up*.1+_at(k*PHI)*.045
 					_bulb(lobe,r,Vector3(.035,.061,.036),Color("ef4575"),4,.98)
 				_bulb(p+up*.131,r,Vector3(.046,.043,.045),Color("ffc953"),4,.97)
+
+
+# Short, folded sprays with lighter tips keep the brush translucent.
+# Each spray forks twice and grows from an actual stem or branch tip.
+func _sprays(center:Vector3,w:float,h:float,col:Color,phase:float)->void:
+	for k in 4:
+		var angle:=phase+k*PHI
+		var ray:=_at(angle)
+		var side:=ray.cross(U)
+		var high:=.26+.19*sin(angle*.6)
+		var top:=center+ray*w*(.92+.29*cos(angle))+U*h*(high+.56*sin(angle*2.3))
+		var lobe:=side*w*(.39+.12*cos(3.6*angle))
+		var normal:=(U-ray*high).normalized()
+		var ridge:=center.lerp(top,.57)+U*h*.22
+		var shade:=col.lerp(Color("c0b07d"),.105+.099*sin(angle))
+		var i:=_v.size()
+		_vert(center,normal,col,.52,.56)
+		_vert(ridge-lobe,normal-side,col,.78,.58)
+		_vert(ridge+lobe,normal+side,shade,.88,.62)
+		_vert(ridge+U*h*.16,normal,col,.945,.68)
+		_vert(top,normal,shade,1.25,.83)
+		_vert(top.lerp(ridge,.29)+lobe*1.42,normal+side,shade,1.11,.74)
+		_ix.append_array(PackedInt32Array([i,i+1,i+3,i,i+3,i+2, i+1,i+3,i+4,i+4,i+3,i+2, i+2,i+3,i+5]))
 
 
 func _shrub(tier:int,style:int)->void:
@@ -508,8 +637,8 @@ func _shrub(tier:int,style:int)->void:
 		_piece(origin,fork,.025,.011,dry,3,.15)
 		_piece(fork,upper,.013,.006,dry,3,.15)
 		if not open:
-			_bulb(upper,Basis.IDENTITY,Vector3(w*.92,w*1.12,w*.94),tint,4)
-			_bulb(fork,Basis.IDENTITY,Vector3(w,w*1.32,w),tint*.86,4)
+			_sprays(upper,w,w*1.2,tint,i*.73)
+			_sprays(fork,w,w*1.4,tint*.89,i*.86)
 		for k in 4:
 			var twig:=_at(k*PHI+i*.213)
 			var at:=fork.lerp(upper,_r(.3,.83))
@@ -550,15 +679,15 @@ func _juniper(style:int)->void:
 			_piece(at,center,.021,.008,bark,3)
 			var w:=_r(.113,.19)
 			var col:=tone.lerp(Color("a6a864"),_r(.01,.37))
-			_bulb(center,Basis.IDENTITY,Vector3(w*1.07,w*.76,w),col*.89,4)
-			for j in 7:
+			_sprays(center,w*1.09,w*.86,col*.96,i*.9+k*1.3)
+			for j in 6:
 				var side:=_at(j*PHI+i*.79+k*.18)
 				var edge:=side.cross(U)
 				var hue:=col.lerp(Color("bec483"),_r(.02,.26))
 				var high:=side*w*_r(.85,1.59)+U*w*_r(.12,1.06)
 				var end:=center+high
-				var start:=center+high*.42
+				var start:=center+high*.093
 				var wide:=edge*w*_r(.27,.48)
 				_thorn(start,end,wide,side+U,hue,.73)
-				_thorn(start+wide*.66,end+wide*.91-U*w*.31,wide*.52,side,hue,.73)
+				_thorn(start.lerp(end,.36)+wide*.39,end+wide*.94-U*w*.24,wide*.47,side,hue,.73)
 				if j%2==0:_thorn(end.lerp(start,.28)-wide*.67,end-wide*.93+U*w*.32,wide*.33,U,hue,.74)

@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://lighting/basin.gdshaderinc"
 render_mode cull_disabled;
+#include "res://lighting/valley.gdshaderinc"
 uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
 uniform sampler2D fleck:repeat_enable,filter_linear_mipmap;
 varying vec3 position_m;
@@ -46,6 +47,7 @@ void fragment(){
 	vec4 skyfield=basin_sample(position_m.xz*1.62);
 	float exposed=clamp(.73*crevice+.27*skyfield.a,0.,1.);
 	ALBEDO=base*mix(vec3(.19,.155,.21),vec3(.897,.885,.857),exposed);
+	ALBEDO*=valley_light(position_m,n,length(VERTEX),basin_color.a);
 	EMISSION=ALBEDO*basin_fill(skyfield,n)*(.69+.59*crevice);
 	float z=stain*.068+chip*.018+crystal*.005+granule*.002-crack*.021+.028*drip+.0018*feldspar;
 	vec3 a=dFdx(position_m),b=dFdy(position_m);

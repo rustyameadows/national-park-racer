@@ -365,7 +365,12 @@ func _build() -> void:
 	daylight.directional_shadow_blend_splits=true
 	daylight.shadow_bias=.018
 	daylight.shadow_normal_bias=.47
-	daylight.light_angular_distance=.83
+	daylight.light_angular_distance=.54 if code=="JOTR" else .83
+	if code=="JOTR":
+		daylight.directional_shadow_split_1=.057
+		daylight.directional_shadow_split_2=.152
+		daylight.directional_shadow_split_3=.39
+		daylight.shadow_blur=.79
 	fill=_light(Vector3(.52,-.55,-.82),Color("ffd3b7"),.38)
 	fill.light_specular=.45
 
@@ -387,7 +392,9 @@ func _build() -> void:
 			var landscape:Node3D=resource.new()
 			world.add_child(landscape)
 			landscape.build(route,grain)
-			if "mat" in landscape and landscape.mat is ShaderMaterial:basin.add(landscape.mat)
+			if "mat" in landscape and landscape.mat is ShaderMaterial:
+				basin.add(landscape.mat)
+				landscape.mat.set_shader_parameter("valley",basin.valley)
 			if landscape.has_method("set_night"):horizon=landscape
 		route_props=preload("roadside.gd").new()
 		world.add_child(route_props)
@@ -397,7 +404,7 @@ func _build() -> void:
 		wind.build(route)
 		var plants := preload("flora.gd").new()
 		world.add_child(plants)
-		plants.build(route)
+		plants.build(route,route_props.tread)
 	for i in race.DRIVERS:
 		var car := preload("maple.gd").new()
 		world.add_child(car)

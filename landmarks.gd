@@ -17,7 +17,9 @@ func build(_route:RefCounted,grain:ImageTexture)->void:
 		var r:=Vector3(data[i],data[i+4],data[i+8]).length()
 		var t:=data[i+15]
 		var id:=rng.randi_range(0,9) if t<32. and r>1. or r>5. and t<99. else (rng.randi_range(10,15) if r>1.25 or t<18. else rng.randi_range(16,20))
-		var key:=Vector3i(floori(data[i+3]/266.),floori(data[i+11]/266.),id)
+		# Smaller cells stop far-side talus entering all four shadow cascades.
+		var span:=132. if id>=16 else 168. if id>=10 else 148.
+		var key:=Vector3i(floori(data[i+3]/span),floori(data[i+11]/span),id)
 		if not boxes.has(key):boxes[key]=[]
 		boxes[key].append(i)
 	for key:Vector3i in boxes:

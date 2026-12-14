@@ -143,7 +143,11 @@ def forest(code, base, light, datum):
 def bake(code):
     extra=b''
     count=0
-    if code=='BRCA':
+    if code=='JOTR':
+        base=ROOT/'lighting'
+        h=np.fromfile(ROOT/'elevation.dat','<f4').reshape(1200,1200)
+        pixels=field(h,1,(-.92,.245,.18))
+    elif code=='BRCA':
         base=ROOT/'bryce'
         h=np.fromfile(base/'elevation.dat','<f4').reshape(1500,1300)
         pixels=field(h,1,(1,.49,-.24))
@@ -161,11 +165,11 @@ def bake(code):
     raw=np.rint(np.clip(pixels,0,1)*63)*4
     src=struct.pack('<II',width,height)+raw.astype('u1').tobytes()+extra
     out=struct.pack('<I',len(src))+zlib.compress(src,6)
-    (base/'relief.dat').write_bytes(out)
+    (base/('valley.dat' if code=='JOTR' else 'relief.dat')).write_bytes(out)
     print(code,count,'crowns',len(out),'bytes',flush=True)
 
 
 if __name__=='__main__':
     import sys
-    for park in sys.argv[1:] or [*MOUNTAINS,'BRCA']:
+    for park in sys.argv[1:] or [*MOUNTAINS,'BRCA','JOTR']:
         bake(park)

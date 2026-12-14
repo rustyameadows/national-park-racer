@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 // Hidden Valley. Each zone is graded from survey elevations.
+#include "res://lighting/valley.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float units_per_meter = 1.62;
 
@@ -107,6 +108,7 @@ void fragment() {
 	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
 	vec4 skyfield=basin_sample(site_m.xz*units_per_meter);
 	ALBEDO*=.44+.56*skyfield.a;
+	ALBEDO*=valley_light(p,carved,length(VERTEX),basin_color.a);
 	EMISSION=ALBEDO*basin_fill(skyfield,carved);
 	SPECULAR=.13;
 	ROUGHNESS=.924+.065*grit;

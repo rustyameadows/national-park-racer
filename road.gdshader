@@ -9,6 +9,7 @@ uniform sampler2D wakes : filter_nearest,repeat_enable;
 uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float length_m;
+uniform bool mojave=false;
 uniform vec3 earth_tint=vec3(1.0);
 uniform float wet=0.;
 uniform float snow=0.;
@@ -155,6 +156,17 @@ void fragment(){
 	vec3 verge=vec3(.18,.092,.056)*(.44+1.19*coarse);
 	stone=mix(stone,verge,smoothstep(4.56,6.32,border_d)*(.58+.48*grain));
 	stone*=.64+.22*mass+.13*coarse+.16*(ridge-.5)-.063*rut;
+	if(mojave){
+		// The edge runs out into a fan of decomposed granite. Match the
+		// bank on the far side of the geometry seam, even through bends.
+		vec2 fan=site.xz/1.62;
+		float scatter=texture(pattern,fan*.49).r;
+		float wash=texture(pattern,fan*.037).r;
+		float spill=smoothstep(4.32,6.35,border_d+.48*(scatter-.5)+.78*(coarse-.5));
+		vec3 grit_color=mix(vec3(.276,.129,.064),vec3(.704,.51,.31),.64*scatter+.36*wash);
+		stone=mix(stone,grit_color*(.83+.31*chips+.33*(grain-.5)),spill);
+		stone*=vec3(1.,1.093,1.155);
+	}
 	stone*=earth_tint;
 	stone=mix(stone,stone*vec3(.73,.76,.84),smoothstep(.35,.73,coarse)*.57);
 	float frost=clamp(snow*(grain*.34+.48+.45*shoulder+.5*(mass-.46)-.38*rut),0.,1.);
@@ -190,15 +202,25 @@ void fragment(){
 	float opacity=.64+.33*lum+.14*(chips-.5);
 	float side=abs(paint.x);
 	float abs_m=abs(paint.y);
-	if(abs_m<1.3 && side<5.39){
+	// Mineral-white and pine-black checks over an ochre keyline. A pair
+	// of vermilion end tabs meets the flags above the line. Rubbed paint
+	// in the grooves remains legible even on the pale gypsum course.
+	if(abs_m<1.3 && side<5.69){
 		float mask=1.-smoothstep(.64-edge,.64+edge,abs_m);
-		float trim=1.-smoothstep(.058-edge,.058+edge,abs(abs_m-.73));
+		float trim=1.-smoothstep(.062-edge,.062+edge,abs(abs_m-.755));
 		vec2 wave=sin((paint+vec2(.0,.21333))*7.3631078);
 		float checker=smoothstep(-edge*7.36,edge*7.36,wave.x*wave.y);
-		vec3 ink=mix(vec3(.021,.023,.023),vec3(.98,.835,.64),checker);
-		ink=mix(ink,vec3(.95,.438,.05),trim);
 		float border=1.-smoothstep(5.11-edge,5.11+edge,side);
-		stone=mix(stone,ink,(mask+trim-mask*trim)*border*opacity);
+		float ground=(1.-smoothstep(.735-edge,.735+edge,abs_m))*(1.-smoothstep(5.172-edge,5.172+edge,side));
+		vec3 ink=mix(vec3(.013,.03,.028),vec3(1.,.903,.746),checker);
+		float pigment=clamp(.19+.87*opacity-.056*rut,.67,.983);
+		stone=mix(stone,vec3(.026,.043,.037),ground*opacity);
+		stone=mix(stone,ink,mask*border*pigment);
+		stone=mix(stone,vec3(.945,.435,.038),trim*border*pigment);
+		float tab=1.-smoothstep(.129-edge,.129+edge,abs(side-5.255));
+		tab*=1.-smoothstep(.819-edge,.819+edge,abs_m);
+		float rivet=1.-smoothstep(.079-edge,.079+edge,abs(abs_m-.657));
+		stone=mix(stone,mix(vec3(.86,.101,.021),vec3(.985,.757,.356),rivet),tab*pigment);
 	}
 	if(gate< -2.42 && gate> -23.1){
 		// Six pairs of open-backed boxes line up with the twelve starting karts.

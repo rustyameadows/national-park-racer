@@ -24,6 +24,21 @@ func _run()->void:
 	desk._activate("forward")
 	desk._activate("weather")
 	desk._activate("time")
+	desk._activate("studio")
+	var studio:=current_scene.get_child(1)
+	check(not desk.visible and studio.driver==1,"studio opens with chosen driver")
+	for i in 12:
+		studio.choose(i)
+		for j in 6:
+			studio.frame(j)
+			check(studio.camera.global_transform.is_finite(),"valid studio camera")
+			check(studio.car._driver.visible==(j!=3),"show empty cockpit")
+	studio.choose(1)
+	studio._change_zoom(1.4)
+	check(is_equal_approx(studio.zoom,1.4),"close inspection")
+	studio._act(2)
+	await process_frame
+	check(desk.visible and current_scene.get_child_count()==1,"return from studio")
 	desk._activate("watch")
 	await scene_changed
 	var race:=current_scene

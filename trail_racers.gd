@@ -74,6 +74,21 @@ func tuft(p:Vector3,q:Vector3,r:float,col:String,ratio:=.79,surface:=WOOD)->void
 		var radius:float=r*pow(maxf(.001,sin(pow(v,.71)*PI)),.653)
 		return p+vec*v+axes*Vector3(sin(TAU*u)*radius,0.,cos(TAU*u)*radius*ratio),col,surface)
 
+# Round, continuously tapered strokes for curved eyelids, smiles and
+# feather cuts. A single sweep avoids a cap seam at every bend.
+func _stroke(points:PackedVector3Array,r:float,col:String,material:int,thinning:=.8)->void:
+	var n:=points.size()-1
+	var frames:Array[Basis]=[]
+	for j in n+1:
+		var tangent:=(points[mini(n,j+1)]-points[maxi(0,j-1)]).normalized()
+		var x:=tangent.cross(Vector3.BACK).normalized()
+		frames.append(Basis(x,tangent,x.cross(tangent)))
+	c._grid(7 if c._hero else 5,n,func(u,v):
+		var j:=roundi(n*v)
+		var shape:=1.-thinning*pow(absf(2.*v-1.),6.)
+		return points[j]+frames[j]*Vector3(sin(TAU*u),0.,cos(TAU*u))*r*shape,
+		col,material)
+
 func head()->void:
 	var size:Vector3=[
 		Vector3(.318,.295,.307),Vector3(.312,.318,.305),Vector3(.379,.327,.326),
@@ -90,6 +105,13 @@ func head()->void:
 		MICA: _tortoise()
 		DASH,KIP: _climbers()
 		_: _mammals()
+	# Seat the moving enamel pieces in the face. The sockets stay fixed
+	# when the lids blink, backing the corners even at a side glance.
+	var socket:=deep if id in [VEGA,RIFF] else cream if id in [DASH,RIO] else fur
+	for side:float in [-1.,1.]:
+		var basis:=Basis(Vector3.UP,-side*.425)
+		var origin:=eyes_at*Vector3(side,1.,1.)
+		ball(origin+basis.z*.051,Vector3(.102,.092,.072),socket,WOOD,basis)
 	_carving()
 	match id:
 		MAPLE:
@@ -126,7 +148,7 @@ func _mammals()->void:
 			ball(Vector3(s*.182,.028,-.226),Vector3(.185,.132,.076),cream,WOOD,turn*Basis(Vector3.BACK,s*.33))
 			ball(Vector3(s*.173,-.01,-.241),Vector3(.182,.114,.079),deep,WOOD,turn*Basis(Vector3.BACK,-s*.29))
 			eyes_at.z=-.318
-		else:
+		elif not (cat or fox):
 			ball(Vector3(s*.215,-.114,-.145),Vector3(.121,.113,.123),fur)
 		if fox or cat or raccoon:
 			for j in 3:
@@ -138,16 +160,13 @@ func _mammals()->void:
 			tuft(Vector3(.123*s,-.122,-.261),Vector3(.394*s,-.099,-.081),.08,cream)
 			tuft(Vector3(.126*s,-.187,-.16),Vector3(.352*s,-.26,-.055),.078,cream)
 		if cat:
-			for k in range(-1,2):
-				tuft(Vector3(k*.094,.208,-.179),Vector3(k*.067,.12-.046*(1-abs(k)),-.293),.028,deep,.53)
+			if s>0.:
+				for k in range(-1,2):
+					tuft(Vector3(k*.094,.208,-.179),Vector3(k*.067,.12-.046*(1-abs(k)),-.293),.028,deep,.53)
 			for j in 2:
 				tuft(Vector3(s*.278,.032+j*.064,-.145),Vector3(s*.353,.001+j*.045,-.058),.022,deep)
 		if rabbit or otter:
 			ball(Vector3(.119*s,-.166,-.185),Vector3(.149,.109,.129),cream,WOOD,turn)
-		if otter or rabbit:
-			for k in 3:
-				var a:=Vector3(.112*s,-.151+.019*k,-z-.079)
-				taper(a,a+Vector3(.177*s,.03*(k-1),-.033),.007,.002,CREAM)
 		var blush:="bd6544" if bear else "ff9879"
 		ball(Vector3(s*.239,-.089,-.231),Vector3(.047,.021,.019),blush,WOOD,turn)
 	if fox or raccoon or cat:
@@ -159,33 +178,80 @@ func _mammals()->void:
 	var spread:=.062 if bear or otter else .048
 	for s:float in [-1.,1.]:
 		ball(Vector3(s*spread,-.141,-z),Vector3(.102,.088,.101),cream)
+		# Place every whisker root on the curved whisker pad. The outer
+		# freckles are smaller and closer to the side of the muzzle.
 		for k in 3:
-			var p:=Vector3((spread+.024+.026*k)*s,-.129-.011*(k%2),-z-.099+.011*k)
-			dot(p,.0065,"815030")
+			var dx:=.023+.024*k
+			var dy:float=[.017,.003,-.012][k] if otter or rabbit else [.011,-.0005,.016][k]
+			var dz:=-.101*sqrt(1.-pow(dx/.102,2.)-pow(dy/.088,2.))
+			var p:=Vector3((spread+dx)*s,-.141+dy,-z+dz)
+			var axis:=Vector3(dx*s/.102,dy/.088,dz/.101).normalized()
+			var size:=.0068-.00096*k
+			ball(p,Vector3(size,size*.89,.003),"805131",WOOD,Basis(Quaternion(Vector3.BACK,axis)))
+			if otter or rabbit:
+				var line:=PackedVector3Array()
+				for j in 7:
+					var f:=j/6.
+					line.append(p+Vector3(s*(.202-.02*k)*f,(1-k)*.036*f-.011*f*f,-.033*f))
+				_stroke(line,.0039,CREAM,WOOD,.74)
 	var nose_size:=Vector3(.067,.045,.044) if bear or otter else Vector3(.05,.035,.034)
 	_nose(Vector3(0.,-.082,-z-.090),nose_size,"c45c51" if rabbit or cat else INK)
 	if otter:
 		ball(Vector3(0.,-.194,-z-.078),Vector3(.077,.037,.022),INK)
 		ball(Vector3(0.,-.212,-z-.092),Vector3(.047,.014,.014),"d06b58")
-	_smile(Vector3(0.,-.179,-z-.102),.106,.006 if cat or bear else .019)
-	taper(Vector3(0.,-.11,-z-.102),Vector3(0.,-.179,-z-.102),.006,.006,INK)
+	# The smile hugs the paired pads even at the deep cleft between them.
+	var line:=PackedVector3Array()
+	for k in range(-16,17):
+		var f:=k/16.
+		var t:=absf(f)
+		var x:=.111*f
+		var y:=-.174-(.009 if bear else .017)*sin(t*PI)+.018*t*t
+		var dz:=-.101*sqrt(1.-pow((absf(x)-spread)/.102,2.)-pow((y+.141)/.088,2.))
+		line.append(Vector3(x,y,-z+dz-.002))
+	_stroke(line,.0061,INK,WOOD,.97)
+	var seam:=PackedVector3Array()
+	for k in 9:
+		var f:=k/8.
+		var y:=lerpf(-.107,-.175,f)
+		var dz:=-.101*sqrt(1.-pow(spread/.102,2.)-pow((y+.141)/.088,2.))
+		seam.append(Vector3(0.,y,-z+dz-.003-.007*pow(1.-f,3.)))
+	_stroke(seam,.0044,INK,WOOD,.26)
 	if rabbit:
-		for s:float in [-1.,1.]: ball(Vector3(.016*s,-.197,-z-.091),Vector3(.015,.031,.013),CREAM,GLASS)
+		for s:float in [-1.,1.]: ball(Vector3(.016*s,-.207,-z-.084),Vector3(.015,.031,.013),CREAM,GLASS)
 
 func _nose(p:Vector3,r:Vector3,col:String)->void:
-	ball(p,r,col,GLASS)
-	ball(p+Vector3(-r.x*.27,r.y*.44,-r.z*.81),r*Vector3(.22,.12,.15),"e6c5a0",GLASS)
+	if not c._hero:
+		ball(p,r,col,GLASS)
+		return
+	# Smooth heart-shaped enamel with a pair of tiny recessed nostrils.
+	c._grid(34,18,func(u,v):
+		var a:float=(v-.5)*(PI-.002)
+		var y:=sin(a)
+		var x:=sin(TAU*u)*cos(a)
+		var z:=cos(TAU*u)*cos(a)
+		var nostril:=exp(-pow((absf(x)-.51)*6.,2.)-pow((y+.21)*6.,2.))
+		z+=.18*nostril*smoothstep(.15,.62,-z)
+		return p+r*Vector3(x*(1.+.27*y),y-.062*exp(-x*x*12.)*maxf(y,0.),z),
+		col,GLASS)
+	for side:float in [-1.,1.]:
+		var d:=Vector3(side*.485,-.21,-.736)
+		ball(p+d*r,r*Vector3(.116,.112,.054),"38242c" if id in [JUNE,SCOUT] else "140f14",WOOD,Basis(Vector3.UP,-side*.43))
 
 func _smile(p:Vector3,w:float,d:float)->void:
-	for s:float in [-1.,1.]:
-		var prev:=p
-		for j in range(1,8):
-			var f:=float(j)/7.
-			var at:=p+Vector3(w*f*s,-d*sin(PI*f)+.015*f,.015*(2.*f-1.)*(2.*f-1.)-.001)
-			taper(prev,at,.0073,.007,INK)
-			prev=at
+	var line:=PackedVector3Array()
+	var curve:Vector3=Vector3(.245,.149,.155) if id==GUS else Vector3(.315,.183,.272) if id==MICA else Vector3(.157,.109,.097)
+	var pad:Vector3=Vector3(.0,-.144,-.315) if id==GUS else Vector3(.0,-.124,-.124) if id==MICA else Vector3(.0,-.165,-.348)
+	for j in range(-12,13):
+		var f:=j/12.
+		var x:=w*f
+		var y:=p.y-d*sin(PI*absf(f))+.019*f*f
+		var z:=pad.z-curve.z*sqrt(1.-pow(x/curve.x,2.)-pow((y-pad.y)/curve.y,2.))
+		if id==MICA:z=minf(z,-.248-.18*sqrt(maxf(0.,1.-pow(x/.27,2.)-pow((y+.06)/.13,2.))))
+		line.append(Vector3(x,y,z-.002))
+	_stroke(line,.0076,INK,WOOD,.98)
 
 func _bison()->void:
+	eyes_at+=Vector3(.009,.014,-.009)
 	ball(Vector3(0.,.139,.06),Vector3(.419,.269,.339),deep)
 	for j in 13:
 		var a:=TAU*j/13.
@@ -205,11 +271,21 @@ func _bison()->void:
 		ball(Vector3(s*.087,-.235,-.168),Vector3(.129,.123,.111),deep)
 	ball(Vector3(0.,-.144,-.315),Vector3(.245,.149,.155),cream)
 	for s:float in [-1.,1.]:
-		ball(Vector3(s*.103,-.11,-.455),Vector3(.035,.028,.019),INK,SOFT,Basis(Vector3.BACK,.57*s))
+		# A low warm rim sits proud of the snout. The nostril is inset
+		# into it instead of resembling another shiny bead.
+		var ring:=Basis(Vector3.UP,-.27*s)*Basis(Vector3.BACK,.57*s)
+		var at:=Vector3(s*.103,-.11,-.452)
+		ball(at-ring.z*.006,Vector3(.033,.024,.008),"462627",WOOD,ring)
+		if c._hero:
+			c._grid(26,8,func(u,v):
+				var r:=.0059*cos(TAU*v)
+				return at+ring*Vector3((.033+r)*sin(TAU*u),(.024+r)*cos(TAU*u),-.004-.013*sin(TAU*v)),
+				"995a36",WOOD)
 	_smile(Vector3(.0,-.214,-.452),.117,.008)
 
 func _climbers()->void:
 	var goat:=id==KIP
+	eyes_at+=Vector3(.015,.008,-.008 if goat else -.022)
 	for s:float in [-1.,1.]:
 		var turn:=Basis(Vector3.UP,-s*.641)
 		if not goat:
@@ -227,7 +303,7 @@ func _climbers()->void:
 
 func _birds()->void:
 	var raven:=id==VEGA
-	var bill:="393547" if raven else "f8a128"
+	var bill:="514c67" if raven else "f8a128"
 	var low:="1c182a" if raven else "ca5223"
 	for s:float in [-1.,1.]:
 		var axis:=Basis(Vector3.UP,-s*.589)
@@ -253,17 +329,27 @@ func _birds()->void:
 func _tortoise()->void:
 	ball(Vector3(0.,-.124,-.124),Vector3(.315,.183,.272),cream)
 	ball(Vector3(0.,-.06,-.248),Vector3(.27,.13,.18),fur)
-	eyes_at=Vector3(.185,.037,-.305)
+	eyes_at=Vector3(.185,.047,-.32)
 	for s:float in [-1.,1.]:
 		ball(Vector3(.192*s,.044,-.232),Vector3(.108,.11,.088),fur)
-		dot(Vector3(.044*s,-.06,-.424),.012,deep)
+		ball(Vector3(.044*s,-.06,-.425),Vector3(.009,.012,.004),deep,WOOD)
 		for j in 3:
-			dot(Vector3(s*(.206+.02*j),-.073+.024*(j%2),-.362+.018*j),.013,cream)
+			var x:=.188+.018*j
+			var y:=-.081+.021*(j%2)
+			var z:=-.248-.18*sqrt(1.-pow(x/.27,2.)-pow((y+.06)/.13,2.))
+			ball(Vector3(s*x,y,z),Vector3(.011,.013,.004),cream,WOOD,Basis(Vector3.UP,-.69*s))
 	_smile(Vector3(0.,-.152,-.401),.131,.01)
 	ball(Vector3(0.,.14,.015),Vector3(.47,.058,.453),"e5ae55",CLOTH)
 	ball(Vector3(.0,.227,.023),Vector3(.314,.153,.297),"ecc375",CLOTH)
 	c._rim(Vector3(.0,.204,.021),Vector3(.311,0,.294),.042,"ac4924",CLOTH)
 	c._rim(Vector3(.0,.17,.021),Vector3(.316,0,.302),.012,"602f19",SOFT)
+	if c._hero:
+		for j in 48:
+			var a:=TAU*j/48.
+			var p:=Vector3(.353*sin(a),.203,.021+.336*cos(a))
+			var dir:=Vector3(.012*cos(a),.004,-.011*sin(a))
+			taper(p-dir,p+dir,.0024,.0024,"f6c881",CLOTH)
+		c._rim(Vector3(.0,.136,.015),Vector3(.464,0,.446),.009,"b47135",CLOTH)
 
 func _goggles()->void:
 	var raven:=id==VEGA
@@ -287,6 +373,12 @@ func _goggles()->void:
 		taper(p,p-b.z*.039,rad+.007,rad,rim,ALLOY)
 		ball(p-b.z*.044,Vector3(rad*.875,rad*.875,.028),"3e829e" if raven else "36434b",GLASS,b)
 		ball(p+b*Vector3(.034,.037,-.069),Vector3(.013,.046,.005),CREAM,GLASS,b*Basis(Vector3.BACK,.47))
+		if c._hero:
+			var plane:=b*Basis(Vector3.RIGHT,PI*.5)
+			c._rim(p-b.z*.042,Vector3(rad*.922,0.,rad*.922),.005,"62361d" if not raven else "666880",ALLOY,plane)
+			for j in range(-2,3):
+				var a:=PI*.21*j
+				dot(p+b*Vector3(sin(a)*rad*.986,cos(a)*rad*.986,-.04),.0046,CREAM,ALLOY)
 		if id==RIFF and s<0:
 			taper(p-b.z*.035,p-b.z*.094,rad*.76,rad*.68,HONEY,ALLOY)
 			ball(p-b.z*.095,Vector3(.061,.061,.026),"4d90a0",GLASS,b)
@@ -294,7 +386,15 @@ func _goggles()->void:
 func _pilots()->void:
 	# A thin brass rim leaves each eye open. The bridge and straps follow
 	# the actual shape of Maple's cheeks and brow.
-	taper(Vector3(-.074,-.011,-.348),Vector3(.074,-.011,-.348),.016,.016,"b26c31",ALLOY)
+	if c._hero:
+		var arc:=PackedVector3Array()
+		for j in 17:
+			var x:=j/8.-1.
+			arc.append(Vector3(.071*x,-.006-.013*x*x,-.353+.008*x*x))
+		_stroke(arc,.011,"d78d3d",ALLOY,.18)
+		_stroke(PackedVector3Array([Vector3(-.054,-.027,-.348),Vector3(.0,-.022,-.352),Vector3(.054,-.027,-.348)]),.006,"6d371e",SOFT,.08)
+	else:
+		taper(Vector3(-.074,-.011,-.348),Vector3(.074,-.011,-.348),.016,.016,"b26c31",ALLOY)
 	for s:float in [-1.,1.]:
 		var frame:=Basis(Vector3.UP,-s*.484)
 		var p:=eyes_at*Vector3(s,1.,1.)-frame.z*.051
@@ -302,9 +402,28 @@ func _pilots()->void:
 		c._rim(p+frame.z*.017,Vector3(.108,0.,.105),.022,"6a3724",SOFT,plane)
 		c._rim(p,Vector3(.107,0.,.104),.013,"e4a951",ALLOY,plane)
 		c._rim(p-frame.z*.006,Vector3(.092,0.,.09),.006,"975228",ALLOY,plane)
+		if c._hero:
+			# Small countersunk pins indexed to the elliptical rim.
+			for j in range(-2,3):
+				var a:=PI*j*.235
+				var face:=p+frame*Vector3(.107*sin(a),.104*cos(a),-.012)
+				ball(face,Vector3(.0049,.0049,.0038),"844523",ALLOY,frame)
+			var clip:=p-frame.x*(.107*s)-frame.z*.01
+			ball(clip,Vector3(.014,.021,.009),"cc8038",ALLOY,frame)
+			dot(clip-frame.z*.008,.005,CREAM,ALLOY)
 		var tip:=p+frame.x*(.106*s)
 		taper(tip,Vector3(.309*s,.018,-.086),.028,.026,"773b22",SOFT)
-		dot(tip,.018,HONEY,ALLOY)
+		if c._hero:
+			taper(tip+frame.z*.006,tip-frame.z*.019,.018,.016,"955123",ALLOY)
+			taper(tip-frame.z*.018,tip-frame.z*.023,.013,.011,"f5bf60",ALLOY)
+			taper(tip+frame.x*.008-frame.z*.023,tip-frame.x*.008-frame.z*.023,.0017,.0017,"723817",ALLOY)
+			for j in 6:
+				var a:=float(j)/7.
+				var strap:=tip.lerp(Vector3(.309*s,.018,-.086),a)
+				var normal:=Vector3(.798*s,0.,-.602)
+				var along:=Vector3(.602*s,.23,.798)
+				taper(strap+normal*.024+Vector3.UP*.014,strap+along*.01+normal*.024+Vector3.UP*.014,.0018,.0018,"dda264",CLOTH)
+		else:dot(tip,.018,HONEY,ALLOY)
 		taper(Vector3(.271*s,-.039,-.204),Vector3(.204*s,-.26,-.066),.022,.016,"9d522b",SOFT)
 		dot(Vector3(.261*s,-.109,-.168),.014,HONEY,ALLOY)
 
@@ -353,17 +472,17 @@ func _lid(x:float, v:float, s:float)->Vector3:
 func _sight(eye:Node3D,s:float)->void:
 	var original:bool=c._cut
 	c._cut=false
-	c._grid(14 if c._distant else 24,8,func(u,v):
+	c._grid(14 if c._distant else 30,8,func(u,v):
 		return _lid(u*2.-1.,v,s),EXPRESSIONS[id][4],9,false)
 	c._cut=original
 	for upper in [true,false]:
 		var size:=.009 if upper else .005
 		var edge:=.0 if upper else 1.
-		var prev:=_lid(-1.,edge,s)
-		for j in 12:
-			var p:=_lid(float(j+1)/6.-1.,edge,s)
-			taper(prev,p,size,size,INK,SOFT)
-			prev=p
+		var line:=PackedVector3Array()
+		var steps:=24 if c._hero else 12
+		for j in steps+1:
+			line.append(_lid(2.*j/steps-1.,edge,s))
+		_stroke(line,size,INK,WOOD,.42)
 	if id in [JUNE,FERN]:
 		for j in 2:
 			var lash:=_lid(.82*s,.0,s)
@@ -412,11 +531,19 @@ func _ear(s:float)->void:
 				for k in 12:
 					var a:=TAU*k/12.
 					var radial:=Vector3(cos(a),sin(a),0.)
-					tuft(radial*.059,radial*.124+Vector3(.009*s,.019,.03),.029,fur)
+					var flow:=Vector3(-sin(a),cos(a),0.)
+					var reach:=.127+.013*cos(4.67*k)
+					tuft(radial*.06,radial*reach+flow*.033*s+Vector3(.005*s,.008,.003),.032,fur)
 			var outer:=cream if id==RIFF else fur
 			ball(Vector3.ZERO,Vector3(.113,.119,.089)*( .75 if id==PIP else 1.),outer)
 			ball(Vector3(0.,.014,-.052),Vector3(.08,.084,.047)*(.73 if id==PIP else 1.),deep)
 			ball(Vector3(0.,.012,-.071),Vector3(.062,.065,.041)*(.75 if id==PIP else 1.),"b65b3a" if id!=RIFF else fur)
+			if c._hero:
+				var size:=.73 if id==PIP else 1.
+				c._grid(26,9,func(u,v):
+					var r:=.072+.01*cos(TAU*v)
+					return Vector3(r*sin(TAU*u),r*1.045*cos(TAU*u),-.075-.013*sin(TAU*v))*size+Vector3.UP*.014,
+					"6b3728" if id==MAPLE else deep,WOOD)
 		JUNE:
 			ear.position=Vector3(.106*s,.208,.055)
 			for layer in 4:

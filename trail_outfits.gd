@@ -123,7 +123,7 @@ func build_fenders()->void:
 				return Vector3(strip*(half+.004*sin(PI*u)),r*cos(theta),r*sin(theta)),paint,ENAMEL,false)
 			c._grid(6,n,func(u,v):
 				var theta:float=(v-.5)*2.52
-				var w:float=TAU*u*strip
+				var w:float=TAU*u
 				var r:float=radius-.037+.014*sin(w)
 				return Vector3(strip*half+.014*cos(w),r*cos(theta),r*sin(theta)),OAK if id!=Cast.FERN else trim,METAL)
 			var anchor:=Vector3(.0,(radius-.017)*cos(1.26),(radius-.017)*sin(1.26)*strip)
@@ -139,12 +139,17 @@ func _hood_stripe(x:float,width:float,col:String)->void:
 	c._grid(4,22,func(u,v):
 		var a:float=.137+1.39*v
 		var w:=.48-.055*smoothstep(.248,.47,.425+.823*sin(a))
-		var angle:float=TAU*(x+(.5-u)*width)
+		# Positive U keeps the strip's normal on the outside of the hood.
+		var angle:float=TAU*(x+(u-.5)*width)
 		return Vector3((w+.007)*sin(angle)*sin(a),.416+(.257*cos(a)),.0-.425-.828*cos(angle)*sin(a)),col,ENAMEL,false)
 
 func _truck()->void:
-	box(Vector3(0.,.473,-.847),Vector3(.428,.226,.372),body)
-	box(Vector3(0.,.678,-.836),Vector3(.423,.045,.359),trim)
+	# Both hood layers stop at the bulkhead behind the instrument bezels.
+	box(Vector3(0.,.473,-.900),Vector3(.428,.226,.319),body)
+	box(Vector3(0.,.678,-.888),Vector3(.423,.045,.307),trim)
+	rod(Vector3(0.,.723,-.64),Vector3(0.,.723,-1.147),.012,SILVER)
+	rod(Vector3(0.,.717,-1.105),Vector3(0.,.733,-1.105),.038,BRASS)
+	rod(Vector3(0.,.73,-1.105),Vector3(0.,.739,-1.105),.026,body,ENAMEL)
 	box(Vector3(0.,.482,-1.207),Vector3(.235,.157,.064),trim)
 	box(Vector3(0.,.488,-1.239),Vector3(.213,.129,.053),INK,METAL)
 	for j in range(-4,5):
@@ -154,7 +159,7 @@ func _truck()->void:
 		var lamp:=Vector3(s*.324,.496,-1.216)
 		rod(lamp+Vector3.BACK*.074,lamp,.092,SILVER)
 		c._ball(lamp,Vector3(.082,.082,.04),"ffe493",GLASS)
-		box(Vector3(.299*s,.518,.511),Vector3(.154,.163,.388),body)
+		box(Vector3(.299*s,.518,.641),Vector3(.154,.163,.258),body)
 		box(Vector3(.411*s,.689,.704),Vector3(.052,.069,.231),OAK,LEATHER)
 		for j in 3:
 			var p:=Vector3(.462*s,.704,.544+j*.148)
@@ -200,8 +205,8 @@ func _spoiler()->void:
 func _boat()->void:
 	for s:float in [-1.,1.]:
 		var axis:=Basis(Vector3.RIGHT,-.029)
-		c._ball(Vector3(.426*s,.409,-.108),Vector3(.091,.126,.937),OAK,LEATHER,axis)
-		c._ball(Vector3(.436*s,.463,-.108),Vector3(.103,.089,.918),"e0b568",FUR,axis)
+		c._ball(Vector3(.458*s,.409,-.108),Vector3(.079,.126,.937),OAK,LEATHER,axis)
+		c._ball(Vector3(.469*s,.463,-.108),Vector3(.071,.089,.918),"e0b568",FUR,axis)
 		rod(Vector3(.425*s,.579,-.835),Vector3(.503*s,.579,.667),.025,IVORY,FUR)
 		rod(Vector3(.491*s,.588,-.357),Vector3(.508*s,.628,.691),.017,"aa6234",FUR)
 		c._ball(Vector3(.499*s,.579,-.515),Vector3(.019,.099,.21),"e58f38",FUR)

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared by the track, the landscape and all twelve cars. One texture per course.
 ## Coordinates are absolute in the course's local survey frame, including shortcuts.
+var valley:ImageTexture
 var probes:ImageTexture
 var trees:ImageTexture
 var mapping:Vector4
@@ -28,7 +29,9 @@ func _init(code:String)->void:
 	sampler.generate_mipmaps()
 	probes=ImageTexture.create_from_image(sampler)
 	match code:
-		"JOTR":stone=Vector3(1.,.59,.31)
+		"JOTR":
+			stone=Vector3(1.,.59,.31)
+			valley=preload("res://atlas/relief.gd").read_map("res://lighting/valley.dat")
 		"BRCA":stone=Vector3(1.,.365,.17)
 		"OLYM","REDW","GRSM":stone=Vector3(.68,.84,.44)
 		"ACAD","MORA","ROMO","LAVO","YOSE":stone=Vector3(.92,.84,.64)

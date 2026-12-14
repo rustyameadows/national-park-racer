@@ -15,7 +15,7 @@ var _c := PackedColorArray()
 var _idx := PackedInt32Array()
 
 
-func build(route:RefCounted) -> void:
+func build(route:RefCounted,tread:RefCounted=null) -> void:
 	_make_shader()
 	_rng.seed=821480
 	# Thirteen short templates tied to the surveyed shoulders. Keep open
@@ -47,6 +47,39 @@ func build(route:RefCounted) -> void:
 				variant=_rng.randi_range(10,12)
 			elif shelf:variant=_rng.randi_range(5,9)
 			_instance(strips[variant],Transform3D(basis,pos),86.)
+
+	if tread:_wash(route,tread)
+
+# Small fans of broken granite washed into the margin, particularly where
+# the high side meets a banked corner. Anchor each chip to the SAME triangle
+# the tire would touch. Group in strips so only a few patches are drawn.
+func _wash(route:RefCounted,tread:RefCounted)->void:
+	_rng.seed=142357
+	var start:=0.
+	while start<route.length:
+		var end:=minf(start+43.,route.length)
+		for side:float in [-1.,1.]:
+			var d:=start+_r(.1,1.76)
+			while d<end:
+				var s:float=route.gps[int(d/route.step)%route.count]
+				if not (route.in_fork(d) and side<0.):
+					var wall:bool=(s>170. and s<339.) or (s>534. and s<887.)
+					var radius:=_r(.051,.15) if wall else _r(.036,.105)
+					var edge:=_r(5.42,6.22)
+					var ink:=Color("845944").lerp(Color("e4c399"),_r(.0,1.))
+					var fall:=_r(-.97,.97)
+					for k in _rng.randi_range(4,10):
+						var t:=_rng.randf()
+						var x:=clampf(edge+.36*t+_r(-.51,.5),4.94,6.33)
+						var p:Vector3=route.point(d+fall*t+_r(-.43,.43),x*side)
+						var ground:float=tread.support_height(p)
+						if not is_finite(ground):continue
+						var h:=radius*(1.-t*.7)
+						p.y=ground-h*.041
+						_rock(p,Vector3(_r(.74,1.06),_r(.40,.76),_r(.79,1.34))*h,ink)
+				d+=_r(.71,3.71)
+		if not _v.is_empty():_instance(_batch(),Transform3D.IDENTITY,98.)
+		start=end
 
 func _instance(mesh:Mesh,tr:Transform3D,limit:float)->void:
 	var item:=MeshInstance3D.new()
@@ -102,9 +135,10 @@ func _brush(base:Vector3,s:float,silver:bool)->void:
 			var color:=leaf.lerp(bleached,_r(.09,.89))
 			var width:=s*_r(.009,.016)
 			var start:=_v.size()
-			_put(a-edge*width,axis,twig,.71,TIMBER)
-			_put(a+edge*width,axis,twig,.87,TIMBER)
-			_put(b,ray,bleached,1.11,TIMBER)
+			var bark_face:=(b-a).cross(edge).normalized()
+			_put(a-edge*width,bark_face,twig,.71,TIMBER)
+			_put(a+edge*width,bark_face,twig,.87,TIMBER)
+			_put(b,bark_face,bleached,1.11,TIMBER)
 			_face(start,start+1,start+2)
 			if i%3==2:continue
 			for n in 4:
@@ -112,10 +146,12 @@ func _brush(base:Vector3,s:float,silver:bool)->void:
 				var to:=span+(U*_r(.05,.19)+edge*(.092 if n%2 else -.092))*s
 				var half:=(ray*.61+axis*.44)*s*_r(.017,.057)
 				var j:=_v.size()
-				_put(span,ray,color,.61,FELT)
-				_put(span.lerp(to,.56)+half,axis,color,1.,FELT)
-				_put(span.lerp(to,.63)-half,U,color,.86,FELT)
-				_put(to,U,color,1.23,FELT)
+				var face:=(to-span).cross(half).normalized()
+				if face.y<0.:face=-face
+				_put(span,face,color,.61,FELT)
+				_put(span.lerp(to,.56)+half,face+half*2.,color,1.,FELT)
+				_put(span.lerp(to,.63)-half,face-half*2.,color,.86,FELT)
+				_put(to,face,color,1.23,FELT)
 				_face(j,j+1,j+2)
 				_face(j+2,j+1,j+3)
 
@@ -164,7 +200,9 @@ void fragment(){
 	}
 	base*=.64+.36*smoothstep(-.03,.183,local.y);
 	base+=fabric*vec3(.072,.059,.031)*fringe*max(.0,.97+detail);
-	ALBEDO=OUTPUT_IS_SRGB?base:pow(max(base,vec3(.001)),vec3(2.2));
+	// Very thin leaves can extrapolate vertex color outside the triangle under MSAA.
+	base=clamp(base,vec3(.001),vec3(1.12));
+	ALBEDO=OUTPUT_IS_SRGB?base:pow(base,vec3(2.2));
 	ROUGHNESS=.93;
 	SPECULAR=.18;
 	BACKLIGHT=ALBEDO*vec3(.54,.43,.29)*fabric;
@@ -271,7 +309,11 @@ func _branch(points:PackedVector3Array, widths:PackedFloat32Array, sides:int, ba
 			var shade:float=relief*_r(.87,1.13)
 			_put(points[i]+n*widths[i]*relief,n,bark,shade,TIMBER,Vector2(float(k)/sides,meters))
 		if i>0:_join(sides)
-	var base:=_v.size()-sides
+	# End grain needs a separate normal from the sides of the twig.
+	var base:=_v.size()
+	for k in sides:
+		var src:=base-sides+k
+		_put(_v[src],tangent,_c[src],1.,TIMBER,_uv[src])
 	for k in range(1,sides-1):_face(base,base+k,base+k+1)
 
 
@@ -287,7 +329,7 @@ func _grass(p:Vector3,h:float) -> void:
 		var base:=p+dir*_r(.0,.29)*h-U*.046
 		var top:=base+(U*_r(.46,1.16)+dir*_r(.14,.96))*h
 		var mid:=base.lerp(top,.59)+U*.125*h
-		var n:=(U*.48+dir).normalized()
+		var n:=w.cross(top-base).normalized()
 		_put(base-w,n,root_tint,.42,FELT)
 		_put(base+w,n,root_tint,.48,FELT)
 		_put(mid-w*.72,n,tint,.96,FELT)
@@ -297,12 +339,30 @@ func _grass(p:Vector3,h:float) -> void:
 		_face(i,i+1,i+2)
 		_face(i+2,i+1,i+3)
 		_face(i+2,i+3,i+4)
+		# A few wind-bent stalks break the even height of the clump.
+		if j%6==0:
+			var stalk:=top+U*.49*h+dir*.15*h
+			var side:=w*1.09
+			n=side.cross(stalk-mid).normalized()
+			i=_v.size()
+			_put(mid-w*.36,n,tint,.76,FELT)
+			_put(mid+w*.36,n,tint,.91,FELT)
+			_put(stalk,n,straw,1.16,FELT)
+			_face(i,i+1,i+2)
+			for k in 5:
+				var pos:=stalk-(stalk-top)*k*.081
+				var end:=pos+U*h*.13+side*(2.4 if k%2 else -2.4)
+				i=_v.size()
+				_put(pos-side,n,tint,.89,FELT)
+				_put(pos+side,n,straw,1.03,FELT)
+				_put(end,n,straw,1.19,FELT)
+				_face(i,i+1,i+2)
 
 
 # Scatter the color among a handful of fine grass stems. Deliberately
 # smaller and scarcer than the compact flowers on the tree crowns.
 func _flowers(p:Vector3,s:float,violet:bool) -> void:
-	var color:=Color("c294d2") if violet else Color("f4bc34")
+	var color:=Color("a272cf") if violet else Color("f2a42e")
 	var green:=Color("819055")
 	for j in 5:
 		var foot:=p+_ray(j*2.40)*.28*s
@@ -311,22 +371,28 @@ func _flowers(p:Vector3,s:float,violet:bool) -> void:
 		var face:=Vector3(_r(-.62,.72),_r(.33,.95),_r(-.68,.92)).normalized()
 		var across:=face.cross(U).normalized()
 		var up:=face.cross(across)
-		_pompom(flower,Vector3.ONE*.027*s,Color("aa5c18"),4,2)
+		_pompom(flower,Vector3.ONE*.036*s,Color("aa5c18"),4,2)
 		var petals:=5 if violet else 8
 		for k in petals:
 			var a:=k*TAU/petals
 			var dir:=across*cos(a)+up*sin(a)
 			var crosswise:=face.cross(dir)
-			var w:=crosswise*(.033 if violet else .022)*s
-			var tip:=flower+(dir*.083+face*_r(.011,.051))*s
+			var w:=crosswise*(.047 if violet else .028)*s
+			var tip:=flower+(dir*.116+face*_r(.014,.069))*s
 			var mid:=flower.lerp(tip,.77)
 			var n:=_v.size()
-			_put(flower,face,color,.73,FELT)
-			_put(mid-w,face,color,1.09,FELT)
-			_put(mid+w,face,color,.97,FELT)
-			_put(tip,face,color,1.19,FELT)
-			_face(n,n+1,n+2)
-			_face(n+1,n+2,n+3)
+			var lip:=mid+face*.008*s
+			var vein:=mid-face*.007*s
+			var centre:=color.lerp(Color("ad5828"),.42)
+			_put(flower,face,centre,.76,FELT)
+			_put(lip-w,face+crosswise*.48,color,1.05,FELT)
+			_put(lip+w,face-crosswise*.48,color,.96,FELT)
+			_put(vein,face,color,.88,FELT)
+			_put(tip,face,color,1.21,FELT)
+			_face(n,n+1,n+3)
+			_face(n,n+3,n+2)
+			_face(n+1,n+4,n+3)
+			_face(n+3,n+4,n+2)
 
 
 func _pebbles(p:Vector3) -> void:

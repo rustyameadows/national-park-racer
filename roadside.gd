@@ -34,6 +34,7 @@ func build(route:RefCounted, grain:ImageTexture, _carved:bool) -> void:
 	_length=route.length
 	_rng.seed=92473
 	_materials(grain)
+	_cork.set_shader_parameter("mojave",true)
 	_chamfer_template()
 	_flags.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for span:Vector2 in [Vector2(78,136),Vector2(277,346),Vector2(720,780),Vector2(1114,1183)]:
@@ -77,6 +78,7 @@ uniform sampler2D pattern: repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grit: repeat_enable, filter_linear_mipmap_anisotropic;
 void fragment(){
 	bool stone=COLOR.a<.45;
+	bool brass=COLOR.a>.82 && COLOR.a<.94;
 	bool enamel=COLOR.a>.46&&COLOR.a<.82;
 	vec2 uv=UV;
 	float t=texture(pattern,uv*vec2(.143,.055)).r;
@@ -85,7 +87,7 @@ void fragment(){
 	float veining=sin(uv.x*168.0+21.*t+5.*lines);
 	vec3 base=COLOR.rgb*(.78+.23*t+.21*lines);
 	float worn=smoothstep(.581,.704,lines*.58+chips*.42);
-	base=mix(base,vec3(.492,.296,.163),worn*(enamel?.17:.72));
+	base=mix(base,vec3(.492,.296,.163),worn*(brass?.12:enamel?.17:.72));
 	base*=.81+.23*lines+.19*(chips-.45)+.19*t+.022*veining;
 	float spec=.22;
 	if(stone) {
@@ -102,9 +104,15 @@ void fragment(){
 		base*=1.-.46*seam+.12*smoothstep(.33,.427,bevel);
 		spec=.11;
 	}
-	ALBEDO=pow(min(base,vec3(1.)),vec3(2.2));
+	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
 	EMISSION=enamel?ALBEDO*(base.b>base.r ? 2.4 : .51):vec3(0.);
-	ROUGHNESS=.76+chips*.14;
+	if(brass){
+		base=COLOR.rgb*(.92+.13*lines+.08*t);
+		ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
+		spec=.43;
+	}
+	METALLIC=brass?.68:0.;
+	ROUGHNESS=(brass?.31:enamel?.48:.76)+chips*.14;
 	SPECULAR=spec;
 }
 """
@@ -121,10 +129,16 @@ void vertex() {
 	VERTEX.xyz+=gust*UV.y;
 }
 void fragment() {
-	float stitch=step(.45,fract(UV.y*22.))*step(.36,abs(UV.x-.5));
-	ALBEDO=mix(pow(COLOR.rgb,vec3(2.2)),vec3(.95,.72,.41),.59*stitch);
-	EMISSION=ALBEDO*.19;
-	ROUGHNESS=.93;
+	float near_stitch=1.-smoothstep(.011,.047,fwidth(UV.y));
+	float seam=step(.46,abs(UV.x-.5))*step(.08,UV.y);
+	float stitch=step(.45,fract(UV.y*21.))*seam*near_stitch;
+	float folded=1.-smoothstep(.019,.087,UV.y);
+	ALBEDO=mix(pow(clamp(COLOR.rgb,vec3(0.),vec3(1.)),vec3(2.2)),vec3(.95,.72,.41),.59*stitch);
+	ALBEDO*=1.-.22*folded;
+	// Warm light through the dyed canvas.
+	EMISSION=ALBEDO*vec3(.315,.295,.245);
+	SPECULAR=.045;
+	ROUGHNESS=.91;
 }
 """
 	_cloth.shader=silk
@@ -234,6 +248,40 @@ func _beam(a:Vector3,b:Vector3,up:Vector3,width:float,height:float,radius:float,
 	var across:=up.cross(along).normalized()
 	var r:=Basis(across,along.cross(across),along)
 	_cut((a+b)*.5,Vector3(width,height,a.distance_to(b)+.014),r,radius,paint)
+
+
+# Turned fittings share the rail batch. Radius and axial position are
+# specified in a profile through the spindle. Duplicate the ring at each
+# hard break so a polished rim catches the sun independently of the shaft.
+func _turned(c:Vector3,r:Basis,profile:PackedVector2Array,colors:Array,sides:=8)->void:
+	for j in profile.size()-1:
+		var a:=profile[j]
+		var b:=profile[j+1]
+		var slope:=Vector2(b.y-a.y,a.x-b.x).normalized()
+		var color:=Color(colors[j])
+		color.a=.65 if color.b>color.r else .88
+		var offset:=_p.size()
+		for k in sides:
+			var radial:=r.x*cos(TAU*k/sides)+r.z*sin(TAU*k/sides)
+			var n:=(radial*slope.x+r.y*slope.y).normalized()
+			_vertex(c+radial*a.x+r.y*a.y,n,color,Vector2(float(k)/sides,a.y))
+			if b.x>0.:
+				_vertex(c+radial*b.x+r.y*b.y,n,color,Vector2(float(k)/sides,b.y))
+		if b.x<=0.:_vertex(c+r.y*b.y,r.y.normalized(),color,Vector2(.5,b.y))
+		for k in sides:
+			var next:=(k+1)%sides
+			if b.x<=0.:
+				_idx.append_array(PackedInt32Array([offset+k,offset+next,offset+sides]))
+			else:
+				var i:=offset+k*2
+				var h:=offset+next*2
+				_pair(i,h,i+1,h+1)
+
+
+func _stud(c:Vector3,r:Basis,size:float)->void:
+	var axis:=Basis(r.x,r.z,-r.y).scaled(Vector3.ONE*size)
+	_turned(c,axis,PackedVector2Array([Vector2(.98,-.16),Vector2(.98,.12),Vector2(.77,.28),
+		Vector2(.67,.49),Vector2(0.,.49)]),["60391d","b2763a","efb552","ffda89"],6)
 
 
 func _stations(pair:Vector2) -> Vector2:
@@ -357,9 +405,14 @@ func _post(foot:Vector3,r:Basis,side:float,decorated:bool) -> void:
 	var paint:="a36538" if not decorated else "206763"
 	_cut(foot+r.y*.356,Vector3(.314,1.13,.313),r,.038,paint)
 	var bolt:=foot+r.y*.663-r.x*(side*.267)
-	_cut(bolt,Vector3(.067,.112,.112),r,.022,"653b26")
-	_cut(bolt-r.x*(side*.034)+r.y*.01,Vector3(.022,.066,.064),r,.009,"d6a055")
-	if decorated:_cut(foot+r.y*.918,Vector3(.34,.074,.34),r,.017,"f5b53a")
+	var face:=r*Basis(Vector3.UP,-side*PI*.5)
+	_stud(bolt,face,.085)
+	_cut(foot+r.y*.079,Vector3(.34,.098,.34),r,.018,"492d21")
+	if decorated:
+		_cut(foot+r.y*.863,Vector3(.342,.072,.342),r,.012,"422718")
+		_cut(foot+r.y*.94,Vector3(.386,.111,.386),r,.032,"f5b53a")
+		_cut(foot+r.y*1.015,Vector3(.248,.087,.248),r,.034,"e76532")
+		_cut(foot+r.y*.307,Vector3(.327,.084,.327),r,.014,"f2b643")
 
 
 func _directions() -> void:
@@ -406,11 +459,38 @@ func _sign(d:float,direction:float) -> void:
 		_cut(c+r*Vector3(.0,1.292+i*.298,.0),Vector3((2.224+.024*i)*width,.297,.145),r,.014,paint)
 	for side:float in [-1.,1.]:
 		for y:float in [1.292,1.888]:
-			_cut(c+r*Vector3(side*.992*width,y,.078),Vector3(.073,.073,.04),r,.017,"573124")
+			_stud(c+r*Vector3(side*.992*width,y,.073),r,.06)
 	for x:float in [-.57,0.,.57]:
-		for side:float in [-1.,1.]:
-			_cut(c+r*Vector3(x*width,1.59+side*.171,.076),Vector3(.208,.479,.019),r*Basis(Vector3.BACK,direction*side*.614),.006,"bf311c")
-		_cut(c+r*Vector3(x*width+.106*direction,1.59,.075),Vector3(.18,.18,.02),r*Basis(Vector3.BACK,.785),.005,"bf311c")
+		_chevron(c+r*Vector3(x*width,1.59,0.),r,direction)
+
+
+# One continuous raised profile. The two bars of the old mark overlapped
+# exactly at the elbow, leaving a torn highlight in motion.
+func _chevron(center:Vector3,r:Basis,direction:float)->void:
+	var outline:=PackedVector2Array([Vector2(-.237,-.36),Vector2(-.008,-.36),
+		Vector2(.257,0.),Vector2(-.008,.36),Vector2(-.237,.36),Vector2(.028,0.)])
+	var origin:=_p.size()
+	for v in outline:
+		_vertex(center+r*Vector3(v.x*direction,v.y,.117),r.z,Color("c22e19"),v)
+	if direction>0.:
+		_pair(origin,origin+5,origin+1,origin+2)
+		_pair(origin+5,origin+4,origin+2,origin+3)
+	else:
+		_pair(origin+1,origin+2,origin,origin+5)
+		_pair(origin+2,origin+3,origin+5,origin+4)
+	for k in outline.size():
+		var a:=outline[k]
+		var b:=outline[(k+1)%outline.size()]
+		var n:=(r.x*(b.y-a.y)*direction-r.y*(b.x-a.x)).normalized()
+		for v in [a,b]:
+			var p:=Vector3(v.x*direction,v.y,.0)
+			_vertex(center+r*(p*1.081+Vector3.BACK*.066),n,Color("7e2514"),v)
+			_vertex(center+r*(p*1.081+Vector3.BACK*.098),n,Color("ad2918"),v)
+			_vertex(center+r*(p+Vector3.BACK*.117),(n+r.z).normalized(),Color("e75221"),v)
+		var j:=_p.size()-6
+		for t in [j,j+1]:
+			if direction>0.:_pair(t,t+1,t+3,t+4)
+			else:_pair(t+3,t+4,t,t+1)
 
 
 func _bunting(d:float) -> void:
@@ -419,7 +499,10 @@ func _bunting(d:float) -> void:
 	for side:float in [-1.,1.]:
 		var at:=origin+r.x*6.015*side
 		_cut(at-r.y*2.53,Vector3(.181,5.76,.181),r,.022,"954a25")
-		_cut(at+r.y*.274,Vector3(.286,.24,.286),r,.063,"ffb222")
+		_turned(at,r,PackedVector2Array([Vector2(.13,.138),Vector2(.168,.203),Vector2(.168,.274),
+			Vector2(.12,.36),Vector2(0.,.396)]),["793c23","ea7329","ffb833","ffd471"])
+		_cut(at-r.y*5.054,Vector3(.344,.83,.344),r,.038,"7b3e25")
+		_cut(at-r.y*4.752,Vector3(.366,.116,.366),r,.022,"ed9b32")
 		for j in 2:
 			_cut(at-r.y*(.125+.22*j),Vector3(.205,.144,.205),r,.02,"e7471c")
 	_string(origin,r,12.03,.88,.61,int(d))
@@ -434,13 +517,36 @@ func _string(origin:Vector3,r:Basis,width:float,sag:float,drop:float,phase:int) 
 		var b:=origin+r*Vector3(width*(v-.5),-sag*sin(PI*v),0.)
 		_beam(a,b,r.y,.032,.031,.006,"8d5022")
 		var col:=Color(FLAGS[(j+phase)%4])
-		for k in 4:
-			var f:=.061+k*.22
-			for pos:Vector2 in [Vector2(f,0.),Vector2(f+.22,0.),Vector2(.5,.99)]:
-				_flags.set_normal(r.z)
-				_flags.set_uv(pos)
-				_flags.set_color(col)
-				_flags.add_vertex(a.lerp(b,pos.x)+r*Vector3(.061*pos.y,-drop*pos.y,.025*sin(pos.x*14.)))
+		# The top of each cotton flag stays wrapped on the cord. Subsequent
+		# rows taper and twist into the wind instead of sharing a flat tip.
+		var verts:=PackedVector3Array()
+		var uv:=PackedVector2Array()
+		var colors:=PackedColorArray()
+		var flutter:=.55+.21*sin(float(phase+j)*1.79)
+		for row:float in [0.,.076,.32,.62,1.]:
+			for x in 6:
+				var u0:=float(x)/5.
+				var w:=lerpf(.053+.894*u0,.5,row)
+				var hem:=Color("ffe4af") if row==0. else col
+				var roll:=sin(u0*9.2+.77*j+row*3.6)
+				var crease:=.067*roll*sin(PI*row)+.17*flutter*row
+				verts.append(a.lerp(b,w)+r*Vector3(.097*row*flutter,-drop*row,crease))
+				colors.append(hem*(.94+.058*roll))
+				uv.append(Vector2(u0,row))
+		for row in 4:
+			for k in 5:
+				var m:=row*6+k
+				var corners:=[m,m+1,m+6]
+				if row<3:corners.append_array([m+6,m+1,m+7])
+				for t in range(0,corners.size(),3):
+					var i:int=corners[t]
+					var n:=(verts[corners[t+2]]-verts[i]).cross(verts[corners[t+1]]-verts[i]).normalized()
+					for j0 in 3:
+						var index:int=corners[t+j0]
+						_flags.set_normal(n)
+						_flags.set_uv(uv[index])
+						_flags.set_color(colors[index])
+						_flags.add_vertex(verts[index])
 
 
 func _gate() -> void:
@@ -453,9 +559,16 @@ func _gate() -> void:
 			for h:float in [-4.82,-2.61,-1.36,.82]:
 				_cut(pier+r*Vector3(0.,h,z),Vector3(.592,.156,.581),r,.033,"4e3730")
 			_beam(pier+r*Vector3(-side*.14,-2.23,z),pier+r*Vector3(-side*1.77,-.86,z),r.y,.305,.283,.036,"af663a")
+		# Back the striped guards against the front posts. Each guard
+		# used to stand proud of the pier with daylight behind it.
+		_cut(pier+r*Vector3(.0,-3.216,.675),Vector3(.685,3.486,.107),r,.029,"58341f")
 		for i in 10:
 			var y:=-4.72+.334*i
 			_cut(pier+r*Vector3(0.,y,.725),Vector3(.61,.319,.102),r,.019,"efb34a" if i%2 else "c84723")
+			if i in [0,9]:
+				for x:float in [-.19,.19]:_stud(pier+r*Vector3(x,y,.776),r,.052)
+		_cut(pier+r*Vector3(0.,-4.95,.0),Vector3(.79,.72,1.64),r,.075,"522b1d")
+		_cut(pier+r*Vector3(0.,-4.69,.0),Vector3(.82,.105,1.69),r,.021,"daa44e")
 		_cut(pier+r*Vector3(0.,.871,.0),Vector3(.8,.23,1.61),r,.04,"f0b352")
 		_cut(pier+r*Vector3(0.,1.13,.0),Vector3(.756,.42,.74),r,.126,"ca5428")
 		_cut(pier+r*Vector3(0.,1.365,.0),Vector3(.47,.17,.48),r,.048,"edb550",true)
@@ -469,7 +582,7 @@ func _gate() -> void:
 				var tag:=Vector3(side*(4.527+x*.373),.563-y*.375,.808)
 				_cut(c+r*tag,Vector3(.371,.373,.045),r,.011,"f8dfac" if (x+y)%2 else "243231",true)
 		for v:float in [-.63,.0,.63]:
-			_cut(c+r*Vector3(side*6.055,v,.82),Vector3(.16,.16,.088),r,.04,"e59946",true)
+			_stud(c+r*Vector3(side*6.055,v,.80),r,.099)
 	_wordmark(c+r.z*.796,r)
 	_string(c-r.y*.98,r,11.67,.285,.404,1)
 
@@ -541,6 +654,7 @@ func _wordmark(origin:Vector3,r:Basis) -> void:
 
 func _extra(id:int)->void:
 	var path:PackedFloat32Array=_route.paths[id]
+	var deck:Array[PackedVector3Array]=[]
 	var prior:=false
 	for j in path.size()/8:
 		var d:=path[j*8]
@@ -563,6 +677,7 @@ func _extra(id:int)->void:
 			if prior and k:
 				var at:=_p.size()-1
 				_pair(at-10,at-1,at-9,at)
+		if id==2 and g>=913. and g<=926.:deck.append(_p.slice(_p.size()-9))
 		prior=true
 	_flush("Soft sand" if id==1 else "Wind window",_cork)
 	for j in range(1,path.size()/8-1):
@@ -573,11 +688,12 @@ func _extra(id:int)->void:
 		var r:Basis=_route.facing(d,id)
 		var ramp:=id==2 and g>=913. and g<=926.
 		if ramp:
-			_cut(q-r.y*.127,Vector3(7.93,.333,.61),r,.035,"bc6734" if j%2 else "e09755")
+			_cut(q-r.y*.203,Vector3(7.93,.333,.61),r,.035,"a2572f" if j%2 else "bf7f45")
 			for side:float in [-1.,1.]:
-				_cut(q+r.x*side*3.69,Vector3(.42,.226,.66),r,.042,"50fff9",true)
+				_cut(q+r.x*side*3.69+r.y*.021,Vector3(.435,.256,.66),r,.034,"854022")
+				_cut(q+r.x*side*3.69+r.y*.145,Vector3(.251,.084,.64),r,.023,"50fff9",true)
 				if j%10==6:
-					_cut(q+r.y*.093+r.x*side*.86,Vector3(2.18,.04,.416),r*Basis(Vector3.UP,-side*.51),.012,"fff692",true)
+					_cut(q+r.y*.121+r.x*side*.86,Vector3(2.18,.04,.416),r*Basis(Vector3.UP,-side*.51),.012,"fff692",true)
 		if id==2 and g>=969. and g<=986.:
 			_cut(q-r.y*.85,Vector3(7.86,1.67,.72),r,.078,"97613e")
 		var clear:float=q.distance_to(_route.point(d))
@@ -609,7 +725,65 @@ func _extra(id:int)->void:
 		var c:Vector3=_route.axis(start+1.,2)
 		for i in 9:
 			_cut(c-r.y*(.23+.346*i),Vector3(7.97,.349,2.44),r,.041,"986742" if i%2 else "ac7949")
+		_landing(start)
 	_flush("Launch planks and pennants",_wood)
+	if deck.size()>1:_deck(deck)
+
+
+# The rough track still supports the wheels. Lay the plank faces along
+# those exact rows so the tyre grooves cannot poke through the timber.
+func _deck(rows:Array[PackedVector3Array])->void:
+	for j in rows.size()-1:
+		var a:=rows[j]
+		var b:=rows[j+1]
+		var color:=Color("c47840" if j%2 else "de9953")
+		for k in 8:
+			var u:=(a[k+1]-a[k]).normalized()
+			var n:=u.cross(b[k]-a[k]).normalized()
+			for t:float in [0.,.063,.937,1.]:
+				var edge:=t==0. or t==1.
+				for i in [k,k+1]:
+					var p:=a[i].lerp(b[i],t)+Vector3.UP*(.007 if edge else .019)
+					var shade:=.63 if edge else 1.
+					_vertex(p,n,Color(color.r*shade,color.g*shade,color.b*shade),Vector2(t*.42+float(j),float(i)*.975))
+				if t>0.:
+					var l:=_p.size()-4
+					_pair(l,l+2,l+1,l+3)
+	_flush("Wind window decking",_wood)
+
+# Seen from the air at Wind Window. Carry the same timber joinery down
+# from the upper road and put a pair of lights on the actual touchdown lip.
+# The braces never touch the collision mesh or the moving wheel probes.
+func _landing(start:float)->void:
+	var state:=_rng.state
+	var r:Basis=_route.facing(start,2)
+	var c:Vector3=_route.axis(start,2)
+	for side:float in [-1.,1.]:
+		var edge:=c+side*3.83*r.x
+		_cut(edge+Vector3.UP*.26,Vector3(.216,1.42,.25),r,.037,"643928")
+		_cut(edge+Vector3.UP*.79,Vector3(.27,.196,.27),r,.042,"72fff5",true)
+		_cut(edge+Vector3.UP*.926,Vector3(.3,.09,.3),r,.023,"df993d")
+		for j in 6:
+			var at:Vector3=_route.axis(start+.87*j,2)+side*3.69*_route.facing(start+.87*j,2).x
+			_cut(at-r.y*.066,Vector3(.38,.192,.89),r,.027,"f4c266" if j%2 else "b74626")
+	var a:float=_route.chain(943.)
+	var b:float=_route.chain(970.)
+	var spans:=ceili((b-a)/3.12)
+	for j in spans:
+		var d:=lerpf(a,b,float(j)/spans)
+		var e:=lerpf(a,b,float(j+1)/spans)
+		var p:Vector3=_route.point(d,-6.52)
+		var q:Vector3=_route.point(e,-6.52)
+		_beam(p+Vector3.UP*.44,q+Vector3.UP*.44,Vector3.UP,.17,.16,.03,"bc8958")
+		_cut(p+Vector3.UP*.20,Vector3(.24,.91,.24),_route.frame(d),.038,"926342")
+		if j%3==0:_cut(p+Vector3.UP*.68,Vector3(.24,.104,.24),_route.frame(d),.016,"85dfec",true)
+		_beam(p-Vector3.UP*.19,q-Vector3.UP*.19,Vector3.UP,.42,.35,.037,"a06438")
+		_beam(p-Vector3.UP*.47,q-Vector3.UP*.47,Vector3.UP,.32,.25,.026,"673e27")
+		_beam(p-Vector3.UP*.28,p-Vector3.UP*4.25,_route.frame(d).x,.41,.43,.043,"81482d")
+		_beam(p-Vector3.UP*2.74,q-Vector3.UP*.416,Vector3.UP,.27,.25,.032,"ae7041")
+		_cut(p-Vector3.UP*.36,Vector3(.52,.135,.55),_route.frame(d),.02,"56402f")
+	_cut(_route.point(b,-6.52,.2),Vector3(.24,.91,.24),_route.frame(b),.038,"926342")
+	_rng.state=state
 
 func _reflectors()->void:
 	for i in ceili(_length/10.):
@@ -619,9 +793,17 @@ func _reflectors()->void:
 		for side:float in [-1.,1.]:
 			if side<0. and _route.in_fork(d):continue
 			var at:Vector3=_route.point(d,side*5.75)
-			if not _needs_rail(d,side,_left_exposure if side<0. else _right_exposure):
-				_cut(at+r.y*.24,Vector3(.17,.73,.178),r,.035,"614637")
-			_cut(at+r.y*.512,Vector3(.196,.171,.232),r,.028,"69dbf4",true)
+			var mounted:=_needs_rail(d,side,_left_exposure if side<0. else _right_exposure)
+			if not mounted:
+				_cut(at+r.y*.152,Vector3(.176,.56,.181),r,.024,"67422a")
+				_cut(at+r.y*.129,Vector3(.191,.066,.197),r,.015,"e79539")
+			else:
+				# A brass foot fastens the lens on top of the split rail.
+				at+=r.y*.416
+			_turned(at,r,PackedVector2Array([Vector2(.112,.352),Vector2(.15,.411),Vector2(.15,.435),
+				Vector2(.129,.447),Vector2(.129,.568),Vector2(.154,.578),Vector2(.154,.61),
+				Vector2(.087,.668),Vector2(0.,.668)]),["784425","d59b49","4d3322","69dbf4","85502a",
+				"e4a14b","a55832","87442b"])
 	_flush("Moonlit trail markers",_wood)
 
 # Small washboard ridges and two broken wheel ruts, represented in geometry.

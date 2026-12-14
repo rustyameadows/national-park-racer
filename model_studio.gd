@@ -1,0 +1,284 @@
+extends Control
+## Same procedure, materials and seated pose as the running game. Only the
+## environment and camera change. The cockpit view hides the occupant.
+signal closed(driver:int)
+const Car:=preload("res://maple.gd")
+const BLOCK:=preload("res://Lato-Black.ttf")
+const FAST:=preload("res://Lato-HeavyItalic.ttf")
+const INK:=Color("10323b")
+const AMBER:=Color("ffbc42")
+const PAPER:=Color("fff1d0")
+const VIEWS:=["Racer","Face","Tire","Cockpit","Grille","Badge"]
+const EYES:=[1.293,1.309,1.307,1.325,1.346,1.403,1.344,1.328,1.369,1.373,1.338,1.359]
+# Each hero frame centers the projected bounds, including the scarf.
+const FRAMES:=[
+	Vector4(0.03683, 0.66292, 0.13312, 2.99819),
+	Vector4(0.03377, 0.80634, 0.21652, 3.28001),
+	Vector4(0.02314, 0.70206, 0.11307, 3.21673),
+	Vector4(0.03476, 0.65012, 0.12980, 2.99819),
+	Vector4(0.04800, 0.73184, 0.15098, 3.03703),
+	Vector4(0.05124, 0.75182, 0.15616, 3.09655),
+	Vector4(0.01103, 0.66596, 0.18012, 3.10862),
+	Vector4(0.03311, 0.63995, 0.12716, 2.99819),
+	Vector4(0.01899, 0.67639, 0.10641, 3.21673),
+	Vector4(0.02574, 0.71808, 0.11722, 3.21673),
+	Vector4(0.05088, 0.74959, 0.15559, 3.08991),
+	Vector4(0.05108, 0.75083, 0.15591, 3.09359),
+]
+var world:=Node3D.new()
+var floor_finish:=ShaderMaterial.new()
+var camera:=Camera3D.new()
+var car:Car
+var driver:=0
+var view:=0
+var zoom:=1.
+var yaw:=0.
+var pitch:=0.
+var focus:=Vector3.ZERO
+var span:=1.
+var clean:=false
+var _hover:=-1
+var _pad:=false
+var _hits:Array[Rect2]=[]
+
+func open(id:int)->void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter=MOUSE_FILTER_IGNORE
+	_pad=not Input.get_connected_joypads().is_empty()
+	lights()
+	resized.connect(_position)
+	choose(id)
+
+func soft(at:Vector3,tint:String,power:float,shadows:=false):
+	var l:=DirectionalLight3D.new()
+	world.add_child(l)
+	l.light_color=Color(tint)
+	l.light_energy=power
+	l.shadow_enabled=shadows
+	l.light_specular=.69
+	l.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	l.directional_shadow_max_distance=19.
+	l.shadow_bias=.05
+	l.shadow_normal_bias=.7
+	l.light_angular_distance=2.
+	l.look_at(-at)
+
+func lights()->void:
+	add_child(world)
+	world.add_child(camera)
+	var e:=Environment.new()
+	e.background_mode=Environment.BG_COLOR
+	e.background_color=Color("b6bec4")
+	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color=Color("f4f7ff")
+	e.ambient_light_energy=.47
+	e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	e.tonemap_exposure=.976
+	e.tonemap_white=4.3
+	e.ssao_enabled=true
+	e.ssao_radius=.72
+	e.ssao_intensity=2.72
+	e.ssao_power=1.5
+	e.ssao_detail=.68
+	e.ssao_light_affect=.24
+	camera.environment=e
+	camera.near=.05
+	camera.far=54.
+	camera.make_current()
+	soft(Vector3(.86,1.26,-.79),"fff2df",1.73,true)
+	soft(Vector3(-.95,.57,-.61),"d9eeff",.49)
+	soft(Vector3(-.36,1.03,.84),"fff1e3",1.34,true)
+	var plane:=MeshInstance3D.new()
+	var sweep:=PlaneMesh.new()
+	sweep.size=Vector2(96,96)
+	# Diffuse contact under the static model in a white sweep. Project the
+	# four actual hub centers onto the floor in choose(). The directional
+	# lights cast the longer, moving shadows independently.
+	var shader:=Shader.new()
+	shader.code="""
+shader_type spatial;
+uniform vec4 axle[4];
+float falloff(vec2 p){
+	return exp(-dot(p,p));
+}
+void fragment(){
+	vec2 p=vec2((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz);
+	float ao=.49*falloff((p+vec2(0.,.05))/vec2(.63,1.03));
+	for(int k=0;k<4;k++){
+		vec2 q=(p-axle[k].xy)/axle[k].zw;
+		float patch=.61*falloff(q)+.29*falloff(q*.46);
+		ao=max(ao,patch);
+	}
+	ALBEDO=vec3(.192,.221,.255)*(1.-ao);
+	ROUGHNESS=.86;
+	SPECULAR=.19;
+}
+"""
+	floor_finish.shader=shader
+	plane.mesh=sweep
+	plane.position.y=-.001
+	plane.material_override=floor_finish
+	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	world.add_child(plane)
+	camera.keep_aspect=Camera3D.KEEP_WIDTH
+
+func choose(id:int)->void:
+	if car:car.free()
+	driver=posmod(id,Car.NAMES.size())
+	car=Car.new()
+	world.add_child(car)
+	car.build(true,driver)
+	car.pose(87./60.,0.,0.)
+	var centers:=PackedVector4Array()
+	for p in car._rest:
+		centers.append(Vector4(p.x,p.z,.184 if p.z>0. else .15,.139))
+	floor_finish.set_shader_parameter("axle",centers)
+	frame(view)
+
+func frame(index:int)->void:
+	view=posmod(index,VIEWS.size())
+	var f:Vector4=FRAMES[driver]
+	# Subject center, elevation, azimuth, horizontal span at focus (36 mm sensor).
+	var shots:=[
+		[Vector3(f.x,f.y,f.z),17.,32.,f.w],
+		[Vector3(0.,EYES[driver]+.015,-.233),10.,15.,1.025],
+		[Vector3(-.799,.332,.708),14.,119.,1.09],
+		[Vector3(0.,.805,-.315),42.,153.,1.198],
+		[Vector3(0.,.432,-1.085),17.,16.,1.086],
+		[Vector3(0.,.419,1.014),12.,167.,1.14]]
+	var shot:Array=shots[view]
+	focus=shot[0]
+	pitch=deg_to_rad(shot[1])
+	yaw=deg_to_rad(shot[2])
+	span=shot[3]
+	zoom=1.
+	car._driver.visible=view!=3
+	for arm in car._arms:arm.visible=view!=3
+	_position()
+	queue_redraw()
+
+func _position()->void:
+	if not car or size.y<1.:return
+	var aspect:=size.x/size.y
+	var fit:=maxf(1.,aspect*(.829 if view==0 else .75)/(.8 if not clean else 1.))
+	var dir:=Vector3(-sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch))
+	var distance:=span*95./36.
+	if view==0:
+		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		camera.size=span*fit/zoom
+	else:
+		camera.projection=Camera3D.PROJECTION_PERSPECTIVE
+		camera.fov=clampf(rad_to_deg(2.*atan(18./95.*fit/zoom)),1.,150.)
+	camera.position=focus+dir*distance
+	camera.look_at(focus)
+
+func _change_zoom(factor:float)->void:
+	zoom=clampf(zoom*factor,.65,5.)
+	_position()
+	queue_redraw()
+
+func _act(button:int)->void:
+	match button:
+		0:choose(driver-1)
+		1:choose(driver+1)
+		2:
+			set_process_input(false)
+			closed.emit(driver)
+			queue_free()
+		3:frame(view)
+		_:if button>=4:frame(button-4)
+
+func _input(e:InputEvent)->void:
+	if not car:return
+	var action:=-1
+	if e is InputEventMouse:
+		_pad=false
+		_hover=-1
+		if not clean:
+			for i in _hits.size():
+				if _hits[i].has_point(e.position):_hover=i
+		if e is InputEventMouseMotion:
+			if e.button_mask&MOUSE_BUTTON_MASK_LEFT:
+				yaw-=e.relative.x*.007
+				pitch=clampf(pitch+e.relative.y*.007,.035,1.54)
+				_position()
+			elif e.button_mask&MOUSE_BUTTON_MASK_RIGHT:
+				var delta:=Vector3(-e.relative.x,e.relative.y,0.)*span/maxf(1.,size.y*zoom)
+				focus+=camera.basis*delta
+				focus=focus.clamp(Vector3(-1.3,.07,-1.5),Vector3(1.3,2.3,1.5))
+				_position()
+		elif e is InputEventMouseButton and e.pressed:
+			match e.button_index:
+				MOUSE_BUTTON_WHEEL_UP:_change_zoom(1.14)
+				MOUSE_BUTTON_WHEEL_DOWN:_change_zoom(1./1.14)
+				MOUSE_BUTTON_LEFT:action=3 if e.double_click and _hover<0 else _hover
+	elif e is InputEventKey and e.pressed:
+		_pad=false
+		match e.keycode:
+			KEY_LEFT,KEY_A:action=0
+			KEY_RIGHT,KEY_D:action=1
+			KEY_ESCAPE,KEY_Z:if not e.echo:action=2
+			KEY_R,KEY_0:action=3
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:action=4+e.keycode-KEY_1
+			KEY_UP,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:_change_zoom(1.14)
+			KEY_DOWN,KEY_MINUS,KEY_KP_SUBTRACT:_change_zoom(1./1.14)
+			KEY_H:
+				if not e.echo:
+					clean=not clean
+					_position()
+	elif e is InputEventJoypadButton and e.pressed:
+		_pad=true
+		match e.button_index:
+			JOY_BUTTON_LEFT_SHOULDER:action=0
+			JOY_BUTTON_RIGHT_SHOULDER:action=1
+			JOY_BUTTON_B:action=2
+			JOY_BUTTON_X:action=3
+			JOY_BUTTON_DPAD_LEFT:frame(view-1)
+			JOY_BUTTON_DPAD_RIGHT:frame(view+1)
+			JOY_BUTTON_DPAD_UP:_change_zoom(1.14)
+			JOY_BUTTON_DPAD_DOWN:_change_zoom(1./1.14)
+	else:return
+	get_viewport().set_input_as_handled()
+	_act(action)
+	queue_redraw()
+
+func _process(dt:float)->void:
+	if not _pad or not car:return
+	var pads:=Input.get_connected_joypads()
+	if pads.is_empty():return
+	var stick:=Vector2(Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_X),Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_Y))
+	if stick.length()<.19:return
+	yaw-=dt*stick.x*2.2
+	pitch=clampf(pitch+dt*stick.y*2.2,.035,1.54)
+	_position()
+
+func _type(s:String,mid:Vector2,h:int,col:Color,italic:=false)->void:
+	var face:Font=FAST if italic else BLOCK
+	h=maxi(7,h)
+	var w:=face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,h).x
+	draw_string(face,(mid+Vector2(-w*.5,.35*h)).round(),s,HORIZONTAL_ALIGNMENT_LEFT,-1,h,col)
+
+func _button(s:String,mid:Vector2,width:float,z:float,active:=false)->void:
+	var area:=Rect2(mid-Vector2(width*.5,19.)*z,Vector2(width,38.)*z)
+	var hot:=_hits.size()==_hover
+	_hits.append(area)
+	draw_rect(area,AMBER if active else Color("26605e") if hot else INK)
+	_type(s,mid,roundi(17*z),INK if active else PAPER)
+
+func _draw()->void:
+	_hits.clear()
+	if clean or not car:return
+	var z:=minf(size.x/1140.,size.y/720.)
+	var x:=size.x*.5
+	var y:=size.y-37.*z
+	draw_rect(Rect2(0,0,size.x,65.*z),INK)
+	draw_rect(Rect2(0,size.y-74.*z,size.x,74.*z),INK)
+	_type("MODEL STUDIO",Vector2(95,32)*z,roundi(16*z),AMBER)
+	_type(Car.NAMES[driver],Vector2(x,32*z),roundi(28*z),PAPER,true)
+	_button("‹   Prev" if not _pad else "LB",Vector2(x-145*z,32*z),98,z)
+	_button("Next   ›" if not _pad else "RB",Vector2(x+145*z,32*z),98,z)
+	_button("Back    Esc" if not _pad else "Back    B",Vector2(size.x-78*z,32*z),122,z)
+	_button("Reset    R" if not _pad else "Reset    X",Vector2(size.x-78*z,y),122,z)
+	for i in VIEWS.size():
+		_button(("%d   "%(i+1) if not _pad else "")+VIEWS[i],Vector2((71+116*i)*z,y),112,z,i==view)
+	_type("Drag to turn    /    Scroll to zoom    /    H to hide" if not _pad else "Stick to turn    /    D-pad for view and zoom",Vector2(size.x-335*z,y),roundi(14*z),Color("afe0cb"))

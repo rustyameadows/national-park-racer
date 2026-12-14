@@ -19,8 +19,8 @@ vec3 daybreak(vec3 d,float elevation){
 	vec3 paint=mix(north,body,weight);
 	vec3 horizon=mix(vec3(.26,.28,.55),vec3(1.025,.55,.315),smoothstep(-.15,.042,elevation));
 	vec3 sky=mix(horizon,vec3(.154,.33,.741),smoothstep(.016,.249,elevation)*(.92-.56*west));
-	paint=mix(sky,paint,smoothstep(.132,.193,y));
-	paint=mix(paint,vec3(.093,.209,.502),smoothstep(.216,.339,y));
+	paint=mix(sky,paint,smoothstep(.152,.193,y));
+	paint=mix(paint,vec3(.093,.209,.502),smoothstep(.205,.276,y));
 	paint=pow(max(paint,vec3(0.)),vec3(.94,.956,.867));
 	paint+=vec3(1.49,.72,.233)*exp(-angle*6.84);
 	paint+=vec3(3.4,2.5,1.84)*(1.-smoothstep(.017,.0198,angle));

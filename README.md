@@ -4,16 +4,19 @@ A single-player, three-lap arcade racer. Choose one of twelve animal drivers and
 
 ## First race
 
-Extract the entire Linux x86-64 archive. From inside PARKBOUND-Linux run `sh Play.sh` on a desktop with a Vulkan-capable GPU. The archive includes the engine and works offline. The first launch may take a moment to compile shaders. In the source archive, import project.godot into Godot 4.5.1 with Forward+ and press F5. Models, terrain and vegetation assemble at run time.
+Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARKBOUND-Linux or run `./PARKBOUND` on a desktop with a Vulkan-capable GPU. The archive includes the engine and works offline. The first launch may take a moment to compile shaders. In the source archive, import project.godot into Godot 4.5.1 with Forward+ and press F5. Models, terrain and vegetation assemble at run time.
 
 **Try Yosemite in fair weather** to see the valley open up behind the racers. Select **Olympic in rain** to see the change from dust to tire spray, or watch **Joshua Tree at night** for both shortcuts. Watch uses a chase camera and first-lap scenic cuts. You can take over at any time.
 
 | At the desk | Keyboard |
 | --- | --- |
 | Pick course / driver | Left or right / up or down |
+| Inspect driver and kart | Z or click Studio |
 | Course index / item guide / controls | C / P / F1 |
 | Toggle night / cycle weather / toggle items | N / F / I |
 | Drive / watch | Enter / Tab |
+
+**Model studio.** Use 1–6 for the whole racer, face, tire, cockpit, grille and rear badge. Drag to orbit, right-drag to pan, and scroll to zoom. Change drivers with the left and right arrows. R resets the camera, H hides the controls and Escape returns to the desk.
 
 The desk also accepts mouse input. Escape closes an open panel or exits from the main screen.
 
@@ -77,9 +80,9 @@ Each course starts from published trail geometry. These are fictional races on w
 
 The source includes game assets, scripts, map data, a Linux export preset and technical notes. Keep the `*.dat` export filter. For the park guides and federal imagery credits see references.md. Terrain preparation is documented in geography/README.md, geography/tour/README.md and bryce/README.md. Texture-prompts.md records the painted sky and cork sources. The soundtrack and driving effects are synthesized in score.py. The engine and typeface notices are Godot-Notices.txt and Lato-licence.txt.
 
-After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. Other tests in the same folder cover collisions, contact, branches, supplies and effects. For a full automated race run `sh Play.sh --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
+After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. The other tests cover lighting, collisions, contact, branches, supplies and effects. For a full automated race run `./PARKBOUND --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
 
-The review folder includes the interactive course atlas, comparison studies and two movies. The films use fixed-step offline capture. Their 60 fps playback is independent of live performance on your GPU.
+See [Light, materials and model checks](lighting/README.md) for studio controls, course lighting, regeneration instructions and matched camera tests. Offline race footage uses fixed simulation steps. Its 60 fps playback is independent of live performance on your GPU.
 
 
 ## Research
