@@ -108,6 +108,7 @@ uniform float clock;
 uniform float turn;
 uniform float hide;
 uniform float shorter;
+uniform float scarf_rise = 0.;
 uniform float stream;
 uniform float lift;
 uniform float brake;
@@ -145,6 +146,9 @@ vec3 tail_curve(float s){
 	q.x+=s*(-.44-.215*stream-.118*turn+shorter*.092+.046*curl*wind);
 	q.y+=s*(.163-.355*(1.-stream)-shorter*(.123+.058*stream)+.095*lift);
 	q.y+=s*.082*billow*wind+.024*wind*sin(4.5*s);
+	// The two buggies carry a crossbar behind the seat. Lift both tails
+	// over it while the knot stays fixed. At speed, airflow adds its own lift.
+	q.y+=scarf_rise*s*(2.-s)*(1.-.38*stream);
 	q.z+=s*(.546+.199*stream-shorter*.12+.038*wind*sin(wave+.87));
 	return q;
 }
@@ -1595,6 +1599,7 @@ func _knit_point(u:float,s:float)->Vector3:
 func _scarf(tail:int)->void:
 	var material:ShaderMaterial=_mats[4].duplicate()
 	material.set_shader_parameter("shorter",float(tail))
+	material.set_shader_parameter("scarf_rise",.225 if _rival in [Cast.RIFF,Cast.SCOUT] else 0.)
 	_mats[4]=material
 	_ribbons.append(material)
 	_begin()
