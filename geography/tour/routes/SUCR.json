@@ -1,0 +1,101 @@
+{
+  "code": "SUCR",
+  "name": "Sunset Crater Volcano National Monument",
+  "trail": "Lava Flow Trail",
+  "source": "National Park Service • USGS The National Map, Transportation, Trails layer 37",
+  "src": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-111.53300%2C35.35000%2C-111.48900%2C35.38400&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    2454120,
+    2454122,
+    2454123,
+    2454127,
+    2454129,
+    2454116,
+    2454117
+  ],
+  "direction": "clockwise",
+  "length_m": 1186.45,
+  "gap_m": [],
+  "url": "https://www.nps.gov/sucr/planyourvisit/hikes-and-trails.htm",
+  "landmark": "Bonito Lava Flow and Sunset Crater Volcano",
+  "notes": "The trail enters the black basalt flow beneath the rust-colored cinder cone. Use jagged blocks, rope-like lava folds, dusty charcoal slopes and widely spaced pines. The eastbound section looks toward the volcano.",
+  "simplifications": "The outer Lava Flow Trail uses seven NPS segments joined at shared endpoints. The parking approach, amphitheater spur and short inner return are excluded.",
+  "photos": [
+    "https://www.nps.gov/sucr/planyourvisit/images/IMG_2127_1.jpg",
+    "https://www.nps.gov/articles/images/IMG_6490.JPG",
+    "https://www.nps.gov/articles/images/49119459428_dc10732e8a_k.jpg",
+    "https://www.nps.gov/articles/images/IMG_6486-web.jpg"
+  ],
+  "references": [
+    {
+      "title": "Hikes and Trails - Sunset Crater Volcano National Monument",
+      "page": "https://www.nps.gov/sucr/planyourvisit/hikes-and-trails.htm",
+      "photo": "https://www.nps.gov/sucr/planyourvisit/images/IMG_2127_1.jpg",
+      "subject": "Fence, trail and angular basalt"
+    },
+    {
+      "title": "NPS Geodiversity Atlas—Sunset Crater Volcano National Monument, Arizona",
+      "page": "https://www.nps.gov/articles/nps-geodiversity-atlas-sunset-crater-volcano-national-monument-arizona.htm",
+      "photo": "https://www.nps.gov/articles/images/IMG_6490.JPG",
+      "subject": "Bonito lava flow at the foot of Sunset Crater"
+    },
+    {
+      "title": "NPS Geodiversity Atlas—Sunset Crater Volcano National Monument, Arizona",
+      "page": "https://www.nps.gov/articles/nps-geodiversity-atlas-sunset-crater-volcano-national-monument-arizona.htm",
+      "photo": "https://www.nps.gov/articles/images/49119459428_dc10732e8a_k.jpg",
+      "subject": "Dark volcanic cinders on the slope"
+    },
+    {
+      "title": "NPS Geodiversity Atlas—Sunset Crater Volcano National Monument, Arizona",
+      "page": "https://www.nps.gov/articles/nps-geodiversity-atlas-sunset-crater-volcano-national-monument-arizona.htm",
+      "photo": "https://www.nps.gov/articles/images/IMG_6486-web.jpg",
+      "subject": "Lava tube opening"
+    }
+  ],
+  "bbox": [
+    -111.51709413541543,
+    35.36176827062172,
+    -111.51274387027723,
+    35.36395775553065
+  ],
+  "source_accuracy": [
+    "Unspecified"
+  ],
+  "source_records": [
+    {
+      "id": 2454120,
+      "order": "forward",
+      "permanentid": "{2050FA16-EE9B-4E9F-859E-3A5D8127F491}"
+    },
+    {
+      "id": 2454122,
+      "order": "reverse",
+      "permanentid": "{24EB316B-CCCF-4EE3-A975-DBEE84BD2DE1}"
+    },
+    {
+      "id": 2454123,
+      "order": "forward",
+      "permanentid": "{3B717C84-9F9C-4EB3-BC0A-C0E32881DA6D}"
+    },
+    {
+      "id": 2454127,
+      "order": "forward",
+      "permanentid": "{E5A2DF9B-5212-43E1-A58A-E64A42A1BCFA}"
+    },
+    {
+      "id": 2454129,
+      "order": "reverse",
+      "permanentid": "{B12FC6FA-C9E4-45FD-8A02-C07FB5332415}"
+    },
+    {
+      "id": 2454116,
+      "order": "forward",
+      "permanentid": "{73C5BB15-BBA2-41AD-9904-8C073CA38740}"
+    },
+    {
+      "id": 2454117,
+      "order": "forward",
+      "permanentid": "{EE5909A9-7952-4EF4-AC0E-669126DDBDB7}"
+    }
+  ]
+}

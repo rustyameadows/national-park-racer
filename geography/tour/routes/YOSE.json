@@ -1,0 +1,196 @@
+{
+  "code": "YOSE",
+  "name": "Yosemite National Park",
+  "trail": "Cook’s Meadow Loop",
+  "source": "National Park Service • NPS Public Trails",
+  "src": "https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=UNITCODE%3D%27YOSE%27&outFields=%2A&outSR=4326&f=geojson",
+  "objectids": [
+    22162,
+    18247,
+    16293,
+    20725,
+    20485,
+    16140,
+    22066,
+    22713,
+    22316,
+    15805,
+    20203,
+    17953,
+    21584,
+    21398,
+    16253,
+    21025,
+    21778,
+    18768,
+    18782,
+    21243,
+    21368,
+    22042,
+    21904,
+    22118,
+    22537
+  ],
+  "direction": "counterclockwise",
+  "length_m": 1233.14,
+  "gap_m": [],
+  "url": "https://www.nps.gov/yose/planyourvisit/cooksmeadowtrail.htm",
+  "landmark": "Yosemite Falls and Half Dome",
+  "notes": "The loop opens onto grassland between pale granite walls. Face east across the meadow toward Half Dome, then north across wet grass toward Yosemite Falls. Keep the boardwalk low and the center of the meadow clear. A fringe of pine and oak marks the return.",
+  "simplifications": "Joined the mapped bicycle path, boardwalk and short street crossings at their shared endpoints. The village approach and out-and-back visit to Sentinel Bridge are omitted.",
+  "photos": [
+    "https://www.nps.gov/yose/planyourvisit/images/IMG_6693edit.jpg",
+    "https://www.nps.gov/common/uploads/cropped_image/primary/B238D549-9387-386B-CB15F4EB7941E69B.jpg"
+  ],
+  "references": [
+    {
+      "title": "Cook's Meadow Loop - Yosemite National Park",
+      "page": "https://www.nps.gov/yose/planyourvisit/cooksmeadowtrail.htm",
+      "photo": "https://www.nps.gov/yose/planyourvisit/images/IMG_6693edit.jpg",
+      "subject": "Yosemite Falls above the meadow at morning light"
+    },
+    {
+      "title": "Cook's Meadow Loop Trailhead",
+      "page": "https://www.nps.gov/places/000/cooks-meadow-loop-trailhead.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/B238D549-9387-386B-CB15F4EB7941E69B.jpg",
+      "subject": "Meadow edge and tree scale at the base of the falls"
+    }
+  ],
+  "bbox": [
+    -119.59381027471152,
+    37.74396721120605,
+    -119.5894033730982,
+    37.74715549563221
+  ],
+  "source_accuracy": [
+    ">=1m and <5m",
+    "Unknown"
+  ],
+  "source_records": [
+    {
+      "id": 22162,
+      "order": "reverse",
+      "geometryid": "{829EAF80-D67B-45D1-851A-12EE610ED56C}"
+    },
+    {
+      "id": 18247,
+      "order": "reverse",
+      "geometryid": "{2AA1340D-ABB9-4F54-BA20-37F6D431C3D2}"
+    },
+    {
+      "id": 16293,
+      "order": "forward",
+      "geometryid": "{8DC61D40-0783-4937-8AF7-44250016C425}"
+    },
+    {
+      "id": 20725,
+      "order": "reverse",
+      "geometryid": "{261C1AAD-AF44-4294-AD13-2AFA50ED069E}"
+    },
+    {
+      "id": 20485,
+      "order": "forward",
+      "geometryid": "{6DB308E2-5C01-45A7-8B9C-9935A5F18FA6}"
+    },
+    {
+      "id": 16140,
+      "order": "forward",
+      "geometryid": "{7AAC324B-B2A5-402C-A79B-45B8362D61CF}"
+    },
+    {
+      "id": 22066,
+      "order": "forward",
+      "geometryid": "{67D388D6-0853-4E3E-B10E-90B96857431E}"
+    },
+    {
+      "id": 22713,
+      "order": "forward",
+      "geometryid": "{C1E71921-422E-40D2-835A-EB5AD722506F}"
+    },
+    {
+      "id": 22316,
+      "order": "forward",
+      "geometryid": "{56F51D31-3A36-4980-9257-7E79363FE05D}"
+    },
+    {
+      "id": 15805,
+      "order": "forward",
+      "geometryid": "{BABB08C5-3FC0-42AB-95FE-BE0F354E0758}"
+    },
+    {
+      "id": 20203,
+      "order": "forward",
+      "geometryid": "{5B187073-F0E6-4332-8EDE-2BBE566C100A}"
+    },
+    {
+      "id": 17953,
+      "order": "forward",
+      "geometryid": "{D454647C-7A6D-45E4-876E-33C150F85F54}"
+    },
+    {
+      "id": 21584,
+      "order": "forward",
+      "geometryid": "{F04792DE-AC1F-4788-939B-B1F9DA9BD2B5}"
+    },
+    {
+      "id": 21398,
+      "order": "reverse",
+      "geometryid": "{FD037B9E-9AFA-48C4-9EC7-0A2B9AE4B744}"
+    },
+    {
+      "id": 16253,
+      "order": "reverse",
+      "geometryid": "{C6C0401B-4385-4A90-B9A5-40C7578A83F5}"
+    },
+    {
+      "id": 21025,
+      "order": "reverse",
+      "geometryid": "{479EC51A-53F2-4732-B756-3A4671AE0CF2}"
+    },
+    {
+      "id": 21778,
+      "order": "reverse",
+      "geometryid": "{8723012A-4314-45F0-A39F-AB1987768A21}"
+    },
+    {
+      "id": 18768,
+      "order": "reverse",
+      "geometryid": "{904AE70A-DA93-41FF-970E-97532004A148}"
+    },
+    {
+      "id": 18782,
+      "order": "reverse",
+      "geometryid": "{4647A586-72E2-4EFE-BA4A-15CB67228E5B}"
+    },
+    {
+      "id": 21243,
+      "order": "reverse",
+      "geometryid": "{4282A4E5-C72D-484D-BA07-E399F2E97166}"
+    },
+    {
+      "id": 21368,
+      "order": "reverse",
+      "geometryid": "{17E02039-5A5C-4352-BB84-1C244B97D2A4}"
+    },
+    {
+      "id": 22042,
+      "order": "forward",
+      "geometryid": "{51647DE5-5C4D-4160-A86F-4722F86288A5}"
+    },
+    {
+      "id": 21904,
+      "order": "forward",
+      "geometryid": "{C9572F09-0A0C-4940-B205-BA8522045821}"
+    },
+    {
+      "id": 22118,
+      "order": "forward",
+      "geometryid": "{32F34AF4-96F6-4583-A7FE-602B27D2F959}"
+    },
+    {
+      "id": 22537,
+      "order": "forward",
+      "geometryid": "{CEBA4B87-963D-4F6C-94D6-A229771E970E}"
+    }
+  ]
+}

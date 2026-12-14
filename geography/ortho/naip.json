@@ -1,0 +1,28 @@
+{
+  "credit": "USGS, USDA, The National Map, NAIP",
+  "source": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+  "tiles": [
+    "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=576000%2C3762600%2C578000%2C3764600&bboxSR=26911&imageSR=26911&size=2000%2C2000&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image",
+    "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=576000%2C3764600%2C578000%2C3766600&bboxSR=26911&imageSR=26911&size=2000%2C2000&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image",
+    "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=578000%2C3762600%2C580000%2C3764600&bboxSR=26911&imageSR=26911&size=2000%2C2000&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image",
+    "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=578000%2C3764600%2C580000%2C3766600&bboxSR=26911&imageSR=26911&size=2000%2C2000&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image"
+  ],
+  "crs": "EPSG:26911 NAD83 / UTM 11N",
+  "shape": [
+    4000,
+    4000
+  ],
+  "upper_left_center": [
+    576000.5,
+    3766599.5
+  ],
+  "geotransform": [
+    576000,
+    1,
+    0,
+    3766600,
+    0,
+    -1
+  ],
+  "bands": "NAIP four-band original colors, bilinear 1 m service output, NDVI = (NIR-R)/(NIR+R)"
+}

@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SE_Fault_Zone_2017/TIFF/USGS_one_meter_x57y377_CA_SE_Fault_Zone_2017.tif",
+      "publication": "2020-03-30",
+      "title": "USGS one meter x57y377 CA SE Fault Zone 2017",
+      "window": [
+        4458,
+        3857,
+        4097,
+        4097
+      ]
+    }
+  ],
+  "crs": "EPSG:26911 NAD83 / UTM 11N",
+  "shape": [
+    4097,
+    4097
+  ],
+  "height": "NAVD88 meters",
+  "upper_left_center": [
+    574452.5,
+    3766148.5
+  ],
+  "geotransform": [
+    574452,
+    1,
+    0,
+    3766149,
+    0,
+    -1
+  ],
+  "min": 1215.3599853515625,
+  "max": 1397.780029296875
+}

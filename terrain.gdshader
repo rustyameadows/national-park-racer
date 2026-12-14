@@ -1,0 +1,109 @@
+shader_type spatial;
+render_mode cull_disabled;
+
+// Hidden Valley. Each zone is graded from survey elevations.
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float units_per_meter = 1.62;
+uniform float bounce_strength = 1.0;
+varying vec3 site_m;
+
+void vertex() {
+	site_m = VERTEX / units_per_meter;
+	// Hand-cut chips on the steepest rock faces, kept off the tread.
+	float erosion = smoothstep(0.27,0.77,1.-NORMAL.y)*COLOR.a;
+	float roughness=textureLod(grain,site_m.xz*0.0077,0.).r-.50;
+	float cleft=textureLod(grain,site_m.xz*.026,0.).r-.50;
+	VERTEX.xz+=NORMAL.xz*erosion*(1.46*roughness+1.3*cleft);
+}
+
+// The three planes keep fissures in scale where the canyon turns vertical.
+// Slightly different orientations let the coarse and fine cuts cross.
+float stone_noise(vec3 q, vec3 w) {
+	vec3 f = vec3(
+		texture(grain, q.zy + vec2(0.41, 0.17)).r,
+		texture(grain, q.xz + vec2(0.08, 0.93)).r,
+		texture(grain, q.xy + vec2(0.73, 0.52)).r
+	);
+	return dot(f, w) - 0.5;
+}
+
+float stratum(float y, float base, float top, float bevel) {
+	return smoothstep(base - bevel, base + bevel, y)
+	     * (1.0 - smoothstep(top - bevel, top + bevel, y));
+}
+
+void fragment() {
+	vec3 p = site_m;
+	vec3 dx = dFdx(p);
+	vec3 dy = dFdy(p);
+	float footprint = max(length(dx), length(dy));
+	float close_up = 1.0 - smoothstep(0.025, 0.22, footprint);
+
+	// Preserve broad planes, breaking their edges into small chisel facets.
+	vec3 face = normalize(cross(dx, dy));
+	vec3 towards_eye = mat3(INV_VIEW_MATRIX) * VIEW;
+	if (dot(face, towards_eye) < 0.0) {
+		face = -face;
+	}
+	vec3 smooth_n = normalize(mat3(INV_VIEW_MATRIX) * NORMAL);
+	if (dot(smooth_n, face) < 0.0) {
+		smooth_n = -smooth_n;
+	}
+	vec3 n = normalize(mix(smooth_n, face, 0.41 + 0.19 * close_up));
+	vec3 planes = n * n;
+	planes *= planes;
+	planes /= dot(planes, vec3(1.0));
+
+	// Mapped source channels. Keep the photo as a low-contrast value guide
+	// so shadows from the flight never replace the game's moving shadows.
+	float sun_bleach = smoothstep(0.17, 0.83, COLOR.r);
+	float canopy = clamp(COLOR.g, 0.0, 1.0);
+	float pocket = COLOR.b;
+	float wild = smoothstep(0.0, 1.0, COLOR.a);
+	float cut = 1.0 - wild;
+
+	// Weathering at three scales. Vertical runnels cut across the bedding.
+	vec2 map_uv = p.xz + p.y * vec2(0.034, -0.047);
+	float wash = texture(grain, map_uv * 0.0024).r - 0.5;
+	float rill = texture(grain, map_uv * 0.031 + wash * 0.12).r - 0.5;
+	float rock = stone_noise(p * vec3(0.081, 0.042, 0.081) + 0.038 * rill, planes);
+	float chip = stone_noise(p * vec3(0.31, 0.49, 0.31) + 0.017 * rock, planes);
+	float grit = stone_noise(p * 1.63, planes);
+	float face_mask = 1.0 - smoothstep(0.40, 0.86, n.y + rock * 0.29 + wash * 0.14);
+
+	// Dust and patches of weathered stone.
+	float oxide = texture(grain,p.xz*.037+.1*wash).r-.5;
+	float flakes = texture(grain,p.xy*.139+p.zy*.081).r-.5;
+	float lamina = texture(grain,p.zx*.363+.023*rock).r-.5;
+	float lip = smoothstep(.1,.18,flakes+.64*oxide);
+	float bright = smoothstep(.15,.29,abs(chip)+.44*grit);
+	float honey = smoothstep(-.24,.28,oxide+.61*rill+.54*wash);
+	vec3 clay = mix(vec3(.66,.43,.32),vec3(.94,.759,.56),.57*honey+.34*sun_bleach);
+	clay *= .89+.19*sun_bleach+.27*rill+.18*oxide+.136*flakes+.10*lamina;
+	vec3 sand=mix(vec3(.645,.385,.238),vec3(.97,.769,.553),.12+.64*sun_bleach+.53*wash);
+	sand=mix(sand,vec3(.93,.671,.425),cut*.46);
+	float trees = smoothstep(0.06, 0.71, canopy + 0.22 * rock + 0.13 * chip);
+	float cover = trees * (1.0 - cut) * (1.0 - 0.93 * face_mask);
+	vec3 duff = mix(vec3(0.264, 0.202, 0.118), vec3(0.498, 0.484, 0.224),
+	                smoothstep(-0.13, 0.28, wash + 0.72 * rock + 0.32 * grit));
+	vec3 tint = mix(mix(sand, clay, face_mask), duff, cover * 0.89);
+	tint *= 0.987 + 0.24 * rock + 0.18 * chip + 0.14 * grit + 0.084 * bright;
+
+	// A shallow height field gives tiny ledges a lit edge and a shaded face.
+	// Slope derivatives in meters keep the relief stable at changing speed.
+	float relief = 0.11 * rock + 0.025 * chip + 0.004 * grit
+	             + face_mask * (0.057 * flakes + 0.007 * lamina + 0.014 * lip);
+	vec3 tx = cross(dy, n);
+	vec3 ty = cross(n, dx);
+	float area = dot(dx, tx);
+	vec3 grad = (tx * dFdx(relief) + ty * dFdy(relief)) * sign(area) / max(abs(area), 0.0000001);
+	grad *= inversesqrt(1.0 + 2.8 * dot(grad, grad));
+	vec3 carved = normalize(n - grad * (0.31 + 0.64 * close_up));
+	NORMAL = normalize(mat3(VIEW_MATRIX) * carved);
+
+	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
+	vec3 violet=vec3(.24,.227,.403);
+	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
+	SPECULAR=.13;
+	ROUGHNESS=.924+.065*grit;
+}

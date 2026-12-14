@@ -1,0 +1,70 @@
+{
+  "code": "ROMO",
+  "name": "Rocky Mountain National Park",
+  "trail": "Bear Lake Loop Trail",
+  "source": "National Park Service • USGS The National Map, Transportation, Trails layer 37",
+  "src": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-105.67000%2C40.29700%2C-105.62600%2C40.33100&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    2508622,
+    2527134,
+    2513418
+  ],
+  "direction": "counterclockwise",
+  "length_m": 969.37,
+  "gap_m": [],
+  "url": "https://www.nps.gov/romo/planyourvisit/exploring-the-bear-lake-road-corridor.htm",
+  "landmark": "Bear Lake and the Continental Divide",
+  "notes": "Begin on the southeast shore and keep the water to the left. Gaps between boulders, spruce and fir reveal reflections of the high peaks. Use pale granite at the shoreline and patches of aspen between the darker conifers.",
+  "simplifications": "The three connected NPS segments follow the entire water circuit. The paved approach and adjoining mountain trails are excluded.",
+  "photos": [
+    "https://www.nps.gov/romo/planyourvisit/images/Bear-Lake-with-Jr-Rangers-looking-out.JPG",
+    "https://www.nps.gov/common/uploads/image_group/romo/19BD28D8-BD28-4831-B7A725381F5EC0CB.jpg",
+    "https://www.nps.gov/common/uploads/image_group/romo/19C8DFB3-F3E0-C6FF-19EDEA84495C501C.jpg"
+  ],
+  "references": [
+    {
+      "title": "Exploring the Bear Lake Road Corridor - Rocky Mountain National Park",
+      "page": "https://www.nps.gov/romo/planyourvisit/exploring-the-bear-lake-road-corridor.htm",
+      "photo": "https://www.nps.gov/romo/planyourvisit/images/Bear-Lake-with-Jr-Rangers-looking-out.JPG",
+      "subject": "Open Bear Lake shoreline with a mountain backdrop"
+    },
+    {
+      "title": "Bear Lake Wedding Site - Rocky Mountain National Park",
+      "page": "https://www.nps.gov/romo/planyourvisit/bear-lake-wedding-site.htm",
+      "photo": "https://www.nps.gov/common/uploads/image_group/romo/19BD28D8-BD28-4831-B7A725381F5EC0CB.jpg",
+      "subject": "Granite boulders at the water’s edge"
+    },
+    {
+      "title": "Bear Lake Wedding Site - Rocky Mountain National Park",
+      "page": "https://www.nps.gov/romo/planyourvisit/bear-lake-wedding-site.htm",
+      "photo": "https://www.nps.gov/common/uploads/image_group/romo/19C8DFB3-F3E0-C6FF-19EDEA84495C501C.jpg",
+      "subject": "Fall foliage mirrored on the water"
+    }
+  ],
+  "bbox": [
+    -105.6504420779353,
+    40.31211918751776,
+    -105.64637170268678,
+    40.3142505097407
+  ],
+  "source_accuracy": [
+    "Unspecified"
+  ],
+  "source_records": [
+    {
+      "id": 2508622,
+      "order": "forward",
+      "permanentid": "{1069CD02-BF5C-40A4-A121-9D601144104A}"
+    },
+    {
+      "id": 2527134,
+      "order": "forward",
+      "permanentid": "{2930FB31-EC21-4F22-8574-56E9F1CBFA44}"
+    },
+    {
+      "id": 2513418,
+      "order": "forward",
+      "permanentid": "{666C8073-6184-4B20-91D8-A5FCB7627B40}"
+    }
+  ]
+}

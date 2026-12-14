@@ -1,0 +1,609 @@
+extends Node3D
+## PARKBOUND • Boulder Nightshift. Same controller, course and fixed simulation tick
+## for interactive play, auto drive and the frame-by-frame capture.
+const FPS:=60
+const Trip=preload("trip.gd")
+const Weather=preload("forecast.gd")
+var forecast:=Weather.new()
+var code:="JOTR"
+var driver:=0
+var weather:=0
+var bryce:=false
+var regional:=false
+var muted_at_start:=false
+var canyon:Node3D
+var pickups:=preload("pickups.gd").new()
+var route:RefCounted=preload("route.gd").new()
+var race:=preload("race.gd").new(route)
+var camera:=Camera3D.new()
+var world:Node3D
+var wind:Node3D
+var field:Array[Node3D]=[]
+var crafted:=true
+var dust:Node3D
+var daylight:DirectionalLight3D
+var route_props:Node3D
+var powers:Node3D
+var ruts:=preload("ruts.gd").new()
+var gear:Array[RefCounted]=[]
+var cam_lane:=.0
+var cam_dir:=Vector3.ZERO
+var cam_tilt:=.0
+var cam_dive:=.0
+var cam_close:=false
+var cam_low:=false
+var attention:=.0
+var crowd:=.0
+var boom:=.0
+var lowpass:=.0
+var chaser:=true
+var bodies:=PackedVector4Array()
+var directions:=PackedVector4Array()
+var music:=preload("music.gd").new()
+var hud:=preload("hud.gd").new()
+var capturing:=false
+var waiting:=false
+var paused:=false
+var closing:=false
+var carry:=0.
+var prev_burst:=false
+var prev_use:=false
+var surge:=0.
+var once:=false
+var silent:=false
+var touring:=true
+var lens:=ShaderMaterial.new()
+
+var night:=false
+var head:=SpotLight3D.new()
+var amber:=SpotLight3D.new()
+var fill:DirectionalLight3D
+var skyart:ShaderMaterial
+var horizon:Node3D
+
+func _ready()->void:
+	var args:=OS.get_cmdline_user_args()
+	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
+	once="once" in args
+	touring="tour" in args or get_tree().get_meta("autodrive",false)
+	cam_low="low" in args
+	cam_close="close" in args
+	bryce=get_tree().get_meta("bryce","bryce" in args)
+	var requested:=str(args[args.find("park")+1]) if "park" in args else ("BRCA" if bryce else "JOTR")
+	code=Trip.STOPS[Trip.index(get_tree().get_meta("code",requested))].code
+	driver=get_tree().get_meta("driver",posmod(int(args[args.find("driver")+1]),12) if "driver" in args else 0)
+	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
+	bryce=code=="BRCA"
+	regional=not code in ["BRCA","JOTR"]
+	if code!="JOTR":
+		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
+		race=preload("race.gd").new(route)
+	night=get_tree().get_meta("night","night" in args)
+	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
+	race.alternate="alt" in args or night
+	add_child(camera)
+	camera.near=.23
+	camera.far=66500.
+	_build()
+	var finish:=ColorRect.new()
+	finish.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lens.shader=preload("speed.gdshader")
+	finish.material=lens
+	add_child(finish)
+	add_child(hud)
+	hud.build(self)
+	hud.visible=not "clean" in args
+	add_child(music)
+	waiting=not (capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
+	race.automatic=get_tree().get_meta("autodrive",not waiting)
+	silent=AudioServer.is_bus_mute(0)
+	_reset_carriers()
+	_move()
+	print("PARKBOUND Relay • ",snapped(route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
+	if "grid" in args:
+		waiting=true
+	if capturing:
+		await _film(args)
+	else:
+		get_tree().auto_accept_quit=false
+		if not waiting:music.build()
+
+func _film(args:PackedStringArray)->void:
+	var folder:=ProjectSettings.globalize_path("user://chase/" if "chase" in args else "user://frames/")
+	if "park" in args:folder+=code+"/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	var raw:FileAccess
+	if "raw" in args:raw=FileAccess.open(folder+"lap.rgb",FileAccess.WRITE)
+	var table:=FileAccess.open(folder+"lap.csv",FileAccess.WRITE)
+	var sections:=FileAccess.open(folder+"sections.csv",FileAccess.WRITE)
+	table.store_line("frame,speed,drift,boost,skid,loose,air,hit,near_left,near_right,closing,brake,cues")
+	sections.store_line("frame,section,meters")
+	var stop:=-1
+	if "still" in args:stop=int(args[args.find("still")+1])
+	for j in 3:
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+	var i:=-1
+	var poslog:=FileAccess.open(folder+"lapdist.csv",FileAccess.WRITE)
+	poslog.store_line("frame,d")
+	var previous:=-1
+	var end:=int(args[args.find("end")+1]) if "end" in args else 17800
+	var start_from:=int(args[args.find("from")+1]) if "from" in args else 0
+	var shots:=PackedInt32Array()
+	if "shots" in args:
+		for n in args[args.find("shots")+1].split(","):shots.append(int(n))
+	while i<end:
+		i+=1
+		_step()
+		poslog.store_line("%d,%.5f"%[i,race.meters[0]])
+		table.store_line("%d,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%s"%[i,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0]," ".join(race.events)])
+		if previous!=race.section:
+			previous=race.section
+			sections.store_line("%d,%s,%.1f"%[i,route.TITLES[previous],race.meters[0]])
+			print("PARKBOUND ",route.TITLES[previous]," ",i)
+		if race.completed==1 and end==17800:end=i+108
+		if i<start_from:continue
+		if not shots.is_empty() and not shots.has(i):continue
+		if stop>=0 and i!=stop:continue
+		if "angles" in args and i not in [0,300,500,631,723,751,778,819,855,913,945,958,1050,1420,1640,1780,2540,2680,3770,4330,4420,4480,4560,4650,4700,5850,6290,7433]:continue
+		if "test" in args and (i%150!=0 and not i in [290,500,610,782,948,1104,1284,1590,1728,1735,1960,2000,2056,2415,2624,2656,2678,2699,2718,2735,2745,2759,2773,2786,2804,2817,2833,2880,2915,2960,3297,3672]):continue
+		await get_tree().process_frame
+		_move()
+		await RenderingServer.frame_post_draw
+		var image:=get_viewport().get_texture().get_image()
+		var err:=OK
+		if raw:
+			image.convert(Image.FORMAT_RGB8)
+			raw.store_buffer(image.get_data())
+			err=raw.get_error()
+		else:err=image.save_png(folder+"H%04d.png"%i)
+		if err!=OK:
+			push_error("Cannot save to "+folder)
+			get_tree().quit(1)
+			return
+		if i%600==0:print("Frame ",i," at ",Time.get_ticks_msec(),"ms")
+		if stop>=0 or (not shots.is_empty() and i>=shots[-1]):break
+	if raw:raw.close()
+	poslog.close()
+	table.close()
+	sections.close()
+	print("PARKBOUND Saved ",i+1," ticks. Laps ",race.laps," • Sand ",race.sand_count," jump ",race.jump_count)
+	get_tree().call_deferred("quit")
+
+func key(code:Key)->float:
+	return 1. if Input.is_key_pressed(code) else 0.
+
+func _step()->void:
+	var gas:=maxf(key(KEY_W),key(KEY_UP))-maxf(key(KEY_S),key(KEY_DOWN))
+	var steering:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
+	gas+=maxf(Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT),float(Input.is_joy_button_pressed(0,JOY_BUTTON_A)))-Input.get_joy_axis(0,JOY_AXIS_TRIGGER_LEFT)
+	gas=clampf(gas,-1.,1.)
+	var analog:=Input.get_joy_axis(0,JOY_AXIS_LEFT_X)
+	if absf(analog)>.14:steering+=signf(analog)*(absf(analog)-.14)/.86
+	steering+=float(Input.is_joy_button_pressed(0,JOY_BUTTON_DPAD_RIGHT))-float(Input.is_joy_button_pressed(0,JOY_BUTTON_DPAD_LEFT))
+	steering=clampf(steering,-1.,1.)
+	var burst:=key(KEY_SHIFT)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_B)
+	var use:=key(KEY_E)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_X)
+	race.advance(gas,steering,key(KEY_SPACE)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_RIGHT_SHOULDER),burst and not prev_burst,use and not prev_use)
+	prev_burst=burst
+	prev_use=use
+	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
+	_motion_tick()
+	if not capturing:
+		for id in race.events:music.cue(id)
+
+func _process(delta:float)->void:
+	if closing or capturing or waiting or paused:return
+	carry+=minf(delta,.12)
+	while carry>=race.H and race.completed<race.LAPS:
+		_step()
+		carry-=race.H
+	_move()
+	if race.completed>=race.LAPS:
+		music.drive(race.time,0.,0.,0.)
+		if once:
+			print("PARKBOUND finish ",code," ",race.laps," pickups ",race.items.pickups," effects ",race.items.effects," boosts ",race.items.boosts," tags ",race.items.total_tags," blocks ",race.items.total_blocks," wakes ",race.items.total_wakes)
+			_finish()
+	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0])
+
+func _notification(what:int)->void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing:_finish()
+
+func _finish()->void:
+	if closing:return
+	closing=true
+	music.stop()
+	var deadline:=Time.get_ticks_msec()+130
+	while Time.get_ticks_msec()<deadline:
+		await get_tree().process_frame
+	get_tree().quit()
+
+func _begin(auto:bool)->void:
+	waiting=false
+	paused=false
+	carry=0.
+	surge=0.
+	var powered:=race.items.enabled
+	race=preload("race.gd").new(route)
+	race.items.enabled=powered
+	_time_of_day()
+	race.automatic=auto
+	race.alternate=night
+	_reset_carriers()
+	music.build()
+	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=false
+	_move()
+
+func _select_park()->void:
+	if closing:return
+	closing=true
+	get_tree().set_meta("code",code)
+	get_tree().set_meta("driver",driver)
+	get_tree().set_meta("night",night)
+	get_tree().set_meta("weather",weather)
+	get_tree().set_meta("items",race.items.enabled)
+	get_tree().set_meta("selecting",true)
+	music.stop()
+	get_tree().change_scene_to_file("res://menu.tscn")
+
+func _unhandled_input(event:InputEvent)->void:
+	if not event is InputEventJoypadButton or not event.pressed or capturing or closing:return
+	if event.button_index==JOY_BUTTON_BACK:
+		_select_park()
+		return
+	var proxy:=InputEventKey.new()
+	proxy.pressed=true
+	match event.button_index:
+		JOY_BUTTON_START:proxy.keycode=KEY_P if not waiting else KEY_ENTER
+		JOY_BUTTON_Y:proxy.keycode=KEY_TAB
+		JOY_BUTTON_A:proxy.keycode=KEY_ENTER
+		_:return
+	_unhandled_key_input(proxy)
+
+func _unhandled_key_input(event:InputEvent)->void:
+	if capturing or closing or not event.is_pressed() or event.is_echo():return
+	match event.keycode:
+		KEY_ESCAPE:_finish()
+		KEY_B:
+			if waiting or paused or race.completed>=3:
+				_select_park()
+				return
+		KEY_I:
+			if waiting or paused or race.completed>=3:
+				race.items.enabled=not race.items.enabled
+				if paused:race.items.clear_board(race.time)
+		KEY_F:
+			weather=(weather+1)%4
+			_time_of_day()
+		KEY_N:
+			night=not night
+			race.alternate=night
+			_time_of_day()
+		KEY_H:hud.visible=not hud.visible
+		KEY_C:touring=not touring
+		KEY_V:cam_low=not cam_low
+		KEY_M:
+			silent=not silent
+			AudioServer.set_bus_mute(0,silent)
+		KEY_TAB:
+			if waiting or race.completed>=3:_begin(true)
+			else:race.automatic=not race.automatic
+		KEY_R:_begin(race.automatic)
+		KEY_ENTER,KEY_W,KEY_UP:
+			if waiting or race.completed>=3:_begin(false)
+		KEY_P:
+			if waiting or race.completed>=3:return
+			paused=not paused
+			for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=paused
+	_move()
+
+func _light(ray:Vector3,tint:Color,energy:float) -> DirectionalLight3D:
+	var light:=DirectionalLight3D.new()
+	world.add_child(light)
+	light.look_at(ray,Vector3.UP)
+	light.light_color=tint
+	light.light_energy=energy
+	return light
+
+
+func _build() -> void:
+	world = Node3D.new()
+	add_child(world)
+	var noise := FastNoiseLite.new()
+	noise.seed=5153
+	noise.frequency=.034
+	noise.fractal_octaves=5
+	var texture := noise.get_seamless_image(512,512)
+	texture.generate_mipmaps()
+	var grain := ImageTexture.create_from_image(texture)
+	var env := Environment.new()
+	var sky := Sky.new()
+	var day := ShaderMaterial.new()
+	skyart=day
+
+	day.shader = preload("sky.gdshader")
+	day.set_shader_parameter("sunrise", preload("sunrise.png"))
+	day.set_shader_parameter("grain",grain)
+	sky.sky_material = day
+	sky.radiance_size=Sky.RADIANCE_SIZE_256
+	env.background_mode = Environment.BG_SKY
+	env.sky=sky
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_color=Color("ffefea")
+	env.ambient_light_sky_contribution=.34
+	env.ambient_light_energy=.56
+	env.fog_enabled=true
+	env.fog_density=.00057
+	env.fog_light_color=Color("a481ad")
+	env.fog_sky_affect=0.
+	env.fog_sun_scatter=.001
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure=.912
+	env.tonemap_white=5.25
+	env.ssao_enabled=true
+	env.ssao_radius=1.45
+	env.ssao_intensity=2.6
+	env.ssao_power=1.75
+	env.ssao_detail=.67
+	env.ssao_light_affect=.26
+	env.glow_enabled=true
+	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.glow_intensity=.041
+	env.glow_strength=1.05
+	env.glow_hdr_threshold=1.46
+	env.adjustment_enabled=true
+	env.adjustment_saturation=1.004
+	env.adjustment_contrast=1.08
+	camera.environment=env
+	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
+	daylight.light_specular=.65
+	daylight.shadow_enabled=true
+	daylight.directional_shadow_max_distance=240.
+	daylight.directional_shadow_blend_splits=true
+	daylight.shadow_bias=.018
+	daylight.shadow_normal_bias=.47
+	daylight.light_angular_distance=.83
+	fill=_light(Vector3(.52,-.55,-.82),Color("ffd3b7"),.38)
+	fill.light_specular=.45
+
+	dust=preload("dust.gd").new()
+	world.add_child(dust)
+	dust.build(grain,crafted)
+	world.add_child(ruts)
+	ruts.build(grain)
+	if code!="JOTR":
+		canyon=preload("bryce/course.gd").new() if bryce else preload("atlas/course.gd").new()
+		world.add_child(canyon)
+		canyon.build(route,grain,crafted)
+		route_props=canyon.route_props
+		horizon=canyon.horizon
+	else:
+		for resource in [preload("horizon.gd"),preload("terrain.gd"),preload("landmarks.gd"),preload("pines.gd")]:
+			var landscape:Node3D=resource.new()
+			world.add_child(landscape)
+			landscape.build(route,grain)
+			if landscape.has_method("set_night"):horizon=landscape
+		route_props=preload("roadside.gd").new()
+		world.add_child(route_props)
+		route_props.build(route,grain,crafted)
+		wind=preload("wind.gd").new()
+		world.add_child(wind)
+		wind.build(route)
+		var plants := preload("flora.gd").new()
+		world.add_child(plants)
+		plants.build(route)
+	for i in race.DRIVERS:
+		var car := preload("maple.gd").new()
+		world.add_child(car)
+		car.build(crafted,(i+driver)%12)
+		field.append(car)
+
+	powers=preload("powers.gd").new()
+	world.add_child(powers)
+	powers.build()
+	world.add_child(pickups)
+	pickups.build()
+	world.add_child(head)
+	head.spot_range=46.
+	head.spot_angle=32.
+	head.light_specular=.68
+	head.spot_angle_attenuation=1.75
+	head.light_color=Color("ffdda0")
+	head.light_specular=.38
+	world.add_child(amber)
+	amber.spot_range=11.
+	amber.spot_angle=47.
+	amber.spot_angle_attenuation=1.52
+	amber.light_color=Color("ffca89")
+	world.add_child(forecast)
+	forecast.build(self,grain)
+	_time_of_day()
+
+func _time_of_day()->void:
+	var e:=camera.environment
+	skyart.set_shader_parameter("night",1. if night else 0.)
+	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
+	head.light_energy=12.3 if night else 0.
+	amber.light_energy=4.4 if night else .68
+	e.ambient_light_sky_contribution=.26 if not night else .43
+	e.ambient_light_color=Color("8595ff" if night else "c7ccff")
+	e.ambient_light_energy=.318 if night else .411
+	e.fog_light_color=Color("302e64" if night else "9675a5")
+	e.fog_density=.00119 if night else .00102
+	e.tonemap_exposure=.951 if night else .907
+	e.glow_intensity=.127 if night else .061
+	e.glow_hdr_threshold=.91 if night else 1.21
+	daylight.look_at(Vector3(-.87,-.68,.43) if night else Vector3(.92,-.42,-.18))
+	daylight.light_color=Color("91baff" if night else "ffca87")
+	daylight.light_energy=.764 if night else 2.51
+	fill.look_at(Vector3(.83,-.44,-.23) if night else Vector3(-.32,-.68,.72))
+	fill.light_color=Color("928ae1" if night else "ffb6a2")
+	fill.light_energy=.087 if night else .187
+	if canyon:canyon.lighting(e,daylight,fill,night)
+	forecast.refresh()
+	var state:=Weather.mode(code,weather)
+	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
+	var snow:=.91 if state=="Snow" else .0
+	if regional:canyon.climate(snow,wet,night,state)
+	route_props._cork.set_shader_parameter("wet",wet)
+	route_props._cork.set_shader_parameter("snow",snow)
+	route_props._cork.set_shader_parameter("night",float(night))
+	race.damp=wet
+	race.frost=snow
+
+
+
+func _reset_carriers()->void:
+	dust.reset()
+	ruts.reset()
+	gear.clear()
+	bodies.resize(race.DRIVERS)
+	directions.resize(race.DRIVERS)
+	for i in race.DRIVERS:gear.append(preload("suspension.gd").new())
+	cam_lane=race.lane[0]
+	cam_dir=-route.frame(race.meters[0]).z
+	cam_tilt=.0
+	cam_dive=.0
+	crowd=.0
+	boom=.0
+	_motion_tick()
+
+func _motion_tick()->void:
+	var d:=race.meters[0]
+	var path:=race.branch[0]
+	var tangent:Vector3=-route.facing(d+3.,path).z
+	var aim:Vector3=(-route.facing(d+.64,path).z).lerp(tangent,.63)
+	cam_dir=cam_dir.lerp(aim,.234).normalized()
+	cam_tilt=lerpf(cam_tilt,race.corner_g[0],.071)
+	cam_dive=lerpf(cam_dive,race.long_g[0],.085)
+	cam_lane=lerpf(cam_lane,race.lane[0],.16)
+	lowpass=move_toward(lowpass,1. if cam_low else .0,.045)
+	var pressure:=.0
+	for i in race.DRIVERS:
+		var car:=field[i]
+		var rig:=gear[i]
+		# Stop culling at the driver's hip. Both karts stay opaque through
+		# passes, including when one kart is a little behind the other.
+		var gap:float=fposmod(race.meters[i]-d+route.length*.5,route.length)-route.length*.5
+		car.visible=absf(gap)<155. or path!=race.branch[i] and absf(gap)<260.
+		if not car.visible:
+			rig.at_rest=true
+			continue
+		rig.update(car,i,route,race,route_props.tread)
+		if not i:continue
+		var rel:=car.position-field[0].position
+		var behind:=-cam_dir.dot(rel)
+		var across:=absf(rel.dot(cam_dir.cross(Vector3.UP)))
+		# Lift and shorten the boom where an opponent could hide the player.
+		var zone:=smoothstep(.48,2.24,behind)*(1.-smoothstep(3.8,6.1,behind))
+		pressure=maxf(pressure,zone*(1.-smoothstep(.46,2.08,across)))
+	# A critically damped camera stays on the same side of a close pass.
+	boom+=(pressure-crowd)*.071-boom*.45
+	crowd=clampf(crowd+boom,0.,1.)
+	dust.tick(race.time,field)
+	ruts.tick(race,field,night)
+
+func _move()->void:
+	var d:=race.meters[0]
+	var t:=race.time
+	var path:=race.branch[0]
+	var bend:float=route.bend(d+2.,path)
+	var opening:=1.-smoothstep(.03,3.65,t)
+	var aim:=cam_dir
+	var right:=aim.cross(Vector3.UP).normalized()
+	var up:=Vector3.UP
+	var flight:=.0
+	if path==2:
+		var g:float=route.sample(d,2,4)
+		flight=smoothstep(907.,925.,g)*(1.-smoothstep(967.,983.,g))
+	var eye:Vector3=route.track(d,path,race.lane[0])
+	var driftback:=clampf(cam_lane-race.lane[0],-.61,.61)
+	var load:Vector3=gear[0].spring
+	var kick:=race.shock*sin(64.*t)
+	var tight:=smoothstep(.49,.93,absf(bend))
+	var radius:=5.34-.71*crowd+.72*flight+2.56*opening+.17*surge-.26*lowpass
+	var height:=2.17+1.18*crowd+1.22*opening+.65*tight+.26*flight-.56*lowpass*(1.-crowd)+.049*cam_dive+.021*kick
+	var trail:=-aim
+	trail.y*=.86-.68*flight
+	var wall:=eye+trail.normalized()*radius+right*(driftback-.54*cam_tilt+.5*opening+.037*kick)
+	var earlier:Vector3=route.track(d-radius,path,cam_lane)
+	var around:=eye+(earlier-eye).normalized()*radius
+	camera.position=wall.lerp(around,.46*tight*(1.-flight))+up*height
+	camera.fov=45.2+4.62*crowd+3.88*tight+3.69*surge+2.65*opening+.9*lowpass+1.82*flight
+	var target:=eye+up*(1.54+.103*tight-.38*flight-.12*lowpass-.24*crowd-load.x*.28+.34*race.hop_height[0])+aim*(.63*tight)+right*(.21*bend+.17*driftback)
+	var view:float=(1.-.49*crowd)*(1.-.55*tight)*(1.-opening)*(1.-flight)
+	camera.position.y-=view*(.56 if regional else .33)
+	target.y+=view*(.30 if regional else .19)
+	camera.fov+=(7.5 if regional else 4.6)*view
+	# Raise the eye line in the open valley. Avoid sudden tilts in close traffic.
+	if code=="YOSE" or code=="MORA":
+		var window:=smoothstep(872.,1054.,fposmod(d,route.length))*(1.-smoothstep(1215.,1398.,fposmod(d,route.length))) if code=="YOSE" else 1.
+		var open:=view*window
+		target.y+=.41*open
+		camera.fov+=4.9*open
+		camera.position.y-=.21*open
+	camera.look_at(target,up)
+	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
+	var count:=0
+	for i in race.DRIVERS:
+		var car:=field[i]
+		if not car.visible:continue
+		var rig:=gear[i]
+		var p:Vector3=rig.ground
+		var f:Vector3=rig.forward
+		bodies[count]=Vector4(p.x,p.y,p.z,minf(1.2,race.air_height[i]))
+		directions[count]=Vector4(f.x,f.y,f.z,1.)
+		count+=1
+	route_props._cork.set_shader_parameter("positions",bodies)
+	route_props._cork.set_shader_parameter("tangents",directions)
+	route_props._cork.set_shader_parameter("shadow_count",count)
+	ruts.pose(t)
+	head.position=eye+up*1.27+aim*.86
+	head.look_at(eye+aim*10.-up*1.35)
+	amber.position=eye+up*4.-aim*3.55+right*1.65
+	amber.look_at(eye+up*.58)
+	if race.automatic and touring and not waiting and race.completed==0:
+		_scenic(d)
+	if cam_close:
+		var r:Basis=route.facing(d,path)
+		camera.position=eye+r*Vector3(2.27,.945,3.34)
+		camera.look_at(eye+up*.795)
+		camera.fov=37.8
+	if wind:wind.animate(t)
+	route_props.animate(t)
+	dust.pose(t,field,camera)
+	powers.pose(t,field,camera)
+	forecast.pose(t)
+	route_props._cork.set_shader_parameter("clock",t)
+	if regional and canyon.has_method("animate"):canyon.animate(t)
+	pickups.pose(t,field,camera)
+	lens.set_shader_parameter("pace",minf(race.speed[0]/19.,1.)+.85*surge)
+	hud.queue_redraw()
+
+# Auto-drive cutaways. In a manual race the player stays on the chase camera.
+func _scenic(d:float)->void:
+	var station:float=route.gps[int(fposmod(d,route.length)/route.step)]
+	if d<0. or d>route.length:return
+	var anchor:=field[0].position
+	if canyon:canyon.scenic(camera,d if regional else station,anchor)
+	elif station>306. and station<394.:
+		var f:=smoothstep(306.,394.,station)
+		camera.position=route.geo(576697.-47.*f,3764097.+28.*f,1314.-21.*f)
+		camera.fov=45.
+		camera.look_at(anchor+Vector3.UP*(19.-11.*f))
+	elif station>574. and station<652.:
+		var f:=smoothstep(574.,652.,station)
+		camera.position=route.geo(576471.-19.*f,3764210.-11.*f,1305.+6.*f)
+		camera.fov=41.
+		camera.look_at(anchor.lerp(route.geo(576428.,3764233.,1276.),.37))
+	elif station>929. and station<972. and race.branch[0]==2:
+		var f:=clampf((station-929.)/43.,0.,1.)
+		camera.position=route.geo(576364.+21.*f,3764045.-13.*f,1291.+1.*f)
+		camera.fov=33.
+		camera.look_at(anchor+Vector3.UP*1.35)
+	elif station>1110. and station<1182.:
+		var f:=smoothstep(1110.,1182.,station)
+		camera.position=route.geo(576606.-12.*f,3763995.+21.*f,1296.+11.*f)
+		camera.fov=26.
+		camera.look_at(anchor+Vector3.UP*4.)

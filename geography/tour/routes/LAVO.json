@@ -1,0 +1,70 @@
+{
+  "code": "LAVO",
+  "name": "Lassen Volcanic National Park",
+  "trail": "Lily Pond and Reflection Lake trails",
+  "source": "National Park Service • USGS The National Map, Transportation, Trails layer 37",
+  "src": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-121.59000%2C40.51900%2C-121.54600%2C40.55300&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    2469817,
+    2469820,
+    2469813
+  ],
+  "direction": "clockwise",
+  "length_m": 1805.72,
+  "gap_m": [],
+  "url": "https://www.nps.gov/thingstodo/walklilypond.htm",
+  "landmark": "Reflection Lake, Lily Pond and Chaos Crags",
+  "notes": "The circuit rounds the wooded margins of Reflection Lake. From the north shore, Lassen Peak and Chaos Crags rise across the water. The return through Lily Pond trades that skyline for a smaller wetland with reeds, floating green leaves and closely spaced conifers.",
+  "simplifications": "The circuit takes the outside arcs of two adjoining NPS walks. It uses the mapped 12 m connection at the junction and excludes the shared interior path and trailhead spur.",
+  "photos": [
+    "https://www.nps.gov/common/uploads/cropped_image/primary/5166D4DB-C58A-970E-A2A2326011B5B44F.jpg",
+    "https://www.nps.gov/common/uploads/grid_builder/lavo/crop1_1/7972FDAB-0CAE-7609-5B4A9EA9C034E185.jpg",
+    "https://www.nps.gov/common/uploads/grid_builder/lavo/crop1_1/C0B6FBF1-F540-3D5B-CED0A0ACBF607071.jpg"
+  ],
+  "references": [
+    {
+      "title": "Walk Lily Pond Interpretive Trail",
+      "page": "https://www.nps.gov/thingstodo/walklilypond.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/5166D4DB-C58A-970E-A2A2326011B5B44F.jpg",
+      "subject": "Lily Pond surrounded by grasses and conifers"
+    },
+    {
+      "title": "Day Hiking - Lassen Volcanic National Park",
+      "page": "https://www.nps.gov/lavo/planyourvisit/hiking_lassen_park.htm",
+      "photo": "https://www.nps.gov/common/uploads/grid_builder/lavo/crop1_1/7972FDAB-0CAE-7609-5B4A9EA9C034E185.jpg",
+      "subject": "Interpretive marker at Lily Pond"
+    },
+    {
+      "title": "Day Hiking - Lassen Volcanic National Park",
+      "page": "https://www.nps.gov/lavo/planyourvisit/hiking_lassen_park.htm",
+      "photo": "https://www.nps.gov/common/uploads/grid_builder/lavo/crop1_1/C0B6FBF1-F540-3D5B-CED0A0ACBF607071.jpg",
+      "subject": "Volcanic skyline and forest reflection in the Manzanita Lake area"
+    }
+  ],
+  "bbox": [
+    -121.56782257054411,
+    40.53660412332389,
+    -121.56069536762263,
+    40.540144122118015
+  ],
+  "source_accuracy": [
+    "Unspecified"
+  ],
+  "source_records": [
+    {
+      "id": 2469817,
+      "order": "forward",
+      "permanentid": "{02ECCBDE-EB36-4DF6-BDAC-AFBBF97C0CB3}"
+    },
+    {
+      "id": 2469820,
+      "order": "forward",
+      "permanentid": "{2C6944CB-B072-4AFD-81BC-863FC01CEEC8}"
+    },
+    {
+      "id": 2469813,
+      "order": "reverse",
+      "permanentid": "{F7898067-5C8E-416C-9461-8E4B461AECBB}"
+    }
+  ]
+}

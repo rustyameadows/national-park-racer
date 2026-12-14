@@ -1,0 +1,51 @@
+extends SceneTree
+## Verify real transitions between the travel desk and the live game.
+func _init()->void:
+	call_deferred("_run")
+
+var failures:=0
+func check(ok:bool,reason:String)->void:
+	if not ok:
+		print("FAIL ",reason)
+		failures+=1
+
+func key(k:Key)->void:
+	var e:=InputEventKey.new()
+	e.keycode=k
+	e.pressed=true
+	current_scene._unhandled_key_input(e)
+
+func _run()->void:
+	change_scene_to_file("res://menu.tscn")
+	await scene_changed
+	var desk:=current_scene.get_child(0)
+	check(desk._places.size()==13 and not desk._places.has(null),"postcards")
+	for i in 3:desk._activate("next")
+	desk._activate("forward")
+	desk._activate("weather")
+	desk._activate("time")
+	desk._activate("watch")
+	await scene_changed
+	var race:=current_scene
+	check(race.code=="OLYM" and race.driver==1 and race.night and race.weather==1,"first selection")
+	check(not race.waiting and race.race.automatic and race.touring,"watch mode")
+	key(KEY_P)
+	key(KEY_B)
+	await scene_changed
+	desk=current_scene.get_child(0)
+	check(desk._park==3 and desk._driver==1 and desk._night and desk._weather==1,"selection persists")
+	desk._activate("items")
+	desk._activate("prev")
+	desk._activate("race")
+	await scene_changed
+	race=current_scene
+	check(race.code=="YOSE" and not race.race.automatic and not race.race.items.enabled,"manual drive")
+	check(not race.waiting,"manual race starts")
+	key(KEY_P)
+	key(KEY_I)
+	check(race.paused and race.race.items.enabled,"toggle without restart")
+	key(KEY_B)
+	await scene_changed
+	check(current_scene.get_child(0)._items,"switch preserves items")
+	print("Menu checks • failures ",failures)
+	quit(int(failures>0))

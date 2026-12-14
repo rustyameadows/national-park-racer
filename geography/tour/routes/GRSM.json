@@ -1,0 +1,58 @@
+{
+  "code": "GRSM",
+  "name": "Great Smoky Mountains National Park",
+  "trail": "Fighting Creek Nature Trail",
+  "source": "National Park Service • NPS Public Trails",
+  "src": "https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=UNITCODE%3D%27GRSM%27&outFields=%2A&outSR=4326&f=geojson",
+  "objectids": [
+    24954
+  ],
+  "direction": "clockwise",
+  "length_m": 1480.26,
+  "gap_m": [],
+  "url": "https://www.nps.gov/grsm/planyourvisit/svc-itinerary.htm",
+  "landmark": "John Ownby Cabin",
+  "notes": "From the Sugarlands side, the loop climbs into mixed hardwoods before turning back along Fighting Creek. Frame the log cabin between trunks in the western half. Copper and maple-red leaves, dark exposed roots and a cool creek bed give the two sides different colors.",
+  "simplifications": "The complete closed NPS feature is used. The visitor center approach and the separate Cataract Falls spur are omitted.",
+  "photos": [
+    "https://www.nps.gov/common/uploads/cropped_image/primary/81B38663-E79A-9E49-EC428F57AFF14734.jpg",
+    "https://www.nps.gov/common/uploads/image_group/grsm/17A01252-E37F-A0CE-AD4DD082DCA8F120.jpg",
+    "https://www.nps.gov/common/uploads/image_group/grsm/1843CBF4-C76A-FD28-E549D2593C366DCD.jpg"
+  ],
+  "references": [
+    {
+      "title": "John Ownby Cabin",
+      "page": "https://www.nps.gov/places/john-ownby-cabin.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/81B38663-E79A-9E49-EC428F57AFF14734.jpg",
+      "subject": "John Ownby Cabin in its wooded clearing"
+    },
+    {
+      "title": "Fall Colors",
+      "page": "https://www.nps.gov/grsm/planyourvisit/fallcolor.htm",
+      "photo": "https://www.nps.gov/common/uploads/image_group/grsm/17A01252-E37F-A0CE-AD4DD082DCA8F120.jpg",
+      "subject": "Autumn trail palette elsewhere in the Smokies"
+    },
+    {
+      "title": "Fall Colors",
+      "page": "https://www.nps.gov/grsm/planyourvisit/fallcolor.htm",
+      "photo": "https://www.nps.gov/common/uploads/image_group/grsm/1843CBF4-C76A-FD28-E549D2593C366DCD.jpg",
+      "subject": "Cool stream and autumn foliage in the park"
+    }
+  ],
+  "bbox": [
+    -83.54543599999832,
+    35.684490500387035,
+    -83.53981589952008,
+    35.687527200217936
+  ],
+  "source_accuracy": [
+    ">=1m and <5m"
+  ],
+  "source_records": [
+    {
+      "id": 24954,
+      "order": "forward",
+      "geometryid": "{48a1e2b0-cc3f-487a-8409-0802a4541a57}"
+    }
+  ]
+}

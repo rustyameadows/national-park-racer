@@ -1,0 +1,58 @@
+{
+  "code": "OLYM",
+  "name": "Olympic National Park",
+  "trail": "Hall of Mosses Trail",
+  "source": "National Park Service • USGS The National Map, Transportation, Trails layer 37",
+  "src": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-123.95800%2C47.84400%2C-123.91400%2C47.87800&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    2795730
+  ],
+  "direction": "clockwise",
+  "length_m": 1105.01,
+  "gap_m": [],
+  "url": "https://www.nps.gov/places/000/hall-of-mosses-trailhead.htm",
+  "landmark": "Hall of Mosses in the Hoh Rain Forest",
+  "notes": "Drapes of moss hang from broad maple limbs under tall conifers. Nurse logs and sword ferns line the trail. Open a few shafts of filtered light across the low, dark forest floor, with a brighter canopy overhead.",
+  "simplifications": "The single mapped closed feature starts at the forest junction. The 138 m approach from the visitor center side is excluded.",
+  "photos": [
+    "https://www.nps.gov/common/uploads/cropped_image/primary/1A4034FE-B953-699C-D92B619BDA313DA6.jpg",
+    "https://www.nps.gov/olym/planyourvisit/images/KIC3213-Rain-Forest-Landscape-Hoh-Rain-Forest-Olympic-NP-Washington.jpg",
+    "https://www.nps.gov/olym/planyourvisit/images/Hoh_trail_Trees-250.jpg"
+  ],
+  "references": [
+    {
+      "title": "Hall of Mosses Trailhead",
+      "page": "https://www.nps.gov/places/000/hall-of-mosses-trailhead.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/1A4034FE-B953-699C-D92B619BDA313DA6.jpg",
+      "subject": "Fern-covered trunks on the Hall of Mosses Trail"
+    },
+    {
+      "title": "Visiting the Hoh Rain Forest - Olympic National Park",
+      "page": "https://www.nps.gov/olym/planyourvisit/visiting-the-hoh.htm",
+      "photo": "https://www.nps.gov/olym/planyourvisit/images/KIC3213-Rain-Forest-Landscape-Hoh-Rain-Forest-Olympic-NP-Washington.jpg",
+      "subject": "Hoh canopy, shrubs and moss"
+    },
+    {
+      "title": "Visiting the Hoh Rain Forest - Olympic National Park",
+      "page": "https://www.nps.gov/olym/planyourvisit/visiting-the-hoh.htm",
+      "photo": "https://www.nps.gov/olym/planyourvisit/images/Hoh_trail_Trees-250.jpg",
+      "subject": "Trail width, shade and flanking tree trunks"
+    }
+  ],
+  "bbox": [
+    -123.9343795743776,
+    47.861681450341415,
+    -123.93135801456266,
+    47.86485421974718
+  ],
+  "source_accuracy": [
+    "Unspecified"
+  ],
+  "source_records": [
+    {
+      "id": 2795730,
+      "order": "forward",
+      "permanentid": "{3921BB6F-08DE-4F98-BD80-DF7497386F8D}"
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+extends Control
+## All HUD paths and racer pips come from the live course, in world coordinates.
+const Badges:=preload("trail_badges.gd")
+const INK:=Color("1c1c3c")
+const DARK:=Color("171a33e6")
+const PAPER:=Color("fff1d4")
+const HONEY:=Color("ffbd45")
+const PUNCH:=Color("f35d31")
+const MINT:=Color("84e1c4")
+const BOLD:=preload("Lato-Black.ttf")
+const FAST:=preload("Lato-HeavyItalic.ttf")
+var world:Node
+var line:=PackedVector2Array()
+var map_scale:=1.
+var map_max:=Vector2.ZERO
+var mapped:RefCounted
+var left:=0.
+var right:=1280.
+var width:=1280.
+var focus:=640.
+
+func build(carrier:Node)->void:
+	world=carrier
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chart()
+	for id in Badges.ART.size(): Badges.texture(id)
+
+func _chart()->void:
+	mapped=world.route
+	var lo:=Vector2.INF
+	var hi:=-Vector2.INF
+	line.clear()
+	for j in 301:
+		var p:Vector3=mapped.point(j*mapped.length/300.)
+		var xy:=Vector2(p.x,p.z)
+		line.append(xy)
+		lo=lo.min(xy)
+		hi=hi.max(xy)
+	map_scale=minf(162./maxf(1.,hi.x-lo.x),142./maxf(1.,hi.y-lo.y))
+	map_max=hi
+	for j in line.size():line[j]=(line[j]-map_max)*map_scale
+
+func _dot(d:float,branch:=0)->Vector2:
+	var p:Vector3=mapped.point(d) if not branch else mapped.axis(d,branch)
+	return (Vector2(p.x,p.z)-map_max)*map_scale
+
+func _label(txt:String,x:float,y:float,h:int,ink:=PAPER,italic:=false,align:=0,stroke:=0)->void:
+	var f:Font=FAST if italic else BOLD
+	var offset:=f.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,h).x*float(align)*.5
+	var at:=Vector2(x-offset,y)
+	if stroke>0:draw_string_outline(f,at,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,h,stroke,DARK)
+	draw_string(f,at,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,h,ink)
+
+func _tag(x:float,y:float,w:float,h:float,c:Color,r:=0.)->void:
+	draw_colored_polygon(PackedVector2Array([Vector2(x+r,y),Vector2(x+w+r,y),Vector2(x+w-r,y+h),Vector2(x-r,y+h)]),c)
+
+func _time(sec:float)->String:
+	return "%d:%02d.%02d"%[floori(sec/60.),int(sec)%60,int(sec*100.)%100]
+
+func _map(r:RefCounted)->void:
+	if mapped!=world.route:_chart()
+	var pts:=PackedVector2Array()
+	var shift:=Vector2(right-7.,677.)
+	for v in line:pts.append(v+shift)
+	draw_polyline(pts,Color("19232ad1"),7.8,true)
+	draw_polyline(pts,PAPER,3.45,true)
+	for b in ([1,2] if world.code=="JOTR" else []):
+		var path:PackedFloat32Array=world.route.paths[b]
+		var cut:=PackedVector2Array()
+		for j in range(0,path.size(),48):cut.append(_dot(path[j],b)+shift)
+		draw_polyline(cut,HONEY if b==1 else MINT,1.74,true)
+	draw_line(pts[0]-Vector2(6.,0.),pts[0]+Vector2(6.,0.),HONEY,5.,true)
+	for i in range(r.DRIVERS-1,-1,-1):
+		var p:=_dot(r.meters[i],r.branch[i])+shift
+		draw_circle(p,4.2 if i else 8.,INK,true,-1.,true)
+		draw_circle(p,2.2 if i else 6.,PAPER if i else PUNCH,true,-1.,true)
+		if i==0:draw_circle(p,2.65,PAPER,true,-1.,true)
+
+func _board(r:RefCounted)->void:
+	var x:=left+3.
+	_tag(x,28.,132.,54.,DARK,4.)
+	_tag(x+5.,28.,5.,54.,PUNCH,4.)
+	_label(str(r.rank),x+42.,69.,46,HONEY,true,1)
+	_label("/ 12",x+70.,65.,22,PAPER,true)
+	_tag(x+136.,28.,94.,54.,DARK,4.)
+	_label("LAP",x+155.,50.,13,HONEY)
+	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
+	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
+	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    TAB",right,79.,13,HONEY,false,2,4)
+	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
+	_map(r)
+	var kit:RefCounted=r.get("items")
+	_momentum(r,kit)
+	if kit and kit.enabled:_item(r,kit)
+	if world.code=="JOTR":_forecast(r)
+	var age:float=r.time-r.changed
+	if age<2.92 and r.time>r.countdown and r.section>0:
+		var alpha:=smoothstep(0.,.14,age)*(1.-smoothstep(2.4,2.88,age))
+		var title:String=world.route.TITLES[r.section]
+		var w:=FAST.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+42.
+		var xx:=left-32.-w*(1.-alpha)
+		_tag(xx,91.,w+11.,37.,DARK,3.)
+		_label(title,xx+32.,117.,22,PAPER,true)
+	if r.time-r.stamp<1.8 and r.completed>0:
+		_label("LAP  %d     %s"%[r.completed,_time(r.laps.back())],focus,106.,29,HONEY,true,1,6)
+	elif r.time<r.countdown+.66:
+		var start:float=r.countdown-r.time
+		_label(str(ceili(start)) if start>0. else "GO!",focus,281.,88,HONEY if start<=0. else PAPER,true,1,10)
+
+func _forecast(r:RefCounted)->void:
+	var q:=fposmod(r.meters[0],r.total)
+	if q>r.branches[0]-85. and q<r.branches[0]:
+		_label("←   SAND CUT",focus,101.,19,HONEY,true,1,5)
+	if q>r.branches[1]-93. and q<r.branches[1]:
+		var prompt:="←   BOOST TO JUMP" if r.gust_open else "WIND LULL"
+		if r.reserve<1. and r.boost<=0.:prompt="NO BOOST    /    STAY RIGHT"
+		_label(prompt,focus,102.,19,MINT if r.gust_open else HONEY,true,1,5)
+	if r.branch[0]==1 and world.route.sample(q,1,4)>624.:
+		_label("LOOSE SAND",focus,103.,19,HONEY,true,1,5)
+
+
+func _badge(id:int,center:Vector2,diameter:float)->void:
+	var size:=Vector2.ONE*diameter
+	draw_texture_rect(Badges.texture(id),Rect2(center-.5*size,size),false)
+
+
+func _item(r:RefCounted,kit:RefCounted)->void:
+	var t:float=r.time
+	var held:bool=kit.held[0]>=0
+	var id:int=kit.held[0] if held else kit.kind[0]
+	if id<0:return
+	var age:float=t-(kit.caught[0] if held else kit.used[0])
+	var life:=1.06
+	var remaining:=life-age
+	var stopped:=false
+	if not held:
+		if id==0:
+			remaining=kit.canopy[0]-t
+			life=2.6
+			if kit.blocked[0]>=kit.used[0]:
+				stopped=true
+				age=t-kit.blocked[0]
+				life=.68
+				remaining=life-age
+		if id==1:
+			remaining=kit.firefly[0]-t
+			life=2.25
+		if id==5:
+			remaining=kit.aurora[0]-t
+			life=1.65
+		if remaining<=0.:return
+	var accent:=Badges.ink(id)
+	var kick:=sin(PI*clampf(age/.36,0.,1.))
+	var x:=left+2.-260.*(1.-smoothstep(.0,.135,remaining) if not held else .0)
+	var y:=515.
+	_tag(x+24.,y-28.,190.,56.,DARK,4.)
+	_tag(x+23.,y-28.,194.,3.,accent,0.)
+	var how:String=["Shield","Boost trail","Push ahead","Throw ahead","Drop behind","Catch up","Refill boost"][id]
+	var used:String=["Shielded","Trail active","Gust sent","Skipping","Trap set","Aurora active","Momentum"][id]
+	if stopped:used="Blocked"
+	if id==6 and r.reserve>=3.:how="Meter full"
+	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
+	if held and not r.automatic:
+		_tag(x+72.,y+4.,21.,18.,accent,1.)
+		_label("E",x+82.,y+18.,14,INK,true,1)
+		_label(how,x+100.,y+18.,15,PAPER)
+	else:
+		_label(how if held else used,x+72.,y+17.,15,accent)
+	if not held:
+		_tag(x+72.,y+24.,132.*clampf(remaining/life,0.,1.),3.,accent)
+	var center:=Vector2(x+31.,y-kick*3.)
+	draw_circle(center,34.+9.*kick,DARK,true,-1.,true)
+	if kick>.001:
+		draw_arc(center,34.+(age/.36)*16.,0.,TAU,48,Color(accent,kick),2.,true)
+	_badge(id,center,65.+13.*kick)
+
+
+# Every cell has an index. Mint is pending drift credit. A full gold cell
+# can be spent immediately, and each press drains exactly one cell.
+func _chevron(x:float,y:float,fill:float,h:float,color:Color)->void:
+	if fill<.001:return
+	var w:=56.*fill
+	var tail:=7.
+	var path:=PackedVector2Array([
+		Vector2(x,y),Vector2(x+w,y),Vector2(x+w+tail,y+h*.5),
+		Vector2(x+w,y+h),Vector2(x,y+h),Vector2(x+tail,y+h*.5)])
+	draw_colored_polygon(path,color)
+
+
+func _momentum(r:RefCounted,kit:RefCounted)->void:
+	var n:int=roundi(r.speed[0]*3.6/r.route.scale_m)
+	var spent:float=r.time-kit.spent[0] if kit else 100.
+	var banked:float=r.time-kit.banked[0] if kit else 100.
+	var flash:=sin(PI*clampf(banked/.39,0.,1.))
+	var active:bool=r.boost>0.
+	var ready:=floori(r.reserve)
+	var speed:=str(n)
+	var end:=FAST.get_string_size(speed,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x
+	_label(speed,left,611.,46,PAPER,true,0,7)
+	_label("km/h",left+end+6.,609.,17,PAPER,true,0,4)
+	var callout:=""
+	if active:callout="BOOST"
+	elif banked<.69:callout="BANKED"
+	elif kit and kit.enabled and kit.wake_until[0]>r.time:callout="WAKE"
+	elif r.draft:callout="DRAFT"
+	elif r.pending>.03 and ready<3:callout="DRIFT"
+	if callout:
+		_label(callout,left+210.,607.,17,MINT if callout in ["DRAFT","DRIFT"] else HONEY,true,2,5)
+	_tag(left+3.,621.,209.,66.,DARK,4.)
+	_label("MOMENTUM",left+17.,643.,15,PAPER)
+	if ready>0 and not r.automatic:
+		_tag(left+144.,628.,54.,19.,HONEY,1.)
+		_label("SHIFT",left+171.,642.,13,INK,true,1)
+	else:
+		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
+	for i in 3:
+		var x:=left+12.+i*63.
+		var y:=653.
+		var stored:=clampf(r.reserve-i,0.,1.)
+		var credit:=clampf(r.reserve+r.pending-i,0.,1.)
+		var kick:=flash if i==ready-1 else .0
+		_chevron(x,y,1.,24.,Color("46465c"))
+		_chevron(x,y,credit,24.,MINT)
+		_chevron(x,y-3.*kick,stored,24.+6.*kick,HONEY.lerp(PAPER,kick) if stored>=1. else Color("ed8552"))
+		if i==ready and spent<.28:
+			_chevron(x+29.*spent/.28,y,1.,24.,Color(PAPER,.94*(1.-spent/.28)))
+		var full:=stored>=1.
+		_label(str(i+1),x+32.,y+18.,16,INK if full else PAPER,true,1,0 if full else 2)
+	if active:
+		_tag(left+9.,682.,188.*minf(r.boost,1.),3.,HONEY,1.)
+
+
+func _keycap(key:String,action:String,x:float,y:float,w:float,c:Color=PAPER)->void:
+	_tag(x,y-18.,w,24.,c,1.8)
+	_label(key,x+w*.5,y,14,INK,true,1)
+	_label(action,x+w+10.,y+1.,17,c)
+
+
+func _menu(r:RefCounted)->void:
+	var stop:Dictionary=world.Trip.STOPS[world.Trip.index(world.code)]
+	var nameplate:String=stop.title.to_upper()
+	var destination:String=stop.park.to_upper()+"   /   "+world.Weather.mode(world.code,world.weather).to_upper()
+	var kit:RefCounted=r.get("items")
+	var enabled:bool=kit==null or kit.enabled
+	var toggle:="Items on" if enabled else "Items off"
+	if r.completed==3:
+		draw_rect(Rect2(0.,0.,width,720.),Color("08212584"))
+		_tag(focus-242.,137.,484.,446.,DARK,16.)
+		_label(nameplate+"     /     FINISH",focus,185.,18,HONEY,false,1)
+		_label("%d / 12"%r.finish_rank,focus,271.,81,PAPER,true,1)
+		_label(_time(r.clock),focus,320.,32,HONEY,true,1)
+		for j in 3:
+			_label("LAP  %d"%[j+1],focus-97.,370.+j*28.,17,PAPER)
+			_label(_time(r.laps[j]),focus+97.,370.+j*28.,19,MINT if r.laps.min()==r.laps[j] else PAPER,true,2)
+		_keycap("ENTER","Race again",focus-182.,501.,66.,HONEY)
+		_keycap("TAB","Auto drive",focus+27.,501.,66.)
+		_keycap("B","Switch park",focus-182.,544.,66.)
+		_keycap("I",toggle,focus+27.,544.,66.)
+		return
+	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
+	var x:=focus-470.
+	var y:=465. if enabled else 557.
+	var base:=686.
+	_tag(x,y,940.,base-y,Color("16192ff5"),10.)
+	_tag(x+4.,y,7.,base-y,HONEY,10.)
+	var distance:float=world.route.length/world.route.scale_m/1000.
+	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
+	_label(destination+"    /    %.2f KM    /    3 LAPS"%distance,x+38.,y+67.,14,HONEY)
+	_keycap("P" if world.paused else "ENTER","Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
+	_keycap("R" if world.paused else "TAB","Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
+	_keycap("B","Switch park",x+761.,y+35.,29.)
+	_keycap("I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+	if enabled:
+		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
+		for i in Badges.ART.size():
+			var middle:=focus+(i-3)*127.
+			_badge(i,Vector2(middle,y+123.),56.)
+			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
+	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
+	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
+	if enabled:keys+="        E   Item"
+	keys+="        N   Light      F   Weather      P   Pause"
+	_label(keys,focus,base-14.,16,PAPER,false,1)
+
+
+func _draw()->void:
+	if not world:return
+	var screen:=get_viewport_rect().size
+	var ratio:=minf(screen.x/1070.,screen.y/720.)
+	width=screen.x/ratio
+	focus=width*.5
+	left=32.
+	right=width-32.
+	draw_set_transform(Vector2(0.,(screen.y-720.*ratio)*.5),0.,Vector2.ONE*ratio)
+	if world.waiting or world.paused or world.race.completed==3:_menu(world.race)
+	else:_board(world.race)

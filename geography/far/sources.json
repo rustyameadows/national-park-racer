@@ -1,0 +1,84 @@
+{
+  "credit": "USGS, The National Map, 3DEP 1 arc-second seamless DEM, NAD83 / NAVD88",
+  "sources": [
+    {
+      "tile": "n35w117",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n35w117/USGS_1_n35w117.tif",
+      "window_px": [
+        1446,
+        2346,
+        2160,
+        1260
+      ],
+      "window_sha256": "48c5aefe94f27492c4734986e369c4453dba753506a69c2a28699440f0ddfe02"
+    },
+    {
+      "tile": "n35w116",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n35w116/USGS_1_n35w116.tif",
+      "window_px": [
+        6,
+        2346,
+        900,
+        1260
+      ],
+      "window_sha256": "e315fae764b603f3f7859fc3ec70f686fa959d1ad09accc4eaeba69e1fc8e70e"
+    },
+    {
+      "tile": "n34w117",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n34w117/USGS_1_n34w117.tif",
+      "window_px": [
+        1446,
+        6,
+        2160,
+        1080
+      ],
+      "window_sha256": "43eef0a8a36d14687f73a2caadb35908b41647a9d9a05750a98879408be4bf75"
+    },
+    {
+      "tile": "n34w116",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n34w116/USGS_1_n34w116.tif",
+      "window_px": [
+        2,
+        2,
+        900,
+        1080
+      ],
+      "window_sha256": "670d525477029f25b525694a28b2d820b74e428222cfbf58be51c68a239ee6cb"
+    }
+  ],
+  "local": "../dem/hidden.json",
+  "projection": "EPSG:26911",
+  "centre": [
+    576500,
+    3764100,
+    1270
+  ],
+  "scale": 1.62,
+  "rings_radius_and_spacing_m": [
+    [
+      1536,
+      8
+    ],
+    [
+      3072,
+      24
+    ],
+    [
+      6144,
+      48
+    ],
+    [
+      12288,
+      96
+    ],
+    [
+      24576,
+      192
+    ],
+    [
+      32256,
+      256
+    ]
+  ],
+  "triangles": 563800
+}

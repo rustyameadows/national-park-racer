@@ -1,0 +1,101 @@
+{
+  "code": "ROMO",
+  "crs": 32613,
+  "crs_name": "WGS84 / UTM zone 13N",
+  "pixel_center": "E=xmin+(col+0.5)*resolution; N=ymax-(row+0.5)*resolution",
+  "dem": {
+    "xmin": 443520,
+    "ymin": 4461360,
+    "xmax": 446240,
+    "ymax": 4464080,
+    "width": 1360,
+    "height": 1360,
+    "resolution": 2,
+    "geotransform": [
+      443520,
+      2,
+      0,
+      4464080,
+      0,
+      -2
+    ],
+    "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=443520%2C4461360%2C446240%2C4464080&bboxSR=32613&imageSR=32613&size=1360%2C1360&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image&compression=LZ77",
+    "attribution": "USGS The National Map, 3D Elevation Program (3DEP)",
+    "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+    "source_sha256": "8149f44cafd8780d467887e7a694b2268fb93de23afb325e18a36672735d2b5f",
+    "units": "meters",
+    "nodata_pixels": 0
+  },
+  "rgb": {
+    "xmin": 443520,
+    "ymin": 4461360,
+    "xmax": 446240,
+    "ymax": 4464080,
+    "width": 1360,
+    "height": 1360,
+    "resolution": 2,
+    "geotransform": [
+      443520,
+      2,
+      0,
+      4464080,
+      0,
+      -2
+    ],
+    "all_black_pixels": 0,
+    "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=443520%2C4461360%2C446240%2C4464080&bboxSR=32613&imageSR=32613&size=1360%2C1360&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image",
+    "attribution": "USDA NAIP imagery via USGS The National Map",
+    "service": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+    "source_sha256": "5a841bda5da4bf59510da4f2754b3f3316d709cbe54193ab183d8e6904e3542f",
+    "units": "RGB uint8",
+    "nodata_pixels": 0
+  },
+  "far": {
+    "xmin": 426880,
+    "ymin": 4444720,
+    "xmax": 462880,
+    "ymax": 4480720,
+    "width": 900,
+    "height": 900,
+    "resolution": 40,
+    "geotransform": [
+      426880,
+      40,
+      0,
+      4480720,
+      0,
+      -40
+    ],
+    "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=426880%2C4444720%2C462880%2C4480720&bboxSR=32613&imageSR=32613&size=900%2C900&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image&compression=LZ77",
+    "attribution": "USGS The National Map, 3D Elevation Program (3DEP)",
+    "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+    "source_sha256": "d7cfdbe274c0ca9600355488c24bbbd4c817b649b07bcc69f4c09ecf2b22c289",
+    "units": "meters",
+    "nodata_pixels": 0
+  },
+  "nir": {
+    "xmin": 443520,
+    "ymin": 4461360,
+    "xmax": 446240,
+    "ymax": 4464080,
+    "width": 1360,
+    "height": 1360,
+    "resolution": 2,
+    "geotransform": [
+      443520,
+      2,
+      0,
+      4464080,
+      0,
+      -2
+    ],
+    "all_black_pixels": 0,
+    "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=443520%2C4461360%2C446240%2C4464080&bboxSR=32613&imageSR=32613&size=1360%2C1360&format=tiff&pixelType=U8&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&bandIds=0%2C1%2C2%2C3&f=image",
+    "attribution": "USDA NAIP imagery via USGS The National Map",
+    "service": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+    "source_sha256": "5a841bda5da4bf59510da4f2754b3f3316d709cbe54193ab183d8e6904e3542f",
+    "units": "Near infrared uint8",
+    "nodata_pixels": 0,
+    "band": 4
+  }
+}

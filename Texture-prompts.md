@@ -1,0 +1,19 @@
+# Color maps
+
+The built-in ImageGen tool supplied the cloud and sunlight artwork and the granular cork surface. Only the upper sky from sunrise.png is sampled. Near relief and distant ridges come from USGS elevation grids. The following prompts record the texture development process.
+
+## sunrise.png
+
+The hand-carved Bryce Canyon concept was the reference. The imported size is 2172 × 724.
+
+```text
+Use case: stylized-concept, production environment matte. Use the provided artwork as the DIRECT VISUAL REFERENCE. I want you to reconstruct the spectacular canyon behind the game in that exact same hand-crafted 3D illustration style. Extract and extend the scenery across an extremely panoramic 3:1 landscape as a single high-detail, very crisp, painted panorama only. This is the image to place far behind a live racing game as a skybox. NO road of any kind, NO foreground verge or objects, no signs, no fences, no characters or cars, no building, no text, no high foreground tree framing. Fill the entire frame from edge to edge with the breathtaking amphitheater of Bryce Canyon at glowing peach sunrise. We stand 2,500 meters high on the rim looking outward across vast open air, the valley far below. The upper 35% of image shows a beautiful rich blue sky with a few long peach coral tufts of cotton wispy clouds, and a single small, very bright cream circle of sunrise just above the horizon about 38 percent across the width from the left. Amber gold and apricot shafts of sunlight traveling diagonally across the distant cool plum and periwinkle, cliff-edged layered mesas and hazy violet mountains along the horizon. Midground has the stepped bands of stratified ochre, cream and rose stone cliffs with gorgeous uneven tall cathedral spires, lit dramatically from the side, hugging ancient winding ravines and long sweeping descending crenellated ridges. Fresh, intense golden highlights along a few rims separated by plum shadow valleys. At the bottom edge we are looking DOWN into an endless canyon with many groups of textured burnt orange and cream-capped hoodoos, thin fluted towers grouped together into breathtakingly complex and irregular folded eroded stone walls, hundreds of tiny inky dark green pines flecked with light far down in the ravines and along the ridges. The atmosphere and intricate shadows are crucial. Make the scale enormous, dozens of overlapping ridges. Remember strong separation of large, intricately varied sculpted irregular shapes. The playful, touchable handcrafted appeal of the reference with painterly texture and beautiful dramatic strong depth of a cinematic wilderness landscape on an extraordinary morning. The whole thing must be a landscape. Ultra-wide high resolution 3:1 framing. No letterbox. No split. No racing elements or large nearby objects anywhere.
+```
+
+## cork.png
+
+This earlier study used the hand-carved Bryce Canyon concept as a reference. The imported size is 1254 × 1254.
+
+```text
+Use case: stylized-concept. A completely square seamless game material diffuse texture of dark baked brown fine-grained granular cork, to use on the miniature road of the hand carved toy game in the supplied reference image. Orthographic flat lay 90 degrees from above, even diffuse neutral illumination. Edge-to-edge only the subtly speckled earthy burnt sienna and cinnamon-brown worn miniature cork racing surface, matte, densely compressed natural chipped cork flakes, fine tan flecks and dark pits. No large elements. Organic mottled and tactile with a few slightly larger embedded cork grains, about 100 to 180 grains across the width of the image. A sense of rich uneven surface relief but no cast shadows. The entire image is a uniform seamless tile, no edge, no seam, no perspective, no road lines, no track marks, no characters, no other scenery, no text and no background. Just the flat surface color texture tile of the pressed cork. 1024 by 1024.
+```

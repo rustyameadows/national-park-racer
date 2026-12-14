@@ -1,0 +1,116 @@
+{
+  "code": "YELL",
+  "name": "Yellowstone National Park",
+  "trail": "Mud Volcano Trail",
+  "source": "National Park Service • Yellowstone National Park, YELL Trails",
+  "src": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/YELL_TRAILS/FeatureServer/0/query?geometry=-110.45600%2C44.60600%2C-110.41200%2C44.64000&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    3200,
+    3201,
+    3205,
+    3206,
+    3207,
+    3204,
+    3202,
+    3199,
+    3197
+  ],
+  "direction": "clockwise",
+  "length_m": 1251.93,
+  "gap_m": [
+    0.672298317306754
+  ],
+  "url": "https://www.nps.gov/thingstodo/yell-mud-volcano-trails.htm",
+  "landmark": "Mud Volcano and Dragon’s Mouth Spring",
+  "notes": "Wooden walks climb past gray, bubbling mudpots and patches of pale mineral soil. Keep the steam in separate plumes. A dark opening in the rock marks Dragon’s Mouth on the northern arc. Lodgepole pines return where the geothermal ground ends.",
+  "simplifications": "The outer loop combines the upper circuit with the northern walk past Dragon’s Mouth. It bypasses the short inner crossover and the viewing spurs. A 0.67 m gap between NPS features 3202 and 3199 is joined directly.",
+  "photos": [
+    "https://www.nps.gov/common/uploads/cropped_image/primary/2DD822D0-CF94-FEA9-18A51B334A4512BA.jpg",
+    "https://www.nps.gov/thingstodo/images/19880d.jpg",
+    "https://www.nps.gov/common/uploads/cropped_image/primary/F3C49BCE-BCE4-0F2D-9A130B978CC2490D.jpg",
+    "https://www.nps.gov/common/uploads/cropped_image/primary/F2BCC0B1-D144-A434-ABC42B7BFA733B1B.jpg"
+  ],
+  "references": [
+    {
+      "title": "Mud Volcano Trail",
+      "page": "https://www.nps.gov/thingstodo/yell-mud-volcano-trails.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/2DD822D0-CF94-FEA9-18A51B334A4512BA.jpg",
+      "subject": "Boardwalk perspective and scale of the steam"
+    },
+    {
+      "title": "Mud Volcano Trail",
+      "page": "https://www.nps.gov/thingstodo/yell-mud-volcano-trails.htm",
+      "photo": "https://www.nps.gov/thingstodo/images/19880d.jpg",
+      "subject": "Swirling mud surface"
+    },
+    {
+      "title": "Mud Volcano",
+      "page": "https://www.nps.gov/places/000/mud-volcano.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/F3C49BCE-BCE4-0F2D-9A130B978CC2490D.jpg",
+      "subject": "Gray mudpot and bare slope"
+    },
+    {
+      "title": "Dragon's Mouth Spring",
+      "page": "https://www.nps.gov/places/000/dragons-mouth-spring.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/F2BCC0B1-D144-A434-ABC42B7BFA733B1B.jpg",
+      "subject": "Steam issuing from the cave at Dragon’s Mouth Spring"
+    }
+  ],
+  "bbox": [
+    -110.436041801344,
+    44.6208382397494,
+    -110.432856458463,
+    44.6251579835657
+  ],
+  "source_accuracy": [
+    ">=1m and <5m",
+    ">=5m and <14m"
+  ],
+  "source_records": [
+    {
+      "id": 3200,
+      "order": "forward",
+      "geometryid": "{39AC2F09-A254-4AE0-A654-1F147FFF1AC0}"
+    },
+    {
+      "id": 3201,
+      "order": "forward",
+      "geometryid": "{209B5159-B3C5-45A8-8432-116BDBFF2DC7}"
+    },
+    {
+      "id": 3205,
+      "order": "forward",
+      "geometryid": "{FF99EEAA-029B-439C-B69B-C41EA58A994F}"
+    },
+    {
+      "id": 3206,
+      "order": "forward",
+      "geometryid": "{E91AB9F5-0BB3-4FA1-AC9F-85A0572CAAC0}"
+    },
+    {
+      "id": 3207,
+      "order": "forward",
+      "geometryid": "{9EF1A694-F310-4783-9724-28FDE4733AD0}"
+    },
+    {
+      "id": 3204,
+      "order": "forward",
+      "geometryid": "{877684EA-CAD1-491D-ACD6-E4D6A76B5A45}"
+    },
+    {
+      "id": 3202,
+      "order": "forward",
+      "geometryid": "{43518D73-94A1-4E24-8DF0-28F445BAD908}"
+    },
+    {
+      "id": 3199,
+      "order": "forward",
+      "geometryid": "{69DF1174-F282-4210-A781-1B542F938A61}"
+    },
+    {
+      "id": 3197,
+      "order": "forward",
+      "geometryid": "{0B749DAC-C272-4943-9A8C-A25DF5EC17F9}"
+    }
+  ]
+}

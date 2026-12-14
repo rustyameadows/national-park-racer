@@ -1,0 +1,69 @@
+{
+  "code": "ACAD",
+  "name": "Acadia National Park",
+  "trail": "Great Head Trail",
+  "source": "National Park Service • USGS The National Map, Transportation, Trails layer 37",
+  "src": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-68.20000%2C44.31200%2C-68.15600%2C44.34600&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson&where=1%3D1",
+  "objectids": [
+    2625629,
+    2625638,
+    2625607,
+    2625639
+  ],
+  "direction": "counterclockwise",
+  "length_m": 2332.37,
+  "gap_m": [],
+  "url": "https://www.nps.gov/thingstodo/hike-great-head-trail.htm",
+  "landmark": "Great Head above Sand Beach",
+  "notes": "From the beach-side junction, the first ledges look west to Sand Beach and the Beehive. Granite shelves wrap around the Atlantic edge of the headland. Pass the remains of a stone tower near the high point, then return through coastal forest.",
+  "simplifications": "Four NPS trail segments form the long outer circuit. The approach stairs, parking spur and inner shortcut are excluded. The federal map leaves these segments unnamed. Their junctions match the Great Head route described by the park.",
+  "photos": [
+    "https://www.nps.gov/common/uploads/cropped_image/primary/90CF5E7F-B78F-CBB6-93B9B178CE0BA7EF.jpg",
+    "https://www.nps.gov/common/uploads/cropped_image/primary/F886A499-D4C1-54AA-8E2957E25C6481FB.jpg"
+  ],
+  "references": [
+    {
+      "title": "Hike Great Head Trail",
+      "page": "https://www.nps.gov/thingstodo/hike-great-head-trail.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/90CF5E7F-B78F-CBB6-93B9B178CE0BA7EF.jpg",
+      "subject": "Atlantic view from the signed headland path"
+    },
+    {
+      "title": "Sand Beach",
+      "page": "https://www.nps.gov/places/sand-beach.htm",
+      "photo": "https://www.nps.gov/common/uploads/cropped_image/primary/F886A499-D4C1-54AA-8E2957E25C6481FB.jpg",
+      "subject": "Sand Beach below the western ledges"
+    }
+  ],
+  "bbox": [
+    -68.18055545542086,
+    44.32576747518743,
+    -68.1745716578374,
+    44.33321887136942
+  ],
+  "source_accuracy": [
+    "Unspecified"
+  ],
+  "source_records": [
+    {
+      "id": 2625629,
+      "order": "forward",
+      "permanentid": "{98CD69EB-4EC1-43A6-BCB3-A6FDED468DCA}"
+    },
+    {
+      "id": 2625638,
+      "order": "forward",
+      "permanentid": "{B2AE677D-AF8F-4A12-8717-EE0098FB380A}"
+    },
+    {
+      "id": 2625607,
+      "order": "forward",
+      "permanentid": "{51A254CE-37E1-4690-9320-83B23C866FAE}"
+    },
+    {
+      "id": 2625639,
+      "order": "forward",
+      "permanentid": "{AEE3EB57-B471-451E-BA4B-BEF4BE04819D}"
+    }
+  ]
+}
