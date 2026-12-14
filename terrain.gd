@@ -2,8 +2,8 @@ extends Node3D
 ## Each block is a piece of the same 1 m USGS 3DEP bare-earth surface.
 ## A short lip conceals joints between differently sampled mesh levels.
 var index_cache:Dictionary={}
+var mat:=ShaderMaterial.new()
 func build(route:RefCounted,grain:ImageTexture)->void:
-	var mat:=ShaderMaterial.new()
 	mat.shader=preload("terrain.gdshader")
 	mat.set_shader_parameter("grain",grain)
 	mat.set_shader_parameter("units_per_meter",route.scale_m)

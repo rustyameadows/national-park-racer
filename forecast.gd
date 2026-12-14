@@ -26,9 +26,6 @@ var _leaves:MultiMeshInstance3D
 var _litter:MultiMeshInstance3D
 var _wet:=false
 var _powder:=false
-var _left:=PackedVector4Array()
-var _right:=PackedVector4Array()
-var _back:=PackedVector4Array()
 
 func _layer(title:String,shader:Shader,mesh:Mesh,count:int)->MultiMeshInstance3D:
 	var batch:=MultiMesh.new()
@@ -56,7 +53,8 @@ func build(stage:Node3D,grain:ImageTexture)->void:
 	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,27600)
 	_leaves=_layer("Maple leaves",preload("forecast_maple.gdshader"),_maple(),1240)
 	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*340)
-	for a in [_left,_right,_back]:a.resize(12)
+	stage.ruts.connect_surface(stage.route_props._cork)
+	_spray.material_override.set_shader_parameter("soil",grain)
 	var length:float=stage.route.length
 	_litter=_layer("Leaf litter",preload("forecast_maple.gdshader"),_leaves.multimesh.mesh,ceili(length/.88))
 	_litter.material_override.set_shader_parameter("carpet",true)
@@ -64,6 +62,7 @@ func build(stage:Node3D,grain:ImageTexture)->void:
 	_banks.material_override.set_shader_parameter("grain",grain)
 	_banks.material_override.render_priority=-2
 	_impact=_layer("Raindrop splashes",preload("forecast_splash.gdshader"),quad,ceili(length/.225))
+	_impact.material_override.set_shader_parameter("soil",grain)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=22469
 	for layer:MultiMeshInstance3D in [_banks,_impact,_litter]:
@@ -123,6 +122,7 @@ func refresh()->void:
 	env.ssr_max_steps=44
 	env.ssr_depth_tolerance=.44
 	_powder=chalk or snow
+	_stage.ruts.set_wet(_wet,_powder)
 	_stage.dust.visible=not (_wet or _powder)
 	_leaves.visible=autumn
 	_litter.visible=autumn
@@ -131,6 +131,7 @@ func refresh()->void:
 	_banks.visible=fog or steam or blowing or snow or _wet
 	var cover:=state=="Rain" or snow or state=="Sea fog"
 	if env.sky:
+		_cover.set_shader_parameter("sun_vector",key.global_basis.z)
 		_cover.set_shader_parameter("night",float(night))
 		_cover.set_shader_parameter("snow",float(snow))
 		env.sky.sky_material=_cover if cover else _original
@@ -224,6 +225,7 @@ func refresh()->void:
 	for layer:MultiMeshInstance3D in [_spray,_leaves,_litter,_flakes,_impact]:
 		layer.material_override.set_shader_parameter("night",float(night))
 	_spray.material_override.set_shader_parameter("snow",float(_powder))
+	_spray.material_override.set_shader_parameter("rainfall",.79 if sun else 1.)
 	_impact.material_override.set_shader_parameter("amount",.48 if sun else 1.)
 
 func pose(t:float)->void:
@@ -237,20 +239,9 @@ func pose(t:float)->void:
 		_litter.material_override.set_shader_parameter("driver",lead.position)
 		_litter.material_override.set_shader_parameter("power",smoothstep(2.,27.,float(race.speed[0])))
 	if not _spray.visible:return
-	var count:=0
-	for i in mini(12,_stage.field.size()):
-		var kart:Node3D=_stage.field[i]
-		var speed:float=race.speed[i]
-		if not kart.visible or speed<.65 or race.air_height[i]>.01 or kart.contacts.size()<2:continue
-		if kart.position.distance_squared_to(_stage.camera.position)>3100.:continue
-		var a:Vector3=kart.contacts[0]
-		var b:Vector3=kart.contacts[1]
-		var v:=kart.basis.z
-		_left[count]=Vector4(a.x,a.y,a.z,float(kart.support_mask & 1))
-		_right[count]=Vector4(b.x,b.y,b.z,float((kart.support_mask>>1)&1))
-		_back[count]=Vector4(v.x,v.y,v.z,speed)
-		count+=1
-	_spray.multimesh.visible_instance_count=count*340
-	_spray.material_override.set_shader_parameter("left_patch",_left)
-	_spray.material_override.set_shader_parameter("right_patch",_right)
-	_spray.material_override.set_shader_parameter("axle_back",_back)
+	var tracks:MultiMeshInstance3D=_stage.ruts
+	_spray.multimesh.visible_instance_count=mini(12,_stage.field.size())*340
+	_spray.material_override.set_shader_parameter("latest",tracks.latest)
+	_spray.material_override.set_shader_parameter("left_patch",tracks.left)
+	_spray.material_override.set_shader_parameter("right_patch",tracks.right)
+	_spray.material_override.set_shader_parameter("axle_back",tracks.axle)

@@ -146,16 +146,22 @@ func _spray(root:Vector3,delta:Vector3,wide:Vector3,paint:Color,tile:int,out:Vec
 	var start:=v.size()
 	var tex:=Vector2(float(tile%2),float(tile>>1))*.5
 	var normal:Vector3=(out+UP*.48).normalized()
-	_vertex(root-wide,normal,paint,.735,CARD,tex+Vector2(.0,.5))
-	_vertex(root+wide,normal,paint,.799,CARD,tex+Vector2(.5,.5))
-	_vertex(root+delta+wide,normal,paint,1.12,CARD,tex+Vector2(.5,.0))
-	_vertex(root+delta-wide,normal,paint,1.19,CARD,tex)
+	# Give a spray a broad, rolled highlight from the base to its rim.
+	# The thin cutout never needs to turn to face the viewer.
+	var flare:=wide.normalized()*.318
+	_vertex(root-wide,normal-flare,paint,.735,CARD,tex+Vector2(.0,.5))
+	_vertex(root+wide,normal+flare,paint,.799,CARD,tex+Vector2(.5,.5))
+	_vertex(root+delta+wide,normal+flare+UP*.38,paint,1.12,CARD,tex+Vector2(.5,.0))
+	_vertex(root+delta-wide,normal-flare+UP*.38,paint,1.19,CARD,tex)
 	for k:int in [0,1,2,0,2,3]:ix.append(k+start)
 
 func _tuft(p:Vector3,x:Vector3,z:Vector3,y:Vector3,paint:Color,sides:int,face:=CROWN)->void:
 	# An asymmetric, notched wedge, dark undercut and pale on its upturned tips.
 	var start:=v.size()
 	var phase:=_r(-.72,.72)
+	# Break the angular peak on large crowns. A second, irregular ring
+	# rounds the shoulders while retaining the cut underside.
+	var shoulder:=face==CROWN and sides>=7 and y.length_squared()>1.16 and tier<3 and kind!=Species.PINYON
 	var a:=x.normalized()
 	var b:=z.normalized()
 	var up:=y.normalized()
@@ -172,15 +178,27 @@ func _tuft(p:Vector3,x:Vector3,z:Vector3,y:Vector3,paint:Color,sides:int,face:=C
 		ix.append(start)
 		ix.append(l)
 		ix.append(r)
-		ix.append(start+1)
-		ix.append(r)
-		ix.append(l)
+		if not shoulder:
+			ix.append(start+1)
+			ix.append(r)
+			ix.append(l)
+	if shoulder:
+		for k in sides:
+			var angle:=TAU*(k+.27)/sides+phase
+			var rim:=x*cos(angle)+z*sin(angle)
+			var pos:=p+rim*(.71+.113*sin(3.46*k+phase))+y*(.69+.143*cos(1.7*k+phase))
+			var facing:=a*cos(angle)+b*sin(angle)+up*1.11
+			_vertex(pos,facing,paint,1.05+.115*sin(k+phase),face,Vector2(float(k%2),.64))
+			ix.append(start+1)
+			ix.append(start+2+sides+(k+1)%sides)
+			ix.append(start+2+sides+k)
+		_join(sides)
 
 func _fir_crown(start:float,width:float,fall:float)->void:
 	var pine:=kind==Species.PONDEROSA or kind==Species.SHORE
 	var layers:int=[15,13,10,9][tier]
 	var count:int=[10,8,5,4][tier]
-	var bulk:float=[.46,.57,.72,.99][tier]
+	var bulk:float=[.373,.423,.53,.87][tier]
 	var phase:=_r(.0,TAU)
 	for j in layers:
 		var f:=float(j)/(layers-1)
@@ -261,9 +279,14 @@ func _cones(start:float,width:float,fall:float)->void:
 			dart.y+=w*(_r(-.214,.054) if fir else _r(.026,.27))
 			var leaf_color:=shade.lerp(light,val+_r(-.11,.21))
 			var normal:=(ray+side*sign_side).normalized()
-			if tier==0 or s<2:
-				_tuft(b+dart*.53,dart*.49,(dart.cross(UP)).normalized()*vol*.56,UP*vol*.57,leaf_color,5)
-			if tier>0:continue
+			if tier>0:
+				# At mid distance the outer fans do more for the outline
+				# than another solid lump. Keep crossing needles at the ends.
+				var wing:=dart.cross(UP).normalized()*dart.length()
+				_spray(b,dart*1.29,wing*.69,leaf_color,3 if fir else 1,normal)
+				_spray(b+dart*.29,dart*1.14-UP*vol*.52,wing*.32+UP*vol*.85,leaf_color,3 if fir else 1,normal)
+				continue
+			_tuft(b+dart*.53,dart*.49,(dart.cross(UP)).normalized()*vol*.56,UP*vol*.57,leaf_color,5)
 			var radius:=dart.length()
 			var axis:=dart.cross(UP).normalized()
 			var tile:=3 if fir else 1
@@ -296,6 +319,22 @@ func _curtain(a:Vector3,b:Vector3,normal:Vector3,depth:float)->void:
 		_tube([q,q+Vector3.DOWN*l*.41+drift*.36,q+Vector3.DOWN*l+drift*.72],_r(.057,.132),.007,chartreuse,3,MOSS)
 		_tuft(q+UP*.185,delta*.208,normal*.26,UP*.31,chartreuse,6,MOSS)
 
+# Downturned branches dress the dark underside of a crown. The camera
+# sees this edge first, especially on the black oaks at Cook’s Meadow.
+func _frill(center:Vector3,size:float,phase:float,paint:Color,tile:int,count:int)->void:
+	for j in count:
+		var angle:=TAU*j/count+phase
+		var ray:=_dir(angle)
+		var side:=ray.cross(UP)
+		var base:=center+(ray*.31-UP*.159)*size
+		var fall:=.39+.534*absf(sin(angle*1.8))
+		var reach:=(ray*(.91+.136*sin(j*4.3))-UP*fall)*size
+		var wing:=(side+UP*.58*cos(j*2.87))*size*.73
+		var color:=paint.lerp(light,.164+.151*cos(angle))
+		_spray(base,reach,wing,color,tile,ray)
+		if count>4:
+			_spray(base+side*.11,ray*size,(UP-side*.46)*size*.78,color,tile,ray)
+
 func _broad(start:float,width:float)->void:
 	var shag:=kind==Species.MOSS
 	var arid:=kind==Species.PINYON
@@ -324,7 +363,12 @@ func _broad(start:float,width:float)->void:
 			if tier==0:_curtain(root,elbow,side,_r(.78,2.7))
 		var size:=width*_r(.274,.463)
 		if tier==3:size=width*.64
-		_tuft(tip,dir*size,side*size*.93,UP*size*(.73 if arid else 1.04),tint,8 if tier<2 else 6)
+		var core:=size*(.83 if arid else .69 if tier<3 else .89)
+		_tuft(tip,dir*core,side*core*.93,UP*core*(.73 if arid else 1.04),tint,8 if tier<2 else 6)
+		if tier<3:
+			if arid:
+				if tier==0:_frill(tip,size,GOLDEN*j,tint,1,4)
+			else:_frill(tip,size,GOLDEN*j,tint,0,6 if tier<2 else 3)
 		if tier>2:
 			if code not in ["GRSM","OLYM","REDW"]:
 				for k in 3:
@@ -342,7 +386,9 @@ func _broad(start:float,width:float)->void:
 			var w:=size*_r(.48,.81)
 			var t:=shade.lerp(light,val+_r(-.16,.334))
 			if tier==0:_tube([hub,mid,b],radius*.44,.034,bark,4)
-			if tier<2:_tuft(b,ray*w,across*w*.91,UP*w*.8,t,7 if tier==0 else 5)
+			if tier<2:
+				_tuft(b,ray*w*.71,across*w*.65,UP*w*.57,t,7 if tier==0 else 5)
+				if not arid:_frill(b,w,k*GOLDEN+j,t,0,4 if tier==0 or kind==Species.OAK else 2)
 			if tier==0 and shag and k%3==0:_curtain(mid,b,across,_r(1.,2.14))
 			if tier==2:
 				for sign_side:float in [-1.,1.]:

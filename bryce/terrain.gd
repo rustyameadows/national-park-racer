@@ -1,11 +1,14 @@
 extends Node3D
 ## Each block is a piece of the same 1 m USGS 3DEP bare-earth surface.
 ## A short lip conceals joints between differently sampled mesh levels.
+const Basin=preload("res://atlas/relief.gd")
 var index_cache:Dictionary={}
 var mat:=ShaderMaterial.new()
 func build(route:RefCounted,grain:ImageTexture)->void:
 	mat.shader=preload("terrain.gdshader")
 	mat.set_shader_parameter("grain",grain)
+	mat.set_shader_parameter("watershed",Basin.read_map("res://bryce/relief.dat"))
+	mat.set_shader_parameter("cuts",Basin.read_map("res://atlas/facets.dat"))
 	mat.set_shader_parameter("units_per_meter",route.scale_m)
 	var file:=FileAccess.open("res://bryce/mesh.dat",FileAccess.READ)
 	while file.get_position()<file.get_length():

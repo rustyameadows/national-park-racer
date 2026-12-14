@@ -27,9 +27,9 @@ func _select(d:float,ndvi:float,lum:float,patch:float,a:float,b:float)->int:
 			if a<.19:return fir
 			if a<.56:return S.SALAL
 			return S.FERN if b<.56 else -1
-		if near and a<.068:return S.MUSHROOM
-		if near and a<.124:return S.TRILLIUM
-		if a<(.53 if low else .286):return S.SORREL
+		if near and a<.109 and patch<.78:return S.MUSHROOM
+		if near and a<.174:return S.TRILLIUM
+		if a<(.438 if low else .294):return S.SORREL
 		if a<(.831 if near else .65):return S.FERN if patch>.21 else S.SALAL
 		if low:return S.GRASS
 		if a>.88 and not near:return fir
@@ -66,6 +66,10 @@ func _select(d:float,ndvi:float,lum:float,patch:float,a:float,b:float)->int:
 	var shade:=lum<.281 and ndvi>.24
 	if not near and shade and a<.36:return fir
 	if not low and shade and a<.12:return S.SALAL
+	if code=="YOSE" and near and lum>.245:
+		if patch>.59 and a<.43:return S.DAISY
+		if patch>.69 and a<.67:return S.LUPINE
+		if patch<.32 and a<.18:return S.LUPINE
 	if patch<.175 or a>.49:
 		if code=="YOSE" or code=="LAVO":
 			return S.HAY if lum>.296 or patch>.63 else S.GRASS
@@ -129,7 +133,10 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 			if distance>=12.:size*=1.+minf(.68,(distance-12.)*.057)
 			if distance<8.6:
 				size*=lerpf(.52,1.,smoothstep(6.8,8.6,distance))
-			if rainforest and species==S.FERN:size*=1.19
+			if rainforest:
+				if species==S.FERN:size*=1.28
+				if species==S.MUSHROOM:size*=1.21
+				if species==S.TRILLIUM:size*=1.15
 			if species==S.SEEDLING and distance>15.:size*=rng.randf_range(.72,1.62)
 			var spread:=1.22
 			if code=="YOSE" and species in [S.HAY,S.GRASS]:

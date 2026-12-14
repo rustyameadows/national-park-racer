@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://lighting/basin.gdshaderinc"
 render_mode cull_disabled;
 uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
 uniform sampler2D fleck:repeat_enable,filter_linear_mipmap;
@@ -20,7 +21,7 @@ void fragment(){
 	float chip=texture(grain,p*.27+.072*stain).r-.5; chip=.5*chip+.5*(texture(grain,q*.25).r-.5);
 	float crystal=texture(fleck,q*.77+chip*.013).r-.5;
 	float granule=texture(grain,p*2.83).r-.5;
-	vec3 face=mix(vec3(.62,.381,.235),vec3(.998,.817,.62),COLOR.r);
+	vec3 face=mix(vec3(.594,.416,.303),vec3(.995,.873,.711),COLOR.r);
 	float crust=smoothstep(.009,.221,broad*.83+stain+.34*chip+.17*crystal);
 	vec3 tint=mix(face,face*vec3(.78,.69,.67),crust*.52);
 	tint=mix(tint,vec3(.98,.807,.593),.23*smoothstep(.14,.79,n.y+stain));
@@ -30,15 +31,28 @@ void fragment(){
 	float crack=(1.-smoothstep(.002,.014,abs(joint)))*smoothstep(.13,.39,COLOR.g)*(1.-smoothstep(.4,.82,local.y+stain));
 	float lip=(1.-smoothstep(.008,.045,abs(joint+.021)))*smoothstep(.33,.58,COLOR.g);
 	float crevice=smoothstep(-.9,.49,local.y+.28*n.y+.16*broad);
-	tint*=.959+.28*broad+.21*stain+.14*chip+.176*crystal+.11*granule-.38*crack+.101*lip;
+	tint*=.959+.28*broad+.21*stain+.14*chip+.176*crystal+.11*granule-.21*crack+.057*lip;
+	// Dark desert varnish in drip marks, pale feldspar on chipped edges.
+	vec2 face_uv=vec2(position_m.x*.92+position_m.z*.79,position_m.y);
+	float drip=texture(grain,face_uv*vec2(.165,.028)+.042*chip).r-.5;
+	float stripe=smoothstep(.02,.37,drip+.72*stain+.43*broad+.21*chip);
+	float oxide=(1.-smoothstep(.12,.74,abs(n.y)))*stripe;
+	float feldspar=smoothstep(.18,.32,crystal+.58*granule);
+	tint*=mix(vec3(1.),vec3(.59,.51,.47),oxide*.38);
+	tint*=1.+.084*feldspar;
+	float seams=smoothstep(.0,.95,UV.x);
+	tint*=1.-.39*seams;
 	vec3 base=pow(max(vec3(.01),tint),vec3(2.2));
-	ALBEDO=base*mix(vec3(.29,.29,.53),vec3(.91,.92,.95),.23+.77*crevice);
-	float z=stain*.068+chip*.018+crystal*.005+granule*.002-crack*.029;
+	vec4 skyfield=basin_sample(position_m.xz*1.62);
+	float exposed=clamp(.73*crevice+.27*skyfield.a,0.,1.);
+	ALBEDO=base*mix(vec3(.19,.155,.21),vec3(.897,.885,.857),exposed);
+	EMISSION=ALBEDO*basin_fill(skyfield,n)*(.69+.59*crevice);
+	float z=stain*.068+chip*.018+crystal*.005+granule*.002-crack*.021+.028*drip+.0018*feldspar;
 	vec3 a=dFdx(position_m),b=dFdy(position_m);
 	vec3 tx=cross(b,n),ty=cross(n,a);
 	float area=dot(tx,a);
 	vec3 grad=(tx*dFdx(z)+ty*dFdy(z))*sign(area)/max(.000001,abs(area));
 	NORMAL=mat3(VIEW_MATRIX)*normalize(n-grad*.67*inversesqrt(1.+1.85*dot(grad,grad)));
-	SPECULAR=.178;
-	ROUGHNESS=.89;
+	SPECULAR=.197+.081*feldspar;
+	ROUGHNESS=.86-.26*feldspar;
 }

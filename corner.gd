@@ -4,6 +4,8 @@ extends Node3D
 const FPS:=60
 const Trip=preload("trip.gd")
 const Weather=preload("forecast.gd")
+const Basin=preload("lighting/basin.gd")
+var basin:Basin
 var forecast:=Weather.new()
 var code:="JOTR"
 var driver:=0
@@ -372,17 +374,20 @@ func _build() -> void:
 	dust.build(grain,crafted)
 	world.add_child(ruts)
 	ruts.build(grain)
+	basin=Basin.new(code)
 	if code!="JOTR":
 		canyon=preload("bryce/course.gd").new() if bryce else preload("atlas/course.gd").new()
 		world.add_child(canyon)
 		canyon.build(route,grain,crafted)
 		route_props=canyon.route_props
 		horizon=canyon.horizon
+		if regional:basin.add(canyon.land.surface)
 	else:
 		for resource in [preload("horizon.gd"),preload("terrain.gd"),preload("landmarks.gd"),preload("pines.gd")]:
 			var landscape:Node3D=resource.new()
 			world.add_child(landscape)
 			landscape.build(route,grain)
+			if "mat" in landscape and landscape.mat is ShaderMaterial:basin.add(landscape.mat)
 			if landscape.has_method("set_night"):horizon=landscape
 		route_props=preload("roadside.gd").new()
 		world.add_child(route_props)
@@ -398,6 +403,9 @@ func _build() -> void:
 		world.add_child(car)
 		car.build(crafted,(i+driver)%12)
 		field.append(car)
+		for paint:ShaderMaterial in car._mats:basin.add(paint,true)
+		for fabric:ShaderMaterial in car._ribbons:basin.add(fabric,true)
+	basin.track(route_props._cork)
 
 	powers=preload("powers.gd").new()
 	world.add_child(powers)
@@ -441,6 +449,18 @@ func _time_of_day()->void:
 	fill.light_color=Color("928ae1" if night else "ffb6a2")
 	fill.light_energy=.087 if night else .187
 	if canyon:canyon.lighting(e,daylight,fill,night)
+	if code=="JOTR" and not night:
+		daylight.look_at(Vector3(.92,-.245,-.18))
+		daylight.light_color=Color("ffd5a3")
+		daylight.light_energy=2.81
+		e.ambient_light_color=Color("bbcbff")
+		e.ambient_light_energy=.40
+		e.fog_light_color=Color("ad96b1")
+		e.fog_density=.00079
+		e.glow_intensity=.065
+		e.tonemap_exposure=.924
+	if bryce and not night:e.sky.sky_material.set_shader_parameter("sun_vector",daylight.global_basis.z)
+	skyart.set_shader_parameter("sun_vector",daylight.global_basis.z)
 	forecast.refresh()
 	var state:=Weather.mode(code,weather)
 	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
@@ -449,6 +469,10 @@ func _time_of_day()->void:
 	route_props._cork.set_shader_parameter("wet",wet)
 	route_props._cork.set_shader_parameter("snow",snow)
 	route_props._cork.set_shader_parameter("night",float(night))
+	basin.relight(night,wet,snow)
+	if not night:
+		fill.light_energy*=.70
+		e.ambient_light_energy*=.91
 	race.damp=wet
 	race.frost=snow
 

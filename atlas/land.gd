@@ -1,5 +1,7 @@
 extends Node3D
 var surface:=ShaderMaterial.new()
+var skyline:ShaderMaterial
+const Basin=preload("relief.gd")
 const Regions=preload("regions.gd")
 func build(route:RefCounted,grain:ImageTexture)->void:
 	var id:String=route.code
@@ -13,6 +15,11 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	surface.set_shader_parameter("altitude",route.meta.datum)
 	surface.set_shader_parameter("snowline",config[4])
 	surface.set_shader_parameter("park",Regions.PAINT.keys().find(id))
+	if id in ["YOSE","MORA","ROMO","LAVO"]:
+		var tail:=StreamPeerBuffer.new()
+		surface.set_shader_parameter("watershed",Basin.read_map(route.folder+"relief.dat",tail))
+		surface.set_shader_parameter("cuts",Basin.read_map("res://atlas/facets.dat"))
+		_high_forest(tail)
 	var indices:=PackedInt32Array()
 	for row in 34:
 		for col in 34:
@@ -37,8 +44,41 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		if step>2:block.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(block)
 
+# Distant trees cost two triangles per crown. Splitting into sectors
+# lets the camera cull the slopes on the opposite side of the valley.
+func _high_forest(file:StreamPeerBuffer)->void:
+	skyline=ShaderMaterial.new()
+	skyline.shader=preload("ridge.gdshader")
+	var shape:=ArrayMesh.new()
+	var a:=[]
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX]=PackedVector3Array([
+		Vector3(-.218,-.130,0),Vector3(.218,-.130,0),Vector3(0,.683,0),
+		Vector3(-.156,.332,0),Vector3(.156,.332,0),Vector3(0,1,0)])
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	shape.custom_aabb=AABB(Vector3(-.30,-.15,-.30),Vector3(.60,1.16,.60))
+	while file.get_available_bytes()>0:
+		var count:=file.get_32()
+		if count==0:continue
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_custom_data=true
+		mm.mesh=shape
+		mm.instance_count=count
+		var packed:PackedByteArray=file.get_data(count*64)[1]
+		mm.buffer=packed.to_float32_array()
+		var batch:=MultiMeshInstance3D.new()
+		batch.multimesh=mm
+		batch.material_override=skyline
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(batch)
+
 func climate(snow:float,wet:float,night:bool,fog:float)->void:
+	surface.set_shader_parameter("night",float(night))
 	surface.set_shader_parameter("snow",snow)
 	surface.set_shader_parameter("wet",wet)
 	surface.set_shader_parameter("mist",Color("242c58") if night else Color("9ab6e0"))
 	surface.set_shader_parameter("haze_scale",fog)
+	if skyline:
+		for param:String in ["mist","haze_scale","wet","snow","night"]:
+			skyline.set_shader_parameter(param,surface.get_shader_parameter(param))

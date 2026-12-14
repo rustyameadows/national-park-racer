@@ -3,6 +3,7 @@ shader_type sky;
 // the ambient radiance cubemap each time a shower passes the camera.
 uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
 uniform float night;
+uniform vec3 sun_vector;
 uniform float snow;
 void sky(){
 	vec3 d=EYEDIR;
@@ -15,7 +16,7 @@ void sky(){
 	vec3 rim=mix(vec3(.38,.54,.63),vec3(.71,.81,.94),snow);
 	vec3 cloud=mix(vec3(.063,.126,.201),vec3(.67,.81,.88),light);
 	vec3 day=mix(rim,cloud,smoothstep(.008,.33,y));
-	float disc=distance(d,normalize(vec3(.83,.42,-.33)));
+	float disc=distance(d,normalize(sun_vector));
 	day+=vec3(1.,.91,.778)*exp(-disc*4.)*light*(.56+.8*snow);
 	vec3 dark=mix(vec3(.013,.025,.069),vec3(.082,.096,.164),light*(1.-.44*y));
 	dark+=vec3(.125,.178,.313)*exp(-disc*4.)*light;

@@ -6,7 +6,9 @@ const UP:=Vector3.UP
 const SPIRAL:=2.39996323
 const PETAL:=.66
 const WOOD:=.91
+const CURL:=.11
 const GREEN:=.24
+const LEAF:=.42
 var rng:=RandomNumberGenerator.new()
 var v:=PackedVector3Array()
 var n:=PackedVector3Array()
@@ -42,7 +44,7 @@ func stalk(p:Vector3,q:Vector3,a:Vector3,b:Vector3,col:Color,t1:float,t2:float,s
 	tri(i,i+1,i+2)
 	tri(i+1,i+2,i+3)
 
-func leaf(p:Vector3,d:Vector3,w:Vector3,col:Color,light:=1.,type:=GREEN)->void:
+func leaf(p:Vector3,d:Vector3,w:Vector3,col:Color,light:=1.,type:=LEAF)->void:
 	var i:=v.size()
 	var across:=w.normalized()
 	var normal:=UP+d.normalized()*.47
@@ -88,16 +90,44 @@ func _frond(root:Vector3,d:Vector3,span:float,height:float,w:float,col:Color,cou
 		stalk(a,b,side*(.018-.009*f),side*(.016-.011*f),col.lerp(Color("cee163"),.38),f-.1,f)
 		if j>0:
 			var length:=w*(1.-f*.86)*(.91+.17*sin(PI*f))
-			var width:=span*.57/count
+			var width:=span*(.68-.18*f)/count
 			for sign_side:float in [-1.,1.]:
 				var p:=a.lerp(b,.23 if sign_side<.0 else .54)
 				var out:=side*sign_side*length+tangent*(.061+.33*length)
-				out.y+=.02+length*.065
-				var across:=tangent*width
-				var hue:=col.lerp(Color("c8d83c"),.074+.18*f)
-				leaf(p,out,across,hue,.91+.126*f)
+				out.y+=.009+length*(.19-.28*f+.17*sin(j*1.7))
+				var across:=(tangent+UP*(.39*cos(j*2.4)))*width
+				var hue:=col.lerp(Color("d4d945"),.056+.27*f)
+				# The short pinnae near the tip barely open into a fold.
+				if j==1 or j>=count-2:needle(p,out,across*.79,hue,.91+.126*f)
+				else:leaf(p,out,across,hue,.91+.126*f)
 		a=b
 	leaf(a,(d-UP*.31)*.19,side*.038,col,1.16)
+
+# Two crossed strands of new growth unfurl in a spiral above the older
+# sword-shaped fronds. The curl is visible even against a dark tree trunk.
+func _crozier(d:Vector3,rise:float)->void:
+	var side:=d.cross(UP)
+	var copper:=Color("828128")
+	var fresh:=Color("d4cf4b")
+	var p:=d*.081-UP*.069
+	var radius:=.135*rise
+	var center:=p+UP*rise+d*(radius+.105)
+	var q:=center-d*radius
+	for j in 15:
+		if j>0:
+			var a:=j*.593
+			q=center+(UP*sin(a)-d*cos(a))*radius*(1.-.053*j)
+		var w:=(.021-j*.00091)*rise
+		var perp:=(q-p).cross(side).normalized()
+		var shade:=copper.lerp(fresh,.22+.051*j)
+		stalk(p,q,side*w,side*w,shade,.4,.8,CURL)
+		stalk(p,q,perp*w,perp*w,shade,.4,.8,CURL)
+		if j==0:
+			for k in 6:
+				var b:=p.lerp(q,.46+.08*k)
+				var out:=side*(1. if k%2 else -1.)+UP*.71
+				needle(b,out*.081,d*.025,Color("a7bd36"),1.,CURL)
+		p=q
 
 func fern()->void:
 	var fronds:=10 if park=="OLYM" or park=="REDW" else 8
@@ -107,7 +137,10 @@ func fern()->void:
 		var p:=dir*.059- UP*.073
 		var width:=r(.231,.324)
 		var shade:=Color("29703a").lerp(Color("98b832"),age*.74+r(.01,.21))
-		_frond(p,dir,r(1.12,1.38)*(.99-age*.57),r(.77,.86)+age*.34,width,shade,9 if age<.67 else 7)
+		_frond(p,dir,r(1.12,1.38)*(.99-age*.57),r(.77,.86)+age*.34,width,shade,10 if age<.57 else 7)
+	if park=="OLYM" or park=="REDW":
+		_crozier(ray(.74),1.257)
+		_crozier(ray(3.07),.94)
 
 func _heart(p:Vector3,d:Vector3,size:float,col:Color)->void:
 	var side:=d.cross(UP).normalized()
@@ -127,10 +160,10 @@ func sorrel()->void:
 		if j%9==1:_bloom(root,head+UP*.14,.078,Color("f8f2df"),5)
 
 func mushroom()->void:
-	var capcolor:=Color("ac461c").lerp(Color("e27c2f"),r(.02,.66))
+	var capcolor:=Color("bf3a15").lerp(Color("f17c20"),r(.06,.91))
 	for j in 8:
 		var p:=ray(j*SPIRAL)*r(.084,.44)-UP*.041
-		var size:=r(.54,1.28)
+		var size:=r(.65,1.42)
 		var head:=p+(UP*r(.192,.37)+ray(j*SPIRAL)*.06)*size
 		drop(p.lerp(head,.43),.108*size,head.distance_to(p)*.79,Color("fad3a8"),WOOD)
 		drop(head,.302*size,.047*size,Color("fde0ae"),WOOD,9)
@@ -220,7 +253,7 @@ func flower(species:int)->void:
 				var a:=ray(TAU*k/3.+j)
 				leaf(head-UP*.081,a*.25+UP*r(-.04,.077),a.cross(UP)*.117,Color("699039"))
 			_bloom(root,head,.114,shade,3)
-		else:_bloom(root,head,r(.072,.131),shade,7 if species==Species.DAISY else 8)
+		else:_bloom(root,head,r(.088,.162),shade,7 if species==Species.DAISY else 8)
 
 func raceme(species:int)->void:
 	var lupine:=species==Species.LUPINE

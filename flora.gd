@@ -1,14 +1,12 @@
 extends Node3D
-## The soft goods are stitched along each leaf's center seam. Grain follows
-## the long axis of the wooden pieces. A single shader colors all three materials.
+## Hidden Valley shoulder clusters. Existing path stations control density.
+## Trees and larger succulents stay on the NAIP-derived roots in pines.gd.
 
 const TIMBER := 0.10
 const STONE := 0.32
 const FELT := 0.64
-const LEAF := 1.
 const U := Vector3.UP
 var _rng := RandomNumberGenerator.new()
-var _route:RefCounted
 var _material := ShaderMaterial.new()
 var _v := PackedVector3Array()
 var _n := PackedVector3Array()
@@ -18,11 +16,10 @@ var _idx := PackedInt32Array()
 
 
 func build(route:RefCounted) -> void:
-	_route=route
 	_make_shader()
 	_rng.seed=821480
-	# Cut reusable garden strips in their own frames. A bend changes the
-	# length of each bank independently, so each strip fits its two ends.
+	# Thirteen short templates tied to the surveyed shoulders. Keep open
+	# gaps in the pale sand. A few flowering patches occur on the low floor.
 	for side:float in [-1.,1.]:
 		var strips:Array[Mesh]=[]
 		for j in 13:
@@ -32,18 +29,25 @@ func build(route:RefCounted) -> void:
 		var span:float=route.length/total
 		for i in total:
 			var d:float=(i+.5)*span
-			var f:float=d/route.length
 			var gps:float=route.gps[int(d/route.step)%route.count]
-			var density:=.47 if gps>240. and gps<1200. else .32
 			if route.in_fork(d) and side<0.:continue
-			if _rng.randf()>density:continue
+			var shelf:=gps>=534. and gps<887.
+			var open_floor:=gps>=339. and gps<534.
+			var density:=.66 if shelf else .52 if open_floor else .39
+			var patch:=.15*sin(.173*d+side)+.079*cos(.031*d)
+			if _rng.randf()>density+patch:continue
 			var a:Vector3=route.point(d-.5*span,5.8*side)
 			var b:Vector3=route.point(d+.5*span,5.8*side)
 			var basis:Basis=route.frame(d)
 			basis.z=(a-b)/4.2
 			var center:Vector3=route.point(d,5.8*side)
 			var pos:Vector3=center.lerp((a+b)*.5,.37)-basis.x*5.8*side
-			_instance(strips[_rng.randi()%13],Transform3D(basis,pos),73.)
+			var variant:=_rng.randi_range(0,9)
+			if _rng.randf()<(.48 if open_floor else .14):
+				variant=_rng.randi_range(10,12)
+			elif shelf:variant=_rng.randi_range(5,9)
+			_instance(strips[variant],Transform3D(basis,pos),86.)
+
 func _instance(mesh:Mesh,tr:Transform3D,limit:float)->void:
 	var item:=MeshInstance3D.new()
 	item.mesh=mesh
@@ -54,22 +58,66 @@ func _instance(mesh:Mesh,tr:Transform3D,limit:float)->void:
 
 
 func _border(side:float,j:int)->void:
-	var d:=-2.1
-	var factor:=_r(.6,1.07)
-	while d<2.1:
-		_moss(_at(d,side,_r(5.59,6.17)),_r(.27,.71)*factor)
-		if _rng.randf()<.7:_grass(_at(d+.1,side,_r(5.43,5.93)),_r(.12,.34))
-		if _rng.randf()<(.48 if j%3 else .1):_flowers(_at(d+.16,side,_r(5.49,5.99)),_r(.31,.77))
-		d+=_r(.27,.78)
-	for i in 4:
-		d=_r(-2.1,2.1)
-		var pos:=_at(d,side,_r(6.05,6.47))
-		var sz:=_r(.36,.98)
-		if i%2:_moss(pos,sz)
-		else:_rock(pos,Vector3(.42,_r(.22,.51),.67)*sz,Color("d67342").lerp(Color("eca56f"),_r(.0,.84)))
-	for i in 7:
-		_pebbles(_at(_r(-2.1,2.1),side,_r(5.33,5.73)))
-		if i%2:_grass(_at(_r(-2.1,2.1),side,_r(5.31,5.51)),_r(.074,.21))
+	var d:=_r(-1.55,.23)
+	if j>=4:
+		var mass:=_r(.46,.74)
+		_brush(_at(d,side,_r(5.81,6.18)),mass,j%2==0)
+		if j in [7,8,9]:
+			_brush(_at(d+.86,side,6.08),mass*_r(.46,.88),false)
+	for k in _rng.randi_range(2,5):
+		var s:=_r(-1.96,1.98)
+		var origin:=_at(s,side,_r(5.48,6.32))
+		var h:=_r(.16,.42)
+		_grass(origin,h)
+		if k%2==0:_grass(origin+_ray(s*7.)*.18,h*.7)
+	for i in (3 if j>=10 else 1 if j==5 else 0):
+		_flowers(_at(d+i*.35,side,_r(5.55,5.96)),_r(.34,.63),j==12)
+	for i in 2:
+		var pos:=_at(_r(-1.99,1.99),side,_r(5.91,6.28))
+		var size:=_r(.076,.31)
+		_rock(pos,Vector3(.91,_r(.5,.91),1.2)*size,Color("99765c").lerp(Color("e3c09c"),_r(.0,.95)))
+	for i in 6:
+		_pebbles(_at(_r(-2.1,2.1),side,_r(5.33,5.86)))
+
+
+# Scratchy, airy clusters with a woody core. Hard angular splits and the
+# isolated dry ends read against light sand even close to the road.
+func _brush(base:Vector3,s:float,silver:bool)->void:
+	var leaf:=Color("818669") if silver else Color("797337")
+	var bleached:=Color("baab8e") if silver else Color("b8964a")
+	var twig:=Color("88725d").lerp(Color("af9c85"),_r(.0,.72))
+	var stem:=base-U*.15
+	for i in 13:
+		var axis:=_ray(2.39996*i+_r(-.13,.13))
+		var side:=axis.cross(U)
+		var height:=_r(.43,1.0)
+		var tip:=base+(axis*(.78-height*.52)+U*height+side*_r(-.09,.09))*s
+		var fork:=stem.lerp(tip,.56)+axis*_r(.02,.11)
+		_branch([stem,fork,tip],[s*.028,s*.016,s*.004],3,twig)
+		for k in 4:
+			var ray:=_ray(k*2.39996+.47*i)
+			var a:=fork.lerp(tip,_r(.04,.81))
+			var b:=tip+ray*_r(.093,.23)*s+U*_r(-.18,.14)*s
+			var edge:=ray.cross(U)
+			var color:=leaf.lerp(bleached,_r(.09,.89))
+			var width:=s*_r(.009,.016)
+			var start:=_v.size()
+			_put(a-edge*width,axis,twig,.71,TIMBER)
+			_put(a+edge*width,axis,twig,.87,TIMBER)
+			_put(b,ray,bleached,1.11,TIMBER)
+			_face(start,start+1,start+2)
+			if i%3==2:continue
+			for n in 4:
+				var span:=a.lerp(b,.31+n*.21)
+				var to:=span+(U*_r(.05,.19)+edge*(.092 if n%2 else -.092))*s
+				var half:=(ray*.61+axis*.44)*s*_r(.017,.057)
+				var j:=_v.size()
+				_put(span,ray,color,.61,FELT)
+				_put(span.lerp(to,.56)+half,axis,color,1.,FELT)
+				_put(span.lerp(to,.63)-half,U,color,.86,FELT)
+				_put(to,U,color,1.23,FELT)
+				_face(j,j+1,j+2)
+				_face(j+2,j+1,j+3)
 
 
 func _make_shader() -> void:
@@ -110,23 +158,17 @@ void fragment(){
 		if(COLOR.a<.82){
 			float wool=texture(grain,local.zy*4.82+local.x*vec2(2.29,.4)).r-.5;
 			base*=1.+.49*wool;
-			base+=vec3(.129,.071,.012)*fringe*(.91+wool);
+			base+=vec3(.081,.066,.029)*fringe*(.91+wool);
 		}
-		if (COLOR.a>.82) {
-			float aa=clamp(fwidth(UV.x)*.47,.01,.18);
-			float thread=1.-smoothstep(.036,.036+aa,abs(UV.x));
-			float dash=1.-smoothstep(.215,.34,abs(fract(UV.y*9.)-.5));
-			float visible=smoothstep(.075,.145,UV.y)*(1.-smoothstep(.88,.95,UV.y));
-			float stitch=thread*dash*visible*clamp(1.-aa*6.7,0.,1.);
-			base=mix(base,vec3(1.,.824,.345),stitch*.86);
-		}
+
 	}
 	base*=.64+.36*smoothstep(-.03,.183,local.y);
-	base+=fabric*vec3(.109,.071,.018)*fringe*max(.0,.97+detail);
+	base+=fabric*vec3(.072,.059,.031)*fringe*max(.0,.97+detail);
 	ALBEDO=OUTPUT_IS_SRGB?base:pow(max(base,vec3(.001)),vec3(2.2));
 	ROUGHNESS=.93;
 	SPECULAR=.18;
-	RIM=.18*fabric;
+	BACKLIGHT=ALBEDO*vec3(.54,.43,.29)*fabric;
+	RIM=.11*fabric;
 	RIM_TINT=.82;
 	EMISSION=ALBEDO*fabric*(.08+.11*fringe);
 }
@@ -191,8 +233,7 @@ func _batch() -> Mesh:
 	return surface
 
 
-# A soft, irregular ball. The field of rounded leaves is made from the same
-# cloth as the smaller wool clusters at the base of the trees.
+# The raised seed disk at the centre of a desert wildflower.
 func _pompom(pos:Vector3, radii:Vector3, col:Color, count:=7, rows:=4) -> void:
 	var spin:=_r(0.,TAU)
 	var bottom:=_v.size()
@@ -213,39 +254,7 @@ func _pompom(pos:Vector3, radii:Vector3, col:Color, count:=7, rows:=4) -> void:
 		_face(cap,cap-count+j,cap-count+k)
 
 
-# Padded leaves with a long stitched vein and scalloped edges. Pitch and
-# droop vary between upright leaves, hanging boughs, and flower petals.
-func _leaf(root:Vector3, direction:Vector3, top:Vector3, length:float, width:float, col:Color, droop:float, stitched:=true, lobed:=false) -> void:
-	var ax:=direction.normalized()
-	var across:=top.cross(ax).normalized()
-	var up:=ax.cross(across)
-	var shape:PackedFloat32Array
-	if lobed: shape=PackedFloat32Array([.12,.67,1.,.76,1.,.74,.16])
-	elif stitched: shape=PackedFloat32Array([.13,.67,1.,.92,.69,.15])
-	else: shape=PackedFloat32Array([.12,.83,1.,.15])
-	var cols:=6 if stitched else 4
-	var thick:=width*.32
-	var base_ix:=_v.size()
-	for i in shape.size():
-		var f:=float(i)/(shape.size()-1)
-		var center:=root+ax*length*f+up*length*droop*f*f
-		var along:=(ax+up*2.*droop*f).normalized()
-		var roof:=along.cross(across)
-		var bulge:float=shape[i]
-		for k in cols:
-			var angle:=k*TAU/cols
-			var xpos:=sin(angle)
-			var side:=cos(angle)
-			var p:=center+across*xpos*width*bulge+roof*thick*bulge*side
-			var norm:=(across*xpos*.69+side*roof+along*(pow(f,5.)-.13)).normalized()
-			var shade:=.69+.26*smoothstep(0.,.72,f)+.09*side
-			_put(p,norm,col,shade,LEAF if stitched else FELT,Vector2(xpos,f))
-		if i>0:_join(cols)
-	for k in range(1,cols-1):
-		_face(base_ix,base_ix+k,base_ix+k+1)
-		_face(_v.size()-cols,_v.size()-cols+k,_v.size()-cols+k+1)
-
-
+# Sweep a tapered twig or stalk along its centreline.
 func _branch(points:PackedVector3Array, widths:PackedFloat32Array, sides:int, bark:Color) -> void:
 	var tangent:=(points[1]-points[0]).normalized()
 	var right:=tangent.cross(Vector3(0.22,.01,1)).normalized()
@@ -266,156 +275,16 @@ func _branch(points:PackedVector3Array, widths:PackedFloat32Array, sides:int, ba
 	for k in range(1,sides-1):_face(base,base+k,base+k+1)
 
 
-# A wind-twisted trunk and one long horizontal bough form the frame in the
-# opening shot. Raised runs of darker wood tie the knees to their forks.
-func _juniper(p:Vector3,s:float,yaw:float) -> void:
-	var bark:=Color("995633").lerp(Color("4e281c"),_r(.08,.47))
-	var dark:=Color("50211b")
-	var nodes:=PackedVector3Array()
-	var widths:=PackedFloat32Array()
-	var turn:=Basis(U,yaw)
-	var knot:=_r(.68,1.3)
-	for i in 25:
-		var f:=i/24.
-		var lean:=.29*sin(f*9.9)-1.74*f+.34*f*sin(21.*f)
-		var offset:=Vector3(lean,-.12+f*7.44,.38*sin(f*9.)+.075*cos(f*24.))
-		nodes.append(p+turn*offset*Vector3(s,s*.66+.34,s))
-		widths.append((.54-.49*f+.26*exp(-f*29.)+.041*sin(f*24.*knot))*s)
-	_branch(nodes,widths,16,bark)
-	for j in 9:
-		var vec:=_ray(j*.69813)*s
-		var end:=p+vec*_r(.69,1.11)-U*.06
-		_branch([p+U*.61,p+vec*.33+U*.28,p+vec*.56+U*.14,end],[.31*s,.25*s,.13*s,.048],7,bark)
-		var ridge:=PackedVector3Array()
-		var diameters:=PackedFloat32Array()
-		for i in 17:
-			var angle:=float(j)*.698+float(i)*.16
-			ridge.append(nodes[i]+_ray(angle)*widths[i]*.89)
-			diameters.append(.103*s*(1.-i*.051))
-		_branch(ridge,diameters,6,bark.lerp(dark,_r(.06,.79)))
-	var olive:=Color("627021").lerp(Color("ac8b2d"),_r(.18,.72))
-	for j in 8:
-		var axis:=turn*_ray(1.72+j*2.4)
-		if j==0:axis=turn*Vector3(-1.,0.,.08)
-		var base:=nodes[8+j]
-		var length:=s*_r(1.91,2.91)
-		if j==0:length=3.48*s
-		var lift:=_r(.98,1.83)
-		if j==0: lift=2.24
-		var a:=base+axis*length*.14+U*lift*.26
-		var b:=base+axis*length*.28+U*lift*.62
-		var c:=base+axis*length*.62+U*lift*.74
-		var e:=base+axis*length*.81+U*lift*.69
-		var tip:=base+axis*length+U*lift
-		if axis.x<-.4:
-			tip.y=maxf(tip.y,4.84)
-			c.y=maxf(c.y,4.21)
-			e.y=maxf(e.y,4.01)
-			b.y=maxf(b.y,3.48)
-		var w:=s*(.37 if j==0 else .23)
-		_branch([base,a,(a+b)*.5+U*.08,b,c,e,tip],[w,w*.87,w*.83,w*.77,w*.61,w*.42,w*.15],12,bark)
-		_branch([a+U*w*.74,b+U*w*.67,c+U*w*.5,e+U*w*.31,tip],[w*.17,w*.17,w*.12,w*.1,w*.03],6,bark.lightened(.09))
-		var fork:=b+_ray(j*2.4+yaw+.98)*length*.51+U*_r(.92,1.34)
-		_branch([b,(b+fork)*.5+U*.14,fork],[.17,.138,.063],8,bark)
-		_cluster(tip,s*_r(.86,1.14),olive)
-		_cluster(fork,s*.69,olive)
-		for k in 3:
-			var joint:=c.lerp(tip,k*.36)
-			var sprig:=joint+_ray(j*2.47+k*2.3)*s*_r(.68,1.24)+U*_r(.49,1.14)
-			_branch([joint,joint.lerp(sprig,.74)+U*.089,sprig],[.116,.083,.034],6,bark)
-			_cluster(sprig,s*_r(.44,.67),olive)
-	_cluster(nodes[-1],s*1.26,olive)
-
-
-func _cluster(tip:Vector3,s:float,olive:Color) -> void:
-	var hue:=Color("204a20").lerp(olive,_r(.12,.99))
-	_pompom(tip,Vector3(.53,.28,.56)*s,hue,7,3)
-	var spin:=_r(0.,PI)
-	for k in 8:
-		var axis:=_ray(k*TAU/8.+spin)
-		var origin:=tip+(U*.24+axis*.14)*s
-		var direction:=axis-U*_r(-.135,.477)
-		var color:=hue.lerp(Color("eabc2b"),_r(.19,.91) if k%4==0 else _r(-.12,.34))
-		_leaf(origin,direction,U,s*_r(.79,1.25),.424*s,color,-.48,true,true)
-
-
-# Firs have downward swept boughs interrupted by tiny folded shoots.
-func _pine(p:Vector3,h:float) -> void:
-	var trunk:=Color("78432a")
-	var bend:=_ray(_r(.0,TAU))*_r(.03,.12)
-	_branch([p,p+(U+bend)*h*.51,p+(U+bend*.64)*h],[h*.052,h*.034,.017],7,trunk)
-	var color:=Color("193e2e").lerp(Color("4b5929"),_r(.0,.58))
-	for i in 5:
-		var f:=i/4.
-		var base:=p+(U+bend*(1.-.36*f))*h*(.39+.56*f+.11*f*(1.-f))
-		var radius:=h*(.29-.14*f)
-		var ink:=color.lerp(Color("828432"),f*.33)
-		_pompom(base-U*radius*.34,Vector3(.62,.48,.66)*radius,ink,7,4)
-		var offset:=_r(0.,TAU)
-		var n:=9-i
-		for j in n:
-			var axis:=_ray(offset+TAU*j/n)
-			var arrow:=(axis-U*_r(.42,.93)).normalized()
-			var extent:=radius*_r(.85,1.24)
-			var tone:=ink.lerp(Color("9f9827"),_r(.02,.16))
-			_leaf(base,arrow,axis,extent,extent*.29,tone,-.27,false)
-			for k in [-1.,1.]:
-				var twig:Vector3=arrow+U*.08+axis.cross(U)*.62*k
-				_leaf(base+arrow*extent*.36,twig,axis,.58*extent,extent*.16,tone,-.22,false)
-	_pompom(p+(U+bend*.64)*h,Vector3.ONE*.036*h,Color("878335"))
-
-
-# Each mound uses an irregular felt core with tangled surface loops. A shell
-# of tapered fibers breaks up the silhouette in glancing light.
-func _moss(origin:Vector3,size:float) -> void:
-	var hue:=_r(0.,1.)
-	var color:=Color("364525").lerp(Color("777526"),minf(1.,hue*1.65))
-	color=color.lerp(Color("c59b33"),maxf(0.,hue-.62)*2.6)
-	var spin:=_r(.0,TAU)
-	for j in 4:
-		var f:=float(j)/3.
-		var p:=origin+(_ray(spin+j*2.09)*.34*(1.43-f)+U*(.056+.092*f))*size
-		var rad:=_r(.203,.346)*size
-		var ink:=color.lerp(Color("cfa831"),_r(-.17,.38))
-		var squash:=_r(.76,1.15)
-		var radii:=Vector3(.92,squash,1.09)*rad
-		_pompom(p,radii,ink,7 if j>=2 else 6,4 if j>=2 else 3)
-		_fuzz(p,radii,ink,23 if j>=2 else 13)
-		if j>=2:
-			var angle:=_r(0,TAU)
-			_loop(p,rad,angle)
-
-
-func _fuzz(p:Vector3,radii:Vector3,ink:Color,n:int) -> void:
-	var spin:=_r(.0,TAU)
-	for j in n:
-		var height:=(float(j)+.5)/n
-		var angle:=j*2.39996+spin
-		var side:=_ray(angle)
-		var normal:=U*height+side*sqrt(1.-height*height)
-		var crosswise:=side.cross(U)
-		var twist:=crosswise*_r(-.37,.37)
-		var root:=p+normal*radii*.79
-		var tip:=p+radii*(normal*_r(1.01,1.23)+twist)
-		var width:=crosswise*radii.x*_r(.014,.051)
-		var thread:=ink.lerp(Color("f6d16b"),_r(.07,.34))
-		_put(root+width,normal,ink,.84,FELT)
-		_put(root-width,normal,ink,.81,FELT)
-		_put(tip,normal,thread,1.17,FELT)
-		var i:=_v.size()
-		_face(i-1,i-2,i-3)
-
-
 # Individual paired strips curl outward. Their color shifts from rust at the
 # ground to sun-bleached seed heads along the outside of the clump.
 func _grass(p:Vector3,h:float) -> void:
-	var tint:=Color("cf983b").lerp(Color("827125"),_r(.0,1.))
-	var root_tint:=tint.lerp(Color("892911"),.53)
-	var straw:=Color("fac773")
+	var tint:=Color("d8b774").lerp(Color("8c824f"),_r(.0,1.))
+	var root_tint:=tint.lerp(Color("6b4b31"),.41)
+	var straw:=Color("edd6a0")
 	for j in 17:
 		var dir:=_ray(j*2.4)
-		var w:=dir.cross(U)*h*_r(.019,.043)
-		var base:=p+dir*_r(.0,.29)*h-U*.015
+		var w:=dir.cross(U)*h*_r(.012,.029)
+		var base:=p+dir*_r(.0,.29)*h-U*.046
 		var top:=base+(U*_r(.46,1.16)+dir*_r(.14,.96))*h
 		var mid:=base.lerp(top,.59)+U*.125*h
 		var n:=(U*.48+dir).normalized()
@@ -430,46 +299,38 @@ func _grass(p:Vector3,h:float) -> void:
 		_face(i+2,i+3,i+4)
 
 
-# A few loose strands loop over the felted tufts.
-func _loop(center:Vector3, radius:float, theta:float) -> void:
-	var wide:=_ray(theta)
-	var side:=U.cross(wide)
-	var thread:=Color("c89739")
-	var thickness:=radius*.023
-	var previous:=center+wide*radius
-	for j in range(1,7):
-		var angle:=j*PI/6.
-		var n:=wide*cos(angle)+U*sin(angle)
-		var pt:=center+n*Vector3(1.,.91,1.)*radius*_r(.86,1.055)+side*sin(angle*1.8)*radius*.21
-		if j==1:
-			_put(previous+side*thickness,wide,thread,.73,FELT)
-			_put(previous-side*thickness,wide,thread,.82,FELT)
-		_put(pt+side*thickness,n,thread,.94,FELT)
-		_put(pt-side*thickness,n,thread,1.1,FELT)
-		var a:=_v.size()-4
-		_face(a,a+1,a+2)
-		_face(a+1,a+2,a+3)
-
-
-func _flowers(p:Vector3,s:float) -> void:
-	var sunflower:=Color("d77708").lerp(Color("f0bf28"),_r(.02,.97))
-	for j in 3:
-		var foot:=p+_ray(j*2.40)*.21*s
-		var flower:=foot+(U*_r(.37,.84)+_ray(j*1.45)*.22)*s
-		var green:=Color("637734")
-		_branch([foot,flower],[.022*s,.014*s],4,green)
-		_leaf(foot.lerp(flower,.38),_ray(j*2.14)+U*.52,U,.24*s,.079*s,green,-.22,false)
-		var face:=Vector3(_r(-.56,.53),_r(.23,.73),.81).normalized()
+# Scatter the color among a handful of fine grass stems. Deliberately
+# smaller and scarcer than the compact flowers on the tree crowns.
+func _flowers(p:Vector3,s:float,violet:bool) -> void:
+	var color:=Color("c294d2") if violet else Color("f4bc34")
+	var green:=Color("819055")
+	for j in 5:
+		var foot:=p+_ray(j*2.40)*.28*s
+		var flower:=foot+(U*_r(.38,.94)+_ray(j*1.45)*.18)*s
+		_branch([foot-U*.074,flower],[.011*s,.006*s],3,green)
+		var face:=Vector3(_r(-.62,.72),_r(.33,.95),_r(-.68,.92)).normalized()
 		var across:=face.cross(U).normalized()
 		var up:=face.cross(across)
-		_pompom(flower,Vector3.ONE*.046*s,Color("b7510b"),5,3)
-		for k in 6:
-			var direction:=across*cos(k*PI/3)+up*sin(k*PI/3)
-			_leaf(flower,direction,face,.136*s,.063*s,sunflower,.25,false)
+		_pompom(flower,Vector3.ONE*.027*s,Color("aa5c18"),4,2)
+		var petals:=5 if violet else 8
+		for k in petals:
+			var a:=k*TAU/petals
+			var dir:=across*cos(a)+up*sin(a)
+			var crosswise:=face.cross(dir)
+			var w:=crosswise*(.033 if violet else .022)*s
+			var tip:=flower+(dir*.083+face*_r(.011,.051))*s
+			var mid:=flower.lerp(tip,.77)
+			var n:=_v.size()
+			_put(flower,face,color,.73,FELT)
+			_put(mid-w,face,color,1.09,FELT)
+			_put(mid+w,face,color,.97,FELT)
+			_put(tip,face,color,1.19,FELT)
+			_face(n,n+1,n+2)
+			_face(n+1,n+2,n+3)
 
 
 func _pebbles(p:Vector3) -> void:
-	var tint:=Color("b95c31").lerp(Color("ffbe89"),_r(.13,1.))
+	var tint:=Color("916a55").lerp(Color("f3d6b3"),_r(.13,1.))
 	for j in 4:
 		var pos:=p+_ray(j*2.26)*_r(.03,.34)+U*.012
 		var s:=_r(.032,.104)*(1.-j*.124)

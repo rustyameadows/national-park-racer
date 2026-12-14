@@ -81,6 +81,9 @@ func build(crafted: bool = true, rival: int = 0) -> void:
 		_finish = Shader.new()
 		_finish.code = """
 shader_type spatial;
+#include "res://lighting/basin.gdshaderinc"
+uniform float racer_wet = 0.;
+varying vec3 racer_world;
 uniform int surface;
 uniform float clock;
 uniform float turn;
@@ -165,6 +168,19 @@ void vertex(){
 		VERTEX.x*=1.+squash*.044;
 		VERTEX-=up*clamp(.334-y,0.,.005)*squash;
 	}
+	racer_world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+
+// Relief follows the carving, including the deformed wool. Recover a local
+// height gradient in the view plane without UV seams on curved pieces.
+vec3 emboss(vec3 normal,vec3 p,float height){
+	vec3 a=dFdx(p);
+	vec3 b=dFdy(p);
+	vec3 u=cross(b,normal);
+	vec3 v=cross(normal,a);
+	float det=dot(a,u);
+	vec3 slope=(dFdx(height)*u+dFdy(height)*v)*sign(det)/max(1e-8,abs(det));
+	return normalize(normal-slope*inversesqrt(1.+12.*dot(slope,slope)));
 }
 
 void fragment(){
@@ -178,6 +194,9 @@ void fragment(){
 	float detail=1.-smoothstep(.003,.018,footprint);
 	float broad=noise3(pos*8.);
 	float mid=mix(.5,noise3(pos*31.),detail);
+	float height=0.;
+	float tooth=1.-smoothstep(.003,.012,footprint);
+	float damp=racer_wet*(.78+.22*broad);
 	if(surface==7){
 		// Integrate the actual angular travel, accounting for the
 		// different widths and swept pitch of all three banks.
@@ -194,24 +213,32 @@ void fragment(){
 		// The center of the exposure carries a little extra weight so the
 		// chevrons remain legible even at multiples of the rotation rate.
 		float lug=mix(filter_lug(p,width,sweep),filter_lug(p,width,clamp(.15*sweep,.016,.34)),.33);
-		float seam=1.-smoothstep(.001,.008,abs(x-.044));
+		// Longitudinal cuts stay readable even at racing speed. Polished
+		// shoulders darken first in the rain, with ochre left in the grooves.
+		float seam=1.-smoothstep(.002,.011,abs(x-.044));
+		float lip=1.-smoothstep(.001,.007,abs(x-.133));
 		float shoulder=smoothstep(.108,.16,x);
-		float relief=.737+.34*lug-.145*seam-.078*shoulder;
+		float relief=.67+.43*lug-.22*seam-.12*lip-.073*shoulder;
 		c=mix(c,vec3(.31,.294,.285)*relief,blur);
 		c*=1.+(.06*(broad-.5)+.038*(mid-.5))*(1.-.8*blur);
 		float exposed=mix(max(crest,.58*smoothstep(.135,.176,x)),.86-.33*seam,blur);
-		float sand=(.056+.215*dust)*(.26+.74*bottom)*(.43+.57*exposed);
-		c=mix(c,vec3(.78,.58,.41),sand*(1.+.18*(broad-.5)*(1.-blur)));
-		c+=vec3(.087,.079,.073)*fres;
-		rough=.74-.102*mix(crest,.86,blur)+.069*dust;
-		glint=.245;
+		float sand=(.069+.31*dust)*(.38+.62*bottom)*(.43+.57*exposed);
+		float film=sand*(1.+.28*(broad-.5)*(1.-blur))*(1.-.68*damp);
+		c=mix(c,vec3(.78,.58,.41),film);
+		c*=1.-.263*damp;
+		c+=vec3(.088,.085,.082)*fres;
+		rough=.696-.138*mix(crest,.86,blur)+.069*dust-damp*(.083+.19*exposed);
+		glint=.31+.075*damp;
+		height=blur*detail*(-.002*seam-.0015*lip+.0009*lug);
 	} else if(surface==8){
 		// Red glass around a filament. A darker edge stays visible
 		// around the hot center even under hard braking.
 		float core=smoothstep(.71,.94,paint.r);
+		float fluting=sin(312.*pos.y)*sin(206.*pos.x)*tooth;
 		c=mix(c,vec3(1.,.25,.086),brake*.41);
-		EMISSION=vec3(1.,.027+.048*core,.008)*(.067+brake*2.38)*(.58+core*1.16);
-		rough=.213;
+		EMISSION=vec3(1.,.027+.048*core,.008)*(.093+brake*2.38)*(.52+core*1.16+.18*fluting);
+		height=.00024*fluting;
+		rough=.173;
 		glint=.55;
 		CLEARCOAT=.55;
 		CLEARCOAT_ROUGHNESS=.21;
@@ -224,22 +251,30 @@ void fragment(){
 			float tail=smoothstep(.57,.91,pos.z);
 			float edge=.45*abs(nrm.x)+.32*(1.-nrm.y)+.29*tail;
 			float mask=.58*mid+.42*noise3(pos*13.)+.091*edge;
-			float chip=smoothstep(.682,.809,mask)*detail;
+			float chip=smoothstep(.676,.781,mask)*detail;
 			float brush=sin(112.*(pos.z+.39*pos.y)+4.7*broad+2.41*mid);
 			c*=1.+.046*brush*detail;
 			float score=noise3(pos*vec3(16.,61.,18.));
 			float scuff=smoothstep(.714,.815,.43*score+.57*mask)*detail;
-			float rim=(1.-smoothstep(.01,.056,abs(pos.y-.29)))*tail;
+			float rim=(1.-smoothstep(.012,.067,abs(pos.y-.29)))*tail;
 			float edgecuts=noise3(pos*vec3(72.,142.,59.));
-			float chips=smoothstep(.68,.78,.37*edgecuts+.22*mid+.27*score+.14*edge);
-			float wear=clamp(chip*.74+scuff*.65+rim*.35*mid+.66*chips*detail,0.,1.);
-			vec3 wood=mix(vec3(.91,.674,.40),vec3(.52,.266,.113),smoothstep(.744,.885,mask));
+			// Chipped lacquer shows a thin line of primer, then darker
+			// stained maple. Concentrate it at creases and low corners.
+			float abrasion=.39*edgecuts+.23*mid+.23*score+.15*edge+.081*rim;
+			float chips=smoothstep(.64,.732,abrasion);
+			float wear=clamp(chip*.68+scuff*.67+rim*.17*mid+chips*detail,0.,1.);
+			vec3 wood=mix(vec3(.99,.816,.559),vec3(.44,.224,.103),
+				smoothstep(.681,.769,max(abrasion,mask-.02)));
 			c=mix(c,wood,wear);
-			c*=.987+.042*grain_detail+.077*(mid-.5);
-			rough=.311+wear*.29+(mid-.5)*.064;
-			glint=.46;
-			CLEARCOAT=.49*(1.-wear);
-			CLEARCOAT_ROUGHNESS=.30;
+			float fines=tail*(1.-smoothstep(.247,.439,pos.y))*(.048+.54*dust);
+			c=mix(c,vec3(.783,.596,.403)*(1.-.39*damp),fines*(.22+.78*edgecuts));
+			c*=.999+.035*grain_detail+.058*(mid-.5);
+			float beads=damp*tooth*smoothstep(.69,.86,edgecuts);
+			height=.00029*grain_detail+.00032*mid-.00132*wear+.0018*beads;
+			rough=.307+wear*.33+(mid-.5)*.084-.087*damp;
+			glint=.477;
+			CLEARCOAT=(.55+.4*damp)*(1.-wear*.89);
+			CLEARCOAT_ROUGHNESS=.238-.106*damp;
 		} else if(surface==1){
 			c*=.992+.068*grain_detail+.076*(mid-.5);
 			rough=.69;
@@ -252,9 +287,11 @@ void fragment(){
 			}
 		} else if(surface==2){
 			float polished=smoothstep(.56,.92,max(paint.g,paint.b));
-			c*=.984+.084*(broad-.5);
-			rough=.325+.059*mid-.088*polished;
-			metal=.49+.15*polished;
+			float brushed=sin(420.*(pos.y+.36*pos.z)+mid*2.6)*tooth;
+			c*=.999+.117*(broad-.5)+.033*brushed;
+			height=.000084*brushed;
+			rough=.31+.067*mid-.115*polished+.036*brushed-.048*damp;
+			metal=.53+.156*polished;
 			glint=.45+.082*polished;
 			c+=fres*polished*.115;
 		} else if(surface==3||surface==4){
@@ -265,16 +302,25 @@ void fragment(){
 			if(surface==4){
 				float band=1.-smoothstep(.009,.015,abs(abs(pos.z-.827)-.026));
 				c=mix(c,vec3(1.,.934,.731),band*.53);
-				float stitch=sin(pos.y*312.+1.07*cos(pos.z*184.));
-				c*=.99+.112*stitch*detail;
+				// Reversed rows of loops read as V-shaped stitches. Taper
+				// the relief before a loop spans less than two pixels.
+				float course=cos(pos.y*271.);
+				float stitch=sin(pos.z*192.+2.*course);
+				float yarn=(.55*stitch+.45*course)*detail;
+				c*=.991+.201*yarn;
+				height=.0025*yarn;
+			} else {
+				height=.00045*knit*tooth;
 			}
-			rough=.82;
+			c*=1.-.119*damp;
+			rough=.82-.113*damp;
 		} else if(surface==5){
 			// Short channels and warm raised edges on the painted carvings.
 			float carving=noise3(pos*vec3(63.,18.,57.)+broad*.81);
 			float grooves=smoothstep(.44,.8,carving);
 			float chisel=sin((pos.x+pos.z*.78)*212.+broad*16.+mid*2.);
 			c*=1.008+.061*chisel*detail+.14*(mid-.5)+(.101-.21*grooves)*detail;
+			height=detail*(.00036*chisel-.0015*grooves);
 			rough=.731;
 		} else if(surface==9) {
 			// Pigmented iris set into a convex enamel surface. The gaze moves
@@ -304,6 +350,13 @@ void fragment(){
 		c=mix(c,vec3(1.,.85,.68),fres*(surface==5?.07:.10));
 	}
 	if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));
+	NORMAL=emboss(normalize(NORMAL),VERTEX,height);
+	vec4 skyfield=basin_sample(racer_world.xz);
+	vec3 outer=mat3(INV_VIEW_MATRIX)*NORMAL;
+	c*=.70+.30*skyfield.a;
+	EMISSION+=c*basin_fill(skyfield,outer)*(1.08-.59*metal);
+	// Soften the sky reflection under overhanging branches.
+	glint*=.48+.52*skyfield.a;
 	ALBEDO=c;
 	ROUGHNESS=rough;
 	SPECULAR=glint;
@@ -451,6 +504,7 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 		m.set_shader_parameter("turn",steer*.85+hit*.4)
 		m.set_shader_parameter("lift",air+.5*brake+.47*load)
 	_mats[RUBBER].set_shader_parameter("dust",dust)
+	_mats[PAINT].set_shader_parameter("dust",dust)
 	_mats[RUBBER].set_shader_parameter("lift",air)
 	_mats[BRAKE_GLASS].set_shader_parameter("brake",brake)
 
@@ -532,7 +586,10 @@ func _grid(nx: int, ny: int, at: Callable, tint: String, finish: int, wrap := tr
 		for i in nx + 1:
 			pts.append(at.call(float(i) / nx, float(j) / ny))
 	var base := Color(tint)
-	if not _cut:
+	# Hand-cut facets stay on the wood and fabric. Clear varnish and rolled
+	# metal need continuous highlights as the car turns under the sun.
+	var faceted:=_cut and finish not in [PAINT, ALLOY, BRAKE_GLASS, 6, 9]
+	if not faceted:
 		for j in ny + 1:
 			for i in nx + 1:
 				var k := i + j * w
@@ -540,13 +597,17 @@ func _grid(nx: int, ny: int, at: Callable, tint: String, finish: int, wrap := tr
 				var b := i + 1 if i < nx else (1 if wrap else nx)
 				var dx := pts[j*w + b] - pts[j*w + a]
 				var dy := pts[k+w if j < ny else k] - pts[k-w if j else k]
+				if dx.is_zero_approx():
+					# At the center of a radial cap use the next ring.
+					var row:=j+1 if j<ny else j-1
+					dx=pts[row*w+b]-pts[row*w+a]
 				g[0].append(pts[k])
 				g[1].append(dx.cross(dy).normalized())
 				g[2].append(base)
 	for j in ny:
 		for i in nx:
 			var a := i + j*w
-			if _cut:
+			if faceted:
 				var normal := (pts[a+w+1]-pts[a]).cross(pts[a+w]-pts[a+1]).normalized()
 				var c := base.darkened(0.027*(1.0+sin(a*916.41)))
 				var s: int = g[0].size()
@@ -642,6 +703,18 @@ func _shell() -> void:
 	# Fine ochre edging around the enamel number panel.
 	_grid(_n*2,2,func(u,v):
 		return _badge((.181+.012*v)*sin(TAU*u),(.145+.011*v)*cos(TAU*u)+.009,.002),"c88542",ALLOY)
+	if _hero:
+		# A rolled bead around the racing number and twin coach lines,
+		# painted along the cowl ahead of the axle.
+		_grid(64,6,func(u,v):
+			var r:=.006*cos(TAU*v)
+			return _badge((.19+r)*sin(TAU*u),(.152+r)*cos(TAU*u)+.009,.005-.006*sin(TAU*v)),GOLD,ALLOY)
+		for side in [-1.,1.]:
+			for y in [-.118,-.144]:
+				_grid(18,2,func(u,v):
+					var x:float=side*lerpf(.181,.412,u)
+					var h:float=y+.046*u+.012*(v-.5)*side
+					return _badge(x,h,.003),GOLD if y<-.13 else CREAM,PAINT,false)
 	# Rear painted number.
 	_grid(_n*2,6,func(u,v):
 		return _badge(.184*sin(TAU*u)*v,.148*cos(TAU*u)*v+.009),CREAM,PAINT)
@@ -1015,7 +1088,7 @@ func _strap(u: float,v: float, lift:=0.) -> Vector3:
 
 
 func _pilot() -> void:
-	_grid(_n, maxi(6,int(_n*.51)),func(u,v): return _helmet_point(u,v),CREAM,PAINT)
+	_grid(_n*2 if _hero else _n, maxi(6,int(_n*.51)),func(u,v): return _helmet_point(u,v),CREAM,PAINT)
 	# Painted vermilion stripe over the crown and fine contrasting edges.
 	for end in [0,1]:
 		var u0:=float(end)*.50
@@ -1024,6 +1097,12 @@ func _pilot() -> void:
 			var half_span:=minf(.2499,.0375/maxf(.012,cos(v*PI*.5)))
 			var u1:float = u0+(u*2.-1.)*half_span
 			return _helmet_point(u1,v,.004),_red,PAINT,false)
+		if _hero:
+			for side in [-1.,1.]:
+				_grid(2,24,func(u,v):
+					var h:float=v*.844
+					var angle:float=(.0445+.005*(u-.5)*side)/cos(h*PI*.5)
+					return _helmet_point(u0+side*angle,h,.004),"ad6433",PAINT,false)
 	_grid(_n*2,2,func(u,v): return _helmet_point(u,(v-.65)*.027,.004),"d09a64",PAINT)
 	_grid(_n*2,3,func(u,v): return _strap(u,v),"703516",SOFT)
 	for edge in [0.,.93]:

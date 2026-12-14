@@ -1,10 +1,11 @@
 shader_type spatial;
+#include "res://lighting/basin.gdshaderinc"
 render_mode cull_disabled;
 
 // Hidden Valley. Each zone is graded from survey elevations.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float units_per_meter = 1.62;
-uniform float bounce_strength = 1.0;
+
 varying vec3 site_m;
 
 void vertex() {
@@ -78,10 +79,10 @@ void fragment() {
 	float lip = smoothstep(.1,.18,flakes+.64*oxide);
 	float bright = smoothstep(.15,.29,abs(chip)+.44*grit);
 	float honey = smoothstep(-.24,.28,oxide+.61*rill+.54*wash);
-	vec3 clay = mix(vec3(.66,.43,.32),vec3(.94,.759,.56),.57*honey+.34*sun_bleach);
+	vec3 clay = mix(vec3(.61,.45,.358),vec3(.976,.821,.682),.57*honey+.34*sun_bleach);
 	clay *= .89+.19*sun_bleach+.27*rill+.18*oxide+.136*flakes+.10*lamina;
-	vec3 sand=mix(vec3(.645,.385,.238),vec3(.97,.769,.553),.12+.64*sun_bleach+.53*wash);
-	sand=mix(sand,vec3(.93,.671,.425),cut*.46);
+	vec3 sand=mix(vec3(.64,.466,.352),vec3(.98,.841,.666),.12+.64*sun_bleach+.53*wash);
+	sand=mix(sand,vec3(.94,.743,.558),cut*.46);
 	float trees = smoothstep(0.06, 0.71, canopy + 0.22 * rock + 0.13 * chip);
 	float cover = trees * (1.0 - cut) * (1.0 - 0.93 * face_mask);
 	vec3 duff = mix(vec3(0.264, 0.202, 0.118), vec3(0.498, 0.484, 0.224),
@@ -104,6 +105,9 @@ void fragment() {
 	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
 	vec3 violet=vec3(.24,.227,.403);
 	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
+	vec4 skyfield=basin_sample(site_m.xz*units_per_meter);
+	ALBEDO*=.44+.56*skyfield.a;
+	EMISSION=ALBEDO*basin_fill(skyfield,carved);
 	SPECULAR=.13;
 	ROUGHNESS=.924+.065*grit;
 }

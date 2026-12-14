@@ -1,5 +1,11 @@
 shader_type spatial;
+#include "res://lighting/basin.gdshaderinc"
 render_mode cull_disabled;
+#include "res://surface_pool.gdshaderinc"
+// A scrolling 32 m square. Each stamp stores its birth time plus a tile
+// signature, so crossings a block away cannot wake an unrelated puddle.
+uniform sampler2D wakes : filter_nearest,repeat_enable;
+
 uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float length_m;
@@ -8,6 +14,8 @@ uniform float wet=0.;
 uniform float snow=0.;
 uniform float clock;
 uniform float night;
+uniform bool has_trees=false;
+uniform sampler2D canopy:repeat_disable,filter_linear;
 uniform int shadow_count;
 uniform vec4 positions[12];
 uniform vec4 tangents[12];
@@ -45,6 +53,63 @@ float press(vec2 q) {
 	return clamp(dot(c,vec3(1.42,1.03,.38)),0.,1.);
 }
 
+float disturbed(vec2 cell) {
+	vec2 tile=floor(cell/256.);
+	vec2 record=textureLod(wakes,(cell+.5)/256.,0.).rg;
+	float age=clock-record.r;
+	float strength=record.g-(tile.x+tile.y*256.);
+	return age<.0 || age>1.53 || strength<=.0 || strength>=1. ? .0 :
+		strength*(1.-smoothstep(.025,1.53,age));
+}
+
+float tire_wake(vec2 p){
+	vec2 xy=p*8.-.5;
+	vec2 it=floor(xy);
+	vec2 f=fract(xy);
+	return mix(mix(disturbed(it),disturbed(it+vec2(1.,0.)),f.x),
+		mix(disturbed(it+vec2(0.,1.)),disturbed(it+1.),f.x),f.y);
+}
+
+// One expanding ring per irregularly offset drop. The ring shrinks
+// away under minification rather than sparkling in the far road.
+vec2 drops(vec2 p,float time){
+	vec2 k=floor(p);
+	vec3 a=fract(k.xyx*vec3(.1031,.1030,.0973));
+	a+=dot(a,a.yzx+33.33);
+	a=fract((a.xxy+a.yzz)*a.zyx);
+	vec2 from_drop=fract(p)-.5+(a.xy-.5)*.28;
+	float radius=length(from_drop);
+	float age=fract(time*(.86+.44*a.x)+a.z);
+	float offset=(radius-.32*age)*37.;
+	float slope=offset*exp(-offset*offset*.46)*(1.-smoothstep(.15,.98,age));
+	return from_drop*(slope/max(.023,radius));
+}
+
+// Supply the reflected tree line when the canopy is outside the frame.
+// Project the ray into the same stand of trees that shades this section.
+// A low ray can see between trunks below a crown. SSR adds nearby racers.
+vec4 canopy_light(vec3 origin,vec3 ray,float reflectance){
+	vec2 uv=(origin.xz-basin_rect.xy)*basin_rect.zw;
+	vec2 step_xy=ray.xz*basin_rect.zw;
+	float cover=0.;
+	float shade=0.;
+	for(int i=0;i<19;i++){
+		float t=float(i);
+		float r=3.+1.29*t+.093*t*t;
+		vec2 tree=textureLod(canopy,uv+step_xy*r,0.).rg;
+		float y=ray.y*r;
+		float roof=tree.g*44.74;
+		float crown=smoothstep(roof*.24,roof*.58+.1,y)*(1.-smoothstep(roof-2.,roof+2.,y));
+		float trunk=smoothstep(.026,.36,tree.r);
+		float hit=max(.58*crown,trunk)*(1.-smoothstep(42.,59.,r));
+		float weight=(1.-cover)*hit;
+		shade+=weight*(.22+.66*crown+.21*tree.g);
+		cover+=weight;
+	}
+	vec3 grove=mix(vec3(.021,.032,.036),vec3(.137,.234,.159),shade);
+	return vec4(grove*(1.-.88*night),reflectance*cover);
+}
+
 void fragment(){
 	vec2 q=UV;
 	float mass=texture(pattern,q*vec2(.034,.014)).r;
@@ -60,9 +125,11 @@ void fragment(){
 	float lum=clamp((.52*flecks+.48*flecks2-.56)*1.17+.45,.0,1.);
 	float earth=clamp(.18+.30*mass+.24*grain+.44*lum+.15*(chips-.5),.0,1.);
 	vec3 stone=mix(vec3(.256,.131,.085),vec3(.754,.47,.287),earth);
-	float wandering=q.x+.19*sin(q.y*.122)+.33*(dust-.5);
-	float groove=abs(abs(wandering)-1.88);
-	float wheel=abs(groove-.867)+.071*(chips-.5);
+	// Follow the actual grooves cut by roadside._relief, including the loop seam.
+	float lap=q.y*(6.2831853/length_m);
+	float wandering=q.x+.21*sin(17.*lap)+.13*sin(33.*lap)+.056*(chips-.5);
+	float groove=abs(abs(wandering)-1.84);
+	float wheel=abs(groove-.74)+.071*(chips-.5);
 	float rut=1.-smoothstep(.08,.38,wheel);
 	float wheel_edge=1.-smoothstep(.0,.066,abs(wheel-.204));
 	float mottling=smoothstep(.22,.74,.61*mass+.39*chips);
@@ -92,8 +159,29 @@ void fragment(){
 	stone=mix(stone,stone*vec3(.73,.76,.84),smoothstep(.35,.73,coarse)*.57);
 	float frost=clamp(snow*(grain*.34+.48+.45*shoulder+.5*(mass-.46)-.38*rut),0.,1.);
 	stone=mix(stone,vec3(.79,.84,.95),frost);
-	float puddle=wet*smoothstep(.425,.665,mass*.53+grain*.23+dust*.18+.08*rut);
-	stone*=1.-wet*.19;
+	// Ruts are worn smooth and slightly darker. Fines gather on either lip.
+	float near_grit=1.-smoothstep(6.,23.,-VERTEX.z);
+	float scour=clamp(rut*.8+.32*(1.-smoothstep(.12,.75,wheel)),0.,1.);
+	float lip=smoothstep(.17,.28,wheel)*(1.-smoothstep(.32,.63,wheel));
+	float scree=clamp(.22+lip*.47+.24*grain+.59*shoulder-.39*scour,0.,1.);
+	float fragments=texture(pattern,site.xz*vec2(1.39,1.83)+.71).r;
+	float chip_line=smoothstep(.46,.74,fragments);
+	float faces=smoothstep(.56,.64,fragments);
+	float grit=near_grit*scree*(.48+.74*chips)*(1.-.86*frost);
+	stone*=1.+grit*(.48*faces-.44*chip_line+.54*(fragments-.47));
+	stone=mix(stone,stone*vec3(1.14,1.16,1.22),grit*faces);
+	stone=mix(stone,stone*vec3(.77,.79,.81),scour*(1.-frost));
+	stone*=1.+.14*lip*(1.-frost);
+	vec3 bank=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+	float puddle=0.;
+	float wake=0.;
+	if(wet>.0){
+		float pool=standing_water(pattern,site,bank);
+		float rim=clamp(pool+.15*rut+.15*(chips-.5)-.16*grit*faces,0.,1.);
+		puddle=wet*smoothstep(.18,.84,rim);
+		if(puddle>.005 && near_grit>.001)wake=tire_wake(site.xz)*near_grit;
+		stone*=1.-wet*.22-puddle*.32;
+	}
 	// Screen-space edge widths keep the chalk and checks readable at speed.
 	vec2 width=clamp(fwidth(q)*.5,vec2(.001),vec2(.22));
 	float edge=clamp(max(width.x,width.y),.006,.15);
@@ -125,17 +213,36 @@ void fragment(){
 	}
 	vec3 n=normalize(NORMAL);
 	float w=(.237+.187*shoulder)*(1.0-smoothstep(6.,18.,-VERTEX.z));
-	NORMAL=normalize(n+vec3(w*(flecks2-.5),w*(flecks-.5),.0));
+	// Bumps turn with the surface. Avoid view-axis offsets which rotate
+	// the apparent grain each time the chase camera swings.
+	vec3 tx=normalize(cross(bank,vec3(0.,0.,1.)));
+	vec3 tz=cross(tx,bank);
+	vec2 cut=vec2(flecks2-.5,flecks-.5)*w*(1.-.65*scour);
+	cut+=grit*vec2(fragments-.5,faces-chip_line)*.31;
+	vec2 ripple=vec2(.0);
+	if(puddle>.005 && near_grit>.001){
+		ripple=.044*drops(site.xz*1.81,clock);
+		ripple+=wake*vec2(chips-.5,lum-.5)*.27;
+		ripple*=near_grit;
+	}
+	vec2 relief=mix(cut,ripple,puddle);
+	NORMAL=normalize(n+mat3(VIEW_MATRIX)*(tx*relief.x+tz*relief.y));
 	if(COLOR.r<.5)stone=mix(stone,vec3(.96,.57,.21),.39+.19*grain);
-	stone*=ground_shadow();
+	float contact=ground_shadow();
+	stone*=contact;
+	vec4 skyfield=basin_sample(site.xz);
+	stone*=.57+.43*skyfield.a;
 	ALBEDO=stone;
-	EMISSION=stone*vec3(.023,.012,.018);
-	ROUGHNESS=.884-.1*dust;
-	SPECULAR=.2;
-	ROUGHNESS=mix(ROUGHNESS,.188,puddle);
-	SPECULAR+=puddle*.13;
-	float rain=sin(site.x*10.+sin(5.7*site.z+clock*4.))*.31+.46;
-	NORMAL=normalize(mix(NORMAL,normalize(n+vec3(.01*(rain-.5),.01*(chips-.5),.0)),puddle));
-	float reflected=pow(1.-clamp(dot(VIEW,NORMAL),.0,1.),3.);
-	EMISSION+=mix(vec3(.32,.45,.54),vec3(.041,.056,.137),night)*puddle*(.066+.31*reflected)*ground_shadow();
+	EMISSION=stone*(vec3(.012,.009,.013)+basin_fill(skyfield,bank));
+	ROUGHNESS=clamp(.92-.09*dust-.12*scour-.18*wet+.043*chips,.41,.98);
+	SPECULAR=.205;
+	ROUGHNESS=mix(ROUGHNESS,.117+.047*chips+.37*wake,puddle);
+	SPECULAR+=puddle*(.235-.11*wake);
+	RADIANCE=vec4(0.);
+	if(has_trees && puddle>.015){
+		vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+		RADIANCE=canopy_light(site,ray,smoothstep(.015,.84,puddle));
+	}
+	float reflected=pow(1.-clamp(dot(VIEW,NORMAL),.0,1.),4.);
+	EMISSION+=mix(vec3(.24,.31,.35),vec3(.041,.056,.137),night)*puddle*(.025+.115*reflected)*skyfield.a*contact;
 }

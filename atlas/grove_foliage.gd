@@ -23,7 +23,18 @@ func _leaf(start: Vector2, to: Vector2, width: float, light: float) -> void:
 	var c := clampi(roundi(light*255.),38,255)
 	ink.append('<polygon points="%s" fill="#%02x%02x%02x"/>' % [shape,c,c,c])
 	if width>6.:
-		_line(start,to.lerp(start,.22),1.7,light+.18)
+		# A darker bevel on one side reads through the clustered leaves.
+		var shade:=clampi(roundi(light*194.),35,255)
+		var edge:=start+vec*.63+across
+		var lip:=start+vec*.28+across*.86
+		ink.append('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#%02x%02x%02x"/>' % [
+			start.x,start.y,lip.x,lip.y,edge.x,edge.y,to.x,to.y,shade,shade,shade])
+		_line(start,to.lerp(start,.16),1.63,light+.18)
+		if width>10.:
+			for k in 3:
+				var base:=start+vec*(.17+.19*k)
+				_line(base,base+vec*.164+across*.67,1.31,light+.044)
+				_line(base,base+vec*.169-across*.63,1.26,light+.121)
 
 func _broadleaf() -> void:
 	var root := Vector2(128,244)

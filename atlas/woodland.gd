@@ -9,6 +9,8 @@ const TIMBER:=.03
 const STONE:=.33
 const MOSS:=.55
 const LICHEN:=.83
+const CAP:=.63
+const TASSEL:=.911
 const RAIN:=.99
 var _rng:=RandomNumberGenerator.new()
 var _mat:=ShaderMaterial.new()
@@ -26,10 +28,12 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	_mat.shader=preload("woodland.gdshader")
 	_mat.set_shader_parameter("grain",grain)
 	_mat.set_shader_parameter("mossy",route.code=="OLYM")
+	if route.code=="OLYM":_mat.set_shader_parameter("hanging",preload("grove_foliage.gd").new().texture())
 	match route.code:
 		"OLYM":_rain_forest()
 		"REDW":_old_growth()
 		"GRSM":_ownby()
+	if route.code in ["OLYM","REDW"]:_root_banks()
 
 func animate(t:float)->void:
 	if _ribbon!=null and _ribbon.code=="OLYM":_mat.set_shader_parameter("sec",t)
@@ -61,7 +65,7 @@ func _join(count:int)->void:
 		_face(a,b,a+count)
 		_face(b,b+count,a+count)
 
-func _end(label:String)->void:
+func _mesh()->ArrayMesh:
 	var data:=[]
 	data.resize(Mesh.ARRAY_MAX)
 	data[Mesh.ARRAY_VERTEX]=_v
@@ -71,6 +75,15 @@ func _end(label:String)->void:
 	data[Mesh.ARRAY_INDEX]=_indices
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	_v.clear()
+	_n.clear()
+	_color.clear()
+	_uv.clear()
+	_indices.clear()
+	return mesh
+
+func _end(label:String)->void:
+	var mesh:=_mesh()
 	var item:=MeshInstance3D.new()
 	item.name=label
 	item.mesh=mesh
@@ -78,11 +91,6 @@ func _end(label:String)->void:
 	item.transform=_pose
 	item.visibility_range_end=425.
 	add_child(item)
-	_v.clear()
-	_n.clear()
-	_color.clear()
-	_uv.clear()
-	_indices.clear()
 	_pose=Transform3D.IDENTITY
 
 func _tube(points:Array,radii:Array,paint:Color,sides:=9,channel:=TIMBER,cut:=.046)->void:
@@ -111,6 +119,7 @@ func _tube(points:Array,radii:Array,paint:Color,sides:=9,channel:=TIMBER,cut:=.0
 
 func _mound(p:Vector3,x:Vector3,y:Vector3,z:Vector3,col:Color,mat:=MOSS,count:=8,st:=Vector2.ZERO)->void:
 	var i:=_v.size()
+	var domed:=mat==CAP or (mat==MOSS and count>=8)
 	_add(p-y*.69,-y,col,.66,mat,st)
 	_add(p+y,y,col,1.12,mat,st)
 	for k in count:
@@ -120,7 +129,19 @@ func _mound(p:Vector3,x:Vector3,y:Vector3,z:Vector3,col:Color,mat:=MOSS,count:=8
 		var a:=i+2+k
 		var b:=i+2+(k+1)%count
 		_face(i,a,b)
-		_face(i+1,b,a)
+		if not domed:_face(i+1,b,a)
+	if domed:
+		# Raised shoulders catch a broad sheen on wet caps and soften the
+		# moss pads where they gather along the spine of the arch.
+		for k in count:
+			var a:=i+2+k
+			var b:=i+2+(k+1)%count
+			var f:=_v[a].lerp(_v[b],.19)-p
+			var rise:=.66 if mat==CAP else .61+.125*sin(k*4.2)
+			var normal:=f.normalized()*.739+y.normalized()
+			_add(p+f*.786+y*rise,normal,col,1.07+.079*cos(k*2.871),mat,st)
+			_face(i+1,b+count,a+count)
+		_join(count)
 
 func _shelf(p:Vector3,d:Vector3,size:float)->void:
 	var x:=d*size
@@ -172,8 +193,24 @@ func _fronds(p:Vector3,size:float)->void:
 				_mound(a+delta*.5,delta*.68,UP*.032*size,(b-a)*.47,light,MOSS,4)
 			a=b
 
+# Shredded tips grow from a solid whorl. Two different planes let the
+# tassels cast thin shadows between the heavier strands from either side.
+func _fringe(p:Vector3,lean:Vector3,width:Vector3,hue:Color)->void:
+	var a:=_v.size()
+	var n:=width.cross(lean).normalized()
+	_add(p-width,n,hue,.76,TASSEL,Vector2(.01,.99))
+	_add(p+width,n,hue,.84,TASSEL,Vector2(.49,.99))
+	_add(p+width*.84+lean,n+UP*.22,hue,1.21,TASSEL,Vector2(.49,.508))
+	_add(p-width*.83+lean,n+UP*.27,hue,1.11,TASSEL,Vector2(.01,.508))
+	_face(a,a+1,a+2)
+	_face(a+2,a+3,a)
+
 func _curtain(p:Vector3,length:float,width:float)->void:
-	var shade:=Color("7e8b22").lerp(Color("cec844"),_rngf(.0,.87))
+	var shade:=Color("728027").lerp(Color("deb43b"),_rngf(.075,.89))
+	for i in 3:
+		var ray:=_ray(i*GOLD+p.x)
+		var curtain:=ray*(.14+i*.064)-UP*(.67+i*.188)*length
+		_fringe(p+UP*.17+ray*width*.21,curtain,ray.cross(UP)*width*1.14,shade)
 	for j in 6:
 		var base:=p+_ray(j*GOLD)*_rngf(.0,width)
 		var fall:=length*(1. if j==0 else _rngf(.35,.92))
@@ -226,6 +263,8 @@ func _rain_forest()->void:
 		var p:=center+side*_rngf(-.58,.58)*r+UP*r*.86
 		var moss:=Color("667c24").lerp(Color("b5b938"),_rngf(.0,.72))
 		_mound(p,across*_rngf(.54,1.25),UP*_rngf(.31,.69),side*_rngf(.61,1.12),moss,MOSS,10)
+		var sprout:=p+side*.39+UP*.287
+		_fringe(sprout,side*.27+UP*(.44+.127*cos(f)),across*.57,moss)
 		if i%7==0:_fronds(p+UP*.29,_rngf(.64,1.25))
 		if i%2==0:
 			var rim:=center+side*r*.94+UP*.36
@@ -239,6 +278,9 @@ func _rain_forest()->void:
 		var p:Vector3=path[2+j*3]
 		var d:Vector3=side*(1. if j%2 else -1.)
 		_tube([p,p+d*1.62+UP*1.1,p+d*2.8+UP*1.73,p+d*3.1+UP*2.72],[.539,.317,.186,.041],Color("653722"),9)
+		var shoot:=p+d*2.91+UP*2.04
+		_fringe(shoot,-UP*.69+d*.29,across*.47,Color("a7ad41"))
+		_fringe(shoot,UP*.49+d*.26,across*.61,Color("c3ca58"))
 		_curtain(p+d*1.96+UP*1.26,2.49,.27)
 	for i in 97:
 		var f:=_rngf(.12,15.83)
@@ -249,6 +291,23 @@ func _rain_forest()->void:
 			var d:=_ray(j*GOLD+i)
 			var p:=origin+d*_rngf(.12,.43)+UP*_rngf(.169,.64)
 			_tube([origin,p],[.046,.006],Color("b2b43e")*_rngf(.72,1.07),3,MOSS)
+	# The approach sees the leading shoulder of the log in silhouette.
+	# Give it an irregular shelf of old bark and new growth, with fine
+	# fringes lying against the wood between the longer curtains.
+	for j in 51:
+		var f:=_rngf(.4,15.6)
+		var k:=floori(f)
+		var core:Vector3=path[k].lerp(path[k+1],f-k)
+		var angle:=_rngf(-.66,.94)
+		var n:=side*cos(angle)+UP*sin(angle)
+		var p:Vector3=core+n*radii[k]*1.012
+		var hue:=Color("597c29").lerp(Color("ddc74f"),_rngf(.03,.79))
+		if j%5==0:
+			for t in 3:_shelf(p+across*t*.163+UP*(.24*t),side,_rngf(.23,.44))
+		else:
+			_mound(p,across*.43,UP*.31,side*.27,hue)
+			_fringe(p+side*.19+UP*.14,-UP*_rngf(.52,1.31)+side*.23,across*.49,hue)
+		if j%6==0:_fronds(p+UP*.21,.76)
 	_end("Rain arch")
 	_nurse_log(258.,-1.,.91,14.,true)
 	_nurse_log(1170.,1.,1.16,17.,true)
@@ -318,6 +377,82 @@ func _nurse_log(d:float,sign_side:float,r:float,span:float,mossy:bool)->void:
 			var radial:=side*_rngf(-.41,.41)
 			_tube([p-UP*.38,p+UP*.47+radial,p+UP*.93+radial*.86],[.21,.123,.024],surface,6)
 	_end("Fallen timber")
+
+# A fallen branch gradually disappears beneath soft, overlapping moss
+# cushions. These small carvings grow straight out of the surveyed bank.
+# Amber caps are kept in a handful of families rather than spaced evenly.
+func _bole(variant:int)->ArrayMesh:
+	var length:=_rngf(1.35,2.21)
+	var size:=_rngf(.38,.71)
+	var sap:=Color("774127")
+	var foot:=Vector3(.0,-.139,.0)
+	var hump:=foot+UP*size*.81
+	var path:=[foot-X*length-UP*.34,foot-X*length*.64+UP*size*.47,
+		hump-Z*.087,foot+X*length*.74+UP*size*.14,foot+X*length+Z*.043-UP*.37]
+	_tube(path,[.09,size*.69,size*.76,size*.57,.097],sap,8)
+	for j in 3:
+		var side:=_ray(_rngf(.51,2.57))
+		var root:=hump+X*_rngf(-.57,.69)
+		_tube([root,root+side*.55-UP*size*.53,root+side*.97-UP*.83],[.22,.138,.029],sap*_rngf(.74,1.16),5)
+	for j in 13:
+		var p:=hump+X*_rngf(-.89,.86)*length+Z*_rngf(-.409,.39)
+		p.y+=size*(.451-absf(p.x/length)*.98)
+		var hue:=Color("476426").lerp(Color("b8b545"),_rngf(.02,.79))
+		_mound(p,X*_rngf(.33,.72),UP*size*_rngf(.44,.88),Z*_rngf(.29,.58),hue,MOSS,7)
+		for leaf in 7:
+			var c:=p+UP*size*.51+_ray(GOLD*leaf)*.157
+			var out:=_ray(GOLD*leaf+j)
+			var tip:=c+out*_rngf(.19,.35)+UP*_rngf(.16,.31)
+			var a:=_v.size()
+			var w:=out.cross(UP)*.053
+			_add(c-w,UP,hue,.68,MOSS)
+			_add(c+w,UP,hue,.68,MOSS)
+			_add(tip,UP+out*.47,hue,1.63,MOSS)
+			_face(a,a+1,a+2)
+	if variant<2:
+		var sign_side:=1. if variant==0 else -1.
+		var here:=hump+X*_rngf(-.57,.39)+Z*sign_side*(size*.53)
+		for j in 4:
+			var stem:=here+X*(j-1.5)*.28+Z*sign_side*_rngf(.03,.21)
+			var scale:=_rngf(.76,1.42)
+			var p:=stem+UP*scale*_rngf(.45,.706)+X*.081*cos(j*GOLD)
+			_tube([stem-UP*.28,p],[.065*scale,.041*scale],Color("efcd86"),6,STONE)
+			_mound(p,X*.186*scale,UP*.068*scale,Z*.191*scale,Color("ffdba5"),STONE,9)
+			_mound(p+UP*.04,X*.202*scale,UP*.123*scale,Z*.20*scale,Color("e6601b"),CAP,9)
+	return _mesh()
+
+func _root_banks()->void:
+	var anchors:PackedFloat32Array=_ribbon.edge_data
+	var count:=4
+	var variants:Array[ArrayMesh]=[]
+	for j in count:variants.append(_bole(j))
+	var groups:Dictionary={}
+	for k in range(0,anchors.size(),8):
+		var d:=anchors[k+3]
+		if d<8.4 or d>13.82:continue
+		var p:=Vector3(anchors[k],anchors[k+1],anchors[k+2])
+		var thick:=.302+.186*sin(p.x*.29+p.z*.14)
+		var in_arch:bool=_ribbon.code=="OLYM" and p.distance_squared_to(Vector3(-76.,10.,-224.))<1400.
+		if anchors[k+6]>(.61 if in_arch else thick):continue
+		var id:=_rng.randi_range(0,count-1)
+		if (id<2 and anchors[k+7]>.37):id+=2
+		var key:=Vector3i(floori(p.x/116.),floori(p.z/116.),id)
+		var scale:=minf((d-6.54)*.393,_rngf(.72,1.56))
+		var size:=Vector3(scale,scale*_rngf(.79,1.22),scale)
+		var basis:=Basis(UP,_rngf(.0,TAU)).scaled(size)
+		if not groups.has(key):groups[key]=[]
+		groups[key].append(Transform3D(basis,p))
+	for key:Vector3i in groups:
+		var batch:=MultiMesh.new()
+		batch.transform_format=MultiMesh.TRANSFORM_3D
+		batch.mesh=variants[key.z]
+		batch.instance_count=groups[key].size()
+		for j in batch.instance_count:batch.set_instance_transform(j,groups[key][j])
+		var bank:=MultiMeshInstance3D.new()
+		bank.multimesh=batch
+		bank.material_override=_mat
+		bank.visibility_range_end=153.
+		add_child(bank)
 
 func _old_growth()->void:
 	var a:=Vector3(-242.04,-1.08,-105.49)

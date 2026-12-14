@@ -4,6 +4,8 @@ render_mode cull_disabled;
 // Bryce Amphitheater. The game mesh has 1.9 units per ground meter and
 // elevation zero at NAVD88 2300 m. The original survey surface stays intact.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform sampler2D watershed : repeat_disable, filter_linear_mipmap;
+uniform sampler2D cuts : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float units_per_meter = 1.9;
 uniform float bounce_strength = 1.0;
 varying vec3 site_m;
@@ -116,10 +118,25 @@ void fragment() {
 	vec3 tint = mix(mix(sand, clay, face_mask), duff, cover * 0.89);
 	tint *= 0.987 + 0.24 * rock + 0.18 * chip + 0.14 * grit + 0.084 * bright;
 
+	// Fissures in the cap rock run across beds of softer sediment. Reveal
+	// the pale faces where the bedding has split and deepen lee edges.
+	vec2 ledges=vec2(dot(p.xz,vec2(.157,-.127)),ledge*.313);
+	vec2 cracks=vec2(dot(p.xz,vec2(.048,.039)),p.y*.017);
+	vec3 flint=texture(cuts,ledges+vec2(rock,rill)*.067).rgb;
+	vec3 joint=texture(cuts,cracks+vec2(rill,rock)*.036).rgb;
+	// Some strata weather away, exposing a darker vertical cut beneath.
+	float worn=smoothstep(-.13,.21,.51*wash+.72*rill+.36*oxide);
+	float split=smoothstep(.024,.54,max(flint.g*(1.-.82*worn),joint.g*(.22+.84*worn)));
+	float erosion=smoothstep(.0,.24,wash+.34*rill+.34*oxide);
+	float layer=smoothstep(.02,.22,oxide+.19*(joint.r-.41)-.14*split);
+	float ribs=face_mask*(.4+.60*wild);
+	tint*=1.+ribs*(.44*(joint.b-.5)+.28*(flint.b-.5)-.25*split+.17*(erosion-.5));
+	tint=mix(tint,vec3(1.,.766,.454),.17*ribs*layer);
 	// A shallow height field gives tiny ledges a lit edge and a shaded face.
 	// Slope derivatives in meters keep the relief stable at changing speed.
 	float relief = 0.11 * rock + 0.025 * chip + 0.004 * grit
 	             + face_mask * (0.057 * flakes + 0.007 * lamina + 0.014 * lip);
+	relief+=ribs*(.13*joint.r+.038*flint.r-.065*split);
 	vec3 tx = cross(dy, n);
 	vec3 ty = cross(n, dx);
 	float area = dot(dx, tx);
@@ -138,7 +155,19 @@ void fragment() {
 	EMISSION = reflected * (0.44 + 0.71 * horizon) * bounce * bounce_strength;
 	vec3 violet=vec3(.24,.227,.403);
 	ALBEDO=base*vec3(.73,.59,.59)*mix(vec3(1.),violet,pocket*.81)*(.8+.2*sun_bleach);
-	EMISSION*=.61;
+	// Exterior light and occlusion between fins from the 1 m lidar grid.
+	// Retain moving shadows close to the kart, where the tread is carved.
+	vec2 survey=(p.xz+vec2(500.,600.))/vec2(1300.,1500.);
+	vec3 basin=texture(watershed,survey).rgb;
+	float arch=smoothstep(.21,.89,basin.g);
+	float baked=smoothstep(43.,137.,length(VERTEX))*wild;
+	float umbra=baked*(1.-basin.r)*bounce_strength;
+	float ridge=smoothstep(.22,.78,basin.b);
+	ALBEDO*=mix(vec3(1.),vec3(.46,.53,.87),umbra);
+	ALBEDO*=mix(1.,.52+.32*arch+.32*ridge,wild);
+	EMISSION*=.42+.23*arch+.32*ridge;
+	EMISSION+=bounce_strength*(vec3(.036,.015,.059)*umbra+vec3(.172,.058,.014)*ridge*basin.r*wild*base.r);
+
 	SPECULAR = 0.153;
 	ROUGHNESS = 0.914 + 0.089 * grit;
 }
