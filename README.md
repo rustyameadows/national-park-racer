@@ -15,3 +15,7 @@ Early art direction and prototyping. This repository contains the Godot project 
 3. Open `main.tscn` to work on the scene.
 
 The project uses the Compatibility renderer. No add-ons are required.
+
+## Research
+
+The [PARKBOUND game concept and play bible](docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md) is a working design reference. It describes proposed features and visual directions for exploration.
