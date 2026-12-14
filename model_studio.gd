@@ -8,7 +8,7 @@ const FAST:=preload("res://Lato-HeavyItalic.ttf")
 const INK:=Color("10323b")
 const AMBER:=Color("ffbc42")
 const PAPER:=Color("fff1d0")
-const VIEWS:=["Racer","Face","Tire","Cockpit","Grille","Badge"]
+const VIEWS:=["Racer","Face","Tire","Cockpit","Grille","Badge","Eyes","Tread"]
 const EYES:=[1.293,1.309,1.307,1.325,1.346,1.403,1.344,1.328,1.369,1.373,1.338,1.359]
 # Each hero frame centers the projected bounds, including the scarf.
 const FRAMES:=[
@@ -145,7 +145,9 @@ func frame(index:int)->void:
 		[Vector3(-.799,.332,.708),14.,119.,1.09],
 		[Vector3(0.,.805,-.315),42.,153.,1.198],
 		[Vector3(0.,.432,-1.085),17.,16.,1.086],
-		[Vector3(0.,.419,1.014),12.,167.,1.14]]
+		[Vector3(0.,.419,1.014),12.,167.,1.14],
+		[Vector3(-.128,EYES[driver]+.021,-.211),7.,60.,.64],
+		[Vector3(-.77,.355,.673),19.,154.,1.02]]
 	var shot:Array=shots[view]
 	focus=shot[0]
 	pitch=deg_to_rad(shot[1])
@@ -219,7 +221,7 @@ func _input(e:InputEvent)->void:
 			KEY_RIGHT,KEY_D:action=1
 			KEY_ESCAPE,KEY_Z:if not e.echo:action=2
 			KEY_R,KEY_0:action=3
-			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:action=4+e.keycode-KEY_1
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8:action=4+e.keycode-KEY_1
 			KEY_UP,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:_change_zoom(1.14)
 			KEY_DOWN,KEY_MINUS,KEY_KP_SUBTRACT:_change_zoom(1./1.14)
 			KEY_H:
@@ -263,7 +265,7 @@ func _button(s:String,mid:Vector2,width:float,z:float,active:=false)->void:
 	var hot:=_hits.size()==_hover
 	_hits.append(area)
 	draw_rect(area,AMBER if active else Color("26605e") if hot else INK)
-	_type(s,mid,roundi(17*z),INK if active else PAPER)
+	_type(s,mid,roundi(15*z),INK if active else PAPER)
 
 func _draw()->void:
 	_hits.clear()
@@ -280,5 +282,5 @@ func _draw()->void:
 	_button("Back    Esc" if not _pad else "Back    B",Vector2(size.x-78*z,32*z),122,z)
 	_button("Reset    R" if not _pad else "Reset    X",Vector2(size.x-78*z,y),122,z)
 	for i in VIEWS.size():
-		_button(("%d   "%(i+1) if not _pad else "")+VIEWS[i],Vector2((71+116*i)*z,y),112,z,i==view)
+		_button(("%d   "%(i+1) if not _pad else "")+VIEWS[i],Vector2((57+87*i)*z,y),85,z,i==view)
 	_type("Drag to turn    /    Scroll to zoom    /    H to hide" if not _pad else "Stick to turn    /    D-pad for view and zoom",Vector2(size.x-335*z,y),roundi(14*z),Color("afe0cb"))

@@ -29,7 +29,7 @@ func _run()->void:
 	check(not desk.visible and studio.driver==1,"studio opens with chosen driver")
 	for i in 12:
 		studio.choose(i)
-		for j in 6:
+		for j in studio.VIEWS.size():
 			studio.frame(j)
 			check(studio.camera.global_transform.is_finite(),"valid studio camera")
 			check(studio.car._driver.visible==(j!=3),"show empty cockpit")

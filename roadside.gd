@@ -65,6 +65,27 @@ func animate(t:float) -> void:
 	_cloth.set_shader_parameter("sec",t)
 
 
+# One shared material for all rigid roadside details. The per-vertex code in
+# COLOR.a is constant across each face. UV distances are in local metres.
+const WALL:=.25
+const BLOCK:=.52
+const ENAMEL:=.65
+const STEEL:=.74
+const HEMP:=.8
+const BRASS:=.88
+const PAINT:=.95
+const RINGS:=.978
+const WOOD:=1.
+
+
+func _tile(file:String,size:int,format:Image.Format)->ImageTexture:
+	var bytes:=FileAccess.get_file_as_bytes(file)
+	var data:=bytes.decompress(size*size*(4 if format==Image.FORMAT_RGBA8 else 1),FileAccess.COMPRESSION_DEFLATE)
+	var img:=Image.create_from_data(size,size,false,format,data)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 func _materials(grain:ImageTexture) -> void:
 	_cork.shader=preload("road.gdshader")
 	_cork.set_shader_parameter("pattern",grain)
@@ -76,22 +97,31 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D pattern: repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grit: repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D timber: repeat_enable, filter_linear_mipmap_anisotropic;
+// Derive the material relief directly on the bevels, too. Sparse slivers at
+// grazing angles must not generate an infinite gradient or a bright flash.
+vec3 relief(vec3 p,vec3 n,float h) {
+	vec3 a=dFdx(p),b=dFdy(p);
+	vec3 u=cross(b,n),v=cross(n,a);
+	float area=dot(a,u);
+	vec3 slope=(dFdx(h)*u+dFdy(h)*v)*sign(area)/max(abs(area),.0000001);
+	return normalize(n-slope*inversesqrt(1.+2.9*dot(slope,slope)));
+}
 void fragment(){
-	bool stone=COLOR.a<.45;
-	bool brass=COLOR.a>.82 && COLOR.a<.94;
-	bool enamel=COLOR.a>.46&&COLOR.a<.82;
+	float code=COLOR.a;
 	vec2 uv=UV;
 	float t=texture(pattern,uv*vec2(.143,.055)).r;
 	float lines=texture(pattern,uv*vec2(.85,.12)+.24*t).r;
 	float chips=texture(grit,uv*.9).r;
-	float veining=sin(uv.x*168.0+21.*t+5.*lines);
-	vec3 base=COLOR.rgb*(.78+.23*t+.21*lines);
-	float worn=smoothstep(.581,.704,lines*.58+chips*.42);
-	base=mix(base,vec3(.492,.296,.163),worn*(brass?.12:enamel?.17:.72));
-	base*=.81+.23*lines+.19*(chips-.45)+.19*t+.022*veining;
-	float spec=.22;
-	if(stone) {
-		// Staggered dry-stone courses. The cap stones above are geometry.
+	vec4 grain=texture(timber,uv/vec2(1.28,3.20));
+	vec3 base=clamp(COLOR.rgb,vec3(.001),vec3(1.));
+	float spec=.26;
+	float rough=.74;
+	float h=0.;
+	vec3 emit=vec3(0.);
+	float metal=0.;
+	if(code<.45) {
+		// Staggered dry-stone courses. Coping blocks are geometry.
 		float row=uv.y*1.96+.135*(chips-.5)+.119*(t-.5);
 		float u=uv.x*.863+floor(row)*.477+.04*lines;
 		vec2 joints=abs(fract(vec2(u,row))-.5);
@@ -103,45 +133,85 @@ void fragment(){
 		base*=.89+.12*t+.17*chips-.22*uv.y/3.4;
 		base*=1.-.46*seam+.12*smoothstep(.33,.427,bevel);
 		spec=.11;
+		h=(chips-seam)*.018;
+	}else if(code<.59){
+		base*=.68+.34*t+.24*chips+.11*lines;
+		h=.011*chips+.014*lines;
+		rough=.85;
+	}else if(code<.69){
+		base*=.886+.19*lines+.057*chips;
+		emit=vec3(base.b>base.r ? 2.4 : .44);
+		rough=.34;
+	}else if(code<.77 || (code>.84 && code<.91)){
+		float oxide=smoothstep(.56,.79,.42*chips+.58*lines);
+		base=mix(base,vec3(.48,.292,.165),oxide*.54);
+		base*=.84+.19*lines+.09*grain.r;
+		spec=.45;
+		metal=.8-.28*oxide;
+		rough=.25+.14*grain.g+.29*oxide;
+		h=.00074*grain.b;
+	}else if(code<.84){
+		float lay=sin(uv.y*244.+uv.x*18.85);
+		base*=.88+.13*lay+.26*chips;
+		h=.0006*lay;
+	}else{
+		bool paint=code<.962;
+		bool end=code>.962&&code<.989;
+		// The board ends have their own local growth centre. Reduce the
+		// highest frequency pattern before it reaches the Nyquist limit.
+		float radius=length(uv)+.014*(lines-.5)+.004*(chips-.5);
+		float visibility=1.-smoothstep(.001,.008,fwidth(radius));
+		float ring=cos(557.*radius+2.44*t)*visibility;
+		float luma=.23+1.55*grain.r;
+		if(end)luma=.72+.33*grain.r+.122*ring-.149*max(-ring,0.);
+		float peel=paint?grain.a:0.;
+		base=mix(base,vec3(.756,.503,.288),peel*.87);
+		base*=sqrt(max(.023,luma))*(.91+.125*t+.067*lines);
+		rough=grain.g-(paint?.15:0.)+.12*peel;
+		h=.0045*grain.b-.00086*peel+(end?.00052*ring:0.);
 	}
+	NORMAL=relief(VERTEX,normalize(NORMAL),h);
 	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
-	EMISSION=enamel?ALBEDO*(base.b>base.r ? 2.4 : .51):vec3(0.);
-	if(brass){
-		base=COLOR.rgb*(.92+.13*lines+.08*t);
-		ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
-		spec=.43;
-	}
-	METALLIC=brass?.68:0.;
-	ROUGHNESS=(brass?.31:enamel?.48:.76)+chips*.14;
+	EMISSION=ALBEDO*emit;
+	METALLIC=metal;
+	ROUGHNESS=clamp(rough,.21,.97);
 	SPECULAR=spec;
 }
 """
 	_wood.shader=plank
 	_wood.set_shader_parameter("pattern",grain)
 	_wood.set_shader_parameter("grit",preload("cork.png"))
-	var silk:=Shader.new()
-	silk.code="""
+	_wood.set_shader_parameter("timber",_tile("res://timber.dat",2048,Image.FORMAT_RGBA8))
+	var wool:=Shader.new()
+	wool.code="""
 shader_type spatial;
 render_mode cull_disabled;
 uniform float sec;
+uniform sampler2D felt : repeat_enable, filter_linear_mipmap_anisotropic;
 void vertex() {
 	vec3 gust=vec3(.082*cos(sec*11.-VERTEX.z*3.9),.021*sin(sec*9.+VERTEX.x*4.),.11*sin(sec*8.-VERTEX.x*3.)-.17);
 	VERTEX.xyz+=gust*UV.y;
 }
 void fragment() {
-	float near_stitch=1.-smoothstep(.011,.047,fwidth(UV.y));
-	float seam=step(.46,abs(UV.x-.5))*step(.08,UV.y);
-	float stitch=step(.45,fract(UV.y*21.))*seam*near_stitch;
-	float folded=1.-smoothstep(.019,.087,UV.y);
-	ALBEDO=mix(pow(clamp(COLOR.rgb,vec3(0.),vec3(1.)),vec3(2.2)),vec3(.95,.72,.41),.59*stitch);
-	ALBEDO*=1.-.22*folded;
-	// Warm light through the dyed canvas.
-	EMISSION=ALBEDO*vec3(.315,.295,.245);
-	SPECULAR=.045;
-	ROUGHNESS=.91;
+	float nap=texture(felt,UV*vec2(2.74,3.38)).r;
+	float edge=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
+	vec3 ink=clamp(COLOR.rgb,vec3(0.),vec3(1.));
+	vec3 a=dFdx(VERTEX),b=dFdy(VERTEX);
+	vec3 u=cross(b,NORMAL),v=cross(NORMAL,a);
+	float area=dot(a,u);
+	vec3 slope=(dFdx(nap)*u+dFdy(nap)*v)*.00062*sign(area)/max(abs(area),.00000001);
+	NORMAL=normalize(NORMAL-slope*inversesqrt(1.+2.9*dot(slope,slope)));
+	ALBEDO=pow(ink,vec3(2.2))*(.531+.92*nap)+edge*vec3(.083,.066,.042);
+	// Warm light carried through the wool. The pile catches grazing light.
+	EMISSION=ALBEDO*vec3(.25,.23,.21);
+	SPECULAR=.067;
+	ROUGHNESS=.94;
+	RIM=.366;
+	RIM_TINT=.76;
 }
 """
-	_cloth.shader=silk
+	_cloth.shader=wool
+	_cloth.set_shader_parameter("felt",_tile("res://felt.dat",1024,Image.FORMAT_L8))
 
 
 func _flush(label:String,material:ShaderMaterial) -> void:
@@ -227,10 +297,92 @@ func _triangle(a:int,b:int,c:int) -> void:
 	_faces.append(a)
 
 
-func _cut(c:Vector3,size:Vector3,r:Basis,radius:float,paint:String,enamel:=false) -> void:
+# Missing fibres in split boards are actual grooves. Seed side, width and
+# maturity from the same per-plank offset used by the old beam recipe.
+func _sawn(c:Vector3,size:Vector3,r:Basis,radius:float,paint:String,finish:=WOOD)->void:
+	var axis:=size.max_axis_index()
+	var right:=(axis+1)%3
+	var top:=(axis+2)%3
+	var x:=r[right]
+	var y:=r[top]
+	var z:=r[axis]
+	var hx:=size[right]*.5
+	var hy:=size[top]*.5
+	var hz:=size[axis]*.5
+	var dye:=Color(paint)*_rng.randf_range(.946,1.047)
+	dye.a=finish
+	var seed:=Vector2(_rng.randf(),_rng.randf())
+	var start:=Vector2(seed.x*1.28,seed.y*3.2)
+	var bevel:=minf(radius,minf(hx,hy)*.41)
+	var chamfer:=bevel*.52
+	var flat:=hz-chamfer
+	var p:=PackedVector2Array([
+		Vector2(-hx+bevel,-hy),Vector2(hx-bevel,-hy),
+		Vector2(hx,-hy+bevel),Vector2(hx,hy-bevel),
+		Vector2(hx-bevel,hy),Vector2(-hx+bevel,hy),
+		Vector2(-hx,hy-bevel),Vector2(-hx,-hy+bevel)])
+	# A ray from the growth centre varies the grain continuously over
+	# the bevel. Both ends of each piece come from the same cut.
+	var core:=Vector2(hx*(seed.x-.5),hy*(seed.y-.5))
+	for end:float in [-1.,1.]:
+		var base:=_p.size()
+		for pt in p:
+			var q:=pt*(Vector2.ONE-Vector2(chamfer/hx,chamfer/hy))
+			var ink:=dye
+			ink.a=RINGS
+			_vertex(c+x*q.x+y*q.y+z*end*hz,z*end,ink,q-core)
+		for j in range(1,7):
+			if end>0.:_idx.append_array(PackedInt32Array([base,base+j+1,base+j]))
+			else:_idx.append_array(PackedInt32Array([base,base+j,base+j+1]))
+	var u0:=0.
+	for j in 8:
+		var a:=p[j]
+		var b:=p[(j+1)%8]
+		var chord:=b-a
+		var n:=(x*chord.y-y*chord.x).normalized()
+		var width:=chord.length()
+		# At a long edge chamfer the timber is paler from wear.
+		var ink:=dye
+		if j%2:
+			ink=ink.lerp(Color("dfaf74"),.32 if finish==PAINT else .12)
+			ink.a=finish
+		var split:=width>.126 and (j==0 or j==4 or (axis==1 and j==2))
+		var at:=.29+.42*fposmod(seed.y*5.61+seed.x*11.12+j*.36,1.)
+		var end:=1. if seed.x<float(j+1)/8. else -1.
+		var extent:=minf(flat*.79,.115+.33*seed.x)
+		var rows:=PackedFloat32Array([-hz,-flat,flat,hz])
+		if split:
+			rows.insert(2,end*(flat-extent*.33))
+			rows.insert(2 if end>0. else 3,end*(flat-extent))
+		# A narrow V check starts at one end, then tapers to a point.
+		for k in rows.size():
+			var h:=rows[k]
+			var tip:=k==0 or k==rows.size()-1
+			var factor:=0. if tip else smoothstep(flat-extent,flat,end*h)
+			var cut:=at+.037*sin(21.*h)*factor
+			var w:=(.0008+minf(.006,width*.021)*factor)/width
+			var side:=PackedFloat32Array([0.,cut-w,cut,cut+w,1.]) if split else PackedFloat32Array([0.,1.])
+			for t in side.size():
+				var pt:=a+chord*side[t]
+				if tip:pt*=Vector2.ONE-Vector2(chamfer/hx,chamfer/hy)
+				var color:=ink
+				var d:=0.
+				if t==2:
+					d=bevel*.44*factor
+					color=ink.darkened(.68*factor)
+					color.a=finish
+				var normal:=(n+z*(signf(h)*(.49 if tip else .055))).normalized()
+				_vertex(c+x*pt.x+y*pt.y+z*h-n*d,normal,color,start+Vector2(u0+width*side[t],h))
+				if k and t:
+					var i:=_p.size()-1
+					_pair(i-side.size()-1,i-1,i-side.size(),i)
+		u0+=width
+
+
+func _cut(c:Vector3,size:Vector3,r:Basis,radius:float,paint:String,enamel:=false,finish:=WOOD) -> void:
 	var half:=size*.5
 	var base:=Color(paint)*_rng.randf_range(.946,1.047)
-	base.a=.65 if enamel else 1.
+	base.a=ENAMEL if enamel else finish
 	var axis:=size.max_axis_index()
 	var u:=(axis+1)%3
 	var v:=(axis+2)%3
@@ -238,36 +390,51 @@ func _cut(c:Vector3,size:Vector3,r:Basis,radius:float,paint:String,enamel:=false
 	var first:=_p.size()
 	for i in 24:
 		var pt:=_cube[i]*half-_inset[i]*radius
-		_vertex(c+r*pt,r*_norm[i],base,Vector2(pt[u]+pt[v]*.93,pt[axis])+seed_uv)
+		var uv:=Vector2(pt[u]+pt[v]*.93,pt[axis])
+		# Face corners of short trims need a full 2D map at either end.
+		# The long-axis coordinate is constant across those two faces.
+		if i%3==axis:
+			uv=Vector2(pt[v],pt[u]) if size[u]>size[v] else Vector2(pt[u],pt[v])
+			uv.y+=pt[axis]
+		_vertex(c+r*pt,r*_norm[i],base,uv+seed_uv)
 	for i in _faces:
 		_idx.append(first+i)
 
 
-func _beam(a:Vector3,b:Vector3,up:Vector3,width:float,height:float,radius:float,paint:String) -> void:
+func _beam(a:Vector3,b:Vector3,up:Vector3,width:float,height:float,radius:float,paint:String,finish:=WOOD,split:=false) -> void:
 	var along:=(a-b).normalized()
 	var across:=up.cross(along).normalized()
 	var r:=Basis(across,along.cross(across),along)
-	_cut((a+b)*.5,Vector3(width,height,a.distance_to(b)+.014),r,radius,paint)
+	var size:=Vector3(width,height,a.distance_to(b)+.014)
+	if split:_sawn((a+b)*.5,size,r,radius,paint,finish)
+	else:_cut((a+b)*.5,size,r,radius,paint,false,finish)
 
 
 # Turned fittings share the rail batch. Radius and axial position are
 # specified in a profile through the spindle. Duplicate the ring at each
 # hard break so a polished rim catches the sun independently of the shaft.
-func _turned(c:Vector3,r:Basis,profile:PackedVector2Array,colors:Array,sides:=8)->void:
+func _turned(c:Vector3,r:Basis,profile:PackedVector2Array,colors:Array,sides:=8,finish:=BRASS)->void:
 	for j in profile.size()-1:
 		var a:=profile[j]
 		var b:=profile[j+1]
 		var slope:=Vector2(b.y-a.y,a.x-b.x).normalized()
 		var color:=Color(colors[j])
-		color.a=.65 if color.b>color.r else .88
+		color.a=ENAMEL if color.b>color.r and finish==BRASS else finish
 		var offset:=_p.size()
+		# A turned cap or a flat washer is a disk. Its axis coordinate
+		# is constant, so unwrap that face in its own radial plane.
+		var disk:=b.x<=0. or absf(b.y-a.y)<.00001
+		var radial_scale:=r.x.length()
 		for k in sides:
-			var radial:=r.x*cos(TAU*k/sides)+r.z*sin(TAU*k/sides)
+			var unit:=Vector2(cos(TAU*k/sides),sin(TAU*k/sides))
+			var radial:=r.x*unit.x+r.z*unit.y
 			var n:=(radial*slope.x+r.y*slope.y).normalized()
-			_vertex(c+radial*a.x+r.y*a.y,n,color,Vector2(float(k)/sides,a.y))
+			var uv:=unit*(a.x*radial_scale) if disk else Vector2(float(k)/sides,a.y)
+			_vertex(c+radial*a.x+r.y*a.y,n,color,uv)
 			if b.x>0.:
-				_vertex(c+radial*b.x+r.y*b.y,n,color,Vector2(float(k)/sides,b.y))
-		if b.x<=0.:_vertex(c+r.y*b.y,r.y.normalized(),color,Vector2(.5,b.y))
+				uv=unit*(b.x*radial_scale) if disk else Vector2(float(k)/sides,b.y)
+				_vertex(c+radial*b.x+r.y*b.y,n,color,uv)
+		if b.x<=0.:_vertex(c+r.y*b.y,r.y.normalized(),color,Vector2.ZERO)
 		for k in sides:
 			var next:=(k+1)%sides
 			if b.x<=0.:
@@ -279,9 +446,14 @@ func _turned(c:Vector3,r:Basis,profile:PackedVector2Array,colors:Array,sides:=8)
 
 
 func _stud(c:Vector3,r:Basis,size:float)->void:
+	# A punched dark washer, a faceted nut and the end of its bolt.
 	var axis:=Basis(r.x,r.z,-r.y).scaled(Vector3.ONE*size)
-	_turned(c,axis,PackedVector2Array([Vector2(.98,-.16),Vector2(.98,.12),Vector2(.77,.28),
-		Vector2(.67,.49),Vector2(0.,.49)]),["60391d","b2763a","efb552","ffda89"],6)
+	_turned(c,axis,PackedVector2Array([Vector2(1.11,-.18),Vector2(1.11,.084),
+		Vector2(.995,.145),Vector2(.572,.145)]),["453323","ad894f","ce9e53"],12)
+	_turned(c,axis,PackedVector2Array([Vector2(.83,.121),Vector2(.83,.451),
+		Vector2(.68,.535),Vector2(0.,.535)]),["98724b","f2b85e","efc072"],6)
+	_turned(c,axis,PackedVector2Array([Vector2(.359,.518),Vector2(.359,.638),
+		Vector2(.27,.71),Vector2(0.,.71)]),["634b3b","c1b994","776557"],8,STEEL)
 
 
 func _stations(pair:Vector2) -> Vector2:
@@ -364,9 +536,9 @@ func _capstones(a:float,b:float,side:float) -> void:
 		if finish:
 			color="d3542b" if int(mid*.52)%2 else "f4be6c"
 			rise=.069
-		_beam(start.lerp(end,.013),end.lerp(start,.013),r.y,.55,2.*rise,.047,color)
+		_beam(start.lerp(end,.013),end.lerp(start,.013),r.y,.55,2.*rise,.047,color,BLOCK)
 		if switchback:
-			_beam(start-r.y*.205,end-r.y*.205,r.y,.518,.339,.049,"99552e")
+			_beam(start-r.y*.205,end-r.y*.205,r.y,.518,.339,.049,"99552e",BLOCK)
 
 
 func _split_rails(a:float,b:float,side:float) -> void:
@@ -391,7 +563,10 @@ func _split_rails(a:float,b:float,side:float) -> void:
 			_post(foot,r,side,decorated)
 		if e<_length-.01:_post(end,far,side,decorated)
 		previous=true
-		_beam(at,next,r.y,.221,.247,.044,"af794c")
+		# Allow a narrow drain joint between square cuts. The steel splice
+		# plate spans both pieces in front of the post.
+		var kerf:=(next-at).normalized()*.012
+		_beam(at+kerf,next-kerf,r.y,.221,.247,.018,"ba8250",WOOD,true)
 		_beam(foot-r.y*.092,end-far.y*.092,r.y,.33,.299,.032,"854326")
 
 
@@ -402,17 +577,39 @@ func _needs_rail(d:float,side:float,spans:Array[Vector2]) -> bool:
 
 
 func _post(foot:Vector3,r:Basis,side:float,decorated:bool) -> void:
-	var paint:="a36538" if not decorated else "206763"
-	_cut(foot+r.y*.356,Vector3(.314,1.13,.313),r,.038,paint)
-	var bolt:=foot+r.y*.663-r.x*(side*.267)
+	var c:=foot+r.y*.356
 	var face:=r*Basis(Vector3.UP,-side*PI*.5)
-	_stud(bolt,face,.085)
-	_cut(foot+r.y*.079,Vector3(.34,.098,.34),r,.018,"492d21")
+	_sawn(c,Vector3(.314,1.13,.313),r,.031,"b67c46")
+	var axis:=Basis(face.x,face.z,-face.y)
+	var bolt:=foot+r.y*.663
+	# A galvanized join plate bridges the beam ends. The nut seats
+	# against the washer on a flat surface, even along a tight curve.
+	var pivot:=_rng.state
+	_cut(bolt+face.z*.266,Vector3(.352,.192,.053),face,.015,"705843",false,STEEL)
+	_rng.state=pivot
+	_turned(bolt,axis,PackedVector2Array([Vector2(.032,-.19),Vector2(.032,.305)]),["806451"],8,STEEL)
+	_stud(bolt+face.z*.298,face,.068)
+	for edge:float in [-.124,.124]:
+		var head:=bolt+face.x*edge+face.z*.291
+		_turned(head,axis,PackedVector2Array([Vector2(.025,-.005),Vector2(.025,.006),
+			Vector2(.019,.013),Vector2(.0,.013)]),["574834","c0985f","97784b"],8)
+	_turned(bolt,Basis(axis.x,-axis.y,-axis.z),PackedVector2Array([Vector2(.063,.146),
+		Vector2(.063,.183),Vector2(.058,.192),Vector2(0.,.192)]),["645647","cc9c57","a48159"],8,STEEL)
+	_cut(foot+r.y*.078,Vector3(.34,.112,.34),r,.012,"5f5146",false,STEEL)
 	if decorated:
-		_cut(foot+r.y*.863,Vector3(.342,.072,.342),r,.012,"422718")
-		_cut(foot+r.y*.94,Vector3(.386,.111,.386),r,.032,"f5b53a")
-		_cut(foot+r.y*1.015,Vector3(.248,.087,.248),r,.034,"e76532")
-		_cut(foot+r.y*.307,Vector3(.327,.084,.327),r,.014,"f2b643")
+		_cut(foot+r.y*.846,Vector3(.341,.064,.341),r,.009,"695344",false,STEEL)
+		_cut(foot+r.y*.914,Vector3(.366,.071,.366),r,.016,"e8ad43",false,PAINT)
+		_cut(foot+r.y*.974,Vector3(.305,.076,.305),r,.023,"933c21",false,PAINT)
+		_cut(foot+r.y*.307,Vector3(.324,.11,.324),r,.009,"216e69",false,PAINT)
+		var state:=_rng.state
+		# A zinc cover keeps water off the cut end. The cap pin is proud.
+		_cut(foot+r.y*1.011,Vector3(.271,.026,.271),r,.009,"896f57",false,STEEL)
+		_stud(foot+r.y*1.026,Basis(r.x,-r.z,r.y),.042)
+		for h:float in [.084,.306]:
+			_stud(foot+r.y*h+face.z*(.174 if h<.09 else .163),face,.031)
+		for d:float in [-1.,1.]:
+			_stud(foot+r.y*.846+r.z*(.173*d),r*Basis(Vector3.UP,PI if d<0. else 0.),.024)
+		_rng.state=state
 
 
 func _directions() -> void:
@@ -452,45 +649,69 @@ func _sign(d:float,direction:float) -> void:
 	var extra:=.105 if _inside(d,_folds) else .0
 	var width:=.87 if direction<.0 else .97
 	for side:float in [-1.,1.]:
-		_cut(c+r*Vector3(side*.67*width,.882+extra*.5,-.118),Vector3(.162,1.95+extra,.163),r,.021,"945734")
+		_sawn(c+r*Vector3(side*.931*width,.916+extra*.5,-.128),Vector3(.151,2.106+extra,.163),r,.013,"965e37")
 	c+=r.y*extra
 	for i in 3:
-		var paint:String=["eab97c","f5ce92","ffe1a5"][i]
-		_cut(c+r*Vector3(.0,1.292+i*.298,.0),Vector3((2.224+.024*i)*width,.297,.145),r,.014,paint)
+		var paint:String=["daa269","f2bf7d","e4ab6f"][i]
+		var shift:float=[.018,-.015,.003][i]
+		_sawn(c+r*Vector3(shift,1.292+i*.298,.0),Vector3((2.226+.033*i)*width,.292,.145),r,.011,paint)
+	var state:=_rng.state
 	for side:float in [-1.,1.]:
+		var x:=side*.931*width
 		for y:float in [1.292,1.888]:
-			_stud(c+r*Vector3(side*.992*width,y,.073),r,.06)
+			_stud(c+r*Vector3(x,y,.074),r,.056)
+			_stud(c+r*Vector3(x,y,-.214),r*Basis(Vector3.UP,PI),.043)
+		for y:float in [.098,.979]:
+			_cut(c+r*Vector3(x,y,-.128),Vector3(.163,.094,.175),r,.009,"776052",false,STEEL)
+			_stud(c+r*Vector3(x,y,-.039),r,.026)
+		_cut(c+r*Vector3(x,1.078,-.128),Vector3(.161,.075,.172),r,.007,"f8ae36",false,PAINT)
 	for x:float in [-.57,0.,.57]:
 		_chevron(c+r*Vector3(x*width,1.59,0.),r,direction)
+	_rng.state=state
 
 
-# One continuous raised profile. The two bars of the old mark overlapped
-# exactly at the elbow, leaving a torn highlight in motion.
+# Rout each plank independently. The arrows retain a raised lip but the
+# gaps between boards and cross-board grain continue right through them.
 func _chevron(center:Vector3,r:Basis,direction:float)->void:
-	var outline:=PackedVector2Array([Vector2(-.237,-.36),Vector2(-.008,-.36),
-		Vector2(.257,0.),Vector2(-.008,.36),Vector2(-.237,.36),Vector2(.028,0.)])
-	var origin:=_p.size()
-	for v in outline:
-		_vertex(center+r*Vector3(v.x*direction,v.y,.117),r.z,Color("c22e19"),v)
-	if direction>0.:
-		_pair(origin,origin+5,origin+1,origin+2)
-		_pair(origin+5,origin+4,origin+2,origin+3)
-	else:
-		_pair(origin+1,origin+2,origin,origin+5)
-		_pair(origin+2,origin+3,origin+5,origin+4)
-	for k in outline.size():
-		var a:=outline[k]
-		var b:=outline[(k+1)%outline.size()]
-		var n:=(r.x*(b.y-a.y)*direction-r.y*(b.x-a.x)).normalized()
-		for v in [a,b]:
-			var p:=Vector3(v.x*direction,v.y,.0)
-			_vertex(center+r*(p*1.081+Vector3.BACK*.066),n,Color("7e2514"),v)
-			_vertex(center+r*(p*1.081+Vector3.BACK*.098),n,Color("ad2918"),v)
-			_vertex(center+r*(p+Vector3.BACK*.117),(n+r.z).normalized(),Color("e75221"),v)
-		var j:=_p.size()-6
-		for t in [j,j+1]:
-			if direction>0.:_pair(t,t+1,t+3,t+4)
-			else:_pair(t+3,t+4,t,t+1)
+	var back:=Color("822c15")
+	var lip:=Color("e45124")
+	var face:=Color("cb3518")
+	back.a=PAINT
+	lip.a=PAINT
+	face.a=PAINT
+	for interval:Vector2 in [Vector2(-.378,-.163),Vector2(-.136,.0),
+			Vector2(.0,.136),Vector2(.163,.378)]:
+		var seed:=Vector2(_rng.randf(),_rng.randf())
+		var corners:=PackedVector2Array()
+		var top:=PackedVector2Array()
+		for end in [0,1]:
+			var y:=interval[end]
+			var z:=y-signf(y)*.006
+			for side:float in [-1.,1.]:
+				var x:=(.131-.74*absf(y)+.122*side)*direction
+				var a:=(.131-.74*absf(z)+.112*side)*direction
+				corners.append(Vector2(x,y))
+				top.append(Vector2(a,z))
+		var first:=_p.size()
+		for v in top:
+			_vertex(center+r*Vector3(v.x,v.y,.098),r.z,face,Vector2(v.y,v.x)+seed)
+		if direction>0.:_pair(first,first+2,first+1,first+3)
+		else:_pair(first+2,first,first+3,first+1)
+		for edge:Vector2i in [Vector2i(0,1),Vector2i(1,3),Vector2i(3,2),Vector2i(2,0)]:
+			var delta:=corners[edge.y]-corners[edge.x]
+			if delta.y==0. and corners[edge.x].y==0.:continue
+			var n:=(r.x*delta.y-r.y*delta.x).normalized()*direction
+			for k:int in [edge.x,edge.y]:
+				var pt:=corners[k]
+				var v:=top[k]
+				var uv:=Vector2(pt.y,pt.x)+seed
+				_vertex(center+r*Vector3(pt.x,pt.y,.067),n,back,uv-Vector2(.017,.0))
+				_vertex(center+r*Vector3(pt.x,pt.y,.086),n,back,uv)
+				_vertex(center+r*Vector3(v.x,v.y,.098),(n+r.z).normalized(),lip,uv+Vector2(.012,0.))
+			var j:=_p.size()-6
+			for i in [j,j+1]:
+				if direction>0.:_pair(i,i+1,i+3,i+4)
+				else:_pair(i+3,i+4,i,i+1)
 
 
 func _bunting(d:float) -> void:
@@ -498,14 +719,88 @@ func _bunting(d:float) -> void:
 	var origin:Vector3=_route.point(d,.0,5.31)
 	for side:float in [-1.,1.]:
 		var at:=origin+r.x*6.015*side
-		_cut(at-r.y*2.53,Vector3(.181,5.76,.181),r,.022,"954a25")
+		_sawn(at-r.y*2.53,Vector3(.181,5.76,.181),r,.018,"a95528")
 		_turned(at,r,PackedVector2Array([Vector2(.13,.138),Vector2(.168,.203),Vector2(.168,.274),
-			Vector2(.12,.36),Vector2(0.,.396)]),["793c23","ea7329","ffb833","ffd471"])
-		_cut(at-r.y*5.054,Vector3(.344,.83,.344),r,.038,"7b3e25")
-		_cut(at-r.y*4.752,Vector3(.366,.116,.366),r,.022,"ed9b32")
+			Vector2(.12,.36),Vector2(0.,.396)]),["793c23","ea7329","ffb833","ffd471"],16)
+		_sawn(at-r.y*5.054,Vector3(.344,.83,.344),r,.024,"7b3e25")
+		_cut(at-r.y*4.752,Vector3(.366,.116,.366),r,.013,"a38968",false,STEEL)
 		for j in 2:
-			_cut(at-r.y*(.125+.22*j),Vector3(.205,.144,.205),r,.02,"e7471c")
+			_cut(at-r.y*(.125+.22*j),Vector3(.205,.144,.205),r,.011,"e7471c",false,PAINT)
+		for j in 4:
+			var y:=(j-1.5)*.032
+			_turned(at+r.y*y,r,PackedVector2Array([Vector2(.12,-.016),Vector2(.131,-.008),
+				Vector2(.131,.008),Vector2(.119,.016)]),["825026","cf904a","a4713e"],12,HEMP)
+		_stud(at-r.y*4.752+r.z*.185,r,.042)
 	_string(origin,r,12.03,.88,.61,int(d))
+
+
+func _flag_triangle(a:Vector3,b:Vector3,c:Vector3,ua:Vector2,ub:Vector2,uc:Vector2,ink:Color)->void:
+	var n:=(c-a).cross(b-a).normalized()
+	_flags.set_normal(n)
+	_flags.set_color(ink)
+	_flags.set_uv(ua)
+	_flags.add_vertex(a)
+	_flags.set_uv(ub)
+	_flags.add_vertex(b)
+	_flags.set_uv(uc)
+	_flags.add_vertex(c)
+
+
+# Cotton rises from one puncture, runs along the surface and returns to
+# the wool. Each length has a small arched crown, with both ends tucked in.
+func _sew(a:Vector3,b:Vector3,u:Vector2,v:Vector2,n:Vector3)->void:
+	var col:=Color("ffdc91")
+	col.a=.35
+	var tangent:=(b-a).normalized()
+	var side:=tangent.cross(n).normalized()
+	var top:=side.cross(tangent)
+	var count:=maxi(1,roundi(a.distance_to(b)/.042))
+	var width:=.00265
+	for k in count:
+		var sa:=(k+.158)/count
+		var sb:=(k+.842)/count
+		var pa:=a.lerp(b,sa)-top*.001
+		var pb:=a.lerp(b,sb)-top*.001
+		var c:=pa+tangent*.003
+		var d:=pb-tangent*.003
+		var cu:=u.lerp(v,sa)
+		var du:=u.lerp(v,sb)
+		var mc:=c+top*.0054
+		var md:=d+top*.0054
+		for facing:float in [-1.,1.]:
+			var rim:=side*width*facing
+			var p:=c+rim+n*.00036
+			var q:=d+rim+n*.00036
+			if facing>0.:
+				_flag_triangle(pa,mc,p,cu,cu,cu,col)
+				_flag_triangle(p,mc,q,cu,cu,du,col)
+				_flag_triangle(q,mc,md,du,cu,du,col)
+				_flag_triangle(q,md,pb,du,du,du,col)
+			else:
+				_flag_triangle(pa,p,mc,cu,cu,cu,col)
+				_flag_triangle(p,q,mc,cu,du,cu,col)
+				_flag_triangle(q,md,mc,du,du,cu,col)
+				_flag_triangle(q,pb,md,du,du,du,col)
+
+
+func _swatch(p:PackedVector3Array,n:PackedVector3Array,uv:PackedVector2Array,i:int,w:int,dye:Color,reverse:bool)->void:
+	_flags.set_color(dye)
+	var order:=[i,i+w,i+1,i+w,i+w+1,i+1] if reverse else [i,i+1,i+w,i+w,i+1,i+w+1]
+	for k:int in order:
+		_flags.set_normal(n[k])
+		_flags.set_uv(uv[k])
+		_flags.add_vertex(p[k])
+
+
+func _cord(a:Vector3,b:Vector3,r:Basis)->void:
+	# Lay the rope along the sag before looping the felt over it. The ridges
+	# twist at every section, and each span slightly overlaps the next.
+	var axis:=(b-a).normalized()
+	var x:=axis.cross(r.z).normalized()
+	var z:=x.cross(axis)
+	var frame:=Basis(x,axis,z)
+	_turned(a-axis*.005,frame,PackedVector2Array([Vector2(.016,.0),
+		Vector2(.016,a.distance_to(b)+.01)]),["b5743f"],10,HEMP)
 
 
 func _string(origin:Vector3,r:Basis,width:float,sag:float,drop:float,phase:int) -> void:
@@ -515,76 +810,148 @@ func _string(origin:Vector3,r:Basis,width:float,sag:float,drop:float,phase:int) 
 		var v:=float(j+1)/count
 		var a:=origin+r*Vector3(width*(u-.5),-sag*sin(PI*u),0.)
 		var b:=origin+r*Vector3(width*(v-.5),-sag*sin(PI*v),0.)
-		_beam(a,b,r.y,.032,.031,.006,"8d5022")
-		var col:=Color(FLAGS[(j+phase)%4])
-		# The top of each cotton flag stays wrapped on the cord. Subsequent
-		# rows taper and twist into the wind instead of sharing a flat tip.
+		_cord(a,b,r)
+		# Keep the course seed in step with the three original rope draws.
+		for k in 3:_rng.randf()
+		var ink:=Color(FLAGS[(j+phase)%4])
+		var roll:=.55+.21*sin(float(phase+j)*1.79)
 		var verts:=PackedVector3Array()
 		var uv:=PackedVector2Array()
-		var colors:=PackedColorArray()
-		var flutter:=.55+.21*sin(float(phase+j)*1.79)
-		for row:float in [0.,.076,.32,.62,1.]:
-			for x in 6:
-				var u0:=float(x)/5.
-				var w:=lerpf(.053+.894*u0,.5,row)
-				var hem:=Color("ffe4af") if row==0. else col
-				var roll:=sin(u0*9.2+.77*j+row*3.6)
-				var crease:=.067*roll*sin(PI*row)+.17*flutter*row
-				verts.append(a.lerp(b,w)+r*Vector3(.097*row*flutter,-drop*row,crease))
-				colors.append(hem*(.94+.058*roll))
-				uv.append(Vector2(u0,row))
-		for row in 4:
-			for k in 5:
-				var m:=row*6+k
-				var corners:=[m,m+1,m+6]
-				if row<3:corners.append_array([m+6,m+1,m+7])
-				for t in range(0,corners.size(),3):
-					var i:int=corners[t]
-					var n:=(verts[corners[t+2]]-verts[i]).cross(verts[corners[t+1]]-verts[i]).normalized()
-					for j0 in 3:
-						var index:int=corners[t+j0]
-						_flags.set_normal(n)
-						_flags.set_uv(uv[index])
-						_flags.set_color(colors[index])
-						_flags.add_vertex(verts[index])
+		var bands:=PackedFloat32Array([-.031,0.,.077,.095,.286,.518,.772,1.])
+		var columns:=PackedFloat32Array([0.,.061,.285,.51,.75,.939,1.])
+		var w:=columns.size()
+		var last:=bands.size()-1
+		var step:=bands.size()*w
+		for side:float in [1.,-1.]:
+			for k in bands.size():
+				var h:=bands[k]
+				var taper:=maxf(.0,h)
+				for t in columns:
+					var along:=lerpf(.048+.904*t,.497,.962*taper)
+					if (t>.01 and t<.10) or (t<.99 and t>.90):along+=signf(.5-t)*taper*(1.-taper)*.11
+					var fold:=sin(t*8.8+.91*j+h*3.1)
+					var curl:=.024*fold+.047*sin(t*4.72-.81*j+1.15*h)
+					var depth:=curl*sin(PI*taper)+.115*roll*taper
+					var thick:float=.0054 if k>2 else [.009,.023,.0135][k]
+					var offset:=r*Vector3(.084*taper*roll,-drop*h,depth+thick*side)
+					verts.append(a.lerp(b,along)+offset)
+					uv.append(Vector2(t,h))
+		# Vertex normals flow around the rolled sleeve and the lengthwise
+		# folds. Keep the raw cut edge crisp with its own side normals.
+		var normals:=PackedVector3Array()
+		for layer in 2:
+			for k in last+1:
+				for x in w:
+					var j0:=layer*step+k*w+x
+					var across:=(verts[j0+(1 if x<w-1 else 0)]-verts[j0-(1 if x else 0)]).normalized()
+					var down:=(verts[j0+(w if k<last else 0)]-verts[j0-(w if k else 0)]).normalized()
+					var z:=down.cross(across).normalized()
+					normals.append(-z if layer else z)
+		for k in last:
+			for x in w-1:
+				var i:=k*w+x
+				var f:=i+w
+				var color:=ink
+				if k<=1:color=color.lerp(Color("ffcf87"),.35)
+				elif k==2:color=color.darkened(.34)
+				elif x==0 or x==w-2:color=color.darkened(.16)
+				_swatch(verts,normals,uv,i,w,color,false)
+				_swatch(verts,normals,uv,i+step,w,color,true)
+				if k==1:
+					var a0:=verts[i].lerp(verts[f],.59)
+					var b0:=verts[i+1].lerp(verts[f+1],.59)
+					_sew(a0,b0,uv[i].lerp(uv[f],.59),uv[i+1].lerp(uv[f+1],.59),r.z)
+				if k>2 and (x==1 or x==w-2):
+					var limit:=.47 if k==last else 1.
+					_sew(verts[i],verts[i].lerp(verts[f],limit),uv[i],uv[i].lerp(uv[f],limit),normals[i])
+		var contour:=PackedInt32Array()
+		for x in w-1:contour.append(x)
+		for k in last:contour.append(k*w+w-1)
+		for x in w-1:contour.append(step-1-x)
+		for k in last:contour.append((last-k)*w)
+		for k in contour.size():
+			var i:=contour[k]
+			var q:=contour[(k+1)%contour.size()]
+			var color:=ink.lerp(Color("ffcf87"),.5) if i<w else ink.darkened(.18)
+			_flag_triangle(verts[q],verts[i],verts[i+step],uv[q],uv[i],uv[i],color)
+			_flag_triangle(verts[i+step],verts[q+step],verts[q],uv[i],uv[q],uv[q],color)
 
 
 func _gate() -> void:
 	var c:Vector3=_route.point(0.,.0,5.225)
 	var r:Basis=_route.frame(0.)
+	var state:=_rng.state
 	for side:float in [-1.,1.]:
 		var pier:=c+r.x*(5.975*side)
 		for z:float in [-.422,.422]:
-			_cut(pier+r*Vector3(0.,-2.18,z),Vector3(.548,6.52,.533),r,.062,"844528")
+			_sawn(pier+r*Vector3(0.,-2.18,z),Vector3(.548,6.52,.533),r,.041,"995832")
 			for h:float in [-4.82,-2.61,-1.36,.82]:
-				_cut(pier+r*Vector3(0.,h,z),Vector3(.592,.156,.581),r,.033,"4e3730")
-			_beam(pier+r*Vector3(-side*.14,-2.23,z),pier+r*Vector3(-side*1.77,-.86,z),r.y,.305,.283,.036,"af663a")
-		# Back the striped guards against the front posts. Each guard
-		# used to stand proud of the pier with daylight behind it.
-		_cut(pier+r*Vector3(.0,-3.216,.675),Vector3(.685,3.486,.107),r,.029,"58341f")
+				_cut(pier+r*Vector3(0.,h,z),Vector3(.592,.156,.581),r,.02,"615148",false,STEEL)
+				for face:float in [-1.,1.]:
+					_stud(pier+r*Vector3(.297*face,h,z),r*Basis(Vector3.UP,.5*PI*face),.057)
+			var knee:=pier+r*Vector3(-side*.14,-2.23,z)
+			var end:=pier+r*Vector3(-side*1.77,-.86,z)
+			_beam(knee,end,r.y,.327,.307,.024,"b57842",WOOD,true)
+			var outward:=r*Basis(Vector3.UP,0. if z>0. else PI)
+			for u:float in [.207,.755]:
+				_stud(knee.lerp(end,u)+outward.z*.164,outward,.084)
+			# Retaining plank and diagonal crossings between the two posts.
+			if z<0.:
+				for h:float in [-3.42,-1.67]:
+					_cut(pier+r.y*h,Vector3(.406,.23,.773),r,.019,"b57842")
+		# Individual painted scuff boards ride in a rebated wooden frame.
+		_sawn(pier+r*Vector3(.0,-3.216,.675),Vector3(.685,3.486,.107),r,.018,"674027")
 		for i in 10:
 			var y:=-4.72+.334*i
-			_cut(pier+r*Vector3(0.,y,.725),Vector3(.61,.319,.102),r,.019,"efb34a" if i%2 else "c84723")
+			_sawn(pier+r*Vector3(0.,y,.748),Vector3(.593,.32,.094),r,.012,"eeb951" if i%2 else "c54721",PAINT)
 			if i in [0,9]:
-				for x:float in [-.19,.19]:_stud(pier+r*Vector3(x,y,.776),r,.052)
-		_cut(pier+r*Vector3(0.,-4.95,.0),Vector3(.79,.72,1.64),r,.075,"522b1d")
-		_cut(pier+r*Vector3(0.,-4.69,.0),Vector3(.82,.105,1.69),r,.021,"daa44e")
-		_cut(pier+r*Vector3(0.,.871,.0),Vector3(.8,.23,1.61),r,.04,"f0b352")
-		_cut(pier+r*Vector3(0.,1.13,.0),Vector3(.756,.42,.74),r,.126,"ca5428")
-		_cut(pier+r*Vector3(0.,1.365,.0),Vector3(.47,.17,.48),r,.048,"edb550",true)
-	_cut(c,Vector3(12.95,1.914,1.37),r,.069,"663623")
-	_cut(c+r.z*.697,Vector3(12.54,1.695,.188),r,.04,"255755")
+				for x:float in [-.19,.19]:_stud(pier+r*Vector3(x,y,.796),r,.046)
+		for x:float in [-.322,.322]:
+			_sawn(pier+r*Vector3(x,-3.216,.738),Vector3(.056,3.484,.123),r,.009,"754224")
+		_sawn(pier+r*Vector3(0.,-4.95,.0),Vector3(.79,.72,1.64),r,.045,"633f25")
+		for h:float in [-5.146,-4.686]:
+			_cut(pier+r.y*h,Vector3(.82,.108,1.69),r,.013,"766350",false,STEEL)
+			for x:float in [-.245,.245]:
+				_stud(pier+r*Vector3(x,h,.85),r,.047)
+		# Carriage lantern. A fluted amber lens sits between two turned rings.
+		var pedestal:=pier+r.y*1.112
+		_sawn(pedestal,Vector3(.737,.174,1.41),r,.031,"b16b36")
+		_turned(pedestal,r,PackedVector2Array([Vector2(.315,.069),Vector2(.315,.126),
+			Vector2(.236,.169),Vector2(.216,.169),Vector2(.216,.374),Vector2(.251,.374),
+			Vector2(.283,.41),Vector2(.122,.518),Vector2(.084,.535),Vector2(0.,.535)]),
+			["663d25","996733","4a2819","d1944e","4d2919","e7ad5c","aa6537","805125","e9b456"],16)
+		for i in 8:
+			var axis:=r*Basis(Vector3.UP,i*PI*.25)
+			_cut(pedestal+axis*Vector3(.0,.27,.218),Vector3(.028,.212,.034),axis,.005,"664731",false,STEEL)
+		_turned(pedestal,r,PackedVector2Array([Vector2(.208,.168),Vector2(.228,.201),
+			Vector2(.228,.346),Vector2(.202,.379)]),["ff9733","ffc64a","ffcf64"],16,ENAMEL)
+	# Five horizontal courses with staggered scarf joints replace the slab.
+	_cut(c,Vector3(12.95,1.914,1.37),r,.054,"57341e")
+	for i in 5:
+		var y:=.333*(i-2)
+		var joint:=.98 if i%2==0 else -.98
+		var limits:=[-6.273,-2.05+joint,2.05+joint,6.273]
+		for k in 3:
+			var a:float=limits[k]
+			var b:float=limits[k+1]
+			_sawn(c+r*Vector3((a+b)*.5,y,.697),Vector3(b-a-.005,.329,.188),r,.011,
+				["245855","205553","2c5f57","235452","275b55"][i],PAINT)
+	# Horizontal cap boards meet at a thin drainage channel.
 	for side:float in [-1.,1.]:
-		_cut(c+r.y*side*.91,Vector3(13.23,.184,1.71),r,.041,"be5831")
-		_cut(c+r*Vector3(.0,side*.829,.841),Vector3(12.782,.071,.084),r,.017,"ffbf58",true)
+		for k in 4:
+			var z:=.425*(k-1.5)
+			_sawn(c+r*Vector3(.0,side*.92,z),Vector3(13.23,.19,.422),r,.018,"b45a32" if k%2 else "c46d40",PAINT)
+		_sawn(c+r*Vector3(.0,side*.832,.841),Vector3(12.782,.068,.102),r,.012,"efb454",PAINT)
 		for y in 4:
 			for x in 4:
 				var tag:=Vector3(side*(4.527+x*.373),.563-y*.375,.808)
-				_cut(c+r*tag,Vector3(.371,.373,.045),r,.011,"f8dfac" if (x+y)%2 else "243231",true)
+				_cut(c+r*tag,Vector3(.367,.369,.048),r,.007,"f5ddaf" if (x+y)%2 else "243231",false,PAINT)
+		_cut(c+r*Vector3(side*6.076,.0,.809),Vector3(.204,1.608,.073),r,.022,"814927")
 		for v:float in [-.63,.0,.63]:
-			_stud(c+r*Vector3(side*6.055,v,.80),r,.099)
-	_wordmark(c+r.z*.796,r)
+			_stud(c+r*Vector3(side*6.076,v,.846),r,.079)
+	_wordmark(c+r.z*.783,r)
 	_string(c-r.y*.98,r,11.67,.285,.404,1)
+	_rng.state=state
 
 
 # Vector outlines in the same condensed italic used on the PARKBOUND title.
@@ -615,7 +982,7 @@ func _wordmark(origin:Vector3,r:Basis) -> void:
 		var ink:=Color(FLAGS[[1,0,2][letter]] if letter<3 else "fff1c6")
 		if letter==1:ink=Color("fc872d")
 		if letter==2:ink=Color("ffbd38")
-		ink.a=.65
+		ink.a=PAINT
 		var heights:=PackedInt32Array()
 		var edges:Array[Vector4]=[]
 		for path:Array in shape:
@@ -649,8 +1016,41 @@ func _wordmark(origin:Vector3,r:Basis) -> void:
 				var y:=spans[j+1]
 				var at:=_p.size()
 				for pt:Vector2 in [Vector2(x.x,y0),Vector2(y.x,y0),Vector2(x.y,y1),Vector2(y.y,y1)]:
-					_vertex(origin+r*_mark_pos(pt)+r.z*.082,r.z,ink,pt*.037)
+					_vertex(origin+r*_mark_pos(pt)+r.z*.082,r.z,ink,Vector2(pt.y,pt.x)*.037)
 				_pair(at,at+1,at+2,at+3)
+
+# Two swatches of felt sewn over the launch poles. Keep a real edge even
+# when viewed along the lower road, where the flags turn almost edge-on.
+func _streamer(at:Vector3,r:Basis,side:float)->void:
+	var shell:=r.x*.006
+	for k in 12:
+		var s:=float(k)/12.
+		var t:=float(k+1)/12.
+		var a:=at+r*Vector3(.45*s*side,3.+.27*sin(5.*s),2.41*s)
+		var b:=at+r*Vector3(.45*t*side,3.+.27*sin(5.*t),2.41*t)
+		var c:=a-r.y*.29
+		var d:=b-r.y*.29
+		var u:=Vector2(.0,1.93*s)
+		var v:=Vector2(.0,1.93*t)
+		var w:=Vector2(1.,1.93*s)
+		var h:=Vector2(1.,1.93*t)
+		var front:=Color("ffac36" if k%4<2 else "f55431")
+		var hem:=front.darkened(.36)
+		_flag_triangle(a-shell,b-shell,c-shell,u,v,w,front)
+		_flag_triangle(c-shell,b-shell,d-shell,w,v,h,front)
+		_flag_triangle(a+shell,c+shell,b+shell,u,w,v,front)
+		_flag_triangle(c+shell,d+shell,b+shell,w,h,v,front)
+		_flag_triangle(a+shell,b+shell,a-shell,u,v,u,hem)
+		_flag_triangle(b+shell,b-shell,a-shell,v,v,u,hem)
+		_flag_triangle(c-shell,d-shell,c+shell,w,h,w,hem)
+		_flag_triangle(c+shell,d-shell,d+shell,w,h,h,hem)
+		if k==0:
+			_flag_triangle(a-shell,c-shell,a+shell,u,w,u,hem)
+			_flag_triangle(c-shell,c+shell,a+shell,w,w,u,hem)
+		if k==11:
+			_flag_triangle(b+shell,d+shell,b-shell,v,h,v,hem)
+			_flag_triangle(b-shell,d+shell,d-shell,v,h,h,hem)
+
 
 func _extra(id:int)->void:
 	var path:PackedFloat32Array=_route.paths[id]
@@ -693,7 +1093,7 @@ func _extra(id:int)->void:
 				_cut(q+r.x*side*3.69+r.y*.021,Vector3(.435,.256,.66),r,.034,"854022")
 				_cut(q+r.x*side*3.69+r.y*.145,Vector3(.251,.084,.64),r,.023,"50fff9",true)
 				if j%10==6:
-					_cut(q+r.y*.121+r.x*side*.86,Vector3(2.18,.04,.416),r*Basis(Vector3.UP,-side*.51),.012,"fff692",true)
+					_cut(q+r.y*.082+r.x*side*.86,Vector3(2.18,.118,.416),r*Basis(Vector3.UP,-side*.51),.012,"fff692",true)
 		if id==2 and g>=969. and g<=986.:
 			_cut(q-r.y*.85,Vector3(7.86,1.67,.72),r,.078,"97613e")
 		var clear:float=q.distance_to(_route.point(d))
@@ -711,13 +1111,7 @@ func _extra(id:int)->void:
 				if ramp or (id==2 and g<926.):
 					_cut(at+r.y*1.53,Vector3(.114,3.18,.119),r,.015,"774733")
 					_cut(at+r.y*3.15,Vector3(.19,.23,.19),r,.015,"a6ffff",true)
-					for k in 12:
-						for uv:Vector2 in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
-							var f:=(k+uv.x)/12.
-							_flags.set_color(Color("ffac36" if k%4<2 else "f55431"))
-							_flags.set_normal(r.x)
-							_flags.set_uv(Vector2(uv.y,3.8*f))
-							_flags.add_vertex(at+r*Vector3(.45*f*side,3.-.29*uv.y+.27*sin(5.*f),2.41*f))
+					_streamer(at,r,side)
 	if id==2:
 		# Deep abutment beneath the first row of the landing deck.
 		var start:float=_route.chain(969.3)
@@ -733,10 +1127,21 @@ func _extra(id:int)->void:
 # The rough track still supports the wheels. Lay the plank faces along
 # those exact rows so the tyre grooves cannot poke through the timber.
 func _deck(rows:Array[PackedVector3Array])->void:
+	var boards:=RandomNumberGenerator.new()
+	boards.seed=81429
 	for j in rows.size()-1:
+		# Alternate the clear cuts around the edge of the timber swatch
+		# with occasional knotty heartwood. Reverse individual boards, as
+		# the knots in a run of planks would otherwise line up diagonally.
+		var cut:=boards.randf_range(.18,.268) if boards.randf()<.5 else boards.randf_range(.90,1.032)
+		if boards.randf()<.21:cut=boards.randf()*1.28
+		var start:=Vector2(cut,boards.randf()*3.2)
+		var length_uv:=boards.randf_range(.55,.89)*(-1. if boards.randf()<.5 else 1.)
+		var drift:=boards.randf_range(-.009,.013)
+		var cross_uv:=boards.randf_range(.227,.312)
 		var a:=rows[j]
 		var b:=rows[j+1]
-		var color:=Color("c47840" if j%2 else "de9953")
+		var color:=Color("bc733e" if j%2 else "ce8a51")*boards.randf_range(.943,1.035)
 		for k in 8:
 			var u:=(a[k+1]-a[k]).normalized()
 			var n:=u.cross(b[k]-a[k]).normalized()
@@ -745,10 +1150,21 @@ func _deck(rows:Array[PackedVector3Array])->void:
 				for i in [k,k+1]:
 					var p:=a[i].lerp(b[i],t)+Vector3.UP*(.007 if edge else .019)
 					var shade:=.63 if edge else 1.
-					_vertex(p,n,Color(color.r*shade,color.g*shade,color.b*shade),Vector2(t*.42+float(j),float(i)*.975))
+					_vertex(p,n,Color(color.r*shade,color.g*shade,color.b*shade),start+Vector2(t*cross_uv+drift*i,i*length_uv))
 				if t>0.:
 					var l:=_p.size()-4
 					_pair(l,l+2,l+1,l+3)
+			if k==0 or k==7:
+				# A pair of shallow iron nails fixes each end to its bearer.
+				var axes:=Basis(u,n,u.cross(n).normalized())
+				var across:=.687 if k==0 else .313
+				var near:=a[k].lerp(a[k+1],across)
+				var far:=b[k].lerp(b[k+1],across)
+				for edge:float in [.292,.708]:
+					var pin:=near.lerp(far,edge)+Vector3.UP*.019+u*(edge-.5)*.147
+					_turned(pin,axes,PackedVector2Array([Vector2(.032,-.012),
+						Vector2(.032,.001),Vector2(.025,.006),Vector2(0.,.006)]),
+						["46362f","a07b59","77634f"],10,STEEL)
 	_flush("Wind window decking",_wood)
 
 # Seen from the air at Wind Window. Carry the same timber joinery down
@@ -795,15 +1211,24 @@ func _reflectors()->void:
 			var at:Vector3=_route.point(d,side*5.75)
 			var mounted:=_needs_rail(d,side,_left_exposure if side<0. else _right_exposure)
 			if not mounted:
-				_cut(at+r.y*.152,Vector3(.176,.56,.181),r,.024,"67422a")
-				_cut(at+r.y*.129,Vector3(.191,.066,.197),r,.015,"e79539")
+				_sawn(at+r.y*.152,Vector3(.176,.56,.181),r,.013,"9d6137")
+				_cut(at+r.y*.129,Vector3(.191,.066,.197),r,.008,"d98d37",false,PAINT)
 			else:
 				# A brass foot fastens the lens on top of the split rail.
 				at+=r.y*.416
 			_turned(at,r,PackedVector2Array([Vector2(.112,.352),Vector2(.15,.411),Vector2(.15,.435),
 				Vector2(.129,.447),Vector2(.129,.568),Vector2(.154,.578),Vector2(.154,.61),
 				Vector2(.087,.668),Vector2(0.,.668)]),["784425","d59b49","4d3322","69dbf4","85502a",
-				"e4a14b","a55832","87442b"])
+				"e4a14b","a55832","87442b"],12)
+			# The lamp is caged in four copper straps. Their ends nest in
+			# the top and bottom rings instead of floating above the lens.
+			var state:=_rng.state
+			for strut in 4:
+				var z:=r*Basis(Vector3.UP,(strut+.5)*.5*PI)
+				_cut(at+z*Vector3(0.,.507,.131),Vector3(.018,.145,.021),z,.003,"85603b",false,BRASS)
+			_turned(at,r,PackedVector2Array([Vector2(.038,.662),Vector2(.042,.678),
+				Vector2(.032,.693),Vector2(0.,.693)]),["664025","ad7542","e6ac58"],8)
+			_rng.state=state
 	_flush("Moonlit trail markers",_wood)
 
 # Small washboard ridges and two broken wheel ruts, represented in geometry.

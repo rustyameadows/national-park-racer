@@ -5,6 +5,8 @@ extends Node3D
 const TIMBER := 0.10
 const STONE := 0.32
 const FELT := 0.64
+const PETAL := 0.96
+const STRAW := 0.84
 const U := Vector3.UP
 var _rng := RandomNumberGenerator.new()
 var _material := ShaderMaterial.new()
@@ -176,6 +178,7 @@ void fragment(){
 	float detail=texture(grain,uv*1.97).r-.5;
 	float wash=texture(grain,uv*.21).r-.5;
 	float fabric=step(.53,COLOR.a);
+	float petal=step(.93,COLOR.a);
 	float fringe=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.5);
 	if (COLOR.a<.22) {
 		float wood=texture(grain,UV*vec2(1.87,.15)+vec2(.042*wash)).r-.5;
@@ -203,12 +206,12 @@ void fragment(){
 	// Very thin leaves can extrapolate vertex color outside the triangle under MSAA.
 	base=clamp(base,vec3(.001),vec3(1.12));
 	ALBEDO=OUTPUT_IS_SRGB?base:pow(base,vec3(2.2));
-	ROUGHNESS=.93;
+	ROUGHNESS=.93-.17*petal;
 	SPECULAR=.18;
 	BACKLIGHT=ALBEDO*vec3(.54,.43,.29)*fabric;
 	RIM=.11*fabric;
 	RIM_TINT=.82;
-	EMISSION=ALBEDO*fabric*(.08+.11*fringe);
+	EMISSION=ALBEDO*fabric*(.08+.11*fringe+.06*petal);
 }
 """
 	_material.shader=sh
@@ -229,7 +232,7 @@ func _ray(angle:float) -> Vector3:
 
 func _put(p:Vector3, n:Vector3, ink:Color, shade:float, kind:float, uv:=Vector2.ZERO) -> void:
 	_v.append(p)
-	_n.append(n)
+	_n.append(n.normalized())
 	_c.append(Color(ink.r*shade,ink.g*shade,ink.b*shade,kind))
 	_uv.append(uv)
 
@@ -275,17 +278,17 @@ func _batch() -> Mesh:
 func _pompom(pos:Vector3, radii:Vector3, col:Color, count:=7, rows:=4) -> void:
 	var spin:=_r(0.,TAU)
 	var bottom:=_v.size()
-	_put(pos-U*radii.y,-U,col,.5,FELT)
+	_put(pos-U*radii.y,-U,col,.5,PETAL)
 	for i in range(1,rows):
 		var angle:=i*PI/rows-PI*.5
 		for k in count:
 			var normal:=_ray(spin+k*TAU/count+i*.19)*cos(angle)+Vector3.UP*sin(angle)
 			var p:=pos+radii*normal*_r(.91,1.07)
 			var shade:=_r(.94,1.09)*(.85+normal.y*.23)
-			_put(p,(normal/radii).normalized(),col,shade,FELT)
+			_put(p,(normal/radii).normalized(),col,shade,PETAL)
 		if i>1:_join(count)
 	var cap:=_v.size()
-	_put(pos+U*radii.y,U,col,1.11,FELT)
+	_put(pos+U*radii.y,U,col,1.11,PETAL)
 	for j in count:
 		var k:=(j+1)%count
 		_face(bottom,bottom+1+j,bottom+1+k)
@@ -330,11 +333,11 @@ func _grass(p:Vector3,h:float) -> void:
 		var top:=base+(U*_r(.46,1.16)+dir*_r(.14,.96))*h
 		var mid:=base.lerp(top,.59)+U*.125*h
 		var n:=w.cross(top-base).normalized()
-		_put(base-w,n,root_tint,.42,FELT)
-		_put(base+w,n,root_tint,.48,FELT)
-		_put(mid-w*.72,n,tint,.96,FELT)
-		_put(mid+w*.72,n,tint,1.,FELT)
-		_put(top,n,tint.lerp(straw,_r(.23,.97)),1.2,FELT)
+		_put(base-w,n,root_tint,.42,STRAW)
+		_put(base+w,n,root_tint,.48,STRAW)
+		_put(mid-w*.72,n,tint,.96,STRAW)
+		_put(mid+w*.72,n,tint,1.,STRAW)
+		_put(top,n,tint.lerp(straw,_r(.23,.97)),1.2,STRAW)
 		var i:=_v.size()-5
 		_face(i,i+1,i+2)
 		_face(i+2,i+1,i+3)
@@ -345,25 +348,25 @@ func _grass(p:Vector3,h:float) -> void:
 			var side:=w*1.09
 			n=side.cross(stalk-mid).normalized()
 			i=_v.size()
-			_put(mid-w*.36,n,tint,.76,FELT)
-			_put(mid+w*.36,n,tint,.91,FELT)
-			_put(stalk,n,straw,1.16,FELT)
+			_put(mid-w*.36,n,tint,.76,STRAW)
+			_put(mid+w*.36,n,tint,.91,STRAW)
+			_put(stalk,n,straw,1.16,STRAW)
 			_face(i,i+1,i+2)
 			for k in 5:
 				var pos:=stalk-(stalk-top)*k*.081
 				var end:=pos+U*h*.13+side*(2.4 if k%2 else -2.4)
 				i=_v.size()
-				_put(pos-side,n,tint,.89,FELT)
-				_put(pos+side,n,straw,1.03,FELT)
-				_put(end,n,straw,1.19,FELT)
+				_put(pos-side,n,tint,.89,STRAW)
+				_put(pos+side,n,straw,1.03,STRAW)
+				_put(end,n,straw,1.19,STRAW)
 				_face(i,i+1,i+2)
 
 
 # Scatter the color among a handful of fine grass stems. Deliberately
 # smaller and scarcer than the compact flowers on the tree crowns.
 func _flowers(p:Vector3,s:float,violet:bool) -> void:
-	var color:=Color("a272cf") if violet else Color("f2a42e")
-	var green:=Color("819055")
+	var color:=Color("9f6ee1") if violet else Color("f9ab2f")
+	var green:=Color("69844c")
 	for j in 5:
 		var foot:=p+_ray(j*2.40)*.28*s
 		var flower:=foot+(U*_r(.38,.94)+_ray(j*1.45)*.18)*s
@@ -371,7 +374,24 @@ func _flowers(p:Vector3,s:float,violet:bool) -> void:
 		var face:=Vector3(_r(-.62,.72),_r(.33,.95),_r(-.68,.92)).normalized()
 		var across:=face.cross(U).normalized()
 		var up:=face.cross(across)
-		_pompom(flower,Vector3.ONE*.036*s,Color("aa5c18"),4,2)
+		# Fine leaves at staggered nodes along each living stem.
+		for k in 4:
+			var dir:=_ray(k*2.4+j)
+			var n:=_v.size()
+			var root:=foot.lerp(flower,.12+.16*k)
+			var end:=root+(dir*(.23-.032*k)+U*.104)*s
+			var side:=dir.cross(U)
+			var mid:=root.lerp(end,.45)+U*.046*s
+			_put(root,U,green,.49,FELT)
+			_put(mid-side*.027*s,U-side,green,.87,FELT)
+			_put(mid+side*.027*s,U+side,green,1.07,FELT)
+			_put(mid+U*.012*s,U,green,1.23,FELT)
+			_put(end,U,green,1.15,FELT)
+			_face(n,n+1,n+3)
+			_face(n,n+3,n+2)
+			_face(n+1,n+4,n+3)
+			_face(n+3,n+4,n+2)
+		_pompom(flower,Vector3.ONE*.041*s,Color("f6b134" if violet else "a35c1e"),4,2)
 		var petals:=5 if violet else 8
 		for k in petals:
 			var a:=k*TAU/petals
@@ -379,20 +399,32 @@ func _flowers(p:Vector3,s:float,violet:bool) -> void:
 			var crosswise:=face.cross(dir)
 			var w:=crosswise*(.047 if violet else .028)*s
 			var tip:=flower+(dir*.116+face*_r(.014,.069))*s
-			var mid:=flower.lerp(tip,.77)
+			var mid:=flower.lerp(tip,.57)
 			var n:=_v.size()
 			var lip:=mid+face*.008*s
 			var vein:=mid-face*.007*s
-			var centre:=color.lerp(Color("ad5828"),.42)
-			_put(flower,face,centre,.76,FELT)
-			_put(lip-w,face+crosswise*.48,color,1.05,FELT)
-			_put(lip+w,face-crosswise*.48,color,.96,FELT)
-			_put(vein,face,color,.88,FELT)
-			_put(tip,face,color,1.21,FELT)
+			var centre:=color.lerp(Color("6a3b94") if violet else Color("ab3f17"),.72)
+			var upper:=flower.lerp(tip,.93)+face*.009*s
+			var bright:=color.lerp(Color("ffdfad"),.24)
+			_put(flower,face,centre,.64,PETAL)
+			_put(lip-w,face+crosswise*.48,color,1.05,PETAL)
+			_put(lip+w,face-crosswise*.48,color,.96,PETAL)
+			_put(vein,face,color,.85,PETAL)
+			_put(upper-w*.81,face+crosswise*.24,bright,1.05,PETAL)
+			_put(upper+w*.81,face-crosswise*.24,bright,1.13,PETAL)
+			_put(tip+dir*.008*s,face,bright,1.12,PETAL)
 			_face(n,n+1,n+3)
 			_face(n,n+3,n+2)
 			_face(n+1,n+4,n+3)
-			_face(n+3,n+4,n+2)
+			_face(n+3,n+5,n+2)
+			_face(n+3,n+4,n+6)
+			_face(n+3,n+6,n+5)
+			# Sunlit pollen on the seed disk.
+			var center:=flower+face*s*.025+dir*.014*s
+			_put(center-crosswise*.007*s,face,Color("e4a021"),.88,PETAL)
+			_put(center+crosswise*.007*s,face,Color("e4a021"),.98,PETAL)
+			_put(center+face*.029*s+dir*.008*s,face,Color("fbe484"),1.18,PETAL)
+			_face(n+7,n+8,n+9)
 
 
 func _pebbles(p:Vector3) -> void:
@@ -415,8 +447,11 @@ func _rock(base:Vector3,radii:Vector3,col:Color) -> void:
 			var a:=spin+j*TAU/sides
 			var dir:=_ray(a)
 			var p:=dir*row.x*(1.+.134*cos(a*3.)) + U*(row.y+.37*dir.dot(tilt)+_r(-.064,.064)) + tilt*row.y
+			var nick:=sin(float(j*11+k*3)+spin)
+			p+=(dir*.094+U*.037)*nick*row.x
 			var norm:=(dir*row.x+U*maxf(0.,row.y*1.72-.59)-tilt).normalized()
-			_put(base+p*radii,norm,col,_r(.86,1.12)*(.77+k*.09),STONE)
+			var hue:=col.lerp(Color("9b6745"),.33*smoothstep(.31,.78,nick))
+			_put(base+p*radii,norm,hue,_r(.86,1.12)*(.77+k*.09),STONE)
 		if k>0:_join(sides)
 	var a:=_v.size()-sides
 	for i in range(1,sides-1):_face(a,a+i,a+i+1)

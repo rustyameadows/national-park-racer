@@ -16,7 +16,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Toggle night / cycle weather / toggle items | N / F / I |
 | Drive / watch | Enter / Tab |
 
-**Model studio.** Use 1–6 for the whole racer, face, tire, cockpit, grille and rear badge. Drag to orbit, right-drag to pan, and scroll to zoom. Change drivers with the left and right arrows. R resets the camera, H hides the controls and Escape returns to the desk.
+**Model Studio** has eight views. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, grille and rear badge. Try **7** for the eyes and fitted goggles or **8** to see the tread wrap around the tire shoulder. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
 
 The desk also accepts mouse input. Escape closes an open panel or exits from the main screen.
 
@@ -82,7 +82,7 @@ The source includes game assets, scripts, map data, a Linux export preset and te
 
 After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. The other tests cover lighting, collisions, contact, branches, supplies and effects. For a full automated race run `./PARKBOUND --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
 
-See [Light, materials and model checks](lighting/README.md) for studio controls, course lighting, regeneration instructions and matched camera tests. Offline race footage uses fixed simulation steps. Its 60 fps playback is independent of live performance on your GPU.
+See [Light, materials and model checks](lighting/README.md) for studio controls, course lighting and how to rebuild the racer, timber and felt textures. Offline race footage uses fixed simulation steps. Its 60 fps playback is independent of live performance on your GPU.
 
 
 ## Research

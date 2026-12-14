@@ -156,9 +156,7 @@ func _truck()->void:
 		rod(Vector3(.041*j,.368,-1.293),Vector3(.041*j,.595,-1.293),.009,SILVER)
 	box(Vector3(0.,.287,-1.237),Vector3(.496,.046,.059),SILVER,METAL)
 	for s:float in [-1.,1.]:
-		var lamp:=Vector3(s*.324,.496,-1.216)
-		rod(lamp+Vector3.BACK*.074,lamp,.092,SILVER)
-		c._ball(lamp,Vector3(.082,.082,.04),"ffe493",GLASS)
+		# The headlight bowls and folded lips are shared with the roadsters.
 		box(Vector3(.299*s,.518,.641),Vector3(.154,.163,.258),body)
 		box(Vector3(.411*s,.689,.704),Vector3(.052,.069,.231),OAK,LEATHER)
 		for j in 3:
@@ -218,13 +216,16 @@ func _nose(x:float,y:float,h:=.0)->Vector3:
 	return Vector3(-x,.412+(.259+h)*sin(b),-.425-(.827+h)*d*cos(b))
 
 func _plate()->void:
-	c._grid(32,6,func(u,v):
+	c._grid(60,6,func(u,v):
+		var r:=.004*cos(TAU*v)
+		return _nose((.157+r)*sin(TAU*u),(.154+r)*cos(TAU*u),.001-.002*sin(TAU*v)),BRASS,METAL)
+	c._grid(60,13,func(u,v):
 		return _nose(.157*sin(TAU*u)*v,.154*cos(TAU*u)*v),IVORY,ENAMEL)
-	c._grid(24,4,func(u,v):
+	c._grid(44,6,func(u,v):
 		var y:float=cos(TAU*u)*(.043+.026*v)
-		return _nose(-.055+.21*y+sin(TAU*u)*(.025+.025*v),y,.006),INK,LEATHER)
-	c._grid(6,2,func(u,v):return _nose(.013+.091*u+.007*v,.047+.033*v,.006),INK,LEATHER,false)
-	c._grid(4,7,func(u,v):return _nose(.001+.024*u+.072*v,-.069+.132*v,.006),INK,LEATHER,false)
+		return _nose(-.055+.21*y+sin(TAU*u)*(.025+.025*v),y,.0013),INK,ENAMEL)
+	c._grid(6,2,func(u,v):return _nose(.013+.091*u+.007*v,.047+.033*v,.0013),INK,ENAMEL,false)
+	c._grid(4,7,func(u,v):return _nose(.001+.024*u+.072*v,-.069+.132*v,.0013),INK,ENAMEL,false)
 
 func vehicle()->void:
 	match id:
