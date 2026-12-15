@@ -48,6 +48,7 @@ var pan_moved:=false
 var scale_m:=1.
 var level:=1.
 var labels:={}
+var circuit:=PackedVector2Array()
 
 func build(visit:Node)->void:
 	v=visit
@@ -56,6 +57,9 @@ func build(visit:Node)->void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=MOUSE_FILTER_IGNORE
 	_center(bounds.get_center())
+	for i in range(0,v.trail.path.size(),24):
+		circuit.append(Rover.flat(v.trail.path[i])/v.trail.scale_m)
+	circuit.append(circuit[0])
 	for stop in v.stops:
 		var lines:=PackedStringArray([""])
 		for word:String in stop.note.split(" "):
@@ -71,8 +75,39 @@ func _center(point:Vector2)->void:
 	area=Rect2(point.clamp(lower,upper)-window*.5,window)
 	scale_m=ATLAS.size.x/window.x
 	pins.clear()
-	for i in v.stops.size():pins.append(_map_point(v.spot(i)))
+	# Numbered medallions stay clickable when the five lookouts
+	# cluster around the player. The leader goes to the surveyed point.
+	var avoid:=PackedVector2Array([_map_point(v.here())])
+	for i in v.stops.size():
+		var spot:=_map_point(v.spot(i))
+		var at:=spot
+		if ATLAS.has_point(spot):
+			at=_spread(spot,avoid)
+			avoid.append(at)
+		pins.append(at)
 	_layout_labels()
+
+func _spread(point:Vector2,avoid:PackedVector2Array)->Vector2:
+	var clip:=ATLAS.grow(-19.)
+	var out:=point
+	var best:=INF
+	for r in range(0,101,5):
+		if r>=best+2.:break
+		for j in (1 if r==0 else 16):
+			var candidate:=(point+Vector2.RIGHT.rotated(j*PI/8.)*r).clamp(clip.position,clip.end)
+			if MORE.grow(18.).has_point(candidate) or LESS.grow(18.).has_point(candidate) or RESET.grow(18.).has_point(candidate):continue
+			if candidate.x<103. and (candidate.y<104. or candidate.y>586.):continue
+			var d:=candidate.distance_to(point)
+			if d>=best:continue
+			var room:=true
+			for p in avoid:
+				if p.distance_squared_to(candidate)<38.*38.:
+					room=false
+					break
+			if not room:continue
+			out=candidate
+			best=d
+	return out
 
 func _layout_labels()->void:
 	# Leave the five numbered views and zoom buttons operable at every
@@ -84,12 +119,20 @@ func _layout_labels()->void:
 	used.append(Rect2(pos-Vector2.ONE*23.,Vector2.ONE*46.))
 	var names:Dictionary=v.trail.ground.field.labels
 	for title:String in names:
+		var dot:=_map_point(names[title])
+		if ATLAS.has_point(dot):used.append(Rect2(dot-Vector2.ONE*6.,Vector2.ONE*12.))
+	for title:String in names:
 		var point:=_map_point(names[title])
 		if not ATLAS.grow(-9.).has_point(point):continue
 		var w:=ceilf(BLACK.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)+20.
 		var half:=Vector2(w*.5,14.)
 		var side:float=1. if point.x<ATLAS.get_center().x else -1.
-		for shift:Vector2 in [Vector2(side*(half.x+14.),0.),Vector2(-side*(half.x+14.),0.),Vector2(0.,-33.),Vector2(0.,33.),Vector2(side*(half.x+14.),-38.),Vector2(side*(half.x+14.),38.)]:
+		var options:=[Vector2(side*(half.x+14.),0.),Vector2(-side*(half.x+14.),0.),Vector2(0.,-33.),Vector2(0.,33.)]
+		for height:float in [38.,60.,83.,108.]:
+			for offset:float in [side*(half.x+14.),-side*(half.x+14.),.0]:
+				options.append(Vector2(offset,height))
+				options.append(Vector2(offset,-height))
+		for shift:Vector2 in options:
 			var c:=(point+shift).clamp(ATLAS.position+half+Vector2.ONE*9.,ATLAS.end-half-Vector2.ONE*9.)
 			var b:=Rect2(c-half,half*2.)
 			if b.grow(8.).has_point(point):continue
@@ -298,6 +341,7 @@ func _draw()->void:
 	var place:String=v.park.trail
 	if v.roaming and v.nearby.z>14.:
 		var label:String=v.trail.ground.field.label_at(v.here(),38.)
+		if label.is_empty():label=v.rover.street
 		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
 	words(place,450,56,20,CREAM,true,2,225.)
 	button(MAP,"Map","Start" if pad else "M")
@@ -372,11 +416,26 @@ func _flag(c:Vector2,unit:float)->void:
 	draw_circle(c,4.*unit,INK)
 	draw_circle(c,2.*unit,CREAM)
 
+func _guide_ink(path:PackedVector2Array)->void:
+	if path.size()<2:return
+	draw_polyline(path,Color("eff2d4"),4.56,true)
+	draw_polyline(path,Color("bb4829"),2.75,true)
+
 func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 	var scale_px:=panel.size.x/window.size.x
 	draw_texture_rect_region(relief,panel,Rect2(window.position-bounds.position,window.size))
 	var start:=panel.position-window.position*scale_px
 	var clip:=panel.grow(-2.)
+	if big:
+		# Keep the thin loop distinct at full extent in every park.
+		var arc:=PackedVector2Array()
+		for sample in circuit:
+			var p:=start+sample*scale_px
+			if clip.has_point(p):arc.append(p)
+			else:
+				_guide_ink(arc)
+				arc.clear()
+		_guide_ink(arc)
 	var line:=PackedVector2Array()
 	var prev:=Vector2.INF
 	for loc in v.path_to_here:
@@ -390,8 +449,12 @@ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 	if big:_draw_labels()
 	for i in v.stops.size():
 		var spot:Vector2=start+v.spot(i)*scale_px
-		if panel.grow(-5.).has_point(spot):
-			_dot(spot,i,big,big and (i==v.index or i==_which(pointer)))
+		if (panel if big else panel.grow(-5.)).has_point(spot):
+			if big and spot.distance_to(pins[i])>3.:
+				draw_line(spot,pins[i],CREAM,4.,true)
+				draw_line(spot,pins[i],INK,2.,true)
+				draw_circle(spot,3.,INK,true,-1.,true)
+			_dot(pins[i] if big else spot,i,big,big and (i==v.index or i==_which(pointer)))
 	var here:Vector2=start+v.here()*scale_px
 	if v.pin.is_finite():
 		var mark:Vector2=start+v.pin*scale_px
@@ -430,7 +493,7 @@ func _free(pad:bool)->void:
 	if v.has_kart:
 		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
 		if v.rover.speed<-.15:line="R    "+line
-	var surface:String=["Terrain","Trail","Wood","Paved","Shallows"][v.rover.surface]
+	var surface:String=["Terrain","Trail","Wood","Paved","Shallows","Road","Gravel"][v.rover.surface]
 	box(Rect2(1058,594,197,41),NIGHT,12)
 	words(line,1074,622,20,GOLD,true,0,83.)
 	words(surface,1241,621,16,CREAM,false,2,80.)
@@ -484,10 +547,10 @@ func _map()->void:
 	draw_polyline(PackedVector2Array([left,left+Vector2(0.,6.),left+Vector2(length,6.),left+Vector2(length,0.)]),CREAM,2.,true)
 	words("%d m"%metres,left.x+length*.5,612,14,CREAM,false,1)
 	var legend_y:=674.
-	for i in 3:
-		var x:=45.+i*192.
-		draw_line(Vector2(x,legend_y-6),Vector2(x+26,legend_y-6),[Color("ec7852"),CREAM,Color("3cbdb3")][i],4.)
-		words(["Guided loop","Other paths","Your route"][i],x+37,legend_y,16,CREAM)
+	for i in 4:
+		var x:=45.+i*151.
+		draw_line(Vector2(x,legend_y-6),Vector2(x+26,legend_y-6),[Color("ec7852"),CREAM,Color("86806f"),Color("3cbdb3")][i],4.)
+		words(["Guided loop","Other paths","Roads","Your route"][i],x+37,legend_y,16,CREAM)
 	words(v.park.park.to_upper(),687,63,17,GOLD)
 	words(v.park.trail,684,111,40,CREAM,true,0,503.)
 	button(CLOSE,"Back","B" if pad else "M")
@@ -508,10 +571,10 @@ func _map()->void:
 		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
 		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
 	var title:String=v.trail.ground.field.label_at(v.pin)
-	var info:="Click a path name or open ground to drop a pin."
+	var info:="Click a name or open ground to drop a pin."
 	if v.pin.is_finite():
 		info="%s    /    %d m away"%["Your pin" if title.is_empty() else title,roundi(p.distance_to(v.pin))]
-	elif pad:info="Move the cursor to a path name or open ground."
+	elif pad:info="Move the cursor to a name or open ground."
 	elif not _label(pointer).is_empty():info="Click to pin    /    Right-click to travel"
 	if v.time_left>0.:info=v.notice
 	words(info,688,499,18,GOLD,false,0,534.)
@@ -523,7 +586,7 @@ func _map()->void:
 	else:button(PREVIOUS,"Previous spot","L3" if pad else "U")
 	button(CLEAR,"Clear pin","X")
 	var instructions:=PackedStringArray([
-		"Click the loop to join it. Right-click open ground to go there.",
+		"Right-click a name or open ground to travel. Click the loop to join.",
 		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
 		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
 		"Shift   Faster       Space   Brake       N   Night       F   Weather       P   Photo"

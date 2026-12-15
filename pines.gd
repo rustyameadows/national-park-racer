@@ -26,6 +26,7 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	_material(grain)
 	var path:String=get_script().resource_path.get_base_dir().path_join("forest.dat")
 	var data:=FileAccess.get_file_as_bytes(path).to_float32_array()
+	if trail:data.append_array(FileAccess.get_file_as_bytes("res://explore/JOTR_scrub.dat").to_float32_array())
 	if data.is_empty() or data.size()%STRIDE!=0:
 		push_error("Missing or invalid Mojave forest.dat")
 		return

@@ -21,17 +21,12 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
 		if trail:
 			trail.restore(data,block_id)
-			if rows==cols:trail.ground.tile(data[Mesh.ARRAY_VERTEX],cols)
+			if rows==cols:
+				cols=roundi(sqrt(data[Mesh.ARRAY_VERTEX].size()))
+				rows=cols
+				trail.ground.tile(data[Mesh.ARRAY_VERTEX],cols)
 		block_id+=1
-		var key:=Vector2i(rows,cols)
-		if not index_cache.has(key):
-			var ids:=PackedInt32Array()
-			for r in rows-1:
-				for c in cols-1:
-					var j:=r*cols+c
-					ids.append_array(PackedInt32Array([j,j+1,j+cols,j+1,j+cols+1,j+cols]))
-			index_cache[key]=ids
-		data[Mesh.ARRAY_INDEX]=index_cache[key]
+		if data[Mesh.ARRAY_INDEX]==null:data[Mesh.ARRAY_INDEX]=indices(rows,cols)
 		var block:=MeshInstance3D.new()
 		var mesh:=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
@@ -40,3 +35,14 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		if rows>2 and rows<96:block.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(block)
 	file.close()
+
+func indices(rows:int,cols:int)->PackedInt32Array:
+	var key:=Vector2i(rows,cols)
+	if not index_cache.has(key):
+		var ids:=PackedInt32Array()
+		for r in rows-1:
+			for c in cols-1:
+				var j:=r*cols+c
+				ids.append_array(PackedInt32Array([j,j+1,j+cols,j+1,j+cols+1,j+cols]))
+		index_cache[key]=ids
+	return index_cache[key]

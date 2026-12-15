@@ -12,6 +12,7 @@ func build(_route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	var templates:Array[Mesh]=[]
 	for i in 21:templates.append(_template(i))
 	var data:=FileAccess.get_file_as_bytes("res://granite.dat").to_float32_array()
+	if trail:data.append_array(FileAccess.get_file_as_bytes("res://explore/JOTR_faces.dat").to_float32_array())
 	var boxes:Dictionary={}
 	for i in range(0,data.size(),16):
 		var r:=Vector3(data[i],data[i+4],data[i+8]).length()

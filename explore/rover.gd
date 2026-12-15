@@ -18,6 +18,7 @@ var brake:=.0
 var odometer:=.0
 var distance:=.0
 var surface:=0
+var street:=""
 var grade:=.0
 var hit:=.0
 var bump_side:=.0
@@ -81,12 +82,19 @@ func place(at:Vector2,facing:float,drive:bool)->void:
 	_refresh_surface()
 
 func _refresh_surface()->void:
-	# 0 native soil, 1 trail, 2 wood, 3 additional paved surface, 4 shallows.
+	# 0 native soil, 1 trail, 2 wood, 3 additional paved surface, 4 shallows, 5 road, 6 gravel.
 	var st:=ground.nearest(pos,false)
 	surface=0
 	if st.z<1.11 and ground.deck(st.w)>0.:surface=2
 	elif st.z<(.47 if ground.code=="JOTR" else .72 if ground.code=="OLYM" else 1.12):surface=1
 	if surface==0:surface=ground.field.material(pos)
+	street=""
+	if surface>=5:
+		var stretch:=ground.field.street_at(pos)
+		if stretch!=null:street=stretch.title
+	if surface>=2:
+		var span:=ground.field.crossings.over(pos)
+		if span:street=span.title
 
 func advance(dt:float,stick:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:=.0)->void:
 	residual+=clampf(dt,.0,.125)
@@ -124,6 +132,10 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		if surface==0:maxspeed*=.84
 		if surface==2:maxspeed*=.88
 		if surface==4:maxspeed*=.50
+		if surface==5:maxspeed*=1.20
+		if surface==6:
+			maxspeed*=1.05
+			grip*=.91
 		var desire:=move*(maxspeed if move>0. else 4.9)
 		var gap:=ground.gap(pos)
 		var future:=ground.gap(pos+velocity*.5)
@@ -200,7 +212,7 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 	previous_speed=speed
 	pitch=lerpf(pitch,acceleration*.0033,1.-exp(-H*9.))
 	bank=lerpf(bank,steer*speed*.006,1.-exp(-H*9.))
-	dusty=move_toward(dusty,.62 if surface==0 and absf(speed)>.65 and wet<.4 else .0,H*.24)
+	dusty=move_toward(dusty,.62 if (surface==0 or surface==6) and absf(speed)>.65 and wet<.4 else .0,H*.24)
 
 func _move(step:Vector2)->Vector2:
 	var r:=.374 if kart else .226

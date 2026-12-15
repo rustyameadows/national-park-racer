@@ -2,7 +2,7 @@
 
 The [National Park Service loop description](https://www.nps.gov/yose/planyourvisit/cooksmeadowtrail.htm) identifies Yosemite Falls, Half Dome, Glacier Point and Sentinel Rock as sights from this walk. All four are visible on the actual terrain from the trail cameras. The fifth view looks along the boardwalk. These are camera positions chosen for the game, without any claim that there are official overlooks or signs there.
 
-The 1,234 m core loop follows [25 NPS Public Trails records](../tour/routes/YOSE.json) in [this order](../tour/routes/YOSE.geojson). The official one-mile itinerary includes other walking. The guide omits the approach from Yosemite Village and the out-and-back walk onto Sentinel Bridge. The 1,280 m free-roam square also includes routes outside that guided loop. The Half Dome view is across the meadow.
+The 1,234 m core loop follows [25 NPS Public Trails records](../tour/routes/YOSE.json) in [this order](../tour/routes/YOSE.geojson). The official one-mile itinerary includes other walking. The guide omits the approach from Yosemite Village and the out-and-back walk onto Sentinel Bridge. The 2,048 m free-roam square also includes routes outside that guided loop. The Half Dome view is across the meadow.
 
 ## Bearings
 
@@ -28,3 +28,12 @@ The [USGS 3DEP elevation service](https://elevation.nationalmap.gov/arcgis/rest/
 Each new vertex carries sky and directional light exposure computed from that elevation grid. The distant trees move to the new ground triangles. The grass along the path uses red and near-infrared values from the [2 m USDA NAIP imagery export](../tour/terrain/YOSE/info.json). Greener areas support denser clumps. Individual blades, species, colours, water and trees are illustrative. Buildings, street infrastructure and individual plants have not been surveyed for this recreation.
 
 After rebuilding the regional and trail data, run `python3 geography/explore/yose_build.py` from the project root with NumPy, requests and libgdal. A directory argument selects a cache of the four source TIFFs named half, glacier, sentinel and falls. The generator checks pixel locations and hashes before writing `explore/yose.dat` and `explore/yose_grass.dat`. A changed source hash requires reviewing the USGS imagery revision before rebuilding. Game playback works offline.
+
+
+## Crossings in free roam
+
+The game bridges bare-earth depressions at these [road](YOSE-roadway.json) and [path](YOSE-connections.json) alignments. Approach heights use the 2 m DEM with a local elevation datum of 1,208 m. Spans extend to the banks that support each landing. Their horizontal alignments, sight lines and broad materials are grounded in archival sources. Dimensions, approach grades, pavement markings, rail profiles and deck details are approximations.
+
+* [Sentinel Bridge](https://www.nps.gov/places/000/sentinel-bridge.htm) follows Sentinel Drive features 37567779 and 37567780 over the Merced. The sidewalks correspond to 20751 on the west and 16489 on the east, with connections 21598 and 20024. The stone and concrete edges and dark railings refer to the 1993–94 replacement described in the [Yosemite Valley Cultural Landscape Report](https://npshistory.com/publications/yose/clr-valley-2.pdf#page=36). The map marker sits on the roadway. From the eastern sidewalk, turn east for the long view toward Half Dome.
+* The Northside Drive crossing on feature 37567763 has a stone-faced arch and low parapets, based on the [Yosemite Creek Bridge engineering record](https://pubs.nps.gov/eTIC/YOSE/YOSE_104_122243.pdf#page=2). Trail feature 20694 just upstream crosses the same channel separately. The [NPS replacement proposal](https://parkplanning.nps.gov/projectHome.cfm?ProjectID=20179) informs its wood deck and rails.
+* Feature 15346 crosses the Merced west of Sentinel. Features 16526 and 22143 cross low channels farther north. All three have wood in the trail inventory. Their timber decks follow those traces. These are distinct from the two boardwalk sections of the guided loop.

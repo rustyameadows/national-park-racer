@@ -111,7 +111,17 @@ void fragment() {
 
 	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
 	vec3 violet=vec3(.24,.227,.403);
-	if (footway!=0) base=hiking_surface(base,site_m.xz,grain,0.,0.);
+	if (footway!=0) {
+		// Pavement covers the stone relief. Keep the terrain grade, but
+		// soften the rock normal and the soil grain under the blacktop.
+		vec2 at=(p.xz-field_origin)/field_extent;
+		vec2 pavement=texture(field_way,at).rg;
+		float seal=smoothstep(.826,.86,pavement.g)*smoothstep(.1,.89,pavement.r);
+		if(any(lessThan(at,vec2(.0)))||any(greaterThan(at,vec2(1.)))) seal=0.;
+		carved=normalize(mix(carved,smooth_n,.88*seal));
+		NORMAL=normalize(mat3(VIEW_MATRIX)*carved);
+		base=hiking_surface(base,site_m.xz,grain,0.,0.);
+	}
 	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
 	vec4 skyfield=basin_sample(site_m.xz*units_per_meter);
 	ALBEDO*=.44+.56*skyfield.a;

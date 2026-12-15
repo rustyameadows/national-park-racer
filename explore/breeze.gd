@@ -75,7 +75,7 @@ func _drive(dt:float,r:Rover)->void:
 		rate=clampf(absf(r.speed)/13.5,.0,1.)
 		power=smoothstep(.0,.93,absf(r.speed))
 		pitch+=rate*.72+r.skid*.083+maxf(.0,r.pitch)*1.4
-		var rough:bool=r.surface==0 or r.surface==1 and _host.code!="YOSE"
+		var rough:bool=r.surface==0 or r.surface==6 or r.surface==1 and _host.code!="YOSE"
 		var wet:bool=_host.forecast._wet or r.surface==4
 		if _host.forecast._powder:snow=.071+.033*rate
 		elif wet:splash=.051+.069*rate

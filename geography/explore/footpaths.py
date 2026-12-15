@@ -5,7 +5,7 @@ import json, struct, sys, zlib
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
-from scipy.ndimage import map_coordinates, distance_transform_edt
+from scipy.ndimage import map_coordinates, distance_transform_edt, gaussian_filter1d
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
@@ -43,8 +43,20 @@ def blocks(code, grading=False):
 
 # Shared with field.py. Camera probes and driveable shoulders fit inside
 # the outermost full-resolution tiles, including north of the meadow.
-AREA = {'JOTR': (-480, -480, 960), 'OLYM': (-480, -480, 1216),
-        'YOSE': (-640, -800, 1280)}
+AREA = {'JOTR': (-480, -864, 1632), 'OLYM': (-832, -800, 1920),
+        'YOSE': (-1024, -1152, 2048)}
+
+
+def hidden_grid(cache):
+    # hidden.npy's pixels have centres at (574452.5, 3766148.5)
+    # and a 1 m step. Move the outside row/column to get a symmetric
+    # even-sized grid about (576500, 3764100) for all three samplers.
+    raw = np.load(cache/'hidden.npy', mmap_mode='r')
+    assert raw.shape == (4097,4097)
+    dem = raw[1:,:-1]
+    old = np.fromfile(root/'elevation.dat','<f4').reshape(1200,1200)
+    assert np.array_equal(dem[1448:2648,1448:2648], old)
+    return dem
 
 
 def mesh_normals(sample, points):
@@ -90,13 +102,109 @@ def seam_heights(code, sample, points, width):
     return rim, sample(a)+(sample(b)-sample(a))*(tail/day)
 
 
-def build(code):
+def mojave_tile(lo, n, color, sample, scale, spacing):
+    # The old distant race blocks have a 4 m pitch. Resolve the outer
+    # rock piles at 1 m, the broad sandy apron at 2 m. The short, vertical
+    # hems are separate geometry and never supply tire contact.
+    u = np.linspace(0,96,n)
+    p = np.stack(np.meshgrid(u,u),axis=-1).reshape(-1,2)
+    m = round(np.sqrt(len(color)))
+    at = p.T[::-1]*((m-1)/96.)
+    tint = np.stack([map_coordinates(c.reshape(m,m),at,order=1) for c in color.T],axis=1)
+    tint[:,3] = 1.
+    p += lo
+    h = sample(p)
+    rim, fixed = seam_heights('JOTR',sample,p,spacing)
+    h[rim] = fixed
+    return (struct.pack('<i',-n)+floats(np.c_[p[:,0],h,p[:,1]]*scale)
+            +floats(mesh_normals(sample,p))+floats(tint))
+
+
+def approaches(code, xy, bare):
+    """Fit the narrow travel surface to the local grade.
+
+    The terrain grid resolves banks, not a metre-wide trail cut into the
+    bank. Retain the horizontal survey line. Average elevations along a
+    short section of that same line, fading across the shoulder. Leave
+    the DEM elsewhere, including the foot of each bluff, unchanged.
+    """
+    def ease(value):
+        v = np.clip(value,0.,1.)
+        return v*v*(3.-2.*v)
+
+    def trace(which, road=False):
+        suffix = '-roadway.json' if road else '-connections.json'
+        features = json.loads((here/(code+suffix)).read_text())['features']
+        pts = next(f['lonlat'] for f in features if f['id']==which)
+        path = np.array([xy(pt) for pt in pts])
+        dist = np.r_[0.,np.linalg.norm(np.diff(path,axis=0),axis=1).cumsum()]
+        d = np.arange(0.,dist[-1]+.01,.1)
+        return np.stack([np.interp(d,dist,v) for v in path.T],axis=1), d
+
+    if code=='OLYM':
+        # Hall of Mosses climb from the far end of the Taft Creek
+        # footbridge. The last vertex joins the guided loop.
+        q,t = trace(2795731)
+        h = gaussian_filter1d(bare(q),37.,mode='nearest')
+        h = np.maximum.accumulate(h)
+        amp = ease((t-48.)/5.)*ease((t[-1]-t)/5.)
+        width = 1.48
+    elif code=='JOTR':
+        # On this short campground bend, a boulder beside the drive
+        # creates a 41% grade at the archived centerline. The downhill
+        # tyre line lies on the continuous road shelf in the 1 m grid.
+        q,t = trace(34073903,True)
+        down = np.gradient(q,axis=0)[:,::-1]*[1.,-1.]
+        down /= np.maximum(1.e-8,np.linalg.norm(down,axis=1,keepdims=True))
+        h = gaussian_filter1d(bare(q+down*2.3),23.,mode='nearest')
+        amp = ease((t-225.)/7.)*ease((255.-t)/7.)
+        width = 1.63
+    else:
+        # West paved path joining Sentinel Bridge. Sample its grade
+        # back from the last level roadside point to the sidewalk.
+        q,t = trace(21598)
+        xz = np.r_[q, q[-1:]+np.arange(.1,2.,.1)[:,None]*[.99,.12]]
+        h = np.interp(xz[:,0],[134.,141.],[bare(q)[0],1.42])
+        amp = ease((xz[:,0]-132.)/4.)
+        q = xz
+        width = 1.38
+    core = amp > 0.
+    q,h,amp = q[core],h[core],amp[core]
+    tree = cKDTree(q)
+    lo,hi = q.min(0)-width-1.4, q.max(0)+width+1.4
+
+    def affected(p):
+        near = ((p>=lo)&(p<=hi)).all(axis=1)
+        if code=='YOSE':
+            near |= (p[:,0]>=129.)&(p[:,0]<=154.)&(p[:,1]>=238.)&(p[:,1]<=247.)
+        return near
+
+    def sample(p):
+        heights = bare(p)
+        use = affected(p)
+        if use.any():
+            d,i = tree.query(p[use])
+            weight = ease((width+1.22-d)/1.57)*amp[i]
+            heights[use] += (h[i]-heights[use])*weight
+            if code=='YOSE':
+                # South landings for the two mapped Sentinel sidewalks.
+                # Both turn parallel to the road within a few metres.
+                x,z = p[use].T
+                side = np.minimum(np.abs(x-135.),np.abs(x-149.))
+                meet = ease((z-238.)/4.)*ease((247.-z)/2.)
+                landing = meet*ease((5.-side)/2.7)
+                heights[use] += np.maximum(0.,1.68-heights[use])*landing
+        return heights
+    return sample,affected
+
+
+def build(code, dem_cache=here.parent/'dem'):
     local = code == 'JOTR'
     if local:
         geom = here.parent/'hidden-valley.geojson'
         proj = Projection(26911)
         origin, scale, datum, res = [576500,3764100],1.62,1270,1
-        dem = np.fromfile(root/'elevation.dat','<f4').reshape(1200,1200)
+        dem = hidden_grid(dem_cache)
     else:
         geom = tour/'routes'/(code+'.geojson')
         m = json.loads((root/'atlas'/code/'profile.dat').read_text())
@@ -146,14 +254,23 @@ def build(code):
     tree = cKDTree(path)
     modified = 0
     x0,z0,side = AREA[code]
+    sample,affected = approaches(code,xy,sample)
     spacing = {}
+    detail = {}
+    if local:
+        gradient = np.hypot(*np.gradient(dem))
     for v,r,c in blocks(code):
         if r==2:continue
         q = np.rint(v[:,::2]/scale*2.)*.5
         lo,hi = q.min(0),q.max(0)
         if np.any(hi<[x0-14,z0-14]) or np.any(lo>[x0+side+14,z0+side+14]):continue
         step = (hi[0]-lo[0])/(c-(1 if local else 3))
-        step = step if local else min(step,2.)
+        if local and step>1.:
+            x,y = (lo+2048).astype(int)
+            rough = (gradient[y:y+96,x:x+96]>.57).sum()
+            step = min(step,1. if rough>180 else 2.)
+            detail[tuple(lo)] = int(96/step)+1
+        if not local:step = min(step,2.)
         # All grid boundaries lie on integer metres. The half-metre
         # Mojave vertices share their integer bin with the previous post.
         for a,b in q[((q==lo)|(q==hi)).any(axis=1)]:
@@ -171,11 +288,15 @@ def build(code):
         lo,hi = q.min(0),q.max(0)
         near = np.all(hi>=[x0-14,z0-14]) and np.all(lo<=[x0+side+14,z0+side+14])
         if not near and not cut.any() and abs(p.mean(0)).max() > width/2+100: continue
+        if local and near and rows>2 and detail.get(tuple(lo),0)>cols:
+            buf += struct.pack('<I',i)+mojave_tile(lo,detail[tuple(lo)],color,sample,scale,spacing)
+            continue
         if not local and near and hi[0]-lo[0]>64.:
             buf += struct.pack('<I',i)+atlas_tile(lo,hi[0]-lo[0],color,sample,scale)
             continue
         nearest = tree.query(p,distance_upper_bound=5.6)[0]
-        use_mask = (nearest<5.5) | cut
+        bed = affected(p)
+        use_mask = (nearest<5.5) | cut | bed
         if near:
             rim, fixed = seam_heights(code,sample,q,spacing)
             use_mask[rim] = True
@@ -184,7 +305,7 @@ def build(code):
         pt = p[use]
         a = np.clip((5.5-nearest[use])/2,0,1)
         a *= a*(3-2*a)
-        a[cut[use]] = 1.
+        a[(cut|bed)[use]] = 1.
         dy = np.zeros(len(p))
         if local and rows==2:
             dy[cols:]=(v[cols:,1]-v[:cols,1])/scale
@@ -207,4 +328,5 @@ def build(code):
     print(code,length,'m',len(s),'samples',modified,'vertices',wood,out.stat().st_size,flush=True)
 
 if __name__=='__main__':
-    for park in ['JOTR','OLYM','YOSE']:build(park)
+    cache = Path(sys.argv[1]) if len(sys.argv)>1 else here.parent/'dem'
+    for park in AREA:build(park,cache)

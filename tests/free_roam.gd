@@ -74,6 +74,50 @@ func terrain()->void:
 		check(r.surface==2,"wood under the tires")
 	check(g.missing==0,"surface coverage")
 
+func access()->void:
+	var expected:int={"JOTR":1632,"OLYM":1920,"YOSE":2048}[code]
+	check(g.bounds.size==Vector2.ONE*expected,"expanded map")
+	# Sample each unique roadway segment on the same tile data used by
+	# the body. Reject inferred trees, deep water and steep steps on it.
+	var tested:={}
+	var n:=0
+	for cell:Array in g.field.streets.values():
+		for span in cell:
+			if tested.has(span):continue
+			tested[span]=true
+			var count:=ceili(span.a.distance_to(span.b))
+			for i in count:
+				var p:Vector2=span.a.lerp(span.b,(i+.5)/count)
+				if g.gap(p)<1.1:continue
+				var surface:=g.field.material(p)
+				# A fork at the end of Sentinel overlaps its paved apron.
+				check((surface>=5 or (surface==3 and g.field.crossings.over(p)!=null)) and g.safe(p,.38),"roadway clear at "+str(p))
+				n+=1
+	check(n>3000,"mapped road samples")
+	print("ACCESS ",code," · ",n," road samples · ",g.field.labels.size()," named destinations")
+	var expected_spans:int={"JOTR":0,"OLYM":1,"YOSE":6}[code]
+	check(g.field.crossings.spans.size()==expected_spans,"survey crossings")
+	for span in g.field.crossings.spans:
+		var mid:=span.a.lerp(span.b,.5)
+		check(g.height(mid)>g.bare(mid)+.45 and g.safe(mid),"solid span "+span.title)
+		for sign_:float in [-1.,1.]:
+			var margin:=.3 if span.title=="Taft Creek" else 2.66
+			var start:=span.a if sign_>0. else span.b
+			var end:=span.b if sign_>0. else span.a
+			var r:=Rover.new(g)
+			r.place(start-span.axis*margin*sign_,Rover.angle(span.axis*sign_),true)
+			var jump:=.0
+			for i in 740:
+				var y:=g.height(r.pos)
+				r.advance(H,Vector2.DOWN,false,false,r.heading)
+				jump=maxf(jump,absf(g.height(r.pos)-y))
+				if (r.pos-end).dot(span.axis)*sign_>margin:break
+			check((r.pos-end).dot(span.axis)*sign_>=margin,"drive through "+span.title)
+			check(jump<.115,"continuous deck "+span.title)
+		var probe:=span.xyz(-span.half+.156,0.,span.length*.5)
+		var close:=Vector2(probe.x,probe.z)
+		check(g.contact(close,.39,probe.y+.15).distance_to(close)>.31,"solid railing "+span.title)
+
 func drive()->void:
 	var start:=v.here()
 	var h:=v.rover.heading
@@ -168,6 +212,10 @@ func navigation()->void:
 	button(JOY_BUTTON_START)
 	var ui=v.ui
 	check(v.mode_map and v.pad_ui,"open map by gamepad")
+	for i in ui.pins.size():
+		var at:Vector2=ui.pins[i]
+		check(ui._which(at)==i and at.distance_to(ui._map_point(v.here()))>=37.9,"lookout visible")
+		for j in i:check(at.distance_to(ui.pins[j])>=37.9,"separate nearby stops")
 	ui.map_stick(.1,Vector2(.42,.21))
 	check(ui.pad_target and ui.ATLAS.has_point(ui.pointer),"stick cursor")
 	button(JOY_BUTTON_DPAD_UP)
@@ -296,6 +344,7 @@ func run():
 		g=v.trail.ground
 		check(v.host.code==id and v.roaming and not v.running and v.has_kart and v.miniature.visible,"desk to free drive")
 		terrain()
+		access()
 		drive()
 		cameras()
 		navigation()

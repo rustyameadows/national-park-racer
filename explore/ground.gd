@@ -144,6 +144,9 @@ func deck(s:float)->float:
 
 func height(p:Vector2)->float:
 	var h:=bare(p)
+	if not field.crossings.spans.is_empty():
+		var surface:=field.crossings.over(p)
+		if surface:h=maxf(h,surface.floor_at(p))
 	if not boards.is_empty() and has_deck.has(Vector2i((p/CELL).floor())):
 		var t:=nearest(p,false)
 		if t.z<1.112:
@@ -160,6 +163,8 @@ func support(p:Vector2)->float:
 	# Ignore the centimetres of artificial plank height for side slopes.
 	var x:=Vector2(.43,0.)
 	var z:=Vector2(0.,.43)
+	if not field.crossings.spans.is_empty() and field.crossings.over(p):
+		return normal(p,.43).y
 	var a:=bare(p-x)-bare(p+x)
 	var b:=bare(p-z)-bare(p+z)
 	return .86/sqrt(.86*.86+a*a+b*b)
@@ -243,15 +248,28 @@ func fit_granite(b:PackedFloat32Array,route:RefCounted)->int:
 		var w:=Vector3(b[i],b[i+4],b[i+8]).length()/m
 		var h:=Vector3(b[i+1],b[i+5],b[i+9]).length()/m
 		var r:=maxf(maxf(w,h),Vector3(b[i+2],b[i+6],b[i+10]).length()/m)
+		var at:=Vector2(x,z)
+		# The race sampler is only cached for the central 1.2 km.
+		var outer:=bounds.has_point(at) and (absf(x)>490. or absf(z)>490.)
+		if outer:
+			b[i+7]=(bare(at)-h*.52)*m
 		if r>.37:
 			if x>-78. and x< -62. and z> -146. and z< -129. and r>1.9:continue
 			var e:=576500.+x
 			var n:=3764100.-z
-			var y:float=route.height(e,n)
+			var y:float=bare(at)+1270. if outer else route.height(e,n)
 			var f:=minf(3.,r)
-			var rim:float=(route.height(e+f,n)+route.height(e-f,n)+route.height(e,n+f)+route.height(e,n-f))*.25
+			var rim:float
+			var slope:float
+			if outer:
+				var a:=Vector2(f,0.)
+				var c:=Vector2(0.,f)
+				rim=1270.+(bare(at+a)+bare(at-a)+bare(at+c)+bare(at-c))*.25
+				slope=absf(bare(at+Vector2.RIGHT)-bare(at-Vector2.RIGHT))+absf(bare(at+Vector2.DOWN)-bare(at-Vector2.DOWN))
+			else:
+				rim=(route.height(e+f,n)+route.height(e-f,n)+route.height(e,n+f)+route.height(e,n-f))*.25
+				slope=absf(route.height(e+1.,n)-route.height(e-1.,n))+absf(route.height(e,n+1.)-route.height(e,n-1.))
 			var cap:=clampf(.57+(y-rim)*.64,.42,1.58)
-			var slope:=absf(route.height(e+1.,n)-route.height(e-1.,n))+absf(route.height(e,n+1.)-route.height(e,n-1.))
 			var shrink:=minf(1.,cap/r)*(1.-smoothstep(2.4,5.6,slope))
 			if shrink<.08:continue
 			if shrink<1.:

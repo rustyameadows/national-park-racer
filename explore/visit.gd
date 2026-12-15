@@ -88,6 +88,7 @@ func start(stage:Node3D)->void:
 		var deck:=preload("boardwalk.gd").new()
 		host.world.add_child(deck)
 		deck.build(trail)
+	trail.ground.field.crossings.build(host.world,trail.ground)
 	park=Trip.STOPS[Trip.index(host.code)]
 	visited=get_tree().get_meta("seen_"+host.code,0)
 	add_child(sound)
@@ -408,6 +409,13 @@ func travel_to(p:Vector2)->bool:
 		return false
 	var h:=Rover.angle(Rover.flat(-camera.basis.z))
 	if pin.is_finite() and pin.distance_to(choose)>3.:h=Rover.angle(pin-choose)
+	elif g.field.material(choose)>=5:
+		# Start looking down the road. Steering remains completely free.
+		var road:=g.field.street_at(choose)
+		if road:
+			var tangent:=(road.b-road.a).normalized()
+			if g.gap(choose+tangent*120.)<g.gap(choose-tangent*120.):tangent=-tangent
+			h=Rover.angle(tangent)
 	_remember()
 	_set_map(false)
 	path_to_here.clear()

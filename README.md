@@ -71,19 +71,21 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 | Postcard, hide or show the overlay | P, H | X for postcard |
 | Return to desk | Esc or B, Backspace from map | B in a visit, Back anywhere |
 
-**Finding your way.** The map faces north. Scroll to zoom and drag to pan. Click open ground or a path label to pin a destination. The arrow points straight toward it. You choose how to get around rocks, trees and water. A teal line traces your recent route. Click a numbered view to go there, click the red line to join the loop or right-click on suitable terrain to travel. On a gamepad, move the cursor with the left stick. A pins a point or opens a view, RT travels, X clears a pin and B closes the map. U returns to where you were before a jump or guide handoff.
+**Three drives to try.** Start in Joshua Tree and bear right immediately to take the approach out of Hidden Valley. The day-use roads lead to Park Boulevard. In Olympic, cross the timber bridge on the Hall of Mosses approach, or visit Spruce Nature Trail by the river. In Yosemite, follow Sentinel Drive onto the bridge, stop and look east across the Merced. Use the names on the map to start closer to any of these places.
 
-**On the ground.** Dirt, paving, wood and shallow water feel different. Deep water, abrupt slopes and solid objects interrupt movement. Turn while applying throttle or back up to get clear. The kart needs flatter ground and more room than the walker. The display warns you near each map edge. You stay in control until you request the guide or use a jump.
+**Finding your way.** The map faces north. Scroll to zoom and drag to pan. Click open ground or a name to pin a destination. The arrow points straight toward it. You choose how to get around rocks, trees and water. A teal line traces your recent route. Click a numbered view to go there, click the red line to join the loop or right-click a name or suitable terrain to travel. On a gamepad, move the cursor with the left stick. A pins a point or opens a view, RT travels, X clears a pin and B closes the map. U returns to where you were before a jump or guide handoff.
+
+**On the ground.** Dirt, gravel, asphalt, wood and shallow water feel different. The kart can gather more speed on the roads. Deep water, abrupt slopes and solid objects interrupt movement. Turn while applying throttle or back up to get clear. The kart needs flatter ground and more room than the walker. The display warns you near each map edge. You stay in control until you request the guide or use a jump.
 
 **Guided visits.** The guide follows the mapped loop and pauses at five views. Movement takes over at the current spot, including the side view in Maple Grove. A visited view stays marked for this game session. P saves a clean postcard locally. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
 
 | Park | Area in the demo | Guided loop | Lookouts |
 | --- | --- | --- | --- |
-| Joshua Tree | [Hidden Valley](geography/explore/jotr.md) · 960 × 960 m | 1.37 km | Hidden Valley, Great Burrito, Joshua trees, Thin Wall, The Sentinel |
-| Olympic | [Hoh Rain Forest](geography/explore/olym.md) · 1,216 × 1,216 m | 1.11 km | Sword fern, Maple Grove, mossy arch, canopy, nurse logs |
-| Yosemite | [Cook’s Meadow](geography/explore/yose.md) · 1,280 × 1,280 m | 1.23 km | Half Dome, Yosemite Falls, Glacier Point, boardwalk, Sentinel Rock |
+| Joshua Tree | [Hidden Valley](geography/explore/jotr.md) · 1,632 × 1,632 m | 1.37 km | Hidden Valley, Great Burrito, Joshua trees, Thin Wall, The Sentinel |
+| Olympic | [Hoh Rain Forest](geography/explore/olym.md) · 1,920 × 1,920 m | 1.11 km | Sword fern, Maple Grove, mossy arch, canopy, nurse logs |
+| Yosemite | [Cook’s Meadow](geography/explore/yose.md) · 2,048 × 2,048 m | 1.23 km | Half Dome, Yosemite Falls, Glacier Point, boardwalk, Sentinel Rock |
 
-These are bounded game reconstructions. The [maps and terrain](geography/explore/README.md) use federal trail and elevation data. The displayed position is simulated. PARKBOUND uses no device location. Fantasy kart access, game routes and water conditions do not indicate actual access or safe passage. Use official park information for a real visit.
+The three demo maps cover about 10.54 km² in total, including cliffs and water. They are bounded game reconstructions. The [maps and terrain](geography/explore/README.md) use federal trail and elevation data. The displayed position is simulated. PARKBOUND uses no device location. Fantasy kart access, game routes and water conditions do not indicate actual access or safe passage. Use official park information for a real visit.
 
 ## Racing lines and contact
 

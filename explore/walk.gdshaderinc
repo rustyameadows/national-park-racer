@@ -10,6 +10,7 @@ float water_coverage(vec2 xz){
 	if(any(lessThan(at,vec2(.0)))||any(greaterThan(at,vec2(1.)))) return 0.;
 	return texture(field_water,at).r;
 }
+uniform sampler2D field_lines:repeat_disable,filter_linear;
 uniform float trail_width=1.;
 uniform sampler2D trail_distance:repeat_disable,filter_linear_mipmap_anisotropic;
 vec3 hiking_surface(vec3 earth,vec2 xz,sampler2D grit_map,float damp,float snowpack){
@@ -34,8 +35,28 @@ vec3 hiking_surface(vec3 earth,vec2 xz,sampler2D grit_map,float damp,float snowp
 	vec3 lay=footway==1?vec3(.40,.21,.091):vec3(.22,.147,.087);
 	if(path.y>.63) lay=vec3(.128,.129,.135);
 	else if(path.y>.38) lay=vec3(.31,.18,.093);
-	lay*=sand*(1.-damp*.32);
+	float kind=path.g*255.;
+	float coverage=smoothstep(.1,.9,path.x+(grit-.51)*.19)*.91;
+	// Physical signed distance to a main road. Fade narrow lines into
+	// the road at grazing angles rather than aliasing at driving speed.
+	float gap=abs((texture(field_lines,at).r*255.-128.)/16.);
+	float aa=max(.013,.54*fwidth(gap));
+	if(kind>200.) {
+		float aggregate=.77+broad*.15+fleck*.17+(grit-.5)*.26;
+		vec3 asphalt=footway==1?vec3(.105,.091,.089):vec3(.086,.091,.099);
+		lay=asphalt*aggregate;
+		if(kind<216.) lay=mix(vec3(.33,.202,.099),vec3(.48,.32,.19),grit)*(.69+.57*fleck);
+		if(kind>242.) {
+			float yellow=(1.-smoothstep(.045-aa,.061+aa,abs(gap-.137)))*float(footway!=3);
+			float white=1.-smoothstep(.045-aa,.06+aa,abs(gap-3.44));
+			float wear=(.27+.61*fleck+.12*grit)*(1.-smoothstep(.04,.44,aa));
+			lay=mix(lay,vec3(.83,.476,.075),yellow*wear);
+			lay=mix(lay,vec3(.757,.734,.678),white*wear);
+		}
+		coverage=smoothstep(.08,.96,path.x+(grit-.51)*.23);
+	} else lay*=sand;
+	lay*=1.-damp*.32;
 	lay=mix(lay,vec3(.78,.86,.93),.72*snowpack);
-	earth=mix(earth,lay,smoothstep(.1,.9,path.x+(grit-.51)*.19)*.91);
+	earth=mix(earth,lay,coverage);
 	return mix(earth,stone,strength*(footway==3?.97:footway==1?.90:.78));
 }

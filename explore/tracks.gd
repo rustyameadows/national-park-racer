@@ -185,6 +185,7 @@ func present(t:float,active:bool,eye:Camera3D)->void:
 	earlier=t
 	var loose:=.0
 	if r.surface==0:loose=1. if host.code=="JOTR" else .67
+	elif r.surface==6:loose=.66
 	elif r.surface==1 and host.code!="YOSE":loose=.81
 	elapsed+=dt
 	while elapsed>=STEP-1.e-8:
