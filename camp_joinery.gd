@@ -1,0 +1,197 @@
+extends RefCounted
+## Small-scale joinery for the travel karts. Distances here are measured in
+## the sprung body frame. The nose points toward -Z. Wheels stay independent.
+const Cast := preload("res://trail_racers.gd")
+const ENAMEL := 0
+const HIDE := 1
+const METAL := 2
+const TWILL := 3
+const GLASS := 6
+const BULB := 8
+const TIMBER := 10
+const GOLD := "d59949"
+const HONEY := "eba658"
+const BRASS := "b67b42"
+const IVORY := "ffe4af"
+const LINEN := "ede0b9"
+const OAK := "a7613c"
+const HICKORY := "70412b"
+const BELT := "87422a"
+const RUSSET := "ba6139"
+const COPPER := "ba6740"
+const INK := "2a2023"
+const IRON := "57433a"
+const ALUMINUM := "c5b7a3"
+const PINE := "31504b"
+const CHILI := "bc3c24"
+const X := Vector3.RIGHT
+const Y := Vector3.UP
+const Z := Vector3.BACK
+const FRONT := Basis(Vector3.LEFT,Vector3.UP,Vector3.FORWARD)
+const TOP := Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP)
+const STARBOARD := Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT)
+const PORT := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
+const SIDES := [-1.,1.]
+var c:Node3D
+var id:int
+var close:bool
+
+func _init(car:Node3D,number:int)->void:
+	c=car
+	id=number
+	close=not c._distant
+
+func _grain(col:String,amount:float)->String:
+	return (Color(col)*amount).to_html(false)
+
+func _rod(a:Vector3,b:Vector3,r:float,col:=BRASS,m:=METAL,tip:=-1.)->void:
+	c._tube(a,b,r,col,m,tip)
+
+func _peg(p:Vector3,axis:Vector3,r:float,len:float,col:=GOLD,m:=METAL)->void:
+	c._tube(p-axis*.003,p+axis*len,r,col,m)
+
+func _ball(p:Vector3,r:Vector3,col:String,m:=METAL,b:=Basis.IDENTITY)->void:
+	c._ball(p,r,col,m,b)
+
+func _dot(p:Vector3,r:float,col:=BRASS,m:=METAL)->void:
+	c._ball(p,Vector3.ONE*r,col,m)
+
+func _hoop(p:Vector3,b:Basis,r:float,size:float,col:String,m:=METAL)->void:
+	# The local Z basis points out of the ring.
+	var n:=12 if not close else clampi(roundi(200.*r),16,36)
+	c._grid(n,6 if close else 4,func(u:float,v:float):
+		var d:=b.x*cos(u*TAU)+b.y*sin(u*TAU)
+		return p+d*(r+size*cos(v*TAU))+b.z*size*sin(v*TAU),col,m)
+
+func _box(p:Vector3,h:Vector3,col:String,m:=ENAMEL,rad:=.014,b:=Basis.IDENTITY)->void:
+	# A rolled lip of constant thickness around every edge. Each face includes
+	# a flat center so long slats and instrument cases retain a planar reflection.
+	var r:=minf(rad,.93*minf(h.x,minf(h.y,h.z)))
+	if not close and r<.018:r=0.
+	var steps:=3 if r>0. else 1
+	var inner:=h-Vector3.ONE*r
+	for axis in 3:
+		for s:float in SIDES:
+			var a:=(axis+1)%3
+			var d:=(axis+2)%3
+			c._grid(steps,steps,func(u:float,v:float):
+				var pt:=Vector3.ZERO
+				pt[axis]=h[axis]*s
+				pt[a]=s*(1. if u>.5 else -1.)*(h[a] if u==0. or u==1. else inner[a])
+				pt[d]=(1. if v>.5 else -1.)*(h[d] if v==0. or v==1. else inner[d])
+				if r>0.:
+					var q:=pt.clamp(-inner,inner)
+					pt=q+(pt-q).normalized()*r
+				return p+b*pt,col,m,false)
+
+func _beam(a:Vector3,b:Vector3,w:float,d:float,col:String,m:=TIMBER,up:=Vector3.UP)->void:
+	var z:=(b-a).normalized()
+	var x:=up.cross(z).normalized()
+	if x.is_zero_approx():x=X
+	_box((a+b)*.5,Vector3(w,d,a.distance_to(b)*.5),col,m,.009,Basis(x,z.cross(x),z))
+
+func _wire(path:PackedVector3Array,r:float,col:String,m:=METAL,ref:=Z)->void:
+	# Parallel curve normals in the drawing plane avoid flared cable elbows.
+	var a:=PackedVector3Array()
+	var b:=PackedVector3Array()
+	for i in path.size():
+		var axis:=(path[mini(path.size()-1,i+1)]-path[maxi(0,i-1)]).normalized()
+		var s:=ref.cross(axis).normalized()
+		if s.is_zero_approx():s=(Y if absf(axis.y)<.9 else X).cross(axis).normalized()
+		a.append(s)
+		b.append(axis.cross(s))
+	c._grid(7 if close else 4,path.size()-1,func(u:float,v:float):
+		var i:=roundi(v*(path.size()-1))
+		return path[i]+(a[i]*cos(TAU*u)+b[i]*sin(TAU*u))*r,col,m)
+
+func _loop(p:Vector3,b:Basis,half:Vector2,r:float,col:String,m:=METAL)->void:
+	var pts:=PackedVector3Array()
+	for j in 5:
+		var sign_x:=1. if j%4 in [0,3] else -1.
+		var sign_y:=1. if j%4 in [0,1] else -1.
+		var center:=p+b.x*(half.x-2.*r)*sign_x+b.y*(half.y-2.*r)*sign_y
+		for k in (1 if j==4 else 4):
+			var a:=PI*.5*(j+k/3.)
+			pts.append(center+2.*r*(cos(a)*b.x+sin(a)*b.y))
+	_wire(pts,r,col,m,b.z)
+
+func _seam(start:Vector3,end:Vector3,col:=LINEN,r:=.0022,pitch:=.024)->void:
+	if not close:return
+	var n:=maxi(1,int(start.distance_to(end)/pitch))
+	for i in n:
+		_rod(start.lerp(end,(i+.13)/n),start.lerp(end,(i+.69)/n),r,col,TWILL)
+
+func _buckle(p:Vector3,w:=.032,b:=Basis.IDENTITY,col:=GOLD)->void:
+	if close:
+		_loop(p,b,Vector2(w*1.14,w*.9),w*.185,col)
+		_rod(p-b.x*w,p+b.x*w,w*.144,col)
+		_rod(p,p+b.y*.85*w+b.z*w*.15,w*.111,col)
+	else:
+		_box(p,Vector3(w*1.2,w,.009),col,METAL,.007,b)
+		_box(p+b.z*.008,Vector3(w*.78,w*.5,.005),BELT,HIDE,.004,b)
+
+func _headlight(p:Vector3,r:float,axis:=FRONT,metal:=BRASS)->void:
+	var d:=axis.z
+	_ball(p-d*.24*r,Vector3(.965,.965,.95)*r,metal,METAL,axis)
+	_rod(p,p+d*r*.41,r,metal,METAL,r*.926)
+	_peg(p+d*r*.4,d,r*.811,.006,"ffde7c",BULB)
+	if close:
+		_hoop(p+d*r*.44,axis,.863*r,.085*r,"edbf83")
+		for j in range(-4,5):
+			var x:=.154*j
+			var q:=p+d*(.41+.18*sqrt(1.-x*x))*r+axis.x*r*x
+			var span:=axis.y*(sqrt(.59-x*x)*r)
+			_rod(q-span,q+span,.0025,"ffdf95",METAL)
+		_ball(p+d*.413*r,Vector3(.807,.807,.24)*r,"ffe1a2",GLASS,axis)
+
+func _rear_lamp(p:Vector3,r:=.054)->void:
+	_peg(p,Z,r,.034,BRASS)
+	_peg(p+Z*.031,Z,r*.866,.016,"9f2714",BULB)
+	_ball(p+Z*.047,Vector3(.7,.7,.22)*r,"f83c16",BULB)
+	if close:_hoop(p+Z*.045,Basis.IDENTITY,r*.79,.0047,"71312c")
+
+# Mounting points for sewn-on patches, painted roundels and license numerals.
+func _mountain(p:Vector3,w:float,b:Basis)->void:
+	_box(p,Vector3(w,.71*w,.004),IVORY,HIDE,.002,b)
+	var a:=p+b.z*.005
+	_box(a,Vector3(.865*w,.575*w,.002),"78a6ab",ENAMEL,.001,b)
+	_peg(a+b.x*.43*w+b.y*.27*w,b.z,.136*w,.003,"ffc253",ENAMEL)
+	for j in 2:
+		var foot:=a+b.z*(.004+j*.002)-b.y*.58*w
+		var tip:=foot+b.x*((.61*j-.21)*w)+b.y*w*(.96-.31*j)
+		var x:=b.x*w*.872
+		c._grid(1,1,func(u,v):
+			return (foot+x*float(2.*u-1.)).lerp(tip,v*.998),"335345" if j==0 else "5c8647",ENAMEL,false)
+
+func _digit(p:Vector3,b:Basis,value:int,unit:float,col:String)->void:
+	# Painted numerals use one connected stroke to avoid beveled overlap.
+	var strokes:=[
+		[0,5,2,4,2.5,2,2.5,-2,2,-4,0,-5,-2,-4,-2.5,-2,-2.5,2,-2,4,0,5,2,4],
+		[-2,3,0,5,0,-5],
+		[-2.5,2.5,-2,4,0,5,2,4.5,2.5,3,2.25,1.6,-2.5,-4.25,-2.5,-5,2.9,-5],
+		[-2.5,4,0,5,2,4.5,2.6,3,2.3,1.5,.6,0,-.7,0,.7,0,2.3,-1,2.6,-3,1.8,-4.5,0,-5,-2.6,-4],
+		[1.4,-5,1.4,5,-2.8,-1,-2.8,-1.5,3.4,-1.5],
+		[2.6,5,-2,5,-2,.3,0,1,2,.4,2.6,-1.6,2.4,-3.6,1,-5,-1,-5,-2.6,-4],
+		[2.4,4.5,1,5,-1,4.7,-2.3,2.6,-2.5,0,-2.5,-3,-1.6,-4.6,0,-5,1.9,-4.4,2.6,-2.4,2,.2,.25,.9,-2.5,-.4],
+		[-3,5,2.4,5,-1.4,-5],
+		[0,0,-2,1,-2.6,3,-1.8,4.7,0,5,1.8,4.7,2.6,3,2,1,0,0,-2,-1,-2.6,-3,-1.8,-4.7,0,-5,1.8,-4.7,2.6,-3,2,-1,0,0],
+		[-2.4,-4.5,-1,-5,1,-4.7,2.3,-2.6,2.5,0,2.5,3,1.6,4.6,0,5,-1.9,4.4,-2.6,2.4,-2,-.2,-.25,-.9,2.5,.4]]
+	var stroke:Array=strokes[value]
+	var count:=int(stroke.size()/2)
+	for i in range(1,count):
+		var x0:=Vector2(stroke[2*i-2],stroke[2*i-1])
+		var x1:=Vector2(stroke[2*i],stroke[2*i+1])
+		var dir:=(x1-x0).normalized()
+		var approx:=Vector2(dir.y,-dir.x)
+		c._grid(1,1,func(u:float,v:float):
+			var q:=x0.lerp(x1,v)+approx*(u-.5)*1.8+dir*(v-.5)*.91
+			return p+unit*(b.x*(q.x+.102*q.y)+b.y*q.y)+.00008*i*b.z,col,HIDE,false)
+
+func _plate(p:Vector3,num:String,b:=Basis.IDENTITY)->void:
+	var w:=.124 if num.length()>1 else .095
+	_box(p,Vector3(w,.083,.019),IRON,METAL,.013,b)
+	_box(p+.018*b.z,Vector3(w-.008,.075,.007),IVORY,ENAMEL,.006,b)
+	for s:float in SIDES:
+		_peg(p+b.x*(w-.025)*s+b.z*.024,b.z,.007,.004,BRASS)
+	for i in num.length():
+		_digit(p+b.z*.026+b.x*(i-(num.length()-1)*.5)*.072,b,int(num[i]),.0097,INK)

@@ -15,7 +15,9 @@ const DARK := "252531"
 
 const RUBBER:=7
 const BRAKE_GLASS:=8
-const FINISHES:=10
+const FINISHES:=12
+const Camp:=preload("camp_karts.gd")
+var _camp:Camp
 const GRIP:=Vector3(0,.246,-.511)
 const DRIVER_SEAT:=Vector3(0,.611,.10)
 const STEERING_AXIS:=Vector3(0,.5553,.8317)
@@ -142,14 +144,14 @@ vec3 tail_curve(float s){
 	float wind=.17+.83*stream;
 	float curl=sin(wave+.94)+.24*sin(wave*1.83-.76);
 	float billow=cos(wave-.27)+.23*sin(wave*2.1+.53);
-	vec3 q=vec3(-.163,.410,.184);
-	q.x+=s*(-.44-.215*stream-.118*turn+shorter*.092+.046*curl*wind);
+	vec3 q=vec3(-.202,.410,.114);
+	q.x+=s*(-.56-.174*stream-.118*turn+shorter*.092+.046*curl*wind);
 	q.y+=s*(.163-.355*(1.-stream)-shorter*(.123+.058*stream)+.095*lift);
 	q.y+=s*.082*billow*wind+.024*wind*sin(4.5*s);
 	// The two buggies carry a crossbar behind the seat. Lift both tails
 	// over it while the knot stays fixed. At speed, airflow adds its own lift.
 	q.y+=scarf_rise*s*(2.-s)*(1.-.38*stream);
-	q.z+=s*(.546+.199*stream-shorter*.12+.038*wind*sin(wave+.87));
+	q.z+=s*(.49+.165*stream-shorter*.12+.038*wind*sin(wave+.87));
 	return q;
 }
 
@@ -358,10 +360,25 @@ void fragment(){
 			float chisel=sin((pos.x+pos.z*.78)*212.+broad*16.+mid*2.);
 			c*=1.008+.039*chisel*detail+.086*(mid-.5)+(.067-.134*grooves)*detail;
 			// Soft carved fur catches a narrow halo under low backlighting.
-			RIM=.196;
+			RIM=.28;
 			RIM_TINT=.84;
 			height=detail*(.00026*chisel-.00115*grooves);
 			rough=.731;
+		} else if(surface==10 || surface==11) {
+			// Sawing the same stock across the grain reveals concentric rings.
+			vec3 plank=surface==10?pos:pos.zyx;
+			float saw=surface==10?abs(nrm.z):abs(nrm.x);
+			vec2 aspen=plank.xy+vec2(.013*sin(plank.z*5.2),.008*cos(plank.z*8.2));
+			float knot=length((aspen+vec2(.336,.201))*vec2(1.,1.43));
+			float fibers=noise3(plank*vec3(48.,110.,3.8));
+			float arc=knot*187.+3.2*broad+1.32*fibers+.22*sin(plank.z*13.);
+			float cut=sin(arc)+.32*sin(arc*2.1);
+			float hairline=sin(arc*3.7+mid);
+			c*=1.+(.092*cut+.052*hairline*tooth+.16*(fibers-.5))*detail;
+			c*=1.+.15*(broad-.5)-.109*saw;
+			height=.00038*cut*detail+.00022*hairline*tooth+.00061*fibers*detail;
+			rough=.548+.096*mid+.06*saw-.19*damp;
+			glint=.39;
 		} else if(surface==9) {
 			// Sclera, iris ridges, pupil and pin lights are separate shapes.
 			c=paint;
@@ -382,7 +399,7 @@ void fragment(){
 	if(surface!=9 && surface!=6 && surface!=8 && near_material>.001){
 		vec4 grain=vec4(.5);
 		if(surface==5 || surface==1 || surface==7){
-			vec3 coord=pos*(surface==5?vec3(3.5,2.15,3.5):vec3(3.62));
+			vec3 coord=pos*(surface==5?vec3(2.92,1.83,2.92):vec3(3.62));
 			grain=weave(nap,coord,nrm);
 		} else if(surface==4){
 			grain=texture(loom,vec2(pos.y+pos.x*.28,pos.z*.74)*2.34);
@@ -397,9 +414,9 @@ void fragment(){
 			height+=relief*.00195;
 		} else if(surface==5) {
 			relief=grain.r;
-			height+=relief*.00265;
+			height+=relief*.0032;
 			rough=.77-.18*relief;
-			RIM=.29;
+			RIM=.37;
 		} else if(surface==3 || surface==4) {
 			relief=(surface==4?grain.r:grain.g)*1.29;
 			height+=relief*(surface==4?.0031:.0015);
@@ -430,7 +447,7 @@ void fragment(){
 		vec3 plane=cross(dFdx(VERTEX),dFdy(VERTEX));
 		plane*=inversesqrt(max(1e-20,dot(plane,plane)));
 		vec3 cut=plane*sign(dot(plane,NORMAL));
-		NORMAL=normalize(mix(NORMAL,cut,(surface==5?.34:.18)*detail));
+		NORMAL=normalize(mix(NORMAL,cut,(surface==5?.095:.12)*detail));
 	}
 	NORMAL=emboss(normalize(NORMAL),VERTEX,height);
 	vec4 skyfield=basin_sample(racer_world.xz);
@@ -476,10 +493,12 @@ void fragment(){
 		_mats.append(m)
 	_body = _part(self, "Roadster", Vector3.ZERO)
 	_driver = _part(_body, "Driver", DRIVER_SEAT)
-	_head = _part(_driver, "Cap", Vector3(0, 0.736, -0.095))
+	_head = _part(_driver, "Cap", Vector3(0, Cast.HEAD_Y[_rival]-DRIVER_SEAT.y, -0.095))
+	_head.scale = Vector3.ONE*Cast.HEAD_SCALE[_rival]
 	_begin()
-	_shell()
-	_travel.vehicle()
+	_camp=Camp.new(self,_rival)
+	_camp.vehicle()
+	_travel.seat()
 	_gear()
 	_commit(_body)
 	_begin()
@@ -505,15 +524,18 @@ void fragment(){
 				copy.mesh=_rollers[_wheels.size()-2].get_child(0).mesh
 				tire.add_child(copy)
 				tire.scale=Vector3(.832,TIRE_FRONT,TIRE_FRONT)
+			if _rival in [Cast.PIP,Cast.VEGA,Cast.DASH,Cast.FERN,Cast.KIP,Cast.SCOUT,Cast.RIO]:
+				tire.scale.x*=.732
 			_wheels.append(wheel)
 			_rollers.append(tire)
 			_tire_meshes.append(tire.get_child(0))
 			_rest.append(center)
 			_linkage(_wheels.size()-1)
 
-	_travel.build_fenders()
-	for i in (1 if _distant else 2):
-		_scarf(i)
+	_camp.fenders()
+	if _rival==Cast.VEGA:
+		for i in (1 if _distant else 2):
+			_scarf(i)
 	_geo.clear()
 	pose(0,0,0)
 
@@ -575,10 +597,11 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 			_neck+=_neck_v*h
 	_driver.position=DRIVER_SEAT+Vector3(.027*hit,.006*breath-.030*load+.034*air,.018*pace-.026*brake)
 	_driver.rotation=_lean
-	_head.position=Vector3(0,.736+.006*sin(odometer*1.52)*pace-.021*load+.015*air,-.095-.021*brake)
+	_head.position=Vector3(0,Cast.HEAD_Y[_rival]-DRIVER_SEAT.y+.006*sin(odometer*1.52)*pace-.021*load+.015*air,-.095-.021*brake)
 	_head.rotation=_neck
 	_steer(steer)
 	_artist.react(t,steer,pace,brake,load,air,hit)
+	_camp.react(t,steer,pace,brake,load,air,hit)
 	_travel.react(t,steer,pace,brake,load,air,hit)
 	for k in 4:
 		var center:=_rest[k]
@@ -621,7 +644,7 @@ func _steer(steer:float)->void:
 	_tiller.transform=Transform3D(spin,DRIVER_SEAT+GRIP-spin*GRIP)
 	for k in 2:
 		var side:float=-1. if k==0 else 1.
-		var shoulder:=Vector3(.246*side,.249,-.026)
+		var shoulder:=_travel.shoulder(side)
 		var glove:=Vector3(.235*side,.255,-.504)
 		var a:=_driver.transform*shoulder
 		var b:=_tiller.transform*glove
@@ -786,351 +809,6 @@ func _rim(p: Vector3, r: Vector3, size: float, c: String, m := ALLOY, axis := Ba
 		var d := Vector3(sin(TAU*u),0,cos(TAU*u))
 		return p+axis*(r*d+size*(cos(TAU*v)*d+sin(TAU*v)*Vector3.UP)), c, m)
 
-
-
-func _cover(u: float, v: float) -> Vector3:
-	var b := (v-0.5)*3.1402
-	var h := sin(b)
-	var width := pow(cos(b),0.65)
-	return Vector3(0.502*sin(u*TAU)*width,0.433+0.322*h+.076*pow(maxf(-h,0.),4.),0.403-0.094*h+0.80*cos(u*TAU)*width)
-
-
-func _badge(x: float,y: float, depth := 0.0) -> Vector3:
-	var b := asin(y/0.322)
-	var u := asin(x/(0.502*pow(cos(b),0.65)))/TAU
-	return _cover(u,b/3.1402+0.5)+Vector3.BACK*(0.006+depth)
-
-
-# Rounded, forward-slanted racing numerals formed on the curved plate.
-# Stroke coordinates are millimetres relative to the number's center.
-func _race_digit(digit:int,offset:float,span:float)->void:
-	var strokes:Array
-	match digit:
-		0:strokes=[[-49,0,-46,53,-31,78,0,85,31,78,46,53,49,0,46,-53,31,-78,0,-85,-31,-78,-46,-53,-49,0]]
-		1:strokes=[[-46,52,9,88],[9,96,9,-98],[-45,-84,55,-84]]
-		2:strokes=[[-52,49,-38,73,-16,84,12,84,37,74,48,55,48,33,37,13,-39,-58,-49,-83],[-63,-85,63,-85]]
-		3:strokes=[[-52,61,-27,81,8,85,34,75,46,55,43,28,26,10,5,3,-17,3],[2,3,30,-3,47,-23,49,-49,36,-74,6,-85,-28,-80,-55,-58]]
-		4:strokes=[[24,99,24,-98],[22,93,-54,-36],[-67,-32,66,-32]]
-		5:strokes=[[57,84,-54,84],[-40,88,-44,-5],[-47,8,-16,17,15,17,40,4,51,-21,49,-53,29,-79,0,-85,-26,-81,-52,-62]]
-		6:strokes=[[43,75,17,85,-13,80,-36,58,-49,20,-49,-39,-36,-68,-14,-83,15,-83,39,-69,49,-47,47,-15,30,8,5,15,-24,11,-49,-8]]
-		8:strokes=[[0,0,-35,15,-44,37,-40,65,-18,83,13,84,37,70,46,43,35,16,0,0,-34,-12,-50,-34,-45,-64,-22,-82,9,-85,39,-73,49,-51,45,-26,31,-12,-7,3]]
-		9:strokes=[[-45,-70,-18,-85,15,-80,35,-61,48,-24,49,39,36,68,14,83,-15,83,-39,69,-49,47,-47,15,-30,-8,-5,-15,24,-11,49,8]]
-	var depth:=.009
-	for stroke in strokes:
-		depth+=.0007
-		var path:=PackedVector2Array()
-		for j in range(0,stroke.size(),2):
-			var p:=Vector2(stroke[j],stroke[j+1])
-			if path.size():
-				var a:=path[-1]
-				var count:=ceili(a.distance_to(p)/29.)
-				for k in range(1,count):
-					path.append(a.lerp(p,float(k)/count))
-			path.append(p)
-		_grid(1,path.size()-1,func(u,v):
-			var k:=roundi(v*(path.size()-1))
-			var t:Vector2=(path[mini(k+1,path.size()-1)]-path[maxi(k-1,0)]).normalized()
-			var q:Vector2=.001*(path[k]+Vector2(t.y,-t.x)*(u-.5)*35.)
-			return _badge(offset+span*q.x+.185*q.y,.009+q.y,depth),DARK,SOFT,false)
-
-
-func _recess(p:Vector3)->Vector3:
-	# Shape both hull sections around a common cockpit opening. Keep the
-	# outer shoulders clear of the moving arms, and the floor below the seat.
-	var r:=Vector2(p.x/.414,(p.z+.056)/.466).length()
-	p.y-=maxf(0.,p.y-.198)*.634*(1.-smoothstep(.85,1.16,r))
-	return p
-
-
-func _cockpit()->void:
-	# A leather bucket and rolled coaming nested in the hollowed shell.
-	_grid(_n*2,5,func(u,v):
-		var a:float=TAU*u
-		var size:float=1.-.185*pow(1.-v,2)
-		return Vector3(.45*sin(a)*size,.42+.24*v,-.056+.51*cos(a)*size),"6f3225",SOFT)
-	_grid(_n*2,7,func(u,v):
-		var a:float=TAU*u
-		var size:float=1.-v*v*v
-		return Vector3(.435*sin(a)*size,.65-.211*sin(PI*v*.5),-.056+.49*cos(a)*size),"3d1c0f",SOFT)
-	_rim(Vector3(0,.614,-.056),Vector3(.449,0,.509),.022,"cb8041",ALLOY)
-	_rim(Vector3(0,.652,-.056),Vector3(.425,0,.484),.036,"794020",SOFT)
-	_ball(Vector3(0,.467,.07),Vector3(.323,.056,.324),"8e4628",SOFT)
-	# The instruments bolt through a single pressed, rolled-edge binnacle.
-	# Its rear plane is parallel to the dials and ends below the coaming.
-	var plane:=Vector3(0,.478,.878).normalized()
-	var top:=Vector3(0,plane.z,-plane.y)
-	var centerline:=Vector3(0,.704,-.49)
-	var dash:=func(a:float,t:float,h:float):
-		var width:=sin(a)
-		var crown:=cos(a)
-		return centerline+Vector3.RIGHT*.256*t*width+top*.147*t*crown+plane*h
-	_grid(48 if _hero else 20,10 if _hero else 4,func(u,v):
-		var a:float=PI*.5*v
-		return dash.call(-u*TAU,sin(a),-.248*cos(a)),_red,PAINT)
-	_grid(48 if _hero else 20,2,func(u,v):
-		return dash.call(u*TAU,v,.0),"50281c",SOFT)
-	if _hero:
-		_grid(48,7,func(u,v):
-			return dash.call(u*TAU,1.+.046*cos(TAU*v),-.008-.008*sin(TAU*v)),GOLD,ALLOY)
-		_grid(44,6,func(u,v):
-			return dash.call(u*TAU,.938+.044*cos(TAU*v),-.085-.006*sin(TAU*v)),"ac582b",ALLOY)
-		# Upholstered ribs sit below the jacket and stop short of the column.
-		for i in range(-3,4):
-			_ball(Vector3(.076*i,.496,.079),Vector3(.047,.034,.261-.011*i*i),"ad5d33",SOFT)
-		for s:float in [-1.,1.]:
-			var dial:=centerline+top*.025+plane*.009+Vector3.RIGHT*.117*s
-			var front:=Vector3(0,.478,.878).normalized()
-			var mount:=Basis(Quaternion(Vector3.UP,front))
-			_tube(dial-front*.027,dial,.063,"633c30",ALLOY,.071)
-			_tube(dial,dial+front*.006,.059,"182632",SOFT)
-			_rim(dial+front*.004,Vector3(.061,0,.061),.008,GOLD,ALLOY,mount)
-			# Brass divisions and two redline marks, each nested inside the bezel.
-			for k in 15:
-				var a:=lerpf(-2.32,2.32,k/14.)
-				var unit:=mount*Vector3(sin(a),0.,-cos(a))
-				var mark:=dial+front*.008
-				_tube(mark+unit*(.038 if k%2==0 else .044),mark+unit*.052,.00174,"ee673b" if k>=13 else CREAM,ALLOY)
-			var center:=dial+front*.011
-			_tube(center,center+mount*Vector3(s*.03,0,-.024),.005,"ec6b35",PAINT)
-			_ball(center,Vector3.ONE*.009,CREAM,ALLOY)
-			var fastener:=centerline+Vector3.RIGHT*(.202*s)+top*.011
-			_tube(fastener,fastener+plane*.006,.0073,"eac075")
-			var switch:=centerline+Vector3.RIGHT*(.079*s)-top*.062
-			_tube(switch,switch+plane*.009,.022,"92532e",ALLOY,.018)
-			_tube(switch+plane*.009,switch+plane*.014,.017,STEEL,ALLOY,.015)
-			_tube(switch+plane*.01,switch+plane*.032+top*.008,.0062,"674134")
-			_ball(switch+plane*.033+top*.008,Vector3.ONE*.009,"f59933" if s>0 else "057c83",PAINT)
-		# Piping follows the inner seat ellipse. Fixed studs stay on the lip.
-		for k in 46:
-			var a:=TAU*(k+.22)/46.
-			var b:=TAU*(k+.75)/46.
-			var seat:=Vector3(0,.687,-.056)
-			_tube(seat+Vector3(.426*sin(a),0,.484*cos(a)),seat+Vector3(.426*sin(b),0,.484*cos(b)),.0027,"ffcd90",3)
-	# Column ferrule sits on the dashboard, mounted to the sprung shell.
-	var grip:=DRIVER_SEAT+GRIP
-	_tube(grip-STEERING_AXIS*.226,grip-STEERING_AXIS*.125,.045,"532b1d",SOFT,.039)
-	_tube(grip-STEERING_AXIS*.159,grip-STEERING_AXIS*.141,.047,GOLD,ALLOY,.046)
-
-
-func _shell() -> void:
-	# Cross sections for the spun-metal lamp shells, radiator surround and
-	# rolled tailpipe lips. Each point is (radius, depth) in millimeters.
-	# Trace from the center of the face outward, then toward the body.
-	var press:=func(p:Vector3,section:Array,c:String,m:int=ALLOY,y_scale:float=1.,size:float=1.,rear:bool=false):
-		var direction:=1. if rear else -1.
-		_grid(40 if _hero else 16,section.size()-1,func(u,v):
-			var q:Array=section[roundi(v*(section.size()-1))]
-			return p+.001*size*Vector3(direction*q[0]*sin(TAU*u),y_scale*q[0]*cos(TAU*u),direction*q[1]),c,m)
-	var screw:=func(p:Vector3,side:float,r:float,c:String):
-		var normal:=Vector3.BACK*side
-		_tube(p-normal*.004,p+normal*.003,r,c,ALLOY,r*.87)
-		var tangent:=Vector3(.61,.79,0.)*r*.63
-		_tube(p+normal*.003-tangent,p+normal*.003+tangent,.00114,"281b18",SOFT)
-	var truck:=_rival in [Cast.GUS,Cast.KIP]
-	_grid(88 if _hero else _n*2,44 if _hero else _n,func(u,v):return _recess(_cover(u,v)),_red,PAINT)
-	_grid(88 if _hero else _n,44 if _hero else int(_n*.5),func(u,v):
-		var a:float=(v-.5)*(PI-.002)
-		var z:float=-.425+.823*cos(TAU*u)*cos(a)
-		var width:float=.48-.055*smoothstep(.248,.47,-z)
-		return _recess(Vector3(width*sin(TAU*u)*cos(a),.412+.255*sin(a),z)),_red,PAINT)
-	_cockpit()
-	if _hero:
-		for k in 11:
-			var a := float(k)*.35-1.75
-			if absf(a)<.69:continue
-			_ball(Vector3(.405*sin(a),.682,-.056-.457*cos(a)),Vector3.ONE*.012,GOLD,ALLOY)
-	# Fine ochre edging around the enamel number panel.
-	_grid(_n*2,2,func(u,v):
-		return _badge((.181+.012*v)*sin(TAU*u),(.145+.011*v)*cos(TAU*u)+.009,.002),"c88542",ALLOY)
-	if _hero:
-		# A rolled bead around the racing number and twin coach lines,
-		# painted along the cowl ahead of the axle.
-		_grid(64,6,func(u,v):
-			var r:=.006*cos(TAU*v)
-			return _badge((.19+r)*sin(TAU*u),(.152+r)*cos(TAU*u)+.009,.005-.006*sin(TAU*v)),GOLD,ALLOY)
-		for side in [-1.,1.]:
-			for y in [-.118,-.144]:
-				_grid(18,2,func(u,v):
-					var x:float=side*lerpf(.181,.412,u)
-					var h:float=y+.046*u+.012*(v-.5)*side
-					return _badge(x,h,.003),GOLD if y<-.13 else CREAM,PAINT,false)
-	# Rear painted number.
-	_grid(_n*2,6,func(u,v):
-		return _badge(.184*sin(TAU*u)*v,.148*cos(TAU*u)*v+.009),CREAM,PAINT)
-	if not _rival:
-		_grid(36,4,func(u,v):
-			var h: float = cos(TAU*u)*(.052+.036*v)
-			return _badge(-.067+.183*h+sin(TAU*u)*(.028+.034*v),h+.009,.002),DARK,SOFT)
-		_grid(8,2,func(u,v): return _badge(.012+.123*u+.009*v,.063+.034*v,.002),DARK,SOFT,false)
-		_grid(4,10,func(u,v): return _badge(.001+.039*u+.093*v,-.079+.149*v,.002),DARK,SOFT,false)
-		# Oval radiator and crosshatched louvers.
-		_grid(40,4,func(u,v):
-			return _badge(.150*sin(TAU*u)*v,.029*cos(TAU*u)*v+.211,.0),"1c1615",SOFT)
-		_grid(40,4,func(u,v):
-			return _badge((.142+.015*v)*sin(TAU*u),(.025+.009*v)*cos(TAU*u)+.211,.004),"eca363",ALLOY)
-		for i in range(-5,6):
-			var x := i*.023
-			var h := .026*sqrt(1.-pow(x/.134,2))
-			for d in [-1.,1.]:
-				_tube(_badge(x-.012*d,.211-h,.003),_badge(x+.012*d,.211+h,.003),.0029,"906956")
-	else:
-		var number:String=["07","2","3","4","5","6","8","9","1","10","11","12"][_rival]
-		for k in number.length():
-			_race_digit(int(number[k]),(k-.5*(number.length()-1))*.118,.747 if number.length()>1 else 1.)
-
-	for i in [-1.,1.]:
-		if _hero:
-			for y in [-.074,.077]:
-				var stud:=_badge(i*.211,y,.008)
-				_ball(stud,Vector3(.023,.023,.018),"6b3519",ALLOY)
-				_ball(stud+Vector3(i*.005,.003,.012),Vector3.ONE*.015,"ffcf79",ALLOY)
-		var lamp:=_badge(i*.354,-.007,.0)
-		var tilt:=Basis(Vector3.UP,i*.60)
-		var outward:=tilt.z
-		var face:=lamp+outward*.052
-		_tube(lamp-outward*.027,face,.084,"7a452e",ALLOY,.075)
-		_tube(face-outward*.019,face+outward*.005,.076,"e2a259",ALLOY,.071)
-		_ball(face,Vector3(.065,.065,.047),"bc1b12",BRAKE_GLASS,tilt)
-		if _hero:
-			# Concentric moulded Fresnel steps on the red glass.
-			for k in range(1,5):
-				var r:=k*.0125
-				var d:=.047*sqrt(1.-pow(r/.065,2))
-				_grid(28,5,func(u,v):
-					var radius:=r+.0025*cos(TAU*v)
-					return face+tilt*Vector3(radius*sin(TAU*u),radius*cos(TAU*u),d-.0032*sin(TAU*v)),"f54321",BRAKE_GLASS)
-			_rim(face+outward*.005,Vector3(.067,0,.067),.007,"f2c06b",ALLOY,Basis(Quaternion(Vector3.UP,outward)))
-			for side in [-1.,1.]:
-				var fastener:=face+tilt*Vector3(side*.068,.0,.009)
-				_tube(fastener,fastener+outward*.006,.0054,"925532")
-		# Paired extractor vents and the ribbed rocker covers just aft
-		# of the seat. Brass lips catch the light over the dark slots.
-		for j in 3:
-			var vent_y:=.09+.043*j
-			var mid_x:float=(.299-.013*j)*i
-			_grid(6,2,func(u,v):
-				return _badge(mid_x+(u-.5)*.113,vent_y+(v-.5)*.024,.009),"4a2921",SOFT,false)
-			_grid(12,4,func(u,v):
-				var rise:float=sin(PI*u)
-				var h:float=vent_y+.013-.012*sin(v*PI*.5)
-				return _badge(mid_x+(.126-.013*v)*(.5-u),h,.001+.024*rise*sin(v*PI*.5)),"cb864e",ALLOY,false)
-		var cast:=Vector3(.181*i,.684,.711)
-		_ball(cast,Vector3(.104,.059,.185),"4e3f38",ALLOY,Basis(Vector3.RIGHT,.23))
-		for j in 5:
-			var rib:=cast+Vector3(0,.047-.011*(j-2)-.0025*(j-2)*(j-2),.048*(j-2))
-			_tube(rib-Vector3.RIGHT*.076,rib+Vector3.RIGHT*.076,.012,"c08a54")
-
-		_tube(Vector3(0,.238,1.131),Vector3(.308*i,.238,1.026),.021,"cc8a4b")
-		_tube(Vector3(.308*i,.238,1.026),Vector3(.439*i,.25,.827),.021,"cc8a4b")
-		# The lamp foot straddles the bumper stay. The copper bowl has
-		# a raised retaining flange, black seal and pressed prismatic lens.
-		var scale_lamp:=.81 if truck else 1.
-		var bulb:=Vector3(i*.324,.496,-1.224) if truck else Vector3(i*.278,.438,-1.15)
-		press.call(bulb,[[106,11],[114,8],[117,1],[118,-32],[114,-62],[97,-104],[71,-129],[35,-145],[0,-147]],"b46d37",ALLOY,1.,scale_lamp)
-		press.call(bulb,[[89,17],[92,22],[108,22],[113,18],[114,12],[113,5]],"f0bc74",ALLOY,1.,scale_lamp)
-		press.call(bulb,[[0,-26],[52,-14],[84,6],[94,11]],"e0c496",ALLOY,1.,scale_lamp)
-		press.call(bulb,[[84,11],[86,17],[89,19],[94,19]],"372a25",SOFT,1.,scale_lamp)
-		if _hero:
-			_ball(bulb,Vector3(.031,.031,.023)*scale_lamp,"ffdc85",BRAKE_GLASS)
-			# Vertical flutes taper into a circular polished perimeter.
-			_grid(60,18,func(u,v):
-				var angle:float=(u-.5)*3.069
-				var x:=sin(angle)
-				var y:float=cos(angle)*(1.-2.*v)
-				var d:float=1.-x*x-y*y
-				var flute:=.0025*cos(PI*11.*x)*smoothstep(.0,.2,d)
-				return bulb+scale_lamp*Vector3(.089*x,.089*y,-.015-.027*d-flute),"ffe3a6",6,false)
-			for k in 4:
-				var a:=k*PI*.5+.785
-				screw.call(bulb+Vector3(.101*sin(a),.101*cos(a),-.022)*scale_lamp,-1.,.0064,"9d592a")
-			press.call(bulb,[[117,-7],[119,-7],[120,-10],[120,-17],[118,-20],[117,-20]],"7c4428",ALLOY,1.,scale_lamp)
-		else:
-			_ball(bulb+Vector3.FORWARD*.011,Vector3(.09,.09,.03)*scale_lamp,"ffe3a6",6)
-		if not truck:
-			var step:=Vector3(.275*i,.254,-1.152)
-			_tube(Vector3(0,.254,-1.245),Vector3(.31*i,.254,-1.14),.023,STEEL)
-			_tube(step,step+Vector3(0,.098,.044),.024,"976033",ALLOY,.036)
-			if _hero:
-				_tube(step+Vector3(0,.060,.027),step+Vector3(0,.079,.036),.039,"e9b86c")
-				_tube(step+Vector3(.026*i,0,.009),step-Vector3(.026*i,0,.009),.034,"d7a35f")
-				screw.call(step+Vector3.FORWARD*.031,-1.,.012,"fff3d4")
-		if not _distant:
-			_tube(Vector3(.312*i,.254,-1.14),Vector3(.438*i,.257,-.795),.023,STEEL)
-			_tube(Vector3(.376*i,.325,-.697),Vector3(.44*i,.313,.596),.035,"b57843",ALLOY,.046)
-			# A little twin-peak badge on the flank.
-			_ball(Vector3(.459*i,.458,-.174),Vector3(.029,.118,.126),CREAM,PAINT)
-			var axis:=Basis(Vector3.FORWARD,i*PI*.5)
-			_rim(Vector3(.483*i,.458,-.174),Vector3(.094,0,.095),.007,"90452b",PAINT,axis)
-			var logo:=Vector3(.491*i,.458,-.174)
-			var ridge:=[Vector3(0,-.038,-.073),Vector3(0,.040,-.024),Vector3(0,-.010,.007),Vector3(0,.019,.034),Vector3(0,-.038,.069)]
-			for u in 4:
-				_tube(logo+ridge[u],logo+ridge[u+1],.009,"165867",PAINT)
-			_ball(logo+Vector3(0,.047,.031),Vector3.ONE*.016,"ef631b",PAINT)
-		if _hero:
-			# Six stamped side vents, cut to the curvature of the hood.
-			if _rival not in [Cast.GUS,Cast.KIP,Cast.PIP]:
-				for k in 6:
-					var vent:=func(t:float,v:float,lift:float):
-						var y:=.429+.117*t
-						var z:=(-.819+.051*k)+.034*t+v*.016
-						var x:=.425*sqrt(1.-pow((z+.425)/.823,2)-pow((y-.412)/.255,2))
-						return Vector3(i*(x+lift),y,z)
-					_grid(7,1,func(u,v):
-						return vent.call(u,(2.*v-1.)*i,.002),"43211b",SOFT,false)
-					_grid(7,4,func(u,v):
-						var t:float=v if i>0. else 1.-v
-						return vent.call(u,-1.21+1.75*t,.001+.017*sin(PI*u)*sin(t*PI*.5)),"cf925a",ALLOY,false)
-			for k in 12:
-				var z := -.612+k*.099
-				_ball(Vector3(i*(.381+.005*k),.314,z),Vector3.ONE*.014,"dfbf7c",ALLOY)
-	if not truck:
-		var core:=Vector3(0,.383,-1.257)
-		# Tall oval radiator. A lipped shroud captures the shutters and
-		# reaches all the way back to the curved nose, including underneath.
-		press.call(core,[[0,2],[129,2],[138,5],[142,16],[146,18],[146,-138]],"170f0d",SOFT,1.12)
-		press.call(core,[[136,18],[136,25],[140,30],[151,30],[157,25],[159,19],[159,-11],[150,-57],[137,-150]],"b77944",ALLOY,1.12)
-		press.call(core,[[135,19],[136,29],[139,33],[147,34],[152,30],[156,24]],"f6cb8e",ALLOY,1.12)
-		if _hero:
-			for i in range(-8,9):
-				var y:=i*.017
-				var span:=.139*sqrt(1.-pow(y/.153,2))
-				_tube(core+Vector3(-span,y,-.007),core+Vector3(span,y,-.007),.0027,"684e40")
-			# Bent sheet metal, folded front and trailing return on every slat.
-			for j in range(-6,7):
-				var x:=j*.0206
-				var h:=.154*sqrt(1.-pow(x/.138,2))
-				var section:=[[-7,9],[-7,19],[-6,23],[-4,24],[2,24],[5,22],[6,16],[6,8]]
-				_grid(7,6,func(u,v):
-					var p:Array=section[roundi(u*7)]
-					return core+Vector3(x+p[0]*.001,h*(1.-2.*v),-.001*p[1]-.006*sin(PI*v)),"d5a163" if j else STEEL,ALLOY,false)
-			for k in 8:
-				var theta:float=(k+.5)*TAU/8.
-				screw.call(core+Vector3(.144*sin(theta),.161*cos(theta),-.034),-1.,.0053,"8d532d")
-			var crest:=core+Vector3(0,.147,-.035)
-			press.call(crest,[[0,4],[27,4],[29,7],[33,7],[36,4],[36,-10]],GOLD,ALLOY,.76)
-			press.call(crest,[[0,9],[23,9],[27,5]],"194953",PAINT,.73)
-			for j in [-1.,1.]:
-				_tube(crest+Vector3(j*.016,-.006,-.010),crest+Vector3(0,.009,-.010),.0035,CREAM,PAINT)
-		else:
-			for j in range(-4,5):
-				var x:=j*.03
-				var h:=.155*sqrt(1.-pow(x/.138,2))
-				_tube(core+Vector3(x,-h,-.02),core+Vector3(x,h,-.02),.009,"d5a163")
-	# A genuine recessed bore, rolled lip and warm brass clamp.
-	for x in [-.302,-.164]:
-		var tail:=Vector3(x,.268,1.221)
-		_tube(Vector3(x,.249,.691),tail-Vector3.BACK*.092,.058,"685149")
-		_tube(tail-Vector3.BACK*.234,tail-Vector3.BACK*.099,.062,"a18a71")
-		_tube(tail-Vector3.BACK*.132,tail-Vector3.BACK*.103,.065,"d49046")
-		_tube(tail-Vector3.BACK*.104,tail-Vector3.BACK*.085,.063,"4b3530")
-		press.call(tail,[[48,4],[51,9],[56,10],[61,6],[62,1],[62,-100]],"c9bdae",ALLOY,1.,1.,true)
-		press.call(tail,[[0,-79],[45,-79],[48,-57],[48,5]],"0e0908",SOFT,1.,1.,true)
-		if _hero:
-			press.call(tail,[[61,-37],[64,-38],[65,-42],[65,-61],[64,-65],[61,-66]],"bc793d",ALLOY,1.,1.,true)
-			var anchor:=tail+Vector3(.0,-.066,-.052)
-			_tube(anchor-Vector3.RIGHT*.021,anchor+Vector3.RIGHT*.021,.013,"8c5732")
-			_tube(anchor-Vector3.RIGHT*.027,anchor+Vector3.RIGHT*.027,.009,STEEL)
-			_tube(tail+Vector3(0,.02,-.107),Vector3(x,.255,.969),.033,"ae673d")
 
 
 func _gear() -> void:
@@ -1418,7 +1096,37 @@ func _machined_hub(side:int)->void:
 		_tube(stem+axis*(.034+.004*j),stem+axis*(.038+.004*j),.009,"473a31",ALLOY,.007)
 
 
+# Laminated wood rollers on the pack and luggage. Treaded wheels share the
+# same loaded radius, so the physical contact samples remain unchanged.
+func _roller(side:int)->void:
+	var w:=.154 if _rival==Cast.MAPLE else .119
+	var tire:="e6c292" if _rival==Cast.MAPLE else "cb9457"
+	var ring:=PackedVector2Array([Vector2(-w,.147),Vector2(-w,.285),
+		Vector2(-w*.971,.31),Vector2(-w*.885,.327),Vector2(-w*.73,.332),
+		Vector2(-w*.49,.334),Vector2(w*.49,.334),Vector2(w*.73,.332),
+		Vector2(w*.885,.327),Vector2(w*.971,.31),Vector2(w,.285),Vector2(w,.192)])
+	_grid(28 if _distant else 72,ring.size()-1,func(u,v):
+		var q:=ring[roundi(v*(ring.size()-1))]
+		return _tire_point(q.x,q.y,TAU*u),tire,10)
+	var out:=Vector3.RIGHT*side
+	_tube(-out*(w+.006),out*w,.195,"824524",10)
+	_tube(out*w,out*(w+.005),.167,"ad6938",10,.159)
+	_tube(out*(w+.005),out*(w+.015),.139,"e6b772" if _rival==Cast.MAPLE else "562f22",11,.132)
+	_tube(out*(w+.013),out*(w+.038),.071,"ab6e42",ALLOY,.065)
+	_tube(out*(w+.036),out*(w+.067),.042,GOLD,ALLOY,.036)
+	if not _hero:return
+	for radius:float in [.173,.261,.283]:
+		_wheel_ring(side,w+.001,radius,.003,.001,"a36838",10)
+	# Separate laminated courses on the end of the hub.
+	for i in 5:
+		var p:=_tire_point(side*(w+.016),.116,TAU*i/5.)
+		_tube(p,p+out*.009,.011,"73412a",ALLOY,.009)
+		_tube(p+out*.009,p+out*.013,.008,GOLD)
+
 func _wheel(side:int) -> void:
+	if _rival in [Cast.MAPLE,Cast.JUNE]:
+		_roller(side)
+		return
 	var cut_before:=_cut
 	_cut=false
 	# The recessed casing runs beneath every block, including the tips
@@ -1475,47 +1183,17 @@ func _wheel(side:int) -> void:
 	_tube(out*.196,out*.208,.05,"f5c775",ALLOY,.043)
 	_tube(out*.203,out*.219,.031,"774229",ALLOY,.023)
 
-func _jacket_back(theta: float, h: float, margin := .005) -> Vector3:
-	var rad := sqrt(1.-pow((h-.19)/.311,2))
-	return Vector3(((.341 if _rival==Cast.GUS else .31)*rad+margin)*sin(theta),h,(.253*rad+margin)*cos(theta))
-
-
 func _jacket() -> void:
-	_ball(Vector3(0,.19,0),Vector3(.341 if _rival==Cast.GUS else .31,.311,.253),_coat,3)
-	_rim(Vector3(0,.117,0),Vector3(.289,0,.236),.021,"284a47",3)
-	# Two saddle-stitched shoulder seams, a back yoke, and a center panel.
-	if not _distant:
-		var steps := 26
-		for i in steps:
-			var a := (i*1./steps-.5)*2.7
-			var b := a+2.7/steps
-			var c := .286+.019*cos(2.4*a)
-			var d := .286+.019*cos(2.4*b)
-			_tube(_jacket_back(a,c),_jacket_back(b,d),.0075,"274640",3)
-			_tube(_jacket_back(a,c,.012),_jacket_back(lerpf(a,b,.64),lerpf(c,d,.64),.012),.0038,"f0bc73",3)
-		for a in [-.768,0.,.768]:
-			for i in 10:
-				var h:=.108+i*.024
-				_tube(_jacket_back(a,h),_jacket_back(a,h+.024),.006,"29413c",3)
-				_tube(_jacket_back(a,h,.012),_jacket_back(a,h+.014,.012),.0039,"edb470",3)
-		for side in [-1.,1.]:
-			var offset: float = .47*side
-			_tube(_jacket_back(offset,.258),_jacket_back(offset,.325),.014,"ce8c4d",3)
-			_ball(_jacket_back(offset,.291,.021),Vector3.ONE*.008,"ffe190",ALLOY)
-	if _distant:
-		for q in 10:
-			var a:float=q*.22-1.1
-			_tube(_jacket_back(a,.284,.014),_jacket_back(a+.22,.284,.014),.012,"4e3429",3)
-		for side in [-1.,1.]:
-			_ball(_jacket_back(.62*side,.277,.021),Vector3.ONE*.021,"ffcd6a",ALLOY)
-	_travel.coat()
+	_travel.torso()
 	_commit(_driver)
 	_tiller=_part(_body,"Steering",Vector3.ZERO)
 	_begin()
 	var wheel_center:=GRIP
 	var wheel_basis:=Basis(Vector3.RIGHT,.982)
 	_rim(wheel_center,Vector3(.238,0,.238),.029,"482826",SOFT,wheel_basis)
-	_tube(wheel_center,wheel_center-STEERING_AXIS*.25,.035,STEEL)
+	_tube(wheel_center,wheel_center-STEERING_AXIS*.64,.031,"6c5740")
+	_tube(wheel_center-STEERING_AXIS*.047,wheel_center-STEERING_AXIS*.107,.041,GOLD)
+
 	_tube(wheel_center,wheel_center+Vector3(0,.021,.035),.061,"e29c4e")
 	for spoke in 3:
 		var a := TAU*float(spoke)/3.
@@ -1545,37 +1223,10 @@ func _jacket() -> void:
 		var sleeve:=_part(_body,"Sleeve",Vector3.ZERO)
 		_arms.append(sleeve)
 		_begin()
-		var glove := Vector3(.235*x,.255,-.504)
-		var shoulder := Vector3(.246*x,.249,-.026)
-		var elbow := Vector3(.346*x,.175,-.242)
-		var sleeve_axis := Basis(Quaternion(Vector3.UP,(glove-elbow).normalized()))
-		_ball(shoulder,Vector3(.124,.125,.127),_coat,3)
-		_ball(Vector3(.307*x,.225,-.134),Vector3(.119,.124,.194),_coat,3,Basis(Vector3.UP,-x*.45))
-		_ball(elbow,Vector3(.122,.123,.121),_coat,3)
-		_tube(elbow,glove,.114,_coat,3,.081)
-		for i in 3:
-			var rolled:=elbow.lerp(glove,.338+i*.12)
-			_rim(rolled,Vector3(.089,0,.089),.018,Color(_coat).lightened(.143).to_html(false),3,sleeve_axis)
-		if not _distant:
-			var start:=shoulder+Vector3(.021*x,.039,.112)
-			var end:=elbow+Vector3(.115*x,.028,.021)
-			for i in 12:
-				var a:=float(i)/12.
-				var b:=float(i+1)/12.
-				var p:=start.lerp(end,a)+Vector3(sin(PI*a)*.063*x,0,sin(PI*a)*.029)
-				var q:=start.lerp(end,b)+Vector3(sin(PI*b)*.063*x,0,sin(PI*b)*.029)
-				_tube(p,p.lerp(q,.67),.0048,"ffca7d",3)
-			_ball(Vector3(.423*x,.224,-.155),Vector3(.013,.058,.056),"d48e46",3)
-			_ball(Vector3(.430*x,.226,-.155),Vector3(.010,.044,.043),"173c3b",3)
-			_tube(Vector3(.441*x,.211,-.179),Vector3(.441*x,.249,-.158),.007,"ffecb3",3)
-			_tube(Vector3(.441*x,.249,-.158),Vector3(.441*x,.211,-.132),.007,"ffecb3",3)
-		_ball(glove,Vector3(.099,.105,.116)*(1.22 if _rival==Cast.GUS else 1.),_glove,5)
-		_ball(glove+Vector3(-x*.071,.061,.044),Vector3(.042,.052,.043),_glove,5)
-		for k in 3:
-			_ball(glove+Vector3((.047-k*.039)*x,.044,-.072),Vector3(.036,.044,.052),_glove,5)
-		_travel.sleeve(x)
+		_travel.arm(x)
 		_commit(sleeve)
 	_begin()
+	if _rival!=Cast.VEGA:return
 	# A deep loop of wool around the collar, built from several thick yarns.
 	_ball(Vector3(0,.404,0),Vector3(.303,.078,.269),_silk,3,Basis(Vector3.FORWARD,.082))
 	for i in (3 if _distant else 7):
@@ -1621,57 +1272,3 @@ func _scarf(tail:int)->void:
 			var r:float=.019*sqrt(maxf(.001,1.-v*v*v))
 			return Vector3(sin(TAU*u)*r+.004*v*sin(k+v*5.),y*(1.+v*.113)-cos(TAU*u)*r,.904+reach*v),color,4)
 	_commit(_driver)
-
-
-func _helmet_point(u: float,v: float, extra := 0.) -> Vector3:
-	var theta:=u*TAU
-	var start: float = -.282+.37*smoothstep(-.33,1.,-cos(theta))
-	var b:=lerpf(start,1.5699,v)
-	# Tiny uneven cuts in hand-planed wood.
-	var chip:=.0007*sin(theta*7.+v*31.)*cos(theta*14.-v*13.)
-	var r: float=(.329+extra+chip)*cos(b)
-	return Vector3(r*sin(theta),.069+(.272+extra)*sin(b),r*cos(theta)*1.015)
-
-
-func _strap(u: float,v: float, lift:=0.) -> Vector3:
-	return _helmet_point(u,.040+v*.128,.008+lift)
-
-
-func _pilot() -> void:
-	_grid(96 if _hero else _n, 28 if _hero else 9,func(u,v): return _helmet_point(u,v),CREAM,PAINT)
-	# Painted vermilion stripe over the crown and fine contrasting edges.
-	for end in [0,1]:
-		var u0:=float(end)*.50
-
-		_grid(8,_n+2,func(u,v):
-			var half_span:=minf(.2499,.0375/maxf(.012,cos(v*PI*.5)))
-			var u1:float = u0+(u*2.-1.)*half_span
-			return _helmet_point(u1,v,.0055),_red,PAINT,false)
-		if _hero:
-			for side in [-1.,1.]:
-				_grid(2,24,func(u,v):
-					var h:float=v*.844
-					var angle:float=(.0445+.005*(u-.5)*side)/cos(h*PI*.5)
-					return _helmet_point(u0+side*angle,h,.0055),"ad6433",PAINT,false)
-	_grid(_n*2,2,func(u,v): return _helmet_point(u,(v-.51)*.028,.0078),"d09a64",PAINT)
-	_grid(_n*2,3,func(u,v): return _strap(u,v),"703516",SOFT)
-	for edge in [0.,.93]:
-		_grid(_n*2,1,func(u,v):return _strap(u,edge+v*.068,.003),"b8793f",SOFT)
-	if not _distant:
-		for k in (range(-36,36) if _hero else range(-18,19)):
-			var u:float=k/72.
-			for edge in [.16,.79]:
-				_tube(_strap(u,edge,.004),_strap(u+.007,edge,.004),.00184,"f6bb64",3)
-		if _hero:
-			for side:float in [-1.,1.]:
-				for j in 2:
-					var stud:=_strap(.5+side*(.093+.019*j),.5,.005)
-					_ball(stud,Vector3.ONE*.0084,"edb45d",ALLOY)
-		for k in [-3,-2,-1,1,2,3]:
-			var u: float=k*.064
-			_ball(_strap(u,.51,.005),Vector3.ONE*.0116,"f4b952",ALLOY)
-	for side in [-1.,1.]:
-		for edge in [0.,1.]:
-			_tube(_strap(0,edge,.012),_strap(side*.026,edge,.012),.0086,"eeaf52")
-		_tube(_strap(side*.026,-.018,.012),_strap(side*.026,1.018,.012),.0086,"ffcb65")
-	_tube(_strap(-.026,.5,.013),_strap(.006,.5,.013),.005,"ffcd6a")

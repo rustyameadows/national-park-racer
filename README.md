@@ -18,7 +18,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Drive / watch | Enter / Tab |
 | Explore a park | E or right trigger |
 
-**Model Studio** has eight views. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, grille and rear badge. Try **7** for the eyes and fitted goggles or **8** to see the tread wrap around the tire shoulder. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
+**Model Studio** has eight inspection cameras. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, nose and rear badge. Try **7** for the eyes and eyelids or **8** to see the wheel shoulder. **V** or the controller’s top face button cycles hero, front, left, rear, rear three-quarter, right, top and chase angles on the same assembled model. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
 
 The desk also accepts mouse input. Escape closes an open panel or exits from the main screen.
 

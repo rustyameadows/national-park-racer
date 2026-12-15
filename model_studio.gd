@@ -8,23 +8,13 @@ const FAST:=preload("res://Lato-HeavyItalic.ttf")
 const INK:=Color("10323b")
 const AMBER:=Color("ffbc42")
 const PAPER:=Color("fff1d0")
-const VIEWS:=["Racer","Face","Tire","Cockpit","Grille","Badge","Eyes","Tread"]
-const EYES:=[1.293,1.309,1.307,1.325,1.346,1.403,1.344,1.328,1.369,1.373,1.338,1.359]
-# Each hero frame centers the projected bounds, including the scarf.
-const FRAMES:=[
-	Vector4(0.03683, 0.66292, 0.13312, 2.99819),
-	Vector4(0.03377, 0.80634, 0.21652, 3.28001),
-	Vector4(0.02314, 0.70206, 0.11307, 3.21673),
-	Vector4(0.03476, 0.65012, 0.12980, 2.99819),
-	Vector4(0.04800, 0.73184, 0.15098, 3.03703),
-	Vector4(0.05124, 0.75182, 0.15616, 3.09655),
-	Vector4(0.01103, 0.66596, 0.18012, 3.10862),
-	Vector4(0.03311, 0.63995, 0.12716, 2.99819),
-	Vector4(0.01899, 0.67639, 0.10641, 3.21673),
-	Vector4(0.02574, 0.71808, 0.11722, 3.21673),
-	Vector4(0.05088, 0.74959, 0.15559, 3.08991),
-	Vector4(0.05108, 0.75083, 0.15591, 3.09359),
-]
+const VIEWS:=["Racer","Face","Tire","Cockpit","Nose","Badge","Eyes","Tread"]
+const EYES:=Car.Cast.EYE_Y
+# Turn the same rig through each view without changing the pose.
+const POSE_NAMES:=["Hero","Front","Left","Rear","Rear 3/4","Right","Top","Chase"]
+const HERO_YAW:=[-52.,54.,32.,-55.,-46.,-48.,31.,-37.,-45.,48.,33.,-54.]
+const HEIGHT:=[.99,1.058,1.11,.981,.96,1.074,1.005,.97,.967,1.115,1.095,1.092]
+var angle:=0
 var world:=Node3D.new()
 var floor_finish:=ShaderMaterial.new()
 var camera:=Camera3D.new()
@@ -68,16 +58,16 @@ func lights()->void:
 	world.add_child(camera)
 	var e:=Environment.new()
 	e.background_mode=Environment.BG_COLOR
-	e.background_color=Color("b6bec4")
+	e.background_color=Color("d7ccbb")
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color=Color("f4f7ff")
+	e.ambient_light_color=Color("fff6eb")
 	e.ambient_light_energy=.47
 	e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure=.976
 	e.tonemap_white=4.3
 	e.ssao_enabled=true
 	e.ssao_radius=.72
-	e.ssao_intensity=2.72
+	e.ssao_intensity=3.13
 	e.ssao_power=1.5
 	e.ssao_detail=.68
 	e.ssao_light_affect=.24
@@ -109,7 +99,7 @@ void fragment(){
 		float patch=.61*falloff(q)+.29*falloff(q*.46);
 		ao=max(ao,patch);
 	}
-	ALBEDO=vec3(.192,.221,.255)*(1.-ao);
+	ALBEDO=vec3(.31,.273,.225)*(1.-ao);
 	ROUGHNESS=.86;
 	SPECULAR=.19;
 }
@@ -137,16 +127,26 @@ func choose(id:int)->void:
 
 func frame(index:int)->void:
 	view=posmod(index,VIEWS.size())
-	var f:Vector4=FRAMES[driver]
+	var origin:=Vector3(0.,HEIGHT[driver],.038)
+	var heading:float=[HERO_YAW[driver],0.,90.,180.,217.,-90.,180.,180.][angle]
+	var elevation:float=[8.,4.,4.,4.,16.,4.,89.98,21.][angle]
+	if angle==6:origin=Vector3(0.,.9,.087)
+	var width:=3.19 if angle in [0,2,4,5] else 3.04
+	if angle==6:width=4.04
+	if angle==7:width=3.68
+	if driver==11 and angle in [2,5,6]:
+		width+=.12
+		origin.z+=.13
+	if driver in [2,5,9,10,11]:width+=.145
 	# Subject center, elevation, azimuth, horizontal span at focus (36 mm sensor).
 	var shots:=[
-		[Vector3(f.x,f.y,f.z),17.,32.,f.w],
-		[Vector3(0.,EYES[driver]+.015,-.233),10.,15.,1.025],
+		[origin,elevation,heading,width],
+		[Vector3(0.,EYES[driver]+.015,-.095),10.,15.,1.46],
 		[Vector3(-.799,.332,.708),14.,119.,1.09],
-		[Vector3(0.,.805,-.315),42.,153.,1.198],
-		[Vector3(0.,.432,-1.085),17.,16.,1.086],
-		[Vector3(0.,.419,1.014),12.,167.,1.14],
-		[Vector3(-.128,EYES[driver]+.021,-.211),7.,60.,.64],
+		[Vector3(0.,.775,-.225),42.,153.,1.57],
+		[Vector3(0.,.588,-.95),14.,16.,1.51],
+		[Vector3(0.,.532,1.065),10.,167.,1.43],
+		[Vector3(-.128,EYES[driver]+.021,Car.Cast.EYE_Z[driver]*.83),7.,42.,.75],
 		[Vector3(-.77,.355,.673),19.,154.,1.02]]
 	var shot:Array=shots[view]
 	focus=shot[0]
@@ -158,6 +158,10 @@ func frame(index:int)->void:
 	for arm in car._arms:arm.visible=view!=3
 	_position()
 	queue_redraw()
+
+func next_angle()->void:
+	angle=(angle+1)%POSE_NAMES.size()
+	frame(0)
 
 func _position()->void:
 	if not car or size.y<1.:return
@@ -187,7 +191,9 @@ func _act(button:int)->void:
 			set_process_input(false)
 			closed.emit(driver)
 			queue_free()
-		3:frame(view)
+		3:
+			angle=0
+			frame(view)
 		_:if button>=4:frame(button-4)
 
 func _input(e:InputEvent)->void:
@@ -221,6 +227,8 @@ func _input(e:InputEvent)->void:
 			KEY_RIGHT,KEY_D:action=1
 			KEY_ESCAPE,KEY_Z:if not e.echo:action=2
 			KEY_R,KEY_0:action=3
+			KEY_V:
+				if not e.echo:next_angle()
 			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8:action=4+e.keycode-KEY_1
 			KEY_UP,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:_change_zoom(1.14)
 			KEY_DOWN,KEY_MINUS,KEY_KP_SUBTRACT:_change_zoom(1./1.14)
@@ -235,6 +243,7 @@ func _input(e:InputEvent)->void:
 			JOY_BUTTON_RIGHT_SHOULDER:action=1
 			JOY_BUTTON_B:action=2
 			JOY_BUTTON_X:action=3
+			JOY_BUTTON_Y:next_angle()
 			JOY_BUTTON_DPAD_LEFT:frame(view-1)
 			JOY_BUTTON_DPAD_RIGHT:frame(view+1)
 			JOY_BUTTON_DPAD_UP:_change_zoom(1.14)
@@ -276,6 +285,8 @@ func _draw()->void:
 	draw_rect(Rect2(0,0,size.x,65.*z),INK)
 	draw_rect(Rect2(0,size.y-74.*z,size.x,74.*z),INK)
 	_type("MODEL STUDIO",Vector2(95,32)*z,roundi(16*z),AMBER)
+	var hint:String=(("Y" if _pad else "V")+"   /   "+(POSE_NAMES[angle] if view==0 else "Angle"))
+	_type(hint,Vector2(235,32)*z,roundi(15*z),PAPER)
 	_type(Car.NAMES[driver],Vector2(x,32*z),roundi(28*z),PAPER,true)
 	_button("‹   Prev" if not _pad else "LB",Vector2(x-145*z,32*z),98,z)
 	_button("Next   ›" if not _pad else "RB",Vector2(x+145*z,32*z),98,z)

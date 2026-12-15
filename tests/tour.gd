@@ -36,6 +36,10 @@ func _run()->void:
 			check(studio.camera.global_transform.is_finite(),"valid studio camera")
 			check(studio.car._driver.visible==(j!=3),"show empty cockpit")
 	studio.choose(1)
+	for i in studio.POSE_NAMES.size():
+		studio.next_angle()
+		check(studio.view==0 and studio.angle==(i+1)%studio.POSE_NAMES.size(),"select angle")
+		check(studio.camera.global_transform.is_finite(),"finite turntable view")
 	studio._change_zoom(1.4)
 	check(is_equal_approx(studio.zoom,1.4),"close inspection")
 	studio._act(2)

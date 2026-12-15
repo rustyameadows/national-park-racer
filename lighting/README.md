@@ -2,9 +2,9 @@
 
 ## Two ways to inspect a racer
 
-At the travel desk, click **Studio** or press **Z**. The driver and kart use the game's high-detail geometry at a fixed driving pose. The inspection room has a grey floor, two shadow-casting directional lights, a fill light and extra contact shading placed from the four hub centers. There is no park lighting in this room.
+At the travel desk, click **Studio** or press **Z**. The driver and kart use the game's high-detail geometry at a fixed driving pose. The inspection room has a warm studio floor, two shadow-casting directional lights, a fill light and extra contact shading placed from the four hub centers. There is no park lighting in this room.
 
-Switch drivers with the left and right arrows to compare the same shot across all twelve racers. **1–6** frame the racer, face, rear tire, empty cockpit, grille and rear badge. **7** shows the modeled irises, pupils and eyelids behind the goggle lenses. **8** shows the tread blocks wrapping from the crown onto the shoulder.
+Switch drivers with the left and right arrows to compare the same shot across all twelve racers. **1–6** frame the racer, face, rear tire, empty cockpit, nose and rear badge. **7** shows the modeled irises, pupils and eyelids. **8** shows the shoulder of a wheel. Maple and June ride on laminated rollers. The other drivers use treaded rubber. Press **V** or the controller’s top face button to compare eight whole-kart angles. Left and right keep the chosen angle as you change drivers.
 
 Drag to orbit, right-drag to pan and scroll to zoom. **R** resets the shot. **H** toggles the controls. **Z** or **Escape** returns to the desk with the inspected driver selected. On a controller, press the right stick to enter. Use the left stick to orbit, shoulders to change drivers, D-pad left/right to switch shots, up/down to zoom, X to reset and B to return.
 
@@ -14,7 +14,7 @@ The Blender comparisons use snapshots of the assembled meshes with paint data an
 
 ## Material maps
 
-`maple.gd` keeps fur, knit, leather and rubber detail attached to the moving racer. In `roadside.gd`, wood grain runs along each board and growth rings appear on the cut ends. Split rails have bolted splice plates. The felt pennants have folded hems and raised stitches that move with the cloth.
+The animal heads and moving eyelids live in `trail_racers.gd`, with seated bodies, gripping paws and tails in `trail_outfits.gd`. `camp_karts.gd` assembles the vehicle bodies from `camp_joinery.gd` and `camp_fixtures.gd`. `maple.gd` keeps fur, knit, leather and rubber detail attached to the moving racer. In `roadside.gd`, wood grain runs along each board and growth rings appear on the cut ends. Split rails have bolted splice plates. The felt pennants have folded hems and raised stitches that move with the cloth.
 
 The game ships with these maps. To rebuild them, run the relevant command from the project root with Python 3, NumPy and SciPy. Keep `*.dat` in the export preset.
 

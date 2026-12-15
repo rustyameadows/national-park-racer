@@ -12,9 +12,9 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	var id:String=route.code
 	var config:Array=Regions.PAINT[id]
 	surface.shader=preload("land.gdshader")
-	if trail and id=="OLYM":
-		# Hoh views stay beneath the canopy. Let the ground receive the same
-		# local mist as the trees without changing the shared skyline shader.
+	if id=="GRSM" or (trail and id=="OLYM"):
+		# Fighting Creek and the Hoh walk look through a low canopy. Fog
+		# the slopes along with the trees so distant trunks stay in shadow.
 		var forest := Shader.new()
 		forest.code="#define OLYM_FOG\n"+surface.shader.code
 		surface.shader=forest

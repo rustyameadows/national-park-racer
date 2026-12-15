@@ -24,15 +24,4 @@ func build(route:RefCounted, grain:ImageTexture, _carved:bool) -> void:
 	for fraction:float in route.supplies():
 		_streamers.append(_length*fraction)
 	_ground()
-	_reflectors()
-	_directions()
-	for station in _streamers:
-		_bunting(station)
-	_flush("Bunting supports",_wood)
-	_gate()
-	_flush("Navajo Loop • start and finish",_wood)
-	var flags:=MeshInstance3D.new()
-	flags.name="Travelling pennants"
-	flags.mesh=_flags.commit()
-	flags.material_override=_cloth
-	add_child(flags)
+	_dress_finish("Navajo Loop • start and finish")
