@@ -12,6 +12,7 @@ var trail:RefCounted
 var visit:Node
 var driver:=0
 var difficulty:=1
+var encore:=.0
 var grip_pulse:=.0
 var impact_pulse:=.0
 var pad:=-1
@@ -263,6 +264,18 @@ func _haptic_tick()->void:
 
 func _process(delta:float)->void:
 	if closing or capturing or waiting or paused:return
+	if race.completed>=race.LAPS:
+		# The standings freeze on the stripe. Finish the acting on a
+		# separate clock without advancing laps, items, smoke or collisions.
+		if encore<3.7:
+			encore+=minf(delta,.1)
+			for i in race.DRIVERS:
+				var performer:=field[i]
+				if not performer.visible or not is_finite(race.finish_at[i]):continue
+				var chassis:=gear[i]
+				performer.ride(race.time+encore,chassis.odo,race.wheel[i],chassis.spring.x,chassis.spring.y,chassis.spring.z,.0,.0,.0,.0,chassis.grime,chassis.stroke,chassis.spins)
+			_finish_photo(encore)
+		return
 	carry+=minf(delta,.12)
 	while carry>=race.H and race.completed<race.LAPS:
 		_step()
@@ -275,6 +288,27 @@ func _process(delta:float)->void:
 			print("PARKBOUND finish ",code," ",race.laps," pickups ",race.items.pickups," effects ",race.items.effects," boosts ",race.items.boosts," tags ",race.items.total_tags," blocks ",race.items.total_blocks," wakes ",race.items.total_wakes)
 			_finish()
 	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0])
+
+# Freeze the official result and cut to a portrait beside the time card.
+# The camera sits toward the road center to avoid railings and spectators.
+func _finish_photo(elapsed:float)->void:
+	var car:=field[0]
+	var s:float=-1. if race.lane[0]>.0 else 1.
+	var road:Basis=route.facing(race.meters[0],race.branch[0])
+	var dolly:=smoothstep(.0,3.,elapsed)
+	var angle:=s*(.48-.21*dolly)
+	var axis:Vector3=road*Vector3(sin(angle),0.,-cos(angle))
+	var eye:=car.global_position+Vector3.UP*1.06
+	var distance:=4.61-.36*dolly
+	camera.position=eye+axis*distance+Vector3.UP*(.39+.25*dolly)
+	camera.look_at(eye)
+	var ratio:=get_viewport().get_visible_rect().size.aspect()
+	camera.fov=rad_to_deg(2.*atan(1.76/distance*maxf(1.,1.63/ratio)))
+	# Shift the frustum so the result panel leaves the whole kart visible.
+	camera.h_offset=-1.32*minf(1.41,maxf(1.,ratio/1.74))
+	for i in range(1,field.size()):
+		var delta_pos:=field[i].global_position-car.global_position
+		if delta_pos.dot(axis)>.12 and delta_pos.length()<distance+1.42:field[i].visible=false
 
 func _notification(what:int)->void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
@@ -599,6 +633,9 @@ func _reset_carriers()->void:
 	dust.reset()
 	rescue_fx.reset()
 	ruts.reset()
+	encore=.0
+	camera.h_offset=.0
+	for car in field:car.acting.reset()
 	gear.clear()
 	bodies.resize(race.DRIVERS)
 	directions.resize(race.DRIVERS)
@@ -632,6 +669,7 @@ func _motion_tick()->void:
 		if not car.visible:
 			rig.at_rest=true
 			continue
+		car.acting.watch(race,i)
 		rig.update(car,i,route,race,route_props.tread)
 		if race.absent(i):
 			rescue_fx.pose(race,car,rig,i)
@@ -741,6 +779,7 @@ func _move()->void:
 	if regional and canyon.has_method("animate"):canyon.animate(t)
 	pickups.pose(t,field,camera)
 	lens.set_shader_parameter("pace",minf(race.speed[0]/19.,1.)+.85*surge)
+	if race.completed>=race.LAPS:_finish_photo(encore)
 	hud.queue_redraw()
 
 # Auto-drive cutaways. In a manual race the player stays on the chase camera.

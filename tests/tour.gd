@@ -40,6 +40,22 @@ func _run()->void:
 		studio.next_angle()
 		check(studio.view==0 and studio.angle==(i+1)%studio.POSE_NAMES.size(),"select angle")
 		check(studio.camera.global_transform.is_finite(),"finite turntable view")
+	for key in [KEY_E,KEY_Q,KEY_SPACE,KEY_R]:
+		var e:=InputEventKey.new()
+		e.keycode=key
+		e.pressed=true
+		studio._input(e)
+		match key:
+			KEY_E:check(studio.moment==0,"open the first emote")
+			KEY_Q:
+				check(studio.moment==23,"wrap to slipstream")
+				studio.choose(2)
+				check(studio.moment==23 and studio.car.acting.active==23,"replay when changing driver")
+				studio._process(.06)
+				check(studio.moment_time>0.,"advance emote")
+			KEY_SPACE:check(studio.moment==23 and studio.moment_time==.0,"replay current emote")
+			KEY_R:check(studio.moment==-1 and studio.car.acting.active==-1,"reset the pose")
+	studio.choose(1)
 	studio._change_zoom(1.4)
 	check(is_equal_approx(studio.zoom,1.4),"close inspection")
 	studio._act(2)

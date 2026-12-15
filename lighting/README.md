@@ -2,11 +2,15 @@
 
 ## Two ways to inspect a racer
 
-At the travel desk, click **Studio** or press **Z**. The driver and kart use the game's high-detail geometry at a fixed driving pose. The inspection room has a warm studio floor, two shadow-casting directional lights, a fill light and extra contact shading placed from the four hub centers. There is no park lighting in this room.
+At the travel desk, click **Studio** or press **Z**. The driver and kart use the game's high-detail geometry in a steady portrait pose or an animated race gesture. The inspection room has a warm studio floor, two shadow-casting directional lights, a fill light and extra contact shading placed from the four hub centers. There is no park lighting in this room.
 
-Switch drivers with the left and right arrows to compare the same shot across all twelve racers. **1–6** frame the racer, face, rear tire, empty cockpit, nose and rear badge. **7** shows the modeled irises, pupils and eyelids. **8** shows the shoulder of a wheel. Maple and June ride on laminated rollers. The other drivers use treaded rubber. Press **V** or the controller’s top face button to compare eight whole-kart angles. Left and right keep the chosen angle as you change drivers.
+Switch drivers with the left and right arrows to compare the same shot across all twelve racers. **1–6** frame the racer, face, rear tire, empty cockpit, nose and rear badge. **7** shows the modeled irises, pupils and eyelids. **8** shows the shoulder of a wheel. Maple and June ride on laminated rollers. Gus, Mica and Riff have patterned tread, Kip has red skate wheels and the other karts ride on smooth tires. Press **V** or the controller’s top face button to compare eight whole-kart angles. Left and right keep the chosen angle as you change drivers.
 
-Drag to orbit, right-drag to pan and scroll to zoom. **R** resets the shot. **H** toggles the controls. **Z** or **Escape** returns to the desk with the inspected driver selected. On a controller, press the right stick to enter. Use the left stick to orbit, shoulders to change drivers, D-pad left/right to switch shots, up/down to zoom, X to reset and B to return.
+Drag to orbit, right-drag to pan and scroll to zoom. **R** resets the shot and pose. **H** toggles the controls. **Z** or **Escape** returns to the desk with the inspected driver selected. On a controller, press the right stick to enter. Use the left stick to orbit, shoulders to change drivers, D-pad left/right to switch shots, up/down to zoom, X to reset and B to return.
+
+Press **E** or controller **A** to start a reaction. **Q** steps back. **Space** or a left stick click replays it. Try the same pass on Scout, Pip and Gus, then switch to the chase view. Switching drivers keeps the selected action. Production gestures layer onto steering, tire contact and body movement. The event priority, cooldowns and character timing live in [racer_acting.gd](../racer_acting.gd).
+
+The studio cycles through Roll call, Go!, Side by side, Overtake, Passed, Carve, Drift exit, Pickup, Item play, Block, Tagged, Boost, Hard brake, Bump, Airtime, Landing, Splash, Loose ground, Back on track, Lap stamp, Take the lead, Victory, Finish, Slipstream.
 
 For the road test, watch Joshua Tree in fair weather and then at night. Look for daylight between the tires and the ground, the edge of the shadow under each contact patch, and the transition from dust to clean air over the Wind Window jump. Switch to Olympic in rain to see water wakes fade downstream. Surfaces should pick up different colors from dark forest, red rock and pale granite.
 

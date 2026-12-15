@@ -64,25 +64,35 @@ func _hoop(p:Vector3,b:Basis,r:float,size:float,col:String,m:=METAL)->void:
 		return p+d*(r+size*cos(v*TAU))+b.z*size*sin(v*TAU),col,m)
 
 func _box(p:Vector3,h:Vector3,col:String,m:=ENAMEL,rad:=.014,b:=Basis.IDENTITY)->void:
-	# A rolled lip of constant thickness around every edge. Each face includes
-	# a flat center so long slats and instrument cases retain a planar reflection.
-	var r:=minf(rad,.93*minf(h.x,minf(h.y,h.z)))
+	# Shared corner radius for all faces, with matching tangent normals on
+	# adjacent patches. The extra samples resolve highlights on large casework.
+	var r:=minf(rad,.92*minf(h.x,minf(h.y,h.z)))
 	if not close and r<.018:r=0.
-	var steps:=3 if r>0. else 1
+	var rounded:=close and r>.021
+	var steps:=5 if rounded else (3 if r>0. else 1)
 	var inner:=h-Vector3.ONE*r
+	var coords:=[-1.,-.5,0.,0.,.5,1.] if rounded else ([-1.,0.,0.,1.] if r>0. else [-1.,1.])
 	for axis in 3:
-		for s:float in SIDES:
-			var a:=(axis+1)%3
-			var d:=(axis+2)%3
+		var a:=(axis+1)%3
+		var d:=(axis+2)%3
+		for side:float in SIDES:
+			var normal:=PackedVector3Array()
 			c._grid(steps,steps,func(u:float,v:float):
-				var pt:=Vector3.ZERO
-				pt[axis]=h[axis]*s
-				pt[a]=s*(1. if u>.5 else -1.)*(h[a] if u==0. or u==1. else inner[a])
-				pt[d]=(1. if v>.5 else -1.)*(h[d] if v==0. or v==1. else inner[d])
-				if r>0.:
-					var q:=pt.clamp(-inner,inner)
-					pt=q+(pt-q).normalized()*r
-				return p+b*pt,col,m,false)
+				var dir:=Vector3.ZERO
+				dir[axis]=side
+				dir[a]=side*coords[roundi(u*steps)]
+				dir[d]=coords[roundi(v*steps)]
+				var q:=Vector3.ZERO
+				q[axis]=inner[axis]*side
+				q[a]=side*(1. if u>.5 else -1.)*inner[a]
+				q[d]=(1. if v>.5 else -1.)*inner[d]
+				dir=dir.normalized()
+				if r>0.:normal.append(b*dir)
+				return p+b*(q+dir*r),col,m,false)
+			if r>0.:
+				var field:PackedVector3Array=c._geo[m][1]
+				var start:=field.size()-normal.size()
+				for i in normal.size():field[start+i]=normal[i]
 
 func _beam(a:Vector3,b:Vector3,w:float,d:float,col:String,m:=TIMBER,up:=Vector3.UP)->void:
 	var z:=(b-a).normalized()
@@ -132,17 +142,29 @@ func _buckle(p:Vector3,w:=.032,b:=Basis.IDENTITY,col:=GOLD)->void:
 
 func _headlight(p:Vector3,r:float,axis:=FRONT,metal:=BRASS)->void:
 	var d:=axis.z
-	_ball(p-d*.24*r,Vector3(.965,.965,.95)*r,metal,METAL,axis)
+	_ball(p-d*.417*r,Vector3(.965,.965,.745)*r,metal,METAL,axis)
 	_rod(p,p+d*r*.41,r,metal,METAL,r*.926)
-	_peg(p+d*r*.4,d,r*.811,.006,"ffde7c",BULB)
+	_peg(p+d*r*.4,d,r*.811,.006,"e48a2f" if id==Cast.MAPLE else "fff2ce",ENAMEL if id==Cast.MAPLE else BULB)
 	if close:
 		_hoop(p+d*r*.44,axis,.863*r,.085*r,"edbf83")
-		for j in range(-4,5):
+		for j:int in range(-4,5) if id not in [Cast.MAPLE,Cast.VEGA] else []:
 			var x:=.154*j
 			var q:=p+d*(.41+.18*sqrt(1.-x*x))*r+axis.x*r*x
 			var span:=axis.y*(sqrt(.59-x*x)*r)
 			_rod(q-span,q+span,.0025,"ffdf95",METAL)
-		_ball(p+d*.413*r,Vector3(.807,.807,.24)*r,"ffe1a2",GLASS,axis)
+		if id in [Cast.MAPLE,Cast.VEGA]:
+			var amber:="a3511b" if id==Cast.MAPLE else "723f21"
+			_ball(p+d*.433*r,Vector3(.807,.807,.17)*r,amber,ENAMEL,axis)
+			_hoop(p+d*.439*r,axis,.831*r,.092*r,"523425")
+			_ball(p+d*.541*r+(axis.y-axis.x)*.319*r,Vector3(.122,.071,.023)*r,"ffddb0",ENAMEL,axis)
+			_ball(p+d*.559*r+axis.y*.311*r,Vector3(.049,.043,.014)*r,IVORY,ENAMEL,axis)
+		else:_ball(p+d*.413*r,Vector3(.807,.807,.24)*r,"ffe1a2",GLASS,axis)
+		if id==Cast.MICA:
+			for j in range(-4,5):
+				var y:=.154*j
+				var q:=p+d*(.41+.18*sqrt(1.-y*y))*r+axis.y*r*y
+				var span:=axis.x*(sqrt(.59-y*y)*r)
+				_rod(q-span,q+span,.0019,"8e6a49",METAL)
 
 func _rear_lamp(p:Vector3,r:=.054)->void:
 	_peg(p,Z,r,.034,BRASS)
@@ -151,17 +173,59 @@ func _rear_lamp(p:Vector3,r:=.054)->void:
 	if close:_hoop(p+Z*.045,Basis.IDENTITY,r*.79,.0047,"71312c")
 
 # Mounting points for sewn-on patches, painted roundels and license numerals.
-func _mountain(p:Vector3,w:float,b:Basis)->void:
+func _print(p:Vector3,b:Basis,poly:Array,col:String,m:=HIDE)->void:
+	# Convex foil pieces and printed scraps. The center fan follows the
+	# polygon winding, so reflected motifs still face out from their mount.
+	var pivot:=Vector2.ZERO
+	var area:=0.
+	var n:=poly.size()
+	for i in n:
+		pivot+=poly[i]
+		area+=poly[i].cross(poly[(i+1)%n])
+	pivot/=float(n)
+	c._grid(n,1,func(u:float,v:float):
+		var i:=roundi(u*n)%n
+		var pt:=pivot.lerp(poly[i if area<0. else (n-i)%n],v)
+		return p+b.x*pt.x+b.y*pt.y,col,m)
+
+func _stamp(p:Vector3,b:Basis,diameter:float,col:String)->void:
+	for i in 4:
+		var v:=Vector2.from_angle(i*PI*.5)
+		var t:=v.orthogonal()
+		_print(p,b,[v*diameter,diameter*(v*.19+t*.16),Vector2.ZERO,diameter*(v*.19-t*.16)],col,METAL)
+
+func _pine(p:Vector3,b:Basis,w:float,col:String)->void:
+	for i in 3:
+		var a:=w*(.43-.097*i)
+		var root:=p+b.y*w*(.26*i-.453)+b.z*(.00018*i)
+		_print(root,b,[Vector2(-a,0.),Vector2(a,0.),Vector2(0.,w*.504)],col)
+
+func _mountain(p:Vector3,w:float,b:Basis,dusk:=false)->void:
 	_box(p,Vector3(w,.71*w,.004),IVORY,HIDE,.002,b)
 	var a:=p+b.z*.005
-	_box(a,Vector3(.865*w,.575*w,.002),"78a6ab",ENAMEL,.001,b)
-	_peg(a+b.x*.43*w+b.y*.27*w,b.z,.136*w,.003,"ffc253",ENAMEL)
+	_box(a,Vector3(.865*w,.575*w,.002),"bc5531" if dusk else "739aa5",HIDE,.001,b)
+	_peg(a+b.x*(.43 if not dusk else -.416)*w+b.y*.27*w,b.z,.21*w if dusk else .152*w,.003,"ffdb88" if dusk else "ffc253",ENAMEL)
 	for j in 2:
 		var foot:=a+b.z*(.004+j*.002)-b.y*.58*w
-		var tip:=foot+b.x*((.61*j-.21)*w)+b.y*w*(.96-.31*j)
-		var x:=b.x*w*.872
-		c._grid(1,1,func(u,v):
-			return (foot+x*float(2.*u-1.)).lerp(tip,v*.998),"335345" if j==0 else "5c8647",ENAMEL,false)
+		var tip:=Vector2(((.61*j-.21)*w)*(-1. if dusk else 1.),w*(.96-.31*j))
+		var x:=.872*w
+		var hue:=("7e4137" if not j else "dd873c") if dusk else ("525969" if not j else "6d8041")
+		_print(foot,b,[Vector2(-x,0.),Vector2(x,0.),tip],hue)
+		if close and not j:
+			var left:=tip.lerp(Vector2(-x,0.),.29)
+			var right:=tip.lerp(Vector2(x,0.),.22)
+			_print(foot+b.z*.001,b,[left,tip,right,Vector2(tip.x+.028*w,tip.y-.297*w)],LINEN)
+	if close:
+		for j in 3:
+			_pine(a+b.z*(.008+.00068*j)+b.x*w*(-.677+j*.201)-b.y*w*(.164+j*.094),b,w*(.841-j*.213),"183c30")
+
+func _worn(p:Vector3,b:Basis,w:float,col:String)->void:
+	if not close:return
+	for i in 9:
+		var a:=float(i+1)
+		var d:=Vector2(w*(.012+.031*absf(cos(a*5.73))),.001+.002*absf(sin(2.62*a)))
+		var center:=p+b.x*(sin(a*4.53)*w)+b.y*(.006*sin(8.26*a))+b.z*(.00012*i)
+		_print(center,b,[Vector2(-d.x,d.y),Vector2(d.x,0.),Vector2(-d.x*.3,-d.y)],col)
 
 func _digit(p:Vector3,b:Basis,value:int,unit:float,col:String)->void:
 	# Painted numerals use one connected stroke to avoid beveled overlap.

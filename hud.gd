@@ -295,7 +295,7 @@ func _menu(r:RefCounted)->void:
 	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
 	var pad:bool=world.pad>=0
 	if r.completed==3:
-		draw_rect(Rect2(0.,0.,width,720.),Color("08212584"))
+		focus=243.+width*.033
 		_tag(focus-242.,137.,484.,446.,DARK,16.)
 		_label(nameplate+"     /     FINISH",focus,185.,18,HONEY,false,1)
 		_label("%d / 12"%r.finish_rank,focus,271.,81,PAPER,true,1)

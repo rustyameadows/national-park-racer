@@ -18,7 +18,11 @@ func _deck(width:float,front:float,back:float,col:=OAK,top:=.385)->void:
 		_box(Vector3(s*width*.88,top-.113,front+span),Vector3(.032,.039,span-.036),HICKORY,TIMBER)
 
 func _valise(p:Vector3,h:Vector3,col:String,edge:String,b:=Basis.IDENTITY)->void:
-	_box(p,h,col,HIDE,.052,b)
+	_box(p,h,col,HIDE,.047,b)
+	if close:
+		var cap:=p+b.z*(h.z+.001)
+		_loop(cap,b,Vector2(h.x-.036,h.y-.021),.0035,_grain(edge,1.07),HIDE)
+		_worn(cap+b.y*(h.y-.031),b,h.x*.886,"d8a46d")
 	var rim:=Vector3(h.x+.006,h.y+.007,h.z*.146)
 	_box(p+b.z*h.z*.44,rim,edge,HIDE,.013,b)
 	for side:float in SIDES:
@@ -27,9 +31,13 @@ func _valise(p:Vector3,h:Vector3,col:String,edge:String,b:=Basis.IDENTITY)->void
 			_box(corner,Vector3(.06,.059,.049),edge,HIDE,.03,b)
 			_peg(corner+b.z*.044,b.z,.008,.008,BRASS)
 		var point:=p+b.z*h.z+b.x*side*h.x*.67
-		_box(point,Vector3(.044,.051,.013),BRASS,METAL,.007,b)
+		_box(point,Vector3(.049,.058,.013),BRASS,METAL,.007,b)
 		_box(point+Y*.016+b.z*.02,Vector3(.027,.046,.012),GOLD,METAL,.008,b)
 		_peg(point+b.z*.033,b.z,.011,.006,IRON)
+		if close:
+			_rod(point-b.x*.031+b.z*.029+b.y*.034,point+b.x*.031+b.z*.029+b.y*.034,.007,GOLD)
+			_rod(point+b.z*.033,point+b.z*.033-b.y*.015,.005,INK,HIDE)
+			for k:float in SIDES:_peg(point+b.z*.014+b.x*.035*k-b.y*.033,b.z,.005,.003,BRASS)
 		var hinge:=p+b.x*side*.127+b.z*h.z
 		_box(hinge,Vector3(.024,.027,.025),BRASS,METAL,.011,b)
 		_rod(hinge,hinge+b.z*.059,.012,edge,HIDE)
@@ -50,12 +58,15 @@ func _roll(p:Vector3,w:float,r:float,col:String,strap:=BELT,b:=Basis.IDENTITY)->
 		if close:_buckle(t+z*(r+.022),.028,b)
 		_peg(end,s*x,r*.922,.005,shade,TWILL)
 		var coil:=PackedVector3Array()
-		var n:=52 if close else 16
+		var n:=70 if close else 16
 		for j in n+1:
 			var a:=float(j)/n
 			var angle:=a*PI*5.4
 			coil.append(end+s*x*.009+(y*cos(angle)+z*sin(angle))*r*(.046+.84*a))
-		_wire(coil,r*.106,_grain(col,1.06),TWILL,x)
+		_wire(coil,r*.111,_grain(col,1.025),TWILL,x)
+		if close:
+			_hoop(end,STARBOARD if x==X else FRONT,r*.969,.006,_grain(col,.91),TWILL)
+			_peg(end+s*x*.013,s*x,r*.168,.005,_grain(col,.66),TWILL)
 
 func _canvas(p:Vector3,h:Vector3,col:String)->void:
 	if not close:
@@ -103,7 +114,33 @@ func _pack(p:Vector3,h:Vector3,col:String,trim:String)->void:
 			cord.append(lid+Vector3(.858*h.x*x,h.y*(-.271+.098*pow(x,6)),h.z*(.318-.064*pow(x,6))))
 		_wire(cord,.006,_grain(trim,.879),HIDE)
 		_seam(pouch+Vector3(-h.x*.641,h.y*.136,h.z*.339),pouch+Vector3(h.x*.641,h.y*.136,h.z*.339),"d9b481",.0018)
-		_peg(lid+Z*h.z*.336,Z,.018,.007,BRASS)
+	# A small felt medallion on the flap sits between the leather straps.
+	# Distinct shapes keep the packs recognizable from behind at race speed.
+	var center:=lid+Z*h.z*.34+Y*.012
+	var radius:=minf(h.x*.25,h.y*.214)
+	var dye:="27614f" if id==Cast.MAPLE else ("a03c21" if id==Cast.GUS else "334f63")
+	_peg(center-Z*.014,Z,radius,.026,dye,TWILL)
+	var front:=center+Z*.013
+	_hoop(front,Basis.IDENTITY,radius*.954,.006,"ebb263",TWILL)
+	if close:
+		for i in 16:
+			var a:=TAU*i/16.
+			var q:=front+(cos(a)*X+sin(a)*Y)*radius*.849
+			_rod(q,q+(-sin(a)*X+cos(a)*Y)*.009,.0019,LINEN,TWILL)
+	match id:
+		Cast.MAPLE:
+			_pine(front,Basis.IDENTITY,radius*1.18,IVORY)
+			_rod(front-Y*.4*radius,front-Y*.682*radius,.005,IVORY,TWILL)
+		Cast.GUS:
+			for j in 6:
+				var a:=j*PI/3.
+				_rod(front,front+(X*cos(a)+Y*sin(a))*.641*radius,.005,IVORY,TWILL)
+			_hoop(front,Basis.IDENTITY,.492*radius,.005,IVORY,TWILL)
+		Cast.KIP:
+			_print(front,Basis.IDENTITY,[Vector2(-.052,-.02),Vector2(-.016,.044),Vector2(.019,-.02)],IVORY,TWILL)
+			_print(front+Z*.001,Basis.IDENTITY,[Vector2(-.018,-.02),Vector2(.021,.022),Vector2(.05,-.02)],"dc7939",TWILL)
+		Cast.RIFF:
+			_stamp(front,Basis.IDENTITY,.69*radius,IVORY)
 	_wire([p+Vector3(-.089,h.y,0),p+Vector3(-.064,h.y+.041,0),p+Vector3(.064,h.y+.041,0),p+Vector3(.089,h.y,0)],.013,trim,HIDE)
 
 func _lantern(p:Vector3,r:float,col:=BRASS)->void:
@@ -133,41 +170,78 @@ func _pennant(item:Array)->void:
 	var span:float=item[2]
 	var side:float=item[3]
 	var point:=func(u:float,v:float):
-		return span*Vector3((.751*u+.042*sin(u*TAU))*side,-.063*u-.632*(1.-u*.956)*v,.608*u+.131*sin(u*TAU+.26*v)*u)
+		var gap:=.68*(1.-u*.968)
+		var bow:=.084*u
+		var sweep:=u
+		match id:
+			Cast.MAPLE:
+				bow=.43*u
+				gap=.629*(1.-u*.975)
+			Cast.JUNE:
+				gap=.794
+				bow=.144*u+.02*sin(u*TAU)
+			Cast.GUS:
+				gap=.68-.085*u
+				sweep=u*(1.-.146*(1.-absf(2.*v-1.)))
+				bow=.089*u+.038*sin(u*TAU)
+			Cast.MICA:
+				bow=.451*u+.081*sin(TAU*u)
+				gap=.739*(1.-u*.997)
+			Cast.VEGA:
+				bow=.324*u+.092*sin(PI*u)
+		return span*Vector3((.628*sweep+.034*sin(u*TAU))*side,-bow-gap*v,.693*sweep+.113*sin(u*TAU+.381*v)*u)
 	c._begin()
-	c._grid(7,3,point,col,TWILL,false)
-	c._grid(7,3,func(u:float,v:float):return point.call(u,1.-v),col,TWILL,false)
+	var n:=16 if close else 8
+	for j in 2:c._grid(n,6 if close else 4,func(u,v):return point.call(u,v if j==0 else 1.-v),col,TWILL,false)
 	if close:
-		var edge:=PackedVector3Array()
-		for j in 8:edge.append(point.call(float(j)/7.,.95))
-		_wire(edge,.0027,_grain(col,.8),TWILL,Y)
-		var mark:Vector3=point.call(.271,.475)
-		var axis:=Vector3(.636,0.,-.762*side).normalized()
-		var tangent:=Y.cross(axis)
+		for v:float in [.032,.973]:
+			var hem:=PackedVector3Array()
+			for j in n+1:hem.append(point.call(j/float(n),v))
+			_wire(hem,.0018,_grain(col,.791),TWILL,Y)
+		var mid:=.474 if id==Cast.JUNE else .262
+		var mark:Vector3=point.call(mid,.455)
+		var dx:Vector3=(point.call(mid+.093,.455)-point.call(mid-.093,.455)).normalized()
+		var dy:Vector3=(point.call(mid,.24)-point.call(mid,.68)).normalized()
+		var axis:=dx.cross(dy).normalized()
 		for s:float in SIDES:
 			var under:=mark+s*axis*.009
-			if id==Cast.VEGA:
-				for j in 5:
-					var a:=j*TAU/5.
-					_rod(under,under+span*.149*(Y*cos(a)+tangent*sin(a)),span*.041,HONEY,TWILL,.001)
-			elif id==Cast.MAPLE or id==Cast.GUS:
-				_rod(under-Y*.117*span,under+Y*.053*span,.004,IVORY,TWILL)
-				for j in 3:
-					var root:=under+Y*(j-1)*span*.051
-					_rod(root,root+Y*.079*span,span*(.091-.016*j),IVORY,TWILL,.001)
-			else:
-				_peg(mark,axis*s,span*.078,.009,IVORY,TWILL)
+			var face:=Basis(dy.cross(axis*s),dy,axis*s)
+			match id:
+				Cast.VEGA:
+					for j in 5:
+						var a:=j*TAU/5.
+						_rod(under,under+span*.163*(face.y*cos(a)+face.x*sin(a)),span*.041,HONEY,TWILL,.001)
+				Cast.MAPLE:
+					_pine(under,face,.367*span,IVORY)
+					_rod(under-Y*.173*span,under-Y*.061*span,.004,IVORY,TWILL)
+				Cast.JUNE:
+					_digit(under,face,2,.042*span,"292122")
+				Cast.GUS:
+					var w:=span*.341
+					_print(under,face,[Vector2(-w*.42,w*.48),Vector2(w*.42,w*.48),Vector2(w*.325,-w*.184),Vector2(0.,-w*.48),Vector2(-w*.325,-w*.184)],PINE)
+					_pine(under+s*axis*.002,face,w*.647,LINEN)
+				Cast.MICA:
+					var w:=span*.376
+					_print(under,face,[Vector2(-w*.36,-w*.19),Vector2(w*.39,-w*.19),Vector2(0.,w*.069)],LINEN)
+					var branch:=under+Y*w*.135+axis*s*.002
+					_rod(branch,branch-Y*w*.277,.004,"815536",TIMBER)
+					for j in 6:
+						var a:=j*TAU/6.
+						var unit:=face.x*cos(a)+Y*sin(a)
+						_rod(branch,branch+unit*w*.288,.009,"587139",TWILL,.001)
+				_:
+					_peg(mark,axis*s,span*.078,.009,IVORY,TWILL)
 	c._commit(node)
 
 func _mudguard(k:int,col:String)->void:
 	var front:=k>=2
 	var side:=1. if k%2==1 else -1.
-	var radius:=.34 if front else .381
-	var w:=.157 if front else .19
-	var sweep:=1.086 if front else 1.232
+	var radius:=(.297 if front else .334)*float(c.FRONT_SCALE[id] if front else c.REAR_SCALE[id])+.026
+	var w:=.146 if front else .171
+	var sweep:=1.198 if front else 1.321
 	var steps:=12 if not close else 24
 	var here:=func(t:float,angle:float,inset:float):
-		var bend:=radius+.039*sqrt(1.-t*t*.994)+inset
+		var bend:=radius+.032*sqrt(1.-t*t*.994)+inset
 		return Vector3(t*w,bend*cos(angle),bend*sin(angle))
 	c._begin()
 	for layer in [0,1]:
@@ -203,6 +277,7 @@ func _mallet(side:float)->void:
 	c._commit(pivot)
 
 func fenders()->void:
+	_moving_piece()
 	if id==Cast.RIFF:_tent()
 	for flag in _flags:_pennant(flag)
 	if id==Cast.MICA:
@@ -213,6 +288,7 @@ func fenders()->void:
 		for s:float in SIDES:_mallet(s)
 
 func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	_settle(t,steer,pace,brake,load,air,hit)
 	for node in _cloth:
 		node.rotation.y=sin(t*15.6+id)*(.091+pace*.223)-.294*steer
 		node.rotation.x=.114-.286*pace+.045*sin(t*17.15)+.16*load
@@ -223,10 +299,10 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 
 
 func _tent()->void:
-	_awning=c._part(c._body,"Riff canvas",Vector3(.521,1.401,.704))
+	_awning=c._part(c._body,"Riff canvas",Vector3(.43,1.451,.674))
 	c._begin()
 	var shape:=func(t:float,u:float):
-		return Vector3(.241*t-.032*u+.047*sin(PI*t+1.71*u)*u,.215*t-.117*sin(PI*t)-u*(.245+.08*sin(PI*t)),.268*t+.128*u)
+		return Vector3(.39*t-.061*u+.075*sin(PI*t+1.71*u)*u,.255*t-.102*sin(PI*t)-u*(.333+.073*sin(PI*t)),.365*t+.17*u)
 	for layer in [0,1]:
 		for half in [0,1]:
 			c._grid(6,5,func(u:float,v:float):
@@ -235,7 +311,203 @@ func _tent()->void:
 		var seam:=PackedVector3Array()
 		for j in 6:seam.append(shape.call(q,j/5.))
 		_wire(seam,.0055,"995730",TWILL,X)
+		var start:Vector3=shape.call(q,0.)
+		_hoop(start,STARBOARD,.014,.006,BRASS)
+		if close:
+			for i in 6:
+				var stitch:Vector3=shape.call(q,(i+.09)/6.)
+				_rod(stitch+X*.009,stitch-X*.009,.003,"eed49c",TWILL)
 	var tip:Vector3=shape.call(1.,1.)
 	_rod(tip,tip-Y*.112,.004,IRON)
 	_peg(tip-Y*.138,Y,.018,.031,BRASS)
 	c._commit(_awning)
+
+# One prop per chassis has a real hinge or attachment eye, in the chassis
+# frame. The same pivot serves normal spring travel and event accents.
+var _keepsake:Node3D
+var _hinge:=Basis.IDENTITY
+var _rest_pose:=Basis.IDENTITY
+
+func _moving_piece()->void:
+	var anchor:=Vector3.ZERO
+	var label:=""
+	c._begin()
+	match id:
+		Cast.MAPLE:
+			label="Canvas canteen"
+			anchor=Vector3(.468,.981,.617)
+			_rod(Vector3.ZERO,Vector3(.012,-.112,.024),.01,"8a5327",HIDE)
+			_hoop(Vector3.ZERO,STARBOARD,.019,.004,GOLD)
+			var bottle:=Vector3(.014,-.189,.028)
+			_ball(bottle,Vector3(.047,.112,.078),"737448",TWILL)
+			_peg(bottle+Y*.091,Y,.022,.035,"777747",ENAMEL)
+			_peg(bottle+Y*.12,Y,.024,.014,GOLD)
+			_hoop(bottle,Basis.IDENTITY,.05,.008,"96502b",HIDE)
+			_peg(bottle+X*.044,X,.026,.007,"c4853d",HIDE)
+		Cast.JUNE:
+			label="Luggage fob"
+			anchor=Vector3(-.435,1.106,.86)
+			_hoop(Vector3.ZERO,PORT,.026,.006,GOLD)
+			_rod(-Y*.018,-Y*.125,.008,HICKORY,HIDE)
+			var pouch:=-Y*.157
+			_ball(pouch,Vector3(.053,.087,.083),"c99357",TWILL)
+			if close:
+				for j in range(-3,4):
+					_hoop(pouch+Y*.018*j,TOP,.065-.0021*j*j,.006,"b17941",TWILL)
+			var tag:=pouch-Y*.087+Z*.056
+			_box(tag,Vector3(.063,.051,.009),"398484",TWILL,.009,PORT*Basis(Z,.24))
+			_peg(tag-X*.006,X*-1.,.011,.008,GOLD)
+		Cast.GUS:
+			label="Thermos clamp"
+			anchor=Vector3(-.476,.743,.73)
+			_rod(-X*.058,X*.028,.03,BELT,HIDE)
+			_peg(X*-.058,-X,.023,.008,GOLD)
+			_rod(-Y*.151,Y*.114,.059,"c3321b",ENAMEL)
+			_rod(-Y*.159,-Y*.126,.061,ALUMINUM)
+			_rod(Y*.027,Y*.092,.06,IVORY,ENAMEL)
+			_peg(Y*.108,Y,.058,.034,"a03223",ENAMEL)
+			_peg(Y*.136,Y,.039,.047,IRON)
+			_rod(Y*.184-X*.055,Y*.184+X*.055,.01,ALUMINUM)
+			_hoop(-Y*.036,TOP,.061,.009,IRON)
+			_hoop(Y*.103,TOP,.06,.006,BRASS)
+			_box(Vector3(-.061,.06,0.),Vector3(.002,.019,.025),"597d72",HIDE,.001)
+			_hinge=Basis(X,.23)
+		Cast.PIP:
+			label="Bow line"
+			anchor=Vector3(.483,.66,.181)
+			# A doubled catenary, suspended from the two rail knots.
+			for strand in (3 if close else 1):
+				var lay:=PackedVector3Array()
+				for i in (37 if close else 13):
+					var u:=i/(36. if close else 12.)
+					var n:=TAU*(u*7.5+strand/3.)
+					lay.append(Vector3(.014+.008*sin(n),-.224*4.*u*(1.-u)+.008*cos(n),-.196+u*.392))
+				_wire(lay,.009 if close else .016,"80512a" if strand==0 else "d0a061",TWILL,X)
+		Cast.VEGA:
+			label="Storm lantern"
+			anchor=Vector3(.346,1.059,.898)
+			_lantern(-Y*.305,.109,IRON)
+			_hoop(-Y*.014,Basis.IDENTITY,.029,.009,GOLD)
+			_rod(-Y*.026,-Y*.063,.013,IRON)
+			_hoop(-Y*.054,TOP,.045,.007,GOLD)
+			_hoop(-Y*.269,TOP,.101,.009,COPPER)
+		Cast.DASH:
+			label="Exhaust flap"
+			anchor=Vector3(0.,.79,1.129)
+			_rod(-X*.064,X*.064,.013,BRASS)
+			_peg(-Y*.082,Z,.082,.012,CHILI,ENAMEL)
+			_peg(-Y*.082+Z*.009,Z,.062,.009,"8d3425",ENAMEL)
+			_peg(-Y*.082+Z*.016,Z,.014,.012,ALUMINUM)
+			_hoop(-Y*.082+Z*.012,Basis.IDENTITY,.074,.006,"e65629",ENAMEL)
+		Cast.FERN:
+			label="Contact prints"
+			anchor=Vector3(-.299,.944,-.823)
+			for i in 2:
+				var spin:=FRONT*Basis(Z,.21-i*.45)
+				var print_pos:=Vector3(-.037+.067*i,-.046-i*.013,-.012*i)
+				_mountain(print_pos,.073,spin,i==1)
+				_box(print_pos-spin.y*.057,Vector3(.073,.014,.003),LINEN,HIDE,.001,spin)
+				if close:_seam(print_pos-spin.y*.057-X*.036-Z*.004,print_pos-spin.y*.057+X*.036-Z*.004,HICKORY,.0012,.009)
+			_peg(Vector3.ZERO,-Z,.011,.034,ALUMINUM)
+		Cast.RIFF:
+			label="Tea mug"
+			anchor=Vector3(.249,.374,-1.346)
+			_hoop(-Y*.031,FRONT,.032,.007,BRASS)
+			var mug:=Vector3(.046,-.083,-.006)
+			_rod(mug-Y*.053,mug+Y*.045,.054,"26767a",ENAMEL)
+			_hoop(mug+Y*.045,TOP,.054,.005,IVORY,ENAMEL)
+			_peg(mug+Y*.044,Y,.046,.003,PINE,HIDE)
+			_rod(mug+X*.044,mug+X*.071-Y*.036,.004,LINEN,TWILL)
+			_box(mug+X*.074-Y*.044,Vector3(.014,.016,.004),HONEY,HIDE,.003,Basis(Z,.385))
+			_hinge=Basis(Z,.54)
+		Cast.MICA:
+			label="Picnic lid"
+			anchor=Vector3(-.071,.909,.571)
+			var lid:=Z*.237
+			_box(lid,Vector3(.341,.025,.252),"b17237",CROSSCUT,.024)
+			_box(lid-Y*.026,Vector3(.295,.004,.217),"c98a47",TIMBER,.003)
+			if close:
+				for i in 15:
+					var y:=-.202+.029*i
+					_rod(lid+Vector3(-.294,-.029,y),lid+Vector3(.294,-.029,y),.007,"e3a05b",CROSSCUT)
+			for s:float in SIDES:
+				_box(lid+Vector3(s*.193,.033,.0),Vector3(.016,.013,.253),BELT,HIDE,.009)
+				_peg(lid+Vector3(s*.193,.044,.201),Y,.008,.005,GOLD)
+			if close:
+				for j in 19:
+					var x:=-.315+j*.035
+					_rod(Vector3(x,.023,-.008),Vector3(x,.023,.482),.009,"dd9a52",TIMBER)
+				for j in 11:
+					var z:=.011+.046*j
+					_rod(Vector3(-.333,.026,z),Vector3(.333,.026,z),.005,"d9873e",CROSSCUT)
+			_wire([lid+Vector3(-.104,.026,-.011),lid+Vector3(-.082,.074,0.),lid+Vector3(.082,.074,0.),lid+Vector3(.104,.026,-.011)],.013,BELT,HIDE)
+		Cast.KIP:
+			label="Climber mug"
+			anchor=Vector3(-.407,1.015,.981)
+			_loop(-Y*.076,PORT,Vector2(.043,.081),.009,ALUMINUM)
+			_rod(-Y*.032-Z*.043,-Y*.076-Z*.043,.013,BRASS)
+			var mug:=-Y*.198
+			_hoop(mug+Y*.012-Z*.093,PORT,.056,.011,IVORY,ENAMEL)
+			_rod(mug-Y*.074,mug+Y*.064,.088,"2f6d74",ENAMEL)
+			_rod(mug+Y*.023,mug+Y*.064,.089,IVORY,ENAMEL)
+			_hoop(mug+Y*.067,TOP,.089,.006,IRON)
+			_peg(mug+Y*.064,Y,.081,.004,"5d3822",HIDE)
+			_peg(mug-X*.077,-X,.033,.014,"bc7c41",HIDE)
+			_hinge=Basis(X,-.21)
+		Cast.SCOUT:
+			label="Survey needle"
+			_hinge=Basis(-X,Vector3(0.,.6,.8),Vector3(0.,.8,-.6))
+			anchor=Vector3(0.,.594,-.91)+_hinge*Vector3(.145,.139,.117)
+			for s:float in SIDES:
+				_print(Vector3.ZERO,Basis.IDENTITY,[Vector2.RIGHT*.014,-Vector2.RIGHT*.014,Vector2(.039,.073)*s],CHILI if s>0 else INK)
+			_peg(Vector3.ZERO,Z,.01,.007,GOLD)
+		Cast.RIO:
+			label="Clattering lid"
+			anchor=Vector3(0.,.645,-.654)
+			var lid:=Vector3(0.,.03,-.283)
+			_ball(lid,Vector3(.309,.061,.309),"db4726",ENAMEL)
+			_hoop(lid-Y*.013,TOP,.307,.014,IRON)
+			_hoop(lid+Y*.017,TOP,.284,.008,"ef6232",ENAMEL)
+			_wire([lid+Y*.045-X*.076,lid+Y*.09-X*.059,lid+Y*.098+X*.071,lid+Y*.045+X*.087],.013,INK)
+	_keepsake=c._part(c._body,label,anchor)
+	_keepsake.basis=_hinge
+	c._commit(_keepsake)
+
+func _settle(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	var wiggle:=sin(t*6.3+id*.728)*pace
+	var recoil:=.27*air-.18*load+.28*brake+.35*hit
+	match id:
+		Cast.PIP:_rest_pose=Basis(Z,.112+.071*wiggle+.079*steer)
+		Cast.DASH:_rest_pose=Basis(X,-.31-.48*pace+.079*wiggle)
+		Cast.FERN:_rest_pose=Basis(Z,-.08+.161*steer+.04*wiggle)
+		Cast.MICA:_rest_pose=Basis(X,-.312-clampf(.041*air-.038*load+.007*wiggle,0.,.073))
+		Cast.SCOUT:_rest_pose=Basis(Z,-.29*steer+.067*wiggle)
+		Cast.RIO:_rest_pose=Basis(X,clampf(.029*air-.047*load+.014*wiggle,0.,.07))
+		_:
+			var intensity:=.46 if id in [Cast.GUS,Cast.VEGA] else 1.
+			_rest_pose=Basis(X,intensity*(recoil+.101*wiggle))*Basis(Z,intensity*(.117*steer+.066*wiggle))
+	_keepsake.basis=_hinge*_rest_pose
+
+func emote(t:float,energy:float,side:float)->void:
+	# Absolute time drives accents so a replay seek never adds impulses.
+	if not _keepsake:return
+	var bob:=sin(t*14.6+id*.83)
+	var tilt:=energy*(.6+.4*bob)
+	var accent:=Basis.IDENTITY
+	match id:
+		Cast.MAPLE:accent=Basis(X,-.29*energy*bob)*Basis(Z,.137*tilt)
+		Cast.JUNE:accent=Basis(Z,-.382*tilt)
+		Cast.GUS:accent=Basis(X,.149*bob*energy)
+		Cast.PIP:accent=Basis(Z,.474*tilt)
+		Cast.VEGA:accent=Basis(Z,.255*tilt)
+		Cast.DASH:accent=Basis(X,-.704*tilt)
+		Cast.FERN:accent=Basis(Z,.274*energy*bob)
+		Cast.RIFF:accent=Basis(X,.41*tilt)*Basis(Z,.195*tilt*side)
+		Cast.MICA:accent=Basis(X,-.19*tilt)
+		Cast.KIP:accent=Basis(X,-.42*tilt)*Basis(Z,-.246*tilt)
+		Cast.SCOUT:accent=Basis(Z,energy*(.667*side+.741*bob))
+		Cast.RIO:accent=Basis(X,.192*tilt)
+	_keepsake.basis=_hinge*_rest_pose*accent
+	for flag in _cloth:flag.rotation.x-=.238*tilt
+	for i in _mallets.size():_mallets[i].rotation.x+=tilt*(.184 if i==0 else -.221)
+	if _awning:_awning.rotation.x-=.16*tilt

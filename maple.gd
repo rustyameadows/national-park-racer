@@ -17,11 +17,18 @@ const RUBBER:=7
 const BRAKE_GLASS:=8
 const FINISHES:=12
 const Camp:=preload("camp_karts.gd")
+const Acting:=preload("racer_acting.gd")
+var acting:Acting
 var _camp:Camp
-const GRIP:=Vector3(0,.246,-.511)
+const GRIP:=Vector3(0,.217,-.542)
 const DRIVER_SEAT:=Vector3(0,.611,.10)
 const STEERING_AXIS:=Vector3(0,.5553,.8317)
-const TIRE_FRONT:=.297/.334
+# Nominal rear radius, front radius and half track are also used by the
+# four road probes. Keep handling classes separate from visual changes.
+const REAR_SCALE:=[.82,.82,.82,.76,.78,.72,.72,.76,.88,.80,.80,.80]
+const FRONT_SCALE:=[.62,.66,.80,.65,.60,.62,.60,.60,.85,.77,.60,.64]
+const TRACK_FRONT:=[.590,.60,.663,.579,.578,.547,.587,.591,.663,.563,.568,.585]
+const TRACK_REAR:=[.70,.694,.728,.661,.669,.637,.658,.672,.728,.648,.675,.66]
 
 static var _finish:Shader
 static var _headlight:Shader
@@ -80,6 +87,7 @@ var _glove := "553224"
 func build(crafted: bool = true, rival: int = 0) -> void:
 	_cut = crafted
 	_rival = rival
+	acting=Acting.new(rival)
 	# Any racer can occupy the front seat. Standalone previews also receive
 	# the detailed treatment regardless of which driver was selected.
 	var course:Node=get_parent().get_parent() if get_parent() else null
@@ -144,8 +152,8 @@ vec3 tail_curve(float s){
 	float wind=.17+.83*stream;
 	float curl=sin(wave+.94)+.24*sin(wave*1.83-.76);
 	float billow=cos(wave-.27)+.23*sin(wave*2.1+.53);
-	vec3 q=vec3(-.202,.410,.114);
-	q.x+=s*(-.56-.174*stream-.118*turn+shorter*.092+.046*curl*wind);
+	vec3 q=vec3(.202,.410,.114);
+	q.x+=s*(.56+.174*stream-.118*turn-shorter*.092+.046*curl*wind);
 	q.y+=s*(.163-.355*(1.-stream)-shorter*(.123+.058*stream)+.095*lift);
 	q.y+=s*.082*billow*wind+.024*wind*sin(4.5*s);
 	// The two buggies carry a crossbar behind the seat. Lift both tails
@@ -301,7 +309,7 @@ void fragment(){
 			float chips=smoothstep(.681,.776,abrasion);
 			float wear=clamp(chip*.47+scuff*.47+rim*.15*mid+chips*detail,0.,1.);
 			// On cream paint only the deepest cuts expose the darker wood.
-			wear*=mix(.875,.48,smoothstep(.56,.9,paint.b));
+			wear*=mix(.69,.34,smoothstep(.56,.9,paint.b));
 			vec3 wood=mix(vec3(.99,.816,.559),vec3(.44,.224,.103),
 				smoothstep(.681,.769,max(abrasion,mask-.02)));
 			c=mix(c,wood,wear);
@@ -360,10 +368,14 @@ void fragment(){
 			float chisel=sin((pos.x+pos.z*.78)*212.+broad*16.+mid*2.);
 			c*=1.008+.039*chisel*detail+.086*(mid-.5)+(.067-.134*grooves)*detail;
 			// Soft carved fur catches a narrow halo under low backlighting.
-			RIM=.28;
-			RIM_TINT=.84;
+			RIM=.348;
+			RIM_TINT=.73;
 			height=detail*(.00026*chisel-.00115*grooves);
-			rough=.731;
+			rough=.792;
+			// Backlit guard hairs catch a pale, low-saturation reflection.
+			// Absorption at the roots keeps dark coats legible against the rim.
+			BACKLIGHT=vec3(.52,.4,.31)*c*c;
+			glint=.223;
 		} else if(surface==10 || surface==11) {
 			// Sawing the same stock across the grain reveals concentric rings.
 			vec3 plank=surface==10?pos:pos.zyx;
@@ -415,7 +427,7 @@ void fragment(){
 		} else if(surface==5) {
 			relief=grain.r;
 			height+=relief*.0032;
-			rough=.77-.18*relief;
+			rough=.821-.17*relief;
 			RIM=.37;
 		} else if(surface==3 || surface==4) {
 			relief=(surface==4?grain.r:grain.g)*1.29;
@@ -437,7 +449,7 @@ void fragment(){
 				height-=.00091*abrasion;
 			}
 		}
-		c*=1.+.63*relief;
+		c*=1.+(surface==5?.89:.67)*relief;
 	}
 	if(!OUTPUT_IS_SRGB)c=pow(clamp(c,vec3(0.),vec3(1.24)),vec3(2.2));
 	// Soften the transition between the planed faces without erasing
@@ -511,7 +523,8 @@ void fragment(){
 	_travel.build_tail()
 	for rear in [true,false]:
 		for sign_x in [-1,1]:
-			var center:=Vector3((.728 if rear else .663)*sign_x,.334 if rear else .297,.748 if rear else -.78)
+			var radius:float=.334*REAR_SCALE[rival] if rear else .297*FRONT_SCALE[rival]
+			var center:=Vector3((TRACK_REAR[rival] if rear else TRACK_FRONT[rival])*sign_x,radius,.748 if rear else -.78)
 			var wheel:=_part(self,"Hub",center)
 			var tire:=_part(wheel,"Tire",Vector3.ZERO)
 			if rear:
@@ -523,7 +536,9 @@ void fragment(){
 				var copy:=MeshInstance3D.new()
 				copy.mesh=_rollers[_wheels.size()-2].get_child(0).mesh
 				tire.add_child(copy)
-				tire.scale=Vector3(.832,TIRE_FRONT,TIRE_FRONT)
+			var width:float=.805 if rear else .616
+			if _rival in [Cast.MAPLE,Cast.JUNE]:width=.993 if rear else .623
+			tire.scale=Vector3(width,radius/.334,radius/.334)
 			if _rival in [Cast.PIP,Cast.VEGA,Cast.DASH,Cast.FERN,Cast.KIP,Cast.SCOUT,Cast.RIO]:
 				tire.scale.x*=.732
 			_wheels.append(wheel)
@@ -599,10 +614,21 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 	_driver.rotation=_lean
 	_head.position=Vector3(0,Cast.HEAD_Y[_rival]-DRIVER_SEAT.y+.006*sin(odometer*1.52)*pace-.021*load+.015*air,-.095-.021*brake)
 	_head.rotation=_neck
-	_steer(steer)
 	_artist.react(t,steer,pace,brake,load,air,hit)
 	_camp.react(t,steer,pace,brake,load,air,hit)
 	_travel.react(t,steer,pace,brake,load,air,hit)
+	# The performance is layered onto the physical response of the seated
+	# racer. Solve wrists last, so leaning never breaks the steering grip.
+	acting.pose(t)
+	_driver.rotation+=acting.spine
+	_driver.position+=acting.shift
+	_head.rotation+=acting.neck
+	var f:=acting.face
+	var e:=acting.extras
+	_artist.emote(f.x,f.y,f.z,f.w,e.x,e.y)
+	_camp.emote(t,acting.accent,acting.side)
+	_travel.emote(acting.accent,e.z,e.w)
+	_steer(steer)
 	for k in 4:
 		var center:=_rest[k]
 		if offsets.size()==4:center.y+=offsets[k]
@@ -610,7 +636,7 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 		var yaw:=-steer*(.328+.026*side*steer) if k>=2 else 0.
 		_wheels[k].position=center
 		_wheels[k].rotation.y=yaw
-		var radius:=.334 if k<2 else .297
+		var radius:=_rest[k].y
 		var angle:=spins[k] if spins.size()==4 else -odometer/radius
 		_rollers[k].rotation.x=angle
 		if dt>0. or reset:
@@ -619,7 +645,7 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 			var omega:=absf(speed)/radius
 			if not reset and dt<=.025:
 				omega=absf(wrapf(angle-_spin_angles[k],-PI,PI))/dt
-			_tire_meshes[k].set_instance_shader_parameter("lug_span",omega*16./(TAU*120.))
+			_tire_meshes[k].set_instance_shader_parameter("lug_span",omega*16./(TAU*120.) if _rival in [Cast.GUS,Cast.MICA,Cast.RIFF] else 0.)
 		_spin_angles[k]=angle
 		# Both ends of every arm stay pinned. Shear the spring and links
 		# between the sprung inner pivot and the actual axle bearing.
@@ -629,7 +655,7 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 	var wind:=smoothstep(.3,19.,absf(speed))
 	for m in _ribbons:
 		m.set_shader_parameter("clock",cycle*3.65+odometer*.316)
-		m.set_shader_parameter("stream",wind)
+		m.set_shader_parameter("stream",.46+.54*wind)
 		m.set_shader_parameter("turn",steer*.85+hit*.4)
 		m.set_shader_parameter("lift",air+.5*brake+.47*load)
 	_mats[RUBBER].set_shader_parameter("dust",dust)
@@ -640,26 +666,21 @@ func ride(t:float,odometer:float,steer:float,compression:float,roll:float,pitch:
 
 func _steer(steer:float)->void:
 	# Wheel and gloves turn about the actual inclined steering shaft.
-	var spin:=Basis(STEERING_AXIS.normalized(),-.53*steer)
+	# Shrink the rim in its plane, keeping the shaft seated in its socket.
+	var rim:float=[.87,.8,.77,.81,.79,.72,.76,.794,.83,.89,.79,.75][_rival]
+	var plane:=Basis(Vector3.RIGHT,.982)
+	var spin:=Basis(STEERING_AXIS.normalized(),-.53*steer)*plane*Basis.from_scale(Vector3(rim,1.,rim))*plane.transposed()
 	_tiller.transform=Transform3D(spin,DRIVER_SEAT+GRIP-spin*GRIP)
 	for k in 2:
 		var side:float=-1. if k==0 else 1.
 		var shoulder:=_travel.shoulder(side)
-		var glove:=Vector3(.235*side,.255,-.504)
+		var glove:=Vector3(.235*side,.226,-.535)
 		var a:=_driver.transform*shoulder
 		var b:=_tiller.transform*glove
 		if _rival==Cast.RIO:
 			b.y+=.019*maxf(.0,sin(_last_time*18.85+k*PI))
-		var before:=glove-shoulder
-		var after:=b-a
-		# Stretch only the sleeve axis, leaving the cuff thickness intact.
-		var basis:=Basis(Quaternion(before.normalized(),after.normalized()))
-		var d:=before.normalized()
-		var extra:=after.normalized()*(after.length()/before.length()-1.)
-		basis.x+=extra*d.x
-		basis.y+=extra*d.y
-		basis.z+=extra*d.z
-		_arms[k].transform=Transform3D(basis,a-basis*shoulder)
+		var grip:=acting.hand(k,a,b)
+		_travel.pin_arm(k,a,grip,acting.elbows[k],acting.spread[k]*acting.weight[k])
 
 func suspension(crouch:float, landing:float, air:float) -> void:
 	_body.position.y-=.052*crouch+.097*landing-.025*air
@@ -840,8 +861,9 @@ func _linkage(k:int) -> void:
 	_tube(ball*.16,ball*.65,.052,"bfa481")
 	_tube(ball*.50,ball*.83,.058,"554742")
 	for s in [-1.,1.]:
-		var anchor:=Vector3(.012*side,-.091,s*.164)
-		var knuckle:=Vector3(outer*.87,-.071,s*.025)
+		var arm_scale:=_rest[k].y/(.334 if k<2 else .297)
+		var anchor:=Vector3(.012*side,-.091*arm_scale,s*.164)
+		var knuckle:=Vector3(outer*.87,-.071*arm_scale,s*.025)
 		_tube(anchor,knuckle,.022,"d5974b")
 		_tube(anchor+Vector3.UP*.187,knuckle+Vector3.UP*.15,.023,"795035")
 	_tube(ball*.71,ball,.079,"493930")
@@ -873,7 +895,7 @@ func _wheel_ring(side:int,x:float,r:float,w:float,outset:float,c:String,m:int=AL
 # Turn a profile around a wheel's axle. Each point gives outward distance
 # and radius. Reverse winding with the wheel, including the return lips.
 func _turn_rim(side:int,profile:Array,tint:String,finish:int=ALLOY,segments:int=40,center:=Vector3.ZERO)->void:
-	_grid(segments,profile.size()-1,func(u,v):
+	_grid(mini(segments,32) if _distant else segments,profile.size()-1,func(u,v):
 		var p:Vector2=profile[roundi(v*(profile.size()-1))]
 		return center+_tire_point(p.x*side,p.y,TAU*u*side),tint,finish)
 
@@ -994,7 +1016,7 @@ func _sidewall(side:int)->void:
 		[[0,0,0,9,4,9,6,7,6,2,4,0,0,0]]]
 	for j in GLYPHS.size():
 		for line in GLYPHS[j]:
-			_mould_mark(side,line,(j-4.)*.152,.015,"b1a186",false)
+			_mould_mark(side,line,(j-4.)*.152,.015,"827563",false)
 	const RALLY:=[
 		[[0,0,0,9,5,9,6,8,6,6,5,5,0,5],[3,5,6,0]],
 		[[0,0,3,9,6,0],[1,3,5,3]],
@@ -1002,7 +1024,7 @@ func _sidewall(side:int)->void:
 		[[0,9,3,5,6,9],[3,5,3,0]]]
 	for j in RALLY.size():
 		for line in RALLY[j]:
-			_mould_mark(side,line,(j-2.)*.131,.011,"807668",true)
+			_mould_mark(side,line,(j-2.)*.131,.011,"645d55",true)
 	# Two low moulded flashes and tapered grip ribs above the bead.
 	for sign_a:float in [-1.,1.]:
 		for k in 3:
@@ -1015,120 +1037,269 @@ func _sidewall(side:int)->void:
 				return _tire_point(side*x,.225+.026*v,a),"4d4843",RUBBER,false)
 
 
-# A forked pressed-metal spoke has real thickness. The edge rolls down
-# into the barrel and both feet tuck under the hub's retaining flange.
-func _spoke(side:int,a:float,fork:float)->void:
-	const CROSS:=[Vector2(-1.,.44),Vector2(-.94,.79),Vector2(-.63,.99),
-		Vector2(.63,.99),Vector2(.94,.79),Vector2(1.,.44),Vector2(.84,0.),Vector2(-.84,0.)]
-	_grid(8,5,func(u,v):
-		var q:Vector2=CROSS[roundi(8*u)%8]
-		var flare:float=.125-.052*sin(PI*v)
-		var center:float=.125+.164*pow(1.-v,1.43)
-		var depth:float=.165+.026*v-.004*sin(PI*v)-.028*(1.-q.y)
-		var angle:float=a+side*(fork*center+q.x*flare)
-		return _tire_point(side*depth,.162-.091*v,angle),_red,ALLOY)
-	# A pressed lip on the inner edge follows the changing spoke angle.
-	_grid(2,5,func(u,v):
-		var flare:float=.125-.052*sin(PI*v)
-		var center:float=.125+.164*pow(1.-v,1.43)
-		var depth:float=.165+.026*v-.004*sin(PI*v)+.0011*sin(PI*u)
-		var angle:float=a+side*(fork*(center-.46*flare)+(u-.5)*.038)
-		return _tire_point(side*depth,.162-.091*v,angle),"f7ca83",ALLOY,false)
+# Fitted parts are specified from the axle center outwards. Rolling, tread
+# and deflection all use the same 334 mm unloaded radius before axle scaling.
+# Turn both faces of the stock so the barrel is closed even in the spoke gaps.
+func _turned_disk(side:int,seat:float,face:float,r:float,roll:float,col:String,
+		finish:int=ALLOY,facets:=0,axis:=Vector3.ZERO)->void:
+	var n:=facets if facets else (44 if r>.08 else 18)
+	if _distant:n=mini(n,24 if r>.076 else 12)
+	var lip:=minf(roll,.81*(face-seat))
+	var profile:=[Vector2(seat,0.),Vector2(seat,r),Vector2(face-lip,r)]
+	if _hero and lip>.002:
+		profile.append(Vector2(face-.2929*lip,r-.2929*lip))
+	profile.append(Vector2(face,r-lip))
+	profile.append(Vector2(face,0.))
+	_turn_rim(side,profile,col,finish,n,axis)
 
 
-func _machined_hub(side:int)->void:
-	var out:=Vector3.RIGHT*side
-	# Axle flange and dark inner return. The drum is recessed behind
-	# the spokes and the brake rotor catches the light in the gaps.
-	_tube(-out*.163,out*.078,.174,"302c2a")
-	_turn_rim(-side,[Vector2(.153,.171),Vector2(.179,.165),Vector2(.181,.156),Vector2(.17,.147)],"b7a285",ALLOY,24)
-	_tube(-out*.159,-out*.184,.119,"675144")
-	_tube(-out*.179,-out*.191,.091,"322a28")
-	_wheel_ring(-side,.185,.102,.011,.003,"bf9157")
-	_turn_rim(side,[Vector2(.077,.145),Vector2(.108,.145),Vector2(.111,.142),Vector2(.111,.097),
-			Vector2(.107,.095),Vector2(.109,.081)],"726860",ALLOY,48)
-	_wheel_ring(side,.111,.132,.003,.001,"a39179")
-	_wheel_ring(side,.111,.105,.002,.001,"574942")
-	_turn_rim(side,[Vector2(.071,.175),Vector2(.164,.172),Vector2(.17,.154),
-			Vector2(.158,.149),Vector2(.077,.149)],"74472a",ALLOY,48)
-	# Spun and burnished outer lip, with an inset band of enamel.
-	_turn_rim(side,[Vector2(.17,.176),Vector2(.186,.174),Vector2(.19,.171),
-			Vector2(.191,.167),Vector2(.189,.165),Vector2(.187,.162),
-			Vector2(.186,.157),Vector2(.183,.153),Vector2(.176,.152),Vector2(.158,.153)],
-			"efc184",ALLOY,64)
-	_turn_rim(side,[Vector2(.19,.166),Vector2(.19,.163),Vector2(.188,.16),
-			Vector2(.185,.158)],_red,ALLOY,64)
-	for k in 6:
-		var a:=TAU*k/6.
-		_spoke(side,a,-1.)
-		_spoke(side,a,1.)
-		# Washer, chamfered hex and the end of the steel stud.
-		var pin:=_tire_point(0.,.061,a)
-		_turn_rim(side,[Vector2(.19,.018),Vector2(.196,.017),Vector2(.197,.013),
-				Vector2(.195,.009)],"302a27",ALLOY,12,pin)
-		_turn_rim(side,[Vector2(.196,.014),Vector2(.197,.014),Vector2(.198,.01)],"bd995c",ALLOY,10,pin)
-		_turn_rim(side,[Vector2(.197,.012),Vector2(.207,.012),
-				Vector2(.21,.009),Vector2(.21,.005)],"f7d49d",ALLOY,6,pin)
-		_turn_rim(side,[Vector2(.206,.0057),Vector2(.211,.0057),
-				Vector2(.212,.004),Vector2(.212,0.)],"514638",ALLOY,8,pin)
-		var rear:=_tire_point(0.,.131,a)
-		_turn_rim(-side,[Vector2(.161,.012),Vector2(.17,.012),Vector2(.17,0.)],"bc966f",ALLOY,6,rear)
-	_turn_rim(side,[Vector2(.078,.079),Vector2(.177,.086),Vector2(.19,.085),
-			Vector2(.193,.081),Vector2(.194,.041),Vector2(.197,.035)],_red,ALLOY,48)
-	_wheel_ring(side,.194,.081,.004,.0017,"e7b665")
-	_turn_rim(side,[Vector2(.191,.044),Vector2(.201,.043),Vector2(.207,.039),
-			Vector2(.207,.036),Vector2(.205,.034)],"f6daa2",ALLOY,40)
-	_turn_rim(side,[Vector2(.203,.036),Vector2(.208,.032),Vector2(.209,.027),
-			Vector2(.209,0.)],"255956",ALLOY,32)
-	# The enamel horn-button motif repeats on the central dust cap.
-	const MARK:=[Vector2(-.022,-.009),Vector2(-.008,.012),Vector2(.003,.001),
-		Vector2(.011,.01),Vector2(.022,-.009)]
-	for j in 4:
-		var p:Vector2=MARK[j]
-		var q:Vector2=MARK[j+1]
-		_tube(Vector3(.209*side,p.y,-p.x*side),Vector3(.209*side,q.y,-q.x*side),.0028,"ffe2a4")
-	# A valve sits in the clear opening at the mouth of a split spoke.
-	var stem:=_tire_point(.163*side,.154,0.)
-	var axis:=_tire_point(.8*side,-.6,0.)
-	_tube(stem,stem+axis*.024,.013,"2e2623",ALLOY,.008)
-	_tube(stem+axis*.022,stem+axis*.036,.006,"c88d4d")
-	for j in 3:
-		_tube(stem+axis*(.034+.004*j),stem+axis*(.038+.004*j),.009,"473a31",ALLOY,.007)
+func _axle_nut(side:int,x:float,r:float,col:String)->void:
+	_turned_disk(side,x-.004,x+.006,r*1.178,.002,"3c332c",ALLOY,16)
+	_turned_disk(side,x+.004,x+.014,r*1.066,.003,"b68347",ALLOY,16)
+	_turned_disk(side,x+.011,x+.036,r,.006,col,ALLOY,6)
+	_turned_disk(side,x+.035,x+.039,r*.46,.002,"634735",ALLOY,12)
+	if _hero:
+		var root:=Vector3.RIGHT*side*(x+.039)
+		var slit:=Vector3(0.,r*.11,r*.295)
+		_tube(root-slit,root+slit,.0017,"322420")
 
 
-# Laminated wood rollers on the pack and luggage. Treaded wheels share the
-# same loaded radius, so the physical contact samples remain unchanged.
-func _roller(side:int)->void:
-	var w:=.154 if _rival==Cast.MAPLE else .119
-	var tire:="e6c292" if _rival==Cast.MAPLE else "cb9457"
-	var ring:=PackedVector2Array([Vector2(-w,.147),Vector2(-w,.285),
-		Vector2(-w*.971,.31),Vector2(-w*.885,.327),Vector2(-w*.73,.332),
-		Vector2(-w*.49,.334),Vector2(w*.49,.334),Vector2(w*.73,.332),
-		Vector2(w*.885,.327),Vector2(w*.971,.31),Vector2(w,.285),Vector2(w,.192)])
-	_grid(28 if _distant else 72,ring.size()-1,func(u,v):
-		var q:=ring[roundi(v*(ring.size()-1))]
-		return _tire_point(q.x,q.y,TAU*u),tire,10)
-	var out:=Vector3.RIGHT*side
-	_tube(-out*(w+.006),out*w,.195,"824524",10)
-	_tube(out*w,out*(w+.005),.167,"ad6938",10,.159)
-	_tube(out*(w+.005),out*(w+.015),.139,"e6b772" if _rival==Cast.MAPLE else "562f22",11,.132)
-	_tube(out*(w+.013),out*(w+.038),.071,"ab6e42",ALLOY,.065)
-	_tube(out*(w+.036),out*(w+.067),.042,GOLD,ALLOY,.036)
-	if not _hero:return
-	for radius:float in [.173,.261,.283]:
-		_wheel_ring(side,w+.001,radius,.003,.001,"a36838",10)
-	# Separate laminated courses on the end of the hub.
-	for i in 5:
-		var p:=_tire_point(side*(w+.016),.116,TAU*i/5.)
-		_tube(p,p+out*.009,.011,"73412a",ALLOY,.009)
-		_tube(p+out*.009,p+out*.013,.008,GOLD)
+func _inner_drum(side:int,w:float,bore:float,dye:String,finish:int)->void:
+	_turned_disk(-side,.013,w-.013,bore+.003,.009,dye,finish)
+	_turned_disk(-side,w-.018,w+.002,bore*.711,.005,"563e31")
+	_turned_disk(-side,w-.003,w+.016,bore*.527,.006,"322823")
+	if not _distant:_wheel_ring(-side,w+.002,bore*.604,.009,.003,"a77a46")
 
-func _wheel(side:int) -> void:
-	if _rival in [Cast.MAPLE,Cast.JUNE]:
-		_roller(side)
-		return
-	var cut_before:=_cut
-	_cut=false
+
+# A smooth casing or rounded wooden roller. The changing shoulder radius
+# controls whether it reads as a skate wheel, a turned spool or a road slick.
+func _rolled_tire(side:int,w:float,bore:float,shoulder:float,col:String,finish:int)->void:
+	var pad:=w-shoulder
+	var section:=[Vector2(.89*w,bore-.004),Vector2(.98*w,bore),
+			Vector2(w,bore+.012),Vector2(w,.334-shoulder-.011)]
+	if _hero:
+		# Split the flat face so the embedded grit follows the shoulder,
+		# rather than stretching radially between the hub and the road.
+		var end:Vector2=section.pop_back()
+		var start:Vector2=section[-1]
+		for j in 6:section.append(start.lerp(end,(j+1)/6.))
+	var steps:=4 if _distant else 9
+	for j in steps+1:
+		var a:=PI*.5*j/steps
+		section.append(Vector2(pad+shoulder*cos(a),.334-shoulder+shoulder*sin(a)))
+	for j in (6 if _hero else 1):
+		section.append(Vector2(pad*(1.-(j+1)/6.5) if _hero else .36*pad,.334))
+	var shape:=section.duplicate()
+	for j in section.size():
+		var q:Vector2=section[section.size()-1-j]
+		shape.append(Vector2(-q.x,q.y))
+	var start:int=_geo[finish][0].size()
+	shape.reverse()
+	_turn_rim(side,shape,col,finish,36 if _distant else (88 if _hero else 48))
+	# Abrasion stays attached to the wheel as it spins. Fade the darker rub
+	# marks at the rolling strip, where the road polishes the tire smooth.
+	if _hero or finish==RUBBER:
+		var positions:PackedVector3Array=_geo[finish][0]
+		var colors:PackedColorArray=_geo[finish][2]
+		var granules:=FastNoiseLite.new()
+		granules.seed=6319+side*92+_rival*11
+		granules.frequency=11.5 if _hero else 6.4
+		granules.fractal_octaves=3
+		var worn:=.50 if _rival in [Cast.SCOUT,Cast.DASH,Cast.KIP] else .216
+		var dust:=Color("ad6437" if _rival==Cast.DASH else "ab8561")
+		for i in range(start,positions.size()):
+			var p:=positions[i]
+			var radius:=Vector2(p.y,p.z).length()
+			var grain:=granules.get_noise_3dv(p)
+			var scrape:=smoothstep(.224,.51,grain)*worn
+			if not _hero:scrape*=.679
+			if finish==RUBBER:
+				var edge:=1.-smoothstep(.009,shoulder,absf(radius-.308))
+				colors[i]=colors[i].darkened(.084*grain).lerp(dust,scrape*(.47+.53*edge))
+			else:
+				colors[i]=colors[i].darkened(.132*grain+.21*scrape)
+		if _hero:_road_grit(side,w,bore,shoulder,finish)
+
+
+# Individual flecks of sun-baked dust. Sample the actual rolled shoulder
+# so the flecks sit on the casing in both close and edge-on views.
+func _road_grit(side:int,w:float,bore:float,shoulder:float,finish:int)->void:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=7611+_rival*617+side*11531
+	var count:=52 if _rival in [Cast.KIP,Cast.DASH,Cast.SCOUT] else 22
+	var tint:=["806049","675440","856f56"]
+	if finish!=RUBBER:tint=["ba9064","b38354","ac8752"]
+	elif _rival==Cast.KIP:tint=["e79a6d","973e2e","de814c"]
+	elif _rival==Cast.DASH:tint=["a55730","77432f","98613a"]
+	for j in count:
+		var base:=rng.randf_range(-PI,PI)
+		var sweep:=rng.randf_range(.006,.051)
+		var edge:=rng.randf_range(-.15,.87)
+		var height:=rng.randf_range(.0018,.0064)
+		var fringe:=rng.randf_range(.0008,.0039)
+		var tilt:=rng.randf_range(-.008,.008)
+		var color:String=tint[rng.randi_range(0,tint.size()-1)]
+		_grid(5,2,func(u:float,v:float):
+			var t:float=u if side<0 else 1.-u
+			var span:float=.23+.64*sin(PI*t)+.19*sin(PI*t*5.)
+			var d:=edge*shoulder+(v-.5)*height*span+tilt*(t-.5)+fringe*sin(PI*t*3.)
+			var a:=base+sweep*(t-.5)
+			var arc:=maxf(d/shoulder,0.)
+			var r:=maxf(bore+.004,.334-shoulder+(shoulder+.0011)*sin(arc)+minf(0.,d))
+			var x:=w-shoulder+(shoulder+.0011)*cos(arc)
+			return _tire_point(side*x,r,a),color,finish,false)
+
+
+func _timber_wheel(side:int)->void:
+	var maple:=_rival==Cast.MAPLE
+	var w:=.161 if maple else .126
+	var bore:=.207 if maple else .146
+	_rolled_tire(side,w,bore,.048 if maple else .059,"ead2ad" if maple else "bb976e",10 if maple else 11)
+	_inner_drum(side,w,bore,"986238",11)
+	if maple:
+		# Dark walnut socket, pale end plug, and a burnt bear stamp.
+		_turn_rim(side,[Vector2(-.019,.21),Vector2(.151,.21),Vector2(.158,.205),
+				Vector2(.159,.197),Vector2(.151,.19),Vector2(.14,.163),
+				Vector2(.136,.15),Vector2(.127,.142),Vector2(.11,.139)],"8a4725",11)
+		_turned_disk(side,-.015,.134,.151,.014,"d79754",11)
+		_turned_disk(side,.125,.142,.135,.009,"e9b97c",11)
+		_wheel_ring(side,.142,.124,.003,.0016,"bf8247",11)
+		# A woodcut head and two ears are pressed into the same end grain.
+		var mark:="592f21"
+		_turned_disk(side,.14,.144,.079,.001,mark,11,32)
+		for s:float in [-1.,1.]:
+			_turned_disk(side,.141,.143,.031,.001,mark,11,18,Vector3(0.,.057,.054*s))
+		_turned_disk(side,.143,.146,.034,.001,"bd814e",11,18,Vector3(0.,-.029,0.))
+		_turned_disk(side,.145,.148,.015,.001,"452a21",11,12,Vector3(0.,-.023,0.))
+		for s:float in [-1.,1.]:
+			_turned_disk(side,.143,.147,.006,.001,"e5b36d",11,8,Vector3(0.,.012,.031*s))
+	else:
+		# The suitcase rides on turned ash spools with black bearing cups.
+		_turn_rim(side,[Vector2(-.018,.15),Vector2(.105,.15),Vector2(.116,.144),
+				Vector2(.118,.138),Vector2(.114,.128),Vector2(.104,.123),
+				Vector2(.095,.118)],"91512d",11)
+		_turned_disk(side,-.019,.104,.123,.007,"29211e")
+		_wheel_ring(side,.104,.106,.008,.003,"584030")
+		_turned_disk(side,.103,.122,.06,.008,"131719")
+		_turned_disk(side,.12,.166,.031,.004,"7a5130",ALLOY,16)
+		_turned_disk(side,.163,.17,.029,.003,"955e33")
+		_turned_disk(side,.168,.172,.024,.002,"d39958",ALLOY,12)
+		if _hero:
+			_tube(Vector3(side*.172,-.011,-.006),Vector3(side*.172,.011,.006),.0028,"694121")
+	if _hero:
+		for i in 3:
+			_wheel_ring(side,w,bore+.021+.007*i,.0018,.0009,"cca16c" if maple else "b58152",11)
+
+
+func _skate_core(side:int)->void:
+	# Kip's vermilion urethane has a separate dark, open four-spoke core.
+	# Shape each web around a rounded trapezoid, from boss to undercut lip.
+	_rolled_tire(side,.161,.213,.064,"b8432f",RUBBER)
+	for s:int in [-1,1]:
+		_turn_rim(s,[Vector2(0.,.215),Vector2(.146,.215),Vector2(.154,.212),
+				Vector2(.154,.204),Vector2(.149,.197),Vector2(.123,.19),
+				Vector2(.097,.186),Vector2(0.,.186)],"792d1e",RUBBER)
+		_wheel_ring(s,.155,.213,.004,.002,"d56642",RUBBER)
+		_turn_rim(s,[Vector2(0.,.191),Vector2(.093,.191),Vector2(.101,.186),
+				Vector2(.103,.176),Vector2(.095,.169),Vector2(0.,.166)],"493b34",ALLOY)
+	const WEB:=[Vector2(-1.,-.68),Vector2(-.76,-1.),Vector2(.76,-1.),Vector2(1.,-.68),
+			Vector2(1.,.68),Vector2(.76,1.),Vector2(-.76,1.),Vector2(-1.,.68)]
+	for k in 4:
+		_grid(8,7,func(u:float,v:float):
+			var q:Vector2=WEB[roundi((1.-u)*8.)%8]
+			var width:=.043+.014*pow(2.*v-1.,2.)
+			var r:=.059+v*.118
+			return _tire_point(q.x*(.102-.012*v),r,k*PI*.5+.28+q.y*width/r),"766960",ALLOY)
+	_turned_disk(side,-.117,.12,.079,.011,"41342f")
+	_turned_disk(side,.112,.151,.067,.009,"73533f")
+	_turned_disk(side,.148,.187,.053,.005,"bb7b48")
+	_wheel_ring(side,.187,.045,.005,.0017,"945835")
+	_turned_disk(side,.186,.19,.036,.002,"b7825c")
+
+
+func _touring_wheel(side:int)->void:
+	var bore:float={Cast.PIP:.148,Cast.VEGA:.231,Cast.DASH:.209,
+		Cast.FERN:.13,Cast.SCOUT:.173,Cast.RIO:.182}[_rival]
+	var dye:="252729"
+	if _rival==Cast.DASH:dye="393636"
+	elif _rival==Cast.VEGA:dye="382f2b"
+	elif _rival==Cast.RIO:dye="453a31"
+	elif _rival==Cast.SCOUT:dye="3c3730"
+	var w:=.171
+	var roll:float={Cast.VEGA:.045,Cast.PIP:.073,Cast.RIO:.048,Cast.SCOUT:.052}.get(_rival,.061)
+	_rolled_tire(side,w,bore,roll,dye,RUBBER)
+	_inner_drum(side,w,bore,"5c4837",ALLOY)
+	match _rival:
+		Cast.PIP:
+			# Oil-black steel dished around a lone brass canoe fastener.
+			_turn_rim(side,[Vector2(-.016,.152),Vector2(.155,.152),Vector2(.168,.144),
+					Vector2(.169,.135),Vector2(.154,.126),Vector2(.124,.112),
+					Vector2(.115,.068),Vector2(.132,.05),Vector2(.138,0.)],"251f1a")
+			_wheel_ring(side,.167,.141,.004,.003,"80613d")
+			_axle_nut(side,.132,.053,"c7802e")
+		Cast.VEGA:
+			# Large varnished end-grain face under a square head coach bolt.
+			_turned_disk(side,-.019,.165,.236,.014,"875433",11)
+			_turned_disk(side,.151,.172,.221,.008,"d09252",11)
+			_turned_disk(side,.164,.176,.207,.007,"dfb37c",11)
+			_wheel_ring(side,.176,.191,.003,.001,"b16b36",11)
+			_turned_disk(side,.171,.181,.076,.004,"57301f",11,4)
+			_turned_disk(side,.18,.202,.052,.007,"ab6736",ALLOY,6)
+			_turned_disk(side,.199,.212,.031,.003,"e7a855",ALLOY,10)
+			if _hero:
+				# Bent keeper tab beneath the coach bolt.
+				var pin:=Vector3(.181*side,.043,0.)
+				_tube(pin,pin+Vector3(0.,.052,-.018),.011,"a53423",PAINT)
+				_tube(pin+Vector3(0.,.052,-.018),pin+Vector3(.021*side,.064,-.026),.01,"c2452c",PAINT)
+				_wheel_ring(side,.176,.184,.002,.0014,"b68752",11)
+		Cast.DASH:
+			# Oxidized aluminum wheel under the red and ivory streamliner.
+			_turn_rim(side,[Vector2(-.019,.21),Vector2(.157,.21),Vector2(.168,.205),
+					Vector2(.169,.197),Vector2(.156,.182),Vector2(.122,.169),
+					Vector2(.121,.13),Vector2(.132,.121),Vector2(.142,.065),
+					Vector2(.156,.038),Vector2(.156,0.)],"995837",ALLOY)
+			_wheel_ring(side,.164,.201,.005,.005,"cf9b66")
+			_wheel_ring(side,.127,.137,.004,.003,"6f3a26")
+			_turned_disk(side,.145,.161,.046,.006,"542c1c",ALLOY,12)
+			_turned_disk(side,.16,.166,.036,.003,"955b36")
+			_turned_disk(side,.163,.18,.023,.004,"533421",ALLOY,6)
+			if _hero:
+				for i in 8:
+					var axis:=_tire_point(0.,.133,TAU*i/8.)
+					_turned_disk(side,.118,.132,.006,.002,"673f2d",ALLOY,7,axis)
+		Cast.FERN:
+			# Knurled, brass and black like the focus wheel on the camera.
+			_turned_disk(side,-.019,.162,.137,.01,"241c17")
+			_turned_disk(side,.149,.168,.11,.01,"a9703e")
+			_turned_disk(side,.162,.171,.095,.005,"35261f")
+			_wheel_ring(side,.17,.087,.009,.006,"d7984e")
+			_axle_nut(side,.171,.059,"eec079")
+			if _hero:
+				for i in 14:
+					var p:=_tire_point(side*.167,.103,TAU*i/14.)
+					_tube(p,p+Vector3.RIGHT*.006*side,.007,"e8b269")
+		Cast.SCOUT:
+			# Recessed old brass with six countersunk rivets and a dust cap.
+			_turned_disk(side,-.019,.159,.179,.015,"4e3022")
+			_turned_disk(side,.14,.166,.151,.011,"825134")
+			_wheel_ring(side,.166,.135,.006,.003,"ad7340")
+			_turned_disk(side,.163,.17,.126,.005,"69472f")
+			for i in 6:
+				var p:=_tire_point(side*.168,.099,TAU*i/6.)
+				_tube(p,p+Vector3.RIGHT*.006*side,.018,"423029")
+				_tube(p+Vector3.RIGHT*.005*side,p+Vector3.RIGHT*.01*side,.011,"9f6d3e")
+			_axle_nut(side,.17,.061,"966437")
+		Cast.RIO:
+			# Shallow tambourine profile and a broad domed button.
+			_turned_disk(side,-.016,.169,.188,.016,"885133",11)
+			_turned_disk(side,.157,.176,.166,.009,"e49454",11)
+			_wheel_ring(side,.176,.154,.009,.003,"efb16a")
+			_turned_disk(side,.175,.183,.132,.005,"e39e58",11)
+			_turn_rim(side,[Vector2(.181,.084),Vector2(.188,.084),Vector2(.204,.078),
+					Vector2(.22,.061),Vector2(.226,.042),Vector2(.23,0.)],"403026")
+
+
+func _all_terrain_tire(side:int)->void:
 	# The recessed casing runs beneath every block, including the tips
 	# on the two shoulders. Keep the outer diameter at 668 mm.
 	var half:=PackedVector2Array([Vector2(.17,.168),Vector2(.176,.19),Vector2(.182,.207),
@@ -1137,16 +1308,16 @@ func _wheel(side:int) -> void:
 		Vector2(.11,.312),Vector2(.072,.313)])
 	if _distant:
 		half=PackedVector2Array([half[0],half[3],half[5],half[7],half[10]])
-	_grid(24 if _distant else 64,half.size()*2-1,func(u,v):
+	_grid(36 if _distant else 64,half.size()*2-1,func(u,v):
 		var j:=roundi(v*(half.size()*2-1))
 		var p:=half[mini(j,half.size()*2-1-j)]
 		return _tire_point(-p.x if j<half.size() else p.x,p.y,TAU*u),"33302f",RUBBER)
 	if _hero:
 		_crown()
 		_sidewall(side)
-		_machined_hub(side)
-		_cut=cut_before
 		return
+	_wheel_ring(side,.184,.218,.009,.005,"504a45",RUBBER)
+	_wheel_ring(side,.178,.248,.005,.004,"453f3a",RUBBER)
 	# Preserve the sweep and rounded return at racing distance with
 	# simplified dies. No narrow sipes on distant rivals.
 	for row:int in [-1,0,1]:
@@ -1161,27 +1332,67 @@ func _wheel(side:int) -> void:
 				var a:float=TAU*(i+(.824 if row else .76)*f+sweep)/16.
 				var depth:float=.026*(1.-minf(1.,minf(sin(PI*u),sin(PI*v))*1.5))
 				return _tire_point(q.x-depth*q.z,q.y-depth*q.w,a),"454240" if row else "484542",RUBBER,false)
-	# Recessed backplate, colored wheel center, annular beads and dish.
-	_tube(Vector3(-.172,0,0),Vector3(.172,0,0),.175,"625047")
-	var out:=Vector3.RIGHT*side
-	_tube(out*.166,out*.18,.155,"48352e")
-	_tube(out*.18,out*.185,.123,_red)
-	_wheel_ring(side,.169,.168,.029,.017,"eab370")
-	_wheel_ring(side,.183,.228,.019,.003,"4c4441",RUBBER)
-	_wheel_ring(side,.173,.270,.014,.004,"5e5147",RUBBER)
-	_wheel_ring(-side,.166,.162,.026,.016,"b99a76")
-	_wheel_ring(-side,.18,.209,.017,.005,"443f3c",RUBBER)
-	_tube(-out*.163,-out*.187,.115,"795d48")
-	_tube(-out*.176,-out*.191,.091,"352e2c")
+
+
+func _pressed_wheel(side:int)->void:
+	_all_terrain_tire(side)
+	_inner_drum(side,.181,.173,"54443c",ALLOY)
+	match _rival:
+		Cast.GUS:
+			# Functional five-lug work truck rim, enamel over pressed steel.
+			_turn_rim(side,[Vector2(-.018,.175),Vector2(.174,.175),Vector2(.184,.168),
+					Vector2(.182,.16),Vector2(.163,.154),Vector2(.154,.142),
+					Vector2(.161,.136),Vector2(.167,.125),Vector2(.167,.051),
+					Vector2(.172,.043),Vector2(.172,0.)],"c28459",PAINT)
+			_wheel_ring(side,.179,.169,.007,.005,"e6ac70",PAINT)
+			_wheel_ring(side,.166,.126,.004,.002,"965f37")
+			for i in 5:
+				var a:=_tire_point(0.,.098,TAU*i/5.)
+				_turned_disk(side,.165,.169,.021,.002,"51392f",ALLOY,12,a)
+				_turned_disk(side,.168,.18,.015,.003,"936344",ALLOY,6,a)
+				_turned_disk(side,.179,.182,.009,.001,"573829",ALLOY,8,a)
+			_turned_disk(side,.169,.18,.036,.006,"a76539",PAINT)
+		Cast.RIFF:
+			# Flat hard maple coaster seated on a blackened iron flange.
+			_turned_disk(side,-.016,.176,.177,.008,"362b24")
+			_turned_disk(side,.161,.181,.162,.007,"824925",11)
+			_turned_disk(side,.176,.187,.151,.005,"be8145",11)
+			_wheel_ring(side,.187,.142,.003,.002,"986635",11)
+			_turned_disk(side,.184,.197,.062,.006,"533324",ALLOY,6)
+			_turned_disk(side,.195,.206,.046,.004,"744529")
+		Cast.MICA:
+			# Porcelain-colored steel, with a recessed dish and coral button.
+			_turn_rim(side,[Vector2(-.018,.175),Vector2(.174,.175),Vector2(.185,.169),
+					Vector2(.186,.162),Vector2(.171,.153),Vector2(.13,.143),
+					Vector2(.126,.124),Vector2(.134,.103),Vector2(.159,.083),
+					Vector2(.17,.069),Vector2(.17,0.)],"f2e4be",PAINT,52)
+			_wheel_ring(side,.185,.164,.009,.003,"fff1d1",PAINT)
+			_wheel_ring(side,.165,.079,.007,.003,"d3aa79")
+			_turned_disk(side,.151,.19,.071,.015,"ae5131",PAINT)
+			_turn_rim(side,[Vector2(.185,.066),Vector2(.193,.062),Vector2(.2,.051),
+					Vector2(.205,.032),Vector2(.207,0.)],"cb6842",PAINT)
+
+
+func _wheel(side:int)->void:
+	var cut_before:=_cut
+	_cut=false
+	match _rival:
+		Cast.MAPLE,Cast.JUNE:_timber_wheel(side)
+		Cast.GUS,Cast.MICA,Cast.RIFF:_pressed_wheel(side)
+		Cast.KIP:_skate_core(side)
+		_:_touring_wheel(side)
+	# Axle-only scaling preserves the rolling radius. Correct the normals
+	# of the entire wheel assembly, built in an isolated geometry batch.
+	var f:float={Cast.RIFF:.787,Cast.DASH:.864,Cast.KIP:.9,Cast.RIO:.894}.get(_rival,1.)
+	if f!=1.:
+		for surface in _geo:
+			var vertices:PackedVector3Array=surface[0]
+			var normals:PackedVector3Array=surface[1]
+			for i in vertices.size():
+				vertices[i].x*=f
+				normals[i]=(normals[i]*Vector3(1./f,1.,1.)).normalized()
 	_cut=cut_before
-	for k in 6:
-		var pin:=_tire_point(.18*side,.116,TAU*k/6.)
-		var bolt:=_tire_point(.194*side,.064,TAU*(k+.5)/6.)
-		_tube(pin,pin+out*.009,.025,"352c29")
-		_tube(bolt,bolt+out*.014,.012,"f2b75e")
-	_tube(out*.181,out*.199,.081,"a17050",ALLOY,.076)
-	_tube(out*.196,out*.208,.05,"f5c775",ALLOY,.043)
-	_tube(out*.203,out*.219,.031,"774229",ALLOY,.023)
+
 
 func _jacket() -> void:
 	_travel.torso()
@@ -1234,7 +1445,7 @@ func _jacket() -> void:
 		var thickness:=.03 if _distant else .016
 		var radius:=.296-.041*y*y
 		_rim(Vector3(0,.411+y*.102,0),Vector3(radius,0,radius-.032),thickness,_silk,3,Basis(Vector3.FORWARD,.084*cos(y*4.)))
-	_ball(Vector3(-.162,.425,.185),Vector3(.107,.086,.088),_silk,3)
+	_ball(Vector3(.162,.425,.185),Vector3(.107,.086,.088),_silk,3)
 
 
 func _knit_point(u:float,s:float)->Vector3:

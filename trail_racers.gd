@@ -31,51 +31,62 @@ var id:int
 var fur:String
 var cream:String
 var deep:String
-const HEAD_Y:=[1.41,1.36,1.48,1.43,1.41,1.44,1.38,1.42,1.37,1.52,1.44,1.55]
-const HEAD_SCALE:=[1.12,1.06,1.09,1.09,1.13,1.05,1.1,1.08,1.07,1.08,1.12,1.075]
-const EYE_Y:=[1.4604,1.3727,1.5105,1.4594,1.4936,1.4631,1.3822,1.4394,1.4192,1.5729,1.4725,1.5973]
-const EYE_Z:=[-.4429,-.3209,-.4822,-.3987,-.3917,-.3089,-.3518,-.3524,-.3289,-.3656,-.3713,-.2280]
+const HEAD_Y:=[1.444,1.369,1.5,1.439,1.446,1.477,1.42,1.442,1.377,1.588,1.464,1.678]
+const HEAD_SCALE:=[1.285,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
+const EYE_Y:=[1.50183,1.37371,1.52442,1.46888,1.54431,1.50065,1.43256,1.45546,1.41246,1.65284,1.51517,1.7196]
+const EYE_Z:=[-0.56809,-0.37041,-0.52409,-0.48645,-0.3841,-0.36084,-0.42018,-0.41838,-0.38706,-0.37936,-0.45933,-0.20409]
 var crests:Array[Node3D]=[]
 var eyes_at:=Vector3.ZERO
 var head_size:Vector3
 var snout:Vector4
 var brim:Node3D
+var beak:Node3D
+var lips:MeshInstance3D
+var brows:Array[Node3D]=[]
+var soft_ears:Array[Node3D]=[]
+# Individual resting tilt follows the brow, muzzle and balance of the hat.
+const CHIN:=[.124,.069,.039,.106,.094,.092,.079,.078,.105,.144,.104,.077]
+const REST_LID:=[.021,.044,.023,.058,.031,.018,.047,.019,.014,.123,.033,.025]
 # Each row controls a single continuous head. Snout = width, height, lift
 # in depth and vertical center. Eyes are solved on the same curved surface.
 const SKULL:=[
-	Vector3(.47,.402,.389),Vector3(.352,.293,.321),Vector3(.531,.468,.443),
-	Vector3(.448,.342,.366),Vector3(.413,.382,.373),Vector3(.339,.343,.328),
-	Vector3(.419,.296,.335),Vector3(.411,.336,.345),Vector3(.358,.283,.333),
-	Vector3(.358,.358,.353),Vector3(.452,.374,.354),Vector3(.255,.245,.25)
+	Vector3(.468,.421,.435),Vector3(.373,.306,.336),Vector3(.534,.466,.48),
+	Vector3(.45,.357,.387),Vector3(.392,.346,.386),Vector3(.345,.335,.344),
+	Vector3(.41,.294,.373),Vector3(.418,.342,.376),Vector3(.354,.289,.357),
+	Vector3(.326,.335,.379),Vector3(.423,.377,.411),Vector3(.25,.226,.237)
 ]
 const SNOUT:=[
-	Vector4(.224,.203,.177,-.082),Vector4(.162,.116,.112,-.10),Vector4(.221,.189,.104,-.106),
-	Vector4(.253,.162,.126,-.075),Vector4(.0,.0,.0,.0),Vector4(.143,.151,.175,-.097),
-	Vector4(.153,.113,.163,-.097),Vector4(.167,.14,.155,-.085),Vector4(.267,.162,.109,-.074),
-	Vector4(.182,.195,.204,-.099),Vector4(.178,.132,.125,-.119),Vector4(.0,.0,.0,.0)
+	Vector4(.245,.24,.119,-.087),Vector4(.181,.148,.083,-.102),Vector4(.218,.19,.101,-.099),
+	Vector4(.267,.191,.093,-.065),Vector4(.0,.0,.0,.0),Vector4(.179,.153,.156,-.088),
+	Vector4(.165,.162,.131,-.081),Vector4(.197,.151,.121,-.069),Vector4(.286,.195,.103,-.051),
+	Vector4(.213,.204,.121,-.051),Vector4(.211,.175,.074,-.103),Vector4(.0,.0,.0,.0)
 ]
 # Eye separation from center, local height, diameter factor, socket angle.
 const EYES:=[
-	Vector4(.168,.045,.838,.36),Vector4(.147,.012,1.33,.46),Vector4(.157,.028,.648,.349),
-	Vector4(.173,.027,.873,.405),Vector4(.151,.074,1.083,.401),Vector4(.162,.022,1.089,.562),
-	Vector4(.157,.002,1.029,.388),Vector4(.166,.018,1.158,.413),Vector4(.171,.046,1.005,.542),
-	Vector4(.15,.049,.861,.494),Vector4(.174,.029,1.296,.439),Vector4(.126,.044,1.015,.696)
+	Vector4(.157,.045,.561,.372),Vector4(.168,.004,1.378,.516),Vector4(.173,.022,.691,.363),
+	Vector4(.17,.024,.734,.427),Vector4(.169,.087,1.079,.428),Vector4(.161,.021,1.251,.547),
+	Vector4(.148,.011,.983,.451),Vector4(.164,.012,1.154,.416),Vector4(.168,.032,1.074,.55),
+	Vector4(.151,.061,.791,.441),Vector4(.173,.043,1.384,.424),Vector4(.135,.04,1.241,.664)
 ]
-# Lid arch, lower lid, cant, iris, iris dye, pupil. Keep Gus's pin pupils.
+# Lid arch, lower lid, cant, iris, iris dye, pupil.
 const EXPRESSIONS:=[
-	[1.046,.95,.0,.891,"844523",.768],
-	[1.133,1.025,.042,.941,"773e1e",.834],
-	[1.184,1.095,-.06,.436,"4d2719",.852],
-	[1.028,.899,.012,1.018,"632c19",.832],
-	[1.117,.974,.063,.693,"d0852a",.737],
-	[1.053,.948,.126,.923,"90441e",.803],
-	[.946,.821,.107,.899,"93491e",.749],
-	[1.111,.932,.021,.907,"7e3219",.782],
-	[1.067,.94,-.031,.971,"624021",.831],
-	[.894,.858,-.039,.623,"994123",.713],
-	[1.029,.936,.139,.948,"cc732e",.834],
-	[1.149,1.031,.009,.695,"d69031",.724]
+	[1.08,1.03,.0,.461,"522a1d",.861],
+	[1.103,1.01,.023,.876,"703413",.874],
+	[1.34,1.19,.163,.389,"3c1d11",.852],
+	[1.096,.878,.011,1.054,"72311c",.784],
+	[1.128,1.032,.061,.674,"e78d1d",.717],
+	[1.121,.957,.147,.853,"a2491e",.794],
+	[.954,.847,.028,.815,"883c1c",.672],
+	[1.142,1.061,.031,.82,"873f1c",.792],
+	[1.087,1.028,-.021,.889,"3d2c17",.899],
+	[.78,.826,-.132,.477,"ab4f28",.706],
+	[1.156,1.012,.007,.958,"e0822e",.841],
+	[1.165,1.057,.046,.724,"db9233",.714]
 ]
+# Neutral convergence is chosen independently of the socket angle.
+# A foreshortened profile still needs a visible strip of eye white.
+const CONVERGENCE:=[.127,.142,.099,.084,.183,.171,.138,.117,.114,.124,.119,.201]
+
 
 func _init(car:Node3D,number:int)->void:
 	c=car
@@ -124,12 +135,16 @@ func _stroke(points:PackedVector3Array,r:float,col:String,material:int,thinning:
 
 func _width(t:float)->float:
 	var v:=sqrt(maxf(.0,1.-t*t))
-	if id in [SCOUT,RIFF,FERN]:
-		v*=.906+.205*exp(-pow((t+.32)*3.5,2.))
-	elif id in [PIP,JUNE,MAPLE]:
-		v*=1.-.137*t
+	if id==SCOUT:
+		v*=.951+.177*exp(-pow((t+.413)*2.584,2.))
+	elif id in [RIFF,FERN]:
+		v*=.898+(.305 if id==RIFF else .241)*exp(-pow((t+.314)*3.01,2.))
+	elif id==VEGA:
+		v*=.982+.091*exp(-pow(2.6*(t+.396),2.))
+	elif id in [PIP,JUNE,MAPLE,MICA]:
+		v*=1.-.137*t+.053*exp(-pow((t+.317)*4.,2.))
 	elif id in [DASH,KIP]:
-		v*=1.+minf(0.,t)*.236
+		v*=1.+minf(0.,t)*.191
 	return head_size.x*v
 
 # The muzzle is part of the skull. Use the same falloff for the lip line,
@@ -140,17 +155,29 @@ func _snout(x:float,y:float)->float:
 	var dy:=(y-snout.w)/snout.y
 	var lift:=snout.z*exp(-1.86*(pow(absf(dx),2.42)+pow(absf(dy),2.14)))
 	if id in [JUNE,SCOUT,RIFF,FERN,PIP]:
-		lift+=.029*exp(-pow((absf(x)-.072)/.052,2.)-pow((y+.122)/.048,2.))
+		var pad:=.044 if id in [SCOUT,JUNE] else .033
+		lift+=pad*exp(-pow((absf(x)-.076)/.066,2.)-pow((y+.106)/.051,2.))
+		# The whisker pad swells sideways into the full, low cheek.
+		lift+=.027*exp(-pow((absf(x)-.19)/.142,2.)-pow((y+.134)/.081,2.))
+	if id in [MAPLE,MICA,SCOUT,PIP,DASH,KIP]:
+		lift+=.052*exp(-pow(absf(x)/.164,2.)-pow((y+.202)/.084,2.))
 	# The jaw turns back under open mouths. Give the lower lip a padded
 	# chin to rest on, particularly in profile and when seen from below.
-	if wide_mouth() and y<-.069:
+	if wide_mouth() and y<-.014:
 		var jaw:Vector4
 		match id:
-			MAPLE:jaw=Vector4(.142,.091,.089,-.262)
-			PIP:jaw=Vector4(.128,.077,.081,-.223)
+			MAPLE:jaw=Vector4(.155,.101,.075,-.27)
+			PIP:jaw=Vector4(.173,.081,.049,-.214)
 			JUNE:jaw=Vector4(.089,.053,.036,-.184)
 			RIFF:jaw=Vector4(.128,.074,.055,-.208)
 		lift+=jaw.z*exp(-pow(x/jaw.x,2.)-pow((y-jaw.w)/jaw.y,2.))
+		# On broad smiles, recess the mouth directly in the same cheek
+		# surface used by both the muzzle fur and every pose of the lips.
+		if id==MAPLE or id==PIP:
+			var center:float=-.153 if id==MAPLE else -.126
+			var radius:float=.068 if id==MAPLE else .042
+			var depth:float=.062 if id==MAPLE else .032
+			lift-=depth*exp(-pow(x/.114,4.)-pow((y-center)/radius,2.))
 	return lift
 
 func _depth(x:float,y:float)->float:
@@ -167,11 +194,11 @@ func _point(a:float,y:float)->Vector3:
 	if id in [GUS,KIP]:
 		var face:=smoothstep(.02,-.219,p.z)*(1.-smoothstep(.22,.325,absf(p.x)))*(1.-smoothstep(.104,.237,y))
 		var whorl:=.46*sin(31.*p.x+12.*y)+.31*sin(35.*p.z-19.*p.x+29.*y)+.23*cos(46.*y+27.*p.z)
-		var crown:=smoothstep(.003,.448,y)
-		var padding:=.012+.054*crown+.033*whorl
+		var crown:=smoothstep(.103,.462,y)
+		var padding:=.015+.051*crown+.018*whorl
 		if id==KIP:padding*=.59
 		p+=p.normalized()*(1.-face)*padding
-		if id==GUS:p.y+=.052*crown+.043*whorl*crown
+		if id==GUS:p.y+=.039*crown+.032*whorl*crown
 	# Draw a shallow, rounded socket into the skull. Ease it into the
 	# brow plane beyond the palpebral margin instead of stacking parts.
 	var e:Vector4=EYES[id]
@@ -183,7 +210,7 @@ func _point(a:float,y:float)->Vector3:
 	var r:=Vector2(point.x,point.y).length()
 	if r>.155 or point.z>.107:return p
 	var k:=1.-smoothstep(.09,.155,r)
-	var inner:=PIVOT-sqrt(.13*.13-pow(clampf(r,.079,.102),2.))
+	var inner:=PIVOT-sqrt(.13*.13-pow(clampf(r,.092,.103),2.))
 	var arch:float=.004+.009*smoothstep(-.013,.077,point.y)
 	point.z=lerpf(point.z,inner-arch*smoothstep(.079,.105,r),k)
 	return center+axis*point*e.z
@@ -199,34 +226,34 @@ func _coat(p:Vector3)->Color:
 	var bib:=Color(cream)
 	match id:
 		MAPLE:
-			var m:=pow(x/.205,2.)+pow((y+.108)/.171,2.)
+			var m:=pow(x/.196,2.)+pow((y+.052)/.133,2.)
 			col=col.lerp(bib,(1.-smoothstep(.78,1.04,m))*front)
 		JUNE:
-			var blaze:=.039+.018*cos(y*21.)-.2*absf(y-.186)
-			var stripe:=smoothstep(.054,.174,y)*(1.-smoothstep(blaze-.011,blaze+.009,x))
+			var blaze:=.037+.022*cos(y*21.)-.266*absf(y-.191)
+			var stripe:=smoothstep(.144,.255,y)*(1.-smoothstep(blaze-.011,blaze+.009,x))
 			col=col.lerp(bib,maxf(stripe,1.-smoothstep(-.14,-.105,y+.051*a))*front)
 		PIP:
-			col=col.lerp(bib,(1.-smoothstep(-.075,-.034,y-.042*a))*front)
+			col=col.lerp(bib,(1.-smoothstep(-.046,-.012,y-.034*a))*front)
 		GUS:
 			var orbit:=Vector2((x-.16)/.138,(y-.03)/.146)
 			col=col.lerp(Color("913e24"),(1.-smoothstep(.73,1.11,orbit.length()))*front)
 		DASH:
-			col=col.lerp(bib,(1.-smoothstep(-.167,-.139,y+.105*a))*front)
+			col=col.lerp(bib,(1.-smoothstep(-.139,-.113,y+.021*a))*front)
 			col=col.lerp(Color(deep),(1.-smoothstep(.027,.086,x))*(1.-smoothstep(-.058,.211,y))*smoothstep(-.136,-.072,y)*front)
 		SCOUT,FERN,RIFF:
 			var seam:float=-.101+.078*a-.048*pow(a,5.)
-			if id==SCOUT:seam+=.065*pow(1.-minf(1.,a),3.)
+			if id==SCOUT:seam+=.027*pow(1.-minf(1.,a),3.)
 			col=col.lerp(bib,front*(1.-smoothstep(seam-.014,seam+.007,y)))
 			if id==SCOUT:
-				var eyelight:=Vector2((x-.163)/.158,(y-.022)/.139).length()
+				var eyelight:=Vector2((x-.163)/.137,(y-.022)/.126).length()
 				col=col.lerp(bib,front*(1.-smoothstep(.9,1.08,eyelight)))
 				for k in 3:
-					var h:=.153+.035*k
-					var d:=x-.034-.083*k-(y-h)*(.161+.275*k)
-					var value:=pow((y-h)/.114,2.)+pow(d/.027,2.)
-					col=col.lerp(Color(deep),front*(1.-smoothstep(.42,1.08,value)))
-				var marks:=absf(y-.101+.42*x+.106)
-				col=col.lerp(Color(deep),smoothstep(.244,.316,x)*(1.-smoothstep(.018,.037,marks))*front)
+					var h:=.212+.029*k
+					var d:=x-.046-.081*k-(y-h)*(.112+.241*k)
+					var value:=pow((y-h)/.097,2.)+pow(d/.023,2.)
+					col=col.lerp(Color(deep),front*(1.-smoothstep(.42,1.08,value))*.77)
+				var marks:=absf(y-.025+.336*x+.026*cos(11.*x))
+				col=col.lerp(Color(deep),smoothstep(.244,.316,x)*(1.-smoothstep(.031,.06,marks))*front)
 				if p.z>0.:
 					var spots:=sin(x*46.+7.*y)*cos(42.*y+16.*p.z)
 					col=col.lerp(Color(deep),smoothstep(.68,.89,spots)*smoothstep(.02,.15,p.z)*.74)
@@ -240,15 +267,22 @@ func _coat(p:Vector3)->Color:
 		KIP:
 			col=col.lerp(Color("d8a38c"),front*(1.-smoothstep(.061,.113,Vector2(x-.157,y-.054).length())))
 		MICA:
-			var rose:=Vector2((x-.214)/.064,(y+.056)/.035)
-			col=col.lerp(Color("d59468"),front*(1.-smoothstep(.0,1.6,rose.length()))*.85)
+			var rose:=Vector2((x-.197)/.079,(y+.061)/.038)
+			col=col.lerp(Color("e89c6f"),front*(1.-smoothstep(.0,1.6,rose.length()))*.85)
 			col=col.lerp(bib,smoothstep(.118,.235,-y)*.42)
 		RIO:
 			col=col.lerp(bib,(1.-smoothstep(-.119,-.087,y-.029*a))*front)
 			var socket:=Vector2((x-.128)/.139,(y-.031)/.126).length()
 			col=col.lerp(Color("933d26"),front*(1.-smoothstep(.9,1.17,socket)))
 			col=col.lerp(Color("f2cc90"),front*(1.-smoothstep(.083,.118,socket*.093))*smoothstep(.16,.24,x))
-	return col.darkened(.04-.039*sin(p.y*78.+p.z*44.+x*19.))
+	var value:=.046-.022*sin(p.y*78.+p.z*44.+x*19.)
+	if id in [DASH,GUS,SCOUT,JUNE,RIFF,VEGA]:
+		value+=.107-.084*smoothstep(.14,.25,col.b)
+	if id==SCOUT:value+=.087*smoothstep(-.023,.24,y)
+	if id==GUS:value+=.048
+	if id in [RIFF,FERN]:value+=.037
+	if id==MAPLE and a<.433:value+=.017
+	return col.darkened(value)
 
 func head()->void:
 	# Distant bodies may use split vertices for faceting. The painted lip
@@ -259,8 +293,8 @@ func head()->void:
 	snout=SNOUT[id]
 	var eyes:Vector4=EYES[id]
 	eyes_at=Vector3(eyes.x,eyes.y,_depth(eyes.x,eyes.y)+.029*eyes.z)
-	var n:=148 if c._hero else 44
-	var m:=85 if c._hero else 25
+	var n:=176 if c._hero else 47
+	var m:=98 if c._hero else 29
 	var finish:=SOFT if id==MICA else WOOD
 	var data:Array=c._geo[finish]
 	var start:int=data[0].size()
@@ -273,7 +307,7 @@ func head()->void:
 	match id:
 		KIP,DASH:_alpine()
 		GUS:_bison()
-		VEGA,RIO:_birds()
+		VEGA,RIO:pass
 		MICA:_tortoise()
 		_:_mammals()
 	_fibers()
@@ -325,18 +359,18 @@ func _fibers()->void:
 		# Long side locks follow the cheekbones. Avoid sticking tufts out
 		# through the back of the head into the chase camera.
 		for side:float in [-1.,1.]:
-			var num:=14 if c._hero else 6
+			var num:=19 if c._hero else 8
 			for k in num:
 				var a:=side*rng.randf_range(.94,1.776)
 				var h:float=head_size.y*rng.randf_range(-.438,.019 if sweep else .182)
 				var p:=_point(a,h)
 				var normal:=p.normalized()
 				var dye:=_coat(p).darkened(rng.randf_range(.0,.057)).to_html(false)
-				var root:=p-normal*.082
+				var root:=p-normal*.076
 				var length:=rng.randf_range(.78,1.15)
 				var end:=p+normal*.002
 				if bird:
-					end+=Vector3(.009*side,-.051,.091)*length
+					end+=Vector3(.01*side,-.043,.185 if id==VEGA else .074)*length
 				elif heavy:
 					end+=Vector3(.002*side,-.094,.038)*length
 				else:
@@ -344,33 +378,36 @@ func _fibers()->void:
 				tuft(root,end,rng.randf_range(.021,.034),dye,.51)
 	if not c._hero:return
 	var data:Array=c._geo[WOOD]
-	var count:=4310 if heavy else 6120 if sweep or bird else 4870
+	var count:=8200 if heavy else 8630 if sweep or bird else 5810
 	for k in count:
 		var phi:=rng.randf_range(-PI,PI)
 		var y:=head_size.y*rng.randf_range(-.988,.99)
 		var p:=_point(phi,y)
 		if id in [RIFF,FERN] and y>.092 and p.z<-.01:continue
-		if p.z<-.108 and y<.157 and absf(p.x)<EYES[id].x+.119:continue
+		if p.z<-.108:
+			if absf(p.x)<.202 and y<.045:continue
+			var socket:Vector4=EYES[id]
+			if Vector2(absf(p.x)-socket.x,y-socket.y).length()<.114*socket.z:continue
 		var normal:=(p/head_size/head_size).normalized()
 		var tangent:=Vector3(-cos(phi),.0,sin(phi))
 		var side:=signf(p.x)
 		var fringe:=smoothstep(.02,-.133,p.y)*smoothstep(.37,.93,absf(normal.x))
 		var curl:=cos(phi*17.+y*45.)*sin(11.*phi-y*61.)
-		var flow:=Vector3(side*.241,-.924,.241)
+		var flow:=Vector3(side*.327,-.824,.315)
 		var scale:=.041
 		if bird:
 			flow=Vector3(side*.31,-.243+.305*curl,.996)
-			scale=.042+.073*(1.-smoothstep(-.056,.181,p.y)) if id==VEGA else .049
+			scale=.039+.168*(1.-smoothstep(-.095,.138,p.y)) if id==VEGA else .066
 		elif heavy:
 			flow=Vector3(side*.52+curl*.428,-.841,.616)
 			if y>.164:
 				flow.y+=.229
 				if id==GUS and p.z<-.15:
 					flow=Vector3(-.737,-.811,.11*curl)
-			scale=.103 if id==GUS else .084
+			scale=.139 if id==GUS else .102
 		elif sweep:
 			flow=Vector3(side*.611,-.71+.534*fringe,.57)
-			scale=.042+.081*fringe
+			scale=.044+(.117 if id!=SCOUT else .086)*fringe
 		elif id in [JUNE,PIP]:
 			flow+=Vector3(side*.635,.561,.027)
 		flow+=tangent*(rng.randf_range(-.314,.314)+curl*.39)
@@ -378,13 +415,18 @@ func _fibers()->void:
 			var nape:=smoothstep(.0,.19,p.z)
 			scale*=1.+.25*nape
 			flow+=nape*Vector3(-.264*sin(y*15.+phi*7.),-.263,.14)
+		if p.z<-.109 and absf(p.x)<.307:
+			scale*=.46
 		var length:=rng.randf_range(.46,1.35)*scale
-		var tone:=_coat(p).darkened(rng.randf_range(-.044,.143))
-		if heavy:tone=tone.lightened(rng.randf_range(.0,.054))
-		var width:=rng.randf_range(.00137,.00458)*(.898 if not heavy else 1.036)
+		var tone:=_coat(p).darkened(rng.randf_range(-.029,.156))
+		if heavy:tone=tone.lightened(rng.randf_range(.0,.027))
+		var width:=rng.randf_range(.00091,.0032)*(.885 if not heavy else 1.096)
 		_fiber(data,p,normal,length,width,flow,tone,rng.randf_range(-1.,1.),heavy)
 		if k%3==0 and not heavy:
 			_fiber(data,p,normal,length*1.37,width*.465,flow+tangent*.165,tone.lightened(.034),.37,false)
+	if heavy:_fleece(data,rng)
+	if bird:_hackles(data,rng)
+	elif id in [SCOUT,JUNE,PIP,FERN,RIFF,MAPLE,DASH,KIP]:_cheek_nap(data,rng)
 	if id==GUS:
 		for i in 348:
 			var x:float=rng.randf_range(-.266,.266)
@@ -400,22 +442,132 @@ func _fibers()->void:
 			var len:=rng.randf_range(.86,1.25)*(.207-.314*absf(x))
 			_fiber(data,p,Vector3.FORWARD,len,rng.randf_range(.0017,.0042),Vector3(-2.3*x,-1.,.0),Color(fur).darkened(rng.randf_range(.0,.18)),rng.randf_range(-.52,.52),true)
 
+# Bend the guard coat around the mane to create characteristic curls
+# and occasional flyaway locks that break the contour in backlight.
+func _fleece(data:Array,rng:RandomNumberGenerator)->void:
+	var bison:=id==GUS
+	for j in (877 if bison else 612):
+		var a:=rng.randf_range(-PI,PI)
+		var t:=rng.randf_range(-.844,1.)
+		var p:=_point(a,t*head_size.y)
+		if p.z<-.115 and p.y<.168 and absf(p.x)<.305:continue
+		var normal:=(p/head_size/head_size).normalized()
+		var across:=normal.cross(Vector3.UP).normalized()
+		if across.is_zero_approx():continue
+		var flow:=(normal.cross(across)+across*(sin(p.x*9.+p.y*11.)+.207*cos(p.z*36.))).normalized()
+		if absf(p.x)<.205 and p.z<-.07 and t>.32:
+			flow=(-across*.572+flow*.739).normalized()
+		var side:=flow.cross(normal).normalized()
+		var tone:=_coat(p).darkened(rng.randf_range(-.039,.25 if bison else .131))
+		var curl:=rng.randf_range(.015,.028)
+		var radius:=rng.randf_range(.00098,.0021)
+		var phase:=rng.randf_range(.0,PI*2.)
+		var start:int=data[0].size()
+		var length:=rng.randf_range(.071,.136) if bison else rng.randf_range(.067,.143)
+		for k in 10:
+			var f:=k/9.
+			var rad:=radius*(1.-f*.874)
+			var ang:=phase+f*8.8
+			var spread:=curl*sin(1.982*f)
+			var q:=p+normal*(.064*f-.001)+flow*length*f
+			q+=side*spread*sin(ang)+normal*spread*cos(ang)
+			var n:=(normal+side*.316*sin(ang)).normalized()
+			var dye:=tone.darkened(.11-.151*f)
+			data[0].append(q-side*rad)
+			data[0].append(q+side*rad)
+			data[1].append(n)
+			data[1].append(n)
+			data[2].append(dye)
+			data[2].append(dye)
+			if k==0:continue
+			var u:=start+2*k-2
+			data[3].append_array(PackedInt32Array([u,u+2,u+1,u+1,u+2,u+3]))
+
+func _cheek_nap(data:Array,rng:RandomNumberGenerator)->void:
+	# Fine pale whisker pads curve away from the nose. Use only short
+	# fibers here so the articulated mouth keeps a clear aperture.
+	var kmax:=762 if id in [SCOUT,PIP] else 426
+	for j in kmax:
+		var side:=1. if j%2 else -1.
+		var f:=rng.randf_range(.0,1.)
+		var y:=rng.randf_range(-.191,-.029)
+		var x:float=side*(.044+f*(.169 if id==SCOUT else .185))
+		if id==MAPLE:y+=.039
+		if absf(x)<.193:
+			var edge:float=LIP_PROFILE[id].x
+			if absf(x)<edge and y<_mouth(x/edge,.0).y+.011:continue
+		if Vector2(absf(x)-eyes_at.x,y-eyes_at.y).length()<.098*EYES[id].z:continue
+		var p:=Vector3(x,y,_depth(x,y))
+		var outward:=Vector3(_depth(x+.001,y)-p.z,_depth(x,y+.001)-p.z,-.001).normalized()
+		var drift:=Vector3(side,-.076-.194*f,.29)
+		var length:=rng.randf_range(.007,.032)*(.656+.829*f)
+		var radius:=rng.randf_range(.0007,.00184)
+		var hue:=_coat(p).darkened(rng.randf_range(-.081,.13))
+		_fiber(data,p,outward,length,radius,drift,hue,.117,false)
+
+func _hackles(data:Array,rng:RandomNumberGenerator)->void:
+	# A fan of broad swept contour feathers rather than shaggy hair.
+	# The two vanes bend around a central quill. Feathering at the tips
+	# gives Vega an uneven silhouette below the cheek and behind the ear.
+	var dark:=id==VEGA
+	for j in (289 if dark else 97):
+		var side:=1. if j%2 else -1.
+		var angle:=rng.randf_range(.69,2.096)*side
+		var h:=rng.randf_range(-.816,.201)*head_size.y
+		var p:=_point(angle,h)
+		if p.z<-.091 and Vector2(absf(p.x)-eyes_at.x,p.y-eyes_at.y).length()<.097*EYES[id].z:continue
+		var axis:=p.normalized()
+		var curl:=rng.randf_range(-.583,.55)
+		var length:=rng.randf_range(.093,.218) if dark else rng.randf_range(.047,.106)
+		var direction:=(Vector3(.256*side,-.084+curl,.961)+axis*.244).normalized()
+		var across:=direction.cross(axis).normalized()
+		if across.is_zero_approx():continue
+		var hue:=_coat(p).darkened(rng.randf_range(-.18,.224))
+		if dark:hue=hue.lerp(Color("122535"),.113)
+		var wh:=rng.randf_range(.004,.014) if dark else .009
+		for k in 8:
+			var t:=float(k)/7.
+			var center:=p+axis*(.03*sin(t*PI)-.01)+direction*t*length
+			center.y+=.069*t*t*curl
+			var w:=wh*pow(maxf(.0001,sin(PI*t)),.87)
+			var tint:=hue.darkened(.216*(1.-t))
+			for s:float in [-1.,0.,1.]:
+				var q:=center+s*w*across+axis*(1.-absf(s))*.18*w
+				var n:=(axis+.236*s*across).normalized()
+				data[0].append(q)
+				data[1].append(n)
+				data[2].append(tint.lightened((1.-absf(s))*.028))
+				if k==0 or s==-1.:continue
+				var m:int=data[0].size()-5
+				data[3].append_array(PackedInt32Array([m,m+3,m+1,m+1,m+3,m+4]))
+
 func wide_mouth()->bool:
 	return id in [MAPLE,PIP,RIFF,JUNE]
 
+# Jaw controls combine the lip aperture with the curvature at the corners.
+# Width, resting corners, drop of the upper lip and gape at center.
+const LIP_PROFILE:=[
+		Vector4(.143,-.073,.008,.161),Vector4(.097,-.133,.008,.029),Vector4(.157,-.157,-.007,.007),
+		Vector4(.143,-.065,.013,.094),Vector4.ZERO,Vector4(.138,-.132,.034,.004),
+		Vector4(.115,-.109,.031,.005),Vector4(.138,-.11,.013,.053),Vector4(.128,-.084,.022,.009),
+		Vector4(.124,-.123,.037,.005),Vector4(.089,-.158,-.012,.006),Vector4.ZERO]
+
 func _mouth(x:float,t:float)->Vector3:
-	# Width, resting corners, drop of the upper lip, gape at center.
-	var profile:Vector4=[
-		Vector4(.159,-.085,.014,.153),Vector4(.09,-.146,.006,.024),Vector4.ZERO,
-		Vector4(.152,-.079,.021,.109),Vector4.ZERO,Vector4(.134,-.14,.045,.008),
-		Vector4(.124,-.105,.036,.008),Vector4(.143,-.102,.019,.061),Vector4(.154,-.083,.039,.014),
-		Vector4(.124,-.115,.049,.009),Vector4(.094,-.151,-.004,.005),Vector4.ZERO][id]
+	var profile:Vector4=LIP_PROFILE[id]
 	var f:=absf(x)
-	var y:float=profile.y-profile.z*(1.-f*f) +(.006*pow(f,3.) if wide_mouth() else .0)
-	if id in [SCOUT,JUNE,FERN,RIFF]:y-=.008*sin(f*PI)
-	y-=t*profile.w*pow(1.-f*f,.627)
+	var y:float=profile.y-profile.z*(1.-f*f) +(.003*pow(f,3.) if wide_mouth() else .0)
+	if id in [SCOUT,JUNE,RIFF]:y-=.008*sin(f*PI)
+	y-=t*profile.w*pow(1.-f*f,.597)
+	if id in [DASH,FERN,MICA,RIFF,KIP]:
+		y+=x*(.008 if id in [FERN,RIFF] else .004)
 	var px:=x*profile.x
-	return Vector3(px,y,_depth(px,y)-.004)
+	return Vector3(px,y,_lip_depth(px,y))
+
+func _lip_depth(x:float,y:float)->float:
+	if id==GUS:
+		var f:=pow(maxf(.0,1.-pow(absf(x)/.183,3.08)-pow(absf(y+.099)/.101,3.08)),.345)
+		return -.511-.129*f-.005
+	return _depth(x,y)-(.009 if id in [MAPLE,PIP] else .006)
 
 func _smile()->void:
 	var wide:=wide_mouth()
@@ -429,7 +581,7 @@ func _smile()->void:
 		"32141b",SOFT,false)
 	for j in range(start,g[0].size()):
 		var q:Vector3=g[0][j]
-		var hue:=Color("1c0b10").lerp(Color("751f24"),smoothstep(-.122,-.284,q.y))
+		var hue:=Color("1c0b10").lerp(Color("60181c"),smoothstep(-.118,-.265,q.y))
 		g[2][j]=hue
 	for k in steps+1:
 		var t:=k*2./steps-1.
@@ -437,28 +589,29 @@ func _smile()->void:
 		lower.append(_mouth(t,1.))
 	_stroke(upper,.0074 if wide else .0043,"331411",WOOD,.72)
 	_stroke(lower,.0074 if wide else .0038,"55251e" if wide else "442019",WOOD,.61)
-	if not wide:return
 	if id!=JUNE:
 		c._grid(28 if c._hero else 13,4,func(u,v):
 			var f:float=u*2.-1.
-			var a:float=(.352+.643*v)
+			var a:float=(.567+.411*v)
 			a=1.-(1.-a)*sqrt(1.-f*f)
-			var p:=_mouth(f*.739,a)
-			return p-Vector3.BACK*(.001+.015*sin(PI*v)*sqrt(1.-f*f)),
-			"ec786d",SOFT,false)
+			var p:=_mouth(f*(.611 if wide else .736),a)
+			return p-Vector3.BACK*(.0018+(.009 if wide else .0048)*sin(PI*v)*sqrt(1.-f*f)),
+			"d95c59",SOFT,false)
+	if not wide:return
 	# Tiny blunt milk teeth peeking out from the lip. Keep the otter and
 	# bear's smile broad and soft at race distance.
 	if id in [MAPLE,PIP]:
-		var radius:=.009 if id==MAPLE else .008
+		var radius:=.009 if id==MAPLE else .007
 		for side:float in [-1.,1.]:
-			var incisor:=_mouth(side*.396,.054)
+			var incisor:=_mouth(side*.462,.006)
 			incisor.z-=.003
-			ball(incisor,Vector3(radius,.009,radius),"fff2cf",SOFT)
+			var end:=incisor+Vector3(.0,-.013,.004)
+			taper(incisor,end,radius,.0028,"ffffdf",SOFT)
 		for i in (4 if id==MAPLE else 2):
-			var f:float=(i-1.5)*.115 if id==MAPLE else (i-.5)*.497
-			var tooth:=_mouth(f,.939)
-			tooth.z-=.006
-			ball(tooth,Vector3(.008,.007,.008),"fff6dc",SOFT)
+			var f:float=(i-1.5)*.112 if id==MAPLE else (i-.5)*.561
+			var tooth:=_mouth(f,.945)
+			tooth.z-=.008
+			ball(tooth,Vector3(.0088,.0062,.006),"fff6dc",SOFT)
 		return
 	var teeth:=2 if id==JUNE else 4
 	for k in teeth:
@@ -466,20 +619,89 @@ func _smile()->void:
 		var tip:=_mouth(f,.064)
 		tip.z-=.004
 		var tooth_height:=.014 if id==JUNE else (.015 if k in [0,3] else .009)
-		var r:=.014 if id==JUNE else .009
+		var r:=.013 if id==JUNE else .008
 		var end:=tip+Vector3(.0,-tooth_height,.005)
 		end.z=_depth(end.x,end.y)-.012
 		taper(tip,end,r,.011 if id==JUNE else .002,"fff6db",SOFT)
 		if id==JUNE:ball(end,Vector3(.011,.006,.009),"fff6db",SOFT)
 
+# Lip aperture and expression are independent, even on a closed frown.
+# Project each target to the actual cheek surface so the lips stay seated
+# in a side view. Tongue and teeth are carried by the same coordinates.
+const JAW_RANGE:=[.059,.077,.018,.061,.0,.083,.064,.062,.067,.059,.066,.0]
+const CORNER_RANGE:=[.057,.047,.012,.047,.0,.061,.052,.057,.053,.044,.042,.0]
+const VOICE_POSES:=[
+	Vector2(1.,0.),Vector2(-1.,0.),Vector2(0.,1.),Vector2(0.,-1.),
+	Vector2(1.,1.),Vector2(1.,-1.),Vector2(-1.,1.),Vector2(-1.,-1.)]
+
+func _jaw_shapes(source:PackedVector3Array)->Array[PackedVector3Array]:
+	var profile:Vector4=LIP_PROFILE[id]
+	var result:Array[PackedVector3Array]=[]
+	for k in VOICE_POSES.size():result.append(source.duplicate())
+	var wide:=wide_mouth()
+	for j in source.size():
+		var pos:=source[j]
+		var x:=clampf(pos.x/profile.x,-1.,1.)
+		var arc:=pow(maxf(.0,1.-x*x),.597)
+		var top:=_mouth(x,.0)
+		var fraction:=clampf((top.y-pos.y)/maxf(.0001,profile.w*arc),.0,1.)
+		var corners:=pow(absf(x),1.53)
+		var depth:=pos.z-_lip_depth(pos.x,pos.y)
+		for k in VOICE_POSES.size():
+			var pose:Vector2=VOICE_POSES[k]
+			var p:=pos
+			var delta:float=JAW_RANGE[id]*pose.x if pose.x>.0 else (profile.w-.003)*pose.x
+			var spread:=pose.y*(.073 if pose.y>.0 else .106)
+			p.x*=1.+spread-.118*maxf(.0,pose.x)
+			var corner:float=pose.y*CORNER_RANGE[id]*(1.168*corners-.168)
+			if corner>.0:corner*=.674
+			p.y+=corner-delta*arc*fraction
+			if id==GUS:p.y=clampf(p.y,-.188,-.122)
+			p.z=_lip_depth(p.x,p.y)+depth
+			if wide and pose.x<.0:p.z+=maxf(0.,-depth-.0005)
+			result[k][j]=p
+	return result
+
+
+func _voice()->void:
+	# Hold the attribute and index streams fixed and move only the lip
+	# vertices. This is deterministic at both budget levels and never
+	# regenerates any geometry in a racing frame.
+	c._begin()
+	_smile()
+	var mesh:=ArrayMesh.new()
+	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for label in ["Open","Press","Grin","Frown","Laugh","Gasp","Smirk","Pout"]:
+		mesh.add_blend_shape(label)
+	for m:int in [SOFT,WOOD]:
+		var source:Array=c._geo[m]
+		var a:=[]
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX]=source[0]
+		a[Mesh.ARRAY_NORMAL]=source[1]
+		a[Mesh.ARRAY_COLOR]=source[2]
+		a[Mesh.ARRAY_INDEX]=source[3]
+		var shapes:Array[Array]=[]
+		for vertices:PackedVector3Array in _jaw_shapes(source[0]):
+			var morph:=[]
+			morph.resize(Mesh.ARRAY_MAX)
+			morph[Mesh.ARRAY_VERTEX]=vertices
+			morph[Mesh.ARRAY_NORMAL]=source[1]
+			shapes.append(morph)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes)
+		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[m])
+	lips=MeshInstance3D.new()
+	lips.mesh=mesh
+	lips.name="Smile"
+	c._head.add_child(lips)
+
 func _mammals()->void:
 	var nose:Vector4=[
-		Vector4(.073,.052,.048,-.026),Vector4(.037,.022,.026,-.093),Vector4.ZERO,
-		Vector4(.052,.036,.037,-.023),Vector4.ZERO,Vector4.ZERO,Vector4(.045,.028,.034,-.069),
-		Vector4(.051,.037,.039,-.055),Vector4.ZERO,Vector4.ZERO,Vector4(.056,.034,.041,-.103),Vector4.ZERO][id]
-	var pigment:="cc6456" if id in [JUNE,SCOUT] else "251914"
+		Vector4(.072,.06,.054,-.003),Vector4(.037,.022,.026,-.093),Vector4.ZERO,
+		Vector4(.06,.041,.042,-.013),Vector4.ZERO,Vector4.ZERO,Vector4(.045,.028,.034,-.069),
+		Vector4(.051,.037,.039,-.055),Vector4.ZERO,Vector4.ZERO,Vector4(.052,.035,.038,-.092),Vector4.ZERO][id]
+	var pigment:="b44d46" if id in [JUNE,SCOUT] else "251914"
 	_nose(Vector3(.0,nose.w,_depth(.0,nose.w)-.011),Vector3(nose.x,nose.y,nose.z),pigment)
-	_smile()
 	if id==MAPLE:return
 	for s:float in [-1.,1.]:
 		for j in (7 if id==PIP else 4 if id in [SCOUT,JUNE] else 2):
@@ -488,14 +710,14 @@ func _mammals()->void:
 			var z:=_depth(x,y)
 			var root:=Vector3(x,y,z)
 			if id==SCOUT:
-				dot(root+Vector3.BACK*.001,.005,"573021")
+				dot(root+Vector3.BACK*.001,.003,"573021")
 				var second:=Vector3(x,y-.011,_depth(x,y-.011)+.001)
-				dot(second,.003,"723821")
+				dot(second,.0022,"723821")
 			var line:=PackedVector3Array()
-			var radius:=.438 if id==PIP else .364 if id==SCOUT else .312
+			var radius:=.539 if id==PIP else .41 if id==SCOUT else .303
 			for i in 8:
 				var t:=i/7.
-				var dy:float=(.054-.031*j)*t-.024*t*t
+				var dy:float=(.034-.024*j)*t-.022*t*t+.017*sin(2.8*t+j)*t
 				var dx:=radius*(1.-.084*(j%3))*s*t
 				line.append(root+Vector3(dx,dy,.073*t*t-.036*t))
 			_stroke(line,.00171 if id==PIP else .00147,CREAM if id in [SCOUT,PIP,JUNE] else "794c32",WOOD,.976)
@@ -523,16 +745,8 @@ func _bison()->void:
 		if p.z>-.063:continue
 		var d:=Vector2((absf(p.x)-.098)*26.,(p.y-.016)*24.).length()
 		g[2][j]=Color("401a15").lerp(Color("c6745b"),smoothstep(.52,1.22,d))
-	var lip:=PackedVector3Array()
-	for i in 25:
-		var x:float=(i-12.)/12.
-		var f:=pow(maxf(0.,1.-pow(absf(x*.874),3.08)-pow(.62,3.08)),.345)
-		lip.append(center+Vector3(x*.16,-.061+.008*(1.-x*x),-.129*f-.003))
-	_stroke(lip,.007,"321810",SOFT,.51)
+
 	for s:float in [-1.,1.]:
-		var p:=Vector3(s*.438,-.02,-.085)
-		ball(p,Vector3(.139,.069,.082),deep)
-		ball(p+Vector3(s*.015,.0,-.043),Vector3(.098,.047,.049),"b2614b")
 		for k in 4:
 			var ox:=s*(.06+.056*k)
 			tuft(Vector3(ox,-.206,-.284),Vector3(ox*1.163,-.47+.017*k,-.345),.083,deep if k%2 else fur)
@@ -549,17 +763,9 @@ func _bison()->void:
 
 func _alpine()->void:
 	var goat:=id==KIP
-	_nose(Vector3(0.,-.101,_depth(0.,-.101)-.014),Vector3(.078,.041,.046),"49302a" if goat else "211718")
-	_smile()
+	_nose(Vector3(0.,-.065 if goat else -.087,_depth(0.,-.07)-.012),Vector3(.061,.029,.037) if goat else Vector3(.062,.033,.042),"49302a" if goat else "211718")
 	for s:float in [-1.,1.]:
-		var p:=Vector3((.213 if goat else .21)*s,.115,.011)
-		var reach:=.269 if goat else .36
-		var axis:=Basis(Vector3.BACK,-1.055*s)
-		var r:=Vector3(.096,.192,.068) if goat else Vector3(.124,.249,.086)
-		var at:=p+Vector3(s*reach*.51,reach*.246,.0)
-		ball(at,r,fur,WOOD,axis)
-		ball(at-Vector3.BACK*r.z*.53,r*Vector3(.641,.845,.64),"cc8062" if goat else "f6c094",WOOD,axis)
-		tuft(at+Vector3.UP*.024,at+Vector3(s*r.y*.999,.14,.005),.081,fur)
+
 		if goat:
 			for j in 6:
 				var x:float=s*(.021+.024*j)
@@ -570,9 +776,8 @@ func _alpine()->void:
 			tuft(Vector3(s*.105,-.163,.097),Vector3(s*.139,-.253,.199),.053,deep)
 
 func _tortoise()->void:
-	_smile()
 	for s:float in [-1.,1.]:
-		var x:float=.043*s
+		var x:float=.039*s
 		var p:=Vector3(x,-.013,_depth(x,-.013))
 		ball(p,Vector3(.009,.013,.006),"352712")
 		if c._hero:
@@ -585,24 +790,24 @@ func _tortoise()->void:
 
 func _birds()->void:
 	var raven:=id==VEGA
-	var root:=.278 if raven else .153
-	var length:=.414 if raven else .476
-	var width:=.174 if raven else .092
-	var upper:="272221" if raven else "d7a66b"
+	var root:=.285 if raven else .161
+	var length:=.404 if raven else .526
+	var width:=.175 if raven else .083
+	var upper:="2b241d" if raven else "e5bc82"
 	var low:="27211e" if raven else "b07844"
 	var profile:=func(u:float,v:float,top:bool)->Vector3:
 		var ang:=TAU*u
 		var f:=sin(v*PI*.5)
 		var r:=width*pow(maxf(.0,1.-f),.731)*(.795+.358*sin(v*PI))
 		if not top:r*=.813
-		var h:float=.514*r if top else .448*r
-		var root_y:=-.109 if raven else -.104
+		var h:float=.399*r if top else .377*r
+		var root_y:=-.099 if raven else -.089
 		# Sweep the keratin ridge and the lower mandible independently.
 		# Vega has a deep arched hook. Rio has a longer, finer downcurve.
-		var y:=bezier_interpolate(root_y,root_y-.057,root_y-.091,root_y-.086,f)
+		var y:=bezier_interpolate(root_y,root_y-.072,root_y-.118,root_y-.13,f)
 		if top:
-			y=bezier_interpolate(root_y,root_y+.02,root_y+(.113 if raven else .097),root_y+.019,f)
-		if raven:y+=.051*f
+			y=bezier_interpolate(root_y,root_y+.045,root_y+(.106 if raven else .091),root_y+.051,f)
+		if raven:y+=.034*f
 		var section:=cos(ang)
 		# Steep outer face and shallow dished inner surface, both meeting
 		# the same polished edge. The open mouth joins behind the tongue.
@@ -610,6 +815,7 @@ func _birds()->void:
 		var arch:=h*section*(1.63 if exposed else .218)
 		return Vector3(sin(ang)*r,y+arch,-root-length*f*(1. if top else .934))
 	for top in [true,false]:
+		if not top:c._begin()
 		var g:Array=c._geo[SOFT]
 		var start:int=g[0].size()
 		var steps:=42 if c._hero else 17
@@ -626,22 +832,31 @@ func _birds()->void:
 				var edge:=PackedVector3Array()
 				for i in 36:edge.append(profile.call(side,i/35.,top))
 				_stroke(edge,.0044,"584330" if raven else "f1b472",SOFT,.776)
+		if top:
+			for side:float in [-1.,1.]:
+				var p:Vector3=profile.call(.083*side,.288,true)
+				ball(p,Vector3(.009,.006,.019),"130d0c",SOFT)
+			c._commit(c._head)
 	# Back of the throat, curving inwards at the corners.
 	var tone:="301412"
 	c._grid(28 if c._hero else 12,14,func(u,v):
 		var x:float=2.*u-1.
-		var y:float=-.063-.103*v
-		var z:float=-root-.102+.044*x*x+.008*sin(v*PI)
+		var y:float=-.076-.095*v
+		var z:float=-root-.091+.038*x*x+.008*sin(v*PI)
 		return Vector3(x*width*.758,y,z),tone,SOFT,false)
 	if c._hero:
 		c._grid(28,18,func(u,v):
-			var f:float=.181+.448*v
+			var f:float=.171+.357*v
 			var r:float=width*.513*pow(maxf(.0001,sin(v*PI)),.716)
-			return Vector3(r*sin(TAU*u),-.115-(.036 if raven else .087)*f+r*.167*cos(TAU*u),-root-length*.934*f),
+			return Vector3(r*sin(TAU*u),-.093-(.117 if raven else .172)*f+r*.155*cos(TAU*u),-root-length*.934*f),
 			"cb534c",SOFT)
-	for side:float in [-1.,1.]:
-		var p:Vector3=profile.call(.083*side,.288,true)
-		ball(p,Vector3(.009,.006,.019),"130d0c",SOFT)
+	# Place the hinge at the corner of the mouth. Tongue and lower bill
+	# follow one arc even during a squawk at full steering lock.
+	beak=c._part(c._head,"Lower bill",Vector3(0.,-.089,-root-.052))
+	for g in c._geo:
+		for i in g[0].size():g[0][i]-=beak.position
+	c._commit(beak)
+
 
 func _nose(p:Vector3,r:Vector3,col:String)->void:
 	var saved:bool=c._cut
@@ -662,7 +877,7 @@ func _nose(p:Vector3,r:Vector3,col:String)->void:
 		var nostril:=.239*exp(-width)-.051*exp(-pow((sqrt(width)-1.29)*2.5,2.))
 		var cleft:=.072*exp(-x*x*119.)*smoothstep(.2,.8,-y)
 		z+=(nostril+cleft)*smoothstep(.15,.62,-z)
-		return p+r*Vector3(x*(1.+.275*y),y-.084*exp(-x*x*12.)*maxf(y,0.),z),
+		return p+r*Vector3(x*(1.+.29*y),y-.084*exp(-x*x*12.)*maxf(y,0.),z),
 		col,SOFT)
 	var tint:=Color(col)
 	for j in high+1:
@@ -730,7 +945,7 @@ func _sclera(eye:Node3D)->void:
 	for i in surface[0].size():
 		var p:Vector3=surface[0][i]
 		var edge:=smoothstep(.047,.097,Vector2(p.x,p.y).length())
-		var tint:=Color("fff5df").lerp(Color("dca27d"),edge*.37)
+		var tint:=Color("fff6df").lerp(Color("deb080"),edge*.32)
 		surface[2][i]=tint.darkened(.22*smoothstep(-.004,.079,p.y))
 	c._commit(eye)
 
@@ -770,12 +985,13 @@ func _jewel(eye:Node3D)->void:
 			surface[2][j*(steps+1)+i]=hue
 	# Raised enamel highlights on the clear coat. The edge tapers back
 	# into the corneal surface rather than standing up as a white bead.
-	for patch in [Vector3(rad*.331,rad*.465,rad*.146),Vector3(rad*.113,rad*.61,rad*.047)]:
+	for patch in [Vector3(rad*.331,rad*.465,rad*(.101 if id in [MAPLE,SCOUT,JUNE,GUS] else .135)),Vector3(rad*.113,rad*.61,rad*.029)]:
 		c._grid(20 if c._hero else 10,3,func(u,v):
 			var a:float=TAU*u
 			return _orb(patch.x-sin(a)*v*patch.z,patch.y+cos(a)*v*patch.z,
 				.0055-.0007*v*v),"fffbee",JEWEL)
 	c._commit(pupil)
+	pupil.rotation.y=CONVERGENCE[id]*signf(eye.position.x)
 	if c._hero:
 		c._begin()
 		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
@@ -784,21 +1000,21 @@ func _jewel(eye:Node3D)->void:
 func _lid_point(x:float,side:float,upper:bool,open:float,v:float)->Vector3:
 	var card:Array=EXPRESSIONS[id]
 	var envelope:=sqrt(maxf(0.,1.-x*x))
-	var peak:float=card[0]+(.14*side if id==RIFF else .0) if upper else -card[1]
+	var peak:float=card[0]+(.071*side if id==RIFF else .0) if upper else -card[1]
 	var tip:float=.062*side*x*card[2]
 	var border:float=.071*peak*pow(envelope,1.027)
-	if upper and id==SCOUT:border*=.797+side*x*.219
+	if upper and id==SCOUT:border*=1.+side*x*.018
 	var closed:=(-.009+(-.0004 if upper else .0004))*envelope
 	var y:=lerpf(closed,border,open)
 	var wide:=lerpf(.082,.113,v)
 	var py:=lerpf(y,(.108 if upper else -.108)*envelope,v)+tip*(1.-v)
-	var depth:=.0092+.0018*sin(PI*v)-.014*pow(v,4.)
+	var depth:=.0095+.0018*sin(PI*v)-.013*pow(v,5.)
 	return _orb(wide*x,py,depth)
 
 func _eyelid_mesh(side:float,open:float)->Array:
 	var steps:=32 if c._hero else 14
 	c._begin()
-	var tint:="783327" if id==GUS else deep if id in [RIFF,VEGA] else "e4cead" if id==SCOUT else fur
+	var tint:="873722" if id==GUS else deep if id in [RIFF,VEGA] else "edcdaf" if id==SCOUT else "d89278" if id==KIP else fur
 	for upper in [true,false]:
 		var sign_y:=1. if upper else -1.
 		c._grid(steps,6 if c._hero else 3,func(u,v):
@@ -811,15 +1027,16 @@ func _eyelid_mesh(side:float,open:float)->Array:
 			var edge:=_lid_point(x,side,upper,open,0.)
 			lash.append(edge.normalized()*(edge.length()+.0005))
 			fold.append(_lid_point(x,side,upper,open,.33))
-		_stroke(lash,.0062 if upper else .0036,INK,WOOD,.56)
-		if upper and c._hero:
+		var thickness:=.0041 if id in [JUNE,SCOUT,RIFF,FERN] else .0023
+		var lining:="9d5031" if id==KIP else "652717" if id==GUS else INK
+		_stroke(lash,thickness if upper else thickness*.431,lining,WOOD,.65)
+		if upper and c._hero and id==SCOUT:
 			_stroke(fold,.0029,Color(tint).darkened(.33).to_html(false),WOOD,.995)
-		if upper and id in [JUNE,FERN,SCOUT]:
+		if upper and id==SCOUT:
 			var outer:=_lid_point(.856*side,side,true,open,.0)
 			for i in 2:
-				var tip:=outer+Vector3((.019+.015*i)*side,.031-.01*i,.007)
+				var tip:=outer+Vector3((.015+.01*i)*side,.019-.007*i,.008)
 				taper(outer,tip,.006,.001,INK,WOOD)
-	_brow(side,open)
 	return c._geo[WOOD]
 
 func _lids(eye:Node3D,side:float)->void:
@@ -853,24 +1070,31 @@ func _lids(eye:Node3D,side:float)->void:
 # Short brow bristles sit on the upper lid. Their cant and width change the
 # driver's expression at rest, without masking a blink or a sideways glance.
 func _brow(side:float,open:float)->void:
-	if not id in [SCOUT,RIFF,GUS,VEGA,DASH,KIP]:return
 	var dpi:=22 if c._hero else 9
 	var arc:=PackedVector3Array()
 	for k in dpi+1:
-		var x:=side*(float(k)*1.69/dpi-.911)
-		var p:=_lid_point(x,side,true,.94+open*.06,.354)
-		var h:=.004+.005*(1.-x*x)
-		if id==SCOUT:h+=.013*side*x
+		var x:=side*(float(k)*1.64/dpi-.869)
+		var p:=_lid_point(x,side,true,.94+open*.06,.314)
+		var h:=.005+.003*(1.-x*x)
+		if id==SCOUT:h+=.001*side*x+.003
 		if id==RIFF:h+=.009*side*x+.003
-		if id==KIP:h-=.005*side*x
+		if id==KIP:h-=.008*side*x
 		p.y+=h
-		p.z-=.004
+		p.z-=.003
 		arc.append(p)
-	var col:String=["","","752c1e","","251917","8f481e","","ecd09c","","c59779","5c2d1a",""][id]
-	var r:=.0094 if id==SCOUT else .012 if id==RIFF else .006
+	var col:String=["181315","b17239","702b19","924d23","151415","a34d22","b3511c","eac099","838447","efe2ce","67412b","b64d21"][id]
+	var r:=.007 if id==SCOUT else .011 if id in [RIFF,KIP] else .007 if id in [VEGA,MAPLE,GUS] else .0034
 	_stroke(arc,r,col,WOOD,.981)
 
 func features()->void:
+	var saved:bool=c._cut
+	c._cut=false
+	if id in [VEGA,RIO]:
+		c._begin()
+		_birds()
+	else:
+		_voice()
+	c._cut=saved
 	for s:float in [-1.,1.]:
 		var p:=eyes_at*Vector3(s,1.,1.)
 		var def:Vector4=EYES[id]
@@ -882,6 +1106,11 @@ func features()->void:
 		_sclera(eye)
 		_jewel(eye)
 		_lids(eye,s)
+		c._begin()
+		var brow:Node3D=c._part(eye,"Brow",Vector3.ZERO)
+		_brow(s,1.)
+		c._commit(brow)
+		brows.append(brow)
 		_ear(s)
 	if id in [MAPLE,PIP,FERN,MICA,RIFF]:
 		brim=c._part(c._head,"Hat",Vector3.ZERO)
@@ -894,17 +1123,17 @@ func features()->void:
 			crests.append(plume)
 			c._begin()
 			var raven:=id==VEGA
-			var high:=.108 if raven else .421
-			var end:=Vector3(.022*(i-2),high*(1.-.109*i),.121+i*.039)
+			var high:=.086 if raven else .34
+			var end:=Vector3(.022*(i-2),high*(1.-.109*i),.122+i*.038)
 			var tone:=deep if i%3==0 else fur
-			if id==RIO:tone=["be5422","de7530","b44522","f09d39","b74620","923621","c84c27"][i]
+			if id==RIO:tone=["b84121","d25a2f","9e341e","e28132","a93b1e","923621","c44223"][i]
 			_plume(end,i,tone)
 			c._commit(plume)
 
 func _plume(end:Vector3,i:int,tone:String)->void:
 	var raven:=id==VEGA
 	var curl:=Vector3(.004*sin(i*1.73),.018,-.038 if raven else -.049)
-	var width:=.018 if raven else .063
+	var width:=.017 if raven else .066
 	var tangent:=func(f:float)->Vector3:
 		return Vector3.ZERO.bezier_interpolate(end*.268+curl,end*.827+curl,end,f)
 	var frame:=Basis(Quaternion(Vector3.UP,end.normalized()))
@@ -932,42 +1161,82 @@ func _plume(end:Vector3,i:int,tone:String)->void:
 		var bow:=frame*Vector3(.85*s,.0,.129)
 		_fiber(g,p+bow*w,normal,.048*(1.+.24*sin(k*7.)),.0039,end,Color(tone),.6,false)
 
+func _fan_ear(s:float)->void:
+	# A swept pinna on its own root leaves the horns fixed as the ears fold.
+	var bison:=id==GUS
+	var small:=id==KIP
+	var root:=Vector3(.447*s,-.054,-.201) if bison else Vector3(.232*s,.132,.042)
+	var ear:Node3D=c._part(c._head,"Pinna",root)
+	soft_ears.append(ear)
+	var d:=.16 if bison else .342 if small else .52
+	var half:=.067 if bison else .073 if small else .131
+	var tint:=Color("9d4934" if bison else "d87954" if small else "fac490")
+	var angle:=.026 if bison else .555 if small else .515
+	var tilt:=Basis(Vector3.BACK,s*angle)
+	var sides:=38 if c._hero else 15
+	var rows:=21 if c._hero else 8
+	c._begin()
+	var g:Array=c._geo[WOOD]
+	c._grid(sides,rows,func(u,v):
+		var a:float=u*TAU
+		var r:float=pow(maxf(.0001,sin(v*PI)),.563 if bison else .884)
+		var py:float=sin(a)*half*r+.028*sin(v*PI*1.5)-.021*sin(PI*v)
+		var pz:float=cos(a)*half*r*.87
+		if pz<0.:pz+=pow(cos(a),4.)*half*r*.463
+		var curl:float=.055*v*v if not bison else -.045*v
+		return tilt*Vector3((d*v-.038)*s,py,pz*(-s)+curl),fur,WOOD)
+	for k in g[0].size():
+		var u:=float(k%(sides+1))/sides
+		var v:=float(k/(sides+1))/rows
+		var edge:=smoothstep(.48,.709,s*cos(TAU*u))*smoothstep(.0,.21,v)*(1.-smoothstep(.699,.918,v))
+		g[2][k]=Color(fur).lerp(tint,edge)
+	if c._hero:
+		var rng:=RandomNumberGenerator.new()
+		rng.seed=575+id
+		var last_root:int=g[0].size()-1
+		for k in 287:
+			var j:=rng.randi_range(1,last_root)
+			var p:Vector3=g[0][j]
+			_fiber(g,p,g[1][j],rng.randf_range(.018,.041),.00189,tilt*Vector3(s,.16,.1),g[2][j],.28,false)
+	c._commit(ear)
+
 func _ear(s:float)->void:
 	if id in [VEGA,RIO,MICA]:return
+	if id in [DASH,KIP,GUS]:_fan_ear(s)
 	var ear:Node3D=c._part(c._head,"Ear",Vector3(.245*s,.205,0.))
 	c._ears.append(ear)
 	c._begin()
 	match id:
 		MAPLE,PIP:
 			if id==PIP:ear.position=Vector3(.416*s,.002,-.061)
-			if id==MAPLE:ear.position=Vector3(.349*s,.334-s*.032,-.023)
+			if id==MAPLE:ear.position=Vector3(.331*s,.347-s*.042,-.015)
 			_round_ear(s)
 		JUNE:
-			ear.position=Vector3(.071*s,.214,.055)
+			ear.position=Vector3(.066*s,.219,.037)
 			_long_ear(s,true)
 		GUS:
-			ear.position=Vector3(.273*s,.069,-.284)
+			ear.position=Vector3(.294*s,.091,-.28)
 			_horn([Vector3(-.035*s,-.02,.018),Vector3(.153*s,.038,-.036),
-				Vector3(.196*s,.162,-.073),Vector3(.117*s,.263,-.097)],
+				Vector3(.204*s,.163,-.073),Vector3(.133*s,.293,-.097)],
 				.101,.011,"e1b581","fff3d2",9)
 		DASH,KIP:
 			ear.position=Vector3(.133*s,.244,-.009)
 			var prong:=id==DASH
 			var col:="765235" if prong else "8b664b"
-			var h:=.491 if prong else .358
+			var h:=.525 if prong else .369
 			_horn([Vector3(0.,-.039,-.008),Vector3(s*.116,h*.51,.011),
-				Vector3(.137*s,h*.965,.065),Vector3(s*.017,h,.169 if prong else .259)],.067,.005,col,"342419",14)
+				Vector3(.17*s,h*.953,.054),Vector3(-.023*s,h,.169 if prong else .269)],.067,.005,col,"342419",14)
 			if prong:
 				_horn([Vector3(s*.068,h*.43,.025),Vector3(s*.123,h*.48,.014),
 					Vector3(s*.158,h*.61,-.05),Vector3(s*.169,h*.668,-.067)],.049,.004,col,"342419",5)
 		FERN,SCOUT,RIFF:
 			ear.position=Vector3(.301*s,.214,.024)
-			if id==SCOUT:ear.position=Vector3(.263*s,.234,.016)
+			if id==SCOUT:ear.position=Vector3(.262*s,.249,.029)
 			_long_ear(s,false)
 	c._commit(ear)
 
 func _round_ear(s:float)->void:
-	var radius:=.61 if id==PIP else .936
+	var radius:=.609 if id==PIP else .858
 	var outer:=cream if id==RIFF else fur
 	var inner:="3a2720" if id==MAPLE else "9f5437"
 	var lip:="31241d" if id==MAPLE else deep
@@ -1063,9 +1332,9 @@ func _long_ear(s:float,rabbit:bool)->void:
 	var sides:=48 if c._hero else 24
 	var g:Array=c._geo[WOOD]
 	var index:int=g[0].size()
-	var span:=.382 if rabbit else .229
-	var start:=.333 if rabbit else .079
-	var width:=.145 if rabbit else .143
+	var span:=.472 if rabbit else .289 if id==FERN else .203 if id==RIFF else .257
+	var start:=.424 if rabbit else .113 if id==FERN else .063 if id==RIFF else .118
+	var width:=.137 if rabbit else .176 if id==FERN else .128 if id==RIFF else .139
 	var depth:=.082 if rabbit else .114
 	var coord:=func(u:float,profile:Vector2)->Vector3:
 		var dy:float=profile.x*cos(TAU*u)
@@ -1073,7 +1342,7 @@ func _long_ear(s:float,rabbit:bool)->void:
 		var t:=.5+.5*dy
 		var reach:float=1.+.136*dy if rabbit else 1.-.526*dy
 		var y:=start+span*dy
-		var x:=t*s*(.051 if rabbit else .074)+dx*width*reach
+		var x:=t*s*(.058 if rabbit else .136 if id==FERN else .063)+dx*width*reach
 		var z:float=-depth*profile.y*(1.-.614*dy*dy)+(.051 if not rabbit else -.051)*t*t+.014*s*dx
 		return Vector3(x,y,z)
 	c._grid(sides,rings,func(u,v):
@@ -1110,7 +1379,7 @@ func _long_ear(s:float,rabbit:bool)->void:
 		# A bobcat's ear ends in a short silky brush, tapered to fine hairs.
 		for i in (22 if c._hero else 4):
 			var a:=i*2.399
-			var root:=Vector3(s*(.068+.019*sin(a)),.263+.014*cos(3.*a),.034+.016*cos(a))
+			var root:=Vector3(s*(.064+.019*sin(a)),.34+.014*cos(3.*a),.034+.016*cos(a))
 			var out:=Vector3(s*(.011+.014*cos(a)),.055,.013)
 			var end:=Vector3(s*(.043+.026*cos(a)),.109+.027*sin(4.*a),.055+.027*cos(a))
 			var brush:=PackedVector3Array()
@@ -1127,23 +1396,23 @@ func _hat()->void:
 	var bear:=id==MAPLE
 	var fox:=id==FERN
 	var canvas:=id==RIFF
-	var crown:=.373 if bear else .323 if fox else .341 if canvas else .327
-	var reach:=.588 if bear else .652 if fox else .479 if canvas else .633
-	var height:=.257 if bear else .156 if fox else .193 if canvas else .174
-	var top:=.543 if bear else .493 if fox else .477 if canvas else .451
-	var cloth:="a36b3b" if bear else "d3a95d" if fox else "c89a61" if canvas else "ebbf79"
+	var crown:=.33 if bear else .339 if fox else .348 if canvas else .343
+	var reach:=.553 if bear else .712 if fox else .475 if canvas else .704
+	var height:=.302 if bear else .169 if fox else .146 if canvas else .237
+	var top:=.517 if bear else .531 if fox else .437 if canvas else .544
+	var cloth:="875436" if bear else "c59e65" if fox else "a57447" if canvas else "cca575"
 	var lining:="6d4022" if bear else "a97749" if canvas else "bc8648"
 	var tape:="674122" if bear else "954e28" if fox else "8b5027" if canvas else "cd5028"
-	var roll:=.014 if bear else .009
-	var tilt:=-.146 if bear else .096 if fox else -.064 if canvas else .166
+	var roll:=.011 if bear else .008
+	var tilt:=-.236 if bear else .193 if fox else .123 if canvas else -.137
 	var curve:=func(a:float,r:float)->Vector3:
 		var t:=smoothstep(crown*.79,reach,r)
 		var v:float=cos(a)
 		var x:float=sin(a)
 		var bend:=.018*sin(3.*a+.3)-(.018 if bear else .063 if canvas else .107)*maxf(.0,v+.18)
-		if id==MICA:bend+=.073*sin(a*2.+1.)-.035*cos(a*4.)-.034-.016*sin(5.*a)
+		if id==MICA:bend+=.053*sin(a*2.+.59)-.025*cos(a*4.)-.026-.012*sin(5.*a)
 		if fox:bend+=.023*sin(a*2.-.34)
-		if canvas:bend+=.061*pow(maxf(.0,-v),6.)
+		if canvas:bend+=.095*pow(maxf(.0,-v),3.)+.063*sin(2.*a+.35)
 		var p:=Vector3(x*r,height+bend*t+tilt*r*x-.023*minf(.0,v)*t,.018+r*v*(1.03 if bear else .94))
 		return p
 	var width:=96 if c._hero else 32
@@ -1170,15 +1439,29 @@ func _hat()->void:
 		var q:=style[roundi(v*(style.size()-1))]
 		return cap.call(TAU*u,q.x,q.y),tape,CLOTH)
 	if c._hero:
-		if id==MICA:
+		if id in [MICA,FERN,MAPLE]:
 			var rng:=RandomNumberGenerator.new()
 			rng.seed=888
 			var data:Array=c._geo[CLOTH]
-			for j in 1010:
+			for j in (1870 if id==MICA else 511):
 				var a:=rng.randf_range(-PI,PI)
 				var x:=Vector3(sin(a),.06,cos(a))
 				var p:Vector3=curve.call(a,reach-.003)
-				_fiber(data,p,x,rng.randf_range(.009,.029),.0013,Vector3(cos(a),rng.randf_range(-.69,.84),-sin(a)),Color("eaba72").darkened(rng.randf_range(-.11,.092)),.061,false)
+				var length:=rng.randf_range(.009,.016)
+				var r:=.0011
+				if id==MICA:
+					# Threads pull out unevenly where the turned brim and
+					# crown show wear. The loose ends follow the bias.
+					length*=1.5+2.8*pow(.5+.5*sin(18.*a+cos(6.*a)),3.)
+					r=.0021
+					if j%3==0:
+						var q:=shape[rng.randi_range(5,10)]
+						p=cap.call(a,q.x,q.y)
+						x.y=.714
+					else:
+						p.y+=rng.randf_range(-roll,roll)
+				var drift:=Vector3(cos(a),rng.randf_range(-.89,1.2),-sin(a))
+				_fiber(data,p,x,length,r,drift,Color(cloth).lightened(rng.randf_range(-.12,.39)),.58,false)
 		var seam:=PackedVector3Array()
 		for j in width+1:
 			var a:=TAU*j/width
@@ -1194,14 +1477,14 @@ func _hat()->void:
 			var at:Vector3=cap.call(a,1.029,.173)
 			var out:=Vector3(sin(a),.13,cos(a))
 			taper(at-out*.007,at+out*.005,.019,.016,"de9f45",ALLOY)
-		var at:Vector3=cap.call(PI,.883,.626)
+		var at:Vector3=cap.call(PI,.918,.654)
 		taper(at+Vector3.BACK*.021,at+Vector3.FORWARD*.005,.031,.027,"f8be51",ALLOY)
 		for s:float in [-1.,1.]:
 			dot(at+Vector3(.008*s,.0,-.005),.004,"5c361d",SOFT)
 	if fox:
 		for s:float in [-1.,1.]:
-			var p:=Vector3(.102*s,height+.116+.113*tilt*s,-.287)
-			var axis:=Basis(Vector3.UP,-s*.271)*Basis(Vector3.RIGHT,.265)
+			var p:=Vector3(.103*s,height+.064+.103*tilt*s,-.289)
+			var axis:=Basis(Vector3.UP,-s*.271)*Basis(Vector3.RIGHT,.369)
 			taper(p+axis.z*.046,p-axis.z*.031,.097,.096,"5f331d",SOFT)
 			taper(p-axis.z*.029,p-axis.z*.041,.096,.096,"b88954",ALLOY)
 			ball(p-axis.z*.042,Vector3(.088,.088,.02),"172339",JEWEL,axis)
@@ -1210,14 +1493,14 @@ func _hat()->void:
 					var r:float=.088+.004*cos(TAU*v)
 					return p+axis*Vector3(r*sin(TAU*u),r*cos(TAU*u),-.043+.004*sin(TAU*v)),"d69d52",ALLOY)
 				taper(p+axis*Vector3(s*.099,.0,.0),p+axis*Vector3(s*.132,.0,.003),.027,.022,"a66539",SOFT)
-		taper(Vector3(-.036,height+.101,-.314),Vector3(.036,height+.101,-.314),.012,.012,"906233",ALLOY)
+		taper(Vector3(-.036,height+.079,-.314),Vector3(.036,height+.079,-.314),.012,.012,"906233",ALLOY)
 
 func _cap()->void:
 	# Six cloth panels, crown vent, arched visor and a tiny sewn tree.
 	var surface:=func(a:float,t:float)->Vector3:
-		var w:=cos(t*PI*.5)*(.459+.003*sin(6.*a))
+		var w:=cos(t*PI*.5)*(.453+.003*sin(6.*a))
 		var opening:=sqrt(maxf(.0,1.-pow(sin(a)/.293,2.)))*smoothstep(.9,.97,cos(a))
-		var h:=.084+.311*sin(t*PI*.5)-.07*cos(a)*(1.-t)
+		var h:=.079+.291*sin(t*PI*.5)-.101*cos(a)*(1.-t)
 		return Vector3(w*sin(a),h+.107*opening*pow(1.-t,4.),w*.863*cos(a))
 	c._grid(72 if c._hero else 32,19,func(u,v):
 		return surface.call(TAU*u,v),"d45129",CLOTH)
@@ -1241,7 +1524,7 @@ func _cap()->void:
 			var center:Vector3=strap.call(.037+.166*i)
 			dot(center+Vector3.BACK*.002,.005,"39211c",SOFT)
 	var edge:=func(x:float,t:float)->Vector3:
-		var y:=.173-.105*x*x+.041*t
+		var y:=.166-.119*x*x+.028*t
 		var z:=lerpf(-.21+.128*x*x,-.588+.241*pow(absf(x),2.36),t)
 		return Vector3(.371*x,y,z)
 	for s:float in [-1.,1.]:
@@ -1252,7 +1535,7 @@ func _cap()->void:
 		var f:=j/24.-1.
 		line.append(edge.call(f,1.))
 	_stroke(line,.011,"dc602e",CLOTH,.04)
-	ball(Vector3(.0,.398,.0),Vector3(.031,.014,.031),"a73a1c",CLOTH)
+	ball(Vector3(.0,.371,.0),Vector3(.031,.014,.031),"a73a1c",CLOTH)
 	if c._hero:
 		for i in 6:
 			var cord:=PackedVector3Array()
@@ -1262,8 +1545,8 @@ func _cap()->void:
 			_stroke(cord,.0026,"eb8650",CLOTH,.1)
 			var p:Vector3=surface.call(a+.26,.616)
 			dot(p,.007,"65311f",SOFT)
-	var axis:=Basis(Vector3.RIGHT,.652)
-	var center:=Vector3(0.,.266,-.342)
+	var axis:=Basis(Vector3.RIGHT,.536)
+	var center:=Vector3(0.,.27,-.341)
 	ball(center,Vector3(.071,.064,.016),"c98940",CLOTH,axis)
 	# The embroidered pine follows the slope of the front cap panel.
 	for j in 3:
@@ -1289,34 +1572,92 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 		var ear:Node3D=c._ears[i]
 		if id==JUNE:
 			var flick:=pow(maxf(.0,sin(4.27*t-s*.89)),12.)
-			ear.rotation=Vector3(1.284+.147*pace-.157*brake-.158*load+.129*air+.052*wave+.107*flick+.117*s,s*.385,-.117*s+.068*wave+.157*steer+.13*hit+s*.086*flick)
+			ear.rotation=Vector3(1.192+.179*pace-.157*brake-.158*load+.129*air+.052*wave+.107*flick-.155*s,s*.31,-.079*s+.068*wave+.157*steer+.13*hit+s*.086*flick)
 		elif id in [DASH,KIP,GUS]:
 			ear.rotation=Vector3.ZERO
 		else:
 			ear.rotation=Vector3(.091*pace-.135*load+.044*wave,0.,-.179*s+.044*wave-.051*c._neck_v.z)
 	for j in crests.size():
-		crests[j].rotation.x=.14*pace+.088*sin(j*.62+cycle*8.)-.22*air
+		crests[j].rotation=Vector3(.14*pace+.088*sin(j*.62+cycle*8.)-.22*air,.0,.0)
 	var period:=3.03+fposmod(id*.754,1.31)
 	var blink:=smoothstep(.009,.082,absf(fposmod(cycle,period)-2.016))
+	c._head.rotation.x+=CHIN[id]
+	for j in soft_ears.size():
+		var side:float=1. if j else -1.
+		var flutter:=.073*sin(t*7.55+side)+.036*sin(t*12.41+side)
+		soft_ears[j].rotation=Vector3(.0,side*(.23*pace-.144*brake),side*(flutter*pace-.153*air+.197*load))
 	if id==SCOUT and t<1.1:
 		c._head.rotation.z+=.109*sin(PI*t/1.1)
 	if id==RIO:
 		c._head.position.y+=.022*sin(12.566*t+.28)
 		c._head.rotation.x+=.037*sin(12.566*t)
 	if id in [GUS,MICA]:c._head.rotation.z*=.61
-	if id==DASH:c._head.rotation.x+=.095
+
 	if id==JUNE:c._head.rotation.z+=.052*sin(cycle*4.16)
 	if id==PIP:c._driver.rotation.z+=.044*pace*sin(t*5.36)
 	var focus:=.054*sin(cycle*2.71)+steer*.252-hit*.084
 	var gaze_y:=-brake*.061+.078*air+.034*cos(cycle*2.38)
 	for i in 2:
 		var s:= -1. if i==0 else 1.
-		var squint:=.137*brake+.23*absf(hit)+.082*load
+		var squint:float=REST_LID[id]+.137*brake+.23*absf(hit)+.082*load
 		var alert:=.11*air+.063*sin(cycle*3.71)
 		var wink:=.0
 		if i and id in [PIP,RIFF,SCOUT,DASH] and t<2.:
 			wink=.91*(1.-smoothstep(.027,.169,absf(t-.64-.08*(id%4))))
-		irises[i].rotation=Vector3(gaze_y*.59-.008,s*.127-focus*.59,0.)
+		irises[i].rotation=Vector3(gaze_y*.59-.008,s*CONVERGENCE[id]-focus*.59,0.)
 		var shut:=1.-clampf(blink*(1.-squint+alert)*(1.-wink),0.,1.)
 		eyelids[i].set_blend_shape_value(0,1.-absf(shut*2.-1.))
 		eyelids[i].set_blend_shape_value(1,maxf(0.,shut*2.-1.))
+
+# Layer a reaction over the physical animation. Use signed, bounded
+# inputs so a brief anticipation can lead a stronger response.
+func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)->void:
+	lift=clampf(lift,-1.,1.)
+	look=clampf(look,-1.,1.)
+	ears=clampf(ears,-1.,1.)
+	blink=clampf(blink,.0,1.)
+	open=clampf(open,-1.,1.)
+	smile=clampf(smile,-1.,1.)
+	if beak:
+		var close_limit:=.424 if id==VEGA else .309
+		beak.rotation.x=clampf(-(.287 if open>.0 else close_limit)*open-.058*smile,-.312,close_limit)
+	else:
+		# Bilinear weights and the residual neutral shape sum to exactly one.
+		for j in VOICE_POSES.size():
+			var pose:Vector2=VOICE_POSES[j]
+			var a:=maxf(.0,open*pose.x) if pose.x!=.0 else 1.-absf(open)
+			var b:=maxf(.0,smile*pose.y) if pose.y!=.0 else 1.-absf(smile)
+			lips.set_blend_shape_value(j,a*b)
+	for i in 2:
+		var side:float=1. if i else -1.
+		var lid:=eyelids[i]
+		var base:=lid.get_blend_shape_value(1)+.5*lid.get_blend_shape_value(0)
+		var squeeze:=maxf(.0,-lift)*.417+.059*maxf(.0,smile)-.144*maxf(.0,lift)
+		var amount:=clampf(maxf(blink,base+squeeze*(1.-base)),.0,1.)
+		lid.set_blend_shape_value(0,1.-absf(amount*2.-1.))
+		lid.set_blend_shape_value(1,maxf(.0,amount*2.-1.))
+		irises[i].rotation.y-=.249*look
+		irises[i].rotation.x+=.112*lift
+		var high:=.023*lift-.008*smile+.011*side*look
+		brows[i].position=Vector3(.0,high,.88*high)
+		brows[i].rotation.z=-side*lift*.246+look*.092
+	if id==MICA:
+		brim.rotation.x+=.121*ears
+		brim.rotation.z+=.071*smile
+	for j in crests.size():
+		crests[j].rotation.x-=ears*(.361+.018*j)
+		crests[j].rotation.z=look*.137
+	for i in soft_ears.size():
+		var side:float=1. if i else -1.
+		soft_ears[i].rotation.z+=side*(.306*ears-.082*smile)-.082*look
+		soft_ears[i].rotation.y+=side*.157*ears
+	if id in [DASH,KIP,GUS]:return
+	for i in c._ears.size():
+		var side:float=1. if i else -1.
+		var ear:Node3D=c._ears[i]
+		if id==JUNE:
+			ear.rotation.x-=ears*(.633+side*.108)
+			ear.rotation.y+=side*.266*ears
+		else:
+			ear.rotation.z+=side*.177*ears+.061*look
+			ear.rotation.x-=.204*ears

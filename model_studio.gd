@@ -8,12 +8,16 @@ const FAST:=preload("res://Lato-HeavyItalic.ttf")
 const INK:=Color("10323b")
 const AMBER:=Color("ffbc42")
 const PAPER:=Color("fff1d0")
+const Acting=Car.Acting
+var moment:=-1
+var moment_time:=.0
 const VIEWS:=["Racer","Face","Tire","Cockpit","Nose","Badge","Eyes","Tread"]
 const EYES:=Car.Cast.EYE_Y
 # Turn the same rig through each view without changing the pose.
 const POSE_NAMES:=["Hero","Front","Left","Rear","Rear 3/4","Right","Top","Chase"]
-const HERO_YAW:=[-52.,54.,32.,-55.,-46.,-48.,31.,-37.,-45.,48.,33.,-54.]
-const HEIGHT:=[.99,1.058,1.11,.981,.96,1.074,1.005,.97,.967,1.115,1.095,1.092]
+const HERO_YAW:=[-46.,49.,44.,-53.,-40.,-62.,39.,-35.,-41.,53.,36.,-60.]
+const HERO_PITCH:=[2.,5.,4.,3.,3.,4.,3.,4.,3.,2.,3.,4.]
+const HEIGHT:=[.98,1.105,1.115,.987,1.035,1.098,1.102,1.045,1.033,1.142,1.123,1.126]
 var angle:=0
 var world:=Node3D.new()
 var floor_finish:=ShaderMaterial.new()
@@ -32,6 +36,7 @@ var _pad:=false
 var _hits:Array[Rect2]=[]
 
 func open(id:int)->void:
+	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=MOUSE_FILTER_IGNORE
 	_pad=not Input.get_connected_joypads().is_empty()
@@ -47,10 +52,10 @@ func soft(at:Vector3,tint:String,power:float,shadows:=false):
 	l.shadow_enabled=shadows
 	l.light_specular=.69
 	l.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	l.directional_shadow_max_distance=19.
+	l.directional_shadow_max_distance=28.
 	l.shadow_bias=.05
 	l.shadow_normal_bias=.7
-	l.light_angular_distance=2.
+	l.light_angular_distance=3.
 	l.look_at(-at)
 
 func lights()->void:
@@ -58,26 +63,26 @@ func lights()->void:
 	world.add_child(camera)
 	var e:=Environment.new()
 	e.background_mode=Environment.BG_COLOR
-	e.background_color=Color("d7ccbb")
+	e.background_color=Color("c3bcae")
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color=Color("fff6eb")
-	e.ambient_light_energy=.47
+	e.ambient_light_energy=.285
 	e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure=.976
 	e.tonemap_white=4.3
 	e.ssao_enabled=true
-	e.ssao_radius=.72
-	e.ssao_intensity=3.13
-	e.ssao_power=1.5
+	e.ssao_radius=.49
+	e.ssao_intensity=3.65
+	e.ssao_power=1.64
 	e.ssao_detail=.68
 	e.ssao_light_affect=.24
 	camera.environment=e
 	camera.near=.05
 	camera.far=54.
 	camera.make_current()
-	soft(Vector3(.86,1.26,-.79),"fff2df",1.73,true)
-	soft(Vector3(-.95,.57,-.61),"d9eeff",.49)
-	soft(Vector3(-.36,1.03,.84),"fff1e3",1.34,true)
+	soft(Vector3(.84,1.46,-.69),"ffedda",2.12,true)
+	soft(Vector3(-.95,.45,-.61),"d4e1fa",.36)
+	soft(Vector3(-.56,.73,1.25),"fff2d3",2.41,true)
 	var plane:=MeshInstance3D.new()
 	var sweep:=PlaneMesh.new()
 	sweep.size=Vector2(96,96)
@@ -88,23 +93,27 @@ func lights()->void:
 	shader.code="""
 shader_type spatial;
 uniform vec4 axle[4];
+uniform vec3 backdrop:source_color;
 float falloff(vec2 p){
 	return exp(-dot(p,p));
 }
 void fragment(){
 	vec2 p=vec2((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz);
-	float ao=.49*falloff((p+vec2(0.,.05))/vec2(.63,1.03));
+	float ao=.87*falloff((p+vec2(0.,.05))/vec2(.63,1.03));
 	for(int k=0;k<4;k++){
 		vec2 q=(p-axle[k].xy)/axle[k].zw;
-		float patch=.61*falloff(q)+.29*falloff(q*.46);
-		ao=max(ao,patch);
+		float patch=.705*falloff(q)+.282*falloff(q*.46);
+		ao=1.-(1.-ao)*(1.-patch);
 	}
-	ALBEDO=vec3(.31,.273,.225)*(1.-ao);
+	float fade=smoothstep(1.5,7.5,length(p));
+	ALBEDO=vec3(.33,.295,.245)*(1.-ao)*(1.-fade);
+	EMISSION=backdrop*fade;
 	ROUGHNESS=.86;
-	SPECULAR=.19;
+	SPECULAR=.095;
 }
 """
 	floor_finish.shader=shader
+	floor_finish.set_shader_parameter("backdrop",e.background_color)
 	plane.mesh=sweep
 	plane.position.y=-.001
 	plane.material_override=floor_finish
@@ -118,18 +127,19 @@ func choose(id:int)->void:
 	car=Car.new()
 	world.add_child(car)
 	car.build(true,driver)
-	car.pose(87./60.,0.,0.)
+	portrait()
 	var centers:=PackedVector4Array()
 	for p in car._rest:
 		centers.append(Vector4(p.x,p.z,.184 if p.z>0. else .15,.139))
 	floor_finish.set_shader_parameter("axle",centers)
 	frame(view)
+	if moment>=0:play_moment(moment)
 
 func frame(index:int)->void:
 	view=posmod(index,VIEWS.size())
 	var origin:=Vector3(0.,HEIGHT[driver],.038)
 	var heading:float=[HERO_YAW[driver],0.,90.,180.,217.,-90.,180.,180.][angle]
-	var elevation:float=[8.,4.,4.,4.,16.,4.,89.98,21.][angle]
+	var elevation:float=[HERO_PITCH[driver],4.,4.,4.,16.,4.,89.98,21.][angle]
 	if angle==6:origin=Vector3(0.,.9,.087)
 	var width:=3.19 if angle in [0,2,4,5] else 3.04
 	if angle==6:width=4.04
@@ -138,6 +148,11 @@ func frame(index:int)->void:
 		width+=.12
 		origin.z+=.13
 	if driver in [2,5,9,10,11]:width+=.145
+	if angle==0:width+=.204
+	elif angle==4:
+		width+=.33
+		origin.y+=.02
+	elif angle in [1,2,3,5]:width+=.20
 	# Subject center, elevation, azimuth, horizontal span at focus (36 mm sensor).
 	var shots:=[
 		[origin,elevation,heading,width],
@@ -167,16 +182,45 @@ func _position()->void:
 	if not car or size.y<1.:return
 	var aspect:=size.x/size.y
 	var fit:=maxf(1.,aspect*(.829 if view==0 else .75)/(.8 if not clean else 1.))
+	if view==0 and moment>=0:fit*=1.13
 	var dir:=Vector3(-sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch))
-	var distance:=span*95./36.
-	if view==0:
+	var lens:=169. if view==0 else 95.
+	var distance:=span*lens/36.
+	if view==0 and angle!=0:
 		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 		camera.size=span*fit/zoom
 	else:
 		camera.projection=Camera3D.PROJECTION_PERSPECTIVE
-		camera.fov=clampf(rad_to_deg(2.*atan(18./95.*fit/zoom)),1.,150.)
+		camera.fov=clampf(rad_to_deg(2.*atan(18./lens*fit/zoom)),1.,150.)
 	camera.position=focus+dir*distance
 	camera.look_at(focus)
+	camera.reset_physics_interpolation()
+
+# Preview a gesture at its native race timing. Changing angle leaves the
+# gesture running. Changing character replays the same beat on their rig.
+func play_moment(i:int)->void:
+	moment=posmod(i,Acting.TITLES.size())
+	moment_time=.0
+	var s:=signf(-sin(yaw))
+	car.acting.cue(moment,6.,s,true)
+	if view==3:frame(0)
+	else:_position()
+	queue_redraw()
+
+func portrait()->void:
+	car.pose(87./60.,0.,0.)
+	# A gentle turn toward the photo camera. Keep that very same pose
+	# when orbiting, so the two side views are true turnarounds.
+	var glance:float=[.104,-.278,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
+	car._head.rotation.y-=glance
+	car._head.rotation.x-=.027
+	car._artist.emote(.0,-glance,.029,.048,.0,.0)
+
+func rest()->void:
+	moment=-1
+	car.acting.reset()
+	portrait()
+	queue_redraw()
 
 func _change_zoom(factor:float)->void:
 	zoom=clampf(zoom*factor,.65,5.)
@@ -193,7 +237,11 @@ func _act(button:int)->void:
 			queue_free()
 		3:
 			angle=0
+			rest()
 			frame(view)
+		12:play_moment(moment+1)
+		13:play_moment(moment-1 if moment>=0 else -1)
+		14:play_moment(maxi(0,moment))
 		_:if button>=4:frame(button-4)
 
 func _input(e:InputEvent)->void:
@@ -227,6 +275,12 @@ func _input(e:InputEvent)->void:
 			KEY_RIGHT,KEY_D:action=1
 			KEY_ESCAPE,KEY_Z:if not e.echo:action=2
 			KEY_R,KEY_0:action=3
+			KEY_E:
+				if not e.echo:action=12
+			KEY_Q:
+				if not e.echo:action=13
+			KEY_SPACE:
+				if not e.echo:action=14
 			KEY_V:
 				if not e.echo:next_angle()
 			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8:action=4+e.keycode-KEY_1
@@ -244,6 +298,8 @@ func _input(e:InputEvent)->void:
 			JOY_BUTTON_B:action=2
 			JOY_BUTTON_X:action=3
 			JOY_BUTTON_Y:next_angle()
+			JOY_BUTTON_A:action=12
+			JOY_BUTTON_LEFT_STICK:action=14
 			JOY_BUTTON_DPAD_LEFT:frame(view-1)
 			JOY_BUTTON_DPAD_RIGHT:frame(view+1)
 			JOY_BUTTON_DPAD_UP:_change_zoom(1.14)
@@ -254,7 +310,11 @@ func _input(e:InputEvent)->void:
 	queue_redraw()
 
 func _process(dt:float)->void:
-	if not _pad or not car:return
+	if not car:return
+	if moment>=0 and moment_time<car.acting.length+.27:
+		moment_time+=minf(dt,.085)
+		car.pose(6.+moment_time,0.,0.)
+	if not _pad:return
 	var pads:=Input.get_connected_joypads()
 	if pads.is_empty():return
 	var stick:=Vector2(Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_X),Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_Y))
@@ -294,4 +354,10 @@ func _draw()->void:
 	_button("Reset    R" if not _pad else "Reset    X",Vector2(size.x-78*z,y),122,z)
 	for i in VIEWS.size():
 		_button(("%d   "%(i+1) if not _pad else "")+VIEWS[i],Vector2((57+87*i)*z,y),85,z,i==view)
-	_type("Drag to turn    /    Scroll to zoom    /    H to hide" if not _pad else "Stick to turn    /    D-pad for view and zoom",Vector2(size.x-335*z,y),roundi(14*z),Color("afe0cb"))
+	var title:String="Emotes" if moment<0 else "%02d   %s"%[moment+1,Acting.TITLES[moment]]
+	var mid:=size.x-260*z
+	_button(("A   " if _pad else "E   ")+title+"   ›",Vector2(mid,y),202,z,moment>=0)
+	_button("‹   Q" if not _pad else "‹",Vector2(mid-127*z,y),48,z)
+	_button("Replay   Space" if not _pad else "Replay   L3",Vector2(size.x-242*z,32*z),165,z)
+	if size.x>1440*z:
+		_type("Drag to turn    /    H to hide" if not _pad else "Stick to turn",Vector2(835*z,y),roundi(14*z),Color("afe0cb"))

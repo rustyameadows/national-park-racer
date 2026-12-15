@@ -2,9 +2,6 @@ extends RefCounted
 ## One independent four-patch solve per kart. The lower frame follows the
 ## road. The body and driver above it have their own inertia.
 const H:=1./60.
-const X:=[-.728,.728,-.663,.663]
-const Z:=[.748,.748,-.78,-.78]
-const R:=[.334,.334,.297,.297]
 var spins:=PackedFloat32Array([0.,0.,0.,0.])
 var stroke:=PackedFloat32Array([0.,0.,0.,0.])
 var patches:=PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO])
@@ -36,7 +33,7 @@ func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted)->vo
 	air=clampf(r.air_height[i]/.27,.0,1.)
 	var dy:=.0
 	for k in 4:
-		var p:Vector3=pos+basis.x*X[k]+basis.z*Z[k]
+		var p:Vector3=pos+basis.x*car._rest[k].x+basis.z*car._rest[k].z
 		if not in_jump:p.y=tread.surface(p)
 		patches[k]=p
 		dy+=p.y*.25
@@ -78,7 +75,7 @@ func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted)->vo
 	var normal:=basis.y
 	var supported:=0
 	for k in 4:
-		var plane:Vector3=ground+basis.x*X[k]+basis.z*Z[k]
+		var plane:Vector3=ground+basis.x*car._rest[k].x+basis.z*car._rest[k].z
 		# The wheel moves in its upright's local Y. An extra probe at
 		# the updated horizontal coordinate keeps a banked tire seated.
 		var off:float=(patches[k].y-plane.y)/maxf(.6,normal.y)
@@ -98,7 +95,7 @@ func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted)->vo
 			if r.air_height[i]>.02:distance=r.speed[i]*H
 			if k<2:distance*=1.+.115*r.skid[i]+.051*r.loose[i]
 			distance*=1.-.22*r.brake[i]
-			spins[k]=fposmod(spins[k]-distance/R[k],TAU)
+			spins[k]=fposmod(spins[k]-distance/car._rest[k].y,TAU)
 	car.contacts=patches
 	car.support_mask=supported
 	car.position=ground+Vector3.UP*height
