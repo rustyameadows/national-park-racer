@@ -31,7 +31,9 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		surface.set_shader_parameter("watershed",Basin.read_map(route.folder+"relief.dat",tail))
 		surface.set_shader_parameter("cuts",Basin.read_map("res://atlas/facets.dat"))
 		_high_forest(tail)
-	if trail:trail.paint(surface)
+	if trail:
+		trail.paint(surface)
+		if skyline:skyline.set_shader_parameter("roam",true)
 	var block_id:=0
 	var indices:=PackedInt32Array()
 	for row in 34:
@@ -50,7 +52,12 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		if not trail:shelf.recess(data[Mesh.ARRAY_VERTEX])
 		data[Mesh.ARRAY_NORMAL]=file.get_data(14700)[1].to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_data(19600)[1].to_color_array()
-		if trail:trail.restore(data,block_id)
+		if trail:
+			data[Mesh.ARRAY_INDEX]=indices
+			trail.restore(data,block_id)
+			var span:=roundi(sqrt(data[Mesh.ARRAY_VERTEX].size()))
+			trail.ground.tile(data[Mesh.ARRAY_VERTEX],span)
+			if span>35:step=2
 		block_id+=1
 		var mesh:=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)

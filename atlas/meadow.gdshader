@@ -3,7 +3,9 @@ render_mode cull_disabled;
 
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float snow = 0.;
+uniform bool surround=false;
 uniform float wet = 0.;
+#include "res://explore/bend.gdshaderinc"
 varying vec3 anchor;
 varying vec3 local;
 
@@ -11,7 +13,7 @@ void vertex() {
 	// Very slight movement at the petiole, greatest travel at flower heads.
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float span = distance(CAMERA_POSITION_WORLD,root);
-	float fade = 1.-smoothstep(68.,108.,span);
+	float fade = surround ? 1.-smoothstep(37.,65.,span) : 1.-smoothstep(68.,108.,span);
 	float gust = dot(root.xz,vec2(.23,.34)) + TIME*1.657;
 	float wind = .52*sin(gust)+.24*cos(gust*1.716+TIME*.7)+.16;
 	wind += .27*sin(TIME*3.43+VERTEX.z*3.81+VERTEX.x*2.61+INSTANCE_CUSTOM.a*6.28);
@@ -22,10 +24,18 @@ void vertex() {
 	anchor = INSTANCE_CUSTOM.rgb;
 	local = VERTEX;
 	VERTEX.xz += vec2(-1.,.42)*flex*wind*strength*(1.+.74*wet);
+	if (visitor.w>.0) {
+		vec3 point = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+		float fold = max(bend_foliage(point),.85*bend_foliage(root));
+		VERTEX.y *= 1.-.965*fold;
+		VERTEX.xz *= 1.+.13*fold;
+	}
 	VERTEX *= fade;
 	VERTEX.y -= .23*(1.-fade);
 }
+#include "res://explore/sightline.gdshaderinc"
 void fragment() {
+	if(roaming) clear_view((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
 	vec3 plane = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
 	if (dot(plane,VIEW)<.0) plane=-plane;
 	bool bloom = COLOR.a>.55 && COLOR.a<.78;

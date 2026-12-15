@@ -15,7 +15,7 @@ varying vec3 site_m;
 void vertex() {
 	site_m = VERTEX / units_per_meter;
 	// Hand-cut chips on the steepest rock faces, kept off the tread.
-	float erosion = smoothstep(0.27,0.77,1.-NORMAL.y)*COLOR.a;
+	float erosion = jotr_explore ? 0. : smoothstep(0.27,0.77,1.-NORMAL.y)*COLOR.a;
 	float roughness=textureLod(grain,site_m.xz*0.0077,0.).r-.50;
 	float cleft=textureLod(grain,site_m.xz*.026,0.).r-.50;
 	VERTEX.xz+=NORMAL.xz*erosion*(1.46*roughness+1.3*cleft);

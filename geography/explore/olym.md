@@ -1,6 +1,6 @@
 # Hall of Mosses · Olympic National Park
 
-Explore follows the mapped clockwise loop above Taft Creek. The [National Park Service trail description](https://www.nps.gov/places/000/hall-of-mosses-trailhead.htm) describes a walk from the parking area. Its Taft Creek footbridge and the approach lie outside this loop. The path is a hiking trail. The experience covers a portion of that walk and gives no navigation advice.
+The guide follows the mapped clockwise loop above Taft Creek. Free drive and walking extend around it into a 1,216 m square, including the mapped Spruce Nature Trail. The [National Park Service trail description](https://www.nps.gov/places/000/hall-of-mosses-trailhead.htm) describes a walk from the parking area. Its Taft Creek footbridge and the approach lie outside this loop. The path is a hiking trail. The experience covers a portion of that walk and gives no navigation advice.
 
 The [archived route and source query](../tour/routes/OLYM.json) identify feature 2795730 in the USGS National Map trails layer. The [closed geometry](../tour/routes/OLYM.geojson) measures 1,106 m after projection into WGS 84 / UTM zone 10N. Heights follow the 2 m USGS 3DEP grid. The [raster metadata](../tour/terrain/OLYM/info.json) includes the coordinate conventions and requests for 3DEP and USDA NAIP. Elevations, slopes at individual footsteps and the positions of individual plants are approximate. The terrain grid cannot resolve stair treads or small roots.
 

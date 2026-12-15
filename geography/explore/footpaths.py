@@ -5,7 +5,7 @@ import json, struct, sys, zlib
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
-from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt
+from scipy.ndimage import map_coordinates, distance_transform_edt
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
@@ -16,7 +16,7 @@ from projection import Projection
 def floats(v):
     return np.ascontiguousarray(v,dtype='<f4').tobytes()
 
-def blocks(code):
+def blocks(code, grading=False):
     # Match terrain.gd or atlas/land.gd exactly, including vertical hems.
     local = code == 'JOTR'
     raw = (root/'mesh.dat').read_bytes() if local else zlib.decompress(
@@ -30,39 +30,65 @@ def blocks(code):
             rows = cols = 35
             i += 4
         n = rows*cols
-        yield np.frombuffer(raw,'<f4',n*3,i).reshape(-1,3),rows,cols
+        result = np.frombuffer(raw,'<f4',n*3,i).reshape(-1,3),rows,cols
+        if grading:
+            color = np.frombuffer(raw,'<f4',n*4,i+n*24).reshape(-1,4)
+            # The source meshes record all racing cuts in alpha (Mojave)
+            # or blue (atlas). Includes the sand fork and jump approach.
+            result += (color[:,3 if local else 2] < .99999,color)
+        yield result
         i += n*40
     assert i == len(raw)
 
 
-def relief(code, path, sample, datum):
-    # The journal displays a 516 by 361 unit panel. Preserve the exact same
-    # world-to-page transform as Journal.project(), including the margins.
-    px = 2
-    width, height = 516*px, 361*px
-    lo, hi = path.min(0), path.max(0)
-    center = (lo+hi)*.5
-    scale = min(np.array([505.,323.])/(hi-lo))*px
-    x = (np.arange(width)+.5-width/2)/scale + center[0]
-    z = (np.arange(height)+.5-height/2)/scale + center[1]
-    x,z = np.meshgrid(x,z)
-    dem = sample(np.c_[x.ravel(),z.ravel()]).reshape(x.shape)+datum
-    # Northwest illumination with contours at one interval per real metre
-    # on the meadow, two in the Hoh, and ten on the Mojave rock formations.
-    smooth = gaussian_filter(dem,1.4)
-    dz,dx = np.gradient(smooth,1./scale)
-    nx = (dx+dz)*.707
-    light = (.77 + nx*.64) / np.sqrt(1+dx*dx+dz*dz)
-    interval = dict(JOTR=10.,OLYM=2.,YOSE=1.)[code]
-    level = np.abs((smooth/interval+.5)%1-.5)*interval
-    ink = np.exp(-np.square(level/(.013*interval+np.hypot(dx,dz)/scale)))
-    h = np.clip(.37+(smooth-np.percentile(dem,4))/max(3.,np.ptp(dem))*.55,0.,1.)
-    relief = np.clip(.69 + (light-.77)*.73 + (h-.5)*.45 - .36*ink,0.,1.)
-    shadow = np.array([168,124,83]) if code=='JOTR' else np.array([85,132,109])
-    paper = np.array([254,240,204])
-    rgb = np.uint8(shadow+(paper-shadow)*relief[:,:,None])
-    buf = rgb.tobytes()
-    (root/'explore'/(code+'_relief.dat')).write_bytes(zlib.compress(buf,9))
+# Shared with field.py. Camera probes and driveable shoulders fit inside
+# the outermost full-resolution tiles, including north of the meadow.
+AREA = {'JOTR': (-480, -480, 960), 'OLYM': (-480, -480, 1216),
+        'YOSE': (-640, -800, 1280)}
+
+
+def mesh_normals(sample, points):
+    nx = sample(points-[.5,0])-sample(points+[.5,0])
+    nz = sample(points-[0,.5])-sample(points+[0,.5])
+    normal = np.c_[nx,np.ones_like(nx),nz]
+    return normal/np.linalg.norm(normal, axis=1)[:,None]
+
+
+def atlas_tile(start, size, color, sample, scale):
+    # Beyond a lap's sightlines the atlas falls back to 4 or 8 m cells.
+    # Use the full 2 m grid here. The same mesh goes to the renderer and
+    # the contact sampler. Keep the perimeter lip below the walking plane.
+    steps = int(size//2)
+    n = steps+3
+    u = np.arange(-1,steps+2).clip(0,steps)
+    p = np.stack(np.meshgrid(u,u),axis=-1).reshape(-1,2)*2.
+    st = 1+p.T[::-1]*(32./size)
+    tone = np.stack([map_coordinates(c.reshape(35,35),st,order=1) for c in color.T],axis=1)
+    tone[:,2] = 1.
+    p += start
+    h = sample(p)
+    h.reshape(n,n)[[0,-1],:] -= 2.67
+    h.reshape(n,n)[:,[0,-1]] -= 2.67
+    # A negative count identifies a complete tile instead of sparse edits.
+    return (struct.pack('<i',-n)+floats(np.c_[p[:,0],h,p[:,1]]*scale)
+            +floats(mesh_normals(sample,p))+floats(tone))
+
+
+def seam_heights(code, sample, points, width):
+    # Stitch both sides to a common piecewise-linear edge. Only the edge
+    # vertices change. Use the coarser step *at this pair of neighbours*
+    # so the half-metre Mojave mesh retains its detail on the loop.
+    lo = points.min(0)
+    hi = points.max(0)
+    rim = np.flatnonzero(((points==lo) | (points==hi)).any(axis=1))
+    q = points[rim]
+    day = np.array([width[int(a),int(b)] for a,b in q])
+    tail = np.mod(q,day[:,None]).sum(axis=1)
+    unit = ((q==lo)|(q==hi))[:,::-1].astype(float)
+    a = q-unit*tail[:,None]
+    b = a+unit*day[:,None]
+    return rim, sample(a)+(sample(b)-sample(a))*(tail/day)
+
 
 def build(code):
     local = code == 'JOTR'
@@ -91,7 +117,6 @@ def build(code):
     path = np.array([np.interp(s,chain,col) for col in src.T]).T
     # Uniform path samples preserve bends. Smooth only camera motion at runtime.
     y = sample(path)
-    relief(code,path,sample,datum)
     geo = np.array([np.interp(s,chain,col) for col in np.array(coords)[:,:2].T]).T
     wood = []
     if code=='YOSE':
@@ -116,31 +141,64 @@ def build(code):
     buf += floats(wood)+floats(np.c_[path[:,0],y,path[:,1]]*scale)
     buf += np.rint(geo*1e7).astype('<i4').tobytes()
     buf += np.clip(dist*100,0,255).astype('u1').tobytes()
-    # Restore DEM grades right through the path. Ease the perimeter to match
-    # the original terrain and its existing vegetation outside the trail.
+    # Remove the race bed everywhere, including bends and shortcut cuts
+    # outside the walking corridor. Retain the original skirt thickness.
     tree = cKDTree(path)
     modified = 0
-    for i,(v,rows,cols) in enumerate(blocks(code)):
+    x0,z0,side = AREA[code]
+    spacing = {}
+    for v,r,c in blocks(code):
+        if r==2:continue
+        q = np.rint(v[:,::2]/scale*2.)*.5
+        lo,hi = q.min(0),q.max(0)
+        if np.any(hi<[x0-14,z0-14]) or np.any(lo>[x0+side+14,z0+side+14]):continue
+        step = (hi[0]-lo[0])/(c-(1 if local else 3))
+        step = step if local else min(step,2.)
+        # All grid boundaries lie on integer metres. The half-metre
+        # Mojave vertices share their integer bin with the previous post.
+        for a,b in q[((q==lo)|(q==hi)).any(axis=1)]:
+            k = (int(a),int(b))
+            spacing[k] = max(spacing.get(k,0.),step)
+        for a in range(int(lo[0]),int(hi[0])+1):
+            for b in (int(lo[1]),int(hi[1])):
+                spacing[a,b] = max(spacing.get((a,b),0.),step)
+        for b in range(int(lo[1]),int(hi[1])+1):
+            for a in (int(lo[0]),int(hi[0])):
+                spacing[a,b] = max(spacing.get((a,b),0.),step)
+    for i,(v,rows,cols,cut,color) in enumerate(blocks(code,grading=True)):
         p = v[:,::2].astype('d')/scale
-        if abs(p.mean(0)).max() > width/2+100: continue
+        q = np.rint(p*2.)*.5
+        lo,hi = q.min(0),q.max(0)
+        near = np.all(hi>=[x0-14,z0-14]) and np.all(lo<=[x0+side+14,z0+side+14])
+        if not near and not cut.any() and abs(p.mean(0)).max() > width/2+100: continue
+        if not local and near and hi[0]-lo[0]>64.:
+            buf += struct.pack('<I',i)+atlas_tile(lo,hi[0]-lo[0],color,sample,scale)
+            continue
         nearest = tree.query(p,distance_upper_bound=5.6)[0]
-        use = np.flatnonzero(nearest<5.5)
+        use_mask = (nearest<5.5) | cut
+        if near:
+            rim, fixed = seam_heights(code,sample,q,spacing)
+            use_mask[rim] = True
+        use = np.flatnonzero(use_mask)
         if not use.size: continue
         pt = p[use]
         a = np.clip((5.5-nearest[use])/2,0,1)
         a *= a*(3-2*a)
+        a[cut[use]] = 1.
         dy = np.zeros(len(p))
         if local and rows==2:
             dy[cols:]=(v[cols:,1]-v[:cols,1])/scale
         if not local:
-            dy.reshape(rows,cols)[[0,-1],:] = -1.52
-            dy.reshape(rows,cols)[:,[0,-1]] = -1.52
+            skirt = -.37-1.15*round(p[cols+2,0]-p[cols+1,0])
+            dy.reshape(rows,cols)[[0,-1],:] = skirt
+            dy.reshape(rows,cols)[:,[0,-1]] = skirt
         y0 = sample(pt)+dy[use]
+        if near:
+            offsets = np.searchsorted(use,rim)
+            y0[offsets] = fixed+dy[rim]
+            a[offsets] = 1.
         h = v[use,1]*(1-a)+y0*scale*a
-        nx = sample(pt-[.5,0])-sample(pt+[.5,0])
-        nz = sample(pt-[0,.5])-sample(pt+[0,.5])
-        normal = np.c_[nx,np.ones_like(nx),nz]
-        normal /= np.linalg.norm(normal,axis=1)[:,None]
+        normal = mesh_normals(sample,pt)
         buf += struct.pack('<II',i,len(use))
         buf += use.astype('<i4').tobytes()+floats(np.c_[h,normal,a])
         modified += len(use)

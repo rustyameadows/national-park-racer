@@ -27,6 +27,9 @@ func run():
 		key(desk,KEY_E)
 		check(desk._exploring and desk._trails.size()==3 and not desk._trails.has(null),"visit chooser")
 		while desk.COVER[desk._focus]!=code:key(desk,KEY_RIGHT)
+		check(desk._travel==desk.DRIVE,"default free drive")
+		key(desk,KEY_UP)
+		check(desk._travel==desk.GUIDED,"choose guided mode")
 		key(desk,KEY_ENTER)
 		await scene_changed
 		var host=current_scene
@@ -115,7 +118,7 @@ func run():
 	key(desk,KEY_ENTER)
 	await scene_changed
 	var manual:Visit=current_scene.visit
-	check(not manual.running and manual.selected==-1,"self-paced arrival")
+	check(manual.roaming and not manual.has_kart and not manual.running and manual.selected==-1,"self-paced arrival")
 	key(manual,KEY_ESCAPE)
 	await scene_changed
 	key(current_scene.get_child(0),KEY_ENTER)

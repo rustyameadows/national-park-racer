@@ -21,7 +21,7 @@ var _ix:=PackedInt32Array()
 var _mat:=ShaderMaterial.new()
 
 
-func build(route:RefCounted,grain:ImageTexture)->void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	_rng.seed=712110
 	_material(grain)
 	var path:String=get_script().resource_path.get_base_dir().path_join("forest.dat")
@@ -58,19 +58,31 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 				Vector2i(769,2636):id=first[JOSHUA]+6
 		var cell:=200. if tier!=DISTANT and tier!=BRUSH else 325.
 		var tile:=Vector3i(floori(data[k]/cell),floori(data[k+1]/cell),id)
+		if trail:
+			var local:=Vector2(data[k]-500.,data[k+1]-2500.)
+			if trail.ground.field.material(local,1)>0:continue
+			if tier in [DISTANT,MIDDLE,BRUSH] and trail.ground.bounds.grow(147.).has_point(local):
+				var key:=Vector2i((local/trail.ground.Stand.CELL).floor())
+				tile=Vector3i(key.x,key.y,100+id)
 		if not cells.has(tile):cells[tile]=[]
 		cells[tile].append(k)
 	for tile:Vector3i in cells:
 		var batch:=MultiMesh.new()
 		batch.transform_format=MultiMesh.TRANSFORM_3D
 		batch.use_colors=true
-		batch.mesh=templates[tile.z]
+		var sample:=tile.z%100
+		batch.mesh=templates[sample]
 		var instances:Array=cells[tile]
 		batch.instance_count=instances.size()
 		for i in instances.size():
 			var k:int=instances[i]
 			var root:Vector3=route.geo(576000.+data[k],3766600.-data[k+1],data[k+2])
 			var dimensions:=Vector3(data[k+4],data[k+3],data[k+4])*float(route.scale_m)
+			if trail:
+				root=trail.ground.plant(root)
+				var kind:=int(data[k+8])
+				if kind<=DISTANT:trail.ground.trunk(root,.176*dimensions.x,4.9*dimensions.y)
+				elif kind==JUNIPER:trail.ground.trunk(root,.137*dimensions.x,dimensions.y)
 			var basis:=Basis(U,data[k+5]).scaled(dimensions)
 			var color:=Color(.79,.922,1.).lerp(Color(1.,.96,.738),data[k+6])
 			var value:=data[k+7]
@@ -83,6 +95,17 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		if tier==DISTANT or tier==BRUSH:
 			item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if tier>2:item.visibility_range_end=350.*route.scale_m
+		if tile.z>=100:
+			var choice:=sample-first[tier]
+			var close:Mesh
+			var mid:Mesh
+			if tier==BRUSH:
+				close=templates[first[SAGE if choice==0 else CREOSOTE]+posmod(tile.x+tile.y,3)]
+				mid=close
+			else:
+				close=templates[first[JOSHUA]+choice]
+				mid=templates[first[MIDDLE]+choice]
+			trail.ground.stand.register(Vector2i(tile.x,tile.y),item,[close,mid])
 		add_child(item)
 
 
@@ -93,8 +116,18 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain: repeat_enable, filter_linear_mipmap;
 varying vec3 wood;
-void vertex(){wood=VERTEX;}
+#include "res://explore/bend.gdshaderinc"
+void vertex(){
+	wood=VERTEX;
+	if(visitor.w>.0 && VERTEX.y<2.) {
+		vec3 point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+		float fold = bend_foliage(point) * (1.-smoothstep(1.2,2.,VERTEX.y));
+		VERTEX.y*=1.-.92*fold*smoothstep(.24,.52,COLOR.a);
+	}
+}
+#include "res://explore/sightline.gdshaderinc"
 void fragment(){
+	if(roaming) clear_view((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
 	vec3 smooth_n=FRONT_FACING?NORMAL:-NORMAL;
 	vec3 face=normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
 	face=dot(face,VIEW)<0.?-face:face;

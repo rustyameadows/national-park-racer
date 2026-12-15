@@ -1,5 +1,5 @@
 extends Control
-## A single north-up survey line drives both the field map and the elevation strip.
+## Field map and compass share one projected, north-up coordinate system.
 const INK:=Color("102f36")
 const FIR:=Color("134f4c")
 const NIGHT:=Color("0a242cee")
@@ -16,46 +16,47 @@ const BACK:=Rect2(1129,26,122,46)
 const PREV:=Rect2(922,617,62,57)
 const NEXT:=Rect2(1186,617,62,57)
 const ACTION:=Rect2(993,617,184,57)
-const CLOSE:=Rect2(1058,63,124,42)
+const CLOSE:=Rect2(1090,44,136,43)
+const MODE:=Rect2(1015,643,113,44)
+const AUTO:=Rect2(1137,643,118,44)
+const MINI:=Rect2(28,540,148,148)
+const ATLAS:=Rect2(44,46,600,600)
+const CAMP:=Rect2(687,520,111,42)
+const HOME:=Rect2(806,520,106,42)
+const PREVIOUS:=Rect2(920,520,163,42)
+const CLEAR:=Rect2(1091,520,136,42)
+const LESS:=Rect2(539,60,40,40)
+const MORE:=Rect2(588,60,40,40)
+const RESET:=Rect2(450,60,80,40)
+const Rover=preload("rover.gd")
 const INFO:=Rect2(48,629,165,48)
 var pointer:=Vector2(-1,-1)
 var v:Node
-var lo:=Vector2.INF
-var hi:=-Vector2.INF
 var relief:ImageTexture
-var route:=PackedVector2Array()
-var profile:=PackedVector2Array()
 var pins:=PackedVector2Array()
-var scale_m:=1.
 var z:=1.
 var origin:=Vector2.ZERO
 var panels:={}
 var cards:Array[PackedStringArray]=[]
-var map_box:=Rect2(108,166,505,323)
+var bounds:Rect2
+var area:Rect2
+var pad_target:=false
+var panning:=false
+var pan_begin:=Vector2.ZERO
+var pan_keep:=Vector2.ZERO
+var pan_moved:=false
+var scale_m:=1.
+var level:=1.
+var labels:={}
 
 func build(visit:Node)->void:
 	v=visit
-	var source:=FileAccess.get_file_as_bytes("res://explore/"+v.host.code+"_relief.dat")
-	var bg:=Image.create_from_data(1032,722,false,Image.FORMAT_RGB8,source.decompress(1032*722*3,FileAccess.COMPRESSION_DEFLATE))
-	bg.convert(Image.FORMAT_RGBA8)
-	bg.generate_mipmaps()
-	relief=ImageTexture.create_from_image(bg)
+	relief=v.trail.ground.field.relief
+	bounds=v.trail.ground.bounds
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=MOUSE_FILTER_IGNORE
-	for p:Vector3 in v.trail.path:
-		var flat:=Vector2(p.x,p.z)
-		lo=lo.min(flat)
-		hi=hi.max(flat)
-	scale_m=minf(map_box.size.x/(hi.x-lo.x),map_box.size.y/(hi.y-lo.y))
-	for j in range(0,v.trail.path.size(),5):route.append(project(v.trail.path[j]))
-	route.append(route[0])
-	var heights:=PackedFloat32Array()
-	for i in 361:heights.append(v.trail.at(v.trail.length*i/360.).y)
-	var base:=minimum(heights)
-	var top:=maximum(heights)
-	for i in 361:profile.append(Vector2(105.+511.*i/360.,598.-44.*(heights[i]-base)/maxf(.1,top-base)))
+	_center(bounds.get_center())
 	for stop in v.stops:
-		pins.append(project(v.trail.at(stop.s)))
 		var lines:=PackedStringArray([""])
 		for word:String in stop.note.split(" "):
 			var line:=(lines[-1]+" "+word).strip_edges()
@@ -63,42 +64,181 @@ func build(visit:Node)->void:
 			else:lines[-1]=line
 		cards.append(lines)
 
-func minimum(a:PackedFloat32Array)->float:
-	var result:=INF
-	for x in a:result=minf(result,x)
-	return result
-func maximum(a:PackedFloat32Array)->float:
-	var result:=-INF
-	for x in a:result=maxf(result,x)
-	return result
+func _center(point:Vector2)->void:
+	var window:=bounds.size/level
+	var lower:=bounds.position+window*.5
+	var upper:=bounds.end-window*.5
+	area=Rect2(point.clamp(lower,upper)-window*.5,window)
+	scale_m=ATLAS.size.x/window.x
+	pins.clear()
+	for i in v.stops.size():pins.append(_map_point(v.spot(i)))
+	_layout_labels()
 
-func project(p:Vector3)->Vector2:
-	return (Vector2(p.x,p.z)-(lo+hi)*.5)*scale_m+map_box.get_center()
+func _layout_labels()->void:
+	# Leave the five numbered views and zoom buttons operable at every
+	# scale. Reflow toward the interior when a path is near the map edge.
+	labels.clear()
+	var used:=[Rect2(50,52,54,51),Rect2(442,52,193,56),Rect2(48,589,142,51)]
+	for p in pins:used.append(Rect2(p-Vector2.ONE*20.,Vector2.ONE*40.))
+	var pos:=_map_point(v.here())
+	used.append(Rect2(pos-Vector2.ONE*23.,Vector2.ONE*46.))
+	var names:Dictionary=v.trail.ground.field.labels
+	for title:String in names:
+		var point:=_map_point(names[title])
+		if not ATLAS.grow(-9.).has_point(point):continue
+		var w:=ceilf(BLACK.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)+20.
+		var half:=Vector2(w*.5,14.)
+		var side:float=1. if point.x<ATLAS.get_center().x else -1.
+		for shift:Vector2 in [Vector2(side*(half.x+14.),0.),Vector2(-side*(half.x+14.),0.),Vector2(0.,-33.),Vector2(0.,33.),Vector2(side*(half.x+14.),-38.),Vector2(side*(half.x+14.),38.)]:
+			var c:=(point+shift).clamp(ATLAS.position+half+Vector2.ONE*9.,ATLAS.end-half-Vector2.ONE*9.)
+			var b:=Rect2(c-half,half*2.)
+			if b.grow(8.).has_point(point):continue
+			if used.any(func(r):return r.intersects(b.grow(4.))):continue
+			labels[title]=b
+			used.append(b)
+			break
 
+func _label(p:Vector2)->String:
+	for title:String in labels:
+		var point:=_map_point(v.trail.ground.field.labels[title])
+		if labels[title].has_point(p) or p.distance_to(point)<9.:return title
+	return ""
+
+func _draw_labels()->void:
+	var hover:=_label(pointer)
+	for title:String in labels:
+		var src:Vector2=v.trail.ground.field.labels[title]
+		var pt:=_map_point(src)
+		var b:Rect2=labels[title]
+		var hot:=hover==title or src.is_equal_approx(v.pin)
+		var ink:=GOLD if hot else CREAM
+		draw_line(pt,b.get_center(),INK,3.5,true)
+		draw_line(pt,b.get_center(),ink,1.5,true)
+		draw_circle(pt,6.,INK,true,-1.,true)
+		draw_circle(pt,3.5,ink,true,-1.,true)
+		box(b.grow(1.5),INK,6)
+		box(b,ink,5)
+		words(title,b.get_center().x,b.get_center().y+5,15,INK,false,1,b.size.x-11.)
+
+func open_map()->void:
+	level=1.
+	_center(bounds.get_center())
+	pad_target=false
+	panning=false
+	pan_moved=false
+
+func _map_point(p:Vector2)->Vector2:return (p-area.position)*scale_m+ATLAS.position
+func project(p:Vector3)->Vector2:return _map_point(Rover.flat(p)/v.trail.scale_m)
+func world(p:Vector2)->Vector2:return (p-ATLAS.position)/scale_m+area.position
 func convert(p:Vector2)->Vector2:return (p-origin)/maxf(.001,z)
-func _row(i:int)->Rect2:return Rect2(678,157+i*61,502,53)
+func _row(i:int)->Rect2:return Rect2(687,196+i*55,540,48)
 
 func on_line(p:Vector2)->float:
-	if not map_box.grow(9.).has_point(p):return -1.
-	var best:=81.
-	var station:=-1.
-	for k in range(0,route.size()-1,2):
-		var dist:=route[k].distance_squared_to(p)
-		if dist<best:
-			best=dist
-			station=k*5.*v.trail.length/v.trail.path.size()
-	return station
+	if not ATLAS.has_point(p):return -1.
+	var near:Vector4=v.trail.ground.nearest(world(p))
+	return near.w if near.z*scale_m<6. else -1.
+
+func zoom(at:Vector2,direction:float)->void:
+	var focus:=at if ATLAS.has_point(at) else ATLAS.get_center()
+	var target:=world(focus)
+	if not at.is_finite() and level==1.:target=v.here()
+	level=clampf(level*pow(1.55,direction),1.,8.)
+	_center(target-(focus-ATLAS.get_center())*bounds.size.x/(level*ATLAS.size.x))
+
+func _choose(p:Vector2,travel:bool)->void:
+	if not ATLAS.has_point(p):return
+	var title:=_label(p)
+	var pos:Vector2=v.trail.ground.field.labels[title] if not title.is_empty() else world(p)
+	v.time_left=.0
+	if travel:
+		v.travel_to(pos)
+		return
+	var s:=on_line(p) if title.is_empty() else -1.
+	if s>=0.:
+		v.relocate(s)
+		v.mark("On the guided trail")
+		return
+	if v.pin.is_finite() and v.pin.distance_to(pos)*scale_m<=12.:
+		v.pin=Vector2.INF
+		return
+	if v.trail.ground.field.deep(pos):
+		v.mark("Choose a spot on land")
+		return
+	v.pin=pos
+
+func map_input(e:InputEvent,p:Vector2)->void:
+	pad_target=false
+	if e is InputEventMouseMotion:
+		if not panning:return
+		var delta:=p-pan_begin
+		if delta.length_squared()>20.:pan_moved=true
+		if pan_moved:_center(pan_keep-delta/scale_m)
+	elif e is InputEventMouseButton:
+		if e.button_index==MOUSE_BUTTON_LEFT and not e.pressed:
+			if panning and not pan_moved:_choose(p,false)
+			panning=false
+			return
+		if not e.pressed or not ATLAS.has_point(p):return
+		match e.button_index:
+			MOUSE_BUTTON_WHEEL_UP:zoom(p,1.)
+			MOUSE_BUTTON_WHEEL_DOWN:zoom(p,-1.)
+			MOUSE_BUTTON_RIGHT:_choose(p,true)
+			MOUSE_BUTTON_LEFT:
+				panning=true
+				pan_begin=p
+				pan_keep=area.get_center()
+				pan_moved=false
+
+func map_stick(dt:float,stick:Vector2)->void:
+	if stick.length_squared()<.008:return
+	if not pad_target:
+		pad_target=true
+		pointer=_map_point(v.here()).clamp(ATLAS.position+Vector2.ONE*12.,ATLAS.end-Vector2.ONE*12.)
+	v.pad_ui=true
+	var next:=pointer+stick*dt*422.*lerpf(.2,1.,stick.length())
+	pointer=next.clamp(ATLAS.position+Vector2.ONE*5.,ATLAS.end-Vector2.ONE*5.)
+	if next!=pointer:_center(area.get_center()+(next-pointer)/scale_m)
+
+func select_cursor(travel:=false)->void:
+	if pad_target:
+		var number:=_which(pointer)
+		if number>=0 and not travel:v.show_stop(number)
+		else:_choose(pointer,travel)
+	else:v.show_stop(v.index)
+
+func _which(p:Vector2)->int:
+	var near:=-1
+	var best:=17.
+	for i in pins.size():
+		if _row(i).has_point(p):return i
+		if not ATLAS.has_point(p) or not ATLAS.has_point(pins[i]):continue
+		var d:=pins[i].distance_to(p)
+		if d<best:
+			best=d
+			near=i
+	return near
 
 func hit(p:Vector2)->int:
 	if v.mode_map:
 		if CLOSE.has_point(p):return KEY_M
-		for i in pins.size():
-			if pins[i].distance_to(p)<19. or _row(i).has_point(p):return KEY_1+i
-		if Rect2(675,580,161,47).has_point(p):return KEY_BACKSPACE
+		if CAMP.has_point(p):return KEY_G
+		if HOME.has_point(p):return KEY_T
+		if PREVIOUS.has_point(p) and not v.previous.is_empty():return KEY_U
+		if CLEAR.has_point(p):return KEY_X
+		if MORE.has_point(p):return KEY_EQUAL
+		if LESS.has_point(p):return KEY_MINUS
+		if RESET.has_point(p):return KEY_R
+		var index:=_which(p)
+		if index>=0:return KEY_1+index
 		return 0
 	if MAP.has_point(p):return KEY_M
 	if SNAP.has_point(p):return KEY_P
 	if BACK.has_point(p):return KEY_ESCAPE
+	if v.roaming:
+		if MINI.has_point(p):return KEY_M
+		if MODE.has_point(p):return KEY_V
+		if AUTO.has_point(p):return KEY_G
+		return 0
 	if PREV.has_point(p):return KEY_Q
 	if NEXT.has_point(p):return KEY_E
 	if ACTION.has_point(p):return KEY_SPACE if v.running else KEY_ENTER
@@ -128,7 +268,7 @@ func words(t:String,x:float,y:float,h:int,col:=CREAM,slant:=false,anchor:=0,limi
 
 func button(b:Rect2,name_:String,key:String,primary:=false)->void:
 	var c:=b.get_center()
-	var hot:=b.has_point(pointer)
+	var hot:bool=b.has_point(pointer)
 	box(b,GOLD if hot else CREAM if primary else NIGHT,12)
 	var color:=INK if hot or primary else CREAM
 	var w:=maxf(26.,BLACK.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.)
@@ -141,7 +281,7 @@ func _draw()->void:
 	z=minf(size.x/PAGE.x,size.y/PAGE.y)
 	origin=(size-PAGE*z)*.5
 	draw_set_transform(origin,0.,Vector2.ONE*z)
-	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hit(pointer) or (v.mode_map and on_line(pointer)>=0.) else Input.CURSOR_ARROW)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hit(pointer) or (v.mode_map and ATLAS.has_point(pointer)) else Input.CURSOR_ARROW)
 	if v.mode_map:
 		_map()
 		return
@@ -155,10 +295,17 @@ func _draw()->void:
 	draw_colored_polygon(PackedVector2Array([centre+n*12.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),GOLD)
 	draw_colored_polygon(PackedVector2Array([centre-n*10.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),CREAM)
 	words(v.park.park.to_upper(),84,55,16,GOLD)
-	words(v.park.trail,450,56,20,CREAM,true,2,202.)
+	var place:String=v.park.trail
+	if v.roaming and v.nearby.z>14.:
+		var label:String=v.trail.ground.field.label_at(v.here(),38.)
+		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
+	words(place,450,56,20,CREAM,true,2,225.)
 	button(MAP,"Map","Start" if pad else "M")
 	button(SNAP,"Postcard","X" if pad else "P")
 	button(BACK,"Desk","B" if pad else "Esc")
+	if v.roaming:
+		_free(pad)
+		return
 	if v.selected>=0:
 		var i:int=v.selected
 		var stop:Dictionary=v.stops[i]
@@ -184,7 +331,7 @@ func _draw()->void:
 		elif v.nearest()>=0 and not v.running:ahead="%s   /   %s to look"%[v.stops[v.nearest()].title,"A" if pad else "Enter"]
 		words(ahead,438,642,17,GOLD,false,0,402.)
 		words("Left stick to move    /    Right stick to look    /    ↑ ↓ zoom" if pad else "W S  Move     /     Shift  Faster     /     Drag to look     /     Scroll to zoom",240,673,16,SEA,false,0,596.)
-	var action:="Pause" if v.running else "Continue" if v.selected>=0 else "Guide me"
+	var action:="Pause" if v.running else "Take over" if v.selected>=0 else "Guide me"
 	if v.selected<0 and not v.running and v.nearest()>=0:action="Look"
 	if v.complete:action="Go again"
 	button(ACTION,action,("Y" if pad else "Space") if v.running else ("A" if pad else "Enter"),true)
@@ -195,71 +342,196 @@ func _draw()->void:
 		draw_polyline(PackedVector2Array([c+Vector2(-side*4,-10),c+Vector2(side*6,0),c+Vector2(-side*4,10)]),GOLD,4.,true)
 	draw_string_hint("LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
 	if v.time_left>0.:draw_string_hint(v.notice,Vector2(640,114),884.)
-	elif v.selected>=0 and v.clock<9.:draw_string_hint("Right stick to look   /   ↑ ↓ zoom" if pad else "Drag to look   /   Scroll to zoom",Vector2(640,114),370.)
+	elif v.selected>=0:
+		draw_string_hint("Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
 
 func draw_string_hint(s:String,p:Vector2,w:=265.)->void:
 	box(Rect2(p-Vector2(w*.5,17),Vector2(w,34)),NIGHT,17)
 	words(s,p.x,p.y+6,16,CREAM,false,1,w-25.)
 
+func _arrow(c:Vector2,a:float,len_:float,color:Color)->void:
+	var n:=Vector2.UP.rotated(a)
+	var r:=n.orthogonal()
+	draw_colored_polygon(PackedVector2Array([c+n*len_,c+(r*.67-n*.66)*len_,c-n*len_*.34,c-(r*.67+n*.66)*len_]),color)
+
+func _dot(p:Vector2,i:int,big:bool,hot:=false)->void:
+	var seen:bool=v.visited&(1<<i)!=0
+	var r:=14. if big else 5.
+	draw_circle(p,r+2.,CREAM,true,-1.,true)
+	draw_circle(p,r,GOLD if hot else FIR if seen else INK,true,-1.,true)
+	if big:words(str(i+1),p.x,p.y+6,16,INK if hot else CREAM,false,1)
+	elif seen:draw_circle(p,2.,GOLD)
+
+func _flag(c:Vector2,unit:float)->void:
+	draw_line(c+Vector2(0.,2.),c+Vector2(0.,-23.)*unit,INK,5.*unit,true)
+	var a:=c+Vector2(0.,-23.)*unit
+	var b:=a+Vector2(18.,6.)*unit
+	var d:=a+Vector2(0.,12.)*unit
+	draw_polyline(PackedVector2Array([a,b,d]),INK,4.*unit,true)
+	draw_colored_polygon(PackedVector2Array([a,b,d]),GOLD)
+	draw_circle(c,4.*unit,INK)
+	draw_circle(c,2.*unit,CREAM)
+
+func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
+	var scale_px:=panel.size.x/window.size.x
+	draw_texture_rect_region(relief,panel,Rect2(window.position-bounds.position,window.size))
+	var start:=panel.position-window.position*scale_px
+	var clip:=panel.grow(-2.)
+	var line:=PackedVector2Array()
+	var prev:=Vector2.INF
+	for loc in v.path_to_here:
+		var pt:Vector2=start+loc*scale_px
+		if clip.has_point(pt) and prev.is_finite():
+			line.append(prev)
+			line.append(pt)
+		prev=pt if clip.has_point(pt) else Vector2.INF
+	if line.size()>=2:
+		draw_multiline(line,Color("0d7779"),2.75 if big else 1.7,true)
+	if big:_draw_labels()
+	for i in v.stops.size():
+		var spot:Vector2=start+v.spot(i)*scale_px
+		if panel.grow(-5.).has_point(spot):
+			_dot(spot,i,big,big and (i==v.index or i==_which(pointer)))
+	var here:Vector2=start+v.here()*scale_px
+	if v.pin.is_finite():
+		var mark:Vector2=start+v.pin*scale_px
+		if panel.grow(-4.).has_point(mark):_flag(mark,1. if big else .68)
+		elif not big:
+			var dir:Vector2=(v.pin-v.here()).normalized()
+			var spot:Vector2=here
+			for k in 56:
+				if not panel.grow(-8.).has_point(spot+dir*3.):break
+				spot+=dir*3.
+			draw_circle(spot,6.,INK)
+			draw_circle(spot,4.,GOLD)
+	if panel.has_point(here):
+		var angle:float=Rover.angle(Rover.flat(-v.camera.basis.z))
+		var h:float=v.rover.heading if v.roaming else angle
+		var length:=14. if big else 9.
+		draw_arc(here,length*1.54,angle-2.13,angle-1.01,12,Color("0c6465cb"),3.,true)
+		draw_circle(here,length*1.24,CREAM,true,-1.,true)
+		draw_circle(here,length*1.11,INK,true,-1.,true)
+		_arrow(here,h,length,GOLD)
+
+func _free(pad:bool)->void:
+	var p:Vector2=v.here()
+	var span:=Vector2.ONE*(156. if v.has_kart else 97.)
+	var corner:= (p-span*.5).clamp(bounds.position,bounds.end-span)
+	box(MINI.grow(5.),NIGHT,8)
+	_map_at(MINI,Rect2(corner,span),false)
+	box(Rect2(33,545,23,23),NIGHT,12)
+	words("N",44.5,561,13,CREAM,false,1)
+	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
+	box(Rect2(28,495,151,36),NIGHT,11)
+	words(trail,103,519,16,CREAM,true,1)
+	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
+	button(AUTO,"Guide","Y" if pad else "G")
+	var line:="On foot"
+	if v.has_kart:
+		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
+		if v.rover.speed<-.15:line="R    "+line
+	var surface:String=["Terrain","Trail","Wood","Paved","Shallows"][v.rover.surface]
+	box(Rect2(1058,594,197,41),NIGHT,12)
+	words(line,1074,622,20,GOLD,true,0,83.)
+	words(surface,1241,621,16,CREAM,false,2,80.)
+	var near:int=v.nearest()
+	var dir:Vector2
+	if v.pin.is_finite():
+		dir=v.pin-p
+		var angle:=angle_difference(Rover.angle(Rover.flat(-v.camera.basis.z)),Rover.angle(dir))
+		var target:String=v.trail.ground.field.label_at(v.pin)
+		var named:=not target.is_empty()
+		var x:=495. if named else 547.
+		box(Rect2(x,26,1280.-2.*x,45),NIGHT,22)
+		_arrow(Vector2(x+24,48),angle,12.,GOLD)
+		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
+	if v.time_left>0.:
+		draw_string_hint(v.notice,Vector2(640,107),minf(840.,68.+v.notice.length()*9.6))
+	elif v.edge_warning<23.:
+		draw_string_hint("Survey boundary   ·   %d m     /     %s   Return to loop"%[roundi(v.edge_warning),"Map" if pad else "T"],Vector2(640,107),439.)
+	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
+		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
+	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
+		draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
+	elif near>=0:
+		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,"A" if pad else "Enter"],Vector2(640,107),436.)
+	elif v.clock<9. and v.rover.distance<27.:
+		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
+		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
+		if pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
+		draw_string_hint(help_line,Vector2(640,107),645.)
+
 func _map()->void:
 	var pad:bool=v.pad_ui
-	draw_rect(Rect2(-origin/z,size/z),Color("041b22ba"))
-	box(Rect2(58,38,1164,640),CREAM,18)
-	words(v.park.park+" National Park",101,99,39,INK,true,0,547.)
-	words(v.park.trail+"    /    %.2f km mapped loop"%(v.trail.length/1000.),102,133,21,FIR)
-	words("Trail guide",679,101,34,INK,true)
+	draw_rect(Rect2(-origin/z,size/z),Color("041b22bd"))
+	box(Rect2(22,24,1236,673),Color("0b3036"),20)
+	box(ATLAS.grow(3.),CREAM,5)
+	_map_at(ATLAS,area,true)
+	box(Rect2(56,58,36,36),NIGHT,18)
+	words("N",74,82,19,CREAM,false,1)
+	for b in [RESET,LESS,MORE]:
+		var hot:bool=b.has_point(pointer)
+		box(b,GOLD if hot else NIGHT,10)
+		words("Full" if b==RESET else "−" if b==LESS else "+",b.get_center().x,b.get_center().y+7,19 if b==RESET else 25,INK if hot else CREAM,false,1)
+	if pad_target:
+		draw_arc(pointer,11.,0.,TAU,24,INK,5.,true)
+		draw_arc(pointer,11.,0.,TAU,24,CREAM,2.,true)
+		draw_circle(pointer,2.,INK)
+	var metres:=100 if level<1.9 else 50 if level<3.7 else 25
+	var length:=metres*scale_m
+	var left:=Vector2(62.,619.)
+	box(Rect2(52.,592.,length+19.,43.),NIGHT,7)
+	draw_polyline(PackedVector2Array([left,left+Vector2(0.,6.),left+Vector2(length,6.),left+Vector2(length,0.)]),CREAM,2.,true)
+	words("%d m"%metres,left.x+length*.5,612,14,CREAM,false,1)
+	var legend_y:=674.
+	for i in 3:
+		var x:=45.+i*192.
+		draw_line(Vector2(x,legend_y-6),Vector2(x+26,legend_y-6),[Color("ec7852"),CREAM,Color("3cbdb3")][i],4.)
+		words(["Guided loop","Other paths","Your route"][i],x+37,legend_y,16,CREAM)
+	words(v.park.park.to_upper(),687,63,17,GOLD)
+	words(v.park.trail,684,111,40,CREAM,true,0,503.)
 	button(CLOSE,"Back","B" if pad else "M")
-	draw_texture_rect(relief,Rect2(101,149,516,361),false)
-	draw_polyline(route,CREAM,7.,true)
-	draw_polyline(route,FIR,4.,true)
-	var interval:int={"JOTR":10,"OLYM":2,"YOSE":1}[v.host.code]
-	box(Rect2(114,461,114,35),CREAM,5)
-	words("%d m contours"%interval,171,484,15,FIR,false,1)
-	var m:=Vector2(134,186)
-	words("N",m.x,m.y-13,14,FIR,false,1)
-	draw_line(m+Vector2(0,16),m,FIR,2.,true)
-	draw_colored_polygon(PackedVector2Array([m-Vector2(0,7),m+Vector2(5,6),m+Vector2(-5,6)]),FIR)
-	var near:=on_line(pointer)
-	if near>=0. and not hit(pointer):
-		var h:=project(v.trail.at(near))
-		draw_circle(h,8.,RUST)
-		draw_circle(h,4.,CREAM)
-		words("%d m"%roundi(near),h.x,h.y-13,16,INK,false,1)
-	var scene:int=v.index
-	for i in pins.size():
-		var c:=pins[i]
-		var seen:bool=bool(v.visited & (1<<i))
-		var focus:bool=i==scene or hit(pointer)==KEY_1+i
-		var tint:=RUST if focus else FIR
-		draw_circle(c,16.,CREAM,true,-1.,true)
-		draw_circle(c,14.,tint,true,-1.,true)
-		words(str(i+1),c.x,c.y+5,15,CREAM,false,1)
-		var row:=_row(i)
-		box(row,GOLD if focus else Color("f1dfb8"),8)
-		var y:=row.position.y+34.
-		words("%02d"%(i+1),691,y,16,RUST)
-		words(v.stops[i].title,734,y,22,INK,true,0,255.)
-		words("Seen" if seen else "",1024,y,15,FIR,false,1)
-		words("%d m"%roundi(v.stops[i].s),1160,y,17,FIR,false,2)
-	var point:Vector3=v.trail.at(v.position_m)
-	var dot:=project(point)
-	if v.selected>=0 and point.distance_to(v.stops[v.selected].eye)>20.:
-		var side:=project(v.stops[v.selected].eye)
-		draw_dashed_line(dot,side,RUST,2.,4.)
-		draw_circle(side,6.,RUST)
-	if v.selected>=0:draw_arc(dot,19.,0.,TAU,36,RUST,3.,true)
-	else:
-		draw_circle(dot,10.,CREAM)
-		draw_circle(dot,7.,RUST)
-	var latlon:Vector2=v.trail.coords(v.position_m)
-	words("Loop position    %.4f° N    %.4f° W"%[latlon.x,-latlon.y],104,542,17,INK)
-	draw_polyline(profile,FIR,2.,true)
-	draw_circle(profile[roundi(v.position_m/v.trail.length*360.)],5.,RUST)
-	words("Approx. elevation     %d m"%roundi(point.y/v.trail.scale_m+v.trail.datum),105,625,16,FIR)
-	words("Elevation along the loop",614,625,15,FIR,false,2)
-	words("Choose a view or click anywhere on the trail.",678,496,20,INK)
-	words("Left stick   Move      R3   Reset view      L3   Toy kart" if pad else "W S   Move      Arrows   Look      R   Reset view      V   Toy kart",678,529,16,FIR,false,0,510.)
-	words("←  Night       →  Weather       X   Postcard" if pad else "N   Night      F   Weather      H   Hide controls      P   Postcard",678,555,16,FIR,false,0,510.)
-	button(Rect2(675,580,161,47),"Desk","Back" if pad else "Bksp")
-	words("NPS / USGS   •   Reconstructed scenery",1181,609,15,FIR,false,2,332.)
-	words("These are hiking trails. Use official park maps when visiting in person.",1182,650,15,FIR,false,2)
+	var p:Vector2=v.here()
+	var ll:Vector2=v.trail.ground.field.coords(p)
+	var lift:float=v.trail.ground.height(p)+v.trail.datum
+	words("%.5f° N    %.5f° W    /    %d m above sea level"%[ll.x,-ll.y,roundi(lift)],687,143,16,SEA)
+	words("LOOKOUTS",687,180,16,CREAM)
+	words("LB  /  RB   Choose       A   Visit" if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
+	for i in v.stops.size():
+		var b:=_row(i)
+		var hot:bool=b.has_point(pointer) or i==v.index and not pad_target
+		var c:=b.get_center()
+		box(b,CREAM if hot else Color("1b4949"),9)
+		_dot(Vector2(716,c.y),i,true,hot)
+		var ink:=INK if hot else CREAM
+		words(v.stops[i].title,749,c.y+7,21,ink,true,0,323.)
+		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
+		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
+	var title:String=v.trail.ground.field.label_at(v.pin)
+	var info:="Click a path name or open ground to drop a pin."
+	if v.pin.is_finite():
+		info="%s    /    %d m away"%["Your pin" if title.is_empty() else title,roundi(p.distance_to(v.pin))]
+	elif pad:info="Move the cursor to a path name or open ground."
+	elif not _label(pointer).is_empty():info="Click to pin    /    Right-click to travel"
+	if v.time_left>0.:info=v.notice
+	words(info,688,499,18,GOLD,false,0,534.)
+	button(CAMP,"Guide","Y" if pad else "G")
+	button(HOME,"Loop","R3" if pad else "T")
+	if v.previous.is_empty():
+		box(PREVIOUS,Color("193d40"),11)
+		words("Previous spot",1001,547,17,Color("83a6a3"),true,1)
+	else:button(PREVIOUS,"Previous spot","L3" if pad else "U")
+	button(CLEAR,"Clear pin","X")
+	var instructions:=PackedStringArray([
+		"Click the loop to join it. Right-click open ground to go there.",
+		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
+		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
+		"Shift   Faster       Space   Brake       N   Night       F   Weather       P   Photo"
+	])
+	if pad:instructions=PackedStringArray([
+		"L   Move cursor     A   Place pin or visit     RT   Travel     D-pad   Zoom",
+		"RT   Drive     LT   Reverse     L   Steer     R   Look     A   Brake",
+		"L3   Walk or drive    R3   Recenter    Hold R3   Camera    X   Photo    Y   Guide",
+		"D-pad left or right   Night or weather     Start   Map     B   Desk"
+	])
+	for j in instructions.size():words(instructions[j],687,599.+j*24.,16,CREAM if j<2 else SEA,false,0,543.)

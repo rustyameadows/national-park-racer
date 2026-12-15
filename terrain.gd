@@ -19,7 +19,9 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		data[Mesh.ARRAY_VERTEX]=file.get_buffer(size*12).to_vector3_array()
 		data[Mesh.ARRAY_NORMAL]=file.get_buffer(size*12).to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
-		if trail:trail.restore(data,block_id)
+		if trail:
+			trail.restore(data,block_id)
+			if rows==cols:trail.ground.tile(data[Mesh.ARRAY_VERTEX],cols)
 		block_id+=1
 		var key:=Vector2i(rows,cols)
 		if not index_cache.has(key):

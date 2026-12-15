@@ -9,8 +9,10 @@ const SOURCE := "NPS · Hoh Rain Forest"
 const GROVE := Vector3(-124.038, -.65, -77.537)
 
 var stops:Array = []
+var _ground:RefCounted
 
 func build(host:Node3D)->void:
+	_ground=host.trail.ground if "trail" in host and host.trail else null
 	var route:RefCounted = host.route
 	var wood:Wood = host.canyon.special
 	var leaf:ShaderMaterial = host.canyon.meadow.mat
@@ -27,7 +29,7 @@ func build(host:Node3D)->void:
 	_view(177.,"Sword fern","Follow a frond from its stem to its tip. What looks like a row of tiny leaves is actually part of one long leaf.",
 		center+UP*1.63,fern+UP*.95,37.,SOURCE)
 
-	# The vehicle stays on the loop. Only the camera visits the end of
+	# The framed view and its free-roam location are at the end of
 	# the separate Maple Grove spur, behind the viewing fence.
 	_grove(wood,host.canyon.grove.material,leaf)
 	_view(413.,"Maple Grove","A 200-foot side path leads to this view. Look up at the bigleaf maples. Moss and ferns use their branches for support.",
@@ -76,6 +78,7 @@ func _grove(wood:Wood,paint:ShaderMaterial,leaf:ShaderMaterial)->void:
 	var right := Vector3(13.,0.,-3.).normalized()
 	var forward := UP.cross(right)
 	var fence := GROVE+forward*5.3
+	if _ground:_ground.beam(fence-right*8.+UP*1.2,fence+right*8.4+UP*1.2,.16)
 	for i in range(-2,3):
 		var foot := fence+right*(i*4.1+.2)
 		wood._tube([foot-UP*.77,foot+UP*1.6],[.15,.137],Color("876240"),5)
@@ -113,6 +116,7 @@ func _grove(wood:Wood,paint:ShaderMaterial,leaf:ShaderMaterial)->void:
 func _maple(paint:ShaderMaterial,foot:Vector3,girth:Vector3,variant:int)->void:
 	var tree := MeshInstance3D.new()
 	tree.position=foot
+	if _ground:_ground.trunk(foot,girth.x*1.02,17.)
 	tree.rotation.y=variant*2.15
 	tree.scale=girth
 	tree.mesh=Carver.new().carve("OLYM",Carver.Species.MOSS,0,variant)

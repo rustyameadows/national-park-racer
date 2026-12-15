@@ -486,7 +486,7 @@ func _build() -> void:
 	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
 	daylight.light_specular=.65
 	daylight.shadow_enabled=true
-	daylight.directional_shadow_max_distance=240.
+	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
 	daylight.directional_shadow_blend_splits=true
 	daylight.shadow_bias=.018
 	daylight.shadow_normal_bias=.47
@@ -517,7 +517,7 @@ func _build() -> void:
 		for resource in [preload("horizon.gd"),preload("terrain.gd"),preload("landmarks.gd"),preload("pines.gd")]:
 			var landscape:Node3D=resource.new()
 			world.add_child(landscape)
-			if trail and resource==preload("terrain.gd"):landscape.build(route,grain,trail)
+			if trail and resource!=preload("horizon.gd"):landscape.build(route,grain,trail)
 			else:landscape.build(route,grain)
 			if "mat" in landscape and landscape.mat is ShaderMaterial:
 				basin.add(landscape.mat)

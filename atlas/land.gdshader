@@ -28,17 +28,33 @@ void vertex(){
  normal_w=NORMAL;
 }
 float fiber(vec2 p){return texture(grain,p).r;}
+// Keep every texture projection fixed in geographic space. Interpolating
+// UVs with a changing slope streaks the grain hundreds of metres down a
+// slope. Blend the three texture *samples* where a steep bank is reachable.
+float seep(sampler2D sheet, vec3 q, vec3 w) {
+ return dot(w,vec3(texture(sheet,q.zy).r,texture(sheet,q.xz).r,texture(sheet,q.xy).r));
+}
 void fragment(){
  float dist=length(VERTEX);
  vec3 p=world/1.65;
  vec2 xz=p.xz;
  float rock=1.-smoothstep(.47,.91,normal_w.y);
+ vec3 weights=pow(abs(normal_w),vec3(3.));
+ weights/=max(.01,weights.x+weights.y+weights.z);
  vec2 cut=vec2(.73*p.x-.55*p.z,p.y*.62);
- vec2 coord=mix(xz,cut,rock*.85);
- float broad=fiber(coord*.007);
- float fleck=fiber(coord*.086+vec2(.12,broad*.037));
- float wisp=fiber(coord*.49);
- float chips=texture(relief,coord*.24).r;
+ float broad, fleck, wisp, chips;
+ if(footway!=0 && normal_w.y<.985) {
+    broad=seep(grain,p*.007,weights);
+    fleck=seep(grain,p*.086+vec3(.12,broad*.037,broad*.037),weights);
+    wisp=seep(grain,p*.49,weights);
+    chips=seep(relief,p*.24,weights);
+ }else {
+    vec2 coord=mix(xz,cut,rock*.85);
+    broad=fiber(coord*.007);
+    fleck=fiber(coord*.086+vec2(.12,broad*.037));
+    wisp=fiber(coord*.49);
+    chips=texture(relief,coord*.24).r;
+ }
  float field=clamp(.38*broad+.49*fleck+.20*wisp,0.,1.);
  float green=smoothstep(.46,.79,COLOR.r+.16*(field-.46));
  float light=COLOR.g;
@@ -60,8 +76,6 @@ void fragment(){
   base=soil*(.96+.062*waves*(1.-smoothstep(20.,81.,dist)));
  }
  // Triplanar variations avoid stretching the surface at a granite lip.
- vec3 weights=pow(abs(normal_w),vec3(3.));
- weights/=max(.01,weights.x+weights.y+weights.z);
  vec3 uv=p*vec3(.00122,.00057,.00124);
  float wash=dot(weights,vec3(fiber(uv.zy),fiber(uv.xz),fiber(uv.xy)));
  vec3 j=p*vec3(.0037,.0011,.0033)+.017*wash;
@@ -151,7 +165,19 @@ void fragment(){
  float granite_shade=(1.-COLOR.a)*(1.-night)*(.99-.62*wet);
  base*=mix(vec3(1.),vec3(.17,.29,.55),granite_shade);
  haze*=1.-.37*granite_shade;
- if (footway!=0) base=hiking_surface(base,p.xz,grain,wet,snow);
+ if (footway!=0) {
+   // A foot-level layer of small fragments shares the projections above.
+   float close=1.-smoothstep(9.,44.,dist);
+   float bank=smoothstep(.065,.42,1.-normal_w.y);
+   float speckle=seep(grain,1.43*p,weights);
+   float crag=smoothstep(.36,.7,.62*fleck+.54*wisp+.21*(speckle-.5));
+   float soilPatch=1.-smoothstep(.34,.63,fleck+.23*(broad-.5)+.078*speckle);
+   float rubble=clamp((.14+(.36+.3*bank)*crag)*soilPatch,.0,.7)*(1.-ice);
+   base=mix(base,soil*vec3(1.,.91,.81),rubble*.58);
+   base=mix(base,granite,.42*bank*(1.-ice));
+   base*=1.+close*(.35*(speckle-.49)+.32*(chips-.52)+.31*(wisp-.48));
+   base=hiking_surface(base,p.xz,grain,wet,snow);
+ }
  float h=1.-exp(-dist*haze*haze_scale);
  // Keep the real high skyline beyond the game's near-field atmosphere.
  ALBEDO=base*(1.-h);
@@ -162,4 +188,21 @@ void fragment(){
  EMISSION+=ALBEDO*basin_fill(skyfield,normal_w)*soil_light;
  ROUGHNESS=.88-.23*wet;
  SPECULAR=.17;
+ if(footway!=0) {
+    float depth=water_coverage(p.xz);
+    if(depth>.018){
+      // A slow sheen inside terrestrial pixels classified as open water.
+      float r=fiber(p.xz*vec2(.42,1.01)+TIME*vec2(.032,.11));
+      float r2=fiber(p.zx*vec2(.71,.22)-TIME*vec2(.08,.052));
+      float band=smoothstep(.035,.51,depth+.12*(r-.5));
+      float glint=pow(max(.0,r*r2*1.38),5.);
+      float wave=.5+.5*sin(r*12.+r2*7.+p.z*3.);
+      vec3 river=mix(vec3(.086,.255,.228),vec3(.022,.104,.147),depth);
+      river*=.81+.31*wave;
+      ALBEDO=mix(ALBEDO,river*(1.-h),band);
+      EMISSION+=((.04+.10*wave)*vec3(.29,.58,.69)+min(.52,glint)*.59)*band*(1.-h)*(1.-night);
+      ROUGHNESS=mix(ROUGHNESS,.18+.12*r,band);
+      SPECULAR=mix(SPECULAR,.66,band);
+    }
+ }
 }

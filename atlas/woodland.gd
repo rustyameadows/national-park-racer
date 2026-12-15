@@ -22,7 +22,10 @@ var _indices:=PackedInt32Array()
 var _ribbon:RefCounted
 var _pose:=Transform3D.IDENTITY
 
-func build(route:RefCounted,grain:ImageTexture)->void:
+var _ground:RefCounted
+
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
+	if trail:_ground=trail.ground
 	_ribbon=route
 	_rng.seed=811005
 	_mat.shader=preload("woodland.gdshader")
@@ -315,6 +318,7 @@ func _rain_forest()->void:
 
 func _bank(d:float,side:float,offset:float)->Vector3:
 	var projected:Vector3=_ribbon.point(d,side*offset)
+	if _ground:return _ground.plant(projected)
 	var near:=1.e6
 	var anchors:PackedFloat32Array=_ribbon.edge_data
 	for i in range(0,anchors.size(),8):
@@ -350,6 +354,8 @@ func _nurse_log(d:float,sign_side:float,r:float,span:float,mossy:bool)->void:
 		var p:=a.lerp(b,j/11.)+UP*(sin(j*.57)*.137-sag*sin(PI*j/11.))
 		path.append(p)
 		scale.append(r*_rngf(.88,1.02)*(1.-.015*j))
+	if _ground:
+		for i in 11:_ground.beam(path[i],path[i+1],scale[i]*.9)
 	_tube(path,scale,surface,22,TIMBER,.053)
 	# Tight alternating growth rings at the exposed heartwood.
 	for i in 13:
@@ -440,6 +446,10 @@ func _root_banks()->void:
 		var scale:=minf((d-6.54)*.393,_rngf(.72,1.56))
 		var size:=Vector3(scale,scale*_rngf(.79,1.22),scale)
 		var basis:=Basis(UP,_rngf(.0,TAU)).scaled(size)
+		if _ground:
+			p=_ground.plant(p)
+			var mid:=p+UP*scale*.26
+			_ground.beam(mid-basis.x*.95,mid+basis.x*.95,.33*scale)
 		if not groups.has(key):groups[key]=[]
 		groups[key].append(Transform3D(basis,p))
 	for key:Vector3i in groups:

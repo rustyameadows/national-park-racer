@@ -10,7 +10,9 @@ void vertex(){
 	position_m=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz/1.62;
 	local=VERTEX;
 }
+#include "res://explore/sightline.gdshaderinc"
 void fragment(){
+	if(roaming) clear_view((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
 	vec3 flat_n=normalize(cross(dFdx(position_m),dFdy(position_m)));
 	vec3 view=mat3(INV_VIEW_MATRIX)*VIEW;
 	if(dot(flat_n,view)<0.)flat_n=-flat_n;

@@ -1,12 +1,12 @@
 extends Node3D
-## Cook’s Meadow. Only the camera turns away from the path. All four
+## Cook’s Meadow. The guide offers five optional views. All four
 ## distant bearings terminate on 3DEP terrain, in metres east and south
 ## of the course origin. Sources and grid limits in geography/explore/yose.md.
 var stops:Array=[]
 const NPS:="NPS · Cook’s Meadow"
 
 func build(host:Node3D)->void:
-	_high_resolution(host.canyon.land)
+	_high_resolution(host.canyon.land,host.trail.ground if "trail" in host and host.trail else null)
 	_channel(host.canyon.shore,host.route)
 	_grass(host.canyon.meadow.mat)
 	_view(host,275.,"Half Dome",
@@ -46,7 +46,7 @@ func _note(d:float,title:String,note:String,eye:Vector3,target:Vector3,fov:float
 
 # Swap only complete matching tiles. Re-use the live terrain material so
 # changing the sky, season or time of day also changes these distant walls.
-func _high_resolution(land:Node3D)->void:
+func _high_resolution(land:Node3D,ground:RefCounted)->void:
 	var by_origin:={}
 	for block in land.get_children():
 		if block is MeshInstance3D:
@@ -67,6 +67,8 @@ func _high_resolution(land:Node3D)->void:
 		if not by_origin.has(key):
 			push_warning("Unmatched Yosemite terrain tile %s" % key)
 			continue
+		# Free-roam tiles already sample the valley on a finer 2 m grid.
+		if ground and ground.bounds.grow(14.1).intersects(Rect2(key.x,key.y,key.z,key.z)):continue
 		if not indices.has(width):
 			var idx:=PackedInt32Array()
 			for row in width-1:
@@ -83,6 +85,7 @@ func _high_resolution(land:Node3D)->void:
 		var mesh:=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		by_origin[key].mesh=mesh
+		if ground:ground.tile(p,width,false)
 		patches[key]={"p":p,"n":n,"width":width}
 	_refit(land,patches)
 

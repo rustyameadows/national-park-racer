@@ -180,27 +180,30 @@ func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
 				continue
 			var axis:=car.basis.y.cross(along).normalized()*width
 			var mid:=(p+from)*.5
-			var n:=cursor*16
-			tape[n]=axis.x
-			tape[n+1]=0.
-			tape[n+2]=along.x*1.04
-			tape[n+3]=mid.x
-			tape[n+4]=axis.y
-			tape[n+5]=1.
-			tape[n+6]=along.y*1.04
-			tape[n+7]=mid.y
-			tape[n+8]=axis.z
-			tape[n+9]=0.
-			tape[n+10]=along.z*1.04
-			tape[n+11]=mid.z
-			tape[n+12]=r.time
-			tape[n+13]=strength
-			tape[n+14]=rub
-			tape[n+15]=1. if night else .0
-			cursor=(cursor+1)%CAPACITY
-			live=mini(CAPACITY,live+1)
+			stripe(mid,axis,along,r.time,strength,rub,night)
 			last[id]=p
-			dirty=true
+
+func stripe(mid:Vector3,axis:Vector3,along:Vector3,birth:float,strength:float,rub:float,night:bool)->void:
+	var n:=cursor*16
+	tape[n]=axis.x
+	tape[n+1]=0.
+	tape[n+2]=along.x*1.04
+	tape[n+3]=mid.x
+	tape[n+4]=axis.y
+	tape[n+5]=1.
+	tape[n+6]=along.y*1.04
+	tape[n+7]=mid.y
+	tape[n+8]=axis.z
+	tape[n+9]=0.
+	tape[n+10]=along.z*1.04
+	tape[n+11]=mid.z
+	tape[n+12]=birth
+	tape[n+13]=strength
+	tape[n+14]=rub
+	tape[n+15]=1. if night else .0
+	cursor=(cursor+1)%CAPACITY
+	live=mini(CAPACITY,live+1)
+	dirty=true
 
 func pose(t:float)->void:
 	if stamped and wakes!=null:

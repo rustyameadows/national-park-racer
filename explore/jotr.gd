@@ -5,12 +5,16 @@ const Rocks=preload("res://landmarks.gd")
 const Pines=preload("res://pines.gd")
 const Terrain=preload("res://terrain.gd")
 var stops:Array=[]
+var scrub:ShaderMaterial
+var stones:ShaderMaterial
 
 func build(host:Node3D)->void:
 	for node in host.world.get_children():
+		if node is Rocks:stones=node.mat
 		if node is Terrain:node.mat.set_shader_parameter("jotr_explore",true)
-		if node is Pines:_scrub(node,host.route)
-		if node is Rocks:_fit(node,host.route)
+		if node is Pines:
+			scrub=node._mat
+			_scrub(node,host.route)
 
 	_view(host,310.,"Hidden Valley",
 		"Follow the sandy trail down into the basin. The far bend is about 65 feet lower than this spot.",
@@ -34,44 +38,6 @@ func _view(host:Node3D,d:float,title:String,note:String,x:float,n:float,h:float,
 	var eye:Vector3=p+Vector3.UP*1.62*host.route.scale_m
 	var aim:Vector3=host.route.geo(576500.+x,3764100.+n,h)
 	stops.append({"d":d,"title":title,"note":note,"eye":eye,"target":aim,"fov":fov,"source":source})
-
-
-# Race talus includes a pile invented for the sand shortcut. Exclude those
-# blocks, limit other pieces by local USGS relief and clear near-vertical
-# cliffs. Preserve the DEM itself and reuse the existing shared meshes.
-func _fit(node:Rocks,route:RefCounted)->void:
-	var m:float=route.scale_m
-	for part:MultiMeshInstance3D in node.get_children():
-		var batch:=part.multimesh
-		var b:=batch.buffer
-		var cursor:=0
-		for i in range(0,b.size(),16):
-			var x:=b[i+3]/m
-			var z:=b[i+11]/m
-			var w:=Vector3(b[i],b[i+4],b[i+8]).length()/m
-			var h:=Vector3(b[i+1],b[i+5],b[i+9]).length()/m
-			var r:=maxf(maxf(w,h),Vector3(b[i+2],b[i+6],b[i+10]).length()/m)
-			if r>.37:
-				if x>-78. and x< -62. and z> -146. and z< -129. and r>1.9:continue
-				var e:=576500.+x
-				var n:=3764100.-z
-				var y:float=route.height(e,n)
-				var f:=minf(3.,r)
-				var rim:float=(route.height(e+f,n)+route.height(e-f,n)+route.height(e,n+f)+route.height(e,n-f))*.25
-				var cap:=clampf(.57+(y-rim)*.64,.42,1.58)
-				var slope:=absf(route.height(e+1.,n)-route.height(e-1.,n))+absf(route.height(e,n+1.)-route.height(e,n-1.))
-				var shrink:=minf(1.,cap/r)*(1.-smoothstep(2.4,5.6,slope))
-				if shrink<.08:continue
-				if shrink<1.:
-					for row in 3:
-						for col in 3:b[i+4*row+col]*=shrink
-					b[i+7]=(y-1270.-h*shrink*.53)*m
-			if cursor<i:
-				for j in 16:b[cursor+j]=b[i+j]
-			cursor+=16
-		if not b.is_empty():
-			batch.buffer=b
-			batch.visible_instance_count=cursor/16
 
 
 # Restore canopy patches on either side of the real footpath, inside the

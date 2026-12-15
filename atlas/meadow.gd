@@ -86,7 +86,7 @@ func _select(d:float,ndvi:float,lum:float,patch:float,a:float,b:float)->int:
 	if patch>.698:return S.LUPINE
 	return S.DAISY if patch>.416 else S.HAY
 
-func build(route:RefCounted,grain:ImageTexture)->void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	code=route.code
 	if code=="SUCR" or code=="WHSA":return
 	var data:PackedFloat32Array=route.edge_data
@@ -129,6 +129,7 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 			var k:int=members[i]
 			var distance:=data[k+3]
 			var p:=Vector3(data[k],data[k+1],data[k+2])
+			if trail:p=trail.ground.plant(p)
 			var size:float=SIZES[species]*rng.randf_range(.72,1.33)
 			if distance>=12.:size*=1.+minf(.68,(distance-12.)*.057)
 			if distance<8.6:
@@ -138,6 +139,7 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 				if species==S.MUSHROOM:size*=1.21
 				if species==S.TRILLIUM:size*=1.15
 			if species==S.SEEDLING and distance>15.:size*=rng.randf_range(.72,1.62)
+			if trail:size*=.82
 			var spread:=1.22
 			if code=="YOSE" and species in [S.HAY,S.GRASS]:
 				spread+=smoothstep(9.,25.,distance)*1.07

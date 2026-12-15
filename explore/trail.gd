@@ -12,7 +12,10 @@ var boards:Array[Vector2]=[]
 var route:RefCounted
 var offset:float
 var tiles:={}
+var _dense_indices:={}
 var image:ImageTexture
+const Ground=preload("ground.gd")
+var ground:Ground
 
 func _init(id:String,r:RefCounted)->void:
 	route=r
@@ -30,6 +33,7 @@ func _init(id:String,r:RefCounted)->void:
 	path=file.get_data(count*12)[1].to_vector3_array()
 	gps=file.get_data(count*8)[1].to_int32_array()
 	var mask:=Image.create_from_data(2048,2048,false,Image.FORMAT_R8,file.get_data(2048*2048)[1])
+	ground=Ground.new(self)
 	# The visitor line runs through some clusters scattered for a wider,
 	# offset race. Do not let an inferred plant occupy the surveyed path.
 	if id!="JOTR":
@@ -40,13 +44,32 @@ func _init(id:String,r:RefCounted)->void:
 	while file.get_available_bytes()>0:
 		var index:=file.get_32()
 		var n:=file.get_32()
+		if n<0:
+			# Refine the large, distant race tiles to the survey grid.
+			# Negative counts encode a complete square with a skirt.
+			var k:=n*n
+			tiles[index]=[-n,file.get_data(k*12)[1].to_vector3_array(),
+				file.get_data(k*12)[1].to_vector3_array(),file.get_data(k*16)[1].to_color_array()]
+			continue
 		tiles[index]=[file.get_data(n*4)[1].to_int32_array(),file.get_data(n*20)[1].to_float32_array()]
+
 
 func _clear(data:PackedFloat32Array,mask:Image,margin:float)->PackedFloat32Array:
 	var out:=PackedFloat32Array()
 	var fork:=Vector2(path[0].x,path[0].z)
 	for i in range(0,data.size(),8):
 		var root:=Vector2(data[i],data[i+2])
+		if ground.field.material(root/scale_m,1)>0:continue
+		# Big Hoh trunks can reach more than a metre beyond their root.
+		# Keep their full footprint clear of mapped side paths, too.
+		if code=="OLYM" and margin==2.12:
+			var radius:=clampf(data[i+3]*.053/scale_m,.82,2.62)
+			var on_path:=false
+			for j in 10:
+				if ground.field.material(root/scale_m+Vector2.RIGHT.rotated(j*TAU/10.)*radius)>0:
+					on_path=true
+					break
+			if on_path:continue
 		# Steep junction above Taft Creek. Use only the dedicated, DEM-anchored
 		# understory here to keep the downslope stems out of the visitor's eyes.
 		if code=="OLYM" and root.distance_squared_to(fork)<100.:continue
@@ -87,6 +110,21 @@ func coords(s:float)->Vector2:
 
 func restore(data:Array,index:int)->void:
 	if not tiles.has(index):return
+	if tiles[index].size()==4:
+		var size:int=tiles[index][0]
+		if not _dense_indices.has(size):
+			var ids:=PackedInt32Array()
+			for z in size-1:
+				for x in size-1:
+					var k:=z*size+x
+					ids.append_array(PackedInt32Array([k,k+1,k+size,k+1,k+size+1,k+size]))
+			_dense_indices[size]=ids
+		data[Mesh.ARRAY_INDEX]=_dense_indices[size]
+		data[Mesh.ARRAY_VERTEX]=tiles[index][1]
+		data[Mesh.ARRAY_NORMAL]=tiles[index][2]
+		data[Mesh.ARRAY_COLOR]=tiles[index][3]
+		tiles.erase(index)
+		return
 	var which:PackedInt32Array=tiles[index][0]
 	var p:PackedFloat32Array=tiles[index][1]
 	var v:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
@@ -96,11 +134,12 @@ func restore(data:Array,index:int)->void:
 		var i:=which[j]
 		v[i].y=p[j*5]
 		n[i]=n[i].lerp(Vector3(p[j*5+1],p[j*5+2],p[j*5+3]),p[j*5+4]).normalized()
-		if code=="JOTR":col[i].a=0.
+		if code=="JOTR":col[i].a=1.
 		else:col[i].b=1.
 	tiles.erase(index)
 
 func paint(mat:ShaderMaterial)->void:
+	ground.field.paint(mat)
 	mat.set_shader_parameter("trail_distance",image)
 	mat.set_shader_parameter("trail_width",width)
 	mat.set_shader_parameter("footway",1 if code=="JOTR" else 2 if code=="OLYM" else 3)

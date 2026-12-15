@@ -173,7 +173,18 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 varying vec3 local;
-void vertex(){local=VERTEX;}
+uniform bool surround=false;
+#include "res://explore/bend.gdshaderinc"
+void vertex(){
+	local=VERTEX;
+	if(surround) {
+		float fade=1.-smoothstep(37.,65.,length(MODEL_MATRIX[3].xyz-CAMERA_POSITION_WORLD));
+		float fold=bend_foliage((MODEL_MATRIX*vec4(VERTEX,1.)).xyz);
+		VERTEX.y*=1.-.82*fold;
+		VERTEX*=fade;
+		VERTEX.y-=.2*(1.-fade);
+	}
+}
 void fragment(){
 	vec3 base=COLOR.rgb;
 	vec2 uv=local.xy+local.z*vec2(.428,.831);

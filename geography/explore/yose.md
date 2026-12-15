@@ -2,7 +2,7 @@
 
 The [National Park Service loop description](https://www.nps.gov/yose/planyourvisit/cooksmeadowtrail.htm) identifies Yosemite Falls, Half Dome, Glacier Point and Sentinel Rock as sights from this walk. All four are visible on the actual terrain from the trail cameras. The fifth view looks along the boardwalk. These are camera positions chosen for the game, without any claim that there are official overlooks or signs there.
 
-The 1,234 m core loop follows [25 NPS Public Trails records](../tour/routes/YOSE.json) in [this order](../tour/routes/YOSE.geojson). The official one-mile itinerary includes other walking. The game omits the approach from Yosemite Village and the out-and-back walk onto Sentinel Bridge. The Half Dome view is across the meadow.
+The 1,234 m core loop follows [25 NPS Public Trails records](../tour/routes/YOSE.json) in [this order](../tour/routes/YOSE.geojson). The official one-mile itinerary includes other walking. The guide omits the approach from Yosemite Village and the out-and-back walk onto Sentinel Bridge. The 1,280 m free-roam square also includes routes outside that guided loop. The Half Dome view is across the meadow.
 
 ## Bearings
 

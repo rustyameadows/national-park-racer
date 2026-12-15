@@ -17,16 +17,17 @@ func build(r:RefCounted,grain:ImageTexture,crafted:bool,trail:RefCounted=null)->
 	add_child(route_props)
 	if not trail:route_props.build(r,grain,crafted)
 	add_child(grove)
-	grove.build(r,grain)
+	grove.build(r,grain,trail)
 	if route.code not in ["WHSA","SUCR"]:
 		add_child(meadow)
-		meadow.build(r,grain)
+		meadow.build(r,grain,trail)
 	else:meadow.free()
 	if route.code in ["YELL","SUCR","WHSA"]:special=preload("volcanic.gd").new()
 	if route.code in ["REDW","OLYM","GRSM"]:special=preload("woodland.gd").new()
 	if special:
 		add_child(special)
-		special.build(r,grain)
+		if trail and route.code=="OLYM":special.build(r,grain,trail)
+		else:special.build(r,grain)
 
 func lighting(e:Environment,daylight:DirectionalLight3D,fill:DirectionalLight3D,night:bool)->void:
 	e.fog_density=.00042 if night else .00018

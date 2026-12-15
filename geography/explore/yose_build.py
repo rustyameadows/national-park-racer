@@ -132,8 +132,12 @@ def meadow():
     offset += 20*count+len(field.ravel())
     tiles = list(blocks())
     while offset < len(data):
-        idx, num = struct.unpack_from('<II', data, offset)
+        idx, num = struct.unpack_from('<Ii', data, offset)
         offset += 8
+        if num < 0:
+            # Dense visitor tiles are outside the main boardwalk corridor.
+            offset += num*num*40
+            continue
         ids = np.frombuffer(data, '<i', num, offset)
         offset += 4*num
         p = np.frombuffer(data, '<f', num*5, offset).reshape(-1, 5)

@@ -1,6 +1,6 @@
 # PARKBOUND · National Park Racer
 
-A single-player arcade racer with three-lap races and a quiet Explore mode. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
+A single-player arcade racer with three-lap races and three free-roam Explore areas. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
 
 ## Get started
 
@@ -43,37 +43,47 @@ The desk also accepts mouse input. Escape closes an open panel or exits from the
 | Lower camera / automatic scenic cuts | V / C | |
 | Mute / hide HUD / quit | M / H / Esc | |
 
-## Explore on foot
+## Free roam and guided visits
 
-From the desk, press **E**, squeeze the right trigger or click **Explore**. Choose Joshua Tree, Olympic or Yosemite with left and right. Up or down switches between **Guided visit** and **On your own**. Start with Enter or gamepad A. The selected driver, weather and time of day come from the desk.
+At the desk, press **E**, squeeze the right trigger or click **Explore**. Choose a park with left and right. Up and down cycle **Free drive**, **On foot** and **Guided visit**. Start with Enter or gamepad A. Your animal driver, time of day and weather come from the desk.
 
-A guide starts with a view and travels the mapped loop, pausing at five stops. Take your time by pressing Space or moving the camera at a stop. You can walk forward and back, including across the start of the loop. To start at the first point of the source trace, choose On your own. Both modes stay on the path. There are no rivals, lap times, pickups or race shortcuts.
+The default is Free drive. Try steering away from the red line at Hidden Valley. Stop and drag the camera all the way around the kart, switch to the driver’s seat to look above the cliffs, then step out and walk. The miniature kart and walker move across the surveyed terrain independently of the guide. There’s no timer, race traffic or pick-up sequence.
 
-| During a visit | Keyboard and mouse | Gamepad |
+| During Explore | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
-| Move forward or back, hold for faster travel | W S, hold Shift | Left stick up or down, hold RT |
-| Look around | Drag or arrow keys | Right stick |
-| Zoom and reset framing | Scroll or + / −, reset with R | D-pad up / down, reset with R3 |
-| Pause or resume the guide | Space or Tab | Y |
-| Continue from a view or inspect a nearby one | Enter | A |
-| Previous or next view | Q / E | LB / RB |
-| Open trail guide and elevation profile | M | Start |
-| Choose a stop on the map | Click, 1–5, or arrows then Enter | D-pad then A |
-| Return to trail from map | M or Esc | B |
-| Switch between eye level and a miniature kart | V | L3 |
-| Change simulated sky and weather | N / F | D-pad left / right |
-| Save a clean postcard locally | P | X |
-| Return to the desk | Esc or B, Backspace from map | B on trail, Back anywhere |
+| Drive, brake into reverse, steer | W, S, A / D | RT, LT, left stick |
+| Quick stop or slide | Space | Hold A while moving |
+| Walk relative to the camera | W A S D | Left stick |
+| Go faster | Shift | Squeeze RT fully |
+| Look around | Drag with either mouse button or use arrow keys | Right stick |
+| Hands-free mouse look | C, Esc releases | — |
+| Zoom in or out | Wheel or + / − | D-pad up / down |
+| Recenter | R or middle click | R3 |
+| Chase or driver’s view in the kart | Z | Hold R3 |
+| Step out or get back in | V | L3 |
+| Map | M or click the minimap | Start |
+| Return to the nearest safe part of the loop | T | Start, R3 |
+| Return to the previous spot after a jump | U | Start, L3 |
+| Start or pause the guide | G | Y |
+| Jump to a lookout | 1–5, Q / E | LB / RB |
+| Look closer at a nearby stop, take over at a view | Enter | A while stopped |
+| Change light or simulated weather | N / F | D-pad left / right |
+| Postcard, hide or show the overlay | P, H | X for postcard |
+| Return to desk | Esc or B, Backspace from map | B in a visit, Back anywhere |
 
-Click anywhere on the trail line to go there. The map uses simulated position on the published route. The profile shows the approximate ground elevation under the trail. At Maple Grove the view shifts down a short side path while your marker stays at the junction. Press H to hide or restore the controls. Visiting a view marks it seen for the current game session. Postcards are saved only when requested, with the folder shown after capture. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
+**Finding your way.** The map faces north. Scroll to zoom and drag to pan. Click open ground or a path label to pin a destination. The arrow points straight toward it. You choose how to get around rocks, trees and water. A teal line traces your recent route. Click a numbered view to go there, click the red line to join the loop or right-click on suitable terrain to travel. On a gamepad, move the cursor with the left stick. A pins a point or opens a view, RT travels, X clears a pin and B closes the map. U returns to where you were before a jump or guide handoff.
 
-| Park | Mapped portion | Explore stops |
-| --- | --- | --- |
-| Joshua Tree | [Hidden Valley](geography/explore/jotr.md) · 1.37 km | Hidden Valley, Great Burrito, Joshua trees, Thin Wall, The Sentinel |
-| Olympic | [Hall of Mosses](geography/explore/olym.md) · 1.11 km | Sword fern, Maple Grove, mossy arch, canopy, nurse logs |
-| Yosemite | [Cook’s Meadow](geography/explore/yose.md) · 1.23 km | Half Dome, Yosemite Falls, Glacier Point, boardwalk, Sentinel Rock |
+**On the ground.** Dirt, paving, wood and shallow water feel different. Deep water, abrupt slopes and solid objects interrupt movement. Turn while applying throttle or back up to get clear. The kart needs flatter ground and more room than the walker. The display warns you near each map edge. You stay in control until you request the guide or use a jump.
 
-These are hiking routes in the parks. The optional toy kart is a game camera. The [maps and terrain](geography/explore/README.md) follow federal data for the loop portions. The viewpoints were chosen for this game and the scenes are reconstructions. Use official park information for real visits.
+**Guided visits.** The guide follows the mapped loop and pauses at five views. Movement takes over at the current spot, including the side view in Maple Grove. A visited view stays marked for this game session. P saves a clean postcard locally. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
+
+| Park | Area in the demo | Guided loop | Lookouts |
+| --- | --- | --- | --- |
+| Joshua Tree | [Hidden Valley](geography/explore/jotr.md) · 960 × 960 m | 1.37 km | Hidden Valley, Great Burrito, Joshua trees, Thin Wall, The Sentinel |
+| Olympic | [Hoh Rain Forest](geography/explore/olym.md) · 1,216 × 1,216 m | 1.11 km | Sword fern, Maple Grove, mossy arch, canopy, nurse logs |
+| Yosemite | [Cook’s Meadow](geography/explore/yose.md) · 1,280 × 1,280 m | 1.23 km | Half Dome, Yosemite Falls, Glacier Point, boardwalk, Sentinel Rock |
+
+These are bounded game reconstructions. The [maps and terrain](geography/explore/README.md) use federal trail and elevation data. The displayed position is simulated. PARKBOUND uses no device location. Fantasy kart access, game routes and water conditions do not indicate actual access or safe passage. Use official park information for a real visit.
 
 ## Racing lines and contact
 

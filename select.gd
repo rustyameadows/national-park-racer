@@ -30,7 +30,9 @@ const WALK:=Rect2(582,125,159,47)
 const VISITS:=[0,3,2]
 const COVER:=["JOTR","OLYM","YOSE"]
 var _exploring:=false
-var _guided:=true
+enum { DRIVE, ON_FOOT, GUIDED }
+const VISIT_MODES:=["drive","foot","guided"]
+var _travel:=DRIVE
 var _trails:Array[Texture2D]=[]
 var _rt_held:=false
 const OVERVIEW:=Rect2(593,23,178,41)
@@ -192,8 +194,8 @@ func _at(p:Vector2)->String:
 		for i in 3:
 			if _trail_box(i).has_point(p):return "trail"+str(i)
 		if Rect2(1081,42,134,48).has_point(p):return "walk"
-		if Rect2(65,584,250,63).has_point(p):return "guided"
-		if Rect2(325,584,250,63).has_point(p):return "manual"
+		for i in VISIT_MODES.size():
+			if _mode_box(i).has_point(p):return VISIT_MODES[i]
 		if Rect2(904,584,313,63).has_point(p):return "depart"
 		return ""
 	if _help:return "guide"
@@ -236,7 +238,8 @@ func _activate(label:String)->void:
 	elif label=="depart":
 		_ready_to_race=false
 		get_tree().set_meta("explore",true)
-		get_tree().set_meta("guided",_guided)
+		get_tree().set_meta("guided",_travel==GUIDED)
+		get_tree().set_meta("drive_explore",_travel==DRIVE)
 		chosen.emit(VISITS[_focus],_driver,_night,_weather,_items,false)
 		return
 	elif label=="powerlist" or label.begins_with("token"):
@@ -361,8 +364,8 @@ func _input(event:InputEvent)->void:
 		match label:
 			"walk":_activate("walk")
 			"prev","next":_focus=posmod(_focus+(-1 if label=="prev" else 1),3)
-			"back","forward","watch":_guided=not _guided
-			"guided","manual":_guided=label=="guided"
+			"back","forward","watch":_travel=posmod(_travel+(-1 if label=="back" else 1),3)
+			"drive","foot","guided":_travel=VISIT_MODES.find(label)
 			"race","depart":_activate("depart")
 			_:
 				if label.begins_with("trail"):_focus=int(label.substr(5))
@@ -836,12 +839,15 @@ func _power_guide()->void:
 func _trail_box(i:int)->Rect2:
 	return Rect2(65+i*392,158,367,376)
 
+func _mode_box(i:int)->Rect2:
+	return Rect2(65.+i*201.,584,190,63)
+
 func _trail_guide()->void:
 	# All three photographs are rendered from the actual trail cameras.
 	draw_rect(Rect2(_convert(Vector2.ZERO),size/_zoom()),Color("092732f9"))
 	_ink("Explore",62,95,60,PAPER,true)
-	_ink("Choose a trail",296,91,26,MINT)
-	_ink("Follow a mapped hiking loop at your pace. Stop anywhere, look around and take a postcard home.",66,132,21,PAPER)
+	_ink("Choose a park",296,91,26,MINT)
+	_ink("Roam the terrain in a tiny kart or on foot. The map shows five views and a guided trail in each park.",66,132,21,PAPER)
 	_box(Rect2(1081,42,134,48),PINE,24,AMBER if _hover=="walk" else MINT,1)
 	_ink("Back",1103,73,19,PAPER)
 	_cap("B" if _pad else "Esc",1181,66,41)
@@ -854,22 +860,27 @@ func _trail_guide()->void:
 		_box(b,AMBER if focus else PAPER,10,AMBER if focus or hot else MINT,3)
 		if _trails[i]:_photo(_trails[i],Rect2(x+8,166,351,237))
 		_box(Rect2(x+20,180,134,29),INK,15)
-		_ink(["1.37","1.11","1.23"][i]+" km loop",x+87,201,16,PAPER,false,1)
+		_ink(["960 m","1.22 km","1.28 km"][i]+" across",x+87,201,16,PAPER,false,1)
 		_ink(stop.state.to_upper(),x+22,433,15,PINE)
 		_ink(stop.park,x+20,475,39,INK,true)
 		_ink(stop.trail,x+22,510,21,PINE)
 		if focus:
 			_round(Vector2(x+330,456),19,INK)
 			draw_polyline(PackedVector2Array([Vector2(x+321,455),Vector2(x+328,462),Vector2(x+340,449)]),PAPER,4.,true)
-	_ink("Mapped portions only   /   Terrain from USGS elevation data   /   Scenery reconstructed for the game",66,565,17,MINT)
-	for i in 2:
-		var selected:=_guided==(i==0)
-		var x:=65.+i*260.
-		var hot:=_hover==("guided" if i==0 else "manual")
-		_box(Rect2(x,584,250,63),PAPER if selected else PINE,10,AMBER if hot else PAPER if selected else MINT,2)
-		_ink("Guided visit" if i==0 else "On your own",x+125,624,24,INK if selected else PAPER,true,1)
-	_ink("Pause at five views along the trail." if _guided else "Move forward and back along the trail.",65,680,19,PAPER)
-	_ink("←  →   Trail      ↑  ↓   Mode",740,623,18,MINT,false,1)
+	_ink("Selected park areas   /   USGS terrain   /   Free driving is a game feature. Follow park rules when visiting in person.",66,565,17,MINT)
+	for i in VISIT_MODES.size():
+		var selected:=_travel==i
+		var b:=_mode_box(i)
+		var hot:bool=_hover==VISIT_MODES[i]
+		_box(b,PAPER if selected else PINE,10,AMBER if hot else PAPER if selected else MINT,2)
+		_ink(["Free drive","On foot","Guided visit"][i],b.get_center().x,624,24,INK if selected else PAPER,true,1)
+	var tip:=[
+		"RT to drive, LT to reverse. Steer with the left stick. Look with the right." if _pad else "W S   Drive and reverse      A D   Steer      Drag to look      V   Walk      M   Map",
+		"Move with the left stick, look with the right. Press L3 to drive." if _pad else "W A S D   Walk      Shift   Run      Drag to look      V   Drive      M   Map",
+		"The guide pauses at five views. Move any time to take over."
+	]
+	_ink(tip[_travel],65,685,19,PAPER)
+	_ink("← →   Park    ↑ ↓   Mode",779,623,18,MINT,false,1)
 	_box(Rect2(904,584,313,63),Color("ffd46b") if _hover=="depart" else AMBER,10)
 	_cap("A" if _pad else "Enter",955,615,53)
 	_ink("Start exploring",1003,625,27,INK,true)

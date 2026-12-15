@@ -1,6 +1,6 @@
 extends Node3D
-## A four-band forest. LOD is tied to distance from the track, fixed across
-## the entire lap. The same templates cast shadows and remain stable at speed.
+## Four canopy bands. A lap has fixed detail along the track. A park
+## visit moves the close bands with the visitor, retaining the same roots.
 const TreeCarver=preload("grove_tree.gd")
 const S=TreeCarver.Species
 const STRIDE:=8
@@ -9,6 +9,7 @@ const TILE:=[184.,269.,454.,962.]
 const WOOD_TILE:=[117.,175.,288.,480.]
 const BUDGET:=[212,518,2048]
 var material:=ShaderMaterial.new()
+var shade:=ShaderMaterial.new()
 var batch_count:=0
 var tree_count:=0
 var triangle_count:=0
@@ -73,14 +74,19 @@ func _height(cells:Dictionary,p:Vector3,dist:float)->float:
 		if x*x+z*z<limit:high=maxf(high,q.y-p.y)
 	return high+5.65
 
-func build(route:RefCounted,grain:ImageTexture)->void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	var code:String=route.code
 	var data:PackedFloat32Array=route.tree_data
 	if data.is_empty() or code=="WHSA":return
 	assert(data.size()%STRIDE==0)
 	material.shader=preload("grove.gdshader")
+	if trail and code=="OLYM":
+		# Shadows share actual branches and instance transforms. A compact
+		# cutout pass avoids sampling the bark shader in all four cascades.
+		shade.shader=preload("res://explore/canopy.gdshader")
 	material.set_shader_parameter("grain",grain)
 	material.set_shader_parameter("tips",preload("grove_foliage.gd").new().texture())
+	if shade.shader:shade.set_shader_parameter("tips",material.get_shader_parameter("tips"))
 	material.set_shader_parameter("rainforest",code=="OLYM" or code=="REDW")
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=142011
@@ -100,7 +106,8 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	var cap:=[132,339,1370] if damp else [178,440,1610] if closed else BUDGET
 	for k in range(0,data.size(),STRIDE):
 		var dist:=data[k+4]
-		if closed and dist>horizon:continue
+		var visit:bool=trail!=null and trail.ground.bounds.grow(145.).has_point(Vector2(data[k],data[k+2])/trail.scale_m)
+		if closed and dist>horizon and not visit:continue
 		if code=="GRSM" and absf(data[k]+415.)<11. and absf(data[k+2]-208.)<9.:
 			# Clear the footprint of the existing cabin and its porch.
 			continue
@@ -119,7 +126,11 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 			id=0 if code=="REDW" else variants.size()-1
 		var index:=id+band*10
 		var cell:float=WOOD_TILE[band] if damp else TILE[band]
-		var key:=Vector3i(floori(data[k]/cell),floori(data[k+2]/cell),index)
+		var tag:=index
+		if visit and band>0:
+			cell=trail.ground.Stand.CELL*trail.scale_m
+			tag+=100
+		var key:=Vector3i(floori(data[k]/cell),floori(data[k+2]/cell),tag)
 		if not models.has(index):
 			models[index]=TreeCarver.new().carve(code,variants[id],band,id)
 		if not groups.has(key):groups[key]=[]
@@ -128,7 +139,8 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		var batch:=MultiMesh.new()
 		batch.transform_format=MultiMesh.TRANSFORM_3D
 		batch.use_custom_data=true
-		batch.mesh=models[key.z]
+		var model:=key.z%100
+		batch.mesh=models[model]
 		var members:Array=groups[key]
 		batch.instance_count=members.size()
 		for i in members.size():
@@ -137,10 +149,15 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 			var height:=data[k+3]*.05
 			var width:=height*rng.randf_range(.846,1.16)
 			if code=="REDW":
-				if palette[key.z/10][key.z%10]!=S.REDWOOD:
+				if palette[model/10][model%10]!=S.REDWOOD:
 					width*=.67
 					height*=.52
 				width*=smoothstep(.0,10.9,data[k+4])
+			if trail:
+				p=trail.ground.plant(p)
+				var species:int=palette[model/10][model%10]
+				var girth:=.92 if species==S.MOSS else .69 if species==S.OAK else .428
+				trail.ground.trunk(p,width*girth,data[k+3])
 			var basis3:=Basis(Vector3.UP,rng.randf_range(.0,TAU)).scaled(Vector3(width,height,width))
 			var hue:=rng.randf()
 			var tone:=clampf(rng.randf()*.82+data[k+6]*.42,.0,1.)
@@ -154,7 +171,32 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		var trees:=MultiMeshInstance3D.new()
 		trees.multimesh=batch
 		trees.material_override=material
-		if key.z>=30:trees.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if model>=30:trees.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Dense wet forest hides the distant crowns behind the third or
+		# fourth ridge of trees. Preserve open meadow views in Yosemite.
+		if trail and damp:
+			trees.visibility_range_end=433. if key.z>=100 else 635.
+			trees.visibility_range_end_margin=33.
+			if key.z>=100 or model<30:
+				var cast:=MultiMeshInstance3D.new()
+				cast.material_override=shade
+				cast.multimesh=batch
+				cast.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				cast.visibility_range_end=186.
+				cast.visibility_range_end_margin=12.
+				trees.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				trees.add_child(cast)
+		if key.z>=100:
+			var tree_type:int=palette[model/10][model%10]
+			var choice:=model%10
+			if model>=20:
+				choice=palette[0].find(tree_type)
+			assert(choice>=0)
+			for lod in 2:
+				var pick:=lod*10+choice
+				if not models.has(pick):
+					models[pick]=TreeCarver.new().carve(code,tree_type,lod,choice)
+			trail.ground.stand.register(Vector2i(key.x,key.y),trees,[models[choice],models[10+choice]],damp)
 		add_child(trees)
 		tree_count+=members.size()
 		batch_count+=1

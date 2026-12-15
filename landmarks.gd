@@ -4,7 +4,7 @@ extends Node3D
 var rng:=RandomNumberGenerator.new()
 
 var mat:=ShaderMaterial.new()
-func build(_route:RefCounted,grain:ImageTexture)->void:
+func build(_route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	mat.shader=preload("granite.gdshader")
 	mat.set_shader_parameter("grain",grain)
 	mat.set_shader_parameter("fleck",preload("cork.png"))
@@ -32,7 +32,9 @@ func build(_route:RefCounted,grain:ImageTexture)->void:
 		for i:int in boxes[key]:
 			values.append_array(data.slice(i,i+15))
 			values.append(1.)
+		var count:int=trail.ground.fit_granite(values,_route) if trail else batch.instance_count
 		batch.buffer=values
+		if trail:batch.visible_instance_count=count
 		var mi:=MultiMeshInstance3D.new()
 		mi.multimesh=batch
 		mi.material_override=mat

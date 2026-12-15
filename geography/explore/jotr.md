@@ -1,6 +1,6 @@
 # Hidden Valley · Joshua Tree National Park
 
-The five stops follow the [archived NPS route](../hidden-valley.geojson) counterclockwise from the fork inside Hidden Valley. The game covers the closed 1,366.84 m portion of [Hidden Valley Nature, feature 32593](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=OBJECTID%3D32593&outFields=*&outSR=4326&f=geojson). The [NPS trail description](https://www.nps.gov/thingstodo/hike-hidden-valley-trail.htm) includes the approach from the picnic area. This is a footpath with sand, hard ground and rock steps. The game represents a visit on foot.
+The five stops follow the [archived NPS route](../hidden-valley.geojson) counterclockwise from the fork inside Hidden Valley. The game covers the closed 1,366.84 m portion of [Hidden Valley Nature, feature 32593](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=OBJECTID%3D32593&outFields=*&outSR=4326&f=geojson). The [NPS trail description](https://www.nps.gov/thingstodo/hike-hidden-valley-trail.htm) includes the approach from the picnic area. This is a footpath with sand, hard ground and rock steps. The game offers a walker and a fantasy kart in the 960 m square around the loop. The mapped approach and a short section of Minerva-Hoyt are visible outside the guide.
 
 ## What the camera shows
 

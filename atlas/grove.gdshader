@@ -25,7 +25,9 @@ void vertex() {
 	season = vec4(INSTANCE_CUSTOM.xy,fract(INSTANCE_CUSTOM.yx*vec2(4.3,7.5)));
 }
 
+#include "res://explore/sightline.gdshaderinc"
 void fragment() {
+	if(roaming) clear_view((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
 	bool sprays = COLOR.a > .80;
 	bool bark = COLOR.a < .2;
 	bool foliage = COLOR.a > .20 && COLOR.a < .48;

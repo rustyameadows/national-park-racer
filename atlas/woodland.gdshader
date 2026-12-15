@@ -19,7 +19,9 @@ void vertex() {
 		VERTEX.x += (.039+.034*wet)*flex*gust;
 	}
 }
+#include "res://explore/sightline.gdshaderinc"
 void fragment() {
+	if(roaming) clear_view((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
 	vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
 	vec3 facet = normalize(cross(dx,dy));
 	if (dot(facet,VIEW)<0.) facet = -facet;
