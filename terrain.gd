@@ -3,10 +3,12 @@ extends Node3D
 ## A short lip conceals joints between differently sampled mesh levels.
 var index_cache:Dictionary={}
 var mat:=ShaderMaterial.new()
-func build(route:RefCounted,grain:ImageTexture)->void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	mat.shader=preload("terrain.gdshader")
 	mat.set_shader_parameter("grain",grain)
 	mat.set_shader_parameter("units_per_meter",route.scale_m)
+	if trail:trail.paint(mat)
+	var block_id:=0
 	var file:=FileAccess.open("res://mesh.dat",FileAccess.READ)
 	while file.get_position()<file.get_length():
 		var data:=[]
@@ -17,6 +19,8 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		data[Mesh.ARRAY_VERTEX]=file.get_buffer(size*12).to_vector3_array()
 		data[Mesh.ARRAY_NORMAL]=file.get_buffer(size*12).to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
+		if trail:trail.restore(data,block_id)
+		block_id+=1
 		var key:=Vector2i(rows,cols)
 		if not index_cache.has(key):
 			var ids:=PackedInt32Array()

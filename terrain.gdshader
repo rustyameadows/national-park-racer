@@ -7,8 +7,11 @@ render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float units_per_meter = 1.62;
 
+#include "res://explore/jotr_stone.gdshaderinc"
+
 varying vec3 site_m;
 
+#include "res://explore/walk.gdshaderinc"
 void vertex() {
 	site_m = VERTEX / units_per_meter;
 	// Hand-cut chips on the steepest rock faces, kept off the tread.
@@ -95,6 +98,9 @@ void fragment() {
 	// Slope derivatives in meters keep the relief stable at changing speed.
 	float relief = 0.11 * rock + 0.025 * chip + 0.004 * grit
 	             + face_mask * (0.057 * flakes + 0.007 * lamina + 0.014 * lip);
+	if (jotr_explore) {
+		jotr_face(p, n, face_mask, rock, chip, grit, flakes, sun_bleach, footprint, tint, relief);
+	}
 	vec3 tx = cross(dy, n);
 	vec3 ty = cross(n, dx);
 	float area = dot(dx, tx);
@@ -105,6 +111,7 @@ void fragment() {
 
 	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
 	vec3 violet=vec3(.24,.227,.403);
+	if (footway!=0) base=hiking_surface(base,site_m.xz,grain,0.,0.);
 	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
 	vec4 skyfield=basin_sample(site_m.xz*units_per_meter);
 	ALBEDO*=.44+.56*skyfield.a;

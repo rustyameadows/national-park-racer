@@ -1,6 +1,10 @@
 shader_type spatial;
 #include "res://lighting/basin.gdshaderinc"
+#ifdef OLYM_FOG
+render_mode cull_disabled;
+#else
 render_mode cull_disabled, fog_disabled;
+#endif
 uniform vec3 soil:source_color;
 uniform vec3 grass:source_color;
 uniform vec3 cliff:source_color;
@@ -18,6 +22,7 @@ uniform float night;
 uniform int park;
 varying vec3 world;
 varying vec3 normal_w;
+#include "res://explore/walk.gdshaderinc"
 void vertex(){
  world=VERTEX;
  normal_w=NORMAL;
@@ -141,6 +146,12 @@ void fragment(){
  base*=.87+.18*wisp+.22*(chips-.44);
  base*=mix(.87,1.,COLOR.b);
  base*=1.-.31*wet;
+ // New 3DEP wall tiles carry per-vertex horizon and sky visibility.
+ // All original terrain has unit alpha. Keep storm and night lighting live.
+ float granite_shade=(1.-COLOR.a)*(1.-night)*(.99-.62*wet);
+ base*=mix(vec3(1.),vec3(.17,.29,.55),granite_shade);
+ haze*=1.-.37*granite_shade;
+ if (footway!=0) base=hiking_surface(base,p.xz,grain,wet,snow);
  float h=1.-exp(-dist*haze*haze_scale);
  // Keep the real high skyline beyond the game's near-field atmosphere.
  ALBEDO=base*(1.-h);

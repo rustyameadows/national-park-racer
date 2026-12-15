@@ -3,14 +3,21 @@ var surface:=ShaderMaterial.new()
 var skyline:ShaderMaterial
 const Basin=preload("relief.gd")
 const Regions=preload("regions.gd")
-func build(route:RefCounted,grain:ImageTexture)->void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	var shelf:=preload("res://verges.gd").new(route)
-	shelf.survey(route)
-	route.edge_data=shelf.trim(route.edge_data,3)
-	route.tree_data=shelf.trim(route.tree_data,4)
+	if not trail:
+		shelf.survey(route)
+		route.edge_data=shelf.trim(route.edge_data,3)
+		route.tree_data=shelf.trim(route.tree_data,4)
 	var id:String=route.code
 	var config:Array=Regions.PAINT[id]
 	surface.shader=preload("land.gdshader")
+	if trail and id=="OLYM":
+		# Hoh views stay beneath the canopy. Let the ground receive the same
+		# local mist as the trees without changing the shared skyline shader.
+		var forest := Shader.new()
+		forest.code="#define OLYM_FOG\n"+surface.shader.code
+		surface.shader=forest
 	surface.set_shader_parameter("soil",config[0])
 	surface.set_shader_parameter("grass",config[1])
 	surface.set_shader_parameter("cliff",config[2])
@@ -24,6 +31,8 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		surface.set_shader_parameter("watershed",Basin.read_map(route.folder+"relief.dat",tail))
 		surface.set_shader_parameter("cuts",Basin.read_map("res://atlas/facets.dat"))
 		_high_forest(tail)
+	if trail:trail.paint(surface)
+	var block_id:=0
 	var indices:=PackedInt32Array()
 	for row in 34:
 		for col in 34:
@@ -38,9 +47,11 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	while file.get_available_bytes()>0:
 		var step:=file.get_32()
 		data[Mesh.ARRAY_VERTEX]=file.get_data(14700)[1].to_vector3_array()
-		shelf.recess(data[Mesh.ARRAY_VERTEX])
+		if not trail:shelf.recess(data[Mesh.ARRAY_VERTEX])
 		data[Mesh.ARRAY_NORMAL]=file.get_data(14700)[1].to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_data(19600)[1].to_color_array()
+		if trail:trail.restore(data,block_id)
+		block_id+=1
 		var mesh:=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 		var block:=MeshInstance3D.new()

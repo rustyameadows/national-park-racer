@@ -8,14 +8,14 @@ var horizon:Node3D
 var shore:=preload("shore.gd").new()
 var special:Node3D
 
-func build(r:RefCounted,grain:ImageTexture,crafted:bool)->void:
+func build(r:RefCounted,grain:ImageTexture,crafted:bool,trail:RefCounted=null)->void:
 	route=r
 	add_child(land)
-	land.build(r,grain)
+	land.build(r,grain,trail)
 	add_child(shore)
 	shore.build(r,grain)
 	add_child(route_props)
-	route_props.build(r,grain,crafted)
+	if not trail:route_props.build(r,grain,crafted)
 	add_child(grove)
 	grove.build(r,grain)
 	if route.code not in ["WHSA","SUCR"]:

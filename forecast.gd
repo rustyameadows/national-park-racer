@@ -53,7 +53,7 @@ func build(stage:Node3D,grain:ImageTexture)->void:
 	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,27600)
 	_leaves=_layer("Maple leaves",preload("forecast_maple.gdshader"),_maple(),1240)
 	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*340)
-	stage.ruts.connect_surface(stage.route_props._cork)
+	if not stage.get("trail"):stage.ruts.connect_surface(stage.route_props._cork)
 	_spray.material_override.set_shader_parameter("soil",grain)
 	var length:float=stage.route.length
 	_litter=_layer("Leaf litter",preload("forecast_maple.gdshader"),_leaves.multimesh.mesh,ceili(length/.88))
@@ -76,7 +76,9 @@ func build(stage:Node3D,grain:ImageTexture)->void:
 			if layer==_litter:
 				x=(1.24+4.05*sqrt(rng.randf()))*(-1. if i%2 else 1.)
 				p=stage.route.point(d,x)
-			if layer!=_banks:
+			if stage.get("trail") and layer!=_banks:
+				p=stage.trail.at(stage.trail.meters(d))+Vector3.UP*.04
+			elif layer!=_banks:
 				p.y=stage.route_props.tread.surface(p)+.021
 			layer.multimesh.set_instance_transform(i,Transform3D(axes,p))
 
@@ -229,7 +231,7 @@ func refresh()->void:
 	_impact.material_override.set_shader_parameter("amount",.48 if sun else 1.)
 
 func pose(t:float)->void:
-	_spray.visible=_wet or _powder or _stage.ruts.spray_until>t
+	_spray.visible=not _stage.get("trail") and (_wet or _powder or _stage.ruts.spray_until>t)
 	for layer:MultiMeshInstance3D in [_flakes,_banks,_impact,_leaves,_litter,_spray]:
 		if layer.visible:layer.material_override.set_shader_parameter("sec",t)
 	if _stage.field.is_empty():return

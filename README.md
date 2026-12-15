@@ -1,8 +1,8 @@
 # PARKBOUND · National Park Racer
 
-A single-player, three-lap arcade racer. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
+A single-player arcade racer with three-lap races and a quiet Explore mode. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
 
-## First race
+## Get started
 
 Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARKBOUND-Linux or run `./PARKBOUND` on a desktop with a Vulkan-capable GPU. The archive includes the engine and works offline. The first launch may take a moment to compile shaders. In the source archive, import project.godot into Godot 4.5.1 with Forward+ and press F5. Models, terrain and vegetation assemble at run time.
 
@@ -16,6 +16,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Toggle night / cycle weather / toggle items | N / F / I |
 | Cycle rivals between Friendly, Rally and Expert | Q or click Rivals, B on gamepad |
 | Drive / watch | Enter / Tab |
+| Explore a park | E or right trigger |
 
 **Model Studio** has eight views. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, grille and rear badge. Try **7** for the eyes and fitted goggles or **8** to see the tread wrap around the tire shoulder. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
 
@@ -37,6 +38,38 @@ The desk also accepts mouse input. Escape closes an open panel or exits from the
 | Cycle conditions / toggle night | F / N | |
 | Lower camera / automatic scenic cuts | V / C | |
 | Mute / hide HUD / quit | M / H / Esc | |
+
+## Explore on foot
+
+From the desk, press **E**, squeeze the right trigger or click **Explore**. Choose Joshua Tree, Olympic or Yosemite with left and right. Up or down switches between **Guided visit** and **On your own**. Start with Enter or gamepad A. The selected driver, weather and time of day come from the desk.
+
+A guide starts with a view and travels the mapped loop, pausing at five stops. Take your time by pressing Space or moving the camera at a stop. You can walk forward and back, including across the start of the loop. To start at the first point of the source trace, choose On your own. Both modes stay on the path. There are no rivals, lap times, pickups or race shortcuts.
+
+| During a visit | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move forward or back, hold for faster travel | W S, hold Shift | Left stick up or down, hold RT |
+| Look around | Drag or arrow keys | Right stick |
+| Zoom and reset framing | Scroll or + / −, reset with R | D-pad up / down, reset with R3 |
+| Pause or resume the guide | Space or Tab | Y |
+| Continue from a view or inspect a nearby one | Enter | A |
+| Previous or next view | Q / E | LB / RB |
+| Open trail guide and elevation profile | M | Start |
+| Choose a stop on the map | Click, 1–5, or arrows then Enter | D-pad then A |
+| Return to trail from map | M or Esc | B |
+| Switch between eye level and a miniature kart | V | L3 |
+| Change simulated sky and weather | N / F | D-pad left / right |
+| Save a clean postcard locally | P | X |
+| Return to the desk | Esc or B, Backspace from map | B on trail, Back anywhere |
+
+Click anywhere on the trail line to go there. The map uses simulated position on the published route. The profile shows the approximate ground elevation under the trail. At Maple Grove the view shifts down a short side path while your marker stays at the junction. Press H to hide or restore the controls. Visiting a view marks it seen for the current game session. Postcards are saved only when requested, with the folder shown after capture. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
+
+| Park | Mapped portion | Explore stops |
+| --- | --- | --- |
+| Joshua Tree | [Hidden Valley](geography/explore/jotr.md) · 1.37 km | Hidden Valley, Great Burrito, Joshua trees, Thin Wall, The Sentinel |
+| Olympic | [Hall of Mosses](geography/explore/olym.md) · 1.11 km | Sword fern, Maple Grove, mossy arch, canopy, nurse logs |
+| Yosemite | [Cook’s Meadow](geography/explore/yose.md) · 1.23 km | Half Dome, Yosemite Falls, Glacier Point, boardwalk, Sentinel Rock |
+
+These are hiking routes in the parks. The optional toy kart is a game camera. The [maps and terrain](geography/explore/README.md) follow federal data for the loop portions. The viewpoints were chosen for this game and the scenes are reconstructions. Use official park information for real visits.
 
 ## Racing lines and contact
 

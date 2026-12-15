@@ -8,6 +8,8 @@ const Basin=preload("lighting/basin.gd")
 var basin:Basin
 var forecast:=Weather.new()
 var code:="JOTR"
+var trail:RefCounted
+var visit:Node
 var driver:=0
 var difficulty:=1
 var grip_pulse:=.0
@@ -97,6 +99,20 @@ func _ready()->void:
 	add_child(camera)
 	camera.near=.23
 	camera.far=66500.
+	# The visitor follows the original trail in metres, independent of the race.
+	if (get_tree().get_meta("explore",false) or "explore" in args) and code in ["JOTR","OLYM","YOSE"]:
+		trail=preload("explore/trail.gd").new(code,route)
+		camera.near=.065
+		_build()
+		visit=preload("explore/visit.gd").new()
+		add_child(visit)
+		visit.start(self)
+		set_process(false)
+		set_process_unhandled_input(false)
+		set_process_unhandled_key_input(false)
+		get_tree().auto_accept_quit=false
+		print("PARKBOUND Explore ",code," • ",trail.length," m")
+		return
 	_build()
 	var finish:=ColorRect.new()
 	finish.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -261,7 +277,7 @@ func _process(delta:float)->void:
 	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0])
 
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing:_finish()
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
 
 func _finish()->void:
 	if closing:return
@@ -458,7 +474,8 @@ func _build() -> void:
 	if code!="JOTR":
 		canyon=preload("bryce/course.gd").new() if bryce else preload("atlas/course.gd").new()
 		world.add_child(canyon)
-		canyon.build(route,grain,crafted)
+		if trail:canyon.build(route,grain,crafted,trail)
+		else:canyon.build(route,grain,crafted)
 		route_props=canyon.route_props
 		horizon=canyon.horizon
 		if regional:basin.add(canyon.land.surface)
@@ -466,20 +483,31 @@ func _build() -> void:
 		for resource in [preload("horizon.gd"),preload("terrain.gd"),preload("landmarks.gd"),preload("pines.gd")]:
 			var landscape:Node3D=resource.new()
 			world.add_child(landscape)
-			landscape.build(route,grain)
+			if trail and resource==preload("terrain.gd"):landscape.build(route,grain,trail)
+			else:landscape.build(route,grain)
 			if "mat" in landscape and landscape.mat is ShaderMaterial:
 				basin.add(landscape.mat)
 				landscape.mat.set_shader_parameter("valley",basin.valley)
 			if landscape.has_method("set_night"):horizon=landscape
 		route_props=preload("roadside.gd").new()
 		world.add_child(route_props)
-		route_props.build(route,grain,crafted)
-		wind=preload("wind.gd").new()
-		world.add_child(wind)
-		wind.build(route)
-		var plants := preload("flora.gd").new()
-		world.add_child(plants)
-		plants.build(route,route_props.tread)
+		if not trail:route_props.build(route,grain,crafted)
+		if not trail:
+			wind=preload("wind.gd").new()
+			world.add_child(wind)
+			wind.build(route)
+			var plants := preload("flora.gd").new()
+			world.add_child(plants)
+			plants.build(route,route_props.tread)
+	if trail:
+		# No gates, pickups, alternate lanes or simulation step in a visit.
+		for attachment in [rescue_fx,pickups,hud,music]:attachment.free()
+		world.add_child(head)
+		world.add_child(amber)
+		world.add_child(forecast)
+		forecast.build(self,grain)
+		_time_of_day()
+		return
 	for i in race.DRIVERS:
 		var car := preload("maple.gd").new()
 		world.add_child(car)
@@ -550,9 +578,13 @@ func _time_of_day()->void:
 	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
 	var snow:=.91 if state=="Snow" else .0
 	if regional:canyon.climate(snow,wet,night,state)
-	route_props._cork.set_shader_parameter("wet",wet)
-	route_props._cork.set_shader_parameter("snow",snow)
-	route_props._cork.set_shader_parameter("night",float(night))
+	if not trail:
+		route_props._cork.set_shader_parameter("wet",wet)
+		route_props._cork.set_shader_parameter("snow",snow)
+		route_props._cork.set_shader_parameter("night",float(night))
+	else:
+		head.light_energy=0.
+		amber.light_energy=0.
 	basin.relight(night,wet,snow)
 	if not night:
 		fill.light_energy*=.70

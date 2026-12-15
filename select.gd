@@ -26,6 +26,13 @@ const COLORS:=["419595","df733e","608489","45845e","779fd4","cb6856","d24d3b","4
 const PAGE:=Vector2(1280,720)
 const POST:=Vector2(409,352)
 const ANGLE:=-.014
+const WALK:=Rect2(582,125,159,47)
+const VISITS:=[0,3,2]
+const COVER:=["JOTR","OLYM","YOSE"]
+var _exploring:=false
+var _guided:=true
+var _trails:Array[Texture2D]=[]
+var _rt_held:=false
 const OVERVIEW:=Rect2(593,23,178,41)
 const LEFT:=Rect2(811,448,200,56)
 const RIGHT:=Rect2(1023,448,211,56)
@@ -181,6 +188,14 @@ func _badge(id:int)->Vector2:
 	return Vector2(977+37.7*id,546)
 
 func _at(p:Vector2)->String:
+	if _exploring:
+		for i in 3:
+			if _trail_box(i).has_point(p):return "trail"+str(i)
+		if Rect2(1081,42,134,48).has_point(p):return "walk"
+		if Rect2(65,584,250,63).has_point(p):return "guided"
+		if Rect2(325,584,250,63).has_point(p):return "manual"
+		if Rect2(904,584,313,63).has_point(p):return "depart"
+		return ""
 	if _help:return "guide"
 	if _powers:return "powerlist"
 	if _atlas:
@@ -188,6 +203,7 @@ func _at(p:Vector2)->String:
 			if _card(i).has_point(p):return "stop"+str(i)
 		if Rect2(1064,30,152,55).has_point(p) or not Rect2(30,22,1220,676).has_point(p):return "index"
 		return ""
+	if WALK.has_point(p):return "walk"
 	if OVERVIEW.has_point(p):return "index"
 	if RIVALS.has_point(p):return "rivals"
 	if HELP.has_point(p):return "guide"
@@ -211,7 +227,19 @@ func _at(p:Vector2)->String:
 	return ""
 
 func _activate(label:String)->void:
-	if label=="powerlist" or label.begins_with("token"):
+	if label=="walk":
+		_exploring=not _exploring
+		_focus=maxi(0,VISITS.find(_park))
+		_hover=""
+		if _trails.is_empty():
+			for place in COVER:_trails.append(_image("res://explore/"+place+".jpg"))
+	elif label=="depart":
+		_ready_to_race=false
+		get_tree().set_meta("explore",true)
+		get_tree().set_meta("guided",_guided)
+		chosen.emit(VISITS[_focus],_driver,_night,_weather,_items,false)
+		return
+	elif label=="powerlist" or label.begins_with("token"):
 		_powers=not _powers
 		_hover=""
 	elif label=="index":
@@ -229,6 +257,7 @@ func _activate(label:String)->void:
 		_help=not _help
 	elif label=="race" or label=="watch":
 		_ready_to_race=false
+		get_tree().set_meta("explore",false)
 		chosen.emit(_park,_driver,_night,_weather,_items,label=="watch")
 		return
 	elif label=="rivals":
@@ -269,7 +298,7 @@ func _input(event:InputEvent)->void:
 		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:
 				MOUSE_BUTTON_LEFT:label=_hover
-				MOUSE_BUTTON_RIGHT:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
+				MOUSE_BUTTON_RIGHT:label="walk" if _exploring else "guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
 				MOUSE_BUTTON_WHEEL_UP:label="prev" if _mouse.x<793. else "back"
 				MOUSE_BUTTON_WHEEL_DOWN:label="next" if _mouse.x<793. else "forward"
 	elif event is InputEventKey and event.pressed:
@@ -277,13 +306,15 @@ func _input(event:InputEvent)->void:
 		_hover=""
 		match event.keycode:
 			KEY_ESCAPE:
-				if _help:label="guide"
+				if _exploring:label="walk"
+				elif _help:label="guide"
 				elif _atlas:label="index"
 				elif _powers:label="powerlist"
 				elif not event.echo:
 					get_viewport().set_input_as_handled()
 					get_tree().quit()
 					return
+			KEY_E:label="walk"
 			KEY_Z:label="studio"
 			KEY_C:label="index"
 			KEY_P:label="powerlist"
@@ -299,6 +330,13 @@ func _input(event:InputEvent)->void:
 			KEY_ENTER,KEY_KP_ENTER:label="race"
 			KEY_TAB:label="watch"
 		if event.echo and label not in ["prev","next","back","forward"]:label=""
+	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT:
+		if event.axis_value<.20:_rt_held=false
+		if event.axis_value<.67 or _rt_held:return
+		_rt_held=true
+		_pad=true
+		_hover=""
+		label="walk"
 	elif event is InputEventJoypadButton and event.pressed:
 		_pad=true
 		_hover=""
@@ -316,10 +354,20 @@ func _input(event:InputEvent)->void:
 			JOY_BUTTON_LEFT_STICK:label="powerlist"
 			JOY_BUTTON_RIGHT_STICK:label="studio"
 			JOY_BUTTON_BACK:label="index"
-			JOY_BUTTON_B:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
+			JOY_BUTTON_B:label="walk" if _exploring else "guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
 	else:return
 	get_viewport().set_input_as_handled()
-	if _help:
+	if _exploring:
+		match label:
+			"walk":_activate("walk")
+			"prev","next":_focus=posmod(_focus+(-1 if label=="prev" else 1),3)
+			"back","forward","watch":_guided=not _guided
+			"guided","manual":_guided=label=="guided"
+			"race","depart":_activate("depart")
+			_:
+				if label.begins_with("trail"):_focus=int(label.substr(5))
+		queue_redraw()
+	elif _help:
 		if label in ["guide","race"]:_activate("guide")
 	elif _powers:
 		if label in ["powerlist","race"]:_activate("powerlist")
@@ -683,7 +731,7 @@ func _guide()->void:
 			_line(Vector2(x,y+11),Vector2(x+454,y+11),Color("d7c4a0"))
 	_ink("¹ Return from the starting grid, pause screen or finish.",165,586,17,TEAL)
 	_ink("R    Restart       M    Mute       H    HUD       Esc    Quit",165,616,16,INK)
-	_ink("P   /   L3     Item guide",661,586,17,TEAL)
+	_ink("E   /   RT     Explore          P   /   L3     Item guide",661,586,17,TEAL)
 	_ink("Q   /   B       Rival difficulty",661,616,16,INK)
 
 func _draw()->void:
@@ -697,7 +745,11 @@ func _draw()->void:
 	_ink("Rivals",1015,50,18,PAPER)
 	_ink(LEVELS[_level],1083,50,18,AMBER,true)
 	_cap("B" if _pad else "Q",1200,43,32.)
-	if _help:_guide()
+	_box(WALK,AMBER if _hover=="walk" else INK,24,PAPER,2)
+	_ink("Explore",601,156,23,INK if _hover=="walk" else PAPER,true)
+	_cap("RT" if _pad else "E",711,148,33)
+	if _exploring:_trail_guide()
+	elif _help:_guide()
 	elif _powers:_power_guide()
 	elif _atlas:_index()
 	else:_tip()
@@ -780,3 +832,44 @@ func _power_guide()->void:
 		draw_texture_rect(Badges.texture(i),Rect2(282,y-25,50,50),false)
 		_ink(POWER[i],354,y+7,23,INK,true)
 		_ink(WHAT[i],548,y+6,18,TEAL,false,0,447.)
+
+func _trail_box(i:int)->Rect2:
+	return Rect2(65+i*392,158,367,376)
+
+func _trail_guide()->void:
+	# All three photographs are rendered from the actual trail cameras.
+	draw_rect(Rect2(_convert(Vector2.ZERO),size/_zoom()),Color("092732f9"))
+	_ink("Explore",62,95,60,PAPER,true)
+	_ink("Choose a trail",296,91,26,MINT)
+	_ink("Follow a mapped hiking loop at your pace. Stop anywhere, look around and take a postcard home.",66,132,21,PAPER)
+	_box(Rect2(1081,42,134,48),PINE,24,AMBER if _hover=="walk" else MINT,1)
+	_ink("Back",1103,73,19,PAPER)
+	_cap("B" if _pad else "Esc",1181,66,41)
+	for i in 3:
+		var stop:Dictionary=Trip.STOPS[VISITS[i]]
+		var b:=_trail_box(i)
+		var focus:=_focus==i
+		var hot:=_hover=="trail"+str(i)
+		var x:=b.position.x
+		_box(b,AMBER if focus else PAPER,10,AMBER if focus or hot else MINT,3)
+		if _trails[i]:_photo(_trails[i],Rect2(x+8,166,351,237))
+		_box(Rect2(x+20,180,134,29),INK,15)
+		_ink(["1.37","1.11","1.23"][i]+" km loop",x+87,201,16,PAPER,false,1)
+		_ink(stop.state.to_upper(),x+22,433,15,PINE)
+		_ink(stop.park,x+20,475,39,INK,true)
+		_ink(stop.trail,x+22,510,21,PINE)
+		if focus:
+			_round(Vector2(x+330,456),19,INK)
+			draw_polyline(PackedVector2Array([Vector2(x+321,455),Vector2(x+328,462),Vector2(x+340,449)]),PAPER,4.,true)
+	_ink("Mapped portions only   /   Terrain from USGS elevation data   /   Scenery reconstructed for the game",66,565,17,MINT)
+	for i in 2:
+		var selected:=_guided==(i==0)
+		var x:=65.+i*260.
+		var hot:=_hover==("guided" if i==0 else "manual")
+		_box(Rect2(x,584,250,63),PAPER if selected else PINE,10,AMBER if hot else PAPER if selected else MINT,2)
+		_ink("Guided visit" if i==0 else "On your own",x+125,624,24,INK if selected else PAPER,true,1)
+	_ink("Pause at five views along the trail." if _guided else "Move forward and back along the trail.",65,680,19,PAPER)
+	_ink("←  →   Trail      ↑  ↓   Mode",740,623,18,MINT,false,1)
+	_box(Rect2(904,584,313,63),Color("ffd46b") if _hover=="depart" else AMBER,10)
+	_cap("A" if _pad else "Enter",955,615,53)
+	_ink("Start exploring",1003,625,27,INK,true)
