@@ -61,6 +61,12 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 | Recenter | R or middle click | R3 |
 | Chase or driver’s view in the kart | Z | Hold R3 |
 | Step out or get back in | V | L3 |
+| Park and open the free camera | Tab | Hold X |
+| Fly, rise or descend | W A S D, E or Q | Left stick, RB or LB |
+| Look and zoom while flying | Drag or arrows, wheel | Right stick, D-pad up or down |
+| Pin the ground under the reticle | Space in free camera | Y in free camera |
+| Drive or walk at that spot | Enter in free camera | A in free camera |
+| Return to the parked position | Tab or Esc | B |
 | Map | M or click the minimap | Start |
 | Return to the nearest safe part of the loop | T | Start, R3 |
 | Return to the previous spot after a jump | U | Start, L3 |
@@ -69,7 +75,9 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 | Look closer at a nearby stop, take over at a view | Enter | A while stopped |
 | Change light or simulated weather | N / F | D-pad left / right |
 | Postcard, hide or show the overlay | P, H | X for postcard |
-| Return to desk | Esc or B, Backspace from map | B in a visit, Back anywhere |
+| Return to desk | Esc or B, Backspace from map | B from the ground, Back from the map |
+
+**Free camera** lets you scout beyond a blind turn or above the trees. Hold Shift or RT for a faster flight. Aim the center ring at the ground. A gold dot indicates a safe landing at the target or within 4.32 m. The distance displayed is from your parked position. Pin the point and go back to reach it yourself, or choose **Drive here** or **Walk here** to travel. A flight alone never overwrites your return point. Release movement controls after landing to set off again. P or a tap of X saves a local postcard, including aerial views.
 
 **Three drives to try.** Start in Joshua Tree and bear right immediately to take the approach out of Hidden Valley. The day-use roads lead to Park Boulevard. In Olympic, cross the timber bridge on the Hall of Mosses approach, or visit Spruce Nature Trail by the river. In Yosemite, follow Sentinel Drive onto the bridge, stop and look east across the Merced. Use the names on the map to start closer to any of these places.
 

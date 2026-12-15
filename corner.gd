@@ -517,7 +517,7 @@ func _build() -> void:
 		for resource in [preload("horizon.gd"),preload("terrain.gd"),preload("landmarks.gd"),preload("pines.gd")]:
 			var landscape:Node3D=resource.new()
 			world.add_child(landscape)
-			if trail and resource!=preload("horizon.gd"):landscape.build(route,grain,trail)
+			if trail:landscape.build(route,grain,trail)
 			else:landscape.build(route,grain)
 			if "mat" in landscape and landscape.mat is ShaderMaterial:
 				basin.add(landscape.mat)
@@ -608,6 +608,11 @@ func _time_of_day()->void:
 	if bryce and not night:e.sky.sky_material.set_shader_parameter("sun_vector",daylight.global_basis.z)
 	skyart.set_shader_parameter("sun_vector",daylight.global_basis.z)
 	forecast.refresh()
+	if trail and trail.desert:
+		var tint:=e.fog_light_color.srgb_to_linear()
+		var fog:=Vector4(tint.r,tint.g,tint.b,e.fog_density)
+		trail.desert.set_shader_parameter("basin_air",fog)
+		horizon.material.set_shader_parameter("basin_air",fog)
 	var state:=Weather.mode(code,weather)
 	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
 	var snow:=.91 if state=="Snow" else .0

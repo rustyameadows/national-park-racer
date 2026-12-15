@@ -219,6 +219,23 @@ func safe(p:Vector2,r:=.4)->bool:
 	var h:=height(p)
 	return h>OUTSIDE and normal(p,.7).y>.79 and support(p)>.735 and contact(p,r,h+.12).is_equal_approx(p)
 
+# A map jump and an aerial landing obey the same placement rules.
+# Search only within a few metres, without moving any marker.
+func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
+	if not bounds.has_point(p) or field.deep(p):return Vector2.INF
+	for ring in 7:
+		for i in maxi(1,ring*8):
+			var q:=p+Vector2.RIGHT.rotated(i*TAU/maxi(1,ring*8))*(ring*.72)
+			if not safe(q,radius):continue
+			if aerial:
+				# From above a clear patch can be a steep face. Require a
+				# level footprint at the wheelbase as well as the axle.
+				var minimum:=.928 if radius>.4 else .864
+				if support(q)<minimum or normal(q,.76).y<minimum:continue
+				if normal(q,.23).y<minimum-.031:continue
+			return q
+	return Vector2.INF
+
 # Avoid sweeping through the ground when orbiting on the uphill side.
 func clear_arm(eye:Vector3,dir:Vector3,distance:float,obstacles:=true)->float:
 	var d:=.15

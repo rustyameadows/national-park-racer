@@ -227,7 +227,15 @@ func _move(step:Vector2)->Vector2:
 	var limit:=.82 if kart else 1.14
 	var ray:=step.normalized()
 	var dy:=ground.height(pos+ray*span)-h
-	if absf(dy)>limit*span:
+	var dangerous:=absf(dy)>limit*span
+	if dangerous and absf(dy)<(limit+.24)*span:
+		# A rise can exceed the nose limit in both directions at a lip.
+		# Allow a retreat over ground that can support the axle. The slope,
+		# water, step and footprint tests below still apply at each tick.
+		var before:=ground.support(pos)
+		if before<.866 and ground.support(pos+ray*span)>=minf(.729,before-.003):
+			dangerous=false
+	if dangerous:
 		var n:=ground.normal(pos+ray*span*.48,span*.42)
 		var outward:=Vector2(n.x,n.z).normalized()
 		if not outward.is_zero_approx():
@@ -254,7 +262,7 @@ func _move(step:Vector2)->Vector2:
 		_obstacle("Water’s edge")
 	for j in 3:
 		var next:=ground.contact(target,r,minf(h,ground.height(target))+.144)
-		if next.is_equal_approx(target):break
+		if next.distance_squared_to(target)<1.e-8:break
 		target=next
 		_obstacle("Obstacle")
 	# Repeated contacts at a concave corner should stop the kart instead
@@ -263,8 +271,14 @@ func _move(step:Vector2)->Vector2:
 	var actual:=target-pos
 	if actual.length_squared()>.0000001:
 		var near_h:=ground.height(target)
-		if absf(near_h-h)>.33:return Vector2.ZERO
-		if ground.contact(target,r-.015,near_h+.15).distance_squared_to(target)>.001:
+		if absf(near_h-h)>.33:
+			_obstacle("Steep ground")
+			return Vector2.ZERO
+		# Use the same clearance here and in the sweep. A boulder flush
+		# with the uphill surface can reach above a wheel on the downhill
+		# side. Never enter it, but allow an existing overlap to unwind.
+		var overlap:=ground.contact(target,r,near_h+.144).distance_squared_to(target)
+		if overlap>.0001 and overlap>=ground.contact(pos,r,h+.144).distance_squared_to(pos):
 			_obstacle("Obstacle")
 			return Vector2.ZERO
 		if ground.field.deep(target):return Vector2.ZERO

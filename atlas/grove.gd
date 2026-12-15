@@ -12,7 +12,17 @@ var material:=ShaderMaterial.new()
 var shade:=ShaderMaterial.new()
 var batch_count:=0
 var tree_count:=0
+var upper_view:=false
 var triangle_count:=0
+
+# Dense ground-level forest conceals the far crowns. A sightline above
+# the canopy needs the stands all the way across the river. Only the
+# visual batches change, never collision, species or the shadow proxies.
+func above_trees(raised:bool)->void:
+	if upper_view==raised:return
+	upper_view=raised
+	for p:MultiMeshInstance3D in get_children():
+		p.visibility_range_end=1840. if raised else float(p.get_meta("ground_limit",433.))
 
 func cover(snow:float,wet:float)->void:
 	material.set_shader_parameter("snow",clampf(snow,0.,1.))
@@ -177,6 +187,7 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		if trail and damp:
 			trees.visibility_range_end=433. if key.z>=100 else 635.
 			trees.visibility_range_end_margin=33.
+			trees.set_meta("ground_limit",trees.visibility_range_end)
 			if key.z>=100 or model<30:
 				var cast:=MultiMeshInstance3D.new()
 				cast.material_override=shade

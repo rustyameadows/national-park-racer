@@ -16,6 +16,7 @@ var _dense_indices:={}
 var image:ImageTexture
 const Ground=preload("ground.gd")
 var ground:Ground
+var desert:ShaderMaterial
 
 func _init(id:String,r:RefCounted)->void:
 	route=r

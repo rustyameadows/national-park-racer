@@ -17,6 +17,9 @@ const PREV:=Rect2(922,617,62,57)
 const NEXT:=Rect2(1186,617,62,57)
 const ACTION:=Rect2(993,617,184,57)
 const CLOSE:=Rect2(1090,44,136,43)
+const SKY:=Rect2(832,643,174,44)
+const PIN_HERE:=Rect2(896,643,138,44)
+const LAND:=Rect2(1044,643,211,44)
 const MODE:=Rect2(1015,643,113,44)
 const AUTO:=Rect2(1137,643,118,44)
 const MINI:=Rect2(28,540,148,148)
@@ -279,6 +282,11 @@ func hit(p:Vector2)->int:
 	if BACK.has_point(p):return KEY_ESCAPE
 	if v.roaming:
 		if MINI.has_point(p):return KEY_M
+		if v.survey:
+			if PIN_HERE.has_point(p):return KEY_SPACE
+			if LAND.has_point(p):return KEY_ENTER
+			return 0
+		if SKY.has_point(p):return KEY_TAB
 		if MODE.has_point(p):return KEY_V
 		if AUTO.has_point(p):return KEY_G
 		return 0
@@ -339,14 +347,18 @@ func _draw()->void:
 	draw_colored_polygon(PackedVector2Array([centre-n*10.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),CREAM)
 	words(v.park.park.to_upper(),84,55,16,GOLD)
 	var place:String=v.park.trail
-	if v.roaming and v.nearby.z>14.:
+	if v.survey:place="Free camera"
+	elif v.roaming and v.nearby.z>14.:
 		var label:String=v.trail.ground.field.label_at(v.here(),38.)
 		if label.is_empty():label=v.rover.street
 		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
 	words(place,450,56,20,CREAM,true,2,225.)
 	button(MAP,"Map","Start" if pad else "M")
 	button(SNAP,"Postcard","X" if pad else "P")
-	button(BACK,"Desk","B" if pad else "Esc")
+	button(BACK,"Back" if v.survey else "Desk","B" if pad else "Esc")
+	if v.survey:
+		_from_above(pad)
+		return
 	if v.roaming:
 		_free(pad)
 		return
@@ -456,11 +468,21 @@ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 				draw_circle(spot,3.,INK,true,-1.,true)
 			_dot(pins[i] if big else spot,i,big,big and (i==v.index or i==_which(pointer)))
 	var here:Vector2=start+v.here()*scale_px
+	if v.survey:
+		if panel.grow(-7.).has_point(here):
+			draw_circle(here,6.,INK)
+			draw_circle(here,4.,CREAM)
+		here=start+v.survey.point*scale_px
+		if v.survey.target.is_finite():
+			var to:Vector2=start+v.survey.target*scale_px
+			if panel.grow(-5.).has_point(to):
+				draw_line(here,to,NIGHT,1.6,true)
+				draw_circle(to,4.,GOLD,true,-1.,true)
 	if v.pin.is_finite():
 		var mark:Vector2=start+v.pin*scale_px
 		if panel.grow(-4.).has_point(mark):_flag(mark,1. if big else .68)
 		elif not big:
-			var dir:Vector2=(v.pin-v.here()).normalized()
+			var dir:Vector2=(v.pin-(v.survey.point if v.survey else v.here())).normalized()
 			var spot:Vector2=here
 			for k in 56:
 				if not panel.grow(-8.).has_point(spot+dir*3.):break
@@ -469,12 +491,48 @@ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 			draw_circle(spot,4.,GOLD)
 	if panel.has_point(here):
 		var angle:float=Rover.angle(Rover.flat(-v.camera.basis.z))
-		var h:float=v.rover.heading if v.roaming else angle
+		var h:float=v.rover.heading if v.roaming and not v.survey else angle
 		var length:=14. if big else 9.
 		draw_arc(here,length*1.54,angle-2.13,angle-1.01,12,Color("0c6465cb"),3.,true)
 		draw_circle(here,length*1.24,CREAM,true,-1.,true)
 		draw_circle(here,length*1.11,INK,true,-1.,true)
 		_arrow(here,h,length,GOLD)
+
+func _from_above(pad:bool)->void:
+	var eye:Vector2=v.survey.point
+	var span:=Vector2.ONE*clampf(130.+v.survey.altitude*4.,165.,650.)
+	var corner:Vector2=(eye-span*.5).clamp(bounds.position,bounds.end-span)
+	box(MINI.grow(5.),NIGHT,8)
+	_map_at(MINI,Rect2(corner,span),false)
+	box(Rect2(33,545,23,23),NIGHT,12)
+	words("N",44.5,561,13,CREAM,false,1)
+	box(Rect2(28,495,150,36),NIGHT,11)
+	words("%d m up"%roundi(v.survey.altitude),103,519,16,CREAM,true,1)
+	var ready:bool=v.survey.landing.is_finite()
+	var has_hit:bool=v.survey.target.is_finite()
+	var c:=PAGE*.5
+	draw_circle(c,10.,NIGHT,false,4.,true)
+	draw_circle(c,10.,CREAM if has_hit else Color("fff2d398"),false,1.65,true)
+	draw_circle(c,3.,GOLD if ready else NIGHT,true,-1.,true)
+	var hint:="L   Fly      R   Look      LB / RB   Down / up      RT   Faster      B   Back"
+	if not pad:hint="W A S D   Fly      Q / E   Down / up     Shift   Faster      Drag to look      Tab   Back"
+	box(Rect2(215,644,660,43),NIGHT,12)
+	words(hint,544,671,16,CREAM,false,1,626.)
+	button(PIN_HERE,"Pin","Y" if pad else "Space")
+	button(LAND,"Drive here" if v.has_kart else "Walk here","A" if pad else "Enter",ready)
+	var label:="Aim at the ground"
+	if has_hit:
+		var title:String=v.trail.ground.field.label_at(v.survey.target,38.)
+		if title.is_empty():title="Open ground" if ready else "No landing here"
+		if not ready:title="No landing here"
+		elif v.survey.target.distance_to(v.survey.landing)>.3:title="Near "+title if title!="Open ground" else "Nearby clearing"
+		label="%s   ·   %d m away"%[title,roundi(v.survey.target.distance_to(v.here()))]
+	box(Rect2(908,593,347,41),NIGHT,12)
+	words(label,1081,619,18,GOLD if ready else CREAM,true,1,314.)
+	if v.time_left>0.:
+		draw_string_hint(v.notice,Vector2(640,107),minf(840.,68.+v.notice.length()*9.6))
+	elif v.trail.ground.gap(eye)<23.:
+		draw_string_hint("Edge of the mapped area",Vector2(640,107),282.)
 
 func _free(pad:bool)->void:
 	var p:Vector2=v.here()
@@ -487,6 +545,7 @@ func _free(pad:bool)->void:
 	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
 	box(Rect2(28,495,151,36),NIGHT,11)
 	words(trail,103,519,16,CREAM,true,1)
+	button(SKY,"Free cam","Hold X" if pad else "Tab")
 	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
 	button(AUTO,"Guide","Y" if pad else "G")
 	var line:="On foot"

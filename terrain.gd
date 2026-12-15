@@ -5,6 +5,11 @@ var index_cache:Dictionary={}
 var mat:=ShaderMaterial.new()
 func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	mat.shader=preload("terrain.gdshader")
+	if trail:
+		var local:=Shader.new()
+		local.code="#define BASIN_VISIT\n"+mat.shader.code
+		mat.shader=local
+		trail.desert=mat
 	mat.set_shader_parameter("grain",grain)
 	mat.set_shader_parameter("units_per_meter",route.scale_m)
 	if trail:trail.paint(mat)

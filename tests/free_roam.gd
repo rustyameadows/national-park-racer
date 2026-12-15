@@ -285,6 +285,149 @@ func navigation()->void:
 		v.relocate(118.3)
 		check(g.safe(v.here()) and v.nearby.z<.1 and v.here().distance_to(Rover.flat(v.trail.at(118.3))/g.scale_m)<3.,"safe recovery near ledge")
 
+func flight()->void:
+	var ui:=v.ui
+	var p:=v.here()
+	var facing:=v.rover.heading
+	var saved:=v.previous.duplicate(true)
+	var gauge:=v.rover.odometer
+	var origin:=v.camera.position
+	var fog:=v.camera.environment.fog_density
+	var haze:=v.camera.environment.volumetric_fog_density
+	click(ui.SKY.get_center())
+	click(ui.SKY.get_center(),MOUSE_BUTTON_LEFT,false)
+	check(v.survey!=null and v.rover.speed==.0,"click to park and fly")
+	if not v.survey:return
+	step(123)
+	var sky:=v.survey
+	check(sky.altitude>14. and v.camera.position.y>origin.y+14.,"rises above park")
+	var aim:=Vector2(568,329)
+	click(aim)
+	drag(aim+Vector2(232,147),Vector2(232,147))
+	click(aim,MOUSE_BUTTON_LEFT,false)
+	click(aim,MOUSE_BUTTON_WHEEL_UP)
+	step(32)
+	check(absf(angle_difference(facing,sky.yaw))>.57 and sky.pitch<-.96 and sky.zoom>1.1,"fly look pitch and zoom")
+	var start:=sky.point
+	var y:=sky.level
+	for j in 120:
+		v.advance(H,1.,true,.26,false,1.)
+		v.view(H)
+	check(sky.point.distance_to(start)>80. and sky.level>y+30.,"fly over ground and gain altitude")
+	if code=="OLYM":
+		check(v.camera.environment.fog_density<fog and v.host.canyon.grove.upper_view,"extend above the ground mist")
+	check(v.here()==p and v.rover.heading==facing and v.rover.odometer==gauge,"driver remains parked")
+	key(v,KEY_R)
+	step(50)
+	check(absf(angle_difference(sky.yaw,facing))<.001 and absf(sky.zoom-1.)<.001,"reset aerial camera")
+	for j in 525:
+		v.advance(.066,1.,true,.2,false,1. if j<55 else -1.)
+		if j%9==0:v.view(.066)
+		check(g.gap(sky.point)>1. and sky.altitude>=1.419 and sky.altitude<126.01,"camera altitude and world limits")
+	check(g.gap(sky.point)<1.3,"can fly up to map limits")
+	button(JOY_BUTTON_B)
+	check(not v.survey and not v.returning and v.here()==p and v.previous==saved,"cancel flight preserves driver and bookmark")
+	check(v.camera.environment.fog_density==fog and v.camera.environment.volumetric_fog_density==haze,"restore ground atmosphere")
+	key(v,KEY_TAB)
+	step(122)
+	# Point straight down on a verified path. The camera moves, the
+	# parked driver does not, until an explicit action.
+	sky=v.survey
+	var target:=Vector2.INF
+	for q:Vector2 in g.field.labels.values():
+		if g.landing(q,.42,true)==q and q.distance_to(p)>20.:
+			target=q
+			break
+	check(target.is_finite(),"an open landing on a real side route")
+	if not target.is_finite():return
+	sky.point=target
+	sky.level=g.height(target)+34.
+	sky.lift=.0
+	sky.climb=.0
+	sky.elevation=-1.56
+	step(42)
+	check(sky.target.distance_to(target)<.44 and sky.landing.is_finite(),"terrain ray hits intended side route")
+	var before:=sky.landing
+	button(JOY_BUTTON_Y)
+	check(v.pin.distance_to(target)<.45 and v.here()==p,"pin from above without moving")
+	button(JOY_BUTTON_A)
+	check(not v.survey and v.here().distance_to(before)<.01 and g.safe(v.here()),"deliberate landing on open ground")
+	check(v.camera.environment.fog_density==fog and v.camera.environment.volumetric_fog_density==haze,"landing restores atmosphere")
+	if code=="OLYM":check(not v.host.canyon.grove.upper_view,"landing restores ground tree distance")
+	key(v,KEY_U)
+	check(v.here().distance_to(p)<.01 and v.rover.heading==facing,"undo aerial landing")
+	key(v,KEY_V)
+	key(v,KEY_TAB)
+	check(v.survey!=null and not v.has_kart,"fly on foot")
+	key(v,KEY_M)
+	check(v.mode_map and not v.survey,"map from free camera")
+	key(v,KEY_M)
+	key(v,KEY_V)
+	check(v.roaming and v.has_kart and v.here().distance_to(p)<.01,"walk fly and return to kart")
+	if code!="JOTR":
+		for i in range(0,g.field.shoreline.size(),61):
+			if g.field.shoreline[i]<250:continue
+			var lake:=Vector2(i%g.field.extent,i/g.field.extent)+g.bounds.position+Vector2(.5,.5)
+			if g.gap(lake)<4. or not g.field.deep(lake):continue
+			key(v,KEY_TAB)
+			sky=v.survey
+			sky.point=lake
+			sky.level=g.height(lake)+3.
+			sky.lift=.0
+			sky.elevation=-1.56
+			step(26)
+			if not sky.target.is_finite() or not g.field.deep(sky.target):
+				key(v,KEY_TAB)
+				continue
+			key(v,KEY_ENTER)
+			check(v.survey!=null and not sky.landing.is_finite() and v.here().distance_to(p)<.01,"water refuses landing without ejecting camera")
+			key(v,KEY_TAB)
+			break
+
+func retreat()->void:
+	# Regressions from full-speed runs into abrupt changes in the USGS
+	# slope and the uphill face of an embedded rock. The first component
+	# is easting, the second southing, the third the approach bearing.
+	var rims:={
+		"JOTR":[Vector3(977.5365,-281.4786,.38731453),Vector3(169.9409,-81.93597,.65566122),
+			Vector3(628.3545,-364.2644,-2.21995306)],
+		"OLYM":[Vector3(-462.0789,-174.6864,-.97088844),Vector3(332.295,-791.774,-.39849058),
+			Vector3(-96.22272,-453.1454,2.9084695)],
+		"YOSE":[Vector3(-712.1937,-303.5657,-.68542538)]
+	}
+	var r:=Rover.new(g)
+	for rim:Vector3 in rims[code]:
+		var p:=Vector2(rim.x,rim.y)
+		r.place(p,rim.z,true)
+		var clear:=true
+		var last:=g.contact(p,.368,g.height(p)+.144).distance_to(p)
+		for j in 54:
+			r.advance(1./30.,Vector2.UP,true,false,rim.z)
+			# g.safe also requires flat ground for a parked spawn. A
+			# moving kart must be clear of solids and above the water.
+			if g.field.deep(r.pos) or g.gap(r.pos)<.41:clear=false
+			var overlap:=g.contact(r.pos,.368,g.height(r.pos)+.144).distance_to(r.pos)
+			if overlap>.01 and overlap>=last:clear=false
+			last=overlap
+		check(r.pos.distance_to(p)>3. and clear and last<.01,"reverse clear of a lip at "+str(p))
+	# In a tight corner straight reverse can legitimately hit a second
+	# obstacle. Check that turning under power still offers an exit.
+	var tight:={
+		"JOTR":[Vector3(-311.692,-229.0422,-1.00115759),Vector3(198.0636,573.1933,-2.28109489)],
+		"OLYM":[Vector3(-628.3865,-753.5048,1.19333026),Vector3(-828.8229,576.6842,3.06226468)],
+		"YOSE":[Vector3(-671.9225,-984.2435,2.19304566)]
+	}
+	for rim:Vector3 in tight[code]:
+		var p:=Vector2(rim.x,rim.y)
+		var best:=.0
+		for turn in [-1.,1.]:
+			for drive_ in [-1.,1.]:
+				r.place(p,rim.z,true)
+				for j in 120:
+					r.advance(1./30.,Vector2(turn if j<45 else .0,drive_),true,false,r.heading)
+					best=maxf(best,r.pos.distance_to(p))
+		check(best>2.,"steer clear of a corner at "+str(p))
+
 func limits()->void:
 	var r:=Rover.new(g)
 	var ok:=false
@@ -348,6 +491,8 @@ func run():
 		drive()
 		cameras()
 		navigation()
+		flight()
+		retreat()
 		limits()
 		check(g.missing==0,"no missing tiles during drive or orbit")
 		key(v,KEY_ESCAPE)

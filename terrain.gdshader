@@ -8,6 +8,7 @@ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float units_per_meter = 1.62;
 
 #include "res://explore/jotr_stone.gdshaderinc"
+#include "res://explore/desert_air.gdshaderinc"
 
 varying vec3 site_m;
 
@@ -125,7 +126,28 @@ void fragment() {
 	ALBEDO=base*mix(vec3(1.),violet,pocket*.87)*(.7+.30*sun_bleach);
 	vec4 skyfield=basin_sample(site_m.xz*units_per_meter);
 	ALBEDO*=.44+.56*skyfield.a;
-	ALBEDO*=valley_light(p,carved,length(VERTEX),basin_color.a);
+	vec3 valley_tint=valley_light(p,carved,length(VERTEX),basin_color.a);
+	if (jotr_explore) {
+		// Outside the original lighting bake, clamping to the nearest
+		// texel would streak a dark stripe across the whole desert.
+		float central=1.-smoothstep(525.,596.,max(abs(p.x),abs(p.z)));
+		valley_tint=mix(vec3(.92,.898,.907),valley_tint,central);
+#ifdef BASIN_VISIT
+		// Writing FOG replaces the engine fog on the entire material.
+		// Blend premultiplied air through the seam, preserving the active
+		// weather over the local survey and leaving the race shader alone.
+		float veil=1.-exp(-basin_air.w*length(VERTEX));
+		float border=smoothstep(965.,1186.,field_limit(p.xz));
+		vec3 sheet=basin_air.rgb*veil;
+		if (border>0.) {
+			float moon=1.-smoothstep(.0,.18,basin_color.a);
+			sheet=mix(sheet,open_basin(p,length(VERTEX)/units_per_meter,moon,grain),border);
+		}
+		float alpha=mix(veil,1.,border);
+		FOG=vec4(sheet/max(.00001,alpha),alpha);
+#endif
+	}
+	ALBEDO*=valley_tint;
 	EMISSION=ALBEDO*basin_fill(skyfield,carved);
 	SPECULAR=.13;
 	ROUGHNESS=.924+.065*grit;

@@ -11,6 +11,8 @@ uniform float units_per_meter = 1.62;
 uniform float night : hint_range(0.,1.) = 0.;
 uniform vec3 low_air : source_color = vec3(.6431,.5059,.6784);
 uniform float density = .00057;
+uniform bool visitor=false;
+#include "res://explore/desert_air.gdshaderinc"
 varying vec3 site_m;
 void vertex() {
 	site_m=VERTEX/units_per_meter;
@@ -57,6 +59,10 @@ void fragment() {
 	float twilight=smoothstep(0.,1.,night);
 	vec3 dusk=pow(max(sunset,vec3(.001)),vec3(1.18,1.17,.93))*vec3(.39,.43,.72);
 	ALBEDO=mix(mix(sunset,dusk,smoothstep(.0,.68,night)),dark,twilight);
+	if (visitor && field_limit(site_m.xz)<2060.) {
+		float ridge_line=smoothstep(1216.,2060.,field_limit(site_m.xz));
+		ALBEDO=mix(open_basin(site_m,meters,twilight,grain),ALBEDO,ridge_line);
+	}
 }
 """
 
@@ -66,12 +72,13 @@ func set_night(t:float) -> void:
 	material.set_shader_parameter("night",clampf(t,0.,1.))
 
 
-func build(route:RefCounted,grain:ImageTexture) -> void:
+func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null) -> void:
 	var shader:=Shader.new()
 	shader.code=PAINT
 	material=ShaderMaterial.new()
 	material.shader=shader
 	material.set_shader_parameter("grain",grain)
+	material.set_shader_parameter("visitor",trail!=null)
 	material.set_shader_parameter("units_per_meter",route.scale_m)
 	var file:=FileAccess.open("res://horizon.dat",FileAccess.READ)
 	while file.get_position()<file.get_length():
