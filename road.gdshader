@@ -194,6 +194,42 @@ void fragment(){
 		if(puddle>.005 && near_grit>.001)wake=tire_wake(site.xz)*near_grit;
 		stone*=1.-wet*.22-puddle*.32;
 	}
+
+	// G holds wash, B indicates an exposed edge, A is built-up ground.
+	// This data comes from the same section record as tire contact.
+	float shore=(1.-COLOR.g)*step(.99,COLOR.r);
+	float hazard=(1.-COLOR.b)*step(.99,COLOR.r);
+	float swell=(1.-COLOR.a)*smoothstep(3.54,5.36,border_d);
+	stone=mix(stone,stone*(.805+.56*gravel)+vec3(.085,.063,.03),swell);
+	stone=mix(stone,vec3(.81,.89,1.)*(.85+.23*chips),swell*snow);
+	// Darkened toe where the drifting snow or gravel first catches a tire.
+	stone*=1.-.26*(1.-COLOR.a)*(1.-smoothstep(.0,.54,abs(border_d-4.16)));
+	if(shore>.001){
+		float ebb=.09*sin(q.y*2.51-clock*2.03)+.15*(dust-.5)+.26*(coarse-.49);
+		float edge_dist=abs(q.x)-mix(3.19,4.,hazard)+ebb;
+		float water=shore*smoothstep(-.21,.28,edge_dist);
+		if(water>.005 && near_grit>.001)wake=tire_wake(site.xz)*near_grit;
+		float wave=texture(pattern,vec2(q.x*.44-clock*.054,q.y*.083+clock*.047)).r;
+		float foam=(1.-smoothstep(.03,.15,abs(edge_dist+.23*wave-.19)))*shore;
+		float rainlet=sin(17.8*edge_dist+wave*9.+clock*2.);
+		vec3 stream=mix(vec3(.078,.355,.385),vec3(.02,.184,.24),smoothstep(.0,2.,edge_dist));
+		stream*=.83+.33*wave+.077*rainlet;
+		stream=mix(stream,vec3(.53,.935,.96),smoothstep(.69,.95,wave)*.69);
+		stream=mix(stream,vec3(.48,.765,.84),wake*(.26+.52*wave));
+		stone=mix(stone,stream,water*(.55+.26*hazard+.16*wave));
+		stone=mix(stone,vec3(.71,.953,.98),foam*(.42+.39*wave));
+		puddle=max(puddle,water);
+	}
+	// Flush hazard stripes deliberately remain visible in snow or fog.
+	// A wave board without these bars indicates a fully drivable ford.
+	if(hazard>.001){
+		float margin=abs(q.x)-5.296;
+		float band=(1.-smoothstep(.163,.195,abs(margin)))*hazard;
+		float marks=smoothstep(-.17,.17,sin((q.y+margin*.84)*3.64));
+		vec3 signal=mix(vec3(1.,.391,.038),vec3(.038,.71,.85),shore);
+		stone=mix(stone,mix(signal,vec3(.068,.041,.029),marks),band*(.84+.14*lum));
+		puddle*=1.-band;
+	}
 	// Screen-space edge widths keep the chalk and checks readable at speed.
 	vec2 width=clamp(fwidth(q)*.5,vec2(.001),vec2(.22));
 	float edge=clamp(max(width.x,width.y),.006,.15);

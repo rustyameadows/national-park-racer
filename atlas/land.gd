@@ -4,6 +4,10 @@ var skyline:ShaderMaterial
 const Basin=preload("relief.gd")
 const Regions=preload("regions.gd")
 func build(route:RefCounted,grain:ImageTexture)->void:
+	var shelf:=preload("res://verges.gd").new(route)
+	shelf.survey(route)
+	route.edge_data=shelf.trim(route.edge_data,3)
+	route.tree_data=shelf.trim(route.tree_data,4)
 	var id:String=route.code
 	var config:Array=Regions.PAINT[id]
 	surface.shader=preload("land.gdshader")
@@ -34,6 +38,7 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	while file.get_available_bytes()>0:
 		var step:=file.get_32()
 		data[Mesh.ARRAY_VERTEX]=file.get_data(14700)[1].to_vector3_array()
+		shelf.recess(data[Mesh.ARRAY_VERTEX])
 		data[Mesh.ARRAY_NORMAL]=file.get_data(14700)[1].to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_data(19600)[1].to_color_array()
 		var mesh:=ArrayMesh.new()

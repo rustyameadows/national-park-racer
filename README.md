@@ -14,6 +14,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Inspect driver and kart | Z or click Studio |
 | Course index / item guide / controls | C / P / F1 |
 | Toggle night / cycle weather / toggle items | N / F / I |
+| Cycle rivals between Friendly, Rally and Expert | Q or click Rivals, B on gamepad |
 | Drive / watch | Enter / Tab |
 
 **Model Studio** has eight views. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, grille and rear badge. Try **7** for the eyes and fitted goggles or **8** to see the tread wrap around the tire shoulder. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
@@ -30,17 +31,37 @@ The desk also accepts mouse input. Escape closes an open panel or exits from the
 | Give control to or take over from automatic driving | Tab | Y |
 | Pause / resume | P | Start |
 | Return to desk | B while paused or after finishing | Back |
-| Switch items during pause | I | |
-| Restart / drive again after finishing | R / Enter | |
+| Switch items during pause | I | X |
+| Toggle rumble | U | Press left stick during pause |
+| Restart / drive again after finishing | R / Enter | Press right stick during pause / A at finish |
 | Cycle conditions / toggle night | F / N | |
 | Lower camera / automatic scenic cuts | V / C | |
 | Mute / hide HUD / quit | M / H / Esc | |
 
 ## Racing lines and contact
 
-The assisted controller follows the road heading and sets a corner speed ceiling. You pick the line, brake and time your moves. The surface under each tire sets the suspension height. The chassis rolls under load, rear tires slide on loose shoulders, and spray, ruts and dirt stop when the wheels leave the road. Contacts use oriented footprints, a height check and impulses. A rear tap gives the leading kart a shove. Side contact changes both racers’ lines. Rain and snow reduce grip. The long jump follows a designed arc.
+**First laps.** The default Rally field includes two cautious rivals and one expert among the regulars. Choose Friendly to learn the lines with more time to react. Expert takes tighter lines and looks for passes sooner. All three share the same engine limits and tire model. Pilots choose lines, throttle, drift, passing gaps and item timing without reading the player's rank. Watch uses automatic steering. The manual controls still follow the road heading and ease speed into very tight corners.
 
-**Momentum** is earned by drafting and banking a drift on release. Save up to three charges. A tap spends one second of boost. The bank belongs to the driver and resets for each new race. Turning items off clears active powers and leaves skill boosts available. There is no permanent progression.
+**Pedals and grip.** A light trigger squeeze pulls away gently. Brake pressure overrides the accelerator, so you can brake into a slide while holding the gas. A late entry at speed pushes the kart wider. Let the stick unwind or briefly countersteer to open the arc. Tap the drift button to hop, hold with steering to commit, and release the button to bank Momentum. Brake while drifting to tuck the nose in. Rain extends the stopping distance. Snow takes longer to settle after steering. Sand, cinder and gypsum gust conditions also reduce grip.
+
+**Close racing.** Rear taps carry speed through the pack. Side contact moves both karts. A compressed column can separate even against the guardrail. A clean pass from behind with up to half a game unit of clearance can earn 0.2 Momentum. You need to clear the other kart, have room in the bank and be off boost. Recent contact, slow traffic, jumps and rapid repeat passes do not qualify. The timing line measures each kart's nose within the simulation tick.
+
+**Momentum** also comes from drafting and releasing a clean drift. Store up to three charges. Tap boost for a one-second burst, or chain charges with distinct presses. Turning items off leaves these skill boosts available. Each race starts fresh.
+
+### Reading the road edge
+
+The courses include 100 marked shoulder sections. The exposed banks and lake edges follow the local terrain. Washes, widened exits and safety markers are fictional features of these race courses. Follow the signs and painted strips.
+
+| Roadside | What to do |
+| --- | --- |
+| Timber rail | Ease away after a scrape. A hard strike rebounds and costs speed. |
+| Open shoulder | Use the extra width if necessary. Loose gravel costs acceleration and grip. Ease back in before the opening narrows. |
+| Raised bank | Let the bank turn you back. It costs speed and pushes the kart inward. Try Mount Rainier in snow. |
+| Shallow wash | Drive through the blue wash at Olympic's rain arch. The spray and tire sound fade as the tires dry. |
+| Deep water | Stay inside the teal striped edge at Bear Lake and Reflection Lake. Crossing the shelf tips the kart into the lake. |
+| Cliff | Keep inside the amber stripes at Bryce Canyon and other marked drops. |
+
+A fall costs 1.25 seconds plus lost speed. You return at the same course distance in the clearest lane. A mint ring means the kart can steer and accelerate but cannot collide, use items or collect a new one. This lasts 1.3 seconds and extends while traffic overlaps. A rescue keeps the held badge and banked Momentum, ends active effects and clears unbanked drift credit.
 
 At the pennants, line up with one of **four independent badges**. Four racers can take four different pickups in one tick. A lane refills after 0.78 seconds. Carry one badge at a time. The other racers follow the same rules.
 
@@ -49,7 +70,7 @@ At the pennants, line up with one of **four independent badges**. Four racers ca
 | Canopy | Block one hit with leaves. The shield lasts up to 2.6 seconds. |
 | Firefly Trail | Accelerate and leave a glowing trail. Another racer can follow it for a boost. |
 | Gust | Push racers in a short cone and clear tumbleweeds ahead. |
-| Stone Skipper | Send a stone along the road. It can bounce once at the edge. |
+| Stone Skipper | Send a stone along the road. It can bounce once at a solid edge. It falls away at an open drop. |
 | Tumbleweed | Leave a rolling obstacle behind the kart. Rivals can hop over it. |
 | Aurora Run | Recover ground with a short protected surge. It appears for a separated group. |
 | Sunburst | Add two Momentum charges, up to three total. |
@@ -80,7 +101,9 @@ Each course starts from published trail geometry. These are fictional races on w
 
 The source includes game assets, scripts, map data, a Linux export preset and technical notes. Keep the `*.dat` export filter. For the park guides and federal imagery credits see references.md. Terrain preparation is documented in geography/README.md, geography/tour/README.md and bryce/README.md. Texture-prompts.md records the painted sky and cork sources. The soundtrack and driving effects are synthesized in score.py. The engine and typeface notices are Godot-Notices.txt and Lato-licence.txt.
 
-After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. The other tests cover lighting, collisions, contact, branches, supplies and effects. For a full automated race run `./PARKBOUND --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
+After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. The other tests cover lighting, collisions, contact, branches, supplies and effects. Run `godot --headless --script res://tests/handling.gd` for pedal, grip, drift, finish and rejoin checks. The `pack.gd`, `beds.gd`, `verges.gd` and `pilots.gd` tests cover close passes, collisions, tire sounds, every shoulder site and rival decisions. Add `-- balance JOTR` after `res://tests/pilots.gd` for three-lap comparisons with scripted manual controls, or replace JOTR with another course code. These tests do not measure human driving satisfaction.
+
+For a full automated race run `./PARKBOUND --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. Append `level 0`, `level 1` or `level 2` for Friendly, Rally or Expert. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
 
 See [Light, materials and model checks](lighting/README.md) for studio controls, course lighting and how to rebuild the racer, timber and felt textures. Offline race footage uses fixed simulation steps. Its 60 fps playback is independent of live performance on your GPU.
 

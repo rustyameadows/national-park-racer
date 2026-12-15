@@ -18,6 +18,7 @@ var left:=PackedVector4Array()
 var right:=PackedVector4Array()
 var axle:=PackedVector4Array()
 var latest:=0
+var spray_until:=-1.
 var blizzard:=false
 var wet:=false
 var stamped:=false
@@ -61,6 +62,7 @@ func _displace(p:Vector3,along:Vector3,width:float,birth:float)->void:
 	stamped=true
 
 func _clear_spray()->void:
+	spray_until=-1.
 	latest=0
 	left.fill(Vector4.ZERO)
 	right.fill(Vector4.ZERO)
@@ -72,7 +74,7 @@ func _record_spray(r:RefCounted,field:Array[Node3D])->void:
 		var id:=latest*12+i
 		var car:=field[i]
 		var speed:float=r.speed[i]
-		if not car.visible or speed<.65 or r.air_height[i]>.005 or car.contacts.size()<2:
+		if (not wet and not blizzard and r.wash[i]<.015) or not car.visible or speed<.65 or r.air_height[i]>.005 or car.contacts.size()<2:
 			axle[id]=Vector4.ZERO
 			continue
 		var a:Vector3=car.contacts[0]
@@ -80,6 +82,7 @@ func _record_spray(r:RefCounted,field:Array[Node3D])->void:
 		var slip:=clampf((r.lateral[i]*cos(r.slip[i])-speed*sin(r.slip[i]))*.09,-.75,.75)
 		var scuff:=clampf(.54*absf(slip)+.47*r.skid[i]+.29*r.brake[i]+r.landing[i],0.,1.)
 		var v:=car.basis.z
+		scuff+=r.bank_depth[i]*.75+r.water[i]*.64
 		left[id]=Vector4(a.x,a.y,a.z,(1.+scuff-.28*slip)*float(car.support_mask&1))
 		right[id]=Vector4(b.x,b.y,b.z,(1.+scuff+.28*slip)*float((car.support_mask>>1)&1))
 		axle[id]=Vector4(v.x,v.y,v.z,speed)
@@ -134,7 +137,7 @@ void fragment(){
 
 func reset()->void:
 	_clear_spray()
-	if wet:
+	if wakes!=null:
 		marks.fill(Color(0.,0.,0.))
 		stamped=true
 	cursor=0
@@ -143,7 +146,12 @@ func reset()->void:
 	multimesh.visible_instance_count=0
 
 func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
-	if wet or blizzard:_record_spray(r,field)
+	if not (wet or blizzard):
+		for v in r.wash:
+			if v>.015:
+				spray_until=r.time+.44
+				break
+	if wet or blizzard or spray_until>r.time:_record_spray(r,field)
 	for i in field.size():
 		var car:=field[i]
 		if not car.visible or r.air_height[i]>.005 or r.speed[i]<1. or car.position.distance_squared_to(field[0].position)>3200.:
@@ -165,8 +173,11 @@ func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
 			if along.length_squared()<.013:continue
 			var strength:=.103+.49*rub
 			var width:=.322+.168*rub
-			if wet and p.distance_squared_to(field[0].position)<625.:
+			if (wet or r.wash[i]>.0) and p.distance_squared_to(field[0].position)<625.:
 				_displace(p,along,width,r.time)
+			if r.water[i]>.14:
+				last[id]=p
+				continue
 			var axis:=car.basis.y.cross(along).normalized()*width
 			var mid:=(p+from)*.5
 			var n:=cursor*16

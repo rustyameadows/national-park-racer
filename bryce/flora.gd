@@ -21,6 +21,7 @@ func build(route:RefCounted) -> void:
 	_rng.seed=821480
 	# Cut reusable garden strips in their own frames. A bend changes the
 	# length of each bank independently, so each strip fits its two ends.
+	var verges:=preload("res://verges.gd").new(route)
 	for side:float in [-1.,1.]:
 		var strips:Array[Mesh]=[]
 		for j in 13:
@@ -34,6 +35,7 @@ func build(route:RefCounted) -> void:
 			var density:=.85 if gps>718. and gps<1520. else .35
 			if (gps>1580. and gps<2112.) or (gps>356. and gps<524.):density=.07
 			if _rng.randf()>density:continue
+			if verges.clear(d,side,2.3):continue
 			var a:Vector3=route.point(d-.5*span,5.8*side)
 			var b:Vector3=route.point(d+.5*span,5.8*side)
 			var basis:Basis=route.frame(d)

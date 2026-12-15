@@ -115,7 +115,8 @@ func _clear_pass() -> void:
 	for i in 24:
 		_coast(r, 2)
 	_expect(r.meters[0] > r.meters[1]+3.0, "near miss actually passes front to back")
-	_expect(r.dynamics.impacts == 0 and r.shock == 0 and r.events.is_empty(), "clear side gap has no impact feedback")
+	_expect(r.dynamics.impacts == 0 and r.shock == 0 and not r.events.has("bump"), "clear side gap has no impact feedback")
+	_expect(r.events.count("clean_pass") == 1 and is_equal_approx(r.reserve, .2), "a clean close pass earns its own cue and fractional Momentum")
 	_expect(is_equal_approx(r.speed[0], 31.0) and is_equal_approx(r.lane[1], WIDTH+0.13), "near miss never exchanges speed or moves the other kart")
 
 

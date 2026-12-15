@@ -33,6 +33,9 @@ const BADGES:=Rect2(810,516,424,60)
 const WATCH:=Rect2(812,603,167,73)
 const RACE:=Rect2(992,603,241,73)
 const STUDIO:=Rect2(856,223,111,34)
+const RIVALS:=Rect2(997,23,236,41)
+const LEVELS:=preload("pilots.gd").LEVELS
+var _level:=1
 const HELP:=Rect2(810,23,166,41)
 var _park:=0
 var _driver:=0
@@ -74,6 +77,7 @@ func build(park_index:int,driver_index:int,night:bool,weather:int,items:bool)->v
 	_driver=posmod(driver_index,Cast.NAMES.size())
 	_weather=posmod(weather,4)
 	_items=items
+	_level=get_tree().get_meta("difficulty",1)
 	_night=night
 	_pad=not Input.get_connected_joypads().is_empty()
 	if _portraits.is_empty():
@@ -185,6 +189,7 @@ func _at(p:Vector2)->String:
 		if Rect2(1064,30,152,55).has_point(p) or not Rect2(30,22,1220,676).has_point(p):return "index"
 		return ""
 	if OVERVIEW.has_point(p):return "index"
+	if RIVALS.has_point(p):return "rivals"
 	if HELP.has_point(p):return "guide"
 	if STUDIO.has_point(p) or Rect2(989,65,245,205).has_point(p):return "studio"
 	if RACE.has_point(p):return "race"
@@ -226,6 +231,9 @@ func _activate(label:String)->void:
 		_ready_to_race=false
 		chosen.emit(_park,_driver,_night,_weather,_items,label=="watch")
 		return
+	elif label=="rivals":
+		_level=(_level+1)%LEVELS.size()
+		get_tree().set_meta("difficulty",_level)
 	elif label=="time":_night=not _night
 	elif label=="weather":_weather=posmod(_weather+1,4)
 	elif label=="items":_items=not _items
@@ -261,7 +269,7 @@ func _input(event:InputEvent)->void:
 		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:
 				MOUSE_BUTTON_LEFT:label=_hover
-				MOUSE_BUTTON_RIGHT:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else ""))
+				MOUSE_BUTTON_RIGHT:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
 				MOUSE_BUTTON_WHEEL_UP:label="prev" if _mouse.x<793. else "back"
 				MOUSE_BUTTON_WHEEL_DOWN:label="next" if _mouse.x<793. else "forward"
 	elif event is InputEventKey and event.pressed:
@@ -287,6 +295,7 @@ func _input(event:InputEvent)->void:
 			KEY_N:label="time"
 			KEY_F:label="weather"
 			KEY_I:label="items"
+			KEY_Q:label="rivals"
 			KEY_ENTER,KEY_KP_ENTER:label="race"
 			KEY_TAB:label="watch"
 		if event.echo and label not in ["prev","next","back","forward"]:label=""
@@ -307,7 +316,7 @@ func _input(event:InputEvent)->void:
 			JOY_BUTTON_LEFT_STICK:label="powerlist"
 			JOY_BUTTON_RIGHT_STICK:label="studio"
 			JOY_BUTTON_BACK:label="index"
-			JOY_BUTTON_B:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else ""))
+			JOY_BUTTON_B:label="guide" if _help else ("index" if _atlas else ("powerlist" if _powers else "rivals"))
 	else:return
 	get_viewport().set_input_as_handled()
 	if _help:
@@ -620,6 +629,10 @@ func _tip()->void:
 		var id:=int(_hover.substr(4))
 		label=Trip.STOPS[id].park
 		p=_stamp(id).get_center()-Vector2(0,30)
+	elif _hover=="rivals":
+		label="Rivals"
+		secondary=["Room to learn the course.","Close racing and tactical passes.","Precise lines and late overtakes."][_level]
+		p=Vector2(1115,156)
 	elif _hover=="items":
 		label="Carry one item at a time"
 		secondary="Press "+("X" if _pad else "E")+" to use it before collecting another."
@@ -671,7 +684,7 @@ func _guide()->void:
 	_ink("¹ Return from the starting grid, pause screen or finish.",165,586,17,TEAL)
 	_ink("R    Restart       M    Mute       H    HUD       Esc    Quit",165,616,16,INK)
 	_ink("P   /   L3     Item guide",661,586,17,TEAL)
-	_ink("Drift or draft to earn Momentum.",661,616,16,INK)
+	_ink("Q   /   B       Rival difficulty",661,616,16,INK)
 
 func _draw()->void:
 	if _places.is_empty() or _zoom()<=.001:return
@@ -680,6 +693,10 @@ func _draw()->void:
 	_driver_panel()
 	_condition()
 	_actions()
+	_box(RIVALS,INK,21,AMBER if _hover=="rivals" else MINT,1)
+	_ink("Rivals",1015,50,18,PAPER)
+	_ink(LEVELS[_level],1083,50,18,AMBER,true)
+	_cap("B" if _pad else "Q",1200,43,32.)
 	if _help:_guide()
 	elif _powers:_power_guide()
 	elif _atlas:_index()

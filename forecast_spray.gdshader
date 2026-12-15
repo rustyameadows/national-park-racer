@@ -45,7 +45,7 @@ void vertex(){
 		vec3 delta=last_patch.xyz-patch.xyz;
 		if(dot(delta,delta)>2.4 || last_patch.w<=.0 || axle_back[before].w<=.0)delta=axis.xyz*axis.w/60.;
 		vec3 origin=patch.xyz+delta*fract(ticks);
-		float immersion=mix(standing_water(soil,origin,up)*rainfall,.89,snow);
+		float immersion=rainfall<0. ? .94 : mix(standing_water(soil,origin,up)*rainfall,.89,snow);
 		float speed=axis.w;
 		float pump=smoothstep(.67,16.,speed);
 		float load=clamp(patch.w*.87,.5,1.61);

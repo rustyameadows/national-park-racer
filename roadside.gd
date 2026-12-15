@@ -3,6 +3,8 @@ extends Node3D
 ## on the NPS trace. The packed tread, low retaining walls and split rails
 ## share the actual banked frame of the race line.
 
+const Verges:=preload("res://verges.gd")
+var _verges:Verges
 const DIM := 6.42
 const AXES := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
 const FLAGS := ["ffb631","eb4a27","ffe6ae","168b88"]
@@ -467,6 +469,7 @@ func _inside(d:float,spans:Array[Vector2]) -> bool:
 
 
 func _ground() -> void:
+	_verges=Verges.new(_route)
 	var parts:=ceili(_length/49.)
 	var stride:=_length/parts
 	for i in parts:
@@ -479,7 +482,24 @@ func _ground() -> void:
 			var origin:Vector3=_route.point(s)
 			for k in 17:
 				var x:float=DIM*(k*.125-1.)
-				_vertex(origin+basis.x*x+basis.y*_relief(s,x,0.),basis.y,Color.WHITE,Vector2(x,s))
+				var rise:=_relief(s,x,0.)
+				var normal:=basis.y
+				var ink:=Color.WHITE
+				if absf(x)>2.8:
+					var shape:=_verges.profile(s,x)
+					if shape.x!=Verges.RAIL:
+						rise+=Verges.rise(s,x,shape)
+						var gradient:=(Verges.rise(s,x+.22,shape)-Verges.rise(s,x-.22,shape))/.44
+						normal=(basis.y-basis.x*gradient).normalized()
+						# R stays reserved for the separate loose-sand shortcut.
+						# G=water, B=fall hazard, A=mound/loose, white=ordinary.
+						match int(shape.x):
+							Verges.WATER:ink=Color(1.,1.-shape.y,1.-shape.y)
+							Verges.CLIFF:ink.b=1.-shape.y
+							Verges.FORD:ink.g=1.-shape.y
+							Verges.BANK:ink.a=1.-shape.y
+							Verges.LOOSE:ink.a=1.-.48*shape.y
+				_vertex(origin+basis.x*x+basis.y*rise,normal,ink,Vector2(x,s))
 				if j>0 and k>0:
 					var at:=_p.size()-1
 					_pair(at-18,at-1,at-17,at)
@@ -489,6 +509,53 @@ func _ground() -> void:
 			_capstones(a,b,side)
 			_split_rails(a,b,side)
 		_flush("Split rails and stone",_wood)
+	_verge_boards()
+
+
+# A carved diamond before an opening. The broken bars mark the edge that
+# actually gives way. A pair of waves means shallow spray, exclamation
+# means deep water or a fall. The crest is still legible at night.
+func _verge_boards()->void:
+	var state:=_rng.state
+	for site:Array in _verges.sites:
+		var side:float=site[2]
+		var kind:int=site[3]
+		if kind==Verges.BANK:
+			# Striped depth poles just outside the rideable crest give
+			# something to sight along in powder or matching pale sand.
+			for mark in range(site[0]+5,site[1]-6,16):
+				var up:Basis=_route.frame(mark)
+				var foot:Vector3=_route.point(mark,side*6.36)
+				_cut(foot+up.y*.64,Vector3(.086,1.34,.086),up,.012,"bc4a24",false,PAINT)
+				for height:float in [.51,.86,1.21]:
+					_cut(foot+up.y*height,Vector3(.09,.098,.09),up,.009,"f1d79f",true)
+			continue
+		if kind!=Verges.WATER and kind!=Verges.CLIFF and kind!=Verges.FORD:continue
+		var d:float=site[0]-6.
+		var basis:Basis=_route.frame(d)
+		var r:=basis*Basis(Vector3.UP,-side*.26)
+		var at:Vector3=_route.point(d,side*5.95)
+		var c:=at+r.y*1.67
+		var diamond:=r*Basis(Vector3.BACK,PI*.25)
+		_sawn(at+r.y*.91-r.z*.12,Vector3(.14,2.08,.135),r,.017,"855129")
+		_cut(c,Vector3(1.16,1.16,.117),diamond,.045,"503421")
+		_cut(c+r.z*.069,Vector3(1.075,1.075,.05),diamond,.018,"fff0b5",false,PAINT)
+		var dye:="d14e24" if kind==Verges.CLIFF else "117fae"
+		_cut(c+r.z*.102,Vector3(.993,.993,.046),diamond,.015,dye,false,PAINT)
+		var face:=c+r.z*.14
+		if kind!=Verges.CLIFF:
+			for j in (2 if kind==Verges.FORD else 1):
+				for k in 4:
+					var delta:=.148 if k%2==0 else -.148
+					var p:=face+r.x*((k-1.5)*.155)+r.y*(j*.235-.215)
+					var tilt:=r*Basis(Vector3.BACK,delta*3.58)
+					_cut(p,Vector3(.207,.069,.038),tilt,.012,"cdfaff",true)
+		if kind!=Verges.FORD:
+			var p:=face+r.y*(.0 if kind==Verges.CLIFF else .128)
+			_cut(p+r.y*.11,Vector3(.143,.443,.041),r,.014,"fff2bc",true)
+			_cut(p-r.y*.240,Vector3(.143,.123,.041),r,.014,"fff2bc",true)
+	_flush("Fords and drop warnings",_wood)
+	_rng.state=state
 
 
 func _skirting(a:float,b:float,side:float,steps:int) -> void:
@@ -498,8 +565,11 @@ func _skirting(a:float,b:float,side:float,steps:int) -> void:
 	for j in steps+1:
 		var d:=lerpf(a,b,float(j)/steps)
 		var r:Basis=_route.frame(d)
-		var lip:Vector3=_route.point(d)+r.x*(side*DIM)+r.y*_relief(d,side*DIM,.0)
+		var shape:=_verges.profile(d,side*DIM)
+		var rise:=_relief(d,side*DIM,.0)+Verges.rise(d,side*DIM,shape)
+		var lip:Vector3=_route.point(d)+r.x*(side*DIM)+r.y*rise
 		var depth:=6.2 if d>1340. and d<1560. else 3.36
+		if _verges.clear(d,side,9.):depth=8.4
 		var outward:=r.x*side
 		_vertex(lip,outward,tint,Vector2(d,0.))
 		_vertex(lip-outward*.12-Vector3.UP*.16,outward,tint,Vector2(d,.16))
@@ -524,6 +594,7 @@ func _capstones(a:float,b:float,side:float) -> void:
 		var turn:float=_route.curve(mid)*side
 		var exposed:=_inside(mid,_left_exposure if side<0. else _right_exposure)
 		if side<0. and _route.in_fork(mid):continue
+		if _verges.clear(mid,side,2.):continue
 		var switchback:=_inside(mid,_folds) and (turn<-.076 or exposed)
 		var finish:=minf(mid,_length-mid)<22.
 		if not (switchback or finish or (exposed and turn<-.61)):continue
@@ -572,6 +643,7 @@ func _split_rails(a:float,b:float,side:float) -> void:
 
 func _needs_rail(d:float,side:float,spans:Array[Vector2]) -> bool:
 	if side<0. and _route.in_fork(d):return false
+	if _verges.clear(d,side,3.8):return false
 	var turn:float=_route.curve(d)*side
 	return minf(d,_length-d)<23. or (_inside(d,spans) and turn<.77) or (_inside(d,_folds) and turn<-.55)
 
@@ -638,6 +710,7 @@ func _directions() -> void:
 		for prev in used:
 			if absf(d-prev)<spacing:clear=false
 		if not clear or (_route.in_fork(d) and item.z>0.):continue
+		if _verges.clear(d-1.65,-item.z,8.):continue
 		_sign(d-1.65,item.z)
 		used.append(d)
 	_flush("Apex boards",_wood)
@@ -1208,6 +1281,7 @@ func _reflectors()->void:
 		var r:Basis=_route.frame(d)
 		for side:float in [-1.,1.]:
 			if side<0. and _route.in_fork(d):continue
+			if _verges.clear(d,side,8.):continue
 			var at:Vector3=_route.point(d,side*5.75)
 			var mounted:=_needs_rail(d,side,_left_exposure if side<0. else _right_exposure)
 			if not mounted:

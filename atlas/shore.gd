@@ -19,8 +19,9 @@ func build(r:RefCounted,grain:ImageTexture)->void:
 		match r.code:
 			"ACAD":mesh.size=Vector2(58000.,58000.)
 			"ROMO":
-				mesh.size=Vector2(310.,244.)*1.65
-				center=Vector2(23.,0.)
+				# Include the eastern outlet below the course causeway.
+				mesh.size=Vector2(346.,244.)*1.65
+				center=Vector2(41.,0.)
 			"LAVO":
 				mesh.size=Vector2(450.,184.)*1.65
 				center=Vector2(-106.,83.)

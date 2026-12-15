@@ -15,6 +15,8 @@ var _mat:=ShaderMaterial.new()
 
 
 func build(route:RefCounted,grain:ImageTexture)->void:
+	var shelf:=preload("res://verges.gd").new(route)
+	shelf.survey(route)
 	_rng.seed=113504
 	_mat.shader=preload("spire.gdshader")
 	_mat.set_shader_parameter("fibre",grain)
@@ -35,6 +37,8 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 	# cost. Distance from the route selects a permanent level of detail.
 	var groups:Dictionary={}
 	for k in range(0,data.size(),STRIDE):
+		var location:Vector3=route.geo(396600.+data[k],4165100.-data[k+1],data[k+2])
+		if location.y-shelf.floor_at(location)>.1:continue
 		var tier:=int(data[k+8])
 		var id:=first[tier]+_rng.randi()%int(VARIANTS[tier])
 		var cell:=165. if tier!=2 else 305.

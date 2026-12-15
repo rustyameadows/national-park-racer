@@ -5,6 +5,8 @@ const Basin=preload("res://atlas/relief.gd")
 var index_cache:Dictionary={}
 var mat:=ShaderMaterial.new()
 func build(route:RefCounted,grain:ImageTexture)->void:
+	var shelf:=preload("res://verges.gd").new(route)
+	shelf.survey(route)
 	mat.shader=preload("terrain.gdshader")
 	mat.set_shader_parameter("grain",grain)
 	mat.set_shader_parameter("watershed",Basin.read_map("res://bryce/relief.dat"))
@@ -18,6 +20,7 @@ func build(route:RefCounted,grain:ImageTexture)->void:
 		var cols:=file.get_32()
 		var size:=rows*cols
 		data[Mesh.ARRAY_VERTEX]=file.get_buffer(size*12).to_vector3_array()
+		shelf.recess(data[Mesh.ARRAY_VERTEX])
 		data[Mesh.ARRAY_NORMAL]=file.get_buffer(size*12).to_vector3_array()
 		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
 		var key:=Vector2i(rows,cols)

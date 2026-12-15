@@ -87,13 +87,14 @@ func _board(r:RefCounted)->void:
 	_label("LAP",x+155.,50.,13,HONEY)
 	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
 	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
-	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    TAB",right,79.,13,HONEY,false,2,4)
+	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    Y" if world.pad>=0 else "AUTO DRIVE    /    TAB",right,79.,13,HONEY,false,2,4)
 	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
 	_map(r)
 	var kit:RefCounted=r.get("items")
 	_momentum(r,kit)
 	if kit and kit.enabled:_item(r,kit)
-	if world.code=="JOTR":_forecast(r)
+	if world.code=="JOTR" and not r.absent(0):_forecast(r)
+	_road_feedback(r)
 	var age:float=r.time-r.changed
 	if age<2.92 and r.time>r.countdown and r.section>0:
 		var alpha:=smoothstep(0.,.14,age)*(1.-smoothstep(2.4,2.88,age))
@@ -108,14 +109,61 @@ func _board(r:RefCounted)->void:
 		var start:float=r.countdown-r.time
 		_label(str(ceili(start)) if start>0. else "GO!",focus,281.,88,HONEY if start<=0. else PAPER,true,1,10)
 
+# Short cues tied to an actual event or to a specific open shoulder.
+func _road_feedback(r:RefCounted)->void:
+	if r.time<r.countdown+.7:return
+	var text:=""
+	var tint:=PAPER
+	var timer:float=r.out_time[0]
+	const V:=preload("verges.gd")
+	if timer>.0:
+		text="DEEP WATER" if r.edge[0]==V.WATER else "OVER THE EDGE"
+		tint=HONEY
+	elif timer<.0:
+		text="REJOINING"
+		tint=MINT
+	elif r.water[0]>.09:
+		text="SHALLOW WATER"
+		tint=MINT
+	elif r.bank_depth[0]>.09 or r.time-r.last_bank<.63:
+		text="SNOWBANK" if r.frost>.5 else "LOOSE BANK"
+	elif r.time-r.dynamics.pass_time<.88:
+		text="CLEAN PASS   +0.2"
+		tint=MINT
+	elif r.time-r.dynamics.pack_time<.58:
+		text="PACK CONTACT"
+	elif r.loose[0]>.34 and not r.branch[0]:
+		text="LOOSE SHOULDER"
+	if timer==.0 and not r.branch[0] and absf(r.lane[0])>1.87:
+		var risk:int=r.verges.kind(r.meters[0]+clampf(r.speed[0]*.42,.0,18.),r.lane[0])
+		if r.edge[0] in [V.CLIFF,V.WATER]:risk=r.edge[0]
+		if risk in [V.CLIFF,V.WATER]:
+			text="CLIFF" if risk==V.CLIFF else "DEEP WATER"
+			text+=(" ON LEFT" if r.lane[0]<.0 else " ON RIGHT")
+			tint=HONEY
+	if text.is_empty():return
+	var size:=FAST.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+38.
+	_tag(focus-size*.5,143.,size,33.,DARK,4.)
+	_label(text,focus,166.,18,tint,true,1)
+	if timer!=.0:
+		var fraction:float=timer/r.TOW_TIME if timer>.0 else -timer/r.REJOIN
+		_tag(focus-size*.5,175.,size*fraction,3.,tint,0.)
+
 func _forecast(r:RefCounted)->void:
 	var q:=fposmod(r.meters[0],r.total)
 	if q>r.branches[0]-85. and q<r.branches[0]:
 		_label("←   SAND CUT",focus,101.,19,HONEY,true,1,5)
 	if q>r.branches[1]-93. and q<r.branches[1]:
-		var prompt:="←   BOOST TO JUMP" if r.gust_open else "WIND LULL"
+		var remaining:float=r.branches[1]-q
+		var eta:=remaining/maxf(12.,r.speed[0])
+		var open:=fposmod(r.time+eta,4.)<3.1
+		var prompt:="←   LINE UP LEFT" if open else "WIND LULL"
+		if open and r.lane[0]<-.65:
+			if r.boost>=eta and r.speed[0]>17.:prompt="JUMP READY"
+			elif remaining<minf(21.,r.speed[0]*.74):prompt="BOOST NOW"
+			else:prompt="SAVE A BOOST"
 		if r.reserve<1. and r.boost<=0.:prompt="NO BOOST    /    STAY RIGHT"
-		_label(prompt,focus,102.,19,MINT if r.gust_open else HONEY,true,1,5)
+		_label(prompt,focus,102.,19,MINT if open else HONEY,true,1,5)
 	if r.branch[0]==1 and world.route.sample(q,1,4)>624.:
 		_label("LOOSE SAND",focus,103.,19,HONEY,true,1,5)
 
@@ -161,9 +209,9 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 	if stopped:used="Blocked"
 	if id==6 and r.reserve>=3.:how="Meter full"
 	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
-	if held and not r.automatic:
+	if held and not r.automatic and not r.absent(0):
 		_tag(x+72.,y+4.,21.,18.,accent,1.)
-		_label("E",x+82.,y+18.,14,INK,true,1)
+		_label("X" if world.pad>=0 else "E",x+82.,y+18.,14,INK,true,1)
 		_label(how,x+100.,y+18.,15,PAPER)
 	else:
 		_label(how if held else used,x+72.,y+17.,15,accent)
@@ -209,9 +257,9 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 		_label(callout,left+210.,607.,17,MINT if callout in ["DRAFT","DRIFT"] else HONEY,true,2,5)
 	_tag(left+3.,621.,209.,66.,DARK,4.)
 	_label("MOMENTUM",left+17.,643.,15,PAPER)
-	if ready>0 and not r.automatic:
+	if ready>0 and not r.automatic and not r.absent(0):
 		_tag(left+144.,628.,54.,19.,HONEY,1.)
-		_label("SHIFT",left+171.,642.,13,INK,true,1)
+		_label("B" if world.pad>=0 else "SHIFT",left+171.,642.,13,INK,true,1)
 	else:
 		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
 	for i in 3:
@@ -244,6 +292,8 @@ func _menu(r:RefCounted)->void:
 	var kit:RefCounted=r.get("items")
 	var enabled:bool=kit==null or kit.enabled
 	var toggle:="Items on" if enabled else "Items off"
+	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
+	var pad:bool=world.pad>=0
 	if r.completed==3:
 		draw_rect(Rect2(0.,0.,width,720.),Color("08212584"))
 		_tag(focus-242.,137.,484.,446.,DARK,16.)
@@ -253,10 +303,13 @@ func _menu(r:RefCounted)->void:
 		for j in 3:
 			_label("LAP  %d"%[j+1],focus-97.,370.+j*28.,17,PAPER)
 			_label(_time(r.laps[j]),focus+97.,370.+j*28.,19,MINT if r.laps.min()==r.laps[j] else PAPER,true,2)
-		_keycap("ENTER","Race again",focus-182.,501.,66.,HONEY)
-		_keycap("TAB","Auto drive",focus+27.,501.,66.)
-		_keycap("B","Switch park",focus-182.,544.,66.)
-		_keycap("I",toggle,focus+27.,544.,66.)
+		var note:=level+" RIVALS"
+		if r.photo_gap<.10:note+="     /     PHOTO FINISH"
+		_label(note,focus,463.,15,MINT,false,1)
+		_keycap("A" if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
+		_keycap("Y" if pad else "TAB","Auto drive",focus+27.,501.,66.)
+		_keycap("Back" if pad else "B","Switch park",focus-182.,544.,66.)
+		_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
 		return
 	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
 	var x:=focus-470.
@@ -266,11 +319,11 @@ func _menu(r:RefCounted)->void:
 	_tag(x+4.,y,7.,base-y,HONEY,10.)
 	var distance:float=world.route.length/world.route.scale_m/1000.
 	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
-	_label(destination+"    /    %.2f KM    /    3 LAPS"%distance,x+38.,y+67.,14,HONEY)
-	_keycap("P" if world.paused else "ENTER","Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
-	_keycap("R" if world.paused else "TAB","Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
-	_keycap("B","Switch park",x+761.,y+35.,29.)
-	_keycap("I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+	_label(destination+"    /    %.2f KM    /    "%distance+level,x+38.,y+67.,14,HONEY)
+	_keycap("A" if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
+	_keycap(("R3" if world.paused else "Y") if pad else ("R" if world.paused else "TAB"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
+	_keycap("Back" if pad else "B","Switch park",x+750.,y+35.,47.)
+	_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
 	if enabled:
 		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
 		for i in Badges.ART.size():
@@ -278,6 +331,9 @@ func _menu(r:RefCounted)->void:
 			_badge(i,Vector2(middle,y+123.),56.)
 			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
 	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
+	if world.pad>=0:
+		_label("RT / LT   Pedals       RB   Hop / drift       B   Boost       X   Item       L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+		return
 	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
 	if enabled:keys+="        E   Item"
 	keys+="        N   Light      F   Weather      P   Pause"

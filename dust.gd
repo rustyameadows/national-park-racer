@@ -219,7 +219,7 @@ func tick(t: float, field: Array[Node3D]) -> void:
 		var car := field[i]
 		var impact: float = maxf(race.landing[i], race.hit[i]*0.72)
 		var speed: float = maxf(0.0, race.speed[i])
-		if not car.visible or race.air_height[i] > 0.0 or (speed < 0.4 and impact < 0.1):
+		if race.water[i] > .02 or not car.visible or race.air_height[i] > 0.0 or (speed < 0.4 and impact < 0.1):
 			for j in 2:
 				tires[i*2+j].grounded = false
 				tires[i*2+j].compression = 0.0

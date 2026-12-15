@@ -22,6 +22,7 @@ func build(route:RefCounted,tread:RefCounted=null) -> void:
 	_rng.seed=821480
 	# Thirteen short templates tied to the surveyed shoulders. Keep open
 	# gaps in the pale sand. A few flowering patches occur on the low floor.
+	var verges:=preload("res://verges.gd").new(route)
 	for side:float in [-1.,1.]:
 		var strips:Array[Mesh]=[]
 		for j in 13:
@@ -38,6 +39,7 @@ func build(route:RefCounted,tread:RefCounted=null) -> void:
 			var density:=.66 if shelf else .52 if open_floor else .39
 			var patch:=.15*sin(.173*d+side)+.079*cos(.031*d)
 			if _rng.randf()>density+patch:continue
+			if verges.clear(d,side,2.3):continue
 			var a:Vector3=route.point(d-.5*span,5.8*side)
 			var b:Vector3=route.point(d+.5*span,5.8*side)
 			var basis:Basis=route.frame(d)

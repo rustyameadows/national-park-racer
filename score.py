@@ -5,11 +5,14 @@ python3 score.py
 python3 score.py --mix telemetry.csv lap.wav
     Mix the supplied game stems and 60 Hz drive data into stereo PCM.
     CSV fields: frame,speed,drift,boost,cues. Use a space between cue names.
-    Optional: skid,loose,air,hit,near_left,near_right,closing,brake.
+    Optional: skid,loose,air,hit,near_left,near_right,closing,brake
+    and water,wash,damp,frost,bank_depth,out_time (positive during a tow).
     Controls are normalized except closing (signed units/s). The boost
     column may also be named surge. Missing interaction data defaults to 0.
 python3 score.py --effects-only
-    Rebuild the engine, surface, opponent and cue WAVs without the song.
+    Rebuild the engine, road, opponent and item WAVs without the song.
+python3 sounds/terrain_audio.py
+    Build the wet/snow loops and terrain interaction cues.
 
 Requires NumPy and the Python standard library. No sampled instruments.
 """
@@ -34,8 +37,9 @@ u = rng.uniform
 secs = 60 / 150
 stems = {}
 power_cues = ['gust', 'stone', 'weed', 'aurora', 'sun', 'block', 'tag', 'wake', 'charge1', 'charge2', 'charge3']
-cues = ['tick','go','pickup','canopy','firefly','boost','hop','land','lap','finish','bump'] + power_cues
-loops = ['engine','valves','road','sand','drift','rush','rival_l','rival_r']
+terrain_cues = ['clean_pass','drop','splash','return','powder','gravel','ford']
+cues = ['tick','go','pickup','canopy','firefly','boost','hop','land','lap','finish','bump'] + power_cues + terrain_cues
+loops = ['engine','valves','road','sand','drift','rush','rival_l','rival_r','snow_run','wash_run']
 
 
 def write(path, samples):
@@ -894,9 +898,10 @@ def power_foley(start,save):
 
 # Frame-domain clutch, load and surface model. Keep in sync with music.gd.
 def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
-          near_left=0.,near_right=0.,closing=0.,brake=0.):
+          near_left=0.,near_right=0.,closing=0.,brake=0.,
+          water=0.,wash=0.,damp=0.,frost=0.,bank_depth=0.,out_time=0.):
     arrays=np.broadcast_arrays(sec,speed,drift,boost,skid,loose,air,hit,
-                               near_left,near_right,closing,brake)
+                               near_left,near_right,closing,brake,water,wash,damp,frost,bank_depth,out_time)
     tracks={name:np.zeros((2,arrays[0].size)) for name in ['score']+loops}
     last=-1.
     def sat(x):return min(1.,max(0.,x))
@@ -904,13 +909,14 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
         x=sat(x)
         return x*x*(3.-2.*x)
     for j,sample in enumerate(zip(*(a.flat for a in arrays))):
-        t,s,d,b,sl,rough,lift,impact,l,r,approach,br=map(float,sample)
+        t,s,d,b,sl,rough,lift,impact,l,r,approach,br,depth,wet,rain,frozen,bank,away=map(float,sample)
         s=min(52.,abs(s))
         if last<0. or t<last:
             prior=s
             gear=int(s>=10.)+int(s>=21.)+int(s>=33.)
             throttle=accel=shift=kick=lock=0.
             slip=sand=touch=flight=left=right=doppler=0.
+            spray=snow=tow=0.
             rpm=.585
             last=t-1/60
         dt=1/60 if t==last and s==0. else min(.125,max(0.,t-last))
@@ -948,8 +954,14 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
         target=.585+ratio*s+.179*throttle+.083*slip+.082*b
         target+=.209*flight+.107*kick-.085*shift-.119*touch
         rpm=smooth_to(rpm,max(.54,min(2.08,target)),.062 if target>rpm else .106)
-        power=(1.-.54*shift)*(1.-.26*touch)
+        water_target=sat(depth+.22*wet+.28*rain)
+        snow_target=sat(frozen*(.34+.51*bank+.21*sl))*(1.-water_target)
+        spray=smooth_to(spray,water_target,.062)
+        snow=smooth_to(snow,snow_target,.062)
+        tow=smooth_to(tow,float(away>0.),.062)
+        power=(1.-.54*shift)*(1.-.26*touch)*(1.-.83*tow)
         contact=roll*(1.-flight)
+        dry=contact*(1.-.85*spray-.73*snow)
         grit=sat(.24*roll+.72*slip+.42*br+.24*v)
 
         # Use the change in proximity for the fly-by pitch reversal.
@@ -967,9 +979,11 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
             'score':(1.,1.-.063*roll-.056*slip-.046*max(left,right)-.18*touch),
             'engine':(rpm,(.048+.047*roll+.071*throttle+.015*kick)*power),
             'valves':(rpm*1.009,(.015+.024*v+.089*throttle+.023*b)*power),
-            'road':(.654+.651*v,(.032+.089*v)*contact*(1.-.71*sand)),
-            'sand':(.68+.539*v+.096*slip,contact*(sand*(.079+.171*grit)+.116*touch)),
-            'drift':(.771+.273*v+.117*slip+.052*math.sin(14.*t),.214*contact*slip*(1.-.704*sand)),
+            'road':(.654+.651*v,(.032+.089*v)*dry*(1.-.71*sand)),
+            'sand':(.68+.539*v+.096*slip,dry*(sand*(.079+.171*grit)+.116*touch)),
+            'drift':(.771+.273*v+.117*slip+.052*math.sin(14.*t),.214*dry*slip*(1.-.704*sand)),
+            'wash_run':(.72+.46*v,contact*spray*(.086+.103*v+.058*grit)),
+            'snow_run':(.62+.56*v+.08*slip,contact*snow*(.122+.118*grit)),
             'rush':(.734+.422*v+.149*b,.063*v*v+.133*b+.118*flight),
             'rival_l':(max(.49,other+.048*left),presence*left),
             'rival_r':(max(.49,other+.061*right),presence*right)
@@ -989,7 +1003,8 @@ def offline(telemetry,destination):
     frames = np.arange(numbers[-1]+1)
     count = len(frames)*800
     names=['speed','drift','boost','skid','loose','air','hit',
-           'near_left','near_right','closing','brake']
+           'near_left','near_right','closing','brake',
+           'water','wash','damp','frost','bank_depth','out_time']
     if 'boost' not in rows[0] and 'surge' in rows[0]:
         names[2]='surge'
     controls=[np.interp(frames,numbers,[float(r.get(k) or 0) for r in rows]) for k in names]
@@ -1011,6 +1026,7 @@ def offline(telemetry,destination):
     # Continuously interpolate vehicle pitch and gain. Preserve each layer's
     # playback position across blocks, even when the driver lifts off.
     for name,(speeds,gains) in tracks.items():
+        if not np.any(gains): continue
         source = read(out/'sounds'/(name+'.wav'))
         phase = 0.
         for start in range(0,count,rate):

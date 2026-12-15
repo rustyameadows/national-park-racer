@@ -225,10 +225,11 @@ func refresh()->void:
 	for layer:MultiMeshInstance3D in [_spray,_leaves,_litter,_flakes,_impact]:
 		layer.material_override.set_shader_parameter("night",float(night))
 	_spray.material_override.set_shader_parameter("snow",float(_powder))
-	_spray.material_override.set_shader_parameter("rainfall",.79 if sun else 1.)
+	_spray.material_override.set_shader_parameter("rainfall",(.79 if sun else 1.) if _wet else -1.)
 	_impact.material_override.set_shader_parameter("amount",.48 if sun else 1.)
 
 func pose(t:float)->void:
+	_spray.visible=_wet or _powder or _stage.ruts.spray_until>t
 	for layer:MultiMeshInstance3D in [_flakes,_banks,_impact,_leaves,_litter,_spray]:
 		if layer.visible:layer.material_override.set_shader_parameter("sec",t)
 	if _stage.field.is_empty():return

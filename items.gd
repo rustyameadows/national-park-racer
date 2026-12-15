@@ -1,6 +1,7 @@
 extends RefCounted
 ## Supply and Momentum share the 60 Hz race clock. No camera, visibility,
 ## animation or human-driver condition is needed to earn or deploy a badge.
+const Verges:=preload("verges.gd")
 const COUNT:=12
 const STEP:=1./60.
 const RETURN:=.78
@@ -62,7 +63,20 @@ func setup(route:RefCounted, fractions:Array):
 		for col in 4:
 			gates.append({"d":stations[index]*route.length,"path":0,"x":COLUMNS[col],"kind":ROWS[index%ROWS.size()][col],"ready":-100.,"owner":-1,"turns":0})
 
+# A tow keeps the badge and earned Momentum. Stop live effects immediately
+# so a boosted exit cannot run through hazards during respawn. Already
+# released stones, traps and trails still belong to the rest of the race.
+func on_fall(i:int,t:float)->void:
+	pending[i]=0.
+	drafting[i]=0
+	kind[i]=-1
+	breeze[i]=0
+	for timers in [boost_until,canopy,firefly,aurora,wake_until,gust_until,protected_until,stagger]:
+		timers[i]=t
+	for stamp in [tagged,blocked,spent,used,banked]:stamp[i]=-100.
+
 func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
+	if r.absent(i):return
 	if boost_until[i]>r.time and not refill:return
 	var prev:=floori(bank[i])
 	bank[i]=minf(3.,bank[i]+n)
@@ -73,7 +87,7 @@ func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
 				r.events.append("charge%d"%j)
 
 func spend(r:RefCounted,i:int)->void:
-	if bank[i]<1.:return
+	if bank[i]<1. or r.absent(i):return
 	bank[i]-=1.
 	spent[i]=r.time
 	boost_until[i]=maxf(r.time,boost_until[i])+1.
@@ -81,15 +95,21 @@ func spend(r:RefCounted,i:int)->void:
 	if not i:r.events.append("boost")
 
 func earn(r:RefCounted,i:int,sliding:bool,corner:float)->void:
-	if boost_until[i]>r.time:
+	if r.absent(i) or boost_until[i]>r.time:
 		pending[i]=0.
 		return
-	if sliding and absf(corner)>.32 and r.air_height[i]<.02:
-		pending[i]=minf(3.-bank[i],pending[i]+STEP*minf(1.,r.speed[i]/17.)*absf(corner)*1.42)
+	# Commitment matters more than holding the button on a gentle bend.
+	# Check the latched entry side, not current stick input: countersteering
+	# is a valid way to hold the slide through an apex.
+	var aligned:bool=i!=0 or r.automatic or r.slide_side*corner>=.0
+	if sliding and aligned and absf(corner)>.32 and r.air_height[i]<.02 and r.clean_slide(i):
+		var weight:=lerpf(.48,1.,smoothstep(.32,.94,absf(corner)))
+		var rate:float=1.28*absf(corner)*weight*minf(1.,r.speed[i]/17.)
+		pending[i]=minf(3.-bank[i],pending[i]+STEP*rate)
 	elif not sliding and pending[i]>0.:
 		charge(r,i,pending[i])
 		pending[i]=0.
-	if drafting[i] and r.speed[i]>5. and r.air_height[i]<.02:charge(r,i,STEP*.41)
+	if drafting[i] and r.speed[i]>5. and r.air_height[i]<.02 and r.hit[i]<.08 and r.brake[i]<.5:charge(r,i,STEP*.35)
 
 func _point(r:RefCounted,i:int)->Vector3:
 	return r.route.track(r.meters[i],r.branch[i],r.lane[i])+Vector3.UP*r.hop_height[i]
@@ -101,6 +121,8 @@ func _pop(r:RefCounted,q:Vector3,k:int)->void:
 	pops.append({"born":r.time,"kind":k,"pos":q})
 
 func _ward(r:RefCounted,i:int)->bool:
+	# A free grace interval or Aurora never consumes a shield.
+	if protected_until[i]>r.time or aurora[i]>r.time:return true
 	if canopy[i]>r.time:
 		canopy[i]=r.time
 		blocked[i]=r.time
@@ -108,7 +130,7 @@ func _ward(r:RefCounted,i:int)->bool:
 		if not i:r.events.append("block")
 		_pop(r,_point(r,i)+Vector3.UP*.78,CANOPY)
 		return true
-	return protected_until[i]>r.time or aurora[i]>r.time
+	return false
 
 func _tag(r:RefCounted,i:int,side:float,k:int)->void:
 	if _ward(r,i):return
@@ -137,7 +159,7 @@ func _release(r:RefCounted,i:int,k:int)->void:
 	"dir":-_forward(r,i).z,"pos":r.route.track(d,path,x)})
 
 func activate(r:RefCounted,i:int)->void:
-	if not enabled or held[i]<0:return
+	if not enabled or held[i]<0 or r.absent(i):return
 	var k:=held[i]
 	if (k==WEED or k==STONE) and r.air_height[i]>.03:return
 	held[i]=-1
@@ -161,7 +183,7 @@ func _gust(r:RefCounted,i:int)->void:
 	var here:=_point(r,i)
 	var radius:=13.5*minf(1.,(r.time-used[i]+.036)/.26)
 	for j in COUNT:
-		if i==j or breeze[i]&(1<<j):continue
+		if i==j or breeze[i]&(1<<j) or r.absent(j):continue
 		var rel:Vector3=frame*(_point(r,j)-here)
 		if rel.z>-.25 or -rel.z>radius or absf(rel.x)>1.5-.28*rel.z or absf(rel.y)>2.:continue
 		breeze[i]|=1<<j
@@ -169,6 +191,8 @@ func _gust(r:RefCounted,i:int)->void:
 		var side:=1. if rel.x>=0 else -1.
 		r.lateral[j]=clampf(r.lateral[j]+side*5.78,-8.,8.)
 		r.yaw_vel[j]=side*.86
+		# Overlapping gusts should not chain a rival off a ledge.
+		protected_until[j]=r.time+.72
 		r.hit[j]=.42
 		r.impact_side[j]=-side
 		total_gusts+=1
@@ -194,6 +218,8 @@ func _step_roll(r:RefCounted,obj:Dictionary)->bool:
 	obj.x+=obj.dx*STEP
 	if absf(obj.x)>edge:
 		if obj.bounce>=1 or not fast:return false
+		# There is no rail to reflect a skip across an exposed opening.
+		if not obj.path and r.verges.kind(obj.d,obj.x) in [Verges.CLIFF,Verges.WATER,Verges.FORD,Verges.LOOSE]:return false
 		obj.dx*=-1.
 		obj.x=signf(obj.x)*edge
 		obj.bounce+=1
@@ -204,7 +230,7 @@ func _step_roll(r:RefCounted,obj:Dictionary)->bool:
 	obj.pos=p
 	if life<.092:return true
 	for j in COUNT:
-		if j==obj.owner or r.hop_height[j]>.155:continue
+		if j==obj.owner or r.hop_height[j]>.155 or r.absent(j):continue
 		if absf(fposmod(r.meters[j]-obj.d+r.total*.5,r.total)-r.total*.5)>4.:continue
 		var rel:Vector3=_forward(r,j).inverse()*(p-_point(r,j))
 		if absf(rel.y)>.85 or absf(rel.z)>1.58 or absf(rel.x)>(1.41 if fast else 1.55):continue
@@ -238,7 +264,7 @@ func auto_use(r:RefCounted,i:int)->void:
 			if delay<2.05:
 				var target:=false
 				for j in COUNT:
-					if j==i:continue
+					if j==i or r.absent(j) or r.branch[i]!=r.branch[j]:continue
 					var ahead:=fposmod(r.meters[j]-r.meters[i],r.total)
 					if ahead>0. and ahead<16. and absf(r.lane[j]-r.lane[i])<2.4:target=true
 				if not target:return
@@ -251,19 +277,14 @@ func auto_use(r:RefCounted,i:int)->void:
 	activate(r,i)
 
 func tick(r:RefCounted)->void:
-	for i in COUNT:
-		if i:
-			var phase:=fposmod(r.meters[i],r.total)
-			var turn:=absf(r.route.bend(r.meters[i]+6.,r.branch[i]))
-			var jump_choice:bool=i%3==1 and r.branches[1]<r.total and phase>r.branches[1]-180. and phase<r.branches[1]
-			if bank[i]>=1. and boost_until[i]<=r.time and r.time-spent[i]>.21 and ((not jump_choice and turn<.38 and firefly[i]<r.time) or (jump_choice and phase>r.branches[1]-16.)):
-				spend(r,i)
-		if enabled and (r.automatic or i):auto_use(r,i)
+	r.pilots.think(r)
 	if not enabled:return
+	if r.automatic and not r.absent(0):auto_use(r,0)
 	while not catches.is_empty() and r.time-catches[0].born>.65:catches.pop_front()
 	while not trails.is_empty() and r.time-trails[0].born>1.15:trails.pop_front()
 	while not pops.is_empty() and r.time-pops[0].born>.55:pops.pop_front()
 	for i in COUNT:
+		if r.absent(i):continue
 		if gust_until[i]>r.time:_gust(r,i)
 		_wake(r,i)
 	for z in range(rolls.size()-1,-1,-1):
@@ -291,7 +312,7 @@ func collect(r:RefCounted,prev:PackedFloat64Array)->void:
 	for i in COUNT:
 		var d:float=(floori(float(row[i])/stations.size())+stations[row[i]%stations.size()])*r.total
 		if r.meters[i]<d:continue
-		if prev[i]<d and held[i]<0 and r.air_height[i]<.85:
+		if prev[i]<d and held[i]<0 and r.air_height[i]<.85 and not r.absent(i):
 			order.append(Vector2(inverse_lerp(prev[i],r.meters[i],d),i))
 		else:row[i]+=1
 	if order.is_empty():return

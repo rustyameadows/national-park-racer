@@ -9,6 +9,13 @@ var basin:Basin
 var forecast:=Weather.new()
 var code:="JOTR"
 var driver:=0
+var difficulty:=1
+var grip_pulse:=.0
+var impact_pulse:=.0
+var pad:=-1
+var haptics:=true
+var last_trigger:=-1.
+var rescue_fx:=preload("rescue_fx.gd").new()
 var weather:=0
 var bryce:=false
 var regional:=false
@@ -80,6 +87,10 @@ func _ready()->void:
 	if code!="JOTR":
 		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
 		race=preload("race.gd").new(route)
+	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
+	race.difficulty=difficulty
+	race.pilots.driver=driver
+	haptics=get_tree().get_meta("rumble",true)
 	night=get_tree().get_meta("night","night" in args)
 	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
 	race.alternate="alt" in args or night
@@ -119,7 +130,7 @@ func _film(args:PackedStringArray)->void:
 	if "raw" in args:raw=FileAccess.open(folder+"lap.rgb",FileAccess.WRITE)
 	var table:=FileAccess.open(folder+"lap.csv",FileAccess.WRITE)
 	var sections:=FileAccess.open(folder+"sections.csv",FileAccess.WRITE)
-	table.store_line("frame,speed,drift,boost,skid,loose,air,hit,near_left,near_right,closing,brake,cues")
+	table.store_line("frame,speed,drift,boost,skid,loose,air,hit,near_left,near_right,closing,brake,cues,water,wash,damp,frost,bank_depth,out_time")
 	sections.store_line("frame,section,meters")
 	var stop:=-1
 	if "still" in args:stop=int(args[args.find("still")+1])
@@ -139,7 +150,7 @@ func _film(args:PackedStringArray)->void:
 		i+=1
 		_step()
 		poslog.store_line("%d,%.5f"%[i,race.meters[0]])
-		table.store_line("%d,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%s"%[i,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0]," ".join(race.events)])
+		table.store_line("%d,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%s,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f"%[i,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0]," ".join(race.events),race.water[0],race.wash[0],race.damp,race.frost,race.bank_depth[0],race.out_time[0]])
 		if previous!=race.section:
 			previous=race.section
 			sections.store_line("%d,%s,%.1f"%[i,route.TITLES[previous],race.meters[0]])
@@ -177,23 +188,62 @@ func key(code:Key)->float:
 	return 1. if Input.is_key_pressed(code) else 0.
 
 func _step()->void:
-	var gas:=maxf(key(KEY_W),key(KEY_UP))-maxf(key(KEY_S),key(KEY_DOWN))
-	var steering:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
-	gas+=maxf(Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT),float(Input.is_joy_button_pressed(0,JOY_BUTTON_A)))-Input.get_joy_axis(0,JOY_AXIS_TRIGGER_LEFT)
-	gas=clampf(gas,-1.,1.)
-	var analog:=Input.get_joy_axis(0,JOY_AXIS_LEFT_X)
-	if absf(analog)>.14:steering+=signf(analog)*(absf(analog)-.14)/.86
-	steering+=float(Input.is_joy_button_pressed(0,JOY_BUTTON_DPAD_RIGHT))-float(Input.is_joy_button_pressed(0,JOY_BUTTON_DPAD_LEFT))
-	steering=clampf(steering,-1.,1.)
-	var burst:=key(KEY_SHIFT)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_B)
-	var use:=key(KEY_E)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_X)
-	race.advance(gas,steering,key(KEY_SPACE)>0. or Input.is_joy_button_pressed(0,JOY_BUTTON_RIGHT_SHOULDER),burst and not prev_burst,use and not prev_use)
+	var keyboard:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
+	var gas:=maxf(key(KEY_W),key(KEY_UP))
+	var stop:=maxf(key(KEY_S),key(KEY_DOWN))
+	var steering:=keyboard
+	var burst:=key(KEY_SHIFT)>0.
+	var use:=key(KEY_E)>0.
+	var hop:=key(KEY_SPACE)>0.
+	var connected:=Input.get_connected_joypads()
+	pad=connected[0] if not connected.is_empty() else -1
+	if pad>=0:
+		var rt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-.04)/.96,.0)
+		var lt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)-.04)/.96,.0)
+		gas=maxf(gas,maxf(rt,float(Input.is_joy_button_pressed(pad,JOY_BUTTON_A))))
+		stop=maxf(stop,lt)
+		var analog:=Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
+		if absf(analog)>.13:steering+=signf(analog)*(absf(analog)-.13)/.87
+		steering+=float(Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_RIGHT))-float(Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_LEFT))
+		burst=burst or Input.is_joy_button_pressed(pad,JOY_BUTTON_B)
+		use=use or Input.is_joy_button_pressed(pad,JOY_BUTTON_X)
+		hop=hop or Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_SHOULDER)
+	# Braking overrides the accelerator, including a held key or a trigger.
+	race.advance(-stop if stop>.0 else gas,clampf(steering,-1.,1.),hop,burst and not prev_burst,use and not prev_use)
 	prev_burst=burst
 	prev_use=use
 	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
 	_motion_tick()
 	if not capturing:
 		for id in race.events:music.cue(id)
+		if pad>=0 and not race.automatic and haptics:_haptic_tick()
+
+func _silence_pad()->void:
+	grip_pulse=.0
+	impact_pulse=.0
+	last_trigger=-1.
+	if pad>=0:Input.stop_joy_vibration(pad)
+
+func _haptic_tick()->void:
+	grip_pulse*=.80
+	impact_pulse*=.82
+	for cue in race.events:
+		match cue:
+			"boost","clean_pass":grip_pulse=.42
+			"drop","splash","land","bump","tag":impact_pulse=maxf(.35,race.shock*.88)
+			"gravel","powder","ford":impact_pulse=.22
+			"charge1","charge2","charge3":grip_pulse=.21
+	if race.completed>=race.LAPS:
+		_silence_pad()
+		return
+	if race.time-last_trigger<.048:return
+	var contact:float=smoothstep(2.,18.,race.speed[0])*(1.-gear[0].air)
+	var patter:=.5+.5*sin(race.time*43.)
+	var weak:=grip_pulse+contact*(.13*race.skid[0]+.12*race.loose[0]*patter+.18*race.water[0])
+	var strong:=impact_pulse+contact*(.1*race.bank_depth[0]+.04*race.brake[0])
+	if weak+strong>.074:
+		Input.start_joy_vibration(pad,minf(weak,.72),minf(strong,.85),.064)
+		last_trigger=race.time
 
 func _process(delta:float)->void:
 	if closing or capturing or waiting or paused:return
@@ -202,6 +252,7 @@ func _process(delta:float)->void:
 		_step()
 		carry-=race.H
 	_move()
+	music.surface(race)
 	if race.completed>=race.LAPS:
 		music.drive(race.time,0.,0.,0.)
 		if once:
@@ -215,6 +266,7 @@ func _notification(what:int)->void:
 func _finish()->void:
 	if closing:return
 	closing=true
+	_silence_pad()
 	music.stop()
 	var deadline:=Time.get_ticks_msec()+130
 	while Time.get_ticks_msec()<deadline:
@@ -229,6 +281,11 @@ func _begin(auto:bool)->void:
 	var powered:=race.items.enabled
 	race=preload("race.gd").new(route)
 	race.items.enabled=powered
+	race.difficulty=difficulty
+	race.pilots.driver=driver
+	_silence_pad()
+	prev_use=false
+	prev_burst=false
 	_time_of_day()
 	race.automatic=auto
 	race.alternate=night
@@ -240,11 +297,13 @@ func _begin(auto:bool)->void:
 func _select_park()->void:
 	if closing:return
 	closing=true
+	_silence_pad()
 	get_tree().set_meta("code",code)
 	get_tree().set_meta("driver",driver)
 	get_tree().set_meta("night",night)
 	get_tree().set_meta("weather",weather)
 	get_tree().set_meta("items",race.items.enabled)
+	get_tree().set_meta("difficulty",difficulty)
 	get_tree().set_meta("selecting",true)
 	music.stop()
 	get_tree().change_scene_to_file("res://menu.tscn")
@@ -259,7 +318,16 @@ func _unhandled_input(event:InputEvent)->void:
 	match event.button_index:
 		JOY_BUTTON_START:proxy.keycode=KEY_P if not waiting else KEY_ENTER
 		JOY_BUTTON_Y:proxy.keycode=KEY_TAB
-		JOY_BUTTON_A:proxy.keycode=KEY_ENTER
+		JOY_BUTTON_A:proxy.keycode=KEY_P if paused else KEY_ENTER
+		JOY_BUTTON_X:
+			if paused or waiting or race.completed>=3:proxy.keycode=KEY_I
+			else:return
+		JOY_BUTTON_LEFT_STICK:
+			if paused:proxy.keycode=KEY_U
+			else:return
+		JOY_BUTTON_RIGHT_STICK:
+			if paused:proxy.keycode=KEY_R
+			else:return
 		_:return
 	_unhandled_key_input(proxy)
 
@@ -282,6 +350,10 @@ func _unhandled_key_input(event:InputEvent)->void:
 			night=not night
 			race.alternate=night
 			_time_of_day()
+		KEY_U:
+			haptics=not haptics
+			get_tree().set_meta("rumble",haptics)
+			_silence_pad()
 		KEY_H:hud.visible=not hud.visible
 		KEY_C:touring=not touring
 		KEY_V:cam_low=not cam_low
@@ -290,13 +362,16 @@ func _unhandled_key_input(event:InputEvent)->void:
 			AudioServer.set_bus_mute(0,silent)
 		KEY_TAB:
 			if waiting or race.completed>=3:_begin(true)
-			else:race.automatic=not race.automatic
+			else:
+				race.automatic=not race.automatic
+				_silence_pad()
 		KEY_R:_begin(race.automatic)
 		KEY_ENTER,KEY_W,KEY_UP:
 			if waiting or race.completed>=3:_begin(false)
 		KEY_P:
 			if waiting or race.completed>=3:return
 			paused=not paused
+			_silence_pad()
 			for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=paused
 	_move()
 
@@ -417,6 +492,8 @@ func _build() -> void:
 	powers=preload("powers.gd").new()
 	world.add_child(powers)
 	powers.build()
+	world.add_child(rescue_fx)
+	rescue_fx.build()
 	world.add_child(pickups)
 	pickups.build()
 	world.add_child(head)
@@ -482,11 +559,13 @@ func _time_of_day()->void:
 		e.ambient_light_energy*=.91
 	race.damp=wet
 	race.frost=snow
+	race.grit=1. if state in ["Sand gusts","Cinder gusts","Gypsum drift"] else .0
 
 
 
 func _reset_carriers()->void:
 	dust.reset()
+	rescue_fx.reset()
 	ruts.reset()
 	gear.clear()
 	bodies.resize(race.DRIVERS)
@@ -522,6 +601,9 @@ func _motion_tick()->void:
 			rig.at_rest=true
 			continue
 		rig.update(car,i,route,race,route_props.tread)
+		if race.absent(i):
+			rescue_fx.pose(race,car,rig,i)
+			continue
 		if not i:continue
 		var rel:=car.position-field[0].position
 		var behind:=-cam_dir.dot(rel)
@@ -532,6 +614,7 @@ func _motion_tick()->void:
 	# A critically damped camera stays on the same side of a close pass.
 	boom+=(pressure-crowd)*.071-boom*.45
 	crowd=clampf(crowd+boom,0.,1.)
+	rescue_fx.tick(race.time)
 	dust.tick(race.time,field)
 	ruts.tick(race,field,night)
 
@@ -574,12 +657,28 @@ func _move()->void:
 		target.y+=.41*open
 		camera.fov+=4.9*open
 		camera.position.y-=.21*open
+	# Keep the horizon visible while the camera pulls back towards the road.
+	# Smooth the speed cue so tapping either pedal cannot flick the lens.
+	var tow:=race.out_time[0]
+	if tow>.0:
+		var home:Vector3=route.track(d,0,.0)
+		var swing:=smoothstep(.0,.37,race.TOW_TIME-tow)
+		var center:=1.-smoothstep(.0,.64,tow)
+		var side:=signf(race.lane[0])
+		var overlook:=home+trail*6.8+up*5.5+right*side*3.3
+		camera.position=camera.position.lerp(overlook,swing).lerp(home+trail*5.9+up*2.85,center)
+		target=target.lerp(eye+right*side*1.27-up*.87,swing).lerp(home+up*1.43,center)
+	if tow<.0:
+		var drop:=1.-smoothstep(.0,.37,tow+race.REJOIN)
+		target.y+=drop*.57
+		camera.position.y+=drop*.55
+	camera.fov+=2.7*smoothstep(18.,45.,race.speed[0])-.81*cam_dive
 	camera.look_at(target,up)
 	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
 	var count:=0
 	for i in race.DRIVERS:
 		var car:=field[i]
-		if not car.visible:continue
+		if not car.visible or race.out_time[i]>.0:continue
 		var rig:=gear[i]
 		var p:Vector3=rig.ground
 		var f:Vector3=rig.forward
@@ -594,7 +693,7 @@ func _move()->void:
 	head.look_at(eye+aim*10.-up*1.35)
 	amber.position=eye+up*4.-aim*3.55+right*1.65
 	amber.look_at(eye+up*.58)
-	if race.automatic and touring and not waiting and race.completed==0:
+	if race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
 		_scenic(d)
 	if cam_close:
 		var r:Basis=route.facing(d,path)

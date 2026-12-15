@@ -23,6 +23,8 @@ func _run()->void:
 	for i in 3:desk._activate("next")
 	desk._activate("forward")
 	desk._activate("weather")
+	desk._activate("rivals")
+	check(desk._level==2,"Rally cycles to Expert")
 	desk._activate("time")
 	desk._activate("studio")
 	var studio:=current_scene.get_child(1)
@@ -43,6 +45,7 @@ func _run()->void:
 	await scene_changed
 	var race:=current_scene
 	check(race.code=="OLYM" and race.driver==1 and race.night and race.weather==1,"first selection")
+	check(race.race.difficulty==2 and race.race.pilots.driver==1,"difficulty and seat assignments")
 	check(not race.waiting and race.race.automatic and race.touring,"watch mode")
 	key(KEY_P)
 	key(KEY_B)
@@ -56,6 +59,8 @@ func _run()->void:
 	race=current_scene
 	check(race.code=="YOSE" and not race.race.automatic and not race.race.items.enabled,"manual drive")
 	check(not race.waiting,"manual race starts")
+	key(KEY_R)
+	check(race.race.difficulty==2 and race.race.pilots.driver==1,"restart retains difficulty and pilot style")
 	key(KEY_P)
 	key(KEY_I)
 	check(race.paused and race.race.items.enabled,"toggle without restart")

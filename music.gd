@@ -1,7 +1,8 @@
 extends Node
-## Comet Run. A seamless 40-bar instrumental with eight motion layers
+## Comet Run. A seamless 40-bar instrumental with ten motion layers
 ## and independent one-shots. All players inherit this node's pause mode.
-## The offline renderer in score.py uses the same pitch and gain curves.
+## score.py supplies the engine and score. sounds/terrain_audio.py builds
+## the additional wet and frozen tire sounds and terrain cues.
 
 const TRACKS := {
 	"score": preload("res://carved.wav"),
@@ -10,11 +11,20 @@ const TRACKS := {
 	"drift": preload("res://sounds/drift.wav"),
 	"valves": preload("res://sounds/valves.wav"),
 	"sand": preload("res://sounds/sand.wav"),
+	"wash_run": preload("res://sounds/wash_run.wav"),
+	"snow_run": preload("res://sounds/snow_run.wav"),
 	"rival_l": preload("res://sounds/rival_l.wav"),
 	"rival_r": preload("res://sounds/rival_r.wav"),
 	"rush": preload("res://sounds/rush.wav")
 }
 const CUES := {
+	"clean_pass": preload("res://sounds/clean_pass.wav"),
+	"drop": preload("res://sounds/drop.wav"),
+	"splash": preload("res://sounds/splash.wav"),
+	"return": preload("res://sounds/return.wav"),
+	"powder": preload("res://sounds/powder.wav"),
+	"gravel": preload("res://sounds/gravel.wav"),
+	"ford": preload("res://sounds/ford.wav"),
 	"bump": preload("res://sounds/bump.wav"),
 	"pickup": preload("res://sounds/pickup.wav"),
 	"canopy": preload("res://sounds/canopy.wav"),
@@ -93,6 +103,16 @@ var _left := 0.
 var _right := 0.
 var _doppler := 0.
 var _rpm := .585
+var _surface_target:=Vector3.ZERO
+var _surface_mix:=Vector3.ZERO
+
+
+# X is tire spray (wash retained on exit), Y is powder under compression.
+# Z eases off the engine while the driver is away from the road.
+func surface(race:RefCounted)->void:
+	var spray:=clampf(race.water[0]+.22*race.wash[0]+.28*race.damp,0.,1.)
+	var snow:=clampf(race.frost*(.34+.51*race.bank_depth[0]+.21*race.skid[0]),0.,1.)
+	_surface_target=Vector3(spray,snow*(1.-spray),1. if race.out_time[0]>0. else 0.)
 
 
 func _follow(a:float, target:float, seconds:float) -> float:
@@ -119,6 +139,7 @@ func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
 		_right=0.
 		_doppler=0.
 		_rpm=.585
+		_surface_mix=Vector3.ZERO
 		_last=t-1./60.
 	# The results screen freezes the race clock. Settle into idle even
 	# when there are no more physics ticks advancing the telemetry.
@@ -154,7 +175,8 @@ func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
 	var target:float=.585+RATIOS[_gear]*s+.179*_throttle+.083*_slip+.082*boost
 	target+=.209*_flight+.107*_kick-.085*_shift-.119*_touch
 	_rpm=_follow(_rpm,clampf(target,.54,2.08),.062 if target>_rpm else .106)
-	var power := (1.-.54*_shift)*(1.-.26*_touch)
+	_surface_mix=_surface_mix.lerp(_surface_target,1.-exp(-_dt/.062))
+	var power := (1.-.54*_shift)*(1.-.26*_touch)*(1.-.83*_surface_mix.z)
 	var contact := roll*(1.-_flight)
 	var grit := clampf(.24*roll+.72*_slip+.42*brake+.24*v,0.,1.)
 
@@ -171,9 +193,13 @@ func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
 	_layer("score",1.,1.-.063*roll-.056*_slip-.046*maxf(_left,_right)-.18*_touch)
 	_layer("engine",_rpm,(.048+.047*roll+.071*_throttle+.015*_kick)*power)
 	_layer("valves",_rpm*1.009,(.015+.024*v+.089*_throttle+.023*boost)*power)
-	_layer("road",.654+.651*v,(.032+.089*v)*contact*(1.-.71*_sand))
-	_layer("sand",.68+.539*v+.096*_slip,contact*(_sand*(.079+.171*grit)+.116*_touch))
-	_layer("drift",.771+.273*v+.117*_slip+.052*sin(14.*t),.214*contact*_slip*(1.-.704*_sand))
+	# Blend between road beds instead of summing every tire voice at full gain.
+	var dry:=contact*(1.-.85*_surface_mix.x-.73*_surface_mix.y)
+	_layer("road",.654+.651*v,(.032+.089*v)*dry*(1.-.71*_sand))
+	_layer("sand",.68+.539*v+.096*_slip,dry*(_sand*(.079+.171*grit)+.116*_touch))
+	_layer("drift",.771+.273*v+.117*_slip+.052*sin(14.*t),.214*dry*_slip*(1.-.704*_sand))
+	_layer("wash_run",.72+.46*v,contact*_surface_mix.x*(.086+.103*v+.058*grit))
+	_layer("snow_run",.62+.56*v+.08*_slip,contact*_surface_mix.y*(.122+.118*grit))
 	_layer("rush",.734+.422*v+.149*boost,.063*v*v+.133*boost+.118*_flight)
 	_layer("rival_l",maxf(.49,other+.048*_left),presence*_left)
 	_layer("rival_r",maxf(.49,other+.061*_right),presence*_right)
