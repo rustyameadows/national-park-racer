@@ -32,6 +32,18 @@ const PATHS:={
 		"Northside Drive":Vector2(-429.248,-47.867), # 37567763
 	}
 }
+# The starting camera looks along a short tangent of the mapped road,
+# trail or bridge. Clockwise from north. These are also the order of the
+# alternate starts at the desk. Once moving, there is no lane assist.
+const BEARINGS:={
+	"JOTR":{"Park Boulevard":155.,"Intersection Rock access":210.,"Hidden Valley Campground":159.,
+		"Barker Dam approach":209.,"Hidden Valley approach":104.,"Minerva-Hoyt":237.},
+	"OLYM":{"Hoh Road":78.,"Hoh Campground":217.,"Hoh River Trail":240.,
+		"Spruce Nature Trail":77.,"Taft Creek":208.,"Hoh Mini-Loop":135.},
+	"YOSE":{"Sentinel Bridge":7.,"Northside Drive":107.,"Southside Drive":292.,
+		"Lower Yosemite Fall Trail":9.,"Valley Loop Trail":17.,"Bike Path":342.,"Valley Loop east":95.}
+}
+const WIDTH:={"JOTR":1632,"OLYM":1920,"YOSE":2048}
 const Crossings=preload("crossings.gd")
 var crossings:Crossings
 var labels:Dictionary
@@ -92,6 +104,7 @@ func _init(code:String)->void:
 	file.data_array=raw.slice(4).decompress(raw.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
 	var start:=Vector2(file.get_32(),file.get_32())
 	extent=file.get_32()
+	assert(extent==WIDTH[code])
 	bounds=Rect2(start,Vector2.ONE*extent)
 	mapping=file.get_data(5*5*8)[1].to_int32_array()
 	var count:=extent*extent

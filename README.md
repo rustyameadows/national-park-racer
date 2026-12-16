@@ -47,6 +47,8 @@ The desk also accepts mouse input. Escape closes an open panel or exits from the
 
 At the desk, press **E**, squeeze the right trigger or click **Explore**. Choose a park with left and right. Up and down cycle **Free drive**, **On foot** and **Guided visit**. Start with Enter or gamepad A. Your animal driver, time of day and weather come from the desk.
 
+Use **Start at** to cycle locations with the chevrons, [ and ] or LB and RB. Free drive and On foot each offer the loop entrance and 19 alternate starts across the three parks. Try Park Boulevard, Hoh Road or Sentinel Bridge. Choose **M** or gamepad **X** on this screen to open the full map directly. Right-click open ground to start there, or place a pin and drive to it. Guided visits always start at the first view.
+
 The default is Free drive. Try steering away from the red line at Hidden Valley. Stop and drag the camera all the way around the kart, switch to the driver’s seat to look above the cliffs, then step out and walk. The miniature kart and walker move across the surveyed terrain independently of the guide. There’s no timer, race traffic or pick-up sequence.
 
 | During Explore | Keyboard and mouse | Gamepad |

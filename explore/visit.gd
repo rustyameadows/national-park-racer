@@ -108,14 +108,23 @@ func start(stage:Node3D)->void:
 	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
 	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
 	if has_kart:_build_car()
+	var tree:=get_tree()
+	var title:String=tree.get_meta("start_here","")
+	var choose:bool=tree.get_meta("choose_on_map",false)
+	if tree.has_meta("start_here"):tree.remove_meta("start_here")
+	if tree.has_meta("choose_on_map"):tree.remove_meta("choose_on_map")
 	if running:
 		show_stop(0,true)
+	elif trail.ground.field.labels.has(title) and travel_to(trail.ground.field.labels[title]):
+		previous={}
+		time_left=.0
 	else:
 		# The south fork at Olympic starts on a steep bank. Begin higher
 		# in the rain forest. Keep the guide's first viewpoint unchanged.
 		relocate(trail.length*.19 if host.code=="OLYM" else .0)
 	start_at=position_m
 	view(0.)
+	if choose and roaming:_set_map(true)
 
 func _build_car()->void:
 	if miniature:return
@@ -403,8 +412,11 @@ func travel_to(p:Vector2)->bool:
 		mark("Too steep or crowded. Pick a more open spot.")
 		return false
 	var h:=Rover.angle(Rover.flat(-camera.basis.z))
+	var title:=g.field.label_at(p)
 	if survey:h=survey.yaw
 	elif pin.is_finite() and pin.distance_to(choose)>3.:h=Rover.angle(pin-choose)
+	elif g.field.BEARINGS[host.code].has(title) and g.field.labels[title].distance_to(p)<.1:
+		h=deg_to_rad(g.field.BEARINGS[host.code][title])
 	elif g.field.material(choose)>=5:
 		# Start looking down the road. Steering remains completely free.
 		var road:=g.field.street_at(choose)
@@ -418,7 +430,6 @@ func travel_to(p:Vector2)->bool:
 	path_to_here.clear()
 	_free(choose,h)
 	view(0.)
-	var title:=g.field.label_at(p)
 	if not title.is_empty():mark(title if choose.distance_to(p)<.1 else "Near "+title)
 	elif choose.distance_to(p)>.1:mark("Placed on nearby open ground")
 	else:mark("Free drive" if has_kart else "On foot")

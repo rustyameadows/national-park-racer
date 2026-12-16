@@ -252,6 +252,7 @@ func navigation()->void:
 		key(v,KEY_M)
 	for title:String in g.field.labels:
 		var target:Vector2=g.field.labels[title]
+		check(g.field.BEARINGS[code].has(title),"start heading "+title)
 		check(g.safe(target) and g.field.material(target)>0,"dry mapped target "+title)
 		check(ui.labels.has(title),"visible label "+title)
 		if not ui.labels.has(title):continue
@@ -262,6 +263,15 @@ func navigation()->void:
 		click(point,MOUSE_BUTTON_RIGHT)
 		check(not v.mode_map and v.here().distance_to(target)<.02 and v.roaming,"travel to "+title)
 		check(not v.pin.is_finite(),"arrival clears pin")
+		var heading:=deg_to_rad(g.field.BEARINGS[code][title])
+		check(absf(angle_difference(v.rover.heading,heading))<.001,"start along mapped segment "+title)
+		var probe:=Rover.new(g)
+		probe.place(target,heading,true)
+		var bumps:=0
+		for j in 180:
+			probe.advance(H,Vector2.DOWN,false,false,heading)
+			if probe.blocked_for>.0:bumps+=1
+		check(bumps==0 and probe.pos.distance_to(target)>13.,"unobstructed departure "+title)
 		button(JOY_BUTTON_START)
 		button(JOY_BUTTON_LEFT_STICK)
 		check(not v.mode_map and v.here().distance_to(here)<.01,"return from side path")
@@ -498,5 +508,30 @@ func run():
 		key(v,KEY_ESCAPE)
 		await scene_changed
 		check(not get_meta("explore"),"back at desk")
+		# The park menu can also begin on a named branch or on the map.
+		desk=current_scene.get_child(0)
+		key(desk,KEY_E)
+		var choices:Dictionary=desk.VisitorField.BEARINGS[code]
+		check(desk.COVER[desk._focus]==code and desk._entry_title()=="","start at original entrance")
+		for place:String in choices:
+			key(desk,KEY_BRACKETRIGHT)
+			check(desk._entry_title()==place,"entry available "+place)
+		key(desk,KEY_BRACKETRIGHT)
+		check(desk._entry_title()=="","wrap location choices")
+		key(desk,KEY_BRACKETRIGHT)
+		var dest:String=desk._entry_title()
+		if code=="YOSE":key(desk,KEY_DOWN)
+		key(desk,KEY_M if code=="OLYM" else KEY_ENTER)
+		await scene_changed
+		v=current_scene.visit
+		v.set_process(false)
+		g=v.trail.ground
+		check(v.roaming and v.has_kart==(code!="YOSE"),"start mode")
+		check(v.mode_map==(code=="OLYM"),"optional start on map")
+		if v.mode_map:key(v,KEY_M)
+		check(v.here().distance_to(g.field.labels[dest])<.01 and v.previous.is_empty(),"direct start "+dest)
+		check(not has_meta("start_here") and not has_meta("choose_on_map"),"consume entry choice")
+		key(v,KEY_ESCAPE)
+		await scene_changed
 	print("Free roam • ",checks," checks • ",failed," failures")
 	quit(int(failed>0))
