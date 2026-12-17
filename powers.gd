@@ -191,19 +191,19 @@ func pose(t: float, field: Array[Node3D], camera: Camera3D) -> void:
 		var until: float = kit.canopy[i]-t
 		var broken: float = t-kit.blocked[i]
 		if until>0.:
-			_canopy(car,2.6-until,until,level,detail)
+			_canopy(car,kit.CANOPY_TIME-until,until,level,detail)
 		if broken>=0. and broken<.64:
 			_shatter(car,broken/.64,level,detail)
 		until=kit.firefly[i]-t
-		if until>0.: _swarm(car,2.25-until,until,level,detail)
+		if until>0.: _swarm(car,kit.FIREFLY_TIME-until,until,level,detail)
 		until=kit.wake_until[i]-t
 		if until>0.: _catch_wake(car,minf(until*4.,1.)*level)
 		until=kit.aurora[i]-t
-		if until>0.: _aurora(car,1.65-until,until,level,detail)
+		if until>0.: _aurora(car,t-kit.run_start[i],until,level,detail)
 		if age>=0.:
 			match kit.kind[i]:
 				2:
-					if age<.42: _gust(car,age/.42,level,detail)
+					if age<kit.GUST_TIME: _gust(car,age/kit.GUST_TIME,level,detail)
 				3,4:
 					if age<.36: _release(car,age/.36,level,kit.kind[i]==3,detail)
 				6:

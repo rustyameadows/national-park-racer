@@ -1,5 +1,5 @@
 extends RefCounted
-## The one driving layout used by both game modes. No camera vector enters
+## Shared controls with mode-specific rear triggers. No camera vector enters
 ## the pedal, steering or drift calculation. Foot travel and flight explicitly
 ## opt into the second axis of the movement stick.
 const STEER_DEAD:=.15
@@ -16,6 +16,10 @@ const WALK:=256
 const PEDAL_R:=512
 const PEDAL_L:=1024
 
+# A/B always operate the pedals. In a race the two rear triggers have
+# independent edges for spending Momentum. Explore also supports analog
+# pedals, which are useful at walking pace near a marker.
+var racing:=false
 var pad:=-1
 var using_pad:=false
 var left:=Vector2.ZERO
@@ -135,6 +139,11 @@ func release()->void:
 	# Snapshot now, before a newly pressed control can be mistaken for the one that closed the menu.
 	sample(.0)
 
+# Holding A through a new race's countdown is a valid launch. Keep
+# menu inputs like a held trigger suppressed until their next pull.
+func arm_grid()->void:
+	if racing:_blocked&=~GAS
+
 func take(action:int)->bool:
 	var active:=bool(_pressed&action)
 	_pressed&=~action
@@ -197,8 +206,13 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	if buttons&(1<<JOY_BUTTON_LEFT_SHOULDER):held|=ACTION
 	if buttons&(1<<JOY_BUTTON_Y):held|=FAST
 	if buttons&(1<<JOY_BUTTON_X):held|=REAR
-	if rt>.0:held|=PEDAL_R
-	if lt>.0:held|=PEDAL_L
+	# Keep a trigger down until a definite release. This accepts digital
+	# ZL/ZR and avoids spending the whole bank on a noisy analog squeeze.
+	var down_before:=_last|_blocked
+	var rt_edge:=(.22 if down_before&PEDAL_R else .53) if racing else .0
+	var lt_edge:=(.22 if down_before&PEDAL_L else .53) if racing else .0
+	if rt>rt_edge:held|=PEDAL_R
+	if lt>lt_edge:held|=PEDAL_L
 	if absf(side)>.001:held|=TURN
 	if absf(walk)>.001:held|=WALK
 	if _rearm:
@@ -210,16 +224,18 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	if _blocked&TURN:side=.0
 	if _blocked&WALK:walk=.0
 	held&=~_blocked
-	_pressed|=held&~_last&(FAST|ACTION|SLIDE)
+	var rising:=held&~_last
+	_pressed|=rising&(FAST|ACTION|SLIDE)
+	if racing and rising&(PEDAL_L|PEDAL_R):_pressed|=FAST
 	_last=held
 	steer=clampf(side,-1.,1.)
 	travel=Vector2(steer,clampf(walk,-1.,1.)).limit_length()
-	var gas:=maxf(rt,float(bool(held&GAS)))
-	var brake:=maxf(lt,float(bool(held&STOP)))
+	var gas:=maxf(.0 if racing else rt,float(bool(held&GAS)))
+	var brake:=maxf(.0 if racing else lt,float(bool(held&STOP)))
 	brake_only=brake>.0 and gas>.0
 	drive=-brake if brake>.0 else gas
 	drift=bool(held&SLIDE)
-	boost=bool(held&FAST)
+	boost=bool(held&FAST) or (racing and bool(held&(PEDAL_L|PEDAL_R)))
 	use=bool(held&ACTION)
 	rear=bool(held&REAR)
 	if rear:target=Vector2.ZERO

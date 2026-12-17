@@ -42,12 +42,12 @@ func think(r:RefCounted)->void:
 		if r.time>=_next[i]:
 			var level:=clampi(r.difficulty,0,2) if i else 1
 			var who:=(driver+i)%COUNT
-			# Rally is a mixed field. Two drivers are still learning
-			# corner entries, while one expert challenges for the podium.
+			# Rally is a mixed field. The front runner takes bigger risks
+			# but still makes mistakes on entry, as the other drivers do.
 			# Seats stay fixed throughout the race, independent of player rank.
 			if level==1 and i:
 				if i==2 or i==8:level=0
-				elif i==5:level=2
+				elif i==5 and sin(r.meters[i]*.011+who)>-.03:level=2
 			_plan(r,i,level,who,STYLE[who])
 			# Different reaction times also spread the cost over frames.
 			_next[i]=r.time+(10.-3.*level+float(who%3)-.1)/60.
@@ -77,8 +77,18 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 		if v<12.:throttle[i]=maxf(.52,throttle[i])
 		if v>33.+(who%4) and entry>.08:throttle[i]*=.48
 		if v>37.4+1.35*(who%4):throttle[i]=minf(throttle[i],.26)
+	elif i and r.difficulty==1:
+		# Ease off in places rather than executing every section at
+		# perfect pressure. These rhythms don't depend on player pace.
+		var focus:=.5+.5*sin(d*.019+who*4.57)
+		var ease:=(.15+.132*focus+.012*(who%3))*(.87 if i==5 else 1.)
+		# With the supply rows disabled, there is no need to reserve
+		# as much room for an evasive move.
+		throttle[i]*=1.-ease*(1. if kit.enabled else .36 if i==5 else .61)
+	elif i and level==2:
+		throttle[i]*=.99-.02*(.5+.5*sin(d*.017+who))
 	if d<0.:throttle[i]=1.-caution*.29
-	var trigger:=(.30 if level==2 else .35)+.52*caution-(.04 if _slide[i] else .0)
+	var trigger:=(.35 if level==2 else .405)+.56*caution-(.04 if _slide[i] else .0)
 	_slide[i]=int(path!=2 and v>7. and absf(bend)>trigger and near*bend>0. and absf(x)<3.65)
 
 	var leader:=_traffic(r,i,d,x,path)
@@ -105,8 +115,11 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	if level==2:aim=near*2.61+far*.37+.36*sin(d*.031+who*2.73)
 	if patient and ahead<10.:aim=lerpf(aim,r.lane[leader],.81)
 	if path:aim=near*.54
-	elif entering:aim=-2.18 if fork[i] else 1.94
-	elif d<9.:aim=-1.9 if r.GRID[i]%2==0 else 1.9
+	elif entering:
+		# Auto drive can commit to the requested cut while the lane
+		# is clear. Traffic still has priority in the contact solver.
+		aim=(-2.62 if i==0 else -2.18) if fork[i] else 1.94
+	elif d<9.:aim=-1.9 if r.grid[i]%2==0 else 1.9
 	elif kit.enabled and kit.held[i]<0:
 		aim=_supplies(r,i,d,x,v,aim,style)
 	var danger:=_danger(r,i,d,x,v,path) if kit.enabled else INF
@@ -180,7 +193,10 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 	var style:int=STYLE[who]
 	var sand:float=r.branches[0]-lap_d
 	var jump:float=r.branches[1]-lap_d
-	var entering:=path==0 and ((sand>=0. and sand<43.) or (jump>=0. and jump<47.))
+	# At boosted speed the old fixed 43 m was too late to change
+	# from the far shoulder, especially when another kart was passing.
+	var approach:=clampf(v*1.74,46.,85.)
+	var entering:=path==0 and ((sand>=0. and sand<approach) or (jump>=0. and jump<approach))
 	var explorer:=style==EXPLORER or (who+floori(d/r.total))%4==1
 	if level==0:explorer=style==EXPLORER and d>=r.total
 	elif level==1:explorer=style==EXPLORER or (d>=r.total and explorer)
@@ -188,7 +204,7 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 	var take:=false
 	if entering:
 		if i==0:take=r.alternate
-		elif sand>=.0 and sand<43.:take=explorer or (level==2 and pass_now)
+		elif sand>=.0 and sand<approach:take=explorer or (level==2 and pass_now)
 		else:
 			var eta:=jump/maxf(v,15.)
 			var gust:=fposmod(r.time+eta,4.)<3.1
@@ -196,12 +212,14 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 			take=save and gust and ready and (v>16. or eta>.4)
 	fork[i]=int(take)
 	var jump_now:=take and jump>=.0 and jump<minf(16.,v*.71+2.)
-	if i and kit.bank[i]>=1. and kit.boost_until[i]<=r.time and r.air_height[i]<.02:
+	if i and kit.bank[i]>=1. and kit.boost_until[i]<=r.time and r.air_height[i]<.02 and kit.stagger[i]<=r.time and kit.aurora[i]<=r.time:
 		var clear:bool=ahead>5.5 or pass_now and ahead>4. and absf(line[i]-x)>1.7
 		var release:=.17+.15*level+(.11 if style==SPRINTER else .0)
 		var commit:bool=not save or kit.bank[i]>=2. and jump>51.
 		var straight:=absf(near)<release and absf(far)<release+.27
-		if jump_now or (path==0 and commit and straight and clear and kit.firefly[i]<r.time):
+		var launch:bool=r.time-r.countdown>.65+.145*(who%5)
+		var opportunity:bool=not kit.enabled or level==2 or kit.bank[i]>1.75 or sin(d*.033+who*2.31)>(-.46 if level==1 else .48)
+		if jump_now or (launch and opportunity and path==0 and commit and straight and clear and kit.firefly[i]<r.time):
 			kit.spend(r,i)
 	return entering
 
@@ -268,6 +286,7 @@ func _badge(r:RefCounted,i:int,bend:float,level:int,danger:float)->void:
 	var age:float=r.time-kit.caught[i]
 	var k:int=kit.held[i]
 	var defensive:=danger!=INF and (k==Kit.CANOPY or (k==Kit.GUST and _weed_ahead))
+	if kit.aurora[i]>r.time or kit.stagger[i]>r.time:return
 	if age<(.16 if defensive else .96-.25*level+.04*(i%4)):return
 	var use:=age>2.66
 	match k:
@@ -278,9 +297,10 @@ func _badge(r:RefCounted,i:int,bend:float,level:int,danger:float)->void:
 				var dx:float=absf(r.lane[other]-r.lane[i])
 				if k==Kit.WEED:
 					if d< -2. and d> -14. and dx<1.74:use=true
-				elif d>.7 and d<(12. if k==Kit.GUST else 19.) and dx<2.:
+				elif d>.7 and d<(16. if k==Kit.GUST else 22.) and dx<2.6:
 					use=true
 			if k==Kit.GUST and defensive:use=true
+			if k==Kit.STONE and not use and age>1.4 and kit._target(r,i)>=0:use=true
 		Kit.CANOPY:use=use or defensive or _count>1 or age>1.48
 		Kit.AURORA,Kit.FIREFLY:use=use or bend<.5 and kit.boost_until[i]<=r.time
 		Kit.SUN:use=use or kit.bank[i]<1.6

@@ -12,6 +12,8 @@ var trail:RefCounted
 var visit:Node
 var driver:=0
 var difficulty:=1
+var rear_grid:=false
+var auto_gas:=false
 var encore:=.0
 var grip_pulse:=.0
 var impact_pulse:=.0
@@ -133,10 +135,15 @@ func _ready()->void:
 	hud.visible=not "clean" in args
 	add_child(music)
 	waiting=not (capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
+	controls.racing=true
+	rear_grid=get_tree().get_meta("rear_grid","rear-grid" in args)
+	auto_gas=get_tree().get_meta("auto_gas","auto-gas" in args)
+	if rear_grid:race.back_row()
 	race.automatic=get_tree().get_meta("autodrive",not waiting)
 	silent=AudioServer.is_bus_mute(0)
 	controls.using_pad=not Input.get_connected_joypads().is_empty()
 	controls.release()
+	controls.arm_grid()
 	_reset_carriers()
 	_move()
 	print("PARKBOUND Relay • ",snapped(route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
@@ -223,7 +230,8 @@ func _step()->void:
 	orbit_blend=move_toward(orbit_blend,1. if keep_orbit else .0,race.H*3.25)
 	var hop:=controls.take(Controls.SLIDE) or controls.drift
 	var reverse:=controls.reversing(race.H,race.speed[0])
-	race.advance(controls.drive,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
+	var pedal:=1. if auto_gas and controls.drive==.0 else controls.drive
+	race.advance(pedal,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
 	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
 	_motion_tick()
 	if not capturing:
@@ -329,11 +337,13 @@ func _begin(auto:bool)->void:
 	surge=0.
 	var powered:=race.items.enabled
 	race=preload("race.gd").new(route)
+	if rear_grid:race.back_row()
 	race.items.enabled=powered
 	race.difficulty=difficulty
 	race.pilots.driver=driver
 	_silence_pad()
 	_release_controls()
+	controls.arm_grid()
 	_time_of_day()
 	race.automatic=auto
 	race.alternate=night
@@ -357,6 +367,9 @@ func _select_park()->void:
 	get_tree().change_scene_to_file("res://menu.tscn")
 
 func _release_controls()->void:
+	if race:
+		race.boost_request=-1.
+		race.item_request=-1.
 	controls.release()
 	mouse_look=false
 	_silence_pad()
@@ -422,6 +435,7 @@ func _unhandled_input(event:InputEvent)->void:
 			JOY_BUTTON_X:proxy.keycode=KEY_I
 			JOY_BUTTON_Y:proxy.keycode=KEY_F2 if paused else KEY_G
 			JOY_BUTTON_LEFT_STICK:proxy.keycode=KEY_U
+			JOY_BUTTON_DPAD_RIGHT:proxy.keycode=KEY_T
 			_:return
 	else:
 		match button:
@@ -467,6 +481,10 @@ func _unhandled_key_input(event:InputEvent)->void:
 			_silence_pad()
 		KEY_H:hud.visible=not hud.visible
 		KEY_C:touring=not touring
+		KEY_T:
+			auto_gas=not auto_gas
+			if OS.has_feature("web"):JavaScriptBridge.eval("window.parkAutoGas("+str(auto_gas)+")",true)
+			get_tree().set_meta("auto_gas",auto_gas)
 		KEY_Z:cam_low=not cam_low
 		KEY_M:_toggle_map()
 		KEY_K:
@@ -725,6 +743,9 @@ func _motion_tick()->void:
 	var path:=race.branch[0]
 	var tangent:Vector3=-route.facing(d+3.,path).z
 	var aim:Vector3=(-route.facing(d+.64,path).z).lerp(tangent,.63)
+	# Look a little farther into the next corner as the kart gathers speed.
+	var preview:=smoothstep(7.,44.,race.speed[0])
+	if preview>.0:aim=aim.lerp(-route.facing(d+6.+4.2*preview,path).z,.22*preview).normalized()
 	cam_dir=cam_dir.lerp(aim,.234).normalized()
 	cam_tilt=lerpf(cam_tilt,race.corner_g[0],.071)
 	cam_dive=lerpf(cam_dive,race.long_g[0],.085)
@@ -773,16 +794,17 @@ func _race_look(eye:Vector3,target:Vector3,forward:Vector3)->Vector3:
 	# The normal chase camera anticipates a bend. A manual orbit follows
 	# the actual kart, including the direction it points during a slide.
 	var axis:Vector3=gear[0].forward.slide(Vector3.UP).normalized()
-	var radius:=lerpf(offset.length(),4.58,weight)
+	if race.items.stagger[0]>race.time:axis=road
+	var radius:=lerpf(offset.length(),5.54-.96*lowpass,weight)
 	var bearing:=offset.slide(Vector3.UP).normalized().slerp(-axis,weight).rotated(Vector3.UP,-angle)
-	var base:=lerpf(atan2(offset.y,offset.slide(Vector3.UP).length()),.185,weight)
+	var base:=lerpf(atan2(offset.y,offset.slide(Vector3.UP).length()),.365-.18*lowpass,weight)
 	var incline:=clampf(base-tilt,-.085,1.28)
 	var position_3d:=pivot+(bearing*cos(incline)+Vector3.UP*sin(incline))*radius
 	# Shorten the sideways arm before it enters a fence on the inside
 	# of a corner. Let the driver see over the rail at the road edge.
 	var outside:=absf(race.lane[0]+(position_3d-eye).dot(road.cross(Vector3.UP)))
 	var clearance:=smoothstep(3.9,6.3,outside)*weight
-	position_3d=position_3d.lerp(pivot+(position_3d-pivot)*.78,clearance)
+	position_3d=position_3d.lerp(pivot+(position_3d-pivot)*.85,clearance)
 	position_3d.y=maxf(position_3d.y,eye.y+1.04+clearance*1.34)
 	camera.position=position_3d
 	camera.fov=lerpf(camera.fov,57.,weight)
@@ -806,27 +828,21 @@ func _move()->void:
 	var load:Vector3=gear[0].spring
 	var kick:=race.shock*sin(64.*t)
 	var tight:=smoothstep(.49,.93,absf(bend))
-	var radius:=5.34-.71*crowd+.72*flight+2.56*opening+.17*surge-.26*lowpass
-	var height:=2.17+1.18*crowd+1.22*opening+.65*tight+.26*flight-.56*lowpass*(1.-crowd)+.049*cam_dive+.021*kick
+	# The high chase view sees over heads, including on straights and in
+	# the valleys. Keep a lower cinematic view on Z / D-pad up.
+	var high:=1.-lowpass
+	var speed_view:=smoothstep(12.,49.,race.speed[0])
+	var radius:=lerpf(5.08,6.12+.16*speed_view,high)-.44*crowd+.66*flight+1.87*opening+.22*surge
+	var height:=lerpf(1.78,3.53+.16*speed_view,high)+.64*crowd+.71*opening+.34*tight+.32*flight+.045*cam_dive+.021*kick
 	var trail:=-aim
-	trail.y*=.86-.68*flight
-	var wall:=eye+trail.normalized()*radius+right*(driftback-.54*cam_tilt+.5*opening+.037*kick)
+	trail.y*=lerpf(.87,.73,high)*(1.-.8*flight)
+	var wall:=eye+trail.normalized()*radius+right*(driftback-.37*cam_tilt+.37*opening+.033*kick)
 	var earlier:Vector3=route.track(d-radius,path,cam_lane)
 	var around:=eye+(earlier-eye).normalized()*radius
-	camera.position=wall.lerp(around,.46*tight*(1.-flight))+up*height
-	camera.fov=45.2+4.62*crowd+3.88*tight+3.69*surge+2.65*opening+.9*lowpass+1.82*flight
-	var target:=eye+up*(1.54+.103*tight-.38*flight-.12*lowpass-.24*crowd-load.x*.28+.34*race.hop_height[0])+aim*(.63*tight)+right*(.21*bend+.17*driftback)
-	var view:float=(1.-.49*crowd)*(1.-.55*tight)*(1.-opening)*(1.-flight)
-	camera.position.y-=view*(.56 if regional else .33)
-	target.y+=view*(.30 if regional else .19)
-	camera.fov+=(7.5 if regional else 4.6)*view
-	# Raise the eye line in the open valley. Avoid sudden tilts in close traffic.
-	if code=="YOSE" or code=="MORA":
-		var window:=smoothstep(872.,1054.,fposmod(d,route.length))*(1.-smoothstep(1215.,1398.,fposmod(d,route.length))) if code=="YOSE" else 1.
-		var open:=view*window
-		target.y+=.41*open
-		camera.fov+=4.9*open
-		camera.position.y-=.21*open
+	camera.position=wall.lerp(around,.36*tight*(1.-flight))+up*height
+	camera.fov=49.85+1.12*high+3.1*crowd+2.85*tight+4.35*surge+2.46*opening+1.35*lowpass+2.1*flight
+	var target:=eye+up*(lerpf(1.46,2.16,high)+.16*tight-.32*flight+lerpf(-.16,.21,high)*crowd-load.x*.26+.31*race.hop_height[0])
+	target+=aim*(.44*tight+.35*speed_view*high)+right*(.32*bend+.15*driftback)
 	# Keep the horizon visible while the camera pulls back towards the road.
 	# Smooth the speed cue so tapping either pedal cannot flick the lens.
 	var tow:=race.out_time[0]
@@ -836,12 +852,12 @@ func _move()->void:
 		var center:=1.-smoothstep(.0,.64,tow)
 		var side:=signf(race.lane[0])
 		var overlook:=home+trail*6.8+up*5.5+right*side*3.3
-		camera.position=camera.position.lerp(overlook,swing).lerp(home+trail*5.9+up*2.85,center)
-		target=target.lerp(eye+right*side*1.27-up*.87,swing).lerp(home+up*1.43,center)
+		camera.position=camera.position.lerp(overlook,swing).lerp(home+trail*radius+up*height,center)
+		target=target.lerp(eye+right*side*1.27-up*.87,swing).lerp(home+up*lerpf(1.46,2.16,high),center)
 	if tow<.0:
 		var drop:=1.-smoothstep(.0,.37,tow+race.REJOIN)
-		target.y+=drop*.57
-		camera.position.y+=drop*.55
+		target.y+=drop*.12
+		camera.position.y+=drop*.12
 	camera.fov+=2.7*smoothstep(18.,45.,race.speed[0])-.81*cam_dive
 	if is_zero_approx(tow) and not capturing:target=_race_look(eye,target,aim)
 	camera.look_at(target,up)

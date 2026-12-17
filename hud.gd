@@ -126,6 +126,7 @@ func _board(r:RefCounted)->void:
 	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
 	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
 	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    ↓" if world.controls.using_pad else "AUTO DRIVE    /    G",right,79.,13,HONEY,false,2,4)
+	elif world.auto_gas and not r.automatic:_label("AUTO GAS",right,79.,14,HONEY,false,2,4)
 	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
 	_map(r)
 	var kit:RefCounted=r.get("items")
@@ -160,6 +161,18 @@ func _road_feedback(r:RefCounted)->void:
 	elif timer<.0:
 		text="REJOINING"
 		tint=MINT
+	elif r.items.stagger[0]>r.time:
+		text="SPIN OUT"
+		tint=HONEY
+	elif r.time-r.items.last_result<1.25 and r.items.result_target>0:
+		var target:String=preload("trail_racers.gd").NAMES[(r.pilots.driver+r.items.result_target)%12]
+		if r.items.result_item==r.items.GUST:
+			text="GUST    × %d"%r.items.result_count if r.items.result_count>1 else "GUST   •   "+target.to_upper()
+		else:text=("STONE HIT   •   " if r.items.result_item==r.items.STONE else "TRAP HIT   •   ")+target.to_upper()
+		tint=MINT
+	elif r.items.blown[0]>r.time:
+		text="GUST"
+		tint=HONEY
 	elif r.water[0]>.09:
 		text="SHALLOW WATER"
 		tint=MINT
@@ -223,7 +236,7 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 	if not held:
 		if id==0:
 			remaining=kit.canopy[0]-t
-			life=2.6
+			life=kit.CANOPY_TIME
 			if kit.blocked[0]>=kit.used[0]:
 				stopped=true
 				age=t-kit.blocked[0]
@@ -231,10 +244,10 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 				remaining=life-age
 		if id==1:
 			remaining=kit.firefly[0]-t
-			life=2.25
+			life=kit.FIREFLY_TIME
 		if id==5:
 			remaining=kit.aurora[0]-t
-			life=1.65
+			life=maxf(.01,kit.aurora[0]-kit.run_start[0])
 		if remaining<=0.:return
 	var accent:=Badges.ink(id)
 	var kick:=sin(PI*clampf(age/.36,0.,1.))
@@ -246,10 +259,16 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 	var used:String=["Shielded","Trail active","Gust sent","Skipping","Trap set","Aurora active","Momentum"][id]
 	if stopped:used="Blocked"
 	if id==6 and r.reserve>=3.:how="Meter full"
+	if held and id==kit.STONE and not r.automatic:
+		var rival:int=kit._target(r,0)
+		if rival>=0:
+			var target:String=preload("trail_racers.gd").NAMES[(r.pilots.driver+rival)%12]
+			how="Aim · "+target
+			if maxf(kit.canopy[rival],maxf(kit.aurora[rival],kit.protected_until[rival]))>t:how="Protected"
 	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
 	if held and not r.automatic and not r.absent(0):
 		_tag(x+72.,y+4.,21.,18.,accent,1.)
-		_label("LB" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
+		_label("L" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
 		_label(how,x+100.,y+18.,15,PAPER)
 	else:
 		_label(how if held else used,x+72.,y+17.,15,accent)
@@ -286,18 +305,21 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 	_label(speed,left,611.,46,PAPER,true,0,7)
 	_label("km/h",left+end+6.,609.,17,PAPER,true,0,4)
 	var callout:=""
-	if active:callout="BOOST"
+	if kit and kit.aurora[0]>r.time:callout="AURORA"
+	elif kit and kit.stagger[0]>r.time:callout="SPIN"
+	elif active:callout="BOOST"
 	elif banked<.69:callout="BANKED"
 	elif kit and kit.enabled and kit.wake_until[0]>r.time:callout="WAKE"
 	elif r.draft:callout="DRAFT"
+	elif kit and kit.chasing[0]:callout="CATCH UP"
 	elif r.pending>.03 and ready<3:callout="DRIFT"
 	if callout:
-		_label(callout,left+210.,607.,17,MINT if callout in ["DRAFT","DRIFT"] else HONEY,true,2,5)
+		_label(callout,left+210.,607.,17,MINT if callout in ["DRAFT","DRIFT","CATCH UP"] else HONEY,true,2,5)
 	_tag(left+3.,621.,209.,66.,DARK,4.)
 	_label("MOMENTUM",left+17.,643.,15,PAPER)
 	if ready>0 and not r.automatic and not r.absent(0):
 		_tag(left+144.,628.,54.,19.,HONEY,1.)
-		_label("Y" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
+		_label("ZL / ZR" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
 	else:
 		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
 	for i in 3:
@@ -314,7 +336,7 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 		var full:=stored>=1.
 		_label(str(i+1),x+32.,y+18.,16,INK if full else PAPER,true,1,0 if full else 2)
 	if active:
-		_tag(left+9.,682.,188.*minf(r.boost,1.),3.,HONEY,1.)
+		_tag(left+9.,682.,188.*minf(r.boost/kit.BOOST_TIME,1.),3.,HONEY,1.)
 
 
 func _keycap(key:String,action:String,x:float,y:float,w:float,c:Color=PAPER)->void:
@@ -370,11 +392,11 @@ func _menu(r:RefCounted)->void:
 			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
 	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
 	if world.controls.using_pad:
-		_label("A / B   Gas / brake      RB   Drift      LB   Item      Y   Boost      X   Look back      L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+		_label("A / B   Gas / brake     R   Drift     L   Item     ZL / ZR   Boost     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
 		return
 	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
 	if enabled:keys+="        E   Item"
-	keys+="        X   Look back      R   Center      P   Pause"
+	keys+="        X   Rear    R   Center    T   Auto gas    P   Pause"
 	_label(keys,focus,base-14.,16,PAPER,false,1)
 
 

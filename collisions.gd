@@ -117,8 +117,8 @@ func _solve(r:RefCounted,a:int,b:int)->float:
 	var impulse:Vector3=(n*closing*(1.+rest)-tangent.limit_length(.125*closing))*inv
 	var da:=-impulse*ia
 	var db:=impulse*ib
-	r.speed[a]=clampf(r.speed[a]+da.dot(fw[a]),0.,56.)
-	r.speed[b]=clampf(r.speed[b]+db.dot(fw[b]),0.,56.)
+	r.speed[a]=clampf(r.speed[a]+da.dot(fw[a]),0.,68.)
+	r.speed[b]=clampf(r.speed[b]+db.dot(fw[b]),0.,68.)
 	r.lateral[a]=clampf(r.lateral[a]+da.dot(rt[a]),-10.,10.)
 	r.lateral[b]=clampf(r.lateral[b]+db.dot(rt[b]),-10.,10.)
 	if pin_a and r.lateral[a]*r.lane[a]>0.:r.lateral[a]=0.
@@ -160,7 +160,9 @@ func _overtake(r:RefCounted,a:int,b:int)->void:
 	if (not _on_track[a] or not _on_track[b] or absf(x)>7. or r.branch[a]!=r.branch[b]
 		or r.time-_last_touch[a]<.26 or r.time-_last_touch[b]<.26
 		or r.air_height[a]>.02 or r.air_height[b]>.02 or r.hit[a]>.08 or r.hit[b]>.08
-		or r.speed[a]<11. or r.speed[b]<7. or r.time<_pass_lock[id] or r.items.boost_until[a]>r.time):
+		or r.speed[a]<11. or r.speed[b]<7. or r.time<_pass_lock[id] or r.items.boost_until[a]>r.time
+		or r.items.aurora[a]>r.time or r.items.aurora[b]>r.time
+		or r.items.stagger[a]>r.time or r.items.stagger[b]>r.time):
 		_phase[id]=0
 		return
 	if x>CLEAR:
@@ -225,10 +227,10 @@ func resolve(r:RefCounted)->void:
 		rt[i]=surf.x
 		fw[i]=-surf.z
 		center[i]=r.route.axis(r.meters[i],r.branch[i])+rt[i]*r.lane[i]+Vector3.UP*r.hop_height[i]
-		var heading:=surf*Basis(Vector3.UP,-r.slip[i])
+		var heading:=surf*Basis(Vector3.UP,-r.slip[i]-r.items.spin(i,r.time))
 		fore[i]=-heading.z
 		axle[i]=heading.x
-		mass_inv[i]=.27 if r.items.canopy[i]>r.time else 1.
+		mass_inv[i]=.14 if r.items.aurora[i]>r.time else .27 if r.items.canopy[i]>r.time else 1.
 		if i and _on_track[0] and center[i].distance_squared_to(center[0])<256.:
 			var v:=center[i]-center[0]
 			var x:=v.dot(fw[0])
@@ -245,11 +247,11 @@ func resolve(r:RefCounted)->void:
 		for j in i:
 			if not _on_track[j] or r.air_height[j]>.02 or r.speed[j]<5. or r.branch[i]!=r.branch[j]:continue
 			var diff:=center[i]-center[j]
-			if diff.length_squared()>124. or fw[j].dot(fw[i])<.76 or absf(diff.dot(surf.y))>1.2:continue
+			if diff.length_squared()>263. or fw[j].dot(fw[i])<.76 or absf(diff.dot(surf.y))>1.2:continue
 			var ahead:=diff.dot(fw[j])
-			if ahead>2.27 and ahead<10.9 and absf(diff.dot(rt[j]))<1.3:r.items.drafting[j]=1
+			if ahead>2.27 and ahead<16. and absf(diff.dot(rt[j]))<1.55:r.items.drafting[j]=1
 			ahead=-diff.dot(fw[i])
-			if ahead>2.27 and ahead<10.9 and absf(diff.dot(rt[i]))<1.3:r.items.drafting[i]=1
+			if ahead>2.27 and ahead<16. and absf(diff.dot(rt[i]))<1.55:r.items.drafting[i]=1
 
 	r.draft=r.items.drafting[0]!=0
 	r.closing=lerpf(r.closing,clampf(approaching,-20.,20.),.21)

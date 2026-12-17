@@ -26,7 +26,7 @@ func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted)->vo
 	var d:float=r.meters[i]
 	var lane:float=r.lane[i]
 	var path:int=r.branch[i]
-	var basis:Basis=route.facing(d,path)*Basis(Vector3.UP,-r.slip[i])
+	var basis:Basis=route.facing(d,path)*Basis(Vector3.UP,-r.slip[i]-r.items.spin(i,r.time))
 	var pos:Vector3=route.track(d,path,lane)
 	var in_jump:bool=path==2 and fposmod(d,r.total)>r.flyout and fposmod(d,r.total)<r.touchdown
 	var height:float=r.hop_height[i]

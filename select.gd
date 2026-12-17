@@ -12,7 +12,7 @@ const FAST:=preload("res://Lato-HeavyItalic.ttf")
 const SPECIES:=["Black bear","Jackrabbit","Bison","River otter","Raven","Pronghorn","Red fox","Raccoon","Desert tortoise","Mountain goat","Bobcat","Roadrunner"]
 const NUMBERS:=["07","2","3","4","5","6","8","9","1","10","11","12"]
 const POWER:=["Canopy","Firefly Trail","Gust","Stone Skipper","Tumbleweed","Aurora Run","Sunburst"]
-const WHAT:=["Block one hit with a shield of leaves.","Leave a glowing boost trail for the pack.","Push rivals aside and clear the road.","Skip a stone along the road ahead.","Drop a rolling obstacle behind you.","Surge ahead with temporary protection.","Refill two Momentum charges."]
+const WHAT:=["Block a hit and resist bumps.","Accelerate and leave a fast slipstream.","Surge forward and shove rivals aside.","Aim ahead to spin a rival out.","Trip up the kart on your tail.","Ride a protected run back to the pack.","Refill two Momentum charges."]
 const INK:=Color("10323b")
 const DEEP:=Color("091f2b")
 const PINE:=Color("174951")
@@ -49,6 +49,7 @@ const RIGHT:=Rect2(1023,448,211,56)
 const BADGES:=Rect2(810,516,424,60)
 const WATCH:=Rect2(812,603,167,73)
 const RACE:=Rect2(992,603,241,73)
+const START_SLOT:=Rect2(78,417,164,39)
 const STUDIO:=Rect2(856,223,111,34)
 const RIVALS:=Rect2(997,23,236,41)
 const LEVELS:=preload("pilots.gd").LEVELS
@@ -59,6 +60,7 @@ var _driver:=0
 var _night:=false
 var _weather:=0
 var _items:=true
+var _lt_held:=false
 var _pad:=false
 var _ready_to_race:=false
 var _help:=false
@@ -236,6 +238,7 @@ func _at(p:Vector2)->String:
 		if _stamp(i).grow(3.).has_point(p):return "stop"+str(i)
 	if Rect2(883,94,63,32).has_point(p):return "back" if p.x<914. else "forward"
 	var q:=POST+(p-POST).rotated(-ANGLE)
+	if START_SLOT.has_point(q):return "grid"
 	if q.distance_to(Vector2(60,294))<32.:return "prev"
 	if q.distance_to(Vector2(758,294))<32.:return "next"
 	return ""
@@ -285,6 +288,8 @@ func _activate(label:String)->void:
 		get_tree().set_meta("difficulty",_level)
 	elif label=="time":_night=not _night
 	elif label=="weather":_weather=posmod(_weather+1,4)
+	elif label=="grid":
+		get_tree().set_meta("rear_grid",not get_tree().get_meta("rear_grid",false))
 	elif label=="items":_items=not _items
 	elif label=="prev" or label=="next" or label.begins_with("stop"):
 		_direction=-1 if label=="prev" else 1
@@ -334,6 +339,7 @@ func _input(event:InputEvent)->void:
 					get_viewport().set_input_as_handled()
 					get_tree().quit()
 					return
+			KEY_F3:label="grid"
 			KEY_E:label="walk"
 			KEY_BRACKETLEFT,KEY_COMMA:
 				if _exploring:label="earlier"
@@ -356,7 +362,13 @@ func _input(event:InputEvent)->void:
 			KEY_ENTER,KEY_KP_ENTER:label="race"
 			KEY_TAB:label="watch"
 		if event.echo and label not in ["prev","next","back","forward"]:label=""
-	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT and Input.is_joy_known(event.device):
+	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_LEFT and (Input.is_joy_known(event.device) or Input.get_joy_name(event.device)=="Game Controller Hub"):
+		if event.axis_value<.20:_lt_held=false
+		if event.axis_value<.67 or _lt_held:return
+		_lt_held=true
+		_pad=true
+		label="grid"
+	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT and (Input.is_joy_known(event.device) or Input.get_joy_name(event.device)=="Game Controller Hub"):
 		if event.axis_value<.20:_rt_held=false
 		if event.axis_value<.67 or _rt_held:return
 		_rt_held=true
@@ -523,6 +535,11 @@ func _postcard()->void:
 	_ink(stop.title,72,551,49,INK,true,0,495.)
 	_ink(stop.trail,75,581,18,Color("375b58"),false,0,364.)
 	_ink("3 LAPS",557,580,15,Color("a2462b"),false,2)
+	var hot:=_hover=="grid"
+	var position_label:="Start 12th" if get_tree().get_meta("rear_grid",false) else "Start 5th"
+	_box(START_SLOT,AMBER if hot else INK,19,PAPER,1.6)
+	_ink(position_label,94,443,18,INK if hot else PAPER,true)
+	_cap("LT" if _pad else "F3",214,436,30.)
 	for i in 3:
 		for j in 5:
 			draw_rect(Rect2(477+j*4,569+i*4,4,4),Color("a2462b") if (j+i)%2==0 else PAPER)
@@ -575,6 +592,7 @@ func _driver_panel()->void:
 	_cap("↓",930,110,26.,_hover=="forward")
 	_ink(Cast.NAMES[_driver],809.,175.,53,PAPER,true)
 	_ink(SPECIES[_driver],814.,205.,20,MINT)
+	_ink(["All-rounder","Quick start","High speed","Nimble","Fast drifts","Top speed","Agile","Drift expert","Quick recovery","Strong launch","Precise","Sprinter"][_driver],814.,281.,16,AMBER)
 	_round(Vector2(831,240),18.,PAPER)
 	_round(Vector2(831,240),16.,Color(Cast.TINTS[_driver][0]))
 	_round(Vector2(831,240),14.,PAPER)
@@ -740,8 +758,8 @@ func _guide()->void:
 	_ink("Close",1003,127,18,TEAL)
 	_cap("B" if _pad else "Esc",1090,120,50)
 	var left:=[
-		["Accelerate","W","A or RT"],["Brake / reverse","S","B or LT"],["Steer","A D","Left stick"],
-		["Hop • hold to drift","Space","RB"],["Use an item","E","LB"],["Spend Momentum","Shift","Y"],
+		["Accelerate","W","A"],["Brake / reverse","S","B"],["Steer","A D","Left stick"],
+		["Hop • hold to drift","Space","R / RB"],["Use an item","E","L / LB"],["Spend Momentum","Shift","ZL / ZR · LT / RT"],
 		["Auto drive","G","D-pad ↓"],["Pause","P / Esc","Start"],["Look around","Drag / arrows","Right stick"]
 	]
 	var right:=[
@@ -762,9 +780,9 @@ func _guide()->void:
 			_ink(entries[i][2],x+454,y,18,TEAL,true,2)
 			_line(Vector2(x,y+11),Vector2(x+454,y+11),Color("d7c4a0"))
 	_ink("X   Look back       R / R3   Center       Z / ↑   Change view",165,586,17,TEAL)
-	_ink("F2   Restart      H   HUD      B   Leave when paused",165,616,16,INK)
+	_ink("T   Auto gas     F2   Restart      B   Leave when paused",165,616,16,INK)
 	_ink("E   /   RT     Explore          P   /   L3     Item guide",661,586,17,TEAL)
-	_ink("Q   /   B       Rival difficulty",661,616,16,INK)
+	_ink("Q / B   Rivals       F3 / LT   Start 5th or 12th",661,616,16,INK)
 
 func _draw()->void:
 	if _places.is_empty() or _zoom()<=.001:return

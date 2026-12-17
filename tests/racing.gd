@@ -1,0 +1,301 @@
+extends SceneTree
+## Flat-track instrument checks. All forces, contacts, pickups and input
+## processing are from the same fixed-step components the game uses.
+const Race:=preload("res://race.gd")
+const Track:=preload("res://tests/handling.gd").Track
+const Kit:=preload("res://items.gd")
+const Stick:=preload("res://kart_controls.gd")
+const H:=Race.H
+var total:=0
+var failed:=0
+
+func check(ok:bool,note:String)->void:
+	total+=1
+	if ok:return
+	failed+=1
+	if failed<=16:print("FAIL  ",note)
+
+func rig(speed:=0.,driver:=0)->Race:
+	var r:=Race.new(Track.new())
+	r.automatic=false
+	r.pilots.driver=driver
+	r.time=6.
+	r.bell=0
+	for j in Race.DRIVERS:
+		r.meters[j]=float(-60-12*j)
+		r.lane[j]=0.
+		r.intention[j]=0.
+		r.speed[j]=speed
+	r.meters[0]=0.
+	return r
+
+func motor()->void:
+	var r:=rig()
+	var levels:=[]
+	for frame in 186:
+		r.advance(1.)
+		if frame in [0,14,29,59,119,185]:levels.append(snappedf(r.speed[0],.01))
+	check(levels[0]<.1 and levels[1]>2. and levels[2]<12. and levels[3]>18. and levels[4]>34. and levels[5]>41.,"digital gas ramps progressively")
+	var v:=r.speed[0]
+	for j in 60:
+		var previous:=r.speed[0]
+		r.advance(0.)
+		check(r.speed[0]<previous and r.speed[0]>previous-.18,"lifting starts a gentle coast immediately")
+	check(v-r.speed[0]<8. and v-r.speed[0]>4.,"one second of roll")
+	print("Engine at 1,15,30,60,120,186 ticks ",levels,"   coast 1s ",snappedf(r.speed[0],.01))
+	for gas:float in [0.,1.]:
+		var a:=rig(42.)
+		var b:=rig(42.)
+		a.reserve=1.
+		var peak:=.0
+		for j in 90:
+			a.advance(gas,0.,false,j==0)
+			b.advance(gas)
+			peak=maxf(peak,a.speed[0])
+		var advantage:=a.meters[0]-b.meters[0]
+		print("Boost  gas ",gas,"  peak ",snappedf(peak,.01),"  advantage in 1.5s ",snappedf(advantage,.01))
+		check(peak>57.5 and advantage>17. and a.boost==0.,"boost carries past the timer with or without A")
+		check(a.speed[0]>52.,"release retains momentum")
+		for tick in 95:a.advance(gas)
+		check(a.speed[0]<43.,"overspeed bleeds down")
+	var launch:=rig()
+	launch.reserve=1.
+	launch.advance(0.,0.,false,true)
+	check(launch.speed[0]>.4 and launch.reserve==0.,"boost from standstill does work")
+	launch.advance(-1.,0.,false,true)
+	check(launch.speed[0]<.5 and launch.items.boosts[0]==1,"braking wins and no second spend without charge")
+
+func profiles()->void:
+	var first_second:=[]
+	var top:=[]
+	var steering:=[]
+	var store:=[]
+	for who in Race.DRIVERS:
+		var r:=rig(0.,who)
+		for j in Race.DRIVERS:
+			check(r.tune(j)==Race.TUNE[(who+j)%Race.DRIVERS],"CPU and player carry the same driver tuning")
+		for j in 60:r.advance(1.)
+		first_second.append(snappedf(r.speed[0],.01))
+		for j in 200:r.advance(1.)
+		top.append(snappedf(r.speed[0],.01))
+		for j in 18:r.advance(1.,.58)
+		steering.append(snappedf(r.lane[0],.001))
+		r=rig(30.,who)
+		r.route.turn=.74
+		for tick in 60:r.advance(1.,.38,true)
+		r.advance(1.)
+		store.append(snappedf(r.reserve,.001))
+		check(is_finite(r.speed[0]) and r.speed[0]>20.,"every kart drivable")
+	check(first_second.find(first_second.max())==1 and first_second.max()-first_second.min()>5.,"June has fastest launch")
+	check(top.find(top.max())==5 and top.max()/top.min()>1.05,"Dash has highest top gear")
+	check(steering.find(steering.max())==6 and steering.min()>.0,"Fern has most steering bite")
+	check(store.find(store.max())==7 and store.min()>.2,"Riff banks fastest")
+	print("Launch  ",first_second,"\nTop  ",top,"\nSteering  ",steering,"\nDrift  ",store)
+
+func pad_grid()->void:
+	var c:=Stick.new()
+	c.racing=true
+	var r:=Race.new(Track.new())
+	r.automatic=false
+	r.back_row()
+	var behind:=r.meters[0]
+	r.back_row()
+	check(r.rank==12 and behind==r.meters[0] and behind<Array(r.meters.slice(1)).min(),"last grid is unique and stable")
+	var gas:=1<<JOY_BUTTON_A
+	while r.time<r.countdown-H:
+		c.mix(H,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,gas)
+		r.advance(c.drive)
+		check(r.reserve==1. and r.speed[0]==0.,"one visible starting charge, no rolling start")
+	r.advance(1.)
+	for s:Vector2 in [Vector2.RIGHT,Vector2.DOWN]:
+		r.reserve=3.
+		var before:=r.items.boosts[0]
+		for tick in 10:
+			c.mix(H,Vector2.ZERO,Vector2.RIGHT,s,gas)
+			r.advance(c.drive,c.steer,c.drift,c.take(c.FAST),c.take(c.ACTION))
+		check(r.boost>1. and r.items.boosts[0]==before+1 and r.reserve==2. and r.speed[0]>2.,"a held trigger costs one charge, gas stays live")
+		c.mix(H,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,gas)
+
+func attacks()->void:
+	# All targets have ordinary pilot control and are already moving.
+	for d:float in [3.35,15.,35.,52.]:
+		var r:=rig(32.)
+		r.meters[1]=d
+		r.lane[1]=.25 if d<4. else 2.35
+		r.power=Kit.STONE
+		var before:=0.
+		var after:=0.
+		var max_angle:=0.
+		var hit_at:=-1.
+		for j in 195:
+			var old:=r.speed[1]
+			r.advance(1.,0.,false,false,j==0)
+			if r.items.tagged[1]==r.time:
+				hit_at=j*H
+				before=old
+				after=r.speed[1]
+			max_angle=maxf(max_angle,absf(r.items.spin(1,r.time)))
+		print("Stone at ",d,"  hit(s) ",snappedf(hit_at,.01),"  speed ",snappedf(before,.1)," -> ",snappedf(after,.1),"  turn ",snappedf(max_angle,.01))
+		check(r.items.tags_by[0]==1 and r.items.result_target==1 and hit_at>=0.,"Stone connects once at "+str(d))
+		check(after>0. and after<before*.61 and max_angle>5.9,"impact turns and slows moving rival")
+		check(r.items.spin(1,r.time)==.0 and r.speed[1]>after,"recovery releases the driver")
+	var a:=rig(35.)
+	var b:=rig(35.)
+	for scenario in [a,b]:
+		scenario.meters[1]=10.
+		scenario.lane[1]=.4
+	a.power=Kit.GUST
+	var shift:=.0
+	for tick in 47:
+		a.advance(1.,0.,false,false,tick==0)
+		b.advance(1.)
+		shift=maxf(shift,absf(a.lane[1]-b.lane[1]))
+	var gain:=a.meters[0]-b.meters[0]
+	var loss:=b.meters[1]-a.meters[1]
+	print("Gust  caster gain ",snappedf(gain,.01),"  target loss ",snappedf(loss,.01),"  lateral shift ",snappedf(shift,.01))
+	check(a.items.shoves_by[0]==1 and a.items.result_target==1,"gust one hit per target")
+	check(shift>1.2 and gain>3. and loss>1.6,"gust changes both lines and closes distance")
+	var w:=rig(32.)
+	w.meters[1]=-6.
+	w.power=Kit.WEED
+	for j in 34:w.advance(1.,0.,false,false,j==0)
+	check(w.items.tags_by[0]==1 and absf(w.items.spin(1,w.time))>2.,"trap spins pursuing driver")
+	var fork:=rig(30.)
+	fork.meters[1]=22.
+	fork.branch[1]=1
+	fork.meters[2]=-3.
+	check(fork.items._target(fork,0)==-1,"do not home at racers behind or on another branch")
+
+func catch_up()->void:
+	var budgets:=[]
+	for gap:float in [10.,80.,168.,252.,370.]:
+		var r:=rig(33.)
+		for i in range(1,Race.DRIVERS):
+			r.meters[i]=gap+i*7.
+			r.lane[i]=-1.5 if i%2 else 1.5
+		r.power=Kit.AURORA
+		r.items.activate(r,0)
+		var budget:=r.items.aurora[0]-r.time
+		budgets.append(snappedf(budget,.01))
+		check(r.meters[0]==0. and r.speed[0]==33.,"activation does not move or place the kart")
+		if gap>252.:continue
+		var ticks:=0
+		while r.items.aurora[0]>r.time and ticks<920:
+			var last:=r.meters[0]
+			r.advance(1.)
+			check(r.meters[0]-last<1.65 and r.meters[0]-last>.0,"passes must cover real road")
+			ticks+=1
+		print("Aurora  gap ",gap,"  time ",snappedf(ticks*H,.01),"  end position ",r.rank)
+		check(r.rank<=8 and r.rank>=3 and r.rescues[0]==0,"automatic run closes on the midfield")
+	check(budgets[0]<budgets[1] and budgets[1]<budgets[2] and budgets[2]<budgets[3] and budgets[4]<=Kit.MAX_RUN and Kit.MAX_RUN<=14.5,"different spreads give different recovery times, with a cap")
+	for mode in ["brake","off","natural"]:
+		var r:=rig(30.)
+		r.reserve=1.
+		r.power=Kit.AURORA
+		r.advance(1.,0.,false,true,true)
+		check(r.boost==0. and r.items.aurora[0]>r.time,"protect a simultaneous boost from being spent under Aurora")
+		if mode=="brake":r.advance(-1.)
+		elif mode=="off":r.items.clear_board(r.time)
+		else:
+			for j in 78:r.advance(1.)
+		check(r.items.aurora[0]<=r.time and r.boost>1. and r.boost<=Kit.BOOST_TIME+.0001,"resume exactly one charge after "+mode)
+	# Simulate the former leak. Only two drivers have reached row two.
+	var field:=rig(35.)
+	var kit:=field.items
+	kit.row[0]=1
+	kit.row[1]=1
+	field.meters[0]=500.-.2
+	field.meters[1]=350.
+	var prev:=field.meters.duplicate()
+	field.meters[0]+=.4
+	kit.collect(field,prev)
+	check(kit.crossings.is_empty(),"drivers a row behind cannot qualify second place for Aurora")
+	for i in range(2,9):
+		kit.row[i]=1
+		kit.held[i]=Kit.SUN
+		field.meters[i]=499.8
+	prev=field.meters.duplicate()
+	for i in range(2,9):field.meters[i]+=.4
+	kit.collect(field,prev)
+	check(kit.crossings.has(1),"crossings by drivers carrying items count for the trailing field")
+	kit.clear_board(field.time)
+	check(kit.crossings.is_empty() and kit.gates[5].kind!=Kit.AURORA,"board reset clears recovery offers")
+
+func pursuit()->void:
+	var r:=rig(35.)
+	var solo:=rig(35.)
+	for i in range(1,12):r.meters[i]=160.+10.*i
+	# No preset rank changes, extra throttle or invisible pull.
+	for tick in 54:
+		r.advance(1.)
+		solo.advance(1.)
+		check(r.speed[0]==solo.speed[0] and r.meters[0]==solo.meters[0],"no passive speed correction")
+	check(r.reserve>.1 and solo.reserve==.0 and r.items.chasing[0],"clean pursuit earns a partial cell")
+	var saved:=r.reserve
+	r.lane[0]=4.
+	for tick in 42:r.advance(1.)
+	check(r.reserve-saved<.01,"no sustained charge from gravel")
+	var field:=rig(30.)
+	var kit:=field.items
+	for i in range(1,12):
+		field.meters[i]=345.+i*10.
+		kit.row[i]=1
+	field.meters[0]=177.9
+	field.advance(1.)
+	check(kit.gates[1].kind==Kit.AURORA and field.power==-1,"recovery visible to isolated tail before the row")
+	field.lane[0]=Kit.COLUMNS[1]
+	for tick in 125:
+		field.advance(1.)
+		if field.power>=0:break
+	check(field.power==Kit.AURORA,"isolated driver gets the advertised item")
+
+func late_presses()->void:
+	# Just before green, just before the landing and just before a spin
+	# ends. Hold time is deliberately much shorter than the action.
+	for delay in [.12,.77]:
+		var launch:=Race.new(Track.new())
+		launch.automatic=false
+		launch.reserve=1.
+		launch.time=launch.countdown-delay
+		for tick in 48:launch.advance(1.,0.,false,tick==0)
+		check(launch.items.boosts[0]==(1 if delay<.2 else 0),"only a close start input is buffered")
+	var r:=rig(29.)
+	r.reserve=1.
+	r.items.stagger[0]=r.time+.125
+	r.power=Kit.GUST
+	r.advance(1.,0.,false,true,true)
+	check(r.boost==0. and r.power==Kit.GUST,"no activation during a hit")
+	for tick in 20:r.advance(1.)
+	check(r.items.boosts[0]==1 and r.items.effects[Kit.GUST]==1,"a late press is honored exactly once")
+	r=rig(29.)
+	r.advance(1.,.2,true)
+	for tick in 7:r.advance(1.)
+	r.power=Kit.STONE
+	r.advance(1.,0.,false,false,true)
+	check(r.air_height[0]>.03 and r.items.rolls.is_empty(),"cannot launch in midair")
+	for tick in 15:r.advance(1.)
+	check(r.items.effects[Kit.STONE]==1 and r.power==-1,"item pressed during descent launches on the road")
+	r=rig(33.)
+	r.reserve=3.
+	r.power=Kit.SUN
+	r.advance(1.,0.,false,false,true)
+	check(r.power==Kit.SUN and r.items.effects[Kit.SUN]==0,"full bank never wastes a Sunburst")
+	r.advance(1.,0.,false,true,true)
+	check(r.power==-1 and r.reserve==3. and r.boost>.0,"spend and refill can share a tick")
+	r=rig(32.)
+	r.advance(1.,0.,false,true,true)
+	r.power=Kit.STONE
+	r.reserve=1.
+	for tick in 10:r.advance(1.)
+	check(r.power==Kit.STONE and r.reserve==1.,"nothing queues against an empty slot")
+
+func _init()->void:
+	motor()
+	profiles()
+	pad_grid()
+	attacks()
+	catch_up()
+	pursuit()
+	late_presses()
+	print("Race instruments  ",total," checks   ",failed," failures")
+	quit(int(failed>0))

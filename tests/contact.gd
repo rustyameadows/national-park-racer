@@ -84,6 +84,39 @@ func _births(batch: Spray, before: int, previous: PackedVector3Array) -> int:
 	return count
 
 
+# The ramp rejoins a banked road. Test both sides of that seam even if
+# auto drive took the jump and never ran over the main side of the join.
+func _merge() -> void:
+	var race := stage.race
+	var rig: RefCounted = stage.gear[0]
+	var end: float = stage.route.paths[2][-8]
+	var probes := 0
+	var worst := 0.0
+	var where := ""
+	race.branch[0] = 0
+	race.air_height[0] = 0.0
+	race.hop_height[0] = 0.0
+	race.items.stagger[0] = -1.0
+	for pass_data: Vector2 in [Vector2(-2.037,.327), Vector2(3.04,.17), Vector2(.05,-.3)]:
+		race.lane[0] = pass_data.x
+		race.slip[0] = pass_data.y
+		var d := race.touchdown+5.
+		while d < end:
+			race.meters[0] = d
+			rig.update(car,0,stage.route,race,stage.route_props.tread)
+			for k in 4:
+				var hub := car._wheels[k]
+				var bottom := hub.global_position-hub.global_basis.y.normalized()*radii[k]
+				var gap := absf(bottom.y-_height(bottom))
+				if gap > worst:
+					worst = gap
+					where = "station %.3f, lane %.3f, wheel %d" % [d,pass_data.x,k]
+				probes += 1
+			d += .073
+	print("Ramp merge %d tire probes, largest gap %.6f at %s" % [probes,worst,where])
+	_check(probes>1000 and worst<.012,"A tire lost the main road under the ramp merge")
+
+
 func _run() -> void:
 	stage = Stage.new()
 	root.add_child(stage)
@@ -119,12 +152,15 @@ func _run() -> void:
 	var max_lift := 0.0
 	var sum_gap := 0.0
 	var car_dust := stage.dust
-	for tick in 8000:
+	# Traffic can legitimately close a fork on lap one. Keep checking the
+	# mounted tires through subsequent laps until both cuts have run.
+	for tick in 13000:
+		var lap_before := race.completed
 		var puff_start: int = car_dust.powder.cursor
 		var stone_start: int = car_dust.stones.cursor
 		var previous := car.contacts.duplicate()
 		stage._step()
-		var d := race.meters[0]
+		var d := fposmod(race.meters[0],race.total)
 		var branch := race.branch[0]
 		var jumping := branch == 2 and d > race.flyout and d < race.touchdown
 		var landing := "land" in race.events
@@ -192,9 +228,9 @@ func _run() -> void:
 			landed_dust += births
 			if supported_rears == 0:
 				overhang_dust += births
-		if race.completed >= 1:
+		if race.completed==race.LAPS or (race.completed>lap_before and sand>0 and land_tick>0):
 			break
-	print("Mounted lap %.3fs  cornering ticks %d  bumps %d  sand ticks %d" % [race.clock, turns, impacts, sand])
+	print("Mounted laps %d  %.3fs  cornering ticks %d  bumps %d  sand ticks %d" % [race.completed,race.clock,turns,impacts,sand])
 	print("Tread rays %d  misses %d  gap min/mean/max %.6f / %.6f / %.6f  worst %s" % [probes, misses, min_gap, sum_gap/maxi(1,probes), max_gap, worst])
 	print("Peak hub-to-patch radius error %.6f  peak post-landing tread error %.6f" % [max_patch, max_rebound])
 	print("Flight %d through %d  apex %.3f  dust births %d  rut anchors %d  first five landing ticks %d particles" % [takeoff, land_tick-1, max_lift, air_births, air_ruts, landed_dust])
@@ -207,6 +243,7 @@ func _run() -> void:
 	_check(air_births == 0 and air_ruts == 0, "Airborne kart emitted dust or left a connected tire trail")
 	_check(overhang_dust == 0, "Rear tires threw dirt before settling on the landing strip")
 	_check(landed_dust > 0 and active_ruts > 100, "Grounded tire effects were not exercised")
+	_merge()
 	for message in failures:
 		printerr("FAIL  ", message)
 	quit(0 if failures.is_empty() else 1)

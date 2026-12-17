@@ -8,6 +8,8 @@ const parks={
  REDW:['Redwood','California','Lady Bird Johnson Grove'],MORA:['Mount Rainier','Washington','Nisqually Vista'],LAVO:['Lassen Volcanic','California','Lily Pond & Reflection Lake'],SUCR:['Sunset Crater Volcano','Arizona','Lava Flow Trail']};
 const crew=['Maple','June','Gus','Pip','Vega','Dash','Fern','Riff','Mica','Kip','Scout','Rio'];
 const species=['Black bear','Jackrabbit','Bison','River otter','Raven','Pronghorn','Red fox','Raccoon','Desert tortoise','Mountain goat','Bobcat','Roadrunner'];
+const handling=['Balanced','Quick start','High speed','Nimble','Fast drifts','Top speed','Agile','Drift expert','Quick recovery','Strong launch','Precise','Sprinter'];
+window.parkAutoGas=on=>autoGas=on;
 const openParks=['JOTR','OLYM','YOSE'];
 const slug=tag=>parks[tag][0].toLowerCase().replaceAll(' ','-');
 const params=new URLSearchParams(location.search);
@@ -26,7 +28,7 @@ let tag=Object.keys(parks).find(k=>[slug(k),k.toLowerCase()].includes(requested)
 let driver=Math.max(0,crew.indexOf(pref('driver','Maple')));
 let mute=pref('mute','0')==='1';
 const deviceTouch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
-let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1;
+let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1,rearGrid=false,autoGas=false;
 let playing=false,launching=false,mode='drive',ready=false,lastView='',lock=false,wasSound=false,activeSheet='';
 const useTouch=()=>touch==='yes'||(touch==='auto'&&deviceTouch);
 const updateAudio=()=>{
@@ -82,16 +84,17 @@ function controls(){
   rows.map(([n,p,k])=>'<strong>'+n+'</strong><kbd>'+p+'</kbd><kbd>'+k+'</kbd>').join('')+'</div>';
  let html='<div class="checkRow"><p>Left stick steers. Orbit the driver with the right stick. Release to hold the view, click to center.</p>'+btn('Test controller','checkPad')+'</div>';
  html+=section('Race &amp; Explore',[
-  ['Accelerate','A or RT','W'],['Brake / reverse','B or LT','S'],['Steer','Left stick or ← →','A / D'],
-  ['Hop / drift','RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
+  ['Accelerate','A','W'],['Brake / reverse','B','S'],['Steer','Left stick or ← →','A / D'],
+  ['Hop / drift','R / RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
   ['Look back','Hold X','Hold X'],['Change view','D-pad ↑','Z'],['Auto drive / guide','D-pad ↓','G'],['Map','View / −','M'],['Pause','Start','Esc or P']
  ]);
  if(!playing||mode==='race')html+=section('Race',[
-  ['Use an item','LB','E'],['Spend a boost','Y','Shift'],['Restart','Pause menu','F2']
+  ['Use an item','L / LB','E'],['Spend a boost','ZL or ZR · LT or RT','Shift'],['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
  ]);
+ if(!playing||mode==='race')html+='<p class="subtle">Tap either rear trigger while holding A. Each pull spends one full charge. Y also works. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall well behind, driving cleanly at speed also fills the meter. Auto gas keeps the throttle open while you steer, drift and use the camera. B always brakes.</p>';
  if(!playing||mode!=='race'){
   html+=section('Explore',[
-   ['Walk / drive','L3','V'],['Walk','Left stick','W A S D'],['Go faster','Y or full RT','Shift'],
+   ['Analog gas / brake','RT / LT','W / S'],['Walk / drive','L3','V'],['Walk','Left stick','W A S D'],['Go faster','Y or full RT','Shift'],
    ['Lost &amp; Found','Tap LB','L'],['Free camera','Hold LB','Tab'],
    ['Photo','Pause, then X','O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
@@ -107,7 +110,7 @@ function controllerCheck(){
  const stick=(i,label,action)=>'<div><div class="stickWell"><i id="stick'+i+'"></i></div><strong>'+label+'</strong><small>'+action+'</small></div>';
  return '<p id="padStatus" role="status">Press a button on your controller to connect.</p>'+
   '<div class="padTest">'+stick(0,'Left stick','Steer')+'<div class="padLights">'+
-  ['A · Gas','B · Brake','X · Rear','Y · Boost','LB · Item','RB · Drift','LT · Brake','RT · Gas','View','Start','L3','R3 · Center'].map((k,i)=>'<span id="lamp'+i+'">'+k+'</span>').join('')+
+  ['A · Gas','B · Brake','X · Rear','Y · Boost','L · Item','R · Drift','ZL · Boost','ZR · Boost','View','Start','L3','R3 · Center'].map((k,i)=>'<span id="lamp'+i+'">'+k+'</span>').join('')+
   '</div>'+stick(1,'Right stick','Camera')+'</div>'+
   '<p class="subtle">Circle the right stick once. Only the camera dot should move. You can try any alternate layout detected here.</p>'+
   '<button class="glass" hidden id="useStick">Use detected stick · View</button>'+
@@ -121,7 +124,7 @@ function sheet(which){
  $('heading').textContent=({tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
  if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+'</span></button>').join('')+'</div>';
- if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'</span></button>').join('')+'</div>';
+ if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'<b>'+handling[i]+'</b>'+'</span></button>').join('')+'</div>';
  if(which==='controls')txt=controls();
  $('studio').hidden=which!=='drivers';
  if(which==='settings'){
@@ -129,6 +132,8 @@ function sheet(which){
   row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Time of day',select('Time',['Day','Night'],+night))+row('Weather',select('Weather',['Fair','Local weather','Rain','Snow'],weather))+
   row('Rivals',select('Rivals',['Friendly','Rally','Expert'],difficulty))+
+  row('Starting position',select('Grid',{front:'5th',back:'12th'},rearGrid?'back':'front'))+
+  row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'),'Race only. You steer and brake. Release the brake to accelerate.')+
   row('Race items',select('Items',{on:'On',off:'Off'},pref('items','on')))+
   row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
   '<p id="cacheMsg" role="status" class="subtle"></p>'+row('PARKBOUND',btn('About','about'),'Park sources and credits');
@@ -142,7 +147,7 @@ function sheet(which){
   row('Sound',btn(mute?'Off':'On','toggleSound'))+row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Display',btn(document.fullscreenElement?'Windowed':'Full screen','full'))+row('How to play',btn('Controls','keys'))+
   (racing||ground?row('Camera',pair(btn('Recenter','center'),racing||lastView==='drive'?btn('Switch view','perspective'):'')):'')+
-  (racing?row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
+  (racing?row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
    (lastView==='map'?'':row('Postcard',btn('Take photo · X','snapshot'))+row('Zoom',pair(btn('−','outZoom'),btn('+','inZoom')))))+
   row('Weather and time',pair(btn('Weather','rain'),btn('Day / night','day')))+
   '<div class="actions"><button id="resume" class="primary">Resume</button><button id="return" class="glass">Leave park</button></div>';
@@ -160,6 +165,8 @@ function sheet(which){
  });
  pick('Graphics',v=>{quality=v;save('quality',v)});
  pick('Touch',v=>{touch=v;save('touch',v);if(playing){window.parkControl('touch',useTouch());touchView(lastView,true)}});
+ pick('Grid',v=>rearGrid=v==='back');
+ pick('AutoGas',v=>{autoGas=v==='on';if(playing&&mode==='race')window.parkControl?.('auto_gas',autoGas)});
  pick('Items',v=>save('items',v));pick('Time',v=>night=v==='1');pick('Weather',v=>weather=+v);pick('Rivals',v=>difficulty=+v);
  bind('about',()=>sheet('info'));bind('keys',()=>sheet('controls'));bind('toggleSound',()=>{toggleMute();$('toggleSound').textContent=mute?'Off':'On'});
  bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();$('sheet').close()}catch{$('full').textContent='Unavailable'}});
@@ -294,7 +301,7 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,items:pref('items','on')!=='off',lite},(value,loaded,total)=>{
+  await runPark({code:tag,driver,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:pref('items','on')!=='off',lite},(value,loaded,total)=>{
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+parks[tag][2]+'…':'Packing the kart…';
   });

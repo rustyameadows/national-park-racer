@@ -13,8 +13,10 @@ func _ready()->void:
 	if not is_instance_valid(studio):
 		await host.ready
 		await preload("web_prime.gd").new().fill(host)
-		# A opens a park from the desk. Wait for a fresh press to drive.
+		# Accept a held throttle when the starting lights come on.
+		# Explore, pause, map and focus changes require fresh presses.
 		_release()
+		if not host.trail:host.controls.arm_grid()
 	else:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -44,6 +46,8 @@ func _release()->void:
 func _command(event:Array)->void:
 	match str(event[0]):
 		"mute":AudioServer.set_bus_mute(0,bool(event[1]))
+		"auto_gas":
+			if not is_instance_valid(studio) and not host.trail:host.auto_gas=bool(event[1])
 		"touch":get_tree().set_meta("touch",bool(event[1]))
 		"pause":
 			_release()

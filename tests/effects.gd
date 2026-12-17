@@ -111,7 +111,7 @@ func _defence() -> void:
 	var r:=_race()
 	_use(r,0,Kit.CANOPY)
 	var expiry:=r.items.canopy[0]
-	_check(is_equal_approx(expiry-r.time,2.6),"Canopy lasts 2.6 seconds")
+	_check(is_equal_approx(expiry-r.time,4.1),"Canopy covers a full approach to the pack")
 	_dart(r)
 	_check(r.items.total_blocks==1 and r.items.blocked[0]==r.items.canopy[0] and r.items.canopy[0]<=r.time,
 			"first incoming stone breaks Canopy")
@@ -137,7 +137,7 @@ func _defence() -> void:
 	_check(r.items.total_tags==1 and r.items.total_blocks==0,"expired Canopy cannot block")
 	r=_race()
 	_use(r,0,Kit.AURORA)
-	_check(is_equal_approx(r.items.aurora[0]-r.time,1.65),"Aurora lasts 1.65 seconds")
+	_check(is_equal_approx(r.items.aurora[0]-r.time,1.1),"a banked Aurora in the lead only gives a short surge")
 	_dart(r)
 	_dart(r)
 	_check(r.items.total_tags==0 and r.items.total_blocks==0 and r.speed[0]==22.,
@@ -165,7 +165,8 @@ func _rolls() -> void:
 				CUES[id]+" releases on the correct end of the kart")
 		r.meters[1]=8.5 if fast else -2.5
 		_ticks(r,5)
-		_check(kit.total_tags==0 and kit.rolls.size()==1,"no premature "+CUES[id]+" contact")
+		if fast:_check(kit.total_tags==0 and kit.rolls.size()==1,"no premature stone contact")
+		else:_check(kit.total_tags==1 and kit.rolls.is_empty(),"a bumper-to-bumper follower hits the trap immediately")
 		_ticks(r,5)
 		_check(kit.total_tags==1 and kit.tagged[1]>20. and kit.rolls.is_empty() and kit.pops.size()==1,
 				CUES[id]+" hits the intended target exactly once")
@@ -218,8 +219,8 @@ func _gust() -> void:
 	r.lane[5]=4.2
 	r.hop_height[6]=3.
 	_use(r,7,Kit.CANOPY)
-	_use(r,8,Kit.AURORA)
 	_use(r,8,Kit.WEED)
+	_use(r,8,Kit.AURORA)
 	_use(r,0,Kit.GUST)
 	_ticks(r,2)
 	_check(kit.total_gusts==0 and kit.rolls.size()==1,"gust travels before reaching the pack")
@@ -232,7 +233,7 @@ func _gust() -> void:
 			"Canopy absorbs Gust and Aurora resists it")
 	_check(kit.rolls.is_empty() and kit.total_tags==0,"gust clears the tumbleweed")
 	var delta:=r.lateral[1]
-	_ticks(r,14)
+	_ticks(r,28)
 	_check(kit.total_gusts==2 and r.lateral[1]==delta and kit.gust_until[0]<r.time,
 			"gust cannot push the same target twice")
 
@@ -242,7 +243,7 @@ func _fireflies() -> void:
 	r.meters[1]=0.
 	r.meters[0]=-.76
 	_use(r,1,Kit.FIREFLY)
-	_check(is_equal_approx(kit.firefly[1]-r.time,2.25),"Firefly Trail lasts 2.25 seconds")
+	_check(is_equal_approx(kit.firefly[1]-r.time,2.35),"Firefly Trail lasts 2.35 seconds")
 	r.air_height[1]=1.
 	_ticks(r,2)
 	_check(kit.trails.is_empty(),"no trail in the air")
@@ -290,18 +291,18 @@ func _momentum() -> void:
 	var start:=r.time
 	for i in range(1,4):
 		kit.spend(r,0)
-		_check(r.reserve==3.-i and kit.boosts[0]==i and kit.spent[0]==r.time and kit.boost_until[0]==start+i,
-				"spend %d drains one cell and adds a second to the chain"%i)
+		_check(r.reserve==3.-i and kit.boosts[0]==i and kit.spent[0]==r.time and is_equal_approx(kit.boost_until[0],start+i*1.38),
+				"spend %d drains one cell and adds 1.38 seconds to the chain"%i)
 		r.time+=.25
 	kit.spend(r,0)
 	kit.charge(r,0,1.)
 	kit.earn(r,0,true,1.)
-	_check(r.reserve==0. and r.pending==0. and r.boost==2.25 and r.events.count("boost")==3,
+	_check(r.reserve==0. and r.pending==0. and is_equal_approx(r.boost,3.39) and r.events.count("boost")==3,
 			"empty spend and skill earnings during boost do not refill or extend")
 	_use(r,0,Kit.SUN)
-	_check(r.reserve==2. and r.boost==2.25 and r.events.slice(-2)==["charge1","charge2"],
+	_check(r.reserve==2. and is_equal_approx(r.boost,3.39) and r.events.slice(-2)==["charge1","charge2"],
 			"Sunburst grants two full levels even during boost")
-	r.time=start+3.
+	r.time=start+4.141
 	_check(r.boost==0.,"chained boost expires")
 	kit.charge(r,0,.25)
 	_use(r,0,Kit.SUN)
@@ -332,7 +333,7 @@ func _momentum() -> void:
 	kit.earn(r,0,false,0.)
 	_check(not r.draft and r.reserve==before,"airborne or distant drafting earns nothing")
 	r.advance(1.,0.,false,true,false)
-	_check(is_equal_approx(r.reserve,before-1.) and r.boost==1. and r.events.has("boost"),
+	_check(is_equal_approx(r.reserve,before-1.) and is_equal_approx(r.boost,1.38) and r.events.has("boost"),
 			"earned boost remains playable with supplies off")
 
 func _cross(r:Race,driver:int,column:int) -> void:
@@ -409,7 +410,7 @@ func _inventory(stage:Stage,hud:Probe) -> void:
 		await _redraw(hud)
 		_check(hud.badges==badge and not hud.text.has("E") and hud.text.has(ACTIVE[id]),
 				CUES[id]+" active state replaces its prompt")
-		r.time+=3.
+		r.time+=maxf(4.2,r.items.aurora[0]-r.time+.01)
 		r.items.tick(r)
 		await _redraw(hud)
 		_check(hud.badges.is_empty() and not hud.text.has(ACTIVE[id]),CUES[id]+" clears after expiry")
@@ -465,6 +466,8 @@ func _pause(stage:Stage,hud:Probe) -> void:
 	_check(kit.enabled,"cannot toggle supplies while moving")
 	_use(r,0,Kit.CANOPY)
 	_use(r,1,Kit.FIREFLY)
+	# Leave a clear space for the rear-facing trap on this frozen grid.
+	r.meters[2]=70.
 	_use(r,2,Kit.WEED)
 	_use(r,3,Kit.AURORA)
 	_ticks(r,1)

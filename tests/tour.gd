@@ -109,11 +109,15 @@ func _run()->void:
 	check(desk._park==3 and desk._driver==1 and desk._night and desk._weather==1,"selection persists")
 	desk._activate("items")
 	desk._activate("prev")
+	desk._activate("grid")
 	desk._activate("race")
 	await scene_changed
 	race=current_scene
 	check(race.code=="YOSE" and not race.race.automatic and not race.race.items.enabled,"manual drive")
 	check(not race.waiting,"manual race starts")
+	check(race.rear_grid and race.race.rank==12 and not race.auto_gas,"last row and manual throttle at launch")
+	race.race.boost_request=race.race.time+.12
+	race.race.item_request=race.race.time+.12
 	var before=race.race
 	var t:float=before.time
 	button(JOY_BUTTON_BACK)
@@ -125,6 +129,10 @@ func _run()->void:
 	check(not race.map_open,"return from race map")
 	button(JOY_BUTTON_START)
 	check(race.paused,"Start pauses Race")
+	check(race.race.boost_request<0. and race.race.item_request<0.,"map and pause release pending actions")
+	button(JOY_BUTTON_DPAD_RIGHT)
+	check(race.auto_gas and not race.race.automatic,"Auto gas keeps manual steering")
+	button(JOY_BUTTON_DPAD_RIGHT)
 	button(JOY_BUTTON_RIGHT_STICK)
 	check(race.race==before and race.paused,"R3 cannot restart from pause")
 	button(JOY_BUTTON_START)
@@ -141,6 +149,7 @@ func _run()->void:
 	check(not race.race.automatic,"manual driving")
 	key(KEY_F2)
 	check(race.race.difficulty==2 and race.race.pilots.driver==1,"restart retains difficulty and pilot style")
+	check(race.race.rank==12 and race.race.grid[0]==11,"restart retains grid choice")
 	key(KEY_P)
 	key(KEY_I)
 	check(race.paused and race.race.items.enabled,"toggle without restart")

@@ -72,7 +72,9 @@ func _dress_finish(label:String)->void:
 			cloth.append(_flags.commit())
 			if index==0:poles=_panel_mesh()
 			else:_discard_geometry()
-		var location:=Transform3D(_route.frame(station),_route.point(station,.0,5.31))
+		# Even the centre flag clears the raised chase camera on each side
+		# of a crest. Extend the post beneath the socket by the same amount.
+		var location:=Transform3D(_route.frame(station),_route.point(station,.0,6.68))
 		for layer in 2:
 			var support:=MeshInstance3D.new()
 			support.mesh=poles if layer==0 else cloth[index]
@@ -942,11 +944,11 @@ func _span(origin:Vector3,r:Basis,phase:int) -> void:
 	for side:float in [-1.,1.]:
 		var at:=origin+r.x*6.015*side
 		var leg:=r*Basis(Vector3.BACK,side*.055)
-		_turned(at,leg,PackedVector2Array([Vector2(.128,-5.58),Vector2(.108,-.47),Vector2(.087,.359),
+		_turned(at,leg,PackedVector2Array([Vector2(.128,-6.95),Vector2(.108,-.47),Vector2(.087,.359),
 			Vector2(.069,.381),Vector2(.0,.381)]),["97512b","b36736","da9856","efb77d"],11,WOOD)
-		_sawn(at-leg.y*5.051,Vector3(.32,.86,.32),leg,.033,"8c4c2d")
-		_cut(at-leg.y*4.729,Vector3(.343,.121,.343),leg,.015,"735949",false,STEEL)
-		_stud(at-leg.y*4.722+leg.z*.17,leg,.044)
+		_sawn(at-leg.y*6.421,Vector3(.32,.86,.32),leg,.033,"8c4c2d")
+		_cut(at-leg.y*6.099,Vector3(.343,.121,.343),leg,.015,"735949",false,STEEL)
+		_stud(at-leg.y*6.092+leg.z*.17,leg,.044)
 		# Cotton turns around the taper and ends in a short silk tassel.
 		var path:=PackedVector3Array()
 		for k in 121:
@@ -1540,7 +1542,15 @@ func _extra(id:int)->void:
 		var offset:=smoothstep(.0,17.,edge)*.055
 		for k in 9:
 			var x:=width*(k*.25-1.)
-			_vertex(q+r.x*x+Vector3.UP*(offset+_relief(d,x,1. if ink.r<.5 else .28)*smoothstep(.0,22.,edge)),r.y,ink,Vector2(x*1.36,d))
+			var vertex:=q+r.x*x+Vector3.UP*(offset+_relief(d,x,1. if ink.r<.5 else .28)*smoothstep(.0,22.,edge))
+			# On rejoining a banked road the straight cross section of a
+			# ramp can otherwise leave a high step under just one wheel.
+			# Follow the actual mesh where the two ribbons share ground.
+			if edge<44.:
+				var parent:float=tread.support_height(vertex)
+				if is_finite(parent):
+					vertex.y=lerpf(parent+.006,vertex.y,smoothstep(32.,44.,edge))
+			_vertex(vertex,r.y,ink,Vector2(x*1.36,d))
 			if prior and k:
 				var at:=_p.size()-1
 				_pair(at-10,at-1,at-9,at)

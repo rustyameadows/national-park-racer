@@ -58,13 +58,17 @@ func _precision()->void:
 	var cpu:=_race()
 	_pass(cpu,4,9,Width+.02)
 	_check(is_equal_approx(cpu.items.bank[4],.2) and cpu.events.is_empty(),"CPU can earn the same charge without a player cue")
-	for mode in ["air","touch","boost","wide","fork","tow","ghost"]:
+	for mode in ["air","touch","boost","guided","passed_guided","spin","passed_spin","wide","fork","tow","ghost"]:
 		var r:=_race()
 		var gap:=Width+.07
 		match mode:
 			"air":r.air_height[1]=1.
 			"touch":gap=Width-.02
 			"boost":r.items.boost_until[0]=r.time+1.
+			"guided":r.items.aurora[0]=r.time+1.
+			"passed_guided":r.items.aurora[1]=r.time+1.
+			"spin":r.items.stagger[0]=r.time+1.
+			"passed_spin":r.items.stagger[1]=r.time+1.
 			"wide":gap=Width+.69
 			"fork":r.branch[1]=1
 			"tow":r.out_time[1]=.33
@@ -177,7 +181,7 @@ func _powers()->void:
 	r.items.activate(r,0)
 	r.items._tag(r,0,1.,Kit.STONE)
 	_check(r.items.total_tags==0 and r.items.total_blocks==0,"free grace does not burn a Canopy")
-	r.time+=.75
+	r.time+=1.15
 	r.items._tag(r,0,1.,Kit.STONE)
 	_check(r.items.total_tags==0 and r.items.total_blocks==1,"after grace, the shield absorbs one hit")
 	for open in [false,true]:

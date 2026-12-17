@@ -16,7 +16,11 @@
   // Otherwise an uninitialized zero looks like a half-pressed pedal.
   const a=clamp(p.axes[i]);
   if(a<-.9)neutral.set(p.index,(neutral.get(p.index)||0)|(1<<i));
-  if(!(neutral.get(p.index)&(1<<i)))return blank;
+  if(!(neutral.get(p.index)&(1<<i))){
+   // The first data on a digital Switch trigger may be a full pull.
+   // A cold zero is ambiguous. A positive endpoint is a deliberate press.
+   return a>.8?analog(1):blank;
+  }
   return analog((a+1)/2);
  }
  let letters=pref('buttons','auto'),layout=pref('axes','auto');

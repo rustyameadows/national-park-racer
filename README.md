@@ -6,6 +6,8 @@ A single-player arcade racer with three-lap races and three free-roam Explore ar
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
 
+The local racing playtest includes the new controller layout, higher camera, driver handling and catch-up items described here. The public site is still on the earlier release.
+
 Use a current browser with WebGL 2 and hardware acceleration. The browser builds the drivers, karts and landscapes from the desktop game’s assets. **Full detail** is the default. Open **Trip settings** for higher resolution, an optional performance mode, weather, difficulty and **Save park** for offline play.
 
 Open **Driver** for all twelve racers and **Model Studio**. In the local build, open **Controls → Test controller** to check both sticks and buttons before playing. The [browser build guide](web/README.md) covers rendering, input, packaging and tests. The public site can lag behind the local controls described below.
@@ -23,6 +25,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Course index / item guide / controls | C / P / F1 |
 | Toggle night / cycle weather / toggle items | N / F / I |
 | Cycle rivals between Friendly, Rally and Expert | Q or click Rivals, B on gamepad |
+| Choose a 5th or 12th place start | Click the grid position on the course photo, press F3 or tap LT / ZL |
 | Drive / watch | Enter / Tab |
 | Explore a park | E or right trigger |
 
@@ -40,10 +43,10 @@ Steer with the left stick. Move the right stick left or right to orbit the drive
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Accelerate | W | A or RT |
-| Brake, then hold at rest to reverse | S | B or LT |
+| Accelerate | W | A |
+| Brake, then hold at rest to reverse | S | B |
 | Steer | A / D | Left stick or D-pad left / right |
-| Hop at speed, hold with steering and gas to drift | Space | RB |
+| Hop at speed, hold with steering and gas to drift | Space | R / RB |
 | Look around | Drag or arrows | Right stick |
 | Center camera | R or middle click | R3 |
 | Look back momentarily | Hold X | Hold X |
@@ -51,13 +54,19 @@ Steer with the left stick. Move the right stick left or right to orbit the drive
 | Auto drive or guide | G | D-pad down |
 | Map | M | View / − |
 | Pause or resume | P or Esc | Start / + |
-| Race item or Explore radio | E | LB |
-| Spend a Momentum charge in Race or go faster in Explore | Shift | Y |
+| Use an item in Race | E | L / LB |
+| Open Lost & Found in Explore | L | L / LB |
+| Spend a Momentum charge in Race | Shift | Either rear trigger, ZL / ZR or LT / RT. Y also works |
+| Analog throttle and brake in Explore | W / S | RT / LT |
+| Go faster in Explore | Shift | Y or full RT |
+
+**Race.** Keep A held while using the shoulders and triggers. Each new trigger pull spends one charge, even if you still have the other trigger down. Both triggers squeezed together on the same tick spend one. Auto gas can free your right thumb for the camera. You still steer, brake, use items and drift. Press B to slow down and release it to accelerate again.
 
 Both pedals together brake without selecting reverse. In Explore, release the gas while holding the drift button for a quick stop. A full squeeze of RT also selects the faster Explore speed. On a Nintendo pad, use R and L for RB and LB, ZR and ZL for RT and LT. Press either stick straight down for its click. In the browser, **Controls → Test controller** lets you change the face button order and right stick axes when a pad reports a different layout.
 
 | Race extras | Keyboard | Controller |
 | --- | --- | --- |
+| Auto gas | T | Browser Trip settings or pause menu. D-pad right while paused on Linux |
 | Restart or drive again after finishing | F2 or Enter at finish | Pause then Y on desktop, Restart in browser pause menu, A at finish |
 | Toggle items / rumble on desktop | I while paused / U | X / L3 while paused |
 | Weather / night | F / N | Browser pause menu |
@@ -126,13 +135,17 @@ The three demo maps cover about 10.54 km² in total, including cliffs and water.
 
 ## Racing lines and contact
 
-**First laps.** The default Rally field includes two cautious rivals and one expert among the regulars. Choose Friendly to learn the lines with more time to react. Expert takes tighter lines and looks for passes sooner. All three share the same engine limits and tire model. Pilots choose lines, throttle, drift, passing gaps and item timing without reading the player's rank. Watch uses automatic steering. The manual controls still follow the road heading and ease speed into very tight corners.
+**Start from the back.** Select **Trip settings → Starting position → 12th** in the browser. On Linux use the position button on the course photo. The choice survives a restart. The default is fifth. The raised chase view shows the road over nearby karts. D-pad up or Z cycles to the lower view.
 
-**Pedals and grip.** A light trigger squeeze pulls away gently. Brake pressure overrides the accelerator, so you can brake into a slide while holding the gas. A late entry at speed pushes the kart wider. Let the stick unwind or briefly countersteer to open the arc. Tap the drift button to hop, hold with steering to commit, and release the button to bank Momentum. Brake while drifting to tuck the nose in. Rain extends the stopping distance. Snow takes longer to settle after steering. Sand, cinder and gypsum gust conditions also reduce grip.
+**First laps.** Rally mixes cautious racers with quicker opponents and a rival who sometimes attempts Expert lines. Choose Friendly to learn the lines with more time to react. Expert takes tighter lines and looks for passes sooner. All three share the same engine limits and tire model. Pilots choose lines, throttle, drift, passing gaps and item timing without reading the player's rank. Watch uses automatic steering. The manual controls still follow the road heading and ease speed into very tight corners.
 
-**Close racing.** Rear taps carry speed through the pack. Side contact moves both karts. A compressed column can separate even against the guardrail. A clean pass from behind with up to half a game unit of clearance can earn 0.2 Momentum. You need to clear the other kart, have room in the bank and be off boost. Recent contact, slow traffic, jumps and rapid repeat passes do not qualify. The timing line measures each kart's nose within the simulation tick.
+**Handling.** Hold A or W to build speed and lift to coast. B or S brakes even with the gas down. Each driver and kart race as a pair. June gets up to speed quickest. Dash has the highest straight-line speed. Fern turns in fastest, while Riff earns the most from a long drift. Maple is the balanced choice. A late entry at speed pushes the kart wider. Let the stick unwind or briefly countersteer to open the arc. Tap the drift button to hop, hold with steering to commit, and release the button to bank Momentum. Brake while drifting to tuck the nose in. Rain extends the stopping distance. Snow takes longer to settle after steering. Sand, cinder and gypsum gust conditions also reduce grip.
 
-**Momentum** also comes from drafting and releasing a clean drift. Store up to three charges. Tap boost for a one-second burst, or chain charges with distinct presses. Turning items off leaves these skill boosts available. Each race starts fresh.
+**Close racing.** Rear taps carry speed through the pack. Side contact moves both karts. A compressed column can separate even against the guardrail. A clean pass from behind with up to half a game unit of clearance can earn 0.2 Momentum. You need to clear the other kart, have room in the bank and be off boost. Recent contact, slow traffic, jumps, spins, guided Aurora runs and rapid repeat passes do not qualify. The timing line measures each kart's nose within the simulation tick.
+
+**Momentum.** Every racer starts with one charge. Draft behind a rival, make a close pass or release a clean drift to bank more. If you fall well behind the middle of the field, keep up speed on the road to earn charge while **CATCH UP** appears. It only fills your meter. You choose when to spend the charge.
+
+Store up to three charges. Each gives a 1.38-second burst. Press again to extend it. A charge accelerates the kart even if you briefly lift off A. Braking still takes priority. These rules work with race items turned off.
 
 ### Reading the road edge
 
@@ -153,13 +166,13 @@ At the pennants, line up with one of **four independent badges**. Four racers ca
 
 | Badge | How to use it |
 | --- | --- |
-| Canopy | Block one hit with leaves. The shield lasts up to 2.6 seconds. |
-| Firefly Trail | Accelerate and leave a glowing trail. Another racer can follow it for a boost. |
-| Gust | Push racers in a short cone and clear tumbleweeds ahead. |
-| Stone Skipper | Send a stone along the road. It can bounce once at a solid edge. It falls away at an open drop. |
-| Tumbleweed | Leave a rolling obstacle behind the kart. Rivals can hop over it. |
-| Aurora Run | Recover ground with a short protected surge. It appears for a separated group. |
-| Sunburst | Add two Momentum charges, up to three total. |
+| Canopy | Block the next hit and resist bumps for up to 4.1 seconds. |
+| Firefly Trail | Accelerate for 2.35 seconds. A racer following your trail can catch a smaller boost. |
+| Gust | Lunge forward, shove nearby racers out of your line and clear tumbleweeds ahead. |
+| Stone Skipper | Look for a name by the item icon. Throw at a racer on the same route to spin them and cut their speed. A hop or late dodge can beat it. One bounce is possible at a solid edge. |
+| Tumbleweed | Drop a rolling trap for the kart behind. It causes a shorter spin than the Stone and can be hopped. |
+| Aurora Run | Look for the badge in a middle lane when the field spreads out. Press L / LB or E to pass under protection. The run responds to the gap to sixth and winds down near midfield. Steering can bias the pass. Brake to cancel. |
+| Sunburst | Refill up to two Momentum charges. If all three are full, spend a charge first. |
 
 **Joshua Tree shortcuts** — Move left at the amber fork for the loose sand exit. At Wind Window, save one charge and boost just before the split during a gust. Stay left with enough speed to reach the ramp. Teal markers and blowing sand signal the opening.
 
@@ -182,6 +195,10 @@ Each course starts from published trail geometry. These are fictional races on w
 | Mount Rainier | Nisqually Vista | 0.86 km | Snow |
 | Lassen Volcanic | Lily Pond and Reflection Lake | 1.73 km | Lake mist |
 | Sunset Crater Volcano National Monument | Lava Flow Trail | 1.09 km | Cinder gusts |
+
+## Testing the race balance
+
+The [race playtest](tests/Racing.md) runs all twelve karts at 60 physics steps per second without drawing a frame. It also explains how to try the same starts and controls yourself.
 
 ## Editing and verification
 

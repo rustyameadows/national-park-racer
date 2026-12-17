@@ -62,6 +62,49 @@ func stick_matrix()->void:
 	check(c.take(c.FAST) and c.take(c.ACTION),"release re-arms items")
 	check(Controls.face(0,true)==1 and Controls.face(3,true)==2 and Controls.face(10,true)==10,"Nintendo button labels")
 
+func race_triggers()->void:
+	var c:=Controls.new()
+	c.racing=true
+	var shoulders:=(1<<JOY_BUTTON_LEFT_SHOULDER)|(1<<JOY_BUTTON_RIGHT_SHOULDER)
+	for squeeze:Vector2 in [Vector2.RIGHT,Vector2.DOWN,Vector2.ONE]:
+		c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
+		c.mix(Step,Vector2.ZERO,Vector2.ZERO,squeeze*.53,GAS)
+		check(not c.take(c.FAST) and c.drive==1.,"small squeeze leaves gas alone")
+		c.mix(Step,Vector2.LEFT,Vector2.RIGHT,squeeze,GAS|shoulders)
+		check(c.drive==1. and c.steer==-1. and c.look.x>0.,"look, steer and A during a boost")
+		check(c.take(c.ACTION) and c.take(c.SLIDE) and c.take(c.FAST) and not c.take(c.FAST),"both shoulders with either or both triggers fire once")
+		for j in 90:
+			c.mix(Step,Vector2.LEFT,Vector2.ZERO,squeeze*(.32 if j%2 else 1.),GAS|shoulders)
+			check(c.boost and not c.take(c.FAST) and c.drive==1. and c.drift,"held or noisy analog trigger never drains another cell")
+		c.mix(Step,Vector2.ZERO,Vector2.ZERO,squeeze*.15,0)
+		check(not c.boost and c.drive==.0,"definite release")
+		c.mix(Step,Vector2.ZERO,Vector2.ZERO,squeeze,0)
+		check(c.take(c.FAST) and c.drive==.0 and not c.brake_only,"triggers do not press race pedals")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.RIGHT,0)
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS)
+	check(c.take(c.FAST) and c.drive==1.,"ZR can fire with ZL held")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.DOWN,0)
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS|BRAKE)
+	check(c.take(c.FAST) and c.drive==-1. and c.brake_only,"ZL can fire with ZR held and B still brakes")
+	c._rearm=true
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.RIGHT,GAS)
+	check(not c.take(c.FAST) and c.drive==.0,"button held at resume is blocked")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS)
+	check(c.take(c.FAST) and c.drive==.0,"fresh trigger still fires independently")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.RIGHT,GAS)
+	check(c.take(c.FAST) and c.drive==1.,"trigger re-arms after menu")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.RIGHT,GAS|(1<<JOY_BUTTON_Y))
+	check(c.take(c.FAST) and c.drive==1.,"Y remains a backup when a trigger is busy")
+	c._rearm=true
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS|shoulders)
+	c.arm_grid()
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS|shoulders)
+	check(c.drive==1. and not c.take(c.FAST) and not c.take(c.ACTION) and not c.drift,"A through the grid never spends a boost, hops or fires an item")
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.DOWN,GAS)
+	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS)
+	check(c.take(c.FAST) and c.drive==1.,"first fresh ZL press after race launch")
+
 func drive_tick(r:Race,c:Controls,buttons:int,stick:=Vector2.ZERO,pan:=Vector2.ZERO)->void:
 	c.mix(Step,stick,pan,Vector2.ZERO,buttons)
 	r.advance(c.drive,c.steer,c.drift,false,false,c.reversing(Step,r.speed[0]))
@@ -115,6 +158,7 @@ func racing()->void:
 
 func _run()->void:
 	stick_matrix()
+	race_triggers()
 	racing()
 	print("Controls • ",checks," checks • ",failures," failures")
 	quit(int(failures>0))
