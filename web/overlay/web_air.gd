@@ -7,7 +7,7 @@ static func place(camera:Camera3D,studio:=false)->void:
 	material.shader=preload("res://web_air.gdshader")
 	material.render_priority=-126
 	material.set_shader_parameter("reach",.38 if studio else .85)
-	material.set_shader_parameter("strength",1.13 if studio else .94)
+	material.set_shader_parameter("strength",.22 if studio else .52)
 	var quad:=QuadMesh.new()
 	quad.size=Vector2(2.,2.)
 	var effect:=MeshInstance3D.new()

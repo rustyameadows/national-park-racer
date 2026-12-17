@@ -5,13 +5,33 @@ both in display space. Keep the sum linear until the fragment is finished.
 The official export template embeds editable shader source strings. Replace
 only GLSL text and pad the same span. No executable instructions change.
 """
-# The studio is the only scene using a two-split directional light. Its
-# large softbox should give wider penumbrae as the caster rises off the floor.
-# Use four depth comparisons for a coarse caster distance. Offset additional
-# probes around the receiver so its lit side softens as well. The final
-# spiral follows an approximately uniform disk with a slope bias. The gate
-# skips fully lit fragments. The race and Explore modes use four splits and
-# retain the engine's original per-cascade filtering.
+# Godot submits each shadowed directional as a separate draw and adds their
+# display-space values. The studio has two such lights. Accumulate them
+# together before the display transform and discard the duplicate pass.
+# Godot 4.5.1 stores the two shadowed directionals at the top of its
+# eight-entry light buffer (7 and 6). They sample the same shadow atlas.
+# This path only applies to the studio. Every outdoor scene uses four splits.
+STUDIO_BEGIN = '''#if defined(LIGHT_USE_PSSM2) && !defined(USE_VERTEX_LIGHTING)
+#ifndef BASE_PASS
+discard;
+#endif
+for(uint jx=0u;jx<2u;jx++){
+uint di=directional_shadow_index ^ jx;
+#define directional_shadow_index di
+#define PB_TWO_KEYS
+#endif
+'''
+STUDIO_END = '''#ifdef PB_TWO_KEYS
+}
+#undef directional_shadow_index
+#undef PB_TWO_KEYS
+#endif
+'''
+
+# Sample the rear light from the fragment's view position. Reconstruct the
+# same normal offset that the vertex shader applies to the first light.
+# Four comparisons estimate occluder distance, then a spiral of samples
+# widens the penumbra for objects raised above the studio floor.
 STUDIO_LIGHT = '''#ifdef LIGHT_USE_PSSM2
 #define PK(q) textureLod(directional_shadow_atlas,q,0.)
 {
@@ -19,6 +39,12 @@ DirectionalShadowData s=directional_shadows[directional_shadow_index];
 if(-vertex.z<s.shadow_split_offsets.y){
  bool k=-vertex.z<s.shadow_split_offsets.x;
  vec4 h=k?shadow_coord:shadow_coord2;
+#ifdef PB_TWO_KEYS
+ if(jx>0u){
+  vec3 d=normal*(1.-max(0.,dot(s.direction,-normal)))*(k?s.shadow_normal_bias.x:s.shadow_normal_bias.y);
+  h=(k?s.shadow_matrix1:s.shadow_matrix2)*vec4(vertex+d,1.);
+ }
+#endif
  vec3 p=h.xyz/h.w;
  mat4 t=transpose(k?s.shadow_matrix1:s.shadow_matrix2);
  float u=length(t[0].xyz),z=length(t[2].xyz),x=s.shadow_atlas_pixel_size;
@@ -101,9 +127,20 @@ def replace_region(template, start, stop, text, limit=1500):
     if len(result)>len(source):raise ValueError('Shader block overflows')
     return template[:first]+result.ljust(len(source))+template[last:]
 
+def shadow_lighting(source):
+    # Only reflow this GLSL fragment, preserving preprocessor lines and
+    # the offsets of all other strings in the Web template.
+    start=source.index('// PSSM2 shadows')
+    stop=source.index('\n#endif //LIGHT_USE_PSSM4', start)
+    code=STUDIO_BEGIN+source[:start]+STUDIO_LIGHT+FOREST_LIGHT+source[stop:]+STUDIO_END
+    return ''.join(line+'\n' for line in
+                   (row.split('//')[0].strip() for row in code.splitlines()) if line)
+
+
 def integrate(template):
-    template=replace_region(template,'// PSSM2 shadows','// PSSM4 shadows',lambda _:STUDIO_LIGHT)
-    template=replace_region(template,'// PSSM4 shadows','\n#endif //LIGHT_USE_PSSM4',lambda _:FOREST_LIGHT,1916)
+    template=replace_region(template, '#ifndef SHADOWS_DISABLED\n// Baked shadowmasks',
+                            '#endif // !defined(ADDITIVE_OMNI) && !defined(ADDITIVE_SPOT)',
+                            shadow_lighting,6100)
     template=replace_region(template, 'frag_color.rgb *= exposure;\n#ifdef APPLY_TONEMAPPING','\n#else // !BASE_PASS',lambda s:'')
     # Include the luminance multiplier once, after conversion as in Godot.
     return replace_region(template,'additive_light_color *= exposure;', 'frag_color.rgb *= scene_data.luminance_multiplier;',lambda s:'''frag_color.rgb+=additive_light_color;

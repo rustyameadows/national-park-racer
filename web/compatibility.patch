@@ -474,7 +474,7 @@
  	var e:=camera.environment
  	skyart.set_shader_parameter("night",1. if night else 0.)
  	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
-@@ -614,6 +639,30 @@
+@@ -614,6 +639,35 @@
  		trail.desert.set_shader_parameter("basin_air",fog)
  		horizon.material.set_shader_parameter("basin_air",fog)
  	var state:=Weather.mode(code,weather)
@@ -501,11 +501,16 @@
 +			daylight.shadow_opacity=.75
 +			e.ambient_light_energy*=.93 if cloud else .81
 +	elif code=="YOSE" and trail:
-+		daylight.shadow_opacity=.785 if not night and state!="Snow" else .925
++		# A broad skylight fills the meadow. A hard GL shadow otherwise
++		# leaves an abrupt dark edge under the crowns, especially in snow.
++		var cover:=state in ["Rain","Snow"]
++		daylight.shadow_opacity=.60 if night else (.52 if cover else .57)
++		daylight.light_energy*=.88 if night else (.67 if cover else .68)
++		e.ambient_light_energy*=1.09 if not night else 1.12
  	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
  	var snow:=.91 if state=="Snow" else .0
  	if regional:canyon.climate(snow,wet,night,state)
-@@ -621,6 +670,18 @@
+@@ -621,6 +675,18 @@
  		route_props._cork.set_shader_parameter("wet",wet)
  		route_props._cork.set_shader_parameter("snow",snow)
  		route_props._cork.set_shader_parameter("night",float(night))
@@ -524,7 +529,7 @@
  	else:
  		head.light_energy=0.
  		amber.light_energy=0.
-@@ -653,7 +714,7 @@
+@@ -653,7 +719,7 @@
  	boom=.0
  	_motion_tick()
  
@@ -533,7 +538,7 @@
  	var d:=race.meters[0]
  	var path:=race.branch[0]
  	var tangent:Vector3=-route.facing(d+3.,path).z
-@@ -675,7 +736,7 @@
+@@ -675,7 +741,7 @@
  			rig.at_rest=true
  			continue
  		car.acting.watch(race,i)
@@ -542,7 +547,7 @@
  		if race.absent(i):
  			rescue_fx.pose(race,car,rig,i)
  			continue
-@@ -781,6 +842,7 @@
+@@ -781,6 +847,7 @@
  	powers.pose(t,field,camera)
  	forecast.pose(t)
  	route_props._cork.set_shader_parameter("clock",t)
@@ -1238,6 +1243,39 @@
  	float clear=smoothstep(.0,kind==3?.47:2.7,VERTEX.z-ground.z/ground.w);
  	vec2 p=UV-.5;
  	p.y+=.084*sin(11.*p.x+3.*drift.x);
+--- a/forecast_splash.gdshader
++++ b/forecast_splash.gdshader
+@@ -39,5 +39,8 @@
+ 	ALBEDO=mix(vec3(.99,1.22,1.49),vec3(.42,.61,.96),night);
+ 	ALPHA=drop.w*amount*a*.55;
+ 
++// GL blends these bright particles after the display transform. Restore
++// the partial coverage of fine drops and flake edges over darker terrain.
++ALPHA=1.-pow(max(0.,1.-ALPHA),1.9);
+ ALBEDO=pb_display(ALBEDO);
+ }
+--- a/forecast_spray.gdshader
++++ b/forecast_spray.gdshader
+@@ -89,5 +89,8 @@
+ 	ALPHA=water.w*mix(bead,fade*fade,mist);
+ 	ALBEDO=water.rgb;
+ 
++// GL blends these bright particles after the display transform. Restore
++// the partial coverage of fine drops and flake edges over darker terrain.
++ALPHA=1.-pow(max(0.,1.-ALPHA),1.54);
+ ALBEDO=pb_display(ALBEDO);
+ }
+--- a/forecast_weather.gdshader
++++ b/forecast_weather.gdshader
+@@ -108,5 +108,8 @@
+ 	ALBEDO=pigment.rgb;
+ 	ALPHA=pigment.a*mask;
+ 
++// GL blends these bright particles after the display transform. Restore
++// the partial coverage of fine drops and flake edges over darker terrain.
++ALPHA=1.-pow(max(0.,1.-ALPHA),kind==1?1.86:(kind==2?1.5:1.));
+ ALBEDO=pb_display(ALBEDO);
+ }
 --- a/maple.gd
 +++ b/maple.gd
 @@ -52,6 +52,7 @@
@@ -1307,15 +1345,6 @@
  
 --- a/model_studio.gd
 +++ b/model_studio.gd
-@@ -82,7 +82,7 @@
- 	camera.make_current()
- 	soft(Vector3(.84,1.46,-.69),"ffedda",2.12,true)
- 	soft(Vector3(-.95,.45,-.61),"d4e1fa",.36)
--	soft(Vector3(-.56,.73,1.25),"fff2d3",2.41,true)
-+	soft(Vector3(-.56,.73,1.25),"fff2d3",2.41,false)
- 	var plane:=MeshInstance3D.new()
- 	var sweep:=PlaneMesh.new()
- 	sweep.size=Vector2(96,96)
 @@ -121,12 +121,14 @@
  """
  	floor_finish.shader=shader
