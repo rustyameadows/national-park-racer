@@ -22,7 +22,7 @@
  
 --- a/atlas/grove.gd
 +++ b/atlas/grove.gd
-@@ -148,6 +148,7 @@
+@@ -153,6 +153,7 @@
  	for key:Vector3i in groups:
  		var batch:=MultiMesh.new()
  		batch.transform_format=MultiMesh.TRANSFORM_3D
@@ -30,7 +30,7 @@
  		batch.use_custom_data=true
  		var model:=key.z%100
  		batch.mesh=models[model]
-@@ -176,6 +177,7 @@
+@@ -181,6 +182,7 @@
  			if data[k+4]<38.:
  				room=maxf(.1,data[k+4]-6.61)/width
  				shelf=_height(cells,p,data[k+4])/height
@@ -38,15 +38,16 @@
  			batch.set_instance_custom_data(i,Color(hue,tone,room,shelf))
  			batch.set_instance_transform(i,Transform3D(basis3,p))
  		var trees:=MultiMeshInstance3D.new()
-@@ -184,11 +186,14 @@
+@@ -189,12 +191,15 @@
  		if model>=30:trees.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  		# Dense wet forest hides the distant crowns behind the third or
  		# fourth ridge of trees. Preserve open meadow views in Yosemite.
-+		if trail and not damp:
++		if trail and not damp and not visiting_forest:
 +			trees.visibility_range_end=835. if key.z>=100 else 2240.
 +			trees.set_meta("ground_limit",trees.visibility_range_end)
  		if trail and damp:
- 			trees.visibility_range_end=433. if key.z>=100 else 635.
+ 			# In a clearing a visitor can see across the floodplain.
+ 			trees.visibility_range_end=941. if visiting_forest else (433. if key.z>=100 else 635.)
  			trees.visibility_range_end_margin=33.
  			trees.set_meta("ground_limit",trees.visibility_range_end)
 -			if key.z>=100 or model<30:
@@ -123,8 +124,27 @@
  # lets the camera cull the slopes on the opposite side of the valley.
 --- a/atlas/land.gdshader
 +++ b/atlas/land.gdshader
-@@ -209,6 +209,9 @@
-       SPECULAR=mix(SPECULAR,.66,band);
+@@ -35,14 +35,14 @@
+ float seep(sampler2D sheet, vec3 q, vec3 w) {
+  return dot(w,vec3(texture(sheet,q.zy).r,texture(sheet,q.xz).r,texture(sheet,q.xy).r));
+ }
++
++vec3 pb_linear(vec3 x){return x*(x*(x*.305306011+.682171111)+.012522878);}
++
++vec3 pb_display(vec3 c){return max(1.055*pow(max(c,vec3(0.)),vec3(.416666667))-.055,vec3(0.));}
+ // Height in R, individual stone value in G. The larger stones sit over
+ // a fine silt layer. The height and colour samples share a world frame.
+ uniform sampler2D river_bed:repeat_enable,filter_linear_mipmap_anisotropic;
+ 
+-
+-vec3 pb_linear(vec3 x){return x*(x*(x*.305306011+.682171111)+.012522878);}
+-
+-vec3 pb_display(vec3 c){return max(1.055*pow(max(c,vec3(0.)),vec3(.416666667))-.055,vec3(0.));}
+ void fragment(){
+  float dist=length(VERTEX);
+  vec3 p=world/1.65;
+@@ -266,6 +266,9 @@
+       SPECULAR=mix(SPECULAR,.61,band);
      }
   }
 +	float wheel_ao=wheel_occlusion(p.xz);
@@ -568,7 +588,7 @@
  	float base = texture(grain, phase + p*0.29).r;
 --- a/explore/field.gd
 +++ b/explore/field.gd
-@@ -99,25 +99,25 @@
+@@ -101,23 +101,20 @@
  func _init(code:String)->void:
  	labels=PATHS[code]
  	crossings=Crossings.new(code)
@@ -598,6 +618,12 @@
 +	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
 +	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
  	water=_texture(extent,Image.FORMAT_R8,shoreline)
+ 	if code!="JOTR":
+ 		vegetation=_texture(extent,Image.FORMAT_R8,cover)
+@@ -126,7 +123,10 @@
+ 			FileAccess.get_file_as_bytes("res://explore/OLYM_shingle.dat"))
+ 		stones.generate_mipmaps()
+ 		river_bed=ImageTexture.create_from_image(stones)
 -	relief=_texture(extent,Image.FORMAT_RGB8,paper)
 +	_read_streets(JSON.parse_string(Tiles.unpack_part(file).get_string_from_utf8()))
 +
@@ -606,7 +632,7 @@
  
  func _texture(n:int,fmt:Image.Format,bytes:PackedByteArray)->ImageTexture:
  	var img:=Image.create_from_data(n,n,false,fmt,bytes)
-@@ -185,7 +185,9 @@
+@@ -196,7 +196,9 @@
  		if deck and deck.timber:return 2
  		if deck:return 3 if absf(deck.side.dot(p-deck.a))>deck.road else 5
  	var q:=Vector2i(((p-bounds.position)*PPM).floor())
@@ -915,7 +941,7 @@
  	mat.set_shader_parameter("trail_width",width)
 --- a/explore/underfoot.gd
 +++ b/explore/underfoot.gd
-@@ -118,6 +118,7 @@
+@@ -136,6 +136,7 @@
  		poses.append([])
  		paint.append([])
  	var count:=132 if dry else 135 if wet else 215
@@ -923,7 +949,7 @@
  	for sample in count:
  		var p:=start+Vector2(rng.randf(),rng.randf())*WIDTH
  		if g.gap(p)<-7. or g.field.material(p)>0:continue
-@@ -149,10 +150,12 @@
+@@ -181,10 +182,12 @@
  		var mm:=MultiMesh.new()
  		mm.transform_format=MultiMesh.TRANSFORM_3D
  		mm.mesh=models[i]
@@ -1077,14 +1103,22 @@
  	if pad_look.length_squared()<.0001:pad_look=Vector2.ZERO
  	rig.drag_lock=dragging
  	look(pad_look.x*dt,pad_look.y*dt*.82)
-@@ -858,6 +898,7 @@
+@@ -858,13 +898,14 @@
  	_environment()
  
  func _environment()->void:
 +	trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
  	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
+ 	if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
+ 		# Let the opposite ridge show through on the open floodplain.
+ 		# Preserve the Hoh canopy conditions at every guided stop.
+ 		var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
+ 		var env:=camera.environment
+-		env.fog_density=lerpf(.00088,.00022,vista)
++		env.fog_density=lerpf(.00115,.00025,vista)
+ 		env.fog_light_color=Color("bad7d7").lerp(Color("96b8d0"),vista)
+ 		if env.volumetric_fog_enabled:env.volumetric_fog_density=lerpf(.0052,.0018,vista)
  	var cover:=obstructions[0]
- 	var p:Vector3=Rover.vector(rover.pos,rover.floor_y+.42 if has_kart else rig.eye.y-.78)*trail.scale_m
 --- a/explore/walk.gdshaderinc
 +++ b/explore/walk.gdshaderinc
 @@ -60,3 +60,22 @@

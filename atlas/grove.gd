@@ -113,6 +113,7 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 	var closed:=code in ["REDW","GRSM","OLYM"]
 	var horizon:=794. if code=="GRSM" else 607.
 	var damp:=code=="OLYM" or code=="REDW"
+	var visiting_forest:bool=trail!=null and not get_tree().get_meta("lite",false)
 	var cap:=[132,339,1370] if damp else [178,440,1610] if closed else BUDGET
 	for k in range(0,data.size(),STRIDE):
 		var dist:=data[k+4]
@@ -142,7 +143,11 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 			tag+=100
 		var key:=Vector3i(floori(data[k]/cell),floori(data[k+2]/cell),tag)
 		if not models.has(index):
-			models[index]=TreeCarver.new().carve(code,variants[id],band,id)
+			# A visitor can approach these crowns from the other side of the
+			# river. Keep the forked stems and leaf sprays on the outer ring.
+			# Only geometry changes. Group IDs and planting order stay fixed.
+			var detail:=2 if visiting_forest and band==3 else band
+			models[index]=TreeCarver.new().carve(code,variants[id],detail,id)
 		if not groups.has(key):groups[key]=[]
 		groups[key].append(k)
 	for key:Vector3i in groups:
@@ -185,7 +190,8 @@ func build(route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
 		# Dense wet forest hides the distant crowns behind the third or
 		# fourth ridge of trees. Preserve open meadow views in Yosemite.
 		if trail and damp:
-			trees.visibility_range_end=433. if key.z>=100 else 635.
+			# In a clearing a visitor can see across the floodplain.
+			trees.visibility_range_end=941. if visiting_forest else (433. if key.z>=100 else 635.)
 			trees.visibility_range_end_margin=33.
 			trees.set_meta("ground_limit",trees.visibility_range_end)
 			if key.z>=100 or model<30:

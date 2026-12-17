@@ -6,7 +6,8 @@ fs.mkdirSync(dir,{recursive:true});
  const ctx=await b.newContext({viewport:{width:+process.env.W||1280,height:+process.env.H||720},deviceScaleFactor:1,serviceWorkers:'block'});
  await ctx.addInitScript(simulate,false);
  const p=await ctx.newPage();p.setDefaultTimeout(15000);
- let errors=[],mode,runs=[];
+ const fullRace=process.env.FINISH==='1';
+ const errors=[],runs=[];
  p.on('pageerror',e=>errors.push(e.message.slice(0,170)));p.on('console',e=>{if(e.type()==='error'||e.text().includes('ERROR:'))errors.push(e.text().slice(0,170))});
  const ms=t=>p.waitForTimeout(t),shot=name=>p.screenshot({path:dir+'/'+name+'.png',timeout:19000});
  const pad=(arr,btn)=>p.evaluate(([a,b])=>window.pad(a,b),[arr,btn]);
@@ -21,7 +22,10 @@ fs.mkdirSync(dir,{recursive:true});
   await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:150000});const load=Date.now()-start;
   console.log('BEGIN',name,load);await ms(1600);
   await p.evaluate(()=>window.plug(true));await ms(400);
-  if(kind==='race')await p.keyboard.press('Tab');
+  if(kind==='race'){
+   if(fullRace){await click(3);await ms(200)}
+   else await p.keyboard.press('Tab');
+  }
   await p.evaluate(()=>{
    window.perf={dt:[],fps:[],start:performance.now(),actual:[],running:true};
    let t=performance.now(),last=0;
@@ -37,15 +41,42 @@ fs.mkdirSync(dir,{recursive:true});
    await pad([0,0,.64,0]);await ms(2290);await pad();await click(11);await ms(580);
    await pad([.09,0],{7:.94});await ms(2260);await pad([-.19,0,.47,.06],{7:.91});await ms(1690);
    await pad([-.05],{7:1});await ms(2150);await pad([],{0:1});await ms(570);await pad();
-  }else{ await ms(10000) }
+  }else if(fullRace){
+   const limit=Number(process.env.LIMIT||420)*1000;
+   // Keep screenshots out of this timed interval. The controller's Y
+   // button switched on Auto Drive before the countdown finished.
+   const startRace=Date.now();let clock=0,finished=false,previous=0;
+   while(!finished&&Date.now()-startRace<limit){
+    await ms(1150);
+    const [stage,fps,t]=await p.evaluate(()=>window.live);
+    finished=stage==='finish';clock=t;
+    if(clock>=previous+20){
+     previous=clock;
+     console.log('LIVE',name,stage,Math.round(clock),'s',fps,'fps');
+    }
+   }
+   if(!finished)throw Error('Did not reach results, race clock '+clock);
+  }else{await ms(10000)}
   const data=await p.evaluate(()=>{perf.running=false;perf.total=performance.now()-perf.start;perf.px=[canvas.width,canvas.height];return perf});
   const sorted=data.dt.slice(1).sort((a,b)=>a-b);
-  const summary={item,px:data.px,load,frames:data.dt.length,avg:+(data.dt.length*1000/data.total).toFixed(1),p50:+sorted[sorted.length>>1].toFixed(1),p95:+sorted[Math.floor(.95*sorted.length)].toFixed(1),worst:Math.round(sorted.at(-1)),slow100:sorted.filter(x=>x>100).length,states:[...new Set(data.actual.map(x=>x[1]))],last:windowOr(data.actual.at(-1))};
+  if(sorted.length<2)throw Error('Too few browser frames to measure');
+  const reported=data.fps.slice(7);
+  const engineAvg=reported.length?+(reported.reduce((a,b)=>a+b,0)/reported.length).toFixed(1):null;
+  const summary={item,engineAvg,px:data.px,load,frames:data.dt.length,avg:+(data.dt.length*1000/data.total).toFixed(1),p50:+sorted[sorted.length>>1].toFixed(1),p95:+sorted[Math.floor(.95*sorted.length)].toFixed(1),worst:Math.round(sorted.at(-1)),slow100:sorted.filter(x=>x>100).length,states:[...new Set(data.actual.map(x=>x[1]))],last:windowOr(data.actual.at(-1))};
   runs.push({summary,data});console.log('END',JSON.stringify(summary));
   await shot(name);
   if(kind==='drive'){
    await click(2,620);await ms(3500);await shot(name+'-air');await click(1);
-  }else{await ms(3500);await shot(name+'-later')}
+  }else{
+   await ms(3500);await shot(name+'-later');
+   if(fullRace){
+    await p.keyboard.press('r');
+    await p.waitForFunction(()=>window.live[0]==='race'&&window.live[2]<4,null,{timeout:4500});
+    await shot(name+'-restart');
+    await click(8);await p.locator('#return').click();
+    await p.locator('#desk:visible').waitFor();await shot(name+'-menu');
+   }
+  }
  }
  function windowOr(r){return r?.[2]?.toFixed(2)}
  try{for(let item of process.argv.slice(2))await run(item)}

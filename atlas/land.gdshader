@@ -12,6 +12,7 @@ uniform sampler2D grain:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D relief:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D watershed:repeat_disable,filter_linear_mipmap;
 uniform sampler2D cuts:repeat_enable,filter_linear_mipmap;
+uniform sampler2D field_vegetation:repeat_disable, filter_linear_mipmap;
 uniform float wet=0.;
 uniform float snow=0.;
 uniform float altitude;
@@ -34,6 +35,10 @@ float fiber(vec2 p){return texture(grain,p).r;}
 float seep(sampler2D sheet, vec3 q, vec3 w) {
  return dot(w,vec3(texture(sheet,q.zy).r,texture(sheet,q.xz).r,texture(sheet,q.xy).r));
 }
+// Height in R, individual stone value in G. The larger stones sit over
+// a fine silt layer. The height and colour samples share a world frame.
+uniform sampler2D river_bed:repeat_enable,filter_linear_mipmap_anisotropic;
+
 void fragment(){
  float dist=length(VERTEX);
  vec3 p=world/1.65;
@@ -176,6 +181,52 @@ void fragment(){
    base=mix(base,soil*vec3(1.,.91,.81),rubble*.58);
    base=mix(base,granite,.42*bank*(1.-ice));
    base*=1.+close*(.35*(speckle-.49)+.32*(chips-.52)+.31*(wisp-.48));
+   // The same 4-bit cover field controls both the planted understory
+   // and the moss, needles and sediment beneath it. Data stops at the
+   // map edge. Blend back to the mountain material outside the survey.
+   vec2 map_uv=(xz-field_origin)/field_extent;
+   float margin=.5-max(abs(map_uv.x-.5),abs(map_uv.y-.5));
+   float surveyed=smoothstep(.0,.021,margin)*(1.-ice)*smoothstep(.52,.87,normal_w.y);
+   float foliage=clamp(texture(field_vegetation,map_uv).r*17.,0.,1.);
+   float tufts=smoothstep(.18,.72,foliage+.34*(fleck-.52)+.24*(wisp-.46));
+   float footprint=max(length(dFdx(p)),length(dFdy(p)));
+   float dust=fiber(xz*2.15+.37);
+   float veins=.52*wisp+.26*chips+.35*dust;
+   float bed_height=.0;
+   if(footway==2){
+      vec3 loam=mix(vec3(.072,.037,.014),vec3(.235,.136,.049),smoothstep(.21,.83,veins));
+      float growth=smoothstep(.26,.68,tufts*.59+.46*(wisp-.51)+.31*(fleck-.45)+.36*(dust-.48));
+      vec3 velvet=mix(vec3(.032,.061,.013),vec3(.171,.227,.039),smoothstep(.26,.76,veins));
+      vec3 understory=mix(loam,velvet,growth);
+      float shore=(1.-smoothstep(.03,.42,foliage+.15*(wisp-.5)))*surveyed;
+      // A second scale and bearing break up repetition around the kart.
+      vec2 fine_uv=mat2(vec2(.644,.765),vec2(-.765,.644))*xz;
+      vec2 st=texture(river_bed,xz/5.12).rg;
+      vec2 tiny=texture(river_bed,fine_uv*.492).rg;
+      float scatter=smoothstep(.25,.67,.44*fleck+.42*wisp+.19*broad);
+      float stones=st.r*st.r*scatter;
+      float silt=tiny.r*tiny.r*.37;
+      float rock_mix=smoothstep(-.065,.081,stones-silt);
+      bed_height=max(stones,silt)*.042*shore;
+      float value=mix(tiny.g,st.g,rock_mix);
+      vec3 slate=mix(vec3(.061,.071,.073),vec3(.356,.306,.249),value);
+      vec3 bar=mix(vec3(.163,.136,.098),slate,.93);
+      bar*=.51+clamp(bed_height*24.,.0,.47)+.62*veins;
+      base=mix(base,understory*(.76+.48*field),.68*surveyed);
+      base=mix(base,bar,shore*.93);
+   }else if(footway==3){
+      vec3 meadow=mix(vec3(.312,.197,.087),vec3(.102,.179,.032),tufts);
+      base=mix(base,meadow*(.66+.72*veins),surveyed*.42);
+   }
+   // Surface relief from the fine grain, fading by projected footprint.
+   vec3 n2=normalize(normal_w);
+   vec3 ax=dFdx(p),ay=dFdy(p),sx=cross(ay,n2),sy=cross(n2,ax);
+   float area=dot(sx,ax);
+   float ground=.0021*speckle+.0033*dust+.012*wisp+bed_height;
+   vec3 delta=(sx*dFdx(ground)+sy*dFdy(ground))*sign(area)/max(abs(area),.000001);
+   float detail=(1.-smoothstep(.028,.19,footprint))*surveyed;
+   delta=delta*inversesqrt(1.+dot(delta,delta)*4.);
+   NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*normalize(n2-delta),detail));
    base=hiking_surface(base,p.xz,grain,wet,snow);
  }
  float h=1.-exp(-dist*haze*haze_scale);
@@ -191,18 +242,24 @@ void fragment(){
  if(footway!=0) {
     float depth=water_coverage(p.xz);
     if(depth>.018){
-      // A slow sheen inside terrestrial pixels classified as open water.
+      // The metre-wide water mask includes parts of the bank. On a
+      // steep face show a damp edge instead of reflective water uphill.
       float r=fiber(p.xz*vec2(.42,1.01)+TIME*vec2(.032,.11));
       float r2=fiber(p.zx*vec2(.71,.22)-TIME*vec2(.08,.052));
-      float band=smoothstep(.035,.51,depth+.12*(r-.5));
+      float flatness=smoothstep(.926,.999,normal_w.y);
+      float bank=smoothstep(.035,.53,depth+.12*(r-.5));
+      float band=bank*flatness;
       float glint=pow(max(.0,r*r2*1.38),5.);
       float wave=.5+.5*sin(r*12.+r2*7.+p.z*3.);
-      vec3 river=mix(vec3(.086,.255,.228),vec3(.022,.104,.147),depth);
-      river*=.81+.31*wave;
+      vec3 river=mix(vec3(.065,.183,.134),vec3(.016,.075,.086),depth);
+      river*=.82+.39*wave;
+      ALBEDO*=1.-.31*bank*(1.-flatness);
       ALBEDO=mix(ALBEDO,river*(1.-h),band);
-      EMISSION+=((.04+.10*wave)*vec3(.29,.58,.69)+min(.52,glint)*.59)*band*(1.-h)*(1.-night);
-      ROUGHNESS=mix(ROUGHNESS,.18+.12*r,band);
-      SPECULAR=mix(SPECULAR,.66,band);
+      EMISSION+=((.024+.069*wave)*vec3(.29,.58,.69)+min(.52,glint)*.51)*band*(1.-h)*(1.-night);
+      vec3 ripples=normalize(vec3((r-.5)*.15,1.,(r2-.5)*.19));
+      NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*ripples,.83*band));
+      ROUGHNESS=mix(ROUGHNESS,.21+.17*r,band);
+      SPECULAR=mix(SPECULAR,.61,band);
     }
  }
 }

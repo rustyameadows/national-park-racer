@@ -56,6 +56,8 @@ var cover:PackedByteArray
 var relief:ImageTexture
 var way:ImageTexture
 var water:ImageTexture
+var vegetation:ImageTexture
+var river_bed:ImageTexture
 var paint_lines:ImageTexture
 var streets:={}
 const BLOCK:=48.
@@ -117,6 +119,13 @@ func _init(code:String)->void:
 	paint_lines=_texture(extent,Image.FORMAT_R8,stripes)
 	way=_texture(extent*PPM,Image.FORMAT_RG8,routes)
 	water=_texture(extent,Image.FORMAT_R8,shoreline)
+	if code!="JOTR":
+		vegetation=_texture(extent,Image.FORMAT_R8,cover)
+	if code=="OLYM":
+		var stones:=Image.create_from_data(768,768,false,Image.FORMAT_RG8,
+			FileAccess.get_file_as_bytes("res://explore/OLYM_shingle.dat"))
+		stones.generate_mipmaps()
+		river_bed=ImageTexture.create_from_image(stones)
 	relief=_texture(extent,Image.FORMAT_RGB8,paper)
 
 func _texture(n:int,fmt:Image.Format,bytes:PackedByteArray)->ImageTexture:
@@ -130,6 +139,8 @@ func paint(mat:ShaderMaterial)->void:
 	mat.set_shader_parameter("field_extent",float(extent))
 	mat.set_shader_parameter("field_way",way)
 	mat.set_shader_parameter("field_water",water)
+	if vegetation:mat.set_shader_parameter("field_vegetation",vegetation)
+	if river_bed:mat.set_shader_parameter("river_bed",river_bed)
 	mat.set_shader_parameter("field_lines",paint_lines)
 
 func coords(p:Vector2)->Vector2:

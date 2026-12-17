@@ -4,6 +4,7 @@ render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float snow = 0.;
 uniform bool surround=false;
+uniform bool river_stone=false;
 uniform float wet = 0.;
 #include "res://explore/bend.gdshaderinc"
 varying vec3 anchor;
@@ -20,11 +21,11 @@ void vertex() {
 	// New fronds are in different stages of growth at each root.
 	if(COLOR.a<.18) VERTEX*=.32+.70*smoothstep(.37,.93,INSTANCE_CUSTOM.a);
 	float flex = max(.0,VERTEX.y);
-	float strength = COLOR.a < .78 ? .078 : .014;
+	float strength = river_stone ? .0 : (COLOR.a < .78 ? .078 : .014);
 	anchor = INSTANCE_CUSTOM.rgb;
 	local = VERTEX;
 	VERTEX.xz += vec2(-1.,.42)*flex*wind*strength*(1.+.74*wet);
-	if (visitor.w>.0) {
+	if (!river_stone && visitor.w>.0) {
 		vec3 point = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 		float fold = max(bend_foliage(point),.85*bend_foliage(root));
 		VERTEX.y *= 1.-.965*fold;
@@ -39,7 +40,7 @@ void fragment() {
 	vec3 plane = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
 	if (dot(plane,VIEW)<.0) plane=-plane;
 	bool bloom = COLOR.a>.55 && COLOR.a<.78;
-	bool wood = COLOR.a>=.78;
+	bool wood = river_stone || COLOR.a>=.78;
 	vec3 n = NORMAL;
 	if (wood && dot(plane,n)<.0) n=-n;
 	NORMAL = normalize(mix(n,plane,wood?.54:.25));

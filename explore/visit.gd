@@ -859,6 +859,14 @@ func view(dt:float)->void:
 
 func _environment()->void:
 	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
+	if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
+		# Let the opposite ridge show through on the open floodplain.
+		# Preserve the Hoh canopy conditions at every guided stop.
+		var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
+		var env:=camera.environment
+		env.fog_density=lerpf(.00088,.00022,vista)
+		env.fog_light_color=Color("bad7d7").lerp(Color("96b8d0"),vista)
+		if env.volumetric_fog_enabled:env.volumetric_fog_density=lerpf(.0052,.0018,vista)
 	var cover:=obstructions[0]
 	var p:Vector3=Rover.vector(rover.pos,rover.floor_y+.42 if has_kart else rig.eye.y-.78)*trail.scale_m
 	var center:=rover.pos

@@ -362,10 +362,20 @@ func flight()->void:
 	check(v.pin.distance_to(target)<.45 and v.here()==p,"pin from above without moving")
 	button(JOY_BUTTON_A)
 	check(not v.survey and v.here().distance_to(before)<.01 and g.safe(v.here()),"deliberate landing on open ground")
-	check(v.camera.environment.fog_density==fog and v.camera.environment.volumetric_fog_density==haze,"landing restores atmosphere")
+	# A landing can cross from the forest to an open part of the Hoh.
+	# Compare the destination with the ground settings at that location.
+	var landed_fog:=fog
+	var landed_mist:=haze
+	if code=="OLYM" and v.host.weather==0 and not v.host.night:
+		var openness:=smoothstep(180.,590.,g.nearest(v.here()).z)
+		landed_fog=lerpf(.00088,.00022,openness)
+		if v.camera.environment.volumetric_fog_enabled:
+			landed_mist=lerpf(.0052,.0018,openness)
+	check(absf(v.camera.environment.fog_density-landed_fog)<1e-8 and absf(v.camera.environment.volumetric_fog_density-landed_mist)<1e-8,"landing restores destination atmosphere")
 	if code=="OLYM":check(not v.host.canyon.grove.upper_view,"landing restores ground tree distance")
 	key(v,KEY_U)
 	check(v.here().distance_to(p)<.01 and v.rover.heading==facing,"undo aerial landing")
+	check(v.camera.environment.fog_density==fog and v.camera.environment.volumetric_fog_density==haze,"undo restores original atmosphere")
 	key(v,KEY_V)
 	key(v,KEY_TAB)
 	check(v.survey!=null and not v.has_kart,"fly on foot")

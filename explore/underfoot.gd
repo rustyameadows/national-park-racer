@@ -11,6 +11,7 @@ var g:Ground
 var batches:={}
 var models:Array[Mesh]=[]
 var material:ShaderMaterial
+var river_rocks:ShaderMaterial
 var center:=Vector2i(99999,99999)
 var rng:=RandomNumberGenerator.new()
 var pending:Array[Vector2i]=[]
@@ -46,6 +47,20 @@ func build(terrain:Ground,leaves:ShaderMaterial)->void:
 		for id:int in types:models.append(Herbs.new().create(g.code,id,49))
 		material=leaves.duplicate()
 		material.set_shader_parameter("surround",true)
+		if wet:
+			# Water-rounded cobbles break the flat line of the gravel bed.
+			# Reuse the small-stone modelling tools, with the river palette.
+			var stones:=Desert.new()
+			stones._rng.seed=163168
+			var tint:=[Color("8a8277"),Color("655e57"),Color("a99a85"),Color("6c7072")]
+			for i in 6:
+				var q:=Vector3(cos(i*2.49),0.,sin(i*2.49))*.112*i
+				var width:=.17 if i==0 else .093-i*.007
+				stones._rock(q,Vector3(width,.56*width,width*1.36),tint[i%4])
+			models.append(stones._batch())
+			stones.free()
+			river_rocks=material.duplicate()
+			river_rocks.set_shader_parameter("river_stone",true)
 
 func refresh(p:Vector2,body:Vector4,eye:Vector3,snow:float,rain:float)->void:
 	material.set_shader_parameter("visitor",body)
@@ -56,6 +71,9 @@ func refresh(p:Vector2,body:Vector4,eye:Vector3,snow:float,rain:float)->void:
 		material.set_shader_parameter("roaming",true)
 		material.set_shader_parameter("snow",snow)
 		material.set_shader_parameter("wet",rain)
+		if river_rocks:
+			river_rocks.set_shader_parameter("wet",rain)
+			river_rocks.set_shader_parameter("snow",snow)
 	var cell:=Vector2i((p/WIDTH).floor())
 	if cell!=center:
 		center=cell
@@ -144,6 +162,20 @@ func _grow(key:Vector2i)->void:
 		tint*=rng.randf_range(.8,1.07)
 		tint.a=rng.randf()
 		paint[kind].append(tint)
+	if river_rocks and g.field.density(start+Vector2.ONE*(WIDTH*.5))<.45:
+		# Sample bare areas on the survey, avoiding water, roads and the loop.
+		for k in 92:
+			var at:=start+Vector2(rng.randf(),rng.randf())*WIDTH
+			if g.field.material(at)>0 or g.field.density(at)>.265:continue
+			if g.nearest(at,false).z<3.1:continue
+			var scale_r:=rng.randf_range(.43,1.27)
+			var lean:=g.normal(at)
+			if lean.y<.92:continue
+			var up_axis:=Basis(Quaternion(Vector3.UP,lean))
+			var turn:=Basis(Vector3.UP,rng.randf()*TAU)
+			var origin:=Vector3(at.x,g.bare(at)-.012,at.y)*g.scale_m
+			poses[6].append(Transform3D((up_axis*turn).scaled(Vector3.ONE*scale_r),origin))
+			paint[6].append(Color(.8,.88,.94).lerp(Color(1.18,1.07,.99),rng.randf()))
 	for i in models.size():
 		if poses[i].is_empty():continue
 		var mm:=MultiMesh.new()
@@ -156,7 +188,7 @@ func _grow(key:Vector2i)->void:
 			if not dry:mm.set_instance_custom_data(j,paint[i][j])
 		var entry:=MultiMeshInstance3D.new()
 		entry.multimesh=mm
-		entry.material_override=material
+		entry.material_override=river_rocks if wet and i==6 else material
 		entry.visibility_range_end=75.
 		if (not dry and i==4) or (not wet and i==0):
 			entry.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
