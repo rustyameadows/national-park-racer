@@ -1,0 +1,205 @@
+extends RefCounted
+## The one driving layout used by both game modes. No camera vector enters
+## the pedal, steering or drift calculation. Foot travel and flight explicitly
+## opt into the second axis of the movement stick.
+const STEER_DEAD:=.15
+const LOOK_DEAD:=.17
+const PEDAL_DEAD:=.055
+const GAS:=1
+const STOP:=2
+const SLIDE:=4
+const FAST:=8
+const ACTION:=16
+const REAR:=32
+const TURN:=64
+const PAN:=128
+const WALK:=256
+const PEDAL_R:=512
+const PEDAL_L:=1024
+
+var pad:=-1
+var using_pad:=false
+var left:=Vector2.ZERO
+var right:=Vector2.ZERO
+var rt:=.0
+var lt:=.0
+var steer:=.0
+var drive:=.0
+var brake_only:=false
+var _reverse_time:=.0
+var drift:=false
+var boost:=false
+var use:=false
+var rear:=false
+var travel:=Vector2.ZERO
+var lift:=.0
+var look:=Vector2.ZERO
+var _blocked:=0
+var _last:=0
+var _pressed:=0
+var _rearm:=false
+var _switch_order:=false
+
+static func nintendo(name_:String)->bool:
+	var name_lc:=name_.to_lower()
+	return "nintendo" in name_lc or "switch pro" in name_lc or "joy-con" in name_lc
+
+static func face(b:int,swap:bool)->int:
+	# Standard gamepad indices describe positions. Match the letters on
+	# Nintendo's diamond too. The web adapter already does this before Godot.
+	return b ^ 1 if swap and b>=JOY_BUTTON_A and b<=JOY_BUTTON_Y else b
+
+static func swap_for(id:int)->bool:
+	return id>=0 and not OS.has_feature("web") and nintendo(Input.get_joy_name(id))
+
+static func menu_button(e:InputEventJoypadButton)->int:
+	return face(e.button_index,swap_for(e.device))
+
+func _device(id:int)->void:
+	if pad==id:return
+	pad=id
+	_switch_order=swap_for(pad)
+	if pad<0:using_pad=false
+	_reverse_time=.0
+	look=Vector2.ZERO
+	_blocked=0
+	_last=0
+	_pressed=0
+
+func observe(e:InputEvent)->int:
+	if e is InputEventJoypadMotion and absf(e.axis_value)>.26:
+		_device(e.device)
+		using_pad=true
+	if e is InputEventJoypadButton:
+		if e.pressed:
+			_device(e.device)
+			using_pad=true
+		if pad==e.device:return face(e.button_index,_switch_order)
+	elif e is InputEventKey and e.pressed or e is InputEventMouseButton and e.pressed:
+		using_pad=false
+	return -1
+
+func down(b:int)->bool:
+	return pad>=0 and Input.is_joy_button_pressed(pad,face(b,_switch_order))
+
+func axis(k:JoyAxis)->float:
+	return Input.get_joy_axis(pad,k) if pad>=0 else .0
+
+static func channel(v:float,dead:float)->float:
+	return signf(v)*clampf((absf(v)-dead)/(1.-dead),.0,1.)
+
+static func camera_stick(v:Vector2)->Vector2:
+	# A circular dead zone keeps slow diagonals smooth and contains drift.
+	var strength:=clampf((v.length()-LOOK_DEAD)/(1.-LOOK_DEAD),.0,1.)
+	return v.normalized()*strength*(.48+.52*strength)
+
+func reset_look()->void:
+	look=Vector2.ZERO
+	rear=false
+	_blocked|=PAN|REAR
+
+func reversing(dt:float,speed:float)->bool:
+	# Give the brakes a short stop detent. Holding both pedals parks the
+	# kart. Only continued brake pressure on its own selects reverse.
+	if brake_only or drive>=-.05 or speed>.12:
+		_reverse_time=.0
+		return false
+	_reverse_time+=dt
+	return speed<-.02 or _reverse_time>=.22
+
+func release()->void:
+	# Require only the inputs held through a menu, landing or focus change
+	# to return to neutral. A held pedal must never disable looking around.
+	_reverse_time=.0
+	_rearm=true
+	_pressed=0
+	_last=0
+	look=Vector2.ZERO
+	rear=false
+	# Snapshot now, before a newly pressed control can be mistaken for the one that closed the menu.
+	sample(.0)
+
+func take(action:int)->bool:
+	var active:=bool(_pressed&action)
+	_pressed&=~action
+	return active
+
+func queue(action:int)->void:
+	if not _rearm and not (_blocked&action):_pressed|=action
+
+func sample(dt:float)->void:
+	var devices:=Input.get_connected_joypads()
+	if not devices.has(pad):_device(devices[0] if not devices.is_empty() else -1)
+	var buttons:=0
+	if pad>=0:
+		for b in [JOY_BUTTON_A,JOY_BUTTON_B,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:
+			if down(b):buttons|=1<<b
+	var movement:=Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),
+		float(Input.is_key_pressed(KEY_W))-float(Input.is_key_pressed(KEY_S)))
+	var arrows:=Vector2(float(Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_LEFT)),
+		float(Input.is_key_pressed(KEY_UP))-float(Input.is_key_pressed(KEY_DOWN)))
+	var keys:=0
+	if Input.is_key_pressed(KEY_W):keys|=GAS
+	if Input.is_key_pressed(KEY_S):keys|=STOP
+	if Input.is_key_pressed(KEY_SHIFT):keys|=FAST
+	if Input.is_key_pressed(KEY_SPACE):keys|=SLIDE
+	if Input.is_key_pressed(KEY_E):keys|=ACTION
+	if Input.is_key_pressed(KEY_X):keys|=REAR
+	var pedals:=Vector2.ZERO
+	# Unmapped joysticks can expose the right stick as axes 4/5. Never
+	# interpret unknown axes as pedals. Face buttons remain available.
+	if pad>=0 and (OS.has_feature("web") or Input.is_joy_known(pad)):
+		pedals=Vector2(axis(JOY_AXIS_TRIGGER_LEFT),axis(JOY_AXIS_TRIGGER_RIGHT))
+	mix(dt,Vector2(axis(JOY_AXIS_LEFT_X),axis(JOY_AXIS_LEFT_Y)),Vector2(axis(JOY_AXIS_RIGHT_X),axis(JOY_AXIS_RIGHT_Y)),
+		pedals,buttons,movement,arrows,keys)
+	# Space sets a pin in flight. It must never raise the camera.
+	var up:=(drift and down(JOY_BUTTON_RIGHT_SHOULDER)) or (use and Input.is_key_pressed(KEY_E))
+	var down_flight:=(use and down(JOY_BUTTON_LEFT_SHOULDER)) or Input.is_key_pressed(KEY_Q)
+	lift=float(up)-float(down_flight)
+
+func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vector2.ZERO,arrows:=Vector2.ZERO,keys:=0)->void:
+	left=Vector2(channel(ls.x,STEER_DEAD),channel(ls.y,STEER_DEAD))
+	right=camera_stick(Vector2(rs.x,-rs.y))
+	lt=channel(maxf(.0,pedals.x),PEDAL_DEAD)
+	rt=channel(maxf(.0,pedals.y),PEDAL_DEAD)
+	if buttons or left.length_squared()>.005 or right.length_squared()>.002 or lt+rt>.04:using_pad=true
+	var side:=movement.x+left.x+float(bool(buttons&(1<<JOY_BUTTON_DPAD_RIGHT)))-float(bool(buttons&(1<<JOY_BUTTON_DPAD_LEFT)))
+	var walk:=movement.y-left.y
+	var target:=right*2.98+arrows.limit_length()*1.96
+	var held:=keys
+	if buttons&(1<<JOY_BUTTON_A):held|=GAS
+	if buttons&(1<<JOY_BUTTON_B):held|=STOP
+	if buttons&(1<<JOY_BUTTON_RIGHT_SHOULDER):held|=SLIDE
+	if buttons&(1<<JOY_BUTTON_LEFT_SHOULDER):held|=ACTION
+	if buttons&(1<<JOY_BUTTON_Y):held|=FAST
+	if buttons&(1<<JOY_BUTTON_X):held|=REAR
+	if rt>.0:held|=PEDAL_R
+	if lt>.0:held|=PEDAL_L
+	if absf(side)>.001:held|=TURN
+	if absf(walk)>.001:held|=WALK
+	if not target.is_zero_approx():held|=PAN
+	if _rearm:
+		_blocked=held
+		_rearm=false
+	_blocked&=held
+	if _blocked&PEDAL_R:rt=.0
+	if _blocked&PEDAL_L:lt=.0
+	if _blocked&TURN:side=.0
+	if _blocked&WALK:walk=.0
+	if _blocked&PAN:target=Vector2.ZERO
+	held&=~_blocked
+	_pressed|=held&~_last&(FAST|ACTION|SLIDE)
+	_last=held
+	steer=clampf(side,-1.,1.)
+	travel=Vector2(steer,clampf(walk,-1.,1.)).limit_length()
+	var gas:=maxf(rt,float(bool(held&GAS)))
+	var brake:=maxf(lt,float(bool(held&STOP)))
+	brake_only=brake>.0 and gas>.0
+	drive=-brake if brake>.0 else gas
+	drift=bool(held&SLIDE)
+	boost=bool(held&FAST)
+	use=bool(held&ACTION)
+	rear=bool(held&REAR)
+	if rear:target=Vector2.ZERO
+	look=look.lerp(target,1.-exp(-dt*(28. if target.is_zero_approx() else 23.)))
+	if look.length_squared()<.0001:look=Vector2.ZERO

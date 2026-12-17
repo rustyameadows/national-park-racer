@@ -290,9 +290,11 @@ func _input(e:InputEvent)->void:
 				if not e.echo:
 					clean=not clean
 					_position()
+	elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y] and absf(e.axis_value)>.19:
+		_pad=true
 	elif e is InputEventJoypadButton and e.pressed:
 		_pad=true
-		match e.button_index:
+		match preload("kart_controls.gd").menu_button(e):
 			JOY_BUTTON_LEFT_SHOULDER:action=0
 			JOY_BUTTON_RIGHT_SHOULDER:action=1
 			JOY_BUTTON_B:action=2
@@ -317,7 +319,7 @@ func _process(dt:float)->void:
 	if not _pad:return
 	var pads:=Input.get_connected_joypads()
 	if pads.is_empty():return
-	var stick:=Vector2(Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_X),Input.get_joy_axis(pads[0],JOY_AXIS_LEFT_Y))
+	var stick:=Vector2(Input.get_joy_axis(pads[0],JOY_AXIS_RIGHT_X),Input.get_joy_axis(pads[0],JOY_AXIS_RIGHT_Y))
 	if stick.length()<.19:return
 	yaw-=dt*stick.x*2.2
 	pitch=clampf(pitch+dt*stick.y*2.2,.035,1.54)

@@ -356,7 +356,7 @@ func _input(event:InputEvent)->void:
 			KEY_ENTER,KEY_KP_ENTER:label="race"
 			KEY_TAB:label="watch"
 		if event.echo and label not in ["prev","next","back","forward"]:label=""
-	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT:
+	elif event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT and Input.is_joy_known(event.device):
 		if event.axis_value<.20:_rt_held=false
 		if event.axis_value<.67 or _rt_held:return
 		_rt_held=true
@@ -366,7 +366,7 @@ func _input(event:InputEvent)->void:
 	elif event is InputEventJoypadButton and event.pressed:
 		_pad=true
 		_hover=""
-		match event.button_index:
+		match preload("kart_controls.gd").menu_button(event):
 			JOY_BUTTON_DPAD_LEFT:label="prev"
 			JOY_BUTTON_DPAD_RIGHT:label="next"
 			JOY_BUTTON_DPAD_UP:label="back"
@@ -715,10 +715,10 @@ func _tip()->void:
 		p=Vector2(1115,156)
 	elif _hover=="items":
 		label="Carry one item at a time"
-		secondary="Press "+("X" if _pad else "E")+" to use it before collecting another."
+		secondary="Press "+("LB" if _pad else "E")+" to use it before collecting another."
 	elif _hover=="watch":
 		label="Auto drive"
-		secondary="Press Tab while racing to take the wheel."
+		secondary="Press "+("D-pad down" if _pad else "G")+" while racing to take the wheel."
 	elif _hover=="weather":
 		label="Weather"
 		secondary="Fair   /   Local   /   Rain   /   Snow"
@@ -740,9 +740,9 @@ func _guide()->void:
 	_ink("Close",1003,127,18,TEAL)
 	_cap("B" if _pad else "Esc",1090,120,50)
 	var left:=[
-		["Accelerate","W or ↑","RT or A"],["Brake","S or ↓","LT"],["Steer","A D or ← →","Stick or D-pad"],
-		["Hop • hold to drift","Space","RB"],["Use an item","E","X"],["Spend Momentum","Shift","B"],
-		["Auto drive","Tab","Y"],["Pause","P","Start"],["Park selector¹","B","Back"]
+		["Accelerate","W","A or RT"],["Brake / reverse","S","B or LT"],["Steer","A D","Left stick"],
+		["Hop • hold to drift","Space","RB"],["Use an item","E","LB"],["Spend Momentum","Shift","Y"],
+		["Auto drive","G","D-pad ↓"],["Pause","P / Esc","Start"],["Look around","Drag / arrows","Right stick"]
 	]
 	var right:=[
 		["Course","←   →","D-pad ← →"],["Driver","↑   ↓","D-pad ↑ ↓"],["Day or night","N","LB"],
@@ -761,8 +761,8 @@ func _guide()->void:
 			_ink(entries[i][1],x+291,y,18,TEAL,true,2)
 			_ink(entries[i][2],x+454,y,18,TEAL,true,2)
 			_line(Vector2(x,y+11),Vector2(x+454,y+11),Color("d7c4a0"))
-	_ink("¹ Return from the starting grid, pause screen or finish.",165,586,17,TEAL)
-	_ink("R    Restart       M    Mute       H    HUD       Esc    Quit",165,616,16,INK)
+	_ink("X   Look back       R / R3   Center       Z / ↑   Change view",165,586,17,TEAL)
+	_ink("F2   Restart      H   HUD      B   Leave when paused",165,616,16,INK)
 	_ink("E   /   RT     Explore          P   /   L3     Item guide",661,586,17,TEAL)
 	_ink("Q   /   B       Rival difficulty",661,616,16,INK)
 
@@ -857,7 +857,7 @@ func _power_guide()->void:
 	_ink("Trail items",282,125,40,INK,true)
 	_ink("Close",898,119,18,TEAL)
 	_cap("B" if _pad else "Esc",982,113,50)
-	_ink("Carry one item at a time. Press "+("X" if _pad else "E")+" to use it before collecting another.",284,158,18,TEAL)
+	_ink("Carry one item at a time. Press "+("LB" if _pad else "E")+" to use it before collecting another.",284,158,18,TEAL)
 	for i in POWER.size():
 		var y:=210.+64.*i
 		_line(Vector2(280,y-32),Vector2(996,y-32),Color("d7c4a0"))
@@ -931,8 +931,8 @@ func _trail_guide()->void:
 		_box(b,PAPER if selected else PINE,10,AMBER if hot else PAPER if selected else MINT,2)
 		_ink(["Free drive","On foot","Guided visit"][i],b.get_center().x,624,24,INK if selected else PAPER,true,1)
 	var tip:=[
-		"RT to drive, LT to reverse. Hold X to fly. Start then D-pad right for Lost & Found." if _pad else "W S   Drive and reverse      A D   Steer      Drag to look      V   Walk      M   Map      Tab   Free camera      L   Lost & Found",
-		"Left stick to walk. L3 to drive. Hold X to fly. Start then D-pad right for Lost & Found." if _pad else "W A S D   Walk      Shift   Run      Drag to look      V   Drive      M   Map      Tab   Free camera      L   Lost & Found",
+		"A   Gas     B   Brake / reverse     Right stick   Look     View   Map     LB   Lost & Found     Hold LB   Fly" if _pad else "W S   Drive and reverse      A D   Steer      Drag to look      V   Walk      M   Map      Tab   Free camera      L   Lost & Found",
+		"Left stick   Walk     Right stick   Look     L3   Drive     View   Map     LB   Lost & Found     Hold LB   Fly" if _pad else "W A S D   Walk      Shift   Run      Drag to look      V   Drive      M   Map      Tab   Free camera      L   Lost & Found",
 		"The guide pauses at five views. Move any time to take over."
 	]
 	_ink(tip[_travel],65,685,19,PAPER)

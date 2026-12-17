@@ -40,8 +40,8 @@ fs.mkdirSync(dir,{recursive:true});
   console.log('BEGIN',name,load);await ms(1600);
   await p.evaluate(()=>window.plug(true));await ms(400);
   if(kind==='race'){
-   if(fullRace){await click(3);await ms(200)}
-   else await p.keyboard.press('Tab');
+   if(fullRace){await click(13);await ms(200)}
+   else await p.keyboard.press('g');
   }
   await p.evaluate(()=>{
    window.perf={dt:[],fps:[],start:performance.now(),actual:[],links:[],running:true};
@@ -57,10 +57,10 @@ fs.mkdirSync(dir,{recursive:true});
   if(kind==='drive'){
    await pad([0,0,.64,0]);await ms(2290);await pad();await click(11);await ms(580);
    await pad([.09,0],{7:.94});await ms(2260);await pad([-.19,0,.47,.06],{7:.91});await ms(1690);
-   await pad([-.05],{7:1});await ms(2150);await pad([],{0:1});await ms(570);await pad();
+   await pad([-.05],{7:1});await ms(2150);await pad([],{5:1});await ms(570);await pad();
   }else if(fullRace){
    const limit=Number(process.env.LIMIT||420)*1000;
-   // Keep screenshots out of this timed interval. The controller's Y
+   // Keep screenshots out of this timed interval. The controller's D-pad down
    // button switched on Auto Drive before the countdown finished.
    const startRace=Date.now();let clock=0,finished=false,previous=0;
    while(!finished&&Date.now()-startRace<limit){
@@ -84,11 +84,11 @@ fs.mkdirSync(dir,{recursive:true});
   runs.push({summary,data});console.log('END',JSON.stringify(summary));
   await shot(name);
   if(kind==='drive'){
-   await click(2,620);await ms(3500);await shot(name+'-air');await click(1);
+   await click(4,620);await ms(3500);await shot(name+'-air');await click(1);
   }else{
    await ms(3500);await shot(name+'-later');
    if(fullRace){
-    await p.keyboard.press('r');
+    await p.keyboard.press('F2');
     await p.waitForFunction(()=>window.live[0]==='race'&&window.live[2]<4,null,{timeout:4500});
     await shot(name+'-restart');
     await click(8);await p.locator('#return').click();

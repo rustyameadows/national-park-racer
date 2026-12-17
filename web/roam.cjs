@@ -19,7 +19,7 @@ fs.mkdirSync(dir,{recursive:true});
  async function postcard(tag){
   await key('h');await wait(430);
   const reference=await shot(tag+'-preview');
-  const [download]=await Promise.all([p.waitForEvent('download'),key('p')]);
+  const [download]=await Promise.all([p.waitForEvent('download'),key('o')]);
   const output=dir+'/'+tag+'-postcard.png';
   await download.saveAs(output);
   assert.equal(download.suggestedFilename(),'PARKBOUND-'+tag+'.png');

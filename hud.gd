@@ -13,6 +13,7 @@ var world:Node
 var line:=PackedVector2Array()
 var map_scale:=1.
 var map_max:=Vector2.ZERO
+var map_mid:=Vector2.ZERO
 var mapped:RefCounted
 var left:=0.
 var right:=1280.
@@ -39,6 +40,7 @@ func _chart()->void:
 		hi=hi.max(xy)
 	map_scale=minf(162./maxf(1.,hi.x-lo.x),142./maxf(1.,hi.y-lo.y))
 	map_max=hi
+	map_mid=(lo-hi)*map_scale*.5
 	for j in line.size():line[j]=(line[j]-map_max)*map_scale
 
 func _dot(d:float,branch:=0)->Vector2:
@@ -58,24 +60,60 @@ func _tag(x:float,y:float,w:float,h:float,c:Color,r:=0.)->void:
 func _time(sec:float)->String:
 	return "%d:%02d.%02d"%[floori(sec/60.),int(sec)%60,int(sec*100.)%100]
 
-func _map(r:RefCounted)->void:
+func hit_map(at:Vector2)->bool:
+	if not visible:return false
+	var screen:=get_viewport_rect().size
+	var ratio:=minf(screen.x/1070.,screen.y/720.)
+	if ratio<=.0:return false
+	var p:=(at-Vector2(0.,(screen.y-720.*ratio)*.5))/ratio
+	return Rect2(screen.x/ratio-218.,519.,196.,176.).has_point(p)
+
+func _map(r:RefCounted,large:=false)->void:
 	if mapped!=world.route:_chart()
 	var pts:=PackedVector2Array()
-	var shift:=Vector2(right-7.,677.)
-	for v in line:pts.append(v+shift)
+	var scale_map:=2.74 if large else 1.
+	var shift:=Vector2(focus-162.,350.)-map_mid*scale_map if large else Vector2(right-7.,677.)
+	for v in line:pts.append(v*scale_map+shift)
 	draw_polyline(pts,Color("19232ad1"),7.8,true)
 	draw_polyline(pts,PAPER,3.45,true)
 	for b in ([1,2] if world.code=="JOTR" else []):
 		var path:PackedFloat32Array=world.route.paths[b]
 		var cut:=PackedVector2Array()
-		for j in range(0,path.size(),48):cut.append(_dot(path[j],b)+shift)
+		for j in range(0,path.size(),48):cut.append(_dot(path[j],b)*scale_map+shift)
 		draw_polyline(cut,HONEY if b==1 else MINT,1.74,true)
 	draw_line(pts[0]-Vector2(6.,0.),pts[0]+Vector2(6.,0.),HONEY,5.,true)
 	for i in range(r.DRIVERS-1,-1,-1):
-		var p:=_dot(r.meters[i],r.branch[i])+shift
+		var p:=_dot(r.meters[i],r.branch[i])*scale_map+shift
+		if large and i==0:draw_circle(p,13.,PAPER,true,-1.,true)
 		draw_circle(p,4.2 if i else 8.,INK,true,-1.,true)
 		draw_circle(p,2.2 if i else 6.,PAPER if i else PUNCH,true,-1.,true)
 		if i==0:draw_circle(p,2.65,PAPER,true,-1.,true)
+
+func _course_map(r:RefCounted)->void:
+	var stop:Dictionary=world.Trip.STOPS[world.Trip.index(world.code)]
+	var x:=focus+115.
+	draw_rect(Rect2(0.,0.,width,720.),Color("051f267d"))
+	_tag(focus-440.,94.,880.,532.,Color("102f33f9"),22.)
+	draw_line(Vector2(x-18.,132.),Vector2(x-18.,585.),Color("a2d8c641"),1.5)
+	_map(r,true)
+	_label("COURSE MAP      /      PAUSED",x+12.,171.,16,MINT)
+	var label_size:=34
+	while label_size>18 and FAST.get_string_size(stop.park,HORIZONTAL_ALIGNMENT_LEFT,-1,label_size).x>288.:label_size-=1
+	_label(stop.park,x+12.,219.,label_size,PAPER,true)
+	var title_size:=18
+	while title_size>13 and BOLD.get_string_size(stop.title,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>288.:title_size-=1
+	_label(stop.title,x+12.,249.,title_size,HONEY)
+	_label("LAP",x+12.,313.,15,MINT)
+	_label("PLACE",x+147.,313.,15,MINT)
+	_label("%d / 3"%mini(r.completed+1,3),x+12.,352.,30,PAPER,true)
+	_label("%d / 12"%r.rank,x+147.,352.,30,PAPER,true)
+	_label(_time(r.clock),x+12.,401.,23,HONEY,true)
+	for i in 3:
+		var y:=455.+i*28.
+		draw_circle(Vector2(x+20.,y-6.),6.,[PUNCH,PAPER,HONEY][i])
+		_label(["You","Other drivers","Start / finish"][i],x+38.,y,16,PAPER)
+	var close:="Tap" if get_tree().get_meta("touch",false) else "M / Esc"
+	_keycap("View / B" if world.controls.using_pad else close,"Resume",x+12.,576.,87.,HONEY)
 
 func _board(r:RefCounted)->void:
 	var x:=left+3.
@@ -87,7 +125,7 @@ func _board(r:RefCounted)->void:
 	_label("LAP",x+155.,50.,13,HONEY)
 	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
 	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
-	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    Y" if world.pad>=0 else "AUTO DRIVE    /    TAB",right,79.,13,HONEY,false,2,4)
+	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    ↓" if world.controls.using_pad else "AUTO DRIVE    /    G",right,79.,13,HONEY,false,2,4)
 	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
 	_map(r)
 	var kit:RefCounted=r.get("items")
@@ -211,7 +249,7 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
 	if held and not r.automatic and not r.absent(0):
 		_tag(x+72.,y+4.,21.,18.,accent,1.)
-		_label("X" if world.pad>=0 else "E",x+82.,y+18.,14,INK,true,1)
+		_label("LB" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
 		_label(how,x+100.,y+18.,15,PAPER)
 	else:
 		_label(how if held else used,x+72.,y+17.,15,accent)
@@ -237,13 +275,13 @@ func _chevron(x:float,y:float,fill:float,h:float,color:Color)->void:
 
 
 func _momentum(r:RefCounted,kit:RefCounted)->void:
-	var n:int=roundi(r.speed[0]*3.6/r.route.scale_m)
+	var n:int=roundi(absf(r.speed[0])*3.6/r.route.scale_m)
 	var spent:float=r.time-kit.spent[0] if kit else 100.
 	var banked:float=r.time-kit.banked[0] if kit else 100.
 	var flash:=sin(PI*clampf(banked/.39,0.,1.))
 	var active:bool=r.boost>0.
 	var ready:=floori(r.reserve)
-	var speed:=str(n)
+	var speed:=("R " if r.speed[0]<-.05 else "")+str(n)
 	var end:=FAST.get_string_size(speed,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x
 	_label(speed,left,611.,46,PAPER,true,0,7)
 	_label("km/h",left+end+6.,609.,17,PAPER,true,0,4)
@@ -259,7 +297,7 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 	_label("MOMENTUM",left+17.,643.,15,PAPER)
 	if ready>0 and not r.automatic and not r.absent(0):
 		_tag(left+144.,628.,54.,19.,HONEY,1.)
-		_label("B" if world.pad>=0 else "SHIFT",left+171.,642.,13,INK,true,1)
+		_label("Y" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
 	else:
 		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
 	for i in 3:
@@ -293,7 +331,7 @@ func _menu(r:RefCounted)->void:
 	var enabled:bool=kit==null or kit.enabled
 	var toggle:="Items on" if enabled else "Items off"
 	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
-	var pad:bool=world.pad>=0
+	var pad:bool=world.controls.using_pad
 	if r.completed==3:
 		focus=243.+width*.033
 		_tag(focus-242.,137.,484.,446.,DARK,16.)
@@ -307,8 +345,8 @@ func _menu(r:RefCounted)->void:
 		if r.photo_gap<.10:note+="     /     PHOTO FINISH"
 		_label(note,focus,463.,15,MINT,false,1)
 		_keycap("A" if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
-		_keycap("Y" if pad else "TAB","Auto drive",focus+27.,501.,66.)
-		_keycap("Back" if pad else "B","Switch park",focus-182.,544.,66.)
+		_keycap("Y" if pad else "G","Auto drive",focus+27.,501.,66.)
+		_keycap("B","Switch park",focus-182.,544.,66.)
 		_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
 		return
 	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
@@ -321,8 +359,8 @@ func _menu(r:RefCounted)->void:
 	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
 	_label(destination+"    /    %.2f KM    /    "%distance+level,x+38.,y+67.,14,HONEY)
 	_keycap("A" if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
-	_keycap(("R3" if world.paused else "Y") if pad else ("R" if world.paused else "TAB"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
-	_keycap("Back" if pad else "B","Switch park",x+750.,y+35.,47.)
+	_keycap("Y" if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
+	_keycap("B","Switch park",x+750.,y+35.,47.)
 	_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
 	if enabled:
 		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
@@ -331,12 +369,12 @@ func _menu(r:RefCounted)->void:
 			_badge(i,Vector2(middle,y+123.),56.)
 			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
 	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
-	if world.pad>=0:
-		_label("RT / LT   Pedals       RB   Hop / drift       B   Boost       X   Item       L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+	if world.controls.using_pad:
+		_label("A / B   Gas / brake      RB   Drift      LB   Item      Y   Boost      X   Look back      L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
 		return
 	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
 	if enabled:keys+="        E   Item"
-	keys+="        N   Light      F   Weather      P   Pause"
+	keys+="        X   Look back      R   Center      P   Pause"
 	_label(keys,focus,base-14.,16,PAPER,false,1)
 
 
@@ -349,5 +387,6 @@ func _draw()->void:
 	left=32.
 	right=width-32.
 	draw_set_transform(Vector2(0.,(screen.y-720.*ratio)*.5),0.,Vector2.ONE*ratio)
-	if world.waiting or world.paused or world.race.completed==3:_menu(world.race)
+	if world.map_open:_course_map(world.race)
+	elif world.waiting or world.paused or world.race.completed==3:_menu(world.race)
 	else:_board(world.race)

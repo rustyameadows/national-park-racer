@@ -118,6 +118,50 @@ func access()->void:
 		var close:=Vector2(probe.x,probe.z)
 		check(g.contact(close,.39,probe.y+.15).distance_to(close)>.31,"solid railing "+span.title)
 
+func pad_drive()->void:
+	var start:=v.here()
+	var h:=v.rover.heading
+	var seat:=v.rig.driver_view
+	button(JOY_BUTTON_START)
+	check(v.paused and not v.mode_map,"Start pauses Explore")
+	button(JOY_BUTTON_START)
+	check(not v.paused,"Start resumes Explore")
+	button(JOY_BUTTON_DPAD_UP)
+	check(v.rig.driver_view!=seat and v.here()==start,"change view in place")
+	button(JOY_BUTTON_DPAD_UP)
+	button(JOY_BUTTON_RIGHT_STICK)
+	check(v.rig.driver_view==seat and v.here()==start,"R3 never changes the driver seat")
+	button(JOY_BUTTON_BACK)
+	button(JOY_BUTTON_RIGHT_STICK)
+	check(v.mode_map and v.here()==start,"R3 recenters map without travel")
+	button(JOY_BUTTON_B)
+	var r:=v.rover
+	r.velocity=Rover.forward(h)*6.
+	r.speed=6.
+	var apex:=.0
+	var jumps:=0
+	for i in 56:
+		var before:int=v.host.dust.powder.cursor
+		var previous:=r.hop_height
+		step(1,1.,.48,true)
+		if previous<=.0 and r.hop_height>.0:jumps+=1
+		if r.hop_height>.01:
+			check(v.host.dust.powder.cursor==before,"airborne tires throw no dirt")
+			check(not v.host.ruts.last[0].is_finite() and not v.host.ruts.last[1].is_finite(),"no airborne stripes")
+		apex=maxf(apex,r.hop_height)
+	check(jumps==1 and apex>.20 and apex<.23 and r.hop_height==.0,"one hop per shoulder press")
+	check(r.speed>2. and r.skid>.05,"hold a powered drift")
+	step(60,.0,.0,true)
+	check(r.velocity.is_zero_approx(),"release gas with drift held to stop")
+	v._free(start,h)
+	r.velocity=Rover.forward(h)*6.
+	r.speed=6.
+	step(1,.0,.0,true)
+	check(r.hop_height>.0,"tap shoulder while coasting")
+	v._free(start,h)
+	check(r.hop_height==.0 and r.velocity.is_zero_approx(),"jump never survives a relocation")
+	v.view(.0)
+
 func drive()->void:
 	var start:=v.here()
 	var h:=v.rover.heading
@@ -209,7 +253,7 @@ func navigation()->void:
 	var here:=v.here()
 	var axis:=v.rover.heading
 	var history:=v.path_to_here.duplicate()
-	button(JOY_BUTTON_START)
+	button(JOY_BUTTON_BACK)
 	var ui=v.ui
 	check(v.mode_map and v.pad_ui,"open map by gamepad")
 	for i in ui.pins.size():
@@ -272,7 +316,7 @@ func navigation()->void:
 			probe.advance(H,Vector2.DOWN,false,false,heading)
 			if probe.blocked_for>.0:bumps+=1
 		check(bumps==0 and probe.pos.distance_to(target)>13.,"unobstructed departure "+title)
-		button(JOY_BUTTON_START)
+		button(JOY_BUTTON_BACK)
 		button(JOY_BUTTON_LEFT_STICK)
 		check(not v.mode_map and v.here().distance_to(here)<.01,"return from side path")
 		key(v,KEY_M)
@@ -508,6 +552,7 @@ func run():
 		check(v.host.code==id and v.roaming and not v.running and v.has_kart and v.miniature.visible,"desk to free drive")
 		terrain()
 		access()
+		pad_drive()
 		drive()
 		cameras()
 		navigation()
@@ -515,7 +560,7 @@ func run():
 		retreat()
 		limits()
 		check(g.missing==0,"no missing tiles during drive or orbit")
-		key(v,KEY_ESCAPE)
+		key(v,KEY_BACKSPACE)
 		await scene_changed
 		check(not get_meta("explore"),"back at desk")
 		# The park menu can also begin on a named branch or on the map.
@@ -541,7 +586,7 @@ func run():
 		if v.mode_map:key(v,KEY_M)
 		check(v.here().distance_to(g.field.labels[dest])<.01 and v.previous.is_empty(),"direct start "+dest)
 		check(not has_meta("start_here") and not has_meta("choose_on_map"),"consume entry choice")
-		key(v,KEY_ESCAPE)
+		key(v,KEY_BACKSPACE)
 		await scene_changed
 	print("Free roam • ",checks," checks • ",failed," failures")
 	quit(int(failed>0))

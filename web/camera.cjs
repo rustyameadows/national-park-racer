@@ -52,9 +52,9 @@ fs.mkdirSync(dir,{recursive:true});
   const held=await sample('held');
   await click(11);await pause(1180);
   const center=await sample('center');
-  await click(11,630);await pause(470);
+  await click(12);await pause(470);
   const seat=await sample('seat');
-  await click(11,630);await pause(570);
+  await click(12);await pause(570);
   Object.assign(report,{parkedPan:delta(rear,orbit),parkedDrift:delta(orbit,held),afterRecenter:delta(rear,center),switchView:delta(center,seat),movedWhileParked:Math.abs(await place()-start)});
   console.log('Parked',report);
   assert.ok(report.parkedPan>6&&report.parkedDrift<report.parkedPan*.3,'Stationary view should hold');
@@ -62,7 +62,7 @@ fs.mkdirSync(dir,{recursive:true});
   assert.ok(report.movedWhileParked<.06,'Looking should never steer the car');
   await pad([.11,0,-.65,.02],{7:.72});await pause(1180);
   await sample('turn');report.driveDelta=Math.abs(await place()-start);
-  await pad([],{0:1});await pause(800);await pad();
+  await pad([],{5:1});await pause(800);await pad();
   assert.ok(report.driveDelta>.1,'Kart did not move while looking');
   // Separate the effect of the right stick from forward motion. The
   // orbit from the moving shot should still be visible after braking.

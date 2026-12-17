@@ -5,7 +5,7 @@
  let last='',repeat=0,armed=false,wasDialog=false,unlock=null;
  const focus=el=>{if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})};
  const visible=el=>el&&!el.disabled&&el.getClientRects().length>0;
- const home=()=>sheetEl.open?($('body').querySelector('[aria-pressed=true]')||$('body').querySelector('button,select')||$('dismiss')):visible($('launch'))?$('launch'):$('race');
+ const home=()=>sheetEl.open?($('resume')||$('body').querySelector('[aria-pressed=true]')||$('body').querySelector('button,select')||$('dismiss')):visible($('launch'))?$('launch'):$('race');
  function move(key,t){
   const el=document.activeElement;
   const box=sheetEl.open?sheetEl:$('desk');
@@ -39,12 +39,39 @@
   if(goal)focus(goal);
   else if(sheetEl.open)$('body').scrollBy({top:sy*160,behavior:'smooth'});
  }
+ let checking=false,viewHeld=false;
+ function check(){
+  const pads=window.parkGamepads().filter(Boolean);
+  const pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.17))||pads[0];
+  const status=pad?((pad.swap?'A on right':'A at bottom')+' · Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · Use A and B for pedals')):'Press a button on your controller to connect.';
+  if($('padStatus').textContent!==status)$('padStatus').textContent=status;
+  for(let i=0;i<2;i++){
+   const x=pad?.axes[i*2]||0,y=pad?.axes[i*2+1]||0;
+   const dead=i?Math.hypot(x,y)<=.17:Math.max(Math.abs(x),Math.abs(y))<=.15;
+   const radius=137/Math.max(1,Math.hypot(x,y));
+   $('stick'+i).style.transform=dead?'none':'translate('+(x*radius)+'%,'+(y*radius)+'%)';
+  }
+  for(let i=0;i<12;i++)$('lamp'+i).classList.toggle('on',(pad?.buttons[i].value||0)>(i===6||i===7 ? .055 : .5));
+  const choice=$('useStick'),pair=window.parkSweep(pad?.index??-1);
+  choice.hidden=!pair||pair===pad?.layout;
+  if(!choice.hidden&&choice.dataset.pair!==pair){
+   choice.dataset.pair=pair;
+   choice.textContent='Use detected stick '+pair.split('').join(' + ')+' · View';
+  }
+  const view=!!pad?.buttons[8]?.pressed;
+  if(!choice.hidden&&view&&!viewHeld)choice.click();
+  viewHeld=view;
+  // Let the player press every face button without leaving the test.
+  const pressed=!!pad?.buttons[9]?.pressed;
+  if(!pressed)checking=true;
+  if(pressed&&checking){checking=false;armed=false;window.parkSweep(-1);$('checkDone').click()}
+ }
  function read(){
-  let pads=[];
-  try{pads=navigator.getGamepads?.()||[]}catch{return ''}
-  for(const pad of pads){
+  for(const pad of window.parkGamepads()){
    if(!pad?.connected||pad.mapping!=='standard')continue;
    const down=n=>pad.buttons[n]?.pressed;
+   if(sheetEl.open&&activeSheet==='pause'&&down(2)&&$('snapshot'))return 'photo';
+   if(playing&&sheetEl.open&&down(9))return 'resume';
    if(down(1)||down(8))return 'back';
    if(down(0)||down(9))return 'ok';
    if(down(2))return 'options';
@@ -67,6 +94,9 @@
    wasDialog=sheetEl.open;armed=false;
    if(wasDialog&&root.classList.contains('using-pad'))focus(home());
   }
+  if(sheetEl.open&&activeSheet==='pad'){last='';armed=false;unlock=null;check();return}
+  if(checking||viewHeld)window.parkSweep(-1);
+  checking=false;viewHeld=false;
   const k=read();
   if(!k){
    last='';armed=true;
@@ -78,6 +108,8 @@
   if(held&&(t<repeat||!['up','down','left','right'].includes(k)))return;
   repeat=t+(held?165:390);last=k;
   root.classList.add('using-pad');
+  if(k==='resume'){unlock=$('resume')||$('dismiss');return}
+  if(k==='photo'){unlock=$('snapshot');return}
   if(k==='back'){
    if(sheetEl.open){
     if(playing)unlock=$('dismiss');else sheetEl.close();

@@ -68,7 +68,7 @@ fs.mkdirSync(dir,{recursive:true});
   await play('race','lite',1280,720);await click('pause');await shot('race-menu');
   await play('drive','lite',1280,720);
   await play('studio','high',2560,1440);await p.keyboard.press('h');await p.keyboard.press('2');await shot('max-face',630);
-  await play('race','high',1920,1080);await p.keyboard.press('Tab');await shot('high-motion',6700);
+  await play('race','high',1920,1080);await p.keyboard.press('g');await shot('high-motion',6700);
   console.log('DONE',issues.length);
  }catch(e){console.log('FAIL',e.message.slice(0,390));await shot('error').catch(()=>{});process.exitCode=1}
  finally{fs.writeFileSync(dir+'/issues.json',JSON.stringify(issues));if(issues.length)process.exitCode=1;await browser.close()}

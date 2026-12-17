@@ -36,7 +36,7 @@ async function visit(browser,tag,control){
   await wait(130);
  };
  async function open(){
-  if(pad){await click(9); await state('map'); await click(15)}
+  if(pad){await click(8); await state('map'); await click(15)}
   else if(touch)await tap(96,112);
   else await p.keyboard.press('l');
   await state('map'); await wait(165);

@@ -100,7 +100,7 @@ func run():
 		check(not v.miniature.visible,"return to foot")
 		var pad:=InputEventJoypadButton.new()
 		pad.pressed=true
-		pad.button_index=JOY_BUTTON_START
+		pad.button_index=JOY_BUTTON_BACK
 		v._input(pad)
 		check(v.mode_map and v.pad_ui,"gamepad journal")
 		pad.button_index=JOY_BUTTON_B
@@ -108,7 +108,7 @@ func run():
 		check(not v.mode_map,"gamepad return")
 		key(v,KEY_N)
 		key(v,KEY_F)
-		key(v,KEY_ESCAPE)
+		key(v,KEY_BACKSPACE)
 		await scene_changed
 		check(not get_meta("explore") and not get_meta("night",false) and get_meta("weather",0)==0,"race settings retained")
 		print("Tested ",code," 3 complete loops · ",line.length," m")
@@ -119,7 +119,7 @@ func run():
 	await scene_changed
 	var manual:Visit=current_scene.visit
 	check(manual.roaming and not manual.has_kart and not manual.running and manual.selected==-1,"self-paced arrival")
-	key(manual,KEY_ESCAPE)
+	key(manual,KEY_BACKSPACE)
 	await scene_changed
 	key(current_scene.get_child(0),KEY_ENTER)
 	await scene_changed

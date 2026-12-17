@@ -7,6 +7,9 @@ const H:=1./60.
 const NOSE:=1.21
 var items:=preload("items.gd").new()
 const GRAVITY:=25.8
+const HOP_IMPULSE:=3.34
+const HOP_COOLDOWN:=.67
+const HOP_SPEED:=4.
 const Verges:=preload("verges.gd")
 const TOW_TIME:=1.25
 const REJOIN:=1.3
@@ -257,7 +260,7 @@ func _land(i:int,strength:float)->void:
 		last_landing=Transform3D(route.facing(meters[i],branch[i]),route.track(meters[i],branch[i],lane[i],.05))
 		_call("land")
 
-func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
+func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void:
 	if absent(i) and _rescue(i):return
 	if i:throttle=pilots.throttle[i]
 	var d:=meters[i]
@@ -349,9 +352,17 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
 		force*=tires*lerpf(conditions,1.,.20 if force<.0 else .43)
 		force+=gravity-(.67*water[i]+.82*bank_depth[i])*old_speed
 	brake[i]=lerpf(brake[i],stop*smoothstep(0.,6.,speed[i]),.24)
-	speed[i]=clampf(old_speed+force*H,0.,56.)
+	# Back up at recovery speed, retaining signed velocity for tire rotation
+	# and collisions. Never back onto the airborne cut or shift in midair.
+	var backing:=not i and not assisted and reverse and squeeze>.0 and path!=2 and not absent(i) and hop_height[i]<=.001
+	if old_speed<.0 or (backing and old_speed<=.12):
+		speed[i]=move_toward(old_speed,-4.9*squeeze if backing else .0,H*(8.8*grip if backing else 14.))
+	elif not i and not assisted and old_speed<.02 and pedal==.0 and not flying and hop_height[i]<=.001:
+		speed[i]=.0
+	else:speed[i]=clampf(old_speed+force*H,0.,56.)
 	var desired:=.0
 	var rolloff:=smoothstep(.0,7.5,speed[i])
+	if speed[i]<.0:rolloff=smoothstep(.0,4.9,-speed[i])
 	if i or assisted:
 		intention[i]=move_toward(intention[i],pilots.line[i],H*7.2)
 		desired=clampf((intention[i]-lane[i])*3.6,-6.38,6.38)
@@ -365,6 +376,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
 		desired=input*lock*(1.-.23*drifting)
 		desired+=drifting*slide_side*(1.79+2.8*squeeze)
 		desired-=c*(2.78-1.25*drifting+push*2.5+1.03*(1.-conditions))
+	if speed[i]<.0:desired=steer*minf(2.35,-speed[i]*.65)
 	var settle:=14.+4.*squeeze-3.3*drifting
 	turn_in[i]=lerpf(turn_in[i],desired*rolloff,H*settle)
 	# Hold a small lateral safety margin when there is already a kart
@@ -397,6 +409,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
 	_edge(i)
 	if out_time[i]>.0:return
 	var yaw_rate:=clampf(atan2(lateral[i],maxf(speed[i],9.)),-.49,.49)
+	if speed[i]<.0:yaw_rate=-yaw_rate
 	var breakaway:=c*(.055+.35*drifting+.065*loose[i]+.13*push)
 	if not i and not assisted:
 		breakaway+=drifting*slide_side*(.13+.065*stop)
@@ -413,7 +426,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
 	skid[i]=lerpf(skid[i],minf(1.,scrub)*rolloff,.23)
 	var travel:=sqrt(maxf(0.,speed[i]*speed[i]-lateral[i]*lateral[i]*.78))
 	factor[i]=route.ratio(d,path,lane[i])
-	meters[i]+=H*travel/factor[i]
+	meters[i]+=signf(speed[i])*H*travel/factor[i]
 	for b in 2:
 		if q<=branches[b] and q+meters[i]-d>branches[b]:
 			var take:=lane[i]<-.65 and (bool(pilots.fork[i]) if i else (alternate if assisted else true))
@@ -446,7 +459,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool)->void:
 	var load:=c*speed[i]*speed[i]/540.+(lateral[i]-old_lat)*1.49
 	corner_g[i]=lerpf(corner_g[i],clampf(load,-1.,1.),.17)
 
-func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false)->void:
+func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false,reverse:=false)->void:
 	events.clear()
 	time+=H
 	if completed>=LAPS:return
@@ -480,9 +493,9 @@ func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false
 	if use_power:items.activate(self,0)
 	# Auto drive can slip the rear axle without jumping. Only a deliberate
 	# player tap or the physical ramp should lift the tires off the ground.
-	if not assisted and hop and not absent(0) and not hop_was_down and branch[0]!=2 and time-jump[0]>.67 and speed[0]>4.:
+	if not assisted and hop and not absent(0) and not hop_was_down and branch[0]!=2 and time-jump[0]>HOP_COOLDOWN and speed[0]>HOP_SPEED:
 		jump[0]=time
-		upspeed[0]=3.34
+		upspeed[0]=HOP_IMPULSE
 		_call("hop")
 	hop_was_down=hop
 	# Latch the turn on entry. Unwinding the stick or countersteering
@@ -493,7 +506,7 @@ func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false
 	drift=move_toward(drift,1. if active else 0.,H*(4.95 if active else 3.83))
 	items.earn(self,0,active,corner)
 	var prevs:=meters.duplicate()
-	for i in DRIVERS:_drive(i,throttle,steer,assisted)
+	for i in DRIVERS:_drive(i,throttle,steer,assisted,reverse)
 	dynamics.resolve(self)
 	rank=1
 	for i in DRIVERS:

@@ -175,6 +175,17 @@ func present(t:float,active:bool,eye:Camera3D)->void:
 		return
 	_beam(eye)
 	if not r.kart:return
+	if r.hop_height>.01:
+		# Already airborne debris keeps moving. Neither rear tire can
+		# emit particles or bridge the gap with a stripe until touchdown.
+		host.ruts.last[0]=Vector3.INF
+		host.ruts.last[1]=Vector3.INF
+		earlier=-1.
+		elapsed=.0
+		host.ruts.pose(t)
+		host.dust.pose(t,host.field,eye)
+		_spray(t)
+		return
 	var a:=r.contacts[0]*r.ground.scale_m
 	var b:=r.contacts[1]*r.ground.scale_m
 	if earlier<0.:

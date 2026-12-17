@@ -136,7 +136,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .driver{height:46px;gap:.66em;padding:0 14px;border-radius:50px}.driver svg{display:block}
  .grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}.option{min-height:100px}
  #steer,#pedals{bottom:calc(50dvh - 28.125vw - 88px)}
- #play.racing #touchbar #pedals{bottom:calc(50dvh - 28.125vw - 148px)}
+ #touchbar:has([data-key="X"]) #pedals{bottom:calc(50dvh - 28.125vw - 148px)}
  #pause,#play:not(.racing) #pause{top:calc(50dvh - 28.125vw - 64px)}
 }
 @media(orientation:landscape) and (max-height:580px){
@@ -179,4 +179,28 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .drivers .cast span{grid-column:2;font-size:.74rem;line-height:1.1;text-align:left}
  .drivers .option.cast{font-size:.92rem}
  .title{padding-block:10px}
+}
+.checkRow,.padTest{display:flex;gap:1.4rem;align-items:center;justify-content:space-between}
+.checkRow p,#padStatus{line-height:1.45;color:#e1edda}
+.checkRow button{background:var(--gold);color:var(--ink);padding:.65rem 1.1rem;flex:none;border-radius:12px}
+.controlGuide{display:grid;grid-template-columns:1.22fr 1fr 1fr;align-items:stretch}
+.controlGuide>*{border-bottom:1px solid #d3ead326;padding:.67rem .1rem}
+.controlGuide span{color:#a8d3bb;text-transform:uppercase;font-size:.78rem;letter-spacing:.06em}
+#sheet .controlGuide kbd{text-align:left;white-space:normal}
+.controlGuide kbd:last-child{color:var(--paper)}
+.padTest{gap:1rem;justify-content:space-around;background:#0c2f2c;padding:1.35rem 1rem;border-radius:16px;text-align:center;margin:1rem 0}
+.padTest small{display:block;color:#b0dbc8}
+.stickWell{position:relative;display:grid;place-items:center;width:clamp(68px,14vw,115px);aspect-ratio:1;margin:0 auto .55rem;border-radius:50%;box-shadow:inset 0 0 0 2px #5e9680;background:linear-gradient(#518071,#518071) center/100% 1px no-repeat,linear-gradient(#518071,#518071) center/1px 100% no-repeat}
+.stickWell i{width:25%;aspect-ratio:1;border-radius:50%;background:var(--gold);box-shadow:0 3px 6px #05140a74}
+#stick1{background:#9ae0c6}
+.padLights{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;font-size:.84rem}
+.padLights span{background:#204640;color:#cde1d4;border-radius:9px;padding:.4rem .75rem}
+.padLights span.on{background:var(--gold);color:var(--ink);outline:2px solid var(--paper)}
+@media(max-width:540px){
+ .checkRow{flex-wrap:wrap;gap:.7rem}
+ .padTest{flex-wrap:wrap;gap:.75rem;font-size:.9rem}
+ .padLights{order:3;grid-template-columns:repeat(3,1fr);font-size:.73rem;width:100%}
+ .padLights span{padding:.4rem .1rem}
+ .controlGuide{font-size:.89rem;gap:.25rem}
+ #sheet .controlGuide kbd{font-size:.85rem}
 }

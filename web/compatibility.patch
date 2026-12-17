@@ -328,7 +328,7 @@
  		for x in CELLS:
 --- a/corner.gd
 +++ b/corner.gd
-@@ -25,8 +25,9 @@
+@@ -31,8 +31,9 @@
  var muted_at_start:=false
  var canyon:Node3D
  var pickups:=preload("pickups.gd").new()
@@ -340,7 +340,7 @@
  var camera:=Camera3D.new()
  var world:Node3D
  var wind:Node3D
-@@ -66,6 +67,7 @@
+@@ -72,6 +73,7 @@
  var touring:=true
  var lens:=ShaderMaterial.new()
  
@@ -348,7 +348,7 @@
  var night:=false
  var head:=SpotLight3D.new()
  var amber:=SpotLight3D.new()
-@@ -74,6 +76,7 @@
+@@ -80,6 +82,7 @@
  var horizon:Node3D
  
  func _ready()->void:
@@ -356,7 +356,7 @@
  	var args:=OS.get_cmdline_user_args()
  	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
  	once="once" in args
-@@ -87,7 +90,10 @@
+@@ -93,7 +96,10 @@
  	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
  	bryce=code=="BRCA"
  	regional=not code in ["BRCA","JOTR"]
@@ -368,7 +368,7 @@
  		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
  		race=preload("race.gd").new(route)
  	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
-@@ -97,7 +103,23 @@
+@@ -103,7 +109,23 @@
  	night=get_tree().get_meta("night","night" in args)
  	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
  	race.alternate="alt" in args or night
@@ -393,7 +393,7 @@
  	camera.near=.23
  	camera.far=66500.
  	# The visitor follows the original trail in metres, independent of the race.
-@@ -115,12 +137,6 @@
+@@ -121,12 +143,6 @@
  		print("PARKBOUND Explore ",code," • ",trail.length," m")
  		return
  	_build()
@@ -406,34 +406,25 @@
  	add_child(hud)
  	hud.build(self)
  	hud.visible=not "clean" in args
-@@ -204,7 +220,7 @@
- func key(code:Key)->float:
- 	return 1. if Input.is_key_pressed(code) else 0.
+@@ -209,7 +225,7 @@
+ 	print("PARKBOUND Saved ",i+1," ticks. Laps ",race.laps," • Sand ",race.sand_count," jump ",race.jump_count)
+ 	get_tree().call_deferred("quit")
  
 -func _step()->void:
 +func _step(present:=true)->void:
- 	var keyboard:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
- 	var gas:=maxf(key(KEY_W),key(KEY_UP))
- 	var stop:=maxf(key(KEY_S),key(KEY_DOWN))
-@@ -213,7 +229,7 @@
- 	var use:=key(KEY_E)>0.
- 	var hop:=key(KEY_SPACE)>0.
- 	var connected:=Input.get_connected_joypads()
--	pad=connected[0] if not connected.is_empty() else -1
-+	if not connected.has(pad):pad=connected[0] if not connected.is_empty() else -1
- 	if pad>=0:
- 		var rt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-.04)/.96,.0)
- 		var lt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)-.04)/.96,.0)
-@@ -230,7 +246,7 @@
- 	prev_burst=burst
- 	prev_use=use
+ 	controls.sample(race.H)
+ 	orbit.drag_lock=mouse_look
+ 	if not controls.look.is_zero_approx():
+@@ -221,7 +237,7 @@
+ 	var reverse:=controls.reversing(race.H,race.speed[0])
+ 	race.advance(controls.drive,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
  	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
 -	_motion_tick()
 +	_motion_tick(present)
  	if not capturing:
  		for id in race.events:music.cue(id)
  		if pad>=0 and not race.automatic and haptics:_haptic_tick()
-@@ -278,7 +294,9 @@
+@@ -269,7 +285,9 @@
  		return
  	carry+=minf(delta,.12)
  	while carry>=race.H and race.completed<race.LAPS:
@@ -444,8 +435,8 @@
  		carry-=race.H
  	_move()
  	music.surface(race)
-@@ -314,6 +332,9 @@
- 	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
+@@ -308,6 +326,9 @@
+ 		if not OS.has_feature("web") and is_node_ready() and not paused:_pause()
  
  func _finish()->void:
 +	if OS.has_feature("web"):
@@ -454,20 +445,7 @@
  	if closing:return
  	closing=true
  	_silence_pad()
-@@ -359,9 +380,11 @@
- 	get_tree().change_scene_to_file("res://menu.tscn")
- 
- func _unhandled_input(event:InputEvent)->void:
-+	if event is InputEventJoypadMotion and absf(event.axis_value)>.25:pad=event.device
-+	if event is InputEventJoypadButton:pad=event.device
- 	if not event is InputEventJoypadButton or not event.pressed or capturing or closing:return
- 	if event.button_index==JOY_BUTTON_BACK:
--		_select_park()
-+		JavaScriptBridge.eval("window.parkMenu()",true)
- 		return
- 	var proxy:=InputEventKey.new()
- 	proxy.pressed=true
-@@ -468,7 +491,7 @@
+@@ -530,7 +551,7 @@
  	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  	env.tonemap_exposure=.912
  	env.tonemap_white=5.25
@@ -476,7 +454,7 @@
  	env.ssao_radius=1.45
  	env.ssao_intensity=2.6
  	env.ssao_power=1.75
-@@ -485,7 +508,8 @@
+@@ -547,7 +568,8 @@
  	camera.environment=env
  	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
  	daylight.light_specular=.65
@@ -486,7 +464,7 @@
  	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
  	daylight.directional_shadow_blend_splits=true
  	daylight.shadow_bias=.018
-@@ -575,6 +599,7 @@
+@@ -637,6 +659,7 @@
  	_time_of_day()
  
  func _time_of_day()->void:
@@ -494,7 +472,7 @@
  	var e:=camera.environment
  	skyart.set_shader_parameter("night",1. if night else 0.)
  	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
-@@ -614,6 +639,35 @@
+@@ -676,6 +699,35 @@
  		trail.desert.set_shader_parameter("basin_air",fog)
  		horizon.material.set_shader_parameter("basin_air",fog)
  	var state:=Weather.mode(code,weather)
@@ -530,7 +508,7 @@
  	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
  	var snow:=.91 if state=="Snow" else .0
  	if regional:canyon.climate(snow,wet,night,state)
-@@ -621,6 +675,18 @@
+@@ -683,6 +735,18 @@
  		route_props._cork.set_shader_parameter("wet",wet)
  		route_props._cork.set_shader_parameter("snow",snow)
  		route_props._cork.set_shader_parameter("night",float(night))
@@ -549,7 +527,7 @@
  	else:
  		head.light_energy=0.
  		amber.light_energy=0.
-@@ -653,7 +719,7 @@
+@@ -716,7 +780,7 @@
  	boom=.0
  	_motion_tick()
  
@@ -558,7 +536,7 @@
  	var d:=race.meters[0]
  	var path:=race.branch[0]
  	var tangent:Vector3=-route.facing(d+3.,path).z
-@@ -675,7 +741,7 @@
+@@ -738,7 +802,7 @@
  			rig.at_rest=true
  			continue
  		car.acting.watch(race,i)
@@ -567,7 +545,7 @@
  		if race.absent(i):
  			rescue_fx.pose(race,car,rig,i)
  			continue
-@@ -781,6 +847,7 @@
+@@ -871,6 +935,7 @@
  	powers.pose(t,field,camera)
  	forecast.pose(t)
  	route_props._cork.set_shader_parameter("clock",t)
@@ -668,7 +646,7 @@
  	var width:=roundi(last.x/scale_m-low.x)
 --- a/explore/journal.gd
 +++ b/explore/journal.gd
-@@ -205,7 +205,8 @@
+@@ -213,7 +213,8 @@
  		v.mark("On the guided trail")
  		return
  	if v.pin.is_finite() and v.pin.distance_to(pos)*scale_m<=12.:
@@ -678,7 +656,7 @@
  		return
  	if v.trail.ground.field.deep(pos):
  		v.mark("Choose a spot on land")
-@@ -317,11 +318,17 @@
+@@ -337,11 +338,17 @@
  	draw_string(font,Vector2(x*z-w*anchor*.5,y*z).round(),t,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
  	draw_set_transform(origin,0.,Vector2.ONE*z)
  
@@ -696,16 +674,7 @@
  	var w:=maxf(26.,BLACK.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.)
  	box(Rect2(b.position.x+12,c.y-12,w,24),INK if color==INK else FIR,5)
  	words(key,b.position.x+12+w*.5,c.y+5,13,CREAM,false,1)
-@@ -355,7 +362,7 @@
- 	words(place,450,56,20,CREAM,true,2,225.)
- 	button(MAP,"Map","Start" if pad else "M")
- 	button(SNAP,"Postcard","X" if pad else "P")
--	button(BACK,"Back" if v.survey else "Desk","B" if pad else "Esc")
-+	button(BACK,"Back" if v.survey else "Parks","B" if pad else "Esc")
- 	if v.survey:
- 		_from_above(pad)
- 		return
-@@ -396,10 +403,10 @@
+@@ -444,10 +451,10 @@
  		box(b,FIR if b.has_point(pointer) else NIGHT)
  		var c:=b.get_center()
  		draw_polyline(PackedVector2Array([c+Vector2(-side*4,-10),c+Vector2(side*6,0),c+Vector2(-side*4,10)]),GOLD,4.,true)
@@ -713,12 +682,12 @@
 +	draw_string_hint("Tap to change view" if _touching() else "LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
  	if v.time_left>0.:draw_string_hint(v.notice,Vector2(640,114),884.)
  	elif v.selected>=0:
--		draw_string_hint("Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
-+		draw_string_hint("Drag to look around" if _touching() else "Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
+-		draw_string_hint("A    Take over    /    ↓    Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
++		draw_string_hint("Drag to look around" if _touching() else "A    Take over    /    ↓    Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
  
  func draw_string_hint(s:String,p:Vector2,w:=265.)->void:
  	box(Rect2(p-Vector2(w*.5,17),Vector2(w,34)),NIGHT,17)
-@@ -435,7 +442,10 @@
+@@ -483,7 +490,10 @@
  
  func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
  	var scale_px:=panel.size.x/window.size.x
@@ -730,17 +699,17 @@
  	var start:=panel.position-window.position*scale_px
  	var clip:=panel.grow(-2.)
  	if big:
-@@ -580,7 +590,8 @@
+@@ -635,7 +645,8 @@
  	elif v.clock<9. and v.rover.distance<27.:
  		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
  		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
--		if pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
+-		if pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 +		if _touching():help_line="Hold Go to move    /    Use the arrows to steer    /    Drag to look"
-+		elif pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
++		elif pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
  		draw_string_hint(help_line,Vector2(640,107),645.)
  
  func _map()->void:
-@@ -618,7 +629,7 @@
+@@ -677,7 +688,7 @@
  	var lift:float=v.trail.ground.height(p)+v.trail.datum
  	words("%.5f° N    %.5f° W    /    %d m above sea level"%[ll.x,-ll.y,roundi(lift)],687,143,16,SEA)
  	words("LOOKOUTS",687,180,16,CREAM)
@@ -749,7 +718,7 @@
  	for i in v.stops.size():
  		var b:=_row(i)
  		var hot:bool=b.has_point(pointer) or i==v.index and not pad_target
-@@ -630,7 +641,7 @@
+@@ -689,7 +700,7 @@
  		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
  		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
  	var title:String=v.trail.ground.field.label_at(v.pin)
@@ -758,9 +727,9 @@
  	if v.pin.is_finite():
  		info="%s    /    %d m away"%["Your pin" if title.is_empty() else title,roundi(p.distance_to(v.pin))]
  	elif pad:info="Move the cursor to a name or open ground."
-@@ -650,7 +661,13 @@
+@@ -709,7 +720,13 @@
  		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
- 		"Shift   Faster       Space   Brake       N   Night       F   Weather       P   Photo"
+ 		"Shift   Faster       Space   Drift       N   Night       F   Weather       O   Photo"
  	])
 -	if pad:instructions=PackedStringArray([
 +	if _touching():instructions=PackedStringArray([
@@ -770,62 +739,9 @@
 +		"Choose Walk or Drive to switch modes."
 +	])
 +	elif pad:instructions=PackedStringArray([
- 		"L   Move cursor     A   Place pin or visit     RT   Travel     D-pad   Zoom",
- 		"RT   Drive     LT   Reverse     L   Steer     R   Look     A   Brake",
- 		"L3   Walk or drive    R3   Recenter    Hold R3   Camera    X   Photo    Y   Guide",
---- a/explore/lookout.gd
-+++ b/explore/lookout.gd
-@@ -24,10 +24,13 @@
- var driver_view:=false
- var drag_lock:=false
- var recentering:=false
-+var previous_heading:=.0
- var rise:=.0
- 
- func reset(h:float,kart:bool,snap:=true)->void:
- 	orbit=kart
-+	drag_lock=false
-+	previous_heading=h
- 	neutral=-.235 if kart and not driver_view else -.055
- 	desired=h
- 	elevation=neutral
-@@ -62,7 +65,7 @@
- 	if absf(x)+absf(y)>.000001:
- 		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
- 		elevation=clampf(elevation+y/clampf(scale,1.,2.5),-1.19 if chase else -1.47,.24 if chase else 1.47)
--		hold=1.5
-+		hold=.62
- 		manual=true
- 		recentering=false
- 	scale=clampf(scale*exp(z),.57 if chase else .81,1.74 if chase else 3.45)
-@@ -70,6 +73,12 @@
- func turn(dt:float,rover:Rover)->void:
- 	hold=maxf(0.,hold-dt)
- 	var pace:=absf(rover.speed)
-+	# Keep a deliberate shoulder view relative to the turning vehicle.
-+	# In a bend a world-space bearing makes the camera fight the steering.
-+	var turn_delta:=angle_difference(previous_heading,rover.heading)
-+	previous_heading=rover.heading
-+	if orbit and (manual or drag_lock) and not recentering:
-+		desired=wrapf(desired+turn_delta,-PI,PI)
- 	if orbit and not drag_lock:
- 		# A deliberate orbit stays put while parked. Once rolling,
- 		# give the driver a moment before easing behind the kart.
-@@ -132,7 +141,13 @@
- 		# the entire ray, including the near plane, after any adjustment.
- 		var end:=center-ray(yaw,angle)*chase
- 		var lift:float=(g.height(Rover.flat(end))+.38-center.y)/chase
--		angle=minf(angle,-asin(clampf(lift,-.84,.84)))
-+		var limit:=-asin(clampf(lift,-.84,.84))
-+		angle=minf(angle,limit)
-+		# Discard upward input beyond the ground stop. The next downward
-+		# motion must move the view immediately, even on a slope.
-+		if manual and elevation>limit-bank_up:
-+			elevation=maxf(limit-bank_up,-1.19)
-+			pitch=minf(pitch,elevation+.008)
- 		var front:=g.clear_arm(center,-ray(yaw,angle),chase)
- 		var extra:=maxf(.0,angle+.56)*(1.-smoothstep(.83,1.95,front))
- 		# A narrow tree skimming the camera must not cause a sudden
+ 		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
+ 		"A / RT   Gas      B / LT   Brake & reverse      RB   Drift      Y   Faster",
+ 		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
 --- a/explore/olym.gd
 +++ b/explore/olym.gd
 @@ -148,11 +148,13 @@
@@ -964,146 +880,7 @@
  		entry.multimesh=mm
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -30,6 +30,7 @@
- var pad:=-1
- var pad_ui:=false
- var dragging:=false
-+var drag_at:=Vector2.ZERO
- var visited:=0
- var obstructions:Array[ShaderMaterial]=[]
- var postcard:=false
-@@ -365,6 +366,13 @@
- 	ui.hide()
- 	await RenderingServer.frame_post_draw
- 	var image:=get_viewport().get_texture().get_image()
-+	if OS.has_feature("web"):
-+		ui.visible=was
-+		postcard=false
-+		if image!=null and not image.is_empty():
-+			JavaScriptBridge.download_buffer(image.save_png_to_buffer(),"PARKBOUND-"+host.code+".png","image/png")
-+			mark("Postcard ready")
-+		return
- 	var base:="user://Postcards/"
- 	var result:=DirAccess.make_dir_recursive_absolute(base)
- 	if result==OK and image!=null and not image.is_empty():
-@@ -455,6 +463,9 @@
- 
- func _set_map(show:bool)->void:
- 	if mode_map==show:return
-+	pad_look=Vector2.ZERO
-+	rig.drag_lock=false
-+	ui.panning=false
- 	mode_map=show
- 	camera_press=.0
- 	flight_press=.0
-@@ -471,7 +482,8 @@
- 		ui.open_map()
- 	else:
- 		ui.visible=prior_ui
--		if hold_capture:_capture(true)
-+		# Pointer lock requires a fresh user gesture on the web.
-+		if hold_capture and not OS.has_feature("web"):_capture(true)
- 		hold_capture=false
- 
- func toggle_map()->void:
-@@ -562,6 +574,7 @@
- 		KEY_M:toggle_map()
- 		KEY_H:ui.visible=not ui.visible
- 		KEY_R:
-+			pad_look=Vector2.ZERO
- 			if roaming:rig.reset(rover.heading if has_kart else rig.yaw,has_kart,false)
- 			else:_reset_view()
- 		KEY_C:_capture(not captured)
-@@ -601,6 +614,15 @@
- 
- func _input(e:InputEvent)->void:
- 	if returning or postcard:return
-+	# Some systems expose an extra idle pad. Use the last one deliberately moved.
-+	if e is InputEventJoypadMotion:
-+		if absf(e.axis_value)>.25:pad=e.device
-+		return
-+	if e is InputEventJoypadButton:pad=e.device
-+	if e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_BACK:
-+		JavaScriptBridge.eval("window.parkMenu()",true)
-+		get_viewport().set_input_as_handled()
-+		return
- 	if e is InputEventKey and e.pressed and not e.echo:
- 		pad_ui=false
- 		_act(e.keycode)
-@@ -647,13 +669,20 @@
- 				if e.pressed:
- 					var key:int=ui.hit(p) if ui.visible and not captured and e.button_index==MOUSE_BUTTON_LEFT else KEY_NONE
- 					if key:_act(key)
--					elif not captured:dragging=true
-+					elif not captured:
-+						dragging=true
-+						drag_at=e.position
- 			if e.pressed and not mode_map:
- 				if e.button_index==MOUSE_BUTTON_WHEEL_UP:look(.0,.0,.13)
- 				if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:look(.0,.0,-.13)
- 				if e.button_index==MOUSE_BUTTON_MIDDLE:_act(KEY_R)
- 		elif e is InputEventMouseMotion and (dragging or captured) and not mode_map:
--			look(e.relative.x*.0033,-e.relative.y*.0033)
-+			var factor:=.0033*1280./maxf(1.,get_viewport().get_visible_rect().size.x)
-+			# Emulated touch motion can report duplicated relative movement.
-+			# A locked mouse has no cursor position so keep raw deltas there.
-+			var offset:Vector2=e.relative if captured else e.position-drag_at
-+			drag_at=e.position
-+			look(offset.x*factor,-offset.y*factor)
- 	else:return
- 	get_viewport().set_input_as_handled()
- 
-@@ -679,10 +708,14 @@
- 	if is_instance_valid(sound):sound.stop()
- 
- func _process(delta:float)->void:
--	if returning or postcard:return
-+	if returning or postcard or get_tree().get_meta("web_blur",false):return
- 	var dt:=minf(delta,.1)
- 	var devices:=Input.get_connected_joypads()
--	pad=devices[0] if not devices.is_empty() else -1
-+	if not devices.has(pad):
-+		pad=devices[0] if not devices.is_empty() else -1
-+		camera_press=.0
-+		flight_press=.0
-+		pad_look=Vector2.ZERO
- 	time_left=maxf(0.,time_left-dt)
- 	if mode_map:
- 		ui.map_stick(dt,Vector2(_axis(JOY_AXIS_LEFT_X),_axis(JOY_AXIS_LEFT_Y)))
-@@ -692,7 +725,7 @@
- 		sound.update(dt,.0,false)
- 		ui.queue_redraw()
- 		return
--	if not get_window().has_focus():return
-+	if not OS.has_feature("web") and not get_window().has_focus():return
- 	if flight_press>.0:
- 		if pad<0:flight_press=.0
- 		elif Input.is_joy_button_pressed(pad,JOY_BUTTON_X):
-@@ -724,13 +757,20 @@
- 		fast=fast or rt>.86
- 	else:fast=fast or rt>.26
- 	if guard_motion:
-+		# Neutral releases the landing guard. Looking around stays active.
- 		guard_motion=absf(move)+absf(side)>.08
- 		move=.0
- 		side=.0
--	var stick:=Vector2(_axis(JOY_AXIS_RIGHT_X),-_axis(JOY_AXIS_RIGHT_Y))
-+	# Radial dead zone, with a linear component for deliberate slow pans.
-+	# Scaling axes separately made small diagonal looks disappear entirely.
-+	var stick:=Vector2.ZERO
-+	if pad>=0:
-+		var raw:=Vector2(Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X),-Input.get_joy_axis(pad,JOY_AXIS_RIGHT_Y))
-+		var strength:=clampf((raw.length()-.145)/.855,.0,1.)
-+		stick=raw.normalized()*strength*(.48+.52*strength)
- 	if stick.length_squared()>.003 or absf(_axis(JOY_AXIS_LEFT_X))+absf(_axis(JOY_AXIS_LEFT_Y))+lt+rt>.08:pad_ui=true
--	var target:=stick*stick.length()*2.88+Vector2(host.key(KEY_RIGHT)-host.key(KEY_LEFT),host.key(KEY_UP)-host.key(KEY_DOWN))*1.96
--	pad_look=pad_look.lerp(target,1.-exp(-dt*19.))
-+	var target:=stick*2.98+Vector2(host.key(KEY_RIGHT)-host.key(KEY_LEFT),host.key(KEY_UP)-host.key(KEY_DOWN))*1.96
-+	pad_look=pad_look.lerp(target,1.-exp(-dt*(28. if target.is_zero_approx() else 23.)))
- 	if pad_look.length_squared()<.0001:pad_look=Vector2.ZERO
- 	rig.drag_lock=dragging
- 	look(pad_look.x*dt,pad_look.y*dt*.82)
-@@ -858,13 +898,14 @@
+@@ -917,13 +917,14 @@
  	_environment()
  
  func _environment()->void:

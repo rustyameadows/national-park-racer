@@ -27,9 +27,13 @@ var complete:=false
 var index:=0
 var time_left:=.0
 var notice:=""
-var pad:=-1
+const Controls=preload("res://kart_controls.gd")
+var controls:Controls
+var paused:=false
+var hud_before_pause:=true
 var pad_ui:=false
 var dragging:=false
+var drag_at:=Vector2.ZERO
 var visited:=0
 var obstructions:Array[ShaderMaterial]=[]
 var postcard:=false
@@ -54,7 +58,6 @@ var cover_plants:=preload("underfoot.gd").new()
 var roaming:=false
 var captured:=false
 var hold_capture:=false
-var camera_press:=.0
 var flight_press:=.0
 const Overlook=preload("overlook.gd")
 var survey:Overlook
@@ -62,12 +65,10 @@ var previous:={}
 var prior_ui:=true
 var zoom_goal:=1.
 var look_goal:=Vector2.ZERO
-var pad_look:=Vector2.ZERO
 var pin:=Vector2.INF
 var nearby:=Vector4.ZERO
 var path_to_here:=PackedVector2Array()
 var trigger_held:=false
-var guard_motion:=false
 var edge_warning:=.0
 var _front:=Vector2.ZERO
 const Finds=preload("lost_found.gd")
@@ -75,6 +76,8 @@ var finds:=Finds.new()
 
 func start(stage:Node3D)->void:
 	host=stage
+	controls=host.controls
+	controls.release()
 	trail=host.trail
 	camera=host.camera
 	guide=Guides[host.code].new()
@@ -190,7 +193,7 @@ func nearest()->int:
 	return which
 
 func _reset_view()->void:
-	pad_look=Vector2.ZERO
+	controls.look=Vector2.ZERO
 	yaw=0.
 	pitch=0.
 	zoom=1.
@@ -341,9 +344,7 @@ func _notification(what:int)->void:
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree():
 		_capture(false)
 		hold_capture=false
-		camera_press=0.
-		flight_press=.0
-		pad_look=Vector2.ZERO
+		release_controls()
 		if rover:rover.halt()
 
 func _return(quitting:=false)->void:
@@ -371,6 +372,13 @@ func take_photo()->void:
 	ui.hide()
 	await RenderingServer.frame_post_draw
 	var image:=get_viewport().get_texture().get_image()
+	if OS.has_feature("web"):
+		ui.visible=was
+		postcard=false
+		if image!=null and not image.is_empty():
+			JavaScriptBridge.download_buffer(image.save_png_to_buffer(),"PARKBOUND-"+host.code+".png","image/png")
+			mark("Postcard ready")
+		return
 	var base:="user://Postcards/"
 	var result:=DirAccess.make_dir_recursive_absolute(base)
 	if result==OK and image!=null and not image.is_empty():
@@ -447,6 +455,7 @@ func return_to_trail()->void:
 	mark("Back on the trail")
 
 func toggle_vehicle()->void:
+	release_controls()
 	# Preserve the exact ground point through a change of perspective.
 	var at:=here()
 	var facing:=Rover.angle(Rover.flat(-camera.basis.z))
@@ -461,24 +470,23 @@ func toggle_vehicle()->void:
 
 func _set_map(show:bool)->void:
 	if mode_map==show:return
+	release_controls()
 	mode_map=show
-	camera_press=.0
-	flight_press=.0
-	dragging=false
 	if mode_map:
 		time_left=.0
 		prior_ui=ui.visible
 		ui.visible=true
 		hold_capture=captured
 		_capture(false)
-		index=selected if selected>=0 else next_stop()
+		var nearby_stop:=nearest() if roaming else -1
+		index=selected if selected>=0 else (nearby_stop if nearby_stop>=0 else next_stop())
 		_navigation(true)
-		trigger_held=pad>=0 and _axis(JOY_AXIS_TRIGGER_RIGHT)>.18
 		ui.dispatch.opened=false
 		ui.open_map()
 	else:
 		ui.visible=prior_ui
-		if hold_capture:_capture(true)
+		# Pointer lock requires a fresh user gesture on the web.
+		if hold_capture and not OS.has_feature("web"):_capture(true)
 		hold_capture=false
 
 func toggle_map()->void:
@@ -489,28 +497,18 @@ func _ground_view()->void:
 	survey.atmosphere(camera.environment,true)
 	if host.code=="OLYM":host.canyon.grove.above_trees(false)
 	survey=null
-	# Holding a flight control as you land cannot start the kart.
-	guard_motion=host.key(KEY_W)+host.key(KEY_S)+host.key(KEY_A)+host.key(KEY_D)>.0 \
-		or absf(_axis(JOY_AXIS_LEFT_X))+absf(_axis(JOY_AXIS_LEFT_Y))>.08
-	trigger_held=pad>=0 and _axis(JOY_AXIS_TRIGGER_RIGHT)>.18
-	pad_look=Vector2.ZERO
+	release_controls()
 
 func toggle_survey()->void:
 	if not roaming or mode_map:return
 	dragging=false
 	rover.halt()
 	pace=.0
-	pad_look=Vector2.ZERO
+	release_controls()
 	time_left=.0
-	flight_press=.0
-	camera_press=.0
-	trigger_held=pad>=0 and _axis(JOY_AXIS_TRIGGER_RIGHT)>.18
-	# Stop at the present point. Looking around never replaces the
-	# return bookmark or changes the parked heading or camera choice.
 	if survey:
 		_ground_view()
 	else:
-		guard_motion=false
 		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
 		survey.read_light(camera.environment)
 	view(.0)
@@ -534,7 +532,10 @@ func _survey_action(key:Key)->void:
 			else:mark("Aim at ground inside the map")
 
 func _act(key:Key)->void:
-	if survey and not key in [KEY_H,KEY_P,KEY_N,KEY_F,KEY_C,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
+	if key==KEY_P:
+		_pause()
+		return
+	if survey and not key in [KEY_H,KEY_O,KEY_N,KEY_F,KEY_C,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
 		_survey_action(key)
 		return
 	if ui.dispatch.act(key):return
@@ -565,16 +566,17 @@ func _act(key:Key)->void:
 	match key:
 		KEY_ESCAPE:
 			if captured:_capture(false)
-			else:_return()
+			else:_pause()
 		KEY_B,KEY_BACKSPACE:_return()
 		KEY_M:toggle_map()
 		KEY_H:ui.visible=not ui.visible
 		KEY_R:
+			controls.reset_look()
 			if roaming:rig.reset(rover.heading if has_kart else rig.yaw,has_kart,false)
 			else:_reset_view()
 		KEY_C:_capture(not captured)
 		KEY_T:return_to_trail()
-		KEY_P:take_photo()
+		KEY_O:take_photo()
 		KEY_N:
 			host.night=not host.night
 			host._time_of_day()
@@ -592,6 +594,7 @@ func _act(key:Key)->void:
 				mark("Driver’s view" if rig.driver_view else "Chase view",1.5)
 		KEY_TAB,KEY_G,KEY_SPACE:
 			if key==KEY_TAB and roaming:toggle_survey()
+			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
 			elif running:
 				running=false
 				pace=.0
@@ -601,45 +604,110 @@ func _act(key:Key)->void:
 			elif nearest()>=0 and not running:show_stop(nearest())
 			elif running:take_over()
 			elif not roaming:resume()
-		KEY_Q,KEY_E:show_stop(next_stop(-1 if key==KEY_Q else 1))
+		KEY_Q,KEY_E:
+			if not roaming:show_stop(next_stop(-1 if key==KEY_Q else 1))
+			elif key==KEY_E:ui.dispatch.toggle()
 		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:show_stop(key-KEY_1)
 		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:look(0.,0.,.15)
 		KEY_MINUS,KEY_KP_SUBTRACT:look(0.,0.,-.15)
 	if not returning and not roaming and key!=KEY_R:view(.0)
 
+func release_controls()->void:
+	controls.release()
+	dragging=false
+	rig.drag_lock=false
+	ui.panning=false
+	flight_press=.0
+	trigger_held=true
+
+func _pause()->void:
+	release_controls()
+	if captured:_capture(false)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.parkMenu()",true)
+		return
+	paused=not paused
+	if paused:
+		hud_before_pause=ui.visible
+		ui.visible=true
+	else:ui.visible=hud_before_pause
+	ui.queue_redraw()
+
+func _paused_action(key:Key)->void:
+	match key:
+		KEY_ENTER,KEY_ESCAPE,KEY_P:_pause()
+		KEY_B,KEY_BACKSPACE:_return()
+		KEY_N,KEY_F,KEY_PLUS,KEY_MINUS:_act(key)
+		KEY_O:
+			if not mode_map:
+				_pause()
+				take_photo()
+	ui.queue_redraw()
+
+func _pad_action(button:int,pressed:bool)->void:
+	if not pressed:
+		if button==JOY_BUTTON_LEFT_SHOULDER and flight_press>.0:
+			flight_press=.0
+			_act(KEY_L)
+		return
+	pad_ui=true
+	if button==JOY_BUTTON_START:
+		_pause()
+		return
+	if paused:
+		_paused_action({JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_B,JOY_BUTTON_X:KEY_O,
+			JOY_BUTTON_DPAD_LEFT:KEY_N,JOY_BUTTON_DPAD_RIGHT:KEY_F,JOY_BUTTON_DPAD_UP:KEY_PLUS,JOY_BUTTON_DPAD_DOWN:KEY_MINUS}.get(button,KEY_NONE))
+		return
+	# R3 is never an action, toggle or travel shortcut, even on the map.
+	if button==JOY_BUTTON_RIGHT_STICK:
+		controls.reset_look()
+		_act(KEY_R)
+		return
+	if button==JOY_BUTTON_BACK:
+		_act(KEY_M)
+		return
+	if mode_map:
+		_act({JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_X,JOY_BUTTON_Y:KEY_G,
+			JOY_BUTTON_LEFT_STICK:KEY_U,JOY_BUTTON_DPAD_LEFT:KEY_LEFT if ui.dispatch.opened else KEY_T,
+			JOY_BUTTON_LEFT_SHOULDER:KEY_Q,JOY_BUTTON_RIGHT_SHOULDER:KEY_E,JOY_BUTTON_DPAD_RIGHT:KEY_L,
+			JOY_BUTTON_DPAD_UP:KEY_EQUAL,JOY_BUTTON_DPAD_DOWN:KEY_MINUS}.get(button,KEY_NONE))
+		return
+	if survey:
+		_act({JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_O,JOY_BUTTON_Y:KEY_G,
+			JOY_BUTTON_DPAD_UP:KEY_EQUAL,JOY_BUTTON_DPAD_DOWN:KEY_MINUS}.get(button,KEY_NONE))
+		return
+	if not roaming:
+		match button:
+			JOY_BUTTON_A,JOY_BUTTON_B:take_over()
+			JOY_BUTTON_LEFT_SHOULDER:_act(KEY_Q)
+			JOY_BUTTON_RIGHT_SHOULDER:_act(KEY_E)
+			JOY_BUTTON_DPAD_DOWN:_act(KEY_G)
+			JOY_BUTTON_LEFT_STICK:_act(KEY_V)
+			JOY_BUTTON_X:_act(KEY_O)
+		return
+	match button:
+		JOY_BUTTON_LEFT_STICK:_act(KEY_V)
+		JOY_BUTTON_DPAD_UP:_act(KEY_Z if has_kart else KEY_ENTER)
+		JOY_BUTTON_DPAD_DOWN:_act(KEY_G)
+		JOY_BUTTON_LEFT_SHOULDER:flight_press=.001
+		JOY_BUTTON_RIGHT_SHOULDER:controls.queue(Controls.SLIDE)
+
 func _input(e:InputEvent)->void:
 	if returning or postcard:return
+	var button:=controls.observe(e)
+	if e is InputEventJoypadMotion:return
 	if e is InputEventKey and e.pressed and not e.echo:
 		pad_ui=false
-		_act(e.keycode)
-	elif e is InputEventJoypadButton and e.pressed:
-		pad_ui=true
-		if mode_map and e.button_index==JOY_BUTTON_DPAD_RIGHT:
-			_act(KEY_L)
-			get_viewport().set_input_as_handled()
-			return
-		if e.button_index==JOY_BUTTON_X and roaming and not mode_map and not survey:
-			flight_press=.001
-			get_viewport().set_input_as_handled()
-			return
-		if e.button_index==JOY_BUTTON_RIGHT_STICK and roaming and has_kart and not mode_map and not survey:
-			camera_press=.001
-		var keys:={JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_START:KEY_M,JOY_BUTTON_BACK:KEY_BACKSPACE,
-			JOY_BUTTON_Y:KEY_G,JOY_BUTTON_X:KEY_X if mode_map else KEY_P,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,JOY_BUTTON_RIGHT_SHOULDER:KEY_E,
-			JOY_BUTTON_RIGHT_STICK:KEY_T if mode_map else KEY_R,JOY_BUTTON_LEFT_STICK:KEY_U if mode_map else KEY_V,JOY_BUTTON_DPAD_UP:KEY_EQUAL,
-			JOY_BUTTON_DPAD_DOWN:KEY_MINUS,JOY_BUTTON_DPAD_LEFT:KEY_LEFT if mode_map else KEY_N,
-			JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT if mode_map else KEY_F}
-		if e.button_index==JOY_BUTTON_A and has_kart and roaming and not mode_map and not survey:
-			if nearest()<0 or absf(rover.speed)>.5:
-				get_viewport().set_input_as_handled()
-				return
-		_act(keys.get(e.button_index,KEY_NONE))
-	elif e is InputEventJoypadButton and e.button_index==JOY_BUTTON_X:
-		if flight_press>.0:
-			flight_press=.0
-			_act(KEY_P)
-	elif e is InputEventJoypadButton and e.button_index==JOY_BUTTON_RIGHT_STICK:
-		camera_press=.0
+		if paused:_paused_action(e.keycode)
+		else:_act(e.keycode)
+	elif e is InputEventJoypadButton:
+		_pad_action(button,e.pressed)
+	elif paused:
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			_paused_action(ui.hit(ui.convert(e.position)))
+		elif e is InputEventMouseMotion:
+			ui.pointer=ui.convert(e.position)
+			ui.queue_redraw()
 	elif e is InputEventMouse:
 		var p:Vector2=ui.convert(e.position)
 		if not captured:ui.pointer=p
@@ -659,13 +727,20 @@ func _input(e:InputEvent)->void:
 				if e.pressed:
 					var key:int=ui.hit(p) if ui.visible and not captured and e.button_index==MOUSE_BUTTON_LEFT else KEY_NONE
 					if key:_act(key)
-					elif not captured:dragging=true
+					elif not captured:
+						dragging=true
+						drag_at=e.position
 			if e.pressed and not mode_map:
 				if e.button_index==MOUSE_BUTTON_WHEEL_UP:look(.0,.0,.13)
 				if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:look(.0,.0,-.13)
 				if e.button_index==MOUSE_BUTTON_MIDDLE:_act(KEY_R)
 		elif e is InputEventMouseMotion and (dragging or captured) and not mode_map:
-			look(e.relative.x*.0033,-e.relative.y*.0033)
+			var factor:=.0033*1280./maxf(1.,get_viewport().get_visible_rect().size.x)
+			# Emulated touch motion can report duplicated relative movement.
+			# A locked mouse has no cursor position so keep raw deltas there.
+			var offset:Vector2=e.relative if captured or not OS.has_feature("web") else e.position-drag_at
+			drag_at=e.position
+			look(offset.x*factor,-offset.y*factor)
 	else:return
 	get_viewport().set_input_as_handled()
 
@@ -681,73 +756,43 @@ func look(x:float,y:=.0,z:=.0)->void:
 	look_goal.y=clampf(look_goal.y+y/zoom,-1.42,1.42)
 	zoom_goal=clampf(zoom_goal*exp(z),.72,3.7)
 
-func _axis(k:JoyAxis)->float:
-	if pad<0:return 0.
-	var value:=Input.get_joy_axis(pad,k)
-	return signf(value)*maxf(0.,(absf(value)-.17)/.83)
-
 func _exit_tree()->void:
 	if captured:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if is_instance_valid(sound):sound.stop()
 
 func _process(delta:float)->void:
-	if returning or postcard:return
+	if returning or paused or postcard or get_tree().get_meta("web_blur",false):return
+	if not OS.has_feature("web") and not get_window().has_focus():return
 	var dt:=minf(delta,.1)
-	var devices:=Input.get_connected_joypads()
-	pad=devices[0] if not devices.is_empty() else -1
+	controls.sample(dt)
+	if controls.using_pad:pad_ui=true
 	time_left=maxf(0.,time_left-dt)
 	if mode_map:
-		ui.map_stick(dt,Vector2(_axis(JOY_AXIS_LEFT_X),_axis(JOY_AXIS_LEFT_Y)))
-		var pressed:=_axis(JOY_AXIS_TRIGGER_RIGHT)>.55
+		ui.map_stick(dt,controls.left)
+		var pressed:=controls.rt>.55
 		if pressed and not trigger_held and ui.pad_target:ui.select_cursor(true)
 		trigger_held=pressed
 		sound.update(dt,.0,false)
 		ui.queue_redraw()
 		return
-	if not get_window().has_focus():return
 	if flight_press>.0:
-		if pad<0:flight_press=.0
-		elif Input.is_joy_button_pressed(pad,JOY_BUTTON_X):
+		if not controls.down(JOY_BUTTON_LEFT_SHOULDER):flight_press=.0
+		else:
 			flight_press+=dt
 			if flight_press>=.46:toggle_survey()
-	if camera_press>.0:
-		if pad<0 or not Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_STICK):camera_press=.0
-		else:
-			camera_press+=dt
-			if camera_press>=.46:
-				camera_press=.0
-				_act(KEY_Z)
-	var move:float=host.key(KEY_W)-host.key(KEY_S)-_axis(JOY_AXIS_LEFT_Y)
-	var side:float=host.key(KEY_D)-host.key(KEY_A)+_axis(JOY_AXIS_LEFT_X)
-	var fast:bool=host.key(KEY_SHIFT)>.0
-	var rt:=_axis(JOY_AXIS_TRIGGER_RIGHT)
-	if trigger_held:
-		trigger_held=rt>.08
-		rt=0.
-	var lt:=_axis(JOY_AXIS_TRIGGER_LEFT)
-	var lift:=.0
-	if survey:
-		lift=host.key(KEY_E)-host.key(KEY_Q)
-		if pad>=0:
-			lift+=float(Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_SHOULDER))-float(Input.is_joy_button_pressed(pad,JOY_BUTTON_LEFT_SHOULDER))
-		fast=fast or rt>.26
-	elif has_kart:
-		move+=rt-lt
-		fast=fast or rt>.86
-	else:fast=fast or rt>.26
-	if guard_motion:
-		guard_motion=absf(move)+absf(side)>.08
-		move=.0
-		side=.0
-	var stick:=Vector2(_axis(JOY_AXIS_RIGHT_X),-_axis(JOY_AXIS_RIGHT_Y))
-	if stick.length_squared()>.003 or absf(_axis(JOY_AXIS_LEFT_X))+absf(_axis(JOY_AXIS_LEFT_Y))+lt+rt>.08:pad_ui=true
-	var target:=stick*stick.length()*2.88+Vector2(host.key(KEY_RIGHT)-host.key(KEY_LEFT),host.key(KEY_UP)-host.key(KEY_DOWN))*1.96
-	pad_look=pad_look.lerp(target,1.-exp(-dt*19.))
-	if pad_look.length_squared()<.0001:pad_look=Vector2.ZERO
+	var walking:=survey!=null or not has_kart
+	var move:=controls.travel.y if walking else controls.drive
+	var side:=controls.travel.x if walking else controls.steer
+	var fast:=controls.boost or (controls.rt>.26 if walking else controls.rt>.86)
+	var brake:=controls.take(Controls.SLIDE) or controls.drift
+	if not walking:
+		var reverse:=controls.reversing(dt,rover.speed)
+		if move<.0 and rover.speed<=.12 and not reverse:
+			move=.0
+			brake=true
 	rig.drag_lock=dragging
-	look(pad_look.x*dt,pad_look.y*dt*.82)
-	var brake:bool=host.key(KEY_SPACE)>.0 or (pad>=0 and Input.is_joy_button_pressed(pad,JOY_BUTTON_A) and has_kart)
-	advance(dt,clampf(move,-1.,1.),fast,clampf(side,-1.,1.),brake,clampf(lift,-1.,1.))
+	look(controls.look.x*dt,controls.look.y*dt*.82)
+	advance(dt,move,fast,side,brake,controls.lift)
 	clock+=dt
 	sound.update(dt,.0 if has_kart else pace,rover.surface==2 if roaming else board(position_m)>.0,rover if roaming and not survey else null)
 	view(dt)
@@ -819,7 +864,7 @@ func view(dt:float)->void:
 	if roaming:
 		if has_kart:
 			rover.ride(miniature,dt,clock)
-		rig.frame(rover,dt)
+		rig.frame(rover,dt,controls.rear and has_kart)
 		if miniature:miniature.visible=rig.show_kart
 		camera.position=rig.eye*trail.scale_m
 		camera.basis=Basis.looking_at(rig.direction)

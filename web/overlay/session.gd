@@ -13,6 +13,8 @@ func _ready()->void:
 	if not is_instance_valid(studio):
 		await host.ready
 		await preload("web_prime.gd").new().fill(host)
+		# A opens a park from the desk. Wait for a fresh press to drive.
+		_release()
 	else:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -23,7 +25,7 @@ func _ready()->void:
 # Release only gameplay inputs. Do not leave throttle or look latched.
 func _release()->void:
 	for code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
-		KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_ENTER, KEY_TAB]:
+		KEY_X, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_ENTER, KEY_TAB]:
 		if Input.is_key_pressed(code):
 			var up:=InputEventKey.new()
 			up.keycode=code
@@ -36,13 +38,8 @@ func _release()->void:
 		var v=host.visit
 		v._capture(false)
 		v.hold_capture=false
-		v.ui.panning=false
-		v.camera_press=.0
-		v.flight_press=.0
-		v.pad_look=Vector2.ZERO
-		v.guard_motion=false
-		v.trigger_held=v._axis(JOY_AXIS_TRIGGER_RIGHT)>.18
-	else:host._silence_pad()
+		v.release_controls()
+	else:host._release_controls()
 
 func _command(event:Array)->void:
 	match str(event[0]):
@@ -60,7 +57,11 @@ func _command(event:Array)->void:
 			_release()
 			get_tree().paused=bool(event[1])
 		"pointer_up","unlock":
-			if is_instance_valid(studio) or not is_instance_valid(host) or not host.trail:return
+			if is_instance_valid(studio) or not is_instance_valid(host):return
+			if not host.trail:
+				host.mouse_look=false
+				host.orbit.drag_lock=false
+				return
 			var v=host.visit
 			if not is_instance_valid(v):return
 			v.dragging=false
@@ -89,7 +90,7 @@ func _process(dt:float)->void:
 		state="map" if v.mode_map else ("air" if v.survey else ("drive" if v.has_kart else "walk") if v.roaming else "tour")
 		metric=float(v.here().length())
 	else:
-		state="finish" if host.race.completed>=3 else ("pause" if host.paused else "race")
+		state="finish" if host.race.completed>=3 else ("map" if host.map_open else "pause" if host.paused else "race")
 		metric=host.race.time
 	var win:=JavaScriptBridge.get_interface("window")
 	win.parkTick(state,Engine.get_frames_per_second(),metric)

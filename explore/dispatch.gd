@@ -335,11 +335,11 @@ func radio(pad:bool)->void:
 	else:
 		u._arrow(Vector2(94,112),arrow,10.,GOLD)
 		u.words("%s   %d m"%[_name(target),roundi(d.length())],111,118,17,PAPER,true,0,142.)
-	if pad or touch():
+	if touch():
 		u._arrow(Vector2(280,112),PI*.5,8.,SAGE)
 	else:
 		u.box(Rect2(265,100,26,24),TEAL,6)
-		u.words("L",278,117,14,PAPER,false,1)
+		u.words("LB" if pad else "L",278,117,14,PAPER,false,1)
 	if expanded:
 		if win:
 			var step:=74.

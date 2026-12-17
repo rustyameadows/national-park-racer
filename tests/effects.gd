@@ -424,7 +424,7 @@ func _inventory(stage:Stage,hud:Probe) -> void:
 	_check(hud.badges.is_empty(),"block message clears before original shield timeout")
 
 func _meter(stage:Stage,hud:Probe) -> void:
-	_key(stage,KEY_R)
+	_key(stage,KEY_F2)
 	var r:=stage.race
 	r.time=20.
 	r.items.pending[0]=.5
@@ -449,11 +449,11 @@ func _meter(stage:Stage,hud:Probe) -> void:
 	r.power=Kit.SUN
 	await _redraw(hud)
 	_check(hud.text.has("Meter full"),"full reserve warns before spending Sunburst")
-	_key(stage,KEY_TAB)
+	_key(stage,KEY_G)
 	await _redraw(hud)
 	_check(r.automatic and hud.text.has("3 / 3") and not hud.text.has("SHIFT") and not hud.text.has("E"),
 			"auto-drive hides both action prompts and shows charge count")
-	_key(stage,KEY_TAB)
+	_key(stage,KEY_G)
 	r.items.spend(r,0)
 	await _redraw(hud)
 	_check(hud.text.has("BOOST") and hud.cells==PackedFloat32Array([1,1,0]),"boost HUD drains one cell")
@@ -499,7 +499,7 @@ func _pause(stage:Stage,hud:Probe) -> void:
 	_check(not stage.paused and r.reserve==2. and r.boost==duration and hud.text.has("BOOST") and hud.text.has("SHIFT"),
 			"resume preserves active boost, reserve and skill controls")
 	_key(stage,KEY_P)
-	_key(stage,KEY_R)
+	_key(stage,KEY_F2)
 	await _redraw(hud)
 	var fresh:=stage.race
 	_check(fresh!=r and not stage.paused and not stage.waiting and not fresh.automatic and not fresh.items.enabled,
@@ -510,9 +510,9 @@ func _pause(stage:Stage,hud:Probe) -> void:
 	_key(stage,KEY_P)
 	_key(stage,KEY_I)
 	_key(stage,KEY_P)
-	_key(stage,KEY_TAB)
+	_key(stage,KEY_G)
 	_use(fresh,0,Kit.STONE)
-	_key(stage,KEY_R)
+	_key(stage,KEY_F2)
 	_check(stage.race.automatic and stage.race.items.enabled and stage.race.items.rolls.is_empty() and stage.pickups.visible,
 			"auto restart keeps supplies enabled without reviving old projectiles")
 
@@ -525,7 +525,7 @@ func _actions(pressed:bool) -> void:
 	Input.flush_buffered_events()
 
 func _controls(stage:Stage,hud:Probe) -> void:
-	_key(stage,KEY_TAB)
+	_key(stage,KEY_G)
 	var r:=stage.race
 	r.time=20.
 	r.reserve=3.

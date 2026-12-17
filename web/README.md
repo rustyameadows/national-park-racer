@@ -2,12 +2,14 @@
 
 [Play on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). The game uses Godot 4.5.1 Web with WebGL 2, a single-threaded WebAssembly runtime and the Compatibility renderer. The launcher fetches only the selected mode and park. A new park starts a fresh engine instance.
 
-## Playing
+## Playing the local build
 
 - Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
-- Tap the radio in free roam, press **L** or use **Start** then D-pad right to see [Lost & Found](../geography/explore/lost-found.md). The browser saves a small per-park value in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
+- Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). The browser saves a small per-park value in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
-- In Explore, drag or use the right stick to look around at rest or while driving. A parked view stays where you leave it. R or a click on the right stick recenters. Z or holding the right stick changes perspective. Use V or click the left stick to get out. Tab or holding X opens the free camera. M or Start opens the map. Press the controller’s View button for the browser menu.
+- Race and Explore use [the same driving controls](../README.md#driving-in-race-and-explore). Steer with the left stick, accelerate with A or RT, brake and reverse with B or LT. Tap RB at speed to hop or hold it with gas and steering to drift. Use LB for an item in Race or the radio in Explore. Y spends Momentum in Race and goes faster in Explore.
+- Use the right stick, a drag or the arrow keys to look around. A parked view stays where you leave it. R or clicking the right stick recenters the camera. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
+- **Controls → Test controller** shows the two sticks and the active buttons. Circle the right stick with the pedals released. The steering dot and the pedals should stay idle. Press View to try an alternate pair if **Use detected stick** appears. For a different layout, change **Face buttons** or **Right stick axes**. Start returns to the controls. Only these preferences are saved locally. An unmapped device uses A and B for the pedals, since additional axes can be part of the camera stick.
 - Full detail is the default at 720p to 1080p. High resolution renders at 1080p to 1440p. Both use the desktop geometry and materials. Performance is an explicit 540p option with reduced effects. The browser does not select it based on core count or touch input.
 - From **Trip settings**, **Save park** keeps the selected park’s race, any Explore sectors and the common files on this device. Wait for the saved message before disconnecting. Storage can be evicted by the browser. Local storage holds preferences. The game has no player account, submission form or application analytics.
 
@@ -47,6 +49,10 @@ for park in JOTR OLYM YOSE; do L=offline-$park node smoke.cjs offline "$park"; d
 node smoke.cjs touch
 node screens.cjs
 node pad.cjs
+node controls.cjs race drive
+L=controls-detect node controls.cjs drive/detect
+TAG=OLYM L=controls-switch node controls.cjs race/nintendo drive/nintendo
+TAG=YOSE L=controls-linux node controls.cjs race/linux drive/linux
 for park in JOTR OLYM YOSE; do TAG=$park L=camera-$park node camera.cjs; done
 node stream.cjs
 node roam.cjs JOTR OLYM YOSE
@@ -57,6 +63,8 @@ node studio.cjs
 W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 YOSE YOSE/race
 L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
+
+The controls test uses virtual gamepads with the real browser build. It compares rendered frames after orbiting, looking back, releasing X, recentering and pushing the left stick forward. It also checks maps, pause, driving and reverse. This does not measure physical stick wear, feel or vibration.
 
 The Lost & Found browser test uses a clean context for each park. It drives all nine pickups, returns a pair together, checks the bag after reopening, changes the radio and replays while keeping the patches. It uses keyboard, virtual gamepad and emulated touch inputs. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to run one input across all three parks.
 

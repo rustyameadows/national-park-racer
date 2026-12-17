@@ -55,6 +55,12 @@ for p in Path('export').glob('*.js'):
  if p.name=='park.js':
   src=p.read_text().replace('preloader.loadPromise(`${loadPath}.wasm`, size, true)','window.parkWasm()')
   assert 'window.parkWasm()' in src
+  # Feed the same normalized W3C sample to the engine and our menus.
+  # Pin these two loader hooks to the checked 4.5.1 template.
+  for raw,normal in [('navigator.getGamepads()', 'window.parkGamepads()'),
+                     ('add(evt.gamepad)', 'add(window.parkPad(evt.gamepad))')]:
+   if src.count(raw)!=1:raise RuntimeError('Unexpected gamepad hook in Godot web template: '+raw)
+   src=src.replace(raw,normal)
   (static/p.name).write_text(src)
  else:shutil.copyfile(p,static/p.name)
 (static/'packs.js').write_text('window.PACKS='+json.dumps(manifest,separators=(',',':'))+';')

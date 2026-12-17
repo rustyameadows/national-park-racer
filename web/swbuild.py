@@ -11,7 +11,7 @@ def stamp(file,keys):
         s=re.sub(re.escape(key)+r'(?:\?v=[0-9a-f]+)?',version(key),s)
     p.write_text(s)
 stamp('play.js',['park.js'])
-entry=['survey.js','play.css','play.js','controller.js','run.js','packs.js']
+entry=['survey.js','play.css','play.js','gamepad.js','controller.js','run.js','packs.js']
 stamp('index.html',entry)
 precache=[version(p) for p in entry+['park.js']]
 precache+=['index.html','park.webmanifest','park.audio.worklet.js','park.audio.position.worklet.js','sources.txt','Godot-Notices.txt','Lato-licence.txt']

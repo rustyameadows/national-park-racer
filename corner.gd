@@ -15,7 +15,13 @@ var difficulty:=1
 var encore:=.0
 var grip_pulse:=.0
 var impact_pulse:=.0
-var pad:=-1
+const Controls=preload("kart_controls.gd")
+var controls:=Controls.new()
+var pad:int:
+	get:return controls.pad
+var orbit:=preload("explore/lookout.gd").new()
+var mouse_look:=false
+var mouse_at:=Vector2.ZERO
 var haptics:=true
 var last_trigger:=-1.
 var rescue_fx:=preload("rescue_fx.gd").new()
@@ -56,10 +62,10 @@ var hud:=preload("hud.gd").new()
 var capturing:=false
 var waiting:=false
 var paused:=false
+var map_open:=false
+var hud_before_map:=true
 var closing:=false
 var carry:=0.
-var prev_burst:=false
-var prev_use:=false
 var surge:=0.
 var once:=false
 var silent:=false
@@ -128,6 +134,8 @@ func _ready()->void:
 	waiting=not (capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
 	race.automatic=get_tree().get_meta("autodrive",not waiting)
 	silent=AudioServer.is_bus_mute(0)
+	controls.using_pad=not Input.get_connected_joypads().is_empty()
+	controls.release()
 	_reset_carriers()
 	_move()
 	print("PARKBOUND Relay • ",snapped(route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
@@ -201,34 +209,17 @@ func _film(args:PackedStringArray)->void:
 	print("PARKBOUND Saved ",i+1," ticks. Laps ",race.laps," • Sand ",race.sand_count," jump ",race.jump_count)
 	get_tree().call_deferred("quit")
 
-func key(code:Key)->float:
-	return 1. if Input.is_key_pressed(code) else 0.
-
 func _step()->void:
-	var keyboard:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
-	var gas:=maxf(key(KEY_W),key(KEY_UP))
-	var stop:=maxf(key(KEY_S),key(KEY_DOWN))
-	var steering:=keyboard
-	var burst:=key(KEY_SHIFT)>0.
-	var use:=key(KEY_E)>0.
-	var hop:=key(KEY_SPACE)>0.
-	var connected:=Input.get_connected_joypads()
-	pad=connected[0] if not connected.is_empty() else -1
-	if pad>=0:
-		var rt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-.04)/.96,.0)
-		var lt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)-.04)/.96,.0)
-		gas=maxf(gas,maxf(rt,float(Input.is_joy_button_pressed(pad,JOY_BUTTON_A))))
-		stop=maxf(stop,lt)
-		var analog:=Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
-		if absf(analog)>.13:steering+=signf(analog)*(absf(analog)-.13)/.87
-		steering+=float(Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_RIGHT))-float(Input.is_joy_button_pressed(pad,JOY_BUTTON_DPAD_LEFT))
-		burst=burst or Input.is_joy_button_pressed(pad,JOY_BUTTON_B)
-		use=use or Input.is_joy_button_pressed(pad,JOY_BUTTON_X)
-		hop=hop or Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_SHOULDER)
-	# Braking overrides the accelerator, including a held key or a trigger.
-	race.advance(-stop if stop>.0 else gas,clampf(steering,-1.,1.),hop,burst and not prev_burst,use and not prev_use)
-	prev_burst=burst
-	prev_use=use
+	controls.sample(race.H)
+	orbit.drag_lock=mouse_look
+	if not controls.look.is_zero_approx():
+		orbit.input(controls.look.x*race.H,controls.look.y*race.H*.82,.0)
+		touring=false
+	if controls.rear:touring=false
+	orbit.follow(race.H,.0,absf(race.speed[0]))
+	var hop:=controls.take(Controls.SLIDE) or controls.drift
+	var reverse:=controls.reversing(race.H,race.speed[0])
+	race.advance(controls.drive,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
 	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
 	_motion_tick()
 	if not capturing:
@@ -263,7 +254,7 @@ func _haptic_tick()->void:
 		last_trigger=race.time
 
 func _process(delta:float)->void:
-	if closing or capturing or waiting or paused:return
+	if closing or capturing or waiting or paused or map_open:return
 	if race.completed>=race.LAPS:
 		# The standings freeze on the stripe. Finish the acting on a
 		# separate clock without advancing laps, items, smoke or collisions.
@@ -312,6 +303,9 @@ func _finish_photo(elapsed:float)->void:
 
 func _notification(what:int)->void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not trail and not capturing:
+		_release_controls()
+		if not OS.has_feature("web") and is_node_ready() and not paused:_pause()
 
 func _finish()->void:
 	if closing:return
@@ -324,6 +318,7 @@ func _finish()->void:
 	get_tree().quit()
 
 func _begin(auto:bool)->void:
+	if map_open:_toggle_map()
 	waiting=false
 	paused=false
 	carry=0.
@@ -334,8 +329,7 @@ func _begin(auto:bool)->void:
 	race.difficulty=difficulty
 	race.pilots.driver=driver
 	_silence_pad()
-	prev_use=false
-	prev_burst=false
+	_release_controls()
 	_time_of_day()
 	race.automatic=auto
 	race.alternate=night
@@ -358,33 +352,97 @@ func _select_park()->void:
 	music.stop()
 	get_tree().change_scene_to_file("res://menu.tscn")
 
-func _unhandled_input(event:InputEvent)->void:
-	if not event is InputEventJoypadButton or not event.pressed or capturing or closing:return
-	if event.button_index==JOY_BUTTON_BACK:
-		_select_park()
+func _release_controls()->void:
+	controls.release()
+	mouse_look=false
+	orbit.drag_lock=false
+	_silence_pad()
+
+func _center_camera()->void:
+	controls.reset_look()
+	mouse_look=false
+	orbit.reset(.0,true,false)
+
+func _toggle_map()->void:
+	if waiting or paused or race.completed>=race.LAPS:return
+	_release_controls()
+	map_open=not map_open
+	if map_open:
+		hud_before_map=hud.visible
+		hud.visible=true
+	else:hud.visible=hud_before_map
+	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=map_open
+	hud.queue_redraw()
+
+func _pause()->void:
+	if waiting or race.completed>=race.LAPS:return
+	if map_open:_toggle_map()
+	_release_controls()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.parkMenu()",true)
 		return
+	paused=not paused
+	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=paused
+
+func _unhandled_input(event:InputEvent)->void:
+	if capturing or closing:return
+	var button:=controls.observe(event)
+	var finished:=race.completed>=race.LAPS
+	if map_open:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:_toggle_map()
+		if event is InputEventJoypadButton and event.pressed:
+			if button in [JOY_BUTTON_BACK,JOY_BUTTON_B]:_toggle_map()
+			elif button==JOY_BUTTON_START:_pause()
+		return
+	if event is InputEventMouse and not waiting and not paused and not finished:
+		if event is InputEventMouseButton:
+			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and hud.hit_map(event.position):
+				_toggle_map()
+				return
+			if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+				mouse_look=event.pressed
+				mouse_at=event.position
+			if event.pressed and event.button_index==MOUSE_BUTTON_MIDDLE:_center_camera()
+		elif event is InputEventMouseMotion and mouse_look:
+			var delta:Vector2=(event.position-mouse_at)*.0033*1280./maxf(1.,get_viewport().get_visible_rect().size.x)
+			mouse_at=event.position
+			orbit.input(delta.x,-delta.y,.0)
+			touring=false
+		return
+	if not event is InputEventJoypadButton or not event.pressed:return
 	var proxy:=InputEventKey.new()
 	proxy.pressed=true
-	match event.button_index:
-		JOY_BUTTON_START:proxy.keycode=KEY_P if not waiting else KEY_ENTER
-		JOY_BUTTON_Y:proxy.keycode=KEY_TAB
-		JOY_BUTTON_A:proxy.keycode=KEY_P if paused else KEY_ENTER
-		JOY_BUTTON_X:
-			if paused or waiting or race.completed>=3:proxy.keycode=KEY_I
-			else:return
-		JOY_BUTTON_LEFT_STICK:
-			if paused:proxy.keycode=KEY_U
-			else:return
-		JOY_BUTTON_RIGHT_STICK:
-			if paused:proxy.keycode=KEY_R
-			else:return
-		_:return
-	_unhandled_key_input(proxy)
+	if waiting or paused or finished:
+		match button:
+			JOY_BUTTON_A,JOY_BUTTON_START:proxy.keycode=KEY_P if paused else KEY_ENTER
+			JOY_BUTTON_B:proxy.keycode=KEY_B
+			JOY_BUTTON_X:proxy.keycode=KEY_I
+			JOY_BUTTON_Y:proxy.keycode=KEY_F2 if paused else KEY_G
+			JOY_BUTTON_LEFT_STICK:proxy.keycode=KEY_U
+			_:return
+	else:
+		match button:
+			JOY_BUTTON_START:proxy.keycode=KEY_ESCAPE
+			JOY_BUTTON_BACK:proxy.keycode=KEY_M
+			JOY_BUTTON_RIGHT_STICK:proxy.keycode=KEY_R
+			JOY_BUTTON_DPAD_UP:proxy.keycode=KEY_Z
+			JOY_BUTTON_DPAD_DOWN:proxy.keycode=KEY_G
+			JOY_BUTTON_Y:controls.queue(Controls.FAST)
+			JOY_BUTTON_LEFT_SHOULDER:controls.queue(Controls.ACTION)
+			JOY_BUTTON_RIGHT_SHOULDER:controls.queue(Controls.SLIDE)
+			_:return
+	if proxy.keycode!=KEY_NONE:_unhandled_key_input(proxy)
 
 func _unhandled_key_input(event:InputEvent)->void:
 	if capturing or closing or not event.is_pressed() or event.is_echo():return
+	if map_open:
+		if event.keycode in [KEY_M,KEY_ESCAPE,KEY_B]:_toggle_map()
+		elif event.keycode==KEY_P:_pause()
+		return
 	match event.keycode:
-		KEY_ESCAPE:_finish()
+		KEY_ESCAPE:
+			if waiting or race.completed>=race.LAPS:_select_park()
+			else:_pause()
 		KEY_B:
 			if waiting or paused or race.completed>=3:
 				_select_park()
@@ -406,24 +464,28 @@ func _unhandled_key_input(event:InputEvent)->void:
 			_silence_pad()
 		KEY_H:hud.visible=not hud.visible
 		KEY_C:touring=not touring
-		KEY_V:cam_low=not cam_low
-		KEY_M:
+		KEY_Z:cam_low=not cam_low
+		KEY_M:_toggle_map()
+		KEY_K:
 			silent=not silent
 			AudioServer.set_bus_mute(0,silent)
-		KEY_TAB:
+		KEY_G:
 			if waiting or race.completed>=3:_begin(true)
 			else:
 				race.automatic=not race.automatic
 				_silence_pad()
-		KEY_R:_begin(race.automatic)
-		KEY_ENTER,KEY_W,KEY_UP:
+		KEY_R:_center_camera()
+		KEY_F2:_begin(race.automatic)
+		KEY_E:
+			if not paused:controls.queue(Controls.ACTION)
+		KEY_SHIFT:
+			if not paused:controls.queue(Controls.FAST)
+		KEY_SPACE:
+			if not paused:controls.queue(Controls.SLIDE)
+		KEY_ENTER,KEY_W:
 			if waiting or race.completed>=3:_begin(false)
-		KEY_P:
-			if waiting or race.completed>=3:return
-			paused=not paused
-			_silence_pad()
-			for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=paused
-	_move()
+		KEY_P:_pause()
+	if not closing and (paused or waiting or event.keycode in [KEY_I,KEY_F,KEY_N]):_move()
 
 func _light(ray:Vector3,tint:Color,energy:float) -> DirectionalLight3D:
 	var light:=DirectionalLight3D.new()
@@ -635,6 +697,7 @@ func _time_of_day()->void:
 
 
 func _reset_carriers()->void:
+	orbit.reset(.0,true)
 	dust.reset()
 	rescue_fx.reset()
 	ruts.reset()
@@ -693,6 +756,32 @@ func _motion_tick()->void:
 	dust.tick(race.time,field)
 	ruts.tick(race,field,night)
 
+func _race_look(eye:Vector3,target:Vector3,forward:Vector3)->Vector3:
+	# Rotate the chase boom about the kart, never the route or the racer.
+	# Blend the turn anticipation out as the view swings to the side.
+	var rear:=controls.rear
+	var angle:=PI if rear else orbit.yaw
+	var tilt:=.0 if rear else orbit.pitch-orbit.neutral
+	var weight:=1. if rear else smoothstep(.0,1.15,absf(angle)+absf(tilt))
+	if weight<.00001:return target
+	var pivot:=target.lerp(eye+Vector3.UP*(1.18+race.hop_height[0]*.45),weight)
+	var offset:=camera.position-target
+	var axis:=Vector3(forward.x,.0,forward.z).normalized()
+	var radius:=lerpf(offset.length(),4.58,weight)
+	var bearing:=offset.slide(Vector3.UP).normalized().slerp(-axis,weight).rotated(Vector3.UP,-angle)
+	var base:=lerpf(atan2(offset.y,offset.slide(Vector3.UP).length()),.185,weight)
+	var incline:=clampf(base-tilt,-.085,1.28)
+	var position_3d:=pivot+(bearing*cos(incline)+Vector3.UP*sin(incline))*radius
+	# Shorten the sideways arm before it enters a fence on the inside
+	# of a corner. Let the driver see over the rail at the road edge.
+	var outside:=absf(race.lane[0]+(position_3d-eye).dot(axis.cross(Vector3.UP)))
+	var clearance:=smoothstep(3.9,6.3,outside)*weight
+	position_3d=position_3d.lerp(pivot+(position_3d-pivot)*.78,clearance)
+	position_3d.y=maxf(position_3d.y,eye.y+1.04+clearance*1.34)
+	camera.position=position_3d
+	camera.fov=lerpf(camera.fov,57.,weight)
+	return pivot
+
 func _move()->void:
 	var d:=race.meters[0]
 	var t:=race.time
@@ -748,6 +837,7 @@ func _move()->void:
 		target.y+=drop*.57
 		camera.position.y+=drop*.55
 	camera.fov+=2.7*smoothstep(18.,45.,race.speed[0])-.81*cam_dive
+	if is_zero_approx(tow) and not capturing:target=_race_look(eye,target,aim)
 	camera.look_at(target,up)
 	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
 	var count:=0

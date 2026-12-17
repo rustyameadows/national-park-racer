@@ -82,6 +82,12 @@ func _drive(dt:float,r:Rover)->void:
 		elif rough:sand=.072+.059*rate+.03*r.skid
 		else:road=.049+.063*rate
 		slip=(r.skid+.23*r.brake)*rate*.071
+		if r.hop_height>.01:
+			road=.0
+			sand=.0
+			splash=.0
+			snow=.0
+			slip=.0
 		if r.hit>.24 and _last_hit!=r.last_hit:
 			_last_hit=r.last_hit
 			_knock.volume_db=linear_to_db(r.hit*.22)

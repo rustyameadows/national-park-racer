@@ -10,6 +10,9 @@ const RUST:=Color("ad401f")
 const BLACK:=preload("res://Lato-Black.ttf")
 const SLANT:=preload("res://Lato-HeavyItalic.ttf")
 const PAGE:=Vector2(1280,720)
+const RESUME:=Rect2(356,471,176,52)
+const PHOTO:=Rect2(542,471,176,52)
+const EXIT:=Rect2(728,471,193,52)
 const MAP:=Rect2(808,26,124,46)
 const SNAP:=Rect2(942,26,177,46)
 const BACK:=Rect2(1129,26,122,46)
@@ -273,6 +276,11 @@ func _which(p:Vector2)->int:
 	return near
 
 func hit(p:Vector2)->int:
+	if v.paused:
+		if RESUME.has_point(p):return KEY_ENTER
+		if PHOTO.has_point(p) and not v.mode_map:return KEY_O
+		if EXIT.has_point(p):return KEY_B
+		return KEY_NONE
 	var radio_key:=dispatch.hit(p)
 	if radio_key:return radio_key
 	if v.mode_map:
@@ -290,7 +298,7 @@ func hit(p:Vector2)->int:
 		if index>=0:return KEY_1+index
 		return 0
 	if MAP.has_point(p):return KEY_M
-	if SNAP.has_point(p):return KEY_P
+	if SNAP.has_point(p):return KEY_O
 	if BACK.has_point(p):return KEY_ESCAPE
 	if v.roaming:
 		if MINI.has_point(p):return KEY_M
@@ -339,12 +347,38 @@ func button(b:Rect2,name_:String,key:String,primary:=false)->void:
 	words(key,b.position.x+12+w*.5,c.y+5,13,CREAM,false,1)
 	words(name_,c.x+7+w*.5,c.y+7,19,color,true,1,b.size.x-w-34)
 
+func _pause_panel()->void:
+	var pad:bool=v.pad_ui
+	draw_rect(Rect2(-origin/z,size/z),Color("03191f88"))
+	box(Rect2(316,155,648,410),NIGHT,24)
+	words(v.park.park.to_upper(),358,205,17,GOLD)
+	words("Explore paused",356,252,39,CREAM,true)
+	var help:=[
+		"A / RT    Gas        B / LT    Brake & reverse        RB    Drift",
+		"Left stick    Steer        Right stick    Look        R3    Center",
+		"X    Look back        Y    Faster        ↑    View        ↓    Guide",
+		"View    Map        LB    Lost & Found        Hold LB    Fly"
+	] if pad else [
+		"W    Gas        S    Brake & reverse        A / D    Steer        Space    Drift",
+		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
+		"V    Walk or drive        Shift    Faster        G    Guide        Tab    Fly",
+		"M    Map        L    Lost & Found        N    Light        F    Weather"
+	]
+	for i in help.size():words(help[i],358,301+i*29,18,CREAM,false,0,550.)
+	words("← / →    Light & weather        ↑ / ↓    Zoom" if pad else "Wheel or + / −    Zoom",358,435,17,SEA)
+	button(RESUME,"Resume","A" if pad else "Enter",true)
+	if not v.mode_map:button(PHOTO,"Postcard","X" if pad else "O")
+	button(EXIT,"Leave park","B")
+
 func _draw()->void:
 	if not v or size.x<=0.:return
 	z=minf(size.x/PAGE.x,size.y/PAGE.y)
 	origin=(size-PAGE*z)*.5
 	draw_set_transform(origin,0.,Vector2.ONE*z)
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hit(pointer) or (v.mode_map and ATLAS.has_point(pointer)) else Input.CURSOR_ARROW)
+	if v.paused:
+		_pause_panel()
+		return
 	if v.mode_map:
 		_map()
 		return
@@ -365,9 +399,9 @@ func _draw()->void:
 		if label.is_empty():label=v.rover.street
 		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
 	words(place,450,56,20,CREAM,true,2,225.)
-	button(MAP,"Map","Start" if pad else "M")
-	button(SNAP,"Postcard","X" if pad else "P")
-	button(BACK,"Back" if v.survey else "Desk","B" if pad else "Esc")
+	button(MAP,"Map","View" if pad else "M")
+	button(SNAP,"Postcard",("Start · X" if v.roaming and not v.survey else "X") if pad else "O")
+	button(BACK,"Back" if v.survey else "Pause",("B" if v.survey else "Start") if pad else "Esc")
 	if v.survey:
 		_from_above(pad)
 		return
@@ -397,13 +431,14 @@ func _draw()->void:
 		var d:float=fposmod(v.stops[i].s-v.position_m,v.trail.length)
 		var ahead:="Next   /   %s    ·    %d m"%[v.stops[i].title,roundi(d)]
 		if v.complete:ahead="Pick a favorite view from the map."
-		elif v.nearest()>=0 and not v.running:ahead="%s   /   %s to look"%[v.stops[v.nearest()].title,"A" if pad else "Enter"]
+		elif v.nearest()>=0 and not v.running and not pad:ahead="%s   /   %s to look"%[v.stops[v.nearest()].title,"Enter"]
 		words(ahead,438,642,17,GOLD,false,0,402.)
-		words("Left stick to move    /    Right stick to look    /    ↑ ↓ zoom" if pad else "W S  Move     /     Shift  Faster     /     Drag to look     /     Scroll to zoom",240,673,16,SEA,false,0,596.)
+		words("A    Take over     /     Right stick    Look     /     ↓    Guide" if pad else "W S  Move     /     Shift  Faster     /     Drag to look     /     Scroll to zoom",240,673,16,SEA,false,0,596.)
 	var action:="Pause" if v.running else "Take over" if v.selected>=0 else "Guide me"
-	if v.selected<0 and not v.running and v.nearest()>=0:action="Look"
+	if v.selected<0 and not v.running and v.nearest()>=0 and not pad:action="Look"
 	if v.complete:action="Go again"
-	button(ACTION,action,("Y" if pad else "Space") if v.running else ("A" if pad else "Enter"),true)
+	var shortcut:="A" if v.selected>=0 and not v.running else "↓"
+	button(ACTION,action,shortcut if pad else ("Space" if v.running else "Enter"),true)
 	for side in [-1,1]:
 		var b:=PREV if side<0 else NEXT
 		box(b,FIR if b.has_point(pointer) else NIGHT)
@@ -412,7 +447,7 @@ func _draw()->void:
 	draw_string_hint("LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
 	if v.time_left>0.:draw_string_hint(v.notice,Vector2(640,114),884.)
 	elif v.selected>=0:
-		draw_string_hint("Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
+		draw_string_hint("A    Take over    /    ↓    Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
 
 func draw_string_hint(s:String,p:Vector2,w:=265.)->void:
 	box(Rect2(p-Vector2(w*.5,17),Vector2(w,34)),NIGHT,17)
@@ -559,9 +594,9 @@ func _free(pad:bool)->void:
 	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
 	box(Rect2(28,495,151,36),NIGHT,11)
 	words(trail,103,519,16,CREAM,true,1)
-	button(SKY,"Free cam","Hold X" if pad else "Tab")
+	button(SKY,"Free cam","Hold LB" if pad else "Tab")
 	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
-	button(AUTO,"Guide","Y" if pad else "G")
+	button(AUTO,"Guide","↓" if pad else "G")
 	var line:="On foot"
 	if v.has_kart:
 		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
@@ -589,18 +624,18 @@ func _free(pad:bool)->void:
 		# A visitor reading the card often parks at the counter. Give a
 		# useful exit cue without calling this successful arrival a crash.
 		if v.rover.blocked_for>.04 and v.has_kart and dispatch.f.elapsed>1.2:
-			var back_key:="Back" if dispatch.touch() else "LT" if pad else "S"
+			var back_key:="Brake" if dispatch.touch() else "B" if pad else "S"
 			draw_string_hint("Hold %s to back away from the window"%back_key,Vector2(640,107),404.)
 	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
 		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
 	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
 		draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
 	elif near>=0:
-		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,"A" if pad else "Enter"],Vector2(640,107),436.)
+		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,("View → A" if v.has_kart else "↑") if pad else "Enter"],Vector2(640,107),436.)
 	elif v.clock<9. and v.rover.distance<27.:
 		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
-		if pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
+		if pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 		draw_string_hint(help_line,Vector2(640,107),645.)
 
 func _map()->void:
@@ -662,7 +697,7 @@ func _map()->void:
 	if v.time_left>0.:info=v.notice
 	words(info,688,499,18,GOLD,false,0,534.)
 	button(CAMP,"Guide","Y" if pad else "G")
-	button(HOME,"Loop","R3" if pad else "T")
+	button(HOME,"Loop","←" if pad else "T")
 	if v.previous.is_empty():
 		box(PREVIOUS,Color("193d40"),11)
 		words("Previous spot",1001,547,17,Color("83a6a3"),true,1)
@@ -672,12 +707,12 @@ func _map()->void:
 		"Right-click a name or open ground to travel. Click the loop to join.",
 		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
 		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
-		"Shift   Faster       Space   Brake       N   Night       F   Weather       P   Photo"
+		"Shift   Faster       Space   Drift       N   Night       F   Weather       O   Photo"
 	])
 	if pad:instructions=PackedStringArray([
-		"L   Move cursor     A   Place pin or visit     RT   Travel     D-pad   Zoom",
-		"RT   Drive     LT   Reverse     L   Steer     R   Look     A   Brake",
-		"L3   Walk or drive    R3   Recenter    Hold R3   Camera    X   Photo    Y   Guide",
-		"D-pad left or right   Night or weather     Start   Map     B   Desk"
+		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
+		"A / RT   Gas      B / LT   Brake & reverse      RB   Drift      Y   Faster",
+		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
+		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
 	])
 	for j in instructions.size():words(instructions[j],687,599.+j*24.,16,CREAM if j<2 else SEA,false,0,543.)

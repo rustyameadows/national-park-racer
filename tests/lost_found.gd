@@ -149,7 +149,7 @@ func visit_modes()->void:
 	var start:=v.here()
 	var personal:=f.position_list[2]+Vector2(3.,3.)
 	v.pin=personal
-	button(JOY_BUTTON_START)
+	button(JOY_BUTTON_BACK)
 	check(v.mode_map and not v.ui.dispatch.opened,"ordinary map retained")
 	button(JOY_BUTTON_DPAD_RIGHT)
 	check(v.mode_map and v.ui.dispatch.opened and v.ui.pins.size()==4,"pad opens returns")
@@ -223,7 +223,7 @@ func other_finds()->void:
 	drive_until(4,false,30,true)
 	key(KEY_V)
 	check(not v.has_kart and f.bag==4,"walk with the same bag")
-	button(JOY_BUTTON_START)
+	button(JOY_BUTTON_BACK)
 	button(JOY_BUTTON_DPAD_RIGHT)
 	check(v.ui.dispatch.selected==Finds.DESK,"default to the window when carrying")
 	button(JOY_BUTTON_LEFT_SHOULDER)

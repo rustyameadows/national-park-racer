@@ -4,6 +4,7 @@ extends RefCounted
 const Ground=preload("ground.gd")
 const Act=preload("res://racer_acting.gd")
 const H:=1./120.
+const Race=preload("res://race.gd")
 const CAR_SCALE:=.62
 const UP:=Vector3.UP
 var ground:Ground
@@ -30,6 +31,11 @@ var residual:=.0
 var pitch:=.0
 var bank:=.0
 var suspension:=.0
+var hop_height:=.0
+var rise_speed:=.0
+var last_jump:=-3.
+var shoulder_held:=false
+var landing:=.0
 var wheels:=PackedFloat32Array([0.,0.,0.,0.])
 var contacts:=PackedVector3Array()
 var stance:=Basis.IDENTITY
@@ -62,9 +68,15 @@ func halt()->void:
 	previous_speed=.0
 	hit=.0
 	residual=.0
+	next_sample=.0
 	pitch=.0
 	bank=.0
 	suspension=.0
+	hop_height=.0
+	rise_speed=.0
+	shoulder_held=false
+	last_jump=-3.
+	landing=.0
 	blocking=""
 	blocked_for=.0
 	emote=-1
@@ -123,7 +135,26 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		# keep their full range. Steering unwinds faster than it winds up.
 		steer=move_toward(steer,input.x,H*(6.4 if absf(input.x)<absf(steer) else 4.6))
 		var reverse:=move*pace<-.13
-		var stop:=handbrake or reverse
+		# Keep driving through a powered drift. Releasing the gas with
+		# the shoulder held plants the brake for a precise stop.
+		var sliding:=handbrake and move>.05
+		# Same tap and hold timing as a race. The vertical arc is in
+		# miniature units. Terrain, water and obstacle checks stay live.
+		if handbrake and not shoulder_held and pace>Race.HOP_SPEED and time-last_jump>Race.HOP_COOLDOWN and surface!=4:
+			rise_speed=Race.HOP_IMPULSE
+			last_jump=time
+			emote=Act.AIR
+		shoulder_held=handbrake
+		landing=move_toward(landing,.0,H*6.)
+		if rise_speed!=.0 or hop_height>.0:
+			hop_height+=H*(rise_speed-Race.GRAVITY*H*.5)
+			rise_speed-=H*Race.GRAVITY
+			if hop_height<=.0:
+				hop_height=.0
+				rise_speed=.0
+				landing=1.
+				emote=Act.LAND
+		var stop:=(handbrake and not sliding) or reverse
 		brake=move_toward(brake,1. if stop else .0,H*7.)
 		var grip:float=1.-wet*.18
 		if surface==0:grip*=.85
@@ -142,7 +173,12 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		if future<gap and gap<14.:
 			desire*=lerpf(.16,1.,smoothstep(.45,12.,gap))
 		var k:=9.6 if fast else 7.5
-		if handbrake:
+		if hop_height>.0:
+			k=.0
+		elif sliding:
+			desire*=.84
+			k=6.
+		elif handbrake:
 			k=18.8
 			desire=0.
 		elif reverse:k=13.5
@@ -159,12 +195,19 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		# turns the nose away. Releasing the throttle still parks the kart.
 		if blocked_for>.0 and absf(pace)<1.5 and absf(move)>.18 and not handbrake:
 			yaw_rate=steer*signf(move)*maxf(absf(pace)*rack,absf(move)*1.26)
-		if handbrake:yaw_rate*=1.23
+		if hop_height>.0:yaw_rate*=.33
+		elif handbrake:yaw_rate*=1.23
 		heading=wrapf(heading+yaw_rate*H,-PI,PI)
 		direction=forward(heading)
 		right=Vector2(-direction.y,direction.x)
 		side_motion-=yaw_rate*H*pace
-		side_motion*=exp(-H*grip*(3.6 if handbrake else 13.8))
+		if hop_height<=.0:
+			# Lateral grip comes back as a slide slows. Holding the brake
+			# with no gas should settle the kart even on a cambered bend.
+			var lateral_grip:=13.8
+			if handbrake:
+				lateral_grip=lerpf(10.5,3.6,smoothstep(.0,2.4,absf(pace))) if stop else 3.6
+			side_motion*=exp(-H*grip*lateral_grip)
 		# Let a slide run at speed, then park on uneven ground. In the
 		# Hoh a small sideways skid can otherwise persist at a dead stop.
 		if handbrake and absf(pace)<.035 and absf(side_motion)<.23:side_motion=.0
@@ -174,7 +217,7 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		if time-last_wake>.53 and absf(speed)<.45 and move>.6:
 			emote=Act.LAUNCH
 			last_wake=time+2.
-		elif slip>.49 and time-last_turn>5. and absf(pace)>5.:
+		elif hop_height==.0 and landing<.4 and slip>.49 and time-last_turn>5. and absf(pace)>5.:
 			emote=Act.DRIFT
 			last_turn=time
 		elif stop and absf(pace)>6. and time-last_slow>2.2:
@@ -312,17 +355,18 @@ func ride(car:Node3D,dt:float,clock:float)->void:
 	var blend:=1.-exp(-dt*22.) if dt>.0 else 1.
 	stance=stance.slerp(wanted,blend).orthonormalized()
 	floor_y=avg
+	var air:=clampf(hop_height/.27,.0,1.)
 	for j in 4:
 		var hub:Vector3=car._rest[j]
 		var local:=stance*Vector3(hub.x,.0,hub.z)*u
 		var p:=pos+flat(local)
 		var h:=ground.height(p)
 		contacts[j]=vector(p,h)
-		wheels[j]=clampf((h-floor_y-local.y)/(u*maxf(.48,stance.y.y)),-.188,.188)
-	car.transform=Transform3D(stance.scaled(Vector3.ONE*CAR_SCALE),vector(pos,floor_y+.004)*ground.scale_m)
+		wheels[j]=clampf((h-floor_y-local.y)/(u*maxf(.48,stance.y.y)),-.188,.188)-.038*air
+	car.transform=Transform3D(stance.scaled(Vector3.ONE*CAR_SCALE),vector(pos,floor_y+.004+hop_height*u)*ground.scale_m)
 	if emote>=0:
 		car.acting.cue(emote,clock,bump_side if emote==Act.BUMP else -signf(steer))
 		emote=-1
 	var bob:=clampf((wheels[0]+wheels[3]-wheels[1]-wheels[2])*.056,-.034,.034)
 	suspension=lerpf(suspension,bob,blend)
-	car.ride(clock,odometer/u,steer,suspension,bank,pitch,.0,hit,brake,speed/u,dusty,wheels,PackedFloat32Array())
+	car.ride(clock,odometer/u,steer,suspension+.048*landing,bank,pitch,air,hit,brake,speed/u,dusty,wheels,PackedFloat32Array())

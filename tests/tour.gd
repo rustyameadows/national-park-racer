@@ -15,6 +15,12 @@ func key(k:Key)->void:
 	e.pressed=true
 	current_scene._unhandled_key_input(e)
 
+func button(b:JoyButton)->void:
+	var e:=InputEventJoypadButton.new()
+	e.button_index=b
+	e.pressed=true
+	current_scene._unhandled_input(e)
+
 func _run()->void:
 	change_scene_to_file("res://menu.tscn")
 	await scene_changed
@@ -79,7 +85,31 @@ func _run()->void:
 	race=current_scene
 	check(race.code=="YOSE" and not race.race.automatic and not race.race.items.enabled,"manual drive")
 	check(not race.waiting,"manual race starts")
-	key(KEY_R)
+	var before=race.race
+	var t:float=before.time
+	button(JOY_BUTTON_BACK)
+	race._process(.08)
+	check(race.map_open and before.time==t,"View opens map and holds the race clock")
+	button(JOY_BUTTON_RIGHT_STICK)
+	check(race.map_open and race.race==before,"R3 cannot restart from map")
+	button(JOY_BUTTON_B)
+	check(not race.map_open,"return from race map")
+	button(JOY_BUTTON_START)
+	check(race.paused,"Start pauses Race")
+	button(JOY_BUTTON_RIGHT_STICK)
+	check(race.race==before and race.paused,"R3 cannot restart from pause")
+	button(JOY_BUTTON_START)
+	check(not race.paused,"Start resumes Race")
+	race.orbit.input(1.2,.1,.0)
+	button(JOY_BUTTON_RIGHT_STICK)
+	check(race.race==before and not race.orbit.manual,"R3 recenters without restarting")
+	button(JOY_BUTTON_DPAD_UP)
+	check(race.cam_low,"toggle chase height")
+	button(JOY_BUTTON_DPAD_DOWN)
+	check(race.race.automatic,"enable auto drive")
+	button(JOY_BUTTON_DPAD_DOWN)
+	check(not race.race.automatic,"manual driving")
+	key(KEY_F2)
 	check(race.race.difficulty==2 and race.race.pilots.driver==1,"restart retains difficulty and pilot style")
 	key(KEY_P)
 	key(KEY_I)

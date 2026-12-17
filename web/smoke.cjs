@@ -49,6 +49,12 @@ if(mobile){
   await touch('touchEnd');
  };
  const rear=await view('rear');
+ const rearButton=await p.locator('[data-key=X]').boundingBox();
+ await touch('touchStart',{x:rearButton.x+rearButton.width/2,y:rearButton.y+rearButton.height/2,id:0});
+ await p.waitForTimeout(450);
+ assert.ok(delta(rear,await view('rear-glance'))>6,'Touch look back did not change the view');
+ await touch('touchEnd');await p.waitForTimeout(800);
+ assert.ok(delta(rear,await view('release'))<4,'Touch look back stuck on release');
  await drag();await p.waitForTimeout(570);
  const orbit=await view('orbit');await p.waitForTimeout(870);
  const hold=await view('hold');
@@ -66,6 +72,10 @@ if(mobile){
  await p.waitForTimeout(680);await screenshot('map');await p.touchscreen.tap(701,36);await p.waitForTimeout(810);assert.equal((await state())[0],'drive','Back from map by touch');
  await click('pause');await screenshot('menu');await click('return');await p.waitForSelector('#desk:visible');
  await launch('YOSE','race');await p.waitForTimeout(1700);console.log('touch-race',await state());
+ await p.touchscreen.tap(711,345);await p.waitForTimeout(740);
+ assert.equal((await state())[0],'map','Race minimap should respond to touch');await screenshot('race-map');
+ await p.touchscreen.tap(406,207);await p.waitForTimeout(740);
+ assert.equal((await state())[0],'race','Tap to return to the race');
 }else if(process.argv[2]==='offline'){
  const saved=process.argv[3]||'JOTR';
  assert.ok(['JOTR','OLYM','YOSE'].includes(saved),'Choose JOTR, OLYM or YOSE');
@@ -78,7 +88,7 @@ if(mobile){
  await ctx.setOffline(true);await launch(saved,'drive');await p.keyboard.press('v');await p.waitForTimeout(750);assert.equal((await state())[0],'walk');assert.equal(downloads,0);
  await p.keyboard.press('Tab');await p.waitForTimeout(850);assert.equal((await state())[0],'air');await screenshot('air');
  await p.keyboard.press('Tab');await p.keyboard.press('m');await p.waitForTimeout(740);assert.equal((await state())[0],'map');await screenshot('map');
- await p.keyboard.press('m');await p.keyboard.press('Escape');await p.waitForSelector('#desk:visible');console.log('EXITED');
+ await p.keyboard.press('m');await p.keyboard.press('Escape');await p.locator('#return').click();await p.waitForSelector('#desk:visible');console.log('EXITED');
  await launch(saved,'guided');assert.equal(downloads,0);
  await launch(saved,'race');assert.equal(downloads,0);
  await launch(saved,'studio',()=>click('driver'));assert.equal(downloads,0);

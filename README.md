@@ -8,7 +8,7 @@ A single-player arcade racer with three-lap races and three free-roam Explore ar
 
 Use a current browser with WebGL 2 and hardware acceleration. The browser builds the drivers, karts and landscapes from the desktop game’s assets. **Full detail** is the default. Open **Trip settings** for higher resolution, an optional performance mode, weather, difficulty and **Save park** for offline play.
 
-Open **Driver** for all twelve racers and **Model Studio**. In Explore, drag or move the right stick to look around while parked or driving. Press R or click the right stick to recenter. Z or a long press on the right stick switches views. The [browser build guide](web/README.md) covers the rendering differences, control options, packaging and tests.
+Open **Driver** for all twelve racers and **Model Studio**. In the local build, open **Controls → Test controller** to check both sticks and buttons before playing. The [browser build guide](web/README.md) covers rendering, input, packaging and tests. The public site can lag behind the local controls described below.
 
 ## Get started on Linux
 
@@ -26,7 +26,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Drive / watch | Enter / Tab |
 | Explore a park | E or right trigger |
 
-**Model Studio** has eight inspection cameras. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, nose and rear badge. Try **7** for the eyes and eyelids or **8** to see the wheel shoulder. **V** or the controller’s top face button cycles hero, front, left, rear, rear three-quarter, right, top and chase angles on the same assembled model. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
+**Model Studio** has eight inspection cameras. Press **Z** at the desk, then use **1–6** for the whole racer, face, rear tire, empty cockpit, nose and rear badge. Try **7** for the eyes and eyelids or **8** to see the wheel shoulder. **V** or the controller’s Y button cycles hero, front, left, rear, rear three-quarter, right, top and chase angles on the same assembled model. Drag to orbit, right-drag to pan and scroll to zoom. Left and right change drivers. **R** resets the view, **H** toggles the controls and **Z** or **Escape** returns to the desk with that driver selected.
 
 In the studio, **E** and **Q** step forward and back through 24 race reactions. Press **Space** to replay, **V** to check the rear view or the left and right arrows to compare the same moment on another driver. On a controller use **A** for the next reaction and click the left stick to replay. **R** restores the portrait.
 
@@ -34,22 +34,36 @@ Racers watch their neighbors, react to a pass, brace under braking and celebrate
 
 The desk also accepts mouse input. Escape closes an open panel or exits from the main screen.
 
-| During a race | Keyboard | Gamepad |
+### Driving in Race and Explore
+
+Use the left stick to steer and the right stick to look around, even while parked. Neither stick operates the pedals. A parked camera holds its angle. Once you drive, let go of the right stick to ease back behind the kart. A click or long press on the right stick always recenters the view.
+
+| Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Accelerate / brake | W / S or up / down | RT or A / LT |
-| Steer | A / D or left / right | Left stick or D-pad |
-| Hop, hold with steering to drift | Space | RB |
-| Spend a Momentum charge | Shift | B |
-| Use held badge | E | X |
-| Give control to or take over from automatic driving | Tab | Y |
-| Pause / resume | P | Start |
-| Return to desk | B while paused or after finishing | Back |
-| Switch items during pause | I | X |
-| Toggle rumble | U | Press left stick during pause |
-| Restart / drive again after finishing | R / Enter | Press right stick during pause / A at finish |
-| Cycle conditions / toggle night | F / N | |
-| Lower camera / automatic scenic cuts | V / C | |
-| Mute / hide HUD / quit | M / H / Esc | |
+| Accelerate | W | A or RT |
+| Brake, then hold at rest to reverse | S | B or LT |
+| Steer | A / D | Left stick or D-pad left / right |
+| Hop at speed, hold with steering and gas to drift | Space | RB |
+| Look around | Drag or arrows | Right stick |
+| Center camera | R or middle click | R3 |
+| Look back momentarily | Hold X | Hold X |
+| Change view | Z | D-pad up |
+| Auto drive or guide | G | D-pad down |
+| Map | M | View / − |
+| Pause or resume | P or Esc | Start / + |
+| Race item or Explore radio | E | LB |
+| Spend a Momentum charge in Race or go faster in Explore | Shift | Y |
+
+Both pedals together brake without selecting reverse. In Explore, release the gas while holding the drift button for a quick stop. A full squeeze of RT also selects the faster Explore speed. On a Nintendo pad, use R and L for RB and LB, ZR and ZL for RT and LT. Press either stick straight down for its click. In the browser, **Controls → Test controller** lets you change the face button order and right stick axes when a pad reports a different layout.
+
+| Race extras | Keyboard | Controller |
+| --- | --- | --- |
+| Restart or drive again after finishing | F2 or Enter at finish | Pause then Y on desktop, Restart in browser pause menu, A at finish |
+| Toggle items / rumble on desktop | I while paused / U | X / L3 while paused |
+| Weather / night | F / N | Browser pause menu |
+| Scenic cuts during auto drive | C | |
+| Mute / hide HUD | K / H | |
+| Return to desk | B while paused or at finish | B from desktop pause or finish, Leave park in browser pause menu |
 
 ## Free roam and guided visits
 
@@ -63,43 +77,32 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 
 On free drives or walks, listen for two tones and read the ranger’s note. Try the glowing find just ahead of the starting point. Pass through its ring, then head for the red pennant and cross the ring by the return window. You can carry multiple finds and turn them in together. Each of the three parks has three items and three different souvenir patches.
 
-Press **L** or tap the radio to open the journal. **Show the way** points to the selected find without moving you. **Start nearby** places you a few metres away. Finish the approach on foot or by kart. The guided tour, postcards and free camera leave items alone. Earned patches appear on each park card at the travel desk. The game remembers your bag, shelf, patches and radio setting on this device. **Play again** keeps the patches. These are [fictional windows inspired by historic park buildings](geography/explore/lost-found.md).
+Tap **LB**, press **L** or tap the radio to open the journal. **Show the way** points to the selected find without moving you. **Start nearby** places you a few metres away. Finish the approach on foot or by kart. The guided tour, postcards and free camera leave items alone. Earned patches appear on each park card at the travel desk. The game remembers your bag, shelf, patches and radio setting on this device. **Play again** keeps the patches. These are [fictional windows inspired by historic park buildings](geography/explore/lost-found.md).
 
-### Controls
+### Explore extras
 
-| During Explore | Keyboard and mouse | Gamepad |
+| Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Drive, brake into reverse, steer | W, S, A / D | RT, LT, left stick |
-| Quick stop or slide | Space | Hold A while moving |
-| Walk relative to the camera | W A S D | Left stick |
-| Go faster | Shift | Squeeze RT fully |
-| Look around | Drag with either mouse button or use arrow keys | Right stick |
-| Hands-free mouse look | C, Esc releases | — |
-| Zoom in or out | Wheel or + / − | D-pad up / down |
-| Recenter | R or middle click | R3 |
-| Chase or driver’s view in the kart | Z | Hold R3 |
 | Step out or get back in | V | L3 |
-| Park and open the free camera | Tab | Hold X |
+| Walk relative to the camera | W A S D | Left stick |
+| Hands-free mouse look | C, Esc releases | |
+| Zoom in or out | Wheel or + / − | Pause menu, D-pad up / down on the map or in flight |
+| Park and open the free camera | Tab | Hold LB |
 | Fly, rise or descend | W A S D, E or Q | Left stick, RB or LB |
-| Look and zoom while flying | Drag or arrows, wheel | Right stick, D-pad up or down |
-| Pin the ground under the reticle | Space in free camera | Y in free camera |
-| Drive or walk at that spot | Enter in free camera | A in free camera |
-| Return to the parked position | Tab or Esc | B |
-| Map | M or click the minimap | Start |
-| Lost & Found | L or click the radio | Start, then D-pad right |
+| Pin a spot, land or return in free camera | Space, Enter or Tab | Y, A or B |
+| Lost & Found | L or click the radio | Tap LB or D-pad right on map |
 | Select a report in Lost & Found | Q / E or click a row | LB / RB |
 | Track / start nearby | Enter / I | A / X |
 | Toggle radio calls in the journal | K | Y |
-| Return to the nearest safe part of the loop | T | Start, R3 |
-| Return to the previous spot after a jump | U | Start, L3 |
-| Start or pause the guide | G | Y |
-| Jump to a lookout | 1–5, Q / E | LB / RB |
-| Look closer at a nearby stop, take over at a view | Enter | A while stopped |
-| Change light or simulated weather | N / F | D-pad left / right |
-| Postcard, hide or show the overlay | P, H | X for postcard |
-| Return to desk | Esc or B, Backspace from map | B from the ground, Back from the map |
+| Return to the nearest safe part of the loop | T | D-pad left on field map |
+| Return to the previous spot after a jump | U | L3 on field map |
+| Visit a lookout | 1–5 or Q / E on map then Enter | On map, LB / RB then A |
+| Take over from the guide | Move or press Enter at a view | Move or press A |
+| Light / weather | N / F | Pause menu |
+| Postcard / show or hide the overlay | O / H | Pause then X for a postcard, X directly in flight or on a guided visit |
+| Return to desk | B on the ground, Backspace from map | B from desktop pause, Leave park in browser pause menu |
 
-**Free camera** lets you scout beyond a blind turn or above the trees. Hold Shift or RT for a faster flight. Aim the center ring at the ground. A gold dot indicates a safe landing at the target or within 4.32 m. The distance displayed is from your parked position. Pin the point and go back to reach it yourself, or choose **Drive here** or **Walk here** to travel. A flight alone never overwrites your return point. Release movement controls after landing to set off again. P or a tap of X saves a local postcard, including aerial views.
+**Free camera** lets you scout beyond a blind turn or above the trees. Hold Shift or RT for a faster flight. Aim the center ring at the ground. A gold dot indicates a safe landing at the target or within 4.32 m. The distance displayed is from your parked position. Pin the point and go back to reach it yourself, or choose **Drive here** or **Walk here** to travel. A flight alone never overwrites your return point. Release movement controls after landing to set off again. Press O or tap X during flight for an aerial postcard.
 
 **Three drives to try.** Start in Joshua Tree and bear right immediately to take the approach out of Hidden Valley. The day-use roads lead to Park Boulevard. In Olympic, cross the timber bridge on the Hall of Mosses approach, or visit Spruce Nature Trail by the river. In Yosemite, follow Sentinel Drive onto the bridge, stop and look east across the Merced. Use the names on the map to start closer to any of these places.
 
@@ -107,7 +110,7 @@ Press **L** or tap the radio to open the journal. **Show the way** points to the
 
 **On the ground.** Dirt, gravel, asphalt, wood and shallow water feel different. The kart can gather more speed on the roads. Deep water, abrupt slopes and solid objects interrupt movement. Turn while applying throttle or back up to get clear. The kart needs flatter ground and more room than the walker. The display warns you near each map edge. You stay in control until you request the guide or use a jump.
 
-**Guided visits.** The guide follows the mapped loop and pauses at five views. Movement takes over at the current spot, including the side view in Maple Grove. A visited view stays marked for this game session. P saves a clean postcard locally. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
+**Guided visits.** The guide follows the mapped loop and pauses at five views. Movement takes over at the current spot, including the side view in Maple Grove. A visited view stays marked for this game session. O saves a clean postcard locally. On a default Linux setup, look in `~/.local/share/godot/app_userdata/PARKBOUND Relay/Postcards/`.
 
 | Park | Area in the demo | Guided loop | Lookouts |
 | --- | --- | --- | --- |
@@ -182,7 +185,9 @@ The source includes game assets, scripts, map data, a Linux export preset and te
 
 Run `godot --headless --script res://tests/lost_found.gd` after importing to check the ranger windows, reachable approaches, pickups, journal, saved progress, map controls and replay in all three parks. The test uses its own journal files. The three short sound cues can be rebuilt with `python3 geography/explore/radio.py` and NumPy.
 
-After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. Run `godot --headless --script res://tests/performance.gd` to exercise race triggers, cue timing, limb motion and expression changes on all twelve drivers. The other tests cover lighting, collisions, contact, branches, supplies and effects. Run `godot --headless --script res://tests/handling.gd` for pedal, grip, drift, finish and rejoin checks. The `pack.gd`, `beds.gd`, `verges.gd` and `pilots.gd` tests cover close passes, collisions, tire sounds, every shoulder site and rival decisions. Add `-- balance JOTR` after `res://tests/pilots.gd` for three-lap comparisons with scripted manual controls, or replace JOTR with another course code. These tests do not measure human driving satisfaction.
+Run `godot --headless --script res://tests/controls.gd` after import for stick isolation, braking, reversing and remapping. Run `godot --headless --script res://tests/free_roam.gd` for the three parks, including travel, camera control, hops and surface contact.
+
+Run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. Run `godot --headless --script res://tests/performance.gd` to exercise race triggers, cue timing, limb motion and expression changes on all twelve drivers. The other tests cover lighting, collisions, contact, branches, supplies and effects. Run `godot --headless --script res://tests/handling.gd` for pedal, grip, drift, finish and rejoin checks. The `pack.gd`, `beds.gd`, `verges.gd` and `pilots.gd` tests cover close passes, collisions, tire sounds, every shoulder site and rival decisions. Add `-- balance JOTR` after `res://tests/pilots.gd` for three-lap comparisons with scripted manual controls, or replace JOTR with another course code. These tests do not measure human driving satisfaction.
 
 For a full automated race run `./PARKBOUND --headless --fixed-fps 60 -- once park OLYM weather 1` with the packaged build. Replace OLYM with any course code in trip.gd. Append `level 0`, `level 1` or `level 2` for Friendly, Rally or Expert. For a single clean render use `godot --path . --resolution 1920x1080 -- park YOSE still 2123 clean`. Captures land in the Godot user-data folder under PARKBOUND Relay/frames.
 
