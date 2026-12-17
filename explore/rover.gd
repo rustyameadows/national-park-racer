@@ -165,6 +165,9 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		right=Vector2(-direction.y,direction.x)
 		side_motion-=yaw_rate*H*pace
 		side_motion*=exp(-H*grip*(3.6 if handbrake else 13.8))
+		# Let a slide run at speed, then park on uneven ground. In the
+		# Hoh a small sideways skid can otherwise persist at a dead stop.
+		if handbrake and absf(pace)<.035 and absf(side_motion)<.23:side_motion=.0
 		velocity=direction*pace+right*side_motion
 		slip=clampf(absf(side_motion)*.43,.0,1.)
 		skid=lerpf(skid,slip,1.-exp(-H*12.))

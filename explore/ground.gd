@@ -12,6 +12,10 @@ var bounds:Rect2
 var tiles:={}
 var solids:={}
 var num_solids:=0
+# The visit has one solid return building in terrain metres. Store the
+# transform and simple volumes only, never a reference to the scene.
+var shelter_from_world:=Transform3D.IDENTITY
+var shelter_bounds:Array[AABB]=[]
 var grid:float
 var paths:={}
 var anchors:=PackedVector2Array()
@@ -236,8 +240,33 @@ func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
 			return q
 	return Vector2.INF
 
+# Foliage fades when it gets between the kart and the lens. A wall,
+# porch post or overhang must always stop the camera, even on a hard-only
+# query. Test the whole segment to catch thin roofs between height samples.
+func _roof_clearance(eye:Vector3,dir:Vector3,distance:float)->float:
+	if shelter_bounds.is_empty():return distance
+	var origin:=shelter_from_world*eye
+	if origin.length_squared()>pow(distance+6.,2.):return distance
+	var end:=origin+shelter_from_world.basis*dir*distance
+	for box in shelter_bounds:
+		if box.has_point(origin):return .06
+		var hit:Variant=box.intersects_segment(origin,end)
+		if hit!=null:distance=minf(distance,maxf(.06,origin.distance_to(hit)-.082))
+	return distance
+
+# The detached aerial camera can descend and strafe. Ease it over the
+# flag and gable as it enters the roof footprint from any direction.
+func flight_floor(p:Vector2,low:float)->float:
+	var floor_y:=height(p)+low
+	if shelter_bounds.is_empty():return floor_y
+	var local:=shelter_from_world*Vector3(p.x,floor_y,p.y)
+	if absf(local.x)>6. or absf(local.z)>6.:return floor_y
+	var margin:=maxf(absf(local.x)-3.04,absf(local.z-.33)-2.48)
+	return floor_y+maxf(.0,4.65-local.y)*(1.-smoothstep(.0,2.48,margin))
+
 # Avoid sweeping through the ground when orbiting on the uphill side.
 func clear_arm(eye:Vector3,dir:Vector3,distance:float,obstacles:=true)->float:
+	distance=_roof_clearance(eye,dir,distance)
 	var d:=.15
 	while d<distance+.12:
 		var v:=eye+dir*minf(distance,d)

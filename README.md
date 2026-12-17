@@ -57,7 +57,15 @@ At the desk, press **E**, squeeze the right trigger or click **Explore**. Choose
 
 Use **Start at** to cycle locations with the chevrons, [ and ] or LB and RB. Free drive and On foot each offer the loop entrance and 19 alternate starts across the three parks. Try Park Boulevard, Hoh Road or Sentinel Bridge. Choose **M** or gamepad **X** on this screen to open the full map directly. Right-click open ground to start there, or place a pin and drive to it. Guided visits always start at the first view.
 
-The default is Free drive. Try steering away from the red line at Hidden Valley. Stop and drag the camera all the way around the kart, switch to the driver’s seat to look above the cliffs, then step out and walk. The miniature kart and walker move across the surveyed terrain independently of the guide. There’s no timer, race traffic or pick-up sequence.
+The default is Free drive. Try steering away from the red line at Hidden Valley. Stop and drag the camera all the way around the kart, switch to the driver’s seat to look above the cliffs, then step out and walk. The miniature kart and walker move across the surveyed terrain independently of the guide. There’s no timer, race traffic or required pickup order.
+
+### Lost & Found
+
+On free drives or walks, listen for two tones and read the ranger’s note. Try the glowing find just ahead of the starting point. Pass through its ring, then head for the red pennant and cross the ring by the return window. You can carry multiple finds and turn them in together. Each of the three parks has three items and three different souvenir patches.
+
+Press **L** or tap the radio to open the journal. **Show the way** points to the selected find without moving you. **Start nearby** places you a few metres away. Finish the approach on foot or by kart. The guided tour, postcards and free camera leave items alone. Earned patches appear on each park card at the travel desk. The game remembers your bag, shelf, patches and radio setting on this device. **Play again** keeps the patches. These are [fictional windows inspired by historic park buildings](geography/explore/lost-found.md).
+
+### Controls
 
 | During Explore | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
@@ -78,6 +86,10 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 | Drive or walk at that spot | Enter in free camera | A in free camera |
 | Return to the parked position | Tab or Esc | B |
 | Map | M or click the minimap | Start |
+| Lost & Found | L or click the radio | Start, then D-pad right |
+| Select a report in Lost & Found | Q / E or click a row | LB / RB |
+| Track / start nearby | Enter / I | A / X |
+| Toggle radio calls in the journal | K | Y |
 | Return to the nearest safe part of the loop | T | Start, R3 |
 | Return to the previous spot after a jump | U | Start, L3 |
 | Start or pause the guide | G | Y |
@@ -167,6 +179,8 @@ Each course starts from published trail geometry. These are fictional races on w
 ## Editing and verification
 
 The source includes game assets, scripts, map data, a Linux export preset and technical notes. Keep the `*.dat` export filter. For the park guides and federal imagery credits see references.md. Terrain preparation is documented in geography/README.md, geography/tour/README.md and bryce/README.md. Texture-prompts.md records the painted sky and cork sources. The soundtrack and driving effects are synthesized in score.py. The engine and typeface notices are Godot-Notices.txt and Lato-licence.txt.
+
+Run `godot --headless --script res://tests/lost_found.gd` after importing to check the ranger windows, reachable approaches, pickups, journal, saved progress, map controls and replay in all three parks. The test uses its own journal files. The three short sound cues can be rebuilt with `python3 geography/explore/radio.py` and NumPy.
 
 After importing the source, run `godot --headless --script res://tests/tour.gd` to exercise the menu, race and return flow. The same test covers the model studio. Run `godot --headless --script res://tests/performance.gd` to exercise race triggers, cue timing, limb motion and expression changes on all twelve drivers. The other tests cover lighting, collisions, contact, branches, supplies and effects. Run `godot --headless --script res://tests/handling.gd` for pedal, grip, drift, finish and rejoin checks. The `pack.gd`, `beds.gd`, `verges.gd` and `pilots.gd` tests cover close passes, collisions, tire sounds, every shoulder site and rival decisions. Add `-- balance JOTR` after `res://tests/pilots.gd` for three-lap comparisons with scripted manual controls, or replace JOTR with another course code. These tests do not measure human driving satisfaction.
 

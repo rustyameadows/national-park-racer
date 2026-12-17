@@ -143,7 +143,7 @@ func frame(r:Rover,dt:float)->void:
 		var look:=ray(yaw,angle)
 		var hard:=g.clear_arm(center,-look,chase,false)
 		if hard<1.29:
-			# Only actual terrain can demand an immediate lift.
+			# Terrain and solid structures can demand an immediate lift.
 			for theta:float in [-.65,-.9,-1.14,-1.36]:
 				if theta>=angle:continue
 				var trial:=g.clear_arm(center,-ray(yaw,theta),chase,false)

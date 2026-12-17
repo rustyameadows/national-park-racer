@@ -52,9 +52,11 @@ var scale_m:=1.
 var level:=1.
 var labels:={}
 var circuit:=PackedVector2Array()
+var dispatch:=preload("dispatch.gd").new()
 
 func build(visit:Node)->void:
 	v=visit
+	dispatch.setup(self)
 	relief=v.trail.ground.field.relief
 	bounds=v.trail.ground.bounds
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -81,8 +83,8 @@ func _center(point:Vector2)->void:
 	# Numbered medallions stay clickable when the five lookouts
 	# cluster around the player. The leader goes to the surveyed point.
 	var avoid:=PackedVector2Array([_map_point(v.here())])
-	for i in v.stops.size():
-		var spot:=_map_point(v.spot(i))
+	for i in (4 if dispatch.opened else v.stops.size()):
+		var spot:=_map_point(dispatch.f.position_list[i] if dispatch.opened else v.spot(i))
 		var at:=spot
 		if ATLAS.has_point(spot):
 			at=_spread(spot,avoid)
@@ -193,6 +195,9 @@ func zoom(at:Vector2,direction:float)->void:
 
 func _choose(p:Vector2,travel:bool)->void:
 	if not ATLAS.has_point(p):return
+	if dispatch.opened:
+		dispatch.select_at(p,travel)
+		return
 	var title:=_label(p)
 	var pos:Vector2=v.trail.ground.field.labels[title] if not title.is_empty() else world(p)
 	v.time_left=.0
@@ -246,6 +251,9 @@ func map_stick(dt:float,stick:Vector2)->void:
 	if next!=pointer:_center(area.get_center()+(next-pointer)/scale_m)
 
 func select_cursor(travel:=false)->void:
+	if dispatch.opened:
+		dispatch.select_at(pointer,travel)
+		return
 	if pad_target:
 		var number:=_which(pointer)
 		if number>=0 and not travel:v.show_stop(number)
@@ -265,15 +273,19 @@ func _which(p:Vector2)->int:
 	return near
 
 func hit(p:Vector2)->int:
+	var radio_key:=dispatch.hit(p)
+	if radio_key:return radio_key
 	if v.mode_map:
 		if CLOSE.has_point(p):return KEY_M
-		if CAMP.has_point(p):return KEY_G
-		if HOME.has_point(p):return KEY_T
-		if PREVIOUS.has_point(p) and not v.previous.is_empty():return KEY_U
-		if CLEAR.has_point(p):return KEY_X
+		if not dispatch.opened:
+			if CAMP.has_point(p):return KEY_G
+			if HOME.has_point(p):return KEY_T
+			if PREVIOUS.has_point(p) and not v.previous.is_empty():return KEY_U
+			if CLEAR.has_point(p):return KEY_X
 		if MORE.has_point(p):return KEY_EQUAL
 		if LESS.has_point(p):return KEY_MINUS
 		if RESET.has_point(p):return KEY_R
+		if dispatch.opened:return KEY_NONE
 		var index:=_which(p)
 		if index>=0:return KEY_1+index
 		return 0
@@ -361,6 +373,7 @@ func _draw()->void:
 		return
 	if v.roaming:
 		_free(pad)
+		dispatch.radio(pad)
 		return
 	if v.selected>=0:
 		var i:int=v.selected
@@ -459,7 +472,8 @@ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 	if line.size()>=2:
 		draw_multiline(line,Color("0d7779"),2.75 if big else 1.7,true)
 	if big:_draw_labels()
-	for i in v.stops.size():
+	if not big or dispatch.opened:dispatch.markers(panel,start,scale_px,big)
+	for i in (0 if big and dispatch.opened else v.stops.size()):
 		var spot:Vector2=start+v.spot(i)*scale_px
 		if (panel if big else panel.grow(-5.)).has_point(spot):
 			if big and spot.distance_to(pins[i])>3.:
@@ -568,9 +582,15 @@ func _free(pad:bool)->void:
 		_arrow(Vector2(x+24,48),angle,12.,GOLD)
 		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
 	if v.time_left>0.:
-		draw_string_hint(v.notice,Vector2(640,107),minf(840.,68.+v.notice.length()*9.6))
+		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))
 	elif v.edge_warning<23.:
 		draw_string_hint("Survey boundary   ·   %d m     /     %s   Return to loop"%[roundi(v.edge_warning),"Map" if pad else "T"],Vector2(640,107),439.)
+	elif dispatch.f.banner>.0 and dispatch.f.event==dispatch.f.RETURNED:
+		# A visitor reading the card often parks at the counter. Give a
+		# useful exit cue without calling this successful arrival a crash.
+		if v.rover.blocked_for>.04 and v.has_kart and dispatch.f.elapsed>1.2:
+			var back_key:="Back" if dispatch.touch() else "LT" if pad else "S"
+			draw_string_hint("Hold %s to back away from the window"%back_key,Vector2(640,107),404.)
 	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
 		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
 	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
@@ -610,7 +630,11 @@ func _map()->void:
 		var x:=45.+i*151.
 		draw_line(Vector2(x,legend_y-6),Vector2(x+26,legend_y-6),[Color("ec7852"),CREAM,Color("86806f"),Color("3cbdb3")][i],4.)
 		words(["Guided loop","Other paths","Roads","Your route"][i],x+37,legend_y,16,CREAM)
-	words(v.park.park.to_upper(),687,63,17,GOLD)
+	if dispatch.opened:
+		dispatch.journal(pad)
+		return
+	dispatch.tab(pad)
+	words(v.park.park.to_upper(),687,63,17,GOLD,false,0,180.)
 	words(v.park.trail,684,111,40,CREAM,true,0,503.)
 	button(CLOSE,"Back","B" if pad else "M")
 	var p:Vector2=v.here()

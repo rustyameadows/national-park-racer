@@ -39,6 +39,9 @@ const ORIGIN_RIGHT:=Rect2(725,479,66,66)
 const START_MAP:=Rect2(904,483,313,59)
 var _entry:=[0,0,0]
 var _trails:Array[Texture2D]=[]
+const FieldBook=preload("res://explore/field_book.gd")
+var _patch_art:=preload("res://explore/field_patches.gd").new()
+var _sewn:=[0,0,0]
 var _rt_held:=false
 const OVERVIEW:=Rect2(593,23,178,41)
 const LEFT:=Rect2(811,448,200,56)
@@ -242,6 +245,9 @@ func _activate(label:String)->void:
 		_exploring=not _exploring
 		_focus=maxi(0,VISITS.find(_park))
 		_hover=""
+		if _exploring:
+			_patch_art.u=self
+			for i in COVER.size():_sewn[i]=FieldBook.collection(FieldBook.read(COVER[i]))
 		if _trails.is_empty():
 			for place in COVER:_trails.append(_image("res://explore/"+place+".jpg"))
 	elif label in ["depart","start_map"]:
@@ -874,7 +880,7 @@ func _trail_guide()->void:
 	draw_rect(Rect2(_convert(Vector2.ZERO),size/_zoom()),Color("092732f9"))
 	_ink("Explore",62,79,57,PAPER,true)
 	_ink("Choose a park",287,78,24,MINT)
-	_ink("Roam a mapped area by kart, on foot or with the free camera. Follow park rules when visiting in person.",66,111,19,PAPER)
+	_ink("Drive or walk to play Lost & Found and earn patches. Follow park rules when visiting in person.",66,111,19,PAPER)
 	_box(Rect2(1081,42,134,48),PINE,24,AMBER if _hover=="walk" else MINT,1)
 	_ink("Back",1103,73,19,PAPER)
 	_cap("B" if _pad else "Esc",1181,66,41)
@@ -886,6 +892,11 @@ func _trail_guide()->void:
 		var x:=b.position.x
 		_box(b,AMBER if focus else PAPER,10,AMBER if focus or hot else MINT,3)
 		if _trails[i]:_photo(_trails[i],Rect2(x+8,139,351,196))
+		var dx:=.0
+		for j in 3:
+			if _sewn[i]&(1<<j):
+				_patch_art.patch(Vector2(x+39.+dx,303.),22.,COVER[i],j)
+				dx+=42.
 		_box(Rect2(x+20,151,145,29),INK,15)
 		_ink("%.2f km across"%(VisitorField.WIDTH[COVER[i]]*.001),x+92,172,16,PAPER,false,1)
 		_ink(stop.state.to_upper(),x+22,362,15,PINE)
@@ -920,8 +931,8 @@ func _trail_guide()->void:
 		_box(b,PAPER if selected else PINE,10,AMBER if hot else PAPER if selected else MINT,2)
 		_ink(["Free drive","On foot","Guided visit"][i],b.get_center().x,624,24,INK if selected else PAPER,true,1)
 	var tip:=[
-		"RT to drive, LT to reverse. Steer with the left stick. Hold X to fly." if _pad else "W S   Drive and reverse      A D   Steer      Drag to look      V   Walk      M   Map      Tab   Free camera",
-		"Move with the left stick, look with the right. L3 to drive. Hold X to fly." if _pad else "W A S D   Walk      Shift   Run      Drag to look      V   Drive      M   Map      Tab   Free camera",
+		"RT to drive, LT to reverse. Hold X to fly. Start then D-pad right for Lost & Found." if _pad else "W S   Drive and reverse      A D   Steer      Drag to look      V   Walk      M   Map      Tab   Free camera      L   Lost & Found",
+		"Left stick to walk. L3 to drive. Hold X to fly. Start then D-pad right for Lost & Found." if _pad else "W A S D   Walk      Shift   Run      Drag to look      V   Drive      M   Map      Tab   Free camera      L   Lost & Found",
 		"The guide pauses at five views. Move any time to take over."
 	]
 	_ink(tip[_travel],65,685,19,PAPER)

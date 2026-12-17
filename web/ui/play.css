@@ -32,6 +32,13 @@ h1{font:900 min(7.6vw,13vh)/1.02 Race,sans-serif;letter-spacing:-.049em;margin:.
 h1.long{font-size:min(5.5vw,9vh);max-width:52vw}
 .trail{gap:.42em;font-size:clamp(1.16rem,1.76vw,2.2rem)}
 .trail svg{color:var(--gold);width:1em}
+#ranger{display:inline-flex;align-items:center;gap:.46em;font-size:.84em;border-left:1px solid #fff5dc8c;padding-left:1em;margin-left:.6em;white-space:nowrap}
+#ranger svg{width:1.17em;height:1.17em}
+.souvenirs{display:flex;position:absolute;top:7%;left:5%;pointer-events:none;filter:drop-shadow(0 1px 3px #061e1f70)}
+.souvenirs i{width:clamp(18px,min(2.35vw,4.4vh),45px);aspect-ratio:1;background:url(art/patches.png) no-repeat;background-size:300% 300%}
+.souvenirs i+i{margin-left:-5%}
+@media(max-width:620px){.souvenirs i{width:4.65vw}#ranger{font-size:.76em;padding-left:.6em;margin-left:.24em}}
+@media(max-width:370px){#ranger{display:none}}
 .hero{position:absolute;width:min(48vw,74vh);height:min(48vw,74vh);right:4.4%;top:54%;transform:translateY(-50%);pointer-events:none;isolation:isolate}
 .hero:before{content:'';width:86%;height:15%;background:radial-gradient(closest-side,#0c130ef2,#1d1c199c 58%,transparent);position:absolute;bottom:17.7%;left:8%;transform:rotate(-4deg)}
 #kart{width:100%;height:100%;position:relative;filter:drop-shadow(0 .7rem .28rem #21190863)}

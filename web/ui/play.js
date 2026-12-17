@@ -14,6 +14,12 @@ const params=new URLSearchParams(location.search);
 const requested=(params.get('tag')||params.get('park')||location.hash.slice(1).split('/').pop()||'').toLowerCase();
 const pref=(name,def)=>{try{return localStorage.getItem('pb.'+name)??def}catch{return def}};
 const save=(name,value)=>{try{localStorage.setItem('pb.'+name,value)}catch{}};
+// One small, local item mask for each playable Explore park.
+window.parkFinds=code=>Number(pref('lost.'+code,'0'))|0;
+window.parkKeepFinds=(code,flags)=>{
+ save('lost.'+code,String(flags));
+ return pref('lost.'+code,'')===String(flags);
+};
 let tag=Object.keys(parks).find(k=>[slug(k),k.toLowerCase()].includes(requested))||'JOTR';
 let driver=Math.max(0,crew.indexOf(pref('driver','Maple')));
 let mute=pref('mute','0')==='1';
@@ -27,6 +33,14 @@ const updateAudio=()=>{
  if(playing)window.parkControl?.('mute',mute);
 };
 function toggleMute(){mute=!mute;save('mute',mute?'1':'0');updateAudio()}
+// Bring the same earned artwork back to the travel desk after a visit.
+function souvenirs(code,index){
+ const flags=window.parkFinds(code);
+ const patches=(flags|(flags>>6))&7;
+ if(!patches)return '';
+ const earned=[0,1,2].filter(i=>patches&(1<<i));
+ return '<span class="souvenirs" role="img" aria-label="'+earned.length+' of 3 Lost &amp; Found patches">'+earned.map(i=>'<i style="background-position:'+i*50+'% '+index*50+'%"></i>').join('')+'</span>';
+}
 function choose(k,update=true){
  tag=k;
  const [name,state,trail]=parks[tag],canVisit=openParks.includes(tag);
@@ -35,12 +49,13 @@ function choose(k,update=true){
  $('name').classList.toggle('long',name.length>12);
  $('state').textContent=state+(tag==='SUCR'?'  ·  National Monument':'  ·  National Park');
  $('trail').textContent=trail;
+ $('ranger').hidden=!canVisit;
  $('launch').hidden=$('guide').hidden=!canVisit;
  $('race').className=canVisit?'glass':'primary';
  $('race').innerHTML=icon('flag')+(canVisit?'Race':'Start race');
  $('kart').style.visibility=canVisit?'visible':'hidden';
  $('kart').parentElement.style.visibility=canVisit?'visible':'hidden';
- $('places').innerHTML=openParks.map(code=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
+ $('places').innerHTML=openParks.map((code,index)=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+souvenirs(code,index)+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
  $('more').onclick=()=>sheet('tracks');
  if(update)history.replaceState(null,'',location.pathname+'?park='+slug(tag));
  document.title=name+' · Play PARKBOUND';
@@ -58,13 +73,15 @@ function controls(){
  ['Camera','Right stick','Look while parked or moving. Click to recenter. Hold to change view. Use View for the game menu.'],
  ['On foot','Left stick','Click the left stick to get out or drive again.'],
  ['Map / guide','Start / Y','Select a view with the bumpers. Move the map cursor with the left stick.'],
+ ['Lost &amp; Found','Start, then →','Choose a report with LB or RB. A tracks it, X starts nearby and Y toggles the radio.'],
  ['Free camera','Hold X','Fly with the left stick, look with the right, descend with LB and rise with RB. Use B to return.']
  ]:[]).concat(!playing||mode==='race'?[
  ['Race','RT / LT','Steer with the left stick. RB drifts, B boosts, X uses an item.'],
  ['Auto drive / pause','Y / Start','Use the View button for the web game menu.']
  ]:[]);
  const list=(!playing||mode!=='race'?[
- ['Explore','W A S D','Drive, reverse or walk'],['Look around','Drag / arrows','R recenters. C locks the pointer. Escape releases it.'],['Walk or drive','V','Press Z for the driver’s view'],['Field map','M','Click to drop a pin. Right-click to travel.'],['Free camera','Tab','Move with WASD. Rise with E and lower with Q. Space marks a spot, Enter travels there.'],['Guided visit','G','Use Q and E to visit the next or previous stop. Enter takes control.'],['Save a postcard','P','Download the current view']]:[]).concat(!playing||mode==='race'?[
+ ['Explore','W A S D','Drive, reverse or walk'],['Look around','Drag / arrows','R recenters. C locks the pointer. Escape releases it.'],['Walk or drive','V','Press Z for the driver’s view'],['Field map','M','Click to drop a pin. Right-click to travel.'],
+ ['Lost &amp; Found','L','Or tap the radio. Walk or drive through a glowing ring, then bring your finds to the ranger window for a patch. Q and E change reports. Enter tracks one. I starts nearby. K toggles calls.'],['Free camera','Tab','Move with WASD. Rise with E and lower with Q. Space marks a spot, Enter travels there.'],['Guided visit','G','Use Q and E to visit the next or previous stop. Enter takes control.'],['Save a postcard','P','Download the current view']]:[]).concat(!playing||mode==='race'?[
  ['Race','W A S D','Steer and accelerate, or use the arrow keys'],['Hop and drift','Space','Hold through a turn and release'],['Boost / item','Shift / E','Spend a charge or use a badge'],['Auto drive','Tab','Take over at any time'],['Pause / restart','P / R','']]:[]);
  return '<p class="subtle">Keyboard, gamepad or touch. On a phone, turn sideways for the widest view. Use the on-screen buttons to steer and drive, and drag the scene to look around in Explore.</p>'+list.concat([['Weather / night','F / N','Conditions are simulated.'],['Leave park','Esc','You can also use the game menu.']]).map(([n,k,e])=>row(n,'<kbd>'+k+'</kbd>',e)).join('')+'<h3>Controller</h3><p class="subtle">Use the D-pad and A to choose. B goes back. On the park screen Y opens drivers, X opens settings, and the bumpers switch parks.</p>'+pads.map(([n,k,e])=>row(n,'<kbd>'+k+'</kbd>',e)).join('');
 }
@@ -86,7 +103,7 @@ function sheet(which){
   row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
   '<p id="cacheMsg" role="status" class="subtle"></p>'+row('PARKBOUND',btn('About','about'),'Park sources and credits');
  }
- if(which==='info')txt='<p class="subtle">An independent game inspired by visits to America’s national parks. Real mapped routes and elevation data inform the landscapes. Racing lines, weather, jumping, off-trail driving and scenery are game adaptations. Follow posted park rules when visiting in person.</p><p class="subtle">Terrain and mapping include USGS 3DEP and National Park Service data. <a href="sources.txt" target="_blank" rel="noopener">Park research and credits</a></p><p class="subtle">Built with <a href="Godot-Notices.txt" target="_blank">Godot Engine</a> and <a href="Lato-licence.txt" target="_blank">Lato</a>. The game stores your settings and reusable park files in this browser.</p>';
+ if(which==='info')txt='<p class="subtle">An independent game inspired by visits to America’s national parks. Real mapped routes and elevation data inform the landscapes. Racing lines, weather, jumping, off-trail driving and scenery are game adaptations. The Lost &amp; Found outposts and radio stories are fictional. Follow posted park rules when visiting in person.</p><p class="subtle">Terrain and mapping include USGS 3DEP and National Park Service data. <a href="sources.txt" target="_blank" rel="noopener">Park research and credits</a></p><p class="subtle">Built with <a href="Godot-Notices.txt" target="_blank">Godot Engine</a> and <a href="Lato-licence.txt" target="_blank">Lato</a>. The game stores your settings, Lost &amp; Found progress and reusable park files in this browser.</p>';
  if(which==='pause'){
   txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(mode==='race'?'Race':'Explore')+'</p>'+
   row('Sound',btn(mute?'Off':'On','toggleSound'))+row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+

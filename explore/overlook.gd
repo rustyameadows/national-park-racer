@@ -31,7 +31,7 @@ var mist:=.0
 func _init(terrain:Ground,from:Vector3,look:Vector3,driving:bool)->void:
 	g=terrain
 	point=g.edge(Rover.flat(from),EDGE)
-	level=maxf(from.y,g.height(point)+LOW)
+	level=maxf(from.y,g.flight_floor(point,LOW))
 	yaw=Rover.angle(Rover.flat(look))
 	desired=yaw
 	pitch=asin(clampf(look.y,-.999,.999))
@@ -84,16 +84,16 @@ func step(dt:float,stick:Vector2,vertical:float,fast:bool)->void:
 	climb=lerpf(climb,speed,1.-exp(-dt*11.))
 	if absf(climb)<.01:climb=.0
 	point=g.edge(point+velocity*dt,EDGE)
-	var floor_y:=g.height(point)
+	var floor_y:=g.flight_floor(point,LOW)
 	# Keep the horizon steady over undulating ground. Start lifting a
 	# little before a rising slope, without hugging every terrain sample.
 	var ahead:=floor_y
 	for j in 3:
 		var at:=g.edge(point+velocity*(.073*(j+1)),EDGE)
-		ahead=maxf(ahead,g.height(at)-.48*j)
+		ahead=maxf(ahead,g.flight_floor(at,LOW)-.48*j)
 	level+=climb*dt
-	level+=maxf(.0,ahead+LOW-level)*(1.-exp(-dt*11.))
-	level=clampf(level,floor_y+LOW,floor_y+HIGH)
+	level+=maxf(.0,ahead-level)*(1.-exp(-dt*11.))
+	level=clampf(level,floor_y,g.height(point)+HIGH)
 	_frame()
 
 func _frame()->void:

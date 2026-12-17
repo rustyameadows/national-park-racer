@@ -15,7 +15,7 @@ entry=['survey.js','play.css','play.js','controller.js','run.js','packs.js']
 stamp('index.html',entry)
 precache=[version(p) for p in entry+['park.js']]
 precache+=['index.html','park.webmanifest','park.audio.worklet.js','park.audio.position.worklet.js','sources.txt','Godot-Notices.txt','Lato-licence.txt']
-precache+=['art/'+p for p in ['Lato-Black.ttf','Lato-HeavyItalic.ttf','crest.svg','JOTR-thumb.webp','YOSE-thumb.webp','OLYM-thumb.webp','contours.svg','face_0.webp','kart_0.webp','JOTR.webp','icon192.png']]
+precache+=['art/'+p for p in ['Lato-Black.ttf','Lato-HeavyItalic.ttf','crest.svg','patches.png','JOTR-thumb.webp','YOSE-thumb.webp','OLYM-thumb.webp','contours.svg','face_0.webp','kart_0.webp','JOTR.webp','icon192.png']]
 precache.sort()
 h=hashlib.sha256(Path('worker.js').read_bytes())
 for key in precache:h.update((root/key.split('?')[0]).read_bytes())

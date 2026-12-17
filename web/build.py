@@ -36,7 +36,7 @@ def credits(dist):
         shutil.copyfile(REPO / f, dist / f)
     g = REPO / "geography"
     refs = [REPO / "references.md", g / "README.md"]
-    refs += [g / "explore" / f for f in ("README.md", "jotr.md", "olym.md", "yose.md")]
+    refs += [g / "explore" / f for f in ("README.md", "jotr.md", "olym.md", "yose.md", "lost-found.md")]
     refs.append(g / "tour/README.md")
     (dist / "sources.txt").write_bytes(b"".join(p.read_bytes() for p in refs))
 

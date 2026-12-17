@@ -5,6 +5,7 @@
 ## Playing
 
 - Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
+- Tap the radio in free roam, press **L** or use **Start** then D-pad right to see [Lost & Found](../geography/explore/lost-found.md). The browser saves a small per-park value in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
 - In Explore, drag or use the right stick to look around at rest or while driving. A parked view stays where you leave it. R or a click on the right stick recenters. Z or holding the right stick changes perspective. Use V or click the left stick to get out. Tab or holding X opens the free camera. M or Start opens the map. Press the controller’s View button for the browser menu.
 - Full detail is the default at 720p to 1080p. High resolution renders at 1080p to 1440p. Both use the desktop geometry and materials. Performance is an explicit 540p option with reduced effects. The browser does not select it based on core count or touch input.
@@ -20,6 +21,12 @@ python3 -m http.server 8176 --bind 127.0.0.1 --directory web/dist
 ```
 
 Open [localhost](http://127.0.0.1:8176/). Deploy only the contents of the generated directory to an HTTPS site. Keep the names and paths intact. Neither cross-origin isolation nor a separate asset server is required. A plain file URL cannot load the engine. The export reuses the original desktop art and world data. Do not modify the color-converted working copy by hand.
+
+The keepsakes on the park cards use the journal’s drawing code. If that artwork changes, rebuild its sheet from the repository root in a graphical Godot session, then run the normal web build.
+
+```sh
+godot --path . --script web/patch_sheet.gd -- "$PWD/web/ui/art/patches.png"
+```
 
 ## How the port works
 
@@ -43,12 +50,15 @@ node pad.cjs
 for park in JOTR OLYM YOSE; do TAG=$park L=camera-$park node camera.cjs; done
 node stream.cjs
 node roam.cjs JOTR OLYM YOSE
+node lost-found.cjs
 node audit.cjs
 node audit.cjs cast
 node studio.cjs
 W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 YOSE YOSE/race
 L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
+
+The Lost & Found browser test uses a clean context for each park. It drives all nine pickups, returns a pair together, checks the bag after reopening, changes the radio and replays while keeping the patches. It uses keyboard, virtual gamepad and emulated touch inputs. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to run one input across all three parks.
 
 Each offline check saves one park in a fresh profile and disconnects from the network before Explore, the guided visit, a race and Model Studio. It requires zero requests for game data while offline.
 

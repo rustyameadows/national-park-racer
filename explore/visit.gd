@@ -70,6 +70,8 @@ var trigger_held:=false
 var guard_motion:=false
 var edge_warning:=.0
 var _front:=Vector2.ZERO
+const Finds=preload("lost_found.gd")
+var finds:=Finds.new()
 
 func start(stage:Node3D)->void:
 	host=stage
@@ -108,6 +110,9 @@ func start(stage:Node3D)->void:
 	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
 	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
 	if has_kart:_build_car()
+	host.world.add_child(finds)
+	finds.setup(self)
+	host._time_of_day()
 	var tree:=get_tree()
 	var title:String=tree.get_meta("start_here","")
 	var choose:bool=tree.get_meta("choose_on_map",false)
@@ -121,7 +126,7 @@ func start(stage:Node3D)->void:
 	else:
 		# The south fork at Olympic starts on a steep bank. Begin higher
 		# in the rain forest. Keep the guide's first viewpoint unchanged.
-		relocate(trail.length*.19 if host.code=="OLYM" else .0)
+		relocate(Finds.entrance(trail))
 	start_at=position_m
 	view(0.)
 	if choose and roaming:_set_map(true)
@@ -361,6 +366,7 @@ func _return(quitting:=false)->void:
 func take_photo()->void:
 	if postcard or mode_map or returning:return
 	postcard=true
+	finds.show_world()
 	var was:bool=ui.visible
 	ui.hide()
 	await RenderingServer.frame_post_draw
@@ -468,6 +474,7 @@ func _set_map(show:bool)->void:
 		index=selected if selected>=0 else next_stop()
 		_navigation(true)
 		trigger_held=pad>=0 and _axis(JOY_AXIS_TRIGGER_RIGHT)>.18
+		ui.dispatch.opened=false
 		ui.open_map()
 	else:
 		ui.visible=prior_ui
@@ -530,6 +537,7 @@ func _act(key:Key)->void:
 	if survey and not key in [KEY_H,KEY_P,KEY_N,KEY_F,KEY_C,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
 		_survey_action(key)
 		return
+	if ui.dispatch.act(key):return
 	if key==KEY_U:
 		return_to_spot()
 		return
@@ -606,6 +614,10 @@ func _input(e:InputEvent)->void:
 		_act(e.keycode)
 	elif e is InputEventJoypadButton and e.pressed:
 		pad_ui=true
+		if mode_map and e.button_index==JOY_BUTTON_DPAD_RIGHT:
+			_act(KEY_L)
+			get_viewport().set_input_as_handled()
+			return
 		if e.button_index==JOY_BUTTON_X and roaming and not mode_map and not survey:
 			flight_press=.001
 			get_viewport().set_input_as_handled()
@@ -747,8 +759,10 @@ func advance(dt:float,move:=.0,fast:=false,side:=.0,brake:=false,lift:=.0)->void
 		return
 	if not roaming and (absf(move)>.001 or absf(side)>.001):take_over()
 	if roaming:
+		var from:=rover.pos
 		rig.turn(dt,rover)
 		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
+		finds.advance(dt,from,rover.pos)
 		pace=rover.speed
 		bearing=Rover.vector(Rover.forward(rover.heading),.0)
 		_navigation()
@@ -887,3 +901,4 @@ func _environment()->void:
 	if guide.has_method("animate"):guide.animate(clock)
 	host.forecast.pose(clock)
 	tracks.present(clock,roaming,camera)
+	finds.show_world()
