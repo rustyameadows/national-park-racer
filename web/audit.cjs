@@ -34,12 +34,17 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
   await p.goto(base+'?park='+id,{waitUntil:'domcontentloaded',timeout:35000});
   await p.evaluate(args=>{
    weather=args.weather;night=args.night;quality=args.quality;
-   chooseDriver(args.driver);
+   if(!args.pick)chooseDriver(args.driver);
    if(args.kind==='race'&&!args.moving){
     const fn=window.parkReady;
     window.parkReady=()=>{fn();window.parkControl('pause',true)};
    }
-  },{weather,night,driver,kind,quality,moving:!!process.env.MOVING});
+  },{weather,night,driver,kind,quality,pick:args.includes('cast'),moving:!!process.env.MOVING});
+  if(args.includes('cast')){
+   await p.locator('#driver').click();
+   await p.locator('[data-driver="'+driver+'"]').click();
+   if(!await p.evaluate(n=>document.getElementById('who').textContent===crew[n],driver))throw Error('Wrong driver in launcher');
+  }
   if(kind==='studio')await p.locator('#driver').click();
   await p.locator('[data-play="'+kind+'"]').first().click();
   await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:105000});
@@ -79,6 +84,22 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
   for(let j=0;j<5;j++){await press(String(j+1));await wait(990);await capture(id+'-guide'+j)}
   await press('Enter');await wait(350);await press('z');await wait(480);await capture(id+'-driver-view');
  }
+ async function lineup(){
+  // Verify the driver selected in the actual picker reaches the playable scene.
+  const grid=parks.filter(id=>id!=='SUCR');
+  for(let i=0;i<12;i++){
+   if(process.env.DRIVER_ID!==undefined&&i!==Number(process.env.DRIVER_ID))continue;
+   const key='cast-'+String(i).padStart(2,'0')+'-';
+   for(const id of parks.slice(0,3)){
+    if(skip(key+id)&&(id!=='JOTR'||skip(key+'seat')))continue;
+    await launch(id,'drive',0,false,i);await wait(780);await capture(key+id);
+    if(id==='JOTR'){await press('z');await wait(530);await capture(key+'seat')}
+   }
+   if(!skip(key+'grid')){
+    await launch(grid[i],'race',0,false,i);await wait(225);await capture(key+'grid');
+   }
+  }
+ }
  async function races(id){
   for(let k of (process.env.SHORT?['']:['',1,2,3,0])){
    const key=id+'-race'+k;
@@ -88,7 +109,8 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
  }
  try{
   for(const part of (args.length?args:['studio','visits',...parks])){
-   if(part==='studio')await studio();
+   if(part==='cast')await lineup();
+   else if(part==='studio')await studio();
    else if(part==='visits'){for(const id of parks.slice(0,3))await visit(id)}
    else if(part.endsWith('-'))await visit(part.slice(0,-1));
    else await races(part);

@@ -22,13 +22,13 @@ func sample(source:Node)->void:
 		add_child(node)
 	for child in source.get_children():sample(child)
 
-func token(mesh:Mesh,mat:Material)->void:
+func token(mesh:Mesh,mat:Material,casts:=false)->void:
 	# Both headlight range and the ordinary, distant road.
 	for dist:float in [0.,-65.]:
 		var spare:=MeshInstance3D.new()
 		spare.mesh=mesh
 		spare.material_override=mat
-		spare.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not casts:spare.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		spare.position.z=dist
 		add_child(spare)
 
@@ -51,6 +51,9 @@ func fill(host:Node)->void:
 		token(kit.pin,kit.faces[0])
 		token(kit.glow,kit.halos[0])
 		token(kit.mark,kit.pads[0])
+		token(QuadMesh.new(),host.route_props._cloth,true)
+		if host.code in ["REDW","OLYM","GRSM"]:
+			token(QuadMesh.new(),host.canyon.special._mat,true)
 		lamp=OmniLight3D.new()
 		lamp.omni_range=110.
 		lamp.light_energy=.05
@@ -59,7 +62,31 @@ func fill(host:Node)->void:
 	if lamp:
 		lamp.visible=false
 		await RenderingServer.frame_post_draw
+		# The first pickup can be beyond both headlight cones. Compile
+		# the unlit variants before restoring the actual lamps.
+		var head_on:bool=host.head.visible
+		var amber_on:bool=host.amber.visible
+		host.head.visible=false
+		host.amber.visible=false
+		await RenderingServer.frame_post_draw
+		# A lantern can illuminate the kart outside both headlight cones.
+		lamp.visible=true
+		await RenderingServer.frame_post_draw
+		host.head.visible=head_on
+		host.amber.visible=amber_on
 	visible=false
+	if host.trail:
+		# Draw the reverse and side views behind the loading artwork. A first
+		# turn in a wooded park otherwise stalls on compiling hidden foliage.
+		# Rotate only the view, with processing and terrain streaming paused.
+		var saved:=lens.global_transform
+		var boom:float=host.visit.rig.arm*host.visit.trail.scale_m if host.visit.roaming else 0.
+		var center:=saved.origin-saved.basis.z*boom
+		for angle:float in [PI*.5,PI,-PI*.5]:
+			var facing:=saved.basis.rotated(Vector3.UP,angle)
+			lens.global_transform=Transform3D(facing,center+facing.z*boom)
+			await RenderingServer.frame_post_draw
+		lens.global_transform=saved
 	# Restore two clean frames before revealing the canvas.
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw

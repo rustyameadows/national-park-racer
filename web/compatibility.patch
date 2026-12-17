@@ -474,7 +474,38 @@
  	var e:=camera.environment
  	skyart.set_shader_parameter("night",1. if night else 0.)
  	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
-@@ -621,6 +646,18 @@
+@@ -614,6 +639,30 @@
+ 		trail.desert.set_shader_parameter("basin_air",fog)
+ 		horizon.material.set_shader_parameter("basin_air",fog)
+ 	var state:=Weather.mode(code,weather)
++	# GL creates a separate material when an unlit spotlight enters
++	# the draw list. Remove inactive cones until evening.
++	head.visible=night
++	amber.visible=night or not trail
++	# The WebGL renderer lacks Forward+ volumetric scattering. In
++	# forests soften direct light and preserve a diffuse sky contribution
++	# through the canopy. Use the actual weather and night lighting.
++	e.fog_sun_scatter=.001
++	var woods:=code in ["REDW","GRSM","OLYM"]
++	daylight.shadow_opacity=1.
++	if woods:
++		if night:
++			if trail or code=="OLYM":e.ambient_light_energy*=1.41
++		else:
++			var cloud:=state in ["Rain","Snow","Forest mist"]
++			# The Web shader uses the park's actual volumetric density to
++			# integrate sunlight through the directional shadow cascades.
++			e.fog_sun_scatter=.0052
++			daylight.light_energy*=.90 if cloud else .78
++			if state not in ["Rain","Forest mist"]:e.tonemap_exposure*=.94
++			daylight.shadow_opacity=.75
++			e.ambient_light_energy*=.93 if cloud else .81
++	elif code=="YOSE" and trail:
++		daylight.shadow_opacity=.785 if not night and state!="Snow" else .925
+ 	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
+ 	var snow:=.91 if state=="Snow" else .0
+ 	if regional:canyon.climate(snow,wet,night,state)
+@@ -621,6 +670,18 @@
  		route_props._cork.set_shader_parameter("wet",wet)
  		route_props._cork.set_shader_parameter("snow",snow)
  		route_props._cork.set_shader_parameter("night",float(night))
@@ -493,7 +524,7 @@
  	else:
  		head.light_energy=0.
  		amber.light_energy=0.
-@@ -653,7 +690,7 @@
+@@ -653,7 +714,7 @@
  	boom=.0
  	_motion_tick()
  
@@ -502,7 +533,7 @@
  	var d:=race.meters[0]
  	var path:=race.branch[0]
  	var tangent:Vector3=-route.facing(d+3.,path).z
-@@ -675,7 +712,7 @@
+@@ -675,7 +736,7 @@
  			rig.at_rest=true
  			continue
  		car.acting.watch(race,i)
@@ -511,7 +542,7 @@
  		if race.absent(i):
  			rescue_fx.pose(race,car,rig,i)
  			continue
-@@ -781,6 +818,7 @@
+@@ -781,6 +842,7 @@
  	powers.pose(t,field,camera)
  	forecast.pose(t)
  	route_props._cork.set_shader_parameter("clock",t)
