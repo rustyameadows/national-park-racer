@@ -22,6 +22,20 @@ func sample(source:Node)->void:
 		add_child(node)
 	for child in source.get_children():sample(child)
 
+func sample_recovery(effects:Node)->void:
+	# The rescue materials are hidden until a spill. Exercise the real
+	# halo mesh and one instanced droplet without firing a live emitter.
+	token(effects.halos[0].mesh,null)
+	var droplets:=MultiMesh.new()
+	droplets.transform_format=MultiMesh.TRANSFORM_3D
+	droplets.mesh=effects.sprays[0].draw_pass_1
+	droplets.instance_count=1
+	droplets.set_instance_transform(0,Transform3D.IDENTITY)
+	var proxy:=MultiMeshInstance3D.new()
+	proxy.multimesh=droplets
+	proxy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(proxy)
+
 func token(mesh:Mesh,mat:Material,casts:=false)->void:
 	# Both headlight range and the ordinary, distant road.
 	for dist:float in [0.,-65.]:
@@ -47,6 +61,10 @@ func fill(host:Node)->void:
 	if not host.trail:
 		sample(host.powers)
 		sample(host.pickups)
+		# The Joshua Tree shortcut is outside the opening camera frustum.
+		# Include the emissive instanced wind with every lighting combination.
+		if host.wind:sample(host.wind)
+		sample_recovery(host.rescue_fx)
 		var kit:Node=host.pickups
 		token(kit.pin,kit.faces[0])
 		token(kit.glow,kit.halos[0])

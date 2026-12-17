@@ -45,6 +45,7 @@ node stream.cjs
 node roam.cjs JOTR OLYM YOSE
 node audit.cjs
 node audit.cjs cast
+node studio.cjs
 W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 YOSE YOSE/race
 L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
@@ -53,7 +54,9 @@ Each offline check saves one park in a fresh profile and disconnects from the ne
 
 The full visual sweep captures 180 driver angles and detail views, three studio screens, 42 Explore views and 65 race conditions. Use `node audit.cjs studio`, `node audit.cjs visits` or `node audit.cjs JOTR OLYM` for individual sets. The extra cast sweep selects every driver in the launcher, then captures their chase camera in all three Explore parks, their driver’s view in Joshua Tree and one starting grid per driver across the 12 national parks. Set `DRIVER_ID` to a number from 0 through 11 to check one driver. The starting-grid checks freeze at the first controllable frame. The stream test intercepts two transfers in its own browser and inserts one corrupted local cache entry. It verifies retry, hash validation, sector changes and a cached revisit. The free-roam test saves a postcard, compares it to the live view, travels using the field map and checks the sector cache. It tries a few other locations inside a map square if the first is wet, too steep or blocked. Photos and screenshots stay in the test directory.
 
-The timing run samples browser frame intervals while driving and looking around. It reports load time separately. With `FINISH=1` it enables Auto Drive through the simulated controller, times an entire race without taking screenshots during play, waits for results, restarts the race and returns to the park menu. Set `LIMIT` in seconds for a slower course. The last command uses Scout at Joshua Tree. GPU, driver, device temperature, display rate, memory pressure and network conditions affect the results. Automated controller and touch checks use emulated inputs. Verify physical devices separately.
+The timing run samples browser frame intervals while driving and looking around. It reports load time separately. With `FINISH=1` it enables Auto Drive through the simulated controller, times an entire race without taking screenshots during play, waits for results, restarts the race and returns to the park menu. Set `LIMIT` in seconds for a slower course. The last command uses Scout at Joshua Tree. Check `data.links` in the report for WebGL programs linked during the timed run. Times are in milliseconds from the start of the measurement. The Joshua Tree test covers the shortcut wind, which previously compiled shaders on the first lap. GPU, driver, device temperature, display rate, memory pressure and network conditions affect the results. Automated controller and touch checks use emulated inputs. Verify physical devices separately.
+
+The studio check switches through all 12 drivers in one session, triggers a different performance each time and returns to the park menu on a new driver. It records the time to confirm each selection separately from the frame rate during playback. With Playwright's Firefox installed, run `BROWSER=firefox HEADED=1 node studio.cjs` on a display with WebGL 2. The two browsers write to separate folders. Run timing checks one at a time, with the browser in the foreground. The race benchmark also checks the park name, driver and loaded artwork after exiting a full race.
 
 ### Comparing a release to desktop
 

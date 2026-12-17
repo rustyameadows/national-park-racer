@@ -5,6 +5,17 @@ fs.mkdirSync(dir,{recursive:true});
  const b=await chromium.launch(opt);
  const ctx=await b.newContext({viewport:{width:+process.env.W||1280,height:+process.env.H||720},deviceScaleFactor:1,serviceWorkers:'block'});
  await ctx.addInitScript(simulate,false);
+ // Observe program links only during timed play. The loader is expected to
+ // compile materials. First-use effects during a lap can cause a visible hitch.
+ await ctx.addInitScript(()=>{
+  const gl=WebGL2RenderingContext.prototype;
+  const link=gl.linkProgram;
+  gl.linkProgram=function(program){
+   const t=window.perf;
+   if(t?.running)t.links.push(Math.round(performance.now()-t.start));
+   return link.call(this,program);
+  };
+ });
  const p=await ctx.newPage();p.setDefaultTimeout(15000);
  const fullRace=process.env.FINISH==='1';
  const errors=[],runs=[];
@@ -16,7 +27,13 @@ fs.mkdirSync(dir,{recursive:true});
   const [tag,kind='drive',driver=0,w=0,n=0]=item.split('/');
   const name=item.replaceAll('/','-');
   await p.goto((process.env.URL||'http://127.0.0.1:8176/')+'?park='+tag,{waitUntil:'domcontentloaded',timeout:40000});
-  await p.evaluate(s=>{quality=s.quality;weather=+s.w;night=!!(+s.n);chooseDriver(+s.driver)}, {quality,driver,w,n});
+  await p.locator('#driver').click();
+  await p.locator('[data-driver="'+driver+'"]').click();
+  const selected=await p.evaluate(s=>{
+   quality=s.quality;weather=+s.w;night=!!(+s.n);
+   if(driver!==+s.driver)throw Error('Driver selection did not take effect');
+   return {park:document.querySelector('#name').textContent,racer:document.querySelector('#who').textContent};
+  }, {quality,driver,w,n});
   const start=Date.now();
   await p.locator('[data-play='+kind+']').first().click();
   await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:150000});const load=Date.now()-start;
@@ -27,7 +44,7 @@ fs.mkdirSync(dir,{recursive:true});
    else await p.keyboard.press('Tab');
   }
   await p.evaluate(()=>{
-   window.perf={dt:[],fps:[],start:performance.now(),actual:[],running:true};
+   window.perf={dt:[],fps:[],start:performance.now(),actual:[],links:[],running:true};
    let t=performance.now(),last=0;
    function sample(){
     let now=performance.now();
@@ -63,6 +80,7 @@ fs.mkdirSync(dir,{recursive:true});
   const reported=data.fps.slice(7);
   const engineAvg=reported.length?+(reported.reduce((a,b)=>a+b,0)/reported.length).toFixed(1):null;
   const summary={item,engineAvg,px:data.px,load,frames:data.dt.length,avg:+(data.dt.length*1000/data.total).toFixed(1),p50:+sorted[sorted.length>>1].toFixed(1),p95:+sorted[Math.floor(.95*sorted.length)].toFixed(1),worst:Math.round(sorted.at(-1)),slow100:sorted.filter(x=>x>100).length,states:[...new Set(data.actual.map(x=>x[1]))],last:windowOr(data.actual.at(-1))};
+  summary.links=data.links.length;
   runs.push({summary,data});console.log('END',JSON.stringify(summary));
   await shot(name);
   if(kind==='drive'){
@@ -74,7 +92,21 @@ fs.mkdirSync(dir,{recursive:true});
     await p.waitForFunction(()=>window.live[0]==='race'&&window.live[2]<4,null,{timeout:4500});
     await shot(name+'-restart');
     await click(8);await p.locator('#return').click();
-    await p.locator('#desk:visible').waitFor();await shot(name+'-menu');
+    // The launcher shell can be visible before its deferred scripts run.
+    // Check the actual return selection and wait for the artwork to decode.
+    await p.locator('#desk:visible').waitFor();
+    await p.waitForFunction(({park,racer})=>{
+     const text=id=>document.getElementById(id)?.textContent;
+     return text('name')===park&&text('who')===racer&&document.querySelectorAll('#places [data-tag]').length===3;
+    },selected);
+    await p.evaluate(async()=>{
+     const panorama=new Image();
+     panorama.src=JSON.parse(document.querySelector('#panorama').style.backgroundImage.slice(4,-1));
+     await document.fonts.ready;
+     await Promise.all([panorama,...Array.from(document.images).filter(i=>i.offsetWidth)].map(i=>i.decode()));
+    });
+    console.log('RETURN',selected.park,selected.racer);
+    await shot(name+'-menu');
    }
   }
  }
