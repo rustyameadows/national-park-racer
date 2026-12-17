@@ -2,8 +2,8 @@
 // Freeze on the first real race frame with the same pause hook used by the menu.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const opt=require('./probe.cjs');
-const base=process.env.URL||'http://127.0.0.1:8176/',dir=path.join('qa',process.env.L||'audit');
 const args=process.argv.slice(2),parks='JOTR OLYM YOSE BRCA REDW ACAD MORA YELL ROMO SUCR WHSA GRSM LAVO'.split(' ');
+const base=process.env.URL||'http://127.0.0.1:8176/',dir=path.join('qa',process.env.L||(args.includes('cast')?'cast':'audit'));
 const width=+(process.env.W||1280),height=+(process.env.H||720),quality=process.env.QUALITY||'auto';
 const report={url:base,viewport:[width,height],quality,runs:[],issues:[],captures:[]};
 const fresh=!process.env.CONTINUE;

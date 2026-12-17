@@ -63,9 +63,26 @@ fs.mkdirSync(dir,{recursive:true});
   await pad([.11,0,-.65,.02],{7:.72});await pause(1180);
   await sample('turn');report.driveDelta=Math.abs(await place()-start);
   await pad([],{0:1});await pause(800);await pad();
-  await p.evaluate(()=>window.plug(false));
-  await pause(350);
   assert.ok(report.driveDelta>.1,'Kart did not move while looking');
+  // Separate the effect of the right stick from forward motion. The
+  // orbit from the moving shot should still be visible after braking.
+  await pause(400);
+  const stopped=await sample('braked'),at=await place();
+  await click(11);await pause(1260);
+  const straight=await sample('braked-center');
+  report.drivingOrbit=delta(stopped,straight);
+  report.recenterMovement=Math.abs(await place()-at);
+  assert.ok(report.drivingOrbit>6,'The camera did not orbit independently of driving');
+  assert.ok(report.recenterMovement<.18,'Recentring after the turn moved the kart');
+  // Disconnect during active camera input. A stale axis would leave
+  // the camera spinning until the next controller connects.
+  await pad([0,0,.74,.06]);await pause(440);
+  await p.evaluate(()=>window.plug(false));await pause(610);
+  const unplugged=await sample('unplugged');
+  await pause(790);
+  report.afterDisconnect=delta(unplugged,await sample('unplugged-hold'));
+  assert.ok(report.afterDisconnect<4,'Unplugging the controller left a camera input held');
+  await p.keyboard.press('r');await pause(1110);
   await p.mouse.move(460,311);await p.mouse.down();await p.mouse.move(903,341,{steps:20});
   await p.mouse.up();await pause(320);
   const drag=await sample('drag');

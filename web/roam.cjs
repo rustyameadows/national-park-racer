@@ -69,7 +69,9 @@ fs.mkdirSync(dir,{recursive:true});
    if(i%4===0){
     await p.mouse.move(385,291);await p.mouse.down();
     await p.mouse.move(672,323,{steps:11});await p.mouse.up();await wait(280);
-    await key('r');await wait(440);
+    // Travel preserves the camera bearing. Wait for the pan to
+    // settle before measuring a new point on the next map square.
+    await key('r');await wait(1400);
    }
   }
   const sectors=async()=>p.evaluate(async code=>{

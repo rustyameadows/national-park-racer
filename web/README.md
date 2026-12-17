@@ -36,19 +36,38 @@ Use Node.js with `playwright-core` and Chromium. Set `CHROMIUM` to a custom exec
 
 ```sh
 node smoke.cjs JOTR/drive OLYM/guided YOSE
-node smoke.cjs offline
+for park in JOTR OLYM YOSE; do L=offline-$park node smoke.cjs offline "$park"; done
 node smoke.cjs touch
 node screens.cjs
 node pad.cjs
-node camera.cjs
+for park in JOTR OLYM YOSE; do TAG=$park L=camera-$park node camera.cjs; done
 node stream.cjs
 node roam.cjs JOTR OLYM YOSE
 node audit.cjs
 node audit.cjs cast
 W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 YOSE YOSE/race
-W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
+L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
+
+Each offline check saves one park in a fresh profile and disconnects from the network before Explore, the guided visit, a race and Model Studio. It requires zero requests for game data while offline.
 
 The full visual sweep captures 180 driver angles and detail views, three studio screens, 42 Explore views and 65 race conditions. Use `node audit.cjs studio`, `node audit.cjs visits` or `node audit.cjs JOTR OLYM` for individual sets. The extra cast sweep selects every driver in the launcher, then captures their chase camera in all three Explore parks, their driver’s view in Joshua Tree and one starting grid per driver across the 12 national parks. Set `DRIVER_ID` to a number from 0 through 11 to check one driver. The starting-grid checks freeze at the first controllable frame. The stream test intercepts two transfers in its own browser and inserts one corrupted local cache entry. It verifies retry, hash validation, sector changes and a cached revisit. The free-roam test saves a postcard, compares it to the live view, travels using the field map and checks the sector cache. It tries a few other locations inside a map square if the first is wet, too steep or blocked. Photos and screenshots stay in the test directory.
 
 The timing run samples browser frame intervals while driving and looking around. It reports load time separately. With `FINISH=1` it enables Auto Drive through the simulated controller, times an entire race without taking screenshots during play, waits for results, restarts the race and returns to the park menu. Set `LIMIT` in seconds for a slower course. The last command uses Scout at Joshua Tree. GPU, driver, device temperature, display rate, memory pressure and network conditions affect the results. Automated controller and touch checks use emulated inputs. Verify physical devices separately.
+
+### Comparing a release to desktop
+
+For the full comparison, run the three browser captures below from `web/` at their default resolution, with an imported desktop project and a working GPU. The desktop run needs a display with room for a 1280 × 720 window. It uses Godot’s Forward+ renderer, a silent audio driver and the real scenes. Keep the window at its initial size. Allow about 2 GB for local reports and uncompressed sets of PNG files. The browser and desktop checks can take several minutes each.
+
+```sh
+export URL=https://play-parkbound.rameadows.chatgpt.site/
+node audit.cjs
+node audit.cjs cast
+node roam.cjs JOTR OLYM YOSE
+godot --path .. --rendering-method forward_plus --resolution 1280x720 --disable-vsync --audio-driver Dummy --script res://tests/browser_reference.gd
+python3 compare.py
+```
+
+The browser writes separate reports in `qa/audit`, `qa/cast` and `qa/roam`. The desktop pass uses the successful field map clicks recorded by the browser and verifies the distance from the park origin. Its output goes to `qa/desktop`. To repeat part of that pass, append `-- overview`, `-- cast` or `-- field` to the Godot command. The above commands omit custom output variables so all four sets use the same directory.
+
+The comparison checks 395 desktop and browser pairs, including 180 studio views, 60 playable driver views, 65 starting grids, 39 Explore and tour views and 51 field map views. It verifies that each of the 36 driver and park combinations in chase view matches that driver’s desktop silhouette more closely than any other. Look at the original PNGs listed in `qa/comparison.json` before judging a lighting change. The score compares 8 × 8 brightness patterns at a reduced size to help find discrepancies. A moving branch, rain, a different HUD hint or a small difference in camera bearing can change the score.
