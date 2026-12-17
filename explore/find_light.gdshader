@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 uniform float beat;
 uniform float radius;
 uniform bool burst;
+uniform bool bonus;
 varying float fade;
 varying float line;
 void vertex() {
@@ -27,8 +28,8 @@ void vertex() {
 	}
 }
 void fragment(){
-	vec3 honey=vec3(1.,.43,.032);
-	vec3 white=vec3(1.,.92,.51);
+	vec3 honey=bonus?vec3(.02,.85,.68):vec3(1.,.43,.032);
+	vec3 white=bonus?vec3(.72,1.,.93):vec3(1.,.92,.51);
 	float glow=1.;
 	if(line>.5){
 		float r=UV.y;

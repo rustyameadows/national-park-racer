@@ -12,12 +12,22 @@ The red pennant, hand-painted signs, radio, return shelf and lamp tell the same 
 
 ## Finding the window
 
-The opening report introduces an object near the free-drive start, followed by a find at a lookout and a third near a mapped side trail or access road. Each park uses the underlying trail and terrain survey for its approach positions. The ring at the ranger window is reachable from either side on foot or by kart.
+Pick up any glowing item while walking or driving. The same bag switches between the two. Head to the gold ring below the ranger’s red pennant when you’re ready to return everything. No one needs a report to find an item. Mint rings mark extra-stamp requests. Any instance of the requested kind counts once per delivery, even if you never open the radio. The request changes when filled. Neither a timer nor a required return order limits a visit.
 
-| Survey | Nearby | Lookout | Side trip |
-| --- | --- | --- | --- |
-| [Hidden Valley](jotr.md) | Sun hat | Blue canteen | Trail camera near Intersection Rock access |
-| [Hall of Mosses](olym.md) | Rain pack | Binoculars | Blue canteen near the Hoh Mini-Loop |
-| [Cook’s Meadow](yose.md) | Red camera | Sun hat | Binoculars near Sentinel Bridge |
+The map shows a few leads based on the current position. Many other belongings are scattered along roads, narrow trails and open ground. The locations are game placements within the surveyed play areas. Names on a hint identify nearby landmarks or routes.
 
-There is no timer or required order. The radio can be turned off in the field journal. Returned items appear on the shelf and each one earns a different patch. Replay clears the shelf and keeps the patches. Only the item states and the radio preference for each park are saved locally. No one needs an account, a location permission or a connection to a reporting service.
+| Survey | First find | Search areas | Tested positions |
+| --- | --- | ---: | ---: |
+| [Hidden Valley](jotr.md) | Sun hat | 174 | 348 |
+| [Hall of Mosses](olym.md) | Rain pack | 123 | 246 |
+| [Cook’s Meadow](yose.md) | Red camera | 297 | 594 |
+
+Each area has two possible positions. A picked-up item rests until the player has moved at least 28 m and is at least 78 m from both positions. Returning to the area then reveals a different object at the other position. Parking, jumping to a map pin or surveying the landscape never awards an item. The station shortcut starts 7.6 m in front of the window.
+
+There are twelve kinds of belongings. Each earns a stamp on return. The first delivery earns a patch, followed by another for every five stamps. The three embroidered designs in each park repeat. Their counts, lifetime returns and best delivery stay in the journal. The three most recently returned belongings appear on the shelf. A pre-update save retains carried items, awarded patches, the last known shelf and the radio setting. The old format recorded unique patches, so earlier replays can’t be counted separately.
+
+## Rebuilding the placements
+
+From an imported Godot project run `godot --headless --script res://geography/explore/scatter.gd`. A seeded pass checks the survey, terrain slope, water, obstructions and driving approaches and writes one `explore/*_finds.dat` per park. Preserve record order when updating the files. Each row is a label, a source, then four pairs of east and south coordinates in centimetres. These are the object and its approach, then the alternate object and its approach. The first three records preserve the original item identities for migration.
+
+Run `godot --headless --script res://tests/lost_found.gd` to check all stored positions by kart and on foot. The same files travel in the web park packs. The browser stores a small journal per park on the current origin. It contains item counts, the latest shelf and bag entries, rotations, rewards and a radio preference. There are no accounts, location permissions, external reports or player route logs.

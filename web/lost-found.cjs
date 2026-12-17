@@ -11,14 +11,18 @@ async function visit(browser,tag,control){
  const ctx=await browser.newContext({viewport:touch?{width:920,height:430}:{width:1280,height:720},deviceScaleFactor:1,hasTouch:touch});
  await ctx.addInitScript(simulate,pad);
  const p=await ctx.newPage(), cdp=await ctx.newCDPSession(p);
- const key='pb.lost.'+tag, errors=[];
+ const key='pb.lost2.'+tag, errors=[];
  const wait=n=>p.waitForTimeout(n);
- const flags=()=>p.evaluate(k=>Number(localStorage.getItem(k)),key);
- const change=n=>p.waitForFunction(([k,v])=>localStorage.getItem(k)===String(v),[key,n],{timeout:7600});
+ const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
+ const check=(returned,bag,bonus,quiet=false)=>p.waitForFunction(([k,r,n,b,q])=>{
+  const save=JSON.parse(localStorage.getItem(k)||'null');
+  return save?.version===2&&save.returned===r&&save.bonuses===b&&save.quiet===q&&save.pockets.reduce((s,v)=>s+v,0)===n;
+ },[key,returned,bag,bonus,quiet],{timeout:8800});
  const state=(s,timeout=5100)=>p.waitForFunction(v=>window.live?.[0]===v,s,{timeout});
  const shot=async id=>{
   await wait(210);
-  console.log(tag,control,id,await flags(),(await p.evaluate(()=>window.live))?.[0]);
+  const s=await read();
+  console.log(tag,control,id,JSON.stringify(s&&[s.returned,s.pockets.reduce((n,v)=>n+v,0),s.bonuses,s.awards]),(await p.evaluate(()=>window.live))?.[0]);
   await p.screenshot({path:dir+'/'+tag+'-'+control+'-'+id+'.png'});
  };
  p.on('pageerror',e=>errors.push(e.message.slice(0,200)));
@@ -47,14 +51,14 @@ async function visit(browser,tag,control){
   else await p.keyboard.press('i');
   await state('drive');await wait(240);
  }
- async function forward(until){
+ async function forward(...until){
   const go=p.locator('#touchbar button[data-key="W"]');
   if(pad)await press(7,.78);
   else if(touch){
    const b=await go.boundingBox();
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:b.x+b.width*.5,y:b.y+b.height*.5}]});
   }else await p.keyboard.down('w');
-  try{await change(until)}
+  try{await check(...until)}
   finally{
    if(pad)await lift();
    else if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -74,44 +78,61 @@ async function visit(browser,tag,control){
   await state('drive',140000);await wait(610);
  }
  const sound=()=>pad?click(3):touch?tap(1112,641):p.keyboard.press('k');
+ // Select one of the non-request hints, even when a return is available.
+ async function hint(row,current){
+  if(pad){
+   for(let i=0;i<Math.abs(current-row);i++)await click(current<row?5:4);
+  }else if(touch)await tap(900,242+row*64);
+  else await p.keyboard.press(String(6+row));
+ }
  try{
-  await enter(); assert.equal(await flags(),0);
+  await enter();
+  assert.equal(await read(),null);
   await shot('radio');
-  await forward(8);
+  await forward(0,1,0);
   await shot('pickup');
-  await forward(65);
-  await wait(410);
-  await shot('reward');
-  await open(); await shot('journal');
+  await forward(1,0,1);
+  await wait(410);await shot('reward');
+  await open();await shot('journal');
   if(!pad&&!touch){
-   await sound();await change(577);
+   await sound();await check(1,0,1,true);
    await p.keyboard.press('Enter');await state('drive');
-   await wait(7990);await shot('quiet-directions');
-   await open();await sound();await change(65);
+   await wait(6160);await shot('quiet-directions');
+   await open();await sound();await check(1,0,1);
   }
-  await near(); assert.equal(await flags(),65);
-  await forward(81); await shot('second');
-  await open();
-  if(pad)await click(4);
-  else if(touch)await tap(935,336);
-  else await p.keyboard.press('q');
-  await shot('side-trip');
-  await near(); await forward(113); await shot('both');
-  await enter(); assert.equal(await flags(),113);
+  // The first two pickups are outside the ranger request. Keep going
+  // even once the request has been filled and old three-item limit passed.
+  for(let i=0;i<6;i++){
+   if(i)await open();
+   const row=[1,2,0,1,2,1][i];
+   await hint(row,i===0?0:3);
+   if(i===1)await shot('side-trip');
+   await near();await check(1,i,1);
+   if(i===2)await shot('requested');
+   await forward(1,i+1,1);
+   if(i===0||i===3)await shot('carry-'+(i+1));
+  }
+  const packed=await read();
+  assert.equal(packed.recent.length,3);
+  await enter();await check(1,6,1);
+  assert.deepEqual(await read(),packed);
   await open();await shot('restored');
-  await near(); assert.equal(await flags(),113);
-  await forward(455);await wait(720);
-  await shot('finished');
-  await open(); await sound(); await change(967);
-  await shot('patches'); await sound(); await change(455);
-  if(pad)await click(0);
-  else if(touch)await tap(850,575);
-  else await p.keyboard.press('Enter');
-  await change(448);
-  await shot('replay');
+  await near();await check(1,6,1);
+  await forward(7,0,2);await wait(530);
+  await shot('batch');
+  const result=await read();
+  assert.equal(result.best,6);assert.deepEqual(result.shelf,packed.recent);
+  await open();await sound();await check(7,0,2,true);
+  await shot('patches');await sound();await check(7,0,2);
+  // Another new request and reward without restarting a round.
+  await near();await forward(7,1,2);
+  await open();await near();await forward(8,0,3);await wait(500);
+  await shot('next');
+  assert.deepEqual((await read()).awards,[1,1,1]);
   await p.goto(base+'?park='+tag);
   assert.equal(await p.locator('[data-tag="'+tag+'"] .souvenirs i').count(),3);
   assert.equal(await p.locator('.placeCard .souvenirs i').count(),3);
+  assert.match(await p.locator('.placeCard .souvenirs').getAttribute('aria-label'),/^8 returned/);
   await shot('trip-desk');
   assert.deepEqual(errors,[]);
  }catch(e){

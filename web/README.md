@@ -5,7 +5,7 @@
 ## Playing the local build
 
 - Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
-- Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). The browser saves a small per-park value in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
+- Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). Drive through any glowing finds and return a whole bag at the ranger station. New finds replace the ones you leave behind. The browser saves a small per-park journal in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
 - Race and Explore use [the same driving controls](../README.md#driving-in-race-and-explore). Steer with the left stick, accelerate with A or RT, brake and reverse with B or LT. Tap RB at speed to hop or hold it with gas and steering to drift. Use LB for an item in Race or the radio in Explore. Y spends Momentum in Race and goes faster in Explore.
 - Orbit the driver a full 360° and tilt with the right stick, a drag or the arrow keys. Your chosen angle stays with the driver through turns. Click the right stick (R3) or press R to return behind the kart. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
@@ -58,6 +58,7 @@ for park in JOTR OLYM YOSE; do TAG=$park L=camera-$park node camera.cjs; done
 node stream.cjs
 node roam.cjs JOTR OLYM YOSE
 node lost-found.cjs
+node lost-upgrade.cjs
 node audit.cjs
 node audit.cjs cast
 node studio.cjs
@@ -67,7 +68,9 @@ L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 
 The controls test uses virtual gamepads with the real browser build. It compares rendered frames after orbiting, looking back, releasing X, recentering and pushing the left stick forward. The hub test starts with the two triggers at zero, tests both camera axes independently and checks that the view holds while steering. It also checks maps, pause, driving and reverse. This does not measure physical stick wear, feel or vibration.
 
-The Lost & Found browser test uses a clean context for each park. It drives all nine pickups, returns a pair together, checks the bag after reopening, changes the radio and replays while keeping the patches. It uses keyboard, virtual gamepad and emulated touch inputs. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to run one input across all three parks.
+The Lost & Found browser test uses a clean context per park. It drives to a first return, collects a mixed bag of six, reloads, turns everything in, then earns another patch without a restart. It checks requests, radio settings, shelf order, best delivery and the earned park-card art in local storage. The defaults are keyboard in Joshua Tree, a virtual controller in Olympic and emulated touch in Yosemite. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to try one input across all three parks.
+
+The upgrade test opens saved examples from the older Lost & Found, including an unfinished bag, a muted park and a replay with all patches. It checks that returns still work and the parks stay separate.
 
 Each offline check saves one park in a fresh profile and disconnects from the network before Explore, the guided visit, a race and Model Studio. It requires zero requests for game data while offline.
 

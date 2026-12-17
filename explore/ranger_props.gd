@@ -51,20 +51,149 @@ func badge(p:Vector3,r:float,col:=TEAL)->void:
 	for s:float in SIDES:
 		block(p+Vector3(s*.21,-.14,.0)*r+Z*.013,Vector3(.55,.76,.06)*r,TEAL,INK,.002,Basis(Z,.71*s))
 
-func belonging(kind:String)->MeshInstance3D:
+func belonging(kind:String)->Mesh:
 	match kind:
 		"hat":_hat()
 		"bottle":_canteen()
 		"camera":_camera()
 		"glasses":_binoculars()
 		"pack":_rucksack()
-	var mesh:=_panel_mesh()
-	var item:=MeshInstance3D.new()
-	item.mesh=mesh
-	item.name=kind
-	item.material_override=surface
-	add_child(item)
-	return item
+		"mug":_mug()
+		"compass":_compass()
+		"book":_sketchbook()
+		"lantern":_camp_lamp()
+		"beanie":_cap()
+		"lunchbox":_lunchbox()
+		"bear":_teddy()
+	return _panel_mesh()
+
+func _hoop(p:Vector3,rx:float,ry:float,t:float,col:String,m:=BRASS,a:=.0,b:=TAU)->void:
+	var curve:=PackedVector3Array()
+	for j in 25:
+		var phi:=lerpf(a,b,j/24.)
+		curve.append(p+Vector3(rx*cos(phi),ry*sin(phi),.0))
+	_wire(curve,Z,t,col,m,8)
+
+func _mug()->void:
+	var p:=-X*.068
+	turn(p,[.0,-.262,.204,-.262,.243,-.25,.263,-.201,.268,.198,.276,.219,.276,.243,.25,.248,.244,.218,.237,-.17,.216,-.204,.0,-.204],"14a99e",ENAMEL,Basis.IDENTITY,36)
+	turn(p,[.0,-.263,.221,-.263,.25,-.244,.256,-.222],BUTTER,ENAMEL)
+	turn(p,[.251,.181,.263,.224,.281,.227,.284,.242,.274,.255,.247,.255,.24,.241,.244,.215],DARK,STEEL,Basis.IDENTITY,36)
+	_hoop(p+X*.299,.144,.17,.038,"1e7776",ENAMEL,-1.95,1.95)
+	# Speckled enamel with a sun-and-mountain badge.
+	for j in 34:
+		var b:=Basis(Y,j*2.4)
+		var pos:=p+b.z*.263+Y*_rng.randf_range(-.174,.19)
+		wheel(pos,_rng.randf_range(.004,.011),.013,BUTTER,INK,b.z)
+	badge(p+Z*.266,.139,"a6341f")
+
+func _compass()->void:
+	_hoop(Y*.348,.091,.096,.018,GOLD)
+	wheel(Y*.289,.055,.105,NUT,BRASS,Y)
+	turn(Vector3.ZERO,[.0,-.082,.279,-.082,.322,-.049,.322,.059,.303,.086,.285,.089,.28,.062,.0,.06],GOLD,BRASS,FACE,44)
+	wheel(Z*.064,.277,.014,"173e42",ENAMEL)
+	wheel(Z*.073,.247,.009,BUTTER,PAINT)
+	for i in 32:
+		var b:=Basis(Z,i*TAU/32.)
+		var major:=i%8==0
+		block(b.y*(.195 if major else .221)+Z*.081,Vector3(.025 if major else .011,.076 if major else .035,.009),CHILI if i==0 else TEAL,INK,.003,b)
+	for s:float in SIDES:
+		var needle:=Basis(Z,-.58)*Y*s
+		rod(Z*.102,Z*.102+needle*.224,.047,CHILI if s>0 else "143963",ENAMEL,5,.003)
+	wheel(Z*.145,.034,.018,GOLD)
+
+func _sketchbook()->void:
+	block(Vector3.ZERO,Vector3(.481,.589,.129),BUTTER,PAPER)
+	for s:float in SIDES:
+		block(Z*.075*s,Vector3(.507,.616,.037),TEAL,HEMP,.015)
+	block(-X*.24,Vector3(.049,.605,.18),"124a4d",HEMP)
+	for i in 6:
+		var p:=Y*(i*.093-.225)-X*.24
+		_wire(PackedVector3Array([p+Vector3(.067,.0,.096),p+Vector3(-.064,.0,.115),p+Vector3(-.064,.0,-.106),p+Vector3(.067,.0,-.093)]),Y,.014,GOLD,BRASS,8)
+	block(X*.167,Vector3(.042,.629,.203),"df5429",HEMP)
+	block(Vector3(-.016,.015,.095),Vector3(.269,.32,.012),BUTTER,PAPER)
+	badge(Vector3(-.016,.053,.105),.093)
+	for j in 2:block(Vector3(-.016,-.072-.037*j,.107),Vector3(.166,.011,.007),TEAL,INK)
+	var p:=X*.281
+	rod(p-Y*.208,p+Y*.262,.029,"ffb417",PAINT,6)
+	rod(p-Y*.208,p-Y*.279,.029,"f6c998",WOOD,6,.004)
+	rod(p-Y*.26,p-Y*.288,.012,DARK,INK,7,.001)
+	wheel(p+Y*.257,.03,.043,GOLD,BRASS,Y)
+	wheel(p+Y*.301,.028,.045,CHILI,HEMP,Y)
+	block(Vector3(.264,.03,.0),Vector3(.114,.084,.104),NUT,HEMP)
+
+func _camp_lamp()->void:
+	_hoop(Y*.12,.236,.303,.015,DARK,STEEL,-.24,PI+.24)
+	turn(Vector3.ZERO,[.0,-.366,.205,-.366,.216,-.328,.19,-.209,.14,-.184,.0,-.184],CHILI,ENAMEL)
+	turn(Vector3.ZERO,[.0,-.2,.119,-.2,.16,-.135,.149,.062,.116,.144,.0,.144],"ffcc6d",GLASS)
+	turn(Vector3.ZERO,[.0,.12,.192,.12,.207,.145,.094,.217,.094,.259,.0,.263],CHILI,ENAMEL)
+	for y:float in [-.34,-.189,.117,.262]:wheel(Y*y,.221 if y<-.3 else .179 if y<.24 else .078,.023,GOLD,BRASS,Y)
+	for s:float in SIDES:
+		rod(Vector3(s*.185,-.226,.0),Vector3(s*.19,.133,.0),.02,TEAL,STEEL)
+		_wire(PackedVector3Array([Vector3(s*.129,-.206,.105),Vector3(.0,-.041,.171),Vector3(-s*.129,.13,.106)]),Z,.01,NUT,BRASS,6)
+		wheel(Vector3(.203*s,.065,.0),.038,.075,GOLD,BRASS,X)
+	wheel(Vector3(.0,-.26,.208),.044,.037,DARK,STEEL)
+
+func _ball(p:Vector3,sizes:Vector3,col:String,m:=HEMP)->void:
+	var section:=[]
+	for j in 13:
+		var a:=PI*(j/12.-.5)
+		section.append(maxf(.0,cos(a)))
+		section.append(sin(a))
+	turn(p,section,col,m,Basis.IDENTITY.scaled(sizes),20)
+
+func _cap()->void:
+	var plum:="933359"
+	turn(Vector3.ZERO,[.0,-.221,.261,-.221,.27,-.121,.25,.083,.195,.194,.102,.251,.0,.263],plum,HEMP,Basis.IDENTITY,32)
+	turn(Vector3.ZERO,[.249,.048,.262,.059,.246,.116,.229,.124],CHILI,HEMP)
+	turn(Vector3.ZERO,[.0,-.27,.27,-.27,.294,-.234,.294,-.092,.27,-.06,.0,-.056],CHILI,HEMP,Basis.IDENTITY,32)
+	for j in 36:
+		var b:=Basis(Y,j*PI/18.)
+		rod(b.z*.29-Y*.237,b.z*.29-Y*.092,.013,"f0713c",HEMP,6)
+		rod(b.z*.264-Y*.063,b.z*.252+Y*.043,.009,"be5274",HEMP,6)
+	_ball(Y*.316,Vector3(.123,.116,.122),GOLD)
+	for i in 12:
+		var b:=Basis(Y,i*2.4)
+		_ball(b.z*.087+Y*(.271+i*.009),Vector3.ONE*.049,"ffcb59")
+	block(Vector3(.0,-.169,.299),Vector3(.162,.123,.023),BUTTER,HEMP)
+	badge(Vector3(.0,-.163,.313),.05)
+
+func _lunchbox()->void:
+	block(-Y*.071,Vector3(.689,.331,.322),"f99019",ENAMEL,.047)
+	block(Y*.162,Vector3(.708,.161,.35),CHILI,ENAMEL,.062)
+	block(Y*.081,Vector3(.711,.043,.349),BUTTER,ENAMEL)
+	_wire(PackedVector3Array([Vector3(-.147,.235,.0),Vector3(-.14,.353,.0),Vector3(.14,.353,.0),Vector3(.147,.235,.0)]),Z,.032,TEAL,HEMP)
+	for s:float in SIDES:
+		var p:=X*(s*.217)
+		block(p+Y*.07+Z*.184,Vector3(.084,.172,.037),NUT,BRASS)
+		block(p+Y*.092+Z*.204,Vector3(.069,.083,.026),GOLD,BRASS)
+		wheel(p+Y*.019+Z*.206,.015,.008,BUTTER)
+		wheel(X*(s*.146)+Y*.244,.055,.032,GOLD,BRASS,Y)
+	badge(Vector3(.0,-.059,.164),.116)
+
+func _teddy()->void:
+	# Tiny mended camping bear with felt pads, glass eyes and a tied scarf.
+	var brown:="a15429"
+	var honey:="d58a42"
+	_ball(-Y*.134,Vector3(.181,.215,.144),brown)
+	_ball(Vector3(.0,.141,.016),Vector3(.238,.205,.175),honey)
+	_ball(Vector3(.0,.092,.174),Vector3(.123,.078,.056),"ffd197")
+	for s:float in SIDES:
+		var p:=X*s
+		_ball(p*.185+Y*.291,Vector3(.095,.098,.062),brown)
+		_ball(p*.185+Y*.291+Z*.042,Vector3(.059,.061,.036),"ffb670")
+		_ball(p*.101+Y*.161+Z*.17,Vector3.ONE*.036,DARK,GLASS)
+		_ball(p*.101+Vector3(-.009,.174,.2),Vector3.ONE*.009,BUTTER,INK)
+		_ball(p*.184-Y*.135,Vector3(.079,.129,.095),honey)
+		_ball(p*.129-Y*.263+Z*.105,Vector3(.109,.103,.108),brown)
+		_ball(p*.129-Y*.271+Z*.199,Vector3(.07,.062,.025),"ffc68b")
+		rod(Vector3(.0,.073,.232),p*.039+Vector3(.0,.082,.226),.006,DARK,HEMP,6)
+	_ball(Vector3(.0,.112,.229),Vector3(.041,.027,.019),DARK,GLASS)
+	rod(Vector3(.0,.073,.232),Vector3(.0,.108,.232),.006,DARK,HEMP,6)
+	wheel(-Y*.041,.174,.082,"00867f",HEMP,Y)
+	block(Vector3(.116,-.113,.152),Vector3(.077,.188,.046),"0a9691",HEMP,.015,Basis(Z,.4))
+	_ball(Vector3(.1,-.043,.152),Vector3.ONE*.048,TEAL)
+	badge(Vector3(-.054,-.129,.143),.038)
 
 func _hat()->void:
 	# Rolled, tilted brim with a stitched edge and two pinches in the crown.

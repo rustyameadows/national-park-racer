@@ -14,11 +14,13 @@ const params=new URLSearchParams(location.search);
 const requested=(params.get('tag')||params.get('park')||location.hash.slice(1).split('/').pop()||'').toLowerCase();
 const pref=(name,def)=>{try{return localStorage.getItem('pb.'+name)??def}catch{return def}};
 const save=(name,value)=>{try{localStorage.setItem('pb.'+name,value)}catch{}};
-// One small, local item mask for each playable Explore park.
+// Saves stay in this browser. Read the earlier item mask until the first
+// journal write. Leave the original intact so the old build still works.
 window.parkFinds=code=>Number(pref('lost.'+code,'0'))|0;
-window.parkKeepFinds=(code,flags)=>{
- save('lost.'+code,String(flags));
- return pref('lost.'+code,'')===String(flags);
+window.parkJournal=code=>pref('lost2.'+code,'');
+window.parkKeepJournal=(code,journal)=>{
+ save('lost2.'+code,journal);
+ return window.parkJournal(code)===journal;
 };
 let tag=Object.keys(parks).find(k=>[slug(k),k.toLowerCase()].includes(requested))||'JOTR';
 let driver=Math.max(0,crew.indexOf(pref('driver','Maple')));
@@ -36,10 +38,18 @@ function toggleMute(){mute=!mute;save('mute',mute?'1':'0');updateAudio()}
 // Bring the same earned artwork back to the travel desk after a visit.
 function souvenirs(code,index){
  const flags=window.parkFinds(code);
- const patches=(flags|(flags>>6))&7;
+ let patches=(flags|(flags>>6))&7, total=null;
+ try{
+  const book=JSON.parse(window.parkJournal(code)||'null');
+  if(book?.version===2&&Array.isArray(book.pockets)&&Array.isArray(book.awards)){
+   patches=book.awards.slice(0,3).reduce((mask,n,i)=>n>0?mask|(1<<i):mask,0);
+   if(Number.isSafeInteger(book.returned))total=book.returned;
+  }
+ }catch{}
  if(!patches)return '';
  const earned=[0,1,2].filter(i=>patches&(1<<i));
- return '<span class="souvenirs" role="img" aria-label="'+earned.length+' of 3 Lost &amp; Found patches">'+earned.map(i=>'<i style="background-position:'+i*50+'% '+index*50+'%"></i>').join('')+'</span>';
+ const label=(total??earned.length)+' returned in Lost &amp; Found';
+ return '<span class="souvenirs" role="img" aria-label="'+label+'" title="'+label+'">'+earned.map(i=>'<i style="background-position:'+i*50+'% '+index*50+'%"></i>').join('')+'</span>';
 }
 function choose(k,update=true){
  tag=k;
@@ -86,7 +96,7 @@ function controls(){
    ['Photo','Pause, then X','O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
   html+='<p class="subtle">On the map, use LB and RB to choose a lookout. Press A to visit or move the left stick to place a pin. RT travels to the cursor. D-pad right opens Lost &amp; Found.</p>'+
-   '<p class="subtle">In Lost &amp; Found, choose a report with LB or RB. A tracks it, X starts nearby and Y toggles the radio. Drive or walk into the glow, then return the item to the ranger.</p>'+
+   '<p class="subtle">Walk or drive through any glowing find. Bring a whole bag to the ranger window for stamps and patches. New finds appear when you explore elsewhere. A ranger request earns an extra stamp. In Lost &amp; Found, LB or RB selects a hint or the station, A toggles directions, X starts nearby and Y toggles the radio.</p>'+
    '<p class="subtle">In free camera, fly with the left stick, aim with the right and change height with LB / RB or Q / E. Y or Space pins a spot. A or Enter travels there. B or Tab returns.</p>';
  }
  html+='<h3>Touch &amp; menus</h3><p class="subtle">In landscape, use the arrows to steer, hold Go to drive, hold Brake to reverse and drag the scene to look around. Hold Rear to look behind you. Tap the minimap to open it. In menus, use the D-pad, A to choose and B to go back. On the park screen Y opens drivers, X opens settings and LB / RB change parks.</p>';

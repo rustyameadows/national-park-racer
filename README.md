@@ -75,9 +75,13 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 
 ### Lost & Found
 
-On free drives or walks, listen for two tones and read the ranger’s note. Try the glowing find just ahead of the starting point. Pass through its ring, then head for the red pennant and cross the ring by the return window. You can carry multiple finds and turn them in together. Each of the three parks has three items and three different souvenir patches.
+Explore Joshua Tree, Olympic or Yosemite on foot or by kart. Pick up any glowing belongings you pass. Keep roaming with as many as you like, then cross the gold ring below the ranger’s red pennant to return your whole bag. New items turn up in different places as you travel. There’s no timer or last round.
 
-Tap **LB**, press **L** or tap the radio to open the journal. **Show the way** points to the selected find without moving you. **Start nearby** places you a few metres away. Finish the approach on foot or by kart. The guided tour, postcards and free camera leave items alone. Earned patches appear on each park card at the travel desk. The game remembers your bag, shelf, patches and radio setting on this device. **Play again** keeps the patches. These are [fictional windows inspired by historic park buildings](geography/explore/lost-found.md).
+Each item earns a stamp. The mint glow marks a ranger request. Return any matching item for one extra stamp per trip. Your first return and every fifth stamp earn park patches. The three designs repeat with higher counts. The station displays your three most recent returns.
+
+Tap **LB**, press **L** or tap the radio to open the journal. The map offers a few optional hints. **Show the way** points to one of them. **Start nearby** leaves a short drive or walk. Pick the station for the same help on the way back. Switch the radio off to explore without calls. The guide, postcards and free camera leave finds alone.
+
+The game remembers your bag, patch collection, shelf, best delivery and radio setting on this device. [Read about the historical buildings and how the game places belongings](geography/explore/lost-found.md).
 
 ### Explore extras
 
@@ -91,7 +95,7 @@ Tap **LB**, press **L** or tap the radio to open the journal. **Show the way** p
 | Fly, rise or descend | W A S D, E or Q | Left stick, RB or LB |
 | Pin a spot, land or return in free camera | Space, Enter or Tab | Y, A or B |
 | Lost & Found | L or click the radio | Tap LB or D-pad right on map |
-| Select a report in Lost & Found | Q / E or click a row | LB / RB |
+| Select a hint or the station | Q / E or click a row | LB / RB |
 | Track / start nearby | Enter / I | A / X |
 | Toggle radio calls in the journal | K | Y |
 | Return to the nearest safe part of the loop | T | D-pad left on field map |

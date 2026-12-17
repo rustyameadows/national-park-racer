@@ -7,8 +7,11 @@ const Outpost=preload("ranger_station.gd")
 const Props=preload("ranger_props.gd")
 const Sound=[preload("dispatch.wav"),preload("stow.wav"),preload("patch.wav")]
 const Book=preload("field_book.gd")
-const DESK:=3
-const ALL:=Book.ALL
+const DESK:=-1
+const NONE:=-2
+const POOL:=10
+const RANGE_M:=62.
+const REST_M:=78.
 const DROP_RADIUS:=2.08
 const PICK_RADIUS:=1.62
 enum {REPORT, FOUND, RETURNED}
@@ -20,94 +23,105 @@ const POSTS:={
 	"OLYM":[Vector2(-76.421,34.016),Vector2(-.575629,.817711),"Hoh · early 1920s"],
 	"YOSE":[Vector2(-191.3741,3.6449),Vector2(-.987818,-.155611),"Yosemite Village · 1920s"]
 }
-# One find near the entrance, one near a lookout and one off the loop.
-# Last values are an approach distance from the surveyed viewpoint and
-# the mapped side path. The alternate start always remains a little drive away.
-const JOBS:={
-	"JOTR":[
-		["hat","Sun hat","Hidden Valley","A gust took a visitor’s hat at the first bend.","That hat has seen twelve summers!","Desert sun"],
-		["bottle","Blue canteen","Hidden Valley lookout","Look for a blue canteen near the valley view.","Its owner recognized the dent in the lid.","Rock garden"],
-		["camera","Trail camera","Intersection Rock access","A camper left a camera by the access road.","Their whole trip is still on that roll!","Joshua tree"]
-	],
-	"OLYM":[
-		["pack","Rain pack","Hall of Mosses","Someone left a yellow pack beside the trail.","A dry pair of socks, just in time!","Sword fern"],
-		["glasses","Binoculars","Mossy arch","A birdwatcher lost binoculars near the arch.","Now they can finish their bird count.","Old growth"],
-		["bottle","Blue canteen","Hoh Mini-Loop","Check the Mini-Loop for a missing canteen.","A little hiker has their lucky bottle back.","Raindrop"]
-	],
-	"YOSE":[
-		["camera","Red camera","Cook’s Meadow","A red camera slipped out by the first turn.","Their first photo of Half Dome is safe!","Half Dome"],
-		["hat","Sun hat","Half Dome lookout","A family lost a hat near the Half Dome view.","One less sunburn in the family!","Meadow bloom"],
-		["glasses","Binoculars","Sentinel Bridge","Look for binoculars near Sentinel Bridge.","Their grandfather made that leather strap.","Merced River"]
-	]
-}
 var v:Node
 var code:String
-var jobs:Array
-var position_list:=PackedVector2Array()
-var approaches:=PackedVector2Array()
+var book:=Book.new()
+var sites:Array
+var points:=PackedVector2Array()
+var kinds:=PackedInt32Array()
+var window:Vector2
+var window_start:Vector2
+var resting:={}
+var travel:=.0
+var last_scan:=Vector2.INF
+var nearby:Array[int]=[]
 var desk:Outpost
 var kit:Props
+var meshes:Array[Mesh]=[]
 var props:Array[MeshInstance3D]=[]
 var lights:Array[MeshInstance3D]=[]
+var return_light:MeshInstance3D
+var flying:MeshInstance3D
 var effect:MeshInstance3D
 var speaker:=AudioStreamPlayer.new()
-var bag:=0
-var done:=0
-var patches:=0
-var target:=0
-var quiet:=false
-var tracking:=false
-var saved:=true
-var ever_saved:=false
+var target:=NONE
+var show_home:=true
+var picked_request:=false
+var tip:=NONE
+var last_tip:=-1
 var event:=REPORT
 var elapsed:=.0
 var banner:=.0
 var announce:=.42
 var last_pick:=-1
-var delivery:=0
+var delivery:={}
 var clock:=.0
 var flash_origin:=Vector3.ZERO
 var fly_from:=Vector3.ZERO
-var focus:=-1
+var focus:=NONE
+var focus_origin:=Vector3.ZERO
 
 static func entrance(trail:RefCounted)->float:
 	# Start on the long, level stretch before the bend in the Hoh.
 	return trail.length*.19-15. if trail.code=="OLYM" else .0
 
-static func count(bits:int)->int:
-	return (bits&1)+((bits>>1)&1)+((bits>>2)&1)
-
 func available(i:int)->bool:
-	return i>=0 and i<DESK and ((bag|done)&(1<<i))==0
+	return i>=0 and i<sites.size() and book.turns[i]>=0
 
-func _point(s:float)->Vector2:
-	return Rover.flat(v.trail.at(s))/v.trail.scale_m
+func point(i:int)->Vector2:
+	return window if i==DESK else points[i]
+
+func _coord(i:int,offset:int)->Vector2:
+	return Vector2(sites[i][offset],sites[i][offset+1])*.01
+
+func approach(i:int)->Vector2:
+	if i==DESK:return window_start
+	return _coord(i,4+4*(book.turns[i]&1))
+
+func _set_site(i:int)->void:
+	var turn:=absi(book.turns[i])
+	var first:int=Book.FIRST[code][i] if i<3 else (i*7+code.hash()%11+int(i/12.))%Book.KINDS.size()
+	kinds[i]=(first+turn*5)%Book.KINDS.size()
+	points[i]=_coord(i,2+4*(turn&1))
 
 func _locations()->void:
-	var start:=entrance(v.trail)
-	var on_loop:float=v.stops[2 if code=="OLYM" else 0].s
-	# At the exact valley stop the falling grade puts the canteen behind
-	# the driver's hat. Keep it on the level approach to the same lookout.
-	if code=="JOTR":on_loop-=12.
-	var spur:String=jobs[2][2]
-	var side:Vector2=v.trail.ground.field.labels[spur]
-	var heading:=deg_to_rad(v.trail.ground.field.BEARINGS[code][spur])
-	var station:Vector2=POSTS[code][0]
-	var normal:Vector2=POSTS[code][1].normalized()
-	var first:=_point(start)
-	position_list=PackedVector2Array([_point(start+8.45),_point(on_loop),side+Rover.forward(heading)*9.4,station+normal*3.35])
-	approaches=PackedVector2Array([first,_point(on_loop-8.),side,first.lerp(position_list[DESK],.47)])
+	# Authored once against actual Rover collisions, not sampled at runtime.
+	# The centimetre coordinates include a safe approach for both variants.
+	window=POSTS[code][0]+POSTS[code][1].normalized()*3.35
+	# Face the window from out front. The old start on the entrance line
+	# could score a second, replenished item on the way to a hand-in.
+	window_start=window+POSTS[code][1].normalized()*7.6
+	sites=JSON.parse_string(FileAccess.get_file_as_string("res://explore/"+code+"_finds.dat"))
+	book.open(code,sites.size())
+	if book.migrated:book.keep()
+	points.resize(sites.size())
+	kinds.resize(sites.size())
+	for i in sites.size():
+		_set_site(i)
+		if not available(i):resting[i]=.0
+
+func _instance()->MeshInstance3D:
+	var item:=MeshInstance3D.new()
+	item.material_override=kit.surface
+	item.visible=false
+	kit.add_child(item)
+	return item
+
+func _place(light:MeshInstance3D,at:Vector2)->void:
+	var ground:RefCounted=v.trail.ground
+	var up:Vector3=ground.normal(at,.64)
+	var x:=Vector3.RIGHT.slide(up).normalized()
+	light.basis=Basis(x,up,x.cross(up))
+	light.position=Rover.vector(at,ground.height(at)+.042)
 
 func setup(visit:Node)->void:
 	v=visit
 	code=v.host.code
-	jobs=JOBS[code]
 	_locations()
 	var g:RefCounted=v.trail.ground
 	scale=Vector3.ONE*g.scale_m
 	speaker.volume_db=-7.
 	add_child(speaker)
-	_read()
 	desk=Outpost.new()
 	add_child(desk)
 	desk.dress(v.host,POSTS[code][0],POSTS[code][1])
@@ -117,178 +131,234 @@ func setup(visit:Node)->void:
 	kit=Props.new()
 	add_child(kit)
 	kit.prepare(desk.surface)
-	for i in DESK:
-		var prop:=kit.belonging(jobs[i][0])
-		props.append(prop)
-		desk.rack(i,prop.mesh,kit.surface)
-	for i in DESK+1:
-		var at:=position_list[i]
-		var beacon:=kit.beacon(i==DESK)
-		var up:Vector3=g.normal(at,.64)
-		var across:=Vector3.RIGHT.slide(up).normalized()
-		beacon.basis=Basis(across,up,across.cross(up))
-		beacon.position=Rover.vector(at,g.height(at)+.042)
-		lights.append(beacon)
-	effect=kit.sparkles()
+	for kind:String in Book.KINDS:meshes.append(kit.belonging(kind))
+	for i in 3:desk.rack(i,meshes[0],kit.surface)
 	_update_shelf()
-	_auto()
+	# A find is data until the player comes close. Reuse the same meshes
+	# in the landscape, in the pickup animation and behind the counter.
+	for i in POOL:
+		props.append(_instance())
+		lights.append(kit.beacon(false))
+		lights[i].visible=false
+	return_light=kit.beacon(true)
+	_place(return_light,window)
+	flying=_instance()
+	effect=kit.sparkles()
 	visible=false
-
-func _auto()->void:
-	tracking=false
-	target=DESK
-	if bag:return
-	for i in DESK:
-		if available(i):
-			target=i
-			return
+	if book.quiet or (book.ever_saved and not book.migrated and not book.bag):announce=-1.
 
 func _update_shelf()->void:
-	for i in DESK:
-		desk.shelf[i].visible=bool(done&(1<<i))
+	for i in 3:
+		var slot:=desk.shelf[i]
+		slot.visible=i<book.shelf.size()
+		if slot.visible:
+			slot.mesh=meshes[book.shelf[i]]
+			slot.position.y=1.44-slot.scale.y*slot.mesh.get_aabb().position.y
 
-func _read()->void:
-	var state:=Book.read(code)
-	done=state&ALL
-	bag=((state>>3)&ALL)&~done
-	patches=Book.collection(state)
-	quiet=bool(state&512)
-	ever_saved=state!=0
-	for i in DESK:
-		if bag&(1<<i):last_pick=i
-
-func _save()->void:
-	# Only per-park item flags and the radio preference. No identity, GPS
-	# history or network request. A private browser may deny local storage.
-	ever_saved=true
-	saved=Book.write(code,done,bag,patches,quiet)
-
-func guiding()->bool:
-	# Muting unsolicited dispatches must not silence a route the player
-	# has requested explicitly, or hide the way back with a full bag.
-	return not quiet or tracking or bag!=0
+func route()->int:
+	if target!=NONE:return target
+	return DESK if book.bag and show_home else NONE
 
 func toggle_radio()->void:
-	quiet=not quiet
-	tracking=false
-	announce=-1. if quiet else .2
+	book.quiet=not book.quiet
+	announce=-1. if book.quiet else .15
 	banner=.0
-	if quiet:speaker.stop()
-	_save()
-
-func again()->void:
-	if done!=ALL:return
-	done=0
-	_update_shelf()
-	delivery=0
-	last_pick=-1
-	_auto()
-	_save()
-	announce=.2
-	banner=.0
-	event=REPORT
+	if book.quiet:speaker.stop()
+	book.keep()
 
 func choose(i:int)->void:
-	target=i if available(i) else DESK
-	tracking=true
-	announce=.12
+	if i==NONE and book.bag and route()==DESK:show_home=false
+	if i==DESK:show_home=true
+	target=i if available(i) or i==DESK else NONE
 	banner=.0
-	if quiet:_cue(REPORT)
+	announce=-1.
+	if target!=NONE:_cue(REPORT)
+
+func quick_note()->bool:
+	return event==FOUND and (book.bag>1 or book.returned>0)
 
 func _cue(which:int)->void:
+	tip=NONE
 	event=which
 	elapsed=.0
-	banner=7.6 if which==REPORT else 4.2 if which==FOUND else 5.4
+	banner=5.7 if which==REPORT else 4.6
+	if which==FOUND:banner=2.75 if book.bag==1 and not book.returned else 1.75
 	announce=-1.
-	if not quiet:
+	if not book.quiet:
 		speaker.stream=Sound[which]
 		speaker.play()
 
+func _radio_tip()->void:
+	# One passing call per request, only if the player is already near the
+	# right kind. It never sets a route or displaces a personal map pin.
+	if book.quiet or target!=NONE or elapsed<11. or travel<45.:return
+	if not v.ui.visible or last_tip==book.bonuses or book.requested() or v.pin.is_finite():return
+	for i in nearby:
+		if kinds[i]!=book.request():continue
+		var d:float=points[i].distance_to(v.here())
+		if d<12. or d>44.:continue
+		_cue(REPORT)
+		banner=3.8
+		tip=i
+		last_tip=book.bonuses
+		break
+
 func _pick(i:int)->void:
-	bag|=1<<i
-	last_pick=i
-	target=DESK
-	_save()
+	last_pick=kinds[i]
+	picked_request=last_pick==book.request() and not book.requested()
+	book.stow(last_pick)
+	# Keep the displaced find out of view. A reload cannot put the
+	# original back, and waiting at a marker cannot score a second time.
+	book.turns[i]=-(book.turns[i]%Book.PERIOD+1)
+	resting[i]=travel
+	if target==i or (picked_request and target>=0 and kinds[target]==last_pick):target=NONE
+	book.keep()
 	_cue(FOUND)
-	fly_from=props[i].position
+	flying.mesh=meshes[last_pick]
+	fly_from=Rover.vector(points[i],v.trail.ground.height(points[i])+.66)
 	flash_origin=fly_from
+	last_scan=Vector2.INF
 	if v.has_kart:v.rover.emote=Act.PICK
 
 func _deliver()->void:
-	delivery=bag
-	done|=bag
-	patches|=bag
-	bag=0
-	last_pick=-1
+	delivery=book.deliver()
+	show_home=true
+	if target==DESK:target=NONE
 	_update_shelf()
-	_save()
-	_auto()
+	book.keep()
 	_cue(RETURNED)
-	flash_origin=lights[DESK].position+Vector3.UP*.72
-	if done!=ALL:announce=banner+.65
-	if v.has_kart:v.rover.emote=Act.WIN if done==ALL else Act.LAP
+	flash_origin=return_light.position+Vector3.UP*.72
+	if v.has_kart:v.rover.emote=Act.WIN if delivery.earned else Act.LAP
+
+func _refresh(now:Vector2)->void:
+	# Require real movement after pickup and ample distance from BOTH
+	# positions before replenishing. This also keeps new finds off camera.
+	var changed:=false
+	for i:int in resting.keys():
+		if travel-resting[i]<28.:continue
+		if _coord(i,2).distance_squared_to(now)<REST_M*REST_M:continue
+		if _coord(i,6).distance_squared_to(now)<REST_M*REST_M:continue
+		book.turns[i]=-book.turns[i]
+		_set_site(i)
+		resting.erase(i)
+		changed=true
+	if changed:book.keep()
+
+func _scan(now:Vector2)->void:
+	if last_scan.distance_squared_to(now)<25.:return
+	last_scan=now
+	nearby.clear()
+	for i in sites.size():
+		if not available(i) or points[i].distance_squared_to(now)>RANGE_M*RANGE_M:continue
+		nearby.append(i)
+	nearby.sort_custom(func(i:int,j:int)->bool:
+		return points[i].distance_squared_to(now)<points[j].distance_squared_to(now))
+	for j in POOL:
+		if j>=nearby.size():
+			props[j].visible=false
+			lights[j].visible=false
+			continue
+		var i:=nearby[j]
+		_place(lights[j],points[i])
+		props[j].mesh=meshes[kinds[i]]
+
+func _crosses(p:Vector2,radius:float,previous:Vector2,now:Vector2)->bool:
+	var near:=Geometry2D.get_closest_point_to_segment(p,previous,now)
+	if near.distance_squared_to(p)>radius*radius:return false
+	return absf(v.trail.ground.height(near)-v.trail.ground.height(p))<=1.18
 
 func advance(dt:float,previous:Vector2,now:Vector2)->void:
-	# This segment is one actual Rover update. Never connect the endpoints
-	# of a teleport, camera flight, map click, guided ride or park change.
+	# Only a physical movement step can score. Never join the endpoints
+	# of a jump, free camera flight, guided ride or park change.
 	if not v.roaming or v.survey or v.mode_map or v.postcard or v.returning:return
 	clock+=dt
 	elapsed+=dt
 	banner=maxf(banner-dt,.0)
 	if announce>.0:
 		announce-=dt
-		if announce<=.0 and not quiet and (done!=ALL or bag):_cue(REPORT)
-	if previous.distance_squared_to(now)<.00000001:return
-	var motion:=now-previous
-	for i in DESK+1:
-		if i==DESK:
-			if not bag:continue
-		elif not available(i):continue
-		var p:=position_list[i]
-		var u:=clampf((p-previous).dot(motion)/motion.length_squared(),0.,1.)
-		var near:=previous+motion*u
-		var radius:=DROP_RADIUS if i==DESK else PICK_RADIUS
-		if near.distance_squared_to(p)>radius*radius:continue
-		if absf(v.trail.ground.height(near)-v.trail.ground.height(p))>1.18:continue
-		if i==DESK:_deliver()
-		else:_pick(i)
-		break
+		if announce<=.0 and not book.quiet:_cue(REPORT)
+	var step:=previous.distance_to(now)
+	if step<.0001:return
+	travel+=step
+	if last_scan.distance_squared_to(now)>=25.:
+		if not resting.is_empty():_refresh(now)
+		_scan(now)
+		_radio_tip()
+	if (book.bag or target==DESK) and _crosses(window,DROP_RADIUS,previous,now):
+		if book.bag:_deliver()
+		else:choose(NONE)
+		return
+	for i in nearby:
+		if _crosses(points[i],PICK_RADIUS,previous,now):
+			_pick(i)
+			return
+
+func suggestions(here:Vector2)->PackedInt32Array:
+	# Only a few hints belong on the map. Everything else is discoverable
+	# just by exploring, even with the radio off and no destination set.
+	var options:Array[int]=[]
+	for i in sites.size():
+		if available(i):options.append(i)
+	options.sort_custom(func(i:int,j:int)->bool:
+		return points[i].distance_squared_to(here)<points[j].distance_squared_to(here))
+	var rows:=PackedInt32Array()
+	var request:=book.request()
+	if not book.requested():
+		for i in options:
+			if kinds[i]==request:
+				rows.append(i)
+				break
+	if target>=0 and not rows.has(target):rows.append(target)
+	for i in options:
+		if rows.size()>=3:break
+		if not rows.has(i):rows.append(i)
+	while rows.size()<3:rows.append(NONE)
+	rows.append(DESK)
+	return rows
 
 func show_world()->void:
 	visible=v.roaming
 	if not visible:return
 	var accents:bool=not v.postcard and not v.survey and v.ui.visible
+	var here:Vector2=v.here()
+	_scan(here)
 	var viewer:Vector3=v.camera.position/v.trail.scale_m
-	var body:=Rover.vector(v.here(),v.rover.floor_y+.85)
-	var dist:=INF
-	focus=-1
-	for i in DESK+1:
-		var p:=position_list[i]
-		var d:float=v.here().distance_to(p)
-		var station:=i==DESK
-		var wanted:=bool(bag) if station else available(i)
-		var sign_on:=wanted and accents
-		var light:=lights[i]
-		light.visible=sign_on and d<75.
-		if light.visible:light.material_override.set_shader_parameter("beat",clock)
-		if sign_on and d<dist and d<42.:
-			dist=d
+	var best:=42.*42.
+	focus=NONE
+	return_light.visible=accents and book.bag>0 and here.distance_squared_to(window)<75.*75.
+	if return_light.visible:
+		return_light.material_override.set_shader_parameter("beat",clock)
+		if here.distance_squared_to(window)<best and not v.camera.is_position_behind(return_light.global_position):
+			best=here.distance_squared_to(window)
+			focus=DESK
+			focus_origin=return_light.global_position
+	var bonus:=book.request() if not book.requested() else -1
+	for j in mini(nearby.size(),POOL):
+		var i:=nearby[j]
+		var light:=lights[j]
+		var item:=props[j]
+		var p:=points[i]
+		var d:=here.distance_squared_to(p)
+		light.visible=accents
+		item.visible=accents
+		if not accents:continue
+		light.material_override.set_shader_parameter("beat",clock)
+		light.material_override.set_shader_parameter("bonus",kinds[i]==bonus)
+		if d<best and not v.camera.is_position_behind(light.global_position):
+			best=d
 			focus=i
-		if station:continue
-		var item:=props[i]
-		var flying:=event==FOUND and i==last_pick and elapsed<.41 and accents
-		item.visible=accents and (available(i) or flying) and viewer.distance_squared_to(light.position)<135.*135.
-		if not item.visible:continue
+			focus_origin=light.global_position
 		var angle:=Rover.angle(Rover.flat(viewer)-p)
 		var yaw:float=PI-angle+.31*sin(clock*1.7+i)
 		item.rotation=Vector3(.08*sin(clock*2.2),yaw,.075*cos(clock*1.9))
 		item.position=light.position+Vector3.UP*(.61+.075*sin(clock*2.84+i))
-		item.scale=Vector3.ONE
-		if flying:
-			var u:=elapsed/.41
-			item.position=fly_from.lerp(body,u)+Vector3.UP*(sin(u*PI)*.48)
-			item.scale=Vector3.ONE*maxf(.01,1.-u*u)
-			item.rotation.y+=u*3.5
+	flying.visible=accents and event==FOUND and elapsed<.41
+	if flying.visible:
+		var body:=Rover.vector(here,v.rover.floor_y+.85)
+		var u:=elapsed/.41
+		flying.position=fly_from.lerp(body,u)+Vector3.UP*(sin(u*PI)*.48)
+		flying.scale=Vector3.ONE*maxf(.01,1.-u*u)
+		flying.rotation.y=PI-Rover.angle(Rover.flat(viewer)-here)+3.5*u
 	effect.visible=accents and event!=REPORT and elapsed<.86
 	if effect.visible:
 		effect.position=flash_origin

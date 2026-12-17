@@ -87,7 +87,7 @@ func _center(point:Vector2)->void:
 	# cluster around the player. The leader goes to the surveyed point.
 	var avoid:=PackedVector2Array([_map_point(v.here())])
 	for i in (4 if dispatch.opened else v.stops.size()):
-		var spot:=_map_point(dispatch.f.position_list[i] if dispatch.opened else v.spot(i))
+		var spot:=_map_point(dispatch.map_point(i) if dispatch.opened else v.spot(i))
 		var at:=spot
 		if ATLAS.has_point(spot):
 			at=_spread(spot,avoid)

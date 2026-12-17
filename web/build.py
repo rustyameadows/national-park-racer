@@ -77,6 +77,11 @@ def verify(dist):
             with zipfile.ZipFile(io.BytesIO(payload)) as z:
                 if z.testzip():
                     raise RuntimeError(f"Bad ZIP payload in {key}")
+                if key.endswith("visit"):
+                    path = "explore/" + key[:4] + "_finds.dat"
+                    # The game reads the same surveyed locations on both targets.
+                    if z.read(path) != (REPO / path).read_bytes():
+                        raise RuntimeError(f"Mismatched Lost & Found locations in {key}")
                 if key == "caravan":
                     wanted = {"materials/survey.dat", "materials/nap.dat", "materials/loom.dat"}
                     if wanted.difference(z.namelist()):
