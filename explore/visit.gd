@@ -323,7 +323,16 @@ func take_over()->void:
 	var slope:=asin(clampf(-camera.basis.z.y,-.99,.99))
 	var moving_guide:=running and selected<0
 	var old_pace:=pace
+	var guided_kart:=has_kart and selected<0
+	var orbit_angle:=yaw
+	var orbit_pitch:=pitch
+	if guided_kart:h=Rover.angle(Rover.flat(trail.face(position_m,.88)))
 	_free(p,h)
+	if guided_kart and absf(orbit_angle)+absf(orbit_pitch)>.0001:
+		# Taking the wheel while looking sideways must not steer off the trail.
+		rig.input(orbit_angle,orbit_pitch,.0)
+		rig.yaw=rig.desired
+		rig.pitch=rig.elevation
 	if not has_kart:
 		rig.pitch=clampf(slope,-.46,.51)
 		rig.elevation=rig.pitch
@@ -334,7 +343,6 @@ func take_over()->void:
 func _capture(on:bool)->void:
 	captured=on
 	dragging=false
-	rig.drag_lock=false
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 	ui.pointer=Vector2(-1,-1)
 
@@ -615,7 +623,6 @@ func _act(key:Key)->void:
 func release_controls()->void:
 	controls.release()
 	dragging=false
-	rig.drag_lock=false
 	ui.panning=false
 	flight_press=.0
 	trigger_held=true
@@ -790,7 +797,6 @@ func _process(delta:float)->void:
 		if move<.0 and rover.speed<=.12 and not reverse:
 			move=.0
 			brake=true
-	rig.drag_lock=dragging
 	look(controls.look.x*dt,controls.look.y*dt*.82)
 	advance(dt,move,fast,side,brake,controls.lift)
 	clock+=dt
@@ -805,8 +811,10 @@ func advance(dt:float,move:=.0,fast:=false,side:=.0,brake:=false,lift:=.0)->void
 	if not roaming and (absf(move)>.001 or absf(side)>.001):take_over()
 	if roaming:
 		var from:=rover.pos
-		rig.turn(dt,rover)
+		# Walking follows the lens. In a kart the lens follows the new heading.
+		if not has_kart:rig.turn(dt,rover)
 		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
+		if has_kart:rig.turn(dt,rover)
 		finds.advance(dt,from,rover.pos)
 		pace=rover.speed
 		bearing=Rover.vector(Rover.forward(rover.heading),.0)
@@ -908,6 +916,17 @@ func view(dt:float)->void:
 	var h:=atan2(vec.x,-vec.z)+yaw
 	var v:=clampf(asin(clampf(vec.y,-1.,1.))+pitch,-1.53,1.53)
 	var dir:=Vector3(sin(h)*cos(v),sin(v),-cos(h)*cos(v))
+	if on_kart and (controls.rear or absf(yaw)+absf(pitch)>.0001):
+		# A guided ride has a moving driver too. Rotate about that driver,
+		# keeping observation stops and walking free to look from one spot.
+		var m:=trail.scale_m
+		var pivot:=miniature.position+Vector3.UP*1.25
+		var boom:=pivot.distance_to(eye)/m
+		if controls.rear:
+			h=atan2(vec.x,-vec.z)+PI
+			v=-.235
+		dir=rig.ray(h,clampf(v,-1.25,-.03))
+		eye=pivot-dir*trail.ground.clear_arm(pivot/m,-dir,boom,false)*m
 	var target:=Basis.looking_at(dir)
 	blend=maxf(0.,blend-dt)
 	var u:=smoothstep(.0,.68,blend)

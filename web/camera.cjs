@@ -105,6 +105,16 @@ fs.mkdirSync(dir,{recursive:true});
   const previous=await sample('focus');await pause(720);
   report.afterFocusPan=delta(previous,await sample('refocus'));
   assert.ok(report.afterFocusPan<4,'Lost focus left a camera input held');
+  // Reconnect after a blur without the host forwarding its focus event.
+  // A click inside the game must restore input and leave the kart parked.
+  await p.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  await pad();await p.evaluate(()=>window.plug(true));await pause(240);
+  await p.mouse.click(680,370);await pause(420);
+  const before=await sample('reconnected'),parked=await place();
+  await pad([0,0,-.9,0]);await pause(570);await pad();await pause(520);
+  report.afterReconnect=delta(before,await sample('reconnected-pan'));
+  assert.ok(report.afterReconnect>6,'Camera locked after reconnecting and refocusing the game');
+  assert.ok(Math.abs(await place()-parked)<.03,'Reconnected right stick moved the kart');
   assert.equal(errors.length,0);
   console.log('PASS',tag,report);
  }catch(e){console.error('FAIL',e.message,errors.slice(0,4));process.exitCode=1}

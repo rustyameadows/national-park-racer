@@ -205,6 +205,52 @@ func drive()->void:
 	check(v.rover.speed<-.48 and stopped.distance_to(v.here())>1.,"reverse")
 	step(45,.0,.0,true)
 
+func driver_orbit()->void:
+	var start:=v.here()
+	var h:=v.rover.heading
+	var c:=v.controls
+	# Go past both wrap boundaries with the same filtered samples as play.
+	for sign_:float in [1.,-1.]:
+		var total:=.0
+		var old:=v.rig.yaw
+		for i in 180:
+			c.mix(H,Vector2.ZERO,Vector2(sign_,0.),Vector2.ZERO,0)
+			v.look(c.look.x*H,c.look.y*H*.82)
+			step(1)
+			var turn:=angle_difference(old,v.rig.yaw)
+			total+=turn
+			old=v.rig.yaw
+			check(turn*sign_>.0 and absf(turn)<.06,"continuous camera through both wrap points")
+			var pivot:=Rover.vector(v.rover.pos,v.rig.floor_eye+.525)*g.scale_m
+			var forward:=-v.camera.basis.z
+			check(v.miniature.visible and forward.dot(v.camera.position.direction_to(pivot))>.995,"orbit aimed at the driver")
+			check(v.here()==start and v.rover.heading==h,"full camera turn without movement or steering")
+		check(sign_*total>TAU,"full revolution")
+		c.mix(H,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
+		button(JOY_BUTTON_RIGHT_STICK)
+		step(76)
+		check(absf(angle_difference(v.rig.yaw,h))<.002,"stick click returns to chase")
+	v.look(PI*.5,-.12)
+	step(30)
+	var tilt:=v.rig.pitch
+	step(135,1.,.32)
+	check(absf(angle_difference(v.rover.heading,h))>.15 and v.here().distance_to(start)>.5,"drove around a bend")
+	check(absf(angle_difference(v.rover.heading+PI*.5,v.rig.yaw))<.002,"hold side view through a bend")
+	check(absf(tilt-v.rig.pitch)<.002,"terrain does not consume saved tilt")
+	v._free(start,h)
+	v.resume()
+	v.look(PI*.5)
+	step(25)
+	check(v.selected<0 and not v.roaming,"guided ride")
+	var pivot:=v.miniature.position+Vector3.UP*1.25
+	check((-v.camera.basis.z).dot(v.camera.position.direction_to(pivot))>.995,"guide orbits the moving driver")
+	var heading:=Rover.angle(Rover.flat(v.trail.face(v.position_m,.88)))
+	v.take_over()
+	check(absf(angle_difference(heading,v.rover.heading))<.001,"take the wheel along the road while looking sideways")
+	check(absf(angle_difference(heading+PI*.5,v.rig.yaw))<.002,"keep guided angle on takeover")
+	v._free(start,h)
+	v.view(.0)
+
 func cameras()->void:
 	var p:=v.here()
 	var h:=v.rover.heading
@@ -553,6 +599,7 @@ func run():
 		terrain()
 		access()
 		pad_drive()
+		driver_orbit()
 		drive()
 		cameras()
 		navigation()

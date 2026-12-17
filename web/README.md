@@ -8,8 +8,8 @@
 - Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). The browser saves a small per-park value in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
 - Race and Explore use [the same driving controls](../README.md#driving-in-race-and-explore). Steer with the left stick, accelerate with A or RT, brake and reverse with B or LT. Tap RB at speed to hop or hold it with gas and steering to drift. Use LB for an item in Race or the radio in Explore. Y spends Momentum in Race and goes faster in Explore.
-- Use the right stick, a drag or the arrow keys to look around. A parked view stays where you leave it. R or clicking the right stick recenters the camera. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
-- **Controls → Test controller** shows the two sticks and the active buttons. Circle the right stick with the pedals released. The steering dot and the pedals should stay idle. Press View to try an alternate pair if **Use detected stick** appears. For a different layout, change **Face buttons** or **Right stick axes**. Start returns to the controls. Only these preferences are saved locally. An unmapped device uses A and B for the pedals, since additional axes can be part of the camera stick.
+- Orbit the driver a full 360° and tilt with the right stick, a drag or the arrow keys. Your chosen angle stays with the driver through turns. Click the right stick (R3) or press R to return behind the kart. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
+- **Controls → Test controller** shows the two sticks and the active buttons. Circle the right stick with the pedals released. The steering dot and the pedals should stay idle. Press View to try an alternate pair if **Use detected stick** appears. For a different layout, change **Face buttons** or **Right stick axes**. Start returns to the controls. Only these preferences are saved locally. The raw Linux Game Controller Hub uses axes 3 and 4 for the camera even when the triggers on 2 and 5 start at zero. Each analog pedal becomes active after the hub first reports it released. Other unmapped devices use A and B for the pedals.
 - Full detail is the default at 720p to 1080p. High resolution renders at 1080p to 1440p. Both use the desktop geometry and materials. Performance is an explicit 540p option with reduced effects. The browser does not select it based on core count or touch input.
 - From **Trip settings**, **Save park** keeps the selected park’s race, any Explore sectors and the common files on this device. Wait for the saved message before disconnecting. Storage can be evicted by the browser. Local storage holds preferences. The game has no player account, submission form or application analytics.
 
@@ -50,6 +50,7 @@ node smoke.cjs touch
 node screens.cjs
 node pad.cjs
 node controls.cjs race drive
+L=controls-hub node controls.cjs drive/hub race/hub
 L=controls-detect node controls.cjs drive/detect
 TAG=OLYM L=controls-switch node controls.cjs race/nintendo drive/nintendo
 TAG=YOSE L=controls-linux node controls.cjs race/linux drive/linux
@@ -64,7 +65,7 @@ W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 
 L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
 
-The controls test uses virtual gamepads with the real browser build. It compares rendered frames after orbiting, looking back, releasing X, recentering and pushing the left stick forward. It also checks maps, pause, driving and reverse. This does not measure physical stick wear, feel or vibration.
+The controls test uses virtual gamepads with the real browser build. It compares rendered frames after orbiting, looking back, releasing X, recentering and pushing the left stick forward. The hub test starts with the two triggers at zero, tests both camera axes independently and checks that the view holds while steering. It also checks maps, pause, driving and reverse. This does not measure physical stick wear, feel or vibration.
 
 The Lost & Found browser test uses a clean context for each park. It drives all nine pickups, returns a pair together, checks the bag after reopening, changes the radio and replays while keeping the patches. It uses keyboard, virtual gamepad and emulated touch inputs. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to run one input across all three parks.
 

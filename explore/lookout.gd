@@ -9,7 +9,6 @@ var zoom:=1.
 var desired:=.0
 var elevation:=.0
 var scale:=1.
-var hold:=.0
 var arm:=0.
 var floor_eye:=0.
 var settled:=false
@@ -22,22 +21,21 @@ var neutral:=.0
 var manual:=false
 var orbit:=false
 var driver_view:=false
-var drag_lock:=false
 var recentering:=false
 var previous_heading:=.0
 var rise:=.0
+var tilt_limit:=.24
 
 func reset(h:float,kart:bool,snap:=true)->void:
 	orbit=kart
-	drag_lock=false
 	previous_heading=h
+	tilt_limit=.24
 	neutral=-.235 if kart and not driver_view else -.055
 	desired=h
 	elevation=neutral
 	scale=1.
 	manual=false
 	recentering=not snap
-	hold=0.
 	if snap:
 		yaw=h
 		pitch=neutral
@@ -64,8 +62,11 @@ func input(x:float,y:float,z:float)->void:
 	var chase:=orbit and not driver_view
 	if absf(x)+absf(y)>.000001:
 		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
-		elevation=clampf(elevation+y/clampf(scale,1.,2.5),-1.19 if chase else -1.47,.24 if chase else 1.47)
-		hold=.62
+		# A hill can lift the boom temporarily. Only explicit tilt edits
+		# the saved pitch, starting from the reachable angle on this slope.
+		if not is_zero_approx(y):
+			if chase:elevation=minf(elevation,tilt_limit)
+			elevation=clampf(elevation+y/clampf(scale,1.,2.5),-1.19 if chase else -1.47,tilt_limit if chase else 1.47)
 		manual=true
 		recentering=false
 	scale=clampf(scale*exp(z),.57 if chase else .81,1.74 if chase else 3.45)
@@ -76,21 +77,14 @@ func turn(dt:float,rover:Rover)->void:
 # Race feeds a heading of zero because its normal chase rig already
 # follows the track. Explore feeds an absolute heading in park space.
 func follow(dt:float,heading:float,pace:float)->void:
-	hold=maxf(0.,hold-dt)
-	# Keep a deliberate shoulder view relative to the turning vehicle.
-	# In a bend a world-space bearing makes the camera fight the steering.
+	# Rotate both ends of the smoothing path with the driver. Otherwise
+	# steering changes a chosen side view and a fast bend can erase it.
 	var turn_delta:=angle_difference(previous_heading,heading)
 	previous_heading=heading
-	if orbit and (manual or drag_lock) and not recentering:
+	if orbit and manual:
 		desired=wrapf(desired+turn_delta,-PI,PI)
-	if orbit and not drag_lock:
-		# A deliberate orbit stays put while parked. Once rolling,
-		# give the driver a moment before easing behind the kart.
-		if hold<=0. and pace>.95 and manual:manual=false
-		if not manual:
-			desired=heading
-			if hold<=0. and pace>.95:
-				elevation=lerpf(elevation,neutral,1.-exp(-dt*2.8))
+		yaw=wrapf(yaw+turn_delta,-PI,PI)
+	elif orbit:desired=heading
 	var rate:=10.5 if recentering else (31. if manual or not orbit else 7.3+pace*.29)
 	# Avoid the snap from a parked portrait back into chase. Match normal
 	# turns without a hard shoulder cut when the kart is facing away.
@@ -151,11 +145,7 @@ func frame(r:Rover,dt:float,rear:=false)->void:
 		var lift:float=(g.height(Rover.flat(end))+.38-center.y)/chase
 		var limit:=-asin(clampf(lift,-.84,.84))
 		angle=minf(angle,limit)
-		# Discard upward input beyond the ground stop. The next downward
-		# motion must move the view immediately, even on a slope.
-		if manual and not rear and elevation>limit-bank_up:
-			elevation=maxf(limit-bank_up,-1.19)
-			pitch=minf(pitch,elevation+.008)
+		if not rear:tilt_limit=clampf(limit-bank_up,-1.19,.24)
 		var front:=g.clear_arm(center,-ray(angle_h,angle),chase)
 		var extra:=maxf(.0,angle+.56)*(1.-smoothstep(.83,1.95,front))
 		# A narrow tree skimming the camera must not cause a sudden

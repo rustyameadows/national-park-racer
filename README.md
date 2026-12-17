@@ -36,7 +36,7 @@ The desk also accepts mouse input. Escape closes an open panel or exits from the
 
 ### Driving in Race and Explore
 
-Use the left stick to steer and the right stick to look around, even while parked. Neither stick operates the pedals. A parked camera holds its angle. Once you drive, let go of the right stick to ease back behind the kart. A click or long press on the right stick always recenters the view.
+Steer with the left stick. Move the right stick left or right to orbit the driver a full 360°, and up or down to tilt. Release it to keep the same view relative to the driver, even as you turn. Click the right stick (R3) or press R to return behind the kart. Neither stick operates the pedals.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |

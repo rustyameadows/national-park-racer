@@ -21,6 +21,35 @@ func button(b:JoyButton)->void:
 	e.pressed=true
 	current_scene._unhandled_input(e)
 
+func orbit_grid(stage:Node)->void:
+	# Cross the chase angle on the starting grid. The normal wide shot
+	# should never cut in halfway through a manual camera revolution.
+	var before:Vector3=stage.gear[0].ground
+	var anchor:=before+Vector3.UP*1.18
+	var nearest:=INF
+	var farthest:=.0
+	var angle:=.0
+	var previous:Vector3
+	var most:=.0
+	for tick in 168:
+		stage.orbit.input(TAU/120.,0.,0.)
+		stage._step()
+		stage._move()
+		if tick<36:continue
+		var camera:Camera3D=stage.camera
+		var distance:=camera.position.distance_to(anchor)
+		nearest=minf(nearest,distance)
+		farthest=maxf(farthest,distance)
+		var ray:=-camera.basis.z
+		most=maxf(most,ray.angle_to(camera.position.direction_to(anchor)))
+		var flat:=ray.slide(Vector3.UP).normalized()
+		if tick>36:angle+=previous.signed_angle_to(flat,Vector3.DOWN)
+		previous=flat
+	print("Grid orbit ",rad_to_deg(angle)," degrees, arm ",nearest," to ",farthest,", aim error ",rad_to_deg(most))
+	check(angle>TAU and angle<TAU*1.18,"complete revolution in Race")
+	check(farthest-nearest<.9 and most<.035,"steady distance and driver framing through chase")
+	check(stage.gear[0].ground==before,"orbit leaves grid position untouched")
+
 func _run()->void:
 	change_scene_to_file("res://menu.tscn")
 	await scene_changed
@@ -100,6 +129,7 @@ func _run()->void:
 	check(race.race==before and race.paused,"R3 cannot restart from pause")
 	button(JOY_BUTTON_START)
 	check(not race.paused,"Start resumes Race")
+	orbit_grid(race)
 	race.orbit.input(1.2,.1,.0)
 	button(JOY_BUTTON_RIGHT_STICK)
 	check(race.race==before and not race.orbit.manual,"R3 recenters without restarting")

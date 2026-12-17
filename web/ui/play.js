@@ -70,7 +70,7 @@ const btn=(name,id)=>'<button id="'+id+'">'+name+'</button>';
 function controls(){
  const section=(name,rows)=>'<h3>'+name+'</h3><div class="controlGuide"><span>Action</span><span>Controller</span><span>Keyboard</span>'+
   rows.map(([n,p,k])=>'<strong>'+n+'</strong><kbd>'+p+'</kbd><kbd>'+k+'</kbd>').join('')+'</div>';
- let html='<div class="checkRow"><p>Use the left stick to steer and the right stick to look. Hold the brake at a stop to reverse.</p>'+btn('Test controller','checkPad')+'</div>';
+ let html='<div class="checkRow"><p>Left stick steers. Orbit the driver with the right stick. Release to hold the view, click to center.</p>'+btn('Test controller','checkPad')+'</div>';
  html+=section('Race &amp; Explore',[
   ['Accelerate','A or RT','W'],['Brake / reverse','B or LT','S'],['Steer','Left stick or ← →','A / D'],
   ['Hop / drift','RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
@@ -99,7 +99,7 @@ function controllerCheck(){
   '<div class="padTest">'+stick(0,'Left stick','Steer')+'<div class="padLights">'+
   ['A · Gas','B · Brake','X · Rear','Y · Boost','LB · Item','RB · Drift','LT · Brake','RT · Gas','View','Start','L3','R3 · Center'].map((k,i)=>'<span id="lamp'+i+'">'+k+'</span>').join('')+
   '</div>'+stick(1,'Right stick','Camera')+'</div>'+
-  '<p class="subtle">Circle just the right stick once. Only the camera dot should move. If we find a different layout, you can try it here.</p>'+
+  '<p class="subtle">Circle the right stick once. Only the camera dot should move. You can try any alternate layout detected here.</p>'+
   '<button class="glass" hidden id="useStick">Use detected stick · View</button>'+
   row('Face buttons',select('Buttons',{auto:'Automatic',xbox:'A at bottom',switch:'A on right'},window.parkOrder()))+
   row('Right stick axes',select('Axes',{auto:'Automatic',23:'2 + 3',34:'3 + 4',25:'2 + 5',45:'4 + 5'},window.parkAxes()))+
@@ -248,6 +248,8 @@ document.addEventListener('pointerlockerror',()=>window.parkControl?.('unlock'))
 gameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
 gameCanvas.addEventListener('pointerdown',e=>{
  if(!playing||$('sheet').open)return;
+ // Embedded browsers can return pointer focus without a window focus event.
+ refocus();
  gameCanvas.focus({preventScroll:true});
  if(!document.pointerLockElement&&gameCanvas.hasPointerCapture(e.pointerId)===false)gameCanvas.setPointerCapture(e.pointerId);
 });

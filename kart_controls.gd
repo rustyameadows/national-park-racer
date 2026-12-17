@@ -3,7 +3,7 @@ extends RefCounted
 ## the pedal, steering or drift calculation. Foot travel and flight explicitly
 ## opt into the second axis of the movement stick.
 const STEER_DEAD:=.15
-const LOOK_DEAD:=.17
+const LOOK_DEAD:=.16
 const PEDAL_DEAD:=.055
 const GAS:=1
 const STOP:=2
@@ -12,7 +12,6 @@ const FAST:=8
 const ACTION:=16
 const REAR:=32
 const TURN:=64
-const PAN:=128
 const WALK:=256
 const PEDAL_R:=512
 const PEDAL_L:=1024
@@ -39,6 +38,10 @@ var _last:=0
 var _pressed:=0
 var _rearm:=false
 var _switch_order:=false
+var _axes_mapped:=false
+var _held_stick:=Vector2.ZERO
+var _held_arrows:=Vector2.ZERO
+var _arrows:=Vector2.ZERO
 
 static func nintendo(name_:String)->bool:
 	var name_lc:=name_.to_lower()
@@ -59,6 +62,11 @@ func _device(id:int)->void:
 	if pad==id:return
 	pad=id
 	_switch_order=swap_for(pad)
+	# SDL maps the Linux hub to standard axes even when Godot doesn't
+	# find a named controller in its database. The browser adapts it in JS.
+	_axes_mapped=pad>=0 and (OS.has_feature("web") or Input.is_joy_known(pad) or Input.get_joy_name(pad)=="Game Controller Hub")
+	_held_stick=Vector2.ZERO
+	right=Vector2.ZERO
 	if pad<0:using_pad=false
 	_reverse_time=.0
 	look=Vector2.ZERO
@@ -96,7 +104,15 @@ static func camera_stick(v:Vector2)->Vector2:
 func reset_look()->void:
 	look=Vector2.ZERO
 	rear=false
-	_blocked|=PAN|REAR
+	_blocked|=REAR
+	_held_stick=right
+	_held_arrows=_arrows
+
+# Block only a deflection carried through recenter, load or pause. Fresh
+# movement in either direction must work without a perfect neutral sample.
+static func same_hold(v:Vector2,held:Vector2)->bool:
+	if v.is_zero_approx() or held.is_zero_approx():return false
+	return v.dot(held)>.94*v.length()*held.length() and v.length()<held.length()+.13
 
 func reversing(dt:float,speed:float)->bool:
 	# Give the brakes a short stop detent. Holding both pedals parks the
@@ -148,7 +164,7 @@ func sample(dt:float)->void:
 	var pedals:=Vector2.ZERO
 	# Unmapped joysticks can expose the right stick as axes 4/5. Never
 	# interpret unknown axes as pedals. Face buttons remain available.
-	if pad>=0 and (OS.has_feature("web") or Input.is_joy_known(pad)):
+	if _axes_mapped:
 		pedals=Vector2(axis(JOY_AXIS_TRIGGER_LEFT),axis(JOY_AXIS_TRIGGER_RIGHT))
 	mix(dt,Vector2(axis(JOY_AXIS_LEFT_X),axis(JOY_AXIS_LEFT_Y)),Vector2(axis(JOY_AXIS_RIGHT_X),axis(JOY_AXIS_RIGHT_Y)),
 		pedals,buttons,movement,arrows,keys)
@@ -165,7 +181,15 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	if buttons or left.length_squared()>.005 or right.length_squared()>.002 or lt+rt>.04:using_pad=true
 	var side:=movement.x+left.x+float(bool(buttons&(1<<JOY_BUTTON_DPAD_RIGHT)))-float(bool(buttons&(1<<JOY_BUTTON_DPAD_LEFT)))
 	var walk:=movement.y-left.y
-	var target:=right*2.98+arrows.limit_length()*1.96
+	_arrows=arrows.limit_length()
+	if _rearm:
+		_held_stick=right
+		_held_arrows=_arrows
+	if not same_hold(right,_held_stick):_held_stick=Vector2.ZERO
+	if not same_hold(_arrows,_held_arrows):_held_arrows=Vector2.ZERO
+	var target:=Vector2.ZERO
+	if _held_stick.is_zero_approx():target=right*3.25
+	if _held_arrows.is_zero_approx():target+=_arrows*2.18
 	var held:=keys
 	if buttons&(1<<JOY_BUTTON_A):held|=GAS
 	if buttons&(1<<JOY_BUTTON_B):held|=STOP
@@ -177,7 +201,6 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	if lt>.0:held|=PEDAL_L
 	if absf(side)>.001:held|=TURN
 	if absf(walk)>.001:held|=WALK
-	if not target.is_zero_approx():held|=PAN
 	if _rearm:
 		_blocked=held
 		_rearm=false
@@ -186,7 +209,6 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	if _blocked&PEDAL_L:lt=.0
 	if _blocked&TURN:side=.0
 	if _blocked&WALK:walk=.0
-	if _blocked&PAN:target=Vector2.ZERO
 	held&=~_blocked
 	_pressed|=held&~_last&(FAST|ACTION|SLIDE)
 	_last=held
@@ -201,5 +223,5 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	use=bool(held&ACTION)
 	rear=bool(held&REAR)
 	if rear:target=Vector2.ZERO
-	look=look.lerp(target,1.-exp(-dt*(28. if target.is_zero_approx() else 23.)))
+	look=look.lerp(target,1.-exp(-dt*(48. if target.is_zero_approx() else 29.)))
 	if look.length_squared()<.0001:look=Vector2.ZERO

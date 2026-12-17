@@ -60,12 +60,10 @@ func _command(event:Array)->void:
 			if is_instance_valid(studio) or not is_instance_valid(host):return
 			if not host.trail:
 				host.mouse_look=false
-				host.orbit.drag_lock=false
 				return
 			var v=host.visit
 			if not is_instance_valid(v):return
 			v.dragging=false
-			v.rig.drag_lock=false
 			v.ui.panning=false
 			if event[0]=="unlock" and v.captured:v._capture(false)
 		"key":

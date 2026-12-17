@@ -20,6 +20,7 @@ var controls:=Controls.new()
 var pad:int:
 	get:return controls.pad
 var orbit:=preload("explore/lookout.gd").new()
+var orbit_blend:=.0
 var mouse_look:=false
 var mouse_at:=Vector2.ZERO
 var haptics:=true
@@ -211,12 +212,15 @@ func _film(args:PackedStringArray)->void:
 
 func _step()->void:
 	controls.sample(race.H)
-	orbit.drag_lock=mouse_look
 	if not controls.look.is_zero_approx():
 		orbit.input(controls.look.x*race.H,controls.look.y*race.H*.82,.0)
 		touring=false
 	if controls.rear:touring=false
 	orbit.follow(race.H,.0,absf(race.speed[0]))
+	# Blend into the orbit once. Passing behind the driver again should
+	# never pull out to the wide starting-grid or chase view mid-turn.
+	var keep_orbit:=orbit.manual or (orbit.recentering and absf(orbit.yaw)>1.25)
+	orbit_blend=move_toward(orbit_blend,1. if keep_orbit else .0,race.H*3.25)
 	var hop:=controls.take(Controls.SLIDE) or controls.drift
 	var reverse:=controls.reversing(race.H,race.speed[0])
 	race.advance(controls.drive,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
@@ -355,7 +359,6 @@ func _select_park()->void:
 func _release_controls()->void:
 	controls.release()
 	mouse_look=false
-	orbit.drag_lock=false
 	_silence_pad()
 
 func _center_camera()->void:
@@ -698,6 +701,7 @@ func _time_of_day()->void:
 
 func _reset_carriers()->void:
 	orbit.reset(.0,true)
+	orbit_blend=.0
 	dust.reset()
 	rescue_fx.reset()
 	ruts.reset()
@@ -758,15 +762,17 @@ func _motion_tick()->void:
 
 func _race_look(eye:Vector3,target:Vector3,forward:Vector3)->Vector3:
 	# Rotate the chase boom about the kart, never the route or the racer.
-	# Blend the turn anticipation out as the view swings to the side.
 	var rear:=controls.rear
 	var angle:=PI if rear else orbit.yaw
 	var tilt:=.0 if rear else orbit.pitch-orbit.neutral
-	var weight:=1. if rear else smoothstep(.0,1.15,absf(angle)+absf(tilt))
+	var weight:=1. if rear else smoothstep(.0,1.,orbit_blend)
 	if weight<.00001:return target
 	var pivot:=target.lerp(eye+Vector3.UP*(1.18+race.hop_height[0]*.45),weight)
 	var offset:=camera.position-target
-	var axis:=Vector3(forward.x,.0,forward.z).normalized()
+	var road:=Vector3(forward.x,.0,forward.z).normalized()
+	# The normal chase camera anticipates a bend. A manual orbit follows
+	# the actual kart, including the direction it points during a slide.
+	var axis:Vector3=gear[0].forward.slide(Vector3.UP).normalized()
 	var radius:=lerpf(offset.length(),4.58,weight)
 	var bearing:=offset.slide(Vector3.UP).normalized().slerp(-axis,weight).rotated(Vector3.UP,-angle)
 	var base:=lerpf(atan2(offset.y,offset.slide(Vector3.UP).length()),.185,weight)
@@ -774,7 +780,7 @@ func _race_look(eye:Vector3,target:Vector3,forward:Vector3)->Vector3:
 	var position_3d:=pivot+(bearing*cos(incline)+Vector3.UP*sin(incline))*radius
 	# Shorten the sideways arm before it enters a fence on the inside
 	# of a corner. Let the driver see over the rail at the road edge.
-	var outside:=absf(race.lane[0]+(position_3d-eye).dot(axis.cross(Vector3.UP)))
+	var outside:=absf(race.lane[0]+(position_3d-eye).dot(road.cross(Vector3.UP)))
 	var clearance:=smoothstep(3.9,6.3,outside)*weight
 	position_3d=position_3d.lerp(pivot+(position_3d-pivot)*.78,clearance)
 	position_3d.y=maxf(position_3d.y,eye.y+1.04+clearance*1.34)

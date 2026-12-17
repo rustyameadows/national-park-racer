@@ -328,7 +328,7 @@
  		for x in CELLS:
 --- a/corner.gd
 +++ b/corner.gd
-@@ -31,8 +31,9 @@
+@@ -32,8 +32,9 @@
  var muted_at_start:=false
  var canyon:Node3D
  var pickups:=preload("pickups.gd").new()
@@ -340,7 +340,7 @@
  var camera:=Camera3D.new()
  var world:Node3D
  var wind:Node3D
-@@ -72,6 +73,7 @@
+@@ -73,6 +74,7 @@
  var touring:=true
  var lens:=ShaderMaterial.new()
  
@@ -348,7 +348,7 @@
  var night:=false
  var head:=SpotLight3D.new()
  var amber:=SpotLight3D.new()
-@@ -80,6 +82,7 @@
+@@ -81,6 +83,7 @@
  var horizon:Node3D
  
  func _ready()->void:
@@ -356,7 +356,7 @@
  	var args:=OS.get_cmdline_user_args()
  	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
  	once="once" in args
-@@ -93,7 +96,10 @@
+@@ -94,7 +97,10 @@
  	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
  	bryce=code=="BRCA"
  	regional=not code in ["BRCA","JOTR"]
@@ -368,7 +368,7 @@
  		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
  		race=preload("race.gd").new(route)
  	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
-@@ -103,7 +109,23 @@
+@@ -104,7 +110,23 @@
  	night=get_tree().get_meta("night","night" in args)
  	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
  	race.alternate="alt" in args or night
@@ -393,7 +393,7 @@
  	camera.near=.23
  	camera.far=66500.
  	# The visitor follows the original trail in metres, independent of the race.
-@@ -121,12 +143,6 @@
+@@ -122,12 +144,6 @@
  		print("PARKBOUND Explore ",code," • ",trail.length," m")
  		return
  	_build()
@@ -406,16 +406,16 @@
  	add_child(hud)
  	hud.build(self)
  	hud.visible=not "clean" in args
-@@ -209,7 +225,7 @@
+@@ -210,7 +226,7 @@
  	print("PARKBOUND Saved ",i+1," ticks. Laps ",race.laps," • Sand ",race.sand_count," jump ",race.jump_count)
  	get_tree().call_deferred("quit")
  
 -func _step()->void:
 +func _step(present:=true)->void:
  	controls.sample(race.H)
- 	orbit.drag_lock=mouse_look
  	if not controls.look.is_zero_approx():
-@@ -221,7 +237,7 @@
+ 		orbit.input(controls.look.x*race.H,controls.look.y*race.H*.82,.0)
+@@ -225,7 +241,7 @@
  	var reverse:=controls.reversing(race.H,race.speed[0])
  	race.advance(controls.drive,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
  	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
@@ -424,7 +424,7 @@
  	if not capturing:
  		for id in race.events:music.cue(id)
  		if pad>=0 and not race.automatic and haptics:_haptic_tick()
-@@ -269,7 +285,9 @@
+@@ -273,7 +289,9 @@
  		return
  	carry+=minf(delta,.12)
  	while carry>=race.H and race.completed<race.LAPS:
@@ -435,7 +435,7 @@
  		carry-=race.H
  	_move()
  	music.surface(race)
-@@ -308,6 +326,9 @@
+@@ -312,6 +330,9 @@
  		if not OS.has_feature("web") and is_node_ready() and not paused:_pause()
  
  func _finish()->void:
@@ -445,7 +445,7 @@
  	if closing:return
  	closing=true
  	_silence_pad()
-@@ -530,7 +551,7 @@
+@@ -533,7 +554,7 @@
  	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  	env.tonemap_exposure=.912
  	env.tonemap_white=5.25
@@ -454,7 +454,7 @@
  	env.ssao_radius=1.45
  	env.ssao_intensity=2.6
  	env.ssao_power=1.75
-@@ -547,7 +568,8 @@
+@@ -550,7 +571,8 @@
  	camera.environment=env
  	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
  	daylight.light_specular=.65
@@ -464,7 +464,7 @@
  	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
  	daylight.directional_shadow_blend_splits=true
  	daylight.shadow_bias=.018
-@@ -637,6 +659,7 @@
+@@ -640,6 +662,7 @@
  	_time_of_day()
  
  func _time_of_day()->void:
@@ -472,7 +472,7 @@
  	var e:=camera.environment
  	skyart.set_shader_parameter("night",1. if night else 0.)
  	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
-@@ -676,6 +699,35 @@
+@@ -679,6 +702,35 @@
  		trail.desert.set_shader_parameter("basin_air",fog)
  		horizon.material.set_shader_parameter("basin_air",fog)
  	var state:=Weather.mode(code,weather)
@@ -508,7 +508,7 @@
  	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
  	var snow:=.91 if state=="Snow" else .0
  	if regional:canyon.climate(snow,wet,night,state)
-@@ -683,6 +735,18 @@
+@@ -686,6 +738,18 @@
  		route_props._cork.set_shader_parameter("wet",wet)
  		route_props._cork.set_shader_parameter("snow",snow)
  		route_props._cork.set_shader_parameter("night",float(night))
@@ -527,7 +527,7 @@
  	else:
  		head.light_energy=0.
  		amber.light_energy=0.
-@@ -716,7 +780,7 @@
+@@ -720,7 +784,7 @@
  	boom=.0
  	_motion_tick()
  
@@ -536,7 +536,7 @@
  	var d:=race.meters[0]
  	var path:=race.branch[0]
  	var tangent:Vector3=-route.facing(d+3.,path).z
-@@ -738,7 +802,7 @@
+@@ -742,7 +806,7 @@
  			rig.at_rest=true
  			continue
  		car.acting.watch(race,i)
@@ -545,7 +545,7 @@
  		if race.absent(i):
  			rescue_fx.pose(race,car,rig,i)
  			continue
-@@ -871,6 +935,7 @@
+@@ -877,6 +941,7 @@
  	powers.pose(t,field,camera)
  	forecast.pose(t)
  	route_props._cork.set_shader_parameter("clock",t)
@@ -880,7 +880,7 @@
  		entry.multimesh=mm
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -917,13 +917,14 @@
+@@ -936,13 +936,14 @@
  	_environment()
  
  func _environment()->void:

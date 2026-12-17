@@ -42,12 +42,19 @@
  let checking=false,viewHeld=false;
  function check(){
   const pads=window.parkGamepads().filter(Boolean);
-  const pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.17))||pads[0];
-  const status=pad?((pad.swap?'A on right':'A at bottom')+' · Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · Use A and B for pedals')):'Press a button on your controller to connect.';
+  const pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.16))||pads[0];
+  const status=pad?((pad.swap?'A on right':'A at bottom')+(pad.hub?' · Linux hub · Camera on 3 + 4':' · Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · Use A and B for pedals'))):'Press a button on your controller to connect.';
+  // The hub has a verified layout. Don't present its triggers as an
+  // alternate camera stick, even with a saved guess from an older build.
+  const axes=$('Axes');
+  if(axes.disabled!==!!pad?.hub){
+   axes.disabled=!!pad?.hub;
+   axes.value=pad?.hub?'34':window.parkAxes();
+  }
   if($('padStatus').textContent!==status)$('padStatus').textContent=status;
   for(let i=0;i<2;i++){
    const x=pad?.axes[i*2]||0,y=pad?.axes[i*2+1]||0;
-   const dead=i?Math.hypot(x,y)<=.17:Math.max(Math.abs(x),Math.abs(y))<=.15;
+   const dead=i?Math.hypot(x,y)<=.16:Math.max(Math.abs(x),Math.abs(y))<=.15;
    const radius=137/Math.max(1,Math.hypot(x,y));
    $('stick'+i).style.transform=dead?'none':'translate('+(x*radius)+'%,'+(y*radius)+'%)';
   }
