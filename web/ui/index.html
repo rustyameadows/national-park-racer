@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112f2c">
+<meta name="description" content="A miniature road trip through America’s national parks. Explore freely, take a guided visit or race the PARKBOUND crew.">
+<title>Play PARKBOUND</title>
+<link rel="manifest" href="park.webmanifest">
+<link rel="icon" href="art/crest.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="art/touch.png">
+<link rel="stylesheet" href="play.css">
+<script src="packs.js" defer></script>
+<script src="run.js" defer></script>
+<script src="play.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="ctrl" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6q1-5 4-5zm0 3v4m-2-2h4m6 1h.1M18 9h.1"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M6 18l4-8 8-4-4 8zM10 14l3-1-2-2z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3h16v12H4"/><path stroke="none" fill="currentColor" d="M4 3h4v4H4zm8 0h4v4h-4zM8 7h4v4H8zm8 0h4v4h-4zM4 11h4v4H4zm8 0h4v4h-4z"/></symbol>
+<symbol id="location" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 5L8 12l7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</defs></svg>
+<main id="desk">
+  <div id="panorama"></div>
+  <header>
+    <div class="logo"><img src="art/crest.svg" alt="">PARKBOUND</div>
+    <div class="bar">
+      <button class="glass" id="help" aria-label="Controls"><svg><use href="#ctrl"/></svg><span>Controls</span></button>
+      <button class="glass" id="volume" aria-label="Mute"><svg><use href="#sound"/></svg></button>
+      <button class="glass" id="options" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+    </div>
+  </header>
+  <section id="stage">
+    <div class="place" aria-live="polite">
+      <div class="overline"><i></i><span id="state"></span></div>
+      <h1 id="name"></h1>
+      <div class="trail"><svg><use href="#location"/></svg><span id="trail"></span></div>
+    </div>
+    <div class="hero"><img id="kart" alt="" src="art/kart_0.webp"></div>
+    <div class="modes">
+      <button id="launch" data-play="drive" class="primary"><svg><use href="#compass"/></svg>Explore</button>
+      <button id="guide" data-play="guided" class="glass"><svg><use href="#book"/></svg>Guided visit</button>
+      <button id="race" data-play="race" class="glass"><svg><use href="#flag"/></svg>Race</button>
+    </div>
+  </section>
+  <footer>
+    <div class="pick"><h2>Choose a park</h2><div id="places"></div></div>
+    <div id="roster"><h2>Driver</h2><button class="driver" id="driver"><img id="face" src="art/face_0.webp" alt=""><span id="who">Maple</span><svg><use href="#edit"/></svg></button></div>
+  </footer>
+  <div id="load" hidden>
+    <img src="art/crest.svg" alt="">
+    <p class="label" id="route"></p>
+    <strong id="message" role="status">Opening the park…</strong>
+    <progress id="progress" value="0" max="1"></progress>
+    <span id="amount"></span>
+    <button class="glass" id="cancel">Back to parks</button>
+  </div>
+</main>
+<section id="play" hidden>
+ <div id="frame"><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="PARKBOUND game"></canvas></div>
+ <button class="glass" id="pause" aria-label="Game menu"><svg><use href="#menu"/></svg></button>
+ <div id="touchbar" hidden><div id="steer"></div><div id="pedals"></div></div>
+</section>
+<dialog id="sheet" aria-labelledby="heading">
+ <div class="title"><h2 id="heading"></h2><button aria-label="Close" id="dismiss" class="glass"><svg><use href="#close"/></svg></button></div>
+ <div id="body"></div>
+</dialog>
+<script>document.documentElement.classList.add("js")</script>
+<noscript>Enable JavaScript to play PARKBOUND.</noscript>
+</body></html>

@@ -2,7 +2,13 @@
 
 A single-player arcade racer with three-lap races and three free-roam Explore areas. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
 
-## Get started
+## Play in your browser
+
+[Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
+
+Use a current browser with WebGL 2 and hardware acceleration. On a phone, turn sideways for touch controls. The sliders in the upper right open **Trip settings**, where you can select **Lite** graphics or **Save park** to play offline on this device. The web build simplifies lighting, character models and animation. See [browser build and tests](web/README.md) for the source and export process.
+
+## Get started on Linux
 
 Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARKBOUND-Linux or run `./PARKBOUND` on a desktop with a Vulkan-capable GPU. The archive includes the engine and works offline. The first launch may take a moment to compile shaders. In the source archive, import project.godot into Godot 4.5.1 with Forward+ and press F5. Models, terrain and vegetation assemble at run time.
 

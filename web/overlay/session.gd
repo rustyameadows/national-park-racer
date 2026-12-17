@@ -1,0 +1,42 @@
+extends Node
+var host:Node
+var last:=""
+var elapsed:=0.
+var handle:JavaScriptObject
+func _ready()->void:
+	host=get_parent()
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	handle=JavaScriptBridge.create_callback(_command)
+	var win:=JavaScriptBridge.get_interface("window")
+	win.parkControl=handle
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	JavaScriptBridge.eval("window.parkReady()",true)
+
+func _command(event:Array)->void:
+	match str(event[0]):
+		"mute":AudioServer.set_bus_mute(0,bool(event[1]))
+		"touch":get_tree().set_meta("touch",bool(event[1]))
+		"pause":get_tree().paused=bool(event[1])
+		"key":
+			var e:=InputEventKey.new()
+			e.keycode=OS.find_keycode_from_string(str(event[1]))
+			e.pressed=bool(event[2])
+			Input.parse_input_event(e)
+
+func _process(dt:float)->void:
+	elapsed+=dt
+	if elapsed<.35 or not is_instance_valid(host):return
+	elapsed=0.
+	var state:=""
+	var metric:float
+	if host.trail:
+		var v=host.visit
+		if not v:return
+		state="map" if v.mode_map else ("air" if v.survey else ("drive" if v.has_kart else "walk") if v.roaming else "tour")
+		metric=float(v.here().length())
+	else:
+		state="finish" if host.race.completed>=3 else ("pause" if host.paused else "race")
+		metric=host.race.time
+	var win:=JavaScriptBridge.get_interface("window")
+	win.parkTick(state,Engine.get_frames_per_second(),metric)

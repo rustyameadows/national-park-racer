@@ -1,0 +1,1376 @@
+--- a/atlas/course.gd
++++ b/atlas/course.gd
+@@ -33,8 +33,8 @@
+ 	e.fog_density=.00042 if night else .00018
+ 	var forest:bool=route.code in ["REDW","OLYM","GRSM"]
+ 	var morning:bool=route.code in ["YELL","SUCR","GRSM","REDW"]
+-	if forest:e.fog_density=.00088
+-	e.volumetric_fog_enabled=forest and not night
++	if forest:e.fog_density=.0038
++	e.volumetric_fog_enabled=false
+ 	if e.volumetric_fog_enabled:
+ 		e.volumetric_fog_density=.0052
+ 		e.volumetric_fog_length=94.
+@@ -54,7 +54,7 @@
+ 	fill.light_energy=.19 if forest else .25
+ 	fill.light_color=Color("adc9ec")
+ 	e.ambient_light_color=Color("c5e1ff" if not forest else "aacbd1")
+-	e.ambient_light_energy=.35 if not forest else .39
++	e.ambient_light_energy=.44 if not forest else .74
+ 	e.tonemap_exposure=.91
+ 	e.fog_light_color=Color("a6c4f2" if not forest else "bad7d7")
+ 
+--- a/atlas/grove.gd
++++ b/atlas/grove.gd
+@@ -4,7 +4,7 @@
+ const TreeCarver=preload("grove_tree.gd")
+ const S=TreeCarver.Species
+ const STRIDE:=8
+-const RANGE:=[22.,48.,143.]
++const RANGE:=[12.,29.,93.]
+ const TILE:=[184.,269.,454.,962.]
+ const WOOD_TILE:=[117.,175.,288.,480.]
+ const BUDGET:=[212,518,2048]
+@@ -148,6 +148,7 @@
+ 	for key:Vector3i in groups:
+ 		var batch:=MultiMesh.new()
+ 		batch.transform_format=MultiMesh.TRANSFORM_3D
++		batch.use_colors=true
+ 		batch.use_custom_data=true
+ 		var model:=key.z%100
+ 		batch.mesh=models[model]
+@@ -176,6 +177,7 @@
+ 			if data[k+4]<38.:
+ 				room=maxf(.1,data[k+4]-6.61)/width
+ 				shelf=_height(cells,p,data[k+4])/height
++			batch.set_instance_color(i,Color.WHITE)
+ 			batch.set_instance_custom_data(i,Color(hue,tone,room,shelf))
+ 			batch.set_instance_transform(i,Transform3D(basis3,p))
+ 		var trees:=MultiMeshInstance3D.new()
+@@ -184,11 +186,14 @@
+ 		if model>=30:trees.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		# Dense wet forest hides the distant crowns behind the third or
+ 		# fourth ridge of trees. Preserve open meadow views in Yosemite.
++		if trail and not damp:
++			trees.visibility_range_end=385. if key.z>=100 else 1030.
++			trees.set_meta("ground_limit",trees.visibility_range_end)
+ 		if trail and damp:
+-			trees.visibility_range_end=433. if key.z>=100 else 635.
++			trees.visibility_range_end=212. if key.z>=100 else 390.
+ 			trees.visibility_range_end_margin=33.
+ 			trees.set_meta("ground_limit",trees.visibility_range_end)
+-			if key.z>=100 or model<30:
++			if not get_tree().get_meta("lite",true) and (key.z>=100 or model<30):
+ 				var cast:=MultiMeshInstance3D.new()
+ 				cast.material_override=shade
+ 				cast.multimesh=batch
+--- a/atlas/grove.gdshader
++++ b/atlas/grove.gdshader
+@@ -1,7 +1,7 @@
+ shader_type spatial;
+ render_mode cull_disabled;
+ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+-uniform sampler2D tips : filter_linear_mipmap_anisotropic;
++uniform sampler2D tips : filter_linear_mipmap;
+ uniform float snow = 0.0;
+ uniform float wet = 0.0;
+ uniform bool rainforest = false;
+@@ -109,7 +109,7 @@
+ 	vec3 slope=(gu*dFdx(height)+gv*dFdy(height))*sign(det)/max(abs(det),0.000001);
+ 	n=normalize(n-slope*inversesqrt(1.+dot(slope,slope)*2.5));
+ 	tint *= (.846+.294*season.y)*mix(1.,.855+.065*leaf,wet);
+-	vec3 paint = pow(clamp(tint,vec3(.02),vec3(1.)),vec3(2.2));
++	vec3 paint = pow(clamp(tint,vec3(.02),vec3(1.)),vec3(1.17));
+ 	float powder = smoothstep(.63,.96,up + .63*curls + .36*chip + snow*.46) * snow;
+ 	paint = mix(paint,vec3(.81,.907,.99)*(1.+curls*.22+chip*.15),powder);
+ 	NORMAL = n;
+--- a/atlas/grove_tree.gd
++++ b/atlas/grove_tree.gd
+@@ -431,7 +431,7 @@
+ 
+ func carve(park:String,species:int,band:int,variant:int)->ArrayMesh:
+ 	code=park
+-	tier=band
++	tier=mini(3,band+1)
+ 	kind=species
+ 	_rng.seed=23909+species*1217+variant*47+band*233
+ 	bark=Color("8d5637")
+--- a/atlas/inlet.gdshader
++++ b/atlas/inlet.gdshader
+@@ -13,7 +13,7 @@
+ }
+ void fragment(){
+  float z=textureLod(depth,SCREEN_UV,0.).r;
+- vec4 pt=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z,1.);
++ vec4 pt=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z*2.-1.,1.);
+  float delta=max(0.,VERTEX.z-pt.z/pt.w);
+  vec2 q=world.xz;
+  float wave=texture(grain,q*vec2(.009,.026)+vec2(.013*clock,0.)).r;
+@@ -37,11 +37,11 @@
+  float travel=14000.;
+  vec2 uv=vec2(.5);
+  float visible=smoothstep(.13,.56,-ray.z);
+- for(int i=0;i<4;i++){
++ for(int i=0;i<2;i++){
+     vec4 proj=PROJECTION_MATRIX*vec4(VERTEX+ray*travel,1.);
+     uv=proj.xy/max(.01,proj.w)*.5+.5;
+     float raw=textureLod(depth,uv,0.).r;
+-    vec4 hit=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,raw,1.);
++    vec4 hit=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,raw*2.-1.,1.);
+     float step_m=(hit.z/max(.00001,hit.w)-VERTEX.z)/min(-.06,ray.z);
+     visible*=smoothstep(.04,.32,step_m);
+     travel=clamp(step_m,.1,14000.);
+--- a/atlas/land.gd
++++ b/atlas/land.gd
+@@ -34,38 +34,7 @@
+ 	if trail:
+ 		trail.paint(surface)
+ 		if skyline:skyline.set_shader_parameter("roam",true)
+-	var block_id:=0
+-	var indices:=PackedInt32Array()
+-	for row in 34:
+-		for col in 34:
+-			var j:=row*35+col
+-			indices.append_array(PackedInt32Array([j,j+1,j+35,j+1,j+36,j+35]))
+-	var bytes:=FileAccess.get_file_as_bytes(route.folder+"terrain.dat")
+-	var file:=StreamPeerBuffer.new()
+-	file.data_array=bytes.slice(4).decompress(bytes.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
+-	var data:=[]
+-	data.resize(Mesh.ARRAY_MAX)
+-	data[Mesh.ARRAY_INDEX]=indices
+-	while file.get_available_bytes()>0:
+-		var step:=file.get_32()
+-		data[Mesh.ARRAY_VERTEX]=file.get_data(14700)[1].to_vector3_array()
+-		if not trail:shelf.recess(data[Mesh.ARRAY_VERTEX])
+-		data[Mesh.ARRAY_NORMAL]=file.get_data(14700)[1].to_vector3_array()
+-		data[Mesh.ARRAY_COLOR]=file.get_data(19600)[1].to_color_array()
+-		if trail:
+-			data[Mesh.ARRAY_INDEX]=indices
+-			trail.restore(data,block_id)
+-			var span:=roundi(sqrt(data[Mesh.ARRAY_VERTEX].size()))
+-			trail.ground.tile(data[Mesh.ARRAY_VERTEX],span)
+-			if span>35:step=2
+-		block_id+=1
+-		var mesh:=ArrayMesh.new()
+-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+-		var block:=MeshInstance3D.new()
+-		block.mesh=mesh
+-		block.material_override=surface
+-		if step>2:block.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		add_child(block)
++	preload("res://stream_tiles.gd").build(self,surface,route.folder+"terrain.dat",trail,shelf)
+ 
+ # Distant trees cost two triangles per crown. Splitting into sectors
+ # lets the camera cull the slopes on the opposite side of the valley.
+--- a/atlas/land.gdshader
++++ b/atlas/land.gdshader
+@@ -8,8 +8,8 @@
+ uniform vec3 soil:source_color;
+ uniform vec3 grass:source_color;
+ uniform vec3 cliff:source_color;
+-uniform sampler2D grain:repeat_enable,filter_linear_mipmap_anisotropic;
+-uniform sampler2D relief:repeat_enable,filter_linear_mipmap_anisotropic;
++uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
++uniform sampler2D relief:repeat_enable,filter_linear_mipmap;
+ uniform sampler2D watershed:repeat_disable,filter_linear_mipmap;
+ uniform sampler2D cuts:repeat_enable,filter_linear_mipmap;
+ uniform float wet=0.;
+@@ -43,7 +43,7 @@
+  weights/=max(.01,weights.x+weights.y+weights.z);
+  vec2 cut=vec2(.73*p.x-.55*p.z,p.y*.62);
+  float broad, fleck, wisp, chips;
+- if(footway!=0 && normal_w.y<.985) {
++ if(footway!=0 && normal_w.y<.54) {
+     broad=seep(grain,p*.007,weights);
+     fleck=seep(grain,p*.086+vec3(.12,broad*.037,broad*.037),weights);
+     wisp=seep(grain,p*.49,weights);
+@@ -169,7 +169,7 @@
+    // A foot-level layer of small fragments shares the projections above.
+    float close=1.-smoothstep(9.,44.,dist);
+    float bank=smoothstep(.065,.42,1.-normal_w.y);
+-   float speckle=seep(grain,1.43*p,weights);
++   float speckle=fiber(p.xz*1.43);
+    float crag=smoothstep(.36,.7,.62*fleck+.54*wisp+.21*(speckle-.5));
+    float soilPatch=1.-smoothstep(.34,.63,fleck+.23*(broad-.5)+.078*speckle);
+    float rubble=clamp((.14+(.36+.3*bank)*crag)*soilPatch,.0,.7)*(1.-ice);
+@@ -179,6 +179,7 @@
+    base=hiking_surface(base,p.xz,grain,wet,snow);
+  }
+  float h=1.-exp(-dist*haze*haze_scale);
++ base=pow(max(base,vec3(.0)),vec3(.86));
+  // Keep the real high skyline beyond the game's near-field atmosphere.
+  ALBEDO=base*(1.-h);
+  EMISSION=stone_air*h+base*(.017+.043*h)*(1.-h);
+--- a/atlas/meadow.gd
++++ b/atlas/meadow.gd
+@@ -98,7 +98,7 @@
+ 	var span:=68. if rainforest else CELL
+ 	var models:Dictionary={}
+ 	var tiles:Dictionary={}
+-	for k in range(0,data.size(),STRIDE):
++	for k in range(0,data.size(),STRIDE*3):
+ 		var x:=data[k]
+ 		var y:=data[k+1]
+ 		var z:=data[k+2]
+@@ -121,6 +121,7 @@
+ 		var species:=key.z
+ 		var batch:=MultiMesh.new()
+ 		batch.transform_format=MultiMesh.TRANSFORM_3D
++		batch.use_colors=true
+ 		batch.use_custom_data=true
+ 		batch.mesh=models[species]
+ 		var members:Array=tiles[key]
+@@ -151,11 +152,12 @@
+ 			tint*=brightness
+ 			tint.a=rng.randf()
+ 			batch.set_instance_transform(i,Transform3D(basis3,p))
++			batch.set_instance_color(i,Color.WHITE)
+ 			batch.set_instance_custom_data(i,tint)
+ 		var plant:=MultiMeshInstance3D.new()
+ 		plant.multimesh=batch
+ 		plant.material_override=mat
+-		plant.visibility_range_end=159. if rainforest else 181.
++		plant.visibility_range_end=89. if rainforest else 115.
+ 		if species in [S.SORREL,S.LEAVES,S.GRASS,S.HAY,S.MUSHROOM]:
+ 			plant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		add_child(plant)
+--- a/atlas/meadow.gdshader
++++ b/atlas/meadow.gdshader
+@@ -70,7 +70,7 @@
+ 	}
+ 	paint *= 1.-wet*(.103-.061*edge);
+ 	float dusting = snow*smoothstep(.63,1.,up+.62*mottling+snow*.36);
+-	paint = pow(clamp(paint,vec3(.011),vec3(1.)),vec3(2.2));
++	paint = pow(clamp(paint,vec3(.011),vec3(1.)),vec3(1.17));
+ 	paint = mix(paint,vec3(.79,.907,.971)*(1.+.27*mottling),dusting);
+ 	ALBEDO = paint;
+ 	BACKLIGHT=paint*vec3(1.18,.99,.64)*(wood?.084:(bloom?.54:.28+.32*edge))*(1.-dusting);
+--- a/atlas/volcanic.gd
++++ b/atlas/volcanic.gd
+@@ -45,6 +45,7 @@
+ 	if _region==YELL:
+ 		_thermal()
+ 		_tiles.clear()
++		_patches.clear()
+ 		_height_cache.clear()
+ 	_scatter(route.edge_data)
+ 	_build_instances()
+@@ -171,10 +172,12 @@
+ 		mm.transform_format=MultiMesh.TRANSFORM_3D
+ 		mm.mesh=models[code]
+ 		mm.use_custom_data=true
++		mm.use_colors=true
+ 		var batches:Array=_groups[key]
+ 		mm.instance_count=batches.size()
+ 		for j in batches.size():
+ 			mm.set_instance_transform(j,batches[j][0])
++			mm.set_instance_color(j,Color.WHITE)
+ 			mm.set_instance_custom_data(j,batches[j][1])
+ 		var node:=MultiMeshInstance3D.new()
+ 		node.multimesh=mm
+@@ -372,30 +375,54 @@
+ 
+ # Reuse the actual rendered 3DEP meshes for the water margins. The apron
+ # descends into the cut bank, including at sloped fumaroles. Each terrain
+-# block contains a 33 by 33 elevation lattice with a one-cell skirt.
+-var _tiles:Array[Mesh]=[]
++# batch contains equally sized square grids, each with its own skirt.
++var _tiles:Array[Vector2i]=[]
++var _patches:Array[PackedVector3Array]=[]
+ var _height_cache:Dictionary={}
+ func _terrain_tiles(origin:Vector3,radii:Vector3)->void:
+ 	_tiles.clear()
++	_patches.clear()
+ 	var land:Node3D=get_parent().get("land")
+ 	if not land:return
++	var query:=Rect2(Vector2(origin.x-radii.x*1.5,origin.z-radii.z*1.5),Vector2(radii.x,radii.z)*3.)
+ 	for piece:MeshInstance3D in land.get_children():
+ 		var box:=piece.get_aabb()
+-		var diff:=(box.get_center()-origin).abs()
+-		if diff.x<box.size.x*.5+radii.x*1.5 and diff.z<box.size.z*.5+radii.z*1.5:
+-			_tiles.append(piece.mesh)
++		if not query.intersects(Rect2(box.position.x,box.position.z,box.size.x,box.size.z)):continue
++		var tile:Mesh=piece.mesh
++		var side:=int(tile.get_meta("grid_side",35))
++		var key:=tile.get_instance_id()
++		if not _height_cache.has(key):
++			_height_cache[key]=tile.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
++		var points:PackedVector3Array=_height_cache[key]
++		for base in range(0,points.size(),side*side):
++			var first:=base+side+1
++			var a:=points[first]
++			var b:=points[first+(side+1)*(side-3)]
++			if not query.intersects(Rect2(a.x,a.z,b.x-a.x,b.z-a.z)):continue
++			_tiles.append(Vector2i(first,side))
++			_patches.append(points)
+ 
+ func _ground_height(q:Vector3)->float:
+-	for tile:Mesh in _tiles:
+-		var box:=tile.get_aabb()
+-		var v:=q-box.position
+-		if v.x<0. or v.z<0. or v.x>=box.size.x or v.z>=box.size.z:continue
+-		if not _height_cache.has(tile):_height_cache[tile]=tile.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+-		var points:PackedVector3Array=_height_cache[tile]
+-		var x:=v.x*32./box.size.x
+-		var z:=v.z*32./box.size.z
+-		var k:=36+int(x)+35*int(z)
+-		return lerpf(lerpf(points[k].y,points[k+1].y,x-int(x)),lerpf(points[k+35].y,points[k+36].y,x-int(x)),z-int(z))
++	for id in _tiles.size():
++		var points:PackedVector3Array=_patches[id]
++		var first:=_tiles[id].x
++		var side:=_tiles[id].y
++		var a:=points[first]
++		var b:=points[first+(side+1)*(side-3)]
++		if q.x<a.x or q.z<a.z or q.x>=b.x or q.z>=b.z:continue
++		var u:=(q.x-a.x)*(side-3)/(b.x-a.x)
++		var v:=(q.z-a.z)*(side-3)/(b.z-a.z)
++		var k:=first+int(u)+side*int(v)
++		u-=floorf(u)
++		v-=floorf(v)
++		var offset:=1
++		if u+v>1.:
++			offset=-1
++			k+=side+1
++			u=1.-u
++			v=1.-v
++		var h:=points[k].y
++		return h+u*(points[k+offset].y-h)+v*(points[k+offset*side].y-h)
+ 	return q.y
+ 
+ func _off_track(p:Vector3,room:float)->bool:
+--- a/atlas/woodland.gdshader
++++ b/atlas/woodland.gdshader
+@@ -1,7 +1,7 @@
+ shader_type spatial;
+ render_mode cull_disabled;
+ uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
+-uniform sampler2D hanging : filter_linear_mipmap_anisotropic;
++uniform sampler2D hanging : filter_linear_mipmap;
+ uniform float snow=0.;
+ uniform float wet=0.;
+ uniform float sec=0.;
+@@ -82,7 +82,7 @@
+ 	vec3 slope=(gu*dFdx(height)+gv*dFdy(height))*sign(det)/max(abs(det),0.000001);
+ 	slope*=1.-smoothstep(19.,61.,length(VERTEX));
+ 	NORMAL=normalize(n-slope*inversesqrt(1.+dot(slope,slope)*2.1));
+-	vec3 paint=pow(clamp(tint*(1.-wet*(.11-.052*soft)),vec3(.022),vec3(1.)),vec3(2.2));
++	vec3 paint=pow(clamp(tint*(1.-wet*(.11-.052*soft)),vec3(.022),vec3(1.)),vec3(1.17));
+ 	paint=mix(paint,vec3(.799,.857,.947),snow*smoothstep(.50,.89,up+lichen*.74+tooth*.41));
+ 	ALBEDO=paint;
+ 	float damp=wet*(1.-.61*soft);
+--- a/bryce/terrain.gd
++++ b/bryce/terrain.gd
+@@ -12,34 +12,7 @@
+ 	mat.set_shader_parameter("watershed",Basin.read_map("res://bryce/relief.dat"))
+ 	mat.set_shader_parameter("cuts",Basin.read_map("res://atlas/facets.dat"))
+ 	mat.set_shader_parameter("units_per_meter",route.scale_m)
+-	var file:=FileAccess.open("res://bryce/mesh.dat",FileAccess.READ)
+-	while file.get_position()<file.get_length():
+-		var data:=[]
+-		data.resize(Mesh.ARRAY_MAX)
+-		var rows:=file.get_32()
+-		var cols:=file.get_32()
+-		var size:=rows*cols
+-		data[Mesh.ARRAY_VERTEX]=file.get_buffer(size*12).to_vector3_array()
+-		shelf.recess(data[Mesh.ARRAY_VERTEX])
+-		data[Mesh.ARRAY_NORMAL]=file.get_buffer(size*12).to_vector3_array()
+-		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
+-		var key:=Vector2i(rows,cols)
+-		if not index_cache.has(key):
+-			var ids:=PackedInt32Array()
+-			for r in rows-1:
+-				for c in cols-1:
+-					var j:=r*cols+c
+-					ids.append_array(PackedInt32Array([j,j+1,j+cols,j+1,j+cols+1,j+cols]))
+-			index_cache[key]=ids
+-		data[Mesh.ARRAY_INDEX]=index_cache[key]
+-		var block:=MeshInstance3D.new()
+-		var mesh:=ArrayMesh.new()
+-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+-		block.mesh=mesh
+-		block.material_override=mat
+-		if rows>2 and rows<96:block.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		add_child(block)
+-	file.close()
++	preload("res://stream_tiles.gd").build(self,mat,"res://bryce/mesh.dat",null,shelf)
+ 
+ func set_night(active:bool)->void:
+ 	mat.set_shader_parameter("bounce_strength",.12 if active else 1.)
+--- a/corner.gd
++++ b/corner.gd
+@@ -25,8 +25,9 @@
+ var muted_at_start:=false
+ var canyon:Node3D
+ var pickups:=preload("pickups.gd").new()
+-var route:RefCounted=preload("route.gd").new()
+-var race:=preload("race.gd").new(route)
++var route:RefCounted
++const WebRace=preload("race.gd")
++var race:WebRace
+ var camera:=Camera3D.new()
+ var world:Node3D
+ var wind:Node3D
+@@ -74,6 +75,7 @@
+ var horizon:Node3D
+ 
+ func _ready()->void:
++	if OS.has_feature("web"):add_child(preload("session.gd").new())
+ 	var args:=OS.get_cmdline_user_args()
+ 	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
+ 	once="once" in args
+@@ -87,7 +89,10 @@
+ 	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
+ 	bryce=code=="BRCA"
+ 	regional=not code in ["BRCA","JOTR"]
+-	if code!="JOTR":
++	if code=="JOTR":
++		route=preload("route.gd").new()
++		race=WebRace.new(route)
++	else:
+ 		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
+ 		race=preload("race.gd").new(route)
+ 	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
+@@ -120,6 +125,7 @@
+ 	finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ 	lens.shader=preload("speed.gdshader")
+ 	finish.material=lens
++	finish.visible=not get_tree().get_meta("lite",true)
+ 	add_child(finish)
+ 	add_child(hud)
+ 	hud.build(self)
+@@ -314,6 +320,9 @@
+ 	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
+ 
+ func _finish()->void:
++	if OS.has_feature("web"):
++		JavaScriptBridge.eval("window.parkExit()",true)
++		return
+ 	if closing:return
+ 	closing=true
+ 	_silence_pad()
+@@ -468,13 +477,13 @@
+ 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+ 	env.tonemap_exposure=.912
+ 	env.tonemap_white=5.25
+-	env.ssao_enabled=true
++	env.ssao_enabled=false
+ 	env.ssao_radius=1.45
+ 	env.ssao_intensity=2.6
+ 	env.ssao_power=1.75
+ 	env.ssao_detail=.67
+ 	env.ssao_light_affect=.26
+-	env.glow_enabled=true
++	env.glow_enabled=false
+ 	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+ 	env.glow_intensity=.041
+ 	env.glow_strength=1.05
+@@ -485,8 +494,9 @@
+ 	camera.environment=env
+ 	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
+ 	daylight.light_specular=.65
+-	daylight.shadow_enabled=true
+-	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
++	daylight.shadow_enabled=not get_tree().get_meta("lite",true)
++	daylight.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
++	daylight.directional_shadow_max_distance=64.
+ 	daylight.directional_shadow_blend_splits=true
+ 	daylight.shadow_bias=.018
+ 	daylight.shadow_normal_bias=.47
+@@ -683,6 +693,10 @@
+ 		var rel:=car.position-field[0].position
+ 		var behind:=-cam_dir.dot(rel)
+ 		var across:=absf(rel.dot(cam_dir.cross(Vector3.UP)))
++		# A trailing rival directly in front of the lens obscures steering.
++		# Keep adjacent racers intact and hide only those between the lens and player.
++		if behind>2.9 and behind<9.0 and across<1.58:
++			car.visible=false
+ 		# Lift and shorten the boom where an opponent could hide the player.
+ 		var zone:=smoothstep(.48,2.24,behind)*(1.-smoothstep(3.8,6.1,behind))
+ 		pressure=maxf(pressure,zone*(1.-smoothstep(.46,2.08,across)))
+--- a/dust.gd
++++ b/dust.gd
+@@ -129,7 +129,7 @@
+ void fragment() {
+ 	// Soften intersections with the road, tires and other racers.
+ 	float depth = textureLod(scene,SCREEN_UV,0.).x;
+-	vec4 ground = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth,1.);
++	vec4 ground = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth*2.-1.,1.);
+ 	float clearance = smoothstep(0.0,0.18,VERTEX.z-ground.z/ground.w);
+ 	vec2 p = UV - 0.5;
+ 	float base = texture(grain, phase + p*0.29).r;
+--- a/explore/field.gd
++++ b/explore/field.gd
+@@ -99,25 +99,25 @@
+ func _init(code:String)->void:
+ 	labels=PATHS[code]
+ 	crossings=Crossings.new(code)
+-	var raw:=FileAccess.get_file_as_bytes("res://explore/"+code+"_field.dat")
+ 	var file:=StreamPeerBuffer.new()
+-	file.data_array=raw.slice(4).decompress(raw.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
++	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+"_field.dat")
+ 	var start:=Vector2(file.get_32(),file.get_32())
+ 	extent=file.get_32()
+ 	assert(extent==WIDTH[code])
+ 	bounds=Rect2(start,Vector2.ONE*extent)
+ 	mapping=file.get_data(5*5*8)[1].to_int32_array()
+-	var count:=extent*extent
+-	routes=file.get_data(count*PPM*PPM*2)[1]
+-	shoreline=file.get_data(count)[1]
+-	cover=file.get_data(count)[1]
+-	var paper:PackedByteArray=file.get_data(count*3)[1]
+-	var stripes:PackedByteArray=file.get_data(count)[1]
+-	_read_streets(JSON.parse_string(file.get_data(file.get_available_bytes())[1].get_string_from_utf8()))
+-	paint_lines=_texture(extent,Image.FORMAT_R8,stripes)
+-	way=_texture(extent*PPM,Image.FORMAT_RG8,routes)
++	chunks=Tiles.unpack_part(file).to_int32_array()
++	routes=Tiles.unpack_part(file)
++	way=_texture(extent,Image.FORMAT_RG8,Tiles.unpack_part(file))
++	shoreline=Tiles.unpack_part(file)
++	cover=Tiles.unpack_part(file)
++	relief=_texture(extent>>1,Image.FORMAT_RGB8,Tiles.unpack_part(file))
++	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
+ 	water=_texture(extent,Image.FORMAT_R8,shoreline)
+-	relief=_texture(extent,Image.FORMAT_RGB8,paper)
++	_read_streets(JSON.parse_string(Tiles.unpack_part(file).get_string_from_utf8()))
++
++const Tiles=preload("res://stream_tiles.gd")
++var chunks:PackedInt32Array
+ 
+ func _texture(n:int,fmt:Image.Format,bytes:PackedByteArray)->ImageTexture:
+ 	var img:=Image.create_from_data(n,n,false,fmt,bytes)
+@@ -185,7 +185,9 @@
+ 		if deck and deck.timber:return 2
+ 		if deck:return 3 if absf(deck.side.dot(p-deck.a))>deck.road else 5
+ 	var q:=Vector2i(((p-bounds.position)*PPM).floor())
+-	var i:=2*(q.x+q.y*extent*PPM)
++	var offset:=chunks[(q.x>>5)+(q.y>>5)*(extent>>4)]
++	if offset<0:return 4 if shoreline[_index(p)]>24 else 0
++	var i:=offset+2*((q.x&31)+(q.y&31)*32)
+ 	if routes[i]>=115 or (margin>0 and routes[i+1]>0):
+ 		if routes[i+1]>=216:return 5
+ 		if routes[i+1]>=200:return 6
+--- a/explore/ground.gd
++++ b/explore/ground.gd
+@@ -50,7 +50,7 @@
+ func _init(trail:RefCounted)->void:
+ 	scale_m=trail.scale_m
+ 	code=trail.code
+-	grid=96. if code=="JOTR" else 32.
++	grid=24. if code=="JOTR" else 32.
+ 	# Map extents and all support samples use the same local metres.
+ 	field=Field.new(code)
+ 	bounds=field.bounds
+@@ -76,9 +76,8 @@
+ 				if deck:has_deck[cell]=true
+ 
+ func tile(v:PackedVector3Array,side:int,skirt:=true)->void:
+-	# Joshua Tree's vertical hems are separate meshes. Atlas tiles carry a
+-	# one-vertex skirt. Neither is a surface a wheel can sit on.
+-	var j:=0 if code=="JOTR" or not skirt else side+1
++	# Each web batch has a common one-vertex hem, omitted from contact.
++	var j:=0 if not skirt else side+1
+ 	var low:=Vector2(v[j].x,v[j].z)/scale_m
+ 	var last:=v[v.size()-1-j]
+ 	var width:=roundi(last.x/scale_m-low.x)
+--- a/explore/journal.gd
++++ b/explore/journal.gd
+@@ -205,7 +205,8 @@
+ 		v.mark("On the guided trail")
+ 		return
+ 	if v.pin.is_finite() and v.pin.distance_to(pos)*scale_m<=12.:
+-		v.pin=Vector2.INF
++		if _touching():v.travel_to(pos)
++		else:v.pin=Vector2.INF
+ 		return
+ 	if v.trail.ground.field.deep(pos):
+ 		v.mark("Choose a spot on land")
+@@ -317,11 +318,17 @@
+ 	draw_string(font,Vector2(x*z-w*anchor*.5,y*z).round(),t,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
+ 	draw_set_transform(origin,0.,Vector2.ONE*z)
+ 
++func _touching()->bool:
++	return get_tree().get_meta("touch",false)
++
+ func button(b:Rect2,name_:String,key:String,primary:=false)->void:
+ 	var c:=b.get_center()
+ 	var hot:bool=b.has_point(pointer)
+ 	box(b,GOLD if hot else CREAM if primary else NIGHT,12)
+ 	var color:=INK if hot or primary else CREAM
++	if _touching():
++		words(name_,c.x,c.y+8,22,color,true,1,b.size.x-12.)
++		return
+ 	var w:=maxf(26.,BLACK.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.)
+ 	box(Rect2(b.position.x+12,c.y-12,w,24),INK if color==INK else FIR,5)
+ 	words(key,b.position.x+12+w*.5,c.y+5,13,CREAM,false,1)
+@@ -355,7 +362,7 @@
+ 	words(place,450,56,20,CREAM,true,2,225.)
+ 	button(MAP,"Map","Start" if pad else "M")
+ 	button(SNAP,"Postcard","X" if pad else "P")
+-	button(BACK,"Back" if v.survey else "Desk","B" if pad else "Esc")
++	button(BACK,"Back" if v.survey else "Parks","B" if pad else "Esc")
+ 	if v.survey:
+ 		_from_above(pad)
+ 		return
+@@ -396,10 +403,10 @@
+ 		box(b,FIR if b.has_point(pointer) else NIGHT)
+ 		var c:=b.get_center()
+ 		draw_polyline(PackedVector2Array([c+Vector2(-side*4,-10),c+Vector2(side*6,0),c+Vector2(-side*4,10)]),GOLD,4.,true)
+-	draw_string_hint("LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
++	draw_string_hint("Tap to change view" if _touching() else "LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
+ 	if v.time_left>0.:draw_string_hint(v.notice,Vector2(640,114),884.)
+ 	elif v.selected>=0:
+-		draw_string_hint("Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
++		draw_string_hint("Drag to look around" if _touching() else "Move to take over    /    Y  Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
+ 
+ func draw_string_hint(s:String,p:Vector2,w:=265.)->void:
+ 	box(Rect2(p-Vector2(w*.5,17),Vector2(w,34)),NIGHT,17)
+@@ -435,7 +442,10 @@
+ 
+ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
+ 	var scale_px:=panel.size.x/window.size.x
+-	draw_texture_rect_region(relief,panel,Rect2(window.position-bounds.position,window.size))
++	# The web map uses a lighter relief sheet. Keep the projected window,
++	# route and pins in metres, scaling only the source texture rectangle.
++	var pixels_per_metre:=relief.get_size()/bounds.size
++	draw_texture_rect_region(relief,panel,Rect2((window.position-bounds.position)*pixels_per_metre,window.size*pixels_per_metre))
+ 	var start:=panel.position-window.position*scale_px
+ 	var clip:=panel.grow(-2.)
+ 	if big:
+@@ -580,7 +590,8 @@
+ 	elif v.clock<9. and v.rover.distance<27.:
+ 		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
+ 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
+-		if pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
++		if _touching():help_line="Hold Go to move    /    Use the arrows to steer    /    Drag to look"
++		elif pad:help_line="RT   Drive    LT   Reverse    L   Steer    R   Look    A   Brake" if v.has_kart else "L   Walk     RT   Run     R   Look     L3   Drive"
+ 		draw_string_hint(help_line,Vector2(640,107),645.)
+ 
+ func _map()->void:
+@@ -618,7 +629,7 @@
+ 	var lift:float=v.trail.ground.height(p)+v.trail.datum
+ 	words("%.5f° N    %.5f° W    /    %d m above sea level"%[ll.x,-ll.y,roundi(lift)],687,143,16,SEA)
+ 	words("LOOKOUTS",687,180,16,CREAM)
+-	words("LB  /  RB   Choose       A   Visit" if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
++	words("Tap a lookout to visit" if _touching() else "LB  /  RB   Choose       A   Visit" if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
+ 	for i in v.stops.size():
+ 		var b:=_row(i)
+ 		var hot:bool=b.has_point(pointer) or i==v.index and not pad_target
+@@ -630,7 +641,7 @@
+ 		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
+ 		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
+ 	var title:String=v.trail.ground.field.label_at(v.pin)
+-	var info:="Click a name or open ground to drop a pin."
++	var info:="Tap a name or open ground to drop a pin." if _touching() else "Click a name or open ground to drop a pin."
+ 	if v.pin.is_finite():
+ 		info="%s    /    %d m away"%["Your pin" if title.is_empty() else title,roundi(p.distance_to(v.pin))]
+ 	elif pad:info="Move the cursor to a name or open ground."
+@@ -650,7 +661,13 @@
+ 		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
+ 		"Shift   Faster       Space   Brake       N   Night       F   Weather       P   Photo"
+ 	])
+-	if pad:instructions=PackedStringArray([
++	if _touching():instructions=PackedStringArray([
++		"Tap your pin again to travel there. Tap the loop to join the trail.",
++		"Drag to pan the map. Use + and – to zoom.",
++		"Tap Back to return. Drag the view to look around.",
++		"Choose Walk or Drive to switch modes."
++	])
++	elif pad:instructions=PackedStringArray([
+ 		"L   Move cursor     A   Place pin or visit     RT   Travel     D-pad   Zoom",
+ 		"RT   Drive     LT   Reverse     L   Steer     R   Look     A   Brake",
+ 		"L3   Walk or drive    R3   Recenter    Hold R3   Camera    X   Photo    Y   Guide",
+--- a/explore/olym.gd
++++ b/explore/olym.gd
+@@ -132,7 +132,7 @@
+ 	var models := []
+ 	for id:int in species:models.append(Herbs.new().create("OLYM",id,21))
+ 	var cells := {}
+-	for i in range(0,anchors.size(),7):
++	for i in range(0,anchors.size(),28):
+ 		var p := Vector3(anchors[i],anchors[i+1],anchors[i+2])
+ 		var cover := anchors[i+4]
+ 		var bright := anchors[i+5]
+@@ -148,18 +148,20 @@
+ func _plants(shape:ArrayMesh,paint:ShaderMaterial,roots:Array,sizes:Array)->void:
+ 	var batch := MultiMesh.new()
+ 	batch.transform_format=MultiMesh.TRANSFORM_3D
++	batch.use_colors=true
+ 	batch.use_custom_data=true
+ 	batch.mesh=shape
+ 	batch.instance_count=roots.size()
+ 	for i in roots.size():
+ 		var tint := Color(.82,1.,.94,.9).lerp(Color(1.,1.,.78,.48),.5+.5*sin(i*1.43))
++		batch.set_instance_color(i,Color.WHITE)
+ 		batch.set_instance_custom_data(i,tint)
+ 		var pose := Basis(UP,i*2.39996).scaled(Vector3.ONE*sizes[i])
+ 		batch.set_instance_transform(i,Transform3D(pose,roots[i]))
+ 	var group := MultiMeshInstance3D.new()
+ 	group.multimesh=batch
+ 	group.material_override=paint
+-	group.visibility_range_end=95.
++	group.visibility_range_end=68.
+ 	add_child(group)
+ 
+ # Western sword fern, Polystichum munitum. Evergreen crown with arching
+--- a/explore/stand.gd
++++ b/explore/stand.gd
+@@ -2,7 +2,7 @@
+ ## A racing lap never gets near most of the outer canopy. For a visitor,
+ ## move the detailed zone with the lens. Only change geometry at a fixed
+ ## root. The collision footprint and orientation never move.
+-const CELL:=34.
++const CELL:=48.
+ var sectors:={}
+ var shown:={}
+ var last:=Vector2.INF
+@@ -45,7 +45,7 @@
+ 			var diff:=pos-(Vector2(cell)+Vector2(.5,.5))*CELL
+ 			var distance:=diff.length()
+ 			var before:int=shown.get(cell,4)
+-			var target:=0 if distance<36.+(9. if before==0 else .0) else (1 if distance<84.+(12. if before<=1 else .0) else -1)
++			var target:=0 if distance<37.+(9. if before==0 else .0) else (1 if distance<67.+(12. if before<=1 else .0) else -1)
+ 			if target==-1:continue
+ 			active[cell]=target
+ 			if target!=before:
+--- a/explore/trail.gd
++++ b/explore/trail.gd
+@@ -11,8 +11,7 @@
+ var boards:Array[Vector2]=[]
+ var route:RefCounted
+ var offset:float
+-var tiles:={}
+-var _dense_indices:={}
++var pending:StreamPeerBuffer
+ var image:ImageTexture
+ const Ground=preload("ground.gd")
+ var ground:Ground
+@@ -23,9 +22,10 @@
+ 	code=id
+ 	offset=0. if id=="JOTR" else r.meta.grid_offset
+ 	scale_m=r.scale_m
+-	var b:=FileAccess.get_file_as_bytes("res://explore/"+id+"_path.dat")
++	pending=StreamPeerBuffer.new()
++	pending.data_array=FileAccess.get_file_as_bytes("res://explore/"+id+"_path.dat")
+ 	var file:=StreamPeerBuffer.new()
+-	file.data_array=b.slice(4).decompress(b.decode_u32(0),FileAccess.COMPRESSION_DEFLATE)
++	file.data_array=preload("res://stream_tiles.gd").unpack_part(pending)
+ 	var count:=file.get_32()
+ 	length=file.get_float()
+ 	width=file.get_float()
+@@ -42,18 +42,6 @@
+ 		r.tree_data=_clear(r.tree_data,mask,2.12)
+ 	mask.generate_mipmaps()
+ 	image=ImageTexture.create_from_image(mask)
+-	while file.get_available_bytes()>0:
+-		var index:=file.get_32()
+-		var n:=file.get_32()
+-		if n<0:
+-			# Refine the large, distant race tiles to the survey grid.
+-			# Negative counts encode a complete square with a skirt.
+-			var k:=n*n
+-			tiles[index]=[-n,file.get_data(k*12)[1].to_vector3_array(),
+-				file.get_data(k*12)[1].to_vector3_array(),file.get_data(k*16)[1].to_color_array()]
+-			continue
+-		tiles[index]=[file.get_data(n*4)[1].to_int32_array(),file.get_data(n*20)[1].to_float32_array()]
+-
+ 
+ func _clear(data:PackedFloat32Array,mask:Image,margin:float)->PackedFloat32Array:
+ 	var out:=PackedFloat32Array()
+@@ -109,35 +97,6 @@
+ 	var i:=roundi(idx(s))%path.size()
+ 	return Vector2(gps[i*2+1]*1.e-7,gps[i*2]*1.e-7)
+ 
+-func restore(data:Array,index:int)->void:
+-	if not tiles.has(index):return
+-	if tiles[index].size()==4:
+-		var size:int=tiles[index][0]
+-		if not _dense_indices.has(size):
+-			var ids:=PackedInt32Array()
+-			for z in size-1:
+-				for x in size-1:
+-					var k:=z*size+x
+-					ids.append_array(PackedInt32Array([k,k+1,k+size,k+1,k+size+1,k+size]))
+-			_dense_indices[size]=ids
+-		data[Mesh.ARRAY_INDEX]=_dense_indices[size]
+-		data[Mesh.ARRAY_VERTEX]=tiles[index][1]
+-		data[Mesh.ARRAY_NORMAL]=tiles[index][2]
+-		data[Mesh.ARRAY_COLOR]=tiles[index][3]
+-		tiles.erase(index)
+-		return
+-	var which:PackedInt32Array=tiles[index][0]
+-	var p:PackedFloat32Array=tiles[index][1]
+-	var v:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+-	var n:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+-	var col:PackedColorArray=data[Mesh.ARRAY_COLOR]
+-	for j in which.size():
+-		var i:=which[j]
+-		v[i].y=p[j*5]
+-		n[i]=n[i].lerp(Vector3(p[j*5+1],p[j*5+2],p[j*5+3]),p[j*5+4]).normalized()
+-		if code=="JOTR":col[i].a=1.
+-		else:col[i].b=1.
+-	tiles.erase(index)
+ 
+ func paint(mat:ShaderMaterial)->void:
+ 	ground.field.paint(mat)
+--- a/explore/underfoot.gd
++++ b/explore/underfoot.gd
+@@ -6,7 +6,7 @@
+ const Desert=preload("res://flora.gd")
+ const S=Herbs.Species
+ const WIDTH:=14.
+-const RADIUS:=3
++const RADIUS:=2
+ var g:Ground
+ var batches:={}
+ var models:Array[Mesh]=[]
+@@ -70,7 +70,7 @@
+ 				var next:=Vector2i(x,y)
+ 				if batches.has(next):continue
+ 				var delta:=(next-center).length_squared()
+-				if delta>14:continue
++				if delta>6:continue
+ 				if delta<5:_grow(next)
+ 				else:pending.append(next)
+ 		pending.sort_custom(func(a,b):return (a-center).length_squared()>(b-center).length_squared())
+@@ -117,7 +117,8 @@
+ 	for i in models.size():
+ 		poses.append([])
+ 		paint.append([])
+-	var count:=132 if dry else 135 if wet else 215
++	var count:=34 if dry else 24 if wet else 54
++	if get_tree().get_meta("lite",true):count=roundi(count*.5)
+ 	for sample in count:
+ 		var p:=start+Vector2(rng.randf(),rng.randf())*WIDTH
+ 		if g.gap(p)<-7. or g.field.material(p)>0:continue
+@@ -149,15 +150,17 @@
+ 		var mm:=MultiMesh.new()
+ 		mm.transform_format=MultiMesh.TRANSFORM_3D
+ 		mm.mesh=models[i]
++		mm.use_colors=not dry
+ 		mm.use_custom_data=not dry
+ 		mm.instance_count=poses[i].size()
+ 		for j in mm.instance_count:
+ 			mm.set_instance_transform(j,poses[i][j])
++			if not dry:mm.set_instance_color(j,Color.WHITE)
+ 			if not dry:mm.set_instance_custom_data(j,paint[i][j])
+ 		var entry:=MultiMeshInstance3D.new()
+ 		entry.multimesh=mm
+ 		entry.material_override=material
+-		entry.visibility_range_end=75.
++		entry.visibility_range_end=49.
+ 		if (not dry and i==4) or (not wet and i==0):
+ 			entry.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		node.add_child(entry)
+--- a/explore/visit.gd
++++ b/explore/visit.gd
+@@ -365,6 +365,13 @@
+ 	ui.hide()
+ 	await RenderingServer.frame_post_draw
+ 	var image:=get_viewport().get_texture().get_image()
++	if OS.has_feature("web"):
++		ui.visible=was
++		postcard=false
++		if image!=null and not image.is_empty():
++			JavaScriptBridge.download_buffer(image.save_png_to_buffer(),"PARKBOUND-"+host.code+".png","image/png")
++			mark("Postcard ready")
++		return
+ 	var base:="user://Postcards/"
+ 	var result:=DirAccess.make_dir_recursive_absolute(base)
+ 	if result==OK and image!=null and not image.is_empty():
+--- a/explore/yose.gd
++++ b/explore/yose.gd
+@@ -44,14 +44,10 @@
+ 	stops.append({"d":d,"title":title,"note":note,"eye":eye,"target":target,"fov":fov,"source":source})
+ 
+ 
+-# Swap only complete matching tiles. Re-use the live terrain material so
+-# changing the sky, season or time of day also changes these distant walls.
++# The browser batches several survey grids in one mesh. Cut only the coarse
++# index ranges that correspond to a complete replacement. Other patches in
++# the batch, including their skirts, must continue to cover the horizon.
+ func _high_resolution(land:Node3D,ground:RefCounted)->void:
+-	var by_origin:={}
+-	for block in land.get_children():
+-		if block is MeshInstance3D:
+-			var b:AABB=block.get_aabb()
+-			by_origin[Vector3i(roundi(b.position.x/1.65),roundi(b.position.z/1.65),roundi(b.size.x/1.65))]=block
+ 	var path:="res://explore/yose.dat"
+ 	var raw:=FileAccess.get_file_as_bytes(path)
+ 	var file:=StreamPeerBuffer.new()
+@@ -61,14 +57,53 @@
+ 	while file.get_available_bytes()>0:
+ 		var key:=Vector3i(file.get_32(),file.get_32(),file.get_32())
+ 		var width:=file.get_u16()
+-		var p:PackedVector3Array=file.get_data(12*width*width)[1].to_vector3_array()
+-		var n:PackedVector3Array=file.get_data(12*width*width)[1].to_vector3_array()
+-		var shade:PackedColorArray=file.get_data(16*width*width)[1].to_color_array()
+-		if not by_origin.has(key):
++		# Leave the playable survey and its streamed material layers untouched.
++		if ground and ground.bounds.grow(14.1).intersects(Rect2(key.x,key.y,key.z,key.z)):
++			file.seek(file.get_position()+40*width*width)
++			continue
++		patches[key]={
++			"p":file.get_data(12*width*width)[1].to_vector3_array(),
++			"n":file.get_data(12*width*width)[1].to_vector3_array(),
++			"shade":file.get_data(16*width*width)[1].to_color_array(),
++			"width":width}
++	var found:={}
++	for block in land.get_children():
++		if not block is MeshInstance3D or not block.mesh.has_meta("grid_side"):continue
++		var b:AABB=block.get_aabb()
++		var extent:=Rect2(b.position.x,b.position.z,b.size.x,b.size.z)
++		if ground and ground.bounds.encloses(Rect2(extent.position/1.65,extent.size/1.65)):continue
++		var side:int=block.mesh.get_meta("grid_side")
++		var surface:Array=block.mesh.surface_get_arrays(0)
++		var points:PackedVector3Array=surface[Mesh.ARRAY_VERTEX]
++		var faces:PackedInt32Array=surface[Mesh.ARRAY_INDEX]
++		var run:=(side-1)*(side-1)*6
++		var keep:=PackedInt32Array()
++		var first:=0
++		for base in range(0,points.size(),side*side):
++			var a:=points[base+side+1]
++			var corner:=points[base+side*side-side-2]
++			var key:=Vector3i(roundi(a.x/1.65),roundi(a.z/1.65),roundi((corner.x-a.x)/1.65))
++			if patches.has(key):
++				found[key]=block.material_override
++			else:
++				keep.append_array(faces.slice(first,first+run))
++			first+=run
++		if keep.size()==faces.size():continue
++		if keep.is_empty():
++			block.visible=false
++		else:
++			var remaining:=ArrayMesh.new()
++			surface[Mesh.ARRAY_INDEX]=keep
++			remaining.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface)
++			block.mesh=remaining
++	for key:Vector3i in patches:
++		if not found.has(key):
+ 			push_warning("Unmatched Yosemite terrain tile %s" % key)
+ 			continue
+-		# Free-roam tiles already sample the valley on a finer 2 m grid.
+-		if ground and ground.bounds.grow(14.1).intersects(Rect2(key.x,key.y,key.z,key.z)):continue
++		var width:int=patches[key].width
++		var p:PackedVector3Array=patches[key].p
++		var n:PackedVector3Array=patches[key].n
++		var shade:PackedColorArray=patches[key].shade
+ 		if not indices.has(width):
+ 			var idx:=PackedInt32Array()
+ 			for row in width-1:
+@@ -84,9 +119,11 @@
+ 		arrays[Mesh.ARRAY_INDEX]=indices[width]
+ 		var mesh:=ArrayMesh.new()
+ 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+-		by_origin[key].mesh=mesh
+-		if ground:ground.tile(p,width,false)
+-		patches[key]={"p":p,"n":n,"width":width}
++		var tile:=MeshInstance3D.new()
++		tile.mesh=mesh
++		tile.material_override=found[key]
++		tile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++		land.add_child(tile)
+ 	_refit(land,patches)
+ 
+ 
+@@ -143,6 +180,7 @@
+ 	for cell:Vector3i in tiles:
+ 		var batch:=MultiMesh.new()
+ 		batch.transform_format=MultiMesh.TRANSFORM_3D
++		batch.use_colors=true
+ 		batch.use_custom_data=true
+ 		batch.mesh=models[cell.z]
+ 		batch.instance_count=tiles[cell].size()
+@@ -159,6 +197,7 @@
+ 			tone*=rng.randf_range(.82,1.)*lerpf(.8,1.04,light)
+ 			tone.a=rng.randf()
+ 			batch.set_instance_transform(i,Transform3D(basis3,p))
++			batch.set_instance_color(i,Color.WHITE)
+ 			batch.set_instance_custom_data(i,tone)
+ 		var blades:=MultiMeshInstance3D.new()
+ 		blades.multimesh=batch
+--- a/flora.gd
++++ b/flora.gd
+@@ -52,7 +52,7 @@
+ 			elif shelf:variant=_rng.randi_range(5,9)
+ 			_instance(strips[variant],Transform3D(basis,pos),86.)
+ 
+-	if tread:_wash(route,tread)
++	if tread and not get_tree().get_meta("lite",true):_wash(route,tread)
+ 
+ # Small fans of broken granite washed into the margin, particularly where
+ # the high side meets a banked corner. Anchor each chip to the SAME triangle
+--- a/forecast.gd
++++ b/forecast.gd
+@@ -50,9 +50,9 @@
+ 	_cover.shader=preload("forecast_clouds.gdshader")
+ 	_cover.set_shader_parameter("grain",grain)
+ 	var quad:=QuadMesh.new()
+-	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,27600)
++	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,7200)
+ 	_leaves=_layer("Maple leaves",preload("forecast_maple.gdshader"),_maple(),1240)
+-	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*340)
++	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*96)
+ 	if not stage.get("trail"):stage.ruts.connect_surface(stage.route_props._cork)
+ 	_spray.material_override.set_shader_parameter("soil",grain)
+ 	var length:float=stage.route.length
+@@ -120,7 +120,7 @@
+ 	var chalk:=state=="Gypsum drift"
+ 	var blowing:=state in ["Sand gusts","Cinder gusts","Gypsum drift"]
+ 	_wet=state=="Rain" or sun
+-	env.ssr_enabled=_wet
++	env.ssr_enabled=false
+ 	env.ssr_max_steps=44
+ 	env.ssr_depth_tolerance=.44
+ 	_powder=chalk or snow
+@@ -213,13 +213,13 @@
+ 	var kind:=0
+ 	if _wet:
+ 		kind=1
+-		count=15900 if sun else 27600
++		count=4400 if sun else 7200
+ 	elif snow:
+ 		kind=2
+-		count=14400
++		count=5200
+ 	elif blowing:
+ 		kind=3
+-		count=8400
++		count=3800
+ 	elif fog or steam:count=980
+ 	_flakes.multimesh.visible_instance_count=count
+ 	_flakes.material_override.set_shader_parameter("kind",kind)
+@@ -243,7 +243,7 @@
+ 		_litter.material_override.set_shader_parameter("power",smoothstep(2.,27.,float(race.speed[0])))
+ 	if not _spray.visible:return
+ 	var tracks:MultiMeshInstance3D=_stage.ruts
+-	_spray.multimesh.visible_instance_count=mini(12,_stage.field.size())*340
++	_spray.multimesh.visible_instance_count=mini(12,_stage.field.size())*96
+ 	_spray.material_override.set_shader_parameter("latest",tracks.latest)
+ 	_spray.material_override.set_shader_parameter("left_patch",tracks.left)
+ 	_spray.material_override.set_shader_parameter("right_patch",tracks.right)
+--- a/forecast_mist.gdshader
++++ b/forecast_mist.gdshader
+@@ -46,7 +46,7 @@
+ }
+ void fragment(){
+ 	float depth=textureLod(scene,SCREEN_UV,0.).x;
+-	vec4 ground=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth,1.);
++	vec4 ground=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth*2.-1.,1.);
+ 	float clear=smoothstep(.0,kind==3?.47:2.7,VERTEX.z-ground.z/ground.w);
+ 	vec2 p=UV-.5;
+ 	p.y+=.084*sin(11.*p.x+3.*drift.x);
+--- a/forecast_spray.gdshader
++++ b/forecast_spray.gdshader
+@@ -2,9 +2,9 @@
+ render_mode unshaded,cull_disabled,depth_draw_never,shadows_disabled,fog_disabled,skip_vertex_transform;
+ #include "res://surface_pool.gdshaderinc"
+ uniform sampler2D soil:repeat_enable,filter_linear_mipmap;
+-uniform vec4 left_patch[288];
+-uniform vec4 right_patch[288];
+-uniform vec4 axle_back[288];
++uniform vec4 left_patch[60];
++uniform vec4 right_patch[60];
++uniform vec4 axle_back[60];
+ uniform int latest;
+ uniform float sec;
+ uniform float night;
+@@ -19,7 +19,7 @@
+ }
+ 
+ void vertex(){
+-	int kart=INSTANCE_ID/340;
++	int kart=INSTANCE_ID/96;
+ 	float index=float(INSTANCE_ID);
+ 	vec3 a=dice(index+23.);
+ 	vec3 b=dice(index+117.);
+@@ -28,10 +28,10 @@
+ 	float life=mix(.115+.136*b.z,.24+.121*b.z,fine);
+ 	float age=fract(a.y+sec/life);
+ 	float t=age*life;
+-	float ticks=t*60.;
+-	int past=(latest+24-int(floor(ticks)))%24;
++	float ticks=min(3.95,t*60.);
++	int past=(latest+5-int(floor(ticks)))%5;
+ 	int slot=past*12+kart;
+-	int before=((past+23)%24)*12+kart;
++	int before=((past+4)%5)*12+kart;
+ 	vec4 axis=axle_back[slot];
+ 	vec4 patch=mix(left_patch[slot],right_patch[slot],right);
+ 	vec4 last_patch=mix(left_patch[before],right_patch[before],right);
+--- a/granite.gdshader
++++ b/granite.gdshader
+@@ -45,7 +45,7 @@
+ 	tint*=1.+.084*feldspar;
+ 	float seams=smoothstep(.0,.95,UV.x);
+ 	tint*=1.-.39*seams;
+-	vec3 base=pow(max(vec3(.01),tint),vec3(2.2));
++	vec3 base=pow(max(vec3(.01),tint),vec3(1.73));
+ 	vec4 skyfield=basin_sample(position_m.xz*1.62);
+ 	float exposed=clamp(.73*crevice+.27*skyfield.a,0.,1.);
+ 	ALBEDO=base*mix(vec3(.19,.155,.21),vec3(.897,.885,.857),exposed);
+--- a/landmarks.gd
++++ b/landmarks.gd
+@@ -19,7 +19,10 @@
+ 		var t:=data[i+15]
+ 		var id:=rng.randi_range(0,9) if t<32. and r>1. or r>5. and t<99. else (rng.randi_range(10,15) if r>1.25 or t<18. else rng.randi_range(16,20))
+ 		# Smaller cells stop far-side talus entering all four shadow cascades.
+-		var span:=132. if id>=16 else 168. if id>=10 else 148.
++		var span:=180. if id>=16 else 235.
++		if id>=16:id=16+id%2
++		elif id>=10:id=10+id%3
++		else:id=id%5
+ 		var key:=Vector3i(floori(data[i+3]/span),floori(data[i+11]/span),id)
+ 		if not boxes.has(key):boxes[key]=[]
+ 		boxes[key].append(i)
+@@ -63,14 +66,14 @@
+ 		planes.append(Vector4(normal.x,normal.y,normal.z,extent))
+ 	# Some blocks part vertically, others shed a thinner sloping cap.
+ 	var axis:=0 if id in [4,7,14] else 1 if id in [5,8,15] else 2 if id==9 else -1
+-	var steps:=7 if id<10 else 4 if id<16 else 2
++	var steps:=3 if id<10 else 2 if id<16 else 1
+ 	if axis<0:
+ 		_piece(st,steps,planes,bevel,phase,axis,0.,0.)
+ 	else:
+ 		var cut:=.29+.11*sin(phase.y) if axis==1 else .34*sin(phase.x)
+ 		var base:=0
+ 		for side:float in [-1.,1.]:
+-			base+=_piece(st,5 if id<10 else 3,planes,bevel,phase,axis,cut,side,base)
++			base+=_piece(st,2 if id<10 else 2,planes,bevel,phase,axis,cut,side,base)
+ 	st.generate_normals()
+ 	return st.commit()
+ 
+--- a/pines.gd
++++ b/pines.gd
+@@ -36,7 +36,7 @@
+ 		first.append(templates.size())
+ 		for style in VARIANTS[tier]:
+ 			match tier:
+-				JOSHUA,MIDDLE,DISTANT:_tree(tier,style)
++				JOSHUA,MIDDLE,DISTANT:_tree(MIDDLE if tier==JOSHUA else DISTANT,style)
+ 				YUCCA:_yucca(style)
+ 				CHOLLA:_cholla(style)
+ 				PEAR:_pear(style)
+@@ -57,12 +57,13 @@
+ 				Vector2i(745,2674):id=first[JOSHUA]+3
+ 				Vector2i(744,2643):id=first[JOSHUA]+1
+ 				Vector2i(769,2636):id=first[JOSHUA]+6
++		if tier>=SAGE and tier!=JUNIPER and k%2:continue
+ 		var cell:=200. if tier!=DISTANT and tier!=BRUSH else 325.
+ 		var tile:=Vector3i(floori(data[k]/cell),floori(data[k+1]/cell),id)
+ 		if trail:
+ 			var local:=Vector2(data[k]-500.,data[k+1]-2500.)
+ 			if trail.ground.field.material(local,1)>0:continue
+-			if tier in [DISTANT,MIDDLE,BRUSH] and trail.ground.bounds.grow(147.).has_point(local):
++			if tier in [DISTANT,MIDDLE] and trail.ground.bounds.grow(147.).has_point(local):
+ 				var key:=Vector2i((local/trail.ground.Stand.CELL).floor())
+ 				tile=Vector3i(key.x,key.y,100+id)
+ 		if not cells.has(tile):cells[tile]=[]
+@@ -95,7 +96,8 @@
+ 		var tier:=int(data[instances[0]+8])
+ 		if tier==DISTANT or tier==BRUSH:
+ 			item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		if tier>2:item.visibility_range_end=350.*route.scale_m
++		item.visibility_range_end=(124. if tile.z>=100 else 200.)*route.scale_m if tier>2 else (490. if tile.z>=100 else 720.)*route.scale_m
++		item.visibility_range_end_margin=21.
+ 		if tile.z>=100:
+ 			var choice:=sample-first[tier]
+ 			var close:Mesh
+@@ -163,7 +165,7 @@
+ 		float vein=abs(UV.x+1.5);
+ 		tint*=1.+close_up*((flute-.5)*.54+.22*smoothstep(.31,.46,vein));
+ 	}
+-	vec3 base=pow(clamp(tint,vec3(.01),vec3(1.)),vec3(2.2));
++	vec3 base=pow(clamp(tint,vec3(.01),vec3(1.)),vec3(1.45));
+ 	ALBEDO=base;
+ 	BACKLIGHT=base*foliage*(.22+.66*tip+.17*bloom)*(1.-.53*smoothstep(22.,123.,length(VERTEX)))*vec3(1.16,1.,.81);
+ 	float far_needles=smoothstep(18.,102.,length(VERTEX));
+--- a/road.gdshader
++++ b/road.gdshader
+@@ -7,7 +7,7 @@
+ uniform sampler2D wakes : filter_nearest,repeat_enable;
+ 
+ uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;
+-uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap;
+ uniform float length_m;
+ uniform bool mojave=false;
+ uniform vec3 earth_tint=vec3(1.0);
+--- a/roadside.gd
++++ b/roadside.gd
+@@ -128,9 +128,9 @@
+ 	plank.code="""
+ shader_type spatial;
+ render_mode cull_disabled;
+-uniform sampler2D pattern: repeat_enable, filter_linear_mipmap_anisotropic;
+-uniform sampler2D grit: repeat_enable, filter_linear_mipmap_anisotropic;
+-uniform sampler2D timber: repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D pattern: repeat_enable, filter_linear_mipmap;
++uniform sampler2D grit: repeat_enable, filter_linear_mipmap;
++uniform sampler2D timber: repeat_enable, filter_linear_mipmap;
+ // Derive the material relief directly on the bevels, too. Sparse slivers at
+ // grazing angles must not generate an infinite gradient or a bright flash.
+ vec3 relief(vec3 p,vec3 n,float h) {
+@@ -212,7 +212,7 @@
+ 		h=.0045*grain.b-.00086*peel+(end?.00052*ring:0.);
+ 	}
+ 	NORMAL=relief(VERTEX,normalize(NORMAL),h);
+-	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
++	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(1.47));
+ 	EMISSION=ALBEDO*emit;
+ 	METALLIC=metal;
+ 	ROUGHNESS=clamp(rough,.21,.97);
+@@ -222,13 +222,13 @@
+ 	_wood.shader=plank
+ 	_wood.set_shader_parameter("pattern",grain)
+ 	_wood.set_shader_parameter("grit",preload("cork.png"))
+-	_wood.set_shader_parameter("timber",_tile("res://timber.dat",2048,Image.FORMAT_RGBA8))
++	_wood.set_shader_parameter("timber",_tile("res://timber.dat",512,Image.FORMAT_RGBA8))
+ 	var wool:=Shader.new()
+ 	wool.code="""
+ shader_type spatial;
+ render_mode cull_disabled;
+ uniform float sec;
+-uniform sampler2D felt : repeat_enable, filter_linear_mipmap_anisotropic;
++uniform sampler2D felt : repeat_enable, filter_linear_mipmap;
+ void vertex() {
+ 	float phase=sec*5.5+1.8*VERTEX.x-1.7*VERTEX.z+.33*MODEL_MATRIX[3].x;
+ 	vec3 gust=vec3(.117*cos(phase),.046*sin(phase*.86),.157*sin(phase)-.098);
+@@ -243,7 +243,7 @@
+ 	float area=dot(a,u);
+ 	vec3 slope=(dFdx(nap)*u+dFdy(nap)*v)*.00062*sign(area)/max(abs(area),.00000001);
+ 	NORMAL=normalize(NORMAL-slope*inversesqrt(1.+2.9*dot(slope,slope)));
+-	ALBEDO=pow(ink,vec3(2.2))*(.366+1.137*nap)+edge*vec3(.094,.064,.034);
++	ALBEDO=pow(ink,vec3(1.47))*(.366+1.137*nap)+edge*vec3(.094,.064,.034);
+ 	// Warm light carried through the wool. The pile catches grazing light.
+ 	EMISSION=ALBEDO*vec3(.127,.125,.118);
+ 	SPECULAR=.067;
+@@ -253,7 +253,7 @@
+ }
+ """
+ 	_cloth.shader=wool
+-	_cloth.set_shader_parameter("felt",_tile("res://felt.dat",1024,Image.FORMAT_L8))
++	_cloth.set_shader_parameter("felt",_tile("res://felt.dat",512,Image.FORMAT_L8))
+ 
+ 
+ func _panel_mesh(start:=0,lods:Dictionary={})->ArrayMesh:
+@@ -819,8 +819,8 @@
+ 	if decorated:
+ 		for turn in 2:
+ 			var cord:=PackedVector3Array()
+-			for k in 89:
+-				var phi:=TAU*k/88.
++			for k in 31:
++				var phi:=TAU*k/30.
+ 				var x:=cos(phi)
+ 				var z:=sin(phi)
+ 				var f:=.184*pow(pow(absf(x),6.)+pow(absf(z),6.),-1./6.)
+@@ -1707,6 +1707,8 @@
+ 			var fixture:=MeshInstance3D.new()
+ 			fixture.mesh=rail_lamp if mounted else free_lamp
+ 			fixture.material_override=_wood
++			fixture.visibility_range_end=184.
++			fixture.visibility_range_end_margin=12.
+ 			fixture.transform=_rail_mounts[key] if mounted else Transform3D(r,at)
+ 			fixture.name="Moonlit trail markers" if id==0 else "Trail lamp %d"%id
+ 			add_child(fixture)
+--- a/ruts.gd
++++ b/ruts.gd
+@@ -1,7 +1,7 @@
+ extends MultiMeshInstance3D
+ ## Tire rub is dark compressed dirt, heavier across the tread when sliding.
+ ## Store connected segments at their birth points. No car-space decals.
+-const CAPACITY:=6400
++const CAPACITY:=2400
+ var tape:=PackedFloat32Array()
+ var last:=PackedVector3Array()
+ var prev_width:=PackedVector3Array()
+@@ -13,7 +13,7 @@
+ var wakes:ImageTexture
+ # Store a short history at the same 60 Hz as tire contact. Each GPU drop
+ # samples the wheel that emitted it at birth, independent of render cadence.
+-const HISTORY:=24
++const HISTORY:=5
+ var left:=PackedVector4Array()
+ var right:=PackedVector4Array()
+ var axle:=PackedVector4Array()
+--- a/speed.gdshader
++++ b/speed.gdshader
+@@ -11,10 +11,10 @@
+ 	vec3 ink=textureLod(scene,SCREEN_UV,0.).rgb;
+ 	if(blur>.00018){
+ 		vec3 samples=ink;
+-		for(int i=1;i<=6;i++){
+-			samples+=textureLod(scene,SCREEN_UV-q*blur*(float(i)/6.),0.).rgb;
++		for(int i=1;i<=2;i++){
++			samples+=textureLod(scene,SCREEN_UV-q*blur*(float(i)/2.),0.).rgb;
+ 		}
+-		ink=mix(ink,samples/7.,.86);
++		ink=mix(ink,samples/3.,.86);
+ 	}
+ 	float shade=dot(q,q);
+ 	// Cool blue skylight in shaded wood, amber on the sunny faces.
+--- a/terrain.gd
++++ b/terrain.gd
+@@ -13,41 +13,4 @@
+ 	mat.set_shader_parameter("grain",grain)
+ 	mat.set_shader_parameter("units_per_meter",route.scale_m)
+ 	if trail:trail.paint(mat)
+-	var block_id:=0
+-	var file:=FileAccess.open("res://mesh.dat",FileAccess.READ)
+-	while file.get_position()<file.get_length():
+-		var data:=[]
+-		data.resize(Mesh.ARRAY_MAX)
+-		var rows:=file.get_32()
+-		var cols:=file.get_32()
+-		var size:=rows*cols
+-		data[Mesh.ARRAY_VERTEX]=file.get_buffer(size*12).to_vector3_array()
+-		data[Mesh.ARRAY_NORMAL]=file.get_buffer(size*12).to_vector3_array()
+-		data[Mesh.ARRAY_COLOR]=file.get_buffer(size*16).to_color_array()
+-		if trail:
+-			trail.restore(data,block_id)
+-			if rows==cols:
+-				cols=roundi(sqrt(data[Mesh.ARRAY_VERTEX].size()))
+-				rows=cols
+-				trail.ground.tile(data[Mesh.ARRAY_VERTEX],cols)
+-		block_id+=1
+-		if data[Mesh.ARRAY_INDEX]==null:data[Mesh.ARRAY_INDEX]=indices(rows,cols)
+-		var block:=MeshInstance3D.new()
+-		var mesh:=ArrayMesh.new()
+-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+-		block.mesh=mesh
+-		block.material_override=mat
+-		if rows>2 and rows<96:block.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-		add_child(block)
+-	file.close()
+-
+-func indices(rows:int,cols:int)->PackedInt32Array:
+-	var key:=Vector2i(rows,cols)
+-	if not index_cache.has(key):
+-		var ids:=PackedInt32Array()
+-		for r in rows-1:
+-			for c in cols-1:
+-				var j:=r*cols+c
+-				ids.append_array(PackedInt32Array([j,j+1,j+cols,j+1,j+cols+1,j+cols]))
+-		index_cache[key]=ids
+-	return index_cache[key]
++	preload("res://stream_tiles.gd").build(self,mat,"res://mesh.dat",trail)
+--- a/terrain.gdshader
++++ b/terrain.gdshader
+@@ -30,7 +30,7 @@
+ 		texture(grain, q.xz + vec2(0.08, 0.93)).r,
+ 		texture(grain, q.xy + vec2(0.73, 0.52)).r
+ 	);
+-	return dot(f, w) - 0.5;
++	return (w.y>.93 ? f.y : dot(f,w)) - 0.5;
+ }
+ 
+ float stratum(float y, float base, float top, float bevel) {
+@@ -110,7 +110,7 @@
+ 	vec3 carved = normalize(n - grad * (0.31 + 0.64 * close_up));
+ 	NORMAL = normalize(mat3(VIEW_MATRIX) * carved);
+ 
+-	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
++	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(1.54));
+ 	vec3 violet=vec3(.24,.227,.403);
+ 	if (footway!=0) {
+ 		// Pavement covers the stone relief. Keep the terrain grade, but
