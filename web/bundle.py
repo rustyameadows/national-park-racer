@@ -1,15 +1,24 @@
 from pathlib import Path
+from linear import integrate
 import hashlib,gzip,io,json,zipfile,shutil,sys,re
 base=Path("dev");packed=Path("packed");static=Path("site/dist");data=static/"data";data.mkdir(exist_ok=True)
 manifest={}
 def save(name,blob):
+ # Same logical pack as the desktop port, with bounded resumable transfers.
+ # No change to archive bytes or asset quality.
+ size=4*1024*1024
  digest=hashlib.sha256(blob).hexdigest()
- path=data/f"{name}-{digest[:12]}.bin";path.write_bytes(blob)
- manifest[name]=[str(path.relative_to(static)),len(blob),digest]
- for old in data.glob(f"{name}-????????????.bin"):
-  if old!=path: old.unlink()
+ parts=[]
+ for i in range(0,len(blob),size):
+  part=blob[i:i+size];h=hashlib.sha256(part).hexdigest()
+  path=data/f"{name}-{h[:16]}.bin"
+  if not path.exists():path.write_bytes(part)
+  parts.append([str(path.relative_to(static)),len(part),h])
+ manifest[name]=[parts[0][0],len(blob),digest]+([parts] if len(parts)>1 else [])
+ keep={i[0] for i in parts}
+ for path in data.glob(f'{name}-*.bin'):
+  if str(path.relative_to(static)) not in keep:path.unlink()
 def raw(f):
- if (Path("compact")/f).exists():return (Path("compact")/f).read_bytes()
  return (packed/f if (packed/f).exists() else base/f).read_bytes()
 def package(name,files):
  stream=io.BytesIO()
@@ -20,8 +29,9 @@ def package(name,files):
 def ls(folder,pattern='*.dat',root=base):return sorted(str(p.relative_to(root)) for p in (root/folder).glob(pattern))
 if 'fast' in sys.argv:manifest=json.loads((static/'packs.js').read_text().split('=',1)[1].strip().rstrip(';'))
 else:
+ for path in sorted(Path('geometry').glob('*.bin')):save(path.stem,path.read_bytes())
  for path in sorted(Path('zones').glob('*/*.bin')):save(path.parent.name+'z'+path.stem,path.read_bytes())
- package('caravan',ls('cars',root=packed))
+ package('caravan',ls('materials')+['materials/survey.dat'])
  package('track',['felt.dat','timber.dat'])
  package('summit',['atlas/facets.dat'])
  for tag in re.findall('"code":"([A-Z]+)"',(base/'trip.gd').read_text()):
@@ -40,7 +50,7 @@ else:
 for typ in ['pck','wasm']:
  p=Path('export/park.'+typ)
  if typ=='wasm' and typ in manifest:continue
- save(typ,gzip.compress(p.read_bytes(),compresslevel=6,mtime=0))
+ save(typ,gzip.compress(integrate(p.read_bytes()) if typ=="wasm" else p.read_bytes(),compresslevel=6,mtime=0))
 for p in Path('export').glob('*.js'):
  if p.name=='park.js':
   src=p.read_text().replace('preloader.loadPromise(`${loadPath}.wasm`, size, true)','window.parkWasm()')

@@ -1,11 +1,12 @@
-"""Build compact browser geometry from PARKBOUND's original surveyed surfaces.
+"""Build complete browser geometry from PARKBOUND's original surveyed surfaces.
 
-    Called from build.py in the temporary build directory.
+    python3 terrainpack.py [JOTR OLYM ...]   # run beside the staged dev/ folder
 The output directory packed/ mirrors res://. Visit packs contain the entire
 restored DEM, so a visitor never downloads the race's banked mesh too.
 """
 import collections, json, struct, sys, zlib
 from pathlib import Path
+from meshcodec import MeshArchive,positions,surface
 import numpy as np
 
 EXP = ['JOTR','YOSE','OLYM']
@@ -38,20 +39,12 @@ def field(id):
     offset=np.where(taken,(np.cumsum(taken)-1)*2048,-1).astype('<i4')
     out+=compressed(offset.tobytes())
     out+=compressed(sparse[taken].tobytes())
-    # Visual coverage remains antialiased. Preserve road material at an edge.
-    pix=tiles.reshape(n,2,n,2,2)
-    way=np.empty((n,n,2),np.uint8)
-    way[:,:,0]=((pix[:,:,:,:,0].sum((1,3),dtype=np.uint16)+2)//4)
-    way[:,:,1]=pix[:,:,:,:,1].max((1,3))
-    out+=compressed(way.tobytes())
+    # Preserve the desktop half-metre line work and its material channel.
+    out+=compressed(tiles.tobytes())
     shore=section(1)
     cover=section(1)
     out+=compressed(shore.tobytes()) + compressed(cover.tobytes())
-    # Relief paper is only a journal background. All overlays remain full accuracy.
-    sheet=section(3).reshape(n//2,2,n//2,2,3)
-    paper=((sheet.sum((1,3),dtype=np.uint16)+2)//4)
-    paper=np.minimum(252,(paper+2)&252).astype(np.uint8)
-    out+=compressed(paper.tobytes())+compressed(section(1).tobytes())
+    out+=compressed(section(3).tobytes())+compressed(section(1).tobytes())
     streets=b[p:]; json.loads(streets)
     out+=compressed(streets)
     put(name,out)
@@ -107,7 +100,7 @@ def terrain(name,local,replacements):
         clip=slice(None) if local else slice(1,-1)
         yield tuple(a.reshape(n,n,-1)[clip,clip] for a in (v,normal,c))
 
-def grid(code,walk=False,lean=False):
+def grid(code,walk=False):
     local=code in ('JOTR','BRCA')
     scale={'JOTR':1.62,'BRCA':1.9}.get(code,1.65)
     folder=('' if code=='JOTR' else 'bryce/' if code=='BRCA' else 'atlas/'+code+'/')
@@ -120,10 +113,8 @@ def grid(code,walk=False,lean=False):
         zone_origin=np.array([ox,oz])
         zones=[bytearray(struct.pack('<ii',0x504b5a31,i)) for i in range(16)]
     else:
-        line=np.fromfile(src/folder/('trace.dat' if local else 'line.dat'),'<f4').reshape(-1,7)[:,[0,2]]
         header=b''
         patches={}
-    line=line[::10 if walk else 4]/scale
     batches=collections.defaultdict(list)
     stride_counts=collections.Counter()
     count=0
@@ -135,59 +126,24 @@ def grid(code,walk=False,lean=False):
         hi=np.round(v[-1,-1,::2]/scale)
         center=(lo+hi)*.5
         width=hi[0]-lo[0]
-        nearest=np.maximum(0,np.abs(line-center)-width*.5)
-        distance=np.sqrt((nearest*nearest).sum(axis=1).min())
-        # Subdivide very dense 96m visitor/race tiles before reducing the
-        # survey grid, giving the swept road and visitor centreline preference.
-        subdivide=(width>16 and distance<13) if compact else (local and width>24 and distance<28)
-        if subdivide and width/n<=1.0:
-            m=n//2
-            for y in (0,m):
-                for x in (0,m):
-                    sample(tuple(a[y:y+m+1,x:x+m+1] for a in parts))
-            return
-        if compact:
-            if distance < 6:desired=1
-            elif distance < 21:desired=2
-            elif distance < 65:desired=4
-            elif distance < 150:desired=8
-            elif distance < 384:desired=12 if local else 16
-            else:desired=width/(4 if local else 8)
-            if not local and code in ("YOSE","ROMO","MORA","LAVO") and width>=256 and distance<4500:desired=width/16
-            if lean and not local and width>=256:desired=width/8
-            if lean and 11<distance<384:desired*=1.6
-            skip=max(i for i in range(1,n//4+1) if n%i==0 and (i==1 or width*i<=desired*n))
-        else:
-            if distance < (9 if walk else 12):
-                desired=(1 if walk else .5)
-            elif distance < 49: desired=2
-            elif distance < 130:desired=3 if local else 4
-            elif distance < 550:desired=4 if walk else 7
-            elif distance < 1350:desired=6 if walk else 11
-            elif distance < 4600:desired=18
-            else:desired=60
-            if lean and distance>12:desired*=1.5
-            if not local and width>=512:desired=max(desired,width/16)
-            if not local and width>=2048:desired=max(desired,width/8)
-            skip=max(i for i in range(1,n//(6 if local else 8)+1) if n%i==0 and (i==1 or width*i<=desired*n))
-        pitch=width*skip/n
-        selector=np.clip(np.arange(-1,n//skip+2)*skip,0,n)
+        # Keep every original survey sample. LOD switches on projected
+        # error in the engine, independently of the network.
+        pitch=width/n
+        selector=np.clip(np.arange(-1,n+2),0,n)
         grids=[a[selector[:,None],selector[None,:]] for a in parts]
         # Keep coincident edges and hide seams with downturned skirts.
         low=np.ones(grids[0].shape[:2],bool);low[1:-1,1:-1]=False
         grids[0][:,:,1][low]-=scale*(.45+1.2*pitch)
-        # Quantize each band at an exact power of two, keeping finer
-        # coordinates around the visitor route and live race contacts.
-        if compact:
-            detail=[64 if distance<28 else 8,32 if distance<28 else 8,16]
-        else:
-            detail=[64 if distance<100 else 16,32 if distance<180 else 16,32]
-        for samples,factor in zip(grids,detail):
+        # The original positions, including every sub-metre sample around
+        # the road and under the wheels, stay on their original float grid.
+        # Channel data is packed to GPU color precision and snorm detail.
+        for samples,factor in zip(grids[1:],[2048,255]):
             samples[:]=np.rint(samples*factor)/factor
+            samples[samples==0]=0.0  # Normalize the sign bit only in shading attributes.
         k=len(selector)
         stride_counts[pitch]+=k*k
         count+=k*k
-        radius=max(224 if compact else 144,width*4)
+        radius=max(144,width*3)
         region=tuple(np.floor(center/radius).astype(int))
         zone=-1
         if walk and pitch<=8 and (hi>=zone_origin).all() and (lo<=zone_origin+extent).all():
@@ -214,7 +170,9 @@ def grid(code,walk=False,lean=False):
             arrays=(np.arange(size)[:,None]*side*side+idx).astype('<i4')
             data+=struct.pack('<iii',side,stride,len(idx))+compressed(arrays.tobytes())
     n_groups=0
-    total=0
+    next_id=1
+    geo=MeshArchive()
+    if walk: sectors=[MeshArchive() for _ in zones]
     for (side,pitch,region,zone),tiles in sorted(batches.items()):
         maxsize=max(1,22000//(side*side))
         for at in range(0,len(tiles),maxsize):
@@ -222,15 +180,18 @@ def grid(code,walk=False,lean=False):
             # Vertices are available up front for accurate contact. Surface
             # attributes have separate frames for just-in-time GPU upload.
             data+=struct.pack('<IIf',side,len(group),scale*pitch)
-            parts=[b''.join(a[i].astype('<f4',copy=False).tobytes() for a in group) for i in range(3)]
             if walk:data+=struct.pack('<i',zone)
-            data+=compressed(parts[0])
-            raw=compressed(parts[1]+parts[2])
-            total+=len(raw)
+            xyz,normals,colors=(np.stack([item[idx] for item in group]) for idx in range(3))
+            data+=geo.store(next_id,0,len(group),side,positions(xyz),xyz.tobytes())
+            next_id+=1
+            store=sectors[zone] if zone>=0 else geo
+            record=store.store(next_id,1,len(group),side,surface(normals,colors,False),
+                               normals.tobytes()+colors.tobytes())
+            next_id+=1
             if zone>=0:
                 # Keep exact surveyed geometry for every patch. Material and
                 # slope details refine in place as the camera enters its area.
-                zones[zone]+=raw
+                zones[zone]+=record
                 bands=[]
                 for channel in (1,2):
                     a=np.stack([item[channel] for item in group])
@@ -243,38 +204,37 @@ def grid(code,walk=False,lean=False):
                     avg=t.reshape(len(group),n,4,n,4,-1).mean((2,4))
                     if channel==1:avg/=np.linalg.norm(avg,axis=3,keepdims=True).clip(min=.001)
                     coarse=np.repeat(np.repeat(np.rint(avg*8)/8,4,axis=1),4,axis=2)
-                    bands.append(coarse[:,:side,:side].astype('<f4').tobytes())
-                data+=compressed(bands[0]+bands[1])
+                    coarse[coarse==0]=0.0
+                    bands.append(coarse[:,:side,:side].astype('<f4'))
+                data+=geo.store(next_id,2,len(group),side,surface(*bands,True),
+                                bands[0].tobytes()+bands[1].tobytes())
+                next_id+=1
             else:
-                data+=raw
+                data+=record
             n_groups+=1
     print(name,'vertices',count,'batches',n_groups,'pitches',dict((str(float(k)),v) for k,v in stride_counts.items()),flush=True)
-    # Accounting for the detailed layer too avoids overbuilding the base.
-    cost=len(data)+(sum(len(b) for b in zones)*.84 if walk else 0)
-    if cost>(1.49e6 if compact else 4.3e6) and not lean:
-        print('second pass',flush=True)
-        return grid(code,walk,True)
+    geometry=dst.parent/'geometry'/(code+('walk' if walk else 'road')+'.bin')
+    geo.write(geometry)
+    print('surface',code,'walk' if walk else 'race',round(geometry.stat().st_size/1e6,3),'MB',flush=True)
     if walk:
         zone_dir=dst.parent/'zones'/code
         zone_dir.mkdir(parents=True,exist_ok=True)
         for i,b in enumerate(zones):
             assert len(b)>8
-            (zone_dir/(str(i)+'.bin')).write_bytes(b)
-        print('zone sizes',[len(b) for b in zones],flush=True)
+            sectors[i].write(zone_dir/(str(i)+'.bin'),b)
+        print('zone MB',round(sum(p.stat().st_size for p in zone_dir.glob('*.bin'))/1e6,3),flush=True)
     put(name,data)
 
-def main(root,parks,small=False,output=None):
-    global src,dst,compact
+def main(root,parks,output=None):
+    global src,dst
     src=Path(root).resolve()
-    compact=small
-    dst=Path(output) if output else Path(__file__).resolve().parent/('compact' if compact else 'packed')
+    dst=Path(output) if output else Path('packed')
     standard=EXP+['BRCA']+sorted(f.parent.name for f in (src/'atlas').glob('*/terrain.dat') if f.parent.name not in EXP)
     for id in (parks or standard):
-        if id in EXP and not compact:
+        if id in EXP:
             grid(id,True)
             field(id)
         grid(id)
 
-if __name__ == "__main__":
-    main("dev", EXP, output="packed")
-    main("dev", [], small=True, output="compact")
+if __name__=='__main__':
+    main("dev",sys.argv[1:])

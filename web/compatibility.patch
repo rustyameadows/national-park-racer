@@ -6,7 +6,7 @@
  	var morning:bool=route.code in ["YELL","SUCR","GRSM","REDW"]
 -	if forest:e.fog_density=.00088
 -	e.volumetric_fog_enabled=forest and not night
-+	if forest:e.fog_density=.0038
++	if forest:e.fog_density=.00115
 +	e.volumetric_fog_enabled=false
  	if e.volumetric_fog_enabled:
  		e.volumetric_fog_density=.0052
@@ -16,21 +16,12 @@
  	fill.light_color=Color("adc9ec")
  	e.ambient_light_color=Color("c5e1ff" if not forest else "aacbd1")
 -	e.ambient_light_energy=.35 if not forest else .39
-+	e.ambient_light_energy=.44 if not forest else .74
++	e.ambient_light_energy=.35 if not forest else .50
  	e.tonemap_exposure=.91
  	e.fog_light_color=Color("a6c4f2" if not forest else "bad7d7")
  
 --- a/atlas/grove.gd
 +++ b/atlas/grove.gd
-@@ -4,7 +4,7 @@
- const TreeCarver=preload("grove_tree.gd")
- const S=TreeCarver.Species
- const STRIDE:=8
--const RANGE:=[22.,48.,143.]
-+const RANGE:=[12.,29.,93.]
- const TILE:=[184.,269.,454.,962.]
- const WOOD_TILE:=[117.,175.,288.,480.]
- const BUDGET:=[212,518,2048]
 @@ -148,6 +148,7 @@
  	for key:Vector3i in groups:
  		var batch:=MultiMesh.new()
@@ -52,11 +43,10 @@
  		# Dense wet forest hides the distant crowns behind the third or
  		# fourth ridge of trees. Preserve open meadow views in Yosemite.
 +		if trail and not damp:
-+			trees.visibility_range_end=385. if key.z>=100 else 1030.
++			trees.visibility_range_end=835. if key.z>=100 else 2240.
 +			trees.set_meta("ground_limit",trees.visibility_range_end)
  		if trail and damp:
--			trees.visibility_range_end=433. if key.z>=100 else 635.
-+			trees.visibility_range_end=212. if key.z>=100 else 390.
+ 			trees.visibility_range_end=433. if key.z>=100 else 635.
  			trees.visibility_range_end_margin=33.
  			trees.set_meta("ground_limit",trees.visibility_range_end)
 -			if key.z>=100 or model<30:
@@ -64,41 +54,10 @@
  				var cast:=MultiMeshInstance3D.new()
  				cast.material_override=shade
  				cast.multimesh=batch
---- a/atlas/grove.gdshader
-+++ b/atlas/grove.gdshader
-@@ -1,7 +1,7 @@
- shader_type spatial;
- render_mode cull_disabled;
- uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
--uniform sampler2D tips : filter_linear_mipmap_anisotropic;
-+uniform sampler2D tips : filter_linear_mipmap;
- uniform float snow = 0.0;
- uniform float wet = 0.0;
- uniform bool rainforest = false;
-@@ -109,7 +109,7 @@
- 	vec3 slope=(gu*dFdx(height)+gv*dFdy(height))*sign(det)/max(abs(det),0.000001);
- 	n=normalize(n-slope*inversesqrt(1.+dot(slope,slope)*2.5));
- 	tint *= (.846+.294*season.y)*mix(1.,.855+.065*leaf,wet);
--	vec3 paint = pow(clamp(tint,vec3(.02),vec3(1.)),vec3(2.2));
-+	vec3 paint = pow(clamp(tint,vec3(.02),vec3(1.)),vec3(1.17));
- 	float powder = smoothstep(.63,.96,up + .63*curls + .36*chip + snow*.46) * snow;
- 	paint = mix(paint,vec3(.81,.907,.99)*(1.+curls*.22+chip*.15),powder);
- 	NORMAL = n;
---- a/atlas/grove_tree.gd
-+++ b/atlas/grove_tree.gd
-@@ -431,7 +431,7 @@
- 
- func carve(park:String,species:int,band:int,variant:int)->ArrayMesh:
- 	code=park
--	tier=band
-+	tier=mini(3,band+1)
- 	kind=species
- 	_rng.seed=23909+species*1217+variant*47+band*233
- 	bark=Color("8d5637")
 --- a/atlas/inlet.gdshader
 +++ b/atlas/inlet.gdshader
-@@ -13,7 +13,7 @@
- }
+@@ -17,7 +17,7 @@
+ vec3 pb_display(vec3 c){return max(1.055*pow(max(c,vec3(0.)),vec3(.416666667))-.055,vec3(0.));}
  void fragment(){
   float z=textureLod(depth,SCREEN_UV,0.).r;
 - vec4 pt=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z,1.);
@@ -106,7 +65,7 @@
   float delta=max(0.,VERTEX.z-pt.z/pt.w);
   vec2 q=world.xz;
   float wave=texture(grain,q*vec2(.009,.026)+vec2(.013*clock,0.)).r;
-@@ -37,11 +37,11 @@
+@@ -41,11 +41,11 @@
   float travel=14000.;
   vec2 uv=vec2(.5);
   float visible=smoothstep(.13,.56,-ray.z);
@@ -164,54 +123,18 @@
  # lets the camera cull the slopes on the opposite side of the valley.
 --- a/atlas/land.gdshader
 +++ b/atlas/land.gdshader
-@@ -8,8 +8,8 @@
- uniform vec3 soil:source_color;
- uniform vec3 grass:source_color;
- uniform vec3 cliff:source_color;
--uniform sampler2D grain:repeat_enable,filter_linear_mipmap_anisotropic;
--uniform sampler2D relief:repeat_enable,filter_linear_mipmap_anisotropic;
-+uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
-+uniform sampler2D relief:repeat_enable,filter_linear_mipmap;
- uniform sampler2D watershed:repeat_disable,filter_linear_mipmap;
- uniform sampler2D cuts:repeat_enable,filter_linear_mipmap;
- uniform float wet=0.;
-@@ -43,7 +43,7 @@
-  weights/=max(.01,weights.x+weights.y+weights.z);
-  vec2 cut=vec2(.73*p.x-.55*p.z,p.y*.62);
-  float broad, fleck, wisp, chips;
-- if(footway!=0 && normal_w.y<.985) {
-+ if(footway!=0 && normal_w.y<.54) {
-     broad=seep(grain,p*.007,weights);
-     fleck=seep(grain,p*.086+vec3(.12,broad*.037,broad*.037),weights);
-     wisp=seep(grain,p*.49,weights);
-@@ -169,7 +169,7 @@
-    // A foot-level layer of small fragments shares the projections above.
-    float close=1.-smoothstep(9.,44.,dist);
-    float bank=smoothstep(.065,.42,1.-normal_w.y);
--   float speckle=seep(grain,1.43*p,weights);
-+   float speckle=fiber(p.xz*1.43);
-    float crag=smoothstep(.36,.7,.62*fleck+.54*wisp+.21*(speckle-.5));
-    float soilPatch=1.-smoothstep(.34,.63,fleck+.23*(broad-.5)+.078*speckle);
-    float rubble=clamp((.14+(.36+.3*bank)*crag)*soilPatch,.0,.7)*(1.-ice);
-@@ -179,6 +179,7 @@
-    base=hiking_surface(base,p.xz,grain,wet,snow);
+@@ -209,6 +209,9 @@
+       SPECULAR=mix(SPECULAR,.66,band);
+     }
   }
-  float h=1.-exp(-dist*haze*haze_scale);
-+ base=pow(max(base,vec3(.0)),vec3(.86));
-  // Keep the real high skyline beyond the game's near-field atmosphere.
-  ALBEDO=base*(1.-h);
-  EMISSION=stone_air*h+base*(.017+.043*h)*(1.-h);
++	float wheel_ao=wheel_occlusion(p.xz);
++	ALBEDO*=wheel_ao;
++	EMISSION*=wheel_ao;
+ 
+ ALBEDO=pb_display(ALBEDO);
+ EMISSION=pb_display(EMISSION);
 --- a/atlas/meadow.gd
 +++ b/atlas/meadow.gd
-@@ -98,7 +98,7 @@
- 	var span:=68. if rainforest else CELL
- 	var models:Dictionary={}
- 	var tiles:Dictionary={}
--	for k in range(0,data.size(),STRIDE):
-+	for k in range(0,data.size(),STRIDE*3):
- 		var x:=data[k]
- 		var y:=data[k+1]
- 		var z:=data[k+2]
 @@ -121,6 +121,7 @@
  		var species:=key.z
  		var batch:=MultiMesh.new()
@@ -220,7 +143,7 @@
  		batch.use_custom_data=true
  		batch.mesh=models[species]
  		var members:Array=tiles[key]
-@@ -151,11 +152,12 @@
+@@ -151,6 +152,7 @@
  			tint*=brightness
  			tint.a=rng.randf()
  			batch.set_instance_transform(i,Transform3D(basis3,p))
@@ -228,23 +151,6 @@
  			batch.set_instance_custom_data(i,tint)
  		var plant:=MultiMeshInstance3D.new()
  		plant.multimesh=batch
- 		plant.material_override=mat
--		plant.visibility_range_end=159. if rainforest else 181.
-+		plant.visibility_range_end=89. if rainforest else 115.
- 		if species in [S.SORREL,S.LEAVES,S.GRASS,S.HAY,S.MUSHROOM]:
- 			plant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- 		add_child(plant)
---- a/atlas/meadow.gdshader
-+++ b/atlas/meadow.gdshader
-@@ -70,7 +70,7 @@
- 	}
- 	paint *= 1.-wet*(.103-.061*edge);
- 	float dusting = snow*smoothstep(.63,1.,up+.62*mottling+snow*.36);
--	paint = pow(clamp(paint,vec3(.011),vec3(1.)),vec3(2.2));
-+	paint = pow(clamp(paint,vec3(.011),vec3(1.)),vec3(1.17));
- 	paint = mix(paint,vec3(.79,.907,.971)*(1.+.27*mottling),dusting);
- 	ALBEDO = paint;
- 	BACKLIGHT=paint*vec3(1.18,.99,.64)*(wood?.084:(bloom?.54:.28+.32*edge))*(1.-dusting);
 --- a/atlas/volcanic.gd
 +++ b/atlas/volcanic.gd
 @@ -45,6 +45,7 @@
@@ -338,26 +244,6 @@
  	return q.y
  
  func _off_track(p:Vector3,room:float)->bool:
---- a/atlas/woodland.gdshader
-+++ b/atlas/woodland.gdshader
-@@ -1,7 +1,7 @@
- shader_type spatial;
- render_mode cull_disabled;
- uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
--uniform sampler2D hanging : filter_linear_mipmap_anisotropic;
-+uniform sampler2D hanging : filter_linear_mipmap;
- uniform float snow=0.;
- uniform float wet=0.;
- uniform float sec=0.;
-@@ -82,7 +82,7 @@
- 	vec3 slope=(gu*dFdx(height)+gv*dFdy(height))*sign(det)/max(abs(det),0.000001);
- 	slope*=1.-smoothstep(19.,61.,length(VERTEX));
- 	NORMAL=normalize(n-slope*inversesqrt(1.+dot(slope,slope)*2.1));
--	vec3 paint=pow(clamp(tint*(1.-wet*(.11-.052*soft)),vec3(.022),vec3(1.)),vec3(2.2));
-+	vec3 paint=pow(clamp(tint*(1.-wet*(.11-.052*soft)),vec3(.022),vec3(1.)),vec3(1.17));
- 	paint=mix(paint,vec3(.799,.857,.947),snow*smoothstep(.50,.89,up+lichen*.74+tooth*.41));
- 	ALBEDO=paint;
- 	float damp=wet*(1.-.61*soft);
 --- a/bryce/terrain.gd
 +++ b/bryce/terrain.gd
 @@ -12,34 +12,7 @@
@@ -396,6 +282,30 @@
  
  func set_night(active:bool)->void:
  	mat.set_shader_parameter("bounce_strength",.12 if active else 1.)
+--- a/camp_karts.gd
++++ b/camp_karts.gd
+@@ -895,19 +895,9 @@
+ 
+ func _survey_contours()->void:
+ 	if not _contours.is_empty():return
+-	var heights:=FileAccess.get_file_as_bytes("res://elevation.dat").to_float32_array()
+-	if heights.size()!=1200*1200:return
++	# Scout uses the same printed survey grid in every park.
+ 	const CELLS:=36
+-	var h:=PackedFloat32Array()
+-	h.resize((CELLS+1)*(CELLS+1))
+-	# UTM11N center (576532, 3764088). Average 8 m of relief to avoid
+-	# trying to print every granite boulder on the miniature map.
+-	for y in CELLS+1:
+-		for x in CELLS+1:
+-			var col:=632+roundi(25.*(x-18))
+-			var row:=612-roundi(25.*(y-18))
+-			var k:=col+1200*row
+-			h[y*(CELLS+1)+x]=(heights[k]*2.+heights[k-4]+heights[k+4]+heights[k-4800]+heights[k+4800])/6.
++	var h:=FileAccess.get_file_as_bytes("res://materials/survey.dat").to_float32_array()
+ 	var corners:=[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+ 	for y in CELLS:
+ 		for x in CELLS:
 --- a/corner.gd
 +++ b/corner.gd
 @@ -25,8 +25,9 @@
@@ -410,7 +320,15 @@
  var camera:=Camera3D.new()
  var world:Node3D
  var wind:Node3D
-@@ -74,6 +75,7 @@
+@@ -66,6 +67,7 @@
+ var touring:=true
+ var lens:=ShaderMaterial.new()
+ 
++var rain_glaze:=ShaderMaterial.new()
+ var night:=false
+ var head:=SpotLight3D.new()
+ var amber:=SpotLight3D.new()
+@@ -74,6 +76,7 @@
  var horizon:Node3D
  
  func _ready()->void:
@@ -418,7 +336,7 @@
  	var args:=OS.get_cmdline_user_args()
  	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
  	once="once" in args
-@@ -87,7 +89,10 @@
+@@ -87,7 +90,10 @@
  	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
  	bryce=code=="BRCA"
  	regional=not code in ["BRCA","JOTR"]
@@ -430,15 +348,83 @@
  		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
  		race=preload("race.gd").new(route)
  	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
-@@ -120,6 +125,7 @@
- 	finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- 	lens.shader=preload("speed.gdshader")
- 	finish.material=lens
-+	finish.visible=not get_tree().get_meta("lite",true)
- 	add_child(finish)
+@@ -97,7 +103,23 @@
+ 	night=get_tree().get_meta("night","night" in args)
+ 	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
+ 	race.alternate="alt" in args or night
+-	add_child(camera)
++	# Resolve race MSAA into a real color texture. On WebGL, using a 2D
++	# screen copy after a depth resolve can leave the screen copy black.
++	# This camera shares the course's World3D. The HUD stays crisp in 2D.
++	var surface:SubViewport
++	if not get_tree().get_meta("lite",false):
++		surface=SubViewport.new()
++		surface.size=Vector2i(get_viewport().get_visible_rect().size)
++		surface.msaa_3d=get_viewport().msaa_3d
++		surface.render_target_update_mode=SubViewport.UPDATE_ALWAYS
++		surface.gui_disable_input=true
++		add_child(surface)
++		surface.add_child(camera)
++		camera.make_current()
++		get_tree().set_meta("web_camera",camera)
++		preload("web_lens.gd").resolve(self,surface,lens,get_tree().get_meta("explore",false))
++	else:add_child(camera)
++	preload("res://web_air.gd").place(camera)
+ 	camera.near=.23
+ 	camera.far=66500.
+ 	# The visitor follows the original trail in metres, independent of the race.
+@@ -115,12 +137,6 @@
+ 		print("PARKBOUND Explore ",code," • ",trail.length," m")
+ 		return
+ 	_build()
+-	var finish:=ColorRect.new()
+-	finish.mouse_filter=Control.MOUSE_FILTER_IGNORE
+-	finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+-	lens.shader=preload("speed.gdshader")
+-	finish.material=lens
+-	add_child(finish)
  	add_child(hud)
  	hud.build(self)
-@@ -314,6 +320,9 @@
+ 	hud.visible=not "clean" in args
+@@ -204,7 +220,7 @@
+ func key(code:Key)->float:
+ 	return 1. if Input.is_key_pressed(code) else 0.
+ 
+-func _step()->void:
++func _step(present:=true)->void:
+ 	var keyboard:=maxf(key(KEY_D),key(KEY_RIGHT))-maxf(key(KEY_A),key(KEY_LEFT))
+ 	var gas:=maxf(key(KEY_W),key(KEY_UP))
+ 	var stop:=maxf(key(KEY_S),key(KEY_DOWN))
+@@ -213,7 +229,7 @@
+ 	var use:=key(KEY_E)>0.
+ 	var hop:=key(KEY_SPACE)>0.
+ 	var connected:=Input.get_connected_joypads()
+-	pad=connected[0] if not connected.is_empty() else -1
++	if not connected.has(pad):pad=connected[0] if not connected.is_empty() else -1
+ 	if pad>=0:
+ 		var rt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-.04)/.96,.0)
+ 		var lt:=maxf((Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)-.04)/.96,.0)
+@@ -230,7 +246,7 @@
+ 	prev_burst=burst
+ 	prev_use=use
+ 	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
+-	_motion_tick()
++	_motion_tick(present)
+ 	if not capturing:
+ 		for id in race.events:music.cue(id)
+ 		if pad>=0 and not race.automatic and haptics:_haptic_tick()
+@@ -278,7 +294,9 @@
+ 		return
+ 	carry+=minf(delta,.12)
+ 	while carry>=race.H and race.completed<race.LAPS:
+-		_step()
++		# Keep tire probes, springs, events and contacts at the fixed physics rate.
++		# Only the last sample is displayed by the browser on this frame.
++		_step(carry<2.*race.H)
+ 		carry-=race.H
+ 	_move()
+ 	music.surface(race)
+@@ -314,6 +332,9 @@
  	if what==NOTIFICATION_WM_CLOSE_REQUEST and not capturing and not trail:_finish()
  
  func _finish()->void:
@@ -448,7 +434,20 @@
  	if closing:return
  	closing=true
  	_silence_pad()
-@@ -468,13 +477,13 @@
+@@ -359,9 +380,11 @@
+ 	get_tree().change_scene_to_file("res://menu.tscn")
+ 
+ func _unhandled_input(event:InputEvent)->void:
++	if event is InputEventJoypadMotion and absf(event.axis_value)>.25:pad=event.device
++	if event is InputEventJoypadButton:pad=event.device
+ 	if not event is InputEventJoypadButton or not event.pressed or capturing or closing:return
+ 	if event.button_index==JOY_BUTTON_BACK:
+-		_select_park()
++		JavaScriptBridge.eval("window.parkMenu()",true)
+ 		return
+ 	var proxy:=InputEventKey.new()
+ 	proxy.pressed=true
+@@ -468,7 +491,7 @@
  	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  	env.tonemap_exposure=.912
  	env.tonemap_white=5.25
@@ -457,39 +456,72 @@
  	env.ssao_radius=1.45
  	env.ssao_intensity=2.6
  	env.ssao_power=1.75
- 	env.ssao_detail=.67
- 	env.ssao_light_affect=.26
--	env.glow_enabled=true
-+	env.glow_enabled=false
- 	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
- 	env.glow_intensity=.041
- 	env.glow_strength=1.05
-@@ -485,8 +494,9 @@
+@@ -485,7 +508,8 @@
  	camera.environment=env
  	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
  	daylight.light_specular=.65
 -	daylight.shadow_enabled=true
--	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
 +	daylight.shadow_enabled=not get_tree().get_meta("lite",true)
-+	daylight.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-+	daylight.directional_shadow_max_distance=64.
++	daylight.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+ 	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
  	daylight.directional_shadow_blend_splits=true
  	daylight.shadow_bias=.018
- 	daylight.shadow_normal_bias=.47
-@@ -683,6 +693,10 @@
- 		var rel:=car.position-field[0].position
- 		var behind:=-cam_dir.dot(rel)
- 		var across:=absf(rel.dot(cam_dir.cross(Vector3.UP)))
-+		# A trailing rival directly in front of the lens obscures steering.
-+		# Keep adjacent racers intact and hide only those between the lens and player.
-+		if behind>2.9 and behind<9.0 and across<1.58:
-+			car.visible=false
- 		# Lift and shorten the boom where an opponent could hide the player.
- 		var zone:=smoothstep(.48,2.24,behind)*(1.-smoothstep(3.8,6.1,behind))
- 		pressure=maxf(pressure,zone*(1.-smoothstep(.46,2.08,across)))
+@@ -575,6 +599,7 @@
+ 	_time_of_day()
+ 
+ func _time_of_day()->void:
++	if lens.shader:lens.set_shader_parameter("evening",night)
+ 	var e:=camera.environment
+ 	skyart.set_shader_parameter("night",1. if night else 0.)
+ 	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
+@@ -621,6 +646,18 @@
+ 		route_props._cork.set_shader_parameter("wet",wet)
+ 		route_props._cork.set_shader_parameter("snow",snow)
+ 		route_props._cork.set_shader_parameter("night",float(night))
++		# WebGL has no engine SSR. Limit the second pass to the existing
++		# wet road mesh. Read only the original opaque color and depth.
++		if wet>.5 and not get_tree().get_meta("lite",false):
++			if not rain_glaze.shader:
++				rain_glaze.shader=preload("web_rain.gdshader")
++				rain_glaze.render_priority=-123
++				rain_glaze.set_shader_parameter("pattern",route_props._cork.get_shader_parameter("pattern"))
++				rain_glaze.set_shader_parameter("wakes",ruts.wakes)
++			rain_glaze.set_shader_parameter("wet",wet)
++			route_props._cork.next_pass=rain_glaze
++		else:
++			route_props._cork.next_pass=null
+ 	else:
+ 		head.light_energy=0.
+ 		amber.light_energy=0.
+@@ -653,7 +690,7 @@
+ 	boom=.0
+ 	_motion_tick()
+ 
+-func _motion_tick()->void:
++func _motion_tick(present:=true)->void:
+ 	var d:=race.meters[0]
+ 	var path:=race.branch[0]
+ 	var tangent:Vector3=-route.facing(d+3.,path).z
+@@ -675,7 +712,7 @@
+ 			rig.at_rest=true
+ 			continue
+ 		car.acting.watch(race,i)
+-		rig.update(car,i,route,race,route_props.tread)
++		rig.update(car,i,route,race,route_props.tread,present or race.completed>=race.LAPS or race.absent(i))
+ 		if race.absent(i):
+ 			rescue_fx.pose(race,car,rig,i)
+ 			continue
+@@ -781,6 +818,7 @@
+ 	powers.pose(t,field,camera)
+ 	forecast.pose(t)
+ 	route_props._cork.set_shader_parameter("clock",t)
++	if rain_glaze.shader:rain_glaze.set_shader_parameter("clock",t)
+ 	if regional and canyon.has_method("animate"):canyon.animate(t)
+ 	pickups.pose(t,field,camera)
+ 	lens.set_shader_parameter("pace",minf(race.speed[0]/19.,1.)+.85*surge)
 --- a/dust.gd
 +++ b/dust.gd
-@@ -129,7 +129,7 @@
+@@ -131,7 +131,7 @@
  void fragment() {
  	// Soften intersections with the road, tires and other racers.
  	float depth = textureLod(scene,SCREEN_UV,0.).x;
@@ -524,10 +556,10 @@
 -	way=_texture(extent*PPM,Image.FORMAT_RG8,routes)
 +	chunks=Tiles.unpack_part(file).to_int32_array()
 +	routes=Tiles.unpack_part(file)
-+	way=_texture(extent,Image.FORMAT_RG8,Tiles.unpack_part(file))
++	way=_texture(extent*PPM,Image.FORMAT_RG8,Tiles.unpack_part(file))
 +	shoreline=Tiles.unpack_part(file)
 +	cover=Tiles.unpack_part(file)
-+	relief=_texture(extent>>1,Image.FORMAT_RGB8,Tiles.unpack_part(file))
++	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
 +	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
  	water=_texture(extent,Image.FORMAT_R8,shoreline)
 -	relief=_texture(extent,Image.FORMAT_RGB8,paper)
@@ -679,18 +711,62 @@
  		"L   Move cursor     A   Place pin or visit     RT   Travel     D-pad   Zoom",
  		"RT   Drive     LT   Reverse     L   Steer     R   Look     A   Brake",
  		"L3   Walk or drive    R3   Recenter    Hold R3   Camera    X   Photo    Y   Guide",
+--- a/explore/lookout.gd
++++ b/explore/lookout.gd
+@@ -24,10 +24,13 @@
+ var driver_view:=false
+ var drag_lock:=false
+ var recentering:=false
++var previous_heading:=.0
+ var rise:=.0
+ 
+ func reset(h:float,kart:bool,snap:=true)->void:
+ 	orbit=kart
++	drag_lock=false
++	previous_heading=h
+ 	neutral=-.235 if kart and not driver_view else -.055
+ 	desired=h
+ 	elevation=neutral
+@@ -62,7 +65,7 @@
+ 	if absf(x)+absf(y)>.000001:
+ 		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
+ 		elevation=clampf(elevation+y/clampf(scale,1.,2.5),-1.19 if chase else -1.47,.24 if chase else 1.47)
+-		hold=1.5
++		hold=.62
+ 		manual=true
+ 		recentering=false
+ 	scale=clampf(scale*exp(z),.57 if chase else .81,1.74 if chase else 3.45)
+@@ -70,6 +73,12 @@
+ func turn(dt:float,rover:Rover)->void:
+ 	hold=maxf(0.,hold-dt)
+ 	var pace:=absf(rover.speed)
++	# Keep a deliberate shoulder view relative to the turning vehicle.
++	# In a bend a world-space bearing makes the camera fight the steering.
++	var turn_delta:=angle_difference(previous_heading,rover.heading)
++	previous_heading=rover.heading
++	if orbit and (manual or drag_lock) and not recentering:
++		desired=wrapf(desired+turn_delta,-PI,PI)
+ 	if orbit and not drag_lock:
+ 		# A deliberate orbit stays put while parked. Once rolling,
+ 		# give the driver a moment before easing behind the kart.
+@@ -132,7 +141,13 @@
+ 		# the entire ray, including the near plane, after any adjustment.
+ 		var end:=center-ray(yaw,angle)*chase
+ 		var lift:float=(g.height(Rover.flat(end))+.38-center.y)/chase
+-		angle=minf(angle,-asin(clampf(lift,-.84,.84)))
++		var limit:=-asin(clampf(lift,-.84,.84))
++		angle=minf(angle,limit)
++		# Discard upward input beyond the ground stop. The next downward
++		# motion must move the view immediately, even on a slope.
++		if manual and elevation>limit-bank_up:
++			elevation=maxf(limit-bank_up,-1.19)
++			pitch=minf(pitch,elevation+.008)
+ 		var front:=g.clear_arm(center,-ray(yaw,angle),chase)
+ 		var extra:=maxf(.0,angle+.56)*(1.-smoothstep(.83,1.95,front))
+ 		# A narrow tree skimming the camera must not cause a sudden
 --- a/explore/olym.gd
 +++ b/explore/olym.gd
-@@ -132,7 +132,7 @@
- 	var models := []
- 	for id:int in species:models.append(Herbs.new().create("OLYM",id,21))
- 	var cells := {}
--	for i in range(0,anchors.size(),7):
-+	for i in range(0,anchors.size(),28):
- 		var p := Vector3(anchors[i],anchors[i+1],anchors[i+2])
- 		var cover := anchors[i+4]
- 		var bright := anchors[i+5]
-@@ -148,18 +148,20 @@
+@@ -148,11 +148,13 @@
  func _plants(shape:ArrayMesh,paint:ShaderMaterial,roots:Array,sizes:Array)->void:
  	var batch := MultiMesh.new()
  	batch.transform_format=MultiMesh.TRANSFORM_3D
@@ -704,34 +780,6 @@
  		batch.set_instance_custom_data(i,tint)
  		var pose := Basis(UP,i*2.39996).scaled(Vector3.ONE*sizes[i])
  		batch.set_instance_transform(i,Transform3D(pose,roots[i]))
- 	var group := MultiMeshInstance3D.new()
- 	group.multimesh=batch
- 	group.material_override=paint
--	group.visibility_range_end=95.
-+	group.visibility_range_end=68.
- 	add_child(group)
- 
- # Western sword fern, Polystichum munitum. Evergreen crown with arching
---- a/explore/stand.gd
-+++ b/explore/stand.gd
-@@ -2,7 +2,7 @@
- ## A racing lap never gets near most of the outer canopy. For a visitor,
- ## move the detailed zone with the lens. Only change geometry at a fixed
- ## root. The collision footprint and orientation never move.
--const CELL:=34.
-+const CELL:=48.
- var sectors:={}
- var shown:={}
- var last:=Vector2.INF
-@@ -45,7 +45,7 @@
- 			var diff:=pos-(Vector2(cell)+Vector2(.5,.5))*CELL
- 			var distance:=diff.length()
- 			var before:int=shown.get(cell,4)
--			var target:=0 if distance<36.+(9. if before==0 else .0) else (1 if distance<84.+(12. if before<=1 else .0) else -1)
-+			var target:=0 if distance<37.+(9. if before==0 else .0) else (1 if distance<67.+(12. if before<=1 else .0) else -1)
- 			if target==-1:continue
- 			active[cell]=target
- 			if target!=before:
 --- a/explore/trail.gd
 +++ b/explore/trail.gd
 @@ -11,8 +11,7 @@
@@ -776,7 +824,7 @@
  
  func _clear(data:PackedFloat32Array,mask:Image,margin:float)->PackedFloat32Array:
  	var out:=PackedFloat32Array()
-@@ -109,35 +97,6 @@
+@@ -109,37 +97,24 @@
  	var i:=roundi(idx(s))%path.size()
  	return Vector2(gps[i*2+1]*1.e-7,gps[i*2]*1.e-7)
  
@@ -796,7 +844,15 @@
 -		data[Mesh.ARRAY_NORMAL]=tiles[index][2]
 -		data[Mesh.ARRAY_COLOR]=tiles[index][3]
 -		tiles.erase(index)
--		return
++
++var floor_material:ShaderMaterial
++# Follow the actual four suspension contacts on trail, shoulder and slope.
++# Use the same artist space as the kart mesh for all three park scales.
++func wheel_light(rover:RefCounted,visible:bool)->void:
++	if not floor_material:return
++	if not visible or rover.contacts.size()<4:
++		floor_material.set_shader_parameter("shade_center",Vector4.ZERO)
+ 		return
 -	var which:PackedInt32Array=tiles[index][0]
 -	var p:PackedFloat32Array=tiles[index][1]
 -	var v:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
@@ -809,40 +865,29 @@
 -		if code=="JOTR":col[i].a=1.
 -		else:col[i].b=1.
 -	tiles.erase(index)
++	var span:=scale_m/.62
++	var turn:=Vector2(cos(rover.heading),sin(rover.heading))*span
++	var pins:=PackedVector2Array()
++	for hub in rover.contacts:pins.append(Vector2(hub.x,hub.z))
++	floor_material.set_shader_parameter("shade_center",Vector4(rover.pos.x,rover.pos.y,turn.x,turn.y))
++	floor_material.set_shader_parameter("shade_hubs",pins)
  
  func paint(mat:ShaderMaterial)->void:
++	floor_material=mat
  	ground.field.paint(mat)
+ 	mat.set_shader_parameter("trail_distance",image)
+ 	mat.set_shader_parameter("trail_width",width)
 --- a/explore/underfoot.gd
 +++ b/explore/underfoot.gd
-@@ -6,7 +6,7 @@
- const Desert=preload("res://flora.gd")
- const S=Herbs.Species
- const WIDTH:=14.
--const RADIUS:=3
-+const RADIUS:=2
- var g:Ground
- var batches:={}
- var models:Array[Mesh]=[]
-@@ -70,7 +70,7 @@
- 				var next:=Vector2i(x,y)
- 				if batches.has(next):continue
- 				var delta:=(next-center).length_squared()
--				if delta>14:continue
-+				if delta>6:continue
- 				if delta<5:_grow(next)
- 				else:pending.append(next)
- 		pending.sort_custom(func(a,b):return (a-center).length_squared()>(b-center).length_squared())
-@@ -117,7 +117,8 @@
- 	for i in models.size():
+@@ -118,6 +118,7 @@
  		poses.append([])
  		paint.append([])
--	var count:=132 if dry else 135 if wet else 215
-+	var count:=34 if dry else 24 if wet else 54
+ 	var count:=132 if dry else 135 if wet else 215
 +	if get_tree().get_meta("lite",true):count=roundi(count*.5)
  	for sample in count:
  		var p:=start+Vector2(rng.randf(),rng.randf())*WIDTH
  		if g.gap(p)<-7. or g.field.material(p)>0:continue
-@@ -149,15 +150,17 @@
+@@ -149,10 +150,12 @@
  		var mm:=MultiMesh.new()
  		mm.transform_format=MultiMesh.TRANSFORM_3D
  		mm.mesh=models[i]
@@ -855,15 +900,17 @@
  			if not dry:mm.set_instance_custom_data(j,paint[i][j])
  		var entry:=MultiMeshInstance3D.new()
  		entry.multimesh=mm
- 		entry.material_override=material
--		entry.visibility_range_end=75.
-+		entry.visibility_range_end=49.
- 		if (not dry and i==4) or (not wet and i==0):
- 			entry.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- 		node.add_child(entry)
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -365,6 +365,13 @@
+@@ -30,6 +30,7 @@
+ var pad:=-1
+ var pad_ui:=false
+ var dragging:=false
++var drag_at:=Vector2.ZERO
+ var visited:=0
+ var obstructions:Array[ShaderMaterial]=[]
+ var postcard:=false
+@@ -365,6 +366,13 @@
  	ui.hide()
  	await RenderingServer.frame_post_draw
  	var image:=get_viewport().get_texture().get_image()
@@ -877,6 +924,156 @@
  	var base:="user://Postcards/"
  	var result:=DirAccess.make_dir_recursive_absolute(base)
  	if result==OK and image!=null and not image.is_empty():
+@@ -455,6 +463,9 @@
+ 
+ func _set_map(show:bool)->void:
+ 	if mode_map==show:return
++	pad_look=Vector2.ZERO
++	rig.drag_lock=false
++	ui.panning=false
+ 	mode_map=show
+ 	camera_press=.0
+ 	flight_press=.0
+@@ -471,7 +482,8 @@
+ 		ui.open_map()
+ 	else:
+ 		ui.visible=prior_ui
+-		if hold_capture:_capture(true)
++		# Pointer lock requires a fresh user gesture on the web.
++		if hold_capture and not OS.has_feature("web"):_capture(true)
+ 		hold_capture=false
+ 
+ func toggle_map()->void:
+@@ -562,6 +574,7 @@
+ 		KEY_M:toggle_map()
+ 		KEY_H:ui.visible=not ui.visible
+ 		KEY_R:
++			pad_look=Vector2.ZERO
+ 			if roaming:rig.reset(rover.heading if has_kart else rig.yaw,has_kart,false)
+ 			else:_reset_view()
+ 		KEY_C:_capture(not captured)
+@@ -601,6 +614,15 @@
+ 
+ func _input(e:InputEvent)->void:
+ 	if returning or postcard:return
++	# Some systems expose an extra idle pad. Use the last one deliberately moved.
++	if e is InputEventJoypadMotion:
++		if absf(e.axis_value)>.25:pad=e.device
++		return
++	if e is InputEventJoypadButton:pad=e.device
++	if e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_BACK:
++		JavaScriptBridge.eval("window.parkMenu()",true)
++		get_viewport().set_input_as_handled()
++		return
+ 	if e is InputEventKey and e.pressed and not e.echo:
+ 		pad_ui=false
+ 		_act(e.keycode)
+@@ -647,13 +669,20 @@
+ 				if e.pressed:
+ 					var key:int=ui.hit(p) if ui.visible and not captured and e.button_index==MOUSE_BUTTON_LEFT else KEY_NONE
+ 					if key:_act(key)
+-					elif not captured:dragging=true
++					elif not captured:
++						dragging=true
++						drag_at=e.position
+ 			if e.pressed and not mode_map:
+ 				if e.button_index==MOUSE_BUTTON_WHEEL_UP:look(.0,.0,.13)
+ 				if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:look(.0,.0,-.13)
+ 				if e.button_index==MOUSE_BUTTON_MIDDLE:_act(KEY_R)
+ 		elif e is InputEventMouseMotion and (dragging or captured) and not mode_map:
+-			look(e.relative.x*.0033,-e.relative.y*.0033)
++			var factor:=.0033*1280./maxf(1.,get_viewport().get_visible_rect().size.x)
++			# Emulated touch motion can report duplicated relative movement.
++			# A locked mouse has no cursor position so keep raw deltas there.
++			var offset:Vector2=e.relative if captured else e.position-drag_at
++			drag_at=e.position
++			look(offset.x*factor,-offset.y*factor)
+ 	else:return
+ 	get_viewport().set_input_as_handled()
+ 
+@@ -679,10 +708,14 @@
+ 	if is_instance_valid(sound):sound.stop()
+ 
+ func _process(delta:float)->void:
+-	if returning or postcard:return
++	if returning or postcard or get_tree().get_meta("web_blur",false):return
+ 	var dt:=minf(delta,.1)
+ 	var devices:=Input.get_connected_joypads()
+-	pad=devices[0] if not devices.is_empty() else -1
++	if not devices.has(pad):
++		pad=devices[0] if not devices.is_empty() else -1
++		camera_press=.0
++		flight_press=.0
++		pad_look=Vector2.ZERO
+ 	time_left=maxf(0.,time_left-dt)
+ 	if mode_map:
+ 		ui.map_stick(dt,Vector2(_axis(JOY_AXIS_LEFT_X),_axis(JOY_AXIS_LEFT_Y)))
+@@ -692,7 +725,7 @@
+ 		sound.update(dt,.0,false)
+ 		ui.queue_redraw()
+ 		return
+-	if not get_window().has_focus():return
++	if not OS.has_feature("web") and not get_window().has_focus():return
+ 	if flight_press>.0:
+ 		if pad<0:flight_press=.0
+ 		elif Input.is_joy_button_pressed(pad,JOY_BUTTON_X):
+@@ -724,13 +757,20 @@
+ 		fast=fast or rt>.86
+ 	else:fast=fast or rt>.26
+ 	if guard_motion:
++		# Neutral releases the landing guard. Looking around stays active.
+ 		guard_motion=absf(move)+absf(side)>.08
+ 		move=.0
+ 		side=.0
+-	var stick:=Vector2(_axis(JOY_AXIS_RIGHT_X),-_axis(JOY_AXIS_RIGHT_Y))
++	# Radial dead zone, with a linear component for deliberate slow pans.
++	# Scaling axes separately made small diagonal looks disappear entirely.
++	var stick:=Vector2.ZERO
++	if pad>=0:
++		var raw:=Vector2(Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X),-Input.get_joy_axis(pad,JOY_AXIS_RIGHT_Y))
++		var strength:=clampf((raw.length()-.145)/.855,.0,1.)
++		stick=raw.normalized()*strength*(.48+.52*strength)
+ 	if stick.length_squared()>.003 or absf(_axis(JOY_AXIS_LEFT_X))+absf(_axis(JOY_AXIS_LEFT_Y))+lt+rt>.08:pad_ui=true
+-	var target:=stick*stick.length()*2.88+Vector2(host.key(KEY_RIGHT)-host.key(KEY_LEFT),host.key(KEY_UP)-host.key(KEY_DOWN))*1.96
+-	pad_look=pad_look.lerp(target,1.-exp(-dt*19.))
++	var target:=stick*2.98+Vector2(host.key(KEY_RIGHT)-host.key(KEY_LEFT),host.key(KEY_UP)-host.key(KEY_DOWN))*1.96
++	pad_look=pad_look.lerp(target,1.-exp(-dt*(28. if target.is_zero_approx() else 23.)))
+ 	if pad_look.length_squared()<.0001:pad_look=Vector2.ZERO
+ 	rig.drag_lock=dragging
+ 	look(pad_look.x*dt,pad_look.y*dt*.82)
+@@ -858,6 +898,7 @@
+ 	_environment()
+ 
+ func _environment()->void:
++	trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
+ 	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
+ 	var cover:=obstructions[0]
+ 	var p:Vector3=Rover.vector(rover.pos,rover.floor_y+.42 if has_kart else rig.eye.y-.78)*trail.scale_m
+--- a/explore/walk.gdshaderinc
++++ b/explore/walk.gdshaderinc
+@@ -60,3 +60,22 @@
+ 	earth=mix(earth,lay,coverage);
+ 	return mix(earth,stone,strength*(footway==3?.97:footway==1?.90:.78));
+ }
++
++
++// Contact occlusion is independent of sun angle and sky conditions.
++uniform vec4 shade_center=vec4(0.);
++uniform vec2 shade_hubs[4];
++float wheel_occlusion(vec2 xz){
++ vec2 delta=xz-shade_center.xy;
++ vec2 across=shade_center.zw;
++ if(dot(across,across)<.001 || dot(delta,delta)>2.1) return 1.;
++ mat2 frame=mat2(vec2(across.x,-across.y),vec2(across.y,across.x));
++ vec2 v=(frame*delta)/vec2(.64,.98);
++ float light=1.-.51*exp(-dot(v,v)*1.68);
++ for(int k=0;k<4;k++){
++  vec2 q=frame*(xz-shade_hubs[k])/vec2(.181,.216);
++  float d=dot(q,q);
++  light*=1.-.62*exp(-d*2.1)-.21*exp(-d*.37);
++ }
++ return light;
++}
 --- a/explore/yose.gd
 +++ b/explore/yose.gd
 @@ -44,14 +44,10 @@
@@ -988,31 +1185,8 @@
  			batch.set_instance_custom_data(i,tone)
  		var blades:=MultiMeshInstance3D.new()
  		blades.multimesh=batch
---- a/flora.gd
-+++ b/flora.gd
-@@ -52,7 +52,7 @@
- 			elif shelf:variant=_rng.randi_range(5,9)
- 			_instance(strips[variant],Transform3D(basis,pos),86.)
- 
--	if tread:_wash(route,tread)
-+	if tread and not get_tree().get_meta("lite",true):_wash(route,tread)
- 
- # Small fans of broken granite washed into the margin, particularly where
- # the high side meets a banked corner. Anchor each chip to the SAME triangle
 --- a/forecast.gd
 +++ b/forecast.gd
-@@ -50,9 +50,9 @@
- 	_cover.shader=preload("forecast_clouds.gdshader")
- 	_cover.set_shader_parameter("grain",grain)
- 	var quad:=QuadMesh.new()
--	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,27600)
-+	_flakes=_layer("Drifting grains",preload("forecast_weather.gdshader"),quad,7200)
- 	_leaves=_layer("Maple leaves",preload("forecast_maple.gdshader"),_maple(),1240)
--	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*340)
-+	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*96)
- 	if not stage.get("trail"):stage.ruts.connect_surface(stage.route_props._cork)
- 	_spray.material_override.set_shader_parameter("soil",grain)
- 	var length:float=stage.route.length
 @@ -120,7 +120,7 @@
  	var chalk:=state=="Gypsum drift"
  	var blowing:=state in ["Sand gusts","Cinder gusts","Gypsum drift"]
@@ -1022,36 +1196,10 @@
  	env.ssr_max_steps=44
  	env.ssr_depth_tolerance=.44
  	_powder=chalk or snow
-@@ -213,13 +213,13 @@
- 	var kind:=0
- 	if _wet:
- 		kind=1
--		count=15900 if sun else 27600
-+		count=4400 if sun else 7200
- 	elif snow:
- 		kind=2
--		count=14400
-+		count=5200
- 	elif blowing:
- 		kind=3
--		count=8400
-+		count=3800
- 	elif fog or steam:count=980
- 	_flakes.multimesh.visible_instance_count=count
- 	_flakes.material_override.set_shader_parameter("kind",kind)
-@@ -243,7 +243,7 @@
- 		_litter.material_override.set_shader_parameter("power",smoothstep(2.,27.,float(race.speed[0])))
- 	if not _spray.visible:return
- 	var tracks:MultiMeshInstance3D=_stage.ruts
--	_spray.multimesh.visible_instance_count=mini(12,_stage.field.size())*340
-+	_spray.multimesh.visible_instance_count=mini(12,_stage.field.size())*96
- 	_spray.material_override.set_shader_parameter("latest",tracks.latest)
- 	_spray.material_override.set_shader_parameter("left_patch",tracks.left)
- 	_spray.material_override.set_shader_parameter("right_patch",tracks.right)
 --- a/forecast_mist.gdshader
 +++ b/forecast_mist.gdshader
-@@ -46,7 +46,7 @@
- }
+@@ -50,7 +50,7 @@
+ vec3 pb_display(vec3 c){return max(1.055*pow(max(c,vec3(0.)),vec3(.416666667))-.055,vec3(0.));}
  void fragment(){
  	float depth=textureLod(scene,SCREEN_UV,0.).x;
 -	vec4 ground=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth,1.);
@@ -1059,256 +1207,186 @@
  	float clear=smoothstep(.0,kind==3?.47:2.7,VERTEX.z-ground.z/ground.w);
  	vec2 p=UV-.5;
  	p.y+=.084*sin(11.*p.x+3.*drift.x);
---- a/forecast_spray.gdshader
-+++ b/forecast_spray.gdshader
-@@ -2,9 +2,9 @@
- render_mode unshaded,cull_disabled,depth_draw_never,shadows_disabled,fog_disabled,skip_vertex_transform;
- #include "res://surface_pool.gdshaderinc"
- uniform sampler2D soil:repeat_enable,filter_linear_mipmap;
--uniform vec4 left_patch[288];
--uniform vec4 right_patch[288];
--uniform vec4 axle_back[288];
-+uniform vec4 left_patch[60];
-+uniform vec4 right_patch[60];
-+uniform vec4 axle_back[60];
- uniform int latest;
- uniform float sec;
- uniform float night;
-@@ -19,7 +19,7 @@
- }
+--- a/maple.gd
++++ b/maple.gd
+@@ -52,6 +52,7 @@
+ var _rest:=PackedVector3Array()
+ var _rollers:Array[Node3D]=[]
+ var _tire_meshes:Array[MeshInstance3D]=[]
++var _tread:Array[ShaderMaterial]=[]
+ var _spin_angles:=PackedFloat32Array([0.,0.,0.,0.])
+ var _links:Array[Node3D]=[]
+ var _arms:Array[Node3D]=[]
+@@ -125,7 +126,7 @@
+ uniform sampler2D nap : repeat_enable, filter_linear_mipmap_anisotropic;
+ uniform sampler2D loom : repeat_enable, filter_linear_mipmap_anisotropic;
+ uniform float dust;
+-instance uniform float lug_span=0.;
++uniform float lug_span=0.;
+ varying vec3 pos;
+ varying vec3 nrm;
+ varying vec3 paint;
+@@ -396,6 +397,12 @@
+ 		} else if(surface==9) {
+ 			// Sclera, iris ridges, pupil and pin lights are separate shapes.
+ 			c=paint;
++			// A broad reflected sky strip on the cornea. GLES does not
++			// expose the native extra specular lobe for the curved coat.
++			vec3 reflected=reflect(-VIEW,NORMAL);
++			float rim_light=smoothstep(.13,.88,reflected.y);
++			float window_light=smoothstep(.954,.999,dot(reflected,normalize(vec3(.61,.29,.73))));
++			EMISSION+=vec3(.008,.014,.024)*(.36+rim_light)+window_light*vec3(.31,.41,.58);
+ 			EMISSION+=smoothstep(.89,.93,paint.b)*vec3(.32,.30,.26);
+ 			rough=.209;
+ 			glint=.39;
+@@ -553,6 +560,15 @@
+ 			_wheels.append(wheel)
+ 			_rollers.append(tire)
+ 			_tire_meshes.append(tire.get_child(0))
++			# One material per rolling tread keeps motion filtering per wheel
++			# without allocating a GL instance uniform block for every body panel.
++			var tread:ShaderMaterial=_mats[RUBBER].duplicate()
++			var rolling:=_tire_meshes.back() as MeshInstance3D
++			for surface in rolling.mesh.get_surface_count():
++				if rolling.mesh.surface_get_material(surface)==_mats[RUBBER]:
++					rolling.set_surface_override_material(surface,tread)
++			_tread.append(tread)
++			_mats.append(tread)
+ 			_rest.append(center)
+ 			_linkage(_wheels.size()-1)
  
- void vertex(){
--	int kart=INSTANCE_ID/340;
-+	int kart=INSTANCE_ID/96;
- 	float index=float(INSTANCE_ID);
- 	vec3 a=dice(index+23.);
- 	vec3 b=dice(index+117.);
-@@ -28,10 +28,10 @@
- 	float life=mix(.115+.136*b.z,.24+.121*b.z,fine);
- 	float age=fract(a.y+sec/life);
- 	float t=age*life;
--	float ticks=t*60.;
--	int past=(latest+24-int(floor(ticks)))%24;
-+	float ticks=min(3.95,t*60.);
-+	int past=(latest+5-int(floor(ticks)))%5;
- 	int slot=past*12+kart;
--	int before=((past+23)%24)*12+kart;
-+	int before=((past+4)%5)*12+kart;
- 	vec4 axis=axle_back[slot];
- 	vec4 patch=mix(left_patch[slot],right_patch[slot],right);
- 	vec4 last_patch=mix(left_patch[before],right_patch[before],right);
---- a/granite.gdshader
-+++ b/granite.gdshader
-@@ -45,7 +45,7 @@
- 	tint*=1.+.084*feldspar;
- 	float seams=smoothstep(.0,.95,UV.x);
- 	tint*=1.-.39*seams;
--	vec3 base=pow(max(vec3(.01),tint),vec3(2.2));
-+	vec3 base=pow(max(vec3(.01),tint),vec3(1.73));
- 	vec4 skyfield=basin_sample(position_m.xz*1.62);
- 	float exposed=clamp(.73*crevice+.27*skyfield.a,0.,1.);
- 	ALBEDO=base*mix(vec3(.19,.155,.21),vec3(.897,.885,.857),exposed);
---- a/landmarks.gd
-+++ b/landmarks.gd
-@@ -19,7 +19,10 @@
- 		var t:=data[i+15]
- 		var id:=rng.randi_range(0,9) if t<32. and r>1. or r>5. and t<99. else (rng.randi_range(10,15) if r>1.25 or t<18. else rng.randi_range(16,20))
- 		# Smaller cells stop far-side talus entering all four shadow cascades.
--		var span:=132. if id>=16 else 168. if id>=10 else 148.
-+		var span:=180. if id>=16 else 235.
-+		if id>=16:id=16+id%2
-+		elif id>=10:id=10+id%3
-+		else:id=id%5
- 		var key:=Vector3i(floori(data[i+3]/span),floori(data[i+11]/span),id)
- 		if not boxes.has(key):boxes[key]=[]
- 		boxes[key].append(i)
-@@ -63,14 +66,14 @@
- 		planes.append(Vector4(normal.x,normal.y,normal.z,extent))
- 	# Some blocks part vertically, others shed a thinner sloping cap.
- 	var axis:=0 if id in [4,7,14] else 1 if id in [5,8,15] else 2 if id==9 else -1
--	var steps:=7 if id<10 else 4 if id<16 else 2
-+	var steps:=3 if id<10 else 2 if id<16 else 1
- 	if axis<0:
- 		_piece(st,steps,planes,bevel,phase,axis,0.,0.)
- 	else:
- 		var cut:=.29+.11*sin(phase.y) if axis==1 else .34*sin(phase.x)
- 		var base:=0
- 		for side:float in [-1.,1.]:
--			base+=_piece(st,5 if id<10 else 3,planes,bevel,phase,axis,cut,side,base)
-+			base+=_piece(st,2 if id<10 else 2,planes,bevel,phase,axis,cut,side,base)
- 	st.generate_normals()
- 	return st.commit()
+@@ -654,7 +670,7 @@
+ 			var omega:=absf(speed)/radius
+ 			if not reset and dt<=.025:
+ 				omega=absf(wrapf(angle-_spin_angles[k],-PI,PI))/dt
+-			_tire_meshes[k].set_instance_shader_parameter("lug_span",omega*16./(TAU*120.) if _rival in [Cast.GUS,Cast.MICA,Cast.RIFF] else 0.)
++			_tread[k].set_shader_parameter("lug_span",omega*16./(TAU*120.) if _rival in [Cast.GUS,Cast.MICA,Cast.RIFF] else 0.)
+ 		_spin_angles[k]=angle
+ 		# Both ends of every arm stay pinned. Shear the spring and links
+ 		# between the sprung inner pivot and the actual axle bearing.
+@@ -670,6 +686,9 @@
+ 	_mats[RUBBER].set_shader_parameter("dust",dust)
+ 	_mats[PAINT].set_shader_parameter("dust",dust)
+ 	_mats[RUBBER].set_shader_parameter("lift",air)
++	for rubber:ShaderMaterial in _tread:
++		rubber.set_shader_parameter("lift",air)
++		rubber.set_shader_parameter("dust",dust)
+ 	_mats[BRAKE_GLASS].set_shader_parameter("brake",brake)
  
---- a/pines.gd
-+++ b/pines.gd
-@@ -36,7 +36,7 @@
- 		first.append(templates.size())
- 		for style in VARIANTS[tier]:
- 			match tier:
--				JOSHUA,MIDDLE,DISTANT:_tree(tier,style)
-+				JOSHUA,MIDDLE,DISTANT:_tree(MIDDLE if tier==JOSHUA else DISTANT,style)
- 				YUCCA:_yucca(style)
- 				CHOLLA:_cholla(style)
- 				PEAR:_pear(style)
-@@ -57,12 +57,13 @@
- 				Vector2i(745,2674):id=first[JOSHUA]+3
- 				Vector2i(744,2643):id=first[JOSHUA]+1
- 				Vector2i(769,2636):id=first[JOSHUA]+6
-+		if tier>=SAGE and tier!=JUNIPER and k%2:continue
- 		var cell:=200. if tier!=DISTANT and tier!=BRUSH else 325.
- 		var tile:=Vector3i(floori(data[k]/cell),floori(data[k+1]/cell),id)
- 		if trail:
- 			var local:=Vector2(data[k]-500.,data[k+1]-2500.)
- 			if trail.ground.field.material(local,1)>0:continue
--			if tier in [DISTANT,MIDDLE,BRUSH] and trail.ground.bounds.grow(147.).has_point(local):
-+			if tier in [DISTANT,MIDDLE] and trail.ground.bounds.grow(147.).has_point(local):
- 				var key:=Vector2i((local/trail.ground.Stand.CELL).floor())
- 				tile=Vector3i(key.x,key.y,100+id)
- 		if not cells.has(tile):cells[tile]=[]
-@@ -95,7 +96,8 @@
- 		var tier:=int(data[instances[0]+8])
- 		if tier==DISTANT or tier==BRUSH:
- 			item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
--		if tier>2:item.visibility_range_end=350.*route.scale_m
-+		item.visibility_range_end=(124. if tile.z>=100 else 200.)*route.scale_m if tier>2 else (490. if tile.z>=100 else 720.)*route.scale_m
-+		item.visibility_range_end_margin=21.
- 		if tile.z>=100:
- 			var choice:=sample-first[tier]
- 			var close:Mesh
-@@ -163,7 +165,7 @@
- 		float vein=abs(UV.x+1.5);
- 		tint*=1.+close_up*((flute-.5)*.54+.22*smoothstep(.31,.46,vein));
- 	}
--	vec3 base=pow(clamp(tint,vec3(.01),vec3(1.)),vec3(2.2));
-+	vec3 base=pow(clamp(tint,vec3(.01),vec3(1.)),vec3(1.45));
- 	ALBEDO=base;
- 	BACKLIGHT=base*foliage*(.22+.66*tip+.17*bloom)*(1.-.53*smoothstep(22.,123.,length(VERTEX)))*vec3(1.16,1.,.81);
- 	float far_needles=smoothstep(18.,102.,length(VERTEX));
---- a/road.gdshader
-+++ b/road.gdshader
-@@ -7,7 +7,7 @@
- uniform sampler2D wakes : filter_nearest,repeat_enable;
  
- uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;
--uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-+uniform sampler2D cork : source_color, repeat_enable, filter_linear_mipmap;
- uniform float length_m;
- uniform bool mojave=false;
- uniform vec3 earth_tint=vec3(1.0);
---- a/roadside.gd
-+++ b/roadside.gd
-@@ -128,9 +128,9 @@
- 	plank.code="""
- shader_type spatial;
- render_mode cull_disabled;
--uniform sampler2D pattern: repeat_enable, filter_linear_mipmap_anisotropic;
--uniform sampler2D grit: repeat_enable, filter_linear_mipmap_anisotropic;
--uniform sampler2D timber: repeat_enable, filter_linear_mipmap_anisotropic;
-+uniform sampler2D pattern: repeat_enable, filter_linear_mipmap;
-+uniform sampler2D grit: repeat_enable, filter_linear_mipmap;
-+uniform sampler2D timber: repeat_enable, filter_linear_mipmap;
- // Derive the material relief directly on the bevels, too. Sparse slivers at
- // grazing angles must not generate an infinite gradient or a bright flash.
- vec3 relief(vec3 p,vec3 n,float h) {
-@@ -212,7 +212,7 @@
- 		h=.0045*grain.b-.00086*peel+(end?.00052*ring:0.);
- 	}
- 	NORMAL=relief(VERTEX,normalize(NORMAL),h);
--	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(2.2));
-+	ALBEDO=pow(clamp(base,vec3(0.),vec3(1.)),vec3(1.47));
- 	EMISSION=ALBEDO*emit;
- 	METALLIC=metal;
- 	ROUGHNESS=clamp(rough,.21,.97);
-@@ -222,13 +222,13 @@
- 	_wood.shader=plank
- 	_wood.set_shader_parameter("pattern",grain)
- 	_wood.set_shader_parameter("grit",preload("cork.png"))
--	_wood.set_shader_parameter("timber",_tile("res://timber.dat",2048,Image.FORMAT_RGBA8))
-+	_wood.set_shader_parameter("timber",_tile("res://timber.dat",512,Image.FORMAT_RGBA8))
- 	var wool:=Shader.new()
- 	wool.code="""
- shader_type spatial;
- render_mode cull_disabled;
- uniform float sec;
--uniform sampler2D felt : repeat_enable, filter_linear_mipmap_anisotropic;
-+uniform sampler2D felt : repeat_enable, filter_linear_mipmap;
- void vertex() {
- 	float phase=sec*5.5+1.8*VERTEX.x-1.7*VERTEX.z+.33*MODEL_MATRIX[3].x;
- 	vec3 gust=vec3(.117*cos(phase),.046*sin(phase*.86),.157*sin(phase)-.098);
-@@ -243,7 +243,7 @@
- 	float area=dot(a,u);
- 	vec3 slope=(dFdx(nap)*u+dFdy(nap)*v)*.00062*sign(area)/max(abs(area),.00000001);
- 	NORMAL=normalize(NORMAL-slope*inversesqrt(1.+2.9*dot(slope,slope)));
--	ALBEDO=pow(ink,vec3(2.2))*(.366+1.137*nap)+edge*vec3(.094,.064,.034);
-+	ALBEDO=pow(ink,vec3(1.47))*(.366+1.137*nap)+edge*vec3(.094,.064,.034);
- 	// Warm light carried through the wool. The pile catches grazing light.
- 	EMISSION=ALBEDO*vec3(.127,.125,.118);
- 	SPECULAR=.067;
-@@ -253,7 +253,7 @@
- }
+--- a/model_studio.gd
++++ b/model_studio.gd
+@@ -82,7 +82,7 @@
+ 	camera.make_current()
+ 	soft(Vector3(.84,1.46,-.69),"ffedda",2.12,true)
+ 	soft(Vector3(-.95,.45,-.61),"d4e1fa",.36)
+-	soft(Vector3(-.56,.73,1.25),"fff2d3",2.41,true)
++	soft(Vector3(-.56,.73,1.25),"fff2d3",2.41,false)
+ 	var plane:=MeshInstance3D.new()
+ 	var sweep:=PlaneMesh.new()
+ 	sweep.size=Vector2(96,96)
+@@ -121,12 +121,14 @@
  """
- 	_cloth.shader=wool
--	_cloth.set_shader_parameter("felt",_tile("res://felt.dat",1024,Image.FORMAT_L8))
-+	_cloth.set_shader_parameter("felt",_tile("res://felt.dat",512,Image.FORMAT_L8))
+ 	floor_finish.shader=shader
+ 	floor_finish.set_shader_parameter("backdrop",e.background_color)
++	e.background_color=Color("bdb8af")
+ 	plane.mesh=sweep
+ 	plane.position.y=-.001
+ 	plane.material_override=floor_finish
+-	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
++	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 	world.add_child(plane)
+ 	camera.keep_aspect=Camera3D.KEEP_WIDTH
++	preload("res://web_air.gd").place(camera,true)
  
- 
- func _panel_mesh(start:=0,lods:Dictionary={})->ArrayMesh:
-@@ -819,8 +819,8 @@
- 	if decorated:
- 		for turn in 2:
- 			var cord:=PackedVector3Array()
--			for k in 89:
--				var phi:=TAU*k/88.
-+			for k in 31:
-+				var phi:=TAU*k/30.
- 				var x:=cos(phi)
- 				var z:=sin(phi)
- 				var f:=.184*pow(pow(absf(x),6.)+pow(absf(z),6.),-1./6.)
-@@ -1707,6 +1707,8 @@
- 			var fixture:=MeshInstance3D.new()
- 			fixture.mesh=rail_lamp if mounted else free_lamp
- 			fixture.material_override=_wood
-+			fixture.visibility_range_end=184.
-+			fixture.visibility_range_end_margin=12.
- 			fixture.transform=_rail_mounts[key] if mounted else Transform3D(r,at)
- 			fixture.name="Moonlit trail markers" if id==0 else "Trail lamp %d"%id
- 			add_child(fixture)
---- a/ruts.gd
-+++ b/ruts.gd
-@@ -1,7 +1,7 @@
- extends MultiMeshInstance3D
- ## Tire rub is dark compressed dirt, heavier across the tread when sliding.
- ## Store connected segments at their birth points. No car-space decals.
--const CAPACITY:=6400
-+const CAPACITY:=2400
- var tape:=PackedFloat32Array()
- var last:=PackedVector3Array()
- var prev_width:=PackedVector3Array()
-@@ -13,7 +13,7 @@
- var wakes:ImageTexture
- # Store a short history at the same 60 Hz as tire contact. Each GPU drop
- # samples the wheel that emitted it at birth, independent of render cadence.
--const HISTORY:=24
-+const HISTORY:=5
- var left:=PackedVector4Array()
- var right:=PackedVector4Array()
- var axle:=PackedVector4Array()
+ func choose(id:int)->void:
+ 	if car:car.free()
+@@ -262,8 +264,8 @@
+ 				if _hits[i].has_point(e.position):_hover=i
+ 		if e is InputEventMouseMotion:
+ 			if e.button_mask&MOUSE_BUTTON_MASK_LEFT:
+-				yaw-=e.relative.x*.007
+-				pitch=clampf(pitch+e.relative.y*.007,.035,1.54)
++				yaw-=e.relative.x*.007*1280./size.x
++				pitch=clampf(pitch+e.relative.y*.007*1280./size.x,.035,1.54)
+ 				_position()
+ 			elif e.button_mask&MOUSE_BUTTON_MASK_RIGHT:
+ 				var delta:=Vector3(-e.relative.x,e.relative.y,0.)*span/maxf(1.,size.y*zoom)
 --- a/speed.gdshader
 +++ b/speed.gdshader
-@@ -11,10 +11,10 @@
- 	vec3 ink=textureLod(scene,SCREEN_UV,0.).rgb;
+@@ -1,24 +1,46 @@
+ shader_type canvas_item;
+ render_mode unshaded;
+-uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_linear;
++
+ uniform float pace;
++uniform sampler2D lights : repeat_disable, filter_linear;
++uniform bool exploring;
++uniform bool evening;
++vec3 soft_lights(vec2 p,vec2 t){
++ vec3 b=textureLod(lights,p,0.).rgb*4.;
++ b+=textureLod(lights,p+t*vec2(1.3,.41),0.).rgb;
++ b+=textureLod(lights,p-t*vec2(1.3,.41),0.).rgb;
++ b+=textureLod(lights,p+t*vec2(-.41,1.3),0.).rgb;
++ b+=textureLod(lights,p-t*vec2(-.41,1.3),0.).rgb;
++ b+=.66*textureLod(lights,p+t*vec2(2.5,2.5),0.).rgb;
++ b+=.66*textureLod(lights,p+t*vec2(-2.5,2.5),0.).rgb;
++ b+=.66*textureLod(lights,p+t*vec2(2.5,-2.5),0.).rgb;
++ b+=.66*textureLod(lights,p-t*vec2(2.5,2.5),0.).rgb;
++ return b/10.64;
++}
+ void fragment() {
+-	vec2 q=SCREEN_UV-vec2(.5,.43);
++	vec2 q=UV-vec2(.5,.43);
+ 	float border=smoothstep(.28,.56,abs(q.x));
+-	float edge=border*(.32+.68*smoothstep(.12,.65,SCREEN_UV.y));
++	float edge=border*(.32+.68*smoothstep(.12,.65,UV.y));
+ 	float strip=smoothstep(.27,.54,q.y)*smoothstep(.105,.26,abs(q.x));
+ 	float blur=pace*(edge*.0078+strip*.014);
+-	vec3 ink=textureLod(scene,SCREEN_UV,0.).rgb;
++	vec3 ink=textureLod(TEXTURE,UV,0.).rgb;
  	if(blur>.00018){
  		vec3 samples=ink;
--		for(int i=1;i<=6;i++){
+ 		for(int i=1;i<=6;i++){
 -			samples+=textureLod(scene,SCREEN_UV-q*blur*(float(i)/6.),0.).rgb;
-+		for(int i=1;i<=2;i++){
-+			samples+=textureLod(scene,SCREEN_UV-q*blur*(float(i)/2.),0.).rgb;
++			samples+=textureLod(TEXTURE,UV-q*blur*(float(i)/6.),0.).rgb;
  		}
--		ink=mix(ink,samples/7.,.86);
-+		ink=mix(ink,samples/3.,.86);
+ 		ink=mix(ink,samples/7.,.86);
  	}
  	float shade=dot(q,q);
++	if(!exploring){
  	// Cool blue skylight in shaded wood, amber on the sunny faces.
+ 	float l=dot(ink,vec3(.2126,.7152,.0722));
+ 	ink*=mix(vec3(.947,.99,1.068),vec3(1.025,1.008,.978),smoothstep(.16,.71,l));
+-	COLOR=vec4(ink*(1.036-.69*shade*shade-.078*edge),1.);
++	ink*=1.036-.69*shade*shade-.078*edge;
++	}
++	// WebGL resolves into display color. Limit haze on pale surfaces,
++	// keep full contrast in the shade and let a lamp wrap its frame.
++	vec3 bloom=soft_lights(UV,TEXTURE_PIXEL_SIZE*4.);
++	ink+=bloom*(evening?.36:.13)*(1.-.54*ink);
++	COLOR=vec4(ink,1.);
+ }
+--- a/suspension.gd
++++ b/suspension.gd
+@@ -22,7 +22,7 @@
+ var ground:=Vector3.ZERO
+ var forward:=Vector3.FORWARD
+ 
+-func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted)->void:
++func update(car:Node3D,i:int,route:RefCounted,r:RefCounted,tread:RefCounted,present:=true)->void:
+ 	var d:float=r.meters[i]
+ 	var lane:float=r.lane[i]
+ 	var path:int=r.branch[i]
+@@ -100,7 +100,7 @@
+ 	car.support_mask=supported
+ 	car.position=ground+Vector3.UP*height
+ 	car.basis=basis
+-	car.ride(r.time,odo,r.wheel[i],spring.x,spring.y,spring.z,air,r.hit[i]*r.impact_side[i],r.brake[i],r.speed[i],grime,stroke,spins)
++	if present:car.ride(r.time,odo,r.wheel[i],spring.x,spring.y,spring.z,air,r.hit[i]*r.impact_side[i],r.brake[i],r.speed[i],grime,stroke,spins)
+ 	last_pos=pos
+ 	last_y=change
+ 	last_land=r.landing[i]
 --- a/terrain.gd
 +++ b/terrain.gd
 @@ -13,41 +13,4 @@
@@ -1356,21 +1434,13 @@
 +	preload("res://stream_tiles.gd").build(self,mat,"res://mesh.dat",trail)
 --- a/terrain.gdshader
 +++ b/terrain.gdshader
-@@ -30,7 +30,7 @@
- 		texture(grain, q.xz + vec2(0.08, 0.93)).r,
- 		texture(grain, q.xy + vec2(0.73, 0.52)).r
- 	);
--	return dot(f, w) - 0.5;
-+	return (w.y>.93 ? f.y : dot(f,w)) - 0.5;
- }
+@@ -153,6 +153,9 @@
+ 	EMISSION=ALBEDO*basin_fill(skyfield,carved);
+ 	SPECULAR=.13;
+ 	ROUGHNESS=.924+.065*grit;
++	float wheel_ao=wheel_occlusion(site_m.xz);
++	ALBEDO*=wheel_ao;
++	EMISSION*=wheel_ao;
  
- float stratum(float y, float base, float top, float bevel) {
-@@ -110,7 +110,7 @@
- 	vec3 carved = normalize(n - grad * (0.31 + 0.64 * close_up));
- 	NORMAL = normalize(mat3(VIEW_MATRIX) * carved);
- 
--	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(2.2));
-+	vec3 base=pow(clamp(tint,vec3(.02),vec3(1.04)),vec3(1.54));
- 	vec3 violet=vec3(.24,.227,.403);
- 	if (footway!=0) {
- 		// Pavement covers the stone relief. Keep the terrain grade, but
+ ALBEDO=pb_display(ALBEDO);
+ EMISSION=pb_display(EMISSION);

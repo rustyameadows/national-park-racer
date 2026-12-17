@@ -6,7 +6,9 @@ A single-player arcade racer with three-lap races and three free-roam Explore ar
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
 
-Use a current browser with WebGL 2 and hardware acceleration. On a phone, turn sideways for touch controls. The sliders in the upper right open **Trip settings**, where you can select **Lite** graphics or **Save park** to play offline on this device. The web build simplifies lighting, character models and animation. See [browser build and tests](web/README.md) for the source and export process.
+Use a current browser with WebGL 2 and hardware acceleration. The browser builds the drivers, karts and landscapes from the desktop game’s assets. **Full detail** is the default. Open **Trip settings** for higher resolution, an optional performance mode, weather, difficulty and **Save park** for offline play.
+
+Open **Driver** for all twelve racers and **Model Studio**. In Explore, drag or move the right stick to look around while parked or driving. Press R or click the right stick to recenter. Z or a long press on the right stick switches views. The [browser build guide](web/README.md) covers the rendering differences, control options, packaging and tests.
 
 ## Get started on Linux
 

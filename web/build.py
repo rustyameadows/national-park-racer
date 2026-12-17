@@ -1,5 +1,9 @@
 """Build a static PARKBOUND distribution from an unmodified desktop checkout."""
 import hashlib
+import io
+import gzip
+import re
+from pigments import convert
 import json
 import os
 import zipfile
@@ -21,37 +25,10 @@ def copy_game(dev):
     for file in REPO.iterdir():
         if file.suffix in (".gd", ".gdshader", ".gdshaderinc", ".tscn", ".dat", ".png", ".ttf", ".import", ".wav", ".uid"):
             shutil.copyfile(file, dev / file.name)
+    convert(dev)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
                     HERE / "compatibility.patch"], cwd=dev, check=True)
     shutil.copytree(HERE / "overlay", dev, dirs_exist_ok=True)
-    for f in [dev / "carved.wav.import", *(dev / "sounds").glob("*.wav.import")]:
-        f.write_text(f.read_text().replace("force/max_rate=false", "force/max_rate=true")
-                     .replace("force/max_rate_hz=44100", "force/max_rate_hz=24000"))
-    for name in ["cork.png.import", "sunrise.png.import"]:
-        f = dev / name
-        f.write_text(f.read_text().replace("compress/mode=0", "compress/mode=1")
-                     .replace("process/size_limit=0", "process/size_limit=512"))
-
-
-def bake_drivers(cars):
-    # Run the desktop mesh generators using their opponent detail setting.
-    stage = cars / "stage"
-    stage.mkdir(parents=True)
-    for name in ("raw", "far"):
-        (cars / name).mkdir()
-    for folder in ("lighting", "materials"):
-        shutil.copytree(REPO / folder, stage / folder)
-    for name in ("project.godot", "racer_acting.gd", "elevation.dat", "camp_*.gd", "trail_*.gd"):
-        for file in REPO.glob(name):
-            shutil.copyfile(file, stage / file.name)
-    source = (REPO / "maple.gd").read_text()
-    flag = "_hero = not cars is Array or cars.is_empty()"
-    if source.count(flag) != 1:
-        raise RuntimeError("Update the browser driver bake for the new hero selection.")
-    (stage / "maple.gd").write_text(source.replace(flag, "_hero = false"))
-    shutil.copyfile(HERE / "cars/dump.gd", stage / "dump.gd")
-    subprocess.run([GODOT, "--headless", "-s", "dump.gd"], cwd=stage, check=True)
-    subprocess.run([sys.executable, HERE / "cars/bake.py"], cwd=cars, check=True)
 
 
 def credits(dist):
@@ -69,20 +46,43 @@ def verify(dist):
     packs = json.loads(manifest.split("=", 1)[1].rstrip(";"))
     required = {"pck", "wasm", "caravan", "track", "summit"}
     for route in "JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
-        required.update([route, route + "race"])
+        required.update([route, route + "road", route + "race"])
     for park in ("JOTR", "OLYM", "YOSE"):
-        required.add(park + "visit")
+        required.update([park + "visit",park + "walk"])
         required.update(f"{park}z{zone}" for zone in range(16))
     missing = required.difference(packs)
     if missing:
         raise RuntimeError(f"Missing packs: {sorted(missing)}")
-    for path, size, digest in packs.values():
-        payload = (dist / path).read_bytes()
-        if len(payload) != size or hashlib.sha256(payload).hexdigest() != digest:
-            raise RuntimeError(f"Incorrect manifest entry for {path}")
-    with zipfile.ZipFile(dist / packs["caravan"][0]) as models:
-        if set(models.namelist()) != {f"cars/{i}.dat" for i in range(12)}:
-            raise RuntimeError("Incomplete racer bake")
+    files = set()
+    for key, record in packs.items():
+        url, size, digest, *segments = record
+        parts = segments[0] if segments else [record]
+        payload = bytearray()
+        for part, length, check in parts:
+            files.add(part)
+            data = (dist / part).read_bytes()
+            if len(data) != length or length > 4*1024*1024 or hashlib.sha256(data).hexdigest() != check:
+                raise RuntimeError(f"Corrupt sector {part}")
+            payload.extend(data)
+        if url != parts[0][0] or len(payload) != size or hashlib.sha256(payload).hexdigest() != digest:
+            raise RuntimeError(f"Corrupt package {key}")
+        if key in ("wasm", "pck"):
+            expected = b"\x00asm" if key == "wasm" else b"GDPC"
+            if not gzip.decompress(payload).startswith(expected):
+                raise RuntimeError(f"Unavailable {key}")
+        elif re.fullmatch(r"[A-Z]{4}(walk|road|z[0-9]+)", key):
+            if gzip.decompress(payload)[:4] != b"PBG2":
+                raise RuntimeError(f"Unrecognized zone {key}")
+        else:
+            with zipfile.ZipFile(io.BytesIO(payload)) as z:
+                if z.testzip():
+                    raise RuntimeError(f"Bad ZIP payload in {key}")
+                if key == "caravan":
+                    wanted = {"materials/survey.dat", "materials/nap.dat", "materials/loom.dat"}
+                    if wanted.difference(z.namelist()):
+                        raise RuntimeError(f"Missing kart materials: {wanted.difference(z.namelist())}")
+    if files != {f.relative_to(dist).as_posix() for f in (dist/"data").glob("*.bin")}:
+        raise RuntimeError("Unexpected data files")
 
 
 def build(root):
@@ -99,9 +99,9 @@ def build(root):
     shutil.copytree(HERE / "ui", dist)
     credits(dist)
     python("art.py")
-    bake_drivers(root / "cars")
     python("repack.py")
     python("terrainpack.py")
+    subprocess.run(["node", HERE / "check.cjs", HERE / "ui/survey.js"], cwd=root, check=True)
     # Avoid a Godot 4.5.1 editor race during parallel font import on a cold cache.
     config = dev / "project.godot"
     original = config.read_text()

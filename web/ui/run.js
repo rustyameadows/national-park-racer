@@ -1,43 +1,74 @@
 // The browser receives only shared code, the selected route and its scenery.
 // Immutable content addresses allow a later visit to reuse unchanged sectors.
-const parkFiles=(tag,racing)=>['wasm','pck','caravan',tag,tag+(racing?'race':'visit'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
+const packParts=id=>PACKS[id][3]||[PACKS[id]];
+// Keep the queue bounded even when an aerial view reveals new sectors.
+const available=[],busyLimit=6;
+let active=0;
+async function network(job){
+ if(active>=busyLimit)await new Promise(r=>available.push(r));
+ else active++;
+ try{return await job()}finally{if(available.length)available.shift()();else active--}
+}
+async function chunk(spec,store,progress=()=>{}){
+ const [path,size,hash]=spec;
+ return network(async()=>{
+  let loaded=0;
+  for(let attempt=0;attempt<3;attempt++){
+   const cached=attempt===0&&await store?.match(path).catch(()=>null);
+   try{
+    const response=cached||await fetch(path,attempt?{cache:'reload'}:{});
+    if(!response.ok||!response.body)throw Error('missing');
+    const reader=response.body.getReader(),payload=new Uint8Array(size);let pos=0;
+    while(true){
+     const {done,value}=await reader.read();
+     if(done)break;
+     if(pos+value.byteLength>size){await reader.cancel();throw Error('overflow')}
+     payload.set(value,pos);pos+=value.byteLength;
+     if(pos>loaded){progress(pos-loaded);loaded=pos}
+    }
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',payload));
+    if(pos!==size||Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!==hash)throw Error('integrity');
+    if(!cached)await store?.put(path,new Response(payload)).catch(()=>{});
+    return payload;
+   }catch(e){
+    if(cached)await store?.delete(path).catch(()=>{});
+    if(attempt===2)throw Error('Unable to load '+path);
+    if(!cached)await new Promise(r=>setTimeout(r,350*(attempt+1)));
+   }
+  }
+ });
+}
+const parkFiles=(tag,racing)=>['wasm','pck','caravan',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
 async function runPark(options,draw) {
  const canvas=document.querySelector('canvas');
- const keys=parkFiles(options.code,!options.explore);
- window.parkSettings=JSON.stringify({...options,packs:keys.length-2});
+ const keys=options.studio?['wasm','pck','caravan']:parkFiles(options.code,!options.explore);
+ const grid=options.studio?null:options.code+(options.explore?'walk':'road');
+ const gameFiles=keys.filter(k=>k!==grid);
+ window.parkSettings=JSON.stringify({...options,packs:gameFiles.length-2});
  const total=keys.reduce((a,k)=>a+PACKS[k][1],0);
  let bytes=0;
  const store=await window.caches?.open('parkbound-sectors-1').catch(()=>null);
  const tick=()=>draw(Math.min(.94,.94*bytes/total),bytes,total);
  async function fetchPack(id,details=false) {
-  const [path,size,hash]=PACKS[id];
-  let response=await store?.match(path).catch(()=>null);
-  const saved=!!response;
-  if(!saved)response=await fetch(path);
-  if(!response.ok)throw Error("Missing files for this park. Check your connection and retry.");
-  const reader=response.body.getReader(),payload=new Uint8Array(size);let pos=0;
-  while(true){
-   const {done,value}=await reader.read();if(done)break;
-   payload.set(value,pos);pos+=value.byteLength;if(!details){bytes+=value.byteLength;tick();}
-  }
-  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",payload));
-  if(pos!==size||Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!==hash){
-    await store?.delete(path);throw Error('A download was interrupted. Retry to finish loading.');
-  }
-  if(!saved)await store?.put(path,new Response(payload)).catch(()=>{});
+  const parts=await Promise.all(packParts(id).map(part=>chunk(part,store,n=>{if(!details){bytes+=n;tick()}})));
   if(id==='wasm'||id==='pck'){
-   const decoded=new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip')));
+   const decoded=new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip')));
    return id==='wasm'?decoded:decoded.arrayBuffer();
   }
-  return payload.buffer;
+  if(parts.length===1)return parts[0].buffer;
+  const result=new Uint8Array(PACKS[id][1]);let offset=0;
+  for(const part of parts){result.set(part,offset);offset+=part.byteLength}
+  return result.buffer;
  }
+ const terrain=parkTerrain();
+ window.parkBlock=id=>terrain.take(id);
  const zones=new Map();
  window.parkZone=i=>{
   if(!options.explore||!Number.isInteger(i)||i<0||i>=16)return null;
   if(!zones.has(i)){
    zones.set(i,null);
    fetchPack(options.code+"z"+i,true)
-    .then(buffer=>zones.set(i,new Uint8Array(buffer)))
+    .then(buffer=>terrain.unpack(buffer)).then(stub=>zones.set(i,stub))
     .catch(()=>setTimeout(()=>zones.delete(i),30000));
   }
   return zones.get(i);
@@ -45,7 +76,8 @@ async function runPark(options,draw) {
  const game=new Engine({canvas,executable:"park",canvasResizePolicy:0,focusCanvas:true,unloadAfterInit:true,persistentPaths:[],onExit:()=>window.parkExit(),onPrintError:(...a)=>console.error(...a)});
  window.parkWasm=()=>fetchPack("wasm");
  const initialize=game.init('park');
- const jobs=keys.slice(1).map(async(k,i)=>game.preloadFile(await fetchPack(k),i===0?'park.pck':'station'+(i-1)+'.zip'));
+ const jobs=gameFiles.slice(1).map(async(k,i)=>game.preloadFile(await fetchPack(k),i===0?'park.pck':'station'+(i-1)+'.zip'));
+ if(grid)jobs.push(fetchPack(grid).then(buffer=>terrain.unpack(buffer)));
  await Promise.all([initialize,...jobs]);draw(.97,total,total);
  window.parkWasm=null;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

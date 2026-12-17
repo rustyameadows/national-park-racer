@@ -5,10 +5,25 @@ extends RefCounted
 ## behind the camera. Ground contacts use the near grid, including off-trail.
 
 static func unpack_part(file:StreamPeerBuffer)->PackedByteArray:
-	var raw:=file.get_32()
-	var size:=file.get_32()
-	var z:PackedByteArray=file.get_data(size)[1]
-	return z.decompress(raw,FileAccess.COMPRESSION_DEFLATE)
+	return SurfaceBlock.unpack_part(file)
+
+class SurfaceBlock:
+	static func unpack_part(file:StreamPeerBuffer)->PackedByteArray:
+		var raw:=file.get_32()
+		var size:=file.get_32()
+		if raw<0:
+			# A negative record ID references a reversible geometry block.
+			# Only this batch crosses the JS bridge. No text/base64 copies.
+			var bridge:=JavaScriptBridge.get_interface("window")
+			var buf:Variant=bridge.parkBlock(-raw)
+			var result:=PackedByteArray()
+			if buf is PackedByteArray:result=buf
+			elif buf is JavaScriptObject and JavaScriptBridge.is_js_buffer(buf):
+				result=JavaScriptBridge.js_buffer_to_packed_byte_array(buf)
+			if result.size()!=size:push_error("Bad survey batch "+str(-raw))
+			return result
+		var z:PackedByteArray=file.get_data(size)[1]
+		return z.decompress(raw,FileAccess.COMPRESSION_DEFLATE)
 
 class ZoneQueue extends Node:
 	# Zone payloads contain only surface shading for this specific survey.
@@ -27,7 +42,7 @@ class ZoneQueue extends Node:
 		if not window or window.parkZone==null:set_process(false)
 
 	func _process(dt:float)->void:
-		var cam:=get_viewport().get_camera_3d()
+		var cam:Camera3D=get_tree().get_meta("web_camera",get_viewport().get_camera_3d())
 		if not cam:return
 		var eye:=Vector2(cam.global_position.x,cam.global_position.z)
 		refresh-=dt
@@ -66,15 +81,8 @@ class ZoneQueue extends Node:
 		var pitch:float=record[3]
 		var xyz:PackedVector3Array=record[4]
 		var stream:StreamPeerBuffer=received[id]
-		var length:=stream.get_32()
-		var amount:=stream.get_32()
-		if length!=xyz.size()*28 or amount<=0 or amount>stream.get_available_bytes():
-			received.erase(id)
-			pending.erase(id)
-			return
-		var z:PackedByteArray=stream.get_data(amount)[1]
-		var attributes:=z.decompress(length,FileAccess.COMPRESSION_DEFLATE)
-		if attributes.size()==length:
+		var attributes:=SurfaceBlock.unpack_part(stream)
+		if attributes.size()==xyz.size()*28:
 			block.mesh=make_mesh(xyz,attributes,side,count,pitch,index_tables,spans)
 		if pending[id].is_empty():
 			received.erase(id)
@@ -117,13 +125,13 @@ static func build(parent:Node3D,surface:ShaderMaterial,path:String,trail:RefCoun
 	for _i in absi(types):
 		var key:=Vector2i(file.get_32(),file.get_32())
 		spans[key]=file.get_32()
-		topology[key]=unpack_part(file).to_int32_array()
+		topology[key]=SurfaceBlock.unpack_part(file).to_int32_array()
 	while file.get_available_bytes()>0:
 		var side:=file.get_32()
 		var count:=file.get_32()
 		var pitch:=file.get_float()
 		var zone:=file.get_32() if queue else -1
-		var xyz:=unpack_part(file).to_vector3_array()
+		var xyz:=SurfaceBlock.unpack_part(file).to_vector3_array()
 		var size:=side*side
 		if trail or shelf:
 			for i in count:
@@ -136,7 +144,7 @@ static func build(parent:Node3D,surface:ShaderMaterial,path:String,trail:RefCoun
 					if not v==xyz.slice(i*size,(i+1)*size):
 						for j in size:xyz[i*size+j]=v[j]
 		var block:=MeshInstance3D.new()
-		block.mesh=ZoneQueue.make_mesh(xyz,unpack_part(file),side,count,pitch,topology,spans)
+		block.mesh=ZoneQueue.make_mesh(xyz,SurfaceBlock.unpack_part(file),side,count,pitch,topology,spans)
 		if zone>=0:
 			if not queue.pending.has(zone):queue.pending[zone]=[]
 			queue.pending[zone].append([block,side,count,pitch,xyz])

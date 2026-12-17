@@ -18,6 +18,15 @@ func _ready()->void:
 			JavaScriptBridge.eval("window.parkFail('Could not load the park files. Please retry.')",true)
 			return
 	print("Trailhead ready ",options.code," ",options.packs)
+	if options.get("studio",false):
+		var study:=preload("model_studio.gd").new()
+		add_child(study)
+		study.closed.connect(func(n:int):JavaScriptBridge.eval("window.parkDriver("+str(n)+")",true))
+		study.open(int(options.driver))
+		var session:=preload("session.gd").new()
+		session.studio=study
+		add_child(session)
+		return
 	var scene:=load("res://corner.tscn") as PackedScene
 	if not scene:
 		JavaScriptBridge.eval("window.parkFail('Unable to open this course.')",true)

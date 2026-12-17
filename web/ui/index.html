@@ -11,8 +11,10 @@
 <link rel="apple-touch-icon" href="art/touch.png">
 <link rel="stylesheet" href="play.css">
 <script src="packs.js" defer></script>
+<script src="survey.js" defer></script>
 <script src="run.js" defer></script>
 <script src="play.js" defer></script>
+<script src="controller.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -73,7 +75,7 @@
  <div id="touchbar" hidden><div id="steer"></div><div id="pedals"></div></div>
 </section>
 <dialog id="sheet" aria-labelledby="heading">
- <div class="title"><h2 id="heading"></h2><button aria-label="Close" id="dismiss" class="glass"><svg><use href="#close"/></svg></button></div>
+ <div class="title"><h2 id="heading"></h2><button class="primary" hidden id="studio" data-play="studio">Model Studio</button><button aria-label="Close" id="dismiss" class="glass"><svg><use href="#close"/></svg></button></div>
  <div id="body"></div>
 </dialog>
 <script>document.documentElement.classList.add("js")</script>

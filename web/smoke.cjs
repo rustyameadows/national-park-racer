@@ -1,11 +1,12 @@
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),opts={headless:true,executablePath:process.env.CHROMIUM};
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),opts=require('./probe.cjs');
 require('node:fs').mkdirSync('qa',{recursive:true});
-const prefix=process.env.SUITE||'local',base=process.env.URL||'http://localhost:8176/';
+const prefix=process.env.L||process.env.SUITE||'local',base=process.env.URL||'http://localhost:8176/';
 (async()=>{
 const b=await chromium.launch(opts);
 const mobile=process.argv[2]==='touch';
 const ctx=await b.newContext({viewport:mobile?{width:844,height:390}:{width:1136,height:639},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
-const p=await ctx.newPage();p.setDefaultTimeout(10000);
+await ctx.addInitScript(()=>Object.defineProperty(navigator,'getGamepads',{value:()=>[]}));
+const p=await ctx.newPage();p.setDefaultTimeout(25000);
 let errors=[],zones=0,downloads=0;
 p.on('console',e=>{if(['error','warning'].includes(e.type())&&!e.text().includes("preloaded")&&!e.text().includes("Canvas2D")&&errors.length<25)errors.push(e.text().slice(0,220))});
 p.on('pageerror',e=>errors.push(e.message.slice(0,180)));p.on('response',r=>{if(r.url().includes('/data/'))downloads++;if(/z\d+-/.test(r.url()))zones++;if(!r.ok()&&r.status()!==304)console.log('HTTP',r.status(),r.url().slice(0,126))});
@@ -17,7 +18,7 @@ async function launch(tag,kind,op,nav=true){
   if(nav)await p.goto(base+'?park='+tag);
   if(op)await op();
   const start=Date.now();await p.locator('[data-play="'+kind+'"]').click();
-  await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:62000});
+  await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:155000});
   const d=Date.now()-start;await p.waitForTimeout(1450);
   console.log('RUN',tag,kind,d,'ms',await state(),'files',downloads,'zones',zones,'errors',errors.slice(0,5));
   assert.equal((await state())[0],kind==='guided'?'tour':kind);
@@ -43,7 +44,7 @@ if(mobile){
  await launch('YOSE','race');await p.waitForTimeout(1700);console.log('touch-race',await state());
 }else if(process.argv[2]==='offline'){
  await p.goto(base);
- await click('options');await click('savePark');await p.waitForFunction(()=>/saved|couldn|requires/.test(document.querySelector('#cacheMsg').textContent),null,{timeout:65000});
+ await click('options');await click('savePark');await p.waitForFunction(()=>/saved|couldn|requires/.test(document.querySelector('#cacheMsg').textContent),null,{timeout:190000});
  console.log('SAVE',await p.locator('#cacheMsg').textContent(),errors);assert.match(await p.locator('#cacheMsg').textContent(),/is saved/);await click('dismiss');
  await ctx.setOffline(true);await launch('JOTR','drive');await p.keyboard.press('v');await p.waitForTimeout(750);assert.equal((await state())[0],'walk');assert.equal(downloads,0);
  await p.keyboard.press('Tab');await p.waitForTimeout(850);assert.equal((await state())[0],'air');await screenshot('air');

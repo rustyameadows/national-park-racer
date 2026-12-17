@@ -1,6 +1,7 @@
 extends Node
 var host:Node
-var last:=""
+var studio:Control
+var priming:=true
 var elapsed:=0.
 var handle:JavaScriptObject
 func _ready()->void:
@@ -9,15 +10,63 @@ func _ready()->void:
 	handle=JavaScriptBridge.create_callback(_command)
 	var win:=JavaScriptBridge.get_interface("window")
 	win.parkControl=handle
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	if not is_instance_valid(studio):
+		await host.ready
+		await preload("web_prime.gd").new().fill(host)
+	else:
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+	priming=false
 	JavaScriptBridge.eval("window.parkReady()",true)
+
+# A key released over a DOM dialog is not delivered to the canvas.
+# Release only gameplay inputs. Do not leave throttle or look latched.
+func _release()->void:
+	for code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
+		KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_ENTER, KEY_TAB]:
+		if Input.is_key_pressed(code):
+			var up:=InputEventKey.new()
+			up.keycode=code
+			up.physical_keycode=code
+			up.pressed=false
+			Input.parse_input_event(up)
+	if is_instance_valid(studio) or not is_instance_valid(host):return
+	if host.trail:
+		if not is_instance_valid(host.visit):return
+		var v=host.visit
+		v._capture(false)
+		v.hold_capture=false
+		v.ui.panning=false
+		v.camera_press=.0
+		v.flight_press=.0
+		v.pad_look=Vector2.ZERO
+		v.guard_motion=false
+		v.trigger_held=v._axis(JOY_AXIS_TRIGGER_RIGHT)>.18
+	else:host._silence_pad()
 
 func _command(event:Array)->void:
 	match str(event[0]):
 		"mute":AudioServer.set_bus_mute(0,bool(event[1]))
 		"touch":get_tree().set_meta("touch",bool(event[1]))
-		"pause":get_tree().paused=bool(event[1])
+		"pause":
+			_release()
+			get_tree().paused=bool(event[1])
+		"blur":
+			get_tree().set_meta("web_blur",true)
+			_release()
+			get_tree().paused=true
+		"focus":
+			get_tree().set_meta("web_blur",false)
+			_release()
+			get_tree().paused=bool(event[1])
+		"pointer_up","unlock":
+			if is_instance_valid(studio) or not is_instance_valid(host) or not host.trail:return
+			var v=host.visit
+			if not is_instance_valid(v):return
+			v.dragging=false
+			v.rig.drag_lock=false
+			v.ui.panning=false
+			if event[0]=="unlock" and v.captured:v._capture(false)
 		"key":
 			var e:=InputEventKey.new()
 			e.keycode=OS.find_keycode_from_string(str(event[1]))
@@ -25,12 +74,16 @@ func _command(event:Array)->void:
 			Input.parse_input_event(e)
 
 func _process(dt:float)->void:
+	if priming:return
 	elapsed+=dt
 	if elapsed<.35 or not is_instance_valid(host):return
 	elapsed=0.
 	var state:=""
 	var metric:float
-	if host.trail:
+	if is_instance_valid(studio):
+		state="studio"
+		metric=studio.driver
+	elif host.trail:
 		var v=host.visit
 		if not v:return
 		state="map" if v.mode_map else ("air" if v.survey else ("drive" if v.has_kart else "walk") if v.roaming else "tour")
