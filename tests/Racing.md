@@ -15,6 +15,27 @@ For Explore, hold A and tap ZL, ZR or Y. Look for the gold BOOST indicator besid
 
 On a standard pad, L and R mean LB and RB. The two triggers are LT and RT. On a keyboard, W is gas, A and D steer, S brakes, Space drifts, Shift boosts, E fires and T toggles Auto gas.
 
+## Two-player playtest
+
+Choose **2P race** in the local web build. See [how to join](../web/README.md#two-players-on-one-screen). Try the following with two controllers, including two of the same model.
+
+* Leave P1 on the grid and race P2. Swap after a restart. On the back row, the waiting kart should stay put. Other racers can bump a stationary kart on the middle row.
+* Orbit one view while steering the other. Try opposite turns, a simultaneous hop and boost, and side-by-side pickup lanes. Each charge, item and hit belongs to one driver. The gold and mint markers on the map track the two cars.
+* Turn on Auto gas for only one driver. Disconnect the other controller, rejoin and resume. Both clocks pause together. Try **Use keyboard** in the vacant seat.
+* Send the drivers a long way apart, then finish in each order. The first finisher's time and place lock. The second driver keeps a clear road. Compare the best laps and the gap, then rematch from either side.
+
+The headless suite covers all 132 ordered driver pairings in both starting rows, collisions and item ownership, both finishing orders and a sub-frame finish. The scene test checks two views of the same course, separate engine sounds, camera controls, automatic routes and restarting with the gas held. The route matrix runs one three-lap race per course in each of the three formats, with steering and button inputs supplied to both drivers. Run these after importing the project.
+
+```sh
+"$GODOT" --headless --script res://tests/split.gd
+"$GODOT" --headless --script res://tests/split_view.gd
+for mode in full boosts driving; do
+  "$GODOT" --headless --script res://tests/split_courses.gd -- "$mode" || exit 1
+done
+```
+
+The [browser checks](../web/README.md#verification) use simulated Gamepad API devices on different browser indices. They read the rendered instruments and test assignment, controller loss, rejoining, pause and restart. A physical Bluetooth playtest is still useful for latency, wireless sleep and button mapping.
+
 ## Reproduce the tests
 
 Use Godot 4.5.1 and Python 3. Run from the project root. Set `GODOT` to the binary path if it is outside PATH.

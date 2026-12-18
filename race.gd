@@ -2,6 +2,58 @@ extends RefCounted
 ## Fixed-step arcade controller. Distances are unwrapped, so the finish plane
 ## and checkpoint sequence are independent of how often the circuit loops.
 const DRIVERS:=12
+# A local seat owns its controls and timing. All physics and inventory
+# remain on the same 12-entry arrays as the rest of the field.
+class Seat:
+	var slot:=0
+	var pedal:=.0
+	var steer:=.0
+	var hop:=false
+	var burst:=false
+	var action:=false
+	var reverse:=false
+	var automatic:bool=true
+	var drift:float=0.
+	var slide_side:float=.0
+	var hop_was_down:bool=false
+	var boost_request:float=-1.
+	var item_request:float=-1.
+	var cues:Array[String]=[]
+	var last_wash:=-10.
+	var last_bank:=-10.
+	var last_thud:=-1.
+	var laps:Array[float]=[]
+	var completed:int=0
+	var lap_start:float=0.
+	var rank:int=5
+	var finish_rank:int=0
+	var stamp:float=-10.
+	var clock:float=0.
+
+	func input(gas:float,turn:float,slide:=false,boost:=false,use:=false,back:=false)->void:
+		pedal=gas
+		steer=turn
+		hop=slide
+		burst=boost
+		action=use
+		reverse=back
+
+	func release()->void:
+		input(.0,.0)
+		boost_request=-1.
+		item_request=-1.
+		hop_was_down=false
+
+var lead:=Seat.new()
+var partner:Seat
+
+func player(i:int)->Seat:
+	if i==0:return lead
+	return partner if partner and partner.slot==i else null
+
+func finished()->bool:
+	return lead.completed>=LAPS and (not partner or partner.completed>=LAPS)
+
 const LAPS:=3
 const H:=1./60.
 const NOSE:=1.21
@@ -25,13 +77,19 @@ var wash:=PackedFloat64Array()
 var finish_at:=PackedFloat64Array()
 var rescues:=PackedInt32Array()
 var grit:=.0
-var slide_side:=.0
-var last_wash:=-10.
+var slide_side:float:
+	get:return lead.slide_side
+	set(value):lead.slide_side=value
 # Short buffers only cover a held item, an already-earned charge or
 # the final fraction of the countdown. Never fire a future pickup.
-var boost_request:=-1.
-var item_request:=-1.
-var last_bank:=-10.
+var boost_request:float:
+	get:return lead.boost_request
+	set(value):lead.boost_request=value
+var item_request:float:
+	get:return lead.item_request
+	set(value):lead.item_request=value
+var last_bank:float:
+	get:return lead.last_bank
 var photo_gap:=INF
 const GRID:=[4,2,3,0,1,5,6,7,8,9,10,11]
 var grid:=PackedInt32Array(GRID)
@@ -57,7 +115,9 @@ var gears:Array[Transmission]=[]
 var engine:=PackedFloat64Array()
 var runout:=PackedFloat64Array()
 var route:RefCounted
-var automatic:=true
+var automatic:bool:
+	get:return lead.automatic
+	set(value):lead.automatic=value
 var time:=0.
 var countdown:=2.85
 var meters:=PackedFloat64Array()
@@ -68,16 +128,30 @@ var slip:=PackedFloat64Array()
 var jump:=PackedFloat64Array()
 var flags:=PackedInt32Array()
 var next_mark:=PackedInt32Array()
-var laps:Array[float]=[]
-var completed:=0
-var lap_start:=0.
-var rank:=5
-var finish_rank:=0
-var clock:=0.
+var laps:Array[float]:
+	get:return lead.laps
+	set(value):lead.laps=value
+var completed:int:
+	get:return lead.completed
+	set(value):lead.completed=value
+var lap_start:float:
+	get:return lead.lap_start
+	set(value):lead.lap_start=value
+var rank:int:
+	get:return lead.rank
+	set(value):lead.rank=value
+var finish_rank:int:
+	get:return lead.finish_rank
+	set(value):lead.finish_rank=value
+var clock:float:
+	get:return lead.clock
+	set(value):lead.clock=value
 var jump_time:=-2.
 var land_time:=-2.
 var last_landing:=Transform3D.IDENTITY
-var drift:=0.
+var drift:float:
+	get:return lead.drift
+	set(value):lead.drift=value
 # The human HUD and control bindings read the same inventory as AI pilots.
 var reserve:float:
 	get:return items.bank[0]
@@ -94,14 +168,18 @@ var canopy:float:
 	set(value):items.canopy[0]=value+items.CANOPY_TIME
 var firefly:float:
 	get:return items.firefly[0]-items.FIREFLY_TIME
-var stamp:=-10.
+var stamp:float:
+	get:return lead.stamp
+	set(value):lead.stamp=value
 var draft:=false
 var contact:=0.
 var section:=0
 var changed:=0.
-var events:Array[String]=[]
+var events:Array[String]=lead.cues
 var bell:=4
-var hop_was_down:=false
+var hop_was_down:bool:
+	get:return lead.hop_was_down
+	set(value):lead.hop_was_down=value
 var line_time:=0.
 var trick:=false
 var total:float
@@ -136,7 +214,6 @@ var bound:=PackedFloat64Array()
 var damp:=.0
 var frost:=.0
 var shock:=.0
-var last_thud:=-1.
 var near_left:=.0
 var near_right:=.0
 var closing:=.0
@@ -215,11 +292,31 @@ func back_row()->void:
 	meters[0]-=1.25
 	rank=DRIVERS
 
+# Select an existing kart and swap its starting spot with the one beside
+# the first player. Grid shuffling must happen before the clock starts.
+func add_player(character:int)->bool:
+	if time>.0 or partner or character<0 or character>=DRIVERS:return false
+	var slot:=posmod(character-pilots.driver,DRIVERS)
+	if slot==0:return false
+	var adjacent:=grid[0]^1
+	var other:=grid.find(adjacent)
+	for values in [grid,meters,lane,intention]:
+		var old:Variant=values[slot]
+		values[slot]=values[other]
+		values[other]=old
+	meters[slot]=meters[0]
+	partner=Seat.new()
+	partner.slot=slot
+	partner.automatic=false
+	partner.rank=adjacent+1
+	return true
+
 func tune(i:int)->Vector4:
 	return TUNE[(pilots.driver+i)%DRIVERS]
 
-func _call(id:String)->void:
-	events.append(id)
+func cue(i:int,id:String)->void:
+	var seat:=player(i)
+	if seat:seat.cues.append(id)
 
 func _cross(i:int,prev:float,now:float)->void:
 	var line:float=total*next_mark[i]/8.
@@ -229,19 +326,22 @@ func _cross(i:int,prev:float,now:float)->void:
 			flags[i]+=1
 			var crossing:=time-H+H*(line-prev)/maxf(.0001,now-prev)
 			if flags[i]==LAPS+1:finish_at[i]=crossing
-			if i==0:
-				if flags[0]>1:
-					laps.append(crossing-lap_start)
-					completed+=1
-					stamp=time
-					if completed>=LAPS:
-						_call("finish")
-						clock=crossing-countdown
-					else:_call("lap")
-				lap_start=crossing
+			var seat:=player(i)
+			if seat:
+				if flags[i]>1:
+					seat.laps.append(crossing-seat.lap_start)
+					seat.completed+=1
+					seat.stamp=time
+					if seat.completed>=LAPS:
+						cue(i,"finish")
+						seat.clock=crossing-countdown
+					else:cue(i,"lap")
+				seat.lap_start=crossing
 
 func absent(i:int)->bool:
-	return out_time[i]!=.0
+	# Split races keep running after either finish. Retired karts cannot
+	# block the line, trade hits, refill, or tow a passing driver.
+	return out_time[i]!=.0 or (partner!=null and is_finite(finish_at[i]))
 
 func clean_slide(i:int)->bool:
 	return not absent(i) and loose[i]<.45 and hit[i]<.1 and water[i]<.22 and items.stagger[i]<=time
@@ -262,16 +362,18 @@ func _fall(i:int)->void:
 	gears[i].clear()
 	for v in [engine,runout,lateral,speed,slip,turn_in,yaw_vel,yaw_offset,heading,skid,wheel,air_height,hop_height,upspeed,brake,landing,long_g,corner_g,hit,bank_depth,loose,water,wash]:
 		v[i]=.0
-	if not i:
-		drift=.0
-		slide_side=.0
-		shock=.45
-		_call("splash" if edge[i]==Verges.WATER else "drop")
+	var seat:=player(i)
+	if seat:
+		seat.drift=.0
+		seat.slide_side=.0
+		seat.release()
+		cue(i,"splash" if edge[i]==Verges.WATER else "drop")
+	if not i:shock=.45
 
 func _safe_gap(i:int,x:float)->float:
 	var best:=INF
 	for j in DRIVERS:
-		if i==j or out_time[j]>.0 or branch[j]!=0:continue
+		if i==j or out_time[j]>.0 or branch[j]!=0 or (partner and is_finite(finish_at[j])):continue
 		var dz:=fposmod(meters[j]-meters[i]+total*.5,total)-total*.5
 		var dx:=lane[j]-x
 		best=minf(best,dx*dx+dz*dz*.61)
@@ -293,7 +395,7 @@ func _rescue(i:int)->bool:
 		out_time[i]=-REJOIN
 		speed[i]=minf(12.,route.limit(meters[i])*.6)
 		edge[i]=Verges.RAIL
-		if not i:_call("return")
+		cue(i,"return")
 		return true
 	out_time[i]=minf(.0,out_time[i]+H)
 	# No solid materialization inside a passing pack.
@@ -321,10 +423,11 @@ func _edge(i:int)->void:
 		impact_side[i]=side
 		yaw_vel[i]-=side*scrape*.12
 		speed[i]=maxf(0.,speed[i]-scrape*.22)
-		if not i and time-last_thud>.19:
-			shock=hit[i]
-			last_thud=time
-			_call("bump")
+		var seat:=player(i)
+		if seat and time-seat.last_thud>.19:
+			if not i:shock=hit[i]
+			seat.last_thud=time
+			cue(i,"bump")
 	if scrape>0.:lateral[i]=-side*scrape*.28
 
 func _land(i:int,strength:float)->void:
@@ -332,12 +435,13 @@ func _land(i:int,strength:float)->void:
 	if i==0:
 		land_time=time
 		last_landing=Transform3D(route.facing(meters[i],branch[i]),route.track(meters[i],branch[i],lane[i],.05))
-		_call("land")
+	cue(i,"land")
 
 func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void:
 	if absent(i) and _rescue(i):return
-	if i:throttle=pilots.throttle[i]
-	if not i and not assisted and throttle<-.1 and items.aurora[i]>time:
+	var seat:=player(i)
+	if not seat:throttle=pilots.throttle[i]
+	if seat and not assisted and throttle<-.1 and items.aurora[i]>time:
 		items._end_run(self,i,.0)
 		runout[i]=.0
 	var d:=meters[i]
@@ -349,7 +453,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var setup:=tune(i)
 	var old_speed:=speed[i]
 	var old_lat:=lateral[i]
-	var drifting:=drift if not i else pilots.drift[i]
+	var drifting:=seat.drift if seat else pilots.drift[i]
 	hit[i]=maxf(0.,hit[i]-H*3.8)
 	landing[i]=maxf(0.,landing[i]-H*4.5)
 	var lane_width:=absf(lane[i])
@@ -372,12 +476,12 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	water[i]=move_toward(water[i],depth,.15)
 	bank_depth[i]=move_toward(bank_depth[i],bank,.17)
 	wash[i]=maxf(water[i],wash[i]-H*1.3)
-	if not i and speed[i]>2. and not was_wet and water[i]>.11 and time-last_wash>1.1:
-		last_wash=time
-		_call("ford")
-	if not i and speed[i]>2. and not banked and bank_depth[i]>.12 and time-last_bank>1.1:
-		last_bank=time
-		_call("powder" if frost>.5 else "gravel")
+	if seat and speed[i]>2. and not was_wet and water[i]>.11 and time-seat.last_wash>1.1:
+		seat.last_wash=time
+		cue(i,"ford")
+	if seat and speed[i]>2. and not banked and bank_depth[i]>.12 and time-seat.last_bank>1.1:
+		seat.last_bank=time
+		cue(i,"powder" if frost>.5 else "gravel")
 	var line_speed:float=route.limit(d+1.)
 	if path:
 		var g:float=route.sample(d,path,4)
@@ -399,7 +503,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var running:=items.aurora[i]>time
 	var spinning:=items.stagger[i]>time
 	var blown:=items.blown[i]>time
-	if i:items.earn(self,i,drifting>.22 and speed[i]>7.,c,throttle)
+	if not seat:items.earn(self,i,drifting>.22 and speed[i]>7.,c,throttle)
 	var kicking:=items.kick_until[i]>time
 	var pedal:=clampf(throttle,.0,1.)
 	var squeeze:=clampf(-throttle,.0,1.)
@@ -498,16 +602,16 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	brake[i]=lerpf(brake[i],stop*smoothstep(0.,6.,speed[i]),.24)
 	# Back up at recovery speed, retaining signed velocity for tire rotation
 	# and collisions. Never back onto the airborne cut or shift in midair.
-	var backing:=not i and not assisted and reverse and squeeze>.0 and path!=2 and not absent(i) and hop_height[i]<=.001
+	var backing:=seat and not assisted and reverse and squeeze>.0 and path!=2 and not absent(i) and hop_height[i]<=.001
 	if old_speed<.0 or (backing and old_speed<=.12):
 		speed[i]=move_toward(old_speed,-4.9*squeeze if backing else .0,H*(8.8*grip if backing else 14.))
-	elif not i and not assisted and old_speed<.02 and pedal==.0 and burst==.0 and not flying and hop_height[i]<=.001:
+	elif seat and not assisted and old_speed<.02 and pedal==.0 and burst==.0 and not flying and hop_height[i]<=.001:
 		speed[i]=.0
 	else:speed[i]=clampf(old_speed+force*H,0.,Transmission.MAX_SPEED)
 	var desired:=.0
 	var rolloff:=smoothstep(.0,7.5,speed[i])
 	if speed[i]<.0:rolloff=smoothstep(.0,4.9,-speed[i])
-	if i or assisted:
+	if not seat or assisted:
 		intention[i]=move_toward(intention[i],pilots.line[i],H*7.2)
 		desired=clampf((intention[i]-lane[i])*3.6,-6.38,6.38)
 		desired-=c*(.32+drifting*.8+loose[i]+push*1.6)
@@ -518,10 +622,10 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 		var lock:=lerpf(8.9,7.,smoothstep(14.,41.,speed[i]))
 		var input:=steer*(.74+.26*absf(steer))
 		desired=input*lock*(1.-.23*drifting)
-		desired+=drifting*slide_side*(1.79+2.8*squeeze)
+		desired+=drifting*seat.slide_side*(1.79+2.8*squeeze)
 		desired-=c*(2.78-1.25*drifting+push*2.5+1.03*(1.-conditions))
 	if running:
-		var aim:=clampf(c*1.22+(.0 if i or assisted else steer*1.25),-2.45,2.45)
+		var aim:=clampf(c*1.22+(.0 if not seat or assisted else steer*1.25),-2.45,2.45)
 		# Pick an open passing lane. The ordinary contact solver still
 		# applies, including to traffic on the other side of a lap seam.
 		var ahead:=20.
@@ -547,7 +651,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	turn_in[i]=lerpf(turn_in[i],desired*rolloff,H*settle)
 	# Hold a small lateral safety margin when there is already a kart
 	# alongside. Steering still wins over that margin if a player commits.
-	if (assisted or i) and not running and speed[i]>5. and not flying and not absent(i):
+	if (assisted or not seat) and not running and speed[i]>5. and not flying and not absent(i):
 		var clearance:float=5.9
 		for j in DRIVERS:
 			if j==i or path!=branch[j] or absent(j):continue
@@ -584,8 +688,8 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var yaw_rate:=clampf(atan2(lateral[i],maxf(speed[i],9.)),-.49,.49)
 	if speed[i]<.0:yaw_rate=-yaw_rate
 	var breakaway:=c*(.055+.35*drifting+.065*loose[i]+.13*push)
-	if not i and not assisted:
-		breakaway+=drifting*slide_side*(.13+.065*stop)
+	if seat and not assisted:
+		breakaway+=drifting*seat.slide_side*(.13+.065*stop)
 	heading[i]=lerpf(heading[i],(yaw_rate+breakaway)*rolloff,H*(10.-drifting*3.1))
 	yaw_vel[i]+=H*(-93.*yaw_offset[i]-11.4*yaw_vel[i])
 	yaw_offset[i]=clampf(yaw_offset[i]+H*yaw_vel[i],-.224,.224)
@@ -602,7 +706,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	meters[i]+=signf(speed[i])*H*travel/factor[i]
 	for b in 2:
 		if q<=branches[b] and q+meters[i]-d>branches[b]:
-			var take:=not running and lane[i]<-.65 and (bool(pilots.fork[i]) if i else (alternate if assisted else true))
+			var take:=not running and lane[i]<-.65 and (bool(pilots.fork[i]) if not seat else (alternate if assisted else true))
 			if b==1:
 				take=take and gust_open and ((boosting and speed[i]>17.) if items.boosts_enabled else speed[i]>=jump_pace())
 			if take:
@@ -612,7 +716,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 					else:jump_count+=1
 	if path==2:
 		if q<flyout and q+meters[i]-d>=flyout:
-			if not i:_call("hop")
+			cue(i,"hop")
 		if q<touchdown and q+meters[i]-d>=touchdown:
 			_land(i,1.)
 			items.charge(self,i,.65)
@@ -631,93 +735,124 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var load:=c*speed[i]*speed[i]/540.+(lateral[i]-old_lat)*1.49
 	corner_g[i]=lerpf(corner_g[i],clampf(load,-1.,1.),.17)
 
+func _intent(seat:Seat)->void:
+	if seat.completed>=LAPS:return
+	var i:=seat.slot
+	var s:=meters[i]
+	var phase:=fposmod(s,total)
+	var use_boost:=seat.burst
+	var use_power:=seat.action
+	var hop:=seat.hop
+	seat.burst=false
+	seat.action=false
+	var corner:float=route.bend(s+3.,branch[i])
+	var upcoming:float=route.bend(s+15.,branch[i])
+	var assisted:=seat.automatic
+	if assisted:
+		seat.pedal=1.
+		hop=absf(corner)>.36 and upcoming*corner>.07
+		use_boost=items.bank[i]>=1. and items.boost_until[i]<=time and absf(upcoming)<.51 and absf(corner)<.39 and time-(items.firefly[i]-items.FIREFLY_TIME)>2.75
+		if alternate and phase>branches[0]-144. and phase<branches[1]:
+			use_boost=phase>branches[1]-17. and items.boost_until[i]<=time and items.bank[i]>=1.
+		use_power=false
+	if out_time[i]>.0:
+		seat.hop_was_down=hop
+		hop=false
+	if absent(i) or assisted:
+		seat.boost_request=-1.
+		seat.item_request=-1.
+	else:
+		# The last few frames of a spin or a hop should not swallow
+		# a press. Never buffer a held button past a pause or a tow.
+		var locked:=maxf(items.stagger[i],items.aurora[i])
+		if use_boost and items.bank[i]>=1. and locked>time:seat.boost_request=time+.21
+		var can_refill:=items.held[i]!=items.SUN or items.bank[i]<3. or use_boost
+		if use_power and can_refill and items.held[i]>=0 and (locked>time or (items.held[i] in [items.WEED,items.STONE] and air_height[i]>.03)):
+			seat.item_request=time+.25
+		use_boost=use_boost or seat.boost_request>=time
+		use_power=use_power or (seat.item_request>=time and items.held[i]>=0)
+	if use_boost:
+		items.spend(self,i)
+		if items.spent[i]==time:seat.boost_request=-1.
+	if use_power:
+		items.activate(self,i)
+		if items.used[i]==time:seat.item_request=-1.
+	if items.aurora[i]>time or items.stagger[i]>time:
+		seat.hop_was_down=hop
+		hop=false
+	# Auto drive can slip the rear axle without jumping. Only a deliberate
+	# player tap or the physical ramp should lift the tires off the ground.
+	if not assisted and hop and not absent(i) and not seat.hop_was_down and branch[i]!=2 and time-jump[i]>HOP_COOLDOWN and speed[i]>HOP_SPEED:
+		jump[i]=time
+		upspeed[i]=HOP_IMPULSE
+		cue(i,"hop")
+	seat.hop_was_down=hop
+	# Latch the turn on entry. Unwinding the stick or countersteering
+	# controls the arc without cashing out halfway through the corner.
+	if assisted or not hop or speed[i]<=7. or absent(i):seat.slide_side=.0
+	elif seat.slide_side==.0 and absf(seat.steer)>.11:seat.slide_side=signf(seat.steer)
+	var active:=hop and speed[i]>7. and not absent(i) and (seat.slide_side!=.0 or assisted)
+	seat.drift=move_toward(seat.drift,1. if active else 0.,H*(4.95 if active else 3.83))
+	items.earn(self,i,active,corner,seat.pedal)
+
+func _standings(seat:Seat)->void:
+	if seat.finish_rank>0:return
+	var index:=seat.slot
+	seat.rank=1
+	for j in DRIVERS:
+		if index==j:continue
+		if seat.completed>=LAPS:
+			if finish_at[j]<finish_at[index] or (partner and finish_at[j]==finish_at[index] and grid[j]<grid[index]):
+				seat.rank+=1
+			if index==0:photo_gap=minf(photo_gap,absf(finish_at[j]-finish_at[index]))
+		elif meters[j]>meters[index] or (partner and meters[j]==meters[index] and grid[j]<grid[index]):
+			seat.rank+=1
+	if seat.completed>=LAPS:seat.finish_rank=seat.rank
+
 func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false,reverse:=false)->void:
 	events.clear()
+	if partner:partner.cues.clear()
+	if finished():return
 	time+=H
-	if completed>=LAPS:return
 	# Every driver has one opening boost. A late starter can save it for
 	# the first pass instead of having to find an item first.
 	if time==H and items.boosts_enabled:items.bank.fill(1.)
 	var digit:=ceili(countdown-time)
 	if digit<bell and digit>=0:
 		bell=digit
-		_call("tick" if digit else "go")
+		events.append("tick" if digit else "go")
 	if time<countdown:
 		if use_boost and not automatic and time>=countdown-.2:boost_request=countdown+.04
+		if partner:
+			if partner.burst and not partner.automatic and time>=countdown-.2:partner.boost_request=countdown+.04
+			partner.burst=false
+			partner.action=false
 		return
-	clock=time-countdown
+	if completed<LAPS:clock=time-countdown
+	if partner and partner.completed<LAPS:partner.clock=time-countdown
 	items.tick(self)
 	contact=maxf(0.,contact-H)
 	shock=maxf(0.,shock-H*4.68)
-	var s:=meters[0]
-	var phase:=fposmod(s,total)
 	window=fposmod(time,4.)
 	gust_open=window<3.1
-	var corner:float=route.bend(s+3.,branch[0])
-	var upcoming:float=route.bend(s+15.,branch[0])
-	var assisted:=automatic
-	if assisted:
-		throttle=1.
-		hop=absf(corner)>.36 and upcoming*corner>.07
-		use_boost=reserve>=1. and boost<=0. and absf(upcoming)<.51 and absf(corner)<.39 and time-firefly>2.75
-		if alternate and phase>branches[0]-144. and phase<branches[1]:
-			use_boost=phase>branches[1]-17. and boost<=0. and reserve>=1.
-		use_power=false
-	if out_time[0]>.0:
-		hop_was_down=hop
-		hop=false
-	if absent(0) or assisted:
-		boost_request=-1.
-		item_request=-1.
-	else:
-		# The last few frames of a spin or a hop should not swallow
-		# a press. Never buffer a held button past a pause or a tow.
-		var locked:=maxf(items.stagger[0],items.aurora[0])
-		if use_boost and reserve>=1. and locked>time:boost_request=time+.21
-		var can_refill:=power!=items.SUN or reserve<3. or use_boost
-		if use_power and can_refill and power>=0 and (locked>time or (power in [items.WEED,items.STONE] and air_height[0]>.03)):
-			item_request=time+.25
-		use_boost=use_boost or boost_request>=time
-		use_power=use_power or (item_request>=time and power>=0)
-	if use_boost:
-		items.spend(self,0)
-		if items.spent[0]==time:boost_request=-1.
-	if use_power:
-		items.activate(self,0)
-		if items.used[0]==time:item_request=-1.
-	if items.aurora[0]>time or items.stagger[0]>time:
-		hop_was_down=hop
-		hop=false
-	# Auto drive can slip the rear axle without jumping. Only a deliberate
-	# player tap or the physical ramp should lift the tires off the ground.
-	if not assisted and hop and not absent(0) and not hop_was_down and branch[0]!=2 and time-jump[0]>HOP_COOLDOWN and speed[0]>HOP_SPEED:
-		jump[0]=time
-		upspeed[0]=HOP_IMPULSE
-		_call("hop")
-	hop_was_down=hop
-	# Latch the turn on entry. Unwinding the stick or countersteering
-	# controls the arc without cashing out halfway through the corner.
-	if assisted or not hop or speed[0]<=7. or absent(0):slide_side=.0
-	elif slide_side==.0 and absf(steer)>.11:slide_side=signf(steer)
-	var active:=hop and speed[0]>7. and not absent(0) and (slide_side!=.0 or assisted)
-	drift=move_toward(drift,1. if active else 0.,H*(4.95 if active else 3.83))
-	items.earn(self,0,active,corner,throttle)
+	lead.input(throttle,steer,hop,use_boost,use_power,reverse)
+	_intent(lead)
+	if partner:_intent(partner)
 	var prevs:=meters.duplicate()
-	for i in DRIVERS:_drive(i,throttle,steer,assisted,reverse)
-	dynamics.resolve(self)
-	rank=1
 	for i in DRIVERS:
+		if partner and is_finite(finish_at[i]):continue
+		var seat:=player(i)
+		if seat:_drive(i,seat.pedal,seat.steer,seat.automatic,seat.reverse)
+		else:_drive(i,.0,.0,true)
+	dynamics.resolve(self)
+	for i in DRIVERS:
+		if partner and is_finite(finish_at[i]):continue
 		_edge(i)
-		if i and meters[i]>meters[0]:rank+=1
 		if out_time[i]<=.0:_cross(i,prevs[i]+NOSE,meters[i]+NOSE)
-	# Resolve all noses before assigning places. Within one tick a faster
-	# trailing kart can end up farther ahead but still cross the stripe later.
-	if completed>=LAPS:
-		finish_rank=1
-		for i in range(1,DRIVERS):
-			if finish_at[i]<finish_at[0]:finish_rank+=1
-			photo_gap=minf(photo_gap,absf(finish_at[i]-finish_at[0]))
-		rank=finish_rank
+	# Resolve every nose before either result. A racer can overtake just
+	# beyond the finish line within the same simulation tick.
+	_standings(lead)
+	if partner:_standings(partner)
 	items.collect(self,prevs)
 	var now:int=route.section(maxf(0.,meters[0]))
 	if now!=section:

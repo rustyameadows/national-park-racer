@@ -1,12 +1,14 @@
 # PARKBOUND · National Park Racer
 
-A single-player arcade racer with three-lap races and three free-roam Explore areas. Choose one of twelve animal drivers and race eleven computer-controlled rivals. The tour has twelve national parks and a bonus national monument. All courses, weather and drivers are available immediately. There is no network or split-screen mode.
+Race three laps through twelve national parks and a bonus national monument. Pick from twelve animal drivers. Race solo against eleven computer drivers or share a screen with a friend and ten computer drivers in the local web build. Explore and Guided visit are single-player experiences. All courses, weather and drivers are available immediately.
 
 ## Play in your browser
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
 
-The local racing playtest includes the new controller layout, higher camera, driver handling and catch-up items described here. The public site is still on the earlier release.
+The local browser playtest includes [**2P race**](web/README.md#two-players-on-one-screen), the new controller layout, higher camera, driver handling and catch-up items. The public site is still on the earlier release.
+
+To race together, choose a course and **2P race**. Press **A** (PlayStation **Cross**) on each controller in turn. The first driver gets the left side. Choose drivers with left or right, then press **+**, **Menu** or **Options** on either pad. One person can also choose **Use keyboard**.
 
 Use a current browser with WebGL 2 and hardware acceleration. The browser builds the drivers, karts and landscapes from the desktop game’s assets. **Full detail** is the default. Open **Trip settings** for higher resolution, an optional performance mode, weather, difficulty and **Save park** for offline play.
 

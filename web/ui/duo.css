@@ -1,0 +1,71 @@
+/* Half-screen player colors also identify the two pips on the shared map. */
+#duo svg{color:var(--gold)}
+#sheet[data-page=duo]{width:min(814px,94vw)}
+#sheet[data-page=duo] .title{padding-bottom:.42rem}
+.pairCourse{display:flex;align-items:center;gap:.5em;color:#ffdb91;font-size:1rem;margin:0 0 1.15rem}
+.pairCourse svg{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:2}
+.startGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.playerCard{--team:#ffbf48;position:relative;text-align:center;padding:15px;border-radius:17px;background:linear-gradient(160deg,#fff7df0d,#081c204a),#122e2e;box-shadow:inset 0 0 0 1px #fce5c231;isolation:isolate;overflow:hidden}
+.playerCard:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background:url(art/contours.svg) center/cover;mask-image:linear-gradient(black 45%,transparent 79%)}
+#seat1{--team:#82edd6}
+.playerCard.joined{box-shadow:inset 0 0 0 2px var(--team)}
+.seatTop,.seatTools,.duoLaunch,.seatTop strong{display:flex;align-items:center;justify-content:space-between}
+.seatTop>span{color:var(--ink);background:var(--team);padding:5px 11px;border-radius:5px;font:900 .94rem Race;text-transform:uppercase;letter-spacing:.05em}
+.seatTop strong{gap:.3rem;color:#b3c9c3;font:700 .87rem Camp;line-height:1.1}
+.joined .seatTop strong{color:var(--team)}
+.seatTop .padGlyph{font-size:1.3rem}
+.pickKart{position:relative;display:flex;justify-content:center;align-items:center}
+.pickKart img{display:block;width:88%;height:clamp(134px,27vh,247px);object-fit:contain;filter:drop-shadow(0 9px 7px #0b1917a0)}
+.pickKart button{position:absolute;left:-4px;z-index:1;aspect-ratio:1;min-height:41px;width:41px;border:1px solid #fffcde4a;background:#113334d9;border-radius:50%}
+.pickKart button:last-child{left:auto;right:-4px}
+.pickKart button svg{width:1.55rem;height:1.55rem}
+.playerName{font:900 clamp(1.68rem,2.7vw,2.18rem)/1 Race;letter-spacing:-.025em}
+.ability{margin-top:.37rem;font:550 .935rem/1.3 system-ui;color:#d3e4da}
+.seatTools{margin-top:1rem;gap:.6rem}
+.seatTools button{flex:1;font-size:.91rem;padding:.4em;border-radius:10px;background:#ffffff0c;box-shadow:inset 0 0 0 1px #e0ebdc44}
+.seatTools [aria-pressed]:before{content:"";width:.61em;height:.61em;box-shadow:0 0 0 1.8px #a5bdb8;border-radius:50%;margin-right:.16rem}
+.seatTools [aria-pressed=true]{color:var(--team)}
+.seatTools [aria-pressed=true]:before{background:var(--team);box-shadow:0 0 0 2px #153b38,0 0 0 3px var(--team)}
+.seatTools button:disabled{opacity:.42}
+@media(hover:hover){.pickKart button:hover,.seatTools button:enabled:hover{background:#315f59}}
+.duoLaunch{gap:18px;margin-top:1.28rem}
+#pairHelp{line-height:1.38}
+#pairHelp span{display:block;color:#c4d9cf;font:500 .94rem/1.4 system-ui;margin-top:.17em}
+#startPair{border-radius:13px;min-height:55px;font-size:1.13rem;flex-shrink:0}
+#startPair:disabled{box-shadow:none;background:#8caaa1}
+#stopPair{margin-top:1.2rem}
+body #play.racing.pairedRace #pause{top:calc(50% - min(25vw,44dvh));left:50%;transform:translate(-50%,-50%)}
+@media(max-width:1090px){.modes button,.modes .primary{padding:0 1.02em;min-width:0;gap:.4em}}
+@media(max-width:830px) and (orientation:landscape){.modes{gap:6px}.modes button,.modes .primary{padding:0 .77em;font-size:clamp(.77rem,1.9vw,.96rem)}}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ .modes{display:grid;grid-template-columns:1fr 1fr}
+ #stage:has(#launch[hidden]) .modes{grid-template-columns:1fr 1fr}
+ body #play.racing.pairedRace #pause{top:calc(50% - 28.125vw - 34px)}
+}
+@media(max-width:660px),(max-height:520px){
+ .startGrid{gap:9px}.playerCard{padding:10px}.seatTop>span{font-size:.78rem;padding:4px 7px}
+ .seatTop strong{font-size:.8rem}.seatTools button{font-size:.8rem;min-height:38px}
+ .seatTools{margin-top:.68rem}.ability{font-size:.8rem}.playerName{font-size:1.6rem}
+ .pickKart img{height:clamp(74px,23vh,140px)}
+ .pickKart button{width:34px;min-height:34px}.pickKart button svg{width:1.2rem}
+ .duoLaunch{gap:12px;margin-top:.83rem}#pairHelp,#pairHelp span{font-size:.86rem}
+ .pairCourse{margin-bottom:.65rem;font-size:.9rem}#startPair{font-size:1rem;min-height:45px}
+}
+@media(max-width:580px){
+ .seatTop,.seatTools,.duoLaunch{flex-direction:column;gap:7px}
+ .seatTools button,#startPair{width:100%}.seatTop strong{font-size:.73rem;min-height:24px}
+ .ability{min-height:2.6em}.pickKart img{width:100%;height:110px}
+ .pickKart button{top:82px;width:32px;min-height:32px}.playerName{margin-top:10px}
+ .pairCourse{font-size:.79rem}#pairHelp{text-align:center}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #sheet[data-page=duo]{max-height:97dvh}
+ #sheet[data-page=duo] .title{padding-block:.25rem}
+ #sheet[data-page=duo] #body{padding-bottom:10px}
+ .pairCourse{position:absolute;right:82px;top:18px;z-index:4;font-size:.73rem}
+ .playerCard{padding:8px}.seatTools{margin-top:5px}.ability{margin-top:2px}
+ .duoLaunch{margin-top:8px}.pickKart img{height:19vh}
+}
+@media(orientation:landscape) and (max-height:450px) and (max-width:680px){
+ .pairCourse{display:none}
+}

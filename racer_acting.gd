@@ -125,7 +125,8 @@ func watch(r:RefCounted,i:int)->void:
 	var turn:=signf(r.wheel[i])
 	var event:=-1
 	var direction:=.0
-	var sliding:bool=(r.drift>.47 if i==0 else r.skid[i]>.54) and r.speed[i]>9.
+	var seat:RefCounted=r.player(i)
+	var sliding:bool=(seat.drift>.47 if seat else r.skid[i]>.54) and r.speed[i]>9.
 	var airborne:bool=r.air_height[i]>.068
 	var new_slide:=_edge(DRIFT,sliding)
 	var new_air:=_edge(AIR,airborne)
@@ -154,6 +155,7 @@ func watch(r:RefCounted,i:int)->void:
 		var rank:=1
 		for time in r.finish_at:
 			if time<r.finish_at[i]:rank+=1
+		if seat and seat.finish_rank:rank=seat.finish_rank
 		cue(WIN if rank==1 else FINISH,t)
 		return
 	if fresh:return

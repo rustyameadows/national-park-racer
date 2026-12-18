@@ -1,7 +1,7 @@
 extends RefCounted
 ## The native look uses HDR glow. Capture bright practical lights and sky
 ## into a separate quarter-width texture on WebGL, without filtering the HUD.
-static func resolve(host:Node,source:SubViewport,lens:ShaderMaterial,explore:bool)->void:
+static func resolve(host:Node,source:SubViewport,lens:ShaderMaterial,explore:bool,side:=-1)->void:
 	var highlights:=SubViewport.new()
 	highlights.size=source.size/4
 	highlights.disable_3d=true
@@ -11,8 +11,9 @@ static func resolve(host:Node,source:SubViewport,lens:ShaderMaterial,explore:boo
 	# No stretch filter over the HUD. Reallocate both render targets when
 	# the browser changes the canvas drawing buffer (e.g. full screen).
 	var viewport:=host.get_viewport()
-	viewport.size_changed.connect(func():
-		source.size=Vector2i(viewport.get_visible_rect().size)
+	if side<0:
+		viewport.size_changed.connect(func():source.size=Vector2i(viewport.get_visible_rect().size))
+	source.size_changed.connect(func():
 		highlights.size=source.size/4
 	)
 	var bright:=TextureRect.new()
@@ -34,3 +35,6 @@ static func resolve(host:Node,source:SubViewport,lens:ShaderMaterial,explore:boo
 	lens.set_shader_parameter("exploring",explore)
 	finish.material=lens
 	host.add_child(finish)
+	if side>=0:
+		finish.anchor_left=.5*side
+		finish.anchor_right=.5*(side+1)

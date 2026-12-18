@@ -74,7 +74,7 @@ func _record_spray(r:RefCounted,field:Array[Node3D])->void:
 		var id:=latest*12+i
 		var car:=field[i]
 		var speed:float=r.speed[i]
-		if (not wet and not blizzard and r.wash[i]<.015) or not car.visible or speed<.65 or r.air_height[i]>.005 or car.contacts.size()<2:
+		if (r.partner and is_finite(r.finish_at[i])) or (not wet and not blizzard and r.wash[i]<.015) or not car.visible or speed<.65 or r.air_height[i]>.005 or car.contacts.size()<2:
 			axle[id]=Vector4.ZERO
 			continue
 		var a:Vector3=car.contacts[0]
@@ -145,6 +145,10 @@ func reset()->void:
 	last.fill(Vector3.INF)
 	multimesh.visible_instance_count=0
 
+func _nearby(r:RefCounted,field:Array[Node3D],p:Vector3,radius_sq:float)->bool:
+	if p.distance_squared_to(field[0].position)<radius_sq:return true
+	return r.partner!=null and p.distance_squared_to(field[r.partner.slot].position)<radius_sq
+
 func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
 	if not (wet or blizzard):
 		for v in r.wash:
@@ -154,7 +158,7 @@ func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
 	if wet or blizzard or spray_until>r.time:_record_spray(r,field)
 	for i in field.size():
 		var car:=field[i]
-		if not car.visible or r.air_height[i]>.005 or r.speed[i]<1. or car.position.distance_squared_to(field[0].position)>3200.:
+		if not car.visible or (r.partner and is_finite(r.finish_at[i])) or r.air_height[i]>.005 or r.speed[i]<1. or not _nearby(r,field,car.position,3200.):
 			last[i*2]=Vector3.INF
 			last[i*2+1]=Vector3.INF
 			continue
@@ -173,7 +177,7 @@ func tick(r:RefCounted,field:Array[Node3D],night:bool)->void:
 			if along.length_squared()<.013:continue
 			var strength:=.103+.49*rub
 			var width:=.322+.168*rub
-			if (wet or r.wash[i]>.0) and p.distance_squared_to(field[0].position)<625.:
+			if (wet or r.wash[i]>.0) and _nearby(r,field,p,625.):
 				_displace(p,along,width,r.time)
 			if r.water[i]>.14:
 				last[id]=p

@@ -18,6 +18,16 @@
 - Full detail is the default at 720p to 1080p. High resolution renders at 1080p to 1440p. Both use the desktop geometry and materials. Performance is an explicit 540p option with reduced effects. The browser does not select it based on core count or touch input.
 - From **Trip settings**, **Save park** keeps the selected park’s race, any Explore sectors and the common files on this device. Wait for the saved message before disconnecting. Storage can be evicted by the browser. Local storage holds preferences. The game has no player account, submission form or application analytics.
 
+## Two players on one screen
+
+1. Pick any park and **2P race**. Use **All races** for the full list. The race uses the same weather, format, rivals and starting row as the solo race. The two players start fifth and sixth, or twelfth and eleventh on the back row.
+2. Press the indicated join button on one controller, then the other. On a Switch or Xbox controller, use **A**. On PlayStation, use **Cross**. The first to join drives on the left in gold, the second on the right in mint. One player can choose **Use keyboard** on either side. Touch driving is for one player.
+3. Choose a different racer on each side with the stick or D-pad. Press **+**, **Menu** or **Options** to start. Each player can turn on **Auto gas** separately. Both use the usual driving controls. The right stick orbits just that player's kart. Click it to center the camera. D-pad up changes height and down toggles Auto Drive.
+4. Either player can pause. If a controller disconnects, press the join button again on the replacement controller, then resume. The other driver keeps their seat. Use **Leave park** to exit if both pads go away.
+5. Both players race all three laps. The first finisher moves out of traffic while the other continues. Compare overall places, times, best laps and the gap between you. Press the join button again for a rematch.
+
+Both cameras see the same 12 karts and the same pickups. Two Godot viewports share one world, simulation and soundtrack. Each camera has its own steering input, orbit, HUD, lights and view-facing effects. Device assignments stay in memory for the race and rematches, including when the two controllers have the same name. The browser remembers the selected drivers on this device. There is no online matchmaking. Explore, Guided visit and Model Studio keep their single-player controls.
+
 ## Controllers
 
 Connect a USB data cable or pair a supported controller in the device’s Bluetooth settings. With the game tab focused, press and release a face button. The page uses the browser’s Gamepad API. It has no Bluetooth scanner or device permission dialog. Some browsers identify a wireless receiver by its emulated controller. Nintendo [supports Switch 2 Pro on Switch 2](https://en-americas-support.nintendo.com/app/answers/detail/a_id/68224/). A separate adapter or the local Linux Hub can supply a compatible gamepad.
@@ -78,6 +88,9 @@ node controller-recovery.cjs
 node controls.cjs race drive
 node airtime.cjs
 node racing.cjs nintendo hub standard
+L=pair-hub node split.cjs full joshua-tree
+L=pair-twins node split.cjs boosts olympic same
+L=pair-driving node split.cjs driving bryce-canyon
 node momentum.cjs driving boosts full
 node drift.cjs
 node mystery.cjs back front

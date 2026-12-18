@@ -45,6 +45,8 @@ class Layer:
 		used += 1
 
 var course: Node3D
+# -1 keeps the default camera for solo races and visual studies.
+var view_slot:=-1
 var tread: RefCounted
 var eye := Vector3.ZERO
 var view := Basis.IDENTITY
@@ -178,15 +180,17 @@ func pose(t: float, field: Array[Node3D], camera: Camera3D) -> void:
 	tread=course.route_props.tread
 	priorities.fill(.0)
 	for l in layers: l.used=0
+	var hero:=maxi(0,view_slot)
 	for i in field.size():
+		if view_slot>=0 and is_finite(course.race.finish_at[i]):continue
 		var car := field[i]
 		if not car.visible: continue
 		var dist := eye.distance_to(car.position)
 		if dist>104.: continue
 		var depth := (eye-car.position).dot(view.z)
-		var level := 1. if not i else .67*smoothstep(1.64,4.58,depth)*(1.-smoothstep(59.,104.,dist))
+		var level := 1. if i==hero else .67*smoothstep(1.64,4.58,depth)*(1.-smoothstep(59.,104.,dist))
 		if level<.02: continue
-		var detail := i==0 or dist<24.
+		var detail := i==hero or dist<24.
 		var age: float = t-kit.used[i]
 		var until: float = kit.canopy[i]-t
 		var broken: float = t-kit.blocked[i]

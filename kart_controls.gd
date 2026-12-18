@@ -17,6 +17,11 @@ const BOOST_L:=1024
 
 # Keep separate press edges so either trigger can fire while the other is held.
 const BOOST_INPUTS:=FAST|BOOST_L|BOOST_R
+# Solo play follows the most recent input. For local races, lock a pad
+# (or the keyboard) to one view until the player explicitly rejoins.
+const ANY:=-2
+const KEYBOARD:=-1
+var binding:=ANY
 var pad:=-1
 var using_pad:=false
 var left:=Vector2.ZERO
@@ -75,7 +80,20 @@ func _device(id:int)->void:
 	_last=0
 	_pressed=0
 
+func bind_device(device:int)->void:
+	binding=device
+	_device(device)
+	using_pad=device>=0
+	release()
+
+func accepts(device:int)->bool:
+	return binding==ANY or binding==device
+
 func observe(e:InputEvent)->int:
+	if binding!=ANY:
+		if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+			if not accepts(e.device):return -1
+		elif binding!=KEYBOARD:return -1
 	if e is InputEventJoypadMotion and absf(e.axis_value)>.26:
 		_device(e.device)
 		using_pad=true
@@ -151,7 +169,8 @@ func queue(action:int)->void:
 
 func sample(dt:float)->void:
 	var devices:=Input.get_connected_joypads()
-	if not devices.has(pad):_device(devices[0] if not devices.is_empty() else -1)
+	if binding!=ANY:_device(binding if devices.has(binding) else -1)
+	elif not devices.has(pad):_device(devices[0] if not devices.is_empty() else -1)
 	var buttons:=0
 	if pad>=0:
 		for b in [JOY_BUTTON_A,JOY_BUTTON_B,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:
@@ -167,6 +186,10 @@ func sample(dt:float)->void:
 	if Input.is_key_pressed(KEY_SPACE):keys|=SLIDE
 	if Input.is_key_pressed(KEY_E):keys|=ACTION
 	if Input.is_key_pressed(KEY_X):keys|=REAR
+	if binding>=0:
+		movement=Vector2.ZERO
+		arrows=Vector2.ZERO
+		keys=0
 	var triggers:=Vector2.ZERO
 	# Unmapped joysticks can expose the right stick as axes 4/5. Never
 	# interpret unknown axes as triggers. Face buttons remain available.

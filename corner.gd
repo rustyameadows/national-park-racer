@@ -13,20 +13,22 @@ var visit:Node
 var driver:=0
 var difficulty:=1
 var rear_grid:=false
-var auto_gas:=false
+const Chase:=preload("chase.gd")
+const Split:=preload("split_view.gd")
+var chase:=Chase.new()
+var split:Split
+var auto_gas:bool:
+	get:return chase.auto_gas
+	set(value):chase.auto_gas=value
 var encore:=.0
-var grip_pulse:=.0
-var impact_pulse:=.0
 const Controls=preload("kart_controls.gd")
-var controls:=Controls.new()
+var controls:=chase.controls
 var pad:int:
 	get:return controls.pad
-var orbit:=preload("explore/lookout.gd").new()
-var orbit_blend:=.0
+var orbit:=chase.orbit
 var mouse_look:=false
 var mouse_at:=Vector2.ZERO
 var haptics:=true
-var last_trigger:=-1.
 var rescue_fx:=preload("rescue_fx.gd").new()
 var weather:=0
 var bryce:=false
@@ -36,7 +38,7 @@ var canyon:Node3D
 var pickups:=preload("pickups.gd").new()
 var route:RefCounted=preload("route.gd").new()
 var race:=preload("race.gd").new(route)
-var camera:=Camera3D.new()
+var camera:=chase.camera
 var world:Node3D
 var wind:Node3D
 var field:Array[Node3D]=[]
@@ -47,16 +49,11 @@ var route_props:Node3D
 var powers:Node3D
 var ruts:=preload("ruts.gd").new()
 var gear:Array[RefCounted]=[]
-var cam_lane:=.0
-var cam_dir:=Vector3.ZERO
-var cam_tilt:=.0
-var cam_dive:=.0
 var cam_close:=false
-var cam_low:=false
+var cam_low:bool:
+	get:return chase.cam_low
+	set(value):chase.cam_low=value
 var attention:=.0
-var crowd:=.0
-var boom:=.0
-var lowpass:=.0
 var chaser:=true
 var bodies:=PackedVector4Array()
 var directions:=PackedVector4Array()
@@ -69,11 +66,13 @@ var map_open:=false
 var hud_before_map:=true
 var closing:=false
 var carry:=0.
-var surge:=0.
+var surge:float:
+	get:return chase.surge
+	set(value):chase.surge=value
 var once:=false
 var silent:=false
 var touring:=true
-var lens:=ShaderMaterial.new()
+var lens:=chase.lens
 
 var night:=false
 var head:=SpotLight3D.new()
@@ -107,7 +106,7 @@ func _ready()->void:
 	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
 	race.set_boosts(get_tree().get_meta("boosts",not "driving" in args))
 	race.alternate="alt" in args or night
-	add_child(camera)
+	_prepare_view(args)
 	camera.near=.23
 	camera.far=66500.
 	# The visitor follows the original trail in metres, independent of the race.
@@ -125,25 +124,32 @@ func _ready()->void:
 		print("PARKBOUND Explore ",code," • ",trail.length," m")
 		return
 	_build()
-	var finish:=ColorRect.new()
-	finish.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lens.shader=preload("speed.gdshader")
-	finish.material=lens
-	add_child(finish)
+	if not split:
+		var finish:=ColorRect.new()
+		finish.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		finish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lens.shader=preload("speed.gdshader")
+		finish.material=lens
+		add_child(finish)
+	if split:
+		hud.free()
+		hud=preload("split_hud.gd").new()
 	add_child(hud)
 	hud.build(self)
 	hud.visible=not "clean" in args
 	add_child(music)
-	waiting=not (capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
+	waiting=not (split or capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
 	rear_grid=get_tree().get_meta("rear_grid","rear-grid" in args)
 	auto_gas=get_tree().get_meta("auto_gas","auto-gas" in args)
 	if rear_grid:race.back_row()
-	race.automatic=get_tree().get_meta("autodrive",not waiting)
+	if split:
+		split.reset(race)
+		split.build(self)
+	race.automatic=get_tree().get_meta("autodrive",not waiting and not split)
 	silent=AudioServer.is_bus_mute(0)
 	controls.using_pad=not Input.get_connected_joypads().is_empty()
-	controls.release()
-	controls.arm_grid()
+	_release_controls()
+	_arm_grid()
 	_reset_carriers()
 	_move()
 	print("PARKBOUND Relay • ",snapped(route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
@@ -154,6 +160,21 @@ func _ready()->void:
 	else:
 		get_tree().auto_accept_quit=false
 		if not waiting:music.build()
+
+func _prepare_view(args:PackedStringArray)->void:
+	var tree:=get_tree()
+	var who:=int(tree.get_meta("split_driver",-1))
+	if "duo" in args and args.find("duo")+1<args.size():who=int(args[args.find("duo")+1])
+	if tree.get_meta("explore",false) or "explore" in args:who=-1
+	if who>=0 and who<race.DRIVERS and who!=driver:
+		var first:=int(tree.get_meta("pad_left",0))
+		var second:=int(tree.get_meta("pad_right",1))
+		if first!=second:
+			split=Split.new()
+			split.configure(self,who,first,second)
+			for side in 2:split.display(self,side)
+			return
+	add_child(camera)
 
 func _film(args:PackedStringArray)->void:
 	var folder:=ProjectSettings.globalize_path("user://chase/" if "chase" in args else "user://frames/")
@@ -218,65 +239,34 @@ func _film(args:PackedStringArray)->void:
 	get_tree().call_deferred("quit")
 
 func _step()->void:
-	controls.sample(race.H)
-	if not controls.look.is_zero_approx():
-		orbit.input(controls.look.x*race.H,controls.look.y*race.H*.82,.0)
-		touring=false
-	if controls.rear:touring=false
-	orbit.follow(race.H,.0,absf(race.speed[0]))
-	# Blend into the orbit once. Passing behind the driver again should
-	# never pull out to the wide starting-grid or chase view mid-turn.
-	var keep_orbit:=orbit.manual or (orbit.recentering and absf(orbit.yaw)>1.25)
-	orbit_blend=move_toward(orbit_blend,1. if keep_orbit else .0,race.H*3.25)
-	var hop:=controls.take(Controls.SLIDE) or controls.drift
-	var reverse:=controls.reversing(race.H,race.speed[0])
-	var pedal:=1. if auto_gas and controls.drive==.0 else controls.drive
-	race.advance(pedal,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
-	surge=move_toward(surge,_surge_target(),.085 if race.boost>.0 or race.items.kick_until[0]>race.time else .045)
+	chase.sample(race,race.lead)
+	if not controls.look.is_zero_approx() or controls.rear:touring=false
+	if split:split.other.sample(race,race.partner)
+	var p:=race.lead
+	race.advance(p.pedal,p.steer,p.hop,p.burst,p.action,p.reverse)
+	chase.accelerate(race)
+	if split:split.other.accelerate(race)
 	_motion_tick()
 	if not capturing:
 		for id in race.events:music.cue(id)
-		if pad>=0 and not race.automatic and haptics:_haptic_tick()
-
-func _surge_target()->float:
-	var kit:=race.items
-	if race.boost>.0:return 1.
-	if kit.kick_until[0]>race.time:return .30+.14*kit.kick_level[0]
-	if maxf(kit.firefly[0],maxf(kit.wake_until[0],kit.aurora[0]))>race.time:return .53
-	return .0
+		if split:
+			for id in race.partner.cues:
+				if not race.events.has(id):music.cue(id)
+		if haptics:
+			chase.rumble(race,gear)
+			if split:split.other.rumble(race,gear)
 
 func _silence_pad()->void:
-	grip_pulse=.0
-	impact_pulse=.0
-	last_trigger=-1.
-	if pad>=0:Input.stop_joy_vibration(pad)
+	chase.silence()
+	if split:split.other.silence()
 
-func _haptic_tick()->void:
-	grip_pulse*=.80
-	impact_pulse*=.82
-	for cue in race.events:
-		match cue:
-			"boost","clean_pass":grip_pulse=.42
-			"drop","splash","land","bump","tag":impact_pulse=maxf(.35,race.shock*.88)
-			"gravel","powder","ford":impact_pulse=.22
-			"charge1","charge2","charge3":grip_pulse=maxf(grip_pulse,.21)
-			"drift1","drift2","drift3":grip_pulse=.10+.075*race.items.drift_level[0]
-			"drift_exit":grip_pulse=.22+.085*race.items.kick_level[0]
-	if race.completed>=race.LAPS:
-		_silence_pad()
-		return
-	if race.time-last_trigger<.048:return
-	var contact:float=smoothstep(2.,18.,race.speed[0])*(1.-gear[0].air)
-	var patter:=.5+.5*sin(race.time*43.)
-	var weak:=grip_pulse+contact*(.13*race.skid[0]+.12*race.loose[0]*patter+.18*race.water[0])
-	var strong:=impact_pulse+contact*(.1*race.bank_depth[0]+.04*race.brake[0])
-	if weak+strong>.074:
-		Input.start_joy_vibration(pad,minf(weak,.72),minf(strong,.85),.064)
-		last_trigger=race.time
+func _hold_audio(on:bool)->void:
+	music.hold(on)
+	if split:split.motor.hold(on)
 
 func _process(delta:float)->void:
 	if closing or capturing or waiting or paused or map_open:return
-	if race.completed>=race.LAPS:
+	if race.finished():
 		# The standings freeze on the stripe. Finish the acting on a
 		# separate clock without advancing laps, items, smoke or collisions.
 		if encore<3.7:
@@ -286,20 +276,23 @@ func _process(delta:float)->void:
 				if not performer.visible or not is_finite(race.finish_at[i]):continue
 				var chassis:=gear[i]
 				performer.ride(race.time+encore,chassis.odo,race.wheel[i],chassis.spring.x,chassis.spring.y,chassis.spring.z,.0,.0,.0,.0,chassis.grime,chassis.stroke,chassis.spins)
-			_finish_photo(encore)
+			if split:
+				split.pose(self)
+				hud.queue_redraw()
+			else:_finish_photo(encore)
 		return
 	carry+=minf(delta,.12)
-	while carry>=race.H and race.completed<race.LAPS:
+	while carry>=race.H and not race.finished():
 		_step()
 		carry-=race.H
 	_move()
-	music.surface(race)
-	if race.completed>=race.LAPS:
-		music.drive(race.time,0.,0.,0.)
-		if once:
-			print("PARKBOUND finish ",code," ",race.laps," pickups ",race.items.pickups," effects ",race.items.effects," boosts ",race.items.boosts," tags ",race.items.total_tags," blocks ",race.items.total_blocks," wakes ",race.items.total_wakes)
-			_finish()
-	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0],race.gears[0].gear)
+	music.follow(race,0,gear[0].air,chase.surge)
+	if split:
+		var right:=split.other
+		split.motor.follow(race,right.slot,gear[right.slot].air,right.surge)
+	if race.finished() and once:
+		print("PARKBOUND finish ",code," ",race.laps," pickups ",race.items.pickups," effects ",race.items.effects," boosts ",race.items.boosts," tags ",race.items.total_tags," blocks ",race.items.total_blocks," wakes ",race.items.total_wakes)
+		_finish()
 
 # Freeze the official result and cut to a portrait beside the time card.
 # The camera sits toward the road center to avoid railings and spectators.
@@ -333,6 +326,7 @@ func _finish()->void:
 	closing=true
 	_silence_pad()
 	music.stop()
+	if split:split.motor.stop()
 	var deadline:=Time.get_ticks_msec()+130
 	while Time.get_ticks_msec()<deadline:
 		await get_tree().process_frame
@@ -352,15 +346,15 @@ func _begin(auto:bool)->void:
 	race.set_boosts(charged)
 	race.difficulty=difficulty
 	race.pilots.driver=driver
-	_silence_pad()
+	if split:split.reset(race)
 	_release_controls()
-	controls.arm_grid()
+	_arm_grid()
 	_time_of_day()
 	race.automatic=auto
 	race.alternate=night
 	_reset_carriers()
 	music.build()
-	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=false
+	_hold_audio(false)
 	_move()
 
 func _select_park()->void:
@@ -376,46 +370,83 @@ func _select_park()->void:
 	get_tree().set_meta("difficulty",difficulty)
 	get_tree().set_meta("selecting",true)
 	music.stop()
+	if split:split.motor.stop()
 	get_tree().change_scene_to_file("res://menu.tscn")
+
+func _arm_grid()->void:
+	controls.arm_grid()
+	if split:split.other.controls.arm_grid()
 
 func _release_controls()->void:
 	if race:
-		race.boost_request=-1.
-		race.item_request=-1.
+		race.lead.release()
+		if race.partner:race.partner.release()
+	if split:split.other.controls.release()
 	controls.release()
 	mouse_look=false
 	_silence_pad()
 
-func _center_camera()->void:
-	controls.reset_look()
+func _center_camera(view:Chase=chase)->void:
+	view.controls.reset_look()
 	mouse_look=false
-	orbit.reset(.0,true,false)
+	view.orbit.reset(.0,true,false)
 
 func _toggle_map()->void:
-	if waiting or paused or race.completed>=race.LAPS:return
+	if waiting or paused or race.finished():return
 	_release_controls()
 	map_open=not map_open
 	if map_open:
 		hud_before_map=hud.visible
 		hud.visible=true
 	else:hud.visible=hud_before_map
-	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=map_open
+	_hold_audio(map_open)
 	hud.queue_redraw()
 
 func _pause()->void:
-	if waiting or race.completed>=race.LAPS:return
+	if waiting or race.finished():return
 	if map_open:_toggle_map()
 	_release_controls()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.parkMenu()",true)
 		return
 	paused=not paused
-	for voice:AudioStreamPlayer in music.players.values():voice.stream_paused=paused
+	_hold_audio(paused)
+
+func _split_input(event:InputEvent)->void:
+	var view:=chase if controls.accepts(event.device) else split.other
+	var button:=view.controls.observe(event)
+	if not event is InputEventJoypadButton or not event.pressed or button<0:return
+	if map_open:
+		if button in [JOY_BUTTON_BACK,JOY_BUTTON_B]:_toggle_map()
+		elif button==JOY_BUTTON_START:_pause()
+		return
+	if race.finished():
+		if encore<.8:return
+		if button in [JOY_BUTTON_A,JOY_BUTTON_START]:_begin(false)
+		elif button==JOY_BUTTON_B:_select_park()
+		return
+	if button==JOY_BUTTON_START:
+		_pause()
+		return
+	if paused or race.player(view.slot).finish_rank:return
+	match button:
+		JOY_BUTTON_BACK:_toggle_map()
+		JOY_BUTTON_RIGHT_STICK:_center_camera(view)
+		JOY_BUTTON_DPAD_UP:view.cam_low=not view.cam_low
+		JOY_BUTTON_DPAD_DOWN:
+			var seat:=race.player(view.slot)
+			seat.automatic=not seat.automatic
+		JOY_BUTTON_Y:view.controls.queue(Controls.FAST)
+		JOY_BUTTON_LEFT_SHOULDER:view.controls.queue(Controls.ACTION)
+		JOY_BUTTON_RIGHT_SHOULDER:view.controls.queue(Controls.SLIDE)
 
 func _unhandled_input(event:InputEvent)->void:
 	if capturing or closing:return
+	if split and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		_split_input(event)
+		return
 	var button:=controls.observe(event)
-	var finished:=race.completed>=race.LAPS
+	var finished:=race.finished()
 	if map_open:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:_toggle_map()
 		if event is InputEventJoypadButton and event.pressed:
@@ -423,6 +454,7 @@ func _unhandled_input(event:InputEvent)->void:
 			elif button==JOY_BUTTON_START:_pause()
 		return
 	if event is InputEventMouse and not waiting and not paused and not finished:
+		var view:=split.other if split and split.other.controls.binding==Controls.KEYBOARD else chase
 		if event is InputEventMouseButton:
 			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and hud.hit_map(event.position):
 				_toggle_map()
@@ -430,11 +462,11 @@ func _unhandled_input(event:InputEvent)->void:
 			if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 				mouse_look=event.pressed
 				mouse_at=event.position
-			if event.pressed and event.button_index==MOUSE_BUTTON_MIDDLE:_center_camera()
+			if event.pressed and event.button_index==MOUSE_BUTTON_MIDDLE:_center_camera(view)
 		elif event is InputEventMouseMotion and mouse_look:
 			var delta:Vector2=(event.position-mouse_at)*.0033*1280./maxf(1.,get_viewport().get_visible_rect().size.x)
 			mouse_at=event.position
-			orbit.input(delta.x,-delta.y,.0)
+			view.orbit.input(delta.x,-delta.y,.0)
 			touring=false
 		return
 	if not event is InputEventJoypadButton or not event.pressed:return
@@ -468,16 +500,19 @@ func _unhandled_key_input(event:InputEvent)->void:
 		if event.keycode in [KEY_M,KEY_ESCAPE,KEY_B]:_toggle_map()
 		elif event.keycode==KEY_P:_pause()
 		return
+	var view:=split.other if split and split.other.controls.binding==Controls.KEYBOARD else chase
+	var seat:=race.player(view.slot)
+	if split and view.controls.binding!=Controls.KEYBOARD and event.keycode in [KEY_E,KEY_SPACE,KEY_SHIFT,KEY_W]:return
 	match event.keycode:
 		KEY_ESCAPE:
-			if waiting or race.completed>=race.LAPS:_select_park()
+			if waiting or race.finished():_select_park()
 			else:_pause()
 		KEY_B:
-			if waiting or paused or race.completed>=3:
+			if waiting or paused or race.finished():
 				_select_park()
 				return
 		KEY_I:
-			if race.items.boosts_enabled and (waiting or paused or race.completed>=3):
+			if race.items.boosts_enabled and (waiting or paused or race.finished()):
 				race.items.enabled=not race.items.enabled
 				if paused:race.items.clear_board(race.time)
 		KEY_F:
@@ -494,29 +529,29 @@ func _unhandled_key_input(event:InputEvent)->void:
 		KEY_H:hud.visible=not hud.visible
 		KEY_C:touring=not touring
 		KEY_T:
-			auto_gas=not auto_gas
-			if OS.has_feature("web"):JavaScriptBridge.eval("window.parkAutoGas("+str(auto_gas)+")",true)
-			get_tree().set_meta("auto_gas",auto_gas)
-		KEY_Z:cam_low=not cam_low
+			view.auto_gas=not view.auto_gas
+			if OS.has_feature("web"):JavaScriptBridge.eval("window.parkAutoGas("+str(view.auto_gas)+","+str(view!=chase)+")",true)
+			if view==chase:get_tree().set_meta("auto_gas",auto_gas)
+		KEY_Z:view.cam_low=not view.cam_low
 		KEY_M:_toggle_map()
 		KEY_K:
 			silent=not silent
 			AudioServer.set_bus_mute(0,silent)
 		KEY_G:
-			if waiting or race.completed>=3:_begin(true)
+			if waiting or race.finished():_begin(true)
 			else:
-				race.automatic=not race.automatic
+				seat.automatic=not seat.automatic
 				_silence_pad()
-		KEY_R:_center_camera()
-		KEY_F2:_begin(race.automatic)
+		KEY_R:_center_camera(view)
+		KEY_F2:_begin(false if split else race.automatic)
 		KEY_E:
-			if not paused:controls.queue(Controls.ACTION)
+			if not paused:view.controls.queue(Controls.ACTION)
 		KEY_SHIFT:
-			if not paused:controls.queue(Controls.FAST)
+			if not paused:view.controls.queue(Controls.FAST)
 		KEY_SPACE:
-			if not paused:controls.queue(Controls.SLIDE)
+			if not paused:view.controls.queue(Controls.SLIDE)
 		KEY_ENTER,KEY_W:
-			if waiting or race.completed>=3:_begin(false)
+			if waiting or race.finished():_begin(false)
 		KEY_P:_pause()
 	if not closing and (paused or waiting or event.keycode in [KEY_I,KEY_F,KEY_N]):_move()
 
@@ -640,7 +675,8 @@ func _build() -> void:
 	for i in race.DRIVERS:
 		var car := preload("maple.gd").new()
 		world.add_child(car)
-		car.build(crafted,(i+driver)%12)
+		var who:=(i+driver)%12
+		car.build(crafted,who,split!=null and split.character==who)
 		field.append(car)
 		for paint:ShaderMaterial in car._mats:basin.add(paint,true)
 		for fabric:ShaderMaterial in car._ribbons:basin.add(fabric,true)
@@ -723,6 +759,7 @@ func _time_of_day()->void:
 	if not night:
 		fill.light_energy*=.70
 		e.ambient_light_energy*=.91
+	if split:split.relight(self)
 	race.damp=wet
 	race.frost=snow
 	race.grit=1. if state in ["Sand gusts","Cinder gusts","Gypsum drift"] else .0
@@ -730,8 +767,7 @@ func _time_of_day()->void:
 
 
 func _reset_carriers()->void:
-	orbit.reset(.0,true)
-	orbit_blend=.0
+	chase.reset(race)
 	dust.reset()
 	rescue_fx.reset()
 	ruts.reset()
@@ -742,28 +778,11 @@ func _reset_carriers()->void:
 	bodies.resize(race.DRIVERS)
 	directions.resize(race.DRIVERS)
 	for i in race.DRIVERS:gear.append(preload("suspension.gd").new())
-	cam_lane=race.lane[0]
-	cam_dir=-route.frame(race.meters[0]).z
-	cam_tilt=.0
-	cam_dive=.0
-	crowd=.0
-	boom=.0
 	_motion_tick()
 
 func _motion_tick()->void:
 	var d:=race.meters[0]
 	var path:=race.branch[0]
-	var tangent:Vector3=-route.facing(d+3.,path).z
-	var aim:Vector3=(-route.facing(d+.64,path).z).lerp(tangent,.63)
-	# Look a little farther into the next corner as the kart gathers speed.
-	var preview:=smoothstep(7.,44.,race.speed[0])
-	if preview>.0:aim=aim.lerp(-route.facing(d+6.+4.2*preview,path).z,.22*preview).normalized()
-	cam_dir=cam_dir.lerp(aim,.234).normalized()
-	cam_tilt=lerpf(cam_tilt,race.corner_g[0],.071)
-	cam_dive=lerpf(cam_dive,race.long_g[0],.085)
-	cam_lane=lerpf(cam_lane,race.lane[0],.16)
-	lowpass=move_toward(lowpass,1. if cam_low else .0,.045)
-	var pressure:=.0
 	for i in race.DRIVERS:
 		var car:=field[i]
 		var rig:=gear[i]
@@ -771,109 +790,30 @@ func _motion_tick()->void:
 		# passes, including when one kart is a little behind the other.
 		var gap:float=fposmod(race.meters[i]-d+route.length*.5,route.length)-route.length*.5
 		car.visible=absf(gap)<155. or path!=race.branch[i] and absf(gap)<260.
+		if split:
+			if is_finite(race.finish_at[i]):car.visible=race.player(i)!=null
+			elif not car.visible:car.visible=split.near(race,i)
 		if not car.visible:
 			rig.at_rest=true
 			continue
 		car.acting.watch(race,i)
 		rig.update(car,i,route,race,route_props.tread)
-		if race.absent(i):
+		if race.out_time[i]!=.0:
 			rescue_fx.pose(race,car,rig,i)
 			continue
-		if not i:continue
-		var rel:=car.position-field[0].position
-		var behind:=-cam_dir.dot(rel)
-		var across:=absf(rel.dot(cam_dir.cross(Vector3.UP)))
-		# Lift and shorten the boom where an opponent could hide the player.
-		var zone:=smoothstep(.48,2.24,behind)*(1.-smoothstep(3.8,6.1,behind))
-		pressure=maxf(pressure,zone*(1.-smoothstep(.46,2.08,across)))
-	# A critically damped camera stays on the same side of a close pass.
-	boom+=(pressure-crowd)*.071-boom*.45
-	crowd=clampf(crowd+boom,0.,1.)
+	chase.track(race,field)
+	if split:split.other.track(race,field)
 	rescue_fx.tick(race.time)
 	dust.tick(race.time,field)
 	ruts.tick(race,field,night)
-
-func _race_look(eye:Vector3,target:Vector3,forward:Vector3)->Vector3:
-	# Rotate the chase boom about the kart, never the route or the racer.
-	var rear:=controls.rear
-	var angle:=PI if rear else orbit.yaw
-	var tilt:=.0 if rear else orbit.pitch-orbit.neutral
-	var weight:=1. if rear else smoothstep(.0,1.,orbit_blend)
-	if weight<.00001:return target
-	var pivot:=target.lerp(eye+Vector3.UP*(1.18+race.hop_height[0]*.45),weight)
-	var offset:=camera.position-target
-	var road:=Vector3(forward.x,.0,forward.z).normalized()
-	# The normal chase camera anticipates a bend. A manual orbit follows
-	# the actual kart, including the direction it points during a slide.
-	var axis:Vector3=gear[0].forward.slide(Vector3.UP).normalized()
-	if race.items.stagger[0]>race.time:axis=road
-	var radius:=lerpf(offset.length(),5.54-.96*lowpass,weight)
-	var bearing:=offset.slide(Vector3.UP).normalized().slerp(-axis,weight).rotated(Vector3.UP,-angle)
-	var base:=lerpf(atan2(offset.y,offset.slide(Vector3.UP).length()),.365-.18*lowpass,weight)
-	var incline:=clampf(base-tilt,-.085,1.28)
-	var position_3d:=pivot+(bearing*cos(incline)+Vector3.UP*sin(incline))*radius
-	# Shorten the sideways arm before it enters a fence on the inside
-	# of a corner. Let the driver see over the rail at the road edge.
-	var outside:=absf(race.lane[0]+(position_3d-eye).dot(road.cross(Vector3.UP)))
-	var clearance:=smoothstep(3.9,6.3,outside)*weight
-	position_3d=position_3d.lerp(pivot+(position_3d-pivot)*.85,clearance)
-	position_3d.y=maxf(position_3d.y,eye.y+1.04+clearance*1.34)
-	camera.position=position_3d
-	camera.fov=lerpf(camera.fov,57.,weight)
-	return pivot
 
 func _move()->void:
 	var d:=race.meters[0]
 	var t:=race.time
 	var path:=race.branch[0]
-	var bend:float=route.bend(d+2.,path)
-	var opening:=1.-smoothstep(.03,3.65,t)
-	var aim:=cam_dir
-	var right:=aim.cross(Vector3.UP).normalized()
-	var up:=Vector3.UP
-	var flight:=.0
-	if path==2:
-		var g:float=route.sample(d,2,4)
-		flight=smoothstep(907.,925.,g)*(1.-smoothstep(967.,983.,g))
 	var eye:Vector3=route.track(d,path,race.lane[0])
-	var driftback:=clampf(cam_lane-race.lane[0],-.61,.61)
-	var load:Vector3=gear[0].spring
-	var kick:=race.shock*sin(64.*t)
-	var tight:=smoothstep(.49,.93,absf(bend))
-	# The high chase view sees over heads, including on straights and in
-	# the valleys. Keep a lower cinematic view on Z / D-pad up.
-	var high:=1.-lowpass
-	var speed_view:=smoothstep(12.,49.,race.speed[0])
-	var radius:=lerpf(5.08,6.12+.16*speed_view,high)-.44*crowd+.66*flight+1.87*opening+.22*surge
-	var height:=lerpf(1.78,3.53+.16*speed_view,high)+.64*crowd+.71*opening+.34*tight+.32*flight+.045*cam_dive+.021*kick
-	var trail:=-aim
-	trail.y*=lerpf(.87,.73,high)*(1.-.8*flight)
-	var wall:=eye+trail.normalized()*radius+right*(driftback-.37*cam_tilt+.37*opening+.033*kick)
-	var earlier:Vector3=route.track(d-radius,path,cam_lane)
-	var around:=eye+(earlier-eye).normalized()*radius
-	camera.position=wall.lerp(around,.36*tight*(1.-flight))+up*height
-	camera.fov=49.85+1.12*high+3.1*crowd+2.85*tight+3.5*surge+2.46*opening+1.35*lowpass+2.1*flight
-	var target:=eye+up*(lerpf(1.46,2.16,high)+.16*tight-.32*flight+lerpf(-.16,.21,high)*crowd-load.x*.26+.31*race.hop_height[0])
-	target+=aim*(.44*tight+.35*speed_view*high)+right*(.32*bend+.15*driftback)
-	# Keep the horizon visible while the camera pulls back towards the road.
-	# Smooth the speed cue so tapping either pedal cannot flick the lens.
-	var tow:=race.out_time[0]
-	if tow>.0:
-		var home:Vector3=route.track(d,0,.0)
-		var swing:=smoothstep(.0,.37,race.TOW_TIME-tow)
-		var center:=1.-smoothstep(.0,.64,tow)
-		var side:=signf(race.lane[0])
-		var overlook:=home+trail*6.8+up*5.5+right*side*3.3
-		camera.position=camera.position.lerp(overlook,swing).lerp(home+trail*radius+up*height,center)
-		target=target.lerp(eye+right*side*1.27-up*.87,swing).lerp(home+up*lerpf(1.46,2.16,high),center)
-	if tow<.0:
-		var drop:=1.-smoothstep(.0,.37,tow+race.REJOIN)
-		target.y+=drop*.12
-		camera.position.y+=drop*.12
-	camera.fov+=3.8*smoothstep(12.,49.,race.speed[0])-.81*cam_dive
-	if is_zero_approx(tow) and not capturing:target=_race_look(eye,target,aim)
-	camera.look_at(target,up)
-	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
+	var up:=Vector3.UP
+	chase.render(race,gear,capturing,head,amber)
 	var count:=0
 	for i in race.DRIVERS:
 		var car:=field[i]
@@ -888,11 +828,7 @@ func _move()->void:
 	route_props._cork.set_shader_parameter("tangents",directions)
 	route_props._cork.set_shader_parameter("shadow_count",count)
 	ruts.pose(t)
-	head.position=eye+up*1.27+aim*.86
-	head.look_at(eye+aim*10.-up*1.35)
-	amber.position=eye+up*4.-aim*3.55+right*1.65
-	amber.look_at(eye+up*.58)
-	if race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
+	if not split and race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
 		_scenic(d)
 	if cam_close:
 		var r:Basis=route.facing(d,path)
@@ -907,8 +843,8 @@ func _move()->void:
 	route_props._cork.set_shader_parameter("clock",t)
 	if regional and canyon.has_method("animate"):canyon.animate(t)
 	pickups.pose(t,field,camera)
-	lens.set_shader_parameter("pace",smoothstep(3.,48.,race.speed[0])+.73*surge)
-	if race.completed>=race.LAPS:_finish_photo(encore)
+	if split:split.pose(self)
+	elif race.finished():_finish_photo(encore)
 	hud.queue_redraw()
 
 # Auto-drive cutaways. In a manual race the player stays on the chase camera.

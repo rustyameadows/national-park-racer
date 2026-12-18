@@ -27,6 +27,7 @@
 <link rel="apple-touch-icon" href="art/touch.png">
 <link rel="stylesheet" href="play.css">
 <link rel="stylesheet" href="controllers.css">
+<link rel="stylesheet" href="duo.css">
 <script src="packs.js" defer></script>
 <script src="survey.js" defer></script>
 <script src="run.js" defer></script>
@@ -35,6 +36,7 @@
 <script src="legend.js" defer></script>
 <script src="pad-art.js" defer></script>
 <script src="guide.js" defer></script>
+<script src="duo.js" defer></script>
 <script src="controller.js" defer></script>
 </head>
 <body>
@@ -45,6 +47,7 @@
 <symbol id="ctrl" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6q1-5 4-5zm0 3v4m-2-2h4m6 1h.1M18 9h.1"/></symbol>
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M6 18l4-8 8-4-4 8zM10 14l3-1-2-2z"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M5 15l2-5 2 5M15 15l2-5 2 5"/></symbol>
 <symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3h16v12H4"/><path stroke="none" fill="currentColor" d="M4 3h4v4H4zm8 0h4v4h-4zM8 7h4v4H8zm8 0h4v4h-4zM4 11h4v4H4zm8 0h4v4h-4z"/></symbol>
 <symbol id="fieldRadio" viewBox="0 0 24 24"><path d="M6 8V2m10 6V5.5h3V8"/><rect x="4" y="8" width="16" height="14" rx="3"/><path d="M7.5 12H16M7.5 15H12M7.5 18H12"/><circle cx="16.5" cy="17" r="1" fill="currentColor"/></symbol>
 <symbol id="location" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.6"/></symbol>
@@ -80,6 +83,7 @@
       <button id="launch" data-play="drive" class="primary"><span data-prompt="0" hidden></span><svg><use href="#compass"/></svg>Explore</button>
       <button id="guide" data-play="guided" class="glass"><svg><use href="#book"/></svg>Guided visit</button>
       <button id="race" data-play="race" class="glass"><svg><use href="#flag"/></svg>Race</button>
+      <button id="duo" class="glass" aria-label="Two-player split-screen race"><svg><use href="#split"/></svg>2P race</button>
     </div>
   </section>
   <footer>

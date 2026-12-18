@@ -18,7 +18,8 @@ func _ready()->void:
 		# Accept a held throttle when the starting lights come on.
 		# Explore, pause, map and focus changes require fresh presses.
 		_release()
-		if not host.trail:host.controls.arm_grid()
+		if not host.trail:
+			host._arm_grid()
 	else:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -58,6 +59,12 @@ func _command(event:Array)->void:
 		"mute":AudioServer.set_bus_mute(0,bool(event[1]))
 		"auto_gas":
 			if not is_instance_valid(studio) and not host.trail:host.auto_gas=bool(event[1])
+		"partner_gas":
+			if host.get("split"):host.split.other.auto_gas=bool(event[1])
+		"seats":
+			if host.get("split") and get_tree().paused and int(event[1])!=int(event[2]):
+				host.controls.bind_device(int(event[1]))
+				host.split.other.controls.bind_device(int(event[2]))
 		"touch":get_tree().set_meta("touch",bool(event[1]))
 		"pause":
 			_release()
@@ -102,7 +109,7 @@ func _process(dt:float)->void:
 		state="map" if v.mode_map else ("air" if v.survey else ("drive" if v.has_kart else "walk") if v.roaming else "tour")
 		metric=float(v.here().length())
 	else:
-		state="finish" if host.race.completed>=3 else ("map" if host.map_open else "pause" if host.paused else "race")
+		state="finish" if host.race.finished() else ("map" if host.map_open else "pause" if host.paused else "race")
 		metric=host.race.time
 	var win:=JavaScriptBridge.get_interface("window")
 	win.parkTick(state,Engine.get_frames_per_second(),metric)

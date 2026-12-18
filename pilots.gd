@@ -30,7 +30,8 @@ func _init()->void:
 
 func think(r:RefCounted)->void:
 	for i in COUNT:
-		if i==0 and not r.automatic:continue
+		var local:RefCounted=r.player(i)
+		if local and not local.automatic:continue
 		if r.absent(i):
 			_next[i]=0.
 			_commit[i]=0.
@@ -41,7 +42,7 @@ func think(r:RefCounted)->void:
 			fork[i]=0
 			continue
 		if r.time>=_next[i]:
-			var level:=clampi(r.difficulty,0,2) if i else 1
+			var level:=clampi(r.difficulty,0,2) if not local else 1
 			var who:=(driver+i)%COUNT
 			_plan(r,i,level,who,STYLE[who])
 			# A driver thinking about passing can be a beat late turning
@@ -56,6 +57,7 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	var x:float=r.lane[i]
 	var v:float=r.speed[i]
 	var kit:RefCounted=r.items
+	var local:=r.player(i)!=null
 	var bend:float=r.route.bend(d+1.5,path)
 	var near:float=r.route.bend(d+clampf(v*.32,4.,13.),path)
 	var far:float=r.route.bend(d+clampf(v*.88,11.,31.),path)
@@ -72,7 +74,7 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	throttle[i]=1.-entry*(.49*caution+.48*(1.-grip))
 	# All seats take their pace from the chosen setting. Roll in and
 	# out of the gas over stretches of road, independent of human rank.
-	if i:
+	if not local:
 		var wave:=.5+.5*rhythm
 		if level==0:
 			throttle[i]*=.69+.027*(who%4)+.06*wave
@@ -92,7 +94,7 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	# Learners and Rally drivers choose their drift entries. Commit
 	# through the bend once they have turned in. Use driver and road
 	# position, never the player's position, to vary the decision.
-	if i and level<2 and not _slide[i] and kit.boosts_enabled:
+	if not local and level<2 and not _slide[i] and kit.boosts_enabled:
 		var read:=.5+.5*sin(d*.015+1.85*who)
 		var risk:=.051 if style==APEX else .142 if style==PATIENT else .098
 		var confident:=level==1 and i in [3,5]
@@ -123,18 +125,18 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	var width:=1.08+.77*level+(.32 if style==APEX else .0)
 	var aim:=near*width-far*.61+(.48+caution)*sin(d*.031+who*2.73)
 	if level==2:aim=near*2.88+bend*.48+.26*sin(d*.031+who*2.73)
-	if i:aim+=late*(1.18 if who%2 else -1.18)
+	if not local:aim+=late*(1.18 if who%2 else -1.18)
 	if patient and ahead<13.:aim=lerpf(aim,r.lane[leader],.81)
 	if path:aim=near*.54
-	elif entering and (fork[i] or (i==0 or level<2)):
+	elif entering and (fork[i] or local or level<2):
 		# Auto drive can commit to the requested cut while the lane
 		# is clear. Traffic still has priority in the contact solver.
-		aim=(-2.62 if i==0 else -2.18) if fork[i] else 1.94
+		aim=(-2.62 if local else -2.18) if fork[i] else 1.94
 	elif d<9.:aim=-1.9 if r.grid[i]%2==0 else 1.9
 	elif kit.enabled and kit.held[i]<0:
 		aim=lerpf(aim,_supplies(r,i,d,x,v,aim),.78 if level==2 else 1.)
 	var danger:=_danger(r,i,d,x,v,path) if kit.enabled else INF
-	if i and kit.enabled and kit.held[i]>=0:_badge(r,i,absf(near),level,danger)
+	if not local and kit.enabled and kit.held[i]>=0:_badge(r,i,absf(near),level,danger)
 	line[i]=_space(r,i,aim,entering,leader if pass_now else -1,danger)
 
 func _space(r:RefCounted,i:int,aim:float,entering:bool,leader:int,danger:float)->float:
@@ -150,7 +152,7 @@ func _space(r:RefCounted,i:int,aim:float,entering:bool,leader:int,danger:float)-
 		var look:=d+maxf(v*.42,5.)
 		if r.verges.kind(look,-1.)>=Verge.BANK or r.verges.kind(d,-1.)>=Verge.BANK:left=2.55
 		if r.verges.kind(look,1.)>=Verge.BANK or r.verges.kind(d,1.)>=Verge.BANK:right=2.55
-	if i==0 and entering:
+	if r.player(i) and entering:
 		return aim
 	aim=clampf(aim,-left,right)
 	if (d<9. and danger==INF) or (_count==0 and danger==INF and _commit[i]<=r.time):
@@ -214,7 +216,7 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 	var save:=explorer and jump>.0 and jump<122.
 	var take:=false
 	if entering:
-		if i==0:take=r.alternate
+		if r.player(i):take=r.alternate
 		elif sand>=.0 and sand<approach:take=explorer or (level==2 and pass_now)
 		else:
 			var eta:=jump/maxf(v,15.)
@@ -224,7 +226,7 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 			take=save and gust and ready and (v>16. or eta>.4)
 	fork[i]=int(take)
 	var jump_now:=take and jump>=.0 and jump<minf(16.,v*.71+2.)
-	if i and kit.bank[i]>=1. and kit.boost_until[i]<=r.time and r.air_height[i]<.02 and kit.stagger[i]<=r.time and kit.aurora[i]<=r.time:
+	if not r.player(i) and kit.bank[i]>=1. and kit.boost_until[i]<=r.time and r.air_height[i]<.02 and kit.stagger[i]<=r.time and kit.aurora[i]<=r.time:
 		var clear:bool=ahead>5.5 or pass_now and ahead>4. and absf(line[i]-x)>1.7
 		var release:=.17+.15*level+(.11 if style==SPRINTER else .0)
 		var commit:bool=not save or kit.bank[i]>=2. and jump>51.

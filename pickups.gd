@@ -4,6 +4,8 @@ extends Node3D
 const Badges := preload("trail_badges.gd")
 const RETURN := preload("items.gd").RETURN
 var course: Node3D
+var view_slot:=0
+var visibility_layer:=1
 var holder: RefCounted
 var gates: Array[Gate] = []
 var faces: Array[ShaderMaterial] = []
@@ -167,6 +169,7 @@ func _coin() -> ArrayMesh:
 func _mesh(shape: Mesh) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = shape
+	m.layers=visibility_layer
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	return m
@@ -287,7 +290,7 @@ func pose(t: float, field: Array[Node3D], camera: Camera3D) -> void:
 		_mount(kit)
 	for j in kit.gates.size():
 		var item: Dictionary = kit.gates[j]
-		var d: float = fposmod(item.d-r.meters[0]+r.total*.5,r.total)-r.total*.5
+		var d: float = fposmod(item.d-r.meters[view_slot]+r.total*.5,r.total)-r.total*.5
 		_display(gates[j], item, d, t, camera)
 	used = 0
 	for flash in catches:

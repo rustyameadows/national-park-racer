@@ -188,9 +188,9 @@ func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
 	if absf(bank[i]-roundf(bank[i]))<1.e-9:bank[i]=roundf(bank[i])
 	if floori(bank[i])>prev:
 		banked[i]=r.time
-		if not i:
+		if r.player(i):
 			for j in range(prev+1,floori(bank[i])+1):
-				r.events.append("charge%d"%j)
+				r.cue(i,"charge%d"%j)
 
 func spend(r:RefCounted,i:int)->void:
 	if not boosts_enabled or bank[i]<1. or r.absent(i) or aurora[i]>r.time or stagger[i]>r.time:return
@@ -198,7 +198,7 @@ func spend(r:RefCounted,i:int)->void:
 	spent[i]=r.time
 	boost_until[i]=maxf(r.time,boost_until[i])+BOOST_TIME
 	boosts[i]+=1
-	if not i:r.events.append("boost")
+	r.cue(i,"boost")
 
 func _clear_drift(i:int)->void:
 	pending[i]=.0
@@ -222,11 +222,12 @@ func _slide(r:RefCounted,i:int,sliding:bool,corner:float,pedal:float)->void:
 			kicked[i]=r.time
 			kick_level[i]=stage
 			kick_until[i]=r.time+KICK_TIME[stage-1]
-			if not i:r.events.append("drift_exit")
+			r.cue(i,"drift_exit")
 		if pending[i]>.0:charge(r,i,pending[i])
 		_clear_drift(i)
 		return
-	var aligned:bool=i!=0 or r.automatic or r.slide_side*corner>.0
+	var local:RefCounted=r.player(i)
+	var aligned:bool=not local or local.automatic or local.slide_side*corner>.0
 	var turn:=absf(corner)
 	if not aligned or turn<.19 or r.air_height[i]>=.02:return
 	_last_bend[i]=r.time
@@ -235,7 +236,7 @@ func _slide(r:RefCounted,i:int,sliding:bool,corner:float,pedal:float)->void:
 	var stage:=drift_level[i]
 	if stage<3 and drift_work[i]+.00001>=DRIFT_COST[stage]:
 		drift_level[i]+=1
-		if not i:r.events.append("drift%d"%(stage+1))
+		r.cue(i,"drift%d"%(stage+1))
 	if turn>.32 and boost_until[i]<=r.time:
 		var weight:=lerpf(.48,1.,smoothstep(.32,.94,turn))
 		var credit:float=(1.09+.20*smoothstep(.87,1.,turn))*rate*turn*weight
@@ -281,7 +282,7 @@ func _ward(r:RefCounted,i:int)->bool:
 		canopy[i]=r.time
 		blocked[i]=r.time
 		total_blocks+=1
-		if not i:r.events.append("block")
+		r.cue(i,"block")
 		_pop(r,_point(r,i)+Vector3.UP*.78,CANOPY)
 		return true
 	return false
@@ -319,9 +320,8 @@ func _tag(r:RefCounted,i:int,side:float,k:int,owner:=-1)->void:
 	r.hit[i]=.54
 	r.impact_side[i]=-side
 	total_tags+=1
-	if not i:
-		r.shock=.53
-		r.events.append("tag")
+	if not i:r.shock=.53
+	r.cue(i,"tag")
 
 # Soft aim only at release. Steer the stone through bends on this route,
 # never at a racer on a different fork or behind the shooter. After the
@@ -408,7 +408,7 @@ func activate(r:RefCounted,i:int)->void:
 	kind[i]=k
 	effects[k]+=1
 	uses[i]+=1
-	if not i:r.events.append(SOUNDS[k])
+	r.cue(i,SOUNDS[k])
 	match k:
 		CANOPY:canopy[i]=r.time+CANOPY_TIME
 		FIREFLY:firefly[i]=r.time+FIREFLY_TIME
@@ -442,7 +442,7 @@ func _gust(r:RefCounted,i:int)->void:
 		r.hit[j]=.42
 		r.impact_side[j]=-side
 		total_gusts+=1
-		if not j:r.events.append("gust")
+		r.cue(j,"gust")
 	for z in range(rolls.size()-1,-1,-1):
 		var obj:=rolls[z]
 		var rel:Vector3=frame*(obj.pos-here)
@@ -509,7 +509,7 @@ func _wake(r:RefCounted,i:int)->void:
 	for v in trails:
 		if v.owner==i or v.pos.distance_squared_to(p)>2.55:continue
 		if wake_until[i]<=t:
-			if not i:r.events.append("wake")
+			r.cue(i,"wake")
 			total_wakes+=1
 		wake_until[i]=t+.75
 		return
@@ -517,7 +517,7 @@ func _wake(r:RefCounted,i:int)->void:
 func auto_use(r:RefCounted,i:int)->void:
 	if held[i]==-1:return
 	var delay:float=r.time-caught[i]
-	if delay<(.52 if not i else .39+.135*(i%7)):return
+	if delay<(.52 if r.player(i) else .39+.135*(i%7)):return
 	match held[i]:
 		STONE,GUST:
 			if delay<2.05:
@@ -544,6 +544,7 @@ func tick(r:RefCounted)->void:
 	r.pilots.think(r)
 	if not enabled:return
 	if r.automatic and not r.absent(0):auto_use(r,0)
+	if r.partner and r.partner.automatic and not r.absent(r.partner.slot):auto_use(r,r.partner.slot)
 	while not catches.is_empty() and r.time-catches[0].born>.65:catches.pop_front()
 	while not trails.is_empty() and r.time-trails[0].born>1.15:trails.pop_front()
 	while not pops.is_empty() and r.time-pops[0].born>.55:pops.pop_front()
@@ -593,7 +594,7 @@ func collect(r:RefCounted,prev:PackedFloat64Array)->void:
 		badge.ready=r.time+RETURN
 		badge.owner=i
 		badge.turns+=1
-		if not i:r.events.append("pickup")
+		r.cue(i,"pickup")
 
 # Toggling the supply board on pause preserves the race and skill charges.
 func clear_board(t:float)->void:

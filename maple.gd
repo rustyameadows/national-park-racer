@@ -84,15 +84,15 @@ var _eyes: Array[Node3D] = []
 var _distant := false
 var _glove := "553224"
 
-func build(crafted: bool = true, rival: int = 0) -> void:
+func build(crafted: bool = true, rival: int = 0, close_up: bool = false) -> void:
 	_cut = crafted
 	_rival = rival
 	acting=Acting.new(rival)
-	# Any racer can occupy the front seat. Standalone previews also receive
-	# the detailed treatment regardless of which driver was selected.
+	# The second local racer may be anywhere in the field. Keep the same
+	# close-up geometry as the lead kart and standalone previews.
 	var course:Node=get_parent().get_parent() if get_parent() else null
 	var cars:Variant=course.get("field") if course else null
-	_hero = not cars is Array or cars.is_empty()
+	_hero = close_up or not cars is Array or cars.is_empty()
 	_distant = not _hero
 	_n = 16 if _distant else 26
 	_artist = Cast.new(self,rival)

@@ -1,5 +1,5 @@
 'use strict';
-// One selected controller supplies legends and both HTML and in-game input.
+// Solo play and the menu follow the active pad. Split seats stay pinned.
 const Controller=(()=>{
  const sheetEl=$('sheet'),root=document.documentElement;
  let last='',repeat=0,armed=false,unlock=null;
@@ -97,7 +97,7 @@ const Controller=(()=>{
   const changed=prev?.index!==pad?.index||prev?.id!==pad?.id;
   if(changed){
    const wasPad=source==='pad';
-   if(lost&&wasPad&&(playing||launching))pendingLoss=deviceName(prev);
+   if(!Duo.live&&lost&&wasPad&&(playing||launching))pendingLoss=deviceName(prev);
    if(!pad)source=deviceTouch?'touch':'keyboard';
    else if(first||!prev||Pads.signals(pad))source='pad';
    legends();
@@ -134,7 +134,9 @@ const Controller=(()=>{
  function tick(t){
   requestAnimationFrame(tick);
   if(!document.hasFocus()||document.hidden){last='';armed=false;unlock=null;downLast=true;return}
-  choosePad(Pads.poll());
+  const list=Pads.poll();
+  if(Duo.poll(list,t))return;
+  choosePad(Duo.live?list.map(p=>p&&Duo.allowed(p.index)?p:null):list);
   if(launching||playing&&!sheetEl.open){last='';armed=false;unlock=null;downLast=true;return}
   if(sheetEl.open&&Guide.sections[activeSheet]){
    const down=!!pad&&Pads.active(pad.buttons[9]);
@@ -199,9 +201,10 @@ const Controller=(()=>{
  // Process unplug immediately. A quick reconnect can reuse the same
  // browser slot between animation frames, especially on a busy race.
  window.addEventListener('gamepaddisconnected',e=>{
+  if(Duo.disconnected(e.gamepad.index))return;
   if(pad?.index===e.gamepad.index)choosePad(Pads.poll().map(p=>p?.index===e.gamepad.index?null:p));
  });
- window.addEventListener('focus',()=>{if(!document.hidden)choosePad(Pads.poll())});
+ window.addEventListener('focus',()=>{if(!document.hidden&&!Duo.live)choosePad(Pads.poll())});
  requestAnimationFrame(tick);
  return {get pad(){return pad},get source(){return source},input,sync,unarm,legends,
   ready(){legends();if(pendingLoss)lostController(pendingLoss)}};

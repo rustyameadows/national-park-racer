@@ -219,7 +219,7 @@ func tick(t: float, field: Array[Node3D]) -> void:
 		var car := field[i]
 		var impact: float = maxf(race.landing[i], race.hit[i]*0.72)
 		var speed: float = maxf(0.0, race.speed[i])
-		if race.water[i] > .02 or not car.visible or race.air_height[i] > 0.0 or (speed < 0.4 and impact < 0.1):
+		if (race.partner and is_finite(race.finish_at[i])) or race.water[i] > .02 or not car.visible or race.air_height[i] > 0.0 or (speed < 0.4 and impact < 0.1):
 			for j in 2:
 				tires[i*2+j].grounded = false
 				tires[i*2+j].compression = 0.0
@@ -238,9 +238,12 @@ func tick(t: float, field: Array[Node3D]) -> void:
 		var pace := smoothstep(0.2, 13.0, speed)
 		var slip: float = race.lateral[i]*cos(race.slip[i])-speed*sin(race.slip[i])
 		var scrub := maxf(race.skid[i], smoothstep(1.65, 8.5, absf(slip))*.62)
-		if i == 0:
-			scrub = maxf(scrub, maxf(race.drift*.95, .4 if race.boost > 0 else 0.0))
-		var level := 1.0 if i == 0 else 1.0-.62*smoothstep(15.,86.,car.position.distance_to(field[0].position))
+		var local:RefCounted=race.player(i)
+		if local:
+			scrub = maxf(scrub, maxf(local.drift*.95, .4 if race.items.boost_until[i]>race.time else 0.0))
+		var distance := car.position.distance_to(field[0].position)
+		if race.partner:distance=minf(distance,car.position.distance_to(field[race.partner.slot].position))
+		var level := 1.0-.62*smoothstep(15.,86.,distance)
 		for j in 2:
 			var state := tires[2*i+j]
 			if not (car.support_mask & (1<<j)):

@@ -9,7 +9,7 @@ const parks={
 const crew=['Maple','June','Gus','Pip','Vega','Dash','Fern','Riff','Mica','Kip','Scout','Rio'];
 const species=['Black bear','Jackrabbit','Bison','River otter','Raven','Pronghorn','Red fox','Raccoon','Desert tortoise','Mountain goat','Bobcat','Roadrunner'];
 const handling=['Balanced','Quick start','High speed','Nimble','Fast drifts','Top speed','Agile','Drift expert','Quick recovery','Strong launch','Precise','Sprinter'];
-window.parkAutoGas=on=>autoGas=on;
+window.parkAutoGas=(on,second=false)=>{if(second)Duo.setGas(1,on);else autoGas=on};
 const openParks=['JOTR','OLYM','YOSE'];
 const slug=tag=>parks[tag][0].toLowerCase().replaceAll(' ','-');
 const params=new URLSearchParams(location.search);
@@ -46,7 +46,7 @@ function raceURL(){
 const deviceTouch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1,rearGrid=false,autoGas=false;
 let playing=false,launching=false,mode='drive',ready=false,lastView='',lock=false,wasSound=false,activeSheet='';
-const useTouch=()=>touch==='yes'||(touch==='auto'&&deviceTouch&&Controller.source!=='pad');
+const useTouch=()=>!Duo.live&&(touch==='yes'||(touch==='auto'&&deviceTouch&&Controller.source!=='pad'));
 const updateAudio=()=>{
  $('volume').setAttribute('aria-label',mute?'Enable sound':'Mute');
  $('volume').innerHTML=icon(mute?'muted':'sound');
@@ -97,13 +97,13 @@ const select=(id,labels,value,title=id)=>'<select aria-label="'+title+'" id="'+i
 const btn=(name,id)=>'<button id="'+id+'">'+name+'</button>';
 let previewFamily='xbox';
 function controls(){
- const livePad=Controller.pad,layout=livePad?.family||previewFamily;
+ const livePad=Duo.live?null:Controller.pad,layout=livePad?.family||previewFamily;
  const p=livePad||{family:layout,available:Array(16).fill(true),map:Array.from({length:16},(_,i)=>Pads.hasEastA(layout)&&i<4?i^1:i)};
  const k=(...ids)=>ids.filter(i=>i>15||p.available[p.map[i]]).map(i=>Legend.key(p,i)).join(' ')||'–';
  const section=(name,rows)=>'<h3>'+name+'</h3><div class="controlGuide"><span>Action</span><span>'+Pads.families[layout]+'</span><span>Keyboard</span>'+
   rows.map(([n,p,key])=>'<strong>'+n+'</strong><kbd>'+p+'</kbd><kbd>'+key+'</kbd>').join('')+'</div>';
  const status=livePad?Pads.connectedName(livePad):select('PreviewButtons',Pads.styles,layout);
- let html='<div class="controlTools">'+status+btn('Test controller','checkPad')+
+ let html=Duo.live?'<div class="controlTools">Button layout '+select('PreviewButtons',Pads.styles,layout)+'</div>':'<div class="controlTools">'+status+btn('Test controller','checkPad')+
   (livePad?btn('Customize buttons','directEdit'):btn('Connect controller','setupFromHelp'))+'</div>';
  html+=section(playing?(mode==='race'?'Driving':'Explore'):'Race &amp; Explore',[
   ['Accelerate',k(0),'W'],['Brake / reverse',k(1),'S'],['Steer',k(16,14,15),'A / D'],
@@ -140,7 +140,7 @@ function controls(){
  html+=section('Menus',[
   ['Move',k(16),'Tab'],['Choose',k(0),'Enter'],['Back',k(1),'Esc'],['Drivers',k(3),'Select driver'],['Settings',k(2),'Settings'],['Change park',k(4,5),'← / →']
  ]);
- html+='<h3>Touch</h3><p class="subtle">Turn your device sideways for more room. Hold Go, tap the arrows to steer and drag to look around. Hold Brake to reverse. Tap the minimap to open it.</p>';
+ if(!Duo.live)html+='<h3>Touch</h3><p class="subtle">Turn your device sideways for more room. Hold Go, tap the arrows to steer and drag to look around. Hold Brake to reverse. Tap the minimap to open it.</p>';
  if(playing)html+='<button class="glass" id="toPause">Back to pause</button>';
  return html;
 }
@@ -148,8 +148,10 @@ function sheet(which){
  activeSheet=which;
  if(playing&&!$('sheet').open){release();window.parkControl?.('pause',true)}
  $('sheet').dataset.page=which;
- $('heading').textContent=Guide.sections[which]||({tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
+ $('heading').textContent=Guide.sections[which]||({duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
+ $('dismiss').hidden=Duo.repair;
+ if(which==='duo')txt=Duo.render();
  if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+'</span></button>').join('')+'</div>';
  if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'<b>'+handling[i]+'</b>'+'</span></button>').join('')+'</div>';
  if(which==='controls')txt=controls();
@@ -171,11 +173,14 @@ function sheet(which){
   const racing=mode==='race',ground=['drive','walk','air'].includes(lastView);
   const pair=(a,b)=>'<div class="toggleGroup">'+a+b+'</div>';
   txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(racing?formats[rules]:'Explore')+'</p>'+
-  row('Sound',btn(mute?'Off':'On','toggleSound'))+row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
+  row('Sound',btn(mute?'Off':'On','toggleSound'))+(Duo.live?'':row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch)))+
   row('Display',btn(document.fullscreenElement?'Windowed':'Full screen','full'))+row('How to play',btn('Controls','keys'))+
-  row('Controller',btn(Controller.pad?'Test controller':'Connect controller','pausePad'))+
-  (racing||ground?row('Camera',pair(btn('Recenter','center'),racing||lastView==='drive'?btn('Switch view','perspective'):'')):'')+
-  (racing?row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
+  (Duo.live?'':row('Controller',btn(Controller.pad?'Test controller':'Connect controller','pausePad')))+
+  (!Duo.live&&(racing||ground)?row('Camera',pair(btn('Recenter','center'),racing||lastView==='drive'?btn('Switch view','perspective'):'')):'')+
+  (Duo.live?row('P1 · Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+
+   row('P2 · Auto gas',select('SecondGas',{off:'Off',on:'On'},Duo.gas(1)?'on':'off'))+
+   row('Race',btn('Restart','restart'),'Press down on your D-pad for Auto drive. Click your right stick to recenter.'):
+   racing?row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
    (lastView==='map'?'':row('Postcard',btn('Take photo '+(Controller.source==='pad'?Legend.key(Controller.pad,2):'· O'),'snapshot'))+row('Zoom',pair(btn('−','outZoom'),btn('+','inZoom')))))+
   row('Weather and time',pair(btn('Weather','rain'),btn('Day / night','day')))+
   '<div class="actions"><button id="resume" class="primary">Resume</button><button id="return" class="glass">Leave park</button></div>';
@@ -190,12 +195,14 @@ function sheet(which){
  bind('setupFromHelp',()=>Guide.start('controls','setup'));
  pick('PreviewButtons',v=>{previewFamily=v;sheet('controls');$('PreviewButtons').focus()});
  bind('toPause',()=>sheet('pause'));
+ if(which==='duo')Duo.bind();
  Guide.bind(which);
  Controller.unarm();
  pick('Graphics',v=>{quality=v;save('quality',v)});
  pick('Touch',v=>{touch=v;save('touch',v);if(playing){window.parkControl('touch',useTouch());touchView(lastView,true)}});
  pick('Grid',v=>rearGrid=v==='back');
  pick('AutoGas',v=>{autoGas=v==='on';if(playing&&mode==='race')window.parkControl?.('auto_gas',autoGas)});
+ pick('SecondGas',v=>Duo.setGas(1,v==='on'));
  pick('Items',v=>{
   rules=v;save('items',v);$('formatHint').textContent=descriptions[v];
   history.replaceState(null,'',raceURL());
@@ -208,9 +215,9 @@ function sheet(which){
  bind('savePark',offline);
 }
 $('connectPad').onclick=()=>Guide.start();
-$('dismiss').onclick=()=>$('sheet').close();
+$('dismiss').onclick=()=>{if(!Duo.repair)$('sheet').close()};
 $('sheet').addEventListener('close',()=>{if(playing&&!unfocused){window.parkControl?.('pause',false);$('canvas').focus()}});
-$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close()}});
+$('sheet').addEventListener('click',e=>{if(!Duo.repair&&e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close()}});
 $('help').onclick=()=>sheet('controls');$('options').onclick=()=>sheet('settings');$('volume').onclick=toggleMute;$('driver').onclick=()=>sheet('drivers');$('pause').onclick=()=>sheet('pause');
 $('cancel').onclick=exit;
 document.addEventListener('click',e=>{
@@ -320,15 +327,17 @@ window.parkReady=()=>{
  if(ready)return;
  ready=window.ready=playing=true;launching=false;
  $('desk').hidden=true;$('play').classList.remove('booting');$('canvas').focus();
- updateAudio();touchView(lastView||mode,true);Controller.ready();
+ updateAudio();touchView(lastView||mode,true);Controller.ready();Duo.ready();
  fitCanvas();
 };
 async function start(kind){
  if(playing||launching)return;
  launching=true;mode=kind;
+ const duoOptions=Duo.options();
+ $('play').classList.toggle('pairedRace',Duo.live);
  const lite=quality==='lite';
  $('load').style.setProperty('--park-image',$('panorama').style.backgroundImage);
- $('route').textContent=parks[tag][0]+'   /   '+({race:formats[rules],drive:'Explore',guided:'Guided visit',studio:'Model Studio'})[kind];
+ $('route').textContent=parks[tag][0]+'   /   '+({race:(Duo.live?'2P · ':'')+formats[rules],drive:'Explore',guided:'Guided visit',studio:'Model Studio'})[kind];
  $('load').hidden=false;$('cancel').focus();$('play').hidden=false;$('play').classList.add('booting');$('play').classList.toggle('racing',kind==='race');$('play').classList.toggle('studio',kind==='studio');
  fitCanvas();
  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))return window.parkFail('Enable hardware acceleration and WebGL 2 in your browser to play.');
@@ -336,7 +345,7 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
+  await runPark({code:tag,driver,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+parks[tag][2]+'…':'Packing the kart…';
   });

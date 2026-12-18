@@ -73,9 +73,10 @@ func _kick(r:RefCounted,i:int,x:Vector3,other:int,mag:float)->void:
 	if i==0:
 		r.contact=.17
 		r.shock=maxf(r.shock,amount)
-		if mag>1.24 and r.time-r.last_thud>.144:
-			r.events.append("bump")
-			r.last_thud=r.time
+	var seat=r.player(i)
+	if seat and mag>1.24 and r.time-seat.last_thud>.144:
+		r.cue(i,"bump")
+		seat.last_thud=r.time
 
 # Both the position and velocity solve project onto the available road.
 # At a rail the pinned kart has no sideways compliance into the wall.
@@ -188,7 +189,7 @@ func _overtake(r:RefCounted,a:int,b:int)->void:
 	if not a:
 		pass_time=r.time
 		pass_side=direction
-		r.events.append("clean_pass")
+	r.cue(a,"clean_pass")
 
 # A gate can narrow from five abreast to three. If the sidewalls are
 # still compressed after the full solve, let the trailing kart tuck behind

@@ -53,25 +53,29 @@ const CUES := {
 	"finish": preload("res://sounds/finish.wav")
 }
 var players: Dictionary = {}
+var motion_gain:=1.
+var motor_only:=false
 
 
 func build() -> void:
 	if not players.is_empty(): return
 	for id: String in TRACKS:
+		if motor_only and id in ["score","rival_l","rival_r"]:continue
 		var stream: AudioStreamWAV = TRACKS[id]
 		stream.loop_begin = 0
 		stream.loop_end = roundi(stream.get_length()*stream.mix_rate)
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		_player(id,stream)
-	for id: String in CUES:
-		_player(id,CUES[id])
-	# Use quieter, higher notes for the three tire stages. Leave the
-	# normal, lower bank chime audible if a release also fills a cell.
-	for j in 3:_layer("drift%d"%(j+1),1.27,.39+j*.09)
-	_layer("drift_exit",1.24,.56)
+	if not motor_only:
+		for id: String in CUES:
+			_player(id,CUES[id])
+		# Use quieter, higher notes for the three tire stages. Leave the
+		# normal, lower bank chime audible if a release also fills a cell.
+		for j in 3:_layer("drift%d"%(j+1),1.27,.39+j*.09)
+		_layer("drift_exit",1.24,.56)
 	drive(0.,0.,0.,0.)
 	for id: String in TRACKS:
-		players[id].play()
+		if players.has(id):players[id].play()
 
 
 func _player(id: String, stream: AudioStreamWAV) -> void:
@@ -84,6 +88,8 @@ func _player(id: String, stream: AudioStreamWAV) -> void:
 
 
 func _layer(id: String, pitch: float, level: float) -> void:
+	if motor_only and not players.has(id):return
+	if id!="score" and id in TRACKS:level*=motion_gain
 	var voice: AudioStreamPlayer = players[id]
 	voice.pitch_scale = pitch
 	voice.volume_db = linear_to_db(maxf(.00001,level))
@@ -115,10 +121,26 @@ var _surface_mix:=Vector3.ZERO
 
 # X is tire spray (wash retained on exit), Y is powder under compression.
 # Z eases off the engine while the driver is away from the road.
-func surface(race:RefCounted)->void:
-	var spray:=clampf(race.water[0]+.22*race.wash[0]+.28*race.damp,0.,1.)
-	var snow:=clampf(race.frost*(.34+.51*race.bank_depth[0]+.21*race.skid[0]),0.,1.)
-	_surface_target=Vector3(spray,snow*(1.-spray),1. if race.out_time[0]>0. else 0.)
+func surface(race:RefCounted,slot:=0)->void:
+	var spray:=clampf(race.water[slot]+.22*race.wash[slot]+.28*race.damp,0.,1.)
+	var snow:=clampf(race.frost*(.34+.51*race.bank_depth[slot]+.21*race.skid[slot]),0.,1.)
+	_surface_target=Vector3(spray,snow*(1.-spray),1. if race.out_time[slot]>0. else 0.)
+
+
+# Each local driver has a separate motor, gearbox and tire mix. The
+# soundtrack, countdown, nearby AI and one-shot cues are shared.
+func follow(race:RefCounted,slot:int,air:float,surge:float)->void:
+	surface(race,slot)
+	var seat=race.player(slot)
+	if seat.finish_rank:
+		drive(race.time,.0,.0,.0)
+		return
+	drive(race.time,race.speed[slot],seat.drift,surge,race.skid[slot],race.loose[slot],air,race.hit[slot],
+		race.near_left,race.near_right,race.closing,race.brake[slot],race.gears[slot].gear)
+
+
+func hold(paused:bool)->void:
+	for voice:AudioStreamPlayer in players.values():voice.stream_paused=paused
 
 
 func _follow(a:float, target:float, seconds:float) -> float:
