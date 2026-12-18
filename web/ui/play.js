@@ -114,9 +114,9 @@ function controls(){
   html+=section(formats[rules],[
    ...(rules==='on'?[['Use an item',k(4),'E']]:[]),['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
   ]);
-  html+='<p class="subtle">The kart shifts through five gears automatically. Hold a clean line through bends. Tuck in behind another kart, then pull alongside to pass.</p>';
+  html+='<p class="subtle">Hold the gas through five automatic gears. Lifting sheds speed quickly. Draft behind a rival, then pull out on full gas to pass.</p>';
   if(rules==='off')html+='<p class="subtle">The whole field races with earned boosts and no item pickups.</p>';
-  if(rules!=='driving')html+='<p class="subtle">Tap boost to spend a charge. Release a drift in a bend, draft or make a clean pass to earn more. If you fall behind, driving cleanly at speed also fills the meter.</p>';
+  if(rules!=='driving')html+='<p class="subtle">Hold Hop while steering through a bend. Watch the three drift marks by the speedometer. Release for a kick, even with a full meter. Longer drifts give a stronger kick.</p><p class="subtle">Tap boost to spend a charge. Drifts, drafts, clean passes and clean driving far behind the pack refill the meter.</p>';
   if(rules==='on')html+='<p class="subtle">Each question-mark pin reveals a random item. Leaders get more defenses. In 7th to 12th, a bigger gap to sixth improves your odds of Aurora Run.</p><p class="subtle">Carry one item at a time. A Sunburst stays put even at full charge. Spend a boost or two, then use it to refill.</p>';
   if(rules==='driving')html+='<p class="subtle">All 12 drivers race without boosts or items. Carry speed into the wind jump to take the shortcut.</p>';
  }

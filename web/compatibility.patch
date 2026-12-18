@@ -408,7 +408,7 @@
 @@ -233,7 +249,7 @@
  	var pedal:=1. if auto_gas and controls.drive==.0 else controls.drive
  	race.advance(pedal,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
- 	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
+ 	surge=move_toward(surge,_surge_target(),.085 if race.boost>.0 or race.items.kick_until[0]>race.time else .045)
 -	_motion_tick()
 +	_motion_tick(present)
  	if not capturing:

@@ -305,7 +305,7 @@ func _gears(r:RefCounted,y:float)->void:
 	var flash:float=box.shift/box.SHIFT if box.upshift else .0
 	_tag(left+4.,y,208.,24.,DARK,2.)
 	_label("REV" if reverse else "GEAR %d"%(gear+1),left+15.,y+17.,14,PAPER,true)
-	var pull:float=box.revs(r.speed[0])
+	var pull:float=box.revs(r.speed[0],box.TOP*r.tune(0).x)
 	for i in 5:
 		var x:=left+78.+25.*i
 		_tag(x,y+8.,21.,8.,Color("525369"),1.3)
@@ -313,6 +313,26 @@ func _gears(r:RefCounted,y:float)->void:
 		var filled:=1. if i<gear else .15+.85*pull
 		var color:=MINT if i<gear else HONEY.lerp(PAPER,flash)
 		_tag(x,y+8.,21.*filled,8.,color,1.3)
+
+# Rear tire colors match these three pips. They fill even when no
+# more banked charges will fit. On release the lit pips count down.
+const DRIFT_COLORS:=[Color("64e5ff"),HONEY,Color("ff8358")]
+func _drift_meter(kit:RefCounted,t:float,y:float)->void:
+	var release:bool=kit.kick_until[0]>t
+	var level:int=kit.kick_level[0] if release else kit.drift_level[0]
+	var ink:Color=DRIFT_COLORS[maxi(0,level-1)]
+	var label:="KICK" if release else "DRIFT"
+	if level>0:label+=" %d"%level
+	_label(label,left+212.,y-3.,16,ink,true,2,5)
+	var remaining:float=(kit.kick_until[0]-t)/kit.KICK_TIME[level-1] if release else .0
+	_tag(left+146.,y,66.,7.,DARK,2.)
+	for i in 3:
+		var x:=left+148.+21.*i
+		var begin:float=kit.DRIFT_COST[i-1] if i else .0
+		var fill:=clampf(inverse_lerp(begin,kit.DRIFT_COST[i],kit.drift_work[0]),.0,1.)
+		if release:fill=clampf(remaining*level-i,.0,1.)
+		_tag(x,y+1.5,19.,4.,Color("525369"),1.)
+		if fill>.015:_tag(x,y+1.5,19.*fill,4.,ink,1.)
 
 func _momentum(r:RefCounted,kit:RefCounted)->void:
 	var n:int=roundi(absf(r.speed[0])*3.6/r.route.scale_m)
@@ -331,6 +351,8 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 	var callout:=""
 	if kit and kit.aurora[0]>r.time:callout="AURORA"
 	elif kit and kit.stagger[0]>r.time:callout="SPIN"
+	elif charged and kit and (kit.drift_work[0]>.0 or kit.kick_until[0]>r.time):
+		_drift_meter(kit,r.time,base)
 	elif active:callout="BOOST"
 	elif banked<.69:callout="BANKED"
 	elif kit and kit.enabled and kit.wake_until[0]>r.time:callout="WAKE"

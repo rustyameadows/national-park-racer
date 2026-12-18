@@ -208,6 +208,10 @@ func pose(t: float, field: Array[Node3D], camera: Camera3D) -> void:
 					if age<.36: _release(car,age/.36,level,kit.kind[i]==3,detail)
 				6:
 					if age<.72: _sunburst(car,age/.72,level,detail)
+		if kit.drift_level[i]>0 and course.race.air_height[i]<.02:
+			_tire_sparks(car,kit.drift_level[i],.0,level,detail)
+		elif kit.kick_until[i]>t:
+			_tire_sparks(car,kit.kick_level[i],t-kit.kicked[i]+.001,level,detail)
 		until=kit.boost_until[i]-t
 		if until>0.: _boost(car,t-kit.spent[i],until,level,detail,course.race.slip[i])
 		var hit: float = t-kit.tagged[i]
@@ -298,6 +302,32 @@ func _aurora(car: Node3D, age: float, left: float, level: float, detail: bool) -
 		var s := 1. if j%2 else -1.
 		var p := car.transform*Vector3(s*(.91+.26*sin(j*1.8)+.48*u),.31+.59*u+.97*absf(sin(j*1.82)),u*3.18-.67)
 		_star(p,.081*sin(u*PI),AQUA if j%3 else VIOLET,power,j*.17+u)
+
+# Short bursts at the two rear contact patches. Charge sparks arc
+# sideways. On release they fan out into longer, straight streaks.
+const SPARKS:=[SKY,GOLD,Color(1.,.185,.061)]
+func _tire_sparks(car: Node3D, stage: int, age: float, level: float, detail: bool) -> void:
+	var c: Color=SPARKS[stage-1]
+	var exit:=age>.0
+	var strength:=level*(.56+.14*stage)
+	var spread:=.57 if not exit else 1.12+stage*.37
+	if exit:
+		strength*=1.-smoothstep(.09,course.race.items.KICK_TIME[stage-1],age)
+		_blink(car,age/.28,c,strength*.66)
+	for side: float in [-1.,1.]:
+		var origin:=car.transform*Vector3(.92*side,.13,1.01)
+		var phase:=now*4.2+side*.23
+		_halo(origin,.3+.08*stage,c,strength*(.57+.1*cos(phase*9.)))
+		for j in (5+stage*2 if detail else 3):
+			var u:=fposmod(phase*(1.+.03*j)+j*.618,1.)
+			var height:=4.*u*(1.-u)*(.10+.18*fposmod(j*.724,1.))
+			var p:=origin+car.basis*Vector3(side*u*(.18+.41*absf(sin(j*3.51))),height,u*spread)
+			var alpha:=strength*sin(u*PI)
+			if exit and j%2==0:
+				var axes:=Basis(car.basis.x,car.basis.z,-car.basis.y)
+				axes=axes*Basis(Vector3.BACK,-side*.19)
+				cards.add(p,Basis(axes.x*.15,axes.y*.76,axes.z),c,alpha,Color(4.,0.,0.,0.))
+			else:_star(p,.039+.022*(1.-u),PEARL if j%4==0 else c,alpha,phase+j)
 
 func _boost(car: Node3D, age: float, left: float, level: float, detail: bool, slip: float) -> void:
 	var body: Transform3D = car._body.global_transform

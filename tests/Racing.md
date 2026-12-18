@@ -6,7 +6,7 @@ Select **Joshua Tree** and **Rally**. Open **Trip settings → Starting position
 
 * Start with **Trip settings → Race format → Driving only**. On desktop use **I** or **X** at the course desk to cycle formats. Watch the five gear segments as you launch. Tuck in behind another kart, wait for the DRAFT line to fill and move into open space. Try the same pass by pulling out early. Repeat with **Boosts only**, then **Full race**.
 * Hold A through the lights. Use the left stick to drive and the right stick to orbit. Tap ZL or ZR without letting up on A. Try a second race with **Auto gas** on. You still steer, brake, drift and use items.
-* Hold R into a bend and release to bank a drift. Draft or make a clean close pass for more charge. At Wind Window, try the left line with boost when the teal gates show a gust.
+* Hold R while steering into a bend. Look for the three drift stages. Release R for an immediate kick and banked charge. Fill all three cells and try again. The same kick should still fire. Driving Only should never give a kick. Draft or make a clean close pass for more charge. At Wind Window, try the left line with boost when the teal gates show a gust.
 * Go through one of the four identical question-mark pins. Check that the pin flips to match the item on the HUD. Press L to use the item while holding A. When you pick up a Sunburst, fill the meter and keep the item. The item should read **Saved for later**. Press L, pass another item row, spend two boosts, then press L again. The first press preserves the refill and the last restores both charges. For a Stone, wait for a name by the badge. The hit cue identifies the driver who actually took the hit. A gust works best just behind a cluster. It also clears tumbleweeds.
 * To try a comeback, wait four seconds at the start. Any lane can yield Aurora Run if you're seventh or further back. The draw gets more favorable as you fall behind sixth. The run duration depends on the gap and the number of racers ahead. The assist takes a line through traffic, then hands back steering as the gap closes. Steer to bias that line or brake to take over at once.
 
@@ -35,6 +35,11 @@ export GODOT=godot
 The last command plays one whole race. The arguments are park code, driver index, difficulty, strategy, grid position, launch delay in seconds, grip preset, format (`standard`, `boosts` or `driving`) and optional integer draw seed. The test driver defaults to seed 2026. In the matrix, `--seeds auto` gives each course, kart, difficulty and start combination its own repeatable seed, shared across input strategies. A normal race gets fresh randomness. A failed race exits with an error. The matrix script runs every combination supplied. It prints progress to standard error and a JSON object per race to standard output.
 
 ```sh
+python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "coast lift casual" --start "12 5" --seeds auto > throttle.jsonl
+python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "coast lift" --rules driving --start "12" --seeds auto > engine.jsonl
+python3 tests/race_matrix.py --parks "BRCA JOTR OLYM" --drivers "0 1 5 9" --styles "coast slide casual line" --rules "standard boosts" --start 12 --seeds auto > corners.jsonl
+python3 tests/race_matrix.py --parks "JOTR YOSE OLYM BRCA" --drivers "0 1 5" --styles "casual line" --surface "wet snow grit" --delay 4 --start 12 --seeds auto > weather.jsonl
+python3 tests/race_matrix.py --parks "JOTR OLYM YOSE" --drivers "0 1 2 3 4 5 6 7 8 9 10 11" --levels "1 0 2" --styles line --seeds auto > levels-by-driver.jsonl
 python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "coast casual save_lap line hold" --start "12 5" --seeds auto > draws.jsonl
 python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "casual line" --start "12 5" --rules "driving standard" > field.jsonl
 python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "hold reserve" --start "12" > charge.jsonl
@@ -51,6 +56,8 @@ The defaults are all 13 courses, Rally, grid position 12, no delay and dry grip.
 | cruise | Full gas and simple steering back toward the middle |
 | casual | Modest steering with a varying line, gas, items and boosts, no drift |
 | coast | Same steering, gas and item use as casual. Never drift or spend a boost |
+| lift | Same as coast, with the gas released for the last half second of every seven seconds |
+| slide | Same steering and item logic as coast. Hold drift through bends and release on exit, never spend a stored boost |
 | save_lap | Same as casual. Start spending boosts on lap two |
 | line | Steer toward apexes, drift and spend boosts on exits, use pickups promptly |
 | hold | Same line and item use, never spend a charge. A stored Sunburst can fill the item slot |
@@ -67,7 +74,50 @@ The defaults are all 13 courses, Rally, grid position 12, no delay and dry grip.
 
 The observer in `tests/supply_log.gd` runs only in headless test races. For each driver `attempts` counts successful draws plus misses with an empty slot on the main road. `misses` excludes drivers carrying an item, airborne above pickup height, on another branch, under rescue or using Aurora. `consecutive` gives the longest run of misses on eligible crossings. `occupied_rows` tracks rows passed while carrying an item. Player `draws` entries give row number, place, distance behind sixth in simulation units, item index (−1 for a miss) and time.
 
-## Five-speed playtest results
+## Holding speed and releasing a drift
+
+Maple's flat-road run in Joshua Tree reached second, third, fourth and fifth at 1.07, 2.28, 3.82 and 5.68 seconds. It took 7.75 seconds to reach 98% of cruising speed, up from 4.30 seconds at `981852e`. A second off the gas took the kart from 105.1 to 72.9 km/h. A second back on the gas recovered to 82.4. All 12 karts took between 6.92 and 8.73 seconds to reach 98% of their own cruising speeds. A light brush left Maple at 105.1 km/h and a hard hit left it at 85.9 after 26 ticks.
+
+| Same test corner | Hold until | Kick duration | Extra distance in kart lengths |
+| --- | ---: | ---: | ---: |
+| First stage | 0.50 s | 0.36 s | 1.7 |
+| Second stage | 0.83 s | 0.68 s | 3.1 |
+| Third stage | 1.23 s | 1.06 s | 5.4 |
+
+Charge time depends on corner, kart and speed. Each comparison uses the same entry speed and steering. The distance gain is measured 1.6 seconds after release against a kart taking the same corner with the same drift input and the kick disabled. A full bank still allows all three stages.
+
+### What changed in a full race
+
+The `throttle.jsonl` test covers 13 courses, four drivers and both grid positions. Each row below uses Rally with pickups enabled. All three strategies use items, which can give a speed advantage. None of these drivers drift. The previous build used fixed pickups, so the before and after comparison measures the whole update. The paired throttle comparison within this build uses the same draw seeds.
+
+| Inputs | Average finish in 104 races | Wins in 104 | Wins from 12th in 52 |
+| --- | ---: | ---: | ---: |
+| Previous, steady gas without manual boost | 10.24 | 0 | 0 |
+| Steady gas without manual boost | 2.78 | 42 | 23 |
+| Lift half a second every seven seconds, no manual boost | 4.99 | 8 | 3 |
+| Steady gas and manual boost | 1.97 | 63 | 31 |
+
+At the top of fifth, the steady driver without manual boost was faster in 1,908 of 2,006 nearby comparisons on ordinary power (95%). Including opponents using boosts, slipstreams or other advantages, it was faster in 6,723 of 11,000 comparisons (61%). These are time samples. A single overtake can contribute several samples. In Driving Only, starting last with all boosts and items disabled, steady gas won 50 of 52 and lifting won 35. The steady run averaged 7.7 seconds less per race.
+
+The casual script missed 15 out of 3,138 eligible pickup rows (0.5%). Previously it missed 973 out of 3,082 (31.6%). A held item, including a saved refill, blocks another draw.
+
+The open-road throttle test averaged 76.4% Friendly, 85.3% Rally and 98.5% Expert. All three settings use the same engine limits. The skilled `line` script won 36 of 36 on Friendly and 36 of 36 on Rally across Joshua Tree, Olympic and Yosemite. It won two on Expert, with an average finish of 5.78. A driver who knows every turn can build a large lead on Rally. Human testing will tell us whether that happens too easily.
+
+### Where drifts matter
+
+In `corners.jsonl`, `slide` adds the drift button to `coast`. Both scripts drive from 12th with Rally opponents and leave stored boosts untouched. They use the same steering and item rules. Different speeds lead to different encounters and item draws. Each cell below represents four full races, one for each test kart.
+
+| Course | Average time without drift | Average time with drift | Finishes without drift | Finishes with drift |
+| --- | ---: | ---: | --- | --- |
+| Bryce Canyon | 309.69 s | 287.47 s | 6, 7, 11, 3 | 1, 1, 2, 1 |
+| Joshua Tree | 165.54 s | 156.45 s | 3, 1, 7, 1 | 1, 1, 1, 1 |
+| Olympic | 134.73 s | 124.14 s | 2, 2, 2, 1 | 1, 1, 1, 1 |
+
+Bryce Canyon was the toughest for a driver who skips drifts. In Boosts Only, the same four Bryce runs finished 12, 8, 12 and 10 without drift, and all four won with drift. The gap survives removing pickups. Watch whether the switchbacks ask for too much repeated input on a real controller.
+
+The separate `weather.jsonl` set starts all 72 races four seconds late in 12th place. It covers wet, snow and grit grip presets across four courses. The casual script won 14 of 36 and reached the podium in 25. The skilled line script won 34 of 36. These runs stress driving physics under different grip levels. They do not simulate local climate.
+
+## Earlier five-speed results (981852e)
 
 The flat test uses a level straight and Joshua Tree's speedometer scale. In the old build (3e72990), Maple reached 98% of cruising speed in 2.43 seconds. With the five-speed gearbox it takes 4.30 seconds. A one-second lift at full speed now leaves 89 km/h. After another second on the gas, Maple reaches 97.6 km/h.
 
@@ -95,7 +145,9 @@ In a separate full-race comparison the player started twelfth in every run. Each
 
 The observer in `tests/duels.gd` samples at 20 Hz after the first four seconds of racing. It ignores rescues, finished drivers, very slow karts and other routes through a fork. Only the test harness collects these measurements. There is no player tracking in the game.
 
-* `close_s` counts time within roughly a third of a second of at least one rival, using the player's current speed and unwrapped course progress. Divide by `racing_s` for the fraction of eligible time. The `unpowered_` pair excludes active boost, Aurora, Gust, Firefly Trail and its wake.
+* `close_s` counts time within roughly a third of a second of at least one rival, using the player's current speed and unwrapped course progress. Divide by `racing_s` for the fraction of eligible time. The `unpowered_` pair excludes active boost, drift kicks, Aurora, Gust, Firefly Trail and its wake.
+* `fifth_s` counts time in fifth. `top_s` requires fifth and at least 98% of this kart’s normal top speed, without a draft or active surge and outside the 1.3-second hit and surge window. `faster / near_pairs` is the share of nearby rival observations in that window where the player was traveling faster. This includes attacking rivals on the same branch within 20 simulation units. `plain_wins / plain_pairs` applies the same draft and recent hit or surge exclusions to the rival. Samples describe relative speed, not completed passes.
+* `kicks` counts releases at each of the three stages. `rival_pace` classifies rival samples in the order ordinary, boost, drift kick, other item, draft. A simultaneous boost takes precedence. `attacks` uses the same order when a rival matches or beats the player's speed during a top-speed comparison.
 * `alongside_s` counts seconds with a rival within one kart length along the course and 4.5 units across it. Two opponents together count once. `duels` counts each individual pairing that lasts at least 0.45 seconds. `quiet_max_s` is the longest spell without a rival in the close window.
 * `passes` and `lost` require going from a full kart length behind to a full length ahead or vice versa. `repeat_passes` counts further exchanges against the same rival in either direction. `clean_passes` excludes active surges, spins, gust hits and heavy impacts on either driver in the previous 1.3 seconds. This observer has a different job from the in-game close-pass bonus.
 * The matrix repeats a fixed input strategy on different courses and karts. Its win rates are comparisons between builds. A human player may have a different experience.

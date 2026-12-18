@@ -42,6 +42,10 @@ const CUES := {
 	"charge1": preload("res://sounds/charge1.wav"),
 	"charge2": preload("res://sounds/charge2.wav"),
 	"charge3": preload("res://sounds/charge3.wav"),
+	"drift1": preload("res://sounds/charge1.wav"),
+	"drift2": preload("res://sounds/charge2.wav"),
+	"drift3": preload("res://sounds/charge3.wav"),
+	"drift_exit": preload("res://sounds/wake.wav"),
 	"land": preload("res://sounds/land.wav"),
 	"lap": preload("res://sounds/lap.wav"),
 	"tick": preload("res://sounds/tick.wav"),
@@ -61,6 +65,10 @@ func build() -> void:
 		_player(id,stream)
 	for id: String in CUES:
 		_player(id,CUES[id])
+	# Use quieter, higher notes for the three tire stages. Leave the
+	# normal, lower bank chime audible if a release also fills a cell.
+	for j in 3:_layer("drift%d"%(j+1),1.27,.39+j*.09)
+	_layer("drift_exit",1.24,.56)
 	drive(0.,0.,0.,0.)
 	for id: String in TRACKS:
 		players[id].play()

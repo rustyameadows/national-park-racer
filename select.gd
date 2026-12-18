@@ -764,6 +764,7 @@ func _guide()->void:
 	_box(Rect2(132,75,1016,570),Color.TRANSPARENT,12,Color("c3ae81"),2)
 	draw_texture_rect(_crest,Rect2(160,90,88,62),false)
 	_ink("Controls",262,138,42,INK,true)
+	if _boosts:_ink("Hold a drift through a turn. Release for a kick at levels 1, 2 or 3.",478,132,16,TEAL,false,0,491.)
 	_ink("Close",1003,127,18,TEAL)
 	_cap("B" if _pad else "Esc",1090,120,50)
 	var left:=[

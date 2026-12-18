@@ -189,6 +189,11 @@ func set_boosts(allowed:bool)->void:
 	items.clear_board(time)
 	items.bank.fill(.0)
 	items.pending.fill(.0)
+	items.drift_work.fill(.0)
+	items.drift_level.fill(0)
+	items.kick_level.fill(0)
+	items.kick_until.fill(-100.)
+	items.kicked.fill(-100.)
 	items.chasing.fill(0)
 	items.boost_until.fill(-100.)
 	items.spent.fill(-100.)
@@ -311,6 +316,7 @@ func _edge(i:int)->void:
 	lane[i]=side*limit
 	var scrape:=maxf(0.,lateral[i]*side)
 	if scrape>2.6:
+		gears[i].knock(scrape)
 		hit[i]=minf(.82,scrape*.095)
 		impact_side[i]=side
 		yaw_vel[i]-=side*scrape*.12
@@ -393,7 +399,8 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var running:=items.aurora[i]>time
 	var spinning:=items.stagger[i]>time
 	var blown:=items.blown[i]>time
-	if i:items.earn(self,i,drifting>.22 and speed[i]>7.,c)
+	if i:items.earn(self,i,drifting>.22 and speed[i]>7.,c,throttle)
+	var kicking:=items.kick_until[i]>time
 	var pedal:=clampf(throttle,.0,1.)
 	var squeeze:=clampf(-throttle,.0,1.)
 	var stop:=squeeze
@@ -403,6 +410,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	if items.wake_until[i]>time:burst=4.45
 	if lighting:burst=6.65
 	if sweeping:burst=maxf(burst,8.4)
+	if kicking:burst=maxf(burst,items.KICK_SPEED[items.kick_level[i]-1])
 	if boosting:burst=10.35+minf(burst*.19,1.65)
 	if running:burst=26.
 	if spinning:burst=.0
@@ -412,6 +420,8 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	box.engage(old_speed,H,flying or hop_height[i]>.001)
 	var tow:=box.slipstream(H,items.drafting[i]!=0,not spinning and not blown and not absent(i) and squeeze<.1 and loose[i]<.26 and old_speed>8.)
 	var cross_slip:=box.line(H,c,lane[i],old_lat,drifting,loose[i])
+	var planted:=not spinning and not blown and loose[i]<.18 and hit[i]<.22 and cross_slip<.78
+	var tire_load:=box.load_tires(H,pedal,old_speed,planted)
 	var straight:=smoothstep(22.,40.5,line_speed)
 	var apex:=smoothstep(.16,.82,load_corner)
 	var bite:=.31*(setup.z-1.)+.23*(setup.y-1.)
@@ -422,11 +432,17 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	var push:=smoothstep(.99,1.47,old_speed/maxf(9.,speed_limit))*load_corner
 	# Carry existing speed through a bend. A good line buys room for
 	# momentum above the road plan, never a free impulse up to that pace.
-	var allowance:=(.75+4.85*box.quality+1.28*drifting*box.quality)*(1.-straight)
-	var carry:=minf(allowance,maxf(.0,old_speed-speed_limit)*.90)
-	# Slipstream is most useful under normal power. Avoid multiplying
-	# it by a second surge when spending a charge in a crowded pack.
-	var shelter:=tow*(3.95-.94*apex)*(1.-.80*smoothstep(.0,10.35,burst))
+	var flowing:=tire_load*(.42+.58*box.quality)
+	var allowance:=(.75+4.85*box.quality+1.28*drifting*box.quality+3.45*flowing)*(1.-straight)
+	var carry:=minf(allowance,maxf(.0,old_speed-speed_limit)*(.90+.069*flowing))
+	# The ordinary road plan leaves room for a clean exit. Keep engine
+	# torque available while unwinding the wheel after a long corner.
+	var drive_out:=2.75*flowing*(1.-straight)*smoothstep(.12,.75,load_corner)
+	carry=maxf(carry,drive_out)
+	# A draft rewards getting on the gas to pass. Reduce its benefit
+	# while a second source of acceleration is already active.
+	var attack:=tow*smoothstep(.81,.995,pedal)
+	var shelter:=attack*(3.95-.94*apex)*(1.-.80*smoothstep(.0,10.35,burst))
 	var pace:=minf(top-speed_limit,carry+drifting*(.32+1.86*load_corner))+shelter
 	if spinning:pace=.0
 	# One charge still kicks hard. Take most of the racing speed from
@@ -438,19 +454,32 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	target*=1.-loose[i]*(.08 if running else .14 if boosting else .32)
 	target+=gravity*.36
 	engine[i]=move_toward(engine[i],pedal,H*(5.9*setup.y if pedal>engine[i] else 11.))
-	var pull:=box.pull(old_speed,setup)
-	var roll:=-4.35-.066*old_speed
-	var drag:=roll*lerpf(1.,smoothstep(.0,17.,old_speed),smoothstep(.0,.08,pedal))
+	var pull:=box.pull(old_speed,setup)+drive_out*.83
+	# Lift at speed to shed a gear before the bend. Less engine drag at
+	# walking pace still allows precise movement on a light trigger.
+	var roll:=-3.92-.265*maxf(.0,old_speed)
+	var drag:=roll*(1.-smoothstep(.1,.89,pedal))*smoothstep(.0,16.,old_speed)
 	# Tuck in long enough to feel the pull before moving out to pass.
-	pull+=tow*3.45*smoothstep(15.,32.,old_speed)
+	pull+=attack*2.13*smoothstep(15.,32.,old_speed)
 	var force:=lerpf(drag,pull,engine[i]) if pedal>.0 else roll
-	if burst>.0:force=maxf(force,50. if running else 34.5*sqrt(setup.y) if boosting else 25.)
+	if burst>.0:
+		# A charge is extra pull, even during launch. Only a guided
+		# recovery gets a full-speed slingshot out of first gear.
+		var surge:=pull+7.9+10.7*smoothstep(22.,40.,old_speed)
+		if running:surge=50.
+		elif boosting:surge*=sqrt(setup.y)
+		elif kicking:surge*=.44+.122*items.kick_level[i]
+		else:surge*=.90
+		force=maxf(force,surge)
 	if spinning:force=minf(force,-1.8)
 	elif blown:force=minf(force,2.8)
 	if pedal>0. and pedal<1. and burst<=0.:
-		var cruise_pace:=target*(.63+.37*pedal)
+		var cruise_pace:=target*(1.-(.42+.13*straight)*(1.-pedal))
 		force=minf(force,maxf(roll,(cruise_pace-old_speed)*3.))
-	if squeeze>.0:force=lerpf(roll,-37.8,squeeze)
+	var impact:=box.contact_drag(H)
+	if not running and impact>.0:
+		force=lerpf(force,minf(force,-.73*old_speed),impact)
+	if squeeze>.0:force=lerpf(roll,-40.,squeeze)
 	var limit_gain:=5.35 if burst>.0 else lerpf(2.45,3.15,apex)
 	var governor:=maxf(-35.,(target-old_speed)*limit_gain)
 	if governor<force:
@@ -672,7 +701,7 @@ func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false
 	elif slide_side==.0 and absf(steer)>.11:slide_side=signf(steer)
 	var active:=hop and speed[0]>7. and not absent(0) and (slide_side!=.0 or assisted)
 	drift=move_toward(drift,1. if active else 0.,H*(4.95 if active else 3.83))
-	items.earn(self,0,active,corner)
+	items.earn(self,0,active,corner,throttle)
 	var prevs:=meters.duplicate()
 	for i in DRIVERS:_drive(i,throttle,steer,assisted,reverse)
 	dynamics.resolve(self)

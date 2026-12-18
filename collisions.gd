@@ -68,6 +68,7 @@ func _kick(r:RefCounted,i:int,x:Vector3,other:int,mag:float)->void:
 	var amount:=clampf(mag*.113,.13,1.)*minf(1.,mass_inv[i])
 	r.yaw_vel[i]=clampf(r.yaw_vel[i]+twist*1.12,-1.51,1.51)
 	r.hit[i]=maxf(r.hit[i],amount)
+	r.gears[i].knock(mag*minf(1.,mass_inv[i]))
 	r.impact_side[i]=side_sign if side_sign else signf(twist)
 	if i==0:
 		r.contact=.17

@@ -315,11 +315,12 @@ func _momentum() -> void:
 	r.air_height[0]=0.
 	kit.earn(r,0,true,.1)
 	_check(r.pending==0.,"airborne drift and straight line do not charge")
+	r.slide_side=-1.
 	for i in 50:kit.earn(r,0,true,-1.)
 	var credit:=r.pending
-	_check(credit>1. and credit<2. and r.reserve==0. and r.events.is_empty(),"drift credit is pending until release")
+	_check(credit>1. and credit<2. and r.reserve==0. and r.events==["drift1","drift2"],"notify drift stages while credit is pending")
 	kit.earn(r,0,false,0.)
-	_check(r.reserve==credit and r.pending==0. and r.events==["charge1"],"release banks drift with supplies off")
+	_check(r.reserve==credit and r.pending==0. and r.events.slice(-2)==["drift_exit","charge1"] and kit.kick_until[0]>r.time,"release kicks and banks drift with supplies off")
 	r.meters[1]=5.
 	r.dynamics.resolve(r)
 	kit.earn(r,0,false,0.)
@@ -431,6 +432,7 @@ func _meter(stage:Stage,hud:Probe) -> void:
 	_key(stage,KEY_F2)
 	var r:=stage.race
 	r.time=20.
+	r.speed[0]=22.
 	r.items.pending[0]=.5
 	await _redraw(hud)
 	_check(hud.text.has("DRIFT") and not hud.text.has("SHIFT") and hud.cells==PackedFloat32Array([0,0,0]),
@@ -450,6 +452,14 @@ func _meter(stage:Stage,hud:Probe) -> void:
 		await _redraw(hud)
 		_check(hud.cells==expected and hud.text.has("BANKED") and hud.text.has("SHIFT"),
 				"HUD lights %d spendable cells"%(i+1))
+	r.slide_side=1.
+	for j in 74:r.items.earn(r,0,true,1.)
+	await _redraw(hud)
+	_check(hud.text.has("DRIFT 3") and hud.cells==expected,"stage three is visible with all three cells full")
+	r.items.earn(r,0,false,.0)
+	await _redraw(hud)
+	_check(hud.text.has("KICK 3") and hud.cells==expected,"release displays the stage independently of the bank")
+	r.time+=1.1
 	r.power=Kit.SUN
 	await _redraw(hud)
 	_check(hud.text.has("Saved for later") and not hud.text.has("E"),"full reserve stores an extra Sunburst until there is room")

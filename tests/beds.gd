@@ -30,6 +30,10 @@ func _verify():
 		mixer.cue(id)
 		expect(p[id].playing,id+" reaches actual Godot player")
 		p[id].stop()
+	for id in ["drift1","drift2","drift3","drift_exit"]:
+		mixer.cue(id)
+		expect(p[id].playing and p[id].pitch_scale>1. and p[id].volume_db<.0,id+" has its own soft cue")
+		p[id].stop()
 	for id in ["snow_run","wash_run"]:
 		expect(p[id].playing and p[id].stream.loop_mode==AudioStreamWAV.LOOP_FORWARD,"loop "+id)
 	var heard:=[]

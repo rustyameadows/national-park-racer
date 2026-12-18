@@ -232,11 +232,18 @@ func _step()->void:
 	var reverse:=controls.reversing(race.H,race.speed[0])
 	var pedal:=1. if auto_gas and controls.drive==.0 else controls.drive
 	race.advance(pedal,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
-	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
+	surge=move_toward(surge,_surge_target(),.085 if race.boost>.0 or race.items.kick_until[0]>race.time else .045)
 	_motion_tick()
 	if not capturing:
 		for id in race.events:music.cue(id)
 		if pad>=0 and not race.automatic and haptics:_haptic_tick()
+
+func _surge_target()->float:
+	var kit:=race.items
+	if race.boost>.0:return 1.
+	if kit.kick_until[0]>race.time:return .30+.14*kit.kick_level[0]
+	if maxf(kit.firefly[0],maxf(kit.wake_until[0],kit.aurora[0]))>race.time:return .53
+	return .0
 
 func _silence_pad()->void:
 	grip_pulse=.0
@@ -252,7 +259,9 @@ func _haptic_tick()->void:
 			"boost","clean_pass":grip_pulse=.42
 			"drop","splash","land","bump","tag":impact_pulse=maxf(.35,race.shock*.88)
 			"gravel","powder","ford":impact_pulse=.22
-			"charge1","charge2","charge3":grip_pulse=.21
+			"charge1","charge2","charge3":grip_pulse=maxf(grip_pulse,.21)
+			"drift1","drift2","drift3":grip_pulse=.10+.075*race.items.drift_level[0]
+			"drift_exit":grip_pulse=.22+.085*race.items.kick_level[0]
 	if race.completed>=race.LAPS:
 		_silence_pad()
 		return

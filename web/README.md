@@ -9,6 +9,7 @@
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
 - The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. Tap R / RB or Space to [hop](../README.md#hops-and-drops-in-free-drive). Hold it with gas and steering to drift. On a touchscreen, tap **Hop** in Free drive. ZL, ZR and Y boost in both driving modes. Xbox uses LT and RT. PlayStation uses L2 and R2, Cross for gas, Circle for brake and Triangle for face-button boost. Each tap spends one Race charge. Explore has unlimited boost. Tap for a burst or hold with A to sustain it. Use L / LB for an item in Race and the radio in Explore.
 - Choose **Trip settings → Race format** for Full Race, Boosts Only or Driving Only. All three have five automatic gears and drafting. Direct links accept `?park=joshua-tree&race=full`, `?park=joshua-tree&race=boosts` and `?park=joshua-tree&race=driving`. A link selects a format without changing the saved preference. Explore is independent.
+- Hold R / RB or Space into a bend and release at **DRIFT 1**, **2** or **3** for a kick in Full Race or Boosts Only. The kick works even with a full bank. Keep the gas down to build speed through fifth.
 - In Full Race, drive through a mystery pin to reveal your item. Each lane returns in 0.15 seconds. The draw favors defensive items up front and recovery tools further back. Press L / LB or E to use the item. You can carry a spare Sunburst with a full meter.
 - In **Trip settings**, choose a fifth or twelfth place grid start and optional **Auto gas**. Auto gas can also be changed while paused. It leaves steering, braking, drifting and items under player control.
 - Orbit the driver a full 360° and tilt with the right stick, a drag or the arrow keys. Your chosen angle stays with the driver through turns. Click the right stick (R3) or press R to return behind the kart. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
@@ -77,6 +78,7 @@ node controls.cjs race drive
 node airtime.cjs
 node racing.cjs nintendo hub standard
 node momentum.cjs driving boosts full
+node drift.cjs
 node mystery.cjs back front
 python3 -B test_local.py
 node hub.cjs dist
@@ -96,7 +98,7 @@ W=1920 H=1080 QUALITY=high node bench.cjs JOTR JOTR/race/2/2 OLYM OLYM/race/8/1 
 L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 ```
 
-The momentum test reads the rendered gear bars during launch. It checks settings, guide text, restart, touch controls and the 844 × 390 phone layout. The [race balance tests](../tests/Racing.md) drive the shared Godot simulation without rendering.
+The drift test checks that Rally is the default, then uses Friendly and Boosts Only to isolate a left turn at Joshua Tree. It drives with an emulated Switch pad and reads the drift marks, kick and stored charge from rendered frames. The momentum test reads the rendered gear bars during launch. It checks settings, guide text, restart, touch controls and the 844 × 390 phone layout. The [race balance tests](../tests/Racing.md) drive the shared Godot simulation without rendering.
 
 The input-order test needs only Node. It checks every picture choice against the raw button order, including the Linux Hub. The setup tests cover connection, pairing instructions, remapping, trigger calibration, blocked browser APIs, touch and offline drawings. The recovery test starts at the same Joshua Tree position for W, B and A, compares direction, then tests loss and reconnection in Explore and Race. Browser tests simulate controller input. Physical pairing remains a separate hardware check.
 

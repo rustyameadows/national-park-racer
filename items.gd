@@ -7,6 +7,11 @@ const STEP:=1./60.
 const RETURN:=.15
 const REACH:=1.60
 const BOOST_TIME:=1.38
+# Effective seconds on a loaded tire, then the duration and speed of
+# each release. This meter works even when all three bank cells are full.
+const DRIFT_COST:=[.29,.69,1.16]
+const KICK_TIME:=[.36,.68,1.06]
+const KICK_SPEED:=[4.3,6.7,9.25]
 const CANOPY_TIME:=4.1
 const FIREFLY_TIME:=2.35
 const GUST_TIME:=.67
@@ -21,6 +26,12 @@ var kind:=PackedInt32Array()
 var row:=PackedInt32Array()
 var bank:=PackedFloat64Array()
 var pending:=PackedFloat64Array()
+var drift_work:=PackedFloat64Array()
+var drift_level:=PackedInt32Array()
+var kick_level:=PackedInt32Array()
+var kicked:=PackedFloat64Array()
+var kick_until:=PackedFloat64Array()
+var _last_bend:=PackedFloat64Array()
 var drafting:=PackedByteArray()
 var chasing:=PackedByteArray()
 var midfield:=.0
@@ -137,11 +148,11 @@ func setup(route:RefCounted, fractions:Array):
 	var source:=RandomNumberGenerator.new()
 	source.randomize()
 	seed_draws(source.randi())
-	for v in [bank,paused_burst,pending,held,kind,row,drafting,chasing,breeze,pickups,uses,boosts,spin_side,tags_by,shoves_by]:v.resize(COUNT)
+	for v in [bank,paused_burst,pending,drift_work,drift_level,kick_level,held,kind,row,drafting,chasing,breeze,pickups,uses,boosts,spin_side,tags_by,shoves_by]:v.resize(COUNT)
 	held.fill(-1)
 	kind.fill(-1)
 	effects.resize(SOUNDS.size())
-	for v in [run_start,next_run,blown,banked,spent,boost_until,canopy,firefly,aurora,wake_until,protected_until,blocked,tagged,caught,used,gust_until,last_trail,stagger]:
+	for v in [run_start,next_run,blown,banked,_last_bend,kicked,kick_until,spent,boost_until,canopy,firefly,aurora,wake_until,protected_until,blocked,tagged,caught,used,gust_until,last_trail,stagger]:
 		v.resize(COUNT)
 		v.fill(-100.)
 	for index in stations.size():
@@ -152,7 +163,10 @@ func setup(route:RefCounted, fractions:Array):
 # so a boosted exit cannot run through hazards during respawn. Already
 # released stones, traps and trails still belong to the rest of the race.
 func on_fall(i:int,t:float)->void:
-	pending[i]=0.
+	_clear_drift(i)
+	kick_until[i]=t
+	kicked[i]=-100.
+	kick_level[i]=0
 	paused_burst[i]=.0
 	drafting[i]=0
 	chasing[i]=0
@@ -181,25 +195,57 @@ func spend(r:RefCounted,i:int)->void:
 	boosts[i]+=1
 	if not i:r.events.append("boost")
 
-func earn(r:RefCounted,i:int,sliding:bool,corner:float)->void:
-	chasing[i]=0
-	if not boosts_enabled or r.absent(i) or boost_until[i]>r.time or stagger[i]>r.time or aurora[i]>r.time:
-		pending[i]=0.
+func _clear_drift(i:int)->void:
+	pending[i]=.0
+	drift_level[i]=0
+	drift_work[i]=.0
+	_last_bend[i]=-100.
+
+func _slide(r:RefCounted,i:int,sliding:bool,corner:float,pedal:float)->void:
+	# Drift stages are independent of stored boosts. Charge only on
+	# the road, in the turn direction latched at entry. Countersteering
+	# is legal. Don't farm a straight or carry a charge to the next bend.
+	if not r.clean_slide(i) or r.speed[i]<7. or r.branch[i]==2:
+		_clear_drift(i)
 		return
-	# Commitment matters more than holding the button on a gentle bend.
-	# Check the latched entry side, not current stick input: countersteering
-	# is a valid way to hold the slide through an apex.
+	if r.time-_last_bend[i]>.34 and drift_work[i]>.0:
+		drift_level[i]=0
+		drift_work[i]=.0
+	if not sliding:
+		var stage:=drift_level[i]
+		if stage and pedal>=.0 and r.air_height[i]<.02:
+			kicked[i]=r.time
+			kick_level[i]=stage
+			kick_until[i]=r.time+KICK_TIME[stage-1]
+			if not i:r.events.append("drift_exit")
+		if pending[i]>.0:charge(r,i,pending[i])
+		_clear_drift(i)
+		return
+	var aligned:bool=i!=0 or r.automatic or r.slide_side*corner>.0
+	var turn:=absf(corner)
+	if not aligned or turn<.19 or r.air_height[i]>=.02:return
+	_last_bend[i]=r.time
+	var rate:float=r.tune(i).w*smoothstep(7.,17.,r.speed[i])
+	drift_work[i]=minf(DRIFT_COST[2],drift_work[i]+STEP*rate*lerpf(.67,1.20,smoothstep(.19,.85,turn)))
+	var stage:=drift_level[i]
+	if stage<3 and drift_work[i]+.00001>=DRIFT_COST[stage]:
+		drift_level[i]+=1
+		if not i:r.events.append("drift%d"%(stage+1))
+	if turn>.32 and boost_until[i]<=r.time:
+		var weight:=lerpf(.48,1.,smoothstep(.32,.94,turn))
+		var credit:float=(1.09+.20*smoothstep(.87,1.,turn))*rate*turn*weight
+		pending[i]=minf(3.-bank[i],pending[i]+STEP*credit)
+
+func earn(r:RefCounted,i:int,sliding:bool,corner:float,pedal:=1.)->void:
+	chasing[i]=0
+	if not boosts_enabled or r.absent(i) or stagger[i]>r.time or aurora[i]>r.time or blown[i]>r.time:
+		_clear_drift(i)
+		kick_until[i]=minf(r.time,kick_until[i])
+		return
+	if pedal<.0 or r.hit[i]>.38:kick_until[i]=minf(r.time,kick_until[i])
 	var cashing:=pending[i]>.0
-	var aligned:bool=i!=0 or r.automatic or r.slide_side*corner>=.0
-	if sliding and aligned and absf(corner)>.32 and r.air_height[i]<.02 and r.clean_slide(i):
-		var weight:=lerpf(.48,1.,smoothstep(.32,.94,absf(corner)))
-		# A sustained hairpin still earns one full charge in under a
-		# second. Gentle turns build it more slowly over several exits.
-		var rate:float=(1.09+.20*smoothstep(.87,1.,absf(corner)))*r.tune(i).w*absf(corner)*weight*minf(1.,r.speed[i]/17.)
-		pending[i]=minf(3.-bank[i],pending[i]+STEP*rate)
-	elif not sliding and pending[i]>0.:
-		charge(r,i,pending[i])
-		pending[i]=0.
+	if sliding or cashing or drift_work[i]>.0:_slide(r,i,sliding,corner,pedal)
+	if boost_until[i]>r.time:return
 	if drafting[i] and not sliding and r.speed[i]>5. and r.air_height[i]<.02 and r.hit[i]<.08 and r.brake[i]<.5:charge(r,i,STEP*.263)
 	# Clean running still pays when the draft has gone out of reach.
 	# Only restore charge, never modify pace, place or other racers.

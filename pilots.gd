@@ -43,12 +43,6 @@ func think(r:RefCounted)->void:
 		if r.time>=_next[i]:
 			var level:=clampi(r.difficulty,0,2) if i else 1
 			var who:=(driver+i)%COUNT
-			# Rally mixes two quick rivals, a third who takes occasional
-			# risks, and two learners among the ordinary drivers.
-			# Seats stay fixed throughout the race, independent of player rank.
-			if level==1 and i:
-				if i==2 or i==8:level=0
-				elif i in [3,5] or (i==6 and sin(r.meters[i]*.011+who)>-.03):level=2
 			_plan(r,i,level,who,STYLE[who])
 			# A driver thinking about passing can be a beat late turning
 			# in. Vary the cadence per seat without non-replayable RNG.
@@ -76,26 +70,34 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 	if level==2:lapse*=.25
 	var late:=lapse*smoothstep(.18,.63,maxf(sharp,absf(bend)))
 	throttle[i]=1.-entry*(.49*caution+.48*(1.-grip))
-	if level==0:
-		# Give beginners two steady cars to follow after the opening
-		# pack spreads out. They still lift early before tight bends.
-		var steady:bool=r.difficulty==0 and i in [4,6]
-		throttle[i]*=(.815 if steady else .714)+.029*(who%4)
-		if v<12.:throttle[i]=maxf(.61,throttle[i])
-		if v>(36. if steady else 34.)+(who%4) and entry>.08:throttle[i]*=.51
-		if v>(42.5 if steady else 40.3)+1.15*(who%4):throttle[i]=minf(throttle[i],.27)
-	elif i and level==1:
-		# Enough full-throttle stretches to keep a fight alive in a
-		# driving-only race. Save a little grip when looking for a gate.
-		var ease:=.038+.062*(.5+.5*rhythm)+.008*(who%3)
-		throttle[i]*=1.-ease*(1. if kit.enabled else .52)
-	elif i:throttle[i]*=1.-.013*lapse
-	if d<0.:throttle[i]=1.-caution*.29
+	# All seats take their pace from the chosen setting. Roll in and
+	# out of the gas over stretches of road, independent of human rank.
 	if i:
+		var wave:=.5+.5*rhythm
+		if level==0:
+			throttle[i]*=.69+.027*(who%4)+.06*wave
+			if v>(32.8+.86*(who%4)) and entry>.1:throttle[i]*=.66
+		elif level==1:
+			# Two confident rivals, six regulars and three cautious drivers.
+			var pace:=.89 if i in [3,5] else .74 if i in [2,8,11] else .803
+			throttle[i]*=pace+.014*(who%3)+.071*wave
+		else:
+			throttle[i]*=.957+.012*(who%4)+.02*wave
+		throttle[i]=clampf(throttle[i],.45,1.)
+		if d<.0:throttle[i]=maxf(throttle[i],.81+.063*level)
 		var wait:=(.06+.043*(who%5)+.038*_reaction[i])*(1.45-.40*level)
 		if r.time-r.countdown<wait:throttle[i]=.0
 		else:throttle[i]*=1.-.22*late
 	var trigger:=(.35 if level==2 else .396)+.45*caution+.24*late-(.066 if _slide[i] else .0)
+	# Learners and Rally drivers choose their drift entries. Commit
+	# through the bend once they have turned in. Use driver and road
+	# position, never the player's position, to vary the decision.
+	if i and level<2 and not _slide[i] and kit.boosts_enabled:
+		var read:=.5+.5*sin(d*.015+1.85*who)
+		var risk:=.051 if style==APEX else .142 if style==PATIENT else .098
+		var confident:=level==1 and i in [3,5]
+		trigger+=(risk+.147*read)*(.57 if confident else 1.)+(.14 if level==0 else .0)
+		if kit.boost_until[i]>r.time or kit.aurora[i]>r.time:trigger+=1.
 	_slide[i]=int(path!=2 and v>7. and absf(bend)>trigger and near*bend>0. and absf(x)<3.65)
 
 	var leader:=_traffic(r,i,d,x,path)
@@ -235,7 +237,8 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 		var wait:=3.46+patience*2.54+.56*(who%4)
 		if full:
 			first+=.68*((who*5+1)%8)
-			wait+=2.15+.47*((who+1)%4)+1.4*_reaction[i]
+			wait+=4.55+.64*((who+1)%4)+1.8*_reaction[i]
+		if r.difficulty<2:first+=2.25 if r.difficulty==1 else 3.4
 		var launch:bool=r.time-r.countdown>first
 		var refill:=wait*.82 if full else 4.48
 		var ready:bool=r.time-kit.spent[i]>(refill if kit.bank[i]>2.8 else wait)

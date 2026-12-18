@@ -36,13 +36,13 @@ func motor()->void:
 	for frame in 186:
 		r.advance(1.)
 		if frame in [0,14,29,59,119,185]:levels.append(snappedf(r.speed[0],.01))
-	check(levels[0]<.1 and levels[1]>2. and levels[2]<12. and levels[3]>18. and levels[4]>32. and levels[4]<35. and levels[5]>40. and levels[5]<43.,"digital gas ramps progressively")
+	check(levels[0]<.1 and levels[1]>2. and levels[2]<7. and levels[3]>10. and levels[3]<13. and levels[4]>20. and levels[4]<22. and levels[5]>27. and levels[5]<30.,"digital gas ramps progressively")
 	var v:=r.speed[0]
 	for j in 60:
 		var previous:=r.speed[0]
 		r.advance(0.)
-		check(r.speed[0]<previous and r.speed[0]>previous-.18,"lifting starts a gentle coast immediately")
-	check(v-r.speed[0]<8. and v-r.speed[0]>4.,"one second of roll")
+		check(r.speed[0]<previous-.135 and r.speed[0]>previous-.21,"lifting sheds speed progressively, starting on the first tick")
+	check(v-r.speed[0]<11. and v-r.speed[0]>9.,"one second of roll")
 	print("Engine at 1,15,30,60,120,186 ticks ",levels,"   coast 1s ",snappedf(r.speed[0],.01))
 	for gas:float in [0.,1.]:
 		var a:=rig(42.)
@@ -55,14 +55,14 @@ func motor()->void:
 			peak=maxf(peak,a.speed[0])
 		var advantage:=a.meters[0]-b.meters[0]
 		print("Boost  gas ",gas,"  peak ",snappedf(peak,.01),"  advantage in 1.5s ",snappedf(advantage,.01))
-		check(peak>56. and peak<58. and advantage>14. and advantage<(17. if gas else 29.) and a.boost==0.,"boost adds clear passing distance without dominating top gear")
+		check(peak>56. and peak<58. and advantage>(13. if gas else 29.) and advantage<(17. if gas else 34.) and a.boost==0.,"boost adds clear passing distance without dominating top gear")
 		check(a.speed[0]>52.,"release retains momentum")
 		for tick in 95:a.advance(gas)
-		check(a.speed[0]<48. and a.speed[0]>(46. if gas else 40.),"overspeed rolls back toward cruise or coasts through it")
+		check((a.speed[0]>46. and a.speed[0]<48.) if gas else (a.speed[0]>26. and a.speed[0]<35.),"overspeed rolls back toward cruise or coasts through it")
 	var launch:=rig()
 	launch.reserve=1.
 	launch.advance(0.,0.,false,true)
-	check(launch.speed[0]>.4 and launch.reserve==0.,"boost from standstill does work")
+	check(launch.speed[0]>.32 and launch.speed[0]<.4 and launch.reserve==0.,"boost from standstill does work")
 	launch.advance(-1.,0.,false,true)
 	check(launch.speed[0]<.5 and launch.items.boosts[0]==1,"braking wins and no second spend without charge")
 
@@ -77,7 +77,7 @@ func profiles()->void:
 			check(r.tune(j)==Race.TUNE[(who+j)%Race.DRIVERS],"CPU and player carry the same driver tuning")
 		for j in 60:r.advance(1.)
 		first_second.append(snappedf(r.speed[0],.01))
-		for j in 360:r.advance(1.)
+		for j in 660:r.advance(1.)
 		top.append(snappedf(r.speed[0],.01))
 		for j in 18:r.advance(1.,.58)
 		steering.append(snappedf(r.lane[0],.001))
@@ -87,7 +87,7 @@ func profiles()->void:
 		r.advance(1.)
 		store.append(snappedf(r.reserve,.001))
 		check(is_finite(r.speed[0]) and r.speed[0]>20.,"every kart drivable")
-	check(first_second.find(first_second.max())==1 and first_second.max()-first_second.min()>5.,"June has fastest launch")
+	check(first_second.find(first_second.max())==1 and first_second.max()-first_second.min()>2.7,"June has fastest launch")
 	check(top.find(top.max())==5 and top.max()/top.min()>1.05,"Dash has highest top gear")
 	check(steering.find(steering.max())==6 and steering.min()>.0,"Fern has most steering bite")
 	check(store.find(store.max())==7 and store.min()>.2,"Riff banks fastest")

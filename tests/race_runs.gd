@@ -30,7 +30,7 @@ func _init()->void:
 		printerr("Use standard, boosts or driving")
 		quit(2)
 		return
-	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","hold","reserve","attack","plain","drift","items","casual","coast","save_lap","late"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
+	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","hold","reserve","attack","plain","drift","items","casual","coast","save_lap","late","lift","slide"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
 		printerr("Bad race arguments ",args)
 		quit(2)
 		return
@@ -97,6 +97,7 @@ func _init()->void:
 		_spend=false
 		if r.time<r.countdown:continue
 		supply.observe(r)
+		if r.items.kicked[0]==r.time:duels.stages[r.items.kick_level[0]-1]+=1
 		if tick%3==0:duels.observe(r)
 		if tick%300==0:samples.append([snappedf(r.clock,.01),r.rank,snappedf(r.meters[0],.01)])
 		peak=maxf(peak,r.speed[0])
@@ -182,8 +183,12 @@ func _decide(r:Race,style:String)->void:
 	var far:float=r.route.bend(d+maxf(9.,v*.65),path)
 	# No drifting or shortcut optimisation. React to turns and a
 	# little repeatable variation in the line. Spend what comes along.
-	if style in ["casual","coast","save_lap"]:
+	if style in ["casual","coast","save_lap","lift","slide"]:
+		# Paired with coast. Only the pedal changes, once per 7 seconds.
+		if style=="lift" and fposmod(r.clock,7.)>6.5:_gas=.0
 		_steer=clampf(_steer+.3*bend+.14*sin(r.clock*1.67),-1.,1.)
+		# Same steering decisions as coast. Only the drift button changes.
+		if style=="slide":_drift=path!=2 and absf(bend)>(.29 if _drift else .39) and v>8.
 		_fire=r.power>=0 and r.time-r.items.caught[0]>.75
 		_spend=r.reserve>=1. and r.boost<=.01 and absf(bend)<.48 and (style=="casual" or style=="save_lap" and r.completed>0)
 		return
