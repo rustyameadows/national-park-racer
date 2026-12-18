@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103e38">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="@@CREST@@">
+<title>Race lab · PARKBOUND</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <a id="brand" href="#gap"><img width="55" height="40" src="@@CREST@@" alt=""><b>PARKBOUND</b><span>Race lab</span></a>
+  <nav aria-label="Race lab" id="tabs"></nav>
+  <button id="help" type="button" aria-label="How it works"><span class="ico">?</span><span>Guide</span></button>
+</div></header>
+<main class="wrap">
+  <div class="mast" id="mast"></div>
+  <div id="board"><noscript>This interactive viewer needs JavaScript. All data is included in this file.</noscript></div>
+  <div role="alert" id="error" hidden></div>
+</main>
+<footer class="wrap"><span class="mark">PARKBOUND</span><span id="foot"></span><button id="methods" type="button">How it works</button></footer>
+<dialog id="guide" aria-labelledby="about"><div class="reading">
+  <div class="between"><h2 id="about">How it works</h2><button type="button" id="dismiss" aria-label="Close guide">✕</button></div>
+  <div id="details"></div>
+  <details><summary>Lato font license</summary><pre>@@LICENSE@@</pre></details>
+</div></dialog>
+<script>
+'use strict';
+const META=@@META@@;
+const RESULTS=@@RESULTS@@;
+const TRACES=@@TRACES@@;
+@@CODE@@
+</script>
+</body>
+</html>

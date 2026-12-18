@@ -1,0 +1,74 @@
+extends SceneTree
+# Use the same level road as tests/momentum.gd and the HUD's JOTR scale.
+const Race:=preload("res://race.gd")
+const Kit:=preload("res://items.gd")
+const Pilots:=preload("res://pilots.gd")
+const Box:=preload("res://drivetrain.gd")
+const Desert:=preload("res://route.gd")
+const Trip:=preload("res://trip.gd")
+const B:=preload("res://trail_badges.gd")
+const Collision:=preload("res://collisions.gd")
+const Track:=preload("res://tests/handling.gd").Track
+
+class Road extends Track:
+	func limit(_d:float)->float:return 40.5
+
+func car(i:int)->Race:
+	var r:=Race.new(Road.new())
+	r.automatic=false
+	r.pilots.driver=i
+	r.time=6.
+	r.lane.fill(.0)
+	r.intention.fill(.0)
+	for j in Race.DRIVERS:r.meters[j]=150.-j*12.
+	return r
+
+func run(i:int,mode:int)->Dictionary:
+	var r:=car(i)
+	var shifts:=[]
+	var trace:=[]
+	var origin:=r.meters[0]
+	var travel:=[0]
+	var top:=Box.TOP*r.tune(0).x
+	var near:=-1
+	var gear:=-1
+	r.reserve=1.
+	trace.append(0)
+	for tick in 960:
+		r.time+=Race.H
+		if mode==1 and tick==600:r.items.spend(r,0)
+		var gas:=.0 if mode==2 and tick>=600 and tick<660 else 1.
+		r._drive(0,gas,.0,false)
+		if gear!=r.gears[0].gear:
+			gear=r.gears[0].gear
+			shifts.append([tick,gear+1])
+		if near<0 and r.speed[0]>=.98*top:near=tick+1
+		if tick%3==2:
+			trace.append(roundi(r.speed[0]*36./Desert.scale_m))
+			travel.append(roundi((r.meters[0]-origin)*100./Desert.scale_m))
+	assert(near>0)
+	return {"trace":trace,"travel":travel,"near":near,"shifts":shifts}
+
+func _init()->void:
+	var karts:=[]
+	var scales:={}
+	for p in Trip.STOPS:
+		scales[p.code]=Desert.scale_m if p.code=="JOTR" else (preload("res://bryce/route.gd").scale_m if p.code=="BRCA" else preload("res://atlas/route.gd").scale_m)
+	for i in 12:
+		var stats:Vector4=Race.TUNE[i]
+		karts.append({"style":Pilots.STYLE[i],"tune":[stats.x,stats.y,stats.z,stats.w],"runs":[run(i,0),run(i,1),run(i,2)]})
+	var pins:=[]
+	for i in 7:
+		pins.append(B.FRAME.format({"art":B.ART[i],"top":B.TOP[i],"base":B.BASE[i]}))
+	var properties:={
+		"karts":karts,"parks":Trip.STOPS,"scale":scales,"levels":Pilots.LEVELS,
+		"up":Box.UP,"down":Box.DOWN,"speed":Box.TOP,"shift":Box.SHIFT,
+		"refill":Kit.ROAD_SECONDS,"duration":Kit.BOOST_TIME,"pass":Collision.PASS_CREDIT,
+		"cost":Kit.DRIFT_COST,"time":Kit.KICK_TIME,"kick":Kit.KICK_SPEED,
+		"weights":[Kit.FIRST,Kit.FRONT,Kit.MIDDLE,Kit.CHASE,Kit.TAIL],
+		"maxRun":Kit.MAX_RUN,"itemNames":B.NAMES,"pins":pins,"restock":Kit.RETURN,
+		"canopy":Kit.CANOPY_TIME,"firefly":Kit.FIREFLY_TIME,"gust":Kit.GUST_TIME,
+		"grid":Race.GRID,"hop":Race.HOP_IMPULSE,"gravity":Race.GRAVITY,
+	}
+	print("BENCH ",JSON.stringify(properties))
+	quit()

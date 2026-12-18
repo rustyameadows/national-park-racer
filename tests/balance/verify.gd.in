@@ -1,0 +1,97 @@
+extends SceneTree
+const Race:=preload("res://race.gd")
+const Track:=preload("res://tests/handling.gd").Track
+
+func _init()->void:
+	var r:=Race.new(Track.new())
+	var kit:=r.items
+	var outputs:=[]
+	# Unobstructed test fixture. One second on a flat, settled tire.
+	r.automatic=false
+	r.speed[0]=35.
+	r.lead.slide_side=1.
+	r.time=14.
+	for gas:float in [1.,.999,.989,.8]:
+		for mode in ["air","draft","chase"]:
+			for gap in [0,46,47,57,85,126]:
+				if gap>0 and mode!="chase":continue
+				kit.midfield=gap+r.meters[0]
+				kit.drafting[0]=int(mode=="draft")
+				r.reserve=.0
+				var ticks:=[]
+				for j in 2100:
+					r.time+=Race.H
+					kit.earn(r,0,false,.0,gas)
+					if r.reserve>=ticks.size()+1:ticks.append(j+1)
+					if ticks.size()==3:break
+				outputs.append(["meter",gas,mode,gap,ticks])
+	for i in 12:
+		r.pilots.driver=i
+		for turn:float in [.18,.19,.32,.39,.62,.94,1.]:
+			for duration:float in [.3,.65,1.,1.25,2.5]:
+				r.reserve=.0
+				kit._clear_drift(0)
+				kit.drafting[0]=0
+				kit.midfield=.0
+				for j in roundi(duration*60):
+					r.time+=Race.H
+					kit.earn(r,0,true,turn,1.)
+				var before:=r.reserve
+				var stage:=kit.drift_level[0]
+				r.time+=Race.H
+				# Release without another tick of road credit.
+				kit.earn(r,0,false,turn,.0)
+				outputs.append(["drift",i,turn,duration,stage,r.reserve-before])
+	kit.seed_draws(313)
+	for rank in range(1,13):
+		for gap in [0,1,13,18,45,64,65,87,120]:
+			if rank<=6 and gap>0:continue
+			for j in 10:
+				# Set all karts ahead to the same distance, so sixth is
+				# exactly gap units ahead. Use a tiny positive gap for ties.
+				r.meters.fill(-10.)
+				r.meters[0]=.0
+				for i in range(1,rank):r.meters[i]=maxf(gap,.02)
+				var gap_test:=r.meters[1] if rank>6 else .0
+				var bank:float=[0.,1.,1.99,2.,2.5,2.99,3.,3.,2.1,2.97][j]
+				kit.bank[0]=bank
+				kit.spent[0]=r.time-2.*j
+				kit.next_run[0]=r.time+(1. if j==9 else -1.)
+				kit._last[0]=j%8-1
+				kit._repeat[0]=1+j%2
+				kit._dry[0]=2 if j in [1,5] else 0
+				var args:={"place":rank,"gap":gap_test,"bank":bank,"recent":j*2,"last":kit._last[0],"repeat":kit._repeat[0],"dry":kit._dry[0],"lock":j==9}
+				kit._draw(r,0)
+				kit._run(r,0)
+				outputs.append(["item",args,kit.measured,kit.aurora[0]-r.time])
+	# Ask the real pilot about clean, open opportunities on a constant bend.
+	# Choose d so that the deterministic chance wave peaks at this point.
+	var race:=Race.new(Track.new())
+	var pilots:=race.pilots
+	for level in 3:
+		race.difficulty=level
+		for i in range(1,12):
+			var d:float=(PI/2.+TAU*7.-i*2.31)/.033
+			pilots._reaction[i]=.5
+			for n in 96:
+				var mode:String=["launch","later","pass"][n%3]
+				var kind:String="boosts" if n%7==0 else ["friendly","stock","expert"][level]
+				var elapsed:float=[.1,1.37,3.19,4.68,7.42,8.93,9.31,10.83,11.31,12.81,14.21,17.62][floori(n/3.)%12]
+				var cells:float=[.74,1.,1.8,2.7,2.8,2.9,3.][(n*5+i)%7]
+				var ahead:float=[3.9,4.,4.1,5.5,5.6,6.3,7.2,8.7][(n*3+i)%8]
+				var bend:float=[.05,.13,.23,.25,.38,.43,.49,.61,.14,.095,.18][(n*7+i)%11]
+				race.route.turn=bend
+				race.meters[i]=d
+				race.lane[i]=.0
+				pilots.line[i]=2. if mode=="pass" else .0
+				race.time=race.countdown+(elapsed if mode=="launch" else 36.)
+				race.items.enabled=kind!="boosts"
+				race.items.bank[i]=cells
+				race.items.spent[i]=-100. if mode=="launch" else race.time-elapsed
+				race.items.boost_until[i]=-100.
+				var prior:=race.items.boosts[i]
+				pilots._split(race,i,level,i,ahead,mode=="pass",bend,bend)
+				var options:={"i":i,"level":level,"k":kind,"mode":mode,"cells":cells,"seconds":elapsed,"ahead":ahead,"bend":bend}
+				outputs.append(["pilot",options,race.items.boosts[i]>prior])
+	print("CHECK ",JSON.stringify(outputs))
+	quit()

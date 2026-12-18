@@ -1,0 +1,97 @@
+
+# Appended to an isolated copy of the regular single-player test.
+# Rows cover the start through the first finish, including the finish tick.
+# The base script keeps going until it knows the player's official placing.
+var record := {}
+var trail := []
+var totals := []
+var leaders := PackedInt32Array()
+var close_ticks := 0
+var clear_ticks := 0
+var longest := 0
+var under_pressure := 0
+var first_flag := false
+var count := 0
+var moments := []
+var duels_for_lead := 0
+var was_leading := false
+
+func _state(r:Race,i:int)->int:
+	var k:=r.items
+	var t:=r.time
+	if k.stagger[i]>t:return 8
+	if k.blown[i]>t:return 9
+	if k.aurora[i]>t:return 6
+	if k.boost_until[i]>t:return 1
+	if k.kick_until[i]>t:return 2
+	if k.gust_until[i]>t:return 3
+	if k.firefly[i]>t:return 4
+	if k.wake_until[i]>t:return 5
+	if r.gears[i].draft>.2:return 7
+	return 0
+
+func _record(r:Race)->void:
+	if first_flag:return
+	var k:=r.items
+	if count==0:
+		for i in 12:
+			# Gas integral, gas >= 99.9%, releases and badge uses, lead time, draft ticks.
+			totals.append([0.,0,0,0,0,0])
+			leaders.append(0)
+	count+=1
+	var best:=1
+	var nearest:=INF
+	var leader:=0
+	var hot:=false
+	for i in 12:
+		var a:Array=totals[i]
+		var pedal:float=r.pilots.throttle[i] if i else r.lead.pedal
+		a[0]+=maxf(.0,pedal)
+		if pedal>=.999:a[1]+=1
+		if k.kicked[i]==r.time:a[2]+=1
+		if k.used[i]==r.time:a[3]+=1
+		if k.drafting[i]:a[5]+=1
+		if i and r.meters[i]>r.meters[best]:best=i
+		if r.meters[i]>r.meters[leader]:leader=i
+		if i and not r.absent(i) and r.branch[i]==r.branch[0]:
+			nearest=minf(nearest,absf(r.meters[i]-r.meters[0])/r.route.scale_m)
+		if is_finite(r.finish_at[i]):first_flag=true
+		if k.spent[i]==r.time or k.kicked[i]==r.time or k.used[i]==r.time:
+			hot=true
+	if first_flag:leader=r.finish_at.find(Array(r.finish_at).min())
+	totals[leader][4]+=1
+	leaders[best]+=1
+	if leader==0 and not was_leading:duels_for_lead+=1
+	was_leading=leader==0
+	if nearest<=10.:
+		close_ticks+=1
+		if leader==0:under_pressure+=1
+		clear_ticks=0
+	else:
+		clear_ticks+=1
+		longest=maxi(longest,clear_ticks)
+	# Traces show the leader among rivals (who can change) and the player.
+	# Quantize only for display. The race clock and inputs are untouched.
+	if first_flag or count%15==1:
+		var scale:float=r.route.scale_m
+		var road:=r.meters[0]/r.total
+		trail.append([roundi(maxf(.0,r.time-r.countdown)*100),roundi((r.meters[0]-r.meters[best])/scale*10),r.rank,
+			best,roundi(3.6*r.speed[0]/scale),roundi(3.6*r.speed[best]/scale),
+			_state(r,0),_state(r,best),roundi(k.bank[0]*10),roundi(k.bank[best]*10),
+			roundi(100*maxf(.0,r.pilots.throttle[best])),roundi(road*1000)])
+	if hot:
+		for i in [0,best]:
+			if k.spent[i]==r.time:moments.append([roundi(r.clock*100),i,1])
+			if k.kicked[i]==r.time:moments.append([roundi(r.clock*100),i,2])
+			if k.used[i]==r.time:moments.append([roundi(r.clock*100),i,3+k.kind[i]])
+	if first_flag:
+		var seats:=[]
+		for i in 12:
+			var a:Array=totals[i]
+			var credits:=[]
+			for j in 6:credits.append(roundi(k.lab_credits[6*i+j]*100))
+			seats.append([roundi(1000.*a[0]/count),a[1],k.boosts[i],a[2],a[3],a[4],a[5],leaders[i],credits,
+				roundi(k.bank[i]*100),k.pickups[i]])
+		record={"count":count,"close":close_ticks,"long":longest,"pressure":under_pressure,"leadIns":duels_for_lead,
+			"winner":leader,"seats":seats,"trail":trail,"moments":moments,"flag":snappedf(r.finish_at[leader]-r.countdown,.001),
+			"length":snappedf(r.total/r.route.scale_m,.01)}
