@@ -1,0 +1,233 @@
+/* The same small, local set of Kenney symbols is used by the WebGL HUD. */
+@font-face{font-family:Buttons;src:url(art/park-buttons.ttf) format('truetype');font-display:swap}
+.padGlyph{display:inline-block;vertical-align:middle;font:normal 1.14em/1.21 Buttons;white-space:nowrap;text-transform:none;letter-spacing:0;margin:0 .07em;flex-shrink:0}
+.wordKey{font:700 .82em/1.3 system-ui}
+.noKey{color:#bed8cd}
+#connectPad{gap:.65em;white-space:nowrap}
+#connectPad #padIcon{color:#ffce72;display:inline-flex;align-items:center;justify-content:center}
+#padIcon svg{height:1.4em;width:1.4em}
+#padIcon .padGlyph{font-size:1em;margin:0}
+#connectPad.paired{background:#113c35ed;box-shadow:0 3px 0 #071b1c70,inset 0 0 0 1px #b5ebc980}
+#connectPad.paired #padIcon{color:#a3e3b8}
+#padMini{display:none}
+.bar #help{aspect-ratio:auto;padding:0 .99em;font-size:clamp(.98rem,1.17vw,1.26rem);gap:.48em}
+#options{position:relative}
+#options [data-prompt]{position:absolute;right:-5px;top:-4px;background:var(--ink);color:var(--gold);border-radius:50%;font-size:.83rem}
+#places [data-prompt],#driver [data-prompt],.pick h2 [data-prompt]{color:var(--gold)}
+.pick h2 [data-prompt]{font-size:1.2em;vertical-align:middle;line-height:0}
+.pick h2 [data-prompt]:first-child{margin-right:.65em}
+.pick h2 [data-prompt]:last-child{margin-left:.55em}
+.using-pad .modes button:has([data-prompt])>svg{display:none}
+.using-pad .driver>svg{display:none}
+#deviceToast{position:fixed;top:14vh;left:50%;transform:translateX(-50%);background:#102f29f2;padding:.75rem 1.3rem;border-radius:30px;pointer-events:none;box-shadow:0 5px 18px #081c2744;border:1px solid #9bddb7;color:#cfefca;z-index:4}
+#sheet{scroll-padding-top:6.3rem;scrollbar-color:#62857e #173834}
+#sheet:is([data-page=setup],[data-page=pair],[data-page=pad],[data-page=remap]){width:min(835px,94%);--in:clamp(16px,3vw,34px)}
+#sheet :is(button,a,select,summary){scroll-margin-bottom:1.25rem}
+#sheet summary{min-height:44px;align-content:center;cursor:pointer;list-style-position:inside;color:#ffe6a8}
+#sheet details{border-top:1px solid #fff3cf33;padding:.28rem 0}
+#sheet details p,.guideLead,.tip,.pairSteps li,.pairSignal,.capture p,#mapNotice{font:500 1rem/1.45 system-ui,sans-serif;color:#e0ecdf}
+#sheet details p{margin:.35rem 0 .85rem}
+#sheet :is(a,summary):focus-visible,.using-pad #sheet summary:focus{outline:3px solid var(--gold);outline-offset:3px}
+.guideLead{margin:0 0 1.2rem}
+#sheet[data-page=setup]{width:min(1010px,95%)}
+.padGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.25vw,16px)}
+.padChoice{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;color:var(--paper);text-align:left;border-radius:16px;overflow:hidden;background:#204e48;border:1px solid #d1e3ca36}
+.padChoice .chev{color:var(--gold);width:18px;margin-left:auto;position:absolute;right:10px;bottom:2.6rem}
+.choiceInfo{display:block;padding:.95rem 1rem 1.05rem}
+.choiceInfo b{display:block;font-size:clamp(1rem,1.6vw,1.16rem);margin-bottom:.34rem}
+.choiceInfo small{display:block;text-wrap:balance;font:500 .855rem/1.28 system-ui;color:#d5e8de}
+.plate{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 48% 32%,#fffefa,#f2e9d5);border-radius:17px}
+.padChoice .plate{aspect-ratio:1.32;border-radius:0;padding:3%}
+:is(button,.plate,.capture) svg.controllerArt{height:auto;width:100%;stroke:none;fill:none;overflow:hidden;display:block;pointer-events:none}
+.controllerArt image{mix-blend-mode:multiply}
+.padChoice .controllerArt{transition:transform .2s ease}
+@media (hover:hover){
+ .padChoice:hover{background:#2e6259;border-color:var(--gold)}
+ .padChoice:hover .controllerArt{transform:translateY(-2px) scale(1.04)}
+ :is(.guideButton.secondary,.binding,.controlTools button):hover{background:#376963}
+}
+.controllerArt circle{vector-effect:non-scaling-stroke}
+.controllerArt .keyBorder{stroke:#713715;stroke-width:6px}
+.controllerArt .keyRing{stroke:#ffcb45;stroke-width:3.5px}
+.controllerArt .echo{fill:#ffb547;transform-origin:center;transform-box:fill-box;animation:ripple 1.75s infinite}
+.controllerArt .knob{opacity:0;fill:#fff4cb;stroke:#824311;stroke-width:1.5px}
+.controllerArt .moving .knob,.controllerArt .lit .knob{opacity:1}
+.controllerArt .lit .press{fill:#ffbc2ecc;stroke:#fff8d8;stroke-width:2.5px}
+@keyframes ripple{0%{opacity:.31;transform:scale(.95)}85%,100%{opacity:0;transform:scale(1.7)}}
+.guideFooter,.testActions,.sourceLinks,.pairTools,.controlTools{display:flex;align-items:center;gap:.68rem;flex-wrap:wrap;justify-content:space-between}
+.guideFooter{padding:1.05rem 0 .8rem}
+.guideFallback{display:flex;justify-content:center;border-top:1px solid #fff4d833;padding-top:.6rem}
+.textLink,.backLink{color:#ffda8c;text-decoration:underline;text-underline-offset:.22em;font-size:.96rem;min-height:44px}
+.selectLink{overflow-wrap:anywhere;user-select:all}
+.pairSignal,.testStatus{display:flex;align-items:center;gap:.7rem;justify-content:flex-start;line-height:1.25}
+.pairSignal i,.testStatus:before{display:block;flex:none;content:'';width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px #f4c65c17;margin:0 .2rem}
+.pairSignal.good i,.testStatus.good:before{background:#95e9af;box-shadow:0 0 0 5px #98f1ab1c}
+.testHeader,.padProfile{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.72rem}
+.testHeader{margin-bottom:.94rem}
+.testStatus{font-size:1.05rem}
+.padProfile{font-size:.92rem;color:#d2e6d9}
+#PadStyle{background:#28514b;padding:.44rem .7rem;border-radius:10px;max-width:100%;font-size:.94rem;border:1px solid #fff3d230}
+.profileHelp{margin-top:.9rem;font:500 .92rem/1.32 system-ui;color:#fce8b8}
+.guideButton.secondary,.controlTools button,.controlTools select,.pairTools select{background:#265652;border:1px solid #def7d63b;border-radius:11px;padding:.64rem 1.08rem;font-size:.98rem}
+.guideButton.primary{padding:.65rem 1.2rem;border-radius:12px;height:auto;min-height:46px}
+.pairTools{margin-bottom:1rem}
+.pairBody{display:grid;grid-template-columns:.94fr 1.16fr;gap:clamp(20px,3vw,32px);align-items:center}
+.pairPreview{text-align:center}
+.pairPreview .plate{padding:4%;min-height:180px}
+.pairPreview .controllerArt:not(:only-child){max-height:117px}
+.pairPreview h3{font-size:1.26rem;letter-spacing:-.01em;margin:.85rem 0 .3rem}
+.pairTabs{background:#0a2927;display:flex;gap:.22rem;padding:.24rem;border-radius:13px}
+.pairTabs button{flex:1;min-height:38px;padding:.46rem .75rem;border-radius:10px;font-size:.97rem;white-space:nowrap;color:#c6dfd5}
+.pairTabs button[aria-pressed=true]{background:#fceaca;color:#123a32;box-shadow:0 2px #cb9057}
+.pairPreview .pairTabs{margin-top:.62rem}
+.pairPreview .pairTabs button{font-size:.86rem;padding:.36rem}
+.pairSteps ol{padding:0;margin:1rem 0 0;counter-reset:steps;list-style:none}
+.pairSteps li{position:relative;counter-increment:steps;padding-left:2.48rem;font-size:.97rem}
+.pairSteps li+li{margin-top:1rem}
+.pairSteps li:before{content:counter(steps);position:absolute;left:0;top:0;width:1.64rem;line-height:1.64rem;text-align:center;background:#ffcc68;border-radius:50%;color:#1c3933;font-family:Camp}
+.pairSteps li b{color:#fff8e4}
+.settingsLink{display:block;font-weight:700;padding-top:.56rem;text-underline-offset:.16em}
+.sourceLinks{justify-content:flex-start;gap:1.3rem;margin-bottom:.85rem}
+.liveLayout{display:grid;grid-template-columns:1.2fr 1fr;gap:1.3rem;align-items:center}
+.livePlate{padding:.85rem;align-content:center;min-height:100%}
+.shoulderKeys{display:flex;align-items:center;justify-content:space-between;gap:6px;width:82%;margin:0 auto 4px;color:#234941}
+.shoulderKeys span{display:grid;align-items:center;font-size:1.08rem;padding:3px 7px;border-radius:7px}
+.shoulderKeys .wordKey{font-size:.72rem;text-align:center}
+.shoulderKeys span:nth-child(3){margin-left:auto}
+.shoulderKeys .lit{background:#ffbe33;color:#122b24;box-shadow:0 0 0 2px #8b4b14}
+
+.padLights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.padLights>span{border-radius:9px;background:#0e2f2c;padding:.52rem .57rem;display:flex;align-items:center;gap:.58rem;font-size:.92rem;color:#e9f4db;min-height:37px}
+.padLights .wordKey{font-size:.72rem;color:#ffe6af}
+.padLights span.on,.padLights span.on .wordKey{background:#ffd275;color:var(--ink)}
+.padLights .padGlyph{font-size:1.13rem;color:#ffdc94;width:1.85rem;text-align:center}
+.padLights .on .padGlyph{color:inherit}
+.tip{font-size:.94rem;padding:.86rem 0}
+.testActions{justify-content:flex-end;gap:.85rem;margin:.45rem 0 1.1rem}
+.testActions .guideButton{min-height:46px}
+#matchFace{margin-right:auto}
+#facePrompt{margin-top:0}
+#facePrompt .padGlyph{color:var(--gold);font-size:1.28em}
+#useStick{margin:.8rem 0 0}
+#mapNotice:not(:empty){margin-top:.65rem}
+#sheet .binding{display:flex;justify-content:space-between;border:1px solid #568479;min-height:46px;padding:.46rem .88rem;background:#20504b;border-radius:11px;gap:.4rem;text-align:left}
+#sheet .binding:not(:disabled):hover{background:#32665a;border-color:var(--gold)}
+.binding .padGlyph,.swapRow .padGlyph,.binding .wordKey{color:#ffdc8c}
+.bindings{display:grid;grid-template-columns:1fr 1fr;gap:.45rem .72rem;margin-bottom:1rem}
+.capture{display:grid;justify-items:center;gap:1.1rem;padding:1rem 0;text-align:center}
+.capture h3{font:900 1.76rem Race;margin:0}
+.capture .plate{width:min(320px,85%);padding:12px}
+.capture>svg.controllerArt{width:min(280px,72%)}
+.capture .tooth{width:72px;height:auto}
+.capture .testActions{margin:.45rem 0 0;justify-content:center}
+.swapRow{border-block-start:1px solid #d3dfbc36;display:flex;justify-content:space-between;align-items:center;padding:1.16rem .5rem;font-size:1.08rem}
+.swapRow:last-of-type{margin-bottom:1.2rem}
+.controlTools{margin-bottom:1.4rem}
+.controlTools button:last-child{background:#ffce71;color:var(--ink)}
+.controlTools #checkPad{margin-left:auto}
+#sheet .controlGuide{grid-template-columns:1fr 1fr .85fr;align-items:stretch}
+.controlGuide>*{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}
+.controlGuide .padGlyph{font-size:1.2rem}
+@media(max-width:990px){
+ #padMini{display:inline}
+ #padLabel{display:none}
+ .bar #connectPad,.bar #help{padding:0 .83em}
+}
+@media(max-width:970px){.padChoice .chev{display:none}.choiceInfo{padding:.85rem .74rem 1rem}}
+@media(max-width:780px){
+ .bar #help{aspect-ratio:1;padding:0}
+ .bar #help span{display:none}
+ .padChoice .chev{display:none}
+ .padGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .padChoice .plate{aspect-ratio:1.82}
+ .padChoice .controllerArt{max-height:140px}
+ .choiceInfo{padding:.8rem}
+ .liveLayout{gap:.85rem;grid-template-columns:1fr .95fr}
+ .padLights>span{font-size:.86rem;gap:.24rem;padding:.38rem .4rem}
+ .padLights .padGlyph{font-size:1rem}
+ .controlTools #checkPad{margin-left:0}
+ .guideFooter{padding:.75rem 0}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ .bar #connectPad{width:auto;aspect-ratio:auto;font-size:.9rem;gap:.45em}
+ .bar #padIcon{display:inline-flex}
+ .bar #padMini{display:inline-block}
+ .bar{gap:6px}
+ #desk header{flex-wrap:wrap;row-gap:.65rem}
+ #desk .logo{font-size:clamp(1.14rem,5.4vw,2rem)}
+ .bar button:not(:first-child){min-height:38px;width:38px;height:38px}
+ .bar #options [data-prompt]:not([hidden]){display:inline-block}
+}
+@media(max-width:620px){
+ #sheet{max-height:94dvh;width:95%;--in:16px}
+ #sheet .title{padding-block:.85rem}
+ #sheet .title h2{font-size:1.58rem}
+ #sheet #body{padding-bottom:1rem}
+ .pairBody{grid-template-columns:1fr;gap:.85rem}
+ .pairPreview{display:grid;grid-template-columns:46% auto;grid-template-rows:auto auto;align-items:center;gap:.3rem .68rem}
+ .pairPreview h3{font-size:1.1rem;margin:0;align-self:end;grid-column:2}
+ .pairPreview .plate{grid-row:1/3;min-height:100px;padding:6% 1% 3%}
+ .pairPreview .pairTabs{grid-column:2;align-self:start;flex-direction:column;margin-top:0}
+ .pairSteps li{font-size:.92rem}
+ .pairSteps li+li{margin-top:.74rem}
+ .pairTools{margin-bottom:.65rem}
+ .padGrid{gap:.65rem}
+ .padChoice .plate{min-height:0;aspect-ratio:1.39;display:grid;padding:5%}
+ .choiceInfo{padding:.78rem .63rem .95rem}
+ .choiceInfo small{font-size:.82rem}
+ .choiceInfo b{font-size:1rem}
+ .guideLead{margin-bottom:.95rem}
+ .pairSignal{font-size:.91rem}
+ .liveLayout{display:flex;flex-direction:column}
+ .livePlate{min-height:0;width:100%;padding:.7rem;max-height:34vh}
+ .livePlate .controllerArt{max-height:min(190px,24vh)}
+ .livePlate{gap:0}
+ .shoulderKeys{width:95%}
+ .testHeader{gap:.38rem}
+ .testStatus{font-size:1rem}
+ .padProfile{width:100%}
+ .padLights{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:.32rem}
+ .padLights>span{font-size:.78rem;min-height:33px;padding:.28rem;gap:.22rem}
+ .padLights .padGlyph{width:auto;font-size:1.02rem}
+ .testActions{gap:.5rem}
+ .guideButton.primary,.guideButton.secondary,.controlTools button,.controlTools select{font-size:.9rem;padding:.5rem .72rem}
+ .guideButton.primary,.guideButton.secondary{flex:1}
+ .controlTools{gap:.5rem}
+ .controlTools select{max-width:100%;flex:1 0 100%}
+ .controlTools button{flex:1}
+ #matchFace{order:3;width:100%;justify-content:center}
+ .capture .testActions button{width:100%}
+ .controlGuide .padGlyph{font-size:1rem}
+ #sheet .binding{font-size:.83rem;padding:.45rem}
+ .bindings{gap:.44rem}
+ .capture .testActions{flex-direction:column;width:100%}
+}
+@media(max-width:500px){
+ #desk header{position:relative;align-items:center}
+ .bar #connectPad{position:absolute;top:calc(100% + .56rem);right:var(--edge);min-height:36px;height:36px;font-size:.86rem;z-index:3}
+ .bar #connectPad #padLabel{display:inline-block}
+ .bar #connectPad #padMini{display:none}
+ .bar #connectPad.paired #padLabel{display:none}
+ .bar #connectPad.paired #padMini{display:inline-block}
+ #desk .hero{padding-top:6%}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #sheet{max-height:96dvh}
+ #sheet .title{padding-block:.45rem}
+ #sheet .title h2{font-size:1.45rem}
+ .padGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .padChoice .plate{min-height:83px;max-height:93px;aspect-ratio:auto}
+ .choiceInfo{padding:.5rem .6rem}
+ .choiceInfo b{font-size:.92rem}
+ .choiceInfo small{font-size:.78rem}
+ .padChoice .chev{display:none}
+ .padChoice .plate svg{max-height:80px}
+ .guideLead{margin-bottom:.62rem}
+ .padGrid{gap:.55rem}
+ .livePlate{min-height:0}
+ .livePlate .controllerArt{max-height:45vh}
+ .pairSteps li{font-size:.9rem}
+ .pairSteps li+li{margin-top:.48rem}
+ .bar #connectPad{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){.controllerArt .echo{animation:none;opacity:.08}.padChoice .controllerArt{transition:none}}

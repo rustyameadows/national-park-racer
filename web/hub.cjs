@@ -50,7 +50,7 @@ async function explore(browser,hub){
   await pad({0:1,4:1,5:1},[.25,0,0,-.67,.75]);await lamps(3);
   assert.deepEqual(await p.locator('.padLights .on').evaluateAll(els=>els.map(e=>e.id)),['lamp0','lamp4','lamp5','lamp6','lamp7']);
   await pad();await lamps(0);
-  await p.evaluate(()=>window.plug(false));await p.waitForFunction(()=>document.getElementById('padStatus').textContent.includes('connect'));
+  await p.evaluate(()=>window.plug(false));await p.waitForFunction(()=>!document.getElementById('padStatus').classList.contains('good'));
   await p.evaluate(()=>window.plug(true));await p.waitForFunction(()=>document.getElementById('padStatus').textContent.includes('via local Hub'));
   await lamps(1);await lamps(0);
   await p.locator('#checkDone').click();await p.locator('#dismiss').click();

@@ -1,24 +1,24 @@
-// Only the HTML menus need a bridge. Godot owns both sticks and all
-// gameplay, including the field map, while the canvas is active.
-(()=>{
+'use strict';
+// One selected controller supplies legends and both HTML and in-game input.
+const Controller=(()=>{
  const sheetEl=$('sheet'),root=document.documentElement;
- let last='',repeat=0,armed=false,wasDialog=false,unlock=null;
+ let last='',repeat=0,armed=false,unlock=null;
  const focus=el=>{if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})};
  const visible=el=>el&&!el.disabled&&el.getClientRects().length>0;
- const home=()=>sheetEl.open?($('resume')||$('body').querySelector('[aria-pressed=true]')||$('body').querySelector('button,select')||$('dismiss')):visible($('launch'))?$('launch'):$('race');
+ const home=()=>sheetEl.open?($('backGame')||$('keepPlaying')||$('backEdit')||$('resume')||$('checkDone')||$('body').querySelector('[aria-pressed=true]')||$('body').querySelector('button,select')||$('dismiss')):visible($('launch'))?$('launch'):$('race');
  function move(key,t){
   const el=document.activeElement;
   const box=sheetEl.open?sheetEl:$('desk');
-  const items=Array.from(box.querySelectorAll('button,select,a')).filter(visible);
+  const items=Array.from(box.querySelectorAll('button,select,a,summary')).filter(visible);
   if(!items.includes(el))return focus(home());
   if(el.tagName==='SELECT'&&['left','right','ok'].includes(key)){
    el.selectedIndex=(el.selectedIndex+(key==='left'?-1:1)+el.options.length)%el.options.length;
    el.dispatchEvent(new Event('change'));return;
   }
   if(key==='ok'){
-   if(playing&&sheetEl.open){unlock=el;return}
+   if(playing&&sheetEl.open&&el.tagName==='BUTTON'){unlock=el;return}
    el.click();
-   if(sheetEl.open)focus(home());
+   if(sheetEl.open&&!visible(el))focus(home());
    return;
   }
   const axes={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
@@ -37,77 +37,114 @@
    if(cost<best){best=cost;goal=candidate}
   }
   if(goal)focus(goal);
-  else if(sheetEl.open)$('body').scrollBy({top:sy*160,behavior:'smooth'});
+  else if(sheetEl.open)sheetEl.scrollBy({top:sy*160,behavior:'smooth'});
  }
- let checking=false,viewHeld=false;
- function check(){
-  const pads=window.parkGamepads().filter(Boolean);
-  const pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.16))||pads[0];
-  const buttons=pad?.hub?(pad.swap?'Swapped button labels':'Hub button labels'):pad?.swap?'A on right':'A at bottom';
-  const layout=pad?.hub?(pad.localHub?'ZL + ZR via local Hub':'Linux hub')+' · Camera on 3 + 4'
-   :pad?'Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · A / B for pedals'):'';
-  const status=pad?buttons+' · '+layout:'Press a button on your controller to connect.';
-  // The hub has a verified layout. Don't present its triggers as an
-  // alternate camera stick, even with a saved guess from an older build.
-  const axes=$('Axes');
-  if(axes.disabled!==!!pad?.hub){
-   axes.disabled=!!pad?.hub;
-   axes.value=pad?.hub?'34':window.parkAxes();
-  }
-  if($('padStatus').textContent!==status)$('padStatus').textContent=status;
-  for(let i=0;i<2;i++){
-   const x=pad?.axes[i*2]||0,y=pad?.axes[i*2+1]||0;
-   const dead=i?Math.hypot(x,y)<=.16:Math.max(Math.abs(x),Math.abs(y))<=.15;
-   const radius=137/Math.max(1,Math.hypot(x,y));
-   $('stick'+i).style.transform=dead?'none':'translate('+(x*radius)+'%,'+(y*radius)+'%)';
-  }
-  for(let i=0;i<12;i++)$('lamp'+i).classList.toggle('on',(pad?.buttons[i].value||0)>(i===6||i===7 ? .055 : .5));
-  const choice=$('useStick'),pair=window.parkSweep(pad?.index??-1);
-  choice.hidden=!pair||pair===pad?.layout;
-  if(!choice.hidden&&choice.dataset.pair!==pair){
-   choice.dataset.pair=pair;
-   choice.textContent='Use detected stick '+pair.split('').join(' + ')+' · View';
-  }
-  const view=!!pad?.buttons[8]?.pressed;
-  if(!choice.hidden&&view&&!viewHeld)choice.click();
-  viewHeld=view;
-  // Let the player press every face button without leaving the test.
-  const pressed=!!pad?.buttons[9]?.pressed;
-  if(!pressed)checking=true;
-  if(pressed&&checking){checking=false;armed=false;window.parkSweep(-1);$('checkDone').click()}
+ let pad=null,source=deviceTouch?'touch':'keyboard',pendingLoss='',noticeTimer,first=true;
+ let downLast=false;
+ const deviceName=p=>Pads.families[p.family];
+ const pressed=p=>!!p&&!p.blocked&&Pads.signals(p);
+ function flash(text){
+  const el=$('deviceToast');
+  el.textContent=text;el.hidden=false;
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{el.hidden=true},2900);
  }
- function read(){
-  for(const pad of window.parkGamepads()){
-   if(!pad?.connected||pad.mapping!=='standard')continue;
-   const down=n=>pad.buttons[n]?.pressed;
-   if(sheetEl.open&&activeSheet==='pause'&&down(2)&&$('snapshot'))return 'photo';
-   if(playing&&sheetEl.open&&down(9))return 'resume';
-   if(down(1)||down(8))return 'back';
-   if(down(0)||down(9))return 'ok';
-   if(down(2))return 'options';
-   if(down(3))return 'driver';
-   if(down(4))return 'prev';
-   if(down(5))return 'next';
-   if(down(12)||pad.axes[1]<-.58)return 'up';
-   if(down(13)||pad.axes[1]>.58)return 'down';
-   if(down(14)||pad.axes[0]<-.58)return 'left';
-   if(down(15)||pad.axes[0]>.58)return 'right';
+ function legends(){
+  const use=pad&&source==='pad',key=i=>Legend.key(pad,i);
+  document.documentElement.classList.toggle('using-pad',!!use);
+  for(const el of document.querySelectorAll('[data-prompt]')){
+   el.innerHTML=use?key(+el.dataset.prompt):'';
+   el.hidden=!use;
   }
+  const call=$('connectPad');
+  call.classList.toggle('paired',!!pad);
+  const connected=pad?Pads.connectedName(pad):'Connect controller';
+  call.setAttribute('aria-label',connected);
+  $('padLabel').textContent=connected;
+  $('padMini').textContent=pad?(pad.family==='generic'?'Connected':pad.family==='hub'?'Hub':deviceName(pad)):'Connect';
+  $('padIcon').innerHTML=pad?Legend.glyph(pad.family,18):Legend.glyph('xbox',18);
+  if(playing){
+   window.parkControl?.('prompts',Legend.engine(pad),!!use);
+   window.parkControl?.('touch',useTouch());
+   if($('touchbar').hidden===useTouch()||!lastView)touchView(lastView||mode,true);
+  }
+ }
+ function input(next){
+  if(next===source)return;
+  source=next;legends();
+ }
+ function sync(){
+  if(pad)pad=Pads.poll()[pad.index]||null;
+  legends();
+ }
+ function unarm(){
+  last='';armed=false;unlock=null;downLast=true;
+  if(source==='pad')queueMicrotask(()=>{if(sheetEl.open)focus(home())});
+ }
+ function lostController(p){
+  pendingLoss='';
+  if(!playing)return;
+  Guide.disconnect(p);
+  if(pad)Pads.block(pad);
+  $('deviceToast').hidden=true;
+ }
+ function choosePad(list){
+  const prev=pad;
+  const candidates=list.filter(Boolean);
+  const match=prev&&list[prev.index];
+  const kept=match?.id===prev?.id&&match?match:null;
+  const lost=prev&&!kept;
+  pad=kept&&Pads.signals(kept)?kept:candidates.find(Pads.signals)||kept||candidates[0]||null;
+  const changed=prev?.index!==pad?.index||prev?.id!==pad?.id;
+  if(changed){
+   const wasPad=source==='pad';
+   if(lost&&wasPad&&(playing||launching))pendingLoss=deviceName(prev);
+   if(!pad)source=deviceTouch?'touch':'keyboard';
+   else if(first||!prev||Pads.signals(pad))source='pad';
+   legends();
+   unarm();
+   if(pendingLoss&&playing)lostController(pendingLoss);
+   else{
+    Guide.changed(pad,prev);
+    if(playing&&!sheetEl.open&&pad)flash(Pads.connectedName(pad));
+   }
+   if(!sheetEl.open&&!playing&&!launching&&pad&&source==='pad')focus(home());
+  }else if(pressed(pad))input('pad');
+  if(first){
+   first=false;legends();
+   if(params.get('setup')==='controller'&&!playing&&!launching&&!sheetEl.open)Guide.start('desk',params.get('choose')==='1'?'setup':undefined);
+  }
+ }
+ function read(p){
+  if(!p||p.blocked)return '';
+  const down=n=>Pads.active(p.buttons[n]);
+  if(sheetEl.open&&activeSheet==='pause'&&down(2)&&$('snapshot'))return 'photo';
+  if(playing&&sheetEl.open&&activeSheet==='pause'&&down(9))return 'resume';
+  if(down(1)||down(8))return 'back';
+  if(down(0)||down(9))return 'ok';
+  if(down(2))return 'options';
+  if(down(3))return 'driver';
+  if(down(4))return 'prev';
+  if(down(5))return 'next';
+  if(down(12)||p.axes[1]<-.58)return 'up';
+  if(down(13)||p.axes[1]>.58)return 'down';
+  if(down(14)||p.axes[0]<-.58)return 'left';
+  if(down(15)||p.axes[0]>.58)return 'right';
   return '';
  }
  function tick(t){
   requestAnimationFrame(tick);
-  if(!document.hasFocus()||document.hidden||launching||(playing&&!sheetEl.open)){
-   last='';armed=false;unlock=null;wasDialog=false;return;
+  if(!document.hasFocus()||document.hidden){last='';armed=false;unlock=null;downLast=true;return}
+  choosePad(Pads.poll());
+  if(launching||playing&&!sheetEl.open){last='';armed=false;unlock=null;downLast=true;return}
+  if(sheetEl.open&&Guide.sections[activeSheet]){
+   const down=!!pad&&Pads.active(pad.buttons[9]);
+   const pressedStart=down&&!downLast&&!pad.blocked;
+   downLast=down;
+   if(Guide.testing(pad,t,pressedStart?9:-1)){
+    last='';armed=false;unlock=null;return;
+   }
   }
-  if(sheetEl.open!==wasDialog){
-   wasDialog=sheetEl.open;armed=false;
-   if(wasDialog&&root.classList.contains('using-pad'))focus(home());
-  }
-  if(sheetEl.open&&activeSheet==='pad'){last='';armed=false;unlock=null;check();return}
-  if(checking||viewHeld)window.parkSweep(-1);
-  checking=false;viewHeld=false;
-  const k=read();
+  const k=read(pad);
   if(!k){
    last='';armed=true;
    if(unlock){const fn=unlock;unlock=null;if(visible(fn))fn.click()}
@@ -117,11 +154,11 @@
   const held=k===last;
   if(held&&(t<repeat||!['up','down','left','right'].includes(k)))return;
   repeat=t+(held?165:390);last=k;
-  root.classList.add('using-pad');
-  if(k==='resume'){unlock=$('resume')||$('dismiss');return}
+  if(k==='resume'){unlock=$('resume');return}
   if(k==='photo'){unlock=$('snapshot');return}
   if(k==='back'){
    if(sheetEl.open){
+    if(Guide.back())return;
     if(playing)unlock=$('dismiss');else sheetEl.close();
    }
    return;
@@ -129,14 +166,35 @@
   if(!sheetEl.open&&['driver','options'].includes(k)){
    $(k).click();focus(home());return;
   }
-  if(!sheetEl.open&&(k==='prev'||k==='next')){
+  if(!sheetEl.open&&['prev','next'].includes(k)){
    const i=openParks.indexOf(tag);
-   choose(openParks[(Math.max(i,0)+(k==='next'?1:openParks.length-1))%openParks.length]);
+   choose(openParks[(Math.max(i,0)+(k==='next'?1:2))%3]);
    focus(home());return;
   }
   move(k,t);
  }
- for(const ev of ['keydown','pointerdown'])document.addEventListener(ev,()=>{root.classList.remove('using-pad');unlock=null},true);
- window.parkMenu=()=>requestAnimationFrame(()=>{if(playing&&!sheetEl.open){root.classList.add('using-pad');sheet('pause');focus($('resume'))}});
+ for(const ev of ['keydown','pointerdown'])document.addEventListener(ev,e=>{
+  if(ev==='keydown'&&['Control','Alt','Shift','Meta'].includes(e.key))return;
+  input(e.pointerType==='touch'?'touch':'keyboard');unlock=null;
+ },true);
+ sheetEl.addEventListener('close',()=>{
+  if(pad&&Pads.signals(pad))Pads.block(pad);
+  unarm();
+  if(pad&&source==='pad'&&!playing&&!launching)focus(home());
+ });
+ sheetEl.addEventListener('cancel',e=>{
+  if(Guide.back())e.preventDefault();
+ });
+ window.parkMenu=()=>requestAnimationFrame(()=>{
+  if(playing&&!sheetEl.open){sheet('pause');focus($('resume'))}
+ });
+ // Process unplug immediately. A quick reconnect can reuse the same
+ // browser slot between animation frames, especially on a busy race.
+ window.addEventListener('gamepaddisconnected',e=>{
+  if(pad?.index===e.gamepad.index)choosePad(Pads.poll().map(p=>p?.index===e.gamepad.index?null:p));
+ });
+ window.addEventListener('focus',()=>{if(!document.hidden)choosePad(Pads.poll())});
  requestAnimationFrame(tick);
+ return {get pad(){return pad},get source(){return source},input,sync,unarm,legends,
+  ready(){legends();if(pendingLoss)lostController(pendingLoss)}};
 })();

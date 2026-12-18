@@ -26,11 +26,15 @@
 <link rel="icon" href="art/crest.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="art/touch.png">
 <link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="controllers.css">
 <script src="packs.js" defer></script>
 <script src="survey.js" defer></script>
 <script src="run.js" defer></script>
 <script src="play.js" defer></script>
 <script src="gamepad.js" defer></script>
+<script src="legend.js" defer></script>
+<script src="pad-art.js" defer></script>
+<script src="guide.js" defer></script>
 <script src="controller.js" defer></script>
 </head>
 <body>
@@ -56,9 +60,13 @@
   <header>
     <div class="logo"><img src="art/crest.svg" alt="">PARKBOUND</div>
     <div class="bar">
-      <button class="glass" id="help" aria-label="Controls"><svg><use href="#ctrl"/></svg><span>Controls</span></button>
+      <button class="glass" id="connectPad" aria-label="Connect controller">
+        <span id="padIcon" aria-hidden="true"><svg><use href="#ctrl"/></svg></span>
+        <span id="padLabel" aria-live="polite">Connect controller</span><span id="padMini" aria-hidden="true">Connect</span>
+      </button>
+      <button class="glass" id="help" aria-label="Controls" title="Controls"><svg><use href="#book"/></svg><span>Controls</span></button>
       <button class="glass" id="volume" aria-label="Mute"><svg><use href="#sound"/></svg></button>
-      <button class="glass" id="options" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+      <button class="glass" id="options" aria-label="Settings"><span data-prompt="2" hidden></span><svg><use href="#gear"/></svg></button>
     </div>
   </header>
   <section id="stage">
@@ -69,14 +77,14 @@
     </div>
     <div class="hero"><img id="kart" alt="" src="art/kart_0.webp"></div>
     <div class="modes">
-      <button id="launch" data-play="drive" class="primary"><svg><use href="#compass"/></svg>Explore</button>
+      <button id="launch" data-play="drive" class="primary"><span data-prompt="0" hidden></span><svg><use href="#compass"/></svg>Explore</button>
       <button id="guide" data-play="guided" class="glass"><svg><use href="#book"/></svg>Guided visit</button>
       <button id="race" data-play="race" class="glass"><svg><use href="#flag"/></svg>Race</button>
     </div>
   </section>
   <footer>
-    <div class="pick"><h2>Choose a park</h2><div id="places"></div></div>
-    <div id="roster"><h2>Driver</h2><button class="driver" id="driver"><img id="face" src="art/face_0.webp" alt=""><span id="who">Maple</span><svg><use href="#edit"/></svg></button></div>
+    <div class="pick"><h2><span data-prompt="4" hidden></span>Choose a park<span data-prompt="5" hidden></span></h2><div id="places"></div></div>
+    <div id="roster"><h2>Driver</h2><button class="driver" id="driver"><span data-prompt="3" hidden></span><img id="face" src="art/face_0.webp" alt=""><span id="who">Maple</span><svg><use href="#edit"/></svg></button></div>
   </footer>
   <div id="load" hidden>
     <img src="art/crest.svg" alt="">
@@ -90,6 +98,7 @@
 <section id="play" hidden>
  <div id="frame"><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="PARKBOUND game"></canvas></div>
  <button class="glass" id="pause" aria-label="Game menu"><svg><use href="#menu"/></svg></button>
+ <div id="deviceToast" role="status" hidden></div>
  <div id="touchbar" hidden><div id="steer"></div><div id="pedals"></div></div>
 </section>
 <dialog id="sheet" aria-labelledby="heading">

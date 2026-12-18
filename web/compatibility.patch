@@ -646,7 +646,13 @@
  	var width:=roundi(last.x/scale_m-low.x)
 --- a/explore/journal.gd
 +++ b/explore/journal.gd
-@@ -213,7 +213,8 @@
+@@ -1,4 +1,5 @@
+ extends Control
++const PadKeys:=preload("res://pad_keys.gd")
+ ## Field map and compass share one projected, north-up coordinate system.
+ const INK:=Color("102f36")
+ const FIR:=Color("134f4c")
+@@ -213,7 +214,8 @@
  		v.mark("On the guided trail")
  		return
  	if v.pin.is_finite() and v.pin.distance_to(pos)*scale_m<=12.:
@@ -656,7 +662,7 @@
  		return
  	if v.trail.ground.field.deep(pos):
  		v.mark("Choose a spot on land")
-@@ -337,11 +338,17 @@
+@@ -337,27 +339,33 @@
  	draw_string(font,Vector2(x*z-w*anchor*.5,y*z).round(),t,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
  	draw_set_transform(origin,0.,Vector2.ONE*z)
  
@@ -674,20 +680,100 @@
  	var w:=maxf(26.,BLACK.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.)
  	box(Rect2(b.position.x+12,c.y-12,w,24),INK if color==INK else FIR,5)
  	words(key,b.position.x+12+w*.5,c.y+5,13,CREAM,false,1)
-@@ -444,10 +451,10 @@
+ 	words(name_,c.x+7+w*.5,c.y+7,19,color,true,1,b.size.x-w-34)
+ 
+ func _pause_panel()->void:
+-	var pad:bool=v.pad_ui
++	var pad:=PadKeys.active
+ 	draw_rect(Rect2(-origin/z,size/z),Color("03191f88"))
+ 	box(Rect2(316,155,648,410),NIGHT,24)
+ 	words(v.park.park.to_upper(),358,205,17,GOLD)
+ 	words("Explore paused",356,252,39,CREAM,true)
+ 	var help:=[
+-		"A    Gas      B    Brake & reverse      R    Drift      ZL / ZR / Y    Boost",
+-		"Left stick    Steer        Right stick    Look        R3    Center",
+-		"X    Look back        ↑    View        ↓    Guide",
+-		"View    Map        LB    Lost & Found        Hold LB    Fly"
++		PadKeys.hint("{a}    Gas      {b}    Brake & reverse      {rb}    Drift      {boost}    Boost"),
++		PadKeys.hint("{ls}    Steer        {rs}    Look        {r3}    Center"),
++		PadKeys.hint("{x}    Look back        {up}    View        {down}    Guide"),
++		PadKeys.hint("{map}    Map        {lb}    Lost & Found        Hold {lb}    Fly")
+ 	] if pad else [
+ 		"W    Gas        S    Brake & reverse        A / D    Steer        Space    Drift",
+ 		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
+@@ -365,10 +373,10 @@
+ 		"M    Map        L    Lost & Found        N    Light        F    Weather"
+ 	]
+ 	for i in help.size():words(help[i],358,301+i*29,18,CREAM,false,0,550.)
+-	words("← / →    Light & weather        ↑ / ↓    Zoom" if pad else "Wheel or + / −    Zoom",358,435,17,SEA)
+-	button(RESUME,"Resume","A" if pad else "Enter",true)
+-	if not v.mode_map:button(PHOTO,"Postcard","X" if pad else "O")
+-	button(EXIT,"Leave park","B")
++	words(PadKeys.hint("{left} / {right}    Light & weather        {up} / {down}    Zoom") if pad else "Wheel or + / −    Zoom",358,435,17,SEA)
++	button(RESUME,"Resume",PadKeys.hint("{a}") if pad else "Enter",true)
++	if not v.mode_map:button(PHOTO,"Postcard",PadKeys.hint("{x}") if pad else "O")
++	button(EXIT,"Leave park",PadKeys.hint("{b}") if pad else "B")
+ 
+ func _draw()->void:
+ 	if not v or size.x<=0.:return
+@@ -382,7 +390,7 @@
+ 	if v.mode_map:
+ 		_map()
+ 		return
+-	var pad:bool=v.pad_ui
++	var pad:=PadKeys.active
+ 	box(Rect2(28,26,448,46),NIGHT,23)
+ 	var north:Vector3=-v.camera.basis.z
+ 	var bearing:=posmod(roundi(rad_to_deg(atan2(north.x,-north.z))),360)
+@@ -399,9 +407,9 @@
+ 		if label.is_empty():label=v.rover.street
+ 		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
+ 	words(place,450,56,20,CREAM,true,2,225.)
+-	button(MAP,"Map","View" if pad else "M")
+-	button(SNAP,"Postcard",("Start · X" if v.roaming and not v.survey else "X") if pad else "O")
+-	button(BACK,"Back" if v.survey else "Pause",("B" if v.survey else "Start") if pad else "Esc")
++	button(MAP,"Map",PadKeys.hint("{map}") if pad else "M")
++	button(SNAP,"Postcard",PadKeys.hint("{menu} · {x}" if v.roaming and not v.survey else "{x}") if pad else "O")
++	button(BACK,"Back" if v.survey else "Pause",PadKeys.hint("{b}" if v.survey else "{menu}") if pad else "Esc")
+ 	if v.survey:
+ 		_from_above(pad)
+ 		return
+@@ -423,7 +431,7 @@
+ 			box(Rect2(55,677,784*maxf(.0,v.hold/v.HOLD),3),GOLD,1)
+ 	else:
+ 		box(Rect2(29,603,840,91),NIGHT,16)
+-		button(INFO,"On foot" if v.has_kart else "Toy kart","L3" if pad else "V",true)
++		button(INFO,"On foot" if v.has_kart else "Toy kart",PadKeys.hint("{l3}") if pad else "V",true)
+ 		var summary:="Guided visit" if v.running else "On your own"
+ 		if v.complete:summary="Loop complete"
+ 		words(summary,240,642,23,CREAM,true)
+@@ -433,21 +441,21 @@
+ 		if v.complete:ahead="Pick a favorite view from the map."
+ 		elif v.nearest()>=0 and not v.running and not pad:ahead="%s   /   %s to look"%[v.stops[v.nearest()].title,"Enter"]
+ 		words(ahead,438,642,17,GOLD,false,0,402.)
+-		words("A    Take over     /     Right stick    Look     /     ↓    Guide" if pad else "W S  Move     /     Shift  Faster     /     Drag to look     /     Scroll to zoom",240,673,16,SEA,false,0,596.)
++		words(PadKeys.hint("{a}    Take over     /     {rs}    Look     /     {down}    Guide") if pad else "W S  Move     /     Shift  Faster     /     Drag to look     /     Scroll to zoom",240,673,16,SEA,false,0,596.)
+ 	var action:="Pause" if v.running else "Take over" if v.selected>=0 else "Guide me"
+ 	if v.selected<0 and not v.running and v.nearest()>=0 and not pad:action="Look"
+ 	if v.complete:action="Go again"
+-	var shortcut:="A" if v.selected>=0 and not v.running else "↓"
++	var shortcut:=PadKeys.hint("{a}" if v.selected>=0 and not v.running else "{down}")
+ 	button(ACTION,action,shortcut if pad else ("Space" if v.running else "Enter"),true)
+ 	for side in [-1,1]:
+ 		var b:=PREV if side<0 else NEXT
  		box(b,FIR if b.has_point(pointer) else NIGHT)
  		var c:=b.get_center()
  		draw_polyline(PackedVector2Array([c+Vector2(-side*4,-10),c+Vector2(side*6,0),c+Vector2(-side*4,10)]),GOLD,4.,true)
 -	draw_string_hint("LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
-+	draw_string_hint("Tap to change view" if _touching() else "LB   /   RB     Change view" if pad else "Q   /   E     Change view",Vector2(1084,586))
++	draw_string_hint("Tap to change view" if _touching() else PadKeys.hint("{lb}   /   {rb}     Change view") if pad else "Q   /   E     Change view",Vector2(1084,586))
  	if v.time_left>0.:draw_string_hint(v.notice,Vector2(640,114),884.)
  	elif v.selected>=0:
 -		draw_string_hint("A    Take over    /    ↓    Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
-+		draw_string_hint("Drag to look around" if _touching() else "A    Take over    /    ↓    Guide" if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
++		draw_string_hint("Drag to look around" if _touching() else PadKeys.hint("{a}    Take over    /    {down}    Guide") if pad else "W A S D   Take over     /     G   Guide     /     Drag to look",Vector2(640,114),487.)
  
  func draw_string_hint(s:String,p:Vector2,w:=265.)->void:
  	box(Rect2(p-Vector2(w*.5,17),Vector2(w,34)),NIGHT,17)
-@@ -483,7 +490,10 @@
+@@ -483,7 +491,10 @@
  
  func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
  	var scale_px:=panel.size.x/window.size.x
@@ -699,26 +785,80 @@
  	var start:=panel.position-window.position*scale_px
  	var clip:=panel.grow(-2.)
  	if big:
-@@ -635,7 +645,8 @@
+@@ -563,12 +574,12 @@
+ 	draw_circle(c,10.,NIGHT,false,4.,true)
+ 	draw_circle(c,10.,CREAM if has_hit else Color("fff2d398"),false,1.65,true)
+ 	draw_circle(c,3.,GOLD if ready else NIGHT,true,-1.,true)
+-	var hint:="L   Fly      R   Look      LB / RB   Down / up      RT   Faster      B   Back"
++	var hint:=PadKeys.hint("{ls}   Fly      {rs}   Look      {lb} / {rb}   Down / up      {speed}   Faster      {b}   Back")
+ 	if not pad:hint="W A S D   Fly      Q / E   Down / up     Shift   Faster      Drag to look      Tab   Back"
+ 	box(Rect2(215,644,660,43),NIGHT,12)
+ 	words(hint,544,671,16,CREAM,false,1,626.)
+-	button(PIN_HERE,"Pin","Y" if pad else "Space")
+-	button(LAND,"Drive here" if v.has_kart else "Walk here","A" if pad else "Enter",ready)
++	button(PIN_HERE,"Pin",PadKeys.hint("{y}") if pad else "Space")
++	button(LAND,"Drive here" if v.has_kart else "Walk here",PadKeys.hint("{a}") if pad else "Enter",ready)
+ 	var label:="Aim at the ground"
+ 	if has_hit:
+ 		var title:String=v.trail.ground.field.label_at(v.survey.target,38.)
+@@ -594,9 +605,9 @@
+ 	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
+ 	box(Rect2(28,495,151,36),NIGHT,11)
+ 	words(trail,103,519,16,CREAM,true,1)
+-	button(SKY,"Free cam","Hold LB" if pad else "Tab")
+-	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
+-	button(AUTO,"Guide","↓" if pad else "G")
++	button(SKY,"Free cam",PadKeys.hint("Hold {lb}") if pad else "Tab")
++	button(MODE,"Walk" if v.has_kart else "Drive",PadKeys.hint("{l3}") if pad else "V")
++	button(AUTO,"Guide",PadKeys.hint("{down}") if pad else "G")
+ 	var line:="On foot"
+ 	if v.has_kart:
+ 		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
+@@ -627,22 +638,23 @@
+ 		# A visitor reading the card often parks at the counter. Give a
+ 		# useful exit cue without calling this successful arrival a crash.
+ 		if v.rover.blocked_for>.04 and v.has_kart and dispatch.f.elapsed>1.2:
+-			var back_key:="Brake" if dispatch.touch() else "B" if pad else "S"
++			var back_key:="Brake" if dispatch.touch() else PadKeys.hint("{b}") if pad else "S"
+ 			draw_string_hint("Hold %s to back away from the window"%back_key,Vector2(640,107),404.)
+ 	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
+ 		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
+ 	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
+ 		draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
+ 	elif near>=0:
+-		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,("View → A" if v.has_kart else "↑") if pad else "Enter"],Vector2(640,107),436.)
++		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,PadKeys.hint("{map} → {a}" if v.has_kart else "{up}") if pad else "Enter"],Vector2(640,107),436.)
  	elif v.clock<9. and v.rover.distance<27.:
  		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
  		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
 -		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 +		if _touching():help_line="Hold Go to move    /    Use the arrows to steer    /    Drag to look"
-+		elif pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
++		elif pad:help_line=PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {boost}   Boost     {rb}   Drift") if v.has_kart else PadKeys.hint("{ls}   Walk     {y}   Run     {rs}   Look     {l3}   Drive")
  		draw_string_hint(help_line,Vector2(640,107),645.)
  
  func _map()->void:
-@@ -677,7 +688,7 @@
+-	var pad:bool=v.pad_ui
++	var pad:=PadKeys.active
+ 	draw_rect(Rect2(-origin/z,size/z),Color("041b22bd"))
+ 	box(Rect2(22,24,1236,673),Color("0b3036"),20)
+ 	box(ATLAS.grow(3.),CREAM,5)
+@@ -674,13 +686,13 @@
+ 	dispatch.tab(pad)
+ 	words(v.park.park.to_upper(),687,63,17,GOLD,false,0,180.)
+ 	words(v.park.trail,684,111,40,CREAM,true,0,503.)
+-	button(CLOSE,"Back","B" if pad else "M")
++	button(CLOSE,"Back",PadKeys.hint("{b}") if pad else "M")
+ 	var p:Vector2=v.here()
+ 	var ll:Vector2=v.trail.ground.field.coords(p)
  	var lift:float=v.trail.ground.height(p)+v.trail.datum
  	words("%.5f° N    %.5f° W    /    %d m above sea level"%[ll.x,-ll.y,roundi(lift)],687,143,16,SEA)
  	words("LOOKOUTS",687,180,16,CREAM)
 -	words("LB  /  RB   Choose       A   Visit" if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
-+	words("Tap a lookout to visit" if _touching() else "LB  /  RB   Choose       A   Visit" if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
++	words("Tap a lookout to visit" if _touching() else PadKeys.hint("{lb}  /  {rb}   Choose       {a}   Visit") if pad else "1 – 5   Visit     /     Enter   Take over at the view",1227,180,15,SEA,false,2)
  	for i in v.stops.size():
  		var b:=_row(i)
  		var hot:bool=b.has_point(pointer) or i==v.index and not pad_target
-@@ -689,7 +700,7 @@
+@@ -692,30 +704,36 @@
  		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
  		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
  	var title:String=v.trail.ground.field.label_at(v.pin)
@@ -727,11 +867,31 @@
  	if v.pin.is_finite():
  		info="%s    /    %d m away"%["Your pin" if title.is_empty() else title,roundi(p.distance_to(v.pin))]
  	elif pad:info="Move the cursor to a name or open ground."
-@@ -709,7 +720,13 @@
+ 	elif not _label(pointer).is_empty():info="Click to pin    /    Right-click to travel"
+ 	if v.time_left>0.:info=v.notice
+ 	words(info,688,499,18,GOLD,false,0,534.)
+-	button(CAMP,"Guide","Y" if pad else "G")
+-	button(HOME,"Loop","←" if pad else "T")
++	button(CAMP,"Guide",PadKeys.hint("{y}") if pad else "G")
++	button(HOME,"Loop",PadKeys.hint("{left}") if pad else "T")
+ 	if v.previous.is_empty():
+ 		box(PREVIOUS,Color("193d40"),11)
+ 		words("Previous spot",1001,547,17,Color("83a6a3"),true,1)
+-	else:button(PREVIOUS,"Previous spot","L3" if pad else "U")
+-	button(CLEAR,"Clear pin","X")
++	else:button(PREVIOUS,"Previous spot",PadKeys.hint("{l3}") if pad else "U")
++	button(CLEAR,"Clear pin",PadKeys.hint("{x}") if pad else "X")
+ 	var instructions:=PackedStringArray([
+ 		"Right-click a name or open ground to travel. Click the loop to join.",
+ 		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
  		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
  		"Shift   Boost       Space   Drift       N   Night       F   Weather       O   Photo"
  	])
 -	if pad:instructions=PackedStringArray([
+-		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
+-		"A   Gas     B   Brake / reverse     R   Drift     ZL / ZR / Y   Boost",
+-		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
+-		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
 +	if _touching():instructions=PackedStringArray([
 +		"Tap your pin again to travel there. Tap the loop to join the trail.",
 +		"Drag to pan the map. Use + and – to zoom.",
@@ -739,9 +899,12 @@
 +		"Choose Walk or Drive to switch modes."
 +	])
 +	elif pad:instructions=PackedStringArray([
- 		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
- 		"A   Gas     B   Brake / reverse     R   Drift     ZL / ZR / Y   Boost",
- 		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
++		PadKeys.hint("{ls}   Move cursor     {a}   Place pin or visit     {travel}   Travel     {up} {down}   Zoom"),
++		PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {rb}   Drift     {boost}   Boost"),
++		PadKeys.hint("{ls}   Steer      {rs}   Look      {r3}   Center      {x}   Look back      {up}   View"),
++		PadKeys.hint("{l3}   Walk or drive      {lb}   Radio      Hold {lb}   Fly      {menu}   Pause")
+ 	])
+ 	for j in instructions.size():words(instructions[j],687,599.+j*24.,16,CREAM if j<2 else SEA,false,0,543.)
 --- a/explore/olym.gd
 +++ b/explore/olym.gd
 @@ -148,11 +148,13 @@
@@ -1156,7 +1319,13 @@
  
 --- a/model_studio.gd
 +++ b/model_studio.gd
-@@ -121,12 +121,14 @@
+@@ -1,4 +1,5 @@
+ extends Control
++const PadKeys:=preload("res://pad_keys.gd")
+ ## Same procedure, materials and seated pose as the running game. Only the
+ ## environment and camera change. The cockpit view hides the occupant.
+ signal closed(driver:int)
+@@ -121,12 +122,14 @@
  """
  	floor_finish.shader=shader
  	floor_finish.set_shader_parameter("backdrop",e.background_color)
@@ -1172,7 +1341,7 @@
  
  func choose(id:int)->void:
  	if car:car.free()
-@@ -262,8 +264,8 @@
+@@ -262,8 +265,8 @@
  				if _hits[i].has_point(e.position):_hover=i
  		if e is InputEventMouseMotion:
  			if e.button_mask&MOUSE_BUTTON_MASK_LEFT:
@@ -1183,6 +1352,42 @@
  				_position()
  			elif e.button_mask&MOUSE_BUTTON_MASK_RIGHT:
  				var delta:=Vector3(-e.relative.x,e.relative.y,0.)*span/maxf(1.,size.y*zoom)
+@@ -323,7 +326,7 @@
+ 	if moment>=0 and moment_time<car.acting.length+.27:
+ 		moment_time+=minf(dt,.085)
+ 		car.pose(6.+moment_time,0.,0.)
+-	if not _pad:return
++	if not PadKeys.active:return
+ 	var pads:=Input.get_connected_joypads()
+ 	if pads.is_empty():return
+ 	var stick:=Vector2(Input.get_joy_axis(pads[0],JOY_AXIS_RIGHT_X),Input.get_joy_axis(pads[0],JOY_AXIS_RIGHT_Y))
+@@ -354,19 +357,19 @@
+ 	draw_rect(Rect2(0,0,size.x,65.*z),INK)
+ 	draw_rect(Rect2(0,size.y-74.*z,size.x,74.*z),INK)
+ 	_type("MODEL STUDIO",Vector2(95,32)*z,roundi(16*z),AMBER)
+-	var hint:String=(("Y" if _pad else "V")+"   /   "+(POSE_NAMES[angle] if view==0 else "Angle"))
++	var hint:String=((PadKeys.hint("{y}") if _pad else "V")+"   /   "+(POSE_NAMES[angle] if view==0 else "Angle"))
+ 	_type(hint,Vector2(235,32)*z,roundi(15*z),PAPER)
+ 	_type(Car.NAMES[driver],Vector2(x,32*z),roundi(28*z),PAPER,true)
+-	_button("‹   Prev" if not _pad else "LB",Vector2(x-145*z,32*z),98,z)
+-	_button("Next   ›" if not _pad else "RB",Vector2(x+145*z,32*z),98,z)
+-	_button("Back    Esc" if not _pad else "Back    B",Vector2(size.x-78*z,32*z),122,z)
+-	_button("Reset    R" if not _pad else "Reset    X",Vector2(size.x-78*z,y),122,z)
++	_button("‹   Prev" if not _pad else PadKeys.hint("{lb}"),Vector2(x-145*z,32*z),98,z)
++	_button("Next   ›" if not _pad else PadKeys.hint("{rb}"),Vector2(x+145*z,32*z),98,z)
++	_button("Back    Esc" if not _pad else PadKeys.hint("Back    {b}"),Vector2(size.x-78*z,32*z),122,z)
++	_button("Reset    R" if not _pad else PadKeys.hint("Reset    {x}"),Vector2(size.x-78*z,y),122,z)
+ 	for i in VIEWS.size():
+ 		_button(("%d   "%(i+1) if not _pad else "")+VIEWS[i],Vector2((57+87*i)*z,y),85,z,i==view)
+ 	var title:String="Emotes" if moment<0 else "%02d   %s"%[moment+1,Acting.TITLES[moment]]
+ 	var mid:=size.x-260*z
+-	_button(("A   " if _pad else "E   ")+title+"   ›",Vector2(mid,y),202,z,moment>=0)
++	_button((PadKeys.hint("{a}   ") if _pad else "E   ")+title+"   ›",Vector2(mid,y),202,z,moment>=0)
+ 	_button("‹   Q" if not _pad else "‹",Vector2(mid-127*z,y),48,z)
+-	_button("Replay   Space" if not _pad else "Replay   L3",Vector2(size.x-242*z,32*z),165,z)
++	_button("Replay   Space" if not _pad else PadKeys.hint("Replay   {l3}"),Vector2(size.x-242*z,32*z),165,z)
+ 	if size.x>1440*z:
+ 		_type("Drag to turn    /    H to hide" if not _pad else "Stick to turn",Vector2(835*z,y),roundi(14*z),Color("afe0cb"))
 --- a/speed.gdshader
 +++ b/speed.gdshader
 @@ -1,24 +1,46 @@
@@ -1315,3 +1520,154 @@
  
  ALBEDO=pb_display(ALBEDO);
  EMISSION=pb_display(EMISSION);
+--- a/explore/dispatch.gd
++++ b/explore/dispatch.gd
+@@ -1,4 +1,5 @@
+ extends RefCounted
++const PadKeys:=preload("res://pad_keys.gd")
+ ## Field radio, badge book and map annotations. The ordinary pin, lookouts,
+ ## driver controls and camera state stay with the parent field journal.
+ const Finds=preload("lost_found.gd")
+@@ -184,7 +185,7 @@
+ 		_marker(c,goal,false,true)
+ 
+ func tab(pad:bool)->void:
+-	u.button(TAB,"Lookouts" if opened else "Lost & Found","→" if pad else "L",not opened)
++	u.button(TAB,"Lookouts" if opened else "Lost & Found",PadKeys.hint("{right}") if pad else "L",not opened)
+ 
+ func _inventory()->void:
+ 	var book:=f.book
+@@ -223,7 +224,7 @@
+ func journal(pad:bool)->void:
+ 	u.words(v.park.park.to_upper(),687,63,17,GOLD,false,0,180.)
+ 	tab(pad)
+-	u.button(u.CLOSE,"Back","B" if pad else "M")
++	u.button(u.CLOSE,"Back",PadKeys.hint("{b}") if pad else "M")
+ 	u.words("Lost & Found",685,109,38,PAPER,true,0,305.)
+ 	var b:=f.book
+ 	var summary:="%d returned"%b.returned
+@@ -232,7 +233,7 @@
+ 	_inventory()
+ 	var caption:="Q / E    Choose a hint     ·     More finds as you roam"
+ 	if touch():caption="Tap a hint. There’s more to find as you roam."
+-	elif pad:caption="LB / RB    Choose a hint     ·     More finds as you roam"
++	elif pad:caption=PadKeys.hint("{lb} / {rb}    Choose a hint     ·     More finds as you roam")
+ 	u.words(caption,688,202,16,SAGE,false,0,530.)
+ 	for j in 4:
+ 		var i:=rows[j]
+@@ -263,9 +264,9 @@
+ 	var station:=selected==3
+ 	var route:="Track station" if station else "Show the way"
+ 	if f.route()==rows[selected]:route="Hide directions"
+-	u.button(ROUTE,route,"A" if pad else "Enter",true)
+-	u.button(NEAR,"Start near station" if station else "Start nearby","X" if pad else "I")
+-	u.button(SOUND,"Radio off" if b.quiet else "Radio on","Y" if pad else "K")
++	u.button(ROUTE,route,PadKeys.hint("{a}") if pad else "Enter",true)
++	u.button(NEAR,"Start near station" if station else "Start nearby",PadKeys.hint("{x}") if pad else "I")
++	u.button(SOUND,"Radio off" if b.quiet else "Radio on",PadKeys.hint("{y}") if pad else "K")
+ 	u.words("Start nearby leaves a short walk or drive.",688,640,16,PAPER,false,0,333.)
+ 	var save_line:="Session only  ·  Saving unavailable" if not b.saved else "Saved on this device" if b.ever_saved else "Progress saves on this device"
+ 	u.words(save_line,688,663,15,SAGE if b.saved else GOLD,false,0,333.)
+@@ -387,7 +388,7 @@
+ 		u._arrow(Vector2(280,112),PI*.5,8.,SAGE)
+ 	else:
+ 		u.box(Rect2(265,100,26,24),TEAL,6)
+-		u.words("LB" if pad else "L",278,117,14,PAPER,false,1)
++		u.words(PadKeys.hint("{lb}") if pad else "L",278,117,14,PAPER,false,1)
+ 	if win:
+ 		u.words("Thanks, %s!"%Drivers.NAMES[v.host.driver],84,118,19,PAPER,true,0,171.)
+ 		_thanks()
+--- a/hud.gd
++++ b/hud.gd
+@@ -1,4 +1,5 @@
+ extends Control
++const PadKeys:=preload("res://pad_keys.gd")
+ ## All HUD paths and racer pips come from the live course, in world coordinates.
+ const Badges:=preload("trail_badges.gd")
+ const INK:=Color("1c1c3c")
+@@ -113,7 +114,7 @@
+ 		draw_circle(Vector2(x+20.,y-6.),6.,[PUNCH,PAPER,HONEY][i])
+ 		_label(["You","Other drivers","Start / finish"][i],x+38.,y,16,PAPER)
+ 	var close:="Tap" if get_tree().get_meta("touch",false) else "M / Esc"
+-	_keycap("View / B" if world.controls.using_pad else close,"Resume",x+12.,576.,87.,HONEY)
++	_keycap(PadKeys.hint("{map} / {b}") if PadKeys.active else close,"Resume",x+12.,576.,87.,HONEY)
+ 
+ func _board(r:RefCounted)->void:
+ 	var x:=left+3.
+@@ -125,7 +126,7 @@
+ 	_label("LAP",x+155.,50.,13,HONEY)
+ 	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
+ 	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
+-	if r.automatic and not world.capturing:_label("AUTO DRIVE    /    ↓" if world.controls.using_pad else "AUTO DRIVE    /    G",right,79.,13,HONEY,false,2,4)
++	if r.automatic and not world.capturing:_label(PadKeys.hint("AUTO DRIVE    /    {down}") if PadKeys.active else "AUTO DRIVE    /    G",right,79.,13,HONEY,false,2,4)
+ 	elif world.auto_gas and not r.automatic:_label("AUTO GAS",right,79.,14,HONEY,false,2,4)
+ 	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
+ 	_map(r)
+@@ -268,7 +269,7 @@
+ 	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
+ 	if held and not r.automatic and not r.absent(0):
+ 		_tag(x+72.,y+4.,21.,18.,accent,1.)
+-		_label("L" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
++		_label(PadKeys.hint("{lb}") if PadKeys.active else "E",x+82.,y+18.,14,INK,true,1)
+ 		_label(how,x+100.,y+18.,15,PAPER)
+ 	else:
+ 		_label(how if held else used,x+72.,y+17.,15,accent)
+@@ -319,7 +320,7 @@
+ 	_label("MOMENTUM",left+17.,643.,15,PAPER)
+ 	if ready>0 and not r.automatic and not r.absent(0):
+ 		_tag(left+144.,628.,54.,19.,HONEY,1.)
+-		_label("ZL / ZR" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
++		_label(PadKeys.hint("{short}") if PadKeys.active else "SHIFT",left+171.,642.,13,INK,true,1)
+ 	else:
+ 		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
+ 	for i in 3:
+@@ -353,7 +354,7 @@
+ 	var enabled:bool=kit==null or kit.enabled
+ 	var toggle:="Items on" if enabled else "Items off"
+ 	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
+-	var pad:bool=world.controls.using_pad
++	var pad:bool=PadKeys.active
+ 	if r.completed==3:
+ 		focus=243.+width*.033
+ 		_tag(focus-242.,137.,484.,446.,DARK,16.)
+@@ -366,10 +367,10 @@
+ 		var note:=level+" RIVALS"
+ 		if r.photo_gap<.10:note+="     /     PHOTO FINISH"
+ 		_label(note,focus,463.,15,MINT,false,1)
+-		_keycap("A" if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
+-		_keycap("Y" if pad else "G","Auto drive",focus+27.,501.,66.)
+-		_keycap("B","Switch park",focus-182.,544.,66.)
+-		_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
++		_keycap(PadKeys.hint("{a}") if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
++		_keycap(PadKeys.hint("{y}") if pad else "G","Auto drive",focus+27.,501.,66.)
++		_keycap(PadKeys.hint("{b}") if pad else "B","Switch park",focus-182.,544.,66.)
++		_keycap(PadKeys.hint("{x}") if pad else "I",toggle,focus+27.,544.,66.)
+ 		return
+ 	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
+ 	var x:=focus-470.
+@@ -380,10 +381,10 @@
+ 	var distance:float=world.route.length/world.route.scale_m/1000.
+ 	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
+ 	_label(destination+"    /    %.2f KM    /    "%distance+level,x+38.,y+67.,14,HONEY)
+-	_keycap("A" if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
+-	_keycap("Y" if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
+-	_keycap("B","Switch park",x+750.,y+35.,47.)
+-	_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
++	_keycap(PadKeys.hint("{a}") if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
++	_keycap(PadKeys.hint("{y}") if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
++	_keycap(PadKeys.hint("{b}") if pad else "B","Switch park",x+750.,y+35.,47.)
++	_keycap(PadKeys.hint("{x}") if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+ 	if enabled:
+ 		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
+ 		for i in Badges.ART.size():
+@@ -391,8 +392,8 @@
+ 			_badge(i,Vector2(middle,y+123.),56.)
+ 			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
+ 	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
+-	if world.controls.using_pad:
+-		_label("A / B   Gas / brake     R   Drift     L   Item     ZL / ZR   Boost     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
++	if PadKeys.active:
++		_label(PadKeys.hint("{a} / {b}   Gas / brake     {rb}   Drift     {lb}   Item     {boost}   Boost     {right}   Auto gas     {l3}   Rumble ")+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+ 		return
+ 	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
+ 	if enabled:keys+="        E   Item"

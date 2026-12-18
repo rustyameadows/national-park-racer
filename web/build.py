@@ -29,6 +29,7 @@ def copy_game(dev):
     subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
                     HERE / "compatibility.patch"], cwd=dev, check=True)
     shutil.copytree(HERE / "overlay", dev, dirs_exist_ok=True)
+    shutil.copyfile(HERE / "ui/art/park-buttons.ttf", dev / "park-buttons.ttf")
 
 
 def credits(dist):
@@ -37,8 +38,8 @@ def credits(dist):
     g = REPO / "geography"
     refs = [REPO / "references.md", g / "README.md"]
     refs += [g / "explore" / f for f in ("README.md", "jotr.md", "olym.md", "yose.md", "lost-found.md")]
-    refs.append(g / "tour/README.md")
-    (dist / "sources.txt").write_bytes(b"".join(p.read_bytes() for p in refs))
+    refs.extend([g / "tour/README.md", HERE / "controller-art.md"])
+    (dist / "sources.txt").write_bytes(b"\n\n".join(p.read_bytes() for p in refs))
 
 
 def verify(dist):

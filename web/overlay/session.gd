@@ -1,4 +1,5 @@
 extends Node
+const PadKeys:=preload("pad_keys.gd")
 var host:Node
 var studio:Control
 var priming:=true
@@ -6,6 +7,7 @@ var elapsed:=0.
 var handle:JavaScriptObject
 func _ready()->void:
 	host=get_parent()
+	PadKeys.setup()
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	handle=JavaScriptBridge.create_callback(_command)
 	var win:=JavaScriptBridge.get_interface("window")
@@ -45,6 +47,14 @@ func _release()->void:
 
 func _command(event:Array)->void:
 	match str(event[0]):
+		"prompts":
+			PadKeys.change(str(event[1]),bool(event[2]))
+			if is_instance_valid(studio):
+				studio._pad=PadKeys.active
+				studio.queue_redraw()
+			elif host.trail and is_instance_valid(host.visit):
+				host.visit.pad_ui=PadKeys.active
+				host.visit.ui.queue_redraw()
 		"mute":AudioServer.set_bus_mute(0,bool(event[1]))
 		"auto_gas":
 			if not is_instance_valid(studio) and not host.trail:host.auto_gas=bool(event[1])

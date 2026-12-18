@@ -30,7 +30,7 @@ let mute=pref('mute','0')==='1';
 const deviceTouch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1,rearGrid=false,autoGas=false;
 let playing=false,launching=false,mode='drive',ready=false,lastView='',lock=false,wasSound=false,activeSheet='';
-const useTouch=()=>touch==='yes'||(touch==='auto'&&deviceTouch);
+const useTouch=()=>touch==='yes'||(touch==='auto'&&deviceTouch&&Controller.source!=='pad');
 const updateAudio=()=>{
  $('volume').setAttribute('aria-label',mute?'Enable sound':'Mute');
  $('volume').innerHTML=icon(mute?'muted':'sound');
@@ -64,12 +64,12 @@ function choose(k,update=true){
  $('ranger').hidden=!canVisit;
  $('launch').hidden=$('guide').hidden=!canVisit;
  $('race').className=canVisit?'glass':'primary';
- $('race').innerHTML=icon('flag')+(canVisit?'Race':'Start race');
+ $('race').innerHTML=(canVisit?'':'<span data-prompt="0" hidden></span>')+icon('flag')+(canVisit?'Race':'Start race');
  $('kart').style.visibility=canVisit?'visible':'hidden';
  $('kart').parentElement.style.visibility=canVisit?'visible':'hidden';
  $('places').innerHTML=openParks.map((code,index)=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+souvenirs(code,index)+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
  $('more').onclick=()=>sheet('tracks');
- if(update)history.replaceState(null,'',location.pathname+'?park='+slug(tag));
+ if(update){history.replaceState(null,'',location.pathname+'?park='+slug(tag));Controller.legends()}
  document.title=name+' · Play PARKBOUND';
 }
 function chooseDriver(i){
@@ -79,50 +79,56 @@ function chooseDriver(i){
 const row=(name,action,ex='')=>'<div class="row"><div><strong>'+name+'</strong>'+(ex?'<small>'+ex+'</small>':'')+'</div>'+action+'</div>';
 const select=(id,labels,value)=>'<select aria-label="'+id+'" id="'+id+'">'+Object.entries(labels).map(([key,v])=>'<option '+(String(value)===key?'selected':'')+' value="'+key+'">'+v+'</option>').join('')+'</select>';
 const btn=(name,id)=>'<button id="'+id+'">'+name+'</button>';
+let previewFamily='xbox';
 function controls(){
- const section=(name,rows)=>'<h3>'+name+'</h3><div class="controlGuide"><span>Action</span><span>Controller</span><span>Keyboard</span>'+
-  rows.map(([n,p,k])=>'<strong>'+n+'</strong><kbd>'+p+'</kbd><kbd>'+k+'</kbd>').join('')+'</div>';
- let html='<div class="checkRow"><p>Left stick steers. Orbit the driver with the right stick. Release to hold the view, click to center.</p>'+btn('Test controller','checkPad')+'</div>';
+ const livePad=Controller.pad,layout=livePad?.family||previewFamily;
+ const p=livePad||{family:layout,available:Array(16).fill(true),map:Array.from({length:16},(_,i)=>Pads.hasEastA(layout)&&i<4?i^1:i)};
+ const k=(...ids)=>ids.filter(i=>i>15||p.available[p.map[i]]).map(i=>Legend.key(p,i)).join(' ')||'–';
+ const section=(name,rows)=>'<h3>'+name+'</h3><div class="controlGuide"><span>Action</span><span>'+Pads.families[layout]+'</span><span>Keyboard</span>'+
+  rows.map(([n,p,key])=>'<strong>'+n+'</strong><kbd>'+p+'</kbd><kbd>'+key+'</kbd>').join('')+'</div>';
+ const status=livePad?Pads.connectedName(livePad):select('PreviewButtons',Pads.styles,layout);
+ let html='<div class="controlTools">'+status+btn('Test controller','checkPad')+
+  (livePad?btn('Customize buttons','directEdit'):btn('Connect controller','setupFromHelp'))+'</div>';
  html+=section('Race &amp; Explore',[
-  ['Accelerate','A','W'],['Brake / reverse','B','S'],['Steer','Left stick or ← →','A / D'],
-  ['Boost','ZL / ZR / Y · LT / RT','Shift'],['Hop / drift','R / RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
-  ['Look back','Hold X','Hold X'],['Change view','D-pad ↑','Z'],['Auto drive / guide','D-pad ↓','G'],['Map','View / −','M'],['Pause','Start','Esc or P']
+  ['Accelerate',k(0),'W'],['Brake / reverse',k(1),'S'],['Steer',k(16,14,15),'A / D'],
+  ['Boost',k(6,7,3),'Shift'],['Hop / drift',k(5),'Space'],['Look around',k(17),'Drag or arrows'],['Center camera',k(11),'R'],
+  ['Look back','Hold '+k(2),'Hold X'],['Change view',k(12),'Z'],['Auto drive / guide',k(13),'G'],['Map',k(8),'M'],['Pause',k(9),'Esc or P']
  ]);
- if(!playing||mode==='race')html+=section('Race',[
-  ['Use an item','L / LB','E'], ['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
- ]);
- if(!playing||mode==='race')html+='<p class="subtle">Keep A down and tap either rear trigger or Y. Each boost spends one charge. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall well behind, driving cleanly at speed also fills the meter. Auto gas keeps the throttle open while you steer, drift and use the camera. B always brakes.</p>';
+ if(!playing||mode==='race'){
+  html+=section('Race',[
+   ['Use an item',k(4),'E'],['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
+  ]);
+  html+='<p class="subtle">Keep the gas down and tap boost to spend one charge. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall behind, driving cleanly at speed also fills the meter. With Auto gas on, you steer, drift and use items. Braking always takes priority.</p>';
+ }
  if(!playing||mode!=='race'){
   html+=section('Explore',[
-   ['Walk / drive','L3','V'],['Walk','Left stick','W A S D'],
-   ['Lost &amp; Found','Tap LB','L'],['Free camera','Hold LB','Tab'],
-   ['Photo','Pause, then X','O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
+   ['Walk / drive',k(10),'V'],['Walk',k(16),'W A S D'],['Run',k(3),'Shift'],
+   ['Lost &amp; Found','Tap '+k(4),'L'],['Free camera','Hold '+k(4),'Tab'],
+   ['Postcard','Pause, then '+k(2),'O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
-  html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap ZL, ZR or Y for a burst, or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
-   '<p class="subtle">On the map, use LB and RB to choose a lookout. Press A to visit or move the left stick to place a pin. RT travels to the cursor. D-pad right opens Lost &amp; Found.</p>'+
-   '<p class="subtle">Walk or drive through any glowing find. Bring a whole bag to the ranger window for stamps and patches. New finds appear when you explore elsewhere. A ranger request earns an extra stamp. In Lost &amp; Found, LB or RB selects a hint or the station, A toggles directions, X starts nearby and Y toggles the radio.</p>'+
-   '<p class="subtle">In free camera, fly with the left stick, aim with the right and change height with LB / RB or Q / E. Y or Space pins a spot. A or Enter travels there. B or Tab returns.</p>';
+  html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap for a burst or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
+   section('Guided visit &amp; map',[
+    ['Take over',k(0),'Enter'],['Choose a lookout',k(4,5),'Q / E'],['Visit or pin',k(0),'Enter / click'],
+    ['Travel to cursor',k(7),'Right-click'],['Lost &amp; Found',k(15),'L'],['Return to loop',k(14),'T']
+   ])+section('Lost &amp; Found',[
+    ['Select hint',k(4,5),'Q / E'],['Get directions',k(0),'Enter'],['Start nearby',k(2),'I'],['Toggle radio',k(3),'K']
+   ])+'<p class="subtle">Find glowing items and bring a bag to the ranger window for stamps and patches. Returning a requested item earns an extra stamp.</p>'+
+   section('Free camera',[
+    ['Move / aim',k(16,17),'W A S D / drag'],['Lower / rise',k(4,5),'Q / E'],['Pin a spot',k(3),'Space'],['Travel here',k(0),'Enter'],['Return',k(1),'Tab']
+   ]);
  }
- html+='<h3>Touch &amp; menus</h3><p class="subtle">In landscape, use the arrows to steer, hold Go to drive, hold Brake to reverse and drag the scene to look around. Hold Rear to look behind you. Tap the minimap to open it. In menus, use the D-pad, A to choose and B to go back. On the park screen Y opens drivers, X opens settings and LB / RB change parks.</p>';
+ html+=section('Menus',[
+  ['Move',k(16),'Tab'],['Choose',k(0),'Enter'],['Back',k(1),'Esc'],['Drivers',k(3),'Select driver'],['Settings',k(2),'Settings'],['Change park',k(4,5),'← / →']
+ ]);
+ html+='<h3>Touch</h3><p class="subtle">Turn your device sideways for more room. Hold Go, tap the arrows to steer and drag to look around. Hold Brake to reverse. Tap the minimap to open it.</p>';
  if(playing)html+='<button class="glass" id="toPause">Back to pause</button>';
  return html;
-}
-function controllerCheck(){
- const stick=(i,label,action)=>'<div><div class="stickWell"><i id="stick'+i+'"></i></div><strong>'+label+'</strong><small>'+action+'</small></div>';
- return '<p id="padStatus" role="status">Press a button on your controller to connect.</p>'+
-  '<div class="padTest">'+stick(0,'Left stick','Steer')+'<div class="padLights">'+
-  ['A · Gas','B · Brake','X · Rear','Y · Boost','L · Item','R · Drift','ZL · Boost','ZR · Boost','View','Start','L3','R3 · Center'].map((k,i)=>'<span id="lamp'+i+'">'+k+'</span>').join('')+
-  '</div>'+stick(1,'Right stick','Camera')+'</div>'+
-  '<p class="subtle">Circle the right stick once. Only the camera dot should move. You can try any alternate layout detected here.</p>'+
-  '<button class="glass" hidden id="useStick">Use detected stick · View</button>'+
-  row('Face buttons',select('Buttons',{auto:'Automatic',xbox:'A at bottom',switch:'A on right'},window.parkOrder()))+
-  row('Right stick axes',select('Axes',{auto:'Automatic',23:'2 + 3',34:'3 + 4',25:'2 + 5',45:'4 + 5'},window.parkAxes()))+
-  '<div class="actions"><button id="checkDone" class="primary">Done · Start</button></div>';
 }
 function sheet(which){
  activeSheet=which;
  if(playing&&!$('sheet').open){release();window.parkControl?.('pause',true)}
- $('heading').textContent=({tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
+ $('sheet').dataset.page=which;
+ $('heading').textContent=Guide.sections[which]||({tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
  if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+'</span></button>').join('')+'</div>';
  if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'<b>'+handling[i]+'</b>'+'</span></button>').join('')+'</div>';
@@ -139,17 +145,18 @@ function sheet(which){
   row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
   '<p id="cacheMsg" role="status" class="subtle"></p>'+row('PARKBOUND',btn('About','about'),'Park sources and credits');
  }
- if(which==='info')txt='<p class="subtle">An independent game inspired by visits to America’s national parks. Real mapped routes and elevation data inform the landscapes. Racing lines, weather, jumping, off-trail driving and scenery are game adaptations. The Lost &amp; Found outposts and radio stories are fictional. Follow posted park rules when visiting in person.</p><p class="subtle">Terrain and mapping include USGS 3DEP and National Park Service data. <a href="sources.txt" target="_blank" rel="noopener">Park research and credits</a></p><p class="subtle">Built with <a href="Godot-Notices.txt" target="_blank">Godot Engine</a> and <a href="Lato-licence.txt" target="_blank">Lato</a>. The game stores your settings, Lost &amp; Found progress and reusable park files in this browser.</p>';
- if(which==='pad')txt=controllerCheck();
+ if(which==='info')txt='<p class="subtle">An independent game inspired by visits to America’s national parks. Real mapped routes and elevation data inform the landscapes. Racing lines, weather, jumping, off-trail driving and scenery are game adaptations. The Lost &amp; Found outposts and radio stories are fictional. Follow posted park rules when visiting in person.</p><p class="subtle">Terrain and mapping include USGS 3DEP and National Park Service data. <a href="sources.txt" target="_blank" rel="noopener">Park research and controller photo credits</a></p><p class="subtle">Built with <a href="Godot-Notices.txt" target="_blank">Godot Engine</a> and <a href="Lato-licence.txt" target="_blank">Lato</a>. Button symbols adapted from <a href="https://kenney.nl/assets/input-prompts" target="_blank" rel="noopener noreferrer">Kenney Input Prompts</a> (CC0). The game stores your settings, Lost &amp; Found progress and reusable park files in this browser.</p>';
+ if(Guide.sections[which])txt=Guide.render(which);
  if(which==='pause'){
   const racing=mode==='race',ground=['drive','walk','air'].includes(lastView);
   const pair=(a,b)=>'<div class="toggleGroup">'+a+b+'</div>';
   txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(racing?'Race':'Explore')+'</p>'+
   row('Sound',btn(mute?'Off':'On','toggleSound'))+row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Display',btn(document.fullscreenElement?'Windowed':'Full screen','full'))+row('How to play',btn('Controls','keys'))+
+  row('Controller',btn(Controller.pad?'Test controller':'Connect controller','pausePad'))+
   (racing||ground?row('Camera',pair(btn('Recenter','center'),racing||lastView==='drive'?btn('Switch view','perspective'):'')):'')+
   (racing?row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
-   (lastView==='map'?'':row('Postcard',btn('Take photo · X','snapshot'))+row('Zoom',pair(btn('−','outZoom'),btn('+','inZoom')))))+
+   (lastView==='map'?'':row('Postcard',btn('Take photo '+(Controller.source==='pad'?Legend.key(Controller.pad,2):'· O'),'snapshot'))+row('Zoom',pair(btn('−','outZoom'),btn('+','inZoom')))))+
   row('Weather and time',pair(btn('Weather','rain'),btn('Day / night','day')))+
   '<div class="actions"><button id="resume" class="primary">Resume</button><button id="return" class="glass">Leave park</button></div>';
  }
@@ -157,13 +164,14 @@ function sheet(which){
  if(!$('sheet').open)$('sheet').showModal();
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
  const pick=(id,fn)=>{if($(id))$(id).onchange=()=>fn($(id).value)};
- bind('checkPad',()=>sheet('pad'));bind('checkDone',()=>{sheet('controls');$('checkPad').focus()});bind('toPause',()=>sheet('pause'));
- pick('Buttons',window.parkOrder);pick('Axes',v=>{window.parkAxes(v);window.parkSweep(-1)});
- bind('useStick',()=>{
-  const pair=$('useStick').dataset.pair;
-  if(!pair)return;
-  $('Axes').value=pair;window.parkAxes(pair);window.parkSweep(-1);$('useStick').hidden=true;
- });
+ bind('checkPad',()=>Guide.start('controls','pad'));
+ bind('pausePad',()=>Guide.start('pause'));
+ bind('directEdit',Guide.edit);
+ bind('setupFromHelp',()=>Guide.start('controls','setup'));
+ pick('PreviewButtons',v=>{previewFamily=v;sheet('controls');$('PreviewButtons').focus()});
+ bind('toPause',()=>sheet('pause'));
+ Guide.bind(which);
+ Controller.unarm();
  pick('Graphics',v=>{quality=v;save('quality',v)});
  pick('Touch',v=>{touch=v;save('touch',v);if(playing){window.parkControl('touch',useTouch());touchView(lastView,true)}});
  pick('Grid',v=>rearGrid=v==='back');
@@ -175,6 +183,7 @@ function sheet(which){
  for(const [control,key] of [['restart','F2'],['autoDrive','G'],['snapshot','O'],['inZoom','Equal'],['outZoom','Minus'],['rain','F'],['day','N'],['center','R'],['perspective','Z']])bind(control,()=>{$('sheet').close();setTimeout(()=>tap(key),110)});
  bind('savePark',offline);
 }
+$('connectPad').onclick=()=>Guide.start();
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').addEventListener('close',()=>{if(playing&&!unfocused){window.parkControl?.('pause',false);$('canvas').focus()}});
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close()}});
@@ -286,7 +295,7 @@ window.parkReady=()=>{
  if(ready)return;
  ready=window.ready=playing=true;launching=false;
  $('desk').hidden=true;$('play').classList.remove('booting');$('canvas').focus();
- updateAudio();touchView(lastView||mode,true);
+ updateAudio();touchView(lastView||mode,true);Controller.ready();
  fitCanvas();
 };
 async function start(kind){

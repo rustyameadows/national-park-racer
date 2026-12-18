@@ -6,6 +6,8 @@ const base=process.env.URL||'http://127.0.0.1:8176/',tag=process.env.TAG||'JOTR'
 const dir='qa/'+(process.env.L||'controls-'+tag);
 fs.mkdirSync(dir,{recursive:true});
 const profiles={
+ dualsense:{id:'DualSense Wireless Controller',pan:[0,1,.76,-.12],a:0,b:1,x:2,y:3},
+ sn30:{id:'8BitDo SN30 Pro',pan:[0,-1,.76,-.12],a:1,b:0,x:3,y:2},
  standard:{rest:[0,0,0,0,.99,.97],pan:[0,1,.76,-.12],a:0,b:1,x:2,y:3},
  nintendo:{id:'Nintendo Switch Pro Controller',pan:[0,-1,.76,-.12],a:1,b:0,x:3,y:2},
  // The physical Linux hub has two unsigned triggers that may start at zero.
@@ -67,13 +69,19 @@ async function exercise(browser,mode,layout){
   await pad(profile.pan);await wait(230);await shot('sticks');
   const lamps=()=>p.locator('.padLights .on').evaluateAll(nodes=>nodes.map(x=>x.id));
   assert.deepEqual(await lamps(),[],'camera activates a button');
-  assert.notEqual(await p.locator('#stick1').evaluate(n=>n.style.transform),'none');
+  // Check the rendered stick travel against the radius of this model's
+  // actual thumb cap. The Xbox and DualSense use different photo scales.
+  const sticks=()=>p.locator('[data-axis]').evaluateAll(nodes=>nodes.map(n=>{
+   const css=getComputedStyle(n).transform;
+   const t=css==='none'?null:new DOMMatrix(css);
+   return [t?.e||0,t?.f||0].map(value=>Math.round(value/Number(n.dataset.reach)*100));
+  }));
+  assert.ok((await sticks())[1][0]>55,'right stick marker should travel right');
   if(hub){
-   const sticks=()=>p.evaluate(()=>['stick0','stick1'].map(id=>document.getElementById(id).style.transform));
    assert.equal(await p.locator('#Axes').inputValue(),'34');
-   assert.deepEqual(await sticks(),['none','translate(137%, 0%)'],'right is horizontal at cold start');
+   assert.deepEqual(await sticks(),[[0,0],[100,0]],'right is horizontal at cold start');
    await pad([0,0,0,0,-1]);await wait(150);
-   assert.deepEqual(await sticks(),['none','translate(0%, -137%)'],'up is vertical');
+   assert.deepEqual(await sticks(),[[0,0],[0,-100]],'up is vertical');
    assert.deepEqual(await lamps(),[],'vertical look does not press a button');
   }
   await pad([],{[profile.a]:1,5:1});await wait(130);
