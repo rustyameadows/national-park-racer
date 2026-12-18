@@ -1,0 +1,45 @@
+@draft|Draft & overtake|The geometry of a slipstream, the speed it carries and the separate clean pass reward.
+#Entering a draft
+draftzone c254-257|Following distance|2.27 to 16 u|The lead kart must be inside this open interval along the trailing kart’s heading.|Farther limits make it possible to start building a tow sooner. The check uses physical proximity on the same branch, including lapped traffic.|draftwidth,draftcheck,builddraft
+draftwidth c254-257|Lateral tolerance|< 1.55 u|Maximum sideways offset from the trailing kart’s centerline.|A wider corridor lets a driver keep drafting farther into a passing move.|draftzone,towhold
+draftgeo c249-253|Orientation and height|0.76 dot · 1.2 u|Karts must face similar directions and be at similar heights.|Reject if the forward direction dot product is below 0.76, surface-normal offset exceeds 1.2 u or squared separation exceeds 263 u². Both karts must be on the same path.|draftzone
+draftspeed c249-251|Draft detection speed|≥ 5 u/s|Both karts must be moving and at most 0.02 u above the road.|Detecting a draft, gaining speed from it and receiving boost credit are three separate checks.|draftcheck,towcheck
+draftcheck i261|Stored charge limits|Hit < 8% · brake < 50%|A draft earns energy only off the slide, above 5 u/s and below 0.02 u of air.|A stored burst pauses this credit. Pursuit is checked only when this draft reward does not apply.|draftpay,pursuit
+#Speed in a slipstream
+towcheck r525|Tow eligibility|> 8 u/s|Keep brake below 10% and dirt below 26% for the speed advantage.|Spins, a Gust shove or being out of play interrupt the tow. Breaking eligibility drains the effect quickly.|towrate,draftcheck
+towrate d93-106|Build and decay|+1.34 / −0.585 per s|Slipstream builds behind a leader and fades gradually after pulling out.|The game smooths the accumulated amount before applying it. If the kart loses eligibility it drains at 4 per second instead.|towcheck,towhold
+towhold d99-104|Tow after pulling out|Up to 0.74 s|Keeps earned tow briefly after leaving the line to pass.|The hold is multiplied by current draft buildup. More time lets the player finish a wider pass.|towrate,passgap
+towgas r548|Gas for draft power|81% → 99.5%|Scales the speed benefit from no assist to the full tow.|This gate controls how much pulling power the driver receives. The bank credit has its own conditions.|draftcheck,gate
+towspeed r548-550|Tow speed bonus|3.95 − 0.94 × apex|Increases speed headroom while following, with less help in sharper bends.|A simultaneous burst cuts the tow bonus by up to 80% as burst strength rises to 10.35. This limits stacked speed.|towgas,power
+towpull r566-568|Draft acceleration|+2.13 u/s²|Adds pull as speed increases from 15 to 32 u/s.|This scales with the earned tow and current pedal. It helps the engine reach its raised target.|towgas,towspeed
+#Clean pass bonus
+passapproach c10,c160-176|Approach and exit|2.65 u clear|Start behind by more than 2.65 u and end ahead by at least that distance.|Stay within 7 u of the other kart on the same branch. The pass uses race progress so lapping a slower kart does not count.|passgap,passpay
+passgap c8,c175-182|Wheel-to-wheel gap|0 to 0.50 u|At the side-by-side moment, leave no more than half a unit between body edges.|Centers must be within 0.58 u along the road and less than 0.65 u apart vertically. Width accounts for each kart’s rotation.|boxwidth,passapproach
+passsafe c163-169|Contact-free interval|≥ 0.26 s|Neither driver can have touched another kart too recently.|Both need air height at most 0.02 u and hit at most 0.08, with no spins or Aurora. The passing kart must have no stored burst running.|passspeed,passgap
+passspeed c165-167|Minimum passing speeds|11 / 7 u/s|Minimum speed for the passing kart and the kart being overtaken.|This keeps crawling past a stopped driver from generating energy.|passsafe,passpay
+passcool c183-192|Pair cooldown|5 s|Time before the same driver can score another pass on the same rival.|The lock starts on clearing the pass. The full 0.20 cell must fit before the game pays out. Each direction has its own lock.|passpay,capacity
+@contact|Contact & pileups|Kart dimensions, hit response, compression in traffic and rail scrapes.
+#Physical footprint
+boxwidth c5-6,c46-52|Kart half-width|0.934 u|Defines the side edges of the rotating contact box.|Widening the body makes gaps tighter. The same dimension is used to measure distance during a clean pass.|boxlength,passgap
+boxlength c5-6,c46-52|Kart half-length|1.19 u|Defines how far the contact box reaches ahead and behind.|Longer karts touch sooner. The finish sensor has its own nose offset.|boxwidth,nose
+boxcheck c42-49,c261-267|Collision screening|18 / 10.7 u²|Distance-squared cutoffs for candidate pairs and precise contact tests.|The second check also skips vertical offsets above 1.18 u. Changing body dimensions may require updating these limits.|boxwidth,boxlength
+mass c236|Inverse mass|1 / 0.27 / 0.14|Normal, Canopy and Aurora karts respond differently to the same impulse.|Smaller inverse mass means less movement in a collision. Every character starts with the same physical mass.|canopy,aurora
+#Impact response
+hitgate c108-118|New impact threshold|> 0.72 u/s|Only closing contact above this speed can produce a new bounce.|The pair’s cooldown must also have expired. Slow contact still separates overlapping bodies.|repeatcontact,restitution
+repeatcontact c108-118,c136-156|Impact cooldown|225 ms|Prevents repeated bouncing between the same pair on successive ticks.|The same timer links recent hits into a pileup. A longer window joins more contacts into one event.|pileup,hitgate
+restitution c110-113|Rebound|0.29 side · 0.18 end|Controls how much closing speed returns as bounce.|A contact normal with sideways component over 0.62 uses the side coefficient. Subsequent hits in a crush are damped.|pileup
+rub c119-126|Contact friction|12.5%|Caps the tangential impulse using a fraction of closing speed.|More friction couples neighboring karts more strongly as they rub. Lateral speed after impact is limited to ±10 u/s.|restitution,transfer
+hitamount c62-71,r457|Hit intensity|×0.113 · 0.13–1|Impact strength becomes a hit signal after a minimum magnitude of 0.7.|Inverse mass reduces this signal. It decays at 3.8 per second. Drift and traction rules read that value.|knock,clean
+twist c64-69|Off-center twist|0.49 / 0.47|Fore and side offsets determine how a corner impact rotates the kart.|Forward lever clamps to ±1 and side lever to ±0.82. Multiply twist by 1.12 and clamp resulting yaw velocity to ±1.51.|yaw
+knock d77-90|Lost grip after impact|Up to 0.39 s|A hit with strength 2.7 to 9 progressively extends grip loss.|The stronger hit wins in a pileup. Drag reaches full strength at 0.22 s remaining. A light brush can stay below the threshold.|hitdrag,loadgas
+hitdrag r583-585|Impact deceleration|0.73 × speed|A strong contact can force deceleration proportional to current speed.|Contact drag blends toward the lower of normal force and this negative value. Aurora bypasses it.|knock
+hitcue c73-79,r834-835|Bump feedback|> 1.24 · 144 ms|Minimum hit strength and delay for a player bump cue.|Player contact lasts 0.17 s. Shock fades by 4.68 per second. These affect feedback separately from momentum.|hitamount
+#Crowd compression
+pileup c111-118,c136-156|Pileup damping|×0.35 · 3+ karts|A secondary collision involving an already-hit kart keeps 35% of normal bounce.|Three or more linked karts including the player count as a pileup. Links expire with the impact cooldown.|repeatcontact,restitution
+separate c99-103|Overlap correction|98% · max 0.46 u|Separates bodies without converting overlap directly into bounce.|Allows 0.002 u of overlap, then scales the correction by effective inverse mass and caps it per pass.|solver,pinwall
+pinwall c83-99|Wall constraint|0.01 u · 30% floor|A kart near the rail cannot be forced farther into the wall.|The denominator floor is 30% of the combined inverse masses to avoid exaggerated impacts nearly parallel to a wall.|separate,rail
+solver c268-276|Contact solver|24 sweeps|Maximum alternating passes through active pairs per physics tick.|Stops early when residual overlap is below 0.006 u. After the last pass only residuals above 0.04 u trigger the jam release.|unpin
+unpin c201-215|Jam release|0.12 u per kart|Nudges a trapped pair apart along the road, at most this far per kart.|Requires penetration at least 0.025 u and side normal at least 0.75. Use half the remaining longitudinal overlap. If the trailer is within 3 u/s of the leader or faster, remove 0.60 u/s.|solver
+#Rails
+rail r406-426|Rail scrape threshold|> 2.6 u/s outward|How hard the kart must push into a boundary to trigger a scrape.|The lane clamps first. Scrape adds a hit signal of 0.095 times outward speed capped at 0.82 and applies a 0.12 yaw impulse factor.|railslow,edgebounds
+railslow r425-431|Rail speed penalty|22% of outward speed|Converts sideways speed into lost forward speed.|A rail reflects 28% of outward speed back toward the road. Rail bump cues have a 0.19 s minimum interval.|rail

@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- PARKBOUND RACE PARAMETER REFERENCE -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#143935">
+<title>Race parameters · PARKBOUND</title>
+<link rel="icon" href="@@CREST@@">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to parameters</a>
+<header class="top">
+  <button class="bare mobile-menu" type="button" data-action="menu" aria-label="Browse systems" aria-controls="menu" aria-expanded="false"></button>
+  <a class="brand" href="#overview" aria-label="Parkbound race parameters home"><img alt="" src="@@CREST@@"><em>PARKBOUND</em></a>
+  <div class="search"><span class="glass"></span><input type="search" id="query" aria-label="Search all parameters" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="Search parameters"><kbd>/</kbd><button class="bare" data-action="clear" aria-label="Clear search" hidden></button></div>
+  <div class="tools">
+    <a class="tool saved" href="#pinned" aria-label="Pinned parameters"></a>
+    <button class="tool" data-action="guide" aria-label="Guide to values and units"></button>
+  </div>
+</header>
+<div class="layout">
+  <aside id="sidebar"><nav aria-label="Parameter systems" class="rail"></nav></aside>
+  <main id="content" tabindex="-1"></main>
+</div>
+<dialog id="menu" aria-label="Parameter systems"><div class="menuhead"><b>Browse systems</b><button class="bare" data-action="close" aria-label="Close navigation"></button></div><nav aria-label="Parameter systems" class="rail"></nav></dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div id="sheetContent"></div></dialog>
+<div class="sr" id="status" role="status" aria-live="polite"></div>
+<script id="catalog" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>
