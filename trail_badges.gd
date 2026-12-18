@@ -97,6 +97,27 @@ const SUN := """
 <path fill="#fffcdc" d="M64 41Q82 41 84 60Q71 52 57 67Q45 77 42 64Q42 46 64 41Z"/>
 """
 
+# The road shows one enamel pin. This face is never a held item.
+const MYSTERY := 7
+const QUESTION := """
+<path fill="#10475b" d="M16 75L33 60L42 70L62 57L84 76L99 58L112 72L108 82L91 97L45 99L21 85Z"/>
+<path fill="#238c8a" d="M16 76L40 68L69 91L86 77L110 72Q103 107 64 113Q31 111 16 76"/>
+<path fill="#073644" d="M23 91L32 78L28 78L36 65L43 79L40 79L49 92L43 92L55 106L79 98L85 91L81 91L93 74L89 74L97 62L104 75L101 75L106 83Q93 111 64 113Q41 113 23 91"/>
+<path fill="#ffdf78" d="M29 44L31 51L37 53L31 55L29 62L27 55L21 53L27 51ZM96 34L98 41L105 43L98 45L96 52L94 45L88 43L94 41ZM87 75L88 79L92 80L88 81L87 86L86 81L82 80L86 79Z"/>
+<g fill="none" stroke="#082536" stroke-width="23">
+<path d="M46 47C48 27 84 24 84 45C84 63 63 60 63 75"/>
+<circle cx="63" cy="96" r="1"/>
+</g>
+<g fill="none" stroke="#fcb84c" stroke-width="16">
+<path d="M46 46C48 26 84 23 84 44C84 62 63 59 63 74"/>
+<circle cx="63" cy="94" r="1"/>
+</g>
+<g fill="none" stroke="#fff9d6" stroke-width="15">
+<path d="M46 43C48 23 84 20 84 41C84 59 63 56 63 71"/>
+<circle cx="63" cy="91" r="1"/>
+</g>
+"""
+
 const NAMES := ["Canopy", "Firefly Trail", "Gust", "Stone Skipper", "Tumbleweed", "Aurora Run", "Sunburst"]
 const ART := [CANOPY, FIREFLY, GUST, SKIPPER, WEED, AURORA, SUN]
 const TOP := ["119968", "6042a1", "24d7d8", "fa8651", "a44326", "253982", "ff6727"]
@@ -105,10 +126,12 @@ const COLORS := ["63e396", "ffdc55", "78dcff", "ff7551", "eda05a", "ae85ff", "ff
 static var _cache := {}
 
 static func ink(id: int) -> Color:
-	return Color(COLORS[id])
+	return Color("69f8d5") if id == MYSTERY else Color(COLORS[id])
 
 static func image(id: int) -> Image:
-	var svg := FRAME.format({"art": ART[id], "top": TOP[id], "base": BASE[id]})
+	var design := {"art": QUESTION, "top": "118f86", "base": "08273c"} if id == MYSTERY else {
+		"art": ART[id], "top": TOP[id], "base": BASE[id]}
+	var svg := FRAME.format(design)
 	var pic := Image.new()
 	var err := pic.load_svg_from_string(svg, 2.0)
 	if err != OK:

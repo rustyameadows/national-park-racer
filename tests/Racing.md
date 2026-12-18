@@ -7,8 +7,8 @@ Select **Joshua Tree** and **Rally**. Open **Trip settings → Starting position
 * Start with **Trip settings → Race format → Driving only**. On desktop use **I** or **X** at the course desk to cycle formats. Watch the five gear segments as you launch. Tuck in behind another kart, wait for the DRAFT line to fill and move into open space. Try the same pass by pulling out early. Repeat with **Boosts only**, then **Full race**.
 * Hold A through the lights. Use the left stick to drive and the right stick to orbit. Tap ZL or ZR without letting up on A. Try a second race with **Auto gas** on. You still steer, brake, drift and use items.
 * Hold R into a bend and release to bank a drift. Draft or make a clean close pass for more charge. At Wind Window, try the left line with boost when the teal gates show a gust.
-* Press L to use an item. Pick up a Sunburst with all three charges full. The item should read **Saved for later**. Press L, pass another item row, spend two boosts, then press L again. The first press preserves the refill and the last restores both charges. For a Stone, wait for a name by the badge. The hit cue identifies the driver who actually took the hit. A gust works best just behind a cluster. It also clears tumbleweeds.
-* To try a comeback, wait four seconds at the start. Look for an Aurora in a middle lane. Its duration depends on the gap and the number of racers ahead. The assist takes a line through traffic, then hands back steering as the gap closes. Steer to bias that line or brake to take over at once.
+* Go through one of the four identical question-mark pins. Check that the pin flips to match the item on the HUD. Press L to use the item while holding A. When you pick up a Sunburst, fill the meter and keep the item. The item should read **Saved for later**. Press L, pass another item row, spend two boosts, then press L again. The first press preserves the refill and the last restores both charges. For a Stone, wait for a name by the badge. The hit cue identifies the driver who actually took the hit. A gust works best just behind a cluster. It also clears tumbleweeds.
+* To try a comeback, wait four seconds at the start. Any lane can yield Aurora Run if you're seventh or further back. The draw gets more favorable as you fall behind sixth. The run duration depends on the gap and the number of racers ahead. The assist takes a line through traffic, then hands back steering as the gap closes. Steer to bias that line or brake to take over at once.
 
 For Explore, hold A and tap ZL, ZR or Y. Look for the gold BOOST indicator beside the speedometer. Each button gives the same 1.38-second burst. Hold it with A to sustain boost. Press B to end it. A parked kart must stay still when either trigger is pulled alone. Open the pause menu, hold a trigger, then resume. Release it and pull again for a fresh boost.
 
@@ -22,6 +22,9 @@ Use Godot 4.5.1 and Python 3. Run from the project root. Set `GODOT` to the bina
 export GODOT=godot
 "$GODOT" --headless --import
 "$GODOT" --headless --script res://tests/momentum.gd
+"$GODOT" --headless --script res://tests/mystery.gd
+"$GODOT" --headless --script res://tests/supplies.gd
+"$GODOT" --headless --script res://tests/effects.gd
 "$GODOT" --headless --script res://tests/racing.gd
 "$GODOT" --headless --script res://tests/controls.gd
 "$GODOT" --headless --script res://tests/free_roam.gd
@@ -29,9 +32,10 @@ export GODOT=godot
 "$GODOT" --headless --script res://tests/race_runs.gd -- JOTR 0 1 attack 12 0 dry
 ```
 
-The last command plays one whole race. The arguments are park code, driver index, difficulty, strategy, grid position, launch delay in seconds, grip preset and optional format (`standard`, `boosts` or `driving`). A failed race exits with an error. The matrix script runs every combination supplied. It prints progress to standard error and a JSON object per race to standard output.
+The last command plays one whole race. The arguments are park code, driver index, difficulty, strategy, grid position, launch delay in seconds, grip preset, format (`standard`, `boosts` or `driving`) and optional integer draw seed. The test driver defaults to seed 2026. In the matrix, `--seeds auto` gives each course, kart, difficulty and start combination its own repeatable seed, shared across input strategies. A normal race gets fresh randomness. A failed race exits with an error. The matrix script runs every combination supplied. It prints progress to standard error and a JSON object per race to standard output.
 
 ```sh
+python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "coast casual save_lap line hold" --start "12 5" --seeds auto > draws.jsonl
 python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "casual line" --start "12 5" --rules "driving standard" > field.jsonl
 python3 tests/race_matrix.py --drivers "0 1 5 9" --styles "hold reserve" --start "12" > charge.jsonl
 python3 tests/race_matrix.py --drivers "0 1 2 3 4 5 6 7 8 9 10 11" --styles "casual line attack" > roster.jsonl
@@ -46,6 +50,8 @@ The defaults are all 13 courses, Rally, grid position 12, no delay and dry grip.
 | --- | --- |
 | cruise | Full gas and simple steering back toward the middle |
 | casual | Modest steering with a varying line, gas, items and boosts, no drift |
+| coast | Same steering, gas and item use as casual. Never drift or spend a boost |
+| save_lap | Same as casual. Start spending boosts on lap two |
 | line | Steer toward apexes, drift and spend boosts on exits, use pickups promptly |
 | hold | Same line and item use, never spend a charge. A stored Sunburst can fill the item slot |
 | reserve | Use the same line and items. Keep one charge until the last tenth of the final lap |
@@ -56,6 +62,10 @@ The defaults are all 13 courses, Rally, grid position 12, no delay and dry grip.
 | late | Drive the line and brake for 2.5 seconds after the first lap |
 
 `finish` uses the timing line, `laps` shows positions at each lap, and `first` is seconds to first taking the lead or −1. A `runs` entry records a completed Aurora, including the gap to sixth, actual duration and positions. A run cut off by the finish appears only among activations in `power`. The latter uses the badge indices from `items.gd`. The `effects`, `tags`, `gusts`, `wakes` and `blocks` counts cover the whole field. Use `stone_hits`, `trap_hits`, `shoved`, `spins` and `boosts` for the test driver's own results. Distances and speed in these logs use simulation units. The speedometer also applies each course's map scale.
+
+### Reading the item tests
+
+The observer in `tests/supply_log.gd` runs only in headless test races. For each driver `attempts` counts successful draws plus misses with an empty slot on the main road. `misses` excludes drivers carrying an item, airborne above pickup height, on another branch, under rescue or using Aurora. `consecutive` gives the longest run of misses on eligible crossings. `occupied_rows` tracks rows passed while carrying an item. Player `draws` entries give row number, place, distance behind sixth in simulation units, item index (−1 for a miss) and time.
 
 ## Five-speed playtest results
 

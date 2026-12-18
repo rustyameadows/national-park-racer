@@ -66,9 +66,9 @@ func fill(host:Node)->void:
 		if host.wind:sample(host.wind)
 		sample_recovery(host.rescue_fx)
 		var kit:Node=host.pickups
-		token(kit.pin,kit.faces[0])
-		token(kit.glow,kit.halos[0])
-		token(kit.mark,kit.pads[0])
+		token(kit.pin,kit.faces[preload("res://trail_badges.gd").MYSTERY])
+		token(kit.glow,kit.halo)
+		token(kit.mark,kit.socket)
 		token(QuadMesh.new(),host.route_props._cloth,true)
 		if host.code in ["REDW","OLYM","GRSM"]:
 			token(QuadMesh.new(),host.canyon.special._mat,true)

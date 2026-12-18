@@ -4,7 +4,8 @@ extends RefCounted
 const Verges:=preload("verges.gd")
 const COUNT:=12
 const STEP:=1./60.
-const RETURN:=.78
+const RETURN:=.15
+const REACH:=1.60
 const BOOST_TIME:=1.38
 const CANOPY_TIME:=4.1
 const FIREFLY_TIME:=2.35
@@ -13,7 +14,6 @@ const MAX_RUN:=14.5
 const COLUMNS:=[-3.48,-1.16,1.16,3.48]
 enum {CANOPY, FIREFLY, GUST, STONE, WEED, AURORA, SUN}
 const SOUNDS:=["canopy","firefly","gust","stone","weed","aurora","sun"]
-const ROWS:=[[3,0,1,2],[4,1,3,6],[0,6,2,4],[2,4,0,1],[1,2,3,6],[3,6,1,0],[4,2,0,3]]
 var enabled:=true
 var boosts_enabled:=true
 var held:=PackedInt32Array()
@@ -67,10 +67,76 @@ var total_wakes:=0
 var total_tags:=0
 var total_gusts:=0
 var total_bounces:=0
-var crossings:Dictionary={}
+
+# One private random stream per seat. A missed row or another driver's
+# pickup never advances your sequence. Normal races get a fresh seed.
+var _random:Array[RandomNumberGenerator]=[]
+var _last:=PackedInt32Array()
+var _repeat:=PackedInt32Array()
+var _dry:=PackedInt32Array()
+
+func seed_draws(value:int)->void:
+	var source:=RandomNumberGenerator.new()
+	source.seed=value
+	_random.clear()
+	for i in COUNT:
+		var stream:=RandomNumberGenerator.new()
+		stream.seed=source.randi()
+		_random.append(stream)
+	for v in [_last,_repeat,_dry]:v.resize(COUNT)
+	_last.fill(-1)
+	_repeat.fill(0)
+	_dry.fill(0)
+
+# Relative weights in enum order. Aurora has its own gap test, so a
+# tightly grouped twelfth place plays differently from an isolated one.
+const FIRST:=[54.,3.,10.,0.,28.,0.,5.]
+const FRONT:=[34.,10.,16.,16.,15.,0.,9.]
+const MIDDLE:=[23.,19.,22.,17.,7.,0.,12.]
+const CHASE:=[14.,28.,26.,14.,3.,0.,15.]
+const TAIL:=[8.,43.,29.,8.,0.,0.,12.]
+
+func _draw(r:RefCounted,i:int)->int:
+	# Re-read unwrapped progress at contact, after driving and collisions.
+	# This includes karts with a full slot, on another fork or a lap ahead.
+	var field:PackedFloat64Array=r.meters.duplicate()
+	field.sort()
+	var progress:float=r.meters[i]
+	var place:=1
+	for other:float in field:
+		if other>progress+.01:place+=1
+	var gap:=maxf(.0,field[COUNT/2]-progress)
+	var eligible:bool=place>6 and r.time>=next_run[i]
+	var deep:bool=eligible and gap>=65.
+	var odds:=.0
+	if eligible:
+		odds=(.075 if place>=10 else .015)*smoothstep(.0,18.,gap)
+		odds+=smoothstep(13.,87.,gap)*(.44 if place<=8 else .61)
+		if deep and _dry[i]>=2:odds=1.
+	var result:=AURORA
+	var roll:=_random[i].randf()
+	if odds<=.0 or (odds<1. and roll>=odds):
+		var pool:Array=FIRST if place==1 else FRONT if place<=3 else MIDDLE if place<=6 else CHASE if place<=9 else TAIL
+		var weights:=PackedFloat32Array(pool)
+		# A driver who spends often can still draw a spare at full
+		# charge. When saving a full meter for a long stretch, favor
+		# an immediately usable prize so a refill rarely blocks the slot.
+		if bank[i]>=2.:
+			var recent:=1.-smoothstep(5.,15.,r.time-spent[i])
+			var spare:=lerpf(.025,.38,recent)
+			weights[SUN]*=lerpf(.54,spare,smoothstep(2.,3.,bank[i]))
+		if _last[i]>=0:weights[_last[i]]*=.32 if _repeat[i]==1 else .0
+		result=_random[i].rand_weighted(weights)
+	_dry[i]=_dry[i]+1 if deep and result!=AURORA else 0
+	_repeat[i]=_repeat[i]+1 if _last[i]==result else 1
+	_last[i]=result
+	return result
 
 func setup(route:RefCounted, fractions:Array):
 	stations=fractions
+	var source:=RandomNumberGenerator.new()
+	source.randomize()
+	seed_draws(source.randi())
 	for v in [bank,paused_burst,pending,held,kind,row,drafting,chasing,breeze,pickups,uses,boosts,spin_side,tags_by,shoves_by]:v.resize(COUNT)
 	held.fill(-1)
 	kind.fill(-1)
@@ -80,7 +146,7 @@ func setup(route:RefCounted, fractions:Array):
 		v.fill(-100.)
 	for index in stations.size():
 		for col in 4:
-			gates.append({"d":stations[index]*route.length,"path":0,"x":COLUMNS[col],"kind":ROWS[index%ROWS.size()][col],"ready":-100.,"owner":-1,"turns":0})
+			gates.append({"d":stations[index]*route.length,"path":0,"x":COLUMNS[col],"ready":-100.,"owner":-1,"turns":0})
 
 # A tow keeps the badge and earned Momentum. Stop live effects immediately
 # so a boosted exit cannot run through hazards during respawn. Already
@@ -436,114 +502,49 @@ func tick(r:RefCounted)->void:
 			_pop(r,obj.pos,obj.kind)
 			rolls.remove_at(z)
 
-# Reserve the nearest badge on the actual line crossed by each racer.
-# Resolve near-simultaneous crossings by time within this tick, never by rank.
+# First across a lane wins it. When two pins are within reach, take
+# the nearest available one. Draw only after a successful crossing.
 func collect(r:RefCounted,prev:PackedFloat64Array)->void:
-	if not enabled:return
-	# A gate is shared by the whole circuit. If the leader comes round
-	# again, restore its normal badge even if someone is still a lap down.
-	var head:=0
-	var tail:=row[0]
-	for n in row:
-		head=maxi(head,n)
-		tail=mini(tail,n)
-	for seq:int in crossings.keys():
-		if seq<tail or head-seq>=stations.size():_restore(seq)
-	var touched:Dictionary={}
+	if not enabled or stations.is_empty():return
 	var order:Array[Vector2]=[]
 	for i in COUNT:
 		var seq:=row[i]
 		var d:float=(floori(float(seq)/stations.size())+stations[seq%stations.size()])*r.total
-		if r.meters[i]<d:
-			# A driver more than one row behind was not on this approach
-			# when the others crossed. Offer at a distance, never on contact.
-			if midfield-r.meters[i]>46. and prev[i]<d-72. and r.meters[i]>=d-72. and head-seq<stations.size():
-				_restock(r,seq,d)
-			continue
-		touched[seq]=d
+		if r.meters[i]<d:continue
 		if prev[i]<d and held[i]<0 and r.air_height[i]<.85 and not r.absent(i) and aurora[i]<=r.time:
 			order.append(Vector2(inverse_lerp(prev[i],r.meters[i],d),i))
 		row[i]+=1
-	if touched.is_empty():return
 	order.sort()
 	for entry in order:
 		var i:=int(entry.y)
-		var seq:=row[i]-1
-		var start:=4*(seq%stations.size())
+		var start:=4*((row[i]-1)%stations.size())
 		var best:=-1
-		var nearest:=1.39
+		var nearest:=REACH
 		for idx in range(start,start+4):
 			var slot:=gates[idx]
-			if slot.ready>r.time or slot.path!=r.branch[i]:continue
+			if slot.ready>r.time+.000001 or slot.path!=r.branch[i]:continue
 			var distance:=absf(r.lane[i]-slot.x)
 			if distance<nearest:
 				best=idx
 				nearest=distance
 		if best<0:continue
 		var badge:=gates[best]
-		held[i]=badge.kind
+		held[i]=_draw(r,i)
 		caught[i]=r.time
 		pickups[i]+=1
 		var point:Vector3=r.route.track(badge.d,badge.path,badge.x)
-		catches.append({"born":r.time,"kind":badge.kind,"owner":i,"pos":point})
+		catches.append({"born":r.time,"kind":held[i],"owner":i,"pos":point})
 		badge.ready=r.time+RETURN
 		badge.owner=i
 		badge.turns+=1
-		# Rotate the four illustrations without duplicating a neighbor.
-		for z in 6:
-			var choice:int=ROWS[(floori(best/4.)+badge.turns)%ROWS.size()][(best+badge.turns)%4]
-			choice=(choice+z)%6
-			if choice==AURORA:choice=SUN
-			var free:=true
-			for peer in range(start,start+4):
-				var other:=gates[peer]
-				if other.kind==choice or (other.kind==AURORA and other.get("original",-1)==choice):free=false
-			if free:
-				badge.kind=choice
-				break
 		if not i:r.events.append("pickup")
-	# Include drivers with a full inventory. They still count as having
-	# passed, even if they did not take a badge from this station.
-	for seq:int in touched:
-		if crossings.has(seq) or head-seq>=stations.size():continue
-		_restock(r,seq,touched[seq])
-
-func _restore(seq:int)->void:
-	var gate:=gates[crossings[seq]]
-	if gate.kind==AURORA:gate.kind=gate.original
-	crossings.erase(seq)
-
-func _restock(r:RefCounted,seq:int,d:float)->void:
-	var next:=-1
-	var cleared:=0
-	var lead:=d
-	for j in COUNT:
-		if r.meters[j]>=d:
-			cleared+=1
-			lead=maxf(lead,r.meters[j])
-		elif row[j]==seq and (next<0 or r.meters[j]>r.meters[next]):
-			next=j
-	# A straggler one row further back has not passed here. Counting the
-	# waiting drivers instead of actual crossings hands recovery to leaders.
-	if cleared<4 or next<0 or next_run[next]>r.time or held[next]>=0 or r.absent(next):return
-	var deep:bool=midfield-r.meters[next]>112.
-	if seq%3==2 and not deep:return
-	if crossings.has(seq) and (not deep or gates[crossings[seq]].kind==AURORA):return
-	var until:float=d-r.meters[next]
-	if until<15. or lead-r.meters[next]<(110. if cleared<6 else 65.):return
-	var index:=4*(seq%stations.size())+(1 if r.lane[next]<=0. else 2)
-	var gate:=gates[index]
-	if gate.kind==AURORA or gate.ready>r.time+until/maxf(15.,r.speed[next]):return
-	gate.original=gate.kind
-	gate.kind=AURORA
-	crossings[seq]=index
 
 # Toggling the supply board on pause preserves the race and skill charges.
 func clear_board(t:float)->void:
 	last_result=-100.
 	for i in COUNT:
 		_resume_burst(i,t)
-	for seq:int in crossings.keys():_restore(seq)
+	_dry.fill(0)
 	held.fill(-1)
 	kind.fill(-1)
 	for times in [blown,canopy,firefly,aurora,wake_until,protected_until,blocked,tagged,caught,used,gust_until,last_trail,stagger]:times.fill(-100.)

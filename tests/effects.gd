@@ -345,27 +345,30 @@ func _cross(r:Race,driver:int,column:int) -> void:
 	r.items.collect(r,prev)
 
 func _recovery() -> void:
-	for separated in [false,true]:
-		var r:=_race()
-		var kit:=r.items
-		var gate:=kit.gates[1]
-		if not separated:r.meters[4]=gate.d-20.
-		for i in 4:_cross(r,i,[0,2,3,1][i])
-		_check(not kit.held.has(Kit.AURORA),"leaders cannot take the recovery item from the opening row")
-		_check((gate.kind==Kit.AURORA)==separated,"only a separated field gets an Aurora restock")
-		if not separated:continue
-		r.time+=.8
-		_cross(r,4,1)
-		_check(kit.held[4]==Kit.AURORA,"trailing racer receives the advertised recovery item")
-		kit.activate(r,4)
-		_check(kit.aurora[4]>r.time and kit.aurora[0]<0.,"recovery effect belongs to the collector")
-		for i in range(5,Race.DRIVERS):_cross(r,i,0)
-		kit.collect(r,r.meters.duplicate())
-		_check(gate.kind!=Kit.AURORA,"recovery stock returns to ordinary items for next lap")
+	var r:=_race()
+	var kit:=r.items
+	kit.seed_draws(1138)
+	for i in 4:_cross(r,i,[0,2,3,1][i])
+	_check(not kit.held.has(Kit.AURORA),"leaders cannot draw recovery from the opening row")
+	for i in 6:r.meters[i]=kit.gates[1].d+140.+i
+	var behind:=11
+	for attempt in 3:
+		r.time+=1.
+		var col:=4*attempt+1
+		for i in 6:r.meters[i]=kit.gates[col].d+140.+i
+		_cross(r,behind,col)
+		_check(kit.held[behind]>=0,"an eligible lane awards a draw")
+		if kit.held[behind]==Kit.AURORA:break
+		kit.activate(r,behind)
+	_check(kit.held[behind]==Kit.AURORA,"three far-behind draws cannot all miss an Aurora")
+	kit.activate(r,behind)
+	_check(kit.aurora[behind]>r.time and kit.aurora[0]<0.,"recovery effect belongs to the collector")
+	r.time=kit.aurora[behind]+.01
+	for trial in 32:_check(kit._draw(r,behind)!=Kit.AURORA,"no second run during recovery cooldown")
 
 func _lapping() -> void:
-	# A player can stay on the grid long enough to be lapped. The pack
-	# passes a recovery offer left untouched by every trailing opponent.
+	# A player can stay on the grid long enough to be lapped. A leader
+	# should still draw defensive items near a lapped kart.
 	var r:=_race()
 	var kit:=r.items
 	for i in 4:_cross(r,i,[0,2,3,1][i])
@@ -383,7 +386,7 @@ func _lapping() -> void:
 	r.meters[0]+=.2
 	r.lane[0]=gate.x
 	kit.collect(r,prev)
-	_check(r.power>=0 and r.power!=Kit.AURORA,"a lapping leader cannot steal a previous lap's recovery offer")
+	_check(r.power>=0 and r.power!=Kit.AURORA,"a lapping leader cannot draw a recovery item")
 
 func _key(stage:Stage,key:Key) -> void:
 	var press:=InputEventKey.new()

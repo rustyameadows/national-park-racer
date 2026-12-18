@@ -17,6 +17,7 @@ func check(ok:bool,note:String)->void:
 
 func rig(speed:=0.,driver:=0)->Race:
 	var r:=Race.new(Track.new())
+	r.items.seed_draws(144)
 	r.automatic=false
 	r.pilots.driver=driver
 	r.time=6.
@@ -95,6 +96,7 @@ func profiles()->void:
 func pad_grid()->void:
 	var c:=Stick.new()
 	var r:=Race.new(Track.new())
+	r.items.seed_draws(144)
 	r.automatic=false
 	r.back_row()
 	var behind:=r.meters[0]
@@ -198,27 +200,25 @@ func catch_up()->void:
 		else:
 			for j in 78:r.advance(1.)
 		check(r.items.aurora[0]<=r.time and r.boost>1. and r.boost<=Kit.BOOST_TIME+.0001,"resume exactly one charge after "+mode)
-	# Simulate the former leak. Only two drivers have reached row two.
+	# Rank comes from actual progress, even if the HUD still reports
+	# twelfth from the preceding frame or several karts hold an item.
 	var field:=rig(35.)
 	var kit:=field.items
-	kit.row[0]=1
-	kit.row[1]=1
-	field.meters[0]=500.-.2
-	field.meters[1]=350.
-	var prev:=field.meters.duplicate()
-	field.meters[0]+=.4
-	kit.collect(field,prev)
-	check(kit.crossings.is_empty(),"drivers a row behind cannot qualify second place for Aurora")
+	kit.seed_draws(23)
+	field.rank=12
+	field.meters[0]=350.
+	field.meters[1]=500.
+	for j in 64:check(kit._draw(field,0)!=Kit.AURORA,"second cannot draw Aurora")
 	for i in range(2,9):
-		kit.row[i]=1
 		kit.held[i]=Kit.SUN
-		field.meters[i]=499.8
-	prev=field.meters.duplicate()
-	for i in range(2,9):field.meters[i]+=.4
-	kit.collect(field,prev)
-	check(kit.crossings.has(1),"crossings by drivers carrying items count for the trailing field")
+		field.meters[i]=500.
+	field.rank=1
+	var recovered:=false
+	for j in 3:
+		if kit._draw(field,0)==Kit.AURORA:recovered=true
+	check(recovered,"rivals with full inventory count toward the widening gap")
 	kit.clear_board(field.time)
-	check(kit.crossings.is_empty() and kit.gates[5].kind!=Kit.AURORA,"board reset clears recovery offers")
+	check(kit.held.count(-1)==Race.DRIVERS and kit.catches.is_empty(),"board reset clears every held item")
 
 func pursuit()->void:
 	var r:=rig(35.)
@@ -241,12 +241,12 @@ func pursuit()->void:
 		kit.row[i]=1
 	field.meters[0]=177.9
 	field.advance(1.)
-	check(kit.gates[1].kind==Kit.AURORA and field.power==-1,"recovery visible to isolated tail before the row")
+	check(not kit.gates[1].has("kind") and field.power==-1,"even recovery is unknown until collection")
 	field.lane[0]=Kit.COLUMNS[1]
 	for tick in 125:
 		field.advance(1.)
 		if field.power>=0:break
-	check(field.power==Kit.AURORA,"isolated driver gets the advertised item")
+	check(field.power>=0 and kit.catches[-1].kind==field.power,"isolated driver receives the revealed item")
 
 func late_presses()->void:
 	# Just before green, just before the landing and just before a spin

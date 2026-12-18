@@ -12,7 +12,7 @@ const FAST:=preload("res://Lato-HeavyItalic.ttf")
 const SPECIES:=["Black bear","Jackrabbit","Bison","River otter","Raven","Pronghorn","Red fox","Raccoon","Desert tortoise","Mountain goat","Bobcat","Roadrunner"]
 const NUMBERS:=["07","2","3","4","5","6","8","9","1","10","11","12"]
 const POWER:=["Canopy","Firefly Trail","Gust","Stone Skipper","Tumbleweed","Aurora Run","Sunburst"]
-const WHAT:=["Block a hit and resist bumps.","Accelerate and leave a fast slipstream.","Surge forward and shove rivals aside.","Aim ahead to spin a rival out.","Trip up the kart on your tail.","Ride a protected run back to the pack.","Refill two Momentum charges."]
+const WHAT:=["Block a hit and resist bumps.","Accelerate and leave a fast slipstream.","Surge forward and shove rivals aside.","Aim ahead to spin a rival out.","Trip up the kart on your tail.","Ride a protected run back to the pack.","Use after boosting to refill up to two charges."]
 const INK:=Color("10323b")
 const DEEP:=Color("091f2b")
 const PINE:=Color("174951")
@@ -742,7 +742,7 @@ func _tip()->void:
 		p=Vector2(1115,156)
 	elif _hover=="items":
 		label="Race format"
-		secondary="Race with items and boosts." if _items else "Earn boosts from drifts, drafts and passes." if _boosts else "Just steering, drifting and slipstreams."
+		secondary="Mystery items and earned boosts." if _items else "Earn boosts from drifts, drafts and passes." if _boosts else "Just steering, drifting and slipstreams."
 	elif _hover=="watch":
 		label="Auto drive"
 		secondary="Press "+("D-pad down" if _pad else "G")+" while racing to take the wheel."
@@ -886,7 +886,8 @@ func _power_guide()->void:
 	_ink("Trail items",282,125,40,INK,true)
 	_ink("Close",898,119,18,TEAL)
 	_cap("B" if _pad else "Esc",982,113,50)
-	_ink("Carry one item at a time. Press "+("LB" if _pad else "E")+" to use it before collecting another.",284,158,18,TEAL)
+	draw_texture_rect(Badges.texture(Badges.MYSTERY),Rect2(282,134,32,32),false)
+	_ink("Pick up a random item. Press "+("L / LB" if _pad else "E")+" to use it. Aurora Run is available in 7th–12th.",325,156,18,TEAL,false,0,671.)
 	for i in POWER.size():
 		var y:=210.+64.*i
 		_line(Vector2(280,y-32),Vector2(996,y-32),Color("d7c4a0"))

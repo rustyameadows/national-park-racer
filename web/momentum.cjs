@@ -69,6 +69,8 @@ async function check(browser,name){
   const guide=await page.locator('#body').innerText();
   assert.equal(guide.includes('without boosts or items'),!charged);
   assert.equal(guide.includes('Sunburst'),items);
+  assert.equal(guide.includes('random item'),items);
+  assert.equal(guide.includes('Aurora Run'),items);
   assert.equal(guide.includes('earned boosts and no item pickups'),charged&&!items);
   await shot('guide');
   await page.locator('#toPause').click();

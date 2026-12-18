@@ -32,7 +32,7 @@ let mute=pref('mute','0')==='1';
 const formats={on:'Full race',off:'Boosts only',driving:'Driving only'};
 const links={full:'on',boosts:'off',driving:'driving'};
 const descriptions={
- on:'Collect items and earn up to three boost charges. Carry a spare Sunburst in your item slot.',
+ on:'Drive through a mystery pin to reveal your item. Save a Sunburst even at full boost.',
  off:'Earn boosts by drifting, drafting and passing cleanly. No item pickups.',
  driving:'All 12 karts race on driving skill alone. Drifts and slipstreams still work.'
 };
@@ -117,7 +117,7 @@ function controls(){
   html+='<p class="subtle">The kart shifts through five gears automatically. Hold a clean line through bends. Tuck in behind another kart, then pull alongside to pass.</p>';
   if(rules==='off')html+='<p class="subtle">The whole field races with earned boosts and no item pickups.</p>';
   if(rules!=='driving')html+='<p class="subtle">Tap boost to spend a charge. Release a drift in a bend, draft or make a clean pass to earn more. If you fall behind, driving cleanly at speed also fills the meter.</p>';
-  if(rules==='on')html+='<p class="subtle">You can carry a Sunburst even with three charges. Spend a boost or two, then use your saved item to refill.</p>';
+  if(rules==='on')html+='<p class="subtle">Each question-mark pin reveals a random item. Leaders get more defenses. In 7th to 12th, a bigger gap to sixth improves your odds of Aurora Run.</p><p class="subtle">Carry one item at a time. A Sunburst stays put even at full charge. Spend a boost or two, then use it to refill.</p>';
   if(rules==='driving')html+='<p class="subtle">All 12 drivers race without boosts or items. Carry speed into the wind jump to take the shortcut.</p>';
  }
  if(!playing||mode!=='race'){

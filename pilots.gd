@@ -130,7 +130,7 @@ func _plan(r:RefCounted,i:int,level:int,who:int,style:int)->void:
 		aim=(-2.62 if i==0 else -2.18) if fork[i] else 1.94
 	elif d<9.:aim=-1.9 if r.grid[i]%2==0 else 1.9
 	elif kit.enabled and kit.held[i]<0:
-		aim=lerpf(aim,_supplies(r,i,d,x,v,aim,style),.78 if level==2 else 1.)
+		aim=lerpf(aim,_supplies(r,i,d,x,v,aim),.78 if level==2 else 1.)
 	var danger:=_danger(r,i,d,x,v,path) if kit.enabled else INF
 	if i and kit.enabled and kit.held[i]>=0:_badge(r,i,absf(near),level,danger)
 	line[i]=_space(r,i,aim,entering,leader if pass_now else -1,danger)
@@ -228,9 +228,17 @@ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:
 		var commit:bool=not save or kit.bank[i]>=2. and jump>51.
 		var straight:=absf(near)<release and absf(far)<release+.27
 		var patience:=.47 if style==SPRINTER else 1.19 if style==PATIENT else .92
-		var launch:bool=r.time-r.countdown>patience+.235*(who%6)
+		# Stagger the first attack and the time between bursts, especially
+		# when there are also item powers in play. Leave room to pass on gas.
+		var full:bool=kit.enabled and r.difficulty<2
+		var first:=patience+.235*(who%6)
 		var wait:=3.46+patience*2.54+.56*(who%4)
-		var ready:bool=r.time-kit.spent[i]>wait or (kit.bank[i]>2.8 and r.time-kit.spent[i]>4.48)
+		if full:
+			first+=.68*((who*5+1)%8)
+			wait+=2.15+.47*((who+1)%4)+1.4*_reaction[i]
+		var launch:bool=r.time-r.countdown>first
+		var refill:=wait*.82 if full else 4.48
+		var ready:bool=r.time-kit.spent[i]>(refill if kit.bank[i]>2.8 else wait)
 		var opening:=pass_now or (style==APEX and absf(r.route.bend(d,path))>.4 and absf(near)<.2)
 		var chance:=sin(d*.033+who*2.31)
 		var final_stretch:bool=d>r.total*r.LAPS-150.
@@ -258,7 +266,7 @@ func _cost(r:RefCounted,i:int,x:float,v:float,aim:float,target:float,danger:floa
 		if absf(gap)<2.52 and (target-r.lane[j])*(x-r.lane[j])<0.:price+=12.
 	return price
 
-func _supplies(r:RefCounted,i:int,d:float,x:float,v:float,aim:float,style:int)->float:
+func _supplies(r:RefCounted,i:int,d:float,x:float,v:float,aim:float)->float:
 	var kit:RefCounted=r.items
 	var n:int=kit.stations.size()
 	var seq:int=kit.row[i]
@@ -270,11 +278,10 @@ func _supplies(r:RefCounted,i:int,d:float,x:float,v:float,aim:float,style:int)->
 		var g:Dictionary=kit.gates[4*(seq%n)+k]
 		if g.ready>r.time+dist/maxf(v,7.):continue
 		var cost:=absf(g.x-x)*.56+absf(g.x-aim)*.38
-		if g.kind==Kit.AURORA or (g.kind==Kit.SUN and kit.bank[i]<1.):cost-=.97
-		if style==SPRINTER and g.kind==Kit.FIREFLY:cost-=.63
 		for j in _count:
 			var other:=_near[j]
-			if _gaps[other]>0. and _gaps[other]<dist and absf(g.x-r.lane[other])<1.3:cost+=2.
+			# A pin taken far enough ahead will be back by our arrival.
+			if _gaps[other]>.0 and _gaps[other]<minf(dist,Kit.RETURN*v) and absf(g.x-r.lane[other])<1.3:cost+=2.
 		if cost<price:
 			price=cost
 			best=g.x
@@ -303,7 +310,10 @@ func _badge(r:RefCounted,i:int,bend:float,level:int,danger:float)->void:
 	var k:int=kit.held[i]
 	var defensive:=danger!=INF and (k==Kit.CANOPY or (k==Kit.GUST and _weed_ahead))
 	if kit.aurora[i]>r.time or kit.stagger[i]>r.time:return
-	if age<(.16 if defensive else .96-.25*level+.04*(i%4)):return
+	# Give the field time to spread out after a busy row.
+	var delay:=.96-.25*level+.04*(i%4)
+	if k in [Kit.WEED,Kit.STONE,Kit.GUST]:delay=minf(1.38,delay+.18+.67*_reaction[i])
+	if age<(.16 if defensive else delay):return
 	var use:=age>2.66
 	match k:
 		Kit.STONE,Kit.GUST,Kit.WEED:

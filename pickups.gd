@@ -1,14 +1,14 @@
 extends Node3D
-## Enamel pins at the supply gates. Each illustrated face shares its artwork
-## with the item slot. Catch and return times come from the race clock.
+## All lanes use one mystery face. Only the catch animation and the HUD
+## see the drawn item. The race clock controls the pin's return.
 const Badges := preload("trail_badges.gd")
-const RETURN := 0.78
+const RETURN := preload("items.gd").RETURN
 var course: Node3D
 var holder: RefCounted
 var gates: Array[Gate] = []
 var faces: Array[ShaderMaterial] = []
-var pads: Array[ShaderMaterial] = []
-var halos: Array[ShaderMaterial] = []
+var socket: ShaderMaterial
+var halo: ShaderMaterial
 var pin: ArrayMesh
 var glow: QuadMesh
 var mark: PlaneMesh
@@ -22,7 +22,6 @@ class Gate:
 	var halo: MeshInstance3D
 	var position: Vector3
 	var frame: Basis
-	var kind := -1
 
 const FACE := """
 shader_type spatial;
@@ -112,10 +111,10 @@ func build() -> void:
 	face.code = FACE
 	base.code = FOOT
 	rim.code = HALO
-	for id in Badges.ART.size():
+	for id in range(Badges.MYSTERY+1):
 		faces.append(_material(face, id, true))
-		pads.append(_material(base, id))
-		halos.append(_material(rim, id))
+	socket = _material(base, Badges.MYSTERY)
+	halo = _material(rim, Badges.MYSTERY)
 	pin = _coin()
 	glow = QuadMesh.new()
 	glow.size = Vector2.ONE*2.68
@@ -206,30 +205,26 @@ func _mount(kit: RefCounted) -> void:
 		var back := _ground_axis(p,g.frame.z)
 		var up := back.cross(across).normalized()
 		g.pad.transform = Transform3D(Basis(across,up,across.cross(up)),p+Vector3.UP*.026)
-		g.kind = -1
+		g.coin.material_override = faces[Badges.MYSTERY]
+		g.halo.material_override = halo
+		g.pad.material_override = socket
 
 
 func _display(g: Gate, item: Dictionary, d: float, t: float, camera: Camera3D) -> void:
 	var remain := float(item.ready)-t
-	var active := remain <= 0. and d > -2.6 and d < 77.
+	var active := remain <= .000001 and d > -2.6 and d < 77.
 	g.coin.visible = active
 	g.halo.visible = active
 	g.pad.visible = d > -7. and d < 81.
 	if not g.pad.visible:
 		return
-	# Recovery powers can change with the gap between racers.
-	if g.kind < 0 or (remain <= 0. and item.kind != g.kind):
-		g.kind = item.kind
-		g.coin.material_override = faces[g.kind]
-		g.halo.material_override = halos[g.kind]
-		g.pad.material_override = pads[g.kind]
 	var phase: float = t+item.x*.086+item.d*.12
 	g.pad.set_instance_shader_parameter("phase", phase)
-	g.pad.set_instance_shader_parameter("pulse",clampf((RETURN-remain)/.31,0.,1.))
-	g.pad.set_instance_shader_parameter("charge",smoothstep(-.15,0.,-remain))
+	g.pad.set_instance_shader_parameter("pulse",clampf((RETURN-remain)/RETURN,0.,1.))
+	g.pad.set_instance_shader_parameter("charge",smoothstep(-RETURN,0.,-remain))
 	if not active:
 		return
-	var appear := smoothstep(0.,.22,-remain)
+	var appear := .68+.32*smoothstep(0.,.095,-remain)
 	var size := (appear+.154*sin(PI*appear)) * smoothstep(-.75,1.15,d)*(1.-smoothstep(52.,77.,d))
 	var s := Vector3.ONE*maxf(.001,size)
 	var p := g.position+g.frame.y*(1.13+.094*sin(phase*3.66)+.22*sin(appear*PI))
@@ -248,7 +243,7 @@ func _catch(event: Dictionary, index: int, t: float, car: Node3D, camera: Camera
 		return
 	var id: int = event.kind
 	var face := camera.global_basis
-	var u := clampf(age/.205,0.,1.)
+	var u := clampf(age/.30,0.,1.)
 	var start: Vector3 = event.pos+Vector3.UP*1.14
 	var target := car.position+car.basis*Vector3(0.,1.59,.05)
 	if u < 1.:
@@ -256,10 +251,14 @@ func _catch(event: Dictionary, index: int, t: float, car: Node3D, camera: Camera
 			catches.append(_mesh(pin))
 		var flash := catches[index]
 		flash.visible = true
-		flash.material_override = faces[id]
-		var p := start.lerp(target,1.-pow(1.-u,2.6))+Vector3.UP*(.47*sin(PI*u))
-		var turn := face*Basis(Vector3.BACK,u*.92)*Basis(Vector3.UP,u*1.83)
-		flash.transform = Transform3D(turn.scaled(Vector3.ONE*maxf(.001,.75*(1.-smoothstep(0.,.94,u)))),p)
+		# Flip on the way up and swap the enamel exactly at the thin edge.
+		# The item is usable from contact, even during this flourish.
+		var flip := smoothstep(0.,.48,u)
+		flash.material_override = faces[Badges.MYSTERY if flip < .5 else id]
+		var p := start.lerp(target,1.-pow(1.-u,2.6))+Vector3.UP*(.89*sin(PI*u))
+		var turn := face*Basis(Vector3.BACK,.18*sin(PI*u))*Basis(Vector3.UP,PI*flip)
+		var size := (.78+.14*sin(PI*u))*(1.-smoothstep(.61,1.,u))
+		flash.transform = Transform3D(turn.scaled(Vector3.ONE*maxf(.001,size)),p)
 		flash.set_instance_shader_parameter("phase",.965)
 	var v := age/.52
 	var ink := Badges.ink(id).srgb_to_linear()

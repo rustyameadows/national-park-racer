@@ -3,7 +3,7 @@ extends SceneTree
 ## 60 Hz race. A test driver makes ordinary inputs at 12 Hz. No auto drive,
 ## re-positioning after the start, perfect future knowledge or AI overrides.
 ## godot --headless --script res://tests/race_runs.gd -- JOTR 0 1 line 12 0
-## Arguments: course, character, difficulty, style, starting place, delay (s), optional grip preset and field rules.
+## Arguments: course, character, difficulty, style, starting place, delay (s), optional grip preset, field rules and draw seed.
 const Race:=preload("res://race.gd")
 const Trip:=preload("res://trip.gd")
 const Kit:=preload("res://items.gd")
@@ -25,11 +25,12 @@ func _init()->void:
 	var wait:=float(args[5]) if args.size()>5 else .0
 	var surface:String=args[6] if args.size()>6 else "dry"
 	var rules:String=args[7] if args.size()>7 else "standard"
+	var draw_seed:=int(args[8]) if args.size()>8 else 2026
 	if rules not in ["standard","driving","boosts"]:
 		printerr("Use standard, boosts or driving")
 		quit(2)
 		return
-	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","hold","reserve","attack","plain","drift","items","casual","late"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
+	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","hold","reserve","attack","plain","drift","items","casual","coast","save_lap","late"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
 		printerr("Bad race arguments ",args)
 		quit(2)
 		return
@@ -39,6 +40,7 @@ func _init()->void:
 	else:route=preload("res://atlas/route.gd").new(park)
 	var r:=Race.new(route)
 	r.automatic=false
+	r.items.seed_draws(draw_seed)
 	r.difficulty=level
 	r.damp=1. if surface=="wet" else .0
 	r.frost=.91 if surface=="snow" else .0
@@ -48,6 +50,7 @@ func _init()->void:
 	r.items.enabled=rules=="standard"
 	r.set_boosts(rules!="driving")
 	var duels:=preload("res://tests/duels.gd").new()
+	var supply:=preload("res://tests/supply_log.gd").new()
 	if grid==12:
 		if r.has_method("back_row"):r.call("back_row")
 		else:
@@ -93,6 +96,7 @@ func _init()->void:
 		_fire=false
 		_spend=false
 		if r.time<r.countdown:continue
+		supply.observe(r)
 		if tick%3==0:duels.observe(r)
 		if tick%300==0:samples.append([snappedf(r.clock,.01),r.rank,snappedf(r.meters[0],.01)])
 		peak=maxf(peak,r.speed[0])
@@ -145,6 +149,8 @@ func _init()->void:
 		"pack_shots":fired_in_pack,
 	}
 	row.merge(duels.report())
+	row.merge(supply.report())
+	row["seed"]=draw_seed
 	row["rules"]=rules
 	row["surface"]=surface
 	row["chase_s"]=snappedf(chase_time,.01)
@@ -176,10 +182,10 @@ func _decide(r:Race,style:String)->void:
 	var far:float=r.route.bend(d+maxf(9.,v*.65),path)
 	# No drifting or shortcut optimisation. React to turns and a
 	# little repeatable variation in the line. Spend what comes along.
-	if style=="casual":
+	if style in ["casual","coast","save_lap"]:
 		_steer=clampf(_steer+.3*bend+.14*sin(r.clock*1.67),-1.,1.)
 		_fire=r.power>=0 and r.time-r.items.caught[0]>.75
-		_spend=r.reserve>=1. and r.boost<=.01 and absf(bend)<.48
+		_spend=r.reserve>=1. and r.boost<=.01 and absf(bend)<.48 and (style=="casual" or style=="save_lap" and r.completed>0)
 		return
 	if style=="late":
 		if r.completed>=1 and _late_until<.0:_late_until=r.time+2.5

@@ -182,7 +182,11 @@ The courses include 100 marked shoulder sections. The exposed banks and lake edg
 
 A fall costs 1.25 seconds plus lost speed. You return at the same course distance in the clearest lane. A mint ring means the kart can steer and accelerate but cannot collide, use items or collect a new one. This lasts 1.3 seconds and extends while traffic overlaps. A rescue keeps the held badge and banked Momentum, ends active effects and clears unbanked drift credit.
 
-At the pennants, line up with one of **four independent badges**. Four racers can take four different pickups in one tick. A lane refills after 0.78 seconds. Carry one badge at a time. The other racers follow the same rules.
+### Mystery pins
+
+Drive through any of the four **question-mark pins** under the pennants. Each pin flips to reveal a random item. You can use it immediately with **L / LB** or **E**. Each lane refills in **0.15 seconds**. Four karts can collect side by side. If your slot is full you keep what you have and leave that pin for the next driver.
+
+Choose your line freely. Every lane uses the same draw, and the other drivers have the same odds. The leader gets mostly Canopy and Tumbleweed. Midfield racers see more passing tools. Drivers in seventh through twelfth can draw Aurora Run, with better odds as they lose touch with sixth. Each race starts with fresh draws.
 
 | Badge | How to use it |
 | --- | --- |
@@ -191,7 +195,7 @@ At the pennants, line up with one of **four independent badges**. Four racers ca
 | Gust | Lunge forward, shove nearby racers out of your line and clear tumbleweeds ahead. |
 | Stone Skipper | Look for a name by the item icon. Throw at a racer on the same route to spin them and cut their speed. A hop or late dodge can beat it. One bounce is possible at a solid edge. |
 | Tumbleweed | Drop a rolling trap for the kart behind. It causes a shorter spin than the Stone and can be hopped. |
-| Aurora Run | Look for the badge in a middle lane when the field spreads out. Press L / LB or E to pass under protection. The run responds to the gap to sixth and winds down near midfield. Steering can bias the pass. Brake to cancel. |
+| Aurora Run | Pass under protection. The run responds to the gap to sixth and winds down near midfield. Steering can bias the pass. Brake to cancel. |
 | Sunburst | Even with all three charges full, you can pick up a spare. It stays in the item slot until you spend a boost and use the item. It restores up to two charges. |
 
 **Joshua Tree shortcuts** — Move left at the amber fork for the loose sand exit. At Wind Window, save one charge and boost just before the split during a gust. In Driving Only, carry speed to the left lane and watch for **JUMP READY**. Teal markers and blowing sand signal the opening.

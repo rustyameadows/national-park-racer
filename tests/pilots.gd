@@ -167,6 +167,7 @@ func _pack()->void:
 	var a:=Race.new(route)
 	var b:=Race.new(route)
 	for r in [a,b]:
+		r.items.seed_draws(301)
 		for tick in 1100:r.advance()
 	_check(a.meters==b.meters and a.lane==b.lane and a.items.uses==b.items.uses,"repeatable starts")
 	_check(Array(a.meters).min()>255.,"all twelve clear the first turns")

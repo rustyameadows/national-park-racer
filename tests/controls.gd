@@ -113,6 +113,7 @@ func racing()->void:
 	var left:=Race.new(route)
 	var right:=Race.new(route)
 	for r in [left,right]:
+		r.items.seed_draws(42)
 		r.automatic=false
 		r.time=7.
 		r.meters[0]=50.

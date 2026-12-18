@@ -7,7 +7,7 @@ extends SceneTree
 const Stage := preload("res://corner.gd")
 const Race := preload("res://race.gd")
 const Badges := preload("res://trail_badges.gd")
-const WAIT := 0.78
+const WAIT := preload("res://items.gd").RETURN
 
 # Record actual HUD draw requests without needing a GPU or comparing pixels.
 class Display:
@@ -62,25 +62,24 @@ func _line_up(r: Race, driver: int, col: int) -> void:
 func _adjacent() -> void:
 	var r := _race()
 	var kit := r.items
-	var offers := PackedInt32Array()
 	for i in 4:
 		_line_up(r, i, i)
-		offers.append(kit.gates[i].kind)
+		_check(not kit.gates[i].has("kind"), "a lane never preselects the next item")
 	r.advance(1.0)
 	_check(kit.catches.size() == 4, "four adjacent karts can collect in one simulation tick")
 	_check(r.events.count("pickup") == 1, "only the local driver plays the pickup cue")
 	for i in 4:
 		var gate := kit.gates[i]
-		_check(kit.held[i] == offers[i] and gate.owner == i and kit.pickups[i] == 1,
-				"lane %d awards the illustrated item to the right driver" % i)
+		_check(kit.held[i] in range(Badges.ART.size()) and gate.owner == i and kit.pickups[i] == 1,
+				"lane %d awards a mystery item to the right driver" % i)
 		_check(kit.caught[i] == r.time and is_equal_approx(gate.ready-r.time, WAIT),
 				"lane %d uses the simulation clock for its cooldown" % i)
 	var consistent := true
 	for event in kit.catches:
 		var gate := kit.gates[event.owner]
 		var point: Vector3 = route.track(gate.d, gate.path, gate.x)
-		consistent = consistent and event.pos.is_equal_approx(point) and event.kind == offers[event.owner]
-	_check(consistent, "catch visuals keep the original artwork and exact gate positions")
+		consistent = consistent and event.pos.is_equal_approx(point) and event.kind == kit.held[event.owner]
+	_check(consistent, "catch visuals reveal the right item at each lane")
 
 
 func _contest(first: float, second: float) -> int:
@@ -117,8 +116,14 @@ func _cross(r: Race, driver: int, col: int, lap := 0) -> void:
 func _full_bank() -> void:
 	var r := _race()
 	var kit := r.items
-	kit.gates[1].kind = kit.SUN
 	r.reserve = 3.
+	_line_up(r,0,1)
+	# Find a draw that yields a spare without forcing a gate's contents.
+	for test_seed in 4096:
+		kit.seed_draws(test_seed)
+		if kit._draw(r,0) == kit.SUN:
+			kit.seed_draws(test_seed)
+			break
 	_cross(r, 0, 1)
 	_check(r.power == kit.SUN and kit.pickups[0] == 1 and kit.gates[1].owner == 0, "full bank can carry a spare Sunburst")
 	kit.activate(r, 0)
@@ -138,10 +143,10 @@ func _cooldown() -> void:
 	var gate := kit.gates[1]
 	var start := r.time
 	_cross(r,0,1)
-	var replacement: int = gate.kind
+	_check(WAIT <= .20, "a following kart waits at most a fifth of a second")
 	r.time = start+WAIT-.001
 	_cross(r,1,1)
-	_check(kit.held[1] == -1 and gate.owner == 0 and gate.turns == 1, "same lane still unavailable at 779 ms")
+	_check(kit.held[1] == -1 and gate.owner == 0 and gate.turns == 1, "same lane still unavailable just before refill")
 	r.meters[2] = gate.d-0.01
 	r.lane[2] = gate.x
 	r.time = start+WAIT
@@ -150,8 +155,8 @@ func _cooldown() -> void:
 	var previous := r.meters.duplicate()
 	r.meters[2] = gate.d
 	kit.collect(r,previous)
-	_check(kit.held[2] == replacement and gate.owner == 2 and gate.turns == 2,
-			"crossing exactly at 780 ms awards the replacement")
+	_check(kit.held[2] in range(Badges.ART.size()) and gate.owner == 2 and gate.turns == 2,
+			"crossing exactly on the refill awards another draw")
 	_check(kit.held[1] == -1 and kit.pickups[1] == 0, "an earlier miss cannot claim the respawn from beyond the line")
 	r.time = start+2.0
 	_cross(r,1,1)
@@ -164,8 +169,6 @@ func _occupied_slot() -> void:
 	var held := r.power
 	var caught := r.items.caught[0]
 	var next := 4
-	if r.items.gates[next].kind == held:
-		next += 1
 	r.time += 2.0
 	r.events.clear()
 	_cross(r,0,next)
@@ -208,9 +211,9 @@ func _lap_wrap() -> void:
 	for lap in 2:
 		for index in rows:
 			var col := index*4+2
-			var offered: int = kit.gates[col].kind
+			r.reserve = 0.
 			_cross(r,0,col,lap)
-			correct = correct and r.power == offered and kit.row[0] == lap*rows+index+1
+			correct = correct and r.power in range(Badges.ART.size()) and kit.row[0] == lap*rows+index+1
 			kit.activate(r,0)
 			r.time += 3.0
 			kit.tick(r)
@@ -242,33 +245,46 @@ func _mounted(stage: Stage, hud: Display) -> void:
 	r.automatic = false
 	_line_up(r,0,1)
 	var col := 1
-	var shown: int = kit.gates[col].kind
+	kit.seed_draws(311)
 	var gate := stage.pickups.gates[col]
 	stage._motion_tick()
 	stage._move()
-	_check(gate.coin.is_visible_in_tree() and gate.coin.material_override == stage.pickups.faces[shown],
-			"mounted world token matches the offer")
+	_check(gate.coin.is_visible_in_tree() and gate.coin.material_override == stage.pickups.faces[Badges.MYSTERY],
+			"mounted pin conceals its contents")
+	for j in 4:
+		var neighbor := stage.pickups.gates[j]
+		_check(neighbor.coin.material_override == gate.coin.material_override and
+				neighbor.pad.material_override == gate.pad.material_override and
+				neighbor.halo.material_override == gate.halo.material_override,
+				"the whole row has the same face, halo and socket")
 	stage._step()
 	stage._move()
 	await _redraw(hud)
-	_check(r.power == shown and hud.icons == PackedInt32Array([shown]) and hud.captions.has("E"),
-			"crossing the gate places the illustrated item in the action slot")
+	var shown := r.power
+	_check(shown in range(Badges.ART.size()) and hud.icons == PackedInt32Array([shown]) and hud.captions.has("E"),
+			"the real item is revealed in the action slot on contact")
 	_check(not gate.coin.visible and stage.pickups.catches.size() > 0 and stage.pickups.catches[0].visible,
 			"collection hides the offer and starts the catch animation")
 	var collected := r.time
+	stage.pickups.pose(collected+.125,stage.field,stage.camera)
+	_check(stage.pickups.catches[0].material_override == stage.pickups.faces[shown],
+			"the pin flips over to the same prize as the slot")
 	r.advance(1.0,0.0,false,false,true)
 	stage._motion_tick()
 	stage._move()
 	await _redraw(hud)
 	_check(r.power == -1 and kit.kind[0] == shown and hud.icons == PackedInt32Array([shown]) and not hud.captions.has("E"),
 			"using the item changes the slot to active feedback without a second use prompt")
+	# Inspect the returned token from a following kart. The view fades
+	# tokens under the camera as we drive past them.
+	r.meters[0] = kit.gates[col].d-9.
 	r.time = collected+WAIT-.001
 	stage.pickups.pose(r.time,stage.field,stage.camera)
 	_check(not gate.coin.visible, "spent token stays hidden during cooldown")
-	r.time = collected+WAIT+.24
+	r.time = collected+WAIT
 	stage.pickups.pose(r.time,stage.field,stage.camera)
-	_check(gate.coin.visible and gate.coin.material_override == stage.pickups.faces[kit.gates[col].kind],
-			"returned token displays its new offer")
+	_check(gate.coin.visible and gate.coin.material_override == stage.pickups.faces[Badges.MYSTERY] and gate.coin.scale.x > .5,
+			"the replacement is legible and anonymous the moment it can be taken")
 	r.time += 4.0
 	await _redraw(hud)
 	_check(hud.icons.is_empty(), "the used badge leaves the HUD after expiry")
