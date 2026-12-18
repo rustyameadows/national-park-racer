@@ -70,7 +70,7 @@ async function exercise(browser,mode,layout){
   const lamps=()=>p.locator('.padLights .on').evaluateAll(nodes=>nodes.map(x=>x.id));
   assert.deepEqual(await lamps(),[],'camera activates a button');
   // Check the rendered stick travel against the radius of this model's
-  // actual thumb cap. The Xbox and DualSense use different photo scales.
+  // actual thumb cap. The Xbox and DualSense use different illustration scales.
   const sticks=()=>p.locator('[data-axis]').evaluateAll(nodes=>nodes.map(n=>{
    const css=getComputedStyle(n).transform;
    const t=css==='none'?null:new DOMMatrix(css);

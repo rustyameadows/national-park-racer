@@ -23,7 +23,8 @@ const Pads=(()=>{
  }
  function localTriggers(p,consume){
   if(!localPath||typeof EventSource==='undefined'||!rawHat(p))return null;
-  const inTest=$('sheet').open&&['pad','remap','learn','calibrate'].includes(activeSheet);
+  const inTest=$('sheet').open&&(['pad','remap','learn','calibrate'].includes(activeSheet)||
+   (activeSheet==='diagram'&&$('detailArt')?.dataset.mode==='live'));
   if(document.hidden||!document.hasFocus()||!(inTest||playing&&!$('sheet').open)
      ||(p.axes[2]!==0&&p.axes[5]!==0)){
    closeLocal();return null;

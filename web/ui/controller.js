@@ -182,6 +182,14 @@ const Controller=(()=>{
   unarm();
   if(pad&&source==='pad'&&!playing&&!launching)focus(home());
  });
+ // A dialog can receive a non-cancelable native close request on a
+ // repeated Escape. Return one level from the magnified view first.
+ sheetEl.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&activeSheet==='diagram'){
+   e.preventDefault();
+   if(!e.repeat)Guide.back();
+  }
+ });
  sheetEl.addEventListener('cancel',e=>{
   if(Guide.back())e.preventDefault();
  });

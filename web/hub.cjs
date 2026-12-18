@@ -47,6 +47,20 @@ async function explore(browser,hub){
   assert.equal(await p.locator('.padLights .on').count(),0);
   await lamps(0);await wait(100);
   for(const i of [1,3,2,0,2,1,0])await lamps(i);
+  // The live diagrams must continue to read the Hub even when the browser
+  // sends two stuck axes. Expect the printed Switch labels in each view.
+  await p.click('#showDiagram');
+  for(const angle of ['top','back']){
+   await p.click('#angle'+angle);
+   for(const [mask,legend] of [[1,'ZL'],[3,'ZL,ZR'],[2,'ZR'],[0,'']]){
+    hub.write(mask);
+    await p.waitForFunction(want=>Array.from(document.querySelectorAll('#detailArt .lit text'),
+     node=>node.textContent).join(',')===want,legend,{timeout:3500});
+   }
+  }
+  await p.click('#shrinkPad');
+  await lamps(0);
+  console.log('PASS Hub ZL and ZR in top and rear views');
   await pad({0:1,4:1,5:1},[.25,0,0,-.67,.75]);await lamps(3);
   assert.deepEqual(await p.locator('.padLights .on').evaluateAll(els=>els.map(e=>e.id)),['lamp0','lamp4','lamp5','lamp6','lamp7']);
   await pad();await lamps(0);

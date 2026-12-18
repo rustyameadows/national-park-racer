@@ -12,8 +12,8 @@ def stamp(file,keys):
     p.write_text(s)
 stamp('play.js',['park.js'])
 stamp('controllers.css',['art/park-buttons.ttf'])
-photos=sorted(p.relative_to(root).as_posix() for p in (root/'art/pads').glob('*') if p.is_file())
-stamp('pad-art.js',photos)
+drawings=sorted(p.relative_to(root).as_posix() for p in (root/'art/pads').glob('*') if p.is_file())
+stamp('pad-art.js',drawings)
 entry=['survey.js','play.css','play.js','gamepad.js','legend.js','guide.js','pad-art.js','controllers.css','controller.js','run.js','packs.js']
 stamp('index.html',entry)
 precache=[version(p) for p in entry+['park.js']]
@@ -21,7 +21,7 @@ precache+=['index.html','park.webmanifest','park.audio.worklet.js','park.audio.p
 precache+=['art/'+p for p in ['Lato-Black.ttf','Lato-HeavyItalic.ttf','park-buttons.ttf','crest.svg','patches.png','JOTR-thumb.webp','YOSE-thumb.webp','OLYM-thumb.webp','contours.svg','face_0.webp','kart_0.webp','JOTR.webp','icon192.png']]
 precache.remove('art/park-buttons.ttf')
 precache.append(version('art/park-buttons.ttf'))
-precache.extend(version(path) for path in photos)
+precache.extend(version(path) for path in drawings)
 precache.sort()
 h=hashlib.sha256(Path('worker.js').read_bytes())
 for key in precache:h.update((root/key.split('?')[0]).read_bytes())

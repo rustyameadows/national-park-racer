@@ -36,24 +36,41 @@
 .choiceInfo{display:block;padding:.95rem 1rem 1.05rem}
 .choiceInfo b{display:block;font-size:clamp(1rem,1.6vw,1.16rem);margin-bottom:.34rem}
 .choiceInfo small{display:block;text-wrap:balance;font:500 .855rem/1.28 system-ui;color:#d5e8de}
-.plate{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 48% 32%,#fffefa,#f2e9d5);border-radius:17px}
-.padChoice .plate{aspect-ratio:1.32;border-radius:0;padding:3%}
+.plate{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:17px}
+.padChoice .plate{aspect-ratio:1.32;border-radius:0;padding:5% 6%;width:100%}
 :is(button,.plate,.capture) svg.controllerArt{height:auto;width:100%;stroke:none;fill:none;overflow:hidden;display:block;pointer-events:none}
-.controllerArt image{mix-blend-mode:multiply}
+.controllerArt image{filter:grayscale(1)}
+.plate.diagramLink{width:100%;cursor:zoom-in;gap:0}
+.diagramLink .magnify{width:31px;height:31px;position:absolute;top:7px;right:7px;display:grid;place-items:center;color:#282828;border:1px solid #dadada;background:#fff;border-radius:50%}
+.magnify svg{width:17px;height:17px}
+.diagramLink:is(:hover,:focus-visible) .magnify{background:#191919;color:white;border-color:#191919}
+#sheet[data-page=diagram]{width:min(1030px,96%)}
+#sheet[data-page=diagram] h2{font-size:clamp(1.25rem,3.2vw,2.2rem)}
+.viewTools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.viewTools .pairTabs{flex:1 0 15rem;max-width:20rem}
+.viewTools .backLink{white-space:nowrap}
+.enlargedPlate{height:clamp(12rem,min(63vh,59vw),40rem);padding:clamp(10px,2.2vw,28px)}
+.enlargedPlate svg.controllerArt{width:100%;height:100%}
 .padChoice .controllerArt{transition:transform .2s ease}
 @media (hover:hover){
  .padChoice:hover{background:#2e6259;border-color:var(--gold)}
  .padChoice:hover .controllerArt{transform:translateY(-2px) scale(1.04)}
  :is(.guideButton.secondary,.binding,.controlTools button):hover{background:#376963}
 }
-.controllerArt circle{vector-effect:non-scaling-stroke}
-.controllerArt .keyBorder{stroke:#713715;stroke-width:6px}
-.controllerArt .keyRing{stroke:#ffcb45;stroke-width:3.5px}
-.controllerArt .echo{fill:#ffb547;transform-origin:center;transform-box:fill-box;animation:ripple 1.75s infinite}
-.controllerArt .knob{opacity:0;fill:#fff4cb;stroke:#824311;stroke-width:1.5px}
+.controllerArt :is(ellipse,circle){vector-effect:non-scaling-stroke}
+.controllerArt .keyBorder{stroke:white;stroke-width:6px}
+.controllerArt .keyRing{stroke:#171717;stroke-width:3px}
+.controllerArt .echo{stroke:#171717;stroke-width:2px;transform-origin:center;transform-box:fill-box;animation:ripple 1.85s infinite}
+.controllerArt .knob{opacity:0;fill:#fff;stroke:#111;stroke-width:1.5px}
 .controllerArt .moving .knob,.controllerArt .lit .knob{opacity:1}
-.controllerArt .lit .press{fill:#ffbc2ecc;stroke:#fff8d8;stroke-width:2.5px}
-@keyframes ripple{0%{opacity:.31;transform:scale(.95)}85%,100%{opacity:0;transform:scale(1.7)}}
+.controllerArt .lit .pressBorder{stroke:white;stroke-width:5px}
+.controllerArt .lit .press{stroke:#101010;stroke-width:2.5px;fill:#0003}
+.controllerArt[data-view=front] .lit:not(:has([data-axis])) .press{fill:white;mix-blend-mode:difference}
+.controllerArt .shoulderMark{opacity:0}
+.controllerArt .shoulderMark.lit{opacity:1}
+.controllerArt .shoulderMark.lit .press{stroke:white;vector-effect:non-scaling-stroke;stroke-width:2px;fill:#111}
+.controllerArt .shoulderMark text{font:900 43px Camp,system-ui;fill:white}
+@keyframes ripple{0%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.85)}}
 .guideFooter,.testActions,.sourceLinks,.pairTools,.controlTools{display:flex;align-items:center;gap:.68rem;flex-wrap:wrap;justify-content:space-between}
 .guideFooter{padding:1.05rem 0 .8rem}
 .guideFallback{display:flex;justify-content:center;border-top:1px solid #fff4d833;padding-top:.6rem}
@@ -73,8 +90,9 @@
 .pairTools{margin-bottom:1rem}
 .pairBody{display:grid;grid-template-columns:.94fr 1.16fr;gap:clamp(20px,3vw,32px);align-items:center}
 .pairPreview{text-align:center}
-.pairPreview .plate{padding:4%;min-height:180px}
-.pairPreview .controllerArt:not(:only-child){max-height:117px}
+.pairPreview .plate{padding:11% 5% 6%;min-height:205px}
+.pairPreview .plate:has(.controllerArt + .controllerArt){gap:10px}
+.pairPreview .plate:has(.controllerArt + .controllerArt) .controllerArt:first-child{max-height:132px}
 .pairPreview h3{font-size:1.26rem;letter-spacing:-.01em;margin:.85rem 0 .3rem}
 .pairTabs{background:#0a2927;display:flex;gap:.22rem;padding:.24rem;border-radius:13px}
 .pairTabs button{flex:1;min-height:38px;padding:.46rem .75rem;border-radius:10px;font-size:.97rem;white-space:nowrap;color:#c6dfd5}
@@ -90,11 +108,11 @@
 .sourceLinks{justify-content:flex-start;gap:1.3rem;margin-bottom:.85rem}
 .liveLayout{display:grid;grid-template-columns:1.2fr 1fr;gap:1.3rem;align-items:center}
 .livePlate{padding:.85rem;align-content:center;min-height:100%}
-.shoulderKeys{display:flex;align-items:center;justify-content:space-between;gap:6px;width:82%;margin:0 auto 4px;color:#234941}
+.shoulderKeys{display:flex;align-items:center;justify-content:space-between;gap:6px;width:78%;margin:0 auto 8px;color:#202020}
 .shoulderKeys span{display:grid;align-items:center;font-size:1.08rem;padding:3px 7px;border-radius:7px}
 .shoulderKeys .wordKey{font-size:.72rem;text-align:center}
 .shoulderKeys span:nth-child(3){margin-left:auto}
-.shoulderKeys .lit{background:#ffbe33;color:#122b24;box-shadow:0 0 0 2px #8b4b14}
+.shoulderKeys .lit{background:#171717;color:#fff;box-shadow:0 0 0 1px #171717}
 
 .padLights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .padLights>span{border-radius:9px;background:#0e2f2c;padding:.52rem .57rem;display:flex;align-items:center;gap:.58rem;font-size:.92rem;color:#e9f4db;min-height:37px}
@@ -166,7 +184,15 @@
  .pairBody{grid-template-columns:1fr;gap:.85rem}
  .pairPreview{display:grid;grid-template-columns:46% auto;grid-template-rows:auto auto;align-items:center;gap:.3rem .68rem}
  .pairPreview h3{font-size:1.1rem;margin:0;align-self:end;grid-column:2}
- .pairPreview .plate{grid-row:1/3;min-height:100px;padding:6% 1% 3%}
+ .pairPreview .plate{grid-row:1/3;min-height:100px;padding:20% 5% 7%}
+ .diagramLink .magnify{width:24px;height:24px;top:4px;right:4px}
+ .magnify svg{width:14px;height:14px}
+ .viewTools{gap:.2rem;margin-top:-.52rem;margin-bottom:.77rem}
+ .viewTools .pairTabs{flex-basis:100%;max-width:none}
+ .enlargedPlate{height:clamp(10rem,min(61vh,68vw),26rem)}
+ .controllerArt .keyBorder{stroke-width:3.5px}
+ .controllerArt .keyRing{stroke-width:1.8px}
+ .controllerArt .echo{stroke-width:1.5px}
  .pairPreview .pairTabs{grid-column:2;align-self:start;flex-direction:column;margin-top:0}
  .pairSteps li{font-size:.92rem}
  .pairSteps li+li{margin-top:.74rem}
@@ -182,7 +208,7 @@
  .livePlate{min-height:0;width:100%;padding:.7rem;max-height:34vh}
  .livePlate .controllerArt{max-height:min(190px,24vh)}
  .livePlate{gap:0}
- .shoulderKeys{width:95%}
+ .shoulderKeys{width:83%;margin-bottom:3px}
  .testHeader{gap:.38rem}
  .testStatus{font-size:1rem}
  .padProfile{width:100%}
@@ -226,8 +252,11 @@
  .padGrid{gap:.55rem}
  .livePlate{min-height:0}
  .livePlate .controllerArt{max-height:45vh}
+ .enlargedPlate{height:clamp(9rem,calc(94dvh - 8.1rem),20rem);padding:10px}
+ .viewTools{margin-bottom:.5rem}
+ #sheet[data-page=diagram] #body{padding-bottom:.7rem}
  .pairSteps li{font-size:.9rem}
  .pairSteps li+li{margin-top:.48rem}
  .bar #connectPad{min-height:36px}
 }
-@media(prefers-reduced-motion:reduce){.controllerArt .echo{animation:none;opacity:.08}.padChoice .controllerArt{transition:none}}
+@media(prefers-reduced-motion:reduce){.controllerArt .echo{animation:none;opacity:0}.padChoice .controllerArt{transition:none}}

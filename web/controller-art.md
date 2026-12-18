@@ -1,16 +1,18 @@
-## Controller guide credits
+## PARKBOUND controller illustrations
 
-The PARKBOUND web preview uses local copies of product photos to help players identify a controller, find its pairing button and check its controls. The yellow indicators are drawn by the game. Opening the guide does not fetch media from other sites.
+The guide contains original monochrome illustrations made with OpenAI ImageGen. Each of six models has a front, top and rear drawing. A seventh, unlabeled face stands in for an unidentified controller. The diagrams simplify small details and omit the brands’ logos. They are visual aids. They do not imply hardware certification or manufacturer endorsement.
 
-| Hardware | Reference and source | Files in `ui/art/pads` |
-| --- | --- | --- |
-| Xbox Wireless Controller | [Microsoft Xbox, Series X and S](https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller) | xbox.jpg, xbox-pair.jpg |
-| DualSense | [Sony Interactive Entertainment, PlayStation 5](https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/) | dualsense.jpg, dualsense-usb.jpg |
-| DualShock 4 | [Sony Interactive Entertainment, PlayStation 4](https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/) | dualshock.jpg, dualshock-usb.jpg |
-| Nintendo Switch Pro Controller | [Nintendo Japan](https://www.nintendo.com/jp/hardware/switch/accessories/index.html) and [Nintendo US](https://www.nintendo.com/us/store/products/pro-controller/) | pro.jpg, pro-pair.jpg |
-| Nintendo Switch 2 Pro Controller | [Nintendo US](https://www.nintendo.com/us/store/products/nintendo-switch-2-pro-controller-123674/) | pro2.jpg, pro2-pair.jpg |
-| SN30 Pro | [8BitDo SN30 Pro Bluetooth](https://www.8bitdo.com/sn30-pro-g-classic-or-sn30-pro-sn/) | sn30.png |
+The guide uses local WebP files. It makes no remote image requests. For placement of controls and seams we consulted the following references.
 
-The product photographs and marks belong to their respective owners. They are included for local design evaluation. Public distribution rights for these photos have not been established. The hardware manufacturers do not sponsor this project.
+| Model | Reference material |
+| --- | --- |
+| Xbox Wireless Controller | [Xbox Series X and S](https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller) |
+| DualSense | [PlayStation 5](https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/) and [back diagram](https://www.playstation.com/en-us/support/hardware/troubleshoot-dualsense/) |
+| DualShock 4 | [PlayStation 4](https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/) and [back diagram](https://www.playstation.com/en-us/support/hardware/troubleshoot-dualshock-4/) |
+| Nintendo Switch Pro Controller | [Nintendo controller diagrams](https://www.nintendo.com/au/support/articles/nintendo-switch-pro-controller-diagram/), [product views](https://www.nintendo.com/us/store/products/pro-controller/) and [Nintendo Japan](https://www.nintendo.com/jp/hardware/switch/accessories/index.html) |
+| Nintendo Switch 2 Pro Controller | [Nintendo product views](https://www.nintendo.com/us/store/products/nintendo-switch-2-pro-controller-123674/) |
+| SN30 Pro | [8BitDo SN30 Pro](https://www.8bitdo.com/sn30-pro-g-classic-or-sn30-pro-sn/), [product views](https://shop.8bitdo.com/products/8bitdo-sn30-pro-bluetooth-gamepad) and [iFixit guide to the back panel](https://documents.cdn.ifixit.com/pdf/ifixit/guide_124090_en.pdf#page=3) |
+
+The game draws the pairing markers and live indicators separately. From the top or back, the player’s right trigger appears on the left of the drawing.
 
 [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) 1.5A provides the separate in-game and menu button symbols under CC0. `prompt_font.py` converts selected vectors from the original package to `park-buttons.ttf` for HTML and Godot. Run `python3 web/prompt_font.py path/to/input-prompts.zip` with fontTools installed to rebuild it.

@@ -38,7 +38,7 @@ const Guide=(()=>{
   bitdo:{name:'8BitDo',sub:'SN30 Pro',find:'8BitDo SN30 Pro',tip:'These instructions are for the Bluetooth SN30 Pro. For another model, select Other. The controller may appear as an Xbox or PlayStation pad depending on its mode.',home:'With the Bluetooth SN30 Pro off, hold Y and Start for Switch mode. On Switch choose Controllers → Change Grip/Order, then hold Pair on the pad for three seconds.',link:'https://support.8bitdo.com/'},
   generic:{name:'Other controller',sub:'USB, wireless or adaptive',pair:'Put your controller in <b>pairing mode</b> using its instructions. Look for a blinking light.',find:'your controller',tip:'If it came with a USB receiver, plug that in instead. Some pads have a PC or XInput mode.',home:'Use your console’s controller settings to pair again. Some controllers can remember more than one device.'}
  };
- const sections={setup:'Connect a controller',pair:'Connect a controller',pad:'Test controller',identify:'Check face buttons',remap:'Customize buttons',learn:'Choose a button',confirm:'Swap buttons?',calibrate:'Set up triggers',reset:'Restore defaults?',recover:'Controller disconnected'};
+ const sections={diagram:'Controller views',setup:'Connect a controller',pair:'Connect a controller',pad:'Test controller',identify:'Check face buttons',remap:'Customize buttons',learn:'Choose a button',confirm:'Swap buttons?',calibrate:'Set up triggers',reset:'Restore defaults?',recover:'Controller disconnected'};
  const actions=['Accelerate','Brake / reverse','Look back','Boost','Item / radio','Hop / drift','Boost · left','Boost · right','Map','Pause','Walk / drive','Center camera','View / zoom in','Guide / zoom out','Steer left','Steer right'];
  const controlNames=['Gas','Brake','Rear','Boost','Item','Drift','Boost','Boost','Map','Pause','Walk','Center'];
  let os=machine(),model='xbox',transport='bt',origin='',lost='',target=-1,other=-1,viewHeld=false,testTime=0;
@@ -69,13 +69,45 @@ const Guide=(()=>{
  function tabs(id,list,value){
   return '<div class="pairTabs">'+Object.entries(list).map(([v,n])=>'<button id="'+id+v+'" data-'+id+'="'+v+'" aria-pressed="'+(value===v)+'">'+n+'</button>').join('')+'</div>';
  }
+ // Both the setup instructions and live test open the same larger plates.
+ // Keep this view transient. It must never select or remap a controller.
+ let detail;
+ const magnify='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>';
+ function preview(kind,mode,start){
+  const live=mode==='live';
+  return '<button id="showDiagram" class="plate diagramLink'+(live?' livePlate':'')+
+   '" aria-label="Enlarge '+PadArt.label(kind)+' and see all views" title="Front, top and back">'+
+   PadArt.draw(kind,mode,start)+'<span class="magnify">'+magnify+'</span></button>';
+ }
+ const startButton=()=>({windows:3,mac:1,ios:0,android:0})[os];
+ const guideMode=()=>model==='generic'||model==='switch2'&&transport==='bt'?'pick':transport;
+ function enlarge(){
+  const test=activeSheet==='pad',kind=test?current()?.family||'generic':model;
+  const mode=test?'live':guideMode(),view=PadArt.first(kind,mode);
+  detail={from:activeSheet,kind,mode,view,scroll:$('sheet').scrollTop,adjust:$('adjust')?.open};
+  sheet('diagram');
+  focusHere('angle'+view);
+ }
+ function shrink(){
+  sheet(detail.from);
+  if($('adjust'))$('adjust').open=!!detail.adjust;
+  $('sheet').scrollTop=detail.scroll;
+  focusHere('showDiagram');
+ }
+ function diagram(){
+  const {kind,mode,view,from}=detail;
+  const diagram=PadArt.illustration(kind,view,mode,startButton());
+  return '<div class="viewTools">'+action('shrinkPad',from==='pad'?'‹ Controller test':'‹ Connection guide','backLink')+
+   tabs('angle',PadArt.views,view)+'</div>'+
+   '<div class="plate enlargedPlate" id="detailArt" data-mode="'+mode+'">'+diagram+'</div>';
+ }
  function pairing(){
   const m=models[model],ps=model.startsWith('ps'),nintendo=model.startsWith('switch'),bt=transport==='bt';
   const sn=model==='bitdo',other=model==='generic',switch2=model==='switch2';
   const platform=({mac:'macos',ios:'apple',windows:'windows',android:'android'})[os];
   const manual=sn&&platform?'https://manual.8bitdo.com/sn30pro/sn30pro_bluetooth_'+platform+'.html':m.link;
   const help=os==='ios'||os==='mac'?(model==='xbox'?'https://support.apple.com/en-us/111101':ps?'https://support.apple.com/en-us/111100':manual):manual;
-  const start=({windows:3,mac:1,ios:0,android:0})[os];
+  const start=startButton();
   const combo=start==null?'Choose your device mode in the SN30 Pro manual.':
    'With the controller off, hold <b>'+Legend.name('bitdo',start)+' + Start</b> to turn it on.';
   const setup=sn?combo+' Hold the small <b>Pair</b> button on top for three seconds.':m.pair;
@@ -92,9 +124,9 @@ const Guide=(()=>{
   const versions=ps?{ps5:'DualSense',ps4:'DualShock 4'}:nintendo?{switch:'Switch Pro',switch2:'Switch 2 Pro'}:
    sn||other?{bitdo:'SN30 Pro',generic:'Other'}:null;
   const label=other?'Other controllers':sn?'8BitDo':model==='xbox'?'Xbox Wireless':m.name;
-  const photo=PadArt.draw(model,other||switch2&&bt?'pick':transport,start);
+  const drawing=preview(model,guideMode(),start);
   return '<div class="pairTools">'+action('pickAgain','‹ Controllers','backLink')+select('Device',osNames,os)+'</div>'+
-   '<div class="pairBody"><section class="pairPreview"><div class="plate">'+photo+'</div><h3>'+label+'</h3>'+
+   '<div class="pairBody"><section class="pairPreview">'+drawing+'<h3>'+label+'</h3>'+
    (versions?tabs('edition',versions,model):'')+'</section><div class="pairSteps">'+tabs('via',{bt:'Bluetooth',usb:'USB cable'},transport)+
    '<ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></div></div>'+
    '<div class="guideFooter">'+ready()+(current()?action('showTester','Test controller','primary'):share())+'</div>'+
@@ -110,7 +142,7 @@ const Guide=(()=>{
   const check=p&&p.available[0]&&p.available[1]&&p.cfg.bind.slice(0,4).every((n,i)=>n===i);
   const layout=p?'<label class="padProfile">Layout '+select('PadStyle',{auto:'Automatic',...Pads.styles},slot.style)+'</label>':'';
   return '<div class="testHeader"><div id="padStatus" role="status" class="testStatus"></div>'+layout+'</div>'+
-   '<div class="liveLayout"><div class="plate livePlate">'+PadArt.draw(f,'live')+'</div><div class="padLights">'+lamps+'</div></div>'+
+   '<div class="liveLayout">'+preview(f,'live')+'<div class="padLights">'+lamps+'</div></div>'+
    (p&&['generic','ps'].includes(f)?'<p class="profileHelp">Your browser hides the model. Choose the closest layout above.</p>':'')+
    '<p id="triggerTip" class="tip" role="status"></p>'+
    '<div class="testActions">'+(check?action('matchFace',p.family.startsWith('ps')?'Check ✕ and ○':'Check A and B','backLink'):'')+
@@ -184,7 +216,7 @@ const Guide=(()=>{
  }
  function calibrate(){
   return '<p class="guideLead">Keep both sticks centered. We’ll check each trigger separately.</p>'+
-   '<div class="capture"><div class="plate">'+PadArt.draw(current().family,'live')+'</div><p role="status" id="waiting">Release both triggers.</p>'+
+   '<div class="capture"><div class="plate">'+PadArt.illustration(current().family,'top','live')+'</div><p role="status" id="waiting">Release both triggers.</p>'+
    '<div class="testActions">'+action('backPad','Cancel')+'<button class="guideButton primary" hidden id="saveTriggers">Save triggers</button></div></div>';
  }
  function recovery(p){
@@ -197,6 +229,7 @@ const Guide=(()=>{
  function render(which){
   const p=current();
   switch(which){
+   case 'diagram':return diagram();
    case 'setup':return picker();
    case 'pair':return pairing();
    case 'pad':return inspector(p);
@@ -225,7 +258,8 @@ const Guide=(()=>{
  }
  function back(){
   if(!sections[activeSheet])return false;
-  if(['learn','confirm','reset'].includes(activeSheet)){flash='';sheet('remap')}
+  if(activeSheet==='diagram')shrink();
+  else if(['learn','confirm','reset'].includes(activeSheet)){flash='';sheet('remap')}
   else if(['remap','calibrate','identify'].includes(activeSheet))sheet('pad');
   else if(activeSheet==='pair')sheet('setup');
   else if(activeSheet==='recover')sheet('pause');
@@ -253,7 +287,10 @@ const Guide=(()=>{
  }
  function changed(p,previous){
   if(!$('sheet').open)return;
-  if(['pair','setup'].includes(activeSheet)){
+  if(activeSheet==='diagram'){
+   seenTriggers=0;flash='';
+   sheet(p||detail.from==='pad'?'pad':'pair');
+  }else if(['pair','setup'].includes(activeSheet)){
    if(p&&p!==previous){seenTriggers=0;sheet('pad')}
    else refresh();
   }else if(['pad','remap','learn','confirm','calibrate','identify','reset'].includes(activeSheet)){
@@ -269,6 +306,22 @@ const Guide=(()=>{
   document.querySelectorAll('#body [data-model]').forEach(button=>button.onclick=()=>{
    model=button.dataset.model;transport='bt';sheet('pair');
   });
+  on('showDiagram',enlarge);
+  if(which==='diagram'){
+   $('heading').textContent=PadArt.label(detail.kind);
+   on('shrinkPad',shrink);
+   for(const tab of document.querySelectorAll('#body [data-angle]')){
+    tab.onclick=()=>{
+     if(tab.dataset.angle===detail.view)return;
+     detail.view=tab.dataset.angle;
+     const {kind,view,mode}=detail;
+     $('detailArt').innerHTML=PadArt.illustration(kind,view,mode,startButton());
+     for(const option of tab.parentElement.children)option.setAttribute('aria-pressed',option===tab);
+     if(mode==='live')draw(current());
+    };
+   }
+   if(detail.mode==='live')draw(current());
+  }
   for(const type of ['edition','via']){
    document.querySelectorAll('#body [data-'+type+']').forEach(button=>button.onclick=()=>{
     if(type==='edition')model=button.dataset.edition;
@@ -448,7 +501,10 @@ const Guide=(()=>{
   note('waiting','Release the '+side+' trigger.');
  }
  function testing(p,t,pressed){
-  if(activeSheet==='pad'){
+  if(activeSheet==='diagram'&&detail.mode==='live'){
+   draw(p);
+   if(pressed===9)shrink();
+  }else if(activeSheet==='pad'){
    inspect(p);
    if(pressed===9)finish();
   }else if(activeSheet==='learn')capture(p,t);
