@@ -35,7 +35,7 @@ async function race(browser,layout,local=null){
    };
    // The top of the second speed digit is blank for 0 km/h. A
    // live two-digit reading before boost proves A survived loading.
-   const {data}=c.getImageData(62,575,24,20);
+   const {data}=c.getImageData(62,548,24,20);
    let moving=0;
    for(let i=0;i<data.length;i+=4)if(data[i]>220&&data[i+1]>210&&data[i+2]>181)moving++;
    return {cell:gold(50,654,42,20),burn:gold(43,681,180,5),moving,time:window.live?.[2]};

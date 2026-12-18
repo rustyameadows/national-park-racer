@@ -35,7 +35,7 @@ func motor()->void:
 	for frame in 186:
 		r.advance(1.)
 		if frame in [0,14,29,59,119,185]:levels.append(snappedf(r.speed[0],.01))
-	check(levels[0]<.1 and levels[1]>2. and levels[2]<12. and levels[3]>18. and levels[4]>34. and levels[5]>41.,"digital gas ramps progressively")
+	check(levels[0]<.1 and levels[1]>2. and levels[2]<12. and levels[3]>18. and levels[4]>32. and levels[4]<35. and levels[5]>40. and levels[5]<43.,"digital gas ramps progressively")
 	var v:=r.speed[0]
 	for j in 60:
 		var previous:=r.speed[0]
@@ -54,10 +54,10 @@ func motor()->void:
 			peak=maxf(peak,a.speed[0])
 		var advantage:=a.meters[0]-b.meters[0]
 		print("Boost  gas ",gas,"  peak ",snappedf(peak,.01),"  advantage in 1.5s ",snappedf(advantage,.01))
-		check(peak>57.5 and advantage>17. and a.boost==0.,"boost carries past the timer with or without A")
+		check(peak>56. and peak<58. and advantage>14. and advantage<(17. if gas else 29.) and a.boost==0.,"boost adds clear passing distance without dominating top gear")
 		check(a.speed[0]>52.,"release retains momentum")
 		for tick in 95:a.advance(gas)
-		check(a.speed[0]<43.,"overspeed bleeds down")
+		check(a.speed[0]<48. and a.speed[0]>(46. if gas else 40.),"overspeed rolls back toward cruise or coasts through it")
 	var launch:=rig()
 	launch.reserve=1.
 	launch.advance(0.,0.,false,true)
@@ -76,7 +76,7 @@ func profiles()->void:
 			check(r.tune(j)==Race.TUNE[(who+j)%Race.DRIVERS],"CPU and player carry the same driver tuning")
 		for j in 60:r.advance(1.)
 		first_second.append(snappedf(r.speed[0],.01))
-		for j in 200:r.advance(1.)
+		for j in 360:r.advance(1.)
 		top.append(snappedf(r.speed[0],.01))
 		for j in 18:r.advance(1.,.58)
 		steering.append(snappedf(r.lane[0],.001))
@@ -281,6 +281,23 @@ func late_presses()->void:
 	check(r.power==Kit.SUN and r.items.effects[Kit.SUN]==0,"full bank never wastes a Sunburst")
 	r.advance(1.,0.,false,true,true)
 	check(r.power==-1 and r.reserve==3. and r.boost>.0,"spend and refill can share a tick")
+	# During a spin an early item press with a full bank must not turn
+	# into an automatic refill when the driver later requests boost.
+	for together:bool in [false,true]:
+		r=rig(32.)
+		r.reserve=3.
+		r.power=Kit.SUN
+		r.items.stagger[0]=r.time+.125
+		r.advance(1.,0.,false,together,true)
+		r.advance(1.,0.,false,not together)
+		for tick in 14:r.advance(1.)
+		check(r.items.boosts[0]==1 and r.boost>.0,"one buffered boost after a spin")
+		if together:
+			check(r.power==-1 and r.reserve==3. and r.items.uses[0]==1,"simultaneous boost and refill wait for the end of a spin")
+		else:
+			check(r.power==Kit.SUN and r.reserve==2. and r.items.uses[0]==0,"a full-bank item press never consumes the spare on a later boost")
+			r.advance(1.,0.,false,false,true)
+			check(r.power==-1 and r.reserve==3. and r.items.uses[0]==1,"a fresh item press uses the spare")
 	r=rig(32.)
 	r.advance(1.,0.,false,true,true)
 	r.power=Kit.STONE

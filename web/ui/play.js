@@ -27,6 +27,22 @@ window.parkKeepJournal=(code,journal)=>{
 let tag=Object.keys(parks).find(k=>[slug(k),k.toLowerCase()].includes(requested))||'JOTR';
 let driver=Math.max(0,crew.indexOf(pref('driver','Maple')));
 let mute=pref('mute','0')==='1';
+// Older saves used on/off for items. A playtest link can select a
+// format once without changing the player's normal choice.
+const formats={on:'Full race',off:'Boosts only',driving:'Driving only'};
+const links={full:'on',boosts:'off',driving:'driving'};
+const descriptions={
+ on:'Collect items and earn up to three boost charges. Carry a spare Sunburst in your item slot.',
+ off:'Earn boosts by drifting, drafting and passing cleanly. No item pickups.',
+ driving:'All 12 karts race on driving skill alone. Drifts and slipstreams still work.'
+};
+const requestedFormat=params.get('race');
+let rules=Object.hasOwn(links,requestedFormat)?links[requestedFormat]:pref('items','on');
+if(!Object.hasOwn(formats,rules))rules='on';
+function raceURL(){
+ const race=Object.keys(links).find(name=>links[name]===rules);
+ return location.pathname+'?park='+slug(tag)+(params.has('race')?'&race='+race:'');
+}
 const deviceTouch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1,rearGrid=false,autoGas=false;
 let playing=false,launching=false,mode='drive',ready=false,lastView='',lock=false,wasSound=false,activeSheet='';
@@ -69,7 +85,7 @@ function choose(k,update=true){
  $('kart').parentElement.style.visibility=canVisit?'visible':'hidden';
  $('places').innerHTML=openParks.map((code,index)=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+souvenirs(code,index)+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
  $('more').onclick=()=>sheet('tracks');
- if(update){history.replaceState(null,'',location.pathname+'?park='+slug(tag));Controller.legends()}
+ if(update){history.replaceState(null,'',raceURL());Controller.legends()}
  document.title=name+' · Play PARKBOUND';
 }
 function chooseDriver(i){
@@ -77,7 +93,7 @@ function chooseDriver(i){
  $('driver').setAttribute('aria-label','Change driver, currently '+crew[i]);
 }
 const row=(name,action,ex='')=>'<div class="row"><div><strong>'+name+'</strong>'+(ex?'<small>'+ex+'</small>':'')+'</div>'+action+'</div>';
-const select=(id,labels,value)=>'<select aria-label="'+id+'" id="'+id+'">'+Object.entries(labels).map(([key,v])=>'<option '+(String(value)===key?'selected':'')+' value="'+key+'">'+v+'</option>').join('')+'</select>';
+const select=(id,labels,value,title=id)=>'<select aria-label="'+title+'" id="'+id+'">'+Object.entries(labels).map(([key,v])=>'<option '+(String(value)===key?'selected':'')+' value="'+key+'">'+v+'</option>').join('')+'</select>';
 const btn=(name,id)=>'<button id="'+id+'">'+name+'</button>';
 let previewFamily='xbox';
 function controls(){
@@ -89,16 +105,20 @@ function controls(){
  const status=livePad?Pads.connectedName(livePad):select('PreviewButtons',Pads.styles,layout);
  let html='<div class="controlTools">'+status+btn('Test controller','checkPad')+
   (livePad?btn('Customize buttons','directEdit'):btn('Connect controller','setupFromHelp'))+'</div>';
- html+=section('Race &amp; Explore',[
+ html+=section(playing?(mode==='race'?'Driving':'Explore'):'Race &amp; Explore',[
   ['Accelerate',k(0),'W'],['Brake / reverse',k(1),'S'],['Steer',k(16,14,15),'A / D'],
-  ['Boost',k(6,7,3),'Shift'],['Hop / drift',k(5),'Space'],['Look around',k(17),'Drag or arrows'],['Center camera',k(11),'R'],
+  ...(playing&&mode==='race'&&rules==='driving'?[]:[['Boost',k(6,7,3),'Shift']]),['Hop / drift',k(5),'Space'],['Look around',k(17),'Drag or arrows'],['Center camera',k(11),'R'],
   ['Look back','Hold '+k(2),'Hold X'],['Change view',k(12),'Z'],['Auto drive / guide',k(13),'G'],['Map',k(8),'M'],['Pause',k(9),'Esc or P']
  ]);
  if(!playing||mode==='race'){
-  html+=section('Race',[
-   ['Use an item',k(4),'E'],['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
+  html+=section(formats[rules],[
+   ...(rules==='on'?[['Use an item',k(4),'E']]:[]),['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
   ]);
-  html+='<p class="subtle">Keep the gas down and tap boost to spend one charge. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall behind, driving cleanly at speed also fills the meter. With Auto gas on, you steer, drift and use items. Braking always takes priority.</p>';
+  html+='<p class="subtle">The kart shifts through five gears automatically. Hold a clean line through bends. Tuck in behind another kart, then pull alongside to pass.</p>';
+  if(rules==='off')html+='<p class="subtle">The whole field races with earned boosts and no item pickups.</p>';
+  if(rules!=='driving')html+='<p class="subtle">Tap boost to spend a charge. Release a drift in a bend, draft or make a clean pass to earn more. If you fall behind, driving cleanly at speed also fills the meter.</p>';
+  if(rules==='on')html+='<p class="subtle">You can carry a Sunburst even with three charges. Spend a boost or two, then use your saved item to refill.</p>';
+  if(rules==='driving')html+='<p class="subtle">All 12 drivers race without boosts or items. Carry speed into the wind jump to take the shortcut.</p>';
  }
  if(!playing||mode!=='race'){
   html+=section('Explore',[
@@ -141,7 +161,7 @@ function sheet(which){
   row('Rivals',select('Rivals',['Friendly','Rally','Expert'],difficulty))+
   row('Starting position',select('Grid',{front:'5th',back:'12th'},rearGrid?'back':'front'))+
   row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'),'Race only. You steer and brake. Release the brake to accelerate.')+
-  row('Race items',select('Items',{on:'On',off:'Off'},pref('items','on')))+
+  row('Race format',select('Items',formats,rules,'Race format'),'<span id="formatHint" aria-live="polite">'+descriptions[rules]+'</span>')+
   row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
   '<p id="cacheMsg" role="status" class="subtle"></p>'+row('PARKBOUND',btn('About','about'),'Park sources and credits');
  }
@@ -150,7 +170,7 @@ function sheet(which){
  if(which==='pause'){
   const racing=mode==='race',ground=['drive','walk','air'].includes(lastView);
   const pair=(a,b)=>'<div class="toggleGroup">'+a+b+'</div>';
-  txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(racing?'Race':'Explore')+'</p>'+
+  txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(racing?formats[rules]:'Explore')+'</p>'+
   row('Sound',btn(mute?'Off':'On','toggleSound'))+row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Display',btn(document.fullscreenElement?'Windowed':'Full screen','full'))+row('How to play',btn('Controls','keys'))+
   row('Controller',btn(Controller.pad?'Test controller':'Connect controller','pausePad'))+
@@ -176,7 +196,11 @@ function sheet(which){
  pick('Touch',v=>{touch=v;save('touch',v);if(playing){window.parkControl('touch',useTouch());touchView(lastView,true)}});
  pick('Grid',v=>rearGrid=v==='back');
  pick('AutoGas',v=>{autoGas=v==='on';if(playing&&mode==='race')window.parkControl?.('auto_gas',autoGas)});
- pick('Items',v=>save('items',v));pick('Time',v=>night=v==='1');pick('Weather',v=>weather=+v);pick('Rivals',v=>difficulty=+v);
+ pick('Items',v=>{
+  rules=v;save('items',v);$('formatHint').textContent=descriptions[v];
+  history.replaceState(null,'',raceURL());
+ });
+ pick('Time',v=>night=v==='1');pick('Weather',v=>weather=+v);pick('Rivals',v=>difficulty=+v);
  bind('about',()=>sheet('info'));bind('keys',()=>sheet('controls'));bind('toggleSound',()=>{toggleMute();$('toggleSound').textContent=mute?'Off':'On'});
  bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();$('sheet').close()}catch{$('full').textContent='Unavailable'}});
  bind('resume',()=>$('sheet').close());bind('return',exit);
@@ -197,7 +221,7 @@ document.addEventListener('click',e=>{
  if(d.course){choose(d.course);$('sheet').close();$('race').focus({preventScroll:true})}
  if(d.play){if($('sheet').open)$('sheet').close();start(d.play)}
 });
-function exit(){location.replace(location.pathname+'?park='+slug(tag))}
+function exit(){location.replace(raceURL())}
 window.parkExit=exit;
 window.parkDriver=i=>{save('driver',crew[i]);exit()};
 const keysHeld=new Map();
@@ -214,7 +238,8 @@ function touchView(state,force=false){
  const steering=[['A',icon('left')],['D',icon('right')]];
  if(state==='drive'||state==='race')steering.push(['X','Rear','aux']);
  $('steer').innerHTML=state==='finish'?'':steering.map(item).join('');
- const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?[['Shift','Boost','aux'],['E','Item','aux'],['Space','Drift','aux']]:state==='drive'?[['Shift','Boost','aux'],['Space','Hop','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
+ const racing=[...(rules!=='driving'?[['Shift','Boost','aux']]:[]),...(rules==='on'?[['E','Item','aux']]:[]),['Space','Drift','aux']];
+ const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?racing:state==='drive'?[['Shift','Boost','aux'],['Space','Hop','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
  $('pedals').innerHTML=pedals.map(item).join('');
 }
 $('touchbar').addEventListener('pointerdown',e=>{
@@ -303,7 +328,7 @@ async function start(kind){
  launching=true;mode=kind;
  const lite=quality==='lite';
  $('load').style.setProperty('--park-image',$('panorama').style.backgroundImage);
- $('route').textContent=parks[tag][0]+'   /   '+({race:'Race',drive:'Explore',guided:'Guided visit',studio:'Model Studio'})[kind];
+ $('route').textContent=parks[tag][0]+'   /   '+({race:formats[rules],drive:'Explore',guided:'Guided visit',studio:'Model Studio'})[kind];
  $('load').hidden=false;$('cancel').focus();$('play').hidden=false;$('play').classList.add('booting');$('play').classList.toggle('racing',kind==='race');$('play').classList.toggle('studio',kind==='studio');
  fitCanvas();
  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))return window.parkFail('Enable hardware acceleration and WebGL 2 in your browser to play.');
@@ -311,7 +336,7 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:pref('items','on')!=='off',lite},(value,loaded,total)=>{
+  await runPark({code:tag,driver,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+parks[tag][2]+'…':'Packing the kart…';
   });

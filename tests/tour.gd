@@ -156,5 +156,12 @@ func _run()->void:
 	key(KEY_B)
 	await scene_changed
 	check(current_scene.get_child(0)._items,"switch preserves items")
+	desk=current_scene.get_child(0)
+	desk._activate("items")
+	check(not desk._items and desk._boosts,"full race cycles to boosts only")
+	desk._activate("items")
+	check(not desk._items and not desk._boosts and not get_meta("boosts"),"second press offers driving only")
+	desk._activate("items")
+	check(desk._items and desk._boosts and get_meta("boosts"),"third press returns to full race")
 	print("Menu checks • failures ",failures)
 	quit(int(failures>0))

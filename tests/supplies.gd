@@ -114,6 +114,24 @@ func _cross(r: Race, driver: int, col: int, lap := 0) -> void:
 	r.items.collect(r,before)
 
 
+func _full_bank() -> void:
+	var r := _race()
+	var kit := r.items
+	kit.gates[1].kind = kit.SUN
+	r.reserve = 3.
+	_cross(r, 0, 1)
+	_check(r.power == kit.SUN and kit.pickups[0] == 1 and kit.gates[1].owner == 0, "full bank can carry a spare Sunburst")
+	kit.activate(r, 0)
+	_check(r.power == kit.SUN and kit.uses[0] == 0 and r.reserve == 3., "pressing item while full keeps the spare")
+	_cross(r, 0, 5)
+	_check(r.power == kit.SUN and kit.pickups[0] == 1, "passing other offers keeps the saved refill")
+	kit.spend(r, 0)
+	_check(r.reserve == 2. and r.power == kit.SUN, "spending a boost never auto-uses a refill")
+	kit.spend(r, 0)
+	kit.activate(r, 0)
+	_check(r.reserve == 3. and r.power == -1 and kit.uses[0] == 1, "refill restores two charges on demand")
+
+
 func _cooldown() -> void:
 	var r := _race()
 	var kit := r.items
@@ -254,6 +272,14 @@ func _mounted(stage: Stage, hud: Display) -> void:
 	r.time += 4.0
 	await _redraw(hud)
 	_check(hud.icons.is_empty(), "the used badge leaves the HUD after expiry")
+	r.reserve = 3.
+	r.power = kit.SUN
+	kit.caught[0] = r.time
+	await _redraw(hud)
+	_check(hud.captions.has("Saved for later") and not hud.captions.has("E"), "full meter shows stored Sunburst")
+	kit.spend(r, 0)
+	await _redraw(hud)
+	_check(hud.captions.has("Refill boost") and hud.captions.has("E"), "item prompt returns as soon as a charge is spent")
 	stage.race = _race()
 	r = stage.race
 	r.items.enabled = false
@@ -266,6 +292,14 @@ func _mounted(stage: Stage, hud: Display) -> void:
 	stage.waiting = true
 	await _redraw(hud)
 	_check(hud.icons.is_empty(), "disabled pre-race pool is hidden")
+	stage.waiting = false
+	r.set_boosts(false)
+	r.gears[0].gear = 3
+	await _redraw(hud)
+	_check(hud.captions.has("GEAR 4") and not hud.captions.has("MOMENTUM"), "driving only shows real gear without charge HUD")
+	_check(not hud.captions.has("SHIFT") and hud.icons.is_empty(), "no unavailable power prompts")
+	stage._begin(false)
+	_check(not stage.race.items.enabled and not stage.race.items.boosts_enabled, "restart preserves driving only")
 
 
 func _run() -> void:
@@ -286,11 +320,14 @@ func _run() -> void:
 		var winner := _contest(.5,.5)
 		_check(winner == _contest(.5,.5), "an exact tie is deterministic")
 		_cooldown()
+		_full_bank()
 		_occupied_slot()
 		_misses()
 		_lap_wrap()
 		await _mounted(stage,hud)
 		print("%s  %d rows  %d checks" % [park, route.supplies().size(), checks-before])
+		stage.music.stop()
+		await create_timer(.22).timeout
 		stage.free()
 	for message in failures:
 		printerr("FAIL  ", message)

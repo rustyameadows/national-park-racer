@@ -1,6 +1,7 @@
 extends RefCounted
 ## Resolve contacts in world space. Laps and forks share the same space but
 ## never share a lane number. Compare the footprints of the two oriented karts.
+const Transmission:=preload("drivetrain.gd")
 const HW:=.934
 const HL:=1.19
 const COUNT:=12
@@ -117,8 +118,8 @@ func _solve(r:RefCounted,a:int,b:int)->float:
 	var impulse:Vector3=(n*closing*(1.+rest)-tangent.limit_length(.125*closing))*inv
 	var da:=-impulse*ia
 	var db:=impulse*ib
-	r.speed[a]=clampf(r.speed[a]+da.dot(fw[a]),0.,68.)
-	r.speed[b]=clampf(r.speed[b]+db.dot(fw[b]),0.,68.)
+	r.speed[a]=clampf(r.speed[a]+da.dot(fw[a]),0.,Transmission.MAX_SPEED)
+	r.speed[b]=clampf(r.speed[b]+db.dot(fw[b]),0.,Transmission.MAX_SPEED)
 	r.lateral[a]=clampf(r.lateral[a]+da.dot(rt[a]),-10.,10.)
 	r.lateral[b]=clampf(r.lateral[b]+db.dot(rt[b]),-10.,10.)
 	if pin_a and r.lateral[a]*r.lane[a]>0.:r.lateral[a]=0.

@@ -179,7 +179,7 @@ func _road_feedback(r:RefCounted)->void:
 	elif r.bank_depth[0]>.09 or r.time-r.last_bank<.63:
 		text="SNOWBANK" if r.frost>.5 else "LOOSE BANK"
 	elif r.time-r.dynamics.pass_time<.88:
-		text="CLEAN PASS   +0.2"
+		text="CLEAN PASS   +0.2" if r.items.boosts_enabled else "CLEAN PASS"
 		tint=MINT
 	elif r.time-r.dynamics.pack_time<.58:
 		text="PACK CONTACT"
@@ -210,10 +210,11 @@ func _forecast(r:RefCounted)->void:
 		var open:=fposmod(r.time+eta,4.)<3.1
 		var prompt:="←   LINE UP LEFT" if open else "WIND LULL"
 		if open and r.lane[0]<-.65:
-			if r.boost>=eta and r.speed[0]>17.:prompt="JUMP READY"
+			if not r.items.boosts_enabled:prompt="JUMP READY" if r.speed[0]>=r.jump_pace() else "BUILD SPEED"
+			elif r.boost>=eta and r.speed[0]>17.:prompt="JUMP READY"
 			elif remaining<minf(21.,r.speed[0]*.74):prompt="BOOST NOW"
 			else:prompt="SAVE A BOOST"
-		if r.reserve<1. and r.boost<=0.:prompt="NO BOOST    /    STAY RIGHT"
+		if r.items.boosts_enabled and r.reserve<1. and r.boost<=0.:prompt="NO BOOST    /    STAY RIGHT"
 		_label(prompt,focus,102.,19,MINT if open else HONEY,true,1,5)
 	if r.branch[0]==1 and world.route.sample(q,1,4)>624.:
 		_label("LOOSE SAND",focus,103.,19,HONEY,true,1,5)
@@ -252,13 +253,15 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 	var accent:=Badges.ink(id)
 	var kick:=sin(PI*clampf(age/.36,0.,1.))
 	var x:=left+2.-260.*(1.-smoothstep(.0,.135,remaining) if not held else .0)
-	var y:=515.
+	var touch:=bool(get_tree().get_meta("touch",false))
+	var y:=143. if touch else 494.
 	_tag(x+24.,y-28.,190.,56.,DARK,4.)
 	_tag(x+23.,y-28.,194.,3.,accent,0.)
 	var how:String=["Shield","Boost trail","Push ahead","Throw ahead","Drop behind","Catch up","Refill boost"][id]
 	var used:String=["Shielded","Trail active","Gust sent","Skipping","Trap set","Aurora active","Momentum"][id]
 	if stopped:used="Blocked"
-	if id==6 and r.reserve>=3.:how="Meter full"
+	var saved:bool=held and id==kit.SUN and r.reserve>=3.
+	if saved:how="Saved for later"
 	if held and id==kit.STONE and not r.automatic:
 		var rival:int=kit._target(r,0)
 		if rival>=0:
@@ -266,7 +269,7 @@ func _item(r:RefCounted,kit:RefCounted)->void:
 			how="Aim · "+target
 			if maxf(kit.canopy[rival],maxf(kit.aurora[rival],kit.protected_until[rival]))>t:how="Protected"
 	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
-	if held and not r.automatic and not r.absent(0):
+	if held and not saved and not touch and not r.automatic and not r.absent(0):
 		_tag(x+72.,y+4.,21.,18.,accent,1.)
 		_label("L" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
 		_label(how,x+100.,y+18.,15,PAPER)
@@ -293,6 +296,24 @@ func _chevron(x:float,y:float,fill:float,h:float,color:Color)->void:
 	draw_colored_polygon(path,color)
 
 
+# The five segments show actual forward gears. Fill the current segment
+# toward its next shift point, independent of the charge bank below it.
+func _gears(r:RefCounted,y:float)->void:
+	var box:RefCounted=r.gears[0]
+	var reverse:bool=r.speed[0]<-.05
+	var gear:int=box.gear
+	var flash:float=box.shift/box.SHIFT if box.upshift else .0
+	_tag(left+4.,y,208.,24.,DARK,2.)
+	_label("REV" if reverse else "GEAR %d"%(gear+1),left+15.,y+17.,14,PAPER,true)
+	var pull:float=box.revs(r.speed[0])
+	for i in 5:
+		var x:=left+78.+25.*i
+		_tag(x,y+8.,21.,8.,Color("525369"),1.3)
+		if i>gear or reverse:continue
+		var filled:=1. if i<gear else .15+.85*pull
+		var color:=MINT if i<gear else HONEY.lerp(PAPER,flash)
+		_tag(x,y+8.,21.*filled,8.,color,1.3)
+
 func _momentum(r:RefCounted,kit:RefCounted)->void:
 	var n:int=roundi(absf(r.speed[0])*3.6/r.route.scale_m)
 	var spent:float=r.time-kit.spent[0] if kit else 100.
@@ -302,22 +323,31 @@ func _momentum(r:RefCounted,kit:RefCounted)->void:
 	var ready:=floori(r.reserve)
 	var speed:=("R " if r.speed[0]<-.05 else "")+str(n)
 	var end:=FAST.get_string_size(speed,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x
-	_label(speed,left,611.,46,PAPER,true,0,7)
-	_label("km/h",left+end+6.,609.,17,PAPER,true,0,4)
+	var charged:bool=kit==null or kit.boosts_enabled
+	var base:=584. if charged else 654.
+	_label(speed,left,base,46,PAPER,true,0,7)
+	_label("km/h",left+end+6.,base-2.,17,PAPER,true,0,4)
+	_gears(r,base+9.)
 	var callout:=""
 	if kit and kit.aurora[0]>r.time:callout="AURORA"
 	elif kit and kit.stagger[0]>r.time:callout="SPIN"
 	elif active:callout="BOOST"
 	elif banked<.69:callout="BANKED"
 	elif kit and kit.enabled and kit.wake_until[0]>r.time:callout="WAKE"
-	elif r.draft:callout="DRAFT"
+	elif r.draft or r.gears[0].draft>.10:callout="DRAFT"
+	elif not charged and r.drift>.35:callout="DRIFT"
 	elif kit and kit.chasing[0]:callout="CATCH UP"
 	elif r.pending>.03 and ready<3:callout="DRIFT"
 	if callout:
-		_label(callout,left+210.,607.,17,MINT if callout in ["DRAFT","DRIFT","CATCH UP"] else HONEY,true,2,5)
+		_label(callout,left+212.,base-3.,16,MINT if callout in ["DRAFT","DRIFT","CATCH UP"] else HONEY,true,2,5)
+		if callout=="DRAFT":
+			var pull:float=r.gears[0].draft
+			_tag(left+161.,base+1.,51.,4.,DARK,1.)
+			if pull>.01:_tag(left+161.,base+1.,51.*pull,4.,HONEY if pull>=.9 else MINT,1.)
+	if not charged:return
 	_tag(left+3.,621.,209.,66.,DARK,4.)
 	_label("MOMENTUM",left+17.,643.,15,PAPER)
-	if ready>0 and not r.automatic and not r.absent(0):
+	if ready>0 and not r.automatic and not r.absent(0) and not get_tree().get_meta("touch",false):
 		_tag(left+144.,628.,54.,19.,HONEY,1.)
 		_label("ZL / ZR" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
 	else:
@@ -351,6 +381,7 @@ func _menu(r:RefCounted)->void:
 	var destination:String=stop.park.to_upper()+"   /   "+world.Weather.mode(world.code,world.weather).to_upper()
 	var kit:RefCounted=r.get("items")
 	var enabled:bool=kit==null or kit.enabled
+	var charged:bool=kit==null or kit.boosts_enabled
 	var toggle:="Items on" if enabled else "Items off"
 	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
 	var pad:bool=world.controls.using_pad
@@ -369,7 +400,8 @@ func _menu(r:RefCounted)->void:
 		_keycap("A" if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
 		_keycap("Y" if pad else "G","Auto drive",focus+27.,501.,66.)
 		_keycap("B","Switch park",focus-182.,544.,66.)
-		_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
+		if charged:_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
+		else:_label("Driving only",focus+29.,544.,17,MINT)
 		return
 	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
 	var x:=focus-470.
@@ -383,7 +415,8 @@ func _menu(r:RefCounted)->void:
 	_keycap("A" if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
 	_keycap("Y" if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
 	_keycap("B","Switch park",x+750.,y+35.,47.)
-	_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+	if charged:_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+	else:_label("Driving only",x+758.,y+68.,17,MINT)
 	if enabled:
 		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
 		for i in Badges.ART.size():
@@ -392,9 +425,13 @@ func _menu(r:RefCounted)->void:
 			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
 	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
 	if world.controls.using_pad:
-		_label("A / B   Gas / brake     R   Drift     L   Item     ZL / ZR   Boost     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+		var hint:="A / B   Gas / brake     R   Drift"
+		if enabled:hint+="     L   Item"
+		if charged:hint+="     ZL / ZR   Boost"
+		_label(hint+"     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
 		return
-	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
+	var keys:="WASD   Drive        SPACE   Hop / drift"
+	if charged:keys+="        SHIFT   Boost"
 	if enabled:keys+="        E   Item"
 	keys+="        X   Rear    R   Center    T   Auto gas    P   Pause"
 	_label(keys,focus,base-14.,16,PAPER,false,1)

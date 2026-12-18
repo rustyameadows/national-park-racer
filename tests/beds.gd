@@ -32,7 +32,19 @@ func _verify():
 		p[id].stop()
 	for id in ["snow_run","wash_run"]:
 		expect(p[id].playing and p[id].stream.loop_mode==AudioStreamWAV.LOOP_FORWARD,"loop "+id)
-	run(30,31.)
+	var heard:=[]
+	for gear in 5:
+		for frame in 20:
+			race.time+=Race.H
+			mixer.drive(race.time,36.,0.,0.,0.,0.,0.,0.,0.,0.,0.,0.,gear)
+		heard.append(mixer._gear)
+	expect(heard==[0,1,2,3,4],"real shifts override the fallback pitch schedule")
+	var pitch:float=p.engine.pitch_scale
+	for frame in 12:
+		race.time+=Race.H
+		mixer.drive(race.time,36.,0.,0.,0.,0.,0.,0.,0.,0.,0.,0.,3)
+	expect(p.engine.pitch_scale>pitch+.05,"downshift raises engine pitch at the same road speed")
+	run(80,31.)
 	var dry:float=p.road.volume_db
 	expect(dry> -27. and p.snow_run.volume_db< -80. and p.wash_run.volume_db< -80.,"dry road isolation")
 	race.frost=1.

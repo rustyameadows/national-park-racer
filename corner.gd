@@ -105,6 +105,7 @@ func _ready()->void:
 	haptics=get_tree().get_meta("rumble",true)
 	night=get_tree().get_meta("night","night" in args)
 	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
+	race.set_boosts(get_tree().get_meta("boosts",not "driving" in args))
 	race.alternate="alt" in args or night
 	add_child(camera)
 	camera.near=.23
@@ -289,7 +290,7 @@ func _process(delta:float)->void:
 		if once:
 			print("PARKBOUND finish ",code," ",race.laps," pickups ",race.items.pickups," effects ",race.items.effects," boosts ",race.items.boosts," tags ",race.items.total_tags," blocks ",race.items.total_blocks," wakes ",race.items.total_wakes)
 			_finish()
-	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0])
+	else:music.drive(race.time,race.speed[0],race.drift,surge,race.skid[0],race.loose[0],gear[0].air,race.hit[0],race.near_left,race.near_right,race.closing,race.brake[0],race.gears[0].gear)
 
 # Freeze the official result and cut to a portrait beside the time card.
 # The camera sits toward the road center to avoid railings and spectators.
@@ -335,9 +336,11 @@ func _begin(auto:bool)->void:
 	carry=0.
 	surge=0.
 	var powered:=race.items.enabled
+	var charged:=race.items.boosts_enabled
 	race=preload("race.gd").new(route)
 	if rear_grid:race.back_row()
 	race.items.enabled=powered
+	race.set_boosts(charged)
 	race.difficulty=difficulty
 	race.pilots.driver=driver
 	_silence_pad()
@@ -360,6 +363,7 @@ func _select_park()->void:
 	get_tree().set_meta("night",night)
 	get_tree().set_meta("weather",weather)
 	get_tree().set_meta("items",race.items.enabled)
+	get_tree().set_meta("boosts",race.items.boosts_enabled)
 	get_tree().set_meta("difficulty",difficulty)
 	get_tree().set_meta("selecting",true)
 	music.stop()
@@ -464,7 +468,7 @@ func _unhandled_key_input(event:InputEvent)->void:
 				_select_park()
 				return
 		KEY_I:
-			if waiting or paused or race.completed>=3:
+			if race.items.boosts_enabled and (waiting or paused or race.completed>=3):
 				race.items.enabled=not race.items.enabled
 				if paused:race.items.clear_board(race.time)
 		KEY_F:
@@ -839,7 +843,7 @@ func _move()->void:
 	var earlier:Vector3=route.track(d-radius,path,cam_lane)
 	var around:=eye+(earlier-eye).normalized()*radius
 	camera.position=wall.lerp(around,.36*tight*(1.-flight))+up*height
-	camera.fov=49.85+1.12*high+3.1*crowd+2.85*tight+4.35*surge+2.46*opening+1.35*lowpass+2.1*flight
+	camera.fov=49.85+1.12*high+3.1*crowd+2.85*tight+3.5*surge+2.46*opening+1.35*lowpass+2.1*flight
 	var target:=eye+up*(lerpf(1.46,2.16,high)+.16*tight-.32*flight+lerpf(-.16,.21,high)*crowd-load.x*.26+.31*race.hop_height[0])
 	target+=aim*(.44*tight+.35*speed_view*high)+right*(.32*bend+.15*driftback)
 	# Keep the horizon visible while the camera pulls back towards the road.
@@ -857,7 +861,7 @@ func _move()->void:
 		var drop:=1.-smoothstep(.0,.37,tow+race.REJOIN)
 		target.y+=drop*.12
 		camera.position.y+=drop*.12
-	camera.fov+=2.7*smoothstep(18.,45.,race.speed[0])-.81*cam_dive
+	camera.fov+=3.8*smoothstep(12.,49.,race.speed[0])-.81*cam_dive
 	if is_zero_approx(tow) and not capturing:target=_race_look(eye,target,aim)
 	camera.look_at(target,up)
 	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
@@ -894,7 +898,7 @@ func _move()->void:
 	route_props._cork.set_shader_parameter("clock",t)
 	if regional and canyon.has_method("animate"):canyon.animate(t)
 	pickups.pose(t,field,camera)
-	lens.set_shader_parameter("pace",minf(race.speed[0]/19.,1.)+.85*surge)
+	lens.set_shader_parameter("pace",smoothstep(3.,48.,race.speed[0])+.73*surge)
 	if race.completed>=race.LAPS:_finish_photo(encore)
 	hud.queue_redraw()
 

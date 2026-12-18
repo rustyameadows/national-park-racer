@@ -27,13 +27,14 @@ def main():
     parser.add_argument("--parks", default=PARKS, help="Space-separated course codes (default: all 13)")
     parser.add_argument("--drivers", default="0", help="Driver indices 0–11, starting with Maple")
     parser.add_argument("--levels", default="1", help="0 Friendly, 1 Rally, 2 Expert")
-    parser.add_argument("--styles", default="cruise line attack", help="cruise, casual, line, attack, plain, items, drift, late")
+    parser.add_argument("--styles", default="cruise line attack", help="cruise, casual, line, hold, reserve, attack, plain, items, drift, late")
     parser.add_argument("--start", default="12", help="Grid position 5 or 12")
     parser.add_argument("--delay", default="0", help="Seconds to wait after green")
     parser.add_argument("--surface", default="dry", help="Grip preset dry, wet, snow or grit")
+    parser.add_argument("--rules", default="standard", help="Space-separated race rules: standard, boosts, driving")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
-    groups = [args.parks, args.drivers, args.levels, args.styles, args.start, args.delay, args.surface]
+    groups = [args.parks, args.drivers, args.levels, args.styles, args.start, args.delay, args.surface, args.rules]
     if args.jobs < 1 or any(not group.split() for group in groups):
         parser.error("Choose at least one worker and one value per dimension.")
     cases = itertools.product(*(group.split() for group in groups))
@@ -41,7 +42,7 @@ def main():
         for n, result in enumerate(pool.map(run, cases), 1):
             print(json.dumps(result, separators=(",", ":")), flush=True)
             print(n, *(result[k] for k in ("park", "level", "driver", "style", "start",
-                                          "delay", "surface", "finish", "time", "lead", "laps", "boosts",
+                                          "delay", "surface", "rules", "finish", "time", "lead", "laps", "boosts",
                                           "spins", "recovery")), file=sys.stderr, flush=True)
 
 

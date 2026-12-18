@@ -15,6 +15,7 @@ enum {CANOPY, FIREFLY, GUST, STONE, WEED, AURORA, SUN}
 const SOUNDS:=["canopy","firefly","gust","stone","weed","aurora","sun"]
 const ROWS:=[[3,0,1,2],[4,1,3,6],[0,6,2,4],[2,4,0,1],[1,2,3,6],[3,6,1,0],[4,2,0,3]]
 var enabled:=true
+var boosts_enabled:=true
 var held:=PackedInt32Array()
 var kind:=PackedInt32Array()
 var row:=PackedInt32Array()
@@ -96,7 +97,7 @@ func on_fall(i:int,t:float)->void:
 	for stamp in [tagged,blocked,spent,used,banked]:stamp[i]=-100.
 
 func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
-	if r.absent(i):return
+	if not boosts_enabled or r.absent(i):return
 	if boost_until[i]>r.time and not refill:return
 	var prev:=floori(bank[i])
 	bank[i]=minf(3.,bank[i]+n)
@@ -107,7 +108,7 @@ func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
 				r.events.append("charge%d"%j)
 
 func spend(r:RefCounted,i:int)->void:
-	if bank[i]<1. or r.absent(i) or aurora[i]>r.time or stagger[i]>r.time:return
+	if not boosts_enabled or bank[i]<1. or r.absent(i) or aurora[i]>r.time or stagger[i]>r.time:return
 	bank[i]-=1.
 	spent[i]=r.time
 	boost_until[i]=maxf(r.time,boost_until[i])+BOOST_TIME
@@ -116,7 +117,7 @@ func spend(r:RefCounted,i:int)->void:
 
 func earn(r:RefCounted,i:int,sliding:bool,corner:float)->void:
 	chasing[i]=0
-	if r.absent(i) or boost_until[i]>r.time or stagger[i]>r.time or aurora[i]>r.time:
+	if not boosts_enabled or r.absent(i) or boost_until[i]>r.time or stagger[i]>r.time or aurora[i]>r.time:
 		pending[i]=0.
 		return
 	# Commitment matters more than holding the button on a gentle bend.
@@ -126,12 +127,14 @@ func earn(r:RefCounted,i:int,sliding:bool,corner:float)->void:
 	var aligned:bool=i!=0 or r.automatic or r.slide_side*corner>=.0
 	if sliding and aligned and absf(corner)>.32 and r.air_height[i]<.02 and r.clean_slide(i):
 		var weight:=lerpf(.48,1.,smoothstep(.32,.94,absf(corner)))
-		var rate:float=1.67*r.tune(i).w*absf(corner)*weight*minf(1.,r.speed[i]/17.)
+		# A sustained hairpin still earns one full charge in under a
+		# second. Gentle turns build it more slowly over several exits.
+		var rate:float=(1.09+.20*smoothstep(.87,1.,absf(corner)))*r.tune(i).w*absf(corner)*weight*minf(1.,r.speed[i]/17.)
 		pending[i]=minf(3.-bank[i],pending[i]+STEP*rate)
 	elif not sliding and pending[i]>0.:
 		charge(r,i,pending[i])
 		pending[i]=0.
-	if drafting[i] and r.speed[i]>5. and r.air_height[i]<.02 and r.hit[i]<.08 and r.brake[i]<.5:charge(r,i,STEP*.51)
+	if drafting[i] and not sliding and r.speed[i]>5. and r.air_height[i]<.02 and r.hit[i]<.08 and r.brake[i]<.5:charge(r,i,STEP*.263)
 	# Clean running still pays when the draft has gone out of reach.
 	# Only restore charge, never modify pace, place or other racers.
 	elif not sliding and not cashing and bank[i]<3. and midfield-r.meters[i]>46. and r.brake[i]<.1:
@@ -274,6 +277,8 @@ func _trim_run(r:RefCounted,i:int)->void:
 func activate(r:RefCounted,i:int)->void:
 	if not enabled or held[i]<0 or r.absent(i) or aurora[i]>r.time or stagger[i]>r.time:return
 	var k:=held[i]
+	# Sunburst is a spare in the item slot, separate from the three
+	# charges. Keep it until the driver chooses to refill an open space.
 	if k==SUN and bank[i]>=3.:return
 	if (k==WEED or k==STONE) and r.air_height[i]>.03:return
 	held[i]=-1

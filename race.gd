@@ -52,6 +52,8 @@ const TUNE:=[
 	Vector4(1.005,.995,1.055,.975),# Scout
 	Vector4(1.021,.955,.98,.935)   # Rio
 ]
+const Transmission:=preload("drivetrain.gd")
+var gears:Array[Transmission]=[]
 var engine:=PackedFloat64Array()
 var runout:=PackedFloat64Array()
 var route:RefCounted
@@ -161,6 +163,7 @@ func _init(r:RefCounted) -> void:
 	branches.append(route.paths[2][0])
 	for i in DRIVERS:
 		branch.append(0)
+		gears.append(Transmission.new())
 		var slot:int=GRID[i]
 		meters.append(-4.2-3.4*floori(slot/2.))
 		lane.append(1.9 if slot%2 else -1.9)
@@ -171,6 +174,29 @@ func _init(r:RefCounted) -> void:
 		flags.append(0)
 		next_mark.append(0)
 		intention[i]=lane[i]
+
+# Preserve the wind shortcut when nobody has boosts. Read the approach
+# speed from this course so a tight bend before the fork stays viable.
+func jump_pace()->float:
+	return clampf(route.limit(branches[1])*1.04,23.,37.5)
+
+# Driving only keeps drafting and drift physics. There are no stockpiled
+# charges, timed surges, or item pickups for any of the twelve drivers.
+func set_boosts(allowed:bool)->void:
+	items.boosts_enabled=allowed
+	if allowed:return
+	items.enabled=false
+	items.clear_board(time)
+	items.bank.fill(.0)
+	items.pending.fill(.0)
+	items.chasing.fill(0)
+	items.boost_until.fill(-100.)
+	items.spent.fill(-100.)
+	items.banked.fill(-100.)
+	items.paused_burst.fill(.0)
+	runout.fill(.0)
+	boost_request=-1.
+	item_request=-1.
 
 func back_row()->void:
 	if time>.0 or grid[0]==11:return
@@ -228,6 +254,7 @@ func _fall(i:int)->void:
 	rescues[i]+=1
 	lane[i]=signf(lane[i])*bound[i]
 	items.on_fall(i,time)
+	gears[i].clear()
 	for v in [engine,runout,lateral,speed,slip,turn_in,yaw_vel,yaw_offset,heading,skid,wheel,air_height,hop_height,upspeed,brake,landing,long_g,corner_g,hit,bank_depth,loose,water,wash]:
 		v[i]=.0
 	if not i:
@@ -373,48 +400,59 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	# A digital button winds up the motor. The surge is independent of
 	# throttle, so briefly lifting never wastes the charge. Braking wins.
 	var burst:=0.
-	if items.wake_until[i]>time:burst=5.8
-	if lighting:burst=9.6
-	if sweeping:burst=maxf(burst,12.)
-	if boosting:burst=17.5+minf(burst*.32,3.2)
+	if items.wake_until[i]>time:burst=4.45
+	if lighting:burst=6.65
+	if sweeping:burst=maxf(burst,8.4)
+	if boosting:burst=10.35+minf(burst*.19,1.65)
 	if running:burst=26.
 	if spinning:burst=.0
 	var gravity:float=route.facing(d,path).z.y*13.4
 	var load_corner:=absf(c)
-	var straight:=smoothstep(19.,37.,line_speed)
-	# The long gear only pays on straights. Grippy, quick karts carry
-	# more pace around an apex and pull out of it earlier.
-	var apex:=smoothstep(.20,.78,load_corner)
+	var box:=gears[i]
+	box.engage(old_speed,H,flying or hop_height[i]>.001)
+	var tow:=box.slipstream(H,items.drafting[i]!=0,not spinning and not blown and not absent(i) and squeeze<.1 and loose[i]<.26 and old_speed>8.)
+	var cross_slip:=box.line(H,c,lane[i],old_lat,drifting,loose[i])
+	var straight:=smoothstep(22.,40.5,line_speed)
+	var apex:=smoothstep(.16,.82,load_corner)
 	var bite:=.31*(setup.z-1.)+.23*(setup.y-1.)
 	var bias:=lerpf((setup.x-1.)*straight,bite,apex)
-	var cruise:=line_speed*lerpf(1.012,1.065,straight)*(1.+bias)
+	var top:=Transmission.TOP*setup.x
+	var cruise:=minf(top,line_speed*lerpf(1.02,Transmission.TOP/40.5,straight)*(1.+bias))
 	var speed_limit:=cruise*(1.-(.05*damp+.115*frost)*load_corner)
-	var push:=smoothstep(.99,1.38,old_speed/maxf(9.,speed_limit))*load_corner
-	var pace:=drifting*(.4+2.9*load_corner)+ (2.75 if items.drafting[i] else .0)
+	var push:=smoothstep(.99,1.47,old_speed/maxf(9.,speed_limit))*load_corner
+	# Carry existing speed through a bend. A good line buys room for
+	# momentum above the road plan, never a free impulse up to that pace.
+	var allowance:=(.75+4.85*box.quality+1.28*drifting*box.quality)*(1.-straight)
+	var carry:=minf(allowance,maxf(.0,old_speed-speed_limit)*.90)
+	# Slipstream is most useful under normal power. Avoid multiplying
+	# it by a second surge when spending a charge in a crowded pack.
+	var shelter:=tow*(3.95-.94*apex)*(1.-.80*smoothstep(.0,10.35,burst))
+	var pace:=minf(top-speed_limit,carry+drifting*(.32+1.86*load_corner))+shelter
 	if spinning:pace=.0
-	# A burst has useful headroom on the apex, but a hairpin is never
-	# a straight. Bleed overspeed away progressively when the timer ends.
-	var cap:=minf(burst,line_speed*(.72 if running else .39)+1.4)
+	# One charge still kicks hard. Take most of the racing speed from
+	# the motor, and let existing overspeed roll out after the burst.
+	var cap:=minf(burst,line_speed*(.72 if running else .236)+1.20)
 	if burst>.0:runout[i]=minf(cap,maxf(.0,old_speed-speed_limit-pace))
-	else:runout[i]=maxf(.0,runout[i]-H*(19.+11.*load_corner))
+	else:runout[i]=maxf(.0,runout[i]-H*(8.8+8.3*load_corner))
 	var target:=speed_limit+pace+maxf(cap,runout[i])
 	target*=1.-loose[i]*(.08 if running else .14 if boosting else .32)
 	target+=gravity*.36
 	engine[i]=move_toward(engine[i],pedal,H*(5.9*setup.y if pedal>engine[i] else 11.))
-	var pull:=lerpf(22.8,15.6,smoothstep(13.,44.,old_speed))*setup.y
+	var pull:=box.pull(old_speed,setup)
 	var roll:=-4.35-.066*old_speed
 	var drag:=roll*lerpf(1.,smoothstep(.0,17.,old_speed),smoothstep(.0,.08,pedal))
+	# Tuck in long enough to feel the pull before moving out to pass.
+	pull+=tow*3.45*smoothstep(15.,32.,old_speed)
 	var force:=lerpf(drag,pull,engine[i]) if pedal>.0 else roll
-	if burst>.0:force=maxf(force,50. if running else 45.*sqrt(setup.y) if boosting else 34.)
+	if burst>.0:force=maxf(force,50. if running else 34.5*sqrt(setup.y) if boosting else 25.)
 	if spinning:force=minf(force,-1.8)
 	elif blown:force=minf(force,2.8)
 	if pedal>0. and pedal<1. and burst<=0.:
-		# A light input finds a cruising speed instead of eventually
-		# hitting the same limiter as full throttle on every straight.
 		var cruise_pace:=target*(.63+.37*pedal)
 		force=minf(force,maxf(roll,(cruise_pace-old_speed)*3.))
 	if squeeze>.0:force=lerpf(roll,-37.8,squeeze)
-	var governor:=maxf(-36.,(target-old_speed)*(5.8 if burst>.0 else 3.35))
+	var limit_gain:=5.35 if burst>.0 else lerpf(2.45,3.15,apex)
+	var governor:=maxf(-35.,(target-old_speed)*limit_gain)
 	if governor<force:
 		force=governor
 		stop=maxf(stop,clampf(-force/34.,.0,1.))
@@ -425,7 +463,9 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 	else:
 		var tires:=clampf(1.055-.145*load_corner-.32*loose[i]-.11*push,.48,1.)
 		force*=tires*lerpf(conditions,1.,.20 if force<.0 else .43)
+		var scuff:=cross_slip*2.95+(1.-box.quality)*load_corner*4.80
 		force+=gravity-(.81*water[i]+.86*bank_depth[i])*old_speed
+		if not running:force-=scuff*smoothstep(13.,36.,old_speed)
 	brake[i]=lerpf(brake[i],stop*smoothstep(0.,6.,speed[i]),.24)
 	# Back up at recovery speed, retaining signed velocity for tire rotation
 	# and collisions. Never back onto the airborne cut or shift in midair.
@@ -434,7 +474,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 		speed[i]=move_toward(old_speed,-4.9*squeeze if backing else .0,H*(8.8*grip if backing else 14.))
 	elif not i and not assisted and old_speed<.02 and pedal==.0 and burst==.0 and not flying and hop_height[i]<=.001:
 		speed[i]=.0
-	else:speed[i]=clampf(old_speed+force*H,0.,68.)
+	else:speed[i]=clampf(old_speed+force*H,0.,Transmission.MAX_SPEED)
 	var desired:=.0
 	var rolloff:=smoothstep(.0,7.5,speed[i])
 	if speed[i]<.0:rolloff=smoothstep(.0,4.9,-speed[i])
@@ -535,8 +575,7 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 		if q<=branches[b] and q+meters[i]-d>branches[b]:
 			var take:=not running and lane[i]<-.65 and (bool(pilots.fork[i]) if i else (alternate if assisted else true))
 			if b==1:
-				if not i:take=take and boost>0. and gust_open and speed[i]>17.
-				else:take=take and boosting and gust_open and speed[i]>17.
+				take=take and gust_open and ((boosting and speed[i]>17.) if items.boosts_enabled else speed[i]>=jump_pace())
 			if take:
 				branch[i]=b+1
 				if i==0:
@@ -569,7 +608,7 @@ func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false
 	if completed>=LAPS:return
 	# Every driver has one opening boost. A late starter can save it for
 	# the first pass instead of having to find an item first.
-	if time==H:items.bank.fill(1.)
+	if time==H and items.boosts_enabled:items.bank.fill(1.)
 	var digit:=ceili(countdown-time)
 	if digit<bell and digit>=0:
 		bell=digit
@@ -606,7 +645,8 @@ func advance(throttle:=0.,steer:=0.,hop:=false,use_boost:=false,use_power:=false
 		# a press. Never buffer a held button past a pause or a tow.
 		var locked:=maxf(items.stagger[0],items.aurora[0])
 		if use_boost and reserve>=1. and locked>time:boost_request=time+.21
-		if use_power and power>=0 and (locked>time or (power in [items.WEED,items.STONE] and air_height[0]>.03)):
+		var can_refill:=power!=items.SUN or reserve<3. or use_boost
+		if use_power and can_refill and power>=0 and (locked>time or (power in [items.WEED,items.STONE] and air_height[0]>.03)):
 			item_request=time+.25
 		use_boost=use_boost or boost_request>=time
 		use_power=use_power or (item_request>=time and power>=0)

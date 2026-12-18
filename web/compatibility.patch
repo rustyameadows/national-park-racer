@@ -318,7 +318,7 @@
  		for x in CELLS:
 --- a/corner.gd
 +++ b/corner.gd
-@@ -32,8 +32,9 @@
+@@ -34,8 +34,9 @@
  var muted_at_start:=false
  var canyon:Node3D
  var pickups:=preload("pickups.gd").new()
@@ -330,23 +330,23 @@
  var camera:=Camera3D.new()
  var world:Node3D
  var wind:Node3D
-@@ -73,6 +74,7 @@
+@@ -75,6 +76,7 @@
  var touring:=true
  var lens:=ShaderMaterial.new()
- 
+
 +var rain_glaze:=ShaderMaterial.new()
  var night:=false
  var head:=SpotLight3D.new()
  var amber:=SpotLight3D.new()
-@@ -81,6 +83,7 @@
+@@ -83,6 +85,7 @@
  var horizon:Node3D
- 
+
  func _ready()->void:
 +	if OS.has_feature("web"):add_child(preload("session.gd").new())
  	var args:=OS.get_cmdline_user_args()
  	capturing="capture" in args or "angles" in args or "shots" in args or "test" in args or "still" in args
  	once="once" in args
-@@ -94,7 +97,10 @@
+@@ -96,7 +99,10 @@
  	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
  	bryce=code=="BRCA"
  	regional=not code in ["BRCA","JOTR"]
@@ -358,9 +358,9 @@
  		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
  		race=preload("race.gd").new(route)
  	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
-@@ -104,7 +110,23 @@
- 	night=get_tree().get_meta("night","night" in args)
+@@ -107,7 +113,23 @@
  	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
+ 	race.set_boosts(get_tree().get_meta("boosts",not "driving" in args))
  	race.alternate="alt" in args or night
 -	add_child(camera)
 +	# Resolve race MSAA into a real color texture. On WebGL, using a 2D
@@ -383,7 +383,7 @@
  	camera.near=.23
  	camera.far=66500.
  	# The visitor follows the original trail in metres, independent of the race.
-@@ -122,12 +144,6 @@
+@@ -125,12 +147,6 @@
  		print("PARKBOUND Explore ",code," • ",trail.length," m")
  		return
  	_build()
@@ -396,16 +396,16 @@
  	add_child(hud)
  	hud.build(self)
  	hud.visible=not "clean" in args
-@@ -210,7 +226,7 @@
+@@ -217,7 +233,7 @@
  	print("PARKBOUND Saved ",i+1," ticks. Laps ",race.laps," • Sand ",race.sand_count," jump ",race.jump_count)
  	get_tree().call_deferred("quit")
- 
+
 -func _step()->void:
 +func _step(present:=true)->void:
  	controls.sample(race.H)
  	if not controls.look.is_zero_approx():
  		orbit.input(controls.look.x*race.H,controls.look.y*race.H*.82,.0)
-@@ -232,7 +248,7 @@
+@@ -233,7 +249,7 @@
  	var pedal:=1. if auto_gas and controls.drive==.0 else controls.drive
  	race.advance(pedal,controls.steer,hop,controls.take(Controls.FAST),controls.take(Controls.ACTION),reverse)
  	surge=move_toward(surge,1. if race.boost>0. else .53 if maxf(race.items.firefly[0],maxf(race.items.wake_until[0],race.items.aurora[0]))>race.time else 0.,(.085 if race.boost>0. else .045))
@@ -414,7 +414,7 @@
  	if not capturing:
  		for id in race.events:music.cue(id)
  		if pad>=0 and not race.automatic and haptics:_haptic_tick()
-@@ -273,7 +289,9 @@
+@@ -281,7 +297,9 @@
  		return
  	carry+=minf(delta,.12)
  	while carry>=race.H and race.completed<race.LAPS:
@@ -425,9 +425,9 @@
  		carry-=race.H
  	_move()
  	music.surface(race)
-@@ -312,6 +330,9 @@
+@@ -320,6 +338,9 @@
  		if not OS.has_feature("web") and is_node_ready() and not paused:_pause()
- 
+
  func _finish()->void:
 +	if OS.has_feature("web"):
 +		JavaScriptBridge.eval("window.parkExit()",true)
@@ -435,7 +435,7 @@
  	if closing:return
  	closing=true
  	_silence_pad()
-@@ -533,7 +554,7 @@
+@@ -554,7 +575,7 @@
  	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  	env.tonemap_exposure=.912
  	env.tonemap_white=5.25
@@ -444,7 +444,7 @@
  	env.ssao_radius=1.45
  	env.ssao_intensity=2.6
  	env.ssao_power=1.75
-@@ -550,7 +571,8 @@
+@@ -571,7 +592,8 @@
  	camera.environment=env
  	daylight=_light(Vector3(-1.,-.49,.24),Color("ffdfb3"),2.04)
  	daylight.light_specular=.65
@@ -454,15 +454,15 @@
  	daylight.directional_shadow_max_distance=240. if not trail else (142. if code=="OLYM" else 181.)
  	daylight.directional_shadow_blend_splits=true
  	daylight.shadow_bias=.018
-@@ -640,6 +662,7 @@
+@@ -661,6 +683,7 @@
  	_time_of_day()
- 
+
  func _time_of_day()->void:
 +	if lens.shader:lens.set_shader_parameter("evening",night)
  	var e:=camera.environment
  	skyart.set_shader_parameter("night",1. if night else 0.)
  	if is_instance_valid(horizon) and horizon.has_method("set_night"):horizon.set_night(1. if night else 0.)
-@@ -679,6 +702,35 @@
+@@ -700,6 +723,35 @@
  		trail.desert.set_shader_parameter("basin_air",fog)
  		horizon.material.set_shader_parameter("basin_air",fog)
  	var state:=Weather.mode(code,weather)
@@ -498,7 +498,7 @@
  	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
  	var snow:=.91 if state=="Snow" else .0
  	if regional:canyon.climate(snow,wet,night,state)
-@@ -686,6 +738,18 @@
+@@ -707,6 +759,18 @@
  		route_props._cork.set_shader_parameter("wet",wet)
  		route_props._cork.set_shader_parameter("snow",snow)
  		route_props._cork.set_shader_parameter("night",float(night))
@@ -517,16 +517,16 @@
  	else:
  		head.light_energy=0.
  		amber.light_energy=0.
-@@ -720,7 +784,7 @@
+@@ -741,7 +805,7 @@
  	boom=.0
  	_motion_tick()
- 
+
 -func _motion_tick()->void:
 +func _motion_tick(present:=true)->void:
  	var d:=race.meters[0]
  	var path:=race.branch[0]
  	var tangent:Vector3=-route.facing(d+3.,path).z
-@@ -742,7 +806,7 @@
+@@ -766,7 +830,7 @@
  			rig.at_rest=true
  			continue
  		car.acting.watch(race,i)
@@ -535,14 +535,14 @@
  		if race.absent(i):
  			rescue_fx.pose(race,car,rig,i)
  			continue
-@@ -877,6 +941,7 @@
+@@ -896,6 +960,7 @@
  	powers.pose(t,field,camera)
  	forecast.pose(t)
  	route_props._cork.set_shader_parameter("clock",t)
 +	if rain_glaze.shader:rain_glaze.set_shader_parameter("clock",t)
  	if regional and canyon.has_method("animate"):canyon.animate(t)
  	pickups.pose(t,field,camera)
- 	lens.set_shader_parameter("pace",minf(race.speed[0]/19.,1.)+.85*surge)
+ 	lens.set_shader_parameter("pace",smoothstep(3.,48.,race.speed[0])+.73*surge)
 --- a/dust.gd
 +++ b/dust.gd
 @@ -131,7 +131,7 @@
@@ -1525,7 +1525,7 @@
  	var close:="Tap" if get_tree().get_meta("touch",false) else "M / Esc"
 -	_keycap("View / B" if world.controls.using_pad else close,"Resume",x+12.,576.,87.,HONEY)
 +	_keycap(PadKeys.hint("{map} / {b}") if PadKeys.active else close,"Resume",x+12.,576.,87.,HONEY)
- 
+
  func _board(r:RefCounted)->void:
  	var x:=left+3.
 @@ -125,7 +126,7 @@
@@ -1537,26 +1537,26 @@
  	elif world.auto_gas and not r.automatic:_label("AUTO GAS",right,79.,14,HONEY,false,2,4)
  	if world.silent:_label("MUTED",right,99.,13,PAPER,false,2,4)
  	_map(r)
-@@ -268,7 +269,7 @@
+@@ -271,7 +272,7 @@
  	_label(Badges.NAMES[id].to_upper(),x+72.,y-3.,17,PAPER,true)
- 	if held and not r.automatic and not r.absent(0):
+ 	if held and not saved and not touch and not r.automatic and not r.absent(0):
  		_tag(x+72.,y+4.,21.,18.,accent,1.)
 -		_label("L" if world.controls.using_pad else "E",x+82.,y+18.,14,INK,true,1)
 +		_label(PadKeys.hint("{lb}") if PadKeys.active else "E",x+82.,y+18.,14,INK,true,1)
  		_label(how,x+100.,y+18.,15,PAPER)
  	else:
  		_label(how if held else used,x+72.,y+17.,15,accent)
-@@ -319,7 +320,7 @@
+@@ -349,7 +350,7 @@
  	_label("MOMENTUM",left+17.,643.,15,PAPER)
- 	if ready>0 and not r.automatic and not r.absent(0):
+ 	if ready>0 and not r.automatic and not r.absent(0) and not get_tree().get_meta("touch",false):
  		_tag(left+144.,628.,54.,19.,HONEY,1.)
 -		_label("ZL / ZR" if world.controls.using_pad else "SHIFT",left+171.,642.,13,INK,true,1)
 +		_label(PadKeys.hint("{short}") if PadKeys.active else "SHIFT",left+171.,642.,13,INK,true,1)
  	else:
  		_label("%d / 3"%ready,left+196.,643.,16,HONEY if ready>0 else PAPER,true,2)
  	for i in 3:
-@@ -353,7 +354,7 @@
- 	var enabled:bool=kit==null or kit.enabled
+@@ -384,7 +385,7 @@
+ 	var charged:bool=kit==null or kit.boosts_enabled
  	var toggle:="Items on" if enabled else "Items off"
  	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
 -	var pad:bool=world.controls.using_pad
@@ -1564,44 +1564,50 @@
  	if r.completed==3:
  		focus=243.+width*.033
  		_tag(focus-242.,137.,484.,446.,DARK,16.)
-@@ -366,10 +367,10 @@
+@@ -397,10 +398,10 @@
  		var note:=level+" RIVALS"
  		if r.photo_gap<.10:note+="     /     PHOTO FINISH"
  		_label(note,focus,463.,15,MINT,false,1)
 -		_keycap("A" if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
 -		_keycap("Y" if pad else "G","Auto drive",focus+27.,501.,66.)
 -		_keycap("B","Switch park",focus-182.,544.,66.)
--		_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
+-		if charged:_keycap("X" if pad else "I",toggle,focus+27.,544.,66.)
 +		_keycap(PadKeys.hint("{a}") if pad else "ENTER","Race again",focus-182.,501.,66.,HONEY)
 +		_keycap(PadKeys.hint("{y}") if pad else "G","Auto drive",focus+27.,501.,66.)
 +		_keycap(PadKeys.hint("{b}") if pad else "B","Switch park",focus-182.,544.,66.)
-+		_keycap(PadKeys.hint("{x}") if pad else "I",toggle,focus+27.,544.,66.)
++		if charged:_keycap(PadKeys.hint("{x}") if pad else "I",toggle,focus+27.,544.,66.)
+ 		else:_label("Driving only",focus+29.,544.,17,MINT)
  		return
  	if world.paused:draw_rect(Rect2(0.,0.,width,720.),Color("08212568"))
- 	var x:=focus-470.
-@@ -380,10 +381,10 @@
+@@ -412,10 +413,10 @@
  	var distance:float=world.route.length/world.route.scale_m/1000.
  	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
  	_label(destination+"    /    %.2f KM    /    "%distance+level,x+38.,y+67.,14,HONEY)
 -	_keycap("A" if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
 -	_keycap("Y" if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
 -	_keycap("B","Switch park",x+750.,y+35.,47.)
--	_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+-	if charged:_keycap("X" if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
 +	_keycap(PadKeys.hint("{a}") if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
 +	_keycap(PadKeys.hint("{y}") if pad else ("F2" if world.paused else "G"),"Restart" if world.paused else "Auto drive",x+556.,y+68.,62.)
 +	_keycap(PadKeys.hint("{b}") if pad else "B","Switch park",x+750.,y+35.,47.)
-+	_keycap(PadKeys.hint("{x}") if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
++	if charged:_keycap(PadKeys.hint("{x}") if pad else "I",toggle,x+758.,y+68.,29.,MINT if enabled else PAPER)
+ 	else:_label("Driving only",x+758.,y+68.,17,MINT)
  	if enabled:
  		draw_line(Vector2(x+33.,y+87.),Vector2(x+909.,y+87.),Color("fff0cd45"),1.)
- 		for i in Badges.ART.size():
-@@ -391,8 +392,8 @@
+@@ -424,11 +425,11 @@
  			_badge(i,Vector2(middle,y+123.),56.)
  			_label(Badges.NAMES[i],middle,y+170.,16,PAPER,false,1)
  	draw_line(Vector2(x+26.,base-40.),Vector2(x+902.,base-40.),Color("fff0cd45"),1.)
 -	if world.controls.using_pad:
--		_label("A / B   Gas / brake     R   Drift     L   Item     ZL / ZR   Boost     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
+-		var hint:="A / B   Gas / brake     R   Drift"
+-		if enabled:hint+="     L   Item"
+-		if charged:hint+="     ZL / ZR   Boost"
+-		_label(hint+"     →   Auto gas     L3   Rumble "+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
 +	if PadKeys.active:
-+		_label(PadKeys.hint("{a} / {b}   Gas / brake     {rb}   Drift     {lb}   Item     {boost}   Boost     {right}   Auto gas     {l3}   Rumble ")+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
++		var hint:="{a} / {b}   Gas / brake     {rb}   Drift"
++		if enabled:hint+="     {lb}   Item"
++		if charged:hint+="     {boost}   Boost"
++		_label(PadKeys.hint(hint+"     {right}   Auto gas     {l3}   Rumble ")+("on" if world.haptics else "off"),focus,base-14.,16,PAPER,false,1)
  		return
- 	var keys:="WASD   Drive        SPACE   Hop / drift        SHIFT   Boost"
- 	if enabled:keys+="        E   Item"
+ 	var keys:="WASD   Drive        SPACE   Hop / drift"
+ 	if charged:keys+="        SHIFT   Boost"

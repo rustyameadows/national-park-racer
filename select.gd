@@ -60,6 +60,7 @@ var _driver:=0
 var _night:=false
 var _weather:=0
 var _items:=true
+var _boosts:=true
 var _lt_held:=false
 var _pad:=false
 var _ready_to_race:=false
@@ -95,7 +96,8 @@ func build(park_index:int,driver_index:int,night:bool,weather:int,items:bool)->v
 	_park=posmod(park_index,Trip.STOPS.size())
 	_driver=posmod(driver_index,Cast.NAMES.size())
 	_weather=posmod(weather,4)
-	_items=items
+	_boosts=get_tree().get_meta("boosts",true)
+	_items=items and _boosts
 	_level=get_tree().get_meta("difficulty",1)
 	_night=night
 	_pad=not Input.get_connected_joypads().is_empty()
@@ -290,7 +292,14 @@ func _activate(label:String)->void:
 	elif label=="weather":_weather=posmod(_weather+1,4)
 	elif label=="grid":
 		get_tree().set_meta("rear_grid",not get_tree().get_meta("rear_grid",false))
-	elif label=="items":_items=not _items
+	elif label=="items":
+		# Full race → earned boosts only → driving only.
+		if _items:_items=false
+		elif _boosts:_boosts=false
+		else:
+			_items=true
+			_boosts=true
+		get_tree().set_meta("boosts",_boosts)
 	elif label=="prev" or label=="next" or label.begins_with("stop"):
 		_direction=-1 if label=="prev" else 1
 		var id:=int(label.substr(4)) if label.begins_with("stop") else posmod(_park+_direction,Trip.STOPS.size())
@@ -678,8 +687,8 @@ func _condition()->void:
 	else:_ink(mode,1077,483,20)
 	_cap("RB" if _pad else "F",1205,476,31)
 	_cap("X" if _pad else "I",837,546,26)
-	_ink("Items",860,553,19)
-	_ink("ON" if _items else "OFF",936,553,16,AMBER if _items else MINT,false,1)
+	var format:="Full race" if _items else "Boosts only" if _boosts else "Driving only"
+	_ink(format,860,552,17,AMBER if _items else MINT,false,0,99.)
 	for i in POWER.size():
 		var hot:=_hover=="token"+str(i)
 		var d:=Vector2.ONE*(45 if hot else 35)
@@ -732,8 +741,8 @@ func _tip()->void:
 		secondary=["Room to learn the course.","Close racing and tactical passes.","Precise lines and late overtakes."][_level]
 		p=Vector2(1115,156)
 	elif _hover=="items":
-		label="Carry one item at a time"
-		secondary="Press "+("LB" if _pad else "E")+" to use it before collecting another."
+		label="Race format"
+		secondary="Race with items and boosts." if _items else "Earn boosts from drifts, drafts and passes." if _boosts else "Just steering, drifting and slipstreams."
 	elif _hover=="watch":
 		label="Auto drive"
 		secondary="Press "+("D-pad down" if _pad else "G")+" while racing to take the wheel."
@@ -762,9 +771,11 @@ func _guide()->void:
 		["Hop • hold to drift","Space","R / RB"],["Use an item","E","L / LB"],["Boost","Shift","ZL / ZR / Y"],
 		["Auto drive","G","D-pad ↓"],["Pause","P / Esc","Start"],["Look around","Drag / arrows","Right stick"]
 	]
+	if not _items:left[4]=["Map","M","View"]
+	if not _boosts:left[5]=["Auto gas","T","D-pad →"]
 	var right:=[
 		["Course","←   →","D-pad ← →"],["Driver","↑   ↓","D-pad ↑ ↓"],["Day or night","N","LB"],
-		["Forecast","F","RB"],["Items on or off","I","X"],["Race","Enter","A"],["Watch","Tab","Y"],["Controls","F1","Start"],["All courses","C","Back"]
+		["Forecast","F","RB"],["Race format","I","X"],["Race","Enter","A"],["Watch","Tab","Y"],["Controls","F1","Start"],["All courses","C","Back"]
 	]
 	for j in 2:
 		var x:=165.+497.*j

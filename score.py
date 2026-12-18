@@ -913,7 +913,7 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
         s=min(52.,abs(s))
         if last<0. or t<last:
             prior=s
-            gear=int(s>=10.)+int(s>=21.)+int(s>=33.)
+            gear=sum(s>=up for up in (11.5,23.,33.,40.5))
             throttle=accel=shift=kick=lock=0.
             slip=sand=touch=flight=left=right=doppler=0.
             spray=snow=tow=0.
@@ -922,7 +922,7 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
         dt=1/60 if t==last and s==0. else min(.125,max(0.,t-last))
         def smooth_to(a,z,tau):
             return a+(z-a)*(1.-math.exp(-dt/tau))
-        v=sat(s/44.)
+        v=sat(s/47.3)
         roll=smooth(s/8.)
         acceleration=(s-prior)/max(dt,.001)
         last=t
@@ -942,15 +942,15 @@ def drive(sec,speed,drift,boost,skid=0.,loose=0.,air=0.,hit=0.,
         shift=smooth_to(shift,0.,.077)
         kick=smooth_to(kick,0.,.104)
         if lock==0. and flight<.32:
-            if gear<3 and s>=(10.,21.,33.)[gear]:
+            if gear<4 and s>=(11.5,23.,33.,40.5)[gear]:
                 gear+=1
                 shift=1.
-                lock=.23
-            elif gear>0 and s<(8.,18.,29.5)[gear-1]:
-                gear-=1
+                lock=.145
+            elif gear>0 and s<(9.,20.,29.5,37.25)[gear-1]:
+                gear=min(gear-1,sum(s>=up for up in (11.5,23.,33.,40.5)))
                 kick=1.
-                lock=.21
-        ratio=(.083,.051,.035,.024)[gear]
+                lock=.145
+        ratio=(.083,.051,.035,.028,.0235)[gear]
         target=.585+ratio*s+.179*throttle+.083*slip+.082*b
         target+=.209*flight+.107*kick-.085*shift-.119*touch
         rpm=smooth_to(rpm,max(.54,min(2.08,target)),.062 if target>rpm else .106)

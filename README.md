@@ -23,7 +23,7 @@ Extract the entire Linux x86-64 archive. Open the `PARKBOUND` executable in PARK
 | Pick course / driver | Left or right / up or down |
 | Inspect driver and kart | Z or click Studio |
 | Course index / item guide / controls | C / P / F1 |
-| Toggle night / cycle weather / toggle items | N / F / I |
+| Toggle night / cycle weather / cycle race format | N / F / I |
 | Cycle rivals between Friendly, Rally and Expert | Q or click Rivals, B on gamepad |
 | Choose a 5th or 12th place start | Click the grid position on the course photo, press F3 or tap LT / ZL |
 | Drive / watch | Enter / Tab |
@@ -143,17 +143,29 @@ The three demo maps cover about 10.54 km² in total, including cliffs and water.
 
 ## Racing lines and contact
 
+In the browser, open **Trip settings → Race format**. At the desktop course desk, press **I** or **X** on the controller to cycle formats.
+
+| Race format | For all 12 drivers |
+| --- | --- |
+| Full race | Pickups, earned boosts, drafting and drifting |
+| Boosts only | Earned boosts, drafting and drifting, with no pickups |
+| Driving only | Drafting and drifting with no pickups or boosts |
+
+Restarting keeps the format. Explore keeps its unlimited boost in all three cases.
+
 **Start from the back.** Select **Trip settings → Starting position → 12th** in the browser. On Linux use the position button on the course photo. The choice survives a restart. The default is fifth. The raised chase view shows the road over nearby karts. D-pad up or Z cycles to the lower view.
 
 **First laps.** Rally mixes cautious racers with quicker opponents and a rival who sometimes attempts Expert lines. Choose Friendly to learn the lines with more time to react. Expert takes tighter lines and looks for passes sooner. All three share the same engine limits and tire model. Pilots choose lines, throttle, drift, passing gaps and item timing without reading the player's rank. Watch uses automatic steering. The manual controls still follow the road heading and ease speed into very tight corners.
 
-**Handling.** Hold A or W to build speed and lift to coast. B or S brakes even with the gas down. Each driver and kart race as a pair. June gets up to speed quickest. Dash has the highest straight-line speed. Fern turns in fastest, while Riff earns the most from a long drift. Maple is the balanced choice. A late entry at speed pushes the kart wider. Let the stick unwind or briefly countersteer to open the arc. Tap the drift button to hop, hold with steering to commit, and release the button to bank Momentum. Brake while drifting to tuck the nose in. Rain extends the stopping distance. Snow takes longer to settle after steering. Sand, cinder and gypsum gust conditions also reduce grip.
+**Handling.** Hold A or W to accelerate through five automatic gears. The amber segment fills toward the next shift. Lift to coast, then ease back onto the gas to rebuild speed from the gear you kept. B or S brakes even with the gas down. Each driver and kart race as a pair. June gets up to speed quickest. Dash has the highest straight-line speed. Fern turns in fastest, while Riff earns the most from a long drift. Maple is the balanced choice. A late entry at speed pushes the kart wider. Let the stick unwind or briefly countersteer to open the arc. Tap the drift button to hop, hold with steering to commit, and release the button to bank Momentum. Brake while drifting to tuck the nose in. Rain extends the stopping distance. Snow takes longer to settle after steering. Sand, cinder and gypsum gust conditions also reduce grip.
+
+**Passing without boost.** Get in line behind a moving kart. The line under **DRAFT** fills as you follow. When it turns gold, pull into an open lane. The extra speed lasts briefly alongside the other kart. On a bend, aim for the inside and unwind the steering as the road straightens. A clean exit carries more speed than running wide onto the dirt.
 
 **Close racing.** Rear taps carry speed through the pack. Side contact moves both karts. A compressed column can separate even against the guardrail. A clean pass from behind with up to half a game unit of clearance can earn 0.2 Momentum. You need to clear the other kart, have room in the bank and be off boost. Recent contact, slow traffic, jumps, spins, guided Aurora runs and rapid repeat passes do not qualify. The timing line measures each kart's nose within the simulation tick.
 
-**Momentum.** Every racer starts with one charge. Draft behind a rival, make a close pass or release a clean drift to bank more. If you fall well behind the middle of the field, keep up speed on the road to earn charge while **CATCH UP** appears. It only fills your meter. You choose when to spend the charge.
+**Momentum.** In Full Race and Boosts Only, everyone starts with one charge. Draft behind a rival, make a close pass or release a clean drift to bank more. If you fall well behind the middle of the field, keep up speed on the road to earn charge while **CATCH UP** appears. It only fills your meter. You choose when to spend the charge.
 
-Store up to three charges. Each gives a 1.38-second burst. Press again to extend it. A charge accelerates the kart even if you briefly lift off A. Braking still takes priority. These rules work with race items turned off.
+Store up to three charges. Each gives a 1.38-second burst. Press again to extend it. A charge accelerates the kart even if you briefly lift off A. Braking still takes priority.
 
 ### Reading the road edge
 
@@ -180,9 +192,9 @@ At the pennants, line up with one of **four independent badges**. Four racers ca
 | Stone Skipper | Look for a name by the item icon. Throw at a racer on the same route to spin them and cut their speed. A hop or late dodge can beat it. One bounce is possible at a solid edge. |
 | Tumbleweed | Drop a rolling trap for the kart behind. It causes a shorter spin than the Stone and can be hopped. |
 | Aurora Run | Look for the badge in a middle lane when the field spreads out. Press L / LB or E to pass under protection. The run responds to the gap to sixth and winds down near midfield. Steering can bias the pass. Brake to cancel. |
-| Sunburst | Refill up to two Momentum charges. If all three are full, spend a charge first. |
+| Sunburst | Even with all three charges full, you can pick up a spare. It stays in the item slot until you spend a boost and use the item. It restores up to two charges. |
 
-**Joshua Tree shortcuts** — Move left at the amber fork for the loose sand exit. At Wind Window, save one charge and boost just before the split during a gust. Stay left with enough speed to reach the ramp. Teal markers and blowing sand signal the opening.
+**Joshua Tree shortcuts** — Move left at the amber fork for the loose sand exit. At Wind Window, save one charge and boost just before the split during a gust. In Driving Only, carry speed to the left lane and watch for **JUMP READY**. Teal markers and blowing sand signal the opening.
 
 ## The course notebook
 

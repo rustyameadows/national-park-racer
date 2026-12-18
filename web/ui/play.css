@@ -150,7 +150,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(orientation:landscape){
  #steer,#pedals{bottom:33%}
- #play.racing #steer,#play.racing #pedals{bottom:23%}
+ #play.racing #steer,#play.racing #pedals{bottom:calc(50dvh - min(13.2vw,23.5dvh))}
  #play.racing #pedals button.aux{font-size:clamp(.78rem,1.25vw,1rem)}
 }
 @media(max-width:700px) and (orientation:landscape){#pedals,#steer{gap:3px}#touchbar button.aux{width:40px;min-height:40px}}

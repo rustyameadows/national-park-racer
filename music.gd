@@ -83,9 +83,7 @@ func _layer(id: String, pitch: float, level: float) -> void:
 
 # Same equations and time constants as score.py. Track the inertial response
 # rather than driving the motor straight from normalized speed.
-const UP := [10., 21., 33.]
-const DOWN := [8., 18., 29.5]
-const RATIOS := [.083, .051, .035, .024]
+const Transmission:=preload("drivetrain.gd")
 var _last := -1.
 var _prior := 0.
 var _gear := 0
@@ -120,12 +118,12 @@ func _follow(a:float, target:float, seconds:float) -> float:
 
 
 func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
-		air:=0., hit:=0., near_left:=0., near_right:=0., closing:=0., brake:=0.) -> void:
+		air:=0., hit:=0., near_left:=0., near_right:=0., closing:=0., brake:=0., in_gear:=-1) -> void:
 	if players.is_empty(): return
 	var s := minf(52.,absf(speed))
 	if _last<0. or t<_last:
 		_prior=s
-		_gear=int(s>=10.)+int(s>=21.)+int(s>=33.)
+		_gear=in_gear if in_gear>=0 else Transmission.at_speed(s)
 		_throttle=0.
 		_accel=0.
 		_shift=0.
@@ -144,7 +142,7 @@ func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
 	# The results screen freezes the race clock. Settle into idle even
 	# when there are no more physics ticks advancing the telemetry.
 	_dt=1./60. if t==_last and s==0. else clampf(t-_last,0.,.125)
-	var v := clampf(s/44.,0.,1.)
+	var v := clampf(s/Transmission.TOP,0.,1.)
 	var roll := smoothstep(0.,8.,s)
 	var acceleration := (s-_prior)/maxf(_dt,.001)
 	_last=t
@@ -163,16 +161,22 @@ func drive(t:float, speed:float, drift:float, boost:float, skid:=0., loose:=0.,
 	_lock=maxf(0.,_lock-_dt)
 	_shift=_follow(_shift,0.,.077)
 	_kick=_follow(_kick,0.,.104)
-	if _lock==0. and _flight<.32:
-		if _gear<3 and s>=UP[_gear]:
-			_gear+=1
-			_shift=1.
-			_lock=.23
-		elif _gear>0 and s<DOWN[_gear-1]:
-			_gear-=1
-			_kick=1.
-			_lock=.21
-	var target:float=.585+RATIOS[_gear]*s+.179*_throttle+.083*_slip+.082*boost
+	# A frame can span several physics ticks. Read the actual gear, even
+	# after a hard stop skips a ratio. Standalone sound previews use speed.
+	var selected:=in_gear
+	if selected<0:
+		selected=_gear
+		if _lock==0. and _flight<.32:
+			if _gear<4 and s>=Transmission.UP[_gear]:
+				selected+=1
+			elif _gear>0 and s<Transmission.DOWN[_gear-1]:
+				selected=mini(_gear-1,Transmission.at_speed(s))
+	if selected!=_gear:
+		if selected>_gear:_shift=1.
+		else:_kick=1.
+		_lock=Transmission.SHIFT
+		_gear=selected
+	var target:float=.585+Transmission.RATIO[_gear]*s+.179*_throttle+.083*_slip+.082*boost
 	target+=.209*_flight+.107*_kick-.085*_shift-.119*_touch
 	_rpm=_follow(_rpm,clampf(target,.54,2.08),.062 if target>_rpm else .106)
 	_surface_mix=_surface_mix.lerp(_surface_target,1.-exp(-_dt/.062))

@@ -449,7 +449,7 @@ func _meter(stage:Stage,hud:Probe) -> void:
 				"HUD lights %d spendable cells"%(i+1))
 	r.power=Kit.SUN
 	await _redraw(hud)
-	_check(hud.text.has("Meter full"),"full reserve warns before spending Sunburst")
+	_check(hud.text.has("Saved for later") and not hud.text.has("E"),"full reserve stores an extra Sunburst until there is room")
 	_key(stage,KEY_G)
 	await _redraw(hud)
 	_check(r.automatic and hud.text.has("3 / 3") and not hud.text.has("SHIFT") and not hud.text.has("E"),

@@ -3,7 +3,7 @@ extends SceneTree
 ## 60 Hz race. A test driver makes ordinary inputs at 12 Hz. No auto drive,
 ## re-positioning after the start, perfect future knowledge or AI overrides.
 ## godot --headless --script res://tests/race_runs.gd -- JOTR 0 1 line 12 0
-## Arguments: course, character, difficulty, style, starting place, delay (s), optional grip preset.
+## Arguments: course, character, difficulty, style, starting place, delay (s), optional grip preset and field rules.
 const Race:=preload("res://race.gd")
 const Trip:=preload("res://trip.gd")
 const Kit:=preload("res://items.gd")
@@ -24,7 +24,12 @@ func _init()->void:
 	var grid:=int(args[4]) if args.size()>4 else 12
 	var wait:=float(args[5]) if args.size()>5 else .0
 	var surface:String=args[6] if args.size()>6 else "dry"
-	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","attack","plain","drift","items","casual","late"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
+	var rules:String=args[7] if args.size()>7 else "standard"
+	if rules not in ["standard","driving","boosts"]:
+		printerr("Use standard, boosts or driving")
+		quit(2)
+		return
+	if not (park==Trip.STOPS[Trip.index(park)].code and driver in range(12) and level in range(3) and grid in [5,12] and style in ["cruise","line","hold","reserve","attack","plain","drift","items","casual","late"] and wait>=.0 and surface in ["dry","wet","snow","grit"]):
 		printerr("Bad race arguments ",args)
 		quit(2)
 		return
@@ -39,7 +44,10 @@ func _init()->void:
 	r.frost=.91 if surface=="snow" else .0
 	r.grit=1. if surface=="grit" else .0
 	r.pilots.driver=driver
-	r.items.enabled=style!="plain"
+	if style=="plain" and rules=="standard":rules="boosts"
+	r.items.enabled=rules=="standard"
+	r.set_boosts(rules!="driving")
+	var duels:=preload("res://tests/duels.gd").new()
 	if grid==12:
 		if r.has_method("back_row"):r.call("back_row")
 		else:
@@ -85,6 +93,7 @@ func _init()->void:
 		_fire=false
 		_spend=false
 		if r.time<r.countdown:continue
+		if tick%3==0:duels.observe(r)
 		if tick%300==0:samples.append([snappedf(r.clock,.01),r.rank,snappedf(r.meters[0],.01)])
 		peak=maxf(peak,r.speed[0])
 		if r.completed>lap_places.size():lap_places.append(r.rank)
@@ -135,6 +144,8 @@ func _init()->void:
 		"blocks":r.items.total_blocks,"wakes":r.items.total_wakes,"hits":r.dynamics.impacts,"samples":samples,
 		"pack_shots":fired_in_pack,
 	}
+	row.merge(duels.report())
+	row["rules"]=rules
 	row["surface"]=surface
 	row["chase_s"]=snappedf(chase_time,.01)
 	row["aimed"]=aimed
@@ -186,7 +197,11 @@ func _decide(r:Race,style:String)->void:
 	elif path:target=bend*.46
 	_steer=clampf((target-x)*.31+bend*.34-r.lateral[0]*.047,-1.,1.)
 	_drift=style!="items" and path!=2 and absf(bend)>(.29 if _drift else .39) and v>8.
-	_spend=style!="items" and r.reserve>=1. and r.boost<=.01 and (absf(bend)<.34 or absf(far)<.25 or r.reserve>2.)
+	# Hold follows the same line and uses the same pickups, saving every charge.
+	_spend=style not in ["items","hold"] and r.reserve>=1. and r.boost<=.01 and (absf(bend)<.34 or absf(far)<.25 or r.reserve>2.)
+	if style=="reserve":
+		# Keep a spare, spend for an exit when there is room in front.
+		_spend=_spend and (r.reserve>=2. or r.completed==2 and r.meters[0]>r.total*2.9)
 	if attack and jump>0. and jump<155.:_spend=r.reserve>=1. and r.boost<=.01 and jump<15.
 	if style=="drift" or r.power<0 or r.time-r.items.caught[0]<.38:return
 	_fire=true
