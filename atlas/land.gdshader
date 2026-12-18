@@ -261,5 +261,8 @@ void fragment(){
       ROUGHNESS=mix(ROUGHNESS,.21+.17*r,band);
       SPECULAR=mix(SPECULAR,.61,band);
     }
+    float occlusion=wheel_occlusion(p.xz);
+    ALBEDO*=occlusion;
+    EMISSION*=occlusion;
  }
 }

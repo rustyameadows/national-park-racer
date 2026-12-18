@@ -128,6 +128,7 @@ void fragment() {
 	ALBEDO*=.44+.56*skyfield.a;
 	vec3 valley_tint=valley_light(p,carved,length(VERTEX),basin_color.a);
 	if (jotr_explore) {
+		ALBEDO*=wheel_occlusion(site_m.xz);
 		// Outside the original lighting bake, clamping to the nearest
 		// texel would streak a dark stripe across the whole desert.
 		float central=1.-smoothstep(525.,596.,max(abs(p.x),abs(p.z)));

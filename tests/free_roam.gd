@@ -149,7 +149,9 @@ func pad_drive()->void:
 			check(v.host.dust.powder.cursor==before,"airborne tires throw no dirt")
 			check(not v.host.ruts.last[0].is_finite() and not v.host.ruts.last[1].is_finite(),"no airborne stripes")
 		apex=maxf(apex,r.hop_height)
-	check(jumps==1 and apex>.20 and apex<.23 and r.hop_height==.0,"one hop per shoulder press")
+	check(jumps==1 and apex>.60 and apex<1.55 and r.hop_height==.0,"one hop per shoulder press")
+	var flight:=r.air.last_landing-r.air.last_push
+	check(flight>.60 and flight<.88,"powered flight time on the actual slope")
 	check(r.speed>2. and r.skid>.05,"hold a powered drift")
 	step(60,.0,.0,true)
 	check(r.velocity.is_zero_approx(),"release gas with drift held to stop")
@@ -223,7 +225,11 @@ func drive()->void:
 		check(v.rig.eye.is_finite() and v.rig.eye.y>g.height(Rover.flat(v.rig.eye))+.17,"camera above surface")
 		check(absf(v.miniature.basis.orthonormalized().determinant()-1.)<.002,"stance")
 		for wheel in v.rover.contacts:
-			check(absf(g.height(Rover.flat(wheel))-wheel.y)<.001,"tire contacts follow terrain")
+			var wp:=Rover.flat(wheel)
+			var surface:=g.height(wp)
+			if not v.rover.air.active and v.rover.floor_y>surface+.018:
+				surface=g.tire_floor(wp,surface,v.rover.floor_y+.151)
+			check(absf(surface-wheel.y)<.001,"tire contacts follow terrain or supporting rock")
 	check(v.here().distance_to(start)>82. and high>(32. if code=="OLYM" else 94.),"clear of guided loop")
 	check(v.rover.distance-distance>90. and v.path_to_here.size()>24,"free travel recorded")
 	check(jump<.36 and spin<7.,"bounded translation and camera")
@@ -554,7 +560,9 @@ func retreat()->void:
 			# g.safe also requires flat ground for a parked spawn. A
 			# moving kart must be clear of solids and above the water.
 			if g.field.deep(r.pos) or g.gap(r.pos)<.41:clear=false
-			var overlap:=g.contact(r.pos,.368,g.height(r.pos)+.144).distance_to(r.pos)
+			# Raised tires may pass above a stone. The extra curb
+			# allowance is exclusive to chips, never a tree or wall.
+			var overlap:=g.contact(r.pos,.368,r.floor_y+.144,.101).distance_to(r.pos)
 			if overlap>.01 and overlap>=last:clear=false
 			last=overlap
 		check(r.pos.distance_to(p)>3. and clear and last<.01,"reverse clear of a lip at "+str(p))

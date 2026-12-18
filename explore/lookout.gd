@@ -25,6 +25,8 @@ var recentering:=false
 var previous_heading:=.0
 var rise:=.0
 var tilt_limit:=.24
+var airtime:=.0
+var landing_tilt:=.0
 
 func reset(h:float,kart:bool,snap:=true)->void:
 	orbit=kart
@@ -43,6 +45,8 @@ func reset(h:float,kart:bool,snap:=true)->void:
 		arm=0.
 		settled=false
 		bank_up=.0
+		airtime=.0
+		landing_tilt=.0
 		rise=0.
 
 func switch_view()->void:
@@ -108,9 +112,24 @@ func frame(r:Rover,dt:float,rear:=false)->void:
 	var angle_h:=wrapf(r.heading+PI,-PI,PI) if rear else yaw
 	var angle_v:=neutral if rear else pitch
 	var g:=r.ground
-	var h:=g.height(r.pos)
+	var h:=r.floor_y if r.kart else g.height(r.pos)
 	var k:=1.-exp(-dt*13.) if settled else 1.
-	floor_eye=clampf(lerpf(floor_eye,h,k),h-.13,h+.16)
+	# Track the airborne kart, ignoring the receding ground beneath it.
+	# Short hops lift the camera only a little. On a long fall show more
+	# of the runout, without changing a chosen orbit, tilt or zoom.
+	var soaring:=r.kart and r.air.active and not r.air.rebounding
+	var weight:=.0
+	var dip:=.0
+	if soaring and not rear and not manual:
+		var ahead:=g.edge(r.pos+r.velocity*.34,.42)
+		var below:=maxf(r.air.lift,h-g.height(ahead))
+		weight=smoothstep(.03,.33,r.air.age)*(.28+.72*smoothstep(.65,3.6,below))
+		dip=smoothstep(.35,4.,below)*(.15+.26*smoothstep(.0,8.,-r.air.vy))
+	var ease:=1.-exp(-dt*(9.2 if soaring else 5.3)) if settled else 1.
+	airtime=lerpf(airtime,weight,ease)
+	landing_tilt=lerpf(landing_tilt,dip,ease)
+	var extra_y:=.25*airtime
+	floor_eye=clampf(lerpf(floor_eye,h,k),h-.13-extra_y,h+.16+extra_y)
 	show_kart=r.kart
 	if r.kart and driver_view:
 		# An unobstructed view at the racer's seated eye level. Retain
@@ -119,9 +138,10 @@ func frame(r:Rover,dt:float,rear:=false)->void:
 		var aim:=Rover.forward(angle_h)
 		var incline:=g.height(r.pos+aim*1.47)-g.height(r.pos-aim*.93)
 		var lean:=clampf(atan(incline/2.4)*.76,-.39,.42)
+		if soaring:lean=clampf(r.air.vy*.019,-.13,.085)
 		bank_up=lerpf(bank_up,lean*(.18 if manual else 1.),1.-exp(-dt*5.))
 		eye=Rover.vector(r.pos,floor_eye+.93)
-		direction=ray(angle_h,clampf(angle_v+bank_up,-1.47,1.47))
+		direction=ray(angle_h,clampf(angle_v+bank_up-.55*landing_tilt,-1.47,1.47))
 		lens=clampf((68.+smoothstep(3.,14.,absf(r.speed))*4.)/zoom,20.,85.)
 		arm=.0
 	elif not r.kart:
@@ -130,14 +150,15 @@ func frame(r:Rover,dt:float,rear:=false)->void:
 		direction=ray(angle_h,angle_v)
 	else:
 		var fast:=smoothstep(1.,14.,absf(r.speed))
-		lens=lerpf(57.,63.,fast)+clampf((1.-zoom)*11.,-7.,6.)
+		lens=lerpf(57.,63.,fast)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
 		var center:=Rover.vector(r.pos,floor_eye+.525)
-		var chase:=clampf((2.53+.34*fast)/zoom,1.06,4.82)
+		var chase:=clampf((2.53+.34*fast+.94*airtime)/zoom,1.06,5.16)
 		var move:=Rover.forward(angle_h)
 		# Dampen terrain tilt separately from the mouse. A single rock
 		# under one tire should never jerk the horizon.
 		var target:=clampf((g.height(r.pos+move*1.65)-g.height(r.pos-move*1.1))*.205,-.19,.19)
-		bank_up=lerpf(bank_up,target*(.25 if manual else 1.),1.-exp(-dt*4.7))
+		if soaring:target=-landing_tilt
+		bank_up=lerpf(bank_up,target*(.25 if manual else 1.),1.-exp(-dt*(7.1 if soaring else 4.7)))
 		var angle:=clampf(angle_v+bank_up,-1.24,.27)
 		# Raise the boom on an uphill bank before retracting it. Recheck
 		# the entire ray, including the near plane, after any adjustment.

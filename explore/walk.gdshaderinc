@@ -60,3 +60,29 @@ vec3 hiking_surface(vec3 earth,vec2 xz,sampler2D grit_map,float damp,float snowp
 	earth=mix(earth,lay,coverage);
 	return mix(earth,stone,strength*(footway==3?.97:footway==1?.90:.78));
 }
+
+// Soft ground reference for judging a jump. Separate the broad body
+// shadow from tire contacts so four dark spots never follow a flying kart.
+uniform vec4 shade_center=vec4(0.);
+uniform vec2 shade_hubs[4];
+uniform float tire_height=0.;
+float wheel_occlusion(vec2 xz){
+	vec2 delta=xz-shade_center.xy;
+	vec2 across=shade_center.zw;
+	if(dot(across,across)<.001 || dot(delta,delta)>2.1) return 1.;
+	mat2 frame=mat2(vec2(across.x,-across.y),vec2(across.y,across.x));
+	vec2 v=(frame*delta)/vec2(.64,.98);
+	float lift=smoothstep(.01,1.48,tire_height);
+	float cast_height=smoothstep(.1,12.,tire_height);
+	float width=mix(1.68,.94,lift)-.39*cast_height;
+	float light=1.-mix(.51,.234,lift)*exp(-dot(v,v)*width)*(1.-cast_height);
+	if(tire_height<.25){
+		float contact=1.-smoothstep(.015,.25,tire_height);
+		for(int k=0;k<4;k++){
+			vec2 q=frame*(xz-shade_hubs[k])/vec2(.181,.216);
+			float d=dot(q,q);
+			light*=1.-contact*(.62*exp(-d*2.1)+.21*exp(-d*.37));
+		}
+	}
+	return light;
+}

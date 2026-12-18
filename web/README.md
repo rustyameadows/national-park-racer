@@ -7,7 +7,7 @@
 - Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
 - Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). Drive through any glowing finds and return a whole bag at the ranger station. New finds replace the ones you leave behind. The browser saves a small per-park journal in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
-- The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. R / RB hops or drifts. ZL, ZR and Y boost in both driving modes. Xbox uses LT and RT. PlayStation uses L2 and R2, Cross for gas, Circle for brake and Triangle for face-button boost. Each tap spends one Race charge. Explore has unlimited boost. Tap for a burst or hold with A to sustain it. Use L / LB for an item in Race and the radio in Explore.
+- The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. Tap R / RB or Space to [hop](../README.md#hops-and-drops-in-free-drive). Hold it with gas and steering to drift. On a touchscreen, tap **Hop** in Free drive. ZL, ZR and Y boost in both driving modes. Xbox uses LT and RT. PlayStation uses L2 and R2, Cross for gas, Circle for brake and Triangle for face-button boost. Each tap spends one Race charge. Explore has unlimited boost. Tap for a burst or hold with A to sustain it. Use L / LB for an item in Race and the radio in Explore.
 - In **Trip settings**, choose a fifth or twelfth place grid start and optional **Auto gas**. Auto gas can also be changed while paused. It leaves steering, braking, drifting and items under player control.
 - Orbit the driver a full 360° and tilt with the right stick, a drag or the arrow keys. Your chosen angle stays with the driver through turns. Click the right stick (R3) or press R to return behind the kart. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
 - Select **Connect controller** or open `?setup=controller` to pair a device. If your browser already sees a pad, its name opens the live tester. To see the picker even with a pad attached, use `?setup=controller&choose=1`.
@@ -72,6 +72,7 @@ node controller-setup.cjs
 FF=1 node controller-setup.cjs
 node controller-recovery.cjs
 node controls.cjs race drive
+node airtime.cjs
 node racing.cjs nintendo hub standard
 python3 -B test_local.py
 node hub.cjs dist
@@ -94,6 +95,8 @@ L=finish W=1920 H=1080 QUALITY=high FINISH=1 node bench.cjs JOTR/race/10
 The input-order test needs only Node. It checks every picture choice against the raw button order, including the Linux Hub. The setup tests cover connection, pairing instructions, remapping, trigger calibration, blocked browser APIs, touch and offline drawings. The recovery test starts at the same Joshua Tree position for W, B and A, compares direction, then tests loss and reconnection in Explore and Race. Browser tests simulate controller input. Physical pairing remains a separate hardware check.
 
 The controls test uses virtual gamepads with the real browser build. It compares rendered frames after orbiting, looking back, releasing X, recentering and pushing the left stick forward. The hub test starts with the two triggers at zero, tests both camera axes independently and checks that the view holds while steering. It also checks maps, pause, driving and reverse. This does not measure physical stick wear, feel or vibration.
+
+The airtime test drives all three parks through the exported game using keyboard input and virtual Switch and standard gamepads. It tries to step out during a hop, then checks that walking and driving are available after landing.
 
 The Lost & Found browser test uses a clean context per park. It drives to a first return, collects a mixed bag of six, reloads, turns everything in, then earns another patch without a restart. It checks requests, radio settings, shelf order, best delivery and the earned park-card art in local storage. The defaults are keyboard in Joshua Tree, a virtual controller in Olympic and emulated touch in Yosemite. Set `CONTROL=keyboard`, `CONTROL=touch` or `CONTROL=pad` to try one input across all three parks.
 

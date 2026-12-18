@@ -9,6 +9,7 @@ var camera:Camera3D
 const Trip=preload("res://trip.gd")
 const HOLD:=13.
 var sound:=preload("breeze.gd").new()
+var _rescue_fade:=ColorRect.new()
 var ui:=preload("journal.gd").new()
 var park:Dictionary
 var position_m:=0.
@@ -102,6 +103,11 @@ func start(stage:Node3D)->void:
 	visited=get_tree().get_meta("seen_"+host.code,0)
 	add_child(sound)
 	sound.build(host)
+	# A recovery is part of the world, even with the journal HUD hidden.
+	_rescue_fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_rescue_fade.visible=false
+	add_child(_rescue_fade)
+	_rescue_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(ui)
 	ui.build(self)
 	pad_ui=not Input.get_connected_joypads().is_empty()
@@ -139,6 +145,7 @@ func _build_car()->void:
 	miniature=preload("res://maple.gd").new()
 	host.world.add_child(miniature)
 	miniature.build(true,host.driver)
+	miniature.acting=preload("rider.gd").new(host.driver,rover)
 	for mat in miniature._mats+miniature._ribbons:host.basin.add(mat,true)
 	host._time_of_day()
 
@@ -163,6 +170,7 @@ func _navigation(force:=false)->void:
 		position_m=nearby.w
 		pace=rover.speed
 		edge_warning=trail.ground.gap(p)
+	if roaming and has_kart and (rover.air.active or rover.returns.waiting>.0):return
 	if path_to_here.is_empty() or path_to_here[-1].distance_squared_to(p)>6.25:
 		path_to_here.append(p)
 		if path_to_here.size()>640:path_to_here=path_to_here.slice(64)
@@ -210,7 +218,13 @@ func _remember()->void:
 	# Only a voluntary jump or guide handoff replaces this bookmark.
 	# Looking through the five views never loses the original position.
 	if not roaming:return
-	previous={"at":rover.pos,"heading":rover.heading,"drive":has_kart,
+	var at:=rover.pos
+	var facing:=rover.heading
+	if not rover.on_footing():
+		var good:=rover.returns.best(trail.ground,at)
+		at=Vector2(good.x,good.y)
+		facing=good.z
+	previous={"at":at,"heading":facing,"drive":has_kart,
 		"driver_view":rig.driver_view,"yaw":rig.yaw,"pitch":rig.pitch,"zoom":rig.zoom,
 		"manual":rig.manual,"path":path_to_here.duplicate()}
 
@@ -463,6 +477,9 @@ func return_to_trail()->void:
 	mark("Back on the trail")
 
 func toggle_vehicle()->void:
+	if not rover.on_footing():
+		mark("Find solid ground to step out",1.4)
+		return
 	release_controls()
 	# Preserve the exact ground point through a change of perspective.
 	var at:=here()
@@ -509,6 +526,10 @@ func _ground_view()->void:
 
 func toggle_survey()->void:
 	if not roaming or mode_map:return
+	if not survey and not rover.on_footing():
+		flight_press=.0
+		mark("Find solid ground before flying",1.4)
+		return
 	dragging=false
 	rover.halt()
 	pace=.0
@@ -817,10 +838,30 @@ func advance(dt:float,move:=.0,fast:=false,side:=.0,brake:=false,lift:=.0)->void
 	if not roaming and (absf(move)>.001 or absf(side)>.001):take_over()
 	if roaming:
 		var from:=rover.pos
+		var serial:=rover.returns.serial
+		var aloft:=rover.air.active
 		# Walking follows the lens. In a kart the lens follows the new heading.
 		if not has_kart:rig.turn(dt,rover)
 		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
+		if rover.returns.serial!=serial:
+			tracks.clear()
+			rig.reset(rover.heading,has_kart)
+			if miniature:miniature.acting.reset()
+			# Remove only the missed approach from the breadcrumb trail.
+			var nearest_sample:=-1
+			for i in range(path_to_here.size()-1,maxi(-1,path_to_here.size()-20),-1):
+				if path_to_here[i].distance_squared_to(rover.pos)<6.25:
+					nearest_sample=i
+					break
+			if nearest_sample>=0:path_to_here.resize(nearest_sample+1)
+			else:path_to_here.clear()
+			_navigation(true)
+			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
+			from=rover.pos
 		if has_kart:rig.turn(dt,rover)
+		# Let the radio clock run, but never sweep a pickup or delivery
+		# across a rescue, from midair or in deep water.
+		if aloft or rover.air.active or rover.returns.waiting>.0:from=rover.pos
 		finds.advance(dt,from,rover.pos)
 		pace=rover.speed
 		bearing=Rover.vector(Rover.forward(rover.heading),.0)
@@ -942,6 +983,10 @@ func view(dt:float)->void:
 	_environment()
 
 func _environment()->void:
+	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
+	_rescue_fade.visible=fade>.0
+	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
+	trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
 	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
 	if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
 		# Let the opposite ridge show through on the open floodplain.

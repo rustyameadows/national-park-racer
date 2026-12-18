@@ -143,16 +143,6 @@
  void fragment(){
   float dist=length(VERTEX);
   vec3 p=world/1.65;
-@@ -266,6 +266,9 @@
-       SPECULAR=mix(SPECULAR,.61,band);
-     }
-  }
-+	float wheel_ao=wheel_occlusion(p.xz);
-+	ALBEDO*=wheel_ao;
-+	EMISSION*=wheel_ao;
- 
- ALBEDO=pb_display(ALBEDO);
- EMISSION=pb_display(EMISSION);
 --- a/atlas/meadow.gd
 +++ b/atlas/meadow.gd
 @@ -121,6 +121,7 @@
@@ -690,16 +680,16 @@
  	words(v.park.park.to_upper(),358,205,17,GOLD)
  	words("Explore paused",356,252,39,CREAM,true)
  	var help:=[
--		"A    Gas      B    Brake & reverse      R    Drift      ZL / ZR / Y    Boost",
+-		"A    Gas     B    Brake & reverse     R    Hop / drift     ZL / ZR / Y    Boost",
 -		"Left stick    Steer        Right stick    Look        R3    Center",
 -		"X    Look back        ↑    View        ↓    Guide",
 -		"View    Map        LB    Lost & Found        Hold LB    Fly"
-+		PadKeys.hint("{a}    Gas      {b}    Brake & reverse      {rb}    Drift      {boost}    Boost"),
++		PadKeys.hint("{a}    Gas      {b}    Brake & reverse      {rb}   Hop / drift      {boost}    Boost"),
 +		PadKeys.hint("{ls}    Steer        {rs}    Look        {r3}    Center"),
 +		PadKeys.hint("{x}    Look back        {up}    View        {down}    Guide"),
 +		PadKeys.hint("{map}    Map        {lb}    Lost & Found        Hold {lb}    Fly")
  	] if pad else [
- 		"W    Gas        S    Brake & reverse        A / D    Steer        Space    Drift",
+ 		"W    Gas     S    Brake & reverse     A / D    Steer     Space    Hop / drift",
  		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
 @@ -365,10 +373,10 @@
  		"M    Map        L    Lost & Found        N    Light        F    Weather"
@@ -814,7 +804,7 @@
  	var line:="On foot"
  	if v.has_kart:
  		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
-@@ -627,22 +638,23 @@
+@@ -627,25 +638,26 @@
  		# A visitor reading the card often parks at the counter. Give a
  		# useful exit cue without calling this successful arrival a crash.
  		if v.rover.blocked_for>.04 and v.has_kart and dispatch.f.elapsed>1.2:
@@ -824,16 +814,20 @@
  	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
  		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
  	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
- 		draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
+ 		if v.rover.hop_over and not v.rover.air.active:
+-			var jump_key:="R" if pad else "Space"
++			var jump_key:="Hop" if _touching() else PadKeys.hint("{rb}") if pad else "Space"
+ 			draw_string_hint("Keep driving and tap %s to hop over"%jump_key,Vector2(640,107),408.)
+ 		else:draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
  	elif near>=0:
 -		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,("View → A" if v.has_kart else "↑") if pad else "Enter"],Vector2(640,107),436.)
 +		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,PadKeys.hint("{map} → {a}" if v.has_kart else "{up}") if pad else "Enter"],Vector2(640,107),436.)
  	elif v.clock<9. and v.rover.distance<27.:
  		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
- 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
--		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
-+		if _touching():help_line="Hold Go to move    /    Use the arrows to steer    /    Drag to look"
-+		elif pad:help_line=PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {boost}   Boost     {rb}   Drift") if v.has_kart else PadKeys.hint("{ls}   Walk     {y}   Run     {rs}   Look     {l3}   Drive")
+ 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Space   Hop / drift     Drag to look"
+-		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Hop / drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
++		if _touching():help_line="Hold Go to drive    /    Tap Hop to jump    /    Hold Hop to drift"
++		elif pad:help_line=PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {boost}   Boost     {rb}   Hop / drift") if v.has_kart else PadKeys.hint("{ls}   Walk     {y}   Run     {rs}   Look     {l3}   Drive")
  		draw_string_hint(help_line,Vector2(640,107),645.)
  
  func _map()->void:
@@ -885,11 +879,11 @@
  		"Right-click a name or open ground to travel. Click the loop to join.",
  		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
  		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
- 		"Shift   Boost       Space   Drift       N   Night       F   Weather       O   Photo"
+ 		"Shift   Boost       Space   Hop / drift       N   Night       F   Weather       O   Photo"
  	])
 -	if pad:instructions=PackedStringArray([
 -		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
--		"A   Gas     B   Brake / reverse     R   Drift     ZL / ZR / Y   Boost",
+-		"A   Gas     B   Brake / reverse     R   Hop / drift     ZL / ZR / Y   Boost",
 -		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
 -		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
 +	if _touching():instructions=PackedStringArray([
@@ -900,7 +894,7 @@
 +	])
 +	elif pad:instructions=PackedStringArray([
 +		PadKeys.hint("{ls}   Move cursor     {a}   Place pin or visit     {travel}   Travel     {up} {down}   Zoom"),
-+		PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {rb}   Drift     {boost}   Boost"),
++		PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {rb}   Hop / drift     {boost}   Boost"),
 +		PadKeys.hint("{ls}   Steer      {rs}   Look      {r3}   Center      {x}   Look back      {up}   View"),
 +		PadKeys.hint("{l3}   Walk or drive      {lb}   Radio      Hold {lb}   Fly      {menu}   Pause")
  	])
@@ -965,7 +959,7 @@
  
  func _clear(data:PackedFloat32Array,mask:Image,margin:float)->PackedFloat32Array:
  	var out:=PackedFloat32Array()
-@@ -109,37 +97,24 @@
+@@ -126,36 +114,6 @@
  	var i:=roundi(idx(s))%path.size()
  	return Vector2(gps[i*2+1]*1.e-7,gps[i*2]*1.e-7)
  
@@ -985,15 +979,7 @@
 -		data[Mesh.ARRAY_NORMAL]=tiles[index][2]
 -		data[Mesh.ARRAY_COLOR]=tiles[index][3]
 -		tiles.erase(index)
-+
-+var floor_material:ShaderMaterial
-+# Follow the actual four suspension contacts on trail, shoulder and slope.
-+# Use the same artist space as the kart mesh for all three park scales.
-+func wheel_light(rover:RefCounted,visible:bool)->void:
-+	if not floor_material:return
-+	if not visible or rover.contacts.size()<4:
-+		floor_material.set_shader_parameter("shade_center",Vector4.ZERO)
- 		return
+-		return
 -	var which:PackedInt32Array=tiles[index][0]
 -	var p:PackedFloat32Array=tiles[index][1]
 -	var v:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
@@ -1006,18 +992,10 @@
 -		if code=="JOTR":col[i].a=1.
 -		else:col[i].b=1.
 -	tiles.erase(index)
-+	var span:=scale_m/.62
-+	var turn:=Vector2(cos(rover.heading),sin(rover.heading))*span
-+	var pins:=PackedVector2Array()
-+	for hub in rover.contacts:pins.append(Vector2(hub.x,hub.z))
-+	floor_material.set_shader_parameter("shade_center",Vector4(rover.pos.x,rover.pos.y,turn.x,turn.y))
-+	floor_material.set_shader_parameter("shade_hubs",pins)
- 
+-
  func paint(mat:ShaderMaterial)->void:
-+	floor_material=mat
+ 	floor_material=mat
  	ground.field.paint(mat)
- 	mat.set_shader_parameter("trail_distance",image)
- 	mat.set_shader_parameter("trail_width",width)
 --- a/explore/underfoot.gd
 +++ b/explore/underfoot.gd
 @@ -136,6 +136,7 @@
@@ -1043,14 +1021,7 @@
  		entry.multimesh=mm
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -936,13 +936,14 @@
- 	_environment()
- 
- func _environment()->void:
-+	trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
- 	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
- 	if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
- 		# Let the opposite ridge show through on the open floodplain.
+@@ -984,7 +984,7 @@
  		# Preserve the Hoh canopy conditions at every guided stop.
  		var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
  		var env:=camera.environment
@@ -1059,31 +1030,6 @@
  		env.fog_light_color=Color("bad7d7").lerp(Color("96b8d0"),vista)
  		if env.volumetric_fog_enabled:env.volumetric_fog_density=lerpf(.0052,.0018,vista)
  	var cover:=obstructions[0]
---- a/explore/walk.gdshaderinc
-+++ b/explore/walk.gdshaderinc
-@@ -60,3 +60,22 @@
- 	earth=mix(earth,lay,coverage);
- 	return mix(earth,stone,strength*(footway==3?.97:footway==1?.90:.78));
- }
-+
-+
-+// Contact occlusion is independent of sun angle and sky conditions.
-+uniform vec4 shade_center=vec4(0.);
-+uniform vec2 shade_hubs[4];
-+float wheel_occlusion(vec2 xz){
-+ vec2 delta=xz-shade_center.xy;
-+ vec2 across=shade_center.zw;
-+ if(dot(across,across)<.001 || dot(delta,delta)>2.1) return 1.;
-+ mat2 frame=mat2(vec2(across.x,-across.y),vec2(across.y,across.x));
-+ vec2 v=(frame*delta)/vec2(.64,.98);
-+ float light=1.-.51*exp(-dot(v,v)*1.68);
-+ for(int k=0;k<4;k++){
-+  vec2 q=frame*(xz-shade_hubs[k])/vec2(.181,.216);
-+  float d=dot(q,q);
-+  light*=1.-.62*exp(-d*2.1)-.21*exp(-d*.37);
-+ }
-+ return light;
-+}
 --- a/explore/yose.gd
 +++ b/explore/yose.gd
 @@ -44,14 +44,10 @@
@@ -1508,18 +1454,6 @@
 -		index_cache[key]=ids
 -	return index_cache[key]
 +	preload("res://stream_tiles.gd").build(self,mat,"res://mesh.dat",trail)
---- a/terrain.gdshader
-+++ b/terrain.gdshader
-@@ -153,6 +153,9 @@
- 	EMISSION=ALBEDO*basin_fill(skyfield,carved);
- 	SPECULAR=.13;
- 	ROUGHNESS=.924+.065*grit;
-+	float wheel_ao=wheel_occlusion(site_m.xz);
-+	ALBEDO*=wheel_ao;
-+	EMISSION*=wheel_ao;
- 
- ALBEDO=pb_display(ALBEDO);
- EMISSION=pb_display(EMISSION);
 --- a/explore/dispatch.gd
 +++ b/explore/dispatch.gd
 @@ -1,4 +1,5 @@

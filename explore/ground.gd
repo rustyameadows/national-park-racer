@@ -12,6 +12,12 @@ var bounds:Rect2
 var tiles:={}
 var solids:={}
 var num_solids:=0
+# A cap denotes a fitted rock or log. Other footprints (trees, posts, walls)
+# stay solid even when they stand on the same patch as a rock.
+var caps:Dictionary={}
+# An independent tire-only layer. Low chips never obstruct feet, prevent
+# a map landing, stop the orbit arm or invalidate a Lost & Found approach.
+var chips:Dictionary={}
 # The visit has one solid return building in terrain metres. Store the
 # transform and simple volumes only, never a reference to the scene.
 var shelter_from_world:=Transform3D.IDENTITY
@@ -182,7 +188,7 @@ func edge(p:Vector2,r:float)->Vector2:
 
 # Small indexed footprints are shared by walking, kart contacts, the map
 # and the orbit camera. A twig or a blade of grass is never a solid wall.
-func block(p:Vector2,radius:float,top:float)->void:
+func block(p:Vector2,radius:float,top:float,stone:=false,pebble:=false)->void:
 	if radius<.055 or not bounds.grow(10.).has_point(p):return
 	var key:=Vector2i((p/CELL).floor())
 	if paths.has(key):
@@ -192,31 +198,62 @@ func block(p:Vector2,radius:float,top:float)->void:
 		radius=minf(radius,d-.74)
 		if radius<.055:return
 	var val:=Vector4(p.x,p.y,radius,top)
+	if stone and not pebble:caps[val]=true
+	var index:=chips if pebble else solids
 	var a:=Vector2i(((p-Vector2.ONE*(radius+1.))/CELL).floor())
 	var b:=Vector2i(((p+Vector2.ONE*(radius+1.))/CELL).floor())
 	for x in range(a.x,b.x+1):
 		for y in range(a.y,b.y+1):
 			var pos:=Vector2i(x,y)
-			if not solids.has(pos):solids[pos]=[]
-			solids[pos].append(val)
-	num_solids+=1
+			if not index.has(pos):index[pos]=[]
+			index[pos].append(val)
+	if not pebble:num_solids+=1
 
 func beam(a:Vector3,b:Vector3,r:float)->void:
 	var n:=maxi(1,ceili(a.distance_to(b)/maxf(r,.21)))
 	for j in n+1:
 		var v:=a.lerp(b,float(j)/n)/scale_m
-		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m)
+		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m,true)
 
-func contact(p:Vector2,r:float,base:float)->Vector2:
+func contact(p:Vector2,r:float,base:float,chip:=.0)->Vector2:
 	var bunch:Array=solids.get(Vector2i((p/CELL).floor()),[])
 	var out:=p
 	for q:Vector4 in bunch:
-		if base>q.w:continue
+		if base>q.w or (chip>.0 and base+chip>q.w and caps.has(q)):continue
 		var d:=out-Vector2(q.x,q.y)
 		var rr:=r+q.z
 		if d.length_squared()<rr*rr:
 			out=Vector2(q.x,q.y)+(d.normalized() if d.length_squared()>1.e-8 else Vector2.RIGHT)*rr
 	return out
+
+# A kart that cleared a rock can land on it. The centre stays supported
+# until its wheelbase clears the rim. Use the very same peak, radius and
+# clipped footprint that the lateral collision query uses. Never step up
+# onto a trunk or a building. Small chips round over under the tires.
+func tire_floor(p:Vector2,terrain:float,ceiling:float)->float:
+	var h:=terrain
+	var cell:=Vector2i((p/CELL).floor())
+	for stone:Vector4 in chips.get(cell,[]):
+		var d:=p.distance_to(Vector2(stone.x,stone.y))
+		if d>stone.z+.28:continue
+		var rise:=minf(.17,stone.w-terrain)*(1.-smoothstep(stone.z*.28,stone.z+.28,d))
+		h=maxf(h,terrain+rise)
+	var bunch:Array=solids.get(cell,[])
+	for q:Vector4 in bunch:
+		if q.w<=h or q.w>ceiling:continue
+		var d2:=p.distance_squared_to(Vector2(q.x,q.y))
+		var reach:=q.z+.374
+		if d2>=reach*reach:continue
+		# If the kart cleared a railing or post, never let it fall into
+		# the column on descent. Only stones and logs get a beveled edge.
+		if not caps.has(q):
+			h=q.w
+			continue
+		var rim:=smoothstep(.0,1.,maxf(.0,(sqrt(d2)-q.z*.53)/(reach-q.z*.53)))
+		var depth:=q.w-terrain
+		var bevel:=minf(depth,.122)
+		h=maxf(h,q.w-bevel*rim)
+	return h
 
 func safe(p:Vector2,r:=.4)->bool:
 	if gap(p)<r or field.deep(p):return false
@@ -332,10 +369,10 @@ func fit_granite(b:PackedFloat32Array,route:RefCounted)->int:
 			# Keep loose talus scattered for the racing layout out of
 			# the mapped trail approaches. Smaller gravel can stay.
 			if top>y+.13 and field.material(p,1)>0:continue
-			if top>y+.21:
+			if top>y+.073:
 				var across:=Vector3(b[i],b[i+1],b[i+2]).length()/m
 				var depth:=Vector3(b[i+8],b[i+9],b[i+10]).length()/m
-				block(p,sqrt(across*depth)*.84,top)
+				block(p,sqrt(across*depth)*.84,top,true,top<=y+.21)
 		if cursor<i:
 			for j in 16:b[cursor+j]=b[i+j]
 		cursor+=16

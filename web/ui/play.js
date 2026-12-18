@@ -214,7 +214,7 @@ function touchView(state,force=false){
  const steering=[['A',icon('left')],['D',icon('right')]];
  if(state==='drive'||state==='race')steering.push(['X','Rear','aux']);
  $('steer').innerHTML=state==='finish'?'':steering.map(item).join('');
- const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?[['Shift','Boost','aux'],['E','Item','aux'],['Space','Drift','aux']]:state==='drive'?[['Shift','Boost','aux'],['Space','Drift','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
+ const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?[['Shift','Boost','aux'],['E','Item','aux'],['Space','Drift','aux']]:state==='drive'?[['Shift','Boost','aux'],['Space','Hop','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
  $('pedals').innerHTML=pedals.map(item).join('');
 }
 $('touchbar').addEventListener('pointerdown',e=>{

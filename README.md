@@ -82,6 +82,14 @@ Use **Start at** to cycle locations with the chevrons, [ and ] or LB and RB. Fre
 
 The default is Free drive. Try steering away from the red line at Hidden Valley. Stop and drag the camera all the way around the kart, switch to the driver’s seat to look above the cliffs, then step out and walk. The miniature kart and walker move across the surveyed terrain independently of the guide. There’s no timer, race traffic or required pickup order.
 
+### Hops and drops in Free drive
+
+Keep the gas down and tap **R** on a Nintendo controller, **RB** on Xbox, **R1** on PlayStation or **Space** on the keyboard. It works even when your front wheels are stopped against a small rock. Hold the same button while steering to drift after landing. Boost before takeoff for a longer jump.
+
+Try a ridge at Hidden Valley. A slow approach lets you roll down the slope. More speed carries you out over the edge. You can steer a little in the air and use the right stick to look around. The chase camera shows the landing when you leave it centered.
+
+Loose stones jostle the tires. Time your jump to clear larger ones. Tall rock faces stay solid, and a steep climb can send you sliding back. If you're wedged under power, reach deep water or fly beyond the survey, the kart returns to recent firm ground. You keep your Lost & Found bag. Land before stepping out or starting the free camera.
+
 ### Lost & Found
 
 Explore Joshua Tree, Olympic or Yosemite on foot or by kart. Pick up any glowing belongings you pass. Keep roaming with as many as you like, then cross the gold ring below the ranger’s red pennant to return your whole bag. New items turn up in different places as you travel. There’s no timer or last round.
@@ -108,7 +116,7 @@ The game remembers your bag, patch collection, shelf, best delivery and radio se
 | Track / start nearby | Enter / I | A / X |
 | Toggle radio calls in the journal | K | Y |
 | Return to the nearest safe part of the loop | T | D-pad left on field map |
-| Return to the previous spot after a jump | U | L3 on field map |
+| Return to the previous spot after map travel | U | L3 on field map |
 | Visit a lookout | 1–5 or Q / E on map then Enter | On map, LB / RB then A |
 | Take over from the guide | Move or press Enter at a view | Move or press A |
 | Light / weather | N / F | Pause menu |
@@ -205,6 +213,8 @@ The [race playtest](tests/Racing.md) runs all twelve karts at 60 physics steps p
 The source includes game assets, scripts, map data, a Linux export preset and technical notes. Keep the `*.dat` export filter. For the park guides and federal imagery credits see references.md. Terrain preparation is documented in geography/README.md, geography/tour/README.md and bryce/README.md. Texture-prompts.md records the painted sky and cork sources. The soundtrack and driving effects are synthesized in score.py. The engine and typeface notices are Godot-Notices.txt and Lato-licence.txt.
 
 Run `godot --headless --script res://tests/lost_found.gd` after importing to check the ranger windows, reachable approaches, pickups, journal, saved progress, map controls and replay in all three parks. The test uses its own journal files. The three short sound cues can be rebuilt with `python3 geography/explore/radio.py` and NumPy.
+
+Run `godot --headless --script res://tests/explore_air.gd` to check takeoff, rock clearance, slope handling, landing effects and shoreline recovery in the three Explore parks. Add `-- soak` for 600 repeatable off-road drives. These checks never need the GPU.
 
 Run `godot --headless --script res://tests/controls.gd` after import for stick isolation, braking, reversing and remapping. Run `godot --headless --script res://tests/free_roam.gd` for the three parks, including travel, camera control, hops and surface contact.
 

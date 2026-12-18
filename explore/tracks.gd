@@ -15,6 +15,10 @@ var weather_cell:=Vector2i(-9999,-9999)
 var weather_kind:=-1
 var squares:={}
 var splash:=false
+var _touch:=-10.
+var _soak:=-10.
+var _arrival:=-10.
+var _pressure:=.0
 
 func _init(stage:Node3D,player:Rover)->void:
 	host=stage
@@ -41,6 +45,8 @@ func clear()->void:
 	kicks=Vector2.ZERO
 	grit=Vector2.ZERO
 	splash=false
+	_arrival=-10.
+	_pressure=.0
 
 func _beam(eye:Camera3D)->void:
 	host.head.light_energy=.0
@@ -134,9 +140,32 @@ func _kick(index:int,p:Vector3,t:float,loose:float)->void:
 		var v:=Vector3(x*rng.randf_range(.27,1.51),(.78+force*2.8)*rng.randf_range(.33,1.22),rng.randf_range(.17,2.72))
 		stones.launch(t,p,r.stance,v,rng.randf_range(.007,.018)*(.75+force*.52),1.,0.,rng.randf())
 
+func _contact_burst(t:float,loose:float)->void:
+	# Split a single touchdown across all four tires. Keep the dirt low
+	# beneath the kart and throw loose grit outwards, clear of the driver.
+	var force:=r.air.force
+	if r.last_splash>_soak:
+		_soak=r.last_splash
+		force=1.
+	_touch=r.air.last_landing
+	_arrival=t
+	_pressure=force
+	if r.surface==4 or r.returns.waiting>.0 or host.ruts.wet or host.ruts.blizzard:return
+	if loose<=.0 or force<.16:return
+	var gain:=loose*(1. if host.code=="JOTR" else .72)
+	for j in 4:
+		var p:=r.contacts[j]*r.ground.scale_m
+		var x:=-1. if j%2==0 else 1.
+		for k in ceili(2.+force*6.):
+			var v:=Vector3(x*rng.randf_range(.6,2.65),rng.randf_range(.78,2.7),rng.randf_range(-.9,1.98))
+			v*=.56+.74*force
+			if k%2==0:
+				host.dust.powder.launch(t,p,r.stance,v,.46+.54*force,(.14+.20*force)*gain,float(k>3),rng.randf())
+			host.dust.stones.launch(t,p,r.stance,v*1.42,rng.randf_range(.008,.023),1.,.0,rng.randf())
+
 func _record(t:float,a:Vector3,b:Vector3,loose:float)->void:
 	var tracks:Node3D=host.ruts
-	var shallow:=r.surface==4
+	var shallow:=r.surface==4 or r.last_splash>r.time-.43
 	if shallow:tracks.spray_until=t+.42
 	if not shallow and not tracks.wet and not tracks.blizzard:
 		if absf(r.speed)>.45:
@@ -145,10 +174,12 @@ func _record(t:float,a:Vector3,b:Vector3,loose:float)->void:
 	if not tracks.wet and not tracks.blizzard and tracks.spray_until<t:return
 	tracks.latest=(tracks.latest+1)%tracks.HISTORY
 	var id:int=tracks.latest*12
-	var pump:=.55+.4*r.skid+.25*r.brake
-	var active:bool=absf(r.speed)>.44 and (shallow or tracks.wet or tracks.blizzard)
-	var axis:=r.stance.z*signf(r.speed)
-	tracks.axle[id]=Vector4(axis.x,axis.y,axis.z,absf(r.speed)*r.ground.scale_m if active else 0.)
+	var impact:=_pressure*(1.-smoothstep(.025,.145,t-_arrival))
+	var pump:=.55+.4*r.skid+.25*r.brake+impact*1.16
+	var active:bool=(shallow or tracks.wet or tracks.blizzard) and not r.air.active
+	var axis:=r.stance.z*(-1. if r.speed<-.1 else 1.)
+	var pressure:=maxf(impact*18.,absf(r.speed)*r.ground.scale_m)
+	tracks.axle[id]=Vector4(axis.x,axis.y,axis.z,pressure if active else 0.)
 	tracks.left[id]=Vector4(a.x,a.y,a.z,pump)
 	tracks.right[id]=Vector4(b.x,b.y,b.z,pump)
 
@@ -175,20 +206,28 @@ func present(t:float,active:bool,eye:Camera3D)->void:
 		return
 	_beam(eye)
 	if not r.kart:return
-	if r.hop_height>.01:
+	if r.air.active or (r.returns.waiting>.0 and r.returns.reason!="Water"):
 		# Already airborne debris keeps moving. Neither rear tire can
 		# emit particles or bridge the gap with a stripe until touchdown.
 		host.ruts.last[0]=Vector3.INF
 		host.ruts.last[1]=Vector3.INF
-		earlier=-1.
-		elapsed=.0
+		# Age the spray history with empty contacts while aloft. Otherwise
+		# the last wet tire patch continues to spray for the whole flight.
+		if earlier>=.0:
+			elapsed+=clampf(t-earlier,.0,.125)
+			while elapsed>=STEP-1.e-8:
+				elapsed-=STEP
+				host.ruts.latest=(host.ruts.latest+1)%host.ruts.HISTORY
+				host.ruts.axle[host.ruts.latest*12]=Vector4.ZERO
+		earlier=t
+		last.fill(Vector3.INF)
 		host.ruts.pose(t)
 		host.dust.pose(t,host.field,eye)
 		_spray(t)
 		return
 	var a:=r.contacts[0]*r.ground.scale_m
 	var b:=r.contacts[1]*r.ground.scale_m
-	if earlier<0.:
+	if earlier<0. or not last[0].is_finite():
 		last[0]=a
 		last[1]=b
 		earlier=t
@@ -198,6 +237,8 @@ func present(t:float,active:bool,eye:Camera3D)->void:
 	if r.surface==0:loose=1. if host.code=="JOTR" else .67
 	elif r.surface==6:loose=.66
 	elif r.surface==1 and host.code!="YOSE":loose=.81
+	if r.air.last_landing>_touch or r.last_splash>_soak:
+		_contact_burst(t,loose)
 	elapsed+=dt
 	while elapsed>=STEP-1.e-8:
 		elapsed-=STEP

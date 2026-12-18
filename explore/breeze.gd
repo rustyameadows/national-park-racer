@@ -27,6 +27,16 @@ var _knock:AudioStreamPlayer
 var _burst:AudioStreamPlayer
 var _boosting:=false
 var _last_hit:=-10.
+var _lift:AudioStreamPlayer
+var _thud:AudioStreamPlayer
+var _scatter:AudioStreamPlayer
+var _last_up:=-10.
+var _last_down:=-10.
+var _last_stone:=-10.
+var _last_splash:=-10.
+const GRIT=preload("res://sounds/gravel.wav")
+const WASH=preload("res://sounds/splash.wav")
+const SNOW=preload("res://sounds/powder.wav")
 var _level:=PackedFloat32Array()
 var _rpm:=.53
 
@@ -62,6 +72,42 @@ func build(host:Node3D)->void:
 	_knock=_player(preload("res://sounds/bump.wav"))
 	_burst=_player(preload("res://sounds/boost.wav"))
 	_burst.volume_db=-16.
+	_lift=_player(preload("res://sounds/hop.wav"))
+	_thud=_player(preload("res://sounds/land.wav"))
+	_scatter=_player(GRIT)
+
+func _touchdown(r:Rover,rough:bool,wet:bool)->void:
+	# Trigger on simulation timestamps. Several render ticks can see the
+	# same contact and a spring rebound should only make one sound.
+	if r.air.last_push>_last_up:
+		_last_up=r.air.last_push
+		_lift.volume_db=-10.
+		_lift.pitch_scale=_rng.randf_range(.97,1.14)
+		_lift.play()
+	var material:AudioStream
+	var weight:=.0
+	if r.air.last_landing>_last_down:
+		_last_down=r.air.last_landing
+		weight=r.air.force
+		_thud.volume_db=linear_to_db(.085+.44*weight)
+		_thud.pitch_scale=1.19-.34*weight
+		_thud.play()
+		if wet:material=WASH
+		elif _host.forecast._powder:material=SNOW
+		elif rough:material=GRIT
+	elif r.jolt>.1 and not r.air.active and r.time-_last_stone>.32:
+		_last_stone=r.time
+		weight=.36*r.jolt
+		material=GRIT
+	if r.last_splash>_last_splash:
+		_last_splash=r.last_splash
+		weight=1.
+		material=WASH
+	if material and weight>.015:
+		_scatter.stream=material
+		_scatter.volume_db=linear_to_db(.057+.39*weight)
+		_scatter.pitch_scale=_rng.randf_range(.88,1.13)
+		_scatter.play()
 
 
 func _drive(dt:float,r:Rover)->void:
@@ -89,7 +135,9 @@ func _drive(dt:float,r:Rover)->void:
 		elif rough:sand=.072+.059*rate+.03*r.skid
 		else:road=.049+.063*rate
 		slip=(r.skid+.23*r.brake)*rate*.071
-		if r.hop_height>.01:
+		_touchdown(r,rough,wet)
+		if r.air.active or r.returns.waiting>.0:
+			pitch+=.135*smoothstep(.01,.24,r.air.age)
 			road=.0
 			sand=.0
 			splash=.0
@@ -122,6 +170,8 @@ func update(delta:float,pace:float,wood:bool,r:Rover=null)->void:
 		"Sun shower":air.z=.171
 		"Sand gusts":air*=Vector3(1.6,1.8,1.)
 		"Snow":air*=Vector3(.85,.48,1.)
+	if r and r.kart and r.air.active:
+		air.x+=.094*smoothstep(.09,.53,r.air.age)+.09*smoothstep(3.,12.,-r.air.vy)
 	if _host.night:air*=Vector3(.81,.7,.92)
 	_mix=_mix.lerp(air,1.-exp(-dt*2.6))
 	for i in 3:_beds[i].volume_db=linear_to_db(maxf(_mix[i],.0001))
@@ -149,4 +199,5 @@ func stop()->void:
 	for player in _beds:player.stop()
 	for player in _feet:player.stop()
 	for layer in _tires:layer.stop()
-	if _knock:_knock.stop()
+	for voice in [_knock,_burst,_lift,_thud,_scatter]:
+		if voice:voice.stop()

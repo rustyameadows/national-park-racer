@@ -105,6 +105,23 @@ func face(s:float,span:=1.4)->Vector3:
 	if a.length_squared()<.001:a=Vector3.FORWARD
 	return a.normalized()
 
+# The same physical wheel contacts feed the desktop and browser ground.
+var floor_material:ShaderMaterial
+var _pins:=PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+func wheel_light(rover:RefCounted,visible:bool)->void:
+	if not floor_material:return
+	if not visible or rover.contacts.size()<4:
+		floor_material.set_shader_parameter("shade_center",Vector4.ZERO)
+		return
+	var turn:=Vector2(cos(rover.heading),sin(rover.heading))*(scale_m/.62)
+	for i in 4:
+		var hub:Vector3=rover.contacts[i]
+		_pins[i]=Vector2(hub.x,hub.z)
+	var height:=maxf(.0,rover.floor_y-ground.height(rover.pos))
+	floor_material.set_shader_parameter("shade_center",Vector4(rover.pos.x,rover.pos.y,turn.x,turn.y))
+	floor_material.set_shader_parameter("shade_hubs",_pins)
+	floor_material.set_shader_parameter("tire_height",height)
+
 func coords(s:float)->Vector2:
 	var i:=roundi(idx(s))%path.size()
 	return Vector2(gps[i*2+1]*1.e-7,gps[i*2]*1.e-7)
@@ -140,6 +157,7 @@ func restore(data:Array,index:int)->void:
 	tiles.erase(index)
 
 func paint(mat:ShaderMaterial)->void:
+	floor_material=mat
 	ground.field.paint(mat)
 	mat.set_shader_parameter("trail_distance",image)
 	mat.set_shader_parameter("trail_width",width)
