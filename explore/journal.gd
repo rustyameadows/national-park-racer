@@ -354,14 +354,14 @@ func _pause_panel()->void:
 	words(v.park.park.to_upper(),358,205,17,GOLD)
 	words("Explore paused",356,252,39,CREAM,true)
 	var help:=[
-		"A / RT    Gas        B / LT    Brake & reverse        RB    Drift",
+		"A    Gas      B    Brake & reverse      R    Drift      ZL / ZR / Y    Boost",
 		"Left stick    Steer        Right stick    Look        R3    Center",
-		"X    Look back        Y    Faster        ↑    View        ↓    Guide",
+		"X    Look back        ↑    View        ↓    Guide",
 		"View    Map        LB    Lost & Found        Hold LB    Fly"
 	] if pad else [
 		"W    Gas        S    Brake & reverse        A / D    Steer        Space    Drift",
 		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
-		"V    Walk or drive        Shift    Faster        G    Guide        Tab    Fly",
+		"V    Walk or drive        Shift    Boost        G    Guide        Tab    Fly",
 		"M    Map        L    Lost & Found        N    Light        F    Weather"
 	]
 	for i in help.size():words(help[i],358,301+i*29,18,CREAM,false,0,550.)
@@ -604,7 +604,10 @@ func _free(pad:bool)->void:
 	var surface:String=["Terrain","Trail","Wood","Paved","Shallows","Road","Gravel"][v.rover.surface]
 	box(Rect2(1058,594,197,41),NIGHT,12)
 	words(line,1074,622,20,GOLD,true,0,83.)
-	words(surface,1241,621,16,CREAM,false,2,80.)
+	if v.has_kart and v.rover.boosting:
+		box(Rect2(1163,601,82,27),GOLD,7)
+		words("BOOST",1204,621,16,INK,true,1)
+	else:words(surface,1241,621,16,CREAM,false,2,80.)
 	var near:int=v.nearest()
 	var dir:Vector2
 	if v.pin.is_finite():
@@ -635,7 +638,7 @@ func _free(pad:bool)->void:
 	elif v.clock<9. and v.rover.distance<27.:
 		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
-		if pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
+		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 		draw_string_hint(help_line,Vector2(640,107),645.)
 
 func _map()->void:
@@ -707,11 +710,11 @@ func _map()->void:
 		"Right-click a name or open ground to travel. Click the loop to join.",
 		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
 		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
-		"Shift   Faster       Space   Drift       N   Night       F   Weather       O   Photo"
+		"Shift   Boost       Space   Drift       N   Night       F   Weather       O   Photo"
 	])
 	if pad:instructions=PackedStringArray([
 		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
-		"A / RT   Gas      B / LT   Brake & reverse      RB   Drift      Y   Faster",
+		"A   Gas     B   Brake / reverse     R   Drift     ZL / ZR / Y   Boost",
 		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
 		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
 	])

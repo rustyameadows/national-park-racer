@@ -43,7 +43,10 @@
  function check(){
   const pads=window.parkGamepads().filter(Boolean);
   const pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.16))||pads[0];
-  const status=pad?((pad.swap?'A on right':'A at bottom')+(pad.hub?' · Linux hub · Camera on 3 + 4':' · Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · Use A and B for pedals'))):'Press a button on your controller to connect.';
+  const buttons=pad?.hub?(pad.swap?'Swapped button labels':'Hub button labels'):pad?.swap?'A on right':'A at bottom';
+  const layout=pad?.hub?(pad.localHub?'ZL + ZR via local Hub':'Linux hub')+' · Camera on 3 + 4'
+   :pad?'Right stick '+pad.layout.split('').join(' + ')+(pad.standard?'':' · A / B for pedals'):'';
+  const status=pad?buttons+' · '+layout:'Press a button on your controller to connect.';
   // The hub has a verified layout. Don't present its triggers as an
   // alternate camera stick, even with a saved guess from an older build.
   const axes=$('Axes');

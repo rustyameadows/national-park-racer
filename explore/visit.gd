@@ -594,6 +594,8 @@ func _act(key:Key)->void:
 			host._time_of_day()
 			if survey:survey.read_light(camera.environment)
 			mark("Simulated weather   /   "+preload("res://forecast.gd").mode(host.code,host.weather))
+		KEY_SHIFT:
+			if roaming:controls.queue(Controls.FAST)
 		KEY_V:toggle_vehicle()
 		KEY_Z:
 			if roaming and has_kart:
@@ -621,6 +623,7 @@ func _act(key:Key)->void:
 	if not returning and not roaming and key!=KEY_R:view(.0)
 
 func release_controls()->void:
+	if rover:rover.cancel_boost()
 	controls.release()
 	dragging=false
 	ui.panning=false
@@ -698,6 +701,7 @@ func _pad_action(button:int,pressed:bool)->void:
 		JOY_BUTTON_DPAD_DOWN:_act(KEY_G)
 		JOY_BUTTON_LEFT_SHOULDER:flight_press=.001
 		JOY_BUTTON_RIGHT_SHOULDER:controls.queue(Controls.SLIDE)
+		JOY_BUTTON_Y:controls.queue(Controls.FAST)
 
 func _input(e:InputEvent)->void:
 	if returning or postcard:return
@@ -790,7 +794,9 @@ func _process(delta:float)->void:
 	var walking:=survey!=null or not has_kart
 	var move:=controls.travel.y if walking else controls.drive
 	var side:=controls.travel.x if walking else controls.steer
-	var fast:=controls.boost or (controls.rt>.26 if walking else controls.rt>.86)
+	var tapped:=controls.take(Controls.FAST)
+	var fast:=controls.boost
+	if roaming and not walking:fast=rover.update_boost(dt,move,tapped,fast)
 	var brake:=controls.take(Controls.SLIDE) or controls.drift
 	if not walking:
 		var reverse:=controls.reversing(dt,rover.speed)

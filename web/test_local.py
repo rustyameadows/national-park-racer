@@ -1,0 +1,83 @@
+"""Local launcher tests. No physical controller is opened."""
+import http.client
+import os
+import struct
+import sys
+import tempfile
+import threading
+import unittest
+from functools import partial
+from pathlib import Path
+from unittest.mock import patch
+
+import play_local as preview
+
+
+def server(game):
+    return preview.ThreadingHTTPServer((preview.HOST, 0), partial(preview.Preview, directory=str(game)))
+
+
+def fixture(game):
+    """Reproduce the two ABS_Z/ABS_RZ endpoints on stdin, outside the page."""
+    state = 0
+
+    def sample(fd, code, data):
+        bit = {0x80184542: 1, 0x80184545: 2}[code]
+        return struct.pack("iiiiii", 255 if state & bit else 0, 0, 255, 0, 0, 0)
+
+    with server(game) as s, patch.object(preview, "open_hub", lambda: os.open(os.devnull, os.O_RDONLY)), \
+            patch("fcntl.ioctl", sample):
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        print(f"http://{preview.HOST}:{s.server_port}/", flush=True)
+        for line in sys.stdin:
+            state = int(line)
+            assert state in (0, 1, 2, 3)
+        s.shutdown()
+
+
+class TestLocal(unittest.TestCase):
+    def test_preview(self):
+        with tempfile.TemporaryDirectory() as directory, server(directory) as s, \
+                patch.object(preview, "open_hub", return_value=None) as hub:
+            (Path(directory) / "index.html").write_text("<head></head>")
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+            url = f"http://{preview.HOST}:{s.server_port}"
+
+            def get(path, headers, status, method="GET"):
+                conn = http.client.HTTPConnection(preview.HOST, s.server_port, timeout=3)
+                try:
+                    conn.request(method, path, headers=headers)
+                    response = conn.getresponse()
+                    self.assertEqual(response.status, status)
+                    self.assertEqual(response.getheader("Cross-Origin-Resource-Policy"), "same-origin")
+                    if path == preview.STREAM:
+                        self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                    return response.read()
+                finally:
+                    conn.close()
+
+            for path in ("/?park=joshua-tree", "/index.html"):
+                self.assertIn(b"parkbound-local-hub", get(path, {}, 200))
+            headers = {"Accept": "text/event-stream", "Sec-Fetch-Site": "same-origin", "Origin": url}
+            get(preview.STREAM, {}, 403)
+            for extra in ({"Origin": "https://example.org"}, {"Host": "localhost:80"},
+                          {"Sec-Fetch-Site": "cross-site"}, {"Sec-Fetch-Site": "same-site"},
+                          {"Accept": "text/html"}):
+                get(preview.STREAM, headers | extra, 403)
+            get(preview.STREAM, headers, 403, method="HEAD")
+            hub.assert_not_called()
+            get(preview.STREAM, headers, 204)
+            hub.assert_called_once()
+            s.shutdown()
+
+    def test_axis_format(self):
+        with patch("fcntl.ioctl", return_value=struct.pack("iiiiii", 0, -32768, 32767, 0, 0, 0)):
+            with self.assertRaises(OSError):
+                preview.triggers(-1)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--fixture":
+        fixture(Path(sys.argv[2]).resolve())
+    else:
+        unittest.main()

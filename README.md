@@ -56,13 +56,13 @@ Steer with the left stick. Move the right stick left or right to orbit the drive
 | Pause or resume | P or Esc | Start / + |
 | Use an item in Race | E | L / LB |
 | Open Lost & Found in Explore | L | L / LB |
-| Spend a Momentum charge in Race | Shift | Either rear trigger, ZL / ZR or LT / RT. Y also works |
-| Analog throttle and brake in Explore | W / S | RT / LT |
-| Go faster in Explore | Shift | Y or full RT |
+| Boost in Race and Explore | Shift | ZL, ZR or Y. Use LT, RT or Y on a standard pad |
 
 **Race.** Keep A held while using the shoulders and triggers. Each new trigger pull spends one charge, even if you still have the other trigger down. Both triggers squeezed together on the same tick spend one. Auto gas can free your right thumb for the camera. You still steer, brake, use items and drift. Press B to slow down and release it to accelerate again.
 
-Both pedals together brake without selecting reverse. In Explore, release the gas while holding the drift button for a quick stop. A full squeeze of RT also selects the faster Explore speed. On a Nintendo pad, use R and L for RB and LB, ZR and ZL for RT and LT. Press either stick straight down for its click. In the browser, **Controls → Test controller** lets you change the face button order and right stick axes when a pad reports a different layout.
+**Explore.** Boost is unlimited. Hold A and tap ZL, ZR or Y for a 1.38-second burst. Hold the boost button with A to keep going. The gold BOOST label by the speedometer shows when it’s active. Release A to coast or press B to cut the burst. Neither trigger can drive a parked kart, brake or reverse. Release the gas while holding the drift button for a quick stop.
+
+Pressing A and B together brakes without selecting reverse. On a Nintendo pad, use R and L for RB and LB, ZR and ZL for RT and LT. Press either stick straight down for its click. In the browser, **Controls → Test controller** lets you change the face button order and right stick axes when a pad reports a different layout.
 
 | Race extras | Keyboard | Controller |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ The game remembers your bag, patch collection, shelf, best delivery and radio se
 | Postcard / show or hide the overlay | O / H | Pause then X for a postcard, X directly in flight or on a guided visit |
 | Return to desk | B on the ground, Backspace from map | B from desktop pause, Leave park in browser pause menu |
 
-**Free camera** lets you scout beyond a blind turn or above the trees. Hold Shift or RT for a faster flight. Aim the center ring at the ground. A gold dot indicates a safe landing at the target or within 4.32 m. The distance displayed is from your parked position. Pin the point and go back to reach it yourself, or choose **Drive here** or **Walk here** to travel. A flight alone never overwrites your return point. Release movement controls after landing to set off again. Press O or tap X during flight for an aerial postcard.
+**Free camera** lets you scout beyond a blind turn or above the trees. Hold Shift or either trigger for a faster flight. Aim the center ring at the ground. A gold dot indicates a safe landing at the target or within 4.32 m. The distance displayed is from your parked position. Pin the point and go back to reach it yourself, or choose **Drive here** or **Walk here** to travel. A flight alone never overwrites your return point. Release movement controls after landing to set off again. Press O or tap X during flight for an aerial postcard.
 
 **Three drives to try.** Start in Joshua Tree and bear right immediately to take the approach out of Hidden Valley. The day-use roads lead to Park Boulevard. In Olympic, cross the timber bridge on the Hall of Mosses approach, or visit Spruce Nature Trail by the river. In Yosemite, follow Sentinel Drive onto the bridge, stop and look east across the Merced. Use the names on the map to start closer to any of these places.
 

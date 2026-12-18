@@ -703,9 +703,9 @@
  	elif v.clock<9. and v.rover.distance<27.:
  		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
  		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Drag to look     R   Recenter     Z   Camera"
--		if pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
+-		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 +		if _touching():help_line="Hold Go to move    /    Use the arrows to steer    /    Drag to look"
-+		elif pad:help_line="A   Gas      B   Brake / reverse      L   Steer      R   Look      X   Look back" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
++		elif pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
  		draw_string_hint(help_line,Vector2(640,107),645.)
  
  func _map()->void:
@@ -729,7 +729,7 @@
  	elif pad:info="Move the cursor to a name or open ground."
 @@ -709,7 +720,13 @@
  		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
- 		"Shift   Faster       Space   Drift       N   Night       F   Weather       O   Photo"
+ 		"Shift   Boost       Space   Drift       N   Night       F   Weather       O   Photo"
  	])
 -	if pad:instructions=PackedStringArray([
 +	if _touching():instructions=PackedStringArray([
@@ -740,7 +740,7 @@
 +	])
 +	elif pad:instructions=PackedStringArray([
  		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
- 		"A / RT   Gas      B / LT   Brake & reverse      RB   Drift      Y   Faster",
+ 		"A   Gas     B   Brake / reverse     R   Drift     ZL / ZR / Y   Boost",
  		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
 --- a/explore/olym.gd
 +++ b/explore/olym.gd

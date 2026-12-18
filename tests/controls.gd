@@ -34,10 +34,10 @@ func stick_matrix()->void:
 	c.mix(Step,Vector2(.12,.98),Vector2(.10,-.1),Vector2(.03,.05),0)
 	check(c.steer==.0 and c.drive==.0 and c.right==Vector2.ZERO,"thumb and trigger noise at rest")
 	check(c.travel.y<-.95,"walking gets forward and back")
-	c.mix(Step,Vector2(.67,1.),Vector2(.58,.1),Vector2(0.,.66),1<<JOY_BUTTON_X)
+	c.mix(Step,Vector2(.67,1.),Vector2(.58,.1),Vector2(0.,.66),GAS|(1<<JOY_BUTTON_X))
 	check(c.rear and c.drive>.56 and c.steer>.5,"rear glance retains throttle and steering")
 	c.reset_look()
-	c.mix(Step,Vector2(.67,1.),Vector2(.58,.1),Vector2(0.,.66),0)
+	c.mix(Step,Vector2(.67,1.),Vector2(.58,.1),Vector2(0.,.66),GAS)
 	check(c.look==Vector2.ZERO and c.drive>.56 and c.steer>.5,"R3 suppresses only active camera input")
 	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
 	c.mix(Step,Vector2.ZERO,Vector2(-.46,-.46),Vector2.ZERO,0)
@@ -62,9 +62,8 @@ func stick_matrix()->void:
 	check(c.take(c.FAST) and c.take(c.ACTION),"release re-arms items")
 	check(Controls.face(0,true)==1 and Controls.face(3,true)==2 and Controls.face(10,true)==10,"Nintendo button labels")
 
-func race_triggers()->void:
+func shared_triggers()->void:
 	var c:=Controls.new()
-	c.racing=true
 	var shoulders:=(1<<JOY_BUTTON_LEFT_SHOULDER)|(1<<JOY_BUTTON_RIGHT_SHOULDER)
 	for squeeze:Vector2 in [Vector2.RIGHT,Vector2.DOWN,Vector2.ONE]:
 		c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
@@ -79,7 +78,7 @@ func race_triggers()->void:
 		c.mix(Step,Vector2.ZERO,Vector2.ZERO,squeeze*.15,0)
 		check(not c.boost and c.drive==.0,"definite release")
 		c.mix(Step,Vector2.ZERO,Vector2.ZERO,squeeze,0)
-		check(c.take(c.FAST) and c.drive==.0 and not c.brake_only,"triggers do not press race pedals")
+		check(c.take(c.FAST) and c.drive==.0 and not c.brake_only,"triggers never operate either pedal")
 	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.RIGHT,0)
 	c.mix(Step,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,GAS)
 	check(c.take(c.FAST) and c.drive==1.,"ZR can fire with ZL held")
@@ -158,7 +157,7 @@ func racing()->void:
 
 func _run()->void:
 	stick_matrix()
-	race_triggers()
+	shared_triggers()
 	racing()
 	print("Controls • ",checks," checks • ",failures," failures")
 	quit(int(failures>0))

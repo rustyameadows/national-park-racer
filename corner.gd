@@ -135,7 +135,6 @@ func _ready()->void:
 	hud.visible=not "clean" in args
 	add_child(music)
 	waiting=not (capturing or "tour" in args or once or get_tree().has_meta("autodrive"))
-	controls.racing=true
 	rear_grid=get_tree().get_meta("rear_grid","rear-grid" in args)
 	auto_gas=get_tree().get_meta("auto_gas","auto-gas" in args)
 	if rear_grid:race.back_row()

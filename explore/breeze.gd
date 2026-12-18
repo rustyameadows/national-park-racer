@@ -24,6 +24,8 @@ const LOOPS:=[
 	preload("res://sounds/snow_run.wav"),preload("res://sounds/drift.wav")]
 var _tires:Array[AudioStreamPlayer]=[]
 var _knock:AudioStreamPlayer
+var _burst:AudioStreamPlayer
+var _boosting:=false
 var _last_hit:=-10.
 var _level:=PackedFloat32Array()
 var _rpm:=.53
@@ -58,6 +60,8 @@ func build(host:Node3D)->void:
 		_level.append(.00001)
 		layer.play()
 	_knock=_player(preload("res://sounds/bump.wav"))
+	_burst=_player(preload("res://sounds/boost.wav"))
+	_burst.volume_db=-16.
 
 
 func _drive(dt:float,r:Rover)->void:
@@ -71,6 +75,9 @@ func _drive(dt:float,r:Rover)->void:
 	var splash:=.0
 	var snow:=.0
 	var slip:=.0
+	var live:bool=r!=null and r.kart and r.boosting
+	if live and not _boosting and not _burst.playing:_burst.play()
+	_boosting=live
 	if r and r.kart:
 		rate=clampf(absf(r.speed)/13.5,.0,1.)
 		power=smoothstep(.0,.93,absf(r.speed))

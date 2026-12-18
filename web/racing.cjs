@@ -12,7 +12,7 @@ const profiles={
  hub:{id:'Game Controller Hub (Vendor: 0000 Product: 0000)',mapping:'',buttons:11,rest:Array(8).fill(0),a:0},
  standard:{a:0}
 };
-async function race(browser,layout){
+async function race(browser,layout,local=null){
  const profile=profiles[layout];
  const ctx=await browser.newContext({viewport:{width:1280,height:720},serviceWorkers:'block'});
  await ctx.addInitScript(simulate,profile);
@@ -44,7 +44,9 @@ async function race(browser,layout){
  const wait=(t)=>page.waitForFunction(t=>window.live?.[0]==='race'&&window.live[2]>=t,t,{timeout:140000});
  const pad=(button,gas=true,rest=false)=>{
   const axes=[],b=gas?{[profile.a]:1}:{};
-  if(layout==='hub'){
+  if(local){
+   local.write(button===6?1:button===7?2:0);
+  }else if(layout==='hub'){
    // Simulate the first full squeeze directly from the ambiguous cold
    // zero, followed by the calibrated Linux released value of -1.
    if(rest)axes[2]=axes[5]=-1;
@@ -53,7 +55,7 @@ async function race(browser,layout){
   return page.evaluate(([a,b])=>window.pad(a,b),[axes,b]);
  };
  try{
-  await page.goto(base+'?park=joshua-tree');
+  await page.goto((local?.url||base)+'?park=joshua-tree');
   await page.locator('#driver').click();await frame('drivers');await page.locator('#dismiss').click();
   await page.locator('#help').click();await frame('controls');await page.locator('#dismiss').click();
   await page.locator('#options').click();
@@ -90,7 +92,8 @@ async function race(browser,layout){
   assert.deepEqual(errors,[]);
  }finally{await ctx.close()}
 }
-(async()=>{
+module.exports={race,profiles};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch(require('./probe.cjs'));
  try{for(const l of (process.argv.length>2?process.argv.slice(2):Object.keys(profiles)))await race(browser,l)}
  finally{await browser.close()}

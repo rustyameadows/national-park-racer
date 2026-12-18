@@ -94,7 +94,6 @@ func profiles()->void:
 
 func pad_grid()->void:
 	var c:=Stick.new()
-	c.racing=true
 	var r:=Race.new(Track.new())
 	r.automatic=false
 	r.back_row()

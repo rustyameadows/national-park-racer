@@ -9,6 +9,8 @@ Select **Joshua Tree** and **Rally**. Open **Trip settings → Starting position
 * Press L to use an item. For a Stone, wait for a name by the badge. The hit cue identifies the driver who actually took the hit. A gust works best just behind a cluster. It also clears tumbleweeds.
 * To try a comeback, wait four seconds at the start. Look for an Aurora in a middle lane. Its duration depends on the gap and the number of racers ahead. The assist takes a line through traffic, then hands back steering as the gap closes. Steer to bias that line or brake to take over at once.
 
+For Explore, hold A and tap ZL, ZR or Y. Look for the gold BOOST indicator beside the speedometer. Each button gives the same 1.38-second burst. Hold it with A to sustain boost. Press B to end it. A parked kart must stay still when either trigger is pulled alone. Open the pause menu, hold a trigger, then resume. Release it and pull again for a fresh boost.
+
 On a standard pad, L and R mean LB and RB. The two triggers are LT and RT. On a keyboard, W is gas, A and D steer, S brakes, Space drifts, Shift boosts, E fires and T toggles Auto gas.
 
 ## Reproduce the tests
@@ -20,6 +22,7 @@ export GODOT=godot
 "$GODOT" --headless --import
 "$GODOT" --headless --script res://tests/racing.gd
 "$GODOT" --headless --script res://tests/controls.gd
+"$GODOT" --headless --script res://tests/free_roam.gd
 "$GODOT" --headless --script res://tests/contact.gd
 "$GODOT" --headless --script res://tests/race_runs.gd -- JOTR 0 1 attack 12 0 dry
 ```

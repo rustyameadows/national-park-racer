@@ -16,6 +16,8 @@ var speed:=.0
 var steer:=.0
 var skid:=.0
 var brake:=.0
+var boosting:=false
+var _boost_left:=.0
 var odometer:=.0
 var distance:=.0
 var surface:=0
@@ -58,7 +60,29 @@ static func angle(dir:Vector2)->float:return atan2(dir.x,-dir.y)
 static func vector(p:Vector2,h:float)->Vector3:return Vector3(p.x,h,p.y)
 static func flat(p:Vector3)->Vector2:return Vector2(p.x,p.z)
 
+func cancel_boost()->void:
+	boosting=false
+	_boost_left=.0
+
+# A tap gives the same burst length as a race. Sustain with a hold for
+# as long as you like. Only the gas pedal can put a parked kart in gear.
+func update_boost(dt:float,throttle:float,pressed:bool,held:bool)->bool:
+	# A slope or a collision can briefly push the kart backwards while
+	# A is held. Cancel on the brake input, not on that velocity.
+	if not kart or throttle<.0:
+		cancel_boost()
+		return false
+	_boost_left=maxf(.0,_boost_left-dt)
+	# Someone reaching for Y can briefly lift off A, then get back on it.
+	if pressed and (throttle>.0 or speed>.5):_boost_left=preload("res://items.gd").BOOST_TIME
+	if throttle<=.0 and speed<=.5:_boost_left=.0
+	var live:=throttle>.0 and (held or _boost_left>.0)
+	if live and not boosting:emote=Act.BOOST
+	boosting=live
+	return live
+
 func halt()->void:
+	cancel_boost()
 	velocity=Vector2.ZERO
 	speed=.0
 	brake=.0
@@ -172,7 +196,10 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		var future:=ground.gap(pos+velocity*.5)
 		if future<gap and gap<14.:
 			desire*=lerpf(.16,1.,smoothstep(.45,12.,gap))
-		var k:=9.6 if fast else 7.5
+		# Keep the normal turning radius on a tight exit. Feed in the
+		# extra acceleration as the stick straightens.
+		var k:=7.5
+		if fast and move>.0:k=lerpf(21.,9.6,smoothstep(.10,.48,absf(input.x)))
 		if hop_height>.0:
 			k=.0
 		elif sliding:

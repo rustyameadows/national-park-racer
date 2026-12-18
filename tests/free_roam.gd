@@ -162,6 +162,44 @@ func pad_drive()->void:
 	check(r.hop_height==.0 and r.velocity.is_zero_approx(),"jump never survives a relocation")
 	v.view(.0)
 
+func explore_boost()->void:
+	# Same physical inputs as Race, on the real starting surface in each
+	# park. Check speed and distance, including a tap lasting one frame.
+	var c:=preload("res://kart_controls.gd").new()
+	var r:=Rover.new(g)
+	var gas:=1<<JOY_BUTTON_A
+	var brake:=1<<JOY_BUTTON_B
+	var fast:=1<<JOY_BUTTON_Y
+	var speeds:=[0.,0.,0.,0.]
+	for action in 4:
+		r.place(v.here(),v.rover.heading,true)
+		c.mix(H,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
+		c.take(c.FAST)
+		for frame in 32:
+			var axes:Vector2=([Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.ZERO][action] if frame==2 else Vector2.ZERO)
+			c.mix(H,Vector2.ZERO,Vector2.ZERO,axes,gas|(fast if frame==2 and action==3 else 0))
+			var live:=r.update_boost(H,c.drive,c.take(c.FAST),c.boost)
+			check(live==(action>0 and frame>=2) and c.drive==1.,"tap with gas, independent of pedal")
+			r.advance(H,Vector2(c.steer,c.drive),live,false,r.heading)
+		speeds[action]=r.speed
+		if action==0:continue
+		check(r.speed>speeds[0]+2.,"boost accelerates the kart")
+		check(r.update_boost(.4,1.,false,false),"burst survives a tap")
+		check(not r.update_boost(.6,1.,false,false),"released boost runs out")
+		for i in 30:check(r.update_boost(.1,1.,i==0,true),"hold sustains boost without charges")
+		check(not r.update_boost(H,1.,false,false),"long hold ends cleanly")
+		check(r.update_boost(H,1.,true,true),"no cooldown")
+		c.mix(H,Vector2.ZERO,Vector2.ZERO,Vector2.ONE,gas|brake)
+		check(c.brake_only and not r.update_boost(H,c.drive,c.take(c.FAST),c.boost),"braking always wins")
+		check(not r.update_boost(H,1.,false,false),"no charge stored while braking")
+		r.halt()
+		check(not r.update_boost(H,.0,true,true) and not r.update_boost(H,1.,false,false),"a parked trigger cannot set off or bank a launch")
+		r.speed=-.5
+		check(r.update_boost(H,1.,true,true),"rolling back on a slope does not cancel a forward boost")
+		check(not r.update_boost(H,-1.,true,true),"boost never accelerates reverse")
+	check(speeds[1]==speeds[2] and speeds[2]==speeds[3],"ZL, ZR and Y have identical acceleration")
+	print("BOOST ",code," · A, A + ZL, A + ZR, A + Y (m/s at 0.53 s) ",speeds)
+
 func drive()->void:
 	var start:=v.here()
 	var h:=v.rover.heading
@@ -599,6 +637,7 @@ func run():
 		terrain()
 		access()
 		pad_drive()
+		explore_boost()
 		driver_orbit()
 		drive()
 		cameras()

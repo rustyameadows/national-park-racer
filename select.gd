@@ -759,7 +759,7 @@ func _guide()->void:
 	_cap("B" if _pad else "Esc",1090,120,50)
 	var left:=[
 		["Accelerate","W","A"],["Brake / reverse","S","B"],["Steer","A D","Left stick"],
-		["Hop • hold to drift","Space","R / RB"],["Use an item","E","L / LB"],["Spend Momentum","Shift","ZL / ZR · LT / RT"],
+		["Hop • hold to drift","Space","R / RB"],["Use an item","E","L / LB"],["Boost","Shift","ZL / ZR / Y"],
 		["Auto drive","G","D-pad ↓"],["Pause","P / Esc","Start"],["Look around","Drag / arrows","Right stick"]
 	]
 	var right:=[

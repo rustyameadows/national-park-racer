@@ -9,7 +9,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const u=new URL(event.request.url);
- if(u.origin!==location.origin||event.request.method!=='GET'||u.pathname.startsWith('/data/'))return;
+ if(u.origin!==location.origin||event.request.method!=='GET'||u.pathname.startsWith('/data/')||u.pathname==='/_parkbound/hub-triggers')return;
  event.respondWith((async()=>{
   const s=await caches.open(shell);
   if(event.request.mode==='navigate'){

@@ -7,10 +7,10 @@
 - Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
 - Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). Drive through any glowing finds and return a whole bag at the ranger station. New finds replace the ones you leave behind. The browser saves a small per-park journal in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
-- The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. R / RB hops or drifts. In Race, use L / LB to fire and either ZL or ZR (LT or RT) to boost while holding A. Y is a spare boost button. In Explore, L / LB opens the radio, RT and LT are the analog pedals, and Y is the faster pace.
+- The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. R / RB hops or drifts. ZL, ZR and Y boost in both driving modes. On standard pads the triggers are LT and RT. Each tap spends one Race charge. Explore has unlimited boost. Tap for a burst or hold with A to sustain it. Use L / LB for an item in Race and the radio in Explore.
 - In **Trip settings**, choose a fifth or twelfth place grid start and optional **Auto gas**. Auto gas can also be changed while paused. It leaves steering, braking, drifting and items under player control.
 - Orbit the driver a full 360° and tilt with the right stick, a drag or the arrow keys. Your chosen angle stays with the driver through turns. Click the right stick (R3) or press R to return behind the kart. Hold X to glance behind. D-pad up or Z changes the view. D-pad down or G controls auto drive or the guide. View / − or M opens the map. Start / +, Esc or P opens the browser pause menu. In Explore, use V or click the left stick to get out. Tab or holding LB opens the free camera.
-- **Controls → Test controller** shows the two sticks and the active buttons. Circle the right stick with the pedals released. The steering dot and the pedals should stay idle. Press View to try an alternate pair if **Use detected stick** appears. For a different layout, change **Face buttons** or **Right stick axes**. Start returns to the controls. Only these preferences are saved locally. The raw Linux Game Controller Hub uses axes 3 and 4 for the camera even when the triggers on 2 and 5 start at zero. Each analog pedal becomes active after the hub first reports it released. Other unmapped devices use A and B for the pedals.
+- **Controls → Test controller** shows the two sticks and the active buttons. Circle the right stick with the pedals released. The steering dot and the pedals should stay idle. Press View to try an alternate pair if **Use detected stick** appears. For a different layout, change **Face buttons** or **Right stick axes**. Start returns to the controls. Only these preferences are saved locally. The Linux Game Controller Hub uses axes 3 and 4 for the camera and 2 and 5 for ZL and ZR.
 - Full detail is the default at 720p to 1080p. High resolution renders at 1080p to 1440p. Both use the desktop geometry and materials. Performance is an explicit 540p option with reduced effects. The browser does not select it based on core count or touch input.
 - From **Trip settings**, **Save park** keeps the selected park’s race, any Explore sectors and the common files on this device. Wait for the saved message before disconnecting. Storage can be evicted by the browser. Local storage holds preferences. The game has no player account, submission form or application analytics.
 
@@ -24,6 +24,12 @@ python3 -m http.server 8176 --bind 127.0.0.1 --directory web/dist
 ```
 
 Open [localhost](http://127.0.0.1:8176/). Deploy only the contents of the generated directory to an HTTPS site. Keep the names and paths intact. Neither cross-origin isolation nor a separate asset server is required. A plain file URL cannot load the engine. The export reuses the original desktop art and world data. Do not modify the color-converted working copy by hand.
+
+### Linux Game Controller Hub
+
+For the local Hub on Linux, run `python3 web/play_local.py web/dist` and open [the loopback preview](http://127.0.0.1:8196/?park=joshua-tree). Tap a face button and open **Controls → Test controller**. ZL and ZR should light separately, with the camera dot still.
+
+Chromium can leave both trigger axes at zero when the digital switches skip the midpoint. The launcher enables a local fallback for that specific virtual pad. During play and the controller check it reads the two trigger positions and sends their current state to the focused game over a same-origin stream. Closing the page, switching away or disconnecting the controller stops the stream. It saves no input history. Static web exports use the browser’s normal Gamepad API without this launcher.
 
 The keepsakes on the park cards use the journal’s drawing code. If that artwork changes, rebuild its sheet from the repository root in a graphical Godot session, then run the normal web build.
 
@@ -52,6 +58,8 @@ node screens.cjs
 node pad.cjs
 node controls.cjs race drive
 node racing.cjs nintendo hub standard
+python3 -B test_local.py
+node hub.cjs dist
 L=controls-hub node controls.cjs drive/hub race/hub
 L=controls-detect node controls.cjs drive/detect
 TAG=OLYM L=controls-switch node controls.cjs race/nintendo drive/nintendo

@@ -1,10 +1,9 @@
 extends RefCounted
-## Shared controls with mode-specific rear triggers. No camera vector enters
-## the pedal, steering or drift calculation. Foot travel and flight explicitly
-## opt into the second axis of the movement stick.
+## Race and Explore use one driving layout. A/B are the pedals, and ZL,
+## ZR and Y all request boost. Foot travel and flight also use left Y.
 const STEER_DEAD:=.15
 const LOOK_DEAD:=.16
-const PEDAL_DEAD:=.055
+const TRIGGER_DEAD:=.055
 const GAS:=1
 const STOP:=2
 const SLIDE:=4
@@ -13,13 +12,11 @@ const ACTION:=16
 const REAR:=32
 const TURN:=64
 const WALK:=256
-const PEDAL_R:=512
-const PEDAL_L:=1024
+const BOOST_R:=512
+const BOOST_L:=1024
 
-# A/B always operate the pedals. In a race the two rear triggers have
-# independent edges for spending Momentum. Explore also supports analog
-# pedals, which are useful at walking pace near a marker.
-var racing:=false
+# Keep separate press edges so either trigger can fire while the other is held.
+const BOOST_INPUTS:=FAST|BOOST_L|BOOST_R
 var pad:=-1
 var using_pad:=false
 var left:=Vector2.ZERO
@@ -142,7 +139,7 @@ func release()->void:
 # Holding A through a new race's countdown is a valid launch. Keep
 # menu inputs like a held trigger suppressed until their next pull.
 func arm_grid()->void:
-	if racing:_blocked&=~GAS
+	_blocked&=~GAS
 
 func take(action:int)->bool:
 	var active:=bool(_pressed&action)
@@ -170,23 +167,23 @@ func sample(dt:float)->void:
 	if Input.is_key_pressed(KEY_SPACE):keys|=SLIDE
 	if Input.is_key_pressed(KEY_E):keys|=ACTION
 	if Input.is_key_pressed(KEY_X):keys|=REAR
-	var pedals:=Vector2.ZERO
+	var triggers:=Vector2.ZERO
 	# Unmapped joysticks can expose the right stick as axes 4/5. Never
-	# interpret unknown axes as pedals. Face buttons remain available.
+	# interpret unknown axes as triggers. Face buttons remain available.
 	if _axes_mapped:
-		pedals=Vector2(axis(JOY_AXIS_TRIGGER_LEFT),axis(JOY_AXIS_TRIGGER_RIGHT))
+		triggers=Vector2(axis(JOY_AXIS_TRIGGER_LEFT),axis(JOY_AXIS_TRIGGER_RIGHT))
 	mix(dt,Vector2(axis(JOY_AXIS_LEFT_X),axis(JOY_AXIS_LEFT_Y)),Vector2(axis(JOY_AXIS_RIGHT_X),axis(JOY_AXIS_RIGHT_Y)),
-		pedals,buttons,movement,arrows,keys)
+		triggers,buttons,movement,arrows,keys)
 	# Space sets a pin in flight. It must never raise the camera.
 	var up:=(drift and down(JOY_BUTTON_RIGHT_SHOULDER)) or (use and Input.is_key_pressed(KEY_E))
 	var down_flight:=(use and down(JOY_BUTTON_LEFT_SHOULDER)) or Input.is_key_pressed(KEY_Q)
 	lift=float(up)-float(down_flight)
 
-func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vector2.ZERO,arrows:=Vector2.ZERO,keys:=0)->void:
+func mix(dt:float,ls:Vector2,rs:Vector2,triggers:Vector2,buttons:int,movement:=Vector2.ZERO,arrows:=Vector2.ZERO,keys:=0)->void:
 	left=Vector2(channel(ls.x,STEER_DEAD),channel(ls.y,STEER_DEAD))
 	right=camera_stick(Vector2(rs.x,-rs.y))
-	lt=channel(maxf(.0,pedals.x),PEDAL_DEAD)
-	rt=channel(maxf(.0,pedals.y),PEDAL_DEAD)
+	lt=channel(maxf(.0,triggers.x),TRIGGER_DEAD)
+	rt=channel(maxf(.0,triggers.y),TRIGGER_DEAD)
 	if buttons or left.length_squared()>.005 or right.length_squared()>.002 or lt+rt>.04:using_pad=true
 	var side:=movement.x+left.x+float(bool(buttons&(1<<JOY_BUTTON_DPAD_RIGHT)))-float(bool(buttons&(1<<JOY_BUTTON_DPAD_LEFT)))
 	var walk:=movement.y-left.y
@@ -209,33 +206,31 @@ func mix(dt:float,ls:Vector2,rs:Vector2,pedals:Vector2,buttons:int,movement:=Vec
 	# Keep a trigger down until a definite release. This accepts digital
 	# ZL/ZR and avoids spending the whole bank on a noisy analog squeeze.
 	var down_before:=_last|_blocked
-	var rt_edge:=(.22 if down_before&PEDAL_R else .53) if racing else .0
-	var lt_edge:=(.22 if down_before&PEDAL_L else .53) if racing else .0
-	if rt>rt_edge:held|=PEDAL_R
-	if lt>lt_edge:held|=PEDAL_L
+	var rt_edge:=.22 if down_before&BOOST_R else .53
+	var lt_edge:=.22 if down_before&BOOST_L else .53
+	if rt>rt_edge:held|=BOOST_R
+	if lt>lt_edge:held|=BOOST_L
 	if absf(side)>.001:held|=TURN
 	if absf(walk)>.001:held|=WALK
 	if _rearm:
 		_blocked=held
 		_rearm=false
 	_blocked&=held
-	if _blocked&PEDAL_R:rt=.0
-	if _blocked&PEDAL_L:lt=.0
+	if _blocked&BOOST_R:rt=.0
+	if _blocked&BOOST_L:lt=.0
 	if _blocked&TURN:side=.0
 	if _blocked&WALK:walk=.0
 	held&=~_blocked
 	var rising:=held&~_last
-	_pressed|=rising&(FAST|ACTION|SLIDE)
-	if racing and rising&(PEDAL_L|PEDAL_R):_pressed|=FAST
+	_pressed|=rising&(ACTION|SLIDE)
+	if rising&BOOST_INPUTS:_pressed|=FAST
 	_last=held
 	steer=clampf(side,-1.,1.)
 	travel=Vector2(steer,clampf(walk,-1.,1.)).limit_length()
-	var gas:=maxf(.0 if racing else rt,float(bool(held&GAS)))
-	var brake:=maxf(.0 if racing else lt,float(bool(held&STOP)))
-	brake_only=brake>.0 and gas>.0
-	drive=-brake if brake>.0 else gas
+	brake_only=bool(held&STOP) and bool(held&GAS)
+	drive=-1. if held&STOP else 1. if held&GAS else .0
 	drift=bool(held&SLIDE)
-	boost=bool(held&FAST) or (racing and bool(held&(PEDAL_L|PEDAL_R)))
+	boost=bool(held&BOOST_INPUTS)
 	use=bool(held&ACTION)
 	rear=bool(held&REAR)
 	if rear:target=Vector2.ZERO

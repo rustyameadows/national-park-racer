@@ -85,20 +85,21 @@ function controls(){
  let html='<div class="checkRow"><p>Left stick steers. Orbit the driver with the right stick. Release to hold the view, click to center.</p>'+btn('Test controller','checkPad')+'</div>';
  html+=section('Race &amp; Explore',[
   ['Accelerate','A','W'],['Brake / reverse','B','S'],['Steer','Left stick or ← →','A / D'],
-  ['Hop / drift','R / RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
+  ['Boost','ZL / ZR / Y · LT / RT','Shift'],['Hop / drift','R / RB','Space'],['Look around','Right stick','Drag or arrows'],['Center camera','R3','R'],
   ['Look back','Hold X','Hold X'],['Change view','D-pad ↑','Z'],['Auto drive / guide','D-pad ↓','G'],['Map','View / −','M'],['Pause','Start','Esc or P']
  ]);
  if(!playing||mode==='race')html+=section('Race',[
-  ['Use an item','L / LB','E'],['Spend a boost','ZL or ZR · LT or RT','Shift'],['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
+  ['Use an item','L / LB','E'], ['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
  ]);
- if(!playing||mode==='race')html+='<p class="subtle">Tap either rear trigger while holding A. Each pull spends one full charge. Y also works. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall well behind, driving cleanly at speed also fills the meter. Auto gas keeps the throttle open while you steer, drift and use the camera. B always brakes.</p>';
+ if(!playing||mode==='race')html+='<p class="subtle">Keep A down and tap either rear trigger or Y. Each boost spends one charge. Release a drift in a bend, draft behind a kart or make a clean pass to earn more. If you fall well behind, driving cleanly at speed also fills the meter. Auto gas keeps the throttle open while you steer, drift and use the camera. B always brakes.</p>';
  if(!playing||mode!=='race'){
   html+=section('Explore',[
-   ['Analog gas / brake','RT / LT','W / S'],['Walk / drive','L3','V'],['Walk','Left stick','W A S D'],['Go faster','Y or full RT','Shift'],
+   ['Walk / drive','L3','V'],['Walk','Left stick','W A S D'],
    ['Lost &amp; Found','Tap LB','L'],['Free camera','Hold LB','Tab'],
    ['Photo','Pause, then X','O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
-  html+='<p class="subtle">On the map, use LB and RB to choose a lookout. Press A to visit or move the left stick to place a pin. RT travels to the cursor. D-pad right opens Lost &amp; Found.</p>'+
+  html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap ZL, ZR or Y for a burst, or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
+   '<p class="subtle">On the map, use LB and RB to choose a lookout. Press A to visit or move the left stick to place a pin. RT travels to the cursor. D-pad right opens Lost &amp; Found.</p>'+
    '<p class="subtle">Walk or drive through any glowing find. Bring a whole bag to the ranger window for stamps and patches. New finds appear when you explore elsewhere. A ranger request earns an extra stamp. In Lost &amp; Found, LB or RB selects a hint or the station, A toggles directions, X starts nearby and Y toggles the radio.</p>'+
    '<p class="subtle">In free camera, fly with the left stick, aim with the right and change height with LB / RB or Q / E. Y or Space pins a spot. A or Enter travels there. B or Tab returns.</p>';
  }
@@ -204,7 +205,7 @@ function touchView(state,force=false){
  const steering=[['A',icon('left')],['D',icon('right')]];
  if(state==='drive'||state==='race')steering.push(['X','Rear','aux']);
  $('steer').innerHTML=state==='finish'?'':steering.map(item).join('');
- const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?[['Shift','Boost','aux'],['E','Item','aux'],['Space','Drift','aux']]:state==='drive'?[['Shift','Fast','aux'],['Space','Drift','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
+ const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?[['Shift','Boost','aux'],['E','Item','aux'],['Space','Drift','aux']]:state==='drive'?[['Shift','Boost','aux'],['Space','Drift','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
  $('pedals').innerHTML=pedals.map(item).join('');
 }
 $('touchbar').addEventListener('pointerdown',e=>{
