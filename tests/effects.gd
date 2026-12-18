@@ -310,28 +310,29 @@ func _momentum() -> void:
 	r=_race()
 	kit=r.items
 	kit.enabled=false
+	# Coast to isolate the exact drift and draft credit from normal throttle refill.
 	r.air_height[0]=.3
-	kit.earn(r,0,true,1.)
+	kit.earn(r,0,true,1.,.0)
 	r.air_height[0]=0.
-	kit.earn(r,0,true,.1)
+	kit.earn(r,0,true,.1,.0)
 	_check(r.pending==0.,"airborne drift and straight line do not charge")
 	r.slide_side=-1.
-	for i in 50:kit.earn(r,0,true,-1.)
+	for i in 50:kit.earn(r,0,true,-1.,.0)
 	var credit:=r.pending
 	_check(credit>1. and credit<2. and r.reserve==0. and r.events==["drift1","drift2"],"notify drift stages while credit is pending")
-	kit.earn(r,0,false,0.)
+	kit.earn(r,0,false,0.,.0)
 	_check(r.reserve==credit and r.pending==0. and r.events.slice(-2)==["drift_exit","charge1"] and kit.kick_until[0]>r.time,"release kicks and banks drift with supplies off")
 	r.meters[1]=5.
 	r.dynamics.resolve(r)
-	kit.earn(r,0,false,0.)
+	kit.earn(r,0,false,0.,.0)
 	_check(r.draft and r.reserve>credit,"following a nearby kart adds drafting credit")
 	var before:=r.reserve
 	r.air_height[0]=.4
-	kit.earn(r,0,false,0.)
+	kit.earn(r,0,false,0.,.0)
 	r.air_height[0]=0.
 	r.meters[1]=40.
 	r.dynamics.resolve(r)
-	kit.earn(r,0,false,0.)
+	kit.earn(r,0,false,0.,.0)
 	_check(not r.draft and r.reserve==before,"airborne or distant drafting earns nothing")
 	r.advance(1.,0.,false,true,false)
 	_check(is_equal_approx(r.reserve,before-1.) and is_equal_approx(r.boost,1.38) and r.events.has("boost"),
@@ -437,7 +438,7 @@ func _meter(stage:Stage,hud:Probe) -> void:
 	await _redraw(hud)
 	_check(hud.text.has("DRIFT") and not hud.text.has("SHIFT") and hud.cells==PackedFloat32Array([0,0,0]),
 			"pending drift is not drawn as spendable")
-	r.items.earn(r,0,false,0.)
+	r.items.earn(r,0,false,0.,.0)
 	r.draft=true
 	await _redraw(hud)
 	_check(hud.text.has("DRAFT") and hud.cells==PackedFloat32Array([.5,0,0]),"draft shows fractional balance")

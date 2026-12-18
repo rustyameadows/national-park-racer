@@ -60,6 +60,11 @@ async function race(browser,layout,local=null){
   await page.locator('#help').click();await frame('controls');await page.locator('#dismiss').click();
   await page.locator('#options').click();
   await page.locator('#Grid').selectOption('back');
+  // Start clear of the pack for the isolated recharge check.
+  if(layout==='nintendo'){
+   await page.locator('#Grid').selectOption('front');
+   await page.locator('#Rivals').selectOption('0');
+  }
   await page.locator('#Items').selectOption('off');
   await frame('settings');await page.locator('#dismiss').click();
   await page.locator('#race').click();
@@ -87,6 +92,20 @@ async function race(browser,layout,local=null){
    await wait(active.time+1.58);
    const held=await frame(key+'-held');
    assert.ok(held.burn<75,'held trigger kept firing '+JSON.stringify(held));
+   if(layout==='nintendo'){
+    // Leave the trigger depressed. A recharged cell must stay banked
+    // until a fresh pull, both on A and with automatic gas.
+    await wait(held.time+6.1);
+    const ready=await frame(key+'-ready');
+    assert.ok(ready.cell>400&&ready.burn<75,'road driving should refill the charge '+JSON.stringify(ready));
+    await pad(0,!j);
+    await wait(ready.time+.45);
+    await pad(key,!j);
+    await page.waitForTimeout(300);
+    const next=await frame(key+'-next');
+    assert.ok(next.burn>110&&next.cell<200,'repull should burn the new charge '+JSON.stringify(next));
+    console.log(layout,'refill',JSON.stringify({ready,next}));
+   }
    console.log(layout,key===6?'ZL + gas':'ZR + Auto gas',JSON.stringify({before,launch,active,held}));
   }
   assert.deepEqual(errors,[]);

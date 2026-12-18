@@ -220,6 +220,73 @@ func catch_up()->void:
 	kit.clear_board(field.time)
 	check(kit.held.count(-1)==Race.DRIVERS and kit.catches.is_empty(),"board reset clears every held item")
 
+func road_refill()->void:
+	# A leader who never drafts, drifts or draws items can always get
+	# back to a usable charge. The clock starts when the last burst ends.
+	for full in [false,true]:
+		var run:=rig(35.)
+		run.items.enabled=full
+		# A carried spare blocks new draws and must stay unused.
+		if full:run.power=Kit.SUN
+		run.reserve=1.
+		run.advance(1.,0.,false,true)
+		var ready_ticks:=0
+		var calls:=0
+		for tick in 600:
+			if run.reserve>=1.:break
+			run.advance(1.)
+			if run.boost>.0:check(run.reserve==.0,"no running credit during a burst")
+			else:ready_ticks+=1
+			calls+=run.events.count("charge1")
+		check(run.rank==1 and run.items.pickups[0]==0 and run.items.boosts[0]==1,"clear lead with no external power")
+		if full:check(run.power==Kit.SUN and run.items.uses[0]==0,"running refill keeps a spare Sunburst")
+		check(run.reserve==1. and ready_ticks==roundi(Kit.ROAD_SECONDS[0]/H) and calls==1,"first charge is spendable on time, once")
+		run.advance(1.,.0,false,true)
+		check(run.reserve==.0 and run.items.boosts[0]==2 and run.boost>1.,"second trigger press spends the new cell")
+		print("Road recharge | pickups ",full," | first cell ",snappedf(ready_ticks*H,.01)," s")
+	# Identical pedals and road conditions give identical refill rates.
+	var field:=rig(32.)
+	field.meters.fill(.0)
+	field.items.midfield=.0
+	for cell in 3:
+		var ticks:=roundi(Kit.ROAD_SECONDS[cell]/H)
+		for tick in ticks:
+			field.time+=H
+			for i in Race.DRIVERS:field.items.earn(field,i,false,.0,1.)
+			if tick==ticks-2:check(field.reserve<cell+1.,"partial cell stays partial")
+		for i in Race.DRIVERS:check(field.items.bank[i]==cell+1.,"shared road credit for driver %d cell %d"%[i,cell+1])
+	for tick in 120:field.items.earn(field,0,false,.0,1.)
+	check(field.reserve==3. and field.events==["charge1","charge2","charge3"],"full bank is capped with one cue per cell")
+	var gains:=[]
+	for mode in ["gas","partial","draft","chase","brake","coast","idle","reverse","hop","shoulder","water","impact","gust","spin","aurora","tow","disabled"]:
+		var r:=rig(32.)
+		var pedal:=1.
+		match mode:
+			"partial":pedal=.82
+			"draft":r.items.drafting[0]=1
+			"chase":r.items.midfield=136.
+			"brake":pedal=-1.
+			"coast":pedal=.0
+			"idle":r.speed[0]=.0
+			"reverse":r.speed[0]=-4.
+			"hop":r.air_height[0]=.6
+			"shoulder":r.loose[0]=.4
+			"water":r.water[0]=.5
+			"impact":r.hit[0]=.4
+			"gust":r.items.blown[0]=r.time+2.
+			"spin":r.items.stagger[0]=r.time+2.
+			"aurora":r.items.aurora[0]=r.time+2.
+			"tow":r._fall(0)
+			"disabled":r.set_boosts(false)
+		for tick in 60:
+			r.time+=H
+			r.items.earn(r,0,false,.0,pedal)
+		gains.append(r.reserve)
+		if gains.size()>4:check(r.reserve==.0,"no free road refill during "+mode)
+	check(is_equal_approx(gains[0],1./Kit.ROAD_SECONDS[0]) and gains[1]==.0,"full throttle earns the running charge")
+	check(gains[2]>gains[3] and gains[3]>gains[0],"drafting and pursuit each beat solo charging")
+	print("One second on gas / partial / draft / pursuit ",gains.slice(0,4))
+
 func pursuit()->void:
 	var r:=rig(35.)
 	var solo:=rig(35.)
@@ -229,7 +296,7 @@ func pursuit()->void:
 		r.advance(1.)
 		solo.advance(1.)
 		check(r.speed[0]==solo.speed[0] and r.meters[0]==solo.meters[0],"no passive speed correction")
-	check(r.reserve>.1 and solo.reserve==.0 and r.items.chasing[0],"clean pursuit earns a partial cell")
+	check(r.reserve>solo.reserve+.1 and is_equal_approx(solo.reserve,54.*H/Kit.ROAD_SECONDS[0]) and r.items.chasing[0],"pursuit adds to the solo road charge")
 	var saved:=r.reserve
 	r.lane[0]=4.
 	for tick in 42:r.advance(1.)
@@ -303,7 +370,7 @@ func late_presses()->void:
 	r.power=Kit.STONE
 	r.reserve=1.
 	for tick in 10:r.advance(1.)
-	check(r.power==Kit.STONE and r.reserve==1.,"nothing queues against an empty slot")
+	check(r.power==Kit.STONE and is_equal_approx(r.reserve,1.+10.*H/Kit.ROAD_SECONDS[1]) and r.items.boosts[0]==0,"empty inputs never spend newly earned charges or items")
 
 func _init()->void:
 	motor()
@@ -311,6 +378,7 @@ func _init()->void:
 	pad_grid()
 	attacks()
 	catch_up()
+	road_refill()
 	pursuit()
 	late_presses()
 	print("Race instruments  ",total," checks   ",failed," failures")

@@ -70,10 +70,13 @@ func slide()->void:
 		var start:=r.lane[0]
 		for j in 26:r.advance(-.49 if mode=="brake" else 1.,-.45 if mode=="counter" else .0,true)
 		turns.append(snappedf(r.lane[0]-start,.001))
-		check(r.drift>.98 and r.slide_side>0. and r.pending>.0 and r.reserve==.0,mode+" latched until release")
+		var running:=r.reserve
+		var per_tick:float=Race.H/r.items.ROAD_SECONDS[0]
+		check(r.drift>.98 and r.slide_side>0. and r.pending>.0 and running>.0 and running<=54.*per_tick+.00001,mode+" only road charge is spendable during the slide")
 		var pending:=r.pending
 		r.advance(1.,.0,false)
-		check(r.reserve==pending and r.pending==.0,mode+" release")
+		var extra:=r.reserve-running-pending
+		check(extra>=-.00001 and extra<=per_tick+.00001 and r.pending==.0,mode+" release banks the drift exactly once")
 		r.reserve=2.
 		r.advance(1.,.0,false,true)
 		check(r.boost>.98 and r.reserve==1.,"bank spend")

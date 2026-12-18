@@ -6,6 +6,7 @@ Select **Joshua Tree** and **Rally**. Open **Trip settings → Starting position
 
 * Start with **Trip settings → Race format → Driving only**. On desktop use **I** or **X** at the course desk to cycle formats. Watch the five gear segments as you launch. Tuck in behind another kart, wait for the DRAFT line to fill and move into open space. Try the same pass by pulling out early. Repeat with **Boosts only**, then **Full race**.
 * Hold A through the lights. Use the left stick to drive and the right stick to orbit. Tap ZL or ZR without letting up on A. Try a second race with **Auto gas** on. You still steer, brake, drift and use items.
+* In **Boosts only**, start at the front and spend your last cell. Hold A on the road after the burst. At speed the first cell takes 5.5 seconds, even with no one ahead. Keep holding the trigger to check that the boost stays banked. Release it and pull again to fire. Repeat with Auto gas.
 * Hold R while steering into a bend. Look for the three drift stages. Release R for an immediate kick and banked charge. Fill all three cells and try again. The same kick should still fire. Driving Only should never give a kick. Draft or make a clean close pass for more charge. At Wind Window, try the left line with boost when the teal gates show a gust.
 * Go through one of the four identical question-mark pins. Check that the pin flips to match the item on the HUD. Press L to use the item while holding A. When you pick up a Sunburst, fill the meter and keep the item. The item should read **Saved for later**. Press L, pass another item row, spend two boosts, then press L again. The first press preserves the refill and the last restores both charges. For a Stone, wait for a name by the badge. The hit cue identifies the driver who actually took the hit. A gust works best just behind a cluster. It also clears tumbleweeds.
 * To try a comeback, wait four seconds at the start. Any lane can yield Aurora Run if you're seventh or further back. The draw gets more favorable as you fall behind sixth. The run duration depends on the gap and the number of racers ahead. The assist takes a line through traffic, then hands back steering as the gap closes. Steer to bias that line or brake to take over at once.
@@ -74,7 +75,29 @@ The defaults are all 13 courses, Rally, grid position 12, no delay and dry grip.
 
 The observer in `tests/supply_log.gd` runs only in headless test races. For each driver `attempts` counts successful draws plus misses with an empty slot on the main road. `misses` excludes drivers carrying an item, airborne above pickup height, on another branch, under rescue or using Aurora. `consecutive` gives the longest run of misses on eligible crossings. `occupied_rows` tracks rows passed while carrying an item. Player `draws` entries give row number, place, distance behind sixth in simulation units, item index (−1 for a miss) and time.
 
-## Holding speed and releasing a drift
+## Boost refill on the road
+
+Pulling clear of the pack could leave a driver waiting over two minutes for another charge. Full gas on firm ground now earns charge at speed. After a burst ends, each cell takes 5.5, 8 and 12 seconds respectively. A continuous draft at full speed brings the first down to about 2.25 seconds. Every kart uses the same rule. The existing bonuses for drifting, passing and pursuit still apply.
+
+The table compares 32 matched Full Race runs per build on Rally. The casual script held the gas, steered, used items and spent boosts without drifting. It started fifth or twelfth on four courses with four drivers. The runs used the same seeds and the same wait counter on all three builds.
+
+| Version | Median wait | 90th percentile | Longest | Player boosts/min | Per rival/min | Wins |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier five-speed build `981852e` | 8.8 s | 19.5 s | 42.2 s | 5.8 | 7.6 | 1 |
+| Previous Rally build `033fd6b` | 12.2 s | 47.3 s | 140.6 s | 3.7 | 4.7 | 14 |
+| Road refill | 5.4 s | 5.5 s | 9.5 s | 10.3 | 4.7 | 27 |
+
+The longest wait with road refill came on a loose stretch at Joshua Tree. Maple's longest wait from fifth there fell from 41.15 to 5.48 seconds. Rally now rewards frequent use more strongly. In a separate eight-course comparison starting last without using manual boosts, the script still won 11 of 32 Full Races and 7 of 32 Boosts Only races on both builds. Across all 13 courses, three difficulties and both boost formats, Maple's longest wait in 78 runs was 6.5 seconds.
+
+The harness records `refill_s` after a driver has spent a boost. It counts time with less than a whole charge, excluding the running burst, spin, recovery and Aurora. It stops at the first ready frame. The table pools positive waits, including elapsed time in an unfinished wait at the finish (`unfinished_refill_s`), and uses nearest-rank percentiles.
+
+```sh
+python3 tests/race_matrix.py --parks "JOTR OLYM YOSE BRCA" --drivers "0 1 5 9" --levels 1 --styles "casual line" --rules "standard boosts" --start "5 12" --seeds auto > refill.jsonl
+python3 tests/race_matrix.py --parks "JOTR OLYM YOSE BRCA WHSA GRSM SUCR MORA" --drivers "0 1 5 9" --levels 1 --styles "casual coast" --rules "standard boosts" --start 12 --seeds auto > refill-control.jsonl
+python3 tests/race_matrix.py --drivers 0 --styles casual --rules "standard boosts" --levels "0 1 2" --start 5 --seeds auto > refill-parks.jsonl
+```
+
+## Earlier handling results (`033fd6b`)
 
 Maple's flat-road run in Joshua Tree reached second, third, fourth and fifth at 1.07, 2.28, 3.82 and 5.68 seconds. It took 7.75 seconds to reach 98% of cruising speed, up from 4.30 seconds at `981852e`. A second off the gas took the kart from 105.1 to 72.9 km/h. A second back on the gas recovered to 82.4. All 12 karts took between 6.92 and 8.73 seconds to reach 98% of their own cruising speeds. A light brush left Maple at 105.1 km/h and a hard hit left it at 85.9 after 26 ticks.
 

@@ -7,6 +7,9 @@ const STEP:=1./60.
 const RETURN:=.15
 const REACH:=1.60
 const BOOST_TIME:=1.38
+# Seconds of powered road driving per cell, starting with an empty bank.
+# Restore the next usable boost first, then give the driver room to save.
+const ROAD_SECONDS:=[5.5,8.,12.]
 # Effective seconds on a loaded tire, then the duration and speed of
 # each release. This meter works even when all three bank cells are full.
 const DRIFT_COST:=[.29,.69,1.16]
@@ -181,6 +184,8 @@ func charge(r:RefCounted,i:int,n:float,refill:=false)->void:
 	if boost_until[i]>r.time and not refill:return
 	var prev:=floori(bank[i])
 	bank[i]=minf(3.,bank[i]+n)
+	# A fractional tick can leave an exact fill just below the next cell.
+	if absf(bank[i]-roundf(bank[i]))<1.e-9:bank[i]=roundf(bank[i])
 	if floori(bank[i])>prev:
 		banked[i]=r.time
 		if not i:
@@ -245,10 +250,15 @@ func earn(r:RefCounted,i:int,sliding:bool,corner:float,pedal:=1.)->void:
 	if pedal<.0 or r.hit[i]>.38:kick_until[i]=minf(r.time,kick_until[i])
 	var cashing:=pending[i]>.0
 	if sliding or cashing or drift_work[i]>.0:_slide(r,i,sliding,corner,pedal)
-	if boost_until[i]>r.time:return
+	if boost_until[i]>r.time or bank[i]>=3.:return
+	# Full gas earns Momentum even in clear air. An automatic speed limit
+	# on a bend can light the brakes while the driver keeps the pedal down.
+	# Keep the extra drift credit separate until the driver releases it.
+	if pedal>=.999 and r.air_height[i]<.02 and r.loose[i]<.14 and r.clean_slide(i):
+		var rolling:=smoothstep(5.,16.,r.speed[i])
+		if rolling>.0:charge(r,i,STEP*rolling/ROAD_SECONDS[floori(bank[i])])
 	if drafting[i] and not sliding and r.speed[i]>5. and r.air_height[i]<.02 and r.hit[i]<.08 and r.brake[i]<.5:charge(r,i,STEP*.263)
-	# Clean running still pays when the draft has gone out of reach.
-	# Only restore charge, never modify pace, place or other racers.
+	# Add pursuit credit outside a draft. It only affects the meter.
 	elif not sliding and not cashing and bank[i]<3. and midfield-r.meters[i]>46. and r.brake[i]<.1:
 		if r.speed[i]>minf(24.,r.route.limit(r.meters[i])*.72) and r.air_height[i]<.02 and r.loose[i]<.08 and r.clean_slide(i):
 			var pursuit:=smoothstep(46.,126.,midfield-r.meters[i])

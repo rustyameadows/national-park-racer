@@ -73,6 +73,8 @@ func _init()->void:
 	var peak:=.0
 	var first:=-1.
 	var burst:=.0
+	var refill_ticks:=0
+	var refill_waits:=PackedFloat64Array()
 	var missed:=0
 	var lap_places:=[]
 	var samples:=[]
@@ -119,6 +121,15 @@ func _init()->void:
 						aimed+=1
 						break
 		if r.boost>0.:burst+=r.H
+		# Time spent able to ask for a boost with less than one stored.
+		# Stop at the first ready frame. Delaying a tap is a driving choice.
+		if r.items.boosts_enabled and r.items.boosts[0]>0:
+			if r.reserve>=1.:
+				if refill_ticks:
+					refill_waits.append(snappedf(refill_ticks*r.H,.01))
+					refill_ticks=0
+			elif r.boost<=.0 and not r.absent(0) and r.items.aurora[0]<=r.time and r.items.stagger[0]<=r.time:
+				refill_ticks+=1
 		if r.items.aurora[0]>r.time:
 			if last_burst<.0:
 				last_burst=r.time
@@ -155,6 +166,8 @@ func _init()->void:
 	row["rules"]=rules
 	row["surface"]=surface
 	row["chase_s"]=snappedf(chase_time,.01)
+	row["refill_s"]=Array(refill_waits)
+	row["unfinished_refill_s"]=snappedf(refill_ticks*r.H,.01)
 	row["aimed"]=aimed
 	row["stone_hits"]=stone_hits
 	row["trap_hits"]=trap_hits

@@ -167,7 +167,7 @@ In Full Race and Boosts Only, watch for blue, gold and orange sparks at the rear
 
 **Close racing.** Rear taps carry speed through the pack. Side contact moves both karts. A compressed column can separate even against the guardrail. A clean pass from behind with up to half a game unit of clearance can earn 0.2 Momentum. You need to clear the other kart, have room in the bank and be off boost. Recent contact, slow traffic, jumps, spins, guided Aurora runs and rapid repeat passes do not qualify. The timing line measures each kart's nose within the simulation tick.
 
-**Momentum.** In Full Race and Boosts Only, everyone starts with one charge. Draft behind a rival, make a close pass or release a clean drift to bank more. If you fall well behind the middle of the field, keep up speed on the road to earn charge while **CATCH UP** appears. It only fills your meter. You choose when to spend the charge.
+**Momentum.** In Full Race and Boosts Only, everyone starts with one charge. Keep the gas down on the road to refill, even when leading. At speed after a burst, an empty meter gives you a new boost in 5.5 seconds. Saving a second charge takes another 8 seconds and a third takes another 12. Auto gas counts. Draft behind a rival, make a close pass or release a clean drift to bank more. If you fall well behind the middle of the field, **CATCH UP** adds extra charge. Each boost requires a fresh press.
 
 Store up to three charges. Each gives a 1.38-second burst. Press again to extend it. A charge accelerates the kart even if you briefly lift off A. Braking still takes priority.
 
