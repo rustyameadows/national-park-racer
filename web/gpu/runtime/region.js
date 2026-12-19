@@ -336,6 +336,12 @@ export class Region extends District{
    this.regenerate=false;this.request(cx,cz);
   }
  }
+ // A scenic arrival can face the view while the wheels point down the
+ // way out. This is only queried on arrival, never while driving past.
+ arrivalView(x,z){
+  const stop=this.waypoints?.find(s=>s.view!=null&&Math.hypot(s.x-x,s.z-z)<1.95);
+  return stop?.view??null;
+ }
  terraceLift(x,z){
   if(this.meta.code==='OLYM'&&x>8536&&x<8582&&z> -9771&&z< -9735){
    const bridge=clamp((13.7-Math.abs(z+9754.24))/7,0,1)*clamp((5-Math.abs(x-8545.6))/3,0,1);

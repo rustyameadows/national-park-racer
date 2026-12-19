@@ -13,7 +13,7 @@ const stops={
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
   ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend'],
-  ['Keys View',-1398.75,9804.55,-2.085,'Coachella Valley overlook'],
+  ['Keys View',-1398.75,9804.55,1.761,'Coachella Valley overlook',null,-2.085],
   ['Hidden Valley to Skull Rock',668,-7.6,2.17,'Park Boulevard · 14.7 km','valley'],
   ['Arch Rock',13740.29,2685.8,3.127,'From the Twin Tanks trailhead','arch'],
   ['Heart Rock',14357.2,2961.1,.98,'Spur from the Arch Rock loop','heart']
@@ -23,13 +23,13 @@ const stops={
   ['Hurricane Ridge',33090.7,-11571.2,-1.95,'West to Hurricane Hill','hurricane'],
   ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore','crescent'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
-  ['Sol Duc',-242,-19183.7,2.48,'Hot Springs Road to the trailhead','sol'],
+  ['Sol Duc',-242,-19183.7,2.616,'Hot Springs Road to the trailhead','sol'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'Dickey River to Rialto Beach','mora'],
   ['Kalaloch',-32636.1,32326.4,-.08,'South Beach Road'],
   ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road'],
   ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast'],
-  ['Hurricane Hill',30300.5,-13830.6,1.729,'Olympic Mountains · Summit walk'],
-  ['Sol Duc Falls Trail',7418.41,-10116.68,2.21,'Forest path to the waterfall','falls'],
+  ['Hurricane Hill',30300.5,-13830.6,2.001,'Olympic Mountains · Summit walk'],
+  ['Sol Duc Falls Trail',7418.41,-10116.68,2.338,'Forest path to the waterfall','falls'],
   ['Sol Duc Falls',8545.6,-9766.4,3.142,'Footbridge and mist']
  ],
  YOSE:[
@@ -38,24 +38,24 @@ const stops={
   ['Glacier Point Road',949.9,2800.2,.32,'To the Geology Hut and Half Dome view','glacier'],
   ['Southside Drive',-4235.1,2592.7,1.77,'East through the valley'],
   ['Mariposa Grove Road',-3751.2,26360.4,2.592,'To the Big Trees Loop','grove'],
-  ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
+  ['Wawona Road',-8269.8,18531,.576,'South of the valley'],
   ['Big Oak Flat Road',-17818.6,-1131.6,2.17,'From the west'],
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],
   ['Tioga Pass',29827.02,-17604.37,-3.084,'East entrance · Tioga Road','pass'],
   ['Tunnel View',-7655,3077,1.403,'Wawona Road · Valley overlook'],
   ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona'],
-  ['Glacier Point',1513.6,1671.47,1.306,'Half Dome overlook'],
-  ['Mariposa Grove',-2482.9,27000.6,.5,'Big Trees Loop to Grizzly Giant','giant'],
-  ['Grizzly Giant',-1584.2,26802.3,1.38,'To the California Tunnel Tree','tunnelTree'],
-  ['California Tunnel Tree',-1530.1,26736.2,.231,'Carriage passage']
+  ['Glacier Point',1513.6,1671.47,3.103,'Half Dome overlook',null,1.306],
+  ['Mariposa Grove',-2482.9,27000.6,.953,'Big Trees Loop to Grizzly Giant','giant'],
+  ['Grizzly Giant',-1584.2,26802.3,.158,'To the California Tunnel Tree','tunnelTree',1.628],
+  ['California Tunnel Tree',-1530.1,26736.2,.108,'Carriage passage']
  ]
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
 const minutes={grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
- return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
-  {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});
+ return stops[code].map(([name,x,z,heading,sub,mode,view],i)=>i?
+  {i,name,x,z,heading,sub,mode,view,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});
 }
 export const prettyDistance=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(d<10000?1:0)+' km';
 export const stopDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

@@ -33,7 +33,10 @@ function interrupt(){
  });
  try{
   await p.addInitScript(interrupt);
-  const park=place==='wawona-tunnel'?'yosemite':place==='rialto-beach'?'olympic':'joshua-tree';
+  const {stopsFor}=await import('../runtime/itineraries.js');
+  const code=['JOTR','OLYM','YOSE'].find(k=>stopsFor(k,{}).some(s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-')===place));
+  assert(code,'Unknown test departure '+place);
+  const park={JOTR:'joshua-tree',OLYM:'olympic',YOSE:'yosemite'}[code];
   await p.goto(base+'?park='+park+'&renderer=gpu&place='+place);
   await p.waitForFunction(()=>!document.getElementById('startHere').hidden);
   await p.evaluate(m=>{chooseDriver(4);start(m)},mode);
@@ -94,6 +97,6 @@ function interrupt(){
   if(mode==='studio')assert.equal(await p.evaluate(()=>parkScene.frame[14]),1);
   assert.ok(newer.frames>back.frames);
   assert.deepEqual(errors,[]);
- }catch(e){console.error(errors.slice(0,5));await shot('problem');throw e}
+ }catch(e){console.error(errors.slice(0,5));await shot('problem').catch(()=>{});throw e}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

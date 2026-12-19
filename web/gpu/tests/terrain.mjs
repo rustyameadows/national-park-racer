@@ -392,6 +392,16 @@ for(const code of ['JOTR','OLYM','YOSE']){
   for(let i=0;i<p.inset.length;i+=4){
    assert(p.inset[i]+p.inset[i+1]+p.inset[i+2]>0&&p.inset[i+3]===255,name+' invalid terrain tint');
   }
+  if(['Keys View','Glacier Point','Grizzly Giant','Mariposa Grove','California Tunnel Tree'].includes(name)){
+   // Aim the lens at the landmark but keep the wheels clear of the wall.
+   // A straight departure must also fit through the tunnel tree.
+   const c=p.vegetation.colliders;
+   for(let d=0;d<=25;d+=.2){
+    const u=x+Math.sin(heading)*d,v=z-Math.cos(heading)*d;
+    for(let j=0;j<c.length;j+=5)
+     assert(Math.hypot(u-c[j],v-c[j+1])>c[j+2]+.56,name+' blocked after '+d+' m');
+   }
+  }
   if(name==='Keys View'){
    assert(Math.abs(contact(p,x,z)+f.datum-1581.48)<.09);
    assert(f.mountains&&f.precision);

@@ -726,14 +726,20 @@
  		if deck and deck.timber:return 2
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -49,6 +49,62 @@
+@@ -49,6 +49,70 @@
  var photo_path:=""
  
  const Rover=preload("rover.gd")
 +const Driver=preload("res://field_driver.gd")
 +var field_driver:Driver
++func _outlook(snap:bool)->void:
++	if not has_kart or not trail.ground.region:return
++	var h=trail.ground.region.arrivalView(rover.pos.x,rover.pos.y)
++	if h!=null:rig.outlook(float(h),snap)
++
 +func _drop_driver()->void:
 +	field_driver=null
++	rig.parked_yaw=INF
 +	rig.follow_sights=false
 +	rig.attention=.0
 +	rig.lift_to=.0
@@ -751,6 +757,7 @@
 +	if route.error>1.4:
 +		_free(route.at(route.station),route.heading(route.station))
 +	field_driver=route
++	rig.parked_yaw=INF
 +	rig.follow_sights=true
 +	mark("Skull Rock Trail   /   Steer to take over",3.)
 +
@@ -767,6 +774,7 @@
 +		mark("Face along the drive to resume")
 +		return true
 +	field_driver=route
++	rig.parked_yaw=INF
 +	rig.follow_sights=true
 +	mark(route.title+"   /   Steer to take over",3.)
 +	return true
@@ -789,7 +797,7 @@
  const Lookout=preload("lookout.gd")
  const Act=preload("res://racer_acting.gd")
  var rover:Rover
-@@ -81,28 +137,33 @@
+@@ -81,28 +145,33 @@
  	controls.release()
  	trail=host.trail
  	camera=host.camera
@@ -841,7 +849,7 @@
  	# A recovery is part of the world, even with the journal HUD hidden.
  	_rescue_fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
  	_rescue_fade.visible=false
-@@ -114,7 +175,7 @@
+@@ -114,7 +183,7 @@
  	rover=Rover.new(trail.ground)
  	tracks=Tracks.new(host,rover)
  	host.world.add_child(cover_plants)
@@ -850,7 +858,7 @@
  	var args:=OS.get_cmdline_user_args()
  	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
  	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
-@@ -249,7 +310,19 @@
+@@ -249,7 +318,19 @@
  	view(.0)
  	mark("Back at your previous spot")
  
@@ -870,7 +878,7 @@
  	_remember()
  	var stop:Dictionary=stops[i]
  	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
-@@ -285,6 +358,8 @@
+@@ -285,6 +366,8 @@
  	_reset_view()
  
  func resume()->void:
@@ -879,7 +887,7 @@
  	# Explicit opt-in is the only transition that projects the visitor
  	# onto the guide. It starts at the closest part of the real line.
  	if roaming:
-@@ -312,6 +387,7 @@
+@@ -312,6 +395,7 @@
  	view(0.)
  
  func _free(p:Vector2,h:float)->void:
@@ -887,7 +895,7 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -392,6 +468,15 @@
+@@ -392,6 +476,15 @@
  	finds.show_world()
  	var was:bool=ui.visible
  	ui.hide()
@@ -903,7 +911,7 @@
  	await RenderingServer.frame_post_draw
  	var image:=get_viewport().get_texture().get_image()
  	if OS.has_feature("web"):
-@@ -440,7 +525,7 @@
+@@ -440,7 +533,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -912,7 +920,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,7 +556,26 @@
+@@ -471,7 +564,28 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -930,7 +938,9 @@
 +	previous={}
 +	_free(q,h)
 +	time_left=.0
-+	if tour and not _start_road():_start_driver(true)
++	if tour:
++		if not _start_road():_start_driver(true)
++	else:_outlook(true)
 +	view(0.)
 +	g.region.confirm(rover.pos.x,rover.pos.y,h)
 +
@@ -939,7 +949,7 @@
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
  	mark("Back on the trail")
-@@ -495,6 +599,7 @@
+@@ -495,6 +609,7 @@
  
  func _set_map(show:bool)->void:
  	if mode_map==show:return
@@ -947,7 +957,7 @@
  	release_controls()
  	mode_map=show
  	if mode_map:
-@@ -515,10 +620,15 @@
+@@ -515,10 +630,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -964,7 +974,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +646,9 @@
+@@ -536,8 +656,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -975,7 +985,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +737,7 @@
+@@ -626,6 +747,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -983,7 +993,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -795,6 +907,11 @@
+@@ -795,6 +917,11 @@
  func _process(delta:float)->void:
  	if returning or paused or postcard or get_tree().get_meta("web_blur",false):return
  	if not OS.has_feature("web") and not get_window().has_focus():return
@@ -995,12 +1005,14 @@
  	var dt:=minf(delta,.1)
  	controls.sample(dt)
  	if controls.using_pad:pad_ui=true
-@@ -840,6 +957,17 @@
+@@ -840,6 +967,19 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
++		var taking_over:=brake or fast or absf(side)>.02 or absf(move)>.02 or not has_kart
++		if taking_over:rig.parked_yaw=INF
 +		if field_driver:
-+			if brake or fast or absf(side)>.02 or absf(move)>.02 or not has_kart:
++			if taking_over:
 +				_drop_driver()
 +				mark("Free drive",1.35)
 +			else:
@@ -1013,7 +1025,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,10 +986,27 @@
+@@ -858,10 +998,28 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -1028,6 +1040,7 @@
 +				else:
 +					var completed:=field_driver.title
 +					_drop_driver()
++					_outlook(false)
 +					var onward:JavaScriptObject=trail.ground.region.roadGuide(rover.pos.x,rover.pos.y)
 +					if onward and onward.title!=completed:
 +						mark("Next   ·   "+str(onward.title)+"     /     Choose Guide",7.)
@@ -1042,7 +1055,7 @@
  		finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
-@@ -919,6 +1064,22 @@
+@@ -919,6 +1077,22 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -1065,7 +1078,7 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1147,35 @@
+@@ -986,34 +1160,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1131,7 +1144,7 @@
  	finds.show_world()
 --- a/explore/lookout.gd
 +++ b/explore/lookout.gd
-@@ -27,8 +27,32 @@
+@@ -27,8 +27,41 @@
  var tilt_limit:=.24
  var airtime:=.0
  var landing_tilt:=.0
@@ -1147,6 +1160,14 @@
 +var lift_to:=.0
 +var extra_lens:=.0
 +var follow_sights:=false
++var parked_yaw:=INF
++func outlook(h:float,snap:bool)->void:
++	if not orbit or manual or driver_view:return
++	parked_yaw=h
++	if snap:
++		yaw=h
++		desired=h
++
 +func glance(amount:float,toward:float,lift:float,widen:float,dt:float)->void:
 +	if not follow_sights or manual or not orbit or driver_view:amount=.0
 +	var k:=1.-exp(-dt*5.7)
@@ -1157,6 +1178,7 @@
 +	if not manual:elevation=neutral+lift_to
  
  func reset(h:float,kart:bool,snap:=true)->void:
++	parked_yaw=INF
 +	attention=.0
 +	follow_sights=false
 +	lift_to=.0
@@ -1164,10 +1186,11 @@
  	orbit=kart
  	previous_heading=h
  	tilt_limit=.24
-@@ -51,6 +75,10 @@
+@@ -51,6 +84,11 @@
  
  func switch_view()->void:
  	# Keep the compass bearing, including a deliberate look over a shoulder.
++	parked_yaw=INF
 +	attention=.0
 +	follow_sights=false
 +	lift_to=.0
@@ -1175,23 +1198,25 @@
  	driver_view=not driver_view
  	neutral=-.055 if driver_view else -.235
  	elevation=clampf(elevation,-1.19,.23) if manual else neutral
-@@ -65,6 +93,11 @@
+@@ -65,6 +103,12 @@
  func input(x:float,y:float,z:float)->void:
  	var chase:=orbit and not driver_view
  	if absf(x)+absf(y)>.000001:
-+		if not manual and attention>.001:
++		if not manual and (attention>.001 or is_finite(parked_yaw)):
 +			desired=yaw
 +			elevation=pitch
++		parked_yaw=INF
 +		follow_sights=false
 +		attention=.0
  		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
  		# A hill can lift the boom temporarily. Only explicit tilt edits
  		# the saved pitch, starting from the reachable angle on this slope.
-@@ -88,13 +121,15 @@
+@@ -88,13 +132,16 @@
  	if orbit and manual:
  		desired=wrapf(desired+turn_delta,-PI,PI)
  		yaw=wrapf(yaw+turn_delta,-PI,PI)
 -	elif orbit:desired=heading
++	elif orbit and is_finite(parked_yaw):desired=parked_yaw
 +	elif orbit:desired=heading+attention*clampf(angle_difference(heading,bearing),-1.815,1.49)
  	var rate:=10.5 if recentering else (31. if manual or not orbit else 7.3+pace*.29)
  	# Avoid the snap from a parked portrait back into chase. Match normal
@@ -1205,7 +1230,7 @@
  		across=clampf(across,-cap,cap)
  	yaw=wrapf(yaw+across,-PI,PI)
  	var rise_to:=(elevation-pitch)*(1.-exp(-dt*(11. if recentering else 29.)))
-@@ -150,16 +185,22 @@
+@@ -150,16 +197,22 @@
  		direction=ray(angle_h,angle_v)
  	else:
  		var fast:=smoothstep(1.,14.,absf(r.speed))
@@ -1231,7 +1256,7 @@
  		# Raise the boom on an uphill bank before retracting it. Recheck
  		# the entire ray, including the near plane, after any adjustment.
  		var end:=center-ray(angle_h,angle)*chase
-@@ -203,5 +244,6 @@
+@@ -203,5 +256,6 @@
  		eye=center-look*arm
  		eye.y=maxf(eye.y,g.height(Rover.flat(eye))+.20)
  		var ahead:=r.steer*fast*.069 if not manual and not rear else .0

@@ -23,6 +23,7 @@ var active:=false
 const ORIGIN:=Vector2(10320.,1800.)
 var lookout:=false
 var open_road:=false
+var giant:=false
 var title:="Skull Rock Trail"
 func _init(site:JavaScriptObject,entrance:=false,road:=false):
 	open_road=road
@@ -32,6 +33,7 @@ func _init(site:JavaScriptObject,entrance:=false,road:=false):
 	pace=JavaScriptBridge.js_buffer_to_packed_byte_array(site.slow if entrance else site.pace).to_float32_array()
 	if entrance:span=input[input.size()-1]*pace.size()/float(pace.size()-1)
 	if road:
+		giant=site.stop.mode=="giant"
 		title=str(site.title)
 		span=site.span
 	spacing=span/float(pace.size()-int(road))
@@ -116,7 +118,10 @@ func sights(camera,driver:Rover,dt:float)->void:
 	var lift:=.0
 	var lens:=.0
 	var d:=station
-	if active and not open_road:
+	if active and giant and d>span-18.:
+		f=smoothstep(span-18.,span-3.,d)
+		angle=Rover.angle(Vector2(-1568.,26804.5)-driver.pos)
+	elif active and not open_road:
 		if lookout and d<54.:
 			var front:=Vector2(44.6,-11.5)+ORIGIN-driver.pos
 			f=(.63+.37*smoothstep(11.,31.,d))*(1.-smoothstep(36.5,48.9,d))
