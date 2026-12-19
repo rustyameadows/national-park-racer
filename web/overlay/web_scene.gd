@@ -203,6 +203,7 @@ func submit(dt:float)->void:
 			a.append(host.gear[i].air)
 			a.append(r.water[i])
 			a.append(r.loose[i])
+			a.append(r.brake[i])
 		pins(host.pickups,a)
 		packet=actions(kit)
 		if seat2>=0:
@@ -210,5 +211,7 @@ func submit(dt:float)->void:
 			a.append_array(PackedFloat32Array([other.camera.fov,r.meters[seat2],r.speed[seat2],other.surge,r.skid[seat2],host.gear[seat2].air,r.water[seat2],camera.cull_mask,other.camera.cull_mask]))
 			lens(other.camera,a)
 			pins(host.split.second_pins,a)
-	elif visit:things(a)
+	elif visit:
+		a.append(visit.rover.brake)
+		things(a)
 	port.draw(Marshalls.raw_to_base64(a.to_byte_array()),id,seat2,packet,false if studio else host.night,0 if studio else host.weather)

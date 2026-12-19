@@ -16,13 +16,13 @@ module.exports=async(page,views=1)=>{
   // A single physics packet feeds these views, regardless of which player
   // supplies the camera. Test simultaneous contact and film on the grid.
   const wheels=await page.evaluate(async()=>{
-   const {supportOffset,stainOffset,groundIndex}=await import('./gpu/rolling.js');
+   const {supportOffset,stainOffset,groundIndex,brakeOffset}=await import('./gpu/rolling.js');
    const [a,b]=parkScene.views;
    const snapshots=[];
    for(let i=0;i<12;i++){
     if(!a.frame[28+16*i]||!b.frame[28+16*i])continue;
     const at=supportOffset+16*i,layer=stainOffset+4*i,base=groundIndex(a.frame,i);
-    const read=v=>[...v.value.subarray(at,at+16),...v.value.subarray(layer,layer+4),...v.frame.subarray(base,base+3)];
+    const read=v=>[...v.value.subarray(at,at+16),...v.value.subarray(layer,layer+4),...v.frame.subarray(base,base+4),v.value[brakeOffset+i]];
     snapshots.push([read(a),read(b)]);
    }
    return snapshots;
@@ -32,6 +32,7 @@ module.exports=async(page,views=1)=>{
    assert(a.every(Number.isFinite));
    assert.deepEqual(a,b,'contact changed with the camera');
    assert.equal(a[19],a[20],'wrong airborne state');
+   assert.equal(a[23],a[24],'wrong brake state');
    for(let k=3;k<16;k+=4)assert(a[k]>.025&&a[k]<.296,'invalid hub width '+a[k]);
   }
  }

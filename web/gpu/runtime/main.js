@@ -2,7 +2,7 @@ import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cro
 import {skylight} from './skylight.js';
 import {Underfoot} from './underfoot.js';
 import {Grove} from './crowns.js';
-import {globalFloats,supports,coating,groundIndex} from './rolling.js';
+import {globalFloats,supports,coating,groundIndex,brakeOffset} from './rolling.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
 
@@ -347,6 +347,7 @@ export async function createView(d,canvas,options,assets,side){
    if(!fr[28+16*slot])continue;
    supports(vals,fr,slot,info);
    const ground=groundIndex(fr,slot);
+   vals[brakeOffset+slot]=fr[ground+3];
    const surface=explore?fr[13]:fr[ground+2]>.32?6:5;
    if(!studio)coating(vals,slot,dt,fr[29+16*slot],surface,fr[ground],wet,snow,fr[ground+1],t===0);
    const part=assets.ready.get(id);

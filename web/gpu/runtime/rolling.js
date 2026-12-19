@@ -1,13 +1,14 @@
 // Each wheel has its own pose in the animation packet. Express the point
 // below the hub in the same sprung frame that the ground shader uses.
 // This also removes the scale difference between Explore, races and Studio.
-// The three values per racer precede the forty pickup transforms, which
+// The four values per racer precede the forty pickup transforms, which
 // remain the last records of each camera packet.
-export const wheelStates=3*12;
-export const groundIndex=(frame,slot)=>frame.length-480-wheelStates+slot*3;
+export const wheelStates=4*12;
+export const groundIndex=(frame,slot)=>frame.length-480-wheelStates+slot*4;
 export const supportOffset=304;
 export const stainOffset=supportOffset+12*4*4;
-export const globalFloats=stainOffset+12*4;
+export const brakeOffset=stainOffset+12*4;
+export const globalFloats=brakeOffset+12;
 export function supports(out,frame,slot,info){
  const b=32+16*slot;
  const scale2=frame[b]**2+frame[b+4]**2+frame[b+8]**2;

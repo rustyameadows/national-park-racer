@@ -355,5 +355,5 @@ fn sandWash(i:Out,v:vec3f,normal:vec3f,light:Light)->vec3f{
  var rgb=irradiance(i.world,n,mat,vis,light,shade);
  rgb+=spec(n,v,u.sun.xyz,.914-.14*chip.g-.152*sealed,vec3f(.034))*vis*vec3f(2.84,1.89,1.31);
  rgb+=mat*vec3f(.017,.032,.084)*(1.-vis);
- return rgb*contact.x;
+ return rgb*contact.x+returnLight(contact.z,u.weather.x*sealed*.542);
 }

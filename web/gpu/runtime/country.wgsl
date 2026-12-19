@@ -75,7 +75,8 @@ fn boulevard(i:Out,p:vec3f,v:vec3f,way:texture_2d<f32>,lit:vec3f)->vec3f{
  light.bounce=vec3f(.168,.096,.047);light.sky=1.;light.ao=.95;light.direct=sun;
  var l=irradiance(i.world,n,color,sun,light,.928);
  l+=vec3f(.052,.047,.043)*pow(1.-sat(dot(n,v)),4.)*sun*(.25+.28*chip.a);
- return mix(lit,l*wheelShadows(i.world).x,transition*tar);
+ let signal=wheelShadows(i.world);
+ return mix(lit,l*signal.x+returnLight(signal.z,.57*u.weather.x),transition*tar);
 }
 
 // Animated shorebreak follows the measured outer coast. The crest and
@@ -229,7 +230,8 @@ fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
   l=mix(l,open,portal*portal)*(1.-.764*away*tunnelShade);
  }
  if(a<.07){
-  l*=wheelShadows(i.world).x;
+  let poolLight=wheelShadows(i.world);
+  l=l*poolLight.x+returnLight(poolLight.z,.131);
  }
  let air=1.-exp(-.00217*max(.0,dist-11.));
  return mix(l,vec3f(.168,.163,.181),air);
@@ -786,7 +788,8 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   if(salt){pool=breakers(p,v,beach,pool,sun,light.sky);}
   l=mix(l,pool,water);
  }
- l*=wheelShadows(i.world).x;
+ let poolLight=wheelShadows(i.world);
+ l=l*poolLight.x+returnLight(poolLight.z,.266*u.weather.x);
  if(rialto>.01&&u.spare.y>.95&&swash>.01){
   let screen=toScreen(i.world);
   let uvWet=screen.xy/max(.0001,screen.w)*vec2f(.5,-.5)+.5;

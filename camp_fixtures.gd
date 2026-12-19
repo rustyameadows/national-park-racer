@@ -398,6 +398,11 @@ func _moving_piece()->void:
 			_peg(-Y*.082,Z,.082,.012,CHILI,ENAMEL)
 			_peg(-Y*.082+Z*.009,Z,.062,.009,"8d3425",ENAMEL)
 			_peg(-Y*.082+Z*.016,Z,.014,.012,ALUMINUM)
+			if close:
+				for j in 6:
+					var b:=Basis(Z,j*TAU/6.)
+					var pos:=-Y*.082+b.x*.039+Z*.019
+					_rod(pos-b.x*.013-b.y*.007,pos+b.x*.013+b.y*.007,.004,"522c23")
 			_hoop(-Y*.082+Z*.012,Basis.IDENTITY,.074,.006,"e65629",ENAMEL)
 		Cast.FERN:
 			label="Contact prints"
@@ -511,3 +516,224 @@ func emote(t:float,energy:float,side:float)->void:
 	for flag in _cloth:flag.rotation.x-=.238*tilt
 	for i in _mallets.size():_mallets[i].rotation.x+=tilt*(.184 if i==0 else -.221)
 	if _awning:_awning.rotation.x-=.16*tilt
+
+# Hardware on the faces the driver sees most. Keep the center of the
+# number board clear, even at full bump or with the rear cam reversed.
+func _bumper_strap(root:Vector3,hand:float)->void:
+	var col:=ALUMINUM if id in [Cast.GUS,Cast.DASH,Cast.MICA] else BRASS
+	var span:=.024 if id in [Cast.MAPLE,Cast.GUS,Cast.RIFF] else .017
+	_box(root,Vector3(span,.085,.068),col,METAL,.007)
+	for s:float in SIDES:
+		var q:=root+Vector3(0.,.051*s,.069)
+		_peg(q,Z,.011,.004,IRON)
+		_peg(q+.004*Z,Z,.008,.006,HONEY)
+		var rib:=root+X*hand*s*span*.766
+		_rod(rib+Z*.068-Y*.071,rib+Z*.068+Y*.071,.0026,"855537")
+	_rod(root+Z*.068-Y*.074,root+Z*.068+Y*.074,.0029,"dba270")
+	_peg(root+Y*.085,Y,.009,.003,IRON)
+
+# A rolled steel cup with open interior and an oval loop spot-welded to
+# the barrel. Center of the handle is the attachment point on the pack.
+func _cup(pin:Vector3,b:Basis,col:String,rad:float,mark:String)->void:
+	var p:=pin-b.x*1.377*rad-b.y*.05*rad
+	var rail:=PackedVector3Array()
+	for i in 17:
+		var a:=i*PI/16.
+		rail.append(p+(b.x*(.932+.762*sin(a))+b.y*.669*cos(a))*rad)
+	_wire(rail,.129*rad,col,ENAMEL,b.z)
+	_rod(p-rad*b.y,p-.83*rad*b.y,.914*rad,col,ENAMEL)
+	for j:float in SIDES:
+		c._grid(24,4,func(u:float,v:float):
+			var a:=u*TAU*j
+			return p+rad*((b.x*cos(a)-b.z*sin(a))*(.899+.043*j+.06*v)+b.y*(1.994*v-.98)),
+			col if j>0 else _grain(col,.52),ENAMEL)
+	_hoop(p+b.y*rad*1.014,b*TOP,.962*rad,.088*rad,"eee0be",ENAMEL)
+	_hoop(p-b.y*rad*.922,b*TOP,.87*rad,.064*rad,INK)
+	_peg(p+b.z*.878*rad,b.z,.542*rad,.144*rad,IVORY,ENAMEL)
+	_pine(p+b.z*1.045*rad,b,.938*rad,mark)
+	_peg(pin-b.z*.085,b.z,.011,.1,IRON)
+	_peg(pin+b.z*.011,b.z,.022,.009,GOLD)
+
+func _blanket_binding(p:Vector3,r:float,w:float,col:String,trim:String)->void:
+	for hand:float in SIDES:
+		for j in 3:
+			var end:=p+X*(w-.027-j*.036)*hand
+			var span:=.014 if j==1 else .006
+			_rod(end-X*span,end+X*span,r+.0017,trim if j==1 else col,TWILL)
+
+func _trip_kit()->void:
+	match id:
+		Cast.MAPLE:
+			_blanket_binding(Vector3(0.,1.279,.741),.139,.462,"ebcd88","214d42")
+			_cup(Vector3(-.176,.799,1.113),Basis(Z,-.644),"1f6859",.091,PINE)
+		Cast.JUNE:
+			# Brass baggage check, eyelet and string tied to the suitcase.
+			var b:=Basis(Z,.321)
+			var pin:=Vector3(.159,.807,1.004)
+			var center:=pin-b.y*.091
+			_box(center,Vector3(.058,.108,.006),"e8bf7c",HIDE,.004,b)
+			_box(center-b.y*.036+Z*.007,Vector3(.057,.032,.003),"a2412b",HIDE,.002,b)
+			_peg(pin,Z,.016,.008,HICKORY)
+			_hoop(pin+Z*.011,b,.014,.0037,GOLD)
+			_wire([pin+Z*.016,pin+Vector3(-.033,.041,.009),Vector3(.118,.861,.95),Vector3(.153,.829,.937),pin-Z*.015],.0049,LINEN,TWILL)
+			for j in 3:
+				var pos:=center+Z*.007+b.y*(.051-j*.014)
+				_rod(pos-b.x*.039,pos+b.x*(.018 if j==1 else .039),.0031,IRON)
+			_stamp(center-b.y*.036+Z*.012,b,.031,IVORY)
+		Cast.GUS:
+			# Drop gate latches and the eye on the towing frame.
+			for s:float in SIDES:
+				var frame:=Vector3(.353*s,.637,1.085)
+				_box(frame,Vector3(.029,.112,.007),"8b6b50",METAL,.005)
+				_rod(frame-Y*.06,frame+Y*.078,.02,ALUMINUM)
+				_peg(frame-Y*.069+Z*.011,Z,.016,.014,GOLD)
+				_box(frame+Y*.063+Z*.023,Vector3(.052,.038,.014),IRON,METAL,.008)
+				_rod(frame+Y*.056+Z*.035-X*.036,frame+Y*.056+Z*.035+X*.036,.009,GOLD)
+				_peg(frame+Y*.077+Z*.037,Z,.008,.005,"c79762")
+			_rod(Vector3(0.,.284,.902),Vector3(0.,.284,1.151),.041,IRON)
+			_hoop(Vector3(0.,.268,1.151),Basis.IDENTITY,.057,.016,"bb4022")
+			_blanket_binding(Vector3(0.,1.305,.708),.128,.416,"e3ba79","723121")
+		Cast.PIP:
+			# A cork lifebuoy lashed to the canoe stem.
+			var pin:=Vector3(0.,.672,1.286)
+			_rod(pin-Z*.084,pin,.025,OAK,TIMBER)
+			_hoop(pin,Basis.IDENTITY,.133,.039,"d34621",TWILL)
+			for k in 4:
+				var center:=.6+PI*k*.5
+				c._grid(6,12,func(u:float,v:float):
+					var a:=center+.357*(u-.5)
+					return pin+(X*cos(a)+Y*sin(a))*(.133+.041*cos(v*TAU))+Z*.041*sin(v*TAU),LINEN,TWILL)
+				var rope:=PackedVector3Array()
+				for j in 12:
+					var t:=j/11.
+					var a:=center+PI*.5*t
+					rope.append(pin+(X*cos(a)+Y*sin(a))*(.17+.03*sin(t*PI)))
+				_wire(rope,.008,"d39b5b",TWILL)
+			_wire([pin+Y*.13-Z*.063,pin+Y*.18-Z*.021,pin+Y*.179+Z*.027,pin+Y*.119+Z*.039,pin+Y*.083,pin+Y*.126-Z*.05],.009,BRASS)
+		Cast.VEGA:
+			# Cobalt enamel bezel around the constellation stamped on the case.
+			var center:=Vector3(0.,.546,.891)
+			_box(center-Z*.006,Vector3(.229,.061,.007),"1c3745",ENAMEL,.006)
+			_loop(center+Z*.002,Basis.IDENTITY,Vector2(.231,.064),.006,GOLD)
+			for s:float in SIDES:
+				var pin:=center+X*.257*s-Z*.002
+				_peg(pin,Z,.015,.008,BRASS)
+				_peg(pin+Z*.007,Z,.009,.004,GOLD)
+				_peg(Vector3(.282*s,.679,.915),Z,.012,.003,GOLD)
+			_rod(center-X*.18+Z*.002,center+X*.18+Z*.002,.0024,"e2ad5f")
+		Cast.DASH:
+			# Six turbine vanes inside a rolled exhaust lip.
+			var throat:=Vector3(0.,.705,1.078)
+			for side:float in SIDES:
+				c._grid(32,1,func(u:float,v:float):
+					var spin:=u*TAU*side
+					return throat+Z*(.031*v-.016)+(X*cos(spin)+Y*sin(spin))*(.09+side*.008),
+					ALUMINUM if side>0. else IRON,METAL)
+			_hoop(throat+Z*.015,Basis.IDENTITY,.09,.009,"eccb94")
+			_hoop(throat-Z*.014,Basis.IDENTITY,.097,.006,IRON)
+			for j in 6:
+				var b:=Basis(Z,j*TAU/6.)
+				_box(throat+b.x*.039,Vector3(.024,.009,.008),"ab9987",METAL,.004,b*Basis(X,.62))
+			_rod(throat-Z*.017,throat+Z*.022,.027,"d79549",METAL,.006)
+			for s:float in SIDES:
+				for i in 3:
+					var p:=Vector3((.131+.044*i)*s,.691,.979-.029*i)
+					var b:=Basis(Y,s*(.488+.129*i))
+					_box(p,Vector3(.015,.061,.009),IRON,METAL,.01,b)
+					_rod(p+b.x*s*.012-Y*.052,p+b.x*s*.012+Y*.048,.006,ALUMINUM)
+		Cast.FERN:
+			# Film cartridge in a leather sleeve. Leave the center and left of
+			# the case clear for the white tip of the fox's swinging tail.
+			var base:=Vector3(.286,.595,.911)
+			_peg(base,Y,.066,.168,"ebaf34",ENAMEL)
+			_peg(base+Y*.164,Y,.068,.014,INK)
+			_peg(base+Y*.176,Y,.034,.024,IRON)
+			_hoop(base+Y*.147,TOP,.068,.005,CHILI,ENAMEL)
+			_hoop(base+Y*.116,TOP,.068,.005,CHILI,ENAMEL)
+			_peg(base+Y*.062,Y,.072,.032,HICKORY,HIDE)
+			_mount_photo_clips(base)
+		Cast.RIFF:
+			var board:=Vector3(-.016,.45,.973)
+			_peg(board,Y,.07,.214,"307774",ENAMEL)
+			_peg(board+Y*.034,Y,.071,.114,"efc777",TWILL)
+			_peg(board+Y*.211,Y,.074,.018,"cf9960")
+			_peg(board+Y*.228,Y,.03,.019,BRASS)
+			_peg(board+Y*.079+Z*.067,Z,.04,.006,"a73125",ENAMEL)
+			_pine(board+Y*.079+Z*.074,Basis.IDENTITY,.073,LINEN)
+			_hoop(board+Y*.03,TOP,.076,.005,GOLD)
+			_hoop(board+Y*.178,TOP,.076,.005,GOLD)
+			_rod(board+Z*.075-Y*.017,board+Z*.075+Y*.178,.006,BRASS)
+			_blanket_binding(Vector3(.203,1.161,.721),.082,.278,"dfb366","1f5251")
+		Cast.MICA:
+			# A leather closure with an oval brass turn button.
+			var pin:=Vector3(-.071,.766,1.059)
+			_box(pin+Y*.034,Vector3(.044,.09,.009),BELT,HIDE,.01)
+			_wire([pin+Y*.091-Z*.031,pin+Y*.143-Z*.003,pin+Y*.157+Z*.014,pin+Y*.172+Z*.016],.013,BELT,HIDE,X)
+			_box(pin+Z*.013,Vector3(.061,.051,.011),BRASS,METAL,.009)
+			_box(pin+Z*.023,Vector3(.047,.023,.007),IRON,METAL,.006)
+			_ball(pin+Z*.033,Vector3(.038,.014,.009),GOLD)
+			for s:float in SIDES:_peg(pin+Y*.036*s+Z*.023,Z,.006,.004,HONEY)
+		Cast.KIP:
+			# Climbing rope and a locking carabiner on a bar-tacked loop.
+			var knot:=Vector3(.29,.838,1.012)
+			_box(knot-.027*Z,Vector3(.047,.031,.072),BELT,HIDE,.012)
+			_peg(knot+Z*.044,Z,.014,.017,GOLD)
+			var b:=Basis(Z,.18)
+			for j in 3:
+				var cord:=PackedVector3Array()
+				var size:=.067+j*.018
+				for i in 27:
+					var a:=i*TAU/26.
+					cord.append(knot+X*(size*cos(a))+Y*(size*1.335*sin(a)-.112)+Z*(.047+.009*j))
+				_wire(cord,.012,"cd6832" if j==1 else "d99643",TWILL)
+			var pin:=knot+Vector3(-.024,-.077,.099)
+			_wire([pin+b*Vector3(-.021,-.021,0.),pin+b*Vector3(-.04,.062,0.),pin+b*Vector3(-.023,.095,0.),pin+b*Vector3(.02,.1,0.),pin+b*Vector3(.047,.072,0.),pin+b*Vector3(.043,.044,0.),pin+b*Vector3(.016,-.041,0.),pin+b*Vector3(-.012,-.05,0.),pin+b*Vector3(-.021,-.021,0.)],.011,ALUMINUM)
+			_rod(pin+b*Vector3(.021,-.027,0.),pin+b*Vector3(.04,.032,0.),.016,"396378",ENAMEL)
+		Cast.SCOUT:
+			# A folded pocket chart tucked below the wooden scale.
+			var b:=Basis(Z,-.036)
+			var page:=Vector3(.069,.552,.969)
+			for j in 3:
+				_box(page-Z*.006*j+X*.006*j,Vector3(.163,.063,.004),"ebd6aa" if j==0 else "b98554",TWILL,.002,b)
+			for j in 5:
+				var ink:=PackedVector3Array()
+				for k in 14:
+					var x:=k*.021-.151
+					ink.append(page+b*Vector3(x,.018*sin(x*35.+.48*j)+j*.015-.031,.0055))
+				_wire(ink,.0018,"c88a5e",HIDE)
+			_box(page+X*.073+Z*.006,Vector3(.014,.062,.005),BELT,HIDE,.003,b)
+			_peg(page-X*.122+Y*.027+Z*.005,Z,.021,.003,PINE,HIDE)
+			_pine(page-X*.122+Y*.027+Z*.009,b,.037,IVORY)
+			_rod(page+b*Vector3(-.164,-.036,.021),page+b*Vector3(.185,-.033,.021),.011,"bf3d23",ENAMEL)
+			_rod(page+b*Vector3(-.187,-.036,.021),page+b*Vector3(-.164,-.036,.021),.003,"dbc590",TIMBER,.011)
+			_rod(page+b*Vector3(.131,-.033,.021),page+b*Vector3(.169,-.033,.021),.013,GOLD)
+			for s:float in SIDES:
+				var grip:=page+b*Vector3(.091*s,-.033,.021)
+				_hoop(grip,b*STARBOARD,.012,.004,BRASS)
+				_rod(grip-Z*.013,grip-Z*.072,.009,GOLD)
+				_box(grip-Z*.078+Y*.046,Vector3(.018,.063,.009),BELT,HIDE,.007)
+		Cast.RIO:
+			# Printed rising sun on the drum head. Use the same dye for the
+			# rim and pennants, outside the high-contrast number tag.
+			var skin:=Vector3(0.,.619,1.065)
+			_hoop(skin,Basis.IDENTITY,.319,.005,"934625",HIDE)
+			_hoop(skin,Basis.IDENTITY,.297,.003,"b47a39",HIDE)
+			for j in 18:
+				var b:=Basis(Z,TAU*j/18.)
+				var tip:=.281 if j%2==0 else .243
+				_print(skin,b,[Vector2(-.031,.19),Vector2(0.,.146),Vector2(.03,.19),Vector2(0.,tip)],"bf4e25" if j%2==0 else "e0a345")
+			_peg(skin-Z*.003,Z,.157,.004,"bc4626",HIDE)
+			_hoop(skin,Basis.IDENTITY,.161,.006,"e6a04b",HIDE)
+			for j in 10:
+				var a:=TAU*j/10.
+				var lug:=skin+(X*sin(a)+Y*cos(a))*.377
+				_peg(lug-Z*.035,Z,.019,.042,BRASS)
+				_peg(lug+Z*.006,Z,.013,.011,"edc783")
+
+func _mount_photo_clips(base:Vector3)->void:
+	# Flush corners avoid catching Fern's tail on the road.
+	var edge:=base+Vector3(-.039,-.042,.098)
+	var b:=Basis(Z,.158)
+	_mountain(edge,.07,b,true)
+	_peg(edge+X*.038+Y*.033+Z*.009,Z,.008,.006,GOLD)
+	_rod(base+Y*.075+Z*.075,edge+X*.044+Y*.041,.006,BRASS)

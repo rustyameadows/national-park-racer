@@ -167,10 +167,26 @@ func _headlight(p:Vector3,r:float,axis:=FRONT,metal:=BRASS)->void:
 				_rod(q-span,q+span,.0019,"8e6a49",METAL)
 
 func _rear_lamp(p:Vector3,r:=.054)->void:
-	_peg(p,Z,r,.034,BRASS)
-	_peg(p+Z*.031,Z,r*.866,.016,"9f2714",BULB)
-	_ball(p+Z*.047,Vector3(.7,.7,.22)*r,"f83c16",BULB)
-	if close:_hoop(p+Z*.045,Basis.IDENTITY,r*.79,.0047,"71312c")
+	if not close:
+		_peg(p,Z,r,.034,BRASS)
+		_ball(p+Z*.037,Vector3(.852,.852,.29)*r,"d72312",BULB)
+		return
+	# Rubber gasket, spun brass shade and an inset prismatic red lens.
+	var size:=r*1.173
+	_peg(p,Z,size,.012,IRON)
+	_rod(p+Z*.01,p+Z*.034,r*1.12,"b98252",METAL,r*.961)
+	var center:=p+Z*.034
+	_hoop(center,Basis.IDENTITY,r*.922,.0058,"efb675")
+	_peg(center,Z,r*.826,.004,INK)
+	c._grid(40,7,func(u:float,v:float):
+		var q:=.792*(1.-v*.97)
+		var depth:=.34-.353*q*q+.032*cos(u*TAU*10.)*minf(1.,q*3.)
+		var ray:=X*cos(TAU*u)+Y*sin(TAU*u)
+		return center+r*(ray*q+Z*depth),"b8160d",BULB)
+	_hoop(center+Z*.251*r,Basis.IDENTITY,r*.506,.0029,"e64c26",ENAMEL)
+	_ball(center+Z*.364*r+Y*.211*r-X*.167*r,Vector3(.18,.07,.026)*r,"ffe1b9",ENAMEL)
+	for s:float in SIDES:
+		_peg(center+r*.95*s*X,Z,.0048,.006,ALUMINUM)
 
 # Mounting points for sewn-on patches, painted roundels and license numerals.
 func _print(p:Vector3,b:Basis,poly:Array,col:String,m:=HIDE)->void:
@@ -256,6 +272,14 @@ func _plate(p:Vector3,num:String,b:=Basis.IDENTITY)->void:
 	_box(p,Vector3(w,.083,.019),IRON,METAL,.013,b)
 	_box(p+.018*b.z,Vector3(w-.008,.075,.007),IVORY,ENAMEL,.006,b)
 	for s:float in SIDES:
-		_peg(p+b.x*(w-.025)*s+b.z*.024,b.z,.007,.004,BRASS)
+		var stud:=p+b.x*(w-.025)*s+b.z*.024
+		if close:
+			_peg(stud,b.z,.009,.002,"836445")
+			_peg(stud+b.z*.002,b.z,.0068,.004,"e2a458")
+			_rod(stud+b.z*.006-(b.x+b.y)*.0034,stud+b.z*.006+(b.x+b.y)*.0034,.0012,IRON)
+		else:_peg(stud,b.z,.007,.004,BRASS)
+	if close:
+		_loop(p+b.z*.024,b,Vector2(w-.011,.073),.003,"ce9351")
+		_loop(p+b.z*.0245,b,Vector2(w-.016,.068),.0016,BELT)
 	for i in num.length():
 		_digit(p+b.z*.026+b.x*(i-(num.length()-1)*.5)*.072,b,int(num[i]),.0097,INK)

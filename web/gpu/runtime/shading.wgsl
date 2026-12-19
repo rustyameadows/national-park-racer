@@ -303,8 +303,8 @@ fn hillside(i:Out,view:vec3f,n0:vec3f,light:Light)->vec3f{
  }
  return c*occlusion;
 }
-fn wheelShadows(p:vec3f)->vec2f{
- var shade=1.;var wake=0.;
+fn wheelShadows(p:vec3f)->vec3f{
+ var shade=1.;var wake=0.;var glow=0.;
  for(var j=0u;j<12u;j++){
   let rider=u.riders[j];
   let local=p-vec3f(rider.a.w,rider.b.w,rider.c.w);
@@ -329,8 +329,28 @@ fn wheelShadows(p:vec3f)->vec2f{
   shade*=1.-free*(.531*rim+.422*contact*(1.-smoothstep(.034,.194,altitude)));
   let plume=1.-smoothstep(.47*breadth,breadth+.074+.046*max(0.,q.y),abs(d.x));
   wake=max(wake,plume*free*smoothstep(.26,.88,q.y)*(1.-smoothstep(1.,7.,q.y)));
+  // Reflect the two stop lights on this patch of ground. Keep the
+  // footprint centered on the axle, even in reverse and split screen.
+  let stop=smoothstep(.04,.89,u.stop[j>>2u][j&3u]);
+  if((stop>.002||u.site.w>.5)&&q.y>.984){
+   // Mirror the lamp across the local ground plane, then intersect the
+   // segment to this camera with the plane. Turning to look across a
+   // wet road moves the reflection away from the tail of the kart.
+   let eye=u.eye.xyz-p;
+   let high=max(.001,dot(eye,vec3f(rider.a.y,rider.b.y,rider.c.y))*inv);
+   let shift=(.417-dx)/high;
+   let reflected=q-vec2f(dot(eye,x),dot(eye,z))*inv*shift;
+   let spread=.126+.047*max(.0,q.y-1.);
+   let glint=sq((abs(reflected.x)-.33)/spread)+sq((reflected.y-1.158)/.52);
+   let pool=sq((abs(q.x)-.33)/.394)+sq((q.y-1.33)/.624);
+   let glowMask=rooted*smoothstep(.99,1.34,q.y)*(1.-smoothstep(.25,.677,abs(dx)));
+   glow+=glowMask*(.19*exp(-pool)+1.16*exp(-glint))*(.032*u.site.w+.86*stop);
+  }
  }
- return vec2f(shade,wake);
+ return vec3f(shade,wake,glow);
+}
+fn returnLight(strength:f32,wet:f32)->vec3f{
+ return vec3f(1.,.063,.028)*strength*(.043+.141*u.site.w+.694*wet);
 }
 fn puddleRain(p:vec2f)->vec2f{
  let x=p*1.683;
@@ -421,7 +441,7 @@ fn dirt(i:Out,v:vec3f,normal:vec3f,light:Light)->vec3f{
   color+=forest*fresnel*(.114+.936*wet)+vec3f(.621,.743,.793)*dot(ripple,ripple)*2.37;
  }
  let shadow=mix(vec3f(1.048,1.02,1.012),vec3f(1.05,1.036,.996),sun);
- return color*contact.x*mix(shadow,vec3f(1.),u.track.y);
+ return color*contact.x*mix(shadow,vec3f(1.),u.track.y)+returnLight(contact.z,wet*clamp(.73+2.637*(chip.g-.428)+.98*(dust.g-.515),.17,1.38));
 }
 fn studioFloor(i:Out)->vec3f{
  let xy=i.world.xz;
@@ -615,6 +635,7 @@ fn studioFloor(i:Out)->vec3f{
  let above=dot(up,p-vec3f(rider.a.w,rider.b.w,rider.c.w))/max(.001,dot(up,up));
  let span=length(fwidth(local));
  let close=1.-smoothstep(.0016,.013,span);
+ let field=1.-smoothstep(.018,.062,span);
  let detail=1.-smoothstep(.0035,.025,span);
  let broad=triplanar(mineral,local*1.14,i.init);
  let napped=triplanar(fibers,local*vec3f(2.83,1.74,2.83),i.init);
@@ -655,8 +676,10 @@ fn studioFloor(i:Out)->vec3f{
   let weave=select(select(canvas.g,canvas.r,s==4u),napped.a,s==1u)-.5;
   let twill=sin(259.*(local.y+.326*local.x)+3.4*broad.g);
   let lint=.357*(broad.g-.491)+1.16*weave+.066*twill;
-  mat*=1.+close*lint;
-  h=.00286*weave+.00038*twill*detail;
+  let crossing=sin(98.*local.y-18.*local.x+1.7*broad.g)*sin(111.*local.x+18.*local.y+2.6*broad.b);
+  let tuft=(.416*(broad.g-.491)+.403*weave+.067*crossing)*field;
+  mat*=1.+close*lint+(1.-close)*tuft;
+  h=.00286*weave+.00038*twill*detail+.00039*crossing*field;
   rough=select(.843,.591,s==1u)-.119*wet;
   sheen=select(.236,.084,s==1u);
  }else if(s==10u||s==11u){
@@ -665,10 +688,15 @@ fn studioFloor(i:Out)->vec3f{
   let arc=length(position*vec2f(1.,1.387))*163.+broad.r*9.4+1.73*coat.g;
   let rings=sin(arc)+.35*sin(arc*2.09)+.17*sin(arc*4.018);
   let lines=pow(.5+.5*sin(arc),6.);
+  let across=length(position*vec2f(1.,1.344))*61.5+broad.r*6.+.71*coat.b;
+  let fiber=.082*sin(across)+.049*sin(1.62*across+.58);
+  let plane=select(0.,1.,axle);
+  let depth=field*(1.-.68*detail);
+  mat*=1.+depth*fiber*(1.+.49*plane);
   let cut=select(abs(i.init.z),abs(i.init.x),s==11u);
   mat*=1.026+detail*(.078*rings+.31*(canvas.b-.48))+.29*(broad.g-.514)-.093*cut;
   mat*=mix(vec3f(1.),vec3f(.783,.714,.628),lines*detail);
-  h=(.000672*rings+.00038*lines+.0017*broad.r)*detail;
+  h=(.000672*rings+.00038*lines+.0017*broad.r)*detail+.0073*fiber*depth;
   rough=.554-.145*wet+.088*cut;layer=.127;
  }else if(s==2u){
   rough=.271+.146*(canvas.b-.463)+.17*(broad.g-.427)-.063*wet;
@@ -683,7 +711,14 @@ fn studioFloor(i:Out)->vec3f{
   light+=vec3f(.465,.408,.322)*smoothstep(.873,.931,raw.b);
  }else if(s==8u||s==6u){
   rough=.207;gloss=.068;layer=.51;
-  light=select(vec3f(.44,.027,.011),vec3f(1.,.575,.136),raw.g>.37)*(.241+1.221*sat(dot(v,n0)));
+  let lens=.241+1.221*sat(dot(v,n0));
+  if(s==8u&&raw.g<=.37){
+   let brake=smoothstep(.02,.76,u.stop[who>>2u][who&3u]);
+   let rib=smoothstep(.49,.997,dot(v,n0));
+   light=vec3f(1.,.041,.012)*lens*(.149+.091*u.site.w+brake*(1.78+1.73*rib));
+  }else{
+   light=select(vec3f(.44,.027,.011),vec3f(1.,.575,.136),raw.g>.37)*lens;
+  }
  }else{
   let wear=smoothstep(.682,.84,canvas.a*.62+.38*broad.g);
   mat=mix(mat,vec3f(.666,.411,.254),wear*.741*detail);
@@ -705,6 +740,11 @@ fn studioFloor(i:Out)->vec3f{
   let frost=stain.z*rim*smoothstep(.367,.849,mask);
   mat=mix(mat,vec3f(.946,.976,.991),.872*frost);
   rough=mix(rough,.687,frost);
+ }
+ if(!axle&&s==2u&&local.z>.97){
+  let delta=vec3f(abs(local.x)-.323,local.y-.419,local.z-1.15);
+  let pool=exp(-dot(delta*vec3f(193.,148.,89.),delta));
+  light+=vec3f(.424,.046,.012)*pool*sat(u.stop[who>>2u][who&3u]);
  }
  let n=relief(p,n0,h,.95);
  let color=pigment(mat);

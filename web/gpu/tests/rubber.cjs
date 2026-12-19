@@ -19,7 +19,7 @@ fs.mkdirSync(dir,{recursive:true});
   await p.waitForFunction(()=>window.ready&&parkScene?.frames>30,null,{timeout:75000});
   await require('./renderer.cjs')(p);
   await p.evaluate(async()=>{
-   const {stainOffset,supportOffset}=await import('./gpu/rolling.js');
+   const {stainOffset,supportOffset,brakeOffset,groundIndex}=await import('./gpu/rolling.js');
    const v=parkScene.views[0],draw=v.wakes.draw,queue=parkScene.device.queue,write=queue.writeBuffer;
    window.footSamples=[];
    let records=null;
@@ -33,7 +33,7 @@ fs.mkdirSync(dir,{recursive:true});
     records=[];
     const result=draw.apply(this,arguments);
     const airborne=v.frame[7],widths=Array.from(v.value.slice(supportOffset,supportOffset+16));
-    const sample={time:v.frame[2],speed:v.frame[4],surface:v.frame[13],airborne,records,widths,
+    const sample={time:v.frame[2],speed:v.frame[4],surface:v.frame[13],airborne,records,widths,brake:v.value[brakeOffset],signal:v.frame[groundIndex(v.frame,0)+3],
      coat:Array.from(v.value.slice(stainOffset,stainOffset+4))};
     window.footSamples.push(sample);
     records=null;
@@ -51,6 +51,11 @@ fs.mkdirSync(dir,{recursive:true});
   await p.waitForTimeout(645);
   await p.keyboard.up('w');
   await shot('landing');
+  await p.keyboard.down('s');
+  await p.waitForFunction(()=>footSamples.at(-1)?.brake>.69,null,{timeout:4000});
+  await shot('braking');
+  await p.keyboard.up('s');
+  await p.waitForFunction(()=>footSamples.at(-1)?.brake<.05,null,{timeout:4000});
   const log=await p.evaluate(()=>footSamples);
   fs.writeFileSync(dir+'/contacts.json',JSON.stringify(log));
   const air=log.filter(s=>s.airborne>.087);
@@ -62,6 +67,7 @@ fs.mkdirSync(dir,{recursive:true});
   for(const s of log){
    assert(s.widths.every(Number.isFinite));
    assert.equal(s.airborne,s.coat[3]);
+   assert.equal(s.signal,s.brake);
    for(let j=0;j<4;j++){
     const [x,y,z,w]=s.widths.slice(j*4,j*4+4);
     assert(Math.abs(x)>.44&&Math.abs(x)<.82&&Math.abs(z)>.55&&Math.abs(z)<1);

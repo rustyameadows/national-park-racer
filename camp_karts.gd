@@ -74,10 +74,13 @@ func vehicle()->void:
 		for s:float in SIDES:
 			_rear_lamp(Vector3(.323*s,y,z+.028),.049)
 			_rod(Vector3(.282*s,.306,.838),Vector3(.282*s,y,z-.011),.024,IRON)
+			if close:_bumper_strap(Vector3(.231*s,y,z-.035),s)
 		_plate(Vector3(0.,y,z+.041),NUMBERS[id])
 		if id==Cast.PIP:
 			_rod(Vector3(0.,.367,1.062),Vector3(0.,.362,1.223),.031,BRASS)
 			for s:float in SIDES:_rod(Vector3(.209*s,.378,.774),Vector3(.33*s,.362,1.214),.017,IRON)
+
+	if close:_trip_kit()
 
 func _squab(p:Vector3,h:Vector3,dye:String,lean:=.079)->void:
 	# Tufted pads make a backrest between the luggage and the seat pan.
@@ -570,9 +573,8 @@ func _streamliner()->void:
 		var h:float=(.5-u)*.618
 		var angle:float=v*1.544
 		return Vector3(.321*sin(h),.353*cos(h)*cos(angle),.395*cos(h)*sin(angle))+Vector3(0.,.603,.612),red,ENAMEL,false)
-	_peg(Vector3(0.,.705,.919),Z,.098,.195,ALUMINUM)
-	_peg(Vector3(0.,.705,1.112),Z,.077,.018,CHILI)
-	_peg(Vector3(0.,.705,1.129),Z,.06,.005,INK,HIDE)
+	_peg(Vector3(0.,.705,.919),Z,.098,.145,ALUMINUM)
+	_peg(Vector3(0.,.705,1.061),Z,.088,.007,INK,HIDE)
 	_rod(Vector3(-.038,.787,1.083),Vector3(-.038,.793,1.129),.013,BRASS)
 	_windshield(.699,-.685,.205,.092)
 

@@ -133,6 +133,7 @@ class Stage {
     }
    }else if(this.o.explore){
     sample[groundIndex(sample,0)]=sample[7];
+    sample[groundIndex(sample,0)+3]=packet[at++];
     for(;at<packet.length;at+=17)finds.push(packet.subarray(at,at+17));
     if(sample[5]>.5){cues[0]=sample[2]+1;cues[9]=sample[2]-.2}
    }
