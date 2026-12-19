@@ -171,7 +171,7 @@ export async function createView(d,canvas,options,assets,side){
   if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render("country"),render("foliage"),
     d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
   ]);
-  if(region?.valley)this.veil=await render('falls');
+  if(region?.valley||region?.meta.code==='OLYM')this.veil=await render('falls');
   if(region&&!region.hasRock){
    this.silhouettes=await d.createRenderPipelineAsync({
     label:'Far conifer stands',layout:plan,vertex:{module:mod,entryPoint:'peaks',buffers:[{...vbuf,stepMode:'instance'}]},

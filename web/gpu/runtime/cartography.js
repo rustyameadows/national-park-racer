@@ -90,6 +90,11 @@ export function place(region,x,z){
   if(formation)return formation;
  }
  if(region.valley&&Math.hypot(x+7655,z-3077)<51)return 'Tunnel View';
+ if(region.meta.code==='OLYM'&&x>7310&&x<8610&&z> -10186&&z< -9703){
+  if(Math.hypot(x-8489,z+9787)<24)return 'Canyon Creek Shelter';
+  if(Math.hypot(x-7421,z+10115)<58)return 'Sol Duc Trailhead';
+  if(Math.hypot(x-8553,z+9753)<32)return 'Sol Duc Falls';
+ }
  if(region.meta.code==='OLYM'&&x>29800&&x<33200){
   if(x<30500&&z< -13702)return 'Hurricane Hill';
   if(x<31160&&z< -12210)return 'Hurricane Hill Trail';

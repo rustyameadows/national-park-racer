@@ -1,5 +1,6 @@
 // Coordinates throughout the map are metres east and south of the trail datum.
 // Only the last step into a GPU vertex multiplies by the game's display scale.
+import {fallsDeck,fallsSpan,overFalls,solApproach} from './solduc.js';
 import {mora,onBridge,spanHeight} from './mora.js';
 import {tioga} from './pass.js';
 import {boards} from './garden.js';
@@ -46,7 +47,7 @@ export class District {
   this.roads=lines(paths);
   if(meta.code==='JOTR')realign(meta,this.roads);
   if(meta.code==='YOSE')tioga(meta,this.roads);
-  if(meta.code==='OLYM')mora(meta,this.roads);
+  if(meta.code==='OLYM'){mora(meta,this.roads);solApproach(this.roads)}
   this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
   for(const line of this.roads){
@@ -122,6 +123,7 @@ export class District {
 }
 export const radius=128, W=2*radius+1, span=512, maskSide=1024, tile=32;
 export function contact(patch,x,z){
+ if(patch.falls&&fallsSpan(x,z))return fallsDeck(patch.falls);
  if(patch.bridge&&onBridge(x,z))return spanHeight(x,z,patch.bridge);
  const u=clamp(x-patch.x+radius,0,2*radius-.0001),v=clamp(z-patch.z+radius,0,2*radius-.0001);
  const a=patch.alt,i=Math.floor(u),j=Math.floor(v),k=i+j*W,s=u-i,t=v-j;
@@ -138,6 +140,10 @@ export function maskIndex(patch,x,z){
 export function surface(patch,x,z,margin=0){
  const k=maskIndex(patch,x,z),a=patch.mask;
  if(k<0)return 0;
+ if(patch.falls){
+  if(fallsSpan(x,z))return 2;
+  if(overFalls(x,z))return 4;
+ }
  if(patch.garden&&boards(x,z,true)>-1e3)return 2;
  if(patch.bridge&&onBridge(x,z))return 5;
  const kind=a[k+1]&7;

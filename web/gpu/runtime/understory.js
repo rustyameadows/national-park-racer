@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {fallScene,fallsClear,gorgeForest} from './solduc.js';
 import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
 import {atPoint,pointClear} from './glacier.js';
@@ -143,6 +144,7 @@ export function plant(field,patch){
  }
  function clear(x,z,r,path){
   if(coast&&x>30030&&x<30764&&ridgeClear(x,z,r))return false;
+  if(coast&&fallsClear(x,z,r))return false;
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
   if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)))return false;
@@ -519,6 +521,8 @@ export function plant(field,patch){
  }
  if(patch.garden)boardwalk(cx,cz,put,stain);
  if(coast&&cx>29600&&cx<31200)stair(cx,cz,put,colliders,stain,base,field.datum);
+ if(patch.falls)gorgeForest(cx,cz,base,put,stain);
+ if(patch.falls)fallScene(cx,cz,put,colliders,stain,base,field.datum,clear);
  if(coast)crossing(cx,cz,put,colliders,stain,field.datum);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);

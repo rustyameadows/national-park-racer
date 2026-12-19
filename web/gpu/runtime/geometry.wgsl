@@ -78,6 +78,15 @@ fn world(v:Vertex)->Out {
    let amount=(sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024;
    p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
   }
+  if(k==53u){
+   let age=v.ink.g;
+   let splash=sin(23.*age+v.uv.x*11.+u.track.x*5.41);
+   p+=vec3f(.18*splash,.021*splash,.167*cos(v.uv.y*14.-u.track.x*4.03))*age*age;
+  }
+  if(k==54u){
+   let rate=u.track.x*1.48+p.z*.59;
+   p+=vec3f(.57*sin(rate),.46*cos(rate),.21*sin(rate*.87))*v.uv.y;
+  }
   let t=vec4f(p,1.);
   var pos=vec3f(dot(a.a,t),dot(a.b,t),dot(a.c,t));
   if((k==36u||k==37u||k==35u||k==41u)&&p.y<1.98){

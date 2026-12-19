@@ -1,7 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
 import {shadeInset} from './inset.js';
-import {pullouts,pointParking,ridgeParking} from './pullouts.js';
+import {pullouts,pointParking,ridgeParking,solParking} from './pullouts.js';
 import {foundation} from './boulevard.js';
 import {landing,abutment,west,bank} from './mora.js';
 import {pointGrade,apron as pointApron} from './glacier.js';
@@ -14,6 +14,7 @@ import {cut,inArea,terrace,covered,turnout} from './wawona.js';
 import {berm} from './headlands.js';
 import {Banks,waterCell} from './water.js';
 import {ledge} from './hurricane.js';
+import {solGrades,fallsCut,solPad,woodsPaths} from './solduc.js';
 import {profileRidge,slopeApron} from './ridge-profile.js';
 import {plant,nursery} from './understory.js';
 import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWidth} from './land.js';
@@ -21,7 +22,7 @@ import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWi
 export class Field extends District {
  constructor(meta,vertical,paths,rim,visit,scale){
   super(meta,vertical,paths);
-  if(meta.code==='OLYM')profileRidge(this);
+  if(meta.code==='OLYM'){profileRidge(this);solGrades(this)}
   this.pages=new Map();this.rim=new Float32Array(rim.buffer);
   this.home=visit;this.scale=scale;this.datum=meta.utm[2];
  }
@@ -40,7 +41,7 @@ export class Field extends District {
   const offx=x-r,offz=z-r;
   for(const e of this.nearby(x,z,r+12)){
    if(!e.kind||this.meta.code==='YOSE'&&covered(e))continue;
-   const kind=e.kind===1&&this.meta.code==='OLYM'&&this.meta.names[e.name]==='Hurricane Hill Nature Trail'?2:e.kind;
+   const kind=e.forest||e.kind===1&&this.meta.code==='OLYM'&&this.meta.names[e.name]==='Hurricane Hill Nature Trail'?2:e.kind;
    const trail=kind===1;
    const reach=trail?3:10;
    let ax=e.x,az=e.z,bx=ax+e.dx,bz=az+e.dz;
@@ -69,6 +70,7 @@ export class Field extends District {
      if(d>reach*reach)continue;
      const k=j*w+i,l=k*4;
      const gap=Math.sqrt(d);
+     if(e.forest)a[l+3]=Math.min(Math.round(gap*8),a[l+3]);
      if(trail){a[l+3]=Math.min(Math.round(gap*8),a[l+3]);continue}
      if(kind!==2&&((i|j)&1)===0&&gap<7.96){
       const h=j*w+2*i+6-kind;
@@ -283,6 +285,11 @@ export class Field extends District {
    else if(c===80&&h+this.datum>3.13)c=60;
    if(t>=34.1&&s<4.31&&t<45)c=50;
   }
+  if(this.precision?.name==='solduc')h=solPad(x,z,h+this.datum)-this.datum;
+  if(this.precision?.name==='solduc'&&Math.abs(x-8546)<78&&Math.abs(z+9754)<49){
+   h=fallsCut(x,z,h+this.datum)-this.datum;
+   if(h+this.datum<599.33){c=60;habitat=0;stone=.85}
+  }
   h=this.rimY(x,z,h);
   if(this.siteRim){
    const ex=x-9264,ez=z-1480;
@@ -297,7 +304,8 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier')||this.pages.get('solduc');
+  if(this.precision?.name==='solduc')slopeApron(this,this.precision);
   this.beachSurvey=this.pages.get('rialto');
   this.alpine=null;
   if(this.meta.pacific&&x>27600){
@@ -406,9 +414,16 @@ export class Field extends District {
   const mask=this.road,junctions=this.junctions;this.junctions=null;this.road=null;this.bed=null;
   // Keep the finished rise of the road underneath these worn turnouts.
   // Only the asphalt mask and planting exclusion extend into the bays.
-  if(this.meta.code==='OLYM')ridgeParking(x,z,mask);
+  if(this.meta.code==='OLYM'){ridgeParking(x,z,mask);solParking(x,z,mask,junctions)}
   const bridge=this.precision?.name==='mora'&&Math.abs(x+51248)<201&&Math.abs(z+7342)<201?this.datum:0;
-  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  const falls=this.precision?.name==='solduc'?this.datum:0;
+  if(falls)woodsPaths(x,z,mask);
+  // Use a narrow road profile only while grading the path. Hand back the
+  // original soil, forest pigment, skid response and wheel sounds.
+  if(falls)for(let k=0;k<mask.length;k+=4){
+   if((mask[k+1]&7)===2){mask[k]=255;mask[k+1]=0}
+  }
+  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,falls,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.

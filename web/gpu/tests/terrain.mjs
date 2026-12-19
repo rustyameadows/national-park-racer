@@ -87,7 +87,7 @@ function patch(f,x,z){
  if(north)f.pages.set('strait',f.strait);
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
- for(const name of ['twin','tioga','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
+ for(const name of ['twin','tioga','solduc','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
   const s=f[name];
   if(s&&x>=s.x-476&&z>=s.z-476&&x<=s.x+s.width+476&&z<=s.z+s.height+476)f.pages.set(name,s);
  }
@@ -125,7 +125,7 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:6,OLYM:3,YOSE:4}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:6,OLYM:5,YOSE:4}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 // Test the published approaches at crossing points, including non-perpendicular
@@ -230,7 +230,7 @@ function testDrive(f,route){
  const p=route.position;
  let point,level;
  if(route.stop.mode==='valley')paintedLane(path);
- const distance={arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ const distance={sol:12676,falls:1339,arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
  assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
@@ -260,6 +260,26 @@ function testDrive(f,route){
    continue;
   }
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
+  if(route.stop.mode==='falls'||route.stop.mode==='sol'){
+   const forest=route.stop.mode==='falls',at=path[i*3+2];
+   if(forest&&at<11.04){
+    assert(Math.abs(x-7418.41-1.335*(z+10116.68))<.56,'left the trailhead turnout');
+   }else if(forest&&at>1281){
+    assert(x>8534&&x<8568&&z> -9773&&z< -9738,'left the viewing approach');
+   }else assert(f.nearest(x,z,5,forest?1:5)?.distance<(forest?1.52:2.6),'off mapped alignment at '+at);
+   if(!point||Math.max(Math.abs(point.x-x),Math.abs(point.z-z))>88)point=patch(f,snap(x),snap(z));
+   const k=surface(point,x,z);
+   if(forest)assert.notEqual(k,4,'fell into the river at '+at);
+   else assert.equal(k,5,'left Sol Duc Hot Springs Road at '+at);
+   const h=contact(point,x,z),delta=Math.abs(h-(level??h));
+   assert(delta<(forest?.123:.084),'sharp edge at '+at+' of '+delta);
+   level=h;
+   if(forest||i%10===0){
+    const obs=point.vegetation.colliders;
+    for(let j=0;j<obs.length;j+=5)assert(Math.hypot(obs[j]-x,obs[j+1]-z)>obs[j+2]+.519,'approach blocked at '+at);
+   }
+   continue;
+  }
   if(route.stop.mode==='hurricane'){
    const at=path[i*3+2];
    if(at<2776)assert(f.nearest(x,z,8,5)?.distance<2.31,'missed the ridge road');
@@ -386,6 +406,33 @@ for(const code of ['JOTR','OLYM','YOSE']){
    assert.equal(pieces.filter(n=>n===f.kit.ids.get('pointPlaque')).length,1);
    const arm=id=>pieces.filter(n=>n===f.kit.ids.get('pointRail'+id)).length;
    assert(arm(0)+arm(1)+arm(2)>=16);
+  }else if(name==='Sol Duc Falls'||name==='Sol Duc Falls Trail'){
+   assert.equal(f.precision?.name,'solduc');
+   if(name==='Sol Duc Falls Trail'){
+    assert.equal(surface(p,x,z),5,'guide must start on pavement');
+    const roads=p.vegetation.actors;
+    for(const k of ['solMap','solPointer'])assert(roads.some((id,i)=>i%10===0&&id===f.kit.ids.get(k)));
+    for(let j=0;j<31;j++){
+     const u=x+j*.327,v=z+j*.246;
+     assert([1,5].includes(surface(p,u,v)),'gap in trail at '+u);
+    }
+    for(let xx=7417;xx<=7427;xx+=.25){
+     assert.equal(surface(p,xx,-10116),5,'broken seam at the paved turnout');
+    }
+    const trip=excursion(f,stopsFor('OLYM',{}).find(s=>s.mode==='sol'));
+    assert(Math.hypot(x-trip.last.x,z-trip.last.z)<.22,'Sol Duc routes disconnected');
+   }else{
+    assert.equal(surface(p,x,z),1,name+' clearing datum');
+    const ids=Array.from(p.vegetation.actors).filter((_,i)=>i%10===0);
+    for(const id of ['Deck','Basalt','Moss','Run','Curtain','Fallen','Spray','Shelter'])assert(ids.includes(f.kit.ids.get('sol'+id)));
+    for(let k=-8.5;k<=8.52;k+=.1){
+     const u=8545.6,v=-9754.24+k;
+     assert.equal(surface(p,u,v),2,'lost footbridge');
+     assert(Math.abs(contact(p,u,v)+f.datum-602.43)<.02);
+     if(Math.abs(k)<1.25)assert(contact({...p,falls:0},u,v)+f.datum<590.1,'gorge filled in below deck');
+    }
+    assert.equal(surface(p,8548.1,-9754.24),4);
+   }
   }else if(name==='Arch Rock'||name==='Heart Rock'){
    assert.equal(f.precision?.name,'twin');
    assert.equal(surface(p,x,z),1,name+' start is off the nature trail');

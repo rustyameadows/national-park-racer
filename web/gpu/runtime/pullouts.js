@@ -65,7 +65,29 @@ function sweep([x,z,p]){
  }
  return {x,z,rows};
 }
-let zones,trailhead;
+let zones,trailhead,woods;
+export function solParking(cx,cz,map,roads){
+ if(cx<7056||cx>7700||cz< -10424||cz> -9824)return;
+ woods??=[[7330,-10175,[
+  1,10,45,39,65,49,109,59,145,71,170,88,195,110,198,121,191,131,179,129,
+  170,121,141,103,94,86,66,84,46,70,8,44,0,31
+ ]]].map(sweep);
+ paint(woods,cx,cz,map,true);
+ // The mouth of the forest path overlaps the extra parking width.
+ // Union the paved surfaces *after* grading the narrow trail, so the
+ // half-metre distance remains continuous across the access lane.
+ const x0=Math.max(0,(7350-cx)*2+512),x1=Math.min(1022,(7436-cx)*2+512);
+ const z0=Math.max(0,(-10157-cz)*2+512),z1=Math.min(1022,(-10082-cz)*2+512);
+ for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+  const k=4*(j*1024+i),idx=(j&~1)*1024+2*(i&~1);
+  const dx=(i&1)*4,dz=(j&1)*2048;
+  const t=.25*(roads[idx]+roads[idx+dx]+roads[idx+dz]+roads[idx+dz+dx]);
+  if(t<101)continue;
+  const lane=Math.max(0,Math.round((255-t)*12-(3.64-2.35)*384));
+  if((map[k+1]&7)===3&&32*(map[k]-128)+(map[k+1]>>3)<lane)continue;
+  map[k]=128+(lane>>5);map[k+1]=3+((lane&31)<<3);
+ }
+}
 export function pullouts(cx,cz,map){
  if((cx<400||cx>3620||cz<970||cz>3160)&&(cx<13416||cx>14164||cz<2290||cz>2985))return;
  zones??=outlines.map(sweep);
@@ -108,7 +130,7 @@ export function ridgeParking(cx,cz,map){
  ].map(sweep);
  paint(alpine,cx,cz,map);
 }
-function paint(sites,cx,cz,map){
+function paint(sites,cx,cz,map,blendLane=false){
  for(const site of sites){
   if(cx+256<site.x||cz+256<site.z||cx>site.x+498||cz>site.z+520)continue;
   for(const [v,left,row] of site.rows){
@@ -120,7 +142,10 @@ function paint(sites,cx,cz,map){
     if(gap<0)continue;
     const k=4*(j*1024+i),kind=map[k+1]&7;
     const old=Math.abs((map[k]-128)*32+(map[k+1]>>3));
-    if(kind===6&&old<1520)continue;
+    if(kind===6){
+     if(blendLane)gap=Math.min(gap,Math.max(0,old-495));
+     else if(old<1520)continue;
+    }
     // A parking edge may overlap the beginning of a narrower paved path.
     // Skip the feather here so it cannot erase the walk's contact strip.
     if(kind===2&&old<477)continue;

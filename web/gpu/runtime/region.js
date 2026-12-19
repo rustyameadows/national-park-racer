@@ -1,3 +1,4 @@
+import {fallsSpan,overFalls} from './solduc.js';
 import {onBridge} from './mora.js';
 import {below,onDeck,lining,shoulder,terrace} from './wawona.js';
 import {BuildQueue} from './build-queue.js';
@@ -329,10 +330,16 @@ export class Region extends District{
   }
  }
  terraceLift(x,z){
+  if(this.meta.code==='OLYM'&&x>8536&&x<8582&&z> -9771&&z< -9735){
+   const bridge=clamp((13.7-Math.abs(z+9754.24))/7,0,1)*clamp((5-Math.abs(x-8545.6))/3,0,1);
+   const edge=clamp((9.38-Math.hypot(x-8564.77,z+9747.87))/5.97,0,1);
+   return Math.max(4.16*edge,2.58*bridge);
+  }
   if(this.valley)return .821*clamp((18-Math.hypot(x-1511,z-1671))*.085,0,1);
   return this.hasRock?clamp((30-Math.hypot(x+1398,z-9804))*.053,0,1):0;
  }
  widen(x,z,angle){
+  if(this.meta.code==='OLYM')return this.terraceLift(x,z)*4.38;
   if(!this.hasRock||x<14390||x>14660)return 0;
   const arch=z>3010&&z<3060;
   if(!arch&&(z<2780||z>2860))return 0;
@@ -349,6 +356,7 @@ export class Region extends District{
   if(this.hasRock&&z>9730&&z<9890&&x> -1490&&x< -1290){
    return .163*clamp((62-Math.hypot(x+1393,z-9805))/37,0,1);
   }else if(this.meta.code==='OLYM'){
+   if(x>8536&&x<8582&&z> -9771&&z< -9735)return (x>8553?.098:.112)*this.terraceLift(x,z);
    if(x>29900&&x<30660&&z< -13450&&z> -14400)return .103*clamp((328-Math.hypot(x-30308,z+13805))/200,0,1);
    if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
   }else if(this.valley&&z< -17580&&x>29800){
@@ -381,6 +389,7 @@ export class Region extends District{
  water(x,z){
   if(this.tunnel||this.onRock(x,z)||this.patch?.bridge&&onBridge(x,z))return 0;
   if(!this.patch)return 0;
+  if(this.patch.falls){if(fallsSpan(x,z))return 0;if(overFalls(x,z))return 1}
   const idx=maskIndex(this.patch,x,z);
   return idx<0?0:this.patch.mask[idx+2]/255;
  }
@@ -439,6 +448,8 @@ export class Region extends District{
   if(this.tunnel)return 'Wawona Tunnel';
   if(this.meta.code==='OLYM'){
    const {x,z}=this.at;
+   if(Math.hypot(x-8489,z+9787)<25)return 'Canyon Creek Shelter';
+   if(Math.hypot(x-7421,z+10115)<71)return 'Sol Duc Falls Trail';
    if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
    if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
    if(Math.hypot(x+51944,z+7374)<572)return 'Mora Road';

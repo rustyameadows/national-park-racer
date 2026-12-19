@@ -50,6 +50,7 @@ function thresholds(k){
  if(k.startsWith('ridge'))return [57,216];
  if(k.startsWith('point'))return [410];
  if(k.startsWith('pass'))return [365];
+ if(k.startsWith('sol'))return [271];
  if(k==='dickey')return [516];
  if(k.startsWith('crossing'))return [135];
  if(k.startsWith('twin'))return [234];
@@ -122,7 +123,7 @@ export class Stands{
     return lod.map((shape,i)=>({shape,inset:extra?.[i],blade:key.startsWith('blade'),stone:key.startsWith('rock'),prone:key.startsWith('crossing')||key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
-   this.fall=this.lists[keys.indexOf('bridalveil')]?.[0];
+   this.fall=this.lists[keys.indexOf('bridalveil')]?.[0]||this.lists[keys.indexOf('solSpray')]?.[0];
   this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
    this.instances=new Float32Array(MAX*16);
    const banks=plots.banks?await loadBlock(d,plots.banks,0,'Waterlines'):null;

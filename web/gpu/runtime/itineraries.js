@@ -23,12 +23,14 @@ const stops={
   ['Hurricane Ridge',33090.7,-11571.2,-1.95,'West to Hurricane Hill','hurricane'],
   ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore','crescent'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
-  ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
+  ['Sol Duc',-242,-19183.7,2.48,'Hot Springs Road to the trailhead','sol'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'Dickey River to Rialto Beach','mora'],
   ['Kalaloch',-32636.1,32326.4,-.08,'South Beach Road'],
   ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road'],
   ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast'],
-  ['Hurricane Hill',30300.5,-13830.6,1.729,'Olympic Mountains · Summit walk']
+  ['Hurricane Hill',30300.5,-13830.6,1.729,'Olympic Mountains · Summit walk'],
+  ['Sol Duc Falls Trail',7418.41,-10116.68,2.21,'Forest path to the waterfall','falls'],
+  ['Sol Duc Falls',8545.6,-9766.4,3.142,'Footbridge and mist']
  ],
  YOSE:[
   ['Cook’s Meadow','Valley loop and ranger station'],
@@ -47,7 +49,7 @@ const stops={
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
   {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});

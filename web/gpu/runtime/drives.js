@@ -1,6 +1,7 @@
 // Selected drives on the same public road lines as the map, road material
 // and collision. No tracks are made for these. The onboard driver gets only
 // a steering reference and target speeds. The player can take over at any time.
+import {solRoute} from './solduc.js';
 import {ridgeDrive} from './hurricane.js';
 import {pointLine} from './glacier.js';
 import {twinLine} from './twin.js';
@@ -8,6 +9,8 @@ import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp,smooth} from './land.js';
 const drives={
+ sol:{title:'Up the Sol Duc Valley'},
+ falls:{title:'Forest path to Sol Duc Falls'},
  hurricane:{title:'Hurricane Ridge to Hurricane Hill'},
  glacier:{title:'Glacier Point Road to Half Dome view'},
  valley:{name:'Park Boulevard',title:'Hidden Valley to Skull Rock',length:14705,heading:2.17},
@@ -90,10 +93,11 @@ export function excursion(park,stop){
  const trip=drives[stop.mode];if(!trip)return;
  const crest=stop.mode==='keys';
  const twin=stop.mode==='arch'||stop.mode==='heart';
- const loop=stop.mode==='garden'||twin;
+ const sol=stop.mode==='sol',falls=stop.mode==='falls';
+ const loop=stop.mode==='garden'||twin||falls;
  const point=stop.mode==='glacier';
  const ridge=stop.mode==='hurricane';
- const center=twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const center=sol||falls?solRoute(park,stop):twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
  const beach=stop.mode==='mora';
  if(beach){
   // Leave the road on the gravel lot. The last 30 m are a kart line
@@ -130,7 +134,9 @@ export function excursion(park,stop){
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
-  if(twin)speed[i]=Math.min(speed[i],i*spacing<22||end-i*spacing<77?3.1:stop.mode==='arch'&&i*spacing<805?5.31:4.21);
+  if(sol)speed[i]=Math.min(speed[i],3.9+Math.max(0,end-i*spacing-53)*.094);
+  if(falls)speed[i]=Math.min(speed[i],end-i*spacing<79?2.52:5.69);
+  else if(twin)speed[i]=Math.min(speed[i],i*spacing<22||end-i*spacing<77?3.1:stop.mode==='arch'&&i*spacing<805?5.31:4.21);
   else if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
   if(ridge&&p.z< -12210)speed[i]=Math.min(speed[i],p.z< -13750?4.86:6.19);
   if(point&&p.z<2091)speed[i]=Math.min(speed[i],p.z<1855?3.53:5.41);

@@ -19,6 +19,8 @@ These addresses go to a local copy running on port 8216. They select the start a
 | Joshua Tree | [Heart Rock](http://127.0.0.1:8216/?park=joshua-tree&place=heart-rock) | Take the short spur up to the granite heart. Walk around the stone to see its profile change. |
 | Olympic | [Hurricane Ridge](http://127.0.0.1:8216/?park=olympic&place=hurricane-ridge) | Drive west, climb the paved switchbacks and look north across the Strait of Juan de Fuca from [Hurricane Hill](http://127.0.0.1:8216/?park=olympic&place=hurricane-hill). |
 | Olympic | [Lake Crescent](http://127.0.0.1:8216/?park=olympic&place=lake-crescent) | Follow the water along US 101. |
+| Olympic | [Sol Duc](http://127.0.0.1:8216/?park=olympic&place=sol-duc) | Climb 12.68 km up the river valley to the trailhead. Press **G** there to follow the forest path. |
+| Olympic | [Sol Duc Falls Trail](http://127.0.0.1:8216/?park=olympic&place=sol-duc-falls-trail) | Drive past Canyon Creek Shelter, cross the gorge and turn toward the falls. You can also [start at the bridge](http://127.0.0.1:8216/?park=olympic&place=sol-duc-falls). |
 | Olympic | [Mora Road](http://127.0.0.1:8216/?park=olympic&place=mora-road) | Cross the Dickey River bridge and roll through the drift logs to the Pacific. |
 | Olympic | [Rialto Beach](http://127.0.0.1:8216/?park=olympic&place=rialto-beach) | Start directly on the northern beach near Split Rock. |
 | Yosemite | [Glacier Point Road](http://127.0.0.1:8216/?park=yosemite&place=glacier-point-road) | Follow the road and the path past the Geology Hut to the view of Half Dome at [Glacier Point](http://127.0.0.1:8216/?park=yosemite&place=glacier-point). |
@@ -28,7 +30,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 36 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 38 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 

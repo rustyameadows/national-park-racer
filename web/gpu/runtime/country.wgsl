@@ -626,8 +626,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  asphalt=mix(asphalt,gravel,ragged*(.034+.223*(1.-scatter)));
  if(kind>5.49){
   let valley=u.site.x==2.&&abs(p.z)<3370.&&abs(p.x)<6200.;
-  asphalt=mix(asphalt,mix(vec3f(.76,.449,.052),vec3f(.981,.602,.095),east),select(stripe*age,0.,valley));
-  asphalt=mix(asphalt,vec3f(.757,.743,.663),margin*age);
+  let turnout=coast&&p.x>7349.&&p.x<7438.&&p.z> -10158.&&p.z< -10079.;
+  asphalt=mix(asphalt,mix(vec3f(.76,.449,.052),vec3f(.981,.602,.095),east),select(stripe*age,0.,valley||turnout));
+  asphalt=mix(asphalt,vec3f(.757,.743,.663),select(margin*age,0.,turnout));
  }
  let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
  if(coast&&kind==3.&&p.x>31074.&&p.x<32885.&&dist<235.){
@@ -885,6 +886,82 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let a=i.ink.a;let normal=outward(i,v,.231);
  let q=(p+u.art.xyz)/u.weather.w;
  if(k==43u){return vec4f(underground(i,q,v,normal),1.);}
+ // Sol Duc. Runoff, the four sheets, the peeling cedar rails and the
+ // damp rock use separate grain directions and reflection roughness.
+ if(k==50u||k==53u){
+  let sheet=k==53u;
+  let speed=select(1.25+2.*a,1.,sheet);
+  let along=select(i.uv.y*.313,i.uv.y*1.983,sheet);
+  let flow=vec2f(i.uv.x*.41,along-u.track.x*speed);
+  let ripple=textureSample(mineral,repeatSampler,flow*vec2f(1.44,.484));
+  let ribbon=textureSample(mineral,repeatSampler,flow*vec2f(3.58,.617)+ripple.g*.147);
+  let bubble=textureSample(mineral,repeatSampler,flow*vec2f(5.37,1.37)+.079*ribbon.r);
+  let pulse=.52*(ripple.g-.48)+.73*(ribbon.r-.51)+.46*(bubble.g-.48);
+  let turbulence=select(.084+.19*i.ink.r,.391+.19*i.ink.r,a>.14&&a<.48);
+  let broken=select(.0,smoothstep(.927,.996,i.ink.g)*.463,a<.15||a>.48);
+  let spray=select(turbulence+broken,.695+.17*i.ink.g-.281*i.ink.r,sheet);
+  let run=smoothstep(.38,.821,pulse+spray);
+  let wave=relief(p,normal,.036*pulse,.694);
+  let lit=seeSun(p,normal);
+  let fresnel=pow(1.-sat(abs(dot(wave,v))),3.9);
+  let inside=smoothstep(-14.,-.8,i.local.y);
+  let tint=mix(vec3f(.012,.038,.04),vec3f(.016,.085,.071),inside);
+  let blue=tint+vec3f(.32,.492,.557)*fresnel;
+  let lace=vec3f(.818,.96,.971)*(.944+.587*pulse);
+  let c=mix(blue,lace,run)*(.39+.54*inside+.39*lit);
+  let wet=spec(wave,v,u.sun.xyz,.347,vec3f(.056))*lit;
+  let twilight=vec3f(1.)-u.site.w*vec3f(.82,.72,.55);
+  return vec4f(openAir(p,v,(c+wet)*twilight),1.);
+ }
+ if(k==49u||k==51u||k==52u){
+  let wood=k==52u;
+  let rock=k==49u;
+  let scale=select(vec3f(.17,.39,.17),vec3f(.249,.65,.263),rock);
+  let base=triplanar(mineral,i.local*scale,normal);
+  let small=triplanar(mineral,i.local*1.48,normal);
+  let flecks=textureSample(mineral,repeatSampler,i.uv*vec2f(4.06,.192));
+  let noise=.73*(base.g-.49)+.519*(small.r-.442);
+  var bump=.026*small.r+.035*base.g;
+  var color=pigment(i.ink.rgb)*max(.23,1.+noise);
+  var shininess=.51;
+  if(rock){
+   let wet=smoothstep(-10.7,-.34,i.local.y);
+   let slope=normal.y+.56*base.r+.31*small.g;
+   let seam=i.local.y*1.093+i.local.x*.323-i.local.z*.08+base.r*.77+small.g*.126;
+   let ledge=abs(fract(seam)-.51);
+   let crack=1.-smoothstep(.018,.119,ledge);
+   let growth=wet*smoothstep(.59,.99,slope+noise*.91-.18*crack);
+   let green=mix(vec3f(.017,.037,.004),vec3f(.164,.204,.039),sat(.52+noise*3.31));
+   let mineralTint=vec3f(.839,.878,.964)*(.424+.573*wet);
+   color=mix(color*mineralTint,green*(.57+small.g),growth);
+   color*=1.-.34*crack;
+   bump+=.093*noise-.024*crack;
+   shininess=.279+.59*growth;
+  }else if(wood){
+   let grain=textureSample(mineral,repeatSampler,i.uv*vec2f(12.72,.831)+.14*flecks.g);
+   let pores=.414*flecks.g+.586*grain.r;
+   bump=.014*flecks.r+.007*grain.g;
+   let age=1.-smoothstep(-.48,1.17,i.local.y);
+   let bark=mix(vec3f(.106,.089,.054),vec3f(.212,.29,.061),smoothstep(.46,.65,base.r));
+   let moss=smoothstep(.5,.82,base.r*.58+.42*small.g+.32*normal.y);
+   color=mix(color*max(.39,.93+1.38*(pores-.485)),bark,age*.624*moss);
+   if(a>.56&&a<.72){shininess=.21;color*=.53;}
+   if(a>.33&&a<.42){color=bark;}
+  }else{
+   bump*=.28;
+   color+=vec3f(.041,.06,.012)*base.g;
+   shininess=.76;
+  }
+  let n=relief(p,normal,bump,close*.97);
+  let vis=seeSun(p,n);
+  let ambient=vec3f(.37,.468,.563)*(.63+.34*n.y)*(.47+.53*smoothstep(-11.,-.31,i.local.y));
+  let sun=vec3f(1.54,1.258,.971)*(1.-.82*u.track.y);
+  let diffuse=sat(dot(n,u.sun.xyz))+.087;
+  let sparkle=spec(n,v,u.sun.xyz,shininess,vec3f(.04));
+  let shadow=select(1.,wheelShadows(p).x,wood);
+  let light=(color*ambient+vis*sun*(color*diffuse+sparkle*.609))*shadow;
+  return vec4f(openAir(p,v,light*(1.-.808*u.site.w)),1.);
+ }
  if(k==48u){
   // The road and rail have different roughness. Paint follows the arch
   // in local metres so it lines up from either bank at all tide levels.
@@ -1252,7 +1329,7 @@ struct Pine {
  let d=length(p-u.eye.xyz)/u.weather.w;
  let t=i.uv.y;
  let u0=i.uv.x;
- let phase=u.track.x*select(.156,.036,a>.7);
+ let phase=u.track.x*select(.156,select(.036,.121,i.kind==54u),a>.7);
  let m=textureSample(mineral,repeatSampler,vec2f(.4*u0+a,.81*(t-phase)));
  let w=textureSample(mineral,repeatSampler,vec2f(.97*u0+.347*m.r,.88*(t-phase*.869)));
  let jets=textureSample(mineral,repeatSampler,vec2f(.38*u0+.12*m.r,3.1*(t-phase*1.07)));
