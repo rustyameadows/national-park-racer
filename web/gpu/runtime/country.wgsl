@@ -152,6 +152,7 @@ fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
  let grain=triplanar(mineral,q*.997,normal);
  var color=pigment(i.ink.rgb);
  var n=normal;
+ let salts=triplanar(mineral,q*vec3f(.67,.058,.73),normal);
  let worn=.36*(g.g-.46)+.57*(mottled.r-.45)+.31*(grain.r-.52);
  var sheen=.12;
  if(a<.048){
@@ -177,12 +178,28 @@ fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
   let seams=select(.69*(1.-smoothstep(.015,.047,seamline)),barrel,b.w>.01);
   let damp=smoothstep(.54,.77,mottled.g+.314*grain.r-.12)*.48;
   color*=max(.23,.82-damp+worn+.234*g.r-.346*seams*(1.-smoothstep(13.,59.,dist)));
+  if(b.w<.5){
+   let wash=smoothstep(.32,.76,salts.g+.31*(grain.r-.41)+.4*(mottled.r-.56));
+   let drain=.79*smoothstep(1.43,8.18,b.y)+.16;
+   let lines=1.-smoothstep(.008,.022,abs(fract(b.y*1.53)-.5));
+   let foot=1.-smoothstep(-.12,.582,b.y+.23*grain.r);
+   color*=clamp(.924-.43*wash*drain*drain-.56*foot+.4*(grain.r-.46)-lines*.126,.227,1.142);
+   color*=mix(vec3f(1.),vec3f(.765,.817,.673),wash*drain);
+  }
   n=inclined(n,mineralSlope(q*.819,n)*.125);
  }else if(a<.72){
   let chisel=.842*g.g+.294*mottled.r+.183*grain.g;
   color*=max(.24,.933+.39*(grain.g-.43)+1.36*(chisel-.635));
   n=inclined(n,mineralSlope(q*.46,n)*.51);
   n=relief(q,n,chisel,.124);
+  if(b.w<6.21){
+   let speck=smoothstep(.36,.79,1.45*g.r+.34*grain.g+.62*salts.g-.674);
+   let runoff=smoothstep(.217,.832,salts.r+.351*(mottled.r-.47));
+   let trace=sin(2.3*b.y+b.z*.512+15.*mottled.r+4.29*g.r+.963*grain.r);
+   let joint=(1.-smoothstep(.0,.083,.99-trace))*smoothstep(.58,.84,g.r+.28*grain.r);
+   color*=clamp(.772-.267*runoff+.46*speck+.307*(grain.r-.451)-.334*joint,.121,1.34);
+   color=mix(color,color*vec3f(.79,.866,.696),smoothstep(.45,.91,salts.g-.34*(speck-.42)));
+  }
   color*=mix(vec3f(.714,.779,.832),vec3f(1.11,1.04,.953),smoothstep(.23,.71,mottled.r));
  }else{
   return vec3f(6.24,4.18,1.92);
@@ -207,7 +224,9 @@ fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
   let sky=mix(vec3f(.435,.526,.778),vec3f(.122,.177,.36),u.site.w);
   let sun=sat(dot(n,u.sun.xyz))*(1.-u.track.y)*(1.-u.site.w)*seeSun(i.world,n);
   let open=color*(light*sky+vec3f(1.836,1.347,.858)*sun);
-  l=mix(l,open,portal*portal);
+  let tunnelShade=smoothstep(-.32,.81,b.w)*smoothstep(.17,1.6,5.89-b.y+1.6);
+  let away=1.-smoothstep(-8.,7.4,bore((u.eye.xyz+u.art.xyz)/u.weather.w).w);
+  l=mix(l,open,portal*portal)*(1.-.764*away*tunnelShade);
  }
  if(a<.07){
   l*=wheelShadows(i.world).x;
@@ -410,7 +429,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let a=textureSampleLevel(fieldWay,linearSampler,uv,0.)*255.;
  let exists=(1.-smoothstep(.365,.48,d));
  let center=round(255.*textureLoad(fieldWay,clamp(vec2i(uv*1024.),vec2i(0),vec2i(1023)),0).rg);
- let kind=f32(u32(center.g)&7u);
+ var kind=f32(u32(center.g)&7u);
  let artEdge=max(abs(p.x-9936.)-672.,abs(p.z-2088.)-608.);
  let east=select(.0,1.-smoothstep(0.,148.,artEdge),desert&&kind>5.49);
  let width=select(select(2.35,2.85,kind>4.49),3.64+.17*east,kind>5.49);
@@ -418,7 +437,18 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  // with the negative edge must not become a second painted centreline.
  let raw=abs(32.*(a.r-128.)+(a.g-kind)*.125)/384.;
  let nearest=abs(32.*(center.r-128.)+(center.g-kind)*.125)/384.;
- let gap=select(raw,nearest,abs(raw-nearest)>.46);
+ var gap=select(raw,nearest,abs(raw-nearest)>.46);
+ let entrance=u.site.x==2.&&p.x> -9050.&&p.x< -8992.&&p.z>2981.&&p.z<3011.;
+ let bay=bore(p);
+ var outside=width-gap;
+ if(entrance&&bay.z< -1.54&&bay.x<0.){
+  // Offsets from the two surveyed centreline segments in tunnel axes.
+  // Keep the edge stripe continuous even where the bay shares its paving.
+  let axis=max(.024523*bay.x,-.8643-.046535*(bay.x+35.244));
+  gap=abs(bay.z-axis);
+  outside=max(3.64-gap,bay.z+3.58+6.9*smoothstep(3.,15.,-bay.x)*smoothstep(-61.,-37.,bay.x));
+  kind=6.;
+ }
  let aa=clamp(.65*fwidth(gap),.019,.467);
 
  let margin=1.-smoothstep(.054-aa,.064+aa,abs(gap-(3.26+.136*east)));
@@ -427,9 +457,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let deck=max(max(length(p.xz-vec2f(-1398.8,9801.05))-6.16,9799.1-p.z),p.x+1395.28);
  let terrace=1.-smoothstep(-.059,.039,deck);
  let concrete=select(.0,exists*max(terrace,1.-smoothstep(.933,1.042,a.a*.125+.027*(grit.g-.5))),wayside);
- let nearRoad=exists*smoothstep(2.72,3.,kind)*(1.-smoothstep(width-.071-aa,width+.138+aa,gap+(grit.r-.47)*.13));
+ let nearRoad=exists*smoothstep(2.72,3.,kind)*(1.-smoothstep(-.071-aa,.138+aa,-outside+(grit.r-.47)*.13));
  let stripe=(1.-smoothstep(.046-aa,.058+aa+.021*east,abs(gap-(.142-.028*east))))*min(1.,(.074+east*.097)/aa);
- let shoulder=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(width+.318,width+1.87,gap+(fines.r-.49)*.87+(grit.r-.5)*.28));
+ let shoulder=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(.318,1.87,-outside+(fines.r-.49)*.87+(grit.r-.5)*.28));
  let gravel=mix(vec3f(.184,.114,.069),vec3f(.542,.347,.195),.52*variation+.48*grit.g);
  color=mix(color,gravel*(.678+.67*grit.g)*select(vec3f(.476,.621,.759),vec3f(1.),desert),shoulder*.75);
  let paved=kind>4.49||kind==3.;
@@ -443,7 +473,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let tireLane=exp(-sq((abs(gap-width*.5)-.712)*3.1));
  let sealing=.084*(1.-smoothstep(.087,.287,chip.r+.084*(fines.r-.557)));
  let stain=.617+.53*scatter+.22*(grit.b-.32)+.342*(fines.a-.421)+.46*(rock.g-.426);
- let ragged=1.-smoothstep(.0,1.11,width-gap+.14*(rock.g-.47));
+ let ragged=1.-smoothstep(.0,1.11,outside+.14*(rock.g-.47));
  asphalt*=max(.28,stain-.094*tireLane+.24*(m.g-.39)+.38*(grit.b-.33)-sealing);
  asphalt=mix(asphalt,gravel,ragged*(.034+.223*(1.-scatter)));
  if(kind>5.49){

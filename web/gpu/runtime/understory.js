@@ -470,7 +470,7 @@ export function plant(field,patch){
   }
  }
  if(code==='YOSE'){
-  passage(cx,cz,put,colliders,stain);
+  passage(cx,cz,put,colliders,stain,base);
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
  if(arid)furniture(cx,cz,put,colliders,stain);

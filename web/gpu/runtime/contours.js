@@ -3,7 +3,7 @@
 import {lighting} from './insolation.js';
 import {heights,read,lookout,arrival,atView,finish} from './keys.js';
 import {cliff,course,withinCreek} from './bridalveil.js';
-import {cut,inArea,terrace,covered} from './wawona.js';
+import {cut,inArea,terrace,covered,turnout} from './wawona.js';
 import {berm} from './headlands.js';
 import {Banks,waterCell} from './water.js';
 import {plant,nursery} from './understory.js';
@@ -66,6 +66,7 @@ export class Field extends District {
    }
   }
   if(this.meta.code==='JOTR')arrival(x,z,a);
+  if(this.meta.code==='YOSE')turnout(x,z,a);
   this.road=a;this.bed=fall;
  }
  // Secondary map for long views from ridges and straight roads. Only

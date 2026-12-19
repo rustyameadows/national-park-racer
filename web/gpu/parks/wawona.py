@@ -122,8 +122,17 @@ def shelf(m, west, x, y, z, width, height, thickness, lean, seed):
         part=[]
         for du,dv in edges:
             offz=width*du*w
-            pos=X*sign*(x+(dx+rng.uniform(-.068,.068))*thickness+.111*offz)
-            pos+=Z*(z+offz+dv*height*lean)+Y*(y+dv*h*height+.124*offz)
+            shift=rng.uniform(-.068,.068)
+            chips=random.Random(seed*101+i*727+len(part)*53)
+            lean_x=(dv*.174 if west and seed%3 else dv*.094)
+            pos=X*sign*(x+(dx+shift+lean_x)*thickness+.111*offz)
+            zeta=z+offz+dv*height*lean+width*chips.uniform(-.052,.052)
+            eta=y+dv*h*height+.124*offz+height*chips.uniform(-.058,.058)
+            if west and eta<8.37 and abs(z)>3:
+                zeta=math.copysign(max(abs(zeta),7.1-.281*max(0,eta-1.)),z)
+            if west and eta>10 and seed<11 and z> -7.:
+                pos+=X*min(2.48,(eta-10)*.23)
+            pos+=Z*zeta+Y*eta
             part.append(pos)
         sections.append(part)
     for i in range(3):
@@ -179,6 +188,74 @@ def surround(m,west):
         shelf(m,west,*row,idx)
 
 
+def west_details(m):
+    # The horizontal joint at the top of the breastwall supports a pocket
+    # of soil under two differently sized trees. HAER CA-105-1 and CT-1.
+    box(m, X*.94+Y*8.391, (2.81,.119,11.26),CONCRETE*.775,.32)
+    rng=random.Random(5467)
+    for j in range(52):
+        s=rng.uniform(.086,.502)
+        at=X*rng.uniform(.11,1.12)+Y*8.44+Z*rng.uniform(-4.85,3.55)
+        m.oval(at,(s,.47*s,s*1.43),rgb('624836')*rng.uniform(.77,1.33),.52,None,7,4,.32)
+    for u,v in [(.65,-2.61),(.63,-.08)]:
+        root=X*u+Z*v+Y*8.5
+        for i in range(7):
+            side=Z*(-1 if i%2 else 1)
+            offset=side*rng.uniform(.28,.62)+X*rng.uniform(-.48,.67)
+            m.tube([root+Y*.29,root+offset-Y*.028,root+offset*1.67-Y*.14],
+                   [.079,.059,.018],rgb('524032'),.2,6)
+    # Flush cuts, broken corners and the step in the hanging granite
+    # immediately above the right shoulder.
+    flakes=[
+        (-1.75,4.77,7.43,2.76,9.05,5.86,.211),
+        (-.87,9.43,5.02,3.29,4.97,3.26,.192),
+        (-.25,11.29,2.78,3.81,4.17,3.26,-.385),
+        (.36,14.86,3.97,4.51,4.01,2.89,-.38),
+        (.34,15.73,.26,4.42,6.94,3.16,.17),
+        (-.28,9.1,-4.72,3.22,4.63,5.73,-.84),
+        (-.75,7.47,-6.81,2.69,6.67,6.31,-.74),
+        (-.81,6.75,-8.09,2.68,7.25,7.48,-.54),
+        (-1.51,13.9,-7.23,4.54,7.16,6.11,-.51),
+        (1.08,20.34,-6.37,10.01,9.79,10.4,-.12),
+        (2.68,22.94,-2.31,9.17,8.04,10.6,-.44),
+        (2.41,21.13,6.32,7.48,11.83,10.6,.51),
+        (-.82,17.51,-10.74,7.86,11.34,8.4,-.49),
+        (-5.14,4.63,-12.52,4.28,11.87,6.6,-.21),
+        (-5.67,1.6,-10.23,4.1,3.84,5.65,-.28),
+        (-4.59,2.14,-9.09,1.81,4.87,4.86,-.31),
+        (-1.33,2.3,-7.23,1.73,6.24,3.92,-.197),
+        (-2.65,16.03,8.73,5.27,8.68,9.42,.41),
+        (-3.1,1.31,7.47,2.86,5.42,5.49,.124)]
+    for i,params in enumerate(flakes):
+        shelf(m,True,*params,45+i)
+    # Roadside features in the record photograph. Objects beyond the
+    # white edge stripe sit clear of both the drive line and the curb.
+    p=-1.06*X-6.97*Z
+    box(m,p+Y*.57,(.081,1.57,.08),STEEL,.2)
+    box(m,p+Y*1.31,(.319,.971,.589),rgb('6f7773'),.2)
+    box(m,p+Y*1.31-X*.165,(.021,.806,.491),rgb('2c2d27'),.2)
+    box(m,p+Y*1.82-X*.14,(.602,.048,.624),rgb('b9b9b2'),.2)
+    box(m,p+Y*1.21-X*.192,(.072,.35,.147),rgb('bfbfb9'),.21)
+    for h in [1.01,1.39]:
+        box(m,p+Y*h-X*.243+Z*.072,(.094,.081,.082),rgb('393b38'),.19)
+    # Letter strokes are modelled on the small white board to the right.
+    p=-4.31*X+5.13*Z
+    box(m,p+Y*.82,(.063,2.06,.07),rgb('575650'),.2)
+    box(m,p+Y*1.81,(.047,1.06,1.037),rgb('dedbd0'),.2)
+    box(m,p+Y*1.81-X*.026,(.009,.998,.984),rgb('292924'),.2)
+    box(m,p+Y*1.81-X*.033,(.009,.972,.958),rgb('f4f3e5'),.2)
+    letters={'T':(7,2,2,2,2),'U':(5,5,5,5,7),'R':(7,5,7,6,5),'N':(5,7,7,7,5),
+             'O':(7,5,5,5,7),'L':(4,4,4,4,7),'I':(7,2,2,2,7),'G':(7,4,5,5,7),
+             'H':(5,5,7,5,5),'S':(7,4,7,1,7)}
+    for j,line in enumerate(['TURN','ON','LIGHTS']):
+        for k,ch in enumerate(line):
+            for a,row in enumerate(letters[ch]):
+                for b in range(3):
+                    if row&(4>>b):
+                        pos=p-X*.041+Z*(4*k+b+1-2*len(line))*.038+Y*(2.21-.301*j-.049*a)
+                        m.plate(pos,Y*.025,Z*.0193,rgb('22252a'),.2)
+
+
 def portal(west):
     m=Model()
     rng=random.Random(310+int(west))
@@ -202,7 +279,8 @@ def portal(west):
             if west and j==3:
                 p[1]=min(8.41,level+9.45*slope)
                 edge_z=7.21-.233*max(0.,p[1]-1.3)
-                p[2]=min(edge_z,max(-edge_z,-9.97*math.cos(a)))
+                p[2]=min(edge_z,max(-edge_z,-8.92*math.cos(a)))
+                p[0]=-.481+.031*p[1]
             if j>=4:
                 p[1]+=rng.uniform(-.34,.42)+.232*math.sin(a*7)
                 p[0]+=sign*(.754*math.sin(a*13+.16*j)+1.12*math.cos(a*4)-2.6*(1.-slope)+rng.uniform(-.37,.62))
@@ -224,6 +302,7 @@ def portal(west):
             color=CONCRETE*.795 if base else STONE*rng.uniform(.841,1.092)
             m.quad([a,b,c,d],n,color,.3 if base else .5)
     surround(m,west)
+    if west:west_details(m)
     # Short visible threshold and raised walkway at both entrances.
     m.plate(.013*Y-.45*sign*X,Z*3.93,X*.51,rgb('95908b'),0)
     for v,width in [(-4.10,.915),(3.851,.33)]:

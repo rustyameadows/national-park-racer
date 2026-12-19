@@ -244,6 +244,16 @@ for(const code of ['JOTR','OLYM','YOSE']){
     }
    }
   }
+  const pocket=patch(f,snap(-9012),snap(3001));
+  for(let offset=-8.85;offset<=1;offset+=.31){
+   for(let t=-36;t< -15;t+=.375){
+    const [u,v]=invert(t,offset);
+    assert.equal(surface(pocket,u,v),5,'surface in pullout '+t+'/'+offset);
+    const pieces=pocket.vegetation.colliders;
+    for(let j=0;j<pieces.length;j+=5)assert(Math.hypot(u-pieces[j],v-pieces[j+1])>pieces[j+2]+.41,'object in pullout '+t+'/'+offset);
+    assert(Math.abs(contact(pocket,u,v)-201.53+t*.05-.00694*offset)<.42,'lip in pullout '+t+'/'+offset);
+   }
+  }
   const [x,z]=invert(634,1);
   const top=patch(f,snap(x),snap(z));
   assert(contact(top,x,z)>onDeck(x,z)+45,'lost Wawona ridge');

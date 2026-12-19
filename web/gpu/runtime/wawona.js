@@ -20,12 +20,34 @@ export function terrace(x,z){
   Math.max(.68*(dx-100)+.73*(dz-53),.68*(79-dx)+.73*(20-dz),.68*(79-dx)+.73*(dz-20)-15,.68*(dx-79)+.73*(20-dz)-3));
 }
 const shelf=(x,z)=>137.12-(x+7707.3)*.05+.00694*(z-3091.1);
+export function turnout(x,z,a){
+ if(Math.abs(x+9015)>320||Math.abs(z-3002)>289)return;
+ for(let dz=-25;dz<6;dz+=.5){
+  const j=(3002+dz-z+256)*2;
+  if(j<0||j>=1024)continue;
+  for(let dx=-65;dx<1;dx+=.5){
+   const i=(-8992+dx-x+256)*2;
+   if(i<0||i>=1024)continue;
+   const t=along(dx-8992,dz+3002),v=across(dx-8992,dz+3002);
+   const width=3.58+6.9*smooth(3,15,-t)*smooth(-61,-37,t);
+   if(v< -width||v> -2.37)continue;
+   const k=(j*1024+i)*4;
+   if((a[k+1]&7)!==6||Math.abs(32*(a[k]-128)+(a[k+1]>>3))>=1398){
+    a[k]=128;a[k+1]=3;
+   }
+  }
+ }
+}
 export function cut(x,z,h){
  const t=along(x,z),v=across(x,z),d=reach(t);
  const a=Math.abs(v),bed=floor(t,v);
  if(d<0&&t>length*.5){
   const offset=terrace(x,z);
   h+=(shelf(x,z)-h)*(1-smooth(.8,9.7,offset));
+ }
+ if(t<1.12&&t> -64&&v<0&&v> -20){
+  const pullout=3.58+6.9*smooth(3,15,-t)*smooth(-61,-37,t);
+  h+=(bed-h)*smooth(-64,-37,t)*(1.-smooth(pullout+.35,pullout+5.4,-v));
  }
  if(d< -48||a>18)return h;
  // Lock the portal road and key the edges into native rock. A surface
@@ -72,7 +94,7 @@ export function shoulder(region,x,z,r){
 const rim=[[-7701,3057],[-7699,3056.3],[-7691,3058],[-7680,3060.3],[-7667,3063.1],
  [-7655,3065.8],[-7645,3068.2],[-7642.8,3070.4],[-7639,3076],[-7635,3082.1],
  [-7630.1,3089.3],[-7626.2,3095.2],[-7624.8,3099.2]];
-export function passage(cx,cz,put,colliders,stain){
+export function passage(cx,cz,put,colliders,stain,base){
  if(cx> -6820||cx< -9910||Math.abs(cz-3047)>920)return;
  const place=(name,t,v,dy=0)=>{
   const [x,z]=invert(t,v);
@@ -91,8 +113,35 @@ export function passage(cx,cz,put,colliders,stain){
  place('boreWest',0,0);place('boreEast',length,0);
  // Two pines above the west portal in HAER CA-105-1. Roots sit on the
  // headwall. Their crowns stay clear of the cliff behind the approach.
- put('pine4',-8991.57,209.51,2999.43,.64,.684,.766,2.89,.756);
- put('pine1',-8991.78,209.48,3002.04,.671,.782,.687,1.12,.767);
+ put('pine4',-8991.57,209.93,2999.43,.43,.563,.543,2.89,.939);
+ put('pine1',-8991.78,209.93,3001.96,.636,.97,.71,1.12,1.087);
+ if(Math.abs(cx+9002)<480&&Math.abs(cz-3005)<480){
+  for(const [t,v,h,id] of [[-5.13,7.73,.46,1],[-9.34,8.21,.782,2],[-10.81,6.89,.39,0],
+    [-12.28,11.94,.717,3],[-15.72,7.54,.87,1],[-23.39,10.57,.765,4],[-33.61,9.44,1.065,2],
+    [-.83,20.58,1.092,3],[-5.66,18.32,1.2,1],[-12.,15.5,.81,4],
+    [-5.71,-11.94,1.09,3],[-6.45,-14.91,1.15,2],[-10.64,-16.41,.817,4],
+    [-13.24,-14.37,.929,3],[-17.6,-16.27,1.018,2],[-21.09,-18.62,.734,0],[-23.11,-13.64,.617,4],[-30.85,-15.12,1.321,0],[-48.3,-11.1,1.116,2]]){
+   const [x,z]=invert(t,v);
+   put('pine'+id,x,base(x,z)-.173,z,h*.92,h,h*.911,v,.82+.25*(h%1),.51*h,15*h);
+  }
+  for(const [t,v,w] of [[-3.3,-6.77,.85],[-4.3,-7.81,.74],[-7.45,-8.72,1.28],
+    [-10.28,-10.61,.94],[-13.92,-11.34,.94],[-17.345,-11.51,.62],[-20.141,-11.56,.79],
+    [-4.82,4.91,.86],[-7.67,5.03,.59],[-13.33,5.02,.68],[-21.13,5.61,1.16]]){
+   const [x,z]=invert(t,v);
+   put('rock2',x,base(x,z),z,w,w*.66,w*.91,t,.697,w*.418,w*.41);
+  }
+  for(let i=0;i<81;i++){
+   const t=-1.769-(i*.5781%38),v=i%4!==2?5.65+Math.sin(i*8)*.68+(i%6)*.64:
+    -4.83-7.07*smooth(3,15,-t)-1.14*(1+Math.sin(i*11));
+   const [x,z]=invert(t,v),h=.44+.37*Math.sin(i*.874)+.64;
+   put(i%3===1?'salal0':'tuft2',x,base(x,z)-.083,z,h,h,h,i*8,.81);
+   stain(x,z,h*.91,.34,0);
+  }
+  for(const [t,v] of [[-1.06,-6.97],[-4.31,5.13]]){
+   const [x,z]=invert(t,v);
+   colliders.push(x,z,.17,base(x,z)+1.9,0);stain(x,z,.91,.45,0);
+  }
+ }
  if(Math.abs(cx+7660)<540&&Math.abs(cz-3077)<540){
   for(let i=1;i<rim.length;i++){
    const [ax,az]=rim[i-1],[bx,bz]=rim[i],dx=bx-ax,dz=bz-az;

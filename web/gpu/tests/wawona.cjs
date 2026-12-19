@@ -26,6 +26,12 @@ fs.mkdirSync(dir,{recursive:true});
   await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive',null,{timeout:70000});
   await require('./renderer.cjs')(p);
   const tests=[];
+  assert(await drive(-37,-6.64));
+  await wait(720);await shot('pullout');
+  const shoulder=await state();
+  await p.keyboard.down('w');await wait(2230);await p.keyboard.up('w');
+  const rest=await state();
+  assert(!rest.tunnel&&rest.x>shoulder.x+6&&Math.abs(across(rest.x,rest.z)+6.64)<1.3,JSON.stringify(rest));
   for(const sign of [1,-1]){
    const h=1.64002+(sign>0?0:Math.PI),name=sign>0?'west':'east';
    const t=sign>0?0:length;
