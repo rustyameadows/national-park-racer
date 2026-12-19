@@ -37,6 +37,7 @@ fs.mkdirSync(dir,{recursive:true});
   const start=Date.now();
   await p.locator('[data-play='+kind+']').first().click();
   await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:150000});const load=Date.now()-start;
+  await require('./gpu/tests/renderer.cjs')(p);
   console.log('BEGIN',name,load);await ms(1600);
   await p.evaluate(()=>window.plug(true));await ms(400);
   if(kind==='race'){
@@ -56,8 +57,8 @@ fs.mkdirSync(dir,{recursive:true});
   });
   if(kind==='drive'){
    await pad([0,0,.64,0]);await ms(2290);await pad();await click(11);await ms(580);
-   await pad([.09,0],{7:.94});await ms(2260);await pad([-.19,0,.47,.06],{7:.91});await ms(1690);
-   await pad([-.05],{7:1});await ms(2150);await pad([],{5:1});await ms(570);await pad();
+   await pad([.09,0],{0:1});await ms(2260);await pad([-.19,0,.47,.06],{0:1});await ms(1690);
+   await pad([-.05],{0:1,7:1});await ms(2150);await pad([],{5:1});await ms(570);await pad();
   }else if(fullRace){
    const limit=Number(process.env.LIMIT||420)*1000;
    // Keep screenshots out of this timed interval. The controller's D-pad down
@@ -81,17 +82,27 @@ fs.mkdirSync(dir,{recursive:true});
   const engineAvg=reported.length?+(reported.reduce((a,b)=>a+b,0)/reported.length).toFixed(1):null;
   const summary={item,engineAvg,px:data.px,load,frames:data.dt.length,avg:+(data.dt.length*1000/data.total).toFixed(1),p50:+sorted[sorted.length>>1].toFixed(1),p95:+sorted[Math.floor(.95*sorted.length)].toFixed(1),worst:Math.round(sorted.at(-1)),slow100:sorted.filter(x=>x>100).length,states:[...new Set(data.actual.map(x=>x[1]))],last:windowOr(data.actual.at(-1))};
   summary.links=data.links.length;
+  if(process.env.PARKBOUND_TEST_GPU==='1'){
+   const q=await p.evaluate(()=>{
+    const stage=window.parkScene;
+    const {renderer,frames,actors,driver,stream,views}=stage.stats();
+    return {renderer,frames,actors,driver,stream,views,failed:!!stage.failed};
+   });
+   summary.webgpu=q;
+   if(q.failed||q.stream.missed||q.stream.peak>q.stream.limit)throw Error('GPU residency failed');
+   if(q.driver!==+driver||q.actors.length!==(kind==='race'?12:1))throw Error('Incorrect driver or grid');
+  }
   runs.push({summary,data});console.log('END',JSON.stringify(summary));
   await shot(name);
   if(kind==='drive'){
-   await click(4,620);await ms(3500);await shot(name+'-air');await click(1);
+   await p.keyboard.press('Tab');await ms(3500);await shot(name+'-air');await p.keyboard.press('Tab');
   }else{
    await ms(3500);await shot(name+'-later');
    if(fullRace){
     await p.keyboard.press('F2');
     await p.waitForFunction(()=>window.live[0]==='race'&&window.live[2]<4,null,{timeout:4500});
     await shot(name+'-restart');
-    await click(8);await p.locator('#return').click();
+    await click(9);await p.locator('#return').click();
     // The launcher shell can be visible before its deferred scripts run.
     // Check the actual return selection and wait for the artwork to decode.
     await p.locator('#desk:visible').waitFor();

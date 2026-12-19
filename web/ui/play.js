@@ -432,6 +432,14 @@ async function offline(){
    msg.textContent='Saving '+parks[tag][0]+' · '+(++n)+' of '+codes.length;
   }
   if(window.isSecureContext&&navigator.gpu&&new URLSearchParams(location.search).get('renderer')!=='gl'){
+   const physics=new Set([...supportFiles(tag,true),...(openParks.includes(tag)?supportFiles(tag,false):[])]);
+   for(const id of physics){
+    if(codes.includes(id))continue;
+    for(const part of packParts(id)){
+     await chunk(part,cache);
+     if(!await cache.match(part[0]))throw Error('storage');
+    }
+   }
    const {saveGPU}=await import('./gpu/offline.js');
    await saveGPU(tag,openParks.includes(tag),cache,chunk,(n,total)=>{
     msg.textContent='Saving '+parks[tag][0]+' scenery · '+n+' of '+total;

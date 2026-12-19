@@ -1,6 +1,193 @@
+--- a/atlas/course.gd
++++ b/atlas/course.gd
+@@ -81,6 +81,9 @@
+ 	"YELL":[378.,552.,Vector3(-.55,0.,.83),44.,22.,1.,52.],
+ 	"SUCR":[385.,525.,Vector3(.77,0.,-.64),35.,12.,3.,46.]}
+ func scenic(camera:Camera3D,d:float,anchor:Vector3)->void:
++	overlook(route,camera,d,anchor)
++
++static func overlook(route:RefCounted,camera:Camera3D,d:float,anchor:Vector3)->void:
+ 	if OVERLOOKS.has(route.code):
+ 		var shot:Array=OVERLOOKS[route.code]
+ 		if d>shot[0] and d<shot[1]:
+--- a/bryce/course.gd
++++ b/bryce/course.gd
+@@ -50,6 +50,9 @@
+ # Survey stations for Thor's Hammer, the east folds, Two Bridges, the
+ # lower canyon, the Wall Street firs and the switchbacks back to the rim.
+ func scenic(camera:Camera3D,station:float,anchor:Vector3)->void:
++	overlook(route,camera,station,anchor)
++
++static func overlook(route:RefCounted,camera:Camera3D,station:float,anchor:Vector3)->void:
+ 	if station>218. and station<287.:
+ 		var portion:=smoothstep(218.,287.,station)
+ 		camera.position=route.geo(397132.+9.*portion,4164649.-27.*portion,2416.-9.*portion)
+--- a/route.gd
++++ b/route.gd
+@@ -13,7 +13,7 @@
+ var marks:=PackedFloat64Array()
+ var gps:=PackedFloat64Array()
+ var plan:=PackedFloat32Array()
+-var dem:=FileAccess.get_file_as_bytes("res://elevation.dat").to_float32_array()
++var dem:=PackedFloat32Array() if Engine.get_main_loop().get_meta("webgpu",false) else FileAccess.get_file_as_bytes("res://elevation.dat").to_float32_array()
+ func geo(e:float,n:float,h:float)->Vector3:
+ 	return Vector3(e-576500.,h-1270.,3764100.-n)*scale_m
+ 
+--- a/bryce/route.gd
++++ b/bryce/route.gd
+@@ -18,7 +18,7 @@
+ var marks:=PackedFloat64Array()
+ var gps:=PackedFloat64Array()
+ var plan:=PackedFloat32Array()
+-var dem:=FileAccess.get_file_as_bytes("res://bryce/elevation.dat").to_float32_array()
++var dem:=PackedFloat32Array() if Engine.get_main_loop().get_meta("webgpu",false) else FileAccess.get_file_as_bytes("res://bryce/elevation.dat").to_float32_array()
+ func geo(e:float,n:float,h:float)->Vector3:
+ 	return Vector3(e-397100.,h-2300.,4164500.-n)*scale_m
+ 
+--- a/lighting/basin.gd
++++ b/lighting/basin.gd
+@@ -10,6 +10,7 @@
+ var racers:Array[ShaderMaterial]=[]
+ 
+ func _init(code:String)->void:
++	if Engine.get_main_loop().get_meta("webgpu",false):return
+ 	var packed:=FileAccess.get_file_as_bytes("res://lighting/"+code+".dat")
+ 	if packed.size()<24:
+ 		push_error("Missing bounce map for "+code)
+--- a/atlas/route.gd
++++ b/atlas/route.gd
+@@ -29,8 +29,9 @@
+ 	code=id
+ 	folder="res://atlas/"+id+"/"
+ 	meta=JSON.parse_string(FileAccess.get_file_as_string(folder+"profile.dat"))
+-	tree_data=FileAccess.get_file_as_bytes(folder+"grove.dat").to_float32_array()
+-	edge_data=FileAccess.get_file_as_bytes(folder+"edge.dat").to_float32_array()
++	if not Engine.get_main_loop().get_meta("webgpu",false):
++		tree_data=FileAccess.get_file_as_bytes(folder+"grove.dat").to_float32_array()
++		edge_data=FileAccess.get_file_as_bytes(folder+"edge.dat").to_float32_array()
+ 	water=(meta.lake-meta.datum)*scale_m
+ 	TITLES=preload("regions.gd").SECTORS[id]
+ 	var data:=FileAccess.get_file_as_bytes(folder+"line.dat").to_float32_array()
+--- a/roadside.gd
++++ b/roadside.gd
+@@ -31,6 +31,19 @@
+ var _faces:=PackedInt32Array()
+ 
+ 
++# Generate the exact same bank, shoulder, ramp and loose-sand contacts.
++# Drawing a second set of panels and railings is unnecessary on WebGPU.
++var _contacts_only:=false
++
++func support(route:RefCounted,branches:bool)->void:
++	_route=route
++	_length=route.length
++	_contacts_only=true
++	_ground()
++	if branches:
++		_extra(1)
++		_extra(2)
++
+ func build(route:RefCounted, grain:ImageTexture, _carved:bool) -> void:
+ 	_route=route
+ 	_length=route.length
+@@ -292,6 +305,10 @@
+ 
+ func _flush(label:String,material:ShaderMaterial) -> void:
+ 	if _p.is_empty():return
++	if _contacts_only:
++		tread.index_strip(_p,_idx)
++		_discard_geometry()
++		return
+ 	var element:=MeshInstance3D.new()
+ 	if material==_cork:
+ 		element.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+@@ -659,12 +676,13 @@
+ 					var at:=_p.size()-1
+ 					_pair(at-18,at-1,at-17,at)
+ 		_flush("Packed desert tread",_cork)
++		if _contacts_only:continue
+ 		for side:float in [-1.,1.]:
+ 			_skirting(a,b,side,steps)
+ 			_capstones(a,b,side)
+ 			_split_rails(a,b,side)
+ 		_flush("Split rails and stone",_wood)
+-	_verge_boards()
++	if not _contacts_only:_verge_boards()
+ 
+ 
+ # A carved diamond before an opening. The broken bars mark the edge that
+@@ -1567,6 +1585,7 @@
+ 		if id==2 and g>=913. and g<=926.:deck.append(_p.slice(_p.size()-9))
+ 		prior=true
+ 	_flush("Soft sand" if id==1 else "Wind window",_cork)
++	if _contacts_only:return
+ 	for j in range(1,path.size()/8-1):
+ 		var d:=path[j*8]
+ 		var g:=path[j*8+4]
+--- a/explore/trail.gd
++++ b/explore/trail.gd
+@@ -23,7 +23,8 @@
+ 	offset=0. if id=="JOTR" else r.meta.grid_offset
+ 	scale_m=r.scale_m
+ 	pending=StreamPeerBuffer.new()
+-	pending.data_array=FileAccess.get_file_as_bytes("res://explore/"+id+"_path.dat")
++	var gpu:bool=Engine.get_main_loop().get_meta("webgpu",false)
++	pending.data_array=FileAccess.get_file_as_bytes("res://explore/"+id+("_line.dat" if gpu else "_path.dat"))
+ 	var file:=StreamPeerBuffer.new()
+ 	file.data_array=preload("res://stream_tiles.gd").unpack_part(pending)
+ 	var count:=file.get_32()
+@@ -33,8 +34,11 @@
+ 	for j in file.get_32():boards.append(Vector2(file.get_float(),file.get_float()))
+ 	path=file.get_data(count*12)[1].to_vector3_array()
+ 	gps=file.get_data(count*8)[1].to_int32_array()
+-	var mask:=Image.create_from_data(2048,2048,false,Image.FORMAT_R8,file.get_data(2048*2048)[1])
+ 	ground=Ground.new(self)
++	if gpu:
++		pending=null
++		return
++	var mask:=Image.create_from_data(2048,2048,false,Image.FORMAT_R8,file.get_data(2048*2048)[1])
+ 	# The visitor line runs through some clusters scattered for a wider,
+ 	# offset race. Do not let an inferred plant occupy the surveyed path.
+ 	if id!="JOTR":
+--- a/explore/lost_found.gd
++++ b/explore/lost_found.gd
+@@ -125,9 +125,10 @@
+ 	desk=Outpost.new()
+ 	add_child(desk)
+ 	desk.dress(v.host,POSTS[code][0],POSTS[code][1])
+-	var clearing:=desk.to_global(Vector3(.0,.0,2.37))
+-	for plant in [v.obstructions[0],v.cover_plants.material]:
+-		plant.set_shader_parameter("window_clearance",Vector4(clearing.x,clearing.y,clearing.z,2.12*g.scale_m))
++	if not v.host.gpu:
++		var clearing:=desk.to_global(Vector3(.0,.0,2.37))
++		for plant in [v.obstructions[0],v.cover_plants.material]:
++			plant.set_shader_parameter("window_clearance",Vector4(clearing.x,clearing.y,clearing.z,2.12*g.scale_m))
+ 	kit=Props.new()
+ 	add_child(kit)
+ 	kit.prepare(desk.surface)
+--- a/explore/ranger_station.gd
++++ b/explore/ranger_station.gd
+@@ -32,7 +32,8 @@
+ 	surface.shader=preload("ranger.gdshader")
+ 	surface.set_shader_parameter("noise_tile",host.skyart.get_shader_parameter("grain"))
+ 	surface.set_shader_parameter("grit",preload("res://cork.png"))
+-	surface.set_shader_parameter("loom",Maple._loom if Maple._loom else Maple._detail_map("loom"))
++	if not Engine.get_main_loop().get_meta("webgpu",false):
++		surface.set_shader_parameter("loom",Maple._loom if Maple._loom else Maple._detail_map("loom"))
+ 	surface.set_shader_parameter("window_world",to_global(Vector3(.0,1.46,1.67)))
+ 	host.basin.add(surface)
+ 	_rng.seed={"JOTR":1964,"OLYM":1922,"YOSE":1925}[_park]
 --- a/corner.gd
 +++ b/corner.gd
-@@ -171,6 +171,9 @@
+@@ -82,6 +82,7 @@
+ var fill:DirectionalLight3D
+ var skyart:ShaderMaterial
+ var horizon:Node3D
++var gpu:=false
+ 
+ func _ready()->void:
+ 	if OS.has_feature("web"):add_child(preload("session.gd").new())
+@@ -171,6 +172,9 @@
  		if first!=second:
  			split=Split.new()
  			split.configure(self,who,first,second)
@@ -10,7 +197,7 @@
  			for side in 2:
  				var view:=chase if side==0 else split.other
  				if tree.get_meta("lite",false):split.display(self,side)
-@@ -178,6 +181,11 @@
+@@ -178,6 +182,11 @@
  				preload("web_air.gd").place(view.camera)
  			tree.set_meta("web_camera",camera)
  			return
@@ -22,9 +209,123 @@
  	# Resolve race MSAA into a real color texture. On WebGL, using a 2D
  	# screen copy after a depth resolve can leave the screen copy black.
  	# This camera shares the course's World3D. The HUD stays crisp in 2D.
+@@ -590,6 +599,7 @@
+ 
+ 
+ func _build() -> void:
++	gpu=get_tree().get_meta("webgpu",false)
+ 	world = Node3D.new()
+ 	add_child(world)
+ 	var noise := FastNoiseLite.new()
+@@ -661,7 +671,11 @@
+ 	world.add_child(ruts)
+ 	ruts.build(grain)
+ 	basin=Basin.new(code)
+-	if code!="JOTR":
++	if gpu:
++		route_props=preload("roadside.gd").new()
++		world.add_child(route_props)
++		if not trail:route_props.support(route,code=="JOTR")
++	elif code!="JOTR":
+ 		canyon=preload("bryce/course.gd").new() if bryce else preload("atlas/course.gd").new()
+ 		world.add_child(canyon)
+ 		if trail:canyon.build(route,grain,crafted,trail)
+@@ -803,8 +817,8 @@
+ 		e.ambient_light_energy*=1.09 if not night else 1.12
+ 	var wet:=1. if state=="Rain" else .79 if state=="Sun shower" else .18 if state in ["Forest mist","Lake mist","Sea fog"] else .0
+ 	var snow:=.91 if state=="Snow" else .0
+-	if regional:canyon.climate(snow,wet,night,state)
+-	if not trail:
++	if regional and canyon:canyon.climate(snow,wet,night,state)
++	if not trail and not gpu:
+ 		route_props._cork.set_shader_parameter("wet",wet)
+ 		route_props._cork.set_shader_parameter("snow",snow)
+ 		route_props._cork.set_shader_parameter("night",float(night))
+@@ -820,7 +834,7 @@
+ 			route_props._cork.next_pass=rain_glaze
+ 		else:
+ 			route_props._cork.next_pass=null
+-	else:
++	elif trail:
+ 		head.light_energy=0.
+ 		amber.light_energy=0.
+ 	basin.relight(night,wet,snow)
+@@ -882,19 +896,20 @@
+ 	var eye:Vector3=route.track(d,path,race.lane[0])
+ 	var up:=Vector3.UP
+ 	chase.render(race,gear,capturing,head,amber)
+-	var count:=0
+-	for i in race.DRIVERS:
+-		var car:=field[i]
+-		if not car.visible or race.out_time[i]>.0:continue
+-		var rig:=gear[i]
+-		var p:Vector3=rig.ground
+-		var f:Vector3=rig.forward
+-		bodies[count]=Vector4(p.x,p.y,p.z,minf(1.2,race.air_height[i]))
+-		directions[count]=Vector4(f.x,f.y,f.z,1.)
+-		count+=1
+-	route_props._cork.set_shader_parameter("positions",bodies)
+-	route_props._cork.set_shader_parameter("tangents",directions)
+-	route_props._cork.set_shader_parameter("shadow_count",count)
++	if not gpu:
++		var count:=0
++		for i in race.DRIVERS:
++			var car:=field[i]
++			if not car.visible or race.out_time[i]>.0:continue
++			var rig:=gear[i]
++			var p:Vector3=rig.ground
++			var f:Vector3=rig.forward
++			bodies[count]=Vector4(p.x,p.y,p.z,minf(1.2,race.air_height[i]))
++			directions[count]=Vector4(f.x,f.y,f.z,1.)
++			count+=1
++		route_props._cork.set_shader_parameter("positions",bodies)
++		route_props._cork.set_shader_parameter("tangents",directions)
++		route_props._cork.set_shader_parameter("shadow_count",count)
+ 	ruts.pose(t)
+ 	if not split and race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
+ 		_scenic(d)
+@@ -904,13 +919,13 @@
+ 		camera.look_at(eye+up*.795)
+ 		camera.fov=37.8
+ 	if wind:wind.animate(t)
+-	route_props.animate(t)
++	if not gpu:route_props.animate(t)
+ 	dust.pose(t,field,camera)
+ 	powers.pose(t,field,camera)
+ 	forecast.pose(t)
+-	route_props._cork.set_shader_parameter("clock",t)
++	if not gpu:route_props._cork.set_shader_parameter("clock",t)
+ 	if rain_glaze.shader:rain_glaze.set_shader_parameter("clock",t)
+-	if regional and canyon.has_method("animate"):canyon.animate(t)
++	if regional and canyon and canyon.has_method("animate"):canyon.animate(t)
+ 	pickups.pose(t,field,camera)
+ 	if split:split.pose(self)
+ 	elif race.finished():_finish_photo(encore)
+@@ -921,7 +936,8 @@
+ 	var station:float=route.gps[int(fposmod(d,route.length)/route.step)]
+ 	if d<0. or d>route.length:return
+ 	var anchor:=field[0].position
+-	if canyon:canyon.scenic(camera,d if regional else station,anchor)
++	if regional:preload("atlas/course.gd").overlook(route,camera,d,anchor)
++	elif bryce:preload("bryce/course.gd").overlook(route,camera,station,anchor)
+ 	elif station>306. and station<394.:
+ 		var f:=smoothstep(306.,394.,station)
+ 		camera.position=route.geo(576697.-47.*f,3764097.+28.*f,1314.-21.*f)
 --- a/maple.gd
 +++ b/maple.gd
-@@ -574,7 +574,7 @@
+@@ -105,8 +105,9 @@
+ 	_glove = palette[6]
+ 	_travel = Outfits.new(self,rival)
+ 	if _finish == null:
+-		_nap=_detail_map("nap")
+-		_loom=_detail_map("loom")
++		if not Engine.get_main_loop().get_meta("webgpu",false):
++			_nap=_detail_map("nap")
++			_loom=_detail_map("loom")
+ 		_finish = Shader.new()
+ 		_finish.code = """
+ shader_type spatial;
+@@ -574,7 +575,7 @@
  
  	_camp.fenders()
  	if _rival==Cast.VEGA:
@@ -54,15 +355,34 @@
  
  class Patch:
  	var vertices:PackedVector3Array
-@@ -106,6 +107,7 @@
+@@ -105,7 +106,26 @@
+ 		for z in roundi(width/grid):
  			tiles[corner+Vector2i(x,z)]=t
  
++# Exact contact patches, recorded in the GL export after the trunks,
++# granite, beams and bridges. Restore table order as well as float bits.
++func restore()->Array:
++	var file:=StreamPeerBuffer.new()
++	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+"_support.dat")
++	for group in file.get_32():
++		var side:=file.get_32()
++		var count:=file.get_32()
++		var xyz:=preload("res://stream_tiles.gd").unpack_part(file).to_vector3_array()
++		var size:=side*side
++		for i in count:tile(xyz.slice(i*size,(i+1)*size),side)
++	var info:Array=file.get_var(false)
++	solids=info[0]
++	chips=info[1]
++	caps=info[2]
++	num_solids=info[3]
++	return info[4]
++
  func bare(p:Vector2)->float:
 +	if region and not bounds.has_point(p):return float(region.elevation(p.x,p.y))
  	var chunk:Patch=tiles.get(Vector2i((p/grid).floor()))
  	if chunk:return chunk.height(p)
  	missing+=1
-@@ -179,10 +181,15 @@
+@@ -179,10 +199,15 @@
  	return .86/sqrt(.86*.86+a*a+b*b)
  
  func gap(p:Vector2)->float:
@@ -78,7 +398,7 @@
  	return p.clamp(bounds.position+Vector2.ONE*r,bounds.end-Vector2.ONE*r)
  
  # Small indexed footprints are shared by walking, kart contacts, the map
-@@ -215,6 +222,9 @@
+@@ -215,6 +240,9 @@
  		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m,true)
  
  func contact(p:Vector2,r:float,base:float,chip:=.0)->Vector2:
@@ -88,7 +408,7 @@
  	var bunch:Array=solids.get(Vector2i((p/CELL).floor()),[])
  	var out:=p
  	for q:Vector4 in bunch:
-@@ -230,6 +240,7 @@
+@@ -230,6 +258,7 @@
  # clipped footprint that the lateral collision query uses. Never step up
  # onto a trunk or a building. Small chips round over under the tires.
  func tire_floor(p:Vector2,terrain:float,ceiling:float)->float:
@@ -96,7 +416,7 @@
  	var h:=terrain
  	var cell:=Vector2i((p/CELL).floor())
  	for stone:Vector4 in chips.get(cell,[]):
-@@ -262,7 +273,7 @@
+@@ -262,7 +291,7 @@
  # A map jump and an aerial landing obey the same placement rules.
  # Search only within a few metres, without moving any marker.
  func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
@@ -105,7 +425,7 @@
  	for ring in 7:
  		for i in maxi(1,ring*8):
  			var q:=p+Vector2.RIGHT.rotated(i*TAU/maxi(1,ring*8))*(ring*.72)
-@@ -308,6 +319,7 @@
+@@ -308,6 +337,7 @@
  		var v:=eye+dir*minf(distance,d)
  		var p:=Vector2(v.x,v.z)
  		if v.y<height(p)+.215:return maxf(.06,d-.21)
@@ -233,7 +553,32 @@
  const BLOCK:=48.
  
  class Segment:
-@@ -168,6 +169,7 @@
+@@ -102,7 +103,8 @@
+ 	labels=PATHS[code]
+ 	crossings=Crossings.new(code)
+ 	var file:=StreamPeerBuffer.new()
+-	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+"_field.dat")
++	var gpu:bool=Engine.get_main_loop().get_meta("webgpu",false)
++	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+("_driving.dat" if gpu else "_field.dat"))
+ 	var start:=Vector2(file.get_32(),file.get_32())
+ 	extent=file.get_32()
+ 	assert(extent==WIDTH[code])
+@@ -110,10 +112,13 @@
+ 	mapping=file.get_data(5*5*8)[1].to_int32_array()
+ 	chunks=Tiles.unpack_part(file).to_int32_array()
+ 	routes=Tiles.unpack_part(file)
+-	way=_texture(extent*PPM,Image.FORMAT_RG8,Tiles.unpack_part(file))
++	if not gpu:way=_texture(extent*PPM,Image.FORMAT_RG8,Tiles.unpack_part(file))
+ 	shoreline=Tiles.unpack_part(file)
+ 	cover=Tiles.unpack_part(file)
+ 	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
++	if gpu:
++		_read_streets(JSON.parse_string(Tiles.unpack_part(file).get_string_from_utf8()))
++		return
+ 	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
+ 	water=_texture(extent,Image.FORMAT_R8,shoreline)
+ 	if code!="JOTR":
+@@ -168,6 +173,7 @@
  func density(p:Vector2)->float:return cover[_index(p)]/15.
  
  func water_level(p:Vector2)->float:
@@ -241,7 +586,7 @@
  	var d:=p-bounds.position-Vector2(.5,.5)
  	var x:=clampi(floori(d.x),0,extent-2)
  	var z:=clampi(floori(d.y),0,extent-2)
-@@ -177,6 +179,7 @@
+@@ -177,6 +183,7 @@
  			lerpf(shoreline[i+extent],shoreline[i+extent+1],t),clampf(d.y-z,.0,1.))/255.
  
  func deep(p:Vector2)->bool:
@@ -249,7 +594,7 @@
  	if shoreline[_index(p)]<96:return false
  	return water_level(p)>.75 and crossings.over(p)==null
  
-@@ -190,7 +193,7 @@
+@@ -190,7 +197,7 @@
  	return from if deep(p) else p
  
  func material(p:Vector2,margin:=0)->int:
@@ -323,7 +668,68 @@
  const Lookout=preload("lookout.gd")
  const Act=preload("res://racer_acting.gd")
  var rover:Rover
-@@ -250,6 +306,7 @@
+@@ -81,28 +137,33 @@
+ 	controls.release()
+ 	trail=host.trail
+ 	camera=host.camera
+-	guide=Guides[host.code].new()
+-	host.world.add_child(guide)
+-	guide.build(host)
+-	if host.canyon:
+-		obstructions.append(host.canyon.meadow.mat)
+-		obstructions.append(host.canyon.grove.material)
+-		if host.code=="OLYM":obstructions.append(host.canyon.special._mat)
++	if host.gpu:
++		stops=trail.ground.restore()
+ 	else:
+-		obstructions.append(guide.scrub)
+-		obstructions.append(guide.stones)
+-	stops=guide.stops
+-	for stop in stops:stop.s=trail.meters(stop.d)
+-	stops.sort_custom(func(a,b):return a.s<b.s)
+-	if trail.boards.size():
+-		var deck:=preload("boardwalk.gd").new()
+-		host.world.add_child(deck)
+-		deck.build(trail)
+-	trail.ground.field.crossings.build(host.world,trail.ground)
++		guide=Guides[host.code].new()
++		host.world.add_child(guide)
++		guide.build(host)
++		if host.canyon:
++			obstructions.append(host.canyon.meadow.mat)
++			obstructions.append(host.canyon.grove.material)
++			if host.code=="OLYM":obstructions.append(host.canyon.special._mat)
++		else:
++			obstructions.append(guide.scrub)
++			obstructions.append(guide.stones)
++		stops=guide.stops
++		for stop in stops:stop.s=trail.meters(stop.d)
++		stops.sort_custom(func(a,b):return a.s<b.s)
++		if trail.boards.size():
++			var deck:=preload("boardwalk.gd").new()
++			host.world.add_child(deck)
++			deck.build(trail)
++		trail.ground.field.crossings.build(host.world,trail.ground)
++	if not OS.has_feature("web") and get_tree().has_method("record_terrain"):
++		get_tree().call("record_terrain",self)
+ 	park=Trip.STOPS[Trip.index(host.code)]
+ 	visited=get_tree().get_meta("seen_"+host.code,0)
+ 	add_child(sound)
+-	sound.build(host)
++	if not get_tree().has_method("record_terrain"):sound.build(host)
+ 	# A recovery is part of the world, even with the journal HUD hidden.
+ 	_rescue_fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ 	_rescue_fade.visible=false
+@@ -114,7 +175,7 @@
+ 	rover=Rover.new(trail.ground)
+ 	tracks=Tracks.new(host,rover)
+ 	host.world.add_child(cover_plants)
+-	cover_plants.build(trail.ground,obstructions[0])
++	if not host.gpu:cover_plants.build(trail.ground,obstructions[0])
+ 	var args:=OS.get_cmdline_user_args()
+ 	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
+ 	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
+@@ -250,6 +311,7 @@
  	mark("Back at your previous spot")
  
  func show_stop(i:int,auto_stop:=false)->void:
@@ -331,7 +737,7 @@
  	_remember()
  	var stop:Dictionary=stops[i]
  	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
-@@ -285,6 +342,7 @@
+@@ -285,6 +347,7 @@
  	_reset_view()
  
  func resume()->void:
@@ -339,7 +745,7 @@
  	# Explicit opt-in is the only transition that projects the visitor
  	# onto the guide. It starts at the closest part of the real line.
  	if roaming:
-@@ -312,6 +370,7 @@
+@@ -312,6 +375,7 @@
  	view(0.)
  
  func _free(p:Vector2,h:float)->void:
@@ -347,7 +753,7 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -392,6 +451,15 @@
+@@ -392,6 +456,15 @@
  	finds.show_world()
  	var was:bool=ui.visible
  	ui.hide()
@@ -363,7 +769,7 @@
  	await RenderingServer.frame_post_draw
  	var image:=get_viewport().get_texture().get_image()
  	if OS.has_feature("web"):
-@@ -440,7 +508,7 @@
+@@ -440,7 +513,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -372,7 +778,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,6 +539,24 @@
+@@ -471,6 +544,24 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -397,7 +803,7 @@
  func return_to_trail()->void:
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
-@@ -515,10 +601,15 @@
+@@ -515,10 +606,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -414,7 +820,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +627,9 @@
+@@ -536,8 +632,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -425,7 +831,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +718,7 @@
+@@ -626,6 +723,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -433,7 +839,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +933,14 @@
+@@ -840,6 +938,14 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -448,7 +854,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,6 +959,20 @@
+@@ -858,6 +964,20 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -469,7 +875,7 @@
  		if has_kart:rig.turn(dt,rover)
  		# Let the radio clock run, but never sweep a pickup or delivery
  		# across a rescue, from midair or in deep water.
-@@ -919,6 +1034,7 @@
+@@ -919,6 +1039,7 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -477,6 +883,70 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
+@@ -986,34 +1107,35 @@
+ 	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
+ 	_rescue_fade.visible=fade>.0
+ 	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
+-	trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
+-	trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
+-	if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
+-		# Let the opposite ridge show through on the open floodplain.
+-		# Preserve the Hoh canopy conditions at every guided stop.
+-		var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
+-		var env:=camera.environment
+-		env.fog_density=lerpf(.00115,.00025,vista)
+-		env.fog_light_color=Color("bad7d7").lerp(Color("96b8d0"),vista)
+-		if env.volumetric_fog_enabled:env.volumetric_fog_density=lerpf(.0052,.0018,vista)
+-	var cover:=obstructions[0]
+-	var p:Vector3=Rover.vector(rover.pos,rover.floor_y+.42 if has_kart else rig.eye.y-.78)*trail.scale_m
+-	var center:=rover.pos
+-	if survey:
+-		p=camera.position
+-		center=survey.point
+-	var body:=Vector4(p.x,p.y,p.z,float(roaming))
+-	cover_plants.visible=roaming and (not survey or survey.altitude<38.)
+-	if cover_plants.visible:cover_plants.refresh(center,body,camera.position,host.race.frost,host.race.damp)
+-	cover.set_shader_parameter("visitor",body)
+-	cover.set_shader_parameter("lens_eye",camera.position)
+-	for m in obstructions:
+-		m.set_shader_parameter("roaming",roaming)
+-		if not roaming:continue
+-		m.set_shader_parameter("viewer",camera.position)
+-		m.set_shader_parameter("focus",p if has_kart else camera.position)
+-	if host.canyon:host.canyon.animate(clock)
+-	if guide.has_method("animate"):guide.animate(clock)
++	if not host.gpu:
++		trail.wheel_light(rover,roaming and has_kart and miniature and miniature.visible)
++		trail.ground.stand.refresh(Rover.flat(camera.position)/trail.scale_m)
++		if host.code=="OLYM" and not survey and host.weather==0 and not host.night:
++			# Let the opposite ridge show through on the open floodplain.
++			# Preserve the Hoh canopy conditions at every guided stop.
++			var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
++			var env:=camera.environment
++			env.fog_density=lerpf(.00115,.00025,vista)
++			env.fog_light_color=Color("bad7d7").lerp(Color("96b8d0"),vista)
++			if env.volumetric_fog_enabled:env.volumetric_fog_density=lerpf(.0052,.0018,vista)
++		var cover:=obstructions[0]
++		var p:Vector3=Rover.vector(rover.pos,rover.floor_y+.42 if has_kart else rig.eye.y-.78)*trail.scale_m
++		var center:=rover.pos
++		if survey:
++			p=camera.position
++			center=survey.point
++		var body:=Vector4(p.x,p.y,p.z,float(roaming))
++		cover_plants.visible=roaming and (not survey or survey.altitude<38.)
++		if cover_plants.visible:cover_plants.refresh(center,body,camera.position,host.race.frost,host.race.damp)
++		cover.set_shader_parameter("visitor",body)
++		cover.set_shader_parameter("lens_eye",camera.position)
++		for m in obstructions:
++			m.set_shader_parameter("roaming",roaming)
++			if not roaming:continue
++			m.set_shader_parameter("viewer",camera.position)
++			m.set_shader_parameter("focus",p if has_kart else camera.position)
++		if host.canyon:host.canyon.animate(clock)
++		if guide.has_method("animate"):guide.animate(clock)
+ 	host.forecast.pose(clock)
+ 	tracks.present(clock,roaming,camera)
+ 	finds.show_world()
 --- a/explore/lookout.gd
 +++ b/explore/lookout.gd
 @@ -27,8 +27,29 @@

@@ -32,6 +32,8 @@ else:
  for path in sorted(Path('geometry').glob('*.bin')):save(path.stem,path.read_bytes())
  for path in sorted(Path('zones').glob('*/*.bin')):save(path.parent.name+'z'+path.stem,path.read_bytes())
  package('caravan',ls('materials')+['materials/survey.dat'])
+ # WebGPU has its own material pages. The compass survey is gameplay data.
+ package('gauge',['materials/survey.dat'])
  package('track',['felt.dat','timber.dat'])
  package('summit',['atlas/facets.dat'])
  for tag in re.findall('"code":"([A-Z]+)"',(base/'trip.gd').read_text()):
@@ -43,10 +45,14 @@ else:
    tile='bryce/mesh.dat';shared+=ls('bryce');shared.remove(tile)
   else:
    tile='atlas/'+tag+'/terrain.dat';shared+=ls('atlas/'+tag);shared.remove(tile)
+  route=(['trace.dat','sand.dat','jump.dat'] if tag=='JOTR' else ['bryce/trace.dat'] if tag=='BRCA'
+         else ['atlas/'+tag+'/'+k+'.dat' for k in ['line','profile']])
+  package(tag+'play',route)
   package(tag,shared)
   package(tag+'race',[tile])
   if tag in ['JOTR','YOSE','OLYM']:
    package(tag+'visit',ls('explore',tag+'*.dat')+ls('explore',tag.lower()+'*.dat'))
+   package(tag+'field',['explore/'+tag+'_'+k+'.dat' for k in ['driving','support','line','finds']])
 for typ in ['pck','wasm']:
  p=Path('export/park.'+typ)
  if typ=='wasm' and typ in manifest:continue

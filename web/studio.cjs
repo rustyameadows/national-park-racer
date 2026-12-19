@@ -52,6 +52,7 @@ async function run(){
   await p.locator('[data-play="studio"]').click();
   const confirmed=driver=>window.ready&&window.live?.[0]==='studio'&&window.live[2]===driver;
   await p.waitForFunction(confirmed,0,{timeout:150000});
+  await require('./gpu/tests/renderer.cjs')(p);
   await p.waitForTimeout(700);
   await p.keyboard.press('h');
   for(let j=1;j<=roster.length;j++){
@@ -64,13 +65,22 @@ async function run(){
    await p.waitForTimeout(620);
    const stats=await sample(p);
    assert.equal(stats.driver,id);
+   if(process.env.PARKBOUND_TEST_GPU==='1'){
+    const actor=await p.evaluate(()=>{
+     const s=window.parkScene,q=s.stats();
+     return [q.driver,q.actors,s.assets.ready.has(q.driver),!!s.failed];
+    });
+    assert.deepEqual(actor,[id,[id],true,false]);
+   }
    const row={name:roster[id],switchMs,...stats};
    report.runs.push(row);
    console.log(family,row.name,switchMs,'ms',stats.fps,'fps',stats.engine,'engine');
    await p.screenshot({path:dir+'/pose-'+id+'.png'});
   }
-  // Leave the studio on a different driver than the one selected at launch.
-  await p.keyboard.press('ArrowLeft');
+  // Rapid reselection must detach the old driver before the next packet.
+  for(let i=0;i<5;i++)await p.keyboard.press('ArrowRight');
+  await p.waitForFunction(confirmed,5);
+  for(let i=0;i<6;i++)await p.keyboard.press('ArrowLeft');
   await p.waitForFunction(confirmed,roster.length-1);
   console.log('Leaving',roster.at(-1));
   await p.keyboard.press('z');

@@ -47,11 +47,11 @@ def credits(dist):
 def verify(dist):
     manifest = (dist / "packs.js").read_text()
     packs = json.loads(manifest.split("=", 1)[1].rstrip(";"))
-    required = {"pck", "wasm", "caravan", "track", "summit"}
+    required = {"pck", "wasm", "caravan", "track", "summit", "gauge"}
     for route in "JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
-        required.update([route, route + "road", route + "race"])
+        required.update([route, route + "road", route + "race", route + "play"])
     for park in ("JOTR", "OLYM", "YOSE"):
-        required.update([park + "visit",park + "walk"])
+        required.update([park + "visit",park + "walk",park + "field",park + "floor"])
         required.update(f"{park}z{zone}" for zone in range(16))
     missing = required.difference(packs)
     if missing:
@@ -73,14 +73,14 @@ def verify(dist):
             expected = b"\x00asm" if key == "wasm" else b"GDPC"
             if not gzip.decompress(payload).startswith(expected):
                 raise RuntimeError(f"Unavailable {key}")
-        elif re.fullmatch(r"[A-Z]{4}(walk|road|z[0-9]+)", key):
+        elif re.fullmatch(r"[A-Z]{4}(walk|road|floor|z[0-9]+)", key):
             if gzip.decompress(payload)[:4] != b"PBG2":
                 raise RuntimeError(f"Unrecognized zone {key}")
         else:
             with zipfile.ZipFile(io.BytesIO(payload)) as z:
                 if z.testzip():
                     raise RuntimeError(f"Bad ZIP payload in {key}")
-                if key.endswith("visit"):
+                if key.endswith(("visit","field")):
                     path = "explore/" + key[:4] + "_finds.dat"
                     # The game reads the same surveyed locations on both targets.
                     if z.read(path) != (REPO / path).read_bytes():
@@ -109,7 +109,6 @@ def build(root):
     python("art.py")
     python("repack.py")
     python("terrainpack.py")
-    subprocess.run(["node", HERE / "check.cjs", HERE / "ui/survey.js"], cwd=root, check=True)
     # Avoid a Godot 4.5.1 editor race during parallel font import on a cold cache.
     config = dev / "project.godot"
     original = config.read_text()
@@ -118,6 +117,8 @@ def build(root):
     config.write_text(original)
     subprocess.run([GODOT, "--headless", "--export-release", "Web", export / "park.html"],
                    cwd=dev, check=True)
+    python("contactpack.py")
+    subprocess.run(["node", HERE / "check.cjs", HERE / "ui/survey.js"], cwd=root, check=True)
     python("bundle.py")
     python("gpu/build/release.py")
     shutil.copyfile(HERE / "worker.js", root / "worker.js")

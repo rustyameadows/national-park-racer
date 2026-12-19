@@ -115,10 +115,11 @@ class Stage {
    actors:[...this.slots.keys()],stream:this.assets.detail.summary(),region:this.roam?.summary()};
  }
 }
-export async function open(options,hud,read,plan,report){
+export async function open(options,hud,read,plan,report,onDevice){
  const adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
  if(!adapter||adapter.info?.isFallbackAdapter)return null;
  const d=await adapter.requestDevice();
+ onDevice?.();
  let ready=false,failed=false;
  function issue(error){
   if(failed)return;

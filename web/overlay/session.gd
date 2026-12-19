@@ -26,6 +26,7 @@ func _ready()->void:
 	else:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
+		if not is_instance_valid(studio) or studio.is_queued_for_deletion():return
 	if get_tree().get_meta("webgpu",false):
 		scene_port=preload("web_scene.gd").new(self)
 		scene_port.submit(0.)

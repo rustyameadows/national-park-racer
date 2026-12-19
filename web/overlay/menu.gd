@@ -21,10 +21,14 @@ func _ready()->void:
 	if options.get("studio",false):
 		var study:=preload("model_studio.gd").new()
 		add_child(study)
-		study.closed.connect(func(n:int):JavaScriptBridge.eval("window.parkDriver("+str(n)+")",true))
-		study.open(int(options.driver))
 		var session:=preload("session.gd").new()
 		session.studio=study
+		study.closed.connect(func(n:int):
+			# The studio frees the model before browser navigation commits.
+			# Stop submitting poses during this last fraction of a frame.
+			session.set_process(false)
+			JavaScriptBridge.eval("window.parkDriver("+str(n)+")",true))
+		study.open(int(options.driver))
 		add_child(session)
 		return
 	var scene:=load("res://corner.tscn") as PackedScene

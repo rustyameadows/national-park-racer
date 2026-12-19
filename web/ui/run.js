@@ -47,12 +47,17 @@ async function chunk(spec,store,progress=()=>{}){
  });
 }
 const parkFiles=(tag,racing)=>['wasm','pck','caravan',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
+// Godot still simulates the full route and every wheel. These packs contain
+// the exact contact data without also fetching the WebGL landscape.
+const supportFiles=(tag,racing)=>['wasm','pck','gauge',tag+'play',...(racing?[]:[tag+'field',tag+'floor'])];
 async function runPark(options,draw) {
  const canvas=document.getElementById('canvas');
- const keys=options.studio?['wasm','pck','caravan']:parkFiles(options.code,!options.explore);
- const grid=options.studio?null:options.code+(options.explore?'walk':'road');
- const gameFiles=keys.filter(k=>k!==grid);
- let total=keys.reduce((a,k)=>a+PACKS[k][1],0);
+ const requested=new URLSearchParams(location.search).get('renderer');
+ const wantGPU=requested!=='gl'&&!!navigator.gpu&&window.isSecureContext;
+ const files=gpu=>options.studio?['wasm','pck',gpu?'gauge':'caravan']:
+  (gpu?supportFiles:parkFiles)(options.code,!options.explore);
+ const sizeOf=keys=>keys.reduce((a,k)=>a+PACKS[k][1],0);
+ let total=sizeOf(files(wantGPU));
  let bytes=0;
  const store=await window.caches?.open('parkbound-sectors-1').catch(()=>null);
  const tick=()=>draw(Math.min(.94,.94*bytes/total),bytes,total);
@@ -80,30 +85,48 @@ async function runPark(options,draw) {
   }
   return zones.get(i);
  };
- const requested=new URLSearchParams(location.search).get('renderer');
+ let contacts;
  const startGPU=async()=>{
-  if(requested==='gl'||!navigator.gpu||!window.isSecureContext)return null;
+  if(!wantGPU)return null;
   try{
    const renderer=await import('./gpu/index.js');
    return await renderer.open(options,canvas,(part,count)=>chunk(part,store,n=>{if(count){bytes+=n;tick()}}),
-    size=>{total+=size;tick()},error=>window.parkRenderError(error));
+    size=>{total+=size;tick()},error=>window.parkRenderError(error),()=>{
+     contacts=prepare(true).then(data=>({data}),error=>({error}));
+    });
   }catch(error){
    if(requested==='gpu')throw error;
    console.warn('WebGPU initialization failed, using the compatibility renderer.',error);
    return null;
   }
  };
- const graphics=startGPU();
  const game=new Engine({canvas,executable:"park",canvasResizePolicy:0,focusCanvas:true,unloadAfterInit:true,persistentPaths:[],onExit:()=>window.parkExit(),onPrintError:(...a)=>console.error(...a)});
  window.parkWasm=()=>fetchPack("wasm");
  const initialize=game.init('park');
- const jobs=gameFiles.slice(1).map(async(k,i)=>game.preloadFile(await fetchPack(k),i===0?'park.pck':'station'+(i-1)+'.zip'));
- if(grid)jobs.push(fetchPack(grid).then(buffer=>terrain.unpack(buffer)));
- const [scene]=await Promise.all([graphics,initialize,...jobs]);
- if(!scene&&requested==='gpu')throw Error('WebGPU is unavailable in this browser.');
+ // Start physics downloads when the adapter is ready. If pipeline setup
+ // falls back, mount only the GL archives. Never mix two terrain tables.
+ const prepare=async gpu=>{
+  const keys=files(gpu).slice(2);
+  const grid=!options.studio&&(!gpu||options.explore)?keys.pop():null;
+  const [archives,batch]=await Promise.all([Promise.all(keys.map(k=>fetchPack(k))),grid&&fetchPack(grid)]);
+  return {archives,batch};
+ };
+ const start=async()=>{
+  const scene=await startGPU();
+  if(!scene){
+   if(requested==='gpu')throw Error('WebGPU is unavailable in this browser.');
+   if(wantGPU){total=sizeOf(files(false));tick()}
+   return [null,await prepare(false)];
+  }
+  const {error,data}=await contacts;
+  if(error)throw error;
+  return [scene,data];
+ };
+ const [[scene,data]]=await Promise.all([start(),initialize,fetchPack('pck').then(b=>game.preloadFile(b,'park.pck'))]);
+ await Promise.all([...data.archives.map((b,i)=>game.preloadFile(b,'station'+i+'.zip')),data.batch&&terrain.unpack(data.batch)]);
  window.parkScene=scene;
  document.getElementById('frame').classList.toggle('webgpu',!!scene);
- window.parkSettings=JSON.stringify({...options,packs:gameFiles.length-2,webgpu:!!scene});
+ window.parkSettings=JSON.stringify({...options,packs:data.archives.length,webgpu:!!scene});
  draw(.97,total,total);
  window.parkWasm=null;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
