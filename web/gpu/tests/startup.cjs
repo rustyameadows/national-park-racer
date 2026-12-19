@@ -23,6 +23,7 @@ fs.mkdirSync(dir,{recursive:true});
    p.on('console',e=>{if(e.type()==='error'||/ERROR:|Could not (open|load|start)|SCRIPT ERROR/.test(e.text()))errors.push(e.text().slice(0,260))});
    try{
     await p.goto(base+'?park='+TAG+'&renderer='+BACK);
+    if(mode==='studio')await p.click('#driver');
     const target=p.locator('[data-play='+mode+']').first();
     await target.waitFor();
     const start=Date.now();

@@ -47,7 +47,7 @@ def credits(dist):
 def verify(dist):
     manifest = (dist / "packs.js").read_text()
     packs = json.loads(manifest.split("=", 1)[1].rstrip(";"))
-    required = {"pck", "wasm", "caravan", "track", "summit", "gauge"}
+    required = {"pck", "wasm", "caravan", "track", "summit", "gauge", "legacy"}
     for route in "JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
         required.update([route, route + "road", route + "race", route + "play"])
     for park in ("JOTR", "OLYM", "YOSE"):
@@ -85,6 +85,10 @@ def verify(dist):
                     # The game reads the same surveyed locations on both targets.
                     if z.read(path) != (REPO / path).read_bytes():
                         raise RuntimeError(f"Mismatched Lost & Found locations in {key}")
+                if key == "legacy":
+                    for name in ("cork", "sunrise"):
+                        if z.read("legacy/"+name+".ctex")[:4]!=b"GST2":
+                            raise RuntimeError("Missing imported "+name)
                 if key == "caravan":
                     wanted = {"materials/survey.dat", "materials/nap.dat", "materials/loom.dat"}
                     if wanted.difference(z.namelist()):

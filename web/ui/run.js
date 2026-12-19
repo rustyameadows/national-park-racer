@@ -46,7 +46,7 @@ async function chunk(spec,store,progress=()=>{}){
   }
  });
 }
-const parkFiles=(tag,racing)=>['wasm','pck','caravan',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
+const parkFiles=(tag,racing)=>['wasm','pck','caravan','legacy',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
 // Godot still simulates the full route and every wheel. These packs contain
 // the exact contact data without also fetching the WebGL landscape.
 const supportFiles=(tag,racing)=>['wasm','pck','gauge',tag+'play',...(racing?[]:[tag+'field',tag+'floor'])];

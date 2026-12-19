@@ -34,6 +34,17 @@ else:
  package('caravan',ls('materials')+['materials/survey.dat'])
  # WebGPU has its own material pages. The compass survey is gameplay data.
  package('gauge',['materials/survey.dat'])
+ # Preserve Godot’s exact imported pixels in compatibility mode. Otherwise
+ # the PCK contains both GPU texture sets, even on a WebGPU-only drive.
+ material=io.BytesIO()
+ with zipfile.ZipFile(material,'w') as z:
+  for name in ('cork','sunrise'):
+   source=(base/(name+'.png.import')).read_text()
+   path=re.search(r'^path="res://(.+\.ctex)"',source,re.M)[1]
+   payload=(base/path).read_bytes()
+   if payload[:4]!=b'GST2':raise ValueError('Missing Godot texture '+path)
+   z.writestr(zipfile.ZipInfo('legacy/'+name+'.ctex',(2020,1,1,0,0,0)),payload)
+ save('legacy',material.getvalue())
  package('track',['felt.dat','timber.dat'])
  package('summit',['atlas/facets.dat'])
  for tag in re.findall('"code":"([A-Z]+)"',(base/'trip.gd').read_text()):

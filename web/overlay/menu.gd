@@ -17,6 +17,10 @@ func _ready()->void:
 			push_error("Cannot mount pack "+p)
 			JavaScriptBridge.eval("window.parkFail('Could not load the park files. Please retry.')",true)
 			return
+	if not options.get("webgpu",false) and not options.get("studio",false):
+		if not preload("res://screen_art.gd").mount():
+			JavaScriptBridge.eval("window.parkFail('Could not load the park textures. Please retry.')",true)
+			return
 	print("Trailhead ready ",options.code," ",options.packs)
 	if options.get("studio",false):
 		var study:=preload("model_studio.gd").new()

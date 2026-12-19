@@ -48,7 +48,7 @@ The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later,
 * [The renderer](runtime/index.js) uses the live state for every race, split screen, Model Studio and both styles of visit. Separate cameras share the asset buffers. [The scene](runtime/main.js) handles lighting, reflections, ground contact, weather, effects and resolution changes. The game can reconstruct its GPU objects after device loss.
 * [The cast exporter](build/cast.py) takes the game's twelve rigs, wheel assemblies, moving parts and morph targets. [The groom](build/groom.py) assigns roots to the existing skin triangles. A [WebGPU compute pass](runtime/groom.wgsl) reconstructs position, normal, color and ambient occlusion once per rig on that device. The [coat shader](runtime/coat.wgsl) then follows the animated poses. The scales on Mica, whiskers and ear tufts remain part of the mesh. Each rear assembly has its own travel gear, from Pip’s lifebuoy to Scout’s folded chart. All twelve brake intensities come from the simulation. The lamp reflections follow the camera on wet roads. The driver and kart cards come from the studio through [the portrait capture script](build/portraits.cjs).
 * On the original three loops, [the grove](runtime/crowns.js) selects three levels of detail for each native tree or clump. The [visibility remap](build/crowns.py) lets alternate meshes use the same root’s lighting. [Ground cover](runtime/underfoot.js) follows the player or survey camera in 14 m cells. Only new transforms cross from the game. The map holds at most 49 cells.
-* [The contact exporter](../contactpack.py) builds a smaller package for the simulation in WebGPU mode. Its release checks compare collision data and driving samples against the original game. WebGL 2 uses its own geometry packs.
+* [The contact exporter](../contactpack.py) builds a smaller package for the simulation in WebGPU mode. Its release checks compare collision data and driving samples against the original game. WebGL 2 uses its own geometry packs and an archive with the original imported textures for its sky and materials. WebGPU leaves that archive on the server.
 * [The atlas](runtime/atlas.js) and [guided drives](runtime/drives.js) use the same local coordinate frame as the terrain. The guide supplies steering and throttle targets. A player can take the wheel. New park art does not change the race route.
 
 ### Streaming
@@ -91,6 +91,9 @@ node web/gpu/tests/rolling.mjs /tmp/PARKBOUND-WebGPU/game/gpu
 TAG=JOTR node web/gpu/tests/rubber.cjs
 TAG=JOTR node web/gpu/tests/groom.cjs
 node web/gpu/tests/paddock.cjs
+# Simulate 25 Mbps with 65 ms latency, then reload from the verified page cache.
+TAG=JOTR node web/gpu/tests/delivery.cjs drive skull-rock 25 65
+TAG=JOTR node web/gpu/tests/delivery.cjs race home 25 65
 for TAG in JOTR OLYM YOSE
 do
     export TAG

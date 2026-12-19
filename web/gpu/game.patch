@@ -36,6 +36,15 @@
  		if d>shot[0] and d<shot[1]:
 --- a/bryce/course.gd
 +++ b/bryce/course.gd
+@@ -13,7 +13,7 @@
+ func build(course_route:RefCounted,grain:ImageTexture,crafted:bool)->void:
+ 	route=course_route
+ 	_dawn.shader=preload("sky.gdshader")
+-	_dawn.set_shader_parameter("sunrise",preload("res://sunrise.png"))
++	_dawn.set_shader_parameter("sunrise",preload("res://screen_art.gd").sunrise)
+ 	for part:Node3D in [horizon,terrain,landmarks,pines]:
+ 		add_child(part)
+ 		part.build(route,grain)
 @@ -50,6 +50,9 @@
  # Survey stations for Thor's Hammer, the east folds, Two Bridges, the
  # lower canyon, the Wall Street firs and the switchbacks back to the rim.
@@ -114,6 +123,24 @@
  func build(route:RefCounted, grain:ImageTexture, _carved:bool) -> void:
  	_route=route
  	_length=route.length
+@@ -124,7 +137,7 @@
+ func _materials(grain:ImageTexture) -> void:
+ 	_cork.shader=preload("road.gdshader")
+ 	_cork.set_shader_parameter("pattern",grain)
+-	_cork.set_shader_parameter("cork",preload("cork.png"))
++	_cork.set_shader_parameter("cork",preload("res://screen_art.gd").cork)
+ 	_cork.set_shader_parameter("length_m",_length)
+ 	var plank:=Shader.new()
+ 	plank.code="""
+@@ -228,7 +241,7 @@
+ """
+ 	_wood.shader=plank
+ 	_wood.set_shader_parameter("pattern",grain)
+-	_wood.set_shader_parameter("grit",preload("cork.png"))
++	_wood.set_shader_parameter("grit",preload("res://screen_art.gd").cork)
+ 	_wood.set_shader_parameter("timber",_tile("res://timber.dat",2048,Image.FORMAT_RGBA8))
+ 	var wool:=Shader.new()
+ 	wool.code="""
 @@ -292,6 +305,10 @@
  
  func _flush(label:String,material:ShaderMaterial) -> void:
@@ -200,11 +227,13 @@
  	var viewer:Vector3=v.camera.position/v.trail.scale_m
 --- a/explore/ranger_station.gd
 +++ b/explore/ranger_station.gd
-@@ -32,7 +32,8 @@
+@@ -31,8 +31,9 @@
+ 	prepare(ShaderMaterial.new())
  	surface.shader=preload("ranger.gdshader")
  	surface.set_shader_parameter("noise_tile",host.skyart.get_shader_parameter("grain"))
- 	surface.set_shader_parameter("grit",preload("res://cork.png"))
+-	surface.set_shader_parameter("grit",preload("res://cork.png"))
 -	surface.set_shader_parameter("loom",Maple._loom if Maple._loom else Maple._detail_map("loom"))
++	surface.set_shader_parameter("grit",preload("res://screen_art.gd").cork)
 +	if not Engine.get_main_loop().get_meta("webgpu",false):
 +		surface.set_shader_parameter("loom",Maple._loom if Maple._loom else Maple._detail_map("loom"))
  	surface.set_shader_parameter("window_world",to_global(Vector3(.0,1.46,1.67)))
@@ -250,6 +279,15 @@
  	world = Node3D.new()
  	add_child(world)
  	var noise := FastNoiseLite.new()
+@@ -605,7 +615,7 @@
+ 	skyart=day
+ 
+ 	day.shader = preload("sky.gdshader")
+-	day.set_shader_parameter("sunrise", preload("sunrise.png"))
++	day.set_shader_parameter("sunrise", preload("res://screen_art.gd").sunrise)
+ 	day.set_shader_parameter("grain",grain)
+ 	sky.sky_material = day
+ 	sky.radiance_size=Sky.RADIANCE_SIZE_256
 @@ -661,7 +671,11 @@
  	world.add_child(ruts)
  	ruts.build(grain)
@@ -1366,3 +1404,75 @@
  	for i in models.size():
  		if poses[i].is_empty():continue
  		var mm:=MultiMesh.new()
+--- a/atlas/land.gd
++++ b/atlas/land.gd
+@@ -22,7 +22,7 @@
+ 	surface.set_shader_parameter("grass",config[1])
+ 	surface.set_shader_parameter("cliff",config[2])
+ 	surface.set_shader_parameter("grain",grain)
+-	surface.set_shader_parameter("relief",preload("res://cork.png"))
++	surface.set_shader_parameter("relief",preload("res://screen_art.gd").cork)
+ 	surface.set_shader_parameter("altitude",route.meta.datum)
+ 	surface.set_shader_parameter("snowline",config[4])
+ 	surface.set_shader_parameter("park",Regions.PAINT.keys().find(id))
+--- a/atlas/shore.gd
++++ b/atlas/shore.gd
+@@ -40,7 +40,7 @@
+ 	if r.code in ["WHSA","SUCR","YELL"]:return
+ 	stone.shader=preload("outcrop.gdshader")
+ 	stone.set_shader_parameter("grain",grain)
+-	stone.set_shader_parameter("cork",preload("res://cork.png"))
++	stone.set_shader_parameter("cork",preload("res://screen_art.gd").cork)
+ 	stone.set_shader_parameter("cliff",Palette.PAINT[r.code][2])
+ 	rng.seed=68411
+ 	var variants:=[]
+--- a/atlas/volcanic.gd
++++ b/atlas/volcanic.gd
+@@ -30,12 +30,12 @@
+ 	_leaves.shader=_rocks.shader
+ 	for mat in [_rocks,_leaves]:
+ 		mat.set_shader_parameter("grain",grain)
+-		mat.set_shader_parameter("pumice",preload("res://cork.png"))
++		mat.set_shader_parameter("pumice",preload("res://screen_art.gd").cork)
+ 		mat.set_shader_parameter("shrubs",mat==_leaves)
+ 		mat.set_shader_parameter("fumaroles",_region==YELL)
+ 	_surface.shader=preload("volcanic_earth.gdshader")
+ 	_surface.set_shader_parameter("grain",grain)
+-	_surface.set_shader_parameter("crags",preload("res://cork.png"))
++	_surface.set_shader_parameter("crags",preload("res://screen_art.gd").cork)
+ 	_surface.set_shader_parameter("region",_region)
+ 	var land:Node3D=get_parent().get("land")
+ 	if land and land.get("surface"):_overlay(land)
+--- a/explore/boardwalk.gd
++++ b/explore/boardwalk.gd
+@@ -5,7 +5,7 @@
+ 	var plank:=BoxMesh.new()
+ 	var finish:=ShaderMaterial.new()
+ 	finish.shader=preload("boardwalk.gdshader")
+-	finish.set_shader_parameter("fiber",preload("res://cork.png"))
++	finish.set_shader_parameter("fiber",preload("res://screen_art.gd").cork)
+ 	plank.material=finish
+ 	plank.size=Vector3.ONE
+ 	for span:Vector2 in trail.boards:
+--- a/explore/crossings.gd
++++ b/explore/crossings.gd
+@@ -91,7 +91,7 @@
+ 		units=scale_m
+ 		rng.seed=895830
+ 		surface.shader=preload("crossings.gdshader")
+-		surface.set_shader_parameter("grain",preload("res://cork.png"))
++		surface.set_shader_parameter("grain",preload("res://screen_art.gd").cork)
+ 
+ 	func piece(x:float,y:float,d:float,width:float,rise:float,length:float,color:Color,level:=false)->void:
+ 		var slope:=.0 if level else (span.at(d+.5*length)-span.at(d-.5*length))/length
+--- a/landmarks.gd
++++ b/landmarks.gd
+@@ -7,7 +7,7 @@
+ func build(_route:RefCounted,grain:ImageTexture,trail:RefCounted=null)->void:
+ 	mat.shader=preload("granite.gdshader")
+ 	mat.set_shader_parameter("grain",grain)
+-	mat.set_shader_parameter("fleck",preload("cork.png"))
++	mat.set_shader_parameter("fleck",preload("res://screen_art.gd").cork)
+ 	rng.seed=1867
+ 	var templates:Array[Mesh]=[]
+ 	for i in 21:templates.append(_template(i))
