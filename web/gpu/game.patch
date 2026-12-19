@@ -946,7 +946,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,10 +967,24 @@
+@@ -858,10 +967,27 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -961,7 +961,10 @@
 +				else:
 +					var completed:=field_driver.title
 +					_drop_driver()
-+					mark(completed+" complete   /   Free drive",4.)
++					var onward:JavaScriptObject=trail.ground.region.roadGuide(rover.pos.x,rover.pos.y)
++					if onward and onward.title!=completed:
++						mark("Next   ·   "+str(onward.title)+"     /     Choose Guide",7.)
++					else:mark(completed+" complete   /   Free drive",4.)
 +		elif rig.attention>.001:
 +			rig.glance(.0,rig.bearing,.0,.0,dt)
  		if has_kart:rig.turn(dt,rover)
@@ -972,7 +975,7 @@
  		finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
-@@ -919,6 +1042,22 @@
+@@ -919,6 +1045,22 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -995,7 +998,7 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1125,35 @@
+@@ -986,34 +1128,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1241,7 +1244,7 @@
  	box(Rect2(33,545,23,23),NIGHT,12)
  	words("N",44.5,561,13,CREAM,false,1)
  	box(Rect2(28,495,150,36),NIGHT,11)
-@@ -599,15 +637,20 @@
+@@ -599,15 +637,22 @@
  	var span:=Vector2.ONE*(156. if v.has_kart else 97.)
  	var corner:= (p-span*.5).clamp(bounds.position,bounds.end-span)
  	box(MINI.grow(5.),NIGHT,8)
@@ -1260,11 +1263,13 @@
  	button(SKY,"Free cam",PadKeys.hint("Hold {lb}") if pad else "Tab")
  	button(MODE,"Walk" if v.has_kart else "Drive",PadKeys.hint("{l3}") if pad else "V")
 -	button(AUTO,"Guide",PadKeys.hint("{down}") if pad else "G")
-+	button(AUTO,"Stop" if v.field_driver else "Places" if far and not v.rig.landmark else "Guide",PadKeys.hint("{down}") if pad else "G")
++	var guide:="Stop" if v.field_driver else "Guide"
++	if far and not v.field_driver:guide=v.trail.ground.region.guideAction(p.x,p.y)
++	button(AUTO,guide,PadKeys.hint("{down}") if pad else "G")
  	var line:="On foot"
  	if v.has_kart:
  		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
-@@ -632,7 +675,9 @@
+@@ -632,7 +677,9 @@
  		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
  	if v.time_left>0.:
  		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))

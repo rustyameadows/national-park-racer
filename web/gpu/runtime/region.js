@@ -469,10 +469,13 @@ export class Region extends District{
   return stopDistance(stop,this.at)<650?stop.name:'';
  }
  showMap(dialog,root){return new Atlas(this,dialog,root)}
+ guideAction(x,z){
+  return this.roadGuide(x,z)||this.onRock(x,z)||this.margin(x,z)>=0?'Guide':'Places';
+ }
  roadGuide(x,z){
   if(!this.tunnel&&this.valley&&below(x,z,true))return null;
   for(const trip of this.drives.values()){
-   const {distance,station}=stationOn(trip,x,z);
+   const {distance,station}=stationOn(trip,x,z,4.3);
    if(distance<4.3&&station<trip.span-1.2)return trip;
   }
   return null;

@@ -122,6 +122,23 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
   await wait(750);
   if(pad)await control();else if(!touch)await p.keyboard.up('w');
   await shot('takeover');
+  const toggleGuide=async()=>{
+   if(pad)return press(13);
+   if(!touch)return key('g');
+   // Hit the native HUD control through the touch layer on a wide phone.
+   const frame=await p.locator('#canvas').boundingBox();
+   await p.touchscreen.tap(frame.x+1196*frame.width/1280,frame.y+665*frame.height/720);
+  };
+  assert.equal(await p.evaluate(()=>{
+   const r=parkScene.roam;
+   return r.guideAction(r.at.x,r.at.z);
+  }),'Guide');
+  await toggleGuide();
+  await p.waitForFunction(()=>parkScene.roam.at.tour>=0);
+  await wait(650);
+  await shot('resumed');
+  await toggleGuide();
+  await p.waitForFunction(()=>parkScene.roam.at.tour<0);
   if(!touch){
    const download=p.waitForEvent('download');
    await key('o');

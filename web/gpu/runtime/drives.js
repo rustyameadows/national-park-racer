@@ -157,15 +157,36 @@ export function excursion(park,stop){
  for(let i=m-1;i>=0;i--)speed[i]=Math.min(speed[i],Math.sqrt(speed[i+1]**2+5.2*spacing));
  return {
   stop,position:values[0],heading:ahead(values[0],values[6]),last:values[m],span:end,title:trip.title,
-  display,tour:new Uint8Array(coords.buffer),pace:new Uint8Array(speed.buffer)
+  display,tour:new Uint8Array(coords.buffer),pace:new Uint8Array(speed.buffer),segments:guideBounds(coords)
  };
 }
-export function stationOn(route,x,z){
- const samples=new Float32Array(route.tour.buffer);
+// The HUD and the resume action must agree even at a fork. Skip distant
+// stretches of the same guide in both queries. Each bounds record covers
+// 128 consecutive steering samples (about 54 m).
+const stride=128*3;
+function guideBounds(points){
+ const bounds=new Float32Array(Math.ceil(points.length/stride)*4);
+ for(let i=0,j=0;i<points.length;i+=stride,j+=4){
+  const end=Math.min(points.length,i+stride);
+  let w=Infinity,n=Infinity,e=-Infinity,s=-Infinity;
+  for(let k=i;k<end;k+=3){
+   w=Math.min(w,points[k]);e=Math.max(e,points[k]);
+   n=Math.min(n,points[k+1]);s=Math.max(s,points[k+1]);
+  }
+  bounds.set([w,n,e,s],j);
+ }
+ return bounds;
+}
+export function stationOn(route,x,z,radius=Infinity){
+ const samples=new Float32Array(route.tour.buffer),b=route.segments;
  let dist=Infinity,station=0;
- for(let i=0;i<samples.length;i+=3){
-  const d=(samples[i]-x)**2+(samples[i+1]-z)**2;
-  if(d<dist){dist=d;station=samples[i+2]}
+ for(let i=0,j=0;i<samples.length;i+=stride,j+=4){
+  if(b&&(x+radius<b[j]||z+radius<b[j+1]||x-radius>b[j+2]||z-radius>b[j+3]))continue;
+  const end=Math.min(i+stride,samples.length);
+  for(let k=i;k<end;k+=3){
+   const d=(samples[k]-x)**2+(samples[k+1]-z)**2;
+   if(d<dist){dist=d;station=samples[k+2]}
+  }
  }
  return {distance:Math.sqrt(dist),station};
 }
