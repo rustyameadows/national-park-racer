@@ -91,7 +91,10 @@ fn outward(i:Out,v:vec3f,m:f32)->vec3f{
 }
 struct Light {bounce:vec3f,sky:f32,ao:f32,direct:f32};
 fn probe(p:vec3f)->Light{
- let uv=(p.xz-u.rect.xy)/u.rect.z;
+ // The baked probe belongs to the original loop or the Skull Rock inset.
+ // Undo the driver's floating origin for the former. The latter is local.
+ let home=p.xz+select(u.art.xz,vec2f(0.),u.art.w>.5);
+ let uv=(home-u.rect.xy)/u.rect.z;
  let fade=smoothstep(.0,.04,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
  let q=clamp(uv,vec2f(.004),vec2f(.996))*.5;
  let lod=clamp(log2(max(.9,length(fwidth(p))*1.34)),0.,5.);
@@ -589,8 +592,12 @@ fn studioFloor(i:Out)->vec3f{
  let v=normalize(u.eye.xyz-p);
  let n0=outward(i,v,.057);
  let wet=u.weather.x;
- let m=probe(p);
- let visible=seeSun(p,n0);
+ var m=probe(p);
+ let regionWeight=u.daylight.z;
+ m.bounce=mix(m.bounce,u.bounce.xyz,regionWeight);
+ m.sky=mix(m.sky,u.bounce.w,regionWeight);
+ m.ao=mix(m.ao,u.daylight.x,regionWeight);
+ let visible=seeSun(p,n0)*mix(1.,u.daylight.y,regionWeight);
  let edge=1.-sat(dot(n0,v));
  let span=length(fwidth(local));
  let close=1.-smoothstep(.0016,.013,span);

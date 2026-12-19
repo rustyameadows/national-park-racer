@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
+import {skylight} from '../runtime/skylight.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
@@ -166,7 +167,15 @@ function testDrive(f,route){
 for(const code of ['JOTR','OLYM','YOSE']){
  const f=terrain(code);
  const locations=stopsFor(code,{}).filter(p=>p.i>0&&p.mode!=='skull');
- let seams=0,maxDelta=0;
+ let seams=0,maxDelta=0,lightingDelta=0;
+ const ambient=(patch,x,z)=>{
+  const out=new Float32Array(320);
+  out[283]=1900;
+  skylight({hasRock:code==='JOTR',meta:f.meta,datum:f.datum,patch,stands:{current:patch.vegetation}},x,z,1,out);
+  const light=out.slice(296,304);
+  assert(light.every(n=>n>=0&&n<=1)&&light[3]>0&&light[6]===1,'Invalid kart lighting');
+  return light;
+ };
  if(!process.env.QUICK)seams=edges(f.meta.cells,f.width)+edges(f.meta.horizon,f.width/4);
  for(const c of placements[code])checkPlace(f,c);
  for(const {name,x,z,heading} of locations){
@@ -200,6 +209,11 @@ for(const code of ['JOTR','OLYM','YOSE']){
   const dx=Math.abs(Math.sin(heading))>.707?64*Math.sign(Math.sin(heading)):0;
   const dz=dx===0?-64*Math.sign(Math.cos(heading)):0;
   const next=patch(f,cx+dx,cz+dz);
+  for(let j=-18;j<=18;j+=3){
+   const a=cx+dx/2+j,b=cz+dz/2-j;
+   const near=ambient(p,a,b),after=ambient(next,a,b);
+   for(let k=0;k<near.length;k++)lightingDelta=Math.max(lightingDelta,Math.abs(near[k]-after[k]));
+  }
   for(let i=-27;i<27;i+=2)for(let j=-27;j<27;j+=2){
    const a=cx+dx/2+i,b=cz+dz/2+j;
    maxDelta=Math.max(maxDelta,Math.abs(contact(p,a,b)-contact(next,a,b)));
@@ -346,6 +360,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
    assert(point&&surface(a,x,point.z-4.7)!==4,'submerged US 101 shoulder');
   }
  }
- console.log(code,{seams,driveMetres:drive(f,locations),placements:placements[code].length,starts:locations.length,maxDelta});
+ console.log(code,{seams,driveMetres:drive(f,locations),placements:placements[code].length,starts:locations.length,maxDelta,lightingDelta});
  assert(maxDelta<.12,code+' shifted the elevation under the kart between clips');
+ assert(lightingDelta<.01,code+' changed the driver lighting between clips');
 }

@@ -44,7 +44,7 @@ struct Strand {
  let p=i.p;let n=normalize(i.n);let rootLight=i.pigment.a;
  let coatColor=pigment(i.pigment.rgb);
  let v=normalize(u.eye.xyz-p);let l=u.sun.xyz;let wet=u.track.y;
- let visible=seeSun(p+n*.006,n);let edge=i.flags.y;let tip=i.flags.x;
+ let visible=seeSun(p+n*.006,n)*mix(1.,u.daylight.y,u.daylight.z);let edge=i.flags.y;let tip=i.flags.x;
  let h=normalize(v+l);let tangent=i.dir+n*.111;
  let axial=dot(h,normalize(tangent));
  let sheen=pow(sat(1.-axial*axial),8.);
@@ -55,7 +55,9 @@ struct Strand {
  let sun=mix(vec3f(2.52,1.83,.963),vec3f(.461,.586,.532),wet);
  let fill=vec3f(.367,.243,.153)*(1.-.5*wet);
  let soft=sat(dot(n,normalize(v+vec3f(-.34,.28,.29))));
- let key=sky*(.21+overhead)+fill+sun*visible*exposed;
+ let local=fill*.53+u.bounce.xyz*1.14;
+ let key=sky*(.21+overhead)*mix(1.,.21+.79*u.bounce.w,u.daylight.z)
+    +mix(fill,local,u.daylight.z)+sun*visible*exposed;
  let body=coatColor*(key+soft*.51+.147)+pow(coatColor,vec3f(.575))*(.072+.163*overhead);
  let brightness=.767+.316*i.flags.z+.149*tip;
  let scatter=mix(vec3f(.818,.877,1.),vec3f(1.,.741,.448),visible*(1.-wet));

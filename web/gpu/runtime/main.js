@@ -1,4 +1,5 @@
 import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cross,origin,column} from './io.js';
+import {skylight} from './skylight.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
 
@@ -298,6 +299,7 @@ export async function createView(d,canvas,options,assets,side){
   const ratio=Math.min(1,Math.max(0,(84-edge)/234));
   const mix=ratio*ratio*(3-2*ratio);
   vals[275]=this.site?1:mix;
+  skylight(region,region?.at.x,region?.at.z,mix,vals);
   this.boundary=edge< -50;
   if(mix>0){
    const h=region.elevation(region.at.x,region.at.z)+region.datum;

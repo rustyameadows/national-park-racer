@@ -83,6 +83,8 @@ export function drawInset(region,x,z,span){
  return new Uint8Array(ctx.getImageData(0,0,n,n).data.buffer);
 }
 export function place(region,x,z){
+ if(region.tunnel)return 'Wawona Tunnel';
+ if(region.valley&&Math.hypot(x+7655,z-3077)<51)return 'Tunnel View';
  if(region.meta.code==='OLYM'&&x< -51050){
   if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
   if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
