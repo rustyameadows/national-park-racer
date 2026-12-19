@@ -1,3 +1,4 @@
+import {unpack} from "./unpack.js";
 export async function get(path) {
  const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('Not available '+path);return r;
 }
@@ -15,26 +16,15 @@ export async function loadBlock(d,params,flags,name,into) {
  let index=0;
  const worker=async()=>{
   while(index<params.chunks.length){
-   let [url,off,n,w,size,digest]=params.chunks[index++];
+   const part=index++;
+   let [url,off,n,w,size,digest]=params.chunks[part];
    const bytes=await sectors([new URL(url,import.meta.url).href,size,digest]);
    const data=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
    // Optional late uploads write a single decoded slice into a bound buffer.
    // The next slice can start without retaining the full unpacked exposure map.
    const dest=off,out=full||new Uint8Array(w*n);
    if(into)off=0;
-   if(!w)out.set(data,off);
-   else{
-    if(data.length!==w*n)throw Error('Unexpected block size '+url);
-    if(w<320){
-     for(let i=0;i<w;i++){
-      for(let j=0,jj=i*n,ptr=i+off;j<n;j++,ptr+=w)out[ptr]=data[jj+j];
-     }
-    }else{
-     for(let j=0;j<n;j++){
-      for(let i=0,ptr=j*w+off;i<w;i++,ptr++)out[ptr]=data[i*n+j];
-     }
-    }
-   }
+   unpack(data,out,off,n,w,params.steps?.[part]);
    if(into)d.queue.writeBuffer(into,dest,out);
   }
  };

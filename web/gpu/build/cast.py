@@ -77,11 +77,11 @@ def main():
             start+=len(v)
         opaque=sum(map(len,indices))
         trans=sum(map(len,glass))
-        files={'vb':store(np.concatenate(buffers)),'ib':store(np.concatenate(indices+glass)),
+        files={'vb':store(np.concatenate(buffers),predict=True),'ib':store(np.concatenate(indices+glass),predict=True),
                'morph':store(np.concatenate(morph))}
         count=coat.count
         if count:
-            files["roots"]=store(coat.table())
+            files["roots"]=store(coat.table(),predict=True)
         manifest['drivers'].append(dict(name=name,start=actors[0],parts=len(actors),tires=tires,contact=contact,head=len(head),
                                              shapes=shapes,opaque=opaque,glass=trans,guides=count,files=files))
         print(name,len(actors),start,(opaque+trans)//3,count,bytes_on_disk(files),flush=True)

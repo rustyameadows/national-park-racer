@@ -4,15 +4,18 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
+import {unpack as unpackPage} from '../runtime/unpack.js';
 import {globalFloats,stainOffset,supportOffset,coating,supports} from '../runtime/rolling.js';
 const dir=process.argv[2],cast=JSON.parse(readFileSync(join(dir,'cast.json')));
 
 function unpack(pack){
  const data=Buffer.alloc(pack.size);
+ let chunk=0;
  for(const [name,offset,count,width] of pack.chunks){
   const src=gunzipSync(readFileSync(join(dir,name)));
   assert.equal(src.length,count*width);
-  for(let j=0;j<width;j++)for(let i=0;i<count;i++)data[offset+i*width+j]=src[j*count+i];
+  unpackPage(src,data,offset,count,width,pack.steps?.[chunk]);
+  chunk++;
  }
  return data;
 }

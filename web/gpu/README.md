@@ -53,7 +53,7 @@ The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later,
 
 ### Streaming
 
-1. [The launcher](../ui/run.js) requests the selected mode. Each compressed block has a content address and SHA-256 digest. The maximum block size is 4 MiB. The service worker caches the shell. Normal play streams scenery on demand.
+1. [The launcher](../ui/run.js) requests the selected mode. Each compressed block has a content address and SHA-256 digest. The maximum block size is 4 MiB. The service worker caches the shell. Normal play streams scenery on demand. The [block encoder](build/blocks.py) groups matching bytes from adjacent vertices and triangles. For channels where successive values compress better as differences, the page stores an initial value and byte steps. The [decoder](runtime/unpack.js) restores the original bits independently for every chunk, including late uploads to an active GPU buffer.
 2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets. Starts over 3 km beyond the original trail also defer its vertex, index, placement and ambient occlusion data. Driving within 3 km requests those files. A direct return waits for all four buffers before changing the view.
 3. [The terrain worker](runtime/contours.js) builds nested rings, a surface mask, local relief for the minimap and vegetation. The regional lattice samples an approximately ten-meter source at eight-meter intervals. The one-meter mesh near the player interpolates those samples. Selected survey insets add true finer elevation data. A tighter mesh alone does not increase survey accuracy.
 4. The current ground and contacts stay in use until a complete replacement is available. Under a sustained outage the game holds the player at the edge of supported ground and retries. [The worker queue](runtime/build-queue.js) can restart a stalled worker and rebuild from resident pages. Teleports check for an allowed landing. Detached camera travel retains the parked kart's original ground.
@@ -86,6 +86,7 @@ Run the following commands from the repository root in a second terminal. The br
 export URL=http://127.0.0.1:8216/
 export PARKBOUND_TEST_GPU=1
 python3 -B web/test_local.py
+node web/gpu/tests/codec.mjs
 node web/gpu/tests/terrain.mjs /tmp/PARKBOUND-WebGPU/game/gpu
 node web/gpu/tests/rolling.mjs /tmp/PARKBOUND-WebGPU/game/gpu
 TAG=JOTR node web/gpu/tests/rubber.cjs

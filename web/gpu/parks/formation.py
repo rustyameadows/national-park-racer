@@ -42,7 +42,7 @@ class Batch:
         if use16:
             index=index.astype('<u2')
             if len(index)&1:index=np.append(index,np.uint16(0))
-        return {'bits':16 if use16 else 32,'files':{'vb':store(vb),'ib':store(index)}}
+        return {'bits':16 if use16 else 32,'files':{'vb':store(vb,predict=True),'ib':store(index,predict=True)}}
 
 def bake(root=Path('formation')):
     model=root/'web'
@@ -83,14 +83,14 @@ def bake(root=Path('formation')):
         rows.append(batch.rows)
     matter=base['files']
     for name,w in [('light',4),('objects',64)]:
-        matter[name]=store(load(model,files[name]).reshape(-1,w))
+        matter[name]=store(load(model,files[name]).reshape(-1,w),predict=name=='light')
     for name in ['bed','cap','lookup','type','tour','pace','look','slow']:
         a=np.fromfile(root/'game'/'terrain'/(name+'.dat'),'u1')
         if name=='bed':
             data=a.view('<u2').reshape(2433,2689)
             data[:,1:]=np.diff(data,axis=1)
         channels=1 if name=='type' else 2 if name in ('bed','lookup','cap') else 4
-        matter[name]=store(a.reshape(-1,channels))
+        matter[name]=store(a.reshape(-1,channels),predict=name in ('bed','cap'))
     course=json.loads((model/'course.json').read_bytes())
     matter['draws']=table([core.rows,rows,course])
     for name in ['sky','leaves','signs']:

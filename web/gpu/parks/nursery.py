@@ -257,8 +257,8 @@ class Library:
                 self.add('blade'+str(i),42,[headlands.blade(i,2)])
                 full.add('blade'+str(i),42,[headlands.blade(i,lod) for lod in (0,1)])
             focus=dict(x=-53440,z=-9430,range=1152,meshes=full.mesh,
-                       files=dict(vb=store(np.vstack(full.v)),ib=store(np.hstack(full.f))))
-        files={'vb':store(np.vstack(self.v)),'ib':store(np.hstack(self.f))}
+                       files=dict(vb=store(np.vstack(full.v),predict=True),ib=store(np.hstack(full.f),predict=True)))
+        files={'vb':store(np.vstack(self.v),predict=True),'ib':store(np.hstack(self.f),predict=True)}
         if desert:files['stoneCaps']=store(np.vstack(crowns).ravel())
         files['sky']=store(np.fromfile(HERE/'skull/paint/sky.png','u1'))
         if desert:files['leaves']=store(np.fromfile(HERE/'skull/paint/leaves.png','u1'))

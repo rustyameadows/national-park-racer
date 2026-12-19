@@ -44,7 +44,7 @@ def walkmap(code):
     field[:,:,2]=np.repeat(np.repeat(water,2,0),2,1)
     field[:,:,3]=np.repeat(np.repeat(paint,2,0),2,1)
     return {'extent':[x,z,n,width],'length':length,'size':n*2,
-            'field':store(field.reshape(-1,4)), 'trail':store(footway.ravel())}
+            'field':store(field.reshape(-1,4),predict=True), 'trail':store(footway.ravel())}
 
 def sampled(obj,n,step,skirt):
     # Restore the one-cell skirts in the native adaptive terrain. Neighboring
@@ -74,7 +74,7 @@ class MeshPack:
         self.cv+=len(v);self.ci+=len(tri)
         return desc
     def files(self):
-        return {'vb':store(np.concatenate(self.vs)),'ib':store(np.concatenate(self.tri))}
+        return {'vb':store(np.concatenate(self.vs),predict=True),'ib':store(np.concatenate(self.tri),predict=True)}
 
 def build(code):
     s=Scene(code)
@@ -167,7 +167,7 @@ def build(code):
         md['crowns']=alternatives
     files=regular.files()
     files['objects']=store(np.concatenate(instances))
-    files['light']=store(np.fromfile(site/'light.dat','u1').reshape(-1,4))
+    files['light']=store(np.fromfile(site/'light.dat','u1').reshape(-1,4),predict=True)
     light.extend(bytes((-len(light))%4))
     files['exposure']=store(np.frombuffer(np.concatenate(addresses).tobytes()+light,dtype='<u4'))
     pages=[]

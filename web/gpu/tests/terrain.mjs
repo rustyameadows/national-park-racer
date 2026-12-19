@@ -23,9 +23,10 @@ import {excursion,stationOn} from '../runtime/drives.js';
 const dir=process.argv[2];
 if(!dir)throw Error('Pass the directory containing GPU assets as the first argument');
 const json=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
+import {unpack as unpackPage} from '../runtime/unpack.js';
 function load(params){
  const result=new Uint8Array(params.size);
- let pos=0;
+ let pos=0,chunk=0;
  for(const [url,off,n,w,size,sha] of params.chunks){
   assert.equal(off,pos);
   const blob=readFileSync(join(dir,url));
@@ -33,7 +34,8 @@ function load(params){
   assert.equal(createHash('sha256').update(blob).digest('hex'),sha);
   const a=gunzipSync(blob);
   assert.equal(a.length,n*w);
-  for(let i=0;i<w;i++)for(let j=0;j<n;j++)result[off+j*w+i]=a[i*n+j];
+  unpackPage(a,result,off,n,w,params.steps?.[chunk]);
+  chunk++;
   pos+=n*w;
  }
  assert.equal(pos,result.byteLength);

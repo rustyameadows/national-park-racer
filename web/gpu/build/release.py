@@ -152,7 +152,10 @@ def deliver(src,out):
                     assert len(levels)==3 and levels[0][0]>levels[2][0]
         for block in records(data):
             offset=0
-            for path,start,n,w,size,sha in block['chunks']:
+            masks=block.get('steps',[0]*len(block['chunks']))
+            for (path,start,n,w,size,sha),mask in zip(block['chunks'],masks,strict=True):
+                if mask and not (0<mask<2**w and w<=32):
+                    raise ValueError('Invalid plane mask for '+path)
                 if path!='pages/'+sha[:24]+'.bin' or start!=offset or size>4194304 or w<=0:
                     raise ValueError('Invalid geometry block '+path)
                 offset+=n*w
