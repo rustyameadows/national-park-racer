@@ -5,14 +5,15 @@ const stops={
  JOTR:[
   ['Hidden Valley','Trail loop and ranger station'],
   ['Skull Rock',10323.76,1783.71,2.157,'Trail loop · 2.75 km','skull'],
-  ['Keys View Road',-1363.84,9742.58,-1.583,'High desert overlook'],
+  ['Keys View Road',-176.5,9117.,-2.919,'Climb to the overlook','keys'],
   ['Indian Cove',1303.7,-9147.6,-1.638,'Group camp approach'],
   ['Cholla Cactus Garden',22508.1,9718.8,1.635,'Pinto Basin Road'],
   ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road'],
   ['Park Boulevard',-5622,-5842.9,-.61,'Western approach'],
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
-  ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend']
+  ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend'],
+  ['Keys View',-1398.75,9804.55,-2.085,'Coachella Valley overlook']
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],

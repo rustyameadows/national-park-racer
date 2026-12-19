@@ -35,6 +35,12 @@ The tilted blocks and broken aprons by the Indian Cove group camp road take thei
 
 The [Joshua Tree park map and brochure](https://www.nps.gov/jotr/planyourvisit/park-map-and-brochure.htm), [park plant guide](https://www.nps.gov/jotr/learn/nature/plants.htm) and [Bajada Trail guide](https://www.nps.gov/thingstodo/hike-bajada-trail.htm) informed the low desert plant palette. The position of the broad wash comes from the Cottonwood aerials. Individual ocotillos, palo verdes and smoke trees are an artist’s interpretation.
 
+### Keys View
+
+The [NPS overlook guide](https://www.nps.gov/jotr/planyourvisit/keysview.htm), [park description](https://www.nps.gov/places/keys-view.htm) and [ground photographs](https://girlwithbluesails.com/5-reasons-to-visit-keys-view-in-joshua-tree/) informed the sightlines, the bend of the wall and the angle of the interpretive panel. We traced the parking crescent, pavement and loop against [USGS NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) at half-metre spacing. The panel, posts, rockwork and vegetation are original models.
+
+The local 490 m square comes from [3DEP](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) sampled at 1 m in NAD83 UTM zone 11N between eastings 574843 and 575333 and northings 3754051 and 3754541. The game softens grades on the drive and footpath. Additional 128 m samples extend the background across the Coachella Valley to San Jacinto and San Gorgonio. The coloured patches in the valley use ESA WorldCover 2021 developed and agricultural classes, aggregated for that view. Distant lights are illustrative. Terrain outside the park is scenery only. See `prospect.py` for the inputs and grid transforms.
+
 ### Rialto Beach
 
 The paired stacks and the lower offshore blades at [Rialto Beach](https://www.nps.gov/places/000/rialto-beach.htm) use the [NPS view of Split Rock](https://npgallery.nps.gov/AssetDetail/4283dda6-1dd8-b71b-0bb4-6b26cd6566ed) as a visual reference. The water surface in the seamless elevation grid covers the stacks. To recover their outlines, we examined individual returns in the 2016 West Coast survey, then drew a series of sections for each rock. See `headlands.py` for the interpreted profiles, which include hand-shaped shelves, fins and undercuts.

@@ -1,5 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {lighting} from './insolation.js';
+import {heights,read,lookout,arrival,atView,finish} from './keys.js';
 import {cliff,course,withinCreek} from './bridalveil.js';
 import {cut,inArea,terrace,covered} from './wawona.js';
 import {berm} from './headlands.js';
@@ -63,6 +65,7 @@ export class Field extends District {
     h0=h1;
    }
   }
+  if(this.meta.code==='JOTR')arrival(x,z,a);
   this.road=a;this.bed=fall;
  }
  // Secondary map for long views from ridges and straight roads. Only
@@ -70,7 +73,7 @@ export class Field extends District {
  // Each channel stores sub-pixel coverage over a two-metre square.
  approach(x,z,width){
   const r=width,w=width;
-  const a=new Uint8Array(w*w*2);
+  const a=new Uint8Array(w*w*4);
   for(const e of this.nearby(x,z,r+6)){
    if(e.kind<4||!Number.isFinite(e.inv)||this.meta.code==='YOSE'&&covered(e))continue;
    const {dx,dz}=e,ox=e.x-(x-r),oz=e.z-(z-r);
@@ -83,18 +86,19 @@ export class Field extends District {
     const u=i*2-ox,v=j*2-oz,t=clamp((u*dx+v*dz)*e.inv,0,1);
     const d=Math.sqrt((u-dx*t)**2+(v-dz*t)**2);
     if(d>half+1.04)continue;
-    const pos=2*(j*w+i)+channel;
+    const pos=4*(j*w+i)+channel;
     a[pos]=Math.max(a[pos],Math.round(255*(1-smooth(half-1.,half+1.,d))));
    }
   }
+  lighting(this,x,z,w,a);
   return a;
  }
  y(x,z){
   const ux=(x-this.x0)*.125,vz=(z-this.z0)*.125;
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
-  if(!page||ix<0||ix>=this.width)return this.baseY(x,z)-this.datum;
-  return bilinear(page.q,257,ux-ix*256,vz-iz*256)-this.datum;
+  const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
+  return (this.precision?lookout(this.precision,x,z,h):h)-this.datum;
  }
  rimY(x,z,h){
   const a=this.home,dx=x-a[0],dz=z-a[1],n=a[2];
@@ -117,6 +121,14 @@ export class Field extends District {
   let h=distant;
   let c=this.base.c[Math.round(bz)*stride+Math.round(bx)];
   let habitat=.0,stone=.0;
+  if(this.mountains&&distance>4536){
+   // A vista needs real topography well beyond the playable boundary.
+   // End the UTM tangent plane with the drop of a spherical horizon.
+   const background=read(this.mountains,x,z);
+   const curvature=(dx*dx+dz*dz)/12742000;
+   h+=(background-curvature-h)*smooth(4536,11008,distance);
+   if(x>0&&z>39000&&background< -65)c=80;
+  }
   // Keep the valley skyline through Half Dome when looking east out of
   // the Wawona portal. These two extra horizon pages are still optional.
   const panorama=this.meta.code==='YOSE'&&x> -6250&&x<8770&&z> -6120&&z<7392;
@@ -170,21 +182,25 @@ export class Field extends District {
     else if(c===80&&shore>12&&blend>.5)c=60;
    }
   }
+  if(this.precision)h=lookout(this.precision,x,z,h);
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;
    const kind=this.road[k*4+1]&7;
-   if(kind){
+   if(kind===3){c=50;habitat=0;stone=0}
+   else if(kind){
     const d=Math.abs(32*(this.road[k*4]-128)+(this.road[k*4+1]>>3))/384,road=roadWidth(kind);
     // Fit the measured road surface and a narrow gravel verge before
     // dropping to water. A snapped shore vertex must not pull the painted
     // edge of the road below the lake, even when the two lines coincide.
-    const fit=(1-smooth(road+.48,road+5.25,d))*(1-smooth(188,255,distance));
+    const fit=(1-smooth(road+.48,road+5.25,d))*(1-smooth(188,255,distance))*
+     (this.precision?smooth(112,179,Math.max(Math.abs(x+1395),Math.abs(z-9750))):1);
     h+=(this.bed[k]-h)*fit;
     if(d<=road+.34)c=50;
     else if(c===80&&d<=road+(kind===6?2.21:1.54))c=60;
    }
   }
+  if(this.precision&&atView(x,z))h=finish(h,x,z);
   if(this.meta.code==='YOSE'&&inArea(x,z)){
    h=cut(x,z,h);
    if(x> -7706&&terrace(x,z)<.68){c=50;habitat=0;stone=0}
@@ -209,12 +225,14 @@ export class Field extends District {
   return h;
  }
  build(x,z){
+  this.precision=this.pages.get('lookout');this.mountains=this.pages.get('skyline');
   this.trace(x,z);
   this.shore=this.banks?.draw(x,z);
   const N=radius*2;
   // Nested rings on a fixed global grid. Vertices on the outer seam are
   // interpolated onto the NEXT ring, so LOD changes have no open seams.
-  const levels=this.meta.code==='JOTR'?[1,4,16,64,256]:[1,4,16,32,64,128,256];
+  const levels=this.mountains?[1,4,16,64,128,256,512,1024]:
+   this.meta.code==='JOTR'?[1,4,16,64,256]:[1,4,16,32,64,128,256];
   const count=levels.reduce((n,step,i)=>n+64-(i?(8*levels[i-1]/step)**2:0),0);
   const vb=new Uint8Array(count*(tile+1)**2*32);
   const floats=new Float32Array(vb.buffer),snorm=new Int8Array(vb.buffer);
@@ -324,6 +342,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
  const {action,id,meta,vertical,paths,rim,visit,scale,x,z,keep,pages}=event.data;
  try{
   if(action==='nursery'){
+   field.layers=Object.fromEntries(event.data.data.heights.map(a=>[a.name,a]));
    field.kit=nursery(event.data.data);
    if(event.data.data.banks)field.banks=new Banks(event.data.data.banks);
    return;
@@ -333,13 +352,16 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
    field=new Field(meta,vertical,paths,rim,visit,scale);
   }else{
    for(const key of field.pages.keys())if(!keep.includes(key))field.pages.delete(key);
-   for(const [key,bytes] of pages)field.pages.set(key,unpack(bytes,257));
+   for(const [key,bytes] of pages){
+    const spec=field.layers?.[key];
+    field.pages.set(key,spec?heights(spec,bytes):unpack(bytes,257));
+   }
    const start=performance.now(),patch=field.build(x,z);
    const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer];
    if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
    if(event.data.longRoad){
-    const [u,v,n]=event.data.longRoad;
-    patch.approach=field.approach(u,v,n);patch.overview=[u,v,n];
+    const [u,v,n,final]=event.data.longRoad;
+    patch.approach=field.approach(u,v,n);patch.overview=[u,v,n,final];
     parts.push(patch.approach.buffer);
    }
    self.postMessage({id,patch,ms:Math.round(performance.now()-start)},parts);

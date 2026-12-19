@@ -107,9 +107,11 @@ export class Stands{
   this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
    this.instances=new Float32Array(MAX*16);
    const banks=plots.banks?await loadBlock(d,plots.banks,0,'Waterlines'):null;
+   const heights=kit.heights||[];
+   this.relief=Object.fromEntries(heights.map(e=>[e.name,e.files]));
    const buffers=sites.flatMap(s=>[s.samples.buffer,s.centers.buffer]);
    if(banks)buffers.push(banks.buffer);
-   r.worker.postMessage({action:'nursery',data:{keys,sites,lite:r.lite,banks}},buffers);
+   r.worker.postMessage({action:'nursery',data:{keys,sites,lite:r.lite,banks,heights}},buffers);
    this.ready=true;ok=true;
   }finally{
    if(!ok)for(const k of ['vb','ib','crown','sky','models','shade','blockers'])this[k]?.destroy();

@@ -26,7 +26,7 @@ export class Region extends District{
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
-  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?14:23;this.vistaErrors=0;
+  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?(this.hasRock?16:14):23;this.vistaErrors=0;
   this.background=0;this.viewQueue=[];this.target=new Set();this.refreshAt=0;this.cooldown=new Map();
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
   this.worker=new Worker(new URL('./contours.js',import.meta.url),{type:'module',name:'PARKBOUND terrain'});
@@ -54,7 +54,7 @@ export class Region extends District{
   this.ib=d.createBuffer({label:'Terrain patch grid',size:grid.byteLength,usage:GPUBufferUsage.INDEX,mappedAtCreation:true});
   new Uint16Array(this.ib.getMappedRange()).set(grid);this.ib.unmap();
   this.sight=lite?1024:1536;
-  this.ribbon=d.createTexture({label:'Distant alignments',size:[this.sight,this.sight],format:'rg8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
+  this.ribbon=d.createTexture({label:'Raking sunlight, habitat and distant roads',size:[this.sight,this.sight],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads and paths',size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
@@ -112,8 +112,8 @@ export class Region extends District{
    return data;
   }
   if(this.requests.has(key))return this.requests.get(key);
-  const wide=typeof key==='string';
-  const item=wide?this.meta.horizon[key.slice(1)]:this.meta.cells[key];
+  const item=typeof key==='number'?this.meta.cells[key]:
+   key[0]==='v'?this.meta.horizon[key.slice(1)]:this.stands.relief?.[key];
   if(!item)return null;
   const load=loadBlock(this.d,item,0,'Height '+key).then(data=>{
    this.memo.set(key,data);this.loaded++;this.bytes+=data.length;
@@ -186,14 +186,28 @@ export class Region extends District{
   const hills=this.hills(x,z).sort((a,b)=>range(a)-range(b));
   const need=near.filter(k=>range(k)<=346);
   const want=near.concat(hills);
+  // Only Keys View uses the additional ground survey and two far rings.
+  // Give the local grade priority over background scenery on the approach.
+  const lookout=this.hasRock?Math.max(Math.abs(x+1412),Math.abs(z-9804)):Infinity;
   this.target=new Set(want);
   this.viewQueue=near.filter(k=>!need.includes(k)).concat(hills);
-  for(const k of this.cooldown.keys())if(!this.target.has(k))this.cooldown.delete(k);
+  // The skyline joins the target set after loading the local survey.
+  // Keep its retry timer even when the driver crosses patch boundaries.
+  for(const k of this.cooldown.keys())if(!this.target.has(k)&&(k!=='skyline'||lookout>=4768))this.cooldown.delete(k);
   const essential=Promise.all(need.map(k=>this.page(k)));
   const plants=this.stands.start();
   this.backfill();
   const [driving]=await Promise.all([essential,plants]);
   if(seq!==this.seq)return null;
+  if(lookout<4768&&this.stands.relief?.skyline){
+   if(lookout<=720){
+    if(!this.memo.has('lookout'))await this.page('lookout');
+    if(seq!==this.seq)return null;
+    this.target.add('lookout');want.push('lookout');
+   }
+   this.target.add('skyline');want.push('skyline');
+   this.viewQueue.unshift('skyline');this.backfill();
+  }
   const keep=[],pages=[];
   for(const k of want){
    const data=this.memo.get(k)||driving[need.indexOf(k)];
@@ -206,19 +220,29 @@ export class Region extends District{
   const id=++this.serial;
   return new Promise((resolve,reject)=>{
    this.jobs.set(id,{resolve,reject});
-   const longRoad=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384?null:
-    [Math.round(x/512)*512,Math.round(z/512)*512,this.sight];
+   // Render immediately on arrival. Calculate shadows once more after
+   // the optional surrounding hills finish loading.
+   const complete=+(keep.length===want.length);
+   const state=complete+(this.resident.has('lookout')?2:0)+(this.resident.has('skyline')?4:0);
+   const stable=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384;
+   const current=stable&&((state^this.viewpoint[3])&6)===0;
+   const longRoad=current&&(!complete||(this.viewpoint[3]&1))?null:
+    [Math.round(x/512)*512,Math.round(z/512)*512,this.sight,state];
    this.worker.postMessage({action:'build',x,z,id,pages,keep,longRoad},pages.map(p=>p[1].buffer));
   });
  }
  use(next){
   const d=this.d;
-  if(!this.vb)this.vb=d.createBuffer({label:'Continuous relief',size:next.vb.length,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.VERTEX});
+  if(!this.vb||this.vb.size<next.vb.length){
+   const before=this.vb;
+   this.vb=d.createBuffer({label:'Continuous relief',size:next.vb.length,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.VERTEX});
+   before?.destroy();
+  }
   d.queue.writeBuffer(this.vb,0,next.vb);
   if(next.approach){
    this.viewpoint=next.overview;
    this.longRoad=next.approach;
-   d.queue.writeTexture({texture:this.ribbon},next.approach,{bytesPerRow:this.sight*2},[this.sight,this.sight]);
+   d.queue.writeTexture({texture:this.ribbon},next.approach,{bytesPerRow:this.sight*4},[this.sight,this.sight]);
    next.approach=null;
   }
   d.queue.writeTexture({texture:this.heights},next.alt,{bytesPerRow:(radius*2+1)*4},[radius*2+1,radius*2+1]);
@@ -301,8 +325,13 @@ export class Region extends District{
    this.regenerate=false;this.request(cx,cz);
   }
  }
+ terraceLift(x,z){
+  return this.hasRock?clamp((30-Math.hypot(x+1398,z-9804))*.053,0,1):0;
+ }
  vista(x,z){
-  if(this.meta.code==='OLYM'){
+  if(this.hasRock&&z>9730&&z<9890&&x> -1490&&x< -1290){
+   return .163*clamp((62-Math.hypot(x+1393,z-9805))/37,0,1);
+  }else if(this.meta.code==='OLYM'){
    if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
   }else if(this.meta.code==='YOSE'&&z>3000&&x< -7590){
    return .107*clamp((49-Math.hypot(x+7655,z-3077))/24,0,1);
@@ -450,8 +479,8 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,tunnel:this.tunnel,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
-    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+2*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
+  return {x,z,heading,tunnel:this.tunnel,lookout:this.resident.has('lookout'),skyline:this.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }
 }

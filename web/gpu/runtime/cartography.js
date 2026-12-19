@@ -72,6 +72,7 @@ export function place(region,x,z){
  }
  const hit=region.nearest(x,z,32);
  const name=hit&&region.meta.names[hit.way.name];
+ if(name==='Keys View Loop Nature')return 'Keys View';
  if(name&&name.length<=29)return name;
  const p=region.waypoints?.find(t=>Math.hypot(t.x-x,t.z-z)<145);
  return p?.name||(hit?.way.kind===1?'Trail':hit?'Park road':'Open country');

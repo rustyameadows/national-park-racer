@@ -1,8 +1,10 @@
 // Selected drives on the same public road lines as the map, road material
 // and collision. No tracks are made for these. The onboard driver gets only
 // a steering reference and target speeds. The player can take over at any time.
+import {keysTour} from './keys.js';
 import {clamp} from './land.js';
 const drives={
+ keys:{name:'Keys View',title:'Climb to Keys View',heading:-2.919},
  bend:{name:'Park Boulevard',title:'West to Skull Rock',length:4390,heading:-2.27},
  crescent:{name:'US 101',title:'Lake Crescent',length:4030,heading:-1.75},
  wawona:{name:'Wawona Road',title:'East to Tunnel View',length:1411,heading:1.604},
@@ -74,12 +76,14 @@ function fit(values,k){
 }
 export function excursion(park,stop){
  const trip=drives[stop.mode];if(!trip)return;
- const center=line(park,stop,trip);
+ const crest=stop.mode==='keys';
+ const center=crest?keysTour(park,stop):line(park,stop,trip);
  const fine=regular(center,.4).values;
- const course=fit(fit(fit(fine,8),8),8);
+ const course=crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
-  return {x:p.x+1.43*Math.cos(h),z:p.z+1.43*Math.sin(h)};
+  const side=crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
+  return {x:p.x+side*Math.cos(h),z:p.z+side*Math.sin(h)};
  });
  const {end,spacing,values}=regular(path,.42),m=values.length-1;
  const coords=new Float32Array(values.length*3),speed=new Float32Array(values.length);
@@ -91,6 +95,7 @@ export function excursion(park,stop){
   const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  if(crest&&p.x< -1320)speed[i]=Math.min(speed[i],p.z>9750?4.4:7.4);
   coords.set([p.x,p.z,i*spacing],i*3);
   if(i%23===0||i===m)display.push(p);
  }

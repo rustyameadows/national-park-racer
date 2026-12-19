@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {heights} from '../runtime/keys.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
@@ -35,6 +36,7 @@ function load(params){
 function terrain(code){
  const meta=json(code+'-region'),original=json(code+'-walk'),plots=json(code+'-stands');
  const f=new Field(meta,...['ridges','lines','rim'].map(k=>load(meta.files[k])),original.visit.extent,original.scale);
+ for(const e of json(code+'-kit').heights||[])f[e.name]=heights(e,load(e.files));
  if(plots.banks)f.banks=new Banks(load(plots.banks));
  f.kit=nursery({keys:Object.keys(json(code+'-kit').meshes),sites:plots.sites.map(s=>({
   ...s,centers:load(s.centers),samples:load(s.samples)
@@ -72,6 +74,8 @@ function patch(f,x,z){
   const k=key+j*f.width+i;
   if(f.meta.cells[k])f.pages.set(k,unpack(load(f.meta.cells[k]),257));
  }
+ const near=f.lookout&&Math.abs(x+1412)<720&&Math.abs(z-9804)<720;
+ if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
@@ -85,7 +89,7 @@ function patch(f,x,z){
   assert((tag&15)<=10&&((tag>>4)+(tag&15))*8<=blockers.length,'bad granite neighbour index');
  }
  assert.equal(p.vegetation.colliders.length%5,0);
- assert.equal(p.blocks.length,f.meta.code==='JOTR'?304:376);
+ assert.equal(p.blocks.length,near?436:f.meta.code==='JOTR'?304:376);
  return p;
 }
 const snap=x=>Math.round(x/64)*64;
@@ -106,13 +110,13 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,f.meta.code==='YOSE'?2:1);
+ assert.equal(routes.length,f.meta.code==='OLYM'?1:2);
  return routes.map(route=>testDrive(f,route));
 }
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-(route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
+ assert(Math.abs(route.span-(route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -135,7 +139,9 @@ function testDrive(f,route){
   assert(pace[i]>=1.39&&pace[i]<11);
   assert(i===0||path[i*3+2]>path[i*3-1]);
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
-  assert(f.nearest(x,z,16,5)?.distance<2.1,route.title+' leaves the highway');
+  if(route.stop.mode==='keys'&&path[i*3+2]>1944){
+   assert(f.nearest(x,z,16,1)?.distance<2.41,route.title+' leaves the nature loop');
+  }else assert(f.nearest(x,z,16,5)?.distance<2.1,route.title+' leaves the highway');
   if(art&&x>=9264&&x<=10608&&z>=1480&&z<=2696)assert([3,5].includes(art(x,z)));
  }
  return Math.round(route.span);
@@ -150,7 +156,22 @@ for(const code of ['JOTR','OLYM','YOSE']){
   assert(f.inside(x,z),name);
   const cx=snap(x),cz=snap(z);
   const p=patch(f,cx,cz);
-  if(name==='Rialto Beach'||name==='Tunnel View'){
+  if(name==='Keys View'){
+   assert(Math.abs(contact(p,x,z)+f.datum-1581.48)<.09);
+   assert(f.mountains&&f.precision);
+   const map=f.approach(-1536,9728,1024);
+   const count=[0,0,0,0];
+   for(let j=0;j<512;j++)for(let i=0;i<512;i++){
+    const a=(j*1024+i)*4,b=a+512*1024*4,c=b+2048;
+    if(map[a+3]<200)count[0]++;
+    if(map[b+3]<200)count[1]++;
+    if(map[c+2])count[2]++;
+    if(map[c+3])count[3]++;
+   }
+   for(const n of count)assert(n>100&&n<260000,'Lookout shadow or land-cover channel empty '+count);
+   assert(f.skyline.q[376*1345+230]>3400);
+   assert(f.skyline.q[623*1345+338]>3220);
+  }else if(name==='Rialto Beach'||name==='Tunnel View'){
    assert.notEqual(surface(p,x,z),4,name+' wet landing');
   }else assert([5,6].includes(surface(p,x,z)),name+' start is off road');
   const b=p.vegetation.colliders;

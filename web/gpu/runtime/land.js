@@ -1,5 +1,6 @@
 // Coordinates throughout the map are metres east and south of the trail datum.
 // Only the last step into a GPU vertex multiplies by the game's display scale.
+import {realign} from './keys.js';
 import {strand} from './headlands.js';
 export const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const bin=(x,z)=>4096*Math.floor(z/256)+Math.floor(x/256);
@@ -39,7 +40,9 @@ export class District {
   this.meta=meta;this.width=meta.bounds[2]/meta.tile;this.height=meta.bounds[3]/meta.tile;
   this.base=unpack(vertical,meta.bounds[2]/meta.coarse+1);
   this.x0=meta.bounds[0];this.z0=meta.bounds[1];
-  this.roads=lines(paths);this.rings=this.roads.filter(s=>!s.kind);
+  this.roads=lines(paths);
+  if(meta.code==='JOTR')realign(meta,this.roads);
+  this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
   for(const line of this.roads){
    const {xy,kind}=line;
@@ -119,7 +122,7 @@ export function contact(patch,x,z){
  return s+t<=1?a[k]*(1-s-t)+a[k+1]*s+a[k+W]*t:
         a[k+W+1]*(s+t-1)+a[k+W]*(1-s)+a[k+1]*(1-t);
 }
-export function roadType(kind){return kind===6?5:kind===5?5:kind===4?6:kind===1?1:0}
+export function roadType(kind){return kind===6||kind===5||kind===3?5:kind===4?6:kind===1?1:0}
 export function maskIndex(patch,x,z){
  const ix=Math.round((x-patch.x)*2)+maskSide/2,iz=Math.round((z-patch.z)*2)+maskSide/2;
  if(ix<0||ix>=maskSide||iz<0||iz>=maskSide)return -1;

@@ -73,6 +73,7 @@ function neighbours(actors,rocks){
  }
  return new Float32Array(out);
 }
+import {atView,upper,furniture} from './keys.js';
 export function plant(field,patch){
  const {x:cx,z:cz,mask:way}=patch;
  const {ids,sites,lite}=field.kit;
@@ -129,6 +130,7 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
   if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
   if(code==='YOSE'&&x> -9100&&x< -7490&&z>2900&&z<3210&&cleared(x,z,r))return false;
   if(coast&&z> -9619&&z< -9225&&x< -53050&&x<berm(z)+4.&&r>.62)return false;
@@ -167,6 +169,28 @@ export function plant(field,patch){
    shadows[n]=Math.min(255,shadows[n]+255*depth*sq(1-t/(r*r)));
   }
  }
+ // Beyond the near shadow atlas, keep a footprint on the rendered slope.
+ // Alpha in the same texture covers twice the ground at half resolution.
+ function distantShadow(x,z,w,height,d){
+  const r=(w+d)*.25;
+  if(r<.39)return;
+  const dx=x-cx,dz=z-cz;
+  if(dx*dx+dz*dz<115**2||Math.max(Math.abs(dx),Math.abs(dz))>491)return;
+  const a=dx*.5+256,b=dz*.5+256;
+  const cast=height*(arid?.729:coast?.512:.392);
+  const width=.64+r*.53,reach=cast+.52*width;
+  const x0=Math.max(0,Math.floor(a-width)),x1=Math.min(511,Math.ceil(a+reach));
+  const y0=Math.max(0,Math.floor(b-width-.27*cast)),y1=Math.min(511,Math.ceil(b+width));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+   const u=i-a,v=j-b,vx=clamp((u-.211*v)*.957,0,cast);
+   const g=sq(u-vx)+sq(v+.211*vx);
+   const opacity=(1-smooth(.04,1.,g/sq(width)))*(1.-.48*vx/(cast+.1))*Math.min(.89,.24+r*.33);
+   if(opacity>.013){
+    const k=4*(j*512+i)+3;
+    shadows[k]=Math.max(shadows[k],Math.round(255*opacity));
+   }
+  }
+ }
  function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
   const id=ids.get(name);
   if(id===undefined)throw Error('Missing prototype '+name);
@@ -190,6 +214,7 @@ export function plant(field,patch){
    return;
   }
   if(name.startsWith('rock')){
+   distantShadow(x,z,w,height,d);
    ao=0;
    if(Math.max(w,d)>.71&&Math.max(Math.abs(x-cx),Math.abs(z-cz))<358)rocks.push(actors.length);
   }
@@ -448,6 +473,7 @@ export function plant(field,patch){
   passage(cx,cz,put,colliders,stain);
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
+ if(arid)furniture(cx,cz,put,colliders,stain);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);
  return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};

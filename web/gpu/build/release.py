@@ -93,7 +93,7 @@ def deliver(src,out):
                 assert len(data['focus']['meshes'])==4
             if tag!='JOTR-kit':assert {'pine3','pine4','pine5'}.issubset(data['meshes'])
         elif tag.endswith('-stands'):
-            assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])=={'JOTR':8,'OLYM':8,'YOSE':9}[tag[:4]]
+            assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])=={'JOTR':9,'OLYM':8,'YOSE':9}[tag[:4]]
         elif tag.endswith('-region'):
             assert data['code']==tag[:4] and data['version']==2
             assert len(data['horizon'])>35 and all(item['size']==257*257*4 for item in data['horizon'].values())
