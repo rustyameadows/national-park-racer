@@ -1,3 +1,27 @@
+--- a/model_studio.gd
++++ b/model_studio.gd
+@@ -223,8 +223,19 @@
+ 	# when orbiting, so the two side views are true turnarounds.
+ 	var glance:float=[.104,-.278,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
+ 	car._head.rotation.y-=glance
+-	car._head.rotation.x-=.027
+-	car._artist.emote(.0,-glance,.029,.048,.0,.0)
++	# Each portrait keeps its own attitude and one fixed point of attention.
++	# These are poses on the live rig so they also hold up in an orbit.
++	car._head.rotation.x+=[.018,.044,.016,.034,.047,.042,.019,.028,.013,.061,.037,.028][driver]
++	var tilt:float=[.033,-.051,-.038,.068,-.091,.046,-.056,-.048,.034,.019,.071,-.058][driver]
++	car._head.rotation.z+=tilt
++	var lift:float=[.19,.14,-.093,.26,.33,.29,.092,.11,.129,-.24,.068,.308][driver]
++	var smile:float=[.36,.479,-.017,.53,.284,.25,.32,.381,.331,.118,.095,.42][driver]
++	var aim:float=[.104,-.103,.116,.088,.059,.084,.079,-.016,.033,-.165,.026,.121][driver]
++	var squint:float=[.0,.048,.116,.053,.051,.063,.084,.014,.019,.186,.032,.014][driver]
++	car._artist.emote(lift,-glance,.029,smile,squint,.24*smile)
++	for iris in car._artist.irises:
++		iris.rotation.x+=[.052,.031,.112,.065,.049,.044,.071,.049,.051,.061,.044,.037][driver]
++		iris.rotation.y+=aim
+ 
+ func rest()->void:
+ 	moment=-1
 --- a/atlas/course.gd
 +++ b/atlas/course.gd
 @@ -81,6 +81,9 @@
@@ -336,6 +360,15 @@
  	pose(0,0,0)
 --- a/trail_racers.gd
 +++ b/trail_racers.gd
+@@ -85,7 +85,7 @@
+ ]
+ # Neutral convergence is chosen independently of the socket angle.
+ # A foreshortened profile still needs a visible strip of eye white.
+-const CONVERGENCE:=[.127,.142,.099,.084,.183,.171,.138,.117,.114,.124,.119,.201]
++const CONVERGENCE:=[.156,.122,.061,.174,.155,.211,.174,.169,.179,.177,.137,.231]
+ 
+ 
+ func _init(car:Node3D,number:int)->void:
 @@ -996,7 +996,7 @@
  				.0055-.0007*v*v),"fffbee",JEWEL)
  	c._commit(pupil)
@@ -345,6 +378,15 @@
  		c._begin()
  		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
  		_glass(pupil,"Cornea")
+@@ -1608,7 +1608,7 @@
+ 		var wink:=.0
+ 		if i and id in [PIP,RIFF,SCOUT,DASH] and t<2.:
+ 			wink=.91*(1.-smoothstep(.027,.169,absf(t-.64-.08*(id%4))))
+-		irises[i].rotation=Vector3(gaze_y*.59-.008,s*CONVERGENCE[id]-focus*.59,0.)
++		irises[i].rotation=Vector3(gaze_y*.59+.026,s*CONVERGENCE[id]-focus*.59,0.)
+ 		var shut:=1.-clampf(blink*(1.-squint+alert)*(1.-wink),0.,1.)
+ 		eyelids[i].set_blend_shape_value(0,1.-absf(shut*2.-1.))
+ 		eyelids[i].set_blend_shape_value(1,maxf(0.,shut*2.-1.))
 --- a/explore/ground.gd
 +++ b/explore/ground.gd
 @@ -32,6 +32,7 @@

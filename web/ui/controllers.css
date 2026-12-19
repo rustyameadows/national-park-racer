@@ -235,7 +235,7 @@
  .bar #connectPad #padMini{display:none}
  .bar #connectPad.paired #padLabel{display:none}
  .bar #connectPad.paired #padMini{display:inline-block}
- #desk .hero{padding-top:6%}
+ #desk header{margin-bottom:calc(36px + .63rem)}
 }
 @media(max-height:525px) and (orientation:landscape){
  #sheet{max-height:96dvh}

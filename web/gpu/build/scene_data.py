@@ -2,6 +2,22 @@ import json,sys,os,math
 from collections import defaultdict,Counter
 from pathlib import Path
 import numpy as np
+# Scale irises along the curved eye so the clear cap and limbal ring stay
+# seated at every angle of the gaze. The same change reaches the AO bake.
+IRIS=[1.226,1.045,1.19,1.012,1.097,1.108,1.064,1.095,1.035,1.112,1.065,1.084]
+def optics(v,n,driver):
+ r=IRIS[driver]
+ q=v.copy()
+ q[:,:2]*=r
+ q[:,2]=-np.sqrt(np.sum(v*v,axis=1)-np.sum(q[:,:2]**2,axis=1))
+ # Inverse-transpose of z' = -sqrt(z²+(1-s²)(x²+y²)).
+ a=n.copy()
+ a[:,:2]=(n[:,:2]-(1.-r*r)*v[:,:2]*n[:,2:3]/v[:,2:3])/r
+ a[:,2]=n[:,2]*q[:,2]/v[:,2]
+ a/=np.maximum(1e-6,np.linalg.norm(a,axis=1,keepdims=True))
+ assert np.isfinite(a).all() and np.isfinite(q).all()
+ return q,a
+
 class Scene:
  def __init__(self,park):
   self.park=park
@@ -53,9 +69,11 @@ class Scene:
     if not desc:continue
     mat=self.data['materials'][im]
     kind=self.code(rec,mat)
+    if self.park=='cast' and kind==25 and '/Iris/' in rec['path']:kind=29
     uid=(rec['mesh'],i,kind)
     if uid not in self.meshdata:
      v,n,c,uv,idx,uv2=[self.read(d,k,typ) for d,k,typ in zip(desc,[3,3,4,2,1,2],'ffffif')]
+     if self.park=='cast' and kind in (28,29):v,n=optics(v,n,rec['car'])
      if idx is None:idx=np.arange(len(v),dtype='i')
      idx=idx.reshape(-1,3)
      self.meshdata[uid]=(v,n,c,uv,idx)

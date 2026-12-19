@@ -23,7 +23,10 @@ header{padding:max(3.9vh,env(safe-area-inset-top),18px) var(--edge) 0}
 .bar button:not(:first-child),#dismiss,#pause{aspect-ratio:1;padding:0;font-size:1.16rem}
 .logo{font:900 clamp(1.7rem,3.25vw,4.4rem)/.93 Race,sans-serif;letter-spacing:-.045em;gap:.23em;text-shadow:0 .061em #1c3b34,0 .105em #16352d,0 .13em .26em #0b17186e}
 .logo img{width:1.75em;filter:drop-shadow(0 3px 1px #0b232861)}
-#stage{position:relative;padding:0 var(--edge);margin-top:clamp(50px,12vh,190px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(25px,4.2vh,60px)}
+/* Each silhouette gets a dedicated cell between the header and footer. */
+#stage{position:relative;padding:0 var(--edge);flex:1;min-height:0;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:minmax(0,1.42fr) auto auto minmax(0,1fr);column-gap:min(2.2vw,36px);--modes-gap:clamp(25px,4.2vh,60px)}
+#stage .place{grid-area:2/1;justify-self:start}
+#stage .modes{grid-area:3/1;justify-self:start;margin-top:var(--modes-gap)}
 .place{text-shadow:0 .16em .76em #1425217d;position:relative;z-index:1;pointer-events:none}
 .overline,.label,footer h2{font:900 clamp(.8rem,.98vw,1.13rem)/1.3 Camp,sans-serif;letter-spacing:.15em;text-transform:uppercase}
 .overline{gap:1em;color:#ffdf8b}
@@ -39,9 +42,9 @@ h1.long{font-size:min(5.5vw,9vh);max-width:52vw}
 .souvenirs i+i{margin-left:-5%}
 @media(max-width:620px){.souvenirs i{width:4.65vw}#ranger{font-size:.76em;padding-left:.6em;margin-left:.24em}}
 @media(max-width:370px){#ranger{display:none}}
-.hero{position:absolute;width:min(48vw,74vh);height:min(48vw,74vh);right:4.4%;top:54%;transform:translateY(-50%);pointer-events:none;isolation:isolate}
-.hero:before{content:'';width:86%;height:15%;background:radial-gradient(closest-side,#0c130ef2,#1d1c199c 58%,transparent);position:absolute;bottom:17.7%;left:8%;transform:rotate(-4deg)}
-#kart{width:100%;height:100%;position:relative;filter:drop-shadow(0 .7rem .28rem #21190863)}
+.hero{position:relative;grid-area:1/2/-1/3;align-self:stretch;pointer-events:none;isolation:isolate;container-type:size}
+.hero:before{content:'';width:87cqmin;height:14cqmin;background:radial-gradient(closest-side,#10180fce,#1518137a 52%,transparent);position:absolute;top:calc(50% + 38cqmin);left:50%;transform:translate(-50%,-50%)}
+#kart{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;filter:drop-shadow(0 .7rem .28rem #21190863)}
 .modes{gap:var(--gap);z-index:2}
 .modes button,.actions .primary,.actions .glass{height:clamp(54px,4.8vw,83px);font-size:var(--unit,1.125rem);padding:0 1.42em;white-space:nowrap;border-radius:15px}
 .primary{background:var(--gold);color:#142f2a;box-shadow:0 4px 0 #bd702b,0 6px 12px #17160f30,inset 0 2px #ffe39c}
@@ -113,7 +116,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 #touchbar button.go{background:#ffc456ef;color:#15322f;border-color:#ffdf88}
 #touchbar button.pressed{background:#fff0bb;color:#142e2e;transform:scale(.93)}
 #touchbar svg{width:60%;height:60%}
-@media(max-width:920px){:root{--edge:3.5vw}.modes button{padding:0 1.04em}.modes .primary{min-width:auto}.driver{padding:0 .55em;gap:.3em}.driver svg{display:none}.placeCard{width:16vw}.more{width:13vw}.hero{right:1%}.bar{gap:.42rem}}
+@media(max-width:920px){:root{--edge:3.5vw}.modes button{padding:0 1.04em}.modes .primary{min-width:auto}.driver{padding:0 .55em;gap:.3em}.driver svg{display:none}.placeCard{width:16vw}.more{width:13vw}.bar{gap:.42rem}}
 @media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
  #desk{min-height:665px;--edge:5vw;--unit:15px}
  #panorama{background-position:43% 50%}
@@ -121,10 +124,8 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .logo{font-size:clamp(1.35rem,6vw,2.7rem)}
  header{padding-top:max(2.5vh,env(safe-area-inset-top))}
  .bar .glass{padding:0;min-height:40px;width:40px;height:40px}.bar span{display:none}
- #stage{flex:1;justify-content:flex-end;gap:1rem;margin-top:0;padding-bottom:2.6vh}
- .hero{top:0;height:68%;width:100%;right:0;transform:none}
- .hero:before{bottom:16%;width:min(78%,40vh);left:50%;transform:translateX(-50%)}
- #kart{object-fit:contain}
+ #stage{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:clamp(7px,1.55dvh,16px);--modes-gap:0;padding-bottom:2.6vh}
+ .hero{order:-1;flex:1;min-height:0}
  .overline{font-size:.73rem}.trail{font-size:1.03rem}h1{max-width:90vw;font-size:clamp(2.5rem,11.6vw,5.5rem)}h1.long{max-width:88vw;font-size:min(8.1vw,6vh)}
  .modes{width:100%;gap:7px}.modes button,.modes .primary{font-size:clamp(.94rem,3.5vw,1.35rem);padding:0 .6em;height:52px;flex:1;gap:.28em;border-radius:12px}
  .modes button svg{width:1.03em}.modes #guide{flex:1.33}
@@ -141,8 +142,8 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 }
 @media(orientation:landscape) and (max-height:580px){
  #desk{min-height:330px;--edge:5vw;--unit:14px}header{padding-top:3.5vh}.logo{font-size:1.65rem}
- #stage{margin-top:1vh;gap:3.8vh}.overline{font-size:.69rem}h1{font-size:min(7vw,12vh)}h1.long{font-size:8.5vh}.trail{font-size:1rem}
- .bar .glass{height:39px;min-height:39px}.modes button{height:43px;min-height:43px;padding:0 1em;border-radius:12px}.hero{right:8%;top:51%}
+ #stage{--modes-gap:3.8vh}.overline{font-size:.69rem}h1{font-size:min(7vw,12vh)}h1.long{font-size:8.5vh}.trail{font-size:1rem}
+ .bar .glass{height:39px;min-height:39px}.modes button{height:43px;min-height:43px;padding:0 1em;border-radius:12px}
  footer{padding:3vh 0 4vh}footer h2{display:none}.placeCard,.driver{height:15vh;font-size:clamp(.84rem,1.8vw,1.1rem);border-radius:9px}.placeCard:not(.more){padding:.5em}.more{gap:.2rem}
  .placeCard[aria-pressed=true]:after{font-size:.65rem;width:1rem;line-height:1rem}
  #pause,#play:not(.racing) #pause{height:34px;min-height:34px;font-size:1rem;top:1vh}
@@ -154,7 +155,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  #play.racing #pedals button.aux{font-size:clamp(.78rem,1.25vw,1rem)}
 }
 @media(max-width:700px) and (orientation:landscape){#pedals,#steer{gap:3px}#touchbar button.aux{width:40px;min-height:40px}}
-@media(min-width:761px) and (min-aspect-ratio:8/5){.hero{width:min(47vw,69vh);height:min(47vw,69vh);top:50%}}
+.grid.drivers{padding:4px 0}
 .using-pad :is(button,a,select):focus{outline:3px solid #ffcd69;outline-offset:3px;box-shadow:0 0 0 6px #12332f}
 #sheet .row kbd{text-align:right}
 #body .toggleGroup{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

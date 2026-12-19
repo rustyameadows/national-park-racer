@@ -75,6 +75,9 @@ def main():
         assert not ao.read()
     for driver,items in enumerate(outfits):
         actors=[i for i,part in enumerate(parts) if part[0]==driver]
+        # The same head, hat, eyes and facial morphs supply the driver picker.
+        head=[i for i in actors if '/Cap/' in parts[i][1]]
+        assert head and actors[:len(head)]==head
         tires=[i for i in actors if 'Tire' in parts[i][1]]
         assert actors==list(range(actors[0],actors[-1]+1)) and len(tires)==4
         shapes=[(a-actors[0],*shape[a][:2])for a in actors if a in shape]
@@ -111,7 +114,7 @@ def main():
             np.random.default_rng(driver+7373).shuffle(guides)
             count=len(guides)
             files['coats']=store(guides)
-        manifest['drivers'].append(dict(name=name,start=actors[0],parts=len(actors),tires=tires,
+        manifest['drivers'].append(dict(name=name,start=actors[0],parts=len(actors),tires=tires,head=len(head),
                                              shapes=shapes,opaque=opaque,glass=trans,guides=count,files=files))
         print(name,len(actors),start,(opaque+trans)//3,count,bytes_on_disk(files),flush=True)
     save('cast',manifest)

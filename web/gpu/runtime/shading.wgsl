@@ -654,7 +654,7 @@ fn studioFloor(i:Out)->vec3f{
   metal=.723;gloss=.062;
   h=.00037*canvas.b*detail;
   mat*=1.+.15*(broad.g-.43);
- }else if(s==9u){
+ }else if(s==9u||s==13u){
   rough=.16;gloss=.051;layer=.386;
   let r=reflect(-v,n0);
   let shine=smoothstep(.936,.998,dot(r,normalize(vec3f(.52,.31,.69))));
@@ -703,7 +703,18 @@ fn studioFloor(i:Out)->vec3f{
  let fillLight=(.661+.339*penumbra)*(1.-.64*visible*(1.-wet))*sq(sat(dot(softKey,n)));
  lit+=mix(vec3f(.68,.484,.293),vec3f(.389,.419,.447),wet)*fillLight*(color*(1.-metal*.73)+.029*sheen);
  lit+=spec(n,v,softKey,rough,color*.15+gloss)*fillLight*mix(vec3f(.82,.684,.552),vec3f(.593,.71,.787),wet)*.711;
- lit*=mix(select(.382,.671,s==5u||s==9u),1.04,penumbra);
+ lit*=mix(select(.382,.671,s==5u||s==9u||s==13u),1.04,penumbra);
+ if(s==13u){
+  // Keep the recessed pupil dark. The amber fibres and the outer wet cap
+  // catch different parts of the key, including under a broad hat brim.
+  let radial=smoothstep(.089,.347,raw.r);
+  let pupil=vec3f(.0031,.00167,.0013)+vec3f(.0028,.0036,.0047)*sat(n.y+.1);
+  let amber=pigment(raw*vec3f(1.205,1.184,.934)+vec3f(.084,.032,.017));
+  let milk=vec3f(.63,.57,.41)*smoothstep(.62,.951,raw.b);
+  let iris=mix(pupil,amber*(.474+.546*sat(.27-.72*n.y)),radial);
+  lit=lit*vec3f(.316,.256,.191)+iris+milk;
+  light*=.144+.724*smoothstep(.861,.988,raw.g);
+ }
  return vec4f(haze(p,lit+light)+light*.677*u.site.w,1.);
 }
 @fragment fn crystal(i:Out)->@location(0)vec4f{
