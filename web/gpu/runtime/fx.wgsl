@@ -33,8 +33,14 @@ struct Drop {
   let fine=textureSample(grit,repeatSampler,coords*3.31+vec2f(.089,.332)).g;
   let flame=coarse*.73+fine*.27-.497;
   let amount=1.-smoothstep(.062,.97,r+flame*1.367);
-  let uv=clamp((i.world.xz-u.rect.xy)/u.rect.z,vec2f(.0),vec2f(.999))*.5;
-  let illumination=textureSampleLevel(solarField,clampSampler,uv+vec2f(0.,.5),0.).a;
+  // Follow the floating origin. Far from a local light bake, use
+  // the same rolling sky and terrain visibility as the driver's coat.
+  let home=i.world.xz+select(u.art.xz,vec2f(0.),u.art.w>.5);
+  let local=(home-u.rect.xy)/u.rect.z;
+  let uv=clamp(local,vec2f(.004),vec2f(.996))*.5;
+  let baked=textureSampleLevel(solarField,clampSampler,uv+vec2f(0.,.5),0.).a;
+  let blend=smoothstep(.46,.5,max(abs(local.x-.5),abs(local.y-.5)));
+  let illumination=mix(baked,mix(.68,u.daylight.y*u.bounce.w,u.daylight.z),blend);
   let phase=sat(dot(u.sun.xyz,normalize(i.world-u.eye.xyz)));
   let rim_light=pow(phase,4.)*.7+.34;
   let rim=smoothstep(.21,.834,r);

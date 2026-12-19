@@ -21,7 +21,7 @@ const via=process.argv[2]||'atlas';
  try{
   const index=await (await p.request.get(base+'gpu/'+TAG+'-walk.json')).json();
   const reserved=new Map();
-  for(const k of ['vb','ib','objects','exposure'])for(const c of index.files[k].chunks)reserved.set(c[0],c[4]);
+  for(const k of ['vb','ib','objects','exposure','light'])for(const c of index.files[k].chunks)reserved.set(c[0],c[4]);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',e=>{if(e.type()==='error'||e.text().includes('ERROR:'))errors.push(e.text().slice(0,250))});
   p.on('response',e=>{

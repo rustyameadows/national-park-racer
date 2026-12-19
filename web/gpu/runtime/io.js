@@ -51,17 +51,21 @@ export function flatPass(encoder,pipe,group,dest,clear=false){
  let pass=encoder.beginRenderPass({colorAttachments:[{view:dest,loadOp:clear?'clear':'load',storeOp:'store'}]});
  pass.setPipeline(pipe);pass.setBindGroup(0,group);pass.draw(3);pass.end()
 }
+export function makeTexture(d,label,w,h,format='rgba8unorm'){
+ return d.createTexture({label,size:[w,h,1],format,mipLevelCount:Math.floor(Math.log2(Math.max(w,h)))+1,
+  usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});
+}
 export function textures(d) {
  let mipMapPipeline;
  const filter=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear'});
- return async (name,input,w=0,h=0,srgb=false)=>{
+ return async (name,input,w=0,h=0,srgb=false,destination=null)=>{
   const f=srgb?'rgba8unorm-srgb':'rgba8unorm';
   const relief=input instanceof GPUTexture;
   const bitmap=input instanceof ImageBitmap||typeof input==='string'&&input.endsWith('.png');
   let source=input instanceof ImageBitmap?input:bitmap?await createImageBitmap(await (await get(input)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}):typeof input==='string'?await gz(input):await input;
   if(bitmap){w=source.width;h=source.height}
-  const mips=Math.floor(Math.log2(Math.max(w,h)))+1;
-  const tex=d.createTexture({label:name,size:[w,h,1],format:f,mipLevelCount:mips,usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});
+  const tex=destination||makeTexture(d,name,w,h,f);
+  const mips=tex.mipLevelCount;
   if(relief){
    // Surface gradient in the material frame. Prefilter each channel once so
    // the shadows on the aggregate survive oblique views with no 2x2 stair step.

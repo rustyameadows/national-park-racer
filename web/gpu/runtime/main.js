@@ -213,7 +213,7 @@ export async function createView(d,canvas,options,assets,side){
   }
   if(this.site===rock)return;
   this.site=rock;this.sunCache=false;this.driverBinds.clear();this.history=0;this.frames.fill(null);
-  this.rockBase=null;this.paint=inks;
+  this.rockBase=this.rockFx=null;this.paint=inks;
   const site=rock?.meta||world;
   this.shift=rock?site.origin.map(q=>q*world.scale):[0,0,0];
   const survey=site.map;
@@ -221,6 +221,10 @@ export async function createView(d,canvas,options,assets,side){
   if(rock){
    const paints=this.paint=inks.slice();paints[3]=rock.crown;paints[4]=rock.lighting;paints[5]=rock.sky;paints[6]=rock.sign;
    this.rockBase=this.binder(rock.models,this.empty,paints);
+   // The dust plume sits in the same light field as the granite. Keep
+   // the game particle icons separate from the trail's sign sheet.
+   const fx=inks.slice();fx[4]=rock.lighting;
+   this.rockFx=this.binder(map.models,this.empty,fx);
   }
  }
  // A millimetre-wide hair cannot be placed in a float at 88 km. Rebase
@@ -531,7 +535,7 @@ export async function createView(d,canvas,options,assets,side){
   }
   if(this.fx.n){
    const ep=cmd.beginRenderPass({label:'weather and effects',colorAttachments:[{view:this.hdr.createView(),loadOp:'load',storeOp:'store'}]});
-   ep.setBindGroup(0,this.base);this.fx.draw(ep);ep.end()
+   ep.setBindGroup(0,this.rockFx||this.base);this.fx.draw(ep);ep.end()
   }
   const image=this.ctx.getCurrentTexture(),screen=image.createView();
   const p=cmd.beginRenderPass({label:'output',colorAttachments:[{view:screen,loadOp:'clear',storeOp:'store'}]});
