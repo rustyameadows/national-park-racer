@@ -153,6 +153,10 @@ fn world(v:Vertex)->Out {
    }
   }
  }
+ if((k==7u||k==9u)&&v.n.w>.9){
+  let radius=distance(vec2f(a.a.w,a.c.w),u.eye.xz)/u.weather.w;
+  p*=1.-smoothstep(29.,40.,radius);
+ }
  if(k==9u&&o.ink.a<.18){p*=.32+.70*smoothstep(.37,.93,a.ink.a);}
  if(u.art.w>.5&&k==4u&&o.ink.a>.44){
   let phase=dot(vec2f(a.a.w,a.c.w),vec2f(.32,-.082))+.93*u.track.x;

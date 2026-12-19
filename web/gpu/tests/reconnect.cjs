@@ -85,6 +85,10 @@ function interrupt(){
   await p.keyboard.down('w');await p.waitForTimeout(1200);await p.keyboard.up('w');
   await shot('new');
   const newer=await state();
+  if(mode==='drive'&&place==='hidden-valley'){
+   const {crowns,cover}=await p.evaluate(()=>parkScene.stats().views[0]);
+   assert(crowns[1]>0&&cover.visible>0&&cover.live>20,'Missing regrowth after restoring graphics');
+  }
   if(mode==='drive')assert.ok(Math.hypot(back.x-newer.x,back.z-newer.z)>3);
   if(mode==='race')assert.ok(newer.clock-back.clock>.75);
   if(mode==='studio')assert.equal(await p.evaluate(()=>parkScene.frame[14]),1);

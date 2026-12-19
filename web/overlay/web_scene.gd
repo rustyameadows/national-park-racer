@@ -25,6 +25,7 @@ func _init(session:Node)->void:
 	if visit:
 		visit.trail.ground.region=port.roam
 		visit.trail.ground.field.region=port.roam
+		visit.cover_plants.forward_to(visit.trail.ground,port)
 	# Draw the native HUD above the 3D surface. Input stays on this canvas.
 	var viewport:=host.get_viewport()
 	viewport.disable_3d=true
@@ -159,6 +160,8 @@ func submit(dt:float)->void:
 		port.roam.locate(where.x,where.y,visit.survey.yaw if visit.survey else rover.heading,movement.x,movement.y,visit.has_kart,visit.roaming,visit.field_driver.lap if visit.field_driver else -1.,visit.field_driver.lookout if visit.field_driver else false)
 		var sun:Vector3=host.daylight.global_basis.z
 		speed=absf(rover.speed)*host.route.scale_m
+		var anchor:Vector2=visit.survey.point if visit.survey else rover.pos
+		visit.cover_plants.follow(anchor)
 		turn=rover.steer
 		slide=clampf(rover.velocity.length()*absf(turn)*.038,0.,.78)
 		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,-1]))

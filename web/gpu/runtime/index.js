@@ -42,6 +42,8 @@ class Stage {
    return next;
   }catch(e){next.stop();throw e}
  }
+ grassArea(x,z){this.views[0].cover.center(x,z)}
+ grassCell(x,z,packet){this.views[0].cover.update(x,z,decode(packet))}
  postcard(){
   if(!this.o.explore||this.photoStatus===0)return false;
   const view=this.views[0];

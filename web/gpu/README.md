@@ -43,6 +43,7 @@ The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later,
 * [The staged Godot project](../build.py) applies the web patches to a copy. Godot runs driving, input, collision, items, opponents, quest state, driver performances, HUD and sound. [The scene adapter](../overlay/web_scene.gd) sends camera, rig, kart and event data every frame. The Godot canvas remains the top layer. In a WebGPU session, Godot still needs WebGL 2 for that canvas.
 * [The renderer](runtime/index.js) uses the live state for every race, split screen, Model Studio and both styles of visit. Separate cameras share the asset buffers. [The scene](runtime/main.js) handles lighting, reflections, ground contact, weather, effects and resolution changes. The game can reconstruct its GPU objects after device loss.
 * [The cast exporter](build/cast.py) takes the game's twelve rigs, wheel assemblies, moving parts and morph targets. [The coat shader](runtime/coat.wgsl) follows the animated poses. The driver and kart cards come from the studio through [the portrait capture script](build/portraits.cjs).
+* On the original three loops, [the grove](runtime/crowns.js) selects three levels of detail for each native tree or clump. The [visibility remap](build/crowns.py) lets alternate meshes use the same root’s lighting. [Ground cover](runtime/underfoot.js) follows the player or survey camera in 14 m cells. Only new transforms cross from the game. The map holds at most 49 cells.
 * [The contact exporter](../contactpack.py) builds a smaller package for the simulation in WebGPU mode. Its release checks compare collision data and driving samples against the original game. WebGL 2 uses its own geometry packs.
 * [The atlas](runtime/atlas.js) and [guided drives](runtime/drives.js) use the same local coordinate frame as the terrain. The guide supplies steering and throttle targets. A player can take the wheel. New park art does not change the race route.
 
@@ -101,6 +102,8 @@ TAG=OLYM node web/gpu/tests/bridge.cjs
 TAG=OLYM node web/gpu/tests/shore.cjs
 TAG=YOSE node web/gpu/tests/pass.cjs
 TAG=YOSE node web/gpu/tests/wawona.cjs
+TAG=JOTR node web/gpu/tests/grove.cjs
+TAG=JOTR node web/gpu/tests/reconnect.cjs drive hidden-valley
 ```
 
 For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. The nine road and garden tours include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.

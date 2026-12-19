@@ -1241,3 +1241,128 @@
  		opened=false
  	opened=not opened
  	if opened:
+--- a/explore/underfoot.gd
++++ b/explore/underfoot.gd
+@@ -17,6 +17,43 @@
+ var pending:Array[Vector2i]=[]
+ var dry:=false
+ var wet:=false
++var stream:JavaScriptObject
++
++# WebGPU already has the meshes. Use the same field samples and RNG, but
++# forward the transforms once per new cell instead of building draw nodes.
++func forward_to(terrain:Ground,port:JavaScriptObject)->void:
++	g=terrain
++	stream=port
++	dry=g.code=="JOTR"
++	wet=g.code=="OLYM"
++	models.resize(5 if dry else 7 if wet else 6)
++	center=Vector2i(99999,99999)
++	batches.clear()
++	pending.clear()
++
++func follow(p:Vector2)->void:
++	if not g.bounds.grow(66.).has_point(p):
++		if not batches.is_empty():
++			batches.clear()
++			pending.clear()
++			center=Vector2i(99999,99999)
++			stream.grassArea(center.x,center.y)
++		return
++	_window(p)
++
++func _send(key:Vector2i,poses:Array,paint:Array)->void:
++	var buf:=PackedFloat32Array()
++	for i in poses.size():
++		buf.append(poses[i].size())
++		for j in poses[i].size():
++			var t:Transform3D=poses[i][j]
++			var a:=t.basis.x
++			var b:=t.basis.y
++			var c:=t.basis.z
++			var p:=t.origin
++			var ink:Color=paint[i][j]
++			buf.append_array(PackedFloat32Array([a.x,b.x,c.x,p.x,a.y,b.y,c.y,p.y,a.z,b.z,c.z,p.z,ink.r,ink.g,ink.b,ink.a]))
++	stream.grassCell(key.x,key.y,Marshalls.raw_to_base64(buf.to_byte_array()))
+ 
+ func build(terrain:Ground,leaves:ShaderMaterial)->void:
+ 	g=terrain
+@@ -74,13 +111,17 @@
+ 		if river_rocks:
+ 			river_rocks.set_shader_parameter("wet",rain)
+ 			river_rocks.set_shader_parameter("snow",snow)
++	_window(p)
++
++func _window(p:Vector2)->void:
+ 	var cell:=Vector2i((p/WIDTH).floor())
+ 	if cell!=center:
+ 		center=cell
++		if stream:stream.grassArea(cell.x,cell.y)
+ 		for old:Vector2i in batches.keys():
+ 			var d:Vector2i=(center-old).abs()
+ 			if maxi(d.x,d.y)>RADIUS:
+-				batches[old].queue_free()
++				if not stream:batches[old].queue_free()
+ 				batches.erase(old)
+ 		pending.clear()
+ 		for x in range(cell.x-RADIUS,cell.x+RADIUS+1):
+@@ -89,7 +130,7 @@
+ 				if batches.has(next):continue
+ 				var delta:=(next-center).length_squared()
+ 				if delta>14:continue
+-				if delta<5:_grow(next)
++				if delta<5 and not stream:_grow(next)
+ 				else:pending.append(next)
+ 		pending.sort_custom(func(a,b):return (a-center).length_squared()>(b-center).length_squared())
+ 	# A fast kart takes more than a second to cross a whole cell.
+@@ -124,9 +165,12 @@
+ 	return factor*([.74,.69,.77,.78,.92,.98][kind] as float)
+ 
+ func _grow(key:Vector2i)->void:
+-	var node:=Node3D.new()
+-	add_child(node)
+-	batches[key]=node
++	var node:Node3D
++	if stream:batches[key]=true
++	else:
++		node=Node3D.new()
++		add_child(node)
++		batches[key]=node
+ 	var start:=Vector2(key)*WIDTH
+ 	if not g.bounds.grow(9.).intersects(Rect2(start,Vector2.ONE*WIDTH)):return
+ 	rng.seed=hash(key)+78745
+@@ -139,7 +183,10 @@
+ 	if get_tree().get_meta("lite",true):count=roundi(count*.5)
+ 	for sample in count:
+ 		var p:=start+Vector2(rng.randf(),rng.randf())*WIDTH
+-		if g.gap(p)<-7. or g.field.material(p)>0:continue
++		if stream:
++			if not g.bounds.grow(-.43).has_point(p):continue
++		elif g.gap(p)<-7.:continue
++		if g.field.material(p)>0:continue
+ 		var rich:=g.field.density(p)
+ 		var patch:=clampf(.53+.22*sin(p.x*.6+p.y*.27)+.19*sin(p.y*.83-p.x*.141)+.14*cos(p.x*2.32+p.y*.49),.0,1.)
+ 		if not dry and rng.randf()>rich*.72+patch*.6+.038:continue
+@@ -163,10 +210,11 @@
+ 		tint*=rng.randf_range(.8,1.07)
+ 		tint.a=rng.randf()
+ 		paint[kind].append(tint)
+-	if river_rocks and g.field.density(start+Vector2.ONE*(WIDTH*.5))<.45:
++	if (river_rocks or (stream and wet)) and g.field.density(start+Vector2.ONE*(WIDTH*.5))<.45:
+ 		# Sample bare areas on the survey, avoiding water, roads and the loop.
+ 		for k in 92:
+ 			var at:=start+Vector2(rng.randf(),rng.randf())*WIDTH
++			if stream and not g.bounds.grow(-1.).has_point(at):continue
+ 			if g.field.material(at)>0 or g.field.density(at)>.265:continue
+ 			if g.nearest(at,false).z<3.1:continue
+ 			var scale_r:=rng.randf_range(.43,1.27)
+@@ -177,6 +225,9 @@
+ 			var origin:=Vector3(at.x,g.bare(at)-.012,at.y)*g.scale_m
+ 			poses[6].append(Transform3D((up_axis*turn).scaled(Vector3.ONE*scale_r),origin))
+ 			paint[6].append(Color(.8,.88,.94).lerp(Color(1.18,1.07,.99),rng.randf()))
++	if stream:
++		_send(key,poses,paint)
++		return
+ 	for i in models.size():
+ 		if poses[i].is_empty():continue
+ 		var mm:=MultiMesh.new()

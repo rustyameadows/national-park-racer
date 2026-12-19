@@ -1,5 +1,6 @@
 import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cross,origin,column} from './io.js';
 import {skylight} from './skylight.js';
+import {Underfoot} from './underfoot.js';
 import {Grove} from './crowns.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
@@ -122,6 +123,7 @@ export async function createView(d,canvas,options,assets,side){
   this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8),region?(images[9]===region.texture?region.ribbon:region.texture):images[9],region?.heights||images[0]],0,commonLayout);
   this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
   if(region){const paints=inks.slice();paints[9]=region.texture;this.plantInks=paints;this.parkMap=map.models;this.regionBase=this.binder(map.models,empty,paints)}
+  this.cover=world.underfoot?new Underfoot(this,world,empty,inks):null;
   this.grove=world.crowns?new Grove(world,fast,quality):null;
   this.scenes=Array.from({length:4},()=>[]);
   for(const dr of world.draws)this.scenes[planIndex(dr[0])].push(dr);
@@ -441,6 +443,11 @@ export async function createView(d,canvas,options,assets,side){
     if(!far&&row[14]&&detail.live.has(row[14]))continue;
     item(row);
    }
+   if(id===2&&this.cover&&(light||!mode)){
+    const [n,tris]=this.cover.draw(pass,light,eyePos,this.cull);
+    if(n)pass.setBindGroup(0,this.base);
+    calls+=n;triangles+=tris;
+   }
    if(id===1&&!far&&mode!==3){
     for(const page of detail.live.values()){
      if(!mode&&!page.draws.some(a=>inside(this.cull,...a.slice(6,12))))continue;
@@ -451,6 +458,7 @@ export async function createView(d,canvas,options,assets,side){
    }
   }
   if(far)return [calls,triangles];
+  if(!mode&&this.cover)this.stamp.cover=this.cover.report();
   if(!mode)pass.setPipeline(this.pipes.scene[3]);
   if(visibleHome)for(const a of this.finds)if(a[0]!==15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++;triangles+=a[1]/3}
   if(!mode)pass.setPipeline(this.pipes.scene[4]);

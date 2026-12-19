@@ -148,6 +148,17 @@ def build(code):
     if s.walk:
         md['visit']=walkmap(s.name)
         md['finder']=finder
+        # Small moving details from Explore. Godot supplies only newly
+        # entered cells and uses these same model indices for each pose.
+        underfoot=[]
+        for i,mesh in enumerate(md.pop('herbs')):
+            assert len(s.data['meshes'][mesh]['groups'])==1
+            k=7 if s.name=='JOTR' or i==6 else 9
+            shade=i!=4 if k==9 else i!=0
+            v,tri=vertex(s.mesh((mesh,0,k)),k)
+            v[:,15]=127
+            underfoot.append([*regular.add(v,tri),shade])
+        md['underfoot']=underfoot
     else:
         draws.append([12,*regular.add(*pin()),0,COINS,0,0,0,0,0,0,0,0,''])
     # Shared irradiance field, unique per-instance sky and contact visibility.

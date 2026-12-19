@@ -71,13 +71,16 @@ class Scene:
     kind=self.code(rec,mat)
     if self.park=='cast' and kind==25 and '/Iris/' in rec['path']:kind=29
     uid=(rec['mesh'],i,kind)
-    if uid not in self.meshdata:
-     v,n,c,uv,idx,uv2=[self.read(d,k,typ) for d,k,typ in zip(desc,[3,3,4,2,1,2],'ffffif')]
-     if self.park=='cast' and kind in (28,29):v,n=optics(v,n,rec['car'])
-     if idx is None:idx=np.arange(len(v),dtype='i')
-     idx=idx.reshape(-1,3)
-     self.meshdata[uid]=(v,n,c,uv,idx)
-    yield uid,rec,trans,col,self.meshdata[uid]
+    yield uid,rec,trans,col,self.mesh(uid,rec['car'])
+ def mesh(self,uid,driver=-1):
+  if uid not in self.meshdata:
+   mesh,i,kind=uid
+   desc=self.data['meshes'][mesh]['groups'][i]
+   v,n,c,uv,idx,uv2=[self.read(d,k,typ) for d,k,typ in zip(desc,[3,3,4,2,1,2],'ffffif')]
+   if self.park=='cast' and kind in (28,29):v,n=optics(v,n,driver)
+   if idx is None:idx=np.arange(len(v),dtype='i')
+   self.meshdata[uid]=(v,n,c,uv,idx.reshape(-1,3))
+  return self.meshdata[uid]
 def geometry(park):
  s=Scene(park)
  b=Path('bake')/park;b.mkdir(exist_ok=True)

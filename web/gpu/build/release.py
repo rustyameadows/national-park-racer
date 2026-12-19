@@ -138,6 +138,11 @@ def deliver(src,out):
         elif tag!='textures':
             assert data['name']==tag and data['version']==3 and data['draws']
             assert bool(data.get('visit'))==(tag in WALKS)
+            if tag in WALKS:
+                assert len(data.get('underfoot',()))=={'JOTR':5,'OLYM':7,'YOSE':6}[tag[:4]], 'Re-export Explore ground cover'
+                assert len(data.get('crowns',()))>9 and sum(d[5] for d in data['draws'] if len(d)>15)>1500, 'Re-export the moving canopy'
+                for levels in data['crowns']:
+                    assert len(levels)==3 and levels[0][0]>levels[2][0]
         for block in records(data):
             offset=0
             for path,start,n,w,size,sha in block['chunks']:

@@ -64,6 +64,9 @@ func begin():
 			for cell in v.trail.ground.stand.sectors.values():
 				for clump in cell:
 					grove[clump.holder]=clump
+			extra.herbs=[]
+			for model in v.cover_plants.models:
+				extra.herbs.append(meshcode(model))
 			omit.append_array([v.miniature,v.cover_plants,v.finds])
 			walk(v.finds.desk,"ranger_station",-1)
 			var display=MeshInstance3D.new()
