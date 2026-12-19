@@ -123,11 +123,23 @@ class Preview(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class LocalServer(ThreadingHTTPServer):
+    # The service worker and GPU loader can arrive on the same cold launch.
+    request_queue_size = 64
+
+
+def make_server(game, port):
+    game = Path(game).resolve()
+    if not (game / "index.html").is_file():
+        raise FileNotFoundError("Missing PARKBOUND export in " + str(game))
+    return LocalServer((HOST, port), partial(Preview, directory=str(game)))
+
+
 def serve(game, port):
     game = game.resolve()
     if not (game / "index.html").is_file():
         raise SystemExit("Pass a PARKBOUND game export directory.")
-    with ThreadingHTTPServer((HOST, port), partial(Preview, directory=str(game))) as server:
+    with make_server(game, port) as server:
         print(f"Local PARKBOUND  http://{HOST}:{server.server_port}/?park=joshua-tree", flush=True)
         try:
             server.serve_forever()

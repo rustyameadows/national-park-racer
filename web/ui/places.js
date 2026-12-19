@@ -2,17 +2,26 @@
 // These cards choose a starting point for Explore. They never replace the
 // original trail visits or alter the race grid, track or progression.
 const Departures=(()=>{
- let options=[],destination=0,listing=null;
+ let options=[],destination=0,listing=null,pending=null,checked=false,linkRequested=false;
  const slugOf=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
  const file=(code,i)=>'art/places/'+code+'-'+i+'.webp';
  const current=()=>options[destination];
  const away=()=>destination>0&&current();
  const suffix=()=>away()?'&place='+slugOf(current()):'';
+ function graphics(){
+  if(!checked)return 'Checking hardware…';
+  return listing?'WebGPU':'WebGL 2 compatibility';
+ }
  function refresh(i){
   destination=i;
   const p=current(),home=parks[tag][2];
   const visible=options.length>0;
   const available=visible&&i>0;
+  const warning=linkRequested&&checked&&!available&&openParks.includes(tag);
+  $('startNotice').hidden=!warning;
+  if(warning)$('startNotice').textContent=listing?
+    'That start is unavailable. Choose a starting point above.':
+    'This link needs WebGPU. You can still explore '+home+' in this browser.';
   $('trail').textContent=available?p.name:home;
   $('trail').hidden=visible;
   $('startHere').hidden=!visible;
@@ -28,18 +37,27 @@ const Departures=(()=>{
  function choosePark(code,initial=false){
   options=listing&&openParks.includes(code)?listing.stopsFor(code,{}):[];
   const place=initial&&params.get('place');
+  linkRequested=!!place;
   refresh(place?Math.max(0,options.findIndex(p=>slugOf(p)===place)):0);
  }
- async function discover(){
-  if(params.get('renderer')==='gl'||!window.isSecureContext||!navigator.gpu)return;
+ function discover(){
+  if(!pending)pending=check();
+  return pending;
+ }
+ async function check(){
   try{
+   if(params.get('renderer')==='gl'||!window.isSecureContext||!navigator.gpu)return;
    const [inventory,adapter]=await Promise.all([
     import('./gpu/itineraries.js'),navigator.gpu.requestAdapter({powerPreference:'high-performance'})
    ]);
    if(!adapter||adapter.info?.isFallbackAdapter)return;
    listing=inventory;
-   if(!playing&&!launching)choosePark(tag,true);
   }catch(e){console.warn('Full park selection unavailable.',e)}
+  finally{
+   checked=true;
+   if(!playing&&(!launching||linkRequested))choosePark(tag,linkRequested);
+   const status=$('graphicsMode');if(status)status.textContent=graphics();
+  }
  }
  function cards(){
   const row=p=>'<button class="departure" aria-pressed="'+(p.i===destination)+'" data-place="'+p.i+'">'+
@@ -52,6 +70,7 @@ const Departures=(()=>{
  }
  function select(i){
   if(!options[i])return;
+  linkRequested=false;
   refresh(i);
   history.replaceState(null,'',raceURL());
   $('sheet').close();
@@ -88,6 +107,6 @@ const Departures=(()=>{
    await new Promise(requestAnimationFrame);
   }
  }
- return {discover,choosePark,current,away,suffix,cards,select,arrive,
+ return {discover,graphics,waiting:()=>linkRequested&&!checked,choosePark,current,away,suffix,cards,select,arrive,
   files:code=>listing&&openParks.includes(code)?listing.stopsFor(code,{}).map(p=>file(code,p.i)):[]};
 })();

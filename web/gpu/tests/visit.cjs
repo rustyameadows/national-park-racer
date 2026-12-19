@@ -40,7 +40,12 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
   await sheet.waitFor();await wait(320);
  }
  try{
-  await p.goto(base+(process.env.DEFAULT_PARK?'':'?park='+park));
+  await p.goto(base+(process.env.DEFAULT_PARK?'':'?park='+park+(gl?'&place=skull-rock':'')));
+  if(gl&&!process.env.DEFAULT_PARK){
+   await p.locator('#startNotice:visible').waitFor();
+   assert.match(await p.locator('#startNotice').innerText(),/needs WebGPU/);
+   assert.ok(!await p.locator('#startHere').isVisible());
+  }
   await shot('menu');
   await p.locator('#launch').click();
   await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive',null,{timeout:100000});

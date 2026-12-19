@@ -1,0 +1,39 @@
+PARKBOUND     /     WebGPU     /     Linux x86-64
+
+Unpack the whole folder and double-click Play. Keep the game folder next to it.
+If your file manager removed permission to run Play, open Properties, then
+Permissions, and allow it to run as a program.
+
+Start in Joshua Tree. Select Hidden Valley under the park name to choose
+another starting point. Try Skull Rock and choose Explore to drive yourself
+or Guided drive to take a tour. Take the wheel at any point. The routes at
+Park Boulevard East, Lake Crescent and Tenaya Lake have guided drives too.
+
+Use W to drive, A and D to steer and S to brake or reverse. M opens the
+park map. Choose a stop, or select open ground, then choose Go here. The
+Trail guide gives you the original local tour. O takes a postcard. Use Esc
+to pause, see the renderer and return to the menu. Open Controls for more.
+
+Connect a gamepad over USB or Bluetooth, click the game window and press
+a button. Use the left stick to steer and the right stick to look around.
+The game shows controls for the connected pad. Two players can race locally.
+
+This build needs a current Firefox, Python 3.9+ and hardware graphics.
+Play opens a dedicated Firefox window with WebGPU enabled for this game.
+Your normal browser settings are unchanged. Local saves and the game
+profile live under $XDG_DATA_HOME/PARKBOUND/WebGPU or, by default,
+~/.local/share/PARKBOUND/WebGPU. Quit that window before launching again.
+
+If needed, run python3 visit.py in this folder. For a different browser,
+start python3 play_local.py --port 8216 and open http://127.0.0.1:8216/
+in a browser with hardware WebGPU support. Leave the terminal open.
+WebGL 2 compatibility mode offers the original trail areas and races.
+The wider park map and additional starts need WebGPU.
+
+The real park boundaries, elevation grids, roads and trails inform a
+handcrafted interpretation. Driving off trails, the race courses, park
+stations and Lost & Found stories belong to the game. For actual visits,
+follow park rules. The game map is unsuitable for navigation.
+
+Attribution and software notices can be found in the game under Settings
+and in game/sources.txt, game/Godot-Notices.txt and game/Lato-licence.txt.

@@ -165,7 +165,7 @@ function sheet(which){
  if(which==='controls')txt=controls();
  $('studio').hidden=which!=='drivers';
  if(which==='settings'){
-  txt=row('Graphics',select('Graphics',{auto:'Full detail',high:'High resolution',lite:'Performance'},quality),'Full detail renders at 720p to 1080p to fit your display. High resolution uses 1080p to 1440p. Performance uses 540p with fewer effects.')+
+  txt=row('3D renderer','<span id="graphicsMode">'+Departures.graphics()+'</span>')+row('Graphics',select('Graphics',{auto:'Full detail',high:'High resolution',lite:'Performance'},quality),'Full detail renders at 720p to 1080p to fit your display. High resolution uses 1080p to 1440p. Performance uses 540p with fewer effects.')+
   row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Time of day',select('Time',['Day','Night'],+night))+row('Weather',select('Weather',['Fair','Local weather','Rain','Snow'],weather))+
   row('Rivals',select('Rivals',['Friendly','Rally','Expert'],difficulty))+
@@ -381,12 +381,13 @@ window.parkReady=async()=>{
 async function start(kind){
  if(playing||launching)return;
  launching=true;mode=kind;
+ if(Departures.waiting()&&['guided','drive'].includes(kind))await Departures.discover();
  const alternate=(kind==='drive'||kind==='guided')&&!!Departures.away();
  const duoOptions=Duo.options();
  $('play').classList.toggle('pairedRace',Duo.live);
  const lite=quality==='lite';
  $('load').style.setProperty('--park-image',$('panorama').style.backgroundImage);
- $('route').textContent=parks[tag][0]+'   /   '+({race:(Duo.live?'2P · ':'')+formats[rules],drive:'Explore',guided:'Guided visit',studio:'Model Studio'})[kind];
+ $('route').textContent=parks[tag][0]+'   /   '+({race:(Duo.live?'2P · ':'')+formats[rules],drive:'Explore',guided:alternate?'Guided drive':'Guided visit',studio:'Model Studio'})[kind];
  $('load').hidden=false;$('cancel').focus();$('play').hidden=false;$('play').classList.add('booting');$('play').classList.toggle('racing',kind==='race');$('play').classList.toggle('studio',kind==='studio');
  fitCanvas();
  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))return window.parkFail('Enable hardware acceleration and WebGL 2 in your browser to play.');
