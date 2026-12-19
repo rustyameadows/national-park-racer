@@ -1,5 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {shadeInset} from './inset.js';
+import {junction} from './pass.js';
 import {apron} from './garden.js';
 import {lighting} from './insolation.js';
 import {heights,read,lookout,arrival,atView,finish} from './keys.js';
@@ -67,7 +69,7 @@ export class Field extends District {
    }
   }
   if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a)}
-  if(this.meta.code==='YOSE')turnout(x,z,a);
+  if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a)}
   this.road=a;this.bed=fall;
  }
  // Secondary map for long views from ridges and straight roads. Only
@@ -227,7 +229,7 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden');this.mountains=this.pages.get('skyline');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga');this.mountains=this.pages.get('skyline');
   this.trace(x,z);
   this.shore=this.banks?.draw(x,z);
   const N=radius*2;
@@ -326,7 +328,7 @@ export class Field extends District {
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
   const mask=this.road;this.road=null;this.bed=null;
-  const patch={vb,blocks,alt,mask,x,z,type:fine,garden:this.precision?.name==='garden'};
+  const patch={vb,blocks,alt,mask,x,z,type:fine,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.
@@ -359,7 +361,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
     field.pages.set(key,spec?heights(spec,bytes):unpack(bytes,257));
    }
    const start=performance.now(),patch=field.build(x,z);
-   const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer];
+   const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer,patch.inset.buffer];
    if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
    if(event.data.longRoad){
     const [u,v,n,final]=event.data.longRoad;

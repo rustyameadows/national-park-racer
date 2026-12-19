@@ -315,7 +315,9 @@ export class Region extends District{
    return .163*clamp((62-Math.hypot(x+1393,z-9805))/37,0,1);
   }else if(this.meta.code==='OLYM'){
    if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
-  }else if(this.meta.code==='YOSE'&&z>3000&&x< -7590){
+  }else if(this.valley&&z< -17580&&x>29800){
+   return .143*clamp((18-Math.hypot(x-29829,z+17602))/10,0,1);
+  }else if(this.valley&&z>3000&&x< -7590){
    return .107*clamp((49-Math.hypot(x+7655,z-3077))/24,0,1);
   }
   return 0;
@@ -377,6 +379,12 @@ export class Region extends District{
  }
  insetBytes(x,z,span){return drawInset(this,x,z,span)}
  nameAt(x,z){return place(this,x,z)}
+ edgeAhead(){
+  if(this.error||this.baking||this.working||this.pendingEdge(this.at.x,this.at.z))return true;
+  const {x,z,vx,vz,heading}=this.at;
+  const v=Math.hypot(vx,vz),dx=v>1?vx/v:Math.sin(heading),dz=v>1?vz/v:-Math.cos(heading);
+  return this.gap(x+dx*5,z+dz*5,33)<this.gap(x,z,33)+.35;
+ }
  notice(){
   if(this.error)return 'Catching up on terrain. The game will retry.';
   if(this.baking)return 'Loading Skull Rock';

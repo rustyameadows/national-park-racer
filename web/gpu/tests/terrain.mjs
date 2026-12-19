@@ -78,6 +78,7 @@ function patch(f,x,z){
  const near=f.lookout&&Math.abs(x+1412)<720&&Math.abs(z-9804)<720;
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
+ if(f.tioga&&Math.abs(x-29826)<720&&Math.abs(z+17556)<720)f.pages.set('tioga',f.tioga);
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
@@ -112,13 +113,13 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:3,OLYM:1,YOSE:2}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:3,OLYM:1,YOSE:3}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-(route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
+ assert(Math.abs(route.span-(route.stop.mode==='pass'?1385:route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -140,6 +141,12 @@ function testDrive(f,route){
   const x=path[i*3],z=path[i*3+1];
   assert(pace[i]>=1.39&&pace[i]<11);
   assert(i===0||path[i*3+2]>path[i*3-1]);
+  if(route.stop.mode==='pass'&&path[i*3+2]<42){
+   assert(f.gap(x,z)>3,route.title+' crosses a park boundary');
+   assert(Math.hypot(x-29830.05,z+17596.6)>2.8,'inside station');
+   assert(f.nearest(x,z,5,5)?.distance<3.236,'off the entrance lane');
+   continue;
+  }
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
   if(route.stop.mode==='garden'){
    assert(path[i*3+2]<11||f.nearest(x,z,3,1)?.distance<1.23,'leaving garden trail '+i);
@@ -160,6 +167,10 @@ for(const code of ['JOTR','OLYM','YOSE']){
   assert(f.inside(x,z),name);
   const cx=snap(x),cz=snap(z);
   const p=patch(f,cx,cz);
+  assert.equal(p.inset.byteLength,257*257*4,name+' missing map terrain');
+  for(let i=0;i<p.inset.length;i+=4){
+   assert(p.inset[i]+p.inset[i+1]+p.inset[i+2]>0&&p.inset[i+3]===255,name+' invalid terrain tint');
+  }
   if(name==='Keys View'){
    assert(Math.abs(contact(p,x,z)+f.datum-1581.48)<.09);
    assert(f.mountains&&f.precision);

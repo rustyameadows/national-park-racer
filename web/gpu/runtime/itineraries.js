@@ -35,7 +35,7 @@ const stops={
   ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
   ['Big Oak Flat Road',-17818.6,-1131.6,2.17,'From the west'],
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],
-  ['Tioga Pass',29819,-17507.1,.17,'High country'],
+  ['Tioga Pass',29827.02,-17604.37,-3.084,'East entrance · Tioga Road','pass'],
   ['Tunnel View',-7655,3077,1.403,'Wawona Road · Valley overlook'],
   ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona']
  ]

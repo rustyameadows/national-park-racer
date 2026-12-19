@@ -1,4 +1,4 @@
-"""Joshua Tree overlooks and trails. Public 3DEP heights in NAD83 zone 11N, metres.
+"""Detailed 3DEP survey insets, keyed to each park's local UTM coordinates.
 Usage: python3 prospect.py --capture /some/scratch/directory
 The landforms beyond the park are background terrain only.
 """
@@ -14,23 +14,28 @@ LAYERS=[
     ('skyline',-90112,-57344,128,1345,1281,1),
 ]
 
-def request(x,z,step,w,h):
+UTM={'JOTR':(26911,576500,3764100),'YOSE':(32611,271680,4180720),'OLYM':(32610,430240,5301520)}
+SURVEYS={'JOTR':LAYERS,'YOSE':[('tioga',29582.5,-17799.5,1,488,488,8)]}
+
+def request(x,z,step,w,h,code='JOTR'):
     from urllib.parse import urlencode
-    left,top=576500+x-step*.5,3764100-z+step*.5
+    zone,east,north=UTM[code]
+    left,top=east+x-step*.5,north-z+step*.5
     extent=','.join('%.1f'%v for v in [left,top-h*step,left+w*step,top])
     base='https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'
-    return base+urlencode(dict(bbox=extent,bboxSR=26911,imageSR=26911,size=f'{w},{h}',
+    return base+urlencode(dict(bbox=extent,bboxSR=zone,imageSR=zone,size=f'{w},{h}',
                             format='tiff',pixelType='F32',renderingRule='{"rasterFunction":"None"}',
                             interpolation='RSP_BilinearInterpolation',f='image'))
 
-def capture(scratch):
+def capture(scratch,code='JOTR'):
+    _,east,north=UTM[code]
     from relief import Tiff
     from urllib.request import urlopen,Request
     scratch.mkdir(parents=True,exist_ok=True)
     (HERE/'keys').mkdir(exist_ok=True)
-    for name,x,z,step,w,h,precision in LAYERS:
+    for name,x,z,step,w,h,precision in SURVEYS[code]:
         source=scratch/(name+'.tif')
-        url=request(x,z,step,w,h)
+        url=request(x,z,step,w,h,code)
         if not source.exists():
             print(url,flush=True)
             with urlopen(Request(url,headers={'User-Agent':'Parkbound geographic reference'}),timeout=90) as r:
@@ -40,10 +45,11 @@ def capture(scratch):
         t=Tiff(str(source))
         print(name,t.gt,t.w,t.h)
         assert (t.w,t.h)==(w,h)
-        assert abs(t.gt[0]+t.gt[1]*.5-576500-x)<.05 and abs(t.gt[3]+t.gt[5]*.5-3764100+z)<.05
+        assert abs(t.gt[0]+t.gt[1]*.5-east-x)<.05 and abs(t.gt[3]+t.gt[5]*.5-north+z)<.05
         dem=t.read(0,0,w,h)
         print(name,np.nanmin(dem),np.nanmax(dem),np.isnan(dem).sum())
         assert np.isfinite(dem).all()
+        assert np.max(np.abs(dem))*precision<32767
         q=np.rint(dem*precision).astype('<i2')
         q[:,1:]-=q[:,:-1]
         data=gzip.compress(q.tobytes(),compresslevel=9,mtime=0)
@@ -76,9 +82,9 @@ def farmland(path):
     print('WorldCover',np.count_nonzero(data[:,:,0]),np.count_nonzero(data[:,:,1]))
     (HERE/'keys'/'valley.gz').write_bytes(gzip.compress(data.tobytes(),compresslevel=9,mtime=0))
 
-def layers(store):
+def layers(store,code='JOTR'):
     tables=[]
-    for name,x,z,step,w,h,precision in LAYERS:
+    for name,x,z,step,w,h,precision in SURVEYS[code]:
         buf=gzip.decompress((HERE/'keys'/(name+'.gz')).read_bytes())
         q=np.frombuffer(buf,'<i2')
         assert len(q)==h*w
@@ -93,8 +99,9 @@ def layers(store):
 if __name__=='__main__':
     import sys
     assert sys.argv[1]=='--capture'
-    capture(Path(sys.argv[2]))
-    farmland(Path(sys.argv[2]).parent/'classes')
+    key=sys.argv[3] if len(sys.argv)>3 else 'JOTR'
+    capture(Path(sys.argv[2]),key)
+    if key=='JOTR':farmland(Path(sys.argv[2]).parent/'classes')
 
 def parapet(index):
     """An ochre split-block wall with staggered courses and a cast cap."""

@@ -1,35 +1,39 @@
-import {clamp,contact,maskIndex} from './land.js';
+import {spans} from './garden.js';
+import {clamp,maskIndex} from './land.js';
 import {OX,OZ} from './formation.js';
 const sea=[94,175,182],rock=[222,178,127];
-const land={10:[123,174,139],20:[179,191,139],30:[192,201,145],40:[207,198,143],50:[215,199,164],60:[221,202,168],70:[236,241,230],80:sea,90:[136,187,161],95:[114,162,151],100:[180,195,159]};
-
 // Paint a small north-up piece of the same relief the wheels are on.
 // The game scrolls this by a few pixels before the next repaint.
 export function drawInset(region,x,z,span){
  const n=188,step=span/148,extent=step*n*.5;
  const ctx=region.inset||=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});
- const frame=ctx.createImageData(n,n);
- const h=new Float32Array(n*n),base=region.base,patch=region.patch,arid=region.meta.code==='JOTR';
- const data=frame.data;
+ const patch=region.patch;
+ const ground=region.paper||=new OffscreenCanvas(257,257);
+ if(region.lastPaper!==patch.inset){
+  ground.getContext('2d').putImageData(new ImageData(patch.inset,257,257),0,0);
+  region.lastPaper=patch.inset;
+ }
+ const u=128.5+(x-patch.x-extent-step*.5)/4,v=128.5+(z-patch.z-extent-step*.5)/4;
+ ctx.fillStyle='#eddcb1';ctx.fillRect(0,0,n,n);
+ ctx.drawImage(ground,u,v,extent/2,extent/2,0,0,n,n);
+ const frame=ctx.getImageData(0,0,n,n),data=frame.data;
+ const h=new Float32Array(n*n);
  for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k++){
   const px=x+(i-94)*step,pz=z+(j-94)*step;
-  const inSite=region.onRock(px,pz);
-  let tint=land[60],height=0;
-  if(inSite){
-   const top=region.obstacle(px,pz);
-   const y=region.formation.altitude(px,pz);
-   height=Math.max(y,top);if(top>y+.34)tint=rock;
-  }else{
+  if(region.onRock(px,pz)){
+   const top=region.obstacle(px,pz),y=region.formation.altitude(px,pz);
+   const height=Math.max(y,top);
+   const tint=top>y+.34?rock:[235,202,155];
+   const relief=((i&&h[k-1]?height-h[k-1]:0)+(j&&h[k-n]?height-h[k-n]:0))/step;
+   h[k]=height;
+   const shadow=clamp(.995+relief*.285,.51,1.28);
+   for(let c=0;c<3;c++)data[k*4+c]=shadow*tint[c];
+  }else if(Math.abs(px-patch.x)<127&&Math.abs(pz-patch.z)<127){
    const index=maskIndex(patch,px,pz);
-   height=Math.abs(patch.x-px)<128&&Math.abs(patch.z-pz)<128?contact(patch,px,pz):region.baseY(px,pz)-region.datum;
-   const cell=Math.round((px-region.x0)/128)+Math.round((pz-region.z0)/128)*base.width;
-   if(index>=0&&patch.mask[index+2]>95)tint=sea;
-   else if(!arid)tint=land[base.c[cell]]||land[60];
+   if(patch.mask[index+2]>95){
+    data[k*4]=sea[0];data[k*4+1]=sea[1];data[k*4+2]=sea[2];
+   }
   }
-  h[k]=height;
-  const relief=((i?height-h[k-1]:0)+(j?height-h[k-n]:0))/step;
-  const shadow=clamp(.995+relief*.285,.51,1.28);
-  data[k*4]=shadow*tint[0];data[k*4+1]=shadow*tint[1];data[k*4+2]=shadow*tint[2];data[k*4+3]=255;
  }
  ctx.putImageData(frame,0,0);
  const a=(u)=>94+u/step;
@@ -44,6 +48,20 @@ export function drawInset(region,x,z,span){
   if(!kind)paint('#a13f27',2.5,[4,4]);
   else if(kind===1){paint('#917149',3);paint('#fff6d6',2)}
   else{paint('#72684f',clamp(7/step,3,9));paint('#fff6d6',clamp(4/step,1,6))}
+ }
+ if(patch.garden){
+  ctx.beginPath();
+  for(const p of spans){
+   ctx.moveTo(a(p.left-x),a(p.top-z));
+   ctx.lineTo(a(p.left+p.dx-x),a(p.top+p.dz-z));
+  }
+  paint('#694129',Math.max(2,3/step));
+  paint('#f1bb6f',Math.max(1,1.8/step));
+ }
+ if(region.valley&&Math.abs(x-29825)<extent+30&&Math.abs(z+17597)<extent+30){
+  ctx.fillStyle='#6c4a37';
+  ctx.fillRect(a(29812-x),a(-17602-z),8.5/step,9.5/step);
+  ctx.fillRect(a(29829-x),a(-17599-z),Math.max(1.2,2/step),5/step);
  }
  if(region.showRock){
   const lines=(paths,color,width)=>{
@@ -65,6 +83,7 @@ export function drawInset(region,x,z,span){
  return new Uint8Array(ctx.getImageData(0,0,n,n).data.buffer);
 }
 export function place(region,x,z){
+ if(region.valley&&Math.hypot(x-29826,z+17556)<171)return 'Tioga Pass';
  if(region.onRock(x,z)){
   if(Math.hypot(x-OX-44,z-OZ+11)<82)return 'Skull Rock';
   if(x<OX-615&&z>OZ+470)return 'Jumbo Rocks';

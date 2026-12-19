@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {atPass,stationClear} from './pass.js';
 import {boardwalk,boards} from './garden.js';
 import {cleared,passage} from './wawona.js';
 import {berm,tidalRocks} from './headlands.js';
@@ -132,6 +133,7 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(code==='YOSE'&&stationClear(x,z,r))return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
   if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
@@ -492,6 +494,7 @@ export function plant(field,patch){
   }
  }
  if(code==='YOSE'){
+  atPass(cx,cz,put,colliders,stain,base);
   passage(cx,cz,put,colliders,stain,base);
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }

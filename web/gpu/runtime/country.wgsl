@@ -662,6 +662,63 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let a=i.ink.a;let normal=outward(i,v,.231);
  let q=(p+u.art.xyz)/u.weather.w;
  if(k==43u){return vec4f(underground(i,q,v,normal),1.);}
+ if(k==47u){
+  // Bleached granite masonry, straight grain on the booth and a reflection
+  // in each pane. Quarter-turn the grain at sill and lintel height.
+  let axis=select(i.local.x,i.local.z,abs(normal.x)>.661);
+  let along=select(i.local.y,axis,i.local.y>2.32||abs(normal.y)>.6);
+  let across=select(axis,i.local.y,i.local.y>2.32||abs(normal.y)>.6);
+  let bands=textureSample(mineral,repeatSampler,vec2f(along*.391,across*4.926));
+  let streaks=textureSample(mineral,repeatSampler,vec2f(along*.637,across*9.1)+.134*bands.r);
+  let fleck=triplanar(mineral,q*.764,normal);
+  let grit=triplanar(mineral,q*4.43,normal);
+  let rock=a>.52&&a<.68;
+  let timber=a<.18;
+  let pane=a>.34&&a<.48;
+  let metal=a>.18&&a<.34;
+  let grain=.496*bands.g+.357*streaks.g+.147*streaks.r;
+  let tooth=.536*fleck.g+.464*grit.r;
+  let rough=select(select(.676,.331,metal),.824,rock);
+  let albedo=select(select(1.,.28+1.557*grain,timber),.147+1.872*tooth,rock);
+  let dye=pigment(i.ink.rgb)*albedo;
+  let atm=1.-u.track.y;
+  let n=relief(p,normal,select(select(0.,grain*.006,timber),tooth*.029,rock),.93*close);
+  let vis=seeSun(p,normal);
+  let ao=mix(.473,1.,smoothstep(.0,1.21,i.local.y));
+  let sky=vec3f(.485,.579,.707)*ao*(1.-.88*u.site.w);
+  let sun=vec3f(1.637,1.338,.86)*sat(dot(n,u.sun.xyz))*vis*atm;
+  var lit=dye*(sky+sun)*wheelShadows(p).x+spec(n,v,u.sun.xyz,rough,vec3f(.036))*vis*.47;
+  if(pane){
+   // A recess behind each pane. The desk and frame have different
+   // parallax from the reflected ridge and pine silhouettes outdoors.
+   let tilt=normalize(n+vec3f(.003,grain*.036-.016,.001));
+   let r=reflect(-v,tilt);
+   let visSide=sat(dot(n,v));
+   let see=i.local-v*.645/max(.26,visSide);
+   let crossbar=abs(see.y-1.145);
+   let alongWall=select(see.x,see.z,abs(n.x)>.65);
+   let mullion=abs(fract(.934*alongWall+.48)-.5);
+   let entry=vec3f(.081,.041,.014)*(.74+grain);
+   let shade=smoothstep(.04,.06,mullion)*smoothstep(.032,.042,crossbar);
+   let gold=smoothstep(.444,1.5,see.y)*(1.-smoothstep(1.75,2.23,see.y));
+   let room=entry+shade*(vec3f(.217,.138,.078)*gold+vec3f(.035,.071,.062));
+   let h=atan2(r.x,r.z)*8.3+.026*axis;
+   let w=abs(fract(h)-.5);
+   let profile=.46+.334*sin(floor(h)*9.24)-w*1.625+.068*sin(r.y*64.);
+   let trees=1.-smoothstep(-.057,.026,r.y-profile);
+   let hillside=max(.0,.124+.063*sin(2.38*h)+.027*cos(.84*h));
+   let ridge=smoothstep(hillside-.019,hillside+.012,r.y);
+   let forest=mix(vec3f(.169,.149,.098),vec3f(.051,.084,.059),smoothstep(-.133,.12,r.y));
+   let sky=mix(vec3f(.526,.421,.295),vec3f(.868,1.,1.238),ridge);
+   let reflected=mix(sky,forest,trees)*(1.-.76*u.site.w);
+   let sheen=.137+.61*pow(1.-visSide,3.2);
+   lit=mix(room*(.967+u.site.w*1.426),reflected,sheen)+reflected*(.16+.158*tooth);
+   lit+=vec3f(.973,.716,.396)*smoothstep(.965,1.,dot(r,u.sun.xyz))*atm*(1.-trees);
+  }
+  if(a>.72&&a<.82){lit+=vec3f(.51,.351,.21);}
+  if(a>.84&&a<.93){lit=vec3f(3.16,1.879,.77);}
+  return vec4f(openAir(p,v,lit),1.);
+ }
  if(k==46u){
   // Growth rings and hairline checks run along each cross plank. Edge
   // rails carry the opposite grain and a darker iron oxide colour.

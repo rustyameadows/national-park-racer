@@ -15,7 +15,7 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
-import teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
+import entrance,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 
@@ -240,7 +240,9 @@ class Library:
         # The distant silhouettes always travel with their park. Fine cliff
         # geometry has separate pages and streams only on approach.
         focus=None
-        if key=='YOSE':wawona.build(self)
+        if key=='YOSE':
+            wawona.build(self)
+            entrance.build(self)
         if desert:prospect.architecture(self)
         if key=='OLYM':
             full=Library()
@@ -255,6 +257,7 @@ class Library:
         print(key,len(self.mesh),'species and shapes',self.index,'vertices',self.offset//3,'triangles',round(bytes_on_disk(files)*1.e-6,2),'MB')
         kit=dict(version=1,code=key,meshes=self.mesh,files=files,focus=focus)
         if desert:kit['heights']=prospect.layers(store)
+        if key=='YOSE':kit['heights']=prospect.layers(store,key)
         save(key+'-kit',kit)
 if __name__=='__main__':
     for k in sys.argv[1:] or ['JOTR','OLYM','YOSE']:Library().build(k)

@@ -1,5 +1,6 @@
 // Coordinates throughout the map are metres east and south of the trail datum.
 // Only the last step into a GPU vertex multiplies by the game's display scale.
+import {tioga} from './pass.js';
 import {boards} from './garden.js';
 import {realign} from './keys.js';
 import {strand} from './headlands.js';
@@ -43,6 +44,7 @@ export class District {
   this.x0=meta.bounds[0];this.z0=meta.bounds[1];
   this.roads=lines(paths);
   if(meta.code==='JOTR')realign(meta,this.roads);
+  if(meta.code==='YOSE')tioga(meta,this.roads);
   this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
   for(const line of this.roads){

@@ -5,6 +5,7 @@ import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp} from './land.js';
 const drives={
+ pass:{name:'Tioga Road',title:'South from Tioga Pass',length:1385,heading:-3.084},
  garden:{title:'Cholla Cactus Garden'},
  keys:{name:'Keys View',title:'Climb to Keys View',heading:-2.919},
  bend:{name:'Park Boulevard',title:'West to Skull Rock',length:4390,heading:-2.27},
@@ -19,7 +20,7 @@ function line(park,stop,trip){
  // Start within two metres of the named alignment and use the authored
  // bearing to resolve which direction to take. Cross only short splits of
  // this particular line (junctions and survey segmentation).
- const near=park.nearest(stop.x,stop.z,2,5);
+ const near=park.nearest(stop.x,stop.z,stop.mode==='pass'?4:2,5);
  if(!near||park.meta.names[near.way.name]!==trip.name)throw Error('Missing road at '+stop.name);
  const out=[{x:near.x,z:near.z}];
  const {x,z,dx,dz}=near.way;
@@ -85,7 +86,8 @@ export function excursion(park,stop){
  const course=loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
-  const side=loop?0:crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
+  // Clear the entrance booth in the inbound lane before merging.
+  const side=stop.mode==='pass'?1.43+1.72*clamp((-17565-p.z)/19,0,1):loop?0:crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
   return {x:p.x+side*Math.cos(h),z:p.z+side*Math.sin(h)};
  });
  const {end,spacing,values}=regular(path,.42),m=values.length-1;
@@ -98,6 +100,7 @@ export function excursion(park,stop){
   const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
   if(crest&&p.x< -1320)speed[i]=Math.min(speed[i],p.z>9750?4.4:7.4);
   coords.set([p.x,p.z,i*spacing],i*3);
