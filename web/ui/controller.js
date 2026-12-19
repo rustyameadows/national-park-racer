@@ -51,6 +51,7 @@ const Controller=(()=>{
  function legends(){
   const use=pad&&source==='pad',key=i=>Legend.key(pad,i);
   document.documentElement.classList.toggle('using-pad',!!use);
+  fieldAtlas?.hints(use?key:null,source==='touch');
   for(const el of document.querySelectorAll('[data-prompt]')){
    el.innerHTML=use?key(+el.dataset.prompt):'';
    el.hidden=!use;
@@ -120,6 +121,10 @@ const Controller=(()=>{
   if(sheetEl.open&&activeSheet==='pause'&&down(2)&&$('snapshot'))return 'photo';
   if(playing&&sheetEl.open&&activeSheet==='pause'&&down(9))return 'resume';
   if(down(1)||down(8))return 'back';
+  if(sheetEl.open&&activeSheet==='atlas'){
+   if(down(9))return 'local';
+   if(down(11))return 'fit';
+  }
   if(down(0)||down(9))return 'ok';
   if(down(2))return 'options';
   if(down(3))return 'driver';
@@ -146,6 +151,8 @@ const Controller=(()=>{
     last='';armed=false;unlock=null;return;
    }
   }
+  const atlas=sheetEl.open&&activeSheet==='atlas'?fieldAtlas:null;
+  if(atlas&&pad&&!pad.blocked&&source==='pad'&&armed)atlas.aim(pad.axes[2],pad.axes[3],t);
   const k=read(pad);
   if(!k){
    last='';armed=true;
@@ -164,6 +171,12 @@ const Controller=(()=>{
     if(playing)unlock=$('dismiss');else sheetEl.close();
    }
    return;
+  }
+  if(atlas){
+   // A synchronous dialog.close() precedes its close event by a frame.
+   // Guard held shortcuts before the engine next polls the same button.
+   if(k==='local'||k==='ok'||k==='driver'||k==='options')Pads.block(pad);
+   atlas.command(k);return;
   }
   if(!sheetEl.open&&['driver','options'].includes(k)){
    $(k).click();focus(home());return;

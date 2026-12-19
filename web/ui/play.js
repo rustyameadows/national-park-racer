@@ -127,7 +127,11 @@ function controls(){
    ['Postcard','Pause, then '+k(2),'O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
   html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap for a burst or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
-   section('Guided visit &amp; map',[
+   ((!playing||window.parkScene?.roam)?section('WebGPU park map',[
+    ['Choose a stop',k(16),'↑ / ↓'],['Choose a guided drive',k(14,15),'← / →'],['Pick open ground',k(17),'Click'],
+    ['Go here',k(0),'Enter'],['Guided drive',k(3),'G'],['Drop a pin',k(2),'P'],
+    ['Zoom',k(4,5),'− / +'],['Fit park',k(11),'Home'],['Trail guide',k(9),'T']
+   ]):'')+section('Guided visit &amp; trail guide',[
     ['Take over',k(0),'Enter'],['Choose a lookout',k(4,5),'Q / E'],['Visit or pin',k(0),'Enter / click'],
     ['Travel to cursor',k(7),'Right-click'],['Lost &amp; Found',k(15),'L'],['Return to loop',k(14),'T']
    ])+section('Lost &amp; Found',[
@@ -201,7 +205,10 @@ function sheet(which){
  bind('toPause',()=>sheet('pause'));
  bind('allPlaces',()=>sheet('atlas'));
  bind('trailGuide',()=>{$('sheet').close();window.parkControl('trail_map')});
- if(which==='atlas')fieldAtlas=window.parkScene.roam.showMap($('sheet'),box);
+ if(which==='atlas'){
+  fieldAtlas=window.parkScene.roam.showMap($('sheet'),box);
+  fieldAtlas.hints(Controller.source==='pad'?i=>Legend.key(Controller.pad,i):null,Controller.source==='touch');
+ }
  if(which==='duo')Duo.bind();
  Guide.bind(which);
  Controller.unarm();
@@ -223,7 +230,10 @@ function sheet(which){
 }
 $('connectPad').onclick=()=>Guide.start();
 $('dismiss').onclick=()=>{if(!Duo.repair)$('sheet').close()};
-$('sheet').addEventListener('close',()=>{if(playing&&!unfocused){window.parkControl?.('pause',false);$('canvas').focus()}});
+$('sheet').addEventListener('close',()=>{
+ if(fieldAtlas){fieldAtlas.dispose();fieldAtlas=null}
+ if(playing&&!unfocused){window.parkControl?.('pause',false);$('canvas').focus()}
+});
 $('sheet').addEventListener('click',e=>{if(!Duo.repair&&e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close()}});
 $('help').onclick=()=>sheet('controls');$('options').onclick=()=>sheet('settings');$('volume').onclick=toggleMute;$('driver').onclick=()=>sheet('drivers');$('pause').onclick=()=>sheet('pause');
 $('cancel').onclick=exit;

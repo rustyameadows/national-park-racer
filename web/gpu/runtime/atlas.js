@@ -40,13 +40,20 @@ export class Atlas{
   this.buttons=this.points.map(p=>{
    const el=document.createElement('button');
    el.innerHTML='<span class="atN">'+fmt(p.i)+'</span><span class="atLoc">'+p.name+'</span><small>'+prettyDistance(stopDistance(p,this.self))+'</small>';
+   if(this.hasDrive(p)){
+    const flag=document.createElement('span');
+    flag.className='atGuided';
+    flag.title='Guided drive available';
+    flag.innerHTML='<span>Guided drive available</span>'+glyph('M6 4v16l13-8z');
+    el.querySelector('.atLoc').appendChild(flag);
+   }
    el.onclick=()=>this.select(p);
    get('.atRows').append(el);
    return el;
   });
   const closest=closestStop(this.self,this.points);
-  const suggested=this.points[1];
-  this.select(closest.i===0&&r.meta.code==='JOTR'?suggested:closest);
+  const suggested=this.points.find(p=>this.hasDrive(p));
+  this.select(closest.i===0&&suggested?suggested:closest);
   this.tool('local').onclick=()=>{
    if(this.wait)return;
    this.dialog.close();
@@ -69,9 +76,69 @@ export class Atlas{
   this.buttons[this.chosen.i].focus({preventScroll:true});
   this.buttons[this.chosen.i].scrollIntoView({block:'nearest'});
  }
+ hasDrive(p){
+  return p?.mode==='skull'||this.r.drives.has(p?.i);
+ }
+ hints(key,touch){
+  this.keys=key;this.touch=touch;
+  this.help();
+ }
+ help(){
+  const hint=this.root.querySelector('.atFoot span');
+  const key=this.keys;
+  if(key){
+   const control=(i,word)=>'<span>'+key(i)+' '+word+'</span>';
+   hint.innerHTML=control(16,'Stop')+control(17,'Pick a spot')+control(4,'')+control(5,'Zoom')+
+    control(2,'Pin')+control(3,this.hasDrive(this.chosen)?'Guided drive':'Find a drive')+control(0,'Go')+control(9,'Trail guide');
+  }else{
+   hint.textContent=this.touch?'Tap a place or open ground. Pinch to zoom.':
+    '↑ ↓ Choose a stop     Enter Go     G '+(this.hasDrive(this.chosen)?'Guided drive':'Find a drive')+'     P Pin     + − Zoom';
+  }
+ }
+ step(by,tour=false){
+  if(this.wait)return;
+  const list=this.points;
+  let i=this.chosen?.i??(by>0?-1:0);
+  for(let n=0;n<list.length;n++){
+   i=(i+by+list.length)%list.length;
+   if(!tour||this.hasDrive(list[i]))break;
+  }
+  const b=this.buttons[i];
+  this.select(list[i]);b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
+ }
+ command(action){
+  if(this.wait)return;
+  if(this.cursor)this.pick();
+  if(action==='driver'&&!this.hasDrive(this.chosen)){this.step(1,true);return}
+  if(action==='up'||action==='down'){this.step(action==='up'?-1:1);return}
+  if(action==='left'||action==='right'){this.step(action==='left'?-1:1,true);return}
+  const tool={driver:'tour',ok:'start',options:'pin',prev:'out',next:'in',local:'local',fit:'fit'}[action];
+  const button=tool&&this.tool(tool);
+  if(button&&!button.hidden&&!button.disabled)button.click();
+ }
+ aim(x,y,t){
+  const dt=Math.min(45,t-(this.tick||t));this.tick=t;
+  if(this.wait||!this.w||!this.h||!this.scale)return;
+  const v=Math.hypot(x,y);
+  if(v<.24){if(this.cursor)this.pick();return}
+  // Move a cursor with the right stick. Near an edge, pan the map under
+  // the cursor. The dead zone and sensitivity do not affect driving.
+  const speed=Math.pow(clamp((v-.24)/.76,0,1),1.6)*dt*.47/v;
+  const c=this.cursor||[this.w/2,this.h/2];
+  const u=c[0]+x*speed,w=c[1]+y*speed;
+  this.cursor=[clamp(u,25,this.w-25),clamp(w,25,this.h-25)];
+  this.cx+=(u-this.cursor[0])/this.scale;
+  this.cz+=(w-this.cursor[1])/this.scale;
+  this.redraw();
+ }
+ pick(){
+  const pos=this.cursor;this.cursor=null;
+  if(pos)this.choose(...pos);
+  this.redraw();
+ }
  select(p){
   if(this.wait)return;
-  this.chosen=p;
+  this.chosen=p;this.cursor=null;this.help();
   this.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.i)));
   if(p.i!=null&&this.zoom>1){this.cx=p.x;this.cz=p.z}
   const trip=this.r.drives.get(p.i);
@@ -142,6 +209,7 @@ export class Atlas{
   on(c,'wheel',e=>{e.preventDefault();this.scaleAt(Math.exp(-clamp(e.deltaY,-320,320)*.004),e.offsetX,e.offsetY)});
   on(c,'pointerdown',e=>{
    if(e.button!==0||this.wait)return;
+   this.cursor=null;
    c.setPointerCapture(e.pointerId);
    this.contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
    this.shift=this.contacts.size>1?100:0;
@@ -165,7 +233,13 @@ export class Atlas{
   });
   on(c,'lostpointercapture',e=>this.contacts.delete(e.pointerId));
   on(this.dialog,'keydown',e=>{
-   if(e.key==='m'||e.key==='M'){e.preventDefault();this.dialog.close()}
+   if(e.metaKey||e.ctrlKey||e.altKey)return;
+   const key=e.key.toLowerCase();
+   if(key==='m'){e.preventDefault();this.dialog.close();return}
+   const step={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'}[key];
+   const action=step||({g:'driver',p:'options',t:'local',home:'fit'})[key]||
+    (key==='enter'&&e.target.closest('.atRows')?'ok':null);
+   if(action){e.preventDefault();if(step||!e.repeat)this.command(action);return}
    if(e.key==='+'||e.key==='='){e.preventDefault();this.scaleAt(1.7)}
    if(e.key==='-'){e.preventDefault();this.scaleAt(.6)}
   });
@@ -239,6 +313,13 @@ export class Atlas{
   for(const p of this.points)if(p!==this.chosen)dot(p,false);
   if(this.chosen)dot(this.chosen,true);
   heading(ctx,px(this.self.x),pz(this.self.z),this.self.heading);
+  if(this.cursor){
+   const [u,v]=this.cursor;
+   ctx.save();ctx.translate(u,v);ctx.beginPath();ctx.arc(0,0,9,0,pi*2);
+   for(let i=0;i<4;i++){ctx.moveTo(0,6);ctx.lineTo(0,15);ctx.rotate(pi*.5)}
+   ctx.strokeStyle='#072625';ctx.lineWidth=5;ctx.stroke();
+   ctx.strokeStyle='#fff9dc';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
+  }
   scaleBar(ctx,w,h,s);
   ctx.fillStyle='#123d37';ctx.font='14px Camp, sans-serif';ctx.textAlign='center';ctx.fillText('N',23,22);
   ctx.beginPath();ctx.moveTo(23,26);ctx.lineTo(30,45);ctx.lineTo(23,41);ctx.lineTo(16,45);ctx.closePath();ctx.fill();
