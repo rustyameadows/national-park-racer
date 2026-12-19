@@ -7,6 +7,7 @@ var meshes:={}
 var materials:={}
 var shaders:={}
 var records:=[]
+var grove:={}
 var actors:Array=[]
 var bound:=[]
 func _initialize():
@@ -58,6 +59,11 @@ func begin():
 			var v=g.visit
 			extra.bounds=[v.trail.ground.bounds.position.x,v.trail.ground.bounds.position.y,v.trail.ground.bounds.size.x,v.trail.ground.bounds.size.y]
 			extra.origin=v.trail.datum
+			# Export the original and both moving levels, even if this tree is
+			# kilometres from the spawning camera. The root transform is shared.
+			for cell in v.trail.ground.stand.sectors.values():
+				for clump in cell:
+					grove[clump.holder]=clump
 			omit.append_array([v.miniature,v.cover_plants,v.finds])
 			walk(v.finds.desk,"ranger_station",-1)
 			var display=MeshInstance3D.new()
@@ -76,6 +82,7 @@ func begin():
 		for node in g.world.get_children():
 			if node in omit or node in g.field:continue
 			if node is Node3D:walk(node,"",-1)
+	grove.clear()
 	var final={"shaders":shaders.values(),"materials":materials.values(),"meshes":meshes.values(),"records":records,"actors":actors,"keys":keys,"sun":[sun.x,sun.y,sun.z],"found":found,"extra":extra}
 	f.close()
 	var file=FileAccess.open(dir+"/raw.json",FileAccess.WRITE)
@@ -130,6 +137,9 @@ func walk(n,tag:String,car:int):
 		var m:Mesh=mm.mesh if mm else n.mesh if n is MeshInstance3D else null
 		if not m:return
 		var rec={"tag":tag,"path":str(n.get_path()),"mesh":meshcode(m),"mats":[],"m":basis(n.global_transform),"label":str(n.name),"v":n.is_visible_in_tree(),"min":n.visibility_range_begin,"max":n.visibility_range_end,"car":car,"actor":-1}
+		if grove.has(n):
+			var clump=grove[n]
+			rec.crown=[meshcode(clump.variants[0]),meshcode(clump.variants[1]),meshcode(clump.original)]
 		for i in m.get_surface_count():
 			var mat=n.material_override
 			if not mat:mat=m.surface_get_material(i) if mm else n.get_active_material(i)

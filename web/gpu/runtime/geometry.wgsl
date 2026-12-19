@@ -190,7 +190,23 @@ fn world(v:Vertex)->Out {
  else if(k<12u&&u.sy.w>.5){
   let address=exposure[key];let head=u32(u.sx.w);
   if(address!=0u){
-   let ix=address+v.uid-1u;
+   var ix=address+v.uid-1u;
+   // A moving grove swaps meshes at the same root. Each of the two
+   // alternate topologies refers back to this root's own baked light.
+   if((address&0xc0000000u)==0x40000000u){
+    let pair=head+(address&0x3fffffffu);
+    let table=head+exposure[pair+1u];
+    var mapped=v.uid-exposure[table];
+    for(var m=table+1u;m<table+7u;m+=3u){
+     let i=v.uid-exposure[m];
+     if(i<exposure[m+1u]){
+      let source=exposure[head+exposure[m+2u]+(i>>1u)];
+      mapped=(source>>((i&1u)*16u))&65535u;
+      break;
+     }
+    }
+    ix=exposure[pair]+mapped;
+   }
    let data=exposure[head+(ix>>2u)]>>((ix&3u)*8u);
    o.open=vec2f(f32(data&15u),f32((data>>4u)&15u))/15.;
   }

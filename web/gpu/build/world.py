@@ -12,6 +12,7 @@ import zlib
 import numpy as np
 
 from scene_data import Scene
+from crowns import Crowns
 from blocks import store, vertex, pin, save, bytes_on_disk
 
 # Separate immutable rest transforms from the live poses written every frame.
@@ -89,6 +90,7 @@ def build(code):
     draws=[];finder=[];instances=[np.zeros((DYNAMIC,16),'f')]
     addresses=[np.zeros(DYNAMIC,'<i4')]
     cache={}
+    crowns=Crowns()
     base=DYNAMIC
     proxy=s.name in ('JOTR','BRCA')
     for uid,r,t,ink,obj in s.iter():
@@ -139,6 +141,7 @@ def build(code):
         addresses.append(starts)
         marker='' if zone is None else str(zone[0])+'_'+str(zone[1])
         draws.append([k,*geom,*entry,marker])
+        crowns.record(r,uid,draws[-1],t,starts)
         base+=len(t)
         instances.append(np.concatenate((t.reshape(-1,12),ink),axis=1).astype('f'))
     assert cursor==len(receivers),(cursor,len(receivers))
@@ -148,6 +151,9 @@ def build(code):
     else:
         draws.append([12,*regular.add(*pin()),0,COINS,0,0,0,0,0,0,0,0,''])
     # Shared irradiance field, unique per-instance sky and contact visibility.
+    alternatives=crowns.pack(s,cache,light,bounds)
+    if alternatives:
+        md['crowns']=alternatives
     files=regular.files()
     files['objects']=store(np.concatenate(instances))
     files['light']=store(np.fromfile(site/'light.dat','u1').reshape(-1,4))

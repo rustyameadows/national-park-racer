@@ -1,5 +1,6 @@
 import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cross,origin,column} from './io.js';
 import {skylight} from './skylight.js';
+import {Grove} from './crowns.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
 
@@ -121,6 +122,7 @@ export async function createView(d,canvas,options,assets,side){
   this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8),region?(images[9]===region.texture?region.ribbon:region.texture):images[9],region?.heights||images[0]],0,commonLayout);
   this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
   if(region){const paints=inks.slice();paints[9]=region.texture;this.plantInks=paints;this.parkMap=map.models;this.regionBase=this.binder(map.models,empty,paints)}
+  this.grove=world.crowns?new Grove(world,fast,quality):null;
   this.scenes=Array.from({length:4},()=>[]);
   for(const dr of world.draws)this.scenes[planIndex(dr[0])].push(dr);
   this.frames=Array(146);
@@ -383,6 +385,8 @@ export async function createView(d,canvas,options,assets,side){
  list(pass,mode){
   let calls=0,triangles=0;
   const eyePos=this.cam[3],light=mode===1,far=mode===2;
+  const stand=this.grove;
+  const crowns=stand&&mode===0?(this.stamp.crowns=[0,0,0]):null;
   const [probe,r]=this.nearBox;
   const sx=this.sx,sy=this.sy;
   const original=()=>{if(!map.vb)return;pass.setVertexBuffer(0,map.vb);pass.setIndexBuffer(map.ib,'uint32')};
@@ -409,7 +413,15 @@ export async function createView(d,canvas,options,assets,side){
      if(px*this.sun[0]+py*this.sun[1]+pz*this.sun[2]<-55-ex-ey-ez)return;
     }
    }
-   pass.drawIndexed(a[1],a[5],a[2],a[3],a[4]);calls++;triangles+=a[1]*a[5]/3;
+   if(stand&&a[15]!==undefined){
+    const tier=stand.tier(eyePos,a,far);
+    if(crowns)crowns[tier]+=a[5];
+    const mesh=stand.meshes[a[15]][tier];
+    pass.drawIndexed(mesh[0],a[5],mesh[1],mesh[2],a[4]);triangles+=mesh[0]*a[5]/3;
+   }else{
+    pass.drawIndexed(a[1],a[5],a[2],a[3],a[4]);triangles+=a[1]*a[5]/3;
+   }
+   calls++;
   };
   const outside=region?.active&&(!far||this.boundary);
   if(outside){
