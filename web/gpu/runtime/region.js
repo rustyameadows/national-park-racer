@@ -53,6 +53,8 @@ export class Region extends District{
   // Retain the CPU contact sheet, the pin, any parked return point and the
   // tunnel layer. Re-landing a kart through travel() would reset the player.
   for(const k of ['arrival','waypoints','drives','destination','at','tunnel','parked','active'])this[k]=old[k];
+  this.departed=old.departed;
+  if(!old.trailPending())await this.trailMesh?.load();
   const stone=old.showRock||old.parked?.rock;
   await Promise.all([stone&&this.rocks(),(old.patch||old.parked?.point)&&this.stands.start()]);
   if(old.patch){
@@ -61,10 +63,12 @@ export class Region extends District{
   }
   if(this.hasRock)this.changeSite(this.at.x,this.at.z);
  }
- margin(x,z){
-  const [x0,z0,w]=this.home;
+ trailPending(){return !!this.trailMesh&&!this.trailMesh.vb}
+ static clearance(bounds,x,z){
+  const [x0,z0,w]=bounds;
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);
  }
+ margin(x,z){return Region.clearance(this.home,x,z)}
  async rocks(){
   if(!this.hasRock)return;
   if(this.formation?.ready)return this.formation;
@@ -283,9 +287,16 @@ export class Region extends District{
     }catch(e){console.warn('Guided drive unavailable.',e)}
    }
   }
-  if(this.traveling)return;
+  if(this.traveling||this.trailPending()&&!this.departed)return;
   if(this.valley&&!this.parked)this.tunnel=below(x,z,this.tunnel);
   const margin=this.margin(x,z);
+  // Three km of approach before the loop. Retry an interrupted request
+  // without holding the kart when local terrain is still available.
+  if(this.trailPending()&&margin> -3000&&!this.warming&&!(this.warmRetry>performance.now())){
+   this.warming=this.trailMesh.load().catch(()=>{
+    this.warmRetry=performance.now()+5200;
+   }).finally(()=>{this.warming=null});
+  }
   if(this.hasRock){
    if(areaGap(x,z)>-1360&&!this.formation?.ready&&!this.baking&&!(this.rockRetry>performance.now())){
     this.rocks().catch(error=>{this.rockRetry=performance.now()+5500;this.error=error.message;this.failed++});
@@ -428,6 +439,8 @@ export class Region extends District{
   this.traveling=true;this.working=false;this.placed=false;
   try{
    const m=this.margin(x,z);
+   if(m> -2150&&this.trailPending())await this.trailMesh.load();
+   if(signal?.aborted)return false;
    if(this.hasRock&&areaGap(x,z)>-863)await this.rocks();
    if(signal?.aborted)return false;
    const next=m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
@@ -437,6 +450,7 @@ export class Region extends District{
    window.parkControl('region',x,z,heading,!!tour);
    if(this.placed)this.destination=null;
    if(!this.placed){this.patch=old;this.tunnel=oldLayer;return false}
+   this.departed=true;
    if(next)this.use(next);
    this.active=m<86;
    this.changeSite(x,z);
@@ -476,7 +490,7 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

@@ -402,6 +402,38 @@ window.parkFail=message=>{
  if(ready||graphicsLost)return;
  $('message').textContent=message;$('amount').textContent='';$('progress').hidden=true;
 };
+// The keyboard trail shortcuts can return from a remote start instantly.
+// Hold simulation while the original loop is fetched for the first time.
+window.parkLoadTrail=async scene=>{
+ const valid=()=>!graphicsLost&&scene===window.parkScene&&!scene.stopped;
+ if(!valid())return;
+ playing=false;launching=true;release();
+ if(document.pointerLockElement===gameCanvas)document.exitPointerLock();
+ if($('sheet').open)$('sheet').close();
+ window.parkControl('pause',true);
+ $('desk').hidden=false;$('play').hidden=true;$('load').hidden=false;
+ $('progress').removeAttribute('value');$('progress').hidden=false;
+ $('message').textContent='Loading '+parks[tag][2]+'…';
+ $('amount').textContent='Preparing the trail';
+ $('cancel').focus();
+ while(valid()){
+  try{
+   await scene.roam.trailMesh.load();
+   if(!valid())return;
+   $('desk').hidden=true;$('play').hidden=false;
+   playing=true;launching=false;
+   fitCanvas();gameCanvas.focus({preventScroll:true});
+   unfocused=document.hidden||!document.hasFocus();
+   window.parkControl('focus',unfocused);
+   updateAudio();touchView(lastView||mode,true);
+   return;
+  }catch(error){
+   if(!valid())return;
+   $('amount').textContent='Waiting for scenery. Retrying…';
+   await new Promise(res=>setTimeout(res,2700));
+  }
+ }
+};
 let arriving=false;
 window.parkReady=async()=>{
  if(ready||arriving||graphicsLost)return;
@@ -438,7 +470,7 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided'&&!alternate,drive_explore:kind==='drive'||alternate,touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
+  await runPark({code:tag,departure:alternate?Departures.current().i:0,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided'&&!alternate,drive_explore:kind==='drive'||alternate,touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
    if(graphicsLost)return;
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+(alternate?Departures.current().name:parks[tag][2])+'…':'Packing the kart…';

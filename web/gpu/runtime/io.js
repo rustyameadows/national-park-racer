@@ -9,15 +9,19 @@ export async function gz(path) {
 // Reuse the same bounded, content-verified loader as the Godot packages.
 let sectors;
 export function provider(read){sectors=read}
-export async function loadBlock(d,params,flags,name) {
+export async function loadBlock(d,params,flags,name,into) {
  let buffer=flags?d.createBuffer({label:name,size:params.size,usage:flags,mappedAtCreation:true}):null;
- const out=buffer?new Uint8Array(buffer.getMappedRange()):new Uint8Array(params.size);
+ const full=into?null:buffer?new Uint8Array(buffer.getMappedRange()):new Uint8Array(params.size);
  let index=0;
  const worker=async()=>{
   while(index<params.chunks.length){
    let [url,off,n,w,size,digest]=params.chunks[index++];
    const bytes=await sectors([new URL(url,import.meta.url).href,size,digest]);
    const data=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+   // Optional late uploads write a single decoded slice into a bound buffer.
+   // The next slice can start without retaining the full unpacked exposure map.
+   const dest=off,out=full||new Uint8Array(w*n);
+   if(into)off=0;
    if(!w)out.set(data,off);
    else{
     if(data.length!==w*n)throw Error('Unexpected block size '+url);
@@ -31,12 +35,13 @@ export async function loadBlock(d,params,flags,name) {
      }
     }
    }
+   if(into)d.queue.writeBuffer(into,dest,out);
   }
  };
  try{await Promise.all([worker(),worker(),worker()])}
  catch(error){buffer?.destroy();throw error}
  if(buffer){buffer.unmap();return buffer}
- return out;
+ return into||full;
 }
 export async function shader(d,name,code) {
  const module=d.createShaderModule({label:name,code});

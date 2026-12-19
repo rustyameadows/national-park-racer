@@ -305,6 +305,7 @@ export async function createView(d,canvas,options,assets,side){
    vals[17]=climate+mix*(target-climate);
   }
   const epoch=this.boundary?region.changes:-1;
+  if(map.vb!==this.lastGeometry){this.sunCache=false;this.lastGeometry=map.vb}
   if(epoch!==this.shadowPage){this.sunCache=false;this.shadowPage=epoch}
   if(this.boundary){
    const {x,z}=region.patch,s=world.scale;
@@ -382,7 +383,7 @@ export async function createView(d,canvas,options,assets,side){
   const eyePos=this.cam[3],light=mode===1,far=mode===2;
   const [probe,r]=this.nearBox;
   const sx=this.sx,sy=this.sy;
-  const original=()=>{pass.setVertexBuffer(0,map.vb);pass.setIndexBuffer(map.ib,'uint32')};
+  const original=()=>{if(!map.vb)return;pass.setVertexBuffer(0,map.vb);pass.setIndexBuffer(map.ib,'uint32')};
   pass.setBindGroup(0,this.base);original();
   const item=(a,isSpray=false)=>{
    const k=a[0],x=a[6],y=a[7],z=a[8],ex=a[9],ey=a[10],ez=a[11];
@@ -419,7 +420,7 @@ export async function createView(d,canvas,options,assets,side){
    if(light)pass.setPipeline(this.pipes.near);
    pass.setBindGroup(0,this.base);original();
   }
-  const visibleHome=!this.site&&(!outside||region.margin(region.at.x,region.at.z)>-1800);
+  const visibleHome=!!map.vb&&!this.site&&(!outside||region.margin(region.at.x,region.at.z)>-1800);
   for(let id=mode>0||outside?1:0;visibleHome&&id<4;id++){
    if(!mode)pass.setPipeline(this.pipes.scene[id]);
    for(const row of this.scenes[id]){
@@ -461,7 +462,7 @@ export async function createView(d,canvas,options,assets,side){
    pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.vb);pass.setIndexBuffer(part.ib,'uint32');
    pass.drawIndexed(part.glass,1,part.opaque);calls++;triangles+=part.glass/3;
   }
-  if(this.scenes[1].some(a=>a[0]===13||a[0]===14)){
+  if(visibleHome&&this.scenes[1].some(a=>a[0]===13||a[0]===14)){
    pass.setPipeline(this.spray);pass.setBindGroup(0,this.base);original();
    for(const row of this.scenes[1])if(row[0]===13||row[0]===14)item(row,true);
   }

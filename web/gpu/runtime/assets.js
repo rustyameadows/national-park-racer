@@ -1,3 +1,4 @@
+import {stopsFor} from './itineraries.js';
 import {Detail} from './detail.js';
 import {Region} from './region.js';
 import {get,provider,loadBlock,textures} from './io.js';
@@ -22,11 +23,40 @@ function studio(d){
   exposure:raw(d,new Uint32Array(89),storage,'Studio visibility')
  };
 }
+// Keep the simulation, contacts and light atlas. If the player starts
+// several km away, the original trail mesh can wait for the trip back.
+// The same buffers and draw lists are used whether they arrive now or later.
+function deferredTrail(d,world){
+ const reserve=k=>d.createBuffer({label:k,size:world.files[k].size,usage:storage|GPUBufferUsage.COPY_DST});
+ const map={models:reserve('objects'),exposure:reserve('exposure')};
+ let pending;
+ async function deliver(){
+  const region=world.name;
+  const results=await Promise.allSettled([
+   loadBlock(d,world.files.vb,vertex,region+' terrain'),
+   loadBlock(d,world.files.ib,index,region+' indices'),
+   loadBlock(d,world.files.objects,0,'objects',map.models),
+   loadBlock(d,world.files.exposure,0,'exposure',map.exposure)
+  ]);
+  const bad=results.find(result=>result.status==='rejected');
+  if(bad){
+   for(const result of results.slice(0,2))result.value?.destroy();
+   throw bad.reason;
+  }
+  // Publish as one unit. While any page is missing, the current landscape
+  // remains drawable. This also handles a retry after a transient failure.
+  map.vb=results[0].value;map.ib=results[1].value;
+ }
+ map.load=()=>map.vb?Promise.resolve():pending??=deliver().finally(()=>{pending=null});
+ return map;
+}
 export async function prepare(d,o,read,plan){
  const name=o.code+(o.explore?'-walk':'');
  const [cast,materials,regionInfo,world]=await Promise.all([json('cast'),json('textures'),o.explore?json(o.code+'-region'):null,o.studio?
    {name:'studio',sun:[.84,1.46,-.69],map:[-10,-10,20,-1,6],instances:89,pages:[],scale:1,draws:[[1,6,0,0,88,1,0,0,0,36,.1,36,0,0,'']]}:json(name)]);
  const texture=textures(d), visitors=o.explore||o.studio?[o.driver]:[...Array(12).keys()];
+ const point=regionInfo&&o.departure?stopsFor(o.code,{})[o.departure]:null;
+ const late=!!point&&Region.clearance(world.visit.extent,point.x,point.z)<-3000;
  const pack=[],needed=new Set(),taking=new Map();
  const active=new Map();
  const meadow=!o.studio&&!['JOTR','BRCA','WHSA','SUCR'].includes(o.code);
@@ -34,7 +64,7 @@ export async function prepare(d,o,read,plan){
   for(const entry of Object.values(files))for(const part of entry.chunks)if(!needed.has(part[5])){needed.add(part[5]);pack.push(part)}
  }
  track(Object.fromEntries(Object.entries(materials).filter(([key])=>meadow||key!=='spray')));
- if(world.files)track(world.files);
+ if(world.files)track(late?[world.files.light]:world.files);
  if(world.visit)track([world.visit.field,world.visit.trail]);
  if(regionInfo)track(regionInfo.files);
  for(const id of visitors)track(cast.drivers[id].files);
@@ -68,9 +98,10 @@ export async function prepare(d,o,read,plan){
     const texels=new Uint8Array(v.length*4);for(let i=0;i<v.length;i++)texels[i*4]=v[i];return texels;
   }),2048,2048):texture('trail',light,2,2)
  ]);
- const startup=o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
+ const startup=late?deferredTrail(d,world):o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
  const [map,inks,region]=await Promise.all([startup,kit,regionInfo?Region.start(d,regionInfo,world,o.lite):null,Promise.all(visitors.map(driver))]);
  const detail=new Detail(d,world.pages,(o.lite?36:o.split_driver>=0?96:72)*1024*1024);
- if(world.sight)detail.setFocus([world.sight]);
+ if(late)region.trailMesh=map;
+ else if(world.sight)detail.setFocus([world.sight]);
  return {world,cast,map,inks,driver,ready,detail,region};
 }

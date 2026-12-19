@@ -1,4 +1,4 @@
-// Matched browser captures. All game frames come from the running Godot Web export.
+// Matched captures of the game with its actual browser renderer.
 // Freeze on the first real race frame with the same pause hook used by the menu.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const opt=require('./probe.cjs');
@@ -11,6 +11,7 @@ fs.mkdirSync(dir,{recursive:true});
 const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id));
 (async()=>{
  const browser=await chromium.launch(opt);
+ const gpu=process.env.PARKBOUND_TEST_GPU==='1';
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
  await context.addInitScript(()=>{Object.defineProperty(navigator,'getGamepads',{value:()=>[]})});
  const p=await context.newPage();p.setDefaultTimeout(18000);
@@ -23,6 +24,11 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
  const status=()=>fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,1));
  async function capture(id,frames=3){
   if(skip(id))return;
+  const expected=/^(?:driver|angle)-(\d\d)-/.exec(id);
+  if(gpu&&expected){
+   // A newly selected driver can still be on its way over the network.
+   await p.waitForFunction(index=>window.parkScene?.stats().driver===index,+expected[1]);
+  }
   await p.evaluate(n=>new Promise(done=>{function step(){if(--n<=0)done();else requestAnimationFrame(step)}requestAnimationFrame(step)}),frames);
   const bytes=await p.screenshot({path:file(id),timeout:20000});
   if(bytes.length<70000&&width>=1000)note('Unexpectedly sparse frame '+id+' '+bytes.length);
@@ -31,7 +37,7 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
  async function launch(id,kind,weather=0,night=false,driver=0){
   tag=[id,kind,weather,night?'dark':'day',driver].join('/');
   const entry=Date.now();
-  await p.goto(base+'?park='+id,{waitUntil:'domcontentloaded',timeout:35000});
+  await p.goto(base+'?park='+id+(gpu?'&renderer=gpu':''),{waitUntil:'domcontentloaded',timeout:35000});
   await p.evaluate(args=>{
    weather=args.weather;night=args.night;quality=args.quality;
    if(!args.pick)chooseDriver(args.driver);
@@ -48,8 +54,19 @@ const file=id=>path.join(dir,id+'.png'),skip=id=>!fresh&&fs.existsSync(file(id))
   if(kind==='studio')await p.locator('#driver').click();
   await p.locator('[data-play="'+kind+'"]').first().click();
   await p.waitForFunction(()=>window.ready&&window.live,null,{timeout:105000});
+  if(gpu){
+   await p.waitForFunction(d=>{
+    const s=window.parkScene?.stats();
+    return s?.driver===d&&s.frames>0&&s.renderer==='WebGPU'&&s.views.length===1&&
+     document.querySelectorAll('canvas.park-world').length===1&&!window.parkScene.failed;
+   },driver);
+   if(kind!=='race'||process.env.MOVING)await require('./gpu/tests/renderer.cjs')(p);
+  }
   const load=Date.now()-entry;
-  const details=await p.evaluate(()=>[window.live,document.querySelector('canvas').width,document.querySelector('canvas').height]);
+  const details=await p.evaluate(()=>{
+   const canvas=document.querySelector('canvas.park-world')||document.querySelector('#canvas'),s=window.parkScene?.stats();
+   return [window.live,canvas.width,canvas.height,s?.renderer||'WebGL 2',s?.driver,s?.actors];
+  });
   console.log('READY',tag,load,details[1],details[0][0],details[0][2].toFixed(2));
   report.runs.push({tag,load,details});status();
  }

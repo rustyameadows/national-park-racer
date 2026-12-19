@@ -78,6 +78,21 @@ class Stage {
  draw(source,id,second,json,night,weather){
   if(this.failed)return;
   try{
+   // The first Godot update establishes the original trail coordinates,
+   // even on a direct arrival elsewhere. Keep that frame behind the curtain.
+   const r=this.roam;
+   if(r?.trailPending()){
+    if(!r.departed)return;
+    // Atlas trips await their destination. The original trail-guide hotkeys
+    // can also jump straight back without a visit to the atlas.
+    if(r.margin(r.at.x,r.at.z)> -540){
+     if(!this.homing){
+      this.homing=true;
+      queueMicrotask(()=>window.parkLoadTrail(this));
+     }
+     return;
+    }
+   }
    const start=performance.now();
    const packet=decode(source),solo=this.o.studio||this.o.explore;
    if(solo&&this.slots.has(id)&&!this.assets.ready.has(id))return;
@@ -118,7 +133,7 @@ class Stage {
    }
    if(at!==packet.length||screens.length!==this.views.length)throw Error('Incomplete live render packet '+at+'/'+packet.length);
    const cameras=screens.map(f=>[f[19],f[23],f[27]]);
-   this.assets.detail.setFocus(cameras);
+   if(this.assets.map.vb)this.assets.detail.setFocus(cameras);
    const state={drivers,values,cues,events,night,weather,finds,screens,main:[0,second]};
    const w=this.hud.width/this.views.length,h=this.hud.height;
    for(const view of this.views){

@@ -1,0 +1,109 @@
+// End-to-end route regression for the actual game. No position writes, time
+// scaling, camera overrides or direct navigation hooks. A run takes 2–7 min.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright-core');
+const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,QUALITY}=process.env;
+const names=process.argv.slice(2);
+const dir='qa/'+label;
+const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
+const metres={skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+
+async function test(browser,stop){
+ const path=dir+'/'+slug(stop),loop=stop.mode==='skull';
+ const p=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
+ const errors=[],samples=[];
+ fs.mkdirSync(path,{recursive:true});
+ const shot=s=>p.screenshot({path:path+'/'+s+'.png'});
+ const persist=()=>fs.writeFileSync(path+'/telemetry.json',JSON.stringify({stop,errors,samples}));
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])});
+ p.on('console',e=>{if(e.type()==='error'||e.text().includes('ERROR:'))errors.push(e.text().slice(0,220))});
+ const read=()=>p.evaluate(()=>{
+  const s=window.parkScene.stats(),q=s.region;
+  return {x:q.x,z:q.z,lap:q.tour,approach:q.approach,frames:s.frames,time:s.time,fps:s.fps,speed:s.speed,
+    loaded:q.loaded,retired:q.retired,resident:q.pages,changes:q.changes,restarts:q.restarts,skull:q.showRock,
+    sectors:q.site?.detail?.active,failed:q.failed,error:q.error};
+ });
+ try{
+  await p.addInitScript(q=>{if(q)localStorage.setItem('pb.quality',q);localStorage.setItem('pb.mute','1')},QUALITY);
+  await p.goto(base+'?park='+park+'&renderer=gpu&place='+slug(stop));
+  await p.locator('#guide').click({timeout:18000});
+  await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive'&&window.parkScene?.roam?.at.tour>=0,null,{timeout:80000});
+  await require('./renderer.cjs')(p);
+  const trip=await p.evaluate(stop=>{
+   const r=window.parkScene.roam,d=r.drives.get(stop.i);
+   return d?{span:d.span,goal:d.last}:{span:2751.671,goal:{x:stop.x,z:stop.z}};
+  },stop);
+  assert.ok(Math.abs(metres[stop.mode]-trip.span)<5);
+  console.log('START',park,stop.name,trip.span.toFixed(1),'m');
+  const initial=await read();
+  assert.ok(Math.hypot(initial.x-stop.x,initial.z-stop.z)<35,'Started away from the selected stop');
+  if(loop)assert.ok(initial.approach,'Skipped the approach');
+  let high=-Infinity,at=Date.now(),took=false,didLoop=false;
+  const start=at;
+  let section=0,meters=0;
+  for(;;){
+   const state=await read();
+   samples.push(state);
+   assert.equal(state.failed,0);
+   assert.ok(!state.error,state.error);
+   assert.deepEqual(errors,[]);
+   const now=Date.now();
+   assert.ok(now-start<1200000,'Exceeded 20 minutes');
+   if(state.lap<0)break;
+   if(!state.approach)didLoop=true;
+   const distance=state.approach?state.lap-110:state.lap;
+   if(distance>high+.25){high=distance;at=now}
+   assert.ok(now-at<13000,'No progress after '+high.toFixed(1)+' m');
+   if(distance>=meters||!section){
+    ++section;
+    await shot(String(section).padStart(2,'0'));
+    persist();
+    console.log('AT',stop.mode,distance.toFixed(1),'fps',state.fps,'builds',state.changes);
+    meters=distance+Math.max(30,trip.span/12);
+   }
+   // A loop restarts its lap when the wheel is handed back. Test manual
+   // release on the eight point-to-point drives and one full lap at Skull.
+   if(!loop&&!took&&distance>50){
+    await p.keyboard.down('w');
+    try{
+     await wait(510);
+     const manual=await read();
+     assert.ok(manual.lap<0,'The guide still has control');
+     assert.ok(Math.hypot(manual.x-state.x,manual.z-state.z)>.25,'No movement on W');
+    }finally{await p.keyboard.up('w')}
+    await wait(180);
+    await p.keyboard.press('g');
+    await p.waitForFunction(d=>window.parkScene.roam.at.tour>=d-1,distance,{timeout:3000});
+    took=true;
+   }
+   await wait(450);
+  }
+  const last=samples.at(-1),miss=Math.hypot(last.x-trip.goal.x,last.z-trip.goal.z);
+  await shot('finish');
+  assert.ok(high>trip.span-15,'Guide stopped early at '+high);
+  assert.ok(miss<(loop?10:2.3),'Wrong finish '+miss.toFixed(2)+' m');
+  assert.ok(didLoop&&(loop||took));
+  assert.ok(last.frames>initial.frames+100&&last.changes>initial.changes);
+  if(loop||stop.mode==='bend')assert.ok(last.skull&&last.sectors>0,'Did not load the Skull Rock site');
+  const result={route:stop.name,distance:Math.round(trip.span),miss:+miss.toFixed(2),seconds:Math.round((Date.now()-start)/1000),
+   updates:last.changes,requests:last.loaded,evictions:last.retired,peak:Math.max(...samples.map(s=>s.resident)),
+   fps:med(samples.map(s=>s.fps)),manual:took};
+  console.log('PASS',JSON.stringify(result));
+  fs.writeFileSync(path+'/result.json',JSON.stringify(result,null,2));
+ }catch(e){
+  await shot('failure').catch(()=>{});
+  console.error(stop.name,samples.at(-1),errors.slice(0,4));
+  throw e;
+ }finally{persist();await p.close()}
+}
+(async()=>{
+ const {stopsFor}=await import('../runtime/itineraries.js');
+ const stops=stopsFor(park,{}).filter(s=>metres[s.mode]);
+ const selected=names.length?names.map(name=>stops.find(s=>slug(s)===name||s.mode===name)):stops;
+ assert.ok(selected.length&&selected.every(Boolean),'Select from '+stops.map(slug).join(', '));
+ const browser=await chromium.launch(require('../../probe.cjs'));
+ try{for(const s of selected)await test(browser,s)}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

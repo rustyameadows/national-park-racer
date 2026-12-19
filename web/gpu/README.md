@@ -23,7 +23,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 31 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** opens the original trail guide. In the world, **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 31 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 
@@ -48,7 +48,7 @@ The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later,
 ### Streaming
 
 1. [The launcher](../ui/run.js) requests the selected mode. Each compressed block has a content address and SHA-256 digest. The maximum block size is 4 MiB. The service worker caches the shell. Normal play streams scenery on demand.
-2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets.
+2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets. Starts over 3 km beyond the original trail also defer its vertex, index, placement and ambient occlusion data. Driving within 3 km requests those files. A direct return waits for all four buffers before changing the view.
 3. [The terrain worker](runtime/contours.js) builds nested rings, a surface mask, local relief for the minimap and vegetation. The regional lattice samples an approximately ten-meter source at eight-meter intervals. The one-meter mesh near the player interpolates those samples. Selected survey insets add true finer elevation data. A tighter mesh alone does not increase survey accuracy.
 4. The current ground and contacts stay in use until a complete replacement is available. Under a sustained outage the game holds the player at the edge of supported ground and retries. [The worker queue](runtime/build-queue.js) can restart a stalled worker and rebuild from resident pages. Teleports check for an allowed landing. Detached camera travel retains the parked kart's original ground.
 5. [Skull Rock](runtime/formation.js) has its own paged set of authored boulders, vegetation, fixtures and wheel contacts. The [Wawona Tunnel](runtime/wawona.js) and [Dickey River bridge](runtime/mora.js) also distinguish the driving surface from the surrounding terrain.
@@ -88,7 +88,10 @@ do
     node web/gpu/tests/startup.cjs drive race
     node web/gpu/tests/visit.cjs pad
     node web/gpu/tests/visit.cjs touch
+    node web/gpu/tests/arrival.cjs atlas
+    node web/gpu/tests/arrival.cjs t
     node web/gpu/tests/worker.cjs
+    node web/gpu/tests/seam.cjs
     node web/gpu/tests/offline.cjs
 done
 TAG=JOTR node web/gpu/tests/keys.cjs
@@ -98,5 +101,7 @@ TAG=OLYM node web/gpu/tests/shore.cjs
 TAG=YOSE node web/gpu/tests/pass.cjs
 TAG=YOSE node web/gpu/tests/wawona.cjs
 ```
+
+For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. The eight road and garden tours include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.
 
 The terrain check walks page boundaries and samples the starting points and placements. The browser checks run the exported game with real rendering. Pad and touch input are simulated. A physical controller check is still worthwhile for each browser and operating system combination. See the [web test guide](../README.md) for the race, controller, split-screen and driver tests.
