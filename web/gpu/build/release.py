@@ -1,0 +1,98 @@
+"""Prepare PARKBOUND's WebGPU runtime and verify every referenced GPU block.
+
+Run this inside the isolated web build directory. For fast UI and shader
+iteration PARKBOUND_GPU_CACHE may point at a previously baked renderer/.
+Geometry and animation changes require a fresh bake.
+"""
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+from native import PARKS, WALKS, HERE
+
+def run(name, *args):
+    subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
+
+def bake():
+    Path('figures').mkdir(exist_ok=True)
+    Path('bake').mkdir(exist_ok=True)
+    include=os.environ.get('EMBREE_INCLUDE')
+    compiler=os.environ.get('CXX','g++')
+    lib=os.environ.get('EMBREE_LIB','-lembree4')
+    for src,bin_name in [('irradiance','light'),('car_light','vehicle'),('porosity','porosity')]:
+        subprocess.run([compiler,*(['-I',include] if include else []),'-std=c++17','-O3',
+                        '-ffast-math','-fopenmp','-o',Path('bake')/bin_name,
+                        HERE/(src+'.cpp'),lib],check=True)
+    run('native','prepare','cast')
+    run('materials','maps')
+    run('regalia')
+    run('blocks')
+    run('visibility')
+    run('cast')
+    for tag in PARKS[:3]+WALKS+PARKS[3:]:
+        print('Baking',tag,flush=True)
+        run('native',tag)
+        run('scene_data',tag)
+        work=Path('bake')/tag
+        with (work/'bake.in').open('rb') as inp:
+            subprocess.run(['../light','1024','192' if tag[:4] in PARKS[:3] else '104'],
+                           stdin=inp,cwd=work,check=True)
+        run('materials',tag)
+        run('occlusion',tag)
+        run('world',tag)
+    return Path('renderer')
+
+def records(obj):
+    if isinstance(obj,list):
+        for x in obj:yield from records(x)
+    if not isinstance(obj,dict):return
+    if 'chunks' in obj and 'size' in obj:
+        yield obj
+    else:
+        for v in obj.values():yield from records(v)
+
+def deliver(src,out):
+    out.mkdir(exist_ok=True,parents=True)
+    (out/'pages').mkdir(exist_ok=True)
+    checked={}
+    for tag in ['cast','textures']+PARKS+WALKS:
+        name=tag+'.json'
+        data=json.loads((src/name).read_bytes())
+        if tag=='cast':
+            assert len(data['drivers'])==12 and data['actors'] and data['weights']
+            for entry in data['drivers']:
+                assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
+        elif tag!='textures':
+            assert data['name']==tag and data['version']==3 and data['draws']
+            assert bool(data.get('visit'))==(tag in WALKS)
+        for block in records(data):
+            offset=0
+            for path,start,n,w,size,sha in block['chunks']:
+                if path!='pages/'+sha[:24]+'.bin' or start!=offset or size>4194304 or w<=0:
+                    raise ValueError('Invalid geometry block '+path)
+                offset+=n*w
+                if path in checked:
+                    if checked[path]!=(n*w,size,sha):raise ValueError('Conflicting pages '+path)
+                    continue
+                b=(src/path).read_bytes()
+                if len(b)!=size or hashlib.sha256(b).hexdigest()!=sha or len(gzip.decompress(b))!=n*w:
+                    raise ValueError('Corrupt geometry block '+path)
+                checked[path]=(n*w,size,sha)
+                (out/path).write_bytes(b)
+            if offset!=block['size']:raise ValueError('Incomplete data '+tag)
+        shutil.copyfile(src/name,out/name)
+    for f in ['sunrise.png','icons.png']:shutil.copyfile(src/f,out/f)
+    shutil.copytree(HERE.parent/'runtime',out,dirs_exist_ok=True)
+    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS),'local trail areas.')
+
+if __name__=='__main__':
+    os.environ.setdefault('OMP_NUM_THREADS',str(min(10,os.cpu_count() or 2)))
+    os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
+    cache=os.environ.get('PARKBOUND_GPU_CACHE')
+    source=Path(cache).resolve() if cache else bake()
+    deliver(source,Path('site/dist/gpu'))

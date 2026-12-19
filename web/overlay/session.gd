@@ -5,8 +5,10 @@ var studio:Control
 var priming:=true
 var elapsed:=0.
 var handle:JavaScriptObject
+var scene_port:RefCounted
 func _ready()->void:
 	host=get_parent()
+	process_priority=100
 	PadKeys.setup()
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	handle=JavaScriptBridge.create_callback(_command)
@@ -14,7 +16,8 @@ func _ready()->void:
 	win.parkControl=handle
 	if not is_instance_valid(studio):
 		await host.ready
-		await preload("web_prime.gd").new().fill(host)
+		if not get_tree().get_meta("webgpu",false):
+			await preload("web_prime.gd").new().fill(host)
 		# Accept a held throttle when the starting lights come on.
 		# Explore, pause, map and focus changes require fresh presses.
 		_release()
@@ -23,6 +26,9 @@ func _ready()->void:
 	else:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
+	if get_tree().get_meta("webgpu",false):
+		scene_port=preload("web_scene.gd").new(self)
+		scene_port.submit(0.)
 	priming=false
 	JavaScriptBridge.eval("window.parkReady()",true)
 
@@ -95,6 +101,7 @@ func _command(event:Array)->void:
 
 func _process(dt:float)->void:
 	if priming:return
+	if scene_port:scene_port.submit(dt)
 	elapsed+=dt
 	if elapsed<.35 or not is_instance_valid(host):return
 	elapsed=0.

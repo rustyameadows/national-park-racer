@@ -1,0 +1,46 @@
+--- a/corner.gd
++++ b/corner.gd
+@@ -171,6 +171,9 @@
+ 		if first!=second:
+ 			split=Split.new()
+ 			split.configure(self,who,first,second)
++			if tree.get_meta("webgpu",false):
++				tree.set_meta("web_camera",camera)
++				return
+ 			for side in 2:
+ 				var view:=chase if side==0 else split.other
+ 				if tree.get_meta("lite",false):split.display(self,side)
+@@ -178,6 +181,11 @@
+ 				preload("web_air.gd").place(view.camera)
+ 			tree.set_meta("web_camera",camera)
+ 			return
++	if tree.get_meta("webgpu",false):
++		add_child(camera)
++		camera.make_current()
++		tree.set_meta("web_camera",camera)
++		return
+ 	# Resolve race MSAA into a real color texture. On WebGL, using a 2D
+ 	# screen copy after a depth resolve can leave the screen copy black.
+ 	# This camera shares the course's World3D. The HUD stays crisp in 2D.
+--- a/maple.gd
++++ b/maple.gd
+@@ -574,7 +574,7 @@
+ 
+ 	_camp.fenders()
+ 	if _rival==Cast.VEGA:
+-		for i in (1 if _distant else 2):
++		for i in (1 if _distant and not Engine.get_main_loop().get_meta("webgpu",false) else 2):
+ 			_scarf(i)
+ 	_geo.clear()
+ 	pose(0,0,0)
+--- a/trail_racers.gd
++++ b/trail_racers.gd
+@@ -996,7 +996,7 @@
+ 				.0055-.0007*v*v),"fffbee",JEWEL)
+ 	c._commit(pupil)
+ 	pupil.rotation.y=CONVERGENCE[id]*signf(eye.position.x)
+-	if c._hero:
++	if c._hero or Engine.get_main_loop().get_meta("webgpu",false):
+ 		c._begin()
+ 		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
+ 		_glass(pupil,"Cornea")

@@ -319,6 +319,20 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  });
 }
 window.parkTick=(state,fps,measure)=>{window.live=[state,fps,measure];touchView(state)};
+window.parkRenderError=error=>{
+ console.error('3D surface error',error);
+ release();
+ window.parkControl?.('pause',true);
+ $('desk').hidden=false;$('play').hidden=true;$('load').hidden=false;
+ $('message').textContent='The graphics device stopped. Reload to reconnect, or use the compatibility renderer.';
+ $('progress').hidden=true;
+ $('amount').textContent='';
+ const recover=document.createElement('button');
+ recover.textContent='Use compatibility renderer';recover.onclick=()=>{
+  const url=new URL(location.href);url.searchParams.set('renderer','gl');location.assign(url);
+ };
+ $('amount').append(recover);
+};
 window.parkFail=message=>{
  if(ready)return;
  $('message').textContent=message;$('amount').textContent='';$('progress').hidden=true;
@@ -345,7 +359,7 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
+  await runPark({code:tag,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+parks[tag][2]+'…':'Packing the kart…';
   });
@@ -380,6 +394,12 @@ async function offline(){
     if(!await cache.match(part[0]))throw Error('storage');
    }
    msg.textContent='Saving '+parks[tag][0]+' · '+(++n)+' of '+codes.length;
+  }
+  if(window.isSecureContext&&navigator.gpu&&new URLSearchParams(location.search).get('renderer')!=='gl'){
+   const {saveGPU}=await import('./gpu/offline.js');
+   await saveGPU(tag,openParks.includes(tag),cache,chunk,(n,total)=>{
+    msg.textContent='Saving '+parks[tag][0]+' scenery · '+n+' of '+total;
+   });
   }
   const shell=await caches.open('parkbound-local-art');
   await shell.addAll([...crew.map((_,i)=>'art/kart_'+i+'.webp'),...crew.map((_,i)=>'art/face_'+i+'.webp'),'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp']);

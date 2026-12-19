@@ -1,0 +1,333 @@
+import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cross,origin,column} from './io.js';
+import {TireMask} from './tracks.js';
+import {EffectBatch} from './particles.js';
+
+const format='rgba16float';
+const text=async url=>(await get(url)).text();
+const usage=GPUShaderStage.FRAGMENT,vs=GPUShaderStage.VERTEX;
+const planIndex=k=>k===0?0:k<=3||k===11||k===13||k===14?1:k===5||k===6||k===12||k===15?3:2;
+function layout(d,bindings) {
+ return d.createBindGroupLayout({entries:bindings.map(([visibility,key,type,multi],binding)=>({
+  binding,visibility,[key]:key==='texture'?{sampleType:type,multisampled:!!multi}:{type}
+ }))});
+}
+const vbuf={arrayStride:32,attributes:[
+ {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'snorm8x4'},{shaderLocation:2,offset:16,format:'unorm8x4'},{shaderLocation:3,offset:20,format:'float32x2'},{shaderLocation:4,offset:28,format:'uint16x2'}]};
+const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split(' ');
+// The same authored surface families and snow lines as atlas/regions.gd.
+// Last column is the vertical datum of each local game scene.
+const ground={
+ ACAD:['8c6d58','5d802f','c08672',1500,24],GRSM:['924929','96802e','897263',2200,612],
+ ROMO:['978556','87a63d','989099',3570,2894],YOSE:['c39751','93a747','bab0a7',2720,1208],
+ YELL:['e5c391','98a543','a7765e',3180,2381],WHSA:['f6e7d6','dad196','f3dfd6',2960,1219],
+ MORA:['977347','679144','85818b',2030,1610],OLYM:['604526','729a28','696849',1850,189],
+ REDW:['83432b','749734','775341',1600,400],LAVO:['b58351','869649','786456',2600,1799],
+ SUCR:['534341','746e38','362c32',3110,2123]
+};
+function palette(code){
+ const row=ground[code]||['c3956b','a29c57','ebc099',4950,0];
+ return row.slice(0,3).flatMap((s,i)=>[...s.match(/../g).map(x=>(parseInt(x,16)/255)**2.2),i===2?row[3]-row[4]:0]);
+}
+const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12];
+export async function createView(d,canvas,options,assets,side){
+ const fmt=navigator.gpu.getPreferredCanvasFormat(), width=canvas.width,height=canvas.height,aspect=width/height;
+ const studio=options.studio,explore=options.explore,split=options.split_driver>=0;
+ const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR'].includes(park);
+ const quality=options.quality==='high'||studio,fast=!!options.lite&&!studio,msaa=fast?1:4;
+ const climate=studio?0:({JOTR:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
+ const {world,map,inks,cast,detail}=assets;
+ class View{
+ async init(){
+  this.d=d;this.stamp={};this.driverBinds=new Map();
+  this.ctx=canvas.getContext('webgpu');
+  this.ctx.configure({device:d,format:fmt,alphaMode:'opaque',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+  this.data={...world,tires:[],trace:{actors:[]}};
+  this.sun=norm(world.sun);this.sx=norm(cross([0,1,0],this.sun));this.sy=cross(this.sun,this.sx);
+  const survey=world.map;
+  this.staticFocus=[survey[0]+survey[2]/2,survey[3]+survey[4]*.36,survey[1]+survey[2]/2];
+  this.size0=quality?2560:fast?1024:split?1408:1792;
+  this.size1=studio?512:fast?2048:4096;
+  this.ns=target(d,this.size0,this.size0,'depth32float',1,'Contact shadows');
+  this.fs=target(d,this.size1,this.size1,'depth32float',1,'Park shadows');
+  this.ms=msaa>1?target(d,width,height,format,msaa,'MSAA'):null;
+  this.hdr=target(d,width,height,format,1,'HDR resolved');
+  this.depth=target(d,width,height,'depth32float',msaa,'Reversed camera depth');
+  const repeat=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:fast?1:quality?8:4,addressModeU:'repeat',addressModeV:'repeat'});
+  const clamp=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear'});
+  const pcf=d.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
+  this.mirrors=!studio&&!fast&&!explore;
+  const rw=this.mirrors?Math.ceil(width*(quality?.67:.45)):2,rh=this.mirrors?Math.ceil(height*(quality?.67:.45)):2;
+  this.canopy=target(d,rw,rh,format,1,'Road reflection');
+  this.reflectDepth=target(d,rw,rh,'depth24plus',1,'Reflect depth');
+  const commonLayout=layout(d,[[vs|usage,'buffer','uniform'],[vs,'buffer','read-only-storage'],[usage,'sampler','filtering'],[usage,'sampler','filtering'],...Array.from({length:7},()=>[usage,'texture','float']),[vs,'buffer','read-only-storage'],[vs|usage,'buffer','read-only-storage'],[usage,'texture','float'],[vs,'buffer','read-only-storage'],[usage,'texture','float'],[usage,'texture','float'],[usage,'texture','float']]);
+  this.wakes=new TireMask(d);
+  const sunLayout=layout(d,[[usage,'texture','depth'],[usage,'texture','depth'],[usage,'sampler','comparison'],[usage,'texture','float'],[usage,'texture','float']]);
+  this.halo=bind(d,null,[this.ns,this.fs,pcf,this.canopy,this.wakes.target],0,sunLayout);
+  this.uniform=d.createBuffer({size:1280,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  this.value=new Float32Array(320);this.value.set(palette(park),272);
+  this.poseData=new Float32Array(cast.actors*16);
+  this.props=new Float32Array(88*16);
+  this.weights=d.createBuffer({size:(cast.weights+144)*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  this.poses=d.createBuffer({size:this.poseData.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  const empty=d.createBuffer({size:32,usage:GPUBufferUsage.STORAGE});
+  this.binder=(models,shapes)=>bind(d,null,[this.uniform,models,repeat,clamp,...inks.slice(0,7),shapes,this.weights,inks[7],map.exposure,...inks.slice(8)],0,commonLayout);
+  this.base=this.binder(map.models,empty);
+  this.scenes=Array.from({length:4},()=>[]);
+  for(const dr of world.draws)this.scenes[planIndex(dr[0])].push(dr);
+  this.frames=Array(146);
+  this.history=0;
+  await this.compile(d,fmt,commonLayout,sunLayout,clamp);
+  return this;
+ }
+
+ async compile(d,fmt,commonLayout,sunLayout,clamp){
+  const [common,shapes,optics,post,effects,coat,terrain]=await Promise.all(['frame','geometry','shading','post','fx','coat','terrain'].map(n=>text(n+'.wgsl')));
+  const base='diagnostic(off, derivative_uniformity);\n'+common;
+  const mod=await shader(d,'field',base+shapes+optics+coat+terrain);
+  const plan=d.createPipelineLayout({bindGroupLayouts:[commonLayout,sunLayout]});
+  const mono=d.createPipelineLayout({bindGroupLayouts:[commonLayout]});
+  const render=(part,vert='draw',shadow=false)=>{
+   let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
+   if(part==='crystal'||part==='marker'||part==='spray'){
+    state.depthStencil.depthWriteEnabled=false;
+    state.fragment.targets[0].blend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}};
+   }
+   if(shadow)Object.assign(state.depthStencil,{depthBias:1,depthBiasSlopeScale:1.35,depthBiasClamp:0});
+   return d.createRenderPipelineAsync(state)
+  };
+  this.fx=new EffectBatch();
+  this.reflected=await d.createRenderPipelineAsync({
+   label:'wet canopy',layout:mono,vertex:{module:mod,entryPoint:'through',buffers:[vbuf]},
+   fragment:{module:mod,entryPoint:'reflected',targets:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},
+   depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'greater'}
+  });
+  let [near,far,sky,...scene]=await Promise.all([
+    render('shadow','shadowNear',true),render('shadow','shadowFar',true),
+    d.createRenderPipelineAsync({label:'sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'clouds',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}}),
+    ...['ridge','ground','grove','built','crew','crystal'].map(s=>render(s)),
+    this.fx.init(d,base+effects,format,msaa,commonLayout,this.depth),
+    this.postprocess(d,base,post,fmt,clamp),
+    d.createRenderPipelineAsync({label:'Coat fibres',layout:plan,vertex:{module:mod,entryPoint:'comb',buffers:[{arrayStride:16,stepMode:'instance',attributes:[{shaderLocation:0,offset:0,format:'sint16x4'},{shaderLocation:1,offset:8,format:'snorm8x4'},{shaderLocation:2,offset:12,format:'unorm8x4'}]}]},fragment:{module:mod,entryPoint:'hair',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'greater',depthWriteEnabled:true},multisample:{count:msaa}})
+  ]);
+  await this.wakes.init(d,base,mono);
+  this.comb=scene.at(-1);[this.beacons,this.spray]=await Promise.all([render("marker"),render("spray")]);
+  this.pipes={near,far,sky,scene:scene.slice(0,6)};
+ }
+ async postprocess(d,base,post,fmt,clamp) {
+  const suffix=msaa>1?'multisampled_2d':'2d';
+  const code=base+triangle+post.replace('DEPTH_KIND',suffix).replace('QUALITY_FLAG',quality?'2':fast?'0':'1');
+  const module=await shader(d,'post',code);
+  this.post=await d.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'screen'},fragment:{module,entryPoint:'printImage',targets:[{format:fmt}]}});
+  this.postGroup=bind(d,this.post,[this.uniform,clamp,this.hdr,this.depth,this.fs]);
+ }
+ partFrame(i){return this.frames[(i+146)%146]||this.frame}
+ globals(packet){
+  const {drivers,values,cues,events,night,weather}=packet;
+  this.drivers=drivers;this.cues=cues;this.events=events;
+  const fr=this.frame=packet.screens[side];
+  const now=fr[2];
+  if(this.previousTime>now||now-this.previousTime>1.2||this.lastDriver!==drivers[0]){
+   this.history=0;this.frames.fill(null);
+  }
+  this.previousTime=now;this.lastDriver=drivers[0];
+  const t=this.history++;this.frames[t%146]=fr;
+  const vals=this.value;
+  const cam=this.cam=eye(fr,0),[right,up,back,at,fov]=cam;
+  const ortho=studio&&fov<0;
+  const zoom=studio?(fr[14]===0?(fr[15]===6?1.49:1.72):1.69):1;
+  const f=ortho?2*zoom/-fov:zoom/Math.tan(fov*Math.PI/360),near=studio?.036:explore?.053:.076;
+  const state=weather===1?Signature[codes.indexOf(park)]:weather===3?6:weather;
+  const wet=state===2?1:state===3?.73:0;
+  const snow=+(state===6);
+  this.weather=state;
+  this.reflectRoad=!!(this.mirrors&&wet>0);
+  fr[12]=wet;
+  vals.set([...right,f/aspect,...up,f,...back,near,...at,fr[3],fr[2],climate,fr[5],fr[6],...this.sun,fr[11],...world.map.slice(0,4),world.map[4],width,height,+studio]);
+  vals.set([...this.sx,world.instances,...this.sy,+!studio,...this.sun,0],32);
+  const radius=studio?4.5:explore?21:25.5;
+  const position=studio?[0,.92,0]:add(at,back,-radius*.46);
+  const cell=radius*2/this.size0;
+  let center=add(position,this.sx,Math.round(dot(this.sx,position)/cell)*cell-dot(this.sx,position));
+  center=add(center,this.sy,Math.round(dot(this.sy,position)/cell)*cell-dot(this.sy,position));
+  this.nearBox=[center,radius];
+  vals.set([...center,radius,...this.staticFocus,world.map[2]*.705,1/this.size0,1/this.size1,fast?0:quality?2:1,Math.max(fr[15],1),fr[4],fr[7],t,+studio,0,0,0,0],44);
+  vals.set(fr.subarray(28,220),64);
+  vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
+  if(this.reflectRoad){
+   const rider=origin(fr,32+16*packet.main[side]);
+   let slope=[0,.001,0];
+   for(let j=0;j<12&&j<=t;j+=2)slope=add(slope,column(this.partFrame(t-j),33+16*packet.main[side]));
+   slope=norm(add(norm(slope),[0,.607,0]));
+   let height=dot(rider,slope)-.008;
+   vals.set([...slope,height],60);
+   const mirror=(p,pt=false)=>add(p,slope,-2*(dot(p,slope)-(pt?height:0)));
+   this.waterView=planes([mirror(right),mirror(up),mirror(back),mirror(at,true),fov+6],aspect);
+  }
+  const queue=d.queue;
+  this.cull=studio?[]:planes(cam,aspect);
+  this.racers=[];
+  for(let slot=0;slot<drivers.length;slot++){
+   const id=drivers[slot],info=cast.drivers[id];
+   this.data.trace.actors[slot]=info.parts;
+   this.data.tires[slot]=info.tires;
+   if(!fr[28+16*slot])continue;
+   const part=assets.ready.get(id);
+   if(!part)continue;
+   if(!this.driverBinds.has(id))this.driverBinds.set(id,this.binder(this.poses,part.morph));
+   const [x,y,z]=origin(fr,32+16*slot);
+   const dist=Math.hypot(at[0]-x,at[1]-y,at[2]-z);
+   const visible=inside(this.cull,x,y+.8,z,1.98,2.24,2.12);
+   if(!visible&&dist>68)continue;
+   this.racers.push({id,slot,part,dist,visible,group:this.driverBinds.get(id)});
+   const end=info.start+info.parts;
+   for(let j=info.start;j<end;j++){
+    const src=220+12*j,dest=j*16;
+    for(let k=0;k<12;k++)this.poseData[dest+k]=fr[src+k];
+    this.poseData[dest+12]=id;this.poseData[dest+13]=slot;
+    this.poseData[dest+14]=fr[29+16*slot];this.poseData[dest+15]=1;
+   }
+  }
+  this.finds=[];
+  if(!studio){
+   this.props.fill(0);
+   if(explore){
+    let id=40;
+    for(const item of packet.finds){
+     const def=world.finder[item[0]];
+     if(!def||id>=88)continue;
+     this.props.set(item.subarray(1),16*id);
+
+     this.finds.push([...def,id++,1]);
+    }
+   }else{
+    for(let j=0,k=fr.length-480;j<40;j++,k+=12){
+     this.props.set(fr.subarray(k,k+12),j*16);
+     this.props.set([1,1,1,1],j*16+12);
+    }
+   }
+   queue.writeBuffer(map.models,0,this.props);
+  }
+  queue.writeBuffer(this.weights,0,values);
+  queue.writeBuffer(this.uniform,0,vals);
+  queue.writeBuffer(this.poses,0,this.poseData);
+  return t;
+ }
+ list(pass,mode){
+  let calls=0,triangles=0;
+  const eyePos=this.cam[3],light=mode===1,far=mode===2;
+  const [probe,r]=this.nearBox;
+  const sx=this.sx,sy=this.sy;
+  const original=()=>{pass.setVertexBuffer(0,map.vb);pass.setIndexBuffer(map.ib,'uint32')};
+  pass.setBindGroup(0,this.base);original();
+  const item=(a,isSpray=false)=>{
+   const k=a[0],x=a[6],y=a[7],z=a[8],ex=a[9],ey=a[10],ez=a[11];
+   if((k===13||k===14)&&!isSpray)return;
+   if(mode===3&&(k<=3||k===11||k===12||k===14||k===15))return;
+   if(mode!==0&&(k===11||k===12||k===13||k===14||k===15))return;
+   if(k!==12){
+    const dx=x-eyePos[0],dy=y-eyePos[1],dz=z-eyePos[2];
+    let rr=dx*dx+dy*dy+dz*dz;
+    if(!far){
+     if(rr<a[12]*a[12]||a[13]&&rr>a[13]*a[13])return;
+     if(park==='OLYM'&&rr>(425+ex+ey+ez)**2)return;
+     if(k===7&&rr>(134+ex+ez)**2||k===9&&rr>(125+ex+ez)**2)return;
+    }
+    if(!mode&&!inside(this.cull,x,y,z,ex,ey,ez))return;
+    if(mode===3&&(!inside(this.waterView,x,y,z,ex,ey,ez)||rr>(125+ex+ez+ey)**2))return;
+    if(light){
+     let px=x-probe[0],py=y-probe[1],pz=z-probe[2];
+     if(Math.abs(px*sx[0]+pz*sx[2])>r+Math.abs(sx[0])*ex+Math.abs(sx[2])*ez)return;
+     if(Math.abs(px*sy[0]+py*sy[1]+pz*sy[2])>r+Math.abs(sy[0])*ex+Math.abs(sy[1])*ey+Math.abs(sy[2])*ez)return;
+     if(px*this.sun[0]+py*this.sun[1]+pz*this.sun[2]<-55-ex-ey-ez)return;
+    }
+   }
+   pass.drawIndexed(a[1],a[5],a[2],a[3],a[4]);calls++;triangles+=a[1]*a[5]/3;
+  };
+  for(let id=mode>0?1:0;id<4;id++){
+   if(!mode)pass.setPipeline(this.pipes.scene[id]);
+   for(const row of this.scenes[id]){
+    if(!far&&row[14]&&detail.live.has(row[14]))continue;
+    item(row);
+   }
+   if(id===1&&!far&&mode!==3){
+    for(const page of detail.live.values()){
+     if(!mode&&!page.draws.some(a=>inside(this.cull,...a.slice(6,12))))continue;
+     pass.setVertexBuffer(0,page.vb);pass.setIndexBuffer(page.ib,'uint32');
+     for(const a of page.draws)item(a);
+    }
+    original();
+   }
+  }
+  if(far)return [calls,triangles];
+  for(const a of this.finds)if(a[0]!==15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++;triangles+=a[1]/3}
+  if(!mode)pass.setPipeline(this.pipes.scene[4]);
+  for(const {part,dist,visible,group} of this.racers){
+   if(!mode&&!visible||light&&dist>65||mode===3&&dist>40)continue;
+   pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.vb);pass.setIndexBuffer(part.ib,'uint32');
+   pass.drawIndexed(part.opaque);calls++;triangles+=part.opaque/3;
+  }
+  if(mode)return [calls,triangles];
+  let guides=0;
+  pass.setPipeline(this.comb);
+  for(const {part,dist,visible,group} of this.racers){
+   if(!part.guides||!visible||dist>21)continue;
+   const density=studio?1:Math.min(1,11/Math.max(.1,dist*dist))*(fast?.44:quality?1:.84);
+   const count=Math.ceil(part.guides*density);
+   pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.coats);
+   pass.draw(studio&&dist<3.6?9:3,count);guides+=count;calls++;
+  }
+  this.stamp.guides=guides;
+  pass.setPipeline(this.pipes.scene[5]);
+  for(const {part,visible,group} of this.racers){
+   if(!part.glass||!visible)continue;
+   pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.vb);pass.setIndexBuffer(part.ib,'uint32');
+   pass.drawIndexed(part.glass,1,part.opaque);calls++;triangles+=part.glass/3;
+  }
+  if(this.scenes[1].some(a=>a[0]===13||a[0]===14)){
+   pass.setPipeline(this.spray);pass.setBindGroup(0,this.base);original();
+   for(const row of this.scenes[1])if(row[0]===13||row[0]===14)item(row,true);
+  }
+  if(this.finds.length){
+   pass.setPipeline(this.beacons);pass.setBindGroup(0,this.base);original();
+   for(const a of this.finds)if(a[0]===15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++}
+  }
+  return [calls,triangles];
+ }
+ render(packet){
+  const t=this.globals(packet);
+  if(!studio)this.fx.update(this,t,0);
+  const cmd=d.createCommandEncoder();
+  this.wakes.draw(cmd,this,t);
+
+  if(!this.sunCache){
+   const p=cmd.beginRenderPass({label:'static',colorAttachments:[],depthStencilAttachment:{view:this.fs.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
+   p.setPipeline(this.pipes.far);this.stamp.sun=this.list(p,2);p.end();this.sunCache=true;
+  }
+  if(this.reflectRoad){
+   const refl=cmd.beginRenderPass({label:'canopy reflection',colorAttachments:[{view:this.canopy.createView(),clearValue:[.91,1.22,1.58,1],loadOp:'clear',storeOp:'store'}],depthStencilAttachment:{view:this.reflectDepth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'discard'}});
+   refl.setPipeline(this.reflected);this.stamp.reflections=this.list(refl,3);refl.end()
+  }
+  {
+   const p=cmd.beginRenderPass({label:'contact',colorAttachments:[],depthStencilAttachment:{view:this.ns.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
+   p.setPipeline(this.pipes.near);this.stamp.fine=this.list(p,1);p.end()
+  }
+  {
+   const p=cmd.beginRenderPass({label:'land',colorAttachments:[{view:(this.ms||this.hdr).createView(),resolveTarget:this.ms?this.hdr.createView():undefined,loadOp:'clear',storeOp:this.ms?'discard':'store'}],depthStencilAttachment:{view:this.depth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'store'}});
+   p.setBindGroup(0,this.base);p.setBindGroup(1,this.halo);
+   p.setPipeline(this.pipes.sky);p.draw(3);
+   this.stamp.view=this.list(p,0);
+   p.end()
+  }
+  if(this.fx.n){
+   const ep=cmd.beginRenderPass({label:'weather and effects',colorAttachments:[{view:this.hdr.createView(),loadOp:'load',storeOp:'store'}]});
+   ep.setBindGroup(0,this.base);this.fx.draw(ep);ep.end()
+  }
+  const image=this.ctx.getCurrentTexture(),screen=image.createView();
+  const p=cmd.beginRenderPass({label:'output',colorAttachments:[{view:screen,loadOp:'clear',storeOp:'store'}]});
+  p.setPipeline(this.post);p.setBindGroup(0,this.postGroup);p.draw(3);p.end();
+
+  d.queue.submit([cmd.finish()]);
+ }
+ }
+ return new View().init();
+}

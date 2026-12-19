@@ -191,3 +191,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .controlGuide{font-size:.89rem;gap:.25rem}
  #sheet .controlGuide kbd{font-size:.85rem}
 }
+
+/* One input target. The native HUD shares the exact world canvas bounds. */
+#frame .park-world{position:absolute;inset:0 auto 0 0;pointer-events:none}
+#frame.webgpu #canvas{position:relative;z-index:1;background:transparent}

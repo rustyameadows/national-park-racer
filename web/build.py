@@ -28,6 +28,8 @@ def copy_game(dev):
     convert(dev)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
                     HERE / "compatibility.patch"], cwd=dev, check=True)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
+                    HERE / "gpu/game.patch"], cwd=dev, check=True)
     shutil.copytree(HERE / "overlay", dev, dirs_exist_ok=True)
     shutil.copyfile(HERE / "ui/art/park-buttons.ttf", dev / "park-buttons.ttf")
 
@@ -117,6 +119,7 @@ def build(root):
     subprocess.run([GODOT, "--headless", "--export-release", "Web", export / "park.html"],
                    cwd=dev, check=True)
     python("bundle.py")
+    python("gpu/build/release.py")
     shutil.copyfile(HERE / "worker.js", root / "worker.js")
     python("swbuild.py")
     verify(dist)

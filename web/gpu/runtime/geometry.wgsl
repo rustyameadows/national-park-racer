@@ -1,0 +1,158 @@
+@group(0) @binding(1) var<storage,read> poses:array<ObjectPose>;
+@group(0) @binding(2) var repeatSampler:sampler;
+@group(0) @binding(3) var linearSampler:sampler;
+@group(0) @binding(4) var mineral:texture_2d<f32>;
+@group(0) @binding(5) var fibers:texture_2d<f32>;
+@group(0) @binding(6) var loom:texture_2d<f32>;
+@group(0) @binding(7) var needles:texture_2d<f32>;
+@group(0) @binding(8) var field:texture_2d<f32>;
+@group(0) @binding(9) var dawn:texture_2d<f32>;
+@group(0) @binding(10) var badge:texture_2d<f32>;
+@group(0) @binding(13) var slopeMap:texture_2d<f32>;
+@group(0) @binding(14) var<storage,read> exposure:array<u32>;
+@group(0) @binding(15) var cedar:texture_2d<f32>;
+@group(0) @binding(16) var fieldWay:texture_2d<f32>;
+@group(0) @binding(17) var footway:texture_2d<f32>;
+struct Adjustment { pos:vec4f, normal:vec4f }
+@group(0) @binding(11) var<storage,read> morph:array<Adjustment>;
+@group(0) @binding(12) var<storage,read> weights:array<f32>;
+struct Vertex {
+ @location(0) pos:vec3f, @location(1) n:vec4f, @location(2) ink:vec4f, @location(3) uv:vec2f,
+ @location(4) tagA:vec2u, @builtin(instance_index) instance:u32,@builtin(vertex_index) uid:u32
+}
+struct Out {
+ @builtin(position) position:vec4f,
+ @location(0) world:vec3f,@location(1) n:vec3f,@location(2) ink:vec4f,@location(3) uv:vec2f,@location(4) local:vec3f,
+ @location(5) @interpolate(flat) kind:u32,@location(6) extra:vec4f,@location(7) init:vec3f,@location(8) open:vec2f
+}
+fn tail(z:f32)->vec3f{
+ let a=u.track.x*3.65+u.eye.w*.316-z*8.9;
+ let wind=smoothstep(0.,17.,u.pulse.x);
+ let turn=u.riders[0].state.z;
+ return vec3f(.202,.41,.114)+z*vec3f(.56+.174*wind-.118*turn+.046*sin(a+.94),.163-.355*(1.-wind)+.079*cos(a-.27)*wind,.49+.165*wind+.038*wind*sin(a+.87));
+}
+fn world(v:Vertex)->Out {
+ var p=v.pos;var n=v.n.xyz;
+ let k=v.tagA.x;let key=v.instance+v.tagA.y;
+ let a=poses[key];
+ if(k>=16u&&v.uv.y>0.){
+  let packed=u32(v.uv.y);
+  let slot=packed/16u;let count=packed%16u;
+  for(var b=0u;b<count;b++){
+   let w=weights[slot+b];
+   if(w>0.00001){
+    let d=morph[u32(v.uv.x)+b];
+    p+=d.pos.xyz*w;n+=d.normal.xyz*w;
+   }
+  }
+ }
+ var o:Out;
+ o.ink=v.ink;o.extra=a.ink;o.local=p;o.init=n;o.uv=v.uv;o.kind=k;
+ if(k==0u&&u.site.x!=0.&&u.site.x!=3.){
+  let east=safeUnit(vec3f(u.right.x,0.,u.right.z));
+  let rnd=a.ink;
+  if(u.site.z>.5){p*=smoothstep(295.,461.,length(u.eye.xz-vec2f(a.a.w,a.c.w)));}
+  let across=p.x*(.77+.57*rnd.z)+.09*(rnd.x-.5)*p.y;
+  p=vec3f(east.x*across,p.y,east.z*across);
+ }
+ if(k==15u){
+  let r=a.ink.w;
+  let beat=a.ink.x;
+  if(v.ink.r<.4){
+   p=vec3f(p.x*r,0.,p.z*r)*(1.+.034*sin(beat*3.2));
+  }else{
+   let burst=a.ink.z>.5;
+   let step=select(fract(.68*beat+v.uv.y),beat/.86,burst);
+   let dist=select(r*(.56+.17*step),(1.-sq(1.-step))*(.61+v.uv.y*.66),burst);
+   let centre=vec3f(cos(v.uv.x)*dist,select(step*1.08+.05,sin(step*2.82)*(1.1+.63*v.uv.y)-.32*step,burst),sin(v.uv.x)*dist);
+   let axes=mat3x3f(a.a.xyz,a.b.xyz,a.c.xyz);
+   p=centre+axes*(u.right.xyz*v.pos.x+u.up.xyz*v.pos.y)*sin(step*3.14159265)/max(.001,length(a.a.xyz));
+   o.ink.a=sin(step*3.14159265);
+  }
+ }
+ if(k==8u){
+  let c=a.ink;
+  if(c.z>.0){
+   let ratio=length(p.xz)/c.z;
+   if(ratio>.68){
+    let excess=ratio-.68;let limit=.68+.32*excess/(excess+.32);
+    let bend=mix(limit/ratio,1.,smoothstep(0.,4.,p.y-c.w));
+    p.x*=bend;p.z*=bend;
+   }
+  }
+ }
+ if(k==9u&&o.ink.a<.18){p*=.32+.70*smoothstep(.37,.93,a.ink.a);}
+ if(k==6u){
+  let phase=u.track.x*5.5+1.8*p.x-1.7*p.z+.33*a.a.w;
+  p+=vec3f(.117*cos(phase),.046*sin(phase*.86),.157*sin(phase)-.098)*v.uv.y;
+ }
+ if(k==20u){
+  let dir=normalize(tail(p.z+.006)-tail(p.z-.006));let v1=normalize(cross(vec3f(0,1,0),dir));
+  let spin=.43*sin(u.track.x*5.7-p.z*6.8)*p.z;
+  let x=v1*cos(spin)+cross(dir,v1)*sin(spin);
+  let b=mat3x3f(x,cross(dir,x),dir);
+  p=tail(p.z)+b*vec3f(p.xy,0.);n=b*n;
+ }
+ if(k==23u){
+  let g=vec3f(.0,normalize(a.b.yz));let bottom=-dot(g,p);let contact=smoothstep(.266,.333,bottom)*(1.-sat(u.pulse.y));
+  p.x*=1.+.054*contact;
+  p+=g*contact*max(.0,bottom-.33);
+ }
+ let loc=vec4f(p,1.);
+ o.world=vec3f(dot(a.a,loc),dot(a.b,loc),dot(a.c,loc));
+ let xa=a.a.xyz;let xb=a.b.xyz;let xc=a.c.xyz;
+ let det=sign(dot(xa,cross(xb,xc)));
+ o.n=safeUnit(vec3f(dot(cross(xb,xc),n),dot(cross(xc,xa),n),dot(cross(xa,xb),n))*det);
+ o.position=toScreen(o.world);
+ o.open=vec2f(1.);
+ if(k==1u&&u.sy.w>.5){o.open=v.uv;}
+ else if(k<12u&&u.sy.w>.5){
+  let address=exposure[key];let head=u32(u.sx.w);
+  if(address!=0u){
+   let ix=address+v.uid-1u;
+   let data=exposure[head+(ix>>2u)]>>((ix&3u)*8u);
+   o.open=vec2f(f32(data&15u),f32((data>>4u)&15u))/15.;
+  }
+ }
+ if(k>=12u&&dot(abs(a.a),vec4f(1))==0.){o.position=vec4f(0.,0.,-1.,1.);}
+ return o;
+}
+@vertex fn draw(v:Vertex)->Out{return world(v);}
+struct Cutout {
+ @builtin(position) position:vec4f, @location(0) uv:vec2f,@location(1) @interpolate(flat) k:u32,@location(2) a:f32
+}
+fn sunVertex(v:Vertex,box:vec4f)->Cutout{
+ let x=world(v);var o:Cutout;
+ o.uv=x.uv;o.a=x.ink.a;o.k=x.kind;o.position=vec4f(solar(x.world,box),1.);
+ if(x.position.z<0.){o.position=vec4f(0,0,-1,1);}
+ return o;
+}
+@vertex fn shadowNear(v:Vertex)->Cutout{return sunVertex(v,u.fine);}
+@vertex fn shadowFar(v:Vertex)->Cutout{return sunVertex(v,u.coarse);}
+fn isLeaf(k:u32,a:f32)->bool{return (k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
+@fragment fn shadow(x:Cutout){
+ if(isLeaf(x.k,x.a)&&textureSample(needles,linearSampler,x.uv).a<.32){discard;}
+}
+@vertex fn heaven(@builtin(vertex_index)i:u32)->@builtin(position)vec4f{
+ var p=array(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3));return vec4f(p[i],0,1);
+}
+@vertex fn through(v:Vertex)->Out{
+ var o=world(v);
+ if(o.position.z>0.){
+  let mirrored=o.world-2.*u.spare.xyz*(dot(u.spare.xyz,o.world)-u.spare.w);
+  o.position=toScreen(mirrored);
+ }
+ return o;
+}
+@fragment fn reflected(i:Out)->@location(0)vec4f{
+ let p=i.world;
+ if(dot(u.spare.xyz,p)<u.spare.w-.003){discard;}
+ if(isLeaf(i.kind,i.ink.a)&&textureSample(needles,linearSampler,i.uv).a<.21){discard;}
+ let ink=pow(max(i.ink.rgb,vec3f(.002)),vec3f(2.21));
+ var base=ink*vec3f(.326,.378,.406)*(.94+.34*i.n.y);
+ if(i.kind==5u&&abs(i.ink.a-.61)<.024){base=vec3f(3.9,1.723,.35);}
+ if(i.kind==24u){base=vec3f(3.6,.186,.027);}
+ if(i.kind==12u){base=vec3f(.034,.619,.477);}
+ let f=smoothstep(6.,78.,length(p-u.eye.xyz));
+ return vec4f(mix(base,vec3f(.273,.381,.41),f*.594),1.);
+}

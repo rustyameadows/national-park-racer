@@ -22,7 +22,11 @@ precache+=['art/'+p for p in ['Lato-Black.ttf','Lato-HeavyItalic.ttf','park-butt
 precache.remove('art/park-buttons.ttf')
 precache.append(version('art/park-buttons.ttf'))
 precache.extend(version(path) for path in drawings)
+# Keep the shell small. The selected park loads its own metadata and pages.
+precache += [p.relative_to(root).as_posix() for p in (root/'gpu').iterdir()
+             if p.is_file() and p.suffix in ('.wgsl','.js','.png')]
 precache.sort()
 h=hashlib.sha256(Path('worker.js').read_bytes())
+for f in sorted((root/'gpu').glob('*.json')):h.update(f.read_bytes())
 for key in precache:h.update((root/key.split('?')[0]).read_bytes())
 (root/'sw.js').write_text('const shell="pb-ui-'+h.hexdigest()[:12]+'",files='+json.dumps(precache)+';\n'+Path('worker.js').read_text())

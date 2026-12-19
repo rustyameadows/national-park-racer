@@ -57,7 +57,9 @@ for p in Path('export').glob('*.js'):
   assert 'window.parkWasm()' in src
   # Feed the same normalized W3C sample to the engine and our menus.
   # Pin these two loader hooks to the checked 4.5.1 template.
-  for raw,normal in [('navigator.getGamepads()', 'window.parkGamepads()'),
+  for raw,normal in [('alpha:!!HEAP8[attributes+0]', 'alpha:window.parkScene?true:!!HEAP8[attributes+0]'),
+                     ('premultipliedAlpha:!!HEAP8[attributes+4]', 'premultipliedAlpha:window.parkScene?true:!!HEAP8[attributes+4]'),
+                     ('navigator.getGamepads()', 'window.parkGamepads()'),
                      ('add(evt.gamepad)', 'add(window.parkPad(evt.gamepad))')]:
    if src.count(raw)!=1:raise RuntimeError('Unexpected gamepad hook in Godot web template: '+raw)
    src=src.replace(raw,normal)

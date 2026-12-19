@@ -40,12 +40,11 @@ async function chunk(spec,store,progress=()=>{}){
 }
 const parkFiles=(tag,racing)=>['wasm','pck','caravan',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
 async function runPark(options,draw) {
- const canvas=document.querySelector('canvas');
+ const canvas=document.getElementById('canvas');
  const keys=options.studio?['wasm','pck','caravan']:parkFiles(options.code,!options.explore);
  const grid=options.studio?null:options.code+(options.explore?'walk':'road');
  const gameFiles=keys.filter(k=>k!==grid);
- window.parkSettings=JSON.stringify({...options,packs:gameFiles.length-2});
- const total=keys.reduce((a,k)=>a+PACKS[k][1],0);
+ let total=keys.reduce((a,k)=>a+PACKS[k][1],0);
  let bytes=0;
  const store=await window.caches?.open('parkbound-sectors-1').catch(()=>null);
  const tick=()=>draw(Math.min(.94,.94*bytes/total),bytes,total);
@@ -73,12 +72,31 @@ async function runPark(options,draw) {
   }
   return zones.get(i);
  };
+ const requested=new URLSearchParams(location.search).get('renderer');
+ const startGPU=async()=>{
+  if(requested==='gl'||!navigator.gpu||!window.isSecureContext)return null;
+  try{
+   const renderer=await import('./gpu/index.js');
+   return await renderer.open(options,canvas,(part,count)=>chunk(part,store,n=>{if(count){bytes+=n;tick()}}),
+    size=>{total+=size;tick()},error=>window.parkRenderError(error));
+  }catch(error){
+   if(requested==='gpu')throw error;
+   console.warn('WebGPU initialization failed, using the compatibility renderer.',error);
+   return null;
+  }
+ };
+ const graphics=startGPU();
  const game=new Engine({canvas,executable:"park",canvasResizePolicy:0,focusCanvas:true,unloadAfterInit:true,persistentPaths:[],onExit:()=>window.parkExit(),onPrintError:(...a)=>console.error(...a)});
  window.parkWasm=()=>fetchPack("wasm");
  const initialize=game.init('park');
  const jobs=gameFiles.slice(1).map(async(k,i)=>game.preloadFile(await fetchPack(k),i===0?'park.pck':'station'+(i-1)+'.zip'));
  if(grid)jobs.push(fetchPack(grid).then(buffer=>terrain.unpack(buffer)));
- await Promise.all([initialize,...jobs]);draw(.97,total,total);
+ const [scene]=await Promise.all([graphics,initialize,...jobs]);
+ if(!scene&&requested==='gpu')throw Error('WebGPU is unavailable in this browser.');
+ window.parkScene=scene;
+ document.getElementById('frame').classList.toggle('webgpu',!!scene);
+ window.parkSettings=JSON.stringify({...options,packs:gameFiles.length-2,webgpu:!!scene});
+ draw(.97,total,total);
  window.parkWasm=null;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  await game.start({args:['--main-pack','park.pck']});

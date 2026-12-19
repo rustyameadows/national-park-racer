@@ -9,7 +9,8 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const u=new URL(event.request.url);
- if(u.origin!==location.origin||event.request.method!=='GET'||u.pathname.startsWith('/data/')||u.pathname==='/_parkbound/hub-triggers')return;
+ const key=u.href.slice(self.registration.scope.length).split('?')[0];
+ if(u.origin!==location.origin||event.request.method!=='GET'||key.startsWith('data/')||key.startsWith('gpu/pages/')||u.pathname==='/_parkbound/hub-triggers')return;
  event.respondWith((async()=>{
   const s=await caches.open(shell);
   if(event.request.mode==='navigate'){
@@ -20,10 +21,12 @@ self.addEventListener('fetch',event=>{
      return page.redirected?new Response(page.body,{headers:page.headers}):page;
     }
   }
-  const saved=await s.match(event.request)||await caches.match(event.request);
+  // Keep a previous shell from serving incompatible model indices after an update.
+  const gpu=key.startsWith('gpu/');
+  const saved=await s.match(event.request)||(!gpu&&await caches.match(event.request));
   if(saved)return saved;
   const req=await fetch(event.request);
-  if(u.pathname.startsWith('/art/')&&req.ok)await s.put(event.request,req.clone()).catch(()=>{});
+  if((key.startsWith('art/')||gpu&&key.endsWith('.json'))&&req.ok)await s.put(event.request,req.clone()).catch(()=>{});
   return req;
  })());
 });
