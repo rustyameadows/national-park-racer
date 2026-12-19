@@ -71,6 +71,18 @@ func _command(event:Array)->void:
 			if host.get("split") and get_tree().paused and int(event[1])!=int(event[2]):
 				host.controls.bind_device(int(event[1]))
 				host.split.other.controls.bind_device(int(event[2]))
+		"region":
+			if scene_port and scene_port.visit:
+				_release()
+				host.visit.arrive(Vector2(float(event[1]),float(event[2])),float(event[3]),event.size()>4 and bool(event[4]))
+		"trail_map":
+			if scene_port and scene_port.visit:
+				_release()
+				host.visit._set_map(true)
+		"destination":
+			if scene_port and scene_port.visit:
+				host.visit.pin=Vector2(float(event[1]),float(event[2]))
+				host.visit.mark("Destination pinned")
 		"touch":get_tree().set_meta("touch",bool(event[1]))
 		"pause":
 			_release()

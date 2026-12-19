@@ -1,0 +1,22 @@
+# Three park maps
+
+This game interprets Joshua Tree, Olympic and Yosemite National Parks. It is an independent project. In-game roads, landings, trail widths, kart access, collision, visibility and water are gameplay decisions. For a real visit, consult the National Park Service for current conditions, road closures, accessibility and permitted uses.
+
+The map uses projected metres east and south of each original trail datum. The regional elevation grid samples USGS 1/3 arc-second elevation at 8 m intervals. This resampling does not add survey detail. The original levels have their own hand-authored adjustments. Vegetation, rocks, road markings, lighting and surface materials are art interpretations. Outlying areas have less local detail than the named trail loops.
+
+## Geography
+
+* [NPS park boundaries](https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2)
+* [NPS trail centerlines](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0) and [NPS roads](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Roads/FeatureServer/0)
+* [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services)
+* [The National Map transportation network](https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer) and [hydrography](https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer)
+* [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), 10 m land-cover classes, reprojected and combined with USGS water features for this game. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+## Skull Rock
+
+The actual trail and road lines, aerials and terrain measurements informed the loop. The rock forms and trail details were art directed for the game. The authored model includes changes for playability.
+
+* [Geographic Information Systems at Joshua Tree](https://www.nps.gov/articles/000/geographic-information-systems-at-joshua-tree-national-park.htm)
+* [Joshua Tree National Park photo album](https://www.flickr.com/photos/joshuatreenp/albums/72157718979917107/)
+* [Jumbo Rocks Campground cultural landscape inventory](https://irma.nps.gov/DataStore/FileSource/Get/2297065?filename=JOTR_Jumbo_Rocks_Campground_CL_ParkReport_main.pdf)
+* [NAIP aerial reference](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) and USGS CA SE Fault Zone 2017 lidar

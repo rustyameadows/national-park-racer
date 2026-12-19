@@ -1,0 +1,1 @@
+https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=585850%2C3761420%2C587150%2C3762580&geometryType=esriGeometryEnvelope&inSR=26911&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=26911&returnGeometry=true&f=geojson

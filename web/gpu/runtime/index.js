@@ -12,7 +12,7 @@ const decode=s=>{
 };
 class Stage {
  constructor(d,o,assets,views,report){
-  this.o=o;this.device=d;this.assets=assets;this.views=views;this.report=report;
+  this.o=o;this.roam=assets.region;this.device=d;this.assets=assets;this.views=views;this.report=report;
   this.actors=assets.cast.actors;this.slots=new Map();this.frames=0;
   this.frameSize=head+(this.actors+maxPins)*12;
   this.history=[];this.last=performance.now();
@@ -92,7 +92,7 @@ class Stage {
   const average=k=>this.history.reduce((a,b)=>a+b[k],0)/Math.max(1,this.history.length);
   return {renderer:'WebGPU',frames:this.frames,views:this.views.map(v=>v.stamp),...this.status,
    fps:Math.round(1000/Math.max(.001,average(0))),cpu:+average(1).toFixed(2),
-   actors:[...this.slots.keys()],stream:this.assets.detail.summary()};
+   actors:[...this.slots.keys()],stream:this.assets.detail.summary(),region:this.roam?.summary()};
  }
 }
 export async function open(options,hud,read,plan,report){

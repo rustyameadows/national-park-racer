@@ -1,0 +1,40 @@
+"""Independent round trip check of every published elevation sample."""
+from pathlib import Path
+import gzip, json, hashlib
+import numpy as np
+from basin import parks,pages
+def restore(p,shape):
+    b=bytearray()
+    for url,off,n,w,count,sha in p['chunks']:
+        blob=Path('renderer',url).read_bytes()
+        assert len(blob)==count and hashlib.sha256(blob).hexdigest()==sha
+        a=np.frombuffer(gzip.decompress(blob),'u1').reshape(w,n).T
+        assert off==len(b) and w==3
+        b.extend(a.tobytes())
+    assert len(b)==p['size']
+    a=np.frombuffer(b,'u1').reshape(*shape,3)
+    q=a[:,:,0].astype('u2')+256*a[:,:,1].astype('u2')
+    return np.cumsum(q,1,dtype='u2').astype('d')/12.-128,a[:,:,2]
+def verify(k):
+    m=json.loads(Path('renderer',k+'-region.json').read_bytes())
+    orig=np.load(f'field/{k}/high.npy',mmap_mode='r')
+    cover=np.load(f'field/{k}/classes.npy',mmap_mode='r')
+    small=orig[::16,::16]
+    h,c=restore(m['files']['ridges'],small.shape)
+    error=np.max(np.abs(h-small))
+    need=pages(k)
+    assert need.sum()==len(m['cells'])
+    count=0
+    for key,p in m['cells'].items():
+        j,i=divmod(int(key),need.shape[1])
+        assert need[j,i]
+        bounds=np.s_[j*256:j*256+257,i*256:i*256+257]
+        h,c=restore(p,(257,257))
+        error=max(error,np.max(np.abs(h-orig[bounds])))
+        assert error<.042,(key,error)
+        # Only NHD enhancements for waterbodies or glaciers are expected.
+        assert np.all((c==cover[bounds])|(c==70)|(c==80))
+        count+=h.size
+    print(k,len(m['cells']),'pages',count,'samples with overlap, max vertical quantization error',round(error,5),'m',flush=True)
+if __name__=='__main__':
+    for k in parks:verify(k)

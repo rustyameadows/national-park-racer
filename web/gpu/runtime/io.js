@@ -62,8 +62,8 @@ export function textures(d) {
  return async (name,input,w=0,h=0,srgb=false)=>{
   const f=srgb?'rgba8unorm-srgb':'rgba8unorm';
   const relief=input instanceof GPUTexture;
-  const bitmap=typeof input==='string'&&input.endsWith('.png');
-  let source=bitmap?await createImageBitmap(await (await get(input)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}):typeof input==='string'?await gz(input):await input;
+  const bitmap=input instanceof ImageBitmap||typeof input==='string'&&input.endsWith('.png');
+  let source=input instanceof ImageBitmap?input:bitmap?await createImageBitmap(await (await get(input)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}):typeof input==='string'?await gz(input):await input;
   if(bitmap){w=source.width;h=source.height}
   const mips=Math.floor(Math.log2(Math.max(w,h)))+1;
   const tex=d.createTexture({label:name,size:[w,h,1],format:f,mipLevelCount:mips,usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});

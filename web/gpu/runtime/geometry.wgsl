@@ -34,6 +34,10 @@ fn tail(z:f32)->vec3f{
 fn world(v:Vertex)->Out {
  var p=v.pos;var n=v.n.xyz;
  let k=v.tagA.x;let key=v.instance+v.tagA.y;
+ if(k==33u){
+  var m:Out;m.world=p-u.art.xyz;m.position=toScreen(m.world);m.local=p;m.n=n;m.init=n;m.ink=v.ink;
+  m.kind=k;m.uv=v.uv;m.open=vec2f(1.);return m;
+ }
  let a=poses[key];
  if(k>=16u&&v.uv.y>0.){
   let packed=u32(v.uv.y);
@@ -82,6 +86,11 @@ fn world(v:Vertex)->Out {
   }
  }
  if(k==9u&&o.ink.a<.18){p*=.32+.70*smoothstep(.37,.93,a.ink.a);}
+ if(u.art.w>.5&&k==4u&&o.ink.a>.44){
+  let phase=dot(vec2f(a.a.w,a.c.w),vec2f(.32,-.082))+.93*u.track.x;
+  let sway=(sin(phase)+.43*sin(phase*1.71+p.z*1.53))*.0161;
+  p+=vec3f(.63,.031,.452)*sway*max(.0,p.y);
+ }
  if(k==6u){
   let phase=u.track.x*5.5+1.8*p.x-1.7*p.z+.33*a.a.w;
   p+=vec3f(.117*cos(phase),.046*sin(phase*.86),.157*sin(phase)-.098)*v.uv.y;
@@ -105,7 +114,11 @@ fn world(v:Vertex)->Out {
  o.n=safeUnit(vec3f(dot(cross(xb,xc),n),dot(cross(xc,xa),n),dot(cross(xa,xb),n))*det);
  o.position=toScreen(o.world);
  o.open=vec2f(1.);
- if(k==1u&&u.sy.w>.5){o.open=v.uv;}
+ if(u.art.w>.5&&k<12u){
+  if(k==5u){o.open=vec2f(v.n.w,1.);}
+  if(k==1u||k==2u){o.open=vec2f(v.ink.a,smoothstep(.11,.95,v.ink.a));}
+ }
+ else if(k==1u&&u.sy.w>.5){o.open=v.uv;}
  else if(k<12u&&u.sy.w>.5){
   let address=exposure[key];let head=u32(u.sx.w);
   if(address!=0u){
@@ -129,7 +142,7 @@ fn sunVertex(v:Vertex,box:vec4f)->Cutout{
 }
 @vertex fn shadowNear(v:Vertex)->Cutout{return sunVertex(v,u.fine);}
 @vertex fn shadowFar(v:Vertex)->Cutout{return sunVertex(v,u.coarse);}
-fn isLeaf(k:u32,a:f32)->bool{return (k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
+fn isLeaf(k:u32,a:f32)->bool{return (u.art.w>.5&&k==4u&&a>.89)||(k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
 @fragment fn shadow(x:Cutout){
  if(isLeaf(x.k,x.a)&&textureSample(needles,linearSampler,x.uv).a<.32){discard;}
 }

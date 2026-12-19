@@ -1,0 +1,1 @@
+https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=UNITCODE%3D%27JOTR%27&outFields=%2A&outSR=4326&f=geojson

@@ -44,3 +44,467 @@
  		c._begin()
  		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
  		_glass(pupil,"Cornea")
+--- a/explore/ground.gd
++++ b/explore/ground.gd
+@@ -32,6 +32,7 @@
+ const Field=preload("field.gd")
+ var field:Field
+ var missing:=0
++var region:JavaScriptObject
+ 
+ class Patch:
+ 	var vertices:PackedVector3Array
+@@ -106,6 +107,7 @@
+ 			tiles[corner+Vector2i(x,z)]=t
+ 
+ func bare(p:Vector2)->float:
++	if region and not bounds.has_point(p):return float(region.elevation(p.x,p.y))
+ 	var chunk:Patch=tiles.get(Vector2i((p/grid).floor()))
+ 	if chunk:return chunk.height(p)
+ 	missing+=1
+@@ -179,10 +181,15 @@
+ 	return .86/sqrt(.86*.86+a*a+b*b)
+ 
+ func gap(p:Vector2)->float:
++	if region and not bounds.grow(-30.).has_point(p):return float(region.gapAt(p.x,p.y))
+ 	var delta:Vector2=bounds.size*.5-(p-bounds.get_center()).abs()
+ 	return minf(delta.x,delta.y)
+ 
+ func edge(p:Vector2,r:float)->Vector2:
++	if region:
++		if bounds.grow(-r).has_point(p):return p
++		var x:=float(region.clip(p.x,p.y,r))
++		return Vector2(x,float(region.clipZ))
+ 	return p.clamp(bounds.position+Vector2.ONE*r,bounds.end-Vector2.ONE*r)
+ 
+ # Small indexed footprints are shared by walking, kart contacts, the map
+@@ -215,6 +222,9 @@
+ 		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m,true)
+ 
+ func contact(p:Vector2,r:float,base:float,chip:=.0)->Vector2:
++	if region and not bounds.has_point(p):
++		var x:=float(region.push(p.x,p.y,r,base,chip))
++		return Vector2(x,float(region.clipZ))
+ 	var bunch:Array=solids.get(Vector2i((p/CELL).floor()),[])
+ 	var out:=p
+ 	for q:Vector4 in bunch:
+@@ -230,6 +240,7 @@
+ # clipped footprint that the lateral collision query uses. Never step up
+ # onto a trunk or a building. Small chips round over under the tires.
+ func tire_floor(p:Vector2,terrain:float,ceiling:float)->float:
++	if region and not bounds.has_point(p):return float(region.summit(p.x,p.y,terrain,ceiling))
+ 	var h:=terrain
+ 	var cell:=Vector2i((p/CELL).floor())
+ 	for stone:Vector4 in chips.get(cell,[]):
+@@ -262,7 +273,7 @@
+ # A map jump and an aerial landing obey the same placement rules.
+ # Search only within a few metres, without moving any marker.
+ func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
+-	if not bounds.has_point(p) or field.deep(p):return Vector2.INF
++	if (not bounds.has_point(p) and (not region or gap(p)<radius)) or field.deep(p):return Vector2.INF
+ 	for ring in 7:
+ 		for i in maxi(1,ring*8):
+ 			var q:=p+Vector2.RIGHT.rotated(i*TAU/maxi(1,ring*8))*(ring*.72)
+@@ -308,6 +319,7 @@
+ 		var v:=eye+dir*minf(distance,d)
+ 		var p:=Vector2(v.x,v.z)
+ 		if v.y<height(p)+.215:return maxf(.06,d-.21)
++		if region and not bounds.has_point(p) and v.y<float(region.obstacle(p.x,p.y))+.146:return maxf(.06,d-.21)
+ 		if not obstacles:
+ 			d+=.115
+ 			continue
+--- a/explore/field.gd
++++ b/explore/field.gd
+@@ -60,6 +60,7 @@
+ var river_bed:ImageTexture
+ var paint_lines:ImageTexture
+ var streets:={}
++var region:JavaScriptObject
+ const BLOCK:=48.
+ 
+ class Segment:
+@@ -168,6 +169,7 @@
+ func density(p:Vector2)->float:return cover[_index(p)]/15.
+ 
+ func water_level(p:Vector2)->float:
++	if region and not bounds.has_point(p):return float(region.water(p.x,p.y))
+ 	var d:=p-bounds.position-Vector2(.5,.5)
+ 	var x:=clampi(floori(d.x),0,extent-2)
+ 	var z:=clampi(floori(d.y),0,extent-2)
+@@ -177,6 +179,7 @@
+ 			lerpf(shoreline[i+extent],shoreline[i+extent+1],t),clampf(d.y-z,.0,1.))/255.
+ 
+ func deep(p:Vector2)->bool:
++	if region and not bounds.has_point(p):return water_level(p)>.75
+ 	if shoreline[_index(p)]<96:return false
+ 	return water_level(p)>.75 and crossings.over(p)==null
+ 
+@@ -190,7 +193,7 @@
+ 	return from if deep(p) else p
+ 
+ func material(p:Vector2,margin:=0)->int:
+-	if not bounds.has_point(p):return 0
++	if not bounds.has_point(p):return int(region.surface(p.x,p.y,margin)) if region else 0
+ 	if not crossings.spans.is_empty():
+ 		var deck:=crossings.over(p)
+ 		if deck and deck.timber:return 2
+--- a/explore/visit.gd
++++ b/explore/visit.gd
+@@ -49,6 +49,44 @@
+ var photo_path:=""
+ 
+ const Rover=preload("rover.gd")
++const Driver=preload("res://field_driver.gd")
++var field_driver:Driver
++func _drop_driver()->void:
++	field_driver=null
++	rig.follow_sights=false
++	rig.attention=.0
++	rig.lift_to=.0
++	rig.extra_lens=.0
++	if not rig.manual:rig.elevation=rig.neutral
++
++func _start_driver(approach:bool)->void:
++	var r:=trail.ground.region
++	if not r or not r.onRock(rover.pos.x,rover.pos.y):return
++	if not has_kart:
++		toggle_vehicle()
++		if not has_kart:return
++	var route:=Driver.new(r.formation,approach)
++	route.reset(rover.pos)
++	if route.error>1.4:
++		_free(route.at(route.station),route.heading(route.station))
++	field_driver=route
++	rig.follow_sights=true
++	mark("Skull Rock Trail   /   Steer to take over",3.)
++
++func _regional_guide()->bool:
++	if field_driver:
++		_drop_driver()
++		mark("Free drive",1.35)
++		return true
++	var r:=trail.ground.region
++	if not r or not roaming:return false
++	if r.onRock(rover.pos.x,rover.pos.y):
++		_start_driver(false)
++		return true
++	if r.margin(rover.pos.x,rover.pos.y)<0.:
++		toggle_map()
++		return true
++	return false
+ const Lookout=preload("lookout.gd")
+ const Act=preload("res://racer_acting.gd")
+ var rover:Rover
+@@ -250,6 +288,7 @@
+ 	mark("Back at your previous spot")
+ 
+ func show_stop(i:int,auto_stop:=false)->void:
++	_drop_driver()
+ 	_remember()
+ 	var stop:Dictionary=stops[i]
+ 	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
+@@ -285,6 +324,7 @@
+ 	_reset_view()
+ 
+ func resume()->void:
++	_drop_driver()
+ 	# Explicit opt-in is the only transition that projects the visitor
+ 	# onto the guide. It starts at the closest part of the real line.
+ 	if roaming:
+@@ -312,6 +352,7 @@
+ 	view(0.)
+ 
+ func _free(p:Vector2,h:float)->void:
++	_drop_driver()
+ 	roaming=true
+ 	running=false
+ 	complete=false
+@@ -440,7 +481,7 @@
+ 
+ func travel_to(p:Vector2)->bool:
+ 	var g:=trail.ground
+-	if not g.bounds.has_point(p) or g.field.deep(p):
++	if (not g.bounds.has_point(p) and (not g.region or g.gap(p)<.4)) or g.field.deep(p):
+ 		mark("Choose dry ground inside the map")
+ 		return false
+ 	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
+@@ -471,6 +512,24 @@
+ 	else:mark("Free drive" if has_kart else "On foot")
+ 	return true
+ 
++func arrive(p:Vector2,h:float,tour:=false)->void:
++	var g:=trail.ground
++	if not g.region:return
++	var radius:=.42 if has_kart else .27
++	var q:=g.landing(p,radius)
++	if not q.is_finite():return
++	release_controls()
++	_set_map(false)
++	_ground_view()
++	path_to_here.clear()
++	pin=Vector2.INF
++	previous={}
++	_free(q,h)
++	time_left=.0
++	if tour:_start_driver(true)
++	view(0.)
++	g.region.confirm(rover.pos.x,rover.pos.y,h)
++
+ func return_to_trail()->void:
+ 	var near:=trail.ground.nearest(here())
+ 	relocate(near.w)
+@@ -515,6 +574,10 @@
+ 		hold_capture=false
+ 
+ func toggle_map()->void:
++	if not mode_map and trail.ground.region and trail.ground.region.openAtlas():
++		_capture(false)
++		release_controls()
++		return
+ 	_set_map(not mode_map)
+ 
+ func _ground_view()->void:
+@@ -626,6 +689,7 @@
+ 		KEY_TAB,KEY_G,KEY_SPACE:
+ 			if key==KEY_TAB and roaming:toggle_survey()
+ 			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
++			elif key==KEY_G and _regional_guide():return
+ 			elif running:
+ 				running=false
+ 				pace=.0
+@@ -840,6 +904,14 @@
+ 		var from:=rover.pos
+ 		var serial:=rover.returns.serial
+ 		var aloft:=rover.air.active
++		if field_driver:
++			if brake or fast or absf(side)>.02 or absf(move)>.02 or not has_kart:
++				_drop_driver()
++				mark("Free drive",1.35)
++			else:
++				var axes:=field_driver.steer(rover,dt)
++				side=axes.x
++				move=axes.y
+ 		# Walking follows the lens. In a kart the lens follows the new heading.
+ 		if not has_kart:rig.turn(dt,rover)
+ 		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
+@@ -858,6 +930,19 @@
+ 			_navigation(true)
+ 			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
+ 			from=rover.pos
++		if field_driver:
++			field_driver.locate(rover.pos)
++			field_driver.sights(rig,rover,dt)
++			if field_driver.turns>3 or field_driver.error>5.:
++				_drop_driver()
++				mark("Free drive   /   Resume the guide when ready")
++			elif field_driver.lap>=field_driver.span-.1:
++				if field_driver.lookout:_start_driver(false)
++				else:
++					_drop_driver()
++					mark("Skull Rock Trail complete   /   Free drive",4.)
++		elif rig.attention>.001:
++			rig.glance(.0,rig.bearing,.0,.0,dt)
+ 		if has_kart:rig.turn(dt,rover)
+ 		# Let the radio clock run, but never sweep a pickup or delivery
+ 		# across a rescue, from midair or in deep water.
+@@ -919,6 +1004,7 @@
+ 	if roaming:
+ 		if has_kart:
+ 			rover.ride(miniature,dt,clock)
++		rig.landmark=trail.ground.region!=null and trail.ground.region.onRock(rover.pos.x,rover.pos.y)
+ 		rig.frame(rover,dt,controls.rear and has_kart)
+ 		if miniature:miniature.visible=rig.show_kart
+ 		camera.position=rig.eye*trail.scale_m
+--- a/explore/lookout.gd
++++ b/explore/lookout.gd
+@@ -27,8 +27,29 @@
+ var tilt_limit:=.24
+ var airtime:=.0
+ var landing_tilt:=.0
++# During an optional guided ride the driver can glance at a nearby landmark.
++# These are aim points, never scripted camera positions. The normal rock
++# clearance arm still runs. The first look input takes priority immediately.
++var landmark:=false
++var attention:=.0
++var bearing:=.0
++var lift_to:=.0
++var extra_lens:=.0
++var follow_sights:=false
++func glance(amount:float,toward:float,lift:float,widen:float,dt:float)->void:
++	if not follow_sights or manual or not orbit or driver_view:amount=.0
++	var k:=1.-exp(-dt*5.7)
++	attention=lerpf(attention,amount,k)
++	bearing=toward
++	lift_to=lerpf(lift_to,lift*amount,k)
++	extra_lens=lerpf(extra_lens,widen*amount,k)
++	if not manual:elevation=neutral+lift_to
+ 
+ func reset(h:float,kart:bool,snap:=true)->void:
++	attention=.0
++	follow_sights=false
++	lift_to=.0
++	extra_lens=.0
+ 	orbit=kart
+ 	previous_heading=h
+ 	tilt_limit=.24
+@@ -51,6 +72,10 @@
+ 
+ func switch_view()->void:
+ 	# Keep the compass bearing, including a deliberate look over a shoulder.
++	attention=.0
++	follow_sights=false
++	lift_to=.0
++	extra_lens=.0
+ 	driver_view=not driver_view
+ 	neutral=-.055 if driver_view else -.235
+ 	elevation=clampf(elevation,-1.19,.23) if manual else neutral
+@@ -65,6 +90,11 @@
+ func input(x:float,y:float,z:float)->void:
+ 	var chase:=orbit and not driver_view
+ 	if absf(x)+absf(y)>.000001:
++		if not manual and attention>.001:
++			desired=yaw
++			elevation=pitch
++		follow_sights=false
++		attention=.0
+ 		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
+ 		# A hill can lift the boom temporarily. Only explicit tilt edits
+ 		# the saved pitch, starting from the reachable angle on this slope.
+@@ -88,13 +118,15 @@
+ 	if orbit and manual:
+ 		desired=wrapf(desired+turn_delta,-PI,PI)
+ 		yaw=wrapf(yaw+turn_delta,-PI,PI)
+-	elif orbit:desired=heading
++	elif orbit:desired=heading+attention*clampf(angle_difference(heading,bearing),-1.815,1.49)
+ 	var rate:=10.5 if recentering else (31. if manual or not orbit else 7.3+pace*.29)
+ 	# Avoid the snap from a parked portrait back into chase. Match normal
+ 	# turns without a hard shoulder cut when the kart is facing away.
+ 	var across:=angle_difference(yaw,desired)*(1.-exp(-dt*rate))
+ 	if recentering or (orbit and not manual):
+-		var cap:=dt*(4.75 if recentering else 3.48)
++		# A guided look away from a landmark can span half a turn. Limit the
++		# pan speed for passengers only. Manual input keeps the responsive orbit.
++		var cap:=dt*(4.75 if recentering else (1.155 if follow_sights else 3.48))
+ 		across=clampf(across,-cap,cap)
+ 	yaw=wrapf(yaw+across,-PI,PI)
+ 	var rise_to:=(elevation-pitch)*(1.-exp(-dt*(11. if recentering else 29.)))
+@@ -150,7 +182,7 @@
+ 		direction=ray(angle_h,angle_v)
+ 	else:
+ 		var fast:=smoothstep(1.,14.,absf(r.speed))
+-		lens=lerpf(57.,63.,fast)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
++		lens=lerpf(57.,63.,fast)+extra_lens+(-4. if landmark else 0.)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
+ 		var center:=Rover.vector(r.pos,floor_eye+.525)
+ 		var chase:=clampf((2.53+.34*fast+.94*airtime)/zoom,1.06,5.16)
+ 		var move:=Rover.forward(angle_h)
+@@ -203,5 +235,5 @@
+ 		eye=center-look*arm
+ 		eye.y=maxf(eye.y,g.height(Rover.flat(eye))+.20)
+ 		var ahead:=r.steer*fast*.069 if not manual and not rear else .0
+-		direction=ray(angle_h+ahead,clampf(angle+.013,-1.465,.53))
++		direction=ray(angle_h+ahead,clampf(angle+.013+(.146*smoothstep(1.3,2.44,arm)+.0059*maxf(0.,extra_lens) if landmark and not rear else .0),-1.465,.53))
+ 	settled=true
+--- a/explore/journal.gd
++++ b/explore/journal.gd
+@@ -40,6 +40,42 @@
+ var pointer:=Vector2(-1,-1)
+ var v:Node
+ var relief:ImageTexture
++var section:ImageTexture
++var section_point:=Vector2.INF
++var section_width:=.0
++var section_title:=""
++func regional(p:Vector2)->bool:
++	var r:JavaScriptObject=v.trail.ground.region
++	return r!=null and r.active and r.margin(p.x,p.y)<82.
++
++func _section(p:Vector2,span:float,a:float)->void:
++	var r:JavaScriptObject=v.trail.ground.region
++	var pixels:=148./span
++	if section==null or absf(section_width-span)>.05*span or section_point.distance_to(p)*pixels>7.5:
++		var buffer:=JavaScriptBridge.js_buffer_to_packed_byte_array(r.insetBytes(p.x,p.y,span))
++		if buffer.size()!=188*188*4:return
++		var im:=Image.create_from_data(188,188,false,Image.FORMAT_RGBA8,buffer)
++		if section:section.update(im)
++		else:section=ImageTexture.create_from_image(im)
++		section_point=p
++		section_width=span
++		section_title=r.nameAt(p.x,p.y)
++	var center:=MINI.get_center()
++	var scale_px:=148./section_width
++	var offset:=(p-section_point)*scale_px
++	draw_texture_rect_region(section,MINI,Rect2(Vector2(20.,20.)+offset,MINI.size))
++	if v.pin.is_finite():
++		var dir:Vector2=(v.pin-p)*scale_px
++		if maxf(absf(dir.x),absf(dir.y))<62.:
++			_flag(center+dir,.75)
++	var path:PackedVector2Array=v.path_to_here
++	var area_px:=MINI.grow(-2.)
++	for i in range(path.size()-1,maxi(0,path.size()-96),-1):
++		var a1:=center+(path[i]-p)*scale_px
++		var a2:=center+(path[i-1]-p)*scale_px
++		if area_px.has_point(a1) and area_px.has_point(a2):draw_line(a1,a2,FIR,2.,true)
++	draw_circle(center,12.,NIGHT)
++	_arrow(center,a,9.5,GOLD)
+ var pins:=PackedVector2Array()
+ var z:=1.
+ var origin:=Vector2.ZERO
+@@ -402,6 +438,7 @@
+ 	words(v.park.park.to_upper(),84,55,16,GOLD)
+ 	var place:String=v.park.trail
+ 	if v.survey:place="Free camera"
++	elif v.roaming and regional(v.here()):place=section_title if not section_title.is_empty() else "Free drive"
+ 	elif v.roaming and v.nearby.z>14.:
+ 		var label:String=v.trail.ground.field.label_at(v.here(),38.)
+ 		if label.is_empty():label=v.rover.street
+@@ -415,7 +452,7 @@
+ 		return
+ 	if v.roaming:
+ 		_free(pad)
+-		dispatch.radio(pad)
++		if not regional(v.here()):dispatch.radio(pad)
+ 		return
+ 	if v.selected>=0:
+ 		var i:int=v.selected
+@@ -563,7 +600,8 @@
+ 	var span:=Vector2.ONE*clampf(130.+v.survey.altitude*4.,165.,650.)
+ 	var corner:Vector2=(eye-span*.5).clamp(bounds.position,bounds.end-span)
+ 	box(MINI.grow(5.),NIGHT,8)
+-	_map_at(MINI,Rect2(corner,span),false)
++	if regional(eye):_section(eye,span.x,v.survey.yaw)
++	else:_map_at(MINI,Rect2(corner,span),false)
+ 	box(Rect2(33,545,23,23),NIGHT,12)
+ 	words("N",44.5,561,13,CREAM,false,1)
+ 	box(Rect2(28,495,150,36),NIGHT,11)
+@@ -599,15 +637,20 @@
+ 	var span:=Vector2.ONE*(156. if v.has_kart else 97.)
+ 	var corner:= (p-span*.5).clamp(bounds.position,bounds.end-span)
+ 	box(MINI.grow(5.),NIGHT,8)
+-	_map_at(MINI,Rect2(corner,span),false)
++	var far:=regional(p)
++	if far:_section(p,span.x,v.rover.heading if v.has_kart else v.rig.yaw)
++	else:_map_at(MINI,Rect2(corner,span),false)
+ 	box(Rect2(33,545,23,23),NIGHT,12)
+ 	words("N",44.5,561,13,CREAM,false,1)
+ 	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
++	if far:
++		trail="%d m elev."%roundi(v.rover.floor_y+v.trail.datum)
++		if v.field_driver:trail="To Skull Rock" if v.field_driver.lookout else "%.2f km left"%((v.field_driver.span-v.field_driver.lap)*.001)
+ 	box(Rect2(28,495,151,36),NIGHT,11)
+ 	words(trail,103,519,16,CREAM,true,1)
+ 	button(SKY,"Free cam",PadKeys.hint("Hold {lb}") if pad else "Tab")
+ 	button(MODE,"Walk" if v.has_kart else "Drive",PadKeys.hint("{l3}") if pad else "V")
+-	button(AUTO,"Guide",PadKeys.hint("{down}") if pad else "G")
++	button(AUTO,"Stop" if v.field_driver else "Places" if far and not v.rig.landmark else "Guide",PadKeys.hint("{down}") if pad else "G")
+ 	var line:="On foot"
+ 	if v.has_kart:
+ 		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
+@@ -632,6 +675,8 @@
+ 		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
+ 	if v.time_left>0.:
+ 		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))
++	elif far and v.edge_warning<17.:
++		draw_string_hint(v.trail.ground.region.notice(),Vector2(640,107),398.)
+ 	elif v.edge_warning<23.:
+ 		draw_string_hint("Survey boundary   ·   %d m     /     %s   Return to loop"%[roundi(v.edge_warning),"Map" if pad else "T"],Vector2(640,107),439.)
+ 	elif dispatch.f.banner>.0 and dispatch.f.event==dispatch.f.RETURNED:

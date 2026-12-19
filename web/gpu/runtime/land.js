@@ -1,0 +1,126 @@
+// Coordinates throughout the map are metres east and south of the trail datum.
+// Only the last step into a GPU vertex multiplies by the game's display scale.
+export const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
+const bin=(x,z)=>4096*Math.floor(z/256)+Math.floor(x/256);
+export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+export function unpack(bytes,width){
+ const n=bytes.length/3,q=new Float32Array(n),c=new Uint8Array(n);
+ for(let k=0,v=0;k<n;k++){
+  const d=bytes[3*k]+bytes[3*k+1]*256;v=(k%width?v+d:d)&65535;
+  q[k]=v/12-128;c[k]=bytes[3*k+2];
+ }
+ return {q,c,width};
+}
+export function bilinear(a,width,u,v){
+ const ix=Math.floor(u),iz=Math.floor(v),k=iz*width+ix;
+ u-=ix;v-=iz;
+ return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+width]*(1-u)+a[k+width+1]*u)*v;
+}
+export function lines(input){
+ const a=new Int32Array(input.buffer,input.byteOffset,input.byteLength/4);
+ const all=[];
+ for(let i=0;i<a.length;){
+  const kind=a[i],n=a[i+1],name=a[i+2];i+=4;
+  const xy=new Float64Array(n*2);
+  let x=0,z=0,west=Infinity,north=Infinity,east=-Infinity,south=-Infinity;
+  for(let j=0;j<n;j++){
+   x+=a[i++];z+=a[i++];xy[j*2]=x*.1;xy[j*2+1]=z*.1;
+   west=Math.min(west,xy[j*2]);east=Math.max(east,xy[j*2]);
+   north=Math.min(north,xy[j*2+1]);south=Math.max(south,xy[j*2+1]);
+  }
+  all.push({kind,name,xy,west,north,east,south});
+ }
+ return all;
+}
+export class District {
+ constructor(meta,vertical,paths){
+  this.meta=meta;this.width=meta.bounds[2]/meta.tile;this.height=meta.bounds[3]/meta.tile;
+  this.base=unpack(vertical,meta.bounds[2]/meta.coarse+1);
+  this.x0=meta.bounds[0];this.z0=meta.bounds[1];
+  this.roads=lines(paths);this.rings=this.roads.filter(s=>!s.kind);
+  this.bins=new Map();this.rows=new Map();
+  for(const line of this.roads){
+   const {xy,kind}=line;
+   for(let j=2;j<xy.length;j+=2){
+    const x=xy[j-2],z=xy[j-1],dx=xy[j]-x,dz=xy[j+1]-z;
+    const lowX=Math.floor(Math.min(x,x+dx)/256),lowZ=Math.floor(Math.min(z,z+dz)/256);
+    const highX=Math.floor(Math.max(x,x+dx)/256),highZ=Math.floor(Math.max(z,z+dz)/256);
+    const edge={x,z,dx,dz,inv:1/(dx*dx+dz*dz),kind,name:line.name};
+    for(let v=lowZ;v<=highZ;v++){
+     if(kind===0){
+      if(!this.rows.has(v))this.rows.set(v,[]);
+      this.rows.get(v).push(edge);
+     }
+     for(let u=lowX;u<=highX;u++){
+      const i=v*4096+u;
+      if(!this.bins.has(i))this.bins.set(i,[]);
+      this.bins.get(i).push(edge);
+     }
+    }
+   }
+  }
+ }
+ baseY(x,z){
+  const {width,q}=this.base;
+  return bilinear(q,width,clamp((x-this.x0)/128,0,width-1.00001),clamp((z-this.z0)/128,0,q.length/width-1.00001));
+ }
+ cell(x,z){
+  const u=Math.floor((x-this.x0)/2048),v=Math.floor((z-this.z0)/2048);
+  return u<0||u>=this.width||v<0||v>=this.height?-1:v*this.width+u;
+ }
+ inside(x,z){
+  let odd=false;
+  const row=this.rows.get(Math.floor(z/256));
+  if(!row)return false;
+  for(const a of row){
+   if((a.z>z)!==(a.z+a.dz>z)&&x<a.x+a.dx*(z-a.z)/a.dz)odd=!odd;
+  }
+  return odd;
+ }
+ nearby(x,z,radius){
+  const found=new Set();
+  for(let v=Math.floor((z-radius)/256);v<=Math.floor((z+radius)/256);v++)
+   for(let u=Math.floor((x-radius)/256);u<=Math.floor((x+radius)/256);u++){
+    const list=this.bins.get(v*4096+u);if(list)for(const edge of list)found.add(edge);
+   }
+  return found;
+ }
+ nearest(x,z,range=16,type=1){
+  let best=range*range,hit=null;
+  for(const a of this.nearby(x,z,range)){
+   if(type===0?a.kind!==0:a.kind<type)continue;
+   const t=clamp(((x-a.x)*a.dx+(z-a.z)*a.dz)*a.inv,0,1);
+   const px=a.x+a.dx*t,pz=a.z+a.dz*t;
+   const d=(px-x)**2+(pz-z)**2;
+   if(d<best){hit={x:px,z:pz,distance:Math.sqrt(d),way:a};best=d}
+  }
+  return hit;
+ }
+ // Exact even-odd containment, including the disconnected coast and inholdings.
+ gap(x,z,r=28){
+  const d=this.nearest(x,z,r,0)?.distance??r;
+  return this.inside(x,z)?d:-d;
+ }
+}
+export const radius=128, W=2*radius+1, span=512, maskSide=1024, tile=32;
+export function contact(patch,x,z){
+ const u=clamp(x-patch.x+radius,0,2*radius-.0001),v=clamp(z-patch.z+radius,0,2*radius-.0001);
+ const a=patch.alt,i=Math.floor(u),j=Math.floor(v),k=i+j*W,s=u-i,t=v-j;
+ return s+t<=1?a[k]*(1-s-t)+a[k+1]*s+a[k+W]*t:
+        a[k+W+1]*(s+t-1)+a[k+W]*(1-s)+a[k+1]*(1-t);
+}
+export function roadType(kind){return kind===6?5:kind===5?5:kind===4?6:kind===1?1:0}
+export function maskIndex(patch,x,z){
+ const ix=Math.round((x-patch.x)*2)+maskSide/2,iz=Math.round((z-patch.z)*2)+maskSide/2;
+ if(ix<0||ix>=maskSide||iz<0||iz>=maskSide)return -1;
+ return (ix+iz*maskSide)*4;
+}
+export function surface(patch,x,z,margin=0){
+ const k=maskIndex(patch,x,z),a=patch.mask;
+ if(k<0)return 0;
+ const kind=a[k+1];
+ if(kind&&Math.abs(a[k]-128)/12<roadWidth(kind)+.14*margin)return roadType(kind);
+ if(a[k+3]<8+margin)return 1;
+ return a[k+2]>75?4:0;
+}
+export function roadWidth(kind){return kind===6?3.64:kind===5?2.85:2.35}

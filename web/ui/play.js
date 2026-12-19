@@ -144,11 +144,14 @@ function controls(){
  if(playing)html+='<button class="glass" id="toPause">Back to pause</button>';
  return html;
 }
+let fieldAtlas;
+window.parkAtlas=()=>{if(playing&&window.parkScene?.roam&&!$('sheet').open)sheet('atlas')};
 function sheet(which){
+ if(fieldAtlas){fieldAtlas.dispose();fieldAtlas=null}
  activeSheet=which;
  if(playing&&!$('sheet').open){release();window.parkControl?.('pause',true)}
  $('sheet').dataset.page=which;
- $('heading').textContent=Guide.sections[which]||({duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
+ $('heading').textContent=Guide.sections[which]||({atlas:parks[tag][0]+'  /  Park map',duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
  $('dismiss').hidden=Duo.repair;
  if(which==='duo')txt=Duo.render();
@@ -182,6 +185,7 @@ function sheet(which){
    row('Race',btn('Restart','restart'),'Press down on your D-pad for Auto drive. Click your right stick to recenter.'):
    racing?row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'))+row('Race',pair(btn('Auto drive','autoDrive'),btn('Restart','restart'))):
    (lastView==='map'?'':row('Postcard',btn('Take photo '+(Controller.source==='pad'?Legend.key(Controller.pad,2):'· O'),'snapshot'))+row('Zoom',pair(btn('−','outZoom'),btn('+','inZoom')))))+
+  (window.parkScene?.roam?row('Explore',pair(btn('Park map','allPlaces'),btn('Trail guide','trailGuide'))):'')+
   row('Weather and time',pair(btn('Weather','rain'),btn('Day / night','day')))+
   '<div class="actions"><button id="resume" class="primary">Resume</button><button id="return" class="glass">Leave park</button></div>';
  }
@@ -195,6 +199,9 @@ function sheet(which){
  bind('setupFromHelp',()=>Guide.start('controls','setup'));
  pick('PreviewButtons',v=>{previewFamily=v;sheet('controls');$('PreviewButtons').focus()});
  bind('toPause',()=>sheet('pause'));
+ bind('allPlaces',()=>sheet('atlas'));
+ bind('trailGuide',()=>{$('sheet').close();window.parkControl('trail_map')});
+ if(which==='atlas')fieldAtlas=window.parkScene.roam.showMap($('sheet'),box);
  if(which==='duo')Duo.bind();
  Guide.bind(which);
  Controller.unarm();

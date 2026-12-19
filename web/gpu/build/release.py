@@ -18,6 +18,24 @@ from native import PARKS, WALKS, HERE
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
 
+DISTRICTS=['JOTR','OLYM','YOSE']
+PARK_DATA=HERE.parent/'parks'
+def landscapes():
+    field=os.getenv('PARKBOUND_FIELD_CACHE')
+    if field:
+        # Read only. pack.py always copies the cover grid before adding water.
+        source=Path(field).resolve(strict=True)
+        if not Path('field').exists():
+            Path('field').symlink_to(source,target_is_directory=True)
+        elif Path('field').resolve()!=source:
+            raise RuntimeError('A different park survey is present in the working directory')
+    else:
+        for tool,args in [('source',[]),('survey_sources',['lines','dem']),
+                          ('relief',[]),('cover',[])]:
+            subprocess.run([sys.executable,PARK_DATA/(tool+'.py'),*args],check=True)
+    for stage in ['pack','check','skull/bake','formation']:
+        subprocess.run([sys.executable,PARK_DATA/(stage+'.py')],check=True)
+
 def bake():
     Path('figures').mkdir(exist_ok=True)
     Path('bake').mkdir(exist_ok=True)
@@ -45,6 +63,7 @@ def bake():
         run('materials',tag)
         run('occlusion',tag)
         run('world',tag)
+    landscapes()
     return Path('renderer')
 
 def records(obj):
@@ -60,13 +79,21 @@ def deliver(src,out):
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
-    for tag in ['cast','textures']+PARKS+WALKS:
+    for tag in ['cast','textures']+PARKS+WALKS+[p+'-region' for p in DISTRICTS]+['JOTR-skull']:
         name=tag+'.json'
         data=json.loads((src/name).read_bytes())
         if tag=='cast':
             assert len(data['drivers'])==12 and data['actors'] and data['weights']
             for entry in data['drivers']:
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
+        elif tag.endswith('-region'):
+            assert data['code']==tag[:4] and data['version']==1
+            assert len(data['cells'])>500 and data['step']==8 and data['tile']==2048
+            assert all(item['size']==257*257*3 for item in data['cells'].values())
+            assert {'ridges','lines','rim'}.issubset(data['files'])
+        elif tag=='JOTR-skull':
+            assert data['version']==2 and len(data['pages'])>200
+            assert {'tour','pace','look','slow','cap','draws','bed'}.issubset(data['files'])
         elif tag!='textures':
             assert data['name']==tag and data['version']==3 and data['draws']
             assert bool(data.get('visit'))==(tag in WALKS)
@@ -88,7 +115,7 @@ def deliver(src,out):
         shutil.copyfile(src/name,out/name)
     for f in ['sunrise.png','icons.png']:shutil.copyfile(src/f,out/f)
     shutil.copytree(HERE.parent/'runtime',out,dirs_exist_ok=True)
-    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS),'local trail areas.')
+    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS),'full park maps including Skull Rock.')
 
 if __name__=='__main__':
     os.environ.setdefault('OMP_NUM_THREADS',str(min(10,os.cpu_count() or 2)))

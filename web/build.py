@@ -40,7 +40,7 @@ def credits(dist):
     g = REPO / "geography"
     refs = [REPO / "references.md", g / "README.md"]
     refs += [g / "explore" / f for f in ("README.md", "jotr.md", "olym.md", "yose.md", "lost-found.md")]
-    refs.extend([g / "tour/README.md", HERE / "controller-art.md"])
+    refs.extend([g / "tour/README.md", HERE / "controller-art.md", HERE / "gpu/parks/sources.md"])
     (dist / "sources.txt").write_bytes(b"\n\n".join(p.read_bytes() for p in refs))
 
 

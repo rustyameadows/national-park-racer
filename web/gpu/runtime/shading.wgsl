@@ -434,6 +434,10 @@ fn studioFloor(i:Out)->vec3f{
 }
 @fragment fn ground(i:Out)->@location(0) vec4f {
  if(u.site.y>.5){return vec4f(studioFloor(i),1.);}
+ if(u.region.w>.5&&i.kind==1u){
+  let home=(i.world.xz/u.weather.w-u.trail.xy)/u.trail.z;
+  if(any(home<vec2f(0.))||any(home>vec2f(1.))){discard;}
+ }
  let v=normalize(u.eye.xyz-i.world);let n=outward(i,v,select(.181,.05,i.kind==3u));let light=probe(i.world);
  var l=vec3f(.0);
  if(i.kind==1u){l=hillside(i,v,n,light);}

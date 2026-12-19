@@ -13,6 +13,8 @@ function layout(d,bindings) {
 }
 const vbuf={arrayStride:32,attributes:[
  {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'snorm8x4'},{shaderLocation:2,offset:16,format:'unorm8x4'},{shaderLocation:3,offset:20,format:'float32x2'},{shaderLocation:4,offset:28,format:'uint16x2'}]};
+const hand={arrayStride:28,attributes:[...vbuf.attributes.slice(0,3),
+ {shaderLocation:3,offset:20,format:'float16x2'},{shaderLocation:4,offset:24,format:'uint16x2'}]};
 const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split(' ');
 // The same authored surface families and snow lines as atlas/regions.gd.
 // Last column is the vertical datum of each local game scene.
@@ -35,7 +37,7 @@ export async function createView(d,canvas,options,assets,side){
  const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR'].includes(park);
  const quality=options.quality==='high'||studio,fast=!!options.lite&&!studio,msaa=fast?1:4;
  const climate=studio?0:({JOTR:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
- const {world,map,inks,cast,detail}=assets;
+ const {world,map,inks,cast,detail,region}=assets;
  class View{
  async init(){
   this.d=d;this.stamp={};this.driverBinds=new Map();
@@ -70,8 +72,9 @@ export async function createView(d,canvas,options,assets,side){
   this.weights=d.createBuffer({size:(cast.weights+144)*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   this.poses=d.createBuffer({size:this.poseData.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   const empty=d.createBuffer({size:32,usage:GPUBufferUsage.STORAGE});
-  this.binder=(models,shapes)=>bind(d,null,[this.uniform,models,repeat,clamp,...inks.slice(0,7),shapes,this.weights,inks[7],map.exposure,...inks.slice(8)],0,commonLayout);
-  this.base=this.binder(map.models,empty);
+  this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8)],0,commonLayout);
+  this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
+  if(region){const paints=inks.slice();paints[9]=region.texture;this.regionBase=this.binder(map.models,empty,paints)}
   this.scenes=Array.from({length:4},()=>[]);
   for(const dr of world.draws)this.scenes[planIndex(dr[0])].push(dr);
   this.frames=Array(146);
@@ -83,12 +86,14 @@ export async function createView(d,canvas,options,assets,side){
  async compile(d,fmt,commonLayout,sunLayout,clamp){
   const [common,shapes,optics,post,effects,coat,terrain]=await Promise.all(['frame','geometry','shading','post','fx','coat','terrain'].map(n=>text(n+'.wgsl')));
   const base='diagnostic(off, derivative_uniformity);\n'+common;
-  const mod=await shader(d,'field',base+shapes+optics+coat+terrain);
+  const mod=await shader(d,'field',base+shapes+optics+coat+terrain+
+   (region?await text('country.wgsl'):'')+(region?.hasRock?await text('boulders.wgsl'):''));
   const plan=d.createPipelineLayout({bindGroupLayouts:[commonLayout,sunLayout]});
   const mono=d.createPipelineLayout({bindGroupLayouts:[commonLayout]});
-  const render=(part,vert='draw',shadow=false)=>{
-   let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
-   if(part==='crystal'||part==='marker'||part==='spray'){
+  const render=(part,vert='draw',shadow=false,sculpted=false)=>{
+   let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[sculpted?hand:vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
+   if(part==='rockGrove'&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
+   if(part==='crystal'||part==='marker'||part==='spray'||part==='campGlass'){
     state.depthStencil.depthWriteEnabled=false;
     state.fragment.targets[0].blend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}};
    }
@@ -112,6 +117,15 @@ export async function createView(d,canvas,options,assets,side){
   await this.wakes.init(d,base,mono);
   this.comb=scene.at(-1);[this.beacons,this.spray]=await Promise.all([render("marker"),render("spray")]);
   this.pipes={near,far,sky,scene:scene.slice(0,6)};
+  if(region)this.surveyPipe=await render("country");
+  if(region?.hasRock){
+   const [near,far,floor,flora,timber,windows,sky]=await Promise.all([
+    render('shadow','shadowNear',true,true),render('shadow','shadowFar',true,true),
+    ...['rockGround','rockGrove','rockBuilt','campGlass'].map(s=>render(s,'draw',false,true)),
+    d.createRenderPipelineAsync({label:'Mojave sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
+   ]);
+   this.formationPipes={near,far,floor,flora,timber,windows,sky};
+  }
  }
  async postprocess(d,base,post,fmt,clamp) {
   const suffix=msaa>1?'multisampled_2d':'2d';
@@ -121,10 +135,33 @@ export async function createView(d,canvas,options,assets,side){
   this.postGroup=bind(d,this.post,[this.uniform,clamp,this.hdr,this.depth,this.fs]);
  }
  partFrame(i){return this.frames[(i+146)%146]||this.frame}
+ groundContext(){
+  const rock=region?.showRock?region.formation:null;
+  if(this.site===rock)return;
+  this.site=rock;this.sunCache=false;this.driverBinds.clear();this.history=0;this.frames.fill(null);
+  this.rockBase=null;this.paint=inks;
+  const site=rock?.meta||world;
+  this.shift=rock?site.origin.map(q=>q*world.scale):[0,0,0];
+  this.sun=norm(site.sun);this.sx=norm(cross([0,1,0],this.sun));this.sy=cross(this.sun,this.sx);
+  const survey=site.map;
+  this.staticFocus=[survey[0]+survey[2]/2,survey[3]+survey[4]*.36,survey[1]+survey[2]/2];
+  if(rock){
+   const paints=this.paint=inks.slice();paints[3]=rock.crown;paints[4]=rock.lighting;paints[5]=rock.sky;paints[6]=rock.sign;
+   this.rockBase=this.binder(rock.models,this.empty,paints);
+  }
+ }
  globals(packet){
+  this.groundContext();
+  const scene=this.site?.meta||world;
   const {drivers,values,cues,events,night,weather}=packet;
   this.drivers=drivers;this.cues=cues;this.events=events;
-  const fr=this.frame=packet.screens[side];
+  const fr=this.frame=this.site?packet.screens[side].slice():packet.screens[side];
+  if(this.site){
+   const adjust=i=>{fr[i+3]-=this.shift[0];fr[i+7]-=this.shift[1];fr[i+11]-=this.shift[2]};
+   adjust(16);adjust(32);
+   const info=cast.drivers[drivers[0]];
+   for(let j=info.start;j<info.start+info.parts;j++)adjust(220+j*12);
+  }
   const now=fr[2];
   if(this.previousTime>now||now-this.previousTime>1.2||this.lastDriver!==drivers[0]){
    this.history=0;this.frames.fill(null);
@@ -142,7 +179,7 @@ export async function createView(d,canvas,options,assets,side){
   this.weather=state;
   this.reflectRoad=!!(this.mirrors&&wet>0);
   fr[12]=wet;
-  vals.set([...right,f/aspect,...up,f,...back,near,...at,fr[3],fr[2],climate,fr[5],fr[6],...this.sun,fr[11],...world.map.slice(0,4),world.map[4],width,height,+studio]);
+  vals.set([...right,f/aspect,...up,f,...back,near,...at,fr[3],fr[2],climate,fr[5],fr[6],...this.sun,fr[11],...scene.map.slice(0,4),scene.map[4],width,height,+studio]);
   vals.set([...this.sx,world.instances,...this.sy,+!studio,...this.sun,0],32);
   const radius=studio?4.5:explore?21:25.5;
   const position=studio?[0,.92,0]:add(at,back,-radius*.46);
@@ -150,9 +187,11 @@ export async function createView(d,canvas,options,assets,side){
   let center=add(position,this.sx,Math.round(dot(this.sx,position)/cell)*cell-dot(this.sx,position));
   center=add(center,this.sy,Math.round(dot(this.sy,position)/cell)*cell-dot(this.sy,position));
   this.nearBox=[center,radius];
-  vals.set([...center,radius,...this.staticFocus,world.map[2]*.705,1/this.size0,1/this.size1,fast?0:quality?2:1,Math.max(fr[15],1),fr[4],fr[7],t,+studio,0,0,0,0],44);
+  vals.set([...center,radius,...this.staticFocus,scene.map[2]*(this.site?.647:.705),1/this.size0,1/this.size1,fast?0:quality?2:1,Math.max(fr[15],1),fr[4],fr[7],t,+studio,0,0,0,0],44);
   vals.set(fr.subarray(28,220),64);
   vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
+  if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,+region.active,...this.shift,+!!this.site],284);
+  if(this.site)vals[63]=msaa;
   if(this.reflectRoad){
    const rider=origin(fr,32+16*packet.main[side]);
    let slope=[0,.001,0];
@@ -173,7 +212,7 @@ export async function createView(d,canvas,options,assets,side){
    if(!fr[28+16*slot])continue;
    const part=assets.ready.get(id);
    if(!part)continue;
-   if(!this.driverBinds.has(id))this.driverBinds.set(id,this.binder(this.poses,part.morph));
+   if(!this.driverBinds.has(id))this.driverBinds.set(id,this.binder(this.poses,part.morph,this.paint));
    const [x,y,z]=origin(fr,32+16*slot);
    const dist=Math.hypot(at[0]-x,at[1]-y,at[2]-z);
    const visible=inside(this.cull,x,y+.8,z,1.98,2.24,2.12);
@@ -243,7 +282,19 @@ export async function createView(d,canvas,options,assets,side){
    }
    pass.drawIndexed(a[1],a[5],a[2],a[3],a[4]);calls++;triangles+=a[1]*a[5]/3;
   };
-  for(let id=mode>0?1:0;id<4;id++){
+  const outside=region?.active&&!far;
+  if(outside){
+   const emitted=region.draw(this,pass,mode);
+   calls+=emitted[0];triangles+=emitted[1];this.stamp.rings=emitted[0];
+   pass.setBindGroup(0,this.base);original();
+  }
+  if(this.site){
+   const emitted=this.site.draw(this,pass,mode);calls+=emitted[0];triangles+=emitted[1];
+   if(light)pass.setPipeline(this.pipes.near);
+   pass.setBindGroup(0,this.base);original();
+  }
+  const visibleHome=!this.site&&(!outside||region.margin(region.at.x,region.at.z)>-1800);
+  for(let id=mode>0||outside?1:0;visibleHome&&id<4;id++){
    if(!mode)pass.setPipeline(this.pipes.scene[id]);
    for(const row of this.scenes[id]){
     if(!far&&row[14]&&detail.live.has(row[14]))continue;
@@ -259,7 +310,8 @@ export async function createView(d,canvas,options,assets,side){
    }
   }
   if(far)return [calls,triangles];
-  for(const a of this.finds)if(a[0]!==15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++;triangles+=a[1]/3}
+  if(!mode)pass.setPipeline(this.pipes.scene[3]);
+  if(visibleHome)for(const a of this.finds)if(a[0]!==15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++;triangles+=a[1]/3}
   if(!mode)pass.setPipeline(this.pipes.scene[4]);
   for(const {part,dist,visible,group} of this.racers){
    if(!mode&&!visible||light&&dist>65||mode===3&&dist>40)continue;
@@ -287,7 +339,7 @@ export async function createView(d,canvas,options,assets,side){
    pass.setPipeline(this.spray);pass.setBindGroup(0,this.base);original();
    for(const row of this.scenes[1])if(row[0]===13||row[0]===14)item(row,true);
   }
-  if(this.finds.length){
+  if(visibleHome&&this.finds.length){
    pass.setPipeline(this.beacons);pass.setBindGroup(0,this.base);original();
    for(const a of this.finds)if(a[0]===15){pass.drawIndexed(a[1],1,a[2],a[3],a[4]);calls++}
   }
@@ -314,7 +366,8 @@ export async function createView(d,canvas,options,assets,side){
   {
    const p=cmd.beginRenderPass({label:'land',colorAttachments:[{view:(this.ms||this.hdr).createView(),resolveTarget:this.ms?this.hdr.createView():undefined,loadOp:'clear',storeOp:this.ms?'discard':'store'}],depthStencilAttachment:{view:this.depth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'store'}});
    p.setBindGroup(0,this.base);p.setBindGroup(1,this.halo);
-   p.setPipeline(this.pipes.sky);p.draw(3);
+   if(this.site)p.setBindGroup(0,this.rockBase);
+   p.setPipeline(this.site?this.formationPipes.sky:this.pipes.sky);p.draw(3);
    this.stamp.view=this.list(p,0);
    p.end()
   }
