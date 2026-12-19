@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {waterCell} from './water.js';
 import {roadWidth,clamp,smooth,contact} from './land.js';
 import {palette,placements} from './painted.js';
 const sq=x=>x*x;
@@ -65,6 +66,11 @@ export function plant(field,patch){
   layer=(page&15)/15;
   // Built cells here often mean the road itself. The distance field
   // keeps the travel lane clear without stripping its adjacent brush.
+  if(field.shore&&Math.abs(x-cx)<=256&&Math.abs(z-cz)<=256){
+   const bank=waterCell(field.shore,Math.round(x-cx),Math.round(z-cz));
+   if(bank===2)return false;
+   if(bank===1&&c===80)c=60;
+  }
   return c!==80&&c!==70;
  }
  function site(x,z){

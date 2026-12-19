@@ -89,11 +89,27 @@ export class Field extends District {
   const distant=bilinear(this.base.q,stride,bx,bz);
   let h=distant;
   let c=this.base.c[Math.round(bz)*stride+Math.round(bx)];
+  let habitat=.0;
+  if(distance>826&&distance<7632){
+   const ex=Math.floor(ux/1024),ez=Math.floor(vz/1024);
+   const hill=ex>=0&&ex<this.width/4?this.pages.get('v'+(ez*this.width/4+ex)):null;
+   if(hill){
+    const tx=ux/4-ex*256,tz=vz/4-ez*256;
+    const i=Math.round(tz)*257+Math.round(tx);
+    const fade=smooth(4736,7632,distance);
+    h+=(bilinear(hill.q,257,tx,tz)-h)*(1-fade);
+    if(fade<.65)c=hill.c[i];
+    habitat=(hill.cover[i]&15)*(1-fade)/15;
+   }
+  }
   if(local&&distance<2020){
    const tx=ux-ix*256,tz=vz-iz*256;
    const close=bilinear(local.q,257,tx,tz);
-   h=close+(distant-close)*smooth(1000,2020,distance);
-   c=local.c[Math.round(tz)*257+Math.round(tx)];
+   const q=Math.round(tz)*257+Math.round(tx);
+   const fade=smooth(1000,2020,distance);
+   h=close+(h-close)*fade;
+   if(fade<.5)c=local.c[q];
+   habitat=((local.cover[q]&15)/15)*(1-fade)+habitat*fade;
   }
   if(this.shore&&distance<=256){
    const value=waterCell(this.shore,dx,dz);
@@ -121,7 +137,7 @@ export class Field extends District {
     const y=this.siteRim[start+f];h=y+(h-y)*smooth(0,52,border);
    }
   }
-  this.cover=c;
+  this.cover=c;this.density=habitat;
   return h;
  }
  build(x,z){
@@ -135,12 +151,12 @@ export class Field extends District {
   const floats=new Float32Array(vb.buffer),snorm=new Int8Array(vb.buffer);
   const blocks=[],grids=[];
   for(const step of [1,4,16,64,256]){
-   const height=new Float32Array(W*W),type=new Uint8Array(W*W);
+   const height=new Float32Array(W*W),type=new Uint8Array(W*W),density=new Uint8Array(W*W);
    for(let j=0,k=0;j<W;j++)for(let i=0;i<W;i++,k++){
     const dx=(i-radius)*step,dz=(j-radius)*step;
-    height[k]=this.sample(x+dx,z+dz,dx,dz);type[k]=this.cover;
+    height[k]=this.sample(x+dx,z+dz,dx,dz);type[k]=this.cover;density[k]=Math.round(this.density*255);
    }
-   grids.push({step,height,type});
+   grids.push({step,height,type,density});
   }
   const alt=grids[0].height;
   // Resolve a level from the water interior before fitting the bank. Broad
@@ -175,7 +191,7 @@ export class Field extends District {
   }
   let v=0;
   for(let level=0;level<grids.length;level++){
-   const {step,height,type}=grids[level];
+   const {step,height,type,density}=grids[level];
    const wide=grids[level+1];
    if(wide)for(let j=0;j<W;j++)for(let i=0;i<W;i++){
     const d=Math.max(Math.abs(i-radius),Math.abs(j-radius));
@@ -199,7 +215,7 @@ export class Field extends District {
      snorm[a+12]=Math.round(nx*inv);snorm[a+13]=Math.round(ny*inv);snorm[a+14]=Math.round(nz*inv);
      vb[a+16]=face===10?255:0;vb[a+17]=face===30||face===40||face===90?255:face===20?105:0;
      vb[a+18]=face===80?255:0;vb[a+19]=face===70?255:0;
-     floats[w+5]=face===60?1:0;floats[w+6]=face===20?1:0;
+     floats[w+5]=face===60?1:0;floats[w+6]=density[k]/255;
      vb[a+28]=33;
      lo=Math.min(lo,h);hi=Math.max(hi,h);v++;
     }

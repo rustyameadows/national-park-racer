@@ -16,7 +16,7 @@ const stops={
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
   ['Hurricane Ridge',33090.7,-11571.2,-1.95,'Hurricane Ridge Road'],
-  ['Lake Crescent',7833.5,-20916.7,-1.56,'US 101 · South shore'],
+  ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
   ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'West to the Pacific'],

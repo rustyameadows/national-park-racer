@@ -34,6 +34,20 @@ fn waterways(p:vec3f,n:vec3f,view:vec3f,d:f32,vis:f32,sky:f32,salt:bool)->vec3f{
  let cusp=smoothstep(.38,.65,b*c*1.37)*smoothstep(.67,.99,abs(undulation));
  return mix(water,distanceColor,.18+.54*f)+gleam+cusp*(.18+.26*sky);
 }
+// Road paint is one signed sample per metre, copied into 2x2 blocks of
+// the half-metre path texture. Interpolate the original samples. Sampling
+// the doubled pixels directly turns every diagonal stripe into stair steps.
+fn centreline(metres:vec2f)->f32{
+ let p=metres-vec2f(.5);
+ let q=vec2i(floor(p));
+ let hi=vec2i(textureDimensions(fieldWay))/2-1;
+ let f=fract(p);
+ let a=textureLoad(fieldWay,2*clamp(q,vec2i(0),hi),0).a;
+ let b=textureLoad(fieldWay,2*clamp(q+vec2i(1,0),vec2i(0),hi),0).a;
+ let c=textureLoad(fieldWay,2*clamp(q+vec2i(0,1),vec2i(0),hi),0).a;
+ let d=textureLoad(fieldWay,2*clamp(q+vec2i(1),vec2i(0),hi),0).a;
+ return (mix(mix(a,b,f.x),mix(c,d,f.x),f.y)*255.-128.)/16.;
+}
 fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
  let y=u.site.x==2.;let forest=u.site.x==1.;
  let xz=p.xz;
@@ -56,7 +70,24 @@ fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
  var lay=select(vec3f(.47,.284,.137),vec3f(.22,.147,.087),forest||y);
  if(path.y>.63){lay=vec3f(.128,.129,.135);}
  else if(path.y>.38){lay=vec3f(.31,.18,.093);}
- let gap=abs((fieldValue.a*255.-128.)/16.);
+ let native=centreline(p.xz-u.trail.xy);
+ // Blend the two independently surveyed road alignments only at the
+ // edge. The tangent can run in opposite directions in the two files.
+ let local=p.xz-u.trail.xy;
+ let margin=min(min(local.x,local.y),u.trail.z-max(local.x,local.y));
+ var signedGap=native;
+ var blend=0.;
+ if(u.region.w>.5){
+  let cell=(p.xz-u.region.xy)*2.+512.;
+  let paint=textureSampleLevel(regionalWay,linearSampler,(cell+.5)/1024.,0.)*255.;
+  let k=f32(u32(round(255.*textureLoad(regionalWay,clamp(vec2i(cell+.5),vec2i(0),vec2i(1023)),0).g))&7u);
+  let extension=(32.*(paint.r-128.)+(paint.g-k)*.125)/384.;
+  let orient=dot(vec2f(dpdx(extension),dpdy(extension)),vec2f(dpdx(native),dpdy(native)));
+  blend=(1.-smoothstep(2.,34.,margin))*smoothstep(4.5,5.,k)*
+   (1.-smoothstep(316.,484.,max(abs(cell.x-512.),abs(cell.y-512.))));
+  signedGap=mix(native,select(-extension,extension,orient>=0.),blend);
+ }
+ let gap=abs(signedGap);
  let aa=max(.013,.54*fwidth(gap));
  if(kind>200.){
   let aggregate=.77+broad*.15+fleck*.17+(grit-.46)*.29;
@@ -64,12 +95,16 @@ fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
   if(kind<216.){lay=mix(vec3f(.33,.202,.099),vec3f(.48,.32,.19),grit)*(.69+.57*fleck);}
   if(kind>242.){
    let yellow=select(1.-smoothstep(.045-aa,.061+aa,abs(gap-.137)),0.,y);
-   let white=1.-smoothstep(.045-aa,.06+aa,abs(gap-3.44));
+   let white=1.-smoothstep(.045-aa,.06+aa,abs(gap-3.26));
    let wear=(.27+.61*fleck+.12*grit)*(1.-smoothstep(.04,.44,aa));
    lay=mix(lay,vec3f(.83,.476,.075),yellow*wear);
    lay=mix(lay,vec3f(.757,.734,.678),white*wear);
   }
   coverage=smoothstep(.08,.96,path.x+(grit-.48)*.23);
+  if(kind>242.){
+   let fringe=1.-smoothstep(3.57-aa,3.778+aa,gap+.13*(grit-.47));
+   coverage=mix(coverage,fringe,blend);
+  }
  }else{lay*=sand;}
  let paved=mix(earth,lay*(1.-.32*wet),coverage);
  return vec4f(mix(paved,surface,strength*select(.85,.97,y)),max(coverage,strength));

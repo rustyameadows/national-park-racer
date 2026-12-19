@@ -110,8 +110,10 @@ def compress(h,c,field=None):
     blend[:,:2].view('<u2')[:,0]=q.ravel()
     blend[:,2]=c.ravel()
     if field is not None:
-        take=np.arange(257)//2
-        blend[:,3]=field[np.ix_(take,take)].ravel()
+        if field.shape==h.shape:blend[:,3]=field.ravel()
+        else:
+            take=np.arange(257)//2
+            blend[:,3]=field[np.ix_(take,take)].ravel()
     return store(blend)
 
 def border(key):
@@ -143,6 +145,25 @@ def border(key):
     if not np.all(np.isfinite(out)):raise ValueError((key,'missing terrain edge samples',np.isnan(out).sum()))
     return store(out)
 
+def horizon(key,terrain,c,stands,cm):
+    """Intermediate land cover and relief, streamed in 8 km pages.
+    A view may extend well beyond the park's drivable administrative ring.
+    """
+    rows,cols=cm.shape[0]//4,cm.shape[1]//4
+    assert rows*4==cm.shape[0] and cols*4==cm.shape[1]
+    # Keep a full page around every extended sample taken by the kart.
+    disk=cm.reshape(rows,4,cols,4).any(axis=(1,3))
+    fringe=np.pad(disk,1)
+    include=np.logical_or.reduce([fringe[j:j+rows,i:i+cols]for j in range(3)for i in range(3)])
+    def part(pair):
+        j,i=map(int,pair)
+        area=np.s_[j*1024:j*1024+1025:4,i*1024:i*1024+1025:4]
+        zone=np.s_[j*512:j*512+513:2,i*512:i*512+513:2]
+        return str(i+j*cols),compress(terrain[area],c[area],stands[zone])
+    with ThreadPoolExecutor(4) as threads:items=dict(threads.map(part,np.argwhere(include)))
+    print(key,'relief',len(items),'horizon blocks',flush=True)
+    return items
+
 def compile(key):
     x,z,w,h=layout(key)
     terrain=np.load(f'field/{key}/high.npy',mmap_mode='r')
@@ -165,7 +186,8 @@ def compile(key):
     total=sum(v['chunks'][0][4]for v in cells.values())
     manifest={'version':2,'code':key,'bounds':[x,z,w,h],'utm':list(parks[key][5:]),'epsg':parks[key][0],
               'km2':round(int(footprint.sum())*.001024),'tile':UNIT,'step':STEP,'coarse':128,
-              'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total}
+              'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total,
+              'horizon':horizon(key,terrain,c,stands,cm)}
     save(key+'-region',manifest)
     print(key,len(cells),'pages',round(total/1e6,2),'MB','base',sum(d['size'] for d in manifest['files'].values())//1000,'kB raw',flush=True)
 

@@ -37,6 +37,15 @@ def verify(k):
         # Only NHD enhancements for waterbodies or glaciers are expected.
         assert np.all((c==cover[bounds])|(c==70)|(c==80))
         count+=h.size
+    for key,p in m['horizon'].items():
+        j,i=divmod(int(key),need.shape[1]//4)
+        bounds=np.s_[j*1024:j*1024+1025:4,i*1024:i*1024+1025:4]
+        h,c,field=restore(p,(257,257))
+        assert np.array_equal(field,stands[j*512:j*512+513:2,i*512:i*512+513:2])
+        error=max(error,np.max(np.abs(h-orig[bounds])))
+        assert error<.042,(key,error)
+        assert np.all((c==cover[bounds])|(c==70)|(c==80))
+    print(k,len(m['horizon']),'horizon pages checked')
     print(k,len(m['cells']),'pages',count,'samples with overlap, max vertical quantization error',round(error,5),'m',flush=True)
 if __name__=='__main__':
     for k in parks:verify(k)

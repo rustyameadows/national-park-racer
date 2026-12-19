@@ -13,6 +13,22 @@
 @group(0) @binding(15) var cedar:texture_2d<f32>;
 @group(0) @binding(16) var fieldWay:texture_2d<f32>;
 @group(0) @binding(17) var footway:texture_2d<f32>;
+@group(0) @binding(18) var regionalWay:texture_2d<f32>;
+@group(0) @binding(19) var rootBed:texture_2d<f32>;
+
+// Same two triangles per square metre as the tires. The roots grow along
+// the hill. Trunks and leaders stay upright. Also used in the light pass.
+fn floorAt(v:vec2f)->f32{
+ let a=clamp(v-u.region.xy+128.,vec2f(0.),vec2f(255.9999));
+ let c=vec2i(a);
+ let t=fract(a);
+ let h0=textureLoad(rootBed,c,0).r;
+ let h1=textureLoad(rootBed,c+vec2i(1,0),0).r;
+ let h2=textureLoad(rootBed,c+vec2i(0,1),0).r;
+ let h3=textureLoad(rootBed,c+vec2i(1,1),0).r;
+ return select(h3*(t.x+t.y-1.)+h2*(1.-t.x)+h1*(1.-t.y),
+  h0*(1.-t.x-t.y)+h1*t.x+h2*t.y,t.x+t.y<=1.);
+}
 struct Adjustment { pos:vec4f, normal:vec4f }
 @group(0) @binding(11) var<storage,read> morph:array<Adjustment>;
 @group(0) @binding(12) var<storage,read> weights:array<f32>;
@@ -47,7 +63,17 @@ fn world(v:Vertex)->Out {
    p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
   }
   let t=vec4f(p,1.);
-  o.world=vec3f(dot(a.a,t),dot(a.b,t),dot(a.c,t))*u.weather.w-u.art.xyz;
+  var pos=vec3f(dot(a.a,t),dot(a.b,t),dot(a.c,t));
+  if((k==36u||k==37u||k==35u||k==41u)&&p.y<1.98){
+   let root=vec2f(a.a.w,a.c.w);
+   let delta=abs(pos.xz-u.region.xy);
+   let strength=(1.-smoothstep(97.,124.,max(delta.x,delta.y)))*
+    (1.-smoothstep(.33,select(.67,1.98,k==36u),p.y));
+   if(strength>.001){
+    pos.y+=strength*clamp(floorAt(pos.xz)-floorAt(root),-2.6,2.6);
+   }
+  }
+  o.world=pos*u.weather.w-u.art.xyz;
   let x=a.a.xyz;let y=a.b.xyz;let z=a.c.xyz;
   o.n=safeUnit(vec3f(dot(cross(y,z),n),dot(cross(z,x),n),dot(cross(x,y),n)));
   o.position=toScreen(o.world);o.ink=v.ink;o.extra=a.ink;o.local=p;o.init=n;o.uv=v.uv;o.kind=k;o.open=vec2f(1.);
@@ -146,25 +172,27 @@ fn world(v:Vertex)->Out {
 }
 @vertex fn draw(v:Vertex)->Out{return world(v);}
 struct Cutout {
- @builtin(position) position:vec4f, @location(0) uv:vec2f,@location(1) @interpolate(flat) k:u32,@location(2) a:f32
+ @builtin(position) position:vec4f, @location(0) uv:vec2f,@location(1) @interpolate(flat) k:u32,@location(2) a:f32, @location(3) xz:vec2f
 }
 fn sunVertex(v:Vertex,box:vec4f)->Cutout{
  let x=world(v);var o:Cutout;
  o.uv=x.uv;o.a=x.ink.a;o.k=x.kind;o.position=vec4f(solar(x.world,box),1.);
  if(x.position.z<0.){o.position=vec4f(0,0,-1,1);}
- if(x.kind==33u){
-  let local=(x.local.xz/u.weather.w-u.trail.xy)/u.trail.z;
-  let core=(x.world.xz/u.weather.w+vec2f(1056.,320.))/vec2f(1344.,1216.);
-  if((all(local>vec2f(0.))&&all(local<vec2f(1.)))||(u.art.w>.5&&all(core>vec2f(0.))&&all(core<vec2f(1.)))){
-   o.position=vec4f(0,0,-1,1);
-  }
- }
+ o.xz=x.world.xz/u.weather.w;
  return o;
 }
 @vertex fn shadowNear(v:Vertex)->Cutout{return sunVertex(v,u.fine);}
 @vertex fn shadowFar(v:Vertex)->Cutout{return sunVertex(v,u.coarse);}
 fn isLeaf(k:u32,a:f32)->bool{return ((k==35u||(u.art.w>.5&&k==4u))&&a>.89)||(k==36u&&a>.8)||(k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
 @fragment fn shadow(x:Cutout){
+ // Clip by the interpolated position. Throwing individual vertices behind
+ // the near plane stretches boundary triangles across the shadow map.
+ if(x.k==33u){
+  let local=(x.xz+u.art.xz/u.weather.w-u.trail.xy)/u.trail.z;
+  let core=(x.xz+vec2f(1056.,320.))/vec2f(1344.,1216.);
+  if(all(local>vec2f(0.))&&all(local<vec2f(1.))){discard;}
+  if(u.art.w>.5&&all(core>vec2f(0.))&&all(core<vec2f(1.))){discard;}
+ }
  if(isLeaf(x.k,x.a)&&textureSample(needles,linearSampler,x.uv).a<.32){discard;}
 }
 @vertex fn heaven(@builtin(vertex_index)i:u32)->@builtin(position)vec4f{

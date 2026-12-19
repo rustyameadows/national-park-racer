@@ -16,7 +16,9 @@ fn paintedSky(d:vec3f)->vec3f{
  sky+=cirrus*vec3f(.027,.03,.036)*smoothstep(.096,.39,d.y);
  let dist=length(d-sol);
  sky+=vec3f(2.88,1.16,.355)*exp(-dist*6.04);
- let fieldRay=textureSampleLevel(dawn,repeatSampler,vec2f(.5+az/6.283185,clamp(d.y,.002,.998)),.01).rgb;
+ let skyUV=vec2f(.5+az/6.283185,clamp(d.y,.002,.998));
+ let fieldRay=select(textureSampleLevel(field,repeatSampler,skyUV,.01).rgb,
+  textureSampleLevel(dawn,repeatSampler,skyUV,.01).rgb,u.art.w>.5);
  let shade=mix(vec3f(.373,.286,.367),vec3f(.337,.389,.604),smoothstep(.08,.53,d.y));
  let lower=mix(vec3f(.872,.612,.483),vec3f(.634,.408,.446),west);
  let color=fieldRay.b*shade+fieldRay.g*lower*.541+
@@ -33,7 +35,7 @@ fn paintedSky(d:vec3f)->vec3f{
 }
 @fragment fn rockSky(@builtin(position) pos:vec4f)->@location(0) vec4f{
  let d=normalize(filmRay(pos.xy/u.range.yz));if(u.site.w>.5||u.weather.x>.5||u.weather.y>.5){return vec4f(sunrise(d),1.);}
- return vec4f(paintedSky(d),1.);
+ return vec4f(mix(sunrise(d),paintedSky(d),u.soil.w),1.);
 }
 
 // Each ring carries the class of the projected ESA/NHD texel. Use slope and
@@ -58,7 +60,10 @@ fn paintedSky(d:vec3f)->vec3f{
  let grit=textureSample(mineral,repeatSampler,p.xz*2.017);
  let variation=sat(.54+1.32*(m.g-.5)+.84*(veins.r-.448)+.43*(rock.g-.49));
  let shelf=smoothstep(.43,.92,normal.y+.36*(veins.g-.49)+.103*(rock.g-.5));
- let forest=smoothstep(.19,.81,i.ink.r+.482*(veins.g-.5)+.26*(rock.g-.451));
+ let farCover=smoothstep(124.,656.,dist);
+ let blotch=triplanar(mineral,p*.0127,normal);
+ let canopy=clamp(.52*i.ink.r+.48*i.uv.y+.731*(blotch.r-.45)+.41*(m.g-.499),0.,1.);
+ let forest=smoothstep(.19,.81,mix(i.ink.r,canopy,farCover*.747)+.482*(veins.g-.5)+.26*(rock.g-.451));
  let meadow=smoothstep(.11,.81,i.ink.g+.21*(veins.r-.51));
  let riparian=.56*forest+.44*meadow;
  let earth=mix(vec3f(.146,.092,.047),vec3f(.45,.243,.106),variation);
@@ -82,6 +87,16 @@ fn paintedSky(d:vec3f)->vec3f{
  }
  let rockField=mix(.13,.68,smoothstep(.38,.86,i.uv.x))*select(1.,.11,desert);
  var color=mix(exposed,flora,shelf*(1.-rockField));
+ // Outside individual tree range, keep the measured canopy texture and
+ // granite clearings. Break the light with outcrop bands in ground metres.
+ let highPass=textureSample(mineral,repeatSampler,(p.xz+.35*p.y)*.00198);
+ let gullies=sat(.49+1.22*(blotch.g-.49)+.73*(highPass.g-.46)+.91*(veins.r-.474));
+ let canopyTint=mix(vec3f(.011,.046,.028),vec3f(.179,.247,.067),gullies);
+ let stoneHue=mix(vec3f(.157,.134,.133),vec3f(.751,.732,.654),gullies);
+ let fieldColor=mix(stoneHue,canopyTint,sat(canopy*.97+forest*.56));
+ let distantMix=mix(fieldColor,flora,sat(meadow*.78));
+ let canyon=mix(mix(vec3f(.226,.102,.051),vec3f(.781,.51,.292),gullies),flora,.463);
+ color=mix(color,select(distantMix,canyon,desert),farCover*.843);
  color*=max(.284,1.+1.07*(rock.g-.49)+1.07*(fines.r-.5)+.413*(grit.a-.435));
  // Distance is stored across RG in 1/384 m ticks. Recover the integer
  // road type from the nearest texel to avoid interpolation between types.
@@ -110,7 +125,8 @@ fn paintedSky(d:vec3f)->vec3f{
  let tireLane=exp(-sq((abs(gap-width*.5)-.712)*3.1));
  asphalt*=1.-.052*tireLane+.08*(m.g-.39)+.31*(grit.b-.41);
  if(kind>5.49){
-  asphalt=mix(asphalt,vec3f(.76,.449,.052),stripe*age);
+  let valley=u.site.x==2.&&abs(p.z)<3370.&&abs(p.x)<6200.;
+  asphalt=mix(asphalt,vec3f(.76,.449,.052),select(stripe*age,0.,valley));
   asphalt=mix(asphalt,vec3f(.757,.743,.663),margin*age);
  }
  color=mix(color,gravel*(.626+.74*fines.r),path);
@@ -135,6 +151,8 @@ fn paintedSky(d:vec3f)->vec3f{
  light.sky=(1.-.385*forest)*(1.-.48*shade.b);light.ao=(.88+.12*variation)*(1.-.57*shade.r);light.direct=sun;
  var l=irradiance(i.world,n,color,sun,light,mix(.937,.45,forest*(1.-close)));
  l*=1.-.43*shade.r;
+ let direction=sat(.23+.963*dot(normal,u.sun.xyz));
+ l*=mix(1.,(.518+.893*direction)*(.693+.562*gullies),farCover);
  let angle=pow(1.-sat(dot(v,n)),3.);
  l+=wet*(.06+.217*angle)*vec3f(.34,.512,.523)*(.42+road*.46);
  l+=spec(normal,v,u.sun.xyz,.421-wet*.213,vec3f(.03))*sun*wet*.788;
@@ -148,11 +166,11 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let dist=length(p-u.eye.xyz);
  let mountain=u.site.x==2.;
  let coastal=u.site.x==1.;
- let air=mix(horizonColor(-v),vec3f(.161,.294,.469),select(.0,.467,mountain||coastal)*(1.-u.site.w));
+ let air=mix(horizonColor(-v),vec3f(.161,.294,.469),select(.0,.556,mountain||coastal)*(1.-u.site.w));
  let depth=dist/u.weather.w;
  let damp=(.45+.55*u.track.y);
- let canopy=select(.032,.294*damp,coastal)*(1.-exp(-max(0.,depth-5.)*.014));
- let clear=1.-exp(-max(0.,depth-47.)*select(.000187,.000246,coastal));
+ let canopy=select( .024,.183*damp,coastal)*(1.-exp(-max(0.,depth-5.)*.014));
+ let clear=1.-exp(-max(0.,depth-47.)*select(.000103,.000143,coastal));
  let f=mix(canopy,1.,clear);
  let long=mix(nightFall(p,lit)*vec3f(.924,.973,1.),air,f);
  let marine=select(.0,.883,u.weather.z>=9.);
@@ -218,14 +236,17 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    dye*=.762+.451*stem.g+.148*(noise.g-.5);
    n=relief(p,n,stem.r*mix(.021,.002,leaf),close*.829);wood=1.-leaf;
   }
-  if(k==35u||k==37u||k==41u){
+  if(k>=35u&&k!=40u){
    var factor=smoothstep(.351,1.07,dist);
    if(u.riders[0].state.x>.5){
     let rider=u.riders[0];
     let center=vec3f(rider.a.w,rider.b.w+.88,rider.c.w);
     let boom=center-u.eye.xyz;
-    let l=sat(dot(p-u.eye.xyz,boom)/max(.073,dot(boom,boom)));
-    factor=min(factor,mix(smoothstep(.757,1.34,distance(p,u.eye.xyz+l*boom)),1.,smoothstep(.91,1.,l)));
+    let l=dot(p-u.eye.xyz,boom)/max(.073,dot(boom,boom));
+    let ring=smoothstep(.84,1.48,distance(p,u.eye.xyz+sat(l)*boom));
+    let space=mix(ring,1.,smoothstep(.88,1.01,l));
+    let closeUp=smoothstep(1.23,2.94,dist);
+    factor=min(factor,mix(1.,space*closeUp,smoothstep(1.1,3.,length(boom))));
    }
    alpha*=factor;
    if(alpha<select(.451,.019,u.region.w>1.5)){discard;}

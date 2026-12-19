@@ -92,6 +92,7 @@ def deliver(src,out):
             assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])>=7
         elif tag.endswith('-region'):
             assert data['code']==tag[:4] and data['version']==2
+            assert len(data['horizon'])>35 and all(item['size']==257*257*4 for item in data['horizon'].values())
             assert len(data['cells'])>500 and data['step']==8 and data['tile']==2048
             assert all(item['size']==257*257*4 for item in data['cells'].values())
             assert {'ridges','lines','rim'}.issubset(data['files'])

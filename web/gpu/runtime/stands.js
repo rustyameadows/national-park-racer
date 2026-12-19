@@ -151,7 +151,13 @@ export class Stands{
   if(!view.floraBase){
    const ink=view.plantInks.slice();
    if(this.crown)ink[3]=this.crown;
-   if(this.sky)ink[5]=this.sky;
+   if(this.sky){
+    // The sky draw does not need the survey field. Bind the second sky
+    // there so the home sky can dissolve into it on a through drive.
+    const sky=ink.slice();sky[4]=this.sky;
+    view.hillSky=view.binder(this.models,view.empty,sky);
+    ink[5]=this.sky;
+   }
    ink[10]=this.shade;
    view.floraBase=view.binder(this.models,view.empty,ink);
    view.regionBase=view.binder(view.parkMap,view.empty,ink);

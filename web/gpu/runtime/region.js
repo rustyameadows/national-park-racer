@@ -23,7 +23,7 @@ export class Region extends District{
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
-  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?12:23;
+  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?14:23;this.vistaErrors=0;this.vistaRetry=0;
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
   this.worker=new Worker(new URL('./contours.js',import.meta.url),{type:'module',name:'PARKBOUND terrain'});
   this.worker.onmessage=({data})=>{
@@ -46,6 +46,7 @@ export class Region extends District{
   }
   this.ib=d.createBuffer({label:'Terrain patch grid',size:grid.byteLength,usage:GPUBufferUsage.INDEX,mappedAtCreation:true});
   new Uint16Array(this.ib.getMappedRange()).set(grid);this.ib.unmap();
+  this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads and paths',size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
  margin(x,z){
@@ -82,7 +83,9 @@ export class Region extends District{
    return data;
   }
   if(this.requests.has(key))return this.requests.get(key);
-  const item=this.meta.cells[key];if(!item)return null;
+  const wide=typeof key==='string';
+  const item=wide?this.meta.horizon[key.slice(1)]:this.meta.cells[key];
+  if(!item)return null;
   const load=loadBlock(this.d,item,0,'Height '+key).then(data=>{
    this.memo.set(key,data);this.loaded++;this.bytes+=data.length;
    while(this.memo.size>this.limit){
@@ -100,15 +103,40 @@ export class Region extends District{
   if(!this.meta.cells[center])throw Error('Outside terrain coverage.');
   const keys=[center];
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+   if(center%this.width+i<0||center%this.width+i>=this.width)continue;
    const k=center+i+j*this.width;
    if((i||j)&&this.meta.cells[k])keys.push(k);
   }
   return keys;
  }
+ hills(x,z){
+  const width=this.width/4;
+  const midX=(x-this.x0)/8192,midZ=(z-this.z0)/8192;
+  const range=this.lite?.439:.973;
+  const keys=[];
+  for(let j=Math.floor(midZ-range);j<=Math.floor(midZ+range);j++){
+   for(let i=Math.floor(midX-range);i<=Math.floor(midX+range);i++){
+    if(i<0||i>=width)continue;
+    const k=i+j*width;
+    if(this.meta.horizon?.[k])keys.push('v'+k);
+   }
+  }
+  return keys;
+ }
  async make(x,z,seq){
   if(this.broken)throw Error(this.broken);
-  const keep=this.keys(x,z);
-  const [rows]=await Promise.all([Promise.all(keep.map(k=>this.page(k))),this.stands.start()]);
+  const keep=this.keys(x,z),vis=this.hills(x,z);
+  const [rows,,hills]=await Promise.all([Promise.all(keep.map(k=>this.page(k))),this.stands.start(),
+   Promise.all(vis.map(async k=>{
+    if(this.vistaRetry>performance.now()&&!this.memo.has(k))return null;
+    try{return await this.page(k)}
+    catch{
+     // The coarse atlas stays resident through an interrupted vista load.
+     // Missing detail on a distant hill must not strand a kart on good road.
+     this.vistaErrors++;this.vistaRetry=performance.now()+3300;return null;
+    }
+   }))]);
+  for(let i=0;i<hills.length;i++)if(hills[i]){keep.push(vis[i]);rows.push(hills[i])}
   if(seq!==this.seq)return null;
   const pages=[];
   for(let i=0;i<keep.length;i++)if(!this.resident.has(keep[i]))pages.push([keep[i],rows[i].slice()]);
@@ -123,6 +151,7 @@ export class Region extends District{
   const d=this.d;
   if(!this.vb)this.vb=d.createBuffer({label:'Continuous relief',size:next.vb.length,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.VERTEX});
   d.queue.writeBuffer(this.vb,0,next.vb);
+  d.queue.writeTexture({texture:this.heights},next.alt,{bytesPerRow:(radius*2+1)*4},[radius*2+1,radius*2+1]);
   d.queue.writeTexture({texture:this.texture},next.mask,{bytesPerRow:maskSide*4},[maskSide,maskSide]);
   this.vbBytes=next.vb.length;next.vb=null;
   this.stands.swap(next);
@@ -135,6 +164,7 @@ export class Region extends District{
    if(seq!==this.seq||!next)return;
    if(dist(next,this.at.x,this.at.z)<radius-24)this.use(next);
   }).catch(error=>{
+   if(seq!==this.seq)return;
    this.failed++;this.retryAfter=performance.now()+2400;this.error=error.message;
    console.warn('Holding the last complete terrain patch.',error);
   }).finally(()=>{if(seq===this.seq)this.working=false});
@@ -258,8 +288,8 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,active:this.active,pages:this.memo.size,worker:this.resident.size,bytes:this.bytes,peak:this.peak,limit:this.limit,
-    gpu:(this.vbBytes||0)+maskSide**2*4,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
+  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,active:this.active,pages:this.memo.size,worker:this.resident.size,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }
 }
