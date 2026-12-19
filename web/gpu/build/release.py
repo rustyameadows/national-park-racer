@@ -128,6 +128,7 @@ def deliver(src,out):
                 assert {'passBooth','passCabin','boreWest','boreEast','bridalveil','pointHut','pointRail0','pointPlaque'}.issubset(data['meshes'])
             if tag=='OLYM-kit':
                 assert {'dickey','log2','log3','log4','blade0','blade1'}.issubset(data['meshes'])
+                assert {'sol'+n for n in ('Map','Pointer','Shelter','Deck','Basalt','Moss','Run','Curtain','Fallen','Spray')}.issubset(data['meshes'])
                 assert len(data['focus']['meshes'])==4
             if tag!='JOTR-kit':assert {'pine3','pine4','pine5'}.issubset(data['meshes'])
         elif tag.endswith('-stands'):
