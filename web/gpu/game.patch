@@ -378,7 +378,7 @@
  
  
  func _init(car:Node3D,number:int)->void:
-@@ -996,7 +996,7 @@
+@@ -1000,7 +1000,7 @@
  				.0055-.0007*v*v),"fffbee",JEWEL)
  	c._commit(pupil)
  	pupil.rotation.y=CONVERGENCE[id]*signf(eye.position.x)
@@ -387,7 +387,7 @@
  		c._begin()
  		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
  		_glass(pupil,"Cornea")
-@@ -1608,7 +1608,7 @@
+@@ -1612,7 +1612,7 @@
  		var wink:=.0
  		if i and id in [PIP,RIFF,SCOUT,DASH] and t<2.:
  			wink=.91*(1.-smoothstep(.027,.169,absf(t-.64-.08*(id%4))))

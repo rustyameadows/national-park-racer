@@ -120,7 +120,7 @@ func tuft(p:Vector3,q:Vector3,r:float,col:String,ratio:=.79,surface:=WOOD)->void
 
 # Round, continuously tapered strokes for curved eyelids, smiles and
 # feather cuts. A single sweep avoids a cap seam at every bend.
-func _stroke(points:PackedVector3Array,r:float,col:String,material:int,thinning:=.8)->void:
+func _stroke(points:PackedVector3Array,r:float,col:String,material:int,thinning:=.8,rooted:=false)->void:
 	var n:=points.size()-1
 	var frames:Array[Basis]=[]
 	for j in n+1:
@@ -129,7 +129,7 @@ func _stroke(points:PackedVector3Array,r:float,col:String,material:int,thinning:
 		frames.append(Basis(x,tangent,x.cross(tangent)))
 	c._grid(7 if c._hero else 5,n,func(u,v):
 		var j:=roundi(n*v)
-		var shape:=1.-thinning*pow(absf(2.*v-1.),5.)
+		var shape:=1.-thinning*pow(v,1.72) if rooted else 1.-thinning*pow(absf(2.*v-1.),5.)
 		return points[j]+frames[j]*Vector3(sin(TAU*u),0.,cos(TAU*u))*r*shape,
 		col,material)
 
@@ -710,17 +710,21 @@ func _mammals()->void:
 			var z:=_depth(x,y)
 			var root:=Vector3(x,y,z)
 			if id==SCOUT:
-				dot(root+Vector3.BACK*.001,.003,"573021")
+				dot(root+Vector3.BACK*.001,.003,"573021",SOFT)
 				var second:=Vector3(x,y-.011,_depth(x,y-.011)+.001)
-				dot(second,.0022,"723821")
+				dot(second,.0022,"723821",SOFT)
 			var line:=PackedVector3Array()
 			var radius:=.539 if id==PIP else .41 if id==SCOUT else .303
-			for i in 8:
-				var t:=i/7.
-				var dy:float=(.034-.024*j)*t-.022*t*t+.017*sin(2.8*t+j)*t
-				var dx:=radius*(1.-.084*(j%3))*s*t
-				line.append(root+Vector3(dx,dy,.073*t*t-.036*t))
-			_stroke(line,.00171 if id==PIP else .00147,CREAM if id in [SCOUT,PIP,JUNE] else "794c32",WOOD,.976)
+			# Each whisker is already a strand. Keep it off the coat surface
+			# or the groom will plant little hairs along the entire length.
+			var slope:=.088-.032*j*(1. if id==PIP else 1.54)
+			var steps:=12 if c._hero else 7
+			for i in steps+1:
+				var t:=float(i)/steps
+				var dy:float=slope*t-.062*t*t+.012*sin(3.1*t+j+s*.29)*t
+				var dx:=radius*(1.-.084*(j%3)-.009*j)*s*t
+				line.append(root+Vector3(dx,dy,(.108+.013*j)*t*t-.061*t))
+			_stroke(line,.0021 if id==PIP else .00193,CREAM if id in [SCOUT,PIP,JUNE] else "794c32",SOFT,.927,true)
 
 func _bison()->void:
 	# The snout rolls into two dark, recessed nostrils. A quiet horizontal
@@ -1385,7 +1389,7 @@ func _long_ear(s:float,rabbit:bool)->void:
 			var brush:=PackedVector3Array()
 			for k in 8:
 				brush.append(root+Vector3.ZERO.bezier_interpolate(out,.66*end,end,k/7.))
-			_stroke(brush,.0034 if c._hero else .007,"1f1713",WOOD,.992)
+			_stroke(brush,.0034 if c._hero else .007,"1f1713",SOFT,.992,true)
 
 # A turned, uneven crown and rolled felt brim with separate welt and hatband.
 # The front sweep and side drop set a different silhouette for every hat.

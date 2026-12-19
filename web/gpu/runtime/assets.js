@@ -1,5 +1,6 @@
 import {stopsFor} from './itineraries.js';
 import {Detail} from './detail.js';
+import {groomPipeline,expand} from './groom.js';
 import {Region} from './region.js';
 import {get,provider,loadBlock,textures} from './io.js';
 const vertex=GPUBufferUsage.VERTEX, index=GPUBufferUsage.INDEX, storage=GPUBufferUsage.STORAGE;
@@ -77,7 +78,13 @@ export async function prepare(d,o,read,plan){
  const ready=new Map();
  async function dress(id){
   const info=cast.drivers[id],load=(name,usage)=>loadBlock(d,info.files[name],usage,info.name+' '+name);
-  const [vb,ib,morph,coats]=await Promise.all([load('vb',vertex),load('ib',index),load('morph',storage),info.guides?load('coats',vertex):null]);
+  const grow=info.guides>0,usage=grow?storage:0;
+  const [vb,ib,morph,source,pipeline]=await Promise.all([
+   load('vb',vertex|usage),load('ib',index|usage),load('morph',storage),
+   grow?load('roots',storage):null,
+   grow?groomPipeline(d):null
+  ]);
+  const coats=grow?expand(d,pipeline,info,vb,ib,source):source;
   const driver={id,...info,vb,ib,morph,coats};ready.set(id,driver);
   return driver;
  }

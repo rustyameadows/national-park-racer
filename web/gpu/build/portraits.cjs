@@ -65,7 +65,7 @@ async function main(){
    ["alphaMode:'opaque'","alphaMode:'premultiplied'"],
    ['p[i+3]=255;',''],
    ['p.setPipeline(this.site||openSky?this.parkSky:this.pipes.sky);p.draw(3);',''],
-   ['const visibleHome=!this.site','const visibleHome=!studio&&!this.site']
+   ['const visibleHome=!!map.vb','const visibleHome=!studio&&!!map.vb']
   ]);
   await clean(page,'post.wgsl',[
    ['let uv=p.xy/u.range.yz;',`let uv=p.xy/u.range.yz;
