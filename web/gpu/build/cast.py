@@ -80,6 +80,17 @@ def main():
         assert head and actors[:len(head)]==head
         tires=[i for i in actors if 'Tire' in parts[i][1]]
         assert actors==list(range(actors[0],actors[-1]+1)) and len(tires)==4
+        # Size the contact patch on the rolling surface. The hubs, caps and
+        # sidewalls sometimes extend far beyond the running band. All four
+        # hubs are in their own coordinate frames before suspension travel.
+        contact=[]
+        for actor in tires:
+            p=np.concatenate([obj[0] for a,_,_,_,obj in items if actor==a])
+            radius=np.linalg.norm(p[:,1:3],axis=1)
+            outside=float(np.max(radius))
+            band=float(np.max(np.abs(p[radius>outside*.967,0])))
+            assert .31<outside<.35 and .075<band<.191
+            contact.append([round(outside,6),round(band,6)])
         shapes=[(a-actors[0],*shape[a][:2])for a in actors if a in shape]
         name=NAMES[driver]
         keys=0
@@ -114,7 +125,7 @@ def main():
             np.random.default_rng(driver+7373).shuffle(guides)
             count=len(guides)
             files['coats']=store(guides)
-        manifest['drivers'].append(dict(name=name,start=actors[0],parts=len(actors),tires=tires,head=len(head),
+        manifest['drivers'].append(dict(name=name,start=actors[0],parts=len(actors),tires=tires,contact=contact,head=len(head),
                                              shapes=shapes,opaque=opaque,glass=trans,guides=count,files=files))
         print(name,len(actors),start,(opaque+trans)//3,count,bytes_on_disk(files),flush=True)
     save('cast',manifest)

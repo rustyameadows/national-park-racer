@@ -1,5 +1,6 @@
 // WebGPU is the 3D surface. The original Godot canvas keeps the UI, input
 // focus, menu navigation and simulation. The renderer never advances a kart.
+import {groundIndex,wheelStates} from './rolling.js';
 import {prepare} from './assets.js';
 import {createView} from './main.js';
 
@@ -14,7 +15,7 @@ class Stage {
  constructor(d,o,assets,views,report){
   this.o=o;this.roam=assets.region;this.device=d;this.assets=assets;this.views=views;this.report=report;
   this.actors=assets.cast.actors;this.slots=new Map();this.frames=0;
-  this.frameSize=head+(this.actors+maxPins)*12;
+  this.frameSize=head+(this.actors+maxPins)*12+wheelStates;
   this.history=[];this.last=performance.now();this.photoStatus=1;
  }
  // The simulation and HUD live on the other canvas. When WebGPU goes
@@ -115,6 +116,7 @@ class Stage {
    }
    if(!solo){
     cues.set(packet.subarray(at,at+144));at+=144;
+    sample.set(packet.subarray(at,at+wheelStates),groundIndex(sample,0));at+=wheelStates;
     sample.set(packet.subarray(at,at+480),this.frameSize-480);at+=480;
     if(second>=0){
      const right=sample.slice();
@@ -130,6 +132,7 @@ class Stage {
      screens.push(right);
     }
    }else if(this.o.explore){
+    sample[groundIndex(sample,0)]=sample[7];
     for(;at<packet.length;at+=17)finds.push(packet.subarray(at,at+17));
     if(sample[5]>.5){cues[0]=sample[2]+1;cues[9]=sample[2]-.2}
    }

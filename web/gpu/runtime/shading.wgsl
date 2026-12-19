@@ -312,15 +312,23 @@ fn wheelShadows(p:vec3f)->vec2f{
   let x=vec3f(rider.a.x,rider.b.x,rider.c.x);let z=vec3f(rider.a.z,rider.b.z,rider.c.z);
   let inv=1./max(.000001,dot(x,x));
   let q=vec2f(dot(local,x),dot(local,z))*inv;
-  let footprint=sq(q.x/.88)+sq(q.y/1.28);
-  let tires=vec2f(abs(q.x)-select(.592,.68,q.y>0.),abs(q.y-.06)-.78);
-  let contact=exp(-sq(tires.x/.205)-sq(tires.y/.205));
+  // Rear left, rear right, front left, front right. The contact travels
+  // with the hub. The chassis still casts broad, soft ambient occlusion.
+  let pick=j*4u+select(0u,1u,q.x>.0)+select(2u,0u,q.y>.0);
+  let wheel=u.support[pick];
+  let d=q-wheel.xz;
   let dx=dot(local,vec3f(rider.a.y,rider.b.y,rider.c.y))*inv;
-  let rooted=1.-smoothstep(.153,.85,abs(dx));
-  shade*=1.-rooted*sat(.721*contact+.703*exp(-footprint*1.15)+.143*exp(-footprint*.57));
-  let tireWide=vec2f(abs(q.x)-.652,abs(q.y-.042)-.819);
-  shade*=1.-.53*(1.-smoothstep(.126,.72,abs(dx)))*exp(-sq(tireWide.x/.366)-sq(tireWide.y/.19));
-  wake=max(wake,smoothstep(.11,.36,q.y)*(1.-smoothstep(1.,7.,q.y))*(1.-smoothstep(.043,.199+.041*q.y,abs(tires.x))));
+  let altitude=abs(dx-wheel.y);
+  let free=1.-smoothstep(.129,.684,altitude);
+  let breadth=max(.042,wheel.w);
+  let contact=exp(-sq(d.x/(.034+1.09*breadth))-sq(d.y/(.084+.26*breadth)));
+  let rim=exp(-sq(d.x/(.174+1.15*breadth))-sq(d.y/.249));
+  let footprint=sq(q.x/.847)+sq(q.y/1.29);
+  let rooted=1.-smoothstep(.158,.899,abs(dx));
+  shade*=1.-rooted*(.699*exp(-footprint*1.16)+.149*exp(-footprint*.57));
+  shade*=1.-free*(.531*rim+.422*contact*(1.-smoothstep(.034,.194,altitude)));
+  let plume=1.-smoothstep(.47*breadth,breadth+.074+.046*max(0.,q.y),abs(d.x));
+  wake=max(wake,plume*free*smoothstep(.26,.88,q.y)*(1.-smoothstep(1.,7.,q.y)));
  }
  return vec2f(shade,wake);
 }
@@ -599,6 +607,12 @@ fn studioFloor(i:Out)->vec3f{
  m.ao=mix(m.ao,u.daylight.x,regionWeight);
  let visible=seeSun(p,n0)*mix(1.,u.daylight.y,regionWeight);
  let edge=1.-sat(dot(n0,v));
+ let axle=i.extra.w>.5;
+ let who=min(11u,u32(i.extra.y+.5));
+ let rider=u.riders[who];
+ let stain=u.coating[who];
+ let up=vec3f(rider.a.y,rider.b.y,rider.c.y);
+ let above=dot(up,p-vec3f(rider.a.w,rider.b.w,rider.c.w))/max(.001,dot(up,up));
  let span=length(fwidth(local));
  let close=1.-smoothstep(.0016,.013,span);
  let detail=1.-smoothstep(.0035,.025,span);
@@ -675,12 +689,29 @@ fn studioFloor(i:Out)->vec3f{
   mat=mix(mat,vec3f(.666,.411,.254),wear*.741*detail);
   rough=.325-.086*wet+.372*wear;layer=.54+.341*wet;h=.0005*canvas.b-.0014*wear;
  }
+ // Wear follows the rotating hubs. More soil gathers on the shoulders
+ // and in the grooves. Rubber, carved wood and painted hubs reflect a
+ // different amount of the same water film.
+ if(axle){
+  let rim=smoothstep(.217,.324,length(local.yz));
+  let mask=sat(.26+.73*broad.r+.54*(canvas.b-.39)+.38*(coat.r-.5));
+  let dust=stain.x*mask*(.057+.266*rim);
+  let sand=mix(sqrt(u.soil.rgb),vec3f(.673,.521,.333),.319);
+  mat=mix(mat,sand,dust);
+  let film=stain.y*rim;
+  mat*=1.-.263*film;
+  rough=mix(rough,.197+.13*broad.b,.91*film);
+  layer=max(layer,.69*film);
+  let frost=stain.z*rim*smoothstep(.367,.849,mask);
+  mat=mix(mat,vec3f(.946,.976,.991),.872*frost);
+  rough=mix(rough,.687,frost);
+ }
  let n=relief(p,n0,h,.95);
  let color=pigment(mat);
  let sun=mix(vec3f(3.78,2.511,1.46),vec3f(.692,.784,.876),wet);
  let fresnel=pow(edge,3.);
  let sky=env(n,v,m.bounce);
- let lower=.71+.29*smoothstep(.04,.766,p.y-u.riders[0].b.w);
+ let lower=.71+.29*smoothstep(.04,.766,above);
  let occlusion=(.832+.21*max(.0,i.init.y))*mix(1.,lower,1.-smoothstep(5.,9.,distance(p,u.eye.xyz)));
  var lit=irradiance(p,n,color,visible,m,occlusion*(1.-.69*metal));
  let block=i.ink.a;
@@ -711,6 +742,10 @@ fn studioFloor(i:Out)->vec3f{
  lit+=mix(vec3f(.68,.484,.293),vec3f(.389,.419,.447),wet)*fillLight*(color*(1.-metal*.73)+.029*sheen);
  lit+=spec(n,v,softKey,rough,color*.15+gloss)*fillLight*mix(vec3f(.82,.684,.552),vec3f(.593,.71,.787),wet)*.711;
  lit*=mix(select(.382,.671,s==5u||s==9u||s==13u),1.04,penumbra);
+ if(axle){
+  let floor=1.-smoothstep(.002,.164,above);
+  lit*=1.-.549*floor*(1.-smoothstep(.023,.17,stain.w));
+ }
  if(s==13u){
   // Keep the recessed pupil dark. The amber fibres and the outer wet cap
   // catch different parts of the key, including under a broad hat brim.

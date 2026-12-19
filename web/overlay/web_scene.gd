@@ -197,6 +197,12 @@ func submit(dt:float)->void:
 		var kit=r.items
 		for i in 12:
 			a.append_array(PackedFloat32Array([kit.boost_until[i],kit.canopy[i],kit.aurora[i],kit.firefly[i],kit.drift_level[i],kit.kick_level[i],kit.kick_until[i],kit.kicked[i],kit.gust_until[i],kit.spent[i],kit.kind[i],kit.held[i]]))
+		# Twelve sets of contacts belong to the race itself. Both cameras
+		# see the same suspended wheels and the same wet shoulders.
+		for i in 12:
+			a.append(host.gear[i].air)
+			a.append(r.water[i])
+			a.append(r.loose[i])
 		pins(host.pickups,a)
 		packet=actions(kit)
 		if seat2>=0:

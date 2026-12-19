@@ -32,6 +32,8 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 All three parks share a geographic map with real boundaries, terrain and mapped alignments. Detail varies. The original loops, Skull Rock and selected stops have individually placed objects and special surfaces. Elsewhere the game fits roads to regional elevation and interprets the vegetation from land cover and aerial samples. A tree silhouette is an artistic interpretation. Waterlines can differ with weather, season and survey date. Road widths and the transitions onto trails accommodate a kart. This is a game, and its map and travel rules are unsuitable for navigation. See the [park sources and modeling notes](parks/sources.md).
 
+Each wheel uses its own mesh and animated hub for its contact shadow and print width. Loose soil collects with travel, a ford washes it away, and wheels stop making fresh marks when airborne. Both views in a split race use the same per-driver contact data. These effects leave handling unchanged.
+
 ### Running locally
 
 The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later, a separate Firefox profile and the local loopback interface. It can reuse a server on 8216 if its build matches. `./Play --skull` selects Skull Rock. A browser with hardware WebGPU and WebGL 2 can also use the static files over HTTPS or a loopback web server. Opening the HTML file directly will fail.
@@ -85,6 +87,8 @@ export URL=http://127.0.0.1:8216/
 export PARKBOUND_TEST_GPU=1
 python3 -B web/test_local.py
 node web/gpu/tests/terrain.mjs /tmp/PARKBOUND-WebGPU/game/gpu
+node web/gpu/tests/rolling.mjs /tmp/PARKBOUND-WebGPU/game/gpu
+TAG=JOTR node web/gpu/tests/rubber.cjs
 node web/gpu/tests/paddock.cjs
 for TAG in JOTR OLYM YOSE
 do

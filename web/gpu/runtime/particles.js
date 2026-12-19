@@ -1,3 +1,4 @@
+import {groundIndex} from './rolling.js';
 import {shader,add,minus,norm,cross,dot,origin,column,point} from './io.js';
 const sat=x=>Math.max(0,Math.min(1,x)),frac=x=>x-Math.floor(x),rand=x=>frac(Math.sin(71.03479*x+51.071)*13917.716);
 const scale=(p,k)=>[p[0]*k,p[1]*k,p[2]*k];
@@ -212,7 +213,8 @@ export class EffectBatch {
     const launch=220+slot*12;
     let hub=origin(f,launch);
     let r=Math.hypot(...column(f,launch+1))*.331;
-    let axle=add(hub,y,-r+.018);
+    const road=groundIndex(f,i);
+    let axle=add(hub,norm(y),-r+.018);
     const n=close?(rain?40:64):18;
     for(let j=n-1; j>=0&&intensity>0;j--){
      let birth=t-j;if(birth<1)continue;
@@ -220,14 +222,14 @@ export class EffectBatch {
      const seed=rand(id),rnd=rand(id+1.119),n3=rand(id+2.113);
      if(seed>intensity*.962+.147*slide)continue;
      const sample=ctx.partFrame(birth);
-     if(!sample[b]||sample[b+1]<2.)continue;
+     if(!sample[b]||sample[b+1]<2.||sample[road]>.087)continue;
      if(ctx.data.visit&&!rain&&!white&&(sample[13]===3||sample[13]===5||sample[13]===2)){
       // On hard surfaces a sharp skid leaves a little tire haze.
       if(slide<.44||seed>.12)continue;
      }
      const pos=origin(sample,launch);
      const age=Math.max(0,seconds-sample[2])+.007*seed;if(age>1.2)continue;
-     const ground=add(pos,column(sample,b+5),-r+.021);
+     const ground=add(pos,norm(column(sample,b+5)),-r+.021);
      const before=origin(ctx.partFrame(birth-1),launch);
      const velocity=minus(pos,before);if(dot(velocity,velocity)>9)continue;
      const rate=60*(rain?.47:.29)*Math.exp(-age*(rain?1.66:2.6));

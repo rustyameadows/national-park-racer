@@ -175,7 +175,7 @@ fn world(v:Vertex)->Out {
   p=tail(p.z)+b*vec3f(p.xy,0.);n=b*n;
  }
  if(k==23u){
-  let g=vec3f(.0,normalize(a.b.yz));let bottom=-dot(g,p);let contact=smoothstep(.266,.333,bottom)*(1.-sat(u.pulse.y));
+  let g=vec3f(.0,normalize(a.b.yz));let bottom=-dot(g,p);let contact=smoothstep(.266,.333,bottom)*(1.-smoothstep(.032,.243,u.coating[u32(a.ink.y)].w));
   p.x*=1.+.054*contact;
   p+=g*contact*max(.0,bottom-.33);
  }

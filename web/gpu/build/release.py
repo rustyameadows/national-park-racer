@@ -107,6 +107,7 @@ def deliver(src,out):
             assert len(data['drivers'])==12 and data['actors'] and data['weights']
             for entry in data['drivers']:
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
+                assert len(entry['contact'])==4 and all(.31<r<.35 and .075<w<.191 for r,w in entry['contact'])
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
             if tag=='JOTR-kit':

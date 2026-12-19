@@ -2,6 +2,7 @@ import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cro
 import {skylight} from './skylight.js';
 import {Underfoot} from './underfoot.js';
 import {Grove} from './crowns.js';
+import {globalFloats,supports,coating,groundIndex} from './rolling.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
 
@@ -113,8 +114,8 @@ export async function createView(d,canvas,options,assets,side){
   const sunLayout=layout(d,[[usage,'texture','depth'],[usage,'texture','depth'],[usage,'sampler','comparison'],[usage,'texture','float'],[usage,'texture','float']]);
   this.updateHalo=()=>{this.halo=bind(d,null,[this.ns,this.fs,pcf,this.canopy,this.wakes.target],0,sunLayout)};
   this.resize(canvas.width,canvas.height);
-  this.uniform=d.createBuffer({size:1280,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
-  this.value=new Float32Array(320);this.value.set(palette(park),272);
+  this.uniform=d.createBuffer({size:globalFloats*4,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  this.value=new Float32Array(globalFloats);this.value.set(palette(park),272);
   this.poseData=new Float32Array(cast.actors*16);
   this.props=new Float32Array(88*16);
   this.weights=d.createBuffer({size:(cast.weights+144)*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
@@ -269,6 +270,7 @@ export async function createView(d,canvas,options,assets,side){
   if(this.previousTime>now||now-this.previousTime>1.2||this.lastDriver!==drivers[0]){
    this.history=0;this.frames.fill(null);
   }
+  const dt=this.history?Math.min(.15,Math.max(0,now-this.previousTime)):0;
   this.previousTime=now;this.lastDriver=drivers[0];
   const t=this.history++;this.frames[t%146]=fr;
   const vals=this.value;
@@ -343,6 +345,10 @@ export async function createView(d,canvas,options,assets,side){
    this.data.trace.actors[slot]=info.parts;
    this.data.tires[slot]=info.tires;
    if(!fr[28+16*slot])continue;
+   supports(vals,fr,slot,info);
+   const ground=groundIndex(fr,slot);
+   const surface=explore?fr[13]:fr[ground+2]>.32?6:5;
+   if(!studio)coating(vals,slot,dt,fr[29+16*slot],surface,fr[ground],wet,snow,fr[ground+1],t===0);
    const part=assets.ready.get(id);
    if(!part)continue;
    if(!this.driverBinds.has(id))this.driverBinds.set(id,this.binder(this.poses,part.morph,this.paint));
@@ -356,7 +362,7 @@ export async function createView(d,canvas,options,assets,side){
     const src=220+12*j,dest=j*16;
     for(let k=0;k<12;k++)this.poseData[dest+k]=fr[src+k];
     this.poseData[dest+12]=id;this.poseData[dest+13]=slot;
-    this.poseData[dest+14]=fr[29+16*slot];this.poseData[dest+15]=1;
+    this.poseData[dest+14]=fr[29+16*slot];this.poseData[dest+15]=1+info.tires.indexOf(j);
    }
   }
   this.finds=[];
