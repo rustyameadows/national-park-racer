@@ -36,6 +36,9 @@ export class Contacts{
  }
 }
 function thresholds(k){
+ if(k==='bridalveil')return [11000];
+ if(k.startsWith('bore'))return [2060];
+ if(k.startsWith('lookout'))return [392];
  if(k.startsWith('blade'))return [115,432,2450];
  if(k.startsWith('rock'))return [23,73,395];
  if(k.startsWith('pebble'))return [13,51,0];
@@ -100,7 +103,8 @@ export class Stands{
     return lod.map((shape,i)=>({shape,inset:extra?.[i],blade:key.startsWith('blade'),stone:key.startsWith('rock'),prone:key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
-   this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
+   this.fall=this.lists[keys.indexOf('bridalveil')]?.[0];
+  this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
    this.instances=new Float32Array(MAX*16);
    const banks=plots.banks?await loadBlock(d,plots.banks,0,'Waterlines'):null;
    const buffers=sites.flatMap(s=>[s.samples.buffer,s.centers.buffer]);
@@ -192,6 +196,14 @@ export class Stands{
   this.live=num;this.omitted=this.scratch.length-num;this.serial++;
   if(num)this.d.queue.writeBuffer(this.models,0,poses.buffer,0,num*64);
  }
+ waterfall(view,pass){
+  const g=this.fall;
+  if(!g?.count||!view.veil)return 0;
+  pass.setPipeline(view.veil);pass.setBindGroup(0,view.floraBase);
+  pass.setVertexBuffer(0,this.vb);pass.setIndexBuffer(this.ib,'uint32');
+  pass.drawIndexed(g.shape[0],g.count,g.shape[1],g.shape[2],g.offset);
+  return g.shape[0]*g.count/3;
+ }
  draw(view,pass,mode){
   if(!this.current||!this.ready)return [0,0];
   const r=this.r;
@@ -216,7 +228,7 @@ export class Stands{
   let calls=0,triangles=0,source=this;
   const scale=r.scale;
   for(const g of this.all){
-   if(g.count<1)continue;
+   if(g.count<1||g===this.fall)continue;
    const a=g.low,b=g.high;
    if(mode===2){
     if(g.end>575||a[0]>x+380||b[0]<x-380||a[2]>z+380||b[2]<z-380)continue;

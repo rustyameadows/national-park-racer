@@ -89,6 +89,18 @@ fn world(v:Vertex)->Out {
     pos.y+=strength*clamp(floorAt(pos.xz)-floorAt(root),-2.6,2.6);
    }
   }
+  if(k==45u){
+   let t=v.uv.y;
+   let mist=v.ink.a>.7;
+   let wind=sin(u.track.x*.73+v.ink.a*5.4-3.2*t);
+   let sweep=select(t*t,1.,mist);
+   // Draw the spray clear of the coarser distant cliff triangles.
+   let range=length(u.eye.xyz-(pos*u.weather.w-u.art.xyz))/u.weather.w;
+   let spread=smoothstep(860.,2490.,range);
+   let blown=(1.71+6.46*v.ink.a)*sweep*wind;
+   pos.x-=spread*(13.+t*30.)+.74*blown;
+   pos.z-=spread*(4.+t*9.)-.66*blown;
+  }
   o.world=pos*u.weather.w-u.art.xyz;
   let x=a.a.xyz;let y=a.b.xyz;let z=a.c.xyz;
   o.n=safeUnit(vec3f(dot(cross(y,z),n),dot(cross(z,x),n),dot(cross(x,y),n)));

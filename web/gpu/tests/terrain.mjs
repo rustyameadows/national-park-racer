@@ -11,6 +11,7 @@ import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
 import {nursery} from '../runtime/understory.js';
 import {placements} from '../runtime/painted.js';
 import {stopsFor} from '../runtime/itineraries.js';
+import {along,across,invert,length,below,onDeck,lining} from '../runtime/wawona.js';
 import {excursion,stationOn} from '../runtime/drives.js';
 const dir=process.argv[2];
 if(!dir)throw Error('Pass the directory containing GPU assets as the first argument');
@@ -84,7 +85,7 @@ function patch(f,x,z){
   assert((tag&15)<=10&&((tag>>4)+(tag&15))*8<=blockers.length,'bad granite neighbour index');
  }
  assert.equal(p.vegetation.colliders.length%5,0);
- assert.equal(p.blocks.length,304);
+ assert.equal(p.blocks.length,f.meta.code==='JOTR'?304:376);
  return p;
 }
 const snap=x=>Math.round(x/64)*64;
@@ -105,10 +106,13 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,1);
- const route=routes[0],path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
+ assert.equal(routes.length,f.meta.code==='YOSE'?2:1);
+ return routes.map(route=>testDrive(f,route));
+}
+function testDrive(f,route){
+ const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code])<5);
+ assert(Math.abs(route.span-(route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -204,6 +208,28 @@ for(const code of ['JOTR','OLYM','YOSE']){
    for(let m=0;m<19;m++)assert.notEqual(surface(p,7811,-20916-m),4,'false channel by US 101');
    for(let m=22;m<64;m++)assert.equal(surface(p,7811,-20916-m),4,'lake interior');
   }
+ }
+ if(code==='YOSE'){
+  for(let t=-5;t<length+5;t+=3.57){
+   for(const offset of [-2.3,1.43]){
+    const [x,z]=invert(t,offset);
+    assert(Math.abs(along(x,z)-t)<1.e-5&&Math.abs(across(x,z)-offset)<1.e-5);
+    assert(below(x,z,true));
+    if(t>1&&t<length-1){
+     assert(!below(x,z,false),'ridge sent the driver underground');
+     const h=onDeck(x,z);
+     assert(Math.abs(h-201.53+t*.05-offset*.00694)<.001);
+     assert(lining(x,z,h+1.5)<h&&lining(x,z,h+6)>h);
+    }
+   }
+  }
+  const [x,z]=invert(634,1);
+  const top=patch(f,snap(x),snap(z));
+  assert(contact(top,x,z)>onDeck(x,z)+45,'lost Wawona ridge');
+  assert.notEqual(surface(top,x,z),5,'painted road on the mountain');
+  const inlet=patch(f,snap(-4998),snap(3002));
+  assert.equal(surface(inlet,-4998,3002),4,'missing Bridalveil Creek');
+  assert.notEqual(surface(inlet,-5048,2996),4,'rock shadow classified as water');
  }
  if(code==='OLYM'){
   const a=patch(f,snap(7225),snap(-20830));

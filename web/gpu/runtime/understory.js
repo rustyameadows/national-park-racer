@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {cleared,passage} from './wawona.js';
 import {berm,tidalRocks} from './headlands.js';
 import {waterCell} from './water.js';
 import {roadWidth,clamp,smooth,contact} from './land.js';
@@ -128,6 +129,8 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
+  if(code==='YOSE'&&x> -9100&&x< -7490&&z>2900&&z<3210&&cleared(x,z,r))return false;
   if(coast&&z> -9619&&z< -9225&&x< -53050&&x<berm(z)+4.&&r>.62)return false;
   if(displays.length){
    const f=occupied.get(Math.floor(x/8)+Math.floor(z/8)*32768);
@@ -198,6 +201,13 @@ export function plant(field,patch){
  }
  function granite(x,z,w,height,d,angle,tone,num,dy=0,hard=true){
   const y=base(x,z)+dy;
+  // Test the actual footprint as well as the 8 m slope estimate. A
+  // talus block settles on a ledge or at the foot of a cliff.
+  if(w>1.07){
+   const e=w*.42;
+   const fall=Math.max(Math.abs(base(x+e,z)-y),Math.abs(base(x-e,z)-y),Math.abs(base(x,z-e)-y),Math.abs(base(x,z+e)-y));
+   if(fall>e*1.36)return;
+  }
   put(rock[num%12],x,y,z,w,height,d,angle,tone,hard&&w>.38?.406*Math.min(w,d):0,.61*height,.74);
   if(w>.4){
    const a=(w+d)*.42;
@@ -214,7 +224,7 @@ export function plant(field,patch){
  }
  function conifer(x,z,a,b,n,t,measured=false){
   if(!clear(x,z,1.58,1.39)||c===50)return;
-  if(side>1.29||c===60&&layer<.26||c===30&&layer<.33)return;
+  if(side>1.04||c===60&&layer<.26||c===30&&layer<.33)return;
   if(coast&&h<9&&x<field.pacific(z)+38)return;
   const timber=coast?1.-smooth(1100,1810,h):1.-smooth(2370,3220,h);
   const deciduous=a<(coast?.24:.118)&&h<(coast?880:1900);
@@ -296,7 +306,7 @@ export function plant(field,patch){
   const rockCover=local?local.samples[(Math.round((x-local.x)*.5+168)+Math.round((z-local.z)*.5+168)*337)*2+1]/255:solid;
   const steeper=smooth(.15,.8,side),zone=arid?zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2])):null;
   const factor=zone?zone[4]:1;
-  if(c===50||b>factor*((arid?.026:.008)+.333*steeper+.35*rockCover*(.22+steeper)))return;
+  if(c===50||side>1.15||b>factor*((arid?.026:.008)+.333*steeper+.35*rockCover*(.22+steeper)))return;
   const size=(.52+3.6*sq(a))*(.83+1.47*steeper+rockCover*.61);
   if(!clear(x,z,size*.8+1.48,size*.81+1.44))return;
   const lower=arid&&(h<892||x>22000&&z>12500&&h<1125);
@@ -320,7 +330,7 @@ export function plant(field,patch){
    if(coast&&h<9&&x<field.pacific(z)+36)return;
    const open=(c===10||c===20||c===30);
    if(!open||n>.117+(coast?.59:.343)*amount)return;
-   if(c===10&&b>.971&&clear(x,z,3.1,2.47)){
+   if(c===10&&b>.971&&side<.47&&clear(x,z,3.1,2.47)){
     const fallen=a>.42;
     const s=.48+.627*n;
     put(log[+fallen],x,base(x,z),z,s,s,s,t*6.283,.786+.283*t,.33*s,fallen?.72*s:s,.68);
@@ -433,6 +443,10 @@ export function plant(field,patch){
   if(name.startsWith('rock')){
    stain(x,z,(w+d)*.721,.43,2);stain(x+ht*.632,z-ht*.124,(w+d)*.71,.566,1);
   }
+ }
+ if(code==='YOSE'){
+  passage(cx,cz,put,colliders,stain);
+  if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);

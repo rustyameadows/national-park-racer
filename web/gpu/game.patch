@@ -429,7 +429,7 @@
  		var v:=eye+dir*minf(distance,d)
  		var p:=Vector2(v.x,v.z)
  		if v.y<height(p)+.215:return maxf(.06,d-.21)
-+		if region and not bounds.has_point(p) and v.y<float(region.obstacle(p.x,p.y))+.146:return maxf(.06,d-.21)
++		if region and not bounds.has_point(p) and v.y<float(region.obstacle(p.x,p.y,v.y))+.146:return maxf(.06,d-.21)
  		if not obstacles:
  			d+=.115
  			continue

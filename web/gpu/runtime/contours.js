@@ -1,5 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {cliff,course,withinCreek} from './bridalveil.js';
+import {cut,inArea,terrace,covered} from './wawona.js';
 import {berm} from './headlands.js';
 import {Banks,waterCell} from './water.js';
 import {plant,nursery} from './understory.js';
@@ -21,7 +23,7 @@ export class Field extends District {
   const r=span*.5,w=maskSide;
   const offx=x-r,offz=z-r;
   for(const e of this.nearby(x,z,r+12)){
-   if(!e.kind)continue;
+   if(!e.kind||this.meta.code==='YOSE'&&covered(e))continue;
    const trail=e.kind===1;
    const reach=trail?3:10;
    let ax=e.x,az=e.z,bx=ax+e.dx,bz=az+e.dz;
@@ -70,7 +72,7 @@ export class Field extends District {
   const r=width,w=width;
   const a=new Uint8Array(w*w*2);
   for(const e of this.nearby(x,z,r+6)){
-   if(e.kind<4||!Number.isFinite(e.inv))continue;
+   if(e.kind<4||!Number.isFinite(e.inv)||this.meta.code==='YOSE'&&covered(e))continue;
    const {dx,dz}=e,ox=e.x-(x-r),oz=e.z-(z-r);
    const u0=Math.max(0,Math.floor((Math.min(ox,ox+dx)-6)/2));
    const u1=Math.min(w-1,Math.ceil((Math.max(ox,ox+dx)+6)/2));
@@ -115,13 +117,16 @@ export class Field extends District {
   let h=distant;
   let c=this.base.c[Math.round(bz)*stride+Math.round(bx)];
   let habitat=.0,stone=.0;
-  if(distance>826&&distance<7632){
+  // Keep the valley skyline through Half Dome when looking east out of
+  // the Wawona portal. These two extra horizon pages are still optional.
+  const panorama=this.meta.code==='YOSE'&&x> -6250&&x<8770&&z> -6120&&z<7392;
+  if(distance>826&&(distance<7632||panorama&&distance<16400)){
    const ex=Math.floor(ux/1024),ez=Math.floor(vz/1024);
    const hill=ex>=0&&ex<this.width/4?this.pages.get('v'+(ez*this.width/4+ex)):null;
    if(hill){
     const tx=ux/4-ex*256,tz=vz/4-ez*256;
     const i=Math.round(tz)*257+Math.round(tx);
-    const fade=smooth(4736,7632,distance);
+    const fade=panorama?smooth(13536,16400,distance):smooth(4736,7632,distance);
     h+=(bilinear(hill.q,257,tx,tz)-h)*(1-fade);
     if(fade<.65)c=hill.c[i];
     habitat=(hill.cover[i]&15)*(1-fade)/15;
@@ -180,6 +185,16 @@ export class Field extends District {
     else if(c===80&&d<=road+(kind===6?2.21:1.54))c=60;
    }
   }
+  if(this.meta.code==='YOSE'&&inArea(x,z)){
+   h=cut(x,z,h);
+   if(x> -7706&&terrace(x,z)<.68){c=50;habitat=0;stone=0}
+  }
+  if(this.meta.code==='YOSE'&&x> -5060&&x< -4860&&z>2930&&z<3130)h=cliff(x,z,h);
+  if(this.meta.code==='YOSE'&&withinCreek(x,z)){
+   const d=course(x,z);
+   if(d<0&&c!==50)c=80;
+   else if(c===80&&x> -5067&&z>2968)c=60;
+  }
   h=this.rimY(x,z,h);
   if(this.siteRim){
    const ex=x-9264,ez=z-1480;
@@ -199,11 +214,12 @@ export class Field extends District {
   const N=radius*2;
   // Nested rings on a fixed global grid. Vertices on the outer seam are
   // interpolated onto the NEXT ring, so LOD changes have no open seams.
-  const count=8*8*5-4*4;
+  const levels=this.meta.code==='JOTR'?[1,4,16,64,256]:[1,4,16,32,64,128,256];
+  const count=levels.reduce((n,step,i)=>n+64-(i?(8*levels[i-1]/step)**2:0),0);
   const vb=new Uint8Array(count*(tile+1)**2*32);
   const floats=new Float32Array(vb.buffer),snorm=new Int8Array(vb.buffer);
   const blocks=[],grids=[];
-  for(const step of [1,4,16,64,256]){
+  for(const step of levels){
    const height=new Float32Array(W*W),type=new Uint8Array(W*W),density=new Uint8Array(W*W),stone=new Uint8Array(W*W);
    for(let j=0,k=0;j<W;j++)for(let i=0;i<W;i++,k++){
     const dx=(i-radius)*step,dz=(j-radius)*step;
@@ -246,15 +262,16 @@ export class Field extends District {
   for(let level=0;level<grids.length;level++){
    const {step,height,type,density,stone}=grids[level];
    const wide=grids[level+1];
+   const ratio=wide?step/wide.step:0,lower=level?radius*levels[level-1]/step:0;
    const surf=this.meta.pacific&&Array.from({length:W},(_,j)=>this.pacific(z+(j-radius)*step));
    if(wide)for(let j=0;j<W;j++)for(let i=0;i<W;i++){
     const d=Math.max(Math.abs(i-radius),Math.abs(j-radius));
     if(d<radius-18)continue;
-    const k=j*W+i,qx=radius+(i-radius)*.25,qz=radius+(j-radius)*.25;
+    const k=j*W+i,qx=radius+(i-radius)*ratio,qz=radius+(j-radius)*ratio;
     height[k]+=(bilinear(wide.height,W,qx,qz)-height[k])*smooth(radius-18,radius,d);
    }
    for(let bz=0;bz<N;bz+=tile)for(let bx=0;bx<N;bx+=tile){
-    if(level&&bx>=96&&bx<160&&bz>=96&&bz<160)continue;
+    if(level&&bx>=radius-lower&&bx<radius+lower&&bz>=radius-lower&&bz<radius+lower)continue;
     let lo=1e6,hi=-1e6;
     const first=v,scale=this.scale;
     for(let j=bz;j<=bz+tile;j++)for(let i=bx;i<=bx+tile;i++){
@@ -277,6 +294,9 @@ export class Field extends District {
      if(surf){
       const tide=clamp(Math.round((x+dx-surf[j])*16)+32768,0,65535);
       vb[a+30]=tide&255;vb[a+31]=tide>>8;
+     }else if(this.meta.code==='YOSE'&&step<=16&&withinCreek(x+dx,z+dz)){
+      const bed=32768+Math.round(course(x+dx,z+dz)*16);
+      vb[a+30]=bed&255;vb[a+31]=bed>>8;
      }
      lo=Math.min(lo,h);hi=Math.max(hi,h);v++;
     }

@@ -61,8 +61,28 @@ fn horizonColor(d:vec3f)->vec3f {
  let air=mix(vec3f(.193,.196,.327),vec3f(.634,.383,.304),w*w*w*w*w*w*w);
  return mix(mix(air,vec3f(.32,.459,.514),u.track.y),vec3f(.037,.079,.17),u.site.w);
 }
+// Wawona coordinates in metres along the public road, height above
+// the deck, and across the centreline. w is distance under cover.
+fn bore(q:vec3f)->vec4f{
+ let x=q.xz+vec2f(8992.4,-3002.);
+ let t=dot(x,vec2f(.99760509,.06916708));
+ let v=dot(x,vec2f(-.06916708,.99760509));
+ return vec4f(t,q.y-201.53+t*.05-.00694*v,v,min(t,1288.18509-t));
+}
+fn fixture(b:vec4f)->f32{
+ let interval=select(18.4026441,6.1342147,b.w<36.80529);
+ return interval*(fract(b.x/interval)-.5);
+}
 fn haze(p:vec3f,l:vec3f)->vec3f {
  if(u.site.y>.5){return l;}
+ if(u.site.x==2.&&u.region.w>.5){
+  let b=bore((p+u.art.xyz)/u.weather.w);
+  if(abs(b.z)<4.94&&b.w> -2.&&b.y<5.93&&b.y>-.8){
+   let lamp=exp(-sq(fixture(b)*.248)-sq((b.z+.29)*.176));
+   let tint=vec3f(.45,.431,.493)+vec3f(.941,.671,.321)*lamp;
+   return mix(nightFall(p,l),l*tint+.012*vec3f(.41,.49,.82),smoothstep(-2.,7.,b.w));
+  }
+ }
  let v=p-u.eye.xyz;let d=length(v);
  let direction=v/max(.001,d);
  let s=u.weather.z;

@@ -120,7 +120,7 @@ export async function createView(d,canvas,options,assets,side){
   const render=(part,vert='draw',shadow=false,sculpted=false)=>{
    let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[sculpted?hand:vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
    if((part==='rockGrove'||part==='foliage')&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
-   if(part==='crystal'||part==='marker'||part==='spray'||part==='campGlass'){
+   if(part==='falls'||part==='crystal'||part==='marker'||part==='spray'||part==='campGlass'){
     state.depthStencil.depthWriteEnabled=false;
     state.fragment.targets[0].blend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}};
    }
@@ -147,6 +147,15 @@ export async function createView(d,canvas,options,assets,side){
   if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render("country"),render("foliage"),
     d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
   ]);
+  if(region?.valley)this.veil=await render('falls');
+  if(region&&!region.hasRock){
+   this.silhouettes=await d.createRenderPipelineAsync({
+    label:'Far conifer stands',layout:plan,vertex:{module:mod,entryPoint:'peaks',buffers:[{...vbuf,stepMode:'instance'}]},
+    fragment:{module:mod,entryPoint:'spires',targets:[{format}]},primitive:{topology:'triangle-list'},
+    depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'greater'},
+    multisample:{count:msaa,alphaToCoverageEnabled:msaa===4}
+   });
+  }
   if(region?.hasRock){
    const [near,far,floor,flora,timber,windows]=await Promise.all([
     render('shadow','shadowNear',true,true),render('shadow','shadowFar',true,true),

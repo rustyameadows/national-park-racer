@@ -141,11 +141,125 @@ fn beachStones(groundPos:vec2f,dist:f32)->vec2f{
  return mix(vec2f(.45,1.),vec2f(stone,energy),.657*(1.-smoothstep(3.4,15.,dist)));
 }
 
+// A local exterior light at each portal falls away to a string of warm
+// luminaires. All fans, stone cuts, bays, curbs and lamps are geometry.
+fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
+ let b=bore(q);
+ let dist=length(i.world-u.eye.xyz)/u.weather.w;
+ let a=i.ink.a;
+ let g=triplanar(mineral,q*.173,normal);
+ let mottled=triplanar(mineral,q*vec3f(.043,.113,.081)+g.g*.017,normal);
+ let grain=triplanar(mineral,q*.997,normal);
+ var color=pigment(i.ink.rgb);
+ var n=normal;
+ let worn=.36*(g.g-.46)+.57*(mottled.r-.45)+.31*(grain.r-.52);
+ var sheen=.12;
+ if(a<.048){
+  let z=abs(b.z);
+  let aa=clamp(.62*fwidth(z),.011,.41);
+  let yellow=1.-smoothstep(.055-aa,.059+aa,abs(z-.142));
+  let white=1.-smoothstep(.058-aa,.06+aa,abs(z-3.26));
+  let tires=exp(-sq((abs(z-1.73)-.686)*4.1));
+  color=vec3f(.106,.099,.096)*max(.47,1.+worn+.55*(grain.g-.47)-.148*tires);
+  color=mix(color,vec3f(.936,.621,.096),yellow*min(.84,.081/aa)*(.76+.23*grain.g));
+  color=mix(color,vec3f(.884,.873,.81),white*min(.89,.084/aa));
+  color*=.72+.28*smoothstep(.0,.65,3.667-z);
+  n=inclined(n,mineralSlope(q*1.061,n)*.29);
+  sheen=.173+.124*tires;
+ }else if(a<.245){
+  color*=.84+.202*grain.g+.217*(g.g-.5);
+  sheen=.419;
+ }else if(a<.41){
+  let joints=abs(fract(b.x/3.0671)-.5);
+  let board=abs(fract(atan2(b.y-1.52,-.29-b.z)*11.2)-.5);
+  let seamline=abs(fract(b.z*1.93)-.5);
+  let barrel=(1.-smoothstep(.009,.024,joints))+.76*(1.-smoothstep(.023,.097,board));
+  let seams=select(.69*(1.-smoothstep(.015,.047,seamline)),barrel,b.w>.01);
+  let damp=smoothstep(.54,.77,mottled.g+.314*grain.r-.12)*.48;
+  color*=max(.23,.82-damp+worn+.234*g.r-.346*seams*(1.-smoothstep(13.,59.,dist)));
+  n=inclined(n,mineralSlope(q*.819,n)*.125);
+ }else if(a<.72){
+  let chisel=.842*g.g+.294*mottled.r+.183*grain.g;
+  color*=max(.24,.933+.39*(grain.g-.43)+1.36*(chisel-.635));
+  n=inclined(n,mineralSlope(q*.46,n)*.51);
+  n=relief(q,n,chisel,.124);
+  color*=mix(vec3f(.714,.779,.832),vec3f(1.11,1.04,.953),smoothstep(.23,.71,mottled.r));
+ }else{
+  return vec3f(6.24,4.18,1.92);
+ }
+ let bulb=fixture(b);
+ let delta=vec3f(-bulb*.9976+.069*(b.z+.29),5.365-b.y+.05*bulb,-b.z-.29-.069*bulb);
+ let bulbDir=safeUnit(delta);
+ let lambert=sat(dot(n,bulbDir));
+ let ramp=1.-smoothstep(4.93,9.21,abs(bulb));
+ let lamp=22.61*lambert/max(4.,4.+dot(delta,delta))*smoothstep(.0,1.3,b.y+.68)*ramp;
+ let bounce=.7+.3*n.y;
+ let pools=exp(-sq(bulb*.235));
+ let toe=1.-smoothstep(.01,.61,b.y);
+ let ao=1.-.55*toe*smoothstep(3.16,4.5,abs(b.z+.29));
+ var l=color*(vec3f(.163,.157,.201)*bounce+vec3f(.146,.101,.052)*pools+lamp*vec3f(1.56,1.052,.521))*ao;
+ l+=pow(sat(dot(reflect(-v,n),bulbDir)),14.)*sheen*vec3f(1.39,.91,.531)*lambert*ramp;
+ let portal=1.-smoothstep(-1.61,14.8,b.w);
+ if(portal>.0){
+  let axis=select(1.,-1.,b.x<643.);
+  let east=vec3f(.9976,.0,.06917)*axis;
+  let light=.246+.36*(1.+n.y)+.643*sat(dot(n,east));
+  let sky=mix(vec3f(.435,.526,.778),vec3f(.122,.177,.36),u.site.w);
+  let sun=sat(dot(n,u.sun.xyz))*(1.-u.track.y)*(1.-u.site.w)*seeSun(i.world,n);
+  let open=color*(light*sky+vec3f(1.836,1.347,.858)*sun);
+  l=mix(l,open,portal*portal);
+ }
+ if(a<.07){
+  l*=wheelShadows(i.world).x;
+ }
+ let air=1.-exp(-.00217*max(.0,dist-11.));
+ return mix(l,vec3f(.168,.163,.181),air);
+}
+fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
+ let p=q.xz-vec2f(-7707.3,3091.1);
+ let upper=dot(p,vec2f(.214,-1.))-36.07;
+ let edge=max(max(5.-p.x,upper),max(.83*(p.x-64.)-.555*(p.y+23.),p.y-3.-.00195*sq(p.x)));
+ let v=vec2f(.68,.73);let w=vec2f(-.68,.73);
+ let south=max(max(dot(p-vec2f(100.,53.),v),dot(vec2f(79.,20.)-p,v)),
+  max(dot(p-vec2f(79.,20.),w)-15.,dot(vec2f(79.,20.)-p,w)-3.));
+ let amount=1.-smoothstep(-.29,.03,min(edge,south)+.18*(chips-.46));
+ let x=dot(p,vec2f(.977,.212));
+ let row=max(max(-upper-9.4,upper+3.5),max(9.-x,x-45.5));
+ let low=max(max(-upper-29.4,upper+24.1),max(16.-x,x-43.1));
+ let z=min(row,low);
+ let line=1.-smoothstep(.037,.079,abs(fract(x/2.81)-.5)*2.81);
+ let box=max(abs(x-29.4)-12.,abs(upper+16.)-3.35);
+ let cap=1.-smoothstep(-.29,.046,box);
+ let base=textureSample(mineral,repeatSampler,q.xz*.228);
+ let sand=textureSample(mineral,repeatSampler,q.xz*1.293);
+ let variation=.669+.237*base.a+.671*(chips-.435)+.33*sand.r;
+ let tar=vec3f(.119,.109,.104)*variation;
+ let apron=mix(tar,vec3f(.31,.32,.31)*variation,cap);
+ // Course the terrace in staggered stone flags.
+ let u0=dot(p,vec2f(.943,.332));
+ let paving=smoothstep(47.8,48.03,u0)+1.-smoothstep(-3.8,-3.45,upper);
+ var tile=vec2f(.832*u0,1.516*dot(p,vec2f(-.332,.943)))+.014*(sand.r-.5);
+ tile.x+=.49*(floor(tile.y)-floor(.5*tile.y)*2.);
+ let joint=abs(fract(tile)-.5);
+ let seam=max(joint.x,joint.y);
+ let aa=clamp(fwidth(seam)*.69,.002,.296);
+ let grout=(1.-smoothstep(.486-aa,.496+aa,seam));
+ let dye=mix(vec3f(.216,.195,.173),vec3f(.314,.285,.257),hash(floor(tile)));
+ let promenade=dye*max(.36,variation+.31*(sand.g-.48))*(.716+.28*grout);
+ let shelf=mix(apron,promenade,sat(paving));
+ let paint=(1.-smoothstep(-.07,.0,z))*line;
+ return mix(soil,mix(shelf,vec3f(.632,.574,.482)*(.83+.49*chips),paint),amount);
+}
+
 @fragment fn country(i:Out)->@location(0) vec4f{
  let p=(i.world+u.art.xyz)/u.weather.w;
  if(u.art.w>.5){
   let core=i.world.xz/u.weather.w+vec2f(1056.,320.);
   if(all(core>vec2f(2.))&&all(core<vec2f(1342.,1214.))){discard;}
+ }
+ if(u.site.x==2.&&p.z>2978.&&p.z<3114.){
+  let b=bore(p);
+  if(b.w> -.21&&b.w<18.&&sq(b.z+.29)+sq(max(0.,b.y-1.52))<sq(4.72)){discard;}
  }
  let local=p.xz-u.trail.xy;
  if(all(local>vec2f(2.))&&all(local<vec2f(u.trail.z-2.))){discard;}
@@ -254,12 +368,17 @@ fn beachStones(groundPos:vec2f,dist:f32)->vec2f{
  let d=max(abs(uv.x-.5),abs(uv.y-.5));
  let a=textureSampleLevel(fieldWay,linearSampler,uv,0.)*255.;
  let exists=(1.-smoothstep(.365,.48,d));
- let kind=f32(u32(round(255.*textureLoad(fieldWay,clamp(vec2i(uv*1024.),vec2i(0),vec2i(1023)),0).g))&7u);
+ let center=round(255.*textureLoad(fieldWay,clamp(vec2i(uv*1024.),vec2i(0),vec2i(1023)),0).rg);
+ let kind=f32(u32(center.g)&7u);
  let artEdge=max(abs(p.x-9936.)-672.,abs(p.z-2088.)-608.);
  let east=select(.0,1.-smoothstep(0.,148.,artEdge),desert&&kind>5.49);
  let width=select(select(2.35,2.85,kind>4.49),3.64+.17*east,kind>5.49);
- let gap=abs(32.*(a.r-128.)+(a.g-kind)*.125)/384.;
- let aa=max(.019,.65*fwidth(gap));
+ // The empty texel outside a road stores a positive sentinel. A blend
+ // with the negative edge must not become a second painted centreline.
+ let raw=abs(32.*(a.r-128.)+(a.g-kind)*.125)/384.;
+ let nearest=abs(32.*(center.r-128.)+(center.g-kind)*.125)/384.;
+ let gap=select(raw,nearest,abs(raw-nearest)>.46);
+ let aa=clamp(.65*fwidth(gap),.019,.467);
 
  let margin=1.-smoothstep(.054-aa,.064+aa,abs(gap-(3.26+.136*east)));
  let path=exists*(1.-smoothstep(.63,.97,a.a*.125+.237*(grit.g-.5)));
@@ -312,6 +431,9 @@ fn beachStones(groundPos:vec2f,dist:f32)->vec2f{
   let silver=vec3f(.049,.053,.062)*(.327+.82*bedrock.y+.47*variation);
   color=mix(color,mix(gray,silver,swash),strip*rialto);
  }
+ if(u.site.x==2.&&abs(p.x+7646.)<66.&&abs(p.z-3100.)<70.){
+  color=parking(p,color,grit.g);
+ }
  color=mix(color,grade,road);
  let icy=max(u.weather.y,i.ink.a*smoothstep(.35,.81,normal.y+.23*(veins.r-.5)));
  let snowLine=u.rock.w+select(.0,390.,u.site.x==2.);
@@ -351,10 +473,21 @@ fn beachStones(groundPos:vec2f,dist:f32)->vec2f{
           +.527*sin(.097*p.z-1.426*u.track.x)+.93*(grit.r-.5)+.877*(fines.g-.51);
  let veil=1.-smoothstep(-.31,.48,beach-ebb);
  let waveEdge=rialto*(1.-smoothstep(2.4,4.2,p.y+u.region.z))*(1.-smoothstep(1.7,6.,abs(beach)));
- let water=mix(smoothstep(.26,.714,i.ink.b),veil,waveEdge)*(1.-road);
+ let yoke=u.site.x==2.&&p.x> -5621.&&p.x< -4965.&&p.z>2810.&&p.z<3022.&&beach> -20.;
+ let edgeLine=beach+.92*(chip.r-.437)+1.22*(veins.r-.52)+.49*(rock.g-.528);
+ let current=select(.0,(1.-smoothstep(4.,12.,abs(beach)))*(1.-smoothstep(463.,931.,dist)),yoke);
+ let foreground=mix(smoothstep(.26,.714,i.ink.b),1.-smoothstep(-.47,.31,edgeLine),current);
+ let water=mix(foreground,veil,waveEdge)*(1.-road)*(1.-path*current);
+ if(current>.01){l*=1.-.441*current*(1.-smoothstep(-.3,1.94,edgeLine));}
  if(water>.015){
   let salt=coast&&beach<17.&&p.y+u.region.z<7.;
   var pool=waterways(p,normal,v,i.ink.b,sun,light.sky,salt);
+  if(current>.01){
+   let foam=textureSample(mineral,repeatSampler,p.xz*vec2f(.213,.541)+vec2f(.132,.047)*u.track.x);
+   let boil=smoothstep(.493,.849,foam.g+.393*(chip.g-.415)+.356*(1.-normal.y));
+   let torrents=mix(vec3f(.026,.096,.113),vec3f(.794,.931,1.069),boil);
+   pool=mix(pool,torrents*(.671+.43*sun),current*.83);
+  }
   if(salt){pool=breakers(p,v,beach,pool,sun,light.sky);}
   l=mix(l,pool,water);
  }
@@ -379,8 +512,8 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let depth=dist/u.weather.w;
  let damp=(.45+.55*u.track.y);
  let canopy=select( .024,.183*damp,coastal)*(1.-exp(-max(0.,depth-5.)*.014));
- let clear=1.-exp(-max(0.,depth-47.)*select(.000123,.000169,coastal));
- let aureole=select(0.,.124,mountain)*(1.-exp(-max(0.,depth-39.)*.0025));
+ let clear=1.-exp(-max(0.,depth-47.)*select(select(.000123,.000088,mountain),.000169,coastal));
+ let aureole=select(0.,.079,mountain)*(1.-exp(-max(0.,depth-39.)*.0025));
  let f=mix(canopy+aureole,1.,clear);
  let long=mix(nightFall(p,lit)*vec3f(.924,.973,1.),air,f);
  let marine=select(.0,.883,u.weather.z>=9.);
@@ -396,6 +529,18 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let close=1.-smoothstep(25.,103.,dist);
  let a=i.ink.a;let normal=outward(i,v,.231);
  let q=(p+u.art.xyz)/u.weather.w;
+ if(k==43u){return vec4f(underground(i,q,v,normal),1.);}
+ if(k==44u){
+  let grain=triplanar(mineral,q*.316,normal);
+  let fleck=triplanar(mineral,q*1.86,normal);
+  let stain=triplanar(mineral,q*.077,normal);
+  let n=inclined(normal,mineralSlope(q*.73,normal)*.48);
+  let stone=pigment(i.ink.rgb)*max(.24,.914+1.33*(grain.g-.48)+.87*(fleck.r-.43)+.52*(stain.r-.51));
+  let light=seeSun(p,normal)*sat(dot(n,u.sun.xyz));
+  let ao=mix(.41,1.,smoothstep(-.06,.433,i.local.y));
+  let wall=stone*(vec3f(.348,.414,.542)+vec3f(1.75,1.34,.934)*light*(1.-u.track.y))*ao;
+  return vec4f(openAir(p,v,wall),1.);
+ }
  let uv=(q.xz-u.region.xy)/512.+.50097656;
  let ext=max(abs(uv.x-.5),abs(uv.y-.5));
  let shade=textureSampleLevel(footway,linearSampler,uv,0.).rgb*(1.-smoothstep(.35,.49,ext));
@@ -532,4 +677,95 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  if(k==41u){l+=vec3f(.49,.302,.093)*rim*(.23+.8*facing)*vis;}
  if(isStone||wood>.2){l+=spec(n,v,u.sun.xyz,.59-.27*wet,vec3f(.027))*vis*(.38+.53*wet);}
  return vec4f(openAir(p,v,l),alpha);
+}
+
+// Beyond individually placed trees, read the very same terrain vertices
+// again as instances. No second height map or forest downloads. A pair of
+// tapered crowns per sample breaks the ridgeline and fills the valley floor.
+struct Pine {
+ @builtin(position) position:vec4f,
+ @location(0) world:vec3f,
+ @location(1) leaf:vec2f,
+ @location(2) light:vec3f,
+ @location(3) key:f32
+}
+@vertex fn peaks(v:Vertex)->Pine{
+ var out:Pine;
+ let base=v.pos/u.weather.w;
+ let g=base.xz-u.region.xy;
+ let edge=max(abs(g.x),abs(g.y));
+ let cell=select(16.,32.,edge>2048.);
+ let km=select(.0,1.,cell>24.);
+ let tier=f32(v.uid/3u);
+ let seed=base.xz+vec2f(9.61,3.16)*tier;
+ let ground=hash(seed*.0517);
+ let noise=hash(seed.yx*.0194+17.);
+ let thinning=.796+.329*sin(base.x*.046+.116*sin(base.z*.017))*sin(base.z*.031+base.x*.013);
+ let density=clamp((.684*v.ink.r+.69*v.uv.y-.546*v.n.w-.352*v.uv.x)*thinning,.0,1.);
+ let crag=smoothstep(.599,.922,v.n.y);
+ let treeline=1.-smoothstep(2960.,4080.,edge);
+ let amount=density*(.28+.72*crag)*treeline;
+ out.position=vec4f(.0,.0,-2.,1.);
+ if(amount<.87*ground+.027||v.ink.b>.01||v.n.y<.563||v.ink.a>.0||
+    edge>=128.*cell||v.instance%33u==32u||(v.instance/33u)%33u==32u){return out;}
+ let corner=v.uid%3u;
+ let apex=select(0.,1.,corner==2u);
+ let side=select(-1.,1.,corner==1u)*(1.-apex);
+ let horizontal=safeUnit(vec3f(u.right.x,.0,u.right.z));
+ let jitter=(vec2f(hash(seed*.01763),hash(seed.yx*.06918+37.47))-.5)*cell*1.153;
+ let foot=vec3f(base.x+jitter.x,base.y-dot(v.n.xz,jitter)/v.n.y,base.z+jitter.y);
+ let tall=(10.2+16.23*hash(seed*.0134))*(.921+.226*crag)*(1.+km*.173);
+ let spread=tall*(.246+.081*noise+.051*km);
+ let p=foot+horizontal*spread*side+vec3f(.0,tall*(apex*1.27-.267),.0);
+ out.world=p*u.weather.w-u.art.xyz;
+ out.position=toScreen(out.world);
+ out.leaf=vec2f(side,apex);
+ out.key=ground;
+ let sun=.247+.75*sat(dot(v.n.xyz,u.sun.xyz));
+ let dye=mix(vec3f(.019,.043,.039),vec3f(.119,.157,.068),noise);
+ out.light=dye*(.467+sun*.81)*(.646+.563*apex)*(.68+ground*.517);
+ return out;
+}
+@fragment fn spires(i:Pine)->@location(0)vec4f{
+ let t=i.leaf.y;
+ let taper=1.-t;
+ let branch=sin(t*74.+i.key*91.)*.073+sin(119.*t+i.key*67.)*.061;
+ let hull=taper*(.648+branch);
+ let opening=abs(i.leaf.x)-hull;
+ let aa=max(.003,.61*fwidth(opening));
+ let alpha=1.-smoothstep(-aa,aa,opening);
+ if(alpha<select(.463,.04,u.region.w>1.5)){discard;}
+ let ring=(.774+.21*(1.+2.34*i.leaf.x)+.941*branch);
+ let color=openAir(i.world,safeUnit(u.eye.xyz-i.world),i.light*ring);
+ return vec4f(color,alpha);
+}
+
+@fragment fn falls(i:Out)->@location(0)vec4f{
+ let a=i.ink.a;
+ let p=i.world;
+ let v=safeUnit(u.eye.xyz-p);
+ let d=length(p-u.eye.xyz)/u.weather.w;
+ let t=i.uv.y;
+ let u0=i.uv.x;
+ let phase=u.track.x*select(.156,.036,a>.7);
+ let m=textureSample(mineral,repeatSampler,vec2f(.4*u0+a,.81*(t-phase)));
+ let w=textureSample(mineral,repeatSampler,vec2f(.97*u0+.347*m.r,.88*(t-phase*.869)));
+ let jets=textureSample(mineral,repeatSampler,vec2f(.38*u0+.12*m.r,3.1*(t-phase*1.07)));
+ let puff=sat(.51+1.56*(m.r-.431)+1.14*(w.g-.52)+.762*(jets.r-.478));
+ var fog=.0;
+ let runoff=smoothstep(.096,.697,puff);
+ if(a>.7){
+  let fade=(1.-smoothstep(.04,.963,t))*(1.-smoothstep(.342,.893,abs(u0)+.26*(jets.g-.51)));
+  fog=fade*(.149+.416*runoff);
+ }else{
+  let line=1.-smoothstep(.39,.997,abs(u0)+.24*(m.g-.51)+.17*(w.r-.463));
+  let wisp=sat(.343+1.7*(jets.g-.421)+.71*(w.g-.451));
+  let body=mix(.793,.359,t)*(.48+.52*runoff);
+  fog=line*(body+.31*wisp)*(1.16-a)*smoothstep(.001,.06,t)*(1.-smoothstep(.817,1.07,t));
+  fog+=line*.53*(1.-a)*smoothstep(460.,1760.,d);
+ }
+ if(fog<.01){discard;}
+ let snow=mix(vec3f(.416,.625,.775),vec3f(2.113,2.34,2.32),sat(.473+.56*puff+.187*runoff-.49*a));
+ let color=openAir(p,v,snow*(1.-.33*u.track.y));
+ return vec4f(color,sat(fog));
 }

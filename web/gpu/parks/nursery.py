@@ -15,7 +15,7 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
-import canopy,forest,yucca,wilds,arroyo,headlands
+import canopy,forest,yucca,wilds,arroyo,headlands,wawona
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 def cactus(seed,lod):
@@ -272,6 +272,7 @@ class Library:
         # The distant silhouettes always travel with their park. Fine cliff
         # geometry has separate pages and streams only on approach.
         focus=None
+        if key=='YOSE':wawona.build(self)
         if key=='OLYM':
             full=Library()
             for i in range(4):

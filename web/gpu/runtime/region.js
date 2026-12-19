@@ -1,3 +1,4 @@
+import {below,onDeck,lining,shoulder,terrace} from './wawona.js';
 import {Stands} from './stands.js';
 import {closestStop,stopDistance,stopsFor} from './itineraries.js';
 import {excursion,stationOn} from './drives.js';
@@ -20,6 +21,7 @@ export class Region extends District{
  }
  constructor(d,meta,vertical,paths,rim,world,lite){
   super(meta,vertical,paths);
+  this.valley=meta.code==='YOSE';this.tunnel=false;
   this.hasRock=meta.code==='JOTR';this.showRock=false;
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
@@ -129,6 +131,12 @@ export class Region extends District{
     if(this.meta.horizon?.[k])keys.push('v'+k);
    }
   }
+  if(this.valley&&x> -10900&&x<7110&&z> -3700&&z<6900){
+   for(const east of [-49,4864])for(const south of [-608,3112]){
+    const key=Math.floor((east-this.x0)/8192)+width*Math.floor((south-this.z0)/8192);
+    if(keys.length<this.limit-9&&this.meta.horizon[key]&&!keys.includes('v'+key))keys.push('v'+key);
+   }
+  }
   return keys;
  }
  // A late distant hillside must never block the road. At most two optional
@@ -207,14 +215,15 @@ export class Region extends District{
  park(x,z){
   const point=dist(this.patch,x,z)<radius?this.patch:null;
   const rock=this.hasRock&&areaGap(x,z)>-863;
-  this.parked={point,x,z,rock,focus:this.at,road:this.longRoad,viewpoint:this.viewpoint};
+  this.parked={point,x,z,rock,focus:this.at,road:this.longRoad,viewpoint:this.viewpoint,tunnel:this.tunnel};
+  this.tunnel=false;
  }
  land(back){
   const saved=this.parked;
   this.parked=null;
   if(!back||!saved)return;
   const {point,x,z,focus,road,viewpoint}=saved;
-  this.at=focus;
+  this.at=focus;this.tunnel=saved.tunnel;
   this.seq++;this.working=false;this.error='';this.retryAfter=0;
   if(point&&this.patch!==point){
    if(viewpoint!==this.viewpoint){point.overview=viewpoint;point.approach=road}
@@ -249,6 +258,7 @@ export class Region extends District{
    }
   }
   if(this.traveling)return;
+  if(this.valley&&!this.parked)this.tunnel=below(x,z,this.tunnel);
   const margin=this.margin(x,z);
   if(this.hasRock){
    if(areaGap(x,z)>-1360&&!this.formation?.ready&&!this.baking&&!(this.rockRetry>performance.now())){
@@ -282,26 +292,33 @@ export class Region extends District{
  }
  onRock(x,z){return this.hasRock&&this.formation?.ready&&areaGap(x,z)>=0}
  push(x,z,r,limit,chip){
+  if(this.tunnel)return shoulder(this,x,z,r);
   if(this.onRock(x,z))return this.formation.contact(x,z,r,limit,chip,this);
   if(this.patch?.contacts)return this.patch.contacts.push(x,z,r,limit,chip,this);
   this.clipZ=z;return x;
  }
- summit(x,z,h,cap){return this.onRock(x,z)?this.formation.support(x,z,h,cap):(this.patch?.contacts?.top(x,z,h,cap,true)??h)}
- obstacle(x,z){
+ summit(x,z,h,cap){if(this.tunnel)return h;return this.onRock(x,z)?this.formation.support(x,z,h,cap):(this.patch?.contacts?.top(x,z,h,cap,true)??h)}
+ obstacle(x,z,height=0){
+  if(this.tunnel)return lining(x,z,height);
   return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):(this.patch?.contacts?.top(x,z,-1000)??-1000);
  }
  elevation(x,z){
+  if(this.tunnel){const y=onDeck(x,z);if(y!==null)return y}
   if(this.onRock(x,z))return this.formation.altitude(x,z);
   if(dist(this.patch,x,z)<radius-.1)return contact(this.patch,x,z);
   return this.baseY(x,z)-this.datum;
  }
  water(x,z){
-  if(this.onRock(x,z))return 0;
+  if(this.tunnel||this.onRock(x,z))return 0;
   if(!this.patch)return 0;
   const idx=maskIndex(this.patch,x,z);
   return idx<0?0:this.patch.mask[idx+2]/255;
  }
- surface(x,z,margin){if(this.onRock(x,z))return this.formation.type(x,z);return this.patch?surface(this.patch,x,z,margin):0}
+ surface(x,z,margin){
+  if(this.valley&&(this.tunnel&&onDeck(x,z)!==null||terrace(x,z)<0))return 5;
+  if(this.onRock(x,z))return this.formation.type(x,z);
+  return this.patch?surface(this.patch,x,z,margin):0;
+ }
  gapAt(x,z){
   const m=this.margin(x,z);
   if(m>30)return 30;
@@ -343,11 +360,13 @@ export class Region extends District{
  locality(){
   if(!this.waypoints)return '';
   const stop=closestStop(this.at,this.waypoints);
+  if(this.tunnel)return 'Wawona Tunnel';
   if(this.showRock&&this.formation)return 'Skull Rock';
   return stopDistance(stop,this.at)<650?stop.name:'';
  }
  showMap(dialog,root){return new Atlas(this,dialog,root)}
  roadGuide(x,z){
+  if(!this.tunnel&&this.valley&&below(x,z,true))return null;
   for(const trip of this.drives.values()){
    const {distance,station}=stationOn(trip,x,z);
    if(distance<4.3&&station<trip.span-1.2)return trip;
@@ -360,7 +379,7 @@ export class Region extends District{
    const trip=[...this.drives.values()].find(t=>Math.hypot(t.stop.x-x,t.stop.z-z)<1);
    if(trip){x=trip.position.x;z=trip.position.z;heading=trip.heading}
   }
-  const seq=++this.seq,old=this.patch;
+  const seq=++this.seq,old=this.patch,oldLayer=this.tunnel;
   this.traveling=true;this.working=false;this.placed=false;
   try{
    const m=this.margin(x,z);
@@ -369,15 +388,16 @@ export class Region extends District{
    const next=m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
    if(signal?.aborted||seq!==this.seq)return false;
    if(next)this.patch=next;
+   if(this.valley)this.tunnel=below(x,z,false,true);
    window.parkControl('region',x,z,heading,!!tour);
    if(this.placed)this.destination=null;
-   if(!this.placed){this.patch=old;return false}
+   if(!this.placed){this.patch=old;this.tunnel=oldLayer;return false}
    if(next)this.use(next);
    this.active=m<86;
    this.changeSite(x,z);
    return true;
   }catch(error){
-   this.patch=old;throw error;
+   this.patch=old;this.tunnel=oldLayer;throw error;
   }finally{this.traveling=false}
  }
  confirm(x,z,h){
@@ -388,6 +408,7 @@ export class Region extends District{
   const [center,r]=mode===2?view.farBox:view.nearBox;
   let calls=0;
   const planted=this.stands.draw(view,p,mode);
+  const forest=!mode&&view.silhouettes?[]:null;
   if(!mode)p.setPipeline(view.surveyPipe);
   p.setBindGroup(0,view.regionBase);p.setVertexBuffer(0,this.vb);p.setIndexBuffer(this.ib,'uint16');
   for(const [offset,level,x,y,z,a,b,c] of this.patch.blocks){
@@ -395,12 +416,22 @@ export class Region extends District{
     if(!inside(mode===3?view.waterView:view.cull,x-view.shift[0],y-view.shift[1],z-view.shift[2],a,b,c))continue;
    }else if(level>(mode===2?2:0)||Math.abs(center[0]+view.shift[0]-x)>a+2*r||Math.abs(center[2]+view.shift[2]-z)>c+2*r)continue;
    p.drawIndexed(this.indices,1,0,offset);calls++;
+   if(forest&&level>=2&&level<=3)forest.push(offset);
   }
-  return [calls+planted[0],calls*this.indices/3+planted[1]];
+  let needles=0;
+  if(forest?.length){
+   p.setPipeline(view.silhouettes);
+   for(const offset of forest){
+    const blocks=(tile+1)**2;
+    p.draw(6,blocks,0,offset);needles+=2*blocks;
+   }
+  }
+  const water=mode?0:this.stands.waterfall(view,p);
+  return [calls+planted[0]+(forest?.length||0)+Number(water>0),calls*this.indices/3+planted[1]+needles+water];
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,tunnel:this.tunnel,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+2*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

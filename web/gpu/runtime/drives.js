@@ -5,6 +5,7 @@ import {clamp} from './land.js';
 const drives={
  bend:{name:'Park Boulevard',title:'West to Skull Rock',length:4390,heading:-2.27},
  crescent:{name:'US 101',title:'Lake Crescent',length:4030,heading:-1.75},
+ wawona:{name:'Wawona Road',title:'East to Tunnel View',length:1411,heading:1.604},
  tenaya:{name:'Tioga Road',title:'Tenaya Lake',length:3210,heading:.96}
 };
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
