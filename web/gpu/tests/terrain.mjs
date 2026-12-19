@@ -261,6 +261,14 @@ for(const code of ['JOTR','OLYM','YOSE']){
  if(code==='JOTR'){
   testGranite(f);
   testParkBoulevard(f);
+ }else if(code==='YOSE'){
+  const granite=patch(f,4800,-64);
+  for(const [x,z] of [[4776,-56],[4870,-55],[4832,-126]]){
+   assert.equal(surface(granite,x,z),0,'Cliff shadow became water');
+  }
+  assert.equal(surface(patch(f,7040,3200),7023,3210),4,'Lost alpine water');
+ }else if(code==='OLYM'){
+  assert.equal(surface(patch(f,7680,-21120),7654,-21113),4,'Lost Lake Crescent');
  }
  const grove=testCrowns(json(code+'-walk'),load);
  console.log(code,'native plants',grove);

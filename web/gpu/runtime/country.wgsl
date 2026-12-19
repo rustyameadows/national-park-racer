@@ -441,6 +441,35 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   color*=mix(1.,.55+.384*wearBand+.206*bySlope,ledge);
  }
  color=mix(color*reserve,hue*(.35+.5*variation),islands*.62*smoothstep(22.,84.,dist));
+ // Resolve the Sierra's very distant domes separately from the apron of
+ // conifers. At this range the original 32 m cover samples must not show
+ // as square blotches in a postcard. The fissures stay in surface metres.
+ if(!coast&&!desert&&dist>700.){
+  let mountainFace=smoothstep(700.,2080.,dist);
+  let grain=p.xz+vec2f(.37,-.91)*p.y;
+  let haze=cloudNoise(grain*.0091+blotch.r*.356);
+  let seams=cloudNoise(grain*.0312+haze*.614);
+  let streaks=cloudNoise((p.xz+vec2f(-.08,.039)*p.y)*.051+.24*seams);
+  let terraces=cloudNoise(grain*.064+vec2f(.0,p.y*.079));
+  let rockSignal=.31*i.open.x+.36*i.uv.x+.23*(1.-normal.y);
+  let crown=sat(i.uv.y*.63+.36*i.ink.r+.14*(1.-i.uv.x));
+  let ledgeMask=smoothstep(.32,.91,normal.y+.42*(seams-.49)-.19*rockSignal);
+  let taper=smoothstep(1520.,2180.,p.y-135.*haze);
+  let small=cloudNoise(grain*.144+.52*terraces);
+  let soft=smoothstep(6400.,17100.,dist);
+  let edge=mix(small,.5,soft);
+  let gaps=(haze-.48)*.324+(seams-.51)*.47+(edge-.50)*.71;
+  let live=smoothstep(.288,.653,(crown-.168*rockSignal)*.763+.15+gaps);
+  let timber=live*ledgeMask*(1.-taper*.85);
+  let body=vec3f(.434,.392,.357)+vec3f(.117,.142,.162)*(slab-.494);
+  let stripe=mix(vec3f(.236,.208,.19),body,smoothstep(.159,.724,streaks+.191*(haze-.51)));
+  let glint=smoothstep(.47,.86,seams+.146*(terraces-.53));
+  let crack=1.-smoothstep(.022,.074+.061*soft,abs(streaks-.413));
+  let blocks=.71+.39*terraces+.86*(edge-.48)+.46*glint-.25*crack;
+  let woods=mix(vec3f(.014,.027,.024),vec3f(.092,.123,.061),smoothstep(.31,.706,edge+.21*seams));
+  let cliffs=mix(stripe*blocks,woods*(.619+.832*haze),timber);
+  color=mix(color,cliffs,.83*mountainFace);
+ }
  color*=clamp(1.+.55*silhouette,.47,1.37);
  // In the Colorado Desert the slopes are darker than the sand in the
  // intervening washes. Break up the band with the underlying relief, and
@@ -710,7 +739,7 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let depth=dist/u.weather.w;
  let damp=(.45+.55*u.track.y);
  let canopy=select( .024,.183*damp,coastal)*(1.-exp(-max(0.,depth-5.)*.014));
- let clear=1.-exp(-max(0.,depth-47.)*select(select(.000123,.000088,mountain),.000169,coastal));
+ let clear=1.-exp(-max(0.,depth-47.)*select(select(.000123,.000071,mountain),.000169,coastal));
  let aureole=select(0.,.079,mountain)*(1.-exp(-max(0.,depth-39.)*.0025));
  let f=mix(canopy+aureole,1.,clear);
  var long=mix(nightFall(p,lit)*vec3f(.924,.973,1.),air,f);

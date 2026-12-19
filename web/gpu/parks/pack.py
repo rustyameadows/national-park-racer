@@ -77,11 +77,35 @@ def route_data(key):
     print(key,'lines',Counter(int(p[0,0]) for p in parts),len(names),'labels',flush=True)
     return store(np.vstack(parts)),names
 
+def dry_faces(cover,terrain):
+    """Cull high-relief false water in optical shadows, before NHD.
+
+    The cliff below Half Dome contains hundreds of such 8 m posts.
+    Require both a slope on the post and a sustained grade across 64 m.
+    Process strips so the large Pacific sector needs no list of ocean
+    coordinates. Do not edit the source DEM or the shared survey cache.
+    """
+    changed=0
+    for k in range(4,len(cover)-4,512):
+        stop=min(len(cover)-4,k+512)
+        j,i=np.where((cover[k:stop,4:-4]==80)&(terrain[k:stop,4:-4]>4.5))
+        if not len(i):continue
+        j+=k
+        i+=4
+        def rise(s):
+            return np.hypot(terrain[j,i+s]-terrain[j,i-s],terrain[j+s,i]-terrain[j-s,i])
+        cut=(rise(1)>6.4)&(rise(4)>31.)
+        cover[j[cut],i[cut]]=60
+        changed+=np.count_nonzero(cut)
+    return changed
+
 def classes(key):
     # Rasterize National Hydrography Database polygons at the same lattice
     # positions as the DEM. Respect islands. Retain ESA for the Pacific.
     source_map=np.load(f'field/{key}/classes.npy',mmap_mode='r')
     cover=source_map.copy()
+    terrain=np.load(f'field/{key}/high.npy',mmap_mode='r')
+    print(key,'steep shadow cells',dry_faces(cover,terrain),flush=True)
     if key=='JOTR':return cover
     x0,z0,_,_=layout(key)
     for layer in ('layer12','layer9'):
