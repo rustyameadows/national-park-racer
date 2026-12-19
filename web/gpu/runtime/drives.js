@@ -5,6 +5,7 @@ import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp} from './land.js';
 const drives={
+ mora:{name:'Mora Road',title:'Over the Dickey to Rialto Beach',length:1584,heading:-1.38},
  pass:{name:'Tioga Road',title:'South from Tioga Pass',length:1385,heading:-3.084},
  garden:{title:'Cholla Cactus Garden'},
  keys:{name:'Keys View',title:'Climb to Keys View',heading:-2.919},
@@ -82,12 +83,19 @@ export function excursion(park,stop){
  const crest=stop.mode==='keys';
  const loop=stop.mode==='garden';
  const center=loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const beach=stop.mode==='mora';
+ if(beach){
+  // Leave the road on the gravel lot. The last 30 m are a kart line
+  // through a break between the drift logs, not a mapped public road.
+  for(const [x,z] of [[-52616,-7222],[-52619,-7217],[-52623,-7214.1],
+      [-52631,-7213],[-52636,-7212],[-52641.5,-7209.6],[-52647.3,-7205.24]])center.push({x,z});
+ }
  const fine=regular(center,.4).values;
  const course=loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
   // Clear the entrance booth in the inbound lane before merging.
-  const side=stop.mode==='pass'?1.43+1.72*clamp((-17565-p.z)/19,0,1):loop?0:crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
+  const side=beach?1.43*clamp((p.x+52607)/19,0,1):stop.mode==='pass'?1.43+1.72*clamp((-17565-p.z)/19,0,1):loop?0:crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
   return {x:p.x+side*Math.cos(h),z:p.z+side*Math.sin(h)};
  });
  const {end,spacing,values}=regular(path,.42),m=values.length-1;
@@ -101,6 +109,7 @@ export function excursion(park,stop){
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
+  if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
   if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
   if(crest&&p.x< -1320)speed[i]=Math.min(speed[i],p.z>9750?4.4:7.4);
   coords.set([p.x,p.z,i*spacing],i*3);

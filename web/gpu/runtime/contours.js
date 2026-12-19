@@ -1,6 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
 import {shadeInset} from './inset.js';
+import {landing,abutment,west,bank} from './mora.js';
 import {junction} from './pass.js';
 import {apron} from './garden.js';
 import {lighting} from './insolation.js';
@@ -70,6 +71,7 @@ export class Field extends District {
   }
   if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a)}
+  if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
   this.road=a;this.bed=fall;
  }
  // Secondary map for long views from ridges and straight roads. Only
@@ -102,7 +104,8 @@ export class Field extends District {
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
   const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
-  return (this.precision?lookout(this.precision,x,z,h):h)-this.datum;
+  const primary=this.precision?lookout(this.precision,x,z,h):h;
+  return (this.beachSurvey?lookout(this.beachSurvey,x,z,primary):primary)-this.datum;
  }
  rimY(x,z,h){
   const a=this.home,dx=x-a[0],dz=z-a[1],n=a[2];
@@ -187,6 +190,27 @@ export class Field extends District {
    }
   }
   if(this.precision)h=lookout(this.precision,x,z,h);
+  if(this.beachSurvey){
+   h=lookout(this.beachSurvey,x,z,h);
+   // On the road service map, the estuary and the open Pacific can be
+   // only one pixel apart at the parking loop. Keep the gravel bar dry.
+   if(x< -52556&&z> -7516&&z< -6980){
+    const shore=x-this.pacific(z),m=smooth(-7516,-7450,z)*(1-smooth(-7062,-6980,z));
+    if(shore<10)h+=(Math.max(.02,1.16+shore*.131)-h)*(1-smooth(-1,10,shore))*m;
+    if(m>.5&&x< -52570){
+     if(shore<=0)c=80;
+     else if(shore<42||c===80&&h>2.6){c=60;stone=0;habitat=0}
+    }
+   }
+  }
+  // The land-cover mask cuts across the high rock faces at the
+  // Quillayute mouth. Their bare walls rise above the tide line. Keep
+  // the water material on the ocean, even on a far 32 m ring.
+  if(this.meta.pacific&&x> -53930&&x< -53012&&z> -6480&&z< -5350){
+   if(h>3.81&&c===80){c=60;stone=.96;habitat=0}
+   if(h>7.71&&z< -6200){c=60;stone=.84;habitat*=.18}
+   if(h<3.01)c=80;
+  }
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;
@@ -215,6 +239,13 @@ export class Field extends District {
    if(d<0&&c!==50)c=80;
    else if(c===80&&x> -5067&&z>2968)c=60;
   }
+  if(this.precision?.name==='mora'&&Math.abs(x+51248)<116&&Math.abs(z+7342)<122){
+   const t=Math.abs(west(x,z)),s=Math.abs(bank(x,z));
+   if(t<83&&s<10)h=abutment(x,z,h+this.datum)-this.datum;
+   if(h+this.datum<2.62)c=80;
+   else if(c===80&&h+this.datum>3.13)c=60;
+   if(t>=34.1&&s<4.31&&t<45)c=50;
+  }
   h=this.rimY(x,z,h);
   if(this.siteRim){
    const ex=x-9264,ez=z-1480;
@@ -229,7 +260,9 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga');this.mountains=this.pages.get('skyline');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga')||this.pages.get('mora');
+  this.beachSurvey=this.pages.get('rialto');
+  this.mountains=this.pages.get('skyline');
   this.trace(x,z);
   this.shore=this.banks?.draw(x,z);
   const N=radius*2;
@@ -328,7 +361,8 @@ export class Field extends District {
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
   const mask=this.road;this.road=null;this.bed=null;
-  const patch={vb,blocks,alt,mask,x,z,type:fine,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  const bridge=this.precision?.name==='mora'&&Math.abs(x+51248)<201&&Math.abs(z+7342)<201?this.datum:0;
+  const patch={vb,blocks,alt,mask,x,z,type:fine,bridge,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.

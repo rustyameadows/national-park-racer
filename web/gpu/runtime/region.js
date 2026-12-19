@@ -1,3 +1,4 @@
+import {onBridge} from './mora.js';
 import {below,onDeck,lining,shoulder,terrace} from './wawona.js';
 import {BuildQueue} from './build-queue.js';
 import {Stands} from './stands.js';
@@ -341,7 +342,7 @@ export class Region extends District{
   return this.baseY(x,z)-this.datum;
  }
  water(x,z){
-  if(this.tunnel||this.onRock(x,z))return 0;
+  if(this.tunnel||this.onRock(x,z)||this.patch?.bridge&&onBridge(x,z))return 0;
   if(!this.patch)return 0;
   const idx=maskIndex(this.patch,x,z);
   return idx<0?0:this.patch.mask[idx+2]/255;
@@ -399,6 +400,12 @@ export class Region extends District{
   if(!this.waypoints)return '';
   const stop=closestStop(this.at,this.waypoints);
   if(this.tunnel)return 'Wawona Tunnel';
+  if(this.meta.code==='OLYM'){
+   const {x,z}=this.at;
+   if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
+   if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
+   if(Math.hypot(x+51944,z+7374)<572)return 'Mora Road';
+  }
   if(this.showRock&&this.formation)return 'Skull Rock';
   return stopDistance(stop,this.at)<650?stop.name:'';
  }

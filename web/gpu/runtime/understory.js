@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {crossing,riverClear} from './mora.js';
 import {atPass,stationClear} from './pass.js';
 import {boardwalk,boards} from './garden.js';
 import {cleared,passage} from './wawona.js';
@@ -133,6 +134,8 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(coast&&r>.24&&riverClear(x,z,r))return false;
+  if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
   if(code==='YOSE'&&stationClear(x,z,r))return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
@@ -445,9 +448,10 @@ export function plant(field,patch){
  }
  // At Rialto the upper beach is a band of sorted, round, dark pebbles.
  // Arrange small groups around the drift lines with uniformly low contact.
- if(coast&&Math.abs(cx+53440)<570&&Math.abs(cz+9430)<410){
+ const south=coast&&Math.abs(cx+52640)<268&&Math.abs(cz+7210)<278;
+ if(south||coast&&Math.abs(cx+53440)<570&&Math.abs(cz+9430)<410){
   points(null,cx,cz,64,.84,3218,(x,z,a,b,n,t)=>{
-   const shelf=x-berm(z);
+   const shelf=south?x-field.pacific(z)-44:x-berm(z);
    if(x<field.pacific(z)+1.6||shelf>3||!clear(x,z,.2,.23))return;
    const striation=Math.sin(x*.89-z*.51+1.62*Math.sin(z*.51));
    if(a>.316+.17*striation+.26*smooth(-17.,-5.,shelf))return;
@@ -500,6 +504,7 @@ export function plant(field,patch){
  }
  if(arid)furniture(cx,cz,put,colliders,stain);
  if(patch.garden)boardwalk(cx,cz,put,stain);
+ if(coast)crossing(cx,cz,put,colliders,stain,field.datum);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);
  return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};

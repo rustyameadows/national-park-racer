@@ -512,7 +512,8 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let grade=mix(asphalt,tar,farRoad/max(.001,road));
  let beach=i.open.y;
  let shore=select(.0,(1.-smoothstep(14.,37.,beach+(veins.r-.485)*11.))*(1.-smoothstep(7.,13.,p.y+u.region.z)),coast);
- let rialto=select(0.,1.-smoothstep(440.,1900.,length(p.xz-vec2f(-53440.,-9430.))),coast);
+ let landing=select(0.,1.-smoothstep(167.,381.,length(p.xz-vec2f(-52640.,-7234.))),coast);
+ let rialto=max(landing,select(0.,1.-smoothstep(440.,1900.,length(p.xz-vec2f(-53440.,-9430.))),coast));
  let swash=(1.-smoothstep(1.55,8.54+9.3*rialto,beach+1.24*(fines.g-.53)))*shore;
  let shingle=mix(vec3f(.173,.146,.13),vec3f(.597,.513,.427),sat(.79*variation+.39*fines.r+.357*(chip.g-.43)));
  let wetSand=mix(shingle,vec3f(.12,.094,.079),swash*.82);
@@ -523,7 +524,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let pebbles=mix(vec3f(.061,.05,.047),vec3f(.243,.226,.205),bedrock.x);
   let drape=.067*sin(.663*p.z+.41*p.x+6.11*veins.g)+.119*(blotch.g-.528);
   let gray=pebbles*clamp(bedrock.y+.418*variation+.763*(chip.r-.463)+.51*(grit.g-.484)+drape,.432,1.49);
-  let strip=(1.-smoothstep(4.1,6.13,p.y+u.region.z))*(1.-smoothstep(35.,78.,beach));
+  let strip=(1.-smoothstep(4.1,6.13,p.y+u.region.z-2.3*landing))*(1.-smoothstep(35.,78.,beach));
   let silver=vec3f(.049,.053,.062)*(.327+.82*bedrock.y+.47*variation);
   color=mix(color,mix(gray,silver,swash),strip*rialto);
  }
@@ -531,6 +532,28 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   color=parking(p,color,grit.g);
  }
  color=mix(color,grade,road);
+ if(landing>.01){
+  // Gravel parking apron. A chipped edge crosses the asphalt at a
+  // diagonal. Keep the cut continuous at subpixel and half-metre scales.
+  let w=p.xz-vec2f(-52583.,-7250.);
+  let r=length(w-vec2f(-7.1,-2.61));
+  let cut=.484*w.x+1.92-w.y;
+  let cobble=vec3f(.28,.237,.204)*max(.474,.55*variation+.71*grit.r+.44*chip.g+.277*fines.r);
+  let rough=smoothstep(.38,.72,rock.r+.41*chip.g);
+  let grime=mix(vec3f(.084,.087,.081),cobble,.21+.249*rough);
+  let g=vec2f(w.x-2.,w.y-3.);
+  let q=max(w.x+w.y-5.,-w.x-1.33*w.y-10.6);
+  let gravelEdge=select(max(cut,q),w.x-(.21*w.y-39.55),w.y>31.);
+  let lane=1.-smoothstep(-2.7,1.98,gravelEdge+.64*grit.r+.81*(chip.g-.48));
+  let edge=1.-smoothstep(.15,2.28,abs(cut));
+  let tarmac=mix(grime,vec3f(.064,.066,.072)*(.633+.81*chip.r),smoothstep(.065,.96,cut));
+  let wedge=1.-smoothstep(6.02,7.7,length(g*vec2f(.77,1.21)));
+  let tarEdge=1.-smoothstep(.3,1.68,abs(q)+.63*(fines.r-.56));
+  let zone=(1.-smoothstep(93.,116.,w.y))*smoothstep(-5.,-2.5,w.y)*smoothstep(-62.,-57.,w.x);
+  let shoulder=max(lane,tarEdge*.91)*zone*(1.-wedge*edge);
+  color=mix(color,cobble,shoulder);
+  color=mix(color,mix(cobble,tarmac,smoothstep(-.18,.19,cut+.43*(grit.r-.479))),sat(edge*wedge+edge*(1.-smoothstep(7.,9.,r))));
+ }
  if(wayside){
   let seam=abs(fract((p.x+.127*p.z)/3.19)-.5);
   let lightPath=vec3f(.419,.318,.239)*(.666+.483*grit.g+.195*fines.r);
@@ -540,6 +563,14 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let snowLine=u.rock.w+select(.0,390.,u.site.x==2.);
  let shelfSnow=smoothstep(.38,.86,normal.y+.33*(blotch.r-.46));
  let high=smoothstep(snowLine,snowLine+357.,p.y+129.*(veins.r-.44)+241.*(walls.g-.46))*shelfSnow;
+ if(coast&&p.x> -53930.&&p.x< -53012.&&p.z> -6480.&&p.z< -5350.){
+  let ledges=sat(.449+1.06*(gullies-.502)+.88*(rock.g-.5)+.84*(walls.r-.46));
+  let headland=mix(vec3f(.039,.052,.065),vec3f(.242,.228,.196),ledges);
+  let grove=smoothstep(.59,.94,normal.y+.21*(veins.r-.5))*(1.-smoothstep(-6200.,-6124.,p.z))*.57;
+  let timber=select(grove,smoothstep(.33,.91,normal.y+.4*(veins.r-.5)),p.z> -5950.);
+  let canopy=vec3f(.038,.074,.042)*(.71+.71*ledges);
+  color=mix(color,mix(headland,canopy,timber),smoothstep(2.71,8.6,p.y+u.region.z));
+ }
  let snow=max(icy,select(high,.0,desert));
  color=mix(color,vec3f(.813,.877,.942)*(.826+.33*fines.g),snow*(1.-.674*road));
  let wet=max(u.weather.x,.88*swash*(1.-road));
@@ -582,7 +613,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let edgeLine=beach+.92*(chip.r-.437)+1.22*(veins.r-.52)+.49*(rock.g-.528);
  let current=select(.0,(1.-smoothstep(4.,12.,abs(beach)))*(1.-smoothstep(463.,931.,dist)),yoke);
  let foreground=mix(smoothstep(.26,.714,i.ink.b),1.-smoothstep(-.47,.31,edgeLine),current);
- let water=mix(foreground,veil,waveEdge)*(1.-road)*(1.-path*current);
+ let island=coast&&p.x> -53930.&&p.x< -53012.&&p.z> -6480.&&p.z< -5350.;
+ let level=select(1.,1.-smoothstep(1.86,3.85,p.y+u.region.z),island);
+ let water=mix(foreground,veil,waveEdge)*(1.-road)*(1.-path*current)*level;
  if(current>.01){l*=1.-.441*current*(1.-smoothstep(-.3,1.94,edgeLine));}
  if(water>.015){
   let salt=coast&&beach<17.&&p.y+u.region.z<7.;
@@ -662,6 +695,42 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let a=i.ink.a;let normal=outward(i,v,.231);
  let q=(p+u.art.xyz)/u.weather.w;
  if(k==43u){return vec4f(underground(i,q,v,normal),1.);}
+ if(k==48u){
+  // The road and rail have different roughness. Paint follows the arch
+  // in local metres so it lines up from either bank at all tide levels.
+  let concrete=triplanar(mineral,q*.488,normal);
+  let gravel=triplanar(mineral,q*3.281,normal);
+  let salt=triplanar(mineral,q*.173,normal);
+  let steel=a>.48;
+  let deck=a<.1&&normal.y>.7;
+  let s=abs(i.local.z);
+  let width=clamp(fwidth(s),.008,.91);
+  let stripe=1.-smoothstep(.043-width,.078+width,abs(s-.113));
+  let edge=1.-smoothstep(.039-width,.08+width,abs(s-3.39));
+  let pigmentNoise=.87+.171*concrete.g+.096*gravel.r;
+  var dye=pigment(i.ink.rgb)*max(.33,pigmentNoise+.315*(salt.r-.52));
+  if(deck){
+   let wheel=exp(-8.*pow(abs(abs(s-1.647)-.579),2.));
+   dye*=vec3f(.605,.652,.701)*(.94-.16*wheel+.24*(concrete.g-.5)+.421*(gravel.r-.48));
+   let age=.952-.31*smoothstep(.614,.95,concrete.b+.087*gravel.r);
+   dye=mix(dye,vec3f(.842,.518,.074),stripe*age);
+   dye=mix(dye,vec3f(.847,.821,.739),edge*age);
+   dye*=1.-.42*smoothstep(3.66,4.28,s);
+  }
+  if(steel&&a<.8){
+   let rust=smoothstep(.623,.886,salt.g+.198*concrete.g);
+   dye=mix(dye,vec3f(.184,.057,.016),rust*.427);
+  }
+  let n=relief(p,normal,.012*concrete.r+.008*gravel.b,close*select(.71,.296,steel));
+  let light=seeSun(p,normal);
+  let fill=vec3f(.419,.483,.57)*(1.-.88*u.site.w);
+  let sun=vec3f(1.604,1.316,.933)*sat(dot(n,u.sun.xyz))*light*(1.-u.track.y);
+  let occlusion=mix(.451,1.,smoothstep(-.735,.21,normal.y));
+  let gloss=select(.81,.365,steel);
+  var lit=dye*(fill*occlusion+sun)*wheelShadows(p).x+spec(n,v,u.sun.xyz,gloss,vec3f(.045))*light*.62;
+  if(a>.82){lit+=dye*(.128+.78*u.site.w);}
+  return vec4f(openAir(p,v,lit),1.);
+ }
  if(k==47u){
   // Bleached granite masonry, straight grain on the booth and a reflection
   // in each pane. Quarter-turn the grain at sill and lintel height.
@@ -766,9 +835,12 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let floorColor=select(vec3f(.197,.22,.202),vec3f(.32,.171,.092),desert);
   let cap=select(vec3f(.677,.681,.654),vec3f(.896,.618,.382),desert);
   albedo=mix(floorColor,cap,t);
-  let intertidal=coastal&&q.x< -53000.&&q.y+u.region.z<6.;
+  let intertidal=coastal&&q.x< -52619.&&q.y+u.region.z<9.;
   let damp=smoothstep(.44,.794,.607*g.g+.55*veins.g+.18*n.y);
-  if(intertidal){albedo*=vec3f(.382,.41,.456);}
+  if(intertidal){
+   let coal=vec3f(.049,.054,.063)+vec3f(.23,.197,.162)*t*t;
+   albedo=mix(albedo*vec3f(.382,.41,.456),coal,select(.0,.94,k==40u));
+  }
   if(coastal&&!intertidal){albedo=mix(albedo*.614,vec3f(.074,.132,.038)*(1.06+.479*quartz.g),damp);}
   let stain=.738+.264*i.uv.x;
   let crack=1.-.69*smoothstep(.053,.771,i.ink.g+.073*(small.g-.5));

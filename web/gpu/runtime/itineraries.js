@@ -21,7 +21,7 @@ const stops={
   ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore','crescent'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
   ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
-  ['Mora Road',-51148.3,-7304.6,-1.38,'West to the Pacific'],
+  ['Mora Road',-51148.3,-7304.6,-1.38,'Dickey River to Rialto Beach','mora'],
   ['Kalaloch',-32636.1,32326.4,-.08,'South Beach Road'],
   ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road'],
   ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast']

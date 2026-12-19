@@ -1,5 +1,6 @@
 // Coordinates throughout the map are metres east and south of the trail datum.
 // Only the last step into a GPU vertex multiplies by the game's display scale.
+import {mora,onBridge,spanHeight} from './mora.js';
 import {tioga} from './pass.js';
 import {boards} from './garden.js';
 import {realign} from './keys.js';
@@ -45,6 +46,7 @@ export class District {
   this.roads=lines(paths);
   if(meta.code==='JOTR')realign(meta,this.roads);
   if(meta.code==='YOSE')tioga(meta,this.roads);
+  if(meta.code==='OLYM')mora(meta,this.roads);
   this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
   for(const line of this.roads){
@@ -120,6 +122,7 @@ export class District {
 }
 export const radius=128, W=2*radius+1, span=512, maskSide=1024, tile=32;
 export function contact(patch,x,z){
+ if(patch.bridge&&onBridge(x,z))return spanHeight(x,z,patch.bridge);
  const u=clamp(x-patch.x+radius,0,2*radius-.0001),v=clamp(z-patch.z+radius,0,2*radius-.0001);
  const a=patch.alt,i=Math.floor(u),j=Math.floor(v),k=i+j*W,s=u-i,t=v-j;
  const floor=s+t<=1?a[k]*(1-s-t)+a[k+1]*s+a[k+W]*t:
@@ -136,6 +139,7 @@ export function surface(patch,x,z,margin=0){
  const k=maskIndex(patch,x,z),a=patch.mask;
  if(k<0)return 0;
  if(patch.garden&&boards(x,z,true)>-1e3)return 2;
+ if(patch.bridge&&onBridge(x,z))return 5;
  const kind=a[k+1]&7;
  if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+.14*margin)return roadType(kind);
  if(a[k+3]<8+margin)return 1;

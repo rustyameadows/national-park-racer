@@ -15,7 +15,12 @@ LAYERS=[
 ]
 
 UTM={'JOTR':(26911,576500,3764100),'YOSE':(32611,271680,4180720),'OLYM':(32610,430240,5301520)}
-SURVEYS={'JOTR':LAYERS,'YOSE':[('tioga',29582.5,-17799.5,1,488,488,8)]}
+SURVEYS={
+    'JOTR':LAYERS,
+    'YOSE':[('tioga',29582.5,-17799.5,1,488,488,8)],
+    'OLYM':[('mora',-51851.5,-7859.5,1,920,920,64),
+            ('rialto',-53055.5,-7639.5,1,780,780,64)]
+}
 
 def request(x,z,step,w,h,code='JOTR'):
     from urllib.parse import urlencode

@@ -83,6 +83,10 @@ export function drawInset(region,x,z,span){
  return new Uint8Array(ctx.getImageData(0,0,n,n).data.buffer);
 }
 export function place(region,x,z){
+ if(region.meta.code==='OLYM'&&x< -51050){
+  if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
+  if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
+ }
  if(region.valley&&Math.hypot(x-29826,z+17556)<171)return 'Tioga Pass';
  if(region.onRock(x,z)){
   if(Math.hypot(x-OX-44,z-OZ+11)<82)return 'Skull Rock';

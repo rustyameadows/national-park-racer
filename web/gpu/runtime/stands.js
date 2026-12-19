@@ -39,6 +39,7 @@ function thresholds(k){
  if(k==='bridalveil')return [11000];
  if(k.startsWith('bore'))return [2060];
  if(k.startsWith('pass'))return [365];
+ if(k==='dickey')return [516];
  if(k.startsWith('crossing'))return [135];
  if(k.startsWith('lookout'))return [392];
  if(k.startsWith('blade'))return [115,432,2450];

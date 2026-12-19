@@ -23,7 +23,16 @@ export function berm(z){
  const l=crest[b-1],r=crest[b];
  return l[1]+(r[1]-l[1])*(d-l[0])/(r[0]-l[0])-53440;
 }
+// Meter DEM at the southern access. Follow the continuous waterline
+// across the inlet spit instead of snapping sideways into the estuary.
+const spit=[-52725,-52725,-52725,-52720,-52717,-52710,-52704,-52695,-52690,-52692,
+ -52693,-52688,-52684,-52676,-52674,-52672,-52670,-52670];
 export function strand(z,coarse){
+ if(z> -7520&&z< -6976){
+  const u=(z+7520)/32,j=Math.floor(u);
+  const m=spit[j]+(spit[j+1]-spit[j])*(u-j);
+  return coarse+(m-coarse)*Math.min(1,u/2,(17-u)/3);
+ }
  const d=z+9430;
  if(d<=-234||d>=285)return coarse;
  let a=0,b=contour.length-1;

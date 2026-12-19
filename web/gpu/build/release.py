@@ -75,7 +75,28 @@ def records(obj):
     else:
         for v in obj.values():yield from records(v)
 
+def check_stops(src):
+    # Share one list with the launcher. A stale landscape cache can have
+    # the right number of parks and still point at the wrong survey.
+    url=(HERE.parent/'runtime/itineraries.js').as_uri()
+    script="import {stopsFor} from "+json.dumps(url)+";"+(
+        "console.log(JSON.stringify(process.argv.slice(1).map(k=>stopsFor(k,{}))))")
+    stops=json.loads(subprocess.check_output(['node','--input-type=module','-e',script,*DISTRICTS]))
+    for park,rows in zip(DISTRICTS,stops,strict=True):
+        plots=json.loads((src/(park+'-stands.json')).read_text())['sites']
+        expected=[]
+        for stop in rows:
+            card=HERE.parents[1]/'ui/art/places'/(park+'-'+str(stop['i'])+'.webp')
+            if not card.is_file() or card.read_bytes()[8:12]!=b'WEBP':
+                raise ValueError('Missing departure art for '+stop['name'])
+            if stop['i'] and stop.get('mode')!='skull':
+                expected.append((stop['name'],round(stop['x']),round(stop['z'])))
+        if expected!=[(p['name'],p['x'],p['z']) for p in plots]:
+            raise ValueError('Rebake the landscape plots in '+park+' to match the current departures')
+
+
 def deliver(src,out):
+    check_stops(src)
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
@@ -88,12 +109,20 @@ def deliver(src,out):
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
+            surveys={h['name'] for h in data.get('heights',[])}
+            expected={'JOTR':{'lookout','garden','skyline'},'OLYM':{'mora','rialto'},'YOSE':{'tioga'}}
+            if surveys!=expected[tag[:4]]:
+                raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
+            if tag=='JOTR-kit':
+                assert {'crossing0','lookoutPlate','lookoutRim0'}.issubset(data['meshes'])
+            if tag=='YOSE-kit':
+                assert {'passBooth','passCabin','boreWest','boreEast','bridalveil'}.issubset(data['meshes'])
             if tag=='OLYM-kit':
-                assert {'log2','log3','log4','blade0','blade1'}.issubset(data['meshes'])
+                assert {'dickey','log2','log3','log4','blade0','blade1'}.issubset(data['meshes'])
                 assert len(data['focus']['meshes'])==4
             if tag!='JOTR-kit':assert {'pine3','pine4','pine5'}.issubset(data['meshes'])
         elif tag.endswith('-stands'):
-            assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])=={'JOTR':9,'OLYM':8,'YOSE':9}[tag[:4]]
+            assert data['code']==tag[:4] and data['version']==1 and data['sites']
         elif tag.endswith('-region'):
             assert data['code']==tag[:4] and data['version']==2
             assert len(data['horizon'])>35 and all(item['size']==257*257*4 for item in data['horizon'].values())

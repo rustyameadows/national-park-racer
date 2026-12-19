@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
 import {Field} from '../runtime/contours.js';
@@ -78,7 +79,10 @@ function patch(f,x,z){
  const near=f.lookout&&Math.abs(x+1412)<720&&Math.abs(z-9804)<720;
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
- if(f.tioga&&Math.abs(x-29826)<720&&Math.abs(z+17556)<720)f.pages.set('tioga',f.tioga);
+ for(const name of ['tioga','mora','rialto']){
+  const s=f[name];
+  if(s&&x>=s.x-476&&z>=s.z-476&&x<=s.x+s.width+476&&z<=s.z+s.height+476)f.pages.set(name,s);
+ }
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
@@ -113,13 +117,13 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:3,OLYM:1,YOSE:3}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:3,OLYM:2,YOSE:3}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-(route.stop.mode==='pass'?1385:route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
+ assert(Math.abs(route.span-(route.stop.mode==='mora'?1630:route.stop.mode==='pass'?1385:route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -148,7 +152,9 @@ function testDrive(f,route){
    continue;
   }
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
-  if(route.stop.mode==='garden'){
+  if(route.stop.mode==='mora'&&path[i*3+2]>1599){
+   assert(x> -52651&&x< -52619&&z> -7219&&z< -7202,'missed the gravel access');
+  }else if(route.stop.mode==='garden'){
    assert(path[i*3+2]<11||f.nearest(x,z,3,1)?.distance<1.23,'leaving garden trail '+i);
   }else if(route.stop.mode==='keys'&&path[i*3+2]>1944){
    assert(f.nearest(x,z,16,1)?.distance<2.41,route.title+' leaves the nature loop');
@@ -305,6 +311,35 @@ for(const code of ['JOTR','OLYM','YOSE']){
   assert.notEqual(surface(inlet,-5048,2996),4,'rock shadow classified as water');
  }
  if(code==='OLYM'){
+  const deck=patch(f,snap(-51248),snap(-7342));
+  for(const s of [-3.41,-1.39,0,1.39,3.41]){
+   let last;
+   for(let n=-656;n<=656;n++){
+    const t=n/16,x=riverX(t,s),z=riverZ(t,s);
+    const h=contact(deck,x,z);
+    if(last!==undefined)assert(Math.abs(h-last)<.035,'step at the Dickey River joint '+t);
+    if(Math.abs(t)<=34){
+     assert(onBridge(x,z)&&surface(deck,x,z)===5);
+     assert(Math.abs(h-spanHeight(x,z,f.datum))<.02);
+    }
+    last=h;
+   }
+  }
+  for(const side of [-8,8]){
+   assert.equal(surface(deck,riverX(0,side),riverZ(0,side)),4);
+   assert(contact(deck,riverX(0,side),riverZ(0,side))+f.datum<3.1);
+  }
+  const ocean=patch(f,snap(-52631),snap(-7200));
+  const mora=excursion(f,locations.find(s=>s.mode==='mora'));
+  const ps=new Float32Array(mora.tour.buffer);
+  const bodies=ocean.vegetation.colliders;
+  for(let i=ps.length-384;i<ps.length;i+=3){
+   assert.notEqual(surface(ocean,ps[i],ps[i+1]),4,'water in gravel lot '+[ps[i],ps[i+1],ps[i+2],f.rialto?.name,contact(ocean,ps[i],ps[i+1])]);
+   for(let j=0;j<bodies.length;j+=5){
+    assert(Math.hypot(ps[i]-bodies[j],ps[i+1]-bodies[j+1])>bodies[j+2]+.48,'drift log closes the path');
+   }
+  }
+  assert.equal(surface(ocean,-52698,-7210),4);
   const a=patch(f,snap(7225),snap(-20830));
   for(let x=7205;x<7241;x++){
    const point=f.nearest(x,-20830,30,5);
