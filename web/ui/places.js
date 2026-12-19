@@ -1,0 +1,93 @@
+'use strict';
+// These cards choose a starting point for Explore. They never replace the
+// original trail visits or alter the race grid, track or progression.
+const Departures=(()=>{
+ let options=[],destination=0,listing=null;
+ const slugOf=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
+ const file=(code,i)=>'art/places/'+code+'-'+i+'.webp';
+ const current=()=>options[destination];
+ const away=()=>destination>0&&current();
+ const suffix=()=>away()?'&place='+slugOf(current()):'';
+ function refresh(i){
+  destination=i;
+  const p=current(),home=parks[tag][2];
+  const visible=options.length>0;
+  const available=visible&&i>0;
+  $('trail').textContent=available?p.name:home;
+  $('trail').hidden=visible;
+  $('startHere').hidden=!visible;
+  $('atName').textContent=available?p.name:home;
+  $('startHere').setAttribute('aria-label','Starting point · '+$('atName').textContent);
+  $('ranger').hidden=available||!openParks.includes(tag);
+  $('guide').hidden=!openParks.includes(tag)||(available&&!p.mode);
+  $('guideLabel').textContent=available?'Guided drive':'Guided visit';
+  $('guide').title=available?'Follow this drive and take over at any point':'Watch the park’s original trail tour';
+  const art=available?file(tag,i):'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp';
+  $('panorama').style.backgroundImage='url('+art+')';
+ }
+ function choosePark(code,initial=false){
+  options=listing&&openParks.includes(code)?listing.stopsFor(code,{}):[];
+  const place=initial&&params.get('place');
+  refresh(place?Math.max(0,options.findIndex(p=>slugOf(p)===place)):0);
+ }
+ async function discover(){
+  if(params.get('renderer')==='gl'||!window.isSecureContext||!navigator.gpu)return;
+  try{
+   const [inventory,adapter]=await Promise.all([
+    import('./gpu/itineraries.js'),navigator.gpu.requestAdapter({powerPreference:'high-performance'})
+   ]);
+   if(!adapter||adapter.info?.isFallbackAdapter)return;
+   listing=inventory;
+   if(!playing&&!launching)choosePark(tag,true);
+  }catch(e){console.warn('Full park selection unavailable.',e)}
+ }
+ function cards(){
+  const row=p=>'<button class="departure" aria-pressed="'+(p.i===destination)+'" data-place="'+p.i+'">'+
+   '<img alt="" src="'+file(tag,p.i)+'">'+
+   '<span><b>'+p.name+'</b><small>'+p.sub+'</small></span>'+
+   (p.mode?'<em>'+icon(p.i?'right':'book')+(p.i?'Guided drive':'Guided visit')+'</em>':'')+'</button>';
+  const order=[...options.filter(p=>p.mode),...options.filter(p=>!p.mode)];
+  return '<p class="placesLead">Choose where to start exploring. You can travel again from the park map.</p>'+
+   '<div class="departures">'+order.map(row).join('')+'</div>';
+ }
+ function select(i){
+  if(!options[i])return;
+  refresh(i);
+  history.replaceState(null,'',raceURL());
+  $('sheet').close();
+  $('launch').focus({preventScroll:true});
+ }
+ // The terrain, driving surface and camera must agree before the first
+ // frame appears. Hold the same loading curtain until travel is confirmed.
+ async function arrive(tour){
+  const s=window.parkScene,r=s?.roam,p=r?.waypoints[destination];
+  if(!p)throw Error('The selected starting point needs WebGPU.');
+  $('message').textContent='Arriving at '+p.name+'…';
+  $('amount').textContent='Loading nearby scenery';
+  await new Promise(requestAnimationFrame);
+  window.parkControl('pause',true);
+  let finished=false;
+  function progress(){
+   if(finished)return;
+   const site=r.formation;
+   if(site?.total&&!site.ready){
+    $('amount').textContent=Math.floor(100*site.read/site.total)+'% of landmark loaded';
+   }
+   requestAnimationFrame(progress);
+  }
+  progress();
+  try{
+   if(!await r.travel(p.x,p.z,p.heading,tour))throw Error('Starting point is unavailable.');
+  }finally{
+   finished=true;
+   window.parkControl('pause',false);
+  }
+  const at=s.frames,start=performance.now();
+  while(s.frames<at+2){
+   if(s.failed||performance.now()-start>12000)throw Error('No first frame at the destination.');
+   await new Promise(requestAnimationFrame);
+  }
+ }
+ return {discover,choosePark,current,away,suffix,cards,select,arrive,
+  files:code=>listing&&openParks.includes(code)?listing.stopsFor(code,{}).map(p=>file(code,p.i)):[]};
+})();

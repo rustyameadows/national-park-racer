@@ -275,3 +275,41 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .atAction button{min-height:40px}
  .atFoot{font-size:11px;gap:3px}
 }
+
+/* Start Explore anywhere on the park's list. The launch buttons still run
+   the original modes, including the original guided visit at each trail. */
+#startHere{pointer-events:auto;border-bottom:1px dotted #ffdc94b8;min-height:1.52em;padding:0 .17em .04em .04em;text-align:left;gap:.42em;text-shadow:0 1px 6px #0c2d2e}
+#startHere svg{transform:rotate(90deg);stroke-width:3px;width:.88em}
+#startHere:hover{color:#ffdf92;border-bottom-color:currentColor}
+#sheet[data-page=places]{width:min(1040px,94%);--in:clamp(18px,2.5vw,32px)}
+#sheet[data-page=places] .title{padding-bottom:.67rem}
+#sheet[data-page=places] h2{font-size:clamp(23px,3.6vw,36px)}
+.placesLead{margin:0 0 1.18rem;font:500 clamp(13px,1.2vw,16px)/1.32 system-ui,sans-serif;color:#c3dbce}
+.departures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.departure{isolation:isolate;position:relative;display:flex;aspect-ratio:1.87;overflow:hidden;align-items:flex-end;justify-content:flex-start;text-align:left;border-radius:14px;min-height:136px;padding:13px 15px;background:#2a5146}
+.departure img,.departure:before{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;z-index:-2}
+.departure:before{content:'';z-index:-1;background:linear-gradient(#11231e0a 10%,#0b281f0a 34%,#071a19ce 90%,#071a19e8)}
+.departure b,.departure small{display:block;text-shadow:0 1px 4px #0c2c24a1}
+.departure b{font:clamp(20px,2.2vw,27px)/1.05 Race,sans-serif;letter-spacing:-.02em}
+.departure small{margin-top:4px;font:500 13px/1.21 system-ui,sans-serif;color:#f3edda}
+.departure[aria-pressed=true]{box-shadow:0 0 0 3px #ffcb5d}
+.departure[aria-pressed=true]:after{content:'✓';position:absolute;right:10px;top:10px;color:#132e2d;background:#ffcb5d;width:23px;line-height:23px;text-align:center;border-radius:50%}
+.departure em{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:.29em;font:13px Camp,sans-serif;color:#ffe3a8;background:#0b2d2ae6;border-radius:14px;padding:.28em .72em .3em .47em}
+.departure em svg{stroke-width:2.6;width:1em;height:1em}
+@media(max-width:880px){
+ .departures{gap:11px}
+ .departure{padding:12px;min-height:124px}
+ .departure small{font-size:12px}
+ .departure em{font-size:12px;top:9px;left:9px}
+}
+@media(max-width:730px){
+ .departures{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .departure{aspect-ratio:1.53}
+}
+@media(max-width:510px){
+ .departure{aspect-ratio:1.13;padding:9px}
+ .departure b{font-size:18px}
+ .departure small{font-size:11px}
+ .departure em{font-size:10.5px;left:7px}
+ .departure[aria-pressed=true]:after{width:17px;line-height:17px;right:6px;top:10px;font-size:12px}
+}

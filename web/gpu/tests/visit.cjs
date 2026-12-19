@@ -129,6 +129,11 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
    await wait(920);
   }
   await atlas();
+  const target=await p.evaluate(touch=>{
+   const r=parkScene.roam,current=Array.from(document.querySelectorAll('.atRows button')).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+   const point=r.waypoints[touch?0:(current+1)%r.waypoints.length];
+   return [point.x,point.z];
+  },touch);
   if(pad){await press(13);await press(1)}
   else if(touch){await p.locator('.atRows button').nth(0).tap();await p.locator('[data-tool=start]').tap()}
   else{await key('ArrowDown');await key('Enter')}
@@ -139,7 +144,10 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
    return [s.renderer,s.frames,q.loaded,q.retired,q.changes,q.failed,q.error,parkScene.failed,q.x,q.z,q.tour];
   });
   console.log('End',result,'GPU pages',bytes.size);
-  assert.equal(result[0],'WebGPU');assert.ok(result[1]>45&&result[4]>=2&&bytes.size>before);
+  assert.equal(result[0],'WebGPU');
+  // Returning to an already resident trail can reuse its geometry.
+  assert.ok(result[1]>45&&result[4]>=1&&bytes.size>before);
+  assert.ok(Math.hypot(result[8]-target[0],result[9]-target[1])<3,'Missed the selected landing');
   assert.ok(!result[5]&&!result[6]&&!result[7]&&result[10]<0);
   assert.deepEqual(errors,[]);
   console.log('PASS',park,kind,'map, trail guide, pin, drive, takeover and travel');

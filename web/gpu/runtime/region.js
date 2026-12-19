@@ -1,5 +1,5 @@
 import {Stands} from './stands.js';
-import {stopsFor} from './itineraries.js';
+import {closestStop,stopDistance,stopsFor} from './itineraries.js';
 import {excursion,stationOn} from './drives.js';
 import {Atlas} from './atlas.js';
 import {drawInset,place} from './cartography.js';
@@ -331,6 +331,12 @@ export class Region extends District{
   if(!window.parkAtlas)return false;
   queueMicrotask(()=>window.parkAtlas());
   return true;
+ }
+ locality(){
+  if(!this.waypoints)return '';
+  const stop=closestStop(this.at,this.waypoints);
+  if(this.showRock&&this.formation)return 'Skull Rock';
+  return stopDistance(stop,this.at)<650?stop.name:'';
  }
  showMap(dialog,root){return new Atlas(this,dialog,root)}
  roadGuide(x,z){

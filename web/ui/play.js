@@ -41,7 +41,9 @@ let rules=Object.hasOwn(links,requestedFormat)?links[requestedFormat]:pref('item
 if(!Object.hasOwn(formats,rules))rules='on';
 function raceURL(){
  const race=Object.keys(links).find(name=>links[name]===rules);
- return location.pathname+'?park='+slug(tag)+(params.has('race')?'&race='+race:'');
+ const renderer=params.get('renderer');
+ return location.pathname+'?park='+slug(tag)+Departures.suffix()+(params.has('race')?'&race='+race:'')+
+  (['gl','gpu'].includes(renderer)?'&renderer='+renderer:'');
 }
 const deviceTouch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let touch=pref('touch','auto'),quality=pref('quality','auto'),weather=0,night=false,difficulty=1,rearGrid=false,autoGas=false;
@@ -72,13 +74,11 @@ function souvenirs(code,index){
 function choose(k,update=true){
  tag=k;
  const [name,state,trail]=parks[tag],canVisit=openParks.includes(tag);
- $('panorama').style.backgroundImage='url(art/'+tag+(canVisit?'':'-race')+'.webp)';
+ Departures.choosePark(k,!update);
  $('name').textContent=name;
  $('name').classList.toggle('long',name.length>12);
  $('state').textContent=state+(tag==='SUCR'?'  ·  National Monument':'  ·  National Park');
- $('trail').textContent=trail;
- $('ranger').hidden=!canVisit;
- $('launch').hidden=$('guide').hidden=!canVisit;
+ $('launch').hidden=!canVisit;
  $('race').className=canVisit?'glass':'primary';
  $('race').innerHTML=(canVisit?'':'<span data-prompt="0" hidden></span>')+icon('flag')+(canVisit?'Race':'Start race');
  $('kart').style.visibility=canVisit?'visible':'hidden';
@@ -155,10 +155,11 @@ function sheet(which){
  activeSheet=which;
  if(playing&&!$('sheet').open){release();window.parkControl?.('pause',true)}
  $('sheet').dataset.page=which;
- $('heading').textContent=Guide.sections[which]||({atlas:parks[tag][0]+'  /  Park map',duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
+ $('heading').textContent=Guide.sections[which]||({places:parks[tag][0]+'  /  Starting point',atlas:parks[tag][0]+'  /  Park map',duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
  $('dismiss').hidden=Duo.repair;
  if(which==='duo')txt=Duo.render();
+ if(which==='places')txt=Departures.cards();
  if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+'</span></button>').join('')+'</div>';
  if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'<b>'+handling[i]+'</b>'+'</span></button>').join('')+'</div>';
  if(which==='controls')txt=controls();
@@ -179,7 +180,10 @@ function sheet(which){
  if(which==='pause'){
   const racing=mode==='race',ground=['drive','walk','air'].includes(lastView);
   const pair=(a,b)=>'<div class="toggleGroup">'+a+b+'</div>';
-  txt='<p class="subtle">'+parks[tag][2]+' &nbsp; · &nbsp; '+(racing?formats[rules]:'Explore')+'</p>'+
+  const region=window.parkScene?.roam;
+  const place=region?region.locality():mode==='studio'?'':parks[tag][2];
+  const subtitle=[place,racing?formats[rules]:mode==='studio'?'Model Studio':'Explore',window.parkScene?'WebGPU':'WebGL 2'].filter(Boolean);
+  txt='<p class="subtle">'+subtitle.join(' &nbsp; · &nbsp; ')+'</p>'+
   row('Sound',btn(mute?'Off':'On','toggleSound'))+(Duo.live?'':row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch)))+
   row('Display',btn(document.fullscreenElement?'Windowed':'Full screen','full'))+row('How to play',btn('Controls','keys'))+
   (Duo.live?'':row('Controller',btn(Controller.pad?'Test controller':'Connect controller','pausePad')))+
@@ -228,6 +232,7 @@ function sheet(which){
  for(const [control,key] of [['restart','F2'],['autoDrive','G'],['snapshot','O'],['inZoom','Equal'],['outZoom','Minus'],['rain','F'],['day','N'],['center','R'],['perspective','Z']])bind(control,()=>{$('sheet').close();setTimeout(()=>tap(key),110)});
  bind('savePark',offline);
 }
+$('startHere').onclick=()=>sheet('places');
 $('connectPad').onclick=()=>Guide.start();
 $('dismiss').onclick=()=>{if(!Duo.repair)$('sheet').close()};
 $('sheet').addEventListener('close',()=>{
@@ -240,6 +245,7 @@ $('cancel').onclick=exit;
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if(d.place!==undefined)Departures.select(+d.place);
  if(d.tag){choose(d.tag);document.querySelector('[data-tag="'+d.tag+'"]').focus({preventScroll:true})}
  if(d.driver!==undefined){chooseDriver(+d.driver);save('driver',crew[driver]);$('sheet').close()}
  if(d.course){choose(d.course);$('sheet').close();$('race').focus({preventScroll:true})}
@@ -354,8 +360,18 @@ window.parkFail=message=>{
  if(ready)return;
  $('message').textContent=message;$('amount').textContent='';$('progress').hidden=true;
 };
-window.parkReady=()=>{
- if(ready)return;
+let arriving=false;
+window.parkReady=async()=>{
+ if(ready||arriving)return;
+ if((mode==='guided'||mode==='drive')&&Departures.away()){
+  arriving=true;
+  try{await Departures.arrive(mode==='guided')}
+  catch(e){
+   console.warn('Could not start the trip',e);
+   window.parkFail(!window.parkScene?'This starting point needs WebGPU. Choose the first trail to use compatibility mode.':'This starting point couldn’t load. Check your connection or choose another stop.');
+   return;
+  }finally{arriving=false}
+ }
  Pads.armLaunch(mode==='race');
  ready=window.ready=playing=true;launching=false;
  $('desk').hidden=true;$('play').classList.remove('booting');$('canvas').focus();
@@ -365,6 +381,7 @@ window.parkReady=()=>{
 async function start(kind){
  if(playing||launching)return;
  launching=true;mode=kind;
+ const alternate=(kind==='drive'||kind==='guided')&&!!Departures.away();
  const duoOptions=Duo.options();
  $('play').classList.toggle('pairedRace',Duo.live);
  const lite=quality==='lite';
@@ -377,9 +394,9 @@ async function start(kind){
  try{
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
-  await runPark({code:tag,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided',drive_explore:kind==='drive',touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
+  await runPark({code:tag,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided'&&!alternate,drive_explore:kind==='drive'||alternate,touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
-   $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+parks[tag][2]+'…':'Packing the kart…';
+   $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+(alternate?Departures.current().name:parks[tag][2])+'…':'Packing the kart…';
   });
  }catch(e){console.error(e);window.parkFail(navigator.onLine?'Couldn’t load this park. Check your browser and try again.':'Save this park while online to play it offline.')}
 }
@@ -390,7 +407,7 @@ document.addEventListener('keydown',e=>{
    choose(openParks[(i+(e.key==='ArrowRight'?1:2))%3]);
  }else if(e.key==='Enter'&&!e.target.closest('button'))start(openParks.includes(tag)?'drive':'race');
 });
-choose(tag,false);chooseDriver(driver);updateAudio();
+choose(tag,false);chooseDriver(driver);updateAudio();Departures.discover();
 let registration=null;
 if('serviceWorker' in navigator){
  registration=navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>null);
@@ -420,7 +437,7 @@ async function offline(){
    });
   }
   const shell=await caches.open('parkbound-local-art');
-  await shell.addAll([...crew.map((_,i)=>'art/kart_'+i+'.webp'),...crew.map((_,i)=>'art/face_'+i+'.webp'),'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp']);
+  await shell.addAll([...Departures.files(tag),...crew.map((_,i)=>'art/kart_'+i+'.webp'),...crew.map((_,i)=>'art/face_'+i+'.webp'),'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp']);
   msg.textContent=parks[tag][0]+' is saved. Reopen this link on this device to play offline.';
  }catch(e){msg.textContent='The browser couldn’t save every file. Check connection and site storage, then try again.'}
  button.disabled=false;

@@ -14,7 +14,7 @@ stamp('play.js',['park.js'])
 stamp('controllers.css',['art/park-buttons.ttf'])
 drawings=sorted(p.relative_to(root).as_posix() for p in (root/'art/pads').glob('*') if p.is_file())
 stamp('pad-art.js',drawings)
-entry=['survey.js','play.css','play.js','gamepad.js','legend.js','guide.js','pad-art.js','controllers.css','duo.js','duo.css','controller.js','run.js','packs.js']
+entry=['survey.js','play.css','places.js','play.js','gamepad.js','legend.js','guide.js','pad-art.js','controllers.css','duo.js','duo.css','controller.js','run.js','packs.js']
 stamp('index.html',entry)
 precache=[version(p) for p in entry+['park.js']]
 precache+=['index.html','park.webmanifest','park.audio.worklet.js','park.audio.position.worklet.js','sources.txt','Godot-Notices.txt','Lato-licence.txt']

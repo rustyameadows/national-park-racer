@@ -31,6 +31,7 @@
 <script src="packs.js" defer></script>
 <script src="survey.js" defer></script>
 <script src="run.js" defer></script>
+<script src="places.js" defer></script>
 <script src="play.js" defer></script>
 <script src="gamepad.js" defer></script>
 <script src="legend.js" defer></script>
@@ -76,12 +77,12 @@
     <div class="place" aria-live="polite">
       <div class="overline"><i></i><span id="state"></span></div>
       <h1 id="name"></h1>
-      <div class="trail"><svg><use href="#location"/></svg><span id="trail"></span><span id="ranger"><svg aria-hidden="true"><use href="#fieldRadio"/></svg>Lost &amp; Found</span></div>
+      <div class="trail"><svg><use href="#location"/></svg><span id="trail"></span><button id="startHere" aria-haspopup="dialog" title="Choose your starting point" hidden><span id="atName"></span><svg><use href="#right"/></svg></button><span id="ranger"><svg aria-hidden="true"><use href="#fieldRadio"/></svg>Lost &amp; Found</span></div>
     </div>
     <div class="hero"><img id="kart" alt="" src="art/kart_0.webp"></div>
     <div class="modes">
       <button id="launch" data-play="drive" class="primary"><span data-prompt="0" hidden></span><svg><use href="#compass"/></svg>Explore</button>
-      <button id="guide" data-play="guided" class="glass"><svg><use href="#book"/></svg>Guided visit</button>
+      <button id="guide" data-play="guided" class="glass"><svg><use href="#book"/></svg><span id="guideLabel">Guided visit</span></button>
       <button id="race" data-play="race" class="glass"><svg><use href="#flag"/></svg>Race</button>
       <button id="duo" class="glass" aria-label="Two-player split-screen race"><svg><use href="#split"/></svg>2P race</button>
     </div>
