@@ -1,5 +1,6 @@
 // Coordinates throughout the map are metres east and south of the trail datum.
 // Only the last step into a GPU vertex multiplies by the game's display scale.
+import {strand} from './headlands.js';
 export const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const bin=(x,z)=>4096*Math.floor(z/256)+Math.floor(x/256);
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -84,7 +85,7 @@ export class District {
   const s=this.meta.pacific;
   if(!s)return -1e6;
   const a=clamp((z-this.z0)/32,0,s.length-1.0001),i=Math.floor(a);
-  return s[i]+(s[i+1]-s[i])*(a-i);
+  return strand(z,s[i]+(s[i+1]-s[i])*(a-i));
  }
  nearby(x,z,radius){
   const found=new Set();

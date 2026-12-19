@@ -34,3 +34,11 @@ The guided drives follow Park Boulevard west toward Skull Rock, US 101 along Lak
 The tilted blocks and broken aprons by the Indian Cove group camp road take their shape cues from the [park’s Indian Cove album](https://www.flickr.com/photos/joshuatreenp/sets/72157641272558665), especially [Lian Law’s view along the spur](https://www.flickr.com/photos/joshuatreenp/19120588562/in/album-72157641272558665/). The game places each slab by hand over the mapped ground. See also the [NPS campground guide](https://www.nps.gov/jotr/planyourvisit/indian-cove-campground.htm).
 
 The [Joshua Tree park map and brochure](https://www.nps.gov/jotr/planyourvisit/park-map-and-brochure.htm), [park plant guide](https://www.nps.gov/jotr/learn/nature/plants.htm) and [Bajada Trail guide](https://www.nps.gov/thingstodo/hike-bajada-trail.htm) informed the low desert plant palette. The position of the broad wash comes from the Cottonwood aerials. Individual ocotillos, palo verdes and smoke trees are an artist’s interpretation.
+
+### Rialto Beach
+
+The paired stacks and the lower offshore blades at [Rialto Beach](https://www.nps.gov/places/000/rialto-beach.htm) use the [NPS view of Split Rock](https://npgallery.nps.gov/AssetDetail/4283dda6-1dd8-b71b-0bb4-6b26cd6566ed) as a visual reference. The water surface in the seamless elevation grid covers the stacks. To recover their outlines, we examined individual returns in the 2016 West Coast survey, then drew a series of sections for each rock. See `headlands.py` for the interpreted profiles, which include hand-shaped shelves, fins and undercuts.
+
+We compared the upper beach with [USGS 3DEP elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) and [NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). The gravel and waterline depict one low-tide interpretation. The game has its own clearances for karts. A simulated drive is no indication of real-world access, tide windows or safe routes.
+
+[USGS 3DEP LiDAR Point Clouds](https://registry.opendata.aws/usgs-lidar/) was accessed on December 19, 2026. Project `USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017`, public EPT tiles in Web Mercator converted to UTM zone 10N around easting 376800, northing 5310950. Elevations are used for artistic reference only.

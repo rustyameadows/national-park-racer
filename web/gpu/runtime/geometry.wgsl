@@ -62,7 +62,7 @@ fn world(v:Vertex)->Out {
   p.y-=u.weather.w*clamp(inset,.0,2.)*.143;
   let coast=f32(v.tagA.y)*.0625-2048.;
   if(u.site.x==1.&&v.ink.b>.99&&coast<.5&&p.y/u.weather.w+u.region.z<7.){
-   let d=length(p-u.eye.xyz);
+   let d=length(p-u.art.xyz-u.eye.xyz);
    let wave=sin((coast+.83*sin(q.y*.105))*.319-u.track.x*1.256+.487*sin(.049*q.y));
    let near=(1.-smoothstep(92.,214.,d))*smoothstep(1.5,16.,-coast);
    p.y+=near*u.weather.w*(.233*wave+.18*pow(max(.0,wave),3.));
@@ -265,7 +265,7 @@ fn isLeaf(k:u32,a:f32)->bool{return ((k==35u||(u.art.w>.5&&k==4u))&&a>.89)||(k==
    let cold=smoothstep(u.rock.w,u.rock.w+360.,p.y/u.weather.w);
    let granite=mix(stone,lush,i.ink.r*sat(i.n.y+.41));
    base=mix(granite,vec3f(.743,.797,.87),max(i.ink.a,cold));
-  }else if(i.kind==34u||i.kind==40u){base=vec3f(.27,.243,.201);}
+  }else if(i.kind==34u||i.kind==40u||i.kind==42u){base=vec3f(.27,.243,.201);}
   else{base=ink*(.34+.27*i.n.y);}
   let nc=dot(i.n,u.sun.xyz);
   let pathLength=length(p-u.eye.xyz);

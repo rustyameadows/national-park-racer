@@ -189,17 +189,48 @@ export async function createView(d,canvas,options,assets,side){
    this.rockBase=this.binder(rock.models,this.empty,paints);
   }
  }
+ // A millimetre-wide hair cannot be placed in a float at 88 km. Rebase
+ // driver bones, shadows, particles, reflections and camera together.
+ // Retain the current anchor across several cells. The terrain and atlas
+ // stay in the survey frame, independent of this presentation origin.
+ alignAnchor(driver){
+  if(!region||this.site)return;
+  const {x,z}=region.at;
+  const far=region.active&&region.margin(x,z)<=-1800;
+  const pivot=this.shift;
+  if(far&&Math.max(Math.abs(x*world.scale-pivot[0]),Math.abs(z*world.scale-pivot[2]))<594)return;
+  const focus=far?[Math.round(x*world.scale/512)*512,0,Math.round(z*world.scale/512)*512]:[0,0,0];
+  const dx=pivot[0]-focus[0],dz=pivot[2]-focus[2];
+  if(!dx&&!dz)return;
+  this.shift=focus;this.sunCache=false;
+  // A page change during a slide must not erase the last tyre marks
+  // or leave an exhaust streak which spans the entire origin jump.
+  for(const sample of this.frames){
+   if(!sample)continue;
+   for(const j of [16,32]){sample[j+3]+=dx;sample[j+11]+=dz}
+   const info=cast.drivers[driver];
+   for(let j=info.start;j<info.start+info.parts;j++){
+    sample[223+12*j]+=dx;sample[231+12*j]+=dz;
+   }
+  }
+ }
  globals(packet){
   this.groundContext();
   const scene=this.site?.meta||world;
   const {drivers,values,cues,events,night,weather}=packet;
   this.drivers=drivers;this.cues=cues;this.events=events;
-  const fr=this.frame=this.site?packet.screens[side].slice():packet.screens[side];
-  if(this.site){
+  this.alignAnchor(drivers[0]);
+  const fr=this.frame=region?packet.screens[side].slice():packet.screens[side];
+  if(region){
    const adjust=i=>{fr[i+3]-=this.shift[0];fr[i+7]-=this.shift[1];fr[i+11]-=this.shift[2]};
    adjust(16);adjust(32);
    const info=cast.drivers[drivers[0]];
-   for(let j=info.start;j<info.start+info.parts;j++)adjust(220+j*12);
+   for(let j=info.start;j<info.start+info.parts;j++){
+    const k=220+j*12;
+    if(fr[15]<0){
+     fr[k+3]+=fr[35];fr[k+7]+=fr[39];fr[k+11]+=fr[43];
+    }else adjust(k);
+   }
   }
   const now=fr[2];
   if(this.previousTime>now||now-this.previousTime>1.2||this.lastDriver!==drivers[0]){
@@ -249,7 +280,7 @@ export async function createView(d,canvas,options,assets,side){
   if(epoch!==this.shadowPage){this.sunCache=false;this.shadowPage=epoch}
   if(this.boundary){
    const {x,z}=region.patch,s=world.scale;
-   vals.set([x*s,region.elevation(x,z)*s,z*s,182*s],48);
+   vals.set([x*s-this.shift[0],region.elevation(x,z)*s-this.shift[1],z*s-this.shift[2],182*s],48);
    this.farBox=[Array.from(vals.subarray(48,51)),vals[51]];
    this.reflectLake=this.mirrors&&Number.isFinite(region.patch.level)&&at[1]>region.patch.level+.025;
    if(this.reflectLake){

@@ -17,7 +17,7 @@ fn waterways(p:vec3f,n:vec3f,view:vec3f,d:f32,vis:f32,sky:f32,salt:bool)->vec3f{
   if(u.spare.y>.95){
    // Sample the actual reflected shore and canopy. A ripple moves both
    // coordinates without moving the bank, the waterline or the physics.
-   let flat=vec3f(p.x*u.weather.w,u.spare.w,p.z*u.weather.w);
+   let flat=vec3f(p.x*u.weather.w-u.art.x,u.spare.w,p.z*u.weather.w-u.art.z);
    let projected=toScreen(flat);
    let uv=projected.xy/max(.0001,projected.w)*vec2f(.5,-.5)+.5+N.xz*vec2f(.155,.273);
    let reflected=textureSampleLevel(waterView,linearSampler,uv,0.);

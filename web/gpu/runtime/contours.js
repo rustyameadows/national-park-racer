@@ -1,5 +1,6 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {berm} from './headlands.js';
 import {Banks,waterCell} from './water.js';
 import {plant,nursery} from './understory.js';
 import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWidth} from './land.js';
@@ -144,6 +145,26 @@ export class Field extends District {
   }
   // Outside the western extent of WorldCover, nodata is open sea.
   if(c===0&&this.meta.pacific&&x<this.pacific(z)-64)c=80;
+  // Across the intertidal strip the national DEM has a sharp step to
+  // water. Feather it into the surveyed beach, keeping every hillside
+  // and the landward extent of the forest in their original positions.
+  if(this.meta.pacific&&x< -53050&&z> -9664&&z< -9145){
+   const band=this.pacific(z),shore=x-band;
+   const blend=smooth(-9664,-9619,z)*(1-smooth(-9225,-9145,z));
+   const drift=x-berm(z);
+   if(drift<19){
+    const slope=Math.max(0,shore);
+    const ripple=.094*Math.sin(shore*.32+z*.124)+.109*Math.sin(z*.251+drift*.316);
+    const bound=3.76+.057*drift;
+    const run=Math.min(1.87,slope*.112)+.014*Math.max(0,slope-13.)+.13*Math.sin(z*.108);
+    const height=Math.max(run,bound)+ripple;
+    const grade=-1/3+height*smooth(0,7,slope);
+    const fit=blend*(1.-smooth(-5.,19.,drift));
+    h+=(grade-h)*fit;
+    if(fit>.5){c=shore<=0?80:60;habitat=0;stone=0}
+    else if(c===80&&shore>12&&blend>.5)c=60;
+   }
+  }
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;

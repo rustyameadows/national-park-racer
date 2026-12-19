@@ -36,6 +36,7 @@ export class Contacts{
  }
 }
 function thresholds(k){
+ if(k.startsWith('blade'))return [115,432,2450];
  if(k.startsWith('rock'))return [23,73,395];
  if(k.startsWith('pebble'))return [13,51,0];
  if(k.startsWith('pine')||k.startsWith('maple'))return [38,96,207,714];
@@ -85,12 +86,18 @@ export class Stands{
    this.models=d.createBuffer({label:'Park plant instances',size:MAX*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
    this.blockers=d.createBuffer({label:'Granite neighbours',size:32768*32,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
    this.shade=d.createTexture({label:'Terrain occlusion',size:[512,512],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
-   this.names=keys;
+   this.names=keys;this.focus=kit.focus;
    this.lists=keys.map(key=>{
     const lod=kit.meshes[key].slice();
     const far=kit.meshes['haze'+key];if(far)lod.push(far[0]);
     const distances=thresholds(key);
-    return lod.map((shape,i)=>({shape,stone:key.startsWith('rock'),prone:key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
+    const extra=this.focus?.meshes[key];
+    if(extra){
+     // Every group can fall back to its coarse shape while a landmark
+     // streams in. Never block a wheel contact on the detail buffers.
+     const shell=lod[0];lod.unshift(...extra.map(()=>shell));
+    }
+    return lod.map((shape,i)=>({shape,inset:extra?.[i],blade:key.startsWith('blade'),stone:key.startsWith('rock'),prone:key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
    this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
@@ -108,6 +115,9 @@ export class Stands{
   if(patch.vegetation)patch.contacts=new Contacts(patch.vegetation.colliders);
  }
  swap(patch){
+  // The previous location is still drawn while a new page is prepared.
+  // Commit its resource lifetime in sync with the visible geometry.
+  this.focusAt(patch.x,patch.z);
   this.current=patch.vegetation;
   if(!this.current)return;
   const {blockers}=this.current;
@@ -116,7 +126,29 @@ export class Stands{
   this.prevX=Infinity;
   this.scratch=new Array(this.current.actors.length/10);
  }
+ focusAt(x,z){
+  const detail=this.focus;
+  if(!detail)return;
+  const delta=Math.max(Math.abs(x-detail.x),Math.abs(z-detail.z));
+  if(delta>detail.range+470){
+   if(this.close){this.close.vb.destroy();this.close.ib.destroy();this.close=null}
+   return;
+  }
+  if(this.close||this.inFlight||delta>detail.range||this.retry>performance.now())return;
+  const d=this.d,read=async(key,usage)=>loadBlock(d,detail.files[key],usage,'Coastal rock '+key);
+  this.inFlight=Promise.allSettled([read('vb',GPUBufferUsage.VERTEX),read('ib',GPUBufferUsage.INDEX)]).then(([v,i])=>{
+   if(v.status==='fulfilled'&&i.status==='fulfilled'){
+    this.close={vb:v.value,ib:i.value};
+    this.loads=(this.loads||0)+1;
+   }else{
+    v.value?.destroy();i.value?.destroy();
+    this.retry=performance.now()+4500;
+   }
+   this.inFlight=null;
+  });
+ }
  update(cx,cz){
+  this.focusAt(cx,cz);
   if((this.prevX-cx)**2+(this.prevZ-cz)**2<4.2**2)return;
   const poses=this.instances,a=this.current.actors,groups=this.lists,all=this.all;
   this.prevX=cx;this.prevZ=cz;
@@ -181,7 +213,7 @@ export class Stands{
   }
   if(!mode)pass.setPipeline(view.canopyPipe);
   pass.setBindGroup(0,view.floraBase);pass.setVertexBuffer(0,this.vb);pass.setIndexBuffer(this.ib,'uint32');
-  let calls=0,triangles=0;
+  let calls=0,triangles=0,source=this;
   const scale=r.scale;
   for(const g of this.all){
    if(g.count<1)continue;
@@ -192,11 +224,15 @@ export class Stands{
     if(g.end>135&&g.shape[0]<400)continue;
     if((a[0]>x+100||b[0]<x-100||a[2]>z+100||b[2]<z-100))continue;
    }else if(!inside(mode===3?view.waterView:view.cull,(a[0]+b[0])*.5*scale-view.shift[0],(a[1]+b[1])*.5*scale-view.shift[1],(a[2]+b[2])*.5*scale-view.shift[2],
-    (b[0]-a[0])*.5*scale+27,(b[1]-a[1])*.5*scale+65,(b[2]-a[2])*.5*scale+27))continue;
-   const [count,first,base]=g.shape;
+    (b[0]-a[0])*.5*scale+(g.blade?42:27),(b[1]-a[1])*.5*scale+(g.blade?90:65),(b[2]-a[2])*.5*scale+(g.blade?42:27)))continue;
+   const bank=g.inset&&this.close||this;
+   if(source!==bank){
+    pass.setVertexBuffer(0,bank.vb);pass.setIndexBuffer(bank.ib,'uint32');source=bank;
+   }
+   const [count,first,base]=bank===this?g.shape:g.inset;
    pass.drawIndexed(count,g.count,first,base,g.offset);calls++;triangles+=g.count*count/3;
   }
   return [calls,triangles];
  }
- summary(){return {ready:this.ready,live:this.live,updates:this.serial,solids:(this.current?.colliders.length||0)/5}}
+ summary(){return {ready:this.ready,live:this.live,focal:!!this.close,loads:this.loads||0,updates:this.serial,solids:(this.current?.colliders.length||0)/5}}
 }

@@ -1,11 +1,16 @@
 extends RefCounted
 ## Real-time render packet. Godot owns every camera, collision, kart and item.
-## No replay clock. Float rows are [right up back translation] in world space.
+## No replay clock. The driver's parts in Explore carry the body-relative
+## translation until the renderer resolves a camera-local origin.
 var port:JavaScriptObject
 var host:Node
 var studio:Control
 var visit:Node
 var parts:={}
+var bones:Array[Node3D]=[]
+var parents:=PackedInt32Array()
+var joints:=PackedInt32Array()
+var relative:Array[Transform3D]=[]
 var keys:={}
 var ordered:Array=[]
 var frame:=0
@@ -41,11 +46,37 @@ func attach(car:Node3D)->void:
 	last_id=id
 	var mesh_nodes:=car.find_children("*","MeshInstance3D",true,false)
 	parts[id]=mesh_nodes
+	if visit:
+		# Computing m.global_transform first loses the smallest displacements
+		# on a driver 50 km from the trail. Evaluate the hierarchy once per
+		# unique bone and keep its translation in the kart's neighbourhood.
+		bones=[car]
+		parents=PackedInt32Array([-1])
+		joints.clear()
+		var indices:={car:0}
+		for m in mesh_nodes:joints.append(bone(m,indices))
+		relative.resize(bones.size())
 	var tracks:=[]
 	for node:MeshInstance3D in mesh_nodes:
 		for b in node.mesh.get_blend_shape_count():tracks.append([node,b])
 	keys[id]=tracks
 	port.attach(id,mesh_nodes.size(),tracks.size())
+
+func bone(node:Node3D,indices:Dictionary)->int:
+	if indices.has(node):return indices[node]
+	var parent:=bone(node.get_parent_node_3d(),indices)
+	indices[node]=bones.size()
+	bones.append(node)
+	parents.append(parent)
+	return bones.size()-1
+
+func emit_visit(a:PackedFloat32Array)->void:
+	relative[0]=Transform3D(bones[0].global_basis,Vector3.ZERO)
+	for i in range(1,bones.size()):
+		relative[i]=relative[parents[i]]*bones[i].transform
+	for j in joints:
+		if bones[j].is_visible_in_tree():pose(relative[j],a)
+		else:a.resize(a.size()+12)
 
 static func pose(t:Transform3D,a:PackedFloat32Array)->void:
 	var x:=t.basis.x
@@ -130,7 +161,7 @@ func submit(dt:float)->void:
 		speed=absf(rover.speed)*host.route.scale_m
 		turn=rover.steer
 		slide=clampf(rover.velocity.length()*absf(turn)*.038,0.,.78)
-		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,0]))
+		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,-1]))
 	else:
 		id=host.driver
 		camera=host.camera
@@ -153,9 +184,11 @@ func submit(dt:float)->void:
 	# Sorted by driver id, independent of the selected driver's grid slot.
 	for i in 12:
 		if not is_instance_valid(ordered[i]):continue
-		for m in parts[i]:
-			if m.is_visible_in_tree():pose(m.global_transform,a)
-			else:a.resize(a.size()+12)
+		if visit:emit_visit(a)
+		else:
+			for m in parts[i]:
+				if m.is_visible_in_tree():pose(m.global_transform,a)
+				else:a.resize(a.size()+12)
 		for pair in keys[i]:a.append(pair[0].get_blend_shape_value(pair[1]))
 	if r:
 		var kit=r.items

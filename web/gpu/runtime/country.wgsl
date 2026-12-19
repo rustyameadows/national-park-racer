@@ -83,7 +83,7 @@ fn boulevard(i:Out,p:vec3f,v:vec3f,way:texture_2d<f32>,lit:vec3f)->vec3f{
 // their local reflection and never receive the ocean treatment.
 fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  let t=u.track.x;
- let range=length(u.eye.xyz-p*u.weather.w);
+ let range=length(u.eye.xyz-(p*u.weather.w-u.art.xyz));
  let tint=textureSample(mineral,repeatSampler,p.xz*vec2f(.022,.0081)+t*vec2f(-.021,.001)).g;
  let swell=textureSample(mineral,repeatSampler,p.xz*vec2f(.056,.033)+t*vec2f(-.059,.011)).r;
  let frill=textureSample(mineral,repeatSampler,p.xz*vec2f(.16,.097)+t*vec2f(-.097,.0073)+.088*swell);
@@ -97,7 +97,7 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  let wash=sin(phase*.566-t*1.19+1.714*frill.g);
  let a=smoothstep(.51,1.21,crest+.83*(swell-.5)+.97*(frill.r-.456)+1.11*(gust-.49));
  let b=smoothstep(.384,1.17,wash+.55*(frill.g-.51)+.39*(mist-.514));
- let wet=1.-smoothstep(.13,7.54,depth+3.8*frill.a);
+ let wet=1.-smoothstep(.13,6.4,depth+3.8*frill.a+3.17*(swell-.289));
  let gusts=smoothstep(.21,.694,.79*storm.g+.75*storm.r+.61*swell-.57);
  let band=smoothstep(.32,.74,sin(depth*.082-1.8*storm.r-.49*t)*.41+.38)+.21;
  let envelope=(1.-smoothstep(15.,107.,depth))*.43+smoothstep(53.,103.,depth)*(1.-smoothstep(98.,166.,depth))*.94;
@@ -105,12 +105,40 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  let body=(1.-smoothstep(15.,205.,depth))*.48;
  let water=mix(vec3f(.033,.099,.14),vec3f(.062,.214,.217),tint+.17*wash+.18*storm.r);
  let washColor=water*(.55+.45*sky+.22*vis)*(.968+.147*crest+.316*(frill.g-.541));
- let surf=mix(pond,washColor,peel*(.47+body*.67));
+ let surf=mix(pond,washColor,peel*(.47+body*.67)*smoothstep(-.26,5.4,depth));
  let froth=sat((.92*a+.78*b+.16)*envelope*(.53+band*.74)*(.14+1.05*gusts)+.77*wet+.27*(mist-.472)+.079*(sin(p.x*.67+t*.73)+1.));
  let lace=smoothstep(.083,.837,froth+.497*(swell-.5)+.43*(frill.g-.48)+.34*(gust-.51));
  let foam=vec3f(.852,.916,.849)*(.573+.328*sky+.156*vis)*(.758+.558*frill.g);
  let scale=select(1.,.27,u.site.w>.5);
  return mix(surf,foam*scale,lace*.955*peel);
+}
+
+// Slate shingle at Rialto. At kart height the large dark cobbles, pale
+// chips and wet interstices can all occupy one ordinary detail texel.
+// Work near the local origin with a 512-unit repeating seed, so a rebase
+// never moves a pebble. Filter the relief out beyond the contact area.
+fn beachStones(groundPos:vec2f,dist:f32)->vec2f{
+ let warp=vec2f(sin(groundPos.y*5.+sin(groundPos.x*3.)),cos(groundPos.x*6.+.53*groundPos.y));
+ let q=(groundPos+.051*warp)*vec2f(10.,14.);
+ let cell=floor(q);
+ var best=1.;var tone=.5;var tangent=vec2f(0.);
+ for(var j=-1;j<=1;j++){for(var k=-1;k<=1;k++){
+  let d=vec2f(f32(k),f32(j));
+  let site=fract((cell+d)/512.)*512.;
+  let point=.03+.94*vec2f(hash(site),hash(site+31.76));
+  let diff=fract(q)-d-point;
+  let seed=hash(site+vec2f(11.,37.));
+  let size=.57+1.23*seed;
+  let r=(sq(diff.x)*size+sq(diff.y)/size)*(.61+.78*hash(site+105.37));
+  if(r<best){best=r;tone=seed;tangent=diff;}
+ }}
+ let cover=1.-smoothstep(.054,.209,best);
+ let rim=1.-smoothstep(.18,.335,best);
+ let flat=1.-smoothstep(.11,.21,best);
+ let shape=cover-.36*dot(tangent,vec2f(1.51,-.44))*rim;
+ let stone=sat(.24+.758*(tone-.27)+.43*(shape-.44));
+ let energy=mix(.761,1.134,smoothstep(.08,.68,tone))+.41*flat-.82*best;
+ return mix(vec2f(.45,1.),vec2f(stone,energy),.657*(1.-smoothstep(3.4,15.,dist)));
 }
 
 @fragment fn country(i:Out)->@location(0) vec4f{
@@ -269,10 +297,21 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  let grade=mix(asphalt,tar,farRoad/max(.001,road));
  let beach=i.open.y;
  let shore=select(.0,(1.-smoothstep(14.,37.,beach+(veins.r-.485)*11.))*(1.-smoothstep(7.,13.,p.y+u.region.z)),coast);
- let swash=(1.-smoothstep(1.55,8.54,beach+1.24*(fines.g-.53)))*shore;
+ let rialto=select(0.,1.-smoothstep(440.,1900.,length(p.xz-vec2f(-53440.,-9430.))),coast);
+ let swash=(1.-smoothstep(1.55,8.54+9.3*rialto,beach+1.24*(fines.g-.53)))*shore;
  let shingle=mix(vec3f(.173,.146,.13),vec3f(.597,.513,.427),sat(.79*variation+.39*fines.r+.357*(chip.g-.43)));
  let wetSand=mix(shingle,vec3f(.12,.094,.079),swash*.82);
  color=mix(color,wetSand*(.727+grit.r*.32+rock.g*.356+chip.g*.269),shore);
+ if(rialto>.001&&beach<83.){
+  var bedrock=vec2f(.45,1.);
+  if(dist<27.){bedrock=beachStones(i.world.xz,dist);}
+  let pebbles=mix(vec3f(.061,.05,.047),vec3f(.243,.226,.205),bedrock.x);
+  let drape=.067*sin(.663*p.z+.41*p.x+6.11*veins.g)+.119*(blotch.g-.528);
+  let gray=pebbles*clamp(bedrock.y+.418*variation+.763*(chip.r-.463)+.51*(grit.g-.484)+drape,.432,1.49);
+  let strip=(1.-smoothstep(4.1,6.13,p.y+u.region.z))*(1.-smoothstep(35.,78.,beach));
+  let silver=vec3f(.049,.053,.062)*(.327+.82*bedrock.y+.47*variation);
+  color=mix(color,mix(gray,silver,swash),strip*rialto);
+ }
  color=mix(color,grade,road);
  let icy=max(u.weather.y,i.ink.a*smoothstep(.35,.81,normal.y+.23*(veins.r-.5)));
  let snowLine=u.rock.w+select(.0,390.,u.site.x==2.);
@@ -305,7 +344,14 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  let angle=pow(1.-sat(dot(v,n)),3.);
  l+=wet*(.06+.217*angle)*vec3f(.34,.512,.523)*(.42+road*.46);
  l+=spec(normal,v,u.sun.xyz,.421-wet*.213,vec3f(.03))*sun*wet*.788;
- let water=smoothstep(.26,.714,i.ink.b)*(1.-road);
+ // The wet cells describe tire contact. Render the wash as a smooth
+ // moving front along the continuous beach coordinate, stopping below
+ // the gravel shelf so the foam cannot climb the banks or a nearby road.
+ let ebb=.286+.617*sin(.247*p.z-1.16*u.track.x+.61*veins.g)
+          +.527*sin(.097*p.z-1.426*u.track.x)+.93*(grit.r-.5)+.877*(fines.g-.51);
+ let veil=1.-smoothstep(-.31,.48,beach-ebb);
+ let waveEdge=rialto*(1.-smoothstep(2.4,4.2,p.y+u.region.z))*(1.-smoothstep(1.7,6.,abs(beach)));
+ let water=mix(smoothstep(.26,.714,i.ink.b),veil,waveEdge)*(1.-road);
  if(water>.015){
   let salt=coast&&beach<17.&&p.y+u.region.z<7.;
   var pool=waterways(p,normal,v,i.ink.b,sun,light.sky,salt);
@@ -313,6 +359,14 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
   l=mix(l,pool,water);
  }
  l*=wheelShadows(i.world).x;
+ if(rialto>.01&&u.spare.y>.95&&swash>.01){
+  let screen=toScreen(i.world);
+  let uvWet=screen.xy/max(.0001,screen.w)*vec2f(.5,-.5)+.5;
+  let skyWet=textureSampleLevel(waterView,linearSampler,uvWet+vec2f(.009,.018)*(grit.rg-.49),0.);
+  let silver=mix(vec3f(.27,.394,.53),skyWet.rgb,skyWet.a);
+  let film=(1.-water)*swash*swash*smoothstep(.15,.88,1.-dot(v,normal))*rialto;
+  l=mix(l,silver*mix(1.,.092,u.site.w),.629*film);
+ }
  if(desert){l=boulevard(i,p,v,fieldWay,l);}
  return vec4f(openAir(i.world,v,l),1.);
 }
@@ -349,7 +403,7 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  var albedo=vec3f(.0);
  var wood=.0;var leaf=.0;var alpha=1.;var bounce=.0;
  var ao=1.;
- let isStone=k==34u||k==40u;
+ let isStone=k==34u||k==40u||k==42u;
  if(isStone){
   let g=triplanar(mineral,.43*q,n);
   let veins=triplanar(mineral,q*vec3f(.126,.305,.126)+g.r*.027,n);
@@ -359,8 +413,10 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let floorColor=select(vec3f(.197,.22,.202),vec3f(.32,.171,.092),desert);
   let cap=select(vec3f(.677,.681,.654),vec3f(.896,.618,.382),desert);
   albedo=mix(floorColor,cap,t);
+  let intertidal=coastal&&q.x< -53000.&&q.y+u.region.z<6.;
   let damp=smoothstep(.44,.794,.607*g.g+.55*veins.g+.18*n.y);
-  if(coastal){albedo=mix(albedo*.614,vec3f(.074,.132,.038)*(1.06+.479*quartz.g),damp);}
+  if(intertidal){albedo*=vec3f(.382,.41,.456);}
+  if(coastal&&!intertidal){albedo=mix(albedo*.614,vec3f(.074,.132,.038)*(1.06+.479*quartz.g),damp);}
   let stain=.738+.264*i.uv.x;
   let crack=1.-.69*smoothstep(.053,.771,i.ink.g+.073*(small.g-.5));
   albedo*=stain*crack*max(.246,.78+.491*(g.g-.463)+.448*(small.g-.49)+.483*quartz.a);
@@ -369,6 +425,25 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let micro=relief(p,normal,.053*small.g+.013*quartz.a,.53);
   n=normalize(mix(n,inclined(micro,mineralN),.53+.441*close));
   ao=(.56+.44*smoothstep(.062,.55,i.uv.x))*i.open.x;
+  if(k==42u){
+   // Slate faces. Salt and lichens catch on dry ledges, dark tidal
+   // varnish wraps the submerged base. Strata lean up the same beds
+   // and cross the broken shelves of the authored meshes.
+   let lift=q.y+u.region.z;
+   let strata=triplanar(mineral,vec3f(q.x*.041,q.y*.113-q.z*.088,q.z*.042),normal);
+   let band=smoothstep(.255,.76,strata.g+.416*(strata.r-.416)+.35*(veins.g-.55));
+   let high=smoothstep(10.,35.,lift);
+   let blotch=mix(vec3f(.619,.739,.806),vec3f(1.18,1.061,.921),band);
+   let wet=smoothstep(1.8,6.,lift+1.7*(veins.r-.5));
+   let dryStone=mix(vec3f(.119,.137,.15),vec3f(.588,.602,.578),sat(.49*t+band*.51));
+   let scale=1.+1.56*(strata.g-.49)+.739*(g.r-.512)+.691*(small.g-.485);
+   albedo=blotch*dryStone*mix(.26,1.,wet)*crack*clamp(scale,.36,1.6);
+   let green=smoothstep(.53,.75,.42*normal.y+.657*veins.g+.38*g.r+.14*(band-.6));
+   albedo=mix(albedo,vec3f(.135,.204,.046)*(.39+1.27*quartz.g),green*wet*high);
+   let flake=inclined(n,mineralSlope(q*.077,normal)*2.731);
+   n=normalize(mix(n,flake,.768));
+   ao*=.81+.19*wet;
+  }
   if(desert){
    let run=triplanar(mineral,q*vec3f(.148,.051,.136)+veins.g*.054,n);
    let stainLine=smoothstep(.369,.629,run.g+.24*(small.g-.5)+.26*(veins.g-.46));

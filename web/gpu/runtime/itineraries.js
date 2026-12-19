@@ -22,7 +22,8 @@ const stops={
   ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'West to the Pacific'],
   ['Kalaloch',-32636.1,32326.4,-.08,'South Beach Road'],
-  ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road']
+  ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road'],
+  ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast']
  ],
  YOSE:[
   ['Cook’s Meadow','Valley loop and ranger station'],
@@ -33,7 +34,8 @@ const stops={
   ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
   ['Big Oak Flat Road',-17818.6,-1131.6,2.17,'From the west'],
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],
-  ['Tioga Pass',29819,-17507.1,.17,'High country']
+  ['Tioga Pass',29819,-17507.1,.17,'High country'],
+  ['Tunnel View',-7655,3077,1.17,'Wawona Road · Valley overlook']
  ]
 };
 export function stopsFor(code,home){

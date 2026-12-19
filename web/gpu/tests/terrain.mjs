@@ -146,7 +146,9 @@ for(const code of ['JOTR','OLYM','YOSE']){
   assert(f.inside(x,z),name);
   const cx=snap(x),cz=snap(z);
   const p=patch(f,cx,cz);
-  assert([5,6].includes(surface(p,x,z)),name+' start is off road');
+  if(name==='Rialto Beach'||name==='Tunnel View'){
+   assert.notEqual(surface(p,x,z),4,name+' wet landing');
+  }else assert([5,6].includes(surface(p,x,z)),name+' start is off road');
   const b=p.vegetation.colliders;
   for(let k=0;k<b.length;k+=5)assert(Math.hypot(x-b[k],z-b[k+1])>b[k+2]+.42,name+' is obstructed');
   const dx=Math.abs(Math.sin(heading))>.707?64*Math.sign(Math.sin(heading)):0;
@@ -166,6 +168,37 @@ for(const code of ['JOTR','OLYM','YOSE']){
    assert(Math.abs(f.pacific(z)+32716)<9);
    assert.equal(surface(p,x-100,z),4,'ocean');
    assert.notEqual(surface(p,x-62,z),4,'beach');
+  }
+  if(name==='Rialto Beach'){
+   const kit=json(code+'-kit');
+   const at=load(kit.focus.files.vb),positions=new Float32Array(at.buffer);
+   load(kit.focus.files.ib);
+   const ids=new Set();
+   for(let i=0;i<p.vegetation.actors.length;i+=10)ids.add(p.vegetation.actors[i]);
+   const pieces=Object.entries(kit.focus.meshes);
+   assert.equal(pieces.length,4);
+   for(let j=0;j<4;j++){
+    const [key,shapes]=pieces[j];
+    assert(ids.has(f.kit.ids.get(key)),key);
+    let h=0;
+    for(let i=shapes[0][2];i<shapes[1][2];i++)h=Math.max(h,positions[i*8+1]);
+    assert(Math.abs(h-[41.5,49.5,22.,17.2][j])<.3,'Split Rock profile '+key);
+   }
+   // One continuous lane on the upper strand from the opening view
+   // past both stacks. Check for drift logs, water and park cutouts.
+   for(let j=0;j<4;j++){
+    const reach=patch(f,snap(x+(.375*j*64)),snap(z+j*64));
+    for(let t=j*64;t<j*64+64;t++){
+     const u=x+t*.367,v=z+t;
+     assert(f.gap(u,v)>4,'interrupted beach '+t);
+     assert.notEqual(surface(reach,u,v),4,'inland water on beach '+t);
+     const bodies=reach.vegetation.colliders;
+     for(let k=0;k<bodies.length;k+=5)assert(Math.hypot(u-bodies[k],v-bodies[k+1])>bodies[k+2]+.5,'beach obstructed '+t);
+    }
+   }
+   const bottom=patch(f,snap(-53420),snap(-9420));
+   assert.equal(surface(bottom,-53492,-9430),4);
+   assert.notEqual(surface(bottom,-53403,-9421),4);
   }
   if(name==='Lake Crescent'){
    for(let m=0;m<19;m++)assert.notEqual(surface(p,7811,-20916-m),4,'false channel by US 101');

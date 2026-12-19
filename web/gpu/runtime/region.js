@@ -272,6 +272,14 @@ export class Region extends District{
    this.regenerate=false;this.request(cx,cz);
   }
  }
+ vista(x,z){
+  if(this.meta.code==='OLYM'){
+   if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
+  }else if(this.meta.code==='YOSE'&&z>3000&&x< -7590){
+   return .107*clamp((49-Math.hypot(x+7655,z-3077))/24,0,1);
+  }
+  return 0;
+ }
  onRock(x,z){return this.hasRock&&this.formation?.ready&&areaGap(x,z)>=0}
  push(x,z,r,limit,chip){
   if(this.onRock(x,z))return this.formation.contact(x,z,r,limit,chip,this);

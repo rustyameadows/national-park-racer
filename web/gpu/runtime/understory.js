@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {berm,tidalRocks} from './headlands.js';
 import {waterCell} from './water.js';
 import {roadWidth,clamp,smooth,contact} from './land.js';
 import {palette,placements} from './painted.js';
@@ -110,6 +111,11 @@ export function plant(field,patch){
   layer=(page&15)/15;
   // Built cells here often mean the road itself. The distance field
   // keeps the travel lane clear without stripping its adjacent brush.
+  if(coast&&z> -9619&&z< -9225&&x< -53050&&x<berm(z)+6){
+   const dist=x-field.pacific(z);
+   if(dist<=0)return false;
+   c=60;side=0;solid=0;layer=0;h=Math.min(4.,dist*.1);return true;
+  }
   if(field.shore&&Math.abs(x-cx)<=256&&Math.abs(z-cz)<=256){
    const bank=waterCell(field.shore,Math.round(x-cx),Math.round(z-cz));
    if(bank===2)return false;
@@ -122,6 +128,7 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(coast&&z> -9619&&z< -9225&&x< -53050&&x<berm(z)+4.&&r>.62)return false;
   if(displays.length){
    const f=occupied.get(Math.floor(x/8)+Math.floor(z/8)*32768);
    if(f)for(const a of f)if(sq(a[0]-x)+sq(a[1]-z)<sq(a[2]+Math.min(r*.61,2.)))return false;
@@ -341,7 +348,7 @@ export function plant(field,patch){
    const dry=c===60||c===90||slope>.76;
    const shade=shadows[(Math.round(z-cz+256)*512+Math.round(x-cx+256))*4+2]/255;
    const lakeside=coast&&loc?.name==='Lake Crescent'&&z< -20916.7-(x-7833.5)*.222;
-   const beach=coast&&loc?.name==='Kalaloch'&&x< -32636.+(z-32326.4)*.14;
+   const beach=coast&&(loc?.name==='Kalaloch'&&x< -32636.+(z-32326.4)*.14||loc?.name==='Rialto Beach'&&x<berm(z)+4.);
    const open=lakeside||beach;
    const plants=woods?(.104+cover*.64+shade*.28):alpine?.28:.078+cover*.24+shade*.078;
    if(a>plants*(dry?.24:1.)*(.26+.97*shape)*(open?.059:1))return;
@@ -374,6 +381,22 @@ export function plant(field,patch){
     const w=.073+.592*n*(1.-j/num);
     put(pebble[(j+Math.floor(11*t))%12],ex,base(ex,ez)-.03*w,ez,w,(.4+.38*n)*w,w*.816,j+6.28*a,.72+.283*b,0,0,.5);
     if(w>.272)stain(ex,ez,w*1.66,.37,0);
+   }
+  });
+ }
+ // At Rialto the upper beach is a band of sorted, round, dark pebbles.
+ // Arrange small groups around the drift lines with uniformly low contact.
+ if(coast&&Math.abs(cx+53440)<570&&Math.abs(cz+9430)<410){
+  points(null,cx,cz,64,.84,3218,(x,z,a,b,n,t)=>{
+   const shelf=x-berm(z);
+   if(x<field.pacific(z)+1.6||shelf>3||!clear(x,z,.2,.23))return;
+   const striation=Math.sin(x*.89-z*.51+1.62*Math.sin(z*.51));
+   if(a>.316+.17*striation+.26*smooth(-17.,-5.,shelf))return;
+   const count=1+Math.floor(3*n);
+   for(let j=0;j<count;j++){
+    const size=(.042+.17*b*b)*(1.-.21*j);
+    const u=x+.349*Math.cos(2.4*j+b*5.),v=z+.34*Math.sin(2.4*j+b*5.);
+    put(pebble[(j+Math.floor(11*t))%12],u,base(u,v),v,size,size*(.327+.251*t),size*.791,a*6.+j,.73+.627*n,0,0,.5);
    }
   });
  }
@@ -411,6 +434,7 @@ export function plant(field,patch){
    stain(x,z,(w+d)*.721,.43,2);stain(x+ht*.632,z-ht*.124,(w+d)*.71,.566,1);
   }
  }
+ if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);
  return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
 }
