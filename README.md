@@ -6,11 +6,13 @@ Race three laps through twelve national parks and a bonus national monument. Pic
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
 
-The local browser playtest includes [**2P race**](web/README.md#two-players-on-one-screen), the new controller layout, higher camera, driver handling and catch-up items. The public site is still on the earlier release.
+The public site runs the earlier release. The **local WebGPU build** opens in Joshua Tree and brings the same renderer to every race, both halves of [**2P race**](web/README.md#two-players-on-one-screen), all twelve drivers, Model Studio and Explore. Godot still runs the simulation. See the [WebGPU guide](web/gpu/README.md) for a first drive, the map, streaming and the renderer checks.
+
+For a first visit, open **Hidden Valley** under Joshua Tree and choose **Park Boulevard East**. Take the guided drive west to Skull Rock or steer at any time. **M** opens the full park map. Try **Mora Road** in Olympic and **Wawona Tunnel** in Yosemite. The three parks have 31 starting points. Terrain between the hand-built locations uses regional survey data. Kart paths and shortcuts are part of the game.
 
 To race together, choose a course and **2P race**. Press **A** (PlayStation **Cross**) on each controller in turn. The first driver gets the left side. Choose drivers with left or right, then press **+**, **Menu** or **Options** on either pad. One person can also choose **Use keyboard**.
 
-Use a current browser with WebGL 2 and hardware acceleration. The browser builds the drivers, karts and landscapes from the desktop game’s assets. **Full detail** is the default. Open **Trip settings** for higher resolution, an optional performance mode, weather, difficulty and **Save park** for offline play.
+Use **Play** in the extracted Linux WebGPU bundle or a hardware-accelerated browser on HTTPS or localhost. The pause menu identifies the active renderer. WebGL 2 compatibility mode keeps the races and the original three Explore areas playable. The new park map and distant destinations need WebGPU. Open **Trip settings** to adjust graphics, weather, difficulty or **Save park** for offline play.
 
 Open **Driver** for all twelve racers and **Model Studio**. In the local build, open **Controls → Test controller** to check both sticks and buttons before playing. The [browser build guide](web/README.md) covers rendering, input, packaging and tests. The public site can lag behind the local controls described below.
 

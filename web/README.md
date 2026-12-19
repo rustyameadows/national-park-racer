@@ -1,10 +1,12 @@
 # PARKBOUND in the browser
 
-[Play on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). The game uses Godot 4.5.1 Web with WebGL 2, a single-threaded WebAssembly runtime and the Compatibility renderer. The launcher fetches only the selected mode and park. A new park starts a fresh engine instance.
+The source build uses PARKBOUND’s [WebGPU renderer](gpu/README.md) for all 13 races, single and split screen, Explore, guided drives and Model Studio. Godot 4.5.1 Web runs the simulation, navigation, audio and HUD. WebGL 2 is the compatibility renderer for the original trail areas, races and studio. The [public game](https://play-parkbound.rameadows.chatgpt.site/) is an earlier release.
+
+The launcher fetches the selected park and mode. The map streams surrounding terrain as you move. Entering a different park starts a fresh game instance.
 
 ## Playing the local build
 
-- Choose **Explore** or **Guided visit** in Joshua Tree, Olympic or Yosemite. **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
+- Select **Hidden Valley** in Joshua Tree to open the starting point picker. Choose **Explore** for free driving or a guided option where available. **M** opens the park map, **T** there returns to the local trail guide, and **O** in the world saves a postcard. Try the [flagship routes](gpu/README.md#where-to-start). **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
 - Tap the radio in free roam, press **L** or tap **LB** to see [Lost & Found](../geography/explore/lost-found.md). Drive through any glowing finds and return a whole bag at the ranger station. New finds replace the ones you leave behind. The browser saves a small per-park journal in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
 - Open the driver selector to choose a racer or enter **Model Studio**. Keys 1 through 8 show the whole kart, face, tire, cockpit, nose, badge, eyes and tread. V rotates the camera. Q and E cycle performances. Space replays one. H hides the interface.
 - The [driving controls](../README.md#driving-in-race-and-explore) use A for gas, B to brake or reverse, and the left stick to steer. Tap R / RB or Space to [hop](../README.md#hops-and-drops-in-free-drive). Hold it with gas and steering to drift. On a touchscreen, tap **Hop** in Free drive. ZL, ZR and Y boost in both driving modes. Xbox uses LT and RT. PlayStation uses L2 and R2, Cross for gas, Circle for brake and Triangle for face-button boost. Each tap spends one Race charge. Explore has unlimited boost. Tap for a burst or hold with A to sustain it. Use L / LB for an item in Race and the radio in Explore.
@@ -38,7 +40,7 @@ In **Controls → Test controller**, press the two triggers separately. Move the
 
 ## Build
 
-Use a Linux desktop checkout with Python 3, NumPy, Pillow, GNU patch, Node.js, Godot 4.5.1 stable and its matching official Web export templates. From the repository root, choose an output directory that is empty or absent.
+See [building the renderer](gpu/README.md#building-the-renderer) for the full toolchain, map sources and optional caches. From the repository root, choose an output directory that is empty or absent.
 
 ```sh
 GODOT=/path/to/godot python3 web/build.py web/dist
@@ -61,9 +63,11 @@ The keepsakes on the park cards use the journal’s drawing code. If that artwor
 godot --path . --script web/patch_sheet.gd -- "$PWD/web/ui/art/patches.png"
 ```
 
-## How the port works
+## WebGPU and compatibility
 
-1. `build.py` stages the desktop project in a temporary directory, adapts the shader color space with `pigments.py`, applies `compatibility.patch` without fuzzy matching and copies `overlay/`. No desktop assets are rewritten. The same model builders, driver performances, full cast, simulation, tire probes, items, real routes and vegetation are used.
+The [renderer guide](gpu/README.md) explains the live scene, the driver rigs, terrain paging, GPU recovery and checks. The production build prepares both renderers. The following steps cover the Godot export and the WebGL 2 compatibility pipeline.
+
+1. `build.py` stages the desktop project in a temporary directory, adapts the shader color space with `pigments.py`, applies `compatibility.patch` and `gpu/game.patch` and copies `overlay/`. No desktop assets are rewritten. The same model builders, driver performances, full cast, simulation, tire probes, items, real routes and vegetation are used.
 2. `terrainpack.py` keeps the survey grid for every course. Shared grid indices and spatial batches keep draw distances manageable. `meshcodec.py` stores each grid axis once, encodes elevation bits by row and groups like bytes. Surface normals and colors use the web pack’s quantized format. The original off-road contacts and half-metre path channels remain independent of rendering distance. Explore fetches finer surface shading in 16 spatial sectors. Ground geometry is available before sector shading arrives.
 3. `check.cjs` runs the real `ui/survey.js` decoder over every geometry file. It verifies each decoded block against the encoder’s reference SHA-256, including tile coordinates, heights and packed surface attributes. `build.py` checks pack hashes, required files, compressed stream headers and ZIP integrity.
 4. `bundle.py` connects the engine loader and splits files at 4 MiB. Each piece is content-addressed, validated after loading and cached locally. `run.js` limits concurrency and retries individual failed transfers. The service worker keeps the shell, uses network-first navigation and stamps interdependent scripts to avoid mixing versions on upgrade.
@@ -71,6 +75,8 @@ godot --path . --script web/patch_sheet.gd -- "$PWD/web/ui/art/patches.png"
 6. The shared camera resolves 4× MSAA into a texture before glow and speed effects. The WebGL passes add local occlusion and wet pavement reflections, which differ from the built-in Forward+ passes. Rain, spray and snow use coverage adjusted for display-space blending. The loader draws temporary samples of dust, wheel tracks, items and light combinations before the race clock starts. Explore renders three additional camera directions behind the loading screen, restoring the original transform before handoff. Disabled headlamps are removed from the active light list so movement cannot trigger unused shader variants. Fixed-step suspension and contact sampling are independent of how often the browser draws the character pose.
 
 ## Verification
+
+Run the [WebGPU release checks](gpu/README.md#checking-a-build) first. They include off-trail streaming, device loss and the flagship routes. Tests for the original WebGL 2 path can request `?renderer=gl`. Hardware checks should set `PARKBOUND_TEST_GPU=1` when using a test with renderer assertions.
 
 Use Node.js with `playwright-core` and Chromium. The optional Firefox pass uses the matching Playwright Firefox build. Set `CHROMIUM` to a custom executable if needed. From `web/`, with the server running, the following commands save reports and screenshots under `qa/`. Set `URL` to a hosted origin with its trailing slash for deployment checks.
 

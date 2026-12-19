@@ -6,8 +6,16 @@ Permissions, and allow it to run as a program.
 
 Start in Joshua Tree. Select Hidden Valley under the park name to choose
 another starting point. Try Skull Rock and choose Explore to drive yourself
-or Guided drive to take a tour. Take the wheel at any point. The routes at
-Park Boulevard East, Lake Crescent and Tenaya Lake have guided drives too.
+or Guided drive to take a tour. Steer or accelerate to take the wheel.
+Press G near the route to let the guide drive again.
+
+Three drives to try
+  Joshua Tree    Park Boulevard East to Skull Rock
+  Olympic        Mora Road across the Dickey River to the Pacific
+  Yosemite       Wawona Tunnel through the mountain to Tunnel View
+
+Try Keys View Road, the Cholla Cactus Garden, Lake Crescent, Tenaya Lake
+and Tioga Pass for other guided drives.
 
 Use W to drive, A and D to steer and S to brake or reverse. M opens the
 park map. Choose a stop, or select open ground, then choose Go here. The

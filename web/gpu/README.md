@@ -1,0 +1,102 @@
+# PARKBOUND on WebGPU
+
+**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Select **Park Boulevard East** and take the guided drive into Skull Rock. Steer or accelerate to take over. Press **G** near the route to resume. **Esc** shows the active renderer.
+
+[![The approach to Skull Rock](../ui/art/places/JOTR-9.webp)](parks/sources.md)
+
+## Where to start
+
+These addresses go to a local copy running on port 8216. They select the start and let you choose how to travel. The launcher and menu both support a return to Hidden Valley.
+
+| Park | Start | What to watch for |
+| --- | --- | --- |
+| Joshua Tree | [Skull Rock](http://127.0.0.1:8216/?park=joshua-tree&place=skull-rock) | Drive the trail loop. Look back at the formation from the side. |
+| Joshua Tree | [Park Boulevard East](http://127.0.0.1:8216/?park=joshua-tree&place=park-boulevard-east) | Follow the highway west and cross into the modeled boulder field. |
+| Joshua Tree | [Keys View Road](http://127.0.0.1:8216/?park=joshua-tree&place=keys-view-road) | Climb to the lookout and look across the Coachella Valley. |
+| Joshua Tree | [Cholla Cactus Garden](http://127.0.0.1:8216/?park=joshua-tree&place=cholla-cactus-garden) | Slow down for the timber crossings on the loop. |
+| Olympic | [Lake Crescent](http://127.0.0.1:8216/?park=olympic&place=lake-crescent) | Follow the water along US 101. |
+| Olympic | [Mora Road](http://127.0.0.1:8216/?park=olympic&place=mora-road) | Cross the Dickey River bridge and roll through the drift logs to the Pacific. |
+| Olympic | [Rialto Beach](http://127.0.0.1:8216/?park=olympic&place=rialto-beach) | Start directly on the northern beach near Split Rock. |
+| Yosemite | [Wawona Tunnel](http://127.0.0.1:8216/?park=yosemite&place=wawona-tunnel) | Drive east through the mountain into daylight at Tunnel View. |
+| Yosemite | [Tioga Pass](http://127.0.0.1:8216/?park=yosemite&place=tioga-pass) | Enter at the booth and follow Tioga Road. |
+| Yosemite | [Tenaya Lake](http://127.0.0.1:8216/?park=yosemite&place=tenaya-lake) | Drive the granite shore. |
+
+### Getting around
+
+**M** or the controller’s map button opens the full park. Select one of 31 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** opens the original trail guide. In the world, **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+
+[![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
+
+All three parks share a geographic map with real boundaries, terrain and mapped alignments. Detail varies. The original loops, Skull Rock and selected stops have individually placed objects and special surfaces. Elsewhere the game fits roads to regional elevation and interprets the vegetation from land cover and aerial samples. A tree silhouette is an artistic interpretation. Waterlines can differ with weather, season and survey date. Road widths and the transitions onto trails accommodate a kart. This is a game, and its map and travel rules are unsuitable for navigation. See the [park sources and modeling notes](parks/sources.md).
+
+### Running locally
+
+The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later, a separate Firefox profile and the local loopback interface. It can reuse a server on 8216 if its build matches. `./Play --skull` selects Skull Rock. A browser with hardware WebGPU and WebGL 2 can also use the static files over HTTPS or a loopback web server. Opening the HTML file directly will fail.
+
+**Trip settings** shows adapter availability. Pause during a game to check the renderer that actually started. WebGL 2 compatibility mode retains racing, Model Studio and the original Explore loops. WebGPU adds the regional map and extra starts. Set `?renderer=gpu` when testing to make initialization errors visible. Use `?renderer=gl` to check compatibility. Add `&renderer=gpu` when a park is already in the address.
+
+**Save park** in Trip settings fetches the selected park for offline use. This is a larger download than starting a drive. Wait for confirmation and keep the same browser profile and origin. Browser storage may be evicted. No account is required.
+
+## Inside the game
+
+* [The staged Godot project](../build.py) applies the web patches to a copy. Godot runs driving, input, collision, items, opponents, quest state, driver performances, HUD and sound. [The scene adapter](../overlay/web_scene.gd) sends camera, rig, kart and event data every frame. The Godot canvas remains the top layer. In a WebGPU session, Godot still needs WebGL 2 for that canvas.
+* [The renderer](runtime/index.js) uses the live state for every race, split screen, Model Studio and both styles of visit. Separate cameras share the asset buffers. [The scene](runtime/main.js) handles lighting, reflections, ground contact, weather, effects and resolution changes. The game can reconstruct its GPU objects after device loss.
+* [The cast exporter](build/cast.py) takes the game's twelve rigs, wheel assemblies, moving parts and morph targets. [The coat shader](runtime/coat.wgsl) follows the animated poses. The driver and kart cards come from the studio through [the portrait capture script](build/portraits.cjs).
+* [The contact exporter](../contactpack.py) builds a smaller package for the simulation in WebGPU mode. Its release checks compare collision data and driving samples against the original game. WebGL 2 uses its own geometry packs.
+* [The atlas](runtime/atlas.js) and [guided drives](runtime/drives.js) use the same local coordinate frame as the terrain. The guide supplies steering and throttle targets. A player can take the wheel. New park art does not change the race route.
+
+### Streaming
+
+1. [The launcher](../ui/run.js) requests the selected mode. Each compressed block has a content address and SHA-256 digest. The maximum block size is 4 MiB. The service worker caches the shell. Normal play streams scenery on demand.
+2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets.
+3. [The terrain worker](runtime/contours.js) builds nested rings, a surface mask, local relief for the minimap and vegetation. The regional lattice samples an approximately ten-meter source at eight-meter intervals. The one-meter mesh near the player interpolates those samples. Selected survey insets add true finer elevation data. A tighter mesh alone does not increase survey accuracy.
+4. The current ground and contacts stay in use until a complete replacement is available. Under a sustained outage the game holds the player at the edge of supported ground and retries. [The worker queue](runtime/build-queue.js) can restart a stalled worker and rebuild from resident pages. Teleports check for an allowed landing. Detached camera travel retains the parked kart's original ground.
+5. [Skull Rock](runtime/formation.js) has its own paged set of authored boulders, vegetation, fixtures and wheel contacts. The [Wawona Tunnel](runtime/wawona.js) and [Dickey River bridge](runtime/mora.js) also distinguish the driving surface from the surrounding terrain.
+
+[![Wawona Tunnel](../ui/art/places/YOSE-10.webp)](parks/sources.md)
+
+## Building the renderer
+
+From the repository root, use the same **Godot 4.5.1** binary and matching release Web template as the desktop build. Set `GODOT` if it is outside the executable search path. On Linux install Python 3.11 or later, Node.js 22 or later, GNU patch, a C++17 compiler with OpenMP, the Embree 4 SDK, Cairo, GDAL and PROJ. Allow at least 20 GiB of scratch space. Use a virtual environment for the Python packages.
+
+```sh
+python3 -m pip install numpy scipy Pillow scikit-image fast-simplification pycairo
+python3 web/build.py /tmp/PARKBOUND-WebGPU/game
+python3 web/linux_release.py /tmp/PARKBOUND-WebGPU/game /tmp/PARKBOUND-WebGPU --zip
+python3 web/play_local.py /tmp/PARKBOUND-WebGPU/game --port 8216
+```
+
+Use an empty destination and a fresh archive name. Only the optional desktop launcher needs a C compiler. Set `TMPDIR` to use a larger scratch volume, `EMBREE_INCLUDE` for a custom header directory, `EMBREE_LIB` for a different linker argument and `OMP_NUM_THREADS` to limit the lighting bake. The default library is `-lembree4`. A build from scratch contacts the public map services listed in the [sources](parks/sources.md). Network access is unnecessary for players using the local package.
+
+* To reuse an existing field survey, set `PARKBOUND_FIELD_CACHE` to the absolute path of a populated `field` directory. This skips source downloads and preserves the elevations, roads, boundaries and coverage masks across builds. The survey insets and hand placements are in this repository.
+* For changes confined to the launcher, HUD, runtime JavaScript or shaders, set `PARKBOUND_GPU_CACHE` to the absolute path of the previous release’s `game/gpu` directory. The build verifies and copies the baked blocks and applies the current runtime. Unset it after changes to models, materials, the exported animation format, lighting data or parks.
+* After a character revision, run `node web/gpu/build/portraits.cjs /tmp/parkbound-portraits` against a local WebGPU build with the environment below. Review the 12 face and 12 kart views before replacing the WebP files under `web/ui/art`.
+
+## Checking a build
+
+Run the following commands from the repository root in a second terminal. The browser checks need Chromium and Node’s `playwright-core` package. Set `CHROMIUM` to the executable path if necessary. `PARKBOUND_TEST_GPU` enables the Vulkan testing options on Linux. The launcher uses its own adapter check.
+
+```sh
+export URL=http://127.0.0.1:8216/
+export PARKBOUND_TEST_GPU=1
+python3 -B web/test_local.py
+node web/gpu/tests/terrain.mjs /tmp/PARKBOUND-WebGPU/game/gpu
+node web/gpu/tests/paddock.cjs
+for TAG in JOTR OLYM YOSE
+do
+    export TAG
+    node web/gpu/tests/startup.cjs drive race
+    node web/gpu/tests/visit.cjs pad
+    node web/gpu/tests/visit.cjs touch
+    node web/gpu/tests/worker.cjs
+    node web/gpu/tests/offline.cjs
+done
+TAG=JOTR node web/gpu/tests/keys.cjs
+TAG=JOTR node web/gpu/tests/garden.cjs
+TAG=OLYM node web/gpu/tests/bridge.cjs
+TAG=OLYM node web/gpu/tests/shore.cjs
+TAG=YOSE node web/gpu/tests/pass.cjs
+TAG=YOSE node web/gpu/tests/wawona.cjs
+```
+
+The terrain check walks page boundaries and samples the starting points and placements. The browser checks run the exported game with real rendering. Pad and touch input are simulated. A physical controller check is still worthwhile for each browser and operating system combination. See the [web test guide](../README.md) for the race, controller, split-screen and driver tests.
