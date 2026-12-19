@@ -111,9 +111,7 @@ export class Stands{
    const heights=kit.heights||[];
    this.surveys=heights.filter(e=>e.step===1);
    this.relief=Object.fromEntries(heights.map(e=>[e.name,e.files]));
-   const buffers=sites.flatMap(s=>[s.samples.buffer,s.centers.buffer]);
-   if(banks)buffers.push(banks.buffer);
-   r.worker.postMessage({action:'nursery',data:{keys,sites,lite:r.lite,banks,heights}},buffers);
+   r.buildQueue.nursery({keys,sites,lite:r.lite,banks,heights});
    this.ready=true;ok=true;
   }finally{
    if(!ok)for(const k of ['vb','ib','crown','sky','models','shade','blockers'])this[k]?.destroy();

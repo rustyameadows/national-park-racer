@@ -62,7 +62,7 @@ export class Formation {
   const issue=results.find(x=>x.status==='rejected');
   if(issue){this.release();throw issue.reason}
   this.ready=true;
-  this.region.worker.postMessage({action:'art',edge:this.edge()});
+  this.region.buildQueue.rim(this.edge());
   return this;
  }
  release(){

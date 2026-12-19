@@ -1,4 +1,5 @@
 import {below,onDeck,lining,shoulder,terrace} from './wawona.js';
+import {BuildQueue} from './build-queue.js';
 import {Stands} from './stands.js';
 import {closestStop,stopDistance,stopsFor} from './itineraries.js';
 import {excursion,stationOn} from './drives.js';
@@ -24,28 +25,12 @@ export class Region extends District{
   this.valley=meta.code==='YOSE';this.tunnel=false;
   this.hasRock=meta.code==='JOTR';this.showRock=false;
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
-  this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
+  this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
-  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?(this.hasRock?16:14):23;this.vistaErrors=0;
+  this.active=false;this.seq=0;this.limit=lite?(this.hasRock?16:14):23;this.vistaErrors=0;
   this.background=0;this.viewQueue=[];this.target=new Set();this.refreshAt=0;this.cooldown=new Map();
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
-  this.worker=new Worker(new URL('./contours.js',import.meta.url),{type:'module',name:'PARKBOUND terrain'});
-  this.worker.onmessage=({data})=>{
-   const done=this.jobs.get(data.id);
-   if(!done)return;
-   this.jobs.delete(data.id);
-   if(data.error)done.reject(Error(data.error));
-   else{
-    try{this.ms=data.ms;this.stands.prep(data.patch);done.resolve(data.patch)}
-    catch(error){done.reject(error)}
-   }
-  };
-  this.worker.onerror=e=>{
-   this.broken=e.message||'Map worker failed';
-   for(const p of this.jobs.values())p.reject(Error(this.broken));
-   this.jobs.clear();
-  };
-  this.worker.postMessage({action:'start',meta,vertical,paths,rim,visit:this.home,scale:this.scale},[vertical.buffer,paths.buffer,rim.buffer]);
+  this.buildQueue=new BuildQueue({action:'start',meta,vertical,paths,rim,visit:this.home,scale:this.scale});
   this.indices=tile*tile*6;
   const grid=new Uint16Array(this.indices);
   for(let j=0,k=0;j<tile;j++)for(let i=0;i<tile;i++,k+=6){
@@ -60,9 +45,7 @@ export class Region extends District{
  }
  stop(){
   this.seq++;this.viewQueue.length=0;this.target.clear();
-  this.worker.terminate();
-  for(const job of this.jobs.values())job.reject(Error('Terrain worker stopped'));
-  this.jobs.clear();
+  this.buildQueue.stop();
   this.formation?.detail?.dispose();
  }
  async reconnect(old){
@@ -102,7 +85,7 @@ export class Region extends District{
    if(!this.farSince)this.farSince=performance.now();
    if(performance.now()-this.farSince>24000){
     this.formation.release();this.formation=null;this.farSince=0;
-    this.worker.postMessage({action:'art',edge:null});
+    this.buildQueue.rim(null);
    }
   }
  }
@@ -118,7 +101,9 @@ export class Region extends District{
   const load=loadBlock(this.d,item,0,'Height '+key).then(data=>{
    this.memo.set(key,data);this.loaded++;this.bytes+=data.length;
    while(this.memo.size>this.limit){
-    const old=this.memo.keys().next().value;
+    // Late downloads from a previous destination must not push out
+    // a pinned survey or the page directly under the wheels.
+    const old=[...this.memo.keys()].find(k=>!this.target.has(k))??this.memo.keys().next().value;
     this.bytes-=this.memo.get(old).length;
     this.memo.delete(old);this.evicted++;
    }
@@ -153,7 +138,7 @@ export class Region extends District{
   if(this.valley&&x> -10900&&x<7110&&z> -3700&&z<6900){
    for(const east of [-49,4864])for(const south of [-608,3112]){
     const key=Math.floor((east-this.x0)/8192)+width*Math.floor((south-this.z0)/8192);
-    if(keys.length<this.limit-9&&this.meta.horizon[key]&&!keys.includes('v'+key))keys.push('v'+key);
+    if(keys.length<this.limit-10&&this.meta.horizon[key]&&!keys.includes('v'+key))keys.push('v'+key);
    }
   }
   return keys;
@@ -167,7 +152,7 @@ export class Region extends District{
    this.background++;
    this.page(key).then(()=>{
     this.cooldown.delete(key);
-    if(this.target.has(key)&&!this.resident.has(key)&&!this.refreshAt)
+    if(this.target.has(key)&&!this.buildQueue.resident.has(key)&&!this.refreshAt)
      this.refreshAt=performance.now()+196;
    }).catch(()=>{
     this.vistaErrors++;this.cooldown.set(key,performance.now()+5600);
@@ -175,7 +160,6 @@ export class Region extends District{
   }
  }
  async make(x,z,seq){
-  if(this.broken)throw Error(this.broken);
   const range=key=>{
    const wide=typeof key==='string';
    const i=wide?+key.slice(1):key,side=wide?8192:2048,width=wide?this.width/4:this.width;
@@ -201,36 +185,33 @@ export class Region extends District{
   if(seq!==this.seq)return null;
   for(const h of this.stands.surveys){
    if(x<h.x-476||z<h.z-476||x>h.x+h.width+476||z>h.z+h.height+476)continue;
-   if(!this.memo.has(h.name))await this.page(h.name);
-   if(seq!==this.seq)return null;
    this.target.add(h.name);want.push(h.name);
+   await this.page(h.name);
+   if(seq!==this.seq)return null;
   }
   if(lookout<4768&&this.stands.relief?.skyline){
    this.target.add('skyline');want.push('skyline');
    this.viewQueue.unshift('skyline');this.backfill();
   }
-  const keep=[],pages=[];
+  const inputs=new Map();
   for(const k of want){
    const data=this.memo.get(k)||driving[need.indexOf(k)];
    if(!data)continue;
-   keep.push(k);
-   if(!this.resident.has(k))pages.push([k,data.slice()]);
+   inputs.set(k,data);
   }
   this.refreshAt=0;
-  this.resident=new Set(keep);
-  const id=++this.serial;
-  return new Promise((resolve,reject)=>{
-   this.jobs.set(id,{resolve,reject});
-   // Render immediately on arrival. Calculate shadows once more after
-   // the optional surrounding hills finish loading.
-   const complete=+(keep.length===want.length);
-   const state=complete+(this.resident.has('lookout')?2:0)+(this.resident.has('skyline')?4:0);
-   const stable=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384;
-   const current=stable&&((state^this.viewpoint[3])&6)===0;
-   const longRoad=current&&(!complete||(this.viewpoint[3]&1))?null:
-    [Math.round(x/512)*512,Math.round(z/512)*512,this.sight,state];
-   this.worker.postMessage({action:'build',x,z,id,pages,keep,longRoad},pages.map(p=>p[1].buffer));
-  });
+  // First draw the road, then update shadows as the hills arrive.
+  const complete=+(inputs.size===want.length);
+  const state=complete+(inputs.has('lookout')?2:0)+(inputs.has('skyline')?4:0);
+  const stable=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384;
+  const current=stable&&((state^this.viewpoint[3])&6)===0;
+  const longRoad=current&&(!complete||(this.viewpoint[3]&1))?null:
+   [Math.round(x/512)*512,Math.round(z/512)*512,this.sight,state];
+  const data=await this.buildQueue.build(x,z,inputs,longRoad);
+  if(!data||this.seq!==seq)return null;
+  this.ms=data.ms;
+  this.stands.prep(data.patch);
+  return data.patch;
  }
  use(next){
   const d=this.d;
@@ -480,7 +461,7 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,tunnel:this.tunnel,lookout:this.resident.has('lookout'),garden:this.resident.has('garden'),skyline:this.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }
