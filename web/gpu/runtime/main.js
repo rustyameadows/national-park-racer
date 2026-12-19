@@ -122,8 +122,7 @@ export async function createView(d,canvas,options,assets,side){
   this.poses=d.createBuffer({size:this.poseData.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   const empty=d.createBuffer({size:32,usage:GPUBufferUsage.STORAGE});
   this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8),region?(images[9]===region.texture?region.ribbon:region.texture):images[9],region?.heights||images[0]],0,commonLayout);
-  this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
-  if(region){const paints=inks.slice();paints[9]=region.texture;this.plantInks=paints;this.parkMap=map.models;this.regionBase=this.binder(map.models,empty,paints)}
+  this.empty=empty;this.shift=[0,0,0];this.bindLandscape();
   this.cover=world.underfoot?new Underfoot(this,world,empty,inks):null;
   this.grove=world.crowns?new Grove(world,fast,quality):null;
   this.scenes=Array.from({length:4},()=>[]);
@@ -197,7 +196,23 @@ export async function createView(d,canvas,options,assets,side){
   this.updatePost();
  }
  partFrame(i){return this.frames[(i+146)%146]||this.frame}
+ bindLandscape(){
+  this.base=this.binder(map.models,this.empty);
+  if(!region)return;
+  this.plantInks=inks.slice();this.plantInks[9]=region.texture;
+  this.parkMap=map.models;
+  this.regionBase=this.binder(map.models,this.empty,this.plantInks);
+  this.floraBase=this.hillSky=null;
+  this.cover?.rebind(this.empty,inks);
+ }
  groundContext(){
+  if(map.surfaces&&this.surfaces!==map.surfaces){
+   // Between frames, publish all survey textures together. Invalidate
+   // the site's bind groups too, even on a jump straight from Skull Rock.
+   this.surfaces=map.surfaces;
+   [inks[4],inks[9],inks[10]]=map.surfaces;
+   this.bindLandscape();this.site=undefined;
+  }
   const rock=region?.showRock?region.formation:null;
   // Hidden Valley and Skull Rock each have hand-lit shadows. Move the
   // light between them out on the open road, independently of when the

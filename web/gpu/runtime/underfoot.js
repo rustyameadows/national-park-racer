@@ -11,8 +11,11 @@ export class Underfoot{
   this.added=0;this.removed=0;this.near=0;
   const d=view.d;
   this.instances=d.createBuffer({label:'Moving ground cover',size:count*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
-  const exposure=d.createBuffer({label:'Ground cover atlas lookup',size:count*4,usage:GPUBufferUsage.STORAGE});
-  this.bind=view.binder(this.instances,empty,inks,exposure);
+  this.exposure=d.createBuffer({label:'Ground cover atlas lookup',size:count*4,usage:GPUBufferUsage.STORAGE});
+  this.rebind(empty,inks);
+ }
+ rebind(empty,inks){
+  this.bind=this.view.binder(this.instances,empty,inks,this.exposure);
  }
  center(x,z){
   for(const [key,cell] of this.entries){

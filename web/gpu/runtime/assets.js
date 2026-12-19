@@ -2,7 +2,7 @@ import {stopsFor} from './itineraries.js';
 import {Detail} from './detail.js';
 import {groomPipeline,expand} from './groom.js';
 import {Region} from './region.js';
-import {get,provider,loadBlock,makeTexture,textures} from './io.js';
+import {get,provider,loadBlock,textures} from './io.js';
 const vertex=GPUBufferUsage.VERTEX, index=GPUBufferUsage.INDEX, storage=GPUBufferUsage.STORAGE;
 const json=async name=>(await get(name+'.json')).json();
 const raw=(d,input,usage,label)=>{
@@ -24,15 +24,22 @@ function studio(d){
   exposure:raw(d,new Uint32Array(89),storage,'Studio visibility')
  };
 }
-// Keep the simulation and collision surfaces. If the player starts
-// several km away, the original trail mesh can wait for the trip back.
+// Use R8 for the trail distance field. The shader reads only the red
+// channel, including its mip chain on the approach to a path.
+function pathImages(d,visit,texture){
+ return [
+  texture('roads',loadBlock(d,visit.field,0,'field'),visit.size,visit.size),
+  texture('trail',loadBlock(d,visit.trail,0,'trail'),2048,2048,false,1)
+ ];
+}
+// If the player starts several km away, the original trail mesh, textures
+// and physics grid can all wait for the trip back.
 // The same buffers and draw lists are used whether they arrive now or later.
 function deferredTrail(d,world,texture){
  const reserve=k=>d.createBuffer({label:k,size:world.files[k].size,usage:storage|GPUBufferUsage.COPY_DST});
- // Bind the light map once. Outside the original trail its probe weight
- // is zero. Its mip chain arrives alongside the scenery before any return.
- const map={models:reserve('objects'),exposure:reserve('exposure'),
-  lighting:makeTexture(d,'Trail irradiance',2048,2048)};
+ // Far from the original trail the baked light has zero weight. Avoid
+ // reserving 100+ MB of full-size home textures just to bind empty maps.
+ const map={models:reserve('objects'),exposure:reserve('exposure')};
  let pending;
  async function deliver(){
   const region=world.name;
@@ -41,16 +48,18 @@ function deferredTrail(d,world,texture){
    loadBlock(d,world.files.ib,index,region+' indices'),
    loadBlock(d,world.files.objects,0,'objects',map.models),
    loadBlock(d,world.files.exposure,0,'exposure',map.exposure),
-   texture('irradiance',loadBlock(d,world.files.light,0,'light'),2048,2048,false,map.lighting),
-   window.parkFetchFloor()
+   texture('irradiance',loadBlock(d,world.files.light,0,'light'),2048,2048),
+   ...pathImages(d,world.visit,texture),window.parkFetchFloor()
   ]);
   const bad=results.find(result=>result.status==='rejected');
   if(bad){
-   for(const result of results.slice(0,2))result.value?.destroy();
+   // Object and exposure buffers are permanent and reusable on a retry.
+   for(const i of [0,1,4,5,6])results[i].value?.destroy();
    throw bad.reason;
   }
   // Publish as one unit. While any page is missing, the current landscape
   // remains drawable. This also handles a retry after a transient failure.
+  map.surfaces=results.slice(4,7).map(r=>r.value);
   map.vb=results[0].value;map.ib=results[1].value;
  }
  map.load=()=>map.vb?Promise.resolve():pending??=deliver().finally(()=>{pending=null});
@@ -72,7 +81,7 @@ export async function prepare(d,o,read,plan,onPlan){
  }
  track(Object.fromEntries(Object.entries(materials).filter(([key])=>meadow||key!=='spray')));
  if(world.files&&!late)track(world.files);
- if(world.visit)track([world.visit.field,world.visit.trail]);
+ if(world.visit&&!late)track([world.visit.field,world.visit.trail]);
  if(regionInfo)track(regionInfo.files);
  for(const id of visitors)track(cast.drivers[id].files);
  plan(pack.reduce((acc,c)=>acc+c[4],0));
@@ -104,13 +113,10 @@ export async function prepare(d,o,read,plan,onPlan){
  const stone=paint('stone');
  const delayed=late?deferredTrail(d,world,texture):null;
  const kit=Promise.all([stone,paint('nap'),paint('loom'),meadow?paint('spray'):texture('unused',light,2,2),
-  delayed?delayed.lighting:o.studio?texture('bounce',light,2,2):texture('irradiance',load('light'),2048,2048),
+  delayed?texture('Distant trail',zero,2,2):o.studio?texture('bounce',light,2,2):texture('irradiance',load('light'),2048,2048),
   texture('sky','sunrise.png',0,0,true),texture('badges','icons.png',0,0,true),
   stone.then(t=>texture('relief',t,1024,1024)),paint('cedar'),
-  world.visit?texture('roads',loadBlock(d,world.visit.field,0,'field'),world.visit.size,world.visit.size):texture('roads',zero,2,2),
-  world.visit?texture('trail',loadBlock(d,world.visit.trail,0,'trail').then(v=>{
-    const texels=new Uint8Array(v.length*4);for(let i=0;i<v.length;i++)texels[i*4]=v[i];return texels;
-  }),2048,2048):texture('trail',light,2,2)
+  ...(world.visit&&!late?pathImages(d,world.visit,texture):[texture('roads',zero,2,2),texture('trail',light,2,2)])
  ]);
  const startup=late?delayed:o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
  const [map,inks,region]=await Promise.all([startup,kit,regionInfo?Region.start(d,regionInfo,world,o.lite):null,Promise.all(visitors.map(driver))]);

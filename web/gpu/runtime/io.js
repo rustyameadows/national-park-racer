@@ -58,13 +58,13 @@ export function makeTexture(d,label,w,h,format='rgba8unorm'){
 export function textures(d) {
  let mipMapPipeline;
  const filter=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear'});
- return async (name,input,w=0,h=0,srgb=false,destination=null)=>{
-  const f=srgb?'rgba8unorm-srgb':'rgba8unorm';
+ return async (name,input,w=0,h=0,srgb=false,channels=4)=>{
+  const f=srgb?'rgba8unorm-srgb':channels===1?'r8unorm':'rgba8unorm';
   const relief=input instanceof GPUTexture;
   const bitmap=input instanceof ImageBitmap||typeof input==='string'&&input.endsWith('.png');
   let source=input instanceof ImageBitmap?input:bitmap?await createImageBitmap(await (await get(input)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}):typeof input==='string'?await gz(input):await input;
   if(bitmap){w=source.width;h=source.height}
-  const tex=destination||makeTexture(d,name,w,h,f);
+  const tex=makeTexture(d,name,w,h,f);
   const mips=tex.mipLevelCount;
   if(relief){
    // Surface gradient in the material frame. Prefilter each channel once so
@@ -91,7 +91,7 @@ export function textures(d) {
    d.queue.submit([cmd.finish()]);
   }else if(bitmap){
    d.queue.copyExternalImageToTexture({source},{texture:tex},[w,h]);source.close();
-  }else d.queue.writeTexture({texture:tex},source,{bytesPerRow:w*4},[w,h]);
+  }else d.queue.writeTexture({texture:tex},source,{bytesPerRow:w*channels},[w,h]);
   if(!mipMapPipeline)mipMapPipeline=new Map();
   if(!mipMapPipeline.has(f)){
    const module=d.createShaderModule({code:triangle+'@group(0) @binding(0)var tex:texture_2d<f32>;@group(0) @binding(1)var s:sampler;@fragment fn pixel(@builtin(position)p:vec4f)->@location(0) vec4f { return textureSampleLevel(tex,s, p.xy*2./vec2f(textureDimensions(tex)),0.);}'});

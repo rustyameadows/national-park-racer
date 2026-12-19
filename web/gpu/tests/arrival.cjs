@@ -16,12 +16,14 @@ const via=process.argv[2]||'atlas';
  const state=()=>p.evaluate(()=>{
   const s=window.parkScene.stats(),r=parkScene.roam,q=s.region;
   return {frames:s.frames,place:r.locality(),x:q.x,z:q.z,loaded:q.trailReady,
-   margin:r.margin(q.x,q.z),stream:s.stream.loaded,changes:q.changes,failed:q.failed,error:q.error,view:s.views[0].view};
+   margin:r.margin(q.x,q.z),stream:s.stream.loaded,changes:q.changes,failed:q.failed,error:q.error,view:s.views[0].view,
+   maps:[4,9,10].map(k=>[parkScene.assets.inks[k].width,parkScene.assets.inks[k].format])};
  });
  try{
   const index=await (await p.request.get(base+'gpu/'+TAG+'-walk.json')).json();
   const reserved=new Map();
   for(const k of ['vb','ib','objects','exposure','light'])for(const c of index.files[k].chunks)reserved.set(c[0],c[4]);
+  for(const layer of [index.visit.field,index.visit.trail])for(const c of layer.chunks)reserved.set(c[0],c[4]);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',e=>{if(e.type()==='error'||e.text().includes('ERROR:'))errors.push(e.text().slice(0,250))});
   p.on('response',e=>{
@@ -60,6 +62,7 @@ const via=process.argv[2]||'atlas';
   if(!baseline){
    assert.equal(hits.length,0);assert.equal(a.loaded,false);
    assert.equal(await p.evaluate(()=>window.parkFloorPending),true);
+   assert.ok(a.maps.every(([width])=>width<=2),'Allocated the original landscape early');
   }
   allow=true;
   const map=async i=>{
@@ -90,6 +93,7 @@ const via=process.argv[2]||'atlas';
   console.log('HOME',back);
   assert.equal(await p.evaluate(()=>window.parkFloorPending),false);
   assert.equal(back.failed,0);
+  assert.deepEqual(back.maps,[[2048,'rgba8unorm'],[index.visit.size,'rgba8unorm'],[2048,'r8unorm']]);
   await shot('home');
   assert.equal(hits.length,reserved.size);
   assert.equal(new Set(hits).size,reserved.size);
