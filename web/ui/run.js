@@ -49,7 +49,7 @@ async function chunk(spec,store,progress=()=>{}){
 const parkFiles=(tag,racing)=>['wasm','pck','caravan','legacy',tag,tag+(racing?'race':'visit'),tag+(racing?'road':'walk'),...(racing?['track']:[]),...(['BRCA','YOSE','MORA','LAVO','ROMO'].includes(tag)?['summit']:[])];
 // Godot still simulates the full route and every wheel. These packs contain
 // the exact contact data without also fetching the WebGL landscape.
-const supportFiles=(tag,racing)=>['wasm','pck','gauge',tag+'play',...(racing?[]:[tag+'field',tag+'floor'])];
+const supportFiles=(tag,racing)=>['wasm','pck','gauge',tag+'play',...(racing?[]:[tag+'field',tag+'landing',tag+'floor'])];
 async function runPark(options,draw) {
  const canvas=document.getElementById('canvas');
  const requested=new URLSearchParams(location.search).get('renderer');
@@ -74,6 +74,17 @@ async function runPark(options,draw) {
  }
  const terrain=parkTerrain();
  window.parkBlock=id=>terrain.take(id);
+ window.parkHasBlock=id=>terrain.has(id);
+ window.parkFloorPending=false;
+ // Survives a renderer restart. Physics is owned by the original scene.
+ let floorJob;
+ window.parkFetchFloor=()=>!window.parkFloorPending?Promise.resolve():floorJob??=(async()=>{
+  const buffer=await fetchPack(options.code+'floor',true);
+  await terrain.unpack(buffer);
+  window.parkControl('trail_contacts');
+  if(terrain.remaining())throw Error('Incomplete trail collision table');
+  window.parkFloorPending=false;
+ })().finally(()=>{floorJob=null});
  const zones=new Map();
  window.parkZone=i=>{
   if(!options.explore||!Number.isInteger(i)||i<0||i>=16)return null;
@@ -91,8 +102,9 @@ async function runPark(options,draw) {
   try{
    const renderer=await import('./gpu/index.js');
    return await renderer.open(options,canvas,(part,count)=>chunk(part,store,n=>{if(count){bytes+=n;tick()}}),
-    size=>{total+=size;tick()},error=>window.parkRenderError(error),()=>{
-     contacts=prepare(true).then(data=>({data}),error=>({error}));
+    size=>{total+=size;tick()},error=>window.parkRenderError(error),late=>{
+     if(late)total-=sizeOf([options.code+'floor']);
+     contacts=prepare(true,late).then(data=>({data}),error=>({error}));
     });
   }catch(error){
    if(requested==='gpu')throw error;
@@ -105,12 +117,16 @@ async function runPark(options,draw) {
  const initialize=game.init('park');
  // Start physics downloads when the adapter is ready. If pipeline setup
  // falls back, mount only the GL archives. Never mix two terrain tables.
- const prepare=async gpu=>{
+ const prepare=async (gpu,late=false)=>{
   const keys=files(gpu).slice(2);
-  const grid=options.studio?null:options.explore?options.code+(gpu?'floor':'walk'):gpu?null:options.code+'road';
-  const archivesToLoad=keys.filter(k=>k!==grid);
-  const [archives,batch]=await Promise.all([Promise.all(archivesToLoad.map(k=>fetchPack(k))),grid&&fetchPack(grid)]);
-  return {archives,batch};
+  const grids=options.studio?[]:options.explore?(gpu?['landing','floor']:['walk']):(gpu?[]:['road']);
+  const surveys=grids.map(k=>options.code+k);
+  const archivesToLoad=keys.filter(k=>!surveys.includes(k));
+  const [archives,batches]=await Promise.all([
+   Promise.all(archivesToLoad.map(k=>fetchPack(k))),
+   Promise.all(surveys.filter(s=>!late||s!==options.code+'floor').map(k=>fetchPack(k)))
+  ]);
+  return {archives,batches,late};
  };
  const start=async()=>{
   const scene=await startGPU();
@@ -124,7 +140,8 @@ async function runPark(options,draw) {
   return [scene,data];
  };
  const [[scene,data]]=await Promise.all([start(),initialize,fetchPack('pck').then(b=>game.preloadFile(b,'park.pck'))]);
- await Promise.all([...data.archives.map((b,i)=>game.preloadFile(b,'station'+i+'.zip')),data.batch&&terrain.unpack(data.batch)]);
+ window.parkFloorPending=data.late;
+ await Promise.all([...data.archives.map((b,i)=>game.preloadFile(b,'station'+i+'.zip')),...data.batches.map(b=>terrain.unpack(b))]);
  window.parkScene=scene;
  document.getElementById('frame').classList.toggle('webgpu',!!scene);
  window.parkSettings=JSON.stringify({...options,packs:data.archives.length,webgpu:!!scene});

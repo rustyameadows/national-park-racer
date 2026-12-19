@@ -30,8 +30,8 @@ const via=process.argv[2]||'atlas';
   });
   let allow=false,release;
   const gate=new Promise(resolve=>{release=resolve});
-  await p.route('**/gpu/pages/*.bin',async route=>{
-   const key=route.request().url().split('/gpu/')[1];
+  await p.route('**/*.bin',async route=>{
+   const key=route.request().url().slice(base.length).replace(/^gpu\//,'');
    if(reserved.has(key)){
     hits.push(key);
     if(!allow&&!baseline)return route.abort();
@@ -42,6 +42,8 @@ const via=process.argv[2]||'atlas';
   await p.goto(base+'?park='+TAG+'&renderer=gpu&place='+slug);
   const launch=p.locator('#launch');
   await launch.waitFor();
+  const extra=await p.evaluate(tag=>packParts(tag+'floor'),TAG);
+  for(const [name,bytes] of extra)reserved.set(name,bytes);
   const t=Date.now();
   await launch.click();
   await p.waitForFunction(()=>window.ready||document.querySelector('#progress').hidden,null,{timeout:72000});
@@ -55,7 +57,10 @@ const via=process.argv[2]||'atlas';
   console.log('COLD',JSON.stringify(cold),a);
   fs.writeFileSync(path+'/arrival.json',JSON.stringify({cold,a},null,2));
   assert.ok(a.margin< -3000&&!a.failed&&!a.error);
-  if(!baseline){assert.equal(hits.length,0);assert.equal(a.loaded,false)}
+  if(!baseline){
+   assert.equal(hits.length,0);assert.equal(a.loaded,false);
+   assert.equal(await p.evaluate(()=>window.parkFloorPending),true);
+  }
   allow=true;
   const map=async i=>{
    await p.keyboard.press('m');
@@ -83,6 +88,8 @@ const via=process.argv[2]||'atlas';
   await p.waitForTimeout(1850);
   const back=await state();
   console.log('HOME',back);
+  assert.equal(await p.evaluate(()=>window.parkFloorPending),false);
+  assert.equal(back.failed,0);
   await shot('home');
   assert.equal(hits.length,reserved.size);
   assert.equal(new Set(hits).size,reserved.size);

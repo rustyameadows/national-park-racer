@@ -4,6 +4,7 @@ const fs=require('node:fs'),zlib=require('node:zlib');
 const terrain=require('../../ui/survey.js')();
 const [grid,stub,output,support]=process.argv.slice(2);
 terrain.load(zlib.gunzipSync(fs.readFileSync(grid)));
+if(support)terrain.load(zlib.gunzipSync(fs.readFileSync(grid.replace(/floor\.bin$/,'landing.bin'))));
 const b=fs.readFileSync(stub),parts=[];
 const skip=at=>at+8+b.readUInt32LE(at+4);
 let p=0,remaining=Infinity;
@@ -31,6 +32,16 @@ while(p<b.length&&remaining-->0){
  }
  start=p;
 }
-if(support)parts.push(b.subarray(start));
+if(support){
+ // The final external record is the trail chart after the Godot metadata.
+ p=b.length-8;
+ parts.push(b.subarray(start,p));
+ const chart=terrain.take(-b.readInt32LE(p));
+ if(chart.byteLength!==b.readUInt32LE(p+4))throw Error('Bad chart size');
+ const compressed=zlib.deflateSync(chart,{level:1}),header=Buffer.alloc(8);
+ header.writeUInt32LE(chart.byteLength);
+ header.writeUInt32LE(compressed.length,4);
+ parts.push(header,compressed);
+}
 if((!support&&p!==b.length)||terrain.remaining())throw Error('Unused terrain payload');
 fs.writeFileSync(output,Buffer.concat(parts));

@@ -89,10 +89,7 @@ class Stage {
     // Atlas trips await their destination. The original trail-guide hotkeys
     // can also jump straight back without a visit to the atlas.
     if(r.margin(r.at.x,r.at.z)> -540){
-     if(!this.homing){
-      this.homing=true;
-      queueMicrotask(()=>window.parkLoadTrail(this));
-     }
+     r.requestTrail();
      return;
     }
    }
@@ -169,7 +166,6 @@ export async function open(options,hud,read,plan,report,onDevice){
  const adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
  if(!adapter||adapter.info?.isFallbackAdapter)return null;
  const d=await adapter.requestDevice();
- onDevice?.();
  let stage=null,failed=false;
  function issue(error){
   if(failed)return;
@@ -180,7 +176,7 @@ export async function open(options,hud,read,plan,report,onDevice){
  d.addEventListener('uncapturederror',e=>issue(e.error));
  d.lost.then(info=>{if(info.reason!=='destroyed')issue(Error('WebGPU device disconnected. '+info.message))});
  try{
-  const assets=await prepare(d,options,read,plan);
+  const assets=await prepare(d,options,read,plan,onDevice);
   const split=options.split_driver>=0;
   const nodes=Array.from({length:split?2:1},(_,i)=>{
    const c=document.createElement('canvas');

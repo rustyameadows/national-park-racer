@@ -76,6 +76,11 @@ func _command(event:Array)->void:
 			if scene_port and scene_port.visit:
 				_release()
 				host.visit.arrive(Vector2(float(event[1]),float(event[2])),float(event[3]),event.size()>4 and bool(event[4]))
+		"trail_contacts":
+			if scene_port and scene_port.visit:
+				var g=host.visit.trail.ground
+				g.finish_restore()
+				host.visit.ui.relief=g.field.relief
 		"trail_map":
 			if scene_port and scene_port.visit:
 				_release()

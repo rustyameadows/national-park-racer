@@ -41,7 +41,8 @@ function deferredTrail(d,world,texture){
    loadBlock(d,world.files.ib,index,region+' indices'),
    loadBlock(d,world.files.objects,0,'objects',map.models),
    loadBlock(d,world.files.exposure,0,'exposure',map.exposure),
-   texture('irradiance',loadBlock(d,world.files.light,0,'light'),2048,2048,false,map.lighting)
+   texture('irradiance',loadBlock(d,world.files.light,0,'light'),2048,2048,false,map.lighting),
+   window.parkFetchFloor()
   ]);
   const bad=results.find(result=>result.status==='rejected');
   if(bad){
@@ -55,13 +56,14 @@ function deferredTrail(d,world,texture){
  map.load=()=>map.vb?Promise.resolve():pending??=deliver().finally(()=>{pending=null});
  return map;
 }
-export async function prepare(d,o,read,plan){
+export async function prepare(d,o,read,plan,onPlan){
  const name=o.code+(o.explore?'-walk':'');
  const [cast,materials,regionInfo,world]=await Promise.all([json('cast'),json('textures'),o.explore?json(o.code+'-region'):null,o.studio?
    {name:'studio',sun:[.84,1.46,-.69],map:[-10,-10,20,-1,6],instances:89,pages:[],scale:1,draws:[[1,6,0,0,88,1,0,0,0,36,.1,36,0,0,'']]}:json(name)]);
  const texture=textures(d), visitors=o.explore||o.studio?[o.driver]:[...Array(12).keys()];
  const point=regionInfo&&o.departure?stopsFor(o.code,{})[o.departure]:null;
  const late=!!point&&Region.clearance(world.visit.extent,point.x,point.z)<-3000;
+ onPlan?.(late);
  const pack=[],needed=new Set(),taking=new Map();
  const active=new Map();
  const meadow=!o.studio&&!['JOTR','BRCA','WHSA','SUCR'].includes(o.code);

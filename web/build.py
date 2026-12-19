@@ -51,7 +51,7 @@ def verify(dist):
     for route in "JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
         required.update([route, route + "road", route + "race", route + "play"])
     for park in ("JOTR", "OLYM", "YOSE"):
-        required.update([park + "visit",park + "walk",park + "field",park + "floor"])
+        required.update([park + "visit",park + "walk",park + "field",park + "floor",park + "landing"])
         required.update(f"{park}z{zone}" for zone in range(16))
     missing = required.difference(packs)
     if missing:
@@ -73,7 +73,7 @@ def verify(dist):
             expected = b"\x00asm" if key == "wasm" else b"GDPC"
             if not gzip.decompress(payload).startswith(expected):
                 raise RuntimeError(f"Unavailable {key}")
-        elif re.fullmatch(r"[A-Z]{4}(walk|road|floor|z[0-9]+)", key):
+        elif re.fullmatch(r"[A-Z]{4}(walk|road|floor|landing|z[0-9]+)", key):
             if gzip.decompress(payload)[:4] != b"PBG2":
                 raise RuntimeError(f"Unrecognized zone {key}")
         else:

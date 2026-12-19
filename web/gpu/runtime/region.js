@@ -66,6 +66,12 @@ export class Region extends District{
   if(this.hasRock)this.changeSite(this.at.x,this.at.z);
  }
  trailPending(){return !!this.trailMesh&&!this.trailMesh.vb}
+ requestTrail(){
+  const scene=window.parkScene;
+  if(!this.trailPending()||scene?.roam!==this||scene.homing)return;
+  scene.homing=true;
+  queueMicrotask(()=>window.parkLoadTrail(scene));
+ }
  static clearance(bounds,x,z){
   const [x0,z0,w]=bounds;
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);

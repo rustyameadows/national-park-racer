@@ -13,8 +13,8 @@ function parkTerrain(){
    const side=h.getUint32(p+7,true),size=h.getUint32(p+11,true);
    p+=15;
    const grid=kind===2?Math.ceil(side/4):side;
-   const expected=tiles*(kind===0?side*8+side*side*4:grid*grid*10);
-   if(!tiles||!side||kind>2||size!==expected||p+size>bytes.length||blocks.has(id))throw Error('Invalid terrain patch');
+   const expected=tiles*(kind===0?side*8+side*side*4:kind===3?side*side*3:grid*grid*10);
+   if(!tiles||!side||kind>3||(kind===3&&tiles!==1)||size!==expected||p+size>bytes.length||blocks.has(id))throw Error('Invalid terrain patch');
    blocks.set(id,{kind,tiles,side,grid,body:bytes.subarray(p,p+size)});
    p+=size;
   }
@@ -30,6 +30,24 @@ function parkTerrain(){
   blocks.delete(id);
   const {kind,tiles,side,grid,body}=record;
   const n=tiles*side*side;
+  if(kind===3){
+   // Exact RGB relief for the original trail map. Keep the channel
+   // accumulation separate from the final green restoration.
+   const rgb=new Uint8Array(n*3);
+   for(const channel of [1,0,2]){
+    const vertical=new Uint8Array(side);
+    for(let y=0;y<side;y++){
+     let v=0;
+     for(let x=0;x<side;x++){
+      const i=y*side+x;
+      vertical[x]+=body[channel*n+i];
+      v+=vertical[x];
+      rgb[3*i+channel]=v+(channel===1?0:rgb[3*i+1]);
+     }
+    }
+   }
+   return rgb;
+  }
   if(kind===0){
    const out=new Uint32Array(n*3);
    const axes=new DataView(body.buffer,body.byteOffset,tiles*side*8);
@@ -81,6 +99,6 @@ function parkTerrain(){
   }
   return new Uint8Array(out.buffer);
  }
- return {take,load,unpack,remaining:()=>blocks.size};
+ return {take,load,unpack,has:id=>blocks.has(id),remaining:()=>blocks.size};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=parkTerrain;

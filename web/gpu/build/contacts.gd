@@ -32,6 +32,14 @@ func record_terrain(visit:Node)->void:
 	var f:=FileAccess.open(out,FileAccess.WRITE)
 	var unique:={}
 	for tile in g.tiles.values():unique[tile]=true
+	# Preserve the landing and ranger station during initial setup. A remote
+	# arrival only needs these patches before the first physics update.
+	var start:=FileAccess.open(out+".starts",FileAccess.WRITE)
+	var trail:RefCounted=visit.trail
+	var at:Vector3=trail.at(visit.Finds.entrance(trail))
+	var desk:Vector2=visit.Finds.POSTS[g.code][0]*g.scale_m
+	start.store_buffer(PackedFloat32Array([g.scale_m,at.x,at.z,desk.x,desk.y]).to_byte_array())
+	start.close()
 	f.store_32(unique.size())
 	for tile in unique:
 		var side:int=tile.side+2

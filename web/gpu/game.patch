@@ -444,26 +444,59 @@
  
  class Patch:
  	var vertices:PackedVector3Array
-@@ -105,7 +106,26 @@
+@@ -105,7 +106,59 @@
  		for z in roundi(width/grid):
  			tiles[corner+Vector2i(x,z)]=t
  
 +# Exact contact patches, recorded in the GL export after the trunks,
 +# granite, beams and bridges. Restore table order as well as float bits.
++const Decoded=preload("res://stream_tiles.gd")
++var deferred_groups:=PackedInt32Array()
++
++func _group(file:StreamPeerBuffer)->void:
++	var side:=file.get_32()
++	var count:=file.get_32()
++	var xyz:=Decoded.unpack_part(file).to_vector3_array()
++	var size:=side*side
++	for i in count:tile(xyz.slice(i*size,(i+1)*size),side)
++
++func _relief(file:StreamPeerBuffer)->void:
++	field.relief=field._texture(field.extent,Image.FORMAT_RGB8,Decoded.unpack_part(file))
++
++func finish_restore()->void:
++	if deferred_groups.is_empty():return
++	var file:=StreamPeerBuffer.new()
++	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+"_support.dat")
++	for offset in deferred_groups:
++		file.seek(offset)
++		_group(file)
++	file.seek(file.get_size()-8)
++	_relief(file)
++	deferred_groups.clear()
++
 +func restore()->Array:
 +	var file:=StreamPeerBuffer.new()
 +	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+"_support.dat")
++	var bridge:=JavaScriptBridge.get_interface("window") if OS.has_feature("web") else null
 +	for group in file.get_32():
-+		var side:=file.get_32()
-+		var count:=file.get_32()
-+		var xyz:=preload("res://stream_tiles.gd").unpack_part(file).to_vector3_array()
-+		var size:=side*side
-+		for i in count:tile(xyz.slice(i*size,(i+1)*size),side)
++		# Landing and ranger desk are always present. Other contacts arrive
++		# before the first trip to the loop. Keep their original indices.
++		if bridge and bridge.parkFloorPending:
++			var start:=file.get_position()
++			file.seek(start+8)
++			var block:=-file.get_32()
++			if not bridge.parkHasBlock(block):
++				deferred_groups.append(start)
++				file.seek(start+16)
++				continue
++			file.seek(start)
++		_group(file)
 +	var info:Array=file.get_var(false)
 +	solids=info[0]
 +	chips=info[1]
 +	caps=info[2]
 +	num_solids=info[3]
++	if deferred_groups.is_empty():_relief(file)
 +	return info[4]
 +
  func bare(p:Vector2)->float:
@@ -471,7 +504,7 @@
  	var chunk:Patch=tiles.get(Vector2i((p/grid).floor()))
  	if chunk:return chunk.height(p)
  	missing+=1
-@@ -179,10 +199,15 @@
+@@ -179,10 +232,15 @@
  	return .86/sqrt(.86*.86+a*a+b*b)
  
  func gap(p:Vector2)->float:
@@ -487,7 +520,7 @@
  	return p.clamp(bounds.position+Vector2.ONE*r,bounds.end-Vector2.ONE*r)
  
  # Small indexed footprints are shared by walking, kart contacts, the map
-@@ -215,6 +240,9 @@
+@@ -215,6 +273,9 @@
  		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m,true)
  
  func contact(p:Vector2,r:float,base:float,chip:=.0)->Vector2:
@@ -497,7 +530,7 @@
  	var bunch:Array=solids.get(Vector2i((p/CELL).floor()),[])
  	var out:=p
  	for q:Vector4 in bunch:
-@@ -230,6 +258,7 @@
+@@ -230,6 +291,7 @@
  # clipped footprint that the lateral collision query uses. Never step up
  # onto a trunk or a building. Small chips round over under the tires.
  func tire_floor(p:Vector2,terrain:float,ceiling:float)->float:
@@ -505,7 +538,7 @@
  	var h:=terrain
  	var cell:=Vector2i((p/CELL).floor())
  	for stone:Vector4 in chips.get(cell,[]):
-@@ -262,7 +291,7 @@
+@@ -262,7 +324,7 @@
  # A map jump and an aerial landing obey the same placement rules.
  # Search only within a few metres, without moving any marker.
  func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
@@ -514,7 +547,7 @@
  	for ring in 7:
  		for i in maxi(1,ring*8):
  			var q:=p+Vector2.RIGHT.rotated(i*TAU/maxi(1,ring*8))*(ring*.72)
-@@ -308,6 +337,7 @@
+@@ -308,6 +370,7 @@
  		var v:=eye+dir*minf(distance,d)
  		var p:=Vector2(v.x,v.z)
  		if v.y<height(p)+.215:return maxf(.06,d-.21)
@@ -652,7 +685,7 @@
  	var start:=Vector2(file.get_32(),file.get_32())
  	extent=file.get_32()
  	assert(extent==WIDTH[code])
-@@ -110,10 +112,13 @@
+@@ -110,9 +112,12 @@
  	mapping=file.get_data(5*5*8)[1].to_int32_array()
  	chunks=Tiles.unpack_part(file).to_int32_array()
  	routes=Tiles.unpack_part(file)
@@ -660,13 +693,12 @@
 +	if not gpu:way=_texture(extent*PPM,Image.FORMAT_RG8,Tiles.unpack_part(file))
  	shoreline=Tiles.unpack_part(file)
  	cover=Tiles.unpack_part(file)
- 	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
 +	if gpu:
 +		_read_streets(JSON.parse_string(Tiles.unpack_part(file).get_string_from_utf8()))
 +		return
+ 	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
  	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
  	water=_texture(extent,Image.FORMAT_R8,shoreline)
- 	if code!="JOTR":
 @@ -168,6 +173,7 @@
  func density(p:Vector2)->float:return cover[_index(p)]/15.
  
@@ -818,23 +850,36 @@
  	var args:=OS.get_cmdline_user_args()
  	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
  	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
-@@ -250,6 +311,7 @@
+@@ -249,7 +310,19 @@
+ 	view(.0)
  	mark("Back at your previous spot")
  
++# Defer native shortcuts until the loop has both terrain and collision.
++# A remote visitor keeps their exact position and controls through a retry.
++var on_trail_ready:Callable
++func _needs_trail(action:Callable)->bool:
++	var r:=trail.ground.region
++	if not r or not r.trailPending():return false
++	on_trail_ready=action
++	r.requestTrail()
++	return true
++
  func show_stop(i:int,auto_stop:=false)->void:
++	if _needs_trail(show_stop.bind(i,auto_stop)):return
 +	_drop_driver()
  	_remember()
  	var stop:Dictionary=stops[i]
  	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
-@@ -285,6 +347,7 @@
+@@ -285,6 +358,8 @@
  	_reset_view()
  
  func resume()->void:
++	if _needs_trail(resume):return
 +	_drop_driver()
  	# Explicit opt-in is the only transition that projects the visitor
  	# onto the guide. It starts at the closest part of the real line.
  	if roaming:
-@@ -312,6 +375,7 @@
+@@ -312,6 +387,7 @@
  	view(0.)
  
  func _free(p:Vector2,h:float)->void:
@@ -842,7 +887,7 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -392,6 +456,15 @@
+@@ -392,6 +468,15 @@
  	finds.show_world()
  	var was:bool=ui.visible
  	ui.hide()
@@ -858,7 +903,7 @@
  	await RenderingServer.frame_post_draw
  	var image:=get_viewport().get_texture().get_image()
  	if OS.has_feature("web"):
-@@ -440,7 +513,7 @@
+@@ -440,7 +525,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -867,7 +912,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,6 +544,24 @@
+@@ -471,7 +556,26 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -890,9 +935,19 @@
 +	g.region.confirm(rover.pos.x,rover.pos.y,h)
 +
  func return_to_trail()->void:
++	if _needs_trail(return_to_trail):return
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
-@@ -515,10 +606,15 @@
+ 	mark("Back on the trail")
+@@ -495,6 +599,7 @@
+ 
+ func _set_map(show:bool)->void:
+ 	if mode_map==show:return
++	if show and _needs_trail(_set_map.bind(true)):return
+ 	release_controls()
+ 	mode_map=show
+ 	if mode_map:
+@@ -515,10 +620,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -909,7 +964,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +632,9 @@
+@@ -536,8 +646,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -920,7 +975,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +723,7 @@
+@@ -626,6 +737,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -928,7 +983,19 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +938,17 @@
+@@ -795,6 +907,11 @@
+ func _process(delta:float)->void:
+ 	if returning or paused or postcard or get_tree().get_meta("web_blur",false):return
+ 	if not OS.has_feature("web") and not get_window().has_focus():return
++	if on_trail_ready.is_valid():
++		if _needs_trail(on_trail_ready):return
++		var next:=on_trail_ready
++		on_trail_ready=Callable()
++		next.call()
+ 	var dt:=minf(delta,.1)
+ 	controls.sample(dt)
+ 	if controls.using_pad:pad_ui=true
+@@ -840,6 +957,17 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -946,7 +1013,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,10 +967,27 @@
+@@ -858,10 +986,27 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -975,7 +1042,7 @@
  		finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
-@@ -919,6 +1045,22 @@
+@@ -919,6 +1064,22 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -998,7 +1065,7 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1128,35 @@
+@@ -986,34 +1147,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1234,7 +1301,17 @@
  		return
  	if v.selected>=0:
  		var i:int=v.selected
-@@ -563,7 +600,8 @@
+@@ -493,6 +530,9 @@
+ 	var scale_px:=panel.size.x/window.size.x
+ 	# The web map uses a lighter relief sheet. Keep the projected window,
+ 	# route and pins in metres, scaling only the source texture rectangle.
++	# During a remote launch a hidden boot frame can precede the regional
++	# handoff. Its home chart arrives with the first visit to this trail.
++	if not relief:return
+ 	var pixels_per_metre:=relief.get_size()/bounds.size
+ 	draw_texture_rect_region(relief,panel,Rect2((window.position-bounds.position)*pixels_per_metre,window.size*pixels_per_metre))
+ 	var start:=panel.position-window.position*scale_px
+@@ -563,7 +603,8 @@
  	var span:=Vector2.ONE*clampf(130.+v.survey.altitude*4.,165.,650.)
  	var corner:Vector2=(eye-span*.5).clamp(bounds.position,bounds.end-span)
  	box(MINI.grow(5.),NIGHT,8)
@@ -1244,7 +1321,7 @@
  	box(Rect2(33,545,23,23),NIGHT,12)
  	words("N",44.5,561,13,CREAM,false,1)
  	box(Rect2(28,495,150,36),NIGHT,11)
-@@ -599,15 +637,22 @@
+@@ -599,15 +640,22 @@
  	var span:=Vector2.ONE*(156. if v.has_kart else 97.)
  	var corner:= (p-span*.5).clamp(bounds.position,bounds.end-span)
  	box(MINI.grow(5.),NIGHT,8)
@@ -1269,7 +1346,7 @@
  	var line:="On foot"
  	if v.has_kart:
  		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
-@@ -632,7 +677,9 @@
+@@ -632,7 +680,9 @@
  		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
  	if v.time_left>0.:
  		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))
