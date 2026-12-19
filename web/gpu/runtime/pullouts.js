@@ -57,12 +57,52 @@ function sweep([x,z,p]){
  }
  return {x,z,rows};
 }
-let zones;
+let zones,trailhead;
 export function pullouts(cx,cz,map){
  if(cx<400||cx>3620||cz<970||cz>3160)return;
  zones??=outlines.map(sweep);
- for(const site of zones){
-  if(cx+256<site.x||cz+256<site.z||cx>site.x+498||cz>site.z+386)continue;
+ paint(zones,cx,cz,map);
+}
+export function pointParking(cx,cz,map){
+ if(cx<1000||cx>1792||cz<1664||cz>2432)return;
+ // Western turnaround, paved lanes and drop-off. Relative to 1330,1842.5
+ // in the park grid, on the half-metre Glacier Point orthophoto.
+ trailhead??=[[1330,1842.5,[
+  0,376,30,391,57,394,100,384,177,339,211,318,239,326,267,351,250,368,
+  220,354,196,356,161,371,109,406,78,420,52,424,14,415,0,405
+ ]],[1330,1842.5,[
+  270,353,276,374,250,406,225,420,208,442,170,433,145,440,173,412,
+  191,407,216,413,233,406,251,389
+ ]]].map(sweep);
+ paint(trailhead,cx,cz,map);
+}
+// Preserve the single-lane approach beside the forest island, and the
+// pedestrian start of the summit path. The west trailhead and the longer
+// parking arc on the ridge follow separate half-metre aerials.
+let alpine;
+export function ridgeParking(cx,cz,map){
+ if(cx<30720||cx>33280||cz< -12672||cz> -11136)return;
+ alpine??=[
+  [32406,-11643,[
+   36,245,58,233,107,252,149,264,194,272,228,275,261,271,
+   300,260,344,237,377,212,426,177,469,153,535,126,600,111,
+   642,108,681,110,740,121,794,142,850,172,914,209,898,249,
+   815,207,777,175,731,160,676,149,644,146,636,156,602,158,
+   553,164,511,178,462,204,408,241,362,274,320,299,289,311,
+   246,320,192,317,145,312,123,307,89,299,43,273
+  ]],
+  [31055,-12337,[
+   125,187,105,157,100,124,91,101,99,90,114,82,119,63,
+   137,35,157,26,178,19,178,38,156,50,149,77,129,89,
+   126,110,124,144,120,161,130,177
+  ]],
+  [31055,-12337,[136,158,141,133,144,119,157,91,163,62,174,79,170,103,166,130,149,147]]
+ ].map(sweep);
+ paint(alpine,cx,cz,map);
+}
+function paint(sites,cx,cz,map){
+ for(const site of sites){
+  if(cx+256<site.x||cz+256<site.z||cx>site.x+498||cz>site.z+520)continue;
   for(const [v,left,row] of site.rows){
    const j=v-2*cz+512;
    if(j<0||j>=1024)continue;
@@ -73,6 +113,9 @@ export function pullouts(cx,cz,map){
     const k=4*(j*1024+i),kind=map[k+1]&7;
     const old=Math.abs((map[k]-128)*32+(map[k+1]>>3));
     if(kind===6&&old<1520)continue;
+    // A parking edge may overlap the beginning of a narrower paved path.
+    // Skip the feather here so it cannot erase the walk's contact strip.
+    if(kind===2&&old<477)continue;
     // Union with the access lane at the mouth of each turnout.
     if(kind===5)gap=Math.min(gap,Math.max(0,old-192));
     map[k]=128+(gap>>5);map[k+1]=3+((gap&31)<<3);

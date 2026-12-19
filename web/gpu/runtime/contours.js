@@ -1,9 +1,10 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
 import {shadeInset} from './inset.js';
-import {pullouts} from './pullouts.js';
+import {pullouts,pointParking,ridgeParking} from './pullouts.js';
 import {foundation} from './boulevard.js';
 import {landing,abutment,west,bank} from './mora.js';
+import {pointGrade,apron as pointApron} from './glacier.js';
 import {junction} from './pass.js';
 import {apron} from './garden.js';
 import {lighting} from './insolation.js';
@@ -12,12 +13,15 @@ import {cliff,course,withinCreek} from './bridalveil.js';
 import {cut,inArea,terrace,covered,turnout} from './wawona.js';
 import {berm} from './headlands.js';
 import {Banks,waterCell} from './water.js';
+import {ledge} from './hurricane.js';
+import {profileRidge,slopeApron} from './ridge-profile.js';
 import {plant,nursery} from './understory.js';
 import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWidth} from './land.js';
 
 export class Field extends District {
  constructor(meta,vertical,paths,rim,visit,scale){
   super(meta,vertical,paths);
+  if(meta.code==='OLYM')profileRidge(this);
   this.pages=new Map();this.rim=new Float32Array(rim.buffer);
   this.home=visit;this.scale=scale;this.datum=meta.utm[2];
  }
@@ -36,13 +40,15 @@ export class Field extends District {
   const offx=x-r,offz=z-r;
   for(const e of this.nearby(x,z,r+12)){
    if(!e.kind||this.meta.code==='YOSE'&&covered(e))continue;
-   const trail=e.kind===1;
+   const kind=e.kind===1&&this.meta.code==='OLYM'&&this.meta.names[e.name]==='Hurricane Hill Nature Trail'?2:e.kind;
+   const trail=kind===1;
    const reach=trail?3:10;
    let ax=e.x,az=e.z,bx=ax+e.dx,bz=az+e.dz;
    if(Math.min(ax,bx)>x+r+reach||Math.max(ax,bx)<x-r-reach||Math.min(az,bz)>z+r+reach||Math.max(az,bz)<z-r-reach)continue;
    const n=Math.max(1,Math.ceil(Math.sqrt(1/e.inv)/6));
    let h0=0,h1=0;
    const bed=t=>{
+    if(e.deck)return e.deck[0]+(e.deck[1]-e.deck[0])*t-this.datum;
     const u=ax+e.dx*t,v=az+e.dz*t;
     // Road grading follows the DEM along the centreline. A short, symmetric
     // filter keeps a taxiing kart off the slope of a road cut or ditch.
@@ -64,31 +70,31 @@ export class Field extends District {
      const k=j*w+i,l=k*4;
      const gap=Math.sqrt(d);
      if(trail){a[l+3]=Math.min(Math.round(gap*8),a[l+3]);continue}
-     if(((i|j)&1)===0&&gap<7.96){
-      const h=j*w+2*i+6-e.kind;
+     if(kind!==2&&((i|j)&1)===0&&gap<7.96){
+      const h=j*w+2*i+6-kind;
       junctions[h]=Math.max(junctions[h],255-Math.round(gap*32));
      }
      // A gravel spur ending on the centreline must not cut a triangular
      // notch out of the main road. Within either road's width, prefer
      // the higher class. Outside both, grade the nearest shoulder.
      const prior=a[l+1]&7;
-     if(prior===e.kind){if(d>=sq[k])continue}
+     if(prior===kind){if(d>=sq[k])continue}
      else if(prior){
-      const existing=sq[k]<roadWidth(prior)**2,incoming=gap<roadWidth(e.kind);
-      if(existing?(!incoming||prior>e.kind):(!incoming&&d>sq[k]))continue;
+      const existing=sq[k]<roadWidth(prior)**2,incoming=gap<roadWidth(kind);
+      if(existing?(!incoming||prior>kind):(!incoming&&d>sq[k]))continue;
      }
      sq[k]=d;
      // Preserve the signed distance across the centre line. A half-metre
      // texel may cover both painted stripes and a sliver of road.
      const sign=(px*dz-pz*dx)<0?-1:1;
      const signed=4096+sign*Math.min(4095,Math.round(gap*384));
-     a[l]=signed>>5;a[l+1]=e.kind+((signed&31)<<3);fall[k]=h0+(h1-h0)*s;
+     a[l]=signed>>5;a[l+1]=kind+((signed&31)<<3);fall[k]=h0+(h1-h0)*s;
     }
     h0=h1;
    }
   }
   if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a)}
-  if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a)}
+  if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a);pointParking(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
   this.road=a;this.bed=fall;this.junctions=junctions;
  }
@@ -122,7 +128,8 @@ export class Field extends District {
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
   const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
-  const primary=this.precision?lookout(this.precision,x,z,h):this.meta.code==='JOTR'?foundation(x,z,h):h;
+  let primary=this.precision?lookout(this.precision,x,z,h):this.meta.code==='JOTR'?foundation(x,z,h):h;
+  if(this.alpine)for(const grid of this.alpine)primary=lookout(grid,x,z,primary);
   return (this.beachSurvey?lookout(this.beachSurvey,x,z,primary):primary)-this.datum;
  }
  rimY(x,z,h){
@@ -152,7 +159,10 @@ export class Field extends District {
    const background=read(this.mountains,x,z);
    const curvature=(dx*dx+dz*dz)/12742000;
    h+=(background-curvature-h)*smooth(4536,11008,distance);
-   if(x>0&&z>39000&&background< -65)c=80;
+   if(this.meta.pacific){
+    if(distance>9136&&background<.55)c=80;
+    else if(distance>9136&&(c===80||c===0))c=background<1310?10:60;
+   }else if(x>0&&z>39000&&background< -65)c=80;
   }
   // Keep the valley skyline through Half Dome when looking east out of
   // the Wawona portal. These two extra horizon pages are still optional.
@@ -208,6 +218,7 @@ export class Field extends District {
    }
   }
   if(this.precision)h=lookout(this.precision,x,z,h);
+  if(this.alpine&&distance<3584)for(const grid of this.alpine)h=lookout(grid,x,z,h);
   if(this.beachSurvey){
    h=lookout(this.beachSurvey,x,z,h);
    // On the road service map, the estuary and the open Pacific can be
@@ -247,6 +258,7 @@ export class Field extends District {
     else if(c===80&&d<=road+(kind===6?2.21:1.54))c=60;
    }
   }
+  if(this.alpine&&distance<292)h=ledge(x,z,h+this.datum)-this.datum;
   if(this.precision&&atView(x,z))h=finish(h,x,z);
   if(this.meta.code==='YOSE'&&inArea(x,z)){
    h=cut(x,z,h);
@@ -257,6 +269,11 @@ export class Field extends District {
    const d=course(x,z);
    if(d<0&&c!==50)c=80;
    else if(c===80&&x> -5067&&z>2968)c=60;
+  }
+  if(this.meta.code==='YOSE'&&x>1151&&x<1582&&z>1659&&z<2740){
+   h=pointGrade(x,z,h+this.datum)-this.datum;
+   if(x>1556&&x<1575&&z>1824&&z<1840&&Math.hypot(x-1565,z-1832)<8.5){c=60;habitat=0;stone=.9}
+   if(pointApron(x,z)){c=50;habitat=0;stone=0}
   }
   if(this.precision?.name==='mora'&&Math.abs(x+51248)<116&&Math.abs(z+7342)<122){
    const t=Math.abs(west(x,z)),s=Math.abs(bank(x,z));
@@ -279,15 +296,21 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga')||this.pages.get('mora');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier');
   this.beachSurvey=this.pages.get('rialto');
-  this.mountains=this.pages.get('skyline');
+  this.alpine=null;
+  if(this.meta.pacific&&x>27600){
+   const grids=['hurricane','hillrise','ridgecenter','hillsummit'].map(k=>this.pages.get(k)).filter(Boolean);
+   for(const grid of grids)slopeApron(this,grid);
+   if(grids.length)this.alpine=grids;
+  }
+  this.mountains=this.pages.get('skyline')||this.pages.get('strait');
   this.trace(x,z);
   this.shore=this.banks?.draw(x,z);
   const N=radius*2;
   // Nested rings on a fixed global grid. Vertices on the outer seam are
   // interpolated onto the NEXT ring, so LOD changes have no open seams.
-  const levels=this.mountains?[1,4,16,64,128,256,512,1024]:
+  const levels=this.mountains?(this.meta.pacific?[1,4,16,32,64,128,256,512,1024]:[1,4,16,64,128,256,512,1024]):
    this.meta.code==='JOTR'?[1,4,16,64,256]:[1,4,16,32,64,128,256];
   const count=levels.reduce((n,step,i)=>n+64-(i?(8*levels[i-1]/step)**2:0),0);
   const vb=new Uint8Array(count*(tile+1)**2*32);
@@ -380,6 +403,9 @@ export class Field extends District {
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
   const mask=this.road,junctions=this.junctions;this.junctions=null;this.road=null;this.bed=null;
+  // Keep the finished rise of the road underneath these worn turnouts.
+  // Only the asphalt mask and planting exclusion extend into the bays.
+  if(this.meta.code==='OLYM')ridgeParking(x,z,mask);
   const bridge=this.precision?.name==='mora'&&Math.abs(x+51248)<201&&Math.abs(z+7342)<201?this.datum:0;
   const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;

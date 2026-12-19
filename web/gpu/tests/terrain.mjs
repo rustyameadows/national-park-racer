@@ -81,9 +81,11 @@ function patch(f,x,z){
   if(f.meta.cells[k])f.pages.set(k,unpack(load(f.meta.cells[k]),257));
  }
  const near=f.lookout&&Math.abs(x+1412)<720&&Math.abs(z-9804)<720;
+ const north=f.strait&&Math.max(Math.abs(x-31660),Math.abs(z+12555))<4768;
+ if(north)f.pages.set('strait',f.strait);
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
- for(const name of ['tioga','mora','rialto']){
+ for(const name of ['tioga','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
   const s=f[name];
   if(s&&x>=s.x-476&&z>=s.z-476&&x<=s.x+s.width+476&&z<=s.z+s.height+476)f.pages.set(name,s);
  }
@@ -100,7 +102,7 @@ function patch(f,x,z){
   assert((tag&15)<=10&&((tag>>4)+(tag&15))*8<=blockers.length,'bad granite neighbour index');
  }
  assert.equal(p.vegetation.colliders.length%5,0);
- assert.equal(p.blocks.length,near?436:f.meta.code==='JOTR'?304:376);
+ assert.equal(p.blocks.length,north?472:near?436:f.meta.code==='JOTR'?304:376);
  return p;
 }
 const snap=x=>Math.round(x/64)*64;
@@ -121,7 +123,7 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:4,OLYM:2,YOSE:3}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:4,OLYM:3,YOSE:4}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 // Test the published approaches at crossing points, including non-perpendicular
@@ -210,8 +212,9 @@ function paintedLane(path){
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
+ let point,level;
  if(route.stop.mode==='valley')paintedLane(path);
- const distance={valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ const distance={hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
  assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
@@ -241,6 +244,39 @@ function testDrive(f,route){
    continue;
   }
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
+  if(route.stop.mode==='hurricane'){
+   const at=path[i*3+2];
+   if(at<2776)assert(f.nearest(x,z,8,5)?.distance<2.31,'missed the ridge road');
+   else assert(f.nearest(x,z,5,1)?.distance<2.54,'missed Hurricane Hill Nature Trail');
+   if(!point||Math.max(Math.abs(point.x-x),Math.abs(point.z-z))>90)point=patch(f,snap(x),snap(z));
+   assert.equal(surface(point,x,z),5,'unsealed trail at '+at);
+   const h=contact(point,x,z);
+   assert(Math.abs(h-(level??h))<(at>2784&&at<3589?.038:.118),'ridge grade at '+at);
+   level=h;
+   const obstacles=point.vegetation.colliders;
+   for(let k=0;k<obstacles.length;k+=5){
+    if(obstacles[k+3]<h+.05||Math.abs(obstacles[k]-x)>7||Math.abs(obstacles[k+1]-z)>7)continue;
+    assert(Math.hypot(obstacles[k]-x,obstacles[k+1]-z)>obstacles[k+2]+.85,'blocked on ridge at '+at);
+   }
+   continue;
+  }
+  if(route.stop.mode==='glacier'){
+   const at=path[i*3+2];
+   if(at<2306)assert(f.nearest(x,z,16,5)?.distance<2.16,'off Glacier Point Road');
+   else if(at<2356)assert(x>1433&&x<1448&&z>2003&&z<2054,'off the drop-off apron');
+   else assert(f.nearest(x,z,4,1)?.distance<2.22,'off the park footpath');
+   if(at<2256)continue;
+   if(!point||Math.max(Math.abs(point.x-x),Math.abs(point.z-z))>90)point=patch(f,snap(x),snap(z));
+   const h=contact(point,x,z);
+   assert(Math.abs(h-(level??h))<.145,'too steep on Glacier Point walk at '+at);
+   level=h;
+   const obstacles=point.vegetation.colliders;
+   for(let k=0;k<obstacles.length;k+=5){
+    if(obstacles[k+3]<h+.05||Math.abs(obstacles[k]-x)>7||Math.abs(obstacles[k+1]-z)>7)continue;
+    assert(Math.hypot(obstacles[k]-x,obstacles[k+1]-z)>obstacles[k+2]+.85,'blocked at '+at);
+   }
+   continue;
+  }
   if(route.stop.mode==='mora'&&path[i*3+2]>1599){
    assert(x> -52651&&x< -52619&&z> -7219&&z< -7202,'missed the gravel access');
   }else if(route.stop.mode==='garden'){
@@ -307,6 +343,22 @@ for(const code of ['JOTR','OLYM','YOSE']){
    for(const n of count)assert(n>100&&n<260000,'Lookout shadow or land-cover channel empty '+count);
    assert(f.skyline.q[376*1345+230]>3400);
    assert(f.skyline.q[623*1345+338]>3220);
+  }else if(name==='Hurricane Hill'){
+   assert(f.mountains?.name==='strait'&&f.alpine);
+   const relief=f.mountains.q,n=f.mountains.width;
+   assert.equal(relief[400*n+613],0,'Strait of Juan de Fuca');
+   assert(relief[111*n+476]>210,'Island relief missing');
+   assert.equal(surface(p,x,z),5,'summit path');
+   assert(Math.abs(contact(p,x,z)+f.datum-1748)<1.13);
+  }else if(name==='Glacier Point'){
+   assert.equal(f.precision.name,'glacier');
+   assert.notEqual(surface(p,x,z),4,'deep water on the overlook');
+   assert(Math.abs(contact(p,x,z)+f.datum-2201.756)<.035);
+   const pieces=Array.from(p.vegetation.actors).filter((_,i)=>i%10===0);
+   assert.equal(pieces.filter(n=>n===f.kit.ids.get('pointHut')).length,1);
+   assert.equal(pieces.filter(n=>n===f.kit.ids.get('pointPlaque')).length,1);
+   const arm=id=>pieces.filter(n=>n===f.kit.ids.get('pointRail'+id)).length;
+   assert(arm(0)+arm(1)+arm(2)>=16);
   }else if(name==='Rialto Beach'||name==='Tunnel View'){
    assert.notEqual(surface(p,x,z),4,name+' wet landing');
   }else assert([5,6].includes(surface(p,x,z)),name+' start is off road');

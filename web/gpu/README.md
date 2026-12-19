@@ -15,16 +15,18 @@ These addresses go to a local copy running on port 8216. They select the start a
 | Joshua Tree | [Park Boulevard East](http://127.0.0.1:8216/?park=joshua-tree&place=park-boulevard-east) | Follow the highway west and cross into the modeled boulder field. |
 | Joshua Tree | [Keys View Road](http://127.0.0.1:8216/?park=joshua-tree&place=keys-view-road) | Climb to the lookout and look across the Coachella Valley. |
 | Joshua Tree | [Cholla Cactus Garden](http://127.0.0.1:8216/?park=joshua-tree&place=cholla-cactus-garden) | Slow down for the timber crossings on the loop. |
+| Olympic | [Hurricane Ridge](http://127.0.0.1:8216/?park=olympic&place=hurricane-ridge) | Drive west, climb the paved switchbacks and look north across the Strait of Juan de Fuca from [Hurricane Hill](http://127.0.0.1:8216/?park=olympic&place=hurricane-hill). |
 | Olympic | [Lake Crescent](http://127.0.0.1:8216/?park=olympic&place=lake-crescent) | Follow the water along US 101. |
 | Olympic | [Mora Road](http://127.0.0.1:8216/?park=olympic&place=mora-road) | Cross the Dickey River bridge and roll through the drift logs to the Pacific. |
 | Olympic | [Rialto Beach](http://127.0.0.1:8216/?park=olympic&place=rialto-beach) | Start directly on the northern beach near Split Rock. |
+| Yosemite | [Glacier Point Road](http://127.0.0.1:8216/?park=yosemite&place=glacier-point-road) | Follow the road and the path past the Geology Hut to the view of Half Dome at [Glacier Point](http://127.0.0.1:8216/?park=yosemite&place=glacier-point). |
 | Yosemite | [Wawona Tunnel](http://127.0.0.1:8216/?park=yosemite&place=wawona-tunnel) | Drive east through the mountain into daylight at Tunnel View. |
 | Yosemite | [Tioga Pass](http://127.0.0.1:8216/?park=yosemite&place=tioga-pass) | Enter at the booth and follow Tioga Road. |
 | Yosemite | [Tenaya Lake](http://127.0.0.1:8216/?park=yosemite&place=tenaya-lake) | Drive the granite shore. |
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 32 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 34 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 
@@ -97,6 +99,7 @@ do
     node web/gpu/tests/offline.cjs
 done
 TAG=JOTR node web/gpu/tests/keys.cjs
+TAG=OLYM node web/gpu/tests/keys.cjs hurricane
 TAG=JOTR node web/gpu/tests/garden.cjs
 TAG=OLYM node web/gpu/tests/bridge.cjs
 TAG=OLYM node web/gpu/tests/shore.cjs
@@ -106,6 +109,6 @@ TAG=JOTR node web/gpu/tests/grove.cjs
 TAG=JOTR node web/gpu/tests/reconnect.cjs drive hidden-valley
 ```
 
-For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. The nine road and garden tours include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.
+For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. Eleven of these drives include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.
 
 The terrain check walks page boundaries and samples the starting points and placements. The browser checks run the exported game with real rendering. Pad and touch input are simulated. A physical controller check is still worthwhile for each browser and operating system combination. See the [web test guide](../README.md) for the race, controller, split-screen and driver tests.

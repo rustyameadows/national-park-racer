@@ -112,13 +112,13 @@ def deliver(src,out):
             if tag=='JOTR-kit':
                 assert data['files']['stoneCaps']['size']==14*193*193*2
             surveys={h['name'] for h in data.get('heights',[])}
-            expected={'JOTR':{'lookout','garden','skyline'},'OLYM':{'mora','rialto'},'YOSE':{'tioga'}}
+            expected={'JOTR':{'lookout','garden','skyline'},'OLYM':{'mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier'}}
             if surveys!=expected[tag[:4]]:
                 raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
             if tag=='JOTR-kit':
                 assert {'crossing0','lookoutPlate','lookoutRim0'}.issubset(data['meshes'])
             if tag=='YOSE-kit':
-                assert {'passBooth','passCabin','boreWest','boreEast','bridalveil'}.issubset(data['meshes'])
+                assert {'passBooth','passCabin','boreWest','boreEast','bridalveil','pointHut','pointRail0','pointPlaque'}.issubset(data['meshes'])
             if tag=='OLYM-kit':
                 assert {'dickey','log2','log3','log4','blade0','blade1'}.issubset(data['meshes'])
                 assert len(data['focus']['meshes'])==4

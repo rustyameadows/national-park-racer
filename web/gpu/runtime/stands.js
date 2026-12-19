@@ -46,6 +46,8 @@ export class Contacts{
 function thresholds(k){
  if(k==='bridalveil')return [11000];
  if(k.startsWith('bore'))return [2060];
+ if(k.startsWith('ridge'))return [57,216];
+ if(k.startsWith('point'))return [410];
  if(k.startsWith('pass'))return [365];
  if(k==='dickey')return [516];
  if(k.startsWith('crossing'))return [135];

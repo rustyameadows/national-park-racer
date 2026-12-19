@@ -1,6 +1,8 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
 import {crossing,riverClear} from './mora.js';
+import {stair,ridgeClear} from './hurricane.js';
+import {atPoint,pointClear} from './glacier.js';
 import {atPass,stationClear} from './pass.js';
 import {boardwalk,boards} from './garden.js';
 import {cleared,passage} from './wawona.js';
@@ -134,9 +136,10 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(coast&&x>30030&&x<30764&&ridgeClear(x,z,r))return false;
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
-  if(code==='YOSE'&&stationClear(x,z,r))return false;
+  if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)))return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
   if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
@@ -498,12 +501,14 @@ export function plant(field,patch){
   }
  }
  if(code==='YOSE'){
+  atPoint(cx,cz,put,colliders,stain,base,field.datum);
   atPass(cx,cz,put,colliders,stain,base);
   passage(cx,cz,put,colliders,stain,base);
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
  if(arid)furniture(cx,cz,put,colliders,stain);
  if(patch.garden)boardwalk(cx,cz,put,stain);
+ if(coast&&cx>29600&&cx<31200)stair(cx,cz,put,colliders,stain,base,field.datum);
  if(coast)crossing(cx,cz,put,colliders,stain,field.datum);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);

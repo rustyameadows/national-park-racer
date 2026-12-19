@@ -84,3 +84,19 @@ At Cap Rock, Hall of Horrors and the Ryan Mountain trailhead, [three hand-traced
 ## Water and shadow
 
 Deep shadow can resemble open water in the optical classification. One example is the steep wall northwest of Half Dome. At the eight-metre posts, the build tests for steep terrain across both 16 and 64 metres. It corrects the optical class before applying the mapped hydrography. The road, the wheels and the horizon use the corrected data. This is an interpretation for the game. Small pools, seasonal streams and snow cover can differ from conditions on the ground.
+
+### Glacier Point and the Geology Hut
+
+The drive follows three connected sections of Glacier Point Road to the turnaround. The last 510 metres are a playful kart adaptation of the plaza and paths on the [NPS site plan, printed pages 258–262](https://parkplanning.nps.gov/showFile.cfm?projectID=70781&sfid=271332#page=264). In the park, [visitors walk from the parking area to the overlook](https://www.nps.gov/yose/planyourvisit/glacierpoint.htm). The turn at the pavilion skips the short viewing spur. The grades of the hairpin, drop-off, walk and terrace are eased for a kart. The [Glacier Point photograph](https://www.nps.gov/places/000/glacier-point.htm) informed the masonry, low rail and interpretive panel.
+
+We located the [Geology Hut](https://www.nps.gov/places/000/geology-hut.htm) by matching feature 7 in the park plan to two roof planes in [USGS Yosemite 2019 tile 11SKB7379](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_YosemiteNP_2019_D19/CA_YosemiteNP_2019/LAZ/USGS_LPC_CA_YosemiteNP_2019_D19_11SKB7379.laz) and [adjacent tile 11SKB7378](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_YosemiteNP_2019_D19/CA_YosemiteNP_2019/LAZ/USGS_LPC_CA_YosemiteNP_2019_D19_11SKB7378.laz). The roof is roughly 5.7 by 4.2 metres. The ridge is about 0.53 metres east of the roof footprint's centre and the pitch is about 0.486. The inlier count of 119 within 12 cm describes the fit to a sample of laser returns on the roof. It does not describe the accuracy of the whole site. The walk and lookout use a 1 m 3DEP inset around the point and a trace of the pavement from NAIP.
+
+The arched openings, log gables, asymmetric overhang and walled north terrace follow [National Register 78000357](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78000357_text). The joints, shingles and boulder group are individual modelling decisions. The miniature relief on the sign is decorative.
+
+### Hurricane Ridge and Hurricane Hill
+
+The drive covers 5.4 km from the east approach to the summit path. The road, the turning loops and the switchbacks follow the NPS alignments. We traced the parking areas from aerial imagery. The old day lodge visible in the aerial was [lost to fire in 2023](https://www.nps.gov/olym/learn/management/hurricane-ridge-day-lodge-reconstruction-project.htm). The scene omits that building.
+
+For the climb we sampled four windows of the [USGS 3DEP elevation service](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) at 1 m intervals. The underlying resolution varies. In particular, the local Elwha laser survey leaves gaps on the hairpins. We used the approach elevations, the [park’s trail profile](https://www.nps.gov/places/000/hurricane-hill-trailhead.htm) and the summit elevation to fit a continuous grade along the path. The first 823 m gain about 3 m overall. Some higher stretches rise 15 to 20 percent. The banks taper into the survey outside the cut. The distant outline across the Strait of Juan de Fuca uses a separate 128 m grid.
+
+The [trail project and construction photographs](https://www.nps.gov/olym/planyourvisit/hurricane-hill-trail-project.htm) informed the 8 ft paved width, stonework, and rest area. The two retaining runs and bench are artistic placements. Karts use this walking trail only in the game.

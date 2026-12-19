@@ -90,10 +90,17 @@ export function place(region,x,z){
   if(formation)return formation;
  }
  if(region.valley&&Math.hypot(x+7655,z-3077)<51)return 'Tunnel View';
+ if(region.meta.code==='OLYM'&&x>29800&&x<33200){
+  if(x<30500&&z< -13702)return 'Hurricane Hill';
+  if(x<31160&&z< -12210)return 'Hurricane Hill Trail';
+  if(x>32415&&z> -11660&&z< -11350)return 'Hurricane Ridge';
+ }
  if(region.meta.code==='OLYM'&&x< -51050){
   if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
   if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
  }
+ if(region.valley&&Math.hypot(x-1565,z-1833)<24)return 'Geology Hut';
+ if(region.valley&&Math.hypot(x-1512,z-1674)<99)return 'Glacier Point';
  if(region.valley&&Math.hypot(x-29826,z+17556)<171)return 'Tioga Pass';
  if(region.onRock(x,z)){
   if(Math.hypot(x-OX-44,z-OZ+11)<82)return 'Skull Rock';

@@ -8,7 +8,7 @@ Race three laps through twelve national parks and a bonus national monument. Pic
 
 The public site runs the earlier release. The **local WebGPU build** opens in Joshua Tree and brings the same renderer to every race, both halves of [**2P race**](web/README.md#two-players-on-one-screen), all twelve drivers, Model Studio and Explore. Godot still runs the simulation. See the [WebGPU guide](web/gpu/README.md) for a first drive, the map, streaming and the renderer checks.
 
-For a first visit, open **Hidden Valley** under Joshua Tree and choose **Hidden Valley to Skull Rock**. Follow Park Boulevard for 14.7 km on the guided drive or steer at any time. **M** opens the full park map. Try **Mora Road** in Olympic and **Wawona Tunnel** in Yosemite. The three parks have 32 starting points. Terrain between the hand-built locations uses regional survey data. Kart paths and shortcuts are part of the game.
+For a first visit, open **Hidden Valley** under Joshua Tree and choose **Hidden Valley to Skull Rock**. Follow Park Boulevard for 14.7 km on the guided drive or steer at any time. **M** opens the full park map. Try **Mora Road** in Olympic and **Wawona Tunnel** in Yosemite. The three parks have 34 starting points. Terrain between the hand-built locations uses regional survey data. Kart paths and shortcuts are part of the game.
 
 To race together, choose a course and **2P race**. Press **A** (PlayStation **Cross**) on each controller in turn. The first driver gets the left side. Choose drivers with left or right, then press **+**, **Menu** or **Options** on either pad. One person can also choose **Use keyboard**.
 

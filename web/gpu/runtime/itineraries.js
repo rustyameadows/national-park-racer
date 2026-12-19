@@ -18,19 +18,20 @@ const stops={
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
-  ['Hurricane Ridge',33090.7,-11571.2,-1.95,'Hurricane Ridge Road'],
+  ['Hurricane Ridge',33090.7,-11571.2,-1.95,'West to Hurricane Hill','hurricane'],
   ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore','crescent'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
   ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'Dickey River to Rialto Beach','mora'],
   ['Kalaloch',-32636.1,32326.4,-.08,'South Beach Road'],
   ['Elwha Valley',22780.2,-13198.7,-1.35,'Olympic Hot Springs Road'],
-  ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast']
+  ['Rialto Beach',-53429,-9582,2.81,'Split Rock · Pacific coast'],
+  ['Hurricane Hill',30300.5,-13830.6,1.729,'Olympic Mountains · Summit walk']
  ],
  YOSE:[
   ['Cook’s Meadow','Valley loop and ranger station'],
   ['Tenaya Lake',12246.7,-9707.8,.96,'Tioga Road','tenaya'],
-  ['Glacier Point Road',949.9,2800.2,.32,'Above the valley floor'],
+  ['Glacier Point Road',949.9,2800.2,.32,'To the Geology Hut and Half Dome view','glacier'],
   ['Southside Drive',-4235.1,2592.7,1.77,'East through the valley'],
   ['Mariposa Grove Road',-3751.2,26360.4,2.592,'Southern forest'],
   ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
@@ -38,12 +39,13 @@ const stops={
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],
   ['Tioga Pass',29827.02,-17604.37,-3.084,'East entrance · Tioga Road','pass'],
   ['Tunnel View',-7655,3077,1.403,'Wawona Road · Valley overlook'],
-  ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona']
+  ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona'],
+  ['Glacier Point',1513.6,1671.47,1.306,'Half Dome overlook']
  ]
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={skull:7,keys:3,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2};
+const minutes={skull:7,keys:3,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
   {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});

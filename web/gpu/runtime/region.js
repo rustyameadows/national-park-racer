@@ -177,26 +177,34 @@ export class Region extends District{
   const want=near.concat(hills);
   // Close surveys set the actual grade. Give them priority over the
   // background rings, which can arrive later without moving the kart.
-  const lookout=this.hasRock?Math.max(Math.abs(x+1412),Math.abs(z-9804)):Infinity;
+  const backdrop=this.meta.code==='OLYM'?'strait':'skyline';
+  const lookout=this.hasRock?Math.max(Math.abs(x+1412),Math.abs(z-9804)):
+   this.meta.code==='OLYM'?Math.max(Math.abs(x-31660),Math.abs(z+12555)):Infinity;
   this.target=new Set(want);
   this.viewQueue=near.filter(k=>!need.includes(k)).concat(hills);
   // The skyline joins the target set after loading the local survey.
   // Keep its retry timer even when the driver crosses patch boundaries.
-  for(const k of this.cooldown.keys())if(!this.target.has(k)&&(k!=='skyline'||lookout>=4768))this.cooldown.delete(k);
+  for(const k of this.cooldown.keys())if(!this.target.has(k)&&(k!==backdrop||lookout>=4768))this.cooldown.delete(k);
   const essential=Promise.all(need.map(k=>this.page(k)));
   const plants=this.stands.start();
   this.backfill();
   const [driving]=await Promise.all([essential,plants]);
   if(seq!==this.seq)return null;
-  for(const h of this.stands.surveys){
-   if(x<h.x-476||z<h.z-476||x>h.x+h.width+476||z>h.z+h.height+476)continue;
-   this.target.add(h.name);want.push(h.name);
-   await this.page(h.name);
-   if(seq!==this.seq)return null;
+  const sites=this.stands.surveys.filter(h=>x>=h.x-476&&z>=h.z-476&&x<=h.x+h.width+476&&z<=h.z+h.height+476);
+  const scenic=lookout<4768&&this.stands.relief?.[backdrop];
+  // In reduced-memory mode two overlapping LiDAR sheets plus a skyline
+  // can displace a page. Always give up a far hill before a driving page.
+  const budget=this.limit-sites.length-(scenic?1:0);
+  if(want.length>budget){
+   for(const k of want.splice(budget))this.target.delete(k);
+   this.viewQueue=this.viewQueue.filter(k=>this.target.has(k));
   }
-  if(lookout<4768&&this.stands.relief?.skyline){
-   this.target.add('skyline');want.push('skyline');
-   this.viewQueue.unshift('skyline');this.backfill();
+  for(const h of sites){this.target.add(h.name);want.push(h.name)}
+  await Promise.all(sites.map(h=>this.page(h.name)));
+  if(seq!==this.seq)return null;
+  if(scenic){
+   this.target.add(backdrop);want.push(backdrop);
+   this.viewQueue.unshift(backdrop);this.backfill();
   }
   const inputs=new Map();
   for(const k of want){
@@ -207,7 +215,7 @@ export class Region extends District{
   this.refreshAt=0;
   // First draw the road, then update shadows as the hills arrive.
   const complete=+(inputs.size===want.length);
-  const state=complete+(inputs.has('lookout')?2:0)+(inputs.has('skyline')?4:0);
+  const state=complete+(inputs.has('lookout')?2:0)+(inputs.has(backdrop)?4:0);
   const stable=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384;
   const current=stable&&((state^this.viewpoint[3])&6)===0;
   const longRoad=current&&(!complete||(this.viewpoint[3]&1))?null:
@@ -321,15 +329,19 @@ export class Region extends District{
   }
  }
  terraceLift(x,z){
+  if(this.valley)return .821*clamp((18-Math.hypot(x-1511,z-1671))*.085,0,1);
   return this.hasRock?clamp((30-Math.hypot(x+1398,z-9804))*.053,0,1):0;
  }
  vista(x,z){
   if(this.hasRock&&z>9730&&z<9890&&x> -1490&&x< -1290){
    return .163*clamp((62-Math.hypot(x+1393,z-9805))/37,0,1);
   }else if(this.meta.code==='OLYM'){
+   if(x>29900&&x<30660&&z< -13450&&z> -14400)return .103*clamp((328-Math.hypot(x-30308,z+13805))/200,0,1);
    if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
   }else if(this.valley&&z< -17580&&x>29800){
    return .143*clamp((18-Math.hypot(x-29829,z+17602))/10,0,1);
+  }else if(this.valley&&z<1723&&x>1485&&x<1563){
+   return .192*clamp((24-Math.hypot(x-1513,z-1670))/15,0,1);
   }else if(this.valley&&z>3000&&x< -7590){
    return .107*clamp((49-Math.hypot(x+7655,z-3077))/24,0,1);
   }
@@ -491,7 +503,7 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline')||this.buildQueue.resident.has('strait'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*5+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

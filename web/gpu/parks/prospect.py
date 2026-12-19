@@ -17,9 +17,15 @@ LAYERS=[
 UTM={'JOTR':(26911,576500,3764100),'YOSE':(32611,271680,4180720),'OLYM':(32610,430240,5301520)}
 SURVEYS={
     'JOTR':LAYERS,
-    'YOSE':[('tioga',29582.5,-17799.5,1,488,488,8)],
+    'YOSE':[('tioga',29582.5,-17799.5,1,488,488,8),
+            ('glacier',1005.5,1325.5,1,890,890,8)],
     'OLYM':[('mora',-51851.5,-7859.5,1,920,920,64),
-            ('rialto',-53055.5,-7639.5,1,780,780,64)]
+            ('rialto',-53055.5,-7639.5,1,780,780,64),
+            ('hillsummit',29630.5,-14099.5,1,1320,1320,8),
+            ('hillrise',30255.5,-13114.5,1,1350,1350,8),
+            ('hurricane',31440.5,-12619.5,1,1420,1420,8),
+            ('ridgecenter',32322.5,-12057.5,1,876,876,8),
+            ('strait',-48128,-102400,128,1233,1345,1)]
 }
 
 def request(x,z,step,w,h,code='JOTR'):
@@ -53,6 +59,12 @@ def capture(scratch,code='JOTR'):
         assert abs(t.gt[0]+t.gt[1]*.5-east-x)<.05 and abs(t.gt[3]+t.gt[5]*.5-north+z)<.05
         dem=t.read(0,0,w,h)
         print(name,np.nanmin(dem),np.nanmax(dem),np.isnan(dem).sum())
+        if name=='strait':
+            # The national elevation service masks the ocean at this
+            # resolution. Verify the coastline against WorldCover when
+            # updating the inset. Reserve zero for open water.
+            assert .26 < np.mean(np.isnan(dem)) < .31
+            dem=np.where(np.isnan(dem),0,np.maximum(1,dem))
         assert np.isfinite(dem).all()
         assert np.max(np.abs(dem))*precision<32767
         q=np.rint(dem*precision).astype('<i2')

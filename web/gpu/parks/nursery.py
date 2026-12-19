@@ -16,7 +16,7 @@ from granite import Stone
 from form import normals, surface_details
 from quartz import geology
 import stone_caps
-import dickey,entrance,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
+import dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 
@@ -247,9 +247,11 @@ class Library:
         if key=='YOSE':
             wawona.build(self)
             entrance.build(self)
+            glacier.build(self)
         if desert:prospect.architecture(self)
         if key=='OLYM':
             dickey.build(self)
+            ridge.build(self)
             full=Library()
             for i in range(4):
                 self.add('blade'+str(i),42,[headlands.blade(i,2)])

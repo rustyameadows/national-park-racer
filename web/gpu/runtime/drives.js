@@ -1,10 +1,14 @@
 // Selected drives on the same public road lines as the map, road material
 // and collision. No tracks are made for these. The onboard driver gets only
 // a steering reference and target speeds. The player can take over at any time.
+import {ridgeDrive} from './hurricane.js';
+import {pointLine} from './glacier.js';
 import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp,smooth} from './land.js';
 const drives={
+ hurricane:{title:'Hurricane Ridge to Hurricane Hill'},
+ glacier:{title:'Glacier Point Road to Half Dome view'},
  valley:{name:'Park Boulevard',title:'Hidden Valley to Skull Rock',length:14705,heading:2.17},
  mora:{name:'Mora Road',title:'Over the Dickey to Rialto Beach',length:1584,heading:-1.38},
  pass:{name:'Tioga Road',title:'South from Tioga Pass',length:1385,heading:-3.084},
@@ -83,7 +87,9 @@ export function excursion(park,stop){
  const trip=drives[stop.mode];if(!trip)return;
  const crest=stop.mode==='keys';
  const loop=stop.mode==='garden';
- const center=loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const point=stop.mode==='glacier';
+ const ridge=stop.mode==='hurricane';
+ const center=ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
  const beach=stop.mode==='mora';
  if(beach){
   // Leave the road on the gravel lot. The last 30 m are a kart line
@@ -92,13 +98,15 @@ export function excursion(park,stop){
       [-52631,-7213],[-52636,-7212],[-52641.5,-7209.6],[-52647.3,-7205.24]])center.push({x,z});
  }
  const fine=regular(center,.4).values;
- const course=loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
+ const course=ridge?fit(fit(fit(fine,5),5),5):loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
   let side=1.43;
   if(beach)side*=clamp((p.x+52607)/19,0,1);
   // Clear the entrance booth in the inbound lane before merging.
   else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
+  else if(ridge)side*=smooth(-12242,-12214,p.z);
+  else if(point)side*=smooth(2055,2088,p.z);
   else if(loop)side=0;
   else if(crest)side*=clamp((p.x+1273)/18,0,1);
   // The original Hidden Valley hand-painted centre stripe runs east of
@@ -119,6 +127,8 @@ export function excursion(park,stop){
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
   if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
+  if(ridge&&p.z< -12210)speed[i]=Math.min(speed[i],p.z< -13750?4.86:6.19);
+  if(point&&p.z<2091)speed[i]=Math.min(speed[i],p.z<1855?3.53:5.41);
   if(crest&&p.x< -1320)speed[i]=Math.min(speed[i],p.z>9750?4.4:7.4);
   coords.set([p.x,p.z,i*spacing],i*3);
   if(i%23===0||i===m)display.push(p);

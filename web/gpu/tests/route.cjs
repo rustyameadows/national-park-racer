@@ -6,7 +6,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,
 const names=process.argv.slice(2);
 const dir='qa/'+label;
 const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
-const metres={valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411};
+const metres={valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 
@@ -23,7 +23,7 @@ async function test(browser,stop){
  const read=()=>p.evaluate(()=>{
   const s=window.parkScene.stats(),q=s.region;
   return {x:q.x,z:q.z,lap:q.tour,approach:q.approach,frames:s.frames,time:s.time,fps:s.fps,speed:s.speed,
-    loaded:q.loaded,retired:q.retired,resident:q.pages,changes:q.changes,restarts:q.restarts,skull:q.showRock,
+    loaded:q.loaded,retired:q.retired,resident:q.pages,limit:q.limit,changes:q.changes,restarts:q.restarts,skull:q.showRock,
     region:q.active,home:window.parkScene.roam.margin(q.x,q.z)>0,
     sectors:q.site?.detail?.active,failed:q.failed,error:q.error};
  });
@@ -91,7 +91,17 @@ async function test(browser,stop){
   assert.ok(last.frames>initial.frames+100&&last.changes>initial.changes);
   if(stop.mode==='valley'){
    assert.ok(samples.some(q=>q.region&&!q.skull&&!q.home&&q.lap>3400&&q.lap<8700),'Skipped the regional road');
-   assert.ok(last.loaded>45&&last.retired>25&&last.resident<=23,'Expected streaming and eviction in the open park');
+   // Check the actual LRU contract on every sample. Speculative fetch
+   // timing and the smaller low-memory LRU affect absolute page counts.
+   assert.ok(initial.resident===0&&last.limit>0&&last.limit<=23);
+   assert.ok(last.loaded>last.limit&&last.retired>0&&last.changes>trip.span/100,
+    'Expected repeated streaming and eviction across the park');
+   for(const [i,s] of samples.entries()){
+    assert.equal(s.loaded-s.retired,s.resident,'Lost track of a terrain page');
+    assert.equal(s.limit,last.limit);
+    assert.ok(s.resident>=0&&s.resident<=s.limit,'Budget exceeded');
+    if(i>0)assert.ok(s.loaded>=samples[i-1].loaded&&s.retired>=samples[i-1].retired);
+   }
    const finds=await p.evaluate(()=>JSON.parse(localStorage.getItem('pb.lost2.JOTR')||'null'));
    assert.ok(!finds||(!finds.returned&&finds.pockets.every(n=>n===0)),'Guide changed Lost & Found progress');
   }

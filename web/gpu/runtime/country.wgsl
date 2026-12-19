@@ -250,6 +250,43 @@ fn bays(p:vec2f,start:vec2f,end:vec2f,count:f32,depth:f32,slant:f32,grad:vec4f)-
  let d=abs(u-gap*clamp(round(u/gap),0.,count));
  return (1.-smoothstep(.043-pixel,.058+pixel,d))*min(1.,.112/pixel);
 }
+// Parking stripes at Hurricane Ridge follow the arc of the turnout.
+// Work from the same two aerial origins as the bounds in pullouts.js.
+fn ridgePaint(p:vec2f,aa:vec4f)->f32{
+ if(p.x<31200.){
+  let q=p-vec2f(31055.,-12337.);
+  let a=bays(q,vec2f(62.,51.),vec2f(61.,74.),8.,5.11,-.16,aa);
+  let b=bays(q,vec2f(75.,26.),vec2f(64.,44.),7.,5.16,-.05,aa);
+  let c=bays(q,vec2f(82.,42.),vec2f(77.,62.),7.,5.03,.08,aa);
+  return max(a,max(b,c));
+ }
+ let q=p-vec2f(32406.,-11643.);
+ var ink=0.;
+ if(q.x<190.){
+  ink=bays(q,vec2f(74.,133.),vec2f(127.,138.),4.,5.21,.0,aa);
+  ink=max(ink,bays(q,vec2f(128.,138.),vec2f(153.,131.),9.,5.32,.0,aa));
+  ink=max(ink,bays(q,vec2f(154.,131.),vec2f(181.,116.),11.,5.15,.0,aa));
+  ink=max(ink,bays(q,vec2f(63.,153.),vec2f(111.,160.),16.,-5.57,.03,aa));
+  ink=max(ink,bays(q,vec2f(158.,151.),vec2f(195.,126.),15.,-5.79,.02,aa));
+ }
+ if(q.x>177.&&q.x<321.){
+  ink=max(ink,bays(q,vec2f(181.,116.),vec2f(213.,90.),14.,5.23,.0,aa));
+  ink=max(ink,bays(q,vec2f(213.,90.),vec2f(236.,78.),9.,5.34,.0,aa));
+  ink=max(ink,bays(q,vec2f(236.,78.),vec2f(268.,65.),12.,5.45,.0,aa));
+  ink=max(ink,bays(q,vec2f(268.,65.),vec2f(300.,57.),11.,5.25,.0,aa));
+  ink=max(ink,bays(q,vec2f(195.,126.),vec2f(230.,102.),15.,-5.16,.0,aa));
+  ink=max(ink,bays(q,vec2f(230.,102.),vec2f(257.,90.),11.,-5.3,.0,aa));
+  ink=max(ink,bays(q,vec2f(257.,90.),vec2f(309.,78.),19.,-5.41,.03,aa));
+ }
+ if(q.x>295.){
+  ink=max(ink,bays(q,vec2f(300.,57.),vec2f(341.,56.),14.,5.28,.0,aa));
+  ink=max(ink,bays(q,vec2f(341.,56.),vec2f(369.,62.),10.,5.41,.0,aa));
+  ink=max(ink,bays(q,vec2f(369.,62.),vec2f(396.,72.),10.,5.31,.0,aa));
+  ink=max(ink,bays(q,vec2f(396.,72.),vec2f(454.,105.),23.,5.32,.0,aa));
+  ink=max(ink,bays(q,vec2f(394.,94.),vec2f(447.,123.),21.,-5.38,.0,aa));
+ }
+ return ink;
+}
 fn pulloutPaint(p:vec2f,aa:vec4f)->f32{
  if(abs(p.x-731.)<31.&&abs(p.y-2830.)<46.){
   let a=bays(p,vec2f(714.,2803.5),vec2f(732.5,2799.),7.,5.27,.0,aa);
@@ -444,6 +481,32 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  // Resolve the Sierra's very distant domes separately from the apron of
  // conifers. At this range the original 32 m cover samples must not show
  // as square blotches in a postcard. The fissures stay in surface metres.
+ if(coast&&dist>440.&&p.x> -32000.){
+  // Hurricane Hill looks across a succession of forested valleys, then
+  // scree, lingering snow and the glaciated crest of the Olympic range.
+  let source=(u.eye.xz+u.art.xz)/u.weather.w;
+  let alpineWindow=1.-smoothstep(2310.,4470.,length(source-vec2f(31660.,-12555.)));
+  let absolute=p.y+u.region.z;
+  let strength=.918*alpineWindow*smoothstep(470.,2191.,dist)*smoothstep(112.,410.,absolute);
+  let faultAxis=vec2f(.68*p.x+.46*p.z,-.11*p.x+.27*p.z+.76*absolute);
+  let relief=cloudNoise(faultAxis*.0087+.52*blotch.r);
+  let ledges=cloudNoise(faultAxis*vec2f(.026,.097)+.532*relief);
+  let rough=cloudNoise(p.xz*.136+veins.r);
+  let weathering=.527*(relief-.491)+.333*(ledges-.489)+.121*(rough-.492);
+  let woods=mix(vec3f(.014,.032,.035),vec3f(.055,.117,.067),sat(.451+2.1*weathering+.14*normal.y));
+  let tundra=mix(vec3f(.093,.147,.036),vec3f(.34,.345,.124),sat(.424+.721*weathering+.39*gullies));
+  let line=smoothstep(1130.,1680.,absolute+354.*weathering-194.*normal.z);
+  let wall=smoothstep(.089,.42,1.-normal.y+.123*weathering+.149*i.uv.x);
+  let split=.42+.628*relief+.44*ledges+.21*(rough-.5);
+  let shale=mix(vec3f(.077,.073,.082),vec3f(.262,.209,.168),sat(.617+.719*weathering));
+  let crown=sat(.46*i.ink.r+.716*i.uv.y+.66*(1.-line)-.213*i.ink.g+.358*weathering);
+  let hills=mix(tundra,woods,crown)*(1.+.38*weathering);
+  let summit=mix(hills,shale*split,sat(wall+.61*line+.44*i.uv.x));
+  let aspect=204.*normal.z+240.*(1.-normal.y);
+  let ice=smoothstep(1760.,1943.,absolute-aspect+416.*weathering+179.*i.ink.a);
+  let snowfield=vec3f(.875,.913,.974)*(.982+.218*weathering);
+  color=mix(color,mix(summit,snowfield,ice),strength);
+ }
  if(!coast&&!desert&&dist>700.){
   let mountainFace=smoothstep(700.,2080.,dist);
   let grain=p.xz+vec2f(.37,-.91)*p.y;
@@ -499,7 +562,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  var kind=f32(u32(center.g)&7u);
  let artEdge=max(abs(p.x-9936.)-672.,abs(p.z-2088.)-608.);
  let east=select(.0,1.-smoothstep(0.,148.,artEdge),desert&&kind>5.49);
- let width=select(select(2.35,2.85,kind>4.49),3.64+.17*east,kind>5.49);
+ let width=select(select(select(2.35,1.2192,kind==2.),2.85,kind>4.49),3.64+.17*east,kind>5.49);
  // The empty texel outside a road stores a positive sentinel. A blend
  // with the negative edge must not become a second painted centreline.
  let raw=abs(32.*(a.r-128.)+(a.g-kind)*.125)/384.;
@@ -539,12 +602,12 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let deck=max(max(length(p.xz-vec2f(-1398.8,9801.05))-6.16,9799.1-p.z),p.x+1395.28);
  let terrace=1.-smoothstep(-.059,.039,deck);
  let concrete=select(.0,exists*max(terrace,1.-smoothstep(.933,1.042,a.a*.125+.027*(grit.g-.5))),wayside);
- let nearRoad=exists*smoothstep(2.72,3.,kind)*(1.-smoothstep(-.071-rimAA,.138+rimAA,-outside+(grit.r-.47)*.13));
+ let nearRoad=exists*smoothstep(1.72,2.,kind)*(1.-smoothstep(-.071-rimAA,.138+rimAA,-outside+(grit.r-.47)*.13));
  let stripe=(1.-smoothstep(.046-aa,.058+aa+.021*east,abs(gap-(.142-.028*east))))*min(1.,(.074+east*.097)/aa);
  let shoulder=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(.318,1.87,-outside+(fines.r-.49)*.87+(grit.r-.5)*.28));
  let gravel=mix(vec3f(.184,.114,.069),vec3f(.542,.347,.195),.52*variation+.48*grit.g);
  color=mix(color,gravel*(.678+.67*grit.g)*select(vec3f(.476,.621,.759),vec3f(1.),desert),shoulder*.75);
- let paved=kind>4.49||kind==3.;
+ let paved=kind>4.49||kind==3.||kind==2.;
  let transition=smoothstep(-.18-apronAA,.159+apronAA,pavedBed+(grit.g-.48)*.265);
  var asphalt=mix(gravel,vec3f(.084,.079,.083),mix(select(.0,1.,paved),transition,joint));
  asphalt*=max(.51,.578+.339*veins.g+.365*fines.g+.247*grit.a+.113*(grit.r-.51));
@@ -565,6 +628,11 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(asphalt,vec3f(.757,.743,.663),margin*age);
  }
  let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ if(coast&&kind==3.&&p.x>31074.&&p.x<32885.&&dist<235.){
+  let ink=ridgePaint(p.xz,groundPixel);
+  let fadeOut=1.-smoothstep(79.,233.,dist);
+  asphalt=mix(asphalt*(1.+.094*fadeOut),vec3f(.632,.603,.494),ink*age*fadeOut);
+ }
  if(desert&&kind==3.&&dist<275.&&p.x>680.&&p.x<3380.){
   let mark=pulloutPaint(p.xz,groundPixel);
   let clarity=1.-smoothstep(100.,274.,dist);
@@ -768,6 +836,21 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    let density=.44*(1.-exp(-depth*.00018))+.52*(1.-exp(-depth*.000018));
    let day=mix(field,farHaze,density);
    long=mix(long,day,still*(1.-u.site.w));
+  }
+ }
+ if(coastal&&depth>122.){
+  let source=(u.eye.xz+u.art.xz)/u.weather.w;
+  let clearWindow=1.-smoothstep(2300.,4518.,length(source-vec2f(31660.,-12555.)));
+  if(clearWindow>0.){
+   let mile=smoothstep(112.,1547.,depth);
+   let basin=mix(vec3f(.125,.228,.389),vec3f(.35,.525,.727),smoothstep(4516.,44652.,depth));
+   let veil=mix(basin,mix(air,horizonColor(-v),.68),smoothstep(44000.,76500.,depth));
+   let fog=.31*(1.-exp(-depth*.000213))+.57*(1.-exp(-depth*.000027))+.12*smoothstep(44321.,79000.,depth);
+   let surface=(p.y+u.art.y)/u.weather.w+u.region.z;
+   let waterline=smoothstep(12517.,21000.,depth)*(1.-smoothstep(1.,11.,surface+depth*depth/12742000.));
+   let channel=vec3f(.191,.373,.476)+vec3f(.118,.143,.161)*smoothstep(.977,1.,dot(reflect(v,vec3f(0.,1.,0.)),u.sun.xyz));
+   let solid=mix(lit,channel,waterline);
+   long=mix(long,mix(solid,veil,fog),mile*clearWindow*(1.-u.site.w));
   }
  }
  let marine=select(.0,.883,u.weather.z>=9.);

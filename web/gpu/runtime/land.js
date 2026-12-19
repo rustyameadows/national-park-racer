@@ -129,7 +129,7 @@ export function contact(patch,x,z){
         a[k+W+1]*(s+t-1)+a[k+W]*(1-s)+a[k+1]*(1-t);
  return patch.garden?Math.max(floor,boards(x,z)):floor;
 }
-export function roadType(kind){return kind===6||kind===5||kind===3?5:kind===4?6:kind===1?1:0}
+export function roadType(kind){return kind===6||kind===5||kind===3||kind===2?5:kind===4?6:kind===1?1:0}
 export function maskIndex(patch,x,z){
  const ix=Math.round((x-patch.x)*2)+maskSide/2,iz=Math.round((z-patch.z)*2)+maskSide/2;
  if(ix<0||ix>=maskSide||iz<0||iz>=maskSide)return -1;
@@ -145,4 +145,4 @@ export function surface(patch,x,z,margin=0){
  if(a[k+3]<8+margin)return 1;
  return a[k+2]>75?4:0;
 }
-export function roadWidth(kind){return kind===6?3.64:kind===5?2.85:2.35}
+export function roadWidth(kind){return kind===6?3.64:kind===5?2.85:kind===2?1.2192:2.35}

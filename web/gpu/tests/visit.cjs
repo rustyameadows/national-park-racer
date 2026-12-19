@@ -7,8 +7,8 @@ const {simulate}=require('../../inputs.cjs');
 const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='visit-'+park}=process.env;
 const path='qa/'+label;
 fs.mkdirSync(path,{recursive:true});
-const defaults={JOTR:'Skull Rock',OLYM:'Lake Crescent',YOSE:'Tenaya Lake'};
-const counts={JOTR:12,OLYM:9,YOSE:11};
+const defaults={JOTR:'Skull Rock',OLYM:'Hurricane Ridge',YOSE:'Tenaya Lake'};
+const counts={JOTR:12,OLYM:10,YOSE:12};
 const [kind='keyboard']=process.argv.slice(2);
 const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
 (async()=>{
