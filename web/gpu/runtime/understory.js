@@ -30,6 +30,47 @@ export function nursery(data){
  const ids=new Map(data.keys.map((t,i)=>[t,i]));
  return {ids,lite:data.lite,sites:data.sites.map(s=>({...s,centers:new Uint16Array(s.centers.buffer)}))};
 }
+// Local granite occlusion. Each boulder sees at most ten other blocks.
+// Work in the terrain worker as the district streams in. The draw can
+// then approximate the obscured sky at every vertex, in world metres,
+// without a temporal history that would swim while the kart is moving.
+const rockCell=(x,z)=>x+32768*z;
+function neighbours(actors,rocks){
+ const grid=new Map(),out=[];
+ for(const i of rocks){
+  const x=actors[i+1],y=actors[i+2],z=actors[i+3];
+  const w=actors[i+4],h=actors[i+5],d=actors[i+6],a=actors[i+7];
+  const ix=Math.floor(x/32),iz=Math.floor(z/32);
+  const key=rockCell(ix,iz),cell=grid.get(key)||[];
+  cell.push({x,y:y+h*.12,z,r:Math.max(w,h,d)*.52,i,ix,iz,w,h,d,c:Math.cos(a),s:Math.sin(a)});
+  if(!grid.has(key))grid.set(key,cell);
+ }
+ for(const cell of grid.values())for(const a of cell){
+  const nearby=[];
+  const delta=a.r>9?3:2;
+  for(let j=a.iz-delta;j<=a.iz+delta;j++)for(let i=a.ix-delta;i<=a.ix+delta;i++){
+   const group=grid.get(rockCell(i,j));
+   if(group)for(const b of group){
+    if(a===b)continue;
+    const d=sq(a.x-b.x)+sq(a.y-b.y)+sq(a.z-b.z);
+    if(d>sq(a.r+b.r*2.2+2.7))continue;
+    const score=d/sq(.86*a.r+b.r);
+    nearby.push({b,score});
+   }
+  }
+  if(!nearby.length)continue;
+  nearby.sort((a,b)=>a.score-b.score);
+  const total=Math.min(nearby.length,10);
+  const start=out.length/8;
+  if(start+total>32768)break;
+  for(let n=0;n<total;n++){
+   const {x,y,z,w,h,d,c,s}=nearby[n].b;
+   out.push(x,y,z,c,2.22/w,2.16/h,2.22/d,s);
+  }
+  actors[a.i+9]=start*16+total;
+ }
+ return new Float32Array(out);
+}
 export function plant(field,patch){
  const {x:cx,z:cz,mask:way}=patch;
  const {ids,sites,lite}=field.kit;
@@ -38,7 +79,7 @@ export function plant(field,patch){
  const active=sites.filter(s=>Math.abs(s.x-cx)<1060&&Math.abs(s.z-cz)<1060);
  const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
  const shadows=new Uint8Array(512*512*4);
- const actors=[],colliders=[];
+ const actors=[],colliders=[],rocks=[];
  const displays=placements[code].filter(e=>{
   const dist=e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
   return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
@@ -138,6 +179,10 @@ export function plant(field,patch){
    }
    return;
   }
+  if(name.startsWith('rock')){
+   ao=0;
+   if(Math.max(w,d)>.71&&Math.max(Math.abs(x-cx),Math.abs(z-cz))<358)rocks.push(actors.length);
+  }
   actors.push(id,x,y,z,w,height,d,angle,tone,ao);
   if(r>0&&Math.abs(cx-x)<152&&Math.abs(cz-z)<152){
    colliders.push(x,z,r,y+rise,rise>=5?0:1);
@@ -154,7 +199,7 @@ export function plant(field,patch){
   }
  }
  function shrub(x,z,type,scale,n,m){
-  const high=type==='joshua'||type==='juniper';
+  const high=type==='joshua'||type==='juniper'||type==='smoke'||type==='verde';
   if(type==='joshua')type=choose(joshua,seed(x|0,z|0,775));
   put(type,x,base(x,z)-.07*scale,z,scale,scale*(.86+.25*m),scale,6.283*n,.832+.273*m,high?.132*scale:0,high?6:0,.5);
   stain(x,z,(high?2.48:1.19)*scale,high?.52:.38,0);
@@ -194,6 +239,11 @@ export function plant(field,patch){
     const cactus=place&&s<place[5];
     const tree=c!==50&&!cactus&&h>870&&h<1670&&size>.51&&t<.4*(place?place[3]:1);
     if(tree&&!clear(x,z,1.41,1.3))continue;
+    const wash=place&&place[0]===32717;
+    if(wash&&size>.39&&side<.37&&t<.37&&clear(x,z,1.6,1.54)){
+     shrub(x,z,r<.39?'verde':'smoke',.57+size*.72,s,t);
+     continue;
+    }
     const name=tree?'joshua':cactus?(t<.5?'cholla':'cholla1'):size>.81&&t<.26?'juniper':choose(desertBrush,r);
     shrub(x,z,name,(.65+size*.89)*(tree?.81:1),s,t);
    }else conifer(x,z,r,s,size,t,true);
@@ -219,6 +269,7 @@ export function plant(field,patch){
    const freq=place?place[3]:1;
    const stand=h>865&&h<1760&&side<.61&&a<(.016+.105*layer)*freq;
    if(stand&&clear(x,z,1.42,1.44))shrub(x,z,'joshua',.72+b*.76,n,t);
+   else if(h<830&&n<.038&&b<.68)shrub(x,z,t>.5?'ocotillo0':'ocotillo1',.63+a*.5,n,t);
    else if(b<.11+.68*layer)shrub(x,z,h>1400&&t<.29?'juniper':choose(desertBrush,t),.63+a*.76,n,b);
   });
  }else{
@@ -241,10 +292,11 @@ export function plant(field,patch){
   if(c===50||b>factor*((arid?.026:.008)+.333*steeper+.35*rockCover*(.22+steeper)))return;
   const size=(.52+3.6*sq(a))*(.83+1.47*steeper+rockCover*.61);
   if(!clear(x,z,size*.8+1.48,size*.81+1.44))return;
-  granite(x,z,size,size*(.46+.751*t),size*(.65+.33*b),n*6.283,.78+.27*a,Math.floor(n*12));
+  const lower=arid&&(h<892||x>22000&&z>12500&&h<1125);
+  granite(x,z,size,size*(lower?.221+.327*t:.46+.751*t),size*(.65+.33*b),n*6.283,lower?.253+.204*a:.78+.27*a,Math.floor(n*12),lower?-.053*size:0);
   const w=size*(.25+.5*b);
   const ex=x+size*Math.cos(n*6.28)*.582,ez=z+size*Math.sin(n*6.28)*.582;
-  if(clear(ex,ez,w*.74+.87,w*.75+1.2))granite(ex,ez,w,w*.73,w*.659,t*6.283,.79+.283*b,Math.floor(t*12));
+  if(clear(ex,ez,w*.74+.87,w*.75+1.2))granite(ex,ez,w,w*(lower?.51:.73),w*.659,t*6.283,lower?.372+.26*b:.79+.283*b,Math.floor(t*12));
  });
  points(null,cx,cz,179,3.33,770,(x,z,a,b,t,n)=>{
   if(!lookup(x,z)||!clear(x,z,.37,1.04))return;
@@ -359,5 +411,6 @@ export function plant(field,patch){
    stain(x,z,(w+d)*.721,.43,2);stain(x+ht*.632,z-ht*.124,(w+d)*.71,.566,1);
   }
  }
- return {actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
+ const blockers=neighbours(actors,rocks);
+ return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
 }

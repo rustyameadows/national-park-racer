@@ -74,6 +74,15 @@ function patch(f,x,z){
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
+ const {actors,blockers}=p.vegetation;
+ const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock25')??f.kit.ids.get('rock11');
+ assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
+ for(let i=0;i<actors.length;i+=10){
+  const tag=actors[i+9];
+  if(tag<1||actors[i]<start||actors[i]>end)continue;
+  assert(Number.isInteger(tag));
+  assert((tag&15)<=10&&((tag>>4)+(tag&15))*8<=blockers.length,'bad granite neighbour index');
+ }
  assert.equal(p.vegetation.colliders.length%5,0);
  assert.equal(p.blocks.length,304);
  return p;
@@ -146,6 +155,12 @@ for(const code of ['JOTR','OLYM','YOSE']){
   for(let i=-27;i<27;i+=2)for(let j=-27;j<27;j+=2){
    const a=cx+dx/2+i,b=cz+dz/2+j;
    maxDelta=Math.max(maxDelta,Math.abs(contact(p,a,b)-contact(next,a,b)));
+  }
+  if(name==='Indian Cove')assert(p.vegetation.blockers.length>=1200,'missing outcrop occlusion');
+  if(name==='Cottonwood Springs'){
+   const names=new Set();
+   for(let i=0;i<p.vegetation.actors.length;i+=10)names.add(p.vegetation.actors[i]);
+   for(const kind of ['smoke','verde','ocotillo0'])assert(names.has(f.kit.ids.get(kind)),kind);
   }
   if(name==='Kalaloch'){
    assert(Math.abs(f.pacific(z)+32716)<9);

@@ -13,7 +13,9 @@ from scene_data import Scene
 sys.path.insert(0,str(HERE/'skull'/'src'))
 from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
-import canopy,forest,yucca,wilds
+from form import normals, surface_details
+from quartz import geology
+import canopy,forest,yucca,wilds,arroyo
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 def cactus(seed,lod):
@@ -160,6 +162,59 @@ def flotsam(shape,lod):
             m.tube(path,[.003,.011,.013,.018,.011,.002],ivory*u(.45,1.32),.143,4)
     return m.output()
 
+# Large forms unique to the jointed beds at Indian Cove. The signed incision
+# is a manifold cut through a tilted plane. A few hard dikes stand proud.
+# Shape, yaw, pitch, roll, iron content, plane, offset, half-width, relief.
+JOINTS=[
+    ('dike', -15,  9, 6,.33,(.94,.17,.12), .109,.011,-.038),
+    ('wedge', 28, -4,-2,.64,(.11,1.,.28), .238,.019,-.026),
+    ('corner',-8, -5,-3,.48,(.35,-.14,.91),-.145,.017,-.027),
+    ('blade', 15,  6, 1,.44,(.98,-.24,.06),-.182,.009,-.018),
+    ('sill', -13,  3, 6,.72,(.04,.98,-.23),.201,.021,-.033),
+    ('foot',  30,-11,-5,.82,(-.27,.95,.07),.053,.016,.012),
+    ('quoin', 24,  5, 6,.48,(.25,.06,.93), .093,.012,-.022),
+    ('stack',-27,  2,-4,.51,(-.18,.98,.23),.356,.014,-.021),
+    ('bank',  -3, 12,-7,.38,(.93,.24,-.19),.139,.012,-.021),
+    ('table',-32,  8, 8,.69,(-.15,.98,.14),.212,.014,.006),
+    ('bread',  6, -6,-5,.63,(.22,.09,1.), .046,.015,-.023),
+    ('corner',11, -5, 3,.49,(.97,-.12,.23),-.087,.013,-.026),
+    ('wedge', 61, -4, 6,.68,(.03,.96,-.12),.343,.016,-.016),
+    ('foot',  72,  4, 1,.39,(-.14,.12,1.), .071,.011,-.018)]
+def jointed(i,n):
+    shape,yaw,tilt,roll,tone,plane,offset,width,cut=JOINTS[i]
+    rock=Stone(shape,0,0,.634,.94,.89,1.,yaw,tilt,roll,tone,2857+i*581)
+    direction=np.asarray(plane,dtype='f')
+    direction/=np.linalg.norm(direction)
+    p,f,normal,ink,uv=rock.faces(n)
+    # Knock the same planes off all three densities. These are long breaks in
+    # the bed, visible in profile along the road. Don't round off their edges.
+    p[:,1]-=.13
+    for j in range(4):
+        a=1.775*j+2.401*i
+        axis=np.array([cos(a),.35+sin(i*3.03+j*1.29)*.88,sin(a)])
+        axis/=np.linalg.norm(axis)
+        depth=(.327,.389,.462,.41)[(j+i)%4]
+        excess=np.maximum(0,p@axis-depth)
+        p-=np.outer(excess*.923,axis)
+    p[:,1]+=.13+.136*sin(i*8.84)*p[:,0]+.131*cos(i*.97)*p[:,2]
+    # Larger chips survive as geometry. At distance the mineral shader
+    # carries the fine surface in place of the small chips.
+    if n>4:
+        p=surface_details(p,f,.347,9231+112*i)
+    normal=normals(p,f)
+    if n>4 and i in (0,1,2,5,6,8,10,12):
+        p,f,normal,ink,uv=geology((p,f,normal,ink,uv),direction,direction*offset,width*.73,cut*.74)
+    if cut<0:
+        ink[:,1]=np.maximum(ink[:,1],np.minimum(uv[:,1]*1.29,1.))
+        uv[:,1]=0
+    # Correct for the angled shoulders and maintain the same tyre support.
+    extent=np.ptp(p,axis=0)
+    dims=np.array([1.,1.,1.])/extent
+    p=(p-p.min(0))*dims-np.array([.5,.366,.5])
+    normal=normal/dims
+    normal/=np.maximum(1.e-6,np.linalg.norm(normal,axis=1,keepdims=True))
+    return p,f,normal,ink,uv
+
 class Library:
     def __init__(self):
         self.mesh={};self.v=[];self.f=[];self.index=0;self.offset=0
@@ -198,6 +253,10 @@ class Library:
                 self.add('joshua'+str(i),35,[yucca.tree(i,j) for j in range(3)])
             for species in ('sage','broom','juniper','claw','yucca','pear','straw','bloom','phacelia'):
                 self.add(species,35,[canopy.plant(species,j) for j in range(3)])
+            for i,name in enumerate(('verde','smoke')):
+                self.add(name,35,[arroyo.wash_tree(i,j)for j in range(3)])
+            for i in range(2):
+                self.add('ocotillo'+str(i),35,[arroyo.ocotillo(i,j) for j in range(3)])
             self.add('cholla',41,[cactus(37,j) for j in range(3)])
             self.add('cholla1',41,[cactus(27,j) for j in range(3)])
         else:self.shade(key)
@@ -205,6 +264,9 @@ class Library:
             s=Stone(name,0,0,.63,1.08,.92,1.,i*27,i%5*3-6,(i%4-2)*6,.53+.126*(i%3),3441+i*73)
             self.add('rock'+str(i),34,[s.faces(n) for n in (13,6,2)])
             self.add('pebble'+str(i),40,[s.faces(n) for n in (2,1)])
+        if desert:
+            for i in range(len(JOINTS)):
+                self.add('rock'+str(i+12),34,[jointed(i,n) for n in (21,10,4)])
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         files={'vb':store(np.vstack(self.v)),'ib':store(np.hstack(self.f))}

@@ -186,7 +186,36 @@ fn world(v:Vertex)->Out {
  if(k>=12u&&dot(abs(a.a),vec4f(1))==0.){o.position=vec4f(0.,0.,-1.,1.);}
  return o;
 }
-@vertex fn draw(v:Vertex)->Out{return world(v);}
+// Integral of the projected disks of neighbouring blocks on the visible
+// hemisphere. Use a rounded box in each block's own frame to keep shade
+// in the contact seam where two broad faces meet.
+fn graniteSky(p:vec3f,n:vec3f,key:u32)->f32{
+ var loss=.0;
+ let total=key&15u;
+ for(var j=0u;j<total;j++){
+  let b=morph[(key>>4u)+j];
+  let r=b.pos.xyz-p;
+  let c=b.pos.w;let s=b.normal.w;
+  let t=vec3f(c*r.x+s*r.z,r.y,c*r.z-s*r.x)*b.normal.xyz;
+  let d2=t*t;
+  let e2=sqrt(dot(d2,d2));
+  let range=mix(e2,dot(t,t),.38);
+  let facing=dot(r,n)*inverseSqrt(max(.00001,dot(r,r)));
+  let area=1./max(1.,range);
+  let seam=1.-smoothstep(.74,1.6,range);
+  loss+=area*max(.0,.22+.78*facing)*.884+seam*(.28+.37*max(.0,facing));
+ }
+ return max(.117,exp(-loss*1.12));
+}
+@vertex fn draw(v:Vertex)->Out{
+ var o=world(v);
+ if(o.kind==34u&&o.extra.a>=1.){
+  let q=(o.world+u.art.xyz)/u.weather.w;
+  let distanceToTile=max(abs(q.x-u.region.x),abs(q.z-u.region.y));
+  o.open.x=mix(graniteSky(q,o.n,u32(o.extra.a)),1.,smoothstep(168.,260.,distanceToTile));
+ }
+ return o;
+}
 struct Cutout {
  @builtin(position) position:vec4f, @location(0) uv:vec2f,@location(1) @interpolate(flat) k:u32,@location(2) a:f32, @location(3) xz:vec2f
 }

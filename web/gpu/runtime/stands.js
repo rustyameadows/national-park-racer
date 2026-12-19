@@ -46,6 +46,8 @@ function thresholds(k){
  if(k.startsWith('petals'))return [14,27,58];
  if(k.startsWith('litter'))return [10,20,32];
  if(k.startsWith('fern'))return [32,0,0];
+ if(k==='smoke'||k==='verde')return [28,81,241];
+ if(k.startsWith('ocotillo'))return [9,42,137];
  if(k==='juniper')return [27,52,160];
  if(k.startsWith('cholla'))return [11,33,92];
  if(k==='pear')return [8,21,46];
@@ -81,6 +83,7 @@ export class Stands{
     this[name]=await textures(d)(name,b);
    }
    this.models=d.createBuffer({label:'Park plant instances',size:MAX*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+   this.blockers=d.createBuffer({label:'Granite neighbours',size:32768*32,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
    this.shade=d.createTexture({label:'Terrain occlusion',size:[512,512],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
    this.names=keys;
    this.lists=keys.map(key=>{
@@ -98,7 +101,7 @@ export class Stands{
    r.worker.postMessage({action:'nursery',data:{keys,sites,lite:r.lite,banks}},buffers);
    this.ready=true;ok=true;
   }finally{
-   if(!ok)for(const k of ['vb','ib','crown','sky','models','shade'])this[k]?.destroy();
+   if(!ok)for(const k of ['vb','ib','crown','sky','models','shade','blockers'])this[k]?.destroy();
   }
  }
  prep(patch){
@@ -107,6 +110,8 @@ export class Stands{
  swap(patch){
   this.current=patch.vegetation;
   if(!this.current)return;
+  const {blockers}=this.current;
+  if(blockers.length)this.d.queue.writeBuffer(this.blockers,0,blockers);
   this.d.queue.writeTexture({texture:this.shade},this.current.shadows,{bytesPerRow:2048},[512,512]);
   this.prevX=Infinity;
   this.scratch=new Array(this.current.actors.length/10);
@@ -171,7 +176,7 @@ export class Stands{
     ink[5]=this.sky;
    }
    ink[10]=this.shade;
-   view.floraBase=view.binder(this.models,view.empty,ink);
+   view.floraBase=view.binder(this.models,this.blockers,ink);
    view.regionBase=view.binder(view.parkMap,view.empty,ink);
   }
   if(!mode)pass.setPipeline(view.canopyPipe);

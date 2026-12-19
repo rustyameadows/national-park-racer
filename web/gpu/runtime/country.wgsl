@@ -202,6 +202,23 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  color*=max(.284,1.+1.07*(rock.g-.49)+1.07*(fines.r-.5)+.413*(grit.a-.435));
  color*=1.+smoothstep(63.,312.,dist)*(.68*(lean.g-.462)+.37*(walls.r-.48)-.15*(1.-fault));
 
+ // In the Colorado Desert the slopes are darker than the sand in the
+ // intervening washes. Break up the band with the underlying relief, and
+ // keep the same bands on the far slope when a clipmap page changes.
+ let lowerDesert=select(.0,smoothstep(12000.,22900.,p.x)*(1.-smoothstep(900.,1170.,p.y+u.region.z)),desert);
+ var bed=.0;
+ if(desert){
+  let slant=length(normal.xz);
+  let hematite=smoothstep(.114,.471,slant+.23*(walls.g-.48)+.27*(lean.g-.46)+.16*(blotch.r-.488));
+  bed=hematite*lowerDesert;
+  let fans=sat(.46+1.42*(lean.g-.453)+1.39*(blotch.g-.53)+1.71*(veins.g-.49));
+  let patina=mix(vec3f(.057,.034,.027),vec3f(.287,.173,.107),fans);
+  let facets=max(.43,.74+1.76*(rock.g-.453)+1.17*(walls.r-.5)+1.34*(lean.r-.49));
+  let cracks=1.-smoothstep(.013,.11,abs(.622*lean.g+.378*blotch.r-.48+.162*(rock.r-.47)));
+  color=mix(color,patina*facets*(1.24-.474*cracks),.939*bed);
+  let brush=smoothstep(.57,.716,blotch.g+.76*(rock.r-.45)+.51*(veins.r-.42));
+  color*=1.-brush*lowerDesert*.39*smoothstep(64.,249.,dist);
+ }
  // Distance is stored across RG in 1/384 m ticks. Recover the integer
  // road type from the nearest texel to avoid interpolation between types.
  // B is the near-water collision mask. A is the nearest trail distance.
@@ -270,9 +287,10 @@ fn breakers(p:vec3f,v:vec3f,sea:f32,pond:vec3f,vis:f32,sky:f32)->vec3f{
  color*=1.-.265*prints.r-.21*prints.b+.083*prints.g;
  let bump=relief(p,normal,.048*rock.g+.012*fines.r+.0016*grit.g,.31);
  let chisel=inclined(bump,1.08*mineralSlope(p*.158,normal)+.69*mineralSlope(p*.474,normal));
- let crag=inclined(chisel,1.773*mineralSlope(p*.014,normal));
+ let crag=inclined(chisel,(1.773+3.6*bed)*mineralSlope(p*.014,normal));
  let street=relief(p,normal,.017*chip.r+.005*chip.b+.0026*fines.b,.42);
- let n=normalize(mix(mix(chisel,crag,sat(.24+farCover*.81+cliff*.34)),street,road));
+ let fractured=relief(p,crag,bed*(1.26*lean.g+2.85*walls.r+.614*veins.g),.73);
+ let n=normalize(mix(mix(chisel,fractured,sat(.24+farCover*.81+cliff*.34+bed)),street,road));
  let shade=textureSampleLevel(footway,linearSampler,uv+vec2f(.000489),0.)*exists;
  let castDistance=1.-smoothstep(.59,1.,max(abs(solar(i.world,u.fine).x),abs(solar(i.world,u.fine).y)));
  let sun=seeSun(i.world,normal)*(1.-.61*shade.g*(1.-castDistance));
@@ -350,7 +368,17 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let mineralN=1.12*mineralSlope(q*.153,normal)+1.48*mineralSlope(q*.719,normal);
   let micro=relief(p,normal,.053*small.g+.013*quartz.a,.53);
   n=normalize(mix(n,inclined(micro,mineralN),.53+.441*close));
-  ao=.594+.40*smoothstep(.032,.491,i.uv.x);
+  ao=(.56+.44*smoothstep(.062,.55,i.uv.x))*i.open.x;
+  if(desert){
+   let run=triplanar(mineral,q*vec3f(.148,.051,.136)+veins.g*.054,n);
+   let stainLine=smoothstep(.369,.629,run.g+.24*(small.g-.5)+.26*(veins.g-.46));
+   let oxide=i.ink.b*.39+.65*stainLine-.21*n.y;
+   let worn=vec3f(.387,.282,.222)+.55*vec3f(.845,.736,.666)*(.44+small.g);
+   albedo*=mix(worn+vec3f(.279,.314,.346),vec3f(.68,.552,.5),sat(oxide));
+   albedo*=max(.3,1.+.77*(small.r-.51)+.58*(veins.g-.502)+.62*(quartz.g-.5));
+   albedo=mix(albedo,vec3f(.782,.675,.553)*(.51+.86*small.g),i.uv.y*.647);
+   n=relief(p,n,.154*run.g+.093*g.r+.043*veins.g,.46+.32*close);
+  }
  }else{
   let noise=textureSample(mineral,repeatSampler,(i.local.xz+i.local.y*vec2f(.133,.11))*.527);
   var dye=i.ink.rgb*i.extra.rgb;
@@ -425,6 +453,7 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let warm=mix(vec3f(1.16,.854,.45),vec3f(.44,.66,1.),u.track.y);
  var l=irradiance(p,n,albedo,vis,light,ao);
  l+=leaf*albedo*warm*(.182+.479*facing+.249*rim)*vis;
+ if(isStone){l*=mix(vec3f(.269,.336,.437),vec3f(1.),pow(ao,.79));}
  if(k==41u){l+=vec3f(.49,.302,.093)*rim*(.23+.8*facing)*vis;}
  if(isStone||wood>.2){l+=spec(n,v,u.sun.xyz,.59-.27*wet,vec3f(.027))*vis*(.38+.53*wet);}
  return vec4f(openAir(p,v,l),alpha);
