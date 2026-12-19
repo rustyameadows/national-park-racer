@@ -107,8 +107,9 @@ async function runPark(options,draw) {
  // falls back, mount only the GL archives. Never mix two terrain tables.
  const prepare=async gpu=>{
   const keys=files(gpu).slice(2);
-  const grid=!options.studio&&(!gpu||options.explore)?keys.pop():null;
-  const [archives,batch]=await Promise.all([Promise.all(keys.map(k=>fetchPack(k))),grid&&fetchPack(grid)]);
+  const grid=options.studio?null:options.explore?options.code+(gpu?'floor':'walk'):gpu?null:options.code+'road';
+  const archivesToLoad=keys.filter(k=>k!==grid);
+  const [archives,batch]=await Promise.all([Promise.all(archivesToLoad.map(k=>fetchPack(k))),grid&&fetchPack(grid)]);
   return {archives,batch};
  };
  const start=async()=>{
