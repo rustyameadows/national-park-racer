@@ -57,7 +57,7 @@ export async function createView(d,canvas,options,assets,side){
   const repeat=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:fast?1:quality?8:4,addressModeU:'repeat',addressModeV:'repeat'});
   const clamp=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear'});
   const pcf=d.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
-  this.mirrors=!studio&&!fast&&!explore;
+  this.mirrors=!studio&&!fast;
   const rw=this.mirrors?Math.ceil(width*(quality?.67:.45)):2,rh=this.mirrors?Math.ceil(height*(quality?.67:.45)):2;
   this.canopy=target(d,rw,rh,format,1,'Road reflection');
   this.reflectDepth=target(d,rw,rh,'depth24plus',1,'Reflect depth');
@@ -74,7 +74,7 @@ export async function createView(d,canvas,options,assets,side){
   const empty=d.createBuffer({size:32,usage:GPUBufferUsage.STORAGE});
   this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8)],0,commonLayout);
   this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
-  if(region){const paints=inks.slice();paints[9]=region.texture;this.regionBase=this.binder(map.models,empty,paints)}
+  if(region){const paints=inks.slice();paints[9]=region.texture;this.plantInks=paints;this.parkMap=map.models;this.regionBase=this.binder(map.models,empty,paints)}
   this.scenes=Array.from({length:4},()=>[]);
   for(const dr of world.draws)this.scenes[planIndex(dr[0])].push(dr);
   this.frames=Array(146);
@@ -92,7 +92,7 @@ export async function createView(d,canvas,options,assets,side){
   const mono=d.createPipelineLayout({bindGroupLayouts:[commonLayout]});
   const render=(part,vert='draw',shadow=false,sculpted=false)=>{
    let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[sculpted?hand:vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
-   if(part==='rockGrove'&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
+   if((part==='rockGrove'||part==='foliage')&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
    if(part==='crystal'||part==='marker'||part==='spray'||part==='campGlass'){
     state.depthStencil.depthWriteEnabled=false;
     state.fragment.targets[0].blend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}};
@@ -117,14 +117,15 @@ export async function createView(d,canvas,options,assets,side){
   await this.wakes.init(d,base,mono);
   this.comb=scene.at(-1);[this.beacons,this.spray]=await Promise.all([render("marker"),render("spray")]);
   this.pipes={near,far,sky,scene:scene.slice(0,6)};
-  if(region)this.surveyPipe=await render("country");
+  if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render("country"),render("foliage"),
+    d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
+  ]);
   if(region?.hasRock){
-   const [near,far,floor,flora,timber,windows,sky]=await Promise.all([
+   const [near,far,floor,flora,timber,windows]=await Promise.all([
     render('shadow','shadowNear',true,true),render('shadow','shadowFar',true,true),
     ...['rockGround','rockGrove','rockBuilt','campGlass'].map(s=>render(s,'draw',false,true)),
-    d.createRenderPipelineAsync({label:'Mojave sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
    ]);
-   this.formationPipes={near,far,floor,flora,timber,windows,sky};
+   this.formationPipes={near,far,floor,flora,timber,windows};
   }
  }
  async postprocess(d,base,post,fmt,clamp) {
@@ -177,7 +178,7 @@ export async function createView(d,canvas,options,assets,side){
   const wet=state===2?1:state===3?.73:0;
   const snow=+(state===6);
   this.weather=state;
-  this.reflectRoad=!!(this.mirrors&&wet>0);
+  this.reflectRoad=!!(this.mirrors&&wet>0&&!explore);
   fr[12]=wet;
   vals.set([...right,f/aspect,...up,f,...back,near,...at,fr[3],fr[2],climate,fr[5],fr[6],...this.sun,fr[11],...scene.map.slice(0,4),scene.map[4],width,height,+studio]);
   vals.set([...this.sx,world.instances,...this.sy,+!studio,...this.sun,0],32);
@@ -190,8 +191,31 @@ export async function createView(d,canvas,options,assets,side){
   vals.set([...center,radius,...this.staticFocus,scene.map[2]*(this.site?.647:.705),1/this.size0,1/this.size1,fast?0:quality?2:1,Math.max(fr[15],1),fr[4],fr[7],t,+studio,0,0,0,0],44);
   vals.set(fr.subarray(28,220),64);
   vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
-  if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,+region.active,...this.shift,+!!this.site],284);
+  if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,region.active?msaa:0,...this.shift,+!!this.site],284);
   if(this.site)vals[63]=msaa;
+  // In the wide park the second cascade travels with the terrain page.
+  // It is still cached across frames. No change to the authored sun maps.
+  this.reflectLake=false;
+  this.boundary=!!(region?.active&&!this.site&&region.margin(region.at.x,region.at.z)<-50);
+  const epoch=this.boundary?region.changes:-1;
+  if(epoch!==this.shadowPage){this.sunCache=false;this.shadowPage=epoch}
+  if(this.boundary){
+   const {x,z}=region.patch,s=world.scale;
+   vals.set([x*s,region.elevation(x,z)*s,z*s,182*s],48);
+   this.farBox=[Array.from(vals.subarray(48,51)),vals[51]];
+   if(park==='OLYM'){
+    const h=region.elevation(x,z)+region.datum;
+    vals[17]=Math.max(.21,.505-Math.max(h-678,0)*.00033);
+   }
+   if(park==='YOSE')vals[17]=.143;
+   this.reflectLake=this.mirrors&&Number.isFinite(region.patch.level)&&at[1]>region.patch.level+.025;
+   if(this.reflectLake){
+    const y=region.patch.level;
+    vals.set([0,1,0,y],60);
+    const mirror=(a,alt=0)=>[a[0],alt*2-a[1],a[2]];
+    this.waterView=planes([mirror(right),mirror(up),mirror(back),mirror(at,y),fov+5],aspect);
+   }
+  }
   if(this.reflectRoad){
    const rider=origin(fr,32+16*packet.main[side]);
    let slope=[0,.001,0];
@@ -282,7 +306,7 @@ export async function createView(d,canvas,options,assets,side){
    }
    pass.drawIndexed(a[1],a[5],a[2],a[3],a[4]);calls++;triangles+=a[1]*a[5]/3;
   };
-  const outside=region?.active&&!far;
+  const outside=region?.active&&(!far||this.boundary);
   if(outside){
    const emitted=region.draw(this,pass,mode);
    calls+=emitted[0];triangles+=emitted[1];this.stamp.rings=emitted[0];
@@ -355,8 +379,8 @@ export async function createView(d,canvas,options,assets,side){
    const p=cmd.beginRenderPass({label:'static',colorAttachments:[],depthStencilAttachment:{view:this.fs.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
    p.setPipeline(this.pipes.far);this.stamp.sun=this.list(p,2);p.end();this.sunCache=true;
   }
-  if(this.reflectRoad){
-   const refl=cmd.beginRenderPass({label:'canopy reflection',colorAttachments:[{view:this.canopy.createView(),clearValue:[.91,1.22,1.58,1],loadOp:'clear',storeOp:'store'}],depthStencilAttachment:{view:this.reflectDepth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'discard'}});
+  if(this.reflectRoad||this.reflectLake){
+   const refl=cmd.beginRenderPass({label:'canopy reflection',colorAttachments:[{view:this.canopy.createView(),clearValue:[.91,1.22,1.58,this.reflectLake?0:1],loadOp:'clear',storeOp:'store'}],depthStencilAttachment:{view:this.reflectDepth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'discard'}});
    refl.setPipeline(this.reflected);this.stamp.reflections=this.list(refl,3);refl.end()
   }
   {
@@ -367,7 +391,9 @@ export async function createView(d,canvas,options,assets,side){
    const p=cmd.beginRenderPass({label:'land',colorAttachments:[{view:(this.ms||this.hdr).createView(),resolveTarget:this.ms?this.hdr.createView():undefined,loadOp:'clear',storeOp:this.ms?'discard':'store'}],depthStencilAttachment:{view:this.depth.createView(),depthClearValue:0,depthLoadOp:'clear',depthStoreOp:'store'}});
    p.setBindGroup(0,this.base);p.setBindGroup(1,this.halo);
    if(this.site)p.setBindGroup(0,this.rockBase);
-   p.setPipeline(this.site?this.formationPipes.sky:this.pipes.sky);p.draw(3);
+   const openSky=region?.active&&!this.site&&region.stands.sky&&this.floraBase;
+   if(openSky)p.setBindGroup(0,this.floraBase);
+   p.setPipeline(this.site||openSky?this.parkSky:this.pipes.sky);p.draw(3);
    this.stamp.view=this.list(p,0);
    p.end()
   }

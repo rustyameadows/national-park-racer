@@ -39,6 +39,20 @@ fn world(v:Vertex)->Out {
   m.kind=k;m.uv=v.uv;m.open=vec2f(1.);return m;
  }
  let a=poses[key];
+ if(k>=34u){
+  var o:Out;
+  if((k==35u||k==37u||k==36u)&&v.ink.a>.223){
+   let phase=dot(vec2f(a.a.w,a.c.w),vec2f(.31,-.105))+u.track.x*1.93;
+   let amount=(sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024;
+   p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
+  }
+  let t=vec4f(p,1.);
+  o.world=vec3f(dot(a.a,t),dot(a.b,t),dot(a.c,t))*u.weather.w-u.art.xyz;
+  let x=a.a.xyz;let y=a.b.xyz;let z=a.c.xyz;
+  o.n=safeUnit(vec3f(dot(cross(y,z),n),dot(cross(z,x),n),dot(cross(x,y),n)));
+  o.position=toScreen(o.world);o.ink=v.ink;o.extra=a.ink;o.local=p;o.init=n;o.uv=v.uv;o.kind=k;o.open=vec2f(1.);
+  return o;
+ }
  if(k>=16u&&v.uv.y>0.){
   let packed=u32(v.uv.y);
   let slot=packed/16u;let count=packed%16u;
@@ -138,11 +152,18 @@ fn sunVertex(v:Vertex,box:vec4f)->Cutout{
  let x=world(v);var o:Cutout;
  o.uv=x.uv;o.a=x.ink.a;o.k=x.kind;o.position=vec4f(solar(x.world,box),1.);
  if(x.position.z<0.){o.position=vec4f(0,0,-1,1);}
+ if(x.kind==33u){
+  let local=(x.local.xz/u.weather.w-u.trail.xy)/u.trail.z;
+  let core=(x.world.xz/u.weather.w+vec2f(1056.,320.))/vec2f(1344.,1216.);
+  if((all(local>vec2f(0.))&&all(local<vec2f(1.)))||(u.art.w>.5&&all(core>vec2f(0.))&&all(core<vec2f(1.)))){
+   o.position=vec4f(0,0,-1,1);
+  }
+ }
  return o;
 }
 @vertex fn shadowNear(v:Vertex)->Cutout{return sunVertex(v,u.fine);}
 @vertex fn shadowFar(v:Vertex)->Cutout{return sunVertex(v,u.coarse);}
-fn isLeaf(k:u32,a:f32)->bool{return (u.art.w>.5&&k==4u&&a>.89)||(k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
+fn isLeaf(k:u32,a:f32)->bool{return ((k==35u||(u.art.w>.5&&k==4u))&&a>.89)||(k==36u&&a>.8)||(k==8u&&a>.8)||(k==10u&&a>.88&&a<.96);}
 @fragment fn shadow(x:Cutout){
  if(isLeaf(x.k,x.a)&&textureSample(needles,linearSampler,x.uv).a<.32){discard;}
 }
@@ -163,6 +184,22 @@ fn isLeaf(k:u32,a:f32)->bool{return (u.art.w>.5&&k==4u&&a>.89)||(k==8u&&a>.8)||(
  if(isLeaf(i.kind,i.ink.a)&&textureSample(needles,linearSampler,i.uv).a<.21){discard;}
  let ink=pow(max(i.ink.rgb,vec3f(.002)),vec3f(2.21));
  var base=ink*vec3f(.326,.378,.406)*(.94+.34*i.n.y);
+ if(i.kind>=33u){
+  if(i.kind==33u){
+   if(i.ink.b>.41){discard;}
+   let lush=vec3f(.047,.103,.053);
+   let stone=vec3f(.43,.396,.361);
+   let cold=smoothstep(u.rock.w,u.rock.w+360.,p.y/u.weather.w);
+   let granite=mix(stone,lush,i.ink.r*sat(i.n.y+.41));
+   base=mix(granite,vec3f(.743,.797,.87),max(i.ink.a,cold));
+  }else if(i.kind==34u||i.kind==40u){base=vec3f(.27,.243,.201);}
+  else{base=ink*(.34+.27*i.n.y);}
+  let nc=dot(i.n,u.sun.xyz);
+  let pathLength=length(p-u.eye.xyz);
+  let back=mix(vec3f(.129,.238,.44),vec3f(.21,.389,.462),u.track.y);
+  let sun=base*(vec3f(.37,.465,.622)+vec3f(1.39,1.14,.891)*sat(nc));
+  return vec4f(mix(sun,back,1.-exp(-pathLength*.000132)),1.);
+ }
  if(i.kind==5u&&abs(i.ink.a-.61)<.024){base=vec3f(3.9,1.723,.35);}
  if(i.kind==24u){base=vec3f(3.6,.186,.027);}
  if(i.kind==12u){base=vec3f(.034,.619,.477);}

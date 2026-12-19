@@ -220,6 +220,10 @@ export class EffectBatch {
      if(seed>intensity*.962+.147*slide)continue;
      const sample=ctx.partFrame(birth);
      if(!sample[b]||sample[b+1]<2.)continue;
+     if(ctx.data.visit&&!rain&&!white&&(sample[13]===3||sample[13]===5||sample[13]===2)){
+      // On hard surfaces a sharp skid leaves a little tire haze.
+      if(slide<.44||seed>.12)continue;
+     }
      const pos=origin(sample,launch);
      const age=Math.max(0,seconds-sample[2])+.007*seed;if(age>1.2)continue;
      const ground=add(pos,column(sample,b+5),-r+.021);

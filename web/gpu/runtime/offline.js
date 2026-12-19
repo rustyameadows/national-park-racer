@@ -8,7 +8,7 @@ export async function saveGPU(park,explore,cache,load,progress){
    for(const [path,,,,size,digest] of obj.chunks)parts.set(path,[url(path),size,digest]);
   }else for(const value of Object.values(obj))collect(value);
  };
- const names=['cast','textures',park,...(explore?[park+'-walk',park+'-region']:[]),...(park==='JOTR'&&explore?['JOTR-skull']:[])];
+ const names=['cast','textures',park,...(explore?[park+'-walk',park+'-region',park+'-kit',park+'-stands']:[]),...(park==='JOTR'&&explore?['JOTR-skull']:[])];
  for(const name of names){
   const r=await fetch(url(name+'.json'));
   if(!r.ok)throw Error('Missing '+name);

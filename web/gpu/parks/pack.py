@@ -100,15 +100,18 @@ def classes(key):
                 cover[z:z1,x:x1][np.asarray(mask)]=70 if kind==378 else 80
     return cover
 
-def compress(h,c):
+def compress(h,c,field=None):
     # Quantization is deliberately much finer than the source accuracy.
     q=np.rint((h+128.)*12.)
     if not np.isfinite(q).all() or q.max()>65535 or q.min()<0:raise ValueError((np.nanmin(h),np.nanmax(h)))
     q=q.astype('<u2')
     q[:,1:]=np.diff(q,axis=1)
-    blend=np.empty((q.size,3),'u1')
+    blend=np.empty((q.size,4 if field is not None else 3),'u1')
     blend[:,:2].view('<u2')[:,0]=q.ravel()
     blend[:,2]=c.ravel()
+    if field is not None:
+        take=np.arange(257)//2
+        blend[:,3]=field[np.ix_(take,take)].ravel()
     return store(blend)
 
 def border(key):
@@ -144,6 +147,7 @@ def compile(key):
     x,z,w,h=layout(key)
     terrain=np.load(f'field/{key}/high.npy',mmap_mode='r')
     c=classes(key)
+    stands=np.load(f'bake/stands-{key}.npy',mmap_mode='r')
     assert c.shape==terrain.shape==(h//8+1,w//8+1)
     cm=pages(key)
     roads,names=route_data(key)
@@ -155,10 +159,11 @@ def compile(key):
     def tile(pair):
         j,i=map(int,pair)
         a=np.s_[j*scale:j*scale+scale+1,i*scale:i*scale+scale+1]
-        return str(i+j*cm.shape[1]),compress(terrain[a],c[a])
+        b=np.s_[j*128:j*128+129,i*128:i*128+129]
+        return str(i+j*cm.shape[1]),compress(terrain[a],c[a],stands[b])
     with ThreadPoolExecutor(6) as pool:cells.update(pool.map(tile,np.argwhere(cm)))
     total=sum(v['chunks'][0][4]for v in cells.values())
-    manifest={'version':1,'code':key,'bounds':[x,z,w,h],'utm':list(parks[key][5:]),'epsg':parks[key][0],
+    manifest={'version':2,'code':key,'bounds':[x,z,w,h],'utm':list(parks[key][5:]),'epsg':parks[key][0],
               'km2':round(int(footprint.sum())*.001024),'tile':UNIT,'step':STEP,'coarse':128,
               'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total}
     save(key+'-region',manifest)

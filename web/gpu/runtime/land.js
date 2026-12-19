@@ -4,12 +4,13 @@ export const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const bin=(x,z)=>4096*Math.floor(z/256)+Math.floor(x/256);
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function unpack(bytes,width){
- const n=bytes.length/3,q=new Float32Array(n),c=new Uint8Array(n);
+ const stride=width===257&&bytes.length===257*257*4?4:3;
+ const n=bytes.length/stride,q=new Float32Array(n),c=new Uint8Array(n),cover=stride===4?new Uint8Array(n):null;
  for(let k=0,v=0;k<n;k++){
-  const d=bytes[3*k]+bytes[3*k+1]*256;v=(k%width?v+d:d)&65535;
-  q[k]=v/12-128;c[k]=bytes[3*k+2];
+  const t=stride*k,d=bytes[t]+bytes[t+1]*256;v=(k%width?v+d:d)&65535;
+  q[k]=v/12-128;c[k]=bytes[t+2];if(cover)cover[k]=bytes[t+3];
  }
- return {q,c,width};
+ return {q,c,width,cover};
 }
 export function bilinear(a,width,u,v){
  const ix=Math.floor(u),iz=Math.floor(v),k=iz*width+ix;
@@ -118,8 +119,8 @@ export function maskIndex(patch,x,z){
 export function surface(patch,x,z,margin=0){
  const k=maskIndex(patch,x,z),a=patch.mask;
  if(k<0)return 0;
- const kind=a[k+1];
- if(kind&&Math.abs(a[k]-128)/12<roadWidth(kind)+.14*margin)return roadType(kind);
+ const kind=a[k+1]&7;
+ if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+.14*margin)return roadType(kind);
  if(a[k+3]<8+margin)return 1;
  return a[k+2]>75?4:0;
 }

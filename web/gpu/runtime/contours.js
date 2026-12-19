@@ -1,5 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {Banks,waterCell} from './water.js';
+import {plant,nursery} from './understory.js';
 import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWidth} from './land.js';
 
 export class Field extends District {
@@ -47,12 +49,13 @@ export class Field extends District {
      const k=j*w+i,l=k*4;
      const val=Math.floor(Math.sqrt(d)*8+.5);
      if(trail){a[l+3]=Math.min(val,a[l+3]);continue}
-     if(d>sq[k]||d===sq[k]&&e.kind<=a[l+1])continue;
+     if(d>sq[k]||d===sq[k]&&e.kind<=(a[l+1]&7))continue;
      sq[k]=d;
      // Preserve the signed distance across the centre line. A half-metre
      // texel may cover both painted stripes and a sliver of road.
      const sign=(px*dz-pz*dx)<0?-1:1;
-     a[l]=128+sign*Math.min(127,Math.round(Math.sqrt(d)*12));a[l+1]=e.kind;fall[k]=h0+(h1-h0)*s;
+     const signed=4096+sign*Math.min(4095,Math.round(Math.sqrt(d)*384));
+     a[l]=signed>>5;a[l+1]=e.kind+((signed&31)<<3);fall[k]=h0+(h1-h0)*s;
     }
     h0=h1;
    }
@@ -92,12 +95,17 @@ export class Field extends District {
    h=close+(distant-close)*smooth(1000,2020,distance);
    c=local.c[Math.round(tz)*257+Math.round(tx)];
   }
+  if(this.shore&&distance<=256){
+   const value=waterCell(this.shore,dx,dz);
+   if(value===2)c=80;
+   if(value===1&&c===80)c=60;
+  }
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;
-   const kind=this.road[k*4+1];
+   const kind=this.road[k*4+1]&7;
    if(kind){
-    const d=Math.abs(this.road[k*4]-128)/12,road=roadWidth(kind);
+    const d=Math.abs(32*(this.road[k*4]-128)+(this.road[k*4+1]>>3))/384,road=roadWidth(kind);
     const fit=(1-smooth(road-.23,road+4.7,d))*(1-smooth(188,255,distance));
     h+=(this.bed[k]-h)*fit;
     if(d<=road+.34)c=50;
@@ -118,6 +126,7 @@ export class Field extends District {
  }
  build(x,z){
   this.trace(x,z);
+  this.shore=this.banks?.draw(x,z);
   const N=radius*2;
   // Nested rings on a fixed global grid. Vertices on the outer seam are
   // interpolated onto the NEXT ring, so LOD changes have no open seams.
@@ -134,8 +143,29 @@ export class Field extends District {
    grids.push({step,height,type});
   }
   const alt=grids[0].height;
-  // Shore data used by the tires and the shader comes from the same cells.
+  // Resolve a level from the water interior before fitting the bank. Broad
+  // lakes carry one level. A descending river keeps its longitudinal grade.
+  const pool=[];
   const fine=grids[0].type;
+  for(let j=2;j<N;j+=4)for(let i=2;i<N;i+=4){
+   const k=i+j*W;
+   if(fine[k]===80&&fine[k-2]===80&&fine[k+2]===80&&fine[k-2*W]===80&&fine[k+2*W]===80)pool.push(alt[k]);
+  }
+  let waterLevel;
+  if(pool.length>=150){
+   pool.sort((a,b)=>a-b);
+   const low=pool[Math.floor(pool.length*.23)],median=pool[Math.floor(pool.length*.51)];
+   if(Math.abs(median-low)<.396)waterLevel=low;
+  }
+  if(Number.isFinite(waterLevel))for(const {type,height,step} of grids){
+   for(let k=0;k<height.length;k++){
+    if(type[k]!==80||Math.abs(height[k]-waterLevel)>4.7)continue;
+    const x=(k%W-radius)*step,z=(Math.floor(k/W)-radius)*step;
+    const m=Math.max(Math.abs(x),Math.abs(z));
+    height[k]+=(waterLevel-height[k])*(1.-smooth(320.,920.,m));
+   }
+  }
+  // Shore data used by the tires and the shader comes from the same cells.
   for(let j=0;j<2*N;j++)for(let i=0;i<2*N;i++){
    const k=(Math.floor(j*.5))*W+Math.floor(i*.5);
    const f=(i&1)*.5,g=(j&1)*.5;
@@ -179,7 +209,10 @@ export class Field extends District {
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
   const mask=this.road;this.road=null;this.bed=null;
-  return {vb,blocks,alt,mask,x,z,type:fine};
+  const patch={vb,blocks,alt,mask,x,z,type:fine};
+  if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
+  if(this.kit)patch.vegetation=plant(this,patch);
+  return patch;
  }
 }
 
@@ -187,6 +220,11 @@ let field;
 if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event=>{
  const {action,id,meta,vertical,paths,rim,visit,scale,x,z,keep,pages}=event.data;
  try{
+  if(action==='nursery'){
+   field.kit=nursery(event.data.data);
+   if(event.data.data.banks)field.banks=new Banks(event.data.data.banks);
+   return;
+  }
   if(action==='art'){field.siteRim=event.data.edge;return}
   if(action==='start'){
    field=new Field(meta,vertical,paths,rim,visit,scale);
@@ -194,7 +232,9 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
    for(const key of field.pages.keys())if(!keep.includes(key))field.pages.delete(key);
    for(const [key,bytes] of pages)field.pages.set(key,unpack(bytes,257));
    const start=performance.now(),patch=field.build(x,z);
-   self.postMessage({id,patch,ms:Math.round(performance.now()-start)},[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer]);
+   const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer];
+   if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
+   self.postMessage({id,patch,ms:Math.round(performance.now()-start)},parts);
   }
  }catch(e){self.postMessage({id,error:e.message+' '+e.stack})}
 };

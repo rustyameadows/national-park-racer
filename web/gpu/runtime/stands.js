@@ -1,0 +1,179 @@
+import {loadBlock,get,inside,textures} from './io.js';
+const MAX=65536;
+const metric=(x,z)=>Math.floor(x/6)+32768*Math.floor(z/6);
+export class Contacts{
+ constructor(data){
+  this.data=data;this.grid=new Map();
+  for(let i=0;i<data.length;i+=5){
+   const x=data[i],z=data[i+1],r=data[i+2]+1.12;
+   const west=Math.floor((x-r)/6),east=Math.floor((x+r)/6);
+   for(let j=Math.floor((z-r)/6);j<=Math.floor((z+r)/6);j++)for(let k=west;k<=east;k++){
+    const key=k+32768*j;
+    let list=this.grid.get(key);if(!list)this.grid.set(key,list=[]);list.push(i);
+   }
+  }
+ }
+ push(x,z,r,base,chip,region){
+  const d=this.data,near=this.grid.get(metric(x,z));
+  if(near)for(const i of near){
+   if(d[i+3]<(base+(d[i+4]?chip:0)))continue;
+   const dx=x-d[i],dz=z-d[i+1],gap=r+d[i+2],rr=dx*dx+dz*dz;
+   if(rr>=gap*gap)continue;
+   if(rr<1e-10){x+=gap;continue}
+   const m=gap/Math.sqrt(rr)-1;x+=dx*m;z+=dz*m;
+  }
+  region.clipZ=z;return x;
+ }
+ top(x,z,low,high=1e6,tires=false){
+  const d=this.data,near=this.grid.get(metric(x,z));
+  if(near)for(const i of near){
+   const top=d[i+3];
+   if(top<low||top>high||tires&&!d[i+4])continue;
+   const dx=d[i]-x,dz=d[i+1]-z;
+   if(dx*dx+dz*dz<d[i+2]*d[i+2])low=top;
+  }
+  return low;
+ }
+}
+function thresholds(k){
+ if(k.startsWith('rock'))return [23,73,395];
+ if(k.startsWith('pebble'))return [13,51,0];
+ if(k.startsWith('pine')||k.startsWith('maple'))return [38,96,207,714];
+ if(k.startsWith('joshua'))return [24,81,277];
+ if(k.startsWith('log'))return [16,46,103];
+ if(k.startsWith('fern'))return [32,0,0];
+ if(k==='juniper')return [27,52,160];
+ if(k.startsWith('cholla'))return [11,33,92];
+ if(k==='pear')return [8,21,46];
+ if(k.startsWith('tuft')||k==='straw'||k==='bloom'||k==='phacelia')return [9,19,38];
+ return [14,37,99];
+}
+export class Stands{
+ constructor(r){
+  this.r=r;this.d=r.d;this.ready=false;
+  this.serial=0;this.prevX=Infinity;this.prevZ=Infinity;
+ }
+ async start(){
+  if(!this.preparing)this.preparing=this.load().catch(e=>{this.preparing=null;throw e});
+  return await this.preparing;
+ }
+ async load(){
+  const d=this.d,r=this.r,code=r.meta.code;
+  const read=async n=>await (await get(code+'-'+n+'.json')).json();
+  const [kit,plots]=await Promise.all([read('kit'),read('stands')]);
+  if(kit.code!==code||plots.code!==code||kit.version!==1||plots.version!==1)throw Error('Mismatched habitat data');
+  const keys=Object.keys(kit.meshes);
+  let ok=false;
+  try{
+   const read=async(name,usage=0)=>loadBlock(d,kit.files[name],usage,name);
+   const sites=[];
+   for(const v of plots.sites){
+    const [samples,centers]=await Promise.all([loadBlock(d,v.samples,0,v.name),loadBlock(d,v.centers,0,v.name)]);
+    sites.push({...v,samples,centers});
+   }
+   for(const [key,flag] of [['vb',GPUBufferUsage.VERTEX],['ib',GPUBufferUsage.INDEX]])this[key]=await read(key,flag);
+   for(const [key,name] of [['leaves','crown'],['sky','sky']])if(kit.files[key]){
+    const b=await createImageBitmap(new Blob([await read(key)],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+    this[name]=await textures(d)(name,b);
+   }
+   this.models=d.createBuffer({label:'Park plant instances',size:MAX*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+   this.shade=d.createTexture({label:'Terrain occlusion',size:[512,512],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+   this.names=keys;
+   this.lists=keys.map(key=>{
+    const lod=kit.meshes[key].slice();
+    const far=kit.meshes['haze'+key];if(far)lod.push(far[0]);
+    const distances=thresholds(key);
+    return lod.map((shape,i)=>({shape,end:distances[i]*(r.lite?.742:1),offset:0,count:0,
+     cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
+   });
+   this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
+   this.instances=new Float32Array(MAX*16);
+   const banks=plots.banks?await loadBlock(d,plots.banks,0,'Waterlines'):null;
+   const buffers=sites.flatMap(s=>[s.samples.buffer,s.centers.buffer]);
+   if(banks)buffers.push(banks.buffer);
+   r.worker.postMessage({action:'nursery',data:{keys,sites,lite:r.lite,banks}},buffers);
+   this.ready=true;ok=true;
+  }finally{
+   if(!ok)for(const k of ['vb','ib','crown','sky','models','shade'])this[k]?.destroy();
+  }
+ }
+ prep(patch){
+  if(patch.vegetation)patch.contacts=new Contacts(patch.vegetation.colliders);
+ }
+ swap(patch){
+  this.current=patch.vegetation;
+  if(!this.current)return;
+  this.d.queue.writeTexture({texture:this.shade},this.current.shadows,{bytesPerRow:2048},[512,512]);
+  this.current.shadows=null;this.prevX=Infinity;
+  this.scratch=new Array(this.current.actors.length/10);
+ }
+ update(cx,cz){
+  if((this.prevX-cx)**2+(this.prevZ-cz)**2<4.2**2)return;
+  const poses=this.instances,a=this.current.actors,groups=this.lists,all=this.all;
+  this.prevX=cx;this.prevZ=cz;
+  for(const g of all){g.count=0;g.low.fill(1e9);g.high.fill(-1e9)}
+  const q=this.scratch;
+  let num=0;
+  for(let i=0;i<a.length;i+=10){
+   const x=a[i+1],z=a[i+3],distance=(x-cx)*(x-cx)+(z-cz)*(z-cz);
+   const lod=groups[a[i]];
+   q[i/10]=null;
+   for(let j=0;j<lod.length;j++){
+    const g=lod[j],end=g.end;
+    if(distance<end*end){g.count++;q[i/10]=g;break}
+   }
+  }
+  for(const g of all){
+   g.offset=num;g.count=Math.min(g.count,MAX-num);
+   num+=g.count;g.angle=g.offset;
+  }
+  for(let i=0;i<a.length;i+=10){
+   const group=q[i/10];if(!group||group.angle>=group.offset+group.count)continue;
+   const x=a[i+1],y=a[i+2],z=a[i+3],w=a[i+4],h=a[i+5],l=a[i+6],theta=a[i+7],m=a[i+8];
+   let n=group.angle++*16;
+   const c=Math.cos(theta),s=Math.sin(theta);
+   poses[n]=w*c;poses[n+1]=0;poses[n+2]=-l*s;poses[n+3]=x;
+   poses[n+4]=0;poses[n+5]=h;poses[n+6]=0;poses[n+7]=y;
+   poses[n+8]=w*s;poses[n+9]=0;poses[n+10]=l*c;poses[n+11]=z;
+   poses[n+12]=m;poses[n+13]=.22+m*.78;poses[n+14]=.28+m*.72;poses[n+15]=a[i+9];
+   const lo=group.low,hi=group.high;
+   lo[0]=Math.min(lo[0],x);lo[1]=Math.min(lo[1],y);lo[2]=Math.min(lo[2],z);
+   hi[0]=Math.max(hi[0],x);hi[1]=Math.max(hi[1],y);hi[2]=Math.max(hi[2],z);
+  }
+  this.live=num;this.omitted=this.scratch.length-num;this.serial++;
+  if(num)this.d.queue.writeBuffer(this.models,0,poses.buffer,0,num*64);
+ }
+ draw(view,pass,mode){
+  if(!this.current||!this.ready)return [0,0];
+  const r=this.r;
+  const x=r.at.x,z=r.at.z;
+  this.update(x,z);
+  if(!view.floraBase){
+   const ink=view.plantInks.slice();
+   if(this.crown)ink[3]=this.crown;
+   if(this.sky)ink[5]=this.sky;
+   ink[10]=this.shade;
+   view.floraBase=view.binder(this.models,view.empty,ink);
+   view.regionBase=view.binder(view.parkMap,view.empty,ink);
+  }
+  if(!mode)pass.setPipeline(view.canopyPipe);
+  pass.setBindGroup(0,view.floraBase);pass.setVertexBuffer(0,this.vb);pass.setIndexBuffer(this.ib,'uint32');
+  let calls=0,triangles=0;
+  const scale=r.scale;
+  for(const g of this.all){
+   if(g.count<1)continue;
+   const a=g.low,b=g.high;
+   if(mode===2){
+    if(g.end>575||a[0]>x+380||b[0]<x-380||a[2]>z+380||b[2]<z-380)continue;
+   }else if(mode===1){
+    if(g.end>135&&g.shape[0]<400)continue;
+    if((a[0]>x+100||b[0]<x-100||a[2]>z+100||b[2]<z-100))continue;
+   }else if(!inside(mode===3?view.waterView:view.cull,(a[0]+b[0])*.5*scale-view.shift[0],(a[1]+b[1])*.5*scale-view.shift[1],(a[2]+b[2])*.5*scale-view.shift[2],
+    (b[0]-a[0])*.5*scale+27,(b[1]-a[1])*.5*scale+65,(b[2]-a[2])*.5*scale+27))continue;
+   const [count,first,base]=g.shape;
+   pass.drawIndexed(count,g.count,first,base,g.offset);calls++;triangles+=g.count*count/3;
+  }
+  return [calls,triangles];
+ }
+ summary(){return {ready:this.ready,live:this.live,updates:this.serial,solids:(this.current?.colliders.length||0)/5}}
+}

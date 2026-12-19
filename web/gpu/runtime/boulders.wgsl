@@ -1,35 +1,4 @@
 // Dedicated materials for the sculpt, joined washes and campground.
-fn paintedSky(d:vec3f)->vec3f{
- let sol=u.sun.xyz;
- let az=atan2(d.x,-d.z);
- let cosAngle=sat(dot(sol,d));
- let west=pow(cosAngle,5.4);
- let air=smoothstep(-.084,.196,d.y);
- let zenith=smoothstep(-.04,.722,d.y);
- let blue=mix(vec3f(.146,.371,.673),vec3f(.041,.162,.462),zenith);
- let hot=mix(vec3f(.736,.592,.591),vec3f(2.52,1.007,.358),west);
- var sky=mix(hot,blue,air*(.999-.217*west));
- let h=max(.051,d.y);
- let high=d.xz/h*vec2f(.196,.347);
- let curl=textureSampleLevel(mineral,repeatSampler,high*.47,2.).r;
- let trace=textureSampleLevel(mineral,repeatSampler,high*1.55+.284*curl,1.).g;
- let cirrus=smoothstep(.432,.675,.514*curl+.486*trace);
- sky+=cirrus*vec3f(.027,.03,.036)*smoothstep(.096,.39,d.y);
- let dist=length(d-sol);
- sky+=vec3f(2.88,1.16,.355)*exp(-dist*6.04);
- let fieldRay=textureSampleLevel(dawn,repeatSampler,vec2f(.5+az/6.283185,clamp(d.y,.002,.998)),.01).rgb;
- let shade=mix(vec3f(.373,.286,.367),vec3f(.337,.389,.604),smoothstep(.08,.53,d.y));
- let lower=mix(vec3f(.872,.612,.483),vec3f(.634,.408,.446),west);
- let color=fieldRay.b*shade+fieldRay.g*lower*.541+
-  fieldRay.r*vec3f(1.84,.807,.327)*(.992+1.03*west+1.1*exp(-dist*9.));
- sky=mix(sky,sky*(1.-fieldRay.b)+color,smoothstep(.01,.249,d.y)*.62+.304);
- sky+=vec3f(6.8,3.57,1.36)*exp(-dist*37.)+vec3f(28.,19.,11.)*(1.-smoothstep(.013,.015,dist));
- return mix(sky,vec3f(.47,.671,.83)+vec3f(.41,.443,.49)*sat(d.y)+vec3f(.48,.46,.399)*exp(-dist*2.),u.track.y);
-}
-@fragment fn rockSky(@builtin(position) pos:vec4f)->@location(0) vec4f{
- let d=normalize(filmRay(pos.xy/u.range.yz));if(u.site.w>.5||u.weather.x>.5||u.weather.y>.5){return vec4f(sunrise(d),1.);}
- return vec4f(paintedSky(d),1.);
-}
 fn quartzFace(i:Out,view:vec3f,n0:vec3f,light:Light)->vec3f{
  let p=i.world/1.62;let tag=vec4f(i.ink.r,i.ink.b,.42+i.ink.b*.53,1.);
  let m=triplanar(mineral,p*.013,n0);

@@ -31,9 +31,9 @@ def landscapes():
             raise RuntimeError('A different park survey is present in the working directory')
     else:
         for tool,args in [('source',[]),('survey_sources',['lines','dem']),
-                          ('relief',[]),('cover',[])]:
+                          ('relief',[]),('cover',[]),('orthos',[])]:
             subprocess.run([sys.executable,PARK_DATA/(tool+'.py'),*args],check=True)
-    for stage in ['pack','check','skull/bake','formation']:
+    for stage in ['stands','pack','check','skull/bake','formation','nursery']:
         subprocess.run([sys.executable,PARK_DATA/(stage+'.py')],check=True)
 
 def bake():
@@ -79,17 +79,21 @@ def deliver(src,out):
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
-    for tag in ['cast','textures']+PARKS+WALKS+[p+'-region' for p in DISTRICTS]+['JOTR-skull']:
+    for tag in ['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
         name=tag+'.json'
         data=json.loads((src/name).read_bytes())
         if tag=='cast':
             assert len(data['drivers'])==12 and data['actors'] and data['weights']
             for entry in data['drivers']:
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
+        elif tag.endswith('-kit'):
+            assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
+        elif tag.endswith('-stands'):
+            assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])>=7
         elif tag.endswith('-region'):
-            assert data['code']==tag[:4] and data['version']==1
+            assert data['code']==tag[:4] and data['version']==2
             assert len(data['cells'])>500 and data['step']==8 and data['tile']==2048
-            assert all(item['size']==257*257*3 for item in data['cells'].values())
+            assert all(item['size']==257*257*4 for item in data['cells'].values())
             assert {'ridges','lines','rim'}.issubset(data['files'])
         elif tag=='JOTR-skull':
             assert data['version']==2 and len(data['pages'])>200

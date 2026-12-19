@@ -10,6 +10,7 @@ The map uses projected metres east and south of each original trail datum. The r
 * [NPS trail centerlines](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0) and [NPS roads](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Roads/FeatureServer/0)
 * [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services)
 * [The National Map transportation network](https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer) and [hydrography](https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer)
+* [USDA and USGS aerial imagery via The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer). Regional colour and canopy measurements guide the vegetation and exposed rock. These estimates describe habitat, not the exact location of each tree.
 * [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), 10 m land-cover classes, reprojected and combined with USGS water features for this game. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
 ## Skull Rock
@@ -20,3 +21,8 @@ The actual trail and road lines, aerials and terrain measurements informed the l
 * [Joshua Tree National Park photo album](https://www.flickr.com/photos/joshuatreenp/albums/72157718979917107/)
 * [Jumbo Rocks Campground cultural landscape inventory](https://irma.nps.gov/DataStore/FileSource/Get/2297065?filename=JOTR_Jumbo_Rocks_Campground_CL_ParkReport_main.pdf)
 * [NAIP aerial reference](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) and USGS CA SE Fault Zone 2017 lidar
+## Regional art references
+
+* Joshua Tree drivers can start on the [Keys View approach](https://www.nps.gov/places/keys-view.htm), on the group camp road at [Indian Cove](https://www.nps.gov/jotr/planyourvisit/indian-cove-campground.htm), by the [Cholla Cactus Garden](https://www.nps.gov/jotr/learn/nature/cholla-cactus-garden.htm) or among the Joshua trees at [Black Rock](https://www.nps.gov/jotr/planyourvisit/black-rock-zone.htm).
+* At Olympic, the [Hoh forest](https://www.nps.gov/olym/planyourvisit/hoh-rain-forest-area-brochure.htm) informed the moss, fallen timber and ferns. The openings and fir stands at [Hurricane Ridge](https://www.nps.gov/olym/learn/nature/subalpine.htm) frame the mountain views. The [Lake Crescent drive](https://www.nps.gov/olym/planyourvisit/tripideas.htm) follows the south shore.
+* The snow line, tree proportions and open ground across Yosemite take cues from the park's [vegetation zones](https://www.nps.gov/yose/learn/nature/plants.htm) and the [high meadows](https://www.nps.gov/places/000/tuolumne-meadows.htm). Seasons and weather are player choices.

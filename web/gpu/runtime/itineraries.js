@@ -5,10 +5,10 @@ const stops={
  JOTR:[
   ['Hidden Valley','Trail loop and ranger station'],
   ['Skull Rock',10323.76,1783.71,2.157,'Trail loop · 2.75 km','skull'],
-  ['Keys View Road',-1396,9720.2,.85,'High desert overlook'],
-  ['Indian Cove',1432.2,-9163.1,-.07,'North approach'],
-  ['Cholla Cactus Garden',22508.1,9718.8,1.99,'Pinto Basin Road'],
-  ['Black Rock',-20371.3,-6362.9,3.08,'Campground road'],
+  ['Keys View Road',-1363.84,9742.58,-1.583,'High desert overlook'],
+  ['Indian Cove',1303.7,-9147.6,-1.638,'Group camp approach'],
+  ['Cholla Cactus Garden',22508.1,9718.8,1.635,'Pinto Basin Road'],
+  ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road'],
   ['Park Boulevard',-5622,-5842.9,-.61,'Western approach'],
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach']
@@ -28,7 +28,7 @@ const stops={
   ['Tenaya Lake',12246.7,-9707.8,.96,'Tioga Road'],
   ['Glacier Point Road',949.9,2800.2,.32,'Above the valley floor'],
   ['Southside Drive',-4235.1,2592.7,1.77,'East through the valley'],
-  ['Mariposa Grove Road',-3745.3,26379.3,2.41,'Southern forest'],
+  ['Mariposa Grove Road',-3751.2,26360.4,2.592,'Southern forest'],
   ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
   ['Big Oak Flat Road',-17818.6,-1131.6,2.17,'From the west'],
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],

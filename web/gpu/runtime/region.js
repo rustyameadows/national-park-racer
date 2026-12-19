@@ -1,3 +1,4 @@
+import {Stands} from './stands.js';
 import {stopsFor} from './itineraries.js';
 import {Atlas} from './atlas.js';
 import {drawInset,place} from './cartography.js';
@@ -19,7 +20,7 @@ export class Region extends District{
  constructor(d,meta,vertical,paths,rim,world,lite){
   super(meta,vertical,paths);
   this.hasRock=meta.code==='JOTR';this.showRock=false;
-  this.d=d;this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
+  this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
   this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?12:23;
@@ -30,7 +31,7 @@ export class Region extends District{
    if(!done)return;
    this.jobs.delete(data.id);
    if(data.error)done.reject(Error(data.error));
-   else{this.ms=data.ms;done.resolve(data.patch)}
+   else{this.ms=data.ms;this.stands.prep(data.patch);done.resolve(data.patch)}
   };
   this.worker.onerror=e=>{
    this.broken=e.message||'Map worker failed';
@@ -107,7 +108,7 @@ export class Region extends District{
  async make(x,z,seq){
   if(this.broken)throw Error(this.broken);
   const keep=this.keys(x,z);
-  const rows=await Promise.all(keep.map(k=>this.page(k)));
+  const [rows]=await Promise.all([Promise.all(keep.map(k=>this.page(k))),this.stands.start()]);
   if(seq!==this.seq)return null;
   const pages=[];
   for(let i=0;i<keep.length;i++)if(!this.resident.has(keep[i]))pages.push([keep[i],rows[i].slice()]);
@@ -124,6 +125,7 @@ export class Region extends District{
   d.queue.writeBuffer(this.vb,0,next.vb);
   d.queue.writeTexture({texture:this.texture},next.mask,{bytesPerRow:maskSide*4},[maskSide,maskSide]);
   this.vbBytes=next.vb.length;next.vb=null;
+  this.stands.swap(next);
   this.patch=next;this.changes++;
   this.error='';this.retryAfter=0;
  }
@@ -161,11 +163,12 @@ export class Region extends District{
  onRock(x,z){return this.hasRock&&this.formation?.ready&&areaGap(x,z)>=0}
  push(x,z,r,limit,chip){
   if(this.onRock(x,z))return this.formation.contact(x,z,r,limit,chip,this);
+  if(this.patch?.contacts)return this.patch.contacts.push(x,z,r,limit,chip,this);
   this.clipZ=z;return x;
  }
- summit(x,z,h,cap){return this.onRock(x,z)?this.formation.support(x,z,h,cap):h}
+ summit(x,z,h,cap){return this.onRock(x,z)?this.formation.support(x,z,h,cap):(this.patch?.contacts?.top(x,z,h,cap,true)??h)}
  obstacle(x,z){
-  return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):-1000;
+  return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):(this.patch?.contacts?.top(x,z,-1000)??-1000);
  }
  elevation(x,z){
   if(this.onRock(x,z))return this.formation.altitude(x,z);
@@ -239,22 +242,23 @@ export class Region extends District{
   this.placed=true;this.at={...this.at,x,z,heading:h};
  }
  draw(view,p,mode){
-  if(!this.active||!this.patch||mode===2||mode===3)return [0,0];
-  const [center,r]=view.nearBox;
+  if(!this.active||!this.patch||(mode===2&&!view.boundary)||(mode===3&&!view.reflectLake))return [0,0];
+  const [center,r]=mode===2?view.farBox:view.nearBox;
   let calls=0;
+  const planted=this.stands.draw(view,p,mode);
   if(!mode)p.setPipeline(view.surveyPipe);
   p.setBindGroup(0,view.regionBase);p.setVertexBuffer(0,this.vb);p.setIndexBuffer(this.ib,'uint16');
   for(const [offset,level,x,y,z,a,b,c] of this.patch.blocks){
-   if(!mode){
-    if(!inside(view.cull,x-view.shift[0],y-view.shift[1],z-view.shift[2],a,b,c))continue;
-   }else if(level>0||Math.abs(center[0]+view.shift[0]-x)>a+2*r||Math.abs(center[2]+view.shift[2]-z)>c+2*r)continue;
+   if(!mode||mode===3){
+    if(!inside(mode===3?view.waterView:view.cull,x-view.shift[0],y-view.shift[1],z-view.shift[2],a,b,c))continue;
+   }else if(level>(mode===2?2:0)||Math.abs(center[0]+view.shift[0]-x)>a+2*r||Math.abs(center[2]+view.shift[2]-z)>c+2*r)continue;
    p.drawIndexed(this.indices,1,0,offset);calls++;
   }
-  return [calls,calls*this.indices/3];
+  return [calls+planted[0],calls*this.indices/3+planted[1]];
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,active:this.active,pages:this.memo.size,worker:this.resident.size,bytes:this.bytes,peak:this.peak,limit:this.limit,
+  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,active:this.active,pages:this.memo.size,worker:this.resident.size,bytes:this.bytes,peak:this.peak,limit:this.limit,
     gpu:(this.vbBytes||0)+maskSide**2*4,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

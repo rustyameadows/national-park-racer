@@ -130,7 +130,7 @@ func submit(dt:float)->void:
 		speed=absf(rover.speed)*host.route.scale_m
 		turn=rover.steer
 		slide=clampf(rover.velocity.length()*absf(turn)*.038,0.,.78)
-		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,0,turn,0]))
+		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,0]))
 	else:
 		id=host.driver
 		camera=host.camera

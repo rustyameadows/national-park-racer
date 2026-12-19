@@ -10,10 +10,25 @@ fn waterways(p:vec3f,n:vec3f,view:vec3f,d:f32,vis:f32,sky:f32,salt:bool)->vec3f{
  let N=normalize(vec3f(.127*(a-.5)+.092*(b-.5)+ripple.x,1.,.145*(c-.5)+.024*undulation+ripple.y));
  let r=reflect(-view,N);let f=pow(1.-sat(dot(view,N)),4.);
  let shade=smoothstep(.39,.77,sky+.73*(a-.5)+.27*(b-.5));
- let distanceColor=mix(vec3f(.027,.098,.074),sunrise(r)*.77,shade);
+ var distanceColor=mix(vec3f(.027,.098,.074),sunrise(r)*.77,shade);
+ if(u.region.w>.5&&u.art.w<.5){
+  let shore=mix(vec3f(.183,.4,.674),vec3f(.321,.511,.674),shade);
+  distanceColor=mix(shore,distanceColor,.24+.6*u.site.w);
+  if(u.spare.y>.95){
+   // Sample the actual reflected shore and canopy. A ripple moves both
+   // coordinates without moving the bank, the waterline or the physics.
+   let flat=vec3f(p.x*u.weather.w,u.spare.w,p.z*u.weather.w);
+   let projected=toScreen(flat);
+   let uv=projected.xy/max(.0001,projected.w)*vec2f(.5,-.5)+.5+N.xz*vec2f(.155,.273);
+   let reflected=textureSampleLevel(waterView,linearSampler,uv,0.);
+   let fade=(1.-smoothstep(.445,.498,max(abs(uv.x-.5),abs(uv.y-.5))))*(1.-smoothstep(.62,3.3,abs(p.y*u.weather.w-u.spare.w)));
+   distanceColor=mix(distanceColor,reflected.rgb,reflected.a*fade*(1.-u.site.w*.96));
+  }
+ }
  var pool=mix(vec3f(.135,.315,.242),vec3f(.012,.096,.098),d);
  if(salt){pool=mix(vec3f(.029,.193,.277),vec3f(.019,.087,.219),d);}
  if(u.site.x==7.){pool=mix(vec3f(.749,.318,.065),vec3f(.025,.535,.581),d);}
+ if(u.region.w>.5&&u.art.w<.5){pool=mix(vec3f(.085,.374,.383),vec3f(.004,.092,.157),d);}
  let water=pool*(.37+.63*sky+.18*vis)*(.79+.39*a+.13*undulation);
  let gleam=spec(N,view,u.sun.xyz,.175,vec3f(.037))*vis*vec3f(4.,3.,2.);
  let cusp=smoothstep(.38,.65,b*c*1.37)*smoothstep(.67,.99,abs(undulation));

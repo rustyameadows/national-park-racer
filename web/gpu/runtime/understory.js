@@ -1,0 +1,257 @@
+// Model placement follows the survey below each plot. Positions do not
+// depend on the order of streaming, camera path or direction of travel.
+import {roadWidth,clamp,smooth,contact} from './land.js';
+import {palette,placements} from './painted.js';
+const sq=x=>x*x;
+function seed(x,z,layer){
+ let s=(Math.imul(x,3708571)^Math.imul(z,73428761)^Math.imul(layer,3144731))|0;
+ s=Math.imul(s^(s>>>16),0x21f0aaad);
+ s=Math.imul(s^(s>>>15),0x735a2d97);
+ return ((s^(s>>>15))>>>0)*2.3283064365386963e-10;
+}
+const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.from({length:[12,3,12,6,3,3,2][i]},(_,n)=>s+n));
+const [rock,tuft,pebble,fern,maple,pine,log]=hue;
+const choose=(a,t)=>a[Math.floor(t*a.length)];
+const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
+const joshua=['joshua0','joshua1','joshua2','joshua3','joshua4'];
+const shoulder=['tuft0','tuft1','tuft2','straw','bloom','phacelia'];
+const points=(list,cx,cz,r,step,kind,visit)=>{
+ const u0=Math.floor((cx-r)/step),v0=Math.floor((cz-r)/step);
+ const u1=Math.ceil((cx+r)/step),v1=Math.ceil((cz+r)/step);
+ for(let j=v0;j<v1;j++)for(let i=u0;i<u1;i++){
+  const x=(i+.11+.78*seed(i,j,kind))*step,z=(j+.11+.78*seed(j,i,kind+1))*step;
+  const dx=x-cx,dz=z-cz;
+  if(dx*dx+dz*dz>r*r)continue;
+  visit(x,z,seed(i,j,kind+3),seed(j,i,kind+4),seed(i,j,kind+6),seed(i,j,kind+7));
+ }
+};
+export function nursery(data){
+ const ids=new Map(data.keys.map((t,i)=>[t,i]));
+ return {ids,lite:data.lite,sites:data.sites.map(s=>({...s,centers:new Uint16Array(s.centers.buffer)}))};
+}
+export function plant(field,patch){
+ const {x:cx,z:cz,mask:way}=patch;
+ const {ids,sites,lite}=field.kit;
+ const code=field.meta.code,arid=code==='JOTR',coast=code==='OLYM';
+ const [homeX,homeZ,homeW]=field.home;
+ const active=sites.filter(s=>Math.abs(s.x-cx)<1060&&Math.abs(s.z-cz)<1060);
+ const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
+ const shadows=new Uint8Array(512*512*4);
+ const actors=[],colliders=[];
+ const displays=placements[code].filter(e=>Math.abs(e[1]-cx)<690&&Math.abs(e[2]-cz)<690);
+ // A clump of scrub can grow beside the hero trunks, never through them.
+ const occupied=new Map();
+ for(const [k,x,z,w,ht,d,yaw,dy,tone,rad] of displays){
+  const radius=k.startsWith('rock')?Math.max(w,d)*.52:rad>0?1.24:.464;
+  const a=Math.floor((x-radius)/8),b=Math.floor((z-radius)/8);
+  for(let j=b;j<=Math.floor((z+radius)/8);j++)for(let i=a;i<=Math.floor((x+radius)/8);i++){
+   const id=i+j*32768;
+   if(!occupied.has(id))occupied.set(id,[]);
+   occupied.get(id).push([x,z,radius]);
+  }
+ }
+ let page=0,c=0,h=0,solid=0,layer=0,side=0;
+ // A named zone's mask is in two-metre cells. Use only peaks in the
+ // measured footprint. Peripheral tree spacing follows the wider survey.
+ function lookup(x,z){
+  const u=(x-field.x0)*.125,v=(z-field.z0)*.125,i=Math.floor(u/256),j=Math.floor(v/256);
+  const grid=field.pages.get(i+j*field.width);
+  if(!grid)return false;
+  const a=Math.round(u-i*256),b=Math.round(v-j*256),loc=a+b*257;
+  page=grid.cover?.[loc]??8;c=grid.c[loc];h=grid.q[loc];
+  const ax=Math.min(255,Math.max(1,a)),bz=Math.min(255,Math.max(1,b)),t=ax+bz*257;
+  side=Math.sqrt(sq(grid.q[t+1]-grid.q[t-1])+sq(grid.q[t+257]-grid.q[t-257]))/16;
+  solid=(page>>4)/15;
+  layer=(page&15)/15;
+  // Built cells here often mean the road itself. The distance field
+  // keeps the travel lane clear without stripping its adjacent brush.
+  return c!==80&&c!==70;
+ }
+ function site(x,z){
+  for(const a of active)if(Math.max(Math.abs(a.x-x),Math.abs(a.z-z))<332)return a;
+  return null;
+ }
+ function clear(x,z,r,path){
+  if(displays.length){
+   const f=occupied.get(Math.floor(x/8)+Math.floor(z/8)*32768);
+   if(f)for(const a of f)if(sq(a[0]-x)+sq(a[1]-z)<sq(a[2]+Math.min(r*.61,2.)))return false;
+  }
+  if(x>homeX-r&&x<homeX+homeW+r&&z>homeZ-r&&z<homeZ+homeW+r)return false;
+  if(arid&&x>9264-r&&x<10608+r&&z>1480-r&&z<2696+r)return false;
+  const dx=Math.round((x-cx)*2)+512,dz=Math.round((z-cz)*2)+512;
+  if(dx<0||dx>1023||dz<0||dz>1023)return true;
+  const k=(dz*1024+dx)*4;
+  if(way[k+2]>28)return false;
+  if((way[k+1]&7)&&Math.abs(32*(way[k]-128)+(way[k+1]>>3))/384<roadWidth(way[k+1]&7)+r)return false;
+  if(way[k+3]/8<path)return false;
+  return true;
+ }
+ function base(x,z){
+  if(Math.abs(cx-x)<127.99&&Math.abs(cz-z)<127.99)return contact(patch,x,z);
+  return field.y(x,z);
+ }
+ function stain(x,z,r,depth,k){
+  const u=x-cx+256,v=z-cz+256;
+  if(u< -r||v< -r||u>511+r||v>511+r)return;
+  const x0=Math.max(0,Math.ceil(u-r)),x1=Math.min(511,Math.floor(u+r));
+  const z0=Math.max(0,Math.ceil(v-r)),z1=Math.min(511,Math.floor(v+r));
+  for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+   const t=sq(i-u)+sq(j-v);if(t>r*r)continue;
+   const n=(i+j*512)*4+k;
+   shadows[n]=Math.min(255,shadows[n]+255*depth*sq(1-t/(r*r)));
+  }
+ }
+ function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
+  const id=ids.get(name);
+  if(id===undefined)throw Error('Missing prototype '+name);
+  actors.push(id,x,y,z,w,height,d,angle,tone,ao);
+  if(r>0&&Math.abs(cx-x)<152&&Math.abs(cz-z)<152){
+   colliders.push(x,z,r,y+rise,rise>=5?0:1);
+   stain(x,z,Math.max(1,r*2.45),.69,0);
+  }
+ }
+ function granite(x,z,w,height,d,angle,tone,num,dy=0,hard=true){
+  const y=base(x,z)+dy;
+  put(rock[num%12],x,y,z,w,height,d,angle,tone,hard&&w>.38?.406*Math.min(w,d):0,.61*height,.74);
+  if(w>.4){
+   const a=(w+d)*.42;
+   stain(x,z,a*1.46,.44,2);
+   stain(x+height*.66,z-height*.14,a*1.6,.46,1);
+  }
+ }
+ function shrub(x,z,type,scale,n,m){
+  const high=type==='joshua'||type==='juniper';
+  if(type==='joshua')type=choose(joshua,seed(x|0,z|0,775));
+  put(type,x,base(x,z)-.07*scale,z,scale,scale*(.86+.25*m),scale,6.283*n,.832+.273*m,high?.132*scale:0,high?6:0,.5);
+  stain(x,z,(high?2.48:1.19)*scale,high?.52:.38,0);
+  if(high)stain(x+2.83*scale,z-.69*scale,2.58*scale,.31,1);
+ }
+ function conifer(x,z,a,b,n,t,measured=false){
+  if(!clear(x,z,1.58,1.39)||c===50)return;
+  if(side>1.29||c===60&&layer<.26||c===30&&layer<.33)return;
+  const timber=coast?1.-smooth(1100,1810,h):1.-smooth(2370,3220,h);
+  const deciduous=a<(coast?.24:.118)&&h<(coast?880:1900);
+  const name=choose(deciduous?maple:pine,b);
+  const scale=(.41+.44*n+.283*t)*(coast?1.33:1.03)*(.465+.535*timber);
+  const height=scale*(.99+.27*a),width=scale*(.91+.24*b);
+  const y=base(x,z)-.17*scale;
+  put(name,x,y,z,width,height,width,t*6.283,.833+.321*n,.392*width,18*height,.813);
+  stain(x,z,6.73*scale,.37,2);
+  stain(x,z,4.05*scale,.71,0);
+  stain(x+9.5*height,z-2.14*height,8.54*scale,.60,1);
+  stain(x+17.6*height,z-4.1*height,7.12*scale,.50,1);
+ }
+ // Individual brush and tree silhouettes resolved in the ortho reference.
+ for(const a of active){
+  const seats=a.centers;
+  for(let i=0;i<seats.length;i+=3){
+   const x=a.x-336+seats[i]*2,z=a.z-336+seats[i+1]*2;
+   if(Math.abs(x-cx)>(arid?244:715)||Math.abs(z-cz)>(arid?244:715)||!lookup(x,z))continue;
+   const size=seats[i+2]/255;
+   const r=seed(x,z,951),s=seed(x,z,952),t=seed(x,z,953);
+   if(arid){
+    if(!clear(x,z,.68,1.28))continue;
+    const place=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
+    const cactus=place&&s<place[5];
+    const tree=c!==50&&!cactus&&h>870&&h<1670&&size>.51&&t<.4*(place?place[3]:1);
+    if(tree&&!clear(x,z,1.41,1.3))continue;
+    const name=tree?'joshua':cactus?(t<.5?'cholla':'cholla1'):size>.81&&t<.26?'juniper':choose(desertBrush,r);
+    shrub(x,z,name,(.65+size*.89)*(tree?.81:1),s,t);
+   }else conifer(x,z,r,s,size,t,true);
+  }
+ }
+ if(arid){
+  // Teddy bears intensify between the looping footpath and Pinto Basin
+  // Road, then thin rapidly across the wash and up the exposed slope.
+  if(Math.abs(cx-22436)<395&&Math.abs(cz-9760)<389){
+   points(null,cx,cz,182,2.27,5711,(x,z,a,b,t,n)=>{
+    const east=x-22508,north=z-9719;
+    const span=sq((east+54)/162)+sq((north-57-.18*east)/104);
+    if(span>1.41||!lookup(x,z)||!clear(x,z,.48,1.31))return;
+    const within=smooth(-13,24,north-.22*east);
+    const threshold=(.18+.79*within)*(1.-smooth(.69,1.45,span));
+    if(t>threshold)return;
+    shrub(x,z,b>.57?'cholla1':'cholla',.48+.816*a,n,t);
+   });
+  }
+  points(null,cx,cz,288,6.44,767,(x,z,a,b,t,n)=>{
+   if(site(x,z)||!lookup(x,z)||!clear(x,z,.77,1.13))return;
+   const place=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
+   const freq=place?place[3]:1;
+   const stand=h>865&&h<1760&&side<.61&&a<(.016+.105*layer)*freq;
+   if(stand&&clear(x,z,1.42,1.44))shrub(x,z,'joshua',.72+b*.76,n,t);
+   else if(b<.11+.68*layer)shrub(x,z,h>1400&&t<.29?'juniper':choose(desertBrush,t),.63+a*.76,n,b);
+  });
+ }else{
+  points(null,cx,cz,lite?527:728,8.64,33,(x,z,a,b,t,n)=>{
+   if(site(x,z)||!lookup(x,z))return;
+   const density=c===10?.183+.73*layer:c===20?.071+.37*layer:c===30?.19*layer:0;
+   if(a>density)return;
+   conifer(x,z,t,b,n,seed(x|0,z|0,31));
+  });
+ }
+ // Talus and outcrops adjust to the scale and exposure of the real slope.
+ // No ridges are displaced, and no driveable road is buried under stone.
+ points(null,cx,cz,lite?309:438,10.78,467,(x,z,a,b,n,t)=>{
+  if(!lookup(x,z))return;
+  const local=site(x,z);
+  const rockCover=local?local.samples[(Math.round((x-local.x)*.5+168)+Math.round((z-local.z)*.5+168)*337)*2+1]/255:solid;
+  const steeper=smooth(.15,.8,side),zone=arid?zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2])):null;
+  const factor=zone?zone[4]:1;
+  if(c===50||b>factor*((arid?.026:.008)+.333*steeper+.35*rockCover*(.22+steeper)))return;
+  const size=(.52+3.6*sq(a))*(.83+1.47*steeper+rockCover*.61);
+  if(!clear(x,z,size*.8+1.48,size*.81+1.44))return;
+  granite(x,z,size,size*(.46+.751*t),size*(.65+.33*b),n*6.283,.78+.27*a,Math.floor(n*12));
+  const w=size*(.25+.5*b);
+  const ex=x+size*Math.cos(n*6.28)*.582,ez=z+size*Math.sin(n*6.28)*.582;
+  if(clear(ex,ez,w*.74+.87,w*.75+1.2))granite(ex,ez,w,w*.73,w*.659,t*6.283,.79+.283*b,Math.floor(t*12));
+ });
+ points(null,cx,cz,179,3.33,770,(x,z,a,b,t,n)=>{
+  if(!lookup(x,z)||!clear(x,z,.37,1.04))return;
+  const loc=site(x,z);
+  let amount=layer;
+  if(loc)amount=loc.samples[(Math.round((x-loc.x)*.5+168)+Math.round((z-loc.z)*.5+168)*337)*2]/255;
+  if(arid){
+   const zone=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
+   const q=zone?zone[6]:1;
+   if(a>(.12+.365*amount)*q)return;
+   const type=zone&&t<zone[5]?choose(['cholla','cholla1'],n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
+   shrub(x,z,type,.253+.676*b,n,t);
+  }else{
+   const open=(c===10||c===20||c===30);
+   if(!open||n>.117+(coast?.59:.343)*amount)return;
+   if(c===10&&b>.971&&clear(x,z,3.1,2.47)){
+    const fallen=a>.42;
+    const s=.48+.627*n;
+    put(log[+fallen],x,base(x,z),z,s,s,s,t*6.283,.786+.283*t,.33*s,fallen?.72*s:s,.68);
+   }else{
+    const s=.184+.556*b;
+    put(choose(fern,t),x,base(x,z)-.04,z,s,s*(.78+n*.4),s,a*6.283,.842+.253*n,0,0,.43);
+    stain(x,z,1.8*s,.43,0);
+   }
+  }
+ });
+ // Ground-scale details deliberately preserve the edge of each treadway.
+ points(null,cx,cz,103,1.15,219,(x,z,a,b,n,t)=>{
+  if(!lookup(x,z)||!clear(x,z,.133,.63))return;
+  if(a<(arid?.254:.44)){
+   const type=arid?choose(shoulder,n):choose(tuft,n);
+   const s=.27+.91*b;
+   put(type,x,base(x,z)-.011,z,s,s,s,6.283*t,.82+.324*n,0,0,.41);
+   if(b>.55)stain(x,z,.78*s,.27,0);
+  }else if(n<.35&&t<.607){
+   const w=.051+.54*sq(b);
+   put(choose(pebble,a),x,base(x,z),z,w,.57*w,.72*w,6.283*n,.72+.398*n,0,0,.55);
+  }
+ });
+ for(const entry of displays){
+  const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0]=entry;
+
+  put(name,x,base(x,z)+dy,z,w,ht,d,yaw*Math.PI/180,tone,radius,top,.81);
+  stain(x,z,Math.max(1,w),.6,0);
+  if(name.startsWith('rock')){
+   stain(x,z,(w+d)*.721,.43,2);stain(x+ht*.632,z-ht*.124,(w+d)*.71,.566,1);
+  }
+ }
+ return {actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
+}

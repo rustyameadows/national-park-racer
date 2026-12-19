@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import threading
 from pathlib import Path
 import numpy as np
 
@@ -26,7 +27,7 @@ def store(a,*,shuffle=True):
         sha=hashlib.sha256(packed).hexdigest()
         name=sha[:24]+'.bin'
         if not (DATA/name).is_file():
-            temp=DATA/(name+'.'+str(os.getpid())+'.part')
+            temp=DATA/(name+'.'+str(os.getpid())+'.'+str(threading.get_ident())+'.part')
             temp.write_bytes(packed)
             temp.replace(DATA/name)
         chunks.append(['pages/'+name,lo*raw.shape[1],len(b),raw.shape[1],len(packed),sha])

@@ -1,0 +1,158 @@
+"""The regional kit. Metre meshes with a common pivot and nested detail levels.
+
+Reuse the trail scenes' woodland floor, the hand-shaped rocks and Skull Rock
+plants. Trees have new crowns with persistent branch silhouettes. All poses are supplied by the streaming terrain worker.
+"""
+import os,sys,math,json,random
+from pathlib import Path
+import numpy as np
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'build'))
+from blocks import store,save,vertex,bytes_on_disk
+from scene_data import Scene
+sys.path.insert(0,str(HERE/'skull'/'src'))
+from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
+from granite import Stone
+import canopy,forest,yucca
+# 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
+# 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
+def cactus(seed,lod):
+    """Teddy-bear cholla with a dark old stem and pale spiny joints."""
+    m=Model();r=random.Random(seed*37+1549);u=r.uniform
+    h=u(1.14,1.86)
+    s=[7,5,4][lod]
+    knot=Y*h*.354
+    m.tube([-Y*.12,X*.05+Y*h*.2,knot],[.099,.079,.064],rgb('684325'),.12,s)
+    for i in range(7):
+        a=i*2.4+u(-.27,.27)
+        start=knot-Y*u(.0,.17)
+        q=face(a)
+        b=start+q*u(.152,.367)+Y*u(.06,.27)
+        c=b+Y*u(.23,.49)+q*u(-.03,.13)
+        if i==6:b=knot+Y*.1;c=Y*h
+        m.tube([start,b,c],[.061,.054,.038],rgb('8f7846'),.18,s)
+        for j in range(3 if lod!=2 else 2):
+            origin=c if j==0 else b*(.19*j)+c*(1-.19*j)
+            aim=norm(face(a+j*1.98)*u(.31,1.2)+Y*u(.27,1.1))
+            top=origin+aim*u(.135,.268)
+            tint=rgb('e6c777')*u(.74,1.19)
+            diameter=u(.044,.077)
+            m.tube([origin,origin+aim*.061,top,top+aim*.037],[.026,diameter,diameter,.016],tint,.65,s,False,(.51,1.11))
+            if lod<2:
+                ta,tb=tangent(aim)
+                for n in range(4 if lod else 20):
+                    k=2.39996*n
+                    v=ta*cos(k)+tb*sin(k)
+                    spot=origin+(top-origin)*u(.23,1.)+v*diameter*.936
+                    edge=(tb*cos(k)-ta*sin(k))*.009
+                    end=spot+(v+aim*.25)*u(.038,.063)
+                    m.quad([spot-edge,spot+edge,end+edge*.109,end-edge*.109],norm(v+aim*.4),rgb('fff1b0'),.775)
+        if i%3==0 and lod==0:
+            m.oval(b+q*.06,(.031,.046,.029),rgb('b54229'),.636,None,6,4)
+    return m.output()
+
+def tufts(seed,detail,palette):
+    m=Model();r=random.Random(seed*823);u=r.uniform
+    colors=[rgb(stone) for stone in palette]
+    for i in range([58,19,5][detail]):
+        d=face(i*2.399)
+        side=face(i*2.399+1.571)
+        o=d*u(.0,.321)-Y*.051
+        a=o+Y*u(.152,.471)+d*u(.036,.191)
+        b=a+d*u(.04,.186)+Y*u(-.09,.16)
+        c=colors[i%len(colors)]*u(.78,1.21)
+        w=side*u(.009,.021)*(1+detail*.66)
+        start=len(m.p)
+        for p,t,h in [(o-w,.316,0),(o+w,.426,0),(a-w*.48,.921,1),(a+w*.48,.92,1),(b,1.17,1)]:
+            m.point(p,norm(d*.417+Y),c*t,.271,(.5,h))
+        m.strip(start,start+1,start+3,start+2)
+        m.f.append([start+2,start+3,start+4])
+        if detail==0 and i%7==0:
+            m.tube([b,b+Y*.049+d*.111],[.012,.0012],rgb('f7d496'),.59,4)
+    return m.output()
+
+def stump(lod,prone):
+    m=Model();r=random.Random(1207);u=r.uniform
+    sides=[21,12,6][lod];w=.429 if prone else .383
+    tilt=.365*X if prone else .034*Z
+    height=4.38 if prone else 1.21
+    origin=-Y*.31
+    trunk=rgb('6e442b')
+    m.tube([origin,O,Y*.57,Y*(height*.65),Y*height],[w*1.4,w*1.18,w,w*.919,w*.802],trunk,.083,sides,True)
+    for i in range(4 if lod else 8):
+        d=face(i*2.399);tip=d*u(.54,.72)-Y*u(.12,.34)
+        m.tube([Y*u(.29,.71),d*.44+Y*.13,tip],[.18,.135,.057],trunk*u(.74,1.16),.079,6-lod)
+    if prone:
+        for i in range(3,11):
+            a=Y*i*.365
+            d=face(i*2.7)
+            m.tube([a,a+d*u(.51,.694)+Y*.28],[.113,.052],trunk,.091,5-lod,True)
+    else:
+        for i in range(13):
+            d=face(i*2.413)
+            p=Y*height+d*w*.72
+            m.tube([p-Y*.09,p+d*.055+Y*u(.04,.248)],[.087,.012],rgb('916241'),.122,4)
+    moss=rgb('798728')
+    if lod!=2:
+        for i in range(16):
+            d=face(i*2.039)
+            p=Y*u(.083,height)+d*w
+            m.oval(p,[.185,.311,.194] if prone else [.147,.103,.166],moss*u(.66,1.25),.364,None,7-lod*3,5-lod*2)
+    if not lod:
+        for i in range(9):
+            d=face(.17*i+1.8);h=.427+i*.055
+            m.oval(Y*h+d*.437,[.114,.018,.093],rgb('d29964')*u(.84,1.23),.44,None,8,4)
+    p,f,n,c,t=m.output()
+    if prone:
+        p=p[:,[1,0,2]]*[1,-1,1]+[-2.17,.365,0]
+        n=n[:,[1,0,2]]*[1,-1,1]
+    return p,f,n,c,t
+
+class Library:
+    def __init__(self):
+        self.mesh={};self.v=[];self.f=[];self.index=0;self.offset=0
+    def add(self,k,kind,shapes):
+        records=[]
+        for p,t,n,c,uv in shapes:
+            a,f=vertex((p,n,c,uv,t),kind)
+            records.append([len(f),self.offset,self.index])
+            self.offset+=len(f);self.index+=len(p)
+            self.v.append(a);self.f.append(f)
+        self.mesh[k]=records
+    def shade(self,key):
+        # Scene mesh indices may change when new art is added. Select by
+        # shape, order and dimensions within that park, not absolute IDs.
+        scene=Scene(key+'-walk')
+        herbs=[];seen=set()
+        for (i,j,kind),rec,t,col,(v,n,c,uv,idx) in scene.iter(True):
+            if i in seen or kind!=9:continue
+            seen.add(i)
+            herbs.append((v,idx,n,c,uv))
+        for k,make in [('pine',forest.evergreen),('maple',forest.hardwood)]:
+            for i in range(3):
+                self.add(k+str(i),36,[make(i,lod,key=='OLYM') for lod in range(4)])
+        for i,a in enumerate(herbs[:6]):self.add('fern'+str(i),37,[a])
+        for i in range(2):self.add('log'+str(i),38,[stump(level,i==1) for level in range(3)])
+    def build(self,key):
+        desert=key=='JOTR'
+        if desert:
+            for i in range(5):
+                self.add('joshua'+str(i),35,[yucca.tree(i,j) for j in range(3)])
+            for species in ('sage','broom','juniper','claw','yucca','pear','straw','bloom','phacelia'):
+                self.add(species,35,[canopy.plant(species,j) for j in range(3)])
+            self.add('cholla',41,[cactus(37,j) for j in range(3)])
+            self.add('cholla1',41,[cactus(27,j) for j in range(3)])
+        else:self.shade(key)
+        for i,name in enumerate(('heel','crown','blade','shelf','quoin','round','mitten','corner','heel','crown','shelf','round')):
+            s=Stone(name,0,0,.63,1.08,.92,1.,i*27,i%5*3-6,(i%4-2)*6,.53+.126*(i%3),3441+i*73)
+            self.add('rock'+str(i),34,[s.faces(n) for n in (13,6,2)])
+            self.add('pebble'+str(i),40,[s.faces(n) for n in (2,1)])
+        palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
+        for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
+        files={'vb':store(np.vstack(self.v)),'ib':store(np.hstack(self.f))}
+        files['sky']=store(np.fromfile(HERE/'skull/paint/sky.png','u1'))
+        if desert:files['leaves']=store(np.fromfile(HERE/'skull/paint/leaves.png','u1'))
+        print(key,len(self.mesh),'species and shapes',self.index,'vertices',self.offset//3,'triangles',round(bytes_on_disk(files)*1.e-6,2),'MB')
+        save(key+'-kit',dict(version=1,code=key,meshes=self.mesh,files=files))
+if __name__=='__main__':
+    for k in sys.argv[1:] or ['JOTR','OLYM','YOSE']:Library().build(k)

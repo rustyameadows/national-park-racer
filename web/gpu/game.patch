@@ -113,6 +113,69 @@
  		if not obstacles:
  			d+=.115
  			continue
+--- a/explore/rover.gd
++++ b/explore/rover.gd
+@@ -10,6 +10,7 @@
+ const UP:=Vector3.UP
+ var ground:Ground
+ var pos:=Vector2.ZERO
++var _residual:=Vector2.ZERO
+ var velocity:=Vector2.ZERO
+ var heading:=.0
+ var kart:=false
+@@ -94,6 +95,7 @@
+ 	return live
+ 
+ func halt()->void:
++	_residual=Vector2.ZERO
+ 	cancel_boost()
+ 	velocity=Vector2.ZERO
+ 	speed=.0
+@@ -191,6 +193,7 @@
+ 	halt()
+ 	residual=carry
+ 	shoulder_held=held
++	_residual=Vector2.ZERO
+ 	pos=Vector2(spot.x,spot.y)
+ 	heading=spot.z
+ 	floor_y=ground.height(pos)
+@@ -262,9 +265,22 @@
+ 	var before:=pos
+ 	var old_floor:=air.floor_y
+ 	var moving:=velocity.length_squared()>=.000001
+-	if kart and (moving or air.active):_roll(wanted)
+-	elif moving:_walk(wanted)
++	# At 50 km from the trail origin, a float32 Vector2 advances in
++	# 3.9 mm increments. The first 120 Hz acceleration step is ~0.5 mm.
++	# Accumulate the remainder in local metres, then collide using exactly
++	# the representable displacement. A rounded step is not a collision.
++	var step:=wanted
++	if ground.region and moving:
++		var precise:=wanted+_residual
++		step=(before+precise)-before
++		_residual=precise-step
++	else:_residual=Vector2.ZERO
++	if kart and (moving or air.active):_roll(step)
++	elif moving:_walk(step)
+ 	var moved:=pos-before
++	var blocked:=moved!=step if ground.region else (wanted-moved).length_squared()>1.e-8
++	if blocked:_residual=Vector2.ZERO
++	elif ground.region:moved=wanted
+ 	var along:=moved.dot(direction)
+ 	var impact:=maxf(.0,(wanted-moved).length()/H-.8)
+ 	if impact>1.45 and kart and time-last_hit>.55 and returns.waiting<=.0:
+@@ -276,9 +292,8 @@
+ 		var rise:=air.floor_y-old_floor if kart else ground.height(pos)-ground.height(before)
+ 		grade=lerpf(grade,clampf(rise/maxf(.0001,moved.length())*signf(along),-1.,1.),.08)
+ 	else:grade=.0
+-	# Preserve sub-millimetre input on an unimpeded step. Measuring it
+-	# back from large world coordinates loses speed on the map outskirts.
+-	if (wanted-moved).length_squared()>1.e-8:velocity=moved/H
++	if blocked:
++		velocity=(moved/H).limit_length(velocity.length()) if ground.region else moved/H
+ 	if not moving or returns.waiting>.0:velocity=Vector2.ZERO
+ 	if kart and air.last_landing==time:
+ 		var sideways:=velocity.dot(right)
 --- a/explore/field.gd
 +++ b/explore/field.gd
 @@ -60,6 +60,7 @@
