@@ -31,6 +31,33 @@ function palette(code){
  return row.slice(0,3).flatMap((s,i)=>[...s.match(/../g).map(x=>(parseInt(x,16)/255)**2.2),i===2?row[3]-row[4]:0]);
 }
 const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12];
+// Only allocate a readback buffer on a requested postcard. Copy after
+// tone mapping, before presentation. The Godot surface contains the HUD.
+function stagePhoto(device,cmd,image){
+ const {width,height,format}=image;
+ const stride=Math.ceil(width*4/256)*256;
+ const buffer=device.createBuffer({label:'Postcard',size:stride*height,
+  usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+ cmd.copyTextureToBuffer({texture:image},{buffer,bytesPerRow:stride},[width,height]);
+ return async()=>{
+  const pixels=new ImageData(width,height);
+  try{
+   await buffer.mapAsync(GPUMapMode.READ);
+   const bytes=new Uint8Array(buffer.getMappedRange());
+   for(let y=0;y<height;y++)pixels.data.set(bytes.subarray(y*stride,y*stride+4*width),y*width*4);
+  }finally{buffer.destroy()}
+  const bgra=format==='bgra8unorm',p=pixels.data;
+  for(let i=0;i<p.length;i+=4){
+   if(bgra){const a=p[i];p[i]=p[i+2];p[i+2]=a}
+   p[i+3]=255;
+  }
+  const sheet=document.createElement('canvas');
+  sheet.width=width;sheet.height=height;
+  sheet.getContext('2d').putImageData(pixels,0,0);
+  return new Promise((resolve,reject)=>sheet.toBlob(file=>file?resolve(file):reject(Error('PNG encoding failed')),'image/png'));
+ };
+}
+
 export async function createView(d,canvas,options,assets,side){
  const fmt=navigator.gpu.getPreferredCanvasFormat(), width=canvas.width,height=canvas.height,aspect=width/height;
  const studio=options.studio,explore=options.explore,split=options.split_driver>=0;
@@ -421,7 +448,10 @@ export async function createView(d,canvas,options,assets,side){
   const p=cmd.beginRenderPass({label:'output',colorAttachments:[{view:screen,loadOp:'clear',storeOp:'store'}]});
   p.setPipeline(this.post);p.setBindGroup(0,this.postGroup);p.draw(3);p.end();
 
+  const shot=this.shot;
+  const encode=shot?stagePhoto(d,cmd,image):null;
   d.queue.submit([cmd.finish()]);
+  if(shot){this.shot=null;encode().then(shot.resolve,shot.reject)}
  }
  }
  return new View().init();

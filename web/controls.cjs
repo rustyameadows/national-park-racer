@@ -91,6 +91,7 @@ async function exercise(browser,mode,layout){
   await p.locator(race?'#race':'#launch').click();
   // The A that chose the park should never start a parked kart.
   await pad([],{[profile.a]:1});await state(mode);
+  await require('./gpu/tests/renderer.cjs')(p);
   if(!race){
    const parked=await place();await wait(1000);
    assert.equal(await place(),parked,'button held through loading began driving');
@@ -136,7 +137,13 @@ async function exercise(browser,mode,layout){
    await press(4);await state('map');await shot('reports');await press(11);await wait(520);
    assert.equal(await place(),start,'R3 moved the kart on the map');
    await press(profile.b);await state('drive');
-   await press(8);await state('map');await press(8);await state('drive');
+   await press(8);
+   const fullPark=await p.evaluate(()=>!!window.parkScene?.roam);
+   if(fullPark)await p.locator('#sheet[open][data-page=atlas]').waitFor();
+   else await state('map');
+   await press(8);
+   if(fullPark)await p.locator('#sheet[open]').waitFor({state:'hidden'});
+   await state('drive');
    await press(4,730);await state('air');await press(profile.b);await state('drive');
    await wait(630);assert.equal(await place(),start,'map, menu or free camera changed the parked position');
   }else{

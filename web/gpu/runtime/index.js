@@ -15,7 +15,27 @@ class Stage {
   this.o=o;this.roam=assets.region;this.device=d;this.assets=assets;this.views=views;this.report=report;
   this.actors=assets.cast.actors;this.slots=new Map();this.frames=0;
   this.frameSize=head+(this.actors+maxPins)*12;
-  this.history=[];this.last=performance.now();
+  this.history=[];this.last=performance.now();this.photoStatus=1;
+ }
+ postcard(){
+  if(!this.o.explore||this.photoStatus===0)return false;
+  const view=this.views[0];
+  this.photoStatus=0;
+  let job;
+  const task=new Promise((resolve,reject)=>{job={resolve,reject};view.shot=job});
+  const timer=setTimeout(()=>job.reject(Error('Postcard timeout')),9000);
+  task.then(file=>{
+   const link=document.createElement('a');
+   const url=URL.createObjectURL(file);
+   link.href=url;link.download='PARKBOUND-'+this.o.code+'.png';
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),20000);
+   this.photoStatus=1;
+  }).catch(error=>{console.warn('Postcard unavailable',error);this.photoStatus=-1}).finally(()=>{
+   if(view.shot===job)view.shot=null;
+   clearTimeout(timer);
+  });
+  return true;
  }
  attach(id,n,tracks){
   const info=this.assets.cast.drivers[id];

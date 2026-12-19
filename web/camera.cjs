@@ -42,6 +42,7 @@ fs.mkdirSync(dir,{recursive:true});
   await p.goto(base+'?park='+tag);
   await p.locator('#launch').click();
   await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive',null,{timeout:155000});
+  await require('./gpu/tests/renderer.cjs')(p);
   await pause(1250);
   const start=await place();
   await p.evaluate(()=>window.plug(true));await pause(350);
@@ -60,9 +61,10 @@ fs.mkdirSync(dir,{recursive:true});
   assert.ok(report.parkedPan>6&&report.parkedDrift<report.parkedPan*.3,'Stationary view should hold');
   assert.ok(report.afterRecenter<report.parkedPan*.35&&report.switchView>5,'Camera recenter or switch failed');
   assert.ok(report.movedWhileParked<.06,'Looking should never steer the car');
-  await pad([.11,0,-.65,.02],{7:.72});await pause(1180);
+  // Standard controller A and B. Either trigger fires a boost.
+  await pad([.11,0,-.65,.02],{0:1});await pause(1180);
   await sample('turn');report.driveDelta=Math.abs(await place()-start);
-  await pad([],{5:1});await pause(800);await pad();
+  await pad([],{1:1});await pause(720);await pad();
   assert.ok(report.driveDelta>.1,'Kart did not move while looking');
   // Separate the effect of the right stick from forward motion. The
   // orbit from the moving shot should still be visible after braking.
@@ -78,6 +80,11 @@ fs.mkdirSync(dir,{recursive:true});
   // the camera spinning until the next controller connects.
   await pad([0,0,.74,.06]);await pause(440);
   await p.evaluate(()=>window.plug(false));await pause(610);
+  await p.locator('#sheet[data-page="recover"][open]').waitFor();
+  await sample('recovery');
+  await p.locator('#keepPlaying').click();
+  await p.locator('#sheet').waitFor({state:'hidden'});
+  await pause(570);
   const unplugged=await sample('unplugged');
   await pause(790);
   report.afterDisconnect=delta(unplugged,await sample('unplugged-hold'));

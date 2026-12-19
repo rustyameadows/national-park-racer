@@ -21,6 +21,7 @@ async function test(b,tag,kind){
   await p.goto(base+'?park='+tag);
   await p.locator('#launch').click();
   await state('drive',145000);
+  await require('./gpu/tests/renderer.cjs')(p);
   await wait(900);
   const origin=await read();
   await snap('start');

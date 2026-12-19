@@ -347,7 +347,23 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -440,7 +499,7 @@
+@@ -392,6 +451,15 @@
+ 	finds.show_world()
+ 	var was:bool=ui.visible
+ 	ui.hide()
++	if OS.has_feature("web") and trail.ground.region:
++		var stage=JavaScriptBridge.get_interface("parkScene")
++		if stage and stage.postcard():
++			while stage.photoStatus==0:
++				await get_tree().process_frame
++			mark("Postcard ready" if stage.photoStatus>0 else "Couldn’t save postcard")
++		ui.visible=was
++		postcard=false
++		return
+ 	await RenderingServer.frame_post_draw
+ 	var image:=get_viewport().get_texture().get_image()
+ 	if OS.has_feature("web"):
+@@ -440,7 +508,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -356,7 +372,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,6 +530,24 @@
+@@ -471,6 +539,24 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -381,7 +397,7 @@
  func return_to_trail()->void:
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
-@@ -515,10 +592,15 @@
+@@ -515,10 +601,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -398,7 +414,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +618,9 @@
+@@ -536,8 +627,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -409,7 +425,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +709,7 @@
+@@ -626,6 +718,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -417,7 +433,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +924,14 @@
+@@ -840,6 +933,14 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -432,7 +448,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,6 +950,20 @@
+@@ -858,6 +959,20 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -453,7 +469,7 @@
  		if has_kart:rig.turn(dt,rover)
  		# Let the radio clock run, but never sweep a pickup or delivery
  		# across a rescue, from midair or in deep water.
-@@ -919,6 +1025,7 @@
+@@ -919,6 +1034,7 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -654,3 +670,15 @@
  	elif v.edge_warning<23.:
  		draw_string_hint("Survey boundary   ·   %d m     /     %s   Return to loop"%[roundi(v.edge_warning),"Map" if pad else "T"],Vector2(640,107),439.)
  	elif dispatch.f.banner>.0 and dispatch.f.event==dispatch.f.RETURNED:
+--- a/explore/dispatch.gd
++++ b/explore/dispatch.gd
+@@ -79,7 +79,8 @@
+ 
+ func toggle()->void:
+ 	if not v.mode_map:
+-		v.toggle_map()
++		# Reports always use the trail guide, even with the park atlas installed.
++		v._set_map(true)
+ 		opened=false
+ 	opened=not opened
+ 	if opened:

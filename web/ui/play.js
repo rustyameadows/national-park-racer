@@ -346,6 +346,7 @@ window.parkFail=message=>{
 };
 window.parkReady=()=>{
  if(ready)return;
+ Pads.armLaunch(mode==='race');
  ready=window.ready=playing=true;launching=false;
  $('desk').hidden=true;$('play').classList.remove('booting');$('canvas').focus();
  updateAudio();touchView(lastView||mode,true);Controller.ready();Duo.ready();

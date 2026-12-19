@@ -97,6 +97,7 @@ async function check(browser,stage,format='full',same=false,code='joshua-tree'){
   await tap(2,9);
   await input(0,{[left]:1});
   await wait(.7);await frame('grid',true);
+  await require('./gpu/tests/renderer.cjs')(p,2);
   await wait(4.3);
   let result=await frame('left-only',true);
   assert.ok(result[0].gas>37&&result[1].gas<26,'only left driver accelerated');

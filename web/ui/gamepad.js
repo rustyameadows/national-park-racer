@@ -152,10 +152,20 @@ const Pads=(()=>{
  }
  const active=b=>b?.pressed||b?.value>.5;
  const signals=p=>p.buttons.slice(0,16).some(active)||p.axes.some(a=>Math.abs(a)>.28);
- const seen=new Map(),guard=new Set(),starting=new Set();
+ const seen=new Map(),guard=new Set(),starting=new Set(),launchButtons=new Map();
+ // A fast renderer can present the first frame before Godot has sampled
+ // the controller. Suppress each already-held button through launch, then
+ // free that one button on release. Steering and orbit stay independent.
+ function armLaunch(racing){
+  for(const pad of poll()){
+   if(!pad)continue;
+   const held=pad.buttons.map((b,i)=>!!(b?.pressed||b?.value>.18)&&(!racing||i!==0));
+   if(held.some(Boolean))launchButtons.set(pad.index,held);
+  }
+ }
  function forget(index){
   if(local?.index===index)closeLocal();
-  profiles.delete(index);neutral.delete(index);seen.delete(index);guard.delete(index);starting.delete(index);
+  launchButtons.delete(index);profiles.delete(index);neutral.delete(index);seen.delete(index);guard.delete(index);starting.delete(index);
  }
  window.addEventListener('gamepaddisconnected',e=>forget(e.gamepad.index));
  window.addEventListener('gamepadconnected',e=>{
@@ -219,6 +229,15 @@ const Pads=(()=>{
    starting.delete(p.index);
   }
   if(!input)guard.delete(p.index);
+  const held=launchButtons.get(p.index);
+  if(held){
+   for(let i=0;i<held.length;i++){
+    const b=buttons[i];
+    if(!b?.pressed&&!(b?.value>.15))held[i]=false;
+    if(held[i]&&engine)buttons[i]=blank;
+   }
+   if(!held.some(Boolean))launchButtons.delete(p.index);
+  }
   pad.blocked=guard.has(p.index);
   if(engine&&(pad.blocked||$('sheet').open||document.hidden||unfocused)){
    pad.axes=[0,0,0,0];pad.buttons=buttons.map(()=>blank);
@@ -255,6 +274,6 @@ const Pads=(()=>{
   if(pair.length>2)scan=null;
   return options.includes(pair)?pair:'';
  };
- return {poll,raw,signals,active,update,reset,exchange,families,styles,hasEastA,connectedName,
+ return {poll,raw,signals,active,armLaunch,update,reset,exchange,families,styles,hasEastA,connectedName,
   block:pad=>{if(pad)guard.add(pad.index)},get unavailable(){return unavailable}};
 })();

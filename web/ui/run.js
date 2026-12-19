@@ -107,5 +107,6 @@ async function runPark(options,draw) {
  draw(.97,total,total);
  window.parkWasm=null;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ Pads.armLaunch(!options.explore&&!options.studio);
  await game.start({args:['--main-pack','park.pck']});
 }
