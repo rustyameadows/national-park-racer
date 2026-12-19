@@ -59,13 +59,34 @@ function stagePhoto(device,cmd,image){
 }
 
 export async function createView(d,canvas,options,assets,side){
- const fmt=navigator.gpu.getPreferredCanvasFormat(), width=canvas.width,height=canvas.height,aspect=width/height;
+ const fmt=navigator.gpu.getPreferredCanvasFormat();
+ let width=0,height=0,aspect=1;
  const studio=options.studio,explore=options.explore,split=options.split_driver>=0;
  const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR'].includes(park);
  const quality=options.quality==='high'||studio,fast=!!options.lite&&!studio,msaa=fast?1:4;
  const climate=studio?0:({JOTR:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
  const {world,map,inks,cast,detail,region}=assets;
  class View{
+ // Godot can change the drawing buffer during fullscreen or rotation.
+ // Only screen-sized targets change. Keep terrain, sun, tire masks, driver
+ // rigs and pipeline state live, including on both sides of a split race.
+ resize(w,h){
+  if(!w||!h||(width===w&&height===h))return;
+  for(const t of [this.ms,this.hdr,this.depth,this.canopy,this.reflectDepth])t?.destroy();
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
+  width=w;height=h;aspect=w/h;
+  this.ms=msaa>1?target(d,width,height,format,msaa,'MSAA'):null;
+  this.hdr=target(d,width,height,format,1,'HDR resolved');
+  this.depth=target(d,width,height,'depth32float',msaa,'Reversed camera depth');
+  const rw=this.mirrors?Math.ceil(width*(quality?.67:.45)):2,rh=this.mirrors?Math.ceil(height*(quality?.67:.45)):2;
+  this.canopy=target(d,rw,rh,format,1,'Road reflection');
+  this.reflectDepth=target(d,rw,rh,'depth24plus',1,'Reflect depth');
+  this.updateHalo();
+  this.updatePost?.();
+  this.fx?.setDepth(this.depth);
+  this.stamp.size=[width,height];
+ }
  async init(){
   this.d=d;this.stamp={};this.driverBinds=new Map();
   this.ctx=canvas.getContext('webgpu');
@@ -78,20 +99,17 @@ export async function createView(d,canvas,options,assets,side){
   this.size1=studio?512:fast?2048:4096;
   this.ns=target(d,this.size0,this.size0,'depth32float',1,'Contact shadows');
   this.fs=target(d,this.size1,this.size1,'depth32float',1,'Park shadows');
-  this.ms=msaa>1?target(d,width,height,format,msaa,'MSAA'):null;
-  this.hdr=target(d,width,height,format,1,'HDR resolved');
-  this.depth=target(d,width,height,'depth32float',msaa,'Reversed camera depth');
+
   const repeat=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:fast?1:quality?8:4,addressModeU:'repeat',addressModeV:'repeat'});
   const clamp=d.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear'});
   const pcf=d.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
   this.mirrors=!studio&&!fast;
-  const rw=this.mirrors?Math.ceil(width*(quality?.67:.45)):2,rh=this.mirrors?Math.ceil(height*(quality?.67:.45)):2;
-  this.canopy=target(d,rw,rh,format,1,'Road reflection');
-  this.reflectDepth=target(d,rw,rh,'depth24plus',1,'Reflect depth');
+
   const commonLayout=layout(d,[[vs|usage,'buffer','uniform'],[vs,'buffer','read-only-storage'],[usage,'sampler','filtering'],[usage,'sampler','filtering'],...Array.from({length:7},()=>[usage,'texture','float']),[vs,'buffer','read-only-storage'],[vs|usage,'buffer','read-only-storage'],[usage,'texture','float'],[vs,'buffer','read-only-storage'],[usage,'texture','float'],[usage,'texture','float'],[usage,'texture','float'],[usage,'texture','float'],[vs,'texture','unfilterable-float']]);
   this.wakes=new TireMask(d);
   const sunLayout=layout(d,[[usage,'texture','depth'],[usage,'texture','depth'],[usage,'sampler','comparison'],[usage,'texture','float'],[usage,'texture','float']]);
-  this.halo=bind(d,null,[this.ns,this.fs,pcf,this.canopy,this.wakes.target],0,sunLayout);
+  this.updateHalo=()=>{this.halo=bind(d,null,[this.ns,this.fs,pcf,this.canopy,this.wakes.target],0,sunLayout)};
+  this.resize(canvas.width,canvas.height);
   this.uniform=d.createBuffer({size:1280,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
   this.value=new Float32Array(320);this.value.set(palette(park),272);
   this.poseData=new Float32Array(cast.actors*16);
@@ -169,7 +187,8 @@ export async function createView(d,canvas,options,assets,side){
   const code=base+triangle+post.replace('DEPTH_KIND',suffix).replace('QUALITY_FLAG',quality?'2':fast?'0':'1');
   const module=await shader(d,'post',code);
   this.post=await d.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'screen'},fragment:{module,entryPoint:'printImage',targets:[{format:fmt}]}});
-  this.postGroup=bind(d,this.post,[this.uniform,clamp,this.hdr,this.depth,this.fs]);
+  this.updatePost=()=>{this.postGroup=bind(d,this.post,[this.uniform,clamp,this.hdr,this.depth,this.fs])};
+  this.updatePost();
  }
  partFrame(i){return this.frames[(i+146)%146]||this.frame}
  groundContext(){

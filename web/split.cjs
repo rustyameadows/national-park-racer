@@ -156,6 +156,10 @@ async function check(browser,stage,format='full',same=false,code='joshua-tree'){
   await input(3);
   await p.setViewportSize({width:1440,height:900});
   await p.waitForTimeout(880);
+  if(process.env.PARKBOUND_TEST_GPU==='1'){
+   await p.waitForFunction(()=>parkScene.views.every(v=>v.hdr.width===720&&v.depth.height===810));
+   assert.deepEqual(await p.evaluate(()=>Array.from(document.querySelectorAll('.park-world'),c=>[c.width,c.height])),[[720,810],[720,810]]);
+  }
   await frame('resize');
   assert.deepEqual(errors,[]);
   console.log('Passed',code,format,same?'identical controllers':'Hub + Switch Pro');

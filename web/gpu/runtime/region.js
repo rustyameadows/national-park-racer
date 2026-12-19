@@ -58,6 +58,25 @@ export class Region extends District{
   this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads and paths',size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
+ stop(){
+  this.seq++;this.viewQueue.length=0;this.target.clear();
+  this.worker.terminate();
+  for(const job of this.jobs.values())job.reject(Error('Terrain worker stopped'));
+  this.jobs.clear();
+  this.formation?.detail?.dispose();
+ }
+ async reconnect(old){
+  // Retain the CPU contact sheet, the pin, any parked return point and the
+  // tunnel layer. Re-landing a kart through travel() would reset the player.
+  for(const k of ['arrival','waypoints','drives','destination','at','tunnel','parked','active'])this[k]=old[k];
+  const stone=old.showRock||old.parked?.rock;
+  await Promise.all([stone&&this.rocks(),(old.patch||old.parked?.point)&&this.stands.start()]);
+  if(old.patch){
+   this.use({...old.patch,approach:old.longRoad,overview:old.viewpoint});
+   this.regenerate=true;
+  }
+  if(this.hasRock)this.changeSite(this.at.x,this.at.z);
+ }
  margin(x,z){
   const [x0,z0,w]=this.home;
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);

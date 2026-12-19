@@ -17,6 +17,31 @@ class Stage {
   this.frameSize=head+(this.actors+maxPins)*12;
   this.history=[];this.last=performance.now();this.photoStatus=1;
  }
+ // The simulation and HUD live on the other canvas. When WebGPU goes
+ // away they can stay paused while only the presentation is replaced.
+ stop(){
+  if(this.stopped)return;
+  this.stopped=this.failed=true;
+  for(const v of this.views){
+   v.shot?.reject(Error('Graphics connection lost'));v.shot=null;
+   v.ctx.unconfigure();v.ctx.canvas.remove();
+  }
+  this.roam?.stop();
+  this.assets.detail.dispose();
+  this.device.destroy();
+ }
+ async reconnect(){
+  this.stop();
+  const next=await open({...this.o,driver:this.status?.driver??this.o.driver},
+   this.hud,this.read,()=>{},this.notify);
+  if(!next)throw Error('The graphics adapter remains unavailable');
+  try{
+   if(this.roam)await next.roam.reconnect(this.roam);
+   await next.device.queue.onSubmittedWorkDone();
+   if(next.failed)throw Error('The new device could not restore the current scene');
+   return next;
+  }catch(e){next.stop();throw e}
+ }
  postcard(){
   if(!this.o.explore||this.photoStatus===0)return false;
   const view=this.views[0];
@@ -95,7 +120,11 @@ class Stage {
    const cameras=screens.map(f=>[f[19],f[23],f[27]]);
    this.assets.detail.setFocus(cameras);
    const state={drivers,values,cues,events,night,weather,finds,screens,main:[0,second]};
-   for(const view of this.views)view.render(state);
+   const w=this.hud.width/this.views.length,h=this.hud.height;
+   for(const view of this.views){
+    view.resize(w,h);
+    view.render(state);
+   }
    const now=performance.now();
    this.frames++;
    if(this.frames>1)this.history.push([start-this.last,now-start]);
@@ -120,12 +149,12 @@ export async function open(options,hud,read,plan,report,onDevice){
  if(!adapter||adapter.info?.isFallbackAdapter)return null;
  const d=await adapter.requestDevice();
  onDevice?.();
- let ready=false,failed=false;
+ let stage=null,failed=false;
  function issue(error){
   if(failed)return;
   failed=true;
-  console.error(error);
-  if(ready)report(error);
+  if(stage){stage.failed=true;report(error)}
+  else console.error(error);
  }
  d.addEventListener('uncapturederror',e=>issue(e.error));
  d.lost.then(info=>{if(info.reason!=='destroyed')issue(Error('WebGPU device disconnected. '+info.message))});
@@ -143,9 +172,11 @@ export async function open(options,hud,read,plan,report,onDevice){
   await d.queue.onSubmittedWorkDone();
   if(failed)throw Error('Could not initialize WebGPU');
   for(const node of nodes)hud.parentNode.append(node);
-  const stage=new Stage(d,options,assets,views,issue);
+  stage=new Stage(d,options,assets,views,issue);
+  stage.notify=report;
+  stage.read=read;
+  stage.hud=hud;
   stage.adapter=adapter.info?.architecture||'hardware';
-  ready=true;
   return stage;
  }catch(error){
   d.destroy();throw error;

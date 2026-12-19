@@ -95,6 +95,8 @@ a{color:#ffe099}
 #route{color:var(--gold)}
 #load progress{width:min(440px,80vw);appearance:none;border:0;border-radius:12px;overflow:hidden;background:#53726d;height:10px}
 progress::-webkit-progress-bar{background:#53726d}progress::-webkit-progress-value{background:#ffbd43;border-radius:12px}progress::-moz-progress-bar{background:#ffbd43}
+#amount.recovery{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+#amount.recovery button{padding:0 1.25em;border-radius:14px;min-height:46px}
 #amount{color:#cee2d4;font-variant-numeric:tabular-nums;font-size:.95rem}
 #cancel{margin-top:1rem}
 #play{background:#020d0c;position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center}

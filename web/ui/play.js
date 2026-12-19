@@ -307,6 +307,7 @@ gameCanvas.addEventListener('webglcontextlost',()=>{
  $('cancel').focus();
 });
 window.parkPreparing=()=>{
+ if(graphicsLost)return;
  $('progress').value=.99;
  $('message').textContent='Getting ready to drive…';
  $('amount').textContent='Preparing lighting and effects';
@@ -342,27 +343,68 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  });
 }
 window.parkTick=(state,fps,measure)=>{window.live=[state,fps,measure];touchView(state)};
+// Keep the original simulation paused through a lost 3D device. A failed
+// restart stays on this screen. Only the player can abandon the current run.
+let graphicsLost=false;
 window.parkRenderError=error=>{
- console.error('3D surface error',error);
+ if(graphicsLost)return;
+ graphicsLost=true;
+ console.warn('WebGPU stopped',error);
+ playing=false;launching=true;window.ready=false;
  release();
+ if(document.pointerLockElement===gameCanvas)document.exitPointerLock();
+ if($('sheet').open)$('sheet').close();
  window.parkControl?.('pause',true);
  $('desk').hidden=false;$('play').hidden=true;$('load').hidden=false;
- $('message').textContent='The graphics device stopped. Reload to reconnect, or use the compatibility renderer.';
  $('progress').hidden=true;
- $('amount').textContent='';
- const recover=document.createElement('button');
- recover.textContent='Use compatibility renderer';recover.onclick=()=>{
-  const url=new URL(location.href);url.searchParams.set('renderer','gl');location.assign(url);
+ const amount=$('amount');
+ amount.textContent='';amount.classList.add('recovery');
+ const retry=document.createElement('button'),fallback=document.createElement('button');
+ const held=ready&&window.parkScene&&window.parkControl;
+ $('message').textContent=held?'Game paused. The graphics connection dropped.':'The graphics connection dropped.';
+ if(held){
+  retry.id='reconnectGPU';retry.className='primary';retry.textContent='Reconnect and resume';
+  retry.onclick=async()=>{
+   retry.disabled=true;
+   $('message').textContent='Restoring the view…';
+   try{
+    const next=await window.parkScene.reconnect();
+    window.parkScene=next;
+    window.parkControl('new_renderer');
+    await next.device.queue.onSubmittedWorkDone();
+    if(next.failed||!next.frames)throw Error('No view was restored');
+    graphicsLost=false;unfocused=false;
+    $('desk').hidden=true;$('play').hidden=false;
+    amount.replaceChildren();amount.classList.remove('recovery');
+    playing=true;window.ready=true;launching=false;
+    fitCanvas();gameCanvas.focus({preventScroll:true});
+    window.parkControl('focus',Duo.repair||document.hidden);
+    updateAudio();touchView(lastView||mode,true);Duo.ready();
+    if(document.hidden||!document.hasFocus())suspend();
+   }catch(e){
+    console.warn('Could not restore graphics',e);
+    $('message').textContent='Still paused. Try again or go back to parks.';
+    retry.disabled=false;retry.focus();
+   }
+  };
+  amount.append(retry);
+ }
+ fallback.id='useGL';fallback.className='glass';fallback.textContent='Open WebGL 2 menu';
+ fallback.onclick=()=>{
+  const url=new URL(location.href);
+  url.searchParams.set('renderer','gl');url.searchParams.delete('place');
+  location.assign(url);
  };
- $('amount').append(recover);
+ amount.append(fallback);
+ (held?retry:$('cancel')).focus();
 };
 window.parkFail=message=>{
- if(ready)return;
+ if(ready||graphicsLost)return;
  $('message').textContent=message;$('amount').textContent='';$('progress').hidden=true;
 };
 let arriving=false;
 window.parkReady=async()=>{
- if(ready||arriving)return;
+ if(ready||arriving||graphicsLost)return;
  if((mode==='guided'||mode==='drive')&&Departures.away()){
   arriving=true;
   try{await Departures.arrive(mode==='guided')}
@@ -372,6 +414,7 @@ window.parkReady=async()=>{
    return;
   }finally{arriving=false}
  }
+ if(graphicsLost)return;
  Pads.armLaunch(mode==='race');
  ready=window.ready=playing=true;launching=false;
  $('desk').hidden=true;$('play').classList.remove('booting');$('canvas').focus();
@@ -396,6 +439,7 @@ async function start(kind){
   const script=document.createElement('script');script.src='park.js';
   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Could not load the engine. Check your connection.'));document.head.append(script)});
   await runPark({code:tag,driver,quality,...duoOptions,studio:kind==='studio',explore:kind==='drive'||kind==='guided',guided:kind==='guided'&&!alternate,drive_explore:kind==='drive'||alternate,touch:useTouch(),autodrive:false,weather,night,difficulty,rear_grid:rearGrid,auto_gas:autoGas,items:rules==='on',boosts:rules!=='driving',lite},(value,loaded,total)=>{
+   if(graphicsLost)return;
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+(alternate?Departures.current().name:parks[tag][2])+'…':'Packing the kart…';
   });

@@ -85,6 +85,14 @@ func _command(event:Array)->void:
 				host.visit.pin=Vector2(float(event[1]),float(event[2]))
 				host.visit.mark("Destination pinned")
 		"touch":get_tree().set_meta("touch",bool(event[1]))
+		"new_renderer":
+			if not scene_port or not get_tree().paused:return
+			# Bind the existing karts and the terrain contacts to the new device.
+			# Submit a stationary frame before the player is allowed to resume.
+			var clock:float=scene_port.clock
+			scene_port=preload("web_scene.gd").new(self)
+			scene_port.clock=clock
+			scene_port.submit(.0)
 		"pause":
 			_release()
 			get_tree().paused=bool(event[1])

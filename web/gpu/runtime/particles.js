@@ -11,7 +11,8 @@ const colors=[[.22,1.74,3.86],[3.84,1.64,.197],[3.16,.23,.091]];
 export class EffectBatch {
  async init(d,code,format,count,commonLayout,depth){
   const attenuation=d.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'depth',multisampled:count>1}}]});
-  this.fade=d.createBindGroup({layout:attenuation,entries:[{binding:0,resource:depth.createView()}]});
+  this.setDepth=texture=>{this.fade=d.createBindGroup({layout:attenuation,entries:[{binding:0,resource:texture.createView()}]})};
+  this.setDepth(depth);
   const layout=d.createPipelineLayout({bindGroupLayouts:[commonLayout,attenuation]});
   code=code.replace('DEPTH_KIND',count===4?'multisampled_2d':'2d');
   this.values=new Float32Array(20*9360);
