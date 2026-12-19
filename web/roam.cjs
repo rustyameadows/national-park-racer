@@ -45,15 +45,25 @@ fs.mkdirSync(dir,{recursive:true});
   assert.ok(comparison.range>60&&comparison.delta<8,'Postcard did not match the view');
   await key('h');return comparison;
  }
+ async function trailGuide(){
+  await key('m');
+  if(await p.evaluate(()=>!!window.parkScene?.roam)){
+   await p.locator('#sheet [data-tool="local"]').click({timeout:5000});
+  }
+  await state('map');
+ }
  async function visit(tag){
   const record=parks[tag]={landed:[],sectors:[]};
   await p.goto(base+'?park='+tag,{waitUntil:'load',timeout:42000});
   await p.locator('#launch').click();await state('drive',150000);await wait(800);
   record.photo=await postcard(tag);
+  const gpu=await p.evaluate(()=>!!window.parkScene?.roam);
+  if(process.env.PARKBOUND_TEST_GPU)assert.ok(gpu,'Expected WebGPU');
+  if(gpu)record.stream=[];
   for(let i=0;i<16;i++){
    // The north-up full extent on a 1280 x 720 viewport is 600 pixels square.
    const x=119+(i%4)*150,y=121+Math.floor(i/4)*150;
-   await key('m');await state('map');
+   await trailGuide();
    let dest=null;
    for(const [dx,dy] of [[0,0],[42,26],[-35,45],[26,-34],[-38,-22]]){
     await p.mouse.click(x+dx,y+dy,{button:'right',delay:58});
@@ -65,6 +75,24 @@ fs.mkdirSync(dir,{recursive:true});
    await wait(510);const at=await live();
    assert.equal(at[0],'drive');assert.ok(Number.isFinite(at[2]));
    record.landed.push([i,...dest,at[2]]);
+   if(gpu){
+    // In WebGPU a region of the trail guide can span multiple spatial
+    // mesh pages. Confirm the actual working set and the cached buffers.
+    await p.waitForFunction(()=>{
+     const d=window.parkScene.assets.detail;
+     return !d.queue.length&&!d.inFlight.size&&d.live.size>0;
+    },null,{timeout:9200});
+    const info=await p.evaluate(async()=>{
+     const d=window.parkScene.assets.detail;
+     const s=d.summary();
+     const disk=await caches.open('parkbound-sectors-1');
+     const cached=new Set((await disk.keys()).map(k=>new URL(k.url).pathname));
+     const ok=b=>Object.values(b.files).every(f=>f.chunks.every(([path])=>cached.has('/gpu/'+path)));
+     return {...s,ids:[...d.live.keys()],verified:[...d.live.values()].every(ok)};
+    });
+    assert.equal(info.missed,0);assert.ok(info.bytes<=info.limit);assert.ok(info.verified);
+    record.stream.push(info);record.sectors.push(i);
+   }
    await shot(tag+'-field-'+String(i).padStart(2,'0'));
    if(i%4===0){
     await p.mouse.move(385,291);await p.mouse.down();
@@ -79,15 +107,20 @@ fs.mkdirSync(dir,{recursive:true});
    const keys=new Set(urls.map(k=>new URL(k.url).pathname));
    return Array.from({length:16},(_,i)=>i).filter(i=>packParts(code+'z'+i).every(s=>keys.has('/'+s[0])));
   },tag);
-  for(let retry=0;retry<=35;retry++){
+  if(!gpu)for(let retry=0;retry<=35;retry++){
    record.sectors=await sectors();
    if(record.sectors.length===16)break;
    await wait(220);
   }
   console.log(tag,record.landed.length,'landings, sectors',record.sectors.join(','));
   assert.equal(record.sectors.length,16);
+  if(gpu){
+   const seen=new Set(record.stream.flatMap(s=>s.ids));
+   console.log(tag,seen.size,'distinct mesh pages',record.stream.at(-1).retired,'retired');
+   assert.ok(seen.size>=16&&record.stream.at(-1).retired>0);
+  }
   assert.ok(new Set(record.landed.map(row=>Math.round(row[3]))).size>=10,'Repeated map position');
-  await key('m');await state('map');await p.mouse.click(860,541);await state('drive');
+  await trailGuide();await p.mouse.click(860,541);await state('drive');
   await wait(850);await shot(tag+'-return');
   await p.keyboard.down('w');await p.keyboard.down('ArrowLeft');await wait(1550);
   await p.keyboard.up('w');await p.keyboard.up('ArrowLeft');await wait(520);

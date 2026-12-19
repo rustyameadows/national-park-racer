@@ -40,7 +40,7 @@ async function visit(browser,tag,control){
   await wait(130);
  };
  async function open(){
-  if(pad){await click(8); await state('map'); await click(15)}
+  if(pad)await click(4); // Tap the left bumper to open the ranger log.
   else if(touch)await tap(96,112);
   else await p.keyboard.press('l');
   await state('map'); await wait(165);
@@ -53,7 +53,7 @@ async function visit(browser,tag,control){
  }
  async function forward(...until){
   const go=p.locator('#touchbar button[data-key="W"]');
-  if(pad)await press(7,.78);
+  if(pad)await press(0); // South face button on the standard pad.
   else if(touch){
    const b=await go.boundingBox();
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:b.x+b.width*.5,y:b.y+b.height*.5}]});
