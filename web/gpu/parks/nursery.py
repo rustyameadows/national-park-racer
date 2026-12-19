@@ -16,7 +16,7 @@ from granite import Stone
 from form import normals, surface_details
 from quartz import geology
 import stone_caps
-import solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
+import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 
@@ -248,6 +248,10 @@ class Library:
             wawona.build(self)
             entrance.build(self)
             glacier.build(self)
+            full=Library()
+            sequoia.build(self,full)
+            focus=dict(x=-1968,z=26809,range=1000,meshes=full.mesh,
+                       files=dict(vb=store(np.vstack(full.v),predict=True),ib=store(np.hstack(full.f),predict=True)))
         if desert:
             prospect.architecture(self)
             twin.fixtures(self)

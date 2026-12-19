@@ -1,3 +1,4 @@
+import {groveName} from './mariposa.js';
 import {fallsSpan,overFalls} from './solduc.js';
 import {onBridge} from './mora.js';
 import {below,onDeck,lining,shoulder,terrace} from './wawona.js';
@@ -339,6 +340,8 @@ export class Region extends District{
   return this.hasRock?clamp((30-Math.hypot(x+1398,z-9804))*.053,0,1):0;
  }
  widen(x,z,angle){
+  if(this.valley&&x> -1611&&z>26770&&z<26835)return 74*this.vista(x,z);
+  if(this.valley&&x> -1552&&z>26720&&z<26743)return 62*this.vista(x,z);
   if(this.meta.code==='OLYM')return this.terraceLift(x,z)*4.38;
   if(!this.hasRock||x<14390||x>14660)return 0;
   const arch=z>3010&&z<3060;
@@ -359,6 +362,10 @@ export class Region extends District{
    if(x>8536&&x<8582&&z> -9771&&z< -9735)return (x>8553?.098:.112)*this.terraceLift(x,z);
    if(x>29900&&x<30660&&z< -13450&&z> -14400)return .103*clamp((328-Math.hypot(x-30308,z+13805))/200,0,1);
    if(z< -9400&&z> -9660&&x< -53320)return .148*clamp((107-Math.hypot(x+53429,z+9582))/48,0,1);
+  }else if(this.valley&&x> -1611&&x< -1501&&z>26684&&z<26845){
+   const giant=.406*clamp((29-Math.hypot(x+1582,z-26802))/18,0,1);
+   const passage=.192*clamp((12-Math.hypot(x+1530,z-26736))/7,0,1);
+   return Math.max(giant,passage);
   }else if(this.valley&&z< -17580&&x>29800){
    return .143*clamp((18-Math.hypot(x-29829,z+17602))/10,0,1);
   }else if(this.valley&&z<1723&&x>1485&&x<1563){
@@ -453,6 +460,10 @@ export class Region extends District{
    if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
    if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
    if(Math.hypot(x+51944,z+7374)<572)return 'Mora Road';
+  }
+  if(this.valley&&this.at.z>26500){
+   const label=groveName(this.at.x,this.at.z);
+   if(label)return label;
   }
   if(this.showRock&&this.formation)return 'Skull Rock';
   return stopDistance(stop,this.at)<650?stop.name:'';

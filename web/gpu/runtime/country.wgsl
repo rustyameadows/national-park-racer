@@ -411,6 +411,11 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  }else{
   let golden=mix(vec3f(.285,.145,.063),vec3f(.552,.336,.169),variation);
   flora=mix(flora,golden,.417*meadow);
+  // Brown needle litter on the landing and in the mixed conifer stands.
+  let groveDist=max(abs(p.x+2030.)-496.,abs(p.z-26834.)-168.);
+  let grove=1.-smoothstep(-4.,176.,groveDist);
+  let leafBed=mix(vec3f(.062,.033,.019),vec3f(.324,.185,.087),sat(variation+.51*(rock.g-.47)));
+  flora=mix(flora,mix(leafBed,duff,.26*smoothstep(.45,.69,blotch.g)),grove*.952);
   exposed*=vec3f(.957,1.013,1.14);
  }
  let rockField=mix(.13,.78,smoothstep(.33,.79,i.uv.x))*select(1.,.11,desert);
@@ -669,6 +674,13 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let farRoad=max(alignment.x,alignment.y)*reach;
  let road=min(1.,nearRoad+farRoad);
  let tar=mix(vec3f(.104,.106,.11)*(.77+.51*variation),gravel,alignment.y);
+ // The Big Trees Loop uses packed fines and duff. The wider road ends
+ // at the shuttle stop. Keep the trail warm in the shade of the grove.
+ if(!desert&&!coast&&p.z>26632.&&p.z<27015.&&p.x> -2490.&&p.x< -1490.&&kind==2.){
+  let tread=1.-.24*smoothstep(.694,1.263,gap+.19*(grit.r-.47));
+  asphalt=mix(vec3f(.204,.125,.067),vec3f(.574,.409,.261),.44*variation+.56*grit.g)*
+   (.64+.54*fines.g+.22*chip.g)*tread;
+ }
  let grade=mix(asphalt,tar,farRoad/max(.001,road));
  let beach=i.open.y;
  let shore=select(.0,(1.-smoothstep(14.,37.,beach+(veins.r-.485)*11.))*(1.-smoothstep(7.,13.,p.y+u.region.z)),coast);
@@ -1186,6 +1198,15 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
      let splitWood=textureSample(mineral,repeatSampler,grainUV+.037*grain.g);
      dye=mix(i.ink.rgb*i.extra.rgb,dye,.41)*(.515+.57*splitWood.r+.417*splitWood.g);
      n=relief(p,n,.012*splitWood.r+.004*noise.g,.71*close);
+    }else if(k==36u&&a<.068){
+     // Long cinnamon fibres, dark lightning fissures and the lifted
+     // splinters on old growth. Bend the fibres with each buttress.
+     let axis=vec2f(i.local.x*.92-i.local.z*.782,i.local.y*.064);
+     let fibre=textureSample(mineral,repeatSampler,axis*3.98+.061*bark.r);
+     let slit=smoothstep(.64,.89,.54*grain.r+.78*bark.g-.061+.13*(fibre.r-.5));
+     dye=dye*mix(vec3f(1.11,1.084,.998),vec3f(.389,.296,.283),slit)*(.62+.68*fibre.g);
+     dye=mix(dye*vec3f(.736,.759,.798),dye,smoothstep(.12,3.63,i.local.y));
+     n=relief(p,n,.045*slit+.017*fibre.r,.72*close);
     }else if(coastal){dye=mix(dye,vec3f(.319,.472,.114)*(.61+.794*noise.r),moss*.84);}
    }else{leaf=.927;dye*=.907+.342*(noise.g-.51);}
   }else{

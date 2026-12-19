@@ -1,6 +1,6 @@
 # PARKBOUND on WebGPU
 
-**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. **Esc** shows the active renderer.
+**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 19 guided drives. **Esc** shows the active renderer.
 
 [![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
 
@@ -23,6 +23,8 @@ These addresses go to a local copy running on port 8216. They select the start a
 | Olympic | [Sol Duc Falls Trail](http://127.0.0.1:8216/?park=olympic&place=sol-duc-falls-trail) | Drive past Canyon Creek Shelter, cross the gorge and turn toward the falls. You can also [start at the bridge](http://127.0.0.1:8216/?park=olympic&place=sol-duc-falls). |
 | Olympic | [Mora Road](http://127.0.0.1:8216/?park=olympic&place=mora-road) | Cross the Dickey River bridge and roll through the drift logs to the Pacific. |
 | Olympic | [Rialto Beach](http://127.0.0.1:8216/?park=olympic&place=rialto-beach) | Start directly on the northern beach near Split Rock. |
+| Yosemite | [Mariposa Grove Road](http://127.0.0.1:8216/?park=yosemite&place=mariposa-grove-road) | Climb from the South Entrance. At the arrival area press **G** to continue through [Mariposa Grove](http://127.0.0.1:8216/?park=yosemite&place=mariposa-grove). |
+| Yosemite | [Grizzly Giant](http://127.0.0.1:8216/?park=yosemite&place=grizzly-giant) | Look up at the southwest limb, then take the path through the [California Tunnel Tree](http://127.0.0.1:8216/?park=yosemite&place=california-tunnel-tree). |
 | Yosemite | [Glacier Point Road](http://127.0.0.1:8216/?park=yosemite&place=glacier-point-road) | Follow the road and the path past the Geology Hut to the view of Half Dome at [Glacier Point](http://127.0.0.1:8216/?park=yosemite&place=glacier-point). |
 | Yosemite | [Wawona Tunnel](http://127.0.0.1:8216/?park=yosemite&place=wawona-tunnel) | Drive east through the mountain into daylight at Tunnel View. |
 | Yosemite | [Tioga Pass](http://127.0.0.1:8216/?park=yosemite&place=tioga-pass) | Enter at the booth and follow Tioga Road. |
@@ -30,7 +32,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 38 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 41 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 

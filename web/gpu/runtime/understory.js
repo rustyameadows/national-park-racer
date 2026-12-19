@@ -3,6 +3,7 @@
 import {fallScene,fallsClear,gorgeForest} from './solduc.js';
 import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
+import {atGrove,sequoiaClear} from './mariposa.js';
 import {atPoint,pointClear} from './glacier.js';
 import {atPass,stationClear} from './pass.js';
 import {furniture as twinFurniture} from './twin.js';
@@ -147,7 +148,7 @@ export function plant(field,patch){
   if(coast&&fallsClear(x,z,r))return false;
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
-  if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)))return false;
+  if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)||sequoiaClear(x,z,r)))return false;
   if(arid&&Math.abs(x-13740.4)<4.18+r&&Math.abs(z-2688.1)<5.22+r)return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
@@ -269,13 +270,14 @@ export function plant(field,patch){
  }
  function conifer(x,z,a,b,n,t,measured=false){
   if(!clear(x,z,1.58,1.39)||c===50)return;
+  const giants=patch.grove&&x> -2530&&x< -1430&&z>26625&&z<27051;
   if(side>1.04||c===60&&layer<.26||c===30&&layer<.33)return;
   if(coast&&h<9&&x<field.pacific(z)+38)return;
   const timber=coast?1.-smooth(1100,1810,h):1.-smooth(2370,3220,h);
-  const deciduous=a<(coast?.24:.118)&&h<(coast?880:1900);
+  const deciduous=!giants&&a<(coast?.24:.118)&&h<(coast?880:1900);
   const name=choose(deciduous?maple:pine,seed(Math.floor(x*2),Math.floor(z*2),943));
   const scale=(.353+.545*n+.281*t)*(coast?1.279:1.048)*(.52+.48*timber);
-  const height=scale*(.856+.357*a),width=scale*(.856+.247*b);
+  const height=scale*(.856+.357*a)*(giants?1.69:1),width=scale*(.856+.247*b)*(giants?1.37:1);
   // Keep buttress roots and hanging moss clear of moving traffic.
   if(!clear(x,z,width*2.14+.42,width*1.13+.47))return;
   const local=site(x,z);
@@ -428,7 +430,9 @@ export function plant(field,patch){
    if(a>plants*(dry?.24:1.)*(.26+.97*shape)*(open?.059:1))return;
    const root=base(x,z);
    let name,s;
-   if(woods){
+   if(patch.grove&&x> -2560&&x< -1420&&z>26654&&z<27045){
+    name=b<.64?'litter0':b<.87?'salal0':'sword1';s=.427+.51*n;
+   }else if(woods){
     name=b<.59?(t<.5?'sword0':'sword1'):b<.91?(t<.5?'salal0':'salal1'):'litter0';
     s=(.332+.905*n)*(.684+.49*shape)*(open?.38:1.);
    }else if(alpine||c===30||(!coast&&shape>.613&&shade<.15)){
@@ -485,7 +489,11 @@ export function plant(field,patch){
    put(choose(pebble,t),x,base(x,z),z,w,.49*w,.71*w,6.28*n,.83+.41*n,0,0,.48);
    return;
   }
-  if(a<(arid?.254:.44)){
+  if(patch.grove&&x> -2560&&x< -1420&&z>26654&&z<27045){
+   if(a>.37)return;
+   const s=.34+.67*b;
+   put('litter0',x,base(x,z)+.012,z,s,s,s,6.283*t,.91+.27*n,0,0,.45);
+  }else if(a<(arid?.254:.44)){
    const type=arid?choose(shoulder,n):choose(tuft,n);
    const s=arid?.27+.91*b:.177+.735*b;
    put(type,x,base(x,z)-.011,z,s,s,s,6.283*t,.82+.324*n,0,0,.41);
@@ -510,6 +518,7 @@ export function plant(field,patch){
   }
  }
  if(code==='YOSE'){
+  atGrove(cx,cz,put,colliders,stain,base,clear);
   atPoint(cx,cz,put,colliders,stain,base,field.datum);
   atPass(cx,cz,put,colliders,stain,base);
   passage(cx,cz,put,colliders,stain,base);

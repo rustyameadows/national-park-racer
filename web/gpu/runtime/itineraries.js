@@ -37,19 +37,22 @@ const stops={
   ['Tenaya Lake',12246.7,-9707.8,.96,'Tioga Road','tenaya'],
   ['Glacier Point Road',949.9,2800.2,.32,'To the Geology Hut and Half Dome view','glacier'],
   ['Southside Drive',-4235.1,2592.7,1.77,'East through the valley'],
-  ['Mariposa Grove Road',-3751.2,26360.4,2.592,'Southern forest'],
+  ['Mariposa Grove Road',-3751.2,26360.4,2.592,'To the Big Trees Loop','grove'],
   ['Wawona Road',-8269.8,18531,.40,'South of the valley'],
   ['Big Oak Flat Road',-17818.6,-1131.6,2.17,'From the west'],
   ['Tuolumne Meadows',22267,-14033.6,1.46,'Tuolumne Lodge Road'],
   ['Tioga Pass',29827.02,-17604.37,-3.084,'East entrance · Tioga Road','pass'],
   ['Tunnel View',-7655,3077,1.403,'Wawona Road · Valley overlook'],
   ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona'],
-  ['Glacier Point',1513.6,1671.47,1.306,'Half Dome overlook']
+  ['Glacier Point',1513.6,1671.47,1.306,'Half Dome overlook'],
+  ['Mariposa Grove',-2482.9,27000.6,.5,'Big Trees Loop to Grizzly Giant','giant'],
+  ['Grizzly Giant',-1584.2,26802.3,1.38,'To the California Tunnel Tree','tunnelTree'],
+  ['California Tunnel Tree',-1530.1,26736.2,.231,'Carriage passage']
  ]
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
   {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});

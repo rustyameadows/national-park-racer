@@ -119,13 +119,16 @@ def deliver(src,out):
             if tag=='JOTR-kit':
                 assert data['files']['stoneCaps']['size']==14*193*193*2
             surveys={h['name'] for h in data.get('heights',[])}
-            expected={'JOTR':{'lookout','garden','twin','skyline'},'OLYM':{'solduc','mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier'}}
+            expected={'JOTR':{'lookout','garden','twin','skyline'},'OLYM':{'solduc','mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier','mariposa'}}
             if surveys!=expected[tag[:4]]:
                 raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
             if tag=='JOTR-kit':
                 assert {'crossing0','lookoutPlate','lookoutRim0'}.issubset(data['meshes'])
             if tag=='YOSE-kit':
                 assert {'passBooth','passCabin','boreWest','boreEast','bridalveil','pointHut','pointRail0','pointPlaque'}.issubset(data['meshes'])
+                assert {'grovePost','groveRail','groveBoard','grovePlaque'}.issubset(data['meshes'])
+                giants = {'sequoiaGiant','sequoiaTunnel','sequoiaGrace'}
+                assert giants.issubset(data['meshes']) and set(data['focus']['meshes'])==giants
             if tag=='OLYM-kit':
                 assert {'dickey','log2','log3','log4','blade0','blade1'}.issubset(data['meshes'])
                 assert {'sol'+n for n in ('Map','Pointer','Shelter','Deck','Basalt','Moss','Run','Curtain','Fallen','Spray')}.issubset(data['meshes'])

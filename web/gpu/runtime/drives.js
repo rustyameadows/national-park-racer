@@ -1,6 +1,7 @@
 // Selected drives on the same public road lines as the map, road material
 // and collision. No tracks are made for these. The onboard driver gets only
 // a steering reference and target speeds. The player can take over at any time.
+import {redwoodRoute} from './mariposa.js';
 import {solRoute} from './solduc.js';
 import {ridgeDrive} from './hurricane.js';
 import {pointLine} from './glacier.js';
@@ -9,6 +10,9 @@ import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp,smooth} from './land.js';
 const drives={
+ grove:{title:'Mariposa Grove Road'},
+ giant:{title:'Big Trees Loop to Grizzly Giant'},
+ tunnelTree:{title:'Through the California Tunnel Tree'},
  sol:{title:'Up the Sol Duc Valley'},
  falls:{title:'Forest path to Sol Duc Falls'},
  hurricane:{title:'Hurricane Ridge to Hurricane Hill'},
@@ -94,10 +98,11 @@ export function excursion(park,stop){
  const crest=stop.mode==='keys';
  const twin=stop.mode==='arch'||stop.mode==='heart';
  const sol=stop.mode==='sol',falls=stop.mode==='falls';
- const loop=stop.mode==='garden'||twin||falls;
+ const grove=stop.mode==='grove',giant=stop.mode==='giant',carriage=stop.mode==='tunnelTree';
+ const loop=giant||carriage||stop.mode==='garden'||twin||falls;
  const point=stop.mode==='glacier';
  const ridge=stop.mode==='hurricane';
- const center=sol||falls?solRoute(park,stop):twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const center=grove||giant||carriage?redwoodRoute(park,stop):sol||falls?solRoute(park,stop):twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
  const beach=stop.mode==='mora';
  if(beach){
   // Leave the road on the gravel lot. The last 30 m are a kart line
@@ -106,7 +111,7 @@ export function excursion(park,stop){
       [-52631,-7213],[-52636,-7212],[-52641.5,-7209.6],[-52647.3,-7205.24]])center.push({x,z});
  }
  const fine=regular(center,.4).values;
- const course=ridge?fit(fit(fit(fine,5),5),5):loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
+ const course=grove||ridge?fit(fit(fit(fine,5),5),5):loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
   let side=1.43;
@@ -115,6 +120,7 @@ export function excursion(park,stop){
   else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
   else if(ridge)side*=smooth(-12242,-12214,p.z);
   else if(point)side*=smooth(2055,2088,p.z);
+  else if(grove)side*=1-smooth(-2580,-2524,p.x);
   else if(loop)side=0;
   else if(crest)side*=clamp((p.x+1273)/18,0,1);
   // The original Hidden Valley hand-painted centre stripe runs east of
@@ -135,7 +141,10 @@ export function excursion(park,stop){
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
   if(sol)speed[i]=Math.min(speed[i],3.9+Math.max(0,end-i*spacing-53)*.094);
-  if(falls)speed[i]=Math.min(speed[i],end-i*spacing<79?2.52:5.69);
+  if(grove)speed[i]=Math.min(speed[i],2.96+Math.max(0,end-i*spacing-38)*.12);
+  if(carriage)speed[i]=Math.min(speed[i],i*spacing<18||p.z<26742?2.56:3.68);
+  else if(giant)speed[i]=Math.min(speed[i],end-i*spacing<39||i*spacing<34?2.63:4.59);
+  else if(falls)speed[i]=Math.min(speed[i],end-i*spacing<79?2.52:5.69);
   else if(twin)speed[i]=Math.min(speed[i],i*spacing<22||end-i*spacing<77?3.1:stop.mode==='arch'&&i*spacing<805?5.31:4.21);
   else if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
   if(ridge&&p.z< -12210)speed[i]=Math.min(speed[i],p.z< -13750?4.86:6.19);

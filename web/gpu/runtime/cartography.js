@@ -1,3 +1,4 @@
+import {groveName} from './mariposa.js';
 import {outcrop} from './boulevard.js';
 import {spans} from './garden.js';
 import {clamp,maskIndex} from './land.js';
@@ -88,6 +89,10 @@ export function place(region,x,z){
  if(region.hasRock&&x>450&&x<3480){
   const formation=outcrop(x,z);
   if(formation)return formation;
+ }
+ if(region.valley&&z>26500){
+  const label=groveName(x,z);
+  if(label)return label;
  }
  if(region.valley&&Math.hypot(x+7655,z-3077)<51)return 'Tunnel View';
  if(region.meta.code==='OLYM'&&x>7310&&x<8610&&z> -10186&&z< -9703){

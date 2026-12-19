@@ -2,6 +2,7 @@
 // Only the last step into a GPU vertex multiplies by the game's display scale.
 import {fallsDeck,fallsSpan,overFalls,solApproach} from './solduc.js';
 import {mora,onBridge,spanHeight} from './mora.js';
+import {arrivals} from './mariposa.js';
 import {tioga} from './pass.js';
 import {boards} from './garden.js';
 import {realign} from './keys.js';
@@ -46,7 +47,7 @@ export class District {
   this.x0=meta.bounds[0];this.z0=meta.bounds[1];
   this.roads=lines(paths);
   if(meta.code==='JOTR')realign(meta,this.roads);
-  if(meta.code==='YOSE')tioga(meta,this.roads);
+  if(meta.code==='YOSE'){tioga(meta,this.roads);arrivals(meta,this.roads)}
   if(meta.code==='OLYM'){mora(meta,this.roads);solApproach(this.roads)}
   this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
@@ -147,7 +148,7 @@ export function surface(patch,x,z,margin=0){
  if(patch.garden&&boards(x,z,true)>-1e3)return 2;
  if(patch.bridge&&onBridge(x,z))return 5;
  const kind=a[k+1]&7;
- if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+.14*margin)return roadType(kind);
+ if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+.14*margin)return patch.grove&&kind===2?1:roadType(kind);
  if(a[k+3]<8+margin)return 1;
  return a[k+2]>75?4:0;
 }

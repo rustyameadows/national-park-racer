@@ -87,7 +87,7 @@ function patch(f,x,z){
  if(north)f.pages.set('strait',f.strait);
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
- for(const name of ['twin','tioga','solduc','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
+ for(const name of ['twin','tioga','mariposa','solduc','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
   const s=f[name];
   if(s&&x>=s.x-476&&z>=s.z-476&&x<=s.x+s.width+476&&z<=s.z+s.height+476)f.pages.set(name,s);
  }
@@ -125,7 +125,7 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:6,OLYM:5,YOSE:4}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:6,OLYM:5,YOSE:7}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 // Test the published approaches at crossing points, including non-perpendicular
@@ -230,7 +230,7 @@ function testDrive(f,route){
  const p=route.position;
  let point,level;
  if(route.stop.mode==='valley')paintedLane(path);
- const distance={sol:12676,falls:1339,arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ const distance={grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
  assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
@@ -260,7 +260,24 @@ function testDrive(f,route){
    continue;
   }
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
-  if(route.stop.mode==='falls'||route.stop.mode==='sol'){
+  if(['giant','grove','tunnelTree'].includes(route.stop.mode)){
+   const lanes=route.stop.mode==='grove',at=path[i*3+2];
+   assert(f.nearest(x,z,5,1)?.distance<(lanes?1.96:1.014),'Mariposa path departure at '+at);
+   if(!point||Math.max(Math.abs(point.x-x),Math.abs(point.z-z))>81)point=patch(f,snap(x),snap(z));
+   const h=contact(point,x,z),delta=Math.abs(h-(level??h));
+   assert(delta<(lanes?.09:.116),route.title+' step at '+at+' of '+delta);
+   level=h;
+   if(i%5===0){
+    const bodies=point.vegetation.colliders;
+    for(let j=0;j<bodies.length;j+=5){
+     const limit=bodies[j+2]+.73;
+     assert((x-bodies[j])**2+(z-bodies[j+1])**2>limit*limit,route.title+' obstruction at '+at+' near '+bodies[j]+', '+bodies[j+1]);
+    }
+   }
+   if(lanes&&at<2586)assert(f.nearest(x,z,5,5)?.distance<1.87,'Mariposa Grove Road lane at '+at);
+   if(!lanes)assert.equal(surface(point,x,z),1,'Mariposa trail surface at '+at);
+   continue;
+  }else if(route.stop.mode==='falls'||route.stop.mode==='sol'){
    const forest=route.stop.mode==='falls',at=path[i*3+2];
    if(forest&&at<11.04){
     assert(Math.abs(x-7418.41-1.335*(z+10116.68))<.56,'left the trailhead turnout');
@@ -437,6 +454,23 @@ for(const code of ['JOTR','OLYM','YOSE']){
    assert.equal(f.precision?.name,'twin');
    assert.equal(surface(p,x,z),1,name+' start is off the nature trail');
    assert(f.nearest(x,z,.25,1)?.distance<.1,name+' missing trail datum');
+  }else if(name==='Mariposa Grove'||name==='Grizzly Giant'||name==='California Tunnel Tree'){
+   assert.equal(f.precision?.name,'mariposa');
+   assert.equal(surface(p,x,z),1,name+' start is off the path');
+   assert(f.nearest(x,z,.3,1)?.distance<.1);
+   if(name!=='Mariposa Grove'){
+    const forest=p.vegetation,ids=Array.from(forest.actors).filter((_,i)=>i%10===0);
+    for(const k of ['sequoiaGiant','sequoiaTunnel'])assert.equal(ids.filter(id=>id===f.kit.ids.get(k)).length,1);
+    const gap=(u,v)=>{
+     const c=forest.colliders;
+     let free=20;
+     for(let j=0;j<c.length;j+=5)free=Math.min(free,Math.hypot(u-c[j],v-c[j+1])-c[j+2]);
+     return free;
+    };
+    assert(gap(-1568,26804.5)<-4,'Grizzly Giant is hollow');
+    for(let t=-5;t<5;t+=.2)assert(gap(-1528.45-t*.197,26720.19+t*.98)>1.18,'Blocked carriage passage at '+t);
+    for(const side of [-1,1])assert(gap(-1528.45+side*1.82,26720.1+side*.36)<0);
+   }
   }else if(name==='Rialto Beach'||name==='Tunnel View'){
    assert.notEqual(surface(p,x,z),4,name+' wet landing');
   }else assert([5,6].includes(surface(p,x,z)),name+' start is off road');

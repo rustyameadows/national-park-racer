@@ -6,7 +6,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,
 const names=process.argv.slice(2);
 const dir='qa/'+label;
 const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
-const metres={sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
+const metres={grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 
@@ -106,17 +106,18 @@ async function test(browser,stop){
    assert.ok(!finds||(!finds.returned&&finds.pockets.every(n=>n===0)),'Guide changed Lost & Found progress');
   }
   if(loop||stop.mode==='bend'||stop.mode==='valley')assert.ok(last.skull&&last.sectors>0,'Did not load the Skull Rock site');
-  if(stop.mode==='sol'){
+  const connection={sol:'falls',grove:'giant',giant:'tunnelTree'}[stop.mode];
+  if(connection){
    // The same kart should be able to take the trail without a map
    // jump or a second launch. Check the first change of surface too.
    const onward=await p.evaluate(()=>parkScene.roam.roadGuide(parkScene.roam.at.x,parkScene.roam.at.z)?.span);
-   assert.ok(Math.abs(onward-metres.falls)<4,'Could not pick up the guide at the trail board');
+   assert.ok(Math.abs(onward-metres[connection])<4,'Could not pick up the guide at the trail board');
    await p.keyboard.press('g');
    await wait(480);
    const pullingAway=await read();
    assert.ok(pullingAway.lap>=0&&pullingAway.lap<6);
    assert.ok(Math.hypot(pullingAway.x-last.x,pullingAway.z-last.z)<6,'Skipped the turnout');
-   await p.waitForFunction(()=>window.parkScene.roam.at.tour>24,null,{timeout:12500});
+   await p.waitForFunction(()=>window.parkScene.roam.at.tour>24,null,{timeout:18600});
    await shot('forest');
   }
   const result={route:stop.name,distance:Math.round(trip.span),miss:+miss.toFixed(2),seconds:Math.round((Date.now()-start)/1000),

@@ -1,5 +1,6 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {groveGrades} from './mariposa.js';
 import {shadeInset} from './inset.js';
 import {pullouts,pointParking,ridgeParking,solParking} from './pullouts.js';
 import {foundation} from './boulevard.js';
@@ -22,6 +23,7 @@ import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWi
 export class Field extends District {
  constructor(meta,vertical,paths,rim,visit,scale){
   super(meta,vertical,paths);
+  if(meta.code==='YOSE')groveGrades(this);
   if(meta.code==='OLYM'){profileRidge(this);solGrades(this)}
   this.pages=new Map();this.rim=new Float32Array(rim.buffer);
   this.home=visit;this.scale=scale;this.datum=meta.utm[2];
@@ -50,6 +52,7 @@ export class Field extends District {
    let h0=0,h1=0;
    const bed=t=>{
     if(e.deck)return e.deck[0]+(e.deck[1]-e.deck[0])*t-this.datum;
+    if(e.joinAltitude!==undefined&&t>=1)return e.joinAltitude-this.datum;
     const u=ax+e.dx*t,v=az+e.dz*t;
     // Road grading follows the DEM along the centreline. A short, symmetric
     // filter keeps a taxiing kart off the slope of a road cut or ditch.
@@ -304,8 +307,8 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier')||this.pages.get('solduc');
-  if(this.precision?.name==='solduc')slopeApron(this,this.precision);
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier')||this.pages.get('solduc')||this.pages.get('mariposa');
+  if(this.precision?.name==='solduc'||this.precision?.name==='mariposa')slopeApron(this,this.precision);
   this.beachSurvey=this.pages.get('rialto');
   this.alpine=null;
   if(this.meta.pacific&&x>27600){
@@ -423,7 +426,7 @@ export class Field extends District {
   if(falls)for(let k=0;k<mask.length;k+=4){
    if((mask[k+1]&7)===2){mask[k]=255;mask[k+1]=0}
   }
-  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,falls,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.
