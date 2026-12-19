@@ -119,7 +119,7 @@ def deliver(src,out):
             if tag=='JOTR-kit':
                 assert data['files']['stoneCaps']['size']==14*193*193*2
             surveys={h['name'] for h in data.get('heights',[])}
-            expected={'JOTR':{'lookout','garden','skyline'},'OLYM':{'mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier'}}
+            expected={'JOTR':{'lookout','garden','twin','skyline'},'OLYM':{'mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier'}}
             if surveys!=expected[tag[:4]]:
                 raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
             if tag=='JOTR-kit':

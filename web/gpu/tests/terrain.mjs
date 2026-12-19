@@ -87,7 +87,7 @@ function patch(f,x,z){
  if(north)f.pages.set('strait',f.strait);
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
  if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
- for(const name of ['tioga','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
+ for(const name of ['twin','tioga','mora','rialto','glacier','hurricane','hillrise','ridgecenter','hillsummit']){
   const s=f[name];
   if(s&&x>=s.x-476&&z>=s.z-476&&x<=s.x+s.width+476&&z<=s.z+s.height+476)f.pages.set(name,s);
  }
@@ -125,7 +125,7 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:4,OLYM:3,YOSE:4}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:6,OLYM:3,YOSE:4}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 // Test the published approaches at crossing points, including non-perpendicular
@@ -177,7 +177,21 @@ function testParkBoulevard(f){
  }
 }
 function testGranite(f){
- const s=new Granite(load(json('JOTR-kit').files.stoneCaps),stones,f.datum);
+ const profile=json('JOTR-kit').files;
+ const s=new Granite(load(profile.stoneCaps),stones,f.datum,load(profile.arches));
+ const lot=patch(f,13760,2624);
+ for(const [x,z]of [[13745,2667],[13761,2610],[13768,2611]])assert.equal(surface(lot,x,z),0,'Lost Twin Tanks island');
+ for(const [x,z]of [[13749,2643],[13754,2632],[13782,2604]])assert.equal(surface(lot,x,z),5,'Missing Twin Tanks parking');
+ const twin=patch(f,14400,3008);
+ for(let x=14424;x<14437;x+=.1){
+  const z=3036.45+(x-14422)*.069,h=contact(twin,x,z),shift={};
+  assert.equal(s.push(x,z,.374,h+.144,0,shift),x,'Blocked arch approach');
+  assert.equal(shift.clipZ,z);
+  assert(s.height(x,z,h+.97)<h,'Camera in rock');
+  if(x>14430&&x<14431.9)assert(s.height(x,z)>h+4,'No arch overhead');
+ }
+ assert(s.height(14623,2819)+f.datum>1177.44);
+ assert(s.height(14431,3033)+f.datum>1173.1);
  // Every independent block has a non-empty cap. Check the highest visible
  // surfaces at the Cap, Hall of Horrors and the two Ryan Mountain shoulders.
  for(const [,x,z] of stones)assert(s.height(x,z)>-1000,'Missing granite at '+x+','+z);
@@ -216,7 +230,7 @@ function testDrive(f,route){
  const p=route.position;
  let point,level;
  if(route.stop.mode==='valley')paintedLane(path);
- const distance={hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ const distance={arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
  assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
@@ -281,6 +295,17 @@ function testDrive(f,route){
   }
   if(route.stop.mode==='mora'&&path[i*3+2]>1599){
    assert(x> -52651&&x< -52619&&z> -7219&&z< -7202,'missed the gravel access');
+  }else if(route.stop.mode==='arch'&&path[i*3+2]>route.span-27){
+   // The unmarked scramble from the mapped loop ends at the west foot.
+   // No road ribbon or trail paint is added to this rock.
+   assert(x>14420&&x<14426&&z>3011&&z<3037,'outside the gap');
+   if(!point)point=patch(f,14400,3008);
+   const h=contact(point,x,z);
+   if(level!=null)assert(Math.abs(h-level)<.191,'bad rock step');
+   level=h;
+   if(path[i*3+2]>route.span-23)assert.notEqual(surface(point,x,z),5,'paint on the scramble');
+  }else if(route.stop.mode==='arch'||route.stop.mode==='heart'){
+   assert(f.nearest(x,z,2,1)?.distance<1.02,route.title+' leaves its mapped trail at '+i);
   }else if(route.stop.mode==='garden'){
    assert(path[i*3+2]<11||f.nearest(x,z,3,1)?.distance<1.23,'leaving garden trail '+i);
   }else if(route.stop.mode==='keys'&&path[i*3+2]>1944){
@@ -361,6 +386,10 @@ for(const code of ['JOTR','OLYM','YOSE']){
    assert.equal(pieces.filter(n=>n===f.kit.ids.get('pointPlaque')).length,1);
    const arm=id=>pieces.filter(n=>n===f.kit.ids.get('pointRail'+id)).length;
    assert(arm(0)+arm(1)+arm(2)>=16);
+  }else if(name==='Arch Rock'||name==='Heart Rock'){
+   assert.equal(f.precision?.name,'twin');
+   assert.equal(surface(p,x,z),1,name+' start is off the nature trail');
+   assert(f.nearest(x,z,.25,1)?.distance<.1,name+' missing trail datum');
   }else if(name==='Rialto Beach'||name==='Tunnel View'){
    assert.notEqual(surface(p,x,z),4,name+' wet landing');
   }else assert([5,6].includes(surface(p,x,z)),name+' start is off road');

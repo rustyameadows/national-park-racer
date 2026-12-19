@@ -972,7 +972,7 @@
  		finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
-@@ -919,6 +1042,18 @@
+@@ -919,6 +1042,22 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -981,17 +981,21 @@
 +		# default horizon. Ease back to the road when the kart sets off.
 +		var opening:=.0
 +		var rise:=.0
++		var wider:=.0
 +		if trail.ground.region and has_kart and not rig.driver_view:
 +			opening=float(trail.ground.region.vista(rover.pos.x,rover.pos.y))
 +			var parked:=1.-smoothstep(1.,11.,absf(rover.speed))
 +			opening*=parked
++			if not rig.manual and opening>.0:
++				wider=float(trail.ground.region.widen(rover.pos.x,rover.pos.y,rig.yaw))*parked
 +			rise=float(trail.ground.region.terraceLift(rover.pos.x,rover.pos.y))*parked
 +		rig.terrace=lerpf(rig.terrace,rise,1.-exp(-dt*2.1)) if rig.settled else rise
++		rig.wide=lerpf(rig.wide,wider,1.-exp(-dt*3.35)) if rig.settled else wider
 +		rig.vista=lerpf(rig.vista,opening,1.-exp(-dt*3.4)) if rig.settled else opening
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1121,35 @@
+@@ -986,34 +1125,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1057,7 +1061,7 @@
  	finds.show_world()
 --- a/explore/lookout.gd
 +++ b/explore/lookout.gd
-@@ -27,8 +27,31 @@
+@@ -27,8 +27,32 @@
  var tilt_limit:=.24
  var airtime:=.0
  var landing_tilt:=.0
@@ -1067,6 +1071,7 @@
 +var landmark:=false
 +var vista:=.0
 +var terrace:=.0
++var wide:=.0
 +var attention:=.0
 +var bearing:=.0
 +var lift_to:=.0
@@ -1089,7 +1094,7 @@
  	orbit=kart
  	previous_heading=h
  	tilt_limit=.24
-@@ -51,6 +74,10 @@
+@@ -51,6 +75,10 @@
  
  func switch_view()->void:
  	# Keep the compass bearing, including a deliberate look over a shoulder.
@@ -1100,7 +1105,7 @@
  	driver_view=not driver_view
  	neutral=-.055 if driver_view else -.235
  	elevation=clampf(elevation,-1.19,.23) if manual else neutral
-@@ -65,6 +92,11 @@
+@@ -65,6 +93,11 @@
  func input(x:float,y:float,z:float)->void:
  	var chase:=orbit and not driver_view
  	if absf(x)+absf(y)>.000001:
@@ -1112,7 +1117,7 @@
  		desired=wrapf(desired+x/clampf(scale,1.,2.5),-PI,PI)
  		# A hill can lift the boom temporarily. Only explicit tilt edits
  		# the saved pitch, starting from the reachable angle on this slope.
-@@ -88,13 +120,15 @@
+@@ -88,13 +121,15 @@
  	if orbit and manual:
  		desired=wrapf(desired+turn_delta,-PI,PI)
  		yaw=wrapf(yaw+turn_delta,-PI,PI)
@@ -1130,18 +1135,21 @@
  		across=clampf(across,-cap,cap)
  	yaw=wrapf(yaw+across,-PI,PI)
  	var rise_to:=(elevation-pitch)*(1.-exp(-dt*(11. if recentering else 29.)))
-@@ -150,16 +184,19 @@
+@@ -150,16 +185,22 @@
  		direction=ray(angle_h,angle_v)
  	else:
  		var fast:=smoothstep(1.,14.,absf(r.speed))
 -		lens=lerpf(57.,63.,fast)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
-+		lens=lerpf(57.,63.,fast)+extra_lens+(-4. if landmark else 0.)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
++		# At the foot of a tall formation, ease out while the driver is
++		# stopped. The saved zoom and orbit are always the player's.
++		var panorama:=wide if not rear else .0
++		lens=panorama+lerpf(57.,63.,fast)+extra_lens+(-4. if landmark else 0.)+2.1*airtime+clampf((1.-zoom)*11.,-7.,6.)
  		var center:=Rover.vector(r.pos,floor_eye+.525)
 -		var chase:=clampf((2.53+.34*fast+.94*airtime)/zoom,1.06,5.16)
 +		# At a high lookout, make room for the valley between the wall and
 +		# the horizon. The whole boom still clears the terrain as usual.
 +		var extra_height:=terrace if not rear else .0
-+		var chase:=clampf((2.53+.34*fast+.94*airtime+1.21*extra_height)/zoom,1.06,5.16)
++		var chase:=clampf((2.53+.34*fast+.94*airtime+1.21*extra_height+.049*panorama)/zoom,1.06,5.16)
  		var move:=Rover.forward(angle_h)
  		# Dampen terrain tilt separately from the mouse. A single rock
  		# under one tire should never jerk the horizon.
@@ -1153,7 +1161,7 @@
  		# Raise the boom on an uphill bank before retracting it. Recheck
  		# the entire ray, including the near plane, after any adjustment.
  		var end:=center-ray(angle_h,angle)*chase
-@@ -203,5 +240,6 @@
+@@ -203,5 +244,6 @@
  		eye=center-look*arm
  		eye.y=maxf(eye.y,g.height(Rover.flat(eye))+.20)
  		var ahead:=r.steer*fast*.069 if not manual and not rear else .0

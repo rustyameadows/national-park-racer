@@ -3,6 +3,7 @@
 // a steering reference and target speeds. The player can take over at any time.
 import {ridgeDrive} from './hurricane.js';
 import {pointLine} from './glacier.js';
+import {twinLine} from './twin.js';
 import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp,smooth} from './land.js';
@@ -12,6 +13,8 @@ const drives={
  valley:{name:'Park Boulevard',title:'Hidden Valley to Skull Rock',length:14705,heading:2.17},
  mora:{name:'Mora Road',title:'Over the Dickey to Rialto Beach',length:1584,heading:-1.38},
  pass:{name:'Tioga Road',title:'South from Tioga Pass',length:1385,heading:-3.084},
+ arch:{title:'Twin Tanks to Arch Rock'},
+ heart:{title:'Heart Rock spur'},
  garden:{title:'Cholla Cactus Garden'},
  keys:{name:'Keys View',title:'Climb to Keys View',heading:-2.919},
  bend:{name:'Park Boulevard',title:'West to Skull Rock',length:4390,heading:-2.27},
@@ -86,10 +89,11 @@ function fit(values,k){
 export function excursion(park,stop){
  const trip=drives[stop.mode];if(!trip)return;
  const crest=stop.mode==='keys';
- const loop=stop.mode==='garden';
+ const twin=stop.mode==='arch'||stop.mode==='heart';
+ const loop=stop.mode==='garden'||twin;
  const point=stop.mode==='glacier';
  const ridge=stop.mode==='hurricane';
- const center=ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const center=twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
  const beach=stop.mode==='mora';
  if(beach){
   // Leave the road on the gravel lot. The last 30 m are a kart line
@@ -126,7 +130,8 @@ export function excursion(park,stop){
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
-  if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
+  if(twin)speed[i]=Math.min(speed[i],i*spacing<22||end-i*spacing<77?3.1:stop.mode==='arch'&&i*spacing<805?5.31:4.21);
+  else if(loop)speed[i]=Math.min(speed[i],i*spacing<52?3.35:4.19);
   if(ridge&&p.z< -12210)speed[i]=Math.min(speed[i],p.z< -13750?4.86:6.19);
   if(point&&p.z<2091)speed[i]=Math.min(speed[i],p.z<1855?3.53:5.41);
   if(crest&&p.x< -1320)speed[i]=Math.min(speed[i],p.z>9750?4.4:7.4);

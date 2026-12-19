@@ -332,7 +332,20 @@ export class Region extends District{
   if(this.valley)return .821*clamp((18-Math.hypot(x-1511,z-1671))*.085,0,1);
   return this.hasRock?clamp((30-Math.hypot(x+1398,z-9804))*.053,0,1):0;
  }
+ widen(x,z,angle){
+  if(!this.hasRock||x<14390||x>14660)return 0;
+  const arch=z>3010&&z<3060;
+  if(!arch&&(z<2780||z>2860))return 0;
+  const dx=(arch?14431:14623.25)-x,dz=(arch?3037.5:2818.75)-z;
+  const range=Math.hypot(dx,dz);
+  const facing=(Math.sin(angle)*dx-Math.cos(angle)*dz)/Math.max(range,.01);
+  return (arch?18:6)*clamp((facing-.38)*2.17,0,1)*clamp((18-range)/9,0,1)*clamp((range-.5)*.36,0,1);
+ }
  vista(x,z){
+  if(this.hasRock&&x>14390&&x<14660){
+   if(z>3010&&z<3060)return .278*clamp((18-Math.hypot(x-14426,z-3037))/8,0,1);
+   if(z>2780&&z<2860)return .178*clamp((21-Math.hypot(x-14623,z-2819))/11,0,1);
+  }
   if(this.hasRock&&z>9730&&z<9890&&x> -1490&&x< -1290){
    return .163*clamp((62-Math.hypot(x+1393,z-9805))/37,0,1);
   }else if(this.meta.code==='OLYM'){
@@ -357,7 +370,7 @@ export class Region extends District{
  summit(x,z,h,cap){if(this.tunnel)return h;return this.onRock(x,z)?this.formation.support(x,z,h,cap):(this.patch?.contacts?.top(x,z,h,cap,true)??h)}
  obstacle(x,z,height=0){
   if(this.tunnel)return lining(x,z,height);
-  return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):(this.patch?.contacts?.top(x,z,-1000)??-1000);
+  return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):(this.patch?.contacts?.top(x,z,-1000,1e6,false,height)??-1000);
  }
  elevation(x,z){
   if(this.tunnel){const y=onDeck(x,z);if(y!==null)return y}

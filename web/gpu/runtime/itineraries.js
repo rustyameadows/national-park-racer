@@ -14,7 +14,9 @@ const stops={
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
   ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend'],
   ['Keys View',-1398.75,9804.55,-2.085,'Coachella Valley overlook'],
-  ['Hidden Valley to Skull Rock',668,-7.6,2.17,'Park Boulevard · 14.7 km','valley']
+  ['Hidden Valley to Skull Rock',668,-7.6,2.17,'Park Boulevard · 14.7 km','valley'],
+  ['Arch Rock',13740.29,2685.8,3.127,'From the Twin Tanks trailhead','arch'],
+  ['Heart Rock',14357.2,2961.1,.98,'Spur from the Arch Rock loop','heart']
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
@@ -45,7 +47,7 @@ const stops={
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={skull:7,keys:3,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
   {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});

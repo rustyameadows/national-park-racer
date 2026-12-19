@@ -6,7 +6,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,
 const names=process.argv.slice(2);
 const dir='qa/'+label;
 const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
-const metres={valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
+const metres={arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 

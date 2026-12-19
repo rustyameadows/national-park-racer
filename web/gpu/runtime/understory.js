@@ -4,6 +4,7 @@ import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
 import {atPoint,pointClear} from './glacier.js';
 import {atPass,stationClear} from './pass.js';
+import {furniture as twinFurniture} from './twin.js';
 import {boardwalk,boards} from './garden.js';
 import {cleared,passage} from './wawona.js';
 import {berm,tidalRocks} from './headlands.js';
@@ -108,6 +109,11 @@ export function plant(field,patch){
  // A named zone's mask is in two-metre cells. Use only peaks in the
  // measured footprint. Peripheral tree spacing follows the wider survey.
  function lookup(x,z){
+  // Do not seed bushes through the bare bed and overhang at Arch Rock.
+  if(arid&&x>14417&&x<14630&&z>2810&&z<3049&&(
+   x<14440&&z>3015&&z<3044&&sq((x-14428)/11.23)+sq((z-3036)/10)<1||
+   Math.abs(x-14422)<3.41&&z>3011&&z<3038||
+   sq(x-14623.25)+sq(z-2818.75)<4.28**2))return false;
   const u=(x-field.x0)*.125,v=(z-field.z0)*.125,i=Math.floor(u/256),j=Math.floor(v/256);
   const grid=field.pages.get(i+j*field.width);
   if(!grid)return false;
@@ -140,6 +146,7 @@ export function plant(field,patch){
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
   if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)))return false;
+  if(arid&&Math.abs(x-13740.4)<4.18+r&&Math.abs(z-2688.1)<5.22+r)return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
   if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
@@ -506,7 +513,10 @@ export function plant(field,patch){
   passage(cx,cz,put,colliders,stain,base);
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
- if(arid)furniture(cx,cz,put,colliders,stain);
+ if(arid){
+  furniture(cx,cz,put,colliders,stain);
+  twinFurniture(cx,cz,put,colliders,stain,base,field.datum);
+ }
  if(patch.garden)boardwalk(cx,cz,put,stain);
  if(coast&&cx>29600&&cx<31200)stair(cx,cz,put,colliders,stain,base,field.datum);
  if(coast)crossing(cx,cz,put,colliders,stain,field.datum);

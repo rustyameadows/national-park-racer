@@ -128,7 +128,8 @@ export class Field extends District {
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
   const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
-  let primary=this.precision?lookout(this.precision,x,z,h):this.meta.code==='JOTR'?foundation(x,z,h):h;
+  let primary=this.precision?lookout(this.precision,x,z,h):h;
+  if(this.meta.code==='JOTR')primary=foundation(x,z,primary);
   if(this.alpine)for(const grid of this.alpine)primary=lookout(grid,x,z,primary);
   return (this.beachSurvey?lookout(this.beachSurvey,x,z,primary):primary)-this.datum;
  }
@@ -296,7 +297,7 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier');
   this.beachSurvey=this.pages.get('rialto');
   this.alpine=null;
   if(this.meta.pacific&&x>27600){

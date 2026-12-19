@@ -15,7 +15,7 @@ export function outside(grid,x,z,u,v,r,limit,chip,out){
  const s=(r+.112)*4;
  let sx=0,sz=0,depth=0,hx=0,hz=0;
  for(let j=Math.ceil(v-s);j<=v+s;j++)for(let i=Math.ceil(u-s);i<=u+s;i++){
-  const top=grid.high(i,j);if(top<=limit+chip)continue;
+  const top=grid.high(i,j,limit+1.18);if(top<=limit+chip)continue;
   let dx=u-i,dz=v-j;
   const reach=top<limit+.28?s*.88:s;
   let q=Math.sqrt(dx*dx+dz*dz);if(q>=reach)continue;
@@ -36,7 +36,10 @@ export function outside(grid,x,z,u,v,r,limit,chip,out){
 const side=193;
 const cell=(x,z)=>Math.floor(x/16)+32768*Math.floor(z/16);
 export class Granite{
- constructor(bytes,places,datum){
+ constructor(bytes,places,datum,arches=null){
+  this.arches=arches?new Uint16Array(arches.buffer,arches.byteOffset,arches.byteLength/2):null;
+  if(arches&&this.arches.length!==4*97*97+2*49*49)throw Error('Incomplete Twin Tanks profile');
+  this.datum=datum;
   const caps=this.caps=new Uint16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2);
   if(caps.length%(side*side))throw Error('Incomplete granite profiles');
   for(let i=0;i<caps.length;i+=side){
@@ -62,9 +65,29 @@ export class Granite{
    }
   }
  }
- height(x,z){
+ // Each grid covers one solid. A vehicle or camera below its underside
+ // can pass, while a kart above the same face can land on its crown.
+ arch(x,z,head){
+  if(!this.arches||x<14418||x>14630)return -1000;
+  const heart=x>14616;
+  const side=heart?49:97,size=side*side;
+  const i=Math.round(4*(x-(heart?14623.25:14431)))+(side>>1);
+  const j=Math.round(4*(z-(heart?2818.75:3037.5)))+(side>>1);
+  if(i<0||i>=side||j<0||j>=side)return -1000;
+  const zero=(heart?1175.2:1168.5)-16-this.datum;
+  let high=-1000;
+  for(let index=heart?4*97*97:0;index<this.arches.length&&index<=(heart?4*97*97:2*size);index+=2*size){
+   const at=index+i+j*side;
+   if(this.arches[at]&&zero+this.arches[at+size]*.01<=head)high=Math.max(high,zero+.01*this.arches[at]);
+  }
+  return high;
+ }
+ local(x,z){
+  return this.blocks.has(cell(x,z))||this.arches&&(Math.abs(x-14431)<14&&Math.abs(z-3037.5)<14||Math.abs(x-14623.25)<8&&Math.abs(z-2818.75)<8);
+ }
+ height(x,z,head=Infinity){
   const list=this.blocks.get(cell(x,z));
-  let hi=-1000;
+  let hi=this.arch(x,z,head);
   if(!list)return hi;
   for(const t of list){
    const dx=x-t.x,dz=z-t.z;
@@ -75,12 +98,12 @@ export class Granite{
   }
   return hi;
  }
- high(i,j){return this.height(i*.25,j*.25)}
+ high(i,j,head){return this.height(i*.25,j*.25,head)}
  support(x,z,alt,cap){
-  return this.blocks.has(cell(x,z))?floorOn(this,4*x,4*z,alt,cap):alt;
+  return this.local(x,z)?floorOn(this,4*x,4*z,alt,cap):alt;
  }
  push(x,z,r,limit,chip,out){
-  if(!this.blocks.has(cell(x,z))){out.clipZ=z;return x}
+  if(!this.local(x,z)){out.clipZ=z;return x}
   return outside(this,x,z,4*x,4*z,r,limit,chip,out);
  }
 }

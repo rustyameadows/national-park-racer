@@ -730,6 +730,21 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let canopy=vec3f(.038,.074,.042)*(.71+.71*ledges);
   color=mix(color,mix(headland,canopy,timber),smoothstep(2.71,8.6,p.y+u.region.z));
  }
+ // The pink granite bed shows through in the scramble and on the
+ // exposed crown beneath Heart Rock. Its dark skin collects in low seams.
+ if(desert&&p.x>14409.&&p.x<14635.&&p.z>2804.&&p.z<3055.){
+  let foot=(p.xz-vec2f(14430.3,3037.1))/vec2f(11.,7.1);
+  let table=(p.xz-vec2f(14623.18,2818.88))/vec2f(6.6,4.79);
+  let bed=sat(1.-smoothstep(.67,1.22,min(length(foot),length(table))+.381*(rock.r-.483)+.24*(fines.g-.41)));
+  let under=(p.xz-vec2f(14431.2,3037.36))/vec2f(5.6,3.84);
+  let recess=1.-smoothstep(.414,1.181,length(under));
+  let joint=abs(sin(.611*(p.x-14432.)+1.418*p.z+.67*fines.r+3.94*rock.g));
+  let seam=(1.-smoothstep(.014,.061+aa*.37,joint))*smoothstep(.382,.539,veins.g)*.421;
+  let wear=smoothstep(.338,.673,rock.g+.39*(grit.g-.5)+.68*(veins.g-.5));
+  let varnish=mix(vec3f(.69,.454,.331),vec3f(.284,.162,.098),wear);
+  let base=varnish*(.72+.38*fines.g+.37*grit.r)*(1.-seam);
+  color=mix(color,base,bed*.913)*(1.-.262*recess);
+ }
  let snow=max(icy,select(high,.0,desert));
  color=mix(color,vec3f(.813,.877,.942)*(.826+.33*fines.g),snow*(1.-.674*road));
  let wet=max(u.weather.x,.88*swash*(1.-road));
@@ -1021,8 +1036,11 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let crack=1.-.69*smoothstep(.053,.771,i.ink.g+.073*(small.g-.5));
   albedo*=stain*crack*max(.246,.78+.491*(g.g-.463)+.448*(small.g-.49)+.483*quartz.a);
   albedo*=i.extra.rgb;
-  let mineralN=1.12*mineralSlope(q*.153,normal)+1.48*mineralSlope(q*.719,normal);
-  let micro=relief(p,normal,.053*small.g+.013*quartz.a,.53);
+  // Broad exfoliation changes the silhouette, quartz gives a much
+  // smaller rake to the normals. Clamp screen derivatives at a grazing
+  // light so a near-horizontal patch doesn't flash black in one pixel.
+  let mineralN=select(1.12,.854,desert)*mineralSlope(q*.153,normal)+select(1.48,.762,desert)*mineralSlope(q*.719,normal);
+  let micro=relief(p,normal,.053*small.g+.013*quartz.a,select(.53,.176,desert));
   n=normalize(mix(n,inclined(micro,mineralN),.53+.441*close));
   ao=(.56+.44*smoothstep(.062,.55,i.uv.x))*i.open.x;
   if(k==42u){
@@ -1045,14 +1063,29 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    ao*=.81+.19*wet;
   }
   if(desert){
-   let run=triplanar(mineral,q*vec3f(.148,.051,.136)+veins.g*.054,n);
+   let run=triplanar(mineral,q*vec3f(.148,.051,.136)+veins.g*.029,normal);
    let stainLine=smoothstep(.369,.629,run.g+.24*(small.g-.5)+.26*(veins.g-.46));
    let oxide=i.ink.b*.39+.65*stainLine-.21*n.y;
    let worn=vec3f(.387,.282,.222)+.55*vec3f(.845,.736,.666)*(.44+small.g);
    albedo*=mix(worn+vec3f(.279,.314,.346),vec3f(.68,.552,.5),sat(oxide));
    albedo*=max(.3,1.+.77*(small.r-.51)+.58*(veins.g-.502)+.62*(quartz.g-.5));
    albedo=mix(albedo,vec3f(.782,.675,.553)*(.51+.86*small.g),i.uv.y*.647);
-   n=relief(p,n,.154*run.g+.093*g.r+.043*veins.g,.46+.32*close);
+   let patina=relief(p,normal,.077*run.g+.039*g.r+.013*veins.g,.195+.163*close);
+   n=normalize(n+(patina-normal)*.756);
+   let varnish=.45+.68*stainLine;
+   albedo*=mix(vec3f(1.),vec3f(.795,.739,.715),varnish*.634);
+   if(q.x>14353.&&q.x<14668.&&q.z>2770.&&q.z<3064.){
+    let edge=min(min(q.x-14353.,14668.-q.x),min(q.z-2770.,3064.-q.z));
+    let cluster=smoothstep(.0,22.,edge);
+    let iron=smoothstep(.50,.714,.61*veins.g+.34*run.g+.23*(small.g-.42)+.23*(g.g-.45)-normal.y*.071);
+    let feature=select(.0,1.,k==34u&&i.ink.b<.001);
+    let quartzite=mix(vec3f(.861,.809,.913),vec3f(.483,.348,.314),iron);
+    let lichen=smoothstep(.419,.68,.37*run.r+.44*small.g+.351*(g.r-.391));
+    let sheltered=1.-smoothstep(-.698,.428,normal.y);
+    let pale=mix(vec3f(1.),vec3f(.548,.477,.439),lichen*sheltered*.74);
+    albedo*=mix(vec3f(1.),quartzite*pale,cluster);
+    albedo*=1.-feature*.384*(1.-smoothstep(.01,.326,i.ink.r+.21*(small.r-.501)));
+   }
   }
  }else{
   let noise=textureSample(mineral,repeatSampler,(i.local.xz+i.local.y*vec2f(.133,.11))*.527);

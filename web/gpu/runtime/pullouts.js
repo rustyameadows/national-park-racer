@@ -1,8 +1,16 @@
-// The road layer already supplies all three entry and exit ramps. Add
+// The road layer already supplies the entry and exit ramps. Add
 // just the paved footprint beyond each centreline, leaving the islands
 // and the approaches to the trails clear. A vertex is a 0.5 m NAIP pixel
 // relative to the indicated west, north corner in the local park grid.
 const outlines=[
+ // Twin Tanks. Two unpaved noses interrupt the long central row.
+ [13725,2590,[
+   21,134,18,145,19,155,24,166,35,171,46,171,52,168,32,163,
+   28,157,29,150,36,143,43,144,50,150,51,157,46,164,40,165,
+   52,168,58,161,102,46,110,39,124,36,139,39,147,51,162,10,149,18,120,17,
+   80,14,68,20,63,28,76,31,86,28,93,35,91,41,85,47,77,46,
+   70,41,76,31,63,28,59,40
+ ]],
  [653,2783,[
   67,49,78,59,93,60,120,54,123,39,161,31,164,47,176,55,188,61,
   196,88,201,117,199,154,185,155,178,185,171,203,157,219,143,226,
@@ -59,7 +67,7 @@ function sweep([x,z,p]){
 }
 let zones,trailhead;
 export function pullouts(cx,cz,map){
- if(cx<400||cx>3620||cz<970||cz>3160)return;
+ if((cx<400||cx>3620||cz<970||cz>3160)&&(cx<13416||cx>14164||cz<2290||cz>2985))return;
  zones??=outlines.map(sweep);
  paint(zones,cx,cz,map);
 }

@@ -28,7 +28,7 @@ export class Contacts{
   if(this.granite)return this.granite.push(x,z,r,base,chip,region);
   region.clipZ=z;return x;
  }
- top(x,z,low,high=1e6,tires=false){
+ top(x,z,low,high=1e6,tires=false,eye=Infinity){
   const d=this.data,near=this.grid.get(metric(x,z));
   if(near)for(const i of near){
    const top=d[i+3];
@@ -38,12 +38,13 @@ export class Contacts{
   }
   if(this.granite){
    if(tires)return this.granite.support(x,z,low,high);
-   low=Math.max(low,this.granite.height(x,z));
+   low=Math.max(low,this.granite.height(x,z,eye+.15));
   }
   return low;
  }
 }
 function thresholds(k){
+ if(k==='arch'||k==='spur'||k==='heart')return [43,138,553];
  if(k==='bridalveil')return [11000];
  if(k.startsWith('bore'))return [2060];
  if(k.startsWith('ridge'))return [57,216];
@@ -51,6 +52,7 @@ function thresholds(k){
  if(k.startsWith('pass'))return [365];
  if(k==='dickey')return [516];
  if(k.startsWith('crossing'))return [135];
+ if(k.startsWith('twin'))return [234];
  if(k.startsWith('lookout'))return [392];
  if(k.startsWith('blade'))return [115,432,2450];
  if(k.startsWith('rock'))return [23,73,395];
@@ -90,7 +92,10 @@ export class Stands{
   try{
    const read=async(name,usage=0)=>loadBlock(d,kit.files[name],usage,name);
    const sites=[];
-   if(r.hasRock)this.granite=new Granite(await read('stoneCaps'),stones,r.datum);
+   if(r.hasRock){
+    const [profiles,twin]=await Promise.all([read('stoneCaps'),read('arches')]);
+    this.granite=new Granite(profiles,stones,r.datum,twin);
+   }
    for(const v of plots.sites){
     const [samples,centers]=await Promise.all([loadBlock(d,v.samples,0,v.name),loadBlock(d,v.centers,0,v.name)]);
     sites.push({...v,samples,centers});
@@ -154,7 +159,7 @@ export class Stands{
    return;
   }
   if(this.close||this.inFlight||delta>detail.range||this.retry>performance.now())return;
-  const d=this.d,read=async(key,usage)=>loadBlock(d,detail.files[key],usage,'Coastal rock '+key);
+  const d=this.d,read=async(key,usage)=>loadBlock(d,detail.files[key],usage,'Landmark detail '+key);
   this.inFlight=Promise.allSettled([read('vb',GPUBufferUsage.VERTEX),read('ib',GPUBufferUsage.INDEX)]).then(([v,i])=>{
    if(v.status==='fulfilled'&&i.status==='fulfilled'){
     this.close={vb:v.value,ib:i.value};

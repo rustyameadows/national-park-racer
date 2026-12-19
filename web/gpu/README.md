@@ -15,6 +15,8 @@ These addresses go to a local copy running on port 8216. They select the start a
 | Joshua Tree | [Park Boulevard East](http://127.0.0.1:8216/?park=joshua-tree&place=park-boulevard-east) | Follow the highway west and cross into the modeled boulder field. |
 | Joshua Tree | [Keys View Road](http://127.0.0.1:8216/?park=joshua-tree&place=keys-view-road) | Climb to the lookout and look across the Coachella Valley. |
 | Joshua Tree | [Cholla Cactus Garden](http://127.0.0.1:8216/?park=joshua-tree&place=cholla-cactus-garden) | Slow down for the timber crossings on the loop. |
+| Joshua Tree | [Arch Rock](http://127.0.0.1:8216/?park=joshua-tree&place=arch-rock) | Leave Twin Tanks, cross Pinto Basin Road, follow the loop and scramble up to the natural bridge. Take over and drive underneath. |
+| Joshua Tree | [Heart Rock](http://127.0.0.1:8216/?park=joshua-tree&place=heart-rock) | Take the short spur up to the granite heart. Walk around the stone to see its profile change. |
 | Olympic | [Hurricane Ridge](http://127.0.0.1:8216/?park=olympic&place=hurricane-ridge) | Drive west, climb the paved switchbacks and look north across the Strait of Juan de Fuca from [Hurricane Hill](http://127.0.0.1:8216/?park=olympic&place=hurricane-hill). |
 | Olympic | [Lake Crescent](http://127.0.0.1:8216/?park=olympic&place=lake-crescent) | Follow the water along US 101. |
 | Olympic | [Mora Road](http://127.0.0.1:8216/?park=olympic&place=mora-road) | Cross the Dickey River bridge and roll through the drift logs to the Pacific. |
@@ -26,7 +28,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 34 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 36 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 
@@ -110,6 +112,7 @@ done
 TAG=JOTR node web/gpu/tests/keys.cjs
 TAG=OLYM node web/gpu/tests/keys.cjs hurricane
 TAG=JOTR node web/gpu/tests/garden.cjs
+TAG=JOTR node web/gpu/tests/arch.cjs
 TAG=OLYM node web/gpu/tests/bridge.cjs
 TAG=OLYM node web/gpu/tests/shore.cjs
 TAG=YOSE node web/gpu/tests/pass.cjs

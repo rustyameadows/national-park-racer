@@ -1,3 +1,4 @@
+import {sill,twinBlocks} from './twin.js';
 // Working drawings for the eastbound drive. Each block can be moved
 // separately. East and south are relative to Hidden Valley, in metres.
 // Capping stones use absolute elevations so a change between survey
@@ -270,6 +271,8 @@ group([
  [15,3368,1288,6,8,-21,1344,1352.3]
 ]);
 
+group(twinBlocks);
+
 // The survey includes the granite itself. Beneath each outcrop, ease the
 // ground toward its apron to leave the exposed face to the stone meshes.
 // Blend back to the surveyed crest before those meshes leave the far LOD.
@@ -291,6 +294,7 @@ const seats=[
 });
 function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
 export function foundation(x,z,h,range=0){
+ if(x>14375)return sill(x,z,h,range);
  if(x<633||x>3520||z<1254||z>3102||range>1024)return h;
  let low=h;
  for(let i=0;i<seats.length;i++){
