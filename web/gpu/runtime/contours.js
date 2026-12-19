@@ -62,6 +62,30 @@ export class Field extends District {
   }
   this.road=a;this.bed=fall;
  }
+ // Secondary map for long views from ridges and straight roads. Only
+ // repaint this when a new half-kilometre district comes into range.
+ // Each channel stores sub-pixel coverage over a two-metre square.
+ approach(x,z,width){
+  const r=width,w=width;
+  const a=new Uint8Array(w*w*2);
+  for(const e of this.nearby(x,z,r+6)){
+   if(e.kind<4||!Number.isFinite(e.inv))continue;
+   const {dx,dz}=e,ox=e.x-(x-r),oz=e.z-(z-r);
+   const u0=Math.max(0,Math.floor((Math.min(ox,ox+dx)-6)/2));
+   const u1=Math.min(w-1,Math.ceil((Math.max(ox,ox+dx)+6)/2));
+   const v0=Math.max(0,Math.floor((Math.min(oz,oz+dz)-6)/2));
+   const v1=Math.min(w-1,Math.ceil((Math.max(oz,oz+dz)+6)/2));
+   const half=roadWidth(e.kind),channel=e.kind===4?1:0;
+   for(let j=v0;j<=v1;j++)for(let i=u0;i<=u1;i++){
+    const u=i*2-ox,v=j*2-oz,t=clamp((u*dx+v*dz)*e.inv,0,1);
+    const d=Math.sqrt((u-dx*t)**2+(v-dz*t)**2);
+    if(d>half+1.04)continue;
+    const pos=2*(j*w+i)+channel;
+    a[pos]=Math.max(a[pos],Math.round(255*(1-smooth(half-1.,half+1.,d))));
+   }
+  }
+  return a;
+ }
  y(x,z){
   const ux=(x-this.x0)*.125,vz=(z-this.z0)*.125;
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
@@ -250,6 +274,11 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
    const start=performance.now(),patch=field.build(x,z);
    const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer];
    if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
+   if(event.data.longRoad){
+    const [u,v,n]=event.data.longRoad;
+    patch.approach=field.approach(u,v,n);patch.overview=[u,v,n];
+    parts.push(patch.approach.buffer);
+   }
    self.postMessage({id,patch,ms:Math.round(performance.now()-start)},parts);
   }
  }catch(e){self.postMessage({id,error:e.message+' '+e.stack})}

@@ -108,7 +108,7 @@ export class Stands{
   this.current=patch.vegetation;
   if(!this.current)return;
   this.d.queue.writeTexture({texture:this.shade},this.current.shadows,{bytesPerRow:2048},[512,512]);
-  this.current.shadows=null;this.prevX=Infinity;
+  this.prevX=Infinity;
   this.scratch=new Array(this.current.actors.length/10);
  }
  update(cx,cz){

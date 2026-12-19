@@ -23,7 +23,8 @@ export class Region extends District{
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();this.resident=new Set();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
-  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?14:23;this.vistaErrors=0;this.vistaRetry=0;
+  this.active=false;this.serial=0;this.seq=0;this.jobs=new Map();this.limit=lite?14:23;this.vistaErrors=0;
+  this.background=0;this.viewQueue=[];this.target=new Set();this.refreshAt=0;this.cooldown=new Map();
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
   this.worker=new Worker(new URL('./contours.js',import.meta.url),{type:'module',name:'PARKBOUND terrain'});
   this.worker.onmessage=({data})=>{
@@ -31,7 +32,10 @@ export class Region extends District{
    if(!done)return;
    this.jobs.delete(data.id);
    if(data.error)done.reject(Error(data.error));
-   else{this.ms=data.ms;this.stands.prep(data.patch);done.resolve(data.patch)}
+   else{
+    try{this.ms=data.ms;this.stands.prep(data.patch);done.resolve(data.patch)}
+    catch(error){done.reject(error)}
+   }
   };
   this.worker.onerror=e=>{
    this.broken=e.message||'Map worker failed';
@@ -46,6 +50,8 @@ export class Region extends District{
   }
   this.ib=d.createBuffer({label:'Terrain patch grid',size:grid.byteLength,usage:GPUBufferUsage.INDEX,mappedAtCreation:true});
   new Uint16Array(this.ib.getMappedRange()).set(grid);this.ib.unmap();
+  this.sight=lite?1024:1536;
+  this.ribbon=d.createTexture({label:'Distant alignments',size:[this.sight,this.sight],format:'rg8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads and paths',size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
@@ -70,10 +76,11 @@ export class Region extends District{
   if(this.showRock){
    this.formation.detail.setFocus([[(x-OX)*this.scale,0,(z-OZ)*this.scale]]);
    this.farSince=0;
-  }else if(this.formation?.ready&&areaGap(x,z)<-1100){
+  }else if(this.formation?.ready&&!this.parked?.rock&&areaGap(x,z)<-1100){
    if(!this.farSince)this.farSince=performance.now();
    if(performance.now()-this.farSince>24000){
     this.formation.release();this.formation=null;this.farSince=0;
+    this.worker.postMessage({action:'art',edge:null});
    }
   }
  }
@@ -123,40 +130,98 @@ export class Region extends District{
   }
   return keys;
  }
+ // A late distant hillside must never block the road. At most two optional
+ // downloads can run alongside the pages carrying the kart and its camera.
+ backfill(){
+  while(this.background<2&&this.viewQueue.length){
+   const key=this.viewQueue.shift();
+   if(this.memo.has(key)||this.requests.has(key)||this.cooldown.get(key)>performance.now())continue;
+   this.background++;
+   this.page(key).then(()=>{
+    this.cooldown.delete(key);
+    if(this.target.has(key)&&!this.resident.has(key)&&!this.refreshAt)
+     this.refreshAt=performance.now()+196;
+   }).catch(()=>{
+    this.vistaErrors++;this.cooldown.set(key,performance.now()+5600);
+   }).finally(()=>{this.background--;this.backfill()});
+  }
+ }
  async make(x,z,seq){
   if(this.broken)throw Error(this.broken);
-  const keep=this.keys(x,z),vis=this.hills(x,z);
-  const [rows,,hills]=await Promise.all([Promise.all(keep.map(k=>this.page(k))),this.stands.start(),
-   Promise.all(vis.map(async k=>{
-    if(this.vistaRetry>performance.now()&&!this.memo.has(k))return null;
-    try{return await this.page(k)}
-    catch{
-     // The coarse atlas stays resident through an interrupted vista load.
-     // Missing detail on a distant hill must not strand a kart on good road.
-     this.vistaErrors++;this.vistaRetry=performance.now()+3300;return null;
-    }
-   }))]);
-  for(let i=0;i<hills.length;i++)if(hills[i]){keep.push(vis[i]);rows.push(hills[i])}
+  const range=key=>{
+   const wide=typeof key==='string';
+   const i=wide?+key.slice(1):key,side=wide?8192:2048,width=wide?this.width/4:this.width;
+   const a=x-this.x0-side*(i%width),b=z-this.z0-side*Math.floor(i/width);
+   return Math.max(0,-a,-b,a-side,b-side);
+  };
+  const near=this.keys(x,z).sort((a,b)=>range(a)-range(b));
+  const hills=this.hills(x,z).sort((a,b)=>range(a)-range(b));
+  const need=near.filter(k=>range(k)<=346);
+  const want=near.concat(hills);
+  this.target=new Set(want);
+  this.viewQueue=near.filter(k=>!need.includes(k)).concat(hills);
+  for(const k of this.cooldown.keys())if(!this.target.has(k))this.cooldown.delete(k);
+  const essential=Promise.all(need.map(k=>this.page(k)));
+  const plants=this.stands.start();
+  this.backfill();
+  const [driving]=await Promise.all([essential,plants]);
   if(seq!==this.seq)return null;
-  const pages=[];
-  for(let i=0;i<keep.length;i++)if(!this.resident.has(keep[i]))pages.push([keep[i],rows[i].slice()]);
+  const keep=[],pages=[];
+  for(const k of want){
+   const data=this.memo.get(k)||driving[need.indexOf(k)];
+   if(!data)continue;
+   keep.push(k);
+   if(!this.resident.has(k))pages.push([k,data.slice()]);
+  }
+  this.refreshAt=0;
   this.resident=new Set(keep);
   const id=++this.serial;
   return new Promise((resolve,reject)=>{
    this.jobs.set(id,{resolve,reject});
-   this.worker.postMessage({action:'build',x,z,id,pages,keep},pages.map(p=>p[1].buffer));
+   const longRoad=this.viewpoint&&Math.abs(x-this.viewpoint[0])<384&&Math.abs(z-this.viewpoint[1])<384?null:
+    [Math.round(x/512)*512,Math.round(z/512)*512,this.sight];
+   this.worker.postMessage({action:'build',x,z,id,pages,keep,longRoad},pages.map(p=>p[1].buffer));
   });
  }
  use(next){
   const d=this.d;
   if(!this.vb)this.vb=d.createBuffer({label:'Continuous relief',size:next.vb.length,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.VERTEX});
   d.queue.writeBuffer(this.vb,0,next.vb);
+  if(next.approach){
+   this.viewpoint=next.overview;
+   this.longRoad=next.approach;
+   d.queue.writeTexture({texture:this.ribbon},next.approach,{bytesPerRow:this.sight*2},[this.sight,this.sight]);
+   next.approach=null;
+  }
   d.queue.writeTexture({texture:this.heights},next.alt,{bytesPerRow:(radius*2+1)*4},[radius*2+1,radius*2+1]);
   d.queue.writeTexture({texture:this.texture},next.mask,{bytesPerRow:maskSide*4},[maskSide,maskSide]);
-  this.vbBytes=next.vb.length;next.vb=null;
+  this.vbBytes=next.vb.length;
   this.stands.swap(next);
   this.patch=next;this.changes++;
   this.error='';this.retryAfter=0;
+ }
+ // A player can fly several km from a parked kart and close the
+ // survey while the connection is down. Keep one complete patch, so
+ // restoring the exact wheel heights, plants and road takes no fetch.
+ park(x,z){
+  const point=dist(this.patch,x,z)<radius?this.patch:null;
+  const rock=this.hasRock&&areaGap(x,z)>-400;
+  this.parked={point,x,z,rock,focus:this.at,road:this.longRoad,viewpoint:this.viewpoint};
+ }
+ land(back){
+  const saved=this.parked;
+  this.parked=null;
+  if(!back||!saved)return;
+  const {point,x,z,focus,road,viewpoint}=saved;
+  this.at=focus;
+  this.seq++;this.working=false;this.error='';this.retryAfter=0;
+  if(point&&this.patch!==point){
+   if(viewpoint!==this.viewpoint){point.overview=viewpoint;point.approach=road}
+   this.use(point);
+   this.regenerate=true;
+  }
+  this.active=!!point&&this.margin(x,z)<86;
+  if(this.hasRock)this.changeSite(x,z);
  }
  request(x,z){
   const seq=++this.seq;this.working={x,z};
@@ -186,7 +251,16 @@ export class Region extends District{
   this.active=!!this.patch&&margin<86&&dist(this.patch,x,z)<radius-3;
   if(margin>166||this.working||this.retryAfter>performance.now())return;
   const cx=snap(x+clamp(vx*.48,-10,10)),cz=snap(z+clamp(vz*.48,-10,10));
-  if(this.regenerate||!same(this.patch,cx,cz)&&dist(this.patch,x,z)>34){
+  const now=performance.now();
+  if(this.cooldown.size){
+   for(const [k,time] of this.cooldown)if(time<=now){
+    this.cooldown.delete(k);
+    if(this.target.has(k))this.viewQueue.push(k);
+   }
+   this.backfill();
+  }
+  const fresh=this.refreshAt&&this.refreshAt<=now;
+  if(this.regenerate||fresh||!same(this.patch,cx,cz)&&dist(this.patch,x,z)>34){
    this.regenerate=false;this.request(cx,cz);
   }
  }
@@ -220,6 +294,11 @@ export class Region extends District{
   const art=this.hasRock&&!this.formation?.ready?-areaGap(x,z)-6:40;
   return Math.min(this.gap(x,z),Math.max(m,ready),art);
  }
+ pendingEdge(x,z){
+  if(this.gap(x,z,2)<.5)return false;
+  if(this.hasRock&&!this.formation?.ready&&areaGap(x,z)>-26)return true;
+  return this.margin(x,z)<21&&dist(this.patch,x,z)>radius-28;
+ }
  clip(x,z,r){
   if(this.gapAt(x,z)>=r){this.clipZ=z;return x}
   const at=this.at;
@@ -238,7 +317,7 @@ export class Region extends District{
  notice(){
   if(this.error)return 'Catching up on terrain. The game will retry.';
   if(this.baking)return 'Loading Skull Rock';
-  return this.working?'Loading terrain':'Park boundary';
+  return this.working||this.pendingEdge(this.at.x,this.at.z)?'Loading terrain':'Park boundary';
  }
  openAtlas(){
   if(!window.parkAtlas)return false;
@@ -288,8 +367,8 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,active:this.active,pages:this.memo.size,worker:this.resident.size,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
-    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
+  return {x,z,heading,plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+2*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }
 }

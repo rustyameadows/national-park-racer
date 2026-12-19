@@ -7,7 +7,7 @@ struct Global {
  sx:vec4f, sy:vec4f, sz:vec4f, fine:vec4f, coarse:vec4f, budget:vec4f,
  pulse:vec4f, spare:vec4f, riders:array<Kart,12>,
  site:vec4f, weather:vec4f, trail:vec4f, driver:vec4f,
- soil:vec4f, turf:vec4f, rock:vec4f, region:vec4f, art:vec4f
+ soil:vec4f, turf:vec4f, rock:vec4f, region:vec4f, art:vec4f, panorama:vec4f
 }
 @group(0) @binding(0) var<uniform> u:Global;
 fn sat(x:f32)->f32 {return clamp(x,0.,1.);}

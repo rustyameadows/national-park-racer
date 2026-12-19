@@ -72,7 +72,7 @@ export async function createView(d,canvas,options,assets,side){
   this.weights=d.createBuffer({size:(cast.weights+144)*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   this.poses=d.createBuffer({size:this.poseData.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   const empty=d.createBuffer({size:32,usage:GPUBufferUsage.STORAGE});
-  this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8),region?.texture||images[9],region?.heights||images[0]],0,commonLayout);
+  this.binder=(models,shapes,images=inks,exposure=map.exposure)=>bind(d,null,[this.uniform,models,repeat,clamp,...images.slice(0,7),shapes,this.weights,images[7],exposure,...images.slice(8),region?(images[9]===region.texture?region.ribbon:region.texture):images[9],region?.heights||images[0]],0,commonLayout);
   this.base=this.binder(map.models,empty);this.empty=empty;this.shift=[0,0,0];
   if(region){const paints=inks.slice();paints[9]=region.texture;this.plantInks=paints;this.parkMap=map.models;this.regionBase=this.binder(map.models,empty,paints)}
   this.scenes=Array.from({length:4},()=>[]);
@@ -192,6 +192,7 @@ export async function createView(d,canvas,options,assets,side){
   vals.set(fr.subarray(28,220),64);
   vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
   if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,region.active?msaa:0,...this.shift,+!!this.site],284);
+  if(region?.viewpoint)vals.set(region.viewpoint,292);
   if(this.site)vals[63]=msaa;
   // In the wide park the second cascade travels with the terrain page.
   // It is still cached across frames. No change to the authored sun maps.

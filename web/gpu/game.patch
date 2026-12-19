@@ -176,6 +176,53 @@
  	if not moving or returns.waiting>.0:velocity=Vector2.ZERO
  	if kart and air.last_landing==time:
  		var sideways:=velocity.dot(right)
+@@ -299,7 +314,8 @@
+ 		if distance>=next_wave and absf(steer)<.18 and not air.active and landing<=.0:
+ 			emote=Act.CHECK
+ 			next_wave=distance+73.
+-		returns.watch(ground,pos,heading,time,H,not air.active,absf(move)>.45,
++		var waiting_on_terrain:=blocked_for>.0 and blocking=="Loading terrain"
++		returns.watch(ground,pos,heading,time,H,not air.active,absf(move)>.45 and not waiting_on_terrain,
+ 				blocked_for>.0 or absf(speed)<.27 and absf(grade)>.45)
+ 	var acceleration:=clampf((speed-previous_speed)/H,-17.,12.)
+ 	previous_speed=speed
+@@ -332,7 +348,10 @@
+ 	var desire:=move*(maxspeed if move>0. else 4.9)
+ 	var gap:=ground.gap(pos)
+ 	var future:=ground.gap(pos+velocity*.5)
+-	if future<gap and gap<14.:
++	# Long sections of road can run parallel to a surveyed inholding.
++	# Ignore centimetres of numerical jitter in the half-second projection.
++	var approach:=minf(.12,.021*velocity.length()) if ground.region else .0
++	if future<gap-approach and gap<14.:
+ 		desire*=lerpf(.16,1.,smoothstep(.45,12.,gap))
+ 	# Keep the normal turning radius on a tight exit. Feed in the
+ 	# extra acceleration as the stick straightens.
+@@ -390,8 +409,13 @@
+ 	const R:=.374
+ 	var target:=ground.edge(pos+step,R+.04)
+ 	if target.distance_squared_to(pos+step)>.0000001:
+-		_obstacle("Map edge")
+-		if air.active or velocity.length()>4.4:returns.request("Map edge",.24)
++		# A temporary edge is a waiting point, never a death or a reset.
++		# The last complete collision mesh stays active during a retry.
++		if ground.region and ground.region.pendingEdge(pos.x,pos.y):
++			_obstacle("Loading terrain")
++		else:
++			_obstacle("Map edge")
++			if air.active or velocity.length()>4.4:returns.request("Map edge",.24)
+ 	var h:=ground.height(pos)
+ 	var to:=ground.height(target)
+ 	# Only rising terrain can be a wall. Never reject the downhill side
+@@ -469,7 +493,7 @@
+ 	var prev:=pos
+ 	var target:=ground.edge(pos+step,r+.04)
+ 	if target.distance_squared_to(pos+step)>.0000001:
+-		_obstacle("Map edge")
++		_obstacle("Loading terrain" if ground.region and ground.region.pendingEdge(pos.x,pos.y) else "Map edge")
+ 	var h:=ground.height(pos)
+ 	# A short look-ahead prevents going over a cliff nose first. Use a
+ 	# longer gradient baseline than the plank height so a curb is passable.
 --- a/explore/field.gd
 +++ b/explore/field.gd
 @@ -60,6 +60,7 @@
@@ -316,7 +363,7 @@
  func return_to_trail()->void:
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
-@@ -515,6 +574,10 @@
+@@ -515,10 +574,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -326,8 +373,25 @@
 +		return
  	_set_map(not mode_map)
  
- func _ground_view()->void:
-@@ -626,6 +689,7 @@
+-func _ground_view()->void:
++func _ground_view(back:=false)->void:
+ 	if not survey:return
++	if trail.ground.region:trail.ground.region.land(back)
+ 	survey.atmosphere(camera.environment,true)
+ 	if host.code=="OLYM":host.canyon.grove.above_trees(false)
+ 	survey=null
+@@ -536,8 +600,9 @@
+ 	release_controls()
+ 	time_left=.0
+ 	if survey:
+-		_ground_view()
++		_ground_view(true)
+ 	else:
++		if trail.ground.region:trail.ground.region.park(rover.pos.x,rover.pos.y)
+ 		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
+ 		survey.read_light(camera.environment)
+ 	view(.0)
+@@ -626,6 +691,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -335,7 +399,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +904,14 @@
+@@ -840,6 +906,14 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -350,7 +414,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,6 +930,19 @@
+@@ -858,6 +932,19 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -370,7 +434,7 @@
  		if has_kart:rig.turn(dt,rover)
  		# Let the radio clock run, but never sweep a pickup or delivery
  		# across a rescue, from midair or in deep water.
-@@ -919,6 +1004,7 @@
+@@ -919,6 +1006,7 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -566,8 +630,8 @@
  		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
  	if v.time_left>0.:
  		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))
-+	elif far and v.edge_warning<17.:
-+		draw_string_hint(v.trail.ground.region.notice(),Vector2(640,107),398.)
++	elif v.trail.ground.region and v.edge_warning<23.:
++		draw_string_hint(v.trail.ground.region.notice(),Vector2(640,107),515.)
  	elif v.edge_warning<23.:
  		draw_string_hint("Survey boundary   ·   %d m     /     %s   Return to loop"%[roundi(v.edge_warning),"Map" if pad else "T"],Vector2(640,107),439.)
  	elif dispatch.f.banner>.0 and dispatch.f.event==dispatch.f.RETURNED:

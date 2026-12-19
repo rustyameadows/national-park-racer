@@ -1,0 +1,123 @@
+// Run on a staged game or directly on the renderer cache. No game server,
+// device or survey downloads. Uses the production geometry worker code.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {Field} from '../runtime/contours.js';
+import {Banks} from '../runtime/water.js';
+import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
+import {nursery} from '../runtime/understory.js';
+import {placements} from '../runtime/painted.js';
+import {stopsFor} from '../runtime/itineraries.js';
+const dir=process.argv[2];
+if(!dir)throw Error('Pass the directory containing GPU assets as the first argument');
+const json=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
+function load(params){
+ const result=new Uint8Array(params.size);
+ let pos=0;
+ for(const [url,off,n,w,size,sha] of params.chunks){
+  assert.equal(off,pos);
+  const blob=readFileSync(join(dir,url));
+  assert.equal(blob.length,size);
+  assert.equal(createHash('sha256').update(blob).digest('hex'),sha);
+  const a=gunzipSync(blob);
+  assert.equal(a.length,n*w);
+  for(let i=0;i<w;i++)for(let j=0;j<n;j++)result[off+j*w+i]=a[i*n+j];
+  pos+=n*w;
+ }
+ assert.equal(pos,result.byteLength);
+ return result;
+}
+function terrain(code){
+ const meta=json(code+'-region'),original=json(code+'-walk'),plots=json(code+'-stands');
+ const f=new Field(meta,...['ridges','lines','rim'].map(k=>load(meta.files[k])),original.visit.extent,original.scale);
+ if(plots.banks)f.banks=new Banks(load(plots.banks));
+ f.kit=nursery({keys:Object.keys(json(code+'-kit').meshes),sites:plots.sites.map(s=>({
+  ...s,centers:load(s.centers),samples:load(s.samples)
+ }))});
+ return f;
+}
+// Compare every shared vertex, including the mask and the vegetation sample.
+// Only two rows of edges are retained even on the largest park.
+function edges(table,width){
+ const south=new Map(),east=new Map();
+ let seams=0;
+ for(const [num,spec] of Object.entries(table)){
+  const i=Number(num);
+  const p=unpack(load(spec),257);
+  const v=k=>p.q[k]*65536+p.c[k]*256+p.cover[k];
+  const edge=(off,stride)=>Array.from({length:257},(_,j)=>v(off+stride*j));
+  if(i%width&&east.has(i-1)){
+   assert.deepEqual(edge(0,257),east.get(i-1),'west seam '+i);
+   seams++;
+  }
+  if(south.has(i-width)){
+   assert.deepEqual(edge(0,1),south.get(i-width),'north seam '+i);
+   seams++;
+  }
+  east.delete(i-1);south.delete(i-width);
+  if(table[i+width])south.set(i,edge(256*257,1));
+  if((i+1)%width&&table[i+1])east.set(i,edge(256,257));
+ }
+ return seams;
+}
+function patch(f,x,z){
+ const key=f.cell(x,z);
+ f.pages.clear();
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+  const k=key+j*f.width+i;
+  if(f.meta.cells[k])f.pages.set(k,unpack(load(f.meta.cells[k]),257));
+ }
+ const p=f.build(x,z);
+ assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
+ assert.equal(p.vegetation.actors.length%10,0);
+ assert.equal(p.vegetation.colliders.length%5,0);
+ assert.equal(p.blocks.length,304);
+ return p;
+}
+const snap=x=>Math.round(x/64)*64;
+function checkPlace(f,c){
+ const [name,x,z,w,,d,yaw,,,r]=c;
+ assert(f.kit.ids.has(name),name);
+ const gap=(x,z,body)=>{
+  const road=f.nearest(x,z,body+6,4),path=f.nearest(x,z,body+2,1);
+  const desc=f.meta.code+' '+name+' @ '+x+', '+z;
+  if(road)assert(road.distance>=roadWidth(road.way.kind)+body+.12,desc+' intersects a road');
+  if(path?.way.kind===1)assert(path.distance>=body+1,desc+' intersects a trail');
+ };
+ gap(x,z,name.startsWith('rock')?Math.max(w,d)*.483:r>0?r+.334:Math.max(w,d)*.233);
+ if(name==='log1'){
+  const a=yaw*Math.PI/180;
+  for(const k of [-2.45,-1.4,1.4,2.27])gap(x+k*w*Math.cos(a),z+k*w*Math.sin(a),.44*d);
+ }
+}
+for(const code of ['JOTR','OLYM','YOSE']){
+ const f=terrain(code);
+ const locations=stopsFor(code,{}).filter(p=>p.i>0&&p.mode!=='skull');
+ let seams=0,maxDelta=0;
+ if(!process.env.QUICK)seams=edges(f.meta.cells,f.width)+edges(f.meta.horizon,f.width/4);
+ for(const c of placements[code])checkPlace(f,c);
+ for(const {name,x,z,heading} of locations){
+  assert(f.inside(x,z),name);
+  const cx=snap(x),cz=snap(z);
+  const p=patch(f,cx,cz);
+  assert([5,6].includes(surface(p,x,z)),name+' start is off road');
+  const b=p.vegetation.colliders;
+  for(let k=0;k<b.length;k+=5)assert(Math.hypot(x-b[k],z-b[k+1])>b[k+2]+.42,name+' is obstructed');
+  const dx=Math.abs(Math.sin(heading))>.707?64*Math.sign(Math.sin(heading)):0;
+  const dz=dx===0?-64*Math.sign(Math.cos(heading)):0;
+  const next=patch(f,cx+dx,cz+dz);
+  for(let i=-27;i<27;i+=2)for(let j=-27;j<27;j+=2){
+   const a=cx+dx/2+i,b=cz+dz/2+j;
+   maxDelta=Math.max(maxDelta,Math.abs(contact(p,a,b)-contact(next,a,b)));
+  }
+  if(name==='Lake Crescent'){
+   for(let m=0;m<19;m++)assert.notEqual(surface(p,7811,-20916-m),4,'false channel by US 101');
+   for(let m=22;m<64;m++)assert.equal(surface(p,7811,-20916-m),4,'lake interior');
+  }
+ }
+ console.log(code,{seams,placements:placements[code].length,starts:locations.length,maxDelta});
+ assert(maxDelta<.12,code+' shifted the elevation under the kart between clips');
+}

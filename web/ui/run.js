@@ -15,17 +15,25 @@ async function chunk(spec,store,progress=()=>{}){
   let loaded=0;
   for(let attempt=0;attempt<3;attempt++){
    const cached=attempt===0&&await store?.match(path).catch(()=>null);
+   // A connected client can stop receiving bytes without disconnecting.
+   // Watch inactivity, not total download time. Slow but live transfers
+   // should keep progressing even on the larger animation bundles.
+   const abort=new AbortController();let timer;
+   const watch=()=>{clearTimeout(timer);timer=setTimeout(()=>abort.abort(),10400)};
    try{
-    const response=cached||await fetch(path,attempt?{cache:'reload'}:{});
+    if(!cached)watch();
+    const response=cached||await fetch(path,{signal:abort.signal,cache:attempt?'reload':'default'});
     if(!response.ok||!response.body)throw Error('missing');
     const reader=response.body.getReader(),payload=new Uint8Array(size);let pos=0;
     while(true){
      const {done,value}=await reader.read();
      if(done)break;
+     if(!cached)watch();
      if(pos+value.byteLength>size){await reader.cancel();throw Error('overflow')}
      payload.set(value,pos);pos+=value.byteLength;
      if(pos>loaded){progress(pos-loaded);loaded=pos}
     }
+    clearTimeout(timer);
     const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',payload));
     if(pos!==size||Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!==hash)throw Error('integrity');
     if(!cached)await store?.put(path,new Response(payload)).catch(()=>{});
@@ -34,7 +42,7 @@ async function chunk(spec,store,progress=()=>{}){
     if(cached)await store?.delete(path).catch(()=>{});
     if(attempt===2)throw Error('Unable to load '+path);
     if(!cached)await new Promise(r=>setTimeout(r,350*(attempt+1)));
-   }
+   }finally{clearTimeout(timer)}
   }
  });
 }

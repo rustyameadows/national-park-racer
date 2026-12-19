@@ -112,7 +112,7 @@ fn paintedSky(d:vec3f)->vec3f{
 
  let margin=1.-smoothstep(.054-aa,.064+aa,abs(gap-3.26));
  let path=exists*(1.-smoothstep(.63,.97,a.a*.125+.237*(grit.g-.5)));
- let road=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(width-.071-aa,width+.138+aa,gap+(grit.r-.47)*.13));
+ let nearRoad=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(width-.071-aa,width+.138+aa,gap+(grit.r-.47)*.13));
  let stripe=(1.-smoothstep(.046-aa,.058+aa,abs(gap-.142)))*min(1.,.074/aa);
  let shoulder=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(width+.318,width+1.87,gap+(fines.r-.49)*.87+(grit.r-.5)*.28));
  let gravel=mix(vec3f(.184,.114,.069),vec3f(.542,.347,.195),.52*variation+.48*grit.g);
@@ -130,7 +130,14 @@ fn paintedSky(d:vec3f)->vec3f{
   asphalt=mix(asphalt,vec3f(.757,.743,.663),margin*age);
  }
  color=mix(color,gravel*(.626+.74*fines.r),path);
- color=mix(color,asphalt,road);
+ let outer=(p.xz-u.panorama.xy)/(u.panorama.z*2.)+.5;
+ let alignment=textureSampleLevel(regionalWay,linearSampler,outer+.5/u.panorama.z,0.).rg;
+ let reach=(1.-exists)*(1.-smoothstep(.327,.479,max(abs(outer.x-.5),abs(outer.y-.5))));
+ let farRoad=max(alignment.x,alignment.y)*reach;
+ let road=min(1.,nearRoad+farRoad);
+ let tar=mix(vec3f(.104,.106,.11)*(.77+.51*variation),gravel,alignment.y);
+ let grade=mix(asphalt,tar,farRoad/max(.001,road));
+ color=mix(color,grade,road);
  let icy=max(u.weather.y,i.ink.a*smoothstep(.35,.81,normal.y+.23*(veins.r-.5)));
  let high=smoothstep(u.rock.w,u.rock.w+343.,p.y+127.*(veins.r-.44))*shelf;
  let snow=max(icy,select(high,.0,desert));
