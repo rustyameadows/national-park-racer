@@ -29,8 +29,8 @@ def foot(m,r,axis,height,w,bark,lod,coast):
     u=r.uniform
     rings=[(-1.23,1.64),(.07,1.59),(.46,1.27),(1.56,1.04),(3.08,.949),(5.74,.78),
            (height*.51,.57),(height*.74,.33),(height*.958,.112),(height,.015)]
-    levels=[[0,1,2,3,4,5,6,7,8,9],[0,2,4,6,7,9],[0,4,7,9],[0,7]][lod]
-    sides=[16,9,6,3][lod]
+    levels=[[0,1,2,3,4,5,6,7,8,9],[0,2,4,6,7,9],[0,4,7,9],[0,4,8,9]][lod]
+    sides=[18,9,6,4][lod]
     for i,t in enumerate(levels):
         h,thick=rings[t]
         a=len(m.p)
@@ -42,7 +42,7 @@ def foot(m,r,axis,height,w,bark,lod,coast):
             tone=(.58+.31*(1+.16*sin(theta*5))+.16*(b%2))*u(.898,1.025)
             ink=bark*tone
             if coast and h<1.6:ink=ink*.6+rgb('5c5c2c')*.4
-            pos=axis(h)+out*(thick*f+root)*w
+            pos=axis(h)+out*(thick*f+root)*w*(1. if lod<3 else .73)
             m.point(pos,norm(out+Y*(.04+root*.46)),ink,.12,(b/sides,h*.264))
             if i:
                 left=a+b;right=a+(b+1)%sides
@@ -69,15 +69,23 @@ def evergreen(variant,lod,coast):
     profiles=[
      (24.2,4.64,4.34,.56, [1.,.84,1.11,.958,.96,1.,.83,.86,.77,.71,.63,.55,.48,.34,.27,.13]),
      (19.4,2.37,3.40,.39, [.84,1.,.88,1.11,.99,.93,.71,.87,.66,.71,.65,.66,.45,.38,.24,.18]),
-     (25.4,8.16,4.96,.62, [.71,.94,.77,1.,.93,.87,.96,.87,.89,.65,.64,.54,.39,.42,.21,.13])
+     (25.4,8.16,4.96,.62, [.71,.94,.77,1.,.93,.87,.96,.87,.89,.65,.64,.54,.39,.42,.21,.13]),
+     # A sapling, a flag-shaped survivor and a narrow spire. Different
+     # branch stations break up the even skirts across the lake.
+     (14.3,1.49,3.06,.26, [.89,1.14,.94,.78,.81,.91,.78,.67,.55,.53,.49,.34,.26,.25,.23,.08]),
+     (19.5,4.66,4.42,.42, [1.,.45,.86,.76,.59,.58,1.,.73,.23,.42,.65,.49,.61,.26,.16,.07]),
+     (28.6,3.25,3.37,.435, [.51,.96,1.03,.96,.72,.83,1.03,.87,.79,.78,.62,.41,.36,.26,.18,.09])
     ]
     H,start,width,w,profile=profiles[variant]
     m=Model()
     seed=(2813 if coast else 5616)+variant*173
     r=random.Random(seed);u=r.uniform
-    bark=rgb((['754628','95583d','633921'] if coast else ['944d2a','71402c','965333'])[variant])
-    leaf=rgb((['436636','557939','30563a'] if coast else ['506a32','475f36','5c7332'])[variant])
-    lean=face(u(0,pi*2))*u(.42,1.43)
+    bark=rgb((['644734','794f38','513823','61513a','604130','51332b'] if coast else
+              ['674233','504137','724833','484135','64554b','573524'])[variant])
+    leaf=rgb((['395739','46683b','254b3c','4e6939','33573a','244a3d'] if coast else
+              ['415834','404e32','4b632e','52633a','375344','304f3d'])[variant])
+    if not coast:w*=.78
+    lean=face(u(0,pi*2))*u(.42,1.43)*(2.3 if variant==4 else 1.)
     def axis(y):return Y*y+lean*(y/H)**2+Z*.124*sin(y*.52)
     foot(m,random.Random(seed-7),axis,H,w,bark,lod,coast)
     if lod<=1:
@@ -96,7 +104,8 @@ def evergreen(variant,lod,coast):
         for i in range(n):
             angle=rot+pi*2*i/n+u(-.327,.234)
             length=width*f*u(.64,1.24)
-            dy=u(-.26,.21)*length+.86*t*t
+            if variant==4:length*=.72+.384*cos(angle)
+            dy=u(-.36,.19)*length+.77*t*t
             drop=(.13+.26*(i%3==1))*(1.0-.63*t)*length
             rise=h+u(-.39,.39)
             if lod==3 and (j%2 or i%2 or (j==0 and i==4)):continue
@@ -107,14 +116,18 @@ def evergreen(variant,lod,coast):
             tip=anchor+d*length+Y*dy
             mid=anchor+d*length*.53+Y*(dy*.54-drop*.66)
             size=min(1.21,length*.387+.261)
-            shade=leaf*(.778+.31*t+.136*sin(j*7+i*1.43))
+            shade=leaf*(.717+.36*t+.119*sin(j*7+i*1.43))
             if lod>=2:
                 # The skirt is scalloped by the same taper as the near tree.
                 # Deliberate upturned tips catch the late western light.
-                w0=1.36 if lod==3 else .841
+                w0=1.11 if lod==3 else .77
                 spray(m,anchor-Y*(drop*.63),tip+d*(.55*size)+Y*.24,
                       (side+Y*(-.53 if i%2 else .72))*(size*w0),shade*1.06,3)
-                spray(m,radial-Y*.72,tip+d*(.59*size)+Y*.47,Y*(w0*size),shade*.87,3)
+                spray(m,radial-Y*.52,tip+d*(.48*size)+Y*.36,(Y+side*.33)*(w0*size),shade*.89,1)
+                if lod==3:
+                    # Short crossing needles at the branch junction keep a
+                    # dark, irregular heart when the tree is 20 pixels tall.
+                    spray(m,anchor-Y*1.31,mid+Y*.62,side*(1.18*size),shade*.78,3)
                 if lod<3:spray(m,mid-Y*(drop*.54),tip+d*size*.69,(side-Y*.98)*size*.87,shade,1)
                 continue
             if lod==0:
@@ -140,8 +153,11 @@ def evergreen(variant,lod,coast):
                         spray(m,a+shoot*.19-Y*.03,end-Y*v(.194,.72),norm(Y+tangent*.32)*(size*.48),shade*.912,1)
                         if j<=5 and coast and v(0,1)<.28:
                             spray(m,end,end-Y*v(.377,1.54),side*v(.091,.26),rgb('9ca944')*v(.73,1.),2)
-    for i in range(4):
-        spray(m,axis(H-2.1),axis(H+.47)+face(1.57*i)*.31,face(1.57*i)*.64,leaf*1.24,3)
+    for i in range(5):
+        # Keep the highest leader attached even at the far silhouette LOD.
+        a=i*1.25664
+        spray(m,axis(H-3.7),axis(H+.03)+face(a)*.28,face(a+1.57)*.62,leaf*.974,3)
+        spray(m,axis(H-3.1),axis(H-1.54)+face(a)*.943,Y*.754,leaf*1.02,1)
     return m.output()
 
 def hardwood(variant,lod,coast):

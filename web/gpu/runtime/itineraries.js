@@ -11,12 +11,13 @@ const stops={
   ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road'],
   ['Park Boulevard',-5622,-5842.9,-.61,'Western approach'],
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
-  ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach']
+  ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
+  ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend']
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
   ['Hurricane Ridge',33090.7,-11571.2,-1.95,'Hurricane Ridge Road'],
-  ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore'],
+  ['Lake Crescent',7833.5,-20916.7,-1.75,'US 101 · South shore','crescent'],
   ['Hoh Road',-4178.8,3179.2,2.54,'Along the Hoh River'],
   ['Sol Duc',-242,-19183.7,2.48,'Sol Duc Hot Springs Road'],
   ['Mora Road',-51148.3,-7304.6,-1.38,'West to the Pacific'],
@@ -25,7 +26,7 @@ const stops={
  ],
  YOSE:[
   ['Cook’s Meadow','Valley loop and ranger station'],
-  ['Tenaya Lake',12246.7,-9707.8,.96,'Tioga Road'],
+  ['Tenaya Lake',12246.7,-9707.8,.96,'Tioga Road','tenaya'],
   ['Glacier Point Road',949.9,2800.2,.32,'Above the valley floor'],
   ['Southside Drive',-4235.1,2592.7,1.77,'East through the valley'],
   ['Mariposa Grove Road',-3751.2,26360.4,2.592,'Southern forest'],

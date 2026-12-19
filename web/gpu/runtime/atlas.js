@@ -74,11 +74,13 @@ export class Atlas{
   this.chosen=p;
   this.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.i)));
   if(p.i!=null&&this.zoom>1){this.cx=p.x;this.cz=p.z}
-  this.tool('tour').hidden=p.mode!=='skull';
+  const trip=this.r.drives.get(p.i);
+  this.tool('tour').hidden=p.mode!=='skull'&&!trip;
+  this.tool('tour').title=trip?trip.title:'Skull Rock Trail';
   this.tool('start').disabled=this.tool('pin').disabled=false;
   this.name.textContent=p.name;
   this.label.classList.remove('issue');
-  this.label.textContent=p.sub+' · Elev. '+Math.round(this.r.baseY(p.x,p.z)).toLocaleString('en-US')+' m';
+  this.label.textContent=p.sub+(trip?' · '+prettyDistance(trip.span)+' drive':' · Elev. '+Math.round(this.r.baseY(p.x,p.z)).toLocaleString('en-US')+' m');
   this.redraw();
  }
  error(s){this.label.textContent=s;this.label.classList.add('issue')}
@@ -201,6 +203,18 @@ export class Atlas{
   const px=t=>(t-x)*s+w*.5,pz=t=>(t-z)*s+h*.5;
   this.queue=[];clearTimeout(this.later);
   img.paint(ctx,w,h,x,z,s,keys=>{this.queue=keys;this.later=setTimeout(()=>this.more(),135)});
+  const route=this.r.drives.get(this.chosen?.i);
+  if(route){
+   ctx.save();
+   ctx.beginPath();
+   for(const q of route.display)ctx.lineTo(px(q.x),pz(q.z));
+   ctx.lineJoin='round';ctx.lineCap='round';
+   ctx.strokeStyle='#fff8df';ctx.lineWidth=6;ctx.stroke();
+   ctx.strokeStyle='#bd3b13';ctx.lineWidth=3;ctx.stroke();
+   ctx.beginPath();ctx.arc(px(route.last.x),pz(route.last.z),4,0,pi*2);
+   ctx.fillStyle='#bd3b13';ctx.fill();ctx.strokeStyle='#fff8df';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.restore();
+  }
   // Numbered pins stay separated on small displays. Leader lines always
   // end at the true projected point even if labels have been nudged.
   this.dots=[];

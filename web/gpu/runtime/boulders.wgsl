@@ -49,7 +49,7 @@ fn quartzFace(i:Out,view:vec3f,n0:vec3f,light:Light)->vec3f{
 @fragment fn rockGround(i:Out)->@location(0) vec4f {
  let v=normalize(u.eye.xyz-i.world);let n=outward(i,v,select(.117,.045,i.kind==1u));let light=probe(i.world);
  var l=vec3f(.0);
- if(i.kind==1u){l=sandWash(i,v,n,light);}
+ if(i.kind==1u){l=boulevard(i,(i.world+u.art.xyz)/u.weather.w,v,regionalWay,sandWash(i,v,n,light));}
  else if(i.kind==2u){l=quartzFace(i,v,n,light);}
  let ice=u.weather.y*smoothstep(.391,.81,n.y);
  l=mix(l*(1.-.135*u.weather.x),vec3f(.786,.85,.927)*(.38+.75*seeSun(i.world,n)),ice);

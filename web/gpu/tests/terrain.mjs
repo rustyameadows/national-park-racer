@@ -11,6 +11,7 @@ import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
 import {nursery} from '../runtime/understory.js';
 import {placements} from '../runtime/painted.js';
 import {stopsFor} from '../runtime/itineraries.js';
+import {excursion,stationOn} from '../runtime/drives.js';
 const dir=process.argv[2];
 if(!dir)throw Error('Pass the directory containing GPU assets as the first argument');
 const json=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
@@ -88,10 +89,43 @@ function checkPlace(f,c){
   if(path?.way.kind===1)assert(path.distance>=body+1,desc+' intersects a trail');
  };
  gap(x,z,name.startsWith('rock')?Math.max(w,d)*.483:r>0?r+.334:Math.max(w,d)*.233);
- if(name==='log1'){
+ if(name.startsWith('log')&&name!=='log0'){
   const a=yaw*Math.PI/180;
   for(const k of [-2.45,-1.4,1.4,2.27])gap(x+k*w*Math.cos(a),z+k*w*Math.sin(a),.44*d);
  }
+}
+function drive(f,stops){
+ const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
+ assert.equal(routes.length,1);
+ const route=routes[0],path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
+ const p=route.position;
+ assert(Math.abs(route.span-({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code])<5);
+ assert.equal(path.length,pace.length*3);
+ assert(stationOn(route,p.x,p.z).distance<.01);
+ assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
+ // This raster is also used by the kart. Test both approaches and the turn
+ // from Park Boulevard to the crossing at the end of the drive.
+ let art;
+ if(f.meta.code==='JOTR'){
+  const t=load(json('JOTR-skull').files.type);
+  art=(x,z)=>t[Math.round((z-1480)*2)*2689+Math.round((x-9264)*2)];
+  for(const [x,z] of [[9264,2546.35],[10608,1545.78]]){
+   const a=patch(f,snap(x),snap(z));
+   for(const dz of [-1.6,0,1.6]){
+    assert.equal(surface(a,x,z+dz),5);
+    assert.equal(art(x,z+dz),5);
+   }
+  }
+ }
+ for(let i=0;i<pace.length;i++){
+  const x=path[i*3],z=path[i*3+1];
+  assert(pace[i]>=1.39&&pace[i]<11);
+  assert(i===0||path[i*3+2]>path[i*3-1]);
+  assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
+  assert(f.nearest(x,z,16,5)?.distance<2.1,route.title+' leaves the highway');
+  if(art&&x>=9264&&x<=10608&&z>=1480&&z<=2696)assert([3,5].includes(art(x,z)));
+ }
+ return Math.round(route.span);
 }
 for(const code of ['JOTR','OLYM','YOSE']){
  const f=terrain(code);
@@ -113,11 +147,23 @@ for(const code of ['JOTR','OLYM','YOSE']){
    const a=cx+dx/2+i,b=cz+dz/2+j;
    maxDelta=Math.max(maxDelta,Math.abs(contact(p,a,b)-contact(next,a,b)));
   }
+  if(name==='Kalaloch'){
+   assert(Math.abs(f.pacific(z)+32716)<9);
+   assert.equal(surface(p,x-100,z),4,'ocean');
+   assert.notEqual(surface(p,x-62,z),4,'beach');
+  }
   if(name==='Lake Crescent'){
    for(let m=0;m<19;m++)assert.notEqual(surface(p,7811,-20916-m),4,'false channel by US 101');
    for(let m=22;m<64;m++)assert.equal(surface(p,7811,-20916-m),4,'lake interior');
   }
  }
- console.log(code,{seams,placements:placements[code].length,starts:locations.length,maxDelta});
+ if(code==='OLYM'){
+  const a=patch(f,snap(7225),snap(-20830));
+  for(let x=7205;x<7241;x++){
+   const point=f.nearest(x,-20830,30,5);
+   assert(point&&surface(a,x,point.z-4.7)!==4,'submerged US 101 shoulder');
+  }
+ }
+ console.log(code,{seams,driveMetres:drive(f,locations),placements:placements[code].length,starts:locations.length,maxDelta});
  assert(maxDelta<.12,code+' shifted the elevation under the kart between clips');
 }

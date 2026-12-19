@@ -260,7 +260,7 @@
  		if deck and deck.timber:return 2
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -49,6 +49,44 @@
+@@ -49,6 +49,62 @@
  var photo_path:=""
  
  const Rover=preload("rover.gd")
@@ -288,6 +288,23 @@
 +	rig.follow_sights=true
 +	mark("Skull Rock Trail   /   Steer to take over",3.)
 +
++func _start_road()->bool:
++	var r:=trail.ground.region
++	var proposal:JavaScriptObject=r.roadGuide(rover.pos.x,rover.pos.y)
++	if not proposal:return false
++	if not has_kart:
++		toggle_vehicle()
++		if not has_kart:return false
++	var route:=Driver.new(proposal,false,true)
++	route.reset(rover.pos)
++	if absf(angle_difference(rover.heading,route.heading(route.station)))>1.4:
++		mark("Face along the drive to resume")
++		return true
++	field_driver=route
++	rig.follow_sights=true
++	mark(route.title+"   /   Steer to take over",3.)
++	return true
++
 +func _regional_guide()->bool:
 +	if field_driver:
 +		_drop_driver()
@@ -295,6 +312,7 @@
 +		return true
 +	var r:=trail.ground.region
 +	if not r or not roaming:return false
++	if _start_road():return true
 +	if r.onRock(rover.pos.x,rover.pos.y):
 +		_start_driver(false)
 +		return true
@@ -305,7 +323,7 @@
  const Lookout=preload("lookout.gd")
  const Act=preload("res://racer_acting.gd")
  var rover:Rover
-@@ -250,6 +288,7 @@
+@@ -250,6 +306,7 @@
  	mark("Back at your previous spot")
  
  func show_stop(i:int,auto_stop:=false)->void:
@@ -313,7 +331,7 @@
  	_remember()
  	var stop:Dictionary=stops[i]
  	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
-@@ -285,6 +324,7 @@
+@@ -285,6 +342,7 @@
  	_reset_view()
  
  func resume()->void:
@@ -321,7 +339,7 @@
  	# Explicit opt-in is the only transition that projects the visitor
  	# onto the guide. It starts at the closest part of the real line.
  	if roaming:
-@@ -312,6 +352,7 @@
+@@ -312,6 +370,7 @@
  	view(0.)
  
  func _free(p:Vector2,h:float)->void:
@@ -329,7 +347,7 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -440,7 +481,7 @@
+@@ -440,7 +499,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -338,7 +356,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,6 +512,24 @@
+@@ -471,6 +530,24 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -356,14 +374,14 @@
 +	previous={}
 +	_free(q,h)
 +	time_left=.0
-+	if tour:_start_driver(true)
++	if tour and not _start_road():_start_driver(true)
 +	view(0.)
 +	g.region.confirm(rover.pos.x,rover.pos.y,h)
 +
  func return_to_trail()->void:
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
-@@ -515,10 +574,15 @@
+@@ -515,10 +592,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -380,7 +398,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +600,9 @@
+@@ -536,8 +618,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -391,7 +409,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +691,7 @@
+@@ -626,6 +709,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -399,7 +417,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +906,14 @@
+@@ -840,6 +924,14 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -414,7 +432,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,6 +932,19 @@
+@@ -858,6 +950,20 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -427,14 +445,15 @@
 +			elif field_driver.lap>=field_driver.span-.1:
 +				if field_driver.lookout:_start_driver(false)
 +				else:
++					var completed:=field_driver.title
 +					_drop_driver()
-+					mark("Skull Rock Trail complete   /   Free drive",4.)
++					mark(completed+" complete   /   Free drive",4.)
 +		elif rig.attention>.001:
 +			rig.glance(.0,rig.bearing,.0,.0,dt)
  		if has_kart:rig.turn(dt,rover)
  		# Let the radio clock run, but never sweep a pickup or delivery
  		# across a rescue, from midair or in deep water.
-@@ -919,6 +1006,7 @@
+@@ -919,6 +1025,7 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)

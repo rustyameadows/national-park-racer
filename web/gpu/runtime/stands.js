@@ -40,7 +40,7 @@ function thresholds(k){
  if(k.startsWith('pebble'))return [13,51,0];
  if(k.startsWith('pine')||k.startsWith('maple'))return [38,96,207,714];
  if(k.startsWith('joshua'))return [24,81,277];
- if(k.startsWith('log'))return [16,46,103];
+ if(k.startsWith('log'))return k==='log0'||k==='log1'?[16,46,103]:[24,72,239];
  if(k.startsWith('sword'))return [9,21,53];
  if(k.startsWith('salal'))return [11,25,68];
  if(k.startsWith('petals'))return [14,27,58];
@@ -87,7 +87,7 @@ export class Stands{
     const lod=kit.meshes[key].slice();
     const far=kit.meshes['haze'+key];if(far)lod.push(far[0]);
     const distances=thresholds(key);
-    return lod.map((shape,i)=>({shape,prone:key==='log1',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
+    return lod.map((shape,i)=>({shape,stone:key.startsWith('rock'),prone:key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
    this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
@@ -121,9 +121,11 @@ export class Stands{
   for(let i=0;i<a.length;i+=10){
    const x=a[i+1],z=a[i+3],distance=(x-cx)*(x-cx)+(z-cz)*(z-cz);
    const lod=groups[a[i]];
+   // A 20 m granite slab needs a much longer view distance than a pebble.
+   const extra=lod[0].stone?Math.max(1,Math.min(3.86,Math.max(a[i+4],a[i+5],a[i+6])*.218)):1;
    q[i/10]=null;
    for(let j=0;j<lod.length;j++){
-    const g=lod[j],end=g.end;
+    const g=lod[j],end=g.end*extra;
     if(distance<end*end){g.count++;q[i/10]=g;break}
    }
   }

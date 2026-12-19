@@ -113,7 +113,7 @@ export class Field extends District {
   const distant=bilinear(this.base.q,stride,bx,bz);
   let h=distant;
   let c=this.base.c[Math.round(bz)*stride+Math.round(bx)];
-  let habitat=.0;
+  let habitat=.0,stone=.0;
   if(distance>826&&distance<7632){
    const ex=Math.floor(ux/1024),ez=Math.floor(vz/1024);
    const hill=ex>=0&&ex<this.width/4?this.pages.get('v'+(ez*this.width/4+ex)):null;
@@ -124,6 +124,7 @@ export class Field extends District {
     h+=(bilinear(hill.q,257,tx,tz)-h)*(1-fade);
     if(fade<.65)c=hill.c[i];
     habitat=(hill.cover[i]&15)*(1-fade)/15;
+    stone=(hill.cover[i]>>4)*(1-fade)/15;
    }
   }
   if(local&&distance<2020){
@@ -134,21 +135,28 @@ export class Field extends District {
    h=close+(h-close)*fade;
    if(fade<.5)c=local.c[q];
    habitat=((local.cover[q]&15)/15)*(1-fade)+habitat*fade;
+   stone=((local.cover[q]>>4)/15)*(1-fade)+stone*fade;
   }
   if(this.shore&&distance<=256){
    const value=waterCell(this.shore,dx,dz);
    if(value===2)c=80;
    if(value===1&&c===80)c=60;
   }
+  // Outside the western extent of WorldCover, nodata is open sea.
+  if(c===0&&this.meta.pacific&&x<this.pacific(z)-64)c=80;
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;
    const kind=this.road[k*4+1]&7;
    if(kind){
     const d=Math.abs(32*(this.road[k*4]-128)+(this.road[k*4+1]>>3))/384,road=roadWidth(kind);
-    const fit=(1-smooth(road-.23,road+4.7,d))*(1-smooth(188,255,distance));
+    // Fit the measured road surface and a narrow gravel verge before
+    // dropping to water. A snapped shore vertex must not pull the painted
+    // edge of the road below the lake, even when the two lines coincide.
+    const fit=(1-smooth(road+.48,road+5.25,d))*(1-smooth(188,255,distance));
     h+=(this.bed[k]-h)*fit;
     if(d<=road+.34)c=50;
+    else if(c===80&&d<=road+(kind===6?2.21:1.54))c=60;
    }
   }
   h=this.rimY(x,z,h);
@@ -161,7 +169,7 @@ export class Field extends District {
     const y=this.siteRim[start+f];h=y+(h-y)*smooth(0,52,border);
    }
   }
-  this.cover=c;this.density=habitat;
+  this.cover=c;this.density=habitat;this.stone=stone;
   return h;
  }
  build(x,z){
@@ -175,12 +183,12 @@ export class Field extends District {
   const floats=new Float32Array(vb.buffer),snorm=new Int8Array(vb.buffer);
   const blocks=[],grids=[];
   for(const step of [1,4,16,64,256]){
-   const height=new Float32Array(W*W),type=new Uint8Array(W*W),density=new Uint8Array(W*W);
+   const height=new Float32Array(W*W),type=new Uint8Array(W*W),density=new Uint8Array(W*W),stone=new Uint8Array(W*W);
    for(let j=0,k=0;j<W;j++)for(let i=0;i<W;i++,k++){
     const dx=(i-radius)*step,dz=(j-radius)*step;
-    height[k]=this.sample(x+dx,z+dz,dx,dz);type[k]=this.cover;density[k]=Math.round(this.density*255);
+    height[k]=this.sample(x+dx,z+dz,dx,dz);type[k]=this.cover;density[k]=Math.round(this.density*255);stone[k]=Math.round(this.stone*127);
    }
-   grids.push({step,height,type,density});
+   grids.push({step,height,type,density,stone});
   }
   const alt=grids[0].height;
   // Resolve a level from the water interior before fitting the bank. Broad
@@ -215,8 +223,9 @@ export class Field extends District {
   }
   let v=0;
   for(let level=0;level<grids.length;level++){
-   const {step,height,type,density}=grids[level];
+   const {step,height,type,density,stone}=grids[level];
    const wide=grids[level+1];
+   const surf=this.meta.pacific&&Array.from({length:W},(_,j)=>this.pacific(z+(j-radius)*step));
    if(wide)for(let j=0;j<W;j++)for(let i=0;i<W;i++){
     const d=Math.max(Math.abs(i-radius),Math.abs(j-radius));
     if(d<radius-18)continue;
@@ -237,10 +246,17 @@ export class Field extends District {
      const w=v*8,a=v*32;
      floats[w]=(x+dx)*scale;floats[w+1]=h*scale;floats[w+2]=(z+dz)*scale;
      snorm[a+12]=Math.round(nx*inv);snorm[a+13]=Math.round(ny*inv);snorm[a+14]=Math.round(nz*inv);
+     snorm[a+15]=stone[k];
      vb[a+16]=face===10?255:0;vb[a+17]=face===30||face===40||face===90?255:face===20?105:0;
      vb[a+18]=face===80?255:0;vb[a+19]=face===70?255:0;
      floats[w+5]=face===60?1:0;floats[w+6]=density[k]/255;
      vb[a+28]=33;
+     // Terrain has no instance. Use the spare tag for signed metres on
+     // the Pacific shore with 1/16 m precision and no extra vertex bytes.
+     if(surf){
+      const tide=clamp(Math.round((x+dx-surf[j])*16)+32768,0,65535);
+      vb[a+30]=tide&255;vb[a+31]=tide>>8;
+     }
      lo=Math.min(lo,h);hi=Math.max(hi,h);v++;
     }
     const e=step*tile*.5;
@@ -251,7 +267,13 @@ export class Field extends District {
   const mask=this.road;this.road=null;this.bed=null;
   const patch={vb,blocks,alt,mask,x,z,type:fine};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
-  if(this.kit)patch.vegetation=plant(this,patch);
+  // Root distant trunks and granite feet on the very same triangles
+  // shown on screen, including the overlap of two resolutions.
+  if(this.kit){
+   this.surface=grids;
+   patch.vegetation=plant(this,patch);
+   this.surface=null;
+  }
   return patch;
  }
 }

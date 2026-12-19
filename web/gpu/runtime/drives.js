@@ -1,0 +1,111 @@
+// Selected drives on the same public road lines as the map, road material
+// and collision. No tracks are made for these. The onboard driver gets only
+// a steering reference and target speeds. The player can take over at any time.
+import {clamp} from './land.js';
+const drives={
+ bend:{name:'Park Boulevard',title:'West to Skull Rock',length:4390,heading:-2.27},
+ crescent:{name:'US 101',title:'Lake Crescent',length:4030,heading:-1.75},
+ tenaya:{name:'Tioga Road',title:'Tenaya Lake',length:3210,heading:.96}
+};
+const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
+const ahead=(a,b)=>Math.atan2(b.x-a.x,a.z-b.z);
+const way=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
+function line(park,stop,trip){
+ // Start within two metres of the named alignment and use the authored
+ // bearing to resolve which direction to take. Cross only short splits of
+ // this particular line (junctions and survey segmentation).
+ const near=park.nearest(stop.x,stop.z,2,5);
+ if(!near||park.meta.names[near.way.name]!==trip.name)throw Error('Missing road at '+stop.name);
+ const out=[{x:near.x,z:near.z}];
+ const {x,z,dx,dz}=near.way;
+ const direction=dx*Math.sin(trip.heading)-dz*Math.cos(trip.heading);
+ let prev=direction>0?{x:x+dx,z:z+dz}:{x,z};
+ let n=distance(out[0],prev),bearing=trip.heading;
+ if(n>.01)out.push(prev);
+ for(let count=0;count<3500&&n<trip.length;count++){
+  let best=null,score=Infinity;
+  for(const v of park.nearby(prev.x,prev.z,5)){
+   if(v.name!==near.way.name||v.kind!==near.way.kind)continue;
+   const end={x:v.x+v.dx,z:v.z+v.dz};
+   const d0=distance(v,prev),d1=distance(end,prev);
+   if(Math.min(d0,d1)>4.1||Math.max(d0,d1)<.3)continue;
+   const next=d0<d1?end:{x:v.x,z:v.z};
+   const point=ahead(prev,next),angle=Math.cos(bearing-point);
+   if(angle<.36)continue;
+   const rank=Math.min(d0,d1)+.85*(1-angle);
+   if(rank<score){score=rank;best={next,point}}
+  }
+  if(!best)break;
+  const len=distance(prev,best.next);
+  bearing=best.point;
+  if(n+len>trip.length)best.next=way(prev,best.next,(trip.length-n)/len);
+  n+=Math.min(len,trip.length-n);
+  out.push(best.next);prev=best.next;
+ }
+ if(n<trip.length-1)throw Error('Disconnected alignment on '+trip.name+' after '+Math.round(n)+' m');
+ return out;
+}
+function regular(points,step){
+ const span=[0];
+ for(let i=1;i<points.length;i++)span.push(distance(points[i-1],points[i])+span[i-1]);
+ const end=span.at(-1),count=Math.ceil(end/step),spacing=end/count;
+ let t=1;
+ const values=Array.from({length:count+1},(_,i)=>{
+  const s=Math.min(end,i*spacing);
+  while(t<points.length-1&&s>span[t])t++;
+  return way(points[t-1],points[t],(s-span[t-1])/(span[t]-span[t-1]));
+ });
+ return {end,spacing,values};
+}
+function fit(values,k){
+ // Three small box filters approximate a soft steering line through bends.
+ // Continue the tangent before and after each end so the launch is stable.
+ const a=values[0],b=values.at(-1),m=values.length-1;
+ const at=i=>i<0?way(a,values[k],i/k):i>m?way(b,values[m-k],(m-i)/k):values[i];
+ const v=2*k+1;
+ let x=0,z=0;
+ for(let i=-k;i<=k;i++){const p=at(i);x+=p.x;z+=p.z}
+ return values.map((_,i)=>{
+  const p={x:x/v,z:z/v},add=at(i+k+1),sub=at(i-k);
+  x+=add.x-sub.x;z+=add.z-sub.z;
+  return p;
+ });
+}
+export function excursion(park,stop){
+ const trip=drives[stop.mode];if(!trip)return;
+ const center=line(park,stop,trip);
+ const fine=regular(center,.4).values;
+ const course=fit(fit(fit(fine,8),8),8);
+ const path=course.map((p,i)=>{
+  const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
+  return {x:p.x+1.43*Math.cos(h),z:p.z+1.43*Math.sin(h)};
+ });
+ const {end,spacing,values}=regular(path,.42),m=values.length-1;
+ const coords=new Float32Array(values.length*3),speed=new Float32Array(values.length);
+ const display=[];
+ for(let i=0;i<=m;i++){
+  const j=Math.max(0,i-12),k=Math.min(i+12,m),p=values[i];
+  const chord=distance(values[j],values[k]);
+  const arc=(k-j)*spacing;
+  const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
+  const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
+  speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  coords.set([p.x,p.z,i*spacing],i*3);
+  if(i%23===0||i===m)display.push(p);
+ }
+ // Brake in advance of any corner. This changes pedal pressure only.
+ for(let i=m-1;i>=0;i--)speed[i]=Math.min(speed[i],Math.sqrt(speed[i+1]**2+5.2*spacing));
+ return {
+  stop,position:values[0],heading:ahead(values[0],values[6]),last:values[m],span:end,title:trip.title,
+  display,tour:new Uint8Array(coords.buffer),pace:new Uint8Array(speed.buffer)
+ };
+}
+export function stationOn(route,x,z){
+ const samples=new Float32Array(route.tour.buffer);
+ let dist=Infinity,station=0;
+ for(let i=0;i<samples.length;i+=3){
+  const d=(samples[i]-x)**2+(samples[i+1]-z)**2;
+  if(d<dist){dist=d;station=samples[i+2]}
+ }
+ return {distance:Math.sqrt(dist),station};
+}

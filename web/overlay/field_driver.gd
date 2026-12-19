@@ -22,16 +22,27 @@ var gas:=.0
 var active:=false
 const ORIGIN:=Vector2(10320.,1800.)
 var lookout:=false
-func _init(site:JavaScriptObject,entrance:=false):
+var open_road:=false
+var title:="Skull Rock Trail"
+func _init(site:JavaScriptObject,entrance:=false,road:=false):
+	open_road=road
 	lookout=entrance
 	active=true
 	var input:=JavaScriptBridge.js_buffer_to_packed_byte_array(site.look if entrance else site.tour).to_float32_array()
 	pace=JavaScriptBridge.js_buffer_to_packed_byte_array(site.slow if entrance else site.pace).to_float32_array()
 	if entrance:span=input[input.size()-1]*pace.size()/float(pace.size()-1)
-	spacing=span/float(pace.size())
-	for i in pace.size():points.append(ORIGIN+Vector2(input[i*3],input[i*3+1]))
+	if road:
+		title=str(site.title)
+		span=site.span
+	spacing=span/float(pace.size()-int(road))
+	var offset:=Vector2.ZERO if road else ORIGIN
+	for i in pace.size():points.append(offset+Vector2(input[i*3],input[i*3+1]))
 func at(d:float)->Vector2:
 	var n:=points.size()
+	if open_road:
+		var t:=clampf(d/spacing,.0,float(n-1))
+		var k:=mini(floori(t),n-2)
+		return points[k].lerp(points[k+1],t-k)
 	var u:=fposmod(d,span)*n/span
 	var i:=floori(u)%n
 	return points[i].lerp(points[(i+1)%n],u-floorf(u))
@@ -43,6 +54,7 @@ func locate(p:Vector2,anywhere:=false)->void:
 	var reach:=23 if active else 41
 	var best:=index
 	for i in range(0 if anywhere else index-reach,n if anywhere else index+reach+1):
+		if open_road and (i<0 or i>=n):continue
 		var ix:=posmod(i,n)
 		var d:=p.distance_squared_to(points[ix])
 		if d<least:
@@ -58,10 +70,12 @@ func locate(p:Vector2,anywhere:=false)->void:
 	index=best
 	error=sqrt(least)
 	station=spacing*index
-	if not anywhere:lap+=wrapf(float(index-prev),-n*.5,n*.5)*spacing
+	if open_road:lap=station
+	elif not anywhere:lap+=wrapf(float(index-prev),-n*.5,n*.5)*spacing
 func reset(p:Vector2)->void:
 	locate(p,true)
-	lap=.0;stall=0.;reverse=0.;turns=0
+	lap=station if open_road else .0
+	stall=0.;reverse=0.;turns=0
 	wheel=.0;gas=.0
 func steer(r:Rover,dt:float)->Vector2:
 	clock+=dt
@@ -75,12 +89,18 @@ func steer(r:Rover,dt:float)->Vector2:
 	var steer_to:=(a-.196*slip)*maxf(1.18,2.06*v/lead)/rack
 	var feed:=pace[index]
 	for k in range(0,17,3):
+		if open_road and index+direction*k>=pace.size():break
 		feed=minf(feed,sqrt(sq(pace[posmod(index+direction*k,pace.size())])+2.*3.21*k*spacing))
 	feed*=clampf(1.07-.726*absf(a)-.178*error,.267,1.)
 	var target:=feed*clampf(1.+r.grade*.43,.81,1.28)
 	wheel=clampf(steer_to,-1.,1.)
 	gas=clampf(target/(11.23 if r.surface==5 else 9.4),.099,1.)
 	if v>feed+1.:gas=.0
+	if v<.27 and r.ground.region and r.ground.region.pendingEdge(r.pos.x,r.pos.y):
+		# A pending surface is a wait. Never perform a recovery turn on it.
+		stall=.0
+		reverse=.0
+		return Vector2(.0,gas)
 	if v<.27 and clock>1. and reverse<=.0:stall+=dt
 	else:stall=0.
 	if stall>.48:reverse=.61;turns+=1;stall=.0
@@ -96,7 +116,7 @@ func sights(camera,driver:Rover,dt:float)->void:
 	var lift:=.0
 	var lens:=.0
 	var d:=station
-	if active:
+	if active and not open_road:
 		if lookout and d<54.:
 			var front:=Vector2(44.6,-11.5)+ORIGIN-driver.pos
 			f=(.63+.37*smoothstep(11.,31.,d))*(1.-smoothstep(36.5,48.9,d))

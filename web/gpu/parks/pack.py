@@ -164,6 +164,22 @@ def horizon(key,terrain,c,stands,cm):
     print(key,'relief',len(items),'horizon blocks',flush=True)
     return items
 
+def pacific(x,c):
+    # Extract the western landfall from the same continuous cover mosaic.
+    # Ignore small sea stacks for the bearing of swell. Their footprint
+    # and collision still come from the original terrain and water layer.
+    from scipy.ndimage import uniform_filter1d, median_filter, gaussian_filter1d
+    shore=c[::4,:8192]
+    land=((shore!=80)&(shore!=0)).astype('f4')
+    filled=uniform_filter1d(land,19,axis=1,mode='nearest',origin=-9)
+    line=(filled>.67).argmax(axis=1)
+    # Refine using the nearest western water-to-land boundary.
+    ix=np.arange(-2,17)
+    nearby=land[np.arange(len(line))[:,None],np.clip(line[:,None]+ix,0,land.shape[1]-1)]
+    line=x+8*(line+ix[(nearby>0).argmax(axis=1)])-4
+    coast=gaussian_filter1d(median_filter(line.astype('f8'),5),1.14)
+    return np.rint(coast).astype('i4').tolist()
+
 def compile(key):
     x,z,w,h=layout(key)
     terrain=np.load(f'field/{key}/high.npy',mmap_mode='r')
@@ -188,6 +204,7 @@ def compile(key):
               'km2':round(int(footprint.sum())*.001024),'tile':UNIT,'step':STEP,'coarse':128,
               'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total,
               'horizon':horizon(key,terrain,c,stands,cm)}
+    if key=='OLYM':manifest['pacific']=pacific(x,c)
     save(key+'-region',manifest)
     print(key,len(cells),'pages',round(total/1e6,2),'MB','base',sum(d['size'] for d in manifest['files'].values())//1000,'kB raw',flush=True)
 

@@ -50,7 +50,9 @@ def region(p,a,b):
  return (p[:,0]>=a[0])&(p[:,0]<=b[0])&(p[:,1]>=a[1])&(p[:,1]<=b[1])
 mainraw=np.concatenate([r[76],r[78][1:]])
 road=sample(mainraw[region(mainraw,(-1210,-515),(565,1120))],.45,4.21)
-road=road[region(road,(-1052,-411),(396,934))]
+# Carry the surveyed line beyond the western grid edge (-1056 m).
+# The grading and shoulder filters need a full curb width on both sides.
+road=road[region(road,(-1080,-411),(396,934))]
 # Sparse, hand-fitted driving grades for the ridge steps. Flatten individual foot treads,
 # never the general climb. Coordinates are local to the real survey.
 def drive_y(p,closed=False):

@@ -108,6 +108,58 @@ def stump(lod,prone):
         n=n[:,[1,0,2]]*[1,-1,1]
     return p,f,n,c,t
 
+def flotsam(shape,lod):
+    """Bleached spruces on the cobble berm. Local X follows the grain."""
+    m=Model();r=random.Random(7219+shape*31);u=r.uniform
+    ivory=rgb(('c2ae8e','ad9c89','b8aa9a')[shape])
+    core=rgb('866a55')
+    w=(.286,.339,.237)[shape]
+    def center(t):
+        return X*t+Y*(w+.064+.079*cos(1.42*t+shape))+Z*(.093*sin(1.73*t+shape))
+    def ray(t):
+        return Y*cos(t)+Z*sin(t)
+    def size(t):
+        return w*(1.-.079*t+.079*sin(2.2*t+shape)+.38*max(0.,-1.68-t))
+    # Taper with a ragged, delaminated end. Kinds share the same support
+    # and collision model as the rain forest logs.
+    ts=[-2.28,-2.04,-1.67,-1.,-.31,.54,1.11,1.81,2.04]
+    edge=ts if lod==0 else [-2.28,-1.73,-.45,.82,2.04] if lod==1 else [-2.28,-1.57,2.04]
+    m.tube([center(t)for t in edge],[size(t)for t in edge],ivory,.156,[19,11,6][lod],True)
+    for j in range(14):
+        theta=2.399*j+shape;d=ray(theta)
+        a=-1.84+.239*j+u(-.097,.097)
+        h=size(a)
+        b=center(a)+d*h*.73
+        v=u(.073,.217)
+        length=u(.085,.46)
+        if j%4 or shape==1:
+            if lod<2:
+                e=u(1.032,1.37)
+                m.tube([b,b+d*(h*.33)+X*.09,b+d*h*.72+X*length],[h*.284,h*.203,.02],ivory*e,.134,6-lod,True)
+        else:
+            path=[b,b+d*h*.57+X*.16,b+d*h*(1+v)+X*length]
+            m.tube(path,[h*.476,h*.369,h*.224],ivory*.9,.158,7-2*lod,True)
+    # Splayed root plate and split tips. Keep the same dominant hooks
+    # as the camera retreats.
+    for i in range([9,5,3][lod]):
+        angle=2.397*i+shape
+        d=ray(angle);b=center(-2.04)+.254*d
+        p=b+d*(.24+.144*cos(i*3.11))-.136*X
+        t=p+d*.11+ray(angle+.93)*.156-X*(.2+.113*sin(i*4.12))
+        m.tube([b,p,t],[.145,.114,.034],core*(1.14+.21*cos(angle)),.145,7-2*lod,True)
+    for i in range([13,6,0][lod]):
+        d=ray(2.399*i)
+        a=center(2.01)+d*size(2.04)*.79
+        m.tube([a,a+d*.027+X*u(.055,.211),a+d*.039+X*u(.22,.424)],
+               [.051,.034,.009],ivory*u(.73,1.19),.17,5-lod,True)
+    if not lod:
+        for i in range(25):
+            angle=2.399*i
+            a=u(-2.14,1.07);b=min(a+u(.44,2.66),2.)
+            path=[center(t)+ray(angle+.056*sin(t+angle))*size(t)*.996 for t in np.linspace(a,b,6)]
+            m.tube(path,[.003,.011,.013,.018,.011,.002],ivory*u(.45,1.32),.143,4)
+    return m.output()
+
 class Library:
     def __init__(self):
         self.mesh={};self.v=[];self.f=[];self.index=0;self.offset=0
@@ -129,10 +181,12 @@ class Library:
             seen.add(i)
             herbs.append((v,idx,n,c,uv))
         for k,make in [('pine',forest.evergreen),('maple',forest.hardwood)]:
-            for i in range(3):
+            for i in range(6 if k=='pine' else 3):
                 self.add(k+str(i),36,[make(i,lod,key=='OLYM') for lod in range(4)])
         for i,a in enumerate(herbs[:6]):self.add('fern'+str(i),37,[a])
         for i in range(2):self.add('log'+str(i),38,[stump(level,i==1) for level in range(3)])
+        if key=='OLYM':
+            for i in range(3):self.add('log'+str(2+i),38,[flotsam(i,l) for l in range(3)])
         for k,n,build in [('sword',2,wilds.swords),('salal',2,wilds.thicket),
                           ('petals',3,wilds.meadow),('litter',1,wilds.litter)]:
             for i in range(n):

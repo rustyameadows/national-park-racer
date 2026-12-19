@@ -78,6 +78,14 @@ export class District {
   }
   return odd;
  }
+ // Signed eastward distance to the local swell line. Only used for
+ // beach materials and dressing. Tires still follow the exact shoreline.
+ pacific(z){
+  const s=this.meta.pacific;
+  if(!s)return -1e6;
+  const a=clamp((z-this.z0)/32,0,s.length-1.0001),i=Math.floor(a);
+  return s[i]+(s[i+1]-s[i])*(a-i);
+ }
  nearby(x,z,radius){
   const found=new Set();
   for(let v=Math.floor((z-radius)/256);v<=Math.floor((z+radius)/256);v++)

@@ -1,5 +1,6 @@
 import {Stands} from './stands.js';
 import {stopsFor} from './itineraries.js';
+import {excursion,stationOn} from './drives.js';
 import {Atlas} from './atlas.js';
 import {drawInset,place} from './cartography.js';
 import {Formation,areaGap,OX,OZ} from './formation.js';
@@ -72,11 +73,11 @@ export class Region extends District{
   return this.baking;
  }
  changeSite(x,z){
-  this.showRock=this.hasRock&&!!this.formation?.ready&&areaGap(x,z)>-337;
+  this.showRock=this.hasRock&&!!this.formation?.ready&&areaGap(x,z)>-816;
   if(this.showRock){
    this.formation.detail.setFocus([[(x-OX)*this.scale,0,(z-OZ)*this.scale]]);
    this.farSince=0;
-  }else if(this.formation?.ready&&!this.parked?.rock&&areaGap(x,z)<-1100){
+  }else if(this.formation?.ready&&!this.parked?.rock&&areaGap(x,z)<-1600){
    if(!this.farSince)this.farSince=performance.now();
    if(performance.now()-this.farSince>24000){
     this.formation.release();this.formation=null;this.farSince=0;
@@ -205,7 +206,7 @@ export class Region extends District{
  // restoring the exact wheel heights, plants and road takes no fetch.
  park(x,z){
   const point=dist(this.patch,x,z)<radius?this.patch:null;
-  const rock=this.hasRock&&areaGap(x,z)>-400;
+  const rock=this.hasRock&&areaGap(x,z)>-863;
   this.parked={point,x,z,rock,focus:this.at,road:this.longRoad,viewpoint:this.viewpoint};
  }
  land(back){
@@ -239,11 +240,18 @@ export class Region extends District{
   if(!this.arrival){
    this.arrival={x,z,heading};
    this.waypoints=stopsFor(this.meta.code,this.arrival);
+   this.drives=new Map();
+   for(const s of this.waypoints){
+    try{
+     const trip=excursion(this,s);
+     if(trip)this.drives.set(s.i,trip);
+    }catch(e){console.warn('Guided drive unavailable.',e)}
+   }
   }
   if(this.traveling)return;
   const margin=this.margin(x,z);
   if(this.hasRock){
-   if(areaGap(x,z)>-822&&!this.formation?.ready&&!this.baking&&!(this.rockRetry>performance.now())){
+   if(areaGap(x,z)>-1360&&!this.formation?.ready&&!this.baking&&!(this.rockRetry>performance.now())){
     this.rocks().catch(error=>{this.rockRetry=performance.now()+5500;this.error=error.message;this.failed++});
    }
    this.changeSite(x,z);
@@ -325,13 +333,24 @@ export class Region extends District{
   return true;
  }
  showMap(dialog,root){return new Atlas(this,dialog,root)}
+ roadGuide(x,z){
+  for(const trip of this.drives.values()){
+   const {distance,station}=stationOn(trip,x,z);
+   if(distance<4.3&&station<trip.span-1.2)return trip;
+  }
+  return null;
+ }
  async travel(x,z,heading=0,tour=false,signal=null){
   if(this.traveling||!this.inside(x,z))return false;
+  if(tour){
+   const trip=[...this.drives.values()].find(t=>Math.hypot(t.stop.x-x,t.stop.z-z)<1);
+   if(trip){x=trip.position.x;z=trip.position.z;heading=trip.heading}
+  }
   const seq=++this.seq,old=this.patch;
   this.traveling=true;this.working=false;this.placed=false;
   try{
    const m=this.margin(x,z);
-   if(this.hasRock&&areaGap(x,z)>-400)await this.rocks();
+   if(this.hasRock&&areaGap(x,z)>-863)await this.rocks();
    if(signal?.aborted)return false;
    const next=m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
    if(signal?.aborted||seq!==this.seq)return false;

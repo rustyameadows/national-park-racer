@@ -88,6 +88,8 @@ def deliver(src,out):
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
+            if tag=='OLYM-kit':assert {'log2','log3','log4'}.issubset(data['meshes'])
+            if tag!='JOTR-kit':assert {'pine3','pine4','pine5'}.issubset(data['meshes'])
         elif tag.endswith('-stands'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['sites'])>=7
         elif tag.endswith('-region'):
@@ -96,6 +98,7 @@ def deliver(src,out):
             assert len(data['cells'])>500 and data['step']==8 and data['tile']==2048
             assert all(item['size']==257*257*4 for item in data['cells'].values())
             assert {'ridges','lines','rim'}.issubset(data['files'])
+            if tag=='OLYM-region':assert len(data.get('pacific',()))==data['bounds'][3]//32+1
         elif tag=='JOTR-skull':
             assert data['version']==2 and len(data['pages'])>200
             assert {'tour','pace','look','slow','cap','draws','bed'}.issubset(data['files'])

@@ -10,7 +10,7 @@ function seed(x,z,layer){
  s=Math.imul(s^(s>>>15),0x735a2d97);
  return ((s^(s>>>15))>>>0)*2.3283064365386963e-10;
 }
-const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.from({length:[12,3,12,6,3,3,2][i]},(_,n)=>s+n));
+const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.from({length:[12,3,12,6,3,6,2][i]},(_,n)=>s+n));
 const [rock,tuft,pebble,fern,maple,pine,log]=hue;
 const choose=(a,t)=>a[Math.floor(t*a.length)];
 const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
@@ -39,7 +39,10 @@ export function plant(field,patch){
  const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
  const shadows=new Uint8Array(512*512*4);
  const actors=[],colliders=[];
- const displays=placements[code].filter(e=>Math.abs(e[1]-cx)<690&&Math.abs(e[2]-cz)<690);
+ const displays=placements[code].filter(e=>{
+  const dist=e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
+  return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
+ });
  // A clump of scrub can grow beside the hero trunks, never through them.
  const occupied=new Map();
  for(const [k,x,z,w,ht,d,yaw,dy,tone,rad] of displays){
@@ -93,7 +96,13 @@ export function plant(field,patch){
   return true;
  }
  function base(x,z){
-  if(Math.abs(cx-x)<127.99&&Math.abs(cz-z)<127.99)return contact(patch,x,z);
+  const dx=x-cx,dz=z-cz;
+  if(Math.abs(dx)<127.99&&Math.abs(dz)<127.99)return contact(patch,x,z);
+  if(field.surface){
+   const n=Math.max(Math.abs(dx),Math.abs(dz));
+   const g=field.surface[n<512?1:n<2048?2:3];
+   return contact({alt:g.height,x:0,z:0},dx/g.step,dz/g.step);
+  }
   return field.y(x,z);
  }
  function stain(x,z,r,depth,k){
@@ -110,7 +119,7 @@ export function plant(field,patch){
  function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
   const id=ids.get(name);
   if(id===undefined)throw Error('Missing prototype '+name);
-  if(name==='log1'){
+  if(name.startsWith('log')&&name!=='log0'){
    // A fallen trunk is rigid. Lay its long axis between the two supports
    // and let the tires meet its whole length, including the broken end.
    const c=Math.cos(angle),s=Math.sin(angle),span=2.1*w;
@@ -154,17 +163,18 @@ export function plant(field,patch){
  function conifer(x,z,a,b,n,t,measured=false){
   if(!clear(x,z,1.58,1.39)||c===50)return;
   if(side>1.29||c===60&&layer<.26||c===30&&layer<.33)return;
+  if(coast&&h<9&&x<field.pacific(z)+38)return;
   const timber=coast?1.-smooth(1100,1810,h):1.-smooth(2370,3220,h);
   const deciduous=a<(coast?.24:.118)&&h<(coast?880:1900);
-  const name=choose(deciduous?maple:pine,b);
-  const scale=(.41+.44*n+.283*t)*(coast?1.33:1.03)*(.465+.535*timber);
-  const height=scale*(.99+.27*a),width=scale*(.91+.24*b);
+  const name=choose(deciduous?maple:pine,seed(Math.floor(x*2),Math.floor(z*2),943));
+  const scale=(.353+.545*n+.281*t)*(coast?1.279:1.048)*(.52+.48*timber);
+  const height=scale*(.856+.357*a),width=scale*(.856+.247*b);
   // Keep buttress roots and hanging moss clear of moving traffic.
   if(!clear(x,z,width*2.14+.42,width*1.13+.47))return;
   const local=site(x,z);
   if(local?.name==='Tenaya Lake'&&x-local.x+(z-local.z)*1.31<0&&side>.21&&layer<.526)return;
   const y=base(x,z)-.16*scale;
-  put(name,x,y,z,width,height,width,t*6.283,.833+.321*n,(.55+.15*deciduous)*width,18*height,.813);
+  put(name,x,y,z,width,height,width,t*6.283,.842+.296*b,(deciduous?.62:coast?.50:.39)*width,18*height,.813);
   stain(x,z,6.73*scale,.37,2);
   stain(x,z,4.05*scale,.71,0);
   stain(x+9.5*height,z-2.14*height,8.54*scale,.60,1);
@@ -224,6 +234,7 @@ export function plant(field,patch){
  points(null,cx,cz,lite?309:438,10.78,467,(x,z,a,b,n,t)=>{
   if(!lookup(x,z))return;
   const local=site(x,z);
+  if(coast&&h<9&&x<field.pacific(z)+27)return;
   const rockCover=local?local.samples[(Math.round((x-local.x)*.5+168)+Math.round((z-local.z)*.5+168)*337)*2+1]/255:solid;
   const steeper=smooth(.15,.8,side),zone=arid?zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2])):null;
   const factor=zone?zone[4]:1;
@@ -247,6 +258,7 @@ export function plant(field,patch){
    const type=zone&&t<zone[5]?choose(['cholla','cholla1'],n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
    shrub(x,z,type,.253+.676*b,n,t);
   }else{
+   if(coast&&h<9&&x<field.pacific(z)+36)return;
    const open=(c===10||c===20||c===30);
    if(!open||n>.117+(coast?.59:.343)*amount)return;
    if(c===10&&b>.971&&clear(x,z,3.1,2.47)){
@@ -266,6 +278,7 @@ export function plant(field,patch){
  if(!arid){
   points(null,cx,cz,128,1.36,1871,(x,z,a,b,t,n)=>{
    if(!lookup(x,z)||!clear(x,z,.37,.99)||side>1.)return;
+   if(coast&&h<9&&x<field.pacific(z)+38)return;
    const alpine=coast?h>1260:h>2460;
    const slope=side;
    const loc=site(x,z);
@@ -298,7 +311,8 @@ export function plant(field,patch){
   // Irregular fans of small stones at road cuts, scree and the waterline.
   points(null,cx,cz,123,2.53,3921,(x,z,a,b,t,n)=>{
    if(!lookup(x,z)||!clear(x,z,.492,.91))return;
-   const exposure=c===60?.89:smooth(.14,.65,side)*.627+.038;
+   const edge=coast&&h<10&&x<field.pacific(z)+31;
+   const exposure=edge?.038:(c===60?.89:smooth(.14,.65,side)*.627+.038);
    if(a>exposure)return;
    const num=1+Math.floor(4*b);
    for(let j=0;j<num;j++){
@@ -314,6 +328,13 @@ export function plant(field,patch){
  // Ground-scale details deliberately preserve the edge of each treadway.
  points(null,cx,cz,103,1.15,219,(x,z,a,b,n,t)=>{
   if(!lookup(x,z)||!clear(x,z,.133,.63))return;
+  const tide=coast&&h<13?x-field.pacific(z):1e4;
+  if(tide<30+4.*n){
+   if(tide<5.||a>.041+.217*smooth(10.,31.,tide))return;
+   const w=.025+.14*sq(b);
+   put(choose(pebble,t),x,base(x,z),z,w,.49*w,.71*w,6.28*n,.83+.41*n,0,0,.48);
+   return;
+  }
   if(a<(arid?.254:.44)){
    const type=arid?choose(shoulder,n):choose(tuft,n);
    const s=arid?.27+.91*b:.177+.735*b;

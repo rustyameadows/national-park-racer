@@ -51,8 +51,24 @@ fn world(v:Vertex)->Out {
  var p=v.pos;var n=v.n.xyz;
  let k=v.tagA.x;let key=v.instance+v.tagA.y;
  if(k==33u){
+  // A recessed lip underneath each independent mesh closes subpixel
+  // holes where half-metre and metre triangles meet. The rim itself
+  // remains part of the original driving surface.
+  let q=p.xz/u.weather.w;
+  let a=q-u.trail.xy;
+  let rim=min(min(a.x,a.y),u.trail.z-max(a.x,a.y));
+  let rock=min(min(q.x-9264.,10608.-q.x),min(q.y-1480.,2696.-q.y));
+  let inset=max(rim,select(-1.,rock,u.art.w>.5));
+  p.y-=u.weather.w*clamp(inset,.0,2.)*.143;
+  let coast=f32(v.tagA.y)*.0625-2048.;
+  if(u.site.x==1.&&v.ink.b>.99&&coast<.5&&p.y/u.weather.w+u.region.z<7.){
+   let d=length(p-u.eye.xyz);
+   let wave=sin((coast+.83*sin(q.y*.105))*.319-u.track.x*1.256+.487*sin(.049*q.y));
+   let near=(1.-smoothstep(92.,214.,d))*smoothstep(1.5,16.,-coast);
+   p.y+=near*u.weather.w*(.233*wave+.18*pow(max(.0,wave),3.));
+  }
   var m:Out;m.world=p-u.art.xyz;m.position=toScreen(m.world);m.local=p;m.n=n;m.init=n;m.ink=v.ink;
-  m.kind=k;m.uv=v.uv;m.open=vec2f(1.);return m;
+  m.kind=k;m.uv=v.uv;m.open=vec2f(v.n.w,coast);return m;
  }
  let a=poses[key];
  if(k>=34u){

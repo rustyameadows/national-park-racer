@@ -138,12 +138,23 @@ export async function createView(d,canvas,options,assets,side){
  partFrame(i){return this.frames[(i+146)%146]||this.frame}
  groundContext(){
   const rock=region?.showRock?region.formation:null;
+  // Hidden Valley and Skull Rock each have hand-lit shadows. Move the
+  // light between them out on the open road, independently of when the
+  // landmark streams in. A new survey page invalidates the shadow cache.
+  const f=park==='JOTR'&&region?Math.min(1,Math.max(0,(-region.margin(region.at.x,region.at.z)-600)/5700)):0;
+  const blend=Math.round(f*f*(3-2*f)*1024)/1024;
+  if(blend!==this.solarMix||this.site!==rock){
+   this.solarMix=blend;
+   const target=rock?.meta.sun||[-.87751025,.4304767,.21134263];
+   this.sun=norm(world.sun.map((c,i)=>c+blend*(target[i]-c)));
+   this.sx=norm(cross([0,1,0],this.sun));this.sy=cross(this.sun,this.sx);
+   this.sunCache=false;
+  }
   if(this.site===rock)return;
   this.site=rock;this.sunCache=false;this.driverBinds.clear();this.history=0;this.frames.fill(null);
   this.rockBase=null;this.paint=inks;
   const site=rock?.meta||world;
   this.shift=rock?site.origin.map(q=>q*world.scale):[0,0,0];
-  this.sun=norm(site.sun);this.sx=norm(cross([0,1,0],this.sun));this.sy=cross(this.sun,this.sx);
   const survey=site.map;
   this.staticFocus=[survey[0]+survey[2]/2,survey[3]+survey[4]*.36,survey[1]+survey[2]/2];
   if(rock){
