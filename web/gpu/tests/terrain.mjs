@@ -124,6 +124,19 @@ function drive(f,stops){
  assert.equal(routes.length,{JOTR:4,OLYM:2,YOSE:3}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
+function testParkBoulevard(f){
+ // Samples in parking bays, a turn, and undisturbed islands. The same
+ // half-metre mask is consumed by the kart, plants and the road shader.
+ for(const [x,z,tar,soil] of [
+   [704,2816,[[724,2821],[713,2833],[733,2830],[750,2850],[724,2885]],[[701,2855],[708,2801]]],
+   [2496,1792,[[2454,1771],[2468,1758],[2477,1745]],[[2485,1771],[2504,1784]]],
+   [3264,1280,[[3215,1308],[3269,1323],[3301,1317]],[[3215,1286],[3260,1274],[3325,1318]]]
+ ]){
+  const a=patch(f,x,z);
+  for(const [u,v] of tar)assert.equal(surface(a,u,v),5);
+  for(const [u,v] of soil)assert.equal(surface(a,u,v),0);
+ }
+}
 function testGranite(f){
  const s=new Granite(load(json('JOTR-kit').files.stoneCaps),stones,f.datum);
  // Every independent block has a non-empty cap. Check the highest visible
@@ -209,7 +222,10 @@ function testDrive(f,route){
 }
 for(const code of ['JOTR','OLYM','YOSE']){
  const f=terrain(code);
- if(code==='JOTR')testGranite(f);
+ if(code==='JOTR'){
+  testGranite(f);
+  testParkBoulevard(f);
+ }
  const grove=testCrowns(json(code+'-walk'),load);
  console.log(code,'native plants',grove);
  const locations=stopsFor(code,{}).filter(p=>p.i>0&&p.mode!=='skull');

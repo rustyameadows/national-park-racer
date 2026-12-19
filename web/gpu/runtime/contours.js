@@ -1,6 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
 import {shadeInset} from './inset.js';
+import {pullouts} from './pullouts.js';
 import {foundation} from './boulevard.js';
 import {landing,abutment,west,bank} from './mora.js';
 import {junction} from './pass.js';
@@ -70,7 +71,7 @@ export class Field extends District {
     h0=h1;
    }
   }
-  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a)}
+  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
   this.road=a;this.bed=fall;

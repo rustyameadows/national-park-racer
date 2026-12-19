@@ -234,6 +234,44 @@ fn underground(i:Out,q:vec3f,v:vec3f,normal:vec3f)->vec3f{
  let air=1.-exp(-.00217*max(.0,dist-11.));
  return mix(l,vec3f(.168,.163,.181),air);
 }
+// Faded dividers. Segment ends are surveyed in the same local metres as
+// the pavement. The extent across each bay is signed toward the lane.
+fn bays(p:vec2f,start:vec2f,end:vec2f,count:f32,depth:f32,slant:f32,grad:vec4f)->f32{
+ let axis=end-start;
+ let l=length(axis);
+ let unit=axis/l;
+ let offset=p-start;
+ let side=dot(offset,vec2f(-unit.y,unit.x))*sign(depth);
+ if(side<0.||side>abs(depth)){return 0.;}
+ let dir=unit-slant*sign(depth)*vec2f(-unit.y,unit.x);
+ let pixel=clamp((abs(dot(grad.xy,dir))+abs(dot(grad.zw,dir)))*.54,.009,.45);
+ let u=dot(offset,unit)-side*slant;
+ let gap=l/count;
+ let d=abs(u-gap*clamp(round(u/gap),0.,count));
+ return (1.-smoothstep(.043-pixel,.058+pixel,d))*min(1.,.112/pixel);
+}
+fn pulloutPaint(p:vec2f,aa:vec4f)->f32{
+ if(abs(p.x-731.)<31.&&abs(p.y-2830.)<46.){
+  let a=bays(p,vec2f(714.,2803.5),vec2f(732.5,2799.),7.,5.27,.0,aa);
+  let b=bays(p,vec2f(713.5,2852.5),vec2f(710.5,2834.),7.,5.31,.0,aa);
+  let c=bays(p,vec2f(751.,2825.),vec2f(753.,2846.),8.,5.2,.0,aa);
+  let d=bays(p,vec2f(753.,2846.),vec2f(752.,2860.),5.,5.35,.0,aa);
+  let e=bays(p,vec2f(726.,2818.),vec2f(729.4,2846.),6.,-10.44,.46,aa);
+  return max(max(a,b),max(max(c,d),e));
+ }
+ if(abs(p.x-2473.)<48.&&abs(p.y-1758.)<48.){
+  return bays(p,vec2f(2444.,1782.),vec2f(2486.,1731.5),22.,5.2,.04,aa);
+ }
+ if(abs(p.x-3254.)<72.&&abs(p.y-1311.)<18.){
+  let a=bays(p,vec2f(3191.5,1300.),vec2f(3218.,1312.),11.,-5.4,.0,aa);
+  let b=bays(p,vec2f(3218.,1312.),vec2f(3241.5,1321.),9.,-5.4,.0,aa);
+  let c=bays(p,vec2f(3241.5,1321.),vec2f(3264.,1325.),8.,-5.4,.0,aa);
+  let d=bays(p,vec2f(3264.,1325.),vec2f(3281.,1325.),6.,-5.4,.0,aa);
+  let e=bays(p,vec2f(3281.,1325.),vec2f(3313.,1316.5),11.,-5.4,.0,aa);
+  return max(max(a,b),max(max(c,d),e));
+ }
+ return 0.;
+}
 fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let p=q.xz-vec2f(-7707.3,3091.1);
  let upper=dot(p,vec2f(.214,-1.))-36.07;
@@ -480,6 +518,12 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let valley=u.site.x==2.&&abs(p.z)<3370.&&abs(p.x)<6200.;
   asphalt=mix(asphalt,mix(vec3f(.76,.449,.052),vec3f(.981,.602,.095),east),select(stripe*age,0.,valley));
   asphalt=mix(asphalt,vec3f(.757,.743,.663),margin*age);
+ }
+ let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ if(desert&&kind==3.&&dist<275.&&p.x>680.&&p.x<3380.){
+  let mark=pulloutPaint(p.xz,groundPixel);
+  let clarity=1.-smoothstep(100.,274.,dist);
+  asphalt=mix(asphalt*(1.+clarity*(.12+.18*grit.r)),vec3f(.51,.479,.396),mark*age*clarity);
  }
  if(desert&&p.x< -1268.&&p.x> -1410.&&p.z>9702.&&p.z<9761.){
   let bay=p.xz-vec2f(-1384.,9754.);
