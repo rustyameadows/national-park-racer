@@ -41,9 +41,12 @@ const stops={
   ['Wawona Tunnel',-9062.7,2997.9,1.604,'East to Tunnel View','wawona']
  ]
 };
+// Rounded to the nearest minute from uninterrupted guided visits. A
+// player can leave or resume a drive at any point.
+const minutes={skull:7,keys:3,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode],i)=>i?
-  {i,name,x,z,heading,sub,mode}:{...home,i,name,sub:x,mode:'home'});
+  {i,name,x,z,heading,sub,mode,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});
 }
 export const prettyDistance=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(d<10000?1:0)+' km';
 export const stopDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

@@ -147,7 +147,10 @@ export class Atlas{
   this.tool('start').disabled=this.tool('pin').disabled=false;
   this.name.textContent=p.name;
   this.label.classList.remove('issue');
-  this.label.textContent=p.sub+(trip?' · '+prettyDistance(trip.span)+' drive':' · Elev. '+Math.round(this.r.baseY(p.x,p.z)).toLocaleString('en-US')+' m');
+  if(p.minutes){
+   const distance=trip&&!/\d (?:km|m)$/.test(p.sub)?' · '+prettyDistance(trip.span):'';
+   this.label.textContent=p.sub+distance+' · ~'+p.minutes+' min';
+  }else this.label.textContent=p.sub+' · Elev. '+Math.round(this.r.baseY(p.x,p.z)).toLocaleString('en-US')+' m';
   this.redraw();
  }
  error(s){this.label.textContent=s;this.label.classList.add('issue')}

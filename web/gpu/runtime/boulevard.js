@@ -3,6 +3,13 @@
 // Capping stones use absolute elevations so a change between survey
 // resolutions cannot pull a stack apart or lift a slab off its support.
 // Each row ends with the low and high faces and an optional tint.
+export function outcrop(x,z){
+ if(x>450&&x<1080&&Math.hypot(x-787,z-2750)<275)return 'Cap Rock';
+ if(Math.hypot(x-2315,z-1780)<241)return 'Hall of Horrors';
+ if(Math.hypot(x-3280,z-1312)<184)return 'Ryan Mountain Trailhead';
+ return '';
+}
+
 export const stones=[];
 function group(rows){
  for(const [model,x,z,w,d,yaw,low,high,tone=1] of rows){

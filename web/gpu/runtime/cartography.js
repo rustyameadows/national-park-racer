@@ -1,3 +1,4 @@
+import {outcrop} from './boulevard.js';
 import {spans} from './garden.js';
 import {clamp,maskIndex} from './land.js';
 import {OX,OZ} from './formation.js';
@@ -84,6 +85,10 @@ export function drawInset(region,x,z,span){
 }
 export function place(region,x,z){
  if(region.tunnel)return 'Wawona Tunnel';
+ if(region.hasRock&&x>450&&x<3480){
+  const formation=outcrop(x,z);
+  if(formation)return formation;
+ }
  if(region.valley&&Math.hypot(x+7655,z-3077)<51)return 'Tunnel View';
  if(region.meta.code==='OLYM'&&x< -51050){
   if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';

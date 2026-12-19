@@ -30,7 +30,7 @@ const Departures=(()=>{
   $('ranger').hidden=available||!openParks.includes(tag);
   $('guide').hidden=!openParks.includes(tag)||(available&&!p.mode);
   $('guideLabel').textContent=available?'Guided drive':'Guided visit';
-  $('guide').title=available?'Follow this drive and take over at any point':'Watch the park’s original trail tour';
+  $('guide').title=available?(p.minutes?'About '+p.minutes+' min. ':'')+'Steer or accelerate to take over':'Watch the park’s original trail tour';
   const art=available?file(tag,i):'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp';
   $('panorama').style.backgroundImage='url('+art+')';
  }
@@ -63,7 +63,7 @@ const Departures=(()=>{
   const row=p=>'<button class="departure" aria-pressed="'+(p.i===destination)+'" data-place="'+p.i+'">'+
    '<img alt="" src="'+file(tag,p.i)+'">'+
    '<span><b>'+p.name+'</b><small>'+p.sub+'</small></span>'+
-   (p.mode?'<em>'+icon(p.i?'right':'book')+(p.i?'Guided drive':'Guided visit')+'</em>':'')+'</button>';
+   (p.mode?'<em>'+icon(p.i?'right':'book')+(p.i?'Guided drive'+(p.minutes?' · ~'+p.minutes+' min':''):'Guided visit')+'</em>':'')+'</button>';
   const order=[...options.filter(p=>p.mode),...options.filter(p=>!p.mode)];
   return '<p class="placesLead">Choose where to start exploring. You can travel again from the park map.</p>'+
    '<div class="departures">'+order.map(row).join('')+'</div>';
