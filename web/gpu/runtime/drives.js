@@ -3,8 +3,9 @@
 // a steering reference and target speeds. The player can take over at any time.
 import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
-import {clamp} from './land.js';
+import {clamp,smooth} from './land.js';
 const drives={
+ valley:{name:'Park Boulevard',title:'Hidden Valley to Skull Rock',length:14705,heading:2.17},
  mora:{name:'Mora Road',title:'Over the Dickey to Rialto Beach',length:1584,heading:-1.38},
  pass:{name:'Tioga Road',title:'South from Tioga Pass',length:1385,heading:-3.084},
  garden:{title:'Cholla Cactus Garden'},
@@ -94,8 +95,15 @@ export function excursion(park,stop){
  const course=loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
+  let side=1.43;
+  if(beach)side*=clamp((p.x+52607)/19,0,1);
   // Clear the entrance booth in the inbound lane before merging.
-  const side=beach?1.43*clamp((p.x+52607)/19,0,1):stop.mode==='pass'?1.43+1.72*clamp((-17565-p.z)/19,0,1):loop?0:crest?1.43*clamp((p.x+1273)/18,0,1):1.43;
+  else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
+  else if(loop)side=0;
+  else if(crest)side*=clamp((p.x+1273)/18,0,1);
+  // The original Hidden Valley hand-painted centre stripe runs east of
+  // the survey here. Hold the right lane until the two roads merge.
+  else if(stop.mode==='valley'&&i*.4<910)side+=1.2*smooth(145,359,i*.4)*(1-smooth(710,750,p.z));
   return {x:p.x+side*Math.cos(h),z:p.z+side*Math.sin(h)};
  });
  const {end,spacing,values}=regular(path,.42),m=values.length-1;

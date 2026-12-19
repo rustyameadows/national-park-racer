@@ -15,6 +15,7 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
+import stone_caps
 import dickey,entrance,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -233,8 +234,11 @@ class Library:
             self.add('rock'+str(i),34,[s.faces(n) for n in (13,6,2)])
             self.add('pebble'+str(i),40,[s.faces(n) for n in (2,1)])
         if desert:
+            crowns=[]
             for i in range(len(JOINTS)):
-                self.add('rock'+str(i+12),34,[jointed(i,n) for n in (21,10,4)])
+                lods=[jointed(i,n) for n in (21,10,4)]
+                crowns.append(stone_caps.roof(*lods[0][:2]))
+                self.add('rock'+str(i+12),34,lods)
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         # The distant silhouettes always travel with their park. Fine cliff
@@ -253,6 +257,7 @@ class Library:
             focus=dict(x=-53440,z=-9430,range=1152,meshes=full.mesh,
                        files=dict(vb=store(np.vstack(full.v)),ib=store(np.hstack(full.f))))
         files={'vb':store(np.vstack(self.v)),'ib':store(np.hstack(self.f))}
+        if desert:files['stoneCaps']=store(np.vstack(crowns).ravel())
         files['sky']=store(np.fromfile(HERE/'skull/paint/sky.png','u1'))
         if desert:files['leaves']=store(np.fromfile(HERE/'skull/paint/leaves.png','u1'))
         print(key,len(self.mesh),'species and shapes',self.index,'vertices',self.offset//3,'triangles',round(bytes_on_disk(files)*1.e-6,2),'MB')

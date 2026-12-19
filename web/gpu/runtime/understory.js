@@ -484,9 +484,9 @@ export function plant(field,patch){
   }
  });
  for(const entry of displays){
-  const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0]=entry;
+  const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0,level]=entry;
 
-  put(name,x,base(x,z)+dy,z,w,ht,d,yaw*Math.PI/180,tone,radius,top,.81);
+  put(name,x,level==null?base(x,z)+dy:level-field.datum,z,w,ht,d,yaw*Math.PI/180,tone,level==null?radius:0,top,.81);
   stain(x,z,Math.max(1,w),.6,0);
   if(name.startsWith('pine')||name.startsWith('maple')){
    stain(x,z,6.73*w,.39,2);stain(x,z,4.05*w,.71,0);

@@ -109,6 +109,8 @@ def deliver(src,out):
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
+            if tag=='JOTR-kit':
+                assert data['files']['stoneCaps']['size']==14*193*193*2
             surveys={h['name'] for h in data.get('heights',[])}
             expected={'JOTR':{'lookout','garden','skyline'},'OLYM':{'mora','rialto'},'YOSE':{'tioga'}}
             if surveys!=expected[tag[:4]]:

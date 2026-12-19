@@ -13,7 +13,8 @@ const stops={
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
   ['Park Boulevard East',13924.7,-665.5,-2.27,'West to Skull Rock','bend'],
-  ['Keys View',-1398.75,9804.55,-2.085,'Coachella Valley overlook']
+  ['Keys View',-1398.75,9804.55,-2.085,'Coachella Valley overlook'],
+  ['Hidden Valley to Skull Rock',668,-7.6,2.17,'Park Boulevard · 14.7 km','valley']
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],

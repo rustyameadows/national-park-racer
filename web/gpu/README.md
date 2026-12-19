@@ -1,8 +1,8 @@
 # PARKBOUND on WebGPU
 
-**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Select **Park Boulevard East** and take the guided drive into Skull Rock. Steer or accelerate to take over. Press **G** near the route to resume. **Esc** shows the active renderer.
+**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. **Esc** shows the active renderer.
 
-[![The approach to Skull Rock](../ui/art/places/JOTR-9.webp)](parks/sources.md)
+[![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
 
 ## Where to start
 
@@ -10,6 +10,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 | Park | Start | What to watch for |
 | --- | --- | --- |
+| Joshua Tree | [Hidden Valley to Skull Rock](http://127.0.0.1:8216/?park=joshua-tree&place=hidden-valley-to-skull-rock) | Start near Intersection Rock, pass Cap Rock and the Ryan Mountain trailhead, then reach the Skull Rock crossing from the west. |
 | Joshua Tree | [Skull Rock](http://127.0.0.1:8216/?park=joshua-tree&place=skull-rock) | Drive the trail loop. Look back at the formation from the side. |
 | Joshua Tree | [Park Boulevard East](http://127.0.0.1:8216/?park=joshua-tree&place=park-boulevard-east) | Follow the highway west and cross into the modeled boulder field. |
 | Joshua Tree | [Keys View Road](http://127.0.0.1:8216/?park=joshua-tree&place=keys-view-road) | Climb to the lookout and look across the Coachella Valley. |
@@ -23,7 +24,7 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 31 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+**M** or the controller’s map button opens the full park. Select one of 32 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 
@@ -102,6 +103,6 @@ TAG=YOSE node web/gpu/tests/pass.cjs
 TAG=YOSE node web/gpu/tests/wawona.cjs
 ```
 
-For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. The eight road and garden tours include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.
+For complete journeys in real time, run `TAG=JOTR node web/gpu/tests/route.cjs skull-rock` or replace the final argument with a route slug from one of the links above and set the corresponding park. Omit the final argument to drive every regional tour in that park. Each test records progress and captures the moving view. It checks for blocked movement, completion, endpoint error and scene updates. The nine road and garden tours include a manual takeover and a return to guide control. The Skull Rock test takes the whole approach and trail loop in one run.
 
 The terrain check walks page boundaries and samples the starting points and placements. The browser checks run the exported game with real rendering. Pad and touch input are simulated. A physical controller check is still worthwhile for each browser and operating system combination. See the [web test guide](../README.md) for the race, controller, split-screen and driver tests.

@@ -1,6 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
 import {shadeInset} from './inset.js';
+import {foundation} from './boulevard.js';
 import {landing,abutment,west,bank} from './mora.js';
 import {junction} from './pass.js';
 import {apron} from './garden.js';
@@ -104,7 +105,7 @@ export class Field extends District {
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
   const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
-  const primary=this.precision?lookout(this.precision,x,z,h):h;
+  const primary=this.precision?lookout(this.precision,x,z,h):this.meta.code==='JOTR'?foundation(x,z,h):h;
   return (this.beachSurvey?lookout(this.beachSurvey,x,z,primary):primary)-this.datum;
  }
  rimY(x,z,h){
@@ -211,6 +212,7 @@ export class Field extends District {
    if(h>7.71&&z< -6200){c=60;stone=.84;habitat*=.18}
    if(h<3.01)c=80;
   }
+  if(this.meta.code==='JOTR')h=foundation(x,z,h,distance);
   h-=this.datum;
   if(distance<256){
    const k=(dz*2+512)*1024+dx*2+512;

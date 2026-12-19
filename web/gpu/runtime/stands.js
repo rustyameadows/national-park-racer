@@ -1,8 +1,11 @@
 import {loadBlock,get,inside,textures} from './io.js';
+import {Granite} from './stone-contacts.js';
+import {stones} from './boulevard.js';
 const MAX=65536;
 const metric=(x,z)=>Math.floor(x/6)+32768*Math.floor(z/6);
 export class Contacts{
- constructor(data){
+ constructor(data,granite=null){
+  this.granite=granite;
   this.data=data;this.grid=new Map();
   for(let i=0;i<data.length;i+=5){
    const x=data[i],z=data[i+1],r=data[i+2]+1.12;
@@ -22,6 +25,7 @@ export class Contacts{
    if(rr<1e-10){x+=gap;continue}
    const m=gap/Math.sqrt(rr)-1;x+=dx*m;z+=dz*m;
   }
+  if(this.granite)return this.granite.push(x,z,r,base,chip,region);
   region.clipZ=z;return x;
  }
  top(x,z,low,high=1e6,tires=false){
@@ -31,6 +35,10 @@ export class Contacts{
    if(top<low||top>high||tires&&!d[i+4])continue;
    const dx=d[i]-x,dz=d[i+1]-z;
    if(dx*dx+dz*dz<d[i+2]*d[i+2])low=top;
+  }
+  if(this.granite){
+   if(tires)return this.granite.support(x,z,low,high);
+   low=Math.max(low,this.granite.height(x,z));
   }
   return low;
  }
@@ -80,6 +88,7 @@ export class Stands{
   try{
    const read=async(name,usage=0)=>loadBlock(d,kit.files[name],usage,name);
    const sites=[];
+   if(r.hasRock)this.granite=new Granite(await read('stoneCaps'),stones,r.datum);
    for(const v of plots.sites){
     const [samples,centers]=await Promise.all([loadBlock(d,v.samples,0,v.name),loadBlock(d,v.centers,0,v.name)]);
     sites.push({...v,samples,centers});
@@ -120,7 +129,7 @@ export class Stands{
   }
  }
  prep(patch){
-  if(patch.vegetation)patch.contacts=new Contacts(patch.vegetation.colliders);
+  if(patch.vegetation)patch.contacts=new Contacts(patch.vegetation.colliders,this.granite);
  }
  swap(patch){
   // The previous location is still drawn while a new page is prepared.

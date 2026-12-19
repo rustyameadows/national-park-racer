@@ -1,3 +1,4 @@
+import {floorOn,outside} from './stone-contacts.js';
 // The visitor, camera, tires and shadows all use this same local datum.
 // Independent draw layers let a player approach from any direction.
 import {clamp,bilinear} from './land.js';
@@ -90,37 +91,9 @@ export class Formation {
   if(node<0)return -1000;
   return this.tops[(node<<12)+((z&63)<<6)+(x&63)]/128+OY;
  }
- support(x,z,alt,cap){
-  const u=(x-XL)*4,v=(z-ZT)*4;
-  const i=Math.floor(u),j=Math.floor(v);
-  let top=alt;
-  for(let a=0;a<=1;a++)for(let b=0;b<=1;b++){
-   const h=this.high(i+a,j+b);
-   if(h<alt||h>cap)continue;
-   top+=(1-Math.abs(u-i-a))*(1-Math.abs(v-j-b))*(h-alt);
-  }
-  return top;
- }
+ support(x,z,alt,cap){return floorOn(this,(x-XL)*4,(z-ZT)*4,alt,cap)}
  contact(x,z,r,limit,chip,out){
-  const u=(x-XL)*4,v=(z-ZT)*4,s=(r+.112)*4;
-  let sx=0,sz=0,depth=0,hx=0,hz=0;
-  for(let j=Math.ceil(v-s);j<=v+s;j++)for(let i=Math.ceil(u-s);i<=u+s;i++){
-   const top=this.high(i,j);if(top<=limit+chip)continue;
-   let dx=u-i,dz=v-j;
-   const reach=top<limit+.28?s*.88:s;
-   let q=Math.sqrt(dx*dx+dz*dz);if(q>=reach)continue;
-   const penetration=reach-q;
-   if(q<.000001){dx=.0995;dz=.995;q=1}
-   dx/=q;dz/=q;
-   if(penetration>depth){depth=penetration;hx=dx;hz=dz}
-   sx+=dx*penetration;sz+=dz*penetration;
-  }
-  if(depth<.00003){out.clipZ=z;return x}
-  const length=Math.max(1e-8,Math.sqrt(sx*sx+sz*sz));
-  sx/=length;sz/=length;
-  if(sx*hx+sz*hz<.33){sx=hx;sz=hz}
-  out.clipZ=z+sz*depth*.2503;
-  return x+sx*depth*.2503;
+  return outside(this,x,z,(x-XL)*4,(z-ZT)*4,r,limit,chip,out);
  }
  // Use the original close boulder if it has arrived. Otherwise draw the
  // next available level for this precise group, never an empty hole.

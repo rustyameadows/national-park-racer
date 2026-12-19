@@ -1,6 +1,7 @@
 // Artist notes per district. Authoring positions use real ground metres.
 // Each patch affects companion brush and the choice of authored models.
 // Local hero meshes have their own source in parks/skull.
+import {stones} from './boulevard.js';
 export const palette={
  JOTR:[
   // east, south, radius, Joshua likelihood, rock, cholla, brush
@@ -14,7 +15,7 @@ export const palette={
  ],
  OLYM:[],YOSE:[]
 };
-export const placements={JOTR:[],OLYM:[],YOSE:[]};
+export const placements={JOTR:[...stones],OLYM:[],YOSE:[]};
 
 // Working drawings. Each collection is anchored in the project's local UTM
 // grid. A positive second coordinate goes south. The trail team can move one

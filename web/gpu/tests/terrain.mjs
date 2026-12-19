@@ -14,6 +14,9 @@ import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
 import {nursery} from '../runtime/understory.js';
 import {placements} from '../runtime/painted.js';
+import {Granite} from '../runtime/stone-contacts.js';
+import {testCrowns} from './crowns.mjs';
+import {stones} from '../runtime/boulevard.js';
 import {stopsFor} from '../runtime/itineraries.js';
 import {along,across,invert,length,below,onDeck,lining} from '../runtime/wawona.js';
 import {excursion,stationOn} from '../runtime/drives.js';
@@ -118,13 +121,50 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:3,OLYM:2,YOSE:3}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:4,OLYM:2,YOSE:3}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
+}
+function testGranite(f){
+ const s=new Granite(load(json('JOTR-kit').files.stoneCaps),stones,f.datum);
+ // Every independent block has a non-empty cap. Check the highest visible
+ // surfaces at the Cap, Hall of Horrors and the two Ryan Mountain shoulders.
+ for(const [,x,z] of stones)assert(s.height(x,z)>-1000,'Missing granite at '+x+','+z);
+ for(const [x,z,expected] of [[754.5,2752,1333.7],[2251,1751,1343],[2338,1611,1347],
+     [2318,1840,1346],[3388,1301,1364],[3419,1303,1363],[3227,1476,1381],[3392,1471,1385]]){
+  const h=s.height(x,z);
+  assert(Math.abs(h+f.datum-expected)<2.25,'Granite height at '+x+','+z);
+  assert.equal(s.support(x,z,h-4,h+.3),h,'Missed landing shelf');
+  assert.equal(s.support(x,z,h-4,h-1),h-4,'Teleported up a cliff');
+ }
+ const a=patch(f,768,2752),x=773,z=2780.5,out={};
+ const y=contact(a,x,z);
+ const moved=s.push(x,z,.42,y+.267,.17,out);
+ assert(out.clipZ>2780.69&&out.clipZ<2780.81&&Math.abs(moved-x)<.11,'Approach from the lot');
+ assert.equal(s.push(x,z,.42,y+60,.17,out),x);
+ assert.equal(out.clipZ,z,'A flyover hit the foot of the face');
+}
+function paintedLane(path){
+ const {extent,size,field}=json('JOTR-walk').visit;
+ const buf=load(field);
+ // The road is encoded in alpha in 2 × 2 half-metre blocks as in terrain.wgsl.
+ const at=(x,z)=>(buf[(z*size+x)*8+3]-128)/16;
+ let n=0,sum=0,wrong=0;
+ for(let i=0;i<path.length&&path[i+2]<895;i+=3){
+  const u=path[i]-extent[0]-.5,v=path[i+1]-extent[1]-.5;
+  const x=Math.floor(u),z=Math.floor(v),s=u-x,t=v-z;
+  const d=(1-t)*((1-s)*at(x,z)+s*at(x+1,z))+t*((1-s)*at(x,z+1)+s*at(x+1,z+1));
+  sum-=d;
+  if(d>0)wrong++;
+  n++;
+ }
+ assert(n>2100&&wrong/n<.01&&sum/n>1.28&&sum/n<1.68,'Wrong side of the paint in Hidden Valley');
 }
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-(route.stop.mode==='mora'?1630:route.stop.mode==='pass'?1385:route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
+ if(route.stop.mode==='valley')paintedLane(path);
+ const distance={valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -159,13 +199,19 @@ function testDrive(f,route){
    assert(path[i*3+2]<11||f.nearest(x,z,3,1)?.distance<1.23,'leaving garden trail '+i);
   }else if(route.stop.mode==='keys'&&path[i*3+2]>1944){
    assert(f.nearest(x,z,16,1)?.distance<2.41,route.title+' leaves the nature loop');
-  }else assert(f.nearest(x,z,16,5)?.distance<2.1,route.title+' leaves the highway');
+  }else{
+   const valley=route.stop.mode==='valley'&&path[i*3+2]<917;
+   assert(f.nearest(x,z,16,5)?.distance<(valley?3.02:2.1),route.title+' leaves the highway');
+  }
   if(art&&x>=9264&&x<=10608&&z>=1480&&z<=2696)assert([3,5].includes(art(x,z)));
  }
  return Math.round(route.span);
 }
 for(const code of ['JOTR','OLYM','YOSE']){
  const f=terrain(code);
+ if(code==='JOTR')testGranite(f);
+ const grove=testCrowns(json(code+'-walk'),load);
+ console.log(code,'native plants',grove);
  const locations=stopsFor(code,{}).filter(p=>p.i>0&&p.mode!=='skull');
  let seams=0,maxDelta=0,lightingDelta=0;
  const ambient=(patch,x,z)=>{

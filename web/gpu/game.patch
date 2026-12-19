@@ -189,6 +189,15 @@
  	kit=Props.new()
  	add_child(kit)
  	kit.prepare(desk.surface)
+@@ -319,7 +320,7 @@
+ func show_world()->void:
+ 	visible=v.roaming
+ 	if not visible:return
+-	var accents:bool=not v.postcard and not v.survey and v.ui.visible
++	var accents:bool=not v.postcard and not v.survey and not v.field_driver and v.ui.visible
+ 	var here:Vector2=v.here()
+ 	_scan(here)
+ 	var viewer:Vector3=v.camera.position/v.trail.scale_m
 --- a/explore/ranger_station.gd
 +++ b/explore/ranger_station.gd
 @@ -32,7 +32,8 @@
@@ -881,7 +890,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -840,6 +938,14 @@
+@@ -840,6 +938,17 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -893,10 +902,13 @@
 +				var axes:=field_driver.steer(rover,dt)
 +				side=axes.x
 +				move=axes.y
++		# A guide can finish or hand the wheel back during this step. Only
++		# motion the player controlled may collect or return a lost item.
++		var guided_step:=field_driver!=null
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,6 +964,20 @@
+@@ -858,10 +967,24 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -917,7 +929,12 @@
  		if has_kart:rig.turn(dt,rover)
  		# Let the radio clock run, but never sweep a pickup or delivery
  		# across a rescue, from midair or in deep water.
-@@ -919,6 +1039,18 @@
+-		if aloft or rover.air.active or rover.returns.waiting>.0:from=rover.pos
++		if guided_step or aloft or rover.air.active or rover.returns.waiting>.0:from=rover.pos
+ 		finds.advance(dt,from,rover.pos)
+ 		pace=rover.speed
+ 		bearing=Rover.vector(Rover.forward(rover.heading),.0)
+@@ -919,6 +1042,18 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -936,7 +953,7 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1118,35 @@
+@@ -986,34 +1121,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1164,7 +1181,7 @@
  	if v.roaming:
  		_free(pad)
 -		dispatch.radio(pad)
-+		if not regional(v.here()):dispatch.radio(pad)
++		if not v.field_driver and not regional(v.here()):dispatch.radio(pad)
  		return
  	if v.selected>=0:
  		var i:int=v.selected
@@ -1191,7 +1208,7 @@
  	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
 +	if far:
 +		trail="%d m elev."%roundi(v.rover.floor_y+v.trail.datum)
-+		if v.field_driver:trail="To Skull Rock" if v.field_driver.lookout else "%.2f km left"%((v.field_driver.span-v.field_driver.lap)*.001)
++	if v.field_driver:trail="To Skull Rock" if v.field_driver.lookout else "%.2f km left"%((v.field_driver.span-v.field_driver.lap)*.001)
  	box(Rect2(28,495,151,36),NIGHT,11)
  	words(trail,103,519,16,CREAM,true,1)
  	button(SKY,"Free cam",PadKeys.hint("Hold {lb}") if pad else "Tab")
