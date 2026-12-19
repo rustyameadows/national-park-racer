@@ -42,7 +42,7 @@ export class Region extends District{
   this.sight=lite?1024:1536;
   this.ribbon=d.createTexture({label:'Raking sunlight, habitat and distant roads',size:[this.sight,this.sight],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
-  this.texture=d.createTexture({label:'Regional roads and paths',size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
+  this.texture=d.createTexture({label:'Regional roads, paths and junctions',mipLevelCount:2,size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
  stop(){
   this.seq++;this.viewQueue.length=0;this.target.clear();
@@ -233,6 +233,7 @@ export class Region extends District{
    next.approach=null;
   }
   d.queue.writeTexture({texture:this.heights},next.alt,{bytesPerRow:(radius*2+1)*4},[radius*2+1,radius*2+1]);
+  d.queue.writeTexture({texture:this.texture,mipLevel:1},next.junctions,{bytesPerRow:maskSide*2},[maskSide/2,maskSide/2]);
   d.queue.writeTexture({texture:this.texture},next.mask,{bytesPerRow:maskSide*4},[maskSide,maskSide]);
   this.vbBytes=next.vb.length;
   this.stands.swap(next);
@@ -491,7 +492,7 @@ export class Region extends District{
  summary(){
   const {x,z,heading}=this.at;
   return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
-    gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
+    gpu:(this.vbBytes||0)+maskSide**2*5+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }
 }

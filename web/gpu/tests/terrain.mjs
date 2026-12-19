@@ -124,6 +124,41 @@ function drive(f,stops){
  assert.equal(routes.length,{JOTR:4,OLYM:2,YOSE:3}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
+// Test the published approaches at crossing points, including non-perpendicular
+// spurs ending inside the highway. Sample both travelled lanes and the turn.
+function testJunctions(f){
+ const found=new Set();
+ for(const line of f.roads){
+  if(line.kind!==4&&line.kind!==5)continue;
+  for(const i of [0,line.xy.length-2]){
+   const x=line.xy[i],z=line.xy[i+1],hit=f.nearest(x,z,1.2,6);
+   if(!hit||!f.inside(x,z))continue;
+   const name=[x,z].join(',');
+   if(found.has(name))continue;
+   found.add(name);
+   const u=Math.round(x/64)*64,v=Math.round(z/64)*64;
+   f.trace(u,v);
+   const zone={x:u,z:v,mask:f.road};
+   const r=hit.way,a=r.dx*Math.sqrt(r.inv),b=r.dz*Math.sqrt(r.inv);
+   for(const d of [-3,-1.8,0,1.8,3]){
+    const px=hit.x+d*b,pz=hit.z-d*a;
+    assert.equal(surface(zone,px,pz),5,'Side road cut highway at '+name+' offset '+d);
+   }
+   const k=4*((256+Math.round(z)-v)*512+256+Math.round(x)-u);
+   assert(f.junctions[k]>=191&&f.junctions[k+6-line.kind]>=232,'Missing junction at '+name);
+  }
+ }
+ assert(found.size>=20);
+ if(f.meta.code==='JOTR'){
+  f.trace(8000,896);
+  const zone={x:8000,z:896,mask:f.road};
+  for(const d of [0,1,2,3,4,5,6,7,8,9]){
+   const kind=surface(zone,8003.9+d*.307,876.8-d*.952);
+   assert.equal(kind,d<=3?5:6,'Desert Queen Mine wheel contact at '+d);
+  }
+ }
+ console.log(f.meta.code,'junctions',found.size);
+}
 function testParkBoulevard(f){
  // Samples in parking bays, a turn, and undisturbed islands. The same
  // half-metre mask is consumed by the kart, plants and the road shader.
@@ -222,6 +257,7 @@ function testDrive(f,route){
 }
 for(const code of ['JOTR','OLYM','YOSE']){
  const f=terrain(code);
+ testJunctions(f);
  if(code==='JOTR'){
   testGranite(f);
   testParkBoulevard(f);

@@ -29,9 +29,9 @@ fs.mkdirSync(dir,{recursive:true});
    for(let i=0;i<b.length;i++)a=(Math.imul(a,31)+b[i])|0;
    return a;
   };
-  const {alt,vb,mask,vegetation}=r.patch;
+  const {alt,vb,mask,junctions,vegetation}=r.patch;
   return {x,z,loaded,changes,failed,worker,pages,limit,restarts,frames:parkScene.frames,
-   height:r.elevation(x,z),checks:[alt,vb,mask,vegetation.actors,vegetation.colliders].map(finger)};
+   height:r.elevation(x,z),checks:[alt,vb,mask,junctions,vegetation.actors,vegetation.colliders].map(finger)};
  });
  try{
   await p.addInitScript(q=>{localStorage.setItem('pb.mute','1');localStorage.setItem('pb.quality',q)},QUALITY);

@@ -487,21 +487,37 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   outside=max(3.64-gap,bay.z+3.58+6.9*smoothstep(3.,15.,-bay.x)*smoothstep(-61.,-37.,bay.x));
   kind=6.;
  }
+ // Level one stores distance to each independent road class. Its origin
+ // is the same survey point at a different texel centre. Blend dirt into
+ // asphalt at the actual verge and keep the centreline unbroken.
+ let roads=(1.-textureSampleLevel(fieldWay,linearSampler,uv+vec2f(.00048828125),1.).rgb)*(255./32.);
+ let band=vec3f(3.64+.17*east,2.85,2.35)-roads;
+ let outerLane=max(band.y,band.z);
+ let envelope=max(band.x,outerLane);
+ let overlap=max(min(band.y,band.z),min(band.x,outerLane));
+ let joint=select(0.,smoothstep(-2.4,-.85,overlap),kind>3.5&&!entrance);
+ let pavedBed=max(band.x,band.y);
+ let marked=kind>5.49;
+ if(marked){gap=mix(gap,roads.x,joint*smoothstep(1.3,2.42,roads.x));}
+ outside=mix(outside,envelope,joint);
  let aa=clamp(.65*fwidth(gap),.019,.467);
-
- let margin=1.-smoothstep(.054-aa,.064+aa,abs(gap-(3.26+.136*east)));
+ let rimAA=clamp(.59*fwidth(outside),.022,.39);
+ let apronAA=clamp(.63*fwidth(pavedBed),.061,.37);
+ let margin=(1.-smoothstep(.054-aa,.064+aa,abs(gap-(3.26+.136*east))))*
+    (1.-joint*smoothstep(-1.08,-.18,outerLane));
  let wayside=desert&&abs(p.x+1381.)<59.&&abs(p.z-9785.)<51.;
  let path=exists*(1.-smoothstep(.63,.97,a.a*.125+.237*(grit.g-.5)));
  let deck=max(max(length(p.xz-vec2f(-1398.8,9801.05))-6.16,9799.1-p.z),p.x+1395.28);
  let terrace=1.-smoothstep(-.059,.039,deck);
  let concrete=select(.0,exists*max(terrace,1.-smoothstep(.933,1.042,a.a*.125+.027*(grit.g-.5))),wayside);
- let nearRoad=exists*smoothstep(2.72,3.,kind)*(1.-smoothstep(-.071-aa,.138+aa,-outside+(grit.r-.47)*.13));
+ let nearRoad=exists*smoothstep(2.72,3.,kind)*(1.-smoothstep(-.071-rimAA,.138+rimAA,-outside+(grit.r-.47)*.13));
  let stripe=(1.-smoothstep(.046-aa,.058+aa+.021*east,abs(gap-(.142-.028*east))))*min(1.,(.074+east*.097)/aa);
  let shoulder=exists*smoothstep(3.72,4.,kind)*(1.-smoothstep(.318,1.87,-outside+(fines.r-.49)*.87+(grit.r-.5)*.28));
  let gravel=mix(vec3f(.184,.114,.069),vec3f(.542,.347,.195),.52*variation+.48*grit.g);
  color=mix(color,gravel*(.678+.67*grit.g)*select(vec3f(.476,.621,.759),vec3f(1.),desert),shoulder*.75);
  let paved=kind>4.49||kind==3.;
- var asphalt=select(gravel,vec3f(.084,.079,.083),paved);
+ let transition=smoothstep(-.18-apronAA,.159+apronAA,pavedBed+(grit.g-.48)*.265);
+ var asphalt=mix(gravel,vec3f(.084,.079,.083),mix(select(.0,1.,paved),transition,joint));
  asphalt*=max(.51,.578+.339*veins.g+.365*fines.g+.247*grit.a+.113*(grit.r-.51));
  let wear=.42*smoothstep(.45,.89,fines.r+.34*(grit.g-.411));
  let chip=textureSample(mineral,repeatSampler,p.xz*.302+.004*grit.r);

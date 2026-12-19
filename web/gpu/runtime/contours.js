@@ -26,6 +26,10 @@ export class Field extends District {
  trace(x,z){
   const a=new Uint8Array(maskSide**2*4);
   new Uint32Array(a.buffer).fill(0xff0000ff);
+  // Independent distances to highway, access road and dirt lane. Keep
+  // them at one metre in level one of the same texture. Level zero keeps
+  // the full precision for the double yellow lines and the tyre contacts.
+  const junctions=new Uint8Array(maskSide*maskSide);
   const sq=new Float32Array(maskSide*maskSide).fill(1024);
   const fall=new Float32Array(maskSide*maskSide);
   const r=span*.5,w=maskSide;
@@ -58,14 +62,26 @@ export class Field extends District {
      const d=(px-dx*s)**2+(pz-dz*s)**2;
      if(d>reach*reach)continue;
      const k=j*w+i,l=k*4;
-     const val=Math.floor(Math.sqrt(d)*8+.5);
-     if(trail){a[l+3]=Math.min(val,a[l+3]);continue}
-     if(d>sq[k]||d===sq[k]&&e.kind<=(a[l+1]&7))continue;
+     const gap=Math.sqrt(d);
+     if(trail){a[l+3]=Math.min(Math.round(gap*8),a[l+3]);continue}
+     if(((i|j)&1)===0&&gap<7.96){
+      const h=j*w+2*i+6-e.kind;
+      junctions[h]=Math.max(junctions[h],255-Math.round(gap*32));
+     }
+     // A gravel spur ending on the centreline must not cut a triangular
+     // notch out of the main road. Within either road's width, prefer
+     // the higher class. Outside both, grade the nearest shoulder.
+     const prior=a[l+1]&7;
+     if(prior===e.kind){if(d>=sq[k])continue}
+     else if(prior){
+      const existing=sq[k]<roadWidth(prior)**2,incoming=gap<roadWidth(e.kind);
+      if(existing?(!incoming||prior>e.kind):(!incoming&&d>sq[k]))continue;
+     }
      sq[k]=d;
      // Preserve the signed distance across the centre line. A half-metre
      // texel may cover both painted stripes and a sliver of road.
      const sign=(px*dz-pz*dx)<0?-1:1;
-     const signed=4096+sign*Math.min(4095,Math.round(Math.sqrt(d)*384));
+     const signed=4096+sign*Math.min(4095,Math.round(gap*384));
      a[l]=signed>>5;a[l+1]=e.kind+((signed&31)<<3);fall[k]=h0+(h1-h0)*s;
     }
     h0=h1;
@@ -74,7 +90,7 @@ export class Field extends District {
   if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
-  this.road=a;this.bed=fall;
+  this.road=a;this.bed=fall;this.junctions=junctions;
  }
  // Secondary map for long views from ridges and straight roads. Only
  // repaint this when a new half-kilometre district comes into range.
@@ -363,9 +379,9 @@ export class Field extends District {
    }
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
-  const mask=this.road;this.road=null;this.bed=null;
+  const mask=this.road,junctions=this.junctions;this.junctions=null;this.road=null;this.bed=null;
   const bridge=this.precision?.name==='mora'&&Math.abs(x+51248)<201&&Math.abs(z+7342)<201?this.datum:0;
-  const patch={vb,blocks,alt,mask,x,z,type:fine,bridge,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.
@@ -398,7 +414,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
     field.pages.set(key,spec?heights(spec,bytes):unpack(bytes,257));
    }
    const start=performance.now(),patch=field.build(x,z);
-   const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.type.buffer,patch.inset.buffer];
+   const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.junctions.buffer,patch.type.buffer,patch.inset.buffer];
    if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
    if(event.data.longRoad){
     const [u,v,n,final]=event.data.longRoad;
