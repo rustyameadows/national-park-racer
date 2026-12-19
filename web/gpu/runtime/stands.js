@@ -41,6 +41,10 @@ function thresholds(k){
  if(k.startsWith('pine')||k.startsWith('maple'))return [38,96,207,714];
  if(k.startsWith('joshua'))return [24,81,277];
  if(k.startsWith('log'))return [16,46,103];
+ if(k.startsWith('sword'))return [9,21,53];
+ if(k.startsWith('salal'))return [11,25,68];
+ if(k.startsWith('petals'))return [14,27,58];
+ if(k.startsWith('litter'))return [10,20,32];
  if(k.startsWith('fern'))return [32,0,0];
  if(k==='juniper')return [27,52,160];
  if(k.startsWith('cholla'))return [11,33,92];
@@ -83,7 +87,7 @@ export class Stands{
     const lod=kit.meshes[key].slice();
     const far=kit.meshes['haze'+key];if(far)lod.push(far[0]);
     const distances=thresholds(key);
-    return lod.map((shape,i)=>({shape,end:distances[i]*(r.lite?.742:1),offset:0,count:0,
+    return lod.map((shape,i)=>({shape,prone:key==='log1',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
    this.all=this.lists.flat().sort((a,b)=>a.end-b.end);
@@ -135,6 +139,12 @@ export class Stands{
    poses[n]=w*c;poses[n+1]=0;poses[n+2]=-l*s;poses[n+3]=x;
    poses[n+4]=0;poses[n+5]=h;poses[n+6]=0;poses[n+7]=y;
    poses[n+8]=w*s;poses[n+9]=0;poses[n+10]=l*c;poses[n+11]=z;
+   if(group.prone){
+    const v=Math.sin(a[i+9]),t=Math.cos(a[i+9]);
+    poses[n]*=t;poses[n+1]=-h*v*c;
+    poses[n+4]=w*v;poses[n+5]=h*t;
+    poses[n+8]*=t;poses[n+9]=-h*v*s;
+   }
    poses[n+12]=m;poses[n+13]=.22+m*.78;poses[n+14]=.28+m*.72;poses[n+15]=a[i+9];
    const lo=group.low,hi=group.high;
    lo[0]=Math.min(lo[0],x);lo[1]=Math.min(lo[1],y);lo[2]=Math.min(lo[2],z);

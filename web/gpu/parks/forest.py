@@ -50,11 +50,11 @@ def foot(m,r,axis,height,w,bark,lod,coast):
     if lod>1:return
     for j in range(8 if not lod else 4):
         angle=j*2.399+u(-.181,.181);d=face(angle)
-        length=w*u(2.7,5.34)
+        length=w*u(2.52,4.29)
         a=u(.574,1.14)*w
         m.tube([axis(0)+Y*a*1.8+d*(.6*w),axis(0)+d*w*1.41+Y*a*.46,
-                axis(0)+d*length*.84+face(angle+.98)*w*.35,axis(0)+d*length-Y*.47],
-               [w*.325,w*.632,w*.29,w*.111],bark*u(.65,.98),.16,5 if not lod else 3)
+                axis(0)+d*length*.67+face(angle+.98)*w*.31,axis(0)+d*length-Y*.36],
+               [w*.27,w*.489,w*.238,w*.091],bark*u(.65,.98),.16,8 if not lod else 5)
     if lod:return
     for k in range(18):
         h=1.14+k*.366+u(-.09,.19);a=k*2.4+u(-.33,.3);d=face(a)

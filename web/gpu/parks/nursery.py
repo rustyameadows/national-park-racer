@@ -13,7 +13,7 @@ from scene_data import Scene
 sys.path.insert(0,str(HERE/'skull'/'src'))
 from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
-import canopy,forest,yucca
+import canopy,forest,yucca,wilds
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
 def cactus(seed,lod):
@@ -133,6 +133,10 @@ class Library:
                 self.add(k+str(i),36,[make(i,lod,key=='OLYM') for lod in range(4)])
         for i,a in enumerate(herbs[:6]):self.add('fern'+str(i),37,[a])
         for i in range(2):self.add('log'+str(i),38,[stump(level,i==1) for level in range(3)])
+        for k,n,build in [('sword',2,wilds.swords),('salal',2,wilds.thicket),
+                          ('petals',3,wilds.meadow),('litter',1,wilds.litter)]:
+            for i in range(n):
+                self.add(k+str(i),37,[build(i,lod) for lod in range(3)])
     def build(self,key):
         desert=key=='JOTR'
         if desert:

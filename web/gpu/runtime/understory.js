@@ -110,6 +110,25 @@ export function plant(field,patch){
  function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
   const id=ids.get(name);
   if(id===undefined)throw Error('Missing prototype '+name);
+  if(name==='log1'){
+   // A fallen trunk is rigid. Lay its long axis between the two supports
+   // and let the tires meet its whole length, including the broken end.
+   const c=Math.cos(angle),s=Math.sin(angle),span=2.1*w;
+   const rear=base(x-c*span,z-s*span),front=base(x+c*span,z+s*span);
+   const slope=Math.atan2(front-rear,2*span);
+   const m=Math.cos(slope),v=Math.sin(slope);
+   y+=(front+rear-2*base(x,z))*.43;
+   actors.push(id,x,y,z,w,height,d,angle,tone,slope);
+   const dist=Math.max(.27,.408*d);
+   for(let j=-4;j<=4;j++){
+    const a=j*.25*span;
+    const px=x+c*a*m,pz=z+s*a*m;
+    if(r>0&&Math.abs(cx-px)<152&&Math.abs(cz-pz)<152)
+     colliders.push(px,pz,dist,y+rise+v*a,1);
+    stain(px,pz,Math.max(.87,dist*2.66),.23,0);
+   }
+   return;
+  }
   actors.push(id,x,y,z,w,height,d,angle,tone,ao);
   if(r>0&&Math.abs(cx-x)<152&&Math.abs(cz-z)<152){
    colliders.push(x,z,r,y+rise,rise>=5?0:1);
@@ -140,8 +159,12 @@ export function plant(field,patch){
   const name=choose(deciduous?maple:pine,b);
   const scale=(.41+.44*n+.283*t)*(coast?1.33:1.03)*(.465+.535*timber);
   const height=scale*(.99+.27*a),width=scale*(.91+.24*b);
-  const y=base(x,z)-.17*scale;
-  put(name,x,y,z,width,height,width,t*6.283,.833+.321*n,.392*width,18*height,.813);
+  // Keep buttress roots and hanging moss clear of moving traffic.
+  if(!clear(x,z,width*2.14+.42,width*1.13+.47))return;
+  const local=site(x,z);
+  if(local?.name==='Tenaya Lake'&&x-local.x+(z-local.z)*1.31<0&&side>.21&&layer<.526)return;
+  const y=base(x,z)-.16*scale;
+  put(name,x,y,z,width,height,width,t*6.283,.833+.321*n,(.55+.15*deciduous)*width,18*height,.813);
   stain(x,z,6.73*scale,.37,2);
   stain(x,z,4.05*scale,.71,0);
   stain(x+9.5*height,z-2.14*height,8.54*scale,.60,1);
@@ -231,18 +254,69 @@ export function plant(field,patch){
     const s=.48+.627*n;
     put(log[+fallen],x,base(x,z),z,s,s,s,t*6.283,.786+.283*t,.33*s,fallen?.72*s:s,.68);
    }else{
-    const s=.184+.556*b;
+    const s=.133+.439*b;
     put(choose(fern,t),x,base(x,z)-.04,z,s,s*(.78+n*.4),s,a*6.283,.842+.253*n,0,0,.43);
     stain(x,z,1.8*s,.43,0);
    }
   }
  });
+ // The exposed verge belongs to a different plant community than the
+ // shaded interior. A road cell in the satellite map covers both verges.
+ // Use the finer vector distance and the local colour signature here.
+ if(!arid){
+  points(null,cx,cz,128,1.36,1871,(x,z,a,b,t,n)=>{
+   if(!lookup(x,z)||!clear(x,z,.37,.99)||side>1.)return;
+   const alpine=coast?h>1260:h>2460;
+   const slope=side;
+   const loc=site(x,z);
+   const measured=loc?loc.samples[(Math.round((x-loc.x)*.5+168)+Math.round((z-loc.z)*.5+168)*337)*2]/255:layer;
+   const cover=clamp((c===10?.26:c===20?.15:.01)+.36*layer+.514*measured,0,1);
+   const shape=seed(Math.floor(x*.112),Math.floor(z*.112),123);
+   const woods=coast&&!alpine&&h<1040;
+   const dry=c===60||c===90||slope>.76;
+   const shade=shadows[(Math.round(z-cz+256)*512+Math.round(x-cx+256))*4+2]/255;
+   const lakeside=coast&&loc?.name==='Lake Crescent'&&z< -20916.7-(x-7833.5)*.222;
+   const beach=coast&&loc?.name==='Kalaloch'&&x< -32636.+(z-32326.4)*.14;
+   const open=lakeside||beach;
+   const plants=woods?(.104+cover*.64+shade*.28):alpine?.28:.078+cover*.24+shade*.078;
+   if(a>plants*(dry?.24:1.)*(.26+.97*shape)*(open?.059:1))return;
+   const root=base(x,z);
+   let name,s;
+   if(woods){
+    name=b<.59?(t<.5?'sword0':'sword1'):b<.91?(t<.5?'salal0':'salal1'):'litter0';
+    s=(.332+.905*n)*(.684+.49*shape)*(open?.38:1.);
+   }else if(alpine||c===30||(!coast&&shape>.613&&shade<.15)){
+    name=t<.45?'petals0':t<.78?'petals1':'petals2';
+    s=.52+.823*n;
+   }else{
+    name=b<.53?'litter0':b<.71?'sword1':'salal1';
+    s=.49+n*.76;
+   }
+   put(name,x,root,z,s,s,s,6.283*t,.83+.28*t,0,0,.51);
+   stain(x,z,.73*s+.24,.43,0);
+  });
+  // Irregular fans of small stones at road cuts, scree and the waterline.
+  points(null,cx,cz,123,2.53,3921,(x,z,a,b,t,n)=>{
+   if(!lookup(x,z)||!clear(x,z,.492,.91))return;
+   const exposure=c===60?.89:smooth(.14,.65,side)*.627+.038;
+   if(a>exposure)return;
+   const num=1+Math.floor(4*b);
+   for(let j=0;j<num;j++){
+    const l=.91*Math.cos(j*2.4+t*6.28),k=.61*Math.sin(j*2.39+t*6.28);
+    const ex=x+l,ez=z+k;
+    if(!clear(ex,ez,.18,.67))continue;
+    const w=.073+.592*n*(1.-j/num);
+    put(pebble[(j+Math.floor(11*t))%12],ex,base(ex,ez)-.03*w,ez,w,(.4+.38*n)*w,w*.816,j+6.28*a,.72+.283*b,0,0,.5);
+    if(w>.272)stain(ex,ez,w*1.66,.37,0);
+   }
+  });
+ }
  // Ground-scale details deliberately preserve the edge of each treadway.
  points(null,cx,cz,103,1.15,219,(x,z,a,b,n,t)=>{
   if(!lookup(x,z)||!clear(x,z,.133,.63))return;
   if(a<(arid?.254:.44)){
    const type=arid?choose(shoulder,n):choose(tuft,n);
-   const s=.27+.91*b;
+   const s=arid?.27+.91*b:.177+.735*b;
    put(type,x,base(x,z)-.011,z,s,s,s,6.283*t,.82+.324*n,0,0,.41);
    if(b>.55)stain(x,z,.78*s,.27,0);
   }else if(n<.35&&t<.607){
@@ -255,6 +329,11 @@ export function plant(field,patch){
 
   put(name,x,base(x,z)+dy,z,w,ht,d,yaw*Math.PI/180,tone,radius,top,.81);
   stain(x,z,Math.max(1,w),.6,0);
+  if(name.startsWith('pine')||name.startsWith('maple')){
+   stain(x,z,6.73*w,.39,2);stain(x,z,4.05*w,.71,0);
+   stain(x+10.1*ht,z-2.27*ht,8.5*w,.61,1);
+   stain(x+17.62*ht,z-4*ht,7.3*w,.48,1);
+  }
   if(name.startsWith('rock')){
    stain(x,z,(w+d)*.721,.43,2);stain(x+ht*.632,z-ht*.124,(w+d)*.71,.566,1);
   }
