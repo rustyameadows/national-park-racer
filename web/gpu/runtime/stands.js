@@ -38,6 +38,7 @@ export class Contacts{
 function thresholds(k){
  if(k==='bridalveil')return [11000];
  if(k.startsWith('bore'))return [2060];
+ if(k.startsWith('crossing'))return [135];
  if(k.startsWith('lookout'))return [392];
  if(k.startsWith('blade'))return [115,432,2450];
  if(k.startsWith('rock'))return [23,73,395];
@@ -53,7 +54,7 @@ function thresholds(k){
  if(k==='smoke'||k==='verde')return [28,81,241];
  if(k.startsWith('ocotillo'))return [9,42,137];
  if(k==='juniper')return [27,52,160];
- if(k.startsWith('cholla'))return [11,33,92];
+ if(k.startsWith('cholla'))return [16,39,103];
  if(k==='pear')return [8,21,46];
  if(k.startsWith('tuft')||k==='straw'||k==='bloom'||k==='phacelia')return [9,19,38];
  return [14,37,99];
@@ -100,7 +101,7 @@ export class Stands{
      // streams in. Never block a wheel contact on the detail buffers.
      const shell=lod[0];lod.unshift(...extra.map(()=>shell));
     }
-    return lod.map((shape,i)=>({shape,inset:extra?.[i],blade:key.startsWith('blade'),stone:key.startsWith('rock'),prone:key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
+    return lod.map((shape,i)=>({shape,inset:extra?.[i],blade:key.startsWith('blade'),stone:key.startsWith('rock'),prone:key.startsWith('crossing')||key.startsWith('log')&&key!=='log0',end:distances[i]*(r.lite?.742:1),offset:0,count:0,
      cap:Math.min(27,distances[i]*.6),angle:0,low:[0,0,0],high:[0,0,0]}));
    });
    this.fall=this.lists[keys.indexOf('bridalveil')]?.[0];
@@ -108,6 +109,7 @@ export class Stands{
    this.instances=new Float32Array(MAX*16);
    const banks=plots.banks?await loadBlock(d,plots.banks,0,'Waterlines'):null;
    const heights=kit.heights||[];
+   this.surveys=heights.filter(e=>e.step===1);
    this.relief=Object.fromEntries(heights.map(e=>[e.name,e.files]));
    const buffers=sites.flatMap(s=>[s.samples.buffer,s.centers.buffer]);
    if(banks)buffers.push(banks.buffer);

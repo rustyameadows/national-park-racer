@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
@@ -76,6 +77,7 @@ function patch(f,x,z){
  }
  const near=f.lookout&&Math.abs(x+1412)<720&&Math.abs(z-9804)<720;
  if(near)for(const k of ['lookout','skyline'])f.pages.set(k,f[k]);
+ if(f.garden&&Math.abs(x-22488)<700&&Math.abs(z-9745)<700)f.pages.set('garden',f.garden);
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
@@ -110,13 +112,13 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,f.meta.code==='OLYM'?1:2);
+ assert.equal(routes.length,{JOTR:3,OLYM:1,YOSE:2}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 function testDrive(f,route){
  const path=new Float32Array(route.tour.buffer),pace=new Float32Array(route.pace.buffer);
  const p=route.position;
- assert(Math.abs(route.span-(route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
+ assert(Math.abs(route.span-(route.stop.mode==='garden'?376:route.stop.mode==='keys'?2095:route.stop.mode==='wawona'?1411:({JOTR:4390,OLYM:4030,YOSE:3210})[f.meta.code]))<5);
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
  assert(stationOn(route,route.last.x,route.last.z).station>route.span-.02);
@@ -139,7 +141,9 @@ function testDrive(f,route){
   assert(pace[i]>=1.39&&pace[i]<11);
   assert(i===0||path[i*3+2]>path[i*3-1]);
   assert(f.gap(x,z)>12,route.title+' crosses a park boundary');
-  if(route.stop.mode==='keys'&&path[i*3+2]>1944){
+  if(route.stop.mode==='garden'){
+   assert(path[i*3+2]<11||f.nearest(x,z,3,1)?.distance<1.23,'leaving garden trail '+i);
+  }else if(route.stop.mode==='keys'&&path[i*3+2]>1944){
    assert(f.nearest(x,z,16,1)?.distance<2.41,route.title+' leaves the nature loop');
   }else assert(f.nearest(x,z,16,5)?.distance<2.1,route.title+' leaves the highway');
   if(art&&x>=9264&&x<=10608&&z>=1480&&z<=2696)assert([3,5].includes(art(x,z)));
@@ -182,6 +186,33 @@ for(const code of ['JOTR','OLYM','YOSE']){
   for(let i=-27;i<27;i+=2)for(let j=-27;j<27;j+=2){
    const a=cx+dx/2+i,b=cz+dz/2+j;
    maxDelta=Math.max(maxDelta,Math.abs(contact(p,a,b)-contact(next,a,b)));
+  }
+  if(name==='Cholla Cactus Garden'){
+   assert(p.garden);
+   // Sample both sills every centimetre, across the kart width.
+   for(const [v,end] of [[spans[0],0],[spans.at(-1),1]]){
+    const ux=v.dx/v.length,uz=v.dz/v.length;
+    for(const side of [-.71,-.4,0,.4,.71]){
+     let previous,grade=0;
+     for(let i=-250;i<=250;i++){
+      const x=v.left+end*v.dx+ux*i*.01+uz*side,z=v.top+end*v.dz+uz*i*.01-ux*side;
+      const h=contact(p,x,z);
+      if(i>-250)grade=Math.max(grade,Math.abs(h-previous)*100);
+      previous=h;
+     }
+     assert(grade<.21,'boardwalk step at sill '+end+' side '+side+' grade '+grade);
+    }
+   }
+   for(const {left,top,y,dy,dx,dz} of spans){
+    for(let t=0;t<1;t+=.065){
+     const a=left+t*dx,b=top+t*dz;
+     assert.equal(surface(p,a,b),2,'lost timber');
+     assert(Math.abs(boards(a,b)-y-t*dy)<.035);
+     assert(Math.abs(contact(p,a,b)-y-t*dy)<.077,'sand above deck '+a+' '+b);
+     const native=contact({x:p.x,z:p.z,alt:p.alt},a,b);
+     assert(native>=y+t*dy-.66,'deck foot above sand');
+    }
+   }
   }
   if(name==='Indian Cove')assert(p.vegetation.blockers.length>=1200,'missing outcrop occlusion');
   if(name==='Cottonwood Springs'){

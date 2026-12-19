@@ -15,43 +15,9 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
-import canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
+import teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
-def cactus(seed,lod):
-    """Teddy-bear cholla with a dark old stem and pale spiny joints."""
-    m=Model();r=random.Random(seed*37+1549);u=r.uniform
-    h=u(1.14,1.86)
-    s=[7,5,4][lod]
-    knot=Y*h*.354
-    m.tube([-Y*.12,X*.05+Y*h*.2,knot],[.099,.079,.064],rgb('684325'),.12,s)
-    for i in range(7):
-        a=i*2.4+u(-.27,.27)
-        start=knot-Y*u(.0,.17)
-        q=face(a)
-        b=start+q*u(.152,.367)+Y*u(.06,.27)
-        c=b+Y*u(.23,.49)+q*u(-.03,.13)
-        if i==6:b=knot+Y*.1;c=Y*h
-        m.tube([start,b,c],[.061,.054,.038],rgb('8f7846'),.18,s)
-        for j in range(3 if lod!=2 else 2):
-            origin=c if j==0 else b*(.19*j)+c*(1-.19*j)
-            aim=norm(face(a+j*1.98)*u(.31,1.2)+Y*u(.27,1.1))
-            top=origin+aim*u(.135,.268)
-            tint=rgb('e6c777')*u(.74,1.19)
-            diameter=u(.044,.077)
-            m.tube([origin,origin+aim*.061,top,top+aim*.037],[.026,diameter,diameter,.016],tint,.65,s,False,(.51,1.11))
-            if lod<2:
-                ta,tb=tangent(aim)
-                for n in range(4 if lod else 20):
-                    k=2.39996*n
-                    v=ta*cos(k)+tb*sin(k)
-                    spot=origin+(top-origin)*u(.23,1.)+v*diameter*.936
-                    edge=(tb*cos(k)-ta*sin(k))*.009
-                    end=spot+(v+aim*.25)*u(.038,.063)
-                    m.quad([spot-edge,spot+edge,end+edge*.109,end-edge*.109],norm(v+aim*.4),rgb('fff1b0'),.775)
-        if i%3==0 and lod==0:
-            m.oval(b+q*.06,(.031,.046,.029),rgb('b54229'),.636,None,6,4)
-    return m.output()
 
 def tufts(seed,detail,palette):
     m=Model();r=random.Random(seed*823);u=r.uniform
@@ -257,8 +223,10 @@ class Library:
                 self.add(name,35,[arroyo.wash_tree(i,j)for j in range(3)])
             for i in range(2):
                 self.add('ocotillo'+str(i),35,[arroyo.ocotillo(i,j) for j in range(3)])
-            self.add('cholla',41,[cactus(37,j) for j in range(3)])
-            self.add('cholla1',41,[cactus(27,j) for j in range(3)])
+            for i in range(3):
+                self.add('crossing'+str(i),46,[teddybear.crossing(i)])
+            for i in range(len(teddybear.HABITS)):
+                self.add('cholla'+(str(i) if i else ''),41,[teddybear.cactus(i,j) for j in range(3)])
         else:self.shade(key)
         for i,name in enumerate(('heel','crown','blade','shelf','quoin','round','mitten','corner','heel','crown','shelf','round')):
             s=Stone(name,0,0,.63,1.08,.92,1.,i*27,i%5*3-6,(i%4-2)*6,.53+.126*(i%3),3441+i*73)

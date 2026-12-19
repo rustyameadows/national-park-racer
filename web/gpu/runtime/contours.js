@@ -1,5 +1,6 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {apron} from './garden.js';
 import {lighting} from './insolation.js';
 import {heights,read,lookout,arrival,atView,finish} from './keys.js';
 import {cliff,course,withinCreek} from './bridalveil.js';
@@ -65,7 +66,7 @@ export class Field extends District {
     h0=h1;
    }
   }
-  if(this.meta.code==='JOTR')arrival(x,z,a);
+  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a)}
   if(this.meta.code==='YOSE')turnout(x,z,a);
   this.road=a;this.bed=fall;
  }
@@ -226,7 +227,7 @@ export class Field extends District {
   return h;
  }
  build(x,z){
-  this.precision=this.pages.get('lookout');this.mountains=this.pages.get('skyline');
+  this.precision=this.pages.get('lookout')||this.pages.get('garden');this.mountains=this.pages.get('skyline');
   this.trace(x,z);
   this.shore=this.banks?.draw(x,z);
   const N=radius*2;
@@ -325,7 +326,7 @@ export class Field extends District {
   }
   if(v*32!==vb.byteLength)throw Error('Terrain ring mismatch');
   const mask=this.road;this.road=null;this.bed=null;
-  const patch={vb,blocks,alt,mask,x,z,type:fine};
+  const patch={vb,blocks,alt,mask,x,z,type:fine,garden:this.precision?.name==='garden'};
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.

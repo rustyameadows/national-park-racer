@@ -186,8 +186,8 @@ export class Region extends District{
   const hills=this.hills(x,z).sort((a,b)=>range(a)-range(b));
   const need=near.filter(k=>range(k)<=346);
   const want=near.concat(hills);
-  // Only Keys View uses the additional ground survey and two far rings.
-  // Give the local grade priority over background scenery on the approach.
+  // Close surveys set the actual grade. Give them priority over the
+  // background rings, which can arrive later without moving the kart.
   const lookout=this.hasRock?Math.max(Math.abs(x+1412),Math.abs(z-9804)):Infinity;
   this.target=new Set(want);
   this.viewQueue=near.filter(k=>!need.includes(k)).concat(hills);
@@ -199,12 +199,13 @@ export class Region extends District{
   this.backfill();
   const [driving]=await Promise.all([essential,plants]);
   if(seq!==this.seq)return null;
+  for(const h of this.stands.surveys){
+   if(x<h.x-476||z<h.z-476||x>h.x+h.width+476||z>h.z+h.height+476)continue;
+   if(!this.memo.has(h.name))await this.page(h.name);
+   if(seq!==this.seq)return null;
+   this.target.add(h.name);want.push(h.name);
+  }
   if(lookout<4768&&this.stands.relief?.skyline){
-   if(lookout<=720){
-    if(!this.memo.has('lookout'))await this.page('lookout');
-    if(seq!==this.seq)return null;
-    this.target.add('lookout');want.push('lookout');
-   }
    this.target.add('skyline');want.push('skyline');
    this.viewQueue.unshift('skyline');this.backfill();
   }
@@ -479,7 +480,7 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,tunnel:this.tunnel,lookout:this.resident.has('lookout'),skyline:this.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,tunnel:this.tunnel,lookout:this.resident.has('lookout'),garden:this.resident.has('garden'),skyline:this.resident.has('skyline'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.resident.size,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*4+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

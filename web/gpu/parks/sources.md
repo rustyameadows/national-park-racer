@@ -41,6 +41,12 @@ The [NPS overlook guide](https://www.nps.gov/jotr/planyourvisit/keysview.htm), [
 
 The local 490 m square comes from [3DEP](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) sampled at 1 m in NAD83 UTM zone 11N between eastings 574843 and 575333 and northings 3754051 and 3754541. The game softens grades on the drive and footpath. Additional 128 m samples extend the background across the Coachella Valley to San Jacinto and San Gorgonio. The coloured patches in the valley use ESA WorldCover 2021 developed and agricultural classes, aggregated for that view. Distant lights are illustrative. Terrain outside the park is scenery only. See `prospect.py` for the inputs and grid transforms.
 
+### Cholla Cactus Garden
+
+The route follows the NPS trail centerline for Cholla Cactus Garden Nature. We traced the shape of the parking area and checked the trail crossing against [USGS NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer), starting at 598758 east, 3754585 north in NAD83 UTM 11N. A 460 m square of [USGS 3DEP elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) gives the wash its 1 m ground samples.
+
+The crooked walk, old dark stems and backlit clusters draw on the [park’s garden description](https://www.nps.gov/jotr/learn/nature/cholla-cactus-garden.htm) and [NPS photograph by Brad Sutton](https://www.nps.gov/jotr/learn/nature/images/16675965925_9449257ba3_k.jpg). The six plant shapes and their distribution are artistic interpretations. The boardwalk follows the historic appearance with wider boards and turns for the kart. This depicts a game version of the garden and does not track [changes to the visitor path](https://www.nps.gov/jotr/learn/news/20261130trailclosures.htm).
+
 ### Rialto Beach
 
 The paired stacks and the lower offshore blades at [Rialto Beach](https://www.nps.gov/places/000/rialto-beach.htm) use the [NPS view of Split Rock](https://npgallery.nps.gov/AssetDetail/4283dda6-1dd8-b71b-0bb4-6b26cd6566ed) as a visual reference. The water surface in the seamless elevation grid covers the stacks. To recover their outlines, we examined individual returns in the 2016 West Coast survey, then drew a series of sections for each rock. See `headlands.py` for the interpreted profiles, which include hand-shaped shelves, fins and undercuts.

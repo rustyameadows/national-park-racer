@@ -7,7 +7,7 @@ const stops={
   ['Skull Rock',10323.76,1783.71,2.157,'Trail loop · 2.75 km','skull'],
   ['Keys View Road',-176.5,9117.,-2.919,'Climb to the overlook','keys'],
   ['Indian Cove',1303.7,-9147.6,-1.638,'Group camp approach'],
-  ['Cholla Cactus Garden',22508.1,9718.8,1.635,'Pinto Basin Road'],
+  ['Cholla Cactus Garden',22501.5,9716.5,3.14159,'Nature trail · 380 m','garden'],
   ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road'],
   ['Park Boulevard',-5622,-5842.9,-.61,'Western approach'],
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],

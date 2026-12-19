@@ -1,4 +1,4 @@
-"""Keys View. Public 3DEP heights in NAD83 zone 11N, metres.
+"""Joshua Tree overlooks and trails. Public 3DEP heights in NAD83 zone 11N, metres.
 Usage: python3 prospect.py --capture /some/scratch/directory
 The landforms beyond the park are background terrain only.
 """
@@ -10,6 +10,7 @@ HERE=Path(__file__).resolve().parent
 # name, first sample, grid interval, grid dimension, vertical precision
 LAYERS=[
     ('lookout',-1656.5,9559.5,1,490,490,16),
+    ('garden',22258.5,9515.5,1,460,460,32),
     ('skyline',-90112,-57344,128,1345,1281,1),
 ]
 

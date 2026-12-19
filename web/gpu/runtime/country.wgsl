@@ -493,6 +493,15 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let roundel=select(.0,1.-smoothstep(.012-aa*.17,.033+aa*.17,radial),p.x< -1384.&&arc>18.23&&arc<23.87);
   asphalt=mix(asphalt,vec3f(.542,.49,.432),max(line,roundel)*age*(1.-smoothstep(36.,111.,dist)));
  }
+ if(desert&&abs(p.x-22450.)<104.&&abs(p.z-9770.)<99.){
+  let zone=(1.-smoothstep(80.,99.,max(abs(p.x-22450.),abs(p.z-9770.))));
+  let gritBank=zone*(1.-smoothstep(.87,1.49,a.a*.125+.74*(grit.g-.5)));
+  let fan=zone*sat(.7+1.9*(fines.r-.527)+1.32*(rock.g-.48));
+  let mineralWash=vec3f(.231,.179,.141)*(.78+.641*grit.b);
+  color=mix(color,mineralWash,fan*.64);
+  let dust=mix(vec3f(.409,.304,.212),vec3f(.682,.567,.41),sat(variation*.59+fines.g*.612));
+  color=mix(color,dust*(.68+.489*grit.g+.3*(fines.g-.45)),gritBank*exists);
+ }
  color=mix(color,gravel*(.626+.74*fines.r),path);
  let outer=(p.xz-u.panorama.xy)/(u.panorama.z*2.)+.5;
  let alignment=textureSampleLevel(regionalWay,linearSampler,outer+.5/u.panorama.z,0.).rg;
@@ -653,6 +662,25 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  let a=i.ink.a;let normal=outward(i,v,.231);
  let q=(p+u.art.xyz)/u.weather.w;
  if(k==43u){return vec4f(underground(i,q,v,normal),1.);}
+ if(k==46u){
+  // Growth rings and hairline checks run along each cross plank. Edge
+  // rails carry the opposite grain and a darker iron oxide colour.
+  let rail=abs(i.local.z)>1.026||i.local.y< -.054;
+  let uv=select(i.local.zx,i.local.xz,rail);
+  let stripe=textureSample(mineral,repeatSampler,uv*vec2f(.19,4.2));
+  let split=textureSample(mineral,repeatSampler,uv*vec2f(.59,7.3)+stripe.g*.067);
+  let check=smoothstep(.62,.88,split.g*.72+stripe.r*.51);
+  let timber=max(.44,.978+.48*(stripe.g-.489)+.38*(split.g-.49)-.23*check);
+  let color=pigment(i.ink.rgb)*timber*mix(vec3f(1.),vec3f(.72,.767,.746),select(.0,.48,rail));
+  let n=relief(p,normal,stripe.g*.004+split.r*.0013,.67*close);
+  let light=seeSun(p,normal);
+  let contact=wheelShadows(p).x;
+  let recess=smoothstep(-.29,.04,i.local.y);
+  let shade=(.28+.72*recess)*(.813+.187*(1.-smoothstep(.89,1.04,abs(i.local.z))));
+  let lit=(vec3f(.383,.413,.466)*(1.-.81*u.site.w)+vec3f(1.48,1.166,.857)*sat(dot(n,u.sun.xyz))*light*(1.-u.track.y));
+  let l=color*lit*contact*shade+spec(n,v,u.sun.xyz,.668,vec3f(.041))*light*.48;
+  return vec4f(openAir(p,v,l),1.);
+ }
  if(k==44u){
   let grain=triplanar(mineral,q*.316,normal);
   let fleck=triplanar(mineral,q*1.86,normal);
@@ -802,7 +830,14 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  var l=irradiance(p,n,albedo,vis,light,ao);
  l+=leaf*albedo*warm*(.182+.479*facing+.249*rim)*vis;
  if(isStone){l*=mix(vec3f(.269,.336,.437),vec3f(1.),pow(ao,.79));}
- if(k==41u){l+=vec3f(.49,.302,.093)*rim*(.23+.8*facing)*vis;}
+ if(k==41u){
+  let spine=smoothstep(.68,.81,a);
+  let living=smoothstep(.22,.57,a);
+  let gold=vec3f(1.,.713,.264);
+  let radiance=(.167+.41*rim+.55*facing+.78*spine)*(.26+.77*max(.0,n.y));
+  l+=gold*living*vis*(radiance+rim*facing*1.46);
+  l+=albedo*spine*(.098+.077*rim)*(1.-u.site.w);
+ }
  if(isStone||wood>.2){l+=spec(n,v,u.sun.xyz,.59-.27*wet,vec3f(.027))*vis*(.38+.53*wet);}
  if(k==34u){
   let rift=clamp(.56+.61*reliefData.x-.249*hidden,.27,1.);

@@ -1,5 +1,6 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
+import {boardwalk,boards} from './garden.js';
 import {cleared,passage} from './wawona.js';
 import {berm,tidalRocks} from './headlands.js';
 import {waterCell} from './water.js';
@@ -16,6 +17,7 @@ const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.
 const [rock,tuft,pebble,fern,maple,pine,log]=hue;
 const choose=(a,t)=>a[Math.floor(t*a.length)];
 const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
+const chollas=['cholla','cholla1','cholla2','cholla3','cholla4','cholla5'];
 const joshua=['joshua0','joshua1','joshua2','joshua3','joshua4'];
 const shoulder=['tuft0','tuft1','tuft2','straw','bloom','phacelia'];
 const points=(list,cx,cz,r,step,kind,visit)=>{
@@ -130,6 +132,7 @@ export function plant(field,patch){
   return null;
  }
  function clear(x,z,r,path){
+  if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
   if(code==='YOSE'&&Math.abs(x+4975)<46&&Math.abs(z-3015)<51&&Math.abs((x+4975)*.764-(z-3015)*.645)<29)return false;
   if(code==='YOSE'&&x> -9100&&x< -7490&&z>2900&&z<3210&&cleared(x,z,r))return false;
@@ -286,7 +289,7 @@ export function plant(field,patch){
      shrub(x,z,r<.39?'verde':'smoke',.57+size*.72,s,t);
      continue;
     }
-    const name=tree?'joshua':cactus?(t<.5?'cholla':'cholla1'):size>.81&&t<.26?'juniper':choose(desertBrush,r);
+    const name=tree?'joshua':cactus?choose(chollas,t):size>.81&&t<.26?'juniper':choose(desertBrush,r);
     shrub(x,z,name,(.65+size*.89)*(tree?.81:1),s,t);
    }else conifer(x,z,r,s,size,t,true);
   }
@@ -302,7 +305,26 @@ export function plant(field,patch){
     const within=smooth(-13,24,north-.22*east);
     const threshold=(.18+.79*within)*(1.-smooth(.69,1.45,span));
     if(t>threshold)return;
-    shrub(x,z,b>.57?'cholla1':'cholla',.48+.816*a,n,t);
+    shrub(x,z,choose(chollas,b),.351+.778*a,n,t);
+   });
+   // Low shrubs, broken branches and windblown gravel in the open
+   // pockets between the groups of cactus. Preserve the accessible aisle.
+   points(null,cx,cz,112,1.62,5791,(x,z,a,b,t,n)=>{
+    if(!lookup(x,z)||!clear(x,z,.47,1.44)||b>.43)return;
+    if(Math.abs(x-22447)>128||Math.abs(z-9771)>103)return;
+    if(b>.142){
+     const size=.155+a*.62;
+     shrub(x,z,choose(['broom','claw','sage'],t),size,n,t);
+    }else{
+     for(let j=0;j<6;j++){
+      const theta=2.4*j+n*6.28,r=.18+.44*(j%3);
+      const u=x+r*Math.cos(theta),v=z+r*Math.sin(theta);
+      if(!clear(u,v,.113,1.07))continue;
+      const w=.05+.13*seed(j+v|0,u|0,73);
+      put(pebble[j],u,base(u,v),v,w,w*.67,w*.79,theta,.74+.44*t);
+      stain(u,v,.33+w,.24,0);
+     }
+    }
    });
   }
   points(null,cx,cz,288,6.44,767,(x,z,a,b,t,n)=>{
@@ -349,7 +371,7 @@ export function plant(field,patch){
    const zone=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
    const q=zone?zone[6]:1;
    if(a>(.12+.365*amount)*q)return;
-   const type=zone&&t<zone[5]?choose(['cholla','cholla1'],n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
+   const type=zone&&t<zone[5]?choose(chollas,n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
    shrub(x,z,type,.253+.676*b,n,t);
   }else{
    if(coast&&h<9&&x<field.pacific(z)+36)return;
@@ -474,6 +496,7 @@ export function plant(field,patch){
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
  if(arid)furniture(cx,cz,put,colliders,stain);
+ if(patch.garden)boardwalk(cx,cz,put,stain);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);
  return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};

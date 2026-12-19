@@ -76,9 +76,9 @@ export function read(a,x,z){
  return bilinear(a.q,a.width,clamp((x-a.x)/a.step,0,a.width-1.0001),clamp((z-a.z)/a.step,0,a.height-1.0001));
 }
 export function lookout(a,x,z,old){
- const r=Math.max(Math.abs(x+1412),Math.abs(z-9804));
- if(!a||r>=241)return old;
- return old+(read(a,x,z)-old)*(1-smooth(169,241,r));
+ const d=Math.min(x-a.x,z-a.z,a.x+a.width-x,a.z+a.height-z);
+ if(d<=4)return old;
+ return old+(read(a,x,z)-old)*smooth(4,76,d);
 }
 
 // The overlook is a small curved terrace on the crest. Height is taken
