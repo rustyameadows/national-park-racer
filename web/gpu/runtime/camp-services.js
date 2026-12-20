@@ -36,6 +36,8 @@ const coveWalk={
 };
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='black'&&id==='75')return [[a,b],[-20163.62,-6375.91],[-20167.95,-6376.15],[x,z]];
+ if(camp==='black'&&id==='76')return [[a,b],[-20157.43,-6352.19],[-20159.28,-6349.82],[-20166.34,-6349.45],[x,z]];
  if(camp==='black'&&id==='92')return [[a,b],[-20081.43,-6441.65],[-20084.13,-6439.1],[x,z]];
  if(camp==='indian'&&coveWalk[id])return [[a,b],...coveWalk[id],[x,z]];
  return camp==='cotton'&&walks[id]?[[a,b],...walks[id]]:[[a,b],[x,z]];

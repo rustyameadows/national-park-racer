@@ -4,6 +4,7 @@ import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
 import {geology,guideApron} from './queen.js';
 import {centerLevel,parking} from './black-rock.js';
+import {blackBays} from './black-bays.js';
 import {horseSand} from './black-yard.js';
 import {paint,sweep} from './pullouts.js';
 
@@ -184,7 +185,7 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let serviceSpurs,picnicSpur,horseApron;
+let serviceSpurs,picnicSpur,horseApron,backIns;
 let centerLots,dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
@@ -208,6 +209,10 @@ export function arrivals(cx,cz,map,field,fall){
    -20200.84,-6499.42,-20202.3,-6489.34,-20210.26,-6483.02,-20210.14,-6478.16,-20200.1,-6472.06,
    -20190.46,-6474.3,-20182.32,-6475.4,-20176.1,-6475.3])];
   paint(picnicSpur,cx,cz,map,true,{field,fall});
+ }
+ if(Math.abs(cx+20135)<361&&Math.abs(cz+6420)<354){
+  backIns??=blackBays.map(apron);
+  paint(backIns,cx,cz,map,true,{field,fall});
  }
  if(Math.abs(cx-33042)<285&&Math.abs(cz-29591)<285){
   dumpLane??=[apron([33030.9,29573.52,33034.62,29576.9,33038.66,29580.02,33050.48,29594.92,33052.45,29598.51,

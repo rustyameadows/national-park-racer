@@ -48,9 +48,9 @@ function ease(x){
 }
 // Cut a shallow, mostly level rest for each table. Filter the terrain
 // once in absolute coordinates. Neighbouring pages get identical samples.
-function benchland(grid,cx,cz,x,z,r,y,rx=x,rz=z,drop=0){
+function benchland(grid,cx,cz,x,z,r,y,rx=x,rz=z,drop=0,feather=4.29){
  const {height,step}=grid;
- const reach=r+4.29;
+ const reach=r+feather;
  const i0=Math.max(0,Math.floor((x-cx-reach)/step)+128),i1=Math.min(256,Math.ceil((x-cx+reach)/step)+128);
  const j0=Math.max(0,Math.floor((z-cz-reach)/step)+128),j1=Math.min(256,Math.ceil((z-cz+reach)/step)+128);
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
@@ -66,7 +66,7 @@ function benchland(grid,cx,cz,x,z,r,y,rx=x,rz=z,drop=0){
 export function pitchGrades(field,cx,cz,grids){
  for(const group of groups){
   if(!close(group,cx,cz,590))continue;
-  for(const [id,x,z,,a,b] of group.rows){
+  for(const [id,x,z,,a,b,,,,r,s] of group.rows){
    if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>540)continue;
    if(group.camp==='indian'&&id==='1'){
     const level=field.y(1360,-8717);
@@ -82,6 +82,11 @@ export function pitchGrades(field,cx,cz,grids){
    const level=ground+(road+Math.max(-reach,Math.min(reach,(ground-road)*.57))-ground)*(1-walk);
    const radius=id[0]==='G'?6.94:group.camp==='indian'&&(id==='2'||id==='3')?5.5:3.42;
    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,radius,level,a,b,road-level);
+   // On Black Rock's hillside the iron firebox can sit well below its
+   // table. Its ash pan rests on a second, much smaller shelf.
+   if(group.camp==='black'&&Math.hypot(x-r,z-s)>3.91){
+    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,r,s,1.112,field.y(r,s),r,s,0,2.096);
+   }
   }
  }
  foundations((x,z,r,level)=>{
@@ -178,7 +183,9 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
     peg(r,s,.651,y+.222);
     ring(r,s,0,false,.281);
    }else{
-    const angle=camp==='indian'&&(id==='2'||id==='3')?(id==='2'?21:-18):turn;
+    let angle=turn;
+    if(camp==='indian'&&(id==='2'||id==='3'))angle=id==='2'?21:-18;
+    if(camp==='black')angle=({70:157,71:29,74:41,75:139,84:83,85:32,86:13,90:99,94:24,95:59})[id]??turn;
     ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
    }
    if(!low&&g!=null)grill(g,h,face);

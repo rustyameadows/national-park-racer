@@ -113,6 +113,15 @@ function blackLoop(f,kit,patch,load){
   assert(Math.abs(top(lod,.21,.04)-.76)<.012);
   assert(Math.abs(top(lod,.51,.667)-.419)<.012);
  }
+ const east=patch(f,-20096,-6400),{actors:e,colliders:logs}=east.vegetation;
+ for(const [k,x,z] of [
+  ['dagger',-20110.5,-6399.32],['pitchSandTable',-20108.87,-6403.67],
+  ['joshua9',-20129.96,-6465.51],['joshua8',-20064.37,-6485.57],
+  ['pitchSandTable',-20054.32,-6479.42],['pitchFirebox',-20050.45,-6482.27]
+ ])assert(e.some((id,j)=>j%10===0&&id===f.kit.ids.get(k)&&Math.hypot(e[j+1]-x,e[j+3]-z)<.038),'east loop '+[k,x,z]);
+ for(const [x,z] of [[-20129.96,-6465.51],[-20127.29,-6465.34],[-20128.2,-6463.84]]){
+  assert(logs.some((v,j)=>j%5===0&&Math.hypot(v-x,logs[j+1]-z)<.22),'fallen trunk '+[x,z]);
+ }
  const yard=patch(f,-20288,-6528),c=yard.vegetation.colliders;
  for(let x=-20330;x< -20303;x+=.218){
   for(let k=0;k<c.length;k+=5){

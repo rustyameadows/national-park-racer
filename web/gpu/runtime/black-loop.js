@@ -1,5 +1,6 @@
 // Black Rock Campground visitor services. Coordinates are centred on
 // the measured roof ridges. Angles follow the elevation with the doors.
+import {blackGardenClear,blackGarden} from './black-garden.js';
 const rad=Math.PI/180;
 const rooms=[
  // number, x, z, azimuth, length, depth, slab, peak
@@ -16,7 +17,10 @@ const equipment=[
  ['Bins',-20215.16,-6503.91,-4.4,.811,1.31],
  ['BlueTop',-20198.41,-6360.51,13,.077,1.028],
  ['BlueTop',-20208.83,-6374.87,8,.077,1.028],
- ['Spout',-20196.53,-6358.91,13,.161,.984]
+ ['Spout',-20196.53,-6358.91,13,.161,.984],
+ ['Bins',-20076.11,-6475.14,-84,.928,1.31],
+ ['Bins',-20151.12,-6460.89,-71,.828,1.31],
+ ['Spout',-20158.91,-6348.99,-24,.161,.984]
 ];
 const islands=[
  [-20319.59,-6514.41,12.64,.175],[-20309.98,-6514.51,3.39,.19]
@@ -97,6 +101,7 @@ const blocks=[
 ];
 
 export function loopClear(reserve){
+ blackGardenClear(reserve);
  for(const [,x,z,,,d] of rooms)reserve(x,z,d*.868);
  for(const [x,z] of dayTables)reserve(x,z,3.6);
  for(const [,x,z] of equipment)reserve(x,z,1.46);
@@ -112,6 +117,7 @@ export function loopGrade(grade){
  for(let i=0;i<6;i++)grade(-20326.12+3.32*i,-6514.38-.022*i,1.64,1220.951-.062*i);
 }
 export function loop({near,base,datum,put,peg,stain,table}){
+ blackGarden({near,base,put,peg,stain});
  for(const [id,x,z,angle,w,d,h,ridge] of rooms){
   if(!near(x,z,443))continue;
   const yaw=rad*angle,c=Math.cos(yaw),s=Math.sin(yaw);

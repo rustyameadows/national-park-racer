@@ -108,3 +108,9 @@ The secondary notice is reduced to visible strokes. The loose chain stops
 at the end of the gate. There is no collision wall across the opening.
 The striations in the gravel are an approximation of trailer tracks in
 the gallery. The twenty reservation points do not describe separate bays.
+
+### Black Rock plots
+
+The [field sheet](black-rock.md) records 94 candidates. The 61–63 tables retain slight offsets to fit the handmade concrete pads. Take the view just uphill from site 85 at (−20103.31, −6404.12) with an eye height of 1.43 m, bearing 231.84°, tilt −14.17°, horizontal field of view 84.9°. Move to (−20101.02, −6400.28), eye height 1.48 m, bearing 272.1°, tilt −4.62°, horizontal field 59.28°. The two gallery shots labelled [85](https://www.recreation.gov/camping/campsites/3665) and [87](https://www.recreation.gov/camping/campsites/3492) both line up with the same yucca, table, parking cut and road bend. We treated those as one place. The second table farther northeast has a tentative number.
+
+The [fallen tree](https://www.recreation.gov/camping/campsites/3651) at 70 belongs to the period of the photo. Its length and resting direction are estimated. The [view from 90](https://www.recreation.gov/camping/campsites/3666) looks southwest past the three nearby trunks toward the bins and roof. Four new upright Joshua profiles, Spanish dagger and multiple stems of brush are placed separately from the survey crown clusters. Trunks and leaves are sculpted interpretations. Roadside clearances take priority over the width of foliage.

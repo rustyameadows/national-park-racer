@@ -81,6 +81,9 @@ function thresholds(k){
  if(k==='whip')return [28,59,162];
  if(k==='poppy'||k==='lupine')return [11,24,53];
  if(k.startsWith('ocotillo'))return [9,42,137];
+ if(k.startsWith('yard'))return [33,193];
+ if(k==='dagger')return [16,46,152];
+ if(k.startsWith('hillside'))return [23,55,149];
  if(k==='juniper')return [27,52,160];
  if(k.startsWith('cholla'))return [16,39,103];
  if(k==='pear')return [8,21,46];
