@@ -116,13 +116,14 @@ export class Letters{
   for(const site of rows){
    const u=px(site.x),v=pz(site.z);
    if(u<0||u>this.w||v<0||v>this.h)continue;
-   const w=Math.ceil(c.measureText(site.id).width)+9;
+   const label=site.label||site.id;
+   const w=Math.ceil(c.measureText(label).width)+9;
    if(!this.reserve(u,v,w+3,22))continue;
    const hot=site===chosen||cursor&&Math.abs(cursor[0]-u)<w/2+1&&Math.abs(cursor[1]-v)<11;
    c.beginPath();c.roundRect(u-w/2,v-8.5,w,17,4);
    c.strokeStyle=ivory;c.lineWidth=3;c.stroke();
    c.fillStyle=hot?'#c3431e':'#633c23';c.fill();
-   c.fillStyle=ivory;c.fillText(site.id,u,v+.7);
+   c.fillStyle=ivory;c.fillText(label,u,v+.7);
    out.push({u,v,w,site});
   }
   c.restore();

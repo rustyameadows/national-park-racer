@@ -2,6 +2,7 @@
 // Local X is along the panel, +Z is the enamel face. Depth of a hipped
 // roof does not define the collider. Small lamps and signposts can be
 // hopped, but the tops of narrow poles cannot become landing platforms.
+import {loopHeight} from './cottonwood.js';
 const rad=Math.PI/180;
 const pieces=[
  // Belle, White Tank and the two small pockets on the Ryan approach.
@@ -43,15 +44,17 @@ const pieces=[
  ['Tap',33468.41,29620.16,0,.912,.086],
  ['Bins',33463.57,29605.51,25,1.16,.469,2.41,1.17,1.101,1.129],
  ['Canisters',33461.46,29604.64,25,.943,.17,0,.98,.869,.98],
- ['stationPlanks',33481.43,29606.8,28,1.73,.108,1.29,.872,.891,.836],
- ['Waste',33485.02,29608.26,27,1.27,.52,1.101,.982,.931,.937],
- ['Waste',33490.51,29569.04,24,1.26,.51,1.1,.977,.921,.952],
+ ['stationPlanks',33480.87,29606.79,26,1.78,.108,1.29,.865,.917,.836],
+ ['Waste',33486.39,29622.1,22,1.46,.54,1.071,.954,1.068,.976],
+ ['Waste',33492.72,29569.68,-32.6,1.35,.631,.98,.936,.961,1.247],
  ['Tap',33473.47,29487.75,0,.912,.086],
  ['Tap',33508.32,29524.94,0,.912,.086],
- ['stationPlanks',33521.42,29510.48,23,1.74,.112,1.303,.881,.907,.984],
+ ['stationPlanks',33521.4,29510.48,23,1.74,.112,1.303,.881,.907,.984],
  ['Canisters',33509.53,29510.94,25,.938,.18,0,.986,.86,1],
  ['Waste',33512.38,29510.1,25,1.29,.523,1.1,.992,.935,.933],
- ['Waste',33525.87,29468.4,24,1.29,.51,1.1,.982,.93,.947],
+ // This north shoulder shares the B23 slab. The nearby return is
+ // high enough to lift the whole table if graded independently.
+ ['Waste',33525.87,29468.4,24,1.29,.51,1.1,.982,.93,.947,loopHeight.B23],
  ['Riser',33264.16,29785.2,23,.90,.07],
  ['GroupNotice',33285.42,29809.06,-52.77,1.45,.106],
  ['Waste',33316.96,29801.05,-139,1.61,.518,1.12,.991,1.027,.907],
@@ -95,7 +98,7 @@ export function deskClear(reserve){
  for(const [x,z,w,d] of islands)reserve(x,z,Math.hypot(w,d)*.5+.72);
 }
 export function deskPads(grade){
- for(const [,x,z,,,r,d=0] of pieces)if(r>.25||d>1)grade(x,z,Math.max(r+d*.5+.26,1.256));
+ for(const [,x,z,,,r,d=0,,,,level] of pieces)if(r>.25||d>1)grade(x,z,Math.max(r+d*.5+.26,1.256),level);
  // A continuous flat island avoids disjoint slab ends in the through lane.
  grade(33041.82,29591.39,9.6);
 }

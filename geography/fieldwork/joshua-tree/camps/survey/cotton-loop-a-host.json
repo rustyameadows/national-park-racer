@@ -1,0 +1,51 @@
+{
+ "site": "A22",
+ "role": "Host",
+ "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg https://www.recreation.gov/camping/campsites/103768",
+ "survey": "camps/stations/cottonLPC.json in ../../sources.csv",
+ "method": "B23 intensity break from road into occupied pad. Apron edge ±0.8 m. Never connect through to the restroom. Keep clear of the table and vegetation. No photographed building, number post or permanent RV confirmed.",
+ "mouth": [
+  [
+   33479.82,
+   29571.35
+  ],
+  [
+   33488.38,
+   29573.72
+  ]
+ ],
+ "asphalt": [
+  [
+   33479.82,
+   29571.35
+  ],
+  [
+   33480.41,
+   29574.35
+  ],
+  [
+   33480.81,
+   29577.27
+  ],
+  [
+   33481.51,
+   29579.63
+  ],
+  [
+   33485.93,
+   29579.38
+  ],
+  [
+   33487.13,
+   29577.36
+  ],
+  [
+   33487.58,
+   29574.88
+  ],
+  [
+   33488.38,
+   29573.72
+  ]
+ ]
+}

@@ -20,7 +20,7 @@ Each area has its own references and exceptions. The 517 locations in this inven
 | [Ryan](https://irma.nps.gov/DataStore/Reference/Profile/2297063) | 32 | [Table plaques and short posts](https://www.flickr.com/photos/joshuatreenp/25118362559). Include the bicycle area. |
 | [Black Rock](https://www.nps.gov/jotr/planyourvisit/black-rock-campground.htm) | 99 | [Pale markers and low grates](https://npgallery.nps.gov/AssetDetail/38d68631-eb20-4642-8574-a149547751e1). The separate common horse yard has no individual numbered drives. |
 | [Indian Cove](https://irma.nps.gov/DataStore/Reference/Profile/2297129) | 114 | Includes groups. Distinct east and west loops, triangular registration board, granite-walled amphitheater and a long, sandy approach. |
-| [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), broad group shade and low grates. |
+| [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), [62 individual pads](#cottonwood-reservation-loops), shaded group areas and swing grates. |
 | [Sheep Pass](https://irma.nps.gov/DataStore/Reference/Profile/2297128) | 6 | Existing group sites, rounded signs, multiple tables and large grills. Separate rings. |
 | [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | Original Skull Rock artwork. Several sites share a pull-in. Preserve the bespoke road mesh, camps and pads. |
 
@@ -309,6 +309,29 @@ the trunk and the two little pale rocks to the left of the firebox.
 The single stop at [57](https://www.recreation.gov/camping/campsites/3700)
 rests on the far side of the grate. The extent of compacted gravel, the
 shape of the pull-throughs, fixture bearings and water points are inferred.
+
+### Cottonwood reservation loops
+
+The [62-site study](../../../geography/fieldwork/joshua-tree/camps/cottonwood.md)
+ties the table positions to the park plan, 2017 survey, aerials and photos.
+The three group sites have separate controls below. Keep the [numbered
+sites](../runtime/camp-map.js), [asphalt and grades](../runtime/cottonwood.js),
+[shrubs](../runtime/camp-wash.js), [approaches](../runtime/camp-services.js)
+and [generated models](cottonwood.py) together.
+
+Use B8 and B10 as a shared clearing, A17 for the yucca and distant gable,
+and B20 for the reverse through the table toward the fire ring. A13, A22
+and B21 are management records. Only the A22 pad is identified as Host.
+These three have tables but no confirmed number posts or fire rings.
+There are 59 numbered markers and 59 steel rings. Unconfirmed placements
+around confirmed tables are interpretations. Do not use these to infer
+new survey points.
+
+The tests check both levels of the plank and bench profiles, the hollow
+rim and extended grate, the three management records, map positions,
+road entrances and the absence of hand-placed brush through the
+pavement or furniture. The kart can land on a tabletop, a bench or a
+grate. A slender number post supplies a side contact.
 
 ### Cottonwood group camp
 

@@ -1,0 +1,333 @@
+[
+ {
+  "name": "CT-A-parking",
+  "type": "polygon",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Asphalt pull-in at restroom. Positions interpreted from 3DEP intensity. Keep its outer edge and walk clear.",
+  "width": 0,
+  "xz": [
+   [
+    33468.13,
+    29610.81
+   ],
+   [
+    33473.84,
+    29606.92
+   ],
+   [
+    33484.93,
+    29612.13
+   ],
+   [
+    33479.57,
+    29616.5
+   ]
+  ]
+ },
+ {
+  "name": "CT-A-stripe1",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-A.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33472.18,
+    29612.4
+   ],
+   [
+    33477.33,
+    29608.73
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-A-stripe2",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-A.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33475.37,
+    29613.99
+   ],
+   [
+    33480.59,
+    29610.26
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-A-stripe3",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-A.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33478.67,
+    29615.63
+   ],
+   [
+    33483.96,
+    29611.85
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-B-parking",
+  "type": "polygon",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Asphalt pull-in at restroom. Positions interpreted from 3DEP intensity. Keep its outer edge and walk clear.",
+  "width": 0,
+  "xz": [
+   [
+    33506.29,
+    29514.07
+   ],
+   [
+    33511.7,
+    29511.59
+   ],
+   [
+    33525.37,
+    29518.04
+   ],
+   [
+    33521.22,
+    29521.89
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-stripe1",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-B.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33510.91,
+    29516.07
+   ],
+   [
+    33515.09,
+    29513.36
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-B-stripe2",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-B.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33514.33,
+    29517.86
+   ],
+   [
+    33518.66,
+    29515.04
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-B-stripe3",
+  "type": "faded paint",
+  "source": "2017 3DEP, plates/cx-lot-hi-B.jpg",
+  "width": 0.105,
+  "xz": [
+   [
+    33517.71,
+    29519.63
+   ],
+   [
+    33522.2,
+    29516.71
+   ]
+  ],
+  "notes": "Probable paint axis from contrast in narrow bands across asphalt. Endpoints clipped to the measured polygon, worn and broken toward the lane. Exact length uncertain."
+ },
+ {
+  "name": "CT-FA",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.32,
+  "xz": [
+   [
+    33482.1,
+    29610.9
+   ],
+   [
+    33483.5,
+    29608.8
+   ],
+   [
+    33483.71,
+    29605.1
+   ],
+   [
+    33485.26,
+    29602.6
+   ],
+   [
+    33487.77,
+    29602.4
+   ],
+   [
+    33488.45,
+    29600.6
+   ]
+  ],
+  "notes": "Foot clearance around east of A board to east doorway. Ends at the concrete apron. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-FB",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.32,
+  "xz": [
+   [
+    33517.18,
+    29514.5
+   ],
+   [
+    33518.9,
+    29512.01
+   ],
+   [
+    33519.25,
+    29509.62
+   ],
+   [
+    33520.86,
+    29506.03
+   ],
+   [
+    33522.0,
+    29503.51
+   ]
+  ],
+  "notes": "Likely sandy gap between bulletin and metal bins to the southwest doorway of F15. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-A7",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.5,
+  "xz": [
+   [
+    33479.18,
+    29626.66
+   ],
+   [
+    33479.75,
+    29627.65
+   ],
+   [
+    33480.19,
+    29631.34
+   ],
+   [
+    33480.36,
+    29634.96
+   ]
+  ],
+  "notes": "Wide sandy tent pocket. Enter between small west stop and tall whitish block. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-A8",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.41,
+  "xz": [
+   [
+    33495.28,
+    29621.57
+   ],
+   [
+    33495.72,
+    29619.41
+   ],
+   [
+    33495.81,
+    29617.77
+   ],
+   [
+    33495.0,
+    29615.54
+   ]
+  ],
+  "notes": "Pass between the spiky yucca and the table to the apparent gap near the fire ring. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-A13",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.55,
+  "xz": [
+   [
+    33548.27,
+    29642.91
+   ],
+   [
+    33548.91,
+    29645.96
+   ],
+   [
+    33550.02,
+    29647.67
+   ]
+  ],
+  "notes": "West of the large dark shrub. No proof of maintenance or of public use. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-B21",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.62,
+  "xz": [
+   [
+    33540.31,
+    29474.95
+   ],
+   [
+    33540.91,
+    29472.78
+   ],
+   [
+    33542.13,
+    29471.43
+   ]
+  ],
+  "notes": "Pass behind the large shrub at the lip of the spur, into the 2017 management pad. No marker verified. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ },
+ {
+  "name": "CT-B17",
+  "type": "walking clearance",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "width": 1.5,
+  "xz": [
+   [
+    33589.77,
+    29503.59
+   ],
+   [
+    33591.96,
+    29501.23
+   ],
+   [
+    33592.48,
+    29498.5
+   ],
+   [
+    33595.85,
+    29494.8
+   ]
+  ],
+  "notes": "Gap between shrubs toward the B17 pictograms. No basis to extend beyond. Not mapped as a designated trail. Inferred line of sight and clearance only. No claim that this is surfaced or signed."
+ }
+]

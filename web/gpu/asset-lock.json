@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "b9ada7bff64f24596d77227993d3aceb8023808f8828899c63562f01e95ad71d",
-  "combined": "b25283803d238a2d71610491069466931f73c33778cb9905a28a2b3595fc4266",
+  "world": "1b64fb397aa9f2710d1a5fed230f0d1213775f73d3b74cd32c8533493834aa0c",
+  "combined": "7508b04a82def6ad65af1bba52f077b0f9151acd035b4177235abefa4379bb1f",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -99,9 +99,9 @@
       "bytes": 2470616
     },
     "JOTR-kit": {
-      "sha256": "a880a82ffde704a920f9ca22f54a9a59d8acca0555a0674902d45b32a57f188e",
+      "sha256": "df11e646c8c253d19d6eae9fc9f26a5890fa5607340b349c1ff598993bb6cd7d",
       "pages": 33,
-      "bytes": 21886717
+      "bytes": 21921177
     },
     "OLYM-walk": {
       "sha256": "1feac3ce4649aa2d4c26a574733d7e60d1ef8ed0a5e8d9de67a41c8398924a88",
@@ -156,9 +156,9 @@
   "gameplay": "21e64daf866f32b25dd27c4c1792d482f05385ba7e9fde329d525136faca9f7b",
   "runtime": {
     "april.js": "123272f4f9cb20d44a5baff6c0fc6f456fa5808b01cb7387ac2273af82c2a8b6",
-    "arrivals.js": "801a055f289b5260b2cf4a265de6e9219676a9758ee38fdc27d424a45859a8fa",
+    "arrivals.js": "138b811fa56d5f70dd2fb21e46635db26f698aabe9d1a15648aa04f46e3967ac",
     "assets.js": "738eec3c7084531a8639a66f8fce32f87cce52a051a136188d1351cb3da7e1c7",
-    "atlas-ink.js": "de0eb48eda5fc18d796a4e737ad4cbe30175578e9e8a65a5cf12ed4f1f223094",
+    "atlas-ink.js": "3b5d90afffeaff6870530a2b233e1e425325d75c296b3a37f44543f399ff63fa",
     "atlas.js": "8e53feec3afb656cb49b93df846065a59ea87222bcb3604400882689e2997ff5",
     "black-approach.js": "e79eb99bb5438dc56bf85be08ff14996eb6a35ae6aebb9bf6870746810c7d128",
     "black-bays.js": "b77020750d044f69dfe74028c347103ab9371691c0e5f4dbf5b3f11f1cfdb4be",
@@ -176,23 +176,23 @@
     "camp-cove.js": "739029fe042fb62f93f5d9535cbb4d5f55dacaf6bcd820669f687756b3290bc0",
     "camp-fork.js": "185b69eb6ee09952f34e9e2326c2179c95a916b8c7baf6951b23df119ff62685",
     "camp-hidden.js": "59c0e2808c31fd4a6e4dad99684f7a7ddc3f4fc335f2124a3652e724eb4e5f46",
-    "camp-index.js": "2f3fa9292c626112336d99390a7e0e15f66afbe7fdfc3cd9aa0b8e27ecd5f81a",
+    "camp-index.js": "816f2744abd8eaea0db4b005e52f7f75d0fe83108d40662faba158ebef87b7a9",
     "camp-indian.js": "0f40543076419915bb53cd9489ad5623857b8d1814f31f09c56aef582fa67d59",
-    "camp-map.js": "9b77f9c1f0e2a5f4a3d3aeee9d77a3128108f3e6e2bb6b7ac6171da118907b5d",
+    "camp-map.js": "5814626a409a0e37ed6262a0b3f6069cc83f867ad1d49214732178e7ee91bef0",
     "camp-roads.js": "da14bcf64174ed576787acb0208aafdebb6d9f66da13302ba7a6b673cbfee5c4",
     "camp-ryan.js": "8aa3ab2fb30187c2d999ea79992c2fb93b328e7a323ecac4f6d6cf34dc1fd0f5",
-    "camp-services.js": "6c2bc1d96df7180c52bfad4e5628e4e540929ce922c972447cb8a14ca6f19083",
+    "camp-services.js": "9d0d4dd26a27c5b754d51a9de404915a8787ff18033f3490a9f165eb1e0e3b14",
     "camp-towers.js": "856bd78bf08024b38d56a4175034e188cc9ffd30986feb29c7c4c7c23010378c",
-    "camp-wash.js": "eddc28e582429d48bcab240eb043191ae4c57bf92afc5634c5b251f058ce13ab",
+    "camp-wash.js": "0e6618647f1633ea34e599114dfa6059df825dc809cb1a8df286b80542c0ac95",
     "camp-white.js": "095fe1b32ed14686717e1e7f3299d35ec68703b18e425a2ba3c9317a2dd4e549",
-    "campgrounds.js": "c1db54e6b40a4aff94a7737bd9a097102eddb6e2ab727d7367994307cdb55d5f",
+    "campgrounds.js": "30dd8c762fc28ad1f58ab71e59dfbe51e737d3e2b7c5f12179e130d2fa213728",
     "cartography.js": "ce658501db7855d3b5178461152675a3771e54e22de977d742eb984a35c64841",
     "coat.wgsl": "35cb182094487e35b5ef4601cd4c3ab2c9aa981c5cb5080279140cec1fb07e97",
     "contours.js": "e281d299260a207b136ddb12540765c026cf89354941129588f099f4c4e59fc7",
-    "cottonwood.js": "799df91ed8d5c9793010e8db8bfddcdffb3b571c8b9b03beb16a503f58eddf19",
-    "country.wgsl": "0af3f37b34572f8fd9d2f6247062fa9bba0292bb242c0d4a8fddd10534c1e3b1",
+    "cottonwood.js": "ac8ff8205ce6d9a0d08be7dae12865586108a79b810f6fef35501828acfbbc2c",
+    "country.wgsl": "6306ed47e0f14153d550674191bbd2a925662ff5c0d07d28f6c970b6e92793b7",
     "crowns.js": "fb3af6a07e03d292b19472973559ca1a02e9f1528d1e2d0ea30da368fc379771",
-    "desks.js": "da0460e9d72c0d21547db02d12a21a588726cdadf345418fd9c70c8085c4f269",
+    "desks.js": "47aac9fe36009eef65c3bb08636683b042cefd55e7e1e2213021ec06fadee669",
     "detail.js": "c122ecc89073f49cd58d954301f0ac810bc70519f5c1fab23ddd4ad8de7e346a",
     "drives.js": "e2ae7a437bece273bb1214384f8bd016ce538f620809897c71147397e4e1ae81",
     "forecourt.js": "c0be9326dc75962e850c8448a68a42b9a80b6c6578740288fc7315212fa410f5",

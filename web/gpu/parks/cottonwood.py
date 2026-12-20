@@ -180,6 +180,168 @@ def tray(near,hatch=False):
     return m.output()
 
 
+
+# The two reservation loops use planks on separate pedestals. The group
+# ramadas have wider tables and cast benches, with different clearances.
+PLANK=.789
+
+
+def composite(near):
+    m=Model()
+    clay=rgb('ac8e79')
+    for sign in [-1,1]:
+        side=Z*sign
+        t=X*(.639*sign)
+        rail(m,side*.589+Y*.381,2.014,.065,.249,rgb('b1998d'),PLANK)
+        if near:
+            half=[(.137,-.175),(.227,-.158),(.223,.031),(.274,.096),
+                  (.332,.146),(.396,.185),(.467,.203),(.586,.205),
+                  (.645,.226),(.659,.268),(.66,.349),(.526,.349),
+                  (.521,.29),(.362,.289),(.293,.324),(.274,.573),
+                  (.314,.634),(.368,.665),(.375,.678)]
+            # Cut an opening between the two uprights on each leg casting.
+            profile=half+ [(.112,.678),(.146,.62),(.19,.593),(.19,.528),
+                            (.153,.153),(.112,.099),(.066,.08),(0,.08),
+                            (0,.012),(.132,.012)]
+            for s in (-1,1):
+                bracket(m,t,[(a*s,b) for a,b in profile],.13,clay)
+                u=t+Z*s*.59+Y*.349
+                box(m,u,(.138,.009,.209),clay*.74,STEEL)
+                screw(m,t+Z*s*.218+X*sign*.065+Y*.473,X*sign,.011)
+                screw(m,u+Y*.063,Y,.007)
+            box(m,t+Y*.658,(.135,.04,.712),clay*.85,CAST)
+        else:
+            for v in (-.187,.187):
+                box(m,t+Z*v+Y*.286,(.13,.788,.12),clay,CAST)
+            box(m,t+Y*.29,(.13,.114,1.24),clay,CAST)
+    if near:
+        for i,tone in enumerate(['ae988a','b49e90','b39b89','bca698']):
+            p=Z*((i-1.5)*.181)
+            rail(m,p+Y*.708,2.109,.069,.176,rgb(tone),PLANK)
+            for side in [-1,1]:
+                q=p+X*(side*.639)+Y*.741
+                m.tube([q,q+.0021*Y],.011,rgb('665047'),STEEL,10,True)
+                screw(m,q,Y,.0064)
+                m.plate(p+X*side*1.055+Y*.704,-Z*side*.081,Y*.027,rgb(tone)*.861,CAST)
+    else:
+        box(m,Y*.708,(2.109,.069,.72),rgb('b69e90'),PLANK)
+    return m.output()
+
+
+def hearth(near):
+    # B8 and A19. Worn cylinder, rolled lip, dark liner, vent holes and a
+    # pivot on the far edge. The handle projects slightly beyond the shell.
+    from craft import face
+    m=Model()
+    char=rgb('241f1d')
+    ox=rgb('735246')
+    pipe=rgb('302c2f')
+    n=60 if near else 16
+    m.tube([-.183*Y,Y*.023],.394,rgb('574943'),CAST,n,True)
+    for i in range(n):
+        a,b=2*pi*i/n,2*pi*(i+1)/n
+        f,g,normal=face(a),face(b),face((a+b)*.5)
+        def band(lo,hi,r,tone,mix,inside=False):
+            points=[lo*Y+g*r,lo*Y+f*r,hi*Y+f*r,hi*Y+g*r]
+            m.quad(points[::-1] if inside else points,-normal if inside else normal,tone,mix)
+        # The exterior uses its own heat-stained steel in country.wgsl.
+        band(-.147,.42,.405,ox*(.907+.137*sin(3*a)),.353)
+        band(.012,.42,.397,char,STEEL,True)
+        m.quad([f*.411+Y*.42,g*.411+Y*.42,g*.396+Y*.42,f*.396+Y*.42],Y,FRAME,TRIM)
+        if near:
+            band(.408,.419,.411,FRAME*.684,STEEL)
+            if not i%4:
+                p=normal*.405+Y*.176
+                m.tube([p-.006*normal,p+.002*normal,p+.004*normal],[.018,.015,.011],rgb('46342c'),STEEL,8,True)
+                m.tube([p+.004*normal,p+.005*normal],.011,rgb('181312'),STEEL,8,True)
+    if near:
+        for i in range(15):
+            t=face(i*2.39996)*(.134+.149*sin(i*3.61))
+            m.oval(t+Y*.03,X*.066+Y*(.031+.011*sin(i))+Z*.05,
+                   rgb(['2d2926','6d655f','3f3c39'][i%3]),CAST,sides=6,segments=3,grain=.36)
+    def rod(a,b,r):
+        m.tube([a,b],r,pipe,STEEL,7 if near else 4,True)
+    # Axis along X. The swing rack is open beyond the back rim, away
+    # from the table. It casts a fine shadow through its individual bars.
+    for side in (-1,1):
+        f=X*(side*.236)
+        rod(f-Z*.324+Y*.153,f-Z*.324+Y*.47,.019)
+        rod(f-Z*.324+Y*.47,f-Z*.774+Y*.355,.017)
+        if near:
+            p=f-Z*.324+Y*.457
+            rod(p-X*.044,p+X*.044,.024)
+            screw(m,p+X*(side*.041),X*side,.013)
+    for t in [0,1]:
+        p=-Z*(.324+.45*t)+Y*(.47-.115*t)
+        rod(p-.253*X,p+.253*X,.016)
+    for j in range(1,13 if near else 6):
+        f=X*((j/(13 if near else 6)-.5)*.472)
+        rod(f-Z*.324+Y*.47,f-Z*.774+Y*.355,.007 if near else .011)
+    p=X*.236-Z*.684+Y*.38
+    m.tube([p,p+X*.143,p+X*.143-Z*.088,p-Z*.088],.011,pipe,STEEL,7 if near else 4)
+    return m.output()
+
+
+def hoop(near):
+    m=Model()
+    edge=[-X*.123-Y*.14,-X*.123+Y*.116,-X*.114+Y*.149,
+          -X*.092+Y*.16,X*.092+Y*.16,X*.114+Y*.149,
+          X*.123+Y*.116,X*.123-Y*.14]
+    m.tube(edge if near else [edge[j] for j in (0,2,5,7)],.041,IVORY,STEEL,9 if near else 5)
+    return m.output()
+
+
+def slim(near,amber):
+    # A21. Short folded marker with a small contrasting number at its top.
+    m=Model()
+    lath=rgb('bac1c7')
+    m.beam(-Y*.227,Y*.993,.117,.065,lath,STEEL,guide=X,chamfer=.092)
+    for s in (-1,1):
+        side=Z*s
+        box(m,Y*.916+side*.033,(.115,.137,.007),IVORY,STEEL)
+        box(m,Y*.922+side*.037,(.106,.103,.005),rgb('303136'),STEEL)
+        if amber:box(m,Y*.837+side*.033,(.116,.043,.006),rgb('d47c24'),STEEL)
+        if near:
+            screw(m,Y*.779+side*.031,side,.0054)
+            screw(m,Y*.969+side*.034,side,.0037)
+    return m.output()
+
+
+def footpath(near):
+    """Small russet guide at the sandy side path north of B17.
+
+    Only two plates and pale strokes can be resolved in the wide view.
+    Leave out any text or interpretation of the lower circular mark.
+    """
+    m=Model()
+    steel=rgb('6d412d')
+    box(m,Y*.644,(.069,2,.054),steel,STEEL)
+    for h in (1.18,1.596):
+        p=Y*h
+        box(m,p,(.27,.268,.041),rgb('894329'),STEEL)
+        if near:
+            for side in (-1,1):
+                v=p+Y*side*.122+Z*.021
+                box(m,v,(.245,.006,.003),IVORY*.76,STEEL)
+                box(m,p+X*side*.121+Z*.021,(.006,.24,.003),IVORY*.76,STEEL)
+                screw(m,p+Y*side*.104+Z*.021,Z,.005)
+    if near:
+        p=Y*1.596+Z*.024
+        m.tube([p-X*.091-Y*.059,p+Y*.069,p+X*.09-Y*.059,p-X*.091-Y*.059],
+               .009,IVORY,STEEL,5)
+        m.tube([p-Y*.059,p+Y*.058],.007,IVORY,STEEL,4)
+        p=Y*1.18+Z*.024
+        m.tube([p+.064*(cos(i*pi/8)*X+sin(i*pi/8)*Y) for i in range(17)],
+               .009,IVORY*.88,STEEL,5)
+    return m.output()
+
+
+def loops(lib):
+    for name,make in [('Composite',composite),('Ash',hearth),('Hoop',hoop),('Footpath',footpath),
+                      ('Amber',lambda n:slim(n,True)),('Pale',lambda n:slim(n,False))]:
+        lib.add('pitch'+name,56,[make(True),make(False)])
+
+
 def build(lib):
     pieces=[('CottonTable',picnic),('Wire',guard),('GroupNotice',reservation),('Riser',riser),
             ('Pebbles',tray),('Hatch',lambda n:tray(n,True))]

@@ -8,6 +8,8 @@ import {tankAprons,belleAprons,ryanAprons} from './camp-bays.js';
 import {blackBays} from './black-bays.js';
 import {horseSand} from './black-yard.js';
 import {paint,sweep} from './pullouts.js';
+import {pavedLoops} from './cottonwood.js';
+let loopLots;
 
 function site(x,z,bearing,level,rise){
  const yaw=bearing*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
@@ -254,6 +256,10 @@ export function arrivals(cx,cz,map,field,fall){
   coveLot??=[apron([1201.8,-8882.4,1203.7,-8888.5,1206.8,-8887.1,1211.5,-8885.6,
    1211.1,-8881.5,1211.1,-8878.7,1208.3,-8870.4,1204.3,-8869.9,1203.6,-8877.5])];
   paint(coveLot,cx,cz,map,true,{field,fall});
+ }
+ if(Math.abs(cx-33497)<383&&Math.abs(cz-29550)<382){
+  loopLots??=pavedLoops.map(apron);
+  paint(loopLots,cx,cz,map,true);
  }
  if(Math.abs(cx-33314)<303&&Math.abs(cz-29760)<334){
   // The long nose-in row on the *west* of the group road. Only

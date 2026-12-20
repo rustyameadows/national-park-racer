@@ -1,6 +1,7 @@
 // Joshua Tree campground plots. All fittings share the metre grid used by
 // tires and camera. No scattering, site numbering or reorientation at load.
 import {plots} from './camp-map.js';
+import {loopHeight} from './cottonwood.js';
 import {approach,clearings,foundations,fixtures} from './camp-services.js';
 
 const rad=Math.PI/180;
@@ -27,8 +28,8 @@ for(const [camp,rows] of Object.entries(plots)){
  for(const row of rows){
   const [,u,v,,,,m,n,,r,s,g,h]=row;
   reserve(u,v,3.9);
-  reserve(m,n,1.38);
-  reserve(r,s,1.74);
+  if(m!=null)reserve(m,n,1.38);
+  if(r!=null)reserve(r,s,1.74);
   if(g!=null)reserve(g,h,1.26);
   const way=approach(camp,row);
   for(let i=1;i<way.length;i++)path(...way[i-1],...way[i],0,1,2.23);
@@ -80,13 +81,15 @@ export function pitchGrades(field,cx,cz,grids){
    const span=Math.hypot(x-a,z-b);
    const walk=ease((span-14)/12);
    const reach=Math.min(.95,span*.069);
-   const level=ground+(road+Math.max(-reach,Math.min(reach,(ground-road)*.57))-ground)*(1-walk);
-   const radius=id[0]==='G'?6.94:group.camp==='indian'&&(id==='2'||id==='3')?5.5:3.42;
+   const loop=group.camp==='cotton';
+   const level=loop?loopHeight[id]-field.datum:ground+(road+Math.max(-reach,Math.min(reach,(ground-road)*.57))-ground)*(1-walk);
+   const radius=loop?2.96:id[0]==='G'?6.94:group.camp==='indian'&&(id==='2'||id==='3')?5.5:3.42;
    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,radius,level,a,b,road-level);
    // On Black Rock's hillside the iron firebox can sit well below its
    // table. Its ash pan rests on a second, much smaller shelf.
-   if(group.camp==='black'&&Math.hypot(x-r,z-s)>3.91){
-    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,r,s,1.112,field.y(r,s),r,s,0,2.096);
+   if((group.camp==='black'||loop)&&r!=null&&Math.hypot(x-r,z-s)>3.91){
+    const pad=loop?level+Math.max(-.169,Math.min(.169,field.y(r,s)-ground)):field.y(r,s);
+    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,r,s,1.112,pad,r,s,0,2.096);
    }
   }
  }
@@ -107,11 +110,12 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
   const sand=x< -19920&&x> -20500&&z< -5925&&z> -6700;
   const pale=x>13715&&x<14466&&z>1110&&z<3420;
   const cotton=x>33240&&x<33740&&z>29300&&z<29830;
-  put(cotton?'pitchCottonTable':sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:pale?1.162:1);
+  const planks=cotton&&x>33363;
+  put(planks?'pitchComposite':cotton?'pitchCottonTable':sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:pale?1.162:1);
   // The top slab catches a charged jump. The bench edges sit lower.
   for(const i of [-1,0,1])for(const v of [-.575,0,.575]){
-   const u=i*(sand||cotton?(v?.639:.701):.79);
-   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(cotton?(v?.421:.75):sand?(v?.419:.76):(v?.474:.812)));
+   const u=i*(planks?.645:sand||cotton?(v?.639:.701):.79);
+   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(planks?(v?.414:.743):cotton?(v?.421:.75):sand?(v?.419:.76):(v?.474:.812)));
   }
   stain(x,z,2.29,.71,0);
   for(const u of [-.794,.794])for(const v of [-.732,0,.732]){
@@ -138,6 +142,18 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
  }
  function tag(x,z,angle,id,kind){
   const y=base(x,z),group=id[0]==='G';
+  if(kind==='pitchChalk'&&!group){
+   // The small metal tags use only the number. The atlas supplies
+   // the loop letter. Unconfirmed fittings stay out of the three management sites.
+   const theta=angle*rad;
+   put(id[0]==='A'?'pitchAmber':'pitchPale',x,y,z,1,1,1,theta,1);
+   peg(x,z,.061,y+.991,false);
+   stain(x,z,.543,.531,0);
+   if(near(x,z,81))for(const t of [theta,theta+Math.PI]){
+    print(x-Math.sin(t)*.042,y+.92,z+Math.cos(t)*.042,t,id.slice(1),.442);
+   }
+   return;
+  }
   put(group?'stationGroup'+id.slice(1):kind,x,y,z,1,1,1,angle*rad,1);
   peg(x,z,.102,y+(group?1.24:1.081),false);
   stain(x,z,.882,.644,0);
@@ -171,14 +187,23 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    const [id,x,z,turn,,,m,n,deg,r,s,g,h,face]=row;
    if(!near(x,z,364))continue;
    const bike=camp==='ryan'&&id==='32';
-   if(camp!=='cotton'||id[0]!=='G')tag(m,n,deg,id,bike?'pitchIvory':kind);
+   if(m!=null&&(camp!=='cotton'||id[0]!=='G'))tag(m,n,deg,id,bike?'pitchIvory':kind);
    const groupSite=id[0]==='G';
    if(camp!=='cotton'||!groupSite)table(x,z,turn);
    // The last two walk-ins have separate numbered entrances, but
    // the assignment of the final two tables remains provisional.
    const plate=camp==='ryan'||camp==='indian'&&id!=='100'&&id!=='101';
    if(plate&&!groupSite&&!bike)tableMark(x,z,turn,id);
-   if(camp==='indian'&&id==='1'){
+   if(camp==='cotton'&&!groupSite){
+    if(r!=null){
+     const y=base(r,s),theta=face*rad;
+     put('pitchAsh',r,y,s,1,1,1,theta,1);
+     peg(r,s,.407,y+.42);
+     peg(r+Math.sin(theta)*.605,s-Math.cos(theta)*.605,.238,y+.43);
+     stain(r,s,1.41,.853,0);
+     stain(r,s,1.67,.53,2);
+    }
+   }else if(camp==='indian'&&id==='1'){
     const y=base(1360,-8717);
     put('pitchTerrace',1360,y,-8717,1,1,1,0,1);
     for(let i=0;i<4;i++){
