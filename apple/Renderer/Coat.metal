@@ -11,7 +11,7 @@ struct CoatSource {
 };
 struct CoatDelta { float4 p, n; };
 struct CoatSample { float3 p, n; };
-struct CoatCounts { uint guides, moving, runCount, parts, vertices, indices, deltas, weights; };
+struct CoatCounts { uint guides, moving, runCount, parts, vertices, indices, deltas, weights, weightStart; };
 struct CoatPose { float4 a, b, c; };
 struct CoatFrame {
     float4x4 clip, inverseClip, sunView, closeView, model;
@@ -36,9 +36,11 @@ static CoatSample coatSkin(CoatSource src, const device CoatDelta* morph, const 
     CoatSample result = { float3(src.p), coatNormal(src.axis) };
     if (!moving) return result;
     if (!(src.offset >= 0 && src.offset <= float(limits.deltas) &&
-          src.span >= 0 && src.span <= float(limits.weights * 16u + 15u))) return result;
+          src.span >= 0 && src.span <= float((limits.weights + limits.weightStart) * 16u + 15u))) return result;
     uint offset = uint(src.offset), slots = uint(src.span);
-    uint start = slots >> 4u, count = slots & 15u;
+    uint slot = slots >> 4u, count = slots & 15u;
+    if (slot < limits.weightStart) return result;
+    uint start = slot - limits.weightStart;
     if (offset + count > limits.deltas || start + count > limits.weights) return result;
     for (uint j = 0; j < count; ++j) {
         float amount = weight[start + j];
@@ -52,7 +54,7 @@ static CoatSample coatSkin(CoatSource src, const device CoatDelta* morph, const 
 
 // This build uses one recorded facial pose. Grow and follow share an upload
 // and dispatch. Keep their independent 16-byte ranges and instance numbers.
-kernel void growMapleCoat(const device CoatSource* vb [[buffer(0)]],
+kernel void growDriverCoat(const device CoatSource* vb [[buffer(0)]],
                           const device uint* ib [[buffer(1)]],
                           const device uint* runs [[buffer(2)]],
                           const device uint2* naps [[buffer(3)]],
@@ -84,7 +86,7 @@ kernel void growMapleCoat(const device CoatSource* vb [[buffer(0)]],
     uint3 triangle = uint3(ib[start], ib[start+1], ib[start+2]);
     if (any(triangle >= limits.vertices)) { output[id] = 0; return; }
     CoatSource a = vb[triangle.x], b = vb[triangle.y], c = vb[triangle.z];
-    uint part = a.tag >> 16u;
+    uint part = (a.tag >> 16u) - runs[1];
     if (part >= limits.parts || (a.tag & 65535u) != 21u || a.tag != b.tag || a.tag != c.tag) {
         output[id] = 0;
         return;
@@ -101,10 +103,17 @@ kernel void growMapleCoat(const device CoatSource* vb [[buffer(0)]],
     float4 tint = coatTint(a.ink)*q.x + coatTint(b.ink)*q.y + coatTint(c.ink)*t;
     if (!moving) {
         float amount = .72f;
-        if (part == runs[1]) {
+        if (part == 0) {
             float front = saturate((-p.z - .209f) * 7.3f);
             float nearFace = saturate((.361f - abs(p.x)) * 11.f);
             amount = 1.f - .683f * front * nearFace;
+            uint species = runs[2];
+            if (species == 2u || species == 9u) {
+                amount += .441f * saturate((-p.y-.141f)*9.f) * front * nearFace;
+                amount *= 1.f+.15f*cos(61.f*p.z+23.f*p.x)*sin(108.f*p.y);
+            } else if (species == 1u || species == 6u || species == 7u || species == 10u) {
+                amount *= 1.f+.56f*saturate((abs(p.x)-.27f)*5.f);
+            }
         }
         float jitter = float(coatPermutation(seed ^ 0xaa264c11u) >> 8u) / 16777216.f;
         span = uint(floor(67.f * amount * (float(runs[4]) * .000001f) * (.53f + .73f*jitter)));
@@ -122,7 +131,7 @@ struct CoatStrand {
     float3 flags;
 };
 
-vertex CoatStrand mapleCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
+vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
                                   const device uint4* guides [[buffer(0)]],
                                   constant CoatFrame& frame [[buffer(1)]],
                                   const device CoatPose* poses [[buffer(2)]],
@@ -143,7 +152,11 @@ vertex CoatStrand mapleCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
     float size = lengthByte * 1.91f * unit;
     uint bits = (i ^ ((i << 11u) | (i >> 21u))) * 0x9e3779b9u;
     float3 f = float3(bits & 1023u, (bits >> 10u) & 1023u, float(bits >> 20u)*.25f) / 1024.f;
-    float3 tuft = root * 64.f;
+    uint species = uint(motion.w);
+    bool wool = species == 2u || species == 9u;
+    bool plume = species == 4u || species == 11u;
+    bool sleek = species == 3u || species == 5u;
+    float3 tuft = root * (wool ? 38.f : 64.f);
     float3 waves = float3(sin(tuft.x+tuft.y*.634f), cos(tuft.y+tuft.z), sin(tuft.z+tuft.x*.831f));
     float3 comb = float3(.21f*root.x, -.868f, .54f+.484f*root.z);
     if (coordinates.w < 2) {
@@ -151,14 +164,17 @@ vertex CoatStrand mapleCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
         float flare = clamp(root.x*5.f,-1.f,1.f);
         float sweep = smoothstep(-.24f,.02f,-root.z);
         comb = float3(flare*(.584f+.213f*sweep), mix(-.663f,.53f,brow), .719f);
+        if (plume) comb = float3(flare*.197f,-.24f+.219f*waves.x,1);
+        if (wool) comb = float3(flare*.453f,-.9f+.293f*brow,.432f);
     }
     float3 scatter = .161f*waves + float3(.392f,.277f,.476f)*(f-.5f);
-    float3 strand = comb + scatter + .047f*waves.yzx;
+    float3 strand = comb + scatter + (wool ? .307f : .047f)*waves.yzx;
     float wind = saturate(abs(motion.x)*1.62f/46.f);
     float breeze = .039f*sin(15.f*motion.y + dot(root,float3(9,4,3))) + .217f*wind;
-    float3 flow = coatUnit(rot*(strand-n*dot(strand,n)+n*(.339f+.19f*f.y)) + coatUnit(car[2])*breeze);
+    float release = (sleek || plume ? .204f : .339f) + .19f*f.y;
+    float3 flow = coatUnit(rot*(strand-n*dot(strand,n)+n*release) + coatUnit(car[2])*breeze);
     float edge = 1.f-abs(dot(nv,view));
-    float len = (.012f+.014f*f.x)*size*1.09f;
+    float len = (.012f+.014f*f.x)*size*(wool ? 1.36f : sleek ? .83f : 1.09f);
     float3 fuse = coatUnit(cross(nv,flow));
     float t = id == 2 ? 1.f : 0.f;
     float signX = id == 1 ? 1.f : -1.f;
@@ -169,7 +185,7 @@ vertex CoatStrand mapleCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
         t = knot == 4 ? 1.f : .477f*float(knot >> 1u);
         signX = (knot & 1u) ? 1.f : -1.f;
     }
-    float3 bend = nv*(.119f+.09f*f.y) + fuse*(.031f*(waves.x+.641f*waves.y+.533f*(f.z-.5f)));
+    float3 bend = nv*(.119f+.09f*f.y) + fuse*((wool ? .139f : .031f)*(waves.x+.641f*waves.y+.533f*(f.z-.5f)));
     float3 tangent = coatUnit(flow + 4.f*(1.f-2.f*t)*bend);
     float3 side = coatUnit(cross(tangent,view));
     float rootWidth = (close ? .00104f : .00116f)*size*(1.02f+.392f*(f.y-.5f));
@@ -189,8 +205,8 @@ static float coatShadow(depth2d<float> map, float4 clip, float biasZ) {
     return map.sample_compare(shadow,uv,clip.z-biasZ);
 }
 
-// Dry afternoon, Maple's species constants, in the original shader's linear HDR.
-fragment half4 mapleCoatFragment(CoatStrand i [[stage_in]], constant CoatFrame& frame [[buffer(1)]],
+// Dry afternoon in the original shader's linear HDR.
+fragment half4 driverCoatFragment(CoatStrand i [[stage_in]], constant CoatFrame& frame [[buffer(1)]],
                                  depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]]) {
     float3 n = coatUnit(i.n), l = frame.sun.xyz, v = coatUnit(frame.eye.xyz-i.p);
     float3 coat = pow(i.pigment.rgb,float3(2.18f));

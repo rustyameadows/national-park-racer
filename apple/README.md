@@ -1,6 +1,43 @@
 # PARKBOUND for Mac
 
-This first playable build starts Maple on the Skull Rock trail in Joshua Tree. Drive to the granite, charge a jump, land on the slab, orbit the kart, and open the local trail map. The dashed circle marks the current 95 m radius around the Skull Rock data origin. All resources for this drive travel inside the app.
+Choose **Race → Start race** to drive three laps in Joshua Tree. Choose **Course** for all 13 parks, **Driver** for all 12 racers, or **Mode** for Watch and Time trial. **Explore** opens the local 95 m Skull Rock drive. The app runs offline.
+
+## The controller path
+
+Connect one extended gamepad via Bluetooth or USB, then open **Controls → Test controller**. The tester reads the actual device, sticks, triggers and buttons. Press Menu to leave the test or Escape on the keyboard. Open Settings if the face buttons are reversed, the camera needs inverting or a resting stick drifts.
+
+| Action | Keyboard and mouse | Standard controller |
+| --- | --- | --- |
+| Move around menus | Arrows or WASD, click a choice | D-pad or left stick |
+| Select, go back | Enter, Escape | A, B |
+| Change a setup value | Left and right or click the arrows | Left and right |
+| Start a prepared race | Choose Start race | Choose Start race or press Menu |
+| Accelerate, brake | W, S | A, B |
+| Steer | A and D | Left stick or D-pad |
+| Hop, then drift in Race | Hold Space while steering | Hold RB while steering |
+| Charge and release a jump in Explore | Space | Either shoulder |
+| Use an item in Full race | E | LB |
+| Boost | Shift | Either trigger or Y |
+| Orbit, center, look back | Drag, R, hold X | Right stick, R3, hold X |
+| Cycle chase distance | Z | D-pad up |
+| Open and close map | M | View |
+| Pause and resume | Escape or P | Menu |
+| Take over in Watch | Enter | A |
+| Restart | F2 or Pause → Restart | Pause → Restart or Y while paused |
+| Inspect selected kart | Z in the driver picker | Y in the driver picker |
+| Change inspection angle | Left or right, drag, scroll to zoom | Left or right, right stick |
+| Leave session | B when paused or finished | Choose Return to desk |
+
+PlayStation and Nintendo layouts use device-specific prompts. Where the OS reports a generic pad, the standard layout and manual swap are available. Losing focus or unplugging the active pad pauses driving. Release the controls before resuming. Rumble is optional on supported hardware. This is a one-player build.
+
+From the desk, **C** opens the course atlas, **E** starts Explore, **P** shows the item guide and **F1** opens Controls. On the road **H** hides the HUD, **K** mutes audio and **T** toggles auto gas for races. In Explore, hold brake at rest to reverse. Use **F2** to reset to the Skull Rock trailhead.
+
+## Races and records
+
+- Full race includes the four-lane mystery pins, seven items, drafting, drift charge and boosts. See **Controls → Item guide**. Boosts only removes the pickups. Driving only keeps drafting and slides without the boost bank.
+- Pick Friendly, Rally or Expert and a 5th or 12th place start. Watch uses the same field as Race. Taking control keeps current progress. Time trial uses a solo field and boosts.
+- The HUD shows place, laps, map, timer, gear, speed, drafting, held item and remaining effect time. Results offer a replay, another setup or a return to the desk.
+- Preferences and the best lap per course are local to this Mac user. A lap record is saved after completing a player-started race or time trial. An observed race or Watch takeover cannot overwrite it.
 
 ## Build and run
 
@@ -16,40 +53,30 @@ open apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 
 The setup script uses the full Xcode app in /Applications by default. Set DEVELOPER_DIR for an alternate installation. It checks Swift and downloads the matching Metal Toolchain from Apple if necessary. The build uses the Python 3 supplied with Xcode to stage verified pages. Run `apple/Tools/build.sh --generate` with XcodeGen 2.46 or later after changing project.yml or adding source files.
 
-## Drive
-
-| Input | Action |
-| --- | --- |
-| W A S D or arrows | Accelerate, steer and brake. Hold brake at rest to reverse. |
-| Space | Tap to hop. Hold up to 0.82 s, then release for a charged jump. |
-| Shift | Boost |
-| Drag / scroll | Orbit / zoom. The camera returns behind Maple while moving. |
-| M | Pause to view your position and path. M or Escape returns. |
-| R | Return to the trailhead |
-| Escape or Return | Pause or resume |
-| H / F | Toggle hints / mute the mix |
-| Command-Q | Quit |
-
-One extended gamepad can also drive. Try the left stick to steer, right stick to orbit, south and east face buttons for gas and brake, either shoulder for jump, north face button or both triggers for boost, D-pad up for the map, and Menu for pause. Switch face buttons use a provisional product-category mapping. Physical controllers and audible output still need device checks. Losing focus or a controller pauses the drive. Let go of held controls before resuming.
-
-Try the replay by hand. Press R, hold W and keep the steering straight. Start holding Space about 1.3 seconds into the run and release it at 2.2 seconds. For a longer route, start over, turn fully left under throttle for 0.9 seconds and straighten onto Park Boulevard.
-
 ## Verify
+
+From the repository root, use the following commands.
 
 ```sh
 apple/Tools/test.sh
 apple/Tools/test.sh --metal
-apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound --smoke /tmp/ParkboundFrames --profile
+game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
+"$game" --menu-smoke /tmp/ParkboundMenus
+"$game" --race-smoke /tmp/ParkboundRaces --all-courses
+"$game" --race-smoke /tmp/ParkboundProfile --retina --profile
+"$game" --race-movie /tmp/ParkboundReplay
+"$game" --smoke /tmp/SkullRock --road
 ```
 
-The first command tests C++ driving, content integrity, byte-for-byte reference decoding, contact heights, rig layout, wheel movement and two deterministic terrain replays at 30, 60 and 120 Hz. The second also builds the release app and saves chase, orbit, portrait, trail, jump and landing PNGs in `apple/.build/Frames`. Parked views use eight live renderer frames. Moving captures read a single replay frame. Add `--road` to inspect the turn onto Park Boulevard. Add `--movie` to save a silent 60 fps H.264 replay of the orbit and both routes, without the HUD. The final command measures 220 sequential offscreen GPU frames at 1440 × 900. Add `--retina` for 2048 × 1280. The profile excludes display presentation, UI and audio. It cannot establish sustained frame rate.
+The base suite tests C++ Explore, byte-level content decoding, contact, all cast rigs, sampled controller input, all 13 course surfaces, deterministic racing, shortcuts, item collection, use, respawn and effect geometry. The Metal suite builds the app and checks Explore, native menu navigation, and all 13 races. Run the app with MTL_DEBUG_LAYER=1 for Metal API validation.
 
-## Content and implementation
+The menu check uses a mutable Game Controller snapshot and separate unsaved trip settings. It renders real SwiftUI screens, including results from a simulated three-lap session. It cannot test Bluetooth, device labels on physical hardware or vibration. The race movie is an offline 60 Hz replay with the actual HUD and scripted takeover. Profiling measures completed Metal work, excluding display, audio and UI. The default race profile samples 120 moving frames each on Joshua Tree, Yosemite and Olympic.
 
-- The asset reference is commit `36c2e74f`. Use `python3 web/gpu/assetio.py verify` with Python 3.11+ to verify the complete download against the repository lock. The native build needs only Maple in `cast.json`, stone, loom, nap and cedar in `textures.json`, the ridges block in `JOTR-region.json`, and `JOTR-skull.json` with their referenced `pages/` under `web/gpu/bundles/`. The build keeps original page bytes and catalogue-relative paths. To inspect a different extracted set, launch with PARKBOUND_GPU set to the absolute catalogue directory.
-- The test fixture starts at east 10323.76 m, south 1783.71 m, heading 2.157 radians, in clear afternoon light. Swift keeps park coordinates in double precision. Render coordinates subtract (10320, 46, 1800) before conversion to float. The Metal passes use reversed camera depth and a linear RGBA16F scene. The sky and two-height baked indirect lighting come from the site, with the outer skyline drawn from the 128 m regional elevations. Static sun shadows use a cached cutout map. Maple casts an independent contact-hardening shadow.
-- The surface shaders use the original mineral controls, mipmapped relief, part-local material coordinates and packed ambient visibility. Metal expands the original body and face guides, then draws the coat, transparent lenses, vehicle windows, tire impressions and airborne sand. The renderer reads the simulation snapshot. Replay resets clear its time-dependent state.
-- The final passes add short-range occlusion, scattered sunlight, bloom, and a shallow focus effect when zoomed in at low speed. The eight-position temporal filter reprojects the kart and park independently and rejects disoccluded samples. Tone mapping precedes the display attachment’s single sRGB conversion.
-- The C++20 core drives a 120 Hz accumulator with the live 100 ms input cap from explore/visit.gd. Terrain samples are in memory. The first collision model samples the centre and four wheels and slides along blocked axes. It does not implement the original full body sweep.
-- Maple uses the original meshes and a body-relative pose at 1.85 seconds, after the introductory glance and before the blink. The wheels spin, steer and respond to support. The driver has a fixed expression. To regenerate the pose, run `apple/Tools/setup.sh --with-godot` followed by `apple/Geometry/regenerate.sh`. This downloads and verifies Godot 4.5.1 under the ignored .build directory. An existing 4.5.1 executable can be selected via GODOT.
-- The resource loader keeps a bounded area resident. Regional streaming, the route to Jumbo Rocks, races, split screen, other drivers, animated facial expressions and other Apple targets remain outside this build. See the [Apple rebuild brief](../docs/apple-rebuild.md) for the remaining milestones.
+## Architecture and remaining work
+
+- The loader verifies catalogue pages and stages the original closed course traces, the two Joshua Tree branches, race scenery, cast, art and sounds. The app loads one course at a time. PARKBOUND_GPU can point at an alternate matching bundle for development.
+- RaceSession runs at 60 Hz in Swift with its own input queue, assisted lane model, AI and contact rules. The C++ Explore core runs at 120 Hz. Neither relies on display cadence. Matching final standings between different compiler builds is unverified.
+- The race renderer preserves packed instances, material tags and lighting. The player uses the full rig and groom. Rivals use reduced geometry. Metal draws the world, close shadows, contact shading, materials, item effects, temporal antialiasing and tone mapping. The Skull Rock renderer retains wheel impressions, airborne sand and the original lighting setup.
+- The default balanced mode limits width to 1600 in races and 2048 in Explore. High detail allows 2304 and 2880 respectively if the display supports them. Performance allows 1280 and 1440. SwiftUI uses the window’s backing resolution.
+- Driver expressions are recorded poses with live wheels and fur. Regenerate the poses with apple/Tools/setup.sh --with-godot and apple/Geometry/regenerate-cast.sh using Godot 4.5.1.
+- Remaining work includes closer handling parity, collision recovery, reverse in races, weather and night, acting, split screen, the three large regional Explore areas, walking, guided visits and Lost & Found. See [the completion plan](ROADMAP.md) and [the original Apple brief](../docs/apple-rebuild.md).

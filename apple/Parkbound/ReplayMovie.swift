@@ -60,7 +60,7 @@ final class ReplayMovie {
         writer.startSession(atSourceTime: .zero)
     }
 
-    func append(_ texture: MTLTexture) throws {
+    func append(_ texture: MTLTexture, composite: (@MainActor (CGContext) throws -> Void)? = nil) throws {
         guard texture.width == width, texture.height == height, texture.textureType == .type2D,
               texture.storageMode == .shared, texture.pixelFormat == .bgra8Unorm_srgb else {
             throw Failure("Replay capture expects a matching shared BGRA8 sRGB texture")
@@ -78,8 +78,21 @@ final class ReplayMovie {
             do {
                 defer { CVPixelBufferUnlockBaseAddress(pixel, []) }
                 guard let bytes = CVPixelBufferGetBaseAddress(pixel) else { throw Failure("No writable pixels") }
-                texture.getBytes(bytes, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel),
+                let stride = CVPixelBufferGetBytesPerRow(pixel)
+                texture.getBytes(bytes, bytesPerRow: stride,
                                  from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+                // Composite into the encoder's buffer while it is still locked.
+                // Metal BGRA and little-endian premultiplied ARGB share a layout.
+                if let composite {
+                    let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+                    guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                          let context = CGContext(data: bytes, width: width, height: height, bitsPerComponent: 8,
+                                                  bytesPerRow: stride, space: space, bitmapInfo: flags) else {
+                        throw Failure("Could not composite replay frame \(frames)")
+                    }
+                    try composite(context)
+                    context.flush()
+                }
             }
             CVBufferSetAttachment(pixel, kCVImageBufferColorPrimariesKey,
                                   kCVImageBufferColorPrimaries_ITU_R_709_2, .shouldPropagate)

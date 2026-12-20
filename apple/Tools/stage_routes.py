@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Copy the original closed race traces into the native app's routes directory."""
+import argparse
+import shutil
+from pathlib import Path
+
+
+def stage_routes(repo: Path, destination: Path) -> None:
+    sources = {"JOTR": repo / "trace.dat", "BRCA": repo / "bryce/trace.dat"}
+    for code in "YOSE OLYM ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
+        sources[code] = repo / "atlas" / code / "line.dat"
+    destination.mkdir(parents=True, exist_ok=True)
+    for code, source in sources.items():
+        if source.stat().st_size < 32 * 28 or source.stat().st_size % 28:
+            raise ValueError(f"Invalid race line: {source}")
+        shutil.copyfile(source, destination / f"{code}.dat")
+    for name in ("sand.dat", "jump.dat"):
+        source = repo / name
+        if source.stat().st_size < 32 * 32 or source.stat().st_size % 32:
+            raise ValueError(f"Invalid Joshua Tree alternate path: {source}")
+        shutil.copyfile(source, destination / name)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    stage_routes(args.repo, args.destination)

@@ -4,9 +4,12 @@ import simd
 /// Converts authored geometry to right-handed metres: +X east, +Y up, −Z forward.
 /// The render prototype stores the source material number in color.w.
 enum ParkGeometry {
-    private struct Actor: Decodable {
+    static let driverNames = ["Maple", "June", "Gus", "Pip", "Vega", "Dash",
+                              "Fern", "Riff", "Mica", "Kip", "Scout", "Rio"]
+
+    struct Actor: Decodable {
         let name: String
-        let start, parts, opaque, glass, head: Int
+        let start, parts, opaque, glass, head, guides, moving: Int
         let tires: [Int]
         let shapes: [[Int]]
         let files: Buffers
@@ -14,59 +17,104 @@ enum ParkGeometry {
 
     private struct Cast: Decodable { let drivers: [Actor] }
 
-    private struct PoseFrame: Decodable {
+    struct PoseFrame: Decodable {
         let version, driver: Int
         let poses: [[Float]]
         let weights: [Float]
     }
 
-    private struct Buffers: Decodable {
-        let vb, ib: ParkBlock
-        let morph: ParkBlock?
+    private struct PoseList: Decodable {
+        let version: Int
+        let drivers: [PoseFrame]
     }
 
-    /// Maple's authored rig at rest. Transform and morph indices both follow
-    /// driver ID, not the selected driver's position on a race grid.
-    static func maple(content: ParkContent, pose: URL) throws -> SceneMesh {
-        let decoder = JSONDecoder()
-        let frame = try decoder.decode(PoseFrame.self, from: Data(contentsOf: pose))
-        let cast = try decoder.decode(Cast.self, from: content.manifest("cast"))
-        guard frame.version == 1, frame.driver == 0,
-              let actor = cast.drivers.first, actor.name == "Maple",
-              actor.start == 0, actor.parts == frame.poses.count, actor.parts <= 4096,
-              actor.tires.count == 4, Set(actor.tires).count == 4,
-              let morph = actor.files.morph, morph.size.isMultiple(of: 32),
-              actor.files.vb.size.isMultiple(of: 32), actor.files.vb.size > 0,
-              actor.files.ib.size.isMultiple(of: 4),
-              actor.opaque > 0, actor.opaque.isMultiple(of: 3),
-              actor.opaque <= actor.files.ib.size / 4,
-              actor.glass.isMultiple(of: 3), actor.glass == actor.files.ib.size / 4 - actor.opaque
-        else { throw ParkContentError.invalid("Maple's rig and the recorded pose do not match") }
+    struct Buffers: Decodable {
+        let vb, ib: ParkBlock
+        let morph, roots, nap: ParkBlock?
+    }
 
-        let poses = try frame.poses.map { try Placement(rows: $0) }
-        var shapeRanges = [Int: Range<Int>]()
-        var next = 0
-        for entry in actor.shapes {
-            guard entry.count == 3, poses.indices.contains(entry[0]), entry[1] == next,
-                  (1...15).contains(entry[2]), next + entry[2] <= frame.weights.count
-            else { throw ParkContentError.invalid("Maple's morph catalogue is invalid") }
-            shapeRanges[entry[0]] = next..<(next + entry[2])
-            next += entry[2]
+    /// Vertex tags, hubs and morph addresses in cast.json use the complete
+    /// cast's numbering. Shape part indices and recorded poses are rig-local.
+    /// Share this conversion between the opaque mesh and the GPU groom.
+    struct DriverRig {
+        let actor: Actor
+        let frame: PoseFrame
+        let morph: ParkBlock
+        let weightStart: Int
+        let shapeRanges: [Int: Range<Int>]
+
+        init(id: Int, content: ParkContent, pose: URL) throws {
+            let decoder = JSONDecoder()
+            let cast = try decoder.decode(Cast.self, from: content.manifest("cast"))
+            guard driverNames.indices.contains(id), cast.drivers.indices.contains(id) else {
+                throw ParkContentError.invalid("Unknown driver ID")
+            }
+            let actor = cast.drivers[id]
+            let data = try Data(contentsOf: pose)
+            let frame: PoseFrame
+            if let list = try? decoder.decode(PoseList.self, from: data) {
+                guard list.version == 1, list.drivers.indices.contains(id) else {
+                    throw ParkContentError.invalid("Unknown driver pose list")
+                }
+                frame = list.drivers[id]
+            } else {
+                // The original single-driver export is still a valid fixture.
+                frame = try decoder.decode(PoseFrame.self, from: data)
+            }
+            guard actor.name == driverNames[id], frame.version == 1, frame.driver == id,
+                  (0...65_535).contains(actor.start), (1...4096).contains(actor.parts),
+                  (1...actor.parts).contains(actor.head), actor.parts == frame.poses.count,
+                  frame.poses.allSatisfy({ $0.count == 12 && $0.allSatisfy(\.isFinite) }),
+                  (1...4096).contains(frame.weights.count), frame.weights.allSatisfy(\.isFinite),
+                  actor.tires.count == 4, Set(actor.tires).count == 4,
+                  actor.tires.allSatisfy({ (actor.start..<(actor.start+actor.parts)).contains($0) }),
+                  let morph = actor.files.morph, morph.size > 0, morph.size.isMultiple(of: 32),
+                  actor.files.vb.size.isMultiple(of: 32), actor.files.vb.size > 0,
+                  actor.files.ib.size.isMultiple(of: 4),
+                  actor.opaque > 0, actor.opaque.isMultiple(of: 3),
+                  actor.opaque <= actor.files.ib.size / 4,
+                  actor.glass.isMultiple(of: 3), actor.glass == actor.files.ib.size / 4 - actor.opaque,
+                  let first = actor.shapes.first, first.count == 3, (0...65_535).contains(first[1])
+            else { throw ParkContentError.invalid("The cast rig and recorded pose do not match") }
+            var ranges: [Int: Range<Int>] = [:]
+            var next = 0
+            for entry in actor.shapes {
+                guard entry.count == 3, frame.poses.indices.contains(entry[0]), ranges[entry[0]] == nil,
+                      entry[1] == first[1] + next, (1...15).contains(entry[2]),
+                      next + entry[2] <= frame.weights.count
+                else { throw ParkContentError.invalid("Invalid cast morph catalogue") }
+                ranges[entry[0]] = next..<(next + entry[2])
+                next += entry[2]
+            }
+            guard next == frame.weights.count else { throw ParkContentError.invalid("Morph count mismatch") }
+            self.actor = actor
+            self.frame = frame
+            self.morph = morph
+            weightStart = first[1]
+            shapeRanges = ranges
         }
-        guard next == frame.weights.count else { throw ParkContentError.invalid("Morph count mismatch") }
+    }
 
+    static func maple(content: ParkContent, pose: URL) throws -> SceneMesh {
+        try driver(id: 0, content: content, pose: pose)
+    }
+
+    static func driver(id: Int, content: ParkContent, pose: URL, opponent: Bool = false) throws -> SceneMesh {
+        let rig = try DriverRig(id: id, content: content, pose: pose)
+        let actor = rig.actor, frame = rig.frame
+        let poses = try frame.poses.map { try Placement(rows: $0) }
         let scale: Float = 0.62 / 1.62
         var mesh = SceneMesh()
         var part = [Float](repeating: -1, count: poses.count)
-        for (wheel, id) in actor.tires.enumerated() {
-            guard poses.indices.contains(id) else { throw ParkContentError.invalid("Missing wheel hub") }
-            part[id] = Float(wheel)
-            mesh.hubs.append(poses[id].offset * scale)
+        for (wheel, global) in actor.tires.enumerated() {
+            let slot = global - actor.start
+            part[slot] = Float(wheel)
+            mesh.hubs.append(poses[slot].offset * scale)
         }
 
         let vb = try content.load(actor.files.vb)
         let ib = try content.load(actor.files.ib)
-        let morphs = try content.load(morph)
+        let morphs = try content.load(rig.morph)
         let count = vb.count / 32
         mesh.vertices.reserveCapacity(count)
         mesh.indices.reserveCapacity(actor.opaque)
@@ -74,18 +122,18 @@ enum ParkGeometry {
             try morphs.withUnsafeBytes { (deltas: UnsafeRawBufferPointer) in
                 for id in 0..<count {
                     let offset = id * 32
-                    let slot = vertices.uint16(offset + 30)
+                    let slot = vertices.uint16(offset + 30) - actor.start
                     let material = vertices.uint16(offset + 28)
-                    guard poses.indices.contains(slot), material >= 16 else {
+                    guard poses.indices.contains(slot), (16...32).contains(material) || material == 64 else {
                         throw ParkContentError.invalid("Invalid cast part or material")
                     }
                     var p = vertices.vector(offset)
                     var n = vertices.normal(offset + 12)
-                    if let range = shapeRanges[slot] {
+                    if let range = rig.shapeRanges[slot] {
                         let address = vertices.float(offset + 20)
                         guard let base = Int(exactly: address), base >= 0,
                               base <= deltas.count / 32 - range.count,
-                              vertices.float(offset + 24) == Float(range.lowerBound * 16 + range.count)
+                              vertices.float(offset + 24) == Float((range.lowerBound + rig.weightStart) * 16 + range.count)
                         else { throw ParkContentError.invalid("Invalid morph address") }
                         for (ordinal, key) in range.enumerated() where frame.weights[key] > 0.00001 {
                             let delta = (base + ordinal) * 32
@@ -96,7 +144,7 @@ enum ParkGeometry {
                     let transform = poses[slot]
                     let position = transform.point(p) * scale
                     guard simd_length_squared(position) < 25 else {
-                        throw ParkContentError.invalid("Invalid Maple vertex position")
+                        throw ParkContentError.invalid("Invalid driver vertex position")
                     }
                     let ink = vertices.ink(offset + 16)
                     // Preserve the unscaled, part-local rest coordinates so
@@ -108,6 +156,11 @@ enum ParkGeometry {
                     let za = UInt32(Float16(p.z).bitPattern) | (UInt32(Float16(occlusion).bitPattern) << 16)
                     var vertex = MeshVertex(position: position, normal: transform.normal(n),
                                             color: SIMD4(ink.xyz, Float(material)))
+                    if material == 64 {
+                        let u = Float16(vertices.float(offset + 20)), v = Float16(vertices.float(offset + 24))
+                        guard u.isFinite, v.isFinite else { throw ParkContentError.invalid("Invalid vane coordinates") }
+                        vertex.rootHeight = Float(bitPattern: UInt32(u.bitPattern) | UInt32(v.bitPattern) << 16)
+                    }
                     vertex.part = part[slot]
                     vertex.uv = SIMD2(Float(bitPattern: xy), Float(bitPattern: za))
                     mesh.vertices.append(vertex)
@@ -119,11 +172,63 @@ enum ParkGeometry {
         try ib.withUnsafeBytes { (indices: UnsafeRawBufferPointer) in
             for i in 0..<(actor.opaque + actor.glass) {
                 let index = indices.uint32(i * 4)
-                guard index < count else { throw ParkContentError.invalid("Maple index outside vertex buffer") }
+                guard index < count else { throw ParkContentError.invalid("Driver index outside vertex buffer") }
                 if i < actor.opaque { mesh.indices.append(UInt32(index)) }
                 else { mesh.glass.append(UInt32(index)) }
             }
         }
+        return opponent ? reduced(mesh, source: vb, actor: actor) : mesh
+    }
+
+    /// Cluster only the distant opponents. Keep moving parts and finishes
+    /// separate, using a finer grid for eyes, lips, wheels and glass. Use the
+    /// real vertex nearest each cell centre to retain its painted attributes.
+    private static func reduced(_ original: SceneMesh, source: Data, actor: Actor) -> SceneMesh {
+        var mesh = SceneMesh()
+        mesh.hubs = original.hubs
+        var remap: [UInt32] = []
+        var grid: [SIMD4<Int32>: Int] = [:]
+        var errors: [Float] = []
+        remap.reserveCapacity(original.vertices.count)
+        source.withUnsafeBytes { (vertices: UnsafeRawBufferPointer) in
+            for (i, vertex) in original.vertices.enumerated() {
+                let material = Int(vertex.color.w)
+                let part = vertices.uint16(i * 32 + 30) - actor.start
+                let detailed = [22, 25, 28, 29, 30].contains(material)
+                let cell: Float = detailed ? 0.0045 : part < actor.head ? 0.009 : vertex.part >= 0 ? 0.011 : 0.014
+                let p = vertex.position / cell
+                let center = p.rounded(.toNearestOrEven)
+                let key = SIMD4<Int32>(Int32(center.x), Int32(center.y), Int32(center.z), Int32(part * 256 + material))
+                let error = simd_length_squared(p - center)
+                if let index = grid[key] {
+                    if error < errors[index] {
+                        errors[index] = error
+                        mesh.vertices[index] = vertex
+                    }
+                    remap.append(UInt32(index))
+                } else {
+                    let index = mesh.vertices.count
+                    grid[key] = index
+                    remap.append(UInt32(index))
+                    errors.append(error)
+                    mesh.vertices.append(vertex)
+                }
+            }
+        }
+        func triangles(_ original: [UInt32]) -> [UInt32] {
+            var output: [UInt32] = []
+            output.reserveCapacity(original.count / 4)
+            for i in stride(from: 0, to: original.count, by: 3) {
+                let a = remap[Int(original[i])], b = remap[Int(original[i+1])], c = remap[Int(original[i+2])]
+                if a == b || b == c || c == a { continue }
+                output.append(a)
+                output.append(b)
+                output.append(c)
+            }
+            return output
+        }
+        mesh.indices = triangles(original.indices)
+        mesh.glass = triangles(original.glass)
         return mesh
     }
 

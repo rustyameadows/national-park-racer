@@ -1,0 +1,133 @@
+import Foundation
+import GameController
+import CoreHaptics
+
+enum PadKind: String, CaseIterable {
+    case xbox, ps4, ps5, nintendo = "switch", generic
+    init(_ name: String) {
+        let n = name.lowercased()
+        if n.contains("dualsense") || n.contains("playstation 5") { self = .ps5 }
+        else if n.contains("dualshock") || n.contains("playstation") { self = .ps4 }
+        else if n.contains("switch") || n.contains("nintendo") || n.contains("joy-con") { self = .nintendo }
+        else if n.contains("xbox") { self = .xbox }
+        else { self = .generic }
+    }
+    var isPS: Bool { self == .ps4 || self == .ps5 }
+    var start: String { isPS ? "Options" : self == .nintendo ? "+" : "Menu" }
+    var view: String { isPS ? "Create" : self == .nintendo ? "−" : "View" }
+    var leftShoulder: String { isPS ? "L1" : self == .nintendo ? "L" : "LB" }
+    var shoulder: String { isPS ? "R1" : self == .nintendo ? "R" : "RB" }
+    var triggers: String { isPS ? "L2 / R2" : self == .nintendo ? "ZL / ZR" : "LT / RT" }
+    var north: String { isPS ? "△" : self == .nintendo ? "X" : "Y" }
+    var west: String { isPS ? "□" : self == .nintendo ? "Y" : "X" }
+    func confirm(swapped: Bool) -> String {
+        isPS ? (swapped ? "○" : "×") : (swapped ? "B" : "A")
+    }
+    func cancel(swapped: Bool) -> String { confirm(swapped: !swapped) }
+}
+
+enum PadKey: String, CaseIterable, Hashable {
+    case up, down, left, right, accept, back, menu, map, west, north, lb, rb, lt, rt, l3, r3
+}
+struct PadReading: Equatable {
+    var keys = Set<PadKey>()
+    var left = SIMD2<Float>.zero, right = SIMD2<Float>.zero
+    var triggers = SIMD2<Float>.zero
+    var active: Bool { !keys.isEmpty || left != .zero || right != .zero }
+    static func axis(_ v: Float, zone: Float) -> Float {
+        guard v.isFinite, abs(v) > zone else { return 0 }
+        return (v < 0 ? -1 : 1) * min(1, (abs(v) - zone) / (1 - zone))
+    }
+    init() {}
+    init(_ pad: GCExtendedGamepad, swap: Bool, zone: Float) {
+        func stick(_ d: GCControllerDirectionPad) -> SIMD2<Float> {
+            SIMD2(Self.axis(d.xAxis.value,zone:zone),Self.axis(d.yAxis.value,zone:zone))
+        }
+        left = stick(pad.leftThumbstick)
+        right = stick(pad.rightThumbstick)
+        triggers = SIMD2(pad.leftTrigger.value,pad.rightTrigger.value)
+        let buttons: [(PadKey, GCControllerButtonInput?)] = [
+            (.up,pad.dpad.up), (.down,pad.dpad.down), (.left,pad.dpad.left), (.right,pad.dpad.right),
+            (.accept,swap ? pad.buttonB : pad.buttonA), (.back,swap ? pad.buttonA : pad.buttonB),
+            (.menu,pad.buttonMenu),(.map,pad.buttonOptions),(.west,pad.buttonX),(.north,pad.buttonY),
+            (.lb,pad.leftShoulder),(.rb,pad.rightShoulder),(.l3,pad.leftThumbstickButton),(.r3,pad.rightThumbstickButton)
+        ]
+        for (key, button) in buttons where button?.isPressed == true { keys.insert(key) }
+        if triggers.x > 0.24 { keys.insert(.lt) }
+        if triggers.y > 0.24 { keys.insert(.rt) }
+    }
+}
+
+/// Direction repeat belongs to menu navigation only. A held pedal or Menu
+/// press must never confirm the next screen, including after a disconnect.
+struct PadEdges {
+    private var previous = Set<PadKey>()
+    private var repeatAt = 0.0
+    private(set) var waiting = true
+    mutating func release() { waiting = true; previous.removeAll() }
+    mutating func sample(_ state: PadReading, at time: Double, menu: Bool) -> Set<PadKey> {
+        if waiting {
+            waiting = state.active
+            return []
+        }
+        var keys = state.keys
+        if menu {
+            if abs(state.left.x) > abs(state.left.y) {
+                if abs(state.left.x) > 0.53 { keys.insert(state.left.x > 0 ? .right : .left) }
+            } else if abs(state.left.y) > 0.53 { keys.insert(state.left.y > 0 ? .up : .down) }
+        }
+        var events = keys.subtracting(previous)
+        let arrows: Set<PadKey> = [.up,.down,.left,.right]
+        if !events.isDisjoint(with:arrows) { repeatAt = time + 0.36 }
+        else if menu && time >= repeatAt {
+            events.formUnion(keys.intersection(arrows))
+            repeatAt = time + 0.125
+        }
+        previous = keys
+        return events
+    }
+}
+
+@MainActor
+final class GamePad {
+    private(set) var controller: GCController?
+    private var engine: CHHapticEngine?
+    private(set) var kind: PadKind = .generic
+    var edges = PadEdges()
+    var name: String? { controller.map { $0.vendorName ?? $0.productCategory } }
+    var canVibrate: Bool { controller?.haptics != nil }
+
+    @discardableResult func discover() -> Bool {
+        let all = GCController.controllers().filter { $0.extendedGamepad != nil }
+        guard controller == nil || !all.contains(where: { $0 === controller }) else { return false }
+        let lost = controller != nil
+        guard lost || !all.isEmpty else { return false }
+        engine?.stop()
+        engine = nil
+        controller = all.first
+        if let controller {
+            kind = PadKind(controller.productCategory+" "+(controller.vendorName ?? ""))
+            controller.playerIndex = .index1
+        }
+        edges.release()
+        return lost
+    }
+    func read(swap: Bool, zone: Float) -> PadReading {
+        guard let pad = controller?.extendedGamepad else { return PadReading() }
+        return PadReading(pad,swap:(kind == .nintendo) != swap,zone:zone)
+    }
+    func pulse(_ intensity: Float, duration: Double = 0.11) {
+        guard let haptics = controller?.haptics else { return }
+        if engine == nil { engine = haptics.createEngine(withLocality:.default) }
+        guard let engine else { return }
+        do {
+            try engine.start()
+            let hit = CHHapticEvent(eventType:.hapticContinuous, parameters:[
+                CHHapticEventParameter(parameterID:.hapticIntensity,value:intensity),
+                CHHapticEventParameter(parameterID:.hapticSharpness,value:0.42)
+            ],relativeTime:0,duration:duration)
+            let pattern = try CHHapticPattern(events:[hit],parameters:[])
+            try engine.makePlayer(with:pattern).start(atTime:CHHapticTimeImmediate)
+        } catch { self.engine = nil }
+    }
+}

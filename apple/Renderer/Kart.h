@@ -34,6 +34,9 @@ static float3 kartRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
                            texture2d<float> stone, texture2d<float> loom, texture2d<float> nap,
                            float3 localBounce, float skyExposure) {
     int finish = int(i.kind) - (i.kind >= 64 ? 47 : 16);
+    int species = int(f.motion.w + .5f);
+    bool heavy = species == 2 || species == 9;
+    bool bird = species == 4 || species == 11;
     bool face = i.uv.x > 1.5f;
     bool axle = i.uv.y >= 0.f;
     float ao = saturate(i.uv.x - (face ? 2.f : 0.f));
@@ -79,10 +82,29 @@ static float3 kartRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         float comb = .77f*wave+.62f*clump;
         mat *= 1.f+detail*(.369f*clump+.537f*strand+.04f*comb)+.124f*(broad.g-.47f);
         mat += float3(.019,.017,.017)*(1.f-mat.g)*(.636f+.639f*splay);
-        h = detail*(.00106f*strand+.00147f*clump+.00042f*comb);
+        h = detail*(.00106f*strand+.00147f*clump+.00042f*comb)*(heavy ? 1.39f : 1.f);
         rough = .81f-.123f*strand;
         sheen = .362f+.471f*splay;
         gloss = .019f;
+    } else if (finish == 17) {
+        // The two sides of each original vane fan out from a polished quill.
+        float2 footprint = fwidth(i.feather);
+        float x = abs(i.feather.x), t = -i.feather.y;
+        float phase = t-.184f*x-.032f*x*x+.004f*(fibres.g-.5f);
+        float visible = 1.f-smoothstep(.011f,.031f,footprint.y+.216f*footprint.x);
+        float barb = (.64f*sin(phase*205.f)+.36f*sin(phase*361.f))*visible;
+        float quill = 1.f-smoothstep(.009f,.049f+min(.126f,footprint.x*.44f),x);
+        float hollow = smoothstep(.74f,1.f,x);
+        float rim = smoothstep(.22f,.86f,t)*(1.f-smoothstep(.71f,.94f,t));
+        float glossy = 1.f-.57f*hollow-.27f*quill;
+        float3 tint = species == 4 ? float3(.004,.019,.029) : float3(.064,.025,.012);
+        mat *= 1.f+.069f*barb+.099f*(fibres.g-.5f)+.15f*quill*rim+.133f*hollow;
+        mat += tint*edge*edge*glossy;
+        h = (.0011f*quill*rim+.000193f*barb+.000071f*(down.g-.5f))*detail;
+        coat = .122f*glossy;
+        rough = .526f+.063f*barb;
+        gloss = .021f;
+        sheen = .228f+.193f*hollow;
     } else if (finish == 7) {
         // Tire coordinates are relative to each axle before the unequal
         // front and rear hub scales, so the same tread fits all four tires.
@@ -160,10 +182,20 @@ static float3 kartRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         float pores = fibres.b-.493f, dimple = canvas.b-.5f;
         mat *= .983f+detail*(.174f*pores+.096f*dimple+.129f*(broad.r-.48f));
         mat += float3(.009,.003,.002)*saturate(.34f-raw.b);
-        coat = .194f;
-        rough = .38f+.072f*dimple;
-        gloss = .052f;
+        coat = species == 8 ? .03f : .194f;
+        rough = (species == 8 ? .58f : .38f)+.072f*dimple;
+        gloss = species == 8 ? .031f : .052f;
         h = detail*(.000527f*pores+.00029f*dimple);
+    } else if (finish == 15) {
+        float growth = dot(p,float3(.32,1,.3));
+        float grain = bird ? 442.f*(p.z+.36f*abs(p.x)) : 316.f*growth;
+        float horn = sin(grain+.53f*sin(149.f*p.y)+5.f*broad.r);
+        float polish = .612f*(broad.r-.5f)+.22f*(canvas.b-.5f)+.093f*horn;
+        mat *= 1.f+detail*.32f*polish;
+        rough = .424f+polish*.104f;
+        gloss = .046f;
+        h = detail*(.00032f*polish+.00021f*(fibres.b-.5f));
+        coat = .168f;
     } else if (finish == 14) {
         float enamel = smoothstep(.52f,.88f,raw.g);
         float tongue = smoothstep(.39f,.779f,raw.r)*(1.f-enamel);

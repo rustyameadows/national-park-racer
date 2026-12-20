@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the offline drive into a build product, leaving the complete source bundle intact."""
+"""Copy the offline game into a build product, leaving the complete source bundle intact."""
 import hashlib
 import json
 import re
@@ -31,7 +31,8 @@ def stage(source, destination):
             maple = catalogue["drivers"][0]
             if maple["name"] != "Maple":
                 raise ValueError("Expected Maple at driver 0")
-            catalogue = dict(catalogue, drivers=[maple])
+            if len(catalogue["drivers"]) != 12:
+                raise ValueError("Incomplete driver roster")
         if name == "JOTR-region":
             # The skyline only needs the coarse elevation grid.
             grid = {k:catalogue[k] for k in ("version","code","bounds","utm","coarse")}
@@ -55,5 +56,26 @@ def stage(source, destination):
             shutil.copy2(src, dst)
     print(f"Parkbound • {len(files)} verified pages, {sum(s for s,_ in files.values())/1048576:.1f} MiB")
 
+def stage_desk(root, dest):
+    art = root / "web" / "ui" / "art"
+    items = [root / "web" / "gpu" / "bundles" / "icons.png", root / "art" / "identity" / "parkbound.png"]
+    items.extend(root / name for name in ("Lato-Black.ttf", "Lato-HeavyItalic.ttf", "Lato-licence.txt"))
+    items.extend((root / "postcards").glob("*.jpg"))
+    items.extend(art / f"{key}_{i}.webp" for key in ("face","kart") for i in range(12))
+    items.extend((art / "pads").glob("*-front.webp"))
+    dest.mkdir(exist_ok=True)
+    for src in items:
+        dst = dest / src.name
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            shutil.copyfile(src, dst)
+
 if __name__ == "__main__":
-    stage(Path(sys.argv[1]),Path(sys.argv[2]))
+    source, dest = Path(sys.argv[1]), Path(sys.argv[2])
+    stage(source, dest)
+    stage_desk(source.parents[2], dest.parent / "Desk")
+    from stage_routes import stage_routes
+    stage_routes(source.parents[2], dest.parent / "routes")
+    from stage_races import stage_races
+    stage_races(source, dest)
+
+    shutil.copyfile(source / "icons.png", dest / "icons.png")

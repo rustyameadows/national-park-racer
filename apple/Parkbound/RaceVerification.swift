@@ -1,0 +1,230 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import MetalKit
+import UniformTypeIdentifiers
+
+/// Runs the same race, camera and Metal passes as Watch, without a window.
+/// GPU times cover completed command buffers, excluding PNG readback and I/O.
+@MainActor
+enum RaceVerification {
+    private struct Report: Encodable {
+        var code: String
+        var driver: String
+        var loadSeconds: Double
+        var station: Double
+        var speed: Double
+        var changedFraction: Double
+        var gpuMilliseconds: [Double]
+        var usedBadge: String?
+    }
+
+    static func run(output: URL) throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw ParkContentError.invalid("No Metal device") }
+        let flags = CommandLine.arguments
+        let courses = flags.contains("--all-courses") ? RaceLandscape.codes : ["JOTR", "YOSE", "OLYM"]
+        let profile = flags.contains("--profile")
+        let retina = flags.contains("--retina")
+        let width = retina ? 2048 : 1440, height = retina ? 1280 : 900
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Renderer.format,
+            width: width, height: height, mipmapped: false)
+        spec.usage = .renderTarget
+        spec.storageMode = .shared
+        guard let target = device.makeTexture(descriptor: spec) else {
+            throw ParkContentError.invalid("Could not allocate race capture texture")
+        }
+        print("Metal • \(device.name) • \(width) × \(height) • \(courses.count) Watch races")
+        var reports = [Report]()
+        for code in courses {
+            // A course owns a large set of meshes and textures. Drain all GPU
+            // work and release that course before loading the next one.
+            let report = try autoreleasepool {
+                try replay(code, device: device, target: target, output: output, profile: profile)
+            }
+            reports.append(report)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            try encoder.encode(reports).write(to: output.appendingPathComponent("race-smoke.json"), options: .atomic)
+        }
+        let captures = reports.count * 2 + reports.filter { $0.usedBadge != nil }.count * 3
+        print("PASS • \(reports.count) Watch races • \(captures) verified captures")
+    }
+
+    private static func replay(_ code: String, device: MTLDevice, target: MTLTexture,
+                               output: URL, profile: Bool) throws -> Report {
+        let driver = (RaceLandscape.codes.firstIndex(of: code) ?? 0) % 12
+        let name = ParkGeometry.driverNames[driver]
+        let begin = ProcessInfo.processInfo.systemUptime
+        let assets = try DriveAssets.load(driver: driver, course: code, rivals: true)
+        let race = try RaceSession(code: code, driver: driver, mode: .watch, backRow: true, itemSeed: 1, rules: .full)
+        guard race.karts.count == 12, race.karts[0].driver == driver,
+              assets.race?.code == code, assets.actor == driver, assets.opponents.count == 11,
+              Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys)
+        else { throw ParkContentError.invalid("Incomplete race grid at \(code)") }
+        let renderer = try Renderer(device: device, assets: assets)
+        let loadSeconds = ProcessInfo.processInfo.systemUptime - begin
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        var camera = Chase.racing(race.karts[0])
+        var times = [Double]()
+        func draw(measure: Bool) throws {
+            try autoreleasepool {
+                guard let command = try renderer.render(pose: race.karts[0].pose, camera: camera,
+                    ground: assets.ground, descriptor: pass, race: race)
+                else { throw ParkContentError.invalid("Skipped \(code) race frame") }
+                command.waitUntilCompleted()
+                if let error = command.error { throw error }
+                guard command.status == .completed else { throw ParkContentError.invalid("Unfinished race frame") }
+                if measure {
+                    let start = command.gpuStartTime, end = command.gpuEndTime
+                    guard start > 0, end > start, end.isFinite else {
+                        throw ParkContentError.invalid("Missing Metal timestamps at \(code)")
+                    }
+                    times.append((end - start) * 1000)
+                }
+            }
+        }
+
+        // Resolve a full jitter cycle before the first grid capture. Every
+        // motion sample advances exactly one simulation step, including the
+        // warm-up frames before the optional two-second timing interval.
+        for _ in 0..<8 { try draw(measure: false) }
+        let grid = try capture(target, output: output, name: code + "-grid")
+        let start = race.karts[0].station
+        for frame in 0..<411 {
+            race.step(1.0 / 60)
+            camera.update(1.0 / 60, pose: race.karts[0].pose)
+            if (profile && frame >= 283) || frame >= 403 {
+                try draw(measure: profile && frame >= 291)
+            }
+        }
+        let kart = race.karts[0]
+        guard kart.speed > 5, kart.station > start + 20, race.hud.elapsed > 3,
+              race.hud.watching, !profile || times.count == 120 else {
+            throw ParkContentError.invalid("Watch replay did not advance at \(code)")
+        }
+        let motion = try capture(target, output: output, name: code + "-motion")
+        let changed = zip(grid, motion).reduce(0) { $0 + (abs(Int($1.0) - Int($1.1)) > 14 ? 1 : 0) }
+        let fraction = Double(changed) / Double(grid.count)
+        guard fraction > 0.12 else { throw ParkContentError.invalid("Stale motion capture at \(code)") }
+        print(String(format: "%@ • %@ • load %.2f s • %.1f m • %.1f%% of samples changed",
+                     code, name, loadSeconds, kart.station - start, fraction * 100))
+        if profile {
+            let sorted = times.sorted()
+            let p = [50, 95, 99].map { sorted[(sorted.count * $0 + 99) / 100 - 1] }
+            print(String(format: "%@ • %d sequential offscreen frames • GPU p50 %.2f, p95 %.2f, p99 %.2f ms",
+                         code, times.count, p[0], p[1], p[2]))
+        }
+        var usedBadge: String?
+        if code == "JOTR" {
+            // Watch has to reach the row, win a lane, reveal the driver's award
+            // and activate that exact power. No pickups or effects are injected.
+            guard let row = race.pickups.first?.station else {
+                throw ParkContentError.invalid("Missing Hidden Valley supply row")
+            }
+            var pins = false, revealed = false
+            var prize: RaceItem?
+            for _ in 0..<1300 {
+                race.step(1.0 / 60)
+                let hero = race.karts[0]
+                camera.update(1.0 / 60, pose: hero.pose)
+                let distance = row - hero.station
+                if !pins && distance < 20 && distance > 0 {
+                    try draw(measure: false)
+                    if distance <= 12 && race.pickups.prefix(4).contains(where: { $0.ready }) {
+                        _ = try capture(target, output: output, name: code + "-pins")
+                        pins = true
+                    }
+                }
+                if !revealed, let caught = race.pickups.first(where: {
+                    $0.owner == driver && $0.age < 0.25 && $0.award != nil
+                }) {
+                    guard race.hud.pickups > 0, race.hud.item == caught.award else {
+                        throw ParkContentError.invalid("Award did not reach the player's item slot")
+                    }
+                    try draw(measure: false)
+                    if caught.age >= 0.13 {
+                        _ = try capture(target, output: output, name: code + "-catch")
+                        prize = caught.award
+                        revealed = true
+                    }
+                }
+                if revealed, let prize, let effect = race.effects.first(where: {
+                    $0.owner == driver && $0.kind == prize && !$0.trail
+                }) {
+                    try draw(measure: false)
+                    if effect.age >= 0.20 && effect.age < effect.duration {
+                        guard race.hud.uses > 0 && race.hud.item == nil else {
+                            throw ParkContentError.invalid("Race effect without a spent pickup")
+                        }
+                        _ = try capture(target, output: output, name: code + "-power")
+                        usedBadge = prize.name
+                        break
+                    }
+                }
+            }
+            guard pins, revealed, let usedBadge else {
+                throw ParkContentError.invalid("Hidden Valley pickup or use did not occur")
+            }
+            print("PASS • \(name) collected and activated \(usedBadge) in Hidden Valley")
+        }
+        return Report(code: code, driver: name, loadSeconds: loadSeconds, station: kart.station,
+                      speed: kart.speed, changedFraction: fraction, gpuMilliseconds: times, usedBadge: usedBadge)
+    }
+
+    /// A clear, a clipped surface, a flat gradient, or an unchanged previous
+    /// frame should fail even when the command buffer itself succeeded.
+    private static func capture(_ texture: MTLTexture, output: URL, name: String) throws -> [UInt8] {
+        let w = texture.width, h = texture.height
+        var bytes = Data(count: w * h * 4)
+        bytes.withUnsafeMutableBytes { raw in
+            texture.getBytes(raw.baseAddress!, bytesPerRow: w * 4,
+                             from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        }
+        var samples = [UInt8]()
+        samples.reserveCapacity((w / 5 + 1) * (h / 5 + 1))
+        var histogram = [Int](repeating: 0, count: 256)
+        var below = 0, edges = 0
+        bytes.withUnsafeBytes { (b: UnsafeRawBufferPointer) in
+            for y in stride(from: 0, to: h, by: 5) {
+                var previous: Int?
+                for x in stride(from: 0, to: w, by: 5) {
+                    let i = (y * w + x) * 4
+                    let luminance = (2 * Int(b[i]) + 7 * Int(b[i + 1]) + 3 * Int(b[i + 2])) / 12
+                    samples.append(UInt8(luminance))
+                    histogram[luminance] += 1
+                    if y >= h / 2, let previous {
+                        below += 1
+                        if abs(luminance - previous) >= 10 { edges += 1 }
+                    }
+                    previous = luminance
+                }
+            }
+        }
+        func percentile(_ p: Int) -> Int {
+            var count = 0
+            for bin in histogram.indices {
+                count += histogram[bin]
+                if count * 100 >= samples.count * p { return bin }
+            }
+            return 255
+        }
+        guard histogram.filter({ $0 > 1 }).count > 60, percentile(95) - percentile(5) > 42,
+              edges * 100 > below, histogram[0] + histogram[255] < samples.count / 2 else {
+            throw ParkContentError.invalid("Blank or clipped race image in \(name)")
+        }
+        let bitmap = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+        let path = output.appendingPathComponent(name + ".png")
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let source = CGDataProvider(data: bytes as CFData),
+              let image = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+                                  space: space, bitmapInfo: CGBitmapInfo(rawValue: bitmap), provider: source,
+                                  decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+              let sink = CGImageDestinationCreateWithURL(path as CFURL, UTType.png.identifier as CFString, 1, nil)
+        else { throw ParkContentError.invalid("Could not encode \(name)") }
+        CGImageDestinationAddImage(sink, image, nil)
+        guard CGImageDestinationFinalize(sink) else { throw ParkContentError.invalid("Could not write \(name)") }
+        return samples
+    }
+}

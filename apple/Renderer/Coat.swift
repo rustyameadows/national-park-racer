@@ -1,55 +1,44 @@
 import Foundation
 import Metal
 
-/// Maple's release groom. The current drive has one recorded expression, so
-/// both the stationary roots and the morph-following fibres are expanded once
-/// on the render queue. Their ribbons still follow the driver and wind live.
+/// Expand a driver's original static and expression-following guides on the
+/// render queue once per rig. Mica's scaled skin has no fibre layer.
 @MainActor
 final class Coat {
-    private struct Actor: Decodable {
-        struct Files: Decodable { let vb, ib, roots, nap, morph: ParkBlock }
-        let name: String
-        let guides, moving, parts, start, opaque: Int
-        let files: Files
-    }
-    private struct Cast: Decodable {
-        enum Keys: CodingKey { case drivers }
-        let maple: Actor
+    private let groom: Groom?
 
-        init(from decoder: Decoder) throws {
-            let cast = try decoder.container(keyedBy: Keys.self)
-            var drivers = try cast.nestedUnkeyedContainer(forKey: .drivers)
-            // Other drivers may omit the groom altogether.
-            maple = try drivers.decode(Actor.self)
+    init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
+         content: ParkContent, pose: URL, driver: Int = 0) throws {
+        let rig = try ParkGeometry.DriverRig(id: driver, content: content, pose: pose)
+        if driver == 8, rig.actor.guides == 0, rig.actor.moving == 0 {
+            groom = nil
+        } else {
+            groom = try Groom(device: device, library: library, queue: queue, content: content, rig: rig)
         }
     }
-    private struct Pose: Decodable {
-        let driver, version: Int
-        let poses: [[Float]]
-        let weights: [Float]
-    }
 
+    func draw(_ encoder: MTLRenderCommandEncoder, distance: Float, speed: Float, time: Float) {
+        groom?.draw(encoder, distance: distance, speed: speed, time: time)
+    }
+}
+
+@MainActor
+private final class Groom {
     private let pipeline: MTLRenderPipelineState
     private let depth: MTLDepthStencilState
     private let roots, transforms: MTLBuffer
-    private let guides, moving: Int
+    private let guides, moving, driver: Int
 
     init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
-         content: ParkContent, pose: URL) throws {
-        let decoder = JSONDecoder()
-        let frame = try decoder.decode(Pose.self, from: Data(contentsOf: pose))
-        let actor = try decoder.decode(Cast.self, from: content.manifest("cast")).maple
-        guard actor.name == "Maple", actor.start == 0,
-              frame.driver == 0, frame.version == 1, frame.poses.count == actor.parts,
-              (1...4096).contains(actor.parts), (1...4096).contains(frame.weights.count),
-              frame.poses.allSatisfy({ $0.count == 12 && $0.allSatisfy(\.isFinite) }),
-              frame.weights.allSatisfy(\.isFinite),
-              (1...1_000_000).contains(actor.guides), (1...1_000_000).contains(actor.moving),
-              actor.files.roots.size >= 36, actor.files.roots.size.isMultiple(of: 12),
-              actor.files.nap.size == actor.moving * 8,
-              actor.files.vb.size.isMultiple(of: 32), actor.files.morph.size.isMultiple(of: 32),
-              actor.opaque >= 3, actor.opaque <= actor.files.ib.size / 4
-        else { throw ParkContentError.invalid("Maple's fur data does not match the recorded rig") }
+         content: ParkContent, rig: ParkGeometry.DriverRig) throws {
+        let actor = rig.actor, frame = rig.frame
+        let name = actor.name
+        guard (1...1_000_000).contains(actor.guides), (1...1_000_000).contains(actor.moving),
+              let rootsBlock = actor.files.roots, let nap = actor.files.nap,
+              rootsBlock.size >= 36, rootsBlock.size.isMultiple(of: 12),
+              nap.size == actor.moving * 8
+        else { throw ParkContentError.invalid("Missing fur data for " + name) }
+        driver = frame.driver
         guides = actor.guides
         moving = actor.moving
 
@@ -62,38 +51,38 @@ final class Coat {
             result.label = label
             return result
         }
-        transforms = try upload(frame.poses.flatMap { $0 }.withUnsafeBytes { Data($0) }, "Maple pose rows")
-        let table = try content.load(actor.files.roots)
+        transforms = try upload(frame.poses.flatMap { $0 }.withUnsafeBytes { Data($0) }, name + " pose rows")
+        let table = try content.load(rootsBlock)
         let valid = table.withUnsafeBytes { (data: UnsafeRawBufferPointer) in
             let words = data.bindMemory(to: UInt32.self)
-            guard words[0] == actor.guides, words[1] == 0, words[2] == 0,
+            guard words[0] == actor.guides, words[1] == actor.start, words[2] == frame.driver,
                   words[3] > 0, UInt64(words[3]) * UInt64(actor.guides) <= UInt32.max,
-                  words[4] == 1_000_000, words[6] == 0 else { return false }
+                  (1...2_000_000).contains(words[4]), words[6] == 0 else { return false }
             for i in stride(from: 6, to: words.count, by: 3) {
                 guard words[i] < actor.guides, i == 6 || words[i] > words[i-3],
                       words[i+1] <= actor.opaque - 3, words[i+1].isMultiple(of: 3) else { return false }
             }
             return true
         }
-        guard valid else { throw ParkContentError.invalid("Invalid Maple fur assignment table") }
+        guard valid else { throw ParkContentError.invalid("Invalid fur assignment table") }
         let inputs = [
-            try upload(content.load(actor.files.vb), "Maple part-local vertices"),
-            try upload(content.load(actor.files.ib), "Maple opaque triangles"),
-            try upload(table, "Maple surface assignments"),
-            try upload(content.load(actor.files.nap), "Maple cheek and finger assignments"),
-            try upload(content.load(actor.files.morph), "Maple morph deltas"),
-            try upload(frame.weights.withUnsafeBytes { Data($0) }, "Maple expression")
+            try upload(content.load(actor.files.vb), name + " part-local vertices"),
+            try upload(content.load(actor.files.ib), name + " opaque triangles"),
+            try upload(table, name + " surface assignments"),
+            try upload(content.load(nap), name + " cheek and finger assignments"),
+            try upload(content.load(rig.morph), name + " morph deltas"),
+            try upload(frame.weights.withUnsafeBytes { Data($0) }, name + " expression")
         ]
         guard let output = device.makeBuffer(length: (guides + moving) * 16, options: .storageModePrivate),
-              let grow = library.makeFunction(name: "growMapleCoat"),
-              let vertex = library.makeFunction(name: "mapleCoatVertex"),
-              let fragment = library.makeFunction(name: "mapleCoatFragment")
+              let grow = library.makeFunction(name: "growDriverCoat"),
+              let vertex = library.makeFunction(name: "driverCoatVertex"),
+              let fragment = library.makeFunction(name: "driverCoatFragment")
         else { throw ParkContentError.invalid("Could not create the coat buffers or shaders") }
         roots = output
-        roots.label = "Maple • body, cheek and finger fibres"
+        roots.label = name + " • body, cheek and finger fibres"
 
         let spec = MTLRenderPipelineDescriptor()
-        spec.label = "Maple • groomed fur"
+        spec.label = name + " • groomed fur"
         spec.vertexFunction = vertex
         spec.fragmentFunction = fragment
         spec.colorAttachments[0].pixelFormat = .rgba16Float
@@ -111,13 +100,13 @@ final class Coat {
         guard let command = queue.makeCommandBuffer(), let pass = command.makeComputeCommandEncoder() else {
             throw ParkContentError.invalid("Could not encode coat growth")
         }
-        command.label = "Maple • grow the recorded groom"
+        command.label = name + " • grow the recorded groom"
         pass.label = "Place fibres on painted triangles"
         pass.setComputePipelineState(growth)
         for (index, buffer) in inputs.enumerated() { pass.setBuffer(buffer, offset: 0, index: index) }
         pass.setBuffer(roots, offset: 0, index: 6)
         let counts = [guides, moving, table.count / 12, actor.parts, actor.files.vb.size / 32,
-                      actor.opaque, actor.files.morph.size / 32, frame.weights.count].map(UInt32.init)
+                      actor.opaque, rig.morph.size / 32, frame.weights.count, rig.weightStart].map(UInt32.init)
         counts.withUnsafeBytes { pass.setBytes($0.baseAddress!, length: $0.count, index: 7) }
         pass.dispatchThreads(MTLSize(width: guides + moving, height: 1, depth: 1),
                              threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
@@ -126,7 +115,7 @@ final class Coat {
         command.commit()
     }
 
-    /// Call after drawing Maple while the rider's Frame is still at vertex
+    /// Call after drawing the driver while the rider's Frame is still at vertex
     /// index 1, and the two depth maps are bound at fragment texture 0 and 1.
     func draw(_ encoder: MTLRenderCommandEncoder, distance: Float, speed: Float, time: Float) {
         let d = distance * 1.62 // WebGPU's scene units, used for the LOD thresholds.
@@ -135,8 +124,8 @@ final class Coat {
         let d2 = max(0.1, d * d)
         let bodyCount = Int(ceil(Float(guides) * min(1, 11 / d2)))
         let detailCount = d > 12 ? 0 : Int(ceil(Float(moving) * min(1, 8 / d2)))
-        var motion = SIMD4<Float>(speed, time, close ? 1 : 0, 0)
-        encoder.pushDebugGroup("Maple • coat")
+        var motion = SIMD4<Float>(speed, time, close ? 1 : 0, Float(driver))
+        encoder.pushDebugGroup("Driver coat")
         encoder.setRenderPipelineState(pipeline)
         encoder.setDepthStencilState(depth)
         encoder.setCullMode(.none)

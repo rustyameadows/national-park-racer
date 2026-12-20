@@ -11,6 +11,7 @@ struct Out {
     float kind [[flat]];
     float2 uv;
     float road;
+    float2 feather;
 };
 static float3 turnWheel(float3 v, float phase, float yaw) {
     float s = sin(phase), c = cos(phase);
@@ -43,7 +44,7 @@ vertex Out parkVertex(uint id [[vertex_id]], const device Vertex *v [[buffer(0)]
         local = float3(float2(xy), float(za.x));
         uv = float2(float(za.y), a.part);
     }
-    return { f.viewProjection * float4(p,1), p, n, a.color.rgb, local, a.color.a, uv, -a.part-1 };
+    return { f.viewProjection * float4(p,1), p, n, a.color.rgb, local, a.color.a, uv, -a.part-1, float2(as_type<half2>(a.rootHeight)) };
 }
 vertex float4 shadowVertex(uint id [[vertex_id]], const device Vertex *v [[buffer(0)]],
                            constant Frame& f [[buffer(1)]], constant uint& close [[buffer(2)]]) {
@@ -168,9 +169,11 @@ static float3 desertSky(float3 d, float3 sun, texture2d<float> clouds, texture2d
     return sky+float3(6.8,3.57,1.36)*exp(-dist*37.)+float3(28.,19.,11.)*(1.-smoothstep(.013,.015,dist));
 }
 
+static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float>);
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {
     float4 h = f.inverseViewProjection*float4(i.clip,.01,1);
+    if (f.race.x > 0.) return half4(half3(raceSky(normalize(h.xyz/h.w-f.eye.xyz),f,clouds,stone)),1);
     return half4(half3(desertSky(normalize(h.xyz/h.w-f.eye.xyz),f.sun.xyz,clouds,stone)),1);
 }
 
@@ -184,7 +187,27 @@ static float3 aerial(float3 lit, float3 toEye, float3 sun) {
     return mix(lit*transmission,air,mist*(.63+.41*saturate(.36-ray.y*.59)));
 }
 
+#include "Race.h"
+
+// Ground contact remains visible in soft forest light. Each footprint is
+// expressed in the kart's own horizontal axes, including the wheel pairs.
+static float raceContact(float3 p, constant float4* cars) {
+    float dim = 0.f;
+    for (uint j=0;j<uint(cars[0].x);j++) {
+        float4 car = cars[2*j+1];
+        float3 off = p-car.xyz;
+        if (dot(off,off)>8.f) continue;
+        float4 basis = cars[2*j+2];
+        float2 q = float2(abs(dot(off.xz,basis.xy)),dot(off.xz,basis.zw));
+        float2 a = q*float2(1.19,.87);
+        float2 w = (q-float2(q.y>0 ? .70:.59,q.y>0 ? .75:-.78))*float2(5.1,4.1);
+        float tire = exp2(-1.6*dot(w,w)-car.w*10.f);
+        dim = max(dim, (.35*exp2(-1.47*dot(a,a))+.52*tire)*exp2(-car.w*3.7));
+    }
+    return 1.f-dim;
+}
 fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
+                             constant float4* contacts [[buffer(7)]],
                              depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
                              texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
                              texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
@@ -200,6 +223,11 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     float nearVis = kartVisibility(contact,f.closeView*float4(i.p+n*.0014,1),.000013+.000021*slope,
                                    f.temporal.y*2.39996f);
     float vis = min(farVis,nearVis);
+    if (f.race.x>0 && i.kind<16.) {
+        float3 c = raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field);
+        if (i.kind == 3.) c *= raceContact(i.p,contacts);
+        return half4(half3(max(c,0.f)),1.h);
+    }
     Probe probe = readProbe(i.p,f,field);
     if (i.kind >= 16.) {
         float3 lit = kartRadiance(i,n,v,f,vis,stone,loom,nap,probe.bounce,probe.sky);

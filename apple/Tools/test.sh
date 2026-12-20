@@ -15,7 +15,24 @@ swift=(xcrun --sdk macosx swiftc -swift-version 6 -O -warnings-as-errors -module
 "${swift[@]}" World/*.swift Tests/DriveTests.swift -import-objc-header Core/Explore.h .build/Explore.o -lc++ -lz -o .build/drive-tests
 .build/drive-tests "$bundle"
 Geometry/Tests/run.sh "$bundle"
+Geometry/Tests/cast.sh "$bundle"
+"${swift[@]}" Platform/GamePad.swift Tests/PadTests.swift -o .build/pad-tests
+.build/pad-tests
+/usr/bin/python3 -B Tools/stage_routes.py .. .build/routes
+"${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
+    -import-objc-header Core/Explore.h -o .build/race-tests
+.build/race-tests .build/routes
+"${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/RaceLandscape.swift \
+    Tests/RaceLandscapeTests.swift -lz -o .build/course-tests
+.build/course-tests "$bundle" .build/routes
+"${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/Mesh.swift Renderer/RaceLandscape.swift \
+    Parkbound/RaceSession.swift Renderer/RaceItems.swift Tests/RaceItemsTests.swift \
+    -import-objc-header Core/Explore.h -lz -o .build/item-tests
+.build/item-tests "$bundle" .build/routes
 if [[ ${1:-} == --metal ]]; then
   Tools/build.sh
-  .build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound --smoke "$PWD/.build/Frames"
+  executable=".build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound"
+  "$executable" --smoke "$PWD/.build/Frames"
+  "$executable" --menu-smoke "$PWD/.build/Menu"
+  "$executable" --race-smoke "$PWD/.build/Races" --all-courses
 fi

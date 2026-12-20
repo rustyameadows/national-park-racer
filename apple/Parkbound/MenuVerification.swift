@@ -1,0 +1,120 @@
+import AppKit
+import GameController
+import SwiftUI
+
+/// Exercise Game Controller's native mutable snapshot and the same dashboard
+/// actions used by the window. Never read or write the player's preferences.
+@MainActor enum MenuVerification {
+    static func run(output: URL) throws {
+        _ = NSApplication.shared
+        DeskArt.register()
+        try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
+        let state = Dashboard(trip:Trip())
+        state.saveTrip = { _ in }
+        var request: GameAction?
+        state.command = { request = $0 }
+        let controller = GCController.withExtendedGamepad()
+        guard let pad = controller.extendedGamepad else { throw ParkContentError.invalid("No extended profile") }
+        var edges = PadEdges()
+        var clock = 0.0
+        func sample() {
+            let v = PadReading(pad,swap:false,zone:0.14)
+            for key in edges.sample(v,at:clock,menu:true) { state.input(key) }
+            clock += 1/60
+        }
+        func button(_ b:GCControllerButtonInput) {
+            b.setValue(1)
+            sample()
+            sample()
+            b.setValue(0)
+            sample()
+        }
+        func move(_ x:Float,_ y:Float) {
+            pad.leftThumbstick.setValueForXAxis(x,yAxis:y)
+            sample()
+            pad.leftThumbstick.setValueForXAxis(0,yAxis:0)
+            sample()
+        }
+        func check(_ ok: Bool, _ test:String) throws {
+            if !ok { throw ParkContentError.invalid("Menu test failed · "+test) }
+        }
+        func capture(_ name:String, small:Bool = false) throws {
+            let w: CGFloat = small ? 720:1180, h: CGFloat = small ? 460:736
+            let view = Overlay(state:state).frame(width:w,height:h).environment(\.colorScheme,.dark)
+            let renderer = ImageRenderer(content:view)
+            renderer.scale = 1.5
+            guard let image = renderer.cgImage, image.width == Int(w * 1.5),
+                  let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
+                throw ParkContentError.invalid("Unable to render "+name)
+            }
+            try data.write(to:output.appendingPathComponent(name+".png"))
+        }
+        for i in 0..<12 {
+            for file in ["kart_\(i).webp","face_\(i).webp"] {
+                try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
+            }
+        }
+        for c in Course.all {
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.code+".jpg")) != nil,c.title)
+        }
+        sample()
+        try capture("Desk")
+        button(pad.buttonA)
+        try check(state.mode == .setup && state.focus == 0,"desk to setup")
+        try capture("Race setup")
+        move(0,-1)
+        button(pad.buttonA)
+        move(1,0)
+        move(1,0)
+        try check(state.mode == .courses && state.focus == 2,"course picker")
+        try capture("Courses")
+        button(pad.buttonA)
+        move(0,-1)
+        button(pad.buttonA)
+        move(0,-1)
+        move(1,0)
+        move(1,0)
+        try check(state.mode == .drivers && state.focus == 6,"driver grid")
+        try capture("Drivers")
+        button(pad.buttonA)
+        try check(state.name == "Fern" && state.course.code == "YOSE","chosen driver and course")
+        move(0,1)
+        move(0,1)
+        button(pad.buttonA)
+        try check(request == .launchRace,"launch with confirm")
+        state.screen(.paused)
+        state.stack.removeAll()
+        for _ in 0..<3 { move(0,-1) }
+        button(pad.buttonA)
+        button(pad.buttonA)
+        try check(state.mode == .settings && state.trip.autoGas,"pause to settings")
+        try capture("Settings",small:true)
+        button(pad.buttonB)
+        move(0,-1)
+        button(pad.buttonA)
+        try check(state.mode == .controls,"controller guide")
+        try capture("Controls")
+        button(pad.buttonA)
+        try check(state.mode == .tester,"tester")
+        try capture("Controller")
+        button(pad.buttonMenu)
+        move(1,0)
+        button(pad.buttonA)
+        try check(state.mode == .guide,"item guide")
+        try capture("Items")
+        button(pad.buttonB)
+        button(pad.buttonB)
+        button(pad.buttonB)
+        try check(request == .resume,"resume from controller")
+        let race = try RaceSession(code:state.course.code,driver:state.trip.driver,mode:.watch,itemSeed:7243,rules:.full)
+        for _ in 0..<7500 where !race.hud.finished { _ = race.step(0.1) }
+        try check(race.hud.finished && race.hud.laps.count == 3,"three completed laps")
+        state.screen(.finish)
+        state.race = race.hud
+        state.order = race.standings
+        try capture("Results")
+        button(pad.buttonA)
+        try check(request == .replay,"play again")
+        print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
+    }
+}

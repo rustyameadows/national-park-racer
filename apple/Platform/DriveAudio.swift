@@ -6,7 +6,7 @@ import Foundation
 @MainActor
 final class DriveAudio {
     private enum Clip: String, CaseIterable {
-        case engine, valves, charge1, charge2, charge3, boost, hop, land
+        case engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
     }
 
     private struct Voice {
@@ -84,6 +84,12 @@ final class DriveAudio {
         voice.player.volume = Float(level)
         voice.player.scheduleBuffer(voice.buffer, at: nil, options: .interrupts, completionHandler: nil)
         if !voice.player.isPlaying { voice.player.play() }
+    }
+
+    func event(_ name: String) {
+        guard !muted, let clip = Clip(rawValue:name), start() else { return }
+        engine.mainMixerNode.outputVolume = 1
+        cue(clip, name == "tick" ? 0.13 : 0.32)
     }
 
     func update(pose: PBPose, throttle: Double, dt: Double) {

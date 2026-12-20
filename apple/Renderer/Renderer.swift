@@ -13,6 +13,7 @@ private struct Frame {
     var lastWorld = matrix_identity_float4x4
     var lastKart = matrix_identity_float4x4
     var temporal = V4.zero
+    var race = V4.zero
 }
 
 private struct GPUScene {
@@ -111,13 +112,19 @@ final class Renderer {
     ]
     private var film: FilmTargets?
     private var sunAnchor: V3?
-    private let landscape, maple: GPUScene
+    private let landscape: GPUScene?
+    private let maple: GPUScene
+    private let actor: Int
+    private let road: RaceDraws?
+    private let courseSun: V3
+    private let courseData: V4
+    private let pack: [Int:(GPUScene,[V3])]
     private let hubs: [V3]
     private let frames = DispatchSemaphore(value: 3)
 
     init(device: MTLDevice, assets: DriveAssets) throws {
         guard MemoryLayout<MeshVertex>.stride == 64, MemoryLayout<MeshVertex>.offset(of: \.uv) == 56,
-              MemoryLayout<Frame>.stride == 624, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
+              MemoryLayout<Frame>.stride == 640, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
               let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary()
         else { throw ParkContentError.invalid("Metal library or buffer layout is invalid") }
         self.device = device
@@ -187,24 +194,37 @@ final class Renderer {
         depthState = try depth(.greater)
         skyState = try depth(.greaterEqual,write:false)
         shadows = try map(4096,"Granite and sun")
-        contact = try map(1024,"Kart contact")
+        contact = try map(assets.race == nil ? 1024 : 2048,"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
         loom = try pattern(assets.loom,"Driver weave")
         nap = try pattern(assets.nap,"Undercoat")
         cedar = try pattern(assets.cedar,"Weathered cedar")
         transport = try pattern(assets.transport,"Skull Rock indirect illumination",size:2048)
-        probeRect = assets.probeRect
-        probeHeight = assets.probeHeight
-        clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:false,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
+        probeRect = assets.race?.probeRect ?? assets.probeRect
+        probeHeight = assets.race?.probeHeight ?? assets.probeHeight
+        clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:assets.race != nil,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         slopeMap = try Self.gradients(device:device,queue:queue,library:library,stone:stone)
         tracks = try Tracks(device:device,library:library)
         dust = try Dust(device:device,library:library)
         horizon = try Horizon(device:device,library:library,content:assets.content)
-        coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL)
-        leaves = try MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true])
+        coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor)
+        if let race = assets.race {
+            leaves = try pattern(assets.leaves,"Race foliage")
+            road = try RaceDraws(device:device,library:library,landscape:race)
+            courseSun = race.sun
+            courseData = V4(Float(race.index+1),race.scale,0,0)
+            landscape = nil
+        } else {
+            leaves = try MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true])
+            road = nil
+            courseSun = .zero
+            courseData = .zero
+            landscape = try GPUScene(device,assets.terrain,name:"Skull Rock")
+        }
         signs = try MTKTextureLoader(device:device).newTexture(data:assets.signs,options:[.SRGB:true,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
-        landscape = try GPUScene(device,assets.terrain,name:"Skull Rock")
-        maple = try GPUScene(device,assets.maple,name:"Maple")
+        actor = assets.actor
+        pack = try assets.opponents.mapValues { (try GPUScene(device,$0,name:"Rival"),$0.hubs) }
+        maple = try GPUScene(device,assets.maple,name:ParkGeometry.driverNames[assets.actor])
         hubs = assets.maple.hubs
     }
 
@@ -249,38 +269,67 @@ final class Renderer {
         return Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
                      sunView:sunlight(anchor,sun:sun,radius:66), closeView:sunlight(p,sun:sun,radius:2.4),
                      model:matrix_identity_float4x4, eye:V4(eye,1),sun:V4(sun,0),
-                     kart:V4(p,1),motion:V4(Float(pose.spinDistance),Float(pose.steer),Float(pose.charge),0),
+                     kart:V4(p,1),motion:V4(Float(pose.spinDistance),Float(pose.steer),Float(pose.charge),Float(actor)),
                      leftRear:hub(0,pose.wheelRL),rightRear:hub(1,pose.wheelRR),
                      leftFront:hub(2,pose.wheelFL),rightFront:hub(3,pose.wheelFR),
                      probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(pose.speed)))
     }
 
+    private func raceFrame(_ session: RaceSession, _ camera: Chase, aspect: Float, anchor: V3) -> Frame {
+        let kart = session.karts[0]
+        let (eye,view) = camera.raceView(kart)
+        let fov: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(session.hud.boost)*0.025
+        let clip = perspective(aspect:aspect,fov:fov)*view
+        var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
+                      sunView:sunlight(anchor,sun:courseSun,radius:91),
+                      closeView:sunlight(kart.position,sun:courseSun,radius:22),
+                      model:matrix_identity_float4x4,eye:V4(eye,1),sun:V4(courseSun,0),
+                      kart:V4(kart.position,1),motion:.zero,
+                      leftRear:.zero,rightRear:.zero,leftFront:.zero,rightFront:.zero,
+                      probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(kart.speed)))
+        f.race = V4(courseData.x,courseData.y,Float(session.route.length),Float(session.hud.elapsed))
+        return f
+    }
+    private func driverFrame(_ f: Frame, kart: RaceKart, hubs: [V3]) -> Frame {
+        var v = f
+        v.model = kart.model
+        v.kart = V4(kart.position,1)
+        v.motion = V4(Float(kart.pose.spinDistance)*0.62/1.62,Float(kart.pose.steer),Float(kart.pose.charge),Float(kart.driver))
+        v.leftRear = V4(hubs[0],0); v.rightRear = V4(hubs[1],0)
+        v.leftFront = V4(hubs[2],0); v.rightFront = V4(hubs[3],0)
+        return v
+    }
+
     @discardableResult
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
-                drawable: CAMetalDrawable? = nil) throws -> MTLCommandBuffer? {
+                drawable: CAMetalDrawable? = nil, race: RaceSession? = nil) throws -> MTLCommandBuffer? {
         if drawable != nil && frames.wait(timeout:.now()) != .success { return nil }
         var committed = false
         defer { if drawable != nil && !committed { frames.signal() } }
         guard let color = descriptor.colorAttachments[0].texture,
               let command = queue.makeCommandBuffer() else { throw ParkContentError.invalid("Metal command buffer") }
-        command.label = "Skull Rock drive"
+        command.label = race?.route.code ?? "Skull Rock drive"
         if film?.scene.width != color.width || film?.scene.height != color.height {
             previous = nil
             film = try FilmTargets(device:device,width:color.width,height:color.height)
         }
         guard let film else { throw ParkContentError.invalid("Offscreen surfaces") }
         // All landscape casters are static. Reuse their high-resolution map across frames.
-        let refresh = sunAnchor.map { simd_distance($0,pose.position) > 14 } ?? true
-        let anchor = refresh ? pose.position : (sunAnchor ?? pose.position)
-        var f = uniforms(pose:pose,camera:camera,ground:ground,aspect:Float(color.width)/Float(color.height),anchor:anchor)
+        let pos = race?.karts.first?.position ?? pose.position
+        let model = race?.karts.first?.model ?? pose.model
+        let refresh = sunAnchor.map { simd_distance($0,pos) > 14 } ?? true
+        let anchor = refresh ? pos : (sunAnchor ?? pos)
+        let aspect = Float(color.width)/Float(color.height)
+        var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor) }
+            ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
         // Project the moving kart separately so the parked camera and the
         // moving background never share a velocity. A new view starts clean.
         var snapshot = f
-        snapshot.model = pose.model
+        snapshot.model = model
         if let prior = previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
            simd_length(prior.eye-f.eye) < 1.35, abs(prior.lens.z-f.lens.z)<0.45 {
             f.lastWorld = prior.viewProjection * f.inverseViewProjection
-            f.lastKart = prior.viewProjection * prior.model * pose.model.inverse * f.inverseViewProjection
+            f.lastKart = prior.viewProjection * prior.model * model.inverse * f.inverseViewProjection
             f.temporal.x = 1
         }
         let jitter = Self.offsets[sampleIndex] / 16
@@ -292,9 +341,23 @@ final class Renderer {
         shift.columns.3.y = -2*jitter.y/Float(color.height)
         f.viewProjection = shift * f.viewProjection
         f.inverseViewProjection = f.viewProjection.inverse
-        var rider = f
-        rider.model = pose.model
-        let mask = try tracks.encode(command:command,pose:pose,hubs:hubs)
+        var rider = race.map { driverFrame(f,kart:$0.karts[0],hubs:hubs) } ?? f
+        rider.model = model
+        let eye = V3(f.eye.x,f.eye.y,f.eye.z)
+        var rivals: [(GPUScene,Frame)] = []
+        if let race {
+            for kart in race.karts.dropFirst() where kart.visible && simd_distance_squared(kart.position,pos) < 145*145 {
+                guard let (mesh,wheels) = pack[kart.driver] else { continue }
+                rivals.append((mesh,driverFrame(f,kart:kart,hubs:wheels)))
+            }
+        }
+        // Only submit visible competitors to the color and glass passes.
+        // Cars behind the camera still cast shadows onto the track ahead.
+        let visible = rivals.filter { _, car in
+            let d = f.viewProjection * V4(car.kart.x,car.kart.y+1.15,car.kart.z,1)
+            return d.w > -1.7 && abs(d.x) < d.w+5.5 && abs(d.y) < d.w+6.2
+        }
+        let mask = try race == nil ? tracks.encode(command:command,pose:pose,hubs:hubs) : stone
         for (index, target) in [shadows,contact].enumerated() {
             if index == 0 && !refresh { continue }
             let pass = MTLRenderPassDescriptor()
@@ -314,8 +377,15 @@ final class Renderer {
             if index == 0 {
                 encoder.setRenderPipelineState(masked)
                 encoder.setFragmentTexture(leaves,index:0)
-                landscape.draw(encoder,&f,clip:f.sunView)
+                if let road {
+                    encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+                    encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+                    road.draw(encoder,clip:f.sunView,eye:eye,shadows:true)
+                } else { landscape?.draw(encoder,&f,clip:f.sunView) }
             } else {
+                for (mesh, var car) in rivals where simd_length(car.kart-f.kart)<31 {
+                    mesh.draw(encoder,&car,clip:f.closeView)
+                }
                 maple.draw(encoder,&rider,clip:f.closeView)
             }
             encoder.endEncoding()
@@ -331,30 +401,61 @@ final class Renderer {
         guard let pass = command.makeRenderCommandEncoder(descriptor:scene) else {
             throw ParkContentError.invalid("Metal scene encoder")
         }
-        pass.label = "Afternoon • Skull Rock"
+        pass.label = race?.route.code ?? "Afternoon • Skull Rock"
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
         for (i, texture) in [shadows,contact,stone,loom,leaves,signs,nap,transport,clouds,slopeMap,mask,cedar].enumerated() {
             pass.setFragmentTexture(texture,index:i)
         }
+        // Analytic underbody occlusion supplements the directional shadow
+        // in tree shade. One center and two in-plane axes per nearby kart.
+        var footprint = [V4](repeating:.zero,count:25)
+        if let race {
+            var n = 0
+            for kart in race.karts where kart.visible && kart.pose.lift < 1.65 && simd_distance_squared(kart.position,pos) < 45*45 {
+                let side = normalize(SIMD2(kart.model.columns.0.x,kart.model.columns.0.z))
+                footprint[1+2*n] = V4(kart.position,Float(kart.pose.lift))
+                footprint[2+2*n] = V4(side.x,side.y,-side.y,side.x)
+                n += 1
+            }
+            footprint[0].x = Float(n)
+        }
+        footprint.withUnsafeBytes { pass.setFragmentBytes($0.baseAddress!,length:$0.count,index:7) }
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
-        landscape.draw(pass,&f,clip:f.viewProjection)
-        horizon.draw(pass)
+        if let road {
+            pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+            pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+            road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
+        } else {
+            landscape?.draw(pass,&f,clip:f.viewProjection)
+            horizon.draw(pass)
+        }
         pass.setCullMode(.none)
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
+        for (mesh,var car) in visible {
+            pass.setFragmentBytes(&car,length:MemoryLayout<Frame>.stride,index:1)
+            mesh.draw(pass,&car,clip:f.viewProjection)
+        }
+        pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
         maple.draw(pass,&rider,clip:f.viewProjection)
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(sky)
         pass.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
-        let eye = V3(f.eye.x,f.eye.y,f.eye.z)
-        coat.draw(pass,distance:simd_distance(eye,pose.position),speed:Float(pose.speed),time:Float(pose.ticks)/120)
+        coat.draw(pass,distance:simd_distance(eye,pos)*(race == nil ? 1 : 0.62/1.62),speed:Float(pose.speed),time:Float(pose.ticks)/(race == nil ? 120 : 60))
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(glass)
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
-        landscape.draw(pass,&f,clip:f.viewProjection,glass:true)
+        landscape?.draw(pass,&f,clip:f.viewProjection,glass:true)
+        for (mesh,var car) in visible where mesh.glassCount > 0 {
+            pass.setFragmentBytes(&car,length:MemoryLayout<Frame>.stride,index:1)
+            mesh.draw(pass,&car,clip:f.viewProjection,glass:true)
+        }
+        pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
         maple.draw(pass,&rider,clip:f.viewProjection,glass:true)
-        dust.draw(pass,pose:pose,hubs:hubs,ground:ground)
+        if let race {
+            road?.drawItems(pass,race:race,eye:eye)
+        } else { dust.draw(pass,pose:pose,hubs:hubs,ground:ground) }
         pass.endEncoding()
 
         func fullscreen(_ pipeline: MTLRenderPipelineState, _ texture: MTLTexture,

@@ -1,0 +1,1327 @@
+import Foundation
+import simd
+
+enum RaceMode: Equatable, Sendable { case race, watch, timeTrial }
+enum RaceRules: Int, CaseIterable, Sendable { case full, boosts, driving }
+
+enum RaceItem: Int, CaseIterable, Sendable {
+    case canopy, firefly, gust, stone, weed, aurora, sun
+
+    var name: String {
+        ["Canopy", "Firefly Trail", "Gust", "Stone Skipper", "Tumbleweed", "Aurora Run", "Sunburst"][rawValue]
+    }
+    var sound: String {
+        ["canopy", "firefly", "gust", "stone", "weed", "aurora", "sun"][rawValue]
+    }
+}
+
+struct RacePickup {
+    let id: Int
+    let station, lane: Double
+    let position: SIMD3<Float>
+    let model: simd_float4x4
+    var ready = true
+    var age = 100.0
+    var owner = -1
+    var award: RaceItem?
+}
+
+struct RaceEffect {
+    let kind: RaceItem
+    let position: SIMD3<Float>
+    let model: simd_float4x4
+    let age, duration: Double
+    let owner: Int
+    let trail: Bool
+}
+
+struct RaceHUD {
+    var lap = 1, place = 1, total = 1, boosts = 1, countdown = 3
+    var elapsed = 0.0, drift = 0.0, boost = 0.0, progress = 0.0, speed = 0.0
+    var finished = false, watching = false
+    var laps = [Double]()
+    var bank = 1.0, drafting = false, driftLevel = 0, go = false
+    var bestLap: Double? { laps.min() }
+    var nextTurn = 0.0, gear = 1, kph = 0.0
+    var rules: RaceRules = .boosts
+    var item: RaceItem?, effect: RaceItem?
+    var effectLeft = 0.0, effectDuration = 0.0
+    var target: Int?
+    var pickups = 0, uses = 0, hits = 0, stunned = false
+}
+
+struct RaceKart {
+    let driver: Int
+    let position: SIMD3<Float>
+    let model: simd_float4x4
+    let pose: PBPose
+    let heading: Float
+    let station: Double
+    let lane: Double
+    let speed: Double
+    let visible: Bool
+    let path: Int
+}
+
+// All physics, AI decisions, contacts and checkpoint tests use the same clock.
+// Rendering can sample more or less frequently without resampling controls mid-tick.
+private let tick = 1.0 / 60.0
+private let countdownTicks = 171
+private let nose = 1.21
+private let laneLimit = 4.28
+private let boostDuration = 1.38
+private let grid = [4, 2, 3, 0, 1, 5, 6, 7, 8, 9, 10, 11]
+
+private func clamp(_ value: Double, _ low: Double, _ high: Double) -> Double {
+    min(high, max(low, value))
+}
+
+private func ease(_ low: Double, _ high: Double, _ value: Double) -> Double {
+    let t = clamp((value - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+}
+
+private func approach(_ value: Double, _ target: Double, _ rate: Double) -> Double {
+    value + clamp(target - value, -rate * tick, rate * tick)
+}
+
+// Top speed, acceleration, steering bite and drift charge in cast order.
+private let tune: [SIMD4<Double>] = [
+    .init(1, 1, 1, 1), .init(0.982, 1.16, 1.07, 0.992), .init(1.027, 0.89, 0.94, 1.018),
+    .init(0.984, 1.075, 1.09, 1.03), .init(1.007, 0.952, 1.014, 1.045), .init(1.033, 0.885, 0.958, 0.94),
+    .init(0.994, 1.045, 1.10, 1.01), .init(0.987, 1.015, 1, 1.14), .init(0.978, 1.13, 0.975, 1.105),
+    .init(0.999, 1.09, 0.976, 1.065), .init(1.005, 0.995, 1.055, 0.975), .init(1.021, 0.955, 0.98, 0.935)
+]
+
+private struct Controls {
+    var gas = 0.0, brake = 0.0, steer = 0.0
+    var slide = false, hop = false, burst = false
+    var targetLane: Double?
+    var following = false
+    var fork = false
+}
+
+private struct Transmission {
+    private static let up = [12.0, 23, 33, 41, 47.3]
+    private static let down = [10.0, 21, 30.85, 39.05]
+    private static let pull = [13.1, 10.35, 7.52, 4.87, 3.16]
+    private static let end = [11.62, 8.42, 5.96, 3.85, 1.96]
+    var gear = 0, shift = 0.0, upshift = false
+    var draft = 0.0, exit = 0.0
+
+    mutating func power(_ speed: Double, tune: SIMD4<Double>, airborne: Bool) -> Double {
+        shift = max(0, shift - tick)
+        if shift <= 0 && !airborne {
+            if gear < 4 && speed >= Self.up[gear] {
+                gear += 1
+                upshift = true
+                shift = 0.19
+            } else if gear > 0 && speed < Self.down[gear - 1] {
+                gear -= 1
+                upshift = false
+                shift = 0.19
+            }
+        }
+        let low = gear == 0 ? 0 : Self.up[gear - 1]
+        let revs = clamp((speed - low) / (Self.up[gear] - low), 0, 1)
+        let wind = Self.pull[gear] + (Self.end[gear] - Self.pull[gear]) * revs
+        let response = tune.y + (1 + (tune.x - 1) * 2.1 - tune.y) * ease(23, 45, speed)
+        return wind * response * (1 - (upshift ? 0.31 : 0.12) * sin(.pi * shift / 0.19))
+    }
+
+    mutating func slipstream(_ following: Bool, clear: Bool) -> Double {
+        if !clear {
+            exit = 0
+            draft = approach(draft, 0, 4)
+        } else if following {
+            exit = 0.74 * draft
+            draft = approach(draft, 1, 1.34)
+        } else if exit > 0 {
+            exit -= tick
+        } else {
+            draft = approach(draft, 0, 0.585)
+        }
+        return ease(0, 1, draft)
+    }
+}
+
+private struct Car {
+    let driver: Int, gridSlot: Int
+    var badge = BadgeState()
+    var station: Double, lane: Double, intention: Double
+    var speed = 0.0, lateral = 0.0, turnIn = 0.0, slip = 0.0, steer = 0.0
+    var spin = 0.0, hop = 0.0, lift = 0.0, cooldown = 0.0, landing = 0.0
+    var drift = 0.0, side = 0.0, work = 0.0, pending = 0.0, straightTime = 0.0
+    var stage = 0, kickLevel = 0, kick = 0.0, boost = 0.0, bank = 1.0
+    var loaded = 0.0, quality = 1.0, engine = 0.0, impact = 0.0
+    var gearbox = Transmission()
+    var nextMark = 0, lapStart = 0.0, finish = Double.infinity
+    var laps = [Double]()
+    var ai = Controls(), nextDecision = 0, commitUntil = 0, passLane = 0.0
+    var path = 0, rampLift = 0.0
+
+    init(driver: Int, slot: Int, back: Bool) {
+        self.driver = driver
+        gridSlot = slot
+        station = -4.2 - 3.4 * Double(slot / 2) - (back ? 1.25 : 0)
+        lane = slot.isMultiple(of: 2) ? -1.9 : 1.9
+        intention = lane
+    }
+
+    mutating func score(from previous: Double, route: RaceRoute, time: Double) {
+        let line = route.length * Double(nextMark) / 8
+        let old = previous + nose, now = station + nose
+        guard old < line, now >= line else { return }
+        defer { nextMark += 1 }
+        guard nextMark.isMultiple(of: 8) else { return }
+        let crossing = time - tick + tick * (line - old) / (now - old)
+        if nextMark > 0 {
+            laps.append(crossing - lapStart)
+            if laps.count == 3 { finish = crossing }
+        }
+        lapStart = crossing
+    }
+
+    mutating func propulsion(_ input: Controls, bend: Double, loose: Double, setup: SIMD4<Double>,
+                             powered: Bool, now: Double) {
+        boost = max(0, boost - tick)
+        kick = max(0, kick - tick)
+        cooldown = max(0, cooldown - tick)
+        landing = max(0, landing - 4 * tick)
+        if powered && input.burst && bank >= 1 {
+            bank -= 1
+            boost += boostDuration
+            badge.spent = now
+        }
+        if input.hop && cooldown == 0 && speed > 4 && hop == 0 && path != 2 {
+            lift = 3.34
+            cooldown = 0.67
+        }
+        if !input.slide || speed <= 7 || path == 2 {
+            side = 0
+        } else if side == 0 {
+            if input.targetLane != nil { side = bend < 0 ? -1 : 1 }
+            else if abs(input.steer) > 0.11 { side = input.steer < 0 ? -1 : 1 }
+        }
+        let sliding = side != 0
+        drift = approach(drift, sliding ? 1 : 0, sliding ? 4.95 : 3.83)
+        guard powered, badge.aurora <= now, badge.stagger <= now else {
+            stage = 0
+            work = 0
+            pending = 0
+            kick = 0
+            return
+        }
+        straightTime += tick
+        if straightTime > 0.34 { work = 0; stage = 0 }
+        if loose > 0.18 || impact > 0.22 || speed < 7 {
+            stage = 0
+            work = 0
+            pending = 0
+        } else if !sliding {
+            if stage > 0 && hop < 0.02 && input.brake == 0 {
+                kick = [0.36, 0.68, 1.06][stage - 1]
+                kickLevel = stage
+            }
+            bank = min(3, bank + pending)
+            pending = 0
+            work = 0
+            stage = 0
+        } else if side * bend > 0.19 && hop < 0.02 {
+            straightTime = 0
+            let turn = abs(bend), rate = setup.w * ease(7, 17, speed)
+            work += tick * rate * (0.67 + 0.53 * ease(0.19, 0.85, turn))
+            if stage < 3 && work >= [0.29, 0.69, 1.16][stage] { stage += 1 }
+            if turn > 0.32 && boost == 0 {
+                let credit = (1.09 + 0.20 * ease(0.87, 1, turn)) * rate * turn
+                pending += tick * credit * (0.48 + 0.52 * ease(0.32, 0.94, turn))
+            }
+        }
+        if input.brake > 0 { kick = 0 }
+        if boost == 0 && hop < 0.02 && rampLift == 0 && bank < 3 {
+            if input.gas >= 0.999 && loose < 0.14 && impact < 0.22 {
+                bank += tick * ease(5, 16, speed) / [5.5, 8.0, 12.0][Int(bank)]
+            }
+            if input.following && !sliding && speed > 5 && input.brake < 0.5 { bank += tick * 0.263 }
+            bank = min(3, bank)
+        }
+    }
+
+    mutating func drive(_ input: Controls, route: RaceRoute, time: Double, rules: RaceRules) {
+        let now = time - Double(countdownTicks) * tick
+        let guided = badge.aurora > now, stunned = badge.stagger > now, blown = badge.blown > now
+        let setup = tune[driver], bend = route.bend(station + 3, path: path)
+        var loose = ease(3.31, 4.95, abs(lane))
+        let corner = abs(bend)
+        let start = route.wrapped(station)
+        let sample = route.branch(station, path: path)
+        var width = laneLimit, line = route.limit(station + 1)
+        if let sample {
+            let gps = Double(sample[4])
+            width += ((path == 1 ? 2.5 : 2.29) - width) * ease(0, 24, start - route.branches[path - 1].start)
+            loose = ease(1.96, 2.7, abs(lane))
+            if path == 1 {
+                line = 29.4
+                loose = max(loose, 0.19 + 0.81 * ease(630, 644, gps) * (1 - ease(681, 690, gps)))
+            } else if gps < 977 {
+                line = 42
+            }
+        }
+        propulsion(input, bend: bend, loose: loose, setup: setup, powered: rules != .driving, now: now)
+        let tow = gearbox.slipstream(input.following, clear: speed > 8 && input.brake < 0.1 && loose < 0.26)
+        let straight = ease(22, 40.5, line)
+        let apex = ease(0.16, 0.82, corner)
+        let bite = 0.31 * (setup.z - 1) + 0.23 * (setup.y - 1)
+        let bias = (setup.x - 1) * straight * (1 - apex) + bite * apex
+        let top = 47.3 * setup.x
+        let limit = min(top, line * (1.02 + (47.3 / 40.5 - 1.02) * straight) * (1 + bias))
+        let push = ease(0.99, 1.47, speed / max(9, limit)) * corner
+        let scrub = ease(2.8, 7.2, abs(lateral)) * (1 - drift * 0.49)
+        let fit = (1 - 0.82 * ease(0.55, 3.25, abs(lane - bend * 1.97))) * (1 - scrub * 0.85) * (1 - loose)
+        quality = approach(quality, fit, fit < quality ? 4.4 : 2.35)
+        let clean = loose < 0.18 && impact < 0.22 && scrub < 0.78
+        let load = clean ? ease(0.90, 0.995, input.gas) * ease(10, 24, speed) : 0
+        loaded = approach(loaded, load, load > loaded ? 0.54 : 4.8)
+        let flowing = loaded * (0.42 + 0.58 * quality)
+        let allowance = (0.75 + 4.85 * quality + 1.28 * drift * quality + 3.45 * flowing) * (1 - straight)
+        let out = 2.75 * flowing * (1 - straight) * ease(0.12, 0.75, corner)
+        let carry = max(out, min(allowance, max(0, speed - limit) * (0.90 + 0.069 * flowing)))
+        let attack = tow * ease(0.81, 0.995, input.gas)
+        let kickSpeed = kick > 0 ? [4.3, 6.7, 9.25][kickLevel - 1] : 0
+        var burst = max(kickSpeed, badge.wake > now ? 4.45 : 0)
+        if badge.firefly > now { burst = max(burst, 8.8) }
+        if badge.gust > now { burst = max(burst, 8.4) }
+        if boost > 0 { burst = 10.35 + min(burst * 0.19, 1.65) }
+        if guided { burst = 26 }
+        if stunned { burst = 0 }
+        let shelter = attack * (3.95 - 0.94 * apex) * (1 - 0.80 * ease(0, 10.35, burst))
+        let pace = min(top - limit, carry + drift * (0.32 + 1.86 * corner)) + shelter
+        let gravity = Double(route.facing(station, path: path).columns.2.y) * 13.4
+        let cap = min(burst, line * (guided ? 0.72 : 0.236) + 1.2)
+        let target = (limit + pace + cap) * (1 - loose * (guided ? 0.08 : boost > 0 ? 0.14 : 0.32)) + gravity * 0.36
+        engine = approach(engine, input.gas, input.gas > engine ? 5.9 * setup.y : 11)
+        var pull = gearbox.power(speed, tune: setup, airborne: hop > 0) + out * 0.83
+        pull += attack * 2.13 * ease(15, 32, speed)
+        let roll = -3.92 - 0.265 * max(0, speed)
+        let drag = roll * (1 - ease(0.1, 0.89, input.gas)) * ease(0, 16, speed)
+        var force = input.gas > 0 ? drag + (pull - drag) * engine : roll
+        if burst > 0 {
+            let surge = pull + 7.9 + 10.7 * ease(22, 40, speed)
+            let response = boost > 0 ? sqrt(setup.y) : kick > 0 ? 0.44 + 0.122 * Double(kickLevel) : 0.9
+            force = max(force, guided ? 50 : surge * response)
+        } else if input.gas > 0 && input.gas < 1 {
+            let cruise = target * (1 - (0.42 + 0.13 * straight) * (1 - input.gas))
+            force = min(force, max(roll, (cruise - speed) * 3))
+        }
+        if stunned { force = min(force, -1.8) }
+        if blown { force = min(force, 2.8) }
+        if input.brake > 0 { force = roll + (-40 - roll) * input.brake }
+        force = min(force, max(-35, (target - speed) * (burst > 0 ? 5.35 : 2.45 + 0.70 * apex)))
+        if rampLift > 0 {
+            force = 0
+        } else if hop > 0 {
+            force = gravity
+        } else {
+            force *= clamp(1.055 - 0.145 * corner - 0.32 * loose - 0.11 * push, 0.48, 1)
+            force += gravity - (scrub * 2.95 + (1 - quality) * corner * 4.8) * ease(13, 36, speed)
+        }
+        if speed < 0.02 && input.gas == 0 && burst == 0 { speed = 0 }
+        else { speed = clamp(speed + force * tick, 0, 73) }
+        impact = max(0, impact - tick)
+        let rolloff = ease(0, 7.5, speed)
+        var desired: Double
+        if let aim = input.targetLane {
+            intention = approach(intention, aim, 7.2)
+            desired = clamp((intention - lane) * 3.6, -6.38, 6.38)
+            desired -= bend * (0.32 + drift * 0.8 + loose + push * 1.6)
+        } else {
+            let lock = 8.9 - 1.9 * ease(14, 41, speed)
+            desired = input.steer * (0.74 + 0.26 * abs(input.steer)) * lock * (1 - 0.23 * drift)
+            desired += drift * side * (1.79 + 2.8 * input.brake)
+            desired -= bend * (2.78 - 1.25 * drift + push * 2.5)
+            // Leave the wheel centered for mild lane assistance. Driver input
+            // fades it out so the player can commit to either side of a turn.
+            let assist = 1 - ease(0.02, 0.42, abs(input.steer))
+            desired += assist * clamp((bend * 2.5 - lane) * 1.15, -4.3, 4.3) * (1 - drift)
+        }
+        if stunned { desired *= 0.14 }
+        if blown { desired *= 0.35 }
+        turnIn += (desired * setup.z * rolloff - turnIn) * tick * (14 + 4 * input.brake - 3.3 * drift) * setup.z
+        let grip = (1 - 0.43 * loose - 0.19 * drift) * (hop > 0 ? 0.1 : blown ? 0.21 : stunned ? 0.38 : 1)
+        let transfer = rampLift > 0 ? clamp(-lateral * 3.5 + input.steer * 5, -6, 6)
+                                    : clamp((turnIn - lateral) * 9.7, -25, 25) * grip
+        lateral = clamp(lateral + tick * transfer, -10, 10)
+        lane += lateral * tick
+        if abs(lane) > width {
+            let edge = lane > 0 ? 1.0 : -1.0
+            lane = edge * width
+            if lateral * edge > 0 { lateral *= -0.24; speed *= 0.994 }
+        }
+        let yaw = clamp(atan2(lateral, max(speed, 9)), -0.49, 0.49)
+        let breakaway = bend * (0.055 + 0.35 * drift + 0.065 * loose + 0.13 * push) + drift * side * 0.13
+        slip += ((yaw + breakaway) * rolloff - slip) * tick * (10 - drift * 3.1)
+        slip = clamp(slip, -0.59, 0.59)
+        let wheel = clamp(bend * 0.59 + turnIn * 0.065 - (slip - yaw) * 2.7, -1, 1)
+        steer += (wheel * rolloff - steer) * 0.246
+        spin += speed * tick
+        let ratio: Double
+        if let sample {
+            ratio = max(0.22, Double(sample[5]) * clamp(1 - lane * Double(sample[6]), 0.68, 1.3))
+        } else {
+            ratio = route.ratio(station, lane: lane)
+        }
+        let delta = tick * sqrt(max(0, speed * speed - 0.78 * lateral * lateral)) / ratio
+        station += delta
+        if !guided && path == 0 && lane < -0.65 && (input.targetLane == nil || input.fork) {
+            for (index, fork) in route.branches.enumerated() where start <= fork.start && start + delta > fork.start {
+                let gust = time.truncatingRemainder(dividingBy: 4) < 3.1
+                let ready = rules == .driving ? speed >= clamp(route.limit(fork.start) * 1.04, 23, 37.5)
+                                              : boost > 0 && speed > 17
+                if index == 0 || (gust && ready) { path = index + 1 }
+            }
+        }
+        if path != 0 {
+            if let next = route.branch(station, path: path) {
+                // jump.dat already includes the airborne arc in its surveyed Y.
+                // Report wheel clearance separately without adding it twice.
+                let flying = path == 2 && next[4] >= 926 && next[4] < 969
+                if rampLift > 0 && !flying {
+                    landing = 1
+                    if rules != .driving { bank = min(3, bank + 0.65) }
+                }
+                rampLift = flying ? Double(next[7]) : 0
+            } else {
+                path = 0
+                rampLift = 0
+            }
+        }
+        if lift != 0 || hop > 0 {
+            hop += tick * (lift - 12.9 * tick)
+            lift -= tick * 25.8
+            if hop <= 0 {
+                landing = clamp(-lift / 6, 0.2, 1)
+                hop = 0
+                lift = 0
+            }
+        }
+    }
+}
+
+/// Slot zero is the camera car in all modes. Taking over changes only the
+/// control source, preserving its speed, lane, momentum, laps and traffic.
+final class RaceSession {
+    let route: RaceRoute
+    let driver: Int
+    let difficulty: Int
+    let backRow: Bool
+    let rules: RaceRules
+    private(set) var mode: RaceMode
+    private(set) var hud = RaceHUD()
+    private(set) var karts = [RaceKart]()
+    private(set) var pickups = [RacePickup]()
+    private(set) var effects = [RaceEffect]()
+    private var itemQueued = false
+    private let itemSeed: UInt64?
+    private var rolls = [RollingItem]()
+    private var trails = [Wake]()
+    private var shotNumber = 0
+
+    // Independent trigger edges can spend a charge while the other trigger
+    // remains held. The boolean queue collapses simultaneous presses.
+    func requestBoost() {
+        if mode != .watch && rules != .driving && !hud.finished { boostQueued = true }
+    }
+
+    func useItem() {
+        guard rules == .full, mode != .watch, !hud.finished, hud.item != nil else { return }
+        itemQueued = true
+    }
+    var standings: [Int] {
+        field.sorted { a, b in
+            if a.finish != b.finish { return a.finish < b.finish }
+            if !a.finish.isFinite && a.station != b.station { return a.station > b.station }
+            return a.gridSlot < b.gridSlot
+        }.map(\.driver)
+    }
+    private var field = [Car]()
+    private var decisions = [Controls]()
+    private var previous = [Double]()
+    private var ticks = 0, residual = 0.0
+    private var wasDown = false, wasBoosting = false, hopQueued = false, boostQueued = false
+
+    init(code: String, driver: Int = 0, mode: RaceMode = .race, difficulty: Int = 1,
+         backRow: Bool = false, routes: URL? = nil, itemSeed: UInt64? = nil, rules: RaceRules = .boosts) throws {
+        self.route = try RaceRoute(code: code, routes: routes)
+        self.driver = min(11, max(0, driver))
+        self.mode = mode
+        self.difficulty = min(2, max(0, difficulty))
+        self.backRow = backRow
+        self.rules = rules
+        self.itemSeed = itemSeed
+        reset()
+    }
+
+    func reset() {
+        ticks = 0
+        residual = 0
+        var slots = mode == .timeTrial ? [0] : grid
+        if backRow && mode != .timeTrial { slots.swapAt(0, 11) }
+        field = slots.enumerated().map { i, position in
+            Car(driver: (driver + i) % 12, slot: position, back: i == 0 && position == 11)
+        }
+        decisions = Array(repeating: Controls(), count: field.count)
+        previous = Array(repeating: 0, count: field.count)
+        resetItems()
+        release()
+        publish()
+    }
+
+    func release() {
+        itemQueued = false
+        wasDown = false
+        wasBoosting = false
+        hopQueued = false
+        boostQueued = false
+        if mode != .watch {
+            field[0].side = 0
+            field[0].stage = 0
+            field[0].work = 0
+            field[0].pending = 0
+        }
+    }
+
+    func takeOver() {
+        guard mode == .watch && !hud.finished else { return }
+        mode = .race
+        release()
+        publish()
+    }
+
+    @discardableResult
+    func step(_ seconds: Double, _ input: PBInput = PBInput()) -> RaceHUD {
+        guard !hud.finished, seconds.isFinite, seconds >= 0 else { return hud }
+        if input.jumpPressed != 0 || (input.jump != 0 && !wasDown) { hopQueued = true }
+        if input.boost != 0 && !wasBoosting { boostQueued = true }
+        wasDown = input.jump != 0
+        wasBoosting = input.boost != 0
+        residual += min(seconds, 0.1)
+        var stepped = false
+        while residual + 1e-12 >= tick {
+            residual = max(0, residual - tick)
+            ticks += 1
+            stepped = true
+            if ticks <= countdownTicks {
+                if ticks < countdownTicks - 12 { boostQueued = false }
+                hopQueued = false
+                continue
+            }
+            advance(input)
+            hopQueued = false
+            boostQueued = false
+            if field[0].finish.isFinite { break }
+        }
+        if stepped { publish() }
+        return hud
+    }
+
+    private var elapsed: Double { Double(max(0, ticks - countdownTicks)) * tick }
+
+    /// Short signed distance from car a to car b across the seam, including lapped traffic.
+    private func gap(_ a: Car, _ b: Car) -> Double {
+        let d = b.station - a.station
+        return d - (d / route.length).rounded() * route.length
+    }
+
+    /// All cars plan from the same pre-tick snapshot. Different reaction times,
+    /// apex lines and passing choices depend on the driver and track alone.
+    private func plan(_ slot: Int, leader: Int?, ahead: Double) -> Controls {
+        let car = field[slot], who = car.driver, d = car.station, v = car.speed
+        let level = slot == 0 ? 1 : difficulty
+        let bend = route.bend(d + 1.5, path: car.path)
+        let near = route.bend(d + clamp(v * 0.32, 4, 13), path: car.path)
+        let far = route.bend(d + clamp(v * 0.88, 11, 31), path: car.path)
+        let phase = Double(who), rhythm = sin(d * 0.019 + phase * 4.57)
+        let caution = level == 2 ? 0.014 * Double(who % 3) : (level == 0 ? 0.62 : 0.16) + 0.041 * Double(who % 4)
+        let entry = ease(0.28, 0.79, max(abs(near), abs(far)))
+        let wave = 0.5 + 0.5 * rhythm
+        var gas = 1 - entry * 0.49 * caution
+        if slot == 0 {
+            gas = 1
+        } else if level == 0 {
+            gas *= 0.69 + 0.027 * Double(who % 4) + 0.06 * wave
+            if v > 32.8 + 0.86 * Double(who % 4) && entry > 0.1 { gas *= 0.66 }
+        } else if level == 1 {
+            let pace = [3, 5].contains(slot) ? 0.89 : [2, 8, 11].contains(slot) ? 0.74 : 0.803
+            gas *= pace + 0.014 * Double(who % 3) + 0.071 * wave
+        } else {
+            gas *= 0.957 + 0.012 * Double(who % 4) + 0.02 * wave
+        }
+        gas = clamp(gas, 0.45, 1)
+        if d < 0 { gas = max(gas, 0.81 + 0.063 * Double(level)) }
+        var aim = near * (1.08 + 0.77 * Double(level)) - far * 0.61
+        aim += (0.48 + caution) * sin(d * 0.031 + phase * 2.73)
+        if level == 2 { aim = near * 2.88 + bend * 0.48 + 0.26 * sin(d * 0.031 + phase * 2.73) }
+        if d < 9 { aim = car.gridSlot.isMultiple(of: 2) ? -1.9 : 1.9 }
+        let trigger = (level == 2 ? 0.35 : 0.396) + 0.45 * caution - (car.ai.slide ? 0.066 : 0)
+        let slide = v > 7 && abs(bend) > trigger && near * bend > 0 && abs(car.lane) < 3.65
+        var brake = 0.0
+        if let leader {
+            let front = field[leader]
+            let closing = v - front.speed
+            let building = car.gearbox.draft < 0.72 && closing < 2.1 && v > 18 && ahead > 4.65
+            if building && ahead < 13 { aim += (front.lane - aim) * 0.81 }
+            else if ahead < clamp(4.85 + closing * 0.88, 4, 16) && ticks >= car.commitUntil {
+                let left = front.lane - 2.38, right = front.lane + 2.38
+                func cost(_ candidate: Double) -> Double {
+                    var price = abs(aim - candidate) + 0.22 * abs(car.lane - candidate)
+                    if abs(candidate) > 3.3 { price += 15 }
+                    for j in field.indices where j != slot && j != leader && !field[j].finish.isFinite && field[j].path == car.path {
+                        let traffic = field[j]
+                        let distance = gap(car, traffic) + (traffic.speed - v) * 0.35
+                        if abs(distance) < 6 {
+                            price += max(0, 2.1 - abs(traffic.lane - candidate)) * 4
+                        }
+                    }
+                    return price
+                }
+                field[slot].passLane = clamp(cost(left) < cost(right) ? left : right, -3.25, 3.25)
+                field[slot].commitUntil = ticks + 29
+            }
+            if v > 6 && ahead < 3.6 + max(0, closing) * 0.28 {
+                if closing > 4 { brake = 0.54 }
+                if closing > 0.1 { gas = 0 }
+            }
+        }
+        if ticks < field[slot].commitUntil { aim = field[slot].passLane }
+        if rules == .full && car.path == 0 && ticks >= field[slot].commitUntil {
+            if car.badge.item == nil { aim = supplyLane(car, aim: aim) }
+            if let threat = danger(slot), level > 0 && car.badge.canopy <= elapsed {
+                let sign = car.lane < threat.lane ? -1.0 : 1.0
+                let avoid = threat.lane + sign * 2.24
+                aim = abs(avoid) <= 3.45 ? avoid : threat.lane - sign * 2.24
+            }
+        }
+        let reaction = 0.5 + 0.5 * sin(phase * 4.73 + d * 0.047)
+        let delay = (0.06 + 0.043 * Double(who % 5) + 0.038 * reaction) * (1.45 - 0.4 * Double(level))
+        if slot != 0 && elapsed < delay { gas = 0 }
+        let delayTicks = Int(9 - 2.7 * Double(level) + Double(who % 3) + 2.6 * reaction)
+        field[slot].nextDecision = ticks + delayTicks
+        let opening = slot == 0 ? 0.0 : 0.4 + Double(who % 5) * 0.48 + Double(2 - level) * 0.6
+        var burst = elapsed > opening && car.bank >= 1 && car.boost == 0 && gas > 0.65
+            && abs(far) < 0.51 && abs(bend) < 0.39 && ahead > 4.8
+        var fork = false
+        if car.path != 0 {
+            aim = near * 0.54
+            burst = false
+        } else if !route.branches.isEmpty {
+            let position = route.wrapped(d), approach = clamp(v * 1.74, 46, 85)
+            let explorer = slot != 0 && (who + car.laps.count).isMultiple(of: 4)
+            let sand = route.branches[0].start - position
+            let jump = route.branches[1].start - position
+            if explorer && jump > 0 && jump < 122 { burst = false }
+            if sand >= 0 && sand < approach {
+                fork = explorer
+                aim = fork ? -2.18 : 1.94
+            } else if jump >= 0 && jump < approach {
+                let eta = jump / max(v, 15)
+                let gust = (Double(ticks) * tick + eta).truncatingRemainder(dividingBy: 4) < 3.1
+                fork = explorer && gust && (rules == .driving || car.bank >= 1 || car.boost > eta)
+                aim = fork ? -2.18 : 1.94
+                if fork && jump < min(16, v * 0.71 + 2) && car.boost == 0 { burst = true }
+            }
+        }
+        return Controls(gas: gas, brake: brake, slide: slide, burst: burst,
+                        targetLane: clamp(aim, -3.3, 3.3), fork: fork)
+    }
+
+    private func advance(_ input: PBInput) {
+        if rules == .full { tickBadges(input) }
+        for i in field.indices where !field[i].finish.isFinite {
+            let car = field[i]
+            var leader: Int?
+            var ahead = Double.infinity
+            for j in field.indices where j != i && !field[j].finish.isFinite && field[j].path == car.path {
+                let other = field[j]
+                let distance = gap(car, other)
+                if distance > 0 && distance < ahead && abs(other.lane - car.lane) < 1.72 {
+                    ahead = distance
+                    leader = j
+                }
+            }
+            let following = ahead > 2.25 && ahead < 12 && car.speed > 8
+            if i == 0 && mode != .watch {
+                let brake = input.brake.isFinite ? clamp(input.brake, 0, 1) : 0
+                let gas = input.throttle.isFinite ? clamp(input.throttle, 0, 1) : 0
+                let steer = input.steer.isFinite ? clamp(input.steer, -1, 1) : 0
+                decisions[i] = Controls(gas: brake > 0 ? 0 : gas, brake: brake, steer: steer,
+                                        slide: input.jump != 0, hop: hopQueued, burst: boostQueued)
+            } else {
+                if ticks >= car.nextDecision {
+                    let choice = plan(i, leader: leader, ahead: ahead)
+                    field[i].ai = choice
+                }
+                decisions[i] = field[i].ai
+                field[i].ai.burst = false
+            }
+            decisions[i].following = following
+            if car.badge.aurora > elapsed {
+                var guide = decisions[i]
+                guideRun(i, controls: &guide)
+                decisions[i] = guide
+            } else if car.badge.stagger > elapsed {
+                decisions[i] = Controls()
+            }
+            previous[i] = car.station
+        }
+        for i in field.indices where !field[i].finish.isFinite {
+            field[i].drive(decisions[i], route: route, time: Double(ticks) * tick, rules: rules)
+        }
+        for i in field.indices where !field[i].finish.isFinite {
+            for j in (i + 1)..<field.count where !field[j].finish.isFinite { contact(i, j) }
+        }
+        if rules == .full { collectItems() }
+        // Resolve the entire field before assigning a photo-finish place.
+        for i in field.indices where !field[i].finish.isFinite {
+            field[i].score(from: previous[i], route: route, time: elapsed)
+        }
+    }
+
+    /// Combined rounded kart hulls in the lateral/longitudinal plane. The
+    /// same separation and velocity impulse applies to player and opponent.
+    private func contact(_ i: Int, _ j: Int) {
+        let a = field[i], b = field[j]
+        var longitudinal = gap(a, b)
+        var lateral = b.lane - a.lane
+        if a.path != b.path {
+            // Two different centerlines can occupy the same road at a fork
+            // or merge. Test the physical separation there, never a phantom
+            // collision with a kart on the other side of the shortcut.
+            guard abs(longitudinal) < 20 else { return }
+            let frame = route.facing(a.station, path: a.path)
+            let right = route.facing(b.station, path: b.path).columns.0
+            let origin = route.axis(a.station, path: a.path) + frame.columns.0 * Float(a.lane)
+            let delta = route.axis(b.station, path: b.path) + right * Float(b.lane) - origin
+            guard abs(simd_dot(frame.columns.1, delta)) < 1 else { return }
+            longitudinal = -Double(simd_dot(frame.columns.2, delta))
+            lateral = Double(simd_dot(frame.columns.0, delta))
+        }
+        guard abs(longitudinal) < 2.38 else { return }
+        guard abs(lateral) < 1.65 else { return }
+        let x = lateral - clamp(lateral, -0.4, 0.4)
+        let z = longitudinal - clamp(longitudinal, -1.13, 1.13)
+        let distance = sqrt(x * x + z * z)
+        guard distance < 1.25 else { return }
+        let nx = distance > 0.0001 ? x / distance : (lateral >= 0 ? 1.0 : -1.0)
+        let nz = distance > 0.0001 ? z / distance : 0
+        let separation = (1.25 - distance) * 0.5
+        let closing = (field[i].lateral - field[j].lateral) * nx + (field[i].speed - field[j].speed) * nz
+        let impulse = max(0, closing) * 0.53
+        for k in [i, j] {
+            let sign = k == i ? -1.0 : 1.0
+            field[k].lane = clamp(field[k].lane + sign * separation * nx, -laneLimit, laneLimit)
+            field[k].station += sign * separation * nz
+            let resistance = field[k].badge.aurora > elapsed ? 0.12 : field[k].badge.canopy > elapsed ? 0.37 : 1
+            field[k].lateral = clamp(field[k].lateral + sign * impulse * nx * resistance, -10, 10)
+            field[k].speed = clamp(field[k].speed + sign * impulse * nz * resistance, 0, 73)
+            field[k].impact = max(field[k].impact, 0.39 * ease(2.7, 9, closing) * resistance)
+        }
+    }
+
+    private func renderKart(_ car: Car, player: Bool) -> RaceKart {
+        let basis = route.facing(car.station, path: car.path)
+        // The exported road has a small crown above the centerline survey.
+        let crown: Float = car.path == 0 ? 0.014 : 0.04
+        let ground = route.axis(car.station, path: car.path) + basis.columns.0 * Float(car.lane) + basis.columns.1 * crown
+        let position = ground + basis.columns.1 * Float(car.hop)
+        let orientation = basis * simd_float3x3(simd_quatf(angle: -Float(car.slip), axis: SIMD3(0, 1, 0)))
+        let (right, up, back) = orientation.columns
+        let heading = atan2(-back.x, back.z)
+        // The extracted cast is expressed in Explore units (0.62 / 1.62).
+        let scale: Float = 1.62 / 0.62
+        let spin = Float(car.badge.spin(elapsed))
+        let chassis = spin == 0 ? orientation : orientation * simd_float3x3(simd_quatf(angle: spin, axis: SIMD3(0, 1, 0)))
+        let model = simd_float4x4(SIMD4(chassis.columns.0 * scale, 0), SIMD4(chassis.columns.1 * scale, 0),
+                                  SIMD4(chassis.columns.2 * scale, 0), SIMD4(position, 1))
+        var pose = PBPose()
+        pose.x = Double(position.x)
+        pose.y = Double(position.y)
+        pose.z = Double(position.z)
+        pose.heading = Double(heading)
+        pose.pitch = asin(clamp(-Double(back.y), -1, 1))
+        pose.roll = atan2(Double(right.y), Double(up.y))
+        pose.speed = car.speed
+        pose.steer = car.steer
+        pose.charge = min(1, car.work / 1.16)
+        pose.lift = car.hop + car.rampLift
+        pose.floorY = Double(ground.y) - car.rampLift
+        pose.distance = car.station
+        pose.spinDistance = car.spin
+        pose.verticalSpeed = car.lift
+        pose.landing = car.landing
+        pose.ticks = UInt64(ticks)
+        pose.airborne = pose.lift > 0 ? 1 : 0
+        let powered = max(car.badge.aurora, car.badge.gust, car.badge.firefly, car.badge.wake) > elapsed
+        pose.boosting = car.boost > 0 || car.kick > 0 || powered ? 1 : 0
+        pose.charging = car.side != 0 ? 1 : 0
+        return RaceKart(driver: car.driver, position: position, model: model, pose: pose, heading: heading,
+                        station: car.station, lane: car.lane, speed: car.speed, visible: player || !car.finish.isFinite,
+                        path: car.path)
+    }
+
+    private func publish() {
+        hud.rules = rules
+        let badge = field[0].badge
+        hud.item = badge.item
+        hud.target = badge.item == .stone ? stoneTarget(0).map { field[$0].driver } : nil
+        hud.pickups = badge.pickups
+        hud.uses = badge.uses
+        hud.hits = badge.hits
+        hud.stunned = elapsed < badge.stagger || elapsed < badge.blown
+        let active = badge.active(elapsed)
+        hud.effect = active?.0
+        hud.effectLeft = active?.1 ?? 0
+        hud.effectDuration = active?.2 ?? 0
+        karts.removeAll(keepingCapacity: true)
+        for i in field.indices { karts.append(renderKart(field[i], player: i == 0)) }
+        let player = field[0]
+        let finished = player.finish.isFinite
+        let ahead = field.dropFirst().count { other in
+            if finished {
+                return other.finish < player.finish || (other.finish == player.finish && other.gridSlot < player.gridSlot)
+            }
+            return other.finish.isFinite || other.station > player.station
+                || (other.station == player.station && other.gridSlot < player.gridSlot)
+        }
+        hud.place = ahead + 1
+        hud.total = field.count
+        hud.lap = min(3, player.laps.count + 1)
+        hud.laps = player.laps
+        hud.finished = finished
+        hud.elapsed = finished ? player.finish : elapsed
+        hud.watching = mode == .watch
+        hud.countdown = max(0, (countdownTicks - ticks + 59) / 60)
+        hud.go = ticks >= countdownTicks && ticks < countdownTicks + 45
+        hud.progress = finished ? 1 : route.wrapped(max(0, player.station + nose)) / route.length
+        hud.speed = player.speed
+        hud.kph = abs(player.speed) * 3.6 / route.scale
+        hud.gear = player.gearbox.gear + 1
+        hud.nextTurn = route.bend(player.station + clamp(player.speed * 0.7, 10, 30), path: player.path)
+        hud.drift = player.drift
+        hud.driftLevel = player.stage
+        hud.drafting = player.gearbox.draft > 0.12
+        hud.boost = min(1, max(player.boost / boostDuration, player.kick / 1.06))
+        hud.bank = player.bank
+        hud.boosts = Int(player.bank)
+        if rules == .full { publishEffects() }
+    }
+}
+
+// MARK: - Mystery pins, independent draws and live badge effects
+
+// Fractions from route.gd, bryce/route.gd and each atlas profile.dat's rows.
+// Stored with the rules so playing a race never requires the full terrain pack.
+private let supplyRows: [String: [Double]] = [
+    "JOTR": [0.083, 0.185, 0.279, 0.357, 0.537, 0.611, 0.764, 0.875, 0.962],
+    "BRCA": [0.02545, 0.09678, 0.15603, 0.19111, 0.25726, 0.32542, 0.38898, 0.46060, 0.53782,
+             0.60900, 0.68493, 0.75712, 0.82298, 0.87719, 0.90567, 0.94377, 0.98648],
+    "YOSE": [0.07109, 0.198803, 0.325268, 0.442005, 0.566475, 0.697431, 0.80893, 0.94238],
+    "OLYM": [0.069538, 0.2, 0.326154, 0.457846, 0.566154, 0.682154, 0.803077, 0.933538],
+    "ROMO": [0.076506, 0.211667, 0.358304, 0.496334, 0.65636, 0.788652, 0.933376],
+    "WHSA": [0.065995, 0.175186, 0.283897, 0.406527, 0.523158, 0.62323, 0.723302, 0.830094, 0.946724],
+    "GRSM": [0.070581, 0.161666, 0.257716, 0.363264, 0.433412, 0.53529, 0.604792, 0.694367, 0.777034,
+             0.87071, 0.951651],
+    "YELL": [0.073304, 0.174839, 0.297177, 0.413076, 0.510896, 0.643883, 0.735513, 0.841753, 0.949232],
+    "ACAD": [0.039264, 0.099129, 0.153187, 0.221208, 0.276787, 0.336237, 0.393613, 0.453477, 0.509609,
+             0.572653, 0.638048, 0.702751, 0.76704, 0.834509, 0.900041, 0.96751],
+    "REDW": [0.063277, 0.17674, 0.281911, 0.362863, 0.458433, 0.561641, 0.662448, 0.752564, 0.850753,
+             0.954397],
+    "MORA": [0.095372, 0.252454, 0.373773, 0.510168, 0.685835, 0.785414, 0.915147],
+    "LAVO": [0.052227, 0.144454, 0.231441, 0.311965, 0.390218, 0.4669, 0.560175, 0.626026, 0.706201,
+             0.782707, 0.870917, 0.964541],
+    "SUCR": [0.070438, 0.184969, 0.319745, 0.417083, 0.554354, 0.698835, 0.841098, 0.953411],
+]
+
+private struct BadgeState {
+    var item: RaceItem?
+    var used: RaceItem?
+    var row = 0, pickups = 0, uses = 0, hits = 0
+    var caught = -100.0, usedAt = -100.0, spent = -100.0
+    var canopy = 0.0, firefly = 0.0, gust = 0.0, wake = 0.0, lastTrail = -100.0
+    var gustTargets = 0
+    var aurora = 0.0, runStart = 0.0, nextRun = 0.0, paused = 0.0
+    var stagger = 0.0, tagged = 0.0, spinSide = 0.0, blown = 0.0, protected = 0.0
+    var random: UInt64 = 0
+    private var last: RaceItem?
+    private var repeats = 0, dry = 0
+
+    /// A separate deterministic stream per seat. Missing a row does not
+    /// change anyone else's draws. New races choose a fresh seed by default.
+    private mutating func drawUnit() -> Double {
+        random = random &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return Double(random >> 11) / 9_007_199_254_740_992
+    }
+
+    mutating func collect(place: Int, gap: Double, bank: Double, now: Double) -> RaceItem {
+        let eligible = place > 6 && now >= nextRun
+        let deep = eligible && gap >= 65
+        var odds = 0.0
+        if eligible {
+            odds = (place >= 10 ? 0.075 : 0.015) * ease(0, 18, gap)
+            odds += ease(13, 87, gap) * (place <= 8 ? 0.44 : 0.61)
+            if deep && dry >= 2 { odds = 1 }
+        }
+        var result = RaceItem.aurora
+        if drawUnit() >= odds {
+            var weights: [Double]
+            switch place {
+            case 1: weights = [54, 3, 10, 0, 28, 0, 5]
+            case 2...3: weights = [34, 10, 16, 16, 15, 0, 9]
+            case 4...6: weights = [23, 19, 22, 17, 7, 0, 12]
+            case 7...9: weights = [14, 28, 26, 14, 3, 0, 15]
+            default: weights = [8, 43, 29, 8, 0, 0, 12]
+            }
+            if bank >= 2 {
+                let spare = 0.025 + 0.355 * (1 - ease(5, 15, now - spent))
+                weights[RaceItem.sun.rawValue] *= 0.54 + (spare - 0.54) * ease(2, 3, bank)
+            }
+            if let last { weights[last.rawValue] *= repeats == 1 ? 0.32 : 0 }
+            var roll = drawUnit() * weights.reduce(0, +)
+            for kind in RaceItem.allCases {
+                roll -= weights[kind.rawValue]
+                if roll < 0 { result = kind; break }
+            }
+        }
+        dry = deep && result != .aurora ? dry + 1 : 0
+        repeats = last == result ? repeats + 1 : 1
+        last = result
+        item = result
+        caught = now
+        pickups += 1
+        return result
+    }
+
+    func spin(_ time: Double) -> Double {
+        guard time < stagger else { return 0 }
+        let t = clamp((time - tagged) / max(tick, stagger - tagged), 0, 1)
+        return spinSide * (2 * .pi) * (0.41 * t + 0.59 * ease(0, 1, t))
+    }
+
+    func active(_ time: Double) -> (RaceItem, Double, Double)? {
+        if aurora > time { return (.aurora, aurora - time, aurora - runStart) }
+        if gust > time { return (.gust, gust - time, 0.67) }
+        if firefly > time { return (.firefly, firefly - time, 2.35) }
+        if canopy > time { return (.canopy, canopy - time, 4.1) }
+        if let used, [.stone, .weed, .sun].contains(used) {
+            let duration = used == .sun ? 0.5 : 0.4
+            if usedAt + duration > time { return (used, usedAt + duration - time, duration) }
+        }
+        return nil
+    }
+}
+
+private struct RollingItem {
+    let kind: RaceItem
+    let owner: Int
+    let born: Double
+    var station, lane, velocity, pace: Double
+    var path: Int
+    var target: Int?
+    var bounced = false
+    var duration: Double { kind == .stone ? 2.15 : 4.3 }
+}
+
+private struct Wake {
+    let owner: Int
+    let born: Double
+    let model: simd_float4x4
+    var position: SIMD3<Float> { SIMD3(model.columns.3.x, model.columns.3.y, model.columns.3.z) }
+}
+
+private extension RaceSession {
+    func itemMatrix(_ station: Double, lane: Double, path: Int = 0) -> simd_float4x4 {
+        let basis = route.facing(station, path: path)
+        let point = route.axis(station, path: path) + basis.columns.0 * Float(lane) + basis.columns.1 * 0.014
+        return simd_float4x4(SIMD4(basis.columns.0, 0), SIMD4(basis.columns.1, 0),
+                             SIMD4(basis.columns.2, 0), SIMD4(point, 1))
+    }
+
+    func resetItems() {
+        effects.removeAll(keepingCapacity: true)
+        pickups.removeAll(keepingCapacity: true)
+        rolls.removeAll(keepingCapacity: true)
+        trails.removeAll(keepingCapacity: true)
+        shotNumber = 0
+        if rules == .driving {
+            for i in field.indices { field[i].bank = 0 }
+        }
+        guard rules == .full else { return }
+        let seed = itemSeed ?? UInt64.random(in: .min ... .max)
+        for i in field.indices {
+            field[i].badge.random = seed &+ (UInt64(i + 1) &* 0x9e37_79b9_7f4a_7c15)
+        }
+        for fraction in supplyRows[route.code] ?? [] {
+            let station = fraction * route.length
+            for lane in [-3.48, -1.16, 1.16, 3.48] {
+                let model = itemMatrix(station, lane: lane)
+                let p = model.columns.3
+                pickups.append(RacePickup(id: pickups.count, station: station, lane: lane,
+                                          position: SIMD3(p.x, p.y, p.z), model: model))
+            }
+        }
+    }
+
+    /// Sort by interpolated time within this tick. Each car takes the nearest
+    /// available lane it can reach, leaving the other lanes for the field.
+    func collectItems() {
+        let count = pickups.count / 4
+        guard count > 0 else { return }
+        var order = [(Double, Int, Int)]()
+        for i in field.indices where !field[i].finish.isFinite {
+            let car = field[i], row = car.badge.row
+            let first = (row % count) * 4
+            let line = Double(row / count) * route.length + pickups[first].station
+            guard car.station >= line else { continue }
+            field[i].badge.row += 1
+            guard previous[i] < line, car.badge.item == nil, car.path == 0,
+                  car.hop + car.rampLift < 0.85, car.badge.aurora <= elapsed else { continue }
+            order.append(((line - previous[i]) / (car.station - previous[i]), i, first))
+        }
+        guard !order.isEmpty else { return }
+        order.sort { $0.0 == $1.0 ? $0.1 < $1.1 : $0.0 < $1.0 }
+        let stations = field.map(\.station).sorted()
+        for (_, i, first) in order {
+            let car = field[i]
+            var nearest = 1.6, pin: Int?
+            for j in first..<(first + 4) where pickups[j].ready {
+                let distance = abs(car.lane - pickups[j].lane)
+                if distance < nearest { nearest = distance; pin = j }
+            }
+            guard let pin else { continue }
+            let place = 1 + stations.count { $0 > car.station + 0.01 }
+            let gap = max(0, stations[stations.count / 2] - car.station)
+            let prize = field[i].badge.collect(place: place, gap: gap, bank: car.bank, now: elapsed)
+            pickups[pin].owner = car.driver
+            pickups[pin].award = prize
+            pickups[pin].age = 0
+            pickups[pin].ready = false
+        }
+    }
+
+    func stoneTarget(_ i: Int) -> Int? {
+        var target: Int?, best = Double.infinity
+        let car = field[i]
+        for j in field.indices where j != i && !field[j].finish.isFinite && field[j].path == car.path {
+            let distance = gap(car, field[j]), lateral = abs(car.lane - field[j].lane)
+            guard (0.7...57).contains(distance), lateral <= min(6.8, 1.65 + 0.29 * distance) else { continue }
+            let cost = distance + 1.22 * lateral
+            if cost < best { target = j; best = cost }
+        }
+        return target
+    }
+
+    /// Aim for a free pin at the expected crossing time. Rivals more than
+    /// nine ticks ahead can take the same lane without costing us the pin.
+    func supplyLane(_ car: Car, aim: Double) -> Double {
+        let count = pickups.count / 4
+        guard count > 0 else { return aim }
+        let row = car.badge.row, first = (row % count) * 4
+        let distance = Double(row / count) * route.length + pickups[first].station - car.station
+        guard (0...33).contains(distance) else { return aim }
+        var best = aim, price = Double.infinity
+        for j in first..<(first + 4) {
+            let pin = pickups[j]
+            guard pin.age + distance / max(7, car.speed) >= 0.15 else { continue }
+            var cost = 0.56 * abs(pin.lane - car.lane) + 0.38 * abs(pin.lane - aim)
+            for rival in field where !rival.finish.isFinite && rival.path == 0 {
+                let ahead = gap(car, rival)
+                if ahead > 0 && ahead < min(distance, 0.15 * car.speed) && abs(pin.lane - rival.lane) < 1.3 {
+                    cost += 2
+                }
+            }
+            if cost < price { price = cost; best = pin.lane }
+        }
+        return aim + (best - aim) * 0.92 * (1 - ease(19, 33, distance))
+    }
+
+    func danger(_ i: Int) -> (kind: RaceItem, lane: Double)? {
+        let car = field[i]
+        var soon = 1.1, result: (RaceItem, Double)?
+        for roll in rolls where roll.owner != i && roll.path == car.path {
+            let closing = car.speed - roll.pace
+            guard abs(closing) > 1 else { continue }
+            let eta = remainder(roll.station - car.station, route.length) / closing
+            let lane = roll.lane + roll.velocity * eta
+            if eta >= 0 && eta < soon && abs(lane - car.lane) <= 2.44 {
+                soon = eta
+                result = (roll.kind, lane)
+            }
+        }
+        return result
+    }
+
+    func shouldUse(_ i: Int, item: RaceItem) -> Bool {
+        let car = field[i]
+        let age = elapsed - car.badge.caught
+        if age >= 0.16, let threat = danger(i), item == .canopy || (item == .gust && threat.kind == .weed) {
+            return true
+        }
+        let delay = i == 0 ? 0.52 : 0.96 - 0.25 * Double(difficulty) + 0.04 * Double(i % 4)
+        guard age >= delay else { return false }
+        if age > 2.66 { return true }
+        switch item {
+        case .canopy: return age > 1.48
+        case .aurora, .firefly: return abs(route.bend(car.station, path: car.path)) < 0.5 && car.boost == 0
+        case .sun: return car.bank < 1.6
+        case .stone, .gust, .weed:
+            if item == .stone && age > 1.4 && stoneTarget(i) != nil { return true }
+            return field.indices.contains { j in
+                guard i != j, field[j].path == car.path, !field[j].finish.isFinite else { return false }
+                let distance = gap(car, field[j]), width = abs(car.lane - field[j].lane)
+                if item == .weed { return distance < -2 && distance > -14 && width < 1.74 }
+                return distance > 0.7 && distance < (item == .gust ? 16 : 22) && width < 2.6
+            }
+        }
+    }
+
+    func activate(_ i: Int, item: RaceItem) {
+        let car = field[i], now = elapsed
+        guard car.badge.aurora <= now, car.badge.stagger <= now else { return }
+        if item == .sun && car.bank >= 3 { return }
+        if (item == .stone || item == .weed) && car.hop + car.rampLift > 0.03 { return }
+        field[i].badge.item = nil
+        field[i].badge.used = item
+        field[i].badge.usedAt = now
+        field[i].badge.uses += 1
+        switch item {
+        case .canopy: field[i].badge.canopy = now + 4.1
+        case .firefly: field[i].badge.firefly = now + 2.35
+        case .gust:
+            field[i].badge.gust = now + 0.67
+            field[i].badge.gustTargets = 0
+        case .sun: field[i].bank = min(3, car.bank + 2)
+        case .aurora:
+            let meters = field.map(\.station).sorted()
+            let ahead = meters.count { $0 > car.station + 0.01 }
+            let distance = max(0, meters[meters.count / 2] - car.station)
+            let duration = clamp(1.45 + 0.16 * Double(ahead - 4) + distance / 19, 1.1, 14.5)
+            field[i].badge.runStart = now
+            field[i].badge.aurora = now + duration
+            field[i].badge.nextRun = now + duration + 13
+            field[i].badge.stagger = now
+            field[i].badge.blown = now
+            field[i].badge.paused = car.boost
+            field[i].boost = 0
+        case .stone, .weed:
+            let fast = item == .stone, target = fast ? stoneTarget(i) : nil
+            let station = car.station + (fast ? 1.62 : -1.88)
+            var velocity = fast ? clamp(24 * sin(car.slip) + 0.39 * car.lateral, -12, 12)
+                                : 1.25 * cos(2.58 * Double(shotNumber))
+            if let target {
+                let distance = route.wrapped(field[target].station - station)
+                velocity = clamp((field[target].lane - car.lane) * 37 / max(5, distance), -11, 11)
+            }
+            shotNumber += 1
+            rolls.append(RollingItem(kind: item, owner: i, born: now, station: station, lane: car.lane,
+                                     velocity: velocity, pace: fast ? max(62, car.speed + 31) : 3.2,
+                                     path: car.path, target: target))
+        }
+    }
+}
+
+private extension RaceSession {
+    func ward(_ i: Int) -> Bool {
+        if field[i].badge.protected > elapsed || field[i].badge.aurora > elapsed { return true }
+        guard field[i].badge.canopy > elapsed else { return false }
+        field[i].badge.canopy = elapsed
+        return true
+    }
+
+    func hit(_ i: Int, by owner: Int, item: RaceItem, side: Double) {
+        guard !ward(i) else { return }
+        field[owner].badge.hits += 1
+        if item == .gust {
+            field[i].lateral = clamp(field[i].lateral + side * 5.9, -8, 8)
+            field[i].speed *= 0.83
+            field[i].badge.blown = elapsed + 0.37
+            field[i].badge.protected = elapsed + 1.14
+            field[i].impact = 0.42
+        } else {
+            field[i].badge.tagged = elapsed
+            field[i].badge.stagger = elapsed + (item == .stone ? 0.72 : 0.56)
+            field[i].badge.protected = elapsed + 2
+            field[i].badge.spinSide = side
+            field[i].speed *= item == .stone ? 0.48 : 0.58
+            field[i].lateral = clamp(field[i].lateral + side * 3.6, -8, 8)
+            field[i].impact = 0.54
+            field[i].kick = 0
+        }
+    }
+
+    func gust(_ i: Int) {
+        let car = field[i]
+        let radius = 17.8 * min(1, (elapsed - car.badge.usedAt + 0.014) / 0.31)
+        func swept(_ station: Double, _ lane: Double) -> Bool {
+            let d = route.wrapped(station - car.station)
+            return d > 0.25 && d < radius && abs(lane - car.lane) < 1.5 + 0.28 * d
+        }
+        for j in field.indices where j != i && !field[j].finish.isFinite && field[j].path == car.path {
+            guard car.badge.gustTargets & (1 << j) == 0, swept(field[j].station, field[j].lane) else { continue }
+            field[i].badge.gustTargets |= 1 << j
+            hit(j, by: i, item: .gust, side: field[j].lane >= car.lane ? 1 : -1)
+        }
+        rolls.removeAll { $0.kind == .weed && $0.path == car.path && swept($0.station, $0.lane) }
+    }
+
+    /// Lead a selected target until the last five units. A late change of
+    /// lane or a well-timed hop can still clear the swept projectile.
+    func advanceRoll(_ object: inout RollingItem) -> Bool {
+        guard elapsed - object.born <= object.duration else { return false }
+        if let target = object.target {
+            let car = field[target], distance = route.wrapped(car.station - object.station)
+            if distance < 5 || distance > 65 || car.finish.isFinite || car.path != object.path {
+                object.target = nil
+            } else {
+                let eta = clamp(distance / max(12, object.pace - car.speed), 0.12, 1.15)
+                let lane = clamp(car.lane + car.lateral * min(eta, 0.2), -4.1, 4.1)
+                object.velocity = approach(object.velocity, clamp((lane - object.lane) / eta, -10, 10), 34)
+            }
+        }
+        let previous = itemMatrix(object.station, lane: object.lane, path: object.path).columns.3
+        let ratio: Double
+        if let sample = route.branch(object.station, path: object.path) {
+            if object.path == 2 && sample[4] >= 926 && sample[4] < 969 { return false }
+            ratio = max(0.22, Double(sample[5]) * clamp(1 - object.lane * Double(sample[6]), 0.68, 1.3))
+        } else {
+            object.path = 0
+            ratio = route.ratio(object.station, lane: object.lane)
+        }
+        object.station += tick * object.pace / ratio
+        object.lane += tick * object.velocity
+        let edge = object.path == 0 ? 4.85 : 3.02
+        if abs(object.lane) > edge {
+            guard !object.bounced && object.kind == .stone else { return false }
+            object.bounced = true
+            object.target = nil
+            object.velocity *= -1
+            object.lane = object.lane > 0 ? edge : -edge
+        }
+        let next = itemMatrix(object.station, lane: object.lane, path: object.path).columns.3
+        let segment = next - previous
+        for j in field.indices where j != object.owner && !field[j].finish.isFinite {
+            let car = field[j]
+            guard car.path == object.path, car.hop + car.rampLift <= 0.155,
+                  abs(remainder(car.station - object.station, route.length)) < 4 else { continue }
+            let model = itemMatrix(car.station, lane: car.lane, path: car.path)
+            let entering = model.columns.3 - previous
+            let t = min(1, max(0, simd_dot(entering, segment) / max(0.000001, simd_length_squared(segment))))
+            let local = simd_transpose(model) * (segment * t - entering)
+            guard abs(local.y) <= 0.85, abs(local.z) <= 1.58,
+                  abs(local.x) <= (object.kind == .stone ? 1.41 : 1.55) else { continue }
+            hit(j, by: object.owner, item: object.kind, side: local.x >= 0 ? -1 : 1)
+            return false
+        }
+        return true
+    }
+
+    func tickBadges(_ input: PBInput) {
+        for pin in pickups.indices where pickups[pin].age < 100 {
+            pickups[pin].age += tick
+            pickups[pin].ready = pickups[pin].age + 1e-9 >= 0.15
+        }
+        trails.removeAll { elapsed - $0.born > 1.15 }
+        for i in field.indices where !field[i].finish.isFinite {
+            let car = field[i]
+            let manual = i == 0 && mode != .watch
+            if car.badge.aurora > elapsed {
+                if manual && input.brake > 0.1 {
+                    field[i].badge.aurora = elapsed
+                    field[i].badge.nextRun = elapsed + 13
+                } else if elapsed - car.badge.runStart > 0.83 && car.badge.aurora - elapsed > 0.33
+                            && (field.count { $0.station > car.station }) <= 5 {
+                    field[i].badge.aurora = elapsed + 0.32
+                    field[i].badge.nextRun = elapsed + 13.32
+                }
+            }
+            if field[i].badge.aurora <= elapsed && car.badge.paused > 0 {
+                field[i].boost = car.badge.paused
+                field[i].badge.paused = 0
+            }
+            if let item = car.badge.item, manual ? itemQueued : shouldUse(i, item: item) {
+                activate(i, item: item)
+            }
+        }
+        itemQueued = false
+        for i in field.indices where !field[i].finish.isFinite {
+            let car = field[i]
+            if car.badge.gust > elapsed { gust(i) }
+            if car.hop + car.rampLift > 0.04 { continue }
+            if car.badge.firefly > elapsed && elapsed - car.badge.lastTrail > 0.054 {
+                let matrix = itemMatrix(car.station - 0.74, lane: car.lane, path: car.path)
+                trails.append(Wake(owner: i, born: elapsed, model: matrix))
+                field[i].badge.lastTrail = elapsed
+            }
+            if !trails.isEmpty && car.badge.wake < elapsed + 0.62 {
+                let point = itemMatrix(car.station, lane: car.lane, path: car.path).columns.3
+                let xyz = SIMD3(point.x, point.y, point.z)
+                if trails.contains(where: { $0.owner != i && simd_distance_squared(xyz, $0.position) <= 2.55 }) {
+                    field[i].badge.wake = elapsed + 0.75
+                }
+            }
+        }
+        for index in rolls.indices.reversed() {
+            var roll = rolls[index]
+            if advanceRoll(&roll) { rolls[index] = roll }
+            else { rolls.remove(at: index) }
+        }
+    }
+
+    func guideRun(_ i: Int, controls: inout Controls) {
+        let car = field[i]
+        var aim = clamp(route.bend(car.station + 3, path: car.path) * 1.22 + controls.steer * 1.25, -2.45, 2.45)
+        var ahead = 20.0
+        var leader: Int?
+        for j in field.indices where j != i && !field[j].finish.isFinite && car.path == field[j].path {
+            let distance = gap(car, field[j])
+            if distance > 0 && distance < ahead && abs(field[j].lane - aim) < 2.19 {
+                ahead = distance
+                leader = j
+            }
+        }
+        if let leader {
+            let x = field[leader].lane
+            let right = abs(x) < 0.65 ? car.lane >= 0 : x < 0
+            aim = clamp(x + (right ? 2.66 : -2.66), -2.95, 2.95)
+        }
+        controls = Controls(gas: 1, targetLane: car.path == 0 ? aim : clamp(aim, -1.23, 1.23))
+    }
+
+    func publishEffects() {
+        effects.removeAll(keepingCapacity: true)
+        func append(_ kind: RaceItem, _ model: simd_float4x4, owner: Int, age: Double, duration: Double, trail: Bool = false) {
+            let p = model.columns.3
+            effects.append(RaceEffect(kind: kind, position: SIMD3(p.x, p.y, p.z), model: model,
+                                      age: max(0, age), duration: duration, owner: field[owner].driver, trail: trail))
+        }
+        for i in field.indices where !field[i].finish.isFinite {
+            let car = field[i], kit = car.badge
+            guard max(kit.canopy, kit.firefly, kit.aurora, kit.gust, kit.usedAt + 0.5) > elapsed else { continue }
+            let matrix = itemMatrix(car.station, lane: car.lane, path: car.path)
+            if kit.canopy > elapsed { append(.canopy, matrix, owner: i, age: elapsed + 4.1 - kit.canopy, duration: 4.1) }
+            if kit.firefly > elapsed { append(.firefly, matrix, owner: i, age: elapsed + 2.35 - kit.firefly, duration: 2.35) }
+            if kit.gust > elapsed { append(.gust, matrix, owner: i, age: elapsed + 0.67 - kit.gust, duration: 0.67) }
+            if kit.aurora > elapsed {
+                append(.aurora, matrix, owner: i, age: elapsed - kit.runStart, duration: kit.aurora - kit.runStart)
+            }
+            if kit.used == .sun && kit.usedAt + 0.5 > elapsed {
+                append(.sun, matrix, owner: i, age: elapsed - kit.usedAt, duration: 0.5)
+            }
+        }
+        for roll in rolls {
+            let matrix = itemMatrix(roll.station, lane: roll.lane, path: roll.path)
+            append(roll.kind, matrix, owner: roll.owner, age: elapsed - roll.born, duration: roll.duration)
+        }
+        for trail in trails {
+            append(.firefly, trail.model, owner: trail.owner, age: elapsed - trail.born, duration: 1.15, trail: true)
+        }
+    }
+}
