@@ -369,16 +369,16 @@ func _tongue(face,fine:bool)->void:
 	var r:=.67 if id in [PIP,MAPLE] else .604
 	var n:=32 if fine else 12
 	var m:=18 if fine else 8
-	var high:=.392 if id in [PIP,MAPLE,RIFF] else .32
+	var high:=.344 if id in [PIP,MAPLE,RIFF] else .32
 	c._grid(n,m,func(u,v):
 		var a:float=(1.-2.*u)
 		var roundness:float=maxf(.0,sin(PI*v))
 		var f:float=a*r*sqrt(maxf(.0,roundness))*(1.31-.622*v)
 		var lip:=_edge(face,f,true)
 		var top:float=sqrt(maxf(0.,1.-a*a))
-		var crease:float=.092*exp(-f*f*139.)*smoothstep(.019,.261,v)
+		var crease:float=.047*exp(-f*f*99.)*smoothstep(.019,.261,v)
 		var bloom:float=pow(roundness,.728)
-		var h:float=.028+bloom*(high*top-crease)+.278*v
+		var h:float=.028+bloom*(high*top-crease)+.241*v
 		var at:=lip.lerp(back,pow(v,1.128)*.77)
 		at.y=lip.y+gape*(h-.014*f)
 		at.z+=.013+.011*top*roundness+.039*(1.-arc)
@@ -390,7 +390,7 @@ func _tongue(face,fine:bool)->void:
 			var p:Vector3=layer[0][k]
 			var crease:=.189*exp(-p.x*p.x*5460.)*smoothstep(.066,.366,v)
 			var tone:=smoothstep(.944,.024,v)-crease
-			var base:=Color("902d34").lerp(Color("f17d6e"),maxf(0.,tone))
+			var base:=Color("902d34").lerp(Color("eb7160"),maxf(0.,tone))
 			layer[2][k]=base.darkened(.234*smoothstep(.65,1.,absf(2.*j/n-1.)))
 
 func _tooth(face,u:float,bottom:bool,r:float,span:float,point:float,fine:bool)->void:

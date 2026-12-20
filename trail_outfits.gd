@@ -188,6 +188,7 @@ func _dress_body()->void:
 	if c._hero and id not in [Cast.MICA,Cast.PIP]:
 		var heavy:=id in [Cast.KIP,Cast.GUS]
 		var rng:=RandomNumberGenerator.new()
+		var roots:int=g[0].size()
 		rng.seed=7291*id+302
 		for i in (3400 if heavy else 1040):
 			var u:=TAU*rng.randf()
@@ -204,6 +205,31 @@ func _dress_body()->void:
 				c._artist._fiber(g,p,n,length*1.55,.0026,
 					drift+X*.17,dye.lightened(.084),-.75,true)
 
+		if heavy:_press_fleece(g,roots)
+
+# Lay down the guard hairs under the belt. A soft transition either side
+# retains the silhouette of the wool right up to the stitched edge.
+func _press_fleece(g:Array,start:int)->void:
+	var low:=.542 if id==Cast.GUS else .503
+	var pts:PackedVector3Array=g[0]
+	for i in range(start,pts.size()):
+		var p:=pts[i]
+		if absf(p.y-low)>.256:continue
+		var a:=atan2(-p.x/_r.x,(_seat_center.z-p.z)/_r.z)
+		if a<-.924 or a>2.322:continue
+		var d:=absf(p.y-low-.118*sin(a))
+		var pressing:=1.-smoothstep(.071,.134,d)
+		if pressing<=.0:continue
+		var q:=(p-_seat_center)/_r
+		var distance:=Vector2(p.x,p.z-_seat_center.z).length()
+		var flat:=Vector2(q.x,q.z).length()
+		if flat<.01:continue
+		var radius:=sqrt(maxf(.0,1.-q.y*q.y))*(1.-.176*q.y)
+		var leash:=minf(distance,radius*distance/flat+.018)
+		var scale:=lerpf(1.,leash/distance,pressing)
+		pts[i]=Vector3(p.x*scale,p.y,_seat_center.z+(p.z-_seat_center.z)*scale)
+	g[0]=pts
+
 # Build a continuous belt over the shoulder. A fitted strip keeps seams at
 # uniform spacing as the strap passes from the back to the breast.
 func _sling_at(t:float)->Vector3:
@@ -217,11 +243,11 @@ func _sling_at(t:float)->Vector3:
 	var v:=asin(clampf((h-_seat_center.y)/_r.y,-1.,1.))
 	var n:=Vector3(sin(a)*sign_x,0.,-cos(a))
 	var p:=_torso_point(PI-sign_x*a,v)
-	var offset:=.023
+	var offset:=.024
 	if id in [Cast.KIP,Cast.GUS]:
 		p=_seat_center+_r*n*cos(v)*(1.-.176*sin(v))
 		p.y=h
-		offset=.048
+		offset=.054
 	if id==Cast.JUNE:
 		# Follow the throat where it protrudes past the small body.
 		var neck_y:=clampf((p.y-_seat_center.y)/.644,0.,1.)
@@ -229,44 +255,13 @@ func _sling_at(t:float)->Vector3:
 		var radius:=_r.x*.758*(.911+.309*cos(PI*neck_y))
 		if (p-center).length()<radius:p=center+n*radius
 		offset=.022
-	return p+n*(offset-.056*smoothstep(1.78,2.46,absf(a)))
+	# The low end disappears under the arm, inside the seat. Wrapping
+	# it all the way round puts a yellow rectangle through the bicep.
+	var tuck:=.119*smoothstep(.69,1.24,-a)+.108*smoothstep(1.76,2.46,a)
+	return p+n*(offset-tuck)
 
 func _sling()->void:
-	var w:float=.061 if id==Cast.MAPLE else .052 if id!=Cast.JUNE else .032
-	var dye:String={Cast.MAPLE:"de943c",Cast.JUNE:"874928",Cast.GUS:"683419",Cast.KIP:"884528"}[id]
-	var count:=42 if c._hero else 17
-	var handed:=1. if id==Cast.MAPLE else -1.
-	var thread:="efc380" if id==Cast.MAPLE else "c49161"
-	var path:=func(t:float):return _sling_at((t-.5)*3.212)
-	var normal:=func(t:float)->Vector3:
-		var rad:float=(t-.5)*3.212*PI*.52
-		return Vector3(handed*sin(rad),0.,-cos(rad))
-	c._grid(12 if c._hero else 6,count,func(u,t):
-		var p:Vector3=path.call(t)
-		var n:Vector3=normal.call(t)
-		var f:float=sin(TAU*u*handed)
-		var h:float=cos(TAU*u)
-		return p+Y*signf(f)*pow(absf(f),.37)*w+n*signf(h)*pow(absf(h),.39)*.011,
-		dye,CLOTH if id==Cast.MAPLE else LEATHER)
-	if not c._hero:return
-	for i in count:
-		var t:=float(i)/count
-		var n:Vector3=normal.call(t)
-		var p:Vector3=path.call(t)
-		var q:Vector3=path.call(t+1./count)
-		for side:float in SIDES:
-			for j in 2:
-				var shift:=Y*w*side*.763+n*.012
-				rod(p.lerp(q,j*.5)+shift,p.lerp(q,(j+.685)*.5)+shift,.00167,thread,CLOTH)
-	var mid:=.638 if id==Cast.JUNE else .606 if id==Cast.MAPLE else .653
-	var center:Vector3=path.call(mid)
-	var z:Vector3=normal.call(mid)
-	var x:Vector3=Y.cross(z)
-	for side:float in SIDES:
-		var v:=center+z*.015
-		rod(v+Y*w*side-x*.057,v+Y*w*side+x*.057,.009,"cca46c")
-		rod(v+x*.057*side-Y*w,v+x*.057*side+Y*w,.01,"e4b46b")
-	rod(center+z*.024,center+x*.064+z*.02,.006,"f4c57c")
+	preload("trail_sling.gd").new(self).fit()
 
 func _uniform()->void:
 	preload("trail_clothing.gd").new(self).build()

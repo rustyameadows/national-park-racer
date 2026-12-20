@@ -103,7 +103,7 @@ const EXPRESSIONS:=[
 # Neutral point of attention for each pair of eyes, in socket space.
 # Convergence in each socket's rotated frame. The aperture already turns
 # with the cheekbone. Add only the small inward bias visible through it.
-const CONVERGENCE:=[.216,.109,.097,.081,.213,.142,.101,.109,.127,.119,.085,.243]
+const CONVERGENCE:=[.295,.109,.097,.081,.213,.142,.101,.109,.127,.119,.085,.243]
 
 func _init(car:Node3D,number:int)->void:
 	c=car
