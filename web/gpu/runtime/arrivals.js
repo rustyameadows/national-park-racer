@@ -183,12 +183,26 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
+let serviceSpurs,picnicSpur;
 let centerLots,dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
  if(Math.abs(cx+20257)<342&&Math.abs(cz+6361)<320){
   centerLots??=parking.map(apron);
   paint(centerLots,cx,cz,map,true);
+ }
+ if(Math.abs(cx+20262)<359&&Math.abs(cz+6443)<351){
+  serviceSpurs??=[
+   // Dump station and the accessible spur at site 61.
+   apron([-20344.4,-6509.26,-20331.5,-6515.86,-20327.09,-6518.1,-20311.8,-6518.17,-20304.24,-6517.87,-20298.63,-6515.88,-20293.67,-6509.71,-20287.4,-6503.84,-20307.97,-6504.93,-20335.72,-6504.58,-20345.42,-6505.17]),
+   apron([-20216.1,-6360.4,-20211.86,-6358.16,-20200.61,-6358.32,-20197.29,-6357.98,
+    -20197.16,-6353.44,-20212.31,-6353.16,-20215.62,-6350.61])
+  ];
+  paint(serviceSpurs,cx,cz,map,true);
+  picnicSpur??=[apron([-20175.2,-6478.4,-20178.1,-6481.22,-20185.82,-6486.2,-20194.49,-6499.27,
+   -20200.84,-6499.42,-20202.3,-6489.34,-20210.26,-6483.02,-20210.14,-6478.16,-20200.1,-6472.06,
+   -20190.46,-6474.3,-20182.32,-6475.4,-20176.1,-6475.3])];
+  paint(picnicSpur,cx,cz,map,true,{field,fall});
  }
  if(Math.abs(cx-33042)<285&&Math.abs(cz-29591)<285){
   dumpLane??=[apron([33030.9,29573.52,33034.62,29576.9,33038.66,29580.02,33050.48,29594.92,33052.45,29598.51,

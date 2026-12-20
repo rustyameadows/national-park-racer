@@ -1,5 +1,6 @@
 // Survey locations in the same projected metres as the signed pitches.
 // X runs along the long edge, positive Z toward the front of the model.
+import {loopClear,loopGrade,loop} from './black-loop.js';
 import {arrivalClear,arrival} from './black-approach.js';
 import {centerClear,center} from './black-rock.js';
 import {deskClear,deskPads,desks} from './desks.js';
@@ -34,6 +35,7 @@ const coveWalk={
 };
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='black'&&id==='92')return [[a,b],[-20081.43,-6441.65],[-20084.13,-6439.1],[x,z]];
  if(camp==='indian'&&coveWalk[id])return [[a,b],...coveWalk[id],[x,z]];
  return camp==='cotton'&&walks[id]?[[a,b],...walks[id]]:[[a,b],[x,z]];
 }
@@ -88,6 +90,7 @@ export function clearings(reserve){
  deskClear(reserve);
  centerClear(reserve);
  arrivalClear(reserve);
+ loopClear(reserve);
  reserve(1305.02,-8777.5,5.37);
  reserve(1298.11,-8777,3.16);
  reserve(1363,-8715,5.97);
@@ -101,6 +104,7 @@ export function clearings(reserve){
 }
 export function foundations(grade){
  deskPads(grade);
+ loopGrade(grade);
  housePads(grade);
  for(const [x,z,,kind=1] of huts)grade(x,z,aprons[kind]);
  for(const {x,z,w,d} of canopies)grade(x,z,Math.hypot(w-1,d-.6)*.5+.44);
@@ -111,6 +115,7 @@ export function fixtures(kit){
  desks(kit);
  center(kit);
  arrival(kit);
+ loop(kit);
  programs(kit);
  for(const [x,z,yaw] of groupTables)if(near(x,z,364))table(x,z,yaw);
  // Solid walls, a jumpable roof, and an entrance recess. Do not let

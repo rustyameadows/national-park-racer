@@ -21,6 +21,7 @@ export function campgrounds(f,kit,patch,load){
  }
  natureCenter(f,kit,patch,load);
  blackApproach(f,patch);
+ blackLoop(f,kit,patch,load);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
@@ -73,6 +74,49 @@ function blackApproach(f,patch){
      assert(gap>(trail ? .619:2.33),'approach obstructed '+[px,pz,c[k],c[k+1],gap]);
     }
    }
+  }
+ }
+}
+
+// Test both LODs. The four roof spans and slopes come from separate
+// surveys, and the short tiled building has a different footprint.
+function blackLoop(f,kit,patch,load){
+ const top=roofHeight(kit,load);
+ const area=patch(f,-20224,-6336),a=area.vegetation.actors;
+ const find=(k,x,z)=>a.findIndex((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.036);
+ for(const [k,x,z,d,w,apex] of [
+  [11,-20287.96,-6422.04,11.95,13,1229.30],
+  [13,-20354.75,-6216.5,-159.21,9.21,1243.56],
+  [14,-20148.48,-6313.41,7.33,13.04,1228.41],
+  [15,-20089.85,-6466.69,98.35,12.37,1219.91]
+ ]){
+  const name='stationRoom'+k,j=find(name,x,z);
+  assert(j>=0,name+' missing');
+  const angle=d*Math.PI/180;
+  assert(Math.abs(a[j+7]-angle)<.001,name+' ridge axis '+Array.from(a.slice(j,j+10)));
+  for(const lod of kit.meshes[name]){
+   for(const u of [-.47*w,-1.25,.384,1.512,.47*w])for(const v of [-4.58,-3.31,-.057,1.93,4.67]){
+    const y=top(lod,u,v)+a[j+2]+f.datum;
+    // Allow the stack and its vent cap to project above the roof.
+    assert(y>apex-Math.abs(v)/3-.108&&y<apex-Math.abs(v)/3+.85,'roof gap '+[name,u,v,y]);
+   }
+  }
+ }
+ for(const [name,x,z] of [
+  ['Picnic',-20182.79,-6471.83],['SandTable',-20184.04,-6505.37],['SandTable',-20089.45,-6439.92],
+  ['Spout',-20196.53,-6358.91],['Blue',-20323.54,-6514.4],['Cabinet',-20318.13,-6514.44],['Red',-20310.59,-6514.55]
+ ]){
+  assert(find('pitch'+name,x,z)>=0,'Missing fixture '+name);
+ }
+ for(const lod of kit.meshes.pitchSandTable){
+  assert(Math.abs(top(lod,.21,.04)-.76)<.012);
+  assert(Math.abs(top(lod,.51,.667)-.419)<.012);
+ }
+ const yard=patch(f,-20288,-6528),c=yard.vegetation.colliders;
+ for(let x=-20330;x< -20303;x+=.218){
+  for(let k=0;k<c.length;k+=5){
+   const gap=Math.hypot(c[k]-x,c[k+1]+6516.45)-c[k+2];
+   assert(gap>.927,'drive-through clearance '+[x,c[k],c[k+1],gap]);
   }
  }
 }
@@ -200,7 +244,7 @@ function pitches(f,patch,s,camp){
      if(g(a,h)>.08)issue(id+' '+name+' inside stone',g(a,h),a,h);
     }
     if(range>({table:.119,ring:.109,grill:.167,post:.25}[name]))issue(id+' '+name+' footing',range,j,k);
-    const kf={table:'pitchTable',ring:camp==='black'||camp==='cotton'?'pitchFirebox':'pitchRing',post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),grill:'pitchBarbecue'}[name];
+    const kf={table:camp==='black'?'pitchSandTable':'pitchTable',ring:(camp==='black'&&id!=='61'&&id!=='92'||camp==='cotton')?'pitchFirebox':'pitchRing',post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),grill:'pitchBarbecue'}[name];
     let found=false;
     for(let i=0;i<a.length;i+=10){
      const range=Math.hypot(a[i+1]-j,a[i+3]-k);

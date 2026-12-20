@@ -84,9 +84,9 @@ export function pitchGrades(field,cx,cz,grids){
    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,radius,level,a,b,road-level);
   }
  }
- foundations((x,z,r)=>{
+ foundations((x,z,r,level)=>{
   if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>540)return;
-  const y=field.y(x,z);
+  const y=level==null?field.y(x,z):level-field.datum;
   for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,r,y);
  });
 }
@@ -98,10 +98,12 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
  function table(x,z,deg,support){
   const theta=deg*rad,c=Math.cos(theta),s=Math.sin(theta);
   const y=support??base(x,z);
-  put('pitchTable',x,y,z,1,1,1,theta,1);
+  const sand=x< -19920&&x> -20500&&z< -5925&&z> -6700;
+  put(sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:1);
   // The top slab catches a charged jump. The bench edges sit lower.
-  for(const u of [-.79,0,.79])for(const v of [-.575,0,.575]){
-   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(v?.474:.812));
+  for(const i of [-1,0,1])for(const v of [-.575,0,.575]){
+   const u=i*(sand?(v?.639:.701):.79);
+   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(sand?(v?.419:.76):(v?.474:.812)));
   }
   stain(x,z,2.29,.71,0);
   for(const u of [-.794,.794])for(const v of [-.732,0,.732]){
@@ -177,7 +179,7 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
     ring(r,s,0,false,.281);
    }else{
     const angle=camp==='indian'&&(id==='2'||id==='3')?(id==='2'?21:-18):turn;
-    ring(r,s,angle,low);
+    ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
    }
    if(!low&&g!=null)grill(g,h,face);
    stain(x,z,5.43,.36,2);

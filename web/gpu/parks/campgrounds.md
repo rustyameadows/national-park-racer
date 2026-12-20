@@ -76,3 +76,23 @@ is omitted. At the [California Riding and Hiking Trail](https://npgallery.nps.go
 the two posts support a tiny folded roof. The card on the board is
 drawn from the game's NPS trail data and deliberately simplified. Pass
 to its right between the small post and the brush.
+
+### Inside Black Rock
+
+The four comfort buildings have individual ridge heights, eave lines
+and footprints. The long west block is aligned to the [NPS photograph
+of the doors and two Joshua trees](https://npgallery.nps.gov/AssetDetail/5c4da912-b78d-45cc-847b-10533d3f2fd0).
+The east gable is visible behind [site 92](https://www.recreation.gov/camping/campsites/3516).
+The upper block follows the [three-door view](https://www.recreation.gov/camping/campsites/3713).
+The fourth uses the matched roof with inferred siding and entrances.
+These are exterior shells. Roof spans, pitches and both mesh resolutions
+are checked against the packed triangles.
+
+The drive-through island uses a stepped concrete drain, two different
+wash posts and a service cabinet. Follow the [pair of picnic signs](https://commons.wikimedia.org/wiki/File:Picnic_Sign_at_Black_Rock_Campground_(24762419022).jpg)
+off the paved lane to the small gravel turnout. The [accessible spur at
+61](https://www.recreation.gov/camping/campsites/3735) is paved. Light
+concrete slabs and cantilevered seats follow that photograph and views
+from [62](https://www.recreation.gov/camping/campsites/3656) and
+[63](https://www.recreation.gov/camping/campsites/3702). The apron edges,
+smaller pipes, shrub spacings and iron rings are photo estimates.
