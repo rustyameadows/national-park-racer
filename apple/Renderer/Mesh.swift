@@ -7,12 +7,14 @@ struct MeshVertex: Sendable {
     var normal: SIMD3<Float>
     var color: SIMD4<Float>
     var part: Float = -1
+    var rootHeight: Float = 0 // signed height in the source plant or pebble
     var uv: SIMD2<Float> = .zero
 }
 
 struct SceneMesh: Sendable {
     var vertices: [MeshVertex] = []
     var indices: [UInt32] = []
+    var glass: [UInt32] = []
     var hubs: [SIMD3<Float>] = []
     var patches: [MeshPatch] = []
 }

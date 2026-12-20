@@ -5,7 +5,11 @@ import simd
 struct DriveAssets: Sendable {
     let terrain, maple: SceneMesh
     let ground: SkullRockGround
-    let stone, loom, leaves, signs: Data
+    let stone, loom, nap, cedar, leaves, signs, sky, transport: Data
+    let content: ParkContent
+    let poseURL: URL
+    let probeRect: V4
+    let probeHeight: Float
     let map: CGImage?
 
     static func load() throws -> Self {
@@ -19,7 +23,12 @@ struct DriveAssets: Sendable {
         guard maple.hubs.count == 4 else { throw ParkContentError.invalid("Missing wheel positions") }
         let ground = try SkullRockGround(content: store)
         let textures = try JSONDecoder().decode([String:ParkBlock].self, from: store.manifest("textures"))
-        struct Site: Decodable { struct Files: Decodable { let leaves, signs: ParkBlock }; let files: Files }
+        struct Site: Decodable {
+            struct Files: Decodable { let leaves, signs, sky, light: ParkBlock }
+            let files: Files
+            let map: [Float]
+            let irr: Int
+        }
         let site = try JSONDecoder().decode(Site.self, from: store.manifest("JOTR-skull"))
         func image(_ name: String) throws -> Data {
             guard let block = textures[name], block.size == 1024*1024*4 else {
@@ -27,9 +36,18 @@ struct DriveAssets: Sendable {
             }
             return try store.load(block)
         }
+        guard site.irr == 2048, site.files.light.size == site.irr * site.irr * 4,
+              site.map.count == 5, site.map.allSatisfy(\.isFinite), site.map[2] > 0, site.map[4] > 0 else {
+            throw ParkContentError.invalid("Invalid Skull Rock light probe atlas")
+        }
         let terrain = try ParkGeometry.skullRock(content: store)
         return try Self(terrain: terrain, maple: maple, ground: ground,
-                        stone: image("stone"), loom: image("loom"), leaves: store.load(site.files.leaves), signs: store.load(site.files.signs),
+                        stone: image("stone"), loom: image("loom"), nap: image("nap"), cedar: image("cedar"),
+                        leaves: store.load(site.files.leaves), signs: store.load(site.files.signs),
+                        sky: store.load(site.files.sky), transport: store.load(site.files.light),
+                        content: store, poseURL: pose,
+                        probeRect: V4(site.map[0], site.map[1], site.map[2], site.map[3]) / 1.62,
+                        probeHeight: site.map[4] / 1.62,
                         map: SkullRockMap.image(ground: ground))
     }
 }

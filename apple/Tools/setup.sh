@@ -9,7 +9,7 @@ if ! xcrun --no-cache --toolchain Metal metal --version; then
   xcodebuild -downloadComponent MetalToolchain
   xcrun --no-cache --toolchain Metal metal --version
 fi
-for file in cast.json textures.json JOTR-skull.json pages; do
+for file in cast.json textures.json JOTR-skull.json JOTR-region.json pages; do
   if [[ ! -e ../web/gpu/bundles/$file ]]; then
     echo "Missing web/gpu/bundles/$file. Fetch the WebGPU asset commit." >&2
     exit 1

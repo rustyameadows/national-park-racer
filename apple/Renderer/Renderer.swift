@@ -9,19 +9,24 @@ private struct Frame {
     var model: Matrix
     var eye, sun, kart, motion: V4
     var leftRear, rightRear, leftFront, rightFront: V4
+    var probeRect, lens: V4
+    var lastWorld = matrix_identity_float4x4
+    var lastKart = matrix_identity_float4x4
+    var temporal = V4.zero
 }
 
 private struct GPUScene {
     let vertex, index: MTLBuffer
-    let count: Int
+    let count, glassCount: Int
     let patches: [MeshPatch]
 
     init(_ device: MTLDevice, _ mesh: SceneMesh, name: String) throws {
+        let indices = mesh.glass.isEmpty ? mesh.indices : mesh.indices + mesh.glass
         guard !mesh.vertices.isEmpty, !mesh.indices.isEmpty,
               let vertex = mesh.vertices.withUnsafeBytes({ bytes in
                   device.makeBuffer(bytes: bytes.baseAddress!,length: bytes.count,options: .storageModeShared)
               }),
-              let index = mesh.indices.withUnsafeBytes({ bytes in
+              let index = indices.withUnsafeBytes({ bytes in
                   device.makeBuffer(bytes: bytes.baseAddress!,length: bytes.count,options: .storageModeShared)
               }) else { throw ParkContentError.invalid("Could not upload \(name)") }
         vertex.label = name + " vertices"
@@ -29,15 +34,20 @@ private struct GPUScene {
         self.vertex = vertex
         self.index = index
         count = mesh.indices.count
+        glassCount = mesh.glass.count
         patches = mesh.patches
     }
 
-    func draw(_ encoder: MTLRenderCommandEncoder, _ frame: inout Frame, clip: Matrix) {
+    func draw(_ encoder: MTLRenderCommandEncoder, _ frame: inout Frame, clip: Matrix, glass: Bool = false) {
         encoder.setVertexBuffer(vertex, offset: 0, index: 0)
         encoder.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
         func range(_ start: Int, _ length: Int) {
             encoder.drawIndexedPrimitives(type: .triangle, indexCount: length, indexType: .uint32,
                                           indexBuffer: index, indexBufferOffset: start*4)
+        }
+        if glass {
+            if glassCount > 0 { range(count, glassCount) }
+            return
         }
         if patches.isEmpty { range(0,count); return }
         let m = clip.transpose.columns
@@ -57,35 +67,81 @@ private struct GPUScene {
     }
 }
 
+private struct FilmTargets {
+    let scene, depth, indirect: MTLTexture
+    let history: [MTLTexture]
+
+    init(device: MTLDevice, width: Int, height: Int) throws {
+        func target(_ name: String, _ format: MTLPixelFormat, divisor: Int = 1) throws -> MTLTexture {
+            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,
+                width:max(1,(width+divisor-1)/divisor),height:max(1,(height+divisor-1)/divisor),mipmapped:false)
+            spec.usage = [.renderTarget, .shaderRead]
+            spec.storageMode = .private
+            guard let result = device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid(name) }
+            result.label = name
+            return result
+        }
+        scene = try target("Scene radiance",.rgba16Float)
+        depth = try target("Camera depth",.depth32Float)
+        indirect = try target("Contact and glow",.rgba16Float,divisor:2)
+        history = try [target("Reprojection A",.rgba16Float),target("Reprojection B",.rgba16Float)]
+    }
+}
+
 @MainActor
 final class Renderer {
     static let format = MTLPixelFormat.bgra8Unorm_srgb
     let device: MTLDevice
     private let queue: MTLCommandQueue
-    private let shaded, sky, depthOnly: MTLRenderPipelineState
+    private let shaded, sky, depthOnly, masked, glass, gather, finish: MTLRenderPipelineState
     private let shadowState, skyState, depthState: MTLDepthStencilState
-    private let shadows, contact, stone, loom, leaves, signs: MTLTexture
+    private let shadows, contact, stone, loom, leaves, signs, nap, cedar, clouds, transport, slopeMap: MTLTexture
+    private let probeRect: V4
+    private let probeHeight: Float
+    private let coat: Coat
+    private let tracks: Tracks
+    private let dust: Dust
+    private let horizon: Horizon
+    private var previous: Frame?
+    private var previousTick: UInt64?
+    private var sampleIndex = 0
+    // A centered eight-point low-discrepancy sequence in pixel units.
+    private static let offsets: [SIMD2<Float>] = [
+        [1,-3],[-3,3],[5,-7],[-7,-1],[3,5],[-1,-5],[7,1],[-5,7]
+    ]
+    private var film: FilmTargets?
+    private var sunAnchor: V3?
     private let landscape, maple: GPUScene
     private let hubs: [V3]
     private let frames = DispatchSemaphore(value: 3)
 
     init(device: MTLDevice, assets: DriveAssets) throws {
         guard MemoryLayout<MeshVertex>.stride == 64, MemoryLayout<MeshVertex>.offset(of: \.uv) == 56,
-              MemoryLayout<Frame>.stride == 448,
+              MemoryLayout<Frame>.stride == 624, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
               let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary()
         else { throw ParkContentError.invalid("Metal library or buffer layout is invalid") }
         self.device = device
         self.queue = queue
         queue.label = "Parkbound"
-        func pipeline(_ vertex: String, _ fragment: String? = nil) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex: String, _ fragment: String? = nil, color: MTLPixelFormat = .rgba16Float,
+                      depthTest: Bool = true, translucent: Bool = false) throws -> MTLRenderPipelineState {
             let p = MTLRenderPipelineDescriptor()
             p.label = vertex
             p.vertexFunction = library.makeFunction(name:vertex)
             if let fragment {
                 p.fragmentFunction = library.makeFunction(name:fragment)
-                p.colorAttachments[0].pixelFormat = Renderer.format
+                p.colorAttachments[0].pixelFormat = color
+                if fragment == "printImage" { p.colorAttachments[1].pixelFormat = .rgba16Float }
+                if translucent {
+                    let attachment = p.colorAttachments[0]!
+                    attachment.isBlendingEnabled = true
+                    attachment.sourceRGBBlendFactor = .sourceAlpha
+                    attachment.destinationRGBBlendFactor = .oneMinusSourceAlpha
+                    attachment.sourceAlphaBlendFactor = .one
+                    attachment.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+                }
             }
-            p.depthAttachmentPixelFormat = .depth32Float
+            p.depthAttachmentPixelFormat = depthTest ? .depth32Float : .invalid
             return try device.makeRenderPipelineState(descriptor:p)
         }
         func depth(_ compare: MTLCompareFunction, write: Bool = true) throws -> MTLDepthStencilState {
@@ -105,15 +161,15 @@ final class Renderer {
             result.label = name
             return result
         }
-        func pattern(_ data: Data, _ name: String) throws -> MTLTexture {
-            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:1024,height:1024,mipmapped:true)
+        func pattern(_ data: Data, _ name: String, size: Int = 1024) throws -> MTLTexture {
+            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:size,height:size,mipmapped:true)
             spec.usage = .shaderRead
             spec.storageMode = .shared
             guard let result = device.makeTexture(descriptor:spec), let command = queue.makeCommandBuffer(),
                   let blit = command.makeBlitCommandEncoder() else { throw ParkContentError.invalid(name) }
             result.label = name
             data.withUnsafeBytes {
-                result.replace(region:MTLRegionMake2D(0,0,1024,1024),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:4096)
+                result.replace(region:MTLRegionMake2D(0,0,size,size),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:size*4)
             }
             blit.generateMipmaps(for:result)
             blit.endEncoding()
@@ -121,15 +177,30 @@ final class Renderer {
             return result
         }
         shaded = try pipeline("parkVertex","parkFragment")
+        glass = try pipeline("parkVertex","glassFragment",translucent:true)
+        masked = try pipeline("canopyVertex","canopyMask",color:.invalid)
+        gather = try pipeline("skyVertex","gatherLight",depthTest:false)
+        finish = try pipeline("skyVertex","printImage",color:Renderer.format,depthTest:false)
         sky = try pipeline("skyVertex","skyFragment")
         depthOnly = try pipeline("shadowVertex")
         shadowState = try depth(.less)
         depthState = try depth(.greater)
         skyState = try depth(.greaterEqual,write:false)
-        shadows = try map(2048,"Granite and sun")
+        shadows = try map(4096,"Granite and sun")
         contact = try map(1024,"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
         loom = try pattern(assets.loom,"Driver weave")
+        nap = try pattern(assets.nap,"Undercoat")
+        cedar = try pattern(assets.cedar,"Weathered cedar")
+        transport = try pattern(assets.transport,"Skull Rock indirect illumination",size:2048)
+        probeRect = assets.probeRect
+        probeHeight = assets.probeHeight
+        clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:false,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
+        slopeMap = try Self.gradients(device:device,queue:queue,library:library,stone:stone)
+        tracks = try Tracks(device:device,library:library)
+        dust = try Dust(device:device,library:library)
+        horizon = try Horizon(device:device,library:library,content:assets.content)
+        coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL)
         leaves = try MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true])
         signs = try MTKTextureLoader(device:device).newTexture(data:assets.signs,options:[.SRGB:true,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         landscape = try GPUScene(device,assets.terrain,name:"Skull Rock")
@@ -137,9 +208,34 @@ final class Renderer {
         hubs = assets.maple.hubs
     }
 
-    private func uniforms(pose: PBPose, camera: Chase, ground: SkullRockGround, aspect: Float) -> Frame {
+    private static func gradients(device: MTLDevice, queue: MTLCommandQueue,
+                                  library: MTLLibrary, stone: MTLTexture) throws -> MTLTexture {
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:stone.width,height:stone.height,mipmapped:true)
+        desc.storageMode = .private
+        desc.usage = [.shaderRead,.shaderWrite]
+        guard let texture = device.makeTexture(descriptor:desc),
+              let kernel = library.makeFunction(name:"mineralGradient"),
+              let command = queue.makeCommandBuffer(), let encoder = command.makeComputeCommandEncoder()
+        else { throw ParkContentError.invalid("Could not prepare mineral gradients") }
+        let pipeline = try device.makeComputePipelineState(function:kernel)
+        texture.label = "Filtered stone and sand gradients"
+        encoder.setComputePipelineState(pipeline)
+        encoder.setTexture(stone,index:0)
+        encoder.setTexture(texture,index:1)
+        encoder.dispatchThreads(MTLSize(width:stone.width,height:stone.height,depth:1),
+                                threadsPerThreadgroup:MTLSize(width:16,height:16,depth:1))
+        encoder.endEncoding()
+        guard let blit = command.makeBlitCommandEncoder() else { throw ParkContentError.invalid("Gradient mipmaps") }
+        blit.generateMipmaps(for:texture)
+        blit.endEncoding()
+        command.commit()
+        return texture
+    }
+
+    private func uniforms(pose: PBPose, camera: Chase, ground: SkullRockGround, aspect: Float, anchor: V3) -> Frame {
         let (eye,view) = camera.view(pose,ground:ground)
-        let projection = perspective(aspect:aspect,fov:0.82+Float(abs(pose.speed))*0.0035)
+        let fov: Float = 0.82+Float(abs(pose.speed))*0.0035
+        let projection = perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = normalize(V3(-0.87751,0.43048,0.21134))
         let p = pose.position
@@ -151,11 +247,12 @@ final class Renderer {
             return V4(h,movement)
         }
         return Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
-                     sunView:sunlight(p,sun:sun,radius:35), closeView:sunlight(p,sun:sun,radius:2.4),
+                     sunView:sunlight(anchor,sun:sun,radius:66), closeView:sunlight(p,sun:sun,radius:2.4),
                      model:matrix_identity_float4x4, eye:V4(eye,1),sun:V4(sun,0),
                      kart:V4(p,1),motion:V4(Float(pose.spinDistance),Float(pose.steer),Float(pose.charge),0),
                      leftRear:hub(0,pose.wheelRL),rightRear:hub(1,pose.wheelRR),
-                     leftFront:hub(2,pose.wheelFL),rightFront:hub(3,pose.wheelFR))
+                     leftFront:hub(2,pose.wheelFL),rightFront:hub(3,pose.wheelFR),
+                     probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(pose.speed)))
     }
 
     @discardableResult
@@ -167,10 +264,39 @@ final class Renderer {
         guard let color = descriptor.colorAttachments[0].texture,
               let command = queue.makeCommandBuffer() else { throw ParkContentError.invalid("Metal command buffer") }
         command.label = "Skull Rock drive"
-        var f = uniforms(pose:pose,camera:camera,ground:ground,aspect:Float(color.width)/Float(color.height))
+        if film?.scene.width != color.width || film?.scene.height != color.height {
+            previous = nil
+            film = try FilmTargets(device:device,width:color.width,height:color.height)
+        }
+        guard let film else { throw ParkContentError.invalid("Offscreen surfaces") }
+        // All landscape casters are static. Reuse their high-resolution map across frames.
+        let refresh = sunAnchor.map { simd_distance($0,pose.position) > 14 } ?? true
+        let anchor = refresh ? pose.position : (sunAnchor ?? pose.position)
+        var f = uniforms(pose:pose,camera:camera,ground:ground,aspect:Float(color.width)/Float(color.height),anchor:anchor)
+        // Project the moving kart separately so the parked camera and the
+        // moving background never share a velocity. A new view starts clean.
+        var snapshot = f
+        snapshot.model = pose.model
+        if let prior = previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
+           simd_length(prior.eye-f.eye) < 1.35, abs(prior.lens.z-f.lens.z)<0.45 {
+            f.lastWorld = prior.viewProjection * f.inverseViewProjection
+            f.lastKart = prior.viewProjection * prior.model * pose.model.inverse * f.inverseViewProjection
+            f.temporal.x = 1
+        }
+        let jitter = Self.offsets[sampleIndex] / 16
+        f.temporal.y = Float(sampleIndex)
+        f.temporal.z = jitter.x
+        f.temporal.w = jitter.y
+        var shift = matrix_identity_float4x4
+        shift.columns.3.x = 2*jitter.x/Float(color.width)
+        shift.columns.3.y = -2*jitter.y/Float(color.height)
+        f.viewProjection = shift * f.viewProjection
+        f.inverseViewProjection = f.viewProjection.inverse
         var rider = f
         rider.model = pose.model
+        let mask = try tracks.encode(command:command,pose:pose,hubs:hubs)
         for (index, target) in [shadows,contact].enumerated() {
+            if index == 0 && !refresh { continue }
             let pass = MTLRenderPassDescriptor()
             pass.depthAttachment.texture = target
             pass.depthAttachment.clearDepth = 1
@@ -185,31 +311,79 @@ final class Renderer {
             encoder.setDepthBias(0.000005,slopeScale:1.25,clamp:0.001)
             var close = UInt32(index)
             encoder.setVertexBytes(&close,length:4,index:2)
-            if index == 0 { landscape.draw(encoder,&f,clip:f.sunView) }
-            maple.draw(encoder,&rider,clip:f.closeView)
+            if index == 0 {
+                encoder.setRenderPipelineState(masked)
+                encoder.setFragmentTexture(leaves,index:0)
+                landscape.draw(encoder,&f,clip:f.sunView)
+            } else {
+                maple.draw(encoder,&rider,clip:f.closeView)
+            }
             encoder.endEncoding()
         }
-        descriptor.depthAttachment.clearDepth = 0
-        descriptor.depthAttachment.loadAction = .clear
-        descriptor.depthAttachment.storeAction = .dontCare
-        descriptor.colorAttachments[0].loadAction = .clear
-        descriptor.colorAttachments[0].storeAction = .store
-        guard let pass = command.makeRenderCommandEncoder(descriptor:descriptor) else {
+        let scene = MTLRenderPassDescriptor()
+        scene.depthAttachment.texture = film.depth
+        scene.depthAttachment.clearDepth = 0
+        scene.depthAttachment.loadAction = .clear
+        scene.depthAttachment.storeAction = .store
+        scene.colorAttachments[0].texture = film.scene
+        scene.colorAttachments[0].loadAction = .clear
+        scene.colorAttachments[0].storeAction = .store
+        guard let pass = command.makeRenderCommandEncoder(descriptor:scene) else {
             throw ParkContentError.invalid("Metal scene encoder")
         }
         pass.label = "Afternoon • Skull Rock"
-        pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-        for (i, texture) in [shadows,contact,stone,loom,leaves,signs].enumerated() {
+        pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
+        for (i, texture) in [shadows,contact,stone,loom,leaves,signs,nap,transport,clouds,slopeMap,mask,cedar].enumerated() {
             pass.setFragmentTexture(texture,index:i)
         }
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
         landscape.draw(pass,&f,clip:f.viewProjection)
+        horizon.draw(pass)
+        pass.setCullMode(.none)
+        pass.setRenderPipelineState(shaded)
+        pass.setDepthStencilState(depthState)
         maple.draw(pass,&rider,clip:f.viewProjection)
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(sky)
         pass.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
+        let eye = V3(f.eye.x,f.eye.y,f.eye.z)
+        coat.draw(pass,distance:simd_distance(eye,pose.position),speed:Float(pose.speed),time:Float(pose.ticks)/120)
+        pass.setDepthStencilState(skyState)
+        pass.setRenderPipelineState(glass)
+        pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
+        landscape.draw(pass,&f,clip:f.viewProjection,glass:true)
+        maple.draw(pass,&rider,clip:f.viewProjection,glass:true)
+        dust.draw(pass,pose:pose,hubs:hubs,ground:ground)
         pass.endEncoding()
+
+        func fullscreen(_ pipeline: MTLRenderPipelineState, _ texture: MTLTexture,
+                        _ inputs: [MTLTexture], _ name: String) throws {
+            let output = MTLRenderPassDescriptor()
+            output.colorAttachments[0].texture = texture
+            output.colorAttachments[0].loadAction = .dontCare
+            output.colorAttachments[0].storeAction = .store
+            if pipeline === finish {
+                output.colorAttachments[1].texture = film.history[sampleIndex & 1]
+                output.colorAttachments[1].loadAction = .dontCare
+                output.colorAttachments[1].storeAction = .store
+            }
+            guard let encoder = command.makeRenderCommandEncoder(descriptor:output)
+            else { throw ParkContentError.invalid(name) }
+            encoder.label = name
+            encoder.setRenderPipelineState(pipeline)
+            encoder.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
+            for (id,input) in inputs.enumerated() { encoder.setFragmentTexture(input,index:id) }
+            encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
+            encoder.endEncoding()
+        }
+        try fullscreen(gather,film.indirect,[film.scene,film.depth,shadows],"Contact, scattered light and bloom")
+        try fullscreen(finish,color,[film.scene,film.depth,film.indirect,film.history[(sampleIndex+1) & 1]],
+                       "Temporal antialiasing, lens and film response")
+        previous = snapshot
+        previousTick = pose.ticks
+        sampleIndex = (sampleIndex+1) % Self.offsets.count
+        if refresh { sunAnchor = anchor }
         if let drawable {
             command.present(drawable)
             command.addCompletedHandler { [frames] _ in frames.signal() }

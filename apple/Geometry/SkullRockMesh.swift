@@ -48,7 +48,8 @@ extension ParkGeometry {
             case 4: return distance < 115 && draw.visible(at: distance * 1.75)
             case 5: return distance < 95 && draw.visible(at: distance)
             case 7: return distance < 34 && draw.visible(at: distance)
-            default: return false // glass requires a separate transparent pass
+            case 11: return distance < 95 && draw.visible(at: distance)
+            default: return false
             }
         }
         try append(base, bits: site.bits, files: site.files.geometry,
@@ -189,18 +190,10 @@ extension ParkGeometry {
                 let material: Float
                 let color: SIMD3<Float>
                 switch draw.kind {
-                case 1:
-                    let path = min(1, max(0, (0.56 - ink.x) * 7))
-                    let soil = SIMD3<Float>(0.384, 0.229, 0.147)
-                    let sand = SIMD3<Float>(0.539, 0.342, 0.207)
-                    let baseColor = soil + (sand - soil) * path
-                    let gravel = min(1, max(0, 0.35 * (1 - path) + 0.65 * ink.y))
-                    let dry = baseColor + (SIMD3(0.615, 0.468, 0.343) - baseColor) * (0.52 * gravel)
-                    color = dry * (0.224 + 0.776 * ink.w)
-                    material = 1
-                case 2:
-                    color = granite(ink: ink, n: normal, vein: v) * (0.30 + 0.70 * ink.w)
-                    material = 2
+                case 1, 2:
+                    // Keep the path, mineral and crevice controls in their original channels.
+                    color = tint
+                    material = Float(draw.kind)
                 case 4, 7:
                     color = pigment(tint * placement.tint)
                     material = draw.kind == 4 && ink.w > 0.89 ? 8 : Float(draw.kind)
@@ -215,11 +208,17 @@ extension ParkGeometry {
                 }
                 var vertex = MeshVertex(position: position, normal: normal, color: SIMD4(color, material))
                 vertex.uv = SIMD2(u, v)
-                if draw.kind == 1 { vertex.part = -1 - ink.z }
+                vertex.part = -1 - ink.w
+                vertex.rootHeight = vertices.float(o + 4)
                 mesh.vertices.append(vertex)
             }
-            for i in local { mesh.indices.append(i + firstVertex) }
+            if draw.kind == 11 {
+                for i in local { mesh.glass.append(i + firstVertex) }
+            } else {
+                for i in local { mesh.indices.append(i + firstVertex) }
+            }
         }
+        guard mesh.indices.count > start else { return }
         mesh.patches.append(MeshPatch(center: draw.center, extent: draw.extent,
                                       start: start, count: mesh.indices.count - start))
     }

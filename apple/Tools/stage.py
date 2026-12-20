@@ -24,7 +24,7 @@ def stage(source, destination):
         raise ValueError("The app's resources and source bundle must be separate")
     (destination / "pages").mkdir(exist_ok=True, parents=True)
     files = {}
-    for name in ("cast", "textures", "JOTR-skull"):
+    for name in ("cast", "textures", "JOTR-skull", "JOTR-region"):
         path = source / (name + ".json")
         catalogue = json.loads(path.read_bytes())
         if name == "cast":
@@ -32,8 +32,13 @@ def stage(source, destination):
             if maple["name"] != "Maple":
                 raise ValueError("Expected Maple at driver 0")
             catalogue = dict(catalogue, drivers=[maple])
+        if name == "JOTR-region":
+            # The skyline only needs the coarse elevation grid.
+            grid = {k:catalogue[k] for k in ("version","code","bounds","utm","coarse")}
+            grid["files"] = {"ridges":catalogue["files"]["ridges"]}
+            catalogue = grid
         if name == "textures":
-            catalogue = {key:catalogue[key] for key in ("stone", "loom")}
+            catalogue = {key:catalogue[key] for key in ("stone", "loom", "nap", "cedar")}
         for relative, _, _, _, size, digest in blocks(catalogue):
             relative = relative[1:] if relative.startswith("/") else relative
             if relative != "pages/" + digest[:24] + ".bin" or not re.fullmatch(r"[a-f0-9]{64}", digest):

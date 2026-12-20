@@ -76,7 +76,8 @@ final class GameView: MTKView, MTKViewDelegate {
         isPaused = true
         preferredFramesPerSecond = 60
         colorPixelFormat = Renderer.format
-        depthStencilPixelFormat = .depth32Float
+        // The renderer owns its shader-readable depth attachment.
+        depthStencilPixelFormat = .invalid
         autoResizeDrawable = false
         framebufferOnly = true
         delegate = self

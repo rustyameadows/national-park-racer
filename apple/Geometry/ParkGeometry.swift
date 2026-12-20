@@ -6,7 +6,7 @@ import simd
 enum ParkGeometry {
     private struct Actor: Decodable {
         let name: String
-        let start, parts, opaque, glass: Int
+        let start, parts, opaque, glass, head: Int
         let tires: [Int]
         let shapes: [[Int]]
         let files: Buffers
@@ -40,7 +40,7 @@ enum ParkGeometry {
               actor.files.ib.size.isMultiple(of: 4),
               actor.opaque > 0, actor.opaque.isMultiple(of: 3),
               actor.opaque <= actor.files.ib.size / 4,
-              actor.glass == actor.files.ib.size / 4 - actor.opaque
+              actor.glass.isMultiple(of: 3), actor.glass == actor.files.ib.size / 4 - actor.opaque
         else { throw ParkContentError.invalid("Maple's rig and the recorded pose do not match") }
 
         let poses = try frame.poses.map { try Placement(rows: $0) }
@@ -99,21 +99,29 @@ enum ParkGeometry {
                         throw ParkContentError.invalid("Invalid Maple vertex position")
                     }
                     let ink = vertices.ink(offset + 16)
-                    let albedo = pigment(ink.xyz) * (0.45 + 0.55 * ink.w)
+                    // Preserve the unscaled, part-local rest coordinates so
+                    // the material turns with each wheel. UVs are free once
+                    // the morph lookup above is resolved. Pack four halves
+                    // and unpack them at the vertex stage before interpolation.
+                    let xy = UInt32(Float16(p.x).bitPattern) | (UInt32(Float16(p.y).bitPattern) << 16)
+                    let occlusion = ink.w + (slot < actor.head ? 2 : 0)
+                    let za = UInt32(Float16(p.z).bitPattern) | (UInt32(Float16(occlusion).bitPattern) << 16)
                     var vertex = MeshVertex(position: position, normal: transform.normal(n),
-                                            color: SIMD4(albedo, Float(material)))
+                                            color: SIMD4(ink.xyz, Float(material)))
                     vertex.part = part[slot]
+                    vertex.uv = SIMD2(Float(bitPattern: xy), Float(bitPattern: za))
                     mesh.vertices.append(vertex)
                 }
             }
         }
-        // The last range is transparent glass and corneas. Do not draw opaque
-        // shells over the driver's eyes until the renderer has a glass pass.
+        // The second draw uses the exact same vertex buffer with depth writes disabled.
+        mesh.glass.reserveCapacity(actor.glass)
         try ib.withUnsafeBytes { (indices: UnsafeRawBufferPointer) in
-            for i in 0..<actor.opaque {
+            for i in 0..<(actor.opaque + actor.glass) {
                 let index = indices.uint32(i * 4)
                 guard index < count else { throw ParkContentError.invalid("Maple index outside vertex buffer") }
-                mesh.indices.append(UInt32(index))
+                if i < actor.opaque { mesh.indices.append(UInt32(index)) }
+                else { mesh.glass.append(UInt32(index)) }
             }
         }
         return mesh
