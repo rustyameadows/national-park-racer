@@ -656,14 +656,17 @@ func _drive(i:int,throttle:float,steer:float,assisted:bool,reverse:=false)->void
 		for j in DRIVERS:
 			if j==i or path!=branch[j] or absent(j):continue
 			var gap:=fposmod(meters[j]-d+total*.5,total)-total*.5
-			if gap< -2.53 or gap>6.68:continue
+			if gap< -7.6 or gap>7.6:continue
 			var x:=lane[j]-lane[i]
 			if absf(x)>3.9:continue
-			var advance:=clampf((3.45-absf(gap))/1.65,.0,1.)
+			# Ease off a merge before the faster kart arrives. This only
+			# limits a pilot's steering into a neighbouring lane.
+			var approaching:=clampf(signf(gap)*(speed[i]-speed[j]),.0,16.)
+			var advance:=1.-smoothstep(2.47,4.08,absf(gap)-.22*approaching)
 			var difference:=signf(x)
-			if absf(x)>1.25 and turn_in[i]*difference>.0:
-				var room:=maxf(.0,(absf(x)-2.13)*3.05)
-				turn_in[i]=lerpf(turn_in[i],difference*minf(room,absf(turn_in[i])),advance*.64)
+			if absf(x)>.74 and turn_in[i]*difference>.0:
+				var room:=maxf(.0,(absf(x)-1.93)*3.87)
+				turn_in[i]=lerpf(turn_in[i],difference*minf(room,absf(turn_in[i])),advance*.96)
 			if gap>1.92 and absf(x)<1.86 and speed[i]>speed[j]+.52:
 				clearance=minf(clearance,gap-1.88)
 		if clearance<3.6:speed[i]=maxf(0.,speed[i]-H*16.*(1.-smoothstep(.0,3.6,clearance)))

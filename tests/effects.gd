@@ -453,6 +453,11 @@ func _meter(stage:Stage,hud:Probe) -> void:
 		await _redraw(hud)
 		_check(hud.cells==expected and hud.text.has("BANKED") and hud.text.has("SHIFT"),
 				"HUD lights %d spendable cells"%(i+1))
+	stage.controls.using_pad=true
+	await _redraw(hud)
+	_check(hud.cells==expected and hud.text.has("ZL / ZR") and not hud.text.has("SHIFT"),
+			"both rear triggers spend the same charges")
+	stage.controls.using_pad=false
 	r.slide_side=1.
 	for j in 74:r.items.earn(r,0,true,1.)
 	await _redraw(hud)
@@ -581,6 +586,8 @@ func _mounted() -> void:
 	stage.hud=hud
 	root.add_child(stage)
 	stage.set_process(false)
+	# Specify the input for keyboard legends even with a controller connected.
+	stage.controls.bind_device(stage.controls.KEYBOARD)
 	await _redraw(hud)
 	_check(stage.waiting and hud.text.has("Drive") and hud.text.has("Items on") and hud.badges.size()==7,"grid advertises all seven items")
 	_key(stage,KEY_I)

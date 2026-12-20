@@ -235,6 +235,9 @@ func _redraw(hud: Display) -> void:
 func _mounted(stage: Stage, hud: Display) -> void:
 	var r := stage.race
 	var kit := r.items
+	# A paired desktop controller may be active when the scene starts.
+	# Pin the keyboard path for these assertions, then check the pad too.
+	stage.controls.bind_device(stage.controls.KEYBOARD)
 	stage.waiting = true
 	await _redraw(hud)
 	var pool := hud.icons.duplicate()
@@ -263,6 +266,10 @@ func _mounted(stage: Stage, hud: Display) -> void:
 	var shown := r.power
 	_check(shown in range(Badges.ART.size()) and hud.icons == PackedInt32Array([shown]) and hud.captions.has("E"),
 			"the real item is revealed in the action slot on contact")
+	stage.controls.using_pad = true
+	await _redraw(hud)
+	_check(hud.captions.has("L") and not hud.captions.has("E"), "the same item uses the left shoulder on a controller")
+	stage.controls.using_pad = false
 	_check(not gate.coin.visible and stage.pickups.catches.size() > 0 and stage.pickups.catches[0].visible,
 			"collection hides the offer and starts the catch animation")
 	var collected := r.time

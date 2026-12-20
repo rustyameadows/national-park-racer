@@ -268,7 +268,12 @@ func _cost(r:RefCounted,i:int,x:float,v:float,aim:float,target:float,danger:floa
 		var room:=absf(there-target)
 		var buffer:=1.-smoothstep(2.1,6.5,overlap)
 		price+=maxf(.0,2.34-room)*4.9*buffer
-		if absf(gap)<2.52 and (target-r.lane[j])*(x-r.lane[j])<0.:price+=12.
+		# Respect a kart already pulling alongside. Compare time to the
+		# rear bumper so a quicker driver gets the same room from either side.
+		var approach:=clampf(signf(gap)*closing,.0,16.)
+		var merging:=absf(x-r.lane[j])>.68 and minf(v,r.speed[j])>8.
+		var window:=2.52+(.32*approach if merging else .0)
+		if absf(gap)<window and (target-r.lane[j])*(x-r.lane[j])<0.:price+=12.
 	return price
 
 func _supplies(r:RefCounted,i:int,d:float,x:float,v:float,aim:float)->float:

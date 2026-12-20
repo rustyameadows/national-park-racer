@@ -5,6 +5,7 @@ const Race:=preload("res://race.gd")
 const Transmission:=preload("res://drivetrain.gd")
 const Track:=preload("res://tests/handling.gd").Track
 const Desert:=preload("res://route.gd")
+const Contact:=preload("res://collisions.gd")
 const H:=Race.H
 const KPH:=3.6/Desert.scale_m
 var passed:=0
@@ -145,8 +146,10 @@ func impacts()->void:
 		var r:=test_car(Transmission.TOP)
 		r.engine.fill(1.)
 		r.meters[1]=r.meters[0]
-		r.lane[0]=-.91
-		r.lane[1]=.91
+		# Always start the strike with the same .048 overlap, even if
+		# the contact envelope changes to match a wheel upgrade.
+		r.lane[0]=-(Contact.HW-.024)
+		r.lane[1]=Contact.HW-.024
 		r.speed[1]=r.speed[0]
 		r.lateral[1]=-lateral
 		r.gears[0].engage(r.speed[0],H,false)

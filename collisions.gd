@@ -2,7 +2,10 @@ extends RefCounted
 ## Resolve contacts in world space. Laps and forks share the same space but
 ## never share a lane number. Compare the footprints of the two oriented karts.
 const Transmission:=preload("drivetrain.gd")
-const HW:=.934
+# Wheels are widest at the rear axle. Keep the original bumper-to-bumper
+# length, with the corners cut back to follow the nose and the tyre arcs.
+const HW:=.825
+const RADIUS:=.625
 const HL:=1.19
 const COUNT:=12
 const CLEAN_GAP:=.50
@@ -39,17 +42,48 @@ func _init():
 	for v in [_on_track,_last_touch,_neighbors]:v.resize(COUNT)
 	_last_touch.fill(-10.)
 
+func _span(a:int,b:int,axis:Vector3)->float:
+	return (HW-RADIUS)*(absf(axle[a].dot(axis))+absf(axle[b].dot(axis)))+(HL-RADIUS)*(absf(fore[a].dot(axis))+absf(fore[b].dot(axis)))+2.*RADIUS
+
+# Project the supporting edge onto the tangent to the most separating face.
+# Parallel edges contribute a range. An oblique box contributes one corner.
+func _edge(i:int,n:Vector3,t:Vector3)->Vector2:
+	var x:=axle[i].dot(n)
+	var y:=fore[i].dot(n)
+	var w:=HW-RADIUS
+	var h:=HL-RADIUS
+	var edge:=Vector2.ZERO
+	if absf(x)<.0001:edge.y+=w
+	else:edge.x+=signf(x)*w*axle[i].dot(t)
+	if absf(y)<.0001:edge.y+=h
+	else:edge.x+=signf(y)*h*fore[i].dot(t)
+	return edge
+
 func _test(a:int,b:int)->bool:
 	var delta:=center[b]-center[a]
 	if delta.length_squared()>10.7 or absf(delta.dot(rt[a].cross(fw[a])))>1.18:return false
 	depth=10.
 	for axis:Vector3 in [axle[a],axle[b],fore[a],fore[b]]:
 		var offset:=delta.dot(axis)
-		var overlap:=HW*(absf(axle[a].dot(axis))+absf(axle[b].dot(axis)))+HL*(absf(fore[a].dot(axis))+absf(fore[b].dot(axis)))-absf(offset)
+		var overlap:=_span(a,b,axis)-absf(offset)
 		if overlap<=0.:return false
 		if overlap<depth:
 			depth=overlap
 			normal=axis if offset>0. else -axis
+	if depth>=2.*RADIUS:return true
+	# Outside the face span the closest feature is a rounded corner.
+	# Keep jumps vertical: only the road-plane displacement enters the arc.
+	var t:=normal.cross(rt[a].cross(fw[a])+rt[b].cross(fw[b])).normalized()
+	var edge:=_edge(a,normal,t)+_edge(b,normal,t)
+	var along:=delta.dot(t)-edge.x
+	var beyond:=along-clampf(along,-edge.y,edge.y)
+	if absf(beyond)>.0001:
+		var axis:=(normal*(2.*RADIUS-depth)+t*beyond).normalized()
+		var overlap:=_span(a,b,axis)-delta.dot(axis)
+		if overlap<=0.:return false
+		if overlap<depth:
+			depth=overlap
+			normal=axis
 	return true
 
 func _move_body(r:RefCounted,i:int,x:Vector3)->void:
@@ -176,7 +210,7 @@ func _overtake(r:RefCounted,a:int,b:int)->void:
 		if absf(x)>.58:return
 		var diff:=center[b]-center[a]
 		var side:=diff.dot(rt[a])
-		var width:=HW*(absf(axle[a].dot(rt[a]))+absf(axle[b].dot(rt[a])))+HL*(absf(fore[a].dot(rt[a]))+absf(fore[b].dot(rt[a])))
+		var width:=_span(a,b,rt[a])
 		if absf(side)>=width and absf(side)-width<=CLEAN_GAP and absf(diff.dot(rt[a].cross(fw[a])))<.65:
 			_phase[id]=2 if side>0. else -2
 		return
