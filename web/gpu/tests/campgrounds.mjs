@@ -20,6 +20,7 @@ export function campgrounds(f,kit,patch,load){
   pitches(f,patch,s,camp);
  }
  natureCenter(f,kit,patch,load);
+ blackApproach(f,patch);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
@@ -43,6 +44,37 @@ function roofHeight(kit,load){
   }
   return top;
  };
+}
+
+function blackApproach(f,patch){
+ const area=patch(f,-20032,-6592),a=area.vegetation.actors,c=area.vegetation.colliders;
+ function check(k,x,z){
+  assert(a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.051),k);
+ }
+ for(const [type,x,z] of [['Canyon',-20030.84,-6652.37],['Wildlife',-20042.57,-6606.15],
+  ['Mail',-20029.86,-6654.24],['Trailhead',-20016.77,-6557.17],['Limit',-20035.21,-6627.34]]){
+  check('station'+type,x,z);
+ }
+ check('joshuaFork',-20031.12,-6649.92);
+ // Both actual through lanes pass the squared timber without climbing
+ // the shoulder. Leave a kart's width through the little hiking trail.
+ for(const r of f.roads){
+  const name=f.meta.names[r.name];
+  const trail=name==='California Riding and Hiking';
+  if(!trail&&name!=='Black Rock Campground')continue;
+  for(let i=2;i<r.xy.length;i+=2){
+   const x=r.xy[i-2],z=r.xy[i-1],u=r.xy[i]-x,v=r.xy[i+1]-z;
+   if(x< -20083||x> -19970||z> -6515)continue;
+   for(let j=0,n=Math.ceil(Math.hypot(u,v)*4);j<=n;j++){
+    const px=x+u*j/n,pz=z+v*j/n;
+    if(trail?(px< -20026||px> -20009):(pz> -6574||pz< -6666))continue;
+    for(let k=0;k<c.length;k+=5){
+     const gap=Math.hypot(c[k]-px,c[k+1]-pz)-c[k+2];
+     assert(gap>(trail ? .619:2.33),'approach obstructed '+[px,pz,c[k],c[k+1],gap]);
+    }
+   }
+  }
+ }
 }
 
 function natureCenter(f,kit,patch,load){

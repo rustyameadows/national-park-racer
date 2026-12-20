@@ -119,9 +119,9 @@ def wood(m,line,width,tip,main,index,lod):
                 m.f.append([b+k0,b+k1,b+5])
 
 
-def tree(variant,lod):
+def tree(variant,lod,profile=None):
     m=Model()
-    profile=[KNEE,GIANT,TWINS,CROOK,YOUNG][variant]
+    if profile is None:profile=[KNEE,GIANT,TWINS,CROOK,YOUNG][variant]
     for i,(line,width,size) in enumerate(profile):
         q=random.Random(6532+413*variant+7*i).uniform
         wood(m,line,width,size,i==0,variant*13+i,lod)

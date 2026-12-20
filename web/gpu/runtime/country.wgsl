@@ -836,6 +836,20 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let ragged=1.-smoothstep(.0,1.11,outside+.14*(rock.g-.47));
  asphalt*=max(.28,stain-.094*tireLane+.24*(m.g-.39)+.38*(grit.b-.33)-sealing);
  asphalt=mix(asphalt,gravel,ragged*(.034+.223*(1.-scatter)));
+ // Black Rock's two sun-bleached lanes. Decomposed shoulders sit
+ // on the asphalt. Leave the full road width in the tyre solver.
+ if(desert&&kind==5.&&abs(p.x+20032.)<56.&&abs(p.z+6608.)<73.){
+  let mask=(1.-smoothstep(19.,53.,abs(p.x+20032.)))*(1.-smoothstep(55.,73.,abs(p.z+6608.)));
+  let verge=1.-smoothstep(.31,.889,outside+.23*(grit.g-.468)+.354*(chip.r-.526));
+  let seam=sat((fines.g-.398)*2.1+.63*rock.g);
+  let ridge=exp(-sq((gap-.92+.132*(veins.r-.361))*4.1));
+  let tread=exp(-sq((gap-.852+.214*(chip.g-.471))*1.23));
+  let ochre=mix(vec3f(.231,.164,.111),vec3f(.61,.407,.229),.483*grit.g+.41*variation);
+  let pebbles=ochre*(.681+.421*grit.g+.492*(chip.r-.409));
+  let sunburn=asphalt*vec3f(1.469,1.519,1.473)*(.94+.61*(fines.r-.483)+.54*(chip.r-.469));
+  let worn=mix(sunburn,pebbles,sat(.066+.123*seam+.237*ridge*seam+.141*tread));
+  asphalt=mix(asphalt,mix(worn,pebbles,verge),mask);
+ }
  // Fine, pale wash gravel at Sheep Pass and on Geology Tour Road.
  // The darker compacted ruts follow the measured lane. Fade the pair
  // at intersections and across the wider stopping apron.
@@ -958,6 +972,17 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   color=parking(p,color,grit.g);
  }
  color=mix(color,grade,road);
+ // The NPS centreline ends at the boundary. In the rear view,
+ // continue Black Rock Canyon Rd over the aerial trace outside
+ // the park. This is scenery only and does not extend navigation.
+ if(desert&&p.x> -20034.&&p.x< -20018.&&p.z< -6671.9&&p.z> -6786.){
+  let t=-6671.9-p.z;
+  let eastward=3.19*(1.-sq(1.-min(t/31.,1.)))-.68*smoothstep(48.,109.,t);
+  let width=abs(p.x+20027.6-eastward)+.27*(grit.g-.49);
+  let edge=1.-smoothstep(2.55,3.02,width);
+  let dirt=mix(gravel,vec3f(.123,.114,.113),.943*edge);
+  color=mix(color,dirt*(.64+.832*fines.g),smoothstep(.03,2.,t)*(1.-smoothstep(68.,113.,t))*(1.-smoothstep(3.1,4.37,width)));
+ }
  if(landing>.01){
   // Gravel parking apron. A chipped edge crosses the asphalt at a
   // diagonal. Keep the cut continuous at subpixel and half-metre scales.
@@ -1369,6 +1394,10 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    base=albedo*max(.156,.791+2.34*(uneven-.5)-.44*pitting+.33*(grit.r-.371))+.144*dust;
   }
   if(enamel){
+   // Fine sand borne against the front of a printed panel. Keep the
+   // irregular highlights underneath the lettering so it holds at speed.
+   let oxidized=smoothstep(.39,.596,.43*patches.g+.31*fleck.r+.26*grit.a);
+   base=base*(.88+.177*oxidized+.281*(grit.g-.48))+.009*sq(oxidized);
    base=mix(base,select(vec3f(.009,.006,.004),vec3f(.99,.956,.907),a>.697),letters.r);
   }
   // Notice panels have their own type plate. No mutable fees are baked in.

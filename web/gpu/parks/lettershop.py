@@ -343,6 +343,8 @@ def mask():
     aggregate(stencils)
     rates(stencils)
     window_cast(stencils)
+    from blackrock_type import arrival
+    arrival(stencils[0])
     data = Image.merge('RGB',stencils)
     out = io.BytesIO()
     data.save(out,format='PNG',compress_level=8)

@@ -54,3 +54,25 @@ The [current front view](https://www.nps.gov/jotr/planyourvisit/physical-mobilit
 ## Regression checks
 
 Run `node web/gpu/tests/terrain.mjs /path/to/game/gpu` with a freshly built game. The campground tests are part of this suite. They also run with `QUICK=1 CAMPS=1`. The tests build real terrain pages, check lane widths and crossfalls, inspect marker and fixture IDs, sample uphill approaches, inspect amphitheater benches and paths, and compare stone feet with the underlying ground or a second supporting stone. A clear path is evidence about the game, not a statement about real access.
+
+### Black Rock Canyon Road
+
+Approach the campground at 34.076006, −116.387975. Look south along
+the inbound side from the north split. The two signposts are 1.35 m
+apart. The arm of the mailbox, reflector and yellow stakes should be
+visible in front of the weathered rail. Behind the sign, the young tree
+has three heads and a broken branch. The [NPS entrance photograph](https://npgallery.nps.gov/AssetDetail/257b8369-4fa2-43ae-acde-d649464600f3)
+and 2017 returns inform the composition. The fork is taller than the
+returns suggest to keep the crowns above the sign at kart height.
+Small posts, rail ends, plants and cobbles are art placements. On the
+outbound side, the short strip of road beyond the boundary follows
+the 2022 aerial. The park's playable boundary is unchanged.
+
+The [wildlife sign](https://npgallery.nps.gov/AssetDetail/60ca2004-cf74-4839-b068-9fcb95334b41)
+lines up with seven isolated returns. Locations of the registration board,
+15 mph plaque and [fuelwood notice](https://npgallery.nps.gov/AssetDetail/2ec7e2e6-963a-4376-99f3-ecda5d3e09be)
+are approximate. All depict a visit in the 2016–23 period. The fee strip
+is omitted. At the [California Riding and Hiking Trail](https://npgallery.nps.gov/AssetDetail/aebef48a-58d0-45b6-849f-4777f346b5c7)
+the two posts support a tiny folded roof. The card on the board is
+drawn from the game's NPS trail data and deliberately simplified. Pass
+to its right between the small post and the brush.
