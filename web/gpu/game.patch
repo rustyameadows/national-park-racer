@@ -405,35 +405,6 @@
  			_scarf(i)
  	_geo.clear()
  	pose(0,0,0)
---- a/trail_racers.gd
-+++ b/trail_racers.gd
-@@ -85,7 +85,7 @@
- ]
- # Neutral convergence is chosen independently of the socket angle.
- # A foreshortened profile still needs a visible strip of eye white.
--const CONVERGENCE:=[.127,.142,.099,.084,.183,.171,.138,.117,.114,.124,.119,.201]
-+const CONVERGENCE:=[.156,.122,.061,.174,.155,.211,.174,.169,.179,.177,.137,.231]
- 
- 
- func _init(car:Node3D,number:int)->void:
-@@ -1000,7 +1000,7 @@
- 				.0055-.0007*v*v),"fffbee",JEWEL)
- 	c._commit(pupil)
- 	pupil.rotation.y=CONVERGENCE[id]*signf(eye.position.x)
--	if c._hero:
-+	if c._hero or Engine.get_main_loop().get_meta("webgpu",false):
- 		c._begin()
- 		_dome(rad*1.036,.0061,.0037,"ffffff",40,8)
- 		_glass(pupil,"Cornea")
-@@ -1612,7 +1612,7 @@
- 		var wink:=.0
- 		if i and id in [PIP,RIFF,SCOUT,DASH] and t<2.:
- 			wink=.91*(1.-smoothstep(.027,.169,absf(t-.64-.08*(id%4))))
--		irises[i].rotation=Vector3(gaze_y*.59-.008,s*CONVERGENCE[id]-focus*.59,0.)
-+		irises[i].rotation=Vector3(gaze_y*.59+.026,s*CONVERGENCE[id]-focus*.59,0.)
- 		var shut:=1.-clampf(blink*(1.-squint+alert)*(1.-wink),0.,1.)
- 		eyelids[i].set_blend_shape_value(0,1.-absf(shut*2.-1.))
- 		eyelids[i].set_blend_shape_value(1,maxf(0.,shut*2.-1.))
 --- a/explore/ground.gd
 +++ b/explore/ground.gd
 @@ -32,6 +32,7 @@

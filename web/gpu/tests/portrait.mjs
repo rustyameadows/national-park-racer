@@ -1,0 +1,85 @@
+// Run on the shipped WebGPU cast. Check the animated join and every
+// individual shape key after page decompression and normal packing.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {unpack as unpackPage} from '../runtime/unpack.js';
+const dir=process.argv[2],cast=JSON.parse(readFileSync(join(dir,'cast.json')));
+
+function unpack(pack){
+ const data=Buffer.alloc(pack.size);
+ let chunk=0;
+ for(const [name,offset,count,width] of pack.chunks){
+  const src=gunzipSync(readFileSync(join(dir,name)));
+  assert.equal(src.length,count*width);
+  unpackPage(src,data,offset,count,width,pack.steps?.[chunk]);
+  chunk++;
+ }
+ return data;
+}
+let joins=0,keys=0,blinks=0;
+for(const driver of cast.drivers){
+ const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
+ const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
+ const xyz=i=>vb.toString('hex',i*32,i*32+12);
+ const faces=new Map(),seam=new Map(),sets=new Map();
+ for(const [part,first,n] of driver.shapes){
+  sets.set(part,{first,n,max:Array(n).fill(0)});
+  if(n===2)blinks++;
+  keys+=n;
+ }
+ for(let i=0;i<vb.length/32;i++){
+  if(actor(i)===0)faces.set(xyz(i),i);
+  const part=sets.get(actor(i));
+  if(!part)continue;
+  const {first,n,max}=part;
+  const offset=vb.readFloatLE(i*32+20);
+  assert.equal(vb.readFloatLE(i*32+24),16*first+n);
+  assert(Number.isInteger(offset)&&offset>=0&&32*(offset+n)<=d.length);
+  // The same three floats on each side, no tolerance or raster tricks.
+  const base=n===8?faces.get(xyz(i)):undefined;
+  if(base!==undefined){
+   seam.set(xyz(i),base);
+   for(let c=12;c<15;c++)assert(Math.abs(vb.readInt8(i*32+c)-vb.readInt8(base*32+c))<=1);
+  }
+  for(let j=0;j<n;j++){
+   let span=0,size=0;
+   for(let c=0;c<3;c++){
+    const k=(offset+j)*32+c*4;
+    const dp=d.readFloatLE(k),dn=d.readFloatLE(k+16);
+    // The neutral normals made a round trip through Godot’s octahedral encoding.
+    if(base!==undefined)assert(dp===0&&Math.abs(dn)<.0002);
+    span+=dp*dp;
+    size+=(vb.readInt8(i*32+12+c)/127+dn)**2;
+   }
+   assert(Number.isFinite(size+span)&&span<.4&&size<1.06);
+   max[j]=Math.max(max[j],Math.sqrt(span));
+  }
+ }
+ for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
+ if(driver.name==='Vega'||driver.name==='Rio')continue;
+ assert.equal(seam.size,80,driver.name+' rim');
+ const counts=new Map();
+ for(let j=0;j<driver.opaque*4;j+=12){
+  const a=ib.readUInt32LE(j);
+  if(actor(a)>1)continue;
+  const b=ib.readUInt32LE(j+4),c=ib.readUInt32LE(j+8);
+  const ids=[a,b,c].map(xyz);
+  for(let k=0;k<3;k++){
+   const x=ids[k],y=ids[(k+1)%3];
+   if(seam.has(x)&&seam.has(y)&&x!==y){
+    const edge=x<y?x+y:y+x;
+    const pair=counts.get(edge)??[0,0];
+    pair[actor(a)]++;counts.set(edge,pair);
+   }
+  }
+ }
+ assert.equal(counts.size,seam.size,driver.name+' skipped an edge');
+ for(const pair of counts.values())assert.deepEqual(pair,[1,1]);
+ joins+=seam.size;
+}
+assert.equal(keys,cast.weights);
+assert.equal(joins,800);
+assert.equal(blinks,24);
+console.log({keys,blinks,joins});
