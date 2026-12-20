@@ -140,3 +140,7 @@ The red blooms at West and North are deliberate additions for the postcard views
 ### Approaching the granite
 
 The groupings in `skyline.js` follow the shoulder breaks in the West photos and the [Utah Trail approach](https://www.nps.gov/places/park-overview-north-entrance.htm). Thirteen local high points were checked against [2017 Southeast Fault Zone 3DEP returns](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/). The formation names follow the [geologic map](https://irma.nps.gov/DataStore/Reference/Profile/2209598). The shape and grouping of individual stones are modeled interpretations. The higher detail on distant slopes is a normal and occlusion study of the same rock models. It leaves the land elevation and playable limits in place.
+
+### The first two waysides
+
+The [Mission 66 inventory](https://irma.nps.gov/DataStore/FileSource/Get/2297130?filename=JOTR_Mission66_Entrances_CL_ParkReport_main.pdf) shows the slim paired columns at [Contact Mine](https://www.nps.gov/places/contact-mine-trailhead.htm) and a broad timber frame with salmon paving at [Bajada](https://www.nps.gov/thingstodo/hike-bajada-trail.htm). The site plans use the 2022 NAIP apron and island edges. Stall markings, plantings, dimensions and the position of the timber rail are estimates. PARKBOUND's illustrated panels use simplified lines from the two in-game trail surveys. They do not transcribe the park's texts and are not wayfinding maps.

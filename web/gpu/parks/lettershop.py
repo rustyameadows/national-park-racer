@@ -157,6 +157,14 @@ def planks(pen, ss):
                                   ('0',325,1818,42,55),('IN',396,1825,53,39)]:
                 lay(pen,tr,label,x,y,w,h,.161,.346)
 
+    # At the foot of the red plate. The field guides and place labels
+    # use the same height and stroke alphabet as the route monuments.
+    from waysides import CAPTIONS
+    for i,word in enumerate(CAPTIONS):
+        left=12+(i%4)*507
+        top=1892+(i//4)*50
+        lay(pen,tr,word,left+249,top+23,444,26,.153,.39)
+
 
 # Inset painted portions of the wood. Follow the contours of the old
 # cast, including the small punctuation-like cutouts and the flat bison.

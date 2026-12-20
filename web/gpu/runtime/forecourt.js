@@ -160,3 +160,55 @@ export function westRest(q,cx,cz,put,colliders,stain,base){
  stone(2.77,-8.4,.801,.721,.756,.628,6,.017);
  stone(3.88,-9.214,.612,.459,.725,2.176,7,.023);
 }
+
+export function wayside(q,cx,cz,put,colliders,stain,base,south){
+ const {place,limit,stone,plant,peg}=tools(q,cx,cz,put,colliders,stain,base);
+ const y=place(south?'stationBajada':'northKiosk',0,0);
+ // The kart can roll onto the pad for a look at the boards. The rear
+ // of the frame is solid. The trail starts around the end of the pad.
+ const span=south?1.12:1.26;
+ for(const side of [-1,1])limit(side*span,0,.247,south?.834:.298,y+2.5);
+ limit(0,0,span*2,.191,y+2.152);
+ stain(...q.at(.65,0),2.91,.69,0);
+ if(south){
+  for(let j=-5;j<5;j++){
+   const u=5.92*(j+.5);
+   place('stationWalk',u,-5.67+.035*u,0,-.03499);
+  }
+  for(let j=-10;j<=10;j++)place('stationCurb',2.15*j,-21.65+.043*(2.15*j),0,-.04297);
+  // Two short timber runs beside the foot of the wash. The crossing
+  // between the panels follows the first bends of Bajada Nature Trail.
+  for(const [u,v,a] of [[1.282,7.07,-.086],[3.418,7.25,-.086],[5.506,7.667,-.321],
+    [6.197,11.224,-.331],[4.17,10.552,-.304],[2.132,9.932,-.29]]){
+   const h=place('stationFence',u,v,0,a);
+   limit(u,v,2.208,.193,h+1.108,a);
+  }
+  for(const [u,v,w,h,d,key] of [[-3.81,1.28,.78,.49,.56,9],[-3.05,1.66,.54,.41,.5,2],
+   [-2.617,1.86,.309,.24,.28,7],[3.93,4.18,.63,.38,.53,4],[7.19,4.458,.64,.47,.38,6]]){
+    stone(u,v,w,h,d,.56*u,key,.033);
+    if(w>.51)peg(u,v,w*.329,base(...q.at(u,v))+h*.574);
+  }
+  for(const [name,u,v,k] of [['whip',-4.72,-.718,.862],['sage',-4.24,-1.95,.95],
+   ['poppy',-3.48,-1.19,.85],['straw',-3.653,-.878,1.17],['lupine',-3.414,-1.345,.68],
+   ['smoke',-6.152,1.89,.777],['claw',-4.329,2.45,.84],['lupine',-5.451,-2.3,1.11],
+   ['straw',3.259,.547,.628],['broom',3.56,1.77,.942],['claw',5.421,3.54,.894],
+   ['poppy',4.51,2.277,.63],['poppy',4.213,2.086,.84],['sage',8.72,1.267,1.215],
+   ['verde',9.95,-1.741,.889],['ocotillo1',12.06,-1.73,.956],
+   ['straw',-12.341,-23.07,.741],['claw',-11.781,-23.394,.683],['broom',-8.124,-22.585,.478],
+   ['broom',3.772,-22.49,.645],['poppy',3.13,-22.465,.714],['straw',12.543,-22.106,.61],
+   ['lupine',12.126,-22.08,.538],['broom',16.24,-22.343,.695],['sage',21.37,-21.644,.63]])
+    plant(name,u,v,k,u*1.667+v*.543);
+ }else{
+  for(const [j,u,v,k] of [[2,2.56,.7,.91],[5,3.75,.52,.62],[3,4.46,.81,.37],
+   [9,5.45,.33,.76],[8,6.72,.636,.59],[1,-9.32,-2.68,.84],[10,-10.543,-2.877,.56]]){
+   stone(u,v,k,.74*k,.944*k,j*2.51,j,.021);
+   peg(u,v,k*.284,base(...q.at(u,v))+.435*k);
+  }
+  for(const [name,u,v,k] of [['broom',-3.25,.757,1.146],['cholla1',-4.591,.379,.77],
+   ['phacelia',-3.94,-.123,1.21],['bloom',-4.27,-.363,.91],['broom',-4.673,1.83,.912],
+   ['sage',-6.645,.432,.75],['yucca',-7.51,-.787,.65],['claw',2.79,1.96,.667],
+   ['straw',3.218,.989,.68],['bloom',3.02,.74,.91],['phacelia',3.44,.426,.871],
+   ['yucca',4.753,1.75,.857],['broom',4.537,1.2,1.034],['cholla3',6.24,1.83,.93]])
+    plant(name,u,v,k,v*3.861);
+ }
+}

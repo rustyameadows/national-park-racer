@@ -300,6 +300,49 @@ fn plazaMark(xz:vec2f,t:vec2f,grad:vec4f,base:vec3f,age:f32,grit:f32)->vec3f{
 }
 // Long, narrow road stencil as seen from the incoming lane. Draw from
 // distances to the skeleton of each stroke so it can wear with the tar.
+fn paintedSegment(p:vec2f,a:vec2f,b:vec2f)->f32{
+ let dir=b-a;
+ return length(p-a-dir*sat(dot(p-a,dir)/dot(dir,dir)));
+}
+// Angled stalls flank a break in the row at the Bajada trailhead.
+// Preserve a clear aisle beside the two blue wheelchair markings.
+fn bajadaPaint(p:vec2f,grad:vec4f,base:vec3f,age:f32)->vec3f{
+ let px=clamp(.61*(length(grad.xy)+length(grad.zw)),.012,.516);
+ let q=vec2f(p.x-.035*p.y,p.y);
+ let white=max(bays(q,vec2f(-.28,-26.7),vec2f(-.28,-13.5),4.,5.12,.66,grad),
+               bays(q,vec2f(-.28,10.36),vec2f(-.28,26.86),5.,5.12,.66,grad));
+ let slope=q.y+.66*(q.x+.28);
+ let rim=thinLine(q.x+.356,.056,px)*max(step(10.36,slope)*step(slope,26.86),step(-26.7,slope)*step(slope,-13.5));
+ var out=mix(base,vec3f(.887,.854,.748),max(white,rim)*age);
+ let blue=vec3f(.019,.09,.487);
+ let line=min(abs(slope+13.5),abs(slope-10.36));
+ let side=abs(q.x+2.73);
+ if(line<3.7&&side<2.53){
+  let border=max(thinLine(side-2.3,.087,px),thinLine(line-3.285,.09,px));
+  let aisle=max(abs(line-1.615)-1.62,side-2.316);
+  let inside=select(0.,1.,(slope< -9.7&&slope> -13.5)||(slope>7.05&&slope<10.36));
+  let hatching=thinLine(fract(.967*(q.y-.43*q.x))-.5,.066,px)*step(aisle,.0);
+  out=mix(out,blue,max(border,hatching)*inside*age);
+ }
+ let d=select(q-vec2f(-3.19,-13.23),q-vec2f(-3.19,13.94),q.y>0.);
+ let st=vec2f(.554*d.x+.832*d.y,-.832*d.x+.554*d.y);
+ let tile=max(abs(st.x),abs(st.y));
+ if(tile<1.38){
+  let shape=1.-smoothstep(.921-px,.921+px,tile);
+  let hoist=st-vec2f(-.212,.216);
+  let rimRing=select(9.,abs(length(hoist)-.464),hoist.x< -.113||hoist.y>.067);
+  let back=paintedSegment(st,vec2f(-.171,-.357),vec2f(-.073,.064));
+  let seat=paintedSegment(st,vec2f(-.083,.064),vec2f(.346,.064));
+  let foot=paintedSegment(st,vec2f(.346,.064),vec2f(.554,.514));
+  let tip=paintedSegment(st,vec2f(.554,.514),vec2f(.686,.448));
+  let elbow=paintedSegment(st,vec2f(-.149,-.223),vec2f(.251,-.223));
+  let stripes=thinLine(min(min(foot,back),min(tip,min(elbow,min(seat,rimRing)))),.069,px);
+  let head=1.-smoothstep(.163-px,.163+px,length(st-vec2f(-.224,-.584)));
+  out=mix(out,mix(blue,vec3f(.976,.938,.803),max(head,stripes)),shape*age);
+ }
+ return out;
+}
+
 fn stopMark(st:vec2f,pixel:f32)->f32{
  let t=st*vec2f(2.,.849);
  let dx=t.x-1.51;
@@ -793,6 +836,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(asphalt,vec3f(.757,.743,.663),select(margin*age,0.,turnout));
  }
  let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ if(desert&&abs(p.x-34569.6)<5.33&&abs(p.z-36630.)<31.72){
+  asphalt=bajadaPaint(p.xz-vec2f(34572.41,36630.),groundPixel,asphalt,age);
+ }
  if(desert&&kind==3.&&abs(p.x-12391.49)<21.&&abs(p.z+7024.88)<47.){
   asphalt=northMark(p.xz-vec2f(12391.49,-7024.88),groundPixel,asphalt,age);
  }

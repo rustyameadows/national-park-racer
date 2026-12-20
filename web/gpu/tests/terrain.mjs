@@ -9,7 +9,7 @@ import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
 import {skylight} from '../runtime/skylight.js';
-import {plaza,booth,entryLift} from '../runtime/arrivals.js';
+import {plaza,booth,bajada,contactMine,entryLift} from '../runtime/arrivals.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
@@ -239,6 +239,36 @@ function stationLane(q,p,lane,lo,hi,width){
   }
  }
 }
+function testWaysides(f){
+ for(const [q,id,drive] of [
+  [bajada,'stationBajada',[[34551.9,36672],[34562,36665],[34564.6,36656],[34564.3,36630],
+     [34564.1,36607],[34561.7,36600],[34548.59,36596.76]]],
+  [contactMine,'northKiosk',[[12753,-6515.46],[12748.4,-6504],[12751.6,-6497.3],[12760,-6497],[12766.68,-6508.61]]]
+ ]){
+  const p=patch(f,snap(q.x),snap(q.z));
+  const {actors,colliders}=p.vegetation;
+  assert(actors.some((v,i)=>i%10===0&&v===f.kit.ids.get(id)),id);
+  const footing=contact(p,q.x,q.z)+f.datum;
+  assert(Math.abs(footing-q.level)<.024,'floating pad at '+id);
+  assert.equal(entryLift(q.x,q.z),.08);
+  let y;
+  for(let j=1;j<drive.length;j++){
+   const [u,v]=drive[j-1],[a,b]=drive[j];
+   const n=Math.ceil(Math.hypot(a-u,b-v)*5);
+   for(let i=0;i<=n;i++){
+    const x=u+(a-u)*i/n,z=v+(b-v)*i/n;
+    assert.equal(surface(p,x,z),5,'unpaved gap at '+id);
+    const top=contact(p,x,z)+entryLift(x,z);
+    assert(y==null||Math.abs(top-y)<.041,'bad access grade at '+id);
+    y=top;
+    for(let m=0;m<colliders.length;m+=5){
+     assert(Math.hypot(x-colliders[m],z-colliders[m+1])>colliders[m+2]+1.54,'blocked access at '+id);
+    }
+   }
+  }
+ }
+}
+
 function testPlaza(f){
  const island=patch(f,snap(booth.x),snap(booth.z));
  for(const side of [-1,1])stationLane(booth,island,t=>{
@@ -497,6 +527,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
   testParkBoulevard(f);
   testBoundaries(f);
   testPlaza(f);
+  testWaysides(f);
  }else if(code==='YOSE'){
   const granite=patch(f,4800,-64);
   for(const [x,z] of [[4776,-56],[4870,-55],[4832,-126]]){

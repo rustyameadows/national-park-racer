@@ -1,6 +1,6 @@
 // Joshua Tree. All coordinates in local park metres. Right is the
 // arriving visitor's right. Forward is uphill, towards the interior.
-import {westPlaza,northStation,westRest} from './forecourt.js';
+import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
 import {paint,sweep} from './pullouts.js';
 
@@ -14,6 +14,8 @@ export const north=site(12390.8,-7155.6,180,862.37,.057);
 export const south=site(34589.1,37269.5,8.3,549.98,.043);
 export const plaza=site(-8132.9,-8261.4,160.3,1111.13,.041);
 export const booth=site(12391.49,-7024.88,178.3,869.17,.053);
+export const contactMine=site(12741.7,-6489.5,214.7,892.48,0);
+export const bajada=site(34579,36630,90,581.71,0);
 // Two surveyed centres per sign. The west ones predate the new fee plaza.
 const monuments=[
  [west,-8753.36,-8682.91,-8749.93,-8700.78],
@@ -74,6 +76,18 @@ function bed(q,u,v){
   (u<0?.0165:.019)*v*ease((d-9)/10);
 }
 export function landingY(x,z,h){
+ // At the trailheads the concrete slab is level. Grade the sidewalk and
+ // the parking row independently, keeping the through road on its DEM.
+ if(x>12732&&x<12752&&z> -6500&&z< -6479){
+  const blend=ease((8.6-Math.hypot(x-contactMine.x,z-contactMine.z))/5.31);
+  return h+(contactMine.level-h)*blend;
+ }
+ if(x>34550&&x<34600&&z>36583&&z<36676){
+  const d=z-bajada.z,u=x-bajada.x-.035*d;
+  const level=bajada.level-.05*d*(u> -4.55?ease((Math.abs(d)-1.8)/3.8):1);
+  const blend=ease((u+25.6)/7)*ease((12-u)/7)*ease((42-Math.abs(d))/10);
+  return h+(level-h)*blend;
+ }
  if(!((x< -8000&&x> -8850&&z< -8110&&z> -8750)||(x>12330&&x<12444&&z< -6930&&z> -7220)||(z>37200&&z<37321&&x>34540&&x<34638)))return h;
  if(x> -8720&&x< -8650&&z> -8671&&z< -8610){
   const q=rest,dx=x-q.x,dz=z-q.z;
@@ -117,6 +131,17 @@ function curb(u,v,x,r,lo,hi){
  return .139*ease((r+.15-Math.hypot(u-x,Math.max(0,lo+r-v,v-hi+r)))/.309);
 }
 export function entryLift(x,z){
+ if(Math.abs(x-contactMine.x)<3&&Math.abs(z-contactMine.z)<3){
+  const q=contactMine,dx=x-q.x,dz=z-q.z;
+  return .08*ease((1.97-Math.abs(dx*q.c+dz*q.s))/.24)*ease((1.85-Math.abs(dx*q.s-dz*q.c))/.24);
+ }
+ if(x>34552&&x<34584&&z>36596&&z<36664){
+  const d=z-bajada.z;
+  const sidewalk=.093*ease((1.01-Math.abs(x-34573.33-.035*d))/.26)*ease((29.74-Math.abs(d))/.25);
+  const slab=.08*ease((1.97-Math.abs(d))/.24)*ease((3.425-Math.abs(x-34577.426))/.24);
+  const curb=.11*ease((.198-Math.abs(x-34557.35-.043*d))/.176)*ease((22.72-Math.abs(d))/.3);
+  return Math.max(sidewalk,slab,curb);
+ }
  if(Math.abs(x-booth.x)<4&&Math.abs(z-booth.z)<16){
   const dx=x-booth.x,dz=z-booth.z;
   return curb(dx*booth.c+dz*booth.s,dx*booth.s-dz*booth.c,0,1.825,-13.44,14.67);
@@ -127,8 +152,20 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt,station;
+let bays,forecourt,station,mineApron,bajadaApron;
 export function arrivals(cx,cz,map){
+ if(Math.abs(bajada.x-cx)<338&&Math.abs(bajada.z-cz)<338){
+  bajadaApron??=[apron([34551.7,36674,34558.2,36672,34563.1,36669.5,34568.1,36665,34573.6,36661,
+   34573.37,36642.7,34570.55,36638.7,34569.5,36634,34569.6,36628,34572.45,36621.4,
+   34571.57,36602,34568.44,36598,34562.5,36593,34548.5,36589,
+   34549,36601,34554.8,36603,34556.08,36607.5,34558.3,36657,34551.5,36664])];
+  paint(bajadaApron,cx,cz,map,'shoulder');
+ }
+ if(Math.abs(contactMine.x-cx)<312&&Math.abs(contactMine.z-cz)<312){
+  mineApron??=[apron([12749,-6516,12743.1,-6506.8,12739,-6494,12742.7,-6490.2,
+    12748,-6487,12758,-6486,12766,-6494,12770.7,-6503,12772,-6506])];
+  paint(mineApron,cx,cz,map,'shoulder');
+ }
  if(Math.abs(plaza.x-cx)<392&&Math.abs(plaza.z-cz)<392){
   forecourt??=[
    shape(plaza,[-2,-94,-3,-80,-6.5,-63,-9.75,-47,-11.6,-31,-11.6,23,-10.91,32,
@@ -161,6 +198,8 @@ export function arrivals(cx,cz,map){
 }
 
 export function arrivalClear(x,z,r){
+ if(x>34554&&x<34583+r&&Math.abs(z-bajada.z)<33+r)return true;
+ if(Math.abs(x-12754)<18+r&&Math.abs(z+6498)<14+r)return true;
  if(x< -8840||x>34672)return false;
  if(Math.abs(rest.x-x)<21&&Math.abs(rest.z-z)<21){
   const dx=x-rest.x,dz=z-rest.z;
@@ -185,6 +224,10 @@ export function arrivalClear(x,z,r){
  return Math.abs(u)<20.9+r&&v> -17-r&&v<3.7+r;
 }
 export function welcome(cx,cz,put,colliders,stain,base,arms){
+ for(const q of [contactMine,bajada]){
+  if(Math.abs(q.x-cx)<445&&Math.abs(q.z-cz)<445)
+   wayside(q,cx,cz,put,colliders,stain,base,q===bajada);
+ }
  if(Math.abs(rest.x-cx)<455&&Math.abs(rest.z-cz)<455)westRest(rest,cx,cz,put,colliders,stain,base);
  if(Math.abs(booth.x-cx)<455&&Math.abs(booth.z-cz)<455)northStation(booth,cx,cz,put,colliders,stain,base);
  if(Math.abs(plaza.x-cx)<455&&Math.abs(plaza.z-cz)<455)westPlaza(plaza,cx,cz,put,colliders,stain,base);
