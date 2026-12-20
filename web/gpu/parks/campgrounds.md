@@ -101,6 +101,23 @@ hardware, feet, frame, lean, contact and shadows are 3D. Positions come
 from the landscape inventory, aerials, [approach view](https://www.flickr.com/photos/joshuatreenp/25576055546)
 and the access trail. Treat these as historical exhibits.
 
+### Indian Cove walk-ins and the inner wall
+
+Registration pins vary in meaning. A pin might describe the mouth of a
+spur, a parking bay or a site under the wall. Here the models use the
+closest plausible set of three flat surfaces (table and seats) in the
+2017 USGS survey, checked against the [NPS cultural landscape
+inventory](https://irma.nps.gov/DataStore/Reference/Profile/2297129),
+2022 NAIP and the [walk-in listing](https://www.recreation.gov/camping/campsites/3620).
+The 90 revisions cover 4–22, 64 candidates in the next four loops,
+the six southern walk-ins and the 13th group clearing. The footprints
+and orientations are evidence for the furniture. Some assignments to
+numbers are tentative. At the last two walk-ins the tables are nearly
+80 m from the road. Their numbers stay at parking, off the tables,
+until confirmed. Other pieces and their offsets are interpretations.
+Follow the crooked sandy approaches past 96, or turn in at 23 and 31
+to see where the individual stones step around the picnic furniture.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.

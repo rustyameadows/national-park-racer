@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ indianWalks(f,patch,s);
  ryanRidge(f,patch,s);
  bikeCamp(f,patch,s);
  atBelle(f,patch,s);
@@ -341,6 +342,22 @@ function ryanRidge(f,patch,s){
  for(const [x,z] of [[1664.56,3615.79],[1667.6,3615.7],[1676.7,3610.2],[1655.8,3415.91]]){
   for(let k=0;k<c.length;k+=5){
    assert(Math.hypot(c[k]-x,c[k+1]-z)>c[k+2]+.674,'Ryan trail pinched '+[x,z,c[k],c[k+1]]);
+  }
+ }
+}
+
+function indianWalks(f,patch,s){
+ const list=plots.indian;
+ for(const [number,u,v,a] of [[14,1683.76,-8578.61,66.57],[18,1744.32,-8591.07,null],
+  [23,1294.78,-8710.94,163.3],[31,1279.87,-8615.81,153.7],[96,650.68,-8668.41,.06],
+  [99,669.48,-8629.64,79.2],[100,642.47,-8604.13,90.1],[101,657.52,-8591.54,null]]){
+  const [,x,z,yaw,rx,rz]=list.find(row=>row[0]===String(number));
+  assert(Math.hypot(u-x,v-z)<.12&&(a==null||Math.abs(a-yaw)<.06),'measured table '+number);
+  if(number>=96){
+   const actors=patch(f,x,z).vegetation.actors;
+   const labelled=actors.some((k,i)=>i%10===0&&k===f.kit.ids.get('pitchPlate')&&Math.hypot(x-actors[i+1],z-actors[i+3])<.55);
+   assert.equal(labelled,number<100,'walk-in label '+number);
+   if(number>=100)assert(Math.hypot(x-rx,z-rz)>73,'far from parking '+number);
   }
  }
 }

@@ -172,7 +172,10 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    tag(m,n,deg,id,bike?'pitchIvory':kind);
    const groupSite=id[0]==='G';
    if(camp!=='cotton'||!groupSite)table(x,z,turn);
-   if((camp==='ryan'||camp==='indian')&&!groupSite&&!bike)tableMark(x,z,turn,id);
+   // The last two walk-ins have separate numbered entrances, but
+   // the assignment of the final two tables remains provisional.
+   const plate=camp==='ryan'||camp==='indian'&&id!=='100'&&id!=='101';
+   if(plate&&!groupSite&&!bike)tableMark(x,z,turn,id);
    if(camp==='indian'&&id==='1'){
     const y=base(1360,-8717);
     put('pitchTerrace',1360,y,-8717,1,1,1,0,1);
@@ -199,6 +202,8 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
      stain(r,s,1.71,.601,2);
     }else if(camp==='ryan'&&[5,6,7,8,9].includes(+id)){
      ring(r,s,turn,false,0,true,1.2);
+    }else if(camp==='indian'&&(id==='18'||id==='96')){
+     ring(r,s,id==='96'?0:-132,false,0,true,1.18);
     }else if(bike){
      ring(r,s,-9,false,0,false,1.27);
     }else if(camp==='white'&&(id==='8'||id==='6')){
