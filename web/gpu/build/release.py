@@ -113,6 +113,11 @@ def deliver(src,out):
                         raise ValueError('Rebake coat assignments for '+entry['name'])
                 elif entry['name']!='Mica':
                     raise ValueError('Missing coat on '+entry['name'])
+                moving=entry.get('moving',0)
+                if moving:
+                    assert entry['files']['nap']['size']==moving*8
+                elif entry['name'] not in ('Gus','Mica'):
+                    raise ValueError('Rebake moving coat assignments for '+entry['name'])
                 assert len(entry['contact'])==4 and all(.31<r<.35 and .075<w<.191 for r,w in entry['contact'])
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30

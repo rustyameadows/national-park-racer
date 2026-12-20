@@ -52,9 +52,12 @@ class Groom:
         self.seed=(driver+1)*10_000_000
         self.count=0
         self.runs=[]
+        self.moving=[]
 
     def add(self,actor,label,has_keys,obj,index_start):
         density=GROOM[self.driver][0]
+        if has_keys and density and label in ("Smile","Grip"):
+            self.movable(actor,label,obj,index_start)
         if not density or has_keys or label in ('Grip','Smile','Lids'):
             return
         # Keep only continuous skin surfaces. Individual modeled hairs
@@ -102,3 +105,41 @@ class Groom:
         runs=np.concatenate(self.runs)
         assert runs[0,0]==0 and (np.diff(runs[:,0])>0).all()
         return np.vstack([header,runs]).astype('<u4')
+    def movable(self,actor,label,obj,index_start):
+        """The short pile on a muzzle or finger bends with the skin.
+        Keep a triangle address and barycentric seed, never a rest XYZ.
+        """
+        v,_,tint,_,idx=obj
+        jaw=label=="Smile"
+        if jaw:
+            # Eighty radial sections, ten bands from cheek to lip.
+            # The rolled rim and dark gum line remain clean.
+            assert len(idx)==1600
+        tri=v[idx]
+        area=.5*np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
+        if jaw:
+            area[9*160:]=0
+        samples=int(area.sum()*(119000 if jaw else 32000))
+        if not samples:return
+        rng=np.random.default_rng(376*actor+719)
+        which=rng.choice(len(idx),samples,replace=True,p=area/area.sum())
+        seeds=rng.integers(1,1<<24,size=samples,dtype='<u4')
+        f=idx[which]
+        weights=barycentric(seeds)
+        ao=np.sum(tint[f,3]*weights,axis=1)
+        length=(.369 if jaw else .462)*(.71+.699*rng.random(samples))
+        if jaw:
+            # Pat down the nap beside the lips. Keep the jawline softer.
+            y=np.sum(v[f,1]*weights,axis=1)
+            length*=np.clip((8.64-which//160)*.293,.23,1.)
+            length*=1.+np.clip((-y-.11)*6.,0.,.553)
+        keep=(ao>.25)&(length>.119)
+        span=np.rint(length[keep]*67.).astype('<u4')
+        self.moving.append(np.column_stack([index_start+which[keep]*3,seeds[keep]|(span<<24)]).astype('<u4'))
+
+    def mobile(self):
+        if not self.moving:return None
+        pts=np.concatenate(self.moving)
+        # Random access at low density still covers both paws and both
+        # sides of the muzzle. The compute dispatch can draw any prefix.
+        return pts[np.random.default_rng(1637+self.driver).permutation(len(pts))]

@@ -499,12 +499,16 @@ export async function createView(d,canvas,options,assets,side){
   if(mode)return [calls,triangles];
   let guides=0;
   pass.setPipeline(this.comb);
-  for(const {part,dist,visible,group} of this.racers){
+  for(const {part,dist,visible,group,moving} of this.racers){
    if(!part.guides||!visible||dist>21)continue;
    const density=studio?1:Math.min(1,11/Math.max(.1,dist*dist))*(fast?.44:quality?1:.84);
    const count=Math.ceil(part.guides*density);
    pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.coats);
    pass.draw(studio?9:3,count);guides+=count;calls++;
+   if(moving){
+    pass.setVertexBuffer(0,part.fuzz.roots);
+    pass.draw(studio?9:3,moving);guides+=moving;calls++;
+   }
   }
   this.stamp.guides=guides;
   pass.setPipeline(this.pipes.scene[5]);
@@ -528,6 +532,18 @@ export async function createView(d,canvas,options,assets,side){
   if(!studio)this.fx.update(this,t,0);
   const cmd=d.createCommandEncoder();
   this.wakes.draw(cmd,this,t);
+  // The short fur needs skinning only for close drivers. A sparse
+  // prefix stays uniform over the mouth and both hands as distance grows.
+  let groom=null;
+  for(const rider of this.racers){
+   const {part,dist,visible}=rider;
+   if(!part.fuzz||!visible||dist>12)continue;
+   const density=studio?1:Math.min(1,8/Math.max(.1,dist*dist))*(fast?.28:quality?1:.74);
+   rider.moving=Math.ceil(part.moving*density);
+   groom??=cmd.beginComputePass({label:'Face and finger fur'});
+   part.fuzz.update(groom,this.weights,rider.moving);
+  }
+  groom?.end();
 
   if(!this.sunCache){
    const p=cmd.beginRenderPass({label:'static',colorAttachments:[],depthStencilAttachment:{view:this.fs.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});

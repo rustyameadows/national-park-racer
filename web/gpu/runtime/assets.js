@@ -1,6 +1,6 @@
 import {stopsFor} from './itineraries.js';
 import {Detail} from './detail.js';
-import {groomPipeline,expand} from './groom.js';
+import {groomPipeline,expand,fineCoat} from './groom.js';
 import {Region} from './region.js';
 import {get,provider,loadBlock,textures} from './io.js';
 const vertex=GPUBufferUsage.VERTEX, index=GPUBufferUsage.INDEX, storage=GPUBufferUsage.STORAGE;
@@ -94,13 +94,14 @@ export async function prepare(d,o,read,plan,onPlan){
  async function dress(id){
   const info=cast.drivers[id],load=(name,usage)=>loadBlock(d,info.files[name],usage,info.name+' '+name);
   const grow=info.guides>0,usage=grow?storage:0;
-  const [vb,ib,morph,source,pipeline]=await Promise.all([
+  const [vb,ib,morph,source,pipeline,nap]=await Promise.all([
    load('vb',vertex|usage),load('ib',index|usage),load('morph',storage),
    grow?load('roots',storage):null,
-   grow?groomPipeline(d):null
+   grow?groomPipeline(d):null,info.moving?load('nap',storage):null
   ]);
-  const coats=grow?expand(d,pipeline,info,vb,ib,source):source;
-  const driver={id,...info,vb,ib,morph,coats};ready.set(id,driver);
+  const coats=grow?expand(d,pipeline.grow,info,vb,ib,source):source;
+  const fuzz=nap?fineCoat(d,pipeline.follow,info,vb,ib,morph,nap):null;
+  const driver={id,...info,vb,ib,morph,coats,fuzz};ready.set(id,driver);
   return driver;
  }
  function driver(id){
