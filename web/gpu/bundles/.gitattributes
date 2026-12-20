@@ -1,0 +1,3 @@
+*.bin binary -delta
+*.json -text -diff
+*.png binary -delta
