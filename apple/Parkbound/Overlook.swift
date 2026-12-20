@@ -24,14 +24,31 @@ struct Overlook {
     private(set) var lift: Double
     private(set) var target: Point?
     private(set) var landing: Point?
+    // A saved cockpit or guided lens may be lower or narrower than normal
+    // flight. Keep its exact view until the first deliberate camera input.
+    private var recalled: Sight?
     var altitude: Double { level-height(point) }
     var eye: V3 { V3(Float(point.x),Float(level),Float(point.y)) }
     var ray: SIMD3<Double> { [sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)] }
     var sight: Sight {
+        if let recalled { return recalled }
         let below = target ?? point
         let near = simd_length_squared(eye-V3(Float(parked.x),Float(height(parked)+0.45),Float(parked.y))) <= 0.78*0.78
         return Sight(eye:eye,direction:V3(ray),fov:Float(61 / zoom) * .pi/180,showKart:!walking && !near,
                      shadowCenter:V3(Float(below.x),Float(height(below)),Float(below.y)))
+    }
+
+    mutating func restore(_ frame: Sight) {
+        point = Point(Double(frame.eye.x),Double(frame.eye.z))
+        level = Double(frame.eye.y)
+        yaw = atan2(Double(frame.direction.x),-Double(frame.direction.z))
+        pitch = asin(min(1,max(-1,Double(frame.direction.y))))
+        zoom = 61 * .pi / (180 * Double(frame.fov))
+        desired = yaw; elevation = pitch; scale = zoom
+        lift = 0; climb = 0; velocity = .zero
+        target = nil; landing = nil
+        aim()
+        recalled = frame
     }
 
     init(ground: SkullRockGround, parked: Point, walking: Bool, eye: V3, direction: V3) {
@@ -70,17 +87,22 @@ struct Overlook {
         return floor+max(0,height(post)+4.65-floor)*(1-smooth(0,2.48,margin))
     }
     mutating func reset(_ heading: Double) {
+        recalled = nil
         desired = heading
         elevation = -0.58
         scale = 1
     }
     mutating func input(_ x: Double, _ y: Double, _ z: Double = 0) {
+        if x == 0 && y == 0 && z == 0 { return }
+        recalled = nil
         let ratio = max(1,scale)
         desired = remainder(desired+x/ratio,2 * .pi)
         elevation = max(-1.56,min(1.44,elevation+y/ratio))
         scale = max(0.8,min(4.6,scale*exp(z)))
     }
     mutating func step(_ dt: Double, stick: Point, vertical: Double, fast: Bool) {
+        if recalled != nil && simd_length_squared(stick)<1e-8 && abs(vertical)<0.001 { return }
+        recalled = nil
         yaw += remainder(desired-yaw,2 * .pi)*(1-exp(-dt*23))
         pitch += (elevation-pitch)*(1-exp(-dt*(lift>0 ? 4.1:22)))
         zoom += (scale-zoom)*(1-exp(-dt*14))

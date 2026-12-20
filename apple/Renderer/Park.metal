@@ -210,34 +210,37 @@ static float raceContact(float3 p, constant float4* cars) {
     }
     return 1.f-dim;
 }
-fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
-                             constant float4* contacts [[buffer(7)]],
-                             depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
-                             texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
-                             texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
-                             texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
-                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
-                             texture2d<float> cedar [[texture(11)]]) {
+static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
+                                 constant float4* contacts,
+                                 depth2d<float> shadows, depth2d<float> contact,
+                                 texture2d<float> stone, texture2d<float> loom,
+                                 texture2d<float> leaves, texture2d<float> signs,
+                                 texture2d<float> nap, texture2d<float> field,
+                                 texture2d<float> slopeMap, texture2d<float> tracks,
+                                 texture2d<float> cedar) {
     float3 n = normalize(i.n+1e-8), toEye = f.eye.xyz-i.p;
     float3 v = normalize(toEye), s = f.sun.xyz;
     if (dot(n,v)<0) n = -n;
     float slope = 1.f-saturate(dot(n,s));
     float4 sunPos = f.sunView*float4(i.p+n*(.010+.018*slope),1);
-    float farVis = shade(shadows,sunPos,.000069+.000079*slope);
+    float farVis = shade(shadows,sunPos,(.000069+.000079*slope)*(f.race.z>0.f ? 1.f/3.f:1.f));
     float nearVis = kartVisibility(contact,f.closeView*float4(i.p+n*.0014,1),.000013+.000021*slope,
                                    f.temporal.y*2.39996f);
     float vis = min(farVis,nearVis);
     vis *= 1.-saturate(f.weather.w*1.05+.15*f.weather.x);
-    if (f.race.x>0 && i.kind<16.) {
-        float3 c = raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field);
+    if ((raceOnly || f.race.x>0) && i.kind<16.) {
+        float coverage = 1.f;
+        float3 c = raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field,coverage);
         if (i.kind == 3.) c *= raceContact(i.p,contacts);
         if (i.kind < 10.) c = exposureSurface(c,i.p,n,v,f,stone,i.kind == 3. ? 1.f:0.f);
-        return half4(half3(max(c,0.f)),1.h);
+        return half4(half3(max(c,0.f)),half(coverage));
     }
     Probe probe = readProbe(i.p,f,field);
-    if (i.kind >= 16.) {
+    if (raceOnly || i.kind >= 16.) {
         float3 lit = kartRadiance(i,n,v,f,vis,stone,loom,nap,probe.bounce,probe.sky);
-        return half4(half3(max(lit,0.f)),i.uv.y>=0.f ? 3.h : 2.h);
+        // The camera kart's transform cannot reproject a passing rival.
+        half tag = f.clock.w < -.5f ? 5.h : (i.uv.y>=0.f ? 3.h : 2.h);
+        return half4(half3(max(lit,0.f)),tag);
     }
     vis *= mix(1.f,probe.direct,smoothstep(.84,1.,max(abs(sunPos.x),abs(sunPos.y))));
     float openness = landOpenness(i,n,stone);
@@ -287,6 +290,32 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     }
     if (i.kind < 10.) lit = exposureSurface(lit,i.p,n,v,f,stone,i.kind == 1. ? 1.f:0.f);
     return half4(half3(max(aerial(lit,toEye,s),0.f)),1);
+}
+
+fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
+                             constant float4* contacts [[buffer(7)]],
+                             depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
+                             texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
+                             texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
+                             texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
+                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
+                             texture2d<float> cedar [[texture(11)]]) {
+    half4 c = shadeSurface(false,i,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+    if (c.a <= .001h) discard_fragment();
+    return c;
+}
+
+// Opaque races have no fragment kill or alpha-to-coverage. Let the tile
+// renderer reject hidden rock, road and kart fragments before shading.
+fragment half4 raceOpaque(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
+                             constant float4* contacts [[buffer(7)]],
+                             depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
+                             texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
+                             texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
+                             texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
+                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
+                             texture2d<float> cedar [[texture(11)]]) {
+    return shadeSurface(true,i,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
 }
 
 fragment half4 glassFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],

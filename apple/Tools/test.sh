@@ -22,6 +22,9 @@ Geometry/Tests/cast.sh "$bundle"
 "${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
     -import-objc-header Core/Explore.h -o .build/race-tests
 .build/race-tests .build/routes
+"${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RacePresentationTests.swift \
+    -import-objc-header Core/Explore.h -o .build/presentation-tests
+.build/presentation-tests .build/routes
 bash Tests/test-controls.sh .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/RaceLandscape.swift \
     Tests/RaceLandscapeTests.swift -lz -o .build/course-tests
@@ -45,9 +48,15 @@ if [[ ${1:-} == --metal ]]; then
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
   "$executable" --region-smoke "$PWD/.build/Region" --quick
+  Tests/RoadTripTests.sh
+  Tests/Freestyle.sh
+  Tests/FieldbookTests.sh
+  "$executable" --freestyle-smoke "$PWD/.build/Freestyle-Demo"
   "$executable" --flight-smoke "$PWD/.build/Flight"
   "$executable" --visit-smoke "$PWD/.build/Visits"
   "$executable" --split-smoke "$PWD/.build/Split"
   "$executable" --menu-smoke "$PWD/.build/Menu"
+  "$executable" --race-smoke "$PWD/.build/Stability" --stability --all-courses
+  /usr/bin/python3 -B Tests/test-stability.py .build/Stability/stability.json --all-courses
   "$executable" --race-smoke "$PWD/.build/Races" --all-courses
 fi

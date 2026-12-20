@@ -115,7 +115,7 @@ struct Print {
 // A newly uncovered patch must not inherit colour from a foreground surface.
 static float3 reconstruct(float3 current, float z, float tag, float2 clip, float2 uv, float2 unit,
                           float blur, constant Frame& f, texture2d<float> history, texture2d<float> scene) {
-    if (f.temporal.x < .5) return current;
+    if (f.temporal.x < .5 || tag > 3.5f) return current;
     float4 currentClip = float4(clip,.035f/z,1);
     bool rider = tag>1.5;
     float4 pp = rider ? f.lastKart*currentClip : f.lastWorld*currentClip;
@@ -124,8 +124,31 @@ static float3 reconstruct(float3 current, float z, float tag, float2 clip, float
     if (any(q<=0.f) || any(q>=1.f)) return current;
     float4 old = history.sample(clampLinear,q,level(0));
     float expected = z*pp.w;
-    float miss = abs(old.w-(rider ? -expected : expected));
-    float confidence = 1.f-smoothstep(.004f,.036f,miss/max(.25f,expected));
+    float target = rider ? -expected : expected;
+    float scale = 1.f/max(.25f,expected);
+    float miss = abs(old.w-target);
+    float confidence = 1.f-smoothstep(.004f,.036f,miss*scale);
+    if (f.race.z > 0.f && confidence < .99f) {
+        // A bilinear depth on a silhouette blends sky with leaves, or a
+        // moving kart with road. Test the four surfaces before blending
+        // their radiance. An uncovered surface still starts fresh.
+        float2 pixel = q/unit-.5f;
+        int2 base = int2(floor(pixel)), edge = int2(history.get_width(),history.get_height())-1;
+        float2 frac = fract(pixel);
+        float3 radiance = 0.f;
+        float total = 0.f;
+        for (int j=0;j<4;++j) {
+            int2 offset = int2(j&1,j>>1);
+            float4 v = history.read(uint2(clamp(base+offset,int2(0),edge)));
+            float2 weights = mix(1.f-frac,frac,float2(offset));
+            float weight = weights.x*weights.y*(1.f-smoothstep(.006f,.046f,abs(v.w-target)*scale));
+            total += weight;
+            radiance += weight*v.rgb;
+        }
+        if (total<.025f) return current;
+        old.rgb = radiance/total;
+        confidence = smoothstep(.025f,.65f,total);
+    }
     if (confidence<.001f) return current;
     float2 dx = float2(unit.x,0), dy = float2(0,unit.y);
     float3 a = scene.sample(clampLinear,uv+dx).rgb;
@@ -235,7 +258,9 @@ fragment Print printImage(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]]
     c *= float3(ao,.94*ao+.06,.84*ao+.16);
     c += light.rgb;
     c = reconstruct(c,z,pixel.a,i.clip,uv,unit,radius,f,history,scene);
-    half4 next = half4(half3(c),half(pixel.a>1.5 ? -z : z));
+    // Zero is never valid scene depth. A passing opponent must leave
+    // neither negative player depth nor positive scenery depth behind.
+    half4 next = half4(half3(c),half(pixel.a>3.5f ? 0.f : (pixel.a>1.5f ? -z : z)));
     c = atmosphere(c,z,pixel.a,i.clip,f);
     float2 axis = uv-.5;
     float radial = dot(axis,axis);

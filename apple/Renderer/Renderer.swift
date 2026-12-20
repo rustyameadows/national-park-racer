@@ -73,8 +73,24 @@ private struct GPUScene {
 private struct FilmTargets {
     let scene, depth, indirect: MTLTexture
     let history: [MTLTexture]
+    let coveredColor, coveredDepth: MTLTexture?
 
-    init(device: MTLDevice, width: Int, height: Int) throws {
+    init(device: MTLDevice, width: Int, height: Int, samples:Int) throws {
+        // Keep coverage in Apple GPU tile memory. Only the color and closest
+        // reversed-Z surface are resolved for the single-sample film pass.
+        func coverage(_ name:String,_ format:MTLPixelFormat) throws -> MTLTexture? {
+            guard samples>1 else { return nil }
+            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:width,height:height,mipmapped:false)
+            spec.textureType = .type2DMultisample
+            spec.sampleCount = samples
+            spec.storageMode = .memoryless
+            spec.usage = .renderTarget
+            guard let ms = device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid(name) }
+            ms.label = name
+            return ms
+        }
+        coveredColor = try coverage("Track coverage",.rgba16Float)
+        coveredDepth = try coverage("Track coverage Z",.depth32Float)
         func target(_ name: String, _ format: MTLPixelFormat, divisor: Int = 1) throws -> MTLTexture {
             let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,
                 width:max(1,(width+divisor-1)/divisor),height:max(1,(height+divisor-1)/divisor),mipmapped:false)
@@ -95,6 +111,7 @@ private struct FilmTargets {
 final class Renderer {
     static let format = MTLPixelFormat.bgra8Unorm_srgb
     let device: MTLDevice
+    let samples: Int
     private let queue: MTLCommandQueue
     private let shaded, sky, depthOnly, masked, glass, gather, finish: MTLRenderPipelineState
     private let shadowState, skyState, depthState: MTLDepthStencilState
@@ -118,6 +135,10 @@ final class Renderer {
     private let secondSun: MTLTexture?
     private let secondActor: Int?
     private let secondCoat: Coat?
+    var freestyle:FreestyleHUD {
+        get { acting.freestyle }
+        set { acting.freestyle = newValue }
+    }
     private let acting: DriverActing
     private let region: ExploreDraws?
     private struct Companion {
@@ -159,7 +180,7 @@ final class Renderer {
     private let frames = DispatchSemaphore(value: 3)
     private(set) var splitStart: MTLCommandBuffer?
 
-    init(device: MTLDevice, assets: DriveAssets, secondDriver: Int? = nil) throws {
+    init(device: MTLDevice, assets: DriveAssets, secondDriver: Int? = nil, highDetail: Bool = false) throws {
         guard MemoryLayout<MeshVertex>.stride == 64, MemoryLayout<MeshVertex>.offset(of: \.uv) == 56,
               MemoryLayout<Frame>.stride == 672, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
               let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary()
@@ -167,10 +188,14 @@ final class Renderer {
         self.device = device
         self.queue = queue
         queue.label = "Parkbound"
+        let preferred = highDetail ? [4, 2] : [2, 4]
+        let coverage = assets.race == nil ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
+        samples = coverage
         func pipeline(_ vertex: String, _ fragment: String? = nil, color: MTLPixelFormat = .rgba16Float,
                       depthTest: Bool = true, translucent: Bool = false) throws -> MTLRenderPipelineState {
             let p = MTLRenderPipelineDescriptor()
             p.label = vertex
+            if depthTest && fragment != nil && color != .invalid { p.rasterSampleCount = coverage }
             p.vertexFunction = library.makeFunction(name:vertex)
             if let fragment {
                 p.fragmentFunction = library.makeFunction(name:fragment)
@@ -220,7 +245,7 @@ final class Renderer {
             command.commit()
             return result
         }
-        shaded = try pipeline("parkVertex","parkFragment")
+        shaded = try pipeline("parkVertex",assets.race == nil ? "parkFragment":"raceOpaque")
         glass = try pipeline("parkVertex","glassFragment",translucent:true)
         masked = try pipeline("canopyVertex","canopyMask",color:.invalid)
         gather = try pipeline("skyVertex","gatherLight",depthTest:false)
@@ -233,8 +258,8 @@ final class Renderer {
         let split = secondDriver != nil
         secondActor = secondDriver
         secondSun = split ? try map(3072,"P2 • granite and sun") : nil
-        shadows = try map(split ? 3072 : 4096,"Granite and sun")
-        forecast = try ForecastDraws(device:device,library:library)
+        shadows = try map(split || (assets.race != nil && !highDetail) ? 3072 : 4096,"Granite and sun")
+        forecast = try ForecastDraws(device:device,library:library,samples:coverage)
         walkIndex = assets.explore.flatMap { $0.isWalk ? $0.index : nil }
         region = try assets.explore.map { try ExploreDraws(device:device,library:library,landscape:$0) }
         if let other=assets.companion {
@@ -252,8 +277,8 @@ final class Renderer {
                 leaves:plants,probe:other.probeRect,height:other.probeHeight)
             territory=try RegionStream(device:device,library:library,store:store,ground:assets.ground)
         } else { companion=nil; territory=nil }
-        secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0) }
-        contact = try map(assets.race == nil || split ? 1024 : 2048,"Kart contact")
+        secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0,samples:coverage) }
+        contact = try map(assets.race == nil || split ? 1024 : (highDetail ? 2048 : 1536),"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
         loom = try pattern(assets.loom,"Driver weave")
         nap = try pattern(assets.nap,"Undercoat")
@@ -266,10 +291,10 @@ final class Renderer {
         tracks = try Tracks(device:device,library:library)
         dust = try Dust(device:device,library:library)
         horizon = try Horizon(device:device,library:library,content:assets.content)
-        coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor)
+        coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor,samples:coverage)
         if let race = assets.race {
             leaves = try pattern(assets.leaves,"Race foliage")
-            road = try RaceDraws(device:device,library:library,landscape:race)
+            road = try RaceDraws(device:device,library:library,landscape:race,samples:coverage)
             courseSun = race.sun
             courseData = V4(Float(race.index+1),race.scale,0,0)
             landscape = nil
@@ -348,7 +373,7 @@ final class Renderer {
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
         let clip = perspective(aspect:aspect,fov:fov)*view
         var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
-                      sunView:sunlight(anchor,sun:courseSun,radius:91),
+                      sunView:sunlight(anchor,sun:courseSun,radius:91,staticRaceMapSize:shadows.width),
                       closeView:sunlight(kart.position,sun:courseSun,radius:22),
                       model:matrix_identity_float4x4,eye:V4(eye,1),sun:V4(courseSun,0),
                       kart:V4(kart.position,1),motion:.zero,
@@ -424,12 +449,9 @@ final class Renderer {
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
                 seat: Int = 0, postcard: MTLTexture? = nil) throws -> MTLCommandBuffer? {
         let eyeState = eyes[seat]
-        // Nearby drivers see the same static casters. Reuse P1's shadow
-        // coordinates and texture while both fit its high-resolution center.
-        let shareSun = seat == 1 && eyes[0].sunAnchor.map { center in
-            race.map { simd_distance(center,$0.karts[1].position) < 22 } ?? false
-        } == true
-        let shadows = seat == 0 || shareSun ? self.shadows : (secondSun ?? self.shadows)
+        // Each seat retains its own light grid. Switching to the other
+        // driver's cached map during a recenter changes whole patches of shade.
+        let shadows = seat == 0 ? self.shadows : (secondSun ?? self.shadows)
         let actor = seat == 0 ? self.actor : (secondActor ?? self.actor)
         let (maple,hubs) = pack[actor] ?? (self.maple,self.hubs)
         let coat = seat == 0 ? self.coat : (secondCoat ?? self.coat)
@@ -444,7 +466,7 @@ final class Renderer {
         }
         let previousTick = eyeState.previousTick
         let sampleIndex = eyeState.sampleIndex
-        let sunAnchor = shareSun ? eyes[0].sunAnchor : eyeState.sunAnchor
+        let sunAnchor = eyeState.sunAnchor
         if drawable != nil && frames.wait(timeout:.now()) != .success { return nil }
         var committed = false
         defer { if drawable != nil && !committed { frames.signal() } }
@@ -453,14 +475,14 @@ final class Renderer {
         command.label = race?.route.code ?? "Skull Rock drive"
         if eyeState.film?.scene.width != color.width || eyeState.film?.scene.height != color.height {
             eyeState.previous = nil
-            eyeState.film = try FilmTargets(device:device,width:color.width,height:color.height)
+            eyeState.film = try FilmTargets(device:device,width:color.width,height:color.height,samples:samples)
         }
         guard let film = eyeState.film else { throw ParkContentError.invalid("Offscreen surfaces") }
         // All landscape casters are static. Reuse their high-resolution map across frames.
         let pos = race?.karts[seat].position ?? pose.position
         let model = race?.karts[seat].model ?? pose.model
         let focus = camera.sight?.shadowCenter ?? pos
-        let refresh = !shareSun && (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
+        let refresh = (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
         let anchor = refresh ? focus : (sunAnchor ?? focus)
         let aspect = Float(color.width)/Float(color.height)
         var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat) }
@@ -468,7 +490,9 @@ final class Renderer {
         if let walkIndex { f.race = V4(Float(walkIndex+1),1,0,Float(pose.ticks)/120) }
         f.weather = conditions.uniforms
         let seconds = race.map { $0.raceTime } ?? Double(pose.ticks)/120
-        f.clock = V4(Float(seconds+finishTime),Float(conditions.time),Float(conditions.phenomenon),0)
+        // In race passes clock.w enables fractional foliage coverage. A
+        // single-sample fallback must still discard transparent pixels.
+        f.clock = V4(Float(seconds+finishTime),Float(conditions.time),Float(conditions.phenomenon),samples > 1 ? 1:0)
         if seat == 0 {
             let surface = race == nil && !studio ? Int(ground.surface(x:pose.x,z:pose.z)) : -1
             try acting.encode(command:command,pose:pose,race:race,coat:self.coat,secondCoat:secondCoat,
@@ -477,15 +501,23 @@ final class Renderer {
         }
         // Project the moving kart separately so the parked camera and the
         // moving background never share a velocity. A new view starts clean.
+        func direction(_ clip:Matrix) -> V3 {
+            let r = clip.transpose.columns.3
+            return V3(r.x,r.y,r.z)
+        }
         var snapshot = f
         snapshot.model = model
         if let prior = eyeState.previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
-           simd_length(prior.eye-f.eye) < 1.35, abs(prior.lens.z-f.lens.z)<0.45 {
+           simd_length(prior.eye-f.eye) < (race == nil ? 1.35:5.0), abs(prior.lens.z-f.lens.z)<0.45,
+           (race == nil || dot(direction(prior.viewProjection),direction(f.viewProjection))>0.85) {
             f.lastWorld = prior.viewProjection * f.inverseViewProjection
             f.lastKart = prior.viewProjection * prior.model * model.inverse * f.inverseViewProjection
             f.temporal.x = 1
         }
-        let jitter = Self.offsets[sampleIndex] / 16
+        // With multisampled geometry, a narrow phase supplies
+        // new shading samples without moving fine silhouettes a pixel.
+        let span:Float = race == nil ? 1 : (f.temporal.x == 0 ? 0:0.16)
+        let jitter = Self.offsets[sampleIndex] * (span/16)
         f.temporal.y = Float(sampleIndex)
         f.temporal.z = jitter.x
         f.temporal.w = jitter.y
@@ -560,6 +592,15 @@ final class Renderer {
         scene.colorAttachments[0].texture = film.scene
         scene.colorAttachments[0].loadAction = .clear
         scene.colorAttachments[0].storeAction = .store
+        if let color = film.coveredColor, let depth = film.coveredDepth {
+            scene.colorAttachments[0].texture = color
+            scene.colorAttachments[0].resolveTexture = film.scene
+            scene.colorAttachments[0].storeAction = .multisampleResolve
+            scene.depthAttachment.texture = depth
+            scene.depthAttachment.resolveTexture = film.depth
+            scene.depthAttachment.depthResolveFilter = .max
+            scene.depthAttachment.storeAction = .multisampleResolve
+        }
         guard let pass = command.makeRenderCommandEncoder(descriptor:scene) else {
             throw ParkContentError.invalid("Metal scene encoder")
         }
@@ -599,6 +640,7 @@ final class Renderer {
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
         for (mesh,var car) in visible {
+            car.clock.w = -1 // no rigid-body history for other drivers
             pass.setFragmentBytes(&car,length:MemoryLayout<Frame>.stride,index:1)
             mesh.draw(pass,&car,clip:f.viewProjection)
         }
@@ -667,7 +709,10 @@ final class Renderer {
         eyeState.sampleIndex = (sampleIndex+1) % Self.offsets.count
         if refresh { eyeState.sunAnchor = anchor }
         if let drawable {
-            command.present(drawable)
+            // A missed refresh on ProMotion can otherwise be followed
+            // by a very short frame. Pace both eyes to the 60 Hz view.
+            if race != nil { command.present(drawable,afterMinimumDuration:0.0155) }
+            else { command.present(drawable) }
             command.addCompletedHandler { [frames] _ in frames.signal() }
         }
         command.commit()
@@ -715,11 +760,24 @@ extension Renderer {
         }
         blit.endEncoding()
         if let drawable {
-            command.present(drawable)
+            command.present(drawable,afterMinimumDuration:0.0155)
             command.addCompletedHandler { [frames] _ in frames.signal() }
         }
         command.commit()
         committed = true
         return command
+    }
+}
+
+extension Renderer {
+    // Make two runs with the same input sequence but different subpixel
+    // phases comparable without reloading the full park.
+    func resetSampling(phase:Int) {
+        for eye in eyes {
+            eye.sampleIndex = phase % Self.offsets.count
+            eye.previous = nil
+            eye.previousTick = nil
+            eye.sunAnchor = nil
+        }
     }
 }

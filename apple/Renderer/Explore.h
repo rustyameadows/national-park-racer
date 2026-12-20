@@ -64,7 +64,9 @@ fragment half4 visitFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
     float vis=shade(shadows,f.sunView*float4(i.p+n*(.010+.018*slope),1),.000069+.000079*slope);
     vis=min(vis,kartVisibility(contact,f.closeView*float4(i.p+n*.0014,1),.000013+.000021*slope,f.temporal.y*2.39996f));
     vis *= 1.-saturate(f.weather.w*1.05+.15*f.weather.x);
-    float3 lit=raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field);
+    float coverage = 1.f;
+    float3 lit=raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field,coverage);
+    if (coverage <= .001f) discard_fragment();
     if (i.kind==1.) {
         float2 p=i.p.xz, q=p-extent.xy, t=p/extent.w+.5;
         float4 wayInk=way.sample(clampLinear,q/extent.z);

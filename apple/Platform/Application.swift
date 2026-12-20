@@ -30,7 +30,8 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.backgroundColor = NSColor(red:0.067,green:0.16,blue:0.137,alpha:1)
         window.appearance = NSAppearance(named:.darkAqua)
         DeskArt.register()
-        let smoke = CommandLine.arguments.contains("--window-smoke")
+        let pacing = CommandLine.arguments.contains("--pacing-smoke")
+        let smoke = pacing || CommandLine.arguments.contains("--window-smoke")
         let state = smoke ? Dashboard(trip:Trip()) : Dashboard()
         if smoke { state.saveTrip = { _ in } }
         let view = GameView(state:state)
@@ -48,7 +49,11 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         view.start()
         if smoke {
             Task {
-                do { try await view.verifyWindow(); NSApp.terminate(nil) }
+                do {
+                    if pacing { try await view.verifyPacing() }
+                    else { try await view.verifyWindow() }
+                    NSApp.terminate(nil)
+                }
                 catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }
             }
         }
@@ -101,6 +106,9 @@ final class GameView: MTKView, MTKViewDelegate {
     private var upHeld = 0.0, downHeld = 0.0
     private var messageUntil = 0.0
     private var pauseMap = false, restoreMouse = false
+    private var roadParent: Outings.Panel?
+    private var replayYaw = 0.0, replayPitch = 0.22, replayDistance = 6.5
+    private var fixedShot: Overlook?
     private var wantPostcard = false
     private var studio = StudioRig()
     private var photoDirectory = Postcard.folder
@@ -131,8 +139,10 @@ final class GameView: MTKView, MTKViewDelegate {
     private var scored = false
     private var pulseTime = 0.0
     private var pollTime = 0.0
-    private var loaded: (id:Int,code:String?,rivals:Bool,partner:Int?,site:String)?
+    private var loaded: (id:Int,code:String?,rivals:Bool,partner:Int?,site:String,highDetail:Bool)?
     private var loadedMap: CGImage?
+    private var presentationRun: Int?
+    private var presentationTimes = [(time:CFTimeInterval,simulation:Double)]()
 
     init(state: Dashboard) {
         self.state = state
@@ -148,6 +158,8 @@ final class GameView: MTKView, MTKViewDelegate {
     required init(coder: NSCoder) { fatalError("GameView is created programmatically") }
 
     func start() {
+        outings.act = { [weak self] in self?.showActivity($0) }
+        outings.trips.onAction = { [weak self] in self?.roadChoice($0) }
         state.command = { [weak self] in self?.handle($0) }
         state.mouse = { [weak self] in self?.window?.makeFirstResponder(self) }
         state.cue = { [weak self] in self?.audio?.event($0) }
@@ -159,7 +171,7 @@ final class GameView: MTKView, MTKViewDelegate {
     }
     private func resize() {
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let width: CGFloat = (race == nil ? [1440,2048,2880] : [1280,1600,2304])[state.trip.quality]
+        let width: CGFloat = (race == nil ? [1440,2048,2880] : [1120,1440,2304])[state.trip.quality]
         let limit = race?.isSplit == true ? CGFloat([1120,1440,1920][state.trip.quality]) : width
         let scale = min(window?.backingScaleFactor ?? 1,limit/bounds.width,limit*0.67/bounds.height)
         let size = CGSize(width:(bounds.width*scale).rounded(),height:(bounds.height*scale).rounded())
@@ -172,6 +184,7 @@ final class GameView: MTKView, MTKViewDelegate {
     override func acceptsFirstMouse(for event:NSEvent?) -> Bool { true }
 
     private func load(_ kind: GameAction) {
+        resetPanels()
         guard let device else { state.mode = .failed("Metal is unavailable."); return }
         neutral()
         let trip = state.trip
@@ -179,6 +192,7 @@ final class GameView: MTKView, MTKViewDelegate {
         let code = isRace ? state.course.code : nil
         let partner = state.splitSetup && isRace ? trip.secondDriver : nil
         let rivals = isRace && (partner != nil || trip.format != 2)
+        let highDetail = isRace && trip.quality == 2
         let site = kind == .explore ? state.exploreCode : "SKUL"
         sessionKind = kind
         state.loading = isRace ? state.course.title : (kind == .studio ? state.name:(state.selectedRegionStop?.name ?? state.exploringStop.title))
@@ -194,7 +208,7 @@ final class GameView: MTKView, MTKViewDelegate {
         driver = nil
         Task {
             do {
-                if loaded?.id != trip.driver || loaded?.code != code || loaded?.rivals != rivals || loaded?.partner != partner || loaded?.site != site {
+                if loaded?.id != trip.driver || loaded?.code != code || loaded?.rivals != rivals || loaded?.partner != partner || loaded?.site != site || loaded?.highDetail != highDetail {
                     renderer = nil
                     loaded = nil
                     ground = nil
@@ -202,10 +216,10 @@ final class GameView: MTKView, MTKViewDelegate {
                     let assets = try await Task.detached(priority:.userInitiated) {
                         try DriveAssets.load(driver:trip.driver,course:code,rivals:rivals,exploreCode:site,secondDriver:partner)
                     }.value
-                    renderer = try Renderer(device:device,assets:assets,secondDriver:partner)
+                    renderer = try Renderer(device:device,assets:assets,secondDriver:partner,highDetail:highDetail)
                     ground = assets.ground
                     loadedMap = assets.map
-                    loaded = (trip.driver,code,rivals,partner,site)
+                    loaded = (trip.driver,code,rivals,partner,site,highDetail)
                 }
                 renderer?.studio = kind == .studio
                 if let code {
@@ -263,6 +277,7 @@ final class GameView: MTKView, MTKViewDelegate {
         passengerAudio?.pause()
     }
     func suspend() {
+        if outings.replay.active { driver?.cancelReplay(); outings.replay = .init(); fixedShot = nil }
         if state.mode == .driving { state.screen(.paused) }
         neutral()
     }
@@ -367,6 +382,7 @@ final class GameView: MTKView, MTKViewDelegate {
             updatePadNames()
         case .launchRace,.explore,.studio: load(action)
         case .desk:
+            resetPanels()
             let fromStudio = state.mode == .studio
             state.cameraInfo = nil
             visit = nil
@@ -724,6 +740,7 @@ final class GameView: MTKView, MTKViewDelegate {
         if key == .back { handle(.desk); return }
         if race == nil {
             switch key {
+            case .north: showActivity(.activities)
             case .west: if !pauseMap { resume(); wantPostcard = true }
             case .left: night()
             case .right: weather()
@@ -773,6 +790,7 @@ final class GameView: MTKView, MTKViewDelegate {
         state.wantsPad = false
         let k = event.keyCode
         if event.isARepeat && (state.mode.live || ![123,124,125,126,0,1,2,13].contains(k)) { return }
+        if outingKey(k) { return }
         switch state.mode {
         case .driving: if race != nil { raceAction(k) } else { visitAction(k) }
         case .map: mapAction(k)
@@ -848,12 +866,13 @@ final class GameView: MTKView, MTKViewDelegate {
     override func flagsChanged(with event:NSEvent) {
         guard state.mode == .driving else { return }
         let active = event.modifierFlags.contains(.shift)
-        if active && !boost, let keyboardSeat { mixes[keyboardSeat].queue(.fast) }
+        if active && !boost && !outings.replay.active, let keyboardSeat { mixes[keyboardSeat].queue(.fast) }
         boost = active
     }
     override func mouseDown(with event:NSEvent) {
         window?.makeFirstResponder(self)
         state.wantsPad = false
+        if outings.replay.active { return }
         let p = convert(event.locationInWindow,from:nil)
         let scale = min(bounds.width/1180,bounds.height/736)
         if state.mode == .studio && event.clickCount == 2 { studioKey(15) }
@@ -864,6 +883,7 @@ final class GameView: MTKView, MTKViewDelegate {
         }
     }
     override func rightMouseDown(with event:NSEvent) {
+        if outings.panel != nil { panelInput(.back); return }
         state.wantsPad = false
         switch state.mode {
         case .desk: deskKey(12)
@@ -875,6 +895,7 @@ final class GameView: MTKView, MTKViewDelegate {
         if state.mode == .driving && event.buttonNumber == 2 { center(keyboardSeat ?? 0) }
     }
     private func motion(_ event:NSEvent, pan:Bool = false) {
+        if outings.replay.active { orbitReplay(Double(event.deltaX)*0.006,Double(event.deltaY)*0.006,0); return }
         if state.mode == .studio {
             studio.drag(dx:Double(event.deltaX),dy:Double(event.deltaY),pan:pan,height:Double(bounds.height))
         } else if state.mode == .driving {
@@ -888,6 +909,9 @@ final class GameView: MTKView, MTKViewDelegate {
     override func scrollWheel(with event:NSEvent) {
         let dy = Double(event.scrollingDeltaY)
         guard dy != 0 else { return }
+        if outings.panel == .roads { outings.trips.scroll(dy); return }
+        if outings.panel != nil { return }
+        if outings.replay.active { orbitReplay(0,0,dy*0.028); return }
         if state.mode == .desk || state.mode == .destinations {
             // select.gd divides its 1280-wide page at x = 793.
             let x = convert(event.locationInWindow,from:nil).x
@@ -1006,8 +1030,18 @@ final class GameView: MTKView, MTKViewDelegate {
             if !menuTriggers[seat].contains(key) { reading.keys.remove(key) }
             else { reading.keys.insert(key) }
         }
-        let repeatMenu = !mode.live && mode != .map && mode != .paused
+        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && mode != .paused)
         let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
+        if outings.panel != nil {
+            if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
+                panelInput(key)
+            }
+            return PBInput()
+        }
+        if outings.replay.active {
+            if !guest { replayInput(reading,events,dt) }
+            return PBInput()
+        }
         if mode == .tester && (seat == state.testingSeat || reading.active) &&
             (state.reading != reading || seat != state.testingSeat) {
             state.testingSeat = seat
@@ -1119,6 +1153,7 @@ final class GameView: MTKView, MTKViewDelegate {
         let climate = state.conditions.uniforms
         session.setWeather(damp:Double(climate.x),frost:Double(climate.y),grit:Double(climate.z))
         let current = session.step(dt,input,second:other)
+        session.beginPresentation()
         state.race = current
         state.speed = current.finished ? 0 : mph(current.kph)
         publishPositions(session)
@@ -1159,6 +1194,12 @@ final class GameView: MTKView, MTKViewDelegate {
         return session.karts[0].pose
     }
     private func updateDrive(_ driver:Drive,_ dt:Double,_ inputs:PBInput) -> PBPose {
+        if outings.replay.active {
+            let p = driver.replayStep(dt)
+            outings.replay = driver.replay
+            renderer?.territory?.follow(SIMD2(p.x-10320,p.z-1800),flight:false)
+            return p
+        }
         driver.setWeather(state.conditions.uniforms)
         if let territory=renderer?.territory,let visit {
             territory.follow(visit.flight?.point ?? driver.explore.position,flight:visit.flight != nil)
@@ -1167,6 +1208,16 @@ final class GameView: MTKView, MTKViewDelegate {
         let p = visit?.step(dt,input:inputs,controls:mixes[0]) ?? driver.step(dt,inputs)
         if let territory=renderer?.territory,let visit {
             territory.follow(visit.flight?.point ?? driver.explore.position,flight:visit.flight != nil)
+        }
+        if state.mode == .driving {
+            let score = driver.freestyle.hud, old = outings.score
+            if score != old {
+                outings.score = score
+                if score.discovered > old.discovered && old.active {
+                    audio?.event("patch")
+                    if state.trip.rumble { pad.pulse(0.58,duration:0.18) }
+                } else if score.banked > old.banked && old.active { audio?.event("clean_pass") }
+            }
         }
         if driver.explore.radioSerial != radioSerial {
             radioSerial = driver.explore.radioSerial
@@ -1217,6 +1268,7 @@ final class GameView: MTKView, MTKViewDelegate {
         if initial == .tester && state.mode != .tester { updatePadNames() }
         let ending = state.mode == .finish && finishClock > 0 && finishClock < 3.25
         guard state.mode.live || ending, let renderer, let ground else { return }
+        defer { race?.endPresentation() }
         let pose: PBPose
         if let race {
             if ending {
@@ -1232,7 +1284,8 @@ final class GameView: MTKView, MTKViewDelegate {
         renderer.studioCue = state.mode == .studio ? state.studioCue : nil
         renderer.finishTime = finishClock
         camera.update(dt,pose:pose)
-        camera.sight = visit?.sight
+        camera.sight = outings.replay.active ? replaySight(pose):visit?.sight
+        renderer.freestyle = outings.replay.active ? driver?.freestyle.hud ?? .init():outings.score
         if state.mode == .studio {
             studio.clean = state.hideHUD
             studio.performing = state.studioCue != nil
@@ -1241,7 +1294,7 @@ final class GameView: MTKView, MTKViewDelegate {
             state.studioIndex = studio.angle
             state.studioDetail = studio.detail
         }
-        if state.mode == .driving {
+        if state.mode == .driving && !outings.replay.active {
             if let s = state.explore {
                 audio?.atmosphere(conditions:state.conditions,dt:dt,pose:pose)
                 if s.walking && visit?.flight == nil {
@@ -1253,13 +1306,22 @@ final class GameView: MTKView, MTKViewDelegate {
             }
         }
         let fast = pose.boosting != 0
-        if state.trip.rumble && now > pulseTime && ((fast && !state.boosted) || pose.landing > 0.22) {
+        if !outings.replay.active && state.trip.rumble && now > pulseTime && ((fast && !state.boosted) || pose.landing > 0.22) {
             pad.pulse(fast ? 0.52:0.34)
             pulseTime = now + 0.42
         }
         if state.boosted != fast { state.boosted = fast }
         if state.charge != pose.charge { state.charge = pose.charge }
         guard let descriptor = currentRenderPassDescriptor, let drawable = currentDrawable else { return }
+        if let run = presentationRun {
+            let simulation = race?.raceTime ?? 0
+            drawable.addPresentedHandler { [weak self] frame in
+                let timestamp = frame.presentedTime
+                Task { @MainActor in
+                    if self?.presentationRun == run && timestamp > 0 { self?.presentationTimes.append((timestamp,simulation)) }
+                }
+            }
+        }
         do {
             var view = race == nil ? camera:raceCamera(camera,seat:0,rear:lookBack)
             if let race, race.hud.finished { view = .finishing(race,seat:0,extra:finishClock) }
@@ -1276,12 +1338,15 @@ final class GameView: MTKView, MTKViewDelegate {
                     command.waitUntilCompleted()
                     if command.status == .completed, let image = try? Postcard.image(photo) {
                         let folder = photoDirectory, code = state.exploreCode
+                        let stamp = visit?.postmark(sight:view.sight)
                         Task {
                             do {
                                 lastPhoto = try await Task.detached(priority:.utility) {
-                                    try Postcard.save(image,code:code,to:folder)
+                                    let url = try Postcard.save(image,code:code,to:folder)
+                                    try stamp?.save(beside:url)
+                                    return url
                                 }.value
-                                tell("Postcard saved   ·   Pictures / PARKBOUND / Postcards")
+                                tell(state.pad ? "Postcard saved   ·   Explore activities → Photographs":"Postcard saved   ·   J   View photos")
                             } catch { tell("Couldn’t save postcard   ·   "+error.localizedDescription) }
                         }
                     } else { tell("Couldn’t capture postcard") }
@@ -1395,6 +1460,51 @@ extension GameView {
 }
 
 extension GameView {
+    /// The drawable callback records actual screen presentation. A movie
+    /// with evenly spaced timestamps cannot tell us about missed refreshes.
+    fileprivate func verifyPacing() async throws {
+        state.trip.muted = true
+        state.trip.rumble = false
+        state.trip.lastRow = true
+        state.trip.format = 1
+        let quality = CommandLine.arguments.contains("--performance") ? 0 : (CommandLine.arguments.contains("--retina") ? 2 : 1)
+        state.trip.quality = quality
+        try await Task.sleep(for:.milliseconds(390))
+        for (run,code) in ["JOTR","YOSE","OLYM"].enumerated() {
+            guard let index = Course.all.firstIndex(where:{ $0.code == code }) else { throw ParkContentError.invalid(code) }
+            state.trip.course = index
+            load(.launchRace)
+            for _ in 0..<300 {
+                if state.mode == .driving && (race?.raceTime ?? 0) >= 1 { break }
+                if case .failed(let message) = state.mode { throw ParkContentError.invalid(message) }
+                try await Task.sleep(for:.milliseconds(100))
+            }
+            guard state.mode == .driving, (race?.raceTime ?? 0) >= 1 else {
+                throw ParkContentError.invalid(code+" • race did not start or lost focus")
+            }
+            presentationTimes.removeAll(keepingCapacity:true)
+            presentationRun = run
+            try await Task.sleep(for:.seconds(6))
+            presentationRun = nil
+            let trace = presentationTimes.sorted { $0.time < $1.time }
+            let times = trace.map(\.time)
+            guard state.mode == .driving, times.count >= 60, let first = times.first, let last = times.last, last-first > 5.5 else {
+                throw ParkContentError.invalid(code+" • incomplete live presentation trace")
+            }
+            let intervals = zip(times.dropFirst(),times).map { ($0-$1)*1000 }.sorted()
+            func pct(_ f:Double) -> Double { intervals[Int(Double(intervals.count-1)*f)] }
+            var error = [Double]()
+            for (a,b) in zip(trace,trace.dropFirst()) {
+                error.append(1000 * abs((b.time-a.time) - (b.simulation-a.simulation)))
+            }
+            error.sort()
+            let late = intervals.filter { $0 > 25 }.count
+            print(String(format:"%@ • %d × %d • %d presents • %.1f fps • p50 %.2f, p95 %.2f, p99 %.2f ms • %d over 25 ms • motion error p95 %.2f ms",
+                         code,Int(drawableSize.width),Int(drawableSize.height),times.count,Double(intervals.count)/(last-first),
+                         pct(0.5),pct(0.95),pct(0.99),late,error[error.count*95/100]))
+        }
+    }
+
     /// Opt-in system test. Exercise the window, responder, live drawable,
     /// keyboard shortcuts and shared simulation without modifying a real trip.
     fileprivate func verifyWindow() async throws {
@@ -1415,6 +1525,17 @@ extension GameView {
                 try await Task.sleep(for:.milliseconds(100))
             }
             try check(false,"Expected "+String(describing:mode))
+        }
+        func preview(_ name:String) async throws {
+            let args = CommandLine.arguments
+            guard let at=args.firstIndex(of:"--activity-previews"),args.indices.contains(at+1),
+                  let layer=subviews.first(where:{ $0 is TransparentOverlay }) else { return }
+            let folder=URL(fileURLWithPath:args[at+1],isDirectory:true)
+            try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+            try await Task.sleep(for:.milliseconds(380))
+            guard let pixels=layer.bitmapImageRepForCachingDisplay(in:layer.bounds) else { throw ParkContentError.invalid("Preview bitmap") }
+            layer.cacheDisplay(in:layer.bounds,to:pixels)
+            try pixels.representation(using:.png,properties:[:])?.write(to:folder.appendingPathComponent(name+".png"))
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
@@ -1437,13 +1558,18 @@ extension GameView {
         try key(46); try check(state.mode == .map,"Race map")
         try key(46); try key(53); try key(11)
         try check(state.mode == .desk,"Leave race")
-        try key(14); try key(36)
+        try key(46)
+        try check(outings.panel == .roads && outings.trips.pins.count == 10,"Country map")
+        try key(36); try key(125); try key(7)
+        try check(outings.trips.stop == 1 && state.mode == .desk,"Proposed stop stays in itinerary")
+        try key(126); try key(16)
         try await waitFor(.driving)
         try check(state.explore?.isWalk == true,"Ranger trail")
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("PARKBOUND-Window-"+UUID().uuidString)
         photoDirectory = temporary
         defer { try? FileManager.default.removeItem(at:temporary) }
         let parked = state.explore?.position
+        state.trip.weather = 0; state.trip.time = 1
         try key(48)
         try key(13,hold:true)
         try await Task.sleep(for:.milliseconds(1150))
@@ -1454,6 +1580,40 @@ extension GameView {
         try key(13)
         try key(48)
         try check(state.cameraInfo == nil && state.explore?.position == parked,"Return from flight")
+        try key(46); try key(38)
+        for _ in 0..<50 where state.fieldbook?.loading == true { try await Task.sleep(for:.milliseconds(80)) }
+        try check(state.fieldbook?.selected?.stamp != nil,"Geotagged album")
+        try await preview("Postcards")
+        try key(124); try key(16)
+        try await preview("Photo map")
+        try check(state.fieldbook?.page == .map && state.fieldbook?.selected?.stamp.favorite == true,"Photo map and favorite")
+        try key(36)
+        try check(state.mode == .driving && visit?.flight != nil && state.explore?.position == parked,"Restored free camera")
+        try key(48)
+        try key(16); try await preview("Activities"); try key(36)
+        try check(outings.panel == .passport && outings.cards.count == 20,"Freestyle passport")
+        try key(36); try check(outings.revealed,"Requested hint")
+        try key(53); try key(125); try key(36)
+        try check(state.fieldbook?.page == .cases && state.fieldbook?.cases.count == 5,"Case files")
+        try await preview("Case files")
+        for _ in 0..<40 where state.fieldbook?.loading == true { try await Task.sleep(for:.milliseconds(80)) }
+        try key(124)
+        try check(state.fieldbook?.jobs.count == 6 && state.fieldbook?.job?.matches.first == 0,"Field assignments")
+        try await preview("Assignments")
+        try key(36)
+        try check(state.fieldbook?.page == .album,"Open assigned photograph")
+        try key(53)
+        try await Task.sleep(for:.milliseconds(550))
+        try key(33); try key(123)
+        try check(outings.replay.active && outings.replay.cursor < outings.replay.duration,"Scrub recording")
+        try key(8); try key(46)
+        try check(outings.fixed && outings.replay.hasMark,"Locked shot and custom restart")
+        let eye = fixedShot?.eye
+        try key(14,hold:true); try await Task.sleep(for:.milliseconds(240)); try key(14)
+        try check(eye != fixedShot?.eye && outings.replay.active,"Free replay camera")
+        try key(53); try key(30)
+        try check(!outings.replay.active && state.mode == .driving && driver?.replay.hasMark == true,"Return and retry")
+        print("PASS • country to itinerary, locked stop, Explore launch, album, favorites, camera restore, passport, case files, rewind and retry.")
         try key(9)
         try check(state.explore?.walking == true,"Exit kart")
         try key(9)
@@ -1724,5 +1884,234 @@ extension GameView {
         }
         try film?.finish()
         print("PASS • real controller reader, keyboard bindings, five parks, 900 flight frames, Metal and PNG.")
+    }
+}
+
+// MARK: Explore activities and time-shifted driving
+extension GameView {
+    private var outings: Outings { state.outings }
+    private func resetPanels() {
+        outings.panel = nil; state.fieldbook = nil; outings.tip = ""
+        outings.replay = .init(); outings.score = .init()
+        outings.stamp = 0; outings.index = 0; outings.cards = []
+        roadParent = nil; fixedShot = nil
+    }
+    private func roadChoice(_ choice:RoadAction) {
+        if choice == .close { outings.panel = roadParent; roadParent = nil; return }
+        switch choice {
+        case .explore(let code):
+            guard ExploreStop.all.contains(where:{ $0.code == code }) else { return }
+            state.exploreCode = code
+            state.visitMode = 0; state.arrivalByPark[code] = 0; state.startOnMap = false
+            state.splitSetup = false; load(.explore)
+        case .race(let code):
+            guard let i = Course.all.firstIndex(where:{ $0.code == code }) else { return }
+            state.trip.course = i; state.trip.format = 0; state.splitSetup = false
+            state.saveTrip(state.trip); load(.launchRace)
+        case .close: break
+        }
+    }
+    private func refreshOuting() {
+        guard let driver else { return }
+        outings.replay = driver.replay; outings.score = driver.freestyle.hud
+        outings.cards = driver.freestyle.cards
+    }
+    private func showActivity(_ action:OutingAction) {
+        window?.makeFirstResponder(self)
+        outings.tip = ""
+        if action == .roads {
+            roadParent = outings.panel
+            outings.trips.reset(); outings.panel = .roads
+            return
+        }
+        guard let driver, let visit, race == nil else { return }
+        let s = driver.explore
+        func feedback(_ message:String) {
+            if outings.panel == nil && !outings.replay.active { tell(message) } else { outings.tip = message }
+        }
+        func stopForMenu() {
+            if state.mode == .driving { restoreMouse = state.mouseLook; suspend() }
+            refreshOuting()
+        }
+        switch action {
+        case .activities:
+            stopForMenu()
+            outings.panel = .activities
+        case .close:
+            if outings.panel == .passport { outings.panel = .activities }
+            else { outings.panel = nil; state.fieldbook = nil; resume() }
+        case .roam:
+            outings.panel = nil; pauseMap = false; resume()
+        case .guide,.locate:
+            let stamp = outings.cards.indices.contains(outings.stamp) ? outings.cards[outings.stamp]:nil
+            if action == .locate && stamp?.point == nil { outings.tip = "This challenge works anywhere in the park."; return }
+            outings.panel = nil; pauseMap = false
+            if state.mode != .map { openMap() }
+            if action == .guide { if s.atlas != nil { s.openAtlas(); s.cycleGuides(1) } }
+            else if let point = stamp?.point { s.pinChallenge(point, title:stamp?.title ?? "") }
+        case .passport:
+            outings.revealed = false; outings.panel = .passport
+        case .toggle:
+            driver.freestyle.enabled.toggle(); refreshOuting()
+            outings.tip = driver.freestyle.enabled ? "Drive to start a new line.":"Scoring and replay off. Your stamps and records are safe."
+        case .album,.cases:
+            stopForMenu()
+            let b = Fieldbook(visit:visit,folder:photoDirectory)
+            b.onClose = { [weak self] in
+                guard let self else { return }
+                self.state.fieldbook = nil
+                self.outings.panel = nil
+                self.pauseMap = false
+                self.resume()
+            }
+            b.onConditions = { [weak self] time, weather in
+                self?.state.trip.time = time
+                self?.state.trip.weather = weather
+            }
+            b.onPin = { [weak self] point, name in
+                guard let self, let session = self.state.explore else { return }
+                self.state.fieldbook = nil; self.outings.panel = nil; self.pauseMap = false
+                if self.state.mode != .map { self.openMap() }
+                session.pinChallenge(point,title:name)
+            }
+            if action == .cases { b.showCases() }
+            state.fieldbook = b; outings.panel = .book
+        case .bank:
+            let ok = driver.bank(); refreshOuting()
+            if !ok { feedback("Land a trick before banking.") }
+            else if outings.panel != nil { outings.tip = driver.freestyle.hud.notice }
+        case .clear:
+            driver.clearRetry(); refreshOuting()
+        case .replay,.retry,.mark:
+            guard driver.freestyle.enabled else { feedback("Turn on scoring in the Freestyle passport first."); return }
+            guard !s.walking && !s.touring && visit.flight == nil else {
+                feedback("Return to the kart in Free Roam first."); return
+            }
+            if action == .mark {
+                feedback(driver.markRetry() ? "Retry point saved":"Drive a little farther before marking a start.")
+                refreshOuting(); return
+            }
+            if action == .retry {
+                guard driver.retry() else { feedback("Make a jump or mark a starting point first."); return }
+                finishRewind(); return
+            }
+            guard driver.beginReplay() else { feedback("Drive a little farther to record a replay."); return }
+            if state.mode == .driving { restoreMouse = state.mouseLook }
+            neutral(); outings.panel = nil; pauseMap = false
+            state.screen(.driving)
+            replayYaw = driver.pose.heading; replayPitch = 0.22; replayDistance = 6.5
+            fixedShot = nil; outings.fixed = false
+            refreshOuting()
+        case .roads: break
+        }
+    }
+    private func finishRewind() {
+        outings.panel = nil; pauseMap = false
+        fixedShot = nil; outings.fixed = false; outings.tip = ""
+        refreshOuting()
+        resume()
+    }
+    private func replayCommand(_ key:PadKey) {
+        guard let driver else { return }
+        outings.tip = ""
+        switch key {
+        case .back,.menu:
+            driver.cancelReplay(); finishRewind(); return
+        case .accept:
+            if driver.resumeReplay() { finishRewind() }
+            else { outings.tip = "Couldn’t return to this point. Try another frame." }
+            return
+        case .rb: showActivity(.mark)
+        case .lb: showActivity(.retry); return
+        case .north: driver.playReplay(!driver.replay.playing)
+        case .west: wantPostcard = true
+        case .r3:
+            if fixedShot != nil { fixedShot = nil }
+            else {
+                let pose = driver.pose, frame = replaySight(driver.pose)
+                var flight = Overlook(ground:driver.explore.ground,parked:SIMD2(pose.x-10320,pose.z-1800),
+                                      walking:false,eye:frame.eye,direction:frame.direction)
+                flight.restore(frame)
+                fixedShot = flight
+            }
+            outings.fixed = fixedShot != nil
+        case .left,.right: driver.scrub(to:driver.replay.cursor+(key == .left ? -1:1)/30)
+        default: break
+        }
+        outings.replay = driver.replay
+    }
+    private func replaySight(_ pose:PBPose) -> Sight {
+        if let fixedShot { return fixedShot.sight }
+        let center = pose.position + V3(0,0.53,0)
+        let f = V3(Float(sin(replayYaw)*cos(replayPitch)),Float(-sin(replayPitch)),Float(-cos(replayYaw)*cos(replayPitch)))
+        var eye = center-f*Float(replayDistance)
+        if let ground {
+            let floor = ground.floor(x:10320+Double(eye.x),z:1800+Double(eye.z))-46
+            if floor.isFinite { eye.y = max(eye.y,Float(floor)+0.16) }
+        }
+        return Sight(eye:eye,direction:simd_normalize(center-eye),fov:0.9,showKart:true)
+    }
+    private func orbitReplay(_ dx:Double,_ dy:Double,_ zoom:Double) {
+        if fixedShot != nil { fixedShot?.input(dx,-dy,zoom); return }
+        replayYaw += dx
+        replayPitch = max(-1.25,min(1.52,replayPitch+dy))
+        replayDistance = max(1.5,min(70,replayDistance*exp(-zoom)))
+    }
+    private func replayInput(_ raw:PadReading,_ events:Set<PadKey>,_ dt:Double) {
+        guard let driver else { return }
+        if let key = [PadKey.back,.menu,.accept,.north,.west,.lb,.rb,.r3,.left,.right].first(where:events.contains) { replayCommand(key) }
+        guard outings.replay.active else { return }
+        let left = keys.contains(123) || keys.contains(33) || raw.keys.contains(.left)
+        let right = keys.contains(124) || raw.keys.contains(.right)
+        let analog = fixedShot == nil ? Double(raw.triggers.y-raw.triggers.x)+Double(raw.left.x):0
+        let direction = (right ? 1.0:0)-(left ? 1.0:0)+analog
+        if abs(direction)>0.07 {
+            driver.scrub(to:driver.replay.cursor+dt*direction*3.5)
+        }
+        let zoom = (raw.keys.contains(.up) || keys.contains(126) ? 1.0:0)-(raw.keys.contains(.down) || keys.contains(125) ? 1.0:0)
+        if fixedShot != nil {
+            let lateral = Double(raw.left.x)+(keys.contains(2) ? 1:0)-(keys.contains(0) ? 1:0)
+            let ahead = Double(raw.left.y)+(keys.contains(13) ? 1:0)-(keys.contains(1) ? 1:0)
+            let climb = Double(raw.triggers.y-raw.triggers.x)+(keys.contains(14) ? 1:0)-(keys.contains(12) ? 1:0)
+            fixedShot?.input(Double(raw.right.x)*dt*2.6,Double(raw.right.y)*dt*1.9,zoom*dt*1.3)
+            fixedShot?.step(dt,stick:SIMD2(lateral,ahead),vertical:climb,fast:boost)
+        } else { orbitReplay(Double(raw.right.x)*dt*2.6,-Double(raw.right.y)*dt*1.9,zoom*dt*1.3) }
+    }
+    private func panelInput(_ key:PadKey) {
+        switch outings.panel {
+        case .roads: outings.trips.input(key)
+        case .book: state.fieldbook?.input(key)
+        case .activities,.passport: outings.input(key)
+        case nil: break
+        }
+    }
+    private func outingKey(_ k:UInt16) -> Bool {
+        if outings.panel != nil {
+            if outings.panel == .activities && k == 49 { showActivity(.roam); return true }
+            if outings.panel == .passport && k == 40 { showActivity(.bank); return true }
+            let lookup:[UInt16:PadKey] = [53:.back,51:.back,123:.left,0:.left,124:.right,2:.right,125:.down,1:.down,126:.up,13:.up,36:.accept,76:.accept,49:.accept,7:.west,16:.north,12:.lb,14:.rb,33:.lb,30:.rb,46:.map,24:.rt,69:.rt,27:.lt,78:.lt,15:.r3]
+            if let key = lookup[k] { panelInput(key) }
+            return true
+        }
+        if outings.replay.active {
+            if [123,124,125,126,33,0,2,13,1,12,14].contains(k) { keys.insert(k) }
+            let lookup:[UInt16:PadKey] = [53:.back,51:.back,36:.accept,76:.accept,49:.north,31:.west,8:.r3,46:.rb,30:.lb,123:.left,124:.right,33:.left]
+            if let key = lookup[k] { replayCommand(key) }
+            return true
+        }
+        if (k == 46 && state.mode == .desk) || (k == 16 && state.mode == .destinations) { showActivity(.roads); return true }
+        guard race == nil && visit != nil && [.driving,.paused,.map].contains(state.mode) else { return false }
+        if k == 38 { showActivity(.album); return true }
+        if k == 16 && state.mode != .map { showActivity(.activities); return true }
+        guard state.mode == .driving && visit?.flight == nil else { return false }
+        switch k {
+        case 33:
+            showActivity(.replay)
+            if outings.replay.active { keys.insert(k); replayCommand(.left) }
+        case 30: showActivity(.retry)
+        case 40: showActivity(.bank)
+        default: return false
+        }
+        return true
     }
 }

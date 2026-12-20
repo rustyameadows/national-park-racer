@@ -171,6 +171,7 @@ private struct FieldBookPage: View {
                 if !s.camps.isEmpty {
                     tab("Campsites",!parksVisible && s.campsOpen) { parksVisible = false; s.openCamps() }
                 }
+                tab("Photos  J",false) { state.outings.act(.album) }
                 tab("Parks",parksVisible) { parksVisible.toggle() }
             }.padding(4).background(fir,in:Capsule())
             Button { state.command(.resume) } label: {
@@ -181,7 +182,7 @@ private struct FieldBookPage: View {
     private func tab(_ name:String, _ selected:Bool, action:@escaping () -> Void) -> some View {
         Button(action:action) {
             Text(name).font(face(18)).foregroundStyle(selected ? spruce:paper)
-                .padding(.horizontal,24).frame(height:41).background(selected ? amber:Color.clear,in:Capsule())
+                .padding(.horizontal,14).frame(height:41).background(selected ? amber:Color.clear,in:Capsule())
         }
     }
     private var footer: some View {

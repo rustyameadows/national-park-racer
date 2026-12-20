@@ -75,8 +75,29 @@ struct Overlay: View {
     }
     var body: some View {
         ZStack {
+            if let panel = state.outings.panel {
+                switch panel {
+                case .roads: RoadTripsView(state:state,trips:state.outings.trips)
+                case .book:
+                    if let book = state.fieldbook { FieldbookView(state:state,book:book) }
+                default: OutingMenu(state:state,outing:state.outings)
+                }
+            } else if state.outings.replay.active && state.mode == .driving {
+                ReplayHUD(state:state,outing:state.outings)
+            } else {
+                currentScreen
+            }
+        }.frame(maxWidth:.infinity,maxHeight:.infinity).foregroundStyle(paper)
+            .font(deskFont(19)).buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var currentScreen: some View {
             switch state.mode {
-            case .driving, .finish: RaceOverlay(state:state)
+            case .driving, .finish:
+                RaceOverlay(state:state)
+                if state.mode == .driving && state.explore != nil && !state.hideHUD && state.cameraInfo == nil {
+                    FreestyleToast(state:state,score:state.outings.score)
+                }
             case .map:
                 if state.race != nil { RaceOverlay(state:state) }
                 else {
@@ -94,8 +115,6 @@ struct Overlay: View {
                         .scaleEffect(scale).position(x:g.size.width*0.5,y:g.size.height*0.5)
                 }
             }
-        }.frame(maxWidth:.infinity,maxHeight:.infinity).foregroundStyle(paper)
-            .font(deskFont(19)).buttonStyle(.plain)
     }
 
     @ViewBuilder private var screens: some View {
@@ -176,6 +195,18 @@ struct Overlay: View {
                 .shadow(color:.black.opacity(0.20),radius:3,y:4)
         }
     }
+    private var roads: some View {
+        Button { state.outings.act(.roads) } label: {
+            HStack(spacing:10) {
+                Image(systemName:"map.fill")
+                Text("Road trips").font(fast(23))
+                Text(state.pad ? (state.mode == .desk ? state.buttonLabel(.rt)+" · ":"")+state.buttonLabel(.map):(state.mode == .desk ? "M":"Y")).font(deskFont(14)).padding(6)
+                    .foregroundStyle(pine).background(sun,in:RoundedRectangle(cornerRadius:6))
+            }.padding(.horizontal,17).frame(height:50).foregroundStyle(paper)
+                .background(pine.opacity(0.96),in:Capsule())
+                .overlay(Capsule().stroke(sand.opacity(0.65),lineWidth:1.6))
+        }
+    }
     private var desk: some View {
         ZStack(alignment:.top) {
             artwork("parkbound.png").resizable().scaledToFit().frame(width:1180)
@@ -186,6 +217,7 @@ struct Overlay: View {
             }
             VStack(spacing:22) {
                 Spacer()
+                HStack { Spacer(); roads }.padding(.bottom,-5)
                 HStack(spacing:13) {
                     ForEach(state.menu.indices,id:\.self) { i in
                         let active = focus == i
@@ -375,6 +407,16 @@ struct Overlay: View {
                 Text(state.pad ? state.buttonLabel(.west)+"   Postcard    ·    ↑ ↓   Zoom    ·    ← →   Sky":"O   Postcard    ·    ±   Zoom    ·    N / F   Sky").font(deskFont(16)).foregroundStyle(moss)
             } else {
                 Text((state.race?.rules == .full ? "Items on":"Items off")+"    ·    Auto gas "+(state.trip.autoGas ? "on":"off")+"    ·    Rumble "+(state.trip.rumble ? "on":"off")).font(deskFont(16)).foregroundStyle(moss)
+            }
+            if state.race == nil {
+                Button { state.outings.act(.activities) } label: {
+                    HStack {
+                        Image(systemName:"figure.outdoor.cycle")
+                        Text("Explore activities").font(fast(23))
+                        Spacer()
+                        Text(state.pad ? state.buttonLabel(.north):"Y").font(deskFont(17))
+                    }.padding(.horizontal,20).frame(height:46).foregroundStyle(ink).background(moss,in:RoundedRectangle(cornerRadius:14))
+                }
             }
             ForEach(state.pauseRows.indices,id:\.self) { i in
                 action(i,state.pauseRows[i],icon:["play.fill","arrow.clockwise","map.fill","gearshape.fill","gamecontroller.fill","sun.max.fill","cloud.sun.fill","house.fill"][i],height:50)
@@ -631,7 +673,7 @@ private extension Overlay {
     var destinations: some View {
         let site = state.exploringStop
         return VStack(spacing:14) {
-            heading("Explore","25 Joshua Tree stops  ·  517 campsites",icon:"mountain.2.fill")
+            HStack { heading("Explore","25 Joshua Tree stops  ·  517 campsites",icon:"mountain.2.fill"); roads }
             HStack(spacing:33) {
                 VStack(alignment:.leading,spacing:14) {
                     ZStack(alignment:.bottomLeading) {

@@ -147,3 +147,62 @@ import simd
         return Sight(eye:rig.eye,direction:rig.direction,fov:Float(rig.lens) * .pi/180,showKart:rig.showKart)
     }
 }
+
+extension VisitCamera {
+    var fieldSession: ExploreSession { s }
+    var fieldPark: String { ["SKUL","JOTR","JUMB"].contains(s.ground.code) ? "JOTR":s.ground.code }
+
+    func postmark(sight frame: Sight? = nil) -> Postmark {
+        let frame = frame ?? sight
+        let eye = SIMD3<Double>(frame.eye)+s.ground.regionOrigin
+        let point = SIMD2(eye.x,eye.z)
+        var place = s.homeStop.title
+        if let atlas = s.atlas {
+            let closest = atlas.stops[atlas.nearestStop(point)]
+            let distance = simd_distance(closest.point,point)
+            place = distance<800 ? closest.name : "Near "+closest.name
+            if let camp = atlas.camps.min(by: { simd_distance_squared($0.label,point)<simd_distance_squared($1.label,point) }),
+               simd_distance(point,camp.label)<38, let stop = atlas.stops.first(where: { $0.camp==camp.camp }) {
+                place = stop.name+" · "+camp.title
+            }
+        }
+        if let walk = s.ground.trailSurvey,
+           let view = walk.nav.lookouts.min(by: { simd_distance_squared(SIMD3<Double>($0.eye/walk.scale),eye) <
+                                                   simd_distance_squared(SIMD3<Double>($1.eye/walk.scale),eye) }),
+           simd_distance(SIMD3<Double>(view.eye/walk.scale),eye)<60 { place = view.title }
+        return Postmark(version:1,park:fieldPark,place:place,date:.now,eye:eye,direction:frame.direction,
+                        fov:frame.fov,showKart:frame.showKart,time:state.trip.time,weather:state.trip.weather,favorite:false)
+    }
+
+    /// Only the camera travels. Use the regular parked contact for Tab / B
+    /// and do not replace the player’s travel bookmark or collect any finds.
+    func returnToShot(_ stamp: Postmark) -> Bool {
+        guard stamp.valid, stamp.park == fieldPark else { return false }
+        let frame = Sight(eye:V3(stamp.eye-s.ground.regionOrigin),direction:stamp.direction,
+                          fov:stamp.fov,showKart:stamp.showKart)
+        let p = SIMD2(Double(frame.eye.x),Double(frame.eye.z))
+        if s.touring && !s.takeOver() { return false }
+        let start = flight?.point ?? s.position
+        if flight == nil { drive.halt() }
+        let prepared = !s.ground.regional || s.prepareTravel(stamp.point)
+        let base = s.ground.elevation(p)
+        guard prepared, s.ground.ready(p,margin:0), base.isFinite,
+              Double(frame.eye.y)>=base-0.3, Double(frame.eye.y)<base+550 else {
+            if flight == nil { s.ground.restoreContact() }
+            if s.ground.regional { _ = s.prepareTravel(s.ground.toRegion(start)) }
+            return false
+        }
+        var view = Overlook(ground:s.ground,parked:s.position,walking:s.walking,eye:frame.eye,direction:frame.direction)
+        view.restore(frame)
+        flight = view
+        state.cameraInfo = FlightReadout(view)
+        return true
+    }
+    func searchCase(_ index: Int, travel: Bool) -> Bool {
+        if flight != nil { returnFromFlight() }
+        if s.touring && !s.takeOver() { return false }
+        let success = s.followCase(index,travelToSearch:travel)
+        sync()
+        return success
+    }
+}

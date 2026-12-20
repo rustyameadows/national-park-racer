@@ -151,7 +151,7 @@ final class RaceItems {
     private let solid, translucent: MTLDepthStencilState
     private var frame = RaceItemsFrame()
 
-    init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape) throws {
+    init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape, samples:Int = 1) throws {
         pin = landscape.pin
         surface = RacePickupSurface(landscape)
         atlas = try MTKTextureLoader(device: device).newTexture(URL: landscape.icons,
@@ -159,6 +159,7 @@ final class RaceItems {
         guard atlas.width == 2048, atlas.height == 256 else { throw ParkContentError.invalid("Bad badge atlas") }
         func pipeline(_ vertex: String, _ fragment: String, alpha: Bool) throws -> MTLRenderPipelineState {
             let p = MTLRenderPipelineDescriptor()
+            p.rasterSampleCount = samples
             p.label = vertex
             p.vertexFunction = library.makeFunction(name: vertex)
             p.fragmentFunction = library.makeFunction(name: fragment)

@@ -79,11 +79,20 @@ final class LocalWorld {
 final class Drive {
     let world: LocalWorld
     let explore: ExploreSession
+    let freestyle: Freestyle
+    private let tape = FreestyleTape()
+    private var preserveOnRearm = false
     private let handle: OpaquePointer
     private(set) var walker: Walker
-    var pose: PBPose { explore.tourPose ?? (explore.walking ? walker.pose : PBExplorePose(handle)) }
+    var pose: PBPose {
+        if let frame = tape.preview { return frame.pose }
+        if let guided = explore.tourPose { return guided }
+        if explore.walking { return walker.pose }
+        return presented(PBExplorePose(handle))
+    }
     init(ground: SkullRockGround, defaults: UserDefaults? = .standard) throws {
         explore = ExploreSession(ground:ground,defaults:defaults)
+        freestyle = Freestyle(park:ground.code,defaults:defaults)
         world = LocalWorld(ground)
         walker = Walker(ground:ground)
         let pointer = Unmanaged.passUnretained(world).toOpaque()
@@ -113,32 +122,61 @@ final class Drive {
         } else if PBExploreReset(handle,p.x+10320,p.y+1800,heading) == 0 { return false }
         world.ground.discardParkedContact()
         explore.arrive(p)
+        resetRecording()
         return true
     }
     func setWeather(_ weather: SIMD4<Float>) {
         PBExploreSetWeather(handle,Double(weather.x),Double(weather.y),Double(weather.z))
     }
     func halt() { PBExploreHalt(handle); walker.release(); world.ground.parkContact() }
-    func release() { PBExploreRelease(handle); walker.release() }
+    func release() {
+        walker.release()
+        // Opening the replay and closing it both neutralize the host's key
+        // and controller edges. Do not let that UI-only reset discard the
+        // charged jump, fractional tick or boost stored in the selected frame.
+        guard tape.preview == nil else { return }
+        if preserveOnRearm { preserveOnRearm = false; return }
+        PBExploreRelease(handle)
+    }
     func stride(_ seconds:Double, travel:SIMD2<Double>, fast:Bool, stop:Bool, yaw:Double) -> PBPose {
         let after = walker.step(seconds,travel:travel,fast:fast,stop:stop,yaw:yaw)
         explore.advance(seconds,pose:after)
         return after
     }
     @discardableResult func step(_ seconds: Double, _ actions: PBInput) -> PBPose {
+        if tape.generation != freestyle.generation { resetRecording() }
+        if tape.preview != nil { return replayStep(seconds) }
+        preserveOnRearm = false
         if let touring = explore.tourStep(seconds,input:actions) { return touring }
         if explore.walking { return walker.pose }
+        let prior = PBExplorePose(handle)
         let after = PBExploreStep(handle,seconds,actions)
         explore.advance(seconds,pose:after)
-        return after
+        guard freestyle.enabled, after.ticks > prior.ticks else { return presented(after) }
+        let dt = Double(after.ticks-prior.ticks)/120
+        let start = sample(prior,atEnd:false)
+        let end = sample(after,atEnd:true)
+        if !start.airborne && end.airborne && !end.rebounding {
+            tape.rememberApproach(before:prior.ticks)
+        }
+        freestyle.step(dt,from:start,to:end)
+        let shown = presented(after)
+        tape.append(handle,pose:shown,state:freestyle.run)
+        return shown
     }
 }
 
 extension PBPose {
     var position: V3 { V3(Float(x-10320),Float(y-46),Float(z-1800)) }
     var model: Matrix {
-        translation(position) * rotation(-Float(heading),V3(0,1,0))
+        let chassis = translation(position) * rotation(-Float(heading),V3(0,1,0))
             * rotation(Float(pitch),V3(1,0,0)) * rotation(Float(roll),V3(0,0,1))
+        guard stuntRoll != 0 || stuntFlip != 0 else { return chassis }
+        // Spin the complete rider and kart around the seat, without rotating
+        // the camera, steering the physics body, or moving any wheel probe.
+        let pivot = V3(0,0.40,0)
+        return chassis * translation(pivot) * rotation(Float(stuntRoll),V3(0,0,1))
+            * rotation(Float(stuntFlip),V3(1,0,0)) * translation(-pivot)
     }
 }
 
@@ -215,5 +253,224 @@ extension Chase {
         v.distance = (race.isSplit ? 6.7:6.15)-0.65*ease
         v.elevation = 0.094+0.037*ease
         return v
+    }
+}
+
+/// A checkpoint owns a full copy of the native solver and its input latch.
+/// Its world pointer is borrowed from Drive and never used outside that drive.
+private final class FreestyleFrame {
+    let snapshot: OpaquePointer
+    let pose: PBPose
+    let run: FreestyleRun
+    init?(_ handle: OpaquePointer, pose: PBPose, state: FreestyleRun) {
+        guard let copy = PBExploreCopy(handle) else { return nil }
+        snapshot = copy; self.pose = pose; run = state
+    }
+    deinit { PBExploreDestroy(snapshot) }
+}
+
+private final class FreestyleTape {
+    // The clock advances at most 120 times a second, independent of the
+    // display's refresh rate. Store at most one state per distinct solver tick.
+    private var frames = [FreestyleFrame?](repeating:nil,count:3602)
+    private var start = 0, count = 0
+    private var playing = false, cursor = 0.0
+    var generation = 0
+    var preview: FreestyleFrame?
+    var mark: FreestyleFrame?
+    var approach: FreestyleFrame?
+    var prior: FreestyleRun?
+    private func at(_ offset: Int) -> FreestyleFrame {
+        frames[(start+offset)%frames.count]!
+    }
+    private var first: UInt64 { count>0 ? at(0).pose.ticks : 0 }
+    var duration: Double { count>0 ? Double(at(count-1).pose.ticks-first)/120 : 0 }
+    var status: FreestyleReplay {
+        .init(duration:duration,cursor:preview == nil ? duration : cursor,
+              active:preview != nil,playing:playing,canRetry:mark != nil || approach != nil,hasMark:mark != nil)
+    }
+    var selected: FreestyleFrame? { preview ?? (count>0 ? at(count-1) : nil) }
+    func clear(preservingMark:Bool) {
+        stop()
+        for i in 0..<count { frames[(start+i)%frames.count] = nil }
+        start = 0; count = 0; approach = nil
+        if !preservingMark { mark = nil }
+    }
+    func append(_ handle:OpaquePointer,pose:PBPose,state:FreestyleRun) {
+        guard let frame = FreestyleFrame(handle,pose:pose,state:state) else { return }
+        if count>0 && pose.ticks<=at(count-1).pose.ticks { clear(preservingMark:true) }
+        while count>0 && pose.ticks-first>3600 {
+            frames[start] = nil; start = (start+1)%frames.count; count-=1
+        }
+        frames[(start+count)%frames.count] = frame; count+=1
+    }
+    func rememberApproach(before tick:UInt64) {
+        guard count>0 else { return }
+        let target = tick>240 ? tick-240 : 0
+        var candidate:FreestyleFrame?
+        for i in stride(from:count-1,through:0,by:-1) {
+            let sample = at(i)
+            guard sample.pose.airborne==0, sample.pose.charging==0 else { continue }
+            candidate = sample
+            if sample.pose.ticks<=target { break }
+        }
+        if let candidate { approach = candidate }
+    }
+    func stop() {
+        preview = nil; prior = nil; playing = false; cursor = 0
+    }
+    func begin(_ live:FreestyleRun) -> Bool {
+        guard count>1 else { return false }
+        if preview == nil { prior = live; cursor = duration; preview = at(count-1); playing = false }
+        return true
+    }
+    private func seek(_ seconds:Double) {
+        guard count>0, seconds.isFinite else { return }
+        cursor = min(duration,max(0,seconds))
+        let target = Double(first)+cursor*120
+        var low = 0, high = count-1
+        while low<high {
+            let mid = (low+high)/2
+            if Double(at(mid).pose.ticks)<target { low = mid+1 } else { high = mid }
+        }
+        if low>0 && target-Double(at(low-1).pose.ticks)<Double(at(low).pose.ticks)-target { low-=1 }
+        preview = at(low)
+    }
+    func scrub(_ seconds:Double) {
+        guard preview != nil else { return }
+        playing = false; seek(seconds)
+    }
+    func play(_ on:Bool) {
+        guard preview != nil else { return }
+        if on && cursor>=duration { seek(0) }
+        playing = on
+    }
+    func advance(_ dt:Double) {
+        guard playing, dt>0, dt.isFinite else { return }
+        seek(cursor+dt)
+        if cursor>=duration { playing = false }
+    }
+    func branch(at frame:FreestyleFrame) {
+        stop()
+        if count>0 && frame.pose.ticks>=first && frame.pose.ticks<=at(count-1).pose.ticks {
+            while count>0 && at(count-1).pose.ticks>frame.pose.ticks {
+                count-=1; frames[(start+count)%frames.count] = nil
+            }
+            if count>0 && at(count-1) === frame {
+                if let approach, approach.pose.ticks>frame.pose.ticks { self.approach = nil }
+                return
+            }
+        }
+        // A saved run-up can outlive the circular buffer or a fast travel.
+        clear(preservingMark:true)
+        frames[0] = frame; count = 1
+    }
+}
+
+extension Drive {
+    private func presented(_ original:PBPose) -> PBPose {
+        var p = original
+        if freestyle.enabled && p.airborne != 0 {
+            p.stuntRoll = freestyle.run.roll; p.stuntFlip = freestyle.run.flip
+        }
+        return p
+    }
+    private func sample(_ p:PBPose,atEnd:Bool) -> FreestyleSample {
+        let ground = world.ground
+        let point = ground.toRegion([p.x-10320,p.z-1800])
+        let side = p.velocityX*cos(p.heading)+p.velocityZ*sin(p.heading)
+        var aboveBed = 0.0, near = false
+        if atEnd && p.airborne==0 {
+            if freestyle.run.flight != nil {
+                aboveBed = p.floorY-ground.altitude(x:p.x,z:p.z)
+            }
+            if p.speed>5 && p.blocked==0 {
+                // Probe a slightly wider footprint without applying the push.
+                // A solid at axle height counts, a painted shoulder does not.
+                let contact = ground.contact(x:p.x,z:p.z,radius:0.80,limit:p.floorY+0.43,chip:0)
+                near = hypot(contact.x-p.x,contact.z-p.z)>0.015
+            }
+        }
+        return .init(point:point,height:p.floorY,aboveBed:aboveBed,speed:p.speed,steer:p.steer,
+                     heading:p.heading,side:side,distance:p.distance,lift:p.lift,age:p.airAge,
+                     vertical:p.verticalSpeed,power:p.jumpPower,landing:p.landing,gesture:p.gesture,
+                     airborne:p.airborne != 0,rebounding:p.rebounding != 0,boosted:p.boosting != 0,
+                     blocked:p.blocked != 0,charging:p.charging != 0,rolledOff:p.rolledOff != 0,closePass:near)
+    }
+    private func resetRecording() {
+        preserveOnRearm = false
+        let same = tape.generation == freestyle.generation
+        tape.clear(preservingMark:same)
+        tape.generation = freestyle.generation
+        freestyle.reset()
+        if freestyle.enabled && !explore.walking { tape.append(handle,pose:PBExplorePose(handle),state:freestyle.run) }
+    }
+    var replay: FreestyleReplay {
+        guard freestyle.enabled && tape.generation==freestyle.generation else { return .init() }
+        return tape.status
+    }
+    @discardableResult func bank() -> Bool {
+        guard tape.preview == nil && !explore.walking && !explore.touring else { return false }
+        return freestyle.bank()
+    }
+    @discardableResult func beginReplay() -> Bool {
+        guard freestyle.enabled, !explore.walking, !explore.touring, tape.generation==freestyle.generation else { return false }
+        return tape.begin(freestyle.run)
+    }
+    func scrub(to seconds:Double) {
+        tape.scrub(seconds)
+        if let frame = tape.preview { freestyle.restore(frame.run) }
+    }
+    func playReplay(_ playing:Bool) {
+        tape.play(playing)
+        if let frame = tape.preview { freestyle.restore(frame.run) }
+    }
+    @discardableResult func replayStep(_ dt:Double) -> PBPose {
+        tape.advance(dt)
+        if let frame = tape.preview { freestyle.restore(frame.run); return frame.pose }
+        return pose
+    }
+    func cancelReplay() {
+        if let prior = tape.prior { freestyle.restore(prior); preserveOnRearm = true }
+        tape.stop()
+    }
+    @discardableResult func markRetry() -> Bool {
+        guard freestyle.enabled, !explore.walking, !explore.touring, let frame = tape.selected,
+              tape.generation==freestyle.generation else { return false }
+        tape.mark = frame
+        return true
+    }
+    func clearRetry() { tape.mark = nil }
+    @discardableResult func retry() -> Bool {
+        guard let frame = tape.mark ?? tape.approach else { return false }
+        let automatic = tape.mark == nil
+        guard restore(frame) else { return false }
+        if automatic { tape.approach = frame }
+        return true
+    }
+    @discardableResult func resumeReplay() -> Bool {
+        guard let frame = tape.preview else { return false }
+        return restore(frame)
+    }
+    private func restore(_ frame:FreestyleFrame) -> Bool {
+        guard freestyle.enabled, tape.generation==freestyle.generation,
+              !explore.walking, !explore.touring else { return false }
+        let ground = world.ground
+        let p = SIMD2(frame.pose.x-10320,frame.pose.z-1800)
+        if ground.regional && !ground.ready(p,margin:1) {
+            guard explore.prepareTravel(ground.toRegion(p)), ground.ready(p,margin:1) else {
+                if !ground.ready(explore.position,margin:1) { _ = explore.prepareTravel(explore.absolute) }
+                return false
+            }
+        }
+        guard PBExploreRestore(handle,frame.snapshot) != 0 else { return false }
+        ground.discardParkedContact()
+        // Relocation (never advance) establishes the first *new* swept segment.
+        // The journal and already-earned park records remain on the live timeline.
+        explore.arrive(p)
+        freestyle.restore(frame.run)
+        tape.branch(at:frame)
+        preserveOnRearm = true
+        return true
     }
 }

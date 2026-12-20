@@ -35,6 +35,18 @@ enum RaceVerification {
             throw ParkContentError.invalid("Could not allocate race capture texture")
         }
         print("Metal • \(device.name) • \(width) × \(height) • \(courses.count) Watch races")
+        if flags.contains("--stability") {
+            var results=[Stability]()
+            for code in courses {
+                try autoreleasepool {
+                    results += try stability(code,device:device,target:target,output:output)
+                }
+            }
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.prettyPrinted,.sortedKeys]
+            try enc.encode(results).write(to:output.appendingPathComponent("stability.json"))
+            return
+        }
         var reports = [Report]()
         for code in courses {
             // A course owns a large set of meshes and textures. Drain all GPU
@@ -62,7 +74,7 @@ enum RaceVerification {
               assets.race?.code == code, assets.actor == driver, assets.opponents.count == 11,
               Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys)
         else { throw ParkContentError.invalid("Incomplete race grid at \(code)") }
-        let renderer = try Renderer(device: device, assets: assets)
+        let renderer = try Renderer(device: device, assets: assets, highDetail: CommandLine.arguments.contains("--retina"))
         if CommandLine.arguments.contains("--local-forecast") {
             let conditions = Conditions(time:0,weather:1,code:code)
             renderer.conditions = conditions
@@ -232,5 +244,96 @@ enum RaceVerification {
         CGImageDestinationAddImage(sink, image, nil)
         guard CGImageDestinationFinalize(sink) else { throw ParkContentError.invalid("Could not write \(name)") }
         return samples
+    }
+}
+
+// Compare the same pixels with the same camera, time and inputs. A plain
+// difference between consecutive moving frames would count intended motion.
+extension RaceVerification {
+    private struct Stability: Codable {
+        let code, test: String
+        let pairs: Int
+        let rms, over12, over32, meanEdge: Double
+        let p99, p999: Int
+    }
+    private struct Drift {
+        var bins = [Int](repeating:0,count:256)
+        var pairs = 0, edge = 0
+        mutating func compare(_ a:[UInt8],_ b:[UInt8],width:Int) {
+            for i in a.indices {
+                bins[abs(Int(a[i])-Int(b[i]))] += 1
+                if i%width != 0 { edge += abs(Int(a[i])-Int(a[i-1])) }
+            }
+            pairs += 1
+        }
+        func result(_ code:String,_ test:String) -> Stability {
+            let n = Double(max(1,bins.reduce(0,+)))
+            func pct(_ q:Double) -> Int {
+                var sum=0
+                for (i,v) in bins.enumerated() { sum+=v; if Double(sum)>=q*n { return i } }
+                return 255
+            }
+            func above(_ value:Int) -> Double { Double(bins[(value+1)...].reduce(0,+))*100/n }
+            let rms = sqrt(Double(bins.indices.reduce(0) { $0+bins[$1]*$1*$1 })/n)
+            let item = Stability(code:code,test:test,pairs:pairs,rms:rms,over12:above(12),over32:above(32),
+                                 meanEdge:Double(edge)/n,p99:pct(0.99),p999:pct(0.999))
+            print(String(format:"%@ %@ • %d pairs • RMS %.3f • p99 %d • p99.9 %d • >12 %.4f%% • >32 %.4f%% • edge %.3f",
+                         code,test,pairs,rms,item.p99,item.p999,item.over12,item.over32,item.meanEdge))
+            return item
+        }
+    }
+    private static func stability(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws -> [Stability] {
+        let assets = try DriveAssets.load(driver:0,course:code,rivals:true)
+        let renderer = try Renderer(device:device,assets:assets,highDetail:CommandLine.arguments.contains("--retina"))
+        print("\(code) • \(renderer.samples)× MSAA")
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        let w=target.width, h=target.height*45/100
+        var rgba=[UInt8](repeating:0,count:w*h*4)
+        func draw(_ session:RaceSession,_ camera:Chase) throws -> [UInt8] {
+            try autoreleasepool {
+                guard let cmd=try renderer.render(pose:session.karts[0].pose,camera:camera,ground:assets.ground,
+                                                 descriptor:pass,race:session) else { throw ParkContentError.invalid("No stability frame") }
+                cmd.waitUntilCompleted()
+                if let error=cmd.error { throw error }
+                rgba.withUnsafeMutableBytes {
+                    target.getBytes($0.baseAddress!,bytesPerRow:w*4,from:MTLRegionMake2D(0,0,w,h),mipmapLevel:0)
+                }
+                var value=[UInt8](repeating:0,count:w*h)
+                for i in value.indices {
+                    let k=i*4
+                    value[i]=UInt8((Int(rgba[k])+6*Int(rgba[k+1])+3*Int(rgba[k+2]))/10)
+                }
+                return value
+            }
+        }
+        var still=Drift(),motion=Drift()
+        var reference = [[UInt8]]()
+        for attempt in 0...1 {
+            let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:1,rules:.full)
+            var camera=Chase.racing(race.karts[0])
+            renderer.resetSampling(phase:attempt*3)
+            var last=[UInt8]()
+            if attempt==0 {
+                for i in 0..<33 {
+                    let frame=try draw(race,camera)
+                    if i>16 { still.compare(frame,last,width:w) }
+                    if i==24 || i==25 { _ = try capture(target,output:output,name:"\(code)-still-\(i)") }
+                    last=frame
+                }
+                renderer.resetSampling(phase:0)
+            }
+            for i in 0..<384 {
+                race.step(1.0/60)
+                camera.update(1.0/60,pose:race.karts[0].pose)
+                guard i>=336 else { continue }
+                let frame=try draw(race,camera)
+                guard i>=352 else { continue }
+                if i==373 { _ = try capture(target,output:output,name:"\(code)-moving-\(attempt)") }
+                if attempt==0 { reference.append(frame) }
+                else { motion.compare(reference[i-352],frame,width:w) }
+            }
+        }
+        return [still.result(code,"fixed"),motion.result(code,"moving")]
     }
 }

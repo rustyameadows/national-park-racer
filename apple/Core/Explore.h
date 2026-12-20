@@ -44,10 +44,16 @@ typedef struct {
     double velocityX, velocityZ; // signed park metres per second
     double airAge, jumpPower, gesture, trick; // gesture age is -1 until requested
     int32_t launchNumber, rebounding, rolledOff;
+    // Driver presentation only. Neither angle enters the wheel solver.
+    double stuntRoll, stuntFlip;
 } PBPose;
 
 PBExplore *PBExploreCreate(PBGround ground, void *context);
 void PBExploreDestroy(PBExplore *session);
+// In-memory checkpoints belong to the same live terrain provider. The caller
+// owns each copy and releases it with PBExploreDestroy. Never serialize them.
+PBExplore *PBExploreCopy(const PBExplore *session);
+int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint);
 void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
 void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.

@@ -1,8 +1,12 @@
-# Park data coverage · Mac 0.6
+# Park data coverage · Mac 0.7
 
 **Joshua Tree Explore now streams the wider park offline.** The Mac app includes all five Joshua Tree Explore catalogues. The regional terrain connects Hidden Valley with Skull Rock and Jumbo Rocks, using the original placements, road masks and survey grids. The atlas contains 25 starts, 517 campsite approaches and 650 corrected map lines. Nine regional drives use 61,463 samples. Skull Rock supplies a tenth guide from its own catalogue.
 
 **The scope is still narrower than the source game.** Olympic and Yosemite retain their local walks at Hall of Mosses and Cook’s Meadow. Their regional catalogues are available to the offline tests only. Race staging is unchanged across all 13 courses, including the separate Joshua Tree race. Metal uses its own drawing and shading code. Matching terrain or actor buffers does not imply identical lighting, foliage, level of detail, camera output or collision behavior everywhere.
+
+## 0.7 map and Explore additions
+
+The US map, ten illustrated regional itineraries, activity screens, replay, photo metadata and visitor cases use the same playable terrain as 0.6. The new [map data](Tools/roadmap/README.md) is for planning and browsing. A trip preview cannot load an unshipped park. [The task board](../docs/road-trips/README.md) tracks research and implementation separately from playable coverage.
 
 ## 0.6 release audit
 

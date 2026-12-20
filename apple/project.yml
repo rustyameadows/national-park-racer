@@ -18,8 +18,8 @@ settings:
     CODE_SIGN_ENTITLEMENTS: Parkbound.entitlements
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 6
-    MARKETING_VERSION: 0.6.0
+    CURRENT_PROJECT_VERSION: 7
+    MARKETING_VERSION: 0.7.0
     SWIFT_OBJC_BRIDGING_HEADER: Core/Explore.h
     PRODUCT_BUNDLE_IDENTIFIER: com.rustyameadows.parkbound
     INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.games
@@ -56,6 +56,10 @@ targets:
         buildPhase: resources
       - path: ../sounds
         includes: [block.wav, return.wav, engine.wav, valves.wav, charge1.wav, charge2.wav, charge3.wav, boost.wav, hop.wav, land.wav, tick.wav, go.wav, lap.wav, finish.wav, clean_pass.wav, drift.wav, pickup.wav, bump.wav, canopy.wav, firefly.wav, gust.wav, stone.wav, weed.wav, aurora.wav, sun.wav]
+        buildPhase: resources
+      - path: ../docs/road-trips/catalog.json
+        buildPhase: resources
+      - path: Assets/RoadRelief.bin
         buildPhase: resources
       - path: Assets/Parkbound.icns
         buildPhase: resources

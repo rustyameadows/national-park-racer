@@ -18,18 +18,31 @@ struct ExploreStop: Sendable {
 /// Version and field names follow explore/field_book.gd. One bounded journal
 /// per park preserves resting locations as well as unreturned belongings.
 struct FieldJournal: Codable, Equatable {
+    /// Optional so journals written before the ranger cases still decode.
+    /// A carried object is identified by its pickup site, even when the same
+    /// kind of object is already in a pocket or has respawned elsewhere.
+    struct CaseFile: Codable, Equatable {
+        var clues = [Int](repeating:0,count:5)
+        var carried = Set<Int>(), solved = Set<Int>()
+        var valid: Bool {
+            clues.count == 5 && clues.allSatisfy { (0...2).contains($0) } &&
+            carried.isDisjoint(with:solved) && carried.union(solved).allSatisfy { (0..<5).contains($0) }
+        }
+    }
+    var cases: CaseFile?
     var version = 2, returned = 0, bonuses = 0, best = 0
     var quiet = false
     var pockets = [Int](repeating:0,count:12), recent = [Int](), shelf = [Int]()
     var awards = [0,0,0], turns: [Int]
     var bag: Int { pockets.reduce(0,+) }
-    var stamps: Int { returned+bonuses }
+    var stamps: Int { returned+bonuses+(cases?.solved.count ?? 0) }
     var next: Int { stamps == 0 ? 1 : 5-stamps%5 }
     init(count: Int) { turns = Array(repeating:0,count:count) }
     func valid(_ count: Int) -> Bool {
         version == 2 && pockets.count == 12 && turns.count == count && awards.count == 3 &&
         recent.count <= 3 && shelf.count <= 3 && (recent+shelf).allSatisfy { (0..<12).contains($0) } &&
         (pockets+awards+[returned,bonuses,best]).allSatisfy { (0...999_999_999_999).contains($0) } &&
+        (cases?.valid ?? true) && (cases?.carried.count ?? 0) <= bag &&
         turns.allSatisfy { (-12...12).contains($0) }
     }
     mutating func stow(_ kind: Int, site: Int) {
@@ -40,6 +53,11 @@ struct FieldJournal: Codable, Equatable {
     mutating func deliver(request: Int) -> Int? {
         guard bag > 0 else { return nil }
         let old = stamps
+        if var file = cases {
+            file.solved.formUnion(file.carried)
+            file.carried.removeAll()
+            cases = file
+        }
         if pockets[request] > 0 { bonuses += 1 }
         returned += bag
         best = max(best,bag)
@@ -285,6 +303,7 @@ struct FieldJournal: Codable, Equatable {
         defaults.set(data,forKey:saveKey+".backup")
     }
     func kind(_ i: Int) -> Int {
+        if let job = activeCase(at:i) { return Self.rangerCases[job].kind }
         let initial = i < 3 ? first[i] : (i*7+hashOffset+i/12)%12
         return (initial+abs(book.turns[i])*5)%12
     }
@@ -403,20 +422,30 @@ struct FieldJournal: Codable, Equatable {
             if target == Self.desk { choose(nil) }
             guard book.bag > 0 else { return }
             let old = book.stamps, count = book.bag
+            let completed = book.cases?.carried.count ?? 0
             let patch = book.deliver(request:request)
             notice = "Returned \(count)  ·  +\(book.stamps-old) stamps"
-            if let patch { notice += "  ·  \(patches[patch]) patch" }
+            if completed>0 { notice += completed == 1 ? "  ·  Case solved" : "  ·  \(completed) cases solved" }
+            else if let patch { notice += "  ·  \(patches[patch]) patch" }
             eventPoint = window; lastFind = nil; eventAge = 0; showHome = true; nextTip = clock+11
             save()
             return
         }
         for i in nearby where crosses(point(i),1.62) {
             let k = kind(i), bonus = !requested && request == k
+            let report = activeCase(at:i), tracking = target == i
             eventPoint = point(i); lastFind = k; eventAge = 0; nextTip = clock+11
             if target == i || (bonus && target.map { $0 >= 0 && kind($0)==k } == true) { choose(nil) }
             book.stow(k,site:i)
             resting[i] = travel
             notice = "Found \(Self.names[k].lowercased())" + (bonus ? "  ·  Request filled" : "")
+            if let report {
+                var file = book.cases ?? .init()
+                file.carried.insert(report)
+                book.cases = file
+                if tracking { choose(Self.desk) }
+                notice = "Found \(Self.names[k].lowercased())  ·  Return to the ranger"
+            }
             save(); scan(now)
             break
         }
@@ -1347,6 +1376,23 @@ extension ExploreSession {
     }
     func atlasProject(_ global: Point) -> Point { project(ground.fromRegion(global)) }
     func atlasPixel(_ pixel: Point) -> Point { ground.toRegion(unproject(pixel)) }
+    func pinChallenge(_ point: Point, title: String) {
+        guard point.x.isFinite, point.y.isFinite else { return }
+        let p = ground.fromRegion(point)
+        mark(p)
+        pinTitle = title
+        if let atlas {
+            openAtlas()
+            findingMe = false
+            atlasStop = atlas.nearestStop(point)
+            atlasTarget = point
+            atlasFeature = title
+            atlasHeading = nil
+            mapLevel = max(1,0.68*mapLevel/mapScale)
+            previewTravel(point)
+        }
+        centerMap(p)
+    }
     func openAtlas() {
         guard let atlas else { return }
         endPreview()
@@ -1563,5 +1609,89 @@ extension ExploreSession {
         case .accept: goAtlas()
         default: break
         }
+    }
+}
+
+// These are the existing Hidden Valley find IDs in JOTR-finds.json. The
+// visitor letters are fictional. Keep the authored approach, alternate
+// position, mesh kind and ranger window from the survey.
+extension ExploreSession {
+    struct RangerCase: Sendable {
+        let site, kind: Int
+        let place, icon, title, visitor, letter, clue, thanks, patch: String
+    }
+    static let rangerCases = [
+        RangerCase(site:10,kind:11,place:"Hidden Valley",icon:"teddybear.fill",
+                   title:"A seat for Pip",visitor:"Emmy, age seven",
+                   letter:"I told Pip to sit and wait while I raced Dad to the first lookout. We went back for him but Dad kept looking on the wrong side.",
+                   clue:"Leave the ranger station along the east side of the loop. Check the outside of the bend before the Hidden Valley lookout.",
+                   thanks:"Pip rode home up front. This time he wore a seat belt.",patch:"Trail buddy"),
+        RangerCase(site:12,kind:2,place:"Hidden Valley",icon:"camera.fill",
+                   title:"One frame left",visitor:"Mara Sánchez",
+                   letter:"My sister blinked in every picture. We stopped just past the first overlook to try one more. I remember the trail turning toward the climbing wall.",
+                   clue:"Start at the Hidden Valley lookout and follow the loop west toward the Great Burrito. Check the first stretch beyond the turn.",
+                   thanks:"The last frame was perfect. She took it of me looking for my camera.",patch:"Last exposure"),
+        RangerCase(site:16,kind:6,place:"The Great Burrito",icon:"safari.fill",
+                   title:"My grandfather’s north",visitor:"Kenji Ito",
+                   letter:"Grandpa taught me to take a bearing on a crack in the rock. I set his brass compass down to trace the route up that big wall with my finger.",
+                   clue:"Find the broad face called the Great Burrito. Follow the trail by the base of the wall and look on its north side.",
+                   thanks:"There’s a K scratched inside the lid. I never knew he’d put my initial there.",patch:"True north"),
+        RangerCase(site:19,kind:3,place:"Joshua trees",icon:"binoculars.fill",
+                   title:"The red strap",visitor:"The Henderson family",
+                   letter:"I lifted my daughter up so she could see a bird in the spiky crown of a Joshua tree. I put the binoculars down. She remembers the red strap in the sand.",
+                   clue:"Head to the Joshua trees lookout. Walk back toward the Great Burrito and check the northwest shoulder of the trail.",
+                   thanks:"She found the bird again before I even got the lenses in focus. Thank you for bringing these back.",patch:"Sharp eyes"),
+        RangerCase(site:28,kind:7,place:"The Thin Wall",icon:"book.closed.fill",
+                   title:"A line that grew",visitor:"Ana Flores",
+                   letter:"I drew the same rock three times. First a pencil line, then a blade, then a whole wall. I left the book open when I turned around to compare them.",
+                   clue:"Walk the bend south of the Thin Wall viewpoint toward the Sentinel. Look inside the curve, where the wall starts to widen.",
+                   thanks:"A few grains of sand are still caught in the spine. I’m leaving them there.",patch:"Granite sketch")
+    ]
+    var hasRangerCases: Bool {
+        ["JOTR","JUMB","SKUL"].contains(ground.code) && Self.rangerCases.allSatisfy {
+            sites.indices.contains($0.site) && sites[$0.site].title == $0.place
+        }
+    }
+    private func activeCase(at site: Int) -> Int? {
+        guard let i = Self.rangerCases.firstIndex(where: { $0.site==site }),
+              ["JOTR","JUMB","SKUL"].contains(ground.code), sites.indices.contains(site),
+              sites[site].title == Self.rangerCases[i].place, book.cases?.solved.contains(i) != true,
+              book.cases?.carried.contains(i) != true else { return nil }
+        return i
+    }
+    var caseFile: FieldJournal.CaseFile { book.cases ?? .init() }
+    func revealClue(_ index: Int) {
+        guard hasRangerCases, Self.rangerCases.indices.contains(index) else { return }
+        var file = caseFile
+        guard file.clues[index]<2, !file.carried.contains(index), !file.solved.contains(index) else { return }
+        file.clues[index] += 1
+        book.cases = file
+        save()
+    }
+    func caseBearing(_ index: Int) -> String {
+        let site = Self.rangerCases[index].site, p = point(site)
+        let d = p-approach(site)
+        let names = ["north","northeast","east","southeast","south","southwest","west","northwest"]
+        let direction = names[(Int((atan2(d.x,-d.y)*4 / .pi).rounded())+8)%8]
+        return "From the search stop, go \(Int(simd_length(d).rounded())) m \(direction). Look for the \(Self.names[Self.rangerCases[index].kind].lowercased())."
+    }
+    @discardableResult func followCase(_ index: Int, travelToSearch: Bool) -> Bool {
+        guard hasRangerCases, Self.rangerCases.indices.contains(index), !caseFile.solved.contains(index) else { return false }
+        let id = caseFile.carried.contains(index) ? Self.desk:Self.rangerCases[index].site
+        if !travelToSearch, target == id { choose(nil); return true }
+        // Old journals may have this site resting from a previous visit.
+        // Reopen only the requested site, keeping both its turn and the bag.
+        if id >= 0 && book.turns[id]<0 {
+            book.turns[id] = -book.turns[id]
+            resting.removeValue(forKey:id)
+            scan(position)
+            save()
+        }
+        if travelToSearch {
+            let p = approach(id), d = point(id)-p
+            guard travel(to:p,heading:atan2(d.x,-d.y)) else { return false }
+        }
+        choose(id)
+        return true
     }
 }

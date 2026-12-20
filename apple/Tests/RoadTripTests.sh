@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+dir=.build/road-trip-check
+mkdir -p "$dir"
+# Pull actual course IDs from the desk. The fixture only supplies UI prompt labels.
+sed -n '/^struct Course: Sendable {/,/^}/p' Platform/Dashboard.swift > "$dir/Fixtures.swift"
+cat >> "$dir/Fixtures.swift" <<'SWIFT'
+@MainActor final class Dashboard {
+    let pad=false, ok="Enter", back="Esc", padKind=PadKind.generic
+}
+SWIFT
+xcrun --sdk macosx swiftc -swift-version 6 -warnings-as-errors -module-cache-path .build/Modules \
+    Platform/GamePad.swift Platform/Road*.swift "$dir/Fixtures.swift" Tests/RoadTripTests.swift -o "$dir/validate"
+"$dir/validate"

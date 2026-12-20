@@ -4,8 +4,9 @@ import simd
 @MainActor final class ForecastDraws {
     private let pipeline: MTLRenderPipelineState
     private let depth: MTLDepthStencilState
-    init(device:MTLDevice, library:MTLLibrary) throws {
+    init(device:MTLDevice, library:MTLLibrary, samples:Int = 1) throws {
         let p = MTLRenderPipelineDescriptor()
+        p.rasterSampleCount = samples
         p.vertexFunction = library.makeFunction(name:"weatherVertex")
         p.fragmentFunction = library.makeFunction(name:"weatherFragment")
         p.depthAttachmentPixelFormat = .depth32Float

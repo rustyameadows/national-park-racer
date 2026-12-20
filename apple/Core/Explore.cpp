@@ -413,6 +413,20 @@ PBExplore *PBExploreCreate(PBGround ground, void *context) {
 }
 void PBExploreDestroy(PBExplore *session) { delete session; }
 
+PBExplore *PBExploreCopy(const PBExplore *session) {
+    return session && session->ready ? new (std::nothrow) PBExplore(*session) : nullptr;
+}
+
+int32_t PBExploreRestore(PBExplore *session, const PBExplore *checkpoint) {
+    if (!session || !checkpoint || !checkpoint->ready ||
+        session->context != checkpoint->context || session->ground != checkpoint->ground ||
+        session->surfaceQuery != checkpoint->surfaceQuery) return 0;
+    // Include contacts, held edges, partial fixed tick, air spring, launch
+    // envelope and surface latch. Restoring a pose alone loses all of these.
+    *session = *checkpoint;
+    return 1;
+}
+
 void PBExploreSetSurfaceQuery(PBExplore *s, PBSurfaceQuery query) {
     if (!s) return;
     s->surfaceQuery = query;

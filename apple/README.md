@@ -1,10 +1,18 @@
-# PARKBOUND for Mac · 0.6
+# PARKBOUND for Mac · 0.7
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
 **For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
 
 The game runs offline on Apple silicon. This build includes 13 three-lap courses, 12 drivers, local split-screen racing, Model Studio and five Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
+
+## Road trips
+
+Press **M at the desk** or click **Road trips**. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
+
+- Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
+- The US overview and ten regional maps show **40 proposed stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race keeps all 13 existing races.
+- The Explore page shows seven candidates. Joshua Tree, Olympic and Yosemite open into the current game. Utah is in development on Linux. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
@@ -77,6 +85,29 @@ Both players have independent cameras, items, auto gas and finish times. D-pad d
 ## Explore
 
 Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ to choose **Free drive**, **On foot** or **Guided visit**. Use the bracket keys or LB / RB to change **Start at**. Press Return or A to begin. In Free drive or On foot, M or X opens the map first. From a controller, press RT at the desk to open Explore.
+
+### Activities and Freestyle
+
+Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
+
+Joshua Tree scores freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Other parks can opt in to scoring. Only Joshua Tree currently has named challenges.
+
+| Move | Keyboard | Controller |
+|---|---|---|
+| Boost | Shift | Trigger or top face button |
+| Charge and jump | Hold Space, release | Hold a bumper, release |
+| Salute | Tap Space again in the air | Tap a bumper again in the air |
+| Barrel roll | Steer during the second tap | Same with the stick |
+| Backflip | Charge, boost, then tap again with neutral steering | Same with a bumper |
+| Bank the line | K | Pause, open Activities, select Freestyle, press RB |
+| Rewind | Hold [ or choose Replay | Choose Replay, hold left or LT |
+| Retry your mark or last approach | ] | LB in replay or Y in Activities |
+
+A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives a hint for each of 20 discoveries. Press Return to reveal a challenge, then again to place a pin if it has a location.
+
+**Try Skull Rock Gap.** From the Skull Rock start, drive straight. About 1.2 seconds in, hold jump for about 0.9 seconds. Aim to clear eight metres and settle on the high granite. Retry before takeoff, move the camera beside the jump and save a postcard.
+
+**Replay** keeps up to 30 seconds of recent driving. Scrub with ← / →, the left stick or triggers. Space or Y plays and pauses. Drag or use the right stick to orbit, then scroll or use D-pad up / down to zoom. Press C or R3 to lock the camera in the world. Fly with WASD and Q / E for height, or use the left stick and triggers. Press C or R3 again to follow. O or X saves a clean photograph. M or RB marks a custom start. Return or A drives from the displayed frame. Escape or B restores live play. The Activities menu can replace or clear a mark. Rewind restores the kart and the current combo while earned stamps, your journal and saved photos stay put. Recording and marks are local to the current visit.
 
 ### Joshua Tree atlas
 
@@ -151,6 +182,8 @@ Hidden Valley in Joshua Tree, Hall of Mosses in Olympic and Cook’s Meadow in Y
 
 Open **Lost & Found** with L or the radio. Select a hint or the station with Q / E, 6–9, a click or LB / RB. Return or A toggles tracking. Press **I** on the keyboard or **X** on the controller to start near the selected object or station. Cover the last few metres yourself to collect or return anything. K or Y toggles radio calls. Escape or B returns to the map.
 
+For five visitor stories in Hidden Valley, open **Activities → Lost & Found**. Read the letter, reveal clues with X or track a case with Return. Y takes you to the search area. Find the item and bring it back to the ranger in person. Each completed case adds a named patch, a thank-you letter and a bonus stamp. This uses the same journal as ordinary finds.
+
 ### Free camera and postcards
 
 Tab or a long press on D-pad up parks you in place. Use WASD or the left stick to fly. Look around as on the ground. E / Q or RB / LB raises or lowers the camera. Hold Shift or a trigger for faster travel. Use the wheel, + / − or D-pad up / down to zoom. R or R3 resets the camera.
@@ -158,6 +191,12 @@ Tab or a long press on D-pad up parks you in place. Use WASD or the left stick t
 Aim the center ring at the ground. The distance is measured from your parked position. A gold dot marks a safe landing at the target or within 4.32 m. Use **Space or Y** to pin the point. Press **Return or A** to land in your current travel mode, or **Tab or B** to return to your parked position. Flying alone preserves your previous spot for undo. Release movement controls after landing, then set off again.
 
 Press **O** during Explore to save a clean PNG to `~/Pictures/PARKBOUND/Postcards`. On a controller use X in flight, at a guided view or while paused from the live scene.
+
+Press **J** in Explore or on the park map to open your fieldbook. With a controller use Activities → Photographs. Browse photos with ↑ / ↓, change tabs with ← / →, favorite with Y and flip a postcard with X. Select a photo on the map, use + / − or the triggers to zoom, then press Return or A to revisit the camera with its saved lens, time and weather. Tab or B returns to the parked kart. A photo preserves a viewpoint. Moving subjects and a past trick stay in the original photograph.
+
+Open **Assignments** to see requests and review matching shots. The game checks camera position, framing and conditions. It can pair a second exposure with the same view in different light. Three assignments work in every park. Joshua Tree adds Cholla at golden hour, an overhead Skull Rock shot and a night sky at Jumbo Rocks. Select an unfinished location request to set a pin. Favorite a matching photo to feature it in the fieldbook.
+
+Each image has a neighboring `.png.json` file with its camera and park metadata. Move them together. Old PNGs without that information stay in Pictures and do not appear as map pins. The album stays on this Mac.
 
 ## Model Studio
 
@@ -185,9 +224,11 @@ The gauges show mph. The map and free camera use metres. **Settings → Renderin
 
 | Quality | Race | Split, both views combined | Explore |
 | --- | ---: | ---: | ---: |
-| Performance | 1,280 | 1,120 | 1,440 |
-| Balanced | 1,600 | 1,440 | 2,048 |
+| Performance | 1,120 | 1,120 | 1,440 |
+| Balanced | 1,440 | 1,440 | 2,048 |
 | High detail | 2,304 | 1,920 | 2,880 |
+
+Race geometry uses two coverage samples in Performance and Balanced, and four in High detail where supported. Race simulation stays at 60 Hz. The display interpolates the most recent two physics states. This smooths the chase camera at the cost of up to one simulation tick of visual delay. Each split-screen view keeps its own shadow grid and frame history.
 
 ## Build and run
 
@@ -214,6 +255,9 @@ REGION_ALL_STARTS=1 apple/Tests/test-region-worker.sh JOTR
 apple/Tests/test-region-contacts.sh
 apple/Tests/test-guide-handoff.sh
 apple/Tests/test-atlas.sh
+apple/Tests/RoadTripTests.sh
+apple/Tests/Freestyle.sh
+apple/Tests/FieldbookTests.sh
 ```
 
 For individual checks and recordings, use the built executable.
@@ -221,9 +265,14 @@ For individual checks and recordings, use the built executable.
 ```sh
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
 "$game" --menu-smoke /tmp/ParkboundMenus
+"$game" --freestyle-smoke /tmp/ParkboundFreestyle --film
 "$game" --race-smoke /tmp/ParkboundRaces --all-courses
 "$game" --race-smoke /tmp/ParkboundProfile --retina --profile
 "$game" --race-smoke /tmp/ParkboundWeather --all-courses --local-forecast
+"$game" --race-smoke /tmp/ParkboundStability --stability
+/usr/bin/python3 -B apple/Tests/test-stability.py /tmp/ParkboundStability/stability.json
+"$game" --pacing-smoke
+"$game" --pacing-smoke --performance
 "$game" --race-movie /tmp/ParkboundReplay
 "$game" --split-smoke /tmp/ParkboundSplit --film
 "$game" --visit-smoke /tmp/ParkboundVisits
@@ -237,3 +286,13 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 The regional checks render all 25 starts from both scene origins, step the kart and verify campsite travel and undo. The first also records a silent, offline `Joshua-Tree.mp4` at 1440 × 900 and 60 fps. Its playback rate is independent of real-time performance. The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
+
+### Checking race motion
+
+- **Shimmer**. Run the stability check at its default 1440 × 900. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
+- **Camera cadence**. The base suite plays back 120 Hz, irregular and split-screen timing traces, checks the displayed positions between physics ticks, and compares the authoritative positions and race time with the 60 Hz simulation.
+- **Live pacing**. Keep the window active during the pacing check. After the countdown and one second of driving, Metal reports each displayed frame timestamp for six seconds per reference course. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
+
+For a side-by-side inspection, keep the default three-course stability captures from two builds in separate directories. Run `python3 apple/Tools/compare_races.py /tmp/Before /tmp/After /tmp/Comparison.html` and open the resulting offline file. Pan either image to move both. Switch between A and B to reveal background flicker at a single pose or compare matching race moments.
+
+Also inspect turns, foliage, distant silhouettes, moving shadows, signs and camera changes in motion. A repeated rendering of the same pose cannot detect every pop, occlusion error or trailing silhouette.

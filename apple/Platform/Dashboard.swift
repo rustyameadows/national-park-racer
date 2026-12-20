@@ -63,6 +63,8 @@ enum Screen: Equatable {
     var live: Bool { self == .driving || self == .studio }
 }
 @MainActor @Observable final class Dashboard {
+    let outings = Outings()
+    var fieldbook: Fieldbook?
     var mode: Screen = .desk
     var exploringStop: ExploreStop { ExploreStop.all.first { $0.code == exploreCode } ?? ExploreStop.all[0] }
     var exploreCode = "JOTR"
@@ -374,6 +376,7 @@ enum Screen: Equatable {
             case .left,.right: selectPark(key == .left ? -1:1)
             case .up,.down,.north: selectVisit(key == .up ? -1:1)
             case .lb,.rb: selectArrival(key == .lb ? -1:1)
+            case .map: outings.act(.roads)
             case .west: depart(map:true)
             case .back,.rt: goBack()
             case .accept,.menu: depart()

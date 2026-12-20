@@ -1,0 +1,75 @@
+import Foundation
+
+@main enum RoadTripTests {
+    @MainActor static func main() throws {
+        let url=URL(fileURLWithPath:"../docs/road-trips/catalog.json")
+        let atlas=RoadTrips(url:url)
+        guard let data=atlas.catalog, let heights=RoadElevation(url:URL(fileURLWithPath:"Assets/RoadRelief.bin")) else {
+            fatalError("Missing trip catalog or terrain")
+        }
+        var actions=[RoadAction]()
+        atlas.onAction={ actions.append($0) }
+        func test(_ key:PadKey,_ expected:RoadAction?) {
+            actions.removeAll()
+            atlas.input(key)
+            precondition(actions == [expected].compactMap { $0 }, "\(key) dispatched \(actions)")
+        }
+        func markers() {
+            let sheet=CGRect(origin:.zero,size:RoadProjection.size)
+            let marks=RoadMap.markers(atlas.pins,route:atlas.route)
+            for i in marks.indices {
+                precondition(sheet.contains(marks[i].center))
+                if atlas.route != nil {
+                    precondition(!marks[i].box.isEmpty && sheet.contains(marks[i].box))
+                }
+                for j in 0..<i {
+                    let a=marks[i].center, b=marks[j].center
+                    precondition(hypot(a.x-b.x,a.y-b.y)>39)
+                }
+            }
+        }
+        precondition(atlas.pins.count==10 && data.trips.count==10)
+        markers()
+        test(.rt,nil); precondition(atlas.showingSources)
+        test(.down,nil); precondition(atlas.index==0)
+        test(.back,nil); precondition(!atlas.showingSources)
+        var playable=Set<String>(), exploration=Set<String>()
+        for (i,trip) in data.trips.enumerated() {
+            atlas.select(i)
+            test(.accept,nil)
+            precondition(atlas.route==i && atlas.pins.count==4)
+            precondition(heights.image(i)?.width==240 && heights.image(i)?.height==155)
+            markers()
+            for (j,stop) in trip.stops.enumerated() {
+                atlas.select(j)
+                precondition(stop.name==atlas.selected.name)
+                test(.west,stop.race.map(RoadAction.race))
+                test(.north,stop.explore.map(RoadAction.explore))
+                if let race=stop.race { playable.insert(race) }
+                if let code=stop.explore { exploration.insert(code) }
+                test(.accept,stop.race.map(RoadAction.race) ?? stop.explore.map(RoadAction.explore))
+            }
+            if atlas.route != nil { test(.map,nil) }
+        }
+        precondition(playable.count==7 && exploration==["JOTR","OLYM","YOSE"])
+        test(.rb,nil)
+        precondition(atlas.pins.count==13)
+        markers()
+        for (i,c) in Course.all.enumerated() {
+            atlas.select(i); test(.accept,.race(c.code))
+        }
+        test(.right,nil)
+        markers()
+        precondition(atlas.pins.count==7)
+        for (i,p) in atlas.pins.enumerated() {
+            atlas.select(i)
+            test(.north,p.explore.map(RoadAction.explore))
+            test(.accept,p.explore.map(RoadAction.explore) ?? p.race.map(RoadAction.race))
+            if atlas.route != nil { test(.back,nil) }
+        }
+        test(.back,.close)
+        let fallback=RoadTrips(url:nil)
+        precondition(fallback.section == .races && fallback.pins.count==13)
+        print("10 trips, 40 ordered stops, 10 terrain grids, 13 races, 3 Explore launches, 7 area entries and offline fallback passed")
+    }
+}

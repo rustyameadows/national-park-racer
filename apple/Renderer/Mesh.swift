@@ -46,7 +46,25 @@ func perspective(aspect: Float, fov: Float, near: Float = 0.035) -> Matrix {
     return Matrix(V4(h / aspect,0,0,0), V4(0,h,0,0), V4(0,0,0,-1), V4(0,0,near,0))
 }
 
-func sunlight(_ at: V3, sun: V3, radius: Float) -> Matrix {
+func sunlight(_ at: V3, sun: V3, radius: Float, staticRaceMapSize: Int = 0) -> Matrix {
+    if staticRaceMapSize > 0 {
+        // The cached course pass moves in large steps. Keep its basis and
+        // sample lattice fixed in world space across every recenter, as in
+        // runtime/main.js. Derive axes directly from the sun to avoid drift
+        // from subtracting two large, nearly equal camera coordinates.
+        let z = normalize(sun)
+        let x = normalize(cross(V3(0,1,0),z))
+        let y = cross(z,x)
+        let texel = 2 / Float(staticRaceMapSize)
+        let cell = radius * texel
+        func axis(_ v: V3) -> V4 {
+            V4(v/radius, -(dot(v,at)/cell).rounded()*texel)
+        }
+        // A low desert sun looks almost along the road. Retain the full
+        // 91-unit footprint, plus room for elevated and off-screen casters.
+        let depth: Float = 300
+        return Matrix(rows:[axis(x),axis(y),V4(-z/depth,0.5+dot(z,at)/depth),V4(0,0,0,1)])
+    }
     let ortho = Matrix(V4(1/radius,0,0,0), V4(0,1/radius,0,0),
                        V4(0,0,-1/100,0), V4(0,0,0,1))
     return ortho * lookAt(at+sun*50, at)

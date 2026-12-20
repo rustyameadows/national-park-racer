@@ -9,13 +9,13 @@ final class Coat {
     let driver: Int
 
     init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
-         content: ParkContent, pose: URL, driver: Int = 0) throws {
+         content: ParkContent, pose: URL, driver: Int = 0, samples:Int = 1) throws {
         self.driver = driver
         let rig = try ParkGeometry.DriverRig(id: driver, content: content, pose: pose)
         if driver == 8, rig.actor.guides == 0, rig.actor.moving == 0 {
             groom = nil
         } else {
-            groom = try Groom(device: device, library: library, queue: queue, content: content, rig: rig)
+            groom = try Groom(device: device, library: library, queue: queue, content: content, rig: rig,samples:samples)
         }
     }
 
@@ -41,7 +41,7 @@ private final class Groom {
     private let guides, moving, driver: Int
 
     init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
-         content: ParkContent, rig: ParkGeometry.DriverRig) throws {
+         content: ParkContent, rig: ParkGeometry.DriverRig,samples:Int) throws {
         let actor = rig.actor, frame = rig.frame
         let name = actor.name
         guard (1...1_000_000).contains(actor.guides), (1...1_000_000).contains(actor.moving),
@@ -98,6 +98,7 @@ private final class Groom {
         spec.label = name + " • groomed fur"
         spec.vertexFunction = vertex
         spec.fragmentFunction = fragment
+        spec.rasterSampleCount = samples
         spec.colorAttachments[0].pixelFormat = .rgba16Float
         spec.depthAttachmentPixelFormat = .depth32Float
         pipeline = try device.makeRenderPipelineState(descriptor: spec)

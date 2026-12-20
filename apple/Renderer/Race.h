@@ -252,8 +252,17 @@ static float3 raceDirt(Out i, thread float3& n, constant Frame& f,
     return base;
 }
 
+// Resolve a continuous silhouette in the multisample mask. Only the
+// racing pipeline has alpha-to-coverage. Preserve the original walk cutouts.
+static void raceEdge(float edge, constant Frame& f, thread float& coverage) {
+    if (f.race.z > 0.f && f.clock.w > .5f) {
+        float span = max(.0001f,fwidth(edge));
+        coverage = saturate(.5f + edge / span);
+    } else if (edge < 0.f) coverage = 0.f;
+}
+
 static float3 raceGrove(Out i, float3 n, float3 v, constant Frame& f, float vis, Probe probe,
-                        texture2d<float> stone, texture2d<float> spray) {
+                        texture2d<float> stone, texture2d<float> spray, thread float& coverage) {
     float3 base = i.tint;
     uint k = uint(i.kind);
     float alpha = i.road, leaves = 0., h = 0.;
@@ -262,7 +271,7 @@ static float3 raceGrove(Out i, float3 n, float3 v, constant Frame& f, float vis,
     float4 moss = stone.sample(repeatLinear,i.local.xz*.116+float2(.287,.023)*i.p.y);
     if (raceLeaf(k,alpha)) {
         float4 leaf = spray.sample(clampLinear,i.uv);
-        if (leaf.a < .218+close*.148) discard_fragment();
+        raceEdge(leaf.a-(.218+close*.148),f,coverage);
         base *= .524+leaf.g*.835;
         leaves = 1.;
         n = normalize(n+v*.19+float3(0,.08,0));
@@ -277,8 +286,8 @@ static float3 raceGrove(Out i, float3 n, float3 v, constant Frame& f, float vis,
             h = .037*vertical.r+.011*grain.r;
         } else {
             leaves = .912;
-            if (k == 8 && alpha > .2 && alpha < .48 && grain.r+.51*moss.g+.123*i.uv.y < .412+.112*close)
-                discard_fragment();
+            if (k == 8 && alpha > .2 && alpha < .48)
+                raceEdge(grain.r+.51*moss.g+.123*i.uv.y-(.412+.112*close),f,coverage);
             base *= .933+.326*(grain.g-.42)+.281*(moss.r-.5);
         }
     } else if (k == 4) {
@@ -309,13 +318,13 @@ static float3 raceGrove(Out i, float3 n, float3 v, constant Frame& f, float vis,
     return lit*mix(.661,1.,probe.ao)*dry*mix(float3(.68,.776,.982),float3(1.018,.962,.963),vis);
 }
 
-static float3 raceRidge(Out i, constant Frame& f, texture2d<float> stone) {
+static float3 raceRidge(Out i, constant Frame& f, texture2d<float> stone, thread float& coverage) {
     if (f.race.x != 1 && f.race.x != 4) {
         float sn = i.tint.x, x = i.local.x, y = i.local.y;
         float detail = 1.-smoothstep(.048,.118,fwidth(y));
         float crown = fract(y*6.78+sn+.49*x);
         float width = abs(x+.011*detail*sin(y*44.+sn*6.28));
-        if (width > (.86+.42*(.5-crown)*detail)*.239*(1.015-y)) discard_fragment();
+        raceEdge((.86+.42*(.5-crown)*detail)*.239*(1.015-y)-width,f,coverage);
         float3 pine = mix(float3(.009,.034,.041),float3(.094,.188,.068),sn);
         float2 east = normalize(float2(f.viewProjection[0].x,f.viewProjection[2].x));
         float edge = saturate(.68*y+2.6*x*dot(east,f.sun.xz));
@@ -332,14 +341,22 @@ static float3 raceRidge(Out i, constant Frame& f, texture2d<float> stone) {
 
 static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float vis,
                            texture2d<float> stone, texture2d<float> loom, texture2d<float> spray,
-                           texture2d<float> cedar, texture2d<float> slopeMap, texture2d<float> field) {
+                           texture2d<float> cedar, texture2d<float> slopeMap, texture2d<float> field, thread float& coverage) {
     uint k = uint(i.kind);
-    if (k == 0) return raceRidge(i,f,stone);
+    if (k == 0) return raceRidge(i,f,stone,coverage);
     Probe probe = readProbe(i.p,f,field);
     // Beyond the sun pass, keep the baked direct-light visibility. This
     // preserves shade in stands of trees as the live map recenters.
-    float2 sunXY = (f.sunView*float4(i.p,1)).xy;
-    vis *= mix(1.f,probe.direct,smoothstep(.84,1.,max(abs(sunXY.x),abs(sunXY.y))));
+    float3 sunUVW = (f.sunView*float4(i.p,1)).xyz;
+    vis *= mix(1.f,probe.direct,smoothstep(.84,1.,max(abs(sunUVW.x),abs(sunUVW.y))));
+    if (f.race.z > 0.) {
+        // shade() returns full visibility outside the light's depth range.
+        // Finish blending *from* the live shadow before that hard clip.
+        // This interval lies beyond the separate near-kart map.
+        float zFade = smoothstep(.82f,.995f,abs(2.f*sunUVW.z-1.f));
+        float direct = probe.direct*(1.f-saturate(f.weather.w*1.05f+.15f*f.weather.x));
+        vis = mix(vis,direct,zFade);
+    }
     float3 mat = 0., glow = 0.;
     float ao = 1., shine = .012;
     if (k == 1) {
@@ -362,7 +379,7 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         ao = mix(.84,1.,probe.ao);
     } else if (k == 4 || (k >= 7 && k <= 10)) {
         n = landFacing(i.p,n,v,.221);
-        return raceHaze(raceGrove(i,n,v,f,vis,probe,stone,spray),i.p,f);
+        return raceHaze(raceGrove(i,n,v,f,vis,probe,stone,spray,coverage),i.p,f);
     } else if (k == 5 || k == 6) {
         n = landFacing(i.p,n,v,.074);
         float4 timber = cedar.sample(repeatLinear,i.uv/float2(1.28,3.2));
@@ -417,7 +434,8 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
             cover = (1.-smoothstep(.045,.45,abs(x*2.-1.)-.28*mist-.33*ribbon))*(1.-smoothstep(.87,1.,q.y));
         }
         float threshold = fract(52.982*fmod(dot(floor(i.position.xy),float2(.06711,.00584)),1.f));
-        if (cover <= threshold) discard_fragment();
+        if (f.race.z > 0.f && f.clock.w > .5f) coverage = saturate(cover);
+        else if (cover <= threshold) coverage = 0.f;
         return raceHaze(float3(.77,.84,.9)*(.73+.54*mist),i.p,f);
     }
     float hemi = .14+.86*saturate(n.y*.5+.5);

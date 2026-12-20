@@ -61,11 +61,47 @@ struct RaceKart {
     let speed: Double
     let visible: Bool
     let path: Int
+
+    /// The physical heading excludes an item's spin, which is baked into
+    /// the model. Blend them separately so a hit never whips the camera.
+    fileprivate func interpolated(from old: RaceKart, fraction t: Double) -> RaceKart {
+        guard old.driver == driver, old.visible == visible else { return self }
+        let a = Float(t)
+        let p = old.position + (position - old.position) * a
+        func mix(_ x: Double, _ y: Double) -> Double { x + (y-x)*t }
+        func rotation(_ m: simd_float4x4) -> simd_quatf {
+            let (x,y,z,_) = m.columns
+            let r = simd_float3x3(SIMD3(x.x,x.y,x.z),SIMD3(y.x,y.y,y.z),SIMD3(z.x,z.y,z.z))
+            return simd_quatf(r * (1 / castScale))
+        }
+        let q = simd_slerp(rotation(old.model),rotation(model),a)
+        let (x,y,z) = simd_float3x3(q).columns
+        let m = simd_float4x4(SIMD4(x*castScale,0),SIMD4(y*castScale,0),SIMD4(z*castScale,0),SIMD4(p,1))
+        let yaw = old.heading + remainder(heading-old.heading,2 * .pi)*a
+        let prior = old.pose
+        // Event flags and integer counters stay on the simulation clock.
+        var frame = pose
+        frame.x = Double(p.x); frame.y = Double(p.y); frame.z = Double(p.z)
+        frame.heading = Double(yaw)
+        frame.pitch = mix(prior.pitch,pose.pitch)
+        frame.roll = mix(prior.roll,pose.roll)
+        frame.speed = mix(old.speed,speed)
+        frame.steer = mix(prior.steer,pose.steer)
+        frame.charge = mix(prior.charge,pose.charge)
+        frame.lift = mix(prior.lift,pose.lift)
+        frame.floorY = mix(prior.floorY,pose.floorY)
+        frame.distance = mix(old.station,station)
+        frame.spinDistance = mix(prior.spinDistance,pose.spinDistance)
+        frame.verticalSpeed = mix(prior.verticalSpeed,pose.verticalSpeed)
+        return RaceKart(driver:driver,position:p,model:m,pose:frame,heading:yaw,station:frame.distance,
+                        lane:mix(old.lane,lane),speed:frame.speed,visible:visible,path:path)
+    }
 }
 
 // All physics, AI decisions, contacts and checkpoint tests use the same clock.
 // Rendering can sample more or less frequently without resampling controls mid-tick.
 private let tick = 1.0 / 60.0
+private let castScale: Float = 1.62 / 0.62
 private let countdownTicks = 171
 private let nose = 1.21
 private let laneLimit = 4.28
@@ -466,7 +502,7 @@ final class RaceSession {
     let secondDriver: Int?
     var isSplit: Bool { secondDriver != nil }
     var complete: Bool { field[0].finish.isFinite && (!isSplit || field[1].finish.isFinite) }
-    var raceTime: Double { elapsed }
+    var raceTime: Double { presenting ? max(0,elapsed - tick + residual) : elapsed }
     let difficulty: Int
     let backRow: Bool
     private(set) var rules: RaceRules
@@ -476,6 +512,9 @@ final class RaceSession {
     private(set) var hud = RaceHUD()
     private(set) var secondHUD: RaceHUD?
     private(set) var karts = [RaceKart]()
+    private var priorKarts = [RaceKart]()
+    private var renderBuffer = [RaceKart]()
+    private var presenting = false
     private(set) var pickups = [RacePickup]()
     private(set) var effects = [RaceEffect]()
     private var seats = [SeatInput]()
@@ -516,6 +555,25 @@ final class RaceSession {
     private var previous = [Double]()
     private var ticks = 0, residual = 0.0
 
+    /// Call once around a live draw, including both seats and both cameras.
+    /// Display one tick behind the clock so even a zero-tick frame has two
+    /// known endpoints. Rendering never predicts inputs or advances physics.
+    func beginPresentation() {
+        guard !presenting, !complete, ticks > countdownTicks, priorKarts.count == karts.count else { return }
+        let alpha = clamp(residual / tick,0,1)
+        renderBuffer.removeAll(keepingCapacity:true)
+        for i in karts.indices {
+            renderBuffer.append(karts[i].interpolated(from:priorKarts[i],fraction:alpha))
+        }
+        swap(&karts,&renderBuffer)
+        presenting = true
+    }
+    func endPresentation() {
+        guard presenting else { return }
+        swap(&karts,&renderBuffer)
+        presenting = false
+    }
+
     init(code: String, driver: Int = 0, mode: RaceMode = .race, difficulty: Int = 1,
          backRow: Bool = false, routes: URL? = nil, itemSeed: UInt64? = nil, rules: RaceRules = .boosts,
          secondDriver: Int? = nil) throws {
@@ -538,6 +596,8 @@ final class RaceSession {
     /// A normal replay leaves Watch, while F2 retains the current pilot.
     /// A solo time trial and a split grid retain their original field sizes.
     func reset(watching: Bool? = nil) {
+        endPresentation()
+        priorKarts.removeAll(keepingCapacity:true)
         if let watching, !isSplit && mode != .timeTrial {
             mode = watching ? .watch : .race
             touring = watching
@@ -621,6 +681,7 @@ final class RaceSession {
 
     @discardableResult
     func step(_ seconds: Double, _ input: PBInput = PBInput(), second: PBInput = PBInput()) -> RaceHUD {
+        endPresentation()
         guard !complete, seconds.isFinite, seconds >= 0 else { return hud }
         for i in seats.indices where !field[i].finish.isFinite {
             seats[i].sample(i == 0 ? input : second)
@@ -629,6 +690,16 @@ final class RaceSession {
         var stepped = false
         while residual + 1e-12 >= tick {
             residual = max(0, residual - tick)
+            if residual + 1e-12 < tick && ticks >= countdownTicks {
+                // On a catch-up frame the previous *draw* isn't the previous
+                // tick. Capture the penultimate tick before advancing again.
+                if stepped {
+                    priorKarts.removeAll(keepingCapacity:true)
+                    for i in field.indices {
+                        priorKarts.append(renderKart(field[i],player:seats.indices.contains(i)))
+                    }
+                } else { swap(&priorKarts,&karts) }
+            }
             ticks += 1
             stepped = true
             if ticks <= countdownTicks {
@@ -852,7 +923,7 @@ final class RaceSession {
         let (right, up, back) = orientation.columns
         let heading = atan2(-back.x, back.z)
         // The extracted cast is expressed in Explore units (0.62 / 1.62).
-        let scale: Float = 1.62 / 0.62
+        let scale = castScale
         let spin = Float(car.badge.spin(elapsed))
         let chassis = spin == 0 ? orientation : orientation * simd_float3x3(simd_quatf(angle: spin, axis: SIMD3(0, 1, 0)))
         let model = simd_float4x4(SIMD4(chassis.columns.0 * scale, 0), SIMD4(chassis.columns.1 * scale, 0),
@@ -884,6 +955,7 @@ final class RaceSession {
     }
 
     private func publish() {
+        endPresentation()
         karts.removeAll(keepingCapacity: true)
         for i in field.indices { karts.append(renderKart(field[i], player: seats.indices.contains(i))) }
         hud = readout(0)
@@ -1543,10 +1615,16 @@ struct RaceScenic {
 
     /// Joshua Tree and Bryce marquees use GPS chainage, while the regional
     /// overlooks use road distance. Keep angles and timing in those units.
-    static func shot(_ route: RaceRoute, _ d: Double, path: Int, anchor: SIMD3<Float>) -> RaceScenic? {
+    static func shot(_ route: RaceRoute, _ d: Double, path: Int, anchor: SIMD3<Float>, continuous: Bool = false) -> RaceScenic? {
         guard d >= 0 && d < route.length else { return nil }
         let up = SIMD3<Float>(0, 1, 0)
-        let gps = route.gps[min(route.gps.count - 1, Int(d / route.step))]
+        // The Joshua Tree and Bryce camera rails use metres on the original
+        // survey. Rounding to a row makes the camera stop between samples.
+        let row = d / route.step, i = min(route.gps.count - 1,Int(row))
+        var gps = route.gps[i]
+        if continuous && i+1 < route.gps.count {
+            gps += (route.gps[i+1]-gps)*(row-Double(i))
+        }
         func cut(_ eye: SIMD3<Float>, _ target: SIMD3<Float>, _ fov: Float) -> RaceScenic {
             RaceScenic(eye: eye, target: target, fov: fov)
         }
@@ -1623,6 +1701,6 @@ struct RaceScenic {
 extension RaceSession {
     var scenic: RaceScenic? {
         guard !isSplit, touring, hud.watching, hud.laps.isEmpty, !hud.finished, let kart = karts.first else { return nil }
-        return RaceScenic.shot(route, kart.station, path: kart.path, anchor: kart.position)
+        return RaceScenic.shot(route, kart.station, path: kart.path, anchor: kart.position, continuous:presenting)
     }
 }

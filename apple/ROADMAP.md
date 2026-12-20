@@ -2,7 +2,33 @@
 
 The target is a native, offline game on Apple silicon. Keep the current Metal renderer throughout. Compare the desktop rules and timing with the Linux game, and use the local WebGPU game for the newer world, split screen and controller features. The old Mac drive is the visual regression baseline for Skull Rock. A course postcard is a menu asset. Only a drive through that course counts as playable.
 
-## What you can play in 0.6
+## Explore development plan
+
+The [Explore notes](../docs/Parkbound-Explore.md) and [destination brief](../docs/Parkbound-Road-Trips-and-Destinations.md) describe proposals. Use [the assignment board](../docs/road-trips/README.md) to split location research, route layout, art, sound and verification. Scouting a stop does not commit a launch slot. Six Explore areas and eight cups are still a working target.
+
+| Order | Deliverable | How to evaluate it |
+| --- | --- | --- |
+| 1 · In 0.7 | A quiet drive with landing gestures, bankable lines, 20 Joshua Tree discoveries, replay, free shots and quick retries. | Give someone the kart without instructions. Watch whether they find a jump, retry it, bank a line and look for another. Check the same approach at 30, 60 and 120 Hz. |
+| 2 · In 0.7 | A camera album, map recall, six camera assignments in Joshua Tree, five visitor cases and a Freestyle passport. | Revisit a photo across scene origins. Take a second exposure in another light. Solve a case with the letter alone, then try the optional clues. Verify stamps, thumbnails and progress on restart. |
+| 3 · Next playtest | Tune difficulty, controls and discoverability. Connect photos, case patches and driving records in a park-wide passport. | Measure unintended prompts on a calm drive and time from a missed jump to a retry with a gamepad. Check whether the passport suggests a next stop without spoiling its location. |
+| 4 · Next systems | A roaming opponent, a short invitation race and a local personal ghost. | Ignoring a challenge leaves free roam unchanged. Acceptance starts a fair, reproducible race. Crossing the line keeps the player in the park. |
+| 5 · Later | Camping, changing natural events, historical photo matches and opt-in shared routes. | Preserve an existing save, distinguish wildlife or subject checks from camera-only requests, and version recorded routes against terrain revisions. |
+
+The country map currently presents the ten proposed trips and links available stops to standalone races or visits. Future cup progression needs four validated races, transitions, results and resume support per trip. Prioritize Mojave, keep both Utah routes in step with the Linux terrain work, study the South Rim reveal and evaluate Big Bend after dusk. No new playable world is part of this release.
+
+## Race motion checks for 0.7
+
+The old race capture tests could pass with a sparkling background or a stuttering chase camera. [The new checks](README.md#checking-race-motion) measure subpixel instability, position interpolation and real display timing separately. Use these Apple M1 Pro readings as a comparison point. The percentages count pixels in the upper 45% of a 1440 × 900 frame whose brightness changed by more than 12 levels. The moving test compares the same instant in two runs with different sampling phases.
+
+| Course | Parked, previous → 0.7 | Moving, previous → 0.7 | Balanced fps | Performance fps |
+| --- | ---: | ---: | ---: | ---: |
+| Joshua Tree | 3.32% → 0.79% | 5.09% → 1.26% | 50.9 | 57.4 |
+| Yosemite | 7.36% → 1.17% | 7.22% → 1.15% | 59.7 | 60.0 |
+| Olympic | 4.16% → 0.65% | 5.06% → 0.91% | 58.7 | 59.8 |
+
+The fps columns are six-second Watch samples on the packaged build, after the countdown and one second of driving. Metal presented at 1440 × 898 in Balanced and 1120 × 699 in Performance. Joshua Tree had 39 intervals over 25 ms on Balanced and five on Performance. The next performance pass should profile the crowded opening turn and shadow refreshes. Repeat the test through a full lap and on a fixed-refresh external display. Inspect scenery that changes detail or enters the frame during a pan. Two identical runs can repeat the same visible pop.
+
+## What you can play in 0.7
 
 The Mac branch includes the Linux terrain revision at [611e07dc](https://github.com/rustyameadows/national-park-racer/commit/611e07dc). The [park data plan](PARK_DATA.md) separates what the app ships, what the native readers can decode and what is playable in Metal. Its benchmark stops and coverage checks define the remaining regional work.
 

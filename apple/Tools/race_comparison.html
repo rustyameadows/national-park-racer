@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Parkbound • Race motion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102b27;color:#f6f0de;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1590px;margin:auto;padding:clamp(18px,4vw,56px)}header,.toolbar,.group,figcaption,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.toolbar,.foot,figcaption{justify-content:space-between}.brand{font-size:13px;font-weight:850;color:#ffcc50;letter-spacing:.16em} h1{line-height:1.05;font-size:clamp(32px,4.5vw,62px);font-weight:810;letter-spacing:-.04em;margin:11px 0 12px}p{margin:0;color:#ccdbce;max-width:76ch}button,select{color:inherit;font:inherit;font-weight:650;cursor:pointer;background:#21483e;border:1px solid #487463;border-radius:8px;padding:9px 14px}button:hover,select:hover{border-color:#ffe19e}button[aria-pressed=true],.primary{background:#ffd157;color:#102b27;border-color:#ffd157}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}.toolbar{padding-top:25px;margin-top:25px;border-top:1px solid #43635a}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:24px 0 14px}figure{margin:0}canvas{display:block;width:100%;aspect-ratio:16/9;cursor:crosshair;touch-action:none;border-radius:12px;background:#081d19}figcaption{font-size:17px;font-weight:750;margin-bottom:10px}b{font-variant-numeric:tabular-nums;color:#ffda77}#frame{display:inline-block;min-width:74px;text-align:center;font-weight:700}.foot{align-items:flex-start;border-top:1px solid #43635a;margin-top:25px;padding-top:20px}.foot p{font-size:14px;max-width:67ch}.foot strong{color:#fff}.foot .result{font-size:22px;font-weight:700;color:#ffda77}small{color:#cedace}select option{background:#163b32;color:white}#hint{font-size:15px} @media(max-width:760px){.pair{grid-template-columns:1fr;gap:12px}.toolbar{gap:14px}button,select{font-size:14px;padding:8px 10px}h1{margin-bottom:16px}header select{margin-top:8px}figcaption{font-size:15px}}
+</style>
+<main>
+<div class="brand">PARKBOUND &nbsp; / &nbsp; METAL</div>
+<header><h1>Race shimmer</h1><select aria-label="Course" id="park"><option value="YOSE">Yosemite</option><option value="JOTR">Joshua Tree</option><option value="OLYM">Olympic</option></select></header>
+<p>Switch between two captures. Watch the edge of a branch against the sky or the dappled light along the road. Both sides show the same part of the course.</p>
+<div class="toolbar"><div class="group"><button id="fixed" aria-pressed="true">Parked camera</button><button id="moving" aria-pressed="false">Matched drive</button></div>
+<div class="group"><button id="flip" class="primary">Switch frame</button><span id="frame" aria-live="polite">Frame A</span><button id="auto" aria-pressed="false">Alternate</button></div>
+<div class="group"><button id="zoom" aria-pressed="true">2× zoom</button><button id="reset">Reset view</button></div></div>
+<div class="pair"><figure><figcaption>Before <b id="old"></b></figcaption><canvas width="960" height="540" aria-label="Earlier renderer"></canvas></figure>
+<figure><figcaption>After <b id="fresh"></b></figcaption><canvas width="960" height="540" aria-label="Current renderer"></canvas></figure></div>
+<p id="hint">Drag either view to pan both. Space switches frames. The two PNGs on each side are original Metal captures.</p>
+<div class="foot"><div><div class="result" id="improvement"></div><small>Pixels changing by more than 12 brightness levels</small></div>
+<p><strong id="kind"></strong> Values above are averages across the upper 45% of all test frames, independent of zoom. The sample here shows one pair. This check isolates flicker and does not measure live frame rate.</p></div>
+</main>
+<script>
+const source=SOURCE_DATA, summary=SUMMARY_DATA;
+const $=id=>document.getElementById(id), screens=Array.from(document.querySelectorAll("canvas"));
+let mode="fixed",frame=0,timer=0,zoom=true,x=.5,y=.27,stack=[],token=0;
+function paint(){
+  if(stack.length!==4)return;
+  let w=zoom?720:1440,h=zoom?405:810;
+  x=Math.max(w/2880,Math.min(1-w/2880,x));y=Math.max(h/1800,Math.min(1-h/1800,y));
+  screens.forEach((el,i)=>{const ctx=el.getContext("2d");ctx.imageSmoothingEnabled=!zoom;ctx.drawImage(stack[2*i+frame],Math.round(x*1440-w/2),Math.round(y*900-h/2),w,h,0,0,el.width,el.height)});
+  $("frame").textContent="Frame "+(frame?"B":"A");$("zoom").setAttribute("aria-pressed",zoom)
+}
+function reset(){zoom=true;x=.5;y=.27;paint()}
+function stop(){clearInterval(timer);timer=0;$("auto").textContent="Alternate";$("auto").setAttribute("aria-pressed",false)}
+function step(){frame=1-frame;paint()}
+async function select(modeToShow){
+  mode=modeToShow;stop();frame=0;let key=$("park").value+mode,t=++token;
+  stack=[];$("frame").textContent="Loading";
+  for(let m of ["fixed","moving"])$(m).setAttribute("aria-pressed",m===mode);
+  const imgs=source[key].map(v=>{const image=new Image;image.src="data:image/png;base64,"+v;return image});
+  await Promise.all(imgs.map(i=>i.decode()));if(t!==token)return;
+  stack=imgs;const [a,b]=summary[key];$("old").textContent=a.toFixed(2)+"%";$("fresh").textContent=b.toFixed(2)+"%";
+  $("improvement").textContent=Math.round(100-100*b/a)+"% fewer large changes";
+  $("kind").textContent=mode==="fixed"?"16 consecutive frame pairs with the scene held still.":"32 paired instants from the same drive with different subpixel sampling.";
+  reset()
+}
+$("flip").onclick=()=>{stop();step()};$("auto").onclick=()=>{if(timer){stop();return}timer=setInterval(step,340);$("auto").textContent="Pause";$("auto").setAttribute("aria-pressed",true)};
+$("park").onchange=()=>select(mode);$("fixed").onclick=()=>select("fixed");$("moving").onclick=()=>select("moving");
+$("zoom").onclick=()=>{zoom=!zoom;paint()};$("reset").onclick=reset;
+window.onkeydown=e=>{if(e.code==="Space"&&e.target.tagName!=="SELECT"&&e.target.tagName!=="BUTTON"){e.preventDefault();stop();step()}};
+for(let screen of screens){let drag=null;
+screen.onpointerdown=e=>{screen.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y];document.activeElement.blur()};
+screen.onpointermove=e=>{if(!drag)return;x=drag[2]+(drag[0]-e.clientX)/screen.clientWidth*(zoom ? .5 : 1);y=drag[3]+(drag[1]-e.clientY)/screen.clientHeight*(zoom ? .45 : .9);paint()};
+screen.onlostpointercapture=()=>drag=null}
+select("fixed")
+</script></html>

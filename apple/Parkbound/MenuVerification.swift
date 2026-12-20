@@ -59,6 +59,49 @@ import SwiftUI
         }
         sample()
         try capture("Desk")
+        let road = state.outings.trips
+        var destination:RoadAction?
+        road.onAction = { destination = $0 }
+        state.outings.panel = .roads
+        try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
+        try capture("United States")
+        var available=0
+        for i in 0..<10 {
+            road.select(i); road.input(.accept)
+            try check(road.route == i && road.pins.count == 4,"regional itinerary")
+            try capture(String(format:"Trip %02d",i+1))
+            for j in 0..<4 {
+                road.select(j); destination=nil
+                let chosen=road.selected
+                road.input(.west)
+                try check(destination == chosen.race.map(RoadAction.race),"race gate")
+                if chosen.race != nil { available+=1 }
+                destination=nil; road.input(.north)
+                try check(destination == chosen.explore.map(RoadAction.explore),"Explore gate")
+            }
+            road.input(.back)
+        }
+        try check(available == 7,"existing races on itineraries")
+        road.input(.right)
+        try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
+        try capture("Quick Race")
+        for i in road.pins.indices {
+            road.select(i); road.input(.accept)
+            try check(destination == .race(Course.all[i].code),"available course")
+        }
+        road.input(.right)
+        try check(road.pins.count == 7 && road.pins.filter({ $0.explore != nil }).count == 3,"Explore areas")
+        try capture("Explore areas")
+        road.reset(); road.onAction = { _ in }
+        state.outings.panel = .activities
+        try capture("Activities")
+        let free = Freestyle(park:"JOTR",defaults:nil)
+        state.outings.score = free.hud; state.outings.cards = free.cards
+        state.outings.panel = .passport
+        try capture("Passport")
+        state.outings.revealed = true
+        try capture("Stamp hint",small:true)
+        state.outings.panel = nil
         try GameView.verifyPair()
         try check(mph(160.9344) == 100 && mph(100) == 62 && mph(0) == 0,"mph conversion")
         let oldTrip = try JSONEncoder().encode(Trip())

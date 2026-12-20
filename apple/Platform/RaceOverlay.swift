@@ -186,6 +186,7 @@ struct RaceOverlay: View {
                     key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites")
                 }
                 key(state.pad ? state.padKind.view:"M","Map")
+                key(state.pad ? state.padKind.start+" + "+state.padKind.north:"Y","Activities")
             }.padding(.horizontal,16).frame(height:44).background(fir.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
         } else if state.race?.watching == true {
             HStack(spacing:17) {

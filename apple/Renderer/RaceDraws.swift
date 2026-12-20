@@ -9,13 +9,13 @@ final class RaceDraws {
         let vertices, indices: MTLBuffer
         let draws: [RaceBatch]
     }
-    private let shaded, shadow: MTLRenderPipelineState
+    private let shaded, opaque, shadow: MTLRenderPipelineState
     private let objects, exposure: MTLBuffer
     private let tiles: [Tile]
     private let olympic: Bool
     private let items: RaceItems
 
-    init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape) throws {
+    init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape, samples: Int = 1) throws {
         func upload(_ data: Data, _ label: String) throws -> MTLBuffer {
             guard let result = data.withUnsafeBytes({ bytes in
                 device.makeBuffer(bytes: bytes.baseAddress!, length: bytes.count, options: .storageModeShared)
@@ -26,6 +26,10 @@ final class RaceDraws {
         func pipeline(_ vertex: String, _ fragment: String, color: Bool) throws -> MTLRenderPipelineState {
             let p = MTLRenderPipelineDescriptor()
             p.label = vertex
+            if color {
+                p.rasterSampleCount = samples
+                p.isAlphaToCoverageEnabled = samples > 1 && fragment == "parkFragment"
+            }
             p.vertexFunction = library.makeFunction(name: vertex)
             p.fragmentFunction = library.makeFunction(name: fragment)
             if color { p.colorAttachments[0].pixelFormat = .rgba16Float }
@@ -33,11 +37,12 @@ final class RaceDraws {
             return try device.makeRenderPipelineState(descriptor: p)
         }
         shaded = try pipeline("raceVertex", "parkFragment", color: true)
+        opaque = try pipeline("raceVertex", "raceOpaque", color: true)
         shadow = try pipeline("raceDepth", "raceCutout", color: false)
         objects = try upload(landscape.objects, "Race placements")
         exposure = try upload(landscape.exposure, "Race sky and contact visibility")
         olympic = landscape.code == "OLYM"
-        items = try RaceItems(device: device, library: library, landscape: landscape)
+        items = try RaceItems(device: device, library: library, landscape: landscape, samples:samples)
         tiles = try landscape.meshes.map { mesh in
             try Tile(vertices: upload(mesh.vertices, "Course vertices"),
                      indices: upload(mesh.indices, "Course indices"), draws: mesh.draws)
@@ -57,6 +62,7 @@ final class RaceDraws {
             encoder.setVertexBuffer(exposure, offset: 0, index: 4)
             encoder.setVertexBytes(&sizes, length: 8, index: 5)
         }
+        var masking = true
         for tile in tiles {
             encoder.setVertexBuffer(tile.vertices, offset: 0, index: 0)
             for row in tile.draws {
@@ -75,6 +81,14 @@ final class RaceDraws {
                 let point = SIMD4(row.center, 1)
                 let bounds = SIMD4(row.extent + 0.25, 0)
                 if planes.contains(where: { dot($0, point) + dot(simd_abs($0), bounds) < 0 }) { continue }
+                if !shadows {
+                    // Distant tree cards, canopy, sprays and mist need cutouts.
+                    let mask = row.kind == 0 || row.kind == 8 || row.kind == 10 || row.kind >= 12
+                    if mask != masking {
+                        masking = mask
+                        encoder.setRenderPipelineState(mask ? shaded : opaque)
+                    }
+                }
                 encoder.drawIndexedPrimitives(type: .triangle, indexCount: row.count, indexType: .uint32,
                     indexBuffer: tile.indices, indexBufferOffset: 4 * row.start, instanceCount: row.instances,
                     baseVertex: row.base, baseInstance: row.first)
