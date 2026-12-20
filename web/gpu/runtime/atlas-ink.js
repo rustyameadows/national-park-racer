@@ -17,7 +17,7 @@ export function gateway(c,p,x,y,hot){
  if(!path){path=new Path2D(d);entrances.set(d,path)}
  const half=hot?15:13;
  c.save();c.translate(x,y);c.beginPath();c.roundRect(-half,-half,half*2,half*2,6);
- c.fillStyle=hot?'#b6361b':'#f5c25d';
+ c.fillStyle=hot?'#b6361b':p.camp?'#aee3c2':'#f5c25d';
  c.lineJoin='round';c.lineWidth=4.5;c.strokeStyle='#fff8e3';c.stroke();
  c.lineWidth=2;c.strokeStyle=hot?'#802614':'#153a36';c.stroke();c.fill();
  c.scale(half/15,half/15);c.translate(-12,-12);
@@ -105,6 +105,28 @@ export class Letters{
    }
   }
   c.restore();
+ }
+ sites(rows,px,pz,scale,chosen,cursor){
+  if(scale<1.06||!rows.length)return [];
+  const c=this.ctx,out=[];
+  c.save();c.font='bold 12px Camp,system-ui,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  // The same anchor is used for pointer and controller selection.
+  // Never nudge a campsite number onto a neighbouring table.
+  for(const site of rows){
+   const u=px(site.x),v=pz(site.z);
+   if(u<0||u>this.w||v<0||v>this.h)continue;
+   const w=Math.ceil(c.measureText(site.id).width)+9;
+   if(!this.reserve(u,v,w+3,22))continue;
+   const hot=site===chosen||cursor&&Math.abs(cursor[0]-u)<w/2+1&&Math.abs(cursor[1]-v)<11;
+   c.beginPath();c.roundRect(u-w/2,v-8.5,w,17,4);
+   c.strokeStyle=ivory;c.lineWidth=3;c.stroke();
+   c.fillStyle=hot?'#c3431e':'#633c23';c.fill();
+   c.fillStyle=ivory;c.fillText(site.id,u,v+.7);
+   out.push({u,v,w,site});
+  }
+  c.restore();
+  return out;
  }
  roads(region,cx,cz,scale){
   if(scale<.032)return;

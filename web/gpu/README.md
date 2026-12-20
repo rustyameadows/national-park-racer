@@ -1,6 +1,6 @@
 # PARKBOUND on WebGPU
 
-**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 44 starting points and 22 guided drives. **Esc** shows the active renderer.
+**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 52 starting points and 22 guided drives. Look for the tent on the Joshua Tree map to start at a campground. Zoom in to see numbered sites. Selecting one takes you to the road by its approach. **Esc** shows the active renderer.
 
 [![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
 

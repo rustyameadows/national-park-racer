@@ -1,4 +1,5 @@
 import {Relief} from './relief.js';
+import {campSites,laneFor} from './camp-index.js';
 import {Letters,furniture,gateway} from './atlas-ink.js';
 import {gateGlyph,stopDistance,closestStop,prettyDistance} from './itineraries.js';
 import {clamp} from './land.js';
@@ -20,6 +21,7 @@ export class Atlas{
   this.wait=false;this.points=r.waypoints;
   this.frame=0;this.contacts=new Map();this.dots=[];
   this.self=r.at;
+  this.sites=campSites(r.meta);this.numbers=[];
   root.innerHTML='<div class="fieldAtlas">'+
    '<div class="atlasPage"><div class="chart"><canvas aria-label="Terrain, roads, trails and your drive. Pan the map or choose a stop."></canvas>'+
     '<div class="atTools"><button data-tool="you" aria-label="Find my position" title="Find me (R)">'+compass+'</button>'+
@@ -46,7 +48,7 @@ export class Atlas{
   this.buttons=this.points.map(p=>{
    const el=document.createElement('button');
    const gate=gateGlyph(p);
-   el.innerHTML='<span class="atN'+(gate?' atGate':'')+'">'+(gate||fmt(p.i))+'</span><span class="atLoc">'+p.name+'</span><small>'+prettyDistance(stopDistance(p,this.self))+'</small>';
+   el.innerHTML='<span class="atN'+(p.camp?' atCamp':gate?' atGate':'')+'">'+(gate||fmt(p.i))+'</span><span class="atLoc">'+p.name+'</span><small>'+prettyDistance(stopDistance(p,this.self))+'</small>';
    if(this.hasDrive(p)){
     const flag=document.createElement('span');
     flag.className='atGuided';
@@ -115,6 +117,7 @@ export class Atlas{
   const start=this.tool('start');
   start.innerHTML=(key?key(0):'')+(pick?'Select point':select?'Show':'Go here')+(key?'':go);
   if(pick){
+   this.aimedSite=null;
    this.name.textContent='Map point';
    this.label.textContent='Center the crosshair on a destination.';
    this.label.classList.remove('issue');
@@ -236,12 +239,20 @@ export class Atlas{
    this.wait=false;this.waiting.hidden=true;this.root.removeAttribute('aria-busy');
   }
  }
+ siteAt(u,v){
+  return this.numbers.find(t=>Math.abs(t.u-u)<t.w/2+1&&Math.abs(t.v-v)<11);
+ }
  choose(u,v){
   if(this.wait)return;
   this.focus='ground';this.cursor=null;
   const near=this.dots.reduce((a,b)=>Math.hypot(b.u-u,b.v-v)<Math.hypot(a.u-u,a.v-v)?b:a,{u:1e8,v:1e8});
   if(Math.hypot(near.u-u,near.v-v)<17){
    this.select(near.p);this.buttons[near.p.i]?.scrollIntoView({block:'nearest'});return;
+  }
+  const number=this.siteAt(u,v);
+  if(number){
+   const landing=laneFor(this.r,number.site);
+   if(landing){this.select(landing);return}
   }
   let x=this.cx+(u-this.w*.5)/this.scale,z=this.cz+(v-this.h*.5)/this.scale;
   const road=this.r.nearest(x,z,clamp(3/this.scale,2,55));
@@ -381,6 +392,10 @@ export class Atlas{
   this.dots=[];
   const ink=new Letters(ctx,w,h,px(this.self.x),pz(this.self.z),r.journey.metres>1);
   if(r.destination)ink.pin(px(r.destination.x),pz(r.destination.z));
+  // Let the selected number keep its true location when the larger
+  // roadside pin and its name need to move out of the way.
+  const site=this.chosen?.site;
+  this.numbers=site?ink.sites([site],px,pz,s,site):[];
   const dot=(p,selected)=>{
    let u=px(p.x),v=pz(p.z);const a=u,b=v;
    if(u< -10||u>w+10||v< -10||v>h+10)return;
@@ -400,14 +415,27 @@ export class Atlas{
    ctx.textAlign='center';ctx.fillStyle='#fffade';ctx.font='bold 12px Camp, sans-serif';
    ctx.fillText(p.i!=null?fmt(p.i):'◆',u,v+4);
   };
-  for(const p of this.points)if(p!==this.chosen)dot(p,false);
+  // At whole-park scale the valley and campground are a few pixels
+  // apart. Show all ten camp arrivals at the first useful zoom level.
+  for(const p of this.points)if(p!==this.chosen&&(!p.camp||s>=.018||p.camp==='black'||p.camp==='indian'))dot(p,false);
   if(this.chosen)dot(this.chosen,this.focus!=='you'&&!this.cursor);
+  ink.mark(this.dots,s);
+  this.numbers.push(...ink.sites(this.sites,px,pz,s,site,this.cursor));
   if(this.cursor)ink.busy.push([w/2-21,h/2-21,w/2+21,h/2+21]);
-  ink.mark(this.dots,s);ink.roads(r,x,z,s);
+  ink.roads(r,x,z,s);
   furniture(ctx,w,h,s);
   ink.driver(this.self.heading,this.cursor);
   if(this.cursor){
    const [u,v]=this.cursor;
+   // The crosshair can cover the digits at maximum zoom. Echo the
+   // label in the selection panel before the driver commits.
+   const site=this.siteAt(u,v)?.site||null;
+   if(this.aimedSite!==site){
+    this.aimedSite=site;
+    const stop=site&&laneFor(this.r,site);
+    this.name.textContent=stop?.name||'Map point';
+    this.label.textContent=stop?'Select the approach to this site.':'Center the crosshair on a destination.';
+   }
    ctx.save();ctx.translate(u,v);ctx.beginPath();ctx.arc(0,0,9,0,pi*2);
    for(let i=0;i<4;i++){ctx.moveTo(0,6);ctx.lineTo(0,15);ctx.rotate(pi*.5)}
    ctx.strokeStyle='#072625';ctx.lineWidth=5;ctx.stroke();

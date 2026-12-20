@@ -6,9 +6,9 @@ const stops={
   ['Hidden Valley','Trail loop and ranger station'],
   ['Skull Rock',10323.76,1783.71,2.157,'Trail loop · 2.75 km','skull'],
   ['Keys View Road',-176.5,9117.,-2.919,'Climb to the overlook','keys'],
-  ['Indian Cove',1303.7,-9147.6,-1.638,'Group camp approach'],
+  ['Indian Cove',1303.7,-9147.6,-1.638,'Group camp approach',null,null,'indian'],
   ['Cholla Cactus Garden',22501.5,9716.5,3.14159,'Nature trail · 380 m','garden'],
-  ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road'],
+  ['Black Rock',-20360.7,-6420.3,-2.965,'Campground road',null,null,'black'],
   ['Park Boulevard',-5622,-5842.9,-.61,'Western approach'],
   ['Pinto Basin',29922.4,11746.4,-1.63,'Open desert'],
   ['Cottonwood Springs',32716.7,31643.3,-.75,'South approach'],
@@ -19,7 +19,15 @@ const stops={
   ['Heart Rock',14357.2,2961.1,.98,'Spur from the Arch Rock loop','heart'],
   ['West Entrance',-8766.88,-8693.56,1.658,'From Joshua Tree · Park Boulevard','westGate',2.173],
   ['North Entrance',12388.62,-7173.58,3.133,'From Twentynine Palms · Utah Trail','northGate',3.481],
-  ['South Entrance',34589.69,37275.65,.144,'From I-10 · Cottonwood Springs Road','southGate',.943]
+  ['South Entrance',34589.69,37275.65,.144,'From I-10 · Cottonwood Springs Road','southGate',.943],
+  ['Hidden Valley Campground',779.19,-201.26,-.052,'One-way fork by the kiosk',null,-.262,'hidden'],
+  ['Ryan Campground',1568.7,3393,3.159,'North loop · Site 1',null,2.496,'ryan'],
+  ['Sheep Pass',4713.04,1623.49,2.042,'Group camp · Entrance boards',null,2.405,'sheep'],
+  ['Jumbo Rocks',9799,2427.3,-1.658,'West on the campground road',null,null,'jumbo'],
+  ['Belle',13929.5,1291.46,-.872,'Granite towers along the loop',null,-.768,'belle'],
+  ['White Tank',14344.35,3245.41,.018,'North along the sandy lane',null,.144,'white'],
+  ['Cottonwood Campground',33335.1,29717.1,-2.932,'Group camp · Picnic shelters',null,-1.711,'cotton'],
+  ['Black Rock Horse Camp',-20263.29,-6606.7,.855,'Hitching rails and picnic tables',null,1.943,'horse']
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
@@ -57,8 +65,10 @@ const stops={
 // player can leave or resume a drive at any point.
 const minutes={westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
- return stops[code].map(([name,x,z,heading,sub,mode,view],i)=>i?
-  {i,name,x,z,heading,sub,mode,view,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});
+ return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i?
+  {i,name,x,z,heading,sub,mode,view,camp,minutes:minutes[mode],
+   // Starts on existing hand-built terrain need no new aerial vegetation plot.
+   landscape:mode!=='skull'&&(!camp||camp==='indian'||camp==='black')}:{...home,i,name,sub:x,mode:'home'});
 }
 export const prettyDistance=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(d<10000?1:0)+' km';
 export const stopDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -73,8 +83,9 @@ const entrances={
  southGate:'M1 9h11v3H3v2h9v3H1Zm12-2h4v12h-4ZM1 18h11v2H1Zm17.8-7V7h1.7v4c0 .8.3 1.1.7 1.1V4.5H23V20h-1.8v-5.7q-2.4-.6-2.4-3.3Z',
  pass:'M2 9 6 6h12l4 3v2H2Zm3 3h14v8h-5v-6h-4v6H5Zm9-9h3v2h-3Z'
 };
-export const gateShape=p=>entrances[p.mode];
+const tent='M8 4.3 9.9 3 12 6.3 14.1 3 16 4.3l-2.6 4L23 21h-7l-4-9-4 9H1l9.6-12.7Z';
+export const gateShape=p=>p.camp?tent:entrances[p.mode];
 export function gateGlyph(p){
  const d=gateShape(p);
- return d?'<svg class="gateGlyph" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>':'';
+ return d?'<svg class="'+(p.camp?'tentGlyph':'gateGlyph')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>':'';
 }

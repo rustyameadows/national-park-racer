@@ -1,6 +1,7 @@
 // Local coordinates on a small building, +X to driver's right, +Z back
 // toward the road. Always set the base from the current streamed surface.
 import {tools} from './forecourt.js';
+import {sheepGroups as camps} from './camp-map.js';
 
 function plot(x,z,azimuth){
  const yaw=azimuth*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
@@ -119,16 +120,6 @@ const sheep=[
  ['PassVault',4695.63,1645.28,-82],['PassVault',4693.75,1660.94,-88],
  ['PassVault',4856.78,1591.1,70],['PassVault',4861.8,1602.73,78],
  ['Sheep',4725.33,1636.29,161],['Planks',4722.28,1635.25,184]
-];
-// Picnic furnishings are movable. Use the site extents, not centimetre
-// claims for the position of a table. Orient the number toward the loop.
-const camps=[
- [4717.6,1632.57,151,4699.4,1697.5,-11],
- [4762.84,1651.34,204,4774.1,1671.48,26],
- [4817.1,1657.45,118,4850.13,1675.3,-38],
- [4805.2,1573.17,-12,4797.47,1563.45,52],
- [4758.73,1602.4,-19,4764.6,1592.98,17],
- [4595.56,1569.42,46,4600.37,1558.84,24]
 ];
 const sheepTrees=[
  [1,4305,1372.86,1.728,-1.1],[3,4325.18,1383.79,1.43,1.87],[2,4321.62,1382.01,.931,2.8],

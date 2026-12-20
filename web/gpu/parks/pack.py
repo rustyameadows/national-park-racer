@@ -229,6 +229,9 @@ def compile(key):
               'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total,
               'horizon':horizon(key,terrain,c,stands,cm)}
     if key=='OLYM':manifest['pacific']=pacific(x,c)
+    if key=='JOTR':
+        from skull.src.plots import markers
+        manifest['jumbo']=markers()
     save(key+'-region',manifest)
     print(key,len(cells),'pages',round(total/1e6,2),'MB','base',sum(d['size'] for d in manifest['files'].values())//1000,'kB raw',flush=True)
 

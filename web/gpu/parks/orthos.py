@@ -73,7 +73,7 @@ def coverage(code,level):
         return all_tiles
     out=set()
     for stop in kiosks(code):
-        if not stop['i'] or stop.get('mode')=='skull':continue
+        if not stop.get('landscape'):continue
         x,z=stop['x'],stop['z']
         u,v=coords(code,[x],[z],level)
         out.update((int(u[0])+a,int(v[0])+b) for a in range(-1,2) for b in range(-1,2))

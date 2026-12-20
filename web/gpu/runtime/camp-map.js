@@ -2,6 +2,17 @@
 // a label, table x/z and angle, lane contact x/z, post x/z and angle,
 // ring x/z, grill x/z and angle. Bearings turn local X toward local Z.
 // See parks/campgrounds.md for photo controls and survey uncertainty.
+// Marker x/z, face, common clearing x/z and bearing. Group numbers
+// are shared by the atlas and the hand-placed signs at Sheep Pass.
+export const sheepGroups=[
+ [4717.6,1632.57,151,4699.4,1697.5,-11],
+ [4762.84,1651.34,204,4774.1,1671.48,26],
+ [4817.1,1657.45,118,4850.13,1675.3,-38],
+ [4805.2,1573.17,-12,4797.47,1563.45,52],
+ [4758.73,1602.4,-19,4764.6,1592.98,17],
+ [4595.56,1569.42,46,4600.37,1558.84,24]
+];
+
 export const plots={
  hidden:[
   ['1',909.97,-199.17,130.9,918.84,-177.52,914.38,-181.48,-48.4,913.11,-199.57,908.63,-196.33,-110],

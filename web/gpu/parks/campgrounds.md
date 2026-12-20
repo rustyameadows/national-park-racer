@@ -22,6 +22,12 @@ Each area has its own references and exceptions. The 517 locations in this inven
 | [Sheep Pass](https://irma.nps.gov/DataStore/Reference/Profile/2297128) | 6 | Existing group sites, rounded signs, multiple tables and large grills. Separate rings. |
 | [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | Original Skull Rock artwork. Several sites share a pull-in. Preserve the bespoke road mesh, camps and pads. |
 
+## Trying a particular site
+
+The **Joshua Tree** starting point list and park map have ten tent markers, including the common horse yard. The two Hidden Valley starts have different roles. **Hidden Valley** opens the original trail, while **Hidden Valley Campground** starts at the road fork. At whole-park scale the map hides closely spaced tents until you select one or zoom in.
+
+At about one pixel per metre, small brown site labels appear. Zoom another step to separate neighbours. Choose a number with a click, tap, or the controller crosshair. **Go here** lands on the road or pull-in facing the site. Numbers follow the modeled clearings, including the separate Sheep Pass group and Jumbo Rocks layers. A shared approach may serve several camps. These labels describe the game and are unsuitable for finding a reservation in the park.
+
 ## Confidence and field checks
 
 A booking number alone does not locate the table. We matched each plan to road bends, compared clearings to aerials, then checked elevations, slope and shadows in the point returns. Many small items are estimates. Adjacent numbers can be offset by a parking stall or two. A roof or a distinctive fin usually gives a better position than a picnic table. Compare the [park mobility guide](https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm) with current galleries before interpreting recent work. We retained the character of each site while making space for karts.

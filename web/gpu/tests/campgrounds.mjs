@@ -6,6 +6,8 @@ import {stones} from '../runtime/boulevard.js';
 import {contact,roadWidth,surface} from '../runtime/land.js';
 import {approach,groupTables} from '../runtime/camp-services.js';
 import {plots} from '../runtime/camp-map.js';
+import {campSites,laneFor} from '../runtime/camp-index.js';
+import {stopsFor} from '../runtime/itineraries.js';
 import {campStones} from '../runtime/camp-bed.js';
 import {cove,cotton,aisle,northWalk,arc,branch,southWalk} from '../runtime/programs.js';
 
@@ -31,8 +33,37 @@ export function campgrounds(f,kit,patch,load){
  bikeCamp(f,patch,s);
  atBelle(f,patch,s);
  fork(f,patch,s);
+ arrivals(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
+}
+
+// Check the actual terrain pages at each roadside arrival. The
+// terrain test checks Jumbo against its separate packed road surface.
+function arrivals(f,patch,s){
+ const r=Object.assign(Object.create(f),{waypoints:stopsFor('JOTR',{})});
+ const cells=new Map();
+ for(const site of campSites(f.meta)){
+  if(site.camp==='jumbo')continue;
+  const route=laneFor(r,site);
+  const x=Math.round(route.x/192)*192,z=Math.round(route.z/192)*192,key=x+':'+z;
+  if(!cells.has(key))cells.set(key,{x,z,arrivals:[]});
+  cells.get(key).arrivals.push(route);
+ }
+ for(const cell of cells.values()){
+  const p=patch(f,cell.x,cell.z),c=p.vegetation.colliders;
+  for(const {x,z,name} of cell.arrivals){
+   assert.notEqual(surface(p,x,z),4,name+' in water');
+   for(let i=0;i<c.length;i+=5){
+    assert(Math.hypot(x-c[i],z-c[i+1])>c[i+2]+1.55,name+' occupied by a prop');
+   }
+   const base=contact(p,x,z);
+   for(let i=0;i<12;i++){
+    const u=x+1.33*Math.sin(i*Math.PI/6),v=z+1.33*Math.cos(i*Math.PI/6);
+    assert(Math.abs(contact(p,u,v)-base)<.62&&s.height(u,v)-base<.54,name+' wheel on an obstacle');
+   }
+  }
+ }
 }
 
 // Ray-test the packed triangles. The two valleys on the roof vanish

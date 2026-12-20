@@ -84,6 +84,12 @@ export function drawInset(region,x,z,span){
  }
  return new Uint8Array(ctx.getImageData(0,0,n,n).data.buffer);
 }
+// The campground and the loop are part of one streamed site. Only
+// the spurs south of the trail crossing are in the campground.
+export function jumboCamp(x,z){
+ const u=x-OX,v=z-OZ;
+ return u> -812&&u<196&&v>(u< -143?482:549)&&v<854;
+}
 export function place(region,x,z){
  if(region.tunnel)return 'Wawona Tunnel';
  if(region.hasRock&&x>450&&x<3480){
@@ -120,7 +126,7 @@ export function place(region,x,z){
  if(region.valley&&Math.hypot(x-29826,z+17556)<171)return 'Tioga Pass';
  if(region.onRock(x,z)){
   if(Math.hypot(x-OX-44,z-OZ+11)<82)return 'Skull Rock';
-  if(x<OX-615&&z>OZ+470)return 'Jumbo Rocks';
+  if(jumboCamp(x,z))return 'Jumbo Rocks';
   return 'Skull Rock Trail';
  }
  const hit=region.nearest(x,z,32);

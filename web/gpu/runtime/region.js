@@ -11,7 +11,7 @@ import {Stands} from './stands.js';
 import {closestStop,stopDistance,stopsFor} from './itineraries.js';
 import {excursion,stationOn} from './drives.js';
 import {Atlas} from './atlas.js';
-import {drawInset,place} from './cartography.js';
+import {drawInset,place,jumboCamp} from './cartography.js';
 import {Formation,areaGap,OX,OZ} from './formation.js';
 import {loadBlock,inside} from './io.js';
 import {District,clamp,contact,maskIndex,surface,radius,tile,maskSide} from './land.js';
@@ -525,7 +525,9 @@ export class Region extends District{
    const label=groveName(this.at.x,this.at.z);
    if(label)return label;
   }
-  if(this.showRock&&this.formation)return 'Skull Rock';
+  if(this.onRock(this.at.x,this.at.z)){
+   return jumboCamp(this.at.x,this.at.z)?'Jumbo Rocks':'Skull Rock';
+  }
   return stopDistance(stop,this.at)<650?stop.name:'';
  }
  showMap(dialog,root){return new Atlas(this,dialog,root)}

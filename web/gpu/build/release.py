@@ -104,7 +104,7 @@ def check_stops(src):
             card=HERE.parents[1]/'ui/art/places'/(park+'-'+str(stop['i'])+'.webp')
             if not card.is_file() or card.read_bytes()[8:12]!=b'WEBP':
                 raise ValueError('Missing departure art for '+stop['name'])
-            if stop['i'] and stop.get('mode')!='skull':
+            if stop.get('landscape'):
                 expected.append((stop['name'],round(stop['x']),round(stop['z'])))
         if expected!=[(p['name'],p['x'],p['z']) for p in plots]:
             raise ValueError('Rebake the landscape plots in '+park+' to match the current departures')
@@ -169,6 +169,8 @@ def deliver(src,out):
             assert len(data['cells'])>500 and data['step']==8 and data['tile']==2048
             assert all(item['size']==257*257*4 for item in data['cells'].values())
             assert {'ridges','lines','rim'}.issubset(data['files'])
+            if tag=='JOTR-region':
+                assert {int(a[0]) for a in data.get('jumbo',())}==set(range(1,125)), 'Refresh Jumbo Rocks atlas locations'
             if tag=='OLYM-region':assert len(data.get('pacific',()))==data['bounds'][3]//32+1
         elif tag=='JOTR-skull':
             assert data['version']==2 and len(data['pages'])>200

@@ -246,12 +246,14 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 .atPlaces[data-focus=you] .atRows button[aria-pressed=true] .atN{background:#103b33}
 .atPlaces[data-focus=aim] .atRows button[aria-pressed=true]{background:transparent;color:var(--paper)}
 .atPlaces[data-focus=aim] .atRows button[aria-pressed=true] .atN{background:#21534b}
-button svg.gateGlyph{stroke:none;fill:currentColor}
+button svg.gateGlyph,button svg.tentGlyph{stroke:none;fill:currentColor}
 .atRows .atN.atGate,.atPlaces[data-focus=you] .atRows button[aria-pressed=true] .atN.atGate,
 .atPlaces[data-focus=aim] .atRows button[aria-pressed=true] .atN.atGate{background:#f5c25d;color:#103732;border-radius:6px}
-.atN.atGate svg{width:22px;height:22px}
+.atRows .atN.atCamp,.atPlaces[data-focus=you] .atRows button[aria-pressed=true] .atN.atCamp,
+.atPlaces[data-focus=aim] .atRows button[aria-pressed=true] .atN.atCamp{background:#aee3c2;color:#103732;border-radius:6px}
+.atN.atCamp svg,.atN.atGate svg{width:22px;height:22px}
 #sheet[data-atlas-pad] .atRows button:focus{outline:none}
-.atGuided{display:inline-grid;place-items:center;margin-left:.46em;vertical-align:middle;width:.95em;height:.95em;border-radius:50%;background:#f5c065;color:#0c4339}
+.atGuided{position:relative;display:inline-grid;place-items:center;margin-left:.46em;vertical-align:middle;width:.95em;height:.95em;border-radius:50%;background:#f5c065;color:#0c4339}
 .atGuided svg{width:.72em;height:.72em;fill:currentColor;stroke:currentColor}
 .atGuided span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
 .atRows button[aria-pressed=true] .atGuided{background:#16453c;color:#fff3cc}
@@ -330,6 +332,7 @@ button svg.gateGlyph{stroke:none;fill:currentColor}
 .departure[aria-pressed=true]{box-shadow:0 0 0 3px #ffcb5d}
 .departure[aria-pressed=true]:after{content:'✓';position:absolute;right:10px;top:10px;color:#132e2d;background:#ffcb5d;width:23px;line-height:23px;text-align:center;border-radius:50%}
 .departure em{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:.29em;font:13px Camp,sans-serif;color:#ffe3a8;background:#0b2d2ae6;border-radius:14px;padding:.28em .72em .3em .47em}
+.departure em.atCamp{color:#bdedce}
 .departure em svg{stroke-width:2.6;width:1em;height:1em}
 @media(max-width:880px){
  .departures{gap:11px}

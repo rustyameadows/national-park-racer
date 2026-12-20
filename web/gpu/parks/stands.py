@@ -118,7 +118,7 @@ def regional(k):
     print(k,'density lattice',output.shape,flush=True)
 if __name__=='__main__':
     for code in sys.argv[1:] or parks:
-        points=[detail(code,stop)for stop in kiosks(code) if stop['i'] and stop.get('mode')!='skull']
+        points=[detail(code,stop)for stop in kiosks(code) if stop.get('landscape')]
         save(code+'-stands',dict(version=1,code=code,sites=points,banks=waterlines(code)))
         print(code,'stops',len(points),sum(p['centers']['size']//6 for p in points),'canopy and shrub signatures',flush=True)
         regional(code)

@@ -20,6 +20,7 @@ import {campgrounds} from './campgrounds.mjs';
 import {testCrowns} from './crowns.mjs';
 import {stones} from '../runtime/boulevard.js';
 import {stopsFor} from '../runtime/itineraries.js';
+import {campSites,laneFor} from '../runtime/camp-index.js';
 import {along,across,invert,length,below,onDeck,lining} from '../runtime/wawona.js';
 import {excursion,stationOn} from '../runtime/drives.js';
 const dir=process.argv[2];
@@ -630,7 +631,25 @@ for(const code of ['JOTR','OLYM','YOSE']){
  }
  const grove=testCrowns(json(code+'-walk'),load);
  console.log(code,'native plants',grove);
- const locations=stopsFor(code,{}).filter(p=>p.i>0&&p.mode!=='skull');
+ const waypoints=stopsFor(code,{});
+ const locations=waypoints.filter(p=>p.i>0&&p.mode!=='skull');
+ const labels=campSites(f.meta);
+ assert.equal(labels.length,code==='JOTR'?517:0);
+ if(code==='JOTR'){
+  const types=load(json('JOTR-skull').files.type);
+  assert.equal(waypoints.filter(p=>p.camp).length,10);
+  const r=Object.assign(Object.create(f),{waypoints});
+  for(const site of labels){
+   const arrival=laneFor(r,site);
+   assert(arrival&&Number.isFinite(arrival.heading),site.camp+' '+site.id+' has no approach');
+   const {x,z}=arrival;
+   assert(Math.hypot(x-site.x,z-site.z)<115,arrival.name+' too far');
+   if(site.camp==='jumbo')for(let i=0;i<=12;i++){
+    const u=x+1.29*Math.sin(i*.524),v=z+1.29*Math.cos(i*.524);
+    assert.equal(types[Math.round((v-1480)*2)*2689+Math.round((u-9264)*2)],5,arrival.name+' off the road');
+   }
+  }
+ }
  let seams=0,maxDelta=0,lightingDelta=0;
  const ambient=(patch,x,z)=>{
   const out=new Float32Array(320);
@@ -642,13 +661,23 @@ for(const code of ['JOTR','OLYM','YOSE']){
  };
  if(!process.env.QUICK)seams=edges(f.meta.cells,f.width)+edges(f.meta.horizon,f.width/4);
  for(const c of placements[code])checkPlace(f,c);
- for(const {name,x,z,heading} of locations){
+ for(const {name,x,z,heading,camp} of locations){
   assert(f.inside(x,z),name);
   const cx=snap(x),cz=snap(z);
   const p=patch(f,cx,cz);
   assert.equal(p.inset.byteLength,257*257*4,name+' missing map terrain');
   for(let i=0;i<p.inset.length;i+=4){
    assert(p.inset[i]+p.inset[i+1]+p.inset[i+2]>0&&p.inset[i+3]===255,name+' invalid terrain tint');
+  }
+  if(camp&&camp!=='black'&&camp!=='indian'){
+   // A stationary start must be on the lane with enough room for
+   // two seconds of acceleration before the player has to steer.
+   for(let d=0;d<=19;d+=.5){
+    const u=x+Math.sin(heading)*d,v=z-Math.cos(heading)*d;
+    assert([5,6].includes(surface(p,u,v)),name+' leaves road after '+d+' m');
+    const c=p.vegetation.colliders;
+    for(let j=0;j<c.length;j+=5)assert(Math.hypot(u-c[j],v-c[j+1])>c[j+2]+.76,name+' blocked');
+   }
   }
   if(['Keys View','Glacier Point','Grizzly Giant','Mariposa Grove','California Tunnel Tree'].includes(name)){
    // Aim the lens at the landmark but keep the wheels clear of the wall.
