@@ -101,7 +101,7 @@ function patch(f,x,z){
   assert(horizon[i]<actors.length&&horizon[i]%10===0&&horizon[i+1]>0,'Invalid skyline range');
   if(i)assert(horizon[i]>horizon[i-2],'Skyline out of order');
  }
- const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock25')??f.kit.ids.get('rock11');
+ const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock27')??f.kit.ids.get('rock11');
  assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
  for(let i=0;i<actors.length;i+=10){
   const tag=actors[i+9];
@@ -335,6 +335,23 @@ function testGranite(f){
   assert(Math.abs(h+f.datum-expected)<2.25,'Granite height at '+x+','+z);
   assert.equal(s.support(x,z,h-4,h+.3),h,'Missed landing shelf');
   assert.equal(s.support(x,z,h-4,h-1),h-4,'Teleported up a cliff');
+ }
+ // The crack below Headstone is clear of its neighbour, even though a
+ // single survey grid cell can include both. Use the actual tire surfaces.
+ for(const [x,z,y] of [[1792.84,3346.52,1348.43],[1800.75,3358.92,1341.96]]){
+  assert(Math.abs(s.height(x,z)+f.datum-y)<.27,'Headstone summit');
+ }
+ assert(s.height(1795.5,3355.4)+f.datum<1332.5,'Filled the saddle under Headstone');
+ const ranch=patch(f,2112,3328);
+ for(const [x,z] of [[2076,3346],[2082,3345],[2088,3344]]){
+  assert(Math.abs(contact(ranch,x,z)+f.datum-1332.487)<.103,'Ranch footing under ground');
+ }
+ assert.equal(surface(ranch,2070.23,3408.21),1,'Missing worn track above Ryan Ranch');
+ for(const name of ['horseRanch','horseSnag']){
+  assert(ranch.vegetation.actors.some((id,i)=>i%10===0&&id===f.kit.ids.get(name)),name);
+ }
+ for(const [x,z] of [[724.5,2210],[1984,2482]]){
+  assert.equal(surface(patch(f,snap(x),snap(z)),x,z),5,'Lost Horse or water station apron');
  }
  // 2017 3DEP high returns. Check both the placed caps and the streaming
  // distance at the boundary viewpoint. The tyre test uses the same caps.

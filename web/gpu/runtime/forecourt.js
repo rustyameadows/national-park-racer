@@ -1,6 +1,6 @@
 // The fee plaza is farther into the park than the photo stop. Locations
 // are relative to Park Boulevard so the medians share the road's pitch.
-function tools(q,cx,cz,put,colliders,stain,base){
+export function tools(q,cx,cz,put,colliders,stain,base){
  function place(name,u,v,raise=0,angle=0){
   const [x,z]=q.at(u,v);
   const y=base(x,z)+raise;

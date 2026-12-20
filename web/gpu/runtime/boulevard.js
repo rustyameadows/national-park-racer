@@ -1,3 +1,4 @@
+import {horseStones} from './lost-horse.js';
 import {faces} from './skyline.js';
 import {sill,twinBlocks} from './twin.js';
 // Working drawings for the eastbound drive. Each block can be moved
@@ -6,6 +7,8 @@ import {sill,twinBlocks} from './twin.js';
 // resolutions cannot pull a stack apart or lift a slab off its support.
 // Each row ends with the low and high faces and an optional tint.
 export function outcrop(x,z){
+ if(Math.hypot(x-2082,z-3345)<82)return 'Ryan Ranch';
+ if(Math.hypot(x-1793,z-3349)<92)return 'Headstone Rock';
  if(x>450&&x<1080&&Math.hypot(x-787,z-2750)<275)return 'Cap Rock';
  if(Math.hypot(x-2315,z-1780)<241)return 'Hall of Horrors';
  if(Math.hypot(x-3280,z-1312)<184)return 'Ryan Mountain Trailhead';
@@ -274,6 +277,7 @@ group([
 
 group(twinBlocks);
 group(faces,1350);
+group(horseStones);
 
 // The survey includes the granite itself. Beneath each outcrop, ease the
 // ground toward its apron to leave the exposed face to the stone meshes.
@@ -289,7 +293,9 @@ const seats=[
  [3230,1462,47,62,-13,1346.1,.06],
  [3260,1422,28,41,-29,1344,.057],
  [3394,1457,63,39,18,1356.3,.105],
- [3409,1302,44,22,17,1349.1,.043]
+ [3409,1302,44,22,17,1349.1,.043],
+ [1792,3350,24,32,4,1318.9,.054],
+ [2132,3295,21,31,-1,1336.13,-.069]
 ].map(([x,z,w,d,a,y,slope])=>{
  const t=a*Math.PI/180;
  return {x,z,w,d,c:Math.cos(t),s:Math.sin(t),y,slope,r:1.26*Math.max(w,d)};
@@ -297,7 +303,7 @@ const seats=[
 function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
 export function foundation(x,z,h,range=0){
  if(x>14375)return sill(x,z,h,range);
- if(x<633||x>3520||z<1254||z>3102||range>1024)return h;
+ if(x<633||x>3520||z<1254||z>3420||range>1024)return h;
  let low=h;
  for(let i=0;i<seats.length;i++){
   const a=seats[i],dx=x-a.x,dz=z-a.z;

@@ -50,6 +50,7 @@ function thresholds(k){
  if(k.startsWith('ridge'))return [57,216];
  if(k.startsWith('point'))return [410];
  if(k==='gateEntry'||k==='gateExit')return [19,331];
+ if(k.startsWith('horse'))return [56,463];
  if(k.startsWith('west')||k.startsWith('north')||k.startsWith('station'))return [61,426];
  if(k.startsWith('gate'))return [29,364];
  if(k.startsWith('pass'))return [365];

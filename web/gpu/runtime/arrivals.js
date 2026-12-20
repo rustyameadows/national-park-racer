@@ -47,6 +47,13 @@ export function approaches(meta,roads){
     -8775.1,-8730.1,-8775.8,-8740.9,-8775.88,-8765]));
   }
  }
+ // The worn spur to the adobe is visible on the 2022 ortho, branching
+ // from the Ryan Ranch route through the rocks and up the sandy draw.
+ roads.push({kind:1,name:meta.names.indexOf('Ryan Ranch'),...alignment([
+  2055.76,3443.04,2062.5,3442.5,2069.5,3438.44,2071.8,3434.47,2073.12,3429.82,
+  2072.48,3423.66,2071.39,3416.68,2070.23,3408.21,2069.11,3398.23,2068.97,3388.37,
+  2069.56,3381.31,2072.48,3376.63,2074.29,3371.08,2075.66,3364.93,2076.42,3359.97,
+  2078.57,3354.44,2081.93,3352.56])});
  roads.push({kind:4,name:0,...alignment([-8779.1,-8695.55,-8779.65,-8688.3,-8782.5,-8679.9,
    -8786.35,-8670.3,-8791.5,-8659.4,-8799.2,-8650.4,-8806.4,-8641])});
  roads.push({kind:6,name:meta.names.indexOf('Cottonwood Springs'),...alignment([
@@ -76,6 +83,14 @@ function bed(q,u,v){
   (u<0?.0165:.019)*v*ease((d-9)/10);
 }
 export function landingY(x,z,h){
+ // Ryan Ranch lies on an east-rising pad. Keep its open doorways, walls
+ // and visible foundation at the same level on either side of the sill.
+ if(x>2064&&x<2100&&z>3331&&z<3359){
+  const dx=x-2082,dz=z-3345;
+  const u=dx*.98163-dz*.19081,w=dx*.19081+dz*.98163;
+  const r=Math.hypot(Math.max(0,Math.abs(u-.5)-7.96),Math.max(0,Math.abs(w-.4)-3.34));
+  return h+(1332.487+.012*u-.018*w-h)*ease((7.53-r)/7);
+ }
  // At the trailheads the concrete slab is level. Grade the sidewalk and
  // the parking row independently, keeping the through road on its DEM.
  if(x>12732&&x<12752&&z> -6500&&z< -6479){
@@ -152,8 +167,17 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt,station,mineApron,bajadaApron;
+let bays,forecourt,station,mineApron,bajadaApron,valleyApron;
 export function arrivals(cx,cz,map){
+ if(Math.abs(cx-1348)<975&&Math.abs(cz-2331)<486){
+  valleyApron??=[
+   apron([737.2,2191,736,2195,731.5,2223.5,728.1,2227.8,727.4,2233,724.8,2233,
+    723.5,2225.1,719.04,2222.64,724.61,2192.15,730.65,2190,732.63,2187,736.45,2188]),
+   apron([1963.6,2500.1,1968,2500.09,1973.43,2496.13,1977.8,2487.03,1996.21,2460.19,
+    2008.64,2447.14,2015.57,2444.76,2015.49,2450.65,1991.66,2484.65,1973.32,2498.5,1969,2502])
+  ];
+  paint(valleyApron,cx,cz,map);
+ }
  if(Math.abs(bajada.x-cx)<338&&Math.abs(bajada.z-cz)<338){
   bajadaApron??=[apron([34551.7,36674,34558.2,36672,34563.1,36669.5,34568.1,36665,34573.6,36661,
    34573.37,36642.7,34570.55,36638.7,34569.5,36634,34569.6,36628,34572.45,36621.4,

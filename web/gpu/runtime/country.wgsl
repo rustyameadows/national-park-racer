@@ -435,6 +435,9 @@ fn ridgePaint(p:vec2f,aa:vec4f)->f32{
  return ink;
 }
 fn pulloutPaint(p:vec2f,aa:vec4f)->f32{
+ if(abs(p.x-729.)<11.&&abs(p.y-2208.)<19.){
+  return bays(p,vec2f(730.47,2193.),vec2f(725.54,2222.),11.,5.47,.0,aa);
+ }
  if(abs(p.x-731.)<31.&&abs(p.y-2830.)<46.){
   let a=bays(p,vec2f(714.,2803.5),vec2f(732.5,2799.),7.,5.27,.0,aa);
   let b=bays(p,vec2f(713.5,2852.5),vec2f(710.5,2834.),7.,5.31,.0,aa);
@@ -1231,6 +1234,8 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let t=i.local;
   let pane=a<.09;
   let stucco=a>.141&&a<.173;
+  let earthen=a>.481&&a<.503;
+  let rubble=a>.507&&a<.533;
   let metal=a>.191&&a<.379;
   let cement=a>.4&&a<.437;
   let bond=a>.544&&a<.569;
@@ -1281,6 +1286,18 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    }
    base*=.67+.623*fleck.g;
   }
+  if(earthen){
+   // A thin earthen skim over the adobe. Wind scour reveals the redder
+   // aggregate at the foot and along the exposed upper edges.
+   let exposure=min(i.uv.y,1.-i.uv.y);
+   let worn=1.-smoothstep(.005,.059,exposure-.31*(sand-.49)-.12*(patches.b-.47));
+   let spots=smoothstep(.581,.679,.5*patches.r+.37*grit.r+.13*fleck.g);
+   let chips=vec3f(.741,.522,.418)*(.526+.944*tooth);
+   let gaps=1.-.482*smoothstep(.653,.771,fleck.b+.126*grit.g);
+   base=albedo*mix(vec3f(1.),chips,.632*worn+.358*spots)*
+    max(.336,1.+1.68*(sand-.503)+.939*(patches.r-.48)+.598*(grit.r-.465))*gaps;
+  }
+  if(rubble){base=albedo*max(.291,.994+1.8*(tooth-.491)+.98*(grit.g-.493));}
   if(aggregate){
    let uneven=.277*patches.r+.372*grit.g+.351*fleck.r;
    let dust=vec3f(1.091,.927,.633)*smoothstep(.48,.644,uneven);
@@ -1314,8 +1331,8 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   }
   let gn=mineralSlope(t*1.42,i.init);
   let slope=vec3f(gn.x*i.open.x-gn.z*i.open.y,gn.y,gn.z*i.open.x+gn.x*i.open.y);
-  let carved=aggregate||stucco||cement||bond||timber;
-  let grain=inclined(normal,slope*close*select(.029,select(1.06,1.68,bond||aggregate),carved));
+  let carved=aggregate||stucco||cement||bond||timber||earthen||rubble;
+  let grain=inclined(normal,slope*close*select(.029,select(1.06,1.68,bond||aggregate||earthen||rubble),carved));
   let n=relief(p,grain,select(0.,-.0035*joint,bond),.87*close);
   let vis=seeSun(p,normal);
   let sunlit=(1.-u.track.y)*vis;
@@ -1594,8 +1611,9 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    // the close detail survives when the skyline switches to a coarser mesh.
    let westFace=q.x< -6500.&&q.z< -6080.;
    let northFace=q.x>11100.&&q.x<13224.&&q.z< -5950.;
-   if((westFace||northFace)&&k==34u){
-    let start=smoothstep(63.,108.,dist/u.weather.w);
+   let ranch=q.x>1390.&&q.x<2195.&&q.z>2776.&&q.z<3450.;
+   if((westFace||northFace||ranch)&&k==34u){
+    let start=select(smoothstep(63.,108.,dist/u.weather.w),.944,ranch);
     let first=select(vec3f(-.249,.941,-.172),vec3f(.417,.853,-.312),westFace);
     let upright=select(vec3f(.877,.334,.371),vec3f(.938,-.136,.319),westFace);
     let line=abs(fract(.294*dot(q,first)+.22*(run.g-.45)+.059*(g.r-.49))-.5);
@@ -1607,7 +1625,8 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
     let strips=sat(.57+2.71*(veins.r-.455)+1.87*(run.g-.407)+1.187*(g.r-.474));
     let calc=mix(vec3f(.561,.415,.343),vec3f(.911,.771,.629),strips);
     let mica=calc*(.713+.512*g.g+.63*(g.r-.477)+1.085*(veins.g-.52))*(1.-.695*slot);
-    albedo=mix(albedo,mica*i.extra.rgb*(.397+.443*i.uv.x),start*.618);
+    let tint=select(vec3f(1.),vec3f(1.01,1.134,1.233),ranch);
+    albedo=mix(albedo,mica*i.extra.rgb*tint*(.397+.443*i.uv.x),start*.618);
     let tuck=relief(p,n,.45*veins.g+.32*run.g+.18*g.r-.166*slot,.671);
     n=normalize(mix(n,tuck,start*.82));
    }

@@ -17,6 +17,7 @@ from form import normals, surface_details
 from quartz import geology
 import stone_caps,mission,spring,quarters,gables,waysides
 import faces as granite_faces
+import monoliths,ranch
 import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -240,6 +241,10 @@ class Library:
                 lods=[jointed(i,n) for n in (21,10,4)]
                 crowns.append(stone_caps.roof(*lods[0][:2]))
                 self.add('rock'+str(i+12),34,lods)
+            for i in range(2):
+                lods=[monoliths.carve(i,n) for n in range(3)]
+                crowns.append(stone_caps.roof(*lods[0][:2]))
+                self.add('rock'+str(i+26),34,lods)
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         # The distant silhouettes always travel with their park. Fine cliff
@@ -261,6 +266,7 @@ class Library:
             quarters.build(self)
             gables.build(self)
             waysides.build(self)
+            ranch.build(self)
             full=Library()
             tunnel=span.build(self,full)
             focus=dict(x=14522,z=2930,range=1222,meshes=full.mesh,

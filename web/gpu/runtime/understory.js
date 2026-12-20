@@ -5,6 +5,7 @@ import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
 import {atGrove,sequoiaClear} from './mariposa.js';
 import {atPoint,pointClear} from './glacier.js';
+import {objectsClear,landmarks} from './heritage.js';
 import {arrivalClear,welcome} from './arrivals.js';
 import {atPass,stationClear} from './pass.js';
 import {furniture as twinFurniture} from './twin.js';
@@ -150,7 +151,7 @@ export function plant(field,patch){
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
   if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)||sequoiaClear(x,z,r)))return false;
-  if(arid&&arrivalClear(x,z,r))return false;
+  if(arid&&(arrivalClear(x,z,r)||objectsClear(x,z,r)))return false;
   if(arid&&Math.abs(x-13740.4)<4.18+r&&Math.abs(z-2688.1)<5.22+r)return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
@@ -528,6 +529,7 @@ export function plant(field,patch){
   if(Math.hypot(cx+4957,cz-3042)<7890)put('bridalveil',-4957,254,3042,1,1,1,0,1);
  }
  if(arid){
+  landmarks(cx,cz,put,colliders,stain,base);
   welcome(cx,cz,put,colliders,stain,base,field.kit.arms);
   furniture(cx,cz,put,colliders,stain);
   twinFurniture(cx,cz,put,colliders,stain,base,field.datum);
