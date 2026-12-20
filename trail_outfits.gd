@@ -56,6 +56,10 @@ const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
 var _drive:=0.
+var brush:MeshInstance3D
+var _brush_arc:=0.
+var _brush_rate:=0.
+var _brush_twist:=0.
 var _fan:Array[Node3D]=[]
 var _feet:Array[Node3D]=[]
 var _forearms:Array[Node3D]=[]
@@ -585,23 +589,23 @@ func _articulate(lower:Node3D,s:float,w:float)->void:
 
 func _path(t:float)->Vector3:
 	match id:
-		Cast.PIP:return Vector3(.178*t,.041+.21*t+.054*sin(t*TAU),1.142*t)
-		Cast.RIFF:return Vector3(-.465*smoothstep(.0,.35,t)-.072*t,.038+.383*t+.162*sin(PI*t),t*1.09)
-		Cast.FERN:return Vector3(-.391*smoothstep(.396,1.,t),.038-.173*smoothstep(.486,1.,t)+.046*sin(TAU*t),1.29*t)
+		Cast.PIP:return Vector3(.046*t+.073*sin(t*PI),.017+.277*t+.071*sin(t*TAU)+.067*pow(t,3.),1.259*t)
+		Cast.RIFF:return Vector3(-.486*smoothstep(.0,.35,t)-.082*t,.031+.204*t+.23*sin(PI*t),t*1.157)
+		Cast.FERN:return Vector3(-.231*smoothstep(.367,1.,t),.038-.292*smoothstep(.235,.874,t)-.063*sin(TAU*t),1.386*t)
 		_:return Vector3(0,0,.318*t)
 
 func _plume(t:float,u:float)->Vector3:
 	var d:=(_path(t+.001)-_path(t-.001)).normalized()
 	var x:=Y.cross(d).normalized()
 	var y:=d.cross(x)
-	var radius:=.239*pow(maxf(.0005,sin(PI*pow(t,1.528))),.634)
-	if id==Cast.RIFF:radius=.113*pow(maxf(.001,sin(PI*t)),.358)
-	if id==Cast.PIP:radius=.166*pow(maxf(.001,sin(PI*pow(t,.785))),.366)
-	return _path(t)+(y*cos(u)*(.847 if id==Cast.PIP else 1.)-x*sin(u))*radius
+	var radius:=.288*pow(maxf(.0005,sin(PI*pow(t,1.64))),.48)
+	if id==Cast.RIFF:radius=.139*pow(maxf(.001,sin(PI*t)),.358)
+	if id==Cast.PIP:radius=.182*pow(maxf(.001,sin(PI*pow(t,1.108))),.373)
+	return _path(t)+(y*cos(u)*(.918 if id==Cast.PIP else 1.)-x*sin(u))*radius
 
 func _tail_color(t:float,u:float)->String:
 	if id==Cast.RIFF and floori(t*9.+.084*sin(3.*u))%2:return "35292a"
-	if id==Cast.FERN and t>.677+.034*sin(3.*u)+.019*cos(7.*u):return "fff3d9"
+	if id==Cast.FERN and t>.637+.034*sin(3.*u)+.019*cos(7.*u):return "fff3d9"
 	return fur
 
 func _quill(index:int)->void:
@@ -657,14 +661,16 @@ func build_tail()->void:
 		for index in range(-3,4):_quill(index)
 		return
 	if id==Cast.SCOUT:
-		c._tube(Vector3.ZERO,Vector3(0,0,.196),.057,fur,FUR,.079)
-		bead(Vector3(0,0,.226),.097,fur,FUR)
-		bead(Vector3(0,.033,.273),.058,"593121",FUR)
+		c._tube(Vector3.ZERO,Vector3(0,.013,.275),.059,fur,FUR,.093)
+		bead(Vector3(0,.017,.3),.118,fur,FUR)
+		bead(Vector3(0,.064,.357),.076,"593121",FUR)
+		bead(Vector3(0,-.021,.35),.079,"f3d5ad",FUR)
 		if c._hero:
-			for j in 224:
+			for j in 730:
 				var v:=sin(j*71.731)
 				var n:=Vector3(sin(j)*cos(v),sin(v),cos(j)*cos(v))
-				c._artist._fiber(c._geo[FUR],Z*.226+n*.092,n,.045,.003,Z-Y,Color(fur),v,false)
+				var shade:="f4dbb8" if n.y<-.093 else "472e29" if n.z>.37 else fur
+				c._artist._fiber(c._geo[FUR],Z*.308+Y*.017+n*.114,n,.053,.003,Z-Y,Color(shade),v,false)
 	else:
 		var g:Array=c._geo[FUR]
 		var steps:=42 if c._hero else 18
@@ -686,13 +692,42 @@ func build_tail()->void:
 				var dye:=Color(_tail_color(t,u)).darkened(rng.randf_range(-.06,.093))
 				var length:=rng.randf_range(.061,.129) if id==Cast.FERN else rng.randf_range(.028,.072)
 				c._artist._fiber(g,p,n,length,.0045,axis-Y*.17,dye,rng.randf_range(-1.,1.),false)
-	c._commit(tail)
+	# Only the portion beyond the backrest is free to flex. Fern's
+	# brush and Pip's rudder bounce vertically. Riff snakes sideways.
+	if id==Cast.SCOUT:
+		c._commit(tail)
+	else:
+		var hinge:=Y if id==Cast.RIFF else -X
+		var axis:=Vector3(-.23,0,1).normalized() if id==Cast.RIFF else Z
+		var root:=_path(.35)
+		var extent:=(_path(1.)-root).dot(axis)
+		var curl:=.46 if id==Cast.FERN else .685
+		brush=c._artist.flexible(tail,Cast.Flex.new(root,axis,hinge,extent,.711,-curl,.632))
+
+func _wave(dt:float,wag:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	var game:=sin(9.1*_drive-.67*id)
+	var lift:=.197*wag+.069*pace*game-.296*brake-.61*load+.55*air+.365*hit
+	var target:=lift+.122*steer if id!=Cast.RIFF else .302*wag+.81*steer-.24*lift
+	var stiffness:=97. if id==Cast.FERN else 144.
+	if dt<.0 or dt>.195 or _drive<.001:
+		_brush_arc=target
+		_brush_rate=0.
+	elif dt>.0:
+		var steps:=ceili(dt*100.)
+		var h:=dt/steps
+		for i in steps:
+			_brush_rate+=((target-_brush_arc)*stiffness-_brush_rate*8.1)*h
+			_brush_arc=clampf(_brush_arc+h*_brush_rate,-.883,.942)
+	_brush_twist=.183+.109*game+.296*steer+.154*brake
+	Cast.Flex.drive(brush,_brush_arc,_brush_twist)
 
 func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	var dt:=t-_drive
 	_drive=t
 	if tail:
 		var wag:=sin(t*(5.2 if id==Cast.PIP else 3.52)+id*2.)
-		tail.rotation.x=-.051+.021*pace-.033*load-.12*air+.031*wag
+		if brush:_wave(dt,wag,steer,pace,brake,load,air,hit)
+		tail.rotation.x=(-.013 if id==Cast.FERN else -.051)+.021*pace-.033*load-.12*air+.031*wag
 		tail.rotation.y=.087*wag-.11*steer+.063*hit
 		tail.rotation.z=-.04*pace+.078*brake+.031*wag
 		for i in _fan.size():
@@ -706,7 +741,10 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 func emote(energy:float,fan:float,tuck:float)->void:
 	var beat:=sin(_drive*14.+id)
 	if tail:
-		var amp:=1.9 if id==Cast.SCOUT else .61
+		if brush:
+			var snap:=.56*fan if id==Cast.RIFF else .47*energy-.312*tuck
+			Cast.Flex.drive(brush,_brush_arc+snap+.107*beat*energy,_brush_twist+.266*energy)
+		var amp:=1.42 if id==Cast.SCOUT else .61
 		tail.rotation.x+=amp*(.147*tuck-.184*energy+.051*beat*energy)
 		tail.rotation.y+=amp*(.236*fan+.105*beat*energy)
 		tail.rotation.z+=amp*.124*fan

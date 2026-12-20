@@ -74,10 +74,10 @@ for(const driver of cast.drivers){
  }
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
  const flex=[...sets.values()].filter(v=>v.n===3);
- assert.equal(flex.length,driver.name==='June'?2:0);
+ assert.equal(flex.length,driver.name==='June'?2:['Pip','Riff','Fern'].includes(driver.name)?1:0);
  for(const fold of flex){
   assert(fold.fixed>=8,driver.name+' bend opens a root');
-  assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak ear bend');
+  assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak flex');
   bends++;
  }
  const hands=[...sets.values()].filter(v=>v.n===1);
