@@ -188,6 +188,8 @@ class Library:
     def __init__(self):
         self.mesh={};self.v=[];self.f=[];self.index=0;self.offset=0
     def add(self,k,kind,shapes):
+        if k in self.mesh:
+            raise ValueError('Duplicate landscape mesh '+k)
         records=[]
         for p,t,n,c,uv in shapes:
             a,f=vertex((p,n,c,uv,t),kind)
@@ -256,6 +258,10 @@ class Library:
             lods=[tors.belle(n) for n in (30,14,6)]
             crowns.append(stone_caps.roof(*lods[0][:2]))
             self.add('rock39',34,lods)
+            for i in range(len(tors.FINS)):
+                lods=[tors.fluted(i,n) for n in range(3)]
+                crowns.append(stone_caps.roof(*lods[0][:2]))
+                self.add('rock'+str(i+40),34,lods)
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         # The distant silhouettes always travel with their park. Fine cliff

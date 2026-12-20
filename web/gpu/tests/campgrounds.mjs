@@ -79,7 +79,7 @@ function pitches(f,patch,s,camp){
   for(const row of spots){
    const [id,x,z,,,,m,n,,r,l,u,v]=row;
    for(const [name,j,k,size] of [['table',x,z,1.4],['ring',r,l,.68],['grill',u,v,.56],['post',m,n,.21]]){
-    if((name==='grill'&&(camp==='black'||camp==='cotton'))||(name==='table'&&camp==='cotton'&&id[0]==='G'))continue;
+    if((name==='grill'&&(u==null||camp==='black'||camp==='cotton'))||(name==='table'&&camp==='cotton'&&id[0]==='G'))continue;
     let range=0;
     const off=y(j,k);
     for(let i=0;i<=14;i++){
@@ -98,6 +98,14 @@ function pitches(f,patch,s,camp){
      }
     }
     if(!found) issue(id+' '+name+' missing',0,j,k);
+   }
+   if(camp==='indian'&&id==='1'){
+    const near=(name,x,z,r)=>a.some((k,i)=>i%10===0&&k===f.kit.ids.get(name)&&Math.hypot(a[i+1]-x,a[i+3]-z)<r);
+    assert(near('pitchTerrace',1360,-8717,.01));
+    assert(near('pitchRaised',1357.11,-8723.56,.01));
+    assert(!near('pitchBarbecue',1359.47,-8718.2,10),'grate on the ring at site 1');
+    for(let i=0;i<4;i++)assert(near('pitchBollard',1359.96+i*1.55,-8714.32+i*.13,.02));
+    assert(collide(1362.285,-8714.125).best>.65,'gap through timber posts');
    }
    if(camp==='indian'&&id[0]==='G'){
     let count=0;
@@ -118,7 +126,7 @@ function pitches(f,patch,s,camp){
    const route=approach(camp,row);
    for(let step=1;step<route.length;step++){
     const [A,B]=route[step-1],[X,Z]=route[step];
-    const d=Math.hypot(X-A,Z-B),end=step===route.length-1&&route.length===2?1.9:0;
+    const d=Math.hypot(X-A,Z-B),end=step===route.length-1&&X===x&&Z===z?1.9:0;
     for(let i=0;i<d-end;i+=.45){
      const j=A+(X-A)*i/d,k=B+(Z-B)*i/d;
      const slope=Math.hypot(y(j+.5,k)-y(j-.5,k),y(j,k+.5)-y(j,k-.5));max=Math.max(max,slope);

@@ -22,8 +22,17 @@ const walks={
  G2:[[33321,29722.3],[33307.6,29722.56],[33299,29722.8],[33291.2,29720],[33288.1,29714.2],[33282.4,29718.4]],
  G3:[[33323.7,29705.17],[33308,29700.8],[33299.4,29699.8],[33294.8,29699.33],[33297.2,29695.1]]
 };
+// The three distinct spurs at the foot of the fins. The line through
+// the timber posts at site 1 is centred in the clear gap. Recessed
+// tables 2 and 3 sit behind boulders at the edge of each pull-in.
+const coveWalk={
+ 1:[[1362.11,-8704.98],[1362.75,-8710.07],[1362.36,-8715.31]],
+ 2:[[1379.7,-8703.03],[1377.68,-8711.17],[1375.92,-8712.14],[1375.89,-8713.64],[1377.88,-8717.05]],
+ 3:[[1400.24,-8691.29],[1399.49,-8696],[1400.45,-8699.14],[1403.34,-8703.51]]
+};
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='indian'&&coveWalk[id])return [[a,b],...coveWalk[id],[x,z]];
  return camp==='cotton'&&walks[id]?[[a,b],...walks[id]]:[[a,b],[x,z]];
 }
 
@@ -75,6 +84,10 @@ const aprons=[0,3.46,4.23,6.88];
 
 export function clearings(reserve){
  deskClear(reserve);
+ reserve(1363,-8715,5.97);
+ reserve(1357.2,-8723,2.18);
+ reserve(1379.49,-8704.4,5.78);
+ reserve(1398.42,-8691.3,6.86);
  audience(reserve);
  for(const [x,z] of groupTables)reserve(x,z,2.49);
  for(const [x,z,,kind=1] of huts)reserve(x,z,aprons[kind]+.245);

@@ -181,7 +181,7 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let dumpLane,deskLane,forkLane;
+let dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
  if(Math.abs(cx-33042)<285&&Math.abs(cz-29591)<285){
@@ -193,6 +193,14 @@ export function arrivals(cx,cz,map,field,fall){
   deskLane??=[apron([33344.1,29672.6,33349.1,29666.2,33352.5,29662,33355,29656.6,33355.25,29653.7,33353.7,29648.4,
    33352.8,29642.3,33352.5,29637.6,33349,29635,33346,29629,33344,29641,33346,29655,33338,29666])];
   paint(deskLane,cx,cz,map,true);
+ }
+ if(Math.abs(cx-1384)<285&&Math.abs(cz+8702)<285){
+  finLots??=[
+   apron([1357.11,-8703.28,1358.42,-8709.03,1360.15,-8709.92,1365.65,-8709.48,1365.68,-8703.13,1364.28,-8700.29]),
+   apron([1373,-8697.52,1374.75,-8703.86,1376.44,-8707.97,1376.87,-8711.56,1379.7,-8711.76,1382.3,-8711.38,1382.74,-8705.55,1381.38,-8699.51,1385.31,-8692.8]),
+   apron([1390.23,-8690.1,1393.86,-8695.83,1396.54,-8698.92,1399.37,-8699.07,1401.55,-8697.47,1406.29,-8694.33,1404.88,-8688.96,1401.69,-8685.36])
+  ];
+  paint(finLots,cx,cz,map,true,{field,fall});
  }
  if(Math.abs(cx-1314)<285&&Math.abs(cz+8747)<285){
   forkLane??=[apron([1303,-8750.82,1315.7,-8753.3,1319.9,-8753.5,1323.86,-8751.6,1329.6,-8748.4,

@@ -335,9 +335,113 @@ def digit(letter):
     return m.output()
 
 
+def polygon(m, points, y, depth, tone, skin=CAST, edge=None):
+    """Pour a concave horizontal slab, with no fan outside the outline."""
+    rim = [X*x+Y*y+Z*z for x,z in points]
+    def signed(a,b,c):
+        return cross(b-a,c-a)[1]
+    if sum(signed(O,a,b) for a,b in zip(rim,rim[1:]+rim[:1]))<0:
+        rim.reverse()
+    count=len(rim)
+    corners=list(range(count))
+    base=len(m.p)
+    for i,a in enumerate(rim):
+        m.point(a,Y,tone*(1+.031*sin(1.71*i)),skin,(a[0]*.23,a[2]*.23))
+    while len(corners)>=3:
+        for j,b in enumerate(corners):
+            a,c=corners[j-1],corners[(j+1)%len(corners)]
+            A,B,C=rim[a],rim[b],rim[c]
+            if signed(A,B,C)<=0:
+                continue
+            if any(signed(A,B,rim[d])>=0 and signed(B,C,rim[d])>=0 and signed(C,A,rim[d])>=0
+                   for d in corners if d not in (a,b,c)):
+                continue
+            m.f.append((base+a,base+b,base+c))
+            corners.pop(j)
+            break
+        else:
+            raise ValueError('Intersecting outline')
+    for a,b in zip(rim,rim[1:]+rim[:1]):
+        n=norm(cross(b-a,-Y))
+        m.quad([a,b,b-Y*depth,a-Y*depth],n,tone*.813 if edge is None else edge,skin)
+
+
+def cove(near):
+    # Concrete terrace at Indian Cove 1. The dogleg at the left leads
+    # through a cleft to the raised hearth. Coordinates relative to the
+    # drawn apron centre. A single pour spans the car and the picnic area.
+    m=Model()
+    tone=rgb('b28a6b')
+    def local(x,z):
+        return round(x-1360,3),round(z+8717,3)
+    pts=[local(x,z) for x,z in [
+        (1356,-8716.38),(1356.3,-8718.3),(1356.68,-8719.85),(1356.73,-8720.84),
+        (1355.21,-8722.44),(1355.84,-8724.7),(1356.96,-8725.55),(1357.91,-8725.12),
+        (1358.16,-8723.61),(1359.21,-8722.06),(1360.27,-8720.54),(1363.98,-8719.69),
+        (1365.75,-8718.81),(1366.46,-8713.32),(1365.65,-8709.48),(1360.15,-8709.92),
+        (1359.55,-8713.34),(1359.11,-8714.28),(1357.38,-8715.26)]]
+    polygon(m,pts,.029,.286,tone)
+    if near:
+        # A much fainter contraction joint across the grain of the slab.
+        for x,z,u,v in [(1359.32,-8714.15,1366.19,-8713.58),
+                        (1362.29,-8719.84,1361.52,-8714.06),
+                        (1356.8,-8720.76,1360.1,-8720.46),
+                        (1355.86,-8722.84,1357.98,-8723.38)]:
+            a,b=local(x,z)
+            c,d=local(u,v)
+            p,q=a*X+b*Z,c*X+d*Z
+            t=norm(cross(Y,q-p))
+            m.plate((p+q)*.5+.032*Y,(q-p)*.5,t*.009,tone*.698,CAST)
+    return m.output()
+
+
+def plinth(near):
+    m=Model()
+    n=44 if near else 12
+    tint=rgb('bb926d')
+    m.tube([-.103*Y,.221*Y,.247*Y],[.654,.623,.598],tint,CAST,n,True)
+    m.tube([Y*.244,Y*.254],.516,rgb('75665c'),CAST,n,True)
+    # The grate hangs from a folded steel backplate on the north rim.
+    box(m,Y*.475-Z*.398,(.206,.472,.058),BLACK,STEEL)
+    for t in (-1,1):
+        x=X*t
+        box(m,x*.123+Y*.473-Z*.417,(.038,.445,.079),IRON,STEEL)
+        box(m,x*.231+Y*.668-Z*.168,(.037,.04,.621),BLACK,STEEL)
+    for d in (-.456,.136):
+        box(m,Y*.673+Z*d,(.512,.046,.034),IRON,STEEL)
+    if near:
+        for i in range(11):
+            x=.044*(i-5)*X
+            m.tube([x+Y*.68-Z*.46,x+Y*.68+Z*.142],.008,IRON*1.26,STEEL,6)
+        for i in range(4):
+            box(m,Z*(-.452)+Y*(.511+.048*i),(.162,.018,.019),FRAME,STEEL)
+        for side in (-1,1):
+            m.tube([Y*.667+X*.23*side-Z*.452,Y*.664+X*.263*side-Z*.452,
+                    Y*.663+X*.306*side-Z*.476],.014,IRON,STEEL,7)
+            screw(m,face(side*1.11)*.573+Y*.251,Y,.012)
+    else:
+        box(m,Y*.683-Z*.168,(.5,.02,.562),IRON,STEEL)
+    return m.output()
+
+
+def bollard(near):
+    m=Model()
+    m.beam(-Y*.347,Y*.921,.153,.153,rgb('92552c'),BOARD,guide=X,chamfer=.103)
+    if near:
+        box(m,Y*.918,(.143,.009,.143),rgb('c89257'),BOARD)
+        for r,x in [(.029,-.015),(.019,-.016),(.012,-.013)]:
+            ring=[x*X+Y*.924+face(i*pi/7)*r for i in range(15)]
+            m.tube(ring,.0019,BROWN,BOARD,4)
+        for z,dx,h in [(.077,-.014,.881),(-.077,.026,.639)]:
+            p=Z*z+X*dx+Y*h
+            m.quad([p-X*.002,p+X*.002,p+X*.014+Y*.054,p+X*.008+Y*.054],Z,BROWN,BOARD)
+    return m.output()
+
+
 def build(lib):
     for key,fn in [('Table',picnic),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),
                    ('Shade',palapa),('Wide',lambda n:palapa(n,9.5,7.7)),('Long',lambda n:palapa(n,13,7.7)),
+                   ('Terrace',cove),('Bollard',bollard),('Raised',plinth),
                    ('Firebox',sunken),('Rack',lift_rack),('Rail',lambda n:lift_rack(n,True)),
                    ('Ivory',lambda n:stake(n,True,'black')),('Chalk',lambda n:stake(n,False,'cotton')),
                    ('Slip',lambda n:stake(n,True)),('Stake',lambda n:stake(n,False))]:

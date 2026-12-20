@@ -1687,7 +1687,36 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
     let faceColor=veinTone*speckle*mix(.742,1.,sat(i.uv.x+.144))*(1.-.641*split);
     let edges=relief(p,n,.416*veins.r+.078*g.g+.197*run.g-.062*split+.022*dike,.214);
     n=normalize(mix(n,edges,.418));
-    albedo=mix(albedo,faceColor*i.extra.rgb,.71);
+    // Loose pale blocks sit below streaks of varnish in the upper
+    // cracks. Break the rock streaks at changes of plane. The channels
+    // fall down the wall, including across abutting geometry.
+    let seep=triplanar(mineral,bark*vec3f(.509,.155,.564)+.106*veins.g+.048*g.r,normal);
+    let drip=triplanar(mineral,bark*vec3f(2.78,.787,2.64)+.128*run.g+.043*g.r,normal);
+    let ledge=sat(1.35-1.36*abs(normal.y));
+    let cup=sat(.31+.42*ledge+.29*run.g+.429*(seep.r-.511));
+    let mark=.407*seep.g+.186*drip.g+.187*g.g+.211*run.r+.161*(small.r-.517);
+    let fresh=1.-smoothstep(.14,.567,t);
+    let lips=smoothstep(.538,.64,mark+.022*i.ink.g);
+    let reach=smoothstep(-300.23,-291.4,q.y+2.54*(veins.r-.487));
+    let stainDark=sat(1.37*lips*cup+.069*fresh+.158*seep.g+.066*i.ink.b);
+    let peel=(1.-smoothstep(.394,.476,mark))*(1.-.75*normal.y*normal.y);
+    let crust=mix(vec3f(.772,.588,.473),vec3f(.576,.338,.223),reach);
+    let high=mix(vec3f(.864,.839,.805),vec3f(.884,.831,.803),lightFace);
+    let exposed=mix(faceColor,high*speckle*(1.-split*.527),peel*.6);
+    let pink=mix(exposed,crust*speckle*(.352+.534*lightFace),stainDark*.941);
+    let oxide=mix(vec3f(1.15,1.036,.969),vec3f(1.219,.937,.814),reach);
+    let raised=relief(p,n,.074*drip.r+.224*seep.g-.093*lips-.049*split+.046*quartz.a,.174);
+    n=normalize(mix(n,raised,.65*ledge));
+    // Very light sand-scoured feet sit under more ochre-stained faces.
+    // In dark joints the shadow belongs to the neighbouring slab.
+    let warmBay=sat(1.-smoothstep(62.,126.,length(q.xz-vec2f(1398.,-8744.))));
+    let foot=warmBay*(1.-smoothstep(-300.18,-294.6,q.y+3.51*(g.g-.419)+3.56*(run.r-.51)));
+    albedo=mix(albedo,pink*i.extra.rgb*oxide,.791);
+    let flow=smoothstep(.485,.591,.637*seep.g+.179*drip.r+.187*veins.g);
+    let weathered=mix(vec3f(1.13,.992,.918),vec3f(.564,.479,.418),
+                      flow*(.53+.47*ledge)*(.31+.69*reach));
+    albedo*=mix(vec3f(1.),weathered,warmBay);
+    albedo=mix(albedo,vec3f(.884,.803,.691)*i.extra.rgb*speckle*(1.-.574*split),foot*.426);
     ao*=.932+.068*smoothstep(.03,.64,i.uv.x);
    }
    // Around Belle and White Tank the upper faces bleach warm white. A

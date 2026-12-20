@@ -140,3 +140,157 @@ def belle(res):
     ink=np.column_stack((tone,.68*crack+.43*loss,np.full_like(y,.41),np.ones_like(y)))
     uv=np.column_stack((raw*.5+.5,np.zeros_like(y)))
     return p.astype('f'),faces,n.astype('f'),ink.astype('f'),uv.astype('f')
+
+
+# Indian Cove. Local cross sections authored from the approach, end and
+# profile studies in UTM 11N. Each row is a height and the four limits
+# (west, east, north, south) of that slice. A second ledge can lean back
+# over an eroded base. The upper envelope is also used for wheel contact.
+# Exponent, shear, stain, profile and incisions into the sunward face.
+FINS=[
+ # 40. The brow over the first table. More than half of this upper
+ # sheet lies above a diagonal seam. The thin west edge is almost vertical.
+ (3.38,.014,.234,[
+  (0,-3.6,2.7,-7.9,5.9),(.155,-4.21,3.3,-9.41,6.22),(.32,-4.56,3.25,-10.2,6.27),
+  (.44,-4.53,3.74,-10.27,6.88),(.538,-3.91,4.05,-9.94,7.33),
+  (.761,-3.57,3.8,-8.51,6.56),(.816,-3.34,3.3,-7.97,5.96),
+  (.84,-3.22,3.04,-7.86,5.67),(.86,-3.17,2.351,-7.44,5.38),
+  (.916,-2.89,1.91,-6.8,5.15),(.953,-2.22,1.76,-5.39,4.81),
+  (.993,-1.92,.7,-3.73,2.79),(1,-.31,-.31,-.12,-.12)],
+  [(.73,.08,.2,.053,.072,.94),(-.634,.57,.387,-.113,.056,.87)]),
+ # 41. Steep rib facing the second site, with a fluted rising edge.
+ (2.37,.04,.193,[
+  (0,-3.3,3.1,-6.5,5.),(.19,-3.64,2.99,-7.27,5.76),(.43,-3.27,2.91,-7.63,5.89),
+  (.48,-3.18,2.71,-7.5,5.34),(.51,-3.19,2.51,-7.45,5.66),
+  (.74,-3.42,2.45,-7.34,5.15),(.93,-2.78,1.63,-6.97,4.24),
+  (.992,-2.14,.57,-5.92,3.46),(1,-.88,-.88,-4.1,-4.1)],
+  [(-.316,.326,.39,.252,.088,1.241),(-.737,.794,.473,.054,.061,.878),
+   (.583,.147,.406,-.317,.077,.653)]),
+ # 42. Narrow oblique joint in the dark wall. The tip points west.
+ (3.61,-.136,.41,[
+  (0,-1.42,2.48,-2.21,3.9),(.34,-1.53,2.37,-2.9,3.46),
+  (.56,-2.02,2.24,-2.88,3.25),(.595,-2.19,2.11,-2.87,3.13),
+  (.61,-2.33,2.06,-2.86,3.32),(.785,-2.44,1.62,-2.87,2.97),
+  (.917,-2.24,.85,-2.51,2.5),(.986,-2.13,-.29,-1.65,.51),(1,-1.37,-1.37,-.31,-.31)],
+  [(-.386,.285,.51,-.21,.15,1.19),(.16,.83,.54,-.86,.062,.84)]),
+ # 43. Warren of tall split flakes, rounded outer block.
+ (2.65,.197,.28,[
+  (0,-2.75,3.06,-4.3,3.9),(.163,-3.11,2.75,-4.67,4.5),
+  (.42,-2.84,2.91,-4.56,4.39),(.47,-2.54,2.75,-4.26,4.21),
+  (.5,-2.63,2.55,-4.15,4.58),(.64,-2.63,2.93,-4.11,4.36),
+  (.783,-2.82,2.93,-4.38,4.03),(.942,-2.26,2.51,-3.81,2.94),
+  (.99,-1.41,1.41,-3.32,1.59),(1,-.22,-.22,-.52,-.52)],
+  [(.63,.63,.44,.11,.171,.634),(-.187,.18,.331,-.67,.081,.79)]),
+ # 44. West tooth of the paired crowns at the third site. A pointed
+ # shoulder with a high wedge broken out of the back.
+ (3.13,-.06,.472,[
+  (0,-8.6,3.17,-7.72,5.13),(.115,-8.61,3.83,-8.09,6.22),
+  (.28,-7.44,4.02,-8.03,5.62),(.33,-6.79,3.86,-8.01,4.87),
+  (.39,-6.61,4.72,-7.74,5.03),(.646,-5.13,4.78,-6.94,3.66),
+  (.868,-4.11,2.73,-6.04,3.3),(.942,-3.21,1.53,-5.57,2.48),
+  (.993,-2.11,-.98,-2.86,1.26),(1,-1.62,-1.62,-1.34,-1.34)],
+  [(.082,.71,.31,-.13,.083,.46),(.68,.27,.39,-.21,.13,.796),(-.61,.79,.45,.46,.113,1.09)]),
+ # 45. Worn eastern cap, right side of the saddle. A broader crown,
+ # slightly higher at its south end, with a pale seam at centre height.
+ (2.93,.24,.531,[
+  (0,-4.73,6.17,-4.53,4.33),(.179,-5.87,7.11,-5.39,5.41),
+  (.427,-6.16,6.21,-6.5,5.03),(.467,-6.19,5.85,-6.43,4.27),
+  (.496,-6.41,5.73,-6.38,4.87),(.711,-6.18,5.16,-6.53,4.99),
+  (.864,-5.77,4.68,-6.33,4.32),(.971,-3.62,2.17,-4.61,3.21),
+  (.987,-2.41,1.34,-3.26,2.72),(1,-.83,-.83,1.17,1.17)],
+  [(.29,.66,.367,.47,.053,.684),(-.641,.553,.314,-.639,.096,.82)]),
+ # 46. Flake at the foot of a wall. Peels away on an oblique fracture.
+ (2.9,-.11,.619,[
+  (0,-3.2,2.31,-1.73,2.06),(.25,-3.31,2.81,-1.97,2.58),
+  (.41,-3.17,3.46,-1.92,2.77),(.58,-3.07,3.49,-1.84,2.36),
+  (.62,-2.84,3.43,-1.82,1.99),(.657,-2.79,3.39,-1.83,2.23),
+  (.844,-2.52,2.2,-2.32,1.58),(.981,-1.92,.67,-1.76,.11),
+  (1,-.86,-.86,-1.19,-1.19)],
+  [(-.63,.62,.51,.33,.097,1.25),(-.13,.67,.63,.16,.06,.86)]),
+]
+
+
+def fluted(index, detail):
+    exponent, shear, tint, shape, grooves = FINS[index]
+    # Keep the important cross sections at every distance. At close
+    # range, interpolate the measured sections and carve smaller details.
+    controls=np.array(shape)
+    u=np.arange(len(shape))
+    around=(56,30,14)[detail]
+    steps=(4,2,1)[detail]
+    t=np.arange((len(shape)-1)*steps)/steps
+    i=t.astype(int)
+    s=(t-i)[:,None]
+    v=controls[i+1]-controls[i]
+    prev=controls[i]-controls[np.maximum(i-1,0)]
+    after=controls[np.minimum(i+2,len(u)-1)]-controls[i+1]
+    def slope(x,a):
+        return np.where(x*a<=0,0.,2*x*a/np.where(x*a<=0,1.,x+a))
+    curves=controls[i]+v*s*s*(3-2*s)+s*(1-s)*((1-s)*slope(v,prev)-s*slope(v,after))
+    y,left,right,north,south=np.repeat(curves,around,axis=0).T
+    phi=np.arange(len(y))*(2*np.pi/around)
+    phase=.68+index*2.47
+    x,z=np.cos(phi),np.sin(phi)
+    radius=(np.abs(x)**exponent+np.abs(z)**exponent)**(-1./exponent)
+    x*=radius
+    z*=radius
+    # Erosion runnels follow each face rather than world space. Narrow
+    # fractures and broader pale shoulders read even on a moving camera.
+    pocket=np.zeros_like(y)
+    for mid,high,extent,tilt,width,power in grooves:
+        groove=x-mid-tilt*(y-high)-.019*np.sin(10*y+phase)+.016*np.sin(24*y+3*phase)
+        pocket+=power*np.exp(-((y-high)/extent)**2-(groove/width)**2)
+    pocket*=np.clip(z*2.24,0,1)
+    seam=[.579,.426,.594,.463,.323,.544,.624][index]
+    tilt=(.183,-.243,-.095,.123,.217,-.132,.164)[index]
+    offset=y-seam+tilt*x-.061*z+.036*np.sin(2.231*x+phase+1.87*z)
+    joint=np.exp(-(offset/.014)**2)*np.clip(.42+.71*z+.26*x,0,1)
+    flake=np.sin(5*x+phase+11.3*y)*np.sin(7.2*z-3.7*x+phase)
+    chip=np.cos(22.213*x+7.78*z+28.51*y)*np.sin(7.741*z-22.12*y+phase)
+    loss=.143*pocket+.071*joint
+    sway=.019*flake+.009*chip-.041*np.cos(phase+y*6.8+3.72*z)
+    xx=x*(1+sway-loss)+shear*z
+    zz=z*(1+.78*sway-loss)+.069*np.cos(phase+3.12*x+3.1*y)
+    p=np.column_stack(((left+right+xx*(right-left))*.5,y,
+                       (north+south+zz*(south-north))*.5))
+    p[:,1]+=y*(1-y)*(.049*x-.032*z+.092*np.sin(1.9*x+phase+1.4*z)+.014*flake)
+    if index==0:
+        # A1. Its left cheek is nearly flat, and there is a pronounced
+        # oblique rift in the exposed tip above the sand fan.
+        p[:,1]+=y*(1-y)*.671*x
+        p[:,0]-=y*(1-y)*1.05*x
+        p[:,0]+=np.minimum(0.,p[:,0]+3.51)*-.625
+        p[:,0]+=np.minimum(0.,2.1-.64*z-p[:,0]+1.82*(1.-y))*.63
+        p[:,2]-=.774*np.exp(-((y-.552+x*.209)**2/.0017))*np.clip(z,0.,1.)
+    if index==4:
+        # C2. Chisel a long triangular face down to two curved basal
+        # scarps. The wedge narrows towards the south-west corner.
+        p[:,2]+=1.43*x*(.34+.66*y)-1.87*y*y
+        p[:,0]+=z*(1.26*y-1.08)+np.sin(y*3.8)*.95
+        p[:,0]+=np.minimum(0.,2.18+9.2*(.73-y)-p[:,0])*.628
+        p[:,1]-=.426*y*(1-y)*z
+    if index==5:
+        # The second crown falls away to the east in long thin sheets.
+        p[:,0]+=1.32*np.sin(4.42*y)
+        p[:,1]-=y*(1-y)*.45*x
+    if index in (1,2,4,5):
+        p[:,1]+=(.29 if index<4 else -.26)*z*y*(1-y)
+    # The closing vertex follows the lateral offset on a sloping cap.
+    tip=(p[-around:,0].mean(),1.,p[-around:,2].mean())
+    p=np.vstack((p,tip,(np.mean(controls[0,1:3]),0.,np.mean(controls[0,3:5]))))
+    p=(p-p.min(0))/np.ptp(p,axis=0)-(.5,.366,.5)
+    a=np.arange(len(y)-around)
+    b=np.where(a%around==around-1,a+1-around,a+1)
+    first=np.arange(around)
+    next_=(first+1)%around
+    last=len(y)-around
+    faces=np.vstack((np.stack((a,a+around,b+around),axis=1),
+                     np.stack((a,b+around,b),axis=1),
+                     np.stack((last+first,np.full(around,len(y)),last+next_),axis=1),
+                     np.stack((first,next_,np.full(around,len(y)+1)),axis=1))).astype('i')
+    n=normals(p,faces)
+    tone=tint+.109*flake+.058*chip-.066*pocket+.087*np.cos(phase+2.38*x+y*5.68-3.32*z)
+    ink=np.column_stack((np.r_[tone,tint,tint*.8],np.r_[np.clip(.56*pocket+.876*joint,0,1),0.,0.],
+                          np.full(len(p),.74+.032*index),np.ones(len(p))))
+    uv=np.column_stack((p[:,1]+.366,np.r_[np.clip(.78*loss,0,1),0.,0.]))
+    return p.astype('f'),faces,n.astype('f'),ink.astype('f'),uv.astype('f')

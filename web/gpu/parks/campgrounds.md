@@ -30,6 +30,12 @@ A booking number alone does not locate the table. We matched each plan to road b
 - `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
 - `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
 
+### Three neighbouring pitches at Indian Cove
+
+The [first gallery](https://www.recreation.gov/camping/campsites/3511) shows four timber posts across the poured pad. The picnic table stands on the west side and the raised ring has its own grate in the cleft behind. The [second](https://www.recreation.gov/camping/campsites/3624) and [third galleries](https://www.recreation.gov/camping/campsites/3512) show separate grills, different orientations and different gaps between parking boulders. Check all three from the road. In the first case you should be able to drive to the table through the middle gap.
+
+The main controls in local metres are the lip at (1349.57, −8734.35), elevation 992.07, the main rib at (1373.55, −8744.91), 990.61, and the paired summits (1430.76, −8734.63) and (1438.66, −8733.62), both just below 999. The seven fin profiles are hand modelled from survey sections and the different gallery views. Dimensions, underside detail, clefts and lower blocks are interpretations. The stone wall, furniture and painted turnouts are separately editable. The mobility guide is the reference for facility details.
+
 ## Regression checks
 
 Run `node web/gpu/tests/terrain.mjs /path/to/game/gpu` with a freshly built game. The campground tests are part of this suite. They also run with `QUICK=1 CAMPS=1`. The tests build real terrain pages, check lane widths and crossfalls, inspect marker and fixture IDs, sample uphill approaches, inspect amphitheater benches and paths, and compare stone feet with the underlying ground or a second supporting stone. A clear path is evidence about the game, not a statement about real access.

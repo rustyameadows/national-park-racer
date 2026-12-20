@@ -29,7 +29,7 @@ for(const [camp,rows] of Object.entries(plots)){
   reserve(u,v,3.9);
   reserve(m,n,1.38);
   reserve(r,s,1.74);
-  reserve(g,h,1.26);
+  if(g!=null)reserve(g,h,1.26);
   const way=approach(camp,row);
   for(let i=1;i<way.length;i++)path(...way[i-1],...way[i],0,1,2.23);
  }
@@ -68,12 +68,19 @@ export function pitchGrades(field,cx,cz,grids){
   if(!close(group,cx,cz,590))continue;
   for(const [id,x,z,,a,b] of group.rows){
    if(Math.max(Math.abs(x-cx),Math.abs(z-cz))>540)continue;
+   if(group.camp==='indian'&&id==='1'){
+    const level=field.y(1360,-8717);
+    for(let i=0;i<2;i++)for(const [u,v,r] of [
+     [1357.06,-8723,3.42],[1359.8,-8718.62,4.534],[1363.05,-8716.4,5.42],[1363,-8712,4.17]
+    ])benchland(grids[i],cx,cz,u,v,r,level);
+    continue;
+   }
    const ground=field.y(x,z),road=field.y(a,b);
    const span=Math.hypot(x-a,z-b);
    const walk=ease((span-14)/12);
    const reach=Math.min(.95,span*.069);
    const level=ground+(road+Math.max(-reach,Math.min(reach,(ground-road)*.57))-ground)*(1-walk);
-   const radius=id[0]==='G'?6.94:3.42;
+   const radius=id[0]==='G'?6.94:group.camp==='indian'&&(id==='2'||id==='3')?5.5:3.42;
    for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,radius,level,a,b,road-level);
   }
  }
@@ -130,8 +137,8 @@ export function pitches(cx,cz,put,colliders,stain,base){
    print(x-Math.sin(theta)*.106,y+.9,z+Math.cos(theta)*.106,theta,id);
   }
  }
- function ring(x,z,deg,low=false){
-  const y=base(x,z);
+ function ring(x,z,deg,low=false,rise=0){
+  const y=base(x,z)+rise;
   put(low?'pitchFirebox':'pitchRing',x,y,z,1,1,1,deg*rad,1);
   peg(x,z,low?.532:.432,y+(low?.219:.281));
   stain(x,z,1.21,.914,0);
@@ -156,8 +163,23 @@ export function pitches(cx,cz,put,colliders,stain,base){
    const groupSite=id[0]==='G';
    if(camp!=='cotton'||!groupSite)table(x,z,turn);
    if((camp==='ryan'||camp==='indian')&&!groupSite)tableMark(x,z,turn,id);
-   ring(r,s,turn,low);
-   if(!low)grill(g,h,face);
+   if(camp==='indian'&&id==='1'){
+    const y=base(1360,-8717);
+    put('pitchTerrace',1360,y,-8717,1,1,1,0,1);
+    for(let i=0;i<4;i++){
+     const u=1359.96+i*1.55,v=-8714.32+i*.13;
+     put('pitchBollard',u,y+.028,v,1,1,1,5*rad,1);
+     peg(u,v,.08,y+.951,false);
+     stain(u,v,.655,.667,0);
+    }
+    put('pitchRaised',r,y+.028,s,1,1,1,0,1);
+    peg(r,s,.651,y+.222);
+    ring(r,s,0,false,.281);
+   }else{
+    const angle=camp==='indian'&&(id==='2'||id==='3')?(id==='2'?21:-18):turn;
+    ring(r,s,angle,low);
+   }
+   if(!low&&g!=null)grill(g,h,face);
    stain(x,z,5.43,.36,2);
    const way=approach(camp,row);
    for(let i=1;i<way.length;i++){

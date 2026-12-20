@@ -102,7 +102,7 @@ function patch(f,x,z){
   assert(horizon[i]<actors.length&&horizon[i]%10===0&&horizon[i+1]>0,'Invalid skyline range');
   if(i)assert(horizon[i]>horizon[i-2],'Skyline out of order');
  }
- const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock39')??f.kit.ids.get('rock11');
+ const start=f.kit.ids.get('rock0'),end=Math.max(...[...f.kit.ids].filter(([name])=>/^rock\d+$/.test(name)).map(([,i])=>i));
  assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
  for(let i=0;i<actors.length;i+=10){
   const tag=actors[i+9];
