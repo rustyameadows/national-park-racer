@@ -6,6 +6,7 @@ const LEATHER:=1
 const METAL:=2
 const CLOTH:=3
 const FUR:=5
+const SCALES:=16
 const BRASS:="ecad51"
 const INK:="27212b"
 var c:Node3D
@@ -325,30 +326,7 @@ func _uniform()->void:
 	c._rim(Vector3(0.,waist.y,center.z),Vector3(rx,0.,rz*1.12),.024,band,CLOTH)
 
 func _shell()->void:
-	# Each scute has a beveled amber rim and an inset field. The contour
-	# rings grow outward from the center following the shell curvature.
-	var origin:=Vector3(0,.199,.115)
-	var r:=Vector3(.403,.465,.266)
-	c._ball(origin,r,"783d23",LEATHER)
-	for j in 5:
-		for k in 5:
-			var a:float=-.98+.49*j
-			var b:float=(k-2)*.591+.124*(j%2)
-			var axes:=Basis(Y,b)*Basis(X,-a)
-			var tone:String=["cc7436","bd672e","c46930"][(j+k)%3]
-			var ring_count:=4 if c._hero else 1
-			for level in ring_count:
-				var width:=.989-.238*level
-				var col:String=[tone,"db8a47","bc682d","d27835"][level]
-				c._grid(12 if c._hero else 6,3 if c._hero else 2,func(u,v):
-					var h:float=u*6.
-					var lo:=floorf(h)
-					var f:=h-lo
-					var p:=Vector2.from_angle(lo*PI/3.+PI*.5)
-					p=p.lerp(Vector2.from_angle((lo+1.)*PI/3.+PI*.5),f)*width*(1.-v*.994)
-					var pt:Vector3=(axes*Vector3(.313*p.x,.281*p.y,1.)).normalized()
-					return origin+r*pt+pt*(.005+level*.005+.019*sqrt(v)),col,LEATHER)
-	c._rim(origin,Vector3(.395,0,.46),.031,"e39d58",LEATHER,Basis(X,PI*.5))
+	preload("trail_scutes.gd").new(c).shell()
 
 func torso()->void:
 	_r=SHAPE[id]
@@ -386,17 +364,13 @@ func _legs(s:float)->void:
 			c._tube(ankle,toe,.017,"d69957",LEATHER,.012)
 			c._tube(toe,toe+Vector3(k*.017,-.012,-.022),.012,"986449",LEATHER,.002)
 		return
-	c._ball(thigh.lerp(knee,.57),Vector3(w*1.165,w*1.356,w*1.55),fur,FUR,Basis(X,-.198))
-	c._ball(knee,Vector3(w*.937,w*1.042,w*1.01),fur,FUR)
+	var hide:=SCALES if id==Cast.MICA else FUR
+	c._ball(thigh.lerp(knee,.57),Vector3(w*1.165,w*1.356,w*1.55),fur,hide,Basis(X,-.198))
+	c._ball(knee,Vector3(w*.937,w*1.042,w*1.01),fur,hide)
 	var foot:=Vector3(x,-.089,-.345)
-	c._tube(knee,foot,w*.923,fur,FUR,w*.754)
-	if id==Cast.MICA and c._hero:
-		for i in 4:
-			for j in 4:
-				var a:=.356+i*.39
-				var b:=.16+j*.34
-				var d:=Vector3(s*cos(a)*sin(b),cos(b),-sin(a)*sin(b))
-				c._ball(knee+d*w,Vector3(.032,.024,.033),"adb06b",LEATHER)
+	c._tube(knee,foot,w*.923,fur,hide,w*.754)
+	if id==Cast.MICA and c._hero and not Engine.get_main_loop().get_meta("webgpu",false):
+		preload("trail_scutes.gd").new(c).knee(knee,s,w,fur)
 	if c._hero and id in [Cast.MAPLE,Cast.JUNE,Cast.SCOUT,Cast.KIP,Cast.GUS,Cast.RIFF,Cast.FERN]:
 		var rng:=RandomNumberGenerator.new()
 		rng.seed=345+id
@@ -428,6 +402,13 @@ func _foot(s:float)->void:
 			c._tube(tip,tip+Vector3(.005*j,-.022,-.012),.014,"52433d",LEATHER,.002)
 		c._tube(-Y*.038,Vector3(.026*s,-.068,.064),.021,INK,LEATHER,.008)
 		return
+	if id==Cast.MICA:
+		c._ball(Vector3(0,.0,-.024),Vector3(.117,.108,.126),fur,SCALES)
+		for j in range(-2,3):
+			var center:=Vector3(.037*j,.023,-.119+.011*absf(j))
+			c._ball(center,Vector3(.026,.042,.063),c._glove,SCALES)
+			c._tube(center+Vector3(.0,.015,-.037),center+Vector3(.008*j,.012,-.086),.016,"916b42",15,.003)
+		return
 	var pad:=id in [Cast.MAPLE,Cast.SCOUT,Cast.RIFF]
 	var center:=Vector3(0.,.0,-.011)
 	var coat:String=fur if pad else c._glove
@@ -449,7 +430,7 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 	var heavy:=id in [Cast.GUS,Cast.KIP]
 	var color:=fur
 	if id==Cast.PIP:color="8c4b2d"
-	var skin:=LEATHER if id==Cast.MICA else FUR
+	var skin:=SCALES if id==Cast.MICA else FUR
 	var steps:=10 if c._hero else 5
 	var begin:=0. if upper else .453
 	var end_u:=.523 if upper else 1.
@@ -484,15 +465,8 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 		c._tube(a,turn,.136,jacket,CLOTH,.122)
 		c._ball(a,Vector3(.136,.144,.151),jacket,CLOTH)
 		c._tube(turn,end,.138,"f3dfb7",CLOTH,.129)
-	if not upper and id==Cast.MICA and c._hero:
-		for i in 5:
-			for j in 6:
-				var u:=s*(j*.46-.083)
-				var v:=.492+.092*i+.033*(j%2)
-				var mid:Vector3=silhouette.call(u,v)
-				var n:Vector3=(mid-a.lerp(elbow,v).lerp(elbow.lerp(b,v),v)).normalized()
-				var basis:=Basis(Quaternion(Y,n))
-				c._ball(mid,Vector3(.026,.005,.026),"adb66f" if i%2 else "a2ae64",LEATHER,basis)
+	if not upper and id==Cast.MICA and c._hero and not Engine.get_main_loop().get_meta("webgpu",false):
+		preload("trail_scutes.gd").new(c).forearm(s,silhouette,fur)
 	if c._hero and id!=Cast.MICA:
 		var rng:=RandomNumberGenerator.new()
 		rng.seed=8297*id+(781 if s<0 else 157)
@@ -601,7 +575,7 @@ func arm(s:float)->void:
 	var bird:=id in [Cast.VEGA,Cast.RIO]
 	var hoof:=id in [Cast.GUS,Cast.KIP,Cast.DASH]
 	var shell:=id==Cast.MICA
-	var skin:=LEATHER if shell or hoof else FUR
+	var skin:=SCALES if shell else LEATHER if hoof else FUR
 	var glove:String=c._glove
 	var offset:=.209 if id in [Cast.KIP,Cast.GUS,Cast.MAPLE] else .151
 	var elbow:=a.lerp(b,.468)+Vector3(offset*s,-.148,.022)

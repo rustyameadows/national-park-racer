@@ -158,6 +158,10 @@ func _snout(x:float,y:float)->float:
 	var dx:=x/snout.x
 	var dy:=(y-snout.w)/snout.y
 	var lift:=snout.z*exp(-1.86*(pow(absf(dx),2.42)+pow(absf(dy),2.14)))
+	if id==MICA:
+		# Twin nares are recessed into the surface, not glued to the snout.
+		var dist:=Vector2((absf(x)-.042)/.0094,(y+.0027-.416*(absf(x)-.042))/.011).length()
+		lift+=.0048*exp(-pow((dist-1.231)*2.8,2.))-.015*exp(-dist*dist)
 	if id in [JUNE,SCOUT,RIFF,FERN,PIP]:
 		var pad:=.058 if id==SCOUT else .041 if id==JUNE else .038
 		var level:float=-.052 if id==PIP else -.111 if id in [JUNE,SCOUT] else -.089
@@ -269,6 +273,8 @@ func _coat(p:Vector3)->Color:
 			var rose:=Vector2((x-.197)/.079,(y+.061)/.038)
 			col=col.lerp(Color("e89c6f"),front*(1.-smoothstep(.0,1.6,rose.length()))*.85)
 			col=col.lerp(bib,smoothstep(.118,.235,-y)*.42)
+			var pore:=Vector2((x-.042)/.0094,(p.y+.0027-.416*(x-.042))/.011).length()
+			col=col.lerp(Color("4b3421"),(1.-smoothstep(.58,1.17,pore))*front)
 		RIO:
 			col=col.lerp(bib,(1.-smoothstep(-.119,-.087,y-.029*a))*front)
 			var socket:=Vector2((x-.128)/.139,(y-.031)/.126).length()
@@ -300,7 +306,10 @@ func head()->void:
 	var faces:int=data[3].size()
 	c._grid(n,m,func(u,v):
 		var a:float=u*TAU+.205*sin(TAU*u)
+		if id==MICA:
+			a+=.451*sin(TAU*u)+.051*sin(3.*TAU*u)
 		var t:float=sin((v-.5)*(PI-.001))
+		if id==MICA:t*=.583+.417*t*t
 		return _point(a,head_size.y*t),fur,finish)
 	for j in range(start,data[0].size()):
 		data[2][j]=_coat(data[0][j])
@@ -630,17 +639,8 @@ func _alpine()->void:
 			tuft(Vector3(s*.105,-.163,.097),Vector3(s*.139,-.253,.199),.053,deep)
 
 func _tortoise()->void:
-	for s:float in [-1.,1.]:
-		var x:float=.039*s
-		var p:=Vector3(x,-.013,_depth(x,-.013))
-		ball(p,Vector3(.009,.013,.006),"352712")
-		if c._hero:
-			for j in 20:
-				var h:=.104+.024*(j%4)
-				var px:=s*(.015+.028*(j/4)+.013*(j%2))
-				var q:=Vector3(px,h,_depth(px,h))
-				var axis:=Basis(Quaternion(Vector3.FORWARD,q.normalized()))
-				ball(q,Vector3(.013,.012,.004),"aba969",WOOD,axis)
+	if c._hero and not Engine.get_main_loop().get_meta("webgpu",false):
+		preload("trail_scutes.gd").new(c).face_plates(self)
 
 func _birds()->void:
 	var proxy:bool=Engine.get_main_loop().get_meta("webgpu",false)
@@ -1014,13 +1014,13 @@ func _fan_ear(s:float)->void:
 	# A swept pinna on its own root leaves the horns fixed as the ears fold.
 	var bison:=id==GUS
 	var small:=id==KIP
-	var root:=Vector3(.437*s,.005,-.227) if bison else Vector3(.245*s,.121,-.028 if small else .042)
+	var root:=Vector3(.472*s,-.024,-.229) if bison else Vector3(.245*s,.121,-.028 if small else .042)
 	var ear:Node3D=c._part(c._head,"Pinna",root)
 	soft_ears.append(ear)
-	var d:=.233 if bison else .339 if small else .557
-	var half:=.081 if bison else .089 if small else .131
+	var d:=.238 if bison else .339 if small else .557
+	var half:=.089 if bison else .089 if small else .131
 	var tint:=Color("9d4934" if bison else "d87954" if small else "fac490")
-	var angle:=.167 if bison else .527 if small else .416
+	var angle:=.047 if bison else .527 if small else .416
 	var tilt:=Basis(Vector3.BACK,s*angle)
 	var sides:=38 if c._hero else 15
 	var rows:=21 if c._hero else 8
@@ -1064,10 +1064,10 @@ func _ear(s:float)->void:
 			ear.position=Vector3(.066*s,.219,.037)
 			_long_ear(s,true)
 		GUS:
-			ear.position=Vector3(.323*s,.089,-.307)
-			_horn([Vector3(-.035*s,-.02,.018),Vector3(.209*s,.034,-.058),
-				Vector3(.265*s,.197,-.092),Vector3(.189*s,.327,-.083)],
-				.104,.009,"edbd89","804b30",11)
+			ear.position=Vector3(.365*s,.098,-.249)
+			_horn([Vector3(-.035*s,-.02,.018),Vector3(.289*s,-.008,-.026),
+				Vector3(.405*s,.194,.003),Vector3(.298*s,.363,.056)],
+				.119,.009,"edbd89","663c28",11)
 		DASH,KIP:
 			ear.position=Vector3(.133*s,.244,-.009)
 			var prong:=id==DASH
@@ -1252,20 +1252,23 @@ func _hat()->void:
 	var fox:=id==FERN
 	var canvas:=id==RIFF
 	var crown:=.33 if bear else .339 if fox else .348 if canvas else .343
-	var reach:=.553 if bear else .712 if fox else .475 if canvas else .704
-	var height:=.302 if bear else .169 if fox else .146 if canvas else .237
-	var top:=.517 if bear else .531 if fox else .437 if canvas else .544
+	var reach:=.553 if bear else .712 if fox else .475 if canvas else .736
+	var height:=.302 if bear else .169 if fox else .146 if canvas else .217
+	var top:=.517 if bear else .531 if fox else .437 if canvas else .526
 	var cloth:="875436" if bear else "c59e65" if fox else "a57447" if canvas else "cca575"
 	var lining:="6d4022" if bear else "a97749" if canvas else "bc8648"
 	var tape:="674122" if bear else "954e28" if fox else "8b5027" if canvas else "cd5028"
 	var roll:=.011 if bear else .008
-	var tilt:=-.236 if bear else .193 if fox else .123 if canvas else -.137
+	var tilt:=-.236 if bear else .193 if fox else .123 if canvas else -.108
 	var curve:=func(a:float,r:float)->Vector3:
 		var t:=smoothstep(crown*.79,reach,r)
 		var v:float=cos(a)
 		var x:float=sin(a)
 		var bend:=.018*sin(3.*a+.3)-(.018 if bear else .063 if canvas else .107)*maxf(.0,v+.18)
-		if id==MICA:bend+=.053*sin(a*2.+.59)-.025*cos(a*4.)-.026-.012*sin(5.*a)
+		if id==MICA:
+			bend+=.066*sin(2.*a+.018)-.044*cos(3.*a-.731)-.083-.021*sin(5.*a)
+			bend+=.052*maxf(.0,-v)
+			r+=t*(.015*cos(3.*a+.167)+.011*sin(5.*a))
 		if fox:bend+=.023*sin(a*2.-.34)
 		if canvas:bend+=.095*pow(maxf(.0,-v),3.)+.063*sin(2.*a+.35)
 		var p:=Vector3(x*r,height+bend*t+tilt*r*x-.023*minf(.0,v)*t,.018+r*v*(1.03 if bear else .94))
@@ -1284,6 +1287,10 @@ func _hat()->void:
 	var cap:=func(a:float,r:float,level:float)->Vector3:
 		var at:=Vector3(sin(a)*crown*r,lerpf(height,top,level),.018+crown*r*.967*cos(a))
 		at.y+=tilt*at.x+.014*sin(3.*a)*smoothstep(.25,.84,level)*r
+		if id==MICA:
+			var crush:=smoothstep(.213,.902,level)*r
+			at+=Vector3(sin(a),.26,cos(a))*crush*(.016*sin(a*6.+.83)+.014*sin(a*3.+4.*level))
+			at.y+=.018*cos(2.*a+.611)*crush
 		return at
 	c._grid(width,shape.size()-1,func(u,v):
 		var q:=shape[roundi(v*(shape.size()-1))]
