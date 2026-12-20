@@ -6,6 +6,7 @@ import Foundation
 @MainActor
 final class DriveAudio {
     private enum Clip: String, CaseIterable {
+        case sand_l, sand_r, loam_l, loam_r, boards_l, boards_r, dispatch, patch, stow
         case block, `return`, engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
     }
 
@@ -18,6 +19,13 @@ final class DriveAudio {
     private let motorRate = AVAudioUnitVarispeed()
     private let intakeRate = AVAudioUnitVarispeed()
     private var voices: [Clip: Voice] = [:]
+    private static let steps: [Clip] = [.sand_l,.sand_r,.loam_l,.loam_r,.boards_l,.boards_r]
+    private var stepRates: [Clip: AVAudioUnitVarispeed] = [:]
+    private var phase = 0.47, foot = 0
+    private var noise: UInt64 = 82766
+    private var air = SIMD3<Double>.zero
+    private var beds = [Int: AVAudioPlayer]()
+    private var preparedAir = false
     private var previous: PBPose?
     private var fading: Task<Void, Never>?
     private var running = false
@@ -37,6 +45,7 @@ final class DriveAudio {
         for clip in Clip.allCases {
             let file = Bundle.main.url(forResource: clip.rawValue, withExtension: "wav")
                 ?? Bundle.main.url(forResource: clip.rawValue, withExtension: "wav", subdirectory: "sounds")
+                ?? Bundle.main.url(forResource: clip.rawValue, withExtension: "wav", subdirectory: "explore")
             guard let file, let source = try? AVAudioFile(forReading: file),
                   source.length > 0, source.length <= 480_000,
                   let buffer = AVAudioPCMBuffer(pcmFormat: source.processingFormat,
@@ -44,8 +53,15 @@ final class DriveAudio {
                   (try? source.read(into: buffer)) != nil else { continue }
             let player = AVAudioPlayerNode()
             engine.attach(player)
-            if clip == .engine || clip == .valves {
-                let rate = clip == .engine ? motorRate : intakeRate
+            if clip == .engine || clip == .valves || Self.steps.contains(clip) {
+                let rate: AVAudioUnitVarispeed
+                switch clip {
+                case .engine: rate = motorRate
+                case .valves: rate = intakeRate
+                default:
+                    rate = AVAudioUnitVarispeed()
+                    stepRates[clip] = rate
+                }
                 engine.attach(rate)
                 engine.connect(player, to: rate, format: buffer.format)
                 engine.connect(rate, to: engine.mainMixerNode, format: buffer.format)
@@ -93,7 +109,81 @@ final class DriveAudio {
         cue(clip, name == "tick" ? 0.13 : 0.32)
     }
 
+    // Stereo loops from explore/breeze.gd. Stream the compact files only
+    // while exploring. Races and the second seat never decode these beds.
+    func atmosphere(conditions: Conditions, dt: Double, pose: PBPose? = nil) {
+        guard !muted, !voices.isEmpty, dt.isFinite, dt > 0 else { return }
+        if !preparedAir {
+            preparedAir = true
+            for (i, name) in ["open_air","leaf_air","soft_rain"].enumerated() {
+                let url = Bundle.main.url(forResource: name, withExtension: "m4a")
+                    ?? Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Audio")
+                guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { continue }
+                player.enableRate = true
+                player.numberOfLoops = -1
+                player.volume = 0
+                beds[i] = player
+            }
+        }
+        let desert = ["JOTR","SKUL","JUMB"].contains(conditions.code)
+        let hoh = conditions.code == "OLYM"
+        var target = desert ? SIMD3(0.217,0.045,0) : hoh ? SIMD3(0.109,0.206,0) : SIMD3(0.165,0.136,0)
+        switch conditions.phenomenon {
+        case 1: target.z = 0.286
+        case 6: target.z = 0.171
+        case 3: target *= SIMD3(1.6,1.8,1)
+        case 2: target *= SIMD3(0.85,0.48,1)
+        default: break
+        }
+        if let pose, pose.airborne != 0 {
+            target.x += 0.094*smooth(0.09,0.53,pose.airAge) + 0.09*smooth(3,12,-pose.verticalSpeed)
+        }
+        if conditions.time == 2 { target *= SIMD3(0.81,0.7,0.92) }
+        air += (target-air)*(1-exp(-min(dt,0.15)*2.6))
+        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1]
+        for (i, player) in beds {
+            if player.rate != rates[i] { player.rate = rates[i] }
+            player.volume = Float(air[i])
+            if !player.isPlaying { player.play() }
+        }
+    }
+
+    private func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double {
+        let t = min(1,max(0,(x-a)/(b-a)))
+        return t*t*(3-2*t)
+    }
+    private func variation(_ low: Double, _ high: Double) -> Double {
+        noise = noise &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return low + (high-low)*Double(noise >> 40)/16_777_216
+    }
+
+    /// The phase advances with actual travel. A paused visitor, a blocked
+    /// step, and a camera turning in place all remain silent.
+    func walk(pose: PBPose, surface: UInt8, code: String, snow: Bool, dt: Double) {
+        guard !muted, dt.isFinite, dt > 0 else { return }
+        previous = nil
+        gain = 0
+        load = 0
+        voices[.engine]?.player.volume = 0
+        voices[.valves]?.player.volume = 0
+        let speed = abs(pose.speed)
+        guard speed >= 0.065 else { phase = 0.47; return }
+        phase += min(dt,0.15)*min(speed/0.76,3.56)
+        guard phase >= 1 else { return }
+        phase -= variation(0.95,1.05)
+        let index = surface == 2 ? 4 : (["JOTR","SKUL","JUMB"].contains(code) ? 0 : 2)
+        let sample = Self.steps[index+foot]
+        foot = 1-foot
+        guard start() else { return }
+        engine.mainMixerNode.outputVolume = 1
+        let strength = 0.187*smooth(0.05,0.88,speed)*(snow ? 0.7 : 1)
+        let level = max(0.0001,strength*variation(0.82,1.06))
+        stepRates[sample]?.rate = Float(variation(0.91,1.06))
+        cue(sample,level)
+    }
+
     func update(pose: PBPose, throttle: Double, dt: Double) {
+        phase = 0.47
         guard !muted, dt.isFinite, dt > 0 else { return }
         let prior = previous
         // A display sample can carry button state before physics advances.
@@ -135,6 +225,9 @@ final class DriveAudio {
     }
 
     func pause() {
+        phase = 0.47
+        air = .zero
+        for player in beds.values { player.pause() }
         previous = nil
         rpm = 0.52
         gain = 0

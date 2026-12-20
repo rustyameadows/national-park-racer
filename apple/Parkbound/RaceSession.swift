@@ -96,6 +96,7 @@ private let tune: [SIMD4<Double>] = [
 private struct Controls {
     var gas = 0.0, brake = 0.0, steer = 0.0
     var slide = false, hop = false, burst = false
+    var reverse = false
     var targetLane: Double?
     var following = false
     var fork = false
@@ -106,10 +107,13 @@ private struct Controls {
 private struct SeatInput {
     var input = PBInput()
     var hop = false, boost = false, item = false
+    private var reverseTime = 0.0
+    var boostUntil = -1.0, itemUntil = -1.0
 
     mutating func sample(_ next: PBInput) {
-        if next.jumpPressed != 0 || (next.jump != 0 && input.jump == 0) { hop = true }
-        if next.boost != 0 && input.boost == 0 { boost = true }
+        if input.jump == 0 && (next.jumpPressed != 0 || next.jump != 0) { hop = true }
+        if next.boostPressed != 0 || (next.boost != 0 && input.boost == 0) { boost = true }
+        if next.itemPressed != 0 { item = true }
         input = next
     }
 
@@ -119,12 +123,15 @@ private struct SeatInput {
         if !keepBoost { boost = false }
     }
 
-    var controls: Controls {
+    mutating func controls(speed: Double) -> Controls {
         let brake = input.brake.isFinite ? clamp(input.brake, 0, 1) : 0
         let gas = input.throttle.isFinite ? clamp(input.throttle, 0, 1) : 0
         let steer = input.steer.isFinite ? clamp(input.steer, -1, 1) : 0
+        let selecting = input.brakeOnly == 0 && gas == 0 && brake > 0.05 && speed <= 0.12
+        reverseTime = selecting ? reverseTime + tick : 0
+        let reverse = selecting && (speed < -0.02 || reverseTime >= 0.22)
         return Controls(gas: brake > 0 ? 0 : gas, brake: brake, steer: steer,
-                        slide: input.jump != 0, hop: hop, burst: boost)
+                        slide: input.jump != 0, hop: hop, burst: boost, reverse: reverse)
     }
 }
 
@@ -367,10 +374,14 @@ private struct Car {
             force *= weather.friction + (1 - weather.friction) * (force < 0 ? 0.20 : 0.43)
             force += gravity - (scrub * 2.95 + (1 - quality) * corner * 4.8) * ease(13, 36, speed)
         }
-        if speed < 0.02 && input.gas == 0 && burst == 0 { speed = 0 }
+        let backing = input.reverse && input.brake > 0 && path != 2 && hop <= 0.001
+        if speed < 0 || (backing && speed <= 0.12) {
+            let grip = max(0.27, (1 - 0.43 * loose - 0.19 * drift) * weather.friction)
+            speed = approach(speed, backing ? -4.9 * input.brake : 0, backing ? 8.8 * grip : 14)
+        } else if speed < 0.02 && input.gas == 0 && burst == 0 { speed = 0 }
         else { speed = clamp(speed + force * tick, 0, 73) }
         impact = max(0, impact - tick)
-        let rolloff = ease(0, 7.5, speed)
+        let rolloff = speed < 0 ? ease(0, 4.9, -speed) : ease(0, 7.5, speed)
         var desired: Double
         if let aim = input.targetLane {
             intention = approach(intention, aim, 7.2)
@@ -381,11 +392,8 @@ private struct Car {
             desired = input.steer * (0.74 + 0.26 * abs(input.steer)) * lock * (1 - 0.23 * drift)
             desired += drift * side * (1.79 + 2.8 * input.brake)
             desired -= bend * (2.78 - 1.25 * drift + push * 2.5 + 1.03 * (1 - weather.friction))
-            // Leave the wheel centered for mild lane assistance. Driver input
-            // fades it out so the player can commit to either side of a turn.
-            let assist = 1 - ease(0.02, 0.42, abs(input.steer))
-            desired += assist * clamp((bend * 2.5 - lane) * 1.15, -4.3, 4.3) * (1 - drift)
         }
+        if speed < 0 { desired = input.steer * min(2.35, -speed * 0.65) }
         if stunned { desired *= 0.14 }
         if blown { desired *= 0.35 }
         turnIn += (desired * setup.z * rolloff - turnIn) * tick * (14 + 4 * input.brake - 3.3 * drift) * setup.z
@@ -400,7 +408,7 @@ private struct Car {
             lane = edge * width
             if lateral * edge > 0 { lateral *= -0.24; speed *= 0.994 }
         }
-        let yaw = clamp(atan2(lateral, max(speed, 9)), -0.49, 0.49)
+        let yaw = clamp(atan2(lateral, max(speed, 9)), -0.49, 0.49) * (speed < 0 ? -1 : 1)
         let breakaway = bend * (0.055 + 0.35 * drift + 0.065 * loose + 0.13 * push) + drift * side * 0.13
         slip += ((yaw + breakaway) * rolloff - slip) * tick * (10 - drift * 3.1)
         slip = clamp(slip, -0.59, 0.59)
@@ -413,7 +421,7 @@ private struct Car {
         } else {
             ratio = route.ratio(station, lane: lane)
         }
-        let delta = tick * sqrt(max(0, speed * speed - 0.78 * lateral * lateral)) / ratio
+        let delta = (speed < 0 ? -tick : tick) * sqrt(max(0, speed * speed - 0.78 * lateral * lateral)) / ratio
         station += delta
         if !guided && path == 0 && lane < -0.65 && (input.targetLane == nil || input.fork) {
             for (index, fork) in route.branches.enumerated() where start <= fork.start && start + delta > fork.start {
@@ -461,7 +469,9 @@ final class RaceSession {
     var raceTime: Double { elapsed }
     let difficulty: Int
     let backRow: Bool
-    let rules: RaceRules
+    private(set) var rules: RaceRules
+    var touring = false
+    private var automatic = [Bool]()
     private(set) var mode: RaceMode
     private(set) var hud = RaceHUD()
     private(set) var secondHUD: RaceHUD?
@@ -492,7 +502,7 @@ final class RaceSession {
     }
 
     private func isHuman(_ index: Int) -> Bool {
-        mode != .watch && seats.indices.contains(index)
+        seats.indices.contains(index) && !automatic[index]
     }
     var standings: [Int] {
         field.sorted { a, b in
@@ -517,6 +527,7 @@ final class RaceSession {
             return chosen == first ? (first + 1) % 12 : chosen
         }
         self.mode = secondDriver == nil ? mode : .race
+        touring = self.mode == .watch
         self.difficulty = min(2, max(0, difficulty))
         self.backRow = backRow
         self.rules = rules
@@ -524,7 +535,13 @@ final class RaceSession {
         reset()
     }
 
-    func reset() {
+    /// A normal replay leaves Watch, while F2 retains the current pilot.
+    /// A solo time trial and a split grid retain their original field sizes.
+    func reset(watching: Bool? = nil) {
+        if let watching, !isSplit && mode != .timeTrial {
+            mode = watching ? .watch : .race
+            touring = watching
+        }
         ticks = 0
         residual = 0
         var slots = mode == .timeTrial ? [0] : grid
@@ -543,6 +560,7 @@ final class RaceSession {
         decisions = Array(repeating: Controls(), count: field.count)
         previous = Array(repeating: 0, count: field.count)
         seats = Array(repeating: SeatInput(), count: isSplit ? 2 : 1)
+        automatic = Array(repeating: mode == .watch, count: seats.count)
         resetItems()
         release()
         publish()
@@ -551,7 +569,7 @@ final class RaceSession {
     func release() {
         for i in seats.indices {
             seats[i] = SeatInput()
-            if mode != .watch && !field[i].finish.isFinite {
+            if isHuman(i) && !field[i].finish.isFinite {
                 field[i].side = 0
                 field[i].stage = 0
                 field[i].work = 0
@@ -561,9 +579,43 @@ final class RaceSession {
     }
 
     func takeOver() {
-        guard mode == .watch && !hud.finished else { return }
-        mode = .race
-        release()
+        guard hud.watching else { return }
+        toggleAutomatic()
+    }
+
+    /// G and D-pad Down transfer only this seat, even in a local race.
+    func toggleAutomatic(seat: Int = 0) {
+        guard seats.indices.contains(seat), !field[seat].finish.isFinite else { return }
+        automatic[seat].toggle()
+        if !isSplit && mode != .timeTrial { mode = automatic[seat] ? .watch : .race }
+        let held = seats[seat].input
+        seats[seat] = SeatInput()
+        // Changing a pilot does not physically release a held shoulder or
+        // trigger. Discard queued taps but keep the preceding held state.
+        seats[seat].input = held
+        field[seat].nextDecision = ticks
+        field[seat].side = 0
+        field[seat].stage = 0
+        field[seat].pending = 0
+        field[seat].work = 0
+        publish()
+    }
+
+    /// The paused I/X shortcut changes the board without restarting the race.
+    /// Keep banked and active boosts, draw streams and already crossed rows.
+    func toggleItems() {
+        guard rules != .driving else { return }
+        rules = rules == .full ? .boosts : .full
+        for i in seats.indices {
+            seats[i].item = false
+            seats[i].itemUntil = -1
+        }
+        for i in field.indices {
+            let pending = field[i].badge.paused
+            if pending > 0 { field[i].boost = pending }
+            field[i].badge.clearBoard()
+        }
+        resetItems(newRace: false)
         publish()
     }
 
@@ -717,7 +769,7 @@ final class RaceSession {
             }
             let following = ahead > 2.25 && ahead < 12 && car.speed > 8
             if isHuman(i) {
-                decisions[i] = seats[i].controls
+                decisions[i] = seats[i].controls(speed: car.speed)
             } else {
                 if ticks >= car.nextDecision {
                     let choice = plan(i, leader: leader, ahead: ahead)
@@ -785,7 +837,7 @@ final class RaceSession {
             field[k].station += sign * separation * nz
             let resistance = field[k].badge.aurora > elapsed ? 0.12 : field[k].badge.canopy > elapsed ? 0.37 : 1
             field[k].lateral = clamp(field[k].lateral + sign * impulse * nx * resistance, -10, 10)
-            field[k].speed = clamp(field[k].speed + sign * impulse * nz * resistance, 0, 73)
+            field[k].speed = clamp(field[k].speed + sign * impulse * nz * resistance, field[k].speed < 0 ? -4.9 : 0, 73)
             field[k].impact = max(field[k].impact, 0.39 * ease(2.7, 9, closing) * resistance)
         }
     }
@@ -869,7 +921,7 @@ final class RaceSession {
         hud.laps = player.laps
         hud.finished = finished
         hud.elapsed = finished ? player.finish : elapsed
-        hud.watching = mode == .watch
+        hud.watching = automatic[seat]
         hud.countdown = max(0, (countdownTicks - ticks + 59) / 60)
         hud.go = ticks >= countdownTicks && ticks < countdownTicks + 45
         hud.progress = finished ? 1 : route.wrapped(max(0, player.station + nose)) / route.length
@@ -924,6 +976,26 @@ private struct BadgeState {
     var random: UInt64 = 0
     private var last: RaceItem?
     private var repeats = 0, dry = 0
+
+    mutating func clearBoard() {
+        item = nil
+        used = nil
+        caught = -100
+        usedAt = -100
+        lastTrail = -100
+        canopy = 0
+        firefly = 0
+        gust = 0
+        wake = 0
+        gustTargets = 0
+        aurora = 0
+        paused = 0
+        stagger = 0
+        tagged = 0
+        blown = 0
+        protected = 0
+        dry = 0
+    }
 
     /// A separate deterministic stream per seat. Missing a row does not
     /// change anyone else's draws. New races choose a fresh seed by default.
@@ -1016,7 +1088,7 @@ private extension RaceSession {
                              SIMD4(basis.columns.2, 0), SIMD4(point, 1))
     }
 
-    func resetItems() {
+    func resetItems(newRace: Bool = true) {
         effects.removeAll(keepingCapacity: true)
         pickups.removeAll(keepingCapacity: true)
         rolls.removeAll(keepingCapacity: true)
@@ -1026,11 +1098,21 @@ private extension RaceSession {
             for i in field.indices { field[i].bank = 0 }
         }
         guard rules == .full else { return }
-        let seed = itemSeed ?? UInt64.random(in: .min ... .max)
-        for i in field.indices {
-            field[i].badge.random = seed &+ (UInt64(i + 1) &* 0x9e37_79b9_7f4a_7c15)
+        if newRace || field[0].badge.random == 0 {
+            let seed = itemSeed ?? UInt64.random(in: .min ... .max)
+            for i in field.indices {
+                field[i].badge.random = seed &+ (UInt64(i + 1) &* 0x9e37_79b9_7f4a_7c15)
+            }
         }
-        for fraction in supplyRows[route.code] ?? [] {
+        let rows = supplyRows[route.code] ?? []
+        if !newRace && !rows.isEmpty {
+            for i in field.indices {
+                let s = field[i].station / route.length
+                let passed = Int(floor(s)) * rows.count + rows.count { $0 <= s - floor(s) }
+                field[i].badge.row = max(field[i].badge.row, passed)
+            }
+        }
+        for fraction in rows {
             let station = fraction * route.length
             for lane in [-3.48, -1.16, 1.16, 3.48] {
                 let model = itemMatrix(station, lane: lane)
@@ -1318,6 +1400,34 @@ private extension RaceSession {
                 field[i].boost = car.badge.paused
                 field[i].badge.paused = 0
             }
+            if manual {
+                // A late press during a spin or hop is intentional. Retain
+                // only that edge, not a held control, across the lockout.
+                let locked = max(field[i].badge.aurora, car.badge.stagger) > elapsed
+                if locked && seats[i].boost && car.bank >= 1 { seats[i].boostUntil = elapsed + 0.21 }
+                if !locked && seats[i].boostUntil >= elapsed {
+                    seats[i].boost = true
+                    seats[i].boostUntil = -1
+                }
+                if let item = car.badge.item {
+                    let grounded = (item != .stone && item != .weed) || car.hop + car.rampLift <= 0.03
+                    if seats[i].item && (locked || !grounded) && (item != .sun || car.bank < 3 || seats[i].boost) {
+                        seats[i].itemUntil = elapsed + 0.25
+                    }
+                    if !locked && grounded && seats[i].itemUntil >= elapsed {
+                        seats[i].item = true
+                        seats[i].itemUntil = -1
+                    }
+                }
+                // The original spends a stored cell before activating the
+                // badge. This also permits a simultaneous full-bank Sunburst.
+                if !locked && seats[i].boost && car.bank >= 1 {
+                    field[i].bank -= 1
+                    field[i].boost += boostDuration
+                    field[i].badge.spent = elapsed
+                }
+                seats[i].boost = false
+            }
             if let item = car.badge.item, manual ? seats[i].item : shouldUse(i, item: item) {
                 activate(i, item: item)
             }
@@ -1394,5 +1504,125 @@ private extension RaceSession {
         for trail in trails {
             append(.firefly, trail.model, owner: trail.owner, age: elapsed - trail.born, duration: 1.15, trail: true)
         }
+    }
+}
+
+// MARK: - First-lap automatic camera cuts
+
+/// The authored Godot cameras use a vertical field of view in degrees.
+struct RaceScenic {
+    let eye, target: SIMD3<Float>
+    let fov: Float
+
+    private struct Overlook {
+        let start, end: Double
+        let look: SIMD3<Float>
+        let distance, height, aim, fov: Float
+        init(_ start: Double, _ end: Double, _ x: Float, _ z: Float, _ distance: Float,
+             _ height: Float, _ aim: Float, _ fov: Float) {
+            self.start = start
+            self.end = end
+            self.look = SIMD3(x, 0, z)
+            self.distance = distance
+            self.height = height
+            self.aim = aim
+            self.fov = fov
+        }
+    }
+
+    private static let overlooks: [String: Overlook] = [
+        "YOSE": .init(1070, 1277, -0.51, -0.86, 23, 2.93, 7.4, 58),
+        "MORA": .init(432, 600, -0.167, -0.986, 116, 49, 48, 56),
+        "ROMO": .init(665, 794, -0.69, 0.72, 34, 14, 4, 48),
+        "LAVO": .init(959, 1127, 0.54, 0.84, 41, 17, 4, 49),
+        "ACAD": .init(842, 991, 0.59, 0.81, 54, 22, 5, 51),
+        "WHSA": .init(550, 746, -0.77, 0.64, 49, 17, 3, 50),
+        "YELL": .init(378, 552, -0.55, 0.83, 44, 22, 1, 52),
+        "SUCR": .init(385, 525, 0.77, -0.64, 35, 12, 3, 46)
+    ]
+
+    /// Joshua Tree and Bryce marquees use GPS chainage, while the regional
+    /// overlooks use road distance. Keep angles and timing in those units.
+    static func shot(_ route: RaceRoute, _ d: Double, path: Int, anchor: SIMD3<Float>) -> RaceScenic? {
+        guard d >= 0 && d < route.length else { return nil }
+        let up = SIMD3<Float>(0, 1, 0)
+        let gps = route.gps[min(route.gps.count - 1, Int(d / route.step))]
+        func cut(_ eye: SIMD3<Float>, _ target: SIMD3<Float>, _ fov: Float) -> RaceScenic {
+            RaceScenic(eye: eye, target: target, fov: fov)
+        }
+        func geo(_ e: Double, _ n: Double, _ h: Double) -> SIMD3<Float> {
+            let p = route.code == "JOTR" ? SIMD3(e - 576500, h - 1270, 3764100 - n)
+                                         : SIMD3(e - 397100, h - 2300, 4164500 - n)
+            return SIMD3<Float>(p * route.scale)
+        }
+        if route.code == "JOTR" {
+            if gps > 306 && gps < 394 {
+                let f = ease(306, 394, gps)
+                return cut(geo(576697 - 47*f, 3764097 + 28*f, 1314 - 21*f), anchor + up * Float(19 - 11*f), 45)
+            }
+            if gps > 574 && gps < 652 {
+                let f = ease(574, 652, gps)
+                let cap = geo(576428, 3764233, 1276)
+                return cut(geo(576471 - 19*f, 3764210 - 11*f, 1305 + 6*f), anchor + (cap-anchor)*0.37, 41)
+            }
+            if gps > 929 && gps < 972 && path == 2 {
+                let f = (gps - 929) / 43
+                return cut(geo(576364 + 21*f, 3764045 - 13*f, 1291 + f), anchor + up*1.35, 33)
+            }
+            if gps > 1110 && gps < 1182 {
+                let f = ease(1110, 1182, gps)
+                return cut(geo(576606 - 12*f, 3763995 + 21*f, 1296 + 11*f), anchor + up*4, 26)
+            }
+            return nil
+        }
+        if route.code == "BRCA" {
+            if gps > 218 && gps < 287 {
+                let f = ease(218, 287, gps), cap = geo(397198.5, 4164598.5, 2393.2)
+                return cut(geo(397132 + 9*f, 4164649 - 27*f, 2416 - 9*f), cap + (anchor-cap)*0.395, 47)
+            }
+            if gps > 386 && gps < 457 {
+                let f = ease(386, 457, gps), cap = geo(397198, 4164506, 2376)
+                return cut(geo(397181 + 14*f, 4164533 - 6*f, 2418 - 5*f), cap + (anchor-cap)*0.26, 39)
+            }
+            if gps > 651 && gps < 700 {
+                let f = ease(635, 702, gps)
+                return cut(geo(397299 + 2.9*f, 4164371 - 1.9*f, 2322.3 + 1.9*f), geo(397299, 4164391, 2327.4 - 2*f), 60)
+            }
+            if gps > 1195 && gps < 1312 {
+                let f = ease(1195, 1312, gps)
+                return cut(geo(397306 - 54*f, 4163998 + 65*f, 2349 - 16*f), anchor + up*22, 55)
+            }
+            if gps > 1600 && gps < 1667 {
+                let f = ease(1600, 1667, gps)
+                return cut(route.point(route.chain(1616 + f*23), lane: 0.3, y: 4),
+                           route.point(route.chain(1653), lane: -3, y: 11 + 17*f), 70)
+            }
+            if gps > 1772 && gps < 1970 {
+                let f = ease(1772, 1970, gps), cap = geo(397107, 4164504, 2376)
+                return cut(geo(397109 + 2*f, 4164538 - 20*f, 2426 + 4*f), cap + (anchor-cap)*0.42, 41)
+            }
+            return nil
+        }
+        if let shot = overlooks[route.code], d > shot.start && d < shot.end {
+            let f = Float(ease(shot.start, shot.end, d)), side = simd_cross(shot.look, up)
+            var eye = anchor - shot.look * shot.distance
+            eye += up * (shot.height + (1-f)*4.5) + side * (5-f*10)
+            return cut(eye, anchor + up*shot.aim, shot.fov)
+        }
+        let start = ["GRSM": 767.0, "REDW": 442, "OLYM": 606][route.code] ?? route.length * 0.68
+        if d > start && d < start + 108 {
+            return cut(route.point(d - 7.6, lane: -0.5, y: 1.68), anchor + up*2.08 - route.frame(d).columns.2*1.7, 55)
+        }
+        if d > route.length*0.845 && d < route.length*0.845 + 80 {
+            return cut(route.point(d + 7.1, lane: 2.87, y: 1.49), anchor + up*0.96, 39.5)
+        }
+        return nil
+    }
+}
+
+extension RaceSession {
+    var scenic: RaceScenic? {
+        guard !isSplit, touring, hud.watching, hud.laps.isEmpty, !hud.finished, let kart = karts.first else { return nil }
+        return RaceScenic.shot(route, kart.station, path: kart.path, anchor: kart.position)
     }
 }

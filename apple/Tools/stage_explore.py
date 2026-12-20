@@ -56,7 +56,39 @@ def contacts(stub):
         for pebble,v in entries:
             output.extend(v)
             output.append(2 if pebble else int(v in caps))
-    return output
+    integer, total, array, n = unpack('<IiII')
+    if (integer, array, n) != (2, 28, 5) or total <= 0:
+        raise ValueError("Missing visit lookouts")
+    def scalar():
+        nonlocal cursor
+        tag, = unpack('<I')
+        if tag in (4, 21):
+            length, = unpack('<I')
+            if length > 1024:
+                raise ValueError("Invalid lookout text")
+            text = stub[cursor:cursor+length].decode('utf-8')
+            cursor += (length + 3) & ~3
+            return text
+        if tag == 9:
+            return unpack('<fff')
+        if tag in (3, 0x10003):
+            return unpack('<f' if tag == 3 else '<d')[0]
+        raise ValueError("Unknown lookout value")
+    stops = []
+    for _ in range(n):
+        typ, fields = unpack('<II')
+        if typ != 27 or fields != 8:
+            raise ValueError("Invalid lookout record")
+        row = {}
+        for _ in range(fields):
+            key = scalar()
+            row[key] = scalar()
+        if set(row) != {"d", "s", "eye", "target", "note", "source", "title", "fov"}:
+            raise ValueError("Incomplete lookout")
+        stops.append(row)
+    if cursor + 8 != len(stub):
+        raise ValueError("Unexpected lookout trailer")
+    return output, stops
 
 def stage_explore(root, destination):
     root, destination = Path(root).resolve(), Path(destination).resolve()
@@ -113,7 +145,21 @@ def stage_explore(root, destination):
         (destination / (code + '-ground.bin')).write_bytes(archive)
         with zipfile.ZipFile(io.BytesIO(asset(code + 'field'))) as field:
             prefix = 'explore/' + code
-            raw = contacts(field.read(prefix + '_support.dat'))
+            raw, stops = contacts(field.read(prefix + '_support.dat'))
+            driving = field.read(prefix + '_driving.dat')
+            mapping = struct.unpack_from('<50i', driving, 12)
+            nav = {"lookouts": stops, "mapping": mapping}
+            (destination / (code + '-views.json')).write_text(json.dumps(nav,separators=(',', ':')))
+            # 1 m shoreline is the authoritative depth mask. Do not use the
+            # filtered, artist-facing half-metre paint texture for placement.
+            offset = 212
+            for _ in range(2):
+                offset += 8 + struct.unpack_from('<I',driving,offset+4)[0]
+            length, compressed = struct.unpack_from('<II', driving, offset)
+            water = zlib.decompress(driving[offset+8:offset+8+compressed])
+            if len(water) != length or length != site['visit']['size']**2//4:
+                raise ValueError("Invalid surveyed shoreline")
+            (destination / (code + '-water.bin')).write_bytes(water)
             (destination / (code + '-solids.bin')).write_bytes(raw)
             line = field.read(prefix + '_line.dat')
             size, compressed = struct.unpack_from('<II', line)

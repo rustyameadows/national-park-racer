@@ -79,10 +79,12 @@ final class Drive {
     let world: LocalWorld
     let explore: ExploreSession
     private let handle: OpaquePointer
-    var pose: PBPose { PBExplorePose(handle) }
+    private(set) var walker: Walker
+    var pose: PBPose { explore.tourPose ?? (explore.walking ? walker.pose : PBExplorePose(handle)) }
     init(ground: SkullRockGround, defaults: UserDefaults? = .standard) throws {
         explore = ExploreSession(ground:ground,defaults:defaults)
         world = LocalWorld(ground)
+        walker = Walker(ground:ground)
         let pointer = Unmanaged.passUnretained(world).toOpaque()
         guard let active = PBExploreCreate({ context, x, z, _, _ in
             guard let context else { return .nan }
@@ -101,16 +103,26 @@ final class Drive {
         relocate(explore.start,heading:explore.heading)
     }
     @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double) -> Bool {
-        guard p.x.isFinite, p.y.isFinite, heading.isFinite,
-              PBExploreReset(handle,p.x+10320,p.y+1800,heading) != 0 else { return false }
+        guard p.x.isFinite, p.y.isFinite, heading.isFinite else { return false }
+        if explore.walking {
+            guard walker.place(p,heading:heading) else { return false }
+        } else if PBExploreReset(handle,p.x+10320,p.y+1800,heading) == 0 { return false }
         explore.arrive(p)
         return true
     }
     func setWeather(_ weather: SIMD4<Float>) {
         PBExploreSetWeather(handle,Double(weather.x),Double(weather.y),Double(weather.z))
     }
-    func release() { PBExploreRelease(handle) }
+    func halt() { PBExploreHalt(handle); walker.release() }
+    func release() { PBExploreRelease(handle); walker.release() }
+    func stride(_ seconds:Double, travel:SIMD2<Double>, fast:Bool, stop:Bool, yaw:Double) -> PBPose {
+        let after = walker.step(seconds,travel:travel,fast:fast,stop:stop,yaw:yaw)
+        explore.advance(seconds,pose:after)
+        return after
+    }
     @discardableResult func step(_ seconds: Double, _ actions: PBInput) -> PBPose {
+        if let touring = explore.tourStep(seconds,input:actions) { return touring }
+        if explore.walking { return walker.pose }
         let after = PBExploreStep(handle,seconds,actions)
         explore.advance(seconds,pose:after)
         return after
@@ -126,6 +138,9 @@ extension PBPose {
 }
 
 struct Chase {
+    var sight: Sight?
+    var raceBlend:Float = 0
+    var hideKart: Bool { sight?.showKart == false }
     var orbit: Float = -0.292
     var elevation: Float = 0.174
     var distance: Float = 3.05
@@ -146,6 +161,7 @@ struct Chase {
         }
     }
     func view(_ pose: PBPose, ground: SkullRockGround) -> (V3, Matrix) {
+        if let sight { return sight.view }
         let angle = yaw + orbit
         let forward = V3(sin(angle), 0, -cos(angle))
         let center = pose.position + V3(0,0.50,0)
@@ -171,14 +187,14 @@ extension Chase {
         Chase(orbit:0,elevation:0.286,distance:7.1,yaw:kart.heading,keepOrbit:true)
     }
     func raceView(_ kart: RaceKart) -> (V3, Matrix) {
-        let a = yaw + orbit
+        let a = yaw + remainder(kart.heading-yaw,2 * .pi)*raceBlend + orbit
         let f = V3(sin(a),0,-cos(a))
         let slope = Float(kart.pose.pitch)*cos(orbit)
         let c = kart.position + V3(0,1.33-min(0.7,Float(kart.pose.lift)*0.45),0)
-        let d = distance+min(0.78,Float(kart.speed)*0.016)
+        let d = distance+min(0.78,Float(kart.speed)*0.016)*(1-raceBlend)
         let y = elevation-slope*0.71
         let eye = c + (V3(0,sin(y),0)-f*cos(y))*d
-        return (eye,lookAt(eye,c+f*2.8+V3(0,0.25+slope*1.95,0)))
+        return (eye,lookAt(eye,c+(f*2.8+V3(0,0.25+slope*1.95,0))*(1-raceBlend)))
     }
 }
 

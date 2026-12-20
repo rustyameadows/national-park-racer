@@ -110,7 +110,7 @@ import simd
                 try autoreleasepool {
                     state.screen(screen)
                     if screen == .map && panel == "Journal" {
-                        visit.mapKey(.rb)
+                        visit.openMap(journal:true)
                         guard visit.menuTab == 1 else { throw failed("Could not open the field journal") }
                     }
                     let view = Overlay(state: state).frame(width: CGFloat(width), height: CGFloat(height))

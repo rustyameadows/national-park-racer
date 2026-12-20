@@ -18,6 +18,7 @@ import simd
     private let exposure: MTLBuffer?
     private let field, trail: MTLTexture?
     private let tiles: [Tile]
+    private let zones: [ExploreLandscape.Zone]
     private let extent: V4
     private let walk: Bool
     private let finder: [[Int]], crowns: [[[Int]]]
@@ -57,6 +58,7 @@ import simd
             }
             return try device.makeRenderPipelineState(descriptor:d)
         }
+        zones = landscape.zones
         walk = landscape.isWalk
         shaded = try walk ? pipe("raceVertex","visitFragment") : pipe("visitRock","parkFragment")
         shadow = try walk ? pipe("raceDepth","raceCutout",depthOnly:true) : pipe("visitDepth","canopyMask",depthOnly:true)
@@ -109,11 +111,13 @@ import simd
         let m = clip.transpose.columns
         let planes = [m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2]
         let absolute = planes.map { simd_abs($0) }
+        let detail = zones.map { $0.detailed(at:eye) }
         var drawn = Set<Int>()
         for tile in tiles {
             if glass && tile.layer != 2 { continue }
             var bound = false
             for r in tile.rows {
+                if walk && r.group >= 0 && detail[r.group] != (tile.layer != 2) { continue }
                 if glass != (r.kind == 11) { continue }
                 if shadows && (r.kind == 0 || r.kind >= 11) { continue }
                 let distance = simd_distance_squared(eye,r.center)
@@ -123,7 +127,7 @@ import simd
                 let limit: Float
                 switch r.kind {
                 case 0,13: limit = 10000
-                case 1: limit = walk ? 785:725
+                case 1: limit = walk ? .infinity:725
                 case 2: limit = 485
                 case 4: limit = 232
                 case 7: limit = 40
@@ -159,7 +163,7 @@ import simd
     }
 
     private func props(_ encoder: MTLRenderCommandEncoder, _ s: ExploreSession, _ eye: V3, accents: Bool) {
-        guard let tile = tiles.first, finder.count == 15 else { return }
+        guard !s.touring, let tile = tiles.first, finder.count == 15 else { return }
         encoder.setRenderPipelineState(accents ? glow:item)
         encoder.setVertexBuffer(tile.vb,offset:0,index:0)
         let time = Float(s.clock)

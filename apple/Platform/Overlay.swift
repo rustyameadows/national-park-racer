@@ -209,7 +209,16 @@ struct Overlay: View {
                         }
                     }
                 }
-                HStack { label("National Park Racer"); footer() }
+                HStack(spacing:16) {
+                    key("← →",state.course.title)
+                    key("↑ ↓",state.name)
+                    Text(state.levels[state.trip.level]+"   ·   "+state.rulesName+"   ·   "+(state.trip.lastRow ? "12th":"5th"))
+                        .foregroundStyle(moss).font(deskFont(16))
+                    Spacer()
+                    key(state.pad ? state.buttonLabel(.rt):"E","Explore")
+                    key(state.pad ? state.buttonLabel(.north):"Tab","Watch")
+                    key(state.ok,"Race")
+                }.frame(height:42)
             }.padding(.horizontal,39).padding(.bottom,20)
         }.clipped()
     }
@@ -349,8 +358,6 @@ struct Overlay: View {
                 Text(["Accelerate automatically when you release the brake. You still steer and drift.",
                       "Engine, race cues and menu feedback.","Show driving controls as you play.",
                       "Limits the Metal render resolution. The interface always uses the display resolution.",
-                      "Adjust orbit speed when using a controller.","Reverse the vertical camera axis on your controller.",
-                      "Increase this if your sticks drift at rest.","Swap the two main face buttons for menus and pedals.",
                       "Feel boosts, landings and race starts on supported controllers.", "Accelerate automatically for Player 2. The brake always takes priority."][focus])
                     .font(deskFont(21)).lineSpacing(5).foregroundStyle(moss).frame(height:146,alignment:.topLeading)
                 Button { state.click(focus,.back) } label: { key(state.back,"Done") }.focusable(false)
@@ -363,7 +370,12 @@ struct Overlay: View {
     private var paused: some View {
         VStack(alignment:.leading,spacing:11) {
             label(state.disconnected ? (state.missing.isEmpty ? "Controller disconnected" : "Reconnect " + state.missing.sorted().map { "P\($0+1)" }.joined(separator:" + ")) : (state.race == nil ? state.exploringStop.title : state.course.title))
-            Text(state.race == nil ? "Drive paused":"Race paused").font(fast(47)).padding(.bottom,9)
+            Text(state.race == nil ? "Visit paused":"Race paused").font(fast(45))
+            if state.race == nil {
+                Text(state.pad ? state.buttonLabel(.west)+"   Postcard    ·    ↑ ↓   Zoom    ·    ← →   Sky":"O   Postcard    ·    ±   Zoom    ·    N / F   Sky").font(deskFont(16)).foregroundStyle(moss)
+            } else {
+                Text((state.race?.rules == .full ? "Items on":"Items off")+"    ·    Auto gas "+(state.trip.autoGas ? "on":"off")+"    ·    Rumble "+(state.trip.rumble ? "on":"off")).font(deskFont(16)).foregroundStyle(moss)
+            }
             ForEach(state.pauseRows.indices,id:\.self) { i in
                 action(i,state.pauseRows[i],icon:["play.fill","arrow.clockwise","map.fill","gearshape.fill","gamecontroller.fill","sun.max.fill","cloud.sun.fill","house.fill"][i],height:50)
             }
@@ -372,7 +384,7 @@ struct Overlay: View {
     private var studio: some View {
         let names = DriverActing.cueNames
         let index = state.studioCue.flatMap { names.indices.contains($0) ? $0 : nil }
-        let hint = state.padName == nil ? "Y" : state.padKind.north
+        let hint = state.buttonLabel(.accept)
         return VStack {
             HStack(spacing:16) {
                 VStack(alignment:.leading) {
@@ -389,7 +401,7 @@ struct Overlay: View {
                             Text(index.map { names[$0] } ?? "Auto preview")
                                 .font(fast(21)).lineLimit(1).minimumScaleFactor(0.85)
                         }.frame(width:127,alignment:.leading)
-                        Text("Space / "+hint).font(deskFont(14)).foregroundStyle(ink)
+                        Text("E / "+hint).font(deskFont(14)).foregroundStyle(ink)
                             .fixedSize().padding(.horizontal,8).frame(height:27).background(sun,in:RoundedRectangle(cornerRadius:7))
                         Image(systemName:"chevron.right").font(.system(size:13,weight:.black))
                     }.padding(.horizontal,12).frame(height:60)
@@ -400,7 +412,7 @@ struct Overlay: View {
                 Button { state.command(.desk) } label: { key(state.back,"Close") }.focusable(false)
             }.padding(20).background(pine.opacity(0.85),in:RoundedRectangle(cornerRadius:20))
             Spacer()
-            Text("‹    "+["Hero","Front","Left","Rear","Rear three-quarter","Right","Top","Chase"][state.studioIndex]+"    ›")
+            Text("1–8   "+StudioRig.details[state.studioDetail]+"      ·      V   "+StudioRig.angles[state.studioIndex]+"      ·      ← →   Driver      ·      Space   Replay")
                 .font(fast(22)).padding(.horizontal,24).padding(.vertical,12).background(pine.opacity(0.9),in:Capsule())
         }.padding(22)
     }
@@ -410,21 +422,39 @@ extension Overlay {
     private var controls: some View {
         let p = state.padKind
         let pad = state.padName == nil ? PadKind.xbox : p
-        let entries = [
-            ["Drive / brake","W / S",pad.confirm(swapped:state.trip.swap)+" / "+pad.cancel(swapped:state.trip.swap)],
+        let entries = state.controlsPage == 0 ? [
+            ["Accelerate / brake, then reverse","W / S",pad.confirm(swapped:false)+" / "+pad.cancel(swapped:false)],
             ["Steer","A / D","Left stick or D-pad"],
             ["Drift in a race","Hold Space",pad.shoulder],
-            ["Charge a jump in Explore","Hold Space","Either shoulder"],
+            ["Jump / trick in the air","Hold / tap Space","Either shoulder"],
             ["Use item","E",pad.leftShoulder],
             ["Boost","Shift",pad.triggers+" or "+pad.north],
-            ["Orbit / center","Drag / R","Right stick / R3"],
+            ["Look around / center","Drag or arrows / R","Right stick / R3"],
             ["View / look back","Z / hold X","D-pad ↑ / hold "+pad.west],
-            ["Map / pause","M / Esc",pad.view+" / "+pad.start],
-            ["Time of day / weather","N / F","Pause menu"],
-            ["Take over in Watch","Enter",pad.confirm(swapped:state.trip.swap)]
+            ["Map / pause","M / P or Esc",pad.view+" / "+pad.start],
+            ["Night / weather","N / F","Explore pause ← / →"],
+            ["Auto drive / guide","G","D-pad ↓"]
+        ] : [
+            ["Step out / get in","V","L3"],
+            ["Free camera","Tab","Hold D-pad ↑"],
+            ["Move on foot or in flight","W A S D","Left stick"],
+            ["Rise / descend","E / Q",pad.shoulder+" / "+pad.leftShoulder],
+            ["Fly faster","Shift",pad.triggers],
+            ["Pin / land / return","Space / Enter / Tab",pad.north+" / "+pad.confirm(swapped:false)+" / "+pad.cancel(swapped:false)],
+            ["Mouse look / zoom","C / wheel or ±","Right stick / ↑ ↓ in flight"],
+            ["Lost & Found","L","Hold D-pad ↓"],
+            ["Track / start nearby in journal","Enter / I",pad.confirm(swapped:false)+" / "+pad.west],
+            ["Return to trail / undo travel","T / U","On map, ← / L3"],
+            ["Postcard","O",pad.west+" in flight, tour or pause"]
         ]
         return VStack(spacing:13) {
-            heading("Controls",state.padName ?? "Standard layout",icon:"gamecontroller.fill")
+            HStack {
+                Text("Controls").font(fast(47))
+                Spacer()
+                Button { state.controlsPage = 1-state.controlsPage } label: {
+                    key(state.pad ? pad.leftShoulder+" / "+pad.shoulder:"Tab",state.controlsPage == 0 ? "Explore & free camera  ›":"Driving & racing  ›")
+                }
+            }.frame(height:74)
             HStack(spacing:0) {
                 label("Action").frame(width:425,alignment:.leading)
                 label("Keyboard").frame(width:280,alignment:.leading)
@@ -535,12 +565,13 @@ private extension Overlay {
         let index = state.padIndex(seat)
         let connected = state.devices.indices.contains(index) && !state.devices[index].isEmpty
         let style = state.layouts.indices.contains(index) ? state.layouts[index] : PadKind.generic
-        let pick = connected ? style.confirm(swapped:state.trip.swap) : (seat == 0 ? "Space":"Enter")
+        let arrows = state.usesArrows(seat)
+        let pick = connected ? style.confirm(swapped:state.trip.swap) : (!arrows ? "Space":"Enter")
         let controls = connected ? "Stick to steer   ·   \(pick) gas   ·   \(style.shoulder) drift   ·   \(style.leftShoulder) item   ·   \(style.north) boost"
-                                 : seat == 0 ? "WASD drive    ·    Space drift    ·    E item    ·    Shift boost"
+                                 : !arrows ? "WASD drive    ·    Space drift    ·    E item    ·    Shift boost"
                                  : "Arrows drive    ·    , drift    ·    / item    ·    . boost"
         let automatic = seat == 0 ? state.trip.autoGas : state.trip.secondGas
-        let toggle = connected ? style.west : (seat == 0 ? "T":"I")
+        let toggle = connected ? style.west : (!arrows ? "T":"I")
         let driver = state.pair[seat]
         let accent = seat == 0 ? sun : Color(red:0.45,green:0.9,blue:0.85)
         let ready = state.ready[seat]
@@ -576,7 +607,7 @@ private extension Overlay {
                 }.frame(maxWidth:.infinity).frame(height:52).foregroundStyle(ready ? ink:paper)
                     .background(ready ? accent:pine,in:RoundedRectangle(cornerRadius:13))
             }.focusable(false).padding(.top,8)
-            Text(connected ? "Change driver with the stick or D-pad" : (seat == 0 ? "A  /  D   Change driver":"←  /  →   Change driver"))
+            Text(connected ? "Change driver with the stick or D-pad" : (!arrows ? "A  /  D   Change driver":"←  /  →   Change driver"))
                 .font(deskFont(16)).foregroundStyle(moss)
         }.padding(23).frame(maxWidth:.infinity,maxHeight:.infinity).background(spruce,in:RoundedRectangle(cornerRadius:23))
             .overlay(RoundedRectangle(cornerRadius:23).strokeBorder(accent.opacity(ready ? 1:0.32),lineWidth:ready ? 4:2))
@@ -588,6 +619,15 @@ private extension Overlay {
         }.focusable(false)
     }
 
+    private func journeyRow(_ label:String, _ text:String, _ change:@escaping (Int)->Void) -> some View {
+        HStack(spacing:12) {
+            Text(label).foregroundStyle(moss).font(deskFont(17))
+            Spacer()
+            Button { change(-1) } label: { Image(systemName:"chevron.left").frame(width:32,height:43) }
+            Text(text).font(fast(22)).lineLimit(1).minimumScaleFactor(0.68).frame(width:210)
+            Button { change(1) } label: { Image(systemName:"chevron.right").frame(width:32,height:43) }
+        }.padding(.horizontal,15).background(spruce,in:RoundedRectangle(cornerRadius:14))
+    }
     var destinations: some View {
         let site = state.exploringStop
         return VStack(spacing:14) {
@@ -602,34 +642,54 @@ private extension Overlay {
                             Text(site.title).font(fast(44))
                             Text(site.note).font(deskFont(18))
                         }.padding(25)
-                    }.frame(height:350).clipShape(RoundedRectangle(cornerRadius:20))
+                    }.frame(height:276).clipShape(RoundedRectangle(cornerRadius:20))
                         .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(sand,lineWidth:4))
-                    Label("Lost & Found",systemImage:"backpack.fill").font(fast(27)).foregroundStyle(sun)
-                    Text("Drive through a ring to pick up a lost item. Return it to a ranger station for stamps and patches.")
-                        .font(deskFont(18)).lineSpacing(3).foregroundStyle(paper).fixedSize(horizontal:false,vertical:true)
-                }.frame(width:506,alignment:.leading)
+                    journeyRow("Travel",state.visitModes[state.visitMode],state.selectVisit)
+                    journeyRow("Start at",state.visitMode == 2 ? "First view" : (state.arrivals.indices.contains(state.arrivalIndex) ? state.arrivals[state.arrivalIndex] : "Loop entrance"),state.selectArrival)
+                        .disabled(state.visitMode == 2).opacity(state.visitMode == 2 ? 0.6:1)
+                    HStack(spacing:12) {
+                        Button { state.depart() } label: {
+                            Label("Start visit",systemImage:"arrow.right.circle.fill").font(fast(25))
+                                .frame(maxWidth:.infinity,minHeight:58).foregroundStyle(ink).background(sun,in:RoundedRectangle(cornerRadius:15))
+                        }
+                        Button { state.depart(map:true) } label: {
+                            Label("Map",systemImage:"map.fill").font(fast(23)).frame(width:143,height:58)
+                                .background(spruce,in:RoundedRectangle(cornerRadius:15))
+                        }.disabled(state.visitMode == 2).opacity(state.visitMode == 2 ? 0.4:1)
+                    }
+                }.frame(width:506)
                 VStack(spacing:11) {
                     ForEach(ExploreStop.all.indices,id:\.self) { i in
                         let row = ExploreStop.all[i]
                         Choice(state,i) {
                             HStack(spacing:15) {
-                                Image(systemName:i > 1 ? "backpack.fill":"car.fill").frame(width:29)
+                                Image(systemName:i>1 ? "backpack.fill":"car.fill").frame(width:29)
                                 Text(row.title).font(fast(24))
                                 Spacer()
                                 Text(row.park).font(deskFont(16)).opacity(0.78)
-                                Image(systemName:"chevron.right")
-                            }.padding(.horizontal,19).frame(height:64).foregroundStyle(focus == i ? ink:paper)
-                                .background(focus == i ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
+                                Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
+                            }.padding(.horizontal,19).frame(height:61).foregroundStyle(site.code == row.code ? ink:paper)
+                                .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
                         }
                     }
-                    Spacer(minLength:6)
-                    ForEach(0..<2,id:\.self) { i in
-                        row(i+ExploreStop.all.count,state.conditionsRows[i].0,state.conditionsRows[i].1,height:55)
+                    journeyRow("Light",Conditions.times[state.trip.time]) { i in
+                        state.trip.time = (state.trip.time+3+i)%3; state.saveTrip(state.trip)
                     }
-                }.frame(height:518)
+                    journeyRow("Weather",state.conditions.title) { i in
+                        state.trip.weather = (state.trip.weather+4+i)%4; state.saveTrip(state.trip)
+                    }
+                }
             }
             Spacer(minLength:0)
-            footer("Choose a trailhead to drive")
+            HStack(spacing:23) {
+                Button { state.goBack() } label: { key(state.back,"Back") }
+                key("← →","Park")
+                key("↑ ↓","Travel")
+                key(state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder : "[  ]","Start at")
+                Spacer()
+                key(state.pad ? state.buttonLabel(.west):"M","Map")
+                key(state.ok,"Start")
+            }
         }.padding(.horizontal,52).padding(.vertical,29)
     }
 }

@@ -22,6 +22,7 @@ Geometry/Tests/cast.sh "$bundle"
 "${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
     -import-objc-header Core/Explore.h -o .build/race-tests
 .build/race-tests .build/routes
+bash Tests/test-controls.sh .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/RaceLandscape.swift \
     Tests/RaceLandscapeTests.swift -lz -o .build/course-tests
 .build/course-tests "$bundle" .build/routes
@@ -35,10 +36,14 @@ if [[ ${1:-} == --metal ]]; then
   executable=".build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound"
   "$executable" --smoke "$PWD/.build/Frames"
   "${swift[@]}" World/*.swift Geometry/*.swift Renderer/Mesh.swift Renderer/RaceLandscape.swift \
-      Renderer/ExploreLandscape.swift Platform/GamePad.swift Parkbound/Drive.swift Parkbound/ExploreSession.swift \
+      Renderer/ExploreLandscape.swift Platform/GamePad.swift Parkbound/Lookout.swift Parkbound/Overlook.swift Parkbound/Drive.swift Parkbound/ExploreSession.swift \
       Parkbound/RaceSession.swift Tests/ExploreTests.swift -import-objc-header Core/Explore.h \
       .build/Explore.o -lc++ -lz -o .build/explore-tests
   .build/explore-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
+  "${swift[@]}" World/ParkContent.swift World/SkullRockGround.swift Renderer/Mesh.swift \
+      Parkbound/Lookout.swift Tests/LookoutTests.swift -import-objc-header Core/Explore.h -lz -o .build/lookout-tests
+  .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
+  "$executable" --flight-smoke "$PWD/.build/Flight"
   "$executable" --visit-smoke "$PWD/.build/Visits"
   "$executable" --split-smoke "$PWD/.build/Split"
   "$executable" --menu-smoke "$PWD/.build/Menu"

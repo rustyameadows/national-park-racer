@@ -8,11 +8,12 @@ func _initialize() -> void:
 
 func capture() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1:
+	if args.size() not in [1, 2]:
 		printerr("Supply the path to cast-poses.json after --")
 		quit(2)
 		return
 	var drivers: Array = []
+	var portraits: Array = []
 	for id in 12:
 		seed(2026)
 		var driver := Racer.new()
@@ -26,6 +27,27 @@ func capture() -> void:
 		walk(driver, poses, weights)
 		drivers.append({"version": 1, "driver": id, "time": time, "poses": poses, "weights": weights})
 		print(Racer.NAMES[id], ": ", poses.size(), " parts, ", weights.size(), " morph weights")
+		if args.size() == 2:
+			# Match model_studio.gd's still portrait and exact cockpit visibility.
+			var glance: float = [.104,-.092,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][id]
+			driver.acting.reset()
+			driver.pose(87./60., 0., 0.)
+			driver._head.rotation.y -= glance
+			driver._head.rotation.x -= .027
+			driver._artist.emote(.0,-glance,.029,.048,.0,.0)
+			var rest: Array = []
+			var face: Array = []
+			walk(driver,rest,face)
+			driver._driver.visible = false
+			for arm in driver._arms:
+				arm.visible = false
+			var cockpit: Array = []
+			walk(driver,cockpit,[])
+			var hidden: Array = []
+			for i in cockpit.size():
+				if cockpit[i].is_empty():
+					hidden.append(i)
+			portraits.append({"id":id, "poses":rest, "weights":face, "hidden":hidden})
 		driver.free()
 	var file := FileAccess.open(args[0], FileAccess.WRITE)
 	if file == null:
@@ -34,6 +56,13 @@ func capture() -> void:
 		return
 	file.store_string(JSON.stringify({"version": 1, "drivers": drivers}, "", true, true) + "\n")
 	file.close()
+	if args.size() == 2:
+		var studio := FileAccess.open(args[1], FileAccess.WRITE)
+		if studio == null:
+			quit(1)
+			return
+		studio.store_string(JSON.stringify(portraits, "", true, true) + "\n")
+		studio.close()
 	quit()
 
 func walk(node: Node, poses: Array, weights: Array) -> void:

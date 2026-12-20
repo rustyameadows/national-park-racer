@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Read-only audit of a native product against the locked main GPU and gameplay data.
+
+Python 3.11+. The default gate validates the current native subset. A passing
+subset is not a whole-world parity claim. Use --require-full as a gap detector.
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import zipfile
+import zlib
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from stage_explore import contacts
+from stage_races import near_track
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def projection(tag, original, parks):
+    """Expected stage.py, stage_races.py and stage_explore.py output."""
+    if tag in parks:
+        roads = [d for d in original["draws"] if d[0] == 3]
+        out = {k: v for k, v in original.items() if k != "crowns"}
+        out["pages"] = [p for p in original["pages"] if near_track(p, roads)]
+        return out
+    if tag == "JOTR-region":
+        out = {k: original[k] for k in ("version", "code", "bounds", "utm", "coarse",
+                                         "jumbo", "jumboRoads", "jumboApproach")}
+        out["files"] = {"ridges": original["files"]["ridges"]}
+        return out
+    if tag in ("cast", "textures", "JOTR-skull") or tag.endswith("-walk"):
+        return original
+    return None
+
+
+def native_blocks(tag, data, parks):
+    """Static read paths, not a renderer trace. Keep in sync with PARK_DATA.md."""
+    if tag == "cast":
+        for actor in data["drivers"]:
+            keys = ["vb", "ib", "morph"]
+            if actor["guides"]:
+                keys += ["roots", "nap"]
+            for k in keys:
+                yield actor["files"][k]
+    elif tag == "textures":
+        for k in ("stone", "loom", "nap", "spray", "cedar"):
+            yield data[k]
+    elif tag == "JOTR-region":
+        yield data["files"]["ridges"]
+    elif tag in parks or tag == "JOTR-skull" or tag.endswith("-walk"):
+        keys = ["vb", "ib", "objects", "light"]
+        if tag == "JOTR-skull":
+            keys += ["bed", "type", "lookup", "cap", "draws", "leaves", "signs", "sky",
+                     "tour", "pace", "look", "slow"]
+        else:
+            keys.append("exposure")
+        if tag.endswith("-walk"):
+            yield data["visit"]["field"]
+            yield data["visit"]["trail"]
+        for key in keys:
+            yield data["files"][key]
+        for page in data["pages"]:
+            yield page["files"]["vb"]
+            yield page["files"]["ib"]
+
+
+def check_aux(a, resources, errors):
+    """Trace staged derivatives to the support packs, even if names differ."""
+    bundle = resources / "bundles"
+    index = read(a.SUPPORT / "index.json")
+    verified = []
+    def match(path, data):
+        if not path.is_file() or path.read_bytes() != data:
+            errors.append(f"Missing or stale {path.relative_to(resources)}")
+        else:
+            verified.append(str(path.relative_to(resources)))
+
+    for name in a.PNG:
+        match(bundle / name, (a.BUNDLES / name).read_bytes())
+    for code in a.PARKS:
+        with zipfile.ZipFile(io.BytesIO(a.read_support(code+"play", index=index))) as z:
+            src = {"JOTR": "trace.dat", "BRCA": "bryce/trace.dat"}.get(code, f"atlas/{code}/line.dat")
+            match(resources / "routes" / (code+".dat"), z.read(src))
+            if code == "JOTR":
+                for fork in ("sand.dat", "jump.dat"):
+                    match(resources / "routes" / fork, z.read(fork))
+    for code in a.EXPLORE:
+        base = bundle / code
+        def dest(suffix):
+            return base.with_name(code+"-"+suffix)
+        ground = bytearray()
+        for suffix in ("floor", "landing"):
+            raw = gzip.decompress(a.read_support(code+suffix, index=index))
+            a.check(raw[:8] == b"PBG2\0\0\0\0", "Unknown ground format in " + code)
+            ground.extend(raw[8:])
+        match(dest("ground.bin"), ground)
+        with zipfile.ZipFile(io.BytesIO(a.read_support(code+"field", index=index))) as z:
+            prefix = "explore/"+code+"_"
+            match(dest("finds.json"), z.read(prefix+"finds.dat"))
+            line = z.read(prefix+"line.dat")
+            match(dest("line.bin"), zlib.decompress(line[8:]))
+            obstacles, stops = contacts(z.read(prefix+"support.dat"))
+            match(dest("solids.bin"), obstacles)
+            driving = z.read(prefix+"driving.dat")
+            mapping = struct.unpack_from("<50i", driving, 12)
+            nav = {"lookouts": stops, "mapping": mapping}
+            path = dest("views.json")
+            if not path.is_file() or a.canonical(read(path)) != a.canonical(nav):
+                errors.append(f"Missing or stale {path.name} lookout/GPS mapping")
+            else:
+                verified.append(str(path.relative_to(resources)))
+            offset = 212
+            for _ in range(2):
+                offset += 8 + struct.unpack_from("<I", driving, offset+4)[0]
+            length, packed = struct.unpack_from("<II", driving, offset)
+            water = zlib.decompress(driving[offset+8:offset+8+packed])
+            a.check(len(water) == length, "Invalid shoreline in "+code)
+            match(dest("water.bin"), water)
+    return verified
+
+
+def revision_lock(repo, revision):
+    """Read a previous lock without switching branches or touching the working tree."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    commit = git("rev-parse", "--verify", "--end-of-options", revision+"^{commit}")
+    return commit, json.loads(git("show", commit+":web/gpu/asset-lock.json"))
+
+
+def compare_revision(repo, revision, new, rows):
+    previous, old = revision_lock(repo, revision)
+
+    def differences(family):
+        left, right = old[family], new[family]
+        return [key for key in sorted(left.keys() | right.keys()) if left.get(key) != right.get(key)]
+
+    changed = differences("catalogues")
+    runtime = differences("runtime")
+    other = [key for key in ("rig", "gameplay") if old.get(key) != new.get(key)]
+    print("Compared with", previous, "•", len(changed), "changed catalogues")
+    changes = {}
+    for name in changed:
+        before = old["catalogues"].get(name, {})
+        after = new["catalogues"].get(name, {})
+        status = rows.get(name, {}).get("projection", "shared image" if after and name.endswith(".png") else "removed")
+        changes[name] = {"previous": before, "current": after, "projection": status}
+        print(f"  {name:16} {before.get('pages', 0):5} → {after.get('pages', 0):5} source pages   {status}")
+    if runtime:
+        print("Review changed runtime files:", ", ".join(runtime))
+    if other:
+        print("Review changed shared data:", ", ".join(other))
+    return {"base": previous, "world": old["world"], "combined": old["combined"],
+            "catalogues": changes, "runtime": runtime, "other": other}
+
+
+def audit(args):
+    sys.path.insert(0, str(args.repo.resolve() / "web" / "gpu"))
+    import assetio as a
+    product = args.product.resolve()
+    resources = product / "Contents" / "Resources" if product.suffix == ".app" else product
+    if resources.name == "bundles":
+        resources = resources.parent
+    bundle = resources / "bundles"
+    if not (bundle / "pages").is_dir():
+        raise FileNotFoundError("Expected a built .app, Resources, or bundles directory: " + str(product))
+    lock = read(a.HERE / "asset-lock.json")
+    source_commit = None
+    if args.source:
+        source_commit, expected_lock = revision_lock(args.repo, args.source)
+        a.check(lock == expected_lock, "Local asset lock differs from " + source_commit)
+        print("Selected asset source", source_commit)
+    if args.world and args.world != lock["world"]:
+        raise ValueError("Source world differs from pinned world " + args.world)
+    if not args.quick:
+        # Includes all gzip extents, support chunks, rig transforms, runtime
+        # placement/shading modules and both complete source fingerprints.
+        a.check(a.revision() == lock, "Source revision differs from asset-lock.json")
+    print("Source world", lock["world"])
+    print("Source combined", lock["combined"])
+    print("Product", bundle)
+    errors, warnings = [], []
+    if set(lock["catalogues"]) != set(a.TAGS) | set(a.PNG):
+        raise ValueError("The source catalogue list changed. Update assetio and native coverage together.")
+    source_meta, app_meta = {}, {}
+    source_set, app_set, readers = set(), set(), set()
+    rows = {}
+
+    def pages(data, meta):
+        refs = set()
+        for block in a.records(data):
+            for name, _, n, width, size, digest, _ in a.chunks(block):
+                info = (size, digest, n*width)
+                a.check(meta.setdefault(name, info) == info, "Conflicting reference " + name)
+                refs.add(name)
+        return refs
+
+    def size(refs, meta):
+        return sum(meta[key][0] for key in refs)
+
+    print("Catalogue        source   app  reader    app bytes   detail tiles     projection")
+    for tag in a.TAGS:
+        src = a.catalogue(tag)
+        src_refs = pages(src, source_meta)
+        source_set.update(src_refs)
+        digest = sha(a.canonical(src))
+        a.check({"sha256": digest, "bytes": size(src_refs, source_meta), "pages": len(src_refs)}
+                == lock["catalogues"][tag], "Stale source catalogue " + tag)
+        expected = projection(tag, src, a.PARKS)
+        expected_hash = sha(a.canonical(expected)) if expected is not None else None
+        path = bundle / (tag+".json")
+        actual = read(path) if path.is_file() else None
+        actual_hash = sha(a.canonical(actual)) if actual is not None else None
+        shape = "complete" if expected_hash == digest else "subset" if expected else "absent"
+        if actual_hash != expected_hash:
+            shape = "MISMATCH"
+            errors.append(f"{tag} catalogue differs, expected {expected_hash}, found {actual_hash}")
+        app_refs = pages(actual, app_meta)
+        app_set.update(app_refs)
+        used = set()
+        if actual is not None and expected is not None:
+            used = pages(list(native_blocks(tag, actual, a.PARKS)), app_meta)
+            readers.update(used)
+        tiles, total_tiles = len((actual or {}).get("pages", [])), len(src.get("pages", []))
+        row = {"source": len(src_refs), "app": len(app_refs), "reader": len(used),
+               "source_bytes": size(src_refs, source_meta), "app_bytes": size(app_refs, app_meta),
+               "reader_bytes": size(used, app_meta), "detail_tiles": [tiles, total_tiles],
+               "projection": shape, "source_sha256": digest, "app_sha256": actual_hash}
+        rows[tag] = row
+        tile_count = f"{tiles}/{total_tiles}" if total_tiles else "—"
+        print(f"{tag:16} {len(src_refs):6} {len(app_refs):5} {len(used):7} {row['app_bytes']:12,} {tile_count:>14}     {shape}")
+
+    # A missing or stale reference fails even when another valid copy of
+    # that page happens to be present elsewhere in the product.
+    valid = set()
+    for name in sorted(app_set):
+        path = bundle / name
+        count, digest, _ = app_meta[name]
+        if source_meta.get(name) != app_meta[name]:
+            errors.append("Page identity absent from main " + name)
+        elif not path.is_file() or path.stat().st_size != count or sha(path.read_bytes()) != digest:
+            errors.append("Missing or corrupt staged page " + name)
+        else:
+            valid.add(name)
+    disk = {p.relative_to(bundle).as_posix() for p in (bundle/"pages").rglob("*.bin")}
+    extras = sorted(disk - app_set)
+    if extras:
+        warnings.append(f"{len(extras)} unreferenced .bin files left in product, e.g. {extras[0]}")
+    stamp = resources / "ParkData.json"
+    if stamp.is_file() or product.suffix == ".app":
+        expected = {"world": lock["world"], "combined": lock["combined"], "stagedPages": len(app_set)}
+        if not stamp.is_file() or read(stamp) != expected:
+            errors.append("Missing or stale ParkData.json in the Mac product")
+    comparison = compare_revision(args.repo, args.since, lock, rows) if args.since else None
+    native = readers & valid
+    def stat(refs):
+        return {"pages": len(refs), "bytes": size(refs, source_meta)}
+    totals = {"source": stat(source_set), "verified": stat(valid), "reader": stat(native),
+              "not_staged": stat(source_set - valid), "staged_without_reader": stat(valid - native)}
+    for name, item in totals.items():
+        print(f"{name:24} {item['pages']:6,} distinct pages, {item['bytes']:12,} packed bytes")
+    print("Native reader figures are a static inventory, not observed draws or gameplay parity.")
+    aux = check_aux(a, resources, errors)
+    print(f"Matched {len(aux)}/35 derivatives (15 race traces, 18 visit files and 2 PNGs).")
+    if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
+        errors.append("Full source catalogue and reader coverage has not been reached")
+    if args.require_clean:
+        errors.extend(warnings)
+    if args.json:
+        report = {"world": lock["world"], "combined": lock["combined"], "source_verified": not args.quick,
+                  "rows": rows, "totals": totals, "orphan_pages": extras, "warnings": warnings, "errors": errors,
+                  "verified_derivatives": aux, "unread_pages": sorted(valid-native),
+                  "missing_pages": sorted(source_set-valid)}
+        report["source_commit"] = source_commit
+        if comparison:
+            report["changes"] = comparison
+        args.json.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
+    for issue in warnings:
+        print("WARNING", issue, file=sys.stderr)
+    for issue in errors[:12]:
+        print("ERROR", issue, file=sys.stderr)
+    if errors:
+        print(f"FAIL • {len(errors)} native coverage errors", file=sys.stderr)
+        return 1
+    print("PASS • current native staging contract and referenced bytes match the selected source")
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("product", nargs="?", type=Path, default=HERE.parent / ".build/DerivedData/Build/Products/Release/Parkbound.app")
+    ap.add_argument("--repo", type=Path, default=HERE.parents[1], help="Game source root (default: checkout containing apple/)")
+    ap.add_argument("--source", help="Require the complete source lock at a specific Git revision, e.g. origin/main")
+    ap.add_argument("--since", help="Compare this source with the locked catalogues and runtime at a Git revision")
+    ap.add_argument("--world", help="Require a specific source world SHA-256")
+    ap.add_argument("--json", type=Path, help="Write a machine-readable inventory and omission lists")
+    ap.add_argument("--quick", action="store_true", help="Skip full source decoding; still hash app pages and source catalogues")
+    ap.add_argument("--require-clean", action="store_true", help="Reject unreferenced page files in incremental products")
+    ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
+    try:
+        sys.exit(audit(ap.parse_args()))
+    except subprocess.CalledProcessError as exc:
+        print("FAIL • cannot read comparison revision:", exc.stderr.strip(), file=sys.stderr)
+        sys.exit(1)
+    except (OSError, ValueError, ImportError, KeyError, TypeError, IndexError, struct.error, zipfile.BadZipFile, zlib.error) as exc:
+        print("FAIL •", exc, file=sys.stderr)
+        sys.exit(1)

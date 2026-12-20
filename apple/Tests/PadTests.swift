@@ -45,6 +45,26 @@ import GameController
         let menu = PadReading(native,swap:true,zone:0.14)
         precondition(menu.keys.isSuperset(of:[.accept,.right,.menu]))
         let pad = GamePad()
+        pad.attach(snapshot,index:0)
+        // Invoke the installed callbacks directly so duration and scheduling
+        // of a synthetic controller press do not depend on this host's run loop.
+        func tap(_ button: GCControllerButtonInput) {
+            guard let callback = button.pressedChangedHandler else { fatalError("Missing action callback") }
+            callback(button, 1, true)
+            callback(button, 0, false)
+        }
+        tap(native.leftShoulder)
+        tap(native.rightShoulder)
+        tap(native.buttonY)
+        precondition(pad.takeTaps([]) == [.lb,.rb,.north] && pad.takeTaps([]).isEmpty)
+        tap(native.leftShoulder)
+        precondition(pad.takeTaps([.lb]).isEmpty)
+        tap(native.leftShoulder)
+        precondition(pad.takeTaps([]).isEmpty)
+        tap(native.buttonY)
+        pad.attach(nil,index:0)
+        precondition(pad.takeTaps([]).isEmpty && native.buttonY.pressedChangedHandler == nil)
+        print("PASS • sub-frame shoulder and boost taps, no duplicate edges or taps after disconnect")
         _ = pad.discover()
         print("PASS • neutral gate, latched confirm, menu repeat, stick dead zone, pad layouts. Connected gamepad: \(pad.name ?? "none").")
     }

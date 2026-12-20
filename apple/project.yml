@@ -17,8 +17,8 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 4
-    MARKETING_VERSION: 0.4.0
+    CURRENT_PROJECT_VERSION: 5
+    MARKETING_VERSION: 0.5.0
     SWIFT_OBJC_BRIDGING_HEADER: Core/Explore.h
     PRODUCT_BUNDLE_IDENTIFIER: com.rustyameadows.parkbound
     INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.games
@@ -43,7 +43,15 @@ targets:
         buildPhase: resources
       - path: Geometry/Resources/cast-poses.json
         buildPhase: resources
+      - path: Geometry/Resources/cast-studio.json
+        buildPhase: resources
       - path: Geometry/Resources/cast-acting.bin
+        buildPhase: resources
+      - path: Audio
+        includes: ["*.m4a"]
+        buildPhase: resources
+      - path: ../explore
+        includes: [sand_l.wav, sand_r.wav, loam_l.wav, loam_r.wav, boards_l.wav, boards_r.wav, dispatch.wav, patch.wav, stow.wav]
         buildPhase: resources
       - path: ../sounds
         includes: [block.wav, return.wav, engine.wav, valves.wav, charge1.wav, charge2.wav, charge3.wav, boost.wav, hop.wav, land.wav, tick.wav, go.wav, lap.wav, finish.wav, clean_pass.wav, drift.wav, pickup.wav, bump.wav, canopy.wav, firefly.wav, gust.wav, stone.wav, weed.wav, aurora.wav, sun.wav]

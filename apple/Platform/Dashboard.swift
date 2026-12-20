@@ -65,7 +65,33 @@ enum Screen: Equatable {
 @MainActor @Observable final class Dashboard {
     var mode: Screen = .desk
     var exploringStop: ExploreStop { ExploreStop.all.first { $0.code == exploreCode } ?? ExploreStop.all[0] }
-    var exploreCode = "SKUL"
+    var exploreCode = "JOTR"
+    var visitMode = 0
+    var arrivalByPark = [String:Int]()
+    var startOnMap = false
+    var cameraInfo: FlightReadout?
+    var message = ""
+    var mouseLook = false
+    var controlsPage = 0
+    var arrivalIndex: Int { arrivalByPark[exploreCode] ?? 0 }
+    var visitModes: [String] { ["Free drive","On foot","Guided visit"] }
+    var arrivals: [String] { ExploreSession.starts(exploreCode) }
+    func selectArrival(_ delta:Int) {
+        guard visitMode != 2, !arrivals.isEmpty else { return }
+        arrivalByPark[exploreCode] = (arrivalIndex+arrivals.count+delta)%arrivals.count
+    }
+    func selectPark(_ delta:Int) {
+        let all = ExploreStop.all
+        let index = all.firstIndex { $0.code == exploreCode } ?? 0
+        focus = (index+delta+all.count)%all.count
+        exploreCode = all[focus].code
+    }
+    func selectVisit(_ delta:Int) { visitMode = (visitMode+delta+3)%3 }
+    func depart(map:Bool = false) {
+        guard !map || visitMode != 2 else { return }
+        startOnMap = map
+        command(.explore)
+    }
     var explore: ExploreSession?
     var splitSetup = false
     var secondary: Dashboard?
@@ -77,9 +103,18 @@ enum Screen: Equatable {
     var missing = Set<Int>()
     var pair: [Int] { [trip.driver,trip.secondDriver] }
     func padIndex(_ seat: Int) -> Int { reversed ? 1-seat : seat }
+    /// With one pad, the other player gets the full keyboard and mouse.
+    /// Reserve arrows for driving only when two players share one keyboard.
+    var keyboardSeat: Int? {
+        (0...1).first { seat in
+            let i = padIndex(seat)
+            return !devices.indices.contains(i) || devices[i].isEmpty
+        }
+    }
+    func usesArrows(_ seat: Int) -> Bool { seat == 1 && devices.allSatisfy(\.isEmpty) }
     func deviceLabel(_ seat: Int) -> String {
         let i = padIndex(seat)
-        guard devices.indices.contains(i), !devices[i].isEmpty else { return seat == 0 ? "Keyboard · WASD" : "Keyboard · Arrows" }
+        guard devices.indices.contains(i), !devices[i].isEmpty else { return usesArrows(seat) ? "Keyboard · Arrows" : "Keyboard · WASD" }
         let name = devices[i].replacingOccurrences(of:" Wireless Controller",with:"")
             .replacingOccurrences(of:" Controller",with:"")
         return "Pad \(i+1) · "+(name.isEmpty ? devices[i] : name)
@@ -153,11 +188,11 @@ enum Screen: Equatable {
     var victory = false
     var cameraIndex = 0
     var studioIndex = 0
+    var studioDetail = 0
     var studioCue: Int?
     func cycleCue(_ delta: Int) {
         let n = DriverActing.cueNames.count
-        let i = ((studioCue ?? n)+delta+n+1)%(n+1)
-        studioCue = i == n ? nil : i
+        studioCue = ((studioCue ?? (delta > 0 ? -1:0))+delta+n)%n
     }
     @ObservationIgnored var saveTrip: (Trip) -> Void = { $0.save() }
     @ObservationIgnored private var pointer = NSEvent.mouseLocation
@@ -204,10 +239,6 @@ enum Screen: Equatable {
         [(secondary == nil ? "Auto gas in races" : "P1 auto gas",trip.autoGas ? "On" : "Off"),
          ("Sound",trip.muted ? "Off" : "On"),("Control hints",trip.hints ? "On" : "Off"),
          ("Rendering",["Performance","Balanced","High detail"][trip.quality]),
-         ("Right stick",["Slow","Normal","Fast"][trip.cameraSpeed]),
-         ("Invert camera Y",trip.invert ? "On" : "Off"),
-         ("Stick dead zone",["8%","14%","23%"][trip.deadzone]),
-         ("Confirm & brake",trip.swap ? "Swapped" : "Default"),
          ("Controller vibration",trip.rumble ? "On" : "Off")] + (secondary == nil ? []:[("P2 auto gas",trip.secondGas ? "On":"Off")])
     }
     var setup: [(String,String)] {
@@ -220,7 +251,7 @@ enum Screen: Equatable {
     }
     var count: Int {
         switch mode {
-        case .destinations: ExploreStop.all.count + 2
+        case .destinations: ExploreStop.all.count
         case .desk: menu.count
         case .setup: setup.count + 1
         case .drivers: 12
@@ -232,7 +263,12 @@ enum Screen: Equatable {
         default: 1
         }
     }
-    init(trip: Trip = .load()) { self.trip = trip }
+    init(trip: Trip = .load()) {
+        self.trip = trip
+        // The legacy Mac face swap was a positional remap. Read old saves,
+        // but use the Linux button labels for all stock controllers.
+        self.trip.swap = false
+    }
     func screen(_ new: Screen, _ index: Int = 0) { pointer = NSEvent.mouseLocation; mode = new; focus = index }
     func open(_ new: Screen, _ index: Int = 0) {
         stack.append((mode,focus))
@@ -246,6 +282,10 @@ enum Screen: Equatable {
         mouse()
         wantsPad = false
         focus = index
+        if mode == .destinations && key == .accept && ExploreStop.all.indices.contains(index) {
+            exploreCode = ExploreStop.all[index].code
+            return
+        }
         input(key)
     }
     func adjust(_ sign: Int) {
@@ -280,11 +320,7 @@ enum Screen: Equatable {
             case 1: trip.muted.toggle()
             case 2: trip.hints.toggle()
             case 3: trip.quality = next(trip.quality)
-            case 4: trip.cameraSpeed = next(trip.cameraSpeed)
-            case 5: trip.invert.toggle()
-            case 6: trip.deadzone = next(trip.deadzone)
-            case 7: trip.swap.toggle()
-            case 9: trip.secondGas.toggle()
+            case 5: trip.secondGas.toggle()
             default: trip.rumble.toggle(); if trip.rumble { command(.pulse) }
             }
         default: break
@@ -294,7 +330,6 @@ enum Screen: Equatable {
         switch mode {
         case .setup where focus >= count-2: focus-(count-2)
         case .paused where (5...6).contains(focus): focus-5
-        case .destinations where focus >= ExploreStop.all.count: focus-ExploreStop.all.count
         default: nil
         }
     }
@@ -315,7 +350,21 @@ enum Screen: Equatable {
             return
         }
         if mode == .lobby { join(0,key); return }
+        if mode == .controls && [.lb,.rb].contains(key) { controlsPage = 1-controlsPage; return }
+        if mode == .destinations {
+            switch key {
+            case .left,.right: selectPark(key == .left ? -1:1)
+            case .up,.down,.north: selectVisit(key == .up ? -1:1)
+            case .lb,.rb: selectArrival(key == .lb ? -1:1)
+            case .west: depart(map:true)
+            case .back,.rt: goBack()
+            case .accept,.menu: depart()
+            default: break
+            }
+            return
+        }
         if mode == .map {
+            if key == .back && explore?.closeJournal() == true { return }
             if [.back,.map,.menu].contains(key) || (race != nil && key == .accept) { command(.resume) }
             else { explore?.mapKey(key) }
             return
@@ -367,9 +416,7 @@ enum Screen: Equatable {
             case 4: open(.settings)
             default: open(.controls)
             }
-        case .destinations:
-            exploreCode = ExploreStop.all[focus].code
-            command(.explore)
+        case .destinations: depart()
         case .setup:
             switch focus {
             case 0: startRace()

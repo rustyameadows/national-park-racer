@@ -1,78 +1,173 @@
-# PARKBOUND for Mac
+# PARKBOUND for Mac · 0.5
 
-Choose **Race → Start race** to drive three laps in Joshua Tree. Choose **Course** for all 13 parks, **Driver** for all 12 racers, or **Mode** for Watch and Time trial. **Split screen** starts a local race with two human players and ten rivals. **Explore** opens five trailheads. The app runs offline. Both race and Explore gauges read miles per hour.
+**Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
+
+The native Mac game runs offline on Apple silicon. It includes 13 three-lap courses, 12 drivers, local split screen, Model Studio and five Explore trailheads. The five entries cover four local landscapes. Wider regional terrain and some race detail remain outside this build. See [Park data coverage](PARK_DATA.md) for the exact scope and how to check a built app.
+
+## The desk and controllers
+
+Click **Race** for setup, including Time trial. Return starts an ordinary race immediately using the current selections. Space opens the highlighted desk card. With a controller, move the left stick to highlight a card and press A to select it. The D-pad at the desk changes the course and driver directly.
+
+With a mouse, scroll on the left side of the desk to change courses or on the right to change drivers. Right-click to cycle rivals. In the Explore picker the same wheel zones change the trailhead and travel mode. Right-click to go back from Explore, Controls, the item guide or the course atlas.
+
+These tables use standard Xbox labels. Follow the device prompts for PlayStation or Nintendo. L3 and R3 mean press the left or right stick. **View** is the map button, shown as Create or − on other layouts. **Menu** is Options or +.
+
+| From the desk | Keyboard | Controller |
+| --- | --- | --- |
+| Course / driver | ← → or A D / ↑ ↓ or W S | D-pad left right / up down |
+| Start race / Watch | Return / Tab | A with Race selected / Y |
+| Explore | E | RT |
+| Split screen setup | 2 | Highlight Split screen, then A |
+| Model Studio / course atlas | Z / C | R3 / View |
+| Race rules / rivals / starting grid | I / Q / F3 | X / B / LT |
+| Day or night / weather | N / F | LB / RB |
+| Controls / item guide | F1 or slash / P | Menu / L3 |
+
+In setup, use ↑ / ↓ to choose a row and ← / → to change it. Return or A opens a picker or activates the highlighted action. Menu starts the prepared race or opens the split lobby. Escape or B goes back from a picker. **Escape at the desk quits the game.** If your Mac uses F1–F3 for system controls, hold Fn with the function key.
+
+Connect an extended controller over Bluetooth or USB. **Controls** has two pages. Switch with Tab or either shoulder. In **Test controller**, move the sticks, squeeze the triggers and press buttons to see the input. A tests vibration on supported hardware. Menu or Escape leaves the tester. **Settings** controls auto gas, sound, hints, rendering quality and vibration. Losing focus or disconnecting an active controller pauses play.
+
+## Racing
+
+**Race** puts you in a field of 12. Choose Friendly, Rally or Expert rivals and a fifth- or twelfth-place start. **Time trial** runs solo with boosts. **Watch** starts with an automatic driver. Take control at any point and keep the kart’s position, speed and lap progress.
+
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Accelerate / brake | W / S | A / B |
+| Steer | A / D | Left stick or D-pad left / right |
+| Hop, then drift through a bend | Hold Space while steering | Hold RB while steering |
+| Spend a boost / use a held item | Shift / E | Either trigger or Y / LB |
+| Look around / center | Drag or arrow keys / R or middle-click | Right stick / R3 |
+| Change chase distance / look back | Z / hold X | D-pad up / hold X |
+| Hand off to the automatic driver or take over | G, or Return to take over | D-pad down |
+| Toggle first-lap scenic cameras in Watch | C | Looking around exits the scenic camera |
+| Toggle auto gas | T | Pause, then D-pad right |
+| Open or close the course map | M, or click the solo minimap | View |
+| Pause / resume | P or Escape | Menu |
+| Restart | F2 or click Restart in pause | Y while paused |
+| Toggle items during a race | I while paused | X while paused |
+| Toggle sound / vibration / overlay | K / U / H | L3 while paused toggles vibration |
+| Return to desk | B while paused or at results | B while paused or at results |
+
+Release the accelerator and hold the brake at rest to reverse. Hold both pedals to stop without reversing. Auto gas accelerates when you release the brake. You still steer, drift and decide when to use items. Automatic driving also takes over steering and item decisions.
+
+**Full race** includes four-lane mystery pins and seven items. Collect a pin and use the item when ready. **Boosts only** removes pins. **Driving only** keeps drafting and slides without the boost bank. The pause shortcut switches between Full race and Boosts only. It clears held items. In powered races, drift into the turn and release without braking to get a kick on exit. Clean driving and drafting also refill the bank.
+
+At results, choose **Race again**, **Race setup** or **Return to desk**. Return starts another run under your control. F2 restarts the current mode. In a solo session, G starts a new Watch race. I switches items on or off before the next run when the rules allow it. The best lap for each course is saved locally when a player-started race or time trial finishes. Both split seats are eligible. Starting in Watch keeps that run out of the records even if you take over.
 
 ## Two players on one Mac
 
-Choose **Split screen → Choose players**. Set the course, rivals, grid, rules, light and forecast before choosing players. The gold player drives on the left and the mint player drives on the right. Connect one or two extended controllers by Bluetooth or USB. The two cards show the assigned devices. Use Y, Triangle, the displayed top button or Tab to swap controllers. Each player chooses a different driver with left and right, then presses the displayed confirm button. When both are ready, press confirm or Menu to start.
+Choose **Split screen → Choose players** after setting the course, rules, grid and conditions. Gold drives on the left and mint on the right, alongside ten rivals. Use two controllers, one shared keyboard or a mix. The cards show each seat’s device. With one controller, the other player gets WASD and the mouse on either side. The table below applies when both players share a keyboard.
 
 | Action | Left player | Right player |
 | --- | --- | --- |
-| Choose a driver | A and D | Left and right arrows |
-| Ready up | Space | Return |
-| Drive and brake | WASD | Arrow keys |
-| Drift | Space | Comma |
-| Boost | Shift | Period |
-| Item | E | Slash |
-| Cycle view and look back | Z and X | J and L |
-| Toggle auto gas | T | I |
+| Pick driver | A / D | ← / → |
+| Ready | Space | Return |
+| Accelerate / brake / steer | W / S / A D | ↑ / ↓ / ← → |
+| Drift / boost / item | Space / Shift / E | Comma / period / slash |
+| Change view / hold to look back | Z / X | J / L |
+| Toggle auto gas in lobby or race | T | I |
 
-You can also share a keyboard or combine either keyboard layout with a controller. Each player's auto gas is separate. Use the left face button on the player card or press the left stick while racing. Either controller can pause or show the shared course map. Both players get their own camera, place, laps, speed, boost and items. The first finisher keeps their time and position. Results appear after both finish. If a controller drops, reconnect it to the open seat or resume with the indicated keyboard layout. The remaining controller stays with its player.
+On a controller, choose a driver with left / right or the shoulders. X toggles auto gas in the lobby. Tab or Y swaps controller assignments and clears both ready checks. Each player confirms with A or their own ready key. When paired with a controller, the keyboard player readies with Space or Return. Once both are ready, confirm again or press Menu to start.
 
-## Explore and Lost & Found
+Both players have independent cameras, items, auto gas and finish times. D-pad down hands just that seat to the automatic driver. Either controller can pause or show the shared map. If a controller drops, reconnect it to the vacant seat or resume using the keyboard. Release held controls before setting off again. Results appear when both players finish.
 
-Skull Rock and Jumbo Rocks are two entries into the same drive area, with a 2.75 km guide loop. The three trailheads marked with a backpack offer Lost & Found. Visit Hidden Valley in Joshua Tree, Hall of Mosses in Olympic or Cook’s Meadow in Yosemite. Drive through a gold ring to collect an item. A teal ring marks a requested item that earns a bonus stamp. Drive to the ranger window to return the contents of your bag. Stations keep separate local journals, patch collections, records and shelves.
+## Explore
 
-Open the map with **M** or the controller’s view button. Use **Q / E** or the shoulders to switch between Map, Journal and Parks. Select a find or the station to follow the direction arrow. Use **X** or the left face button on a highlighted find to travel to its approach, then drive the last few metres yourself. Click the map to set a free pin. Follow the trail for directions along a loop. You steer throughout.
+Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ to choose **Free drive**, **On foot** or **Guided visit**. In the first two modes, use the bracket keys or LB / RB to change **Start at**. The three nature trails have 19 additional arrival points between them. Press Return or A to start. M on the keyboard or X on the controller opens the map first. A guided visit starts at the first view or on the shared Skull Rock loop. You can also launch the guide from your current spot with G.
 
-## Weather, time and driver motion
-
-Use the race setup, Explore picker or pause menu. **N** cycles Day, Golden hour and Night. **F** cycles Fair, Local, Rain and Snow. Local follows the park, including leaf fall, steam, fog, sun showers, sand and gypsum drift. Conditions change lighting and visibility. Water, powder and grit affect traction. The forecasts are selectable game presets and do not use live weather data.
-
-Open **Driver**, highlight a racer and press **Z** or the top face button. In Model Studio, **Space** or the top face button cycles all 24 performance cues and the automatic preview. Use the arrows to change the camera angle.
-
-## The controller path
-
-Connect an extended gamepad via Bluetooth or USB, then open **Controls → Test controller**. The tester reads the actual device, sticks, triggers and buttons. Press Menu to leave the test or Escape on the keyboard. Open Settings if the face buttons are reversed, the camera needs inverting or a resting stick drifts.
-
-| Action | Keyboard and mouse | Standard controller |
+| On the ground | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Move around menus | Arrows or WASD, click a choice | D-pad or left stick |
-| Select, go back | Enter, Escape | A, B |
-| Change a setup value | Left and right or click the arrows | Left and right |
-| Start a prepared race | Choose Start race | Choose Start race or press Menu |
-| Accelerate, brake | W, S | A, B |
-| Steer | A and D | Left stick or D-pad |
-| Hop, then drift in Race | Hold Space while steering | Hold RB while steering |
-| Charge and release a jump in Explore | Space | Either shoulder |
-| Use an item in Full race | E | LB |
-| Boost | Shift | Either trigger or Y |
-| Orbit, center, look back | Drag, R, hold X | Right stick, R3, hold X |
-| Cycle chase distance | Z | D-pad up |
-| Open and close map | M | View |
-| Pause and resume | Escape or P | Menu |
-| Take over in Watch | Enter | A |
-| Restart | F2 or Pause → Restart | Pause → Restart or Y while paused |
-| Inspect selected kart | Z in the driver picker | Y in the driver picker |
-| Change inspection angle | Left or right, drag, scroll to zoom | Left or right, right stick |
-| Leave session | B when paused or finished | Choose Return to desk |
+| Drive / brake / steer | W / S / A D | A / B / left stick or D-pad |
+| Charge a kart jump and release, or tap in the air for a trick | Space | Either shoulder |
+| Step out or get back in | V | L3 |
+| Walk relative to the camera / stop | WASD / Space | Left stick / RB |
+| Boost the kart or run on foot | Shift | Either trigger or Y |
+| Look around / center | Drag or arrows / R or middle-click | Right stick / R3 |
+| Driver’s view or chase / look back | Z / hold X | Tap D-pad up in the kart / hold X |
+| Zoom | Wheel or + / − | Pause, then D-pad up / down |
+| Open the map | M | View |
+| Lost & Found or Campsites | L, or click the field radio where shown | Hold D-pad down |
+| Guided visit | G | Tap D-pad down |
+| Free camera | Tab | Hold D-pad up |
+| Return to the trail / previous spot | T / U | On the map, D-pad left / L3 |
+| Save a postcard / hide the overlay | O / H | X in flight, on a guided visit or paused from the live scene |
+| Pause / resume | P or Escape | Menu |
+| Return to desk | B on the ground or Backspace on the map | B from pause |
 
-PlayStation and Nintendo layouts use device-specific prompts. Where the OS reports a generic pad, the standard layout and manual swap are available. Losing focus or unplugging the active pad pauses driving. Release the controls before resuming. Rumble is optional on supported hardware.
+In a kart, Shift or a trigger accelerates and boosts even from rest. Hold the normal accelerator as you release boost to keep driving. Press **C** to look around without holding the mouse button. Escape releases the mouse first. Use **Restart** in the pause panel to return to the selected start. To change from walking to driving, find a flat spot with room for the kart.
 
-From the desk, **C** opens the course atlas, **E** opens the trailheads, **P** shows the item guide and **F1** opens Controls. On the road **H** hides the HUD, **K** mutes audio and **T** toggles auto gas for races. In Explore, hold brake at rest to reverse. Use **F2** to reset to the selected trailhead.
+### Map, lookouts and travel
 
-## Races and records
+North is up. The red line is the guided loop and the teal line traces your recent route. A destination arrow points straight at your pin. You choose a way around obstacles. Click **Parks** to change trailheads. The coordinates describe the simulated world. Use official park maps for a real visit.
 
-- Full race includes the four-lane mystery pins, seven items, drafting, drift charge and boosts. See **Controls → Item guide**. Boosts only removes the pickups. Driving only keeps drafting and slides without the boost bank.
-- Pick Friendly, Rally or Expert and a 5th or 12th place start. Watch uses the same field as Race. Taking control keeps current progress. Time trial uses a solo field and boosts.
-- The HUD shows place, laps, map, timer, gear, speed, drafting, held item and remaining effect time. Results offer a replay, another setup or a return to the desk.
-- Preferences and the best lap per course are local to this Mac user. A lap record is saved after completing a player-started race or time trial. Both seats are eligible after a split race. An observed race or Watch takeover cannot overwrite it.
+| On the field map | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Pan or move the cursor | Drag | Left stick, moving to an edge to pan |
+| Zoom | Wheel, pinch or + / − | D-pad up / down |
+| Reset the map | R or middle-click | R3 |
+| Pin a name or open ground | Click | Move the cursor and press A |
+| Travel to a name or safe ground | Right-click | Move the cursor and press RT |
+| Join the loop | Click its red line | A on the red line |
+| Clear a pin / undo travel | X / U | X / L3 |
+| Go to a lookout | 1–5, click a number, or Q / E then Return | LB / RB then A |
+| Open the journal or campsite list | L | D-pad right |
+| Start or resume the guide | G | Y |
+| Back / close | Escape or M | B / View |
+
+RT requires an active cursor. Move the left stick first. Use LB / RB to return to the list and A to confirm a selection.
+
+**Skull Rock and Jumbo Rocks** share a 2.75 km loop. Guided travel from the Skull Rock trailhead includes a slower overlook approach. Open **Campsites** for all 124 numbered Jumbo Rocks sites. Use Q / E or LB / RB to step through them, or click a group and use the ±1 and ±10 buttons. Each number marks a picnic table. Click it to pin the table or right-click to travel. Return or A with a site selected places you on the nearest corrected road facing the table. The atlas uses 25 campground lanes.
+
+**Guided visits** follow the loop automatically. To stop at a nearby lookout while exploring on foot, press Return or tap D-pad up. Hidden Valley, Hall of Mosses and Cook’s Meadow each have five lookouts with field notes. Press 1–5 to go straight to a view, or Q / E or LB / RB during a tour to change views. Looking around at a stop pauses the countdown. Press G or D-pad down to continue from a view or pause and resume the moving guide. Move, press Return or press A to take over. Visited views stay marked until you quit. U returns to the previous spot after a jump or a guide handoff.
+
+### Lost & Found
+
+Hidden Valley in Joshua Tree, Hall of Mosses in Olympic and Cook’s Meadow in Yosemite have 594 hiding places between them. Walk or drive through a gold ring to collect an object. A teal ring marks the ranger’s request and earns a bonus stamp when returned. Bring the bag to the ranger window. Each park keeps its own journal, bag, returns, stamps, patch collection and backup on this Mac.
+
+Open **Lost & Found** with L or the radio. Select a hint or the station with Q / E, 6–9, a click or LB / RB. Return or A toggles tracking. Press **I** on the keyboard or **X** on the controller to start near the selected object or station. Cover the last few metres yourself to collect or return anything. K or Y toggles radio calls. Escape or B returns to the map.
+
+### Free camera and postcards
+
+Tab or a long press on D-pad up parks you in place. Use WASD or the left stick to fly. Look around as on the ground. E / Q or RB / LB raises or lowers the camera. Hold Shift or a trigger for faster travel. Use the wheel, + / − or D-pad up / down to zoom. R or R3 resets the camera.
+
+Aim the center ring at the ground. The distance is measured from your parked position. A gold dot marks a safe landing at the target or within 4.32 m. Use **Space or Y** to pin the point. Press **Return or A** to land in your current travel mode, or **Tab or B** to return to your parked position. Flying alone preserves your previous spot for undo. Release movement controls after landing, then set off again.
+
+Press **O** during Explore to save a clean PNG to `~/Pictures/PARKBOUND/Postcards`. On a controller use X in flight, at a guided view or while paused from the live scene.
+
+## Model Studio
+
+Press Z or R3 at the desk, or highlight a driver in **Driver** and press Z or Y.
+
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Change driver | ← → or A / D | LB / RB |
+| Frame a detail | 1–8 | D-pad left / right |
+| Next whole-kart angle | V | Y |
+| Orbit / pan | Drag / right-drag | Right stick orbits |
+| Zoom | Wheel, ↑ ↓ or + / − | D-pad up / down |
+| Choose a gesture | Q / E or click the gesture card | A advances |
+| Replay the gesture | Space | L3 |
+| Reset framing and automatic preview | R, 0 or double-click | X |
+| Hide the overlay / leave | H / Z or Escape | B leaves |
+
+The eight detail keys show the racer, face, tire, empty cockpit, nose, badge, eyes and tread. V cycles eight whole-kart angles. All 12 drivers have 24 performance cues. Replay from automatic preview starts the first cue.
+
+## Light, weather and rendering
+
+Race setup and the Explore picker offer Day, Golden hour and Night. **N** is a quick switch between Day and Night. **F** cycles Fair, Local, Rain and Snow. In Explore pause, D-pad left changes the light and right changes the weather. Local uses park-specific presets such as fog, steam, sun showers or gypsum drift. Wet, snowy and gritty surfaces change traction. No live weather service is used.
+
+The gauges show mph. The map and free camera use metres. **Settings → Rendering** sets the maximum scene width in pixels. SwiftUI draws at window resolution.
+
+| Quality | Race | Split, both views combined | Explore |
+| --- | ---: | ---: | ---: |
+| Performance | 1,280 | 1,120 | 1,440 |
+| Balanced | 1,600 | 1,440 | 2,048 |
+| High detail | 2,304 | 1,920 | 2,880 |
 
 ## Build and run
 
-Open `apple/Parkbound.xcodeproj`, select **Parkbound** and **My Mac**, and run. Use Release for timing. The checked-in project targets macOS 15 or later and has been tested on Apple silicon. It uses the project's Xcode configuration and local signing. No developer account, browser, game server or asset bake is required.
-
-From the repository root, the same build is available in Terminal.
+Use macOS 15 or later on Apple silicon, full Xcode and the repository’s checked-in GPU bundles and support files. Open `apple/Parkbound.xcodeproj`, select **Parkbound** and **My Mac**, then run. The command-line Release build uses local signing. From the repository root, run the following commands.
 
 ```sh
 apple/Tools/setup.sh
@@ -80,36 +175,35 @@ apple/Tools/build.sh
 open apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 ```
 
-The setup script uses the full Xcode app in /Applications by default. Set DEVELOPER_DIR for an alternate installation. It checks Swift and downloads the matching Metal Toolchain from Apple if necessary. The build uses the Python 3 supplied with Xcode to stage verified pages. Run `apple/Tools/build.sh --generate` with XcodeGen 2.46 or later after changing project.yml or adding source files.
+Setup looks in `/Applications/Xcode.app` by default. Set `DEVELOPER_DIR` for another installation. It checks the bundled assets and downloads the matching Metal toolchain from Apple if needed. Xcode’s Python 3 stages the verified game data. After adding sources or changing `project.yml`, run `apple/Tools/build.sh --generate` with XcodeGen 2.40 or newer.
+
+The game uses Swift 6, Metal and a C++20 driving core. Race simulation runs at 60 Hz and Explore kart physics at 120 Hz. The two split cameras share a scene and driver poses while maintaining independent view histories. For development, `PARKBOUND_GPU` can point at a matching staged bundles folder. The app runs without Godot. To regenerate the offline cast data, run `apple/Tools/setup.sh --with-godot`, `apple/Geometry/regenerate-cast.sh` and `apple/Geometry/regenerate-acting.sh` with the pinned Godot 4.5.1 tool.
 
 ## Verify
 
-From the repository root, use the following commands.
+Run these from the repository root. For the three regional terrain exports, run `apple/Tests/test-regions.sh` with Node 22.7+ and Xcode. This separate offline test compares Swift decoding and sampling with the production runtime. The base suite checks the driving core, decoded content, contact, geometry, controllers, racing and items. The Metal suite adds a Release build, walking, guided travel, campsite arrivals, flight, split screen, the menu and all 13 race courses.
 
 ```sh
 apple/Tools/test.sh
 apple/Tools/test.sh --metal
+```
+
+For individual checks and recordings, use the built executable.
+
+```sh
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
 "$game" --menu-smoke /tmp/ParkboundMenus
 "$game" --race-smoke /tmp/ParkboundRaces --all-courses
 "$game" --race-smoke /tmp/ParkboundProfile --retina --profile
+"$game" --race-smoke /tmp/ParkboundWeather --all-courses --local-forecast
 "$game" --race-movie /tmp/ParkboundReplay
 "$game" --split-smoke /tmp/ParkboundSplit --film
 "$game" --visit-smoke /tmp/ParkboundVisits
-"$game" --race-smoke /tmp/ParkboundWeather --all-courses --local-forecast
-"$game" --window-smoke
+"$game" --flight-smoke /tmp/ParkboundFlight --film
 "$game" --smoke /tmp/SkullRock --road
+"$game" --window-smoke
 ```
 
-The base suite tests C++ Explore, byte-level content decoding, contact, all cast rigs, sampled controller input, all 13 course surfaces, deterministic racing, shortcuts, item collection, use, respawn and effect geometry. The Metal suite builds the app and checks Explore, native menu navigation, and all 13 races. Run the app with MTL_DEBUG_LAYER=1 for Metal API validation.
+The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
 
-The window check briefly opens and drives a test window, which must have focus. The menu check uses two mutable Game Controller snapshots and separate unsaved trip settings. It renders real SwiftUI screens, including results from a simulated three-lap session. It cannot test Bluetooth, device labels on physical hardware or vibration. The race movie is an offline 60 Hz replay with the actual HUD and scripted takeover. Profiling measures completed Metal work, excluding display, audio and UI. The default race profile samples 120 moving frames each on Joshua Tree, Yosemite and Olympic.
-
-## Architecture and remaining work
-
-- The loader verifies catalogue pages and stages the original closed course traces, the two Joshua Tree branches, race scenery, cast, art and sounds. The app loads one course at a time. PARKBOUND_GPU can point at an alternate matching bundle for development.
-- RaceSession runs at 60 Hz in Swift with its own input queue, assisted lane model, AI and contact rules. The C++ Explore core runs at 120 Hz. Neither relies on display cadence. Matching final standings between different compiler builds is unverified.
-- The race renderer preserves packed instances, material tags and lighting. Human players use full rigs and grooms. AI rivals use reduced geometry. Two cameras share the scene and driver poses. Each retains its own temporal history. Metal draws the world, close shadows, contact shading, materials, item effects, temporal antialiasing and tone mapping. The Skull Rock renderer retains wheel impressions, airborne sand and the original lighting setup.
-- The default balanced mode limits width to 1600 in races and 2048 in Explore. High detail allows 2304 and 2880 respectively if the display supports them. Performance allows 1280 and 1440. Split screen caps total width at 1120, 1440 or 1920. SwiftUI uses the window’s backing resolution.
-- All 12 drivers use live wheel, body, hand, head and facial animation and a library of original performance tracks. Regenerate offline data with Godot 4.5.1 using apple/Tools/setup.sh --with-godot, apple/Geometry/regenerate-cast.sh and apple/Geometry/regenerate-acting.sh. The game runs natively without Godot.
-- Remaining work includes wider regional streaming, walking, automated tours, postcard tools, race handling comparisons, hardware controller checks and distribution signing. See [the completion plan](ROADMAP.md) and [the original Apple brief](../docs/apple-rebuild.md).
+Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.

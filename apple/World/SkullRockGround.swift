@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 /// Immutable park-space contact atlas from web/gpu/parks/formation.py.
 /// The ground is sampled every 50 cm, rock crowns every 25 cm. Visible
@@ -15,6 +16,7 @@ struct SkullRockGround: Sendable {
     struct Routes: Decodable, Sendable {
         let road, loop, approach, walk: [[Double]]
         let camp, spurs: [[[Double]]]
+        let campIds: [Int]?
     }
 
     private struct RouteTable: Decodable {
@@ -34,6 +36,9 @@ struct SkullRockGround: Sendable {
     }
 
     let routes: Routes?
+    /// Original x, z, cumulative metres and desired speed from the park drive.
+    let itinerary, introduction: [SIMD4<Double>]
+    let campground: JumboAtlas?
     static let west = 9_264.0
     static let north = 1_480.0
     static let width = 1_344.0
@@ -51,7 +56,7 @@ struct SkullRockGround: Sendable {
         self.code = code
         if ["JOTR","OLYM","YOSE"].contains(code) {
             walk = try VisitSurvey(content:content,code:code)
-            routes = nil
+            routes = nil; itinerary = []; introduction = []; campground = nil
             lookup = []; caps = []; bed = []; surfaces = Data()
             return
         }
@@ -101,11 +106,39 @@ struct SkullRockGround: Sendable {
             }
         }
         bed = heights
+        func samples(_ geometry:String,_ profile:String) throws -> [SIMD4<Double>] {
+            if meta.files[geometry] == nil && meta.files[profile] == nil { return [] }
+            guard let tour = meta.files[geometry], let pace = meta.files[profile] else {
+                throw ParkContentError.invalid("Missing guided drive profile")
+            }
+            guard tour.size == pace.size*3, pace.size%4 == 0, (16...400_000).contains(pace.size)
+            else { throw ParkContentError.invalid("Guided drive survey") }
+            let line = try content.load(tour), speeds = try content.load(pace)
+            return try line.withUnsafeBytes { path in
+                try speeds.withUnsafeBytes { velocity in
+                    let xyz = path.bindMemory(to:Float.self), speed = velocity.bindMemory(to:Float.self)
+                    var values = [SIMD4<Double>]()
+                    for i in speed.indices {
+                        let p = SIMD4(Double(xyz[3*i]),Double(xyz[3*i+1]),Double(xyz[3*i+2]),Double(speed[i]))
+                        guard p.x >= -1056, p.x < 288, p.y >= -320, (p.y < 896), (p.z > (values.last?.z ?? -1)),
+                              p.z < 10_000, p.w>0, p.w<=30 else { throw ParkContentError.invalid("Guided drive sample") }
+                        values.append(p)
+                    }
+                    return values
+                }
+            }
+        }
+        itinerary = try samples("tour","pace")
+        introduction = try samples("look","slow")
         if let draws = meta.files["draws"] {
             routes = try JSONDecoder().decode(RouteTable.self, from: content.load(draws)).routes
         } else {
             routes = nil
         }
+        let region = content.root.appendingPathComponent("JOTR-region.json")
+        if FileManager.default.fileExists(atPath:region.path) {
+            campground = try JumboAtlas(data:content.manifest("JOTR-region"),routes:routes)
+        } else { campground = nil }
     }
 
     func contains(x: Double, z: Double) -> Bool {
@@ -185,6 +218,10 @@ struct SkullRockGround: Sendable {
     /// No depenetration occurs when the footprint clears a rock's crown.
     func contact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
         guard contains(x: x, z: z), radius >= 0, radius.isFinite else { return (x, z) }
+        if let walk {
+            let q = walk.contact(SIMD2(x-10320,z-1800),radius:radius,limit:limit-46,chip:chip)
+            return (q.x+10320,q.y+1800)
+        }
         let u = (x - Self.west) * 4, v = (z - Self.north) * 4
         let s = (radius + 0.112) * 4
         let left = Int(max(0, (u - s).rounded(.up)))
@@ -257,8 +294,23 @@ struct VisitSurvey: Sendable {
         let visit: Visit
         let bounds: [Double]
     }
+    struct Lookout: Decodable, Sendable {
+        let title, note, source: String
+        let s: Double
+        let eye, target: SIMD3<Float>
+        let fov: Float
+    }
+    struct Navigation: Decodable, Sendable {
+        let lookouts: [Lookout]
+        let mapping: [Int]
+    }
+    let nav: Navigation
+    let scale: Float
     let bounds: SIMD4<Double>
-    let field, chart: Data
+    let field, chart, water: Data
+    private let bridges: [Bridge]
+    private let deck: [SIMD2<Int>:[Int]]
+    private let boards: [SIMD2<Double>]
     let size, grid: Int
     let line: [SIMD2<Double>]
     let length: Double
@@ -301,6 +353,17 @@ struct VisitSurvey: Sendable {
             guard let n = try url.resourceValues(forKeys:[.fileSizeKey]).fileSize, (20...limit).contains(n) else { throw invalid }
             return try Data(contentsOf:url,options:.mappedIfSafe)
         }
+        self.scale = scale
+        let nav = try JSONDecoder().decode(Navigation.self,from:content.manifest(code+"-views"))
+        guard nav.lookouts.count == 5, nav.mapping.count == 50,
+              nav.lookouts.allSatisfy({ (10...120).contains($0.fov) && $0.s >= 0 &&
+                  simd_abs($0.eye).max() < 10000 && simd_abs($0.target).max() < 50000 &&
+                  simd_distance_squared($0.eye,$0.target)>0.001 }) else { throw invalid }
+        self.nav = nav
+        let water = try read("water",limit:side*side)
+        guard water.count == side*side else { throw invalid }
+        self.water = water
+        bridges = Bridge.spans(code)
         let station = Self.station(code)
         post = station.0
         let axis = station.1
@@ -348,6 +411,23 @@ struct VisitSurvey: Sendable {
         }
         length = route.0
         line = route.1
+        guard nav.lookouts.allSatisfy({ $0.s < route.0 }) else { throw invalid }
+        let spans = path.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> [SIMD2<Double>] in
+            let count = Int(raw.loadUnaligned(fromByteOffset:16,as:UInt32.self))
+            return (0..<count).map { i in SIMD2<Double>(raw.loadUnaligned(fromByteOffset:20+8*i,as:SIMD2<Float>.self)) }
+        }
+        guard spans.count<128, spans.allSatisfy({ $0.x>=0 && $0.y>$0.x && $0.y<=route.0 }) else { throw invalid }
+        boards = spans
+        var cells = [SIMD2<Int>:[Int]]()
+        if !spans.isEmpty {
+            for (j,p) in route.1.enumerated() {
+                let station = Double(j)*route.0/Double(route.1.count)
+                guard spans.contains(where:{ station >= $0.x-1 && station <= $0.y+1 }) else { continue }
+                let key = SIMD2(Int(floor(p.x/6)),Int(floor(p.y/6)))
+                for i in -1...1 { for k in -1...1 { cells[key &+ SIMD2(i,k),default:[]].append(j) } }
+            }
+        }
+        deck = cells
         let archive = try read("ground",limit:48*1_048_576)
         var patches = [SIMD2<Int>:Tile](), relief = Data()
         try archive.withUnsafeBytes { (p: UnsafeRawBufferPointer) in
@@ -417,7 +497,7 @@ struct VisitSurvey: Sendable {
         chart = relief
     }
 
-    func height(_ x: Double, _ z: Double) -> Double {
+    private func bare(_ x: Double, _ z: Double) -> Double {
         guard abs(x)<10_000, abs(z)<10_000 else { return .nan }
         let key = SIMD2(Int((x/Double(grid)).rounded(.down)),Int((z/Double(grid)).rounded(.down)))
         return tiles[key]?.sample(x,z) ?? .nan
@@ -453,6 +533,11 @@ struct VisitSurvey: Sendable {
     }
 
     func surface(_ x: Double, _ z: Double) -> UInt8 {
+        let p = SIMD2(x,z)
+        if let bridge = bridges.first(where:{ $0.contains(p) }) {
+            return bridge.timber ? 2 : abs(dot(p-bridge.a,bridge.side))>bridge.road ? 3:5
+        }
+        if deckLift(p) != nil { return 2 }
         let i = min(size-1,max(0,Int((x-bounds.x)*2)))
         let j = min(size-1,max(0,Int((z-bounds.y)*2)))
         let k = 4*(i+j*size)
@@ -461,5 +546,265 @@ struct VisitSurvey: Sendable {
             return road >= 216 ? 5 : road >= 200 ? 6 : road >> 6
         }
         return field[k+2] > 24 ? 4 : 0
+    }
+}
+
+extension VisitSurvey {
+    /// Deck profile from crossings.gd. The bridge and the underlying riverbed
+    /// remain separate so the navigable strip can span the deep-water mask.
+    private struct Bridge: Sendable {
+        let a, axis, side: SIMD2<Double>
+        let start, end, length, crown, halfWidth, road, extra: Double
+        let timber: Bool
+        init(_ low: SIMD3<Double>,_ high: SIMD3<Double>,_ rise: Double,_ width: Double,
+             road: Double? = nil, extra: Double = 0) {
+            a = SIMD2(low.x,low.z)
+            let d = SIMD2(high.x,high.z)-a
+            axis = normalize(d)
+            side = SIMD2(axis.y,-axis.x)
+            length = simd_length(d)
+            start = low.y; end = high.y; crown = rise
+            halfWidth = width/2; self.road = (road ?? width)/2
+            self.extra = extra; timber = road == nil
+        }
+        func contains(_ p: SIMD2<Double>) -> Bool {
+            let d = p-a, u = dot(d,axis), v = dot(d,side)
+            return u>=0 && u<=length && v > -halfWidth && v < halfWidth+extra
+        }
+        func floor(_ p: SIMD2<Double>) -> Double {
+            let d = p-a, t = min(1,max(0,dot(d,axis)/length))
+            return start+(end-start)*t+crown*4*t*(1-t)+(abs(dot(d,side))>road ? 0.08:0)
+        }
+        static func spans(_ code: String) -> [Self] {
+            if code == "OLYM" { return [Self([-131.57,-12.671,163.42],[-127.28,-12.126,155.33],0.253,2.32)] }
+            guard code=="YOSE" else { return [] }
+            return [
+                Self([147.60,1.018,182],[139.81,1.68,245],0.47,11.90,road:7.24,extra:3.34),
+                Self([-357.32,1.54,-17.31],[-328.49,1.286,-2.21],0.21,8.22,road:7.32),
+                Self([-349.54,0.548,-30.68],[-322.50,0.49,-14.52],0.16,3.81),
+                Self([-173.56,-0.91,217.60],[-123.80,-1.06,263.95],0.52,3.26),
+                Self([-238.74,0.653,-98.17],[-275.73,0.44,-106.9],0.24,3.12),
+                Self([-331.14,0.98,-115.91],[-351.85,0.88,-100.59],0.14,3.12)
+            ]
+        }
+    }
+
+    private func deckLift(_ p: SIMD2<Double>) -> Double? {
+        guard !deck.isEmpty, let samples = deck[SIMD2(Int(floor(p.x/6)),Int(floor(p.y/6)))] else { return nil }
+        var nearest = 1.112*1.112, station = -1.0, foot = p
+        for j in samples {
+            let a = line[j], d = line[(j+1)%line.count]-a
+            let t = min(1,max(0,dot(p-a,d)/max(1e-8,dot(d,d))))
+            let q = a+d*t, dist = simd_distance_squared(q,p)
+            if dist < nearest {
+                nearest = dist; foot = q; station = (Double(j)+t)*length/Double(line.count)
+            }
+        }
+        for span in boards where station>=span.x && station<=span.y {
+            let t = min(1,min(station-span.x,span.y-station)/2.4)
+            return bare(foot.x,foot.y)+0.0725+0.19*t*t*(3-2*t)
+        }
+        return nil
+    }
+    func walkingUp(_ p: SIMD2<Double>) -> Double {
+        let onBridge = bridges.contains { $0.contains(p) }
+        func sample(_ x: Double,_ z: Double) -> Double { onBridge ? height(x,z):bare(x,z) }
+        let dx = sample(p.x+0.43,p.y)-sample(p.x-0.43,p.y)
+        let dz = sample(p.x,p.y+0.43)-sample(p.x,p.y-0.43)
+        return 0.86 / sqrt(0.86*0.86+dx*dx+dz*dz)
+    }
+    func height(_ x: Double, _ z: Double) -> Double {
+        let p = SIMD2(x,z)
+        var y = bare(x,z)
+        guard y.isFinite else { return .nan }
+        if let deck = bridges.first(where:{ $0.contains(p) }) { y = max(y,deck.floor(p)) }
+        if let raised = deckLift(p) { y = max(y,raised) }
+        return y
+    }
+    func contact(_ p: SIMD2<Double>, radius: Double, limit: Double, chip: Double) -> SIMD2<Double> {
+        let cell = SIMD2(Int(floor(p.x/6)),Int(floor(p.y/6)))
+        var out = p
+        if let nearby = contacts[cell] {
+            for obstacle in nearby where obstacle.kind != 2 {
+                let q = obstacle.p
+                guard limit + (obstacle.kind == 1 ? chip:0) <= Double(q.w) else { continue }
+                let center = SIMD2(Double(q.x),Double(q.y)), reach = radius+Double(q.z)
+                let offset = out-center, d = dot(offset,offset)
+                if d < reach*reach { out = center+(d>1e-8 ? normalize(offset) : SIMD2(1,0))*reach }
+            }
+        }
+        let right = SIMD2(outward.y,-outward.x)
+        let a = dot(out-post,right), b = dot(out-post,outward)
+        let dx = 2.19+radius-abs(a), dz = 1.57+radius-abs(b)
+        if dx>0 && dz>0 && limit<height(post.x,post.y)+stationHeight {
+            out += dx<dz ? right*(a<0 ? -dx:dx) : outward*(b<0 ? -dz:dz)
+        }
+        return out
+    }
+    func waterLevel(_ p: SIMD2<Double>) -> Double {
+        let n = size/2
+        let u = p.x-bounds.x-0.5, v = p.y-bounds.y-0.5
+        let x = max(0,min(n-2,Int(floor(u)))), z = max(0,min(n-2,Int(floor(v))))
+        let i = z*n+x, t = min(1,max(0,u-Double(x))), f = min(1,max(0,v-Double(z)))
+        let a = Double(water[i])*(1-t)+Double(water[i+1])*t
+        let b = Double(water[i+n])*(1-t)+Double(water[i+n+1])*t
+        return (a*(1-f)+b*f)/255
+    }
+    func deep(_ p: SIMD2<Double>) -> Bool {
+        let n = size/2
+        let x = min(n-1,max(0,Int(p.x-bounds.x))), z = min(n-1,max(0,Int(p.y-bounds.y)))
+        return water[z*n+x]>=96 && waterLevel(p)>0.75 && !bridges.contains(where:{ $0.contains(p) })
+    }
+    func coordinates(_ p: SIMD2<Double>) -> SIMD2<Double> {
+        let uv = simd_clamp((p-SIMD2(bounds.x,bounds.y))*(4/bounds.z),.zero,SIMD2(repeating:4))
+        let i = min(3,Int(uv.x)), j = min(3,Int(uv.y))
+        let t = uv.x-Double(i), f = uv.y-Double(j)
+        func point(_ x: Int, _ z: Int) -> SIMD2<Double> {
+            let k = 2*(x+5*z)
+            return SIMD2(Double(nav.mapping[k]),Double(nav.mapping[k+1]))*1e-7
+        }
+        let a = point(i,j)*(1-t)+point(i+1,j)*t
+        let b = point(i,j+1)*(1-t)+point(i+1,j+1)*t
+        return a*(1-f)+b*f
+    }
+}
+
+extension SkullRockGround {
+    func edge(_ p: SIMD2<Double>) -> Double {
+        let b = bounds
+        return min(p.x-b.x,p.y-b.y,b.x+b.z-p.x,b.y+b.w-p.y)
+    }
+    func deep(_ p: SIMD2<Double>) -> Bool {
+        edge(p) >= 0 && (walk?.deep(p) ?? false)
+    }
+    func waterLevel(_ p: SIMD2<Double>) -> Double {
+        guard edge(p)>=0 else { return 0 }
+        return walk?.waterLevel(p) ?? 0
+    }
+    func normal(_ p: SIMD2<Double>, span: Double = 0.7) -> SIMD3<Double> {
+        func y(_ x: Double,_ z: Double) -> Double {
+            walk?.height(x,z) ?? (floor(x:x+10320,z:z+1800)-46)
+        }
+        return normalize(SIMD3(y(p.x-span,p.y)-y(p.x+span,p.y),2*span,
+                               y(p.x,p.y-span)-y(p.x,p.y+span)))
+    }
+    func walkingUp(_ p: SIMD2<Double>) -> Double {
+        walk?.walkingUp(p) ?? normal(p,span:0.43).y
+    }
+    func safe(_ p: SIMD2<Double>, walking: Bool) -> Bool {
+        let r = walking ? 0.27:0.42
+        guard p.x.isFinite, p.y.isFinite, edge(p)>=r, !deep(p), normal(p).y>0.79,
+              normal(p,span:0.43).y>0.735 else { return false }
+        let x = p.x+10320, z = p.y+1800
+        let h = walk == nil ? floor(x:x,z:z) : altitude(x:x,z:z)
+        guard h.isFinite else { return false }
+        let q = contact(x:x,z:z,radius:r,limit:h+0.12,chip:0)
+        return abs(q.x-x)<0.0001 && abs(q.z-z)<0.0001
+    }
+    /// Search the same six rings used by a free-camera landing. A click in
+    /// water never silently transports the player to the opposite bank.
+    func safeSpot(_ p: SIMD2<Double>, walking: Bool, radius: Double = 4.32, aerial: Bool = false) -> SIMD2<Double>? {
+        guard p.x.isFinite, p.y.isFinite, radius.isFinite, radius>=0, edge(p)>=0, !deep(p) else { return nil }
+        let rings = Int(min(24,radius/0.72+1e-6))
+        let minimum = walking ? 0.864:0.928
+        for ring in 0...rings {
+            let count = max(1,8*ring)
+            for i in 0..<count {
+                let a = 2*Double.pi*Double(i)/Double(count)
+                let q = p+SIMD2(cos(a),sin(a))*(0.72*Double(ring))
+                guard safe(q,walking:walking) else { continue }
+                if aerial && !(normal(q,span:0.43).y>=minimum && normal(q,span:0.76).y>=minimum &&
+                    normal(q,span:0.23).y>=minimum-0.031) { continue }
+                return q
+            }
+        }
+        return nil
+    }
+}
+
+/// The atlas marks the table, while the road arrival is the point on the
+/// corrected lane nearest the numbered post. Some tables share a turnout.
+struct JumboAtlas: Sendable {
+    typealias Point = SIMD2<Double>
+    struct Site: Sendable {
+        let number: Int
+        let table, post, arrival: Point
+        var heading: Double { atan2(table.x-arrival.x,arrival.y-table.y) }
+    }
+    private struct Region: Decodable {
+        let jumbo: [Table]?
+        let jumboApproach: [String:Point]?
+        let jumboRoads: [Lane]?
+    }
+    private static let origin = Point(10320,1800)
+    private struct Table: Decodable {
+        let id: String, point: Point
+        init(from decoder:any Decoder) throws {
+            var row = try decoder.unkeyedContainer()
+            id = try row.decode(String.self)
+            point = try Point(row.decode(Double.self),row.decode(Double.self))-origin
+            guard row.isAtEnd else { throw ParkContentError.invalid("Campsite row") }
+        }
+    }
+    private struct Lane: Decodable {
+        let id: Int, line: [Point]
+        init(from decoder:any Decoder) throws {
+            var row = try decoder.unkeyedContainer()
+            id = try row.decode(Int.self)
+            _ = try row.decode(Int.self)
+            _ = try row.decode(Double.self)
+            _ = try row.decode(Double.self)
+            let flat = try row.decode([Double].self)
+            guard (4...2048).contains(flat.count), flat.count.isMultiple(of:2) else {
+                throw ParkContentError.invalid("Campground lane")
+            }
+            line = stride(from:0,to:flat.count,by:2).map { Point(flat[$0],flat[$0+1])-origin }
+            _ = try row.decode(Double.self)
+            _ = try row.decode(Double.self)
+            guard row.isAtEnd else { throw ParkContentError.invalid("Campground lane endpoints") }
+        }
+    }
+    let sites: [Site], roads: [[Point]]
+    init?(data:Data,routes:SkullRockGround.Routes?) throws {
+        let region = try JSONDecoder().decode(Region.self,from:data)
+        if region.jumbo == nil && region.jumboApproach == nil && region.jumboRoads == nil { return nil }
+        let invalid = ParkContentError.invalid("Incomplete Jumbo Rocks campsite atlas")
+        guard let rows = region.jumbo, let posts = region.jumboApproach, let lanes = region.jumboRoads,
+              rows.count==124, posts.count==124, lanes.count==25, Set(lanes.map(\.id)).count==25 else { throw invalid }
+        func valid(_ p:Point)->Bool {
+            (-1056...288).contains(p.x) && (-320...896).contains(p.y)
+        }
+        guard lanes.allSatisfy({ $0.line.allSatisfy(valid) }) else { throw invalid }
+        if let routes, let ids = routes.campIds {
+            guard ids.count==routes.camp.count, Set(ids)==Set(lanes.map(\.id)) else { throw invalid }
+            for (i,id) in ids.enumerated() {
+                let road = routes.camp[i]
+                guard let line = lanes.first(where:{ $0.id==id })?.line,
+                      let a = road.first, let b = road.last,
+                      simd_distance(Point(a[0],a[1]),line[0])<0.03,
+                      simd_distance(Point(b[0],b[1]),line[line.count-1])<0.03 else { throw invalid }
+            }
+        }
+        let roads = lanes.map(\.line)
+        var sites = [Site]()
+        for row in rows {
+            guard let id = Int(row.id), (1...124).contains(id), let coordinate = posts[row.id],
+                  valid(row.point), valid(coordinate-Self.origin) else { throw invalid }
+            let post = coordinate-Self.origin
+            var nearest = Point.zero, distance = Double.infinity
+            for line in roads {
+                for j in 1..<line.count {
+                    let a = line[j-1], b = line[j]-a
+                    let t = min(1,max(0,dot(post-a,b)/max(1e-9,dot(b,b))))
+                    let q = a+b*t, d = simd_distance_squared(q,post)
+                    if d<distance { nearest = q; distance = d }
+                }
+            }
+            guard distance<400 else { throw invalid }
+            sites.append(Site(number:id,table:row.point,post:post,arrival:nearest))
+        }
+        guard Set(sites.map(\.number)).count==124 else { throw invalid }
+        self.roads = roads
+        self.sites = sites.sorted { $0.number<$1.number }
     }
 }

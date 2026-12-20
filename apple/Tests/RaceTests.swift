@@ -192,14 +192,14 @@ struct RaceTests {
         input = PBInput()
         input.brake = 1
         for _ in 0..<105 { trial.step(1 / 60, input) }
-        precondition(trial.hud.speed == 0 && trial.hud.drift == 0)
+        precondition((-4.91 ..< -1).contains(trial.hud.speed) && trial.hud.drift == 0)
         trial.reset()
         precondition(trial.hud.elapsed == 0 && trial.hud.boosts == 1 && trial.hud.countdown == 3)
         trial.step(9)
         precondition(trial.karts[0].pose.ticks == 6)
         trial.step(.nan)
         precondition(trial.karts[0].pose.ticks == 6)
-        // Hold the accelerator through a full run using only the lane assist.
+        // Even a no-steer replay stays on the bounded course through three laps.
         input = PBInput()
         input.throttle = 1
         for _ in 0..<4200 where !trial.hud.finished { trial.step(0.1, input) }

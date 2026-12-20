@@ -78,8 +78,11 @@ enum WorldTests {
 
     // SHA-256 of decoded blocks concatenated in lexicographic object-key
     // order, preserving array order. Reference source is upstream unpack.js
-    // on the assets through 07c89ba, keyed by each source catalogue's SHA-256.
+    // through main 611e07dc. Regenerate changed fixtures with Tests/reference-pages.mjs.
     static let reference = [
+        "9f45c9bde4cb33ca9d88ea764144b01f824ffbb276a6f611890e76f9cce64ee0": "871fb6615470fec255002a2dac0b83508fca154bd7b56d028a5bf3d8d7d4d097",
+        "ad101fc0f0a821b325154204dcf43b088a37236ace5b49eaa3c27e3bc4c6baad": "3bd8a7e19f96c9fcd06d62f0455215cff825df9b26fdd0fc97b35cde031ca12f",
+        "9fe3933001bfb01e5ced2807e7d5cc6404ef7f0c998034a7032c823ed56240ac": "08a49e1e20c773c3ed66fed89168faec75c65ef6df4be610af8fe985c87f4d73",
         "da22e32617c51e3656085ad1a982c079a4df9d0cb520213956b7836dd61d7b1c": "ecd12157459176315779314d1319773c1fe5faf5885871354c534a4c6811178a",
         "20ad0dcb7c5fb912e2957887371099a820455fcae12b47ffde5aa98410419d71": "68761f9e0b4eeb18c5ff7a301469570e98221af96c794e2ecae120e16c1226b4",
         "06779a614b8d4389220ae0cabeb161bc3088638dfc644dd100f7c29e4af56751": "730b4f12c096d5fadb7401417a8c3da28a4d37db785c16059f47ba39546f2249",
@@ -112,9 +115,9 @@ enum WorldTests {
         try visit(JSONSerialization.jsonObject(with: manifest))
         try require(count > 0, "No blocks in \(name)")
         let result = hasher.finalize().map { String(format: "%02x", $0) }.joined()
-        let baseline = reference[digest(manifest)]
-        if let baseline { try require(result == baseline, "Decoded byte mismatch for \(name)") }
-        let status = baseline == nil ? "new catalogue, no reference digest" : "matches JS"
+        guard let baseline = reference[digest(manifest)] else { throw Failure("Missing reference for \(name)") }
+        try require(result == baseline, "Decoded byte mismatch for \(name)")
+        let status = "matches JS"
         print("\(name) — \(count) buffers, \(bytes) bytes, \(status)")
     }
 

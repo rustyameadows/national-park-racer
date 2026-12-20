@@ -27,7 +27,11 @@ struct RaceOverlay: View {
                     .contentShape(Rectangle()).onTapGesture { state.victory = false }
             } else if state.mode == .driving {
                 if !state.hideHUD {
-                    if let second = state.secondary {
+                    if let info = state.cameraInfo {
+                        FlightHUD(state:state,info:info)
+                            .frame(width:g.size.width/unit,height:g.size.height/unit)
+                            .scaleEffect(unit).position(center).allowsHitTesting(false)
+                    } else if let second = state.secondary {
                         let factor = max(0.01,min(g.size.width/1560,g.size.height/860))
                         HStack(spacing:0) {
                             panel(factor,g.size)
@@ -39,6 +43,11 @@ struct RaceOverlay: View {
                         .scaleEffect(unit).position(center)
                         .allowsHitTesting(false)
                     }
+                }
+                if !state.message.isEmpty {
+                    Text(state.message).font(block(18)).foregroundStyle(fir)
+                        .padding(.horizontal,20).frame(height:42).background(amber,in:Capsule())
+                        .scaleEffect(unit).position(x:center.x,y:138*unit)
                 }
             } else if let race = state.race {
                 fir.opacity(0.69)
@@ -80,7 +89,7 @@ struct RaceOverlay: View {
                             .shadow(color:.black.opacity(0.42),radius:3,y:3)
                     }
                     Spacer()
-                    DashboardGauge(state:state)
+                    if state.explore?.walking != true && state.explore?.touring != true { DashboardGauge(state:state) }
                 }
             }
             if state.race == nil { ExploreHUD(state:state) }
@@ -163,10 +172,25 @@ struct RaceOverlay: View {
         if state.nearEdge && state.race == nil {
             Label("Edge of the drive area  ·  Turn back",systemImage:"arrow.uturn.left")
                 .foregroundStyle(fir).padding(.horizontal,20).frame(height:45).background(amber,in:Capsule())
+        } else if let visit = state.explore, state.trip.hints {
+            HStack(spacing:17) {
+                if visit.touring {
+                    key(state.ok,"Take over")
+                    key(state.pad ? "↓":"G","Guide")
+                    if !visit.lookouts.isEmpty { key(state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E","Views") }
+                    key(state.pad ? state.padKind.west:"O","Postcard")
+                } else {
+                    key(state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
+                    key(state.pad ? "L3":"V",visit.walking ? "Drive":"Step out")
+                    key(state.pad ? "Hold ↑":"Tab","Free camera")
+                    key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites")
+                }
+                key(state.pad ? state.padKind.view:"M","Map")
+            }.padding(.horizontal,16).frame(height:44).background(fir.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
         } else if state.race?.watching == true {
             HStack(spacing:17) {
                 Label("Watching " + state.name,systemImage:"eye.fill").foregroundStyle(amber)
-                key(state.ok,"Take over")
+                key(state.pad ? "↓":"G","Take over")
             }.padding(.horizontal,17).frame(height:46).background(fir.opacity(0.94),in:Capsule())
         } else if state.trip.hints && (state.race?.elapsed ?? 0) < 4 {
             HStack(spacing:19) {

@@ -29,6 +29,8 @@ typedef struct {
     int32_t jump;     // held, release to jump
     int32_t jumpPressed; // optional edge for a tap between frames
     int32_t surface;  // 0 soil, 2 wood, 4 shallows, 5 paved, 6 gravel
+    int32_t brakeOnly; // opposite pedals park rather than selecting reverse
+    int32_t boostPressed, itemPressed; // independent trigger edges and queued taps
 } PBInput;
 
 typedef struct {
@@ -39,6 +41,9 @@ typedef struct {
     double verticalSpeed, spinDistance, landing;
     uint64_t ticks;
     int32_t airborne, boosting, blocked, charging;
+    double velocityX, velocityZ; // signed park metres per second
+    double airAge, jumpPower, gesture, trick; // gesture age is -1 until requested
+    int32_t launchNumber, rebounding, rolledOff;
 } PBPose;
 
 PBExplore *PBExploreCreate(PBGround ground, void *context);
@@ -48,6 +53,9 @@ void PBExploreSetWeather(PBExplore *session, double damp, double frost, double g
 // Returns 0 if the destination is invalid. The previous session then survives.
 int32_t PBExploreReset(PBExplore *session, double x, double z, double heading);
 void PBExploreRelease(PBExplore *session);
+// Park for foot travel or flight without resetting placement or the clock.
+// If the kart was airborne, gravity resumes on the next simulation tick.
+void PBExploreHalt(PBExplore *session);
 PBPose PBExploreStep(PBExplore *session, double seconds, PBInput input);
 PBPose PBExplorePose(const PBExplore *session);
 

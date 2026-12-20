@@ -123,7 +123,15 @@ final class Renderer {
     private let walkIndex: Int?
     var conditions = Conditions()
     var studio = false
-    var studioCue: Int? { didSet { acting.studioCue = studioCue } }
+    private var studioSide = 0.0
+    func replayGesture() { acting.replay(studioCue,side:studioSide) }
+    func setupStudio(side:Double,empty:Bool) { studioSide = side; acting.emptyCockpit = empty }
+    var studioCue: Int? {
+        didSet {
+            acting.studioCue = studioCue
+            if oldValue != studioCue { replayGesture() }
+        }
+    }
     var finishTime = 0.0
     private let forecast: ForecastDraws
     // A centered eight-point low-discrepancy sequence in pixel units.
@@ -284,8 +292,8 @@ final class Renderer {
 
     private func uniforms(pose: PBPose, camera: Chase, ground: SkullRockGround, aspect: Float, anchor: V3) -> Frame {
         let (eye,view) = camera.view(pose,ground:ground)
-        let fov: Float = 0.82+Float(abs(pose.speed))*0.0035
-        let projection = perspective(aspect:aspect,fov:fov)
+        let fov = camera.sight?.fov ?? (0.82+Float(abs(pose.speed))*0.0035)
+        let projection = camera.sight?.orthoWidth.map { studioProjection(width:$0,aspect:aspect) } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))
         let p = pose.position
@@ -309,8 +317,10 @@ final class Renderer {
         let kart = session.karts[seat]
         let courseSun = conditions.light(self.courseSun)
         let hud = seat == 1 ? (session.secondHUD ?? session.hud) : session.hud
-        let (eye,view) = camera.raceView(kart)
-        let fov: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
+        let cut = session.scenic
+        let (eye,view) = cut.map { ($0.eye,lookAt($0.eye,$0.target)) } ?? camera.raceView(kart)
+        let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
+        let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
         let clip = perspective(aspect:aspect,fov:fov)*view
         var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
                       sunView:sunlight(anchor,sun:courseSun,radius:91),
@@ -335,7 +345,7 @@ final class Renderer {
     @discardableResult
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
-                seat: Int = 0) throws -> MTLCommandBuffer? {
+                seat: Int = 0, postcard: MTLTexture? = nil) throws -> MTLCommandBuffer? {
         let eyeState = eyes[seat]
         // Nearby drivers see the same static casters. Reuse P1's shadow
         // coordinates and texture while both fit its high-resolution center.
@@ -368,8 +378,9 @@ final class Renderer {
         // All landscape casters are static. Reuse their high-resolution map across frames.
         let pos = race?.karts[seat].position ?? pose.position
         let model = race?.karts[seat].model ?? pose.model
-        let refresh = !shareSun && (sunAnchor.map { simd_distance($0,pos) > 14 } ?? true)
-        let anchor = refresh ? pos : (sunAnchor ?? pos)
+        let focus = camera.sight?.shadowCenter ?? pos
+        let refresh = !shareSun && (sunAnchor.map { simd_distance($0,focus) > 14 } ?? true)
+        let anchor = refresh ? focus : (sunAnchor ?? focus)
         let aspect = Float(color.width)/Float(color.height)
         var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat) }
             ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
@@ -458,7 +469,7 @@ final class Renderer {
                 for (mesh, var car) in rivals where simd_length(car.kart-f.kart)<31 {
                     mesh.draw(encoder,&car,clip:f.closeView)
                 }
-                maple.draw(encoder,&rider,clip:f.closeView)
+                if !camera.hideKart { maple.draw(encoder,&rider,clip:f.closeView) }
             }
             encoder.endEncoding()
         }
@@ -515,11 +526,11 @@ final class Renderer {
             mesh.draw(pass,&car,clip:f.viewProjection)
         }
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
-        maple.draw(pass,&rider,clip:f.viewProjection)
+        if !camera.hideKart { maple.draw(pass,&rider,clip:f.viewProjection) }
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(sky)
         pass.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
-        coat.draw(pass,distance:simd_distance(eye,pos)*(race == nil ? 1 : 0.62/1.62),speed:Float(pose.speed),time:Float(pose.ticks)/(race == nil ? 120 : 60))
+        if !camera.hideKart && !(studio && acting.emptyCockpit) { coat.draw(pass,distance:simd_distance(eye,pos)*(race == nil ? 1 : 0.62/1.62),speed:Float(pose.speed),time:Float(pose.ticks)/(race == nil ? 120 : 60)) }
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(glass)
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
@@ -533,10 +544,10 @@ final class Renderer {
             mesh.draw(pass,&car,clip:f.viewProjection,glass:true)
         }
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
-        maple.draw(pass,&rider,clip:f.viewProjection,glass:true)
+        if !camera.hideKart { maple.draw(pass,&rider,clip:f.viewProjection,glass:true) }
         if let race {
             road?.drawItems(pass,race:race,eye:eye,seat:seat)
-        } else if conditions.phenomenon == 0 { dust.draw(pass,pose:pose,hubs:hubs,ground:ground) }
+        } else if !camera.hideKart && conditions.phenomenon == 0 { dust.draw(pass,pose:pose,hubs:hubs,ground:ground) }
         if conditions.phenomenon != 0 {
             pass.setVertexBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
             pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
@@ -567,6 +578,14 @@ final class Renderer {
         try fullscreen(gather,film.indirect,[film.scene,film.depth,shadows],"Contact, scattered light and bloom")
         try fullscreen(finish,color,[film.scene,film.depth,film.indirect,film.history[(sampleIndex+1) & 1]],
                        "Temporal antialiasing, lens and film response")
+        // Copy before presentation. A drawable is private and may be recycled
+        // as soon as it reaches the display. The overlay is a separate view.
+        if let postcard {
+            guard postcard.width == color.width, postcard.height == color.height,
+                  let copy = command.makeBlitCommandEncoder() else { throw ParkContentError.invalid("Postcard size") }
+            copy.copy(from:color,to:postcard)
+            copy.endEncoding()
+        }
         eyeState.previous = snapshot
         eyeState.previousTick = pose.ticks
         eyeState.sampleIndex = (sampleIndex+1) % Self.offsets.count

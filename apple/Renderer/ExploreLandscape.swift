@@ -47,8 +47,19 @@ struct ExploreLandscape: Sendable {
         }
     }
     private struct Catalogue: Decodable {
+        // Rock layer IDs are integers. Survey IDs use signed grid strings.
+        struct TileID: Decodable {
+            let zone: String?
+            init(from decoder: any Decoder) throws {
+                let value = try decoder.singleValueContainer()
+                if let id = try? value.decode(String.self) { zone = id }
+                else { _ = try value.decode(Int.self); zone = nil }
+            }
+        }
         struct Detail: Decodable {
             let layer, bits: Int?
+            let id: TileID?
+            let low, high: SIMD3<Float>?
             let files: [String:ParkBlock]
             let draws: [Row]?
         }
@@ -73,6 +84,16 @@ struct ExploreLandscape: Sendable {
     let transport, objects: Data
     let extent: SIMD4<Float>
     let map: CGImage?
+    /// A single decision for both versions of a survey tile prevents holes
+    /// where distance tests on differently shaped meshes would disagree.
+    struct Zone: Sendable {
+        let low, high: V3
+        func detailed(at eye: V3) -> Bool {
+            let delta = simd_max(simd_max(low-eye, eye-high), .zero)
+            return simd_length_squared(delta) <= 785*785
+        }
+    }
+    let zones: [Zone]
     let meshes: [Mesh]
     let finder: [[Int]]
     let crowns: [[[Int]]]
@@ -121,13 +142,23 @@ struct ExploreLandscape: Sendable {
                           bitmapInfo:CGBitmapInfo(rawValue:0),provider:provider,decode:nil,shouldInterpolate:true,intent:.defaultIntent)
             finder = items
             crowns = c.crowns ?? []
-            base = rows.filter { $0.zone.isEmpty }
-            detail = try c.pages.map { guard let draws = $0.draws else { throw invalid() }; return draws }
+            var slots = [String:Int](), bounds = [Zone]()
+            detail = try c.pages.enumerated().map { slot, page in
+                guard let id = page.id?.zone, !id.isEmpty, let low = page.low, let high = page.high,
+                      (high-low).min() >= 0, simd_length_squared(high-low).isFinite,
+                      let draws = page.draws, !draws.isEmpty, slots.updateValue(slot,forKey:id) == nil
+                else { throw invalid() }
+                bounds.append(Zone(low:low/scale,high:high/scale))
+                return draws.map { var r = $0; r.group = slot; return r }
+            }
+            zones = bounds
+            base = rows.map { var r = $0; r.group = slots[r.zone] ?? -1; return r }
         } else {
             spray = nil; sky = nil; field = nil; trail = nil; map = nil; exposure = nil; extent = .zero
             finder = []; crowns = []
             guard let draws = c.files["draws"] else { throw invalid() }
             let table = try decoder.decode(Table.self,from:content.load(draws))
+            zones = []
             base = table.base
             detail = table.pages
         }

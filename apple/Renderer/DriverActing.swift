@@ -11,10 +11,24 @@ import simd
         "Hard brake", "Bump", "Airtime", "Landing", "Splash", "Loose ground",
         "Back on track", "Lap stamp", "Take the lead", "Victory", "Finish", "Slipstream"
     ]
-    var studioCue: Int?
+    var studioCue: Int? {
+        didSet { if studioCue != oldValue { replaySide = 0; playback?.restart() } }
+    }
+    var emptyCockpit = false
+    private var replaySide = 0.0
+    private var playback: StudioPlayback?
+    private let portraitURL: URL
     private let pipeline: MTLComputePipelineState
     private let drivers: [Int: Performer]
     private let hero: Int
+
+    /// Replaying an unchanged cue starts from the first sample too. Changing
+    /// camera angle on its own leaves a performance running.
+    func replay(_ cue: Int?, side: Double = 0) {
+        studioCue = cue
+        replaySide = side
+        playback?.restart()
+    }
 
     init(device: MTLDevice, library: MTLLibrary, content: ParkContent, pose: URL,
          driver: Int, vertices: [Int: MTLBuffer]) throws {
@@ -22,6 +36,7 @@ import simd
             throw ParkContentError.invalid("Missing driver animation kernel or mesh")
         }
         hero = driver
+        portraitURL = pose.deletingLastPathComponent().appendingPathComponent("cast-studio.json")
         pipeline = try device.makeComputePipelineState(function: kernel)
         let url = pose.deletingLastPathComponent().appendingPathComponent("cast-acting.bin")
         let tracks = try ActingTracks.read(url, drivers: Set(vertices.keys))
@@ -75,22 +90,85 @@ import simd
         } else {
             var input = PerformanceInput()
             input.time = Double(pose.ticks)/120
-            input.studio = studio
             input.inWater = surface == 4
             input.loose = surface == 0 || surface == 6
             input.pickups = collected
             input.returned = stamps
-            if studio { input.studioCue = studioCue }
-            drivers[hero]?.encode(pass, pipeline, pose, input, coat)
+            guard let driver = drivers[hero] else { return }
+            if studio {
+                if playback == nil { playback = try StudioPlayback(portraitURL, driver:hero, tracks:driver.tracks) }
+                let frame = playback?.sample(driver.tracks, time:input.time, cue:studioCue,
+                                             side:replaySide, empty:emptyCockpit)
+                driver.encode(pass, pipeline, pose, input, emptyCockpit ? nil : coat, override:frame)
+            } else {
+                playback = nil
+                driver.encode(pass, pipeline, pose, input, coat)
+            }
         }
     }
 }
 
+/// A studio take starts at the source's six-second mark and settles after
+/// the gesture. A portrait holds its original gaze through every turnaround.
+private struct StudioPlayback {
+    private struct Portrait: Decodable {
+        let id: Int
+        let poses: [[Float]]
+        let weights: [Float]
+        let hidden: [Int]
+    }
+    private let rest: [Float], cockpit: [Float]
+    private let handedness: Double
+    private var last: Double?
+    private var age = 0.0
+
+    init(_ url: URL, driver: Int, tracks: ActingTracks) throws {
+        let cast = try JSONDecoder().decode([Portrait].self, from:Data(contentsOf:url))
+        guard cast.indices.contains(driver), cast[driver].id == driver else {
+            throw ParkContentError.invalid("Missing studio portrait")
+        }
+        let actor = cast[driver]
+        guard actor.poses.count == tracks.parts, actor.poses.allSatisfy({ $0.count == 12 }),
+              actor.weights.count == tracks.weights, !actor.hidden.isEmpty,
+              actor.hidden.allSatisfy(actor.poses.indices.contains) else {
+            throw ParkContentError.invalid("Studio rig and driver do not match")
+        }
+        let portrait = actor.poses.flatMap { $0 } + actor.weights
+        rest = portrait
+        var empty = portrait
+        // Each mesh is drawn with one local transform. Collapsing hidden
+        // meshes makes their triangles degenerate in the shadow pass too.
+        for slot in actor.hidden {
+            for k in (slot*12)..<(slot*12+12) { empty[k] = 0 }
+        }
+        cockpit = empty
+        handedness = [1.0,-1,-1,1,-1,1,1,-1,1,-1,1,-1][driver]
+    }
+
+    mutating func restart() { age = 0; last = nil }
+
+    mutating func sample(_ tracks: ActingTracks, time: Double, cue: Int?, side: Double, empty: Bool) -> [Float] {
+        guard let cue, let action = ActingCue(rawValue:cue) else { return empty ? cockpit : rest }
+        let key = tracks.key(action, side:abs(side) > 0.01 ? side : handedness)
+        let duration = tracks.curve(key).duration
+        if let last {
+            age = time < last ? 0 : min(duration+0.27,age+min(0.085,time-last))
+        }
+        last = time
+        if empty { return cockpit }
+        let reaction = age < duration ? tracks.sample(key,age/duration) : nil
+        // Idle and full-speed takes start at 3.2 s with a 0.5 s loop overlap.
+        // Car.pose(6 + age, 0, 0) supplies 22 units of forward speed.
+        let u = 21.0/31.0
+        return tracks.ride(time:2.3+age, pace:u*u*(3-2*u), steer:0, air:0, load:0,
+                           brake:0, reaction:reaction)
+    }
+}
+
 private struct PerformanceInput {
-    var studioCue: Int?
     var time = 0.0, side = 1.0, neighbor = 0.0, speed = 0.0
     var place = 1, lap = 1, hits = 0, uses = 0, pickups = 0
-    var racing = false, studio = false, grid = false, finished = false, beside = false
+    var racing = false, grid = false, finished = false, beside = false
     var drifting = false, drafting = false, air = false, landed = false, boosting = false
     var blocks = 0, returned = 0
     var loose = false, inWater = false
@@ -157,8 +235,8 @@ private struct PerformanceInput {
     }
 
     func encode(_ pass: MTLComputeCommandEncoder, _ pipeline: MTLComputePipelineState, _ pose: PBPose,
-                _ input: PerformanceInput, _ coat: Coat?) {
-        var frame = performance.evaluate(tracks, id: id, pose: pose, input: input)
+                _ input: PerformanceInput, _ coat: Coat?, override: [Float]? = nil) {
+        var frame = override ?? performance.evaluate(tracks, id: id, pose: pose, input: input)
         let rows = tracks.parts * 12
         // Each pair represents an intermediate and a shut lid, sharing a
         // single weight budget when an expression coincides with a blink.
@@ -184,6 +262,8 @@ private struct PerformanceInput {
 /// Counterpart of racer_acting.gd's watch() and cue(). Priorities, cooldowns,
 /// tempos and the individual left/right gestures travel with the source data.
 private struct Performance {
+    private static let tempo = [1.05, 0.85, 1.16, 0.93, 0.94, 0.89, 1.0, 0.91, 1.2, 1.08, 0.96, 0.84]
+    private static let hand = [1.0, -1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1]
     private var previous: PerformanceInput?
     private var lastFrame = [Float]()
     private var active: Int?
@@ -206,11 +286,11 @@ private struct Performance {
     }
 
     private mutating func cue(_ action: ActingCue, _ time: Double, _ tracks: ActingTracks,
-                              side: Double = 0, preview: Bool = false) {
+                              side: Double = 0) {
         let key = tracks.key(action, side: side)
         let clip = tracks.curve(key)
-        guard preview || time-stamped[action.rawValue] >= clip.cooldown else { return }
-        if let active, !preview {
+        guard time-stamped[action.rawValue] >= clip.cooldown else { return }
+        if let active {
             let age = time-started, old = tracks.curve(active)
             if age < old.duration {
                 if clip.priority < old.priority && age < old.duration*0.78 { return }
@@ -228,24 +308,6 @@ private struct Performance {
     private mutating func watch(_ tracks: ActingTracks, id: Int, now: PerformanceInput, pose: PBPose) {
         let t = now.time
         if now.neighbor != 0 { neighbor = now.neighbor }
-        if now.studio {
-            if let key = now.studioCue, let action = ActingCue(rawValue: key) {
-                if previous?.studioCue != key || t >= started + max(3.5, tracks.curve(key).duration + 1) {
-                    cue(action, t, tracks, preview: true)
-                }
-                return
-            }
-            // Leave time for a clear portrait between the driver's own
-            // greeting, overtaking flourish, finish wave and victory take.
-            let beats: [ActingCue] = [.grid, .pass, .finish, .win]
-            let interval = 6.5
-            let beat = Int(t / interval)
-            let at = Double(beat)*interval+2.4
-            if t >= at && (previous?.time ?? -1) < at {
-                cue(beats[beat % beats.count], at, tracks, side: beat.isMultiple(of: 2) ? 1 : -1, preview: true)
-            }
-            return
-        }
         if now.grid {
             let at = 0.06+Double(id%5)*0.094
             if t >= at && active == nil { cue(.grid, at, tracks, side: now.side) }
@@ -282,14 +344,14 @@ private struct Performance {
     mutating func evaluate(_ tracks: ActingTracks, id: Int, pose: PBPose, input: PerformanceInput) -> [Float] {
         let t = input.time
         if let previous, t < previous.time || t-previous.time > 0.2
-            || previous.studio != input.studio || previous.racing != input.racing {
+            || previous.racing != input.racing {
             self = Performance()
         }
-        if previous?.time == t && previous?.studioCue == input.studioCue { return lastFrame }
+        if previous?.time == t { return lastFrame }
         let dt = t - (previous?.time ?? t)
         var now = input
         now.speed = abs(pose.speed) * (input.racing ? 1 : 1.62/0.62)
-        now.air = pose.airborne != 0 && pose.lift > (input.racing ? 0.068 : 0.026)
+        now.air = pose.airborne != 0 && pose.rebounding == 0 && pose.lift > (input.racing ? 0.068 : 0.026)
         now.landed = pose.landing > 0.19
         now.boosting = pose.boosting != 0
         now.blocked = pose.blocked != 0
@@ -315,6 +377,34 @@ private struct Performance {
         let speed = min(1, max(0, (now.speed-1)/31))
         lastFrame = tracks.ride(time: t, pace: speed*speed*(3-2*speed), steer: turn,
                                 air: air, load: load, brake: brake, reaction: reaction(tracks, t))
+        if !input.racing && now.air {
+            // As in rider.gd, a long drop extends the airborne performance.
+            // A second press asks for a deliberate flourish. Reuse the cast's
+            // authored handed gestures, keeping all movement off the chassis.
+            func ramp(_ low: Double, _ high: Double, _ x: Double) -> Double {
+                let u = min(1, max(0, (x - low) / (high - low)))
+                return u*u*(3-2*u)
+            }
+            let age = pose.airAge
+            let fall = ramp(0, 0.21, age) * ramp(1.45, 7.2, -pose.verticalSpeed)
+            let brace = fall * (1 - ramp(0.05, 1.4, pose.lift))
+            let ride = ramp(0.24, 0.53, age) * max(pose.jumpPower, ramp(1.28, 3.24, pose.lift))
+            let weight = max(ride * (1-brace), pose.trick)
+            if weight > 0.0001 {
+                let side = Self.hand[id] * (pose.launchNumber.isMultiple(of: 2) ? -1 : 1)
+                let beat = age * 2 * Double.pi * 1.41 / Self.tempo[id]
+                let soar = tracks.sample(tracks.key(.air, side: side), 0.44 + 0.18 * sin(beat))
+                var accent = soar
+                if pose.trick > 0 {
+                    let key = tracks.key(.pass, side: -side)
+                    let flourish = tracks.sample(key, 0.19 + min(0.6, pose.gesture / Self.tempo[id]))
+                    accent = ActingTracks.blend(soar, flourish, pose.trick / weight)
+                }
+                let raised = tracks.ride(time: t, pace: speed*speed*(3-2*speed), steer: turn,
+                                         air: air, load: load, brake: brake, reaction: accent)
+                lastFrame = ActingTracks.blend(lastFrame, raised, weight)
+            }
+        }
         previous = now
         return lastFrame
     }

@@ -22,6 +22,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
                               styleMask:[.titled,.closable,.miniaturizable,.resizable],
                               backing:.buffered,defer:false)
         self.window = window
+        window.acceptsMouseMovedEvents = false
         window.title = "PARKBOUND"
         window.contentMinSize = NSSize(width:720,height:460)
         window.isReleasedWhenClosed = false
@@ -53,6 +54,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    func applicationWillTerminate(_ notification:Notification) { game?.suspend() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { true }
     func windowDidResignKey(_ note:Notification) { game?.suspend() }
     func applicationWillResignActive(_ notification:Notification) { game?.suspend() }
@@ -62,6 +64,17 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
 private final class TransparentOverlay: NSHostingView<Overlay> {
     override func hitTest(_ point: NSPoint) -> NSView? {
         if rootView.state.mode == .driving { return nil }
+        // Keep SwiftUI's primary clicks. The desk's wheel and secondary
+        // button shortcuts belong to the same responder as the key bindings.
+        if let type = NSApp.currentEvent?.type {
+            switch rootView.state.mode {
+            case .desk, .destinations:
+                if type == .rightMouseDown || type == .scrollWheel { return nil }
+            case .guide, .controls, .courses:
+                if type == .rightMouseDown { return nil }
+            default: break
+            }
+        }
         if rootView.state.mode == .studio && (point.y < bounds.height-147 || point.x < bounds.width-468) { return nil }
         return super.hitTest(point)
     }
@@ -78,7 +91,20 @@ final class GameView: MTKView, MTKViewDelegate {
     private var passengerAudio: DriveAudio?
     private var keys = Set<UInt16>()
     private var boost = false
-    private var jumpPressed = false
+    private var wheelTravel = 0.0
+    private var wheelCourse = false
+    private var mixes = [KartControls(),KartControls()]
+    private var menuTriggers = [Set<PadKey>(),Set<PadKey>()]
+    private var visit: VisitCamera?
+    private var orbits = [Lookout(),Lookout()]
+    private var orbitWeight = [0.0,0.0]
+    private var upHeld = 0.0, downHeld = 0.0
+    private var messageUntil = 0.0
+    private var pauseMap = false, restoreMouse = false
+    private var wantPostcard = false
+    private var studio = StudioRig()
+    private var photoDirectory = Postcard.folder
+    private var lastPhoto: URL?
     private var lastTime: CFTimeInterval?
     private var lastSample = SIMD2<Double>.zero
     private var race: RaceSession?
@@ -88,16 +114,20 @@ final class GameView: MTKView, MTKViewDelegate {
     private var pad: GamePad { gamepad(0) }
     private var secondCamera = Chase()
     private var secondLook = false
-    private var secondJump = false
-    private var secondPressed = false
     private var secondPulse = 0.0
     private var finishClock = 0.0
     private var lastRelocation = 0
+    private var radioSerial = 0
     private func gamepad(_ seat:Int) -> GamePad {
         controllers.pads[(race?.isSplit == true || state.mode == .lobby) ? state.padIndex(seat) : seat]
     }
+    private var keyboardSeat: Int? {
+        race?.isSplit == true || state.mode == .lobby ? state.keyboardSeat : 0
+    }
+    private var sharingKeyboard: Bool {
+        (race?.isSplit == true || state.mode == .lobby) && state.usesArrows(1)
+    }
     private var lookBack = false
-    private var padJump = false
     private var scored = false
     private var pulseTime = 0.0
     private var pollTime = 0.0
@@ -157,6 +187,7 @@ final class GameView: MTKView, MTKViewDelegate {
         state.race = nil
         state.secondary = nil
         state.explore = nil
+        visit = nil
         state.missing = []
         state.circuit.removeAll()
         race = nil
@@ -200,7 +231,7 @@ final class GameView: MTKView, MTKViewDelegate {
                         return SIMD2(p.x,p.z)
                     }
                 } else if let ground {
-                    driver = try Drive(ground:ground)
+                    driver = try Drive(ground:ground,defaults:CommandLine.arguments.contains("--window-smoke") ? nil:.standard)
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
                 }
@@ -214,17 +245,13 @@ final class GameView: MTKView, MTKViewDelegate {
         }
     }
     private func neutral() {
+        captureMouse(false)
         keys.removeAll()
         boost = false
-        jumpPressed = false
-        padJump = false
+        rearm()
         lookBack = false
-        controllers.release()
         secondLook = false
-        secondJump = false
-        secondPressed = false
         lastTime = nil
-        driver?.release()
         race?.release()
         audio?.pause()
         passengerAudio?.pause()
@@ -238,14 +265,23 @@ final class GameView: MTKView, MTKViewDelegate {
         state.missing = []
         state.disconnected = false
         state.stack.removeAll()
+        if pauseMap && state.mode == .paused { pauseMap = false; state.screen(.map); return }
         state.screen(.driving)
+        if restoreMouse { restoreMouse = false; captureMouse(true) }
+        visit?.sync()
         resize()
     }
-    private func reset() {
+    private func reset(watching: Bool? = nil) {
         neutral()
         state.missing = []
         state.disconnected = false
         state.stack.removeAll()
+        state.cameraInfo = nil
+        state.message = ""
+        pauseMap = false
+        restoreMouse = false
+        wantPostcard = false
+        visit = nil
         state.speed = 0
         state.charge = 0
         finishClock = 0
@@ -258,7 +294,12 @@ final class GameView: MTKView, MTKViewDelegate {
         state.cameraIndex = 0
         state.screen(.driving)
         if let race {
-            race.reset()
+            race.reset(watching:watching)
+            for seat in 0..<2 {
+                orbits[seat].reset(heading:0,kart:true)
+                orbitWeight[seat] = 0
+                mixes[seat].armGrid()
+            }
             scored = !race.hud.watching
             state.race = race.hud
             if let second = state.secondary {
@@ -274,26 +315,32 @@ final class GameView: MTKView, MTKViewDelegate {
             publishPositions(race)
             camera = Chase.racing(race.karts[0])
             audio?.event("tick")
-        } else if let driver, driver.reset() {
+        } else if let driver {
+            let s = driver.explore
+            s.walking = sessionKind == .explore && state.visitMode != 0
+            guard driver.reset() else { state.mode = .failed("Could not place this driver."); return }
+            if sessionKind == .explore {
+                s.dismissMap = { [weak self] in self?.resume() }
+                if state.visitMode == 2 { s.beginTour() }
+                else if !s.startAt(state.arrivalIndex) { s.signal("Starting at the loop entrance") }
+                visit = VisitCamera(driver,state:state)
+            }
             camera = Chase()
             camera.keepOrbit = true
             lastRelocation = driver.explore.relocation
+            radioSerial = s.radioSerial
             camera.yaw = Float(driver.pose.heading)
             if state.exploreCode != "SKUL" { camera.orbit = 0 }
             lastSample = SIMD2(driver.pose.x-10320,driver.pose.z-1800)
             state.trail = [lastSample]
             if sessionKind == .studio {
-                state.studioIndex = 0
                 state.mode = .studio
-                studioCamera()
+                studio.frame(studio.detail,driver:state.trip.driver)
+            } else if state.startOnMap {
+                state.startOnMap = false
+                openMap()
             }
         }
-    }
-    private func studioCamera() {
-        let i = state.studioIndex
-        camera.orbit = [2.53,Float.pi,Float.pi/2,0,-0.72,-Float.pi/2,0,0][i]
-        camera.elevation = [0.15,0.06,0.08,0.04,0.08,0.08,1.43,0.22][i]
-        camera.distance = [2.68,2.27,2.56,2.29,2.55,2.56,2.70,3.5][i]
     }
     private func handle(_ action: GameAction) {
         window?.makeFirstResponder(self)
@@ -305,6 +352,10 @@ final class GameView: MTKView, MTKViewDelegate {
         case .launchRace,.explore,.studio: load(action)
         case .desk:
             let fromStudio = state.mode == .studio
+            state.cameraInfo = nil
+            visit = nil
+            state.message = ""
+            pauseMap = false
             let wasExplore = race == nil && driver != nil
             neutral()
             race = nil; driver = nil
@@ -318,29 +369,18 @@ final class GameView: MTKView, MTKViewDelegate {
             controllers.assign(reversed:false)
             state.screen(.desk,fromStudio ? 3 : (wasExplore ? 2:(state.splitSetup ? 1:0)))
             updatePadNames()
-            if fromStudio { state.open(.drivers,state.trip.driver) }
+            if fromStudio { state.studioCue = nil; studio = StudioRig() }
         case .replay:
-            if !state.splitSetup && state.trip.format == 1 && race?.mode != .watch && race != nil { load(.launchRace) }
-            else { reset() }
+            if state.mode == .finish { replay(watching:false) } else { reset() }
         case .resume: resume()
-        case .toggleMap:
-            if state.mode == .map { resume(); return }
-            if let p = driver?.pose {
-                state.position = SIMD2(p.x-10320,p.z-1800)
-                state.heading = p.heading
-            }
-            neutral()
-            state.screen(.map)
-        case .center:
-            camera.orbit = 0
-            camera.elevation = race == nil ? 0.174:0.286
-            if state.mode == .studio { state.studioIndex = 0; studioCamera() }
+        case .toggleMap: openMap()
+        case .center: center()
         case .changeView:
-            if state.mode == .studio { studioCamera(); return }
-            state.cameraIndex = (state.cameraIndex+1)%3
-            camera.distance = (race == nil ? [3.05,4.6,2.10]:[7.1,9.25,5.5])[state.cameraIndex]
-            camera.elevation = (race == nil ? [0.174,0.43,0.04]:[0.286,0.53,0.16])[state.cameraIndex]
-            camera.orbit = 0
+            if let visit { visit.changeView(); return }
+            if state.mode == .studio { studio.nextAngle(driver:state.trip.driver); return }
+            state.cameraIndex = 1-state.cameraIndex
+            camera.distance = state.cameraIndex == 1 ? 5.5:7.1
+            camera.elevation = state.cameraIndex == 1 ? 0.16:0.286
         case .takeover:
             race?.takeOver()
             if let race { state.race = race.hud }
@@ -348,119 +388,488 @@ final class GameView: MTKView, MTKViewDelegate {
         case .quit: NSApp.terminate(nil)
         }
     }
+    private func replay(watching: Bool) {
+        guard let race else { return }
+        if race.isSplit { reset(); return }
+        if race.mode == .timeTrial {
+            if watching { state.trip.format = 1; load(.launchRace) } else { reset() }
+            return
+        }
+        state.trip.format = watching ? 1:0
+        // Reuse the field and rules, including an I/X change on the results.
+        reset(watching:watching)
+    }
+    private func tell(_ line:String) {
+        state.message = line
+        messageUntil = CACurrentMediaTime()+2.75
+    }
+    private func captureMouse(_ enable:Bool) {
+        guard enable != state.mouseLook else { return }
+        if enable {
+            guard window?.isKeyWindow == true, CGAssociateMouseAndMouseCursorPosition(0) == .success else {
+                tell("Mouse look unavailable   ·   Drag to look around"); return
+            }
+            NSCursor.hide()
+            window?.acceptsMouseMovedEvents = true
+        } else {
+            CGAssociateMouseAndMouseCursorPosition(1)
+            NSCursor.unhide()
+            window?.acceptsMouseMovedEvents = false
+        }
+        state.mouseLook = enable
+    }
+    private func night() {
+        state.trip.time = state.trip.time == 2 ? 0:2
+        state.saveTrip(state.trip)
+    }
+    private func weather() {
+        state.trip.weather = (state.trip.weather+1)%4
+        state.saveTrip(state.trip)
+        if state.mode.live { tell(state.conditions.title) }
+    }
+    private func openMap(journal:Bool = false) {
+        if state.mode == .map { resume(); return }
+        if let s = state.explore {
+            visit?.returnFromFlight()
+            s.openMap(journal:journal && s.isWalk)
+            if journal && !s.isWalk { s.mapKey(.right) }
+            state.position = s.position
+            state.heading = driver?.pose.heading ?? 0
+        }
+        restoreMouse = state.mouseLook
+        neutral()
+        state.screen(.map)
+    }
+    private func changeFlight() {
+        guard let visit else { return }
+        rearm()
+        visit.launch()
+        audio?.pause()
+    }
+    private func rearm() {
+        for i in 0...1 {
+            mixes[i].release(snapshot(i))
+            let pad = gamepad(i)
+            let buttons = pad.read(swap:false,zone:0).keys
+            _ = pad.takeTaps(buttons)
+            if state.mode == .driving {
+                pad.edges.blockCurrent(buttons)
+            } else { pad.edges.release() }
+        }
+        upHeld = 0
+        downHeld = 0
+        driver?.release()
+    }
+    private func sight(_ dx:Double, _ dy:Double, _ zoom:Double = 0, seat:Int = 0) {
+        if let visit { visit.look(dx,dy,zoom) }
+        else if race != nil && (abs(dx)+abs(dy)>0.000001) {
+            orbits[seat].input(dx,dy)
+            race?.touring = false
+        }
+    }
+    private func center(_ seat:Int = 0) {
+        mixes[seat].resetLook()
+        if let visit { visit.recenter() }
+        else { orbits[seat].reset(heading:0,kart:true,snap:false) }
+    }
+    private func numbered(_ k:UInt16) -> Int? {
+        [UInt16(18),19,20,21,23,22,26,28,25].firstIndex(of:k)
+    }
+    private func mapAction(_ k:UInt16) {
+        if k == 35 { pauseMap = true; neutral(); state.screen(.paused); return }
+        guard let s = state.explore else {
+            if [46,53,11].contains(k) { resume() }
+            return
+        }
+        if let n = numbered(k) {
+            if n<5 && !s.journalOpen && s.lookout(n) { resume() }
+            if n>=5 && s.journalOpen { _ = s.selectHint(n-5) }
+            return
+        }
+        switch k {
+        case 46,53,11: if !s.closeJournal() { resume() }
+        case 51: handle(.desk)
+        case 37: s.mapKey(.right)
+        case 0,13,123,126,12: s.mapKey(.lb)
+        case 2,1,124,125,14: s.mapKey(.rb)
+        case 36,76,49: s.mapKey(.accept)
+        case 15: s.mapKey(.r3)
+        case 24,69: s.mapKey(.up)
+        case 27,78: s.mapKey(.down)
+        case 17: s.mapKey(.left)
+        case 32: s.mapKey(.l3)
+        case 5,48: s.mapKey(.north)
+        case 40: if s.journalOpen { s.mapKey(.north) }
+        case 7: s.mapKey(.west)
+        case 34: if s.journalOpen { s.mapKey(.west) }
+        default: break
+        }
+    }
+    private func visitAction(_ k:UInt16) {
+        guard let s = state.explore, let visit else { return }
+        switch k {
+        case 35: suspend()
+        case 46: openMap()
+        case 4: state.hideHUD.toggle()
+        case 15: center()
+        case 8: captureMouse(!state.mouseLook)
+        case 31: wantPostcard = true
+        case 45: night()
+        case 3: weather()
+        case 24,69: sight(0,0,0.15)
+        case 27,78: sight(0,0,-0.15)
+        default:
+            if visit.flight != nil {
+                switch k {
+                case 48,11,53,51:
+                    if k == 53 { captureMouse(false) }
+                    changeFlight()
+                case 49,5: tell(visit.pin())
+                case 36,76:
+                    if visit.land() { rearm() }
+                    else { tell("Choose a clear, level landing spot") }
+                default: keys.insert(k)
+                }
+                return
+            }
+            if let index = numbered(k), index<5 {
+                if s.lookout(index) { rearm() }
+                return
+            }
+            switch k {
+            case 53: if state.mouseLook { captureMouse(false) } else { suspend() }
+            case 11,51: handle(.desk)
+            case 37: if !s.touring { openMap(journal:true) }
+            case 12,14:
+                if s.touring { s.nextLookout(k == 12 ? -1:1); rearm() }
+                else if k == 14 { openMap(journal:true) }
+            case 17: if s.returnToTrail() { rearm() }
+            case 32: if s.undo() { rearm() } else { tell(s.mapError) }
+            case 9: rearm(); visit.vehicle(); audio?.pause()
+            case 6: visit.changeView()
+            case 48,5,49:
+                if k == 48 && !s.touring { changeFlight() }
+                else if k == 49 && !s.touring { keys.insert(k); mixes[0].queue(.slide) }
+                else { s.toggleTour(); rearm() }
+            case 36,76: if s.nearbyLookout() { rearm() }
+            default: keys.insert(k)
+            }
+        }
+    }
+    private func visitPad(_ reading:PadReading, events:Set<PadKey>, dt:Double) {
+        guard let s = state.explore else { return }
+        if events.contains(.r3) { center(); return }
+        if events.contains(.map) { openMap(); return }
+        if visit?.flight != nil {
+            for (button,k):(PadKey,UInt16) in [(.accept,36),(.back,53),(.west,31),(.north,5),(.up,24),(.down,27)]
+                where events.contains(button) { visitAction(k); break }
+            return
+        }
+        if s.touring {
+            if !events.isDisjoint(with:[.accept,.back]) { _ = s.takeOver(); rearm(); return }
+            for (button,k):(PadKey,UInt16) in [(.lb,12),(.rb,14),(.down,5),(.l3,9),(.west,31)]
+                where events.contains(button) { visitAction(k); break }
+            return
+        }
+        if events.contains(.l3) { visitAction(9); return }
+        if events.contains(.up) { upHeld = 0.001 }
+        if events.contains(.down) { downHeld = 0.001 }
+        if upHeld>0 {
+            if !reading.keys.contains(.up) { upHeld = 0; visitAction(s.walking ? 36:6) }
+            else {
+                upHeld += dt
+                if upHeld>=0.46 { upHeld = 0; changeFlight(); return }
+            }
+        }
+        if downHeld>0 {
+            if !reading.keys.contains(.down) { downHeld = 0; visitAction(5) }
+            else {
+                downHeld += dt
+                if downHeld>=0.46 { downHeld = 0; visitAction(37); return }
+            }
+        }
+    }
+    private func raceAction(_ k:UInt16) {
+        guard let race else { return }
+        if sharingKeyboard {
+            switch k {
+            case 43: keys.insert(k); mixes[1].queue(.slide); return
+            case 47: keys.insert(k); mixes[1].queue(.fast); return
+            case 44: keys.insert(k); mixes[1].queue(.action); return
+            case 34 where state.mode == .driving: state.trip.secondGas.toggle(); state.saveTrip(state.trip); return
+            case 38: cycleSecondView(); return
+            default: break
+            }
+        }
+        let seat = keyboardSeat ?? 0
+        switch k {
+        case 53,35: suspend()
+        case 36,76:
+            if seat == 1 {
+                if race.secondHUD?.watching == true { race.toggleAutomatic(seat:1) }
+            } else if race.hud.watching { handle(.takeover) }
+        case 14,49:
+            guard keyboardSeat != nil else { return }
+            keys.insert(k)
+            mixes[seat].queue(k == 14 ? .action:.slide)
+        case 46: openMap()
+        case 15: center(seat)
+        case 6: if seat == 1 { cycleSecondView() } else { handle(.changeView) }
+        case 120: reset()
+        case 4: state.hideHUD.toggle()
+        case 40: state.trip.muted.toggle(); state.saveTrip(state.trip)
+        case 3: weather()
+        case 45: night()
+        case 17: toggleGas(seat)
+        case 32: state.trip.rumble.toggle(); state.saveTrip(state.trip)
+        case 5: race.toggleAutomatic(seat:seat)
+        case 8: race.touring.toggle()
+        default: keys.insert(k)
+        }
+    }
+    private func toggleGas(_ seat:Int) {
+        if seat == 1 { state.trip.secondGas.toggle() } else { state.trip.autoGas.toggle() }
+        state.saveTrip(state.trip)
+        let on = seat == 1 ? state.trip.secondGas : state.trip.autoGas
+        tell(on ? "Auto gas on":"Auto gas off")
+    }
+    private func deskKey(_ k:UInt16) {
+        let previous = state.trip
+        defer { if previous != state.trip { state.saveTrip(state.trip) } }
+        switch k {
+        case 123,0,124,2:
+            state.focus = 0
+            state.trip.course = (state.trip.course+Course.all.count+([123,0].contains(k) ? -1:1))%Course.all.count
+        case 126,13,125,1:
+            state.focus = 0
+            state.trip.driver = (state.trip.driver+([126,13].contains(k) ? 11:1))%12
+        case 45: night()
+        case 3: weather()
+        case 34: state.trip.rules = (state.trip.rules+1)%3
+        case 12: state.trip.level = (state.trip.level+1)%3
+        case 99: state.trip.lastRow.toggle()
+        case 48,36,76:
+            state.splitSetup = false
+            state.trip.format = k == 48 ? 1:0
+            load(.launchRace)
+        case 14: state.click(2)
+        case 6: load(.studio)
+        case 8: state.open(.courses,state.trip.course)
+        case 35: state.open(.guide)
+        case 122,44: state.open(.controls)
+        case 53: handle(.quit)
+        case 49: state.input(.accept)
+        case 19: state.click(1)
+        default: break
+        }
+    }
+    private func deskPad(_ key:PadKey) {
+        let shortcuts:[PadKey:UInt16] = [.left:123,.right:124,.up:126,.down:125,.lb:45,.rb:3,.west:34,
+            .north:48,.menu:122,.l3:35,.r3:6,.map:8,.back:12,.lt:99,.rt:14]
+        if key == .accept && state.focus != 0 { state.input(.accept) }
+        else if key == .accept { deskKey(36) }
+        else if let k = shortcuts[key] { deskKey(k) }
+        state.wantsPad = true
+    }
+    private func pausedPad(_ key:PadKey,seat:Int) {
+        if key == .menu || key == .accept { resume(); return }
+        if key == .back { handle(.desk); return }
+        if race == nil {
+            switch key {
+            case .west: if !pauseMap { resume(); wantPostcard = true }
+            case .left: night()
+            case .right: weather()
+            case .up,.down: sight(0,0,key == .up ? 0.15:-0.15)
+            default: break
+            }
+        } else {
+            switch key {
+            case .north: reset()
+            case .west: race?.toggleItems(); state.race = race?.hud
+            case .l3: raceAction(32)
+            case .right: toggleGas(seat)
+            default: break
+            }
+        }
+    }
+    private func studioPad(_ key:PadKey) {
+        let table:[PadKey:UInt16] = [.lb:123,.rb:124,.back:53,.west:15,.north:9,.accept:14,.l3:49,.up:126,.down:125]
+        if key == .left || key == .right {
+            studio.frame((studio.detail+(key == .left ? 7:1))%8,driver:state.trip.driver)
+        } else if let k = table[key] { studioKey(k) }
+    }
+    private func studioKey(_ k:UInt16) {
+        if let n = numbered(k), n<8 { studio.frame(n,driver:state.trip.driver); return }
+        switch k {
+        case 123,124,0,2:
+            state.trip.driver = (state.trip.driver+([123,0].contains(k) ? 11:1))%12
+            state.saveTrip(state.trip)
+            load(.studio)
+        case 53,6: handle(.desk)
+        case 14,12:
+            if studio.emptyCockpit { studio.frame(0,driver:state.trip.driver) }
+            state.cycleCue(k == 14 ? 1:-1)
+        case 49:
+            if studio.emptyCockpit { studio.frame(0,driver:state.trip.driver) }
+            if state.studioCue == nil { state.studioCue = 0 } else { renderer?.replayGesture() }
+        case 9: studio.nextAngle(driver:state.trip.driver)
+        case 15,29: state.studioCue = nil; studio.angle = 0; studio.frame(studio.detail,driver:state.trip.driver)
+        case 4: state.hideHUD.toggle()
+        case 126,24,69: studio.zoomBy(1.14)
+        case 125,27,78: studio.zoomBy(1/1.14)
+        default: break
+        }
+    }
     override func keyDown(with event:NSEvent) {
         guard !event.modifierFlags.contains(.command), state.mode != .loading else { return }
         state.wantsPad = false
         let k = event.keyCode
-        if state.mode == .lobby {
-            if event.isARepeat { return }
+        if event.isARepeat && (state.mode.live || ![123,124,125,126,0,1,2,13].contains(k)) { return }
+        switch state.mode {
+        case .driving: if race != nil { raceAction(k) } else { visitAction(k) }
+        case .map: mapAction(k)
+        case .studio: studioKey(k)
+        case .desk: deskKey(k)
+        case .destinations:
             switch k {
-            case 0,2: state.join(0,k == 0 ? .left:.right)
-            case 123,124: state.join(1,k == 123 ? .left:.right)
-            case 49: state.join(0,.accept)
-            case 36,76: state.join(1,.accept)
-            case 17,34: state.join(k == 17 ? 0:1,.west)
+            case 14,53,51: state.goBack()
+            case 123,0: state.selectPark(-1)
+            case 124,2: state.selectPark(1)
+            case 126,13: state.selectVisit(-1)
+            case 125,1,48: state.selectVisit(1)
+            case 33,43,45: state.selectArrival(-1)
+            case 30,47,3: state.selectArrival(1)
+            case 46,34: state.depart(map:true)
+            case 36,76: state.depart()
+            default: break
+            }
+        case .lobby:
+            switch k {
+            case 0,2: if let keyboardSeat { state.join(keyboardSeat,k == 0 ? .left:.right) }
+            case 123,124: if sharingKeyboard { state.join(1,k == 123 ? .left:.right) }
+            case 49: if let keyboardSeat { state.join(keyboardSeat,.accept) }
+            case 36,76:
+                if sharingKeyboard || state.ready.allSatisfy({ $0 }) { state.join(1,.accept) }
+                else if let keyboardSeat { state.join(keyboardSeat,.accept) }
+            case 17: if let keyboardSeat { state.join(keyboardSeat,.west) }
+            case 34: if sharingKeyboard { state.join(1,.west) }
             case 48: state.swapSeats()
             case 53: state.goBack()
             default: break
             }
-            return
-        }
-        if state.mode != .driving {
-            if event.isARepeat && ![123,124,125,126].contains(k) { return }
+        case .paused:
+            switch k {
+            case 53,35,36,76: resume()
+            case 11,51: handle(.desk)
+            case 45: night()
+            case 3: weather()
+            case 24,27,69,78: if race == nil { visitAction(k) }
+            case 31: if race == nil && !pauseMap { resume(); wantPostcard = true }
+            case 34: race?.toggleItems(); state.race = race?.hud
+            case 32,17,120,40,4,8,6,5,15: if race != nil { raceAction(k) }
+            default: break
+            }
+        case .finish:
+            switch k {
+            case 53,11: handle(.desk)
+            case 5: replay(watching:true)
+            case 120: reset()
+            case 36,76,13: replay(watching:false)
+            case 34: race?.toggleItems(); state.race = race?.hud
+            case 17,32,3,45,40: raceAction(k)
+            default: break
+            }
+        default:
             switch k {
             case 53,51: state.input(state.mode == .tester ? .menu:.back)
-            case 49 where state.mode == .studio: state.cycleCue(1)
             case 36,76,49: state.input(.accept)
             case 123,0: state.input(.left)
             case 124,2: state.input(.right)
             case 125,1: state.input(.down)
             case 126,13: state.input(.up)
-            case 35:
-                if state.mode == .paused { resume() }
-                else if state.mode == .desk || state.mode == .setup { state.open(.guide) }
-                else if state.mode == .guide { state.goBack() }
-            case 46: if state.mode == .map { resume() }
-            case 12,33: if state.mode == .map { state.input(.lb) }
-            case 30: if state.mode == .map { state.input(.rb) }
-            case 7: if state.mode == .map { state.input(.west) }
-            case 11: if state.mode == .paused || state.mode == .finish { handle(.desk) }
-            case 6:
-                if state.mode == .drivers { state.input(.north) }
-                else if state.mode == .desk { load(.studio) }
-                else if state.mode == .studio { handle(.desk) }
-            case 4: if state.mode == .studio { state.hideHUD.toggle() }
-            case 15: if state.mode == .studio { handle(.center) }
-            case 14: if state.mode == .desk { state.click(2) } else if state.mode == .map { state.input(.rb) }
-            case 8:
-                if state.mode == .desk { state.splitSetup = false; state.open(.setup,1) }
-                if state.mode == .setup { state.open(.courses,state.trip.course) }
-            case 122: if state.mode == .desk { state.open(.controls) }
-            case 120: if state.mode == .paused || state.mode == .finish { handle(.replay) }
+            case 35: if state.mode == .setup { state.open(.guide) } else if state.mode == .guide { state.goBack() }
+            case 6: if state.mode == .drivers { state.input(.north) }
+            case 8: if state.mode == .setup { state.open(.courses,state.trip.course) } else if state.mode == .courses { state.goBack() }
+            case 122,44: if state.mode == .controls { state.goBack() }
+            case 48,33,30: if state.mode == .controls { state.controlsPage = 1-state.controlsPage }
             default: break
             }
-            return
-        }
-        guard !event.isARepeat else { return }
-        if race?.isSplit == true {
-            switch k {
-            case 43: keys.insert(k); secondPressed = true; return
-            case 47: keys.insert(k); race?.requestBoost(seat:1); return
-            case 44: race?.useItem(seat:1); return
-            case 34: state.trip.secondGas.toggle(); state.saveTrip(state.trip); return
-            case 38: cycleSecondView(); return
-            default: break
-            }
-        }
-        switch k {
-        case 53,35: suspend()
-        case 36,76: if race?.hud.watching == true { handle(.takeover) } else { suspend() }
-        case 14: race?.useItem()
-        case 46: handle(.toggleMap)
-        case 15: handle(.center)
-        case 6: handle(.changeView)
-        case 120: reset()
-        case 4: state.hideHUD.toggle()
-        case 40: state.trip.muted.toggle(); state.saveTrip(state.trip)
-        case 3: state.trip.weather = (state.trip.weather+1)%4; state.saveTrip(state.trip)
-        case 45: state.trip.time = (state.trip.time+1)%3; state.saveTrip(state.trip)
-        case 17: if race != nil { state.trip.autoGas.toggle(); state.saveTrip(state.trip) }
-        default:
-            keys.insert(k)
-            if k == 49 { jumpPressed = true }
         }
     }
     override func keyUp(with event:NSEvent) { keys.remove(event.keyCode) }
     override func flagsChanged(with event:NSEvent) {
-        if state.mode == .driving {
-            let active = event.modifierFlags.contains(.shift)
-            if active && !boost && !keys.contains(1) { race?.requestBoost() }
-            boost = active
-        }
+        guard state.mode == .driving else { return }
+        let active = event.modifierFlags.contains(.shift)
+        if active && !boost, let keyboardSeat { mixes[keyboardSeat].queue(.fast) }
+        boost = active
     }
     override func mouseDown(with event:NSEvent) {
         window?.makeFirstResponder(self)
         state.wantsPad = false
+        let p = convert(event.locationInWindow,from:nil)
+        let scale = min(bounds.width/1180,bounds.height/736)
+        if state.mode == .studio && event.clickCount == 2 { studioKey(15) }
+        if state.mode == .driving && !state.hideHUD && !state.mouseLook && visit?.flight == nil {
+            if state.explore?.isWalk == true && state.explore?.touring == false && p.x>bounds.width-290*scale && p.y>bounds.height-110*scale {
+                openMap(journal:true)
+            } else if race != nil && race?.isSplit != true && p.x<235*scale && p.y<190*scale { openMap() }
+        }
+    }
+    override func rightMouseDown(with event:NSEvent) {
+        state.wantsPad = false
+        switch state.mode {
+        case .desk: deskKey(12)
+        case .destinations, .controls, .guide, .courses: state.goBack()
+        default: break
+        }
     }
     override func otherMouseDown(with event:NSEvent) {
-        if state.mode.live && event.buttonNumber == 2 { handle(.center) }
+        if state.mode == .driving && event.buttonNumber == 2 { center(keyboardSeat ?? 0) }
     }
-    override func mouseDragged(with event:NSEvent) {
-        if state.mode.live { camera.drag(dx:Float(event.deltaX)*0.007,dy:Float(event.deltaY)*0.006) }
+    private func motion(_ event:NSEvent, pan:Bool = false) {
+        if state.mode == .studio {
+            studio.drag(dx:Double(event.deltaX),dy:Double(event.deltaY),pan:pan,height:Double(bounds.height))
+        } else if state.mode == .driving {
+            let gain = 0.0033*1280/max(1,Double(bounds.width))
+            sight(Double(event.deltaX)*gain,-Double(event.deltaY)*gain,seat:keyboardSeat ?? 0)
+        }
     }
+    override func mouseMoved(with event:NSEvent) { if state.mouseLook { motion(event) } }
+    override func mouseDragged(with event:NSEvent) { motion(event) }
+    override func rightMouseDragged(with event:NSEvent) { motion(event,pan:true) }
     override func scrollWheel(with event:NSEvent) {
-        guard state.mode.live else { return }
-        let delta = Float(event.scrollingDeltaY)*(event.hasPreciseScrollingDeltas ? 0.006:0.13)
-        camera.distance = race == nil ? min(6,max(1.33,camera.distance-delta)) : min(10.8,max(4.5,camera.distance-2*delta))
+        let dy = Double(event.scrollingDeltaY)
+        guard dy != 0 else { return }
+        if state.mode == .desk || state.mode == .destinations {
+            // select.gd divides its 1280-wide page at x = 793.
+            let x = convert(event.locationInWindow,from:nil).x
+            let course = x < bounds.midX + 153*min(bounds.width/1280,bounds.height/720)
+            if event.hasPreciseScrollingDeltas {
+                guard event.momentumPhase.isEmpty else { return }
+                if event.phase == .began || wheelCourse != course || (wheelTravel < 0) != (dy < 0) {
+                    wheelTravel = 0
+                }
+                wheelCourse = course
+                wheelTravel += dy
+                guard abs(wheelTravel) >= 32 else { return }
+                wheelTravel.formTruncatingRemainder(dividingBy:32)
+            }
+            state.wantsPad = false
+            if state.mode == .desk { deskKey(course ? (dy>0 ? 123:124) : (dy>0 ? 126:125)) }
+            else if course { state.selectPark(dy>0 ? -1:1) }
+            else { state.selectVisit(dy>0 ? -1:1) }
+            return
+        }
+        let amount = event.hasPreciseScrollingDeltas ? dy*0.006:(dy>0 ? 0.13:-0.13)
+        if state.mode == .studio { studio.zoomBy(exp(amount)) }
+        else if state.mode == .driving && race == nil { sight(0,0,amount) }
     }
     private func cycleSecondView() {
         guard let guest = state.secondary else { return }
-        guest.cameraIndex = (guest.cameraIndex+1)%3
-        secondCamera.distance = [7.1,9.25,5.5][guest.cameraIndex]
-        secondCamera.elevation = [0.286,0.53,0.16][guest.cameraIndex]
-        secondCamera.orbit = 0
+        guest.cameraIndex = 1-guest.cameraIndex
+        secondCamera.distance = guest.cameraIndex == 1 ? 5.5:7.1
+        secondCamera.elevation = guest.cameraIndex == 1 ? 0.16:0.286
     }
-
     private func updatePadNames() {
         state.devices = controllers.names
         state.layouts = controllers.pads.map(\.kind)
@@ -496,17 +905,62 @@ final class GameView: MTKView, MTKViewDelegate {
         }
     }
 
+    private func snapshot(_ seat:Int, _ raw:PadReading? = nil) -> KartSample {
+        let r = raw ?? gamepad(seat).read(swap:false,zone:0)
+        let arrows = sharingKeyboard && seat == 1
+        let standard = seat == keyboardSeat
+        let buttons = r.keys
+        func held(_ primary:UInt16,_ alternate:UInt16) -> Bool {
+            (standard && keys.contains(primary)) || (arrows && keys.contains(alternate))
+        }
+        var s = KartSample()
+        s.left = r.left
+        s.right = r.right
+        s.triggers = r.triggers
+        s.gas = held(13,126) || buttons.contains(.accept)
+        s.brake = held(1,125) || buttons.contains(.back)
+        s.fast = (standard && boost) || (arrows && keys.contains(47)) || buttons.contains(.north)
+        s.slide = held(49,43)
+        s.action = held(14,44)
+        s.rear = held(7,37) || buttons.contains(.west)
+        s.dpadLeft = buttons.contains(.left)
+        s.dpadRight = buttons.contains(.right)
+        s.lb = buttons.contains(.lb)
+        s.rb = buttons.contains(.rb)
+        s.rise = standard && keys.contains(14)
+        s.descend = standard && keys.contains(12)
+        func delta(_ a:Bool,_ b:Bool) -> Float { (a ? 1:0)-(b ? 1:0) }
+        s.movement = [delta(held(2,124),held(0,123)),delta(held(13,126),held(1,125))]
+        if standard && !sharingKeyboard {
+            s.arrows = [delta(keys.contains(124),keys.contains(123)),delta(keys.contains(126),keys.contains(125))]
+        }
+        return s
+    }
     private func controls(_ dt:Double, now:Double, seat:Int) -> PBInput {
-        var input = PBInput()
         let pad = gamepad(seat)
-        let reading = pad.read(swap:state.trip.swap,zone:[0.08,0.14,0.23][state.trip.deadzone])
-        let driving = state.mode == .driving
-        let events = pad.edges.sample(reading,at:now,menu:!state.mode.live)
-        let split = race?.isSplit == true
-        let guest = seat == 1
+        let raw = pad.read(swap:false,zone:0)
+        let taps = pad.takeTaps(raw.keys)
+        var reading = raw
+        reading.left = SIMD2(KartControls.channel(raw.left.x,dead:0.15),KartControls.channel(raw.left.y,dead:0.15))
+        reading.right = KartControls.cameraStick(raw.right)
+        let mode = state.mode
+        let split = race?.isSplit == true, guest = seat == 1
         let display = guest ? state.secondary : state
         if reading.active && display?.wantsPad == false { display?.wantsPad = true }
-        if state.mode == .tester && (seat == state.testingSeat || reading.active) &&
+        // Menu triggers have a longer pull than the digital driving edges.
+        for (i,key) in [PadKey.lt,.rt].enumerated() {
+            let previous = menuTriggers[seat].contains(key)
+            let active = mode == .map
+                ? key == .rt && KartControls.channel(raw.triggers.y,dead:0.055) > 0.55
+                : raw.triggers[i] >= (previous ? 0.2:0.67)
+            if active { menuTriggers[seat].insert(key) }
+            else { menuTriggers[seat].remove(key) }
+            if !menuTriggers[seat].contains(key) { reading.keys.remove(key) }
+            else { reading.keys.insert(key) }
+        }
+        let repeatMenu = !mode.live && mode != .map && mode != .paused
+        let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
+        if mode == .tester && (seat == state.testingSeat || reading.active) &&
             (state.reading != reading || seat != state.testingSeat) {
             state.testingSeat = seat
             state.vibrating = pad.canVibrate
@@ -514,69 +968,79 @@ final class GameView: MTKView, MTKViewDelegate {
             state.padName = pad.name
             state.padKind = pad.kind
         }
-        if !driving {
-            for key:PadKey in [.menu,.back,.accept,.north,.west,.map,.left,.right,.up,.down,.lb,.rb] where events.contains(key) {
-                let swap = state.trip.swap
-                if state.mode == .lobby { state.join(seat,key) }
-                else {
-                    if !split && !guest && state.mode != .tester { state.padKind = pad.kind; state.padName = pad.name }
-                    state.input(key)
+        if mode != .driving {
+            if mode == .map && !guest && !pad.edges.waiting { state.explore?.mapStick(reading.left,dt:dt) }
+            for key:PadKey in [.menu,.back,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt] where events.contains(key) {
+                if mode == .lobby { state.join(seat,key) }
+                else if mode == .paused { pausedPad(key,seat:seat) }
+                else if mode == .studio { studioPad(key) }
+                else if mode == .map && key == .menu { mapAction(35) }
+                else if mode == .finish {
+                    switch key {
+                    case .back: handle(.desk)
+                    case .accept,.menu: replay(watching:false)
+                    case .north where !split: replay(watching:true)
+                    case .west where !split: race?.toggleItems(); state.race = race?.hud
+                    case .l3 where !split: raceAction(32)
+                    case .right where !split: toggleGas(seat)
+                    default: break
+                    }
                 }
-                if state.trip.swap != swap { controllers.release() }
+                else if mode == .desk && (raw.keys.contains(key) || ![.left,.right,.up,.down].contains(key)) {
+                    deskPad(key)
+                } else { state.input(key) }
                 break
             }
-            if state.mode != .studio || guest { return input }
-        } else {
-            if guest && !split { return input }
-            if events.contains(.menu) { suspend(); return input }
-            if events.contains(.map) { handle(.toggleMap); return input }
-            if events.contains(.lb) { race?.useItem(seat:seat) }
-            if events.contains(.l3) && split {
-                if guest { state.trip.secondGas.toggle() } else { state.trip.autoGas.toggle() }
-                state.saveTrip(state.trip)
+            if mode == .studio && state.mode == mode { studio.stick(SIMD2(raw.right.x,-raw.right.y),dt:dt) }
+            return PBInput()
+        }
+        if guest && !split { return PBInput() }
+        if events.contains(.menu) { suspend(); return PBInput() }
+        if race != nil || (visit?.flight == nil && state.explore?.touring == false) {
+            if taps.contains(.north) { mixes[seat].queue(.fast) }
+            if race != nil {
+                if taps.contains(.lb) { mixes[seat].queue(.action) }
+                if taps.contains(.rb) { mixes[seat].queue(.slide) }
+            } else if state.explore?.walking == false && !taps.isDisjoint(with:[.lb,.rb]) {
+                mixes[seat].queue(.jump)
             }
-            if !events.isDisjoint(with:[.rt,.lt,.north]) && !reading.keys.contains(.back) && !keys.contains(guest ? 125:1) {
-                race?.requestBoost(seat:seat)
-            }
-            if events.contains(.r3) {
-                if guest { secondCamera.orbit = 0; secondCamera.elevation = 0.286 }
-                else { handle(.center) }
-            }
+        }
+        if race == nil { visitPad(reading,events:events,dt:dt) }
+        else {
+            if events.contains(.map) { openMap(); return PBInput() }
+            if events.contains(.r3) { center(seat) }
             if events.contains(.up) {
                 if guest { cycleSecondView() } else { handle(.changeView) }
             }
-            if events.contains(.accept) && race?.hud.watching == true { handle(.takeover) }
+            if events.contains(.down) { race?.toggleAutomatic(seat:seat) }
         }
-        let r = pad.edges.waiting ? PadReading() : reading
-        let face = r.keys
-        if r.right != .zero {
-            let scale = Float(dt)*[1.8,2.8,4.05][state.trip.cameraSpeed]
-            let dx = r.right.x*scale, dy = r.right.y*scale*(state.trip.invert ? 0.64 : -0.64)
-            if guest { secondCamera.drag(dx:dx,dy:dy) } else { camera.drag(dx:dx,dy:dy) }
+        guard state.mode == .driving else { return PBInput() }
+        let sample = snapshot(seat,raw)
+        let result = mixes[seat].poll(sample,dt:dt,exploring:race == nil,autoGas:guest ? state.trip.secondGas:state.trip.autoGas)
+        let controls = mixes[seat]
+        let rate = SIMD2<Double>(controls.look)*dt
+        if rate != .zero { sight(rate.x,rate.y*0.82,seat:seat) }
+        if race != nil {
+            if controls.rear { race?.touring = false }
+            if guest { secondLook = controls.rear } else { lookBack = controls.rear }
+            orbits[seat].follow(dt,heading:0,pace:abs(race?.karts[seat].speed ?? 0))
+            let active = orbits[seat].manual || (orbits[seat].recentering && abs(orbits[seat].yaw)>1.25)
+            orbitWeight[seat] = max(0,min(1,orbitWeight[seat]+dt*(active ? 3.25 : -3.25)))
         }
-        guard driving else { return input }
-        if guest { secondLook = keys.contains(37) || face.contains(.west) }
-        else { lookBack = keys.contains(7) || face.contains(.west) }
-        func held(_ primary:UInt16,_ arrows:UInt16) -> Bool {
-            (guest || !split) && keys.contains(arrows) || (!guest && keys.contains(primary))
-        }
-        let gas = held(13,126) || face.contains(.accept)
-        let brake = held(1,125) || face.contains(.back)
-        let fast = (guest ? keys.contains(47) : boost) || !face.isDisjoint(with:[.lt,.rt,.north])
-        input.throttle = !brake && (gas || ((guest ? state.trip.secondGas : state.trip.autoGas) && race != nil) || (fast && race == nil)) ? 1:0
-        input.brake = brake ? 1:0
-        let right = held(2,124) || face.contains(.right)
-        let left = held(0,123) || face.contains(.left)
-        input.steer = right || left ? Double((right ? 1:0)-(left ? 1:0)) : Double(r.left.x)
-        let jump = face.contains(.rb) || (race == nil && face.contains(.lb))
-        input.jump = (keys.contains(guest ? 43:49) || jump) ? 1:0
-        input.jumpPressed = (guest ? secondPressed : jumpPressed) || (jump && !(guest ? secondJump : padJump)) ? 1:0
-        if guest { secondJump = jump; secondPressed = false }
-        else { padJump = jump; jumpPressed = false }
-        input.boost = fast && !brake ? 1:0
-        return input
+        return result
     }
-
+    private func raceCamera(_ camera:Chase, seat:Int, rear:Bool) -> Chase {
+        var v = camera
+        let a = orbits[seat], low = (seat == 0 ? state.cameraIndex:state.secondary?.cameraIndex) == 1
+        let t = rear ? 1:orbitWeight[seat]
+        let w = Float(t*t*(3-2*t))
+        v.orbit = rear ? .pi:Float(a.yaw)
+        let base:Float = low ? 0.185:0.365
+        v.elevation += (max(-0.085,min(1.28,base-(rear ? 0:Float(a.pitch+0.235))))-v.elevation)*w
+        v.distance += ((low ? 4.58:5.54)-v.distance)*w
+        v.raceBlend = w
+        return v
+    }
     private func publishPositions(_ session:RaceSession) {
         state.racers = session.karts.map { SIMD2($0.position.x,$0.position.z) }
         state.order = session.standings
@@ -645,12 +1109,16 @@ final class GameView: MTKView, MTKViewDelegate {
     private func updateDrive(_ driver:Drive,_ dt:Double,_ inputs:PBInput) -> PBPose {
         driver.setWeather(state.conditions.uniforms)
         let prior = driver.explore.book
-        let p = driver.step(dt,inputs)
+        let p = visit?.step(dt,input:inputs,controls:mixes[0]) ?? driver.step(dt,inputs)
+        if driver.explore.radioSerial != radioSerial {
+            radioSerial = driver.explore.radioSerial
+            if !driver.explore.book.quiet { audio?.event("dispatch") }
+        }
         if prior.stamps != driver.explore.book.stamps {
-            audio?.event("return")
+            audio?.event(prior.awards == driver.explore.book.awards ? "return":"patch")
             if state.trip.rumble { pad.pulse(0.57,duration:0.18) }
         } else if prior.bag < driver.explore.book.bag {
-            audio?.event("pickup")
+            audio?.event("stow")
             if state.trip.rumble { pad.pulse(0.37) }
         }
         let current = SIMD2(p.x-10320,p.z-1800)
@@ -680,6 +1148,7 @@ final class GameView: MTKView, MTKViewDelegate {
             passengerAudio?.muted = state.trip.muted
         }
         guard window?.isKeyWindow == true else { return }
+        if !state.message.isEmpty && now > messageUntil { state.message = "" }
         poll(now)
         let initial = state.mode
         let actions = controls(dt,now:now,seat:0)
@@ -705,8 +1174,22 @@ final class GameView: MTKView, MTKViewDelegate {
         renderer.studioCue = state.mode == .studio ? state.studioCue : nil
         renderer.finishTime = finishClock
         camera.update(dt,pose:pose)
+        camera.sight = visit?.sight
+        if state.mode == .studio {
+            studio.clean = state.hideHUD
+            studio.performing = state.studioCue != nil
+            studio.apply(to:&camera,pose:pose,aspect:Float(drawableSize.width/max(1,drawableSize.height)))
+            renderer.setupStudio(side:studio.side,empty:studio.emptyCockpit)
+            state.studioIndex = studio.angle
+            state.studioDetail = studio.detail
+        }
         if state.mode == .driving {
-            if state.race?.finished != true { audio?.update(pose:pose,throttle:actions.throttle,dt:dt) }
+            if let s = state.explore {
+                audio?.atmosphere(conditions:state.conditions,dt:dt,pose:pose)
+                if s.walking && visit?.flight == nil {
+                    audio?.walk(pose:pose,surface:driver?.walker.surface ?? 0,code:s.stop.code,snow:state.conditions.phenomenon == 2,dt:dt)
+                } else if visit?.flight == nil { audio?.update(pose:pose,throttle:actions.throttle,dt:dt) }
+            } else if state.race?.finished != true { audio?.update(pose:pose,throttle:actions.throttle,dt:dt) }
             if let race, race.isSplit, race.secondHUD?.finished != true {
                 passengerAudio?.update(pose:race.karts[1].pose,throttle:second.throttle,dt:dt)
             }
@@ -720,16 +1203,31 @@ final class GameView: MTKView, MTKViewDelegate {
         if state.charge != pose.charge { state.charge = pose.charge }
         guard let descriptor = currentRenderPassDescriptor, let drawable = currentDrawable else { return }
         do {
-            var view = camera
-            if lookBack { view.orbit = .pi }
+            var view = race == nil ? camera:raceCamera(camera,seat:0,rear:lookBack)
             if let race, race.hud.finished { view = .finishing(race,seat:0,extra:finishClock) }
             if let race, race.isSplit {
-                var view2 = secondCamera
-                if secondLook { view2.orbit = .pi }
+                var view2 = raceCamera(secondCamera,seat:1,rear:secondLook)
                 if race.secondHUD?.finished == true { view2 = .finishing(race,seat:1,extra:finishClock) }
                 try renderer.split(race:race,cameras:[view,view2],ground:ground,target:drawable.texture,drawable:drawable)
             } else {
-                try renderer.render(pose:pose,camera:view,ground:ground,descriptor:descriptor,drawable:drawable,race:race,explore:state.explore)
+                let photo = wantPostcard ? Postcard.texture(drawable.texture) : nil
+                if wantPostcard && photo == nil { tell("Postcard unavailable"); wantPostcard = false }
+                if let command = try renderer.render(pose:pose,camera:view,ground:ground,descriptor:descriptor,
+                                                      drawable:drawable,race:race,explore:state.explore,postcard:photo), let photo {
+                    wantPostcard = false
+                    command.waitUntilCompleted()
+                    if command.status == .completed, let image = try? Postcard.image(photo) {
+                        let folder = photoDirectory, code = state.exploreCode
+                        Task {
+                            do {
+                                lastPhoto = try await Task.detached(priority:.utility) {
+                                    try Postcard.save(image,code:code,to:folder)
+                                }.value
+                                tell("Postcard saved   ·   Pictures / PARKBOUND / Postcards")
+                            } catch { tell("Couldn’t save postcard   ·   "+error.localizedDescription) }
+                        }
+                    } else { tell("Couldn’t capture postcard") }
+                }
             }
         } catch {
             suspend()
@@ -795,13 +1293,46 @@ extension GameView {
             throw ParkContentError.invalid("Reconnection did not restore the vacant seat")
         }
         view.resume()
+        let carried = read()
+        guard carried.0.throttle == 0,carried.1.brake == 0,carried.1.jump == 0 else {
+            throw ParkContentError.invalid("A pedal or drift crossed the reconnect boundary")
+        }
+        left.leftThumbstick.setValueForXAxis(0,yAxis:0)
+        right.leftThumbstick.setValueForXAxis(0,yAxis:0)
+        left.buttonA.setValue(0); right.buttonB.setValue(0)
+        right.rightShoulder.setValue(0)
+        read()
+        right.leftShoulder.pressedChangedHandler?(right.leftShoulder,1,true)
+        right.leftShoulder.pressedChangedHandler?(right.leftShoulder,0,false)
+        let tap = read()
+        guard tap.0.itemPressed == 0, tap.1.itemPressed == 1, read().1.itemPressed == 0 else {
+            throw ParkContentError.invalid("A sub-frame shoulder tap was lost, repeated or crossed seats")
+        }
+        view.discover([a])
+        view.resume()
+        read()
+        view.keys = [13,0,126]
+        view.boost = true
+        view.raceAction(14); view.raceAction(49)
+        let mixed = read()
+        view.raceAction(5)
+        guard mixed.0.throttle == 0, mixed.0.jump == 0, mixed.0.steer == 0, mixed.0.boost == 0,
+              mixed.1.throttle == 1, mixed.1.jumpPressed == 1, mixed.1.steer == -1, mixed.1.boost == 1,
+              mixed.1.itemPressed == 1, view.mixes[1].look.y > 0, view.mixes[0].look == .zero,
+              view.race?.hud.watching == false, view.race?.secondHUD?.watching == true else {
+            throw ParkContentError.invalid("Keyboard and mouse controls did not follow the unoccupied seat")
+        }
+        view.raceAction(5)
+        view.discover([])
+        view.resume()
+        read()
         view.keys = [13,0,125,124,43]
         let shared = read()
         guard shared.0.throttle == 1, shared.0.steer == -1, shared.0.jump == 0,
               shared.1.brake == 1, shared.1.steer == 1, shared.1.jump == 1 else {
             throw ParkContentError.invalid("Shared keyboard crossed seats")
         }
-        print("PASS • Two native profiles, simultaneous opposing inputs, disconnect, pause, rejoin and keyboard fallback.")
+        print("PASS • Two pads, sub-frame taps, pause, rejoin, mixed devices and shared keyboard.")
     }
 }
 
@@ -829,7 +1360,7 @@ extension GameView {
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
-        try key(124); try key(36); try key(36)
+        try key(19); try key(36)
         try check(state.mode == .lobby && state.splitSetup,"Split screen setup")
         try key(49); try key(36); try key(36)
         try await waitFor(.driving)
@@ -848,10 +1379,28 @@ extension GameView {
         try key(46); try check(state.mode == .map,"Race map")
         try key(46); try key(53); try key(11)
         try check(state.mode == .desk,"Leave race")
-        try key(14); try key(125); try key(125); try key(36)
+        try key(14); try key(36)
         try await waitFor(.driving)
         try check(state.explore?.isWalk == true,"Ranger trail")
-        try key(46); try key(14)
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("PARKBOUND-Window-"+UUID().uuidString)
+        photoDirectory = temporary
+        defer { try? FileManager.default.removeItem(at:temporary) }
+        let parked = state.explore?.position
+        try key(48)
+        try key(13,hold:true)
+        try await Task.sleep(for:.milliseconds(1150))
+        try check(state.cameraInfo != nil && visit?.flight?.altitude ?? 0 > 5 && state.explore?.position == parked,"Free camera")
+        try key(31)
+        for _ in 0..<30 where lastPhoto == nil { try await Task.sleep(for:.milliseconds(100)) }
+        try check(lastPhoto.flatMap { NSImage(contentsOf:$0) } != nil,"Postcard")
+        try key(13)
+        try key(48)
+        try check(state.cameraInfo == nil && state.explore?.position == parked,"Return from flight")
+        try key(9)
+        try check(state.explore?.walking == true,"Exit kart")
+        try key(9)
+        try check(state.explore?.walking == false,"Reenter kart")
+        try key(37)
         try await Task.sleep(for:.milliseconds(270))
         try check(state.explore?.menuTab == 1 && state.mode == .map,"Journal")
         try key(53); try key(53); try key(11); try key(6)
@@ -859,6 +1408,206 @@ extension GameView {
         try key(49)
         try await Task.sleep(for:.milliseconds(620))
         try check(state.studioCue == 0 && (driver?.pose.ticks ?? 0) > 5,"Studio gesture")
-        print("PASS • live Metal window, two keyboard players, pause, resize, weather, map, journal and studio.")
+        print("PASS • live Metal window, two keyboard players, pause, resize, weather, map, flight, PNG postcard, walking, journal and studio.")
+    }
+}
+
+extension GameView {
+    /// Same event routing and draw submission as a local game. Controller
+    /// snapshots allow deterministic digital edges without physical hardware.
+    static func verifyFlight(output:URL, movie:Bool) throws {
+        _ = NSApplication.shared
+        DeskArt.register()
+        try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
+        let width = 1440, height = 900
+        let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
+        spec.storageMode = .shared
+        spec.usage = .renderTarget
+        guard let metal = MTLCreateSystemDefaultDevice(), let target = metal.makeTexture(descriptor:spec),
+              let photo = Postcard.texture(target) else { throw ParkContentError.invalid("Flight textures") }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        let film = movie ? try ReplayMovie(url:output.appendingPathComponent("Explore.mp4"),width:width,height:height,fps:60):nil
+        let codes = ["SKUL","JUMB","JOTR","OLYM","YOSE"]
+        for code in codes {
+            try autoreleasepool {
+                func check(_ condition:Bool,_ test:String) throws {
+                    if !condition { throw ParkContentError.invalid("\(code) flight • "+test) }
+                }
+                let asset = try DriveAssets.load(driver:0,rivals:false,exploreCode:code)
+                let r = try Renderer(device:metal,assets:asset)
+                let state = Dashboard(trip:Trip())
+                state.saveTrip = { _ in }
+                state.exploreCode = code
+                state.screen(.driving)
+                let v = GameView(state:state)
+                let drive = try Drive(ground:asset.ground,defaults:nil)
+                let s = drive.explore
+                v.driver = drive
+                state.explore = s
+                state.image = asset.map
+                v.ground = asset.ground
+                v.visit = VisitCamera(drive,state:state)
+                v.lastRelocation = s.relocation
+                let controller = GCController.withExtendedGamepad()
+                guard let pad = controller.extendedGamepad else { throw ParkContentError.invalid("Flight pad") }
+                v.discover([controller])
+                v.neutral()
+                var time = 0.0
+                var pose = drive.pose
+                @MainActor func tick(_ count:Int = 1) {
+                    for _ in 0..<count {
+                        time += 1/60
+                        let input = v.controls(1/60,now:time,seat:0)
+                        if state.mode == .driving { pose = v.updateDrive(drive,1/60,input) }
+                    }
+                }
+                @MainActor func draw(_ name:String? = nil, frame:Bool = false) throws {
+                    guard name != nil || (frame && film != nil) else { return }
+                    try autoreleasepool {
+                        var camera = Chase()
+                        camera.sight = v.visit?.sight
+                        r.conditions = state.conditions
+                        guard let command = try r.render(pose:pose,camera:camera,ground:asset.ground,descriptor:pass,
+                                                         explore:s,postcard:name == nil ? nil:photo)
+                        else { throw ParkContentError.invalid("Flight render skipped") }
+                        command.waitUntilCompleted()
+                        if let error = command.error { throw error }
+                        let layer = Overlay(state:state).frame(width:CGFloat(width),height:CGFloat(height))
+                            .environment(\.colorScheme,.dark)
+                        guard let hud = ImageRenderer(content:layer).cgImage else { throw ParkContentError.invalid("Flight HUD") }
+                        let rect = CGRect(x:0,y:0,width:width,height:height)
+                        if frame { try film?.append(target) { $0.draw(hud,in:rect) } }
+                        if let name {
+                            let image = try Postcard.image(photo)
+                            if name == "Air" {
+                                let saved = try Postcard.save(image,code:code,to:output.appendingPathComponent("Postcards"))
+                                try check(NSImage(contentsOf:saved) != nil,"PNG saved and read")
+                            }
+                            let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+                            guard let ctx = CGContext(data:nil,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,
+                                                    space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:flags) else {
+                                throw ParkContentError.invalid("Flight capture")
+                            }
+                            ctx.draw(image,in:rect)
+                            ctx.draw(hud,in:rect)
+                            guard let cg = ctx.makeImage(),let bytes = NSBitmapImageRep(cgImage:cg).representation(using:.png,properties:[:])
+                            else { throw ParkContentError.invalid("Flight composite") }
+                            try bytes.write(to:output.appendingPathComponent(code+"-"+name+".png"))
+                        }
+                    }
+                }
+                tick(3)
+                let start = s.position, book = s.book, original = v.visit!.rig.yaw
+                v.keys.insert(124)
+                tick(12)
+                try check(abs(v.visit!.rig.yaw-original)>0.15 && s.position == start,"Arrow looks without steering")
+                v.keys.removeAll()
+                v.center()
+                tick(80)
+                pad.dpad.setValueForXAxis(0,yAxis:1)
+                tick(10)
+                pad.dpad.setValueForXAxis(0,yAxis:0)
+                tick()
+                try check(v.visit!.rig.driverView && v.visit?.flight == nil,"Tap D-pad up for driver view")
+                try draw("Cockpit")
+                v.visitAction(6)
+                s.signal("")
+                tick(18)
+                v.keys.insert(13)
+                tick(20)
+                v.keys.removeAll()
+                let parked = s.position
+                try check(simd_distance(parked,start)>0.1,"Drive before launching")
+                for i in 0..<180 {
+                    if i == 0 { pad.dpad.setValueForXAxis(0,yAxis:1) }
+                    if i == 33 { pad.dpad.setValueForXAxis(0,yAxis:0) }
+                    if i == 44 { pad.leftThumbstick.setValueForXAxis(0.16,yAxis:0.71) }
+                    if i == 62 { pad.rightThumbstick.setValueForXAxis(0.39,yAxis:0.18) }
+                    if i == 115 { pad.rightThumbstick.setValueForXAxis(0,yAxis:0) }
+                    if i == 138 { pad.leftThumbstick.setValueForXAxis(0,yAxis:0) }
+                    tick()
+                    if i==33 { try check(v.visit?.flight != nil,"Hold D-pad up for flight") }
+                    if i==26 { try draw("Ground") }
+                    try draw(i == 166 ? "Air":nil,frame:true)
+                }
+                guard let flight = v.visit?.flight else { throw ParkContentError.invalid("No aerial camera") }
+                try check(flight.altitude>2 && flight.altitude<=126.01 && simd_distance(flight.point,s.position)>2,"Lift and strafe")
+                let parkedAfterHold = flight.parked
+                try check(s.position == parkedAfterHold && s.book == book && drive.pose.speed == 0,"Flight moved the player or journal")
+                pad.rightShoulder.setValue(1)
+                tick(24)
+                pad.rightShoulder.setValue(0)
+                try check(v.visit!.flight!.level>flight.level+1,"RB rises")
+                let raised = v.visit!.flight!.level
+                pad.leftShoulder.setValue(1)
+                tick(43)
+                pad.leftShoulder.setValue(0)
+                try check(v.visit!.flight!.level<raised-1,"LB descends")
+                v.visitAction(24)
+                tick(24)
+                try check(v.visit!.flight!.zoom>1.1,"Zoom")
+                v.sight(0,1.55)
+                tick(45)
+                try check(v.visit!.flight!.target == nil,"Sky rejected")
+                v.visitAction(36)
+                try check(v.visit?.flight != nil && s.position == parkedAfterHold,"Invalid landing held")
+                v.visitAction(15)
+                tick(50)
+                v.sight(0,-0.92)
+                tick(40)
+                if v.visit!.flight!.target != nil {
+                    pad.buttonY.setValue(1); tick(); pad.buttonY.setValue(0); tick()
+                    try check(s.pin != nil && s.position == parkedAfterHold,"Y sets a pin")
+                }
+                pad.buttonB.setValue(1); tick(); pad.buttonB.setValue(0); tick()
+                try check(v.visit?.flight == nil && s.position == parkedAfterHold && s.book == book,"Return without travel")
+                v.visitAction(48)
+                v.sight(0,-0.9)
+                tick(115)
+                for _ in 0..<140 where v.visit!.flight!.landing == nil {
+                    v.keys = [2]; tick(2)
+                }
+                guard let q = v.visit?.flight?.landing else { throw ParkContentError.invalid(code+" no safe target") }
+                v.keys = [13]
+                pad.buttonA.setValue(1); tick(16)
+                try check(v.visit?.flight == nil && simd_distance(s.position,q)<0.05 && abs(drive.pose.speed)<0.01,"A lands, held motion rearmed")
+                v.keys = []; pad.buttonA.setValue(0); tick()
+                v.visitAction(32)
+                tick()
+                try check(simd_distance(s.position,parkedAfterHold)<0.01,"Undo flight travel")
+                v.visitAction(9)
+                let foot = s.position
+                v.keys = [13]
+                tick(40)
+                v.keys = []
+                try check(s.walking && simd_distance(foot,s.position)>0.05,"Move on foot")
+                try draw("Foot")
+                if code == "JUMB" {
+                    v.openMap()
+                    s.focusCamp(13)
+                    try check(s.camps.count == 124 && s.campsite?.number == 14,"Campground site 14")
+                    try draw("Camp")
+                    try check(s.visitCamp(13) && s.pin != nil,"Roadside arrival")
+                    v.resume()
+                }
+                if s.isWalk {
+                    pad.dpad.setValueForXAxis(0,yAxis:-1)
+                    tick(30)
+                    try check(state.mode == .map && s.journalOpen,"Hold D-pad down for journal")
+                    pad.dpad.setValueForXAxis(0,yAxis:0)
+                    v.mapAction(53); v.mapAction(53); tick()
+                    v.visitAction(18)
+                    tick(12)
+                    try check(s.atLookout,"First guided view")
+                    try draw("Lookout")
+                    v.visitAction(36); tick()
+                    try check(!s.touring,"Take over at a view")
+                }
+                print("\(code) • Flight, pin, return, safe landing, undo, foot travel and postcard passed.")
+            }
+        }
+        try film?.finish()
+        print("PASS • real controller reader, keyboard bindings, five parks, 900 flight frames, Metal and PNG.")
     }
 }

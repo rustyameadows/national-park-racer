@@ -50,6 +50,8 @@ struct Contacts {
 struct Air {
     double y = 0, vy = 0, peak = 0, age = 0, slopeSpeed = 0, spring = 0;
     double lastPush = -10, lastStep = -10, lastLanding = -10, power = 0;
+    double gesture = -1;
+    int32_t launchNumber = 0;
     bool active = false, rolledOff = false, rebounding = false;
 
     bool canJump(double time) const {
@@ -62,7 +64,15 @@ struct Air {
         peak = y;
         age = spring = 0;
         vy = v;
-        if (!bounce) power = 0;
+        if (!bounce) {
+            power = 0;
+            gesture = -1;
+            ++launchNumber;
+        }
+    }
+    // A second press is a rider gesture, never another vertical impulse.
+    void salute() {
+        if (active && !rebounding && gesture < 0) gesture = age;
     }
     void jump(double time, bool boost, double charge) {
         lastPush = time;
@@ -180,6 +190,24 @@ struct PBExplore {
         pose.airborne = air.active;
         pose.verticalSpeed = air.vy;
         pose.lift = std::max(0.,air.y-contact.center);
+        pose.velocityX = velocity.x;
+        pose.velocityZ = velocity.z;
+        pose.airAge = air.active ? air.age : 0;
+        pose.jumpPower = air.power;
+        pose.rolledOff = air.rolledOff;
+        pose.rebounding = air.rebounding;
+        pose.launchNumber = air.launchNumber;
+        pose.gesture = -1;
+        pose.trick = 0;
+        if (air.active && !air.rebounding && air.gesture >= 0) {
+            pose.gesture = air.age-air.gesture;
+            // rider.gd's attack, hold and landing brace. The visual salute
+            // is independent of the airborne body's orientation and velocity.
+            const double wind = smooth(0,.21,air.age);
+            const double fall = wind*smooth(1.45,7.2,-air.vy);
+            const double brace = fall*(1-smooth(.05,1.4,pose.lift));
+            pose.trick = smooth(0,.096,pose.gesture)*(1-smooth(.35,.62,pose.gesture))*(1-brace);
+        }
         double pitch, roll;
         if (air.active) {
             pitch = std::clamp(std::atan2(air.vy,std::max(6.,std::abs(pose.speed)))*.41,-.41,.29);
@@ -217,14 +245,17 @@ struct PBExplore {
         const bool boosting = active & Boost;
         double move = brake > 0 ? -brake : (boosting ? 1 : gas);
         boostTime = std::max(0.,boostTime-elapsed);
-        if ((pressed & Boost) && move > 0) boostTime = 1.38;
+        if (((pressed & Boost) || input.boostPressed) && (move > 0 || pose.speed > .5)) boostTime = 1.38;
         if (move < 0 || (move <= 0 && pose.speed <= .5)) boostTime = 0;
         pose.boosting = move > 0 && (boosting || boostTime > 0);
         if (move < 0) {
             cancelJump();
         } else {
             const bool edge = (pressed & Jump) || (input.jumpPressed && !(oldLocks & Jump));
-            if (edge && !pose.charging && (!air.active || air.canJump(time()))) pose.charging = 1;
+            if (edge && !pose.charging) {
+                if (air.active && !air.canJump(time())) air.salute();
+                else pose.charging = 1;
+            }
             if (pose.charging) {
                 if (air.active && !air.canJump(time())) cancelJump();
                 else if (active & Jump) {
@@ -237,10 +268,11 @@ struct PBExplore {
                 }
             }
         }
-        const bool brakeOnly = gas > 0 || boosting;
-        if (brakeOnly || move >= -.05 || pose.speed > .12) reverseTime = 0;
+        const bool brakeOnly = input.brakeOnly || gas > 0 || boosting;
+        const bool canReverse = !brakeOnly && move < -.05 && pose.speed <= .12;
+        if (!canReverse) reverseTime = 0;
         else reverseTime += elapsed;
-        const bool reverse = !brakeOnly && (pose.speed < -.02 || reverseTime >= .22);
+        const bool reverse = canReverse && (pose.speed < -.02 || reverseTime >= .22);
         const bool park = move < 0 && pose.speed <= .12 && !reverse;
         return {park ? 0. : move,rack,pose.boosting != 0,park,input.surface};
     }
@@ -414,6 +446,20 @@ void PBExploreRelease(PBExplore *s) {
     s->reverseTime = s->boostTime = s->residual = 0;
     s->pose.boosting = 0;
     s->cancelJump();
+}
+
+void PBExploreHalt(PBExplore *s) {
+    if (!s || !s->ready) return;
+    PBExploreRelease(s);
+    s->velocity = {};
+    s->pose.speed = s->pose.steer = s->pose.landing = 0;
+    s->pose.blocked = 0;
+    s->grade = s->spinRate = s->blockedFor = s->launchSpeed = s->untilSurface = 0;
+    if (!s->air.active) {
+        s->air = {};
+        s->air.peak = s->air.y = s->contact.center;
+    }
+    s->publish(true);
 }
 
 PBPose PBExploreStep(PBExplore *s, double seconds, PBInput input) {

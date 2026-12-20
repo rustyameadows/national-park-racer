@@ -11,6 +11,7 @@ struct RaceRoute: Sendable {
     let length: Double
     let step: Double
     let scale: Double
+    let gps: [Double]
     private let turns: [Double]
     private let curvatures: [Double]
     private let plan: [Double]
@@ -35,10 +36,12 @@ struct RaceRoute: Sendable {
             throw CocoaError(.fileReadCorruptFile)
         }
         var points = [SIMD3<Float>]()
+        var gps = [Double]()
         var turns = [Double]()
         var curvatures = [Double]()
         var plan = [Double]()
         points.reserveCapacity(count)
+        gps.reserveCapacity(count)
         turns.reserveCapacity(count)
         curvatures.reserveCapacity(count)
         plan.reserveCapacity(count)
@@ -52,10 +55,12 @@ struct RaceRoute: Sendable {
                 let p = SIMD3(sample(j), sample(j + 1), sample(j + 2))
                 let turn = Double(sample(j + 4))
                 let curvature = Double(sample(j + 5))
-                guard p.x.isFinite, p.y.isFinite, p.z.isFinite, abs(turn) <= 1, abs(curvature) < 2 else {
+                guard p.x.isFinite, p.y.isFinite, p.z.isFinite, sample(j + 3).isFinite,
+                      abs(turn) <= 1, abs(curvature) < 2 else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
                 points.append(p)
+                gps.append(Double(sample(j + 3)))
                 turns.append(turn)
                 curvatures.append(curvature)
                 let k = max(0.001, abs(curvature))
@@ -94,6 +99,7 @@ struct RaceRoute: Sendable {
         self.length = length
         self.step = step
         self.points = points
+        self.gps = gps
         self.rotations = rotations
         self.turns = turns
         self.curvatures = curvatures
@@ -109,6 +115,17 @@ struct RaceRoute: Sendable {
 
     func wrapped(_ station: Double) -> Double {
         station - floor(station / length) * length
+    }
+
+    /// Inverse of the authored GPS chainage for the Bryce sightlines.
+    func chain(_ metres: Double) -> Double {
+        var low = 1, high = gps.count - 1
+        while low < high {
+            let mid = (low + high) / 2
+            if gps[mid] < metres { low = mid + 1 } else { high = mid }
+        }
+        let span = max(0.000001, gps[low] - gps[low-1])
+        return step * (Double(low-1) + min(1, max(0, (metres - gps[low-1]) / span)))
     }
 
     private func indices(_ station: Double) -> (Int, Int, Double) {

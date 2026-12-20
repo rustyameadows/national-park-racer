@@ -34,8 +34,8 @@ def stage(source, destination):
             if len(catalogue["drivers"]) != 12:
                 raise ValueError("Incomplete driver roster")
         if name == "JOTR-region":
-            # The skyline only needs the coarse elevation grid.
-            grid = {k:catalogue[k] for k in ("version","code","bounds","utm","coarse")}
+            # Keep the corrected local campground atlas with the skyline grid.
+            grid = {k:catalogue[k] for k in ("version","code","bounds","utm","coarse","jumbo","jumboRoads","jumboApproach")}
             grid["files"] = {"ridges":catalogue["files"]["ridges"]}
             catalogue = grid
         if name == "textures":
@@ -69,6 +69,30 @@ def stage_desk(root, dest):
         if not dst.exists() or dst.read_bytes() != src.read_bytes():
             shutil.copyfile(src, dst)
 
+def finish_product(source, destination):
+    """Xcode preserves old resources between builds. Retire superseded
+    content-addressed pages only inside the generated app after all copies."""
+    if tuple(destination.parts[-3:]) != ("Contents", "Resources", "bundles"):
+        return
+    pages = destination / "pages"
+    if pages.is_symlink() or destination.is_symlink():
+        raise ValueError("The app bundle must own its generated pages")
+    keep = set()
+    for path in destination.glob("*.json"):
+        for block in blocks(json.loads(path.read_bytes())):
+            keep.add(Path(block[0]).name)
+    if not keep or not all((pages / name).is_file() for name in keep):
+        raise ValueError("Incomplete native catalogue projection")
+    for page in pages.glob("*.bin"):
+        if re.fullmatch(r"[0-9a-f]{24}\.bin",page.name) and page.name not in keep:
+            page.unlink()
+    lock = source.parent / "asset-lock.json"
+    identity = json.loads(lock.read_bytes())
+    stamp = {"world":identity["world"],"combined":identity["combined"],"stagedPages":len(keep)}
+    (destination.parent / "ParkData.json").write_text(json.dumps(stamp,indent=2)+"\n")
+    print(f"Parkbound • {len(keep)} distinct product pages • World {stamp['world']}")
+
+
 if __name__ == "__main__":
     source, dest = Path(sys.argv[1]), Path(sys.argv[2])
     stage(source, dest)
@@ -81,3 +105,4 @@ if __name__ == "__main__":
     stage_explore(source.parents[2], dest)
 
     shutil.copyfile(source / "icons.png", dest / "icons.png")
+    finish_product(source.resolve(), dest)

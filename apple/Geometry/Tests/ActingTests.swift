@@ -94,7 +94,40 @@ import simd
                         precondition(simd_length_squared(v.position) < 9 && abs(simd_length_squared(v.normal)-1) < 0.002)
                     }
                 }
-                print(names[id], "• 24 reactions • peak displacement", greatest)
+                func positions() -> [V3] {
+                    stride(from:0,to:mesh.vertices.count,by:101).map { computed[$0].position }
+                }
+                animator.replay(nil)
+                try draw(true)
+                let portrait = positions()
+                p.ticks += 60
+                try draw(true)
+                precondition(portrait == positions())
+                animator.emptyCockpit = true
+                try draw(true)
+                let cockpit = positions()
+                precondition(cockpit.filter { $0 == .zero }.count > 50)
+                precondition(cockpit.filter { $0 != .zero }.count > 50)
+                animator.emptyCockpit = false
+                try draw(true)
+                precondition(portrait == positions())
+                for side in [-1.0,1] {
+                    animator.replay(ActingCue.grid.rawValue, side:side)
+                    try draw(true)
+                    let start = positions()
+                    for _ in 0..<9 { p.ticks += 8; try draw(true) }
+                    let gesture = positions()
+                    precondition(start != gesture)
+                    animator.replay(ActingCue.grid.rawValue, side:side)
+                    try draw(true)
+                    precondition(start == positions())
+                    for _ in 0..<45 { p.ticks += 10; try draw(true) }
+                    let end = positions()
+                    p.ticks += 60
+                    try draw(true)
+                    precondition(end == positions())
+                }
+                print(names[id], "• 24 reactions, portrait, cockpit and replay • peak displacement", greatest)
                 all[id] = id == 0 || id == 6 ? target : upload(try ParkGeometry.driver(id: id, content: content, pose: pose, opponent: true))
             }
         }
