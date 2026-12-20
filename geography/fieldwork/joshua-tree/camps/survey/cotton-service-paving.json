@@ -1,0 +1,104 @@
+[
+ {
+  "name": "CT-dump",
+  "type": "polygon",
+  "source": "https://www.flickr.com/photos/joshuatreenp/12750719804",
+  "notes": "Local widening only, retain road 34074042 taper at both ends. Warm gray patched asphalt. Pads are given in cotton-services.csv.",
+  "width": 0,
+  "xz": [
+   [
+    33030.9,
+    29573.52
+   ],
+   [
+    33034.62,
+    29576.9
+   ],
+   [
+    33038.66,
+    29580.02
+   ],
+   [
+    33050.48,
+    29594.92
+   ],
+   [
+    33052.45,
+    29598.51
+   ],
+   [
+    33053.56,
+    29601.51
+   ],
+   [
+    33049.34,
+    29605.19
+   ],
+   [
+    33045.14,
+    29602.21
+   ],
+   [
+    33042.91,
+    29600.18
+   ],
+   [
+    33032.3,
+    29586.88
+   ],
+   [
+    33029.89,
+    29582.34
+   ],
+   [
+    33026.86,
+    29577.03
+   ]
+  ]
+ },
+ {
+  "name": "CT-registration",
+  "type": "polygon",
+  "source": "https://www.flickr.com/photos/joshuatreenp/12750679234",
+  "notes": "Paved pocket flaring on the east side of the campground road. Kiosk and recycling stand on gravel just outside the asphalt.",
+  "width": 0,
+  "xz": [
+   [
+    33344.1,
+    29672.6
+   ],
+   [
+    33349.1,
+    29666.2
+   ],
+   [
+    33352.5,
+    29662.0
+   ],
+   [
+    33355.0,
+    29656.6
+   ],
+   [
+    33355.25,
+    29653.7
+   ],
+   [
+    33353.7,
+    29648.4
+   ],
+   [
+    33352.8,
+    29642.3
+   ],
+   [
+    33352.5,
+    29637.6
+   ],
+   [
+    33349,
+    29635.0
+   ]
+  ]
+ }
+]

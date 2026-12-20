@@ -1,0 +1,112 @@
+[
+ {
+  "name": "122 asphalt turnout",
+  "type": "polygon",
+  "source": "https://www.recreation.gov/camping/campsites/103876",
+  "notes": "Gray access spur perpendicular to through road. D17 dark patch at u=3.2 to u=8 and gravel on both sides. Finish at grade with no curb.",
+  "width": 0,
+  "xz": [
+   [
+    9716.78,
+    2456.88
+   ],
+   [
+    9714.81,
+    2458.0
+   ],
+   [
+    9716.99,
+    2461.56
+   ],
+   [
+    9717.82,
+    2463.49
+   ],
+   [
+    9718.38,
+    2465.1
+   ],
+   [
+    9722.07,
+    2462.76
+   ],
+   [
+    9719.89,
+    2460.87
+   ],
+   [
+    9718.62,
+    2459.25
+   ]
+  ]
+ },
+ {
+  "name": "122 accessible pocket",
+  "type": "polygon",
+  "source": "https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm",
+  "notes": "Packed pale granular sand between opposing granite toes. Narrowing path past sign opens at table. Preserve aisle left, table on right, brush behind ring. No concrete sheet visible on this floor.",
+  "width": 0,
+  "xz": [
+   [
+    9713.96,
+    2458.58
+   ],
+   [
+    9712.37,
+    2455.35
+   ],
+   [
+    9710.81,
+    2452.76
+   ],
+   [
+    9707.65,
+    2450.28
+   ],
+   [
+    9706.33,
+    2447.81
+   ],
+   [
+    9706.55,
+    2446.12
+   ],
+   [
+    9706.96,
+    2444.46
+   ],
+   [
+    9708.76,
+    2443.74
+   ],
+   [
+    9710.31,
+    2444.72
+   ],
+   [
+    9711.8,
+    2447.14
+   ],
+   [
+    9713.42,
+    2450.35
+   ],
+   [
+    9715.04,
+    2452.62
+   ],
+   [
+    9716.67,
+    2454.58
+   ],
+   [
+    9716.97,
+    2456.36
+   ],
+   [
+    9716.87,
+    2458.14
+   ]
+  ]
+ }
+]

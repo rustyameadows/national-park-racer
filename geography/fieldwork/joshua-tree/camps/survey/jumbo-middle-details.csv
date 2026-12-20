@@ -1,0 +1,25 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+G93,10122.93,2376.34,586622.93,3761723.66,33.9925258,-116.0620908,1326.38,grill top,1325.72,strong,93B 93C 93D,Square dark pedestal south of table.
+R93,10116.74,2374.52,586616.74,3761725.48,33.9925427,-116.0621576,1326.07,ring rim,1325.81,strong,93B 93C 93D,Fire ring dark returns in three views. Hinged black grill tilted down.
+P93,10119.93,2370.15,586619.93,3761729.85,33.9925819,-116.0621227,1326.54,post top,1325.67,photo ±0.6 m,93B,Visible plain back side on approach to table. Hidden by vehicle from road.
+G94,10072.99,2372.62,586572.99,3761727.38,33.9925635,-116.0626311,1328.2,grill top,1327.62,strong,94A 94B,Three metres east of table. East-facing shot looks straight across table toward grill.
+R94,10065.9,2375.16,586565.9,3761724.84,33.9925411,-116.0627081,1328.12,ring rim,1327.91,probable ±0.5 m,94B,Round black ring to right looking uphill. Several low hits nearby.
+P94,10066.58,2369.26,586566.58,3761730.74,33.9925943,-116.0627001,1328.37,post top,1327.66,photo ±1 m,94A,"Bare wood with numbered tab at corner, silver clip and horizontal red/white plaque. No direct return."
+G95,10085.5,2313.42,586585.5,3761786.58,33.9930963,-116.0624898,1327.74,grill top,1327.12,strong,95A 95B 95C,"Small black grill, three converging fields."
+R95,10090.55,2317.15,586590.55,3761782.85,33.9930622,-116.0624355,1327.2,ring rim,1326.96,strong,95A 95B 95C,Rim and ash dark returns. High raised black grate in 95A.
+V93a,10132.05,2371.39,586632.05,3761728.61,33.9925697,-116.0619916,1325.9,top,1325.37,strong,93A,Near corner of the #93 asphalt shelf facing west. Gray angular face.
+V93b,10131.75,2372.1,586631.75,3761727.9,33.9925633,-116.0619949,1325.62,top,1325.41,strong,93A,Half as high behind V93a.
+V93c,10134.7,2372.42,586634.7,3761727.58,33.9925602,-116.061963,1325.89,top,1325.31,strong,93A,"Larger dark shoulder, roughly 1.15 m wide. Leaves an open gap to other two."
+S93a,10120.19,2374.69,586620.19,3761725.31,33.9925409,-116.0621203,1325.95,top,1325.7,photo ±0.4 m,93B 93C 93D,First of three small stones between grill and picnic table.
+S93b,10121.34,2375.02,586621.34,3761724.98,33.9925378,-116.0621079,1325.94,top,1325.69,photo ±0.4 m,93B 93C,Second in arc. ~0.28 m wide.
+S93c,10122.19,2375.61,586622.19,3761724.39,33.9925324,-116.0620987,1325.91,top,1325.69,photo ±0.4 m,93B 93C,"Last in arc, immediately beside grill. Ochre and split."
+S93d,10123.52,2371.79,586623.52,3761728.21,33.9925668,-116.062084,1325.95,top,1325.57,photo ±0.7 m,93C,Large squat slanted stone on road side of table.
+S93e,10124.28,2372.12,586624.28,3761727.88,33.9925637,-116.0620758,1325.91,top,1325.55,photo ±0.55 m,93C,Squarer block with an ochre corner.
+M93,10122.64,2370.78,586622.64,3761729.22,33.992576,-116.0620934,1326.02,top,1325.6,probable ±0.48 m,93B 93C,Large flat block between parking and table. Do not place a second grill here.
+S94a,10067.0,2368.4,586567.0,3761731.6,33.992602,-116.0626955,1328.1,top,1327.64,photo ±1.2 m,94A,Dark low horizontal block to left of P94 against shrubs.
+S94b,10066.22,2369.8,586566.22,3761730.2,33.9925894,-116.0627041,1328.15,top,1327.67,photo ±1.0 m,94A,"Light tilted slab to right of P94. White upper plane, tan wedge below."
+S94c,10065.0,2370.46,586565.0,3761729.54,33.9925836,-116.0627174,1328.1,top,1327.68,photo ±1.0 m,94A,"Rounder light wedge, pale end facing camera."
+S94d,10061.21,2372.07,586561.21,3761727.93,33.9925694,-116.0627586,1328.33,top,1327.74,photo ±1.3 m,94A,Little warm ochre boulder on outer edge immediately under brush.
+Y94,10069.35,2385.05,586569.35,3761714.95,33.9924517,-116.0626717,1332.47,plant tip,1329.9,strong,94B,Tall spiky single trunk rising above the crest. USGS crown at 1332.5.
+LT94,10067.75,2424.0,586567.75,3761676.0,33.9921006,-116.0626929,1335.41,roof marker,1330.9,strong,94B 95C,Same amphitheater as 13ST. Surveyed rack top visible from both 94 and 95. Reuse.
+H95,10104.12,2339.11,586604.12,3761760.89,33.9928631,-116.0622907,1329.34,roof peak,1326.48,strong,93C 95C,Same vault 5 as jumbo-vaults.csv. Do not duplicate. Rear gable faces 95.

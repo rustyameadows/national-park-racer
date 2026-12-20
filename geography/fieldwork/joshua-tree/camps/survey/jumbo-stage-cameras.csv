@@ -1,0 +1,3 @@
+id,camp,x,z,Y,eye,bearing,pitch,HFOV,VFOV,imageClockwise,pxWidth,pxHeight,focalPx,lat,lon,confidence,photo,url,note
+13ST,jumbo,10047.566,2434.732,1334.473,1.34,46.403,-3.572,54.593,37.957,-0.836,1247,831,1208.18,33.9920054,-116.0629125,"strong, ±0.6 m",../../joshua/inventory/jumbo-013.jpg,https://irma.nps.gov/DataStore/Reference/Profile/2297065,Stage against toothed ridge. Wing benches fan to either side. Near block centers on aisle.
+8ST,jumbo,10064.397,2415.333,1332.276,1.57,44.929,-3.666,54.692,38.046,-1.017,1287,858,1244.3,33.992179,-116.0627283,view ±2 m,../../joshua/inventory/jumbo-008.jpg,https://irma.nps.gov/DataStore/Reference/Profile/2297065,"Facing back down the unpaved path. Landscape lights at left, small stone right."

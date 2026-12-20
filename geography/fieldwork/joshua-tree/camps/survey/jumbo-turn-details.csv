@@ -1,0 +1,21 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+G111,9899.42,2428.4,586399.42,3761671.6,33.9920748,-116.0645157,1333.93,pedestal,1333.08,strong,111A 111B 111C 111D,Dark echoes and constraint in all four views.
+R111,9898.77,2424.78,586398.77,3761675.22,33.9921074,-116.0645224,1333.45,rim,1333.11,strong,111B 111C 111D,Near the north wall behind the left bench. Position triangulated.
+B111,9897.44,2429.88,586397.44,3761670.12,33.9920616,-116.0645373,1333.63,top,1333.12,strong,111A 111C,Pale granite knee-high barrier rock by vehicle bumper.
+C111,9899.98,2430.74,586399.98,3761669.26,33.9920536,-116.0645099,1333.5,top,1333.08,probable ±0.5 m,111A 111C,"Darker pink-brown, flat slanted wedge. Stereo position."
+P111,9900.1,2432.07,586400.1,3761667.93,33.9920416,-116.0645087,1333.94,tab,1333.1,strong,111A 111C,Two intense returns on small post in front of pink curb stone.
+G112,9887.53,2418.15,586387.53,3761681.85,33.9921682,-116.0646434,1334.17,pedestal,1333.37,strong,112B 112C 112D,"Black firebox, two projecting handles."
+R112,9890.06,2414.26,586390.06,3761685.74,33.992203,-116.0646156,1333.74,rim,1333.46,strong,112B 112C,Triangulated position and soot mark.
+J112,9888.07,2421.08,586388.07,3761678.92,33.9921417,-116.0646379,1333.45,foot,1333.38,probable ±0.8 m,112A 112B 112C,"Split trunk behind the grill. Trunk from stereo, crown positions from survey."
+Jw,9887.17,2420.28,586387.17,3761679.72,33.992149,-116.0646475,1338.18,crown,1333.47,good,112A 112C,"Larger canopy, at least eight flares in projection across about 3.3 m."
+Je,9888.94,2422.14,586388.94,3761677.86,33.9921321,-116.0646285,1338.11,crown,1333.32,good,112A 112C,"Right fork bends out from shared trunk, one high tuft and two short lateral arms."
+Jr,9891.1,2421.31,586391.1,3761678.69,33.9921394,-116.0646051,1337.22,crown,1333.28,probable,112B 112C,Low branch on eastern side projects past taller fork.
+P112,9888.15,2424.07,586388.15,3761675.93,33.9921147,-116.0646373,1334.28,tab,1333.4,estimated ±1 m,112A,"By the path, seen from the road. Estimate by ground intersection. No definite post return."
+G113,9899.34,2400.82,586399.34,3761699.18,33.9923235,-116.0645138,1335.08,pedestal,1334.27,strong,113A 113C,"Black near the right rear shrub, pole with white weathering."
+R113,9895.32,2401.66,586395.32,3761698.34,33.9923162,-116.0645574,1334.27,rim,1334.05,good ±0.4 m,113A 113C 113D,Between table and rock. Grate extends toward background.
+G117,9806.62,2417.91,586306.62,3761682.09,33.992177,-116.0655193,1336.7,pedestal,1335.95,strong,117A 117D 117F,"Single dark echo and multiple photo ties, between rocks B and C."
+R117,9812.15,2422.26,586312.15,3761677.74,33.9921373,-116.0654599,1336.05,rim,1335.73,good,117B 117E,Ground discoloration with matches from two views.
+P117,9805.85,2422.1,586305.85,3761677.9,33.9921393,-116.0655281,1336.79,tab,1335.97,strong,117A 117C 117D,Saturated return at top of post. White 117 on brown with smaller yellow tag below.
+B117,9804.38,2418.05,586304.38,3761681.95,33.9921759,-116.0655436,1336.36,top,1336.01,strong,117F,Broad low pale block on the other side of the small passage with grill.
+C117,9805.52,2419.82,586305.52,3761680.18,33.9921598,-116.0655314,1336.41,top,1335.99,strong,117A 117C 117D 117F,Large pale ochre curb stone with a broken bottom pointing right in D.
+D117,9806.05,2421.48,586306.05,3761678.52,33.9921448,-116.0655259,1336.33,top,1335.99,probable ±0.35 m,117A 117D 117F,"Small dark angular blocker by number post. Low returns, matched to two views."

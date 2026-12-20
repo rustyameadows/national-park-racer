@@ -1,0 +1,291 @@
+[
+ {
+  "name": "IC-vault-lot",
+  "type": "polygon",
+  "source": "USGS NAIP, LPC CAFZ_01193 and CAFZ_01085, NPS road 5479095, NPS CLI 2297129",
+  "notes": "Firm tan gravel on the east side of day-use loop. Boulder chain defines extent. No paint. Keep both panel approaches open.",
+  "width": 0,
+  "xz": [
+   [
+    2790.1,
+    -7933.1
+   ],
+   [
+    2800.6,
+    -7930.2
+   ],
+   [
+    2805.3,
+    -7929.7
+   ],
+   [
+    2810.1,
+    -7929.9
+   ],
+   [
+    2811.6,
+    -7925.2
+   ],
+   [
+    2811.78,
+    -7920
+   ],
+   [
+    2810.2,
+    -7914.4
+   ],
+   [
+    2807,
+    -7912.98
+   ],
+   [
+    2802.5,
+    -7913.75
+   ],
+   [
+    2799.22,
+    -7915.2
+   ],
+   [
+    2792.9,
+    -7912.2
+   ],
+   [
+    2786.9,
+    -7909.7
+   ],
+   [
+    2789.8,
+    -7919.4
+   ]
+  ]
+ },
+ {
+  "name": "IC-picnic-spur",
+  "type": "line",
+  "source": "USGS NAIP, LPC CAFZ_01193 and CAFZ_01085, NPS road 5479095, NPS CLI 2297129",
+  "notes": "Gravel spur to a second boulder-lined lot south of official NPS centerline. Width interpreted from the clear strip. Do not connect to the canyon trail.",
+  "width": 6.2,
+  "xz": [
+   [
+    2784.4,
+    -7903.0
+   ],
+   [
+    2785.45,
+    -7896.7
+   ],
+   [
+    2785.92,
+    -7887.6
+   ],
+   [
+    2786.35,
+    -7881.3
+   ],
+   [
+    2788.08,
+    -7872.2
+   ],
+   [
+    2791.34,
+    -7868.08
+   ],
+   [
+    2796.21,
+    -7866.11
+   ],
+   [
+    2804.9,
+    -7865.26
+   ],
+   [
+    2814.23,
+    -7865.24
+   ],
+   [
+    2820.86,
+    -7864.15
+   ]
+  ]
+ },
+ {
+  "name": "IC-picnic-lot",
+  "type": "polygon",
+  "source": "USGS NAIP, LPC CAFZ_01193 and CAFZ_01085, NPS road 5479095, NPS CLI 2297129",
+  "notes": "Irregular pale gravel. Keep the narrow island with established shrubs and slabs untouched. Extent approximate, wheel tracks disappear on the south side.",
+  "width": 0,
+  "xz": [
+   [
+    2788.12,
+    -7861.6
+   ],
+   [
+    2796.18,
+    -7861.31
+   ],
+   [
+    2803.25,
+    -7860.7
+   ],
+   [
+    2804.46,
+    -7855.3
+   ],
+   [
+    2800.72,
+    -7849.7
+   ],
+   [
+    2797.4,
+    -7845.6
+   ],
+   [
+    2794.42,
+    -7844.9
+   ],
+   [
+    2790.25,
+    -7846.32
+   ],
+   [
+    2786.1,
+    -7850.15
+   ],
+   [
+    2783.62,
+    -7858.91
+   ],
+   [
+    2781.35,
+    -7851.18
+   ],
+   [
+    2782.8,
+    -7845.22
+   ],
+   [
+    2784.64,
+    -7834.99
+   ],
+   [
+    2792.5,
+    -7832.91
+   ],
+   [
+    2799.48,
+    -7830.56
+   ],
+   [
+    2802.21,
+    -7836.17
+   ],
+   [
+    2809.4,
+    -7848.05
+   ],
+   [
+    2818.7,
+    -7850.73
+   ],
+   [
+    2826.11,
+    -7853.56
+   ],
+   [
+    2827.53,
+    -7858.92
+   ],
+   [
+    2826.8,
+    -7864.32
+   ],
+   [
+    2823.33,
+    -7868.98
+   ],
+   [
+    2817.7,
+    -7869.42
+   ],
+   [
+    2804.6,
+    -7868.36
+   ],
+   [
+    2796.33,
+    -7868.93
+   ],
+   [
+    2790.12,
+    -7869.26
+   ]
+  ]
+ },
+ {
+  "name": "IC-picnic-return",
+  "type": "line",
+  "source": "USGS NAIP, LPC CAFZ_01193 and CAFZ_01085, NPS road 5479095, NPS CLI 2297129",
+  "notes": "Secondary sandy west leg of the short loop merging north of the central shrub island.",
+  "width": 4.78,
+  "xz": [
+   [
+    2786.43,
+    -7878.85
+   ],
+   [
+    2785.33,
+    -7871.26
+   ],
+   [
+    2783.75,
+    -7866.23
+   ],
+   [
+    2782.45,
+    -7860.82
+   ],
+   [
+    2782.62,
+    -7852.83
+   ],
+   [
+    2785.84,
+    -7844.6
+   ],
+   [
+    2788.64,
+    -7840.83
+   ]
+  ]
+ },
+ {
+  "name": "IC-canyon",
+  "type": "line",
+  "source": "USGS NAIP, LPC CAFZ_01193 and CAFZ_01085, NPS road 5479095, NPS CLI 2297129",
+  "notes": "First steps only, beyond board pair the unofficial foot trail follows a sandy wash. No vehicle connection.",
+  "width": 2.05,
+  "xz": [
+   [
+    2810.52,
+    -7919.84
+   ],
+   [
+    2814.42,
+    -7918.21
+   ],
+   [
+    2819.41,
+    -7916.27
+   ],
+   [
+    2826.73,
+    -7916.72
+   ],
+   [
+    2830.82,
+    -7915.48
+   ]
+  ]
+ }
+]

@@ -1,0 +1,5 @@
+id,kind,x,z,E,N,lat,lon,cwFromEast,length,width,height,face,groundH,support,source,note
+G,pedestal barbecue,653.5,-8669.39,577153.5,3772769.39,34.0928739,-116.1636335,20,0.62,0.42,0.85,,1010.47,inferred,https://www.recreation.gov/camping/campsites/3620,Relative to the apparent slab in the Recreation.gov reference. No direct 2017 return here.
+F,steel fire ring,648.98,-8670.68,577148.98,3772770.68,34.0928859,-116.1636824,0,0.87,0.87,0.49,,1010.58,inferred,https://www.recreation.gov/camping/campsites/3620,"High wall, blackened grate. Projection within .65 m of a small low stone or earlier ring."
+B,low pale boulder,649.26,-8671.41,577149.26,3772771.41,34.0928924,-116.1636793,6,0.64,0.44,0.27,,1010.55,likely,https://www.recreation.gov/camping/campsites/3620,"Near the ring, a light-colored stone. Potential early 2017 location of fire ring instead."
+V,brush pocket,647.63,-8668.69,577147.63,3772768.69,34.092868,-116.1636972,28,1.55,1.41,1.56,,1010.89,inferred,https://www.recreation.gov/camping/campsites/3620,Mid-height olive brush against boulders. Shrub foreground right of fire ring may have grown since 2017.

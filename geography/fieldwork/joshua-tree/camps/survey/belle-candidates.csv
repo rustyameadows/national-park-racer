@@ -1,0 +1,8 @@
+id,camp,x,z,E,N,lat,lon,cwFromEast,height,x_game,z_game,offset,topHits,seatA,seatB,confidence,note
+12,belle,14185.7,1264.27,590685.7,3762835.73,34.002211,-116.0179915,14.3,0.75,14189.0,1264.0,3.31,31,4,1,possible,"Nearest coded table, not a verified site number. Check plate manually before use."
+9,belle,14038.64,1366.12,590538.64,3762733.88,34.0013061,-116.0195943,-4.9,0.74,14037.0,1370.0,4.21,31,8,5,strong,"Nearest coded table, not a verified site number. Check plate manually before use."
+14,belle,14153.28,1250.53,590653.28,3762849.47,34.0023378,-116.0183406,-37.0,0.73,14155.0,1246.0,4.85,30,4,4,strong,"Nearest coded table, not a verified site number. Check plate manually before use."
+7,belle,14013.39,1363.27,590513.39,3762736.73,34.0013331,-116.0198674,-9.1,0.73,14006.0,1364.0,7.43,32,10,6,strong,"Nearest coded table, not a verified site number. Check plate manually before use."
+16,belle,14131.33,1296.06,590631.33,3762803.94,34.0019294,-116.0185835,-67.3,0.76,14133.0,1288.0,8.23,33,5,4,strong,"Nearest coded table, not a verified site number. Check plate manually before use."
+7,belle,14012.35,1289.35,590512.35,3762810.65,34.0020005,-116.0198706,-65.7,0.66,14006.0,1364.0,74.92,7,0,4,possible,"Nearest coded table, not a verified site number. Check plate manually before use."
+18,belle,14228.49,1377.05,590728.49,3762722.95,34.0011905,-116.0175396,-78.2,0.63,14178.0,1305.0,87.98,11,1,2,possible,"Nearest coded table, not a verified site number. Check plate manually before use."

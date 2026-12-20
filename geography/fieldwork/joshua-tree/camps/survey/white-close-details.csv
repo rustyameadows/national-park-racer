@@ -1,0 +1,8 @@
+site,item,x,z,Y,groundH,confidence,note
+6,grill,14354.9,3229.7,1161.55,1160.83,likely,Several dark returns around the level top. ±0.4 m along view.
+6,fire ring,14353.74,3232.23,1161.11,1160.7,inferred,The base and rim independently project to this position for ground Y1160.75 and a 0.36 m cylindrical wall. Allow ±0.6 m.
+6,table,14353.81,3227.2,1161.55,1160.87,strong,Same as numbered-white.csv. Long axis +12.9°.
+8,grill,14352.83,3184.34,1163.33,1162.44,strong,"Two low-reflectance returns, upper rim facing camera."
+8,fire ring,14351.55,3181.37,1162.69,1162.38,likely,"Open lid sloping left, cylindrical metal base. Ground obscured. Low returns."
+8,apron stone,14349.41,3187.95,1162.74,1162.38,strong,Sloping stone in front and to right of table.
+8,table,14351.49,3186.65,1163.26,1162.44,strong,Same as numbered-white.csv. Long axis +132.7°.

@@ -1,0 +1,202 @@
+[
+ {
+  "name": "horse yard outline",
+  "type": "polygon",
+  "source": "NPS 2024 diagram + 2022 aerial",
+  "notes": "Shared sand turnout with broad approach. No painted stalls, enclosed corrals or facilities for 20 individual bays. Faint double tire traces from interior south toward entry.",
+  "width": 0,
+  "xz": [
+   [
+    -20245.2,
+    -6660.6
+   ],
+   [
+    -20228.35,
+    -6660.4
+   ],
+   [
+    -20229.28,
+    -6653.8
+   ],
+   [
+    -20217.06,
+    -6653.9
+   ],
+   [
+    -20203.65,
+    -6654.47
+   ],
+   [
+    -20199.36,
+    -6647.48
+   ],
+   [
+    -20198.59,
+    -6634.71
+   ],
+   [
+    -20197.71,
+    -6624.1
+   ],
+   [
+    -20197.66,
+    -6615.16
+   ],
+   [
+    -20192.64,
+    -6605.97
+   ],
+   [
+    -20188.79,
+    -6597.3
+   ],
+   [
+    -20191.87,
+    -6579.94
+   ],
+   [
+    -20194.16,
+    -6556.8
+   ],
+   [
+    -20199.71,
+    -6548.3
+   ],
+   [
+    -20214.63,
+    -6547.86
+   ],
+   [
+    -20240.16,
+    -6549.93
+   ],
+   [
+    -20268.41,
+    -6553.3
+   ],
+   [
+    -20276.55,
+    -6555.5
+   ],
+   [
+    -20282.07,
+    -6565.11
+   ],
+   [
+    -20283.96,
+    -6578.22
+   ],
+   [
+    -20288.77,
+    -6607.92
+   ],
+   [
+    -20286.1,
+    -6627.38
+   ],
+   [
+    -20275.25,
+    -6641.67
+   ],
+   [
+    -20263.76,
+    -6650.76
+   ],
+   [
+    -20245.7,
+    -6654.16
+   ]
+  ]
+ },
+ {
+  "name": "horse east fence",
+  "type": "line",
+  "source": "USGS 2017 + recreation #1",
+  "notes": "Two log rails at 0.36 and 0.86 m. Dark vertical posts, split ends, pale gray sun wear. Weakest at east bend by the Joshua.",
+  "width": 0.09,
+  "xz": [
+   [
+    -20229.05,
+    -6654.24
+   ],
+   [
+    -20227.23,
+    -6655.88
+   ],
+   [
+    -20223.07,
+    -6656.14
+   ],
+   [
+    -20215.82,
+    -6656.21
+   ],
+   [
+    -20205.92,
+    -6656.53
+   ],
+   [
+    -20199.39,
+    -6656.86
+   ],
+   [
+    -20194.7,
+    -6655.29
+   ]
+  ]
+ },
+ {
+  "name": "horse west fence",
+  "type": "line",
+  "source": "USGS 2017 + NPS 2024",
+  "notes": "More intermittent than east. Keep opening clear. Lower pale rocks along slightly elevated berm.",
+  "width": 0.08,
+  "xz": [
+   [
+    -20244.93,
+    -6653.76
+   ],
+   [
+    -20247.19,
+    -6656.12
+   ],
+   [
+    -20253.34,
+    -6656.67
+   ],
+   [
+    -20265.1,
+    -6656.62
+   ],
+   [
+    -20276.18,
+    -6656.42
+   ]
+  ]
+ },
+ {
+  "name": "horse trail shoulder",
+  "type": "line",
+  "source": "USGS 2017 + NPS 2024",
+  "notes": "Approximate horse trail east side of yard near posted riding system. No direct mapping of narrow connector across wash. Do not treat as a paved driving road.",
+  "width": 1.95,
+  "xz": [
+   [
+    -20191,
+    -6594
+   ],
+   [
+    -20186.57,
+    -6595.1
+   ],
+   [
+    -20181.9,
+    -6586.6
+   ],
+   [
+    -20182.05,
+    -6571.1
+   ]
+  ]
+ }
+]

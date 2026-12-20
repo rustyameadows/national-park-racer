@@ -1,0 +1,22 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+indian,P3,1181.5,-9036.7,577681.5,3773136.7,34.0961471,-116.1578776,4,6.7,34,2.79,4.46,"Amphitheater structure. Stepped parapet, roll door faces northeast toward benches. Taller than vaults."
+indian,F5,614.4,-9081.8,577114.4,3773181.8,34.0965958,-116.1640208,4.0,5.8,-5,2.28,2.83,Double vault. Group sites. Gable ridge across the short axis. Twin vents.
+indian,F8,776.4,-9095.7,577276.4,3773195.7,34.0967092,-116.1622635,4.0,5.8,3,2.32,2.84,Double vault. Group sites. Gable ridge across the short axis. Twin vents.
+indian,F10,882.7,-9117.1,577382.7,3773217.1,34.0968943,-116.1611093,4.0,5.8,-20,2.33,2.79,Double vault. Group sites. Gable ridge across the short axis. Twin vents.
+indian,F13,1066.3,-9155,577566.3,3773255,34.0972225,-116.1591158,4.0,5.8,-3,2.33,2.88,Double vault. Group sites. Gable ridge across the short axis. Twin vents.
+indian,F14,1249.5,-9149.8,577749.5,3773249.8,34.097162,-116.1571304,4.0,5.8,34,2.34,2.86,Double vault. Group sites. Gable ridge across the short axis. Twin vents.
+indian,F1,513.1,-9140.3,577013.1,3773240.3,34.0971308,-116.1651137,3.2,5,-80,2.36,2.84,Single vault. Gable ridge across the short axis. One vent. North of group 13.
+indian,F2,510.3,-9094.6,577010.3,3773194.6,34.0967189,-116.165148,3.2,5,-33,2.44,2.9,Single vault. Gable ridge across the short axis. One vent. South of group 12.
+indian,F-Trail,216.3,-8848,576716.3,3772948,34.0945167,-116.1683567,3.2,5,-12,2.37,2.76,Single vault. Gable ridge across the short axis. One vent. At the Nature Trail loop near parking.
+indian,F21,454.3,-8845.5,576954.3,3772945.5,34.0944767,-116.1657771,3.2,5,-50,2.36,2.88,Single vault. Gable ridge across the short axis. One vent. East of #87.
+indian,F23,623.6,-8766.5,577123.6,3772866.5,34.0937518,-116.163949,3.2,5,33,2.34,2.82,Single vault. Gable ridge across the short axis. One vent. Between two branches.
+indian,F27,686.5,-8699.5,577186.5,3772799.5,34.093143,-116.1632731,3.2,5,50,2.42,2.84,Single vault. Gable ridge across the short axis. One vent. East of diagonal road. F27 graphic was well east of actual roof. Ignore vegetation south of roof.
+indian,F29,861.7,-8712.2,577361.7,3772812.2,34.0932446,-116.161373,3.2,5,34,2.37,2.87,Single vault. Gable ridge across the short axis. One vent. South of #65.
+indian,F30,946,-8802.5,577446,3772902.5,34.0940526,-116.1604512,3.2,5,81,2.52,2.93,Single vault. Gable ridge across the short axis. One vent. On straight between loops.
+indian,F33,1037,-8860.5,577537,3772960.5,34.0945689,-116.1594596,3.2,5,84,2.38,2.83,Single vault. Gable ridge across the short axis. One vent. North of #50 loop.
+indian,F-North,1128.2,-8888.1,577628.2,3772988.1,34.094811,-116.1584686,3.2,5,18,2.45,2.89,"Single vault. Gable ridge across the short axis. One vent. Below #41. One of two absent in original symbol index, confirmed by roof contour."
+indian,F-SW,1127.5,-8632.1,577627.5,3772732.1,34.0925025,-116.158499,3.2,5,53,2.39,2.82,"Single vault. Gable ridge across the short axis. One vent. South of #36. Second absent in original symbol index, confirmed by roof contour."
+indian,F38,1271.7,-8589.3,577771.7,3772689.3,34.0921059,-116.1569398,3.2,5,-85,2.36,2.85,Single vault. Gable ridge across the short axis. One vent. On north shoulder.
+indian,F43,1349.3,-8686.3,577849.3,3772786.3,34.0929748,-116.15609,3.2,5,-9,2.31,2.73,Single vault. Gable ridge across the short axis. One vent. Behind #25.
+indian,F45,1452.6,-8658,577952.6,3772758,34.0927119,-116.1549729,3.2,5,31,2.42,2.86,Single vault. Gable ridge across the short axis. One vent. West of #6.
+indian,F51,1596.8,-8596.7,578096.8,3772696.7,34.0921484,-116.1534154,3.2,5,-58,2.49,2.93,Single vault. Gable ridge across the short axis. One vent. SW of long spur to #8–12.

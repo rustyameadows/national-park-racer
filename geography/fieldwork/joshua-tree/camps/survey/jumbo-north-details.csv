@@ -1,0 +1,17 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+G84,10291.05,2496.31,586791.05,3761603.69,33.99143,-116.0602826,1320.48,pedestal,1319.67,strong,84A 84B 84C,Three angles and dark returns.
+R84,10284.5,2492.8,586784.5,3761607.2,33.9914622,-116.0603532,1320.04,rim,1319.83,probable ±0.4 m,84A 84B 84C,Dark circular ground texture. Near rim shifts slightly against 84A.
+G87,10257.0,2431.36,586757.0,3761668.64,33.9920186,-116.0606448,1322.2,pedestal,1321.27,strong,87A 87B,Dark returns and crossed views immediately behind table.
+R87,10255.98,2437.26,586755.98,3761662.74,33.9919654,-116.0606564,1321.48,rim,1321.28,probable ±0.4 m,87A 87B,Dark ground mark. Slight offset from reverse frame.
+G89,10210.48,2423.93,586710.48,3761676.07,33.9920894,-116.0611477,1323.49,pedestal,1322.72,strong,89A 89B 89D,Three dark returns. Guard loops over grate and rust halo at the round side weld.
+R89,10207.7,2420.95,586707.7,3761679.05,33.9921165,-116.0611775,1323.02,rim,1322.85,probable ±0.4 m,89B,Between two low rocks on northwest side of site.
+B89,10209.01,2418.73,586709.01,3761681.27,33.9921364,-116.0611631,1324.45,top,1323.15,"strong position, approximate outline",89A 89B,Round cap ~1.3 m wide with ~0.68 m rise. Dark slit down to supporting stone.
+D89,10210.34,2427.52,586710.34,3761672.48,33.992057,-116.0611495,1323.24,top,1322.65,strong,89D,Large ochre barrier stone.
+E89,10212.26,2428.65,586712.26,3761671.35,33.9920467,-116.0611289,1322.97,top,1322.59,probable,89D,Paler barrier just east of the post.
+P89,10211.66,2428.1,586711.66,3761671.9,33.9920517,-116.0611353,1323.25,tab,1322.61,probable ±0.5 m,89A 89D,Triangulation. Small red-brown square with white 89 near top of wood post.
+J89,10203.38,2423.4,586703.38,3761676.6,33.9920948,-116.0612245,1326.89,canopy top,1323.01,probable ±0.8 m,89D,Tall fork and short parted crown on road flank.
+G91,10158.79,2403.86,586658.79,3761696.14,33.9922747,-116.0617053,1325.11,pedestal,1324.3,strong,91A 91B 91C,Two sparse dark returns and three-way photo intersection.
+R91,10156.53,2401.75,586656.53,3761698.25,33.9922939,-116.0617295,1324.59,rim,1324.35,strong,91A 91B 91C,Blackened grate parked across a rusted rim.
+B91,10161.41,2401.65,586661.41,3761698.35,33.9922944,-116.0616767,1324.71,top,1324.24,strong,91A 91B 91C,Large rectangular pink-buff block between parking and grill.
+C91,10162.75,2403.76,586662.75,3761696.24,33.9922752,-116.0616624,1324.5,top,1324.19,probable,91A 91B 91C,Narrow lower block east of B.
+X91,10156.14,2401.14,586656.14,3761698.86,33.9922994,-116.0617337,1324.54,top,1324.38,probable ±0.3 m,91A 91C,"Small wedge immediately northwest of fire ring, from crossed angles."

@@ -1,0 +1,171 @@
+[
+ {
+  "name": "CT-A-parking",
+  "type": "polygon",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Asphalt pull-in at restroom. Positions interpreted from 3DEP intensity. Keep its outer edge and walk clear.",
+  "width": 0,
+  "xz": [
+   [
+    33468.13,
+    29610.81
+   ],
+   [
+    33473.84,
+    29606.92
+   ],
+   [
+    33484.93,
+    29612.13
+   ],
+   [
+    33479.57,
+    29616.5
+   ]
+  ]
+ },
+ {
+  "name": "CT-A-stripe1",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33471.26,
+    29612.34
+   ],
+   [
+    33477.11,
+    29608.51
+   ]
+  ]
+ },
+ {
+  "name": "CT-A-stripe2",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33474.42,
+    29613.99
+   ],
+   [
+    33480.31,
+    29610.03
+   ]
+  ]
+ },
+ {
+  "name": "CT-A-stripe3",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33477.31,
+    29615.4
+   ],
+   [
+    33483.35,
+    29611.48
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-parking",
+  "type": "polygon",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Asphalt pull-in at restroom. Positions interpreted from 3DEP intensity. Keep its outer edge and walk clear.",
+  "width": 0,
+  "xz": [
+   [
+    33506.29,
+    29514.07
+   ],
+   [
+    33511.7,
+    29511.59
+   ],
+   [
+    33525.37,
+    29518.04
+   ],
+   [
+    33521.22,
+    29521.89
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-stripe1",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33508.47,
+    29515.28
+   ],
+   [
+    33513.28,
+    29512.32
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-stripe2",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33511.53,
+    29516.87
+   ],
+   [
+    33516.36,
+    29513.75
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-stripe3",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33514.45,
+    29518.4
+   ],
+   [
+    33519.43,
+    29515.25
+   ]
+  ]
+ },
+ {
+  "name": "CT-B-stripe4",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Cottonwood_Campground_reformatted-01.jpg",
+  "notes": "Thin faded white diagonal stall mark. Count and spacing estimated from spatial pattern in B23 laser intensity.",
+  "width": 0.105,
+  "xz": [
+   [
+    33517.56,
+    29519.98
+   ],
+   [
+    33522.66,
+    29516.77
+   ]
+  ]
+ }
+]

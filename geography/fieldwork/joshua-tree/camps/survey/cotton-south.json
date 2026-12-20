@@ -1,0 +1,136 @@
+[
+ {
+  "name": "CT-south",
+  "type": "line",
+  "source": "NPS Cottonwood map dashed path from group area, USGS NAIP, CaliforniaGaps B23 tile 11SPT609734",
+  "notes": "Broad pale trail from group access 34074039 across low desert, becomes narrower than 2 m at the south end of the seating arc. Keep sandy. Public walking path, no evidence of public motor access.",
+  "width": 3.6,
+  "xz": [
+   [
+    33301.14,
+    29819.95
+   ],
+   [
+    33305.23,
+    29816.9
+   ],
+   [
+    33313.25,
+    29807.99
+   ],
+   [
+    33318.27,
+    29803.08
+   ],
+   [
+    33324.52,
+    29797.94
+   ],
+   [
+    33336.97,
+    29787.62
+   ],
+   [
+    33347.9,
+    29779.97
+   ],
+   [
+    33363.47,
+    29771.12
+   ],
+   [
+    33368.45,
+    29767.53
+   ],
+   [
+    33371.84,
+    29765.19
+   ],
+   [
+    33379.05,
+    29759.57
+   ],
+   [
+    33386.71,
+    29750.32
+   ],
+   [
+    33395.11,
+    29737.7
+   ],
+   [
+    33404.25,
+    29725.75
+   ],
+   [
+    33407.64,
+    29720.73
+   ],
+   [
+    33410.05,
+    29716.17
+   ],
+   [
+    33414.29,
+    29709.22
+   ],
+   [
+    33415.41,
+    29703.5
+   ],
+   [
+    33414.44,
+    29698.6
+   ],
+   [
+    33412.7,
+    29696.1
+   ],
+   [
+    33410.86,
+    29693.34
+   ]
+  ]
+ },
+ {
+  "name": "CT-to-riser",
+  "type": "line",
+  "source": "NPS Cottonwood map dashed path from group area, USGS NAIP, CaliforniaGaps B23 tile 11SPT609734",
+  "notes": "Possible maintenance spur or separate wash below the building. Use a faint sand disturbance if any, avoid a road.",
+  "width": 2.2,
+  "xz": [
+   [
+    33410.1,
+    29716.2
+   ],
+   [
+    33414.4,
+    29714.1
+   ],
+   [
+    33418.6,
+    29710.3
+   ],
+   [
+    33420.7,
+    29704.4
+   ],
+   [
+    33422.2,
+    29698.5
+   ],
+   [
+    33423.5,
+    29694.3
+   ],
+   [
+    33423.8,
+    29691.0
+   ],
+   [
+    33423.3,
+    29689.1
+   ]
+  ]
+ }
+]

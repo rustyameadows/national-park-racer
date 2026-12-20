@@ -1,0 +1,129 @@
+[
+ {
+  "name": "fork fence",
+  "type": "line",
+  "source": "NPS #8, 2016",
+  "notes": "Squared dark weathered two-rail rectangle, opening and crown behind. Yellow tabs and pale short roadside posts at ends.",
+  "width": 0.105,
+  "xz": [
+   [
+    -20029.1,
+    -6650.35
+   ],
+   [
+    -20028.92,
+    -6653.32
+   ],
+   [
+    -20032.78,
+    -6653.73
+   ],
+   [
+    -20033.06,
+    -6650.99
+   ]
+  ]
+ },
+ {
+  "name": "dump apron",
+  "type": "polygon",
+  "source": "USGS 2017 + NAIP 2022",
+  "notes": "Parallel pull-through supported by truck/trailer pair 2022. Match low cut curb. NPS centerline 34280987 lies south of actual lane.",
+  "width": 0,
+  "xz": [
+   [
+    -20344.4,
+    -6509.26
+   ],
+   [
+    -20331.5,
+    -6515.86
+   ],
+   [
+    -20327.09,
+    -6518.1
+   ],
+   [
+    -20311.8,
+    -6518.17
+   ],
+   [
+    -20304.24,
+    -6517.87
+   ],
+   [
+    -20298.63,
+    -6515.88
+   ],
+   [
+    -20293.67,
+    -6509.71
+   ],
+   [
+    -20287.4,
+    -6503.84
+   ],
+   [
+    -20307.97,
+    -6504.93
+   ],
+   [
+    -20335.72,
+    -6504.58
+   ],
+   [
+    -20345.42,
+    -6505.17
+   ]
+  ]
+ },
+ {
+  "name": "picnic turn",
+  "type": "polygon",
+  "source": "USGS 2017 + NAIP 2022",
+  "notes": "Turnout, no definite stall paint. Trees at the north side shade P1–P3. F26 and F30. Inferred extent.",
+  "width": 0,
+  "xz": [
+   [
+    -20198.1,
+    -6455.72
+   ],
+   [
+    -20200.1,
+    -6472.06
+   ],
+   [
+    -20210.14,
+    -6478.16
+   ],
+   [
+    -20210.26,
+    -6483.02
+   ],
+   [
+    -20202.3,
+    -6489.34
+   ],
+   [
+    -20200.84,
+    -6499.42
+   ],
+   [
+    -20194.49,
+    -6499.27
+   ],
+   [
+    -20180.55,
+    -6486.8
+   ],
+   [
+    -20178.13,
+    -6479.41
+   ],
+   [
+    -20173.94,
+    -6476.74
+   ]
+  ]
+ }
+]

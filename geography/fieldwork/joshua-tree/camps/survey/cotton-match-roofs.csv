@@ -1,0 +1,14 @@
+id,role,photoID,x,z,Y,cwFromEast,length,width,ridgeY,eaveY,assignment,source,note
+P6,ramada,G1,33266.86,29792.9,929.54,24.25,9.35,7.63,931.8,931.8,Group 1,https://www.recreation.gov/camping/campsites/3510,Number on this shelter confirmed by frontal view.
+P7,ramada,N08,33265.99,29767.91,930.63,53.75,7.74,5.71,932.88,932.88,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P8,ramada,G2,33289.66,29769.21,930.9,30.25,7.58,5.82,933.22,933.22,Group 2,https://www.recreation.gov/camping/campsites/3504,Number on this shelter confirmed by frontal view.
+P9,ramada,N08,33270.37,29745.83,931.66,18.25,7.49,5.78,933.94,933.94,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P10,ramada,G3,33282.36,29718.4,933.05,53.25,7.6,5.79,935.34,935.34,Group 3,https://www.recreation.gov/camping/campsites/3505,Number on this shelter confirmed by frontal view.
+P11,ramada,N08,33300.53,29714.35,933.51,21.5,12.89,7.64,935.86,935.86,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P12,ramada,N08,33297.23,29695.06,934.27,30.25,7.43,5.86,936.57,936.57,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P13,ramada,N08,33278.45,29689.89,934.17,-74.75,7.67,5.68,936.49,936.49,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P14,ramada,N08,33311.82,29680.84,935.31,33.25,7.6,5.82,937.65,937.65,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+P15,ramada,N08,33286.28,29664.04,935.44,36.5,7.67,5.87,937.7,937.7,,https://www.flickr.com/photos/joshuatreenp/12750262975,Other shelter. Group number and seating beneath roof unresolved.
+F3,comfort station,,33485.22,29596.84,944.69,24.81,9.11,6.84,948.24,947.12,A,../stations/cottonLPC.json,Ridge axis fitted to sloping surfaces. Layered barrel edges can raise the ridge cap by 0.1 m.
+F15,comfort station,,33522.68,29500.8,949.37,22.64,9.2,6.71,952.96,951.87,B,../stations/cottonLPC.json,Ridge axis fitted to sloping surfaces. Layered barrel edges can raise the ridge cap by 0.1 m. West end concealed by tree returns. 9.20 m length copied from matching F3 and G-WC roofs with measured eastern edge.
+G-WC,comfort station,N08 N13 R1,33297.38,29752.53,931.96,-71.87,9.24,6.62,935.51,934.39,Groups,https://www.flickr.com/photos/joshuatreenp/12750436333,Ridge axis fitted to sloping surfaces. Layered barrel edges can raise the ridge cap by 0.1 m.

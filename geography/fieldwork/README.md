@@ -1,0 +1,28 @@
+# Park field records
+
+[How we turn references into playable terrain](../../docs/park-terrain.md) · [The maps in the game](../regions/README.md) · [Sources and credits](../../web/gpu/parks/sources.md)
+
+Use this directory to check a placement or plan a revision. **The playable world lives in [the shared bundles](../../web/gpu/bundles/README.md) and [the corresponding runtime](../../web/gpu/runtime/).** Evidence can lead a model update. A point being listed here doesn't mean it has already been built.
+
+| Looking for | Start here |
+|---|---|
+| An exact raster window, scan or public vector query | [All three regions](surveys.csv) and [Joshua Tree close studies](joshua-tree/sources.csv) |
+| Original route geometry | [Hidden Valley](../README.md), [other race routes](../tour/README.md), [original Explore areas](../explore/README.md) |
+| Joshua Tree entry signs, grade and structures | [Three approaches](joshua-tree/entrances.md) and [station controls](joshua-tree/stations/) |
+| Rock shoulders and negative space | [Park Boulevard, the plaza and monuments](joshua-tree/corridor.md) |
+| Skull Rock | [42 album records](joshua-tree/skull-rock/album.csv), [five camera matches](joshua-tree/skull-rock/views.csv), [other leads](joshua-tree/skull-rock/context.csv) |
+| Campsites and facilities | [Survey guide](joshua-tree/camps/README.md) and [Jumbo Rocks](joshua-tree/camps/jumbo.md) |
+
+## Read the registers
+
+- `source_id` is the field team's identifier for a locally consulted source, including the original filename. Use the URL column to retrieve it. The byte count and SHA-256 identify the cached response. A dynamic service can return different bytes later. Some large survey rasters were acquired in windows, so a local digest may represent only the working raster. The [shared asset version](../../web/gpu/asset-lock.json) identifies the **actual** terrain used for play.
+- The CSV and JSON studies preserve relative research filenames as identifiers. Look up the filename in a source register or follow the row's public URL. A reference to a photograph, extracted inventory sheet or study plate does not imply that the file is distributed. Keep the photographer credit and check reuse terms at the original source.
+- `region` covers the three park surveys. `joshua`, `landmarks`, `skull` and `camps` denote more focused work. The study folders contain inputs and confidence notes. Reconcile conflicting dates and avoid inserting the same feature twice. A number of decimal places is useful for registration, never a measure of certainty.
+
+## Recreate a photographic view
+
+The five Skull Rock views come from the original playable landmark study. Use an eye at walking height over the local ground. The local columns are relative to E 586820, N 3762300, H 1316. Uppercase X and Z are the equivalent Joshua Tree coordinates. Angles are radians with positive yaw turning from north toward east. The last angle is vertical field of view in degrees. Compare at a landscape aspect ratio before adjusting the framing. Each view has an NPS credit and photo ID. The album's two Twin Tanks images are excluded from Skull Rock placement.
+
+[Face](https://www.flickr.com/photos/joshuatreenp/53371995375/) · [Trail sign](https://www.flickr.com/photos/joshuatreenp/30660985186/) · [Fork](https://www.flickr.com/photos/joshuatreenp/51125932218/) · [Pale dike](https://www.flickr.com/photos/joshuatreenp/31244812891/) · [Paired boulders](https://www.flickr.com/photos/joshuatreenp/16645168852/)
+
+The campground cameras use a different schema. Read each header before applying a pose. These are estimates for matching scenes. They say nothing about safe access, route status or permission to drive.

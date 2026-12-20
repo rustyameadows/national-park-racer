@@ -1,0 +1,42 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+G1,9652.53,2494.09,586152.53,3761605.91,33.9915027,-116.0671951,1340.91,grill,1340.21,strong,1A 1B 1C 1D,Dark grill on a single square post with an open rack and wire handles. Outside the tree shadow.
+G2,9663.44,2497.02,586163.44,3761602.98,33.9914754,-116.0670772,1340.78,grill,1339.95,strong,2C 2D 2E,Three dark returns in deep tree shadow. Separate from the hearth beside the wall.
+G3,9692.14,2492.12,586192.14,3761607.88,33.9915172,-116.066766,1339.82,grill,1339.09,strong,3C 3D 3E,One dark return on side of bedrock. Coordinates project to the same firebox in three close views.
+G4,9708.3,2496.05,586208.3,3761603.95,33.9914804,-116.0665915,1339.29,grill,1338.54,strong,4C 4B,Raised black box under short green shrub near NE end of table. Shadows under the three legs are attached to the picnic table.
+G5,9704.5,2511.67,586204.5,3761588.33,33.9913399,-116.0666342,1339.42,grill,1338.56,strong,4C 5B 5C 6B,One isolated low-reflectance return also seen looking back from the ledge above 6.
+G6,9711.68,2517.68,586211.68,3761582.32,33.9912851,-116.066557,1339.25,grill,1338.49,strong,5C 6A 6B,Two isolated dark returns align with both views above the dusty path to 5.
+R1,9647.99,2497.35,586147.99,3761602.65,33.9914736,-116.0672445,1340.38,rim,1340.19,good ±0.65 m,1A 1B 1C 1D 2E,"Low steel ring by the cliff, grate projecting across the rock-side floor. Approximately 6 m from the table."
+R2,9664.16,2501.75,586164.16,3761598.25,33.9914326,-116.0670699,1340.27,rim,1340.08,good ±0.65 m,2C 2D 2E,Adjacent to the sloping granite flank. Check the ledge does not touch.
+R3,9690.6,2489.58,586190.6,3761610.42,33.9915402,-116.0667825,1339.22,rim,1339.01,strong,3C 3D 3E,Three dark low hits over discolored sand. Swing grill with handle.
+R4,9706.2,2496.52,586206.2,3761603.48,33.9914764,-116.0666143,1338.84,rim,1338.51,probable ±0.6 m,4C,Near the grill on the side facing the camera. From image only.
+R5,9699.53,2513.92,586199.53,3761586.08,33.99132,-116.0666882,1338.84,rim,1338.69,strong,5C 5B,Two dark returns at the opposite side from the grill. Pale bedrock rising behind.
+R6,9716.68,2521.9,586216.68,3761578.1,33.9912466,-116.0665033,1338.72,rim,1338.51,good ±0.45 m,6A 6B,Near the bottom of the smooth east slope. Stove grate sits open over the ground.
+P2,9664.54,2487.92,586164.54,3761612.08,33.9915573,-116.0670644,1340.72,tab,1339.97,strong ±0.3 m,2A 2B,"Two highly reflective returns. Chamfered top, white-on-black numeral high on wood and a reserve card lower down. Faces north."
+P3,9688.84,2481.84,586188.84,3761618.16,33.9916102,-116.0668007,1340.08,tab,1339.4,strong ±0.3 m,3A 3B 3D,"Two highly reflective returns align with the low sign. Face NW or slightly more west. Alongside the entrance, well to the west of the table."
+P4,9715.34,2484.75,586215.34,3761615.25,33.9915817,-116.0665141,1339.32,tab,1338.5,strong ±0.5 m,4A 4B,"One isolated high echo. Left of the three boulders in 4B at the edge of the brown apron. Light sunbleached timber. White number above clip and card, NW."
+B1a,9644.3,2482.86,586144.3,3761617.14,33.9916046,-116.067283,1341.04,top,1340.51,strong,1A,"Nearest to the entry road. Warm dark russet, rounded, 1 m wide."
+B1b,9645.99,2483.34,586145.99,3761616.66,33.9916001,-116.0672648,1340.71,top,1340.45,good ±0.35 m,1A,"Low flat, warm dark front, pale top. Sprout behind."
+B1c,9647.04,2483.66,586147.04,3761616.34,33.9915972,-116.0672535,1340.58,top,1340.4,good ±0.3 m,1A,Tiny slab nearly buried. Do not size to its neighbors.
+B1d,9647.89,2484.18,586147.89,3761615.82,33.9915924,-116.0672443,1340.7,top,1340.36,strong,1A,Light split block tilted left.
+B1e,9649.45,2484.72,586149.45,3761615.28,33.9915874,-116.0672275,1340.62,top,1340.31,strong,1A,Long low squared slab in front of a smaller stone.
+B1f,9651.51,2485.17,586151.51,3761614.83,33.9915832,-116.0672052,1340.64,top,1340.29,strong,1A,Last small split fragment next to a low shrub toward the tree.
+B2a,9662.55,2487.34,586162.55,3761612.66,33.9915627,-116.0670859,1340.65,top,1340.0,good ±0.6 m,2B,"Bright granite at side of the dark juniper, 1.1 m wide."
+B2b,9664.35,2487.38,586164.35,3761612.62,33.9915622,-116.0670664,1340.23,top,1339.98,good ±0.4 m,2A 2B,Long low rust block immediately in front of P2. ~1.45 m wide.
+B2c,9666.41,2487.09,586166.41,3761612.91,33.9915647,-116.0670441,1340.41,top,1339.91,strong,2A 2B,Pale sloping end block toward site 3.
+B3a,9689.5,2487.27,586189.5,3761612.73,33.9915611,-116.0667941,1339.95,top,1339.14,strong,3B 3D 3E,"1.3 m buff block bisected by a dark crack, high on the far side. Outer edge of the ring."
+B3b,9690.29,2484.97,586190.29,3761615.03,33.9915818,-116.0667854,1339.55,top,1339.17,strong,3A 3B 3D,"Pale lower oblong. Higher on the right, dark near the base."
+B3c,9688.4,2481.86,586188.4,3761618.14,33.99161,-116.0668055,1339.6,top,1339.39,strong,3A 3B,Small reddish low slab by sign.
+B4a,9711.72,2482.05,586211.72,3761617.95,33.9916064,-116.0665531,1339.4,top,1338.81,probable ±0.7 m,4A 4B 5A,"Slanted reddish end, partly in bush. Two sightings."
+B4b,9713.13,2483.26,586213.13,3761616.74,33.9915954,-116.0665379,1339.21,top,1338.71,strong,4A 4B,"Squared rusty boulder on the side facing parking, ~1 m wide."
+B4c,9714.56,2485.32,586214.56,3761614.68,33.9915767,-116.0665226,1338.96,top,1338.53,good ±0.4 m,4B,Chalk-pale split wedge by the marker.
+E4a,9707.08,2478.25,586207.08,3761621.75,33.991641,-116.0666029,1339.18,top,1338.89,strong,4A,"Squarish dark wedge, put by the lone Joshua tree."
+E4b,9708.82,2478.68,586208.82,3761621.32,33.991637,-116.0665841,1339.12,top,1338.85,strong,4A,"Smaller, irregular lighter ochre chunk. Keep the gap beside the darker stone open."
+E4,9719.05,2482.82,586219.05,3761617.18,33.9915988,-116.0664738,1339.28,top,1338.55,probable ±1.1 m,4A,"Large triangular stop granite against the bush on left. Partial echo, mostly covered in shrub."
+D4,9716.78,2484.02,586216.78,3761615.98,33.9915882,-116.0664985,1339.11,top,1338.49,good ±0.65 m,4A,Light-colored upright seen beside the parked car. Taper sharply toward right.
+L1,9656.82,2495.9,586156.82,3761604.1,33.991486,-116.0671488,1345.0,canopy,1340.21,strong,1A 1B 1D,"First high olive-gray canopy shared with 2. Low trailing branches, deep shadow. Avoid merging into the rock."
+L2,9661.57,2495.13,586161.57,3761604.87,33.9914926,-116.0670973,1344.88,canopy,1340.02,strong,2A 2C 2D,"Second peak of the same broad canopy. Together ~10 m east to west and ~8 m north to south, extending between tables."
+J4,9704.08,2479.44,586204.08,3761620.56,33.9916305,-116.0666355,1344.29,canopy,1338.99,strong,3A 4A,Two closely spaced Joshua tree stems. Short forks start at half-height. One smaller left crown in the view from the road. Dominant silhouette immediately by E4a.
+N3,9684.1,2485.63,586184.1,3761614.37,33.9915764,-116.0668524,1342.52,lip,1339.97,strong ±0.26 m,3A 3D,"Low leading lip of a precarious upper cap, seen from both sides. Maintain deep shadow and a concavity under it."
+N3u,9684.54,2485.86,586184.54,3761614.14,33.9915743,-116.0668477,1343.48,lip,1339.79,strong,3A 3D,Second lobe above the lip. Horizontal crack just below this level.
+N3t,9683.41,2486.64,586183.41,3761613.36,33.9915673,-116.06686,1344.58,lip,1340.75,strong,3A 3D,"Upper roll of the cap, continues up to the ridge behind. Not a solitary boulder."
+N3s,9683.92,2485.62,586183.92,3761614.38,33.9915765,-116.0668544,1340.68,lip,1340.07,strong,3A,Shoulder of the sloping toe below the lip. Leave a vertical gap of roughly 1.7 m here. Do not merge into upper layer.

@@ -4,6 +4,8 @@ Race three laps through twelve national parks and a bonus national monument. Pic
 
 [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md)
 
+[How we research and build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
+
 ## Play in your browser
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).

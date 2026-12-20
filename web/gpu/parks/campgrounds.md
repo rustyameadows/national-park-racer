@@ -1,5 +1,7 @@
 # Joshua Tree campground field notes
 
+[Source registers, aerials and measured site studies](../../../geography/fieldwork/joshua-tree/camps/README.md)
+
 PARKBOUND is a miniature interpretation for play. These locations and surfaces are unsuitable for directions, route access, reservations or current operating information. In particular, driving off roads and on paths is a game mechanic.
 
 ## What the map means

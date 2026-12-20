@@ -1,5 +1,7 @@
 # Three park maps
 
+[Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
+
 This game interprets Joshua Tree, Olympic and Yosemite National Parks. It is an independent project. In-game roads, landings, trail widths, kart access, collision, visibility and water are gameplay decisions. For a real visit, consult the National Park Service for current conditions, road closures, accessibility and permitted uses.
 
 The map uses projected metres east and south of each original trail datum. The regional elevation grid samples USGS 1/3 arc-second elevation at 8 m intervals. This resampling does not add survey detail. The original levels have their own hand-authored adjustments. Vegetation, rocks, road markings, lighting and surface materials are art interpretations. Outlying areas have less local detail than the named trail loops.

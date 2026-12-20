@@ -1,0 +1,1616 @@
+{
+ "datum": "X east and Z south in metres relative to UTM zone 11N NAD83 E 576500 N 3764100. H in metres NAVD88. Hregional from 8 m base terrain before runtime changes.",
+ "source": "1 m USGS 3DEP local requests in stations plus regional 8 m terrain. NPS GRI 2209598 (2022).",
+ "note": "A positive surplus is the visible difference between a sharper USGS DEM sample and the bilinear game grid at the same X,Z. It is not rock height. Use it to guide a partly buried, hand-placed rock. Geologic contacts uncertain by about 51 m, positive distances are inside a mapped unit. View checks use bare-earth relief only. The monument, planting, equipment and vehicles can obscure the lower targets.",
+ "angles": [
+  "grid bearing degrees",
+  "degrees right of center",
+  "degrees above horizontal",
+  "range m",
+  "occlusion by topography in front m"
+ ],
+ "sites": {
+  "west": {
+   "inbound": [
+    -8753.36,
+    -8682.91,
+    100.5
+   ],
+   "eyes": {
+    "3": [
+     -8762.646,
+     -8687.682,
+     1070.404,
+     117.199
+    ],
+    "5": [
+     -8762.281,
+     -8689.649,
+     1070.368,
+     127.065
+    ],
+    "7": [
+     -8761.917,
+     -8691.615,
+     1070.39,
+     135.492
+    ]
+   },
+   "controls": [
+    {
+     "id": "A",
+     "description": "Left shoulder",
+     "source": "whorn",
+     "x": -7096.5,
+     "z": -7753.5,
+     "H": 1272.21,
+     "Hregional": 1270.21,
+     "surplus": 2.0,
+     "lat": 34.085158,
+     "lon": -116.247712,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 171.49
+      }
+     ],
+     "view": {
+      "3": [
+       119.28,
+       2.08,
+       6.03,
+       1910.17,
+       0.0
+      ],
+      "5": [
+       119.34,
+       -7.73,
+       6.03,
+       1910.81,
+       0.0
+      ],
+      "7": [
+       119.39,
+       -16.1,
+       6.03,
+       1911.46,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "B",
+     "description": "Double hill",
+     "source": "wstep",
+     "x": -6929.5,
+     "z": -7075.5,
+     "H": 1302.65,
+     "Hregional": 1301.83,
+     "surplus": 0.82,
+     "lat": 34.079032,
+     "lon": -116.245956,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 202.36
+      }
+     ],
+     "view": {
+      "3": [
+       131.33,
+       14.13,
+       5.43,
+       2441.22,
+       0.0
+      ],
+      "5": [
+       131.37,
+       4.31,
+       5.43,
+       2442.25,
+       0.0
+      ],
+      "7": [
+       131.41,
+       -4.08,
+       5.43,
+       2443.27,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "C",
+     "description": "Low wedge",
+     "source": "wrest",
+     "x": -8315.5,
+     "z": -8066.5,
+     "H": 1137.1,
+     "Hregional": 1131.2,
+     "surplus": 5.9,
+     "lat": 34.08806,
+     "lon": -116.2609,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 36.5
+      },
+      {
+       "unit": "Qoalms",
+       "name": "Old alluvium, light-sourced pediment apron, middle unit, sheetwash deposits",
+       "distanceFromContact": -36.5
+      }
+     ],
+     "view": {
+      "3": [
+       144.25,
+       27.05,
+       4.98,
+       765.38,
+       0.0
+      ],
+      "5": [
+       144.36,
+       17.3,
+       4.97,
+       766.76,
+       0.0
+      ],
+      "7": [
+       144.47,
+       8.98,
+       4.96,
+       768.15,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "D",
+     "description": "Wedge crest",
+     "source": "wrest",
+     "x": -8335.5,
+     "z": -8046.5,
+     "H": 1149.42,
+     "Hregional": 1145.5,
+     "surplus": 3.92,
+     "lat": 34.087881,
+     "lon": -116.261118,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 62.18
+      }
+     ],
+     "view": {
+      "3": [
+       146.33,
+       29.13,
+       5.86,
+       770.43,
+       0.0
+      ],
+      "5": [
+       146.43,
+       19.37,
+       5.85,
+       771.87,
+       0.0
+      ],
+      "7": [
+       146.54,
+       11.04,
+       5.84,
+       773.31,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "E",
+     "description": "Second tooth",
+     "source": "wrest",
+     "x": -8376.5,
+     "z": -8040.5,
+     "H": 1141.89,
+     "Hregional": 1138.52,
+     "surplus": 3.37,
+     "lat": 34.08783,
+     "lon": -116.261563,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 82.81
+      }
+     ],
+     "view": {
+      "3": [
+       149.18,
+       31.98,
+       5.42,
+       753.63,
+       0.0
+      ],
+      "5": [
+       149.28,
+       22.21,
+       5.41,
+       755.13,
+       0.0
+      ],
+      "7": [
+       149.38,
+       13.89,
+       5.4,
+       756.64,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "F",
+     "description": "High shoulder",
+     "source": "wrest",
+     "x": -8444.5,
+     "z": -7963.5,
+     "H": 1178.27,
+     "Hregional": 1173.84,
+     "surplus": 4.43,
+     "lat": 34.08714,
+     "lon": -116.262306,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 124.92
+      }
+     ],
+     "view": {
+      "3": [
+       156.28,
+       39.08,
+       7.77,
+       790.98,
+       0.0
+      ],
+      "5": [
+       156.36,
+       29.3,
+       7.75,
+       792.64,
+       0.0
+      ],
+      "7": [
+       156.45,
+       20.95,
+       7.73,
+       794.3,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "G",
+     "description": "Front shelves",
+     "source": "wrest",
+     "x": -8526.5,
+     "z": -8066.5,
+     "H": 1164.13,
+     "Hregional": 1158.92,
+     "surplus": 5.21,
+     "lat": 34.088074,
+     "lon": -116.263187,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 101.71
+      }
+     ],
+     "view": {
+      "3": [
+       159.19,
+       41.99,
+       8.03,
+       664.55,
+       0.0
+      ],
+      "5": [
+       159.27,
+       32.21,
+       8.01,
+       666.26,
+       0.0
+      ],
+      "7": [
+       159.36,
+       23.87,
+       7.99,
+       667.97,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "H",
+     "description": "Back crown",
+     "source": "wcrag",
+     "x": -8502.5,
+     "z": -7945.5,
+     "H": 1189.34,
+     "Hregional": 1187.66,
+     "surplus": 1.68,
+     "lat": 34.086981,
+     "lon": -116.262936,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 136.06
+      }
+     ],
+     "view": {
+      "3": [
+       160.68,
+       43.48,
+       8.6,
+       786.45,
+       0.09
+      ],
+      "5": [
+       160.76,
+       33.69,
+       8.58,
+       788.19,
+       0.09
+      ],
+      "7": [
+       160.83,
+       25.34,
+       8.56,
+       789.93,
+       0.09
+      ]
+     }
+    },
+    {
+     "id": "I",
+     "description": "Rib",
+     "source": "wrest",
+     "x": -8582.5,
+     "z": -8110.5,
+     "H": 1134.22,
+     "Hregional": 1130.14,
+     "surplus": 4.08,
+     "lat": 34.088475,
+     "lon": -116.26379,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 53.22
+      }
+     ],
+     "view": {
+      "3": [
+       162.67,
+       45.47,
+       6.02,
+       604.64,
+       0.0
+      ],
+      "5": [
+       162.75,
+       35.69,
+       6.01,
+       606.41,
+       0.0
+      ],
+      "7": [
+       162.84,
+       27.35,
+       5.99,
+       608.18,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "J",
+     "description": "Front block",
+     "source": "wrest",
+     "x": -8641.5,
+     "z": -8119.5,
+     "H": 1146.09,
+     "Hregional": 1141.3,
+     "surplus": 4.79,
+     "lat": 34.08856,
+     "lon": -116.264429,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 82.66
+      }
+     ],
+     "view": {
+      "3": [
+       167.96,
+       50.76,
+       7.42,
+       580.95,
+       0.0
+      ],
+      "5": [
+       168.04,
+       40.97,
+       7.4,
+       582.8,
+       0.0
+      ],
+      "7": [
+       168.11,
+       32.62,
+       7.38,
+       584.65,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "K",
+     "description": "Outer tooth",
+     "source": "wrest",
+     "x": -8671.5,
+     "z": -8127.5,
+     "H": 1158.81,
+     "Hregional": 1152.49,
+     "surplus": 6.32,
+     "lat": 34.088634,
+     "lon": -116.264754,
+     "geology": [
+      {
+       "unit": "Khv",
+       "name": "Granodiorite of Hidden Valley",
+       "distanceFromContact": 97.94
+      }
+     ],
+     "view": {
+      "3": [
+       170.76,
+       53.56,
+       8.85,
+       567.55,
+       0.0
+      ],
+      "5": [
+       170.83,
+       43.76,
+       8.83,
+       569.43,
+       0.0
+      ],
+      "7": [
+       170.89,
+       35.4,
+       8.8,
+       571.32,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  "north": {
+   "inbound": [
+    12381.86,
+    -7155.49,
+    180
+   ],
+   "eyes": {
+    "3": [
+     12384.86,
+     -7165.49,
+     863.415,
+     196.699
+    ],
+    "5": [
+     12386.86,
+     -7165.49,
+     863.295,
+     206.565
+    ],
+    "7": [
+     12388.86,
+     -7165.49,
+     863.256,
+     214.992
+    ]
+   },
+   "controls": [
+    {
+     "id": "A",
+     "description": "Hilltop",
+     "source": "ntower",
+     "x": 11989.5,
+     "z": -6112.5,
+     "H": 990.44,
+     "Hregional": 984.19,
+     "surplus": 6.25,
+     "lat": 34.068919,
+     "lon": -116.041022,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 120.75
+      }
+     ],
+     "view": {
+      "3": [
+       200.58,
+       3.88,
+       6.44,
+       1124.77,
+       0.0
+      ],
+      "5": [
+       200.67,
+       -5.89,
+       6.45,
+       1125.47,
+       0.0
+      ],
+      "7": [
+       200.77,
+       -14.22,
+       6.44,
+       1126.18,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "B",
+     "description": "Cap",
+     "source": "nnear",
+     "x": 11992.5,
+     "z": -6436.5,
+     "H": 957.39,
+     "Hregional": 952.74,
+     "surplus": 4.65,
+     "lat": 34.071841,
+     "lon": -116.040957,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 119.3
+      }
+     ],
+     "view": {
+      "3": [
+       208.29,
+       11.59,
+       6.48,
+       827.87,
+       0.0
+      ],
+      "5": [
+       208.41,
+       1.85,
+       6.48,
+       828.82,
+       0.0
+      ],
+      "7": [
+       208.53,
+       -6.46,
+       6.47,
+       829.78,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "C",
+     "description": "Sharp top",
+     "source": "nnear",
+     "x": 11979.5,
+     "z": -6468.5,
+     "H": 967.67,
+     "Hregional": 959.83,
+     "surplus": 7.84,
+     "lat": 34.07213,
+     "lon": -116.041094,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 129.46
+      }
+     ],
+     "view": {
+      "3": [
+       210.18,
+       13.48,
+       7.37,
+       806.3,
+       0.0
+      ],
+      "5": [
+       210.3,
+       3.74,
+       7.37,
+       807.3,
+       0.0
+      ],
+      "7": [
+       210.43,
+       -4.57,
+       7.36,
+       808.31,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "D",
+     "description": "Front stack",
+     "source": "nnear",
+     "x": 12032.5,
+     "z": -6645.5,
+     "H": 925.98,
+     "Hregional": 920.38,
+     "surplus": 5.6,
+     "lat": 34.073722,
+     "lon": -116.040502,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 79.22
+      }
+     ],
+     "view": {
+      "3": [
+       214.12,
+       17.42,
+       5.69,
+       628.13,
+       0.0
+      ],
+      "5": [
+       214.27,
+       7.71,
+       5.69,
+       629.25,
+       0.0
+      ],
+      "7": [
+       214.42,
+       -0.57,
+       5.68,
+       630.38,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "E",
+     "description": "Leading stair",
+     "source": "nnear",
+     "x": 12017.5,
+     "z": -6667.5,
+     "H": 915.48,
+     "Hregional": 909.52,
+     "surplus": 5.96,
+     "lat": 34.073921,
+     "lon": -116.040662,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 52.65
+      }
+     ],
+     "view": {
+      "3": [
+       216.42,
+       19.72,
+       4.81,
+       618.83,
+       0.0
+      ],
+      "5": [
+       216.56,
+       10.0,
+       4.81,
+       620.02,
+       0.0
+      ],
+      "7": [
+       216.71,
+       1.72,
+       4.81,
+       621.21,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "F",
+     "description": "Shadow cleft",
+     "source": "nnear",
+     "x": 11982.5,
+     "z": -6665.5,
+     "H": 918.66,
+     "Hregional": 913.1,
+     "surplus": 5.56,
+     "lat": 34.073906,
+     "lon": -116.041042,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 27.31
+      },
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": -27.31
+      }
+     ],
+     "view": {
+      "3": [
+       218.82,
+       22.13,
+       4.92,
+       641.78,
+       0.0
+      ],
+      "5": [
+       218.96,
+       12.4,
+       4.92,
+       643.04,
+       0.0
+      ],
+      "7": [
+       219.1,
+       4.11,
+       4.91,
+       644.3,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "G",
+     "description": "Layered rib",
+     "source": "nnear",
+     "x": 11889.5,
+     "z": -6568.5,
+     "H": 954.27,
+     "Hregional": 951.13,
+     "surplus": 3.14,
+     "lat": 34.07304,
+     "lon": -116.042059,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 27.12
+      },
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": -27.12
+      }
+     ],
+     "view": {
+      "3": [
+       219.68,
+       22.99,
+       6.68,
+       775.74,
+       0.0
+      ],
+      "5": [
+       219.8,
+       13.23,
+       6.68,
+       777.02,
+       0.0
+      ],
+      "7": [
+       219.91,
+       4.92,
+       6.67,
+       778.3,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "H",
+     "description": "Outer rib",
+     "source": "nnear",
+     "x": 11855.5,
+     "z": -6578.5,
+     "H": 954.55,
+     "Hregional": 953.64,
+     "surplus": 0.91,
+     "lat": 34.073133,
+     "lon": -116.042427,
+     "geology": [
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": 7.74
+      },
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": -7.74
+      },
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": -48.13
+      }
+     ],
+     "view": {
+      "3": [
+       222.04,
+       25.35,
+       6.58,
+       790.43,
+       0.0
+      ],
+      "5": [
+       222.15,
+       15.59,
+       6.57,
+       791.77,
+       0.0
+      ],
+      "7": [
+       222.26,
+       7.27,
+       6.57,
+       793.11,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "I",
+     "description": "Outlier",
+     "source": "nnear",
+     "x": 11732.5,
+     "z": -6619.5,
+     "H": 947.6,
+     "Hregional": 942.72,
+     "surplus": 4.88,
+     "lat": 34.073513,
+     "lon": -116.043756,
+     "geology": [
+      {
+       "unit": "KJwt",
+       "name": "Monzogranite of White Tank",
+       "distanceFromContact": 27.49
+      },
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": -27.49
+      }
+     ],
+     "view": {
+      "3": [
+       230.07,
+       33.37,
+       5.65,
+       850.69,
+       0.0
+      ],
+      "5": [
+       230.16,
+       23.59,
+       5.65,
+       852.23,
+       0.0
+      ],
+      "7": [
+       230.24,
+       15.25,
+       5.64,
+       853.76,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "J",
+     "description": "Grey tooth",
+     "source": "ncrag",
+     "x": 11520.5,
+     "z": -6451.5,
+     "H": 1003.83,
+     "Hregional": 1000.67,
+     "surplus": 3.16,
+     "lat": 34.072016,
+     "lon": -116.04607,
+     "geology": [
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": 42.39
+      },
+      {
+       "unit": "Kqm+MZPRgn",
+       "name": "Monzogranite of Queen Mountain and orthogneiss",
+       "distanceFromContact": -42.39
+      }
+     ],
+     "view": {
+      "3": [
+       230.44,
+       33.74,
+       7.14,
+       1121.12,
+       0.0
+      ],
+      "5": [
+       230.51,
+       23.94,
+       7.14,
+       1122.66,
+       0.0
+      ],
+      "7": [
+       230.57,
+       15.58,
+       7.13,
+       1124.2,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "K",
+     "description": "Left summit",
+     "source": "ncrag",
+     "x": 11230.5,
+     "z": -6523.5,
+     "H": 1156.93,
+     "Hregional": 1156.11,
+     "surplus": 0.82,
+     "lat": 34.072689,
+     "lon": -116.049205,
+     "geology": [
+      {
+       "unit": "Kqm+MZPRgn",
+       "name": "Monzogranite of Queen Mountain and orthogneiss",
+       "distanceFromContact": 4.92
+      },
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": -4.92
+      }
+     ],
+     "view": {
+      "3": [
+       240.92,
+       44.22,
+       12.53,
+       1320.87,
+       0.08
+      ],
+      "5": [
+       240.96,
+       34.4,
+       12.52,
+       1322.62,
+       0.08
+      ],
+      "7": [
+       241.0,
+       26.01,
+       12.5,
+       1324.37,
+       0.08
+      ]
+     }
+    },
+    {
+     "id": "L",
+     "description": "Right summit",
+     "source": "ncrag",
+     "x": 11194.5,
+     "z": -6571.5,
+     "H": 1157.16,
+     "Hregional": 1156.33,
+     "surplus": 0.83,
+     "lat": 34.073125,
+     "lon": -116.04959,
+     "geology": [
+      {
+       "unit": "Jmi",
+       "name": "Mafic and intermediate intrusive suite",
+       "distanceFromContact": 7.67
+      },
+      {
+       "unit": "Kqm+MZPRgn",
+       "name": "Monzogranite of Queen Mountain and orthogneiss",
+       "distanceFromContact": -7.67
+      }
+     ],
+     "view": {
+      "3": [
+       243.48,
+       46.78,
+       12.45,
+       1330.33,
+       0.12
+      ],
+      "5": [
+       243.52,
+       36.95,
+       12.44,
+       1332.12,
+       0.1
+      ],
+      "7": [
+       243.56,
+       28.57,
+       12.43,
+       1333.91,
+       0.12
+      ]
+     }
+    }
+   ]
+  },
+  "south": {
+   "inbound": [
+    34599.47,
+    37271.11,
+    8.3
+   ],
+   "eyes": {
+    "3": [
+     34595.058,
+     37280.572,
+     550.937,
+     24.999
+    ],
+    "5": [
+     34593.079,
+     37280.283,
+     550.973,
+     34.865
+    ],
+    "7": [
+     34591.1,
+     37279.995,
+     551.006,
+     43.292
+    ]
+   },
+   "controls": [
+    {
+     "id": "A",
+     "description": "Western lip",
+     "source": "sspire",
+     "x": 35315.5,
+     "z": 33332.5,
+     "H": 1015.98,
+     "Hregional": 1011.45,
+     "surplus": 4.53,
+     "lat": 33.711009,
+     "lon": -115.793298,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 423.18
+      }
+     ],
+     "view": {
+      "3": [
+       10.34,
+       -14.66,
+       6.61,
+       4013.27,
+       0.0
+      ],
+      "5": [
+       10.37,
+       -24.49,
+       6.61,
+       4013.34,
+       0.0
+      ],
+      "7": [
+       10.4,
+       -32.89,
+       6.61,
+       4013.41,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "B",
+     "description": "Rocky flank",
+     "source": "sfore",
+     "x": 35335.5,
+     "z": 34296.5,
+     "H": 865.27,
+     "Hregional": 859.33,
+     "surplus": 5.94,
+     "lat": 33.702314,
+     "lon": -115.793203,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 257.21
+      }
+     ],
+     "view": {
+      "3": [
+       13.94,
+       -11.06,
+       5.84,
+       3074.56,
+       0.0
+      ],
+      "5": [
+       13.97,
+       -20.89,
+       5.84,
+       3074.76,
+       0.0
+      ],
+      "7": [
+       14.01,
+       -29.28,
+       5.84,
+       3074.96,
+       0.19
+      ]
+     }
+    },
+    {
+     "id": "C",
+     "description": "Left dome",
+     "source": "sspire",
+     "x": 35660.5,
+     "z": 33974.5,
+     "H": 965.08,
+     "Hregional": 963.43,
+     "surplus": 1.65,
+     "lat": 33.705183,
+     "lon": -115.789656,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 673.07
+      }
+     ],
+     "view": {
+      "3": [
+       17.86,
+       -7.14,
+       6.8,
+       3473.51,
+       0.0
+      ],
+      "5": [
+       17.9,
+       -16.97,
+       6.8,
+       3473.84,
+       0.0
+      ],
+      "7": [
+       17.93,
+       -25.36,
+       6.8,
+       3474.18,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "D",
+     "description": "Center rib",
+     "source": "sfore",
+     "x": 35840.5,
+     "z": 34136.5,
+     "H": 945.25,
+     "Hregional": 942.34,
+     "surplus": 2.91,
+     "lat": 33.703703,
+     "lon": -115.787735,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 770.92
+      }
+     ],
+     "view": {
+      "3": [
+       21.61,
+       -3.39,
+       6.65,
+       3381.76,
+       0.0
+      ],
+      "5": [
+       21.64,
+       -13.22,
+       6.65,
+       3382.22,
+       0.0
+      ],
+      "7": [
+       21.68,
+       -21.62,
+       6.65,
+       3382.69,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "E",
+     "description": "Center top",
+     "source": "sfore",
+     "x": 36043.5,
+     "z": 34319.5,
+     "H": 945.96,
+     "Hregional": 943.82,
+     "surplus": 2.14,
+     "lat": 33.702032,
+     "lon": -115.785568,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 521.49
+      }
+     ],
+     "view": {
+      "3": [
+       26.07,
+       1.07,
+       6.83,
+       3296.35,
+       0.0
+      ],
+      "5": [
+       26.1,
+       -8.77,
+       6.83,
+       3296.96,
+       0.0
+      ],
+      "7": [
+       26.13,
+       -17.16,
+       6.83,
+       3297.57,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "F",
+     "description": "Forward spur",
+     "source": "sfore",
+     "x": 35923.5,
+     "z": 34894.5,
+     "H": 749.82,
+     "Hregional": 742.91,
+     "surplus": 6.91,
+     "lat": 33.696859,
+     "lon": -115.786935,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 105.23
+      }
+     ],
+     "view": {
+      "3": [
+       29.11,
+       4.11,
+       4.17,
+       2730.95,
+       0.0
+      ],
+      "5": [
+       29.15,
+       -5.72,
+       4.16,
+       2731.66,
+       0.0
+      ],
+      "7": [
+       29.19,
+       -14.11,
+       4.16,
+       2732.38,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "G",
+     "description": "Blue seam",
+     "source": "sfore",
+     "x": 36061.5,
+     "z": 34887.5,
+     "H": 795.55,
+     "Hregional": 790.05,
+     "surplus": 5.5,
+     "lat": 33.696908,
+     "lon": -115.785446,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 139.12
+      }
+     ],
+     "view": {
+      "3": [
+       31.5,
+       6.5,
+       4.98,
+       2806.64,
+       0.0
+      ],
+      "5": [
+       31.54,
+       -3.33,
+       4.98,
+       2807.43,
+       0.0
+      ],
+      "7": [
+       31.57,
+       -11.72,
+       4.98,
+       2808.22,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "H",
+     "description": "Distant top",
+     "source": "sfar",
+     "x": 40227.5,
+     "z": 29600.5,
+     "H": 1631.22,
+     "Hregional": 1627.88,
+     "surplus": 3.34,
+     "lat": 33.744131,
+     "lon": -115.739807,
+     "geology": [
+      {
+       "unit": "TRmc",
+       "name": "Monzodiorite of Munsen Canyon",
+       "distanceFromContact": 195.03
+      }
+     ],
+     "view": {
+      "3": [
+       36.26,
+       11.26,
+       6.47,
+       9524.07,
+       0.05
+      ],
+      "5": [
+       36.27,
+       1.4,
+       6.47,
+       9525.01,
+       0.05
+      ],
+      "7": [
+       36.28,
+       -7.02,
+       6.47,
+       9525.95,
+       0.06
+      ]
+     }
+    },
+    {
+     "id": "I",
+     "description": "Back knuckle",
+     "source": "scomb",
+     "x": 37505.5,
+     "z": 34407.5,
+     "H": 986.54,
+     "Hregional": 984.51,
+     "surplus": 2.03,
+     "lat": 33.701082,
+     "lon": -115.769806,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 696.94
+      }
+     ],
+     "view": {
+      "3": [
+       45.37,
+       20.37,
+       6.08,
+       4089.65,
+       0.0
+      ],
+      "5": [
+       45.39,
+       10.53,
+       6.08,
+       4090.85,
+       0.0
+      ],
+      "7": [
+       45.41,
+       2.12,
+       6.08,
+       4092.06,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "J",
+     "description": "Near rib",
+     "source": "scomb",
+     "x": 37177.5,
+     "z": 34970.5,
+     "H": 863.85,
+     "Hregional": 854.98,
+     "surplus": 8.87,
+     "lat": 33.69604,
+     "lon": -115.773417,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 190.75
+      }
+     ],
+     "view": {
+      "3": [
+       48.19,
+       23.19,
+       5.16,
+       3464.89,
+       0.0
+      ],
+      "5": [
+       48.21,
+       13.35,
+       5.16,
+       3466.17,
+       0.0
+      ],
+      "7": [
+       48.24,
+       4.95,
+       5.16,
+       3467.45,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "K",
+     "description": "Right tip",
+     "source": "scomb",
+     "x": 37420.5,
+     "z": 34847.5,
+     "H": 952.13,
+     "Hregional": 947.9,
+     "surplus": 4.23,
+     "lat": 33.697123,
+     "lon": -115.77078,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 421.22
+      }
+     ],
+     "view": {
+      "3": [
+       49.27,
+       24.27,
+       6.14,
+       3728.67,
+       0.0
+      ],
+      "5": [
+       49.29,
+       14.43,
+       6.14,
+       3729.98,
+       0.0
+      ],
+      "7": [
+       49.31,
+       6.02,
+       6.14,
+       3731.29,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "L",
+     "description": "Last rise",
+     "source": "scomb",
+     "x": 37837.5,
+     "z": 34964.5,
+     "H": 895.69,
+     "Hregional": 887.21,
+     "surplus": 8.48,
+     "lat": 33.696024,
+     "lon": -115.766296,
+     "geology": [
+      {
+       "unit": "KJcwp",
+       "name": "Monzogranite of Cottonwood Pass",
+       "distanceFromContact": 371.14
+      }
+     ],
+     "view": {
+      "3": [
+       54.46,
+       29.46,
+       4.94,
+       3984.67,
+       0.0
+      ],
+      "5": [
+       54.48,
+       19.62,
+       4.94,
+       3986.12,
+       0.0
+      ],
+      "7": [
+       54.5,
+       11.21,
+       4.94,
+       3987.56,
+       0.0
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

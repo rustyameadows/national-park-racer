@@ -1,0 +1,13 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+G123,9691.07,2469.37,586191.07,3761630.63,33.9917224,-116.0667754,1340.07,pedestal,1339.17,strong,123A 123B 123C 123D 123E,Strong dark returns on the firebox and five photo alignments.
+R123,9694.34,2467.19,586194.34,3761632.81,33.9917418,-116.0667398,1339.34,rim,1339.11,strong,123B 123C 123D 123E,Dark ash mark and four independent sightlines.
+B123,9693.15,2469.88,586193.15,3761630.12,33.9917177,-116.0667529,1339.47,top,1339.15,strong,123B 123C 123D 123E,"Long, low rounded stone by the curb."
+C123,9695.19,2469.83,586195.19,3761630.17,33.9917179,-116.0667308,1339.47,top,1339.11,good ±0.35 m,123B 123C 123D 123E,Separate wedge. Purple-brown rind.
+P123,9697.0,2469.6,586197.0,3761630.4,33.9917199,-116.0667112,1339.77,tab,1339.11,strong,123A 123B 123C 123E,2017 high intensity echo and stereo tie.
+S1,9694.63,2461.46,586194.63,3761638.54,33.9917935,-116.0667361,1343.92,joint start,1343.28,approximate ±0.6 m,123A 123C,Directly aligned to 123A and depth of first laser return.
+S2,9696.49,2462.42,586196.49,3761637.58,33.9917847,-116.066716,1343.07,joint slope,1343.54,approximate ±1 m,123A 123C,Inferred by tracing screen position to front face.
+S3,9697.92,2463.27,586197.92,3761636.73,33.9917769,-116.0667006,1342.19,joint kink,1342.47,approximate ±1 m,123A 123C 123E,Upper end of acute dark return on the front slab.
+S4,9698.03,2464.4,586198.03,3761635.6,33.9917667,-116.0666995,1340.85,joint toe,1340.73,approximate ±1 m,123A 123C 123E,Cut down the face behind the visitor chairs.
+G124,9677.2,2467.32,586177.2,3761632.68,33.9917421,-116.0669253,1340.45,pedestal,1339.62,strong,124B 124C,Two dark returns close to the shelf next to the tall shrub.
+R124,9678.04,2460.64,586178.04,3761639.36,33.9918022,-116.0669156,1339.74,rim,1339.51,probable ±1 m,124D,Soot mark isolated under the wall on far side of the shrubs. No metal echo.
+P124,9679.62,2470.2,586179.62,3761629.8,33.9917159,-116.0668994,1340.31,tab,1339.56,strong,124C,Bright laser hit 0.1 m from ray through top of the small marker.

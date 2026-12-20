@@ -1,0 +1,55 @@
+[
+ {
+  "name": "IC-kiosk",
+  "type": "polygon",
+  "source": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+  "notes": "Unlined light gravel loop around information kiosk, NPS 34281038 and 34281032. This polygon describes the northeast lay-by only. Leave the kiosk on its own sand island.",
+  "width": 0,
+  "xz": [
+   [
+    1302.8,
+    -8750.85
+   ],
+   [
+    1309.56,
+    -8752.78
+   ],
+   [
+    1317.63,
+    -8753.53
+   ],
+   [
+    1324.76,
+    -8751.32
+   ],
+   [
+    1329.92,
+    -8747.82
+   ],
+   [
+    1331.29,
+    -8741.54
+   ],
+   [
+    1332.15,
+    -8737.77
+   ],
+   [
+    1330.24,
+    -8740.27
+   ],
+   [
+    1324.25,
+    -8743.41
+   ],
+   [
+    1317.67,
+    -8745.29
+   ],
+   [
+    1306.87,
+    -8744.33
+   ]
+  ]
+ }
+]

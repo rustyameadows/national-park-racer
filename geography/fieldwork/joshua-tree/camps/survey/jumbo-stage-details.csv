@@ -1,0 +1,8 @@
+id,x,z,E,N,lat,lon,Y,Yis,ground1,confidence,views,note
+AMP,10067.81,2424.15,586567.81,3761675.85,33.9920992,-116.0626923,1334.81,roof center,1330.91,strong,13ST,Long axis 103° CW from east. See footprint and two photovoltaic racks.
+RIM,10062.75,2429.6,586562.75,3761670.4,33.9920505,-116.0627476,1331.1,low top,1331.01,probable ±0.8 m,13ST,Black ground-level grate and circular dark bowl on the south edge. NPS describes the BBQ southwest. No pedestal.
+LT1,10053.88,2432.16,586553.88,3761667.84,33.9920281,-116.0628439,1332.32,lamp top,1331.93,probable ±0.45 m,13ST,Small brown wooden bollard on round concrete footing. Metal box to the side.
+LT2,10068.18,2407.1,586568.18,3761692.9,33.9922529,-116.0626866,1330.23,lamp top,1329.78,approx ±2 m,8ST,Same type with a deep notch midway up the shaft and black inset. On left as seen from theater.
+LT3,10074.23,2405.98,586574.23,3761694.02,33.9922625,-116.062621,1329.53,lamp top,1329.12,approx ±2 m,8ST,"Partially obscured by brush, a step farther down the same edge."
+STN,10075.05,2409.58,586575.05,3761690.42,33.99223,-116.0626124,1329.56,top,1329.26,approx ±2.5 m,8ST,"Single squat angular dark stone to the right, keep walkway clear."
+BNC,10058.15,2422.08,586558.15,3761677.92,33.9921187,-116.0627966,1331.33,bench top,1331.11,strong,13ST,Rear central slab in front half. See jumbo-benches.csv for 24 rows.

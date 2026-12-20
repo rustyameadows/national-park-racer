@@ -1,0 +1,7 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+hidden,F1,926,-162.9,577426,3764262.9,34.0161433,-116.1614355,3.6,5.2,77,2.36,2.82,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.
+hidden,F3,770.5,-236.2,577270.5,3764336.2,34.0168158,-116.163113,3.6,5.2,-9,2.35,2.77,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.
+hidden,F4,757.9,-299.9,577257.9,3764399.9,34.0173912,-116.1632439,3.6,5.2,-1,2.37,2.9,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.
+hidden,F8,922,-490.8,577422,3764590.8,34.0191006,-116.1614498,3.6,5.2,-6,2.33,2.77,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.
+hidden,F12,1050.5,-399.9,577550.5,3764499.9,34.0182714,-116.1600662,3.6,5.2,-18,2.45,3.0,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.
+hidden,F13,1043.1,-240.9,577543.1,3764340.9,34.0168381,-116.1601605,3.6,5.2,22,2.45,2.87,Corresponding facility in data/hidden-facilities.csv. Inspection of USGS returns.

@@ -1,0 +1,219 @@
+{
+ "sources": [
+  "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+  "../primary/jumbo.txt pp 29–36; photographed by North Wind 2020. File 008 for path, 013 for stage.",
+  "../stations/CAFZ_00137.laz.url",
+  "../stations/jumbo.jpg.url",
+  "../stations/jumbo.tif.url"
+ ],
+ "position": "x east z south m E576500+x N3764100-z EPSG26911. Y orthometric m. x,z corners NW NE SE SW clockwise unless otherwise noted.",
+ "confidence": "Roof eaves ±0.22 m. Walls approximate from ray and shadow ±0.4 m. Stage facade WNW. Path runs NE from theater to inner curve west of #93 along a 2017 open corridor, ±1.5 m. Ignore apparent CLI reference to #95 parking some 45 m beyond upper loop across two roads. Numbers for parking labels still tentative.",
+ "path": {
+  "grade": [
+   [
+    10104.26,
+    2366.3,
+    1326.3
+   ],
+   [
+    10104.25,
+    2370.25,
+    1326.29
+   ],
+   [
+    10101.54,
+    2371.89,
+    1326.43
+   ],
+   [
+    10100.6,
+    2372.54,
+    1326.48
+   ],
+   [
+    10100.28,
+    2373.36,
+    1326.52
+   ],
+   [
+    10099.92,
+    2374.49,
+    1326.57
+   ],
+   [
+    10098.92,
+    2375.01,
+    1326.63
+   ],
+   [
+    10097.5,
+    2376.25,
+    1326.72
+   ],
+   [
+    10096.19,
+    2379.1,
+    1326.88
+   ],
+   [
+    10095.01,
+    2382.99,
+    1327.06
+   ],
+   [
+    10093.25,
+    2385.4,
+    1327.2
+   ],
+   [
+    10091.0,
+    2388.2,
+    1327.37
+   ],
+   [
+    10088.2,
+    2390.64,
+    1327.62
+   ],
+   [
+    10086.3,
+    2394.0,
+    1327.79
+   ],
+   [
+    10084.15,
+    2397.61,
+    1328.06
+   ],
+   [
+    10082.72,
+    2401.34,
+    1328.33
+   ],
+   [
+    10080.85,
+    2403.8,
+    1328.55
+   ],
+   [
+    10077.89,
+    2405.88,
+    1328.8
+   ],
+   [
+    10074.91,
+    2407.47,
+    1329.13
+   ],
+   [
+    10071.81,
+    2408.68,
+    1329.53
+   ],
+   [
+    10068.26,
+    2410.9,
+    1330.16
+   ],
+   [
+    10065.33,
+    2414.31,
+    1330.61
+   ],
+   [
+    10064.33,
+    2417.47,
+    1330.66
+   ]
+  ],
+  "width": "2.2–2.7 m estimated, pinch to 1.8 m by shrubs at 10100,2374. Packed pale dirt and gravel, no road or hard curb. Widen into an open apron before front of stage. Approach starts on boundary of paved shoulder.",
+  "comments": "Continue past 8ST to open space between the front row and the stage, no vehicular link."
+ },
+ "stage": {
+  "roof": [
+   [
+    10066.33,
+    2420.39
+   ],
+   [
+    10070.69,
+    2421.4
+   ],
+   [
+    10069.19,
+    2427.91
+   ],
+   [
+    10064.83,
+    2426.9
+   ]
+  ],
+  "walls": [
+   [
+    10066.83,
+    2421.11
+   ],
+   [
+    10070.12,
+    2421.87
+   ],
+   [
+    10068.9,
+    2427.17
+   ],
+   [
+    10065.6,
+    2426.41
+   ]
+  ],
+  "roofTopWest": 1334.9,
+  "roofTopEast": 1334.73,
+  "wallBase": 1330.89,
+  "wallNotes": "Warm mushroom off-white stucco. Approx W 5.45 x D 3.4 m body inside ~6.7 x 4.47 eaves. Thin dark gray shade lip, short visible rafter tails. Very wide centered tan roll-up on WNW (e.g. 4.3 x 2.9 m), black threshold and shadow rebate. One inset narrow steel door tucked back on SSW end with dark pull at back edge, black sconce above. Pair of square black vents tight under SSW eave.",
+  "orientation": "13° CW from east along short sides. Side door faces 193° geographic (SSW). Main roll-up faces 283° geographic (WNW)."
+ },
+ "solar": {
+  "orientation": "USGS low returns along roof. Approx EW panel courses with lower lip to south. Top elevations N ~1335.6, S ~1335.07.",
+  "north": [
+   [
+    10066.08,
+    2421.27
+   ],
+   [
+    10069.94,
+    2421.27
+   ],
+   [
+    10069.94,
+    2423.4
+   ],
+   [
+    10066.08,
+    2423.4
+   ]
+  ],
+  "south": [
+   [
+    10066.3,
+    2424.75
+   ],
+   [
+    10068.75,
+    2424.75
+   ],
+   [
+    10068.75,
+    2426.55
+   ],
+   [
+    10066.3,
+    2426.55
+   ]
+  ]
+ },
+ "seating": {
+  "slabCount": 26,
+  "ref": "jumbo-26-benches.csv",
+  "structure": "Concrete/aggregate benches, no backs. Long-axis cwFromEast. Top ±8 cm USGS. 0.32–0.36 m wide ~.1 m thick with vertical blade supports. Set ground locally ≈.39 m below seats, as 1m DTM is biased high under them. Scale 2 supports for each short slab and a third or fourth support on the 4.2 and 6.2 m slabs. WC1 and WC2 each divided about a 1 m central notch. Opposing raised wings fan around the aisle. Lengths ±.15 m."
+ }
+}

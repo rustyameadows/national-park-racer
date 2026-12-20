@@ -1,0 +1,127 @@
+[
+ {
+  "name": "Ryan Ranch",
+  "type": "line",
+  "source": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+  "notes": "Follow trail 32663 toward the ranch. First offset matches sand edge inferred from NAIP. Trail access only.",
+  "width": 1.52,
+  "xz": [
+   [
+    1660.57,
+    3617.27
+   ],
+   [
+    1664.56,
+    3615.79
+   ],
+   [
+    1667.6,
+    3615.7
+   ],
+   [
+    1670.6,
+    3613.7
+   ],
+   [
+    1673.9,
+    3612
+   ],
+   [
+    1676.7,
+    3610.2
+   ],
+   [
+    1679.6,
+    3609.1
+   ],
+   [
+    1682.9,
+    3607.5
+   ],
+   [
+    1685.6,
+    3606.1
+   ],
+   [
+    1686.7,
+    3604.4
+   ]
+  ],
+  "note": "Follow NPS 32663 toward the ranch. Start interpolated from air photo. Pedestrian access only."
+ },
+ {
+  "name": "CRHT A",
+  "type": "line",
+  "source": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+  "notes": "Footpath only. CLI gives 13 m length before tie. This east-southeast alignment is interpreted from NAIP. Fence status uncertain.",
+  "width": 1.84,
+  "xz": [
+   [
+    1613.76,
+    3635.29
+   ],
+   [
+    1614.52,
+    3638.17
+   ],
+   [
+    1616.28,
+    3642.01
+   ],
+   [
+    1619,
+    3646.05
+   ],
+   [
+    1622.24,
+    3649.28
+   ]
+  ]
+ },
+ {
+  "name": "CRHT B",
+  "type": "line",
+  "source": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+  "notes": "CLI gives 18 m length southwest from parking and approximately 15 m separation at entry. Axis approximate.",
+  "width": 1.33,
+  "xz": [
+   [
+    1632.79,
+    3634.24
+   ],
+   [
+    1631.36,
+    3637.82
+   ],
+   [
+    1628.52,
+    3641.95
+   ],
+   [
+    1622.24,
+    3649.28
+   ]
+  ]
+ },
+ {
+  "name": "CRHT tie",
+  "type": "line",
+  "source": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+  "notes": "Tie toward recorded intersection of 32692 and 32624. Schematic finish, not a measured NPS alignment.",
+  "width": 1.41,
+  "xz": [
+   [
+    1622.24,
+    3649.28
+   ],
+   [
+    1623.06,
+    3653.75
+   ],
+   [
+    1624.23,
+    3660.56
+   ]
+  ]
+ }
+]

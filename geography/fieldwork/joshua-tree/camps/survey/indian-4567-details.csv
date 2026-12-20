@@ -1,0 +1,22 @@
+id,site,x,z,E,N,lat,lon,grade,confidence,note,source
+G4,4,1429.15,-8687.97,577929.15,3772787.97,34.0929839,-116.1552244,967.59,likely ±1 m,Pedestal grill,https://www.recreation.gov/camping/campsites/3513
+P4,4,1421.91,-8683.42,577921.91,3772783.42,34.0929434,-116.1553033,967.86,likely ±1 m,Post at left edge within .82 m of the public site point.,https://www.recreation.gov/camping/campsites/3513
+G5,5,1424.14,-8663.12,577924.14,3772763.12,34.0927602,-116.1552809,967.56,likely ±.65 m,Pedestal grill at bush. Stereo fit 3514-2 and 3514-3.,https://www.recreation.gov/camping/campsites/3514
+R5,5,1420.92,-8664.75,577920.92,3772764.75,34.0927751,-116.1553157,967.71,inferred ±1.6 m,Fire ring behind the table. Ray to visible lower lip.,https://www.recreation.gov/camping/campsites/3514
+G6,6,1473.16,-8685.69,577973.16,3772785.69,34.0929601,-116.1547475,965.1,likely ±1 m,Pedestal grill,https://www.recreation.gov/camping/campsites/3515
+R6,6,1476.3,-8689.18,577976.3,3772789.18,34.0929913,-116.1547132,965.07,inferred ±1.4 m,Fire ring between streaked wall and table,https://www.recreation.gov/camping/campsites/3515
+G7,7,1510.57,-8688.4,578010.57,3772788.4,34.0929817,-116.1543418,962.98,likely ±1 m,Pedestal grill,https://www.recreation.gov/camping/campsites/3518
+R7,7,1508.09,-8688.61,578008.09,3772788.61,34.0929838,-116.1543687,962.96,inferred ±1.5 m,Low dark ring behind table,https://www.recreation.gov/camping/campsites/3518
+S4a,4,1423.82,-8684.02,577923.82,3772784.02,34.0929487,-116.1552825,967.62,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3513
+S4b,4,1425.29,-8683.02,577925.29,3772783.02,34.0929396,-116.1552667,967.57,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3513
+S4c,4,1427.86,-8682.38,577927.86,3772782.38,34.0929336,-116.1552389,967.46,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3513
+S4d,4,1428.67,-8680.65,577928.67,3772780.65,34.0929179,-116.1552302,967.46,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3513
+S6a,6,1469.22,-8684.64,577969.22,3772784.64,34.0929509,-116.1547903,965.29,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3515
+S6b,6,1471.76,-8684.14,577971.76,3772784.14,34.0929462,-116.1547629,965.18,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3515
+S6c,6,1473.41,-8683.22,577973.41,3772783.22,34.0929378,-116.1547451,965.12,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3515
+S6d,6,1475.5,-8683.09,577975.5,3772783.09,34.0929365,-116.1547224,965.03,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3515
+S6e,6,1475.33,-8680.79,577975.33,3772780.79,34.0929157,-116.1547245,965.03,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3515
+S7a,7,1507.97,-8680.59,578007.97,3772780.59,34.0929115,-116.1543707,963.11,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3518
+S7b,7,1505.91,-8681.24,578005.91,3772781.24,34.0929175,-116.154393,963.17,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3518
+S7c,7,1504.15,-8681.92,578004.15,3772781.92,34.0929238,-116.154412,963.2,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3518
+S7d,7,1502.93,-8682.11,578002.93,3772782.11,34.0929256,-116.1544252,963.25,inferred ±1 m,"Parking edge stone, centre from approximate photo ray to apron.",https://www.recreation.gov/camping/campsites/3518

@@ -1,0 +1,62 @@
+[
+ {
+  "tag": "1",
+  "column": 44,
+  "x": 12605.9,
+  "z": -4765.5,
+  "H": 1052.7,
+  "distance": 2422,
+  "azimuth": 174.7,
+  "unit": "Kqm+MZPRgn"
+ },
+ {
+  "tag": "2",
+  "column": 244,
+  "x": 11372.9,
+  "z": -2627.6,
+  "H": 1219.4,
+  "distance": 4660,
+  "azimuth": 192.5,
+  "unit": "Kqm+MZPRgn"
+ },
+ {
+  "tag": "A",
+  "column": 316,
+  "x": 12005.2,
+  "z": -6108.4,
+  "H": 990.4,
+  "distance": 1133,
+  "azimuth": 199.44,
+  "unit": "KJwt"
+ },
+ {
+  "tag": "C",
+  "column": 420,
+  "x": 11986.7,
+  "z": -6472.7,
+  "H": 963.5,
+  "distance": 808,
+  "azimuth": 209.32,
+  "unit": "KJwt"
+ },
+ {
+  "tag": "3",
+  "column": 471,
+  "x": 10044.7,
+  "z": -3712.2,
+  "H": 1425.4,
+  "distance": 4180,
+  "azimuth": 214.0,
+  "unit": "Kqm+MZPRgn"
+ },
+ {
+  "tag": "4",
+  "column": 583,
+  "x": 9954.9,
+  "z": -4619.2,
+  "H": 1409.0,
+  "distance": 3526,
+  "azimuth": 223.5,
+  "unit": "Jmi"
+ }
+]

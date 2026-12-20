@@ -1,0 +1,262 @@
+[
+ {
+  "name": "F2",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Hidden_Valley_Campground_no_frame_v2-01.jpg",
+  "notes": "Partial alternative for road 34073899, blend ends. Check bends against surveyed service points. F9 tie to bailout circle has uncertainty.",
+  "width": 4,
+  "xz": [
+   [
+    878.7,
+    -192.9
+   ],
+   [
+    888.3,
+    -190.15
+   ],
+   [
+    894.04,
+    -188.13
+   ],
+   [
+    898.52,
+    -186.78
+   ],
+   [
+    901.13,
+    -185.44
+   ],
+   [
+    908.65,
+    -182.93
+   ],
+   [
+    911.24,
+    -181.31
+   ],
+   [
+    913.48,
+    -179.6
+   ],
+   [
+    918.84,
+    -177.52
+   ],
+   [
+    926.57,
+    -174.53
+   ],
+   [
+    933.87,
+    -171.58
+   ],
+   [
+    942.5,
+    -166.5
+   ]
+  ]
+ },
+ {
+  "name": "F5",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Hidden_Valley_Campground_no_frame_v2-01.jpg",
+  "notes": "Partial alternative for road 34073903, blend ends. Check bends against surveyed service points. F9 tie to bailout circle has uncertainty.",
+  "width": 4,
+  "xz": [
+   [
+    794.21,
+    -360.04
+   ],
+   [
+    792.45,
+    -357.07
+   ],
+   [
+    790.55,
+    -354.97
+   ],
+   [
+    788.78,
+    -353.03
+   ],
+   [
+    785.9,
+    -351.4
+   ],
+   [
+    784.6,
+    -349.43
+   ],
+   [
+    782.36,
+    -347.25
+   ],
+   [
+    778.36,
+    -341.7
+   ],
+   [
+    774.75,
+    -335.21
+   ],
+   [
+    773.08,
+    -330.97
+   ],
+   [
+    771.59,
+    -326.43
+   ],
+   [
+    769.44,
+    -320.85
+   ],
+   [
+    767.26,
+    -313.7
+   ],
+   [
+    767.37,
+    -306.53
+   ],
+   [
+    769.19,
+    -294.6
+   ],
+   [
+    771.96,
+    -287.4
+   ],
+   [
+    773.51,
+    -281.95
+   ],
+   [
+    775.54,
+    -276.72
+   ],
+   [
+    777.24,
+    -269.15
+   ],
+   [
+    777.58,
+    -260.13
+   ],
+   [
+    778.92,
+    -245.6
+   ],
+   [
+    778.5,
+    -231.5
+   ]
+  ]
+ },
+ {
+  "name": "F7",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Hidden_Valley_Campground_no_frame_v2-01.jpg",
+  "notes": "Partial alternative for road 34073903, blend ends. Check bends against surveyed service points. F9 tie to bailout circle has uncertainty.",
+  "width": 4,
+  "xz": [
+   [
+    743.43,
+    -392.12
+   ],
+   [
+    747.33,
+    -398.3
+   ],
+   [
+    755.9,
+    -407.0
+   ],
+   [
+    764.6,
+    -412.94
+   ],
+   [
+    768.36,
+    -417.22
+   ],
+   [
+    771.52,
+    -421.72
+   ],
+   [
+    776.49,
+    -429.01
+   ],
+   [
+    779.4,
+    -434.72
+   ],
+   [
+    780.32,
+    -437.22
+   ],
+   [
+    784.96,
+    -442.61
+   ],
+   [
+    790.66,
+    -445.43
+   ],
+   [
+    795.75,
+    -445.82
+   ],
+   [
+    800.2,
+    -445.2
+   ],
+   [
+    806.2,
+    -441.0
+   ]
+  ]
+ },
+ {
+  "name": "F9",
+  "type": "line",
+  "source": "https://www.nps.gov/jotr/planyourvisit/images/Hidden_Valley_Campground_no_frame_v2-01.jpg",
+  "notes": "Partial alternative for road 34073904, blend ends. Check bends against surveyed service points. F9 tie to bailout circle has uncertainty.",
+  "width": 4,
+  "xz": [
+   [
+    973,
+    -467.2
+   ],
+   [
+    965.48,
+    -473.96
+   ],
+   [
+    959.7,
+    -476.21
+   ],
+   [
+    953.31,
+    -476.07
+   ],
+   [
+    946.69,
+    -475.4
+   ],
+   [
+    938.7,
+    -474.52
+   ],
+   [
+    932.6,
+    -473.28
+   ],
+   [
+    929.7,
+    -477
+   ]
+  ]
+ }
+]

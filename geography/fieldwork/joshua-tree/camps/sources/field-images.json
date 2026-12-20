@@ -1,0 +1,587 @@
+{
+ "hidden": [
+  {
+   "file": "../joshua/photos/hiddenCamp/00.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25307513040",
+   "credit": "NPS  ·  00",
+   "caption": "Sand apron at the advancing edge of granite",
+   "detail": "Look for long gravel ruts"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/10.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24976535703",
+   "credit": "NPS  ·  10",
+   "caption": "One-way fork and single vault entrance",
+   "detail": "Concrete lead-in, screen wall and black vent"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/11.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25484639932",
+   "credit": "NPS  ·  11",
+   "caption": "Shoulder stones leave a generous radius",
+   "detail": "The stone cluster stands behind the fork"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/06.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24972715434",
+   "credit": "NPS  ·  06",
+   "caption": "One table, a wedge of shadow and a tent",
+   "detail": "The black undercut sells this overhang"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/18.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24816293029",
+   "credit": "NPS  ·  18",
+   "caption": "Site 29   /   Orange registration slip and clip",
+   "detail": "x 761   z -215"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/19.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24557184193",
+   "credit": "NPS  ·  19",
+   "caption": "The scale of a single leaning boulder",
+   "detail": "Partial shade on the edges of the clearing"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/03.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24976467573",
+   "credit": "NPS  ·  03",
+   "caption": "Low black ring and raised steel grill",
+   "detail": "Two distinct pieces, several metres apart"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/08.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24976515533",
+   "credit": "NPS  ·  08",
+   "caption": "Tight gravel approach with trailers outside",
+   "detail": "Preserve the view into the fractured crown"
+  },
+  {
+   "file": "../joshua/photos/hiddenCamp/24.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/16951444214",
+   "credit": "NPS  ·  24",
+   "caption": "Open ledges separated by thin dark cracks",
+   "detail": "Leave irregular shelves without shrubs"
+  }
+ ],
+ "ryan": [
+  {
+   "file": "../joshua/inventory/ryan-002.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+   "credit": "North Wind 2020  ·  C2",
+   "caption": "Fork looking southwest toward the horse loop",
+   "detail": "Gate and marker on the right branch"
+  },
+  {
+   "file": "../joshua/inventory/ryan-003.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+   "credit": "North Wind 2020  ·  C3",
+   "caption": "Site 17   /   Face northeast from the road",
+   "detail": "x 1669   z 3568"
+  },
+  {
+   "file": "../joshua/photos/ryanGroup/11.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25118362559",
+   "credit": "NPS  ·  11",
+   "caption": "Site 22   /   Pocket between shrubs and boulders",
+   "detail": "x 1631   z 3533"
+  },
+  {
+   "file": "../joshua/inventory/ryan-005.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+   "credit": "North Wind 2020  ·  C5",
+   "caption": "Bike rack silhouetted against the monolith",
+   "detail": "The bicycle pocket beside the horse loop"
+  },
+  {
+   "file": "../joshua/inventory/ryan-006.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297063",
+   "credit": "North Wind 2020  ·  C6",
+   "caption": "Northeast of #30 looking southwest",
+   "detail": "x 1627   z 3375"
+  },
+  {
+   "file": "../joshua/photos/ryanGroup/09.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25367429912",
+   "credit": "NPS  ·  09",
+   "caption": "Small climbing trail direction stake",
+   "detail": "Two pictograms, a white arrow, dark substrate"
+  },
+  {
+   "file": "../joshua/photos/ryanGroup/17.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25459855966",
+   "credit": "NPS  ·  17",
+   "caption": "Eastward ranch trail and angled wayside",
+   "detail": "Slanted sign at the mouth of the footpath"
+  },
+  {
+   "file": "../joshua/photos/ryanGroup/23.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24859336213",
+   "credit": "NPS  ·  23",
+   "caption": "Parallel split rail on a short footpath",
+   "detail": "Trail access fence, not a roadside barrier"
+  },
+  {
+   "file": "../joshua/photos/ryanGroup/07.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25485857445",
+   "credit": "NPS  ·  07",
+   "caption": "Two cream disposal bins with black lids",
+   "detail": "Dedicated recycling backboard"
+  }
+ ],
+ "jumbo": [
+  {
+   "file": "../joshua/inventory/jumbo-004.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C4",
+   "caption": "Boulder parking stops serving #4–9",
+   "detail": "Looking east toward pale striped stalls"
+  },
+  {
+   "file": "../joshua/inventory/jumbo-009.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C9",
+   "caption": "Site 122   /   Accessible apron looking north",
+   "detail": "x 9710   z 2450"
+  },
+  {
+   "file": "../joshua/inventory/jumbo-010.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C10",
+   "caption": "Site 60   /   Recess looking east",
+   "detail": "x 10302   z 2606"
+  },
+  {
+   "file": "../joshua/inventory/jumbo-011.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C11",
+   "caption": "Site 71   /   Roadside marker looking east",
+   "detail": "x 10441   z 2487"
+  },
+  {
+   "file": "../joshua/inventory/jumbo-012.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C12",
+   "caption": "JR10   /   Roof, vent and glazed notice case",
+   "detail": "Side-gabled charcoal aggregate walls"
+  },
+  {
+   "file": "../joshua/inventory/jumbo-013.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297065",
+   "credit": "North Wind 2020  ·  C13",
+   "caption": "Concrete benches and projection house",
+   "detail": "26 benches and low solar roof"
+  },
+  {
+   "file": "photos/jumbo/17.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/22774531762",
+   "credit": "NPS  ·  17",
+   "caption": "Evening path lights seen from above",
+   "detail": "Small pools of amber light separate the path"
+  },
+  {
+   "file": "photos/jumbo/13.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/16117901529",
+   "credit": "NPS  ·  13",
+   "caption": "Thick slabs divided by narrow seams",
+   "detail": "Roots in the rock joint rather than on a dome"
+  },
+  {
+   "file": "photos/jumbo/10.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/15684139233",
+   "credit": "NPS  ·  10",
+   "caption": "The long view of the granite ribs",
+   "detail": "Irregular vertical rhythm and sky notches"
+  }
+ ],
+ "belle": [
+  {
+   "file": "photos/belle/16.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25094671890",
+   "credit": "NPS  ·  16",
+   "caption": "Paved approach meeting the rock shoulder",
+   "detail": "Small pull-off in advance of the loop"
+  },
+  {
+   "file": "photos/belle/00.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619693205",
+   "credit": "NPS  ·  00",
+   "caption": "Roofed entry board and adjacent fee post",
+   "detail": "Overhanging shingles and four slim uprights"
+  },
+  {
+   "file": "photos/belle/22.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25094582820",
+   "credit": "NPS  ·  22",
+   "caption": "Gravel and a single vault on the shoulder",
+   "detail": "No painted road edge on this section"
+  },
+  {
+   "file": "photos/belle/12.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619569495",
+   "credit": "NPS  ·  12",
+   "caption": "Site 15   /   White-edged number and clip",
+   "detail": "x 14142   z 1273"
+  },
+  {
+   "file": "photos/belle/03.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619666655",
+   "credit": "NPS  ·  03",
+   "caption": "A line of pale curb rocks encloses the site",
+   "detail": "Young yucca at the open end of the alcove"
+  },
+  {
+   "file": "photos/belle/10.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619604945",
+   "credit": "NPS  ·  10",
+   "caption": "A concrete table tucked under the seam",
+   "detail": "Low round ring and separate raised grill"
+  },
+  {
+   "file": "photos/belle/06.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619760323",
+   "credit": "NPS  ·  06",
+   "caption": "Long sightline between two trees",
+   "detail": "Low hills beyond a sparsely planted basin"
+  },
+  {
+   "file": "photos/belle/19.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24763538993",
+   "credit": "NPS  ·  19",
+   "caption": "Vertical wall and inclined joint on front edge",
+   "detail": "Scattered curb blocks instead of a solid border"
+  },
+  {
+   "file": "photos/belle/24.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24759585324",
+   "credit": "NPS  ·  24",
+   "caption": "A Joshua tree interrupts the RV silhouette",
+   "detail": "No lawn or formal garden edge"
+  }
+ ],
+ "white": [
+  {
+   "file": "photos/white/13.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25189024870",
+   "credit": "NPS  ·  13",
+   "caption": "Brown two-post turnoff marker on Pinto Basin",
+   "detail": "Tent pictogram, right arrow, rough verge"
+  },
+  {
+   "file": "photos/white/16.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25366203022",
+   "credit": "NPS  ·  16",
+   "caption": "Approach carries the designated-sites rule",
+   "detail": "Road is still dark asphalt here"
+  },
+  {
+   "file": "photos/white/11.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25189005100",
+   "credit": "NPS  ·  11",
+   "caption": "Fee post, silver deposit box and roofed kiosk",
+   "detail": "Historic photo. Verify notice text separately"
+  },
+  {
+   "file": "photos/white/15.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25117119329",
+   "credit": "NPS  ·  15",
+   "caption": "Two bins and vault grouped at the entrance",
+   "detail": "Loose row of boulders on the turnout edge"
+  },
+  {
+   "file": "photos/white/06.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25366051992",
+   "credit": "NPS  ·  06",
+   "caption": "Small speed sign against the juniper",
+   "detail": "15 mph sign on the right of the gravel"
+  },
+  {
+   "file": "photos/white/09.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25117020469",
+   "credit": "NPS  ·  09",
+   "caption": "Dark joint and small no-parking marker",
+   "detail": "Sign sized to one narrow opening"
+  },
+  {
+   "file": "photos/white/08.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24857861523",
+   "credit": "NPS  ·  08",
+   "caption": "Cars and tent use different parts of the apron",
+   "detail": "Table near center, two curb stones in front"
+  },
+  {
+   "file": "photos/white/10.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25391712221",
+   "credit": "NPS  ·  10",
+   "caption": "Low two-rail trail channel",
+   "detail": "Archive approach. Twin Tanks serves day use"
+  },
+  {
+   "file": "photos/white/21.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12619347665",
+   "credit": "NPS  ·  21",
+   "caption": "Folded grain around the center seam",
+   "detail": "Tiny dark cracks beneath the cap block"
+  }
+ ],
+ "sheep": [
+  {
+   "file": "../joshua/photos/sheep/11.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25189539200",
+   "credit": "NPS  ·  11",
+   "caption": "Site 1   /   Kiosk, turnout stones and marker",
+   "detail": "x 4699   z 1706"
+  },
+  {
+   "file": "../joshua/photos/sheep/03.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25366522752",
+   "credit": "NPS  ·  03",
+   "caption": "Site 4   /   Rounded post sign with white rim",
+   "detail": "x 4800   z 1569"
+  },
+  {
+   "file": "../joshua/photos/sheep/01.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24858250283",
+   "credit": "NPS  ·  01",
+   "caption": "Site 5   /   Single post above sand",
+   "detail": "x 4768   z 1594"
+  },
+  {
+   "file": "../joshua/photos/sheep/09.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25392206531",
+   "credit": "NPS  ·  09",
+   "caption": "Grill, fire ring and blocky picnic furniture",
+   "detail": "Multiple tables per group"
+  },
+  {
+   "file": "../joshua/photos/sheep/05.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/24854468604",
+   "credit": "NPS  ·  05",
+   "caption": "Single vault with brown privacy screen",
+   "detail": "Concrete lead-in from compacted sand"
+  },
+  {
+   "file": "../joshua/photos/sheep/12.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25366663182",
+   "credit": "NPS  ·  12",
+   "caption": "Distinct recycling bays along the approach",
+   "detail": "Sharp join at the end of the paved section"
+  },
+  {
+   "file": "../joshua/photos/sheep/14.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/25459015426",
+   "credit": "NPS  ·  14",
+   "caption": "A circular clearing at the rock toe",
+   "detail": "Keep a band of bare gravel around the ring"
+  },
+  {
+   "file": "../joshua/photos/sheep/19.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12620735913",
+   "credit": "NPS  ·  19",
+   "caption": "Roofed information and unroofed notice board",
+   "detail": "Small central map. Two different post heights"
+  },
+  {
+   "file": "../joshua/inventory/sheep-012.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297128",
+   "credit": "North Wind 2020  ·  C12",
+   "caption": "Short gravel spur to the third group zone",
+   "detail": "x 4852   z 1678"
+  }
+ ],
+ "cotton": [
+  {
+   "file": "photos/cotton/00.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/52389050790",
+   "credit": "NPS  ·  00",
+   "caption": "Roadside two-post white arrows",
+   "detail": "Multiple destinations on separate brown panels"
+  },
+  {
+   "file": "photos/cotton/06.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750249425",
+   "credit": "NPS  ·  06",
+   "caption": "An open apron and low curb stones",
+   "detail": "Tiny shadows break the edge of cracked asphalt"
+  },
+  {
+   "file": "photos/cotton/05.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750361443",
+   "credit": "NPS  ·  05",
+   "caption": "Pink-tan table and partly buried dark ring",
+   "detail": "Soft sand off the pavement"
+  },
+  {
+   "file": "photos/cotton/07.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750679234",
+   "credit": "NPS  ·  07",
+   "caption": "Notice post and angled entry to bin turnout",
+   "detail": "A full-size backboard behind the smaller post"
+  },
+  {
+   "file": "photos/cotton/12.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750719804",
+   "credit": "NPS  ·  12",
+   "caption": "Separated dump lanes on the road approach",
+   "detail": "Thin median, hoses and small directional sign"
+  },
+  {
+   "file": "photos/cotton/10.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750402753",
+   "credit": "NPS  ·  10",
+   "caption": "Striped parking beside group area",
+   "detail": "White stripes perpendicular to the through lane"
+  },
+  {
+   "file": "photos/cotton/01.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/26152437859",
+   "credit": "NPS  ·  01",
+   "caption": "Group signs and water standpipe",
+   "detail": "Exposed metal tap on a short post in sand"
+  },
+  {
+   "file": "photos/cotton/11.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750419773",
+   "credit": "NPS  ·  11",
+   "caption": "Four metal posts and broad flat shade canopy",
+   "detail": "Multiple tables on a slab and low grill"
+  },
+  {
+   "file": "photos/cotton/13.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/12750436333",
+   "credit": "NPS  ·  13",
+   "caption": "Raised tile ridge on comfort building",
+   "detail": "Shaded wall and walkway around side"
+  }
+ ],
+ "indian": [
+  {
+   "file": "inventory/indian-004.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C4",
+   "caption": "Group 13   /   Number, rocks and clearing",
+   "detail": "x 510   z -9132"
+  },
+  {
+   "file": "inventory/indian-005.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C5",
+   "caption": "Site 96   /   Ring and freestanding grill",
+   "detail": "x 638   z -8685"
+  },
+  {
+   "file": "inventory/indian-013.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C13",
+   "caption": "Short asphalt fork with a gravel infill",
+   "detail": "Deliberate stone divider between approaches"
+  },
+  {
+   "file": "inventory/indian-011.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C11",
+   "caption": "Roofed timber registration panel",
+   "detail": "High roof over a narrow central panel"
+  },
+  {
+   "file": "inventory/indian-022.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C22",
+   "caption": "Vault IC2   /   Small stone stairs at the door",
+   "detail": "Rough stones and a small gravel forecourt"
+  },
+  {
+   "file": "inventory/indian-023.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C23",
+   "caption": "Double vault seen through scrub",
+   "detail": "Small vents silhouetted at the roof ridge"
+  },
+  {
+   "file": "inventory/indian-024.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C24",
+   "caption": "Ranger amphitheater   /   Screen and seats",
+   "detail": "Tan stepped wall with short black path light"
+  },
+  {
+   "file": "inventory/indian-008.jpg",
+   "page": "https://irma.nps.gov/DataStore/Reference/Profile/2297129",
+   "credit": "North Wind 2020  ·  C8",
+   "caption": "Cream bins stand against granite wall",
+   "detail": "Colored logos and shallow metal lids"
+  },
+  {
+   "file": "../joshua/photos/IndianCove/19.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/31101634826",
+   "credit": "NPS  ·  19",
+   "caption": "Ring at the foot of a jointed rock face",
+   "detail": "Allow deep recesses between the blocks"
+  }
+ ],
+ "black": [
+  {
+   "file": "photos/brphoto0.jpg",
+   "page": "https://npgallery.nps.gov/AssetDetail/d9f351f4-b1a6-4ce9-9106-ba0351a0b308",
+   "credit": "NPS / Hannah Schwalbe, February 2, 2016. Public domain, NPGallery.",
+   "caption": "Site 21   /   White post, dark number and clip",
+   "detail": "x -20357   z -6324"
+  },
+  {
+   "file": "photos/black/24.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/36494317971",
+   "credit": "NPS  ·  24",
+   "caption": "Water   /   Tall blue post and red handle",
+   "detail": "Vertical letters among yucca leaves"
+  },
+  {
+   "file": "photos/black/03.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/52798669571",
+   "credit": "NPS  ·  03",
+   "caption": "Backcountry board and separate narrow notice",
+   "detail": "Two uprights and a metal peaked roof"
+  },
+  {
+   "file": "photos/black/00.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/55240762391",
+   "credit": "NPS  ·  00",
+   "caption": "Horse trailer yard with broad gravel turnout",
+   "detail": "Preserve trailer turning width"
+  },
+  {
+   "file": "photos/black/23.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/37663981315",
+   "credit": "NPS  ·  23",
+   "caption": "Pedestrian and horse approach",
+   "detail": "A rounded boulder guides the return"
+  },
+  {
+   "file": "photos/black/02.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/53149568723",
+   "credit": "NPS  ·  02",
+   "caption": "Flagstaff against local tall trees",
+   "detail": "Reference only, placement uncertain"
+  },
+  {
+   "file": "photos/black/08.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/51332472006",
+   "credit": "NPS  ·  08",
+   "caption": "Low sun behind branched crown",
+   "detail": "Long separated shadows at the upper loop"
+  },
+  {
+   "file": "photos/black/18.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/32755320967",
+   "credit": "NPS  ·  18",
+   "caption": "Thin folds of dark gneiss in pale host rock",
+   "detail": "Local canyon stone texture only"
+  },
+  {
+   "file": "photos/black/19.jpg",
+   "page": "https://www.flickr.com/photos/joshuatreenp/46782444905",
+   "credit": "NPS  ·  19",
+   "caption": "Concentric grain bends around the seam",
+   "detail": "Notice the thin dark outer line"
+  }
+ ]
+}

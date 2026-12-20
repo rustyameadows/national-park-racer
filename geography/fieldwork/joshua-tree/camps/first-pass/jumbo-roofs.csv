@@ -1,0 +1,11 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+jumbo,F7,9712.3,2465,586212.3,3761635,33.9917601,-116.0665451,3.6,5.2,-27,2.31,2.69,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F8,9779.4,2417.7,586279.4,3761682.3,33.9921811,-116.065814,3.6,5.2,-25,2.28,2.69,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F10,9857.6,2452.3,586357.6,3761647.7,33.9918627,-116.0649708,3.6,5.2,8,2.41,2.82,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F13,9987.5,2451,586487.5,3761649,33.9918637,-116.0635644,3.6,5.2,-22,2.39,2.81,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F22,10079,2515,586579,3761585,33.991279,-116.0625801,3.6,5.2,-7,2.29,2.79,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F24,10257,2488,586757,3761612,33.9915078,-116.0606504,3.6,5.2,68,2.33,2.78,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F25,10181,2558,586681,3761542,33.9908828,-116.0614801,3.6,5.2,53,2.42,2.92,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F29,10331,2546,586831,3761554,33.9909787,-116.059855,3.6,5.2,-68,2.33,2.8,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F32,10481.4,2461.4,586981.4,3761638.6,33.9917291,-116.0582184,3.6,5.2,-55,2.34,2.82,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
+jumbo,F35,10104,2339,586604,3761761,33.9928641,-116.062292,3.6,5.2,3,2.36,2.82,Corresponding facility in data/jumbo-facilities.csv. Inspection of USGS returns.
