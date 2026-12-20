@@ -618,7 +618,9 @@ fn studioFloor(i:Out)->vec3f{
  let s=i.kind-16u;
  let p=i.world;let local=i.local;
  let v=normalize(u.eye.xyz-p);
- let n0=outward(i,v,.057);
+ // Flat guard hairs carry the outward normal of the animal's skin.
+ // Turning the ribbon over does not put that strand in the shade.
+ let n0=select(outward(i,v,.057),safeUnit(i.n),s==5u);
  let wet=u.weather.x;
  var m=probe(p);
  let regionWeight=u.daylight.z;
@@ -650,7 +652,9 @@ fn studioFloor(i:Out)->vec3f{
  let radial=sqrt(sq(local.x)+.000627);
  let sweep=vec3f(radial*(1.-.484*flow)+local.y*flow*.72+.213*local.z,
                    local.y-.373*radial*flow,local.z+.553*local.y*auricle);
- let combed=select(local,sweep,face&&hair)+select(.0,.0031*wave,hair);
+ let chin=1.-smoothstep(.04,.238,-local.y);
+ let laid=mix(local,sweep,mix(.072,1.,chin));
+ let combed=select(local,laid,face&&hair)+select(.0,.0031*wave,hair);
  let napped=triplanar(fibers,combed*vec3f(2.83,1.74,2.83),i.init);
  let canvas=triplanar(loom,local*2.15,i.init);
  let coat=triplanar(fibers,combed*vec3f(.926,.697,.816),i.init);

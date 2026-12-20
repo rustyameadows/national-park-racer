@@ -113,8 +113,8 @@ func forearm(s:float,arm:Callable,tint:String)->void:
 	_field(13,8,place,shade,s<0.)
 
 const HORN:=15
-const CENTER:=Vector3(0.,.194,.064)
-const RADIUS:=Vector3(.422,.449,.308)
+const CENTER:=Vector3(0.,.222,.064)
+const RADIUS:=Vector3(.426,.478,.318)
 
 func _shell_point(q:Vector2,t:float)->Vector3:
 	var u:=q.x

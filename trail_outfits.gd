@@ -48,7 +48,7 @@ const SHAPE:=[
 	Vector3(.288,.378,.264), Vector3(.324,.403,.271), Vector3(.302,.404,.251),
 	Vector3(.549,.522,.397), Vector3(.367,.429,.308), Vector3(.293,.325,.285)]
 const RIG:=[.37,.192,.41,.29,.277,.157,.195,.253,.231,.39,.247,.205]
-const RISE:=[.395,.345,.417,.419,.372,.29,.328,.407,.326,.405,.341,.274]
+const RISE:=[.395,.345,.417,.419,.372,.29,.328,.432,.379,.405,.341,.274]
 const ARMS:=[.164,.079,.204,.097,.117,.057,.077,.081,.106,.194,.11,.071]
 const FEET:=[.131,.076,.136,.075,.075,.066,.081,.084,.128,.145,.106,.057]
 const SIDES:=[-1.,1.]
@@ -263,67 +263,8 @@ func _sling()->void:
 		rod(v+x*.057*side-Y*w,v+x*.057*side+Y*w,.01,"e4b46b")
 	rod(center+z*.024,center+x*.064+z*.02,.006,"f4c57c")
 
-# A life vest, a pair of pack straps and an embroidered field shirt.
 func _uniform()->void:
-	var life:=id==Cast.PIP
-	var coat:=id==Cast.MICA
-	var band: String="302725" if life else ("d74422" if not coat else "aa865b")
-	var base:=Vector3(0,.373 if life else .341,-.01)
-	if life or coat:
-		var r:=_r*Vector3(1.065,.703,1.11)
-		var tone:="d5532b" if life else "cdb082"
-		c._ball(base,r,tone,CLOTH)
-		for j in 2:
-			var m:=base.y-.135+j*.273
-			var w:=.896 if j==0 else .931
-			c._rim(Vector3(0,m,-.015),Vector3(w*r.x,0,w*r.z),.014,"a53414" if life else "b79b77",CLOTH)
-		for j in 4:
-			bead(Vector3(0,base.y-.086+j*.068,-r.z-.01),.013,INK if life else BRASS)
-	if coat:
-		# Warm plastron below the rolled shirt hem.
-		c._ball(Vector3(.0,.041,-.041),Vector3(.32,.196,.251),"be8347",LEATHER)
-		for s:float in SIDES:
-			var pocket:=Vector3(s*.134,.345,-.257)
-			var b:=Basis(Y,-s*.396)
-			box(pocket,Vector3(.074,.069,.014),"c5a97c",CLOTH,b)
-			box(pocket+Y*.052-Z*.014,Vector3(.075,.02,.012),"dfc59b",CLOTH,b)
-			bead(pocket+Y*.026-Z*.025,.009,BRASS)
-			box(Vector3(.128*s,.506,-.233),Vector3(.108,.04,.019),"ecdbb1",CLOTH,b*Basis(Z,.248*s))
-			var badge:=pocket+Y*.088-Z*.016
-			c._tube(badge,badge-.017*b.z,.039,"28694d" if s<0 else "ce7430",CLOTH)
-			if c._hero:
-				for i in range(-1,2):
-					rod(badge+b*Vector3(-.024,.013*i-.004*i*i,-.019),badge+b*Vector3(.024,.013*i-.004*i*i,-.019),.0037,"f4d594",CLOTH)
-		return
-	# The chest and back meet a continuous waist belt, even during a lean.
-	var center:=base if life else _seat_center
-	var rx:=.383 if life else .338
-	var ry:=.264 if life else .314
-	var rz:=.292 if life else .249
-	var w:=.047 if life else .042
-	var strap:=func(s:float,v:float)->Vector3:
-		var t:=lerpf(-1.895,1.895,v)
-		var x:=.185+.016*cos(2.*t)
-		return center+Vector3(x*s,ry*cos(t),-rz*sin(t))
-	for s:float in SIDES:
-		c._grid(12 if c._hero else 7,20 if c._hero else 9,func(u,v):
-			var p:Vector3=strap.call(s,v)
-			var n:Vector3=(p-center)*Vector3(0.,1.,1.)
-			var a:float=sin(TAU*u)
-			var h:float=cos(TAU*u)
-			return p+X*signf(a)*pow(absf(a),.347)*w+n.normalized()*signf(h)*pow(absf(h),.478)*.012,band,CLOTH)
-		var point:Vector3=strap.call(s,.795)
-		var frame:=Basis(X,.433)
-		box(point,Vector3(.054,.04,.022),BRASS if not life else INK,LEATHER,frame)
-		box(point-frame.z*.015,Vector3(.042,.024,.016),band,CLOTH,frame)
-		if c._hero:
-			for i in 21:
-				var a:Vector3=strap.call(s,i/21.)
-				var b:Vector3=strap.call(s,(i+.59)/21.)
-				var shift:=X*w*s*.72+((a-center)*Vector3(.0,1.,1.)).normalized()*.012
-				rod(a+shift,b+shift,.0018,"894635" if life else "ffac59",CLOTH)
-	var waist:Vector3=strap.call(1.,1.)
-	c._rim(Vector3(0.,waist.y,center.z),Vector3(rx,0.,rz*1.12),.024,band,CLOTH)
+	preload("trail_clothing.gd").new(self).build()
 
 func _shell()->void:
 	preload("trail_scutes.gd").new(c).shell()
@@ -462,10 +403,21 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 				g[2][i]=dye.darkened(.215 if id==Cast.SCOUT and sin(22.*t+1.2*sin(7.*j/sides))>.79 else .0)
 	if upper and id==Cast.MICA:
 		var turn:=a.lerp(elbow,.378).lerp(elbow.lerp(b,.378),.378)
-		var end:=turn.lerp(elbow,.133)
+		var end:=turn.lerp(elbow,.217)
 		c._tube(a,turn,.136,jacket,CLOTH,.122)
 		c._ball(a,Vector3(.136,.144,.151),jacket,CLOTH)
-		c._tube(turn,end,.138,"f3dfb7",CLOTH,.129)
+		c._tube(turn,end,.141,"f3dfb7",CLOTH,.137)
+		if c._hero:
+			var axis:=(end-turn).normalized()
+			var across:=axis.cross(X).normalized()
+			var f:=Basis(across,axis,across.cross(axis))
+			c._rim(end,Vector3(.132,.0,.132),.0088,"ffebc9",CLOTH,f)
+			c._rim(turn,Vector3(.137,.0,.137),.0061,"c3a375",CLOTH,f)
+			for i in 41:
+				var u:=TAU*i/41.
+				var v:=TAU*(i+.599)/41.
+				var p:=end.lerp(turn,.372)
+				rod(p+f*.139*Vector3(sin(u),.0,cos(u)),p+f*.139*Vector3(sin(v),.0,cos(v)),.0019,"c5a071",CLOTH)
 	if not upper and id==Cast.MICA and c._hero and not Engine.get_main_loop().get_meta("webgpu",false):
 		preload("trail_scutes.gd").new(c).forearm(s,silhouette,fur)
 	if c._hero and id!=Cast.MICA:
