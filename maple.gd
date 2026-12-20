@@ -155,9 +155,9 @@ vec3 tail_curve(float s){
 	float wind=.17+.83*stream;
 	float curl=sin(wave+.94)+.24*sin(wave*1.83-.76);
 	float billow=cos(wave-.27)+.23*sin(wave*2.1+.53);
-	vec3 q=vec3(.202,.410,.114);
+	vec3 q=vec3(.245,.54,.195);
 	q.x+=s*(.56+.174*stream-.118*turn-shorter*.092+.046*curl*wind);
-	q.y+=s*(.163-.355*(1.-stream)-shorter*(.123+.058*stream)+.095*lift);
+	q.y+=s*(.163-.355*(1.-stream)-shorter*(.135+.086*stream)+.095*lift);
 	q.y+=s*.082*billow*wind+.024*wind*sin(4.5*s);
 	// The two buggies carry a crossbar behind the seat. Lift both tails
 	// over it while the knot stays fixed. At speed, airflow adds its own lift.
@@ -1418,15 +1418,26 @@ func _jacket() -> void:
 		_commit(sleeve)
 	_begin()
 	if _rival!=Cast.VEGA:return
-	# A deep loop of wool around the collar, built from several thick yarns.
-	_ball(Vector3(0,.404,0),Vector3(.303,.078,.269),_silk,3,Basis(Vector3.FORWARD,.082))
-	for i in (3 if _distant else 7):
-		var y := (i-1.)/2. if _distant else (i-3.)/6.
-		var thickness:=.03 if _distant else .016
-		var radius:=.296-.041*y*y
-		_rim(Vector3(0,.411+y*.102,0),Vector3(radius,0,radius-.032),thickness,_silk,3,Basis(Vector3.FORWARD,.084*cos(y*4.)))
-	_ball(Vector3(.162,.425,.185),Vector3(.107,.086,.088),_silk,3)
-
+	# Each turn follows the shoulder and narrows at the throat. Keep the
+	# knot coincident with both cloth roots in the two renderers.
+	var loops:=5 if _distant else 9
+	for i in loops:
+		var f:=float(i)/(loops-1)
+		var size:=.034 if _distant else .024
+		var tint:=Color(_silk).lightened(.043*sin(i*2.)).darkened(.101*(1.-f))
+		var rx:=.379-.042*f
+		var rz:=.333-.046*f
+		_grid(_n*2,8,func(u,v):
+			var a:float=u*TAU
+			var d:=Vector3(sin(a),0.,cos(a))
+			var dr:float=.008*cos(3.*a+1.2*f)+.005*sin(a+f*2.7)
+			var h:float=.449+.145*f-.044*cos(a+PI)-.031*sin(a+.68-2.04*f)
+			return d*Vector3(rx,0.,rz)+Vector3(0.,h,-.015)+d*(dr+size*cos(TAU*v))+Vector3.UP*size*sin(TAU*v),
+			tint.to_html(false),3)
+	var knot:=Vector3(.245,.54,.195)
+	_ball(knot,Vector3(.117,.102,.111),_silk,3)
+	for s:float in [-1.,1.]:
+		_rim(knot+Vector3.UP*.024*s,Vector3(.113,0,.109),.018,"c95022",3,Basis(Vector3.FORWARD,.461))
 
 func _knit_point(u:float,s:float)->Vector3:
 	# A plump rounded rectangular section. The two faces meet at the

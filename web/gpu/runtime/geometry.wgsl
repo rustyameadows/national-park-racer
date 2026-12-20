@@ -41,11 +41,15 @@ struct Out {
  @location(0) world:vec3f,@location(1) n:vec3f,@location(2) ink:vec4f,@location(3) uv:vec2f,@location(4) local:vec3f,
  @location(5) @interpolate(flat) kind:u32,@location(6) extra:vec4f,@location(7) init:vec3f,@location(8) open:vec2f
 }
-fn tail(z:f32)->vec3f{
- let a=u.track.x*3.65+u.eye.w*.316-z*8.9;
- let wind=smoothstep(0.,17.,u.pulse.x);
- let turn=u.riders[0].state.z;
- return vec3f(.202,.41,.114)+z*vec3f(.56+.174*wind-.118*turn+.046*sin(a+.94),.163-.355*(1.-wind)+.079*cos(a-.27)*wind,.49+.165*wind+.038*wind*sin(a+.87));
+fn tail(z:f32,phase:f32,wind:f32,turn:f32,shorter:f32)->vec3f{
+ let a=phase-z*8.9+shorter*1.85;
+ let w=.17+.83*wind;
+ let curl=sin(a+.94)+.24*sin(a*1.83-.76);
+ let billow=cos(a-.27)+.23*sin(a*2.1+.53);
+ let p=vec3f(.245,.54,.195);
+ return p+z*vec3f(.56+.174*wind-.118*turn-shorter*.092+.046*curl*w,
+  .163-.355*(1.-wind)-shorter*(.135+.086*wind)+.082*billow*w,
+  .49+.165*wind-shorter*.12+.038*w*sin(a+.87))+vec3f(0.,.024*w*sin(4.5*z),0.);
 }
 fn world(v:Vertex)->Out {
  var p=v.pos;var n=v.n.xyz;
@@ -177,11 +181,19 @@ fn world(v:Vertex)->Out {
   p+=vec3f(.117*cos(phase),.046*sin(phase*.86),.157*sin(phase)-.098)*v.uv.y;
  }
  if(k==20u){
-  let dir=normalize(tail(p.z+.006)-tail(p.z-.006));let v1=normalize(cross(vec3f(0,1,0),dir));
-  let spin=.43*sin(u.track.x*5.7-p.z*6.8)*p.z;
+  let rider=u.riders[u32(a.ink.y)];
+  let wind=.37+.63*smoothstep(.32,19.,abs(rider.state.y));
+  let turn=rider.state.z*.85;
+  let shorter=v.uv.x;
+  let phase=u.track.x*5.24;
+  let leading=tail(p.z+.006,phase,wind,turn,shorter);
+  let trailing=tail(p.z-.006,phase,wind,turn,shorter);
+  let dir=normalize(leading-trailing);
+  let v1=normalize(cross(vec3f(0,1,0),dir));
+  let spin=(.15+.47*wind)*sin(phase-p.z*6.8+shorter*1.68)*p.z;
   let x=v1*cos(spin)+cross(dir,v1)*sin(spin);
   let b=mat3x3f(x,cross(dir,x),dir);
-  p=tail(p.z)+b*vec3f(p.xy,0.);n=b*n;
+  p=tail(p.z,phase,wind,turn,shorter)+b*vec3f(p.xy,0.);n=b*n;
  }
  if(k==23u){
   let g=vec3f(.0,normalize(a.b.yz));let bottom=-dot(g,p);let contact=smoothstep(.266,.333,bottom)*(1.-smoothstep(.032,.243,u.coating[u32(a.ink.y)].w));

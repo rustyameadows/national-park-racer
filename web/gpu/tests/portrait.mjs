@@ -18,6 +18,7 @@ function unpack(pack){
  }
  return data;
 }
+const scarf=new Map();
 let joins=0,keys=0,blinks=0,jaws=0,horns=0,grips=0;
 for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
@@ -33,6 +34,14 @@ for(const driver of cast.drivers){
  for(let i=0;i<vb.length/32;i++){
   if(actor(i)<driver.head)surfaces[actor(i)].add(vb.readUInt16LE(i*32+28));
   if(actor(i)===0)faces.set(xyz(i),i);
+  if(vb.readUInt16LE(i*32+28)===20){
+   assert.equal(driver.name,'Vega');
+   const side=vb.readFloatLE(i*32+20);
+   assert.equal(vb.readFloatLE(i*32+24),0);
+   const part=actor(i);
+   if(scarf.has(side))assert.equal(scarf.get(side),part);
+   scarf.set(side,part);
+  }
   const part=sets.get(actor(i));
   if(!part)continue;
   const {first,n,max}=part;
@@ -115,4 +124,6 @@ assert.equal(blinks,24);
 assert.equal(jaws,2);
 assert.equal(horns,6);
 assert.equal(grips,24);
+assert.deepEqual([...scarf.keys()],[0,1]);
+assert.notEqual(scarf.get(0),scarf.get(1));
 console.log({keys,blinks,joins,jaws,horns,grips});

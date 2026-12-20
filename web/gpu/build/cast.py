@@ -52,6 +52,7 @@ def main():
         buffers=[];indices=[];glass=[];morph=[];start=0
         coat=Groom(driver,actors[0])
         solid_indices=0
+        tails=0
         for actor,k,label,group,obj in items:
             if k==21:
                 coat.add(actor,label,actor in shape,obj,solid_indices)
@@ -68,6 +69,12 @@ def main():
                 obj=(*obj[:3],offsets,obj[4])
                 morph.append(delta.reshape(-1,8));keys+=nv*num
             v,tri=vertex(obj,k,actor)
+            if k==20:
+                # The two ribbon pieces have the same rest mesh and their
+                # own phase and length. Leave the morph header in UV.y zero.
+                assert driver==4 and actor not in shape and tails<2
+                v[:,20:24].view("f")[:]=tails
+                tails+=1
             buffers.append(v)
             if k in (22,28):
                 glass.append(tri+start)
@@ -75,6 +82,7 @@ def main():
                 indices.append(tri+start)
                 solid_indices+=len(tri)
             start+=len(v)
+        assert tails==(2 if driver==4 else 0)
         opaque=sum(map(len,indices))
         trans=sum(map(len,glass))
         files={'vb':store(np.concatenate(buffers),predict=True),'ib':store(np.concatenate(indices+glass),predict=True),

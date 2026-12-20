@@ -15,9 +15,9 @@ const VIEWS:=["Racer","Face","Tire","Cockpit","Nose","Badge","Eyes","Tread"]
 const EYES:=Car.Cast.EYE_Y
 # Turn the same rig through each view without changing the pose.
 const POSE_NAMES:=["Hero","Front","Left","Rear","Rear 3/4","Right","Top","Chase"]
-const HERO_YAW:=[-46.,49.,44.,-53.,-40.,-62.,39.,-35.,-41.,53.,36.,-60.]
-const HERO_PITCH:=[2.,5.,4.,3.,3.,4.,3.,4.,3.,2.,3.,4.]
-const HEIGHT:=[.98,1.105,1.115,.987,1.035,1.098,1.102,1.045,1.033,1.142,1.123,1.126]
+const HERO_YAW:=[-42.,42.,39.,-48.,-36.,-44.,37.,-33.,-38.,43.,29.,-56.]
+const HERO_PITCH:=[1.7,4.,2.7,1.6,2.3,3.,3.,3.,2.1,1.,2.1,3.]
+const HEIGHT:=[1.037,1.157,1.198,1.065,1.098,1.128,1.148,1.099,1.079,1.189,1.169,1.169]
 var angle:=0
 var world:=Node3D.new()
 var floor_finish:=ShaderMaterial.new()

@@ -43,13 +43,13 @@ func box(p:Vector3,span:Vector3,col:String,m:=ENAMEL,b:=Basis.IDENTITY,rounding:
 # Radii are fitted to the individual seats. Deep chests on the bear, bison
 # and goat roll out over the lap. A high shoulder keeps the belt visible.
 const SHAPE:=[
-	Vector3(.523,.456,.39), Vector3(.269,.297,.245), Vector3(.574,.49,.419),
-	Vector3(.341,.355,.268), Vector3(.364,.38,.311), Vector3(.216,.334,.216),
-	Vector3(.274,.341,.258), Vector3(.304,.349,.256), Vector3(.302,.369,.251),
-	Vector3(.537,.475,.395), Vector3(.352,.384,.296), Vector3(.264,.289,.267)]
-const RIG:=[.348,.181,.381,.282,.264,.153,.183,.241,.231,.374,.235,.181]
-const RISE:=[.305,.248,.293,.296,.273,.247,.234,.286,.259,.293,.262,.213]
-const ARMS:=[.161,.076,.197,.094,.108,.054,.077,.077,.106,.19,.105,.071]
+	Vector3(.538,.502,.403), Vector3(.274,.343,.247), Vector3(.59,.556,.426),
+	Vector3(.35,.417,.284), Vector3(.379,.437,.335), Vector3(.219,.355,.217),
+	Vector3(.288,.378,.264), Vector3(.324,.403,.271), Vector3(.302,.404,.251),
+	Vector3(.549,.522,.397), Vector3(.367,.429,.308), Vector3(.293,.325,.285)]
+const RIG:=[.37,.192,.41,.29,.277,.157,.195,.253,.231,.39,.247,.205]
+const RISE:=[.395,.345,.417,.419,.372,.29,.328,.407,.326,.405,.341,.274]
+const ARMS:=[.164,.079,.204,.097,.117,.057,.077,.081,.106,.194,.11,.071]
 const FEET:=[.131,.076,.136,.075,.075,.066,.081,.084,.128,.145,.106,.057]
 const SIDES:=[-1.,1.]
 const X:=Vector3.RIGHT
@@ -206,8 +206,8 @@ func _sling_at(t:float)->Vector3:
 	# the shoulder. Interpolate offsets for the denser mane on Gus and Kip.
 	var a:=t*PI*.52
 	var sign_x:=1. if id==Cast.MAPLE else -1.
-	var lift:=.262 if id==Cast.JUNE else (.331 if id==Cast.MAPLE else .372)
-	var rise:=.118 if id==Cast.JUNE else .084
+	var lift:=.318 if id==Cast.JUNE else (.469 if id==Cast.MAPLE else (.542 if id==Cast.GUS else .503))
+	var rise:=.161 if id==Cast.JUNE else .118
 	var h:=lift+rise*sin(a)
 	var v:=asin(clampf((h-_seat_center.y)/_r.y,-1.,1.))
 	var n:=Vector3(sin(a)*sign_x,0.,-cos(a))
@@ -219,7 +219,7 @@ func _sling_at(t:float)->Vector3:
 		offset=.048
 	if id==Cast.JUNE:
 		# Follow the throat where it protrudes past the small body.
-		var neck_y:=clampf((p.y-_seat_center.y)/.595,0.,1.)
+		var neck_y:=clampf((p.y-_seat_center.y)/.644,0.,1.)
 		var center:=Vector3(0.,h,.013-.107*neck_y+.037*sin(PI*neck_y))
 		var radius:=_r.x*.758*(.911+.309*cos(PI*neck_y))
 		if (p-center).length()<radius:p=center+n*radius
@@ -253,7 +253,7 @@ func _sling()->void:
 			for j in 2:
 				var shift:=Y*w*side*.763+n*.012
 				rod(p.lerp(q,j*.5)+shift,p.lerp(q,(j+.685)*.5)+shift,.00167,thread,CLOTH)
-	var mid:=.681 if id in [Cast.JUNE,Cast.MAPLE] else .726
+	var mid:=.638 if id==Cast.JUNE else .565 if id==Cast.MAPLE else .653
 	var center:Vector3=path.call(mid)
 	var z:Vector3=normal.call(mid)
 	var x:Vector3=Y.cross(z)
@@ -268,27 +268,27 @@ func _uniform()->void:
 	var life:=id==Cast.PIP
 	var coat:=id==Cast.MICA
 	var band: String="302725" if life else ("d74422" if not coat else "aa865b")
-	var base:=Vector3(0,.29,-.01)
+	var base:=Vector3(0,.373 if life else .341,-.01)
 	if life or coat:
 		var r:=_r*Vector3(1.065,.703,1.11)
 		var tone:="d5532b" if life else "cdb082"
 		c._ball(base,r,tone,CLOTH)
 		for j in 2:
-			var m:=.155+j*.236
+			var m:=base.y-.135+j*.273
 			var w:=.896 if j==0 else .931
 			c._rim(Vector3(0,m,-.015),Vector3(w*r.x,0,w*r.z),.014,"a53414" if life else "b79b77",CLOTH)
 		for j in 4:
-			bead(Vector3(0,.204+j*.068,-r.z-.01),.013,INK if life else BRASS)
+			bead(Vector3(0,base.y-.086+j*.068,-r.z-.01),.013,INK if life else BRASS)
 	if coat:
 		# Warm plastron below the rolled shirt hem.
 		c._ball(Vector3(.0,.041,-.041),Vector3(.32,.196,.251),"be8347",LEATHER)
 		for s:float in SIDES:
-			var pocket:=Vector3(s*.134,.291,-.257)
+			var pocket:=Vector3(s*.134,.345,-.257)
 			var b:=Basis(Y,-s*.396)
 			box(pocket,Vector3(.074,.069,.014),"c5a97c",CLOTH,b)
 			box(pocket+Y*.052-Z*.014,Vector3(.075,.02,.012),"dfc59b",CLOTH,b)
 			bead(pocket+Y*.026-Z*.025,.009,BRASS)
-			box(Vector3(.128*s,.448,-.233),Vector3(.108,.04,.019),"ecdbb1",CLOTH,b*Basis(Z,.248*s))
+			box(Vector3(.128*s,.506,-.233),Vector3(.108,.04,.019),"ecdbb1",CLOTH,b*Basis(Z,.248*s))
 			var badge:=pocket+Y*.088-Z*.016
 			c._tube(badge,badge-.017*b.z,.039,"28694d" if s<0 else "ce7430",CLOTH)
 			if c._hero:
@@ -296,14 +296,14 @@ func _uniform()->void:
 					rod(badge+b*Vector3(-.024,.013*i-.004*i*i,-.019),badge+b*Vector3(.024,.013*i-.004*i*i,-.019),.0037,"f4d594",CLOTH)
 		return
 	# The chest and back meet a continuous waist belt, even during a lean.
-	var center:=Vector3(.0,.29,-.01) if life else _seat_center
-	var rx:=.364 if life else .315
-	var ry:=.225 if life else .257
-	var rz:=.265 if life else .225
+	var center:=base if life else _seat_center
+	var rx:=.383 if life else .338
+	var ry:=.264 if life else .314
+	var rz:=.292 if life else .249
 	var w:=.047 if life else .042
 	var strap:=func(s:float,v:float)->Vector3:
 		var t:=lerpf(-1.895,1.895,v)
-		var x:=.172+.016*cos(2.*t)
+		var x:=.185+.016*cos(2.*t)
 		return center+Vector3(x*s,ry*cos(t),-rz*sin(t))
 	for s:float in SIDES:
 		c._grid(12 if c._hero else 7,20 if c._hero else 9,func(u,v):
@@ -585,8 +585,8 @@ func arm(s:float)->void:
 	var b:Vector3=c.GRIP+X*c.RIM_RADIUS*s
 	var w:float=ARMS[id]
 	var bird:=id in [Cast.VEGA,Cast.RIO]
-	var offset:=.209 if id in [Cast.KIP,Cast.GUS,Cast.MAPLE] else .151
-	var elbow:=a.lerp(b,.468)+Vector3(offset*s,-.148,.022)
+	var offset:=.209 if id in [Cast.KIP,Cast.GUS,Cast.MAPLE] else .164
+	var elbow:=a.lerp(b,.443)+Vector3(offset*s,-.129,.036)
 	_hinges.append(a.lerp(elbow,.5).lerp(elbow.lerp(b,.5),.5))
 	var lower:Node3D=c._part(c._arms[-1],"Forearm",Vector3.ZERO)
 	_forearms.append(lower)
