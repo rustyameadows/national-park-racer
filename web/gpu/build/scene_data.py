@@ -69,7 +69,10 @@ class Scene:
     if not desc:continue
     mat=self.data['materials'][im]
     kind=self.code(rec,mat)
-    if self.park=='cast' and kind==25 and '/Iris/' in rec['path']:kind=29
+    if self.park=='cast':
+     if kind==25 and '/Iris/' in rec['path']:kind=29
+     if rec['label'] in ('Smile','Lower bill') and i==0:kind=30
+     if rec['label']=='Upper bill' or (rec['label']=='Lower bill' and i==1):kind=31
     uid=(rec['mesh'],i,kind)
     yield uid,rec,trans,col,self.mesh(uid,rec['car'])
  def mesh(self,uid,driver=-1):

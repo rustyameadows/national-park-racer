@@ -42,13 +42,14 @@ const Muzzle=preload("trail_muzzle.gd")
 var mouth:Muzzle
 var snout:Vector4
 var brim:Node3D
-var beak:Node3D
+const Bill=preload("trail_bills.gd")
+var beak:Bill
 var lips:MeshInstance3D
 var brows:Array[Node3D]=[]
 var soft_ears:Array[Node3D]=[]
 # Individual resting tilt follows the brow, muzzle and balance of the hat.
 const CHIN:=[.119,.078,.043,.118,.113,.061,.075,.084,.114,.124,.079,.069]
-const REST_LID:=[.029,.044,.022,.051,.036,.038,.057,.041,.023,.104,.054,.025]
+const REST_LID:=[.042,.059,.031,.085,.039,.017,.041,.064,.031,.082,.027,.049]
 # Each row controls a single continuous head. Snout = width, height, lift
 # in depth and vertical center. Eyes are solved on the same curved surface.
 const SKULL:=[
@@ -58,35 +59,35 @@ const SKULL:=[
 	Vector3(.326,.335,.379),Vector3(.425,.355,.419),Vector3(.25,.226,.237)
 ]
 const SNOUT:=[
-	Vector4(.236,.219,.144,-.059),Vector4(.182,.16,.116,-.088),Vector4(.218,.19,.101,-.099),
+	Vector4(.227,.213,.164,-.041),Vector4(.182,.16,.116,-.088),Vector4(.218,.19,.101,-.099),
 	Vector4(.24,.183,.12,-.06),Vector4(.0,.0,.0,.0),Vector4(.169,.16,.148,-.092),
 	Vector4(.163,.154,.151,-.069),Vector4(.179,.151,.141,-.069),Vector4(.301,.201,.092,-.05),
 	Vector4(.192,.194,.14,-.057),Vector4(.198,.165,.111,-.103),Vector4(.0,.0,.0,.0)
 ]
 # Eye separation from center, local height, diameter factor, socket angle.
 const EYES:=[
-	Vector4(.164,.043,.504,.334),Vector4(.171,.019,1.201,.473),Vector4(.177,.031,.714,.394),
-	Vector4(.174,.029,.681,.42),Vector4(.173,.084,1.015,.457),Vector4(.179,.029,1.293,.557),
-	Vector4(.164,.016,1.074,.41),Vector4(.174,.024,1.104,.409),Vector4(.177,.039,1.01,.504),
-	Vector4(.15,.055,.793,.515),Vector4(.169,.042,1.323,.363),Vector4(.136,.037,1.187,.633)
+	Vector4(.165,.054,.544,.324),Vector4(.162,.012,1.11,.415),Vector4(.167,.027,.68,.367),
+	Vector4(.162,.026,.684,.375),Vector4(.159,.071,.985,.436),Vector4(.171,.031,1.207,.525),
+	Vector4(.162,.012,.967,.391),Vector4(.172,.028,1.01,.394),Vector4(.165,.029,.956,.469),
+	Vector4(.148,.052,.735,.476),Vector4(.167,.052,1.246,.365),Vector4(.13,.043,1.084,.588)
 ]
 # Lid arch, lower lid, cant, iris, iris dye, pupil.
 const EXPRESSIONS:=[
-	[1.138,1.034,.032,.404,"381d18",.807],
-	[1.111,.955,-.052,.822,"6a2d12",.881],
-	[1.247,1.129,.366,.333,"401e0f",.821],
-	[1.106,.906,.018,1.035,"6b2c13",.871],
-	[1.071,1.027,.095,.675,"ce781a",.737],
-	[1.134,.916,.198,.852,"a0451e",.836],
-	[.955,.811,.092,.827,"783119",.718],
-	[1.126,.906,.119,.811,"873d15",.799],
+	[1.123,1.056,.034,.384,"381d18",.89],
+	[1.105,.967,-.087,.884,"6a2d12",.881],
+	[1.236,1.177,.268,.334,"401e0f",.821],
+	[1.097,.926,.012,1.102,"6b2c13",.871],
+	[1.072,1.047,-.042,.714,"bd6921",.789],
+	[1.118,1.023,.055,.782,"a0451e",.836],
+	[.971,.864,.048,.863,"783119",.718],
+	[1.106,.926,.078,.78,"873d15",.799],
 	[1.036,.938,-.028,.842,"49301b",.924],
 	[.814,.731,-.122,.404,"983a16",.763],
-	[.989,.965,.159,.955,"c76720",.784],
-	[1.178,1.111,.064,.687,"cb7f34",.729]
+	[1.096,1.06,.079,.946,"c76720",.784],
+	[1.129,1.107,.014,.667,"cb7f34",.729]
 ]
 # Neutral point of attention for each pair of eyes, in socket space.
-const CONVERGENCE:=[.13,.149,.07,.155,.151,.183,.151,.145,.167,.176,.129,.207]
+const CONVERGENCE:=[.194,.176,.145,.146,.179,.217,.174,.154,.201,.171,.124,.263]
 
 func _init(car:Node3D,number:int)->void:
 	c=car
@@ -156,22 +157,24 @@ func _snout(x:float,y:float)->float:
 	var dy:=(y-snout.w)/snout.y
 	var lift:=snout.z*exp(-1.86*(pow(absf(dx),2.42)+pow(absf(dy),2.14)))
 	if id in [JUNE,SCOUT,RIFF,FERN,PIP]:
-		var pad:=.048 if id==SCOUT else .028 if id==JUNE else .029
-		lift+=pad*exp(-pow((absf(x)-.063)/.056,2.)-pow((y+.111)/.052,2.))
+		var pad:=.058 if id==SCOUT else .041 if id==JUNE else .038
+		var level:float=-.052 if id==PIP else -.111 if id in [JUNE,SCOUT] else -.089
+		lift+=pad*exp(-pow((absf(x)-.059)/.061,2.)-pow((y-level)/.052,2.))
+		lift+=.026*exp(-pow(x/.069,2.)-pow((y-level-.025)/.062,2.))
 		# The whisker pad swells sideways into the full, low cheek.
 		lift+=.038*exp(-pow((absf(x)-.195)/.117,2.)-pow((y+.125)/.073,2.))
 	if id in [MAPLE,MICA,SCOUT,PIP,DASH,KIP]:
 		lift+=.038*exp(-pow(absf(x)/.164,2.)-pow((y+.202)/.084,2.))
 	# The jaw turns back under open mouths. Give the lower lip a padded
 	# chin to rest on, particularly in profile and when seen from below.
-	if wide_mouth() and y<-.014:
+	if wide_mouth() and y<.055:
 		var jaw:Vector4
 		match id:
-			MAPLE:jaw=Vector4(.143,.109,.072,-.254)
+			MAPLE:jaw=Vector4(.169,.117,.094,-.242)
 			PIP:jaw=Vector4(.173,.081,.049,-.214)
-			JUNE:jaw=Vector4(.089,.053,.036,-.184)
-			RIFF:jaw=Vector4(.128,.074,.055,-.208)
-		lift+=jaw.z*exp(-pow(x/jaw.x,2.)-pow((y-jaw.w)/jaw.y,2.))
+			JUNE:jaw=Vector4(.136,.068,.044,-.157)
+			RIFF:jaw=Vector4(.154,.079,.064,-.195)
+		lift+=jaw.z*exp(-pow(x/jaw.x,2.)-pow((y-jaw.w)/jaw.y,2.))*(1.-smoothstep(-.047,.055,y))
 	return lift
 
 func _depth(x:float,y:float)->float:
@@ -220,12 +223,12 @@ func _coat(p:Vector3)->Color:
 	var bib:=Color(cream)
 	match id:
 		MAPLE:
-			var m:=pow(x/.189,2.)+pow((y+.028)/.125,2.)
-			col=col.lerp(bib,(1.-smoothstep(.83,1.15,m))*front)
+			var m:=pow(x/.167,2.34)+pow(absf(y+.014)/.112,2.1)
+			col=col.lerp(bib,(1.-smoothstep(.76,1.21,m))*front)
 		JUNE:
 			var blaze:=.037+.022*cos(y*21.)-.266*absf(y-.191)
 			var stripe:=smoothstep(.144,.255,y)*(1.-smoothstep(blaze-.011,blaze+.009,x))
-			col=col.lerp(bib,maxf(stripe,1.-smoothstep(-.14,-.105,y+.051*a))*front)
+			col=col.lerp(bib,maxf(stripe,1.-smoothstep(-.116,-.089,y+.042*a))*front)
 		PIP:
 			col=col.lerp(bib,(1.-smoothstep(-.046,-.012,y-.034*a))*front)
 		GUS:
@@ -489,6 +492,7 @@ func _cheek_nap(data:Array,rng:RandomNumberGenerator)->void:
 		var y:=rng.randf_range(-.191,-.029)
 		var x:float=side*(.044+f*(.169 if id==SCOUT else .185))
 		if id==MAPLE:y+=.039
+		if mouth._phase(Vector3(x,y,0.)).length()<.954:continue
 		if absf(x)<.193:
 			var edge:float=mouth.cut.x
 			if absf(x)<edge and y<mouth.upper(x/edge)+.022:continue
@@ -496,8 +500,8 @@ func _cheek_nap(data:Array,rng:RandomNumberGenerator)->void:
 		var p:=Vector3(x,y,_depth(x,y))
 		var outward:=Vector3(_depth(x+.001,y)-p.z,_depth(x,y+.001)-p.z,-.001).normalized()
 		var drift:=Vector3(side,-.076-.194*f,.29)
-		var length:=rng.randf_range(.007,.032)*(.656+.829*f)
-		var radius:=rng.randf_range(.0007,.00184)
+		var length:=rng.randf_range(.006,.021)*(.656+.829*f)
+		var radius:=rng.randf_range(.00041,.00119)
 		var hue:=_coat(p).darkened(rng.randf_range(-.081,.13))
 		_fiber(data,p,outward,length,radius,drift,hue,.117,false)
 
@@ -552,9 +556,12 @@ func _voice()->void:
 	var targets:Array[Array]=[]
 	for pose:Vector2 in VOICE_POSES:
 		targets.append(neutral if proxy else mouth.build(self,pose,c._hero))
+	_facial_mesh(neutral,targets,["Open","Press","Grin","Frown","Laugh","Gasp","Smirk","Pout"],"Smile")
+
+func _facial_mesh(neutral:Array,targets:Array[Array],labels:Array,feature:String)->void:
 	var mesh:=ArrayMesh.new()
 	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
-	for label in ["Open","Press","Grin","Frown","Laugh","Gasp","Smirk","Pout"]:
+	for label in labels:
 		mesh.add_blend_shape(label)
 	for material in 2:
 		var source:Array=neutral[material]
@@ -574,42 +581,19 @@ func _voice()->void:
 			morph[Mesh.ARRAY_NORMAL]=group[1]
 			shapes.append(morph)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes)
-		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[SOFT if material==0 else WOOD])
+		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[SOFT if material==0 or id in [GUS,MICA,VEGA,RIO] else WOOD])
 	lips=MeshInstance3D.new()
 	lips.mesh=mesh
-	lips.name="Smile"
+	lips.name=feature
 	c._head.add_child(lips)
 
 func _mammals()->void:
 	var nose:Vector4=[
-		Vector4(.072,.057,.064,-.004),Vector4(.037,.022,.026,-.093),Vector4.ZERO,
-		Vector4(.06,.041,.042,-.013),Vector4.ZERO,Vector4.ZERO,Vector4(.045,.028,.034,-.069),
-		Vector4(.051,.037,.039,-.055),Vector4.ZERO,Vector4.ZERO,Vector4(.049,.033,.036,-.092),Vector4.ZERO][id]
+		Vector4(.078,.066,.072,-.002),Vector4(.037,.023,.027,-.097),Vector4.ZERO,
+		Vector4(.055,.038,.044,-.009),Vector4.ZERO,Vector4.ZERO,Vector4(.045,.028,.034,-.069),
+		Vector4(.051,.037,.039,-.055),Vector4.ZERO,Vector4.ZERO,Vector4(.055,.036,.041,-.092),Vector4.ZERO][id]
 	var pigment:="d87560" if id==SCOUT else "af6b56" if id==JUNE else "251914"
-	_nose(Vector3(.0,nose.w,_depth(.0,nose.w)-.011),Vector3(nose.x,nose.y,nose.z),pigment)
-	if id==MAPLE:return
-	for s:float in [-1.,1.]:
-		for j in (7 if id==PIP else 4 if id in [SCOUT,JUNE] else 2):
-			var x:float=s*(.063+.028*float(j%3))
-			var y:float=nose.w-.018-.033*j/6.
-			var z:=_depth(x,y)
-			var root:=Vector3(x,y,z)
-			if id==SCOUT:
-				dot(root+Vector3.BACK*.001,.003,"573021",SOFT)
-				var second:=Vector3(x,y-.011,_depth(x,y-.011)+.001)
-				dot(second,.0022,"723821",SOFT)
-			var line:=PackedVector3Array()
-			var radius:=.539 if id==PIP else .41 if id==SCOUT else .303
-			# Each whisker is already a strand. Keep it off the coat surface
-			# or the groom will plant little hairs along the entire length.
-			var slope:=.088-.032*j*(1. if id==PIP else 1.54)
-			var steps:=12 if c._hero else 7
-			for i in steps+1:
-				var t:=float(i)/steps
-				var dy:float=slope*t-.062*t*t+.012*sin(3.1*t+j+s*.29)*t
-				var dx:=radius*(1.-.084*(j%3)-.009*j)*s*t
-				line.append(root+Vector3(dx,dy,(.108+.013*j)*t*t-.061*t))
-			_stroke(line,.0021 if id==PIP else .00193,CREAM if id in [SCOUT,PIP,JUNE] else "794c32",SOFT,.927,true)
+	_nose(Vector3(.0,nose.w,_depth(.0,nose.w)-(.019 if id in [SCOUT,RIFF,JUNE] else .011)),Vector3(nose.x,nose.y,nose.z),pigment)
 
 func _bison()->void:
 	# The snout rolls into two dark, recessed nostrils. A quiet horizontal
@@ -681,74 +665,14 @@ func _tortoise()->void:
 				ball(q,Vector3(.013,.012,.004),"aba969",WOOD,axis)
 
 func _birds()->void:
-	var raven:=id==VEGA
-	var root:=.285 if raven else .161
-	var length:=.404 if raven else .526
-	var width:=.175 if raven else .083
-	var upper:="2b241d" if raven else "e5bc82"
-	var low:="27211e" if raven else "b07844"
-	var profile:=func(u:float,v:float,top:bool)->Vector3:
-		var ang:=TAU*u
-		var f:=sin(v*PI*.5)
-		var r:=width*pow(maxf(.0,1.-f),.731)*(.795+.358*sin(v*PI))
-		if not top:r*=.813
-		var h:float=.399*r if top else .377*r
-		var root_y:=-.099 if raven else -.089
-		# Sweep the keratin ridge and the lower mandible independently.
-		# Vega has a deep arched hook. Rio has a longer, finer downcurve.
-		var y:=bezier_interpolate(root_y,root_y-.072,root_y-.118,root_y-.13,f)
-		if top:
-			y=bezier_interpolate(root_y,root_y+.045,root_y+(.106 if raven else .091),root_y+.051,f)
-		if raven:y+=.034*f
-		var section:=cos(ang)
-		# Steep outer face and shallow dished inner surface, both meeting
-		# the same polished edge. The open mouth joins behind the tongue.
-		var exposed:=section>0. if top else section<0.
-		var arch:=h*section*(1.63 if exposed else .218)
-		return Vector3(sin(ang)*r,y+arch,-root-length*f*(1. if top else .934))
-	for top in [true,false]:
-		if not top:c._begin()
-		var g:Array=c._geo[SOFT]
-		var start:int=g[0].size()
-		var steps:=42 if c._hero else 17
-		var dye:=upper if top else low
-		c._grid(steps,32 if c._hero else 10,func(u,v):
-			return profile.call(u,v,top),dye,SOFT)
-		for k in range(start,g[0].size()):
-			var a:=TAU*((k-start)%(steps+1))/steps
-			var exposed:float=cos(a)*(1. if top else -1.)
-			g[2][k]=Color("401510").lerp(Color(dye),smoothstep(-.32,-.092,exposed))
-		# Follow the mandible with a single fine, lit edge.
-		if c._hero:
-			for side:float in [.25,.75]:
-				var edge:=PackedVector3Array()
-				for i in 36:edge.append(profile.call(side,i/35.,top))
-				_stroke(edge,.0044,"584330" if raven else "f1b472",SOFT,.776)
-		if top:
-			for side:float in [-1.,1.]:
-				var p:Vector3=profile.call(.083*side,.288,true)
-				ball(p,Vector3(.009,.006,.019),"130d0c",SOFT)
-			c._commit(c._head)
-	# Back of the throat, curving inwards at the corners.
-	var tone:="301412"
-	c._grid(28 if c._hero else 12,14,func(u,v):
-		var x:float=2.*u-1.
-		var y:float=-.076-.095*v
-		var z:float=-root-.091+.038*x*x+.008*sin(v*PI)
-		return Vector3(x*width*.758,y,z),tone,SOFT,false)
-	if c._hero:
-		c._grid(28,18,func(u,v):
-			var f:float=.171+.357*v
-			var r:float=width*.513*pow(maxf(.0001,sin(v*PI)),.716)
-			return Vector3(r*sin(TAU*u),-.093-(.117 if raven else .172)*f+r*.155*cos(TAU*u),-root-length*.934*f),
-			"cb534c",SOFT)
-	# Place the hinge at the corner of the mouth. Tongue and lower bill
-	# follow one arc even during a squawk at full steering lock.
-	beak=c._part(c._head,"Lower bill",Vector3(0.,-.089,-root-.052))
-	for g in c._geo:
-		for i in g[0].size():g[0][i]-=beak.position
-	c._commit(beak)
-
+	var proxy:bool=Engine.get_main_loop().get_meta("webgpu",false)
+	beak=Bill.new(id==VEGA)
+	beak.upper(self,c._hero and not proxy)
+	var neutral:=beak.build(self,1.)
+	var targets:Array[Array]=[]
+	for gap:float in [.0,.5,1.37,1.74]:
+		targets.append(neutral if proxy else beak.build(self,gap))
+	_facial_mesh(neutral,targets,["Shut","Rest","Chirp","Call"],"Lower bill")
 
 func _nose(p:Vector3,r:Vector3,col:String)->void:
 	var saved:bool=c._cut
@@ -892,18 +816,18 @@ func _jewel(eye:Node3D)->void:
 # A resting lid is sculpted around the sphere. The front rim travels on
 # the wet cap and the back of the fold disappears into the skull.
 const EYE_SPAN:=[.083,.081,.079,.084,.085,.087,.081,.083,.082,.086,.085,.084]
-const OUTER_FAN:=[.031,-.066,.094,.04,.006,.053,.07,.03,-.008,-.014,.081,.022]
+const OUTER_FAN:=[.031,-.066,.094,.04,.006,.053,.07,.03,-.008,-.014,.024,.022]
 func _lid_point(x:float,side:float,upper:bool,open:float,v:float)->Vector3:
 	var card:Array=EXPRESSIONS[id]
 	var envelope:=sqrt(maxf(0.,1.-x*x))
 	var sx:=x*side
 	var peak:float=card[0]+(.051*side if id==RIFF else .0) if upper else -card[1]
-	var tip:float=.061*sx*card[2]
+	var tip:float=.06*sx*card[2]
 	var border:float=.071*peak*pow(envelope,1.14 if id in [SCOUT,KIP,GUS] else 1.025)
 	if upper:
 		border*=1.+sx*OUTER_FAN[id]
 		if id in [SCOUT,GUS]:
-			border-=.0037*(1.-smoothstep(-.87,.104,sx))*envelope
+			border-=.0021*(1.-smoothstep(-.87,.104,sx))*envelope
 	else:
 		# Smile creases lift the pad at the outer corner.
 		if id in [PIP,RIFF,JUNE,FERN,DASH]:
@@ -990,7 +914,7 @@ func _lids(eye:Node3D,side:float)->void:
 func _brow(side:float,open:float)->void:
 	var count:=38 if c._hero else 16
 	var roll:float=[.012,.011,.024,.01,.012,.012,.011,.016,.009,.017,.019,.013][id]
-	var paint:String=["211919","ad6b33","88391d","9a5634","141316","9e562b","af4e21","ebcaa0","85924e","f1dfc2","6b331d","bf5722"][id]
+	var paint:String=["211919","ad6b33","88391d","9a5634","141316","9e562b","af4e21","ebcaa0","85924e","f1dfc2","a26843","bf5722"][id]
 	var arc:=PackedVector3Array()
 	var broad:=id in [GUS,KIP,SCOUT,RIFF]
 	var guide:=PackedVector3Array()
@@ -1001,7 +925,7 @@ func _brow(side:float,open:float)->void:
 		p.y+=.004+.003*(1.-x*x)
 		if id==RIFF:p.y+=.009*side*x+.003
 		if id==KIP:p.y-=.005*side*x
-		if id==SCOUT:p.y+=.002*side*x+.007
+		if id==SCOUT:p.y-=.004*side*x-.004
 		p.z+=.0026
 		arc.append(p)
 		guide.append(p.normalized())
@@ -1566,8 +1490,13 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 	open=clampf(open,-1.,1.)
 	smile=clampf(smile,-1.,1.)
 	if beak:
-		var close_limit:=.424 if id==VEGA else .309
-		beak.rotation.x=clampf(-(.287 if open>.0 else close_limit)*open-.058*smile,-.312,close_limit)
+		# Sample the arc of the hinge in two steps in each direction.
+		# The upper edges of the soft palate stay anchored to the face.
+		var gap:=clampf(open+.149*smile,-1.,1.)
+		lips.set_blend_shape_value(0,maxf(.0,-2.*gap-1.))
+		lips.set_blend_shape_value(1,maxf(.0,1.-absf(2.*gap+1.)))
+		lips.set_blend_shape_value(2,maxf(.0,1.-absf(2.*gap-1.)))
+		lips.set_blend_shape_value(3,maxf(.0,2.*gap-1.))
 	else:
 		# Bilinear weights and the residual neutral shape sum to exactly one.
 		for j in VOICE_POSES.size():

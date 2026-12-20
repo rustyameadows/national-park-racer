@@ -7,10 +7,10 @@ const SKIN:=5
 const LINING:=1
 # Span from the midline, corner level, upper bow, neutral aperture.
 const CUT:=[
-	Vector4(.14,-.076,.005,.156),Vector4(.096,-.134,.007,.027),Vector4(.147,-.169,-.005,.004),
-	Vector4(.124,-.062,.015,.086),Vector4.ZERO,Vector4(.134,-.121,.043,.003),
+	Vector4(.137,-.079,.008,.137),Vector4(.097,-.134,.014,.024),Vector4(.147,-.169,-.005,.004),
+	Vector4(.121,-.062,.019,.096),Vector4.ZERO,Vector4(.134,-.121,.043,.003),
 	Vector4(.116,-.106,.032,.004),Vector4(.129,-.108,.011,.043),Vector4(.124,-.083,.021,.008),
-	Vector4(.123,-.119,.037,.005),Vector4(.085,-.157,-.024,.003),Vector4.ZERO]
+	Vector4(.123,-.119,.037,.005),Vector4(.086,-.148,-.016,.004),Vector4.ZERO]
 const DROP:=[.064,.071,.018,.057,.0,.074,.057,.061,.064,.052,.066,.0]
 const CURL:=[.052,.036,.011,.042,.0,.047,.044,.044,.046,.036,.037,.0]
 const SWELL:=[.013,.014,.003,.015,.0,.017,.015,.015,.008,.018,.017,.0]
@@ -183,10 +183,12 @@ func _edge(face,f:float,lower:bool)->Vector3:
 	if lower:p.y-=height
 	var back:=_depth(face,p.x,p.y)
 	var roundness:float=SWELL[id]*(1.-.57*f*f)
-	var relaxed:=_depth(face,p.x,_y(f))+.238*height
+	var relaxed:=_depth(face,p.x,_y(f))+.343*height
 	# In profile, the jaw swings under the muzzle rather than following
 	# every hollow and bulge in the surface of the stationary skull.
-	if lower and id!=GUS:back=lerpf(back,relaxed,.63*arc*(1.-pow(f,4.)))
+	if lower and id!=GUS:
+		back=lerpf(back,relaxed,.67*arc*(1.-pow(f,4.)))
+		back+=.006*arc*(1.-f*f)
 	p.z=back-.007-roundness
 	return p
 
@@ -207,8 +209,11 @@ func _section(face,f:float,rise:float,anchor:Vector3)->PackedVector3Array:
 		p.z=lerpf(outer_z,end.z,smoothstep(.35,1.,t))
 		var fullness:=.28+.77*pow(sin(t*PI),2.)
 		if top and id in [SCOUT,JUNE,PIP,RIFF,FERN]:
-			fullness+=.63*exp(-pow((absf(f)-.55)*3.4,2.))
-		var chin:=.64 if top else 1.04+.33*arc
+			fullness+=.97*exp(-pow((absf(f)-.48)*3.4,2.))
+			if id!=PIP:
+				var groove:=exp(-pow(p.x/.009,2.))
+				p.z+=groove*.005*pow(maxf(0.,sin(PI*t)),1.1)
+		var chin:=.598 if top else 1.19+.48*arc
 		p.z-=cheek*pow(maxf(.0,sin(PI*t)),1.6)*fullness*chin
 		out.append(anchor if t==.0 else p)
 	out.append(end+dir*roll*.67+Vector3.FORWARD*roll*.21)
@@ -219,9 +224,67 @@ func _paint(face,p:Vector3)->Color:
 	if id==GUS:return Color("b96049")
 	var base:Color=face._coat(p)
 	if id in [PIP,SCOUT,JUNE,RIFF,FERN,DASH]:
-		var warm:=.14*smoothstep(.074,.006,absf(p.y-cut.y))
+		var warm:=.097*smoothstep(.074,.006,absf(p.y-cut.y))
 		base=base.lerp(Color("c18350"),warm)
+		if id in [SCOUT,JUNE,RIFF,FERN,PIP]:
+			var center:=.057 if id in [SCOUT,JUNE] else .076
+			var rad:=Vector2((absf(p.x)-center)/.086,(p.y-cut.y-.009)/.053)
+			var glow:=.64*exp(-rad.length_squared()*.953)
+			base=base.lerp(Color(face.cream),glow)
 	return base
+
+# The follicle and shaft follow exactly the same skin samples as the smile.
+# Two staggered rows emerge in a shallow fan. The colour at the base fades
+# to the pale tip rather than leaving an opaque line across the face.
+func _vibrissae(face,loop:Array[PackedVector3Array],n:int)->void:
+	if id not in [JUNE,SCOUT,RIFF,PIP,FERN]:return
+	var scout:=id==SCOUT
+	var light:=id in [PIP,JUNE,SCOUT]
+	var otter:=id==PIP
+	var c=face.c
+	var fine:bool=c._hero and not Engine.get_main_loop().get_meta("webgpu",false)
+	var g:Array=c._geo[LINING]
+	var j0:=n*3/4
+	if id!=PIP:
+		var center:=PackedVector3Array()
+		for k in range(3,11):
+			center.append(loop[j0][k]+Vector3.BACK*.00021)
+		face._stroke(center,.00153 if scout else .00127,"613228" if scout else "77422d",LINING,.861)
+	var count:=8 if otter else 5 if scout or id==JUNE else 3
+	var rows:=[4,5,4,6,6,6,7,7]
+	var angles:=[.35,.5,.66,.29,.57,.78,.457,.701]
+	var reach:=.455 if otter else .376 if scout else .284 if id==JUNE else .247
+	for s:float in [-1.,1.]:
+		for j in count:
+			var f:float=angles[j]
+			var col:=j0+roundi(s*asin(f)*n/TAU)
+			var p:Vector3=loop[col][rows[j]]
+			if fine:
+				var radius:float=.0045 if scout else .0031 if otter else .00243
+				c._grid(8,5,func(u,v):
+					var a:float=PI*(v-.5)
+					var ax:float=cos(a)*sin(u*TAU)
+					var h:float=sin(a)
+					return p+radius*Vector3(ax,h*.733,cos(a)*cos(u*TAU)*.71+.55*s*ax+.167*h),
+					"77452e" if scout else "c78d54" if light else "633324",LINING)
+			var num:=16 if fine else 6
+			var curve:=PackedVector3Array()
+			var lift:=.129-.235*j/maxi(1,count-1)+.039*gain/.044
+			var drift:=.026*sin(4.84*j+s*.631)
+			for i in num+1:
+				var t:=float(i)/num
+				var x:=reach*(1.-.109*((j+1)%3)+.033*s*sin(j*4.))*s*t
+				var y:=lift*t-.079*t*t+drift*t*sin(t*2.8)
+				var z:float=.001-.071*t+.051*t*t+.116*pow(t,3.)+.032*t*j/count
+				curve.append(p+Vector3(x,y,z))
+			var at:int=g[0].size()
+			var r:=.00156 if otter else .00163 if scout else .0014
+			face._stroke(curve,r,"e6cd9a" if light else "6c422b",LINING,.938,true)
+			var stride:int=(g[0].size()-at)/(num+1)
+			var from:=Color("e1b777") if light else Color("4b2b22")
+			var to:=Color("fff7df") if light else Color("a5714f")
+			for k in range(at,g[0].size()):
+				g[2][k]=from.lerp(to,smoothstep(.0,.57,float(k-at)/stride/num))
 
 func _rim(face,n:int)->void:
 	var c=face.c
@@ -247,6 +310,7 @@ func _rim(face,n:int)->void:
 			if row==m:dye=dye.darkened(.267)
 			layer[2][j]=dye
 
+	_vibrissae(face,loop,n)
 	# The inner mouth is a bowl behind the lip, with a rolled, dark edge.
 	# Its last band tapers to a point. The outer and inner skins share
 	# coordinates at their join but have independent material normals.
@@ -296,7 +360,7 @@ func _tongue(face,fine:bool)->void:
 	var root:=_edge(face,.0,true)
 	var side:=width*(.612 if id in [PIP,MAPLE] else .52)
 	var height:=gape*(.235 if id in [MAPLE,PIP] else .203)
-	var deep:=.012+.042*arc
+	var deep:=.016+.033*arc
 	var u_count:=32 if fine else 12
 	var v_count:=14 if fine else 6
 	c._grid(u_count,v_count,func(u,v):
@@ -306,7 +370,7 @@ func _tongue(face,fine:bool)->void:
 		var y:float=sin(a)
 		var cleft:float=exp(-x*x*69.)*smoothstep(.4,1.,y)*smoothstep(-1.,.16,z)*.076
 		var normal_y:float=y+.56+.152*z+.436*x*x-cleft
-		return root+Vector3(x*side,height*normal_y,.003+deep*(1.+z)+.061*(1.-arc)),
+		return root+Vector3(x*side,height*normal_y,.014+deep*(1.+z)+.047*(1.-arc)),
 		"d75851",LINING)
 	for j in range(start,layer[0].size()):
 		var q:Vector3=layer[0][j]-root
@@ -324,7 +388,7 @@ func _tooth(face,u:float,bottom:bool,r:float,span:float,point:float,fine:bool)->
 	var back:=Vector3(-sin(angle),0.,cos(angle))
 	var lift:=smoothstep(.005,.021,gape)
 	var amount:=minf(span,gape*.61)
-	var origin:=tooth+back*((.0092 if bottom else .0026)+r*.34+.047*(1.-lift))
+	var origin:=tooth+back*((.0029 if bottom else .0026)+r*.34+.047*(1.-lift))
 	var dir:=1. if bottom else -1.
 	# The incisors have a broad base and rounded corner. Position teeth
 	# from the animated rims, including at closed and side-smile extremes.
@@ -347,7 +411,7 @@ func build(face,pose:Vector2,fine:bool)->Array:
 		for side:float in [-1.,1.]:
 			_tooth(face,side*.51,false,.0114 if id==MAPLE else .0078,.020 if id==MAPLE else .014,.9,fine)
 		if id==MAPLE:
-			for i in 5:_tooth(face,(i-2.)*.142,true,.0105,.017,.057,fine)
+			for i in 5:_tooth(face,(i-2.)*.142,true,.0105,.022,.057,fine)
 	elif id==JUNE:
 		for side:float in [-1.,1.]:_tooth(face,side*.123,false,.0112,.016,.031,fine)
 	elif id==RIFF:

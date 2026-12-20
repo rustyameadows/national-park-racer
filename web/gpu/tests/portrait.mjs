@@ -18,14 +18,14 @@ function unpack(pack){
  }
  return data;
 }
-let joins=0,keys=0,blinks=0;
+let joins=0,keys=0,blinks=0,jaws=0;
 for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
  const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
  const xyz=i=>vb.toString('hex',i*32,i*32+12);
  const faces=new Map(),seam=new Map(),sets=new Map();
  for(const [part,first,n] of driver.shapes){
-  sets.set(part,{first,n,max:Array(n).fill(0)});
+  sets.set(part,{first,n,max:Array(n).fill(0),parts:new Set(),fixed:0});
   if(n===2)blinks++;
   keys+=n;
  }
@@ -35,6 +35,8 @@ for(const driver of cast.drivers){
   if(!part)continue;
   const {first,n,max}=part;
   const offset=vb.readFloatLE(i*32+20);
+  part.parts.add(vb.readUInt16LE(i*32+28));
+  let fixed=true;
   assert.equal(vb.readFloatLE(i*32+24),16*first+n);
   assert(Number.isInteger(offset)&&offset>=0&&32*(offset+n)<=d.length);
   // The same three floats on each side, no tolerance or raster tricks.
@@ -55,10 +57,20 @@ for(const driver of cast.drivers){
    }
    assert(Number.isFinite(size+span)&&span<.4&&size<1.06);
    max[j]=Math.max(max[j],Math.sqrt(span));
+   if(span>0)fixed=false;
   }
+  if(fixed)part.fixed++;
  }
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
- if(driver.name==='Vega'||driver.name==='Rio')continue;
+ if(driver.name==='Vega'||driver.name==='Rio'){
+  const bill=[...sets.values()].find(v=>v.n===4);
+  assert.deepEqual([...bill.parts],[30,31]);
+  assert(bill.fixed>=33,driver.name+' palate detached');
+  assert(bill.max[0]>.09&&bill.max[3]>.09);
+  assert(bill.max[1]<bill.max[0]&&bill.max[2]<bill.max[3]);
+  jaws++;
+  continue;
+ }
  assert.equal(seam.size,80,driver.name+' rim');
  const counts=new Map();
  for(let j=0;j<driver.opaque*4;j+=12){
@@ -82,4 +94,5 @@ for(const driver of cast.drivers){
 assert.equal(keys,cast.weights);
 assert.equal(joins,800);
 assert.equal(blinks,24);
-console.log({keys,blinks,joins});
+assert.equal(jaws,2);
+console.log({keys,blinks,joins,jaws});

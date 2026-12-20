@@ -672,6 +672,24 @@ fn studioFloor(i:Out)->vec3f{
   gloss=.061+.027*wet+.05*crown*(1.-track);rough=.634-.173*tread-.263*wet+fleck*.27+.18*track;
   layer=.24*wet;
   h=(.00184*fleck-.0017*groove+.00129*abrasion-.0086*track)*detail;
+ }else if(s==14u){
+  // Tongue, teeth and lining share the facial pose. Avoid the leather
+  // pores used on straps, especially where the lip curls into shadow.
+  let enamel=smoothstep(.52,.88,raw.g);
+  let tongue=smoothstep(.39,.779,raw.r)*(1.-enamel);
+  let stipple=napped.b-.5;
+  mat*=.964+.089*enamel+detail*(.095*stipple+.075*(broad.g-.5))*tongue;
+  rough=.575-.177*tongue-.261*enamel+.046*stipple;
+  gloss=.018+.019*tongue+.039*enamel;
+  layer=.194*tongue+.14*enamel;
+  h=detail*.00018*tongue*stipple;
+ }else if(s==15u){
+  let horn=sin(442.*(local.z+.36*abs(local.x))+.53*sin(149.*local.y)+7.*broad.r);
+  let polish=.612*(broad.r-.5)+.22*(canvas.b-.5)+.093*horn;
+  mat*=1.+detail*.32*polish;
+  rough=.424+polish*.104-.094*wet;gloss=.046;
+  h=detail*(.00032*polish+.00021*(napped.b-.5));
+  layer=.168+wet*.214;
  }else if(s==3u||s==4u||s==1u){
   let weave=select(select(canvas.g,canvas.r,s==4u),napped.a,s==1u)-.5;
   let twill=sin(259.*(local.y+.326*local.x)+3.4*broad.g);
@@ -707,7 +725,7 @@ fn studioFloor(i:Out)->vec3f{
   rough=.16;gloss=.051;layer=.386;
   let r=reflect(-v,n0);
   let shine=smoothstep(.936,.998,dot(r,normalize(vec3f(.52,.31,.69))));
-  light+=vec3f(.018,.026,.043)*smoothstep(.16,.66,r.y)+vec3f(.39,.522,.649)*shine;
+  light+=vec3f(.021,.024,.027)*smoothstep(.16,.66,r.y)+vec3f(.39,.41,.449)*shine;
   light+=vec3f(.465,.408,.322)*smoothstep(.873,.931,raw.b);
  }else if(s==8u||s==6u){
   rough=.207;gloss=.068;layer=.51;
@@ -789,13 +807,19 @@ fn studioFloor(i:Out)->vec3f{
  if(s==13u){
   // Keep the recessed pupil dark. The amber fibres and the outer wet cap
   // catch different parts of the key, including under a broad hat brim.
-  let radial=smoothstep(.089,.347,raw.r);
-  let pupil=vec3f(.0031,.00167,.0013)+vec3f(.0028,.0036,.0047)*sat(n.y+.1);
-  let amber=pigment(raw*vec3f(1.205,1.184,.934)+vec3f(.084,.032,.017));
+  let radial=smoothstep(.126,.364,raw.r);
+  let pupil=vec3f(.0031,.00167,.0013)+vec3f(.0038,.0031,.0027)*sat(n.y+.1);
+  let amber=pigment(raw*vec3f(1.141,1.104,.934)+vec3f(.048,.021,.012));
   let milk=vec3f(.63,.57,.41)*smoothstep(.62,.951,raw.b);
-  let iris=mix(pupil,amber*(.474+.546*sat(.27-.72*n.y)),radial);
-  lit=lit*vec3f(.316,.256,.191)+iris+milk;
-  light*=.144+.724*smoothstep(.861,.988,raw.g);
+  let iris=mix(pupil,amber*(.366+.632*sat(.39-.928*i.init.y)),radial);
+  let ink=lit*vec3f(.262,.185,.126)+iris;
+  let skyStripe=smoothstep(.032,.18,i.init.y)*(1.-smoothstep(.163,.43,i.init.y));
+  lit=ink+milk+vec3f(.008,.008,.009)*skyStripe;
+  light*=.103+.732*smoothstep(.861,.988,raw.g);
+ }else if(s==9u){
+  let orbit=smoothstep(.049,.089,length(local.xy));
+  lit*=1.-.183*orbit-.156*smoothstep(.029,.086,local.y);
+  light*=.32;
  }
  return vec4f(haze(p,lit+light)+light*.677*u.site.w,1.);
 }
@@ -806,7 +830,7 @@ fn studioFloor(i:Out)->vec3f{
  let ray=reflect(-v,i.n);
  let glint=pow(sat(dot(ray,normalize(vec3f(.61,.43,.343)))),152.);
  let catchlight=pow(sat(dot(ray,normalize(vec3f(-.5,.633,.41)))),59.);
- let tint=select(vec3f(.75,.682,.557),vec3f(.126,.262,.469),i.kind==28u);
+ let tint=select(vec3f(.75,.682,.557),vec3f(.154,.132,.126),i.kind==28u);
  let shade=mix(tint,vec3f(.834,.907,.958),.62*rim+.27*glint)+vec3f(1.8,1.764,1.7)*catchlight;
  let alpha=select(.238,.022,i.kind==28u)+.179*rim+.74*glint+.68*catchlight;
  return vec4f(haze(i.world,shade),sat(alpha));
