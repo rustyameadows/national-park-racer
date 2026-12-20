@@ -71,6 +71,14 @@ fn world(v:Vertex)->Out {
   // holes where half-metre and metre triangles meet. The rim itself
   // remains part of the original driving surface.
   let q=p.xz/u.weather.w;
+  if(u.trail.z==0.&&v.ink.a>.24&&v.ink.a<.26){
+   let delta=q-u.region.xy;
+   let radius=max(abs(delta.x),abs(delta.y));
+   let border=32768.-max(abs(q.x+4096.),abs(q.y-12288.));
+   let cut=1.-smoothstep(671.,1450.,radius)*smoothstep(291.,2779.,border);
+   let curve=dot(delta,delta)/12742000.;
+   p.y-=u.weather.w*(635.*cut*cut+curve+.72);
+  }
   let a=q-u.trail.xy;
   let rim=min(min(a.x,a.y),u.trail.z-max(a.x,a.y));
   let rock=min(min(q.x-9264.,10608.-q.x),min(q.y-1480.,2696.-q.y));
@@ -345,7 +353,7 @@ fn isLeaf(k:u32,a:f32)->bool{return ((k==35u||(u.art.w>.5&&k==4u))&&a>.89)||(k==
 @fragment fn shadow(x:Cutout){
  // Clip by the interpolated position. Throwing individual vertices behind
  // the near plane stretches boundary triangles across the shadow map.
- if(x.k==33u){
+ if(x.k==33u&&u.trail.z>0.){
   let local=(x.xz+u.art.xz/u.weather.w-u.trail.xy)/u.trail.z;
   let core=(x.xz+vec2f(1056.,320.))/vec2f(1344.,1216.);
   if(all(local>vec2f(0.))&&all(local<vec2f(1.))){discard;}

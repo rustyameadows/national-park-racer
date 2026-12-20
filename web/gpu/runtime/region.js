@@ -14,7 +14,7 @@ import {Atlas} from './atlas.js';
 import {drawInset,place,jumboCamp} from './cartography.js';
 import {Formation,areaGap,OX,OZ} from './formation.js';
 import {loadBlock,inside} from './io.js';
-import {District,clamp,contact,maskIndex,surface,radius,tile,maskSide} from './land.js';
+import {District,bilinear,clamp,contact,maskIndex,surface,radius,tile,maskSide} from './land.js';
 const same=(a,x,z)=>a&&a.x===x&&a.z===z;
 const dist=(a,x,z)=>a?Math.max(Math.abs(a.x-x),Math.abs(a.z-z)):1e12;
 const snap=v=>Math.round(v/64)*64;
@@ -24,17 +24,23 @@ const snap=v=>Math.round(v/64)*64;
 // even after crossing the whole park or revisiting every destination.
 export class Region extends District{
  static async start(d,meta,world,performanceMode){
-  const [vertical,paths,rim]=await Promise.all(['ridges','lines','rim'].map(k=>loadBlock(d,meta.files[k],0,k)));
-  return new Region(d,meta,vertical,paths,rim,world,performanceMode);
+  const [vertical,paths,rim]=await Promise.all(['ridges','lines',meta.regionOnly?'grades':'rim'].map(k=>loadBlock(d,meta.files[k],0,k)));
+  const station=meta.regionOnly?await loadBlock(d,world.files.journal,0,'Journal path'):null;
+  const region=new Region(d,meta,vertical,paths,rim,world,performanceMode);
+  if(station){
+   if(!(world.loopLength>0&&station.byteLength%12===0))throw Error('Missing regional station data');
+   region.station=station;region.loopLength=world.loopLength;
+  }
+  return region;
  }
  constructor(d,meta,vertical,paths,rim,world,lite){
-  super(meta,vertical,paths);
+  super(meta,vertical,paths,meta.regionOnly?rim:null);
   this.valley=meta.code==='YOSE';this.tunnel=false;
   this.hasRock=meta.code==='JOTR';this.showRock=false;
   this.d=d;this.stands=new Stands(this);this.home=world.visit.extent;this.scale=world.scale;this.lite=lite;
   this.datum=meta.utm[2];this.memo=new Map();this.requests=new Map();
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
-  this.active=false;this.seq=0;this.limit=lite?(this.hasRock?16:14):23;this.vistaErrors=0;
+  this.active=false;this.seq=0;this.limit=meta.regionOnly?(lite?18:27):lite?(this.hasRock?16:14):23;this.vistaErrors=0;
   this.background=0;this.viewQueue=[];this.target=new Set();this.refreshAt=0;this.cooldown=new Map();
   this.journey=new Journey();
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
@@ -51,9 +57,28 @@ export class Region extends District{
   this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,(radius*2+1)*(this.hasRock?2:1)],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads, paths and junctions',mipLevelCount:2,size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
+ async beginRegion(index){
+  const waypoint=stopsFor(this.meta.code,{});
+  const p=this.entry=waypoint[index]||waypoint[0];
+  if(!this.inside(p.x,p.z))throw Error('Departure falls beyond this district.');
+  this.span=this.meta.bounds[2];
+  this.traveling=true;
+  try{
+   this.locate(p.x,p.z,p.heading,0,0,true,true);
+   this.use(await this.make(snap(p.x),snap(p.z),this.seq));
+   this.active=true;this.departed=true;
+  }finally{this.traveling=false}
+ }
+ circuit(){return this.station}
+ geographic(key,x,z){
+  const g=this.meta.geo;
+  return bilinear(g[key],g.stride,clamp((x-g.x)/g.step,0,g.stride-1.001),clamp((z-g.z)/g.step,0,g[key].length/g.stride-1.001));
+ }
+ longitude(x,z){return this.geographic('lon',x,z)}
+ latitude(x,z){return this.geographic('lat',x,z)}
  stop(){
   this.seq++;this.viewQueue.length=0;this.target.clear();
-  this.buildQueue.stop();
+  this.buildQueue.stop();this.stands.towers?.stop();
   this.formation?.detail?.dispose();
  }
  async reconnect(old){
@@ -81,7 +106,7 @@ export class Region extends District{
   const [x0,z0,w]=bounds;
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);
  }
- margin(x,z){return Region.clearance(this.home,x,z)}
+ margin(x,z){return this.meta.regionOnly?-1e6:Region.clearance(this.home,x,z)}
  // Intersection Rock and the campground occupy part of the resident
  // start mesh. The same rolling contact page serves both park districts.
  get intersection(){return !!(this.hasRock&&this.patch&&valleyPage(this.patch.x,this.patch.z))}
@@ -210,7 +235,8 @@ export class Region extends District{
   this.backfill();
   const [driving]=await Promise.all([essential,plants]);
   if(seq!==this.seq)return null;
-  const sites=this.stands.surveys.filter(h=>x>=h.x-476&&z>=h.z-476&&x<=h.x+h.width+476&&z<=h.z+h.height+476);
+  const reach=this.meta.regionOnly?293:476;
+  const sites=this.stands.surveys.filter(h=>x>=h.x-reach&&z>=h.z-reach&&x<=h.x+h.width+reach&&z<=h.z+h.height+reach);
   const scenic=lookout<4768&&this.stands.relief?.[backdrop];
   // In reduced-memory mode two overlapping LiDAR sheets plus a skyline
   // can displace a page. Always give up a far hill before a driving page.
@@ -536,11 +562,18 @@ export class Region extends District{
  }
  roadGuide(x,z){
   if(!this.tunnel&&this.valley&&below(x,z,true))return null;
+  let best=null,score=-Infinity;
   for(const trip of this.drives.values()){
    const {distance,station}=stationOn(trip,x,z,4.3);
-   if(distance<4.3&&station<trip.span-1.2)return trip;
+   if(distance>=4.3||station>=trip.span-1.2)continue;
+   if(!this.meta.regionOnly||trip===this.requestedTrip)return trip;
+   const points=new Float32Array(trip.tour.buffer);
+   const j=Math.round((points.length/3-1)*station/trip.span)*3,k=Math.min(j+9,points.length-3);
+   const facing=Math.atan2(points[k]-points[j],points[j+1]-points[k+1]);
+   const rank=2*Math.cos(facing-this.at.heading)-.37*distance+(station<10?1.5:0);
+   if(rank>score){score=rank;best=trip}
   }
-  return null;
+  return best;
  }
  async travel(x,z,heading=0,tour=false,signal=null){
   if(this.traveling||!this.inside(x,z))return false;
@@ -561,7 +594,9 @@ export class Region extends District{
    if(signal?.aborted||seq!==this.seq)return false;
    if(next)this.patch=next;
    if(this.valley)this.tunnel=below(x,z,false,true);
-   window.parkControl('region',x,z,heading,!!tour);
+   this.requestedTrip=tour?[...this.drives.values()].find(t=>Math.hypot(t.position.x-x,t.position.z-z)<1):null;
+   try{window.parkControl('region',x,z,heading,!!tour)}
+   finally{this.requestedTrip=null}
    if(this.placed)this.destination=null;
    if(!this.placed){this.patch=old;this.tunnel=oldLayer;return false}
    this.departed=true;
@@ -599,6 +634,10 @@ export class Region extends District{
     const blocks=(tile+1)**2;
     p.draw(6,blocks,0,offset);needles+=2*blocks;
    }
+  }
+  if(this.stands.towers){
+   const [n,t]=this.stands.towers.draw(view,p,mode);
+   planted[0]+=n;planted[1]+=t;
   }
   const water=mode?0:this.stands.waterfall(view,p);
   return [calls+planted[0]+(forest?.length||0)+Number(water>0),calls*this.indices/3+planted[1]+needles+water];

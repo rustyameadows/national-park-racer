@@ -1,4 +1,4 @@
-# Three park maps
+# Explore maps
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
@@ -14,6 +14,12 @@ The map uses projected metres east and south of each original trail datum. The r
 * [The National Map transportation network](https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer) and [hydrography](https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer)
 * [USDA and USGS aerial imagery via The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer). Regional colour and canopy measurements guide the vegetation and exposed rock. These estimates describe habitat, not the exact location of each tree.
 * [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), 10 m land-cover classes, reprojected and combined with USGS water features for this game. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+## Cedar Mesa, Utah
+
+The Moki Dugway, Muley Point Road and Valley of the Gods are one Explore area. [State road centerlines](https://gis.utah.gov/products/sgid/transportation/road-centerlines/) from the Utah Geospatial Resource Center establish the network. The 2024 [Utah NAIP](https://gis.utah.gov/products/sgid/aerial-photography/naip/) survey informs the road corrections and vegetation. USGS 3DEP supplies the 1 m bare earth grid (UT WestEast B22) and more distant terrain. [BLM's Valley of the Gods brochure](https://www.blm.gov/sites/default/files/documents/files/VoGbrochure.pdf), the [San Juan County monolith inventory](https://www.utahscanyoncountry.com/brochures/monoliths.html), [Moki Dugway](https://www.utahscanyoncountry.com/The-Moki-Dugway-Scenic-Backway-Utah-Highway-261/) and [NPS Muley Point](https://www.nps.gov/glca/planyourvisit/muley-point.htm) inform names, direction and sightlines.
+
+The field records in geography/fieldwork/cedar-mesa list exact inputs and photographic studies. Strata, signs, vegetation, surfaces, travel limits and collision tolerances are authored for fictional play. The game gives no route or land access advice.
 
 ## Campgrounds
 

@@ -1,12 +1,12 @@
 // End-to-end route regression for the actual game. No position writes, time
-// scaling, camera overrides or direct navigation hooks. A run takes 2–23 min.
+// scaling, camera overrides or direct navigation hooks. A run takes 2–41 min.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,QUALITY}=process.env;
 const names=process.argv.slice(2);
 const dir='qa/'+label;
 const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
-const metres={westGate:1136,northGate:927,southGate:814,grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
+const metres={switchbacks:3079,dugway:5180,gods:26266,muley:8025,castle:3641,rooster:2892,sailors:5661,cedars:4766,ascent:4347,highways:16934,westGate:1136,northGate:927,southGate:814,grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 
@@ -65,7 +65,7 @@ async function test(browser,stop){
     await shot(String(section).padStart(2,'0'));
     persist();
     console.log('AT',stop.mode,distance.toFixed(1),'fps',state.fps,'builds',state.changes);
-    meters=distance+Math.max(30,trip.span/(stop.mode==='valley'?48:12));
+    meters=distance+Math.max(30,trip.span/(stop.mode==='valley'||park==='VOGS'?48:12));
    }
    // A loop restarts its lap when the wheel is handed back. Test manual
    // release on the point-to-point drives and one full lap at Skull.

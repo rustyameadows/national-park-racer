@@ -54,7 +54,9 @@ async function runPark(options,draw) {
  const canvas=document.getElementById('canvas');
  const requested=new URLSearchParams(location.search).get('renderer');
  const wantGPU=requested!=='gl'&&!!navigator.gpu&&window.isSecureContext;
- const files=gpu=>options.studio?['wasm','pck',gpu?'gauge':'caravan']:
+ const district=options.code==='VOGS'&&!options.studio;
+ if(district&&(!options.explore||!wantGPU))throw Error('Valley of the Gods needs WebGPU in Explore mode.');
+ const files=gpu=>district?['wasm','pck','gauge']:options.studio?['wasm','pck',gpu?'gauge':'caravan']:
   (gpu?supportFiles:parkFiles)(options.code,!options.explore);
  const sizeOf=keys=>keys.reduce((a,k)=>a+PACKS[k][1],0);
  let total=sizeOf(files(wantGPU));
@@ -107,7 +109,7 @@ async function runPark(options,draw) {
      contacts=prepare(true,late).then(data=>({data}),error=>({error}));
     });
   }catch(error){
-   if(requested==='gpu')throw error;
+   if(district||requested==='gpu')throw error;
    console.warn('WebGPU initialization failed, using the compatibility renderer.',error);
    return null;
   }
@@ -119,7 +121,7 @@ async function runPark(options,draw) {
  // falls back, mount only the GL archives. Never mix two terrain tables.
  const prepare=async (gpu,late=false)=>{
   const keys=files(gpu).slice(2);
-  const grids=options.studio?[]:options.explore?(gpu?['landing','floor']:['walk']):(gpu?[]:['road']);
+  const grids=district||options.studio?[]:options.explore?(gpu?['landing','floor']:['walk']):(gpu?[]:['road']);
   const surveys=grids.map(k=>options.code+k);
   const archivesToLoad=keys.filter(k=>!surveys.includes(k));
   const [archives,batches]=await Promise.all([
@@ -131,7 +133,7 @@ async function runPark(options,draw) {
  const start=async()=>{
   const scene=await startGPU();
   if(!scene){
-   if(requested==='gpu')throw Error('WebGPU is unavailable in this browser.');
+   if(district||requested==='gpu')throw Error('WebGPU is unavailable in this browser.');
    if(wantGPU){total=sizeOf(files(false));tick()}
    return [null,await prepare(false)];
   }
@@ -144,7 +146,7 @@ async function runPark(options,draw) {
  await Promise.all([...data.archives.map((b,i)=>game.preloadFile(b,'station'+i+'.zip')),...data.batches.map(b=>terrain.unpack(b))]);
  window.parkScene=scene;
  document.getElementById('frame').classList.toggle('webgpu',!!scene);
- window.parkSettings=JSON.stringify({...options,packs:data.archives.length,webgpu:!!scene});
+ window.parkSettings=JSON.stringify({...options,region_only:district,packs:data.archives.length,webgpu:!!scene});
  draw(.97,total,total);
  window.parkWasm=null;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

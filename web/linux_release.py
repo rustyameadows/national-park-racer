@@ -8,7 +8,10 @@ from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 HERE = Path(__file__).resolve().parent
 
 
-def prepare(game, folder):
+STARTS = {"joshua-tree": "Joshua Tree", "valley-of-the-gods": "Valley of the Gods"}
+
+
+def prepare(game, folder, start="joshua-tree"):
     for key in ["sw.js", "index.html", "packs.js", "gpu/cast.json", "gpu/JOTR-skull.json",
                 "gpu/JOTR-region.json", "gpu/OLYM-region.json", "gpu/YOSE-region.json"]:
         if not (game / key).is_file():
@@ -17,7 +20,10 @@ def prepare(game, folder):
         shutil.copytree(game, folder / "game")
     for file in ["motion.py", "parkbound_flick.py", "play_local.py", "visit.py", "Play.c"]:
         shutil.copyfile(HERE / file, folder / file)
-    shutil.copyfile(HERE / "linux.txt", folder / "Read me.txt")
+    launcher = folder / "visit.py"
+    launcher.write_text(launcher.read_text().replace('START = "joshua-tree"', f'START = "{start}"'))
+    text = (HERE / "linux.txt").read_text().replace("Start in Joshua Tree.", f"Start in {STARTS[start]}.")
+    (folder / "Read me.txt").write_text(text)
     subprocess.run(["cc", "-Wall", "-Werror", "-O2", "Play.c", "-o", "Play"], cwd=folder, check=True)
 
 
@@ -44,7 +50,8 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path, help="Static web/build.py export")
     parser.add_argument("folder", type=Path, help="New destination or the parent of an existing game/ export")
     parser.add_argument("--zip", action="store_true")
+    parser.add_argument("--start", choices=STARTS, default="joshua-tree", help="Featured Explore destination")
     args = parser.parse_args()
-    prepare(args.game.resolve(), args.folder.resolve())
+    prepare(args.game.resolve(), args.folder.resolve(), args.start)
     if args.zip:
         archive(args.folder.resolve())

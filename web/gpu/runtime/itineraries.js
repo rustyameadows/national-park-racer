@@ -1,7 +1,29 @@
 // These are starts on the mapped alignments, expressed in local metres.
 // Names describe the road or area, not a promise that a structure is modeled.
-// The first destination is the existing game's exact free drive entrance.
+// A visit with a resident trail keeps that entrance at index zero.
+// Named high points on the survey, separate from the stops on the road.
+export const landmarks={
+ VOGS:[
+  ['Castle Butte',7567,-4360,1723],
+  ['Rooster Butte',11390,-173,1577],
+  ['Setting Hen Butte',11795,385,1555],
+  ['Seven Sailors',10273,3461,1480],
+  ['Lady in the Bathtub',5331,-722,1694]
+ ]
+};
 const stops={
+ VOGS:[
+  ['Moki Dugway',208.5,377.1,.705,'Lower switchbacks to the valley turn','switchbacks'],
+  ['Valley of the Gods',653.9,1273.7,1.138,'West to east · 26.3 km of red dirt','gods'],
+  ['Muley Point',-4697.9,4782.3,.565,'San Juan River overlook to UT 261','muley',2.782],
+  ['Castle Butte',7655.1,-3509.6,-.124,'Around the northern bend','castle'],
+  ['Rooster Butte',11327.2,-1357.2,-3.045,'South past the Setting Hen','rooster'],
+  ['Valley East',11157,4397.8,-1.198,'From US 163 toward the towers','sailors'],
+  ['Cedar Mesa',1728.9,-4475.7,-2.977,'Across the mesa to the rim','cedars'],
+  ['Dugway Summit',-287.2,-231.7,-2.57,'Full descent from the end of the pavement','dugway'],
+  ['Moki Ascent',123.2,665.3,-.957,'Up through the hairpins','ascent'],
+  ['Southern Loop',11167.6,4440.7,-2.638,'US 163 and UT 261 · paved return','highways']
+ ],
  JOTR:[
   ['Hidden Valley','Trail loop and ranger station'],
   ['Skull Rock',10323.76,1783.71,2.157,'Trail loop · 2.75 km','skull'],
@@ -63,9 +85,9 @@ const stops={
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={switchbacks:6,dugway:10,gods:40,muley:12,castle:6,rooster:5,sailors:9,cedars:7,ascent:9,highways:26,westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
- return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i?
+ return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i||code==='VOGS'?
   {i,name,x,z,heading,sub,mode,view,camp,minutes:minutes[mode],
    // Starts on existing hand-built terrain need no new aerial vegetation plot.
    landscape:mode!=='skull'&&(!camp||camp==='indian'||camp==='black')}:{...home,i,name,sub:x,mode:'home'});

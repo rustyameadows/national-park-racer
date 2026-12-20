@@ -1,0 +1,331 @@
+--- a/corner.gd
++++ b/corner.gd
+@@ -95,30 +95,40 @@
+ 	bryce=get_tree().get_meta("bryce","bryce" in args)
+ 	var requested:=str(args[args.find("park")+1]) if "park" in args else ("BRCA" if bryce else "JOTR")
+ 	code=Trip.STOPS[Trip.index(get_tree().get_meta("code",requested))].code
++	var landscape:bool=get_tree().get_meta("region_only",false) and get_tree().get_meta("webgpu",false) and get_tree().get_meta("explore",false)
++	if landscape:code="VOGS"
+ 	driver=get_tree().get_meta("driver",posmod(int(args[args.find("driver")+1]),12) if "driver" in args else 0)
+ 	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
+ 	bryce=code=="BRCA"
+ 	regional=not code in ["BRCA","JOTR"]
+-	if code=="JOTR":
++	if landscape:
++		# Explore districts have no resident race or local trail grid. Only the
++		# climate values are shared with race simulation in this mode.
++		trail=preload("explore/trail.gd").new(code,null)
++		route=trail
++		race=WebRace.new(null)
++	elif code=="JOTR":
+ 		route=preload("route.gd").new()
+ 		race=WebRace.new(route)
+ 	else:
+ 		route=preload("bryce/route.gd").new() if bryce else preload("atlas/route.gd").new(code)
+ 		race=preload("race.gd").new(route)
+ 	difficulty=clampi(get_tree().get_meta("difficulty",int(args[args.find("level")+1]) if "level" in args else 1),0,2)
+-	race.difficulty=difficulty
+-	race.pilots.driver=driver
++	if not landscape:
++		race.difficulty=difficulty
++		race.pilots.driver=driver
+ 	haptics=get_tree().get_meta("rumble",true)
+ 	night=get_tree().get_meta("night","night" in args)
+-	race.items.enabled=get_tree().get_meta("items",not "plain" in args)
+-	race.set_boosts(get_tree().get_meta("boosts",not "driving" in args))
+-	race.alternate="alt" in args or night
++	if not landscape:
++		race.items.enabled=get_tree().get_meta("items",not "plain" in args)
++		race.set_boosts(get_tree().get_meta("boosts",not "driving" in args))
++		race.alternate="alt" in args or night
+ 	_prepare_view(args)
+ 	camera.near=.23
+ 	camera.far=66500.
+ 	# The visitor follows the original trail in metres, independent of the race.
+-	if (get_tree().get_meta("explore",false) or "explore" in args) and code in ["JOTR","OLYM","YOSE"]:
+-		trail=preload("explore/trail.gd").new(code,route)
++	if (get_tree().get_meta("explore",false) or "explore" in args) and (landscape or code in ["JOTR","OLYM","YOSE"]):
++		if not landscape:trail=preload("explore/trail.gd").new(code,route)
+ 		camera.near=.065
+ 		_build()
+ 		visit=preload("explore/visit.gd").new()
+--- a/explore/dispatch.gd
++++ b/explore/dispatch.gd
+@@ -78,6 +78,7 @@
+ 	return KEY_NONE
+ 
+ func toggle()->void:
++	if v.host.code=="VOGS":return
+ 	if not v.mode_map:
+ 		# Reports always use the trail guide, even with the park atlas installed.
+ 		v._set_map(true)
+@@ -152,6 +153,7 @@
+ 	art.icon(kind,p,ring*.923,INK,color)
+ 
+ func markers(panel:Rect2,start:Vector2,pixels:float,big:bool)->void:
++	if v.host.code=="VOGS":return
+ 	if big:
+ 		for j in 4:
+ 			var r:=posmod(j+1+selected,4)
+@@ -370,6 +372,7 @@
+ 	u.words(label,166,288,15,SAGE,false,1,247.)
+ 
+ func radio(pad:bool)->void:
++	if v.host.code=="VOGS":return
+ 	var b:=f.book
+ 	var expanded:=f.banner>.0
+ 	var win:=f.event==Finds.RETURNED and expanded
+--- a/explore/field.gd
++++ b/explore/field.gd
+@@ -100,8 +100,14 @@
+ 	return best
+ 
+ func _init(code:String)->void:
++	crossings=Crossings.new(code)
++	if code=="VOGS":
++		# No fallback rectangle under the mesa. Position and ground samples
++		# come from one regional coordinate frame, including at the origin.
++		extent=0
++		bounds=Rect2()
++		return
+ 	labels=PATHS[code]
+-	crossings=Crossings.new(code)
+ 	var file:=StreamPeerBuffer.new()
+ 	var gpu:bool=Engine.get_main_loop().get_meta("webgpu",false)
+ 	file.data_array=FileAccess.get_file_as_bytes("res://explore/"+code+("_driving.dat" if gpu else "_field.dat"))
+@@ -149,6 +155,7 @@
+ 	mat.set_shader_parameter("field_lines",paint_lines)
+ 
+ func coords(p:Vector2)->Vector2:
++	if not extent and region:return Vector2(region.longitude(p.x,p.y),region.latitude(p.x,p.y))
+ 	var v:=((p-bounds.position)*(4./extent)).clamp(Vector2.ZERO,Vector2(4.,4.))
+ 	var i:=mini(3,floori(v.x))
+ 	var j:=mini(3,floori(v.y))
+@@ -170,7 +177,7 @@
+ 			if p.distance_to(labels[title])<=within:return title
+ 	return ""
+ 
+-func density(p:Vector2)->float:return cover[_index(p)]/15.
++func density(p:Vector2)->float:return cover[_index(p)]/15. if extent else .0
+ 
+ # In the resident Hidden Valley grid one detailed surface borrows the
+ # streaming slot. Its colliders and road mask replace the old ones together.
+--- a/explore/journal.gd
++++ b/explore/journal.gd
+@@ -403,6 +403,8 @@
+ 		"V    Walk or drive        Shift    Boost        G    Guide        Tab    Fly",
+ 		"M    Map        L    Lost & Found        N    Light        F    Weather"
+ 	]
++	if not v.trail.ground.field.extent:
++		help[3]=PadKeys.hint("{map}    Map        Hold {up}    Fly") if pad else "M    Map        N    Light        F    Weather"
+ 	for i in help.size():words(help[i],358,301+i*29,18,CREAM,false,0,550.)
+ 	words(PadKeys.hint("{left} / {right}    Light & weather        {up} / {down}    Zoom") if pad else "Wheel or + / −    Zoom",358,435,17,SEA)
+ 	button(RESUME,"Resume",PadKeys.hint("{a}") if pad else "Enter",true)
+@@ -430,7 +432,8 @@
+ 	var n:=Vector2.UP.rotated(-deg_to_rad(bearing))
+ 	draw_colored_polygon(PackedVector2Array([centre+n*12.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),GOLD)
+ 	draw_colored_polygon(PackedVector2Array([centre-n*10.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),CREAM)
+-	words(v.park.park.to_upper(),84,55,16,GOLD)
++	var district:bool=not v.trail.ground.field.extent
++	words("UTAH" if district else v.park.park.to_upper(),84,55,16,GOLD)
+ 	var place:String=v.park.trail
+ 	if v.survey:place="Free camera"
+ 	elif v.roaming and regional(v.here()):place=section_title if not section_title.is_empty() else "Free drive"
+@@ -438,7 +441,7 @@
+ 		var label:String=v.trail.ground.field.label_at(v.here(),38.)
+ 		if label.is_empty():label=v.rover.street
+ 		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
+-	words(place,450,56,20,CREAM,true,2,225.)
++	words(place,450,56,20,CREAM,true,2,287. if district else 225.)
+ 	button(MAP,"Map",PadKeys.hint("{map}") if pad else "M")
+ 	button(SNAP,"Postcard",PadKeys.hint("{menu} · {x}" if v.roaming and not v.survey else "{x}") if pad else "O")
+ 	button(BACK,"Back" if v.survey else "Pause",PadKeys.hint("{b}" if v.survey else "{menu}") if pad else "Esc")
+--- a/explore/rover.gd
++++ b/explore/rover.gd
+@@ -188,7 +188,10 @@
+ 	# 0 native soil, 1 trail, 2 wood, 3 additional paved surface, 4 shallows, 5 road, 6 gravel.
+ 	var st:=ground.nearest(pos,false)
+ 	surface=0
+-	if st.z<1.11 and ground.deck(st.w)>0.:surface=2
++	# The journal loop in an open district is a station reference.
++	# A path through the middle of a highway must not override tyre grip.
++	if not ground.field.extent:surface=ground.field.material(pos)
++	elif st.z<1.11 and ground.deck(st.w)>0.:surface=2
+ 	elif st.z<(.47 if ground.code=="JOTR" else .72 if ground.code=="OLYM" else 1.12):surface=1
+ 	if surface==0:surface=ground.field.material(pos)
+ 	street=""
+--- a/explore/trail.gd
++++ b/explore/trail.gd
+@@ -20,6 +20,19 @@
+ func _init(id:String,r:RefCounted)->void:
+ 	route=r
+ 	code=id
++	if id=="VOGS":
++		# The WebGPU survey owns both the contact patch and the map. Read
++		# the same road loop for stationing and the travel journal.
++		var area:JavaScriptObject=JavaScriptBridge.get_interface("parkScene").roam
++		scale_m=area.scale
++		datum=area.datum
++		width=area.span
++		path=JavaScriptBridge.js_buffer_to_packed_byte_array(area.circuit()).to_vector3_array()
++		length=area.loopLength
++		ground=Ground.new(self)
++		ground.region=area
++		ground.field.region=area
++		return
+ 	offset=0. if id=="JOTR" else r.meta.grid_offset
+ 	scale_m=r.scale_m
+ 	pending=StreamPeerBuffer.new()
+--- a/explore/visit.gd
++++ b/explore/visit.gd
+@@ -149,7 +149,8 @@
+ 	controls.release()
+ 	trail=host.trail
+ 	camera=host.camera
+-	if host.gpu:
++	if host.code=="VOGS":stops=[]
++	elif host.gpu:
+ 		stops=trail.ground.restore()
+ 	else:
+ 		guide=Guides[host.code].new()
+@@ -172,7 +173,7 @@
+ 		trail.ground.field.crossings.build(host.world,trail.ground)
+ 	if not OS.has_feature("web") and get_tree().has_method("record_terrain"):
+ 		get_tree().call("record_terrain",self)
+-	park=Trip.STOPS[Trip.index(host.code)]
++	park={"code":host.code,"park":"Valley of the Gods","trail":"Cedar Mesa"} if host.code=="VOGS" else Trip.STOPS[Trip.index(host.code)]
+ 	visited=get_tree().get_meta("seen_"+host.code,0)
+ 	add_child(sound)
+ 	if not get_tree().has_method("record_terrain"):sound.build(host)
+@@ -193,14 +194,18 @@
+ 	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
+ 	if has_kart:_build_car()
+ 	host.world.add_child(finds)
+-	finds.setup(self)
++	if host.code!="VOGS":finds.setup(self)
+ 	host._time_of_day()
+ 	var tree:=get_tree()
+ 	var title:String=tree.get_meta("start_here","")
+ 	var choose:bool=tree.get_meta("choose_on_map",false)
+ 	if tree.has_meta("start_here"):tree.remove_meta("start_here")
+ 	if tree.has_meta("choose_on_map"):tree.remove_meta("choose_on_map")
+-	if running:
++	if host.code=="VOGS":
++		var first:JavaScriptObject=trail.ground.region.entry
++		_free(Vector2(first.x,first.z),first.heading)
++		_outlook(true)
++	elif running:
+ 		show_stop(0,true)
+ 	elif trail.ground.field.labels.has(title) and travel_to(trail.ground.field.labels[title]):
+ 		previous={}
+@@ -337,6 +342,9 @@
+ 	return true
+ 
+ func show_stop(i:int,auto_stop:=false)->void:
++	if stops.is_empty():
++		toggle_map()
++		return
+ 	if _needs_trail(show_stop.bind(i,auto_stop)):return
+ 	_drop_driver()
+ 	_remember()
+@@ -375,6 +383,9 @@
+ 	_reset_view()
+ 
+ func resume()->void:
++	if stops.is_empty():
++		_regional_guide()
++		return
+ 	if _needs_trail(resume):return
+ 	_drop_driver()
+ 	# Explicit opt-in is the only transition that projects the visitor
+@@ -483,7 +494,7 @@
+ func take_photo()->void:
+ 	if postcard or mode_map or returning:return
+ 	postcard=true
+-	finds.show_world()
++	if host.code!="VOGS":finds.show_world()
+ 	var was:bool=ui.visible
+ 	ui.hide()
+ 	if OS.has_feature("web") and trail.ground.region:
+@@ -555,7 +566,7 @@
+ 	var title:=g.field.label_at(p)
+ 	if survey:h=survey.yaw
+ 	elif pin.is_finite() and pin.distance_to(choose)>3.:h=Rover.angle(pin-choose)
+-	elif g.field.BEARINGS[host.code].has(title) and g.field.labels[title].distance_to(p)<.1:
++	elif g.field.BEARINGS.get(host.code,{}).has(title) and g.field.labels[title].distance_to(p)<.1:
+ 		h=deg_to_rad(g.field.BEARINGS[host.code][title])
+ 	elif g.field.material(choose)>=5:
+ 		# Start looking down the road. Steering remains completely free.
+@@ -598,6 +609,9 @@
+ 	g.region.confirm(rover.pos.x,rover.pos.y,h)
+ 
+ func return_to_trail()->void:
++	if stops.is_empty():
++		toggle_map()
++		return
+ 	if _needs_trail(return_to_trail):return
+ 	var near:=trail.ground.nearest(here())
+ 	relocate(near.w)
+@@ -700,7 +714,7 @@
+ 	if survey and not key in [KEY_H,KEY_O,KEY_N,KEY_F,KEY_C,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
+ 		_survey_action(key)
+ 		return
+-	if ui.dispatch.act(key):return
++	if host.code!="VOGS" and ui.dispatch.act(key):return
+ 	if key==KEY_U:
+ 		return_to_spot()
+ 		return
+@@ -771,7 +785,7 @@
+ 			elif not roaming:resume()
+ 		KEY_Q,KEY_E:
+ 			if not roaming:show_stop(next_stop(-1 if key==KEY_Q else 1))
+-			elif key==KEY_E:ui.dispatch.toggle()
++			elif key==KEY_E and host.code!="VOGS":ui.dispatch.toggle()
+ 		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:show_stop(key-KEY_1)
+ 		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:look(0.,0.,.15)
+ 		KEY_MINUS,KEY_KP_SUBTRACT:look(0.,0.,-.15)
+@@ -1058,7 +1072,7 @@
+ 		# Let the radio clock run, but never sweep a pickup or delivery
+ 		# across a rescue, from midair or in deep water.
+ 		if guided_step or aloft or rover.air.active or rover.returns.waiting>.0:from=rover.pos
+-		finds.advance(dt,from,rover.pos)
++		if host.code!="VOGS":finds.advance(dt,from,rover.pos)
+ 		pace=rover.speed
+ 		bearing=Rover.vector(Rover.forward(rover.heading),.0)
+ 		_navigation()
+@@ -1229,4 +1243,4 @@
+ 		if guide.has_method("animate"):guide.animate(clock)
+ 	host.forecast.pose(clock)
+ 	tracks.present(clock,roaming,camera)
+-	finds.show_world()
++	if host.code!="VOGS":finds.show_world()
+--- a/forecast.gd
++++ b/forecast.gd
+@@ -5,7 +5,7 @@
+ 	"GRSM":"Leaf fall", "YOSE":"Sun shower", "ACAD":"Sea fog",
+ 	"REDW":"Forest mist", "ROMO":"Snow", "YELL":"Steam",
+ 	"MORA":"Snow", "OLYM":"Rain", "WHSA":"Gypsum drift",
+-	"LAVO":"Lake mist", "SUCR":"Cinder gusts", "JOTR":"Sand gusts", "BRCA":"Snow"
++	"LAVO":"Lake mist", "SUCR":"Cinder gusts", "VOGS":"Sand gusts", "JOTR":"Sand gusts", "BRCA":"Snow"
+ }
+ 
+ static func mode(code:String,weather:int)->String:
+@@ -55,7 +55,7 @@
+ 	_spray=_layer("Wheel spray",preload("forecast_spray.gdshader"),quad,12*340)
+ 	if not stage.get("trail"):stage.ruts.connect_surface(stage.route_props._cork)
+ 	_spray.material_override.set_shader_parameter("soil",grain)
+-	var length:float=stage.route.length
++	var length:float=.0 if stage.code=="VOGS" else stage.route.length
+ 	_litter=_layer("Leaf litter",preload("forecast_maple.gdshader"),_leaves.multimesh.mesh,ceili(length/.88))
+ 	_litter.material_override.set_shader_parameter("carpet",true)
+ 	_banks=_layer("Banks of mist",preload("forecast_mist.gdshader"),quad,ceili(length/4.8))
+--- a/race.gd
++++ b/race.gd
+@@ -222,6 +222,7 @@
+ 
+ func _init(r:RefCounted) -> void:
+ 	route=r
++	if not route:return # A streaming visit has weather but no race spline.
+ 	verges=Verges.new(r)
+ 	for data in [out_time,edge,water,bank_depth,wash,finish_at,rescues]:
+ 		data.resize(DRIVERS)

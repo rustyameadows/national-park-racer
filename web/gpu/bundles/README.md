@@ -4,7 +4,7 @@
 
 [Version fingerprint](../asset-lock.json) · [Driver transforms](../rig.json) · [Play surfaces](../support/README.md) · [Placement and shaders](../runtime/) · [Inspect the playable world](../inspection.md) · [Region reader](../../../geography/regions/README.md) · [Source designs](../../../art/README.md)
 
-From the repository root, `python3 web/gpu/assetio.py verify` checks the 28 catalogues, every referenced page and support file, the 468 assembled driver and kart parts, the 185 shape weights and the paired runtime. It prints **World** and **Full asset set** fingerprints. Compare the Git commit and both fingerprints across machines. This verification only needs Python 3.11 or later. Add `--game /path/to/game` to compare a separate export against the checkout. The world fingerprint includes shared rendering and placement code. A lighting-only change can therefore move it too.
+From the repository root, `python3 web/gpu/assetio.py verify` checks all catalogues, every referenced page and support file, the 468 assembled driver and kart parts, the 185 shape weights and the paired runtime. It prints **World** and **Full asset set** fingerprints. Compare the Git commit and both fingerprints across machines. This verification only needs Python 3.11 or later. Add `--game /path/to/game` to compare a separate export against the checkout. The world fingerprint includes shared rendering and placement code. A lighting-only change can therefore move it too.
 
 ## Which pieces make up a park?
 
@@ -16,6 +16,8 @@ From the repository root, `python3 web/gpu/assetio.py verify` checks the 28 cata
 | Model library, materials, contacts and survey insets | [JOTR-kit](JOTR-kit.json) | [OLYM-kit](OLYM-kit.json) | [YOSE-kit](YOSE-kit.json) |
 | Local vegetation measurements and shore geometry | [JOTR-stands](JOTR-stands.json) | [OLYM-stands](OLYM-stands.json) | [YOSE-stands](YOSE-stands.json) |
 | Race | [JOTR](JOTR.json) | [OLYM](OLYM.json) | [YOSE](YOSE.json) |
+
+**Valley of the Gods and Moki Dugway** are one streamed Explore district. Use [VOGS-region](VOGS-region.json) for paths, grades and terrain, [VOGS-kit](VOGS-kit.json) for the 1 m sheets, rock shells and props, [VOGS-stands](VOGS-stands.json) for their placement and [VOGS-walk](VOGS-walk.json) for coordinate scale, lighting and the journal reference. Start with the [field notes and coordinate convention](../../../geography/fieldwork/cedar-mesa/README.md). There is no resident race mesh here.
 
 The other race-only courses are [Acadia](ACAD.json), [Bryce Canyon](BRCA.json), [Great Smoky Mountains](GRSM.json), [Lassen Volcanic](LAVO.json), [Mount Rainier](MORA.json), [Redwood](REDW.json), [Rocky Mountain](ROMO.json), [Sunset Crater Volcano](SUCR.json), [White Sands](WHSA.json) and [Yellowstone](YELL.json).
 

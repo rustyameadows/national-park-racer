@@ -1,6 +1,7 @@
 // Selected drives on the same public road lines as the map, road material
 // and collision. No tracks are made for these. The onboard driver gets only
 // a steering reference and target speeds. The player can take over at any time.
+import {mesaDrive} from './mesa.js';
 import {redwoodRoute} from './mariposa.js';
 import {solRoute} from './solduc.js';
 import {ridgeDrive} from './hurricane.js';
@@ -100,7 +101,8 @@ function fit(values,k){
  });
 }
 export function excursion(park,stop){
- const trip=drives[stop.mode];if(!trip)return;
+ const mesa=park.meta.code==='VOGS';
+ const trip=mesa?mesaDrive(park,stop):drives[stop.mode];if(!trip)return;
  const crest=stop.mode==='keys';
  const twin=stop.mode==='arch'||stop.mode==='heart';
  const sol=stop.mode==='sol',falls=stop.mode==='falls';
@@ -108,7 +110,7 @@ export function excursion(park,stop){
  const loop=giant||carriage||stop.mode==='garden'||twin||falls;
  const point=stop.mode==='glacier';
  const ridge=stop.mode==='hurricane';
- const center=grove||giant||carriage?redwoodRoute(park,stop):sol||falls?solRoute(park,stop):twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
+ const center=mesa?trip.path:grove||giant||carriage?redwoodRoute(park,stop):sol||falls?solRoute(park,stop):twin?twinLine(park,stop):ridge?ridgeDrive(park,stop):point?pointLine(park,stop):loop?gardenLine(park,stop):crest?keysTour(park,stop):line(park,stop,trip);
  const beach=stop.mode==='mora';
  if(beach){
   // Leave the road on the gravel lot. The last 30 m are a kart line
@@ -117,10 +119,10 @@ export function excursion(park,stop){
       [-52631,-7213],[-52636,-7212],[-52641.5,-7209.6],[-52647.3,-7205.24]])center.push({x,z});
  }
  const fine=regular(center,.4).values;
- const course=grove||ridge?fit(fit(fit(fine,5),5),5):loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
+ const course=mesa?fit(fit(fine,3),3):grove||ridge?fit(fit(fit(fine,5),5),5):loop?fit(fit(fit(fine,2),2),2):crest?fit(fit(fit(fine,3),3),3):fit(fit(fit(fine,8),8),8);
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
-  let side=1.43;
+  let side=mesa?(stop.mode==='highways'||stop.mode==='cedars'?1.38:.23):1.43;
   if(beach)side*=clamp((p.x+52607)/19,0,1);
   // Clear the entrance booth in the inbound lane before merging.
   else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
@@ -154,6 +156,7 @@ export function excursion(park,stop){
   const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  if(mesa&&['dugway','ascent','switchbacks'].includes(stop.mode))speed[i]=Math.min(speed[i],8.73,pace*.84);
   if(trip.gate){
    const span=stop.mode==='westGate'?Math.hypot(p.x+8132.9,p.z+8261.4):
     stop.mode==='northGate'?Math.hypot(p.x-12391.49,p.z+7024.88):Infinity;

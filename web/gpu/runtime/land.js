@@ -43,7 +43,7 @@ export function lines(input){
  return all;
 }
 export class District {
- constructor(meta,vertical,paths){
+ constructor(meta,vertical,paths,profile=null){
   this.meta=meta;this.width=meta.bounds[2]/meta.tile;this.height=meta.bounds[3]/meta.tile;
   this.base=unpack(vertical,meta.bounds[2]/meta.coarse+1);
   this.x0=meta.bounds[0];this.z0=meta.bounds[1];
@@ -53,13 +53,29 @@ export class District {
   if(meta.code==='OLYM'){mora(meta,this.roads);solApproach(this.roads)}
   this.rings=this.roads.filter(s=>!s.kind);
   this.bins=new Map();this.rows=new Map();
+  const heights=profile&&new Float32Array(profile.buffer,profile.byteOffset,profile.byteLength/4);
+  let station=0;
   for(const line of this.roads){
    const {xy,kind}=line;
+   if(heights&&kind){
+    line.grade=heights.subarray(station,station+xy.length/2);
+    station+=xy.length/2;
+   }
+   const widths=meta.flares?.[meta.names[line.name]];
+   if(widths?.length){
+    line.widen=new Float32Array(xy.length/2);
+    for(let i=1;i<widths.length;i++){
+     const [start,a]=widths[i-1],[end,b]=widths[i];
+     for(let j=start;j<=end;j++)line.widen[j]=a+(b-a)*(j-start)/Math.max(1,end-start);
+    }
+   }
    for(let j=2;j<xy.length;j+=2){
     const x=xy[j-2],z=xy[j-1],dx=xy[j]-x,dz=xy[j+1]-z;
     const lowX=Math.floor(Math.min(x,x+dx)/256),lowZ=Math.floor(Math.min(z,z+dz)/256);
     const highX=Math.floor(Math.max(x,x+dx)/256),highZ=Math.floor(Math.max(z,z+dz)/256);
     const edge={x,z,dx,dz,inv:1/(dx*dx+dz*dz),kind,name:line.name};
+    if(line.widen)edge.widen=[line.widen[j/2-1],line.widen[j/2]];
+    if(line.grade)edge.deck=[line.grade[j/2-1],line.grade[j/2]];
     for(let v=lowZ;v<=highZ;v++){
      if(kind===0){
       if(!this.rows.has(v))this.rows.set(v,[]);
@@ -73,6 +89,7 @@ export class District {
     }
    }
   }
+  if(heights&&station!==heights.length)throw Error('Road elevations do not match the centreline.');
  }
  baseY(x,z){
   const {width,q}=this.base;
@@ -150,8 +167,8 @@ export function surface(patch,x,z,margin=0){
  if(patch.garden&&boards(x,z,true)>-1e3)return 2;
  if(patch.bridge&&onBridge(x,z))return 5;
  const kind=a[k+1]&7;
- if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+.14*margin)return patch.grove&&kind===2?1:roadType(kind);
+ if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+(patch.flares?a[k+2]/24:0)+.14*margin)return patch.grove&&kind===2?1:roadType(kind);
  if(a[k+3]<8+margin)return 1;
- return a[k+2]>75?4:0;
+ return !patch.flares&&a[k+2]>75?4:0;
 }
 export function roadWidth(kind){return kind===6?3.64:kind===5?2.85:kind===2?1.2192:2.35}

@@ -6,7 +6,7 @@ const Departures=(()=>{
  const slugOf=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
  const file=(code,i)=>'art/places/'+code+'-'+i+'.webp';
  const current=()=>options[destination];
- const away=()=>destination>0&&current();
+ const away=()=>(destination>0||tag==='VOGS')&&current();
  const suffix=()=>away()?'&place='+slugOf(current()):'';
  function graphics(){
   if(!checked)return 'Checking hardware…';
@@ -16,10 +16,11 @@ const Departures=(()=>{
   destination=i;
   const p=current(),home=parks[tag][2];
   const visible=options.length>0;
-  const available=visible&&i>0;
-  const warning=linkRequested&&checked&&!available&&openParks.includes(tag);
+  const district=tag==='VOGS';
+  const available=visible&&(i>0||district);
+  const warning=(linkRequested||district)&&checked&&!available&&openParks.includes(tag);
   $('startNotice').hidden=!warning;
-  if(warning)$('startNotice').textContent=listing?
+  if(warning)$('startNotice').textContent=district?'This drive needs WebGPU. Try another browser or pick one of the other parks.':listing?
     'That start is unavailable. Choose a starting point above.':
     'This link needs WebGPU. You can still explore '+home+' in this browser.';
   $('trail').textContent=available?p.name:home;
@@ -27,8 +28,9 @@ const Departures=(()=>{
   $('startHere').hidden=!visible;
   $('atName').textContent=available?p.name:home;
   $('startHere').setAttribute('aria-label','Starting point · '+$('atName').textContent);
-  $('ranger').hidden=available||!openParks.includes(tag);
-  $('guide').hidden=!openParks.includes(tag)||(available&&!p.mode);
+  $('launch').disabled=district&&checked&&!listing;
+  $('ranger').hidden=district||available||!openParks.includes(tag);
+  $('guide').hidden=(district&&!available)||!openParks.includes(tag)||(available&&!p.mode);
   $('guideLabel').textContent=available?'Guided drive':'Guided visit';
   $('guide').title=available?(p.minutes?'About '+p.minutes+' min. ':'')+'Steer or accelerate to take over':'Watch the park’s original trail tour';
   const art=available?file(tag,i):'art/'+tag+(openParks.includes(tag)?'':'-race')+'.webp';
@@ -63,7 +65,7 @@ const Departures=(()=>{
   const row=p=>'<button class="departure" aria-pressed="'+(p.i===destination)+'" data-place="'+p.i+'">'+
    '<img alt="" src="'+file(tag,p.i)+'">'+
    '<span><b>'+p.name+'</b><small>'+p.sub+'</small></span>'+
-   (p.camp?'<em class="atCamp">'+listing.gateGlyph(p)+'Campground</em>':p.mode?'<em>'+(listing.gateGlyph(p)||icon(p.i?'right':'book'))+(p.i?'Guided drive'+(p.minutes?' · ~'+p.minutes+' min':''):'Guided visit')+'</em>':'')+'</button>';
+   (p.camp?'<em class="atCamp">'+listing.gateGlyph(p)+'Campground</em>':p.mode?'<em>'+(listing.gateGlyph(p)||icon(p.i||tag==='VOGS'?'right':'book'))+(p.i||tag==='VOGS'?'Guided drive'+(p.minutes?' · ~'+p.minutes+' min':''):'Guided visit')+'</em>':'')+'</button>';
   const order=[...options.filter(p=>p.mode),...options.filter(p=>!p.mode&&!p.camp),...options.filter(p=>p.camp)];
   return '<p class="placesLead">Choose where to start exploring. You can travel again from the park map.</p>'+
    '<div class="departures">'+order.map(row).join('')+'</div>';
@@ -107,6 +109,6 @@ const Departures=(()=>{
    await new Promise(requestAnimationFrame);
   }
  }
- return {discover,graphics,waiting:()=>linkRequested&&!checked,choosePark,current,away,suffix,cards,select,arrive,
+ return {discover,graphics,waiting:()=>(linkRequested||tag==='VOGS')&&!checked,choosePark,current,away,suffix,cards,select,arrive,
   files:code=>listing&&openParks.includes(code)?listing.stopsFor(code,{}).map(p=>file(code,p.i)):[]};
 })();

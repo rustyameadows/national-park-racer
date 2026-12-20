@@ -1,0 +1,90 @@
+[
+  {
+    "id": "00-002",
+    "study": "Upper road marker, green field and historic spelling",
+    "source": "https://commons.wikimedia.org/wiki/File:Mokee_Dugway02.jpg"
+  },
+  {
+    "id": "00-003",
+    "study": "Yellow board and vegetation at the bottom",
+    "source": "https://commons.wikimedia.org/wiki/File:At_the_Bottom_%284075452404%29.jpg"
+  },
+  {
+    "id": "04-003",
+    "study": "Hairpins, grade and turns stacked in elevation",
+    "source": "https://commons.wikimedia.org/wiki/File:Going_Up%21_%284074709631%29.jpg"
+  },
+  {
+    "id": "04-006",
+    "study": "Exposed shelves and silhouette from above",
+    "source": "https://commons.wikimedia.org/wiki/File:Moki_Dugway.jpg"
+  },
+  {
+    "id": "05-009",
+    "study": "Approach to Castle Butte",
+    "source": "https://commons.wikimedia.org/wiki/File:A287%2C_Valley_of_the_Gods%2C_Utah%2C_USA%2C_2008.JPG"
+  },
+  {
+    "id": "05-012",
+    "study": "Castle shoulder and ledge rhythm",
+    "source": "https://commons.wikimedia.org/wiki/File:Castle_Butte_-_panoramio_%281%29.jpg"
+  },
+  {
+    "id": "05-015",
+    "study": "Castle Butte outline and neck",
+    "source": "https://commons.wikimedia.org/wiki/File:Castle_Butte.jpg"
+  },
+  {
+    "id": "08-001",
+    "study": "Broad deck of Battleship Rock",
+    "source": "https://commons.wikimedia.org/wiki/File:Battleship_Rock%2C_Utah.jpg"
+  },
+  {
+    "id": "08-002",
+    "study": "Distant break toward the east wall",
+    "source": "https://commons.wikimedia.org/wiki/File:Battleship_Rock%2C_Valley_Of_The_Gods.jpg"
+  },
+  {
+    "id": "09-009",
+    "study": "Rooster crown and stem",
+    "source": "https://commons.wikimedia.org/wiki/File:Valley_of_the_Gods_-_Rooster_Butte.jpg"
+  },
+  {
+    "id": "09-010",
+    "study": "Fold of the approach below the buttes",
+    "source": "https://commons.wikimedia.org/wiki/File:Valley_of_the_Gods_sep_2012_02.jpg"
+  },
+  {
+    "id": "10-004",
+    "study": "Setting Hen road view",
+    "source": "https://commons.wikimedia.org/wiki/File:Hitting_the_road_in_the_Valley_of_the_Gods_%288227806909%29.jpg"
+  },
+  {
+    "id": "11-003",
+    "study": "Seven Sailors profile",
+    "source": "https://commons.wikimedia.org/wiki/File:Valley_of_the_Gods_-_panoramio.jpg"
+  },
+  {
+    "id": "12-003",
+    "study": "Colour and scale of the west approach",
+    "source": "https://commons.wikimedia.org/wiki/File:Valley_of_the_Gods%2C_near_Bluff%2C_Utah.jpg"
+  },
+  {
+    "id": "valley",
+    "study": "Valley road alignment and junctions",
+    "source": "https://www.blm.gov/sites/default/files/documents/files/BLMUtahValleyOfTheGodsMap.pdf",
+    "sha256": "9087167c1bb4dbf06f92d750196a35ef4d9828a7e618bb066ca90128c5b91292"
+  },
+  {
+    "id": "brochure",
+    "study": "Names, order of silhouettes and visitor views",
+    "source": "https://www.blm.gov/sites/default/files/documents/files/VoGbrochure.pdf",
+    "sha256": "d08185e6696b991b38d8d2d65168bed949ef88b000565e4f3585e1daba68fe79"
+  },
+  {
+    "id": "cedar",
+    "study": "Cedar Mesa context",
+    "source": "https://www.blm.gov/sites/default/files/docs/2022-04/2021-2%20Cedar%20Mesa%20Trip%20Planner.pdf",
+    "sha256": "587b90dbe54d31dc202e92965e8dfcbf178fd7a4caac4892772c63a0f088dd66"
+  }
+]

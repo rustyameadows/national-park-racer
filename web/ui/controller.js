@@ -224,7 +224,7 @@ const Controller=(()=>{
   }
   if(!sheetEl.open&&['prev','next'].includes(k)){
    const i=openParks.indexOf(tag);
-   choose(openParks[(Math.max(i,0)+(k==='next'?1:2))%3]);
+   choose(openParks[(Math.max(i,0)+(k==='next'?1:openParks.length-1))%openParks.length]);
    focus(home());return;
   }
   move(k,t);

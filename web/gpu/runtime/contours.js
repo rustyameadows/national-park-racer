@@ -25,7 +25,7 @@ import {clamp,smooth,unpack,bilinear,District,radius,W,span,maskSide,tile,roadWi
 
 export class Field extends District {
  constructor(meta,vertical,paths,rim,visit,scale){
-  super(meta,vertical,paths);
+  super(meta,vertical,paths,meta.regionOnly?rim:null);
   if(meta.code==='YOSE')groveGrades(this);
   if(meta.code==='OLYM'){profileRidge(this);solGrades(this)}
   this.pages=new Map();this.rim=new Float32Array(rim.buffer);
@@ -96,6 +96,7 @@ export class Field extends District {
      // texel may cover both painted stripes and a sliver of road.
      const sign=(px*dz-pz*dx)<0?-1:1;
      const signed=4096+sign*Math.min(4095,Math.round(gap*384));
+     if(this.meta.flares)a[l+2]=e.widen?Math.round(24*(e.widen[0]+(e.widen[1]-e.widen[0])*(part+s)/n)):0;
      a[l]=signed>>5;a[l+1]=kind+((signed&31)<<3);fall[k]=h0+(h1-h0)*s;
     }
     h0=h1;
@@ -119,7 +120,7 @@ export class Field extends District {
    const u1=Math.min(w-1,Math.ceil((Math.max(ox,ox+dx)+6)/2));
    const v0=Math.max(0,Math.floor((Math.min(oz,oz+dz)-6)/2));
    const v1=Math.min(w-1,Math.ceil((Math.max(oz,oz+dz)+6)/2));
-   const half=roadWidth(e.kind),channel=e.kind===4?1:0;
+   const half=roadWidth(e.kind)+(e.widen?.[0]||0),channel=e.kind===4?1:0;
    for(let j=v0;j<=v1;j++)for(let i=u0;i<=u1;i++){
     const u=i*2-ox,v=j*2-oz,t=clamp((u*dx+v*dz)*e.inv,0,1);
     const d=Math.sqrt((u-dx*t)**2+(v-dz*t)**2);
@@ -131,12 +132,25 @@ export class Field extends District {
   lighting(this,x,z,w,a);
   return a;
  }
+ relief(x,z,old){
+  // Overlap always carries identical measurements from the same lattice.
+  // Select the sheet furthest from its skirt, independent of request order.
+  let sheet,margin=0;
+  for(const g of this.cuts){
+   const a=x-g.x,b=z-g.z;
+   const edge=Math.min(a,b,g.width-a-1,g.height-b-1);
+   if(edge>margin){sheet=g;margin=edge;if(edge>=g.skirt)break}
+  }
+  if(!sheet)return old;
+  return old+(read(sheet,x,z)-old)*smooth(1,sheet.skirt,margin);
+ }
  y(x,z){
   const ux=(x-this.x0)*.125,vz=(z-this.z0)*.125;
   const ix=Math.floor(ux/256),iz=Math.floor(vz/256);
   const page=this.pages.get(iz*this.width+ix);
   const h=!page||ix<0||ix>=this.width?this.baseY(x,z):bilinear(page.q,257,ux-ix*256,vz-iz*256);
   let primary=this.precision?lookout(this.precision,x,z,h):h;
+  if(this.cuts)primary=this.relief(x,z,primary);
   if(this.meta.code==='JOTR')primary=foundation(x,z,primary);
   if(this.alpine)for(const grid of this.alpine)primary=lookout(grid,x,z,primary);
   return (this.beachSurvey?lookout(this.beachSurvey,x,z,primary):primary)-this.datum;
@@ -249,6 +263,10 @@ export class Field extends District {
    if(h>7.71&&z< -6200){c=60;stone=.84;habitat*=.18}
    if(h<3.01)c=80;
   }
+  if(this.cuts){
+   if(distance<300)h+=(this.relief(x,z,h)-h)*(1-smooth(182,300,distance));
+   else if(distance>6400)h-=(dx*dx+dz*dz)/12742000;
+  }
   if(this.meta.code==='JOTR')h=foundation(x,z,h,distance);
   h-=this.datum;
   if(distance<256){
@@ -256,11 +274,11 @@ export class Field extends District {
    const kind=this.road[k*4+1]&7;
    if(kind===3){c=50;habitat=0;stone=0}
    else if(kind){
-    const d=Math.abs(32*(this.road[k*4]-128)+(this.road[k*4+1]>>3))/384,road=roadWidth(kind);
+    const d=Math.abs(32*(this.road[k*4]-128)+(this.road[k*4+1]>>3))/384,road=roadWidth(kind)+(this.meta.flares?this.road[k*4+2]/24:0);
     // Fit the measured road surface and a narrow gravel verge before
     // dropping to water. A snapped shore vertex must not pull the painted
     // edge of the road below the lake, even when the two lines coincide.
-    const fit=(1-smooth(road+.48,road+5.25,d))*(1-smooth(188,255,distance))*
+    const fit=(1-smooth(road+.48,road+(this.meta.flares?3.28:5.25),d))*(1-smooth(188,255,distance))*
      (this.precision?smooth(112,179,Math.max(Math.abs(x+1395),Math.abs(z-9750))):1);
     h+=(this.bed[k]-h)*fit;
     if(d<=road+.34)c=50;
@@ -297,7 +315,7 @@ export class Field extends District {
    h=fallsCut(x,z,h+this.datum)-this.datum;
    if(h+this.datum<599.33){c=60;habitat=0;stone=.85}
   }
-  h=this.rimY(x,z,h);
+  if(!this.meta.regionOnly)h=this.rimY(x,z,h);
   if(this.siteRim){
    const ex=x-9264,ez=z-1480;
    const border=Math.max(-ex,-ez,ex-1344,ez-1216);
@@ -311,6 +329,7 @@ export class Field extends District {
   return h;
  }
  build(x,z){
+  if(this.meta.regionOnly)this.cuts=Array.from(this.pages.values()).filter(g=>g.skirt);
   this.precision=this.pages.get('lookout')||this.pages.get('garden')||this.pages.get('twin')||this.pages.get('tioga')||this.pages.get('mora')||this.pages.get('glacier')||this.pages.get('solduc')||this.pages.get('mariposa');
   if(this.precision?.name==='solduc'||this.precision?.name==='mariposa')slopeApron(this,this.precision);
   this.beachSurvey=this.pages.get('rialto');
@@ -326,7 +345,7 @@ export class Field extends District {
   const N=radius*2;
   // Nested rings on a fixed global grid. Vertices on the outer seam are
   // interpolated onto the NEXT ring, so LOD changes have no open seams.
-  const levels=this.mountains?(this.meta.pacific?[1,4,16,32,64,128,256,512,1024]:[1,4,16,64,128,256,512,1024]):
+  const levels=this.meta.regionOnly?[1,4,8,16,32,64,128,256,512]:this.mountains?(this.meta.pacific?[1,4,16,32,64,128,256,512,1024]:[1,4,16,64,128,256,512,1024]):
    this.meta.code==='JOTR'?[1,4,16,64,256]:[1,4,16,32,64,128,256];
   const count=levels.reduce((n,step,i)=>n+64-(i?(8*levels[i-1]/step)**2:0),0);
   const vb=new Uint8Array(count*(tile+1)**2*32);
@@ -341,7 +360,47 @@ export class Field extends District {
    grids.push({step,height,type,density,stone});
   }
   if(this.meta.code==='JOTR')pitchGrades(this,x,z,grids);
+  // The tyres still use the measured surface. Recess only the visual
+  // copy under a fixed sculpt, so a changing clipmap never fills in an
+  // undercut or bridges two adjacent towers.
   const alt=grids[0].height;
+  if(this.faces){
+   // Keep real ground for all instance roots. Recessing the render
+   // copy must not bury the vegetation under an authored ledge.
+   for(let i=0;i<3;i++)grids[i].support=grids[i].height.slice();
+   grids[0].height=alt.slice();
+   for(const [px,pz,rx,rz,foot,rim] of this.faces){
+    const floor=foot-this.datum;
+    for(const {height,step} of grids){
+     const u=px-x,v=pz-z;
+     if(Math.abs(u)>rx+step*radius||Math.abs(v)>rz+step*radius)continue;
+     const x0=Math.max(0,Math.ceil((u-rx)/step)+radius),x1=Math.min(N,Math.floor((u+rx)/step)+radius);
+     const z0=Math.max(0,Math.ceil((v-rz)/step)+radius),z1=Math.min(N,Math.floor((v+rz)/step)+radius);
+     for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+      const k=j*W+i;
+      const rise=height[k]-floor;
+      if(rise<=9.)continue;
+      const w=Math.min(rx-Math.abs((i-radius)*step-u),rz-Math.abs((j-radius)*step-v));
+      height[k]-=Math.min(107,(rise-9)*.87)*smooth(rim*.59,rim+7,w)*smooth(9,24,rise);
+     }
+    }
+   }
+  }
+  if(this.skyline){
+   // The permanent rim takes over outside the local road network.
+   // Submerge only the coarse rolling rings. The same outer horizon
+   // comes back into view beyond the last measured vista cell.
+   for(const {height,step} of grids){
+    if(step<16)continue;
+    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+     const dx=(i-radius)*step,dz=(j-radius)*step;
+     const w=Math.max(Math.abs(dx),Math.abs(dz));
+     if(w<1412)continue;
+     const border=32768-Math.max(Math.abs(x+dx+4096),Math.abs(z+dz-12288));
+     height[j*W+i]-=602*smooth(1412,2910,w)*smooth(1600,3280,border);
+    }
+   }
+  }
   // Resolve a level from the water interior before fitting the bank. Broad
   // lakes carry one level. A descending river keeps its longitudinal grade.
   const pool=[];
@@ -365,7 +424,7 @@ export class Field extends District {
    }
   }
   // Shore data used by the tires and the shader comes from the same cells.
-  for(let j=0;j<2*N;j++)for(let i=0;i<2*N;i++){
+  if(!this.meta.flares)for(let j=0;j<2*N;j++)for(let i=0;i<2*N;i++){
    const k=(Math.floor(j*.5))*W+Math.floor(i*.5);
    const f=(i&1)*.5,g=(j&1)*.5;
    const w=(fine[k]===80)*(1-f)*(1-g)+(fine[k+1]===80)*f*(1-g)+(fine[k+W]===80)*(1-f)*g+(fine[k+W+1]===80)*f*g;
@@ -431,7 +490,7 @@ export class Field extends District {
   if(falls)for(let k=0;k<mask.length;k+=4){
    if((mask[k+1]&7)===2){mask[k]=255;mask[k+1]=0}
   }
-  const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  const patch={vb,blocks,alt,mask,flares:!!this.meta.flares,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR',this.meta.code),garden:this.precision?.name==='garden'};
   // Beyond the contact grid, the campground silhouettes still have to
   // sit on the same slope as their props. Reuse the existing 4 m ring.
   if(this.meta.code==='JOTR'&&valleyPage(x,z))patch.valleyBed=grids[1].height;
@@ -453,7 +512,8 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
  try{
   if(action==='nursery'){
    field.layers=Object.fromEntries(event.data.data.heights.map(a=>[a.name,a]));
-   field.kit=nursery(event.data.data);
+   field.faces=event.data.data.faces;
+   field.kit=nursery(event.data.data);field.skyline=event.data.data.skyline;
    if(event.data.data.banks)field.banks=new Banks(event.data.data.banks);
    return;
   }
