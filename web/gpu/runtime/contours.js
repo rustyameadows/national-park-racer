@@ -99,7 +99,7 @@ export class Field extends District {
     h0=h1;
    }
   }
-  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a);arrivals(x,z,a)}
+  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a);arrivals(x,z,a,this,fall)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a);pointParking(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
   this.road=a;this.bed=fall;this.junctions=junctions;

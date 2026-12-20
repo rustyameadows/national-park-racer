@@ -130,7 +130,8 @@ export function ridgeParking(cx,cz,map){
  ].map(sweep);
  paint(alpine,cx,cz,map);
 }
-export function paint(sites,cx,cz,map,blendLane=false){
+export function paint(sites,cx,cz,map,blendLane=false,gravel=null){
+ const material=gravel?4:3;
  for(const site of sites){
   if(cx+256<site.x||cz+256<site.z||cx>site.x+498||cz>site.z+520)continue;
   for(const [v,left,row] of site.rows){
@@ -151,9 +152,15 @@ export function paint(sites,cx,cz,map,blendLane=false){
     // Skip the feather here so it cannot erase the walk's contact strip.
     if(kind===2&&old<477)continue;
     // Union with the access lane at the mouth of each turnout.
-    if(kind===3&&blendLane===true)gap=Math.min(gap,old);
+    if(kind===material&&blendLane===true)gap=Math.min(gap,old);
     if(kind===5)gap=Math.min(gap,Math.max(0,old-192));
-    map[k]=128+(gap>>5);map[k+1]=3+((gap&31)<<3);
+    // A dirt turnout can reach well beyond the graded lane. The grade
+    // buffer outside that lane has no sample. Carry the local survey
+    // across the apron, leaving the actual lane height unchanged.
+    if(gravel&&(kind!==4||old>384*4)){
+     gravel.fall[k/4]=gravel.field.y(cx+(i-512)*.5,cz+(j-512)*.5);
+    }
+    map[k]=128+(gap>>5);map[k+1]=material+((gap&31)<<3);
    }
   }
  }

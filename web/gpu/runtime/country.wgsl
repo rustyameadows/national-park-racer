@@ -832,6 +832,19 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let ragged=1.-smoothstep(.0,1.11,outside+.14*(rock.g-.47));
  asphalt*=max(.28,stain-.094*tireLane+.24*(m.g-.39)+.38*(grit.b-.33)-sealing);
  asphalt=mix(asphalt,gravel,ragged*(.034+.223*(1.-scatter)));
+ // Fine, pale wash gravel at Sheep Pass and on Geology Tour Road.
+ // The darker compacted ruts follow the measured lane. Fade the pair
+ // at intersections and across the wider stopping apron.
+ if(desert&&kind==4.&&p.x>4650.&&p.x<11000.&&p.z>879.&&p.z<12680.){
+  let gully=sat(1.-abs(band.z-outside)*1.6);
+  let ridge=exp(-sq((gap-.836+.053*(grit.g-.5))*4.12));
+  let verge=exp(-sq((outside-.24+.15*(chip.g-.5))*2.76));
+  let gritBed=mix(vec3f(.321,.212,.132),vec3f(.646,.509,.344),
+   sat(.274+.362*grit.g+.164*chip.r+.513*(fines.r-.5)+.273*(variation-.5)));
+  let tracks=1.-.225*ridge*gully-.31*verge-.106*(1.-smoothstep(.1,1.,gap))*gully;
+  let worn=gritBed*tracks*(.86+.263*scatter+.33*(grit.b-.441)+.217*(chip.g-.532));
+  asphalt=mix(asphalt,worn,(1.-joint*transition)*.871);
+ }
  if(kind>5.49){
   let valley=u.site.x==2.&&abs(p.z)<3370.&&abs(p.x)<6200.;
   let turnout=coast&&p.x>7349.&&p.x<7438.&&p.z> -10158.&&p.z< -10079.;

@@ -310,6 +310,60 @@ function testParkBoulevard(f){
   for(const [u,v] of soil)assert.equal(surface(a,u,v),0);
  }
 }
+function testSheepPass(f){
+ const count=(patch,name)=>patch.vegetation.actors.filter((val,i)=>i%10===0&&val===f.kit.ids.get(name)).length;
+ const pass=patch(f,4352,1408);
+ assert.equal(count(pass,'stationSwing'),2);
+ const camp=patch(f,4736,1600);
+ for(const [name,n] of [['stationSheep',1],['stationPlanks',1],['stationPassVault',6],
+    ['stationTable',18],['stationGrill',6],...Array.from({length:6},(_,i)=>['stationGroup'+(i+1),1])]){
+  assert.equal(count(camp,name),n,'Missing Sheep Pass fixture '+name);
+ }
+ assert.equal(surface(camp,4684,1609.5),5);
+ assert.equal(surface(camp,4730,1633),6);
+ for(const p of [pass,camp]){
+  const blockers=p.vegetation.colliders;
+  for(let i=0;i<blockers.length;i+=5){
+   const [x,z,r]=blockers.subarray(i,i+3);
+   const lane=f.nearest(x,z,8,4);
+   if(lane)assert(lane.distance>roadWidth(lane.way.kind)+r,'Obstruction in Sheep Pass approach '+x+','+z);
+  }
+ }
+ const tour=patch(f,7936,960);
+ for(const name of ['stationPassVault','stationGuide','stationBox','stationGuideKerb'])assert.equal(count(tour,name),1);
+ // The far edge of the stopping apron extends beyond the road grade
+ // buffer. Check every vertex around the post, map and vault.
+ for(let z=940;z<=985;z++)for(let x=7956;x<=7980;x++){
+  const y=contact(tour,x,z)+f.datum;
+  assert(y>1348.9&&y<1350.62,'Geology Tour apron grade '+x+','+z+' at '+y);
+ }
+ assert.equal(surface(tour,7964,968),6);
+ const way=f.roads.filter(s=>f.meta.names[s.name]==='Geology Tour Road');
+ assert.equal(way.length,1);
+ const {xy}=way[0];
+ let distance=0,joins=0,zone=tour;
+ for(let i=2;i<xy.length;i+=2){
+  const x0=xy[i-2],z0=xy[i-1],dx=xy[i]-x0,dz=xy[i+1]-z0;
+  const length=Math.hypot(dx,dz),n=Math.ceil(length);
+  assert(length>.1);
+  for(let j=0;j<n;j++){
+   if(distance+length*j/n<7)continue;
+   const x=x0+dx*j/n,z=z0+dz*j/n;
+   if(Math.max(Math.abs(x-zone.x),Math.abs(z-zone.z))>198){
+    const u=snap(x),v=snap(z);
+    f.trace(u,v);
+    zone={x:u,z:v,mask:f.road};
+   }
+   assert(f.inside(x,z));
+   assert.equal(surface(zone,x,z),6,'Broken gravel lane at '+x+','+z);
+  }
+  if(xy[i]===xy.at(-2)&&xy[i+1]===xy.at(-1))joins++;
+  distance+=length;
+ }
+ assert.equal(joins,2,'Pleasant Valley loop is disconnected');
+ assert(distance>18500&&distance<18800);
+ console.log('Sheep Pass, Geology Tour Road',Math.round(distance),'metres');
+}
 function testGranite(f){
  const profile=json('JOTR-kit').files;
  const s=new Granite(load(profile.stoneCaps),stones,f.datum,load(profile.arches));
@@ -559,6 +613,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
  if(code==='JOTR'){
   testGranite(f);
   testParkBoulevard(f);
+  testSheepPass(f);
   testBoundaries(f);
   testPlaza(f);
   testWaysides(f);

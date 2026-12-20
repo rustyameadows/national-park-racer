@@ -2,6 +2,7 @@
 // arriving visitor's right. Forward is uphill, towards the interior.
 import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
+import {geology,guideApron} from './queen.js';
 import {paint,sweep} from './pullouts.js';
 
 function site(x,z,bearing,level,rise){
@@ -34,6 +35,14 @@ export function alignment(coords){
 export function approaches(meta,roads){
  for(const road of roads){
   const name=meta.names[road.name];
+  if(name==='Sheep Pass Group Campground'){
+   if(road.west>=4708)road.kind=4;
+   else if(road.west>4330&&road.west<4345){
+    // Centre the approach between the measured open gate leaves.
+    Object.assign(road,alignment([4345.8,1369.1,4344.55,1377.2,4343.16,1385.33,
+     4341.53,1393.41,4340.45,1400.89,4340.6,1407.5,4341.91,1415.04,...road.xy.slice(10)]));
+   }
+  }
   if(name==='Utah Trl'&&road.south> -7200)road.kind=6;
   if(name==='Quail Springs Rd'&&road.east< -8770){
    Object.assign(road,{kind:6},alignment([-8772.7,-8695.5,-8774.85,-8695.63,-8786,-8695.68,
@@ -46,6 +55,11 @@ export function approaches(meta,roads){
    Object.assign(road,{kind:4},alignment([-8772.7,-8695.5,-8773.8,-8707,-8774.38,-8720.75,
     -8775.1,-8730.1,-8775.8,-8740.9,-8775.88,-8765]));
   }
+ }
+ if(!roads.some(r=>meta.names[r.name]==='Geology Tour Road')){
+  let label=meta.names.indexOf('Geology Tour Road');
+  if(label<0)label=meta.names.push('Geology Tour Road')-1;
+  roads.push({kind:4,name:label,...alignment(geology)});
  }
  // The worn spur to the adobe is visible on the 2022 ortho, branching
  // from the Ryan Ranch route through the rocks and up the sandy draw.
@@ -167,8 +181,12 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot;
-export function arrivals(cx,cz,map){
+let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot;
+export function arrivals(cx,cz,map,field,fall){
+ if(Math.abs(cx-7968)<300&&Math.abs(cz-960)<300){
+  guideLot??=[apron(guideApron)];
+  paint(guideLot,cx,cz,map,true,{field,fall});
+ }
  if(cx===768&&cz===-64){
   // Hidden Valley. Two sand islands divide the loop, with the
   // diagonal row between them. Trace the pavement, not the yellow

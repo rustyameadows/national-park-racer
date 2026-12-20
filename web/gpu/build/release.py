@@ -131,6 +131,9 @@ def deliver(src,out):
                 assert stones.issubset(data['meshes'])
                 assert {'crossing0','lookoutPlate','lookoutRim0','horseRanch','horseSnag',
                         'stationVault','stationPhone','stationNotices','stationRock',
+                        'stationSheep','stationPlanks','stationPassVault','stationSwing',
+                        'stationGuide','stationGuideKerb','stationBox','stationTable','stationGrill',
+                        *('stationGroup'+str(i) for i in range(1,7)),
                         'gateWestIn','gateWestOut','gateNorthIn','gateNorthOut','gateSouthIn','gateSouthOut',
                         'westTandem','westRest','northBooth','northKiosk','stationBajada','whip',
                         'poppy','lupine','joshua0','joshua1','joshua2','joshua3','joshua4'}.issubset(data['meshes'])

@@ -1,3 +1,4 @@
+import {crags} from './queen.js';
 import {horseStones} from './lost-horse.js';
 import {faces} from './skyline.js';
 import {sill,twinBlocks} from './twin.js';
@@ -7,6 +8,7 @@ import {sill,twinBlocks} from './twin.js';
 // resolutions cannot pull a stack apart or lift a slab off its support.
 // Each row ends with the low and high faces and an optional tint.
 export function outcrop(x,z){
+ if(Math.hypot(x-4732,z-1628)<174&&x>4580)return 'Sheep Pass Group Campground';
  if(Math.hypot(x-758,z+43)<102)return 'Intersection Rock';
  if(Math.hypot(x-2082,z-3345)<82)return 'Ryan Ranch';
  if(Math.hypot(x-1793,z-3349)<92)return 'Headstone Rock';
@@ -279,6 +281,7 @@ group([
 group(twinBlocks);
 group(faces,1350);
 group(horseStones);
+group(crags,867);
 
 // Viewed from the north lot, +U points to the right across the rock.
 // The drawing centre is (3, 5) measured from the reference in intersection.py.
