@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ coveRidges(f,patch,s);
  indianWalks(f,patch,s);
  ryanRidge(f,patch,s);
  bikeCamp(f,patch,s);
@@ -360,6 +361,60 @@ function indianWalks(f,patch,s){
    if(number>=100)assert(Math.hypot(x-rx,z-rz)>73,'far from parking '+number);
   }
  }
+}
+
+// Different scales of feature in the same frame. Use the contact surface
+// at each registered point, not the maximum of its neighbours.
+function coveRidges(f,patch,s){
+ const marks=[
+  ['G1',471.7,-9161.36,1011.24],
+  ['G2',460.46,-9179,1009.65],
+  ['G3',480.42,-9211.46,1009.49],
+  ['G4',455.28,-9143.42,1017.99],
+  ['G5',463.21,-9146.01,1015.42],
+  ['G6',501.56,-9129.67,1003.44],
+  ['I21',1397.78,-8625.97,980.22],
+  ['I15',1715.7,-8564.05,958.94],
+  ['I96',654.51,-8659.42,1016.44],
+  ['4a',1426.8,-8696.9,974.1],
+  ['4b',1430.86,-8694.2,974.8],
+  ['4c',1434.46,-8695.77,974.96],
+  ['4d',1441.4,-8696,975.8],
+  ['4e',1446.5,-8692.98,977.46],
+  ['4f',1430.8,-8732.3,998.3],
+  ['4g',1462.4,-8774.3,1015.6],
+  ['5a',1416.9,-8660.41,972.85],
+  ['5b',1408.33,-8658.33,976.15],
+  ['5c',1402.12,-8653.82,976.55],
+  ['5d',1401.24,-8670.67,979],
+  ['6a',1461.51,-8695.3,981.86],
+  ['6b',1468.87,-8695.06,983.64],
+  ['6c',1474.57,-8698.68,981.3],
+  ['7a',1491.64,-8687.04,973.6],
+  ['7b',1498.46,-8694.31,976.28],
+  ['7c',1498.32,-8701.32,977.41],
+  ['7d',1502.7,-8707.1,983.8],
+  ['7e',1508.1,-8708.62,986.33]
+ ];
+ for(const [name,x,z,y] of marks){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.55,'Indian Cove crest '+[name,h,y]);
+ }
+ const observe=(x,z,checks)=>{
+  const a=patch(f,x,z).vegetation.actors;
+  for(const [name,u,v] of checks){
+   const id=f.kit.ids.get(name);
+   assert(a.some((k,i)=>i%10===0&&k===id&&Math.hypot(a[i+1]-u,a[i+3]-v)<.035),'Cove '+[name,u,v]);
+  }
+ };
+ observe(512,-9130,[['stationGroup13',509.62,-9133.6]]);
+ observe(1430,-8680,[
+  ['pitchTable',1432.53,-8686.56],['pitchStake',1421.91,-8683.42],
+  ['pitchLetter4',1421.86,-8683.33],['pitchBarbecue',1429.15,-8687.97],
+  ['pitchBarbecue',1424.14,-8663.12],['pitchRing',1420.92,-8664.75],
+  ['pitchBarbecue',1473.16,-8685.69],['pitchRing',1476.3,-8689.18],
+  ['pitchRing',1508.09,-8688.61],['pitchBarbecue',1510.57,-8688.4]
+ ]);
 }
 
 // Several successive ridges line up behind 12 in the February 2014

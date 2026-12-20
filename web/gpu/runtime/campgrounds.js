@@ -145,18 +145,18 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    print(x-Math.sin(theta)*.106,y+.9,z+Math.cos(theta)*.106,theta,id);
   }
  }
- function ring(x,z,deg,low=false,rise=0,rack=false,tall=1){
+ function ring(x,z,deg,low=false,rise=0,rack=false,tall=1,width=1){
   const y=base(x,z)+rise;
-  put(low?'pitchFirebox':'pitchRing',x,y,z,1,tall,1,deg*rad,1);
-  if(rack)put('pitchGrate',x,y,z,1,tall,1,deg*rad,1);
-  peg(x,z,low?.532:.432,y+(low?.219:rack?.478:.281)*tall);
+  put(low?'pitchFirebox':'pitchRing',x,y,z,width,tall,width,deg*rad,1);
+  if(rack)put('pitchGrate',x,y,z,width,tall,width,deg*rad,1);
+  peg(x,z,(low?.532:.432)*width,y+(low?.219:rack?.478:.281)*tall);
   stain(x,z,1.21,.914,0);
   stain(x,z,1.56,.77,2);
  }
- function grill(x,z,deg){
+ function grill(x,z,deg,large=false){
   const y=base(x,z);
-  put('pitchBarbecue',x,y,z,1,1,1,deg*rad,1);
-  peg(x,z,.372,y+.941);
+  put('pitchBarbecue',x,y,z,large?1.71:1,large?.89:1,large?1.23:1,deg*rad,1);
+  peg(x,z,large?.512:.372,y+(large?.838:.941));
   stain(x,z,1.054,.614,0);
  }
  fixtures({near,base,datum,put,peg,stain,table,ring,grill,tag});
@@ -204,13 +204,15 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
      ring(r,s,turn,false,0,true,1.2);
     }else if(camp==='indian'&&(id==='18'||id==='96')){
      ring(r,s,id==='96'?0:-132,false,0,true,1.18);
+    }else if(camp==='indian'&&id==='G13'){
+     ring(r,s,15,false,0,false,.76,1.35);
     }else if(bike){
      ring(r,s,-9,false,0,false,1.27);
     }else if(camp==='white'&&(id==='8'||id==='6')){
      ring(r,s,id==='8'?18:179,false,0,id==='8',1.265);
     }else ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
    }
-   if(!low&&g!=null)grill(g,h,face);
+   if(!low&&g!=null)grill(g,h,face,camp==='indian'&&id==='G13');
    stain(x,z,5.43,.36,2);
    const way=approach(camp,row);
    for(let i=1;i<way.length;i++){

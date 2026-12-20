@@ -1824,6 +1824,19 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
                       flow*(.53+.47*ledge)*(.31+.69*reach));
     albedo*=mix(vec3f(1.),weathered,warmBay);
     albedo=mix(albedo,vec3f(.884,.803,.691)*i.extra.rgb*speckle*(1.-.574*split),foot*.426);
+    // The pair above 21 and the blade at 15 retain a band of
+    // dark varnish along the slant and the two eroded recesses.
+    let hinge=1.-smoothstep(6.2,9.2,length(q.xz-vec2f(1398.,-8626.)));
+    let blade=1.-smoothstep(3.1,5.4,length(q.xz-vec2f(1716.,-8564.)));
+    let film=sat(.817*flow+.47*i.ink.g+.43*stainDark+.104*stainLine-.063);
+    let show=smoothstep(.1,.52,i.uv.x);
+    albedo*=mix(vec3f(1.),vec3f(.391,.363,.354),
+                sat(film*(.92*hinge+1.14*blade)*(.54+.46*show)+i.ink.g*.37*hinge));
+    // The shadowed north face in the western group wash is light
+    // pink, broken by thin, distinctly brown flakes at the rims.
+    let groupFoot=1.-smoothstep(56.,92.,length(q.xz-vec2f(491.,-9140.)));
+    albedo*=mix(vec3f(1.),mix(vec3f(1.292,1.379,1.33),vec3f(.831,.76,.711),film*.812),
+                groupFoot*(.497+.503*ledge));
     ao*=.932+.068*smoothstep(.03,.64,i.uv.x);
    }
    // Ryan. Fine fretting on the east face of the bicycle monolith

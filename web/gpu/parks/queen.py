@@ -221,17 +221,23 @@ def kerb(near):
 
 
 def site(near,number):
+    # Indian Cove. The signpost is narrower than a timber stake.
+    # Its turned edge and two screw heads catch the afternoon light.
+    from desks import label, RIM
     m=Model()
-    p=Y*1.025
-    m.beam(-.25*Y,p+.097*Y,.056,.06,STAIN,BOARD,guide=X)
-    m.beam(p-X*.193+Z*.044,p+X*.193+Z*.044,.411,.038,IVORY,STEEL,guide=Y,chamfer=.14)
-    box(m,p+Z*.064,(.37,.396,.005),rgb('824625'),STEEL)
+    p=Y*.884+Z*.04
+    m.beam(-.28*Y,1.065*Y,.039,.041,rgb('513325'),TRIM,guide=X)
+    m.beam(p-X*.255,p+X*.255,.492,.033,rgb('673221'),STEEL,guide=Y,chamfer=.06)
     if near:
-        type_line(m,p+.069*Z+.113*Y,'Group',.29,.069)
-        type_line(m,p+.069*Z+.005*Y,'Site',.196,.067)
-        type_line(m,p+.069*Z-.116*Y,str(number),.049 if number<10 else .112,.079)
-        for h in [.178,-.176]:
-            at=p+.067*Z+Y*h
+        for off in (.02,.028):
+            ink=RIM if off==.02 else rgb('71351c')
+            m.beam(p-X*(.259-off)+Z*off,p+X*(.259-off)+Z*off,.503-2*off,.009,ink,STEEL,guide=Y,chamfer=.061)
+        front=p+.035*Z
+        label(m,front+Y*.139,'Group',.355,.079,RIM,.081)
+        label(m,front+.006*Y,'Site',.231,.089,RIM,.082)
+        label(m,front-.131*Y,str(number),.063 if number<10 else .152,.089,RIM,.082)
+        for h in (.198,-.201):
+            at=front+Y*h
             m.tube([at,at+Z*.006],.006,TIN,TRIM,6,True)
     return m.output()
 

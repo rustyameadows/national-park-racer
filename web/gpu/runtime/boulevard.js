@@ -3,6 +3,7 @@ import './camp-white.js';
 import './camp-indian.js';
 import './camp-towers.js';
 import './camp-fork.js';
+import './camp-cove.js';
 import './camp-hidden.js';
 import './camp-ryan.js';
 import './camp-belle.js';

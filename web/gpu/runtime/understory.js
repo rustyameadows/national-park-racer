@@ -322,7 +322,7 @@ export function plant(field,patch){
     }
     // Leave the low desert open behind the Cottonwood and Utah Trail
     // entrance gardens. Large dark aerial marks can also be shrub shadows.
-    const scrub=place&&(place[0]===34589||place[0]===12390);
+    const scrub=place&&(place[0]===1432||place[0]===34589||place[0]===12390);
     if(place?.[0]===33390){
      shrub(x,z,cactus?choose(chollas,t):choose(lowerDesert,r),.51+size*.91,s,t);
      continue;

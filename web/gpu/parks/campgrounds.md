@@ -118,6 +118,29 @@ until confirmed. Other pieces and their offsets are interpretations.
 Follow the crooked sandy approaches past 96, or turn in at 23 and 31
 to see where the individual stones step around the picnic furniture.
 
+The [ochre alcove at 4](https://www.recreation.gov/camping/campsites/3513)
+is across the lane from the [sloping slab at 5](https://www.recreation.gov/camping/campsites/3514).
+The table orientations, grill positions and shadowed chimneys in these two views
+distinguish the numbers. Use the paired views from the group area to check
+the narrow pedestal from both sides. Leave the foreground open between it
+and the post. Roads and placement of brush are idealised for play.
+
+| Reference frame | Camera east, south, elevation (m) | Heading, pitch, horizontal FOV |
+| --- | --- | --- |
+| Group 13 out | 513.53, −9128.37, 999.83 | 313.25°, —, 55° |
+| Group 13 back | 482.18, −9156.07, 999.68 | 136.52°, —, 59.5° |
+| Site 4 | 1421.96, −8675.25, 969.42 | 31.17°, +6.32°, 64.94° |
+| Site 5 | 1430.36, −8666.85, 969.18 | 268.27°, −3.57°, 83.12° |
+| [Site 6](https://www.recreation.gov/camping/campsites/3515) | 1470.40, −8677.69, 966.75 | 23.78°, +0.79°, 84.29° |
+| [Site 7](https://www.recreation.gov/camping/campsites/3518) | 1510.90, −8678.68, 964.59 | 335.73°, +5.10°, 93.42° |
+
+These are reconstructed viewpoints. They are not camera metadata. Beyond
+the [leaning pair at 21](https://www.recreation.gov/camping/campsites/3528)
+and the isolated blade at 15, try a view across the dirt from the two
+sites at the northeast turn, then look back west. The rock face beyond
+the low wall is the far side of the wash. The fire rings, posts and
+shrubs beside the tables are estimated, even when visible in photographs.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.
