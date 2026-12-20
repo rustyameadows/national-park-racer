@@ -141,6 +141,26 @@ sites at the northeast turn, then look back west. The rock face beyond
 the low wall is the far side of the wash. The fire rings, posts and
 shrubs beside the tables are estimated, even when visible in photographs.
 
+### Hidden Valley loop
+
+Follow the numbering in the [campground diagram](https://www.nps.gov/jotr/planyourvisit/images/Hidden_Valley_Campground_no_frame_v2-01.jpg).
+The park shows 1–3 and 5–45. Keep the gap in the labels. The west fork
+and loop follow the centre of the 2017 pavement returns, joined to the
+park's roads on the sandy side. The entry to 13 stays at the bend.
+The table stands another 33 m into the rocks.
+
+The triplets in the laser returns locate the tables confidently at
+1, 2, 7, 11–13, 19, 20, 23, 24, 28, 29, 31, 38 and 40–43. The footprint
+beside 29 is probably 30. Numbers remain provisional for the pairs
+near 5 and 6, the group on the west side from 25 to 27, and the east
+wall at 33–37. These are a selection of measured slabs in photograph
+and road order. The end of the east loop at 45 uses the tabletop in
+[two](https://www.flickr.com/photos/joshuatreenp/24976484343)
+[views](https://www.flickr.com/photos/joshuatreenp/25510579661).
+Elsewhere keep the approximate layout until the reference is stronger.
+The grill, ring and post at 43 line up from two angles. Most of the
+smaller furnishings at the other sites are interpreted.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.
