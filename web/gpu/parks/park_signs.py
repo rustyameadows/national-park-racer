@@ -281,6 +281,9 @@ def ryan_plate(near, panel):
         def pair(i,j):
             return [(1-u)*a+u*b for a,b in zip(uv[i],uv[j])]
         return [(1-v)*a+v*b for a,b in zip(pair(0,1),pair(3,2))]
+    # Ryan is the 960 by 1344 region at top left. The two Hidden
+    # Valley boards have separate space below and to its right.
+    uv=[(u*960/1440,v*1344/1920) for u,v in uv]
     steps=7 if near else 1
     for row in range(steps):
         lo,hi=row/steps,(row+1)/steps

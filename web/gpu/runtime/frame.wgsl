@@ -17,11 +17,15 @@ fn valleyPage()->bool {
  let a=u.region.xy;
  return u.site.x==0.&&abs(u.region.w)>.5&&a.x>=384.&&a.x<=1088.&&a.y>= -704.&&a.y<=192.&&(a.x<1088.||a.y<= -128.);
 }
-fn valleyGap(p:vec2f)->f32{
+fn valleyOutline(p:vec2f)->f32{
  let lot=abs(p-vec2f(768.,-64.))-100.;
  let camp=abs(p-vec2f(833.,-344.))-vec2f(262.,202.);
  let spur=abs(p-vec2f(918.,-96.))-vec2f(65.,112.);
- let gap=min(max(lot.x,lot.y),min(max(camp.x,camp.y),max(spur.x,spur.y)));
+ let fin=abs(p-vec2f(749.,-560.))-vec2f(32.,36.);
+ return min(min(max(lot.x,lot.y),max(fin.x,fin.y)),min(max(camp.x,camp.y),max(spur.x,spur.y)));
+}
+fn valleyGap(p:vec2f)->f32{
+ let gap=valleyOutline(p);
  let d=abs(p-u.region.xy)-234.;
  return max(gap,max(d.x,d.y));
 }

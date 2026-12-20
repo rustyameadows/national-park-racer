@@ -212,11 +212,65 @@ def pads(m,r,detail):
    for k in range(6-detail*2):
     d=face(k*pi/3)
     m.plate(o+d*.036+Y*.063,face(k*pi/3+pi/2)*.026,d*.017+Y*.032,rgb('ff5a36'),.78)
+def shade_fork(m,r,detail):
+ # Hidden Valley, western turnaround. The opening under the north
+ # bough is just high enough that the table reads through it from
+ # the road. Keep the V in silhouette at every distance.
+ bark=rgb("735440")
+ def knot(points,radii,tint=1):
+  ps=[np.array(p,dtype=float) for p in points]
+  m.tube(ps,radii,bark*tint,.112,[9,6,4][detail])
+  return ps
+ knee=(.07,.59,-.02);fork=(-.12,1.23,-.04)
+ knot([(-.08,-.27,.02),(.02,.16,0),knee,(-.106,.89,-.08),fork,
+       (-.21,1.67,-.02),(-.23,2.24,-.12),(.026,3.18,0)],
+      [.234,.178,.156,.152,.137,.108,.071,.029],.94)
+ if not detail:
+  for j in range(6):
+   d=face(j*2.4)
+   knot([np.array(knee)*.66,d*.23+Y*.066,d*r.uniform(.42,.68)-.072*Y],
+        [.097,.077,.024],r.uniform(.75,1.08))
+ # Position each major crook, then twigs fan out from the elbows.
+ arms=[
+  (knee,(.51,.82,-.04),(1.17,1.47,-.15),(1.54,2.48,-.21),(1.98,3.13,-.142),.126),
+  (knee,(.46,.87,.26),(.96,1.35,.85),(1.26,1.78,1.13),(1.53,2.09,1.41),.077),
+  (fork,(.24,1.69,-.29),(.54,2.33,-.28),(.48,2.78,-.47),(.89,3.42,-.67),.086),
+  (fork,(-.43,1.61,.04),(-1.06,1.96,-.03),(-1.24,2.47,-.15),(-1.76,2.94,-.18),.097),
+  ((-.12,.83,-.06),(-.69,1.02,-.24),(-1.16,1.23,-.39),(-1.74,1.29,-.59),(-2.21,1.17,-.63),.087),
+  ((-.21,1.67,-.02),(-.62,2.33,.04),(-.61,3.05,.11),(-.89,3.39,.28),(-1.27,3.65,.31),.076),
+  ((-.23,2.24,-.12),(-.27,2.72,.13),(.016,3.13,.06),(.09,3.52,-.14),(-.21,3.94,.04),.077),
+  (fork,(.11,1.53,.44),(-.03,1.87,.89),(-.56,2.36,1.21),(-.82,2.68,1.53),.085),
+  ((.07,.59,-.02),(-.14,.94,-.51),(-.43,1.22,-.92),(-.29,1.41,-1.45),(.04,1.64,-1.89),.073),
+  ((1.17,1.47,-.15),(1.36,1.73,-.71),(1.57,1.94,-.96),(1.68,2.12,-.91),(1.97,2.06,-1.17),.062),
+  ((-.21,1.67,-.02),(-.16,1.93,-.74),(-.4,2.25,-1.03),(-.73,2.55,-1.3),(-.72,2.94,-1.68),.072),
+  ((.026,3.18,0),(.13,3.39,.15),(.36,3.49,.51),(.39,3.76,.73),(.57,3.88,.98),.045)
+ ]
+ for i,(a,b,c,e,f,w) in enumerate(arms):
+  _,_,c,e,f=knot([a,b,c,e,f],[w,.89*w,.644*w,.39*w,.127*w],.81+.12*(i%4))
+  for j in range((9,5,2)[detail]):
+   phi=i*.636+j*2.39996
+   d=face(phi)
+   q=(c*.73+e*.27 if j%3==1 else e)
+   p=(q*.13+f*.87 if not j%3 else .28*q+.72*e)
+   tip=p+d*r.uniform(.18,.65)+Y*r.uniform(-.03,.44)
+   bend=(tip+q)*.5+d*.12-Y*.049
+   if detail<2:
+    m.tube([q,bend,tip],[w*.33,w*.161,w*.052],bark*.85,.09,4-detail)
+   for k in range([7,5,4][detail]):
+    az=phi+k*2.39996
+    side=face(az)
+    scale=r.uniform(.476,.78)*(1.,1.49,2.21)[detail]
+    start=(tip*.81+bend*.19 if k%3 else bend)+side*r.uniform(.013,.162)
+    tilt=side*r.uniform(.31,.63)+Y*r.uniform(.671,1.131)
+    tint=rgb(('686c42','858353','656d43')[k%3])*r.uniform(.79,1.16)
+    card(m,start-Y*scale*.24,face(az+1.51)*scale*.437,tilt*scale,
+         tint,r.uniform(-.51,.57),1+4*(k%2),.38 if not k%3 else .58)
 def plant(species,detail=0):
  r=random.Random(63751+sum(ord(c)*(i+7)for i,c in enumerate(species)))
  m=Model()
  if species in ('sage','broom','oak','claw','almond','juniper'):brush(m,r,detail,species)
  elif species in ('yucca','joshua'):yuca(m,r,detail,species=='joshua')
+ elif species=='shadeFork':shade_fork(m,r,detail)
  elif species=='pear':pads(m,r,detail)
  else:bunch(m,r,detail,species)
  return m.output()

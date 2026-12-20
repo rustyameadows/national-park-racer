@@ -1906,6 +1906,35 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
     let split=relief(p,n,lift,.329);
     n=normalize(mix(n,split,.54*basin));
    }
+   // Pale feldspar, weathered vertical streaks and intermittent
+   // cross-joints on the exposed slabs around Hidden Valley. Anchor
+   // to the terrain so a LOD transition cannot shift a seam.
+   let hollow=min(q.xz-vec2f(529.,-666.),vec2f(1180.,-82.)-q.xz);
+   let walls=smoothstep(7.,62.,min(hollow.x,hollow.y));
+   if(k==34u&&walls>0.){
+    let pos=q-vec3f(900.,22.,-300.);
+    let dust=triplanar(mineral,pos*vec3f(.663,.128,.541)+.116*veins.g+.057*run.g,normal);
+    let d=length(q.xz-vec2f(930.,-226.));
+    let fork=1.-smoothstep(36.,75.,d);
+    let lay=dot(pos,vec3f(-.035,.187,.042))+.422*i.ink.b+.23*normal.y+.062*(run.g-.51)+.051*(veins.g-.49)+.021*(g.g-.43);
+    let upright=dot(pos,vec3f(.11,-.027,.182))+.614*i.ink.b+.069*(dust.r-.48)+.039*(g.g-.411);
+    let line=abs(fract(lay+.651)-.5);
+    let strike=abs(fract(upright-.216)-.5);
+    let rockSheet=(1.-smoothstep(.002,.013+.53*fwidth(lay),line))*smoothstep(.436,.676,run.g+.312*(dust.g-.45));
+    let seam=(1.-smoothstep(.003,.014+.53*fwidth(upright),strike))*smoothstep(.45,.74,veins.r+.263*(g.r-.41));
+    let shadow=smoothstep(.274,.733,i.ink.g+.21*(dust.g-.49));
+    let fissure=sat(max(.72*rockSheet,.874*seam)+.886*shadow+.353*i.ink.g);
+    let stain=.367*veins.g+.36*dust.r+.268*run.r+.153*(g.g-.447);
+    let patina=smoothstep(.549,.68,stain)*sat(.86-.71*normal.y+.518*i.ink.g);
+    let grit=clamp(.945+.86*(g.r-.474)+.65*(small.r-.45)+.64*(dust.g-.46)+.456*(quartz.g-.5)+.29*quartz.a,.46,1.67);
+    let light=sat(.13+.614*t+.12*fork+.344*normal.y+.339*i.uv.x-.31*patina);
+    let rind=mix(vec3f(.353,.238,.177),vec3f(.981,.907,.814),light);
+    let exposed=mix(rind,vec3f(.329,.192,.108),.64*patina);
+    let face=exposed*i.extra.rgb*grit*(.718+.282*i.uv.x)*(1.-.78*fissure);
+    let lip=relief(p,normal,.151*veins.r+.234*dust.g+.171*run.g-.17*fissure-.07*patina,.417);
+    n=normalize(n+walls*(lip-normal)*.67);
+    albedo=mix(albedo,face,.806*walls);
+   }
    if(crossing&&k==34u){
     // Concentrate iron staining on the main fissures cut into this
     // particular crag. Preserve the unbroken granite between the joints.

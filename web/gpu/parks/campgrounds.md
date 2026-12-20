@@ -161,6 +161,34 @@ Elsewhere keep the approximate layout until the reference is stronger.
 The grill, ring and post at 43 line up from two angles. Most of the
 smaller furnishings at the other sites are interpreted.
 
+Use the [fork](https://www.flickr.com/photos/joshuatreenp/24976535703)
+and [one-way sign](https://www.flickr.com/photos/joshuatreenp/25484639932)
+to find the long split tower to the east, the open chimney near 29
+and the north fin in the distance. At the
+[Joshua tree](https://www.flickr.com/photos/joshuatreenp/25307513040)
+the older roadway line crosses the pitch entrances. Trace the bright
+strip on the aerial to the outside of the bend. Check the sightline
+from east 577573.10, north 3764387.81, eye height 1281.52 m,
+bearing 222.88°. The tree should be on the left. From
+[43](https://www.flickr.com/photos/joshuatreenp/24972715434)
+the stepped shoulders open into the middle valley. The
+[reverse view](https://www.flickr.com/photos/joshuatreenp/24972808814)
+shows where the crown is split. At 45 the canopy shades the slab.
+The stones use hand-drawn joints, base planes and inferred overhangs.
+The height tests apply only at the 36 named points, not to every face.
+
+The station now has two separate prints. The
+[welcome map](https://npgallery.nps.gov/AssetDetail/0bf22f67-55e7-400e-8d5a-cd3546a4c6d0)
+and [notices](https://npgallery.nps.gov/AssetDetail/ccfa5303-d7f9-4aa2-9928-6c1c81a3ff54)
+are NPS photographs, marked public domain in NPGallery. The map under
+the shingle roof uses 352 × 528 at (1312,616) on the 2000 × 1333 frame.
+The freestanding board uses 1088 × 544 at (1376,912) on the 2592 × 1944
+frame. The 1440 × 1920 sheet keeps Ryan at the top left and adds these
+two prints at (1008,32) and (0,1360). Treat notices as historic artwork.
+The newer [call box](https://www.nps.gov/places/emergency-phone-hidden-valley-campground.htm)
+follows NPS/Donovan Smith. It is scenery. Its position north of the
+restroom is estimated to about 1.5 m. The older box is omitted.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.

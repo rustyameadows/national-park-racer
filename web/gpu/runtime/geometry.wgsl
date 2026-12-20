@@ -261,7 +261,9 @@ fn world(v:Vertex)->Out {
  o.position=toScreen(o.world);
  if((k==2u||k==4u)&&valleyPage()){
   let root=vec2f(a.a.w,a.c.w)/u.weather.w;
-  if(valleyGap(root)<0.){o.position=vec4f(0.,0.,-1.,1.);}
+  // Granite is replaced as a complete stack. Only the floor and
+  // small plants follow the edge of the moving contact texture.
+  if(select(valleyGap(root),valleyOutline(root),k==2u)<0.){o.position=vec4f(0.,0.,-1.,1.);}
  }
  o.open=vec2f(1.);
  if(u.art.w>.5&&k<12u){

@@ -222,7 +222,7 @@ class Library:
         if desert:
             for i in range(5):
                 self.add('joshua'+str(i),35,[yucca.tree(i,j) for j in range(3)])
-            for species in ('sage','broom','juniper','claw','yucca','pear','straw','bloom','phacelia'):
+            for species in ('sage','broom','juniper','claw','yucca','pear','straw','bloom','phacelia','shadeFork'):
                 self.add(species,35,[canopy.plant(species,j) for j in range(3)])
             self.add('creosote',35,[arroyo.larrea(j)for j in range(3)])
             for i,name in enumerate(('bursage','blackbrush')):

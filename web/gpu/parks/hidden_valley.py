@@ -7,9 +7,9 @@ See sources.md for the photographs of the phone before and after renewal.
 from math import sin, cos, pi
 from craft import Model, O, X, Y, Z, rgb, norm
 from wawona import box
-from quarters import STEEL, TRIM, BOARD, CAST, TIN, SILL, IVORY, DARK, bar, ink
+from quarters import STEEL, TRIM, BOARD, CAST, TIN, SILL, IVORY, DARK, bar
 from gables import access_door, shutter
-from waysides import slot, PAPER, LEAF, STAIN, FRAME, RED
+from waysides import STAIN, FRAME
 from lettershop import LETTERS, contours
 
 WALL=rgb('aba08e')
@@ -139,60 +139,113 @@ def phone(near):
     return m.output()
 
 
-def board(near,shade):
+def display(m,near,p,x,y,w,h,swatch,rect):
+    # Corners on the public-domain NPS photographs, clockwise from
+    # lower left on the exposed face. All frames, timbers, screws,
+    # thickness and structure are geometry, even in the reverse view.
+    ox,oy=swatch
+    uv=[((ox+sx)/1440.,(oy+sy)/1920.) for sx,sy in rect]
+    def rim(t,i,j):
+        return [(1-t)*a+t*b for a,b in zip(uv[i],uv[j])]
+    def at(s,t):
+        return [(1-s)*a+s*b for a,b in zip(rim(t,0,3),rim(t,1,2))]
+    count=7 if near else 2
+    for j in range(count):
+        a,b=j/count,(j+1)/count
+        m.plate(p+y*h*(a+b-1)*.5,x*w*.5,y*(h*.5/count),IVORY,.852,
+                [at(0,a),at(1,a),at(1,b),at(0,b)])
+
+
+def board(near):
+    """Two posts below a wide board. The desert sun only hits its back in the morning."""
     m=Model()
-    top=2.371 if shade else 2.021
-    half=.692 if shade else .81
-    for sign in [-1,1]:
-        stem=sign*X*half
-        m.beam(stem-Y*.381,stem+Y*top,.155,.167,STAIN,BOARD,guide=X)
-        box(m,stem-Y*.042,(.19,.21,.192),FRAME,STEEL)
+    for s in (-1,1):
+        x=X*(.804*s)
+        box(m,x+Y*.908,(.138,2.41,.146),STAIN,BOARD)
+        box(m,x+Y*2.105,(.139,.032,.147),STAIN*.81,BOARD)
         if near:
-            for h in [top-.145,top-.872]:
-                p=stem+Y*h+Z*.079
-                m.tube([p,p+Z*.014],[.018,.015],TIN,TRIM,7,True)
-    p=Y*(1.395 if shade else 1.487)
-    box(m,p,(2*half-.12,1.149 if shade else .881,.076),FRAME,BOARD)
-    if shade:
+            box(m,x-Y*.018,(.151,.161,.155),FRAME,TRIM)
+            for h in [1.18,1.967]:
+                p=x+Y*h-.073*Z
+                m.tube([p,p-.008*Z],.018,DARK,TRIM,8,True)
+                m.tube([p-.009*Z,p-.015*Z],.009,TIN,TRIM,6,True)
+    for i in range(5):
+        p=Y*(1.207+.194*i)+.101*Z
+        box(m,p,(2.113,.193,.063),STAIN*(.82+.07*(i%3)),BOARD)
+    # The 2020 page layout, down to the three red symbols.
+    display(m,near,Y*1.595+.134*Z,X,Y,2.113,.973,(0,1360),
+            [(29,527),(1073,483),(1071,30),(27,26)])
+    if near:
         for i in (-1,1):
-            v=Z*i-Y*.316
-            m.beam(Y*top,Y*top+.78*v,2.052,.082,STAIN,BOARD,guide=X)
-            m.beam(Y*top+X*.692,Y*top+X*.692+.667*v,.097,.134,STAIN,BOARD,guide=X)
-            m.beam(Y*top-X*.692,Y*top-X*.692+.667*v,.097,.134,STAIN,BOARD,guide=X)
-        m.beam(Y*(top+.044)-X*1.031,Y*(top+.044)+X*1.031,.134,.06,TIN,TRIM,guide=Z)
-        a=p+Z*.041
-        m.plate(a,X*.545,Y*.52,PAPER,STEEL)
-        m.plate(a+Z*.001+Y*.411,X*.545,Y*.109,LEAF,STEEL)
-        ink(m,a+Z*.003+Y*.411,.932,.152,slot(11),LEAF)
-        # Two-colour illustration of the view from the parking arc.
-        m.plate(a+Z*.003-Y*.047,X*.485,Y*.294,rgb('95bdc7'),STEEL)
-        m.plate(a+Z*.004-Y*.222,X*.485,Y*.122,rgb('dab079'),STEEL)
-        rock=[(-.384,-.215),(-.372,-.102),(-.241,.086),(-.146,.144),
-              (-.08,.212),(.043,.221),(.236,.164),(.264,.063),(.32,-.097),(.444,-.215)]
-        for j,((x,y),(u,v)) in enumerate(zip(rock,rock[1:])):
-            c=a+Z*.006
-            m.quad([c+x*X-.235*Y,c+u*X-.235*Y,c+u*X+v*Y,c+x*X+y*Y],Z,
-                   rgb('ac7556')*(.8+.41*cos(j*1.2)),STEEL)
-        ink(m,a+Z*.003-Y*.426,.642,.098,slot(0),PAPER,.681)
-    else:
-        box(m,Y*1.924,(1.688,.054,.159),STAIN,BOARD)
-        for i in range(3):
-            for j in range(5):
-                point=p+X*(j-2)*.263+Y*((1-i)*.261)+.041*Z
-                c=RED if j==1 and i==0 else rgb('e2daba')*(.85+.095*cos(i+j))
-                m.plate(point,X*.121,Y*.119,c,STEEL)
-                if near:
-                    m.plate(point+.082*Y+.001*Z,X*.091,Y*.013,LEAF,STEEL)
-                    for k in range(4):
-                        span=.061+.028*cos(k*.576+j)
-                        m.plate(point+Y*(.029-.031*k)+X*(span-.091)+Z*.001,
-                                X*span,Y*.004,STAIN,STEEL)
-                    dot=point+.104*Y+Z*.001
-                    m.tube([dot,dot+.005*Z],.007,FRAME,TRIM,6)
+            for j in (-1,1):
+                p=.98*X*i+Y*(1.595+j*.425)+.134*Z
+                m.tube([p,p+.008*Z],[.017,.012],TIN*.67,TRIM,8,True)
+    return m.output()
+
+
+def valley_map(near):
+    """Three-post shelter with a low four-sided cap and two return boards."""
+    m=Model()
+    wood=rgb('a27648')
+    cap=rgb('865939')
+    for x,z in [(-.512,.51),(.512,.51),(.512,-.51)]:
+        q=x*X+z*Z
+        box(m,q+Y*.927,(.139,2.238,.142),wood,BOARD)
+        box(m,q-.041*Y,(.162,.179,.162),TIN*.69,TRIM)
+        if near:
+            for n in [X,Z]:
+                for y in [.36,1.85]:
+                    a=q+Y*y+n*.069
+                    m.tube([a,a+n*.011],[.023,.021],TIN*.76,TRIM,8,True)
+                    m.tube([a+n*.011,a+n*.019],.013,TIN,STEEL,6,True)
+    for axis,out,flip in [(X,Z,1),(-Z,X,-1)]:
+        c=Y*1.222+out*.51
+        box(m,c,(1.023 if flip>0 else .118,1.466,.118 if flip>0 else 1.023),FRAME,BOARD)
+        p=c+out*.081
+        display(m,near,p,axis,Y,.962,1.376,(1008,32),
+                [(27,483),(335,501),(322,24),(21,35)])
+        for s in (-1,1):
+            q=p+axis*s*.492
+            m.beam(q-.703*Y,q+.703*Y,.026,.038,cap,BOARD,guide=axis)
+            q=p+Y*s*.697
+            m.beam(q-axis*.492,q+axis*.492,.027,.037,cap,BOARD,guide=Y)
+            if near:
+                for h in [.51,-.59,.11]:
+                    q=p+s*axis*.49+Y*h+out*.018
+                    m.tube([q,q+.005*out],.007,TIN,STEEL,6,True)
+    # Leave daylight through the underside. Individual courses of
+    # shakes lap toward the eaves, meeting at four raised hip boards.
+    apex=Y*2.586
+    for axis,out,half,run in [(X,Z,1.403,1.292),(-Z,X,1.292,1.403),
+                              (-X,-Z,1.403,1.292),(Z,-X,1.292,1.403)]:
+        end=out*run+Y*2.186
+        edge=axis*half
+        rail=end-out*.161-.098*Y
+        m.beam(rail-edge*.946,rail+edge*.946,.147,.105,wood,BOARD,guide=Y)
+        m.beam(end-edge,end+edge,.091,.081,wood*.936,BOARD,guide=Y)
+        m.beam(apex,end+edge,.059,.064,cap,BOARD,guide=axis)
+        m.beam(apex-Y*.078,end+edge-Y*.116,.112,.109,wood,BOARD,guide=axis)
+        n=norm(run*Y+.4*out)
+        m.quad([apex,apex,end+edge,end-edge],-n,cap*.84,BOARD)
+        steps=6 if near else 2
+        for j in range(steps):
+            high=j/steps
+            low=(j+1)/steps
+            count=max(1,2*j+1) if near else 1
+            for k in range(count):
+                u=2*k/count-1
+                v=2*(k+1)/count-1
+                def at(t,a):
+                    return apex*(1-t)+(end+edge*a)*t+n*(.029 if t==low else .004)
+                pts=[at(low,u),at(low,v),at(high,v),at(high,u)]
+                c=cap*(.98+.146*sin(j*7+k*4.61)+.092*cos(k*1.18+j))
+                m.quad(pts,n,c,BOARD)
+                m.quad([pts[0]-n*.028,pts[1]-n*.028,pts[1],pts[0]],out,c*.72,BOARD)
+    box(m,apex,(.09,.058,.09),cap,BOARD)
     return m.output()
 
 
 def build(lib):
     for key,fn in [('stationVault',vault),('stationPhone',phone),
-                   ('stationNotices',lambda n:board(n,False)),('stationRock',lambda n:board(n,True))]:
+                   ('stationNotices',board),('stationRock',valley_map)]:
         lib.add(key,56,[fn(near) for near in [True,False]])

@@ -102,7 +102,12 @@ export function plant(field,patch){
  const shadows=new Uint8Array(512*512*4);
  const actors=[],colliders=[],rocks=[],horizon=[];
  const displays=placements[code].filter(e=>{
-  if(arid&&pocket(e[1],e[2])&&(!inset||Math.abs(cx-e[1])>270||Math.abs(cz-e[2])>270))return false;
+  // The valley walls form whole stacks. Cropping the anchors to the
+  // ground texture page can leave a summit hanging above empty air.
+  if(arid&&pocket(e[1],e[2])){
+   if(!inset)return false;
+   if(!e[0].startsWith('rock')&&(Math.abs(cx-e[1])>270||Math.abs(cz-e[2])>270))return false;
+  }
   const dist=e[12]?e[12]+208:e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
   return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
  });

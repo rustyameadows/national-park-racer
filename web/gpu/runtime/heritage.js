@@ -15,7 +15,7 @@ export function objectsClear(x,z,r){
   for(const [a,b,,u,v] of camps)if(Math.hypot(x-u,z-v)<7.41+r||Math.hypot(x-a,z-b)<1.85+r)return true;
   if(Math.abs(x-4721)<12+r&&Math.abs(z-1632)<8+r)return true;
  }
- if(Math.abs(x-787)<15+r&&Math.abs(z+146)<9+r)return true;
+ if(Math.abs(x-787)<15+r&&Math.abs(z+156)<19+r)return true;
  if(Math.abs(x-2082)<10+r&&Math.abs(z-3345)<6.6+r)return true;
  return false;
 }
@@ -50,27 +50,32 @@ function adobe(q,{place,limit,plant,stone},stain){
   ['broom',3.21,5.66,1.124],['cholla4',9.937,6.423,.76]])plant(name,u,v,k,u);
 }
 
-// Single shallow roof. Two solar and information fixtures stand away
-// from the entrance. Their exact offsets are estimated from the photos.
+// Two structures north of the vault. The information panel faces
+// west. The sheltered map faces back toward the campground fork.
+// The solar box is the later unit, north of the building. Its
+// position is constrained by a photo rather than a pavement return.
 function camp(cx,cz,put,colliders,stain,base){
  for(const [name,x,z,yaw] of [['stationVault',785.76,-144.23,27.15],
-    ['stationPhone',787.49,-147.47,146],['stationNotices',790.12,-149.52,98],
-    ['stationRock',793.83,-146.42,117]]){
+    ['stationPhone',779.72,-152.1,24],['stationNotices',785.3,-157.37,95.7],
+    ['stationRock',790.03,-168.37,189.6]]){
   const q=plot(x,z,yaw);
   const {place,peg,limit}=tools(q,cx,cz,put,colliders,stain,base);
   const y=place(name,0,0);
   if(name==='stationVault'){
    limit(0,.318,4.603,2.642,y+2.74);
    for(const side of [-1,1])limit(2.242*side,-1.35,.127,.737,y+2.274);
-  }else if(name==='stationPhone')peg(0,0,.121,y+2.91);
-  else limit(0,0,name==='stationRock'?1.51:1.803,.171,y+2.12);
+  }else if(name==='stationPhone')peg(0,0,.127,y+3.1);
+  else if(name==='stationRock'){
+   limit(0,-.51,1.163,.153,y+2.28);
+   limit(.512,0,.153,1.163,y+2.28);
+  }else limit(0,0,2.11,.177,y+2.09);
  }
  // Mature crowns at the edge of the apron and on the two islands.
  // Feet are offset from the highest return by the reach of the limb.
  for(const [k,x,z,h,turn] of [[1,714.62,-89.8,1.57,1.74],[1,769.21,-146.41,1.49,.57],
     [3,756,-161.4,1.41,-.03],[2,806.6,-100.14,1.41,.98],[0,817.45,-96.59,1.63,3.613],
     [1,840.41,-99.7,1.33,2.312],[0,690.2,-122.8,1.58,4.64],[2,722.11,-78.8,1.41,2.44],
-    [3,833.07,-120.65,1.11,-1.67],[0,806.74,-145.3,1.242,-.021],[2,795.6,-158.05,1.07,.55],
+    [3,833.07,-120.65,1.11,-1.67],[0,806.74,-145.3,1.242,-.021],[2,795.83,-158.87,.989,.55],
     [1,753.01,-157.4,.998,-.1],[0,701.75,-121.82,1.054,2.712],[3,836.65,-119.1,.888,4.17],
     [2,717.31,-83.62,1.245,-1.481],[4,693.35,-138.75,1.33,.768]]){
   const y=base(x,z);
@@ -82,8 +87,8 @@ function camp(cx,cz,put,colliders,stain,base){
  for(const [name,x,z,k] of [
   ['juniper',790.69,141.14,1.448],['sage',794.94,142.36,1.545],['claw',793.28,142.66,1.26],
   ['broom',786.81,150.39,1.17],['broom',794.28,149.76,1.148],['sage',794.45,151.02,1.4],
-  ['sage',777.33,154.36,1.714],['yucca',779.83,143.66,1.27],['claw',778.21,142.21,1.13],
-  ['juniper',781.81,156.83,1.25],['sage',781.77,155.33,1.11],['straw',779.62,142.22,1.14],
+  ['sage',775.9,151.37,1.214],['yucca',779.83,143.66,1.27],['claw',778.21,142.21,1.13],
+  ['juniper',792.31,159.27,1.08],['sage',791.27,159.82,1.11],['straw',779.62,142.22,1.14],
   ['bloom',778.61,141.03,.921],['broom',780.01,141.36,.847],['broom',772.33,139.76,.892],
   ['sage',809.55,104.83,1.34],['sage',808.03,103.2,1.12],['yucca',810.5,104.37,.914],
   ['broom',816.7,93.28,.689],['bloom',818.14,94.41,.626],['yucca',816.7,99.44,1.19],

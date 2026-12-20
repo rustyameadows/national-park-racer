@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ valleyCrests(f,patch,s);
  coveRidges(f,patch,s);
  indianWalks(f,patch,s);
  ryanRidge(f,patch,s);
@@ -415,6 +416,73 @@ function coveRidges(f,patch,s){
   ['pitchBarbecue',1473.16,-8685.69],['pitchRing',1476.3,-8689.18],
   ['pitchRing',1508.09,-8688.61],['pitchBarbecue',1510.57,-8688.4]
  ]);
+}
+
+// Station and skyline appear in the same frame from the road and the
+// campground. A hand-placed cap must keep its supports beyond the edge
+// of a moving 5 m / 1 m floor transition.
+function valleyCrests(f,patch,s){
+ const marks=[
+  ['d',749.58,-564.66,1320.68],
+  ['lip',766.23,-51.4,1319.22],
+  ['J',747,-57.42,1317.17],
+  ['B2',669.32,-406.44,1336.18],
+  ['P',663.99,-416.76,1337.53],
+  ['wA',742.49,-205.89,1294.08],
+  ['wB',672.41,-409.71,1336.15],
+  ['wC',746.24,-211.58,1289.52],
+  ['wD',755.14,-211.6,1287.64],
+  ['wE',721.7,-197.08,1310.4],
+  ['wF',714.53,-210.09,1318.38],
+  ['wG',743.59,-184.38,1291.02],
+  ['wJ',754.48,-184.02,1284.41],
+  ['oA',810.52,-315.32,1300.43],
+  ['oB',810.53,-310.61,1299.83],
+  ['oC',916.48,-379.48,1326.28],
+  ['oD',956,-337,1319.1],
+  ['oE',789.61,-323.49,1288.07],
+  ['oF',797.98,-336.29,1290.75],
+  ['oG',792.78,-331.82,1288.82],
+  ['oL',926.75,-229.01,1312.63],
+  ['oR',935.17,-216.79,1311.91],
+  ['oS',919.04,-230.88,1308.65],
+  ['oI',764.89,-42.4,1320.56],
+  ['oY',831,-241.62,1284.32],
+  ['sD',958.59,-331.89,1318.84],
+  ['sE',979.13,-388.45,1316.04],
+  ['sF',982.55,-392.04,1316.71],
+  ['sG',987.17,-372.53,1300.29],
+  ['sH',1013.03,-396.67,1293.75],
+  ['sI',958.17,-453.81,1300.71],
+  ['sJ',955.64,-461.91,1295.95],
+  ['sK',880.18,-450.52,1309.47],
+  ['sM',874.88,-452.89,1308.69],
+  ['sN',882.93,-480.72,1302.87],
+  ['sO',876.35,-491.79,1304.63]
+ ];
+ for(const [name,x,z,y] of marks){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.55,'Hidden Valley crest '+[name,h,y]);
+ }
+ const observe=(x,z,checks)=>{
+  const a=patch(f,x,z).vegetation.actors;
+  for(const [name,u,v] of checks){
+   const id=f.kit.ids.get(name);
+   assert(a.some((k,i)=>i%10===0&&k===id&&Math.hypot(a[i+1]-u,a[i+3]-v)<.035),'Valley '+[name,u,v]);
+  }
+ };
+ observe(768,-128,[
+  ['stationPhone',779.72,-152.1],['stationNotices',785.3,-157.37],
+  ['stationRock',790.03,-168.37],['pitchOne',774.37,-228.49],
+  ['rock55',916.99,-366.55],['rock62',911.65,-372.4],
+  ['rock55',917.14,-379.6]
+ ]);
+ observe(960,-448,[
+  ['shadeFork',903.69,-471.64],['pitchBarbecue',966.98,-462.33],
+  ['pitchRing',967.1,-458.75]
+ ]);
+ observe(1024,-256,[['joshua6',1060.02,-271.86]]);
+ assert(f.nearest(1073.1,-287.81,10,4)?.distance<1.67,'East bend runs west of the Joshua tree');
 }
 
 // Several successive ridges line up behind 12 in the February 2014

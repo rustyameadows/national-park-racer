@@ -152,7 +152,7 @@ export function sunshade(x,z,pad=0){
 // Rocks and Sheep Pass have their own authored vaults and approach kits.
 export const shelters={
  hidden:[[926,-162.9,167],[770.5,-236.2,-99],[757.9,-299.9,-91],[922,-490.8,84],
-  [1050.5,-399.9,72],[1043.1,-240.9,112]],
+  [1050.5,-399.9,72],[1043,-240.79,127.72,2]],
  belle:[[13974.5,1393.3,-158],[14213,1260.5,53]],
  ryan:[[1644.4,3376.6,70],[1572.7,3454.5,110],[1671.1,3590.4,90]],
  white:[[14324,3283.8,180],[14340.7,3281.4,-91]],
@@ -194,6 +194,7 @@ export function clearings(reserve){
  arrivalClear(reserve);
  loopClear(reserve);
  yardClear(reserve);
+ reserve(774.37,-228.49,1.27);
  reserve(14138.73,1261.63,3.02);
  reserve(14141.42,1265.33,2.87);
  reserve(14182.51,1316.13,3.74);
@@ -242,7 +243,6 @@ export function foundations(grade){
  grade(991.01,-423.68,3.63,1287.38);
  grade(984.17,-440.77,3.63,1287.24);
  grade(963.6,-460.86,3.63,1288.5);
- grade(900.97,-475.49,3.63,1290.8);
  grade(737.27,-273.73,2.86,1284.07);
  grade(741.12,-271.18,2.19,1283.47);
  grade(715.91,-253.66,4.08,1285.24);
@@ -250,6 +250,15 @@ export function foundations(grade){
  grade(728.71,-251.49,3.62,1284.82);
  grade(734.27,-251.59,3.19,1284.31);
  grade(739.32,-252.05,3.16,1283.88);
+ grade(904.88,-479.14,2.12,1290.49);
+ grade(907.42,-474.08,2.73,1290.47);
+ grade(908.81,-480.74,2.58,1290.29);
+ grade(905.39,-469.83,2.31,1290.72);
+ grade(790.03,-168.37,1.76,1281.43);
+ grade(785.3,-157.37,1.39,1281.15);
+ grade(779.72,-152.1,.84,1281.17);
+ grade(774.37,-228.49,1.03,1282.94);
+ grade(900.97,-475.49,3.91,1290.8);
  grade(14149,1273.26,5.14,1173.72);
  deskPads(grade);
  ryanPads(grade);
@@ -318,6 +327,14 @@ export function foundations(grade){
 export function fixtures(kit){
  const {near,base,put,peg,stain,table}=kit;
  scrub(kit);
+ // One-way arrow on the fork island. Short pole, stock enamel face.
+ if(near(774.37,-228.49,242)){
+  const y=base(774.37,-228.49);
+  put('pitchOne',774.37,y-.94,-228.49,1,1,1,-2*rad,1);
+  peg(774.37,-228.49,.053,y+1.39,false);
+  stain(774.37,-228.49,.5,.56,0);
+ }
+
  desks(kit);
  ryan(kit);
  center(kit);
