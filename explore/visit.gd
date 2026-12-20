@@ -147,7 +147,7 @@ func _build_car()->void:
 	miniature=preload("res://maple.gd").new()
 	host.world.add_child(miniature)
 	miniature.build(true,host.driver)
-	miniature.acting=preload("rider.gd").new(host.driver,rover)
+	miniature.acting=preload("rider.gd").new(host.driver,rover,rig)
 	for mat in miniature._mats+miniature._ribbons:host.basin.add(mat,true)
 	host._time_of_day()
 
