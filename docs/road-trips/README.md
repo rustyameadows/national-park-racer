@@ -24,7 +24,7 @@ python3 board.py list --owner owl --json
 2. If the push loses a race, fetch and inspect the remote file. The first published claim wins. Drop the conflicting local claim and pick another job. If different tasks changed, rebase and retry. Never overwrite a claim or force-push the board.
 3. After a successful push, start the work branch from that revision, or use your existing branch. Keep progress updates on the coordination branch. Submit evidence, a commit or PR, and the test procedure. Another person or agent checks it and records the result.
 
-The tool writes one file per assigned task. It serializes claims in a single checkout and rejects duplicate assignments. Different checkouts only coordinate once changes reach the common remote. It never runs Git, sends a message or changes assets. An open slot means no claim has been published here. **Southern Utah is already in development elsewhere.** Check with that team before taking overlapping work, especially the regional frame, Valley of the Gods and Moki Dugway.
+The tool writes one file per assigned task. It serializes claims in a single checkout and rejects duplicate assignments. Different checkouts only coordinate once changes reach the common remote. It never runs Git, sends a message or changes assets. An open slot means no claim has been published here. **The Cedar Mesa district is playable.** Reuse the [shared frame and road survey](../../geography/fieldwork/cedar-mesa/README.md) when expanding Valley of the Gods or Moki Dugway. Coordinate with the terrain team before changing those alignments.
 
 ```sh
 python3 board.py block stop.amboy-crater.research owl --note "Need source permission for the proposed reference"

@@ -25,16 +25,17 @@ import simd
             throw ParkContentError.invalid("Could not allocate a Metal visit target")
         }
         let codes = Set(ExploreStop.all.map(\.code))
-        guard codes == ["SKUL", "JUMB", "JOTR", "OLYM", "YOSE"] else {
+        guard codes == ["SKUL", "JUMB", "JOTR", "OLYM", "YOSE", "VOGS"] else {
             throw ParkContentError.invalid("Missing an Explore destination")
         }
-        for (index, stop) in ExploreStop.all.enumerated() {
+        // Cedar Mesa has no local scene. RegionVerification tests its atlas-only starts.
+        for (index, stop) in ExploreStop.all.enumerated() where stop.code != "VOGS" {
             try autoreleasepool {
                 try visit(stop, driver: (index * 5) % 12, defaults: defaults, device: device,
                           target: target, output: output)
             }
         }
-        print("PASS • five playable visits, two map pins, three ranger returns, journal reloads and Metal captures")
+        print("PASS • five local visits, two map pins, three ranger returns, journal reloads and Metal captures")
     }
 
     private static func visit(_ stop: ExploreStop, driver: Int, defaults: UserDefaults,

@@ -47,7 +47,7 @@ struct RaceOverlay: View {
                 if !state.message.isEmpty {
                     Text(state.message).font(block(18)).foregroundStyle(fir)
                         .padding(.horizontal,20).frame(height:42).background(amber,in:Capsule())
-                        .scaleEffect(unit).position(x:center.x,y:138*unit)
+                        .scaleEffect(unit).position(x:center.x,y:state.outings.score.showingFeedback ? g.size.height-135*unit:138*unit)
                 }
             } else if let race = state.race {
                 fir.opacity(0.69)
@@ -183,7 +183,8 @@ struct RaceOverlay: View {
                     key(state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
                     key(state.pad ? "L3":"V",visit.walking ? "Drive":"Step out")
                     key(state.pad ? "Hold ↑":"Tab","Free camera")
-                    key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites")
+                    if visit.inUtah { key(state.pad ? "↓":"G","Guide") }
+                    else { key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites") }
                 }
                 key(state.pad ? state.padKind.view:"M","Map")
                 key(state.pad ? state.padKind.start+" + "+state.padKind.north:"Y","Activities")

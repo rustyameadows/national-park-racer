@@ -1,10 +1,14 @@
-# PARKBOUND for Mac · 0.7.1
+# PARKBOUND for Mac · 0.8.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
+**To explore Southern Utah**, press **E**, choose **Cedar Mesa** with ← / → and pick one of ten starts with **[** and **]** or LB / RB. Use ↑ / ↓ to choose Free drive, On foot or Guided visit. Try **Dugway Summit** for the descent, **Moki Ascent** for the climb, **Castle Butte** for the towers, or **Muley Point** for the overlook. The **Valley of the Gods** drive runs for 26.3 km. Press **M** for the atlas, **G** to follow the selected guide or **Tab** for the free camera. Steer or accelerate to take over a guide.
+
+**For Utah Freestyle**, drive freely and look for a stamp at each of the ten arrivals. Use **Y → Freestyle** to reveal a hint or pin a challenge. The Cedar Mesa passport and park record are saved separately from Joshua Tree.
+
 **For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
 
-The game runs offline on Apple silicon. This build includes 13 three-lap courses, 12 drivers, local split-screen racing, Model Studio and five Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
+The game runs offline on Apple silicon. This build includes 13 three-lap courses, 12 drivers, local split-screen racing, Model Studio and six Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## Road trips
 
@@ -12,7 +16,7 @@ Press **M at the desk** or click **Road trips**. From the Explore picker, use **
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
 - The US overview and ten regional maps show **40 proposed stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race keeps all 13 existing races.
-- The Explore page shows seven candidates. Joshua Tree, Olympic and Yosemite open into the current game. Utah is in development on Linux. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
+- The Explore page shows seven candidates. Joshua Tree, Southern Utah, Olympic and Yosemite open into the current game. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
@@ -90,7 +94,7 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
 
-Joshua Tree scores freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Other parks can opt in to scoring. Only Joshua Tree currently has named challenges.
+Joshua Tree and Southern Utah score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
 
 | Move | Keyboard | Controller |
 |---|---|---|
@@ -103,7 +107,7 @@ Joshua Tree scores freely driven lines by default. No start gate is required. Tu
 | Rewind | Hold [ or choose Replay | Choose Replay, hold left or LT |
 | Retry your mark or last approach | ] | LB in replay or Y in Activities |
 
-A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives a hint for each of 20 discoveries. Press Return to reveal a challenge, then again to place a pin if it has a location.
+A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 20 Joshua Tree discoveries and 10 Southern Utah discoveries. Press Return to reveal a challenge, then again to place a pin if it has a location.
 
 **What you earn.** Landing a move triggers a driver reaction. Tap jump again in the air for a salute, or add steering for a roll if there is enough clearance. The live card shows airtime and distance, then briefly retains your landing measurements. New discoveries get a patch with the same design as their passport entry. A + count includes other stamps earned together. Banking shows the total and a trophy for a personal best even while a stamp is on screen. The saved rewards are passport stamps, each discovery’s best score and a park best. There is no currency, equipment shop or separate emote wheel.
 
@@ -282,6 +286,8 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 "$game" --flight-smoke /tmp/ParkboundFlight --film
 "$game" --region-smoke /tmp/ParkboundJoshua --film
 "$game" --region-smoke /tmp/ParkboundEast --east
+"$game" --region-smoke /tmp/ParkboundUtah --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json --film
+"$game" --window-smoke --utah
 "$game" --smoke /tmp/SkullRock --road
 "$game" --window-smoke
 ```

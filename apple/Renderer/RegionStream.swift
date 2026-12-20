@@ -31,14 +31,18 @@ import simd
         failedAt=point
         retryAfter=Date().addingTimeInterval(2.4)
     }
-    private(set) var generation=0
+    private var publications=0
+    // A new ledge mesh changes the silhouette of the cached shadow map,
+    // even if the kart stayed in the same 64 m terrain cell.
+    var generation:Int { publications + draws.towerRevision }
     private(set) var lastError:String?
     private(set) var builds=0
     private(set) var restored=0
     init(device:MTLDevice,library:MTLLibrary,store:ParkContent,ground:SkullRockGround) throws {
         self.ground=ground
-        worker=RegionWorker(content:store,script:store.root.appendingPathComponent("region-worker.js"))
-        draws=try RegionDraws(device:device,library:library,store:store,origin:ground.regionOrigin)
+        let code=ground.code == "VOGS" ? "VOGS":"JOTR"
+        worker=RegionWorker(content:store,script:store.root.appendingPathComponent("region-worker.js"),code:code)
+        draws=try RegionDraws(device:device,library:library,store:store,origin:ground.regionOrigin,code:code)
     }
     private func distance(_ a:Point,_ b:Point)->Double { simd_abs(a-b).max() }
     private func invalidate() {
@@ -52,7 +56,7 @@ import simd
         ground.install(ready.contact)
         if let current { spare=current }
         current=ready
-        generation+=1
+        publications+=1
         lastError=nil
         failedAt=nil
     }
@@ -68,12 +72,20 @@ import simd
         traveling=false
         wanted=point
         let t=ticket,worker=worker
+        async let skyline:Void=draws.prepareSkyline(at:point)
         let ready=try await Task.detached(priority:.userInitiated) {
             try Ready(await worker.prepare(x:point.x,z:point.y))
         }.value
+        try await skyline
         guard t==ticket else { throw CancellationError() }
         builds+=1
         try commit(ready)
+    }
+    /// For deterministic offline renders, after travel to the capture point.
+    /// Live gameplay uses start(at:) and streams near geometry independently.
+    func prepareCapture() throws {
+        guard current != nil else { throw ParkContentError.invalid("No active regional terrain") }
+        try draws.prepareCapture()
     }
     /// Explicit map travel can wait for a validated destination. The active
     /// frame and parked return point are preserved on a failed lookup.

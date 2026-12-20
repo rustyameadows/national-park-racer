@@ -11,7 +11,8 @@ struct ExploreStop: Sendable {
         .init(code:"JUMB",title:"Jumbo Rocks",park:"Joshua Tree",note:"Campground loops and Skull Rock Road"),
         .init(code:"JOTR",title:"Hidden Valley",park:"Joshua Tree",note:"Lost & Found · 1.37 km nature trail"),
         .init(code:"OLYM",title:"Hall of Mosses",park:"Olympic",note:"Lost & Found · 1.11 km rainforest trail"),
-        .init(code:"YOSE",title:"Cook’s Meadow",park:"Yosemite",note:"Lost & Found · 1.23 km valley trail")
+        .init(code:"YOSE",title:"Cook’s Meadow",park:"Yosemite",note:"Lost & Found · 1.23 km valley trail"),
+        .init(code:"VOGS",title:"Cedar Mesa",park:"Southern Utah",note:"Moki Dugway and Valley of the Gods · 10 scenic drives")
     ]
 }
 
@@ -117,8 +118,14 @@ struct FieldJournal: Codable, Equatable {
     @ObservationIgnored private var lastDrive: Int?
     var atlasOpen: Bool { menuTab == 3 && atlas != nil }
     var absolute: Point { ground.toRegion(position) }
+    var inUtah: Bool { ground.code == "VOGS" }
     var stop: ExploreStop {
         guard let atlas else { return homeStop }
+        if inUtah {
+            let nearby = atlas.stops[atlas.nearestStop(absolute)]
+            let title = regionalGuide?.title ?? (simd_distance(absolute,nearby.point)<1800 ? nearby.name:homeStop.title)
+            return .init(code:"VOGS",title:title,park:homeStop.park,note:nearby.sub)
+        }
         if let drive = regionalGuide, !trailPreview {
             return .init(code:"JOTR",title:drive.title,park:"Joshua Tree",note:"Guided drive")
         }
@@ -129,6 +136,7 @@ struct FieldJournal: Codable, Equatable {
         return .init(code:"JOTR",title:title,park:"Joshua Tree",note:nearest.sub)
     }
     private var inSkull: Bool {
+        if inUtah { return false }
         guard atlas != nil else { return ground.walk == nil }
         let p = absolute
         return p.x>=9264 && p.x<=10608 && p.y>=1480 && p.y<=2696
@@ -234,7 +242,7 @@ struct FieldJournal: Codable, Equatable {
         return min(position.x-b.x,position.y-b.y,b.x+b.z-position.x,b.y+b.w-position.y)
     }
 
-    init(ground: SkullRockGround, defaults: UserDefaults? = .standard) {
+    init(ground: SkullRockGround, defaults: UserDefaults? = .standard, arrival: ParkAtlas.Stop? = nil) {
         self.ground = ground
         let code = ground.code
         homeStop = ExploreStop.all.first { $0.code == code } ?? ExploreStop.all[0]
@@ -269,7 +277,10 @@ struct FieldJournal: Codable, Equatable {
             .init(number:$0.number,table:$0.table+origin,post:$0.post+origin,arrival:$0.arrival+origin)
         }
         jumboRoads = (skull?.campground?.roads ?? []).map { line in line.map { $0+origin } }
-        if let walk = ground.walk {
+        if code == "VOGS" {
+            start = arrival?.point ?? SkullRockGround.utahStart
+            heading = arrival?.heading ?? SkullRockGround.utahHeading
+        } else if let walk = ground.walk {
             let line = walk.line, n = line.count
             let j = code == "OLYM" ? Int((0.19-15/walk.length)*Double(n)) : 0
             let f = line[(j+11)%n]-line[j]
@@ -1289,7 +1300,7 @@ extension ExploreSession {
 // The engine pose, saved breadcrumb path and map pin remain in chassis space.
 extension ExploreSession {
     func installAtlas(_ atlas: ParkAtlas) {
-        guard ground.regional, ["JOTR","SKUL","JUMB"].contains(ground.code) else { return }
+        guard ground.regional, atlas.code == (inUtah ? "VOGS":"JOTR") else { return }
         self.atlas = atlas
         atlasStop = atlas.nearestStop(absolute)
         resetMap()
@@ -1399,13 +1410,14 @@ extension ExploreSession {
         atlasControlsReady = false; heldDirection = nil
         menuTab = 3; atlasCamp = nil; atlasTarget = nil; selectedCamp = nil
         let near = atlas.nearestStop(absolute)
-        atlasStop = regionalGuide?.stop ?? (near == 0 ? 1:near)
+        atlasStop = regionalGuide?.stop ?? (!inUtah && near == 0 ? 1:near)
         resetMap()
         findingMe = true
     }
     func endPreview() { trailPreview = false }
     @MainActor func showTrailGuide() {
         guard atlas != nil else { return }
+        if inUtah { findMe(); return }
         trailPreview = !inSkull || regionalGuide != nil
         openMap()
     }
@@ -1489,7 +1501,7 @@ extension ExploreSession {
         previewTravel(site.point)
     }
     func browseSites() {
-        guard let atlas else { return }
+        guard let atlas, !atlas.camps.isEmpty else { return }
         if atlasCamp != nil { focusStop(atlasStop); return }
         let here = atlasTarget ?? pin.map(ground.toRegion) ?? absolute
         if atlasSites.isEmpty || atlasTarget != nil {
@@ -1585,7 +1597,7 @@ extension ExploreSession {
             // Keep the invalid target under the reticle. A second confirm must
             // not trigger the previously highlighted stop or replace its pin.
             cursor = pixel
-            mapError = "Choose a point inside Joshua Tree."
+            mapError = inUtah ? "Choose a point inside the Cedar Mesa survey.":"Choose a point inside Joshua Tree."
             return
         }
         let road = atlas.nearest(p,radius:min(55,max(2,3/mapScale)))

@@ -14,10 +14,10 @@ struct Postmark: Codable, Sendable {
     let time, weather: Int
     var favorite: Bool
     var point: SIMD2<Double> { [eye.x,eye.z] }
-    var elevation: Int { Int((eye.y + (park=="OLYM" ? 189:park=="YOSE" ? 1208:1270)).rounded()) }
+    var elevation: Int { Int((eye.y + (park=="VOGS" ? 1500:park=="OLYM" ? 189:park=="YOSE" ? 1208:1270)).rounded()) }
     var bearing: Int { (Int((atan2(direction.x,-direction.z)*180 / .pi).rounded())+360)%360 }
     var valid: Bool {
-        version==1 && ["JOTR","YOSE","OLYM"].contains(park) && (1...100).contains(place.count) &&
+        version==1 && ["JOTR","YOSE","OLYM","VOGS"].contains(park) && (1...100).contains(place.count) &&
         (0...2).contains(time) && (0...3).contains(weather) && (0.02...2.8).contains(fov) &&
         (0.995...1.005).contains(simd_length(direction)) &&
         (0...4_102_444_800).contains(date.timeIntervalSince1970) &&
@@ -89,7 +89,17 @@ struct PhotoAssignment: Identifiable, Sendable {
         }
         add("opening","Your first postcard","Save a photograph anywhere in this park. Try a low angle from beside the trail.","camera.fill") { _ in true }
         add("weather","Local color","Switch to the local weather and take a photograph. Look for what changes in the distance.","cloud.sun.fill") { $0.weather == 1 }
-        if atlas != nil {
+        if atlas?.code == "VOGS" {
+            add("rim","Last light at Muley Point","Set golden hour within 350 m of the Muley Point start. Keep the horizon in the middle third of a wide frame.","sunset.fill",2) {
+                $0.time == 1 && $0.fov>=0.8 && abs($0.direction.y) <= sin($0.fov/6)
+            }
+            add("switchbacks","The Dugway from above","Fly within 350 m of Dugway Summit. Tilt down at least 45° to frame the switchbacks.","bird.fill",7) {
+                $0.direction.y <= -0.7071
+            }
+            add("butte","Night at Castle Butte","Visit Castle Butte after dark. Stay within 350 m of the start and tilt up toward the stars.","moon.stars.fill",3) {
+                $0.time == 2 && $0.direction.y>0.13
+            }
+        } else if atlas != nil {
             add("garden","Cholla in gold","Work within 350 m of Cholla Cactus Garden at golden hour. Keep the horizon in the middle third of a wide frame.","sunset.fill",4) {
                 $0.time == 1 && $0.fov>=0.8 && abs($0.direction.y) <= sin($0.fov/6)
             }

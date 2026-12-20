@@ -30,7 +30,12 @@ struct ExploreHUD: View {
                     else if s.isWalk && state.cameraInfo == nil { radio(s) }
                 }
                 if s.atLookout { lookout(s) }
-                else if !s.touring && state.cameraInfo == nil { direction(s) }
+                else if !s.touring && state.cameraInfo == nil {
+                    if state.outings.score.showingFeedback {
+                        direction(s).frame(maxWidth:305,alignment:.leading)
+                            .frame(maxWidth:.infinity,alignment:.leading)
+                    } else { direction(s) }
+                }
                 Spacer()
             }.foregroundStyle(paper)
         }
@@ -93,7 +98,7 @@ struct ExploreHUD: View {
         }.frame(maxHeight:.infinity)
     }
     @ViewBuilder private func direction(_ s: ExploreSession) -> some View {
-        if !s.notice.isEmpty && s.eventAge < (s.lastFind == nil ? 4.6:2.75) {
+        if !s.notice.isEmpty && s.notice != s.stop.title && s.eventAge < (s.lastFind == nil ? 4.6:2.75) {
             Text(s.notice).font(trailItalic(22)).foregroundStyle(spruce).padding(.horizontal,20).padding(.vertical,10)
                 .background(amber,in:Capsule()).transition(.opacity)
         } else if let goal = s.destination ?? s.nearby.first.map({s.point($0)}) {
@@ -159,7 +164,7 @@ private struct FieldBookPage: View {
             HStack(spacing:3) {
                 if s.atlas == nil {
                     tab("Map",!parksVisible && s.menuTab==0) { parksVisible = false; s.openMap() }
-                } else {
+                } else if !s.inUtah {
                     tab("Trail guide",!parksVisible && s.menuTab==0) { parksVisible = false; s.showTrailGuide() }
                 }
                 if s.atlas != nil {
@@ -195,7 +200,7 @@ private struct FieldBookPage: View {
                 Text("↑ ↓   Select")
                 Text("← →   Guides")
                 Text((state.pad ? "L3":"R")+"   Find me")
-                Text((state.pad ? state.padKind.start:"T")+"   Trail guide")
+                if !s.inUtah { Text((state.pad ? state.padKind.start:"T")+"   Trail guide") }
             }
             else if s.journalOpen {
                 Text(shoulders+"   Select")

@@ -90,8 +90,12 @@ import SwiftUI
             try check(destination == .race(Course.all[i].code),"available course")
         }
         road.input(.right)
-        try check(road.pins.count == 7 && road.pins.filter({ $0.explore != nil }).count == 3,"Explore areas")
+        try check(road.pins.count == 7 && road.pins.filter({ $0.explore != nil }).count == 4,"Explore areas")
         try capture("Explore areas")
+        road.select(1)
+        try check(road.selected.explore == "VOGS","Southern Utah available")
+        road.input(.accept)
+        try check(destination == .explore("VOGS"),"Southern Utah launch")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -130,6 +134,31 @@ import SwiftUI
         state.input(.down)
         try check(state.visitMode == 1 && state.arrivalIndex == 1,"on foot at alternate entrance")
         try capture("Trailheads")
+        state.input(.right)
+        state.input(.right)
+        state.input(.right)
+        try check(state.exploreCode=="VOGS" && state.arrivals.count==10,"Utah picker")
+        for _ in 0..<10 {
+            guard let stop=state.selectedRegionStop else { throw ParkContentError.invalid("Missing Utah stop") }
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(state.exploreArt)) != nil,stop.name)
+            state.input(.rb)
+        }
+        state.input(.down)
+        try check(state.selectedRegionStop?.mode=="switchbacks" && state.visitMode==2,"First guide")
+        state.input(.lb)
+        try check(state.selectedRegionStop?.mode=="highways","Last guide")
+        try capture("Cedar Mesa",small:true)
+        let mesa=Freestyle(park:"VOGS",defaults:nil)
+        try check(mesa.enabled && mesa.cards.count==10,"Cedar Mesa passport")
+        state.outings.cards=mesa.cards
+        state.outings.score=mesa.hud
+        state.outings.panel = .passport
+        state.outings.stamp=3
+        try capture("Utah Passport")
+        state.outings.panel=nil
+        state.outings.stamp=0
+        state.input(.up)
+        for _ in 0..<3 { state.input(.left) }
         state.input(.accept)
         try check(request == .explore && state.exploreCode == "JOTR","Lost & Found departure")
         state.goBack()

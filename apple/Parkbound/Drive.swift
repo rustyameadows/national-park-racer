@@ -34,7 +34,8 @@ struct DriveAssets: Sendable {
         }
         guard maple.hubs.count == 4 else { throw ParkContentError.invalid("Missing wheel positions") }
         let ground = try SkullRockGround(content: store,code:course == nil ? exploreCode : "SKUL",allowRegion:course == nil)
-        let explore = try race == nil ? ExploreLandscape(content:store,ground:ground) : nil
+        let utah = ground.code == "VOGS"
+        let explore = try race == nil && !utah ? ExploreLandscape(content:store,ground:ground) : nil
         let textures = try JSONDecoder().decode([String:ParkBlock].self, from: store.manifest("textures"))
         struct Site: Decodable {
             struct Files: Decodable { let leaves, signs, sky, light: ParkBlock }
@@ -43,6 +44,11 @@ struct DriveAssets: Sendable {
             let irr: Int
         }
         let site = try JSONDecoder().decode(Site.self, from: store.manifest("JOTR-skull"))
+        struct Utah: Decodable {
+            struct Files: Decodable { let sky, leaves, inscriptions: ParkBlock }
+            let files: Files
+        }
+        let mesa = try utah ? JSONDecoder().decode(Utah.self,from:store.manifest("VOGS-kit")).files : nil
         func image(_ name: String) throws -> Data {
             guard let block = textures[name], block.size == 1024*1024*4 else {
                 throw ParkContentError.invalid("Expected a 1024px material named \(name)")
@@ -57,12 +63,12 @@ struct DriveAssets: Sendable {
         let companion = try (race == nil && explore != nil ? ground.companion : nil).map { try ExploreLandscape(content:store,ground:$0) }
         return try Self(terrain: terrain, maple: maple, actor: driver, race: race, explore: explore, companion: companion, opponents: opponents, ground: ground,
                         stone: image("stone"), loom: image("loom"), nap: image("nap"), cedar: image("cedar"),
-                        leaves: race?.spray ?? explore?.spray ?? store.load(site.files.leaves), signs: store.load(site.files.signs),
-                        sky: race?.sky ?? explore?.sky ?? store.load(site.files.sky), transport: race?.transport ?? explore?.transport ?? store.load(site.files.light),
+                        leaves: race?.spray ?? explore?.spray ?? store.load(mesa?.leaves ?? site.files.leaves), signs: store.load(mesa?.inscriptions ?? site.files.signs),
+                        sky: race?.sky ?? explore?.sky ?? store.load(mesa?.sky ?? site.files.sky), transport: race?.transport ?? explore?.transport ?? store.load(site.files.light),
                         content: store, poseURL: pose,
                         probeRect: explore?.probeRect ?? V4(site.map[0], site.map[1], site.map[2], site.map[3]) / 1.62,
                         probeHeight: explore?.probeHeight ?? site.map[4] / 1.62,
-                        map: race == nil ? (explore?.map ?? SkullRockMap.image(ground: ground)) : nil)
+                        map: race == nil && !utah ? (explore?.map ?? SkullRockMap.image(ground: ground)) : nil)
     }
 }
 
@@ -91,8 +97,8 @@ final class Drive {
         if explore.walking { return walker.pose }
         return presented(PBExplorePose(handle))
     }
-    init(ground: SkullRockGround, defaults: UserDefaults? = .standard) throws {
-        explore = ExploreSession(ground:ground,defaults:defaults)
+    init(ground: SkullRockGround, defaults: UserDefaults? = .standard, arrival:ParkAtlas.Stop? = nil) throws {
+        explore = ExploreSession(ground:ground,defaults:defaults,arrival:arrival)
         freestyle = Freestyle(park:ground.code,defaults:defaults)
         world = LocalWorld(ground)
         walker = Walker(ground:ground)

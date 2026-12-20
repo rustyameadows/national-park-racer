@@ -98,6 +98,7 @@
 		C6265BB95C639302E8F44B65 /* RaceLandscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982C73441DF36A820221344D /* RaceLandscape.swift */; };
 		C7AD5BE668297BCAB40934F3 /* finish.wav in Resources */ = {isa = PBXBuildFile; fileRef = D0DC503C1A736A341ABEE6E2 /* finish.wav */; };
 		C7B4A3FC8BD48B74DDA3EDFC /* charge1.wav in Resources */ = {isa = PBXBuildFile; fileRef = B54F23B581EED46837C06918 /* charge1.wav */; };
+		CC83B35EBA22D08157B14659 /* RegionTowers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */; };
 		CE544DDCB2A74F577748992F /* ParkAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74DF29931C695C685E26DD5A /* ParkAtlas.swift */; };
 		D3164DFE018D81D0D04D9D5F /* RoadMapArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 626D484E9D87715E1622A90A /* RoadMapArt.swift */; };
 		D36BE9006313BF44887427F3 /* RoadBoundaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1D53025A385F545FE4D283 /* RoadBoundaries.swift */; };
@@ -222,6 +223,7 @@
 		A9547DDD6CBF211248DCD73B /* RegionAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionAtlas.swift; sourceTree = "<group>"; };
 		AB77C8A2168CCC9A0E73C463 /* Horizon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horizon.swift; sourceTree = "<group>"; };
 		AE0648410DF57B623367A1E5 /* cast-studio.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "cast-studio.json"; sourceTree = "<group>"; };
+		B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionTowers.swift; sourceTree = "<group>"; };
 		B54F23B581EED46837C06918 /* charge1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = charge1.wav; sourceTree = "<group>"; };
 		B5942987AD32A09F51CC311B /* Coat.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Coat.metal; sourceTree = "<group>"; };
 		B83A604BDA1B5C11E69A9F63 /* SkullRockGround.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkullRockGround.swift; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 		FCBD84254161241C32DC163E /* open_air.m4a */ = {isa = PBXFileReference; path = open_air.m4a; sourceTree = "<group>"; };
 		FD18D0FE9D34E9E4C38E3636 /* RegionPatchContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionPatchContact.swift; sourceTree = "<group>"; };
 		FE97052DBEB2CC0042F92FF3 /* Dust.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Dust.metal; sourceTree = "<group>"; };
+		FEED3D7DB35876C3F5CFE563 /* CedarMesa.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CedarMesa.h; sourceTree = "<group>"; };
 		FFFC308D7DD4383A3EEB01F1 /* ForecastDraws.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastDraws.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -377,6 +380,7 @@
 		9CA9EB900C4F4FE205A53B8D /* Renderer */ = {
 			isa = PBXGroup;
 			children = (
+				FEED3D7DB35876C3F5CFE563 /* CedarMesa.h */,
 				94EC07A33317E41954241A2C /* Climate.h */,
 				B5942987AD32A09F51CC311B /* Coat.metal */,
 				CEA7194FB05692D5FA123C08 /* Coat.swift */,
@@ -405,6 +409,7 @@
 				982C73441DF36A820221344D /* RaceLandscape.swift */,
 				6234A927A1660241B69D7B8F /* RegionDraws.swift */,
 				C5B203C8AA714661FE97226E /* RegionStream.swift */,
+				B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */,
 				38C9B337A210C7194D6750C2 /* Renderer.swift */,
 				3EA7EC13E03EFA0193C2F4E3 /* Tracks.metal */,
 				997A2D13B52AFDBFA305351C /* Tracks.swift */,
@@ -710,6 +715,7 @@
 				75571C0656F0BA88C8780CDC /* RegionDraws.swift in Sources */,
 				27A81C8B29CDFF786649CB8E /* RegionPatchContact.swift in Sources */,
 				4415E45CD8803CA5029DB864 /* RegionStream.swift in Sources */,
+				CC83B35EBA22D08157B14659 /* RegionTowers.swift in Sources */,
 				BCBDA32EDCC200DED0A6BE8F /* RegionVerification.swift in Sources */,
 				81FDEB1D6A217D021D9DA92A /* RegionWorker.swift in Sources */,
 				BB23599AE0C5DE19DD444037 /* Renderer.swift in Sources */,
@@ -797,7 +803,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -817,7 +823,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
@@ -872,7 +878,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -898,7 +904,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

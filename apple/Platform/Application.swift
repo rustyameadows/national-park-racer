@@ -245,14 +245,21 @@ final class GameView: MTKView, MTKViewDelegate {
                         return SIMD2(p.x,p.z)
                     }
                 } else if let ground {
-                    driver = try Drive(ground:ground,defaults:CommandLine.arguments.contains("--window-smoke") ? nil:.standard)
+                    let arrival = site == "VOGS" ? state.selectedRegionStop:nil
+                    if site == "VOGS" {
+                        guard let arrival, let territory=renderer?.territory else {
+                            throw ParkContentError.invalid("Missing Cedar Mesa drive or terrain")
+                        }
+                        try await territory.start(at:arrival.point)
+                    }
+                    driver = try Drive(ground:ground,defaults:CommandLine.arguments.contains("--window-smoke") ? nil:.standard,arrival:arrival)
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
                     if let s=state.explore,let territory=renderer?.territory {
-                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing Joshua Tree destination atlas") }
+                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing destination atlas") }
                         territory.attach(s,atlas:atlas)
                         let point=state.selectedRegionStop?.point ?? ground.toRegion(s.start)
-                        try await territory.start(at:point)
+                        if arrival == nil { try await territory.start(at:point) }
                     }
                 }
                 reset()
@@ -1539,6 +1546,54 @@ extension GameView {
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
+        if CommandLine.arguments.contains("--utah") {
+            try key(14)
+            try check(state.mode == .destinations,"Explore desk")
+            for _ in ExploreStop.all.indices where state.exploreCode != "VOGS" { try key(124) }
+            try check(state.exploreCode == "VOGS" && state.arrivals.count == 10,"Cedar Mesa menu")
+            try key(33); try key(33); try key(33)
+            try check(state.selectedRegionStop?.mode == "dugway","Dugway Summit selection")
+            try key(36)
+            try await waitFor(.driving)
+            guard let s=state.explore,let stream=renderer?.territory else { throw ParkContentError.invalid("Utah visit") }
+            try check(s.inUtah && s.atlas?.code == "VOGS" && stream.draws.towerCount==15,"Live Utah skyline")
+            let start=s.position
+            try key(13,hold:true)
+            try await Task.sleep(for:.seconds(1.65))
+            try key(13)
+            try check(simd_distance(s.position,start)>1,"UT 261 manual throttle")
+            try key(46)
+            try check(state.mode == .map && s.atlasOpen,"Cedar Mesa map")
+            s.focusStop(3,zoom:true)
+            try await preview("Castle-Butte")
+            try key(5)
+            try await waitFor(.driving)
+            try check(s.touring && s.regionalGuide?.stop==3,"Guided Castle Butte")
+            try await Task.sleep(for:.seconds(1.75))
+            try key(13,hold:true)
+            try await Task.sleep(for:.milliseconds(250))
+            try key(13)
+            try check(!s.touring,"Manual takeover")
+            try key(16); try key(36)
+            try check(outings.panel == .passport && outings.cards.count == 10,"Utah Freestyle passport")
+            try key(53); try key(53)
+            try check(state.mode == .driving,"Resume after passport")
+            try key(48)
+            try await Task.sleep(for:.milliseconds(200))
+            try check(visit?.flight != nil && visit?.postmark().park == "VOGS","Utah camera")
+            try key(48)
+            try check(visit?.flight == nil,"Return to the kart")
+            try key(11)
+            try key(46)
+            outings.trips.openTrip(2)
+            outings.trips.select(1)
+            try await preview("Canyon-Country")
+            try key(36)
+            try await waitFor(.driving)
+            try check(state.explore?.inUtah == true && state.selectedRegionStop?.mode == "gods","Valley of the Gods road trip")
+            print("PASS • Cedar Mesa desk, summit drive, live atlas, Castle Butte guide and takeover, camera, Valley of the Gods from US map")
+            return
+        }
         try key(19); try key(36)
         try check(state.mode == .lobby && state.splitSetup,"Split screen setup")
         try key(49); try key(36); try key(36)
@@ -1703,7 +1758,7 @@ extension GameView {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
         let film = movie ? try ReplayMovie(url:output.appendingPathComponent("Explore.mp4"),width:width,height:height,fps:60):nil
-        let codes = ["SKUL","JUMB","JOTR","OLYM","YOSE"]
+        let codes = ExploreStop.all.map(\.code)
         for code in codes {
             try autoreleasepool {
                 func check(_ condition:Bool,_ test:String) throws {
@@ -1718,6 +1773,15 @@ extension GameView {
                 let v = GameView(state:state)
                 let drive = try Drive(ground:asset.ground,defaults:nil)
                 let s = drive.explore
+                if code=="VOGS" {
+                    guard let stream=r.territory, let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing Cedar Mesa survey") }
+                    stream.attach(s,atlas:atlas)
+                    try stream.travel(s.start)
+                    try stream.prepareCapture()
+                    try check(drive.reset(),"Flight placement")
+                    v.renderer=r
+                    try check(VisitCamera(drive,state:state).postmark().valid,"Utah postcard location")
+                }
                 v.driver = drive
                 state.explore = s
                 state.image = asset.map
@@ -1883,7 +1947,7 @@ extension GameView {
             }
         }
         try film?.finish()
-        print("PASS • real controller reader, keyboard bindings, five parks, 900 flight frames, Metal and PNG.")
+        print("PASS • real controller reader, keyboard bindings, \(codes.count) destinations, Metal and PNG.")
     }
 }
 
@@ -1902,7 +1966,9 @@ extension GameView {
         case .explore(let code):
             guard ExploreStop.all.contains(where:{ $0.code == code }) else { return }
             state.exploreCode = code
-            state.visitMode = 0; state.arrivalByPark[code] = 0; state.startOnMap = false
+            state.visitMode = 0
+            state.arrivalByPark[code] = code == "VOGS" ? outings.trips.utahStart:0
+            state.startOnMap = false
             state.splitSetup = false; load(.explore)
         case .race(let code):
             guard let i = Course.all.firstIndex(where:{ $0.code == code }) else { return }

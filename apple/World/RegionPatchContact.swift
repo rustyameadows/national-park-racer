@@ -2,7 +2,9 @@ import Foundation
 
 extension RegionPatch {
     func contact() throws -> RegionContact {
-        guard code == "JOTR" else { throw ParkContentError.invalid("Unknown regional patch") }
-        return try RegionContact(x:x,z:z,alt:alt,type:type,mask:mask,colliders:colliders,valleyBed:valleyBed)
+        guard (code == "JOTR" && datum == 1270) || (code == "VOGS" && datum == 1500) else {
+            throw ParkContentError.invalid("Unknown regional patch or datum")
+        }
+        return try RegionContact(x:x,z:z,alt:alt,type:type,mask:mask,colliders:colliders,valleyBed:valleyBed,code:code)
     }
 }

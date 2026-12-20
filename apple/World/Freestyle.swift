@@ -11,6 +11,9 @@ struct FreestyleHUD: Equatable, Sendable {
     var bankNotice = "", bankLeft = 0.0, newBest = false
     var timeLeft = 0.0, noticeLeft = 0.0, airTime = 0.0, airDistance = 0.0, landingLeft = 0.0
     var airborne = false, canBank = false, active = false
+    var showingFeedback:Bool {
+        active && (score>0 || (airborne && airTime>0.14) || (noticeLeft>0 && !notice.isEmpty) || bankLeft>0)
+    }
 }
 
 struct FreestyleReplay: Equatable, Sendable {
@@ -78,6 +81,7 @@ final class Freestyle {
     static let window = 4.5
     static let stampDuration = 3.25, bankDuration = 2.25, landingDuration = 0.75
     let park: String
+    private let catalogue: [Goal]
     private let defaults: UserDefaults?
     private let recordKey: String, enabledKey: String
     private var records = Records()
@@ -94,10 +98,11 @@ final class Freestyle {
     init(park code: String, defaults: UserDefaults?) {
         let name = ["SKUL","JUMB"].contains(code) ? "JOTR" : code
         park = name
+        catalogue = name == "VOGS" ? Self.utahGoals : (name == "JOTR" ? Self.goals : [])
         self.defaults = defaults
         recordKey = "Parkbound.Freestyle.1." + name
         enabledKey = "Parkbound.Freestyle.enabled." + name
-        enabled = defaults?.object(forKey:enabledKey) as? Bool ?? (name == "JOTR")
+        enabled = defaults?.object(forKey:enabledKey) as? Bool ?? !catalogue.isEmpty
         if let data = defaults?.data(forKey:recordKey),
            let saved = try? JSONDecoder().decode(Records.self,from:data),
            (0...999_999_999).contains(saved.best), saved.stamps.count <= 100,
@@ -121,8 +126,7 @@ final class Freestyle {
               active:enabled)
     }
     var cards: [FreestyleCard] {
-        guard park == "JOTR" else { return [] }
-        return Self.goals.map { goal in
+        catalogue.map { goal in
             FreestyleCard(id:goal.id,title:goal.title,hint:goal.hint,detail:goal.detail,
                           best:records.stamps[goal.id] ?? 0,point:goal.point)
         }
@@ -131,11 +135,11 @@ final class Freestyle {
     /// a general achievement, with the smaller target winning local ties.
     /// The passport orders general goals from first flight to mastery.
     private func announce(_ index:Int) {
-        let goal = Self.goals[index]
+        let goal = catalogue[index]
         run.noticeLeft = Self.stampDuration
-        if let id = run.noticeID, let prior = Self.goals.firstIndex(where: { $0.id == id }) {
+        if let id = run.noticeID, let prior = catalogue.firstIndex(where: { $0.id == id }) {
             run.extraStamps += 1
-            let previous = Self.goals[prior]
+            let previous = catalogue[prior]
             let currentRadius = previous.point == nil ? .infinity : previous.radius
             let candidateRadius = goal.point == nil ? .infinity : goal.radius
             if currentRadius < candidateRadius || (currentRadius == candidateRadius && prior > index) { return }
@@ -167,8 +171,7 @@ final class Freestyle {
         return true
     }
     private func award(_ id:String, _ at:Point) {
-        guard park == "JOTR", let index = Self.goals.firstIndex(where:{$0.id == id}),
-              Self.goals[index].contains(at) else { return }
+        guard let index = catalogue.firstIndex(where:{$0.id == id}), catalogue[index].contains(at) else { return }
         let prior = records.stamps[id] ?? 0, score = max(1,run.points)
         guard score > prior else { return }
         records.stamps[id] = score
@@ -267,6 +270,16 @@ final class Freestyle {
         if f.boost { run.boostedJumps += 1 }
         if !clean && f.blocked>0.22 { extra = 0; label = "Scrape" }
         earn(label,max(80,points+extra),style:style)
+        if park == "VOGS" {
+            if distance >= 10 { award("gods",b.point) }
+            if f.salute { award("muley",b.point) }
+            if run.jumps >= 2 { award("castle",b.point) }
+            if f.completed && abs(f.trick) == 1 { award("rooster",b.point) }
+            if f.time >= 0.7 { award("sailors",b.point) }
+            if run.points >= 1500 { award("dugway",b.point) }
+            if f.boost { award("ascent",b.point) }
+            return
+        }
         award("first",b.point)
         if precision { award("silk",b.point) }
         if f.natural && distance>0.75 { award("crest",b.point) }
@@ -294,6 +307,7 @@ final class Freestyle {
             if run.driftPoints>=4 {
                 run.driftPoints -= 4
                 earn("Drift",220,style:16)
+                if park == "VOGS" { award("switchbacks",b.point) }
                 checkCombo(b.point)
             }
             if run.slide>=0.65 && run.slideStart-b.height>0.05 { award("keys",b.point) }
@@ -304,10 +318,12 @@ final class Freestyle {
             if run.boostReady && run.boostRun>=15 {
                 run.boostReady = false; run.boostLinks+=1
                 earn("Boost run",340,style:32)
-                if run.boostLinks>=2 { award("basin",b.point) }
+                if run.boostLinks>=2 { award(park == "VOGS" ? "highways":"basin",b.point) }
                 checkCombo(b.point)
             }
-            if run.boostRun>=40 { award("south",b.point) }
+            if park == "VOGS" {
+                if run.boostRun>=25 { award("cedars",b.point) }
+            } else if run.boostRun>=40 { award("south",b.point) }
         } else {
             run.offBoost += dt
             if run.offBoost>0.32 { run.boostRun = 0; run.boostReady = true }

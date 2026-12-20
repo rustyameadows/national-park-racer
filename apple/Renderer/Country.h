@@ -29,7 +29,15 @@ static float insetBorder(float2 p,constant SurveySpace& s) {
 }
 static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s) {
     float3 q=float3(raw.position)*s.origin.w;
-    q.y-=clamp(surveyLip(q.xz,s),0.f,2.f)*.143;
+    if (s.panorama.w < 0 && raw.pigment.w==64) {
+        // Lower the far relief under the live centre and follow Earth's curvature.
+        float2 d=q.xz-s.center.xy;
+        float border=32768.-max(abs(q.x+4096.),abs(q.z-12288.));
+        float cut=1.-smoothstep(671.,1450.,max(abs(d.x),abs(d.y)))*smoothstep(291.,2779.,border);
+        q.y-=635.*cut*cut+dot(d,d)/12742000.+.72;
+    } else if (s.panorama.w >= 0) {
+        q.y-=clamp(surveyLip(q.xz,s),0.f,2.f)*.143;
+    }
     return q-s.origin.xyz;
 }
 vertex Out countryVertex(uint id [[vertex_id]],const device RaceVertex *v [[buffer(0)]],
@@ -50,7 +58,7 @@ static bool surveyLeaf(uint k,float a) {
 }
 fragment void countryCut(RaceCut i [[stage_in]],constant SurveySpace& s [[buffer(8)]],
                          texture2d<float> leaves [[texture(0)]]) {
-    if (i.kind==33 && surveyLip(i.uv,s)>2.) discard_fragment();
+    if (i.kind==33 && s.panorama.w>=0 && surveyLip(i.uv,s)>2.) discard_fragment();
     if (surveyLeaf(i.kind,i.alpha) && leaves.sample(clampLinear,i.uv).a<.32) discard_fragment();
 }
 static float3 surveyLight(float3 color,float3 p,float3 n,float3 v,float occ,float transmission,
@@ -269,6 +277,7 @@ vertex Out standVertex(uint id [[vertex_id]],uint key [[instance_id]],const devi
     n=normalize(float3(dot(cross(b,c),n),dot(cross(c,a),n),dot(cross(a,b),n))+1e-10);
     float4 ink=float4(raw.pigment)/255.;
     if (raw.kind==35 || raw.kind==36 || raw.kind==37 || raw.kind==38 || raw.kind==39 || raw.kind==57) ink.rgb*=t.extra.rgb;
+    if (s.panorama.w<0 && (raw.kind==41 || raw.kind==58)) ink.rgb*=t.extra.rgb;
     return {f.viewProjection*float4(p,1),p,n,ink.rgb,float3(raw.position),float(raw.kind),float2(raw.uv),ink.a,t.extra.xw};
 }
 vertex RaceCut standDepth(uint id [[vertex_id]],uint key [[instance_id]],const device RaceVertex *v [[buffer(0)]],

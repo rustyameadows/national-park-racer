@@ -26,7 +26,8 @@ def stage(source, destination):
         raise ValueError("The app's resources and source bundle must be separate")
     (destination / "pages").mkdir(exist_ok=True, parents=True)
     files = {}
-    for name in ("cast", "textures", "JOTR-skull", "JOTR-region", "JOTR-stands", "JOTR-kit"):
+    for name in ("cast", "textures", "JOTR-skull", "JOTR-region", "JOTR-stands", "JOTR-kit",
+                 "VOGS-region", "VOGS-stands", "VOGS-kit", "VOGS-walk"):
         path = source / (name + ".json")
         catalogue = json.loads(path.read_bytes())
         if name == "cast":
@@ -59,6 +60,7 @@ def stage_desk(root, dest):
     items.extend(root / name for name in ("Lato-Black.ttf", "Lato-HeavyItalic.ttf", "Lato-licence.txt"))
     items.extend((root / "postcards").glob("*.jpg"))
     items.extend(art / f"{key}_{i}.webp" for key in ("face","kart") for i in range(12))
+    items.extend(art / "places" / f"VOGS-{i}.webp" for i in range(10))
     items.extend((art / "pads").glob("*-front.webp"))
     dest.mkdir(exist_ok=True)
     for src in items:

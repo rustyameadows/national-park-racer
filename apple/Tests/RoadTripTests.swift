@@ -44,6 +44,7 @@ import Foundation
                 atlas.select(j)
                 precondition(stop.name==atlas.selected.name)
                 test(.west,stop.race.map(RoadAction.race))
+                if stop.explore == "VOGS" { precondition(atlas.utahStart == (stop.id == "valley-of-the-gods" ? 1:0)) }
                 test(.north,stop.explore.map(RoadAction.explore))
                 if let race=stop.race { playable.insert(race) }
                 if let code=stop.explore { exploration.insert(code) }
@@ -51,7 +52,7 @@ import Foundation
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==7 && exploration==["JOTR","OLYM","YOSE"])
+        precondition(playable.count==7 && exploration==["JOTR","OLYM","YOSE","VOGS"])
         test(.rb,nil)
         precondition(atlas.pins.count==13)
         markers()
@@ -70,6 +71,6 @@ import Foundation
         test(.back,.close)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==13)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 13 races, 3 Explore launches, 7 area entries and offline fallback passed")
+        print("10 trips, 40 ordered stops, 10 terrain grids, 13 races, 4 Explore launches, 7 area entries and offline fallback passed")
     }
 }

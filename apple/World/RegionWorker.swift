@@ -28,7 +28,8 @@ struct RegionPatch: Sendable {
     /// Signed margin to either authored mesh, positive in its interior. The
     /// terrain shader keeps a 2 m recessed collar on the shared boundary.
     func gapToWalk(x: Double, z: Double) -> Double {
-        min(x-home[0], z-home[1], home[0]+home[2]-x, home[1]+home[2]-z)
+        guard home[2] > 0 else { return -.infinity }
+        return min(x-home[0], z-home[1], home[0]+home[2]-x, home[1]+home[2]-z)
     }
     func gapToSkull(x: Double, z: Double) -> Double {
         code == "JOTR" ? min(x-9264, z-1480, 10608-x, 2696-z) : -.infinity
@@ -150,7 +151,7 @@ private final class RegionSession {
     private var cachedRoadID = -1
 
     init(content: ParkContent, script: URL, code: String) throws {
-        guard ["JOTR","OLYM","YOSE"].contains(code), let ctx = JSContext() else {
+        guard ["JOTR","OLYM","YOSE","VOGS"].contains(code), let ctx = JSContext() else {
             throw ParkContentError.invalid("Unsupported regional catalogue or JSCore unavailable")
         }
         self.code = code
@@ -186,10 +187,15 @@ private final class RegionSession {
             throw ParkContentError.invalid("Regional worker did not finish its local page queue")
         }
         let h = try JSONDecoder().decode(Header.self,from:Data(text.utf8))
-        guard h.code == code, (1...3).contains(h.scale), h.home.count == 4, h.home[2] > 0,
-              h.overview.count == 4, h.overview[2] == 1536, (1...23).contains(h.pages),
+        // Valley of the Gods starts directly on the regional mesh. The
+        // zero-size visit extent is deliberate, and its nine LOD rings
+        // have a different block count and a larger resident page budget.
+        let mesa = code == "VOGS"
+        guard h.code == code, (1...3).contains(h.scale), h.home.count == 4,
+              mesa ? h.home[2] == 0 && !h.hasSkullRim : h.home[2] > 0,
+              h.overview.count == 4, h.overview[2] == 1536, (1...(mesa ? 27:23)).contains(h.pages),
               !h.meshNames.isEmpty, Set(h.meshNames).count == h.meshNames.count,
-              [304,376,436,472].contains(h.blocks.count),
+              mesa ? h.blocks.count == 460 : [304,376,436,472].contains(h.blocks.count),
               h.blocks.enumerated().allSatisfy({ i,b in b.count == 8 && b[0] == Double(i*1089) }),
               abs(h.x-x) <= 32, abs(h.z-z) <= 32 else {
             throw ParkContentError.invalid("Invalid regional patch descriptor for "+code)

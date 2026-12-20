@@ -48,6 +48,8 @@ if [[ ${1:-} == --metal ]]; then
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
   "$executable" --region-smoke "$PWD/.build/Region" --quick
+  Tests/Utah.sh "$(dirname "$executable")/../Resources/bundles"
+  "$executable" --region-smoke "$PWD/.build/CedarMesa" --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
   Tests/RoadTripTests.sh
   Tests/Freestyle.sh
   Tests/FieldbookTests.sh

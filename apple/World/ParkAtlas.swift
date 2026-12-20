@@ -4,7 +4,7 @@ import Foundation
 import simd
 
 /// One immutable, north-up regional survey. Coordinates are the production
-/// east/south metres around Hidden Valley, independent of the current renderer.
+/// east/south metres around each park datum, independent of the current renderer.
 /// CGPath lacks Sendable annotations. Both the outline and line ink are
 /// immutable copies. The worker reads only validated blocks and URL values.
 struct ParkAtlas: @unchecked Sendable {
@@ -16,6 +16,20 @@ struct ParkAtlas: @unchecked Sendable {
         let view: Double?
         let minutes: Int?
         var point: Point { Point(x,z) }
+    }
+    struct Landmark: Decodable, Sendable {
+        let name: String
+        let point: Point
+        /// Metres above sea level, unlike patch heights relative to utm.z.
+        let elevation: Double
+        init(from decoder: any Decoder) throws {
+            var row = try decoder.unkeyedContainer()
+            name = try row.decode(String.self)
+            point = Point(try row.decode(Double.self),try row.decode(Double.self))
+            elevation = try row.decode(Double.self)
+            guard row.isAtEnd, !name.isEmpty, simd_abs(point).max()<100_000,
+                  (0...6000).contains(elevation) else { throw ParkContentError.invalid("Atlas landmark") }
+        }
     }
     struct Camp: Decodable, Sendable {
         let camp, id: String
@@ -98,11 +112,13 @@ struct ParkAtlas: @unchecked Sendable {
         struct Trace: Decodable { let kind, name:Int, xy:[Double] }
         let version:Int, code:String, sha256:String
         let stops:[Stop], camps:[Camp], guides:[Route], names:[String], lines:[Trace]
+        let landmarks:[Landmark]?
         let coarse:Int, bounds:SIMD4<Double>, utm:SIMD3<Double>
         let ridges:ParkBlock, cells:[String:ParkBlock]
     }
     let code: String
     let stops:[Stop], camps:[Camp], guides:[Guide], lines:[Line]
+    let landmarks:[Landmark]
     let bounds:SIMD4<Double>, utm:SIMD3<Double>
     let outline:CGPath, extent:CGRect, relief:CGImage
     private let cells:[Int:ParkBlock], content:ParkContent
@@ -110,7 +126,7 @@ struct ParkAtlas: @unchecked Sendable {
     var campStops: [Stop] { stops.filter { stop in stop.camp.map { byCamp[$0] != nil } ?? false } }
     func sites(_ id:String) -> [Int] { byCamp[id] ?? [] }
     func guide(_ stop:Int) -> Guide? { guides.first { $0.stop==stop } }
-    func canGuide(_ stop:Int) -> Bool { stop==1 || guide(stop) != nil }
+    func canGuide(_ stop:Int) -> Bool { (code=="JOTR" && stop==1) || guide(stop) != nil }
     func contains(_ p:Point)->Bool {
         p.x.isFinite && p.y.isFinite && extent.contains(CGPoint(x:p.x,y:p.y)) &&
             outline.contains(CGPoint(x:p.x,y:p.y),using:.evenOdd)
@@ -143,22 +159,31 @@ struct ParkAtlas: @unchecked Sendable {
         return answer
     }
 
-    init(content:ParkContent) throws {
-        let d = try JSONDecoder().decode(Catalogue.self,from:content.manifest("JOTR-atlas"))
-        let error = ParkContentError.invalid("Incomplete Joshua Tree regional atlas")
-        guard d.version==1, d.code=="JOTR", d.coarse==128, d.bounds == [-32500,-19900,122880,65536],
-              d.lines.count==650, d.camps.count==517, d.stops.count==25, d.guides.count==10,
-              Set(d.camps.map(\.key)).count==517,
+    init(content:ParkContent,code:String = "JOTR") throws {
+        let error = ParkContentError.invalid("Incomplete \(code) regional atlas")
+        guard code == "JOTR" || code == "VOGS" else { throw error }
+        let d = try JSONDecoder().decode(Catalogue.self,from:content.manifest(code+"-atlas"))
+        let utah = code == "VOGS"
+        let expectedBounds: SIMD4<Double> = utah ? [-90112,-65536,163840,147456] : [-32500,-19900,122880,65536]
+        let cols = Int(expectedBounds.z)/2048, rows = Int(expectedBounds.w)/2048
+        guard d.version==1, d.code==code, d.coarse==128, d.bounds == expectedBounds,
+              !utah || d.utm == [594000,4126000,1500],
+              d.lines.count==(utah ? 11:650), d.camps.count==(utah ? 0:517),
+              d.stops.count==(utah ? 10:25), d.guides.count==10,
+              Set(d.camps.map(\.key)).count==d.camps.count,
+              Set(d.guides.map(\.stop)).count==d.guides.count,
+              !utah || d.landmarks?.count==5,
               d.stops.enumerated().allSatisfy({ $0.offset==$0.element.i && !$0.element.name.isEmpty }),
-              d.cells.count==1111 else { throw error }
-        self.content = content; code = d.code; stops = d.stops; camps = d.camps
+              d.cells.count==(utah ? 168:1111) else { throw error }
+        self.content = content; self.code = d.code; stops = d.stops; camps = d.camps
+        landmarks = d.landmarks ?? []
         bounds = d.bounds; utm = d.utm
         var byCamp = [String:[Int]]()
         for (i,camp) in d.camps.enumerated() { byCamp[camp.camp,default:[]].append(i) }
         self.byCamp = byCamp
         var tiles = [Int:ParkBlock]()
         for (key,tile) in d.cells {
-            guard let i = Int(key), (0..<1920).contains(i), [257*257*3,257*257*4].contains(tile.size) else { throw error }
+            guard let i = Int(key), (0..<(cols*rows)).contains(i), [257*257*3,257*257*4].contains(tile.size) else { throw error }
             tiles[i] = tile
         }
         self.cells = tiles
@@ -177,16 +202,17 @@ struct ParkAtlas: @unchecked Sendable {
         extent = path.boundingBoxOfPath
         guard d.stops.allSatisfy({ path.contains(CGPoint(x:$0.x,y:$0.z),using:.evenOdd) }),
               d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) }),
-              let image = SkullRockMap.relief(try content.load(d.ridges),width:961,height:513,step:128)
+              let image = SkullRockMap.relief(try content.load(d.ridges),width:cols*16+1,height:rows*16+1,step:128)
         else { throw error }
         relief = image
-        let file = content.root.appendingPathComponent("JOTR-guides.bin")
-        guard try file.resourceValues(forKeys:[.fileSizeKey]).fileSize == 61_463*16 else { throw error }
+        let file = content.root.appendingPathComponent(code+"-guides.bin")
+        let size = (utah ? 192_375:61_463)*16
+        guard try file.resourceValues(forKeys:[.fileSizeKey]).fileSize == size else { throw error }
         let bytes = try Data(contentsOf:file,options:.mappedIfSafe)
-        guard bytes.count==61_463*16, SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()==d.sha256 else { throw error }
+        guard bytes.count==size, SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()==d.sha256 else { throw error }
         var offset = 0, routes = [Guide]()
         for spec in d.guides {
-            if spec.stop==1 && spec.catalogue=="JOTR-skull" { continue }
+            if !utah && spec.stop==1 && spec.catalogue=="JOTR-skull" { continue }
             guard spec.first==offset, let n = spec.count, n>=2, n<=bytes.count/16-offset,
                   let span = spec.span, span>0, let h = spec.heading, let title = spec.title,
                   d.stops.indices.contains(spec.stop) else { throw error }
@@ -206,7 +232,7 @@ struct ParkAtlas: @unchecked Sendable {
             routes.append(Guide(stop:spec.stop,title:title,span:span,heading:h,samples:samples,display:display))
             offset += n
         }
-        guard routes.count==9, offset*16==bytes.count else { throw error }
+        guard routes.count==(utah ? 10:9), offset*16==bytes.count else { throw error }
         guides = routes
     }
 
@@ -214,15 +240,17 @@ struct ParkAtlas: @unchecked Sendable {
     // in flight. The coarse shading stays on screen until a tile is ready.
     func visibleTiles(_ rect:CGRect,scale:Double)->[Int] {
         guard scale>0.038 else { return [] }
+        let cols = Int(bounds.z)/2048, rows = Int(bounds.w)/2048
         let x0 = max(0,Int(floor((rect.minX-bounds.x)/2048))), z0 = max(0,Int(floor((rect.minY-bounds.y)/2048)))
-        let x1 = min(59,Int(floor((rect.maxX-bounds.x)/2048))), z1 = min(31,Int(floor((rect.maxY-bounds.y)/2048)))
+        let x1 = min(cols-1,Int(floor((rect.maxX-bounds.x)/2048))), z1 = min(rows-1,Int(floor((rect.maxY-bounds.y)/2048)))
         guard x0<=x1,z0<=z1,(x1-x0+1)*(z1-z0+1)<=20 else { return [] }
         var keys = [Int]()
-        for z in z0...z1 { for x in x0...x1 where cells[z*60+x] != nil { keys.append(z*60+x) } }
+        for z in z0...z1 { for x in x0...x1 where cells[z*cols+x] != nil { keys.append(z*cols+x) } }
         return keys
     }
     func tileRect(_ key:Int)->CGRect {
-        CGRect(x:bounds.x+Double(key%60)*2048-4,y:bounds.y+Double(key/60)*2048-4,width:2056,height:2056)
+        let cols = Int(bounds.z)/2048
+        return CGRect(x:bounds.x+Double(key%cols)*2048-4,y:bounds.y+Double(key/cols)*2048-4,width:2056,height:2056)
     }
     func tile(_ key:Int)->CGImage? {
         guard let block = cells[key], let raw = try? content.load(block) else { return nil }

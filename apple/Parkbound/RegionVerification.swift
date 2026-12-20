@@ -16,7 +16,8 @@ import simd
         spec.usage = .renderTarget
         spec.storageMode = .shared
         guard let device=MTLCreateSystemDefaultDevice(),let target=device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid("Regional target") }
-        let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:CommandLine.arguments.contains("--east") ? "SKUL":"JOTR")
+        let utah=CommandLine.arguments.contains("--utah")
+        let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:utah ? "VOGS":CommandLine.arguments.contains("--east") ? "SKUL":"JOTR")
         let g=assets.ground
         let d=try Drive(ground:g,defaults:nil)
         let s=d.explore
@@ -31,7 +32,7 @@ import simd
         stream.attach(s,atlas:atlas)
         let pass=MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture=target
-        let clip=film ? try ReplayMovie(url:output.appendingPathComponent("Joshua-Tree.mp4"),width:width,height:height,fps:60):nil
+        let clip=film ? try ReplayMovie(url:output.appendingPathComponent(utah ? "Cedar-Mesa.mp4":"Joshua-Tree.mp4"),width:width,height:height,fps:60):nil
         func check(_ ok:Bool,_ what:String) throws {
             if !ok { throw ParkContentError.invalid(what+" • "+(stream.lastError ?? s.mapError)) }
         }
@@ -60,6 +61,137 @@ import simd
                 try data.write(to:file,options:.atomic)
                 try FileManager.default.removeItem(at:url)
             }
+        }
+        if utah {
+            try check(atlas.stops.count==10 && atlas.guides.count==10 && dashboard.arrivals.count==10,"Incomplete Cedar Mesa atlas")
+            view.conditions.code="VOGS"
+            // Use the same surveyed camera positions as the desktop reference set.
+            struct Views: Decodable { let stops:[[Double]] }
+            let survey=CommandLine.arguments.firstIndex(of:"--viewpoints").flatMap { i in
+                CommandLine.arguments.indices.contains(i+1) ? URL(fileURLWithPath:CommandLine.arguments[i+1]):nil
+            }
+            let views=try survey.map { try JSONDecoder().decode(Views.self,from:Data(contentsOf:$0)).stops }
+            let selected = film ? [8,0,7,1,3,4,5,6,9,2] : CommandLine.arguments.contains("--quick") ? [0,2,3,7]:Array(atlas.stops.indices)
+            for i in selected {
+                try autoreleasepool {
+                    let stop=atlas.stops[i], slug=String(format:"%02d",i)
+                    dashboard.arrivalByPark["VOGS"]=i
+                    try check(dashboard.selectedRegionStop?.i == i,"Arrival menu")
+                    try stream.travel(stop.point)
+                    try stream.prepareCapture()
+                    try check(stream.draws.towerCount==15 && stream.draws.towerError==nil,"Missing skyline or rock mesh")
+                    try check(s.visitStop(i) && g.ready(s.position) && simd_distance(s.position,stop.point)<6,"Drive start "+stop.name)
+                    let initial=d.pose
+                    var camera=Chase()
+                    camera.orbit=0
+                    camera.keepOrbit=true
+                    camera.yaw=Float(initial.heading)
+                    dashboard.trail=[s.position]
+                    view.resetSampling(phase:0)
+                    try draw(camera,6)
+                    try capture(slug+"-Drive")
+                    if [0,2,3,7].contains(i) {
+                        try capture(slug+"-HUD",menu:true)
+                        s.openAtlas()
+                        dashboard.screen(.map)
+                        try capture(slug+"-Atlas",menu:true)
+                        dashboard.screen(.destinations,ExploreStop.all.count-1)
+                        try capture(slug+"-Menu",menu:true)
+                        dashboard.screen(.driving)
+                    }
+                    var input=PBInput()
+                    input.throttle=1
+                    for _ in 0..<60 { d.step(1/60,input) }
+                    let moved=simd_distance(initial.position,d.pose.position)
+                    try check(moved>1 && d.pose.floorY.isFinite && g.ready(s.position),"No movement "+stop.name)
+                    if i==4 {
+                        try check(s.visitStop(i),"Roll approach")
+                        var received=false, banked=false
+                        view.resetSampling(phase:0)
+                        for frame in 0..<300 {
+                            var action=PBInput()
+                            action.throttle=frame<211 ? 1:0
+                            action.jump=(72..<126).contains(frame) ? 1:0
+                            if (134...145).contains(frame) { action.steer=0.59 }
+                            if frame==141 { action.jumpPressed=1 }
+                            let pose=d.step(1/60,action)
+                            if d.freestyle.hud.noticeID=="rooster" {
+                                received=true
+                                if !banked && d.freestyle.hud.noticeLeft < Freestyle.stampDuration-0.32 { banked=d.bank() }
+                            }
+                            let hud=d.freestyle.hud
+                            dashboard.outings.score=hud
+                            view.freestyle=hud
+                            dashboard.speed=mph(abs(pose.speed)*3.6)
+                            camera.update(1/60,pose:pose)
+                            let proof=banked && hud.bankLeft>1.93 && hud.bankLeft<1.96
+                            if clip != nil || proof {
+                                try draw(camera,frame==0 || clip==nil ? 6:1)
+                                if let clip {
+                                    try autoreleasepool {
+                                        let overlay=Overlay(state:dashboard).frame(width:CGFloat(width),height:CGFloat(height)).environment(\.colorScheme,.dark)
+                                        guard let image=ImageRenderer(content:overlay).cgImage else { throw ParkContentError.invalid("Missing trick overlay") }
+                                        try clip.append(target) { $0.draw(image,in:CGRect(x:0,y:0,width:width,height:height)) }
+                                    }
+                                }
+                                if proof { try capture("Rooster-Roll",menu:true) }
+                            }
+                        }
+                        try check(received && banked,"Rooster Roll and bank")
+                        dashboard.outings.cards=d.freestyle.cards
+                        dashboard.outings.stamp=i
+                        view.freestyle = .init()
+                        dashboard.outings.panel = .passport
+                        try capture("Cedar-Passport",menu:true)
+                        dashboard.outings.panel=nil
+                        dashboard.outings.score = .init()
+                        dashboard.speed=0
+                    }
+                    try check(s.visitStop(i,guided:true) && s.touring,"No guide "+stop.name)
+                    let start=s.position
+                    let frames=film && [0,3,7].contains(i) ? 240:120
+                    view.resetSampling(phase:0)
+                    for tick in 0..<frames {
+                        let pose=d.step(1/60,PBInput())
+                        if film && frames==240 {
+                            if tick==0 { camera.yaw=Float(pose.heading) }
+                            camera.update(1/60,pose:pose)
+                            try draw(camera,tick==0 ? 5:1)
+                            try clip?.append(target)
+                        }
+                    }
+                    try check(simd_distance(start,s.position)>1,"Guide stationary "+stop.name)
+                    d.step(1/60,input)
+                    try check(!s.touring && d.pose.y.isFinite,"Manual handoff "+stop.name)
+                    print(String(format:"%@ • %@ • %d instances, %.2f m driven, guide and handoff OK",slug,stop.name,stream.draws.instanceCount,moved))
+                    if let views, views.indices.contains(i), views[i].count==7 {
+                        let a=views[i], p=SIMD2(a[0],a[1])
+                        try stream.travel(p)
+                        try stream.prepareCapture()
+                        let eye=V3(Float(a[0]),Float(g.elevation(p)+a[4]),Float(a[1]))
+                        let dir=normalize(V3(Float(a[2]-a[0]),0,Float(a[3]-a[1])))+V3(0,Float(tan(a[5] * .pi/180)),0)
+                        camera.sight=Sight(eye:eye,direction:normalize(dir),fov:Float(a[6] * .pi/180),showKart:false,shadowCenter:eye)
+                        view.resetSampling(phase:0)
+                        try draw(camera,8)
+                        try capture(slug+"-View")
+                        if let clip, [2,4,8].contains(i) {
+                            let side=normalize(cross(dir,V3(0,1,0)))
+                            for k in 0..<180 {
+                                let t=Float(k)/179
+                                let shift:Float = i == 8 ? 23 : i == 4 ? 9:3
+                                let lens = eye + side*(shift*t) + V3(0,t*(i == 8 ? 14:3),0)
+                                let focus = eye+normalize(dir)*(i == 8 ? 298:850)
+                                camera.sight=Sight(eye:lens,direction:normalize(focus-lens),fov:Float(a[6] * .pi/180)*(1-t*0.085),showKart:false,shadowCenter:eye)
+                                try draw(camera,1)
+                                try clip.append(target)
+                            }
+                        }
+                    }
+                }
+            }
+            try clip?.finish()
+            print("PASS • \(selected.count) Utah starts • acceleration, guided drive and live takeover • \(stream.generation) terrain publications")
+            return
         }
         let cinematic=[14,4,10,12,20,23,1]
         let indices=CommandLine.arguments.contains("--quick") ? [0,1,11,14,4,10,12,20,23]:Array(atlas.stops.indices)

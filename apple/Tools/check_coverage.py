@@ -41,7 +41,7 @@ def projection(tag, original, parks):
         out = {k: v for k, v in original.items() if k != "crowns"}
         out["pages"] = [p for p in original["pages"] if near_track(p, roads)]
         return out
-    if tag in ("JOTR-region","JOTR-kit","JOTR-stands"):
+    if tag in ("JOTR-region","JOTR-kit","JOTR-stands","VOGS-region","VOGS-kit","VOGS-stands"):
         return original
     if tag in ("cast", "textures", "JOTR-skull") or tag.endswith("-walk"):
         return original
@@ -60,10 +60,14 @@ def native_blocks(tag, data, parks):
     elif tag == "textures":
         for k in ("stone", "loom", "nap", "spray", "cedar"):
             yield data[k]
-    elif tag in ("JOTR-region","JOTR-kit","JOTR-stands"):
+    elif tag in ("JOTR-region","JOTR-kit","JOTR-stands","VOGS-region","VOGS-kit","VOGS-stands"):
         # Regional streaming reads the catalogues directly. The terrain
         # worker walks per-cell records and nested survey/placement blocks.
         yield data
+    elif tag == "VOGS-walk":
+        # The worker uses visit.extent and scale. The offline atlas validates
+        # the complete reference path and projects its length and point count.
+        yield data["files"]["journal"]
     elif tag in parks or tag == "JOTR-skull" or tag.endswith("-walk"):
         keys = ["vb", "ib", "objects", "light"]
         if tag == "JOTR-skull":
@@ -136,15 +140,19 @@ def check_aux(a, resources, errors):
     return verified
 
 
-def check_region(repo, bundle, rows, errors):
+def check_region(repo, bundle, rows, errors, codes):
     # A complete package contains both the upstream data and reproducible,
     # offline derivatives. Verify the latter against the selected checkout
     # independently of Xcode's incremental build.
-    tags = ("JOTR-walk", "JOTR-skull", "JOTR-region", "JOTR-stands", "JOTR-kit")
-    for tag in tags:
-        row = rows.get(tag, {})
-        if row.get("projection") != "complete" or row.get("reader") != row.get("source"):
-            errors.append("Incomplete Joshua Tree Explore catalogue: " + tag)
+    for code in codes:
+        suffixes = ["walk", "region", "stands", "kit"]
+        if code == "JOTR":
+            suffixes.append("skull")
+        for suffix in suffixes:
+            tag = code + "-" + suffix
+            row = rows.get(tag, {})
+            if row.get("projection") != "complete" or row.get("reader") != row.get("source"):
+                errors.append("Incomplete Explore catalogue: " + tag)
     node = shutil.which("node", path=os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin")
     if not node:
         raise ValueError("Node 22.7+ required to regenerate regional data")
@@ -154,13 +162,23 @@ def check_region(repo, bundle, rows, errors):
         subprocess.run([sys.executable, "-B", str(HERE / "bundle_region.py"), str(repo / "web/gpu"),
                         str(dest / "region-worker.js")], check=True)
         verified = {}
-        for name in ("JOTR-atlas.json", "JOTR-guides.bin", "JOTR-contacts.json", "JOTR-lod.json", "region-worker.js"):
-            out = bundle / name
-            if not out.is_file() or (dest / name).read_bytes() != out.read_bytes():
-                errors.append("Missing or stale regional data: " + name)
-            else:
-                verified[name] = sha(out.read_bytes())
-        print(f"Matched {len(verified)}/5 Joshua Tree atlas, guide, object, contact and runtime files.")
+        for code in codes:
+            found = {}
+            expected = {code + "-" + suffix: dest / (code + "-" + suffix)
+                        for suffix in ["atlas.json", "guides.bin", "contacts.json", "lod.json"]}
+            expected["region-worker.js"] = dest / "region-worker.js"
+            if code == "VOGS":
+                for i in range(10):
+                    name = f"VOGS-{i}.webp"
+                    expected["Desk/" + name] = repo / "web/ui/art/places" / name
+            for name, reference in expected.items():
+                out = (bundle.parent if name.startswith("Desk/") else bundle) / name
+                if not out.is_file() or reference.read_bytes() != out.read_bytes():
+                    errors.append("Missing or stale regional data: " + name)
+                else:
+                    found[name] = sha(out.read_bytes())
+            print(f"Matched {len(found)}/{len(expected)} {code} regional derivatives and artwork.")
+            verified[code] = found
         return verified
 
 
@@ -306,7 +324,8 @@ def audit(args):
     for name, item in totals.items():
         print(f"{name:24} {item['pages']:6,} distinct pages, {item['bytes']:12,} packed bytes")
     print("Native reader figures are a static inventory, not observed draws or gameplay parity.")
-    regional = check_region(args.repo.resolve(), bundle, rows, errors) if args.require_joshua_tree else None
+    requested = [code for code, enabled in [("JOTR", args.require_joshua_tree), ("VOGS", args.require_utah)] if enabled]
+    regional = check_region(args.repo.resolve(), bundle, rows, errors, requested) if requested else {}
     aux = check_aux(a, resources, errors)
     print(f"Matched {len(aux)}/35 derivatives (15 race traces, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
@@ -319,8 +338,10 @@ def audit(args):
                   "verified_derivatives": aux, "unread_pages": sorted(valid-native),
                   "missing_pages": sorted(source_set-valid)}
         report["source_commit"] = source_commit
-        if regional is not None:
-            report["joshua_tree"] = regional
+        if "JOTR" in regional:
+            report["joshua_tree"] = regional["JOTR"]
+        if "VOGS" in regional:
+            report["utah"] = regional["VOGS"]
         if comparison:
             report["changes"] = comparison
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
@@ -346,6 +367,7 @@ if __name__ == "__main__":
     ap.add_argument("--quick", action="store_true", help="Skip full source decoding; still hash app pages and source catalogues")
     ap.add_argument("--require-clean", action="store_true", help="Reject unreferenced page files in incremental products")
     ap.add_argument("--require-joshua-tree", action="store_true", help="Require all five Joshua Tree Explore catalogues and regenerate the offline atlas and runtime")
+    ap.add_argument("--require-utah", action="store_true", help="Verify Utah terrain, kit, stands, journal, artwork, generated atlas, guides and worker")
     ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
     try:
         sys.exit(audit(ap.parse_args()))

@@ -121,7 +121,7 @@ final class Renderer {
     private let coat: Coat
     private let tracks: Tracks
     private let dust: Dust
-    private let horizon: Horizon
+    private let horizon: Horizon?
     private final class ViewState {
         var previous: Frame?
         var previousTick: UInt64?
@@ -275,8 +275,9 @@ final class Renderer {
             companion=try Companion(draws:ExploreDraws(device:device,library:library,landscape:other),
                 origin:other.isWalk ? .zero:V3(10320,46,1800),light:pattern(other.transport,"Companion irradiance",size:2048),
                 leaves:plants,probe:other.probeRect,height:other.probeHeight)
-            territory=try RegionStream(device:device,library:library,store:store,ground:assets.ground)
-        } else { companion=nil; territory=nil }
+        } else { companion=nil }
+        let utah = assets.ground.code == "VOGS"
+        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,ground:assets.ground):nil
         secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0,samples:coverage) }
         contact = try map(assets.race == nil || split ? 1024 : (highDetail ? 2048 : 1536),"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
@@ -290,7 +291,7 @@ final class Renderer {
         slopeMap = try Self.gradients(device:device,queue:queue,library:library,stone:stone)
         tracks = try Tracks(device:device,library:library)
         dust = try Dust(device:device,library:library)
-        horizon = try Horizon(device:device,library:library,content:assets.content)
+        horizon = try utah ? nil : Horizon(device:device,library:library,content:assets.content)
         coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor,samples:coverage)
         if let race = assets.race {
             leaves = try pattern(assets.leaves,"Race foliage")
@@ -301,9 +302,9 @@ final class Renderer {
         } else {
             leaves = try walkIndex != nil ? pattern(assets.leaves,"Walk foliage") : MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true])
             road = nil
-            courseSun = assets.explore?.sun ?? .zero
+            courseSun = utah ? V3(0.88,0.825,0.72) : assets.explore?.sun ?? .zero
             courseData = .zero
-            landscape = assets.explore == nil ? try GPUScene(device,assets.terrain,name:"Skull Rock") : nil
+            landscape = assets.explore == nil && !utah ? try GPUScene(device,assets.terrain,name:"Skull Rock") : nil
         }
         signs = try MTKTextureLoader(device:device).newTexture(data:assets.signs,options:[.SRGB:true,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         actor = assets.actor
@@ -394,7 +395,6 @@ final class Renderer {
 
     private func drawPark(_ encoder:MTLRenderCommandEncoder, frame:Frame, eye:V3,
                           shadow:Bool, glass:Bool = false, visit:ExploreSession?) {
-        guard let region else { return }
         let country:RegionDraws? = !studio && territory?.draws.active == true ? territory?.draws:nil
         var f=frame
         func bind(_ f:inout Frame) {
@@ -413,6 +413,7 @@ final class Renderer {
                 encoder.setFragmentTexture(light,index:7)
             }
         }
+        guard let region else { return }
         let walk=walkIndex != nil
         if let country,let companion,walk ? country.showsSkull:country.showsWalk {
             let offset=companion.origin-(walk ? .zero:V3(10320,46,1800))
@@ -487,6 +488,7 @@ final class Renderer {
         let aspect = Float(color.width)/Float(color.height)
         var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat) }
             ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
+        if ground.code == "VOGS" { f.race.x = -1 }
         if let walkIndex { f.race = V4(Float(walkIndex+1),1,0,Float(pose.ticks)/120) }
         f.weather = conditions.uniforms
         let seconds = race.map { $0.raceTime } ?? Double(pose.ticks)/120
@@ -573,7 +575,7 @@ final class Renderer {
                     encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     road.draw(encoder,clip:f.sunView,eye:eye,shadows:true)
-                } else if region != nil {
+                } else if region != nil || territory != nil {
                     drawPark(encoder,frame:f,eye:eye,shadow:true,visit:explore)
                 } else { landscape?.draw(encoder,&f,clip:f.sunView) }
             } else {
@@ -629,12 +631,12 @@ final class Renderer {
             pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
-        } else if region != nil {
+        } else if region != nil || territory != nil {
             drawPark(pass,frame:f,eye:eye,shadow:false,visit:explore)
-            if walkIndex == nil && (territory?.draws.active != true || studio) { horizon.draw(pass) }
+            if walkIndex == nil && (territory?.draws.active != true || studio) { horizon?.draw(pass) }
         } else {
             landscape?.draw(pass,&f,clip:f.viewProjection)
-            horizon.draw(pass)
+            horizon?.draw(pass)
         }
         pass.setCullMode(.none)
         pass.setRenderPipelineState(shaded)

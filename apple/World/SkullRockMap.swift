@@ -5,6 +5,7 @@ import Foundation
 /// offset to sample at the centre of each cell. Live pins are a UI overlay.
 enum SkullRockMap {
     nonisolated static func image(ground: SkullRockGround) -> CGImage? {
+        guard ground.code != "VOGS" else { return nil } // Utah has only a regional atlas.
         let width = Int(SkullRockGround.width), height = Int(SkullRockGround.depth)
         let size = width * height
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),

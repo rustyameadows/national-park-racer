@@ -16,6 +16,7 @@ import simd
         let files: [String:ParkBlock]
         let meshes: [String:[[Int]]]
         let focus: Detail?
+        let towers: [RegionTowers.Entry]?
     }
     private struct Instance {
         let a,b,c,ink: V4
@@ -47,6 +48,14 @@ import simd
         }
     }
     private let device: MTLDevice
+    private let code: String
+    private let towers: RegionTowers?
+    var towerCount: Int { towers?.count ?? 0 }
+    var detailedTowers: Int { towers?.closeCount ?? 0 }
+    var towerRevision: Int { towers?.revision ?? 0 }
+    var towerError: String? { towers?.lastError }
+    func prepareSkyline(at point:SIMD2<Double>) async throws { try await towers?.prepare(at:point) }
+    func prepareCapture() throws { try towers?.prepareCapture() }
     private let grid: MTLBuffer
     private let kit: Kit
     private let limits: [String:[Float]]
@@ -70,43 +79,46 @@ import simd
         let road,junctions,overview,ao,bed,wide: MTLTexture
         let space: Space
     }
-    nonisolated private static func buffer(_ device:MTLDevice,_ data:Data) throws -> MTLBuffer {
+    nonisolated static func buffer(_ device:MTLDevice,_ data:Data) throws -> MTLBuffer {
         guard !data.isEmpty, let b=data.withUnsafeBytes({ device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared) }) else {
             throw ParkContentError.invalid("Regional Metal buffer")
         }
         return b
     }
-    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,origin:SIMD3<Double>) throws {
+    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,origin:SIMD3<Double>,code:String = "JOTR") throws {
         self.device=device
         self.origin=V3(origin)
-        let kit=try JSONDecoder().decode(Kit.self,from:store.manifest("JOTR-kit"))
+        self.code=code
+        let mesa=code=="VOGS"
+        let kit=try JSONDecoder().decode(Kit.self,from:store.manifest(code+"-kit"))
         self.kit=kit
-        limits=try JSONDecoder().decode([String:[Float]].self,from:store.manifest("JOTR-lod"))
+        towers=mesa ? try RegionTowers(kit.towers ?? [],store:store,device:device):nil
+        limits=try JSONDecoder().decode([String:[Float]].self,from:store.manifest(code+"-lod"))
         mesh=try Mesh(device,store,kit.files)
         detail=try kit.focus.map { try Mesh(device,store,$0.files) } ?? mesh
         func texture(_ name:String,_ srgb:Bool = false) throws -> MTLTexture {
             guard let page=kit.files[name] else { throw ParkContentError.invalid("Missing "+name) }
             let bytes=try store.load(page)
-            if name != "waysides" {
-                return try MTKTextureLoader(device:device).newTexture(data:bytes,options:[.SRGB:srgb,.generateMipmaps:true])
+            if name != "waysides",name != "landform",
+               let loaded=try? MTKTextureLoader(device:device).newTexture(data:bytes,options:[.SRGB:srgb,.generateMipmaps:true]) {
+                return loaded
             }
-            // The wayfinding panels use a three-channel JPEG. Expand it to
-            // a known RGBA layout before upload. MetalKit cannot import the
-            // original decoder's RGB format on every Mac.
+            // The wayfinding JPEG and the landform WebP decode to RGB.
+            // Expand to a known layout, preserving the latter's data channels.
             guard let source=CGImageSourceCreateWithData(bytes as CFData,nil),
                   let image=CGImageSourceCreateImageAtIndex(source,0,nil),
                   (1...8192).contains(image.width), (1...8192).contains(image.height),
                   let space=CGColorSpace(name:CGColorSpace.sRGB),
                   let context=CGContext(data:nil,width:image.width,height:image.height,bitsPerComponent:8,
                     bytesPerRow:image.width*4,space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
-            else { throw ParkContentError.invalid("Wayside exhibit image") }
+            else { throw ParkContentError.invalid("Regional image "+name) }
             context.draw(image,in:CGRect(x:0,y:0,width:image.width,height:image.height))
-            let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm_srgb,width:image.width,height:image.height,mipmapped:true)
+            let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:srgb ? .rgba8Unorm_srgb:.rgba8Unorm,width:image.width,height:image.height,mipmapped:true)
             spec.storageMode = .shared
             spec.usage = .shaderRead
             guard let tex=device.makeTexture(descriptor:spec),let pixels=context.data,
                   let queue=device.makeCommandQueue(),let command=queue.makeCommandBuffer(),let blit=command.makeBlitCommandEncoder()
-            else { throw ParkContentError.invalid("Wayside texture") }
+            else { throw ParkContentError.invalid("Regional texture "+name) }
             tex.replace(region:MTLRegionMake2D(0,0,image.width,image.height),mipmapLevel:0,withBytes:pixels,bytesPerRow:context.bytesPerRow)
             blit.generateMipmaps(for:tex)
             blit.endEncoding()
@@ -117,8 +129,8 @@ import simd
         }
         crown=try texture("leaves")
         ink=try texture("inscriptions")
-        board=try texture("waysides",true)
-        grit=try texture("scree")
+        board=try texture(mesa ? "fractures":"waysides",!mesa)
+        grit=try texture(mesa ? "landform":"scree")
         var indices=[UInt16]()
         for z in 0..<32 {
             for x in 0..<32 {
@@ -136,8 +148,8 @@ import simd
             if fs != "countryCut" { d.colorAttachments[0].pixelFormat = .rgba16Float }
             return try device.makeRenderPipelineState(descriptor:d)
         }
-        field=try pipe("countryVertex","countryFragment")
-        canopy=try pipe("standVertex","standFragment")
+        field=try pipe("countryVertex",mesa ? "mesaFragment":"countryFragment")
+        canopy=try pipe("standVertex",mesa ? "mesaStandFragment":"standFragment")
         soilDepth=try pipe("countryDepth","countryCut")
         foliageDepth=try pipe("standDepth","countryCut")
     }
@@ -170,16 +182,17 @@ import simd
         species=kinds
     }
     func install(_ p:RegionPatch) throws {
-        guard p.vb.count==p.blocks.count*1089*32,p.blocks.allSatisfy({ $0.count==8 && $0[0]>=0 && Int($0[0])+1089<=p.vb.count/32 }),
+        guard p.code==code,p.vb.count==p.blocks.count*1089*32,p.blocks.allSatisfy({ $0.count==8 && $0[0]>=0 && Int($0[0])+1089<=p.vb.count/32 }),
               p.scale>0,p.overview.count>=3,p.actors.count%40==0,p.horizon.count%8==0 else { throw ParkContentError.invalid("Malformed terrain patch") }
         try register(p.meshNames)
         let walk=p.gapToWalk(x:p.x,z:p.z) > -1950
         let skull=p.hasSkullRim && p.gapToSkull(x:p.x,z:p.z) > -816
         let space=Space(origin:V4(origin,Float(1/p.scale)),center:V4(Float(p.x),Float(p.z),walk ? 1:0,skull ? 1:0),
-                        panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),p.valleyBed == nil ? 0:1))
+                        panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),towers != nil ? -1:(p.valleyBed == nil ? 0:1)))
         let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(p.mask,1024),junctions:texture(p.junctions,512),
                              overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.alt,257,float:true),wide:texture(p.valleyBed ?? p.alt,257,float:true),space:space)
         surface=next
+        towers?.request(x:p.x,z:p.z)
         eyeAt=SIMD2(repeating:.infinity)
     }
     /// Keep model transforms in per-species, per-LOD buckets as the original
@@ -261,6 +274,7 @@ import simd
             e.setFragmentTexture(fieldData.overview,index:17)
             e.setFragmentTexture(fieldData.ao,index:18)
             e.setFragmentTexture(grit,index:19)
+            if towers != nil { e.setFragmentTexture(board,index:20) }
         }
         e.setRenderPipelineState(shadows ? soilDepth:field)
         e.setVertexBuffer(fieldData.vb,offset:0,index:0)
@@ -273,12 +287,13 @@ import simd
             e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:grid,indexBufferOffset:0,
                                     instanceCount:1,baseVertex:Int(row[0]),baseInstance:0)
         }
+        towers?.draw(e,datum:Float(p.datum),origin:origin,shadows:shadows,visible:visible)
         guard let poses else { return }
         e.setRenderPipelineState(shadows ? foliageDepth:canopy)
         if !shadows {
             e.setFragmentTexture(crown,index:4)
             e.setFragmentTexture(ink,index:5)
-            e.setFragmentTexture(board,index:16)
+            if towers == nil { e.setFragmentTexture(board,index:16) }
         }
         e.setVertexBuffer(poses,offset:0,index:3)
         var prior:Bool?

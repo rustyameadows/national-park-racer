@@ -58,11 +58,13 @@
         },
         {
           "id": "valley-of-the-gods",
-          "name": "Valley of the Gods"
+          "name": "Valley of the Gods",
+          "explore": "VOGS"
         },
         {
           "id": "moki-dugway",
-          "name": "Moki Dugway"
+          "name": "Moki Dugway",
+          "explore": "VOGS"
         },
         {
           "id": "natural-bridges",
@@ -243,8 +245,9 @@
     {
       "id": "southern-utah",
       "name": "Southern Utah",
-      "stage": "development",
-      "focus": "Connect Valley of the Gods to Moki Dugway. Coordinate the shared frame with the Linux terrain team."
+      "stage": "zone",
+      "explore": "VOGS",
+      "focus": "Test the ten Cedar Mesa drives, red sandstone formations and long views from the rim."
     },
     {
       "id": "yosemite",

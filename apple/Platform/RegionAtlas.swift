@@ -39,16 +39,16 @@ struct RegionIndex: View {
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
             HStack {
-                Text(siteMode ? stop.name:"25 stops").font(.custom("Lato-HeavyItalic",fixedSize:25))
+                Text(siteMode ? stop.name:"\(atlas.stops.count) "+(s.inUtah ? "scenic drives":"stops")).font(.custom("Lato-HeavyItalic",fixedSize:25))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
-                Button { s.browseSites() } label: {
+                if !atlas.camps.isEmpty { Button { s.browseSites() } label: {
                     let key = state.pad ? "":"L"
                     Label(key+"   "+(siteMode ? "All stops":s.atlasSites.isEmpty ? "517 campsites":"\(s.atlasSites.count) sites"),
                           systemImage:siteMode ? "arrow.uturn.left":"tent.fill")
                         .font(atlasFace(15)).foregroundStyle(celadon).padding(.horizontal,12).padding(.vertical,8)
                         .background(forest,in:Capsule())
-                }
+                } }
             }
             VStack(spacing:3) {
                 ForEach(visibleRows,id:\.self) { i in entry(i) }
@@ -149,7 +149,7 @@ struct RegionChart: View {
             var map = ctx
             map.scaleBy(x:scale,y:scale)
             map.translateBy(x:-area.minX,y:-area.minY)
-            let base = CGRect(x:atlas.bounds.x-64,y:atlas.bounds.y-64,width:961*128,height:513*128)
+            let base = CGRect(x:atlas.bounds.x-64,y:atlas.bounds.y-64,width:atlas.bounds.z+128,height:atlas.bounds.w+128)
             map.draw(Image(decorative:atlas.relief,scale:1),in:base)
             for key in keys {
                 guard let tile = tiles[key] else { continue }
@@ -165,6 +165,21 @@ struct RegionChart: View {
             if let site = s.currentSite {
                 trace(&ctx,[site.label,site.point],clay,width:2.6)
                 circle(&ctx,pixel(site.point),5,celadon)
+            }
+            if scale>0.043 {
+                var labels=marks.map { CGRect(x:$0.center.x-19,y:$0.center.y-19,width:38,height:38) }
+                for peak in atlas.landmarks {
+                    let pt=pixel(peak.point)
+                    let box=CGRect(x:pt.x-65,y:pt.y-46,width:130,height:54)
+                    guard box.minX>0,box.maxX<size.width,box.minY>32,box.maxY<size.height-28,
+                          !labels.contains(where:{ $0.intersects(box) }) else { continue }
+                    labels.append(box)
+                    let icon = Text(Image(systemName:"mountain.2.fill")).font(.system(size:15)).foregroundColor(pine)
+                    ctx.draw(icon,at:pt)
+                    let label=CGRect(x:pt.x-65,y:pt.y-37,width:130,height:22)
+                    ctx.fill(Path(roundedRect:label,cornerRadius:8),with:.color(pine.opacity(0.88)))
+                    ctx.draw(Text(peak.name).font(atlasFace(12)).foregroundColor(cream),at:CGPoint(x:pt.x,y:label.midY))
+                }
             }
             for item in marks where simd_distance_squared(item.center,item.anchor)>1 {
                 var line = Path(); line.move(to:cg(item.anchor)); line.addLine(to:cg(item.center))
@@ -183,7 +198,7 @@ struct RegionChart: View {
             if s.mapLevel < 1.4 {
                 let plate = Path(roundedRect:CGRect(x:77,y:13,width:398,height:27),cornerRadius:14)
                 ctx.fill(plate,with:.color(pine.opacity(0.86)))
-                ctx.draw(Text("J O S H U A   T R E E      /      N A T I O N A L   P A R K")
+                ctx.draw(Text(s.inUtah ? "C E D A R   M E S A      /      S O U T H E R N   U T A H":"J O S H U A   T R E E      /      N A T I O N A L   P A R K")
                     .font(atlasFace(12)).foregroundColor(cream),at:CGPoint(x:276,y:26))
             }
             if let cursor = s.cursor {

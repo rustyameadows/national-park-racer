@@ -1,4 +1,14 @@
-# Park data coverage · Mac 0.7
+# Park data coverage · Mac 0.8
+
+## Cedar Mesa and Valley of the Gods
+
+The Mac app includes the four VOGS catalogues from main at `e1d30c91`. The [Cedar Mesa field record](../geography/fieldwork/cedar-mesa/README.md) documents the coordinate system, source surveys, dated sign lettering and the limits of the height field. Ten guided paths share 192,375 samples across 80.79 km of driving, including overlapping segments and opposite directions. The native atlas has five named landmarks. This is one Explore district. The remaining Utah proposals and a Canyon Country race cup are outside this release.
+
+On arrival the Metal renderer loads the far skyline, towers, shelves and nearby detail concurrently with the first contact patch. Subsequent updates keep the distant meshes resident while streaming nearby detail. [CedarMesa.h](Renderer/CedarMesa.h) adapts the sandstone, atmosphere, road material, survey masks, optical clouds and plant shading from the shared Cedar shader. The terrain heights use a 1,500 m vertical origin. Do not apply the Joshua Tree inserts or their edge blending here.
+
+From the apple directory, run `Tests/Utah.sh .build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources/bundles --drives` to exercise every guide end to end. Use the game’s `--region-smoke <output> --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json` for driver-height and reference-angle captures. Use `--window-smoke --utah` for a live menu, guide, camera and controller handoff check. The coverage tables below describe the dated baselines.
+
+## Joshua Tree
 
 **Joshua Tree Explore now streams the wider park offline.** The Mac app includes all five Joshua Tree Explore catalogues. The regional terrain connects Hidden Valley with Skull Rock and Jumbo Rocks, using the original placements, road masks and survey grids. The atlas contains 25 starts, 517 campsite approaches and 650 corrected map lines. Nine regional drives use 61,463 samples. Skull Rock supplies a tenth guide from its own catalogue.
 
@@ -39,11 +49,11 @@ Run from the repository root after fetching the source revision and bringing its
 python3 -B web/gpu/assetio.py verify --tracked
 apple/Tools/setup.sh
 apple/Tools/build.sh
-python3 -B apple/Tools/check_coverage.py --require-joshua-tree --source origin/main --since 5ffd296f \
+python3 -B apple/Tools/check_coverage.py --require-joshua-tree --require-utah --source origin/main --since 5ffd296f \
   --require-clean --json apple/.build/coverage.json
 ```
 
-[The audit](Tools/check_coverage.py) defaults to the Release product from `build.sh`. It also accepts a positional path to an app, its `Contents/Resources` directory or its `bundles` directory. Use `--repo` for another source checkout. For the exact 0.6 baseline, replace `origin/main` with the source commit above. The 0.6 fingerprints are pinned below.
+[The audit](Tools/check_coverage.py) defaults to the Release product from `build.sh`. It also accepts a positional path to an app, its `Contents/Resources` directory or its `bundles` directory. Use `--repo` for another source checkout. For the exact 0.6 baseline, omit `--require-utah` and replace `origin/main` with the source commit above. The 0.6 fingerprints are pinned below.
 
 - World `de51dbc848ec366b1f866a0b717ea01d5b5bbce54fd566616a410254104eae5c`
 - Combined `a1793ebf67634a9dcf7f6377780a2bd246b623d88b63785b7946c4e4d0cd4dbe`

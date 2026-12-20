@@ -41,18 +41,22 @@ globalThis.openRegion = function(code) {
       stands.code!==code || walk.name!==code+'-walk' || meta.tile!==2048 || meta.step!==8 || meta.coarse!==128)
     throw Error('Incompatible regional data for '+code);
   const home=walk.visit.extent, scale=walk.scale;
-  const field=new Field(meta,...['ridges','lines','rim'].map(n=>load(meta.files[n])),home,scale);
+  const field=new Field(meta,...['ridges','lines',meta.regionOnly?'grades':'rim'].map(n=>load(meta.files[n])),home,scale);
   if (stands.banks) field.banks=new Banks(load(stands.banks));
   // Object.keys must run here, on the unmodified text of the kit manifest.
   // A Foundation Dictionary would lose this prototype-to-actor ordering.
-  field.kit=nursery({keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,
+  field.faces=kit.towers?.filter(t=>!t.backdrop).map(t=>t.box);
+  field.skyline=kit.towers?.some(t=>t.backdrop);
+  field.kit=nursery({fixtures:stands.fixtures,
+    crowns:stands.crowns?load(stands.crowns):null,clasts:stands.clasts?load(stands.clasts):null,
+    keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,
     sites:stands.sites.map(s=>({...s,samples:load(s.samples),centers:load(s.centers)}))});
   const meshNames=Array.from(field.kit.ids.keys());
   const surveys=new Map((kit.heights||[]).map(s=>[s.name,s]));
   let rim, roadKey, road, newPages, roadID=0;
   const r=Object.assign(Object.create(Region.prototype),field,{
     valley:code==='YOSE', hasRock:code==='JOTR', lite:false,
-    limit:23, sight:1536, seq:0, cooldown:new Map(), memo:new Map(),
+    limit:meta.regionOnly?27:23, sight:1536, seq:0, cooldown:new Map(), memo:new Map(),
     // Stands.prep builds the JS contact index; the Swift simulation builds
     // that same index from the emitted collider buffer on the native side.
     stands:{start(){},prep(){},surveys:[...surveys.values()].filter(s=>s.step===1),
@@ -107,7 +111,7 @@ globalThis.openRegion = function(code) {
     // closure. Large typed arrays cross the bridge without element boxing.
     const metadata=JSON.stringify({code,scale,home,datum:r.datum,x:p.x,z:p.z,blocks:p.blocks,
       meshNames,overview:p.overview,garden:p.garden,bridge:p.bridge,falls:p.falls,grove:p.grove,
-      level:p.level,tunnel,hasSkullRim:!!field.siteRim,pages:field.pages.size,newPages});
+      level:p.level,flares:!!p.flares,tunnel,hasSkullRim:!!field.siteRim,pages:field.pages.size,newPages});
     const {vb,alt,type,mask,junctions,inset,valleyBed,approach}=p;
     return {metadata,roadID,vb,alt,type,mask,junctions,inset,valleyBed,approach,...p.vegetation};
   }

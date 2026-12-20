@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the offline JSCore entry point and JOTR's native contact catalogue."""
+"""Build the offline JSCore entry point and native regional contact catalogues."""
 import os
 from pathlib import Path
 import shutil
@@ -43,7 +43,7 @@ process.stdout.write(JSON.stringify({stones,canopies}));
     lod = subprocess.check_output([node, '--input-type=module', '-e', stands[start:end] + """
 import {readFileSync} from 'node:fs';
 const kit = JSON.parse(readFileSync('bundles/JOTR-kit.json'));
-const lod = Object.fromEntries(Object.keys(kit.meshes).map(k=>[k,thresholds(k)]));
+const lod = Object.fromEntries(Object.keys(kit.meshes).map(k=>[k,kit.lods?.[k]||thresholds(k)]));
 process.stdout.write(JSON.stringify(lod));
 """], cwd=gpu)
     dest.parent.mkdir(exist_ok=True, parents=True)
@@ -51,6 +51,10 @@ process.stdout.write(JSON.stringify(lod));
                           (dest.with_name('JOTR-lod.json'), lod)]:
         if not path.is_file() or path.read_bytes() != payload:
             path.write_bytes(payload)
+    # Unlike the Godot trail parks, VOGS starts directly on a graded road.
+    # Use the bundled worker itself to sample the native cold-start window.
+    subprocess.run([node, '--no-warnings', str(Path(__file__).with_name('stage_mesa.mjs').resolve()),
+                    str(gpu), str(dest)], cwd=gpu, check=True)
     print(f"Parkbound • regional worker {len(script):,} bytes, contact catalogue {len(data):,} bytes")
 
 

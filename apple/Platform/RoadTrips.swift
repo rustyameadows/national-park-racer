@@ -94,7 +94,7 @@ struct RoadRegion: Sendable {
     }
     static let areas: [String:Area] = [
         "joshua-tree":Area(location:all[0].stops[0],route:0,detail:"Drive the park roads, step out at Hidden Valley or fly above Skull Rock."),
-        "southern-utah":Area(location:all[2].stops[2],route:2,detail:"Two routes on the drawing board, from Cedar Mesa to the Burr Trail."),
+        "southern-utah":Area(location:all[2].stops[2],route:2,detail:"Take the switchbacks down from Cedar Mesa or follow the red road around Castle Butte. Ten drives are open."),
         "yosemite":Area(location:all[7].stops[2],route:7,detail:"Walk Cook’s Meadow beneath Yosemite Valley’s granite walls."),
         "olympic":Area(location:all[4].stops[3],route:4,detail:"Wander the Hall of Mosses in the Hoh Rain Forest."),
         "yellowstone":Area(location:RoadLocation(-110.53,44.61),route:nil,detail:"A proposed geothermal tour. The Mud Volcano Trail race is open now."),
@@ -132,7 +132,7 @@ struct RoadRegion: Sendable {
         }
         let decoded = url.flatMap { try? Data(contentsOf:$0) }.flatMap { try? JSONDecoder().decode(RoadCatalog.self,from:$0) }
         let known = Set(courses.compactMap(\.race))
-        let playable = Set(courses.compactMap(\.explore))
+        let playable = Set(courses.compactMap(\.explore)).union(["VOGS"])
         guard let data=decoded, data.version==1, data.trips.map(\.id)==RoadRegion.all.map(\.id),
               Set(data.areas.map(\.id)) == Set(RoadRegion.areas.keys), data.areas.count==7,
               Set(data.trips.flatMap(\.stops).map(\.id)).count==40, courses.count==13,
@@ -160,11 +160,15 @@ struct RoadRegion: Sendable {
     var pins: [Pin] {
         guard let route, let catalog else { return pages[section.rawValue] }
         return catalog.trips[route].stops.enumerated().map { i,s in
-            let detail = s.race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? "Proposed stop"
+            let detail = s.race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
             return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:s.race,explore:s.explore,route:nil)
         }
     }
     var selected: Pin { pins[index] }
+    var utahStart: Int {
+        guard let route, let catalog, catalog.trips[route].stops[stop].id == "valley-of-the-gods" else { return 0 }
+        return 1
+    }
     var primary: String {
         if route != nil {
             if selected.race != nil { return "Quick Race" }
@@ -279,7 +283,9 @@ struct RoadTripsView: View {
         if route != nil { return current.playable ? current.detail:"Proposed stop  ·  Preview only" }
         switch trips.section {
         case .trips:
-            let n=trips.catalog!.trips[trips.index].stops.filter { $0.race != nil }.count
+            let stops=trips.catalog!.trips[trips.index].stops
+            if stops.contains(where:{ $0.explore == "VOGS" }) { return current.detail+"  ·  2 Explore stops" }
+            let n=stops.filter { $0.race != nil }.count
             return current.detail+"  ·  "+(n>0 ? "1 race available":"Preview only")
         case .races: return current.detail
         case .explore: return current.detail+(current.race=="YELL" ? "   ·   Race available":"")
@@ -376,7 +382,7 @@ struct RoadTripsView: View {
         VStack(alignment:.leading,spacing:7) {
             let n=pins.filter(\.playable).count
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-            Text(n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
+            Text(pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
         }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(rtNight.opacity(0.62),in:RoundedRectangle(cornerRadius:13))
@@ -396,14 +402,14 @@ struct RoadTripsView: View {
                     Text(p.name).font(rtFace(compact ? 16:17)).lineLimit(route != nil ? 2:1)
                         .minimumScaleFactor(0.79).multilineTextAlignment(.leading)
                     if tall {
-                        Text(area ? p.detail:p.playable ? (p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):"Proposed")
+                        Text(area ? p.detail:p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):"Proposed")
                             .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
                     }
                 }
                 Spacer(minLength:1)
                 if flag || (route != nil && p.race != nil) {
                     Image(systemName:"flag.checkered").font(.system(size:15,weight:.bold))
-                } else if (area || compact) && p.explore != nil {
+                } else if (area || compact || route != nil) && p.explore != nil {
                     Image(systemName:"figure.hiking").font(.system(size:16,weight:.bold))
                 } else if active { Image(systemName:"chevron.right").font(.system(size:13,weight:.heavy)) }
             }.padding(.horizontal,10).frame(height:height).frame(maxWidth:.infinity)

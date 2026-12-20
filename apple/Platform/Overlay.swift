@@ -673,11 +673,11 @@ private extension Overlay {
     var destinations: some View {
         let site = state.exploringStop
         return VStack(spacing:14) {
-            HStack { heading("Explore","25 Joshua Tree stops  ·  517 campsites",icon:"mountain.2.fill"); roads }
+            HStack { heading("Explore","4 regions  ·  10 new drives in Southern Utah",icon:"mountain.2.fill"); roads }
             HStack(spacing:33) {
                 VStack(alignment:.leading,spacing:14) {
                     ZStack(alignment:.bottomLeading) {
-                        cover((["OLYM","YOSE"].contains(site.code) ? site.code : "JOTR")+".jpg")
+                        cover(state.exploreArt)
                         LinearGradient(colors:[.clear,.black.opacity(0.07),.black.opacity(0.87)],startPoint:.top,endPoint:.bottom)
                         VStack(alignment:.leading,spacing:7) {
                             label(site.park)
@@ -705,12 +705,12 @@ private extension Overlay {
                         let row = ExploreStop.all[i]
                         Choice(state,i) {
                             HStack(spacing:15) {
-                                Image(systemName:i>1 ? "backpack.fill":"car.fill").frame(width:29)
+                                Image(systemName:row.code == "VOGS" ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:29)
                                 Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(24))
                                 Spacer()
                                 Text(row.park).font(deskFont(16)).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
-                            }.padding(.horizontal,19).frame(height:61).foregroundStyle(site.code == row.code ? ink:paper)
+                            }.padding(.horizontal,19).frame(height:53).foregroundStyle(site.code == row.code ? ink:paper)
                                 .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
                         }
                     }

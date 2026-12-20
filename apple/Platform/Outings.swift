@@ -114,7 +114,7 @@ struct OutingMenu: View {
     private var activities: some View {
         VStack(spacing:15) {
             ZStack(alignment:.bottomLeading) {
-                artwork((["YOSE","OLYM"].contains(state.exploreCode) ? state.exploreCode:"JOTR")+".jpg")
+                artwork(state.exploreArt)
                     .resizable().scaledToFill().frame(width:1080,height:199).clipped()
                 LinearGradient(colors:[pine.opacity(0.93),pine.opacity(0.08)],startPoint:.leading,endPoint:.trailing)
                 HStack(alignment:.bottom) {
@@ -169,10 +169,23 @@ struct OutingMenu: View {
             if !outing.cards.isEmpty {
                 VStack(alignment:.leading,spacing:7) {
                     HStack {
-                        Text("JOSHUA TREE").tracking(1.7)
+                        Text(state.exploreCode == "VOGS" ? "SOUTHERN UTAH":"JOSHUA TREE").tracking(1.7)
                         Spacer()
                         Text("\(outing.score.discovered) / \(outing.cards.count)").monospacedDigit()
                     }.font(type(16)).padding(.horizontal,14).foregroundStyle(fern)
+                    if state.exploreCode=="VOGS", let atlas=state.parkAtlas, atlas.stops.indices.contains(outing.stamp) {
+                        let stop=atlas.stops[outing.stamp]
+                        ZStack(alignment:.bottomLeading) {
+                            artwork("VOGS-\(stop.i).webp").resizable().scaledToFill()
+                                .frame(width:527,height:173).clipped()
+                            LinearGradient(colors:[pine.opacity(0.06),pine.opacity(0.88)],startPoint:.center,endPoint:.bottom)
+                            HStack(alignment:.lastTextBaseline) {
+                                Text(stop.name).font(outingItalic(29))
+                                Spacer()
+                                Text("CEDAR MESA").font(type(13)).tracking(1.4).foregroundStyle(wheat)
+                            }.padding(16)
+                        }.frame(width:527,height:173).clipShape(RoundedRectangle(cornerRadius:14))
+                    }
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:5),spacing:4) {
                         ForEach(outing.cards.indices,id:\.self) { i in
                             let card = outing.cards[i]
@@ -215,7 +228,7 @@ struct OutingMenu: View {
                     }
                 } else {
                     Text("Free sessions").font(outingItalic(33))
-                    Text("Bank a personal best on this drive. The first set of named challenges is in Joshua Tree.")
+                    Text("Bank a personal best on this drive. Look for named challenges in Joshua Tree and Southern Utah.")
                 }
                 Spacer(minLength:0)
                 Text("Steer on the second tap to roll. Try a charged boost jump for a flip. Land clean and keep the line going.")
@@ -254,6 +267,16 @@ private struct StampDesign {
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "switchbacks": (symbol,family,ink) = ("arrow.triangle.swap",2,rust)
+        case "gods":        (symbol,family,ink) = ("bird.fill",4,rust)
+        case "muley":       (symbol,family,ink) = ("hand.raised.fill",1,blue)
+        case "castle":      (symbol,family,ink) = ("chevron.up.2",3,cedar)
+        case "rooster":     (symbol,family,ink) = ("arrow.triangle.2.circlepath",0,rust)
+        case "sailors":     (symbol,family,ink) = ("sailboat.fill",1,plum)
+        case "cedars":      (symbol,family,ink) = ("bolt.fill",2,fern)
+        case "dugway":      (symbol,family,ink) = ("mountain.2.fill",4,plum)
+        case "ascent":      (symbol,family,ink) = ("arrow.up.forward",3,blue)
+        case "highways":    (symbol,family,ink) = ("gauge.with.dots.needle.67percent",0,cedar)
         case "first":   (symbol,family,ink) = ("bird.fill",0,blue)
         case "silk":    (symbol,family,ink) = ("wind",1,fern)
         case "crest":   (symbol,family,ink) = ("arrow.up.right",2,rust)
@@ -368,7 +391,7 @@ struct FreestyleToast: View {
         guard !reduceMotion, elapsed >= 0 && elapsed < 0.32 else { return 0 }
         return CGFloat(sin(Double.pi*elapsed/0.32)*(1-elapsed/0.32))
     }
-    private var visible: Bool { score.active && (showingLine || announce || banking) }
+    private var visible: Bool { score.showingFeedback }
     var body: some View {
         if visible {
             GeometryReader { g in
@@ -440,7 +463,8 @@ struct FreestyleToast: View {
     private var discovery: some View {
         let broken = score.notice == "Line broken"
         let id = score.noticeID ?? ""
-        let index = Freestyle.goals.firstIndex(where:{ $0.id==id })
+        let goals = state.exploreCode == "VOGS" ? Freestyle.utahGoals:Freestyle.goals
+        let index = goals.firstIndex(where:{ $0.id==id })
         let age = (broken ? 1.4:Freestyle.stampDuration)-score.noticeLeft
         let kick = pop(age)
         return HStack(spacing:10) {

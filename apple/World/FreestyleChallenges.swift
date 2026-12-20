@@ -12,6 +12,30 @@ extension Freestyle {
         }
         func contains(_ p:Point) -> Bool { point.map { simd_distance_squared($0,p) <= radius*radius } ?? true }
     }
+    // In VOGS stop order. The keys and east/south points are checked against
+    // the staged itineraries so a passport pin always leads to its arrival.
+    static let utahGoals: [Goal] = [
+        Goal("switchbacks","Dugway Drift","Find the lower switchbacks on Moki Dugway.",
+             "Hold jump and steer at speed to drift for 4 m.",[208.5,377.1],105),
+        Goal("gods","Red Dirt Flyer","Start at the west end of Valley of the Gods Road.",
+             "Charge a jump and fly at least 10 m before touching down.",[653.9,1273.7],140),
+        Goal("muley","Muley Point Salute","Head inland from the San Juan River overlook.",
+             "Tap jump a second time in the air and land your salute.",[-4697.9,4782.3],110),
+        Goal("castle","Castle Double","Take the northern bend near Castle Butte.",
+             "Land two jumps in one combo.",[7655.1,-3509.6],145),
+        Goal("rooster","Rooster Roll","Try the road south from Rooster Butte.",
+             "Steer and tap jump early in flight to land a full barrel roll.",[11327.2,-1357.2],110),
+        Goal("sailors","Seven Sailors","Leave Valley East on the dirt road.",
+             "Land after at least 0.7 seconds in the air.",[11157,4397.8],44),
+        Goal("cedars","Mesa Sprint","Head south across Cedar Mesa.",
+             "Cover 25 m in one boost run above 8 m/s.",[1728.9,-4475.7],150),
+        Goal("dugway","Rim Combo","Start where the pavement ends at Dugway Summit.",
+             "Land a jump with at least 1,500 points in your combo.",[-287.2,-231.7],125),
+        Goal("ascent","Moki Lift","Face uphill at the Moki Ascent start.",
+             "Take off under boost and land on the climb.",[123.2,665.3],105),
+        Goal("highways","Double Shift","Follow the pavement from Southern Loop.",
+             "Link two 15 m boost runs in one combo. Release boost between runs.",[11167.6,4440.7],150)
+    ]
     // Locations use the existing JOTR atlas's absolute east/south coordinates.
     // Entry pads stay invisible. A site may be approached from either local
     // origin, on any surface, without visiting a marker or launching a guide.

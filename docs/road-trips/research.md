@@ -9,7 +9,7 @@ The [working map](../Parkbound-Road-Trips-and-Destinations.md) proposes ten four
 | Order | First question to resolve | Useful first handoff |
 |---|---|---|
 | 1 · Mojave | How small can Amboy feel while still giving twelve karts a clear first turn? | Start with `amboy-crater`. Compare two possible alignments against the existing Hidden Valley race. Locate a silhouette and a roadside curiosity worth a separate stamp. |
-| 2 · Southern Utah | Can the valley road and the climb identify each other in both directions? | Pair `valley-of-the-gods` with `moki-dugway`. Agree on shared coordinates with the Linux terrain team before fitting either end. Keep the Escalante and Burr Trail drive distinct. |
+| 2 · Southern Utah | Can the valley road and the climb identify each other in both directions? | Pair `valley-of-the-gods` with `moki-dugway`. Use the [shipped Cedar Mesa survey](../../geography/fieldwork/cedar-mesa/README.md) for both approaches. Keep the Escalante and Burr Trail drive distinct. |
 | 3 · Grand Canyon | Where can the canyon stay hidden until the last bend? | Give `grand-canyon-south-rim` a race study now. Match the last obscured frame, first glimpse and full reveal. The rest of the Arizona cup can follow. |
 | 4 · Big Bend | Do players want to continue driving after sunset? | Pair `chisos-basin` with `ross-maxwell` and test the view toward `santa-elena-canyon`. Prototype this Explore drive before a full Grand Canyon map. |
 
@@ -42,7 +42,7 @@ These are design questions to investigate. Each answer should name the evidence 
 | Area in the catalog | First playable test to propose |
 |---|---|
 | Joshua Tree · park | Use the long drive from Hidden Valley to Skull Rock as the benchmark. Check signs, rock silhouettes and roadside arrivals at speed, on foot and in reverse. |
-| Southern Utah · development | Join the valley floor to the switchbacks. Match height, surface, heading and horizon at the join. Reserve a shared frame for later expansion toward Burr Trail. |
+| Southern Utah · zone | Drive from the valley floor to the switchbacks. Match height, surface, heading and horizon at the join. Reserve a shared frame for later expansion toward Burr Trail. |
 | Yosemite · zone | Trace a departure from the existing valley walk toward high country. Identify the first missing terrain and a safe in-game return point. |
 | Olympic · zone | Compare a continuous route with a transition between rainforest, mountain and coast. Identify which water crossings need separate deck and ground contact. |
 | Yellowstone · proposal | Pick an observation point for steam, changing light and distant wildlife. Keep thermal features and wildlife out of the stunt line. |

@@ -15,7 +15,8 @@ private final class MemoryDefaults: UserDefaults {
         func check(_ pass: Bool, _ message: String) throws {
             if !pass { throw ParkContentError.invalid(message) }
         }
-        for site in ExploreStop.all {
+        // Utah is a streamed region without a local trail. UtahTests exercises its contact sheets.
+        for site in ExploreStop.all where site.code != "VOGS" {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
             // This fixture deliberately rejects travel beyond the local chart.
             // AtlasTests covers the same arrivals with streamed terrain attached.

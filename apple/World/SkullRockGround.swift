@@ -43,6 +43,8 @@ struct SkullRockGround: Sendable {
     static let north = 1_480.0
     static let width = 1_344.0
     static let depth = 1_216.0
+    static let utahStart = SIMD2<Double>(208.5,377.1)
+    static let utahHeading = 0.705
     private static let datum = 46.0
     private static let columns = 2_689, rows = 2_433
     private static let tilesAcross = 84, tilesDeep = 76
@@ -51,14 +53,17 @@ struct SkullRockGround: Sendable {
 
     let code: String
     let walk: VisitSurvey?
-    private let area: JoshuaTerrain?
+    private let area: RegionalTerrain?
     var regional: Bool { area != nil }
     var companion: SkullRockGround? { area?.companion }
     var trailSurvey: VisitSurvey? { walk ?? companion?.walk }
     var regionOrigin: SIMD3<Double> {
         code == "SKUL" || code == "JUMB" ? SIMD3(10320,46,1800) : .zero
     }
-    var localBounds: SIMD4<Double> { walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth) }
+    var localBounds: SIMD4<Double> {
+        if code == "VOGS", let area { return area.bounds }
+        return walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth)
+    }
     var bounds: SIMD4<Double> {
         guard let area else { return localBounds }
         return area.bounds-SIMD4(regionOrigin.x,regionOrigin.z,0,0)
@@ -72,11 +77,19 @@ struct SkullRockGround: Sendable {
 
     init(content: ParkContent, code: String = "SKUL", allowRegion: Bool = true) throws {
         self.code = code
+        if code == "VOGS" {
+            // Cedar Mesa is entirely streamed. It has no permanently loaded
+            // walk mesh, Skull Rock insert or campground catalogue.
+            area = try RegionalTerrain(content:content,code:code,companion:nil)
+            walk = nil; routes = nil; itinerary = []; introduction = []; campground = nil
+            lookup = []; caps = []; bed = []; surfaces = Data()
+            return
+        }
         if allowRegion && ["SKUL","JUMB","JOTR"].contains(code) &&
             !CommandLine.arguments.contains("--local-only") &&
             ["JOTR-kit.json","region-worker.js"].allSatisfy({ FileManager.default.fileExists(atPath:content.root.appendingPathComponent($0).path) }) {
             let other = try SkullRockGround(content:content,code:code == "JOTR" ? "SKUL":"JOTR",allowRegion:false)
-            area = try JoshuaTerrain(content:content,companion:other)
+            area = try RegionalTerrain(content:content,code:"JOTR",companion:other)
         } else { area = nil }
         if ["JOTR","OLYM","YOSE"].contains(code) {
             walk = try VisitSurvey(content:content,code:code)
@@ -861,7 +874,8 @@ extension SkullRockGround {
         toRegion(Point(x,z)-Self.chassis)
     }
     private func rockGap(_ p: Point) -> Double {
-        min(p.x-Self.west,p.y-Self.north,Self.west+Self.width-p.x,Self.north+Self.depth-p.y)
+        guard code != "VOGS" else { return -.infinity }
+        return min(p.x-Self.west,p.y-Self.north,Self.west+Self.width-p.x,Self.north+Self.depth-p.y)
     }
     private func trailGap(_ p: Point) -> Double {
         guard let b = trailSurvey?.bounds else { return -.infinity }
@@ -939,13 +953,13 @@ extension SkullRockGround {
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localTop(x:p.x,z:p.y).map { $0+yBias } }
         guard let tile = area.sheet(p), trailAt(p,tile)==nil else { return nil }
-        let h = area.granite.obstacle(p,sheet:tile,eye:.infinity)
+        let h = area.obstacle(p,sheet:tile,eye:.infinity)
         return h > -1000 ? h+yBias:nil
     }
     func obstacle(_ at: SIMD2<Double>, eye: Double) -> Double? {
         let p = toRegion(at)
         if let area, let tile = area.sheet(p), rockGap(p)<0, trailAt(p,tile)==nil {
-            return area.granite.obstacle(p,sheet:tile,eye:eye+regionOrigin.y)-regionOrigin.y
+            return area.obstacle(p,sheet:tile,eye:eye+regionOrigin.y)-regionOrigin.y
         }
         if rockGap(p)>=0 { return rock.localTop(x:p.x,z:p.y).map { $0-regionOrigin.y } }
         return nil
@@ -957,7 +971,7 @@ extension SkullRockGround {
         let tile = area.sheet(p)
         if trailAt(p,tile) != nil { return altitude }
         guard let tile else { return .nan }
-        return area.granite.support(p,sheet:tile,base:altitude-yBias,limit:cap-yBias)+yBias
+        return area.support(p,sheet:tile,base:altitude-yBias,limit:cap-yBias)+yBias
     }
     func floor(x: Double, z: Double) -> Double {
         guard let area else { return localFloor(x:x,z:z) }
@@ -972,7 +986,7 @@ extension SkullRockGround {
             return h+yBias
         }
         guard let tile else { return .nan }
-        return area.granite.support(p,sheet:tile,base:bedLevel(p,tile),limit:.infinity)+yBias
+        return area.support(p,sheet:tile,base:bedLevel(p,tile),limit:.infinity)+yBias
     }
     /// C++ checks each tire and the centre independently. Preserve the
     /// reach ceiling so a low passage can stay beneath the arch or a shelter.
@@ -981,15 +995,15 @@ extension SkullRockGround {
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
         let tile = area.sheet(p)
-        if RegionContact.insetOutline(p)<0 && (tile?.insetGap(p) ?? 1e4)>=0 { return .nan }
+        if code != "VOGS", RegionContact.insetOutline(p)<0 && (tile?.insetGap(p) ?? 1e4)>=0 { return .nan }
         if trailAt(p,tile) != nil { return floor(x:x,z:z) }
         guard let tile, area.gap(p,sheet:tile)>=0 else { return .nan }
         let h = bedLevel(p,tile), reach = cap.isFinite ? cap-yBias : h+0.22
         if cap.isFinite {
-            let q = area.granite.push(p,sheet:tile,radius:0.085,limit:reach,chip:0)
+            let q = area.push(p,sheet:tile,radius:0.085,limit:reach,chip:0)
             if simd_distance_squared(p,q)>1e-10 { return .nan }
         }
-        return area.granite.support(p,sheet:tile,base:h,limit:reach)+yBias
+        return area.support(p,sheet:tile,base:h,limit:reach)+yBias
     }
     func contact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
         guard let area else { return localContact(x:x,z:z,radius:radius,limit:limit,chip:chip) }
@@ -1001,7 +1015,7 @@ extension SkullRockGround {
         } else {
             let tile = area.sheet(p)
             if let survey = trailAt(p,tile) { q = survey.contact(p,radius:radius,limit:limit-yBias,chip:chip) }
-            else if let tile { q = area.granite.push(p,sheet:tile,radius:radius,limit:limit-yBias,chip:chip) }
+            else if let tile { q = area.push(p,sheet:tile,radius:radius,limit:limit-yBias,chip:chip) }
             else { return (x,z) }
         }
         let result = fromRegion(q)+Self.chassis

@@ -72,8 +72,17 @@ enum Screen: Equatable {
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
         return try? ParkAtlas(content:ParkContent(root:folder))
     }()
-    var parkAtlas:ParkAtlas? { Self.joshuaTree }
+    static let cedarMesa: ParkAtlas? = {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
+        return try? ParkAtlas(content:ParkContent(root:folder),code:"VOGS")
+    }()
+    var parkAtlas:ParkAtlas? { exploreCode == "VOGS" ? Self.cedarMesa:Self.joshuaTree }
+    var exploreArt:String {
+        if exploreCode == "VOGS" { return "VOGS-\(selectedRegionStop?.i ?? 0).webp" }
+        return (["OLYM","YOSE"].contains(exploreCode) ? exploreCode:"JOTR")+".jpg"
+    }
     var regionalEntries:[ParkAtlas.Stop] {
+        if exploreCode == "VOGS" { return parkAtlas?.stops ?? [] }
         guard exploreCode == "JOTR", let atlas=parkAtlas else { return [] }
         return atlas.stops.filter { stop in
             ![0,1,20].contains(stop.i) && (visitMode != 2 || atlas.canGuide(stop.i))
@@ -85,7 +94,7 @@ enum Screen: Equatable {
         return entries.indices.contains(i) ? entries[i]:nil
     }
     private var arrivalKey:String { visitMode == 2 ? exploreCode+"-guided":exploreCode }
-    private var localArrivals:[String] { visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
+    private var localArrivals:[String] { exploreCode == "VOGS" ? [] : visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
     var visitMode = 0
     var arrivalByPark = [String:Int]()
     var startOnMap = false
