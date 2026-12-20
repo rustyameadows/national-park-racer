@@ -67,4 +67,5 @@ if __name__=='__main__':
     import sys
     for stage in sys.argv[1:]:
         if stage=='prepare':prepare()
+        elif stage=='rig':game('rig',Path('rig.json').resolve())
         else:capture(stage)

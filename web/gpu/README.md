@@ -1,5 +1,7 @@
 # PARKBOUND on WebGPU
 
+[All compiled world and model assets](bundles/README.md) · [Simulation packs](support/README.md) · [Terrain reader](../../geography/regions/README.md) · [Version check](assetio.py)
+
 **First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 52 starting points and 22 guided drives. Look for the tent on the Joshua Tree map to start at a campground. Zoom in to see numbered sites. Selecting one takes you to the road by its approach. **Esc** shows the active renderer.
 
 [![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
@@ -94,10 +96,10 @@ python3 web/linux_release.py /tmp/PARKBOUND-WebGPU/game /tmp/PARKBOUND-WebGPU --
 python3 web/play_local.py /tmp/PARKBOUND-WebGPU/game --port 8216
 ```
 
-Use an empty destination and a fresh archive name. Only the optional desktop launcher needs a C compiler. Set `TMPDIR` to use a larger scratch volume, `EMBREE_INCLUDE` for a custom header directory, `EMBREE_LIB` for a different linker argument and `OMP_NUM_THREADS` to limit the lighting bake. The default library is `-lembree4`. A build from scratch contacts the public map services listed in the [sources](parks/sources.md). Network access is unnecessary for players using the local package.
+Use an empty destination and a fresh archive name. Only the optional desktop launcher needs a C compiler. Set `TMPDIR` to use a larger scratch volume, `EMBREE_INCLUDE` for a custom header directory, `EMBREE_LIB` for a different linker argument and `OMP_NUM_THREADS` to limit the lighting bake. The default library is `-lembree4`. A new build uses [the checked-in surveys](../../geography/regions/README.md) by default. To deliberately fetch new data from [the source services](parks/sources.md), set `PARKBOUND_RESURVEY=1` and unset both cache variables. Network access is unnecessary for players using the local package.
 
-* To reuse an existing field survey, set `PARKBOUND_FIELD_CACHE` to the absolute path of a populated `field` directory. This skips source downloads and preserves the elevations, roads, boundaries and coverage masks across builds. The survey insets and hand placements are in this repository.
-* For changes confined to the launcher, HUD, runtime JavaScript or shaders, set `PARKBOUND_GPU_CACHE` to the absolute path of the previous release’s `game/gpu` directory. The build verifies and copies the baked blocks and applies the current runtime. Unset it after changes to models, materials, the exported animation format, lighting data or parks.
+* To use an alternate raw field survey, set `PARKBOUND_FIELD_CACHE` to the absolute path of a populated `field` directory. This skips source downloads and preserves the elevations, roads, boundaries and coverage masks across builds. The survey insets and hand placements are in this repository.
+* For changes confined to the launcher, HUD, runtime JavaScript or shaders, set `PARKBOUND_GPU_CACHE` to the absolute path of `web/gpu/bundles/` in this checkout or a previous release’s `game/gpu` directory. This option bypasses both the field cache and resurvey. The build verifies and copies the baked blocks and applies the current runtime. Unset it after changes to models, materials, the exported animation format, lighting data or parks.
 * After a character revision, run `node web/gpu/build/portraits.cjs /tmp/parkbound-portraits` against a local WebGPU build with the environment below. Review the 12 face and 12 kart views before replacing the WebP files under `web/ui/art`.
 
 ## Checking a build

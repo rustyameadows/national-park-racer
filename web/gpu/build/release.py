@@ -22,6 +22,9 @@ DISTRICTS=['JOTR','OLYM','YOSE']
 PARK_DATA=HERE.parent/'parks'
 def landscapes():
     field=os.getenv('PARKBOUND_FIELD_CACHE')
+    refresh=os.getenv('PARKBOUND_RESURVEY')=='1'
+    if field and refresh:
+        raise ValueError('Choose an existing PARKBOUND_FIELD_CACHE or PARKBOUND_RESURVEY=1, not both')
     if field:
         # Read only. pack.py always copies the cover grid before adding water.
         source=Path(field).resolve(strict=True)
@@ -29,11 +32,16 @@ def landscapes():
             Path('field').symlink_to(source,target_is_directory=True)
         elif Path('field').resolve()!=source:
             raise RuntimeError('A different park survey is present in the working directory')
-    else:
+    elif refresh:
         for tool,args in [('source',[]),('survey_sources',['lines','dem']),
                           ('relief',[]),('cover',[]),('orthos',[])]:
             subprocess.run([sys.executable,PARK_DATA/(tool+'.py'),*args],check=True)
-    for stage in ['stands','pack','check','skull/bake','formation','nursery']:
+    if field or refresh:
+        for stage in ['stands','pack','check']:
+            subprocess.run([sys.executable,PARK_DATA/(stage+'.py')],check=True)
+    else:
+        subprocess.run([sys.executable,PARK_DATA/'pack.py','--snapshot'],check=True)
+    for stage in ['skull/bake','formation','nursery']:
         subprocess.run([sys.executable,PARK_DATA/(stage+'.py')],check=True)
 
 def bake():
@@ -107,7 +115,7 @@ def check_stops(src):
             if stop.get('landscape'):
                 expected.append((stop['name'],round(stop['x']),round(stop['z'])))
         if expected!=[(p['name'],p['x'],p['z']) for p in plots]:
-            raise ValueError('Rebake the landscape plots in '+park+' to match the current departures')
+            raise ValueError('Refresh the survey plots in '+park+' to match the current departures')
 
 
 def deliver(src,out):

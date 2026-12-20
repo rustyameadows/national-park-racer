@@ -223,17 +223,65 @@ def compile(key):
         b=np.s_[j*128:j*128+129,i*128:i*128+129]
         return str(i+j*cm.shape[1]),compress(terrain[a],c[a],stands[b])
     with ThreadPoolExecutor(6) as pool:cells.update(pool.map(tile,np.argwhere(cm)))
-    total=sum(v['chunks'][0][4]for v in cells.values())
-    manifest={'version':2,'code':key,'bounds':[x,z,w,h],'utm':list(parks[key][5:]),'epsg':parks[key][0],
-              'km2':round(int(footprint.sum())*.001024),'tile':UNIT,'step':STEP,'coarse':128,
+    write_region(key,round(int(footprint.sum())*.001024),base,roads,rim,names,cells,
+                 horizon(key,terrain,c,stands,cm),pacific(x,c) if key=='OLYM' else None)
+
+
+def write_region(key,km2,base,roads,rim,names,cells,sky,coast):
+    total=sum(v['chunks'][0][4] for v in cells.values())
+    manifest={'version':2,'code':key,'bounds':list(layout(key)),'utm':list(parks[key][5:]),'epsg':parks[key][0],
+              'km2':km2,'tile':UNIT,'step':STEP,'coarse':128,
               'files':{'ridges':base,'lines':roads,'rim':rim},'names':names,'cells':cells,'bytes':total,
-              'horizon':horizon(key,terrain,c,stands,cm)}
-    if key=='OLYM':manifest['pacific']=pacific(x,c)
+              'horizon':sky}
+    if key=='OLYM':manifest['pacific']=coast
     if key=='JOTR':
         from skull.src.plots import markers
         manifest['jumbo']=markers()
     save(key+'-region',manifest)
     print(key,len(cells),'pages',round(total/1e6,2),'MB','base',sum(d['size'] for d in manifest['files'].values())//1000,'kB raw',flush=True)
 
+
+def from_snapshot(key):
+    """Build the game from the reviewed grids without consulting live GIS services."""
+    sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'geography/regions'))
+    from survey import Survey
+    field=Survey(key)
+    meta=field.meta
+    if (meta['epsg']!=parks[key][0] or tuple(meta['utm'])!=parks[key][5:]
+            or tuple(meta['bounds'])!=layout(key) or meta['tile']!=UNIT or meta['step']!=STEP):
+        raise ValueError('Survey datum or sample spacing differs for '+key)
+    lines,banks=field.vectors()
+    sites=[dict(site,samples=store(mask.reshape(-1,2)),centers=store(peaks))
+           for site,mask,peaks in field.plots()]
+    save(key+'-stands',dict(version=1,code=key,sites=sites,
+                            banks=None if banks is None else store(banks)))
+
+    def tile(row):
+        index,h,cover,density=row
+        return str(index),compress(h,cover,density)
+
+    def emit(layer):
+        # Bound outstanding views of the survey bands, even on Python 3.11.
+        from itertools import islice
+        it=field.tiles(layer)
+        out={}
+        with ThreadPoolExecutor(6) as pool:
+            while batch:=list(islice(it,32)):
+                out.update(pool.map(tile,batch))
+        return out
+
+    # The Explore seams and Jumbo Rocks map pins are authored inputs. Bake
+    # them from this checkout even when using an older regional survey.
+    write_region(key,meta['km2'],compress(*field.overview()),store(lines),border(key),
+                 meta['names'],emit('cells'),emit('horizon'),meta.get('pacific'))
+
+
 if __name__=='__main__':
-    for key in sys.argv[1:] or parks:compile(key)
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--snapshot',action='store_true',help='Use the reviewed grids in geography/regions')
+    p.add_argument('parks',nargs='*',metavar='PARK')
+    a=p.parse_args()
+    for key in a.parks or parks:
+        if key not in parks:p.error('Unknown park '+key)
+        (from_snapshot if a.snapshot else compile)(key)
