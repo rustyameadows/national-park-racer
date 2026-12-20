@@ -210,8 +210,104 @@ FINS=[
 ]
 
 
-def fluted(index, detail):
-    exponent, shear, tint, shape, grooves = FINS[index]
+# White Tank. Profiles in the camera-facing plane, looking SE along
+# the line from 12 toward 4. Each tuple is (profile, principal joint,
+# side fissures). The profile is shaped here and scaled to the surveyed
+# crown and apron in camp-white. The same sections drive all three LODs.
+TANK=[
+ # 53. Tall blade east of 4. Close parallel cracks run up a sloping
+ # shoulder to a blunt, undercut crown. The eye sees the top 8 m.
+ ((2.36,-.058,.375,[
+  (0,-3.71,3.28,-7.94,6.47),(.154,-4.26,4.06,-10.24,8.43),(.417,-4.12,4.51,-10.38,9.21),
+  (.632,-4.33,4.55,-10.41,10.04),(.69,-4.33,4.39,-10.18,10.27),
+  (.735,-4.17,4.29,-9.67,9.38),(.779,-4.13,4.06,-9.35,8.77),
+  (.85,-3.76,3.94,-8.37,8.46),(.902,-3.22,3.84,-7.38,7.4),
+  (.945,-2.59,3.49,-5.78,6.32),(.967,-1.83,3.12,-4.31,5.4),
+  (.986,-.78,2.61,-2.33,4.45),(.997,.29,1.98,-.35,3.44),(1,1.06,1.06,2.5,2.5)],
+  [(-.43,.733,.215,2.54,.095,1.48),(-.231,.699,.323,2.38,.052,.61),
+   (.227,.662,.127,-.56,.174,1.37),(.56,.775,.215,.37,.091,.83)]),
+  (.612,-.242),[(-.179,.773,.225,2.33,.034,.97),(.292,.788,.154,.64,.084,.76)]),
+ # 54. Broad shoulder at 8. The right face falls steeply into the
+ # saddle. A small facet on the far side rises above the main sweep.
+ ((2.68,.035,.426,[
+  (0,-4.13,3.81,-5.96,5.53),(.22,-4.51,4.58,-7.1,6.79),
+  (.389,-4.73,4.86,-7.51,6.98),(.523,-4.77,4.52,-7.43,7.29),
+  (.663,-4.68,4.05,-7.26,6.85),(.789,-4.45,3.46,-6.43,6.27),
+  (.85,-4.09,3.02,-5.56,5.18),(.911,-3.77,2.24,-4.38,4.29),
+  (.939,-3.31,1.47,-3.54,3.97),(.976,-2.51,.36,-2.61,3.1),
+  (.991,-2.1,-.33,-1.24,2.42),(1,-1.6,-1.6,.52,.52)],
+  [(-.204,.421,.396,.316,.159,1.48),(-.594,.743,.213,.889,.069,.87),
+   (.445,.491,.314,-.169,.326,1.06),(.163,.719,.234,-.629,.06,.758)]),
+  (.731,.551),[(-.134,.432,.368,.375,.044,.85),(-.11,.861,.164,-.926,.046,.81)]),
+ # 55. The tilted near block above the bend.
+ ((2.21,-.064,.352,[
+  (0,-3.7,3.1,-3.6,4.2),(.238,-3.93,4.27,-4.1,4.5),(.518,-4.21,3.94,-4.21,4.27),
+  (.677,-4.28,3.26,-4.14,4.11),(.761,-4.17,2.67,-3.76,3.64),
+  (.823,-3.87,2.16,-3.35,3.2),(.858,-3.31,1.57,-3.22,2.76),
+  (.926,-2.94,.46,-2.44,2.34),(.975,-2.31,-.4,-1.92,1.77),
+  (.993,-1.89,-1.03,-1.16,1.13),(1,-1.44,-1.44,.65,.65)],
+  [(-.333,.624,.355,.74,.101,1.42),(-.019,.718,.198,.62,.164,.75),
+   (.72,.491,.193,-.457,.148,1.02)]),
+  (.513,.321),[(-.487,.729,.278,.241,.046,.79)]),
+ # 56. Perched cap at the fork. Arch the underside and turn down the
+ # end, with a dark recess where it contacts the supporting slab.
+ ((2.54,.033,.361,[
+  (0,-.23,.23,-.23,.23),(.087,-1.16,.89,-1.11,.59),(.212,-1.88,1.11,-1.45,.89),
+  (.346,-1.98,1.78,-1.72,.917),(.448,-1.951,1.87,-1.81,1.01),
+  (.649,-1.85,1.38,-1.66,.933),(.801,-1.75,.54,-1.56,.734),
+  (.936,-1.51,-.14,-1.27,.525),(.987,-1.18,-.51,-.88,.221),(1,-.847,-.847,-.524,-.524)],
+  [(-.631,.379,.28,.354,.17,.637),(.416,.483,.437,-.389,.322,.79)]),
+  (.474,.132),[(.614,.63,.452,-.41,.063,.55)]),
+ # 57. Flare at the foot of the nearer three ribs and a hollow high
+ # on one side. Keep a thin curl at the exposed edge.
+ ((2.624,.027,.49,[
+  (0,-3.78,3.13,-4.06,3.58),(.189,-3.67,3.84,-4.29,3.66),(.27,-3.73,3.81,-4.2,3.81),
+  (.496,-3.63,3.78,-4.15,3.84),(.576,-3.26,3.34,-4.04,3.52),
+  (.661,-2.88,3.18,-3.82,3.09),(.739,-3.04,3.34,-3.74,3.28),
+  (.854,-2.17,3.23,-2.98,2.87),(.923,-1.63,3.03,-2.17,2.53),
+  (.981,-.722,2.37,-1.19,1.78),(.996,-.116,1.97,-.48,1.08),(1,.966,.966,.49,.49)],
+  [(.128,.68,.152,.2,.613,1.372),(-.489,.472,.269,.167,.116,.974),
+   (.48,.754,.366,.54,.089,1.35)]),
+  (.557,-.193),[(-.13,.749,.231,-2.3,.07,.88),(.37,.421,.3,.639,.068,.677)]),
+ # 58. Stone above 6. The offset crown is wedged on two tiny points.
+ # The angle narrows to a dark V in the horizontal bedding.
+ ((2.733,.095,.503,[
+  (0,-.66,-.26,-.35,-.12),(.041,-.91,-.14,-.54,.09),
+  (.179,-1.12,.42,-.94,.65),(.286,-1.65,1.06,-1.11,.994),
+  (.367,-2.29,1.71,-1.32,1.24),(.473,-2.34,1.973,-1.65,1.393),
+  (.612,-2.05,2.096,-1.73,1.66),(.759,-1.54,2.074,-1.57,1.74),
+  (.887,-.531,1.855,-1.22,1.531),(.972,.32,1.531,-.783,1.218),
+  (.994,.547,1.24,-.338,.811),(1,.94,.94,.243,.243)],
+  [(-.245,.534,.469,.426,.162,1.67),(.233,.44,.175,1.14,.338,.66),
+   (.344,.921,.361,.324,.197,1.063)]),
+  (.282,-.216),[(-.309,.673,.478,.517,.081,1.27),(.393,.556,.224,.678,.065,.68)]),
+ # 59. Pear-shaped central fin. The tip narrows at the foot, then
+ # opens into paired lobes above an asymmetric vertical fracture.
+ ((2.53,-.014,.448,[
+  (0,-.878,1.02,-2.35,1.16),(.214,-.91,1.16,-2.61,1.24),(.344,-1.21,1.34,-2.81,1.57),
+  (.46,-1.42,1.52,-2.67,1.91),(.593,-1.71,1.89,-2.72,2.23),
+  (.739,-2.16,2.28,-2.63,2.22),(.827,-2.21,2.15,-2.47,2.09),
+  (.902,-1.969,1.961,-2.22,1.91),(.95,-1.457,1.55,-1.74,1.56),
+  (.985,-.741,.92,-1.45,1.11),(.997,-.49,.36,-.58,.806),(1,-.09,-.09,-.111,-.111)],
+  [(.108,.575,.228,-.083,.105,1.26),(.427,.375,.237,.493,.176,1.534),
+   (-.619,.476,.333,-.654,.149,1.22)]),
+  (.74,.29),[(.096,.671,.178,-.101,.052,1.51),(-.197,.281,.132,-.604,.182,1.108)]),
+ # 60. The deep flake overhanging the sandy pad at the grill.
+ ((2.527,.041,.485,[
+  (0,-2.767,4.101,-3.131,3.057),(.176,-3.9,4.46,-4.21,4.197),
+  (.305,-4.312,4.544,-4.266,4.341),(.397,-4.263,4.48,-4.31,4.242),
+  (.499,-4.081,4.277,-4.28,4.622),(.584,-3.928,4.211,-4.06,4.618),
+  (.669,-3.43,3.88,-3.229,4.188),(.735,-3.06,3.38,-3.05,3.66),
+  (.784,-2.56,3.02,-2.76,3.31),(.88,-1.939,2.02,-2.11,2.799),
+  (.962,-1.403,.534,-1.62,1.817),(.989,-1.043,-.217,-.88,.955),(1,-.716,-.716,.23,.23)],
+  [(-.274,.319,.097,-.619,.451,1.426),(-.461,.249,.177,.84,.137,1.092),
+   (.099,.417,.263,-.447,.078,1.76),(-.611,.672,.316,.71,.106,.671),(.674,.467,.387,-.386,.08,1.028)]),
+  (.49,-.096),[(.101,.371,.227,-.441,.034,1.12),(.056,.761,.207,-.286,.064,.77)])
+]
+
+
+def fluted(index, detail, ridge=None):
+    exponent, shear, tint, shape, grooves = FINS[index] if ridge is None else ridge[0]
     # Keep the important cross sections at every distance. At close
     # range, interpolate the measured sections and carve smaller details.
     controls=np.array(shape)
@@ -241,13 +337,27 @@ def fluted(index, detail):
         groove=x-mid-tilt*(y-high)-.019*np.sin(10*y+phase)+.016*np.sin(24*y+3*phase)
         pocket+=power*np.exp(-((y-high)/extent)**2-(groove/width)**2)
     pocket*=np.clip(z*2.24,0,1)
-    seam=[.579,.426,.594,.463,.323,.544,.624][index]
-    tilt=(.183,-.243,-.095,.123,.217,-.132,.164)[index]
+    if ridge is None:
+        seam=[.579,.426,.594,.463,.323,.544,.624][index]
+        tilt=(.183,-.243,-.095,.123,.217,-.132,.164)[index]
+    else:
+        seam,tilt=ridge[1]
     offset=y-seam+tilt*x-.061*z+.036*np.sin(2.231*x+phase+1.87*z)
-    joint=np.exp(-(offset/.014)**2)*np.clip(.42+.71*z+.26*x,0,1)
+    # The beds at White Tank have several wider, often interrupted
+    # joints. Keep the narrower lines in the colour as facets coarsen.
+    width=.014 if ridge is None else (.03,.042,.068)[detail]
+    joint=np.exp(-(offset/width)**2)*np.clip(.42+.71*z+.26*x,0,1)
     flake=np.sin(5*x+phase+11.3*y)*np.sin(7.2*z-3.7*x+phase)
     chip=np.cos(22.213*x+7.78*z+28.51*y)*np.sin(7.741*z-22.12*y+phase)
+    if ridge is not None:
+        for mid,high,extent,skew,width,weight in ridge[2]:
+            suture=x-mid-skew*(y-high)+.019*np.sin(28*y+phase)+.036*np.cos(6*z+phase)
+            lip=weight*np.exp(-((y-high)/extent)**2-(suture/width)**2)
+            joint+=lip*np.clip(.27+z,0,1)
+        pocket+=np.maximum(0.,flake-.35)*np.maximum(0.,chip+.29)*.341
     loss=.143*pocket+.071*joint
+    if ridge is not None:
+        loss=.121*pocket+(.038,.025,.014)[detail]*joint
     sway=.019*flake+.009*chip-.041*np.cos(phase+y*6.8+3.72*z)
     xx=x*(1+sway-loss)+shear*z
     zz=z*(1+.78*sway-loss)+.069*np.cos(phase+3.12*x+3.1*y)
@@ -275,6 +385,20 @@ def fluted(index, detail):
         p[:,1]-=y*(1-y)*.45*x
     if index in (1,2,4,5):
         p[:,1]+=(.29 if index<4 else -.26)*z*y*(1-y)
+    if ridge is not None:
+        # Round, asymmetric peel lines left by thermal exfoliation.
+        p[:,1]+=y*(1.-y)*(-.128*x+.14*z+.097*np.cos(3.27*x+2.19*z+phase))
+        flake_scale=.33 if index==12 else .87
+        p[:,2]+=(.084*flake+.051*chip)*flake_scale
+        p[:,0]+=(.058*chip-.048*flake)*flake_scale
+        if index==12:
+            # Slant the cap into its seat. A short vertical parting
+            # turns underneath the west face.
+            p[:,1]+=.286*x*y*(1-y)
+            p[:,2]-=.31*np.exp(-((x+.19-.35*y)/.109)**2)*np.maximum(0.,z)
+        elif index==14:
+            p[:,1]-=.154*z*y*(1-y)
+            p[:,2]-=.29*np.exp(-((y-.45-.106*x)/.067)**2)*np.maximum(0.,z)
     # The closing vertex follows the lateral offset on a sloping cap.
     tip=(p[-around:,0].mean(),1.,p[-around:,2].mean())
     p=np.vstack((p,tip,(np.mean(controls[0,1:3]),0.,np.mean(controls[0,3:5]))))
@@ -291,7 +415,7 @@ def fluted(index, detail):
     n=normals(p,faces)
     tone=tint+.109*flake+.058*chip-.066*pocket+.087*np.cos(phase+2.38*x+y*5.68-3.32*z)
     ink=np.column_stack((np.r_[tone,tint,tint*.8],np.r_[np.clip(.56*pocket+.876*joint,0,1),0.,0.],
-                          np.full(len(p),.74+.032*index),np.ones(len(p))))
+                          np.full(len(p),.74+.032*index if ridge is None else .497+.037*(index-7)),np.ones(len(p))))
     uv=np.column_stack((p[:,1]+.366,np.r_[np.clip(.78*loss,0,1),0.,0.]))
     return p.astype('f'),faces,n.astype('f'),ink.astype('f'),uv.astype('f')
 

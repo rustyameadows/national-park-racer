@@ -1802,20 +1802,35 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    // Around Belle and White Tank the upper faces bleach warm white. A
    // weathering front runs down older joints. Keep the sandy undercut
    // darker than the wind-polished crown rather than tinting the sky.
-   if(k==34u&&q.x>13714.&&q.x<14420.&&((q.z>1100.&&q.z<1516.)||(q.z>2982.&&q.z<3420.&&q.x<14399.))){
-    let eastWash=q.z>2982.;
-    let w=dot(q-vec3f(14000.,-99.,1320.),vec3f(.059,.217,.039))+.084*(run.g-.46)+.028*(g.r-.452);
+   let eastWash=q.z>2200.;
+   let flank=smoothstep(3142.,3198.,q.z);
+   let apron=select(vec2f(13714.,1100.),vec2f(14119.,2982.),eastWash);
+   let end=select(vec2f(14420.,1516.),vec2f(14392.+106.*flank,3420.),eastWash);
+   let lip=min(q.xz-apron,end-q.xz);
+   let basin=smoothstep(0.,42.,min(lip.x,lip.y)+6.52*(run.g-.5));
+   if(k==34u&&basin>0.){
+    let local=q-select(vec3f(13900.,-99.,1320.),vec3f(14365.,-107.,3220.),eastWash);
+    let film=triplanar(mineral,local*vec3f(.619,.192,.57)+.123*run.g+.065*veins.r,normal);
+    let w=dot(q-vec3f(14000.,-99.,1320.),vec3f(.059,.217,.039))+.084*(run.g-.46)+.028*(g.r-.452)+.011*(small.g-.4);
     let bank=abs(fract(w+.393)-.5);
     let mineralJoint=(1.-smoothstep(.003,.018+fwidth(w)*.532,bank))*smoothstep(.376,.616,veins.r);
     let weather=sat(.46*stainLine+.289*veins.r+.245*run.g+.082*(quartz.g-.49));
-    let sand=sat(.188+.717*t+.396*n.y-.267*weather+.336*i.uv.x);
+    let sand=sat(.188+.717*t+.396*normal.y-.267*weather+.336*i.uv.x);
     let crust=mix(vec3f(.271,.176,.101),vec3f(.908,.816,.733),sand);
     let grain=clamp(.981+.913*(veins.g-.512)+1.071*(g.r-.477)+.71*(quartz.g-.496)+.527*(small.g-.5),.383,1.585);
-    let patina=sat(.53*mineralJoint+.457*i.ink.g+.641*(weather-.51));
-    let bleached=crust*i.extra.rgb*grain*mix(.784,1.,sat(i.uv.x+.04))*(1.-.768*patina);
-    albedo=mix(albedo,bleached,select(.742,.677,eastWash));
-    let split=relief(p,n,.422*veins.r+.148*g.g+.19*run.g-.153*mineralJoint,.376);
-    n=normalize(mix(n,split,.49));
+    let rake=.45*film.g+.24*run.r+.173*veins.g+.121*g.r+.146*(small.r-.41)+.088*i.ink.g;
+    let peel=1.-smoothstep(.365,.435,rake);
+    let lipShade=sat(.515-normal.y*.561+.239*(film.r-.47));
+    let seep=smoothstep(.54,.638,rake)*(.445+.748*lipShade);
+    let patina=sat(.64*mineralJoint+.472*i.ink.g+.551*(weather-.51)+.174*seep);
+    let rind=mix(crust,vec3f(.884,.811,.773),peel*.492);
+    let stain=mix(vec3f(.716,.464,.328),vec3f(.207,.142,.109),sat(.953*lipShade+.637*(run.g-.51)));
+    let coat=mix(rind,stain,sat(.67*seep+.219*lipShade*patina));
+    let bleached=coat*i.extra.rgb*grain*mix(.771,1.,sat(i.uv.x+.04))*(1.-.715*patina);
+    albedo=mix(albedo,bleached,basin*select(.772,.748,eastWash));
+    let lift=.341*veins.r+.146*g.g+.157*run.g-.161*mineralJoint+.116*film.r+.055*peel-.057*seep;
+    let split=relief(p,n,lift,.329);
+    n=normalize(mix(n,split,.54*basin));
    }
    if(crossing&&k==34u){
     // Concentrate iron staining on the main fissures cut into this

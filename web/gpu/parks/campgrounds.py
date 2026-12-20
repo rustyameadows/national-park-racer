@@ -152,6 +152,33 @@ def fire(near, drum=False):
     return m.output()
 
 
+def grate(near):
+    """Swing-away grate. The hinge sits on the ring's far lip (+X).
+    The slope stays a little proud of the open rim even in silhouette.
+    """
+    m=Model()
+    def rod(a,b,r=.015,shade=IRON):
+        m.tube([a,b],r,shade,STEEL,8 if near else 5,True)
+    def at(x,z):
+        return X*x+Z*z+Y*(.344+.273*(.367-x))
+    for side in [-1,1]:
+        z=.204*side
+        rod(X*.397+Z*z+Y*.11,at(.369,z),.026)
+        rod(at(.369,z-.03),at(.369,z+.03),.036,FRAME)
+        if near:
+            screw(m,at(.371,z+.034*side),Z*side,.017)
+            rod(at(.062,.36*side),at(.063,.435*side),.011,FRAME)
+        rod(at(-.412,.361*side),at(.369,.361*side),.021)
+    rod(at(.369,-.394),at(.369,.394),.023)
+    rod(at(-.412,-.37),at(-.412,.37),.022,IRON)
+    for x in np.linspace(-.34,.31,14 if near else 7):
+        rod(at(x,-.362),at(x,.362),.012 if near else .018,BLACK*1.127)
+    if near:
+        m.tube([at(-.412,-.136),at(-.508,-.136),at(-.508,.136),at(-.412,.136)],.016,FRAME,STEEL,7)
+        rod(at(-.508,-.093),at(-.508,.093),.024)
+    return m.output()
+
+
 def sunken(near):
     # Low horseshoe-shaped firebox. Grate at the closed end, the front
     # half open for wood. Cottonwood photo 05, Black Rock NPS site 21.
@@ -463,7 +490,7 @@ def bollard(near):
 
 
 def build(lib):
-    for key,fn in [('Table',picnic),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),('Drum',lambda n:fire(n,True)),
+    for key,fn in [('Table',picnic),('Grate',grate),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),('Drum',lambda n:fire(n,True)),
                    ('Shade',palapa),('Wide',lambda n:palapa(n,9.5,7.7)),('Long',lambda n:palapa(n,13,7.7)),
                    ('Terrace',cove),('Bollard',bollard),('Raised',plinth),
                    ('Firebox',sunken),('Rack',lift_rack),('Rail',lambda n:lift_rack(n,True)),

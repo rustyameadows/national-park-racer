@@ -104,7 +104,8 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
   const theta=deg*rad,c=Math.cos(theta),s=Math.sin(theta);
   const y=support??base(x,z);
   const sand=x< -19920&&x> -20500&&z< -5925&&z> -6700;
-  put(sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:1);
+  const pale=x>13715&&x<14466&&z>1110&&z<3420;
+  put(sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:pale?1.162:1);
   // The top slab catches a charged jump. The bench edges sit lower.
   for(const i of [-1,0,1])for(const v of [-.575,0,.575]){
    const u=i*(sand?(v?.639:.701):.79);
@@ -144,10 +145,11 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    print(x-Math.sin(theta)*.106,y+.9,z+Math.cos(theta)*.106,theta,id);
   }
  }
- function ring(x,z,deg,low=false,rise=0){
+ function ring(x,z,deg,low=false,rise=0,rack=false,tall=1){
   const y=base(x,z)+rise;
-  put(low?'pitchFirebox':'pitchRing',x,y,z,1,1,1,deg*rad,1);
-  peg(x,z,low?.532:.432,y+(low?.219:.281));
+  put(low?'pitchFirebox':'pitchRing',x,y,z,1,tall,1,deg*rad,1);
+  if(rack)put('pitchGrate',x,y,z,1,tall,1,deg*rad,1);
+  peg(x,z,low?.532:.432,y+(low?.219:rack?.478:.281)*tall);
   stain(x,z,1.21,.914,0);
   stain(x,z,1.56,.77,2);
  }
@@ -194,6 +196,8 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
      peg(r-Math.sin(az)*.503,s+Math.cos(az)*.503,.181,bed+.346);
      stain(r,s,1.39,.862,0);
      stain(r,s,1.71,.601,2);
+    }else if(camp==='white'&&(id==='8'||id==='6')){
+     ring(r,s,id==='8'?18:179,false,0,id==='8',1.265);
     }else ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
    }
    if(!low&&g!=null)grill(g,h,face);

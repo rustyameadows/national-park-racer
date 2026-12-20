@@ -17,7 +17,7 @@ from form import normals, surface_details
 from quartz import geology
 import stone_caps,mission,spring,quarters,gables,waysides
 import faces as granite_faces
-import monoliths,tors,ranch,intersection,hidden_valley,queen,campgrounds,facilities,programs,desks,park_signs,blackrock,blackrock_signs,blackrock_loop,blackrock_yard,blackrock_plants
+import grama,monoliths,tors,ranch,intersection,hidden_valley,queen,campgrounds,facilities,programs,desks,park_signs,blackrock,blackrock_signs,blackrock_loop,blackrock_yard,blackrock_plants
 import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -268,6 +268,10 @@ class Library:
                 lods=[tors.cove_blocks(i,n) for n in range(3)]
                 crowns.append(stone_caps.roof(*lods[0][:2]))
                 self.add('rock'+str(i+47),34,lods)
+            for i,wall in enumerate(tors.TANK):
+                lods=[tors.fluted(i+7,n,wall) for n in range(3)]
+                crowns.append(stone_caps.roof(*lods[0][:2]))
+                self.add('rock'+str(i+53),34,lods)
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         # The distant silhouettes always travel with their park. Fine cliff
@@ -282,6 +286,7 @@ class Library:
             focus=dict(x=-1968,z=26809,range=1000,meshes=full.mesh,
                        files=dict(vb=store(np.vstack(full.v),predict=True),ib=store(np.hstack(full.f),predict=True)))
         if desert:
+            grama.build(self)
             prospect.architecture(self)
             twin.fixtures(self)
             entrance_stencil,arms=mission.build(self)

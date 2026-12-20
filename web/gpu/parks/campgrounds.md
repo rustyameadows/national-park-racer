@@ -30,6 +30,20 @@ A booking number alone does not locate the table. We matched each plan to road b
 - `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
 - `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
 
+### White Tank
+
+The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.
+
+Three useful checks on the model, in the local grid relative to UTM 11N E576500 N3764100. Listed heights are absolute. The camera poses are estimates fitted to the photos. An image in the game may be cropped vertically.
+
+| Reference | Camera x, z, height in metres | Bearing, pitch, horizontal FOV | Landmarks to compare |
+| --- | --- | --- | --- |
+| [NPS, across 12](https://www.flickr.com/photos/joshuatreenp/12619381275) | 14221.37, 3070.39, 1171.41 | 129.88°, −0.92°, 13.94° | The far blade above 4, shoulder at 8, three knuckles and the split stone with its small cap. The apparent wall spans 140 m in depth. |
+| [NPS, 6](https://www.flickr.com/photos/joshuatreenp/12619347665) | 14340.43, 3227.13, 1162.85 | 93.78°, +5.03°, 58.83° | Overhanging stone, tapering fin, pair of right shoulders. Grill to the right of the table. Separate ring farther right. |
+| [NPS / Hannah Schwalbe, 8](https://www.flickr.com/photos/joshuatreenp/24857861523) | 14342.74, 3181.28, 1163.66 | 114.80°, −1.78°, 71.69° | Tilted grate in front of the left boulder. Pedestal and table with an apron stone on the right. The same high blade now rises behind the Joshua tree. |
+
+The three views share the same geometry. The survey sets scale and anchors. Eight additional hand-shaped rock profiles use the same contours at all distances. The upper surface of each solid feeds the jump/landing solver. A regression test probes the eleven ridge controls and drives a kart-width corridor on the 4 approach. The van and the tents in some of the photos were visitors' belongings and are deliberately absent.
+
 ### Three neighbouring pitches at Indian Cove
 
 The [first gallery](https://www.recreation.gov/camping/campsites/3511) shows four timber posts across the poured pad. The picnic table stands on the west side and the raised ring has its own grate in the cleft behind. The [second](https://www.recreation.gov/camping/campsites/3624) and [third galleries](https://www.recreation.gov/camping/campsites/3512) show separate grills, different orientations and different gaps between parking boulders. Check all three from the road. In the first case you should be able to drive to the table through the middle gap.

@@ -1,5 +1,6 @@
 // Survey locations in the same projected metres as the signed pitches.
 // X runs along the long edge, positive Z toward the front of the model.
+import {scrubClear,scrub} from './camp-wash.js';
 import {yardClear,yardGrade,yard} from './black-yard.js';
 import {loopClear,loopGrade,loop} from './black-loop.js';
 import {arrivalClear,arrival} from './black-approach.js';
@@ -29,6 +30,18 @@ const walks={
 // The three distinct spurs at the foot of the fins. The line through
 // the timber posts at site 1 is centred in the clear gap. Recessed
 // tables 2 and 3 sit behind boulders at the edge of each pull-in.
+const tankWalk={
+ 1:[[14312.36,3256.48],[14313.07,3250.51],[14310.97,3248.86],[14307.82,3248.81]],
+ 2:[[14326.36,3256.35],[14323.58,3253.74]],
+ 3:[[14380.41,3260.02],[14388.27,3264.85]],
+ 4:[[14388.83,3242.15],[14392.26,3237.35],[14400.76,3233.78],[14405.29,3231.15],
+    [14411.88,3228.76],[14415.83,3227.86]],
+ 5:[[14383.11,3243.48],[14384.13,3237.45]],
+ 9:[[14336.79,3144.22],[14340.11,3141.12]],
+ 10:[[14310.73,3158.51],[14311.61,3164.16],[14308.53,3165]],
+ 14:[[14296.06,3088.45],[14299.98,3091.82],[14303.92,3092.26]],
+ 15:[[14306.58,3052.98],[14311.67,3051.55]]
+};
 const coveWalk={
  1:[[1362.11,-8704.98],[1362.75,-8710.07],[1362.36,-8715.31]],
  2:[[1379.7,-8703.03],[1377.68,-8711.17],[1375.92,-8712.14],[1375.89,-8713.64],[1377.88,-8717.05]],
@@ -36,6 +49,7 @@ const coveWalk={
 };
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='white'&&tankWalk[id])return [[a,b],...tankWalk[id],[x,z]];
  if(camp==='black'&&id==='75')return [[a,b],[-20163.62,-6375.91],[-20167.95,-6376.15],[x,z]];
  if(camp==='black'&&id==='76')return [[a,b],[-20157.43,-6352.19],[-20159.28,-6349.82],[-20166.34,-6349.45],[x,z]];
  if(camp==='black'&&id==='92')return [[a,b],[-20081.43,-6441.65],[-20084.13,-6439.1],[x,z]];
@@ -59,7 +73,7 @@ export const shelters={
   [1050.5,-399.9,72],[1043.1,-240.9,112]],
  belle:[[13974.5,1393.3,-158],[14213,1260.5,53]],
  ryan:[[1644.4,3376.6,70],[1572.7,3454.5,110],[1671.1,3590.4,90]],
- white:[[14324,3283.8,180],[14340.7,3281.4,180]],
+ white:[[14324,3283.8,180],[14340.7,3281.4,-91]],
  indian:[
   [614.4,-9081.8,175,2],[776.4,-9095.7,183,2],[882.7,-9117.1,160,2],
   [1066.3,-9155,177,2],[1249.5,-9149.8,214,2],[513.1,-9140.3,10],[510.3,-9094.6,-123],
@@ -90,6 +104,7 @@ const huts=Object.values(shelters).flat();
 const aprons=[0,3.46,4.23,6.88];
 
 export function clearings(reserve){
+ scrubClear(reserve);
  deskClear(reserve);
  centerClear(reserve);
  arrivalClear(reserve);
@@ -117,6 +132,7 @@ export function foundations(grade){
 
 export function fixtures(kit){
  const {near,base,put,peg,stain,table}=kit;
+ scrub(kit);
  desks(kit);
  center(kit);
  arrival(kit);

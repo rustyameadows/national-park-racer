@@ -23,6 +23,7 @@ export function campgrounds(f,kit,patch,load){
  blackApproach(f,patch);
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
+ atWhiteTank(f,patch,s);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
@@ -200,6 +201,64 @@ function natureCenter(f,kit,patch,load){
 
 // A directly measured frame from the fork. The road signs, post bases,
 // crest heights and vegetation use the same scene as tyre contacts.
+// Several successive ridges line up behind 12 in the February 2014
+// southeast view. Sample the road, 8, 6 and 4 on the same coordinate
+// grid as the wheel solver. Every letter is a separate crest.
+function atWhiteTank(f,patch,s){
+ const landmarks=[
+  ['A',14446.25,3234.02,1175.2],
+  ['B',14348.51,3169.39,1171.67],
+  ['C',14391.49,3212.66,1168.35],
+  ['D',14387.2,3212.16,1167.75],
+  ['E',14382.29,3212.25,1167.99],
+  ['F',14321.42,3164.34,1169.9],
+  ['G',14358.74,3205.39,1168.64],
+  ['H',14325.13,3175.36,1171.62],
+  ['A2',14452.38,3233.51,1172.43],
+  ['A3',14406.85,3207.71,1171.98],
+  ['I',14364.63,3224.04,1170.39]
+ ];
+ for(const [name,x,z,y] of landmarks){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.64,'White Tank crown '+[name,x,z,y,h]);
+ }
+ const page=patch(f,14368,3220);
+ const stone=(x,z)=>s.height(x,z)-contact(page,x,z);
+ const items=page.vegetation.actors;
+ function present(name,x,z){
+  for(let i=0;i<items.length;i+=10){
+   if(items[i]===f.kit.ids.get(name)&&Math.hypot(items[i+1]-x,items[i+3]-z)<.055)return true;
+  }
+  return false;
+ }
+ for(const [name,x,z] of [
+  ['pitchGrate',14351.55,3181.37],['pitchBarbecue',14352.83,3184.34],
+  ['pitchTable',14353.81,3227.2],['pitchBarbecue',14354.9,3229.7],
+  ['pitchRing',14353.74,3232.23],['dryTwigs',14356.62,3226.23],
+  ['pitchTable',14419.26,3226.23],['pitchSlip',14389.94,3246.57]
+ ])assert(present(name,x,z),'White Tank missing '+name+' at '+x+','+z);
+ for(const [x,z] of [[14335.32,3273.94],[14337.12,3275.1],[14338.85,3276.04],[14339.95,3277.25]]){
+  const height=stone(x,z);
+  assert(height>.17&&height<1.33,'White Tank boundary stone '+[x,z,height]);
+ }
+ // The right turn into 4 is well past the line of the other tables.
+ // It is a sandy passage. Grading it like a road buries the toes.
+ const path=approach('white',plots.white[3]);
+ assert(Math.hypot(path[0][0]-14419.26,path[0][1]-3226.23)>39,'4 beyond pull-in');
+ const pegs=page.vegetation.colliders;
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],[u,v]=path[i];
+  const d=Math.hypot(u-a,v-b),dx=(u-a)/d,dz=(v-b)/d;
+  for(let n=0;n<d-(i===path.length-1?2.17:0);n+=.216){
+   const x=a+n*dx,z=b+n*dz;
+   for(const w of [-.75,-.4,0,.4,.75])assert(stone(x+dz*w,z-dx*w)<.099,'White Tank 4 pinched '+[x,z,w]);
+   for(let j=0;j<pegs.length;j+=5){
+    assert(Math.hypot(pegs[j]-x,pegs[j+1]-z)-pegs[j+2]>.533,'4 path collision '+[x,z,pegs[j],pegs[j+1]]);
+   }
+  }
+ }
+}
+
 function fork(f,patch,space){
  const page=patch(f,1304,-8775),a=page.vegetation.actors;
  const present=(k,x,z,r)=>a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<r);
