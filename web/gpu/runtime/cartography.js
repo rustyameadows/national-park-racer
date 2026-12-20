@@ -109,6 +109,12 @@ export function place(region,x,z){
   if(Math.hypot(x+52641,z+7224)<249)return 'Rialto Beach';
   if(Math.hypot(x+51248,z+7342)<56)return 'Dickey River';
  }
+ if(region.hasRock){
+  if(Math.hypot(x+8751,z+8692.3)<126)return 'West Entrance';
+  if(Math.hypot(x+8132.9,z+8261.4)<99)return 'West Entrance Station';
+  if(Math.hypot(x-12391,z+7155.6)<84||Math.hypot(x-12391,z+7024.88)<93)return 'North Entrance';
+  if(Math.hypot(x-34589,z-37269.5)<91)return 'South Entrance';
+ }
  if(region.valley&&Math.hypot(x-1565,z-1833)<24)return 'Geology Hut';
  if(region.valley&&Math.hypot(x-1512,z-1674)<99)return 'Glacier Point';
  if(region.valley&&Math.hypot(x-29826,z+17556)<171)return 'Tioga Pass';

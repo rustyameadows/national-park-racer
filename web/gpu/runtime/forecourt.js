@@ -108,3 +108,55 @@ export function westPlaza(q,cx,cz,put,colliders,stain,base){
   ['whip',-14.031,-40.37,1.41,-.73],['broom',-12.373,-40.11,.736,.4]
  ])plant(...patch);
 }
+
+// North retains its one short building and narrow turnouts. The approach
+// and departure planting are deliberately more open than at the monuments.
+export function northStation(q,cx,cz,put,colliders,stain,base){
+ const {place,peg,limit,island,stone,plant}=tools(q,cx,cz,put,colliders,stain,base);
+ const y=place('northBooth',0,0,.132);
+ limit(0,0,2.456,7.929,y+2.945);
+ place('northIsland',0,0);
+ island(0,-13.44,14.67,1.825);
+ for(const s of [-1,1])for(const k of [-1,1])peg(1.116*s,4.612*k,.23,y+1.068+.24*k);
+ const top=place('stationFlag',.021,8.433,.117,.655);
+ peg(.021,8.433,.133,top+9.);
+ const panel=place('northPanels',38.364,-8.246,.012,-3.082);
+ limit(38.364,-8.246,8.07,1.05,panel+2.13,-3.082);
+ if(Math.max(Math.abs(q.x-cx),Math.abs(q.z-cz))>206)return;
+ for(const patch of [
+  ['ocotillo0',-.312,5.937,.867,.415,.112],['straw',.862,5.756,.647,.711,.114],
+  ['sage',-.479,12.451,1.264,.672,.115],['broom',.438,12.726,.733,1.73,.12],
+  ['straw',1.036,11.29,.813,2.11,.119],['straw',-.613,10.417,.507,.615,.121],
+  ['cholla4',-1.043,-5.574,1.149,2.44,.123],['cholla3',-.763,-6.289,.587,-.29,.123],['sage',1.104,-7.802,.887,.554,.123],
+  ['lupine',-.641,-6.81,.883,.758,.123],['lupine',-.923,-6.419,.74,1.46,.123],
+  ['broom',.54,-11.746,.86,-.243,.123],['straw',-.83,-11.972,.877,-.214,.123],
+  ['lupine',.774,-11.016,.79,-1.472,.123],['poppy',.291,-11.692,.632,.448,.122],
+  ['ocotillo1',7.736,-14.137,1.012,-.384],['claw',7.191,-15.06,1.013,2.45],
+  ['broom',6.834,-14.776,.876,1.059],['sage',8.943,-14.397,.931,.62],
+  ['sage',-8.114,-5.697,1.634,2.413],['whip',-8.363,-4.608,1.039,1.24],
+  ['cholla',-9.57,-8.203,1.316,.892],['claw',-7.412,-7.017,.962,-.733]
+ ])plant(...patch);
+ for(const block of [
+  [-.643,-9.63,.344,.243,.376,.78,3],[.983,-10.244,.451,.304,.53,.268,6],
+  [-1.08,6.768,.433,.14,.398,-.642,4],[.369,12.339,.378,.235,.423,.082,7],
+  [7.163,-13.63,.793,.526,.68,.45,0,0],[-8.037,-7.716,.913,.734,.832,-.72,4,0]
+ ])stone(...block);
+}
+
+export function westRest(q,cx,cz,put,colliders,stain,base){
+ const {place,limit,stone,plant}=tools(q,cx,cz,put,colliders,stain,base);
+ const y=place('westRest',0,0,.211);
+ limit(0,0,7.017,9.674,y+3.56);
+ limit(-5.091,-1.11,3.171,12.34,y+1.067);
+ limit(3.87,0,.291,9.706,y+.686);
+ for(const s of [-1,1])limit(1.285*s,-6.832,.287,4.66,y+.299);
+ limit(0,-9.008,3.861,.34,y-.03);
+ for(const args of [['claw',-.076,-6.217,1.11,1.43],['straw',-.283,-7.91,.821,-2.14],
+  ['sage',5.336,-4.873,1.342,.53],['cholla5',5.079,-3.195,.817,-.424],
+  ['broom',4.83,-5.728,.93,1.83],['claw',4.836,-7.617,1.023,.971],
+  ['ocotillo1',3.713,-8.213,.893,.142],['lupine',3.11,-8.971,.784,.61],
+  ['straw',2.047,-9.733,.692,-1.19],['sage',-4.782,6.276,1.397,2.94],
+  ['broom',-5.477,6.643,.964,.591]])plant(...args);
+ stone(2.77,-8.4,.801,.721,.756,.628,6,.017);
+ stone(3.88,-9.214,.612,.459,.725,2.176,7,.023);
+}

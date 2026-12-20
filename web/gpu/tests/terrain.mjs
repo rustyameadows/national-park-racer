@@ -9,7 +9,7 @@ import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
 import {skylight} from '../runtime/skylight.js';
-import {plaza,entryLift} from '../runtime/arrivals.js';
+import {plaza,booth,entryLift} from '../runtime/arrivals.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
@@ -126,7 +126,7 @@ function checkPlace(f,c){
 }
 function drive(f,stops){
  const routes=stops.map(stop=>excursion(f,stop)).filter(Boolean);
- assert.equal(routes.length,{JOTR:6,OLYM:5,YOSE:7}[f.meta.code]);
+ assert.equal(routes.length,{JOTR:9,OLYM:5,YOSE:7}[f.meta.code]);
  return routes.map(route=>testDrive(f,route));
 }
 // Test the published approaches at crossing points, including non-perpendicular
@@ -235,6 +235,15 @@ function stationLane(q,p,lane,lo,hi,width){
  }
 }
 function testPlaza(f){
+ const island=patch(f,snap(booth.x),snap(booth.z));
+ for(const side of [-1,1])stationLane(booth,island,t=>{
+  let v=Math.min(1,Math.max(0,(Math.abs(t)-13)/25));v=v*v*(3-2*v);
+  return side*(3.631-1.89*v)-v*(.198+t*.004);
+ },-39,40,1.194);
+ for(const i of [0,4,10])assert(entryLift(...booth.at(.31,i))>.12);
+ for(const id of ['stationFlag','northBooth','northIsland','northPanels','ocotillo0']){
+  assert(island.vegetation.actors.some((n,j)=>!(j%10)&&n===f.kit.ids.get(id)),id+' missing at North');
+ }
  const p=patch(f,snap(plaza.x),snap(plaza.z));
  for(const u of [2.755,10.26,15.46,-4.882,-9.229]){
   stationLane(plaza,p,t=>u+(u< -8?.1*Math.max(0,-29-t):0),u===15.46?-30:-44,u===15.46?21:24,1.342);
@@ -320,7 +329,7 @@ function testDrive(f,route){
  const p=route.position;
  let point,level;
  if(route.stop.mode==='valley')paintedLane(path);
- const distance={grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
+ const distance={westGate:1136,northGate:927,southGate:814,grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,hurricane:5403,glacier:2815,valley:14705,mora:1630,pass:1385,garden:376,keys:2095,wawona:1411,bend:4390,crescent:4030,tenaya:3210};
  assert(Math.abs(route.span-distance[route.stop.mode])<5,route.title+' length');
  assert.equal(path.length,pace.length*3);
  assert(stationOn(route,p.x,p.z).distance<.01);
@@ -343,6 +352,22 @@ function testDrive(f,route){
   const x=path[i*3],z=path[i*3+1];
   assert(pace[i]>=1.39&&pace[i]<11);
   assert(i===0||path[i*3+2]>path[i*3-1]);
+  if(['westGate','northGate','southGate'].includes(route.stop.mode)){
+   const begin=path[i*3+2]<32;
+   assert(f.gap(x,z)>(begin?3:12),route.title+' crosses a park boundary');
+   const split=route.stop.mode==='northGate'&&Math.abs(z-booth.z)<43;
+   assert(f.nearest(x,z,5,5)?.distance<(split?3.94:2.1),route.title+' leaves the highway');
+   if(!point||Math.max(Math.abs(point.x-x),Math.abs(point.z-z))>81)point=patch(f,snap(x),snap(z));
+   assert.equal(surface(point,x,z),5,'leaves asphalt at '+i);
+   assert.equal(entryLift(x,z),0,'hits island at '+i);
+   const h=contact(point,x,z),delta=Math.abs(h-(level??h));
+   assert(delta<.072,route.title+' step at '+i+' of '+delta);
+   level=h;
+   const bodies=point.vegetation.colliders;
+   for(let k=0;k<bodies.length;k+=5)
+    assert(Math.hypot(x-bodies[k],z-bodies[k+1])-bodies[k+2]>1.03,route.title+' obstructed at '+i);
+   continue;
+  }
   if(route.stop.mode==='pass'&&path[i*3+2]<42){
    assert(f.gap(x,z)>3,route.title+' crosses a park boundary');
    assert(Math.hypot(x-29830.05,z+17596.6)>2.8,'inside station');

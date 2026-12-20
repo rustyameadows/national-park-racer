@@ -298,6 +298,62 @@ fn plazaMark(xz:vec2f,t:vec2f,grad:vec4f,base:vec3f,age:f32,grit:f32)->vec3f{
  paint=max(paint,thinLine(outer,.059,dx)*smoothstep(24.,49.,abs(b+8.)));
  return mix(asphalt,white,clamp((.453+.853*age)*paint,0.,1.));
 }
+// Long, narrow road stencil as seen from the incoming lane. Draw from
+// distances to the skeleton of each stroke so it can wear with the tar.
+fn stopMark(st:vec2f,pixel:f32)->f32{
+ let t=st*vec2f(2.,.849);
+ let dx=t.x-1.51;
+ let arc=abs(length(vec2f(max(0.,abs(t.x-.486)-.083),max(0.,abs(t.y)-.567)))-.257);
+ let r=abs(abs(t.y-.433)-.387);
+ let p=min(max(abs(dx+.269),abs(t.y)-.812),
+        max(-dx+.047,abs(length(vec2f(dx-.041,t.y-.433))-.377)));
+ let end=max(abs(dx+.114)-.171,r);
+ let bar=min(max(abs(t.y-.803),abs(t.x+.532)-.375),max(abs(t.x+.532),abs(t.y)-.819));
+ let sx=t.x+1.481;
+ let left=abs(length(vec2f(max(abs(sx)-.063,0.),max(abs(t.y-.403)-.187,0.)))-.212);
+ let right=abs(length(vec2f(max(abs(sx)-.063,0.),max(abs(t.y+.403)-.187,0.)))-.212);
+ let a=max(left,min(sx+.045,.619-t.y));
+ let b=max(right,min(-sx+.045,t.y+.619));
+ let d=min(min(bar,arc),min(min(a,b),min(p,end)));
+ return thinLine(d,.084,pixel);
+}
+fn northMark(xz:vec2f,grad:vec4f,base:vec3f,age:f32)->vec3f{
+ let right=vec2f(-0.999559860,0.029666244);
+ let up=vec2f(right.y,-right.x);
+ let q=vec2f(dot(xz,right),dot(xz,up));
+ let aa=vec4f(dot(grad.xy,right),dot(grad.xy,up),dot(grad.zw,right),dot(grad.zw,up));
+ let dx=clamp(.55*(abs(aa.x)+abs(aa.z)),.008,.46);
+ let dy=clamp(.55*(abs(aa.y)+abs(aa.w)),.008,.46);
+ let y=q.y;let x=q.x;
+ let fork=smoothstep(-39.1,-12.21,y)*(1.-smoothstep(13.33,40.7,y));
+ let offset=clamp(-.231-.005*y,-.43,.044)*(1.-fork);
+ let join=abs(x-offset);
+ let side=sign(x-offset);
+ let split=1.989*fork;
+ let double=thinLine(abs(join-split)-.151,.052,dx);
+ let shoulder=thinLine(join-split-3.293,.056,dx);
+ let white=vec3f(.883,.83,.745);
+ let ochre=vec3f(.939,.535,.04);
+ var t=mix(base,ochre,double*age);
+ var mark=shoulder;
+ let end=y*side;
+ if(join>2.031&&join<5.251){
+  let across=thinLine(end+2.247,.181,dy);
+  mark=max(mark,across);
+  if(abs(end+4.315)<1.34){
+   let label=stopMark(vec2f((join-3.65)*.814,end+4.315),max(dx*1.6,dy));
+   mark=max(mark,label);
+  }
+ }
+ if(join>split+.195&&join<split+3.25){
+  let gap=min(abs(end+23.39),abs(end+33.47));
+  let strips=step(gap,1.32)*thinLine(fract(gap/.48+.5)*.48-.24,.07,dy);
+  t=mix(t,vec3f(.249,.224,.201),strips*age);
+ }
+ let west=bays(q,vec2f(12.58,4.914),vec2f(10.55,16.234),4.,4.443,.082,aa);
+ mark=max(mark,west);
+ return mix(t,white,mark*min(1.,.14+age));
+}
 // Parking stripes at Hurricane Ridge follow the arc of the turnout.
 // Work from the same two aerial origins as the bounds in pullouts.js.
 fn ridgePaint(p:vec2f,aa:vec4f)->f32{
@@ -604,6 +660,44 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let brush=smoothstep(.57,.716,blotch.g+.76*(rock.r-.45)+.51*(veins.r-.42));
   color*=1.-brush*lowerDesert*.39*smoothstep(64.,249.,dist);
  }
+ // Broken faces, using an orthographic material study of the same
+ // fourteen split rocks we drive over. The normal is in the frame of
+ // the exposed slope. Blue stores the fraction of unoccluded light.
+ var shatter=vec3f(0.);
+ var shelter=0.;
+ var darker=0.;
+ if(desert&&dist>47.){
+  let rise=smoothstep(.086,.341,length(normal.xz)+.114*(walls.r-.494));
+  let shoulder=1.-smoothstep(.51,.738,normal.y+.33*(veins.r-.5));
+  let rim=sat(1.374*i.open.x+.634*rise+.166*i.uv.x);
+  let mineralBed=smoothstep(.186,.678,rise*.64+rim*.438+.266*(veins.g-.51)+.518*(blotch.r-.462));
+  let range=smoothstep(47.,216.,dist)*(1.-smoothstep(13624.,21173.,dist));
+  let shelfStrength=sat(.586+.977*(highPass.g-.42)+1.831*(walls.r-.46)+1.325*(blotch.g-.512));
+  let cut=range*min(1.,mineralBed+.47*shoulder)*(.123+.528*shelfStrength);
+  let uvRock=p.xz+p.y*vec2f(.173,.344)+vec2f(5.56*walls.r,4.77*walls.b);
+  let brown=sat(.721*lowerDesert+.261*rise+.173*(veins.r-.427));
+  let fine=textureSample(badge,repeatSampler,uvRock*.0561);
+  let pieces=textureSample(badge,repeatSampler,vec2f(.0211*uvRock.x+.0158*uvRock.y,.0211*uvRock.y-.0158*uvRock.x)+vec2f(.116,.083));
+  let broad=textureSample(badge,repeatSampler,vec2f(.00612*uvRock.x-.00814*uvRock.y,.00814*uvRock.x+.00612*uvRock.y)+vec2f(.037,.686));
+  let plate=mix(mix(fine,pieces,smoothstep(594.,1770.,dist)),broad,smoothstep(2590.,6851.,dist));
+  let nib=pieces.rg+fine.rg-vec2f(.988);
+  let surf=2.024*plate.rg-vec2f(.995);
+  let teeth=.56*surf+.418*nib+.293*(broad.rg-vec2f(.5));
+  let dark=sat(.47*plate.b+.19*fine.b+.34*pieces.b);
+  let ao=smoothstep(.174,.933,dark);
+  let vein=.676+.39*sat(.41+.819*(walls.g-.48)+1.33*(lean.b-.506)+.534*(m.r-.433));
+  let field=mix(vec3f(.41,.287,.215),vec3f(.178,.111,.089),brown*.793);
+  let pink=mix(field,vec3f(.622,.483,.367),sat(.218*rim+.425*gullies+.29*pieces.b+.21*(lean.g-.61))*(1.-.741*brown));
+  let lightness=vein*(.558+.617*ao)*(.628+.576*sat(.631+1.44*(rock.g-.499)+.956*(veins.g-.47)));
+  let sheet=mix(color,pink*lightness,cut*.98);
+  let basin=smoothstep(.25,.67,1.-rise)*smoothstep(.0,.471,1.-rim);
+  let brush=smoothstep(.437,.692,lean.g+.286*(veins.g-.493)+.198*(blotch.r-.49));
+  let needles=smoothstep(.58,.816,fine.r+.178*pieces.b+.066*(m.g-.458));
+  color=sheet*(1.-range*basin*(.21*brush+.293*needles));
+  shelter=.633*cut*(.98-ao);
+  darker=cut;
+  shatter=vec3f(teeth.x,.173*teeth.x+.344*teeth.y,teeth.y)*cut;
+ }
  // Distance is stored across RG in 1/384 m ticks. Recover the integer
  // road type from the nearest texel to avoid interpolation between types.
  // B is the near-water collision mask. A is the nearest trail distance.
@@ -682,6 +776,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(asphalt,vec3f(.757,.743,.663),select(margin*age,0.,turnout));
  }
  let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ if(desert&&kind==3.&&abs(p.x-12391.49)<21.&&abs(p.z+7024.88)<47.){
+  asphalt=northMark(p.xz-vec2f(12391.49,-7024.88),groundPixel,asphalt,age);
+ }
  if(desert&&kind==3.&&abs(p.x+8132.9)<85.&&abs(p.z+8261.4)<111.){
   asphalt=plazaMark(p.xz-vec2f(-8132.9,-8261.4),vec2f(-0.941470545,0.337095258),groundPixel,asphalt,age,grit.g);
  }
@@ -819,7 +916,8 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let crag=inclined(chisel,(1.773+3.6*bed)*mineralSlope(p*.014,normal));
  let street=relief(p,normal,.017*chip.r+.005*chip.b+.0026*fines.b,.42);
  let fractured=relief(p,crag,bed*(1.26*lean.g+2.85*walls.r+.614*veins.g),.73);
- let n=normalize(mix(mix(chisel,fractured,sat(.24+farCover*.81+cliff*.34+bed)),street,road));
+ let cliffs=inclined(fractured,shatter*.893);
+ let n=normalize(mix(mix(chisel,cliffs,sat(.24+farCover*.81+cliff*.34+bed)),street,road));
  let shade=textureSampleLevel(footway,linearSampler,uv+vec2f(.000489),0.)*exists;
  let remote=(p.xz-u.region.xy)/1024.+.5009765625;
  let imprint=textureSampleLevel(footway,linearSampler,remote,0.).a*
@@ -831,6 +929,8 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  light.sky=(1.-.385*forest)*(1.-.48*shade.b);light.ao=(.88+.12*variation)*(1.-.57*shade.r);light.direct=sun;
  var l=irradiance(i.world,n,color,sun,light,mix(.937,.45,forest*(1.-close)));
  l*=(1.-.43*shade.r)*(1.-.588*imprint);
+ l*=1.-.286*shelter*(1.-road);
+ l=mix(l,l*vec3f(.77,.842,.954),darker*.356);
  l*=mix(vec3f(1.),vec3f(.731,.832,1.094),eclipse);
  let direction=sat(.23+.963*dot(normal,u.sun.xyz));
  l*=mix(1.,(.446+.841*direction)*(.646+.56*gullies),farCover);
@@ -1133,8 +1233,9 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   if(notice){
    let edge=min(abs(page.y-59.),min(abs(page.y-234.),abs(page.y-362.)));
    let band=1.-smoothstep(9.5-dp*.5,9.5+dp*.5,min(edge,page.y-30.));
-   let white=vec3f(.865,.793,.692);
-   let ink=vec3f(.074,.036,.024);
+   let darkBoard=i.ink.g<.56;
+   let white=select(vec3f(.865,.793,.692),vec3f(.147,.031,.018),darkBoard);
+   let ink=select(vec3f(.074,.036,.024),vec3f(.885,.831,.739),darkBoard);
    let rule=(1.-smoothstep(.12,.78+dp*.55,abs(page.x-279.)))*step(page.y,346.)*step(65.,page.y);
    let wash=.032*floor((page.y-78.)/31.%2.)*step(77.,page.y)*step(page.y,188.);
    let color=mix(white,ink,clamp(max(band,rule*.46)+wash,0.,1.));

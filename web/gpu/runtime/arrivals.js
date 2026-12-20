@@ -1,6 +1,6 @@
 // Joshua Tree. All coordinates in local park metres. Right is the
 // arriving visitor's right. Forward is uphill, towards the interior.
-import {westPlaza} from './forecourt.js';
+import {westPlaza,northStation,westRest} from './forecourt.js';
 import {flourish} from './april.js';
 import {paint,sweep} from './pullouts.js';
 
@@ -9,6 +9,7 @@ function site(x,z,bearing,level,rise){
  return {x,z,yaw,c,s,level,rise,at:(u,v)=>[x+u*c+v*s,z+u*s-v*c]};
 }
 export const west=site(-8751,-8692.3,100.5,1069.57,.05);
+export const rest=site(-8688.78,-8647.02,115,1073.47,.058);
 export const north=site(12390.8,-7155.6,180,862.37,.057);
 export const south=site(34589.1,37269.5,8.3,549.98,.043);
 export const plaza=site(-8132.9,-8261.4,160.3,1111.13,.041);
@@ -74,6 +75,18 @@ function bed(q,u,v){
 }
 export function landingY(x,z,h){
  if(!((x< -8000&&x> -8850&&z< -8110&&z> -8750)||(x>12330&&x<12444&&z< -6930&&z> -7220)||(z>37200&&z<37321&&x>34540&&x<34638)))return h;
+ if(x> -8720&&x< -8650&&z> -8671&&z< -8610){
+  const q=rest,dx=x-q.x,dz=z-q.z;
+  const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
+  const blend=ease((13-Math.abs(u+1.63))/6)*ease((19-Math.abs(v+1))/8);
+  return h+(q.level+q.rise*v-h)*blend;
+ }
+ if(x>12330&&z< -6940&&z> -7101&&x<12442){
+  const q=booth,dx=x-q.x,dz=z-q.z;
+  const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
+  const blend=ease((23-Math.abs(u-2.5))/9)*ease((54-Math.abs(v-3))/22);
+  return h+(q.level+q.rise*v-h)*blend;
+ }
  if(x> -8270&&x< -8000){
   const q=plaza,dx=x-q.x,dz=z-q.z;
   const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
@@ -104,13 +117,17 @@ function curb(u,v,x,r,lo,hi){
  return .139*ease((r+.15-Math.hypot(u-x,Math.max(0,lo+r-v,v-hi+r)))/.309);
 }
 export function entryLift(x,z){
+ if(Math.abs(x-booth.x)<4&&Math.abs(z-booth.z)<16){
+  const dx=x-booth.x,dz=z-booth.z;
+  return curb(dx*booth.c+dz*booth.s,dx*booth.s-dz*booth.c,0,1.825,-13.44,14.67);
+ }
  if(Math.abs(x-plaza.x)>39||Math.abs(z-plaza.z)>56)return 0;
  const dx=x-plaza.x,dz=z-plaza.z;
  const u=dx*plaza.c+dz*plaza.s,v=dx*plaza.s-dz*plaza.c;
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt;
+let bays,forecourt,station;
 export function arrivals(cx,cz,map){
  if(Math.abs(plaza.x-cx)<392&&Math.abs(plaza.z-cz)<392){
   forecourt??=[
@@ -121,8 +138,20 @@ export function arrivals(cx,cz,map){
   ];
   paint(forecourt,cx,cz,map,true);
  }
+ if(Math.abs(booth.x-cx)<323&&Math.abs(booth.z-cz)<323){
+  station??=[
+   shape(booth,[-2.5,-40,-4.66,-30.31,-5.83,-19.1,-5.94,-6.2,-6.07,14.13,
+   -5.73,21.7,-5.2,28.1,-3.837,36,-2.4,43,2.4,43,4.6,34,6.24,30.77,
+   10.38,20.16,12.11,13.9,13.19,5.97,13.04,4.419,9.88,1.06,8.12,-1.2,
+   6.91,-4.78,5.54,-13.02,5.11,-20.68,4.33,-28.17,2.5,-40])
+  ];
+  paint(station,cx,cz,map,true);
+ }
  if(!monuments.some(([q])=>Math.abs(q.x-cx)<315&&Math.abs(q.z-cz)<315))return;
  bays??=[
+  // Short approach to the original West comfort station and its ramp.
+  apron([-8728,-8680,-8713,-8670,-8709,-8659,-8705,-8656,-8695,-8652,-8686,-8654,
+   -8673,-8645,-8654,-8638,-8636,-8637,-8628,-8641,-8666,-8653,-8700,-8669]),
   // Utah Trail west shoulder and the unstriped pair of aprons at Cottonwood.
   shape(north,[1.9,-43,9.1,-30,14.1,-22,15.4,-17,15.4,-13,14.2,-12,3.4,-12,1.9,-8]),
   shape(south,[2.4,-36,5.69,-30,9.37,-21.98,13.47,-17.54,15.32,-12.22,14.06,-4.92,12.35,-.46,10.1,-.41,4.28,.42,2.4,.7]),
@@ -133,6 +162,16 @@ export function arrivals(cx,cz,map){
 
 export function arrivalClear(x,z,r){
  if(x< -8840||x>34672)return false;
+ if(Math.abs(rest.x-x)<21&&Math.abs(rest.z-z)<21){
+  const dx=x-rest.x,dz=z-rest.z;
+  const u=dx*rest.c+dz*rest.s,v=dx*rest.s-dz*rest.c;
+  return u> -8.61-r&&u<5.33+r&&v> -10.11-r&&v<6.17+r;
+ }
+ if(Math.abs(booth.x-x)<49&&Math.abs(booth.z-z)<45){
+  const dx=x-booth.x,dz=z-booth.z;
+  const u=dx*booth.c+dz*booth.s,v=dx*booth.s-dz*booth.c;
+  return (Math.abs(u)<6.74+r&&Math.abs(v)<18.42+r)||(u>31&&u<45&&v> -11&&v< -6);
+ }
  if(Math.abs(plaza.x-x)<79&&Math.abs(plaza.z-z)<107){
   const dx=x-plaza.x,dz=z-plaza.z;
   const u=dx*plaza.c+dz*plaza.s,v=dx*plaza.s-dz*plaza.c;
@@ -146,6 +185,8 @@ export function arrivalClear(x,z,r){
  return Math.abs(u)<20.9+r&&v> -17-r&&v<3.7+r;
 }
 export function welcome(cx,cz,put,colliders,stain,base,arms){
+ if(Math.abs(rest.x-cx)<455&&Math.abs(rest.z-cz)<455)westRest(rest,cx,cz,put,colliders,stain,base);
+ if(Math.abs(booth.x-cx)<455&&Math.abs(booth.z-cz)<455)northStation(booth,cx,cz,put,colliders,stain,base);
  if(Math.abs(plaza.x-cx)<455&&Math.abs(plaza.z-cz)<455)westPlaza(plaza,cx,cz,put,colliders,stain,base);
  for(const [q,x1,z1,x2,z2] of monuments){
   if(Math.abs(cx-q.x)>412||Math.abs(cz-q.z)>412)continue;

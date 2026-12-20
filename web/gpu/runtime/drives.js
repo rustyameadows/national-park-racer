@@ -10,6 +10,9 @@ import {gardenLine} from './garden.js';
 import {keysTour} from './keys.js';
 import {clamp,smooth} from './land.js';
 const drives={
+ westGate:{name:'Park Boulevard',title:'Through West Entrance',length:1138,heading:1.658,gate:true},
+ northGate:{name:'Utah Trl',title:'Through North Entrance',length:925,heading:3.133,gate:true},
+ southGate:{name:'Cottonwood Springs',title:'South Entrance to Bajada',length:814,heading:.144,gate:true},
  grove:{title:'Mariposa Grove Road'},
  giant:{title:'Big Trees Loop to Grizzly Giant'},
  tunnelTree:{title:'Through the California Tunnel Tree'},
@@ -47,7 +50,10 @@ function line(park,stop,trip){
  for(let count=0;count<3500&&n<trip.length;count++){
   let best=null,score=Infinity;
   for(const v of park.nearby(prev.x,prev.z,5)){
-   if(v.name!==near.way.name||v.kind!==near.way.kind)continue;
+   if(v.kind!==near.way.kind)continue;
+   // Utah Trail becomes Park Boulevard at the north monument.
+   if(v.name!==near.way.name&&!(stop.mode==='northGate'&&park.meta.names[v.name]==='Park Boulevard'))continue;
+   if(stop.mode==='northGate'&&n>23&&park.meta.names[v.name]==='Utah Trl')continue;
    const end={x:v.x+v.dx,z:v.z+v.dz};
    const d0=distance(v,prev),d1=distance(end,prev);
    if(Math.min(d0,d1)>4.1||Math.max(d0,d1)<.3)continue;
@@ -118,6 +124,16 @@ export function excursion(park,stop){
   if(beach)side*=clamp((p.x+52607)/19,0,1);
   // Clear the entrance booth in the inbound lane before merging.
   else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
+  else if(stop.mode==='northGate'){
+   const island=p.z+7024.88;
+   side+=(2.422+island*.0045)*smooth(-39.,-13.,island)*(1-smooth(13.8,40.,island));
+  }
+  else if(stop.mode==='westGate'){
+   // Stay in the first staffed lane. The road centre threads through
+   // the divider, so the small offset begins before the split.
+   const sideRoad=.33710*(p.x+8132.9)+.94147*(p.z+8261.4);
+   side+=.399*smooth(-77,-46,sideRoad)*(1-smooth(26,69,sideRoad));
+  }
   else if(ridge)side*=smooth(-12242,-12214,p.z);
   else if(point)side*=smooth(2055,2088,p.z);
   else if(grove)side*=1-smooth(-2580,-2524,p.x);
@@ -138,6 +154,11 @@ export function excursion(park,stop){
   const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  if(trip.gate){
+   const span=stop.mode==='westGate'?Math.hypot(p.x+8132.9,p.z+8261.4):
+    stop.mode==='northGate'?Math.hypot(p.x-12391.49,p.z+7024.88):Infinity;
+   speed[i]=Math.min(speed[i],3.44+Math.max(0,i*spacing-21.)*.311,3.173+Math.max(0,span-16)*.291);
+  }
   if(stop.mode==='pass')speed[i]=Math.min(speed[i],3.71+Math.max(0,i*spacing-13)*.272);
   if(beach&&i*spacing>1520)speed[i]=Math.min(speed[i],3.02+clamp((end-i*spacing-22)*.089,0,7.6));
   if(sol)speed[i]=Math.min(speed[i],3.9+Math.max(0,end-i*spacing-53)*.094);

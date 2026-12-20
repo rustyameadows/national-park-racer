@@ -246,6 +246,10 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 .atPlaces[data-focus=you] .atRows button[aria-pressed=true] .atN{background:#103b33}
 .atPlaces[data-focus=aim] .atRows button[aria-pressed=true]{background:transparent;color:var(--paper)}
 .atPlaces[data-focus=aim] .atRows button[aria-pressed=true] .atN{background:#21534b}
+button svg.gateGlyph{stroke:none;fill:currentColor}
+.atRows .atN.atGate,.atPlaces[data-focus=you] .atRows button[aria-pressed=true] .atN.atGate,
+.atPlaces[data-focus=aim] .atRows button[aria-pressed=true] .atN.atGate{background:#f5c25d;color:#103732;border-radius:6px}
+.atN.atGate svg{width:22px;height:22px}
 #sheet[data-atlas-pad] .atRows button:focus{outline:none}
 .atGuided{display:inline-grid;place-items:center;margin-left:.46em;vertical-align:middle;width:.95em;height:.95em;border-radius:50%;background:#f5c065;color:#0c4339}
 .atGuided svg{width:.72em;height:.72em;fill:currentColor;stroke:currentColor}

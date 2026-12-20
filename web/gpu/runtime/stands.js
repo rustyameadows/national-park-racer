@@ -109,7 +109,7 @@ export class Stands{
     sites.push({...v,samples,centers});
    }
    for(const [key,flag] of [['vb',GPUBufferUsage.VERTEX],['ib',GPUBufferUsage.INDEX]])this[key]=await read(key,flag);
-   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions']])if(kit.files[key]){
+   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions'],['scree','scree']])if(kit.files[key]){
     const b=await createImageBitmap(new Blob([await read(key)],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
     this[name]=await textures(d)(name,b);
    }
@@ -140,7 +140,7 @@ export class Stands{
    r.buildQueue.nursery({keys,sites,lite:r.lite,banks,heights,arms:kit.arms});
    this.ready=true;ok=true;
   }finally{
-   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','models','shade','blockers'])this[k]?.destroy();
+   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','scree','models','shade','blockers'])this[k]?.destroy();
   }
  }
  prep(patch){
@@ -250,6 +250,9 @@ export class Stands{
    }
    ink[10]=this.shade;
    view.floraBase=view.binder(this.models,this.blockers,ink);
+   // Ground has no signs. Reuse their texture slot for the distant
+   // granite material instead of allocating another WebGPU binding.
+   if(this.scree)ink[6]=this.scree;
    view.regionBase=view.binder(view.parkMap,view.empty,ink);
   }
   if(!mode)pass.setPipeline(view.canopyPipe);

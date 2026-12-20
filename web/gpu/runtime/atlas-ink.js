@@ -1,5 +1,5 @@
 import {clamp} from './land.js';
-import {prettyDistance} from './itineraries.js';
+import {gateShape,prettyDistance} from './itineraries.js';
 
 const pi=Math.PI,turn=2*pi,ink='#153a36',ivory='#fff8df',blue='#006c89';
 const circle=(ctx,x,y,r,fill,stroke,width)=>{
@@ -9,6 +9,21 @@ const circle=(ctx,x,y,r,fill,stroke,width)=>{
 };
 const box=(x,y,w,h)=>[x-w*.5,y-h*.5,x+w*.5,y+h*.5];
 
+const entrances=new Map();
+export function gateway(c,p,x,y,hot){
+ const d=gateShape(p);
+ if(!d)return false;
+ let path=entrances.get(d);
+ if(!path){path=new Path2D(d);entrances.set(d,path)}
+ const half=hot?15:13;
+ c.save();c.translate(x,y);c.beginPath();c.roundRect(-half,-half,half*2,half*2,6);
+ c.fillStyle=hot?'#b6361b':'#f5c25d';
+ c.lineJoin='round';c.lineWidth=4.5;c.strokeStyle='#fff8e3';c.stroke();
+ c.lineWidth=2;c.strokeStyle=hot?'#802614':'#153a36';c.stroke();c.fill();
+ c.scale(half/15,half/15);c.translate(-12,-12);
+ c.fillStyle=hot?'#fffce6':'#103732';c.fill(path);c.restore();
+ return true;
+}
 export function furniture(ctx,w,h,scale){
  // A small ink compass, true north at the top of the sheet.
  ctx.save();ctx.translate(42,53);ctx.lineJoin='round';

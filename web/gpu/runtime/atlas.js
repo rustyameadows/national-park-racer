@@ -1,6 +1,6 @@
 import {Relief} from './relief.js';
-import {Letters,furniture} from './atlas-ink.js';
-import {stopDistance,closestStop,prettyDistance} from './itineraries.js';
+import {Letters,furniture,gateway} from './atlas-ink.js';
+import {gateGlyph,stopDistance,closestStop,prettyDistance} from './itineraries.js';
 import {clamp} from './land.js';
 const glyph=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
 const compass=glyph('M12 2v4m-10 6h4m6 10v-4m10-6h-4M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0m8-2a2 2 0 1 0 0 4a2 2 0 1 0 0-4');
@@ -45,7 +45,8 @@ export class Atlas{
   this.label.setAttribute('aria-live','polite');
   this.buttons=this.points.map(p=>{
    const el=document.createElement('button');
-   el.innerHTML='<span class="atN">'+fmt(p.i)+'</span><span class="atLoc">'+p.name+'</span><small>'+prettyDistance(stopDistance(p,this.self))+'</small>';
+   const gate=gateGlyph(p);
+   el.innerHTML='<span class="atN'+(gate?' atGate':'')+'">'+(gate||fmt(p.i))+'</span><span class="atLoc">'+p.name+'</span><small>'+prettyDistance(stopDistance(p,this.self))+'</small>';
    if(this.hasDrive(p)){
     const flag=document.createElement('span');
     flag.className='atGuided';
@@ -188,7 +189,7 @@ export class Atlas{
  }
  select(p){
   if(this.wait)return;
-  this.chosen=p;this.cursor=null;this.follow=false;this.focus=p.i==null?'ground':'stop';this.help();
+  this.chosen=p;this.cursor=null;this.follow=this.zoom===1&&p.i!=null;this.focus=p.i==null?'ground':'stop';this.help();
   this.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.i)));
   const focused=document.activeElement;
   if(focused?.closest('.atRows')&&this.buttons[p.i]!==focused){
@@ -267,11 +268,12 @@ export class Atlas{
   this.cz+=(z-this.h*.5)*(1/prev-1/this.zoom)/this.base;
   if(this.zoom===1){this.cx=this.image.midX;this.cz=this.image.midZ;this.follow=true}
   else if(this.follow){
-   // Zoom smoothly from a fitted park to the driver, never to the
-   // arbitrary centre of a long, irregular park boundary.
+   // Whole park starts at the driver. A place explicitly chosen while
+   // fitted becomes the next zoom target. Panning still releases it.
+   const target=this.focus==='stop'&&this.chosen?this.chosen:this.self;
    const a=clamp((this.zoom-1)/1.8,0,1);
-   this.cx=this.image.midX+(this.self.x-this.image.midX)*a;
-   this.cz=this.image.midZ+(this.self.z-this.image.midZ)*a;
+   this.cx=this.image.midX+(target.x-this.image.midX)*a;
+   this.cz=this.image.midZ+(target.z-this.image.midZ)*a;
   }
   this.redraw();
  }
@@ -392,6 +394,7 @@ export class Atlas{
    const line=selected?'#9c3417':'#22443d';
    ctx.strokeStyle=line;ctx.lineWidth=2;
    if(n){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(u,v);ctx.lineWidth=4;ctx.strokeStyle='#fff4dc';ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle=line;ctx.stroke()}
+   if(gateway(ctx,p,u,v,selected))return;
    ctx.beginPath();ctx.arc(u,v,selected?15:12,0,pi*2);
    ctx.fillStyle=selected?'#c94824':'#22443d';ctx.fill();ctx.strokeStyle='#fffae5';ctx.stroke();
    ctx.textAlign='center';ctx.fillStyle='#fffade';ctx.font='bold 12px Camp, sans-serif';

@@ -16,7 +16,10 @@ const stops={
   ['Keys View',-1398.75,9804.55,1.761,'Coachella Valley overlook',null,-2.085],
   ['Hidden Valley to Skull Rock',668,-7.6,2.17,'Park Boulevard · 14.7 km','valley'],
   ['Arch Rock',13740.29,2685.8,3.127,'From the Twin Tanks trailhead','arch'],
-  ['Heart Rock',14357.2,2961.1,.98,'Spur from the Arch Rock loop','heart']
+  ['Heart Rock',14357.2,2961.1,.98,'Spur from the Arch Rock loop','heart'],
+  ['West Entrance',-8766.88,-8693.56,1.658,'From Joshua Tree · Park Boulevard','westGate',2.173],
+  ['North Entrance',12388.62,-7173.58,3.133,'From Twentynine Palms · Utah Trail','northGate',3.481],
+  ['South Entrance',34589.69,37275.65,.144,'From I-10 · Cottonwood Springs Road','southGate',.943]
  ],
  OLYM:[
   ['Hall of Mosses','Rain forest loop and ranger station'],
@@ -52,7 +55,7 @@ const stops={
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode,view],i)=>i?
   {i,name,x,z,heading,sub,mode,view,minutes:minutes[mode]}:{...home,i,name,sub:x,mode:'home'});
@@ -60,3 +63,18 @@ export function stopsFor(code,home){
 export const prettyDistance=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(d<10000?1:0)+' km';
 export const stopDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const closestStop=(at,stops)=>stops.reduce((a,b)=>stopDistance(at,b)<stopDistance(at,a)?b:a);
+
+// One small drawing per arrival, shared by the map, controller list and
+// departure cards. Roofs and posts use a 24 unit grid. Paths stay plain
+// data so the same itinerary can be read in a worker or a route test.
+const entrances={
+ westGate:'M1 7 23 5v3L1 10Zm2 4h3v7H3Zm15-1h3v8h-3Zm-8 1h4v7h-4ZM1 19h6v2H1Zm8 0h6v2H9Zm8 0h6v2h-6Z',
+ northGate:'M1 12 10 5l9 7-1.8 1.9L10 8.6l-7.2 5.3ZM5 13.9l5-3.7 5 3.7v6.6h-3v-5H8v5H5Zm12-11H23l-1.6 1.9L23 7h-4v3l-2-1.6Z',
+ southGate:'M1 9h11v3H3v2h9v3H1Zm12-2h4v12h-4ZM1 18h11v2H1Zm17.8-7V7h1.7v4c0 .8.3 1.1.7 1.1V4.5H23V20h-1.8v-5.7q-2.4-.6-2.4-3.3Z',
+ pass:'M2 9 6 6h12l4 3v2H2Zm3 3h14v8h-5v-6h-4v6H5Zm9-9h3v2h-3Z'
+};
+export const gateShape=p=>entrances[p.mode];
+export function gateGlyph(p){
+ const d=gateShape(p);
+ return d?'<svg class="gateGlyph" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>':'';
+}
