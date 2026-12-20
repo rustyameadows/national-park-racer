@@ -1,0 +1,56 @@
+name: Parkbound
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    CLANG_CXX_LANGUAGE_STANDARD: c++20
+    GCC_C_LANGUAGE_STANDARD: c17
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+    SWIFT_OBJC_BRIDGING_HEADER: Core/Explore.h
+    PRODUCT_BUNDLE_IDENTIFIER: com.rustyameadows.parkbound
+    INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.games
+    INFOPLIST_KEY_CFBundleDisplayName: PARKBOUND
+    INFOPLIST_KEY_NSHumanReadableCopyright: PARKBOUND
+    INFOPLIST_FILE: Info.plist
+    MTL_FAST_MATH: YES
+    OTHER_LDFLAGS: ["$(inherited)", "-lz"]
+targets:
+  Parkbound:
+    type: application
+    platform: macOS
+    sources:
+      - Parkbound
+      - Platform
+      - Renderer
+      - Core
+      - World
+      - path: Geometry
+        includes: ["*.swift"]
+      - path: Geometry/Resources/maple-pose.json
+        buildPhase: resources
+      - path: ../sounds
+        includes: [engine.wav, valves.wav, charge1.wav, charge2.wav, charge3.wav, boost.wav, hop.wav, land.wav]
+        buildPhase: resources
+      - path: Assets/Parkbound.icns
+        buildPhase: resources
+    preBuildScripts:
+      - name: Verify and bundle the Skull Rock drive
+        script: |
+          set -eu
+          /usr/bin/python3 "$SRCROOT/Tools/stage.py" "$SRCROOT/../web/gpu/bundles" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/bundles"
+        basedOnDependencyAnalysis: false
+    scheme:
+      gatherCoverageData: false

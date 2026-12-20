@@ -1,0 +1,13 @@
+import AppKit
+import MetalKit
+
+if let i = CommandLine.arguments.firstIndex(of:"--smoke"), CommandLine.arguments.indices.contains(i+1) {
+    do { try Verification.run(output:URL(fileURLWithPath:CommandLine.arguments[i+1])) }
+    catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }
+    exit(0)
+}
+let app = NSApplication.shared
+let delegate = Application()
+app.delegate = delegate
+app.setActivationPolicy(.regular)
+app.run()

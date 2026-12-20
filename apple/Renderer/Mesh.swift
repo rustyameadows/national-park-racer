@@ -1,0 +1,52 @@
+import simd
+
+// Mirror the Metal alignment. Position, normal, RGBA and part start at
+// byte offsets 0, 16, 32 and 48. A negative part is attached to the body.
+struct MeshVertex: Sendable {
+    var position: SIMD3<Float>
+    var normal: SIMD3<Float>
+    var color: SIMD4<Float>
+    var part: Float = -1
+    var uv: SIMD2<Float> = .zero
+}
+
+struct SceneMesh: Sendable {
+    var vertices: [MeshVertex] = []
+    var indices: [UInt32] = []
+    var hubs: [SIMD3<Float>] = []
+    var patches: [MeshPatch] = []
+}
+
+typealias V3 = SIMD3<Float>
+typealias V4 = SIMD4<Float>
+typealias Matrix = simd_float4x4
+
+func translation(_ v: V3) -> Matrix {
+    var matrix = matrix_identity_float4x4
+    matrix.columns.3 = V4(v, 1)
+    return matrix
+}
+
+func rotation(_ angle: Float, _ axis: V3) -> Matrix {
+    Matrix(simd_quatf(angle: angle, axis: axis))
+}
+
+func lookAt(_ eye: V3, _ target: V3) -> Matrix {
+    let z = normalize(eye - target)
+    let x = normalize(cross(V3(0,1,0), z))
+    let y = cross(z,x)
+    return Matrix(rows: [V4(x, -dot(x,eye)), V4(y, -dot(y,eye)), V4(z, -dot(z,eye)), V4(0,0,0,1)])
+}
+
+// Right-handed, -Z forward. Near goes to 1 and infinity to 0.
+func perspective(aspect: Float, fov: Float, near: Float = 0.035) -> Matrix {
+    let h = 1 / tan(fov * 0.5)
+    return Matrix(V4(h / aspect,0,0,0), V4(0,h,0,0), V4(0,0,0,-1), V4(0,0,near,0))
+}
+
+func sunlight(_ at: V3, sun: V3, radius: Float) -> Matrix {
+    let ortho = Matrix(V4(1/radius,0,0,0), V4(0,1/radius,0,0),
+                       V4(0,0,-1/100,0), V4(0,0,0,1))
+    return ortho * lookAt(at+sun*50, at)
+}
+struct MeshPatch: Sendable { var center: V3; var extent: V3; var start: Int; var count: Int }
