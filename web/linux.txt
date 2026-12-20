@@ -12,12 +12,17 @@ wheel. Press G near the route to let the guide drive again. On a controller
 use D-pad down. On a touch screen tap Guide. At a connecting trailhead
 the guide offers the next route. You stay in control until you accept.
 
+Joshua Tree entrances
+  West    Follow Park Boulevard from the monument to the new fee plaza.
+  North   Take Utah Trail past the booth and turn out at Contact Mine.
+  South   Drive north from the sign to Bajada Nature Trail.
+
 Three drives to try
   Joshua Tree    Park Boulevard East to Skull Rock
   Olympic        Mora Road across the Dickey River to the Pacific
   Yosemite       Wawona Tunnel through the mountain to Tunnel View
 
-The three parks have 41 starts and 19 guided drives. For a longer outing
+The three parks have 44 starts and 22 guided drives. For a longer outing
 follow Sol Duc in Olympic and continue to the waterfall on the forest
 trail. In Yosemite take Mariposa Grove Road, then choose Guide at the
 arrival area and again at Grizzly Giant to reach California Tunnel Tree.
@@ -30,6 +35,12 @@ to pause, see the renderer and return to the menu. Open Controls for more.
 Connect a gamepad over USB or Bluetooth, click the game window and press
 a button. Use the left stick to steer and the right stick to look around.
 The game shows controls for the connected pad. Two players can race locally.
+
+In Explore, tap the map button to pause or resume. The left stick pans.
+Move the right stick up or down to zoom. The triggers work too. Click
+the left stick to find your kart or the right stick to see the whole park.
+The D-pad browses stops. Your blue trail lasts until you leave Explore.
+Jumping to a new spot starts a separate line.
 
 This build needs a current Firefox, Python 3.9+ and hardware graphics.
 Play opens a dedicated Firefox window with WebGPU enabled for this game.
