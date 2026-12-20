@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "trips": [
+    {
+      "id": "mojave-madness",
+      "name": "Mojave Madness",
+      "stops": [
+        {
+          "id": "joshua-tree",
+          "name": "Joshua Tree / Hidden Valley",
+          "race": "JOTR",
+          "explore": "JOTR"
+        },
+        {
+          "id": "amboy-crater",
+          "name": "Amboy Crater"
+        },
+        {
+          "id": "kelso-dunes",
+          "name": "Kelso Dunes"
+        },
+        {
+          "id": "artists-drive",
+          "name": "Artists Drive, Death Valley"
+        }
+      ]
+    },
+    {
+      "id": "california-dreamin",
+      "name": "California Dreamin’",
+      "stops": [
+        {
+          "id": "redwood",
+          "name": "Redwood National and State Parks",
+          "race": "REDW"
+        },
+        {
+          "id": "mendocino-headlands",
+          "name": "Mendocino Headlands"
+        },
+        {
+          "id": "point-sur",
+          "name": "Point Sur, Big Sur"
+        },
+        {
+          "id": "leo-carrillo",
+          "name": "Leo Carrillo State Park, Malibu"
+        }
+      ]
+    },
+    {
+      "id": "canyon-country",
+      "name": "Canyon Country",
+      "stops": [
+        {
+          "id": "goosenecks",
+          "name": "Goosenecks State Park"
+        },
+        {
+          "id": "valley-of-the-gods",
+          "name": "Valley of the Gods"
+        },
+        {
+          "id": "moki-dugway",
+          "name": "Moki Dugway"
+        },
+        {
+          "id": "natural-bridges",
+          "name": "Natural Bridges National Monument"
+        }
+      ]
+    },
+    {
+      "id": "grand-staircase",
+      "name": "The Grand Staircase",
+      "stops": [
+        {
+          "id": "bryce-canyon",
+          "name": "Bryce Canyon",
+          "race": "BRCA"
+        },
+        {
+          "id": "hogback",
+          "name": "The Hogback on Scenic Byway 12"
+        },
+        {
+          "id": "long-canyon",
+          "name": "Long Canyon on Burr Trail"
+        },
+        {
+          "id": "burr-trail-switchbacks",
+          "name": "Burr Trail Switchbacks, Capitol Reef"
+        }
+      ]
+    },
+    {
+      "id": "pacific-passage",
+      "name": "Pacific Passage",
+      "stops": [
+        {
+          "id": "diablo-lake",
+          "name": "Diablo Lake, North Cascades"
+        },
+        {
+          "id": "deception-pass",
+          "name": "Deception Pass"
+        },
+        {
+          "id": "ebeys-landing",
+          "name": "Ebey’s Landing"
+        },
+        {
+          "id": "olympic",
+          "name": "Olympic",
+          "race": "OLYM",
+          "explore": "OLYM"
+        }
+      ]
+    },
+    {
+      "id": "blue-ridge-run",
+      "name": "Blue Ridge Run",
+      "stops": [
+        {
+          "id": "skyline-drive",
+          "name": "Skyline Drive, Shenandoah"
+        },
+        {
+          "id": "peaks-of-otter",
+          "name": "Peaks of Otter"
+        },
+        {
+          "id": "linn-cove-viaduct",
+          "name": "Linn Cove Viaduct"
+        },
+        {
+          "id": "great-smoky-mountains",
+          "name": "Great Smoky Mountains",
+          "race": "GRSM"
+        }
+      ]
+    },
+    {
+      "id": "island-time",
+      "name": "Island Time",
+      "stops": [
+        {
+          "id": "akaka-falls",
+          "name": "ʻAkaka Falls"
+        },
+        {
+          "id": "hilo-bay",
+          "name": "Hilo Bay"
+        },
+        {
+          "id": "hawaii-volcanoes",
+          "name": "Hawaiʻi Volcanoes"
+        },
+        {
+          "id": "chain-of-craters",
+          "name": "Chain of Craters Road"
+        }
+      ]
+    },
+    {
+      "id": "high-sierra",
+      "name": "High Sierra",
+      "stops": [
+        {
+          "id": "sequoia",
+          "name": "Sequoia"
+        },
+        {
+          "id": "kings-canyon",
+          "name": "Kings Canyon"
+        },
+        {
+          "id": "yosemite-valley",
+          "name": "Yosemite Valley",
+          "race": "YOSE",
+          "explore": "YOSE"
+        },
+        {
+          "id": "tioga-pass",
+          "name": "Tioga Pass"
+        }
+      ]
+    },
+    {
+      "id": "grand-canyon-country",
+      "name": "Grand Canyon Country",
+      "stops": [
+        {
+          "id": "walnut-canyon",
+          "name": "Walnut Canyon"
+        },
+        {
+          "id": "sunset-crater",
+          "name": "Sunset Crater Volcano",
+          "race": "SUCR"
+        },
+        {
+          "id": "wupatki",
+          "name": "Wupatki"
+        },
+        {
+          "id": "grand-canyon-south-rim",
+          "name": "Grand Canyon South Rim"
+        }
+      ]
+    },
+    {
+      "id": "far-west-texas",
+      "name": "Far West Texas",
+      "stops": [
+        {
+          "id": "boquillas-canyon",
+          "name": "Boquillas Canyon"
+        },
+        {
+          "id": "chisos-basin",
+          "name": "Chisos Basin"
+        },
+        {
+          "id": "ross-maxwell",
+          "name": "Ross Maxwell Scenic Drive"
+        },
+        {
+          "id": "santa-elena-canyon",
+          "name": "Santa Elena Canyon"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "id": "joshua-tree",
+      "name": "Joshua Tree",
+      "stage": "park",
+      "focus": "Polish the long drive, signs, formations and roadside stops.",
+      "explore": "JOTR"
+    },
+    {
+      "id": "southern-utah",
+      "name": "Southern Utah",
+      "stage": "development",
+      "focus": "Connect Valley of the Gods to Moki Dugway. Coordinate the shared frame with the Linux terrain team."
+    },
+    {
+      "id": "yosemite",
+      "name": "Yosemite",
+      "stage": "zone",
+      "focus": "Extend the valley toward high country.",
+      "explore": "YOSE"
+    },
+    {
+      "id": "olympic",
+      "name": "Olympic",
+      "stage": "zone",
+      "focus": "Connect rainforest, mountain and coast.",
+      "explore": "OLYM"
+    },
+    {
+      "id": "yellowstone",
+      "name": "Yellowstone",
+      "stage": "proposal",
+      "focus": "Study wildlife observation, steam and changing light."
+    },
+    {
+      "id": "hawaii-volcanoes",
+      "name": "Hawaiʻi Volcanoes",
+      "stage": "proposal",
+      "focus": "Study rainforest, lava fields and the descent to the ocean."
+    },
+    {
+      "id": "big-bend",
+      "name": "Big Bend",
+      "stage": "contender",
+      "focus": "Test the Chisos climb and Santa Elena sightline at dusk."
+    }
+  ]
+}
