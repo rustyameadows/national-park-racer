@@ -523,7 +523,17 @@ func pose(t:float)->void:
 			neck.x+=.173*rebound*spice
 			spine*=.74
 			tuck+=shy*.82
-			if bold:_hand(s,punch,.415,.21+.122*rebound,.157,.97,.13)
+			if active==WIN:
+				# Reach forward once the chin has risen, then rock the open
+				# palms gently below the floppy brim, with a beat between.
+				var offer:=sin(TAU*(u-.26)*1.53)
+				neck.x*=.676
+				neck.y*=.814
+				neck.z*=.574
+				for d:float in [-1.,1.]:
+					var lift:=.106*offer*d
+					_hand(d,w,.416-lift*.31,.161+lift,.217+.051*beat,.92,.19+.33*d*offer)
+			elif bold:_hand(s,punch,.415,.21+.122*rebound,.157,.97,.13)
 		Cast.KIP: # Delayed beard shake, then plant one hoof in the air.
 			neck.y+=.246*beat*spice
 			neck.z+=.081*flick
@@ -574,11 +584,14 @@ func pose(t:float)->void:
 		elbows=lerp(_held[8],elbows,blend)
 		if blend>=1.:_held.clear()
 
-func hand(k:int,a:Vector3,b:Vector3)->Vector3:
+func hand(k:int,a:Vector3,b:Vector3,seat:=Basis.IDENTITY)->Vector3:
 	var x:=weight[k]
 	if x<.00001:return b
 	# Arc outboard on release. A direct line would slice through the rim,
 	# or the muzzle if the driver is hunched forward on the approach.
-	var wrist:=b.lerp(a+targets[k],x)
-	wrist.x+=(1. if k else -1.)*.12*sin(PI*x)
-	return a+(wrist-a).limit_length(.579)
+	var wrist:=b.lerp(a+seat*targets[k],x)
+	var side:=1. if k else -1.
+	# Extend the palm on an arc in the shoulder's plane. At either end
+	# ease into the pin instead of snapping to the standard arm length.
+	wrist+=seat*Vector3(.157*side,-.052,-.06)*sin(PI*x)
+	return a+(wrist-a).limit_length(lerpf(maxf(.59,b.distance_to(a)),.59,x))

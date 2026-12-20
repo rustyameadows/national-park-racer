@@ -365,7 +365,7 @@ func _arm(car:Car,k:int,label:String)->void:
 	var elbow:Vector3=car._travel._hinges[k]
 	var shoulder:=car._driver.transform*root_point
 	var grip:=car._tiller.transform*tip
-	var wrist:=actor.hand(k,shoulder,grip)
+	var wrist:=car._reach(k,shoulder,grip)
 	var upper:=car._arms[k].transform
 	var lower:=upper*car._travel._forearms[k].transform
 	_check((upper*root_point).distance_to(shoulder)<.0001 and
@@ -381,4 +381,7 @@ func _arm(car:Car,k:int,label:String)->void:
 		_check(absf(palm-actor.spread[k]*w)<.0001,label+" fingers follow the grip")
 	if w==.0:_check(wrist.is_equal_approx(grip),label+" wheel contact")
 	if w>.9999:
-		_check(wrist.distance_to(shoulder+actor.targets[k])<.001,label+" raised hand reaches target")
+		var desired:=actor.hand(k,shoulder,grip,car._driver.basis)
+		_check(desired.distance_to(shoulder+car._driver.basis*actor.targets[k])<.001,label+" target follows shoulder")
+		_check(wrist.distance_to(shoulder)<.802 and (wrist-shoulder).dot(car._driver.basis.x)*side>.015,
+				label+" gesture clears the face within reach")

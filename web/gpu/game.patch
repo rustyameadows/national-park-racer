@@ -384,7 +384,7 @@
  		camera.position=route.geo(576697.-47.*f,3764097.+28.*f,1314.-21.*f)
 --- a/maple.gd
 +++ b/maple.gd
-@@ -110,8 +110,9 @@
+@@ -112,8 +112,9 @@
  	_glove = palette[6]
  	_travel = Outfits.new(self,rival)
  	if _finish == null:
@@ -396,7 +396,7 @@
  		_finish = Shader.new()
  		_finish.code = """
  shader_type spatial;
-@@ -597,7 +598,7 @@
+@@ -600,7 +601,7 @@
  
  	_camp.fenders()
  	if _rival==Cast.VEGA:

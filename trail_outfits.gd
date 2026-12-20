@@ -65,6 +65,7 @@ var _feet:Array[Node3D]=[]
 var _forearms:Array[Node3D]=[]
 var _hinges:Array[Vector3]=[]
 var _knuckles:Array[MeshInstance3D]=[]
+var palm_size:float
 var _seat_center:=Vector3.ZERO
 var _r:=Vector3.ZERO
 
@@ -538,6 +539,7 @@ func arm(s:float)->void:
 
 func _articulate(lower:Node3D,s:float,w:float)->void:
 	var hand:=preload("trail_grip.gd").new(c,s,w)
+	palm_size=hand.size
 	c._begin()
 	hand.draw(.0)
 	var held:Array=c._geo.duplicate()

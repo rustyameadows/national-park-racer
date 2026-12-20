@@ -50,6 +50,11 @@ var _roll:=Vector2.ZERO
 var mouth:Muzzle
 var snout:Vector4
 var brim:Node3D
+const SunHat=preload("trail_brim.gd")
+var hat_motion:SunHat
+var hat_cloth:MeshInstance3D
+const Shade=preload("trail_shade.gd")
+var shade:Shade
 const Bill=preload("trail_bills.gd")
 const Plumes=preload("trail_plumes.gd")
 var beak:Bill
@@ -628,10 +633,11 @@ func _facial_mesh(neutral:Array,targets:Array[Array],labels:Array,feature:String
 	lips.name=feature
 	c._head.add_child(lips)
 
-func flexible(parent:Node3D,flex:Flex)->MeshInstance3D:
+func flexible(parent:Node3D,flex:RefCounted)->MeshInstance3D:
 	var mesh:=ArrayMesh.new()
 	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
-	for label in ["Fold","Lift","Twist"]:mesh.add_blend_shape(label)
+	var labels:=["Lift","Dip","Left","Right"] if flex is SunHat else ["Fold","Lift","Twist"]
+	for label in labels:mesh.add_blend_shape(label)
 	for i in c._geo.size():
 		var g:Array=c._geo[i]
 		if g[0].is_empty():continue
@@ -642,7 +648,7 @@ func flexible(parent:Node3D,flex:Flex)->MeshInstance3D:
 		a[Mesh.ARRAY_COLOR]=g[2]
 		a[Mesh.ARRAY_INDEX]=g[3]
 		var shapes:Array[Array]=[]
-		for j in 3:shapes.append(flex.bake(g[0],g[1],j))
+		for j in labels.size():shapes.append(flex.bake(g[0],g[1],j))
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes)
 		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[i])
 	var part:=MeshInstance3D.new()
@@ -1030,9 +1036,15 @@ func features()->void:
 		_ear(s)
 	if id in [MAPLE,PIP,FERN,MICA,RIFF]:
 		brim=c._part(c._head,"Hat",Vector3.ZERO)
+		shade=Shade.new()
 		c._begin()
 		_hat()
-		c._commit(brim)
+		if id==MICA:
+			hat_motion=SunHat.new()
+			hat_cloth=flexible(brim,hat_motion)
+		else:
+			c._commit(brim)
+		shade.pin(hat_motion)
 	if id in [VEGA,RIO]:
 		for i in (3 if id==VEGA else 7):
 			var plume:Node3D=c._part(c._head,"Plume",Vector3(.018*(i-2),.317 if id==VEGA else .172,-.031))
@@ -1352,6 +1364,9 @@ func _hat()->void:
 		var p:=Vector3(x*r,height+bend*t+tilt*r*x-.023*minf(.0,v)*t,.018+r*v*(1.03 if bear else .94))
 		return p
 	var width:=96 if c._hero else 32
+	for i in 48:
+		for r:float in [.0,.34,.69,.931,1.]:
+			shade.under.append(curve.call(TAU*i/48.,lerpf(crown*.694,reach,r))+Vector3.DOWN*roll)
 	var brim_finish:=PackedVector2Array([Vector2(.0,-roll),Vector2(.34,-roll),Vector2(.69,-roll),
 		Vector2(.931,-roll),Vector2(.985,-roll),Vector2(.998,-roll*.73),Vector2(1.,.0),Vector2(.998,roll*.73),
 		Vector2(.985,roll),Vector2(.956,roll),Vector2(.927,roll),Vector2(.761,roll),Vector2(.501,roll),
@@ -1454,6 +1469,9 @@ func _cap()->void:
 		var x:float=lerpf(.456*r,.483*ellipse,back)+bulge*r
 		var z:float=lerpf(.4*r,.443*ellipse,back)+bulge*r
 		return Vector3(side*x,y,rear*z)
+	# A raised paw can meet the low side panels when Pip turns back.
+	for i in 48:
+		for j in 3:shade.under.append(surface.call(TAU*i/48.,j*.102))
 	var panels:=108 if c._hero else 48
 	c._grid(panels,23 if c._hero else 12,func(u,v):
 		return surface.call(TAU*u,v),"d0492b",CLOTH)
@@ -1500,6 +1518,8 @@ func _cap()->void:
 		var tip:=Vector3(root.x+.047*x*arch,root.y+.028*arch-.011*x*x,root.z-.211*arch)
 		root+=Vector3(.0,.0,.026)
 		return root.lerp(tip,t)+Vector3.UP*.014*sin(t*PI)*arch
+	for i in 25:
+		for j in 5:shade.under.append(edge.call(i/12.-1.,j*.25)+Vector3.DOWN*.009)
 	for s:float in [-1.,1.]:
 		c._grid(52 if c._hero else 20,9,func(u,v):
 			return edge.call(s*(2.*u-1.),v)+Vector3.UP*s*.009,"d55c2c" if s>0. else "a5341d",CLOTH,false)
@@ -1578,6 +1598,9 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 		if id==MICA and c._distant:
 			tip+=.196*smoothstep(.41,1.13,absf(c._neck.y))*(1.-smoothstep(2.1,2.65,t))
 		brim.rotation=Vector3(tip,0.,-.023*steer)
+	if hat_motion:
+		hat_motion.update(t,pace,steer,brake,air,load,hit,c._neck_v)
+		hat_motion.pose(hat_cloth,.0,.0)
 	if id==JUNE:_ear_flex(t,steer,pace,brake,load,air,hit)
 	for i in c._ears.size():
 		var s:= -1. if i==0 else 1.
@@ -1663,8 +1686,9 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 		brows[i].position=Vector3(.0,high,.88*high)
 		brows[i].rotation.z=-side*lift*.246+look*.092
 	if id==MICA:
-		brim.rotation.x+=.121*ears
-		brim.rotation.z+=.071*smile
+		brim.rotation.x+=.077*ears
+		brim.rotation.z+=.037*smile
+		hat_motion.pose(hat_cloth,ears,look)
 	for j in crests.size():
 		crests[j].rotation.x-=ears*(.361+.018*j)
 		crests[j].rotation.z+=look*.137

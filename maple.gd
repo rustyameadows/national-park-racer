@@ -71,6 +71,8 @@ var _cut := false
 var _rival := 0
 var _hero := false
 var _artist: Cast
+const Reach=preload("trail_reach.gd")
+var _room:Reach
 var _travel: Outfits
 var _red := "ed4024"
 var _fur := "38292b"
@@ -544,6 +546,7 @@ void fragment(){
 	_commit(_head)
 	_artist.features()
 	_travel.build_tail()
+	_room=Reach.new(_rival,_travel.palm_size)
 	for rear in [true,false]:
 		for sign_x in [-1,1]:
 			var radius:float=.334*REAR_SCALE[rival] if rear else .297*FRONT_SCALE[rival]
@@ -694,14 +697,39 @@ func _steer(steer:float)->void:
 	var plane:=Basis(Vector3.RIGHT,.982)
 	var spin:=Basis(STEERING_AXIS.normalized(),-.53*steer)*plane*Basis.from_scale(Vector3(rim,1.,rim))*plane.transposed()
 	_tiller.transform=Transform3D(spin,DRIVER_SEAT+GRIP-spin*GRIP)
+	var shift:=_room.tuck(_driver.transform*_head.transform,_tiller.transform,GRIP,RIM_RADIUS)
+	if shift.length_squared()>.0:
+		var face:=_driver.transform*_head.transform
+		face.origin+=shift
+		# On a deep compression let the shoulders come up with the chin.
+		# Maintain the same look direction and keep the pelvis in the seat.
+		var ease:=maxf(.0,shift.length()-.057)
+		_driver.rotate_object_local(Vector3.RIGHT,minf(.195,ease*.867))
+		_head.transform=_driver.transform.affine_inverse()*face
 	for k in 2:
 		var side:float=-1. if k==0 else 1.
 		var shoulder:=_travel.shoulder(side)
 		var glove:=GRIP+Vector3.RIGHT*RIM_RADIUS*side
 		var a:=_driver.transform*shoulder
 		var b:=_tiller.transform*glove
-		var grip:=acting.hand(k,a,b)
+		var grip:=_reach(k,a,b)
 		_travel.pin_arm(k,a,grip,acting.elbows[k],acting.spread[k]*acting.weight[k])
+
+func _reach(k:int,a:Vector3,b:Vector3)->Vector3:
+	if acting.weight[k]<=.00001:return b
+	var grip:=acting.hand(k,a,b,_driver.basis)
+	var face:=_driver.transform*_head.transform
+	var side:=1. if k else -1.
+	var fan:float=acting.spread[k]*acting.weight[k]
+	grip=_room.arc(face,grip,side,fan,acting.weight[k])
+	if _artist.shade:
+		var frame:=face*_artist.brim.transform
+		var radius:float=(_travel.palm_size*2.17+.019)/Cast.HEAD_SCALE[_rival]
+		var low:=frame*_artist.shade.clear_wrist(frame.affine_inverse()*grip,radius,_artist.hat_cloth)
+		if low.distance_squared_to(grip)>.0001:
+			return _room.arc(face,low,side,fan,acting.weight[k])
+		return low
+	return grip
 
 func suspension(crouch:float, landing:float, air:float) -> void:
 	_body.position.y-=.052*crouch+.097*landing-.025*air

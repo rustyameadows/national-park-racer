@@ -88,6 +88,12 @@ for(const driver of cast.drivers){
   assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak flex');
   bends++;
  }
+ if(driver.name==='Mica'){
+  const brim=[...sets.values()].find(v=>v.n===4);
+  assert.deepEqual([...brim.parts],[19]);
+  assert(brim.fixed>=800,'hat crown buckled');
+  assert(brim.max.every(m=>m>.142&&m<.34),'brim folded too far');
+ }
  const hands=[...sets.values()].filter(v=>v.n===1);
  assert.equal(hands.length,2,driver.name+' has no hand release');
  for(const hand of hands){
