@@ -198,7 +198,7 @@ struct Overlay: View {
                                 }
                                 VStack(alignment:.leading,spacing:3) {
                                     Text(state.menu[i]).font(fast(i == 1 ? 23:26))
-                                    Text(["13 courses","2 players","5 trailheads",state.name,"Your trip","Input guide"][i]).font(deskFont(15)).opacity(0.79)
+                                    Text(["13 courses","2 players","Park atlas",state.name,"Your trip","Input guide"][i]).font(deskFont(15)).opacity(0.79)
                                 }
                             }.lineLimit(1).minimumScaleFactor(0.84).frame(maxWidth:.infinity).frame(height:91)
                                 .foregroundStyle(active ? ink:paper)
@@ -631,7 +631,7 @@ private extension Overlay {
     var destinations: some View {
         let site = state.exploringStop
         return VStack(spacing:14) {
-            heading("Explore","Five trailheads",icon:"mountain.2.fill")
+            heading("Explore","25 Joshua Tree stops  ·  517 campsites",icon:"mountain.2.fill")
             HStack(spacing:33) {
                 VStack(alignment:.leading,spacing:14) {
                     ZStack(alignment:.bottomLeading) {
@@ -639,14 +639,14 @@ private extension Overlay {
                         LinearGradient(colors:[.clear,.black.opacity(0.07),.black.opacity(0.87)],startPoint:.top,endPoint:.bottom)
                         VStack(alignment:.leading,spacing:7) {
                             label(site.park)
-                            Text(site.title).font(fast(44))
-                            Text(site.note).font(deskFont(18))
+                            Text(state.selectedRegionStop?.name ?? site.title).font(fast(42)).lineLimit(2).minimumScaleFactor(0.72)
+                            Text(state.selectedRegionStop?.sub ?? (site.code == "JOTR" ? "Choose a start below or open the park atlas.":site.note)).font(deskFont(18)).lineLimit(2).minimumScaleFactor(0.8)
                         }.padding(25)
                     }.frame(height:276).clipShape(RoundedRectangle(cornerRadius:20))
                         .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(sand,lineWidth:4))
                     journeyRow("Travel",state.visitModes[state.visitMode],state.selectVisit)
-                    journeyRow("Start at",state.visitMode == 2 ? "First view" : (state.arrivals.indices.contains(state.arrivalIndex) ? state.arrivals[state.arrivalIndex] : "Loop entrance"),state.selectArrival)
-                        .disabled(state.visitMode == 2).opacity(state.visitMode == 2 ? 0.6:1)
+                    journeyRow("Start at",state.arrivals.indices.contains(state.arrivalIndex) ? state.arrivals[state.arrivalIndex] : "Loop entrance",state.selectArrival)
+                        .disabled(state.arrivals.count<2).opacity(state.arrivals.count<2 ? 0.6:1)
                     HStack(spacing:12) {
                         Button { state.depart() } label: {
                             Label("Start visit",systemImage:"arrow.right.circle.fill").font(fast(25))
@@ -664,7 +664,7 @@ private extension Overlay {
                         Choice(state,i) {
                             HStack(spacing:15) {
                                 Image(systemName:i>1 ? "backpack.fill":"car.fill").frame(width:29)
-                                Text(row.title).font(fast(24))
+                                Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(24))
                                 Spacer()
                                 Text(row.park).font(deskFont(16)).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")

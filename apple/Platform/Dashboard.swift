@@ -66,6 +66,24 @@ enum Screen: Equatable {
     var mode: Screen = .desk
     var exploringStop: ExploreStop { ExploreStop.all.first { $0.code == exploreCode } ?? ExploreStop.all[0] }
     var exploreCode = "JOTR"
+    static let joshuaTree: ParkAtlas? = {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
+        return try? ParkAtlas(content:ParkContent(root:folder))
+    }()
+    var parkAtlas:ParkAtlas? { Self.joshuaTree }
+    var regionalEntries:[ParkAtlas.Stop] {
+        guard exploreCode == "JOTR", let atlas=parkAtlas else { return [] }
+        return atlas.stops.filter { stop in
+            ![0,1,20].contains(stop.i) && (visitMode != 2 || atlas.canGuide(stop.i))
+        }
+    }
+    var selectedRegionStop:ParkAtlas.Stop? {
+        let i=arrivalIndex-localArrivals.count
+        let entries=regionalEntries
+        return entries.indices.contains(i) ? entries[i]:nil
+    }
+    private var arrivalKey:String { visitMode == 2 ? exploreCode+"-guided":exploreCode }
+    private var localArrivals:[String] { visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
     var visitMode = 0
     var arrivalByPark = [String:Int]()
     var startOnMap = false
@@ -73,12 +91,12 @@ enum Screen: Equatable {
     var message = ""
     var mouseLook = false
     var controlsPage = 0
-    var arrivalIndex: Int { arrivalByPark[exploreCode] ?? 0 }
+    var arrivalIndex: Int { arrivalByPark[arrivalKey] ?? 0 }
     var visitModes: [String] { ["Free drive","On foot","Guided visit"] }
-    var arrivals: [String] { ExploreSession.starts(exploreCode) }
+    var arrivals: [String] { localArrivals+regionalEntries.map(\.name) }
     func selectArrival(_ delta:Int) {
-        guard visitMode != 2, !arrivals.isEmpty else { return }
-        arrivalByPark[exploreCode] = (arrivalIndex+arrivals.count+delta)%arrivals.count
+        guard !arrivals.isEmpty else { return }
+        arrivalByPark[arrivalKey] = (arrivalIndex+arrivals.count+delta)%arrivals.count
     }
     func selectPark(_ delta:Int) {
         let all = ExploreStop.all

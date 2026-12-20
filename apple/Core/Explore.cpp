@@ -440,6 +440,18 @@ int32_t PBExploreReset(PBExplore *s, double x, double z, double heading) {
     return 1;
 }
 
+int32_t PBExploreHandoff(PBExplore *s, double x, double z, double heading, PBPose guide) {
+    if (!std::isfinite(guide.speed) || !std::isfinite(guide.spinDistance) ||
+        !std::isfinite(guide.distance) || !PBExploreReset(s,x,z,heading)) return 0;
+    s->pose.ticks = guide.ticks;
+    s->pose.distance = guide.distance;
+    s->pose.spinDistance = guide.spinDistance;
+    s->pose.speed = s->spinRate = std::clamp(guide.speed,0.,20.);
+    s->velocity = forward(s->pose.heading)*s->pose.speed;
+    s->publish(true);
+    return 1;
+}
+
 void PBExploreRelease(PBExplore *s) {
     if (!s) return;
     s->locked = s->held;

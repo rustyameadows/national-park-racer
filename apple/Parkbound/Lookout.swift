@@ -79,6 +79,7 @@ struct Walker {
 
     @discardableResult mutating func place(_ local: SIMD2<Double>, heading: Double) -> Bool {
         guard local.x.isFinite, local.y.isFinite, heading.isFinite else { return false }
+        if ground.regional && !ground.ready(local,margin:1) { return false }
         let p = ground.constrained(local, 0.266)
         let h = ground.terrainY(p)
         guard h.isFinite else { return false }
@@ -167,6 +168,11 @@ struct Walker {
     private mutating func walk(_ step: TrailPoint) {
         let p = position, r = 0.226
         var target = ground.constrained(p+step, r+0.04)
+        if ground.regional && !ground.ready(target,margin:1) {
+            let east = TrailPoint(target.x,p.y), south = TrailPoint(p.x,target.y)
+            target = ground.ready(east,margin:1) ? east : (ground.ready(south,margin:1) ? south:p)
+            obstacle("Loading terrain")
+        }
         if simd_distance_squared(target, p+step) > 1e-7 { obstacle("Map edge") }
         let height = ground.terrainY(p)
         let span = 0.39, limit = 1.14, heading = unit(step)
@@ -210,6 +216,7 @@ struct Walker {
         }
         target = ground.constrained(p+limited(target-p, simd_length(step)), r+0.04)
         guard simd_distance_squared(target, p) > 1e-7 else { return }
+        if ground.regional && !ground.ready(target,margin:1) { obstacle("Loading terrain"); return }
         let nextY = ground.terrainY(target)
         guard nextY.isFinite, abs(nextY-height) <= 0.33 else { obstacle("Steep ground"); return }
         let overlap = simd_distance_squared(ground.resolve(target, radius: r, base: nextY+0.144), target)
@@ -428,7 +435,9 @@ private extension SkullRockGround {
             if v.y < terrainY(p)+0.215 { return max(0.06,d-0.21) }
             // The Skull Rock archive bakes tall granite into a height atlas,
             // separate from its bed. A cliff in this atlas is a hard limit.
-            if walk == nil && v.y < floor(x: p.x+10320,z: p.y+1800)-46+0.215 { return max(0.06,d-0.21) }
+            if regional {
+                if let cap = obstacle(p,eye:v.y), v.y < cap+0.146 { return max(0.06,d-0.21) }
+            } else if walk == nil && v.y < floor(x: p.x+10320,z: p.y+1800)-46+0.215 { return max(0.06,d-0.21) }
             if obstacles && simd_distance_squared(p,resolve(p,radius: 0.16,base: v.y-0.15)) > 1e-12 {
                 return max(0.06,d-0.21)
             }
@@ -440,13 +449,14 @@ private extension SkullRockGround {
     /// Original ranger_station.gd foundation, counter, overhang and posts.
     /// Segment/box intersections prevent a thin roof slipping between samples.
     func roofClearance(_ eye: TrailVector, _ direction: TrailVector, _ length: Double) -> Double {
-        guard let walk else { return length }
-        let delta = TrailPoint(eye.x,eye.z)-walk.post
+        guard let walk = trailSurvey else { return length }
+        let post = fromRegion(walk.post)
+        let delta = TrailPoint(eye.x,eye.z)-post
         guard simd_length_squared(delta) <= (length+6)*(length+6) else { return length }
         let out = walk.outward, axis = TrailPoint(out.y,-out.x)
-        var bed = terrainY(walk.post)
+        var bed = terrainY(post)
         for a in [-1.0,0,1] {
-            for b in [-1.0,0,1] { bed = max(bed,terrainY(walk.post+axis*(2.1*a)+out*(1.48*b))) }
+            for b in [-1.0,0,1] { bed = max(bed,terrainY(post+axis*(2.1*a)+out*(1.48*b))) }
         }
         let origin = TrailVector(simd_dot(delta,axis),eye.y-bed-0.037,simd_dot(delta,out))
         let flat = TrailPoint(direction.x,direction.z)

@@ -58,12 +58,17 @@ struct ExploreHUD: View {
         }.buttonStyle(.plain)
     }
     private func tourStatus(_ s: ExploreSession) -> some View {
-        let status = s.completed ? "Visit complete" : s.running ? (s.atLookout ? "Continuing in \(Int(ceil(s.hold))) s":s.introductory ? "Skull Rock overlook":"Following the loop"):"Guide paused"
+        let status = s.completed ? "Visit complete" : s.running ? (s.atLookout ? "Continuing in \(Int(ceil(s.hold))) s":s.introductory ? "Skull Rock overlook":s.regionalGuide == nil ? "Following the loop":"Guided drive"):"Guide paused"
         return VStack(alignment:.trailing,spacing:6) {
             Text(status).font(trailItalic(21)).foregroundStyle(amber)
             Text(distance(s.tourMetres)+"   /   "+distance(s.routeLength)).monospacedDigit().font(face(16))
-            Text((state.pad ? "↓":"G")+(s.running && !s.atLookout ? "   Pause":"   Continue")+"     "+state.ok+"   Take over")
-                .font(face(14)).foregroundStyle(mint)
+            if s.isRegionalDrive {
+                Text((state.pad ? "↓":"G")+"   Free drive   ·   Steer to take over")
+                    .font(face(14)).foregroundStyle(mint)
+            } else {
+                Text((state.pad ? "↓":"G")+(s.running && !s.atLookout ? "   Pause":"   Continue")+"     "+state.ok+"   Take over")
+                    .font(face(14)).foregroundStyle(mint)
+            }
         }.padding(.horizontal,17).padding(.vertical,12).background(spruce.opacity(0.91),in:RoundedRectangle(cornerRadius:15))
     }
     private func lookout(_ s: ExploreSession) -> some View {
@@ -131,6 +136,7 @@ private struct FieldBookPage: View {
                 VisitChart(s:s,state:state)
                 VStack(alignment:.leading,spacing:9) {
                     if parksVisible { parks }
+                    else if s.atlasOpen, let atlas = s.atlas { RegionIndex(s:s,state:state,atlas:atlas) }
                     else if s.journalOpen { journal }
                     else if s.campsOpen { campsites }
                     else { destinations }
@@ -147,11 +153,18 @@ private struct FieldBookPage: View {
         HStack {
             VStack(alignment:.leading,spacing:1) {
                 Text(s.stop.park.uppercased()+"   /   EXPLORE").font(face(13)).tracking(1.45).foregroundStyle(amber)
-                Text(s.stop.title).font(trailItalic(33))
+                Text(s.atlasOpen ? "Park atlas":s.stop.title).font(trailItalic(33)).lineLimit(1).minimumScaleFactor(0.66)
             }
             Spacer()
             HStack(spacing:3) {
-                tab("Map",!parksVisible && s.menuTab==0) { parksVisible = false; s.openMap() }
+                if s.atlas == nil {
+                    tab("Map",!parksVisible && s.menuTab==0) { parksVisible = false; s.openMap() }
+                } else {
+                    tab("Trail guide",!parksVisible && s.menuTab==0) { parksVisible = false; s.showTrailGuide() }
+                }
+                if s.atlas != nil {
+                    tab("Park atlas",!parksVisible && s.atlasOpen) { parksVisible = false; s.openAtlas() }
+                }
                 if s.isWalk {
                     tab("Lost & Found",!parksVisible && s.journalOpen) { parksVisible = false; s.openMap(journal:true) }
                 }
@@ -175,6 +188,14 @@ private struct FieldBookPage: View {
         HStack(spacing:21) {
             if !s.mapError.isEmpty { Text(s.mapError).foregroundStyle(amber) }
             else if parksVisible { Text("Choose a trailhead to visit another park.") }
+            else if s.atlasOpen {
+                Text(state.pad ? "Left stick   Pan":"WASD / Drag   Pan")
+                Text(state.pad ? "Right stick   Zoom":"Wheel   Zoom")
+                Text("↑ ↓   Select")
+                Text("← →   Guides")
+                Text((state.pad ? "L3":"R")+"   Find me")
+                Text((state.pad ? state.padKind.start:"T")+"   Trail guide")
+            }
             else if s.journalOpen {
                 Text(shoulders+"   Select")
                 Text(state.ok+"   Track")
@@ -198,12 +219,15 @@ private struct FieldBookPage: View {
                 Text("Right-click   Travel")
                 Text("Q / E   Select")
             }
+            if s.atlas != nil && !s.atlasOpen && !parksVisible {
+                Text((state.pad ? (state.padKind.triggers.components(separatedBy:" / ").first ?? "LT"):"C")+"   Park atlas").foregroundStyle(amber)
+            }
             Spacer(minLength:6)
             Button {
                 if parksVisible { parksVisible = false }
-                else if !s.closeJournal() { state.command(.resume) }
+                else if s.atlasOpen || !s.closeJournal() { state.command(.resume) }
             } label: {
-                Text(state.back+"   "+(parksVisible || s.menuTab != 0 ? "Back":"Close map")).foregroundStyle(mint)
+                Text(state.back+"   "+(parksVisible || s.journalOpen || s.campsOpen ? "Back":"Close map")).foregroundStyle(mint)
             }
         }.font(face(16)).lineLimit(1).minimumScaleFactor(0.75).frame(height:20)
     }
@@ -417,15 +441,18 @@ private struct VisitChart: View {
     var body: some View {
         ZStack(alignment:.bottomTrailing) {
             ChartInput(session:s)
+            if s.atlasOpen, let atlas = s.atlas {
+                RegionChart(s:s,atlas:atlas,heading:s.driver?.pose.heading ?? state.heading).allowsHitTesting(false)
+            } else {
             Canvas { ctx,size in
                 let area = Path(CGRect(origin:.zero,size:size))
                 ctx.clip(to:area)
                 ctx.fill(area,with:.color(fir))
-                let b = s.ground.bounds
+                let b = s.chartBounds
                 let box = CGRect(origin:place(Point(b.x,b.y)),size:CGSize(width:b.z*s.mapScale,height:b.w*s.mapScale))
-                if let chart = state.image { ctx.draw(Image(decorative:chart,scale:1),in:box) }
-                if let atlas = s.ground.campground {
-                    for road in atlas.roads {
+                if let chart = s.localChart(state.image) { ctx.draw(Image(decorative:chart,scale:1),in:box) }
+                if !s.isWalk {
+                    for road in s.jumboRoads {
                         trace(&ctx,road,spruce.opacity(0.58),max(2.8,s.mapScale*4.2))
                         trace(&ctx,road,paper,max(1.5,s.mapScale*3.4))
                     }
@@ -451,21 +478,31 @@ private struct VisitChart: View {
                     ctx.fill(Path(ellipseIn:CGRect(x:cursor.x-2.5,y:cursor.y-2.5,width:5,height:5)),with:.color(spruce))
                 }
             }.allowsHitTesting(false)
+            }
             VStack(alignment:.leading) {
                 Text("N ↑").font(face(14)).padding(.horizontal,10).padding(.vertical,7).background(spruce.opacity(0.9),in:Capsule())
                 Spacer()
-                if let walk = s.ground.walk {
+                if s.atlasOpen {
+                    let m = 100/s.mapScale
+                    let unit = pow(10,floor(log10(m)))
+                    let length = floor(m/unit)*unit
+                    HStack(spacing:8) {
+                        Rectangle().frame(width:length*s.mapScale,height:2)
+                        Text(distance(length)).font(face(13)).monospacedDigit()
+                    }.padding(.horizontal,10).padding(.vertical,7).background(spruce.opacity(0.9),in:Capsule())
+                } else if let walk = s.activeWalk {
                     let p = s.cursor.map(s.unproject) ?? s.pin ?? s.position
-                    let geo = walk.coordinates(p)
+                    let geo = walk.coordinates(s.ground.toRegion(p))
                     Text(String(format:"%.5f° N   %.5f° W",abs(geo.x),abs(geo.y)))
                         .font(face(13)).monospacedDigit().padding(.horizontal,10).padding(.vertical,7)
                         .background(spruce.opacity(0.9),in:Capsule())
                 }
             }.frame(maxWidth:.infinity,alignment:.leading).padding(11).allowsHitTesting(false)
             HStack(spacing:1) {
+                if s.atlasOpen { tool("location.fill","Find me") { s.findMe() } }
                 tool("minus","Zoom out") { s.mapZoom(-1) }
                 Button { s.resetMap() } label: {
-                    Text(String(format:"%.1f×",s.mapLevel)).font(face(15)).monospacedDigit().frame(width:48,height:36)
+                    Text(String(format:s.mapLevel>10 ? "%.0f×":"%.1f×",s.mapLevel)).font(face(15)).monospacedDigit().frame(width:53,height:36)
                 }.accessibilityLabel("Reset map")
                 tool("plus","Zoom in") { s.mapZoom(1) }
             }.padding(3).background(spruce.opacity(0.93),in:Capsule()).padding(9)

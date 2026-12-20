@@ -17,7 +17,9 @@ private final class MemoryDefaults: UserDefaults {
         }
         for site in ExploreStop.all {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
-            let ground = try SkullRockGround(content:["SKUL","JUMB"].contains(site.code) ? content:visitRoot,code:site.code)
+            // This fixture deliberately rejects travel beyond the local chart.
+            // AtlasTests covers the same arrivals with streamed terrain attached.
+            let ground = try SkullRockGround(content:["SKUL","JUMB"].contains(site.code) ? content:visitRoot,code:site.code,allowRegion:false)
             let driver = try Drive(ground:ground,defaults:defaults)
             let s = driver.explore
             try check(s.edgeDistance>0 && driver.pose.floorY.isFinite,"Invalid start "+site.code)

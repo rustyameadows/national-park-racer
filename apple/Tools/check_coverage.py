@@ -11,6 +11,9 @@ import io
 import json
 from pathlib import Path
 import struct
+import tempfile
+import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -38,11 +41,8 @@ def projection(tag, original, parks):
         out = {k: v for k, v in original.items() if k != "crowns"}
         out["pages"] = [p for p in original["pages"] if near_track(p, roads)]
         return out
-    if tag == "JOTR-region":
-        out = {k: original[k] for k in ("version", "code", "bounds", "utm", "coarse",
-                                         "jumbo", "jumboRoads", "jumboApproach")}
-        out["files"] = {"ridges": original["files"]["ridges"]}
-        return out
+    if tag in ("JOTR-region","JOTR-kit","JOTR-stands"):
+        return original
     if tag in ("cast", "textures", "JOTR-skull") or tag.endswith("-walk"):
         return original
     return None
@@ -60,8 +60,10 @@ def native_blocks(tag, data, parks):
     elif tag == "textures":
         for k in ("stone", "loom", "nap", "spray", "cedar"):
             yield data[k]
-    elif tag == "JOTR-region":
-        yield data["files"]["ridges"]
+    elif tag in ("JOTR-region","JOTR-kit","JOTR-stands"):
+        # Regional streaming reads the catalogues directly. The terrain
+        # worker walks per-cell records and nested survey/placement blocks.
+        yield data
     elif tag in parks or tag == "JOTR-skull" or tag.endswith("-walk"):
         keys = ["vb", "ib", "objects", "light"]
         if tag == "JOTR-skull":
@@ -132,6 +134,34 @@ def check_aux(a, resources, errors):
             a.check(len(water) == length, "Invalid shoreline in "+code)
             match(dest("water.bin"), water)
     return verified
+
+
+def check_region(repo, bundle, rows, errors):
+    # A complete package contains both the upstream data and reproducible,
+    # offline derivatives. Verify the latter against the selected checkout
+    # independently of Xcode's incremental build.
+    tags = ("JOTR-walk", "JOTR-skull", "JOTR-region", "JOTR-stands", "JOTR-kit")
+    for tag in tags:
+        row = rows.get(tag, {})
+        if row.get("projection") != "complete" or row.get("reader") != row.get("source"):
+            errors.append("Incomplete Joshua Tree Explore catalogue: " + tag)
+    node = shutil.which("node", path=os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin")
+    if not node:
+        raise ValueError("Node 22.7+ required to regenerate regional data")
+    with tempfile.TemporaryDirectory(prefix="parkbound-atlas-") as directory:
+        dest = Path(directory)
+        subprocess.run([node, "--no-warnings", str(HERE / "stage_atlas.mjs"), str(repo), directory], check=True)
+        subprocess.run([sys.executable, "-B", str(HERE / "bundle_region.py"), str(repo / "web/gpu"),
+                        str(dest / "region-worker.js")], check=True)
+        verified = {}
+        for name in ("JOTR-atlas.json", "JOTR-guides.bin", "JOTR-contacts.json", "JOTR-lod.json", "region-worker.js"):
+            out = bundle / name
+            if not out.is_file() or (dest / name).read_bytes() != out.read_bytes():
+                errors.append("Missing or stale regional data: " + name)
+            else:
+                verified[name] = sha(out.read_bytes())
+        print(f"Matched {len(verified)}/5 Joshua Tree atlas, guide, object, contact and runtime files.")
+        return verified
 
 
 def revision_lock(repo, revision):
@@ -276,6 +306,7 @@ def audit(args):
     for name, item in totals.items():
         print(f"{name:24} {item['pages']:6,} distinct pages, {item['bytes']:12,} packed bytes")
     print("Native reader figures are a static inventory, not observed draws or gameplay parity.")
+    regional = check_region(args.repo.resolve(), bundle, rows, errors) if args.require_joshua_tree else None
     aux = check_aux(a, resources, errors)
     print(f"Matched {len(aux)}/35 derivatives (15 race traces, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
@@ -288,6 +319,8 @@ def audit(args):
                   "verified_derivatives": aux, "unread_pages": sorted(valid-native),
                   "missing_pages": sorted(source_set-valid)}
         report["source_commit"] = source_commit
+        if regional is not None:
+            report["joshua_tree"] = regional
         if comparison:
             report["changes"] = comparison
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
@@ -312,11 +345,12 @@ if __name__ == "__main__":
     ap.add_argument("--json", type=Path, help="Write a machine-readable inventory and omission lists")
     ap.add_argument("--quick", action="store_true", help="Skip full source decoding; still hash app pages and source catalogues")
     ap.add_argument("--require-clean", action="store_true", help="Reject unreferenced page files in incremental products")
+    ap.add_argument("--require-joshua-tree", action="store_true", help="Require all five Joshua Tree Explore catalogues and regenerate the offline atlas and runtime")
     ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
     try:
         sys.exit(audit(ap.parse_args()))
     except subprocess.CalledProcessError as exc:
-        print("FAIL • cannot read comparison revision:", exc.stderr.strip(), file=sys.stderr)
+        print("FAIL • external check failed:", exc.stderr.strip() if exc.stderr else str(exc), file=sys.stderr)
         sys.exit(1)
     except (OSError, ValueError, ImportError, KeyError, TypeError, IndexError, struct.error, zipfile.BadZipFile, zlib.error) as exc:
         print("FAIL •", exc, file=sys.stderr)

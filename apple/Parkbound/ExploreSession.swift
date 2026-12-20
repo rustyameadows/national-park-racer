@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import Observation
 import Synchronization
 import simd
@@ -71,7 +72,83 @@ struct FieldJournal: Codable, Equatable {
     // return to the desk without turning into permanent journal progress.
     private static let viewsThisRun = Mutex<[String:Set<Int>]>([:])
     let ground: SkullRockGround
-    let stop: ExploreStop
+    let homeStop: ExploreStop
+    private(set) var atlas: ParkAtlas?
+    private(set) var atlasStop = 0
+    private(set) var atlasCamp: Int?
+    private(set) var atlasTarget: Point?
+    private(set) var trailPreview = false
+    private(set) var findingMe = false
+    private var lastAtlasScale = 0.44
+    @ObservationIgnored private var heldDirection: PadKey?
+    @ObservationIgnored private var nextDirection = 0.0
+    @ObservationIgnored private var atlasControlsReady = false
+    private(set) var regionalGuide: ParkAtlas.Guide?
+    private(set) var regionalTitle = ""
+    private(set) var pinTitle = ""
+    private var atlasHeading: Double?
+    private var atlasFeature = ""
+    private let walkTrail, skullTrail: [Point]
+    private let itinerary, introduction: [SIMD4<Double>]
+    private let jumboSites: [JumboAtlas.Site]
+    let jumboRoads: [[Point]]
+    @ObservationIgnored private var otherChart: CGImage?
+    @ObservationIgnored var prepareTravel: (Point) -> Bool = { _ in true }
+    @ObservationIgnored var previewTravel: (Point) -> Void = { _ in }
+    @ObservationIgnored private var lastPreview = -100.0
+    @ObservationIgnored private var lastDrive: Int?
+    var atlasOpen: Bool { menuTab == 3 && atlas != nil }
+    var absolute: Point { ground.toRegion(position) }
+    var stop: ExploreStop {
+        guard let atlas else { return homeStop }
+        if let drive = regionalGuide, !trailPreview {
+            return .init(code:"JOTR",title:drive.title,park:"Joshua Tree",note:"Guided drive")
+        }
+        if isWalk { return ExploreStop.all[2] }
+        if inSkull { return ExploreStop.all[absolute.y>2140 ? 1:0] }
+        let nearest = atlas.stops[atlas.nearestStop(absolute)]
+        let title = simd_distance(absolute,nearest.point)<1800 ? nearest.name:"Joshua Tree"
+        return .init(code:"JOTR",title:title,park:"Joshua Tree",note:nearest.sub)
+    }
+    private var inSkull: Bool {
+        guard atlas != nil else { return ground.walk == nil }
+        let p = absolute
+        return p.x>=9264 && p.x<=10608 && p.y>=1480 && p.y<=2696
+    }
+    var activeWalk: VisitSurvey? {
+        guard let walk = ground.trailSurvey else { return nil }
+        if trailPreview { return walk }
+        guard atlas != nil else { return ground.walk }
+        let p = absolute, b = walk.bounds
+        return p.x>=b.x && p.x<=b.x+b.z && p.y>=b.y && p.y<=b.y+b.w ? walk:nil
+    }
+    var shouldShowAtlas: Bool { atlas != nil && !trailPreview && (!isWalk && !inSkull || regionalGuide != nil) }
+    var chartBounds: SIMD4<Double> {
+        if atlasOpen, let atlas {
+            let box = atlas.extent.insetBy(dx:-4800,dy:-3400)
+            let q = ground.fromRegion(Point(box.minX,box.minY))
+            return SIMD4(q.x,q.y,box.width,box.height)
+        }
+        if let walk = activeWalk {
+            let b = walk.bounds, q = ground.fromRegion(Point(b.x,b.y))
+            return SIMD4(q.x,q.y,b.z,b.w)
+        }
+        let q = ground.fromRegion(Point(9264,1480))
+        return SIMD4(q.x,q.y,1344,1216)
+    }
+    func localChart(_ primary: CGImage?) -> CGImage? {
+        if isWalk == (ground.walk != nil) { return primary }
+        if let otherChart { return otherChart }
+        guard let other = ground.companion else { return nil }
+        if let w = other.walk {
+            let n = w.size/2
+            guard let provider = CGDataProvider(data:w.chart as CFData),
+                  let space = CGColorSpace(name:CGColorSpace.sRGB) else { return nil }
+            otherChart = CGImage(width:n,height:n,bitsPerComponent:8,bitsPerPixel:24,bytesPerRow:n*3,space:space,
+                          bitmapInfo:CGBitmapInfo(rawValue:0),provider:provider,decode:nil,shouldInterpolate:true,intent:.defaultIntent)
+        } else { otherChart = SkullRockMap.image(ground:other) }
+        return otherChart
+    }
     let first: [Int], patches: [String]
     let post, outward: Point
     let window: Point
@@ -129,9 +206,9 @@ struct FieldJournal: Codable, Equatable {
     @ObservationIgnored private var lastScan = Point(repeating:.infinity)
     @ObservationIgnored private var guideDistance = 0.0
     @ObservationIgnored private(set) var clock = 0.0
-    let trail: [Point]
-    var sites: [VisitSurvey.Site] { ground.walk?.sites ?? [] }
-    var isWalk: Bool { ground.walk != nil }
+    var trail: [Point] { isWalk ? walkTrail : (inSkull ? skullTrail:[]) }
+    var sites: [VisitSurvey.Site] { ground.trailSurvey?.sites ?? [] }
+    var isWalk: Bool { activeWalk != nil }
     var request: Int { (first[0]+book.bonuses*5)%12 }
     var requested: Bool { book.pockets[request] > 0 }
     var edgeDistance: Double {
@@ -142,9 +219,10 @@ struct FieldJournal: Codable, Equatable {
     init(ground: SkullRockGround, defaults: UserDefaults? = .standard) {
         self.ground = ground
         let code = ground.code
-        stop = ExploreStop.all.first { $0.code == code } ?? ExploreStop.all[0]
+        homeStop = ExploreStop.all.first { $0.code == code } ?? ExploreStop.all[0]
         var hash: UInt32 = 5381
-        for c in code.utf8 { hash = hash &* 33 &+ UInt32(c) }
+        let journalCode = ground.trailSurvey != nil && ["SKUL","JUMB"].contains(code) ? "JOTR":code
+        for c in journalCode.utf8 { hash = hash &* 33 &+ UInt32(c) }
         hashOffset = Int(hash%11)
         switch code {
         case "YOSE":
@@ -154,27 +232,39 @@ struct FieldJournal: Codable, Equatable {
         default:
             first = [0,1,2]; patches = ["Desert sun","Rock garden","Joshua tree"]
         }
-        post = ground.walk?.post ?? .zero
-        outward = ground.walk?.outward ?? Point(0,-1)
-        window = (ground.walk?.post ?? .zero) + (ground.walk?.outward ?? Point(0,-1))*3.35
+        let survey = ground.trailSurvey
+        let origin = ground.fromRegion(Point(10320,1800))
+        post = ground.fromRegion(survey?.post ?? .zero)
+        outward = survey?.outward ?? Point(0,-1)
+        window = post + outward*3.35
+        let path = survey?.line ?? []
+        walkTrail = stride(from:0,to:path.count,by:24).map { ground.fromRegion(path[$0]) }
+        let skull = ground.walk == nil ? ground : ground.companion
+        skullTrail = (skull?.routes?.loop ?? []).dropLast().map { Point($0[0],$0[1])+origin }
+        func translate(_ line:[SIMD4<Double>]) -> [SIMD4<Double>] {
+            let delta = SIMD4(origin.x,origin.y,0,0)
+            return line.map { $0+delta }
+        }
+        itinerary = translate(skull?.itinerary ?? [])
+        introduction = translate(skull?.introduction ?? [])
+        jumboSites = (skull?.campground?.sites ?? []).map {
+            .init(number:$0.number,table:$0.table+origin,post:$0.post+origin,arrival:$0.arrival+origin)
+        }
+        jumboRoads = (skull?.campground?.roads ?? []).map { line in line.map { $0+origin } }
         if let walk = ground.walk {
             let line = walk.line, n = line.count
             let j = code == "OLYM" ? Int((0.19-15/walk.length)*Double(n)) : 0
             let f = line[(j+11)%n]-line[j]
             start = line[j]
             heading = atan2(f.x,-f.y)
-            trail = stride(from:0,to:n,by:24).map { line[$0] }
         } else {
             start = code == "JUMB" ? Point(-521,627.3) : Point(3.76,-16.29)
             heading = code == "JUMB" ? -1.658 : 2.157
-            // The continuous authored loop passes within a metre of both
-            // entrances. The other routes on this chart are open spurs.
-            trail = (ground.routes?.loop ?? []).dropLast().map { Point($0[0],$0[1]) }
         }
-        let key = "Parkbound.LostFound.v2."+code
+        let key = "Parkbound.LostFound.v2."+journalCode
         self.defaults = defaults
         saveKey = key
-        let count = ground.walk?.sites.count ?? 0
+        let count = survey?.sites.count ?? 0
         func read(_ key: String) -> FieldJournal? {
             guard let data = defaults?.data(forKey:key), data.count <= 65536,
                   let value = try? JSONDecoder().decode(FieldJournal.self,from:data), value.valid(count)
@@ -185,7 +275,7 @@ struct FieldJournal: Codable, Equatable {
         book = main ?? backup ?? FieldJournal(count:count)
         recovered = backup != nil
         for i in book.turns.indices where book.turns[i]<0 { resting[i] = 0 }
-        if defaults != nil { visited = Self.viewsThisRun.withLock { $0[code] ?? [] } }
+        if defaults != nil { visited = Self.viewsThisRun.withLock { $0[journalCode] ?? [] } }
         arrive(start)
         resetMap()
     }
@@ -198,12 +288,12 @@ struct FieldJournal: Codable, Equatable {
         let initial = i < 3 ? first[i] : (i*7+hashOffset+i/12)%12
         return (initial+abs(book.turns[i])*5)%12
     }
-    func point(_ i: Int) -> Point { i == Self.desk ? window : sites[i].points[2*(abs(book.turns[i])&1)] }
-    func approach(_ i: Int) -> Point { i == Self.desk ? window+outward*7.6 : sites[i].points[2*(abs(book.turns[i])&1)+1] }
+    func point(_ i: Int) -> Point { i == Self.desk ? window : ground.fromRegion(sites[i].points[2*(abs(book.turns[i])&1)]) }
+    func approach(_ i: Int) -> Point { i == Self.desk ? window+outward*7.6 : ground.fromRegion(sites[i].points[2*(abs(book.turns[i])&1)+1]) }
     func title(_ i: Int) -> String { i == Self.desk ? "Ranger station" : Self.names[kind(i)] }
     func height(_ p: Point) -> Double {
         // Props use the surveyed ground even when the desk itself is solid.
-        ground.walk?.height(p.x,p.y) ?? (ground.floor(x:p.x+10320,z:p.y+1800)-46)
+        ground.elevation(p)
     }
     func suggestions() -> [Int] {
         guard isWalk else { return [] }
@@ -218,20 +308,20 @@ struct FieldJournal: Codable, Equatable {
     }
     var destination: Point? {
         if let pin { return pin }
-        if guide && !trail.isEmpty { return trail[guideIndex] }
+        if guide && trail.indices.contains(guideIndex) { return trail[guideIndex] }
         if let target { return point(target) }
-        if book.bag > 0 && showHome { return window }
+        if isWalk && book.bag > 0 && showHome { return window }
         return nil
     }
     var destinationTitle: String {
-        if let pin { return camp(at:pin).map { "Jumbo Rocks · Site \($0.number)" } ?? "Map pin" }
+        if let pin { return !pinTitle.isEmpty ? pinTitle : camp(at:pin).map { "Jumbo Rocks · Site \($0.number)" } ?? "Map pin" }
         if guide { return "Trail · \(Int(guideProgress*100))%" }
         return title(target ?? Self.desk)
     }
     func choose(_ id: Int?) {
         if let id, id != Self.desk && (!sites.indices.contains(id) || book.turns[id]<0) { return }
         if id == Self.desk { showHome = true }
-        pin = nil; guide = false; target = id
+        pin = nil; pinTitle = ""; guide = false; target = id
     }
     func mark(_ p: Point) {
         choose(nil); pin = p
@@ -251,6 +341,8 @@ struct FieldJournal: Codable, Equatable {
         return true
     }
     func arrive(_ p: Point) {
+        endPreview()
+        regionalGuide = nil; lastDrive = nil; regionalTitle = ""
         tourPose = nil; lookoutIndex = -1; running = false; completed = false; introductory = false
         priorAirborne = false
         trailHistory = [p]
@@ -262,7 +354,7 @@ struct FieldJournal: Codable, Equatable {
         lastScan = p
         var updated = false
         for (i,start) in resting where travel-start >= 28 {
-            guard simd_distance(sites[i].points[0],p) >= 78, simd_distance(sites[i].points[2],p) >= 78 else { continue }
+            guard simd_distance(sites[i].points[0],ground.toRegion(p)) >= 78, simd_distance(sites[i].points[2],ground.toRegion(p)) >= 78 else { continue }
             book.turns[i] = -book.turns[i]
             resting.removeValue(forKey:i)
             updated = true
@@ -284,6 +376,7 @@ struct FieldJournal: Codable, Equatable {
         travel += step
         if landed { record(now) }
         if let pin, simd_distance(pin,now) < 3 { self.pin = nil; notice = "Reached your pin"; eventAge = 0; lastFind = nil }
+        if guide && !trail.indices.contains(guideIndex) { guide = false }
         if guide {
             for _ in 0..<min(trail.count,24) {
                 guard simd_distance(trail[guideIndex],now)<6 else { break }
@@ -369,15 +462,25 @@ extension ExploreSession {
         return [entrance]+places(code).map(\.name)
     }
     var places: [Start] {
-        if isWalk { return Self.places(stop.code) }
-        return [Start("Skull Rock",3.76,-16.29,2.157*180 / .pi),Start("Jumbo Rocks",-521,627.3,-1.658*180 / .pi)]
+        if isWalk {
+            let raw = Self.places(stop.code)
+            if ground.walk != nil { return raw }
+            return raw.map { item in
+                let q = ground.fromRegion(item.point)
+                return Start(item.name,q.x,q.y,item.heading*180 / .pi)
+            }
+        }
+        guard inSkull else { return [] }
+        let a = ground.fromRegion(Point(10323.76,1783.71)), b = ground.fromRegion(Point(9799,2427.3))
+        return [Start("Skull Rock",a.x,a.y,2.157*180 / .pi),Start("Jumbo Rocks",b.x,b.y,-1.658*180 / .pi)]
     }
-    var lookouts: [VisitSurvey.Lookout] { ground.walk?.nav.lookouts ?? [] }
+    var lookouts: [VisitSurvey.Lookout] { regionalGuide == nil || trailPreview ? (activeWalk?.nav.lookouts ?? []) : [] }
     var touring: Bool { tourPose != nil }
     var atLookout: Bool { lookoutIndex >= 0 }
     var routeLength: Double {
-        if let walk = ground.walk { return walk.length }
-        return length(of:ground.itinerary)
+        if let regionalGuide { return regionalGuide.span }
+        if let walk = activeWalk { return walk.length }
+        return length(of:itinerary)
     }
     private func length(of guide:[SIMD4<Double>]) -> Double {
         if let a = guide.first, let b = guide.last { return b.z+hypot(a.x-b.x,a.y-b.y) }
@@ -385,9 +488,9 @@ extension ExploreSession {
     }
     var tourView: (eye: SIMD3<Float>, direction: SIMD3<Float>, fov: Float)? {
         guard let pose = tourPose else { return nil }
-        if atLookout, let walk = ground.walk {
+        if atLookout, let walk = activeWalk, lookouts.indices.contains(lookoutIndex) {
             let view = lookouts[lookoutIndex]
-            return (view.eye/walk.scale,normalize(view.target-view.eye),view.fov * .pi/180)
+            return (view.eye/walk.scale-SIMD3<Float>(ground.regionOrigin),normalize(view.target-view.eye),view.fov * .pi/180)
         }
         guard walking else { return nil }
         let h = Float(pose.heading)
@@ -397,9 +500,9 @@ extension ExploreSession {
     }
 
     func viewpoint(_ index: Int) -> Point {
-        guard let walk = ground.walk, lookouts.indices.contains(index) else { return start }
+        guard let walk = activeWalk, lookouts.indices.contains(index) else { return start }
         let p = lookouts[index].eye/walk.scale
-        return Point(Double(p.x),Double(p.z))
+        return ground.fromRegion(Point(Double(p.x),Double(p.z)))
     }
     private func record(_ p: Point) {
         if let last = trailHistory.last, simd_distance_squared(last,p)<6.25 { return }
@@ -415,9 +518,12 @@ extension ExploreSession {
         let p = pose.airborne != 0 ? (trailHistory.last ?? position):position
         return Bookmark(point:p,bearing:pose.heading,walking:walking,path:trailHistory)
     }
-    private func move(_ p: Point, _ h: Double, remember: Bool) -> Bool {
+    private func move(_ p: Point, _ h: Double, remember: Bool, carrying guide: PBPose? = nil) -> Bool {
         let old = remember ? snapshot():nil
-        guard let driver, driver.relocate(p,heading:h) else { return false }
+        guard ensure(p), let driver, driver.relocate(p,heading:h,carrying:guide) else {
+            restoreGround()
+            return false
+        }
         if let old { previous = old }
         return true
     }
@@ -434,20 +540,23 @@ extension ExploreSession {
         return ok
     }
     @discardableResult func travel(to p: Point, heading facing: Double? = nil) -> Bool {
+        guard ensure(p) else { restoreGround(); mapError = "No surveyed ground at that point."; return false }
         guard ground.edge(p)>=0, !ground.deep(p) else {
+            restoreGround()
             mapError = "Choose dry ground inside the map."; return false
         }
         guard let landing = ground.safeSpot(p,walking:walking) else {
+            restoreGround()
             mapError = "Too steep or crowded. Pick a more open spot."; return false
         }
         let name = places.first { simd_distance_squared($0.point,p)<0.01 }
-        let keep = pin
+        let keep = pin, keepTitle = pinTitle
         var h = facing ?? name?.heading ?? driver?.pose.heading ?? heading
         if facing == nil, let keep, simd_distance(keep,landing)>3 {
             let d = keep-landing; h = atan2(d.x,-d.y)
         }
         guard move(landing,h,remember:true) else { mapError = "Choose another landing spot."; return false }
-        if let keep, simd_distance(keep,landing)>2.8 { pin = keep }
+        if let keep, simd_distance(keep,landing)>2.8 { pin = keep; pinTitle = keepTitle }
         let nearby = simd_distance(landing,p)>0.1
         if let name { signal((nearby ? "Near ":"")+name.name) }
         else if nearby { signal("Placed on nearby open ground") }
@@ -473,18 +582,19 @@ extension ExploreSession {
         return r < 0 ? r+l:r
     }
     func routePoint(_ d: Double) -> Point {
+        if let regionalGuide { return ground.fromRegion(regionalGuide.point(d)) }
         let u = wrap(d)
-        if let walk = ground.walk {
+        if let walk = activeWalk {
             let line = walk.line
             let at = u*Double(line.count)/walk.length
             let i = min(line.count-1,Int(at))
-            return line[i]+(line[(i+1)%line.count]-line[i])*(at-Double(i))
+            return ground.fromRegion(line[i]+(line[(i+1)%line.count]-line[i])*(at-Double(i)))
         }
-        return linePoint(u,ground.itinerary)
+        return linePoint(u,itinerary)
     }
     private func guidedPoint(_ d:Double)->Point {
         guard introductory else { return routePoint(d) }
-        let line = ground.introduction, total = length(of:line)
+        let line = introduction, total = length(of:line)
         let u = d.truncatingRemainder(dividingBy:total)
         return linePoint(u<0 ? u+total:u,line)
     }
@@ -512,7 +622,7 @@ extension ExploreSession {
     func nearestTrail(_ p: Point) -> (distance: Double,station: Double) {
         guard !trail.isEmpty else { return (.infinity,0) }
         var distance = Double.infinity, station = 0.0
-        let walk = ground.walk
+        let walk = activeWalk
         for i in trail.indices {
             let a = trail[i], b = trail[(i+1)%trail.count], v = b-a
             let t = min(1,max(0,dot(p-a,v)/max(dot(v,v),1e-8)))
@@ -525,8 +635,8 @@ extension ExploreSession {
                 } else { station = (Double(i)+t)*routeLength/Double(trail.count) }
             }
         }
-        if walk == nil && !ground.itinerary.isEmpty {
-            let points = ground.itinerary
+        if walk == nil && !itinerary.isEmpty {
+            let points = itinerary
             var best = Double.infinity
             for item in points {
                 let d = simd_distance_squared(p,Point(item.x,item.y))
@@ -549,6 +659,12 @@ extension ExploreSession {
         return false
     }
     @discardableResult func returnToTrail() -> Bool {
+        if shouldShowAtlas, let atlas {
+            guard let road = atlas.nearest(absolute,radius:12000,minimum:walking ? 1:4) else {
+                mapError = "No nearby route. Choose a start on the park atlas."; return false
+            }
+            return travel(to:ground.fromRegion(road.point),heading:road.heading)
+        }
         let joined = joinTrail(nearestTrail(position).station)
         if joined { signal("Back on the trail") }
         return joined
@@ -586,48 +702,129 @@ extension ExploreSession {
         updateTourPose()
     }
     @discardableResult func lookout(_ index: Int) -> Bool {
+        // The numbered views always refer to the original walk, even
+        // after an atlas jump or a drive to another district.
+        let restore = snapshot() ?? previous
+        if lookouts.isEmpty, atlas != nil, ground.trailSurvey?.nav.lookouts.indices.contains(index) == true {
+            guard visitStop(0) else { return false }
+        }
         guard lookouts.indices.contains(index) else { return false }
+        if trailPreview { regionalGuide = nil; lastDrive = nil }
         enterTour(lookouts[index].s); stopAt(index,false)
+        endPreview()
+        if let restore { previous = restore }
         return true
     }
     func beginTour() {
         guard !trail.isEmpty else { return }
+        if trailPreview { regionalGuide = nil; lastDrive = nil }
         if let first = lookouts.first {
             enterTour(first.s); stopAt(0,true)
-        } else { joinGuide() }
+            endPreview()
+        } else {
+            if atlas != nil && inSkull { walking = false }
+            joinGuide()
+        }
     }
     private func joinGuide() {
         // ride.py bakes a closed, low-speed approach to the overlook.
         // Run it only at the trailhead, then continue onto the main loop.
-        if let first = ground.introduction.first, simd_distance(position,Point(first.x,first.y))<6 {
+        if let first = introduction.first, simd_distance(position,Point(first.x,first.y))<6 {
             enterTour(0); introductory = true
         } else { enterTour(nearestTrail(position).station) }
         updateTourPose()
     }
     func pauseAtView() { if atLookout { running = false } }
-    func toggleTour() {
-        guard !trail.isEmpty else { return }
+    /// The regional driver occupies a kart. A walking tour instead pauses
+    /// at each of its authored viewpoints.
+    var isRegionalDrive: Bool {
+        touring && atlas != nil && (regionalGuide != nil || (inSkull && !isWalk))
+    }
+
+    /// Production Region.roadGuide checks sampled routes in catalogue order.
+    /// Skip a route's final 1.2 m so a connecting drive can be selected.
+    private func roadGuide() -> (route:ParkAtlas.Guide, station:Double)? {
+        guard let atlas else { return nil }
+        let here = absolute
+        for route in atlas.guides {
+            var best = 4.3*4.3, distance: Double?
+            for sample in route.samples {
+                let d = simd_distance_squared(Point(sample.x,sample.y),here)
+                if d<best { best = d; distance = sample.z }
+            }
+            if let distance, distance < route.span-1.2 { return (route,distance) }
+        }
+        return nil
+    }
+
+    /// Return false only when the caller should open Places for a new drive.
+    @discardableResult func toggleTour() -> Bool {
+        if trailPreview {
+            regionalGuide = nil; lastDrive = nil
+            joinGuide()
+            endPreview()
+            return true
+        }
+        if isRegionalDrive {
+            if takeOver() { signal("Free drive") }
+            return true
+        }
+        if !touring, atlas != nil {
+            if let (route,d) = roadGuide() {
+                let tangent = route.point(d+1.35)-route.point(d-0.63)
+                let heading = atan2(tangent.x,-tangent.y)
+                if let pose = driver?.pose, abs(remainder(pose.heading-heading,2 * .pi))>1.4 {
+                    signal("Face along the drive to resume")
+                } else if !startDrive(route,at:d,carrying:walking ? nil:driver?.pose) { signal(mapError) }
+                return true
+            }
+            if !isWalk && !inSkull { return false }
+            if inSkull { walking = false }
+        }
+        guard !trail.isEmpty else { return true }
         if !touring {
             joinGuide()
         } else if atLookout || completed {
             if completed { tourMetres = 0; tourOrigin = station; completed = false }
             lookoutIndex = -1; hold = 0; pace = 0; running = true; updateTourPose()
         } else { running.toggle() }
+        return true
     }
+
     @discardableResult func takeOver() -> Bool {
         guard let pose = tourPose else { return true }
+        let movingKart = isRegionalDrive ? pose : nil
         var facing = pose.heading
-        let priorPin = pin
-        defer { if !touring, let priorPin { mark(priorPin) } }
+        let priorPin = pin, title = pinTitle, route = regionalGuide?.stop
+        defer {
+            if !touring {
+                lastDrive = route
+                if let priorPin { mark(priorPin); pinTitle = title }
+            }
+        }
         if atLookout, let view = tourView { facing = Double(atan2(view.direction.x,-view.direction.z)) }
-        if let p = ground.safeSpot(position,walking:walking), move(p,facing,remember:false) { return true }
+        if let p = ground.safeSpot(position,walking:walking), move(p,facing,remember:false,carrying:movingKart) { return true }
         let bookmark = previous
+        if let g = regionalGuide {
+            for shift in 1...36 {
+                for sign in [-1.0,1.0] {
+                    let d = station+Double(shift)*sign
+                    let q = ground.fromRegion(g.point(d))
+                    if ensure(q), let p = ground.safeSpot(q,walking:walking),
+                       move(p,g.bearing(d),remember:false,carrying:movingKart) { return true }
+                }
+            }
+            restoreGround(); signal("No safe stop here. Continue to open ground."); return false
+        }
         let success = joinTrail(station)
         previous = bookmark
         return success
     }
     private func updateTourPose() {
         let p = atLookout ? viewpoint(lookoutIndex):guidedPoint(station)
+        guard ensure(p,margin:4) else {
+            running = false; pace = 0; restoreGround(); signal("Drive paused while terrain loads"); return
+        }
         let d = face(station,1.8,guided:true)
         var pose = tourPose ?? driver?.pose ?? PBPose()
         let delta = (height(guidedPoint(station+1.2))-height(guidedPoint(station-1.2)))/2.4
@@ -637,6 +834,7 @@ extension ExploreSession {
         pose.x = p.x+10320; pose.z = p.y+1800; pose.y = y; pose.floorY = y
         pose.wheelFL = y; pose.wheelFR = y; pose.wheelRL = y; pose.wheelRR = y
         pose.speed = pace; pose.heading = atan2(d.x,-d.y); pose.pitch = delta.isFinite ? atan(delta):0
+        pose.velocityX = sin(pose.heading)*pace; pose.velocityZ = -cos(pose.heading)*pace
         pose.roll = 0; pose.spinDistance = wheelTravel; pose.distance = wheelTravel
         pose.lift = 0; pose.steer = 0; pose.charge = 0; pose.landing = 0; pose.verticalSpeed = 0
         pose.airborne = 0; pose.boosting = 0; pose.charging = 0; pose.blocked = 0
@@ -644,15 +842,46 @@ extension ExploreSession {
         tourPose = pose; position = p
         record(p)
     }
+    private func finishDrive(_ title: String) -> PBPose? {
+        pace = 0; running = false
+        guard takeOver() else { return tourPose }
+        completed = true
+        if let next = roadGuide(), next.route.title != title {
+            signal("Next · " + next.route.title + "    /    Choose Guide")
+        } else { signal(title + " complete    /    Free drive") }
+        return driver?.pose
+    }
+
     /// Original visit.gd speed envelope. A view may sit off the line (Maple
     /// Grove), so its camera and takeover point use the archived eye directly.
     func tourStep(_ seconds: Double, input: PBInput) -> PBPose? {
         guard touring else { return nil }
-        if abs(input.steer)>0.001 || input.throttle>0.001 || input.brake>0.001 {
+        let threshold = isRegionalDrive ? 0.02 : 0.001
+        let manual = isRegionalDrive && (input.jump != 0 || input.jumpPressed != 0 || input.boost != 0 || input.boostPressed != 0)
+        if manual || abs(input.steer)>threshold || input.throttle>threshold || input.brake>threshold {
             if takeOver() { return nil }
         }
         let dt = max(0,min(0.1,seconds))
         clock += dt; simulatedTicks += dt*120
+        if let g = regionalGuide {
+            let wanted = running ? g.sample(station).w : 0
+            let step = dt*(running ? 7.0:10.0)
+            pace += max(-step,min(step,wanted-pace))
+            let next = min(g.span,station+pace*dt)
+            if next>station {
+                if next-lastPreview>=32 {
+                    lastPreview = next
+                    previewTravel(g.point(next+80))
+                }
+                guard ensure(ground.fromRegion(g.point(next)),margin:4) else {
+                    running = false; pace = 0; restoreGround(); signal("Drive paused while terrain loads"); return tourPose
+                }
+                wheelTravel += next-station; station = next; tourMetres = next
+            }
+            updateTourPose()
+            if station>=g.span-0.1 { return finishDrive(g.title) }
+            return tourPose
+        }
         if atLookout {
             if running {
                 hold -= dt
@@ -668,8 +897,8 @@ extension ExploreSession {
         let gap = lookouts.isEmpty ? Double.infinity:wrap(lookouts[next].s-station)
         var wanted = 0.0
         if running {
-            if !isWalk && !ground.itinerary.isEmpty {
-                let profile = introductory ? ground.introduction:ground.itinerary
+            if !isWalk && !itinerary.isEmpty {
+                let profile = introductory ? introduction:itinerary
                 wanted = profile[routeSlot(station,profile)].w
             }
             else {
@@ -683,10 +912,11 @@ extension ExploreSession {
         wheelTravel += step
         if introductory {
             station += step
-            let total = length(of:ground.introduction)
+            let total = length(of:introduction)
             if station>=total { introductory = false; station -= total; tourOrigin = 0; tourMetres = station }
         } else if running && tourMetres+step >= routeLength-0.01 {
-            station = tourOrigin; tourMetres = routeLength; completed = true; running = false; pace = 0
+            station = tourOrigin; tourMetres = routeLength; completed = true; running = false
+            if !isRegionalDrive { pace = 0 }
         } else if running && !lookouts.isEmpty && step >= gap-0.0001 {
             tourMetres += gap; stopAt(next,true); return tourPose
         } else {
@@ -695,6 +925,7 @@ extension ExploreSession {
             if !running && step>0 { tourOrigin = station; tourMetres = 0 }
         }
         updateTourPose()
+        if completed && isRegionalDrive { return finishDrive("Skull Rock Trail") }
         return tourPose
     }
 }
@@ -702,7 +933,7 @@ extension ExploreSession {
 extension ExploreSession {
     static let chartSize = Point(551,495)
     var mapScale: Double {
-        let b = ground.bounds
+        let b = chartBounds
         return min(Self.chartSize.x/b.z,Self.chartSize.y/b.w)*mapLevel
     }
     func project(_ p: Point) -> Point { (p-mapCenter)*mapScale+Self.chartSize/2 }
@@ -710,7 +941,7 @@ extension ExploreSession {
     var mapOptions: Int { menuTab==1 ? mapRows.count : max(lookouts.count,lookouts.isEmpty ? places.count:0) }
     var journalOpen: Bool { menuTab == 1 }
     var campsOpen: Bool { menuTab == 2 }
-    var camps: [JumboAtlas.Site] { ground.campground?.sites ?? [] }
+    var camps: [JumboAtlas.Site] { inSkull ? jumboSites : [] }
     func camp(at p: Point) -> JumboAtlas.Site? {
         camps.first { simd_distance_squared($0.table,p)<0.0001 }
     }
@@ -755,20 +986,26 @@ extension ExploreSession {
         mapError = ""
     }
     private func centerMap(_ p: Point) {
-        let b = ground.bounds, size = Point(b.z,b.w)
+        let b = chartBounds, size = Point(b.z,b.w)
+        if atlasOpen {
+            let start = Point(b.x,b.y)
+            mapCenter = simd_clamp(p,start,start+size)
+            return
+        }
         let half = simd_min(size/2,Self.chartSize/(2*mapScale))
         let start = Point(b.x,b.y)
         mapCenter = simd_clamp(p,start+half,start+size-half)
     }
     func resetMap() {
-        mapLevel = 1; cursor = nil
-        let b = ground.bounds
+        mapLevel = 1; cursor = nil; findingMe = false
+        let b = chartBounds
         centerMap(Point(b.x+b.z/2,b.y+b.w/2))
         mapError = ""
     }
     @MainActor func openMap(journal: Bool = false) {
-        resetMap()
+        if shouldShowAtlas && !(journal && isWalk) { openAtlas(); return }
         menuTab = journal && isWalk ? 1:0; selectedCamp = nil
+        resetMap()
         mapRows = suggestions()
         if journalOpen {
             let route = target ?? (book.bag>0 && showHome ? Self.desk : nil)
@@ -780,6 +1017,11 @@ extension ExploreSession {
         }
     }
     @MainActor @discardableResult func closeJournal() -> Bool {
+        if atlasOpen {
+            if atlasCamp != nil { focusStop(atlasStop); return true }
+            if !shouldShowAtlas { openMap(); return true }
+            return false
+        }
         if !journalOpen && !campsOpen { return false }
         openMap()
         return true
@@ -787,15 +1029,22 @@ extension ExploreSession {
     @MainActor func mapZoom(_ delta: Double, at focus: Point? = nil) {
         guard delta.isFinite else { return }
         let pixel = focus ?? cursor ?? Self.chartSize/2
-        let p = focus == nil && cursor == nil && mapLevel == 1 ? position:unproject(pixel)
-        mapLevel = max(1,min(8,mapLevel*pow(1.55,delta)))
+        let start = focus == nil && cursor == nil && mapLevel == 1
+        let aim = atlasOpen && !findingMe ? ground.fromRegion(atlasDestination) : position
+        let p = start ? aim:unproject(pixel)
+        mapLevel = max(1,min(atlasOpen ? 4*mapLevel/mapScale:8,mapLevel*pow(1.55,delta)))
+        if atlasOpen {
+            lastAtlasScale = max(0.054,mapScale)
+            if mapLevel == 1 { resetMap(); return }
+        }
         centerMap(p-(pixel-Self.chartSize/2)/mapScale)
     }
     func mapPan(_ delta: Point) {
-        cursor = nil
+        cursor = nil; findingMe = false
         centerMap(mapCenter-delta/mapScale)
     }
     @MainActor func mapStick(_ axis: SIMD2<Float>, dt: Double) {
+        if atlasOpen { atlasPan(Point(Double(axis.x),-Double(axis.y)),dt:dt); return }
         let m = Double(simd_length(axis))
         guard m>0.089, m.isFinite else { return }
         let inset = Point(repeating:5)
@@ -891,6 +1140,7 @@ extension ExploreSession {
     }
 
     @MainActor func selectMap(_ pixel: Point, travel shouldTravel: Bool) {
+        if atlasOpen { selectAtlas(pixel,travel:shouldTravel); return }
         mapError = ""
         let hit = annotations().first { $0.hit(pixel) }
         if journalOpen {
@@ -949,6 +1199,8 @@ extension ExploreSession {
         // saved pin or clue when the player has not aimed on the map.
         if key == .rt && cursor == nil { return }
         mapError = ""
+        if atlasOpen { atlasKey(key); return }
+        if key == .lt, atlas != nil { openAtlas(); return }
         if key == .right {
             if !closeJournal() {
                 if isWalk { openMap(journal:true) }
@@ -998,6 +1250,317 @@ extension ExploreSession {
                 let stop = places[menuIndex]
                 if travel(to:stop.point,heading:stop.heading) { dismissMap() }
             }
+        default: break
+        }
+    }
+}
+
+// All map input, including a pointer, controller cursor and list selection,
+// passes through the same arrival and undo path. Atlas data is always regional.
+// The engine pose, saved breadcrumb path and map pin remain in chassis space.
+extension ExploreSession {
+    func installAtlas(_ atlas: ParkAtlas) {
+        guard ground.regional, ["JOTR","SKUL","JUMB"].contains(ground.code) else { return }
+        self.atlas = atlas
+        atlasStop = atlas.nearestStop(absolute)
+        resetMap()
+    }
+    private func ensure(_ p: Point, margin: Double = 3) -> Bool {
+        guard p.x.isFinite, p.y.isFinite else { return false }
+        guard ground.regional else { return true }
+        if ground.ready(p,margin:margin) { return true }
+        return prepareTravel(ground.toRegion(p)) && ground.ready(p,margin:margin)
+    }
+    private func restoreGround() {
+        if ground.regional && !ground.ready(position,margin:1) { _ = prepareTravel(absolute) }
+    }
+    @discardableResult func visitStop(_ index: Int, guided: Bool = false) -> Bool {
+        guard let atlas, atlas.stops.indices.contains(index) else { return false }
+        let stop = atlas.stops[index]
+        if guided, let route = atlas.guide(index) { return startDrive(route,at:0) }
+        guard !guided || index == 0 || index == 1 else {
+            mapError = "Choose a stop with a guided drive."; return false
+        }
+        let previousPlace = snapshot()
+        guard travel(to:ground.fromRegion(stop.point),heading:stop.heading) else { return false }
+        atlasStop = index; atlasCamp = nil; atlasTarget = nil
+        regionalTitle = stop.name
+        if guided {
+            beginTour()
+            if let previousPlace { previous = previousPlace }
+        } else { signal(stop.name) }
+        return !guided || touring
+    }
+    @discardableResult func visitRegionalCamp(_ index: Int) -> Bool {
+        guard let atlas, atlas.camps.indices.contains(index) else { return false }
+        let site = atlas.camps[index]
+        guard let stop = atlas.stops.first(where:{ $0.camp == site.camp }),
+              travel(to:ground.fromRegion(site.point),heading:site.heading) else { return false }
+        atlasStop = stop.i; atlasCamp = index; atlasTarget = nil
+        regionalTitle = stop.name
+        mark(ground.fromRegion(site.label))
+        pinTitle = stop.name+" · "+site.title
+        signal(pinTitle+"  ·  Roadside arrival")
+        return true
+    }
+    @discardableResult private func startDrive(_ route: ParkAtlas.Guide, at d: Double, carrying live: PBPose? = nil) -> Bool {
+        let point = ground.fromRegion(route.point(d))
+        guard ensure(point,margin:4), height(point).isFinite else {
+            restoreGround(); mapError = "Couldn’t load the start of this drive."; return false
+        }
+        regionalGuide = route; atlasStop = route.stop; atlasCamp = nil; atlasTarget = nil
+        lastPreview = d-40; lastDrive = route.stop
+        enterTour(d)
+        walking = false
+        endPreview()
+        station = d; tourMetres = d
+        if let live {
+            pace = max(0,live.speed)
+            wheelTravel = live.spinDistance
+        }
+        updateTourPose()
+        return touring
+    }
+
+    var atlasSites: [Int] {
+        guard let atlas, let group = atlas.stops[atlasStop].camp else { return [] }
+        return atlas.sites(group)
+    }
+    var currentSite: ParkAtlas.Camp? {
+        guard let atlas, let i = atlasCamp, atlas.camps.indices.contains(i) else { return nil }
+        return atlas.camps[i]
+    }
+    var atlasName: String {
+        guard let atlas else { return "" }
+        if atlasTarget != nil { return atlasFeature.isEmpty ? "Map point":atlasFeature }
+        return currentSite?.title ?? atlas.stops[atlasStop].name
+    }
+    var atlasDestination: Point {
+        atlasTarget ?? currentSite?.point ?? atlas?.stops[atlasStop].point ?? absolute
+    }
+    var highlightedGuide: ParkAtlas.Guide? {
+        if atlasTarget != nil || atlasCamp != nil { return nil }
+        return atlas?.guide(atlasStop)
+    }
+    var atlasCanGuide: Bool {
+        cursor == nil && atlasTarget == nil && atlasCamp == nil && atlas?.canGuide(atlasStop) == true
+    }
+    func atlasProject(_ global: Point) -> Point { project(ground.fromRegion(global)) }
+    func atlasPixel(_ pixel: Point) -> Point { ground.toRegion(unproject(pixel)) }
+    func openAtlas() {
+        guard let atlas else { return }
+        endPreview()
+        atlasControlsReady = false; heldDirection = nil
+        menuTab = 3; atlasCamp = nil; atlasTarget = nil; selectedCamp = nil
+        let near = atlas.nearestStop(absolute)
+        atlasStop = regionalGuide?.stop ?? (near == 0 ? 1:near)
+        resetMap()
+        findingMe = true
+    }
+    func endPreview() { trailPreview = false }
+    @MainActor func showTrailGuide() {
+        guard atlas != nil else { return }
+        trailPreview = !inSkull || regionalGuide != nil
+        openMap()
+    }
+    func findMe() {
+        if cursor != nil || atlasTarget != nil || atlasCamp != nil {
+            atlasStop = atlas?.nearestStop(absolute) ?? 0; atlasTarget = nil; atlasCamp = nil
+        }
+        mapLevel = max(1,min(4,max(0.21,lastAtlasScale))*mapLevel/mapScale)
+        cursor = nil; findingMe = true; mapError = ""
+        centerMap(position)
+    }
+    func atlasPan(_ axis: Point, dt:Double = 0.048) {
+        let magnitude = simd_length(axis)
+        guard atlasOpen, magnitude.isFinite, magnitude>0.22, dt>0 else { return }
+        let speed = pow(min(1,(magnitude-0.22)/0.78),1.64)*min(dt,0.064)*455.4
+        centerMap(mapCenter+axis*(speed/(magnitude*mapScale)))
+        cursor = Self.chartSize/2
+        findingMe = false; mapError = ""
+    }
+    func cycleGuides(_ direction:Int) {
+        guard let atlas else { return }
+        var i = atlasTarget != nil || atlasCamp != nil ? (direction>0 ? -1:0):atlasStop
+        for _ in atlas.stops.indices {
+            i = (i+direction+atlas.stops.count)%atlas.stops.count
+            if atlas.canGuide(i) { focusStop(i); return }
+        }
+    }
+    @MainActor func atlasPad(_ raw: PadReading, events:Set<PadKey>, now:Double, dt:Double) {
+        guard atlasOpen else { return }
+        if !atlasControlsReady {
+            atlasControlsReady = simd_length(raw.left)<0.21 && simd_length(raw.right)<0.21 &&
+                raw.triggers.max()<0.14 && raw.keys.isDisjoint(with:[.lb,.rb])
+        }
+        if events.contains(.back) || events.contains(.map) { dismissMap(); return }
+        for key:PadKey in [.accept,.west,.north,.menu,.l3,.r3] where events.contains(key) {
+            atlasKey(key); return
+        }
+        // The web atlas repeats only the D-pad. Analogue sticks pan and zoom.
+        if let key = [PadKey.up,.down,.left,.right].first(where:{ raw.keys.contains($0) }) {
+            if events.contains(key) || (key==heldDirection && now>=nextDirection) {
+                nextDirection = now+(events.contains(key) ? 0.345:0.141)
+                heldDirection = key; atlasKey(key)
+            }
+            return
+        }
+        heldDirection = nil
+        guard atlasControlsReady else { return }
+        atlasPan(Point(Double(raw.left.x),-Double(raw.left.y)),dt:dt)
+        let right = Double(raw.right.y)
+        let stick = (right<0 ? -1.0:1.0)*pow(min(1,max(0,(abs(right)-0.23)/0.77)),1.34)
+        let plus = raw.keys.contains(.rb) ? 1:Double(raw.triggers.y)
+        let minus = raw.keys.contains(.lb) ? 1:Double(raw.triggers.x)
+        let delta = min(1,max(-1,stick+(max(0,plus-0.14)-max(0,minus-0.14))/0.86))
+        if abs(delta)>0.001 { mapZoom(delta*min(dt,0.064)*2.43/log(1.55)) }
+    }
+    @MainActor func toggleAtlas() {
+        if atlasOpen { showTrailGuide() } else { openAtlas() }
+    }
+    func focusStop(_ index:Int, zoom:Bool = false) {
+        guard let atlas, atlas.stops.indices.contains(index) else { return }
+        findingMe = false; menuTab = 3; atlasStop = index; atlasCamp = nil; atlasTarget = nil
+        mapError = ""; cursor = nil
+        let destination = atlas.stops[index].point
+        if zoom {
+            let span = atlas.guide(index).map { min(16_000,max(800,$0.span)) } ?? 1250
+            mapLevel = max(1,390*mapLevel/(span*mapScale))
+        }
+        if mapLevel>1 { centerMap(ground.fromRegion(destination)) }
+        else { resetMap() }
+        previewTravel(destination)
+    }
+    func focusSite(_ index:Int) {
+        guard let atlas, atlas.camps.indices.contains(index) else { return }
+        let site = atlas.camps[index]
+        guard let stop = atlas.stops.first(where:{ $0.camp == site.camp }) else { return }
+        findingMe = false; menuTab = 3; atlasStop = stop.i; atlasCamp = index; atlasTarget = nil
+        mapError = ""; cursor = nil
+        let desired = min(3.25,330/max(1,simd_distance(site.label,site.point)))
+        mapLevel = desired*mapLevel/mapScale
+        centerMap(ground.fromRegion((site.point+site.label)/2))
+        previewTravel(site.point)
+    }
+    func browseSites() {
+        guard let atlas else { return }
+        if atlasCamp != nil { focusStop(atlasStop); return }
+        let here = atlasTarget ?? pin.map(ground.toRegion) ?? absolute
+        if atlasSites.isEmpty || atlasTarget != nil {
+            atlasStop = atlas.nearestStop(here,onlyCamp:true)
+        }
+        if let i = atlasSites.min(by:{
+            simd_distance_squared(atlas.camps[$0].label,here)<simd_distance_squared(atlas.camps[$1].label,here)
+        }) { focusSite(i) }
+    }
+    func stepAtlas(_ direction:Int) {
+        guard let atlas else { return }
+        if let current = atlasCamp, let slot = atlasSites.firstIndex(of:current) {
+            let list = atlasSites
+            focusSite(list[(slot+direction%list.count+list.count)%list.count])
+        } else { focusStop((atlasStop+direction+atlas.stops.count)%atlas.stops.count) }
+    }
+    @MainActor func pinAtlas() {
+        if let cursor { selectAtlas(cursor,travel:false) }
+        guard mapError.isEmpty else { return }
+        let p = ground.fromRegion(currentSite?.label ?? atlasDestination)
+        mark(p)
+        pinTitle = currentSite == nil ? atlasName : (atlas?.stops[atlasStop].name ?? "")+" · "+atlasName
+        signal("Destination pinned")
+        dismissMap()
+    }
+    @MainActor func goAtlas(guided: Bool = false) {
+        if guided && !atlasCanGuide { cycleGuides(1); return }
+        if !guided, let cursor { selectAtlas(cursor,travel:false); return }
+        if !guided && findingMe { focusStop(atlasStop); return }
+        let done: Bool
+        if let p = atlasTarget {
+            guard !guided else { mapError = "Choose a marked drive on the atlas."; return }
+            done = travel(to:ground.fromRegion(p),heading:atlasHeading)
+        } else if let index = atlasCamp { done = visitRegionalCamp(index) }
+        else { done = visitStop(atlasStop,guided:guided) }
+        if done { dismissMap() }
+    }
+
+    /// Resolve overlapping symbols once, in display order. Pointer and pad
+    /// hit tests use the same centres and leader anchors as the renderer.
+    func atlasMarkers() -> [Annotation] {
+        guard let atlas else { return [] }
+        var result = [Annotation]()
+        let player = project(position)
+        func place(_ p:Point, _ tag:String, _ index:Int, _ camp:Int?, _ radius:Double) {
+            let anchor = atlasProject(p)
+            guard anchor.x>0,anchor.y>0,anchor.x<Self.chartSize.x,anchor.y<Self.chartSize.y else { return }
+            let half = Point(max(10,4.2*Double(tag.count)+4),10)
+            for i in 0...Int(radius/12) {
+                let n = max(1,i*8)
+                for angle in 0..<n {
+                    let theta = Double(angle)*2*Double.pi/Double(n)
+                    let q = anchor+Point(cos(theta),sin(theta))*Double(i*12)
+                    guard q.x>half.x+1, q.y>half.y+1, q.x<Self.chartSize.x-half.x-1, q.y<Self.chartSize.y-half.y-1,
+                          simd_distance_squared(player,q)>23*23,
+                          !(q.x<65 && q.y<49), !(q.y>441 && (q.x<165 || q.x>402)),
+                          !result.contains(where:{ v in
+                              let d = simd_abs(q-v.center)
+                              return d.x<half.x+v.half.x+2 && d.y<half.y+v.half.y+2
+                          }) else { continue }
+                    result.append(Annotation(center:q,anchor:anchor,half:half,index:index,label:tag,camp:camp))
+                    return
+                }
+            }
+        }
+        if mapScale>0.38 || atlasCamp != nil {
+            if let i = atlasCamp { let site = atlas.camps[i]; place(site.label,site.id,i,i,48) }
+            if mapScale>0.38 {
+                for (i,site) in atlas.camps.enumerated() where i != atlasCamp {
+                    place(site.label,site.id,i,i,24)
+                }
+            }
+        }
+        var order = Array(atlas.stops.indices)
+        order.swapAt(0,atlasStop)
+        for index in order {
+            let stop = atlas.stops[index]
+            place(stop.point,String(index+1),index,nil,84)
+        }
+        return result
+    }
+    @MainActor private func selectAtlas(_ pixel:Point, travel:Bool) {
+        guard let atlas else { return }
+        mapError = ""; cursor = nil; findingMe = false
+        if let marker = atlasMarkers().first(where: { $0.hit(pixel) }) {
+            if let site = marker.camp { focusSite(site) }
+            else { focusStop(marker.index) }
+            if travel { goAtlas() }
+            return
+        }
+        let p = atlasPixel(pixel)
+        guard atlas.contains(p) else {
+            // Keep the invalid target under the reticle. A second confirm must
+            // not trigger the previously highlighted stop or replace its pin.
+            cursor = pixel
+            mapError = "Choose a point inside Joshua Tree."
+            return
+        }
+        let road = atlas.nearest(p,radius:min(55,max(2,3/mapScale)))
+        let q = road.flatMap { atlas.contains($0.point) ? $0.point:nil } ?? p
+        atlasTarget = q; atlasCamp = nil; atlasHeading = road?.heading
+        atlasFeature = road?.name ?? ""
+        atlasStop = atlas.nearestStop(q)
+        previewTravel(q)
+        if travel { goAtlas() }
+    }
+    @MainActor private func atlasKey(_ key:PadKey) {
+        switch key {
+        case .lb,.rb,.lt,.rt: break // continuous zoom handled in atlasPad
+        case .up,.down: stepAtlas(key == .up ? -1:1)
+        case .left,.right: cycleGuides(key == .left ? -1:1)
+        case .l3: findMe()
+        case .r3: resetMap()
+        case .menu: showTrailGuide()
+        case .west: pinAtlas()
+        case .north: goAtlas(guided:true)
+        case .accept: goAtlas()
         default: break
         }
     }

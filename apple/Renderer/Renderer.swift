@@ -120,6 +120,16 @@ final class Renderer {
     private let secondCoat: Coat?
     private let acting: DriverActing
     private let region: ExploreDraws?
+    private struct Companion {
+        let draws: ExploreDraws
+        let origin: V3
+        let light,leaves: MTLTexture
+        let probe: V4
+        let height: Float
+    }
+    private let companion: Companion?
+    let territory: RegionStream?
+    private var patchGeneration = -1
     private let walkIndex: Int?
     var conditions = Conditions()
     var studio = false
@@ -227,6 +237,21 @@ final class Renderer {
         forecast = try ForecastDraws(device:device,library:library)
         walkIndex = assets.explore.flatMap { $0.isWalk ? $0.index : nil }
         region = try assets.explore.map { try ExploreDraws(device:device,library:library,landscape:$0) }
+        if let other=assets.companion {
+            let store=assets.content
+            let plants:MTLTexture
+            if let spray=other.spray { plants=try pattern(spray,"Hidden Valley foliage") }
+            else {
+                struct Page:Decodable { let files:[String:ParkBlock] }
+                let atlas=try JSONDecoder().decode(Page.self,from:store.manifest("JOTR-skull"))
+                guard let block=atlas.files["leaves"] else { throw ParkContentError.invalid("Missing Skull Rock leaves") }
+                plants=try MTKTextureLoader(device:device).newTexture(data:store.load(block),options:[.SRGB:false,.generateMipmaps:true])
+            }
+            companion=try Companion(draws:ExploreDraws(device:device,library:library,landscape:other),
+                origin:other.isWalk ? .zero:V3(10320,46,1800),light:pattern(other.transport,"Companion irradiance",size:2048),
+                leaves:plants,probe:other.probeRect,height:other.probeHeight)
+            territory=try RegionStream(device:device,library:library,store:store,ground:assets.ground)
+        } else { companion=nil; territory=nil }
         secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0) }
         contact = try map(assets.race == nil || split ? 1024 : 2048,"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
@@ -342,6 +367,58 @@ final class Renderer {
         return v
     }
 
+    private func drawPark(_ encoder:MTLRenderCommandEncoder, frame:Frame, eye:V3,
+                          shadow:Bool, glass:Bool = false, visit:ExploreSession?) {
+        guard let region else { return }
+        let country:RegionDraws? = !studio && territory?.draws.active == true ? territory?.draws:nil
+        var f=frame
+        func bind(_ f:inout Frame) {
+            encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+            encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
+        }
+        if !glass,let country {
+            bind(&f)
+            country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadows:shadow)
+        }
+        func materials(_ foliage:MTLTexture,_ light:MTLTexture) {
+            if shadow { encoder.setFragmentTexture(foliage,index:0) }
+            else {
+                encoder.setFragmentTexture(foliage,index:4)
+                encoder.setFragmentTexture(signs,index:5)
+                encoder.setFragmentTexture(light,index:7)
+            }
+        }
+        let walk=walkIndex != nil
+        if let country,let companion,walk ? country.showsSkull:country.showsWalk {
+            let offset=companion.origin-(walk ? .zero:V3(10320,46,1800))
+            let shift=translation(offset)
+            var other=frame
+            other.viewProjection=frame.viewProjection*shift
+            other.sunView=frame.sunView*shift
+            other.closeView=frame.closeView*shift
+            other.eye -= V4(offset,0)
+            other.kart -= V4(offset,0)
+            other.probeRect=companion.probe
+            other.lens.x=companion.height
+            other.race=walk ? .zero:V4(1,1,0,frame.clock.x)
+            other.clock.w=1
+            bind(&other)
+            materials(companion.leaves,companion.light)
+            companion.draws.draw(encoder,clip:shadow ? other.sunView:other.viewProjection,eye:eye-offset,
+                                 shadows:shadow,glass:glass,explore:nil,country:country)
+        }
+        materials(leaves,transport)
+        if let companion, country?.showsWalk == true, !walk, !shadow, let visit, visit.isWalk {
+            bind(&f)
+            companion.draws.props(encoder,visit,eye,accents:glass)
+        }
+        if country == nil || (walk ? country?.showsWalk == true:country?.showsSkull == true) {
+            f.clock.w = country == nil ? 0:1
+            bind(&f)
+            region.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadows:shadow,glass:glass,explore:visit,country:country)
+        }
+    }
+
     @discardableResult
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
@@ -360,6 +437,10 @@ final class Renderer {
             eyeState.previous = nil
             eyeState.sunAnchor = nil
             eyeState.conditions = conditions
+        }
+        if let territory,territory.generation != patchGeneration {
+            patchGeneration=territory.generation
+            eyeState.sunAnchor=nil
         }
         let previousTick = eyeState.previousTick
         let sampleIndex = eyeState.sampleIndex
@@ -460,10 +541,8 @@ final class Renderer {
                     encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     road.draw(encoder,clip:f.sunView,eye:eye,shadows:true)
-                } else if let region {
-                    encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-                    encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-                    region.draw(encoder,clip:f.sunView,eye:eye,shadows:true,explore:explore)
+                } else if region != nil {
+                    drawPark(encoder,frame:f,eye:eye,shadow:true,visit:explore)
                 } else { landscape?.draw(encoder,&f,clip:f.sunView) }
             } else {
                 for (mesh, var car) in rivals where simd_length(car.kart-f.kart)<31 {
@@ -509,11 +588,9 @@ final class Renderer {
             pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
-        } else if let region {
-            pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-            pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-            region.draw(pass,clip:f.viewProjection,eye:eye,shadows:false,explore:explore)
-            if walkIndex == nil { horizon.draw(pass) }
+        } else if region != nil {
+            drawPark(pass,frame:f,eye:eye,shadow:false,visit:explore)
+            if walkIndex == nil && (territory?.draws.active != true || studio) { horizon.draw(pass) }
         } else {
             landscape?.draw(pass,&f,clip:f.viewProjection)
             horizon.draw(pass)
@@ -534,9 +611,8 @@ final class Renderer {
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(glass)
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
-        if let region {
-            pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
-            region.draw(pass,clip:f.viewProjection,eye:eye,shadows:false,glass:true,explore:explore)
+        if region != nil {
+            drawPark(pass,frame:f,eye:eye,shadow:false,glass:true,visit:explore)
             pass.setRenderPipelineState(glass)
         } else { landscape?.draw(pass,&f,clip:f.viewProjection,glass:true) }
         for (mesh,var car) in visible where mesh.glassCount > 0 {

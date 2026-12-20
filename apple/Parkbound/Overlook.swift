@@ -44,6 +44,7 @@ struct Overlook {
         pitch = asin(max(-0.999,min(0.999,Double(direction.y))))
         lift = ground.code == "OLYM" ? 46 : ground.code == "YOSE" ? 32 : 16
         point = bound(point)
+        if ground.regional && !ground.ready(point,margin:1.2) { point = parked }
         level = max(Double(eye.y),floorY(point))
         aim()
     }
@@ -52,7 +53,7 @@ struct Overlook {
         return [min(b.x+b.z-1.2,max(b.x+1.2,p.x)),min(b.y+b.w-1.2,max(b.y+1.2,p.y))]
     }
     private func height(_ p: Point) -> Double {
-        ground.walk?.height(p.x,p.y) ?? (ground.floor(x:p.x+10320,z:p.y+1800)-46)
+        ground.elevation(p)
     }
     private func smooth(_ lo: Double, _ hi: Double, _ v: Double) -> Double {
         let t = min(1,max(0,(v-lo)/(hi-lo)))
@@ -60,12 +61,13 @@ struct Overlook {
     }
     private func floorY(_ p: Point) -> Double {
         let floor = height(p)+1.42
-        guard let park = ground.walk else { return floor }
-        let d = p-park.post
+        guard let park = ground.trailSurvey else { return floor }
+        let post = ground.fromRegion(park.post)
+        let d = p-post
         guard simd_length_squared(d)<72 else { return floor }
         let margin = max(abs(simd_dot(d,Point(park.outward.y,-park.outward.x)))-3.04,
                          abs(simd_dot(d,park.outward)-0.33)-2.48)
-        return floor+max(0,height(park.post)+4.65-floor)*(1-smooth(0,2.48,margin))
+        return floor+max(0,height(post)+4.65-floor)*(1-smooth(0,2.48,margin))
     }
     mutating func reset(_ heading: Double) {
         desired = heading
@@ -98,11 +100,21 @@ struct Overlook {
         }
         climb += (rise-climb)*(1-exp(-dt*11))
         if abs(climb)<0.01 { climb = 0 }
-        point = bound(point+velocity*dt)
+        // Streaming follows the eye, not its projected target. Keep flying
+        // while the ring looks beyond the current sheet, without inventing
+        // a landing over unavailable terrain.
+        let next = bound(point+velocity*dt)
+        if !ground.regional || ground.ready(next,margin:1.2) { point = next }
+        else {
+            let east = Point(next.x,point.y), south = Point(point.x,next.y)
+            if ground.ready(east,margin:1.2) { point = east }
+            else if ground.ready(south,margin:1.2) { point = south }
+        }
         let floor = floorY(point)
         var ahead = floor
         for j in 0..<3 {
             let at = bound(point+velocity*(0.073*Double(j+1)))
+            if ground.regional && !ground.ready(at,margin:0) { break }
             ahead = max(ahead,floorY(at)-0.48*Double(j))
         }
         level += climb*dt
@@ -121,7 +133,7 @@ struct Overlook {
         var start = 0.0, d = 0.65
         while d <= 420 {
             let p = point+across*d
-            guard bound(p) == p else { return nil }
+            guard bound(p) == p, !ground.regional || ground.ready(p,margin:0) else { return nil }
             let clearance = level+dir.y*d-height(p)
             if clearance<=0 {
                 for _ in 0..<9 {

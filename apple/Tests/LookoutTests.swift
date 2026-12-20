@@ -7,7 +7,7 @@ import simd
         let args = CommandLine.arguments
         for code in ["SKUL","JUMB","JOTR","OLYM","YOSE"] {
             let path = args[args.count <= 2 || code == "SKUL" || code == "JUMB" ? 1 : 2]
-            let ground = try SkullRockGround(content: ParkContent(root: URL(fileURLWithPath: path)), code: code)
+            let ground = try SkullRockGround(content: ParkContent(root: URL(fileURLWithPath: path)), code: code, allowRegion: false)
             let start: Point, heading: Double
             if let walk = ground.walk {
                 let line = walk.line

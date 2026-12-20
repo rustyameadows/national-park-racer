@@ -190,6 +190,7 @@ static float3 aerial(float3 lit, float3 toEye, float3 sun) {
 }
 
 #include "Race.h"
+#include "Country.h"
 #include "Explore.h"
 
 // Ground contact remains visible in soft forest light. Each footprint is

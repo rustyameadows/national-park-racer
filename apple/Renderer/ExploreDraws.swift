@@ -14,6 +14,7 @@ import simd
         var info: V4
     }
     private let shaded, shadow, glass, item, glow: MTLRenderPipelineState
+    private let district, districtDepth: MTLRenderPipelineState?
     private let objects: MTLBuffer
     private let exposure: MTLBuffer?
     private let field, trail: MTLTexture?
@@ -61,6 +62,8 @@ import simd
         zones = landscape.zones
         walk = landscape.isWalk
         shaded = try walk ? pipe("raceVertex","visitFragment") : pipe("visitRock","parkFragment")
+        district = try walk && landscape.index == 0 ? pipe("surveyWalk","visitFragment"):nil
+        districtDepth = try walk && landscape.index == 0 ? pipe("surveyWalkDepth","raceCutout",depthOnly:true):nil
         shadow = try walk ? pipe("raceDepth","raceCutout",depthOnly:true) : pipe("visitDepth","canopyMask",depthOnly:true)
         glass = try pipe("visitRock","glassFragment",blend:true)
         item = try pipe("visitItem","visitTreasure")
@@ -91,12 +94,22 @@ import simd
     }
 
     func draw(_ encoder: MTLRenderCommandEncoder, clip: Matrix, eye: V3, shadows: Bool,
-              glass: Bool = false, explore: ExploreSession? = nil) {
+              glass: Bool = false, explore: ExploreSession? = nil, country:RegionDraws? = nil) {
         if glass && walk {
             if let explore { props(encoder,explore,eye,accents:true) }
             return
         }
-        encoder.setRenderPipelineState(shadows ? shadow : glass ? self.glass : shaded)
+        if walk,let country,country.active,let district,let districtDepth {
+            country.bindWalk(encoder)
+            encoder.setRenderPipelineState(shadows ? districtDepth:district)
+        } else {
+            if walk && !shadows {
+                var placeholder=(V4.zero,V4.zero,V4.zero)
+                encoder.setFragmentBytes(&placeholder,length:48,index:8)
+                encoder.setFragmentTexture(self.field,index:15)
+            }
+            encoder.setRenderPipelineState(shadows ? shadow : glass ? self.glass : shaded)
+        }
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(objects,offset:0,index:3)
         if let exposure, !shadows {
@@ -117,6 +130,7 @@ import simd
             if glass && tile.layer != 2 { continue }
             var bound = false
             for r in tile.rows {
+                if walk && country != nil && r.kind==0 { continue }
                 if walk && r.group >= 0 && detail[r.group] != (tile.layer != 2) { continue }
                 if glass != (r.kind == 11) { continue }
                 if shadows && (r.kind == 0 || r.kind >= 11) { continue }
@@ -127,7 +141,7 @@ import simd
                 let limit: Float
                 switch r.kind {
                 case 0,13: limit = 10000
-                case 1: limit = walk ? .infinity:725
+                case 1: limit = walk || country != nil ? .infinity:725
                 case 2: limit = 485
                 case 4: limit = 232
                 case 7: limit = 40
@@ -162,8 +176,8 @@ import simd
         if walk && !shadows, let explore { props(encoder,explore,eye,accents:false) }
     }
 
-    private func props(_ encoder: MTLRenderCommandEncoder, _ s: ExploreSession, _ eye: V3, accents: Bool) {
-        guard !s.touring, let tile = tiles.first, finder.count == 15 else { return }
+    func props(_ encoder: MTLRenderCommandEncoder, _ s: ExploreSession, _ eye: V3, accents: Bool) {
+        guard s.isWalk, !s.touring, let tile = tiles.first, finder.count == 15 else { return }
         encoder.setRenderPipelineState(accents ? glow:item)
         encoder.setVertexBuffer(tile.vb,offset:0,index:0)
         let time = Float(s.clock)

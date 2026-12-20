@@ -51,9 +51,33 @@ struct SkullRockGround: Sendable {
 
     let code: String
     let walk: VisitSurvey?
-    var bounds: SIMD4<Double> { walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth) }
-    init(content: ParkContent, code: String = "SKUL") throws {
+    private let area: JoshuaTerrain?
+    var regional: Bool { area != nil }
+    var companion: SkullRockGround? { area?.companion }
+    var trailSurvey: VisitSurvey? { walk ?? companion?.walk }
+    var regionOrigin: SIMD3<Double> {
+        code == "SKUL" || code == "JUMB" ? SIMD3(10320,46,1800) : .zero
+    }
+    var localBounds: SIMD4<Double> { walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth) }
+    var bounds: SIMD4<Double> {
+        guard let area else { return localBounds }
+        return area.bounds-SIMD4(regionOrigin.x,regionOrigin.z,0,0)
+    }
+    func toRegion(_ p: SIMD2<Double>) -> SIMD2<Double> { p + SIMD2(regionOrigin.x,regionOrigin.z) }
+    func fromRegion(_ p: SIMD2<Double>) -> SIMD2<Double> { p - SIMD2(regionOrigin.x,regionOrigin.z) }
+    func install(_ patch: RegionContact) { area?.install(patch) }
+    func parkContact() { area?.park() }
+    func restoreContact() { area?.unpark(restore:true) }
+    func discardParkedContact() { area?.unpark(restore:false) }
+
+    init(content: ParkContent, code: String = "SKUL", allowRegion: Bool = true) throws {
         self.code = code
+        if allowRegion && ["SKUL","JUMB","JOTR"].contains(code) &&
+            !CommandLine.arguments.contains("--local-only") &&
+            ["JOTR-kit.json","region-worker.js"].allSatisfy({ FileManager.default.fileExists(atPath:content.root.appendingPathComponent($0).path) }) {
+            let other = try SkullRockGround(content:content,code:code == "JOTR" ? "SKUL":"JOTR",allowRegion:false)
+            area = try JoshuaTerrain(content:content,companion:other)
+        } else { area = nil }
         if ["JOTR","OLYM","YOSE"].contains(code) {
             walk = try VisitSurvey(content:content,code:code)
             routes = nil; itinerary = []; introduction = []; campground = nil
@@ -141,7 +165,7 @@ struct SkullRockGround: Sendable {
         } else { campground = nil }
     }
 
-    func contains(x: Double, z: Double) -> Bool {
+    private func localContains(x: Double, z: Double) -> Bool {
         if let walk {
             let b = walk.bounds
             return x >= b.x+10320 && x < b.x+10320+b.z && z >= b.y+1800 && z < b.y+1800+b.w
@@ -155,8 +179,8 @@ struct SkullRockGround: Sendable {
          min((z - Self.north) * 2, Double(Self.rows) - 1.0001))
     }
 
-    func altitude(x: Double, z: Double) -> Double {
-        guard contains(x: x, z: z) else { return .nan }
+    private func localAltitude(x: Double, z: Double) -> Double {
+        guard localContains(x: x, z: z) else { return .nan }
         if let walk { return walk.height(x-10320,z-1800)+46 }
         let (u, v) = pitch(x: x, z: z)
         let column = Int(u), row = Int(v)
@@ -167,8 +191,8 @@ struct SkullRockGround: Sendable {
         return (near * (1 - fz) + far * fz) / 128 + Self.datum
     }
 
-    func surface(x: Double, z: Double) -> UInt8 {
-        guard contains(x: x, z: z) else { return 0 }
+    private func localSurface(x: Double, z: Double) -> UInt8 {
+        guard localContains(x: x, z: z) else { return 0 }
         if let walk { return walk.surface(x-10320,z-1800) }
         let (u, v) = pitch(x: x, z: z)
         return surfaces[Int(v.rounded()) * Self.columns + Int(u.rounded())]
@@ -182,15 +206,15 @@ struct SkullRockGround: Sendable {
         return Double(caps[index]) / 128 + Self.datum
     }
 
-    func top(x: Double, z: Double) -> Double? {
-        guard contains(x: x, z: z) else { return nil }
+    private func localTop(x: Double, z: Double) -> Double? {
+        guard localContains(x: x, z: z) else { return nil }
         return high(Int(((x - Self.west) * 4).rounded()), Int(((z - Self.north) * 4).rounded()))
     }
 
     /// Same four-corner eligibility test as floorOn in stone-contacts.js.
     /// A crown outside reach contributes zero, preserving the underlying bed.
-    func support(x: Double, z: Double, altitude: Double, cap: Double) -> Double {
-        guard contains(x: x, z: z) else { return .nan }
+    private func localSupport(x: Double, z: Double, altitude: Double, cap: Double) -> Double {
+        guard localContains(x: x, z: z) else { return .nan }
         if walk != nil { return altitude }
         let u = (x - Self.west) * 4, v = (z - Self.north) * 4
         let i = Int(u), j = Int(v)
@@ -206,18 +230,18 @@ struct SkullRockGround: Sendable {
 
     /// The C++ sample hook checks the returned height against its climb
     /// limit. Give it the full obstacle so it can block an unreachable side.
-    func floor(x: Double, z: Double) -> Double {
+    private func localFloor(x: Double, z: Double) -> Double {
         if let walk {
-            guard contains(x:x,z:z) else { return .nan }
+            guard localContains(x:x,z:z) else { return .nan }
             return walk.support(x-10320,z-1800)+46
         }
-        return support(x: x, z: z, altitude: altitude(x: x, z: z), cap: .infinity)
+        return localSupport(x: x, z: z, altitude: localAltitude(x: x, z: z), cap: .infinity)
     }
 
     /// Resolve the horizontal overlap separately from the reachable floor.
     /// No depenetration occurs when the footprint clears a rock's crown.
-    func contact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
-        guard contains(x: x, z: z), radius >= 0, radius.isFinite else { return (x, z) }
+    private func localContact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
+        guard localContains(x: x, z: z), radius >= 0, radius.isFinite else { return (x, z) }
         if let walk {
             let q = walk.contact(SIMD2(x-10320,z-1800),radius:radius,limit:limit-46,chip:chip)
             return (q.x+10320,q.y+1800)
@@ -675,28 +699,46 @@ extension SkullRockGround {
         return min(p.x-b.x,p.y-b.y,b.x+b.z-p.x,b.y+b.w-p.y)
     }
     func deep(_ p: SIMD2<Double>) -> Bool {
-        edge(p) >= 0 && (walk?.deep(p) ?? false)
+        guard edge(p)>=0 else { return false }
+        if let area {
+            let q = toRegion(p)
+            if inHome(q) { return trailSurvey?.deep(q) ?? false }
+            if rockGap(q)>=0 { return false }
+            return (area.sheet(q)?.water(q) ?? 0)>0.75
+        }
+        return walk?.deep(p) ?? false
     }
     func waterLevel(_ p: SIMD2<Double>) -> Double {
         guard edge(p)>=0 else { return 0 }
+        if let area {
+            let q = toRegion(p)
+            if inHome(q) { return trailSurvey?.waterLevel(q) ?? 0 }
+            if rockGap(q)>=0 { return 0 }
+            return area.sheet(q)?.water(q) ?? 0
+        }
         return walk?.waterLevel(p) ?? 0
     }
     func normal(_ p: SIMD2<Double>, span: Double = 0.7) -> SIMD3<Double> {
         func y(_ x: Double,_ z: Double) -> Double {
-            walk?.height(x,z) ?? (floor(x:x+10320,z:z+1800)-46)
+            elevation(SIMD2(x,z))
         }
         return normalize(SIMD3(y(p.x-span,p.y)-y(p.x+span,p.y),2*span,
                                y(p.x,p.y-span)-y(p.x,p.y+span)))
     }
     func walkingUp(_ p: SIMD2<Double>) -> Double {
-        walk?.walkingUp(p) ?? normal(p,span:0.43).y
+        if let area {
+            let q = toRegion(p)
+            if inHome(q), (area.sheet(q)?.insetGap(q) ?? 1e4)>=16, let survey = trailSurvey { return survey.walkingUp(q) }
+            return normal(p,span:0.43).y
+        }
+        return walk?.walkingUp(p) ?? normal(p,span:0.43).y
     }
     func safe(_ p: SIMD2<Double>, walking: Bool) -> Bool {
         let r = walking ? 0.27:0.42
-        guard p.x.isFinite, p.y.isFinite, edge(p)>=r, !deep(p), normal(p).y>0.79,
+        guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r), !deep(p), normal(p).y>0.79,
               normal(p,span:0.43).y>0.735 else { return false }
         let x = p.x+10320, z = p.y+1800
-        let h = walk == nil ? floor(x:x,z:z) : altitude(x:x,z:z)
+        let h = elevation(p)+46
         guard h.isFinite else { return false }
         let q = contact(x:x,z:z,radius:r,limit:h+0.12,chip:0)
         return abs(q.x-x)<0.0001 && abs(q.z-z)<0.0001
@@ -704,7 +746,7 @@ extension SkullRockGround {
     /// Search the same six rings used by a free-camera landing. A click in
     /// water never silently transports the player to the opposite bank.
     func safeSpot(_ p: SIMD2<Double>, walking: Bool, radius: Double = 4.32, aerial: Bool = false) -> SIMD2<Double>? {
-        guard p.x.isFinite, p.y.isFinite, radius.isFinite, radius>=0, edge(p)>=0, !deep(p) else { return nil }
+        guard p.x.isFinite, p.y.isFinite, radius.isFinite, radius>=0, ready(p,margin:0), !deep(p) else { return nil }
         let rings = Int(min(24,radius/0.72+1e-6))
         let minimum = walking ? 0.864:0.928
         for ring in 0...rings {
@@ -806,5 +848,163 @@ struct JumboAtlas: Sendable {
         guard Set(sites.map(\.number)).count==124 else { throw invalid }
         self.roads = roads
         self.sites = sites.sorted { $0.number<$1.number }
+    }
+}
+
+// C++ and the camera retain the original 10320/46/1800 chassis convention.
+// Conversions are relative to the loaded scene, never to a moving patch.
+extension SkullRockGround {
+    private typealias Point = SIMD2<Double>
+    private static let chassis = Point(10320,1800)
+    private var yBias: Double { 46-regionOrigin.y }
+    private func regionPoint(_ x: Double,_ z: Double) -> Point {
+        toRegion(Point(x,z)-Self.chassis)
+    }
+    private func rockGap(_ p: Point) -> Double {
+        min(p.x-Self.west,p.y-Self.north,Self.west+Self.width-p.x,Self.north+Self.depth-p.y)
+    }
+    private func trailGap(_ p: Point) -> Double {
+        guard let b = trailSurvey?.bounds else { return -.infinity }
+        return min(p.x-b.x,p.y-b.y,b.x+b.z-p.x,b.y+b.w-p.y)
+    }
+    private var rock: SkullRockGround { walk == nil ? self : (companion ?? self) }
+
+    /// Includes both permanent sites even if the stream is working elsewhere.
+    /// A speculative or failed build can never enlarge the accepted footprint.
+    func ready(_ local: SIMD2<Double>, margin: Double = 3) -> Bool {
+        guard local.x.isFinite, local.y.isFinite, margin.isFinite, margin>=0 else { return false }
+        guard let area else { return edge(local)>=margin }
+        let p = toRegion(local)
+        if rockGap(p)>=margin { return true }
+        let home = trailGap(p)
+        let tile = area.sheet(p)
+        if home>=margin {
+            // A start inside the detailed campground must wait for its
+            // road and solids, even though an older walk mesh lies below.
+            // The Park Boulevard guide starts exactly on this outline.
+            // A wheel may be in the inset even when the kart center is
+            // outside, and bedLevel blends both surveys for 16 m.
+            let inset = RegionContact.insetOutline(p)
+            if inset >= 16+margin { return true }
+            guard let tile, area.gap(p,sheet:tile)>=margin else { return false }
+            return inset >= 0 || tile.insetGap(p)<0
+        }
+        return area.gap(p,sheet:tile)>=margin
+    }
+    func contains(x: Double, z: Double) -> Bool {
+        guard regional else { return localContains(x:x,z:z) }
+        return ready(Point(x,z)-Self.chassis,margin:0)
+    }
+    private func inHome(_ p: Point) -> Bool {
+        guard let b = trailSurvey?.bounds else { return false }
+        return p.x>=b.x && p.y>=b.y && p.x<b.x+b.z && p.y<b.y+b.w
+    }
+    private func trailAt(_ p: Point, _ tile: RegionContact?) -> VisitSurvey? {
+        inHome(p) && (tile?.insetGap(p) ?? 1e4)>=0 ? trailSurvey:nil
+    }
+    private func bedLevel(_ p: Point, _ tile: RegionContact?) -> Double {
+        if rockGap(p)>=0 { return rock.localAltitude(x:p.x,z:p.y) }
+        if inHome(p), let survey = trailSurvey {
+            let d = tile?.insetGap(p) ?? 1e4
+            if d>=16 { return survey.height(p.x,p.y) }
+            guard let tile else { return .nan }
+            let lower = tile.altitude(p)
+            if d <= -2 { return lower }
+            let t = (d+2)/18
+            return lower+(survey.height(p.x,p.y)-lower)*t*t*(3-2*t)
+        }
+        return tile?.altitude(p) ?? .nan
+    }
+    func altitude(x: Double, z: Double) -> Double {
+        guard let area else { return localAltitude(x:x,z:z) }
+        let p = regionPoint(x,z)
+        return bedLevel(p,area.sheet(p))+yBias
+    }
+    func elevation(_ local: SIMD2<Double>) -> Double {
+        if !regional, let walk { return walk.height(local.x,local.y) }
+        let p = toRegion(local)
+        if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)-regionOrigin.y }
+        return altitude(x:local.x+10320,z:local.y+1800)-46
+    }
+    func surface(x: Double, z: Double) -> UInt8 {
+        guard let area else { return localSurface(x:x,z:z) }
+        let p = regionPoint(x,z)
+        if rockGap(p)>=0 { return rock.localSurface(x:p.x,z:p.y) }
+        let sheet = area.sheet(p)
+        if let survey = trailAt(p,sheet) { return survey.surface(p.x,p.y) }
+        return sheet?.surface(p) ?? 0
+    }
+    func top(x: Double, z: Double) -> Double? {
+        guard let area else { return localTop(x:x,z:z) }
+        let p = regionPoint(x,z)
+        if rockGap(p)>=0 { return rock.localTop(x:p.x,z:p.y).map { $0+yBias } }
+        guard let tile = area.sheet(p), trailAt(p,tile)==nil else { return nil }
+        let h = area.granite.obstacle(p,sheet:tile,eye:.infinity)
+        return h > -1000 ? h+yBias:nil
+    }
+    func obstacle(_ at: SIMD2<Double>, eye: Double) -> Double? {
+        let p = toRegion(at)
+        if let area, let tile = area.sheet(p), rockGap(p)<0, trailAt(p,tile)==nil {
+            return area.granite.obstacle(p,sheet:tile,eye:eye+regionOrigin.y)-regionOrigin.y
+        }
+        if rockGap(p)>=0 { return rock.localTop(x:p.x,z:p.y).map { $0-regionOrigin.y } }
+        return nil
+    }
+    func support(x: Double, z: Double, altitude: Double, cap: Double) -> Double {
+        guard let area else { return localSupport(x:x,z:z,altitude:altitude,cap:cap) }
+        let p = regionPoint(x,z)
+        if rockGap(p)>=0 { return rock.localSupport(x:p.x,z:p.y,altitude:altitude-yBias,cap:cap-yBias)+yBias }
+        let tile = area.sheet(p)
+        if trailAt(p,tile) != nil { return altitude }
+        guard let tile else { return .nan }
+        return area.granite.support(p,sheet:tile,base:altitude-yBias,limit:cap-yBias)+yBias
+    }
+    func floor(x: Double, z: Double) -> Double {
+        guard let area else { return localFloor(x:x,z:z) }
+        let p = regionPoint(x,z)
+        if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
+        let tile = area.sheet(p)
+        if let survey = trailAt(p,tile) {
+            let h = survey.support(p.x,p.y)
+            if let tile, tile.insetGap(p)<16 {
+                return h + (bedLevel(p,tile)-survey.height(p.x,p.y))+yBias
+            }
+            return h+yBias
+        }
+        guard let tile else { return .nan }
+        return area.granite.support(p,sheet:tile,base:bedLevel(p,tile),limit:.infinity)+yBias
+    }
+    /// C++ checks each tire and the centre independently. Preserve the
+    /// reach ceiling so a low passage can stay beneath the arch or a shelter.
+    func wheelFloor(x: Double, z: Double, cap: Double) -> Double {
+        guard let area else { return localFloor(x:x,z:z) }
+        let p = regionPoint(x,z)
+        if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
+        let tile = area.sheet(p)
+        if RegionContact.insetOutline(p)<0 && (tile?.insetGap(p) ?? 1e4)>=0 { return .nan }
+        if trailAt(p,tile) != nil { return floor(x:x,z:z) }
+        guard let tile, area.gap(p,sheet:tile)>=0 else { return .nan }
+        let h = bedLevel(p,tile), reach = cap.isFinite ? cap-yBias : h+0.22
+        if cap.isFinite {
+            let q = area.granite.push(p,sheet:tile,radius:0.085,limit:reach,chip:0)
+            if simd_distance_squared(p,q)>1e-10 { return .nan }
+        }
+        return area.granite.support(p,sheet:tile,base:h,limit:reach)+yBias
+    }
+    func contact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
+        guard let area else { return localContact(x:x,z:z,radius:radius,limit:limit,chip:chip) }
+        guard radius.isFinite, radius>=0, radius<128, x.isFinite, z.isFinite else { return (x,z) }
+        let p = regionPoint(x,z), q: Point
+        if rockGap(p)>=0 {
+            let v = rock.localContact(x:p.x,z:p.y,radius:radius,limit:limit-yBias,chip:chip)
+            q = Point(v.x,v.z)
+        } else {
+            let tile = area.sheet(p)
+            if let survey = trailAt(p,tile) { q = survey.contact(p,radius:radius,limit:limit-yBias,chip:chip) }
+            else if let tile { q = area.granite.push(p,sheet:tile,radius:radius,limit:limit-yBias,chip:chip) }
+            else { return (x,z) }
+        }
+        let result = fromRegion(q)+Self.chassis
+        return (result.x,result.y)
     }
 }

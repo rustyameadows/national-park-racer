@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 import shutil
+import subprocess
+import os
 import sys
 
 def blocks(item):
@@ -24,7 +26,7 @@ def stage(source, destination):
         raise ValueError("The app's resources and source bundle must be separate")
     (destination / "pages").mkdir(exist_ok=True, parents=True)
     files = {}
-    for name in ("cast", "textures", "JOTR-skull", "JOTR-region"):
+    for name in ("cast", "textures", "JOTR-skull", "JOTR-region", "JOTR-stands", "JOTR-kit"):
         path = source / (name + ".json")
         catalogue = json.loads(path.read_bytes())
         if name == "cast":
@@ -33,11 +35,6 @@ def stage(source, destination):
                 raise ValueError("Expected Maple at driver 0")
             if len(catalogue["drivers"]) != 12:
                 raise ValueError("Incomplete driver roster")
-        if name == "JOTR-region":
-            # Keep the corrected local campground atlas with the skyline grid.
-            grid = {k:catalogue[k] for k in ("version","code","bounds","utm","coarse","jumbo","jumboRoads","jumboApproach")}
-            grid["files"] = {"ridges":catalogue["files"]["ridges"]}
-            catalogue = grid
         if name == "textures":
             catalogue = {key:catalogue[key] for key in ("stone", "loom", "nap", "cedar")}
         for relative, _, _, _, size, digest in blocks(catalogue):
@@ -105,4 +102,16 @@ if __name__ == "__main__":
     stage_explore(source.parents[2], dest)
 
     shutil.copyfile(source / "icons.png", dest / "icons.png")
+    # These build tools only consume the checked-out production data. Node
+    # and the module bundler are never launched by the installed game.
+    tools = Path(__file__).resolve().parent
+    root = source.resolve().parents[2]
+    env = dict(os.environ)
+    env["PATH"] = env.get("PATH","") + ":/opt/homebrew/bin:/usr/local/bin"
+    node = os.environ.get("NODE") or shutil.which("node",path=env["PATH"])
+    if not node:
+        raise RuntimeError("Node 22.7+ required to stage the park atlas")
+    subprocess.run([node,"--no-warnings",str(tools/"stage_atlas.mjs"),str(root),str(dest.resolve())],env=env,check=True)
+    subprocess.run([sys.executable,"-B",str(tools/"bundle_region.py"),str(source.resolve().parent),
+                    str(dest.resolve()/"region-worker.js")],env=env,check=True)
     finish_product(source.resolve(), dest)

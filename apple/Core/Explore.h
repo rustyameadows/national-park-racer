@@ -52,6 +52,9 @@ void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
 void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.
 int32_t PBExploreReset(PBExplore *session, double x, double z, double heading);
+// Transfer a moving guided kart onto validated wheel supports. Carry only
+// longitudinal motion and the odometers, never stale input or airborne state.
+int32_t PBExploreHandoff(PBExplore *session, double x, double z, double heading, PBPose guide);
 void PBExploreRelease(PBExplore *session);
 // Park for foot travel or flight without resetting placement or the clock.
 // If the kart was airborne, gravity resumes on the next simulation tick.

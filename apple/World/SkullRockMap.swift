@@ -88,3 +88,46 @@ enum SkullRockMap {
         return context.makeImage()
     }
 }
+
+// Region.base and tile pages carry differenced elevations with a separate
+// land-cover channel. Keep the production relief palette and contour spacing.
+extension SkullRockMap {
+    static func relief(_ data:Data,width:Int,height:Int,step:Double)->CGImage? {
+        let n = width*height, stride = data.count/n
+        guard n*stride==data.count, (3...4).contains(stride),
+              let space = CGColorSpace(name:CGColorSpace.sRGB),
+              let box = CGContext(data:nil,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,
+                                  space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue),
+              let out = box.data?.bindMemory(to:UInt8.self,capacity:n*4) else { return nil }
+        var elevations = [Double](repeating:0,count:n)
+        var h:UInt16 = 0
+        for j in 0..<n {
+            if j%width==0 { h=0 }
+            let i = j*stride
+            h &+= UInt16(data[i]) | UInt16(data[i+1])<<8
+            elevations[j] = Double(h)/12-128
+        }
+        for j in 0..<height {
+            for i in 0..<width {
+                let k = j*width+i, h = elevations[k], kind = data[k*stride+2]
+                let ink:SIMD3<Double>
+                if kind==80 { ink = [116,182,186] }
+                else if kind==70 { ink = [242,245,234] }
+                else if kind==10 { ink = [184,190,131] }
+                else if h>1550 { ink = [226,185,134] }
+                else if h>1040 { ink = [236,204,158] }
+                else if h>500 { ink = [241,219,176] }
+                else { ink = [245,231,201] }
+                let dx = (elevations[i<width-1 ? k+1:k]-elevations[i>0 ? k-1:k])/step
+                let dz = (elevations[j<height-1 ? k+width:k]-elevations[j>0 ? k-width:k])/step
+                let slope = sqrt(1+(dx*dx+dz*dz)*1.12)
+                let stripe = step>16 && h.truncatingRemainder(dividingBy:240)<min(60,(abs(dx)+abs(dz))*step*0.2)
+                let tint = (1.02+dx*0.44+dz*0.31)/slope*0.74+0.27-(stripe ? 0.08:0)
+                let gain = kind==80 ? 1:max(0.66,min(1.16,tint))
+                for c in 0..<3 { out[k*4+c] = UInt8(clamping:Int((ink[c]*gain+Double(c-1)*18*(1-gain)).rounded())) }
+                out[k*4+3] = 255
+            }
+        }
+        return box.makeImage()
+    }
+}

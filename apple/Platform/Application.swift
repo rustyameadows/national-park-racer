@@ -181,7 +181,7 @@ final class GameView: MTKView, MTKViewDelegate {
         let rivals = isRace && (partner != nil || trip.format != 2)
         let site = kind == .explore ? state.exploreCode : "SKUL"
         sessionKind = kind
-        state.loading = isRace ? state.course.title : (kind == .studio ? state.name:state.exploringStop.title)
+        state.loading = isRace ? state.course.title : (kind == .studio ? state.name:(state.selectedRegionStop?.name ?? state.exploringStop.title))
         state.screen(.loading)
         state.stack.removeAll()
         state.race = nil
@@ -234,6 +234,12 @@ final class GameView: MTKView, MTKViewDelegate {
                     driver = try Drive(ground:ground,defaults:CommandLine.arguments.contains("--window-smoke") ? nil:.standard)
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
+                    if let s=state.explore,let territory=renderer?.territory {
+                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing Joshua Tree destination atlas") }
+                        territory.attach(s,atlas:atlas)
+                        let point=state.selectedRegionStop?.point ?? ground.toRegion(s.start)
+                        try await territory.start(at:point)
+                    }
                 }
                 reset()
                 resize()
@@ -266,8 +272,12 @@ final class GameView: MTKView, MTKViewDelegate {
         state.disconnected = false
         state.stack.removeAll()
         if pauseMap && state.mode == .paused { pauseMap = false; state.screen(.map); return }
+        if state.mode == .map { state.explore?.endPreview() }
         state.screen(.driving)
         if restoreMouse { restoreMouse = false; captureMouse(true) }
+        if let session=state.explore, visit?.flight == nil {
+            renderer?.territory?.follow(session.position,flight:false)
+        }
         visit?.sync()
         resize()
     }
@@ -317,12 +327,18 @@ final class GameView: MTKView, MTKViewDelegate {
             audio?.event("tick")
         } else if let driver {
             let s = driver.explore
-            s.walking = sessionKind == .explore && state.visitMode != 0
+            s.walking = sessionKind == .explore && (state.visitMode == 1 || (state.visitMode == 2 && state.selectedRegionStop == nil))
             guard driver.reset() else { state.mode = .failed("Could not place this driver."); return }
             if sessionKind == .explore {
                 s.dismissMap = { [weak self] in self?.resume() }
-                if state.visitMode == 2 { s.beginTour() }
+                if let stop=state.selectedRegionStop {
+                    if !s.visitStop(stop.i,guided:state.visitMode == 2) {
+                        state.mode = .failed("Could not reach "+stop.name+". "+s.mapError)
+                        return
+                    }
+                } else if state.visitMode == 2 { s.beginTour() }
                 else if !s.startAt(state.arrivalIndex) { s.signal("Starting at the loop entrance") }
+                renderer?.territory?.follow(s.position,flight:false)
                 visit = VisitCamera(driver,state:state)
             }
             camera = Chase()
@@ -431,8 +447,11 @@ final class GameView: MTKView, MTKViewDelegate {
         if state.mode == .map { resume(); return }
         if let s = state.explore {
             visit?.returnFromFlight()
-            s.openMap(journal:journal && s.isWalk)
-            if journal && !s.isWalk { s.mapKey(.right) }
+            if !journal && s.atlas != nil { s.openAtlas() }
+            else {
+                s.openMap(journal:journal && s.isWalk)
+                if journal && !s.isWalk { if s.atlasOpen { s.browseSites() } else { s.mapKey(.right) } }
+            }
             state.position = s.position
             state.heading = driver?.pose.heading ?? 0
         }
@@ -476,6 +495,32 @@ final class GameView: MTKView, MTKViewDelegate {
         [UInt16(18),19,20,21,23,22,26,28,25].firstIndex(of:k)
     }
     private func mapAction(_ k:UInt16) {
+        if let s = state.explore, s.atlasOpen {
+            switch k {
+            case 46,53,11: resume()
+            case 51: handle(.desk)
+            case 0: s.atlasPan([-1,0])
+            case 2: s.atlasPan([1,0])
+            case 13: s.atlasPan([0,-1])
+            case 1: s.atlasPan([0,1])
+            case 126,12: s.mapKey(.up)
+            case 125,14: s.mapKey(.down)
+            case 123: s.mapKey(.left)
+            case 124: s.mapKey(.right)
+            case 8,17: s.showTrailGuide()
+            case 37: s.browseSites()
+            case 35,7: s.mapKey(.west)
+            case 15: s.findMe()
+            case 115: s.resetMap()
+            case 24,69: s.mapZoom(log(1.7)/log(1.55))
+            case 27,78: s.mapZoom(log(0.6)/log(1.55))
+            case 32: if s.undo() { resume() }
+            case 5,48: s.mapKey(.north)
+            case 36,76,49: s.mapKey(.accept)
+            default: break
+            }
+            return
+        }
         if k == 35 { pauseMap = true; neutral(); state.screen(.paused); return }
         guard let s = state.explore else {
             if [46,53,11].contains(k) { resume() }
@@ -489,6 +534,7 @@ final class GameView: MTKView, MTKViewDelegate {
         switch k {
         case 46,53,11: if !s.closeJournal() { resume() }
         case 51: handle(.desk)
+        case 8: s.mapKey(.lt)
         case 37: s.mapKey(.right)
         case 0,13,123,126,12: s.mapKey(.lb)
         case 2,1,124,125,14: s.mapKey(.rb)
@@ -539,18 +585,20 @@ final class GameView: MTKView, MTKViewDelegate {
             switch k {
             case 53: if state.mouseLook { captureMouse(false) } else { suspend() }
             case 11,51: handle(.desk)
-            case 37: if !s.touring { openMap(journal:true) }
+            case 37: if !s.touring || s.isRegionalDrive { openMap(journal:true) }
             case 12,14:
-                if s.touring { s.nextLookout(k == 12 ? -1:1); rearm() }
+                if s.touring && !s.isRegionalDrive { s.nextLookout(k == 12 ? -1:1); rearm() }
                 else if k == 14 { openMap(journal:true) }
             case 17: if s.returnToTrail() { rearm() }
             case 32: if s.undo() { rearm() } else { tell(s.mapError) }
             case 9: rearm(); visit.vehicle(); audio?.pause()
             case 6: visit.changeView()
             case 48,5,49:
-                if k == 48 && !s.touring { changeFlight() }
-                else if k == 49 && !s.touring { keys.insert(k); mixes[0].queue(.slide) }
-                else { s.toggleTour(); rearm() }
+                let roaming = !s.touring || s.isRegionalDrive
+                if k == 48 && roaming { changeFlight() }
+                else if k == 49 && roaming { keys.insert(k); mixes[0].queue(s.walking ? .slide:.jump) }
+                else if s.toggleTour() { rearm() }
+                else { openMap() }
             case 36,76: if s.nearbyLookout() { rearm() }
             default: keys.insert(k)
             }
@@ -565,7 +613,7 @@ final class GameView: MTKView, MTKViewDelegate {
                 where events.contains(button) { visitAction(k); break }
             return
         }
-        if s.touring {
+        if s.touring && !s.isRegionalDrive {
             if !events.isDisjoint(with:[.accept,.back]) { _ = s.takeOver(); rearm(); return }
             for (button,k):(PadKey,UInt16) in [(.lb,12),(.rb,14),(.down,5),(.l3,9),(.west,31)]
                 where events.contains(button) { visitAction(k); break }
@@ -951,7 +999,7 @@ final class GameView: MTKView, MTKViewDelegate {
         for (i,key) in [PadKey.lt,.rt].enumerated() {
             let previous = menuTriggers[seat].contains(key)
             let active = mode == .map
-                ? key == .rt && KartControls.channel(raw.triggers.y,dead:0.055) > 0.55
+                ? KartControls.channel(raw.triggers[i],dead:0.055) > 0.55
                 : raw.triggers[i] >= (previous ? 0.2:0.67)
             if active { menuTriggers[seat].insert(key) }
             else { menuTriggers[seat].remove(key) }
@@ -969,6 +1017,10 @@ final class GameView: MTKView, MTKViewDelegate {
             state.padKind = pad.kind
         }
         if mode != .driving {
+            if mode == .map, let s = state.explore, s.atlasOpen {
+                if !guest && !pad.edges.waiting { s.atlasPad(raw,events:events,now:now,dt:dt) }
+                return PBInput()
+            }
             if mode == .map && !guest && !pad.edges.waiting { state.explore?.mapStick(reading.left,dt:dt) }
             for key:PadKey in [.menu,.back,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt] where events.contains(key) {
                 if mode == .lobby { state.join(seat,key) }
@@ -996,7 +1048,7 @@ final class GameView: MTKView, MTKViewDelegate {
         }
         if guest && !split { return PBInput() }
         if events.contains(.menu) { suspend(); return PBInput() }
-        if race != nil || (visit?.flight == nil && state.explore?.touring == false) {
+        if race != nil || (visit?.flight == nil && (state.explore?.touring == false || state.explore?.isRegionalDrive == true)) {
             if taps.contains(.north) { mixes[seat].queue(.fast) }
             if race != nil {
                 if taps.contains(.lb) { mixes[seat].queue(.action) }
@@ -1108,8 +1160,14 @@ final class GameView: MTKView, MTKViewDelegate {
     }
     private func updateDrive(_ driver:Drive,_ dt:Double,_ inputs:PBInput) -> PBPose {
         driver.setWeather(state.conditions.uniforms)
+        if let territory=renderer?.territory,let visit {
+            territory.follow(visit.flight?.point ?? driver.explore.position,flight:visit.flight != nil)
+        }
         let prior = driver.explore.book
         let p = visit?.step(dt,input:inputs,controls:mixes[0]) ?? driver.step(dt,inputs)
+        if let territory=renderer?.territory,let visit {
+            territory.follow(visit.flight?.point ?? driver.explore.position,flight:visit.flight != nil)
+        }
         if driver.explore.radioSerial != radioSerial {
             radioSerial = driver.explore.radioSerial
             if !driver.explore.book.quiet { audio?.event("dispatch") }
@@ -1403,7 +1461,64 @@ extension GameView {
         try key(37)
         try await Task.sleep(for:.milliseconds(270))
         try check(state.explore?.menuTab == 1 && state.mode == .map,"Journal")
-        try key(53); try key(53); try key(11); try key(6)
+        try key(53); try key(53)
+        if let s=state.explore,let atlas=s.atlas,let stream=renderer?.territory {
+            try key(46)
+            try check(state.mode == .map && s.atlasOpen,"Regional atlas on M")
+            try key(17)
+            try check(state.mode == .map && !s.atlasOpen,"Trail guide on T")
+            try key(8)
+            try check(s.atlasOpen,"Return to park atlas")
+            s.focusStop(14)
+            try key(36)
+            try await waitFor(.driving)
+            try await Task.sleep(for:.milliseconds(350))
+            try check(simd_distance(s.absolute,atlas.stops[14].point)<6 && !s.isWalk,"West entrance")
+            let before=stream.generation,home=s.position
+            try key(48)
+            boost=true
+            try key(13,hold:true)
+            for _ in 0..<95 {
+                try await Task.sleep(for:.milliseconds(100))
+                if let at=visit?.flight?.point,simd_distance(home,at)>160 { break }
+            }
+            boost=false
+            try key(13)
+            try check(stream.generation>before && simd_distance(visit?.flight?.point ?? home,home)>124 && s.position==home,
+                      "Asynchronous flight and rolling contacts")
+            try key(48)
+            try await Task.sleep(for:.milliseconds(260))
+            try check(simd_distance(s.position,home)<0.08 && s.ground.ready(home),"Return to the parked kart")
+            try key(46)
+            try check(s.atlasOpen,"Travel from a distant start")
+            s.focusStop(20)
+            try key(37)
+            try check(s.atlasCamp != nil,"Camp browser")
+            try key(36)
+            try await waitFor(.driving)
+            try await Task.sleep(for:.milliseconds(300))
+            try check(s.ground.ready(s.position) && s.pin != nil && s.camps.count==124,"Jumbo Rocks landing")
+            try key(46)
+            s.focusStop(11)
+            try key(5)
+            try await waitFor(.driving)
+            try await Task.sleep(for:.milliseconds(900))
+            try check(s.isRegionalDrive && s.running,"Guide from the park atlas")
+            let cruise = driver?.pose.speed ?? 0
+            try key(5)
+            try check(!s.touring && s.ground.ready(s.position),"Take the wheel with G")
+            try check(cruise>0.1 && abs((driver?.pose.speed ?? 0)-cruise)<0.05,"Keep momentum on guide handoff")
+            try key(5)
+            try check(s.isRegionalDrive && abs((driver?.pose.speed ?? 0)-cruise)<0.05,"Rejoin a guide without losing speed")
+            try key(49,hold:true)
+            try await Task.sleep(for:.milliseconds(230))
+            try check(!s.touring,"Jump takes over a regional guide")
+            try key(49)
+            try key(18)
+            try check(s.atLookout && s.isWalk,"Numbered lookout from the other district")
+            print("PASS • live atlas, West Entrance, streamed flight, restored kart, campsite, drive handoff, rejoin and lookout.")
+        }
+        try key(11); try key(6)
         try await waitFor(.studio)
         try key(49)
         try await Task.sleep(for:.milliseconds(620))

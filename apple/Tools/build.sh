@@ -8,4 +8,9 @@ fi
 xcodebuild -project Parkbound.xcodeproj -scheme Parkbound -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath "$PWD/.build/DerivedData" \
   ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- build
-echo "Built $PWD/.build/DerivedData/Build/Products/Release/Parkbound.app"
+# A Metal-only incremental build can relink default.metallib without
+# re-running Xcode's CodeSign step. Seal the actual final resource set.
+app="$PWD/.build/DerivedData/Build/Products/Release/Parkbound.app"
+codesign --force --sign - --timestamp=none --options runtime --entitlements Parkbound.entitlements "$app"
+codesign --verify --deep --strict "$app"
+echo "Built $app"

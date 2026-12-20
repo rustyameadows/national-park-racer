@@ -1,6 +1,11 @@
 import AppKit
 import MetalKit
 
+if let i = CommandLine.arguments.firstIndex(of:"--region-smoke"), CommandLine.arguments.indices.contains(i+1) {
+    do { try RegionVerification.run(output:URL(fileURLWithPath:CommandLine.arguments[i+1]),film:CommandLine.arguments.contains("--film")) }
+    catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }
+    exit(0)
+}
 if let i = CommandLine.arguments.firstIndex(of:"--flight-smoke"), CommandLine.arguments.indices.contains(i+1) {
     do { try GameView.verifyFlight(output:URL(fileURLWithPath:CommandLine.arguments[i+1]),movie:CommandLine.arguments.contains("--film")) }
     catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }

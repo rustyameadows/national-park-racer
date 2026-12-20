@@ -55,7 +55,9 @@ fragment half4 visitFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
                             texture2d<float> leaves [[texture(4)]],texture2d<float> field [[texture(7)]],
                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
                             texture2d<float> cedar [[texture(11)]], texture2d<float> way [[texture(13)]],
-                            texture2d<float> trail [[texture(14)]]) {
+                            texture2d<float> trail [[texture(14)]], texture2d<float> regionRoad [[texture(15)]],
+                            constant SurveySpace& region [[buffer(8)]]) {
+    if (f.clock.w>.5 && (i.kind==0. || (i.kind==1. && surveyInside(i.p.xz,extent.xy,extent.zz)<-.10))) discard_fragment();
     float3 v=normalize(f.eye.xyz-i.p), n=normalize(i.n+1e-8), sun=f.sun.xyz;
     if (dot(n,v)<0.) n=-n;
     float slope=1.-saturate(dot(n,sun));
@@ -80,6 +82,23 @@ fragment half4 visitFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
         float coverage=smoothstep(.10,.90,wayInk.r+(grit-.48)*.19)*.91;
         float3 lay=(forest||valley)?float3(.22,.147,.087):float3(.47,.284,.137);
         float gap=visitGap(q,way);
+        if (f.clock.w>.5) {
+            float2 uv=(p-region.center.xy)/512.+.50048828125;
+            float4 ink=regionRoad.sample(clampLinear,uv)*255.;
+            float2 nearest=round(regionRoad.read(uint2(clamp(uv*1024.,0.,1023.))).rg*255.);
+            float cls=float(uint(nearest.g)&7u);
+            float g=abs(32.*(ink.r-128.)+(ink.g-cls)*.125)/384.;
+            float d=abs(32.*(nearest.r-128.)+(nearest.g-cls)*.125)/384.;
+            if (abs(g-d)>.46) g=d;
+            float blend=region.panorama.w>.5?1.-smoothstep(-2.,16.,insetBorder(p,region)):0.;
+            float2 delta=abs(p-region.center.xy);
+            blend=max(blend,(1.-smoothstep(.1,24.,surveyInside(p,extent.xy,extent.zz)))*(1.-smoothstep(180.,236.,max(delta.x,delta.y))));
+            float width=cls>5.49?3.64:cls>4.49?2.85:cls==2.?1.2192:2.35;
+            coverage=mix(coverage,step(1.5,cls)*(1.-smoothstep(width-.14,width+.14,g)),blend);
+            strength=mix(strength,1.-smoothstep(.63,.97,ink.a*.125+.237*(grit-.5)),blend);
+            gap=mix(gap,g,blend);
+            if (blend>.48) type=cls>5.49?255.:cls>4.49?230.:207.;
+        }
         float aa=min(.15f,fwidth(gap)*.5);
         if (type>200.) {
             lay=((valley||forest)?float3(.086,.091,.099):float3(.105,.091,.089))*(.77+broad*.15+fleck*.17+(grit-.46)*.29);

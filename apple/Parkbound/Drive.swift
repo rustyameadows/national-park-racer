@@ -7,6 +7,7 @@ struct DriveAssets: Sendable {
     let actor: Int
     let race: RaceLandscape?
     let explore: ExploreLandscape?
+    let companion: ExploreLandscape?
     let opponents: [Int:SceneMesh]
     let ground: SkullRockGround
     let stone, loom, nap, cedar, leaves, signs, sky, transport: Data
@@ -32,7 +33,7 @@ struct DriveAssets: Sendable {
             }
         }
         guard maple.hubs.count == 4 else { throw ParkContentError.invalid("Missing wheel positions") }
-        let ground = try SkullRockGround(content: store,code:course == nil ? exploreCode : "SKUL")
+        let ground = try SkullRockGround(content: store,code:course == nil ? exploreCode : "SKUL",allowRegion:course == nil)
         let explore = try race == nil ? ExploreLandscape(content:store,ground:ground) : nil
         let textures = try JSONDecoder().decode([String:ParkBlock].self, from: store.manifest("textures"))
         struct Site: Decodable {
@@ -53,7 +54,8 @@ struct DriveAssets: Sendable {
             throw ParkContentError.invalid("Invalid Skull Rock light probe atlas")
         }
         let terrain = SceneMesh()
-        return try Self(terrain: terrain, maple: maple, actor: driver, race: race, explore: explore, opponents: opponents, ground: ground,
+        let companion = try (race == nil && explore != nil ? ground.companion : nil).map { try ExploreLandscape(content:store,ground:$0) }
+        return try Self(terrain: terrain, maple: maple, actor: driver, race: race, explore: explore, companion: companion, opponents: opponents, ground: ground,
                         stone: image("stone"), loom: image("loom"), nap: image("nap"), cedar: image("cedar"),
                         leaves: race?.spray ?? explore?.spray ?? store.load(site.files.leaves), signs: store.load(site.files.signs),
                         sky: race?.sky ?? explore?.sky ?? store.load(site.files.sky), transport: race?.transport ?? explore?.transport ?? store.load(site.files.light),
@@ -67,9 +69,8 @@ struct DriveAssets: Sendable {
 final class LocalWorld {
     let ground: SkullRockGround
     init(_ ground: SkullRockGround) { self.ground = ground }
-    func floor(_ x: Double, _ z: Double) -> Double {
-        guard ground.contains(x:x,z:z) else { return .nan }
-        return ground.floor(x:x,z:z)
+    func floor(_ x: Double, _ z: Double, _ cap: Double) -> Double {
+        ground.wheelFloor(x:x,z:z,cap:cap)
     }
 }
 
@@ -86,9 +87,9 @@ final class Drive {
         world = LocalWorld(ground)
         walker = Walker(ground:ground)
         let pointer = Unmanaged.passUnretained(world).toOpaque()
-        guard let active = PBExploreCreate({ context, x, z, _, _ in
+        guard let active = PBExploreCreate({ context, x, z, _, cap in
             guard let context else { return .nan }
-            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z)
+            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z,cap)
         }, pointer) else { throw ParkContentError.invalid("Could not create the drive") }
         handle = active
         PBExploreSetSurfaceQuery(active) { context, x, z in
@@ -102,18 +103,22 @@ final class Drive {
     @discardableResult func reset() -> Bool {
         relocate(explore.start,heading:explore.heading)
     }
-    @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double) -> Bool {
+    @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double, carrying guide: PBPose? = nil) -> Bool {
         guard p.x.isFinite, p.y.isFinite, heading.isFinite else { return false }
+        if world.ground.regional && !world.ground.ready(p,margin:1) { return false }
         if explore.walking {
             guard walker.place(p,heading:heading) else { return false }
+        } else if let guide {
+            guard PBExploreHandoff(handle,p.x+10320,p.y+1800,heading,guide) != 0 else { return false }
         } else if PBExploreReset(handle,p.x+10320,p.y+1800,heading) == 0 { return false }
+        world.ground.discardParkedContact()
         explore.arrive(p)
         return true
     }
     func setWeather(_ weather: SIMD4<Float>) {
         PBExploreSetWeather(handle,Double(weather.x),Double(weather.y),Double(weather.z))
     }
-    func halt() { PBExploreHalt(handle); walker.release() }
+    func halt() { PBExploreHalt(handle); walker.release(); world.ground.parkContact() }
     func release() { PBExploreRelease(handle); walker.release() }
     func stride(_ seconds:Double, travel:SIMD2<Double>, fast:Bool, stop:Bool, yaw:Double) -> PBPose {
         let after = walker.step(seconds,travel:travel,fast:fast,stop:stop,yaw:yaw)

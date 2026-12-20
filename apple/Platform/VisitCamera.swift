@@ -49,7 +49,7 @@ import simd
         else { rig.reset(heading:s.walking ? rig.yaw : drive.pose.heading,kart:!s.walking,snap:false) }
     }
     func changeView() {
-        guard !s.touring && !s.walking && flight == nil else { return }
+        guard (!s.touring || s.isRegionalDrive) && !s.walking && flight == nil else { return }
         rig.switchView()
         state.cameraIndex = rig.driverView ? 1:0
         s.signal(rig.driverView ? "Driver’s view":"Chase view")
@@ -70,12 +70,17 @@ import simd
         sync()
     }
     func returnFromFlight() {
+        if flight != nil { s.ground.restoreContact() }
         flight = nil
         state.cameraInfo = nil
         state.message = ""
         sync()
     }
     func launch() {
+        if s.isRegionalDrive {
+            guard s.takeOver() else { return }
+            sync()
+        }
         guard !s.touring else { return }
         if flight != nil { returnFromFlight(); return }
         guard Walker.canExitKart(drive.pose,ground:s.ground) else {
@@ -110,7 +115,9 @@ import simd
             parked.ticks &+= UInt64(clock*120)
             return parked
         }
-        if s.touring && (simd_length_squared(stick)>0.000001 || input.brake>0 || input.throttle>0) {
+        // Regional guide takeover runs in tourStep so a jump or boost
+        // reaches the vehicle on the same simulation tick as steering.
+        if s.touring && !s.isRegionalDrive && (simd_length_squared(stick)>0.000001 || input.brake>0 || input.throttle>0) {
             _ = s.takeOver()
             sync()
         }
@@ -123,7 +130,7 @@ import simd
             sync()
             rig.follow(dt,heading:p.heading,pace:abs(p.speed))
         }
-        rig.frame(p,dt:dt,ground:s.ground,rear:controls.rear && !s.walking && !s.touring)
+        rig.frame(p,dt:dt,ground:s.ground,rear:controls.rear && !s.walking && (!s.touring || s.isRegionalDrive))
         guideTurn.x += remainder(guideAim.x-guideTurn.x,2 * .pi)*(1-exp(-dt*29))
         guideTurn.y += (guideAim.y-guideTurn.y)*(1-exp(-dt*29))
         guideZoom += (guideScale-guideZoom)*(1-exp(-dt*15))

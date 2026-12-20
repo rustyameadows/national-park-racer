@@ -196,7 +196,7 @@ import simd
 
     /// Check the world before adding UI, then check that the overlay actually
     /// changed the image. This catches both a blank Metal pass and an empty HUD.
-    private static func save(_ target: MTLTexture, overlay: CGImage, file: URL) throws {
+    static func save(_ target: MTLTexture, overlay: CGImage, file: URL) throws {
         let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,

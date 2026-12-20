@@ -1,0 +1,295 @@
+import MetalKit
+import ImageIO
+import simd
+
+/// A resident plant library plus one moving set of terrain rings. Buffers are
+/// replaced atomically, so commands already on the GPU retain their old inputs.
+@MainActor final class RegionDraws {
+    struct Space {
+        var origin, center, panorama: V4
+    }
+    private struct Kit: Decodable {
+        struct Detail: Decodable {
+            let meshes: [String:[[Int]]]
+            let files: [String:ParkBlock]
+        }
+        let files: [String:ParkBlock]
+        let meshes: [String:[[Int]]]
+        let focus: Detail?
+    }
+    private struct Instance {
+        let a,b,c,ink: V4
+    }
+    private struct Part {
+        let count, start, base: Int
+        let range: Float
+        let detail: Bool
+    }
+    private struct Group {
+        let part: Part
+        var instances = [Instance]()
+        var low = V3(repeating: .infinity)
+        var high = V3(repeating: -.infinity)
+        var first = 0
+    }
+    private struct Species {
+        let first, end: Int
+        let granite, prone: Bool
+    }
+    private struct Mesh {
+        let vb,ib: MTLBuffer
+        init(_ device:MTLDevice,_ store:ParkContent,_ files:[String:ParkBlock]) throws {
+            guard let v=files["vb"], let i=files["ib"], v.size%32 == 0, i.size%4 == 0 else {
+                throw ParkContentError.invalid("Regional mesh layout")
+            }
+            vb = try RegionDraws.buffer(device,store.load(v))
+            ib = try RegionDraws.buffer(device,store.load(i))
+        }
+    }
+    private let device: MTLDevice
+    private let grid: MTLBuffer
+    private let kit: Kit
+    private let limits: [String:[Float]]
+    private let mesh, detail: Mesh
+    private let field, canopy, soilDepth, foliageDepth: MTLRenderPipelineState
+    private let crown, ink, board, grit: MTLTexture
+    private let origin: V3
+    private var groups = [Group]()
+    private var species = [Species]()
+    private var eyeAt = SIMD2<Float>(repeating: .infinity)
+    private var poses: MTLBuffer?
+    private var surface: Surface?
+    private(set) var instanceCount = 0
+    var active: Bool { surface != nil }
+    var showsWalk: Bool { surface?.space.center.z == 1 }
+    var showsSkull: Bool { surface?.space.center.w == 1 }
+    var center: SIMD2<Double>? { surface.map { [$0.patch.x,$0.patch.z] } }
+    private struct Surface {
+        let patch: RegionPatch
+        let vb: MTLBuffer
+        let road,junctions,overview,ao,bed,wide: MTLTexture
+        let space: Space
+    }
+    nonisolated private static func buffer(_ device:MTLDevice,_ data:Data) throws -> MTLBuffer {
+        guard !data.isEmpty, let b=data.withUnsafeBytes({ device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared) }) else {
+            throw ParkContentError.invalid("Regional Metal buffer")
+        }
+        return b
+    }
+    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,origin:SIMD3<Double>) throws {
+        self.device=device
+        self.origin=V3(origin)
+        let kit=try JSONDecoder().decode(Kit.self,from:store.manifest("JOTR-kit"))
+        self.kit=kit
+        limits=try JSONDecoder().decode([String:[Float]].self,from:store.manifest("JOTR-lod"))
+        mesh=try Mesh(device,store,kit.files)
+        detail=try kit.focus.map { try Mesh(device,store,$0.files) } ?? mesh
+        func texture(_ name:String,_ srgb:Bool = false) throws -> MTLTexture {
+            guard let page=kit.files[name] else { throw ParkContentError.invalid("Missing "+name) }
+            let bytes=try store.load(page)
+            if name != "waysides" {
+                return try MTKTextureLoader(device:device).newTexture(data:bytes,options:[.SRGB:srgb,.generateMipmaps:true])
+            }
+            // The wayfinding panels use a three-channel JPEG. Expand it to
+            // a known RGBA layout before upload. MetalKit cannot import the
+            // original decoder's RGB format on every Mac.
+            guard let source=CGImageSourceCreateWithData(bytes as CFData,nil),
+                  let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+                  (1...8192).contains(image.width), (1...8192).contains(image.height),
+                  let space=CGColorSpace(name:CGColorSpace.sRGB),
+                  let context=CGContext(data:nil,width:image.width,height:image.height,bitsPerComponent:8,
+                    bytesPerRow:image.width*4,space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { throw ParkContentError.invalid("Wayside exhibit image") }
+            context.draw(image,in:CGRect(x:0,y:0,width:image.width,height:image.height))
+            let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm_srgb,width:image.width,height:image.height,mipmapped:true)
+            spec.storageMode = .shared
+            spec.usage = .shaderRead
+            guard let tex=device.makeTexture(descriptor:spec),let pixels=context.data,
+                  let queue=device.makeCommandQueue(),let command=queue.makeCommandBuffer(),let blit=command.makeBlitCommandEncoder()
+            else { throw ParkContentError.invalid("Wayside texture") }
+            tex.replace(region:MTLRegionMake2D(0,0,image.width,image.height),mipmapLevel:0,withBytes:pixels,bytesPerRow:context.bytesPerRow)
+            blit.generateMipmaps(for:tex)
+            blit.endEncoding()
+            command.commit()
+            command.waitUntilCompleted()
+            if let error=command.error { throw error }
+            return tex
+        }
+        crown=try texture("leaves")
+        ink=try texture("inscriptions")
+        board=try texture("waysides",true)
+        grit=try texture("scree")
+        var indices=[UInt16]()
+        for z in 0..<32 {
+            for x in 0..<32 {
+                let i=UInt16(z*33+x)
+                indices += [i,i+33,i+1,i+1,i+33,i+34]
+            }
+        }
+        grid=try Self.buffer(device,indices.withUnsafeBytes { Data($0) })
+        func pipe(_ vs:String,_ fs:String) throws -> MTLRenderPipelineState {
+            let d=MTLRenderPipelineDescriptor()
+            d.label=vs
+            d.vertexFunction=library.makeFunction(name:vs)
+            d.fragmentFunction=library.makeFunction(name:fs)
+            d.depthAttachmentPixelFormat = .depth32Float
+            if fs != "countryCut" { d.colorAttachments[0].pixelFormat = .rgba16Float }
+            return try device.makeRenderPipelineState(descriptor:d)
+        }
+        field=try pipe("countryVertex","countryFragment")
+        canopy=try pipe("standVertex","standFragment")
+        soilDepth=try pipe("countryDepth","countryCut")
+        foliageDepth=try pipe("standDepth","countryCut")
+    }
+    private func texture(_ bytes:Data,_ side:Int,float:Bool=false) throws -> MTLTexture {
+        guard (1...4096).contains(side),bytes.count==side*side*4 else { throw ParkContentError.invalid("Invalid regional raster \(side)², \(bytes.count) bytes") }
+        let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:float ? .r32Float:.rgba8Unorm,width:side,height:side,mipmapped:false)
+        d.usage = .shaderRead
+        d.storageMode = .shared
+        guard let t=device.makeTexture(descriptor:d) else { throw ParkContentError.invalid("Terrain raster allocation") }
+        bytes.withUnsafeBytes { t.replace(region:MTLRegionMake2D(0,0,side,side),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:side*4) }
+        return t
+    }
+    private func register(_ names:[String]) throws {
+        guard groups.isEmpty else { return }
+        var catalogue=[Group](), kinds=[Species]()
+        for name in names {
+            guard var descriptors=kit.meshes[name],let ranges=limits[name] else { throw ParkContentError.invalid("Regional object "+name) }
+            if let haze=kit.meshes["haze"+name]?.first { descriptors.append(haze) }
+            let close=kit.focus?.meshes[name] ?? []
+            let first=catalogue.count
+            for (i,d) in (close+descriptors).enumerated() {
+                guard d.count==3,d[0]>0,d[1]>=0,d[2]>=0,d[0]+d[1]<=(i<close.count ? detail:mesh).ib.length/4,
+                      d[2]<(i<close.count ? detail:mesh).vb.length/32 else { throw ParkContentError.invalid("Invalid region LOD "+name) }
+                let distance = ranges.indices.contains(i) ? ranges[i]:0
+                catalogue.append(Group(part:Part(count:d[0],start:d[1],base:d[2],range:distance,detail:i<close.count)))
+            }
+            kinds.append(Species(first:first,end:catalogue.count,granite:name.hasPrefix("rock"),prone:name.hasPrefix("crossing") || name=="groveRail" || (name.hasPrefix("log") && name != "log0" && name != "log1")))
+        }
+        groups=catalogue
+        species=kinds
+    }
+    func install(_ p:RegionPatch) throws {
+        guard p.vb.count==p.blocks.count*1089*32,p.blocks.allSatisfy({ $0.count==8 && $0[0]>=0 && Int($0[0])+1089<=p.vb.count/32 }),
+              p.scale>0,p.overview.count>=3,p.actors.count%40==0,p.horizon.count%8==0 else { throw ParkContentError.invalid("Malformed terrain patch") }
+        try register(p.meshNames)
+        let walk=p.gapToWalk(x:p.x,z:p.z) > -1950
+        let skull=p.hasSkullRim && p.gapToSkull(x:p.x,z:p.z) > -816
+        let space=Space(origin:V4(origin,Float(1/p.scale)),center:V4(Float(p.x),Float(p.z),walk ? 1:0,skull ? 1:0),
+                        panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),p.valleyBed == nil ? 0:1))
+        let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(p.mask,1024),junctions:texture(p.junctions,512),
+                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.alt,257,float:true),wide:texture(p.valleyBed ?? p.alt,257,float:true),space:space)
+        surface=next
+        eyeAt=SIMD2(repeating:.infinity)
+    }
+    /// Keep model transforms in per-species, per-LOD buckets as the original
+    /// actor list is shared with contact. Re-bin only after 4.2 m of motion.
+    private func update(_ p:RegionPatch,_ eye:V3) {
+        let at=SIMD2(eye.x+origin.x,eye.z+origin.z)
+        if simd_distance_squared(eyeAt,at)<4.2*4.2 { return }
+        eyeAt=at
+        for i in groups.indices {
+            groups[i].instances.removeAll(keepingCapacity:true)
+            groups[i].low = V3(repeating:.infinity)
+            groups[i].high = V3(repeating:-.infinity)
+        }
+        p.actors.withUnsafeBytes { bytes in
+            p.horizon.withUnsafeBytes { raw in
+                let a=bytes.bindMemory(to:Float.self),horizon=raw.bindMemory(to:UInt32.self)
+                var j=0
+                for i in stride(from:0,to:a.count,by:10) {
+                    var far:Float=0
+                    if j+1<horizon.count,Int(horizon[j])==i { far=Float(horizon[j+1]); j+=2 }
+                    let id=Int(a[i])
+                    guard species.indices.contains(id) else { continue }
+                    let k=species[id],x=a[i+1],y=a[i+2],z=a[i+3],w=a[i+4],h=a[i+5],l=a[i+6]
+                    let r=k.granite ? max(1,min(3.86,max(w,h,l)*0.218)) : 1
+                    let d=simd_distance_squared(SIMD2(x,z),at)
+                    for slot in k.first..<k.end {
+                        let end=max(groups[slot].part.range*r,slot == k.end-1 ? far:0)
+                        if d>=end*end { continue }
+                        let c=cos(a[i+7]),s=sin(a[i+7]),m=a[i+8]
+                        let v=k.prone ? sin(a[i+9]):0,t=k.prone ? cos(a[i+9]):1
+                        let transform=Instance(a:V4(w*c*t,-h*v*c,-l*s,x),b:V4(w*v,h*t,0,y),c:V4(w*s*t,-h*v*s,l*c,z),
+                                               ink:V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]))
+                        let position=V3(x,y,z)-origin
+                        groups[slot].instances.append(transform)
+                        groups[slot].low=simd_min(groups[slot].low,position)
+                        groups[slot].high=simd_max(groups[slot].high,position)
+                        break
+                    }
+                }
+            }
+        }
+        let count=groups.reduce(0) { $0+$1.instances.count }
+        guard count>0,let buffer=device.makeBuffer(length:count*64,options:.storageModeShared) else { poses=nil; instanceCount=0; return }
+        var offset=0
+        for i in groups.indices where !groups[i].instances.isEmpty {
+            groups[i].first=offset
+            groups[i].instances.withUnsafeBytes { buffer.contents().advanced(by:offset*64).copyMemory(from:$0.baseAddress!,byteCount:$0.count) }
+            offset+=groups[i].instances.count
+        }
+        poses=buffer
+        instanceCount=count
+    }
+    func bindWalk(_ encoder:MTLRenderCommandEncoder) {
+        guard let surface else { return }
+        var data=surface.space
+        encoder.setVertexBytes(&data,length:MemoryLayout<Space>.stride,index:8)
+        encoder.setFragmentBytes(&data,length:MemoryLayout<Space>.stride,index:8)
+        encoder.setVertexTexture(surface.bed,index:0)
+        encoder.setVertexTexture(surface.wide,index:1)
+        encoder.setFragmentTexture(surface.road,index:15)
+    }
+    func draw(_ e:MTLRenderCommandEncoder,clip:Matrix,eye:V3,shadows:Bool) {
+        guard let fieldData=surface else { return }
+        let p=fieldData.patch
+        update(p,eye)
+        bindWalk(e)
+        e.setCullMode(.none)
+        let m=clip.transpose.columns
+        let planes=[m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2]
+        let absolute=planes.map { simd_abs($0) }
+        func visible(_ center:V3,_ half:V3)->Bool {
+            let a=V4(center,1),b=V4(half,0)
+            for j in 0..<6 where dot(planes[j],a)+dot(absolute[j],b)<0 { return false }
+            return true
+        }
+        if shadows { e.setFragmentTexture(crown,index:0) }
+        else {
+            e.setFragmentTexture(fieldData.junctions,index:16)
+            e.setFragmentTexture(fieldData.overview,index:17)
+            e.setFragmentTexture(fieldData.ao,index:18)
+            e.setFragmentTexture(grit,index:19)
+        }
+        e.setRenderPipelineState(shadows ? soilDepth:field)
+        e.setVertexBuffer(fieldData.vb,offset:0,index:0)
+        let inv=Float(1/p.scale)
+        for row in p.blocks {
+            if shadows && row[1]>1 { continue }
+            let center=V3(Float(row[2]),Float(row[3]),Float(row[4]))*inv-origin
+            let half=V3(Float(row[5]),Float(row[6]),Float(row[7]))*inv+0.42
+            if !visible(center,half) { continue }
+            e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:grid,indexBufferOffset:0,
+                                    instanceCount:1,baseVertex:Int(row[0]),baseInstance:0)
+        }
+        guard let poses else { return }
+        e.setRenderPipelineState(shadows ? foliageDepth:canopy)
+        if !shadows {
+            e.setFragmentTexture(crown,index:4)
+            e.setFragmentTexture(ink,index:5)
+            e.setFragmentTexture(board,index:16)
+        }
+        e.setVertexBuffer(poses,offset:0,index:3)
+        var prior:Bool?
+        for g in groups where !g.instances.isEmpty {
+            let part=g.part
+            if shadows && part.range>135 && part.count<400 { continue }
+            guard visible((g.low+g.high)*0.5,(g.high-g.low)*0.5+V3(32,55,32)) else { continue }
+            let source=part.detail ? detail:mesh
+            if prior != part.detail { e.setVertexBuffer(source.vb,offset:0,index:0); prior=part.detail }
+            e.drawIndexedPrimitives(type:.triangle,indexCount:part.count,indexType:.uint32,indexBuffer:source.ib,
+                                    indexBufferOffset:part.start*4,instanceCount:g.instances.count,baseVertex:part.base,baseInstance:g.first)
+        }
+    }
+}

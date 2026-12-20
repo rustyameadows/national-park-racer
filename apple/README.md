@@ -1,8 +1,10 @@
-# PARKBOUND for Mac · 0.5
+# PARKBOUND for Mac · 0.6
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
-The native Mac game runs offline on Apple silicon. It includes 13 three-lap courses, 12 drivers, local split screen, Model Studio and five Explore trailheads. The five entries cover four local landscapes. Wider regional terrain and some race detail remain outside this build. See [Park data coverage](PARK_DATA.md) for the exact scope and how to check a built app.
+**For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
+
+The game runs offline on Apple silicon. This build includes 13 three-lap courses, 12 drivers, local split-screen racing, Model Studio and five Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## The desk and controllers
 
@@ -74,7 +76,29 @@ Both players have independent cameras, items, auto gas and finish times. D-pad d
 
 ## Explore
 
-Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ to choose **Free drive**, **On foot** or **Guided visit**. In the first two modes, use the bracket keys or LB / RB to change **Start at**. The three nature trails have 19 additional arrival points between them. Press Return or A to start. M on the keyboard or X on the controller opens the map first. A guided visit starts at the first view or on the shared Skull Rock loop. You can also launch the guide from your current spot with G.
+Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ to choose **Free drive**, **On foot** or **Guided visit**. Use the bracket keys or LB / RB to change **Start at**. Press Return or A to begin. In Free drive or On foot, M or X opens the map first. From a controller, press RT at the desk to open Explore.
+
+### Joshua Tree atlas
+
+**M or View** opens the whole park from any Joshua Tree location. Start from Hidden Valley, Skull Rock or Jumbo Rocks and keep moving. Roads, trails, rocks and vegetation load around you. Map travel can pause briefly while the destination loads. The 25 stops include the three entrances, Keys View, Cholla Cactus Garden, Arch Rock and Heart Rock. The nine regional drives and Skull Rock loop use the original route data.
+
+| On the park atlas | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Choose a place, or a site in the campsite list | ↑ / ↓ | D-pad up / down |
+| Cycle through guided drives | ← / → | D-pad left / right |
+| Start the selected drive or find the next guide | G | Y |
+| Pan under the center target | WASD or drag | Left stick |
+| Zoom | Wheel, pinch or + / − | Right stick, triggers or shoulders |
+| Find me / fit the park | R / Home | L3 / R3 |
+| Select a point, then travel | Return or click, then Go here | A, then A |
+| Pin the destination and close | P | X |
+| Open the local trail guide | T | Menu |
+| Return from the local guide to the atlas | C | LT |
+| Close the atlas | M or Escape | View or B |
+
+**Camping.** Choose a campground and press **L** or click **Sites**. Select a site number to see its table and roadside arrival. Use Return to travel or P to pin the table. Press L again for all stops. With a controller, zoom in at a campground, move the center target over a site number and press A to select it, then A to travel. The atlas covers all 517 sites, including the 124 at Jumbo Rocks.
+
+**Guided drives.** Steer, accelerate, brake, boost, jump or press G / tap D-pad down to take over. To rejoin, face along a route within 4.3 m of the guide line and press G or tap D-pad down. The driver releases the controls at the end. **U** undoes a trip. From the road, keys 1–5 recall the Hidden Valley lookouts. Inside Hidden Valley the local trail guide also includes the Lost & Found journal.
 
 | On the ground | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -97,7 +121,7 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 In a kart, Shift or a trigger accelerates and boosts even from rest. Hold the normal accelerator as you release boost to keep driving. Press **C** to look around without holding the mouse button. Escape releases the mouse first. Use **Restart** in the pause panel to return to the selected start. To change from walking to driving, find a flat spot with room for the kart.
 
-### Map, lookouts and travel
+### Local trail guide, lookouts and travel
 
 North is up. The red line is the guided loop and the teal line traces your recent route. A destination arrow points straight at your pin. You choose a way around obstacles. Click **Parks** to change trailheads. The coordinates describe the simulated world. Use official park maps for a real visit.
 
@@ -119,7 +143,7 @@ RT requires an active cursor. Move the left stick first. Use LB / RB to return t
 
 **Skull Rock and Jumbo Rocks** share a 2.75 km loop. Guided travel from the Skull Rock trailhead includes a slower overlook approach. Open **Campsites** for all 124 numbered Jumbo Rocks sites. Use Q / E or LB / RB to step through them, or click a group and use the ±1 and ±10 buttons. Each number marks a picnic table. Click it to pin the table or right-click to travel. Return or A with a site selected places you on the nearest corrected road facing the table. The atlas uses 25 campground lanes.
 
-**Guided visits** follow the loop automatically. To stop at a nearby lookout while exploring on foot, press Return or tap D-pad up. Hidden Valley, Hall of Mosses and Cook’s Meadow each have five lookouts with field notes. Press 1–5 to go straight to a view, or Q / E or LB / RB during a tour to change views. Looking around at a stop pauses the countdown. Press G or D-pad down to continue from a view or pause and resume the moving guide. Move, press Return or press A to take over. Visited views stay marked until you quit. U returns to the previous spot after a jump or a guide handoff.
+**Guided walks** follow the loop automatically. To stop at a nearby lookout while exploring on foot, press Return or tap D-pad up. Hidden Valley, Hall of Mosses and Cook’s Meadow each have five lookouts with field notes. Press 1–5 to go straight to a view, or Q / E or LB / RB during a tour to change views. Looking around at a stop pauses the countdown. Press G or D-pad down to continue from a view or pause and resume the moving guide. Move, press Return or press A to take over. Visited views stay marked until you quit. U returns to the previous spot after a jump or a guide handoff.
 
 ### Lost & Found
 
@@ -167,7 +191,7 @@ The gauges show mph. The map and free camera use metres. **Settings → Renderin
 
 ## Build and run
 
-Use macOS 15 or later on Apple silicon, full Xcode and the repository’s checked-in GPU bundles and support files. Open `apple/Parkbound.xcodeproj`, select **Parkbound** and **My Mac**, then run. The command-line Release build uses local signing. From the repository root, run the following commands.
+Use macOS 15 or later on Apple silicon, full Xcode with the Metal toolchain, Node 22.7 or newer, esbuild and the repository’s GPU bundles and support files. Install the two build tools with `brew install node esbuild` if needed. Set `NODE` and `ESBUILD` to their executable paths for nonstandard installations. Open `apple/Parkbound.xcodeproj`, select **Parkbound** and **My Mac**, then run. The command-line Release build uses local signing. From the repository root, run the following commands.
 
 ```sh
 apple/Tools/setup.sh
@@ -177,7 +201,7 @@ open apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 
 Setup looks in `/Applications/Xcode.app` by default. Set `DEVELOPER_DIR` for another installation. It checks the bundled assets and downloads the matching Metal toolchain from Apple if needed. Xcode’s Python 3 stages the verified game data. After adding sources or changing `project.yml`, run `apple/Tools/build.sh --generate` with XcodeGen 2.40 or newer.
 
-The game uses Swift 6, Metal and a C++20 driving core. Race simulation runs at 60 Hz and Explore kart physics at 120 Hz. The two split cameras share a scene and driver poses while maintaining independent view histories. For development, `PARKBOUND_GPU` can point at a matching staged bundles folder. The app runs without Godot. To regenerate the offline cast data, run `apple/Tools/setup.sh --with-godot`, `apple/Geometry/regenerate-cast.sh` and `apple/Geometry/regenerate-acting.sh` with the pinned Godot 4.5.1 tool.
+The game uses Swift 6, Metal and a C++20 driving core. JavaScriptCore runs the bundled production terrain and placement code on a serial worker. Local signing enables the JIT entitlement for this worker. Players need neither Node nor a network connection. Race simulation runs at 60 Hz and Explore kart physics at 120 Hz. The two split cameras share a scene and driver poses while maintaining independent view histories. For development, `PARKBOUND_GPU` can point at a matching staged bundles folder. The app runs without Godot. To regenerate the offline cast data, run `apple/Tools/setup.sh --with-godot`, `apple/Geometry/regenerate-cast.sh` and `apple/Geometry/regenerate-acting.sh` with the pinned Godot 4.5.1 tool.
 
 ## Verify
 
@@ -186,6 +210,10 @@ Run these from the repository root. For the three regional terrain exports, run 
 ```sh
 apple/Tools/test.sh
 apple/Tools/test.sh --metal
+REGION_ALL_STARTS=1 apple/Tests/test-region-worker.sh JOTR
+apple/Tests/test-region-contacts.sh
+apple/Tests/test-guide-handoff.sh
+apple/Tests/test-atlas.sh
 ```
 
 For individual checks and recordings, use the built executable.
@@ -200,10 +228,12 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 "$game" --split-smoke /tmp/ParkboundSplit --film
 "$game" --visit-smoke /tmp/ParkboundVisits
 "$game" --flight-smoke /tmp/ParkboundFlight --film
+"$game" --region-smoke /tmp/ParkboundJoshua --film
+"$game" --region-smoke /tmp/ParkboundEast --east
 "$game" --smoke /tmp/SkullRock --road
 "$game" --window-smoke
 ```
 
-The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
+The regional checks render all 25 starts from both scene origins, step the kart and verify campsite travel and undo. The first also records a silent, offline `Joshua-Tree.mp4` at 1440 × 900 and 60 fps. Its playback rate is independent of real-time performance. The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.

@@ -38,10 +38,10 @@ static float3 racePosition(RaceVertex raw, RaceObject t, constant Frame& f) {
     return float3(dot(t.a,point),dot(t.b,point),dot(t.c,point));
 }
 
-vertex Out raceVertex(uint id [[vertex_id]], uint key [[instance_id]],
-                      const device RaceVertex *vertices [[buffer(0)]], constant Frame& f [[buffer(1)]],
-                      const device RaceObject *objects [[buffer(3)]], const device uint *exposure [[buffer(4)]],
-                      constant uint2& limits [[buffer(5)]]) {
+static Out makeRaceVertex(uint id, uint key,
+                      const device RaceVertex *vertices, constant Frame& f,
+                      const device RaceObject *objects, const device uint *exposure,
+                      constant uint2& limits) {
     RaceVertex raw = vertices[id];
     RaceObject t = objects[key];
     float3 p = racePosition(raw,t,f);
@@ -66,6 +66,13 @@ vertex Out raceVertex(uint id [[vertex_id]], uint key [[instance_id]],
     if (raw.kind == 0 || raw.kind == 2) ink.rgb = t.extra.rgb;
     return {f.viewProjection*float4(p,1),p,normal,ink.rgb,float3(raw.position),
             float(raw.kind),float2(raw.uv),ink.a,open};
+}
+
+vertex Out raceVertex(uint id [[vertex_id]], uint key [[instance_id]],
+                      const device RaceVertex *vertices [[buffer(0)]], constant Frame& f [[buffer(1)]],
+                      const device RaceObject *objects [[buffer(3)]], const device uint *exposure [[buffer(4)]],
+                      constant uint2& limits [[buffer(5)]]) {
+    return makeRaceVertex(id,key,vertices,f,objects,exposure,limits);
 }
 
 struct RaceCut { float4 position [[position]]; float2 uv; float alpha; uint kind [[flat]]; };
