@@ -25,7 +25,7 @@ const Pads=(()=>{
   if(!localPath||typeof EventSource==='undefined'||!rawHat(p))return null;
   const inTest=$('sheet').open&&(['pad','remap','learn','calibrate'].includes(activeSheet)||
    (activeSheet==='diagram'&&$('detailArt')?.dataset.mode==='live'));
-  if(document.hidden||!document.hasFocus()||!(inTest||playing&&!$('sheet').open)
+  if(document.hidden||!document.hasFocus()||!(inTest||playing&&(!$('sheet').open||activeSheet==='atlas'))
      ||(p.axes[2]!==0&&p.axes[5]!==0)){
    closeLocal();return null;
   }
@@ -152,7 +152,7 @@ const Pads=(()=>{
  }
  const active=b=>b?.pressed||b?.value>.5;
  const signals=p=>p.buttons.slice(0,16).some(active)||p.axes.some(a=>Math.abs(a)>.28);
- const seen=new Map(),guard=new Set(),starting=new Set(),launchButtons=new Map();
+ const seen=new Map(),guard=new Set(),starting=new Set(),launchButtons=new Map(),mapSticks=new Map();
  // A fast renderer can present the first frame before Godot has sampled
  // the controller. Suppress each already-held button through launch, then
  // free that one button on release. Steering and orbit stay independent.
@@ -163,7 +163,17 @@ const Pads=(()=>{
    if(held.some(Boolean))launchButtons.set(pad.index,held);
   }
  }
+ // Close the atlas on a press, without waiting for a neutral controller.
+ // Only the controls carried across the boundary need to be released.
+ function leaveMap(pad){
+  if(!pad)return;
+  const held=pad.buttons.map(b=>!!(b?.pressed||b?.value>.14));
+  if(held.some(Boolean))launchButtons.set(pad.index,held);
+  const sticks=[0,2].map(i=>Math.hypot(pad.axes[i],pad.axes[i+1])>.16);
+  if(sticks.some(Boolean))mapSticks.set(pad.index,sticks);
+ }
  function forget(index){
+  mapSticks.delete(index);
   if(local?.index===index)closeLocal();
   launchButtons.delete(index);profiles.delete(index);neutral.delete(index);seen.delete(index);guard.delete(index);starting.delete(index);
  }
@@ -177,7 +187,7 @@ const Pads=(()=>{
   if(!p?.connected)return null;
   if(seen.has(p.index)&&seen.get(p.index)!==p.id)forget(p.index);
   const hub=linuxHub(p),kind=identify(p),{key,cfg}=configuration(p,kind);
-  const bits=hub?localTriggers(p,engine):null;
+  const bits=hub?localTriggers(p,$('sheet').open?!engine:engine):null;
   const look=hub?'34':layoutFor(p,cfg.layout);
   const standard=p.mapping==='standard';
   // The Linux Game Controller Hub reports the PRINTED Switch 2 buttons
@@ -238,6 +248,14 @@ const Pads=(()=>{
    }
    if(!held.some(Boolean))launchButtons.delete(p.index);
   }
+  const sticks=mapSticks.get(p.index);
+  if(sticks){
+   for(let j=0;j<2;j++){
+    if(Math.hypot(axes[2*j],axes[2*j+1])<.16)sticks[j]=false;
+    if(sticks[j]&&engine)axes[2*j]=axes[2*j+1]=0;
+   }
+   if(!sticks[0]&&!sticks[1])mapSticks.delete(p.index);
+  }
   pad.blocked=guard.has(p.index);
   if(engine&&(pad.blocked||$('sheet').open||document.hidden||unfocused)){
    pad.axes=[0,0,0,0];pad.buttons=buttons.map(()=>blank);
@@ -274,6 +292,6 @@ const Pads=(()=>{
   if(pair.length>2)scan=null;
   return options.includes(pair)?pair:'';
  };
- return {poll,raw,signals,active,armLaunch,update,reset,exchange,families,styles,hasEastA,connectedName,
+ return {poll,raw,signals,active,armLaunch,leaveMap,update,reset,exchange,families,styles,hasEastA,connectedName,
   block:pad=>{if(pad)guard.add(pad.index)},get unavailable(){return unavailable}};
 })();

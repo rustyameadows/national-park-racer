@@ -128,9 +128,11 @@ function controls(){
   ]);
   html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap for a burst or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
    ((!playing||window.parkScene?.roam)?section('WebGPU park map',[
-    ['Choose a stop',k(16),'↑ / ↓'],['Choose a guided drive',k(14,15),'← / →'],['Pick open ground',k(17),'Click'],
+    ['Pan map',k(16),'Drag or W A S D'],['Zoom',k(17)+' or '+k(6,7),'Wheel or − / +'],
+    ['Browse stops',k(12,13),'↑ / ↓'],['Browse drives',k(14,15),'← / →'],
+    ['Select map point',k(0),'Click'],
     ['Go here',k(0),'Enter'],['Guided drive',k(3),'G'],['Drop a pin',k(2),'P'],
-    ['Zoom',k(4,5),'− / +'],['Fit park',k(11),'Home'],['Trail guide',k(9),'T']
+    ['Find me',k(10),'R'],['Fit park',k(11),'Home'],['Trail guide',k(9),'T'],['Resume',k(1,8),'M or Esc']
    ]):'')+section('Guided visit &amp; trail guide',[
     ['Take over',k(0),'Enter'],['Choose a lookout',k(4,5),'Q / E'],['Visit or pin',k(0),'Enter / click'],
     ['Travel to cursor',k(7),'Right-click'],['Lost &amp; Found',k(15),'L'],['Return to loop',k(14),'T']

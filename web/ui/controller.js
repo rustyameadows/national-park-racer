@@ -115,16 +115,62 @@ const Controller=(()=>{
    if(params.get('setup')==='controller'&&!playing&&!launching&&!sheetEl.open)Guide.start('desk',params.get('choose')==='1'?'setup':undefined);
   }
  }
+ // The map is a direct manipulation surface. Its per-control latch allows
+ // a held throttle or a steering input on entry, without losing B or zoom.
+ let mapState=null;
+ function mapInput(atlas,p,t){
+  if(!p||p.blocked){mapState=null;return}
+  const buttons=p.buttons.map(b=>Math.max(b?.pressed?1:0,b?.value||0));
+  const axes=p.axes.slice();
+  if(mapState?.atlas!==atlas||mapState.index!==p.index||mapState.id!==p.id){
+   mapState={atlas,index:p.index,id:p.id,held:buttons.map(v=>v>.14),
+    sticks:[0,2].map(i=>Math.hypot(axes[i],axes[i+1])>.21),before:buttons,clock:t,again:0};
+   return;
+  }
+  const st=mapState,dt=Math.min(64,Math.max(0,t-st.clock));st.clock=t;
+  for(let j=0;j<2;j++){
+   const k=2*j;
+   if(Math.hypot(axes[k],axes[k+1])<.21)st.sticks[j]=false;
+   if(st.sticks[j])axes[k]=axes[k+1]=0;
+  }
+  for(let i=0;i<buttons.length;i++){
+   if(buttons[i]<.14)st.held[i]=false;
+   if(st.held[i])buttons[i]=0;
+  }
+  const before=st.before;st.before=buttons;
+  if(source!=='pad')return;
+  const edge=k=>buttons[k]>.5&&!(before[k]>.5);
+  const command=name=>{
+   if(['ok','driver','options','local','back'].includes(name))Pads.leaveMap(p);
+   if(name==='back')sheetEl.close();else atlas.command(name);
+  };
+  if(edge(1)||edge(8)){command('back');return}
+  if(atlas.wait)return;
+  const action=['ok',null,'options','driver',null,null,null,null,null,'local','you','fit'];
+  for(let i=0;i<action.length;i++){
+   if(action[i]&&edge(i)){command(action[i]);return}
+  }
+  for(let n=12;n<16;n++){
+   if(buttons[n]>.5){
+    if(edge(n)||t>=st.again){
+     st.again=t+(edge(n)?345:141);
+     command(['up','down','left','right'][n-12]);
+    }
+    return;
+   }
+  }
+  // Use the same mapped analog triggers as boost. Bumpers are a fallback
+  // on raw pads that advertise neither analog trigger to the browser.
+  const plus=Math.max(buttons[5],buttons[7]),minus=Math.max(buttons[4],buttons[6]);
+  const hold=Math.max(0,plus-.14)-Math.max(0,minus-.14);
+  atlas.move(axes[0],axes[1],axes[3],hold/.86,dt);
+ }
  function read(p){
   if(!p||p.blocked)return '';
   const down=n=>Pads.active(p.buttons[n]);
   if(sheetEl.open&&activeSheet==='pause'&&down(2)&&$('snapshot'))return 'photo';
   if(playing&&sheetEl.open&&activeSheet==='pause'&&down(9))return 'resume';
   if(down(1)||down(8))return 'back';
-  if(sheetEl.open&&activeSheet==='atlas'){
-   if(down(9))return 'local';
-   if(down(11))return 'fit';
-  }
   if(down(0)||down(9))return 'ok';
   if(down(2))return 'options';
   if(down(3))return 'driver';
@@ -138,7 +184,7 @@ const Controller=(()=>{
  }
  function tick(t){
   requestAnimationFrame(tick);
-  if(!document.hasFocus()||document.hidden){last='';armed=false;unlock=null;downLast=true;return}
+  if(!document.hasFocus()||document.hidden){mapState=null;last='';armed=false;unlock=null;downLast=true;return}
   const list=Pads.poll();
   if(Duo.poll(list,t))return;
   choosePad(Duo.live?list.map(p=>p&&Duo.allowed(p.index)?p:null):list);
@@ -152,7 +198,7 @@ const Controller=(()=>{
    }
   }
   const atlas=sheetEl.open&&activeSheet==='atlas'?fieldAtlas:null;
-  if(atlas&&pad&&!pad.blocked&&source==='pad'&&armed)atlas.aim(pad.axes[2],pad.axes[3],t);
+  if(atlas){mapInput(atlas,pad,t);return}
   const k=read(pad);
   if(!k){
    last='';armed=true;
@@ -172,12 +218,6 @@ const Controller=(()=>{
    }
    return;
   }
-  if(atlas){
-   // A synchronous dialog.close() precedes its close event by a frame.
-   // Guard held shortcuts before the engine next polls the same button.
-   if(k==='local'||k==='ok'||k==='driver'||k==='options')Pads.block(pad);
-   atlas.command(k);return;
-  }
   if(!sheetEl.open&&['driver','options'].includes(k)){
    $(k).click();focus(home());return;
   }
@@ -193,7 +233,9 @@ const Controller=(()=>{
   input(e.pointerType==='touch'?'touch':'keyboard');unlock=null;
  },true);
  sheetEl.addEventListener('close',()=>{
-  if(pad&&Pads.signals(pad))Pads.block(pad);
+  mapState=null;
+  if(activeSheet==='atlas')Pads.leaveMap(pad);
+  else if(pad&&Pads.signals(pad))Pads.block(pad);
   unarm();
   if(pad&&source==='pad'&&!playing&&!launching)focus(home());
  });

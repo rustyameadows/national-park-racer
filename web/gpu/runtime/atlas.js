@@ -54,6 +54,7 @@ export class Atlas{
   const closest=closestStop(this.self,this.points);
   const suggested=this.points.find(p=>this.hasDrive(p));
   this.select(closest.i===0&&suggested?suggested:closest);
+  this.focus='you';this.cx=this.self.x;this.cz=this.self.z;
   this.tool('local').onclick=()=>{
    if(this.wait)return;
    this.dialog.close();
@@ -61,8 +62,8 @@ export class Atlas{
   };
   this.tool('start').onclick=()=>this.load(false);
   this.tool('tour').onclick=()=>this.load(true);
-  this.tool('fit').onclick=()=>{this.cx=this.image.midX;this.cz=this.image.midZ;this.zoom=1;this.redraw()};
-  this.tool('you').onclick=()=>{this.cx=this.self.x;this.cz=this.self.z;this.zoom=Math.max(this.zoom,Math.min(190,.52/this.base));this.redraw()};
+  this.tool('fit').onclick=()=>this.fit();
+  this.tool('you').onclick=()=>this.findMe();
   this.tool('out').onclick=()=>this.scaleAt(.48);
   this.tool('in').onclick=()=>this.scaleAt(2.1);
   this.tool('pin').onclick=()=>{
@@ -106,30 +107,52 @@ export class Atlas{
   const b=this.buttons[i];
   this.select(list[i]);b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
  }
+ findMe(){
+  if(this.wait)return;
+  this.cx=this.self.x;this.cz=this.self.z;this.cursor=null;
+  this.zoom=Math.max(1,clamp(this.r.mapScale||.44,.21,4)/this.base);
+  this.focus='you';this.redraw();this.help();
+ }
+ fit(){
+  if(this.wait)return;
+  this.cx=this.image.midX;this.cz=this.image.midZ;this.zoom=1;this.cursor=null;
+  this.focus='park';this.redraw();this.help();
+ }
  command(action){
   if(this.wait)return;
-  if(this.cursor)this.pick();
-  if(action==='driver'&&!this.hasDrive(this.chosen)){this.step(1,true);return}
   if(action==='up'||action==='down'){this.step(action==='up'?-1:1);return}
   if(action==='left'||action==='right'){this.step(action==='left'?-1:1,true);return}
-  const tool={driver:'tour',ok:'start',options:'pin',prev:'out',next:'in',local:'local',fit:'fit'}[action];
+  if(action==='fit'){this.fit();return}
+  if(action==='you'){this.findMe();return}
+  if(this.cursor&&(action==='ok'||action==='options')){
+   this.pick();
+   if(action==='ok'||!this.chosen)return;
+  }
+  if(action==='driver'&&!this.hasDrive(this.chosen)){this.step(1,true);return}
+  if(action==='ok'&&this.focus==='you'){
+   if(this.chosen)this.select(this.chosen);
+   else this.step(1);
+   return;
+  }
+  const tool={driver:'tour',ok:'start',options:'pin',local:'local'}[action];
   const button=tool&&this.tool(tool);
   if(button&&!button.hidden&&!button.disabled)button.click();
  }
- aim(x,y,t){
-  const dt=Math.min(45,t-(this.tick||t));this.tick=t;
-  if(this.wait||!this.w||!this.h||!this.scale)return;
+ move(x,y,stick,trigger,dt){
+  if(!dt||this.wait||!this.scale)return;
+  // Left stick pans the paper beneath a fixed centre target. Easing
+  // happens in pixels, so fine control stays the same at any zoom.
   const v=Math.hypot(x,y);
-  if(v<.24){if(this.cursor)this.pick();return}
-  // Move a cursor with the right stick. Near an edge, pan the map under
-  // the cursor. The dead zone and sensitivity do not affect driving.
-  const speed=Math.pow(clamp((v-.24)/.76,0,1),1.6)*dt*.47/v;
-  const c=this.cursor||[this.w/2,this.h/2];
-  const u=c[0]+x*speed,w=c[1]+y*speed;
-  this.cursor=[clamp(u,25,this.w-25),clamp(w,25,this.h-25)];
-  this.cx+=(u-this.cursor[0])/this.scale;
-  this.cz+=(w-this.cursor[1])/this.scale;
-  this.redraw();
+  if(v>.22){
+   const pace=clamp(Math.min(this.w,this.h)*.92,320,940);
+   const m=Math.pow(clamp((v-.22)/.78,0,1),1.64)*dt*.001*pace/(v*this.scale);
+   this.cx+=x*m;this.cz+=y*m;
+   if(!this.cursor){this.cursor=[this.w/2,this.h/2];this.focus='aim';this.help()}
+   this.redraw();
+  }
+  const z=-Math.sign(stick)*Math.pow(clamp((Math.abs(stick)-.23)/.77,0,1),1.34);
+  const level=clamp(z+trigger,-1,1);
+  if(level)this.scaleAt(Math.exp(dt*level*.00243));
  }
  pick(){
   const pos=this.cursor;this.cursor=null;
@@ -138,7 +161,7 @@ export class Atlas{
  }
  select(p){
   if(this.wait)return;
-  this.chosen=p;this.cursor=null;this.help();
+  this.chosen=p;this.cursor=null;this.focus=p.i==null?'ground':'stop';this.help();
   this.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.i)));
   if(p.i!=null&&this.zoom>1){this.cx=p.x;this.cz=p.z}
   const trip=this.r.drives.get(p.i);
@@ -182,6 +205,7 @@ export class Atlas{
  }
  choose(u,v){
   if(this.wait)return;
+  this.focus='ground';this.cursor=null;
   const near=this.dots.reduce((a,b)=>Math.hypot(b.u-u,b.v-v)<Math.hypot(a.u-u,a.v-v)?b:a,{u:1e8,v:1e8});
   if(Math.hypot(near.u-u,near.v-v)<17){
    this.select(near.p);this.buttons[near.p.i]?.scrollIntoView({block:'nearest'});return;
@@ -192,17 +216,23 @@ export class Atlas{
   if(!this.r.inside(x,z)){
    this.error('Pick a point inside the park boundary.');
    this.tool('start').disabled=this.tool('pin').disabled=true;
-   this.tool('tour').hidden=true;this.chosen=null;this.redraw();return;
+   this.tool('tour').hidden=true;this.chosen=null;this.name.textContent='Outside the park';
+   for(const b of this.buttons)b.setAttribute('aria-pressed','false');
+   this.help();this.redraw();return;
   }
   const a=road?.way;
   this.select({x,z,heading:a?Math.atan2(a.dx,-a.dz):this.self.heading,
    name:a&&this.r.meta.names[a.name]||'Map point',sub:prettyDistance(stopDistance({x,z},this.self))+' away'});
  }
  scaleAt(k,x=this.w/2,z=this.h/2){
+  if(!this.base||!Number.isFinite(k)||this.wait)return;
   const prev=this.zoom;
-  this.zoom=clamp(this.zoom*k,1,Math.max(1,2/this.base));
+  this.zoom=clamp(this.zoom*k,1,Math.max(1,4/this.base));
+  if(this.zoom===prev)return;
+  this.r.mapScale=this.zoom*this.base;
   this.cx+=(x-this.w*.5)*(1/prev-1/this.zoom)/this.base;
   this.cz+=(z-this.h*.5)*(1/prev-1/this.zoom)/this.base;
+  if(this.zoom===1){this.cx=this.image.midX;this.cz=this.image.midZ}
   this.redraw();
  }
  setup(){
@@ -238,10 +268,13 @@ export class Atlas{
   on(this.dialog,'keydown',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey)return;
    const key=e.key.toLowerCase();
-   if(key==='m'){e.preventDefault();this.dialog.close();return}
+   if(key==='m'){e.preventDefault();if(!e.repeat)this.dialog.close();return}
+   if('wasd'.includes(key)&&key.length===1){
+    e.preventDefault();this.move(+(key==='d')-+(key==='a'),+(key==='s')-+(key==='w'),0,0,48);return;
+   }
    const step={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'}[key];
-   const action=step||({g:'driver',p:'options',t:'local',home:'fit'})[key]||
-    (key==='enter'&&e.target.closest('.atRows')?'ok':null);
+   const action=step||({g:'driver',p:'options',t:'local',home:'fit',r:'you'})[key]||
+    (key==='enter'&&(this.cursor||e.target.closest('.atRows'))?'ok':null);
    if(action){e.preventDefault();if(step||!e.repeat)this.command(action);return}
    if(e.key==='+'||e.key==='='){e.preventDefault();this.scaleAt(1.7)}
    if(e.key==='-'){e.preventDefault();this.scaleAt(.6)}
@@ -274,13 +307,15 @@ export class Atlas{
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   this.base=Math.min((w-68)/(img.x1-img.x0),(h-64)/(img.z1-img.z0));
+  if(!this.scale)this.zoom=Math.max(1,(r.mapScale||.44)/this.base);
+  if(this.cursor)this.cursor=[w/2,h/2];
   const s=this.scale=this.base*this.zoom;
   this.cx=clamp(this.cx,img.x0,img.x1);this.cz=clamp(this.cz,img.z0,img.z1);
   const x=this.cx,z=this.cz;
   const px=t=>(t-x)*s+w*.5,pz=t=>(t-z)*s+h*.5;
   this.queue=[];clearTimeout(this.later);
   img.paint(ctx,w,h,x,z,s,keys=>{this.queue=keys;this.later=setTimeout(()=>this.more(),135)});
-  const route=this.r.drives.get(this.chosen?.i);
+  const route=this.focus==='you'||this.cursor?null:this.r.drives.get(this.chosen?.i);
   if(route){
    ctx.save();
    ctx.beginPath();
@@ -315,7 +350,7 @@ export class Atlas{
    ctx.fillText(p.i!=null?fmt(p.i):'◆',u,v+4);
   };
   for(const p of this.points)if(p!==this.chosen)dot(p,false);
-  if(this.chosen)dot(this.chosen,true);
+  if(this.chosen)dot(this.chosen,this.focus!=='you'&&!this.cursor);
   heading(ctx,px(this.self.x),pz(this.self.z),this.self.heading);
   if(this.cursor){
    const [u,v]=this.cursor;
