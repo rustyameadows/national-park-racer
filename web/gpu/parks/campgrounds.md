@@ -30,6 +30,28 @@ A booking number alone does not locate the table. We matched each plan to road b
 - `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
 - `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
 
+### Belle
+
+All 18 picnic-table centres and axes were matched to separate clusters of
+USGS lidar returns, then associated with the [park site diagram](https://www.nps.gov/jotr/planyourvisit/images/Belle_Campground-01.jpg).
+The three pale stones, the larger isolated boulder, the grill and the tree
+behind 15 are especially good checks on the direction of the view. The
+two blades seen on approach to 18 stand behind a single stepped shoulder
+when seen from 15. Both views share the same ledges and tyre contacts.
+The road switches from asphalt to sand just inside the western loop.
+The extent of the gravel at each bay, the unobserved fire hardware, the
+inscriptions at the registration board and the small plants are estimates.
+The small sign at registration has no readable copy in this version.
+
+| NPS reference | Estimated camera X, Z, elevation in metres | Bearing, pitch, horizontal field of view |
+|---|---|---|
+| [01](https://www.flickr.com/photos/joshuatreenp/25094671890) | 13932.07, 1284.34, 1180.81 | 287.29°, 5.31°, 75.06° |
+| [09](https://www.flickr.com/photos/joshuatreenp/24759622314) | 14047.73, 1386.31, 1178.74 | 293.25°, 5.51°, 67.40° |
+| [18](https://www.flickr.com/photos/joshuatreenp/24759585324) | 14189.70, 1324.09, 1175.60 | 341.57°, 0.27°, 81.56° |
+| [15a](https://www.flickr.com/photos/joshuatreenp/12619569495) | 14135.54, 1270.87, 1174.88 | 97.60°, 2.20°, 69.19° |
+| [15b](https://www.flickr.com/photos/joshuatreenp/12619988814) | 14137.69, 1258.37, 1174.70 | 133.06°, 6.19°, 51.98° |
+| [15c](https://www.flickr.com/photos/joshuatreenp/24763481973) | 14138.53, 1258.98, 1174.59 | 148.04°, 9.68°, 65.63° |
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.

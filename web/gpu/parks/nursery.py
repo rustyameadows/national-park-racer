@@ -268,7 +268,7 @@ class Library:
                 lods=[tors.cove_blocks(i,n) for n in range(3)]
                 crowns.append(stone_caps.roof(*lods[0][:2]))
                 self.add('rock'+str(i+47),34,lods)
-            for i,wall in enumerate(tors.TANK):
+            for i,wall in enumerate(tors.WALLS):
                 lods=[tors.fluted(i+7,n,wall) for n in range(3)]
                 crowns.append(stone_caps.roof(*lods[0][:2]))
                 self.add('rock'+str(i+53),34,lods)

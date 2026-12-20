@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ atBelle(f,patch,s);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
@@ -201,6 +202,50 @@ function natureCenter(f,kit,patch,load){
 
 // A directly measured frame from the fork. The road signs, post bases,
 // crest heights and vegetation use the same scene as tyre contacts.
+// Same outcrop, facing north from the last site and southeast from 15.
+// Sample at the actual sightline intersection, not a nearby maximum.
+function atBelle(f,patch,s){
+ const crests=[
+  ['W',13893.83,1264.47,1188.5],
+  ['L',13891.54,1297.29,1186.85],
+  ['A',13953.25,1335.45,1199.28],
+  ['B',13975.67,1330.47,1200.13],
+  ['C',13986.76,1327.86,1201.84],
+  ['R',13983.8,1362.75,1185.68],
+  ['D',14164.12,1292.22,1189.45],
+  ['E',14168.18,1293.4,1188.4],
+  ['F',14172.02,1290.97,1188.17],
+  ['G',14162.5,1288.48,1188.19],
+  ['H',14162.47,1296.17,1186.65],
+  ['Q',14143.73,1275.86,1175.7],
+  ['Y',14171.82,1270.93,1178.74]
+ ];
+ for(const [id,x,z,y] of crests){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.43,'Belle crown '+[id,x,z,y,h]);
+ }
+ const west=patch(f,13920,1280),east=patch(f,14144,1280);
+ for(const [x,z,material] of [[13912,1275.2,5],[13922,1280,5],[13906,1269,6],[13936,1285,6]]){
+  assert.equal(surface(west,x,z),material,'Belle surface '+[x,z]);
+ }
+ for(const [page,name,u,v] of [
+  [west,'pitchSmall',13878.93,1279.34],[west,'joshua3',13910.14,1284.33],
+  [east,'pitchTable',14149,1273.26],[east,'pitchBarbecue',14149.95,1270.49],
+  [east,'pitchOne',14188.14,1313.04],[east,'joshua7',14186.27,1309.23]
+ ]){
+  const a=page.vegetation.actors;
+  let hits=0;
+  for(let j=0;j<a.length;j+=10){
+   if(a[j]===f.kit.ids.get(name)&&Math.hypot(a[j+1]-u,a[j+3]-v)<.064)hits++;
+  }
+  assert.equal(hits,1,'Belle missing or double '+[name,u,v]);
+ }
+ for(const [x,z] of [[14139.57,1271.67],[14144.61,1271.23],[14146.17,1270.05],[14146.72,1267.37]]){
+  const h=s.height(x,z)-contact(east,x,z);
+  assert(h>.129&&h<.99,'Belle barrier stone '+[x,z,h]);
+ }
+}
+
 // Several successive ridges line up behind 12 in the February 2014
 // southeast view. Sample the road, 8, 6 and 4 on the same coordinate
 // grid as the wheel solver. Every letter is a separate crest.

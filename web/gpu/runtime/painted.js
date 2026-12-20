@@ -47,7 +47,8 @@ function garden(to,e,s,rows){
 // Belle. Two darker crowns at the overhanging cap are shrubs. Keep the
 // pale face and the piece of the skyline above the approach unobstructed.
 garden(desert,13893.83,1264.47,[
- ['joshua2',-6.04,5.97,.977,-48],['joshua3',1.36,7.18,1.01,77],
+ ['joshua2',-6.03,5.88,.977,-48],['joshua3',16.31,19.86,1.123,77],
+ ['joshua0',25.77,10.32,.989,147],
  ['creosote',-6.15,4.91,1.12,51],['creosote',-5.26,6.08,1.336,-33],
  ['sage',-6.81,5.91,1.12,84],['tuft2',-4.61,6.51,1.22,72],
  ['broom',2.98,6.07,1.43,43],['sage',1.39,6.11,1.22,-41],

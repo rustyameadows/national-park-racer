@@ -153,6 +153,9 @@ export function paint(sites,cx,cz,map,blendLane=false,gravel=null){
     if(kind===2&&old<477)continue;
     // Union with the access lane at the mouth of each turnout.
     if(kind===material&&blendLane===true)gap=Math.min(gap,old);
+    // Belle access is paved. Keep the actual centreline distance and
+    // its grade intact beneath the gravel turnouts on the shoulders.
+    if(kind===5&&gravel?.verge&&old<1102)continue;
     if(kind===5)gap=Math.min(gap,Math.max(0,old-192));
     // A dirt turnout can reach well beyond the graded lane. The grade
     // buffer outside that lane has no sample. Carry the local survey

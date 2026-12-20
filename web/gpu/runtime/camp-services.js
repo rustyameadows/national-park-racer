@@ -30,6 +30,21 @@ const walks={
 // The three distinct spurs at the foot of the fins. The line through
 // the timber posts at site 1 is centred in the clear gap. Recessed
 // tables 2 and 3 sit behind boulders at the edge of each pull-in.
+const belleWalk={
+ 1:[[13905.43,1270.27],[13901.47,1268.46]],
+ 2:[[13926.06,1305.17],[13922.09,1303.36],[13918.98,1302.01]],
+ 3:[[13938.34,1315.48],[13943.53,1312.72],[13944.87,1307.1]],
+ 4:[[13924.88,1320.35],[13916.22,1318.16],[13908.21,1317.53]],
+ 5:[[13950.22,1354.63],[13957.2,1355.43]],
+ 6:[[13983.55,1376.49],[13989.42,1373.48]],
+ 7:[[14008.18,1371.91],[14013.07,1369.48]],
+ 8:[[14024.22,1373.32]],9:[[14032.94,1372],[14035.62,1369.04]],
+ 11:[[14198.02,1291.22],[14189.29,1296.48]],
+ 12:[[14198.26,1273.56]],13:[[14187.41,1256.68]],
+ 15:[[14139.68,1264.26],[14144.01,1268.27],[14146.61,1272.44]],
+ 16:[[14128.09,1292.04]],17:[[14151.11,1309.45],[14154.47,1308.37]],
+ 18:[[14180.6,1313.95]]
+};
 const tankWalk={
  1:[[14312.36,3256.48],[14313.07,3250.51],[14310.97,3248.86],[14307.82,3248.81]],
  2:[[14326.36,3256.35],[14323.58,3253.74]],
@@ -49,6 +64,7 @@ const coveWalk={
 };
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='belle'&&belleWalk[id])return [[a,b],...belleWalk[id],[x,z]];
  if(camp==='white'&&tankWalk[id])return [[a,b],...tankWalk[id],[x,z]];
  if(camp==='black'&&id==='75')return [[a,b],[-20163.62,-6375.91],[-20167.95,-6376.15],[x,z]];
  if(camp==='black'&&id==='76')return [[a,b],[-20157.43,-6352.19],[-20159.28,-6349.82],[-20166.34,-6349.45],[x,z]];
@@ -110,6 +126,9 @@ export function clearings(reserve){
  arrivalClear(reserve);
  loopClear(reserve);
  yardClear(reserve);
+ reserve(14138.73,1261.63,3.02);
+ reserve(14141.42,1265.33,2.87);
+ reserve(14182.51,1316.13,3.74);
  reserve(1305.02,-8777.5,5.37);
  reserve(1298.11,-8777,3.16);
  reserve(1363,-8715,5.97);
@@ -122,6 +141,7 @@ export function clearings(reserve){
  for(const {x,z,w,d} of canopies)reserve(x,z,Math.hypot(w,d)*.5+.176);
 }
 export function foundations(grade){
+ grade(14149,1273.26,5.14,1173.72);
  deskPads(grade);
  loopGrade(grade);
  yardGrade(grade);

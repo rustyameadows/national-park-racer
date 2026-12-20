@@ -56,6 +56,40 @@ def rules(near,sign):
                 m.quad([p+Z*h,at(j),at(j+1),p+Z*h],Z,c,STEEL)
         if near:
             label(m,p+Z*.006,'STOP',.48,.142)
+    if sign=='One':
+        # The east loop has a small upright enamel panel. Keep the
+        # inset border and right arrow when the lettering drops out.
+        m.tube([Y*-.271,Y*2.21],.036,BROWN,STEEL,9 if near else 6,True)
+        p=Y*2.012+Z*.049
+        def panel(at,w,h,r,color):
+            ring=[]
+            for j,(a,b) in enumerate([(1,1),(-1,1),(-1,-1),(1,-1)]):
+                for step in range(5):
+                    angle=(j+step*.25)*pi*.5
+                    ring.append(at+X*((w*.5-r)*a+r*cos(angle))+Y*((h*.5-r)*b+r*sin(angle)))
+            for a,b in zip(ring,ring[1:]+ring[:1]):
+                m.quad([at,a,b,b],Z,color,STEEL)
+        panel(p,.447,.623,.032,IVORY)
+        panel(p+Z*.002,.429,.605,.027,INK)
+        panel(p+Z*.003,.405,.581,.021,IVORY)
+        arrow(m,p-Y*.154+Z*.006,X,.36,.157,INK)
+        if near:
+            label(m,p+Y*.184+Z*.007,'ONE',.287,.117,INK,.124)
+            label(m,p+Y*.033+Z*.007,'WAY',.318,.114,INK,.127)
+            for h in [-.257,.265]:
+                screw(m,p+Y*h+Z*.005,r=.006)
+        box(m,p-.011*Z,(.423,.59,.017),STEEL_GREY,STEEL)
+    if sign=='Small':
+        # Only the silhouette and mounting are clear in the scan.
+        # Preserve the panel without inventing any instructions.
+        uplight(m,O,2.38,near)
+        rail(m,Y*2.068+Z*.06,.736,.707,.053,BROWN,BOARD)
+        panel=Y*2.064+Z*.088
+        m.plate(panel,X*.347,Y*.331,RIM,TRIM)
+        m.plate(panel+.002*Z,X*.334,Y*.318,BROWN,TRIM)
+        if near:
+            for h in [-.28,.28]:
+                screw(m,panel+Y*h+Z*.006,r=.008)
     if sign=='Speed':
         uplight(m,O,1.78,near)
         p=Y*1.556+Z*.053
@@ -139,7 +173,7 @@ def mesh(near):
 
 
 def build(lib):
-    for key in ('White','Flora','Sites','Speed','Stop'):
+    for key in ('White','Flora','Sites','Speed','Stop','One','Small'):
         lib.add('pitch'+key,56,[rules(n,key) for n in (True,False)])
     for key,fn in [('Waste',trough),('FenceBin',lambda n:trough(n,True)),('Tap',tap),('Mesh',mesh)]:
         lib.add('pitch'+key,56,[fn(n) for n in (True,False)])

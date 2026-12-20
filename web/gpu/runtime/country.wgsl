@@ -823,7 +823,11 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  color=mix(color,gravel*(.678+.67*grit.g)*select(vec3f(.476,.621,.759),vec3f(1.),desert),shoulder*.75);
  let paved=kind>4.49||kind==3.||kind==2.;
  let transition=smoothstep(-.18-apronAA,.159+apronAA,pavedBed+(grit.g-.48)*.265);
- var asphalt=mix(gravel,vec3f(.084,.079,.083),mix(select(.0,1.,paved),transition,joint));
+ // At Belle a soft gravel edge follows the subpixel contours of the
+ // bitumen even where the turnout crosses the half-metre road texels.
+ let belle=desert&&abs(p.x-13911.)<57.&&abs(p.z-1289.)<50.&&kind>3.5;
+ let edgeBlend=select(joint,1.,belle);
+ var asphalt=mix(gravel,vec3f(.084,.079,.083),mix(select(.0,1.,paved),transition,edgeBlend));
  asphalt*=max(.51,.578+.339*veins.g+.365*fines.g+.247*grit.a+.113*(grit.r-.51));
  let wear=.42*smoothstep(.45,.89,fines.r+.34*(grit.g-.411));
  let chip=textureSample(mineral,repeatSampler,p.xz*.302+.004*grit.r);
