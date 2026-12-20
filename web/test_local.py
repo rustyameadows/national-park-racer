@@ -1,4 +1,5 @@
 """Local launcher tests. No physical controller is opened."""
+import hashlib
 import http.client
 import os
 import struct
@@ -100,6 +101,25 @@ class Visit(unittest.TestCase):
                     s.shutdown()
                     thread.join()
 
+    def test_local_build_stamp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / "index.html").write_text("<head></head>")
+            for version in (b"old-map", b"new-map"):
+                (path / "sw.js").write_bytes(version)
+                expected = hashlib.sha256(version).hexdigest()[:8].upper()
+                with visit.server(path, 0) as port:
+                    conn = http.client.HTTPConnection(preview.HOST, port, timeout=3)
+                    try:
+                        conn.request("GET", "/?park=joshua-tree")
+                        response = conn.getresponse()
+                        self.assertEqual(response.status, 200)
+                        page = response.read().decode()
+                        self.assertIn(f'parkbound-local-build" content="{expected}"', page)
+                        self.assertIn('parkbound-local-hub', page)
+                    finally:
+                        conn.close()
+
     def test_saved_data_and_profile_scope(self):
         with tempfile.TemporaryDirectory() as root:
             home = Path(root, "profile")
@@ -109,7 +129,9 @@ class Visit(unittest.TestCase):
             journal.write_text("saved")
             visit.preference_file(home)
             self.assertEqual(journal.read_text(), "saved")
-            self.assertIn('"dom.webgpu.enabled", true', (home / "user.js").read_text())
+            prefs = (home / "user.js").read_text()
+            self.assertIn('"dom.webgpu.enabled", true', prefs)
+            self.assertIn('"dom.serviceWorkers.enabled", false', prefs)
             self.assertEqual(list(Path(root).iterdir()), [home])
 
     def test_missing_export(self):

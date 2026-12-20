@@ -13,6 +13,8 @@ window.parkAutoGas=(on,second=false)=>{if(second)Duo.setGas(1,on);else autoGas=o
 const openParks=['JOTR','OLYM','YOSE'];
 const slug=tag=>parks[tag][0].toLowerCase().replaceAll(' ','-');
 const params=new URLSearchParams(location.search);
+const localStamp=document.querySelector('meta[name="parkbound-local-build"]')?.content;
+const installedBuild=/^[A-F0-9]{8}$/.test(localStamp||'')?localStamp:'';
 const requested=(params.get('tag')||params.get('park')||location.hash.slice(1).split('/').pop()||'').toLowerCase();
 const pref=(name,def)=>{try{return localStorage.getItem('pb.'+name)??def}catch{return def}};
 const save=(name,value)=>{try{localStorage.setItem('pb.'+name,value)}catch{}};
@@ -86,7 +88,7 @@ function choose(k,update=true){
  $('places').innerHTML=openParks.map((code,index)=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+souvenirs(code,index)+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
  $('more').onclick=()=>sheet('tracks');
  if(update){history.replaceState(null,'',raceURL());Controller.legends()}
- document.title=name+' · Play PARKBOUND';
+ document.title=name+' · Play PARKBOUND'+(installedBuild?' · '+installedBuild:'');
 }
 function chooseDriver(i){
  driver=i;$('face').src='art/face_'+i+'.webp';$('who').textContent=crew[i];$('kart').src='art/kart_'+i+'.webp';
@@ -167,15 +169,16 @@ function sheet(which){
  if(which==='controls')txt=controls();
  $('studio').hidden=which!=='drivers';
  if(which==='settings'){
-  txt=row('3D renderer','<span id="graphicsMode">'+Departures.graphics()+'</span>')+row('Graphics',select('Graphics',{auto:'Full detail',high:'High resolution',lite:'Performance'},quality),'Full detail renders at 720p to 1080p to fit your display. High resolution uses 1080p to 1440p. Performance uses 540p with fewer effects.')+
+  const graphics=playing?(window.parkScene?'WebGPU':'WebGL 2 compatibility'):Departures.graphics();
+  txt=row('3D renderer','<span id="graphicsMode">'+graphics+'</span>',installedBuild?'Linux build '+installedBuild:'')+row('Graphics',select('Graphics',{auto:'Full detail',high:'High resolution',lite:'Performance'},quality),'Full detail renders at 720p to 1080p to fit your display. High resolution uses 1080p to 1440p. Performance uses 540p with fewer effects.')+
   row('Touch controls',select('Touch',{auto:'Auto',yes:'Always',no:'Off'},touch))+
   row('Time of day',select('Time',['Day','Night'],+night))+row('Weather',select('Weather',['Fair','Local weather','Rain','Snow'],weather))+
   row('Rivals',select('Rivals',['Friendly','Rally','Expert'],difficulty))+
   row('Starting position',select('Grid',{front:'5th',back:'12th'},rearGrid?'back':'front'))+
   row('Auto gas',select('AutoGas',{off:'Off',on:'On'},autoGas?'on':'off'),'Race only. You steer and brake. Release the brake to accelerate.')+
   row('Race format',select('Items',formats,rules,'Race format'),'<span id="formatHint" aria-live="polite">'+descriptions[rules]+'</span>')+
-  row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
-  '<p id="cacheMsg" role="status" class="subtle"></p>'+row('PARKBOUND',btn('About','about'),'Park sources and credits');
+  (installedBuild?'':row('Play offline',btn('Save park','savePark'),'Keep this park’s game files on this device.')+
+  '<p id="cacheMsg" role="status" class="subtle"></p>')+row('PARKBOUND',btn('About','about'),'Park sources and credits');
  }
  if(which==='info')txt='<p class="subtle">An independent game inspired by visits to America’s national parks. Real mapped routes and elevation data inform the landscapes. Racing lines, weather, jumping, off-trail driving and scenery are game adaptations. The Lost &amp; Found outposts and radio stories are fictional. Follow posted park rules when visiting in person.</p><p class="subtle">Terrain and mapping include USGS 3DEP and National Park Service data. <a href="sources.txt" target="_blank" rel="noopener">Park research and controller illustrations</a></p><p class="subtle">Built with <a href="Godot-Notices.txt" target="_blank">Godot Engine</a> and <a href="Lato-licence.txt" target="_blank">Lato</a>. Button symbols adapted from <a href="https://kenney.nl/assets/input-prompts" target="_blank" rel="noopener noreferrer">Kenney Input Prompts</a> (CC0). The game stores your settings, Lost &amp; Found progress and reusable park files in this browser.</p>';
  if(Guide.sections[which])txt=Guide.render(which);
@@ -488,7 +491,7 @@ document.addEventListener('keydown',e=>{
 });
 choose(tag,false);chooseDriver(driver);updateAudio();Departures.discover();
 let registration=null;
-if('serviceWorker' in navigator){
+if(!installedBuild&&'serviceWorker' in navigator){
  registration=navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>null);
 }
 async function offline(){

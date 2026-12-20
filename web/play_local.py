@@ -74,6 +74,9 @@ class Preview(SimpleHTTPRequestHandler):
         if sys.platform == "linux" and self.path.split("?")[0] in ("/", "/index.html"):
             data = (Path(self.directory) / "index.html").read_bytes()
             mark = f'<meta name="parkbound-local-hub" content="{STREAM}">'
+            stamp = getattr(self.server, "installed_build", None)
+            if stamp:
+                mark += f'<meta name="parkbound-local-build" content="{stamp}">'
             data = data.replace(b"</head>", mark.encode() + b"\n</head>", 1)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")

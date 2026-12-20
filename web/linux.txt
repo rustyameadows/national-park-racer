@@ -44,7 +44,9 @@ Jumping to a new spot starts a separate line.
 
 This build needs a current Firefox, Python 3.9+ and hardware graphics.
 Play opens a dedicated Firefox window with WebGPU enabled for this game.
-Your normal browser settings are unchanged. Local saves and the game
+Find the eight-character build ID under 3D renderer in Trip settings.
+The launcher loads the installed map and models directly from disk on
+each start. Your normal browser settings are unchanged. Local saves and the game
 profile live under $XDG_DATA_HOME/PARKBOUND/WebGPU or, by default,
 ~/.local/share/PARKBOUND/WebGPU. Quit that window before launching again.
 

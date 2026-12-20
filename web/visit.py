@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import argparse
 import errno
 import fcntl
+import hashlib
 from http.client import HTTPConnection, HTTPException
 import json
 import os
@@ -42,13 +43,15 @@ def server(folder=HERE / "game", port=PORT):
             raise
         if not same_build(folder, port):
             raise OSError(f"Port {port} is busy. Please close the old preview first.") from err
-        yield
+        yield port
     else:
         with game:
+            # This marker is derived from the same package as same_build().
+            game.installed_build = hashlib.sha256((folder / "sw.js").read_bytes()).hexdigest()[:8].upper()
             task = threading.Thread(target=game.serve_forever, daemon=True)
             task.start()
             try:
-                yield
+                yield game.server_port
             finally:
                 game.shutdown()
                 task.join()
@@ -70,6 +73,11 @@ def preference_file(profile):
     profile.mkdir(mode=0o700, exist_ok=True, parents=True)
     prefs = {
         "dom.webgpu.enabled": True,
+        # Play serves the whole installed game on a stable loopback origin.
+        # A previous offline worker can otherwise serve last release's GPU
+        # modules on the first launch after unzipping. Leave origin storage
+        # and game preferences in place. This is the game-only profile.
+        "dom.serviceWorkers.enabled": False,
         "browser.shell.checkDefaultBrowser": False,
         "browser.aboutwelcome.enabled": False,
         "browser.startup.page": 0,
