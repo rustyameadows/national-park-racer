@@ -8,25 +8,19 @@ import {arrivalClear,arrival} from './black-approach.js';
 import {centerClear,center} from './black-rock.js';
 import {deskClear,deskPads,desks} from './desks.js';
 import {audience,housePads,programs} from './programs.js';
+import {canopies,groupClear,groupGrades,ramadas} from './cottonwood.js';
 const rad=Math.PI/180;
-// Cottonwood P6–15. Each open frame sits on its own pad. Ground contacts,
-// intentional seats and the headroom test all share these dimensions.
-const canopies=[
- [33266.9,29792.9,23,9.5,7.7], [33265.9,29767.8,54], [33289.7,29769.2,30],
- [33270.3,29745.7,18], [33282.4,29718.4,53], [33300.5,29714.3,23,13,7.7],
- [33297.2,29695.1,31], [33278.3,29689.9,-71], [33311.7,29680.7,32], [33286.1,29664,37]
-].map(([x,z,angle,w=7.6,d=5.9])=>{
- const theta=angle*rad,c=Math.cos(theta),s=Math.sin(theta);
- return {x,z,w,d,angle,theta,c,s};
-});
 
-// Driver approaches from the Cottonwood group parking apron. Enter the
-// aisle between picnic tables, giving the comfort station room to breathe.
-// These guide brush clearing and the faint sand wear, never steer a kart.
+// The southerly approach follows the sandy path past the reservation sign.
+// The other two turn in from the parking bay, each on its own side of the
+// comfort station. These clear brush and guide wear. They never steer.
 const walks={
- G1:[[33313.6,29737.6],[33305.6,29740.7],[33292,29744.2],[33283.1,29751.8],[33270.54,29764.6],[33265.9,29767.8]],
- G2:[[33321,29722.3],[33307.6,29722.56],[33299,29722.8],[33291.2,29720],[33288.1,29714.2],[33282.4,29718.4]],
- G3:[[33323.7,29705.17],[33308,29700.8],[33299.4,29699.8],[33294.8,29699.33],[33297.2,29695.1]]
+ G1:[[33296.13,29811.81],[33290.8,29811.48],[33287.22,29809.37],[33285.02,29807.58],
+     [33281.36,29805.48],[33278.86,29803.5],[33276.72,29800.81],[33274.83,29798.68],
+     [33272.47,29796.5],[33270.39,29795.01],[33266.86,29792.9]],
+ G2:[[33310.8,29772.7],[33298.4,29774.72],[33296.24,29774.1],[33292.86,29771.14]],
+ G3:[[33323.7,29721.82],[33308.42,29725.08],[33299.15,29725.79],[33291.65,29728.46],
+     [33289.88,29724.96],[33288.95,29723.12],[33286.8,29719.8],[33285.01,29718.56]]
 };
 // The three distinct spurs at the foot of the fins. The line through
 // the timber posts at site 1 is centred in the clear gap. Recessed
@@ -163,7 +157,8 @@ export const shelters={
   [861.7,-8712.2,-56],[946,-8802.5,-9],[1037,-8860.5,174],[1128.2,-8888.1,108],
   [1127.5,-8632.1,143],[1271.7,-8589.3,5],[1349.3,-8686.3,-99],[1452.6,-8658,121],[1596.8,-8596.7,-148]
  ],
- cotton:[[33485.2,29596.9,117,3],[33522,29500.4,-66,3,1.128],[33297.4,29752.5,-161,3]]
+ cotton:[[33485.22,29596.84,114.81,3,.986,944.69],[33522.68,29500.8,-67.36,3,.996,949.37],
+  [33297.38,29752.53,18.13,3,1,931.96]]
 };
 // Meeting tables at Indian Cove group camps. Leave the worn strip from
 // each post to the main table open. Numbers identify the site, not the seats.
@@ -207,7 +202,7 @@ export function clearings(reserve){
  audience(reserve);
  for(const [x,z] of groupTables)reserve(x,z,2.49);
  for(const [x,z,,kind=1] of huts)reserve(x,z,aprons[kind]+.245);
- for(const {x,z,w,d} of canopies)reserve(x,z,Math.hypot(w,d)*.5+.176);
+ groupClear(reserve);
 }
 export function foundations(grade){
  // Hidden Valley. Rest the slab on the inferred sand level, below
@@ -320,8 +315,8 @@ export function foundations(grade){
  loopGrade(grade);
  yardGrade(grade);
  housePads(grade);
- for(const [x,z,,kind=1] of huts)grade(x,z,aprons[kind]);
- for(const {x,z,w,d} of canopies)grade(x,z,Math.hypot(w-1,d-.6)*.5+.44);
+ for(const [x,z,,kind=1,,level] of huts)grade(x,z,aprons[kind],level);
+ groupGrades(grade);
 }
 
 export function fixtures(kit){
@@ -356,7 +351,7 @@ export function fixtures(kit){
    const across=Math.ceil((w-2*r)/.848),along=Math.ceil((d*scale-2*r)/.848);
    for(let i=0;i<=across;i++)for(let j=0;j<=along;j++){
     const u=(i/across-.5)*(w-2*r),v=(j/along-.5)*(d*scale-2*r)+shift;
-    peg(x+u*c-v*s,z+u*s+v*c,r,y+roof-(kind===3?.207*Math.abs(u):.24*Math.abs(v)));
+    peg(x+u*c-v*s,z+u*s+v*c,r,y+roof-(kind===3?.306*Math.abs(u):.24*Math.abs(v)));
    }
   }
   stain(x,z,Math.max(w,d)*.838,.8,0);
@@ -365,21 +360,5 @@ export function fixtures(kit){
    stain(x+c*a-s*b,z+s*a+c*b,1.54,.486,0);
   }
  }
- for(const {x,z,w,d,angle,theta,c,s} of canopies){
-  if(!near(x,z,373))continue;
-  const y=base(x,z);
-  const span=w*.5-.798,side=d*.5-.671;
-  const stations=w>10?[-span,0,span]:[-span,span];
-  const model=w>10?'pitchLong':w>8?'pitchWide':'pitchShade';
-  put(model,x,y,z,1,1,1,theta,1);
-  for(const a of stations)for(const b of [-side,side]){
-   const u=x+a*c-b*s,v=z+a*s+b*c;
-   peg(u,v,.082,y+2.21,false);
-   stain(u,v,.94,.656,0);
-  }
-  for(const a of w>10?[-3.85,-.135,3.57]:[-span*.63,span*.63]){
-   table(x+a*c,z+a*s,angle+90,y+.048);
-  }
-  stain(x,z,w*.542,.37,0);
- }
+ ramadas(kit);
 }

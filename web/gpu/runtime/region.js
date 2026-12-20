@@ -409,7 +409,7 @@ export class Region extends District{
  // independently of the posts, ground and low table contact patches.
  shadeTop(x,z,pad=0){
   const q=this.hasRock&&sunshade(x,z,pad);
-  return q?this.elevation(q.x,q.z)+2.376:-1e6;
+  return q?this.elevation(q.x,q.z)+q.roof:-1e6;
  }
  push(x,z,r,limit,chip){
   if(this.tunnel)return shoulder(this,x,z,r);
@@ -417,7 +417,7 @@ export class Region extends District{
   if(this.hasRock&&x>33254&&x<33323&&z>29653&&z<29804){
    const q=sunshade(x,z,r);
    if(q){
-    const top=this.elevation(q.x,q.z)+2.376;
+    const top=this.elevation(q.x,q.z)+q.roof;
     if(limit<top&&limit>top-1.305){
      // Sliding past a fascia must not snap the kart onto the roof.
      const u=(x-q.x)*q.c+(z-q.z)*q.s,v=(z-q.z)*q.c-(x-q.x)*q.s;

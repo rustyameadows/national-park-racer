@@ -100,34 +100,43 @@ def tap(m,a,n,t,near):
 
 def comfort(near):
     # Cottonwood. NPS photo 13. Peach shell, clerestories, independent
-    # doors on the gable ends. Each ridge cap is a separate tile.
+    # entries on the eastern side of each end wall. Each ridge cap is a separate tile.
     m=Model()
     wall=5.646
     depth=8.212
-    gable(m,wall,depth,3.295,.207,.549,.465,SAND,rgb('b68c6d'),near)
+    gable(m,wall,depth,3.262,.306,.488,.508,rgb('c8987d'),rgb('c69f82'),near,individual=True)
     a,b=wall*.5,depth*.5
-    box(m,-Y*.284,(wall+.817,.582,depth+2.817),CEMENT,CAST)
-    box(m,-Y*.297+X*(a+.86),(1.947,.612,depth+2.816),CEMENT*.923,CAST)
+    walk=rgb('bd9f89')
+    box(m,-Y*.284,(wall+3.94,.582,depth+4.056),walk,CAST)
+    if near:
+        for i in (-1,1):
+            m.plate(X*i*a+Y*.008,X*.007,Z*(b+2.023),ASH,CAST)
+            m.plate(Z*i*b+Y*.008,X*(a+1.969),Z*.007,ASH,CAST)
+            m.plate(X*i*(a+.872)+Y*.008,X*.006,Z*(b+2.013),walk*.739,CAST)
+        for i in (-1,0,1):
+            m.plate(Z*(i*2.075)+Y*.008,X*(a+1.959),Z*.006,walk*.699,CAST)
     for t in (-1,1):
         n=Z*t
         v=X*t
         p=n*b
-        opening(m,p+v*1.79+.014*Y,v,n,.968,2.14,PALE,near)
-        light(m,p-v*.563+Y*2.086,v,n,1.192,.415,near)
-        badge=p+n*.022+v*2.475+Y*1.685
-        m.tube([badge,badge+n*.012],.184,rgb('192d38'),STEEL,23 if near else 9,True)
-        if near:visitor(m,badge+n*.017+Y*.016,v,n,1.14,t>0)
+        opening(m,p+X*1.68+.014*Y,v,n,1.03,2.19,PALE,near)
+        light(m,p-v*.1+Y*2.11,v,n,1.3 if t>0 else 1.46,.4,near)
+        light(m,p-X*.05+Y*3.014,v,n,.404,.292,near,True)
+        badge=p+n*.022+X*2.39+Y*1.607
+        m.tube([badge,badge+n*.012],.176,rgb('192d38'),STEEL,23 if near else 9,True)
+        if near:visitor(m,badge+n*.017+Y*.016,v,n,1.12,t>0)
         opening_at=v*a
-        for z in (-2.499,2.499):
-            light(m,opening_at+n*z+Y*2.246,-n,v,1.23,.369,near)
+        for z in ((-2.62,2.58) if t>0 else (-3.09,2.59)):
+            light(m,opening_at+n*z+Y*2.09,-n,v,1.23,.388,near)
         # A shallow wall joint under the high windows.
         bar(m,p+Y*1.823,v,n,wall,.031,.014,SAND*.827,PLASTER)
         bar(m,opening_at+Y*1.823,-n,v,depth,.031,.012,SAND*.821,PLASTER)
         if near:
-            m.plate(p+v*1.556+Y*.011+n*.704,v*.009,n*.69,ASH,CAST)
+            m.plate(p+X*1.671+Y*.012+n*.678,v*.78,n*.677,rgb('929698'),CAST)
+            m.plate(p+X*1.556+Y*.013+n*.704,v*.009,n*.667,ASH,CAST)
             m.plate(X*(a+.825)+Z*t*2.733+Y*.012,X*.991,Z*.009,ASH,CAST)
-    opening(m,X*a+Y*.013,-Z,X,.951,2.096,PALE*.944,near)
-    tap(m,X*a-Z*.851+Y*.854,X,-Z,near)
+    opening(m,X*a-Z*.13+Y*.013,-Z,X,1.04,2.16,PALE*.944,near)
+    tap(m,X*a-Z*1.1+Y*.66,X,-Z,near)
     box(m,X*(a+.684)+Y*.011,(1.338,.007,2.936),rgb('96928a'),CAST)
     if near:
         for i in (-1,1):

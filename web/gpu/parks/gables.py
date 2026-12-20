@@ -49,7 +49,7 @@ def barrel(m,a,b,t,n,r,shade,near,cap=False):
             m.f.append((k,k+2,stop))
 
 
-def gable(m,w,d,top,pitch,rake,tails,color,tile,near):
+def gable(m,w,d,top,pitch,rake,tails,color,tile,near,individual=False):
     """w and d are wall dimensions. top is the stucco gable apex."""
     eave=top-w*.5*pitch
     v=d*.5
@@ -76,7 +76,16 @@ def gable(m,w,d,top,pitch,rake,tails,color,tile,near):
         for j in range(count):
             a=Z*((j+.5)*step-length*.5)+crown+up*.14
             shade=tile*(.985+.058*cos(13.7*j+s))
-            barrel(m,a,a+down*(run+.056),Z,up,step*.404,shade,near,near)
+            if near and individual:
+                # Separate rolls overlap down the pitch. A tiny radial
+                # step leaves a dark line under each sunlit lip.
+                for k in range(slates):
+                    head=a+down*(run*k/slates)+up*.012
+                    foot=a+down*(run*(k+1)/slates+.053)+up*.036
+                    layer=shade*(.99+.055*sin(k*32.71+j*2.47))
+                    barrel(m,head,foot,Z,up,step*.446,layer,True,True)
+            else:
+                barrel(m,a,a+down*(run+.056),Z,up,step*.404,shade,near,near)
         for j in range(slates):
             # A rolled verge on the gable and a shadow at each lap.
             for side in (-1,1):
@@ -84,7 +93,7 @@ def gable(m,w,d,top,pitch,rake,tails,color,tile,near):
                 a=o+down*(run*j/slates)
                 b=a+down*(run/slates+.027)
                 barrel(m,a,b,Z,up,.135,tile*(.931+.061*sin(j+.31*side)),near,near)
-            if near and j:
+            if near and j and not individual:
                 off=crown+down*(run*j/slates)+up*.14
                 # Shape the exposed return to follow each barrel.
                 for k in range(count):

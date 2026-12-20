@@ -327,24 +327,32 @@ def palapa(near, w=7.6, d=5.9):
     # The grouped sites have shallow, seamed sheet roofs with brown
     # pipe posts slightly inset. Keep the swept floor open on every side.
     m=Model()
-    span=w*.5-.798
-    side=d*.5-.671
+    span=w*.5-.91
+    side=d*.5-.987
     columns=[-span,0.,span] if w>10 else [-span,span]
-    skin=rgb('dbc9b0')
-    metal=rgb('714e38')
-    box(m,-Y*.194,(w-1.21,.481,d-.927),rgb('aa9982'),CAST)
+    from quarters import DARK
+    skin=rgb('d4c6b8')
+    metal=rgb('523f31')
+    box(m,-Y*.18,(w-1.381,.504,d-1.624),rgb('baa692'),CAST)
     box(m,Y*2.313,(w,.101,d),skin,TRIM)
     for t in (-1,1):
         p=Z*(d*.5-.012)*t
-        box(m,p+Y*2.279,(w+.02,.122,.047),skin*.798,TRIM)
+        box(m,p+Y*2.294,(w+.02,.113,.047),skin*.798,TRIM)
         q=X*t*(w*.5-.012)
-        box(m,q+Y*2.281,(.052,.137,d+.048),skin*.812,TRIM)
+        box(m,q+Y*2.291,(.052,.12,d+.048),skin*.74,TRIM)
+        if near:
+            rail(m,p+Y*2.348,w+.027,.018,.061,skin*1.025,TRIM)
+            box(m,q+Y*2.348,(.063,.017,d+.056),skin*1.025,TRIM)
+            for h in (2.242,2.322):
+                box(m,q+Y*h,(.056,.011,d+.052),skin*.646,TRIM)
+            for sx in (-1,1):
+                box(m,X*sx*(w*.5-.107)+Z*side*t+Y*2.211,(.011,.087,.085),DARK,STEEL)
         box(m,Z*side*t+Y*2.211,(w-.22,.116,.108),metal,STEEL)
         for x in columns:
             u=Z*side*t+X*x
-            m.tube([u-Y*.032,u+Y*2.19],.066,metal,STEEL,12 if near else 6,True)
+            m.tube([u-Y*.032,u+Y*2.19],.053,metal,STEEL,12 if near else 6,True)
             if near:
-                for h in (.061,2.129):
+                for h in (.085,2.129):
                     box(m,u+Y*h,(.213,.028,.193),metal*.774,STEEL)
                     for j in (-1,1):
                         screw(m,u+Z*.069*j+X*.079+Y*(h+.015),Y,.014)
@@ -365,7 +373,7 @@ def palapa(near, w=7.6, d=5.9):
                 for t in (-1,1):
                     screw(m,q+Z*(d*.5+.012)*t+Y*2.295,Z*t,.012)
         for q in columns:
-            m.plate(X*q+Y*.0471,X*.008,Z*(d*.5-.483),rgb('8e7b69'),CAST)
+            m.plate(X*q+Y*.0726,X*.008,Z*(d*.5-.826),rgb('8e7b69'),CAST)
     return m.output()
 
 

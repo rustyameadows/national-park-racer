@@ -1,6 +1,7 @@
 // Access lines for campsites. See parks/campgrounds.md. These are
 // refinements of the public roads overlay, never routes for a race.
 import {aisle,northWalk,arc,branch,southWalk} from './programs.js';
+import {footpaths} from './cottonwood.js';
 export function campRoads(meta,roads,alignment){
  const paved=[];
  for(const road of roads){
@@ -113,6 +114,7 @@ export function campRoads(meta,roads,alignment){
   33020.07,29577.05,33026.1,29577.26,33031.97,29580.67,33045.39,29596.07,33048.8,29602.42,
   33049.22,29606.79,33048.4,29612.34,33045.89,29617.2,33042.01,29621.98,33033.38,29629.96],5);
  // Small paths stay paths in the overview, even at the parking bays.
+ for(const curve of footpaths)access('Cottonwood Group Campground',curve,1);
  access('Indian Cove Amphitheater',aisle,1);
  access('Cottonwood Amphitheater',[...northWalk,...arc.slice(2)],1);
  access('Cottonwood Amphitheater',branch,1);

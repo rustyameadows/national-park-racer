@@ -67,6 +67,8 @@ def larrea(lod):
         heel=v*.147-Y*.206
         joint=v*width*.532+Y*(h*.42)
         tip=v*width+Y*h+t*r.uniform(-.25,.18)
+        if lod==2 and i%3==0:
+            m.tube([heel,joint,tip],[.028,.016,.006],stem,.091,3)
         if not lod or lod==1 and i%2:
             m.tube([heel,.35*joint+Y*.086,joint,tip],[.025,.018,.012,.001],stem*r.uniform(.79,1.35),.091,5-lod)
         for k in range((4,3,1)[lod]):
@@ -144,6 +146,110 @@ def bursage(index,lod):
             card(m,shoot-rise*.516,w,rise,pigment,-.135,1 if salt else 5,.46)
             if lod==0 and j%2==0:
                 card(m,shoot-rise*.44,away*size*.711,rise*.712,tips*.885,.15,5,.51)
+    return m.output()
+
+
+def thicket(index,lod):
+    """Silvery exposed branches, seedling-green tips and an ochre upper layer.
+
+    Short twig forks grow through the sides as well as the top of the
+    clump. Silhouettes overlap and cross so the crown reads at kart height.
+    """
+    m=Model()
+    twig=rgb(('918776','806a52','967854')[index])
+    tips=rgb(('aba590','808447','b19a63')[index])
+    dry=rgb(('c1b5a0','b6ac8e','c7ae78')[index])
+    for i in range(27 if index!=2 else 21):
+        r=random.Random(19761+i*947+index*7149)
+        a=i*2.39996+r.uniform(-.145,.145)
+        v,t=face(a),face(a+pi*.5)
+        spread=(.138+.855*((i*5)%17)/16.)
+        rise=1.-.613*spread**2
+        h=rise*r.uniform(.81,1.127)
+        root=v*r.uniform(.021,.291)-Y*.118
+        heel=v*(spread*.249)+Y*.148+t*r.uniform(-.085,.071)
+        hook=v*(spread*.62)+t*r.uniform(-.16,.09)+Y*h*.55
+        reach=v*spread*r.uniform(.79,.993)+t*r.uniform(-.11,.11)+Y*h
+        ink=twig*r.uniform(.632,1.19)
+        open_stems=i%5==1 or index==0 and i%3==2
+        if lod==2 and i%4==0:
+            m.tube([root,hook,reach],[.031,.017,.006],ink,.121,3)
+        if not lod or lod==1 and i%2:
+            m.tube([root,heel,hook,reach],[.021,.016,.012,.0037],ink,.121,4)
+        for j in range((6,4,1)[lod]):
+            branch=random.Random(1499*i+271*j+index*3699)
+            turn=a+j*2.217+branch.uniform(-.61,.61)
+            out=face(turn)
+            side=face(turn+1.571)
+            u=.918-j*.142
+            p=hook+(reach-hook)*u
+            q=p+Y*branch.uniform(.087,.193)+out*branch.uniform(.094,.264)
+            elbow=(q+p)*.5+t*branch.uniform(-.061,.085)
+            end=q+out*branch.uniform(.086,.165)+Y*branch.uniform(.029,.195)
+            tone=branch.uniform(.77,1.24)
+            stain=dry*tone if open_stems else ink*1.098
+            if not lod:
+                m.tube([p,elbow,q,end],[.0075,.0063,.0045,.0016],stain,.095,3)
+                for k in (-1,1):
+                    b=elbow*.27+q*.73 if k<0 else .71*elbow+.29*q
+                    stem=b+side*k*branch.uniform(.076,.233)+Y*branch.uniform(.011,.239)
+                    m.tube([b,stem],[.0046,.0015],stain*.876,.094,3)
+                    m.tube([b*.452+stem*.548,stem-out*.063+Y*.092],[.0033,.0012],dry*tone,.123,3)
+            elif lod==1 and j<2:
+                m.tube([p,q,end],[.009,.006,.0019],stain,.138,3)
+            if open_stems and j>1:continue
+            size=branch.uniform(.191,.316)*(1.,1.3,1.923)[lod]
+            w=side*size
+            up=(Y+out*.473)*size*1.642
+            shade=(dry if open_stems else tips)*tone
+            card(m,q-up*.623,w,up,shade,.175,3 if open_stems else (0,5,7)[index],.37)
+            if not lod and j<4:
+                card(m,q-up*.526,out*size*.843,up*.789,shade*.947,-.17,7,.42)
+    return m.output()
+
+
+def skirt(lod):
+    """A pair of yucca crowns with bent straw skirts and folded blades."""
+    m=Model()
+    for n,(core,s) in enumerate(((X*.12+Y*.588,.786),(-X*.48+Z*.22+Y*.391,.561))):
+        m.tube([core*.312-Y*.328,core],[s*.227,s*.193],rgb('746046'),.134,6)
+        count=(148,73,34)[lod]
+        for j in range(count):
+            r=random.Random(822+j*331+n*89)
+            a=2.39996*j+r.uniform(-.15,.15)
+            v,t=face(a),face(a+pi*.5)
+            age=(j+.5)/count
+            angle=.114+age*2.23+r.uniform(-.089,.089)
+            seek=v*sin(angle)+Y*cos(angle)
+            width=s*r.uniform(.017,.034)*(1.,1.34,1.94)[lod]
+            length=r.uniform(.791,1.139)*s
+            p=core+v*s*(.086+.05*age)
+            dry=age>.693
+            if dry:
+                center=p+v*length*.39-Y*length*.19
+                end=center+v*length*.146-Y*length*.72
+            else:
+                center=p+seek*length*.594+Y*.02
+                end=p+length*seek+t*r.uniform(-.031,.04)
+            front=norm(Y*sin(angle)-v*cos(angle))
+            ink=rgb('ac875a' if dry else '7c803b')*r.uniform(.57,1.37)
+            start=len(m.p)
+            for q in (0,1,2):
+                if q==0:o,w,shade=p,width*.614,.437
+                if q==1:o,w,shade=center,width,1.
+                if q==2:o,w,shade=end,.001,1.42
+                m.point(o-t*w,front-.386*t,ink*(.84*shade),.62,(0.,q*.5))
+                if not lod:m.point(o+front*w*.341,front,ink*shade,.62,(.5,q*.5))
+                m.point(o+t*w,front+.386*t,ink*(shade*1.088),.62,(1.,q*.5))
+                if q:
+                    step=2 if lod else 3
+                    k=start+(q-1)*step
+                    for l in range(k,k+step-1):m.strip(l,l+1,l+step+1,l+step)
+            if not lod and j%6==0 and not dry:
+                blade=end-center
+                a=center+t*width+blade*.26
+                b=center+t*width*.53+blade*.58
+                m.tube([a,a+t*.028+Y*.036,b+t*.031,b],[.001,.0016,.0013,.001],rgb('dfbf7e'),.62,3)
     return m.output()
 
 

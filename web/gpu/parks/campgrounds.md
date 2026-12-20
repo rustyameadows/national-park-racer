@@ -307,3 +307,31 @@ the trunk and the two little pale rocks to the left of the firebox.
 The single stop at [57](https://www.recreation.gov/camping/campsites/3700)
 rests on the far side of the grate. The extent of compacted gravel, the
 shape of the pull-throughs, fixture bearings and water points are inferred.
+
+### Cottonwood group camp
+
+The three numbers are attached to the approach posts of the ramadas
+pictured at [Group 1](https://www.recreation.gov/camping/campsites/3510),
+[Group 2](https://www.recreation.gov/camping/campsites/3504) and
+[Group 3](https://www.recreation.gov/camping/campsites/3505).
+They are south to north. The map targets their roofs. The kart arrives
+at the shared parking lane. The clear trail past the reservation board
+is sand. Two narrow concrete walks connect the other shelters to
+opposite ends of the comfort station.
+
+For a comparison with the [park view across the tables](https://www.flickr.com/photos/joshuatreenp/12750262975),
+look northeast from (33258.49, 29799.13) at bearing 28.84° and
+3.30 m above the sand. The sign at lower left in that image is a photo
+inset. The blue riser, low ring and roof beyond it are separate objects.
+The same building turns its long east wall toward
+[the south entrance view](https://www.flickr.com/photos/joshuatreenp/12750436333)
+from (33302.88, 29763.61). Each eave follows its own measured bearing.
+
+The ten roof footprints and heights are from the USGS point cloud.
+Only the three frontal views establish the numbers. The overhead
+survey hides the seating. Seven tables are matched or inferred from
+views of the numbered shelters. The other fifteen, the far door,
+concealed fixtures, individual plants and gaps in the paths are
+interpretations. The fine wire guards are passable. Post, table
+and roof contacts use separate heights. The tests cast rays through
+both levels of detail of the shade and tiled roofs.

@@ -5,6 +5,8 @@ import {Granite} from '../runtime/stone-contacts.js';
 import {stones} from '../runtime/boulevard.js';
 import {contact,roadWidth,surface} from '../runtime/land.js';
 import {approach,groupTables} from '../runtime/camp-services.js';
+import {canopies} from '../runtime/cottonwood.js';
+import {sunshade} from '../runtime/camp-services.js';
 import {plots} from '../runtime/camp-map.js';
 import {campSites,laneFor} from '../runtime/camp-index.js';
 import {stopsFor} from '../runtime/itineraries.js';
@@ -31,6 +33,7 @@ export function campgrounds(f,kit,patch,load){
  indianWalks(f,patch,s);
  ryanRidge(f,patch,s);
  bikeCamp(f,patch,s);
+ atCottonwood(f,kit,patch,load);
  atBelle(f,patch,s);
  fork(f,patch,s);
  arrivals(f,patch,s);
@@ -119,6 +122,57 @@ function blackApproach(f,patch){
 
 // Test both LODs. The four roof spans and slopes come from separate
 // surveys, and the short tiled building has a different footprint.
+function atCottonwood(f,kit,patch,load){
+ const top=roofHeight(kit,load);
+ const a=patch(f,33280,29760).vegetation.actors;
+ const find=(k,x,z)=>a.findIndex((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.035);
+ assert.equal(canopies.length,10);
+ assert.deepEqual(canopies.filter(q=>q.group).map(q=>q.group),[1,2,3]);
+ let tables=0;
+ for(const q of canopies){
+  const name=q.w>10?'pitchLong':q.w>8?'pitchWide':'pitchShade';
+  const j=find(name,q.x,q.z);
+  assert(j>=0,name+' missing');
+  let seats=0;
+  for(let i=0;i<a.length;i+=10){
+   if(a[i]!==f.kit.ids.get('pitchCottonTable'))continue;
+   const x=a[i+1],z=a[i+3];
+   if(sunshade(x,z)!==q)continue;
+   assert(sunshade(x,z,-1.063),'overhanging table '+[x,z]);
+   assert(Math.abs(a[i+2]-a[j+2]-.072*q.sy)<.01,'seat below slab');
+   seats++;
+  }
+  tables+=seats;
+  assert.equal(seats,q.w>8?3:2,'seats at '+[q.x,q.z]);
+  for(const lod of kit.meshes[name]){
+   const width=q.w/(2*q.sx),depth=q.d/(2*q.sz);
+   for(const u of [-.97*width,.0,.972*width])for(const v of [-.96*depth,.123,.95*depth]){
+    const high=top(lod,u,v)*q.sy;
+    assert(Math.abs(high-q.roof)<.026,'shade gap '+[q.x,q.z,u,v,high]);
+    assert(Math.abs(high+a[j+2]+f.datum-q.level-q.roof)<.1,'shade not level');
+   }
+  }
+ }
+ assert.equal(tables,22);
+ for(const [k,x,z] of [
+  ['Ramada1',33271.54,29791.90],['Ramada2',33293.19,29769.03],['Ramada3',33285.68,29719.62],
+  ['GroupNotice',33285.42,29809.06],['Riser',33264.16,29785.2],['Pebbles',33264.47,29785.35],
+  ['Wire',33278.98,29796.77],['Wire',33295.79,29773.38],['Wire',33288.24,29718.59]
+ ])assert(find('pitch'+k,x,z)>=0,k+' missing');
+ for(const lod of kit.meshes.pitchCottonTable){
+  assert(Math.abs(top(lod,.22,.031)-.75)<.012);
+  assert(Math.abs(top(lod,.54,.659)-.421)<.012);
+ }
+ for(const [x,z,ridge] of [[33485.22,29596.84,948.24],[33522.68,29500.8,952.96],[33297.38,29752.53,935.51]]){
+  const i=find('pitchCotton',x,z);
+  assert(i>=0,'comfort station '+[x,z]);
+  for(const lod of kit.meshes.pitchCotton)for(const u of [-3.23,-1.81,-.05,1.89,3.23])for(const v of [-4.48,.63,4.47]){
+   const h=top(lod,u,v)+a[i+2]+f.datum;
+   assert(Math.abs(h-ridge+.306*Math.abs(u))<.206,'tile gap '+[x,z,u,v,h]);
+  }
+ }
+}
+
 function blackLoop(f,kit,patch,load){
  const top=roofHeight(kit,load);
  const area=patch(f,-20224,-6336),a=area.vegetation.actors;
@@ -671,9 +725,9 @@ function pitches(f,patch,s,camp){
     const raised=camp==='black'&&[28,29,30,31,32,33,34,48].includes(+id);
     const low=camp==='black'&&id!=='61'&&id!=='92'||camp==='cotton';
     const kf={
-     table:camp==='black'?'pitchSandTable':'pitchTable',
+     table:camp==='cotton'?'pitchCottonTable':camp==='black'?'pitchSandTable':'pitchTable',
      ring:raised?'pitchDrum':low?'pitchFirebox':'pitchRing',
-     post:camp==='ryan'&&id==='32'?'pitchIvory':id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
+     post:camp==='ryan'&&id==='32'?'pitchIvory':id[0]==='G'?(camp==='cotton'?'pitchRamada':'stationGroup')+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
      grill:'pitchBarbecue'
     }[name];
     let found=false;

@@ -75,6 +75,7 @@ export function pitchGrades(field,cx,cz,grids){
     ])benchland(grids[i],cx,cz,u,v,r,level);
     continue;
    }
+   if(group.camp==='cotton'&&id[0]==='G')continue;
    const ground=field.y(x,z),road=field.y(a,b);
    const span=Math.hypot(x-a,z-b);
    const walk=ease((span-14)/12);
@@ -105,11 +106,12 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
   const y=support??base(x,z);
   const sand=x< -19920&&x> -20500&&z< -5925&&z> -6700;
   const pale=x>13715&&x<14466&&z>1110&&z<3420;
-  put(sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:pale?1.162:1);
+  const cotton=x>33240&&x<33740&&z>29300&&z<29830;
+  put(cotton?'pitchCottonTable':sand?'pitchSandTable':'pitchTable',x,y,z,1,1,1,theta,sand?1.092:pale?1.162:1);
   // The top slab catches a charged jump. The bench edges sit lower.
   for(const i of [-1,0,1])for(const v of [-.575,0,.575]){
-   const u=i*(sand?(v?.639:.701):.79);
-   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(sand?(v?.419:.76):(v?.474:.812)));
+   const u=i*(sand||cotton?(v?.639:.701):.79);
+   peg(x+c*u-s*v,z+s*u+c*v,v?.343:.423,y+(cotton?(v?.421:.75):sand?(v?.419:.76):(v?.474:.812)));
   }
   stain(x,z,2.29,.71,0);
   for(const u of [-.794,.794])for(const v of [-.732,0,.732]){
@@ -169,7 +171,7 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    const [id,x,z,turn,,,m,n,deg,r,s,g,h,face]=row;
    if(!near(x,z,364))continue;
    const bike=camp==='ryan'&&id==='32';
-   tag(m,n,deg,id,bike?'pitchIvory':kind);
+   if(camp!=='cotton'||id[0]!=='G')tag(m,n,deg,id,bike?'pitchIvory':kind);
    const groupSite=id[0]==='G';
    if(camp!=='cotton'||!groupSite)table(x,z,turn);
    // The last two walk-ins have separate numbered entrances, but

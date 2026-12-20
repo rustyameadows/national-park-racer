@@ -811,6 +811,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let program=desert&&p.x>1186.&&p.x<1218.&&p.z> -9042.&&p.z< -8874.;
  let walk=desert&&p.x>33403.&&p.x<33471.&&p.z>29610.&&p.z<29693.59;
  let groupWalk=desert&&p.x>33296.&&p.x<33421.&&p.z>29693.4&&p.z<29826.;
+ let shaded=desert&&p.x>33281.&&p.x<33303.&&p.z>29717.7&&p.z<29767.49;
  let scalePath=select(select(1.,1.-.542*smoothstep(29694.,29713.,p.z),groupWalk),.498,program);
  let path=exists*(1.-smoothstep(.63,.97,a.a*.125*scalePath+.237*(grit.g-.5)));
  let deck=max(max(length(p.xz-vec2f(-1398.8,9801.05))-6.16,9799.1-p.z),p.x+1395.28);
@@ -1064,6 +1065,18 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let shoulder=max(lane,tarEdge*.91)*zone*(1.-wedge*edge);
   color=mix(color,cobble,shoulder);
   color=mix(color,mix(cobble,tarmac,smoothstep(-.18,.19,cut+.43*(grit.r-.479))),sat(edge*wedge+edge*(1.-smoothstep(7.,9.,r))));
+ }
+ if(shaded){
+  let d=a.a*.125+.027*(grit.g-.48);
+  let deck=1.-smoothstep(.73,.835,d);
+  let edge=smoothstep(.66,.752,d);
+  let run=p.xz-vec2f(33286.,29762.);
+  let north=dot(run,vec2f(.48,.877));
+  let south=select(dot(run,vec2f(.92,-.38)),dot(run,vec2f(.28,1.)),run.x<.72);
+  let joint=abs(fract(select(south,north,p.z<29752.)*.635)-.5);
+  let face=vec3f(.495,.447,.371)*(.694+.532*grit.g+.129*fines.r);
+  let cement=face*(1.-edge*.078)*mix(.629,1.,smoothstep(.004,.018,joint));
+  color=mix(color,cement,exists*deck*(1.-road));
  }
  if(walk){
   let deck=1.-smoothstep(.708,.832,a.a*.125+.045*(grit.g-.48));

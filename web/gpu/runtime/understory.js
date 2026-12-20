@@ -27,7 +27,7 @@ function seed(x,z,layer){
 const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.from({length:[12,3,12,6,3,6,2][i]},(_,n)=>s+n));
 const [rock,tuft,pebble,fern,maple,pine,log]=hue;
 const choose=(a,t)=>a[Math.floor(t*a.length)];
-const lowerDesert=['creosote','claw','creosote','broom','sage','creosote'];
+const lowerDesert=['thicket','oldbrush','bursage','creosote','broom','silver','blackbrush','skirt','silver'];
 const coveBrush=['bursage','blackbrush','creosote','bursage','yucca','claw','broom','blackbrush'];
 const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
 const chollas=['cholla','cholla1','cholla2','cholla3','cholla4','cholla5'];
