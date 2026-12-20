@@ -84,6 +84,8 @@ const aprons=[0,3.46,4.23,6.88];
 
 export function clearings(reserve){
  deskClear(reserve);
+ reserve(1305.02,-8777.5,5.37);
+ reserve(1298.11,-8777,3.16);
  reserve(1363,-8715,5.97);
  reserve(1357.2,-8723,2.18);
  reserve(1379.49,-8704.4,5.78);

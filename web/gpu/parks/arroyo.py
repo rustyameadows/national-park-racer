@@ -91,6 +91,62 @@ def larrea(lod):
                     m.tube([c,c+Y*.017],[.017,.01],rgb('e2b337'),.566,5,True)
     return m.output()
 
+
+def bursage(index,lod):
+    """Fine twigs rise in a low mound, with sand showing at the skirt.
+
+    The white bursage has pale, dusty lobed leaves on silver fans.
+    The companion brush is a wiry crown of much darker, stiff forks.
+    Use the same parent stems at all three distances.
+    """
+    m=Model()
+    salt=index==0
+    tips=rgb('b7b89b' if salt else '7b793f')
+    twig=rgb('b39e81' if salt else '654d3d')
+    # Carry more branches than leaf cards, so an open low plant reads
+    # against the sand from any approach without a straight silhouette.
+    for i in range(22 if salt else 19):
+        r=random.Random(15671+index*317+107*i)
+        a=2.399964*i+r.uniform(-.371,.447)
+        v,t=face(a),face(a+pi*.5)
+        reach=(.22+.783*((i*7)%13)/12)
+        length=r.uniform(.535,.709)*reach
+        height=(.685 if salt else .93)*(1.-.58*reach**1.8)*r.uniform(.856,1.113)
+        bend=r.uniform(-.174,.174)
+        q=t*bend+v*length+Y*height
+        elbow=q*.517+v*.092-Y*r.uniform(.026,.13)
+        root=v*r.uniform(.037,.164)-Y*.084
+        if lod==0 or (lod==1 and i%2==0):
+            m.tube([root,elbow,q],[.014,.009,.0021],twig*r.uniform(.79,1.13),.106,4)
+        dry=i%6==1 or not salt and i%5==3
+        for j in range(5):
+            branch=random.Random(911+index*2073+i*481+j*119)
+            arc=a+(j-1.5)*1.43+branch.uniform(-.41,.481)
+            away=face(arc)
+            side=face(arc+1.571)
+            pivot=elbow+(q-elbow)*(.789-.17*j)
+            shoot=pivot+Y*branch.uniform(.068,.189)+away*branch.uniform(.096,.184)
+            if lod==0:
+                m.tube([pivot,shoot],[.0054,.0021],twig,.106,3)
+                sprout=shoot+side*branch.uniform(.029,.074)+Y*branch.uniform(.041,.092)
+                m.tube([shoot-(shoot-pivot)*.36,sprout],[.0032,.0016],twig*1.043,.108,3)
+                if not dry:
+                    for k in range(3):
+                        p=shoot+(sprout-shoot)*(.33*k)
+                        d=.016*face(arc+2.41*k)
+                        m.plate(p+d,side*.006,d+Y*.009,tips*1.15,.617)
+            if j>=(5,3,1)[lod] or (dry and j!=1):
+                continue
+            size=branch.uniform(.128,.207)*(1.,1.25,1.92)[lod]
+            w=side*size
+            rise=(Y+away*.51)*size*1.74
+            pigment=tips*branch.uniform(.761,1.174) if not dry else twig
+            card(m,shoot-rise*.516,w,rise,pigment,-.135,1 if salt else 5,.46)
+            if lod==0 and j%2==0:
+                card(m,shoot-rise*.44,away*size*.711,rise*.712,tips*.885,.15,5,.51)
+    return m.output()
+
+
 def wash_tree(seed,lod):
     m=Model();r=random.Random(1501*seed+130)
     # The green-barked palo verde and ash-grey smoke tree have very

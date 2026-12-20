@@ -225,6 +225,8 @@ class Library:
             for species in ('sage','broom','juniper','claw','yucca','pear','straw','bloom','phacelia'):
                 self.add(species,35,[canopy.plant(species,j) for j in range(3)])
             self.add('creosote',35,[arroyo.larrea(j)for j in range(3)])
+            for i,name in enumerate(('bursage','blackbrush')):
+                self.add(name,35,[arroyo.bursage(i,j) for j in range(3)])
             for i,name in enumerate(('verde','smoke')):
                 self.add(name,35,[arroyo.wash_tree(i,j)for j in range(3)])
             for i in range(2):
@@ -262,6 +264,10 @@ class Library:
                 lods=[tors.fluted(i,n) for n in range(3)]
                 crowns.append(stone_caps.roof(*lods[0][:2]))
                 self.add('rock'+str(i+40),34,lods)
+            for i in range(len(tors.CAPS)):
+                lods=[tors.cove_blocks(i,n) for n in range(3)]
+                crowns.append(stone_caps.roof(*lods[0][:2]))
+                self.add('rock'+str(i+47),34,lods)
         palette=['976d37','b9884f','c99055','dfb669','ccba5b'] if desert else ['517b2c','84842a','84923c','9a9b36','c5a64f']
         for i in range(3):self.add('tuft'+str(i),37,[tufts(i,j,palette) for j in range(3)])
         # The distant silhouettes always travel with their park. Fine cliff

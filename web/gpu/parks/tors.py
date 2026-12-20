@@ -294,3 +294,86 @@ def fluted(index, detail):
                           np.full(len(p),.74+.032*index),np.ones(len(p))))
     uv=np.column_stack((p[:,1]+.366,np.r_[np.clip(.78*loss,0,1),0.,0.]))
     return p.astype('f'),faces,n.astype('f'),ink.astype('f'),uv.astype('f')
+
+
+# The central island of rock seen directly behind the fork. Heights
+# of the two upper pieces and the step between them were read looking
+# uphill from the signs. Local +Z is the face seen on approach.
+CAPS=[
+ # 47. The rising slab on the left meets a shallow, raked skyline.
+ (4.61, (.246,-.042,-.196),.485,[
+   (-.83,.41,.15,.853,.083),(-.52,.91,.237,1.034,.059),
+   (.287,.912,-.12,.697,.172),(.96,.23,.08,.845,.077),
+   (.063,-.972,.235,.937,.048),(-.144,.532,.827,.933,.18)],
+   [(-.37,.656,.679,.34,.22,.287,.089),(.805,.306,.808,.331,.477,.418,.178)],
+   (-.11,-.44,.81,.14,.11)),
+ # 48. Outside rounded almost to an egg. An interior flat split face
+ # abuts a midnight slot. Chip off the corner at the lower left.
+ (3.754,(-.131,.035,.089),.412,[
+   (-1.,.079,-.24,.706,.066),(.591,.709,.439,.911,.221),
+   (.388,.933,-.043,.849,.221),(-.027,-.994,.23,.688,.109),
+   (-.54,-.767,.532,.871,.078),(.187,.012,.94,.962,.092)],
+   [(-.4,.179,.883,.257,.616,.411,.131),(.424,-.521,.912,.68,.237,.39,.124)],
+   (.062,.156,.53,-.293,.085)),
+ # 49. Scarp broken by a lower dark, near-horizontal joint.
+ (3.49,(.054,-.042,.168),.269,[
+   (.481,-.597,.662,.736,.089),(.78,-.667,.18,.863,.134),
+   (-.12,.974,.128,.81,.147),(-.53,.022,.719,.881,.068),
+   (-.931,.169,.142,.864,.062)],
+   [(-.419,.514,.837,.377,.408,.46,.197),(.124,.456,.986,.307,.376,.366,.256),
+    (.376,.511,.932,.245,.414,.407,.095),(.294,-.32,.87,.711,.335,.451,.127)],
+   (.477,.131,-.134,.184,.119)),
+ # 50. Broad shell with a missing wedge, windward runnels.
+ (2.936,(-.056,-.198,.137),.55,[
+   (.893,-.147,.039,.739,.125),(-.041,.439,.914,.746,.133),
+   (-.083,.923,-.447,.895,.237),(-.5,-.371,-.812,.872,.213)],
+   [(-.661,-.133,.701,.534,.512,.388,.255),(.129,-.048,.77,.348,.412,.213,.098)],
+   (-.186,-.812,.298,.447,.137)),
+ # 51. Toe block with a plunging joint and rounded nose.
+ (3.116,(.186,-.117,.064),.36,[
+   (-.809,.13,.31,.848,.114),(.713,.502,.576,1.018,.084),
+   (.173,-.986,.114,.824,.123),(.682,-.157,-.751,.757,.123)],
+   [(-.811,-.38,.781,.351,.516,.517,.168),(.382,.642,.86,.372,.284,.32,.127)],
+   (-.157,-.214,1.,-.576,.124)),
+ # 52. The thin book of warm rock near the base. Keep the split on
+ # the narrow, high side of the block when turning the model around.
+ (4.37,(-.29,.047,-.052),.504,[
+   (.053,.698,.493,.872,.273),(.61,-.31,.65,.848,.178),
+   (-.11,-.894,-.497,.866,.103),(-.751,.519,.446,.814,.11)],
+   [(.873,.377,.119,.255,.671,.321,.242),(.834,-.217,.085,.315,.371,.593,.16)],
+   (.12,.873,.174,-.041,.134)),
+]
+
+
+def cove_blocks(i,detail):
+    exponent,slant,tint,cuts,hollows,seam=CAPS[i]
+    mesh,faces=box((25,12,5)[detail])
+    phase=3.737*i+.817
+    p=mesh/(abs(mesh)**exponent).sum(1)[:,None]**(1/exponent)
+    x,y,z=p.T
+    high=y.copy()
+    x+=slant[0]*y+.065*np.cos(1.14*y+1.61*z+phase)+.057*np.sin(2.91*x+.79*z+.721*y)
+    y+=slant[2]*x+.094*np.cos(1.879*x+.86*y+2.113*z+phase)
+    z+=slant[1]*y+.065*np.sin(.931*x-1.941*y+.72*z-phase)
+    for nx,ny,nz,offset,r in cuts:
+        n=np.array((nx,ny,nz))
+        n/=np.linalg.norm(n)
+        k=p@n-offset
+        p-=.493*(k+np.sqrt(k*k+r*r))[:,None]*n
+    worn=np.zeros(len(p))
+    for u,v,w,rx,ry,rz,d in hollows:
+        a=((p-(u,v,w))/(rx,ry,rz))**2
+        hollow=d*np.exp(-1.48*a.sum(1))
+        worn+=hollow
+        p-=hollow[:,None]*np.asarray((u,v,w))
+    line,sx,sy,sz,depth=seam
+    joint=x*sx+y*sy+z*sz-line+.029*np.cos(2.32*x-3.43*y+3.19*z+phase)
+    split=np.exp(-(joint/.049)**2)*np.clip(z*.87+.462,0,1)
+    waviness=np.sin(6.86*x+phase+3.7*z)*np.cos(4.94*y-3.31*z+1.08*x)
+    fleck=np.sin(16.8*y+11.77*z-6.58*x)*np.sin(10.64*x+.887*y-4.25*z)
+    p*=1.+(.018*waviness+.008*fleck-depth*split)[:,None]
+    p=(p-p.min(0))/np.ptp(p,axis=0)-(.5,.366,.5)
+    pigment=tint+.098*np.sin(3.164*x-2.89*y+phase)+.07*waviness+.04*fleck
+    ink=np.column_stack((pigment,np.clip(worn*1.96+split*.88,0,1),np.full(len(p),.227+.076*i),np.ones(len(p))))
+    uv=np.column_stack((high*.5+.5,np.zeros(len(p))))
+    return p.astype('f'),faces,normals(p,faces).astype('f'),ink.astype('f'),uv.astype('f')

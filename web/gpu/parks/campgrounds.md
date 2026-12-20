@@ -36,6 +36,12 @@ The [first gallery](https://www.recreation.gov/camping/campsites/3511) shows fou
 
 The main controls in local metres are the lip at (1349.57, −8734.35), elevation 992.07, the main rib at (1373.55, −8744.91), 990.61, and the paired summits (1430.76, −8734.63) and (1438.66, −8733.62), both just below 999. The seven fin profiles are hand modelled from survey sections and the different gallery views. Dimensions, underside detail, clefts and lower blocks are interpretations. The stone wall, furniture and painted turnouts are separately editable. The mobility guide is the reference for facility details.
 
+### Indian Cove fork
+
+Use C13 in the [2020 landscape inventory](https://irma.nps.gov/DataStore/Reference/Profile/2297129) to check the pair of directional signs and the long profile of the island inside the loop. Place the camera at (1315, −8785.33) about 1.7 metres above the road, aim toward (1307.11, −8778.83), tilt up 3.82° and use a 33.74° vertical field of view in 16∶9. This is a visual match, with the lens and position inferred from the image. Park lighting in game can reverse the direction of the shadows.
+
+The work in `camp-fork.js` uses a local sheet centred at (1257, −8693), rotated −129°. The two peaks behind the closest row rise to 1012.8 and 1014.2 metres. Long diagonal sheets lead down toward a shallow runnel behind sites 35–39. Look for the stepped profile from 23, re-entrant at 31, and low shelves at 38. The nearby beds of bursage and darker twigs are art direction, not a species census. Distant ridges still use the regional relief mesh.
+
 ## Regression checks
 
 Run `node web/gpu/tests/terrain.mjs /path/to/game/gpu` with a freshly built game. The campground tests are part of this suite. They also run with `QUICK=1 CAMPS=1`. The tests build real terrain pages, check lane widths and crossfalls, inspect marker and fixture IDs, sample uphill approaches, inspect amphitheater benches and paths, and compare stone feet with the underlying ground or a second supporting stone. A clear path is evidence about the game, not a statement about real access.

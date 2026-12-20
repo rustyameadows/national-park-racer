@@ -64,7 +64,7 @@ function thresholds(k){
  if(k.startsWith('twin'))return [234];
  if(k.startsWith('lookout'))return [392];
  if(k.startsWith('blade'))return [115,432,2450];
- if(k==='rock28'||/^rock4[0-6]$/.test(k))return [59,102,395];
+ if(k==='rock28'||/^rock(4\d|5[0-2])$/.test(k))return [59,102,395];
  if(k.startsWith('rock'))return [23,73,395];
  if(k.startsWith('pebble'))return [13,51,0];
  if(k.startsWith('pine')||k.startsWith('maple'))return [38,96,207,714];

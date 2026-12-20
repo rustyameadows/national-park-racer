@@ -28,6 +28,7 @@ const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.
 const [rock,tuft,pebble,fern,maple,pine,log]=hue;
 const choose=(a,t)=>a[Math.floor(t*a.length)];
 const lowerDesert=['creosote','claw','creosote','broom','sage','creosote'];
+const coveBrush=['bursage','blackbrush','creosote','bursage','yucca','claw','broom','blackbrush'];
 const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
 const chollas=['cholla','cholla1','cholla2','cholla3','cholla4','cholla5'];
 const joshua=['joshua0','joshua1','joshua2','joshua3','joshua4'];
@@ -376,7 +377,7 @@ export function plant(field,patch){
    const stand=h>865&&h<1760&&side<.61&&a<(.016+.105*layer)*freq;
    if(stand&&clear(x,z,1.42,1.44))shrub(x,z,'joshua',.72+b*.76,n,t);
    else if(h<830&&n<.038&&b<.68)shrub(x,z,t>.5?'ocotillo0':'ocotillo1',.63+a*.5,n,t);
-   else if(b<.11+.68*layer)shrub(x,z,h>1400&&t<.29?'juniper':choose(desertBrush,t),.63+a*.76,n,b);
+   else if(b<.11+.68*layer)shrub(x,z,place?.[0]===1432?choose(coveBrush,t):h>1400&&t<.29?'juniper':choose(desertBrush,t),.63+a*.76,n,b);
   });
  }else{
   points(null,cx,cz,lite?527:728,8.64,33,(x,z,a,b,t,n)=>{
@@ -413,7 +414,7 @@ export function plant(field,patch){
    const zone=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
    const q=zone?zone[6]:1;
    if(a>(.12+.365*amount)*q)return;
-   const type=zone&&t<zone[5]?choose(chollas,n):zone?.[0]===33390?choose(lowerDesert,n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
+   const type=zone&&t<zone[5]?choose(chollas,n):zone?.[0]===33390?choose(lowerDesert,n):zone?.[0]===1432?choose(coveBrush,n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
    shrub(x,z,type,.253+.676*b,n,t);
   }else{
    if(coast&&h<9&&x<field.pacific(z)+36)return;
@@ -534,6 +535,7 @@ export function plant(field,patch){
   if(first===actors.length)continue;
   if(visible)horizon.push(first,visible);
   stain(x,z,Math.max(1,w),.6,0);
+  if(name==='bursage'||name==='blackbrush')stain(x+ht*.47,z-ht*.18,w*1.36,.32,1);
   if(name.startsWith('pine')||name.startsWith('maple')){
    stain(x,z,6.73*w,.39,2);stain(x,z,4.05*w,.71,0);
    stain(x+10.1*ht,z-2.27*ht,8.5*w,.61,1);

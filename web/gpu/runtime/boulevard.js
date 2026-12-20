@@ -2,6 +2,7 @@ import {campStones,bench,packBeds} from './camp-bed.js';
 import './camp-white.js';
 import './camp-indian.js';
 import './camp-towers.js';
+import './camp-fork.js';
 import './camp-hidden.js';
 import './camp-ryan.js';
 import './camp-belle.js';

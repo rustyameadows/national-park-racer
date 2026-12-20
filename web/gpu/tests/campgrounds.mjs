@@ -19,8 +19,33 @@ export function campgrounds(f,kit,patch,load){
   assert.equal(new Set(plots[camp].map(x=>x[0])).size,count,camp+' duplicated number');
   pitches(f,patch,s,camp);
  }
+ fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
+}
+
+// A directly measured frame from the fork. The road signs, post bases,
+// crest heights and vegetation use the same scene as tyre contacts.
+function fork(f,patch,space){
+ const page=patch(f,1304,-8775),a=page.vegetation.actors;
+ const present=(k,x,z,r)=>a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<r);
+ for(const [name,x,z] of [['Split',1302.61,-8773.51],['ToEast',1304.37,-8772.91],['ToWest',1300.52,-8776.64]]){
+  assert(present('pitch'+name,x,z,.03),'direction '+name);
+ }
+ assert(present('bursage',1305,-8778,2.7)&&present('blackbrush',1302,-8777,4),'fork planting');
+ for(const [x,z] of [[1307.57,-8779.28],[1305.73,-8774.34],[1301.93,-8778.19]]){
+  const y=space.height(x,z)-contact(page,x,z);
+  assert(y>.18&&y<1.13,'traffic island stone '+[x,z,y]);
+ }
+ const theta=-129*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta);
+ for(const [u,v,h] of [[-14.3,-45.77,1012.8],[-1.87,-46.52,1014.22],[-16.73,-61.66,1011.28],[43.92,-91.05,997.38]]){
+  let top=0;
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const x=1257+u*c-v*s+i*.61,z=-8693+u*s+v*c+j*.61;
+   top=Math.max(top,space.height(x,z)+f.datum);
+  }
+  assert(Math.abs(top-h)<1.67,'ridge near '+[u,v,top,h]);
+ }
 }
 
 // Test the whole lane in five strips, then follow each actual turn-in.
