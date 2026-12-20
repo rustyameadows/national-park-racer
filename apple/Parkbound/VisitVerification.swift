@@ -6,7 +6,8 @@ import simd
 /// Exercises the bundled park surveys, native drive, journal and live SwiftUI
 /// overlays together, without opening a game window or using the player's saves.
 @MainActor enum VisitVerification {
-    private static let width = 1440, height = 900
+    private static let dimensions = ReplayCapture()
+    private static let width = dimensions.width, height = dimensions.height
 
     static func run(output: URL) throws {
         _ = NSApplication.shared
@@ -114,10 +115,7 @@ import simd
                         visit.openMap(journal:true)
                         guard visit.menuTab == 1 else { throw failed("Could not open the field journal") }
                     }
-                    let view = Overlay(state: state).frame(width: CGFloat(width), height: CGFloat(height))
-                        .environment(\.colorScheme, .dark)
-                    guard let overlay = ImageRenderer(content: view).cgImage,
-                          overlay.width == width, overlay.height == height else {
+                    guard let overlay = dimensions.overlay(Overlay(state:state)) else {
                         throw failed("Missing Explore overlay")
                     }
                     let leaf = code + "-" + (screen == .map ? panel ?? "Map" : name) + ".png"
@@ -198,6 +196,7 @@ import simd
     /// Check the world before adding UI, then check that the overlay actually
     /// changed the image. This catches both a blank Metal pass and an empty HUD.
     static func save(_ target: MTLTexture, overlay: CGImage, file: URL) throws {
+        let width = target.width, height = target.height
         let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,

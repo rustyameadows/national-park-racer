@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 /// GPU times cover completed command buffers, excluding PNG readback and I/O.
 @MainActor
 enum RaceVerification {
+    private static let dimensions = ReplayCapture(allowRetina: true)
     private struct Report: Encodable {
         var code: String
         var driver: String
@@ -24,8 +25,7 @@ enum RaceVerification {
         let flags = CommandLine.arguments
         let courses = flags.contains("--all-courses") ? RaceLandscape.codes : ["JOTR", "YOSE", "OLYM"]
         let profile = flags.contains("--profile")
-        let retina = flags.contains("--retina")
-        let width = retina ? 2048 : 1440, height = retina ? 1280 : 900
+        let width = dimensions.width, height = dimensions.height
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Renderer.format,
             width: width, height: height, mipmapped: false)
@@ -74,7 +74,7 @@ enum RaceVerification {
               assets.race?.code == code, assets.actor == driver, assets.opponents.count == 11,
               Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys)
         else { throw ParkContentError.invalid("Incomplete race grid at \(code)") }
-        let renderer = try Renderer(device: device, assets: assets, highDetail: CommandLine.arguments.contains("--retina"))
+        let renderer = try Renderer(device: device, assets: assets, highDetail: dimensions.highDetail)
         if CommandLine.arguments.contains("--local-forecast") {
             let conditions = Conditions(time:0,weather:1,code:code)
             renderer.conditions = conditions
@@ -253,16 +253,27 @@ extension RaceVerification {
     private struct Stability: Codable {
         let code, test: String
         let pairs: Int
+        let width, height: Int
         let rms, over12, over32, meanEdge: Double
+        let meanEdgeAt900: Double
         let p99, p999: Int
     }
     private struct Drift {
+        let width, height: Int
         var bins = [Int](repeating:0,count:256)
-        var pairs = 0, edge = 0
-        mutating func compare(_ a:[UInt8],_ b:[UInt8],width:Int) {
+        var pairs = 0, edge = 0, referenceEdge = 0
+        mutating func compare(_ a:[UInt8],_ b:[UInt8]) {
+            // At UHD a one-pixel step covers 1/2.4 of the angle used for our
+            // 900p detail floor. Interpolate at a constant angular distance.
+            // Keep the original adjacent-pixel score and all temporal deltas.
+            let step = height / 900, part = height % 900
             for i in a.indices {
                 bins[abs(Int(a[i])-Int(b[i]))] += 1
                 if i%width != 0 { edge += abs(Int(a[i])-Int(a[i-1])) }
+                if height != 900 && i%width > step {
+                    let other = (900-part)*Int(a[i-step]) + part*Int(a[i-step-1])
+                    referenceEdge += abs(900*Int(a[i])-other)
+                }
             }
             pairs += 1
         }
@@ -275,16 +286,18 @@ extension RaceVerification {
             }
             func above(_ value:Int) -> Double { Double(bins[(value+1)...].reduce(0,+))*100/n }
             let rms = sqrt(Double(bins.indices.reduce(0) { $0+bins[$1]*$1*$1 })/n)
-            let item = Stability(code:code,test:test,pairs:pairs,rms:rms,over12:above(12),over32:above(32),
-                                 meanEdge:Double(edge)/n,p99:pct(0.99),p999:pct(0.999))
-            print(String(format:"%@ %@ • %d pairs • RMS %.3f • p99 %d • p99.9 %d • >12 %.4f%% • >32 %.4f%% • edge %.3f",
-                         code,test,pairs,rms,item.p99,item.p999,item.over12,item.over32,item.meanEdge))
+            let reference = height == 900 ? Double(edge)/n : Double(referenceEdge)/(900*n)
+            let item = Stability(code:code,test:test,pairs:pairs,width:width,height:height,
+                                 rms:rms,over12:above(12),over32:above(32),meanEdge:Double(edge)/n,
+                                 meanEdgeAt900:reference,p99:pct(0.99),p999:pct(0.999))
+            print(String(format:"%@ %@ • %d pairs • RMS %.3f • p99 %d • p99.9 %d • >12 %.4f%% • >32 %.4f%% • edge %.3f • at 900p %.3f",
+                         code,test,pairs,rms,item.p99,item.p999,item.over12,item.over32,item.meanEdge,item.meanEdgeAt900))
             return item
         }
     }
     private static func stability(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws -> [Stability] {
         let assets = try DriveAssets.load(driver:0,course:code,rivals:true)
-        let renderer = try Renderer(device:device,assets:assets,highDetail:CommandLine.arguments.contains("--retina"))
+        let renderer = try Renderer(device:device,assets:assets,highDetail:dimensions.highDetail)
         print("\(code) • \(renderer.samples)× MSAA")
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
@@ -307,7 +320,7 @@ extension RaceVerification {
                 return value
             }
         }
-        var still=Drift(),motion=Drift()
+        var still=Drift(width:w,height:target.height),motion=Drift(width:w,height:target.height)
         var reference = [[UInt8]]()
         for attempt in 0...1 {
             let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:1,rules:.full)
@@ -317,7 +330,7 @@ extension RaceVerification {
             if attempt==0 {
                 for i in 0..<33 {
                     let frame=try draw(race,camera)
-                    if i>16 { still.compare(frame,last,width:w) }
+                    if i>16 { still.compare(frame,last) }
                     if i==24 || i==25 { _ = try capture(target,output:output,name:"\(code)-still-\(i)") }
                     last=frame
                 }
@@ -331,7 +344,7 @@ extension RaceVerification {
                 guard i>=352 else { continue }
                 if i==373 { _ = try capture(target,output:output,name:"\(code)-moving-\(attempt)") }
                 if attempt==0 { reference.append(frame) }
-                else { motion.compare(reference[i-352],frame,width:w) }
+                else { motion.compare(reference[i-352],frame) }
             }
         }
         return [still.result(code,"fixed"),motion.result(code,"moving")]

@@ -389,7 +389,7 @@ struct Overlay: View {
                 Text("Trip settings").font(fast(53))
                 Text(["Accelerate automatically when you release the brake. You still steer and drift.",
                       "Engine, race cues and menu feedback.","Show driving controls as you play.",
-                      "Limits the Metal render resolution. The interface always uses the display resolution.",
+                      state.renderingHint,
                       "Feel boosts, landings and race starts on supported controllers.", "Accelerate automatically for Player 2. The brake always takes priority."][focus])
                     .font(deskFont(21)).lineSpacing(5).foregroundStyle(moss).frame(height:146,alignment:.topLeading)
                 Button { state.click(focus,.back) } label: { key(state.back,"Done") }.focusable(false)

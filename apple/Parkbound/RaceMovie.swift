@@ -5,7 +5,8 @@ import SwiftUI
 /// Offline Full race capture. The two cuts share a presentation clock, but
 /// each has its own renderer, temporal history and seeded 12-driver session.
 @MainActor enum RaceMovie {
-    private static let width = 1440, height = 900, fps = 60
+    private static let capture = ReplayCapture(defaultWidth: 1440)
+    private static let width = capture.width, height = capture.height, fps = 60
     private struct Shot {
         let code: String
         let driver: Int
@@ -102,9 +103,7 @@ import SwiftUI
                     state.order = race.standings
                     state.boosted = pose.boosting != 0
                     state.charge = pose.charge
-                    let view = Overlay(state: state).frame(width: CGFloat(width), height: CGFloat(height))
-                        .environment(\.colorScheme, .dark)
-                    overlay = ImageRenderer(content: view).cgImage
+                    overlay = capture.overlay(Overlay(state: state))
                 }
                 command.waitUntilCompleted()
                 if let error = command.error { throw error }

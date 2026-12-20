@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 
-def check(report, all_courses=False):
+def check(report, all_courses=False, require_4k=False):
     parks = {"JOTR", "YOSE", "OLYM"}
     if all_courses:
         parks.update("BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split())
@@ -20,14 +20,19 @@ def check(report, all_courses=False):
         seen.add(key)
         if key not in expected:
             continue
+        if require_4k and (row.get("width"), row.get("height")) != (3840, 2160):
+            errors.append(f"{label} expected a native 3840 × 2160 capture")
         if row["pairs"] != (16 if key[1] == "fixed" else 32):
             errors.append(f"{label} incomplete sample")
         # The fraction fields are percentages. Keep the brightness tail and
         # the high-frequency detail check separate from average noise.
         # Sparse courses can have less contrast than tree canopies. Keep a floor even there.
         detail = 2 if key[0] in ("JOTR", "YOSE", "OLYM") else 1.5
+        # Preserve the 900p baseline's angular span. Adjacent UHD pixels
+        # sample a smaller arc. Flicker always uses native, unfiltered luma.
+        spatial = "meanEdge" if row.get("height", 900) == 900 else "meanEdgeAt900"
         for field, low, high in (("over12", 0, 3), ("over32", 0, 1), ("p99", 0, 30),
-                                 ("rms", 0, 6), ("meanEdge", detail, 255)):
+                                 ("rms", 0, 6), (spatial, detail, 255)):
             value = row[field]
             if not math.isfinite(value) or not low <= value <= high:
                 errors.append(f"{label} {field} = {value:.3f} outside {low}…{high}")
@@ -38,4 +43,4 @@ def check(report, all_courses=False):
 
 
 if __name__ == "__main__":
-    check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:])
+    check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:], "--4k" in sys.argv[2:])

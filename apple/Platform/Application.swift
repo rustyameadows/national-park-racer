@@ -31,6 +31,9 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.appearance = NSAppearance(named:.darkAqua)
         DeskArt.register()
         let pacing = CommandLine.arguments.contains("--pacing-smoke")
+        if pacing && CommandLine.arguments.contains("--4k") {
+            window.setContentSize(NSSize(width:1184,height:666))
+        }
         let smoke = pacing || CommandLine.arguments.contains("--window-smoke")
         let state = smoke ? Dashboard(trip:Trip()) : Dashboard()
         if smoke { state.saveTrip = { _ in } }
@@ -64,6 +67,9 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowDidResignKey(_ note:Notification) { game?.suspend() }
     func applicationWillResignActive(_ notification:Notification) { game?.suspend() }
     func windowDidBecomeKey(_ note: Notification) { game?.window?.makeFirstResponder(game) }
+    func windowDidChangeScreen(_ note: Notification) { game?.resize() }
+    func windowDidEnterFullScreen(_ note: Notification) { game?.resize() }
+    func windowDidExitFullScreen(_ note: Notification) { game?.resize() }
 }
 
 private final class TransparentOverlay: NSHostingView<Overlay> {
@@ -169,14 +175,19 @@ final class GameView: MTKView, MTKViewDelegate {
         isPaused = false
         guard device != nil else { state.mode = .failed("This Mac needs a Metal-capable GPU."); return }
     }
-    private func resize() {
+    // A presentation benchmark can exercise a UHD drawable even on a smaller
+    // panel. Normal gameplay always uses the actual backing pixel dimensions.
+    private let benchmark4K = CommandLine.arguments.contains("--pacing-smoke") && CommandLine.arguments.contains("--4k")
+    fileprivate func resize() {
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let width: CGFloat = (race == nil ? [1440,2048,2880] : [1120,1440,2304])[state.trip.quality]
-        let limit = race?.isSplit == true ? CGFloat([1120,1440,1920][state.trip.quality]) : width
-        let scale = min(window?.backingScaleFactor ?? 1,limit/bounds.width,limit*0.67/bounds.height)
-        let size = CGSize(width:(bounds.width*scale).rounded(),height:(bounds.height*scale).rounded())
+        let pixels = benchmark4K ? CGSize(width:3840,height:2160) : convertToBacking(bounds).size
+        if state.backingPixels != pixels { state.backingPixels = pixels }
+        // Avoid allocating a full set of history buffers on each drag event.
+        if inLiveResize && state.trip.rendering == .native4K { return }
+        let size = state.trip.rendering.drawable(backing:pixels,racing:race != nil,split:race?.isSplit == true)
         if drawableSize != size { drawableSize = size }
     }
+    override func viewDidEndLiveResize() { super.viewDidEndLiveResize(); resize() }
     override func layout() { super.layout(); resize() }
     override func viewDidChangeBackingProperties() { super.viewDidChangeBackingProperties(); resize() }
     func mtkView(_ view:MTKView,drawableSizeWillChange size:CGSize) {}
@@ -192,7 +203,7 @@ final class GameView: MTKView, MTKViewDelegate {
         let code = isRace ? state.course.code : nil
         let partner = state.splitSetup && isRace ? trip.secondDriver : nil
         let rivals = isRace && (partner != nil || trip.format != 2)
-        let highDetail = isRace && trip.quality == 2
+        let highDetail = isRace && trip.rendering == .high
         let site = kind == .explore ? state.exploreCode : "SKUL"
         sessionKind = kind
         state.loading = isRace ? state.course.title : (kind == .studio ? state.name:(state.selectedRegionStop?.name ?? state.exploringStop.title))
@@ -1359,6 +1370,11 @@ final class GameView: MTKView, MTKViewDelegate {
                     } else { tell("Couldn’t capture postcard") }
                 }
             }
+        } catch is Renderer.TargetAllocationError where state.trip.rendering == .native4K {
+            renderer.discardTargets()
+            state.trip.rendering = .balanced
+            resize()
+            tell("Low graphics memory  ·  Switched to Balanced")
         } catch {
             suspend()
             state.mode = .failed(error.localizedDescription)
@@ -1474,8 +1490,8 @@ extension GameView {
         state.trip.rumble = false
         state.trip.lastRow = true
         state.trip.format = 1
-        let quality = CommandLine.arguments.contains("--performance") ? 0 : (CommandLine.arguments.contains("--retina") ? 2 : 1)
-        state.trip.quality = quality
+        state.trip.rendering = benchmark4K ? .native4K : CommandLine.arguments.contains("--performance") ? .performance :
+            (CommandLine.arguments.contains("--retina") ? .high : .balanced)
         try await Task.sleep(for:.milliseconds(390))
         for (run,code) in ["JOTR","YOSE","OLYM"].enumerated() {
             guard let index = Course.all.firstIndex(where:{ $0.code == code }) else { throw ParkContentError.invalid(code) }
@@ -1488,6 +1504,9 @@ extension GameView {
             }
             guard state.mode == .driving, (race?.raceTime ?? 0) >= 1 else {
                 throw ParkContentError.invalid(code+" • race did not start or lost focus")
+            }
+            if benchmark4K && drawableSize != CGSize(width:3840,height:2160) {
+                throw ParkContentError.invalid("Expected a full UHD drawable")
             }
             presentationTimes.removeAll(keepingCapacity:true)
             presentationRun = run
@@ -1749,7 +1768,8 @@ extension GameView {
         _ = NSApplication.shared
         DeskArt.register()
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
-        let width = 1440, height = 900
+        let dimensions = ReplayCapture()
+        let width = dimensions.width, height = dimensions.height
         let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
         spec.storageMode = .shared
         spec.usage = .renderTarget
@@ -1812,9 +1832,7 @@ extension GameView {
                         else { throw ParkContentError.invalid("Flight render skipped") }
                         command.waitUntilCompleted()
                         if let error = command.error { throw error }
-                        let layer = Overlay(state:state).frame(width:CGFloat(width),height:CGFloat(height))
-                            .environment(\.colorScheme,.dark)
-                        guard let hud = ImageRenderer(content:layer).cgImage else { throw ParkContentError.invalid("Flight HUD") }
+                        guard let hud = dimensions.overlay(Overlay(state:state)) else { throw ParkContentError.invalid("Flight HUD") }
                         let rect = CGRect(x:0,y:0,width:width,height:height)
                         if frame { try film?.append(target) { $0.draw(hud,in:rect) } }
                         if let name {

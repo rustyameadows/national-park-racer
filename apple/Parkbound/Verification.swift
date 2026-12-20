@@ -13,8 +13,8 @@ enum Verification {
         let drive = try Drive(ground:assets.ground,defaults:nil)
         print("Metal: \(device.name). \(assets.maple.indices.count/3) Maple triangles. \(assets.explore?.triangleCount ?? assets.terrain.indices.count/3) world triangles. Loaded in \(Date().timeIntervalSince(start)) s.")
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
-        let retina = CommandLine.arguments.contains("--retina")
-        let width = retina ? 2048 : 1440, height = retina ? 1280 : 900
+        let dimensions = ReplayCapture(allowRetina: true)
+        let width = dimensions.width, height = dimensions.height
         let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
         spec.storageMode = .shared
         spec.usage = .renderTarget

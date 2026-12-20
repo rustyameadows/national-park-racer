@@ -193,6 +193,39 @@ import SwiftUI
         button(pad.buttonA)
         try check(state.mode == .settings && state.trip.autoGas,"pause to settings")
         try capture("Settings",small:true)
+        state.backingPixels = CGSize(width:3840,height:2160)
+        for _ in 0..<3 { move(0,-1) }
+        move(1,0)
+        try check(state.trip.rendering == .high,"Balanced to High detail")
+        move(1,0)
+        try check(state.trip.rendering == .native4K && state.renderingHint.contains("3840 × 2160"),"Native 4K setting")
+        try capture("4K Settings",small:true)
+        var saved = state.trip
+        saved.best["JOTR"] = 83.75
+        let data = try JSONEncoder().encode(saved)
+        let restored = try JSONDecoder().decode(Trip.self,from:data)
+        try check(restored.valid && restored == saved,"UHD save retains records")
+        guard var legacy = try JSONSerialization.jsonObject(with:data) as? [String:Any] else {
+            throw ParkContentError.invalid("Missing trip")
+        }
+        legacy.removeValue(forKey:"native4K")
+        let previous = try JSONDecoder().decode(Trip.self,from:JSONSerialization.data(withJSONObject:legacy))
+        try check(previous.valid && previous.rendering == .high && previous.best == saved.best,"previous trip format")
+        for (w,h,x,y) in [(3840,2160,3840,2160),(5120,2880,3840,2160),(3024,1964,3024,1964),
+                          (3840,2400,3456,2160),(1920,1080,1920,1080),(5120,2160,3840,1620)] {
+            for (race,split) in [(false,false),(true,false),(true,true)] {
+                let result = restored.rendering.drawable(backing:CGSize(width:w,height:h),racing:race,split:split)
+                try check(result == CGSize(width:x,height:y),"Native \(w) × \(h)")
+            }
+        }
+        move(1,0)
+        try check(state.trip.rendering == .performance,"wrap from UHD")
+        move(-1,0)
+        try check(state.trip.rendering == .native4K,"reverse from Performance")
+        move(1,0)
+        move(1,0)
+        try check(state.trip.rendering == .balanced,"restored Balanced")
+        print("PASS • Native 4K setting, controller, old trips and six backing sizes across three modes")
         button(pad.buttonB)
         move(0,-1)
         button(pad.buttonA)

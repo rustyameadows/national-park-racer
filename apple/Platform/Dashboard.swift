@@ -22,10 +22,49 @@ struct Course: Sendable {
         Course("SUCR","Sunset Crater Volcano","Arizona","Lava Flow Trail")
     ]
 }
+/// The limit applies to the full drawable. Split screen divides it between seats.
+enum RenderQuality: Int, CaseIterable {
+    case performance, balanced, high, native4K
+
+    var title: String {
+        switch self {
+        case .performance: "Performance"
+        case .balanced: "Balanced"
+        case .high: "High detail"
+        case .native4K: "Native up to 4K"
+        }
+    }
+
+    func drawable(backing: CGSize, racing: Bool, split: Bool) -> CGSize {
+        guard backing.width > 0, backing.height > 0 else { return .zero }
+        let width: CGFloat
+        switch self {
+        case .performance: width = racing ? 1120 : 1440
+        case .balanced: width = racing ? 1440 : 2048
+        case .high: width = split ? 1920 : (racing ? 2304 : 2880)
+        case .native4K: width = 3840
+        }
+        let height = self == .native4K ? 2160 : width * 0.67
+        let factor = min(1, width / backing.width, height / backing.height)
+        return CGSize(width: max(1, (backing.width * factor).rounded()),
+                      height: max(1, (backing.height * factor).rounded()))
+    }
+}
+
 struct Trip: Codable, Equatable {
     var driver = 0, course = 0, level = 1, format = 0, rules = 0
     var lastRow = false, autoGas = false, muted = false, hints = true, rumble = true
-    var swap = false, invert = false, deadzone = 1, quality = 1, cameraSpeed = 1
+    var swap = false, invert = false, deadzone = 1, cameraSpeed = 1
+    // Older builds reject the entire trip if the saved quality exceeds 2.
+    private var quality = 1
+    private var native4K: Bool?
+    var rendering: RenderQuality {
+        get { native4K == true ? .native4K : (RenderQuality(rawValue: quality) ?? .balanced) }
+        set {
+            native4K = newValue == .native4K ? true : nil
+            quality = min(newValue.rawValue, RenderQuality.high.rawValue)
+        }
+    }
     var best: [String:Double] = [:]
     // Optional stored fields preserve pre-0.4 records and controller settings.
     private var phase: Int?
@@ -264,10 +303,21 @@ enum Screen: Equatable {
     let icons = ["flag.checkered.2.crossed","rectangle.split.2x1.fill","mountain.2.fill","person.crop.circle.fill","gearshape.fill","gamecontroller.fill"]
     var pauseRows: [String] { [missing.isEmpty ? "Resume" : "Use keyboard & resume","Restart",race == nil ? "Map & Lost and Found" : "Course map","Settings","Controls","Light · "+Conditions.times[trip.time],"Weather · "+conditions.title,"Return to desk"] }
     var rulesName: String { ["Full race","Boosts only","Driving only"][trip.rules] }
+    var backingPixels: CGSize = .zero
+    var renderingHint: String {
+        let mode = trip.rendering
+        let raceSize = mode.drawable(backing:backingPixels,racing:true,split:secondary != nil || splitSetup)
+        let parkSize = mode.drawable(backing:backingPixels,racing:false,split:false)
+        func size(_ value: CGSize) -> String { "\(Int(value.width)) × \(Int(value.height))" }
+        let detail = mode == .native4K ? "For a smoother drive, try High detail or a smaller window." : "The interface stays at display resolution."
+        guard backingPixels != .zero else { return detail }
+        let pixels = raceSize == parkSize ? "This window  \(size(parkSize))" : "Explore  \(size(parkSize))\nRace  \(size(raceSize))"
+        return pixels + "\n" + detail
+    }
     var settings: [(String,String)] {
         [(secondary == nil ? "Auto gas in races" : "P1 auto gas",trip.autoGas ? "On" : "Off"),
          ("Sound",trip.muted ? "Off" : "On"),("Control hints",trip.hints ? "On" : "Off"),
-         ("Rendering",["Performance","Balanced","High detail"][trip.quality]),
+         ("Rendering",trip.rendering.title),
          ("Controller vibration",trip.rumble ? "On" : "Off")] + (secondary == nil ? []:[("P2 auto gas",trip.secondGas ? "On":"Off")])
     }
     var setup: [(String,String)] {
@@ -348,7 +398,7 @@ enum Screen: Equatable {
             case 0: trip.autoGas.toggle()
             case 1: trip.muted.toggle()
             case 2: trip.hints.toggle()
-            case 3: trip.quality = next(trip.quality)
+            case 3: trip.rendering = RenderQuality.allCases[next(trip.rendering.rawValue,RenderQuality.allCases.count)]
             case 5: trip.secondGas.toggle()
             default: trip.rumble.toggle(); if trip.rumble { command(.pulse) }
             }

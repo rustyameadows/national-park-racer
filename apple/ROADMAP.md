@@ -16,6 +16,14 @@ The [Explore notes](../docs/Parkbound-Explore.md) and [destination brief](../doc
 
 The country map currently presents the ten proposed trips and links available stops to standalone races or visits. Future cup progression needs four validated races, transitions, results and resume support per trip. Prioritize Mojave, keep both Utah routes in step with the Linux terrain work, study the South Rim reveal and evaluate Big Bend after dusk. No new playable world is part of this release.
 
+## Reviewing the Mac build at 4K
+
+Review the highest quality setting before handing off gameplay. Use the [4K sample and presentation checks](README.md#reviewing-picture-quality) for each rendering change. Inspect the native frame at 100% and play the encoded movie full screen. Check near detail, moving silhouettes, road edges and distant land. Include the dimensions and distinguish recorded playback from measured live performance. Use small diagnostic captures only for internal iteration.
+
+The 0.8.1 M1 Pro test used a 3840 × 2160 Metal drawable presented in a window on the built-in display. Six-second sections of the crowded Watch starts measured 26.1 fps at Joshua Tree, 29.2 at Yosemite and 30.2 at Olympic. These are short samples. Recheck a full lap on an external 4K display. The next performance target is a consistent frame time without losing detail on the fur, plants and skyline.
+
+In Utah the 4K shots took 21.3 ms of median GPU time for the Moki overlook, 26.6 ms for the Moki Dugway drive and 23.8 ms for Castle Butte. These exclude presentation and video encoding. Inspect gravel on switchbacks and the edges of authored ledges every time the regional mesh changes.
+
 ## Race motion checks for 0.7
 
 The old race capture tests could pass with a sparkling background or a stuttering chase camera. [The new checks](README.md#checking-race-motion) measure subpixel instability, position interpolation and real display timing separately. Use these Apple M1 Pro readings as a comparison point. The percentages count pixels in the upper 45% of a 1440 × 900 frame whose brightness changed by more than 12 levels. The moving test compares the same instant in two runs with different sampling phases.

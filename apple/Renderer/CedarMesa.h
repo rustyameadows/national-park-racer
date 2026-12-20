@@ -183,9 +183,13 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
         const auto lit=redIrradiance(frame,n,normal,dry,cavity,shadow)*cavity*under;
         return float4(mesaAir(frame,i.p,lit),1.);
     }
-    const auto grit=mineral.sample(repeatLinear,p.xz*1.873);
-    const auto gravel=mineral.sample(repeatLinear,p.xz*.441);
-    const auto dust=mineral.sample(repeatLinear,p.xz*.096);
+    // The chase camera sees the ground at a very shallow angle. Keep
+    // transverse gravel detail without sharpening the sky or rock edges.
+    constexpr sampler roadSurface(coord::normalized,address::repeat,filter::linear,
+                                  mip_filter::linear,max_anisotropy(4));
+    const auto grit=mineral.sample(roadSurface,p.xz*1.873);
+    const auto gravel=mineral.sample(roadSurface,p.xz*.441);
+    const auto dust=mineral.sample(roadSurface,p.xz*.096);
     const auto stoneWear=.82*(gravel.g-.511)+.44*(dust.r-.44);
     const auto chips=(grit.r-.459)+.79*(gravel.r-.47);
     const auto dry=saturate(.31+.638*stone.dust+.42*stoneWear);

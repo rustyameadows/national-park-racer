@@ -37,6 +37,41 @@ import simd
         let first, end: Int
         let granite, prone: Bool
     }
+    private var unsupportedGravel = Set<Int>()
+
+    /// Utah's tyre sheet continues under the sculpted switchbacks. The visible
+    /// grid is cut away there. Test each decorative shingle against the actual
+    /// render triangles once per patch, without changing contact or driving.
+    private func checkGravel(_ p: RegionPatch) {
+        unsupportedGravel.removeAll(keepingCapacity:true)
+        guard p.code == "VOGS" else { return }
+        let loose = Set(p.meshNames.indices.filter { p.meshNames[$0].hasPrefix("shingle") })
+        let scale = Float(p.scale)
+        var tiles = [Int](repeating:-1,count:64)
+        for b in p.blocks where b[1] == 0 {
+            let x = Int(((b[2]/p.scale - p.x + 112)/32).rounded())
+            let z = Int(((b[4]/p.scale - p.z + 112)/32).rounded())
+            if (0..<8).contains(x), (0..<8).contains(z) { tiles[z*8+x] = Int(b[0]) }
+        }
+        p.vb.withUnsafeBytes { raw in
+            let v = raw.bindMemory(to:Float.self)
+            p.actors.withUnsafeBytes { bytes in
+                let a = bytes.bindMemory(to:Float.self)
+                for i in stride(from:0,to:a.count,by:10) where loose.contains(Int(a[i])) {
+                    let u = a[i+1]-Float(p.x)+128, w = a[i+3]-Float(p.z)+128
+                    guard u >= 0, w >= 0, u < 256, w < 256 else { continue }
+                    let x = Int(u), z = Int(w), tile = tiles[(z/32)*8+x/32]
+                    guard tile >= 0 else { continue }
+                    let k = tile + (z%32)*33 + x%32
+                    let s = u-Float(x), t = w-Float(z)
+                    func y(_ n: Int) -> Float { v[(k+n)*8+1]/scale }
+                    let support = s+t <= 1 ? y(0)*(1-s-t) + y(1)*s + y(33)*t :
+                        y(34)*(s+t-1) + y(33)*(1-s) + y(1)*(1-t)
+                    if a[i+2] > support + 0.05 { unsupportedGravel.insert(i) }
+                }
+            }
+        }
+    }
     private struct Mesh {
         let vb,ib: MTLBuffer
         init(_ device:MTLDevice,_ store:ParkContent,_ files:[String:ParkBlock]) throws {
@@ -185,6 +220,7 @@ import simd
         guard p.code==code,p.vb.count==p.blocks.count*1089*32,p.blocks.allSatisfy({ $0.count==8 && $0[0]>=0 && Int($0[0])+1089<=p.vb.count/32 }),
               p.scale>0,p.overview.count>=3,p.actors.count%40==0,p.horizon.count%8==0 else { throw ParkContentError.invalid("Malformed terrain patch") }
         try register(p.meshNames)
+        checkGravel(p)
         let walk=p.gapToWalk(x:p.x,z:p.z) > -1950
         let skull=p.hasSkullRim && p.gapToSkull(x:p.x,z:p.z) > -816
         let space=Space(origin:V4(origin,Float(1/p.scale)),center:V4(Float(p.x),Float(p.z),walk ? 1:0,skull ? 1:0),
@@ -213,6 +249,7 @@ import simd
                 for i in stride(from:0,to:a.count,by:10) {
                     var far:Float=0
                     if j+1<horizon.count,Int(horizon[j])==i { far=Float(horizon[j+1]); j+=2 }
+                    if !unsupportedGravel.isEmpty && unsupportedGravel.contains(i) { continue }
                     let id=Int(a[i])
                     guard species.indices.contains(id) else { continue }
                     let k=species[id],x=a[i+1],y=a[i+2],z=a[i+3],w=a[i+4],h=a[i+5],l=a[i+6]

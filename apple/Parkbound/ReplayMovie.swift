@@ -1,5 +1,35 @@
 import AVFoundation
 import Metal
+import SwiftUI
+
+/// Offscreen Metal size and the corresponding logical SwiftUI canvas. The
+/// UHD path lays out a 1920 x 1080 window and draws its text at native 2x.
+struct ReplayCapture {
+    let width, height: Int
+    let highDetail: Bool
+
+    init(defaultWidth: Int = 1440, allowRetina: Bool = false, regionalFilm: Bool = false) {
+        let flags = CommandLine.arguments
+        let recording = regionalFilm || flags.contains("--film") || flags.contains("--race-movie") || flags.contains("--movie")
+        let uhd = flags.contains("--4k") || (recording && !flags.contains("--preview"))
+        // As in the game, UHD uses Balanced race coverage. Only the existing
+        // Retina validation path requests the higher sample count.
+        highDetail = !uhd && allowRetina && flags.contains("--retina")
+        width = uhd ? 3840 : highDetail ? 2048 : defaultWidth
+        height = uhd ? 2160 : highDetail ? 1280 : 900
+    }
+
+    @MainActor func overlay<V: View>(_ view: V) -> CGImage? {
+        let scale: CGFloat = width == 3840 ? 2 : 1
+        let content = view.frame(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+            .environment(\.colorScheme, .dark)
+            .environment(\.displayScale, scale)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = scale
+        guard let image = renderer.cgImage, image.width == width, image.height == height else { return nil }
+        return image
+    }
+}
 
 /// Offline capture only. The caller waits for the Metal command buffer before
 /// appending. Presentation time follows the replay clock, never encoder speed.
@@ -19,7 +49,7 @@ final class ReplayMovie {
     private var frames: Int64 = 0
     private var time: CMTime { CMTime(value: frames, timescale: fps) }
 
-    init(url: URL, width: Int, height: Int, fps: Int, bitRate: Int = 18_000_000) throws {
+    init(url: URL, width: Int, height: Int, fps: Int, bitRate: Int? = nil) throws {
         guard url.isFileURL, width > 0, height > 0, width.isMultiple(of: 2),
               height.isMultiple(of: 2), (1...240).contains(fps) else {
             throw Failure("Expected a file URL, even video dimensions and a valid frame rate")
@@ -31,21 +61,26 @@ final class ReplayMovie {
         // Publish the file only after the encoder has written the final index.
         let temporary = url.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).mp4")
         writer = try AVAssetWriter(outputURL: temporary, fileType: .mp4)
+        let uhd = width == 3840 && height == 2160
+        let codec: AVVideoCodecType = uhd ? .hevc : .h264
+        var compression: [String: Any] = [
+            AVVideoAverageBitRateKey: bitRate ?? (uhd ? 140_000_000 : 18_000_000),
+            AVVideoExpectedSourceFrameRateKey: fps,
+            AVVideoMaxKeyFrameIntervalKey: fps * 2,
+            AVVideoAllowFrameReorderingKey: false
+        ]
+        if !uhd { compression[AVVideoProfileLevelKey] = AVVideoProfileLevelH264HighAutoLevel }
         let settings: [String: Any] = [
-            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
+            AVVideoCodecKey: codec, AVVideoWidthKey: width, AVVideoHeightKey: height,
             AVVideoColorPropertiesKey: [
                 AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
                 AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2
             ],
-            AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: bitRate, AVVideoExpectedSourceFrameRateKey: fps,
-                AVVideoMaxKeyFrameIntervalKey: fps * 2, AVVideoAllowFrameReorderingKey: false,
-                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
-            ]
+            AVVideoCompressionPropertiesKey: compression
         ]
         guard writer.canApply(outputSettings: settings, forMediaType: .video) else {
-            throw Failure("This Mac cannot encode the requested H.264 format")
+            throw Failure(uhd ? "This Mac cannot encode 4K HEVC" : "This Mac cannot encode the requested H.264 format")
         }
         input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
         input.expectsMediaDataInRealTime = false

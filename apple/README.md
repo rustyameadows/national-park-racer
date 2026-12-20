@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.8.0
+# PARKBOUND for Mac · 0.8.1
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -233,8 +233,11 @@ The gauges show mph. The map and free camera use metres. **Settings → Renderin
 | Performance | 1,120 | 1,120 | 1,440 |
 | Balanced | 1,440 | 1,440 | 2,048 |
 | High detail | 2,304 | 1,920 | 2,880 |
+| Native up to 4K | 3,840 | 3,840 | 3,840 |
 
-Race geometry uses two coverage samples in Performance and Balanced, and four in High detail where supported. Race simulation stays at 60 Hz. The display interpolates the most recent two physics states. This smooths the chase camera at the cost of up to one simulation tick of visual delay. Each split-screen view keeps its own shadow grid and frame history.
+Choose **Native up to 4K** to render at the window’s backing resolution, capped at 3840 × 2160 with the aspect ratio preserved. The settings panel shows the dimensions for the current window. On a 4K display, enter full screen for the full 3840 × 2160. A smaller panel uses its available pixels. Both players share that budget in split screen. This setting can cost frame rate. If a 4K target allocation fails, the game reports the failure and switches to Balanced.
+
+At race launch, Performance, Balanced and Native up to 4K use two coverage samples where supported. High detail uses four. Changing resolution while paused takes effect on resume. The coverage and shadow settings of an active race stay in place until the next launch. Race simulation stays at 60 Hz. The display interpolates the most recent two physics states. This smooths the chase camera at the cost of up to one simulation tick of visual delay. Each split-screen view keeps its own shadow grid and frame history.
 
 ## Build and run
 
@@ -278,15 +281,21 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 "$game" --race-smoke /tmp/ParkboundWeather --all-courses --local-forecast
 "$game" --race-smoke /tmp/ParkboundStability --stability
 /usr/bin/python3 -B apple/Tests/test-stability.py /tmp/ParkboundStability/stability.json
+"$game" --race-smoke /tmp/ParkboundUHDStability --4k --stability --all-courses
+/usr/bin/python3 -B apple/Tests/test-stability.py /tmp/ParkboundUHDStability/stability.json --4k --all-courses
 "$game" --pacing-smoke
 "$game" --pacing-smoke --performance
+"$game" --pacing-smoke --4k
+"$game" --region-smoke /tmp/ParkboundUHD --sample-film --profile
+xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" -O -parse-as-library apple/Tests/UHDReview.swift -o /tmp/ParkboundUHD/review
+/tmp/ParkboundUHD/review /tmp/ParkboundUHD
 "$game" --race-movie /tmp/ParkboundReplay
 "$game" --split-smoke /tmp/ParkboundSplit --film
 "$game" --visit-smoke /tmp/ParkboundVisits
 "$game" --flight-smoke /tmp/ParkboundFlight --film
 "$game" --region-smoke /tmp/ParkboundJoshua --film
 "$game" --region-smoke /tmp/ParkboundEast --east
-"$game" --region-smoke /tmp/ParkboundUtah --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json --film
+"$game" --region-smoke /tmp/ParkboundUtah --utah --viewpoints geography/fieldwork/cedar-mesa/cameras.json --film
 "$game" --window-smoke --utah
 "$game" --smoke /tmp/SkullRock --road
 "$game" --window-smoke
@@ -294,15 +303,21 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 
 See the [Freestyle trailer recipe](Tools/freestyle/README.md) for a 40-second captioned gameplay edit, including music and real game audio. The quick proof renders selected frames and checks the real trick and reward events.
 
-The regional checks render all 25 starts from both scene origins, step the kart and verify campsite travel and undo. The first also records a silent, offline `Joshua-Tree.mp4` at 1440 × 900 and 60 fps. Its playback rate is independent of real-time performance. The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
+### Reviewing picture quality
+
+Gameplay recordings default to 3840 × 2160 HEVC at 60 fps with a 140 Mbps target. Use `--preview` for a smaller diagnostic clip. Add `--4k` to full-resolution still checks, including race, split, regional, flight, Freestyle, and visit checks. The authored Freestyle trailer uses a separate 1080p edit.
+
+For a quick handoff, `--sample-film` renders 11 seconds of Utah. It records the Moki ascent overlook, Moki Dugway and Castle Butte using the game’s actual terrain and guide cameras. The command saves exact pre-encode PNGs at 1, 5 and 9 seconds. The review command above decodes all 660 frames and compares those pictures in sRGB. Check the clip in motion and inspect matching 100% crops of the road, driver, plants and horizon. Confirm the scene size in Settings. A smaller preview can hide floating detail or shimmer. A 60 fps offline video cannot measure live frame rate.
+
+The regional checks exercise 25 Joshua Tree starts, campsite travel and undo, or 10 Southern Utah arrivals. The flight check covers controller input, keyboard, safe landings, undo, walking and postcards across six destinations. The window check needs focus. Controller snapshots validate software input. Physical pairing, labels and vibration still need hardware checks.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
 
 ### Checking race motion
 
-- **Shimmer**. Run the stability check at its default 1440 × 900. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
+- **Shimmer**. Run the stability check at 1440 × 900 and again with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
 - **Camera cadence**. The base suite plays back 120 Hz, irregular and split-screen timing traces, checks the displayed positions between physics ticks, and compares the authoritative positions and race time with the 60 Hz simulation.
-- **Live pacing**. Keep the window active during the pacing check. After the countdown and one second of driving, Metal reports each displayed frame timestamp for six seconds per reference course. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
+- **Live pacing**. Keep the window active during the pacing check. With `--4k`, the test renders and presents one 3840 × 2160 drawable per frame, even on a smaller display. macOS scales the presentation to fit the test window. After the countdown and one second of driving, Metal reports each displayed frame timestamp for six seconds per reference course. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
 
 For a side-by-side inspection, keep the default three-course stability captures from two builds in separate directories. Run `python3 apple/Tools/compare_races.py /tmp/Before /tmp/After /tmp/Comparison.html` and open the resulting offline file. Pan either image to move both. Switch between A and B to reveal background flicker at a single pose or compare matching race moments.
 

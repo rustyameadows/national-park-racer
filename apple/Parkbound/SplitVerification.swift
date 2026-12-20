@@ -43,7 +43,8 @@ private struct SplitPilot {
 /// Offscreen verification with the same two cameras, presentation pass and
 /// dashboard as the live window. Neither output path touches saved preferences.
 @MainActor enum SplitVerification {
-    private static let width = 1600, height = 900, fps = 60
+    private static let capture = ReplayCapture(defaultWidth: 1600)
+    private static let width = capture.width, height = capture.height, fps = 60
 
     private struct Shot {
         let code: String
@@ -168,9 +169,7 @@ private struct SplitPilot {
                         state.boosted = pose.boosting != 0
                         if race.complete { state.screen(.finish) }
                     }
-                    let view = Overlay(state: primary).frame(width: CGFloat(width), height: CGFloat(height))
-                        .environment(\.colorScheme, .dark)
-                    overlay = ImageRenderer(content: view).cgImage
+                    overlay = capture.overlay(Overlay(state: primary))
                 }
                 command.waitUntilCompleted()
                 if let error = command.error ?? renderer.splitStart?.error { throw error }

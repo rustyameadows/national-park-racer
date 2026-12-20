@@ -85,7 +85,7 @@ private struct FilmTargets {
             spec.sampleCount = samples
             spec.storageMode = .memoryless
             spec.usage = .renderTarget
-            guard let ms = device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid(name) }
+            guard let ms = device.makeTexture(descriptor:spec) else { throw Renderer.TargetAllocationError(name:name) }
             ms.label = name
             return ms
         }
@@ -96,7 +96,7 @@ private struct FilmTargets {
                 width:max(1,(width+divisor-1)/divisor),height:max(1,(height+divisor-1)/divisor),mipmapped:false)
             spec.usage = [.renderTarget, .shaderRead]
             spec.storageMode = .private
-            guard let result = device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid(name) }
+            guard let result = device.makeTexture(descriptor:spec) else { throw Renderer.TargetAllocationError(name:name) }
             result.label = name
             return result
         }
@@ -109,6 +109,17 @@ private struct FilmTargets {
 
 @MainActor
 final class Renderer {
+    struct TargetAllocationError: LocalizedError {
+        let name: String
+        var errorDescription: String? { "Insufficient graphics memory for " + name }
+    }
+    func discardTargets() {
+        for eye in eyes {
+            eye.previous = nil
+            eye.film = nil
+            eye.output = nil
+        }
+    }
     static let format = MTLPixelFormat.bgra8Unorm_srgb
     let device: MTLDevice
     let samples: Int
@@ -476,6 +487,7 @@ final class Renderer {
         command.label = race?.route.code ?? "Skull Rock drive"
         if eyeState.film?.scene.width != color.width || eyeState.film?.scene.height != color.height {
             eyeState.previous = nil
+            eyeState.film = nil
             eyeState.film = try FilmTargets(device:device,width:color.width,height:color.height,samples:samples)
         }
         guard let film = eyeState.film else { throw ParkContentError.invalid("Offscreen surfaces") }
@@ -745,7 +757,7 @@ extension Renderer {
                 d.usage = .renderTarget
                 eye.output = device.makeTexture(descriptor:d)
             }
-            guard let half = eye.output else { throw ParkContentError.invalid("Could not allocate second camera") }
+            guard let half = eye.output else { throw TargetAllocationError(name:"second camera") }
             halves.append(half)
             let pass = MTLRenderPassDescriptor()
             pass.colorAttachments[0].texture = half

@@ -10,7 +10,8 @@ import simd
         _ = NSApplication.shared
         DeskArt.register()
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
-        let width = 1440, height = 900, dt = 1.0/60
+        let capture = ReplayCapture()
+        let width = capture.width, height = capture.height, dt = 1.0/60
         let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
         spec.usage = .renderTarget; spec.storageMode = .shared
         guard let device = MTLCreateSystemDefaultDevice(), let target = device.makeTexture(descriptor:spec) else {
@@ -70,8 +71,8 @@ import simd
                             } else {
                                 FreestyleToast(state:state,score:state.outings.score)
                             }
-                        }.frame(width:CGFloat(width),height:CGFloat(height)).environment(\.colorScheme,.dark)
-                        hud = ImageRenderer(content:layer).cgImage
+                        }
+                        hud = capture.overlay(layer)
                     }
                     command.waitUntilCompleted()
                     if let error=command.error { throw error }
