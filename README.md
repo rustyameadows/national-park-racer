@@ -2,7 +2,7 @@
 
 Race three laps through twelve national parks and a bonus national monument. Pick from twelve animal drivers. Race solo against eleven computer drivers or share a screen with a friend and ten computer drivers in the local web build. Explore and Guided visit are single-player experiences. All courses, weather and drivers are available immediately.
 
-[Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
+[Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
 [How we research and build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
 

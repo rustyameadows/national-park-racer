@@ -228,6 +228,42 @@ def files_in(folder):
     return {f.relative_to(folder).as_posix() for f in folder.rglob('*.bin')}
 
 
+def verify_tracked():
+    """Ensure a second checkout will actually receive the assets being verified."""
+    import subprocess
+    root = HERE.parents[1]
+    art = root/'art'
+    checked = set()
+    for line in (art/'SHA256SUMS').read_text().splitlines():
+        digest, name = line.split('  ', 1)
+        path = art/name
+        check(path.resolve().is_relative_to(art) and path.suffix.lower() == '.png'
+              and name not in checked, 'Invalid art record ' + name)
+        check(sha(path.read_bytes()) == digest, 'Changed master art ' + name)
+        checked.add(name)
+    masters = {p.relative_to(art).as_posix() for p in art.rglob('*') if p.suffix.lower() == '.png'}
+    check(checked == masters and checked, 'Check art/SHA256SUMS for missing or extra masters')
+    roots = ['art', 'geography', 'atlas', 'explore', 'lighting', 'materials', 'sounds',
+             'paddock', 'postcards', 'bryce', 'web/gpu', 'web/ui/art']
+    def git(*args):
+        return subprocess.check_output(['git', *args, '--', *roots], cwd=root).split(b'\0')[:-1]
+    index = {s.decode() for s in git('ls-files', '--cached', '-z')}
+    # Also catch accidental ignore rules. Ignore only local housekeeping files.
+    absent = set()
+    for folder in roots:
+        for path in (root/folder).rglob('*'):
+            if (path.name in {'.DS_Store', 'Thumbs.db'} or '__pycache__' in path.parts
+                    or not path.is_file()):
+                continue
+            name = path.relative_to(root).as_posix()
+            if name not in index or path.is_symlink():
+                absent.add(name)
+    check(not absent, 'Assets missing from Git or symlinked: ' + ', '.join(sorted(absent)[:8]))
+    dirty = git('diff', '--no-ext-diff', '--name-only', '-z')
+    check(not dirty, 'Unstaged asset changes: ' + ', '.join(x.decode() for x in dirty[:8]))
+    print(f'{len(checked)} art masters verified, {len(index):,} indexed files in shared directories')
+
+
 def revision():
     # Include all placement code. A terrain patch depends on its runtime,
     # including roadside adjustments, plant exclusions and contact queries.
@@ -266,6 +302,8 @@ if __name__ == '__main__':
     sub = parser.add_subparsers(dest='action', required=True)
     inspect = sub.add_parser('verify', help='Check a checkout and optionally its exported game')
     inspect.add_argument('--game', type=Path, help='Game folder containing gpu/, data/ and packs.js')
+    inspect.add_argument('--tracked', action='store_true',
+                         help='Require the master art and game assets to match the Git index')
     sub.add_parser('record', help='Record a reviewed change in asset-lock.json')
     stage = sub.add_parser('stage', help='Extract a new set from a reviewed build into an empty directory')
     stage.add_argument('game', type=Path)
@@ -281,6 +319,8 @@ if __name__ == '__main__':
         else:
             saved = json.loads(lock.read_bytes())
             check(live == saved, 'Checkout differs from asset-lock.json. Review the bundle and runtime revisions.')
+            if args.tracked:
+                verify_tracked()
             if args.game is not None:
                 compare_game(args.game)
         print('World', live['world'])
