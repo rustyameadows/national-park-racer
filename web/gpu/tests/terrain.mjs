@@ -95,7 +95,12 @@ function patch(f,x,z){
  const p=f.build(x,z);
  assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
  assert.equal(p.vegetation.actors.length%10,0);
- const {actors,blockers}=p.vegetation;
+ const {actors,blockers,horizon}=p.vegetation;
+ assert.equal(horizon.length%2,0);
+ for(let i=0;i<horizon.length;i+=2){
+  assert(horizon[i]<actors.length&&horizon[i]%10===0&&horizon[i+1]>0,'Invalid skyline range');
+  if(i)assert(horizon[i]>horizon[i-2],'Skyline out of order');
+ }
  const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock25')??f.kit.ids.get('rock11');
  assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
  for(let i=0;i<actors.length;i+=10){
@@ -300,6 +305,20 @@ function testGranite(f){
   assert(Math.abs(h+f.datum-expected)<2.25,'Granite height at '+x+','+z);
   assert.equal(s.support(x,z,h-4,h+.3),h,'Missed landing shelf');
   assert.equal(s.support(x,z,h-4,h-1),h-4,'Teleported up a cliff');
+ }
+ // 2017 3DEP high returns. Check both the placed caps and the streaming
+ // distance at the boundary viewpoint. The tyre test uses the same caps.
+ for(const [sx,sz,peaks] of [[-8762,-8690,[[-8318.27,-8063.72,1140.59],[-8337.44,-8044.76,1151.79],
+      [-8379.78,-8038.57,1143.15],[-8527.12,-8063.79,1166.51],[-8639.59,-8118.5,1147.25],[-8673.25,-8127.07,1159.43]]],
+    [12387,-7163,[[11992.54,-6433.73,958.31],[11979.3,-6468.36,967.84],[12031.93,-6643.86,927.03],
+      [12017.12,-6663.61,918.59],[11982.91,-6664.41,920.58],[11887.79,-6564.96,956.81],[11854.92,-6577.49,954.71]]]]){
+  const {actors,horizon}=patch(f,snap(sx),snap(sz)).vegetation;
+  for(const [x,z,y] of peaks){
+   const height=s.height(x,z)+f.datum;
+   assert(Math.abs(height-y)<1.0,'Skyline cap '+x+','+z+' '+height+' vs '+y);
+   assert(horizon.some((k,j,a)=>j%2===0&&Math.hypot(actors[k+1]-x,actors[k+3]-z)<.02&&
+     Math.hypot(x-sx,z-sz)<a[j+1]),'Missing skyline range for '+x+','+z);
+  }
  }
  const a=patch(f,768,2752),x=773,z=2780.5,out={};
  const y=contact(a,x,z);

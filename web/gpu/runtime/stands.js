@@ -72,7 +72,7 @@ function thresholds(k){
  if(k.startsWith('litter'))return [10,20,32];
  if(k.startsWith('fern'))return [32,0,0];
  if(k==='smoke'||k==='verde')return [28,81,241];
- if(k==='whip')return [13,37,121];
+ if(k==='whip')return [28,59,162];
  if(k==='poppy'||k==='lupine')return [11,24,53];
  if(k.startsWith('ocotillo'))return [9,42,137];
  if(k==='juniper')return [27,52,160];
@@ -186,15 +186,21 @@ export class Stands{
   this.prevX=cx;this.prevZ=cz;
   for(const g of all){g.count=0;g.low.fill(1e9);g.high.fill(-1e9)}
   const q=this.scratch;
-  let num=0;
+  // An authored skyline may carry thin ribs much farther than a roadside
+  // rock. Keep these overrides independent of the contact shadow list.
+  const horizon=this.current.horizon;
+  let num=0,cursor=0;
   for(let i=0;i<a.length;i+=10){
+   let visible=0;
+   if(horizon[cursor]===i){visible=horizon[cursor+1];cursor+=2}
    const x=a[i+1],z=a[i+3],distance=(x-cx)*(x-cx)+(z-cz)*(z-cz);
    const lod=groups[a[i]];
    // A 20 m granite slab needs a much longer view distance than a pebble.
    const extra=lod[0].stone?Math.max(1,Math.min(3.86,Math.max(a[i+4],a[i+5],a[i+6])*.218)):1;
    q[i/10]=null;
    for(let j=0;j<lod.length;j++){
-    const g=lod[j],end=g.end*extra;
+    const g=lod[j];
+    const end=j===lod.length-1?Math.max(g.end*extra,visible):g.end*extra;
     if(distance<end*end){g.count++;q[i/10]=g;break}
    }
   }

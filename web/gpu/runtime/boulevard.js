@@ -1,3 +1,4 @@
+import {faces} from './skyline.js';
 import {sill,twinBlocks} from './twin.js';
 // Working drawings for the eastbound drive. Each block can be moved
 // separately. East and south are relative to Hidden Valley, in metres.
@@ -12,10 +13,10 @@ export function outcrop(x,z){
 }
 
 export const stones=[];
-function group(rows){
+function group(rows,visible=0){
  for(const [model,x,z,w,d,yaw,low,high,tone=1] of rows){
   const h=high-low;
-  stones.push(['rock'+model,x,z,w,h,d,yaw,0,tone,.42*Math.min(w,d),h*.634,low+.366*h]);
+  stones.push(['rock'+model,x,z,w,h,d,yaw,0,tone,.42*Math.min(w,d),h*.634,low+.366*h,visible]);
  }
 }
 
@@ -272,6 +273,7 @@ group([
 ]);
 
 group(twinBlocks);
+group(faces,1350);
 
 // The survey includes the granite itself. Beneath each outcrop, ease the
 // ground toward its apron to leave the exposed face to the stone meshes.

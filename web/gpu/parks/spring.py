@@ -39,23 +39,27 @@ def plume(m,tip,up,j,lod):
     # near the point are smaller and more orange.
     a = random.Random(j+711)
     u,b = tangent(up)
-    t = up*a.uniform(.204,.31)
+    t = up*a.uniform(.217,.319)
     m.tube([tip-up*.013,tip+t*.32,tip+t*.76,tip+t],
-           [r*(1.+lod*.36) for r in (.013,.035,.028,.005)],ROSE,.69,5 if not lod else 4)
-    count = (18,9,3)[lod]
+           [r*(1.+lod*.36) for r in (.012,.023,.018,.005)],ROSE,.69,5 if not lod else 4)
+    count = (23,11,4)[lod]
     for k in range(count):
         f = k/count
         ang = j*1.79+k*2.399
         q = u*sin(ang+.5*pi)+b*sin(ang)
         p = tip+t*(.013+f*.941)
-        span = (.084-.055*f)*a.uniform(.79,1.1)
-        ray = norm(q+up*(.42+1.56*f))
+        span = (.075-.047*f)*a.uniform(.715,1.06)
+        ray = norm(q+up*(.19+1.83*f))
         t1 = p+span*ray+up*.017
         tint = ROSE*(1.-f)+FIRE*f
         if not lod:
-            m.tube([p,t1-ray*.015,t1],[.008,.012,.015],tint,.71,4,True)
-            if k%2==0:
-                m.tube([t1,t1+ray*.024],[.0027,.0008],rgb('ffd052'),.79,3)
+            opened = 1.-f**3
+            m.tube([p,t1-ray*.018,t1-ray*.006,t1],
+                   [.0045,.008,.008+.004*opened,.005+.011*opened],tint,.71,5,True,(.566,1.12))
+            if k%2==0 and f<.86:
+                side = norm(cross(up,ray))
+                m.tube([t1,t1+ray*.017+side*.005],[.0021,.00093],rgb('ffab32'),.79,3)
+                m.tube([t1,t1+ray*.023-side*.003],[.0016,.0008],rgb('ffd052'),.79,3)
         else:
             m.tube([p,t1],[.013,.023+.004*lod],tint,.71,3)
 
@@ -85,19 +89,19 @@ def ocotillo(lod):
         parts = [i/segments for i in range(segments+1)]
         m.tube([at(t) for t in parts],[(.036-.026*t)*(1+.24*lod) for t in parts],
                BARK*.64+GRASS*.39,.13,(7,5,4)[lod])
-        count = (43,21,7)[lod]
+        count = (52,21,7)[lod]
         tint = GRASS*r.uniform(.78,1.23)+rgb('2c180a')
         for k in range(2,count+1):
             s=(k+r.uniform(-.22,.14))/count
             orient=angle+2.3999*k
             q,w=face(orient),face(orient+.5*pi)
-            size = r.uniform(.041,.073)*(1.+.44*lod)
+            size = r.uniform(.038,.061)*(1.+.44*lod)
             p=at(s)+q*(.027-.019*s)
             if not lod and k%2:
                 m.tube([p,p+.058*q-.025*Y],[.004,.0002],rgb('ddb983'),.097,3)
             if k%4 or j%3:
                 for side in ([1,-1] if not lod else [1]):
-                    petal(m,p,(q+side*.48*w)*size*.71+Y*size,w*size*(.287+.105*lod),
+                    petal(m,p,(q+side*.48*w)*size*.71+Y*size,w*size*(.319+.105*lod),
                           -Y*.009,tint*(.72+.37*s+r.uniform(-.125,.092)),.47,lod==0)
         if red:
             plume(m,at(1.),norm(at(1.)-at(.85)),j,lod)

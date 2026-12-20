@@ -694,7 +694,24 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let brush=smoothstep(.437,.692,lean.g+.286*(veins.g-.493)+.198*(blotch.r-.49));
   let needles=smoothstep(.58,.816,fine.r+.178*pieces.b+.066*(m.g-.458));
   color=sheet*(1.-range*basin*(.21*brush+.293*needles));
-  shelter=.633*cut*(.98-ao);
+  // Folds of the Cottonwood Mountains are visible from the South sign
+  // across three kilometres of level wash. Preserve the light low saddle.
+  let pinto=lowerDesert*smoothstep(32000.,34250.,p.z)*smoothstep(34800.,35950.,p.x)*
+     (1.-smoothstep(35100.,36800.,p.z))*(1.-smoothstep(37700.,39700.,p.x));
+  if(pinto>.0){
+   let faceFade=pinto*range*smoothstep(.096,.354,length(normal.xz)+.16*(blotch.r-.5));
+   let folded=vec2f(dot(p.xz,vec2f(.727,.663))+.218*p.y,dot(p.xz,vec2f(.783,-.877))+.566*p.y)+vec2f(3.69,3.36)*blotch.g;
+   let rills=textureSample(mineral,repeatSampler,folded*vec2f(.0074,.0048)+vec2f(.078,.053)*walls.g);
+   let second=textureSample(mineral,repeatSampler,folded*vec2f(.026,.021)+rills.r*.088);
+   let nick=abs(rills.g+.29*(second.r-.418)-.455);
+   let tuft=1.-smoothstep(.022,.139,nick);
+   let ochre=sat(.51+.887*(highPass.g-.451)+.868*(walls.r-.5)+1.42*(rills.g-.49));
+   let stripes=mix(vec3f(.218,.114,.081),vec3f(.615,.354,.239),ochre);
+   let crinkle=max(.193,1.114+1.77*(rills.g-.455)+1.543*(second.g-.473)-.794*tuft);
+   color=mix(color,color*.424+stripes*crinkle*.372,faceFade*(.143+.445*sat(.351+1.88*(blotch.g-.413)+.89*(walls.g-.45))));
+   shelter+=.162*faceFade*tuft;
+  }
+  shelter+=.633*cut*(.98-ao);
   darker=cut;
   shatter=vec3f(teeth.x,.173*teeth.x+.344*teeth.y,teeth.y)*cut;
  }
@@ -1526,6 +1543,28 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    n=normalize(n+(patina-normal)*.756);
    let varnish=.45+.68*stainLine;
    albedo*=mix(vec3f(1.),vec3f(.795,.739,.715),varnish*.634);
+   // Long joints on the crags beside Quail Springs Road and Utah Trail.
+   // The beds dip into the hill. Use the same field on abutting rocks so
+   // the close detail survives when the skyline switches to a coarser mesh.
+   let westFace=q.x< -6500.&&q.z< -6080.;
+   let northFace=q.x>11100.&&q.x<13224.&&q.z< -5950.;
+   if((westFace||northFace)&&k==34u){
+    let start=smoothstep(63.,108.,dist/u.weather.w);
+    let first=select(vec3f(-.249,.941,-.172),vec3f(.417,.853,-.312),westFace);
+    let upright=select(vec3f(.877,.334,.371),vec3f(.938,-.136,.319),westFace);
+    let line=abs(fract(.294*dot(q,first)+.22*(run.g-.45)+.059*(g.r-.49))-.5);
+    let groove=abs(fract(.218*dot(q,upright)-.187*(veins.r-.454)+.064*(g.r-.501))-.5);
+    let gap=1.-smoothstep(.012,.058+min(.22,fwidth(line)),line);
+    let flute=1.-smoothstep(.012,.054+min(.226,fwidth(groove)),groove);
+    let scale=min(1.,max(.2,1.4-2.61*fwidth(line)));
+    let slot=scale*max(gap*sat(.41+1.78*(veins.g-.441)),flute*sat(.644+2.15*(run.r-.439)));
+    let strips=sat(.57+2.71*(veins.r-.455)+1.87*(run.g-.407)+1.187*(g.r-.474));
+    let calc=mix(vec3f(.561,.415,.343),vec3f(.911,.771,.629),strips);
+    let mica=calc*(.713+.512*g.g+.63*(g.r-.477)+1.085*(veins.g-.52))*(1.-.695*slot);
+    albedo=mix(albedo,mica*i.extra.rgb*(.397+.443*i.uv.x),start*.618);
+    let tuck=relief(p,n,.45*veins.g+.32*run.g+.18*g.r-.166*slot,.671);
+    n=normalize(mix(n,tuck,start*.82));
+   }
    if(q.x>14353.&&q.x<14668.&&q.z>2770.&&q.z<3064.){
     let edge=min(min(q.x-14353.,14668.-q.x),min(q.z-2770.,3064.-q.z));
     let cluster=smoothstep(.0,22.,edge);

@@ -92,9 +92,9 @@ export function plant(field,patch){
  const active=sites.filter(s=>Math.abs(s.x-cx)<1060&&Math.abs(s.z-cz)<1060);
  const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
  const shadows=new Uint8Array(512*512*4);
- const actors=[],colliders=[],rocks=[];
+ const actors=[],colliders=[],rocks=[],horizon=[];
  const displays=placements[code].filter(e=>{
-  const dist=e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
+  const dist=e[12]?e[12]+208:e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
   return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
  });
  // A clump of scrub can grow beside the hero trunks, never through them.
@@ -506,9 +506,10 @@ export function plant(field,patch){
   }
  });
  for(const entry of displays){
-  const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0,level]=entry;
+  const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0,level,visible]=entry;
 
   put(name,x,level==null?base(x,z)+dy:level-field.datum,z,w,ht,d,yaw*Math.PI/180,tone,level==null?radius:0,top,.81);
+  if(visible)horizon.push(actors.length-10,visible);
   stain(x,z,Math.max(1,w),.6,0);
   if(name.startsWith('pine')||name.startsWith('maple')){
    stain(x,z,6.73*w,.39,2);stain(x,z,4.05*w,.71,0);
@@ -538,5 +539,5 @@ export function plant(field,patch){
  if(coast)crossing(cx,cz,put,colliders,stain,field.datum);
  if(coast)tidalRocks(cx,cz,field.datum,put,colliders,stain);
  const blockers=neighbours(actors,rocks);
- return {blockers,actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
+ return {blockers,horizon:new Uint32Array(horizon),actors:new Float32Array(actors),colliders:new Float32Array(colliders),shadows};
 }
