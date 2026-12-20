@@ -19,12 +19,26 @@ struct RaceOverlay: View {
         GeometryReader { g in
             let unit = max(0.01,min(g.size.width / 1180,g.size.height / 736))
             let center = CGPoint(x:g.size.width*0.5,y:g.size.height*0.5)
-            if state.mode == .driving {
+            if state.mode == .finish && state.victory {
+                HStack(spacing:0) {
+                    finishRibbon
+                    if let guest = state.secondary { RaceOverlay(state:guest).finishRibbon }
+                }.frame(width:g.size.width/unit,height:g.size.height/unit).scaleEffect(unit).position(center)
+                    .contentShape(Rectangle()).onTapGesture { state.victory = false }
+            } else if state.mode == .driving {
                 if !state.hideHUD {
+                    if let second = state.secondary {
+                        let factor = max(0.01,min(g.size.width/1560,g.size.height/860))
+                        HStack(spacing:0) {
+                            panel(factor,g.size)
+                            RaceOverlay(state:second).panel(factor,g.size)
+                        }.overlay(Rectangle().fill(fir).frame(width:5)).allowsHitTesting(false)
+                    } else {
                     live
                         .frame(width:g.size.width/unit,height:g.size.height/unit)
                         .scaleEffect(unit).position(center)
                         .allowsHitTesting(false)
+                    }
                 }
             } else if let race = state.race {
                 fir.opacity(0.69)
@@ -34,7 +48,10 @@ struct RaceOverlay: View {
                         .onTapGesture { state.command(.resume) }
                         .accessibilityAction(named:"Return to race") { state.command(.resume) }
                 } else if state.mode == .finish {
-                    results(race).frame(width:1072,height:644).scaleEffect(unit).position(center)
+                    Group {
+                        if let other = state.secondary, other.race != nil { splitResults(other) }
+                        else { results(race) }
+                    }.frame(width:1072,height:644).scaleEffect(unit).position(center)
                 }
             }
         }.font(block(18)).foregroundStyle(cream)
@@ -53,9 +70,6 @@ struct RaceOverlay: View {
                         }
                         Spacer()
                         timer(race)
-                    } else {
-                        trailTitle
-                        Spacer()
                     }
                 }
                 Spacer()
@@ -69,6 +83,7 @@ struct RaceOverlay: View {
                     DashboardGauge(state:state)
                 }
             }
+            if state.race == nil { ExploreHUD(state:state) }
             if let race = state.race, race.countdown > 0 || race.go {
                 signal(race).offset(y:-142)
             }
@@ -118,18 +133,6 @@ struct RaceOverlay: View {
                 }.padding(.horizontal,12).frame(height:32).background(fir.opacity(0.88),in:Capsule())
             }
         }.shadow(color:.black.opacity(0.25),radius:4,y:3)
-    }
-
-    private var trailTitle: some View {
-        HStack(spacing:13) {
-            Image(systemName:"mountain.2.fill").font(.system(size:26,weight:.bold)).foregroundStyle(amber)
-            VStack(alignment:.leading,spacing:1) {
-                Text("JOSHUA TREE").font(block(12)).tracking(1.7).foregroundStyle(amber)
-                Text("Skull Rock").font(racing(25))
-            }
-            if state.trip.muted { Image(systemName:"speaker.slash.fill").font(.body) }
-        }.padding(.horizontal,18).padding(.vertical,11)
-            .background(fir.opacity(0.92),in:RoundedRectangle(cornerRadius:17))
     }
 
     private func signal(_ race: RaceHUD) -> some View {
@@ -201,7 +204,8 @@ struct RaceOverlay: View {
                         Text(ordinal(race.place) + " of " + String(race.total)).font(racing(25)).foregroundStyle(amber)
                     }
                     Spacer()
-                    mapKey(amber,"Your kart")
+                    mapKey(amber,state.secondary == nil ? "Your kart":"P1 · "+state.name)
+                    if let guest = state.secondary { mapKey(mint,"P2 · "+guest.name) }
                     if race.total > 1 { mapKey(coral,"Other drivers") }
                     Label("Start / finish",systemImage:"flag.checkered").font(block(18))
                 }.padding(.vertical,23).frame(width:223,alignment:.leading)
@@ -311,7 +315,7 @@ struct RaceOverlay: View {
                                 Text(ParkGeometry.driverNames[driver]).font(block(18))
                                 Spacer(minLength:0)
                             }.padding(.horizontal,7).frame(height:41)
-                                .background(driver == state.trip.driver ? amber : .clear,in:RoundedRectangle(cornerRadius:10))
+                                .background(driver == state.trip.driver ? amber : (driver == state.secondary?.trip.driver ? mint:.clear),in:RoundedRectangle(cornerRadius:10))
                         }
                     }
                 }.frame(maxWidth:.infinity)
@@ -385,7 +389,7 @@ private struct DashboardGauge: View {
                             Text("G" + String(race.gear)).font(block(14)).foregroundStyle(mint)
                         }
                         Text(String(state.speed)).font(racing(54)).tracking(-2).monospacedDigit()
-                        Text("km/h").font(block(15)).opacity(0.82)
+                        Text("mph").font(block(15)).opacity(0.82)
                     }.offset(y:-4)
                 }.frame(width:149,height:149)
                 if hasBoost {
@@ -415,7 +419,7 @@ private struct DashboardGauge: View {
     }
 
     private var ticks: some View {
-        let speed = Double(state.speed) / (state.race == nil ? 66 : 135)
+        let speed = Double(state.speed) / (state.race == nil ? 41 : 84)
         return Canvas { context, size in
             let half = size.width/2
             for i in 0..<30 {
@@ -440,6 +444,8 @@ private struct CourseTrace: View {
 
     var body: some View {
         let line = state.circuit, racers = state.racers
+        let split = state.secondary != nil || state.seat == 1
+        let seat = state.seat
         return Canvas { context, size in
             guard let first = line.first, line.count >= 3 else { return }
             var lo = first, hi = first
@@ -472,14 +478,108 @@ private struct CourseTrace: View {
             context.draw(icon,in:badge.insetBy(dx:size*0.24,dy:size*0.24))
             for id in racers.indices.reversed() {
                 let p = point(racers[id])
-                let r: CGFloat = id == 0 ? (compact ? 8 : 13) : (compact ? 3.8 : 7)
+                let human = id == 0 || (id == 1 && split)
+                let r: CGFloat = human ? (compact ? 8 : 13) : (compact ? 3.8 : 7)
                 let disk = Path(ellipseIn:CGRect(x:p.x-r,y:p.y-r,width:r*2,height:r*2))
-                context.stroke(disk,with:.color(fir),lineWidth:id == 0 ? 5 : 3)
-                context.fill(disk,with:.color(id == 0 ? amber : coral))
-                if id == 0 {
+                context.stroke(disk,with:.color(fir),lineWidth:human ? 5 : 3)
+                context.fill(disk,with:.color(id == 0 ? amber : (human ? mint:coral)))
+                if id == seat {
                     context.stroke(disk,with:.color(cream),lineWidth:compact ? 1.7 : 2.5)
                 }
             }
         }.accessibilityLabel("Course map for " + state.course.title)
+    }
+}
+
+private extension RaceOverlay {
+    var finishRibbon: some View {
+        VStack {
+            Spacer()
+            HStack(spacing:15) {
+                Image(systemName:"flag.checkered.2.crossed")
+                Text(state.name+"   ·   "+ordinal(state.race?.place ?? 1)+" place").font(racing(28))
+                Text(raceTime(state.race?.elapsed ?? 0)).font(racing(23)).monospacedDigit()
+            }.padding(.horizontal,23).frame(height:63).foregroundStyle(fir)
+                .background(state.seat == 0 ? amber:mint,in:Capsule()).shadow(color:.black.opacity(0.3),radius:6,y:5)
+                .padding(.bottom,44)
+        }.frame(maxWidth:.infinity,maxHeight:.infinity)
+    }
+    func panel(_ unit: CGFloat,_ size: CGSize) -> some View {
+        let accent = state.seat == 0 ? amber : mint
+        return ZStack {
+            if let race = state.race {
+                VStack(spacing:12) {
+                    HStack(alignment:.top) {
+                        VStack(alignment:.leading,spacing:10) {
+                            rank(race)
+                            if race.rules == .full { RaceItemReadout(state:state,race:race) }
+                        }
+                        Spacer()
+                        VStack(alignment:.trailing,spacing:9) {
+                            Text("P\(state.seat+1)    "+state.name).font(racing(24))
+                                .padding(.horizontal,17).frame(height:40).foregroundStyle(fir)
+                                .background(accent,in:Capsule())
+                            timer(race)
+                        }
+                    }
+                    Spacer()
+                    HStack(alignment:.bottom) {
+                        CourseTrace(state:state,compact:true).frame(width:194,height:153)
+                            .shadow(color:.black.opacity(0.4),radius:3,y:3)
+                        Spacer()
+                        DashboardGauge(state:state)
+                    }
+                }.padding(23)
+                if race.countdown > 0 || race.go { signal(race).offset(y:-143) }
+                if race.finished {
+                    VStack {
+                        Spacer()
+                        Text(ordinal(race.place)+" place   ·   Waiting for Player \(2-state.seat)").font(racing(22))
+                            .padding(.horizontal,18).frame(height:49).foregroundStyle(fir)
+                            .background(accent,in:Capsule()).padding(.bottom,187)
+                    }
+                }
+            }
+        }.frame(width:size.width/2/unit,height:size.height/unit)
+            .scaleEffect(unit).frame(width:size.width/2,height:size.height).clipped()
+    }
+    func splitResults(_ guest:Dashboard) -> some View {
+        VStack(spacing:20) {
+            HStack {
+                Label("Race results",systemImage:"flag.checkered.2.crossed").font(racing(43))
+                Spacer()
+                Text(state.course.title).font(racing(31)).foregroundStyle(amber)
+            }
+            HStack(spacing:20) {
+                VStack(spacing:16) {
+                    finishCard(state,amber)
+                    finishCard(guest,mint)
+                }.frame(width:480)
+                VStack(alignment:.leading,spacing:20) {
+                    Text("STANDINGS").font(block(18)).tracking(2)
+                    standings
+                }.padding(20).frame(maxHeight:.infinity).foregroundStyle(fir)
+                    .background(cream,in:RoundedRectangle(cornerRadius:22))
+            }
+            HStack(spacing:16) {
+                action(0,"Race again","arrow.clockwise")
+                action(1,"Race setup","flag.checkered")
+                action(2,"Return to desk","house.fill")
+            }.frame(height:61)
+        }.padding(31).background(fir,in:RoundedRectangle(cornerRadius:29))
+    }
+    func finishCard(_ player:Dashboard,_ accent:Color) -> some View {
+        HStack(spacing:16) {
+            artwork("kart_\(player.trip.driver).webp").resizable().scaledToFit().frame(width:171,height:160)
+            if let race = player.race {
+                VStack(alignment:.leading,spacing:5) {
+                    Text("P\(player.seat+1)   "+player.name).font(racing(26))
+                    Text(ordinal(race.place)+" place").font(racing(40)).foregroundStyle(accent)
+                    Text(raceTime(race.elapsed)).font(racing(28))
+                    if let lap = race.bestLap { Text("Best lap   "+raceTime(lap)).font(block(17)).foregroundStyle(mint) }
+                }
+            }
+            Spacer()
+        }.padding(.horizontal,20).frame(maxHeight:.infinity).background(brush,in:RoundedRectangle(cornerRadius:21))
     }
 }

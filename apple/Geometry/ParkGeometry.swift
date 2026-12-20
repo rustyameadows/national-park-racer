@@ -69,7 +69,7 @@ enum ParkGeometry {
                   actor.tires.count == 4, Set(actor.tires).count == 4,
                   actor.tires.allSatisfy({ (actor.start..<(actor.start+actor.parts)).contains($0) }),
                   let morph = actor.files.morph, morph.size > 0, morph.size.isMultiple(of: 32),
-                  actor.files.vb.size.isMultiple(of: 32), actor.files.vb.size > 0,
+                  actor.files.vb.size.isMultiple(of: 32), actor.files.vb.size > 0, actor.files.vb.size/32 < 1 << 23,
                   actor.files.ib.size.isMultiple(of: 4),
                   actor.opaque > 0, actor.opaque.isMultiple(of: 3),
                   actor.opaque <= actor.files.ib.size / 4,
@@ -161,7 +161,10 @@ enum ParkGeometry {
                         guard u.isFinite, v.isFinite else { throw ParkContentError.invalid("Invalid vane coordinates") }
                         vertex.rootHeight = Float(bitPattern: UInt32(u.bitPattern) | UInt32(v.bitPattern) << 16)
                     }
-                    vertex.part = part[slot]
+                    // Wheels retain hubs 0...3. The mantissa of a negative
+                    // part holds the original vertex ID, even after clustering
+                    // a rival. This leaves feather UVs and the stride intact.
+                    vertex.part = part[slot] >= 0 ? part[slot] : Float(bitPattern: 0xbf00_0000 | UInt32(id))
                     vertex.uv = SIMD2(Float(bitPattern: xy), Float(bitPattern: za))
                     mesh.vertices.append(vertex)
                 }

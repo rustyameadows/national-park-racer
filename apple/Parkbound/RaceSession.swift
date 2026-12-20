@@ -47,7 +47,7 @@ struct RaceHUD {
     var item: RaceItem?, effect: RaceItem?
     var effectLeft = 0.0, effectDuration = 0.0
     var target: Int?
-    var pickups = 0, uses = 0, hits = 0, stunned = false
+    var pickups = 0, uses = 0, hits = 0, blocks = 0, stunned = false
 }
 
 struct RaceKart {
@@ -99,6 +99,46 @@ private struct Controls {
     var targetLane: Double?
     var following = false
     var fork = false
+}
+
+/// A held control and a queued edge have different lifetimes. Each local
+/// seat keeps both so a sub-tick tap survives a 120 Hz render frame.
+private struct SeatInput {
+    var input = PBInput()
+    var hop = false, boost = false, item = false
+
+    mutating func sample(_ next: PBInput) {
+        if next.jumpPressed != 0 || (next.jump != 0 && input.jump == 0) { hop = true }
+        if next.boost != 0 && input.boost == 0 { boost = true }
+        input = next
+    }
+
+    mutating func consume(keepBoost: Bool = false) {
+        hop = false
+        item = false
+        if !keepBoost { boost = false }
+    }
+
+    var controls: Controls {
+        let brake = input.brake.isFinite ? clamp(input.brake, 0, 1) : 0
+        let gas = input.throttle.isFinite ? clamp(input.throttle, 0, 1) : 0
+        let steer = input.steer.isFinite ? clamp(input.steer, -1, 1) : 0
+        return Controls(gas: brake > 0 ? 0 : gas, brake: brake, steer: steer,
+                        slide: input.jump != 0, hop: hop, burst: boost)
+    }
+}
+
+private struct RaceGrip {
+    let friction: Double
+    let cornerLoss: Double
+
+    init(damp: Double = 0, frost: Double = 0, grit: Double = 0) {
+        let wet = damp.isFinite ? clamp(damp, 0, 1) : 0
+        let snow = frost.isFinite ? clamp(frost, 0, 1) : 0
+        let dust = grit.isFinite ? clamp(grit, 0, 1) : 0
+        friction = 1 - 0.16 * wet - 0.31 * snow - 0.06 * dust
+        cornerLoss = 0.05 * wet + 0.115 * snow
+    }
 }
 
 private struct Transmission {
@@ -247,7 +287,7 @@ private struct Car {
         }
     }
 
-    mutating func drive(_ input: Controls, route: RaceRoute, time: Double, rules: RaceRules) {
+    mutating func drive(_ input: Controls, route: RaceRoute, time: Double, rules: RaceRules, weather: RaceGrip) {
         let now = time - Double(countdownTicks) * tick
         let guided = badge.aurora > now, stunned = badge.stagger > now, blown = badge.blown > now
         let setup = tune[driver], bend = route.bend(station + 3, path: path)
@@ -274,7 +314,8 @@ private struct Car {
         let bite = 0.31 * (setup.z - 1) + 0.23 * (setup.y - 1)
         let bias = (setup.x - 1) * straight * (1 - apex) + bite * apex
         let top = 47.3 * setup.x
-        let limit = min(top, line * (1.02 + (47.3 / 40.5 - 1.02) * straight) * (1 + bias))
+        let cruise = min(top, line * (1.02 + (47.3 / 40.5 - 1.02) * straight) * (1 + bias))
+        let limit = cruise * (1 - weather.cornerLoss * corner)
         let push = ease(0.99, 1.47, speed / max(9, limit)) * corner
         let scrub = ease(2.8, 7.2, abs(lateral)) * (1 - drift * 0.49)
         let fit = (1 - 0.82 * ease(0.55, 3.25, abs(lane - bend * 1.97))) * (1 - scrub * 0.85) * (1 - loose)
@@ -323,6 +364,7 @@ private struct Car {
             force = gravity
         } else {
             force *= clamp(1.055 - 0.145 * corner - 0.32 * loose - 0.11 * push, 0.48, 1)
+            force *= weather.friction + (1 - weather.friction) * (force < 0 ? 0.20 : 0.43)
             force += gravity - (scrub * 2.95 + (1 - quality) * corner * 4.8) * ease(13, 36, speed)
         }
         if speed < 0.02 && input.gas == 0 && burst == 0 { speed = 0 }
@@ -338,7 +380,7 @@ private struct Car {
             let lock = 8.9 - 1.9 * ease(14, 41, speed)
             desired = input.steer * (0.74 + 0.26 * abs(input.steer)) * lock * (1 - 0.23 * drift)
             desired += drift * side * (1.79 + 2.8 * input.brake)
-            desired -= bend * (2.78 - 1.25 * drift + push * 2.5)
+            desired -= bend * (2.78 - 1.25 * drift + push * 2.5 + 1.03 * (1 - weather.friction))
             // Leave the wheel centered for mild lane assistance. Driver input
             // fades it out so the player can commit to either side of a turn.
             let assist = 1 - ease(0.02, 0.42, abs(input.steer))
@@ -347,7 +389,8 @@ private struct Car {
         if stunned { desired *= 0.14 }
         if blown { desired *= 0.35 }
         turnIn += (desired * setup.z * rolloff - turnIn) * tick * (14 + 4 * input.brake - 3.3 * drift) * setup.z
-        let grip = (1 - 0.43 * loose - 0.19 * drift) * (hop > 0 ? 0.1 : blown ? 0.21 : stunned ? 0.38 : 1)
+        let grip = max(0.27, (1 - 0.43 * loose - 0.19 * drift) * weather.friction)
+            * (hop > 0 ? 0.1 : blown ? 0.21 : stunned ? 0.38 : 1)
         let transfer = rampLift > 0 ? clamp(-lateral * 3.5 + input.steer * 5, -6, 6)
                                     : clamp((turnIn - lateral) * 9.7, -25, 25) * grip
         lateral = clamp(lateral + tick * transfer, -10, 10)
@@ -412,15 +455,21 @@ private struct Car {
 final class RaceSession {
     let route: RaceRoute
     let driver: Int
+    let secondDriver: Int?
+    var isSplit: Bool { secondDriver != nil }
+    var complete: Bool { field[0].finish.isFinite && (!isSplit || field[1].finish.isFinite) }
+    var raceTime: Double { elapsed }
     let difficulty: Int
     let backRow: Bool
     let rules: RaceRules
     private(set) var mode: RaceMode
     private(set) var hud = RaceHUD()
+    private(set) var secondHUD: RaceHUD?
     private(set) var karts = [RaceKart]()
     private(set) var pickups = [RacePickup]()
     private(set) var effects = [RaceEffect]()
-    private var itemQueued = false
+    private var seats = [SeatInput]()
+    private var weather = RaceGrip()
     private let itemSeed: UInt64?
     private var rolls = [RollingItem]()
     private var trails = [Wake]()
@@ -428,13 +477,22 @@ final class RaceSession {
 
     // Independent trigger edges can spend a charge while the other trigger
     // remains held. The boolean queue collapses simultaneous presses.
-    func requestBoost() {
-        if mode != .watch && rules != .driving && !hud.finished { boostQueued = true }
+    func requestBoost(seat: Int = 0) {
+        guard isHuman(seat), rules != .driving, !field[seat].finish.isFinite else { return }
+        seats[seat].boost = true
     }
 
-    func useItem() {
-        guard rules == .full, mode != .watch, !hud.finished, hud.item != nil else { return }
-        itemQueued = true
+    func useItem(seat: Int = 0) {
+        guard isHuman(seat), rules == .full, !field[seat].finish.isFinite, field[seat].badge.item != nil else { return }
+        seats[seat].item = true
+    }
+
+    func setWeather(damp: Double, frost: Double, grit: Double) {
+        weather = RaceGrip(damp: damp, frost: frost, grit: grit)
+    }
+
+    private func isHuman(_ index: Int) -> Bool {
+        mode != .watch && seats.indices.contains(index)
     }
     var standings: [Int] {
         field.sorted { a, b in
@@ -447,13 +505,18 @@ final class RaceSession {
     private var decisions = [Controls]()
     private var previous = [Double]()
     private var ticks = 0, residual = 0.0
-    private var wasDown = false, wasBoosting = false, hopQueued = false, boostQueued = false
 
     init(code: String, driver: Int = 0, mode: RaceMode = .race, difficulty: Int = 1,
-         backRow: Bool = false, routes: URL? = nil, itemSeed: UInt64? = nil, rules: RaceRules = .boosts) throws {
+         backRow: Bool = false, routes: URL? = nil, itemSeed: UInt64? = nil, rules: RaceRules = .boosts,
+         secondDriver: Int? = nil) throws {
         self.route = try RaceRoute(code: code, routes: routes)
-        self.driver = min(11, max(0, driver))
-        self.mode = mode
+        let first = min(11, max(0, driver))
+        self.driver = first
+        self.secondDriver = secondDriver.map {
+            let chosen = min(11, max(0, $0))
+            return chosen == first ? (first + 1) % 12 : chosen
+        }
+        self.mode = secondDriver == nil ? mode : .race
         self.difficulty = min(2, max(0, difficulty))
         self.backRow = backRow
         self.rules = rules
@@ -466,27 +529,34 @@ final class RaceSession {
         residual = 0
         var slots = mode == .timeTrial ? [0] : grid
         if backRow && mode != .timeTrial { slots.swapAt(0, 11) }
+        var drivers = slots.indices.map { (driver + $0) % 12 }
+        if let secondDriver, let second = drivers.firstIndex(of: secondDriver),
+           let adjacent = slots.firstIndex(of: slots[0] ^ 1) {
+            // Human seats always occupy field indices 0 and 1. Preserve all
+            // twelve driver IDs and put the pair on opposite sides of one row.
+            drivers.swapAt(1, second)
+            slots.swapAt(1, adjacent)
+        }
         field = slots.enumerated().map { i, position in
-            Car(driver: (driver + i) % 12, slot: position, back: i == 0 && position == 11)
+            Car(driver: drivers[i], slot: position, back: backRow && (i == 0 || (isSplit && i == 1)) && slots.count > 1)
         }
         decisions = Array(repeating: Controls(), count: field.count)
         previous = Array(repeating: 0, count: field.count)
+        seats = Array(repeating: SeatInput(), count: isSplit ? 2 : 1)
         resetItems()
         release()
         publish()
     }
 
     func release() {
-        itemQueued = false
-        wasDown = false
-        wasBoosting = false
-        hopQueued = false
-        boostQueued = false
-        if mode != .watch {
-            field[0].side = 0
-            field[0].stage = 0
-            field[0].work = 0
-            field[0].pending = 0
+        for i in seats.indices {
+            seats[i] = SeatInput()
+            if mode != .watch && !field[i].finish.isFinite {
+                field[i].side = 0
+                field[i].stage = 0
+                field[i].work = 0
+                field[i].pending = 0
+            }
         }
     }
 
@@ -498,12 +568,11 @@ final class RaceSession {
     }
 
     @discardableResult
-    func step(_ seconds: Double, _ input: PBInput = PBInput()) -> RaceHUD {
-        guard !hud.finished, seconds.isFinite, seconds >= 0 else { return hud }
-        if input.jumpPressed != 0 || (input.jump != 0 && !wasDown) { hopQueued = true }
-        if input.boost != 0 && !wasBoosting { boostQueued = true }
-        wasDown = input.jump != 0
-        wasBoosting = input.boost != 0
+    func step(_ seconds: Double, _ input: PBInput = PBInput(), second: PBInput = PBInput()) -> RaceHUD {
+        guard !complete, seconds.isFinite, seconds >= 0 else { return hud }
+        for i in seats.indices where !field[i].finish.isFinite {
+            seats[i].sample(i == 0 ? input : second)
+        }
         residual += min(seconds, 0.1)
         var stepped = false
         while residual + 1e-12 >= tick {
@@ -511,14 +580,12 @@ final class RaceSession {
             ticks += 1
             stepped = true
             if ticks <= countdownTicks {
-                if ticks < countdownTicks - 12 { boostQueued = false }
-                hopQueued = false
+                for i in seats.indices { seats[i].consume(keepBoost: ticks >= countdownTicks - 12) }
                 continue
             }
-            advance(input)
-            hopQueued = false
-            boostQueued = false
-            if field[0].finish.isFinite { break }
+            advance()
+            for i in seats.indices { seats[i].consume() }
+            if complete { break }
         }
         if stepped { publish() }
         return hud
@@ -634,8 +701,8 @@ final class RaceSession {
                         targetLane: clamp(aim, -3.3, 3.3), fork: fork)
     }
 
-    private func advance(_ input: PBInput) {
-        if rules == .full { tickBadges(input) }
+    private func advance() {
+        if rules == .full { tickBadges() }
         for i in field.indices where !field[i].finish.isFinite {
             let car = field[i]
             var leader: Int?
@@ -649,12 +716,8 @@ final class RaceSession {
                 }
             }
             let following = ahead > 2.25 && ahead < 12 && car.speed > 8
-            if i == 0 && mode != .watch {
-                let brake = input.brake.isFinite ? clamp(input.brake, 0, 1) : 0
-                let gas = input.throttle.isFinite ? clamp(input.throttle, 0, 1) : 0
-                let steer = input.steer.isFinite ? clamp(input.steer, -1, 1) : 0
-                decisions[i] = Controls(gas: brake > 0 ? 0 : gas, brake: brake, steer: steer,
-                                        slide: input.jump != 0, hop: hopQueued, burst: boostQueued)
+            if isHuman(i) {
+                decisions[i] = seats[i].controls
             } else {
                 if ticks >= car.nextDecision {
                     let choice = plan(i, leader: leader, ahead: ahead)
@@ -674,7 +737,7 @@ final class RaceSession {
             previous[i] = car.station
         }
         for i in field.indices where !field[i].finish.isFinite {
-            field[i].drive(decisions[i], route: route, time: Double(ticks) * tick, rules: rules)
+            field[i].drive(decisions[i], route: route, time: Double(ticks) * tick, rules: rules, weather: weather)
         }
         for i in field.indices where !field[i].finish.isFinite {
             for j in (i + 1)..<field.count where !field[j].finish.isFinite { contact(i, j) }
@@ -764,28 +827,36 @@ final class RaceSession {
         pose.boosting = car.boost > 0 || car.kick > 0 || powered ? 1 : 0
         pose.charging = car.side != 0 ? 1 : 0
         return RaceKart(driver: car.driver, position: position, model: model, pose: pose, heading: heading,
-                        station: car.station, lane: car.lane, speed: car.speed, visible: player || !car.finish.isFinite,
+                        station: car.station, lane: car.lane, speed: car.speed, visible: (player && !isSplit) || !car.finish.isFinite,
                         path: car.path)
     }
 
     private func publish() {
+        karts.removeAll(keepingCapacity: true)
+        for i in field.indices { karts.append(renderKart(field[i], player: seats.indices.contains(i))) }
+        hud = readout(0)
+        secondHUD = isSplit ? readout(1) : nil
+        if rules == .full { publishEffects() }
+    }
+
+    private func readout(_ seat: Int) -> RaceHUD {
+        var hud = RaceHUD()
         hud.rules = rules
-        let badge = field[0].badge
+        let player = field[seat]
+        let badge = player.badge
+        let finished = player.finish.isFinite
         hud.item = badge.item
-        hud.target = badge.item == .stone ? stoneTarget(0).map { field[$0].driver } : nil
+        hud.target = !finished && badge.item == .stone ? stoneTarget(seat).map { field[$0].driver } : nil
         hud.pickups = badge.pickups
         hud.uses = badge.uses
         hud.hits = badge.hits
-        hud.stunned = elapsed < badge.stagger || elapsed < badge.blown
-        let active = badge.active(elapsed)
+        hud.blocks = badge.blocks
+        hud.stunned = !finished && (elapsed < badge.stagger || elapsed < badge.blown)
+        let active = finished ? nil : badge.active(elapsed)
         hud.effect = active?.0
         hud.effectLeft = active?.1 ?? 0
         hud.effectDuration = active?.2 ?? 0
-        karts.removeAll(keepingCapacity: true)
-        for i in field.indices { karts.append(renderKart(field[i], player: i == 0)) }
-        let player = field[0]
-        let finished = player.finish.isFinite
-        let ahead = field.dropFirst().count { other in
+        let ahead = field.count { other in
             if finished {
                 return other.finish < player.finish || (other.finish == player.finish && other.gridSlot < player.gridSlot)
             }
@@ -812,7 +883,7 @@ final class RaceSession {
         hud.boost = min(1, max(player.boost / boostDuration, player.kick / 1.06))
         hud.bank = player.bank
         hud.boosts = Int(player.bank)
-        if rules == .full { publishEffects() }
+        return hud
     }
 }
 
@@ -844,7 +915,7 @@ private let supplyRows: [String: [Double]] = [
 private struct BadgeState {
     var item: RaceItem?
     var used: RaceItem?
-    var row = 0, pickups = 0, uses = 0, hits = 0
+    var row = 0, pickups = 0, uses = 0, hits = 0, blocks = 0
     var caught = -100.0, usedAt = -100.0, spent = -100.0
     var canopy = 0.0, firefly = 0.0, gust = 0.0, wake = 0.0, lastTrail = -100.0
     var gustTargets = 0
@@ -1133,6 +1204,7 @@ private extension RaceSession {
         if field[i].badge.protected > elapsed || field[i].badge.aurora > elapsed { return true }
         guard field[i].badge.canopy > elapsed else { return false }
         field[i].badge.canopy = elapsed
+        field[i].badge.blocks += 1
         return true
     }
 
@@ -1223,7 +1295,7 @@ private extension RaceSession {
         return true
     }
 
-    func tickBadges(_ input: PBInput) {
+    func tickBadges() {
         for pin in pickups.indices where pickups[pin].age < 100 {
             pickups[pin].age += tick
             pickups[pin].ready = pickups[pin].age + 1e-9 >= 0.15
@@ -1231,9 +1303,9 @@ private extension RaceSession {
         trails.removeAll { elapsed - $0.born > 1.15 }
         for i in field.indices where !field[i].finish.isFinite {
             let car = field[i]
-            let manual = i == 0 && mode != .watch
+            let manual = isHuman(i)
             if car.badge.aurora > elapsed {
-                if manual && input.brake > 0.1 {
+                if manual && seats[i].input.brake > 0.1 {
                     field[i].badge.aurora = elapsed
                     field[i].badge.nextRun = elapsed + 13
                 } else if elapsed - car.badge.runStart > 0.83 && car.badge.aurora - elapsed > 0.33
@@ -1246,11 +1318,10 @@ private extension RaceSession {
                 field[i].boost = car.badge.paused
                 field[i].badge.paused = 0
             }
-            if let item = car.badge.item, manual ? itemQueued : shouldUse(i, item: item) {
+            if let item = car.badge.item, manual ? seats[i].item : shouldUse(i, item: item) {
                 activate(i, item: item)
             }
         }
-        itemQueued = false
         for i in field.indices where !field[i].finish.isFinite {
             let car = field[i]
             if car.badge.gust > elapsed { gust(i) }

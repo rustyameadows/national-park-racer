@@ -11,7 +11,7 @@ struct CoatSource {
 };
 struct CoatDelta { float4 p, n; };
 struct CoatSample { float3 p, n; };
-struct CoatCounts { uint guides, moving, runCount, parts, vertices, indices, deltas, weights, weightStart; };
+struct CoatCounts { uint guides, moving, runCount, parts, vertices, indices, deltas, weights, weightStart, first; };
 struct CoatPose { float4 a, b, c; };
 struct CoatFrame {
     float4x4 clip, inverseClip, sunView, closeView, model;
@@ -52,8 +52,8 @@ static CoatSample coatSkin(CoatSource src, const device CoatDelta* morph, const 
     return result;
 }
 
-// This build uses one recorded facial pose. Grow and follow share an upload
-// and dispatch. Keep their independent 16-byte ranges and instance numbers.
+// The initial dispatch places all fibres. Later dispatches skip the static
+// prefix and only follow the morphing triangles on cheeks and fingers.
 kernel void growDriverCoat(const device CoatSource* vb [[buffer(0)]],
                           const device uint* ib [[buffer(1)]],
                           const device uint* runs [[buffer(2)]],
@@ -62,7 +62,8 @@ kernel void growDriverCoat(const device CoatSource* vb [[buffer(0)]],
                           const device float* weights [[buffer(5)]],
                           device uint4* output [[buffer(6)]],
                           constant CoatCounts& limits [[buffer(7)]],
-                          uint id [[thread_position_in_grid]]) {
+                          uint index [[thread_position_in_grid]]) {
+    uint id = limits.first + index;
     if (id >= limits.guides + limits.moving) return;
     bool moving = id >= limits.guides;
     uint start, seed, span;

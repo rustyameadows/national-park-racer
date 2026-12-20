@@ -59,6 +59,35 @@ import SwiftUI
         }
         sample()
         try capture("Desk")
+        try GameView.verifyPair()
+        try check(mph(160.9344) == 100 && mph(100) == 62 && mph(0) == 0,"mph conversion")
+        let oldTrip = try JSONEncoder().encode(Trip())
+        let migrated = try JSONDecoder().decode(Trip.self,from:oldTrip)
+        try check(migrated.valid && migrated.time == 0 && migrated.weather == 0, "old trip defaults")
+        state.click(1)
+        try capture("Split setup")
+        state.input(.accept)
+        try check(state.mode == .lobby,"two-player lobby")
+        try capture("Shared keyboard")
+        state.devices = ["Xbox Wireless Controller","DualSense Wireless Controller"]
+        state.layouts = [.xbox,.ps5]
+        state.join(0,.accept)
+        state.join(1,.accept)
+        try capture("Two controllers")
+        state.join(1,.menu)
+        try check(request == .launchRace,"race after both players ready")
+        state.devices = []
+        state.layouts = []
+        state.stack.removeAll()
+        state.screen(.desk)
+        state.click(2)
+        state.input(.down)
+        state.input(.down)
+        try capture("Trailheads")
+        state.input(.accept)
+        try check(request == .explore && state.exploreCode == "JOTR","Lost & Found departure")
+        state.goBack()
+        state.focus = 0
         button(pad.buttonA)
         try check(state.mode == .setup && state.focus == 0,"desk to setup")
         try capture("Race setup")

@@ -1,4 +1,5 @@
 #include "Frame.h"
+#include "Climate.h"
 
 static float luminance(float3 c) { return dot(c,float3(.2126,.7152,.0722)); }
 static float distanceZ(depth2d<float> depth, int2 p, int2 size) {
@@ -143,6 +144,63 @@ static float3 reconstruct(float3 current, float z, float tag, float2 clip, float
     return mix(current,prior,blend*confidence);
 }
 
+// Resolve fog and the two lamp beams in world space after temporal history.
+// This keeps headlights fixed to the chassis while the chase camera orbits.
+static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Frame& f) {
+    if (depth>5000. || (f.clock.y==0 && f.weather.w==0)) return c;
+    float4 h = f.inverseViewProjection*float4(clip,.035/depth,1.);
+    float3 p = h.xyz/h.w;
+    float metric = f.race.z>0 ? 1.f : 2.5f;
+    float3 to = (p-f.eye.xyz)*metric;
+    float dist = length(to);
+    float3 offset = (p-f.kart.xyz)*metric;
+    float lum = dot(c,float3(.213,.715,.072));
+    float3 base = c;
+    float show = saturate(1.-smoothstep(2.2,4.3,lum));
+    if (f.clock.y==1.) {
+        float rim = pow(saturate(dot(normalize(to),f.sun.xyz)),6.f);
+        c = c*float3(1.23,.812,.627)+float3(.004,.002,.021);
+        c += float3(.20,.078,.012)*rim*smoothstep(7.,66.,dist);
+    }
+    if (f.weather.w>0.) {
+        float shade = saturate(.66*f.weather.y+.85*f.weather.x);
+        c = mix(c,float3(lum)*float3(.79,.961,1.18),.24*shade);
+    }
+    if (f.clock.y==2.) {
+        float3 back = normalize(f.model[2].xyz);
+        float3 right = normalize(f.model[0].xyz);
+        float ahead = -dot(offset,back), x = dot(offset,right);
+        float across = max(0.f,abs(x)-.70);
+        float width = 1.28+max(ahead,0.f)*.32;
+        float cone = (1.-smoothstep(.31,1.56,across/width))*smoothstep(.74,2.54,ahead)
+                   *(1.-smoothstep(15.,46.,ahead))*(1.-smoothstep(2.7,6.9,abs(offset.y)));
+        float warm = exp(-abs(ahead-5.)*.079)*cone;
+        float passenger = tag>1.5 ? 1.f-smoothstep(3.1,10.5,length(offset)) : 0.f;
+        float local = exp(-dot(offset,offset)*.114);
+        float3 blue = mix(float3(lum),c,.84)*float3(.126,.199,.361)+float3(.006,.012,.028);
+        c = blue + warm*(base*float3(.98,.747,.412)+float3(.148,.102,.051));
+        c += local*float3(.046,.041,.034);
+        c = mix(c,base*float3(.69,.76,.92)+float3(.018,.025,.049),passenger*.78);
+        c = mix(base*.9,c,show);
+    }
+    float mist = f.weather.w;
+    float height = offset.y;
+    float density = 0.;
+    if (mist>0.) {
+        float2 q = p.xz*metric*.047+float2(-.062,.013)*f.clock.x;
+        float bank = airNoise(q);
+        float low = exp(-abs(height-.65)*.34);
+        density = (.009+.016*bank)*mist+mist*mist*.029*low*bank;
+        if (f.clock.z == 7.) density *= .29+4.5*low*smoothstep(.49,.82,bank);
+        if (f.weather.z > 0.) density *= .35+2.1*low;
+        if (f.clock.z == 4.) density *= 1.43;
+    }
+    if (f.clock.y == 2.) density += .005;
+    if (f.clock.y == 1.) density += .002;
+    float a = 1.-exp(-density*max(0.f,dist-6.1));
+    return mix(c,hazeColor(f),a*.93);
+}
+
 fragment Print printImage(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]],
                           texture2d<float> scene [[texture(0)]], depth2d<float> depth [[texture(1)]],
                           texture2d<float> indirect [[texture(2)]], texture2d<float> history [[texture(3)]]) {
@@ -178,6 +236,7 @@ fragment Print printImage(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]]
     c += light.rgb;
     c = reconstruct(c,z,pixel.a,i.clip,uv,unit,radius,f,history,scene);
     half4 next = half4(half3(c),half(pixel.a>1.5 ? -z : z));
+    c = atmosphere(c,z,pixel.a,i.clip,f);
     float2 axis = uv-.5;
     float radial = dot(axis,axis);
     c *= .861*(1.012-.765*radial*radial-.172*radial);

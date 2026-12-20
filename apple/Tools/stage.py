@@ -77,5 +77,7 @@ if __name__ == "__main__":
     stage_routes(source.parents[2], dest.parent / "routes")
     from stage_races import stage_races
     stage_races(source, dest)
+    from stage_explore import stage_explore
+    stage_explore(source.parents[2], dest)
 
     shutil.copyfile(source / "icons.png", dest / "icons.png")

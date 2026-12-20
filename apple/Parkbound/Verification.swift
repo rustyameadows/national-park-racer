@@ -10,8 +10,8 @@ enum Verification {
         let start = Date()
         let assets = try DriveAssets.load()
         let renderer = try Renderer(device:device,assets:assets)
-        let drive = try Drive(ground:assets.ground)
-        print("Metal: \(device.name). \(assets.maple.indices.count/3) Maple triangles. \(assets.terrain.indices.count/3) world triangles. Loaded in \(Date().timeIntervalSince(start)) s.")
+        let drive = try Drive(ground:assets.ground,defaults:nil)
+        print("Metal: \(device.name). \(assets.maple.indices.count/3) Maple triangles. \(assets.explore?.triangleCount ?? assets.terrain.indices.count/3) world triangles. Loaded in \(Date().timeIntervalSince(start)) s.")
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         let retina = CommandLine.arguments.contains("--retina")
         let width = retina ? 2048 : 1440, height = retina ? 1280 : 900
@@ -31,7 +31,7 @@ enum Verification {
         var elapsed = 0.0
         func render(measure: Bool = false, film: Bool = false) throws {
             try autoreleasepool {
-                guard let command = try renderer.render(pose:drive.pose,camera:camera,ground:assets.ground,descriptor:pass)
+                guard let command = try renderer.render(pose:drive.pose,camera:camera,ground:assets.ground,descriptor:pass,explore:drive.explore)
                 else { throw ParkContentError.invalid("Skipped offscreen frame") }
                 command.waitUntilCompleted()
                 if let error = command.error { throw error }

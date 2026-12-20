@@ -6,7 +6,7 @@ import Foundation
 @MainActor
 final class DriveAudio {
     private enum Clip: String, CaseIterable {
-        case engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
+        case block, `return`, engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
     }
 
     private struct Voice {
@@ -25,6 +25,7 @@ final class DriveAudio {
     private var gain = 0.0
     private var load = 0.0
 
+    var pan: Float = 0 { didSet { engine.mainMixerNode.pan = pan } }
     var muted = false {
         didSet { if muted { pause() } }
     }

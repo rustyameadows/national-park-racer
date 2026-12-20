@@ -49,7 +49,8 @@ import SwiftUI
         guard let course = Course.all.firstIndex(where: { $0.code == shot.code }) else {
             throw ParkContentError.invalid("Unknown race course " + shot.code)
         }
-        let trip = Trip(driver: shot.driver, course: course, format: 1, rules: RaceRules.full.rawValue, lastRow: true)
+        var trip = Trip()
+        trip.driver = shot.driver; trip.course = course; trip.format = 1; trip.lastRow = true
         let state = Dashboard(trip: trip)
         state.screen(.driving)
         let race = try RaceSession(code: shot.code, driver: shot.driver, mode: .watch, difficulty: trip.level,
@@ -96,7 +97,7 @@ import SwiftUI
                 var overlay: CGImage?
                 if shot.ticks.contains(tick) {
                     state.race = hud
-                    state.speed = Int(hud.kph.rounded())
+                    state.speed = mph(hud.kph)
                     state.racers = race.karts.map { SIMD2($0.position.x, $0.position.z) }
                     state.order = race.standings
                     state.boosted = pose.boosting != 0

@@ -1,0 +1,36 @@
+import simd
+
+func mph(_ kph: Double) -> Int { Int((max(0,kph) / 1.609344).rounded()) }
+
+struct Conditions: Equatable, Sendable {
+    var time = 0
+    var weather = 0
+    var code = "JOTR"
+    static let times = ["Day","Golden hour","Night"]
+    private static let local: [String:(String,Int)] = [
+        "GRSM":("Leaf fall",5), "YOSE":("Sun shower",6), "ACAD":("Sea fog",4),
+        "REDW":("Forest mist",4), "ROMO":("Snow",2), "YELL":("Steam",7),
+        "MORA":("Snow",2), "OLYM":("Rain",1), "WHSA":("Gypsum drift",8),
+        "LAVO":("Lake mist",4), "SUCR":("Cinder gusts",9), "JOTR":("Sand gusts",3), "BRCA":("Snow",2)
+    ]
+    private var signature: (String,Int) { Self.local[code] ?? ("Sand gusts",3) }
+    var title: String { ["Fair","Local · "+signature.0,"Rain","Snow"][weather] }
+    var phenomenon: Int { [0,signature.1,1,2][weather] }
+    var uniforms: SIMD4<Float> {
+        switch phenomenon {
+        case 1: [1,0,0,0.47]
+        case 2: [0,1,0,0.56]
+        case 3,8,9: [0,0,1,0.38]
+        case 4: [0.12,0,0,code == "ACAD" ? 1.0 : 0.78]
+        case 6: [0.57,0,0,0.12]
+        case 7: [0,0,0,0.34]
+        default: .zero
+        }
+    }
+    func light(_ original: SIMD3<Float>) -> SIMD3<Float> {
+        guard time != 0 else { return original }
+        let dir = simd_normalize(SIMD2(original.x,original.z))
+        return time == 1 ? simd_normalize(SIMD3(dir.x,0.205,dir.y))
+                         : simd_normalize(SIMD3(-dir.y,0.68,dir.x))
+    }
+}

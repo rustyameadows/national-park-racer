@@ -1,4 +1,5 @@
 #include "Frame.h"
+#include "Climate.h"
 struct Vertex {
     float3 position, normal;
     float4 color;
@@ -173,8 +174,9 @@ static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {
     float4 h = f.inverseViewProjection*float4(i.clip,.01,1);
-    if (f.race.x > 0.) return half4(half3(raceSky(normalize(h.xyz/h.w-f.eye.xyz),f,clouds,stone)),1);
-    return half4(half3(desertSky(normalize(h.xyz/h.w-f.eye.xyz),f.sun.xyz,clouds,stone)),1);
+    float3 ray = normalize(h.xyz/h.w-f.eye.xyz);
+    float3 c = f.race.x > 0. ? raceSky(ray,f,clouds,stone) : desertSky(ray,f.sun.xyz,clouds,stone);
+    return half4(half3(changedSky(c,ray,f)),1);
 }
 
 static float3 aerial(float3 lit, float3 toEye, float3 sun) {
@@ -188,6 +190,7 @@ static float3 aerial(float3 lit, float3 toEye, float3 sun) {
 }
 
 #include "Race.h"
+#include "Explore.h"
 
 // Ground contact remains visible in soft forest light. Each footprint is
 // expressed in the kart's own horizontal axes, including the wheel pairs.
@@ -223,9 +226,11 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     float nearVis = kartVisibility(contact,f.closeView*float4(i.p+n*.0014,1),.000013+.000021*slope,
                                    f.temporal.y*2.39996f);
     float vis = min(farVis,nearVis);
+    vis *= 1.-saturate(f.weather.w*1.05+.15*f.weather.x);
     if (f.race.x>0 && i.kind<16.) {
         float3 c = raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field);
         if (i.kind == 3.) c *= raceContact(i.p,contacts);
+        if (i.kind < 10.) c = exposureSurface(c,i.p,n,v,f,stone,i.kind == 3. ? 1.f:0.f);
         return half4(half3(max(c,0.f)),1.h);
     }
     Probe probe = readProbe(i.p,f,field);
@@ -279,6 +284,7 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     } else if (i.kind==9.) {
         lit += mat*(.19+.12*probe.sky);
     }
+    if (i.kind < 10.) lit = exposureSurface(lit,i.p,n,v,f,stone,i.kind == 1. ? 1.f:0.f);
     return half4(half3(max(aerial(lit,toEye,s),0.f)),1);
 }
 

@@ -136,6 +136,7 @@ struct PBExplore {
     PBGround ground;
     void *context;
     PBSurfaceQuery surfaceQuery = nullptr;
+    double traction = 1;
     int32_t material = 0;
     double untilSurface = 0;
     bool ready = false;
@@ -252,7 +253,7 @@ struct PBExplore {
         const bool reverse = in.drive*pace < -.13;
         const bool brake = in.park || reverse;
         double maxSpeed = in.fast ? 15.6 : 9.4;
-        double grip = 1;
+        double grip = traction;
         switch (in.surface) {
             case 0: maxSpeed *= .84; grip *= .85; break;
             case 2: maxSpeed *= .88; break;
@@ -272,6 +273,7 @@ struct PBExplore {
         const double slope = downhill.length(), loose = smooth(.72,1.16,slope);
         const double climb = std::max(0.,-f.dot(downhill)*sign(in.drive)/std::max(1e-10,slope));
         if (!in.park) accel *= 1-loose*(.53+.42*climb);
+        if (brake) accel *= traction;
         pace = approach(pace,target,dt*accel*(.7+grip*.3));
         double rack = std::lerp(.71,.152,smooth(.2,11.,std::abs(pace)));
         double yaw = pose.steer*std::clamp(rack*pace,-2.10,2.10);
@@ -385,10 +387,16 @@ void PBExploreSetSurfaceQuery(PBExplore *s, PBSurfaceQuery query) {
     s->untilSurface = 0;
 }
 
+void PBExploreSetWeather(PBExplore *s, double damp, double frost, double grit) {
+    if (!s) return;
+    s->traction = 1.-.16*axis(damp)-.31*axis(frost)-.06*axis(grit);
+}
+
 int32_t PBExploreReset(PBExplore *s, double x, double z, double heading) {
     if (!s || !std::isfinite(x) || !std::isfinite(z) || !std::isfinite(heading)) return 0;
     PBExplore fresh{s->ground,s->context};
     fresh.surfaceQuery = s->surfaceQuery;
+    fresh.traction = s->traction;
     fresh.pose.x = x;
     fresh.pose.z = z;
     fresh.pose.heading = std::remainder(heading,tau);

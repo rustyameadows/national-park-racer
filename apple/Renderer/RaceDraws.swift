@@ -83,8 +83,8 @@ final class RaceDraws {
     }
 
     /// Draw after glass, once opaque vehicles have populated the depth buffer.
-    func drawItems(_ encoder: MTLRenderCommandEncoder, race: RaceSession, eye: SIMD3<Float>) {
+    func drawItems(_ encoder: MTLRenderCommandEncoder, race: RaceSession, eye: SIMD3<Float>, seat: Int = 0) {
         guard let resident = tiles.first else { return }
-        items.draw(encoder, race: race, eye: eye, vertices: resident.vertices, indices: resident.indices)
+        items.draw(encoder, race: race, eye: eye, vertices: resident.vertices, indices: resident.indices, seat:seat)
     }
 }

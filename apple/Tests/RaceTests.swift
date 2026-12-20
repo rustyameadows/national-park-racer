@@ -12,9 +12,146 @@ struct RaceTests {
         try alternatePaths(root)
         try formats(root)
         try pinTiming(root)
+        try splitControls(root)
+        try splitFinish(root)
+        try traction(root)
         try determinism(root)
         try allCourses(root)
         try fullField(root)
+    }
+
+    private static func splitControls(_ root: URL) throws {
+        let race = try RaceSession(code: "JOTR", driver: 9, routes: root, itemSeed: 31, rules: .full, secondDriver: 2)
+        precondition(race.isSplit && !race.complete && race.hud.place == 5 && race.secondHUD?.place == 6)
+        precondition(race.karts[0].driver == 9 && race.karts[1].driver == 2)
+        precondition(race.karts[0].lane == -race.karts[1].lane && race.karts[0].station == race.karts[1].station)
+        precondition(Set(race.karts.map(\.driver)).count == 12)
+        let duplicate = try RaceSession(code: "JOTR", driver: 11, backRow: true, routes: root, secondDriver: 11)
+        precondition(duplicate.karts[1].driver == 0 && duplicate.hud.place == 12 && duplicate.secondHUD?.place == 11)
+        precondition(duplicate.karts[0].station == duplicate.karts[1].station)
+        for _ in 0..<163 { race.step(1 / 60) }
+        race.requestBoost()
+        race.requestBoost(seat: 1)
+        race.release()
+        race.requestBoost(seat: -1)
+        race.requestBoost(seat: 2)
+        race.requestBoost(seat: 1)
+        race.requestBoost(seat: 1)
+        var first = PBInput(), second = PBInput()
+        first.throttle = 1
+        second.throttle = 1
+        for _ in 0..<9 { race.step(1 / 60, first, second: second) }
+        precondition(race.hud.boosts == 1 && race.hud.boost == 0)
+        precondition(race.secondHUD?.boosts == 0 && (race.secondHUD?.boost ?? 0) > 0)
+        for _ in 0..<55 { race.step(1 / 60, first, second: second) }
+        first.jumpPressed = 1
+        race.step(1 / 120, first, second: second)
+        first.jumpPressed = 0
+        race.step(1 / 120, first, second: second)
+        precondition(race.karts[0].pose.airborne == 1 && race.karts[1].pose.airborne == 0)
+        for _ in 0..<22 { race.step(1 / 60, first, second: second) }
+        second.jumpPressed = 1
+        race.step(1 / 60, first, second: second)
+        precondition(race.karts[0].pose.airborne == 0 && race.karts[1].pose.airborne == 1)
+        second.jumpPressed = 0
+        for _ in 0..<1600 {
+            race.step(1 / 60, first, second: second)
+            if race.hud.item != nil && race.secondHUD?.item != nil && !race.hud.stunned && race.secondHUD?.stunned == false {
+                break
+            }
+        }
+        guard let firstItem = race.hud.item, race.secondHUD?.item != nil else {
+            preconditionFailure("Both local seats must collect from the shared board")
+        }
+        precondition(race.hud.uses == 0 && race.secondHUD?.uses == 0)
+        // Empty a cell first so even a spare Sunburst can be used.
+        for seat in 0...1 { race.requestBoost(seat: seat) }
+        race.step(1 / 60, first, second: second)
+        race.useItem(seat: 1)
+        race.step(1 / 120, first, second: second)
+        precondition(race.secondHUD?.uses == 0)
+        race.step(1 / 120, first, second: second)
+        precondition(race.secondHUD?.uses == 1 && race.hud.uses == 0 && race.hud.item == firstItem)
+        race.useItem()
+        race.step(1 / 60, first, second: second)
+        precondition(race.hud.uses == 1 && race.secondHUD?.uses == 1)
+        race.reset()
+        precondition(race.hud.pickups == 0 && race.secondHUD?.pickups == 0 && race.effects.isEmpty)
+        precondition(race.hud.countdown == 3 && race.secondHUD?.countdown == 3)
+        precondition(race.karts[0].pose.ticks == 0 && race.karts[1].pose.ticks == 0)
+        print("Split grid, independent trigger, hop and item queues, release and reset passed")
+    }
+
+    private static func splitFinish(_ root: URL) throws {
+        let race = try RaceSession(code: "MORA", driver: 6, difficulty: 1, backRow: true,
+                                   routes: root, itemSeed: 123, rules: .full, secondDriver: 4)
+        func replay(leader: Int, hz: Int) -> ([Double], [Double], [Int]) {
+            race.reset()
+            var moving = PBInput()
+            moving.throttle = 1
+            var winner: RaceHUD?, winningPosition: SIMD3<Float>?
+            for frame in 0..<(hz * 420) {
+                let slow = frame < hz * 75 ? PBInput() : moving
+                if frame.isMultiple(of: hz) {
+                    for seat in 0...1 where seat == leader || frame >= hz * 75 {
+                        if (frame / hz).isMultiple(of: 6) { race.requestBoost(seat: seat) }
+                        race.useItem(seat: seat)
+                    }
+                }
+                race.step(1 / Double(hz), leader == 0 ? moving : slow, second: leader == 1 ? moving : slow)
+                guard let b = race.secondHUD else { preconditionFailure("Lost second seat") }
+                let a = race.hud
+                precondition(race.karts[0].pose.ticks == race.karts[1].pose.ticks)
+                if !a.finished && !b.finished { precondition(a.elapsed == b.elapsed) }
+                if a.finished != b.finished {
+                    let first = leader == 0 ? a : b, waiting = leader == 0 ? b : a
+                    precondition(!race.complete && first.finished && !waiting.finished)
+                    if let winner {
+                        precondition(winner.elapsed == first.elapsed && winner.place == first.place)
+                        precondition(race.karts[leader].position == winningPosition)
+                    } else {
+                        winner = first
+                        winningPosition = race.karts[leader].position
+                    }
+                    precondition(!race.karts[leader].visible && race.karts[1 - leader].visible)
+                }
+                if race.complete { break }
+            }
+            guard let b = race.secondHUD, let winner else { preconditionFailure("Missing split finish") }
+            let a = race.hud
+            precondition(race.complete && a.finished && b.finished && a.laps.count == 3 && b.laps.count == 3)
+            precondition(a.uses > 0 && b.uses > 0 && winner.elapsed < max(a.elapsed, b.elapsed))
+            precondition(race.standings[a.place - 1] == race.driver && race.standings[b.place - 1] == race.secondDriver)
+            precondition(leader == 0 ? a.place < b.place : b.place < a.place)
+            let result = race.raceTime
+            race.step(0.1, moving, second: moving)
+            precondition(race.raceTime == result && race.hud.elapsed == a.elapsed && race.secondHUD?.elapsed == b.elapsed)
+            return (a.laps, b.laps, race.standings)
+        }
+        let reference = replay(leader: 0, hz: 30)
+        let repeated = replay(leader: 0, hz: 120)
+        precondition(reference.0 == repeated.0 && reference.1 == repeated.1 && reference.2 == repeated.2)
+        _ = replay(leader: 1, hz: 60)
+        print("Split full races passed in both finish orders with matching 30/120 Hz seeded replays")
+    }
+
+    private static func traction(_ root: URL) throws {
+        let race = try RaceSession(code: "JOTR", mode: .timeTrial, routes: root)
+        func brake(damp: Double = 0, frost: Double = 0, grit: Double = 0) -> Double {
+            race.setWeather(damp: 0, frost: 0, grit: 0)
+            race.reset()
+            var input = PBInput()
+            input.throttle = 1
+            for _ in 0..<291 { race.step(1 / 60, input) }
+            race.setWeather(damp: damp, frost: frost, grit: grit)
+            input.brake = 1
+            for _ in 0..<12 { race.step(1 / 60, input) }
+            return race.hud.speed
+        }
+        let clear = brake(), dust = brake(grit: 1), rain = brake(damp: 1), snow = brake(frost: 1)
+        precondition(clear < dust && dust < rain && rain < snow)
+        precondition(brake(damp: .nan, frost: -1, grit: .infinity) == clear)
+        print("Dust, rain and snow braking distances follow the shared tire grip model")
     }
 
     private static func controls(_ root: URL) throws {

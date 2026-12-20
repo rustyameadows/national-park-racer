@@ -63,6 +63,12 @@ enum RaceVerification {
               Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys)
         else { throw ParkContentError.invalid("Incomplete race grid at \(code)") }
         let renderer = try Renderer(device: device, assets: assets)
+        if CommandLine.arguments.contains("--local-forecast") {
+            let conditions = Conditions(time:0,weather:1,code:code)
+            renderer.conditions = conditions
+            let w = conditions.uniforms
+            race.setWeather(damp:Double(w.x),frost:Double(w.y),grit:Double(w.z))
+        }
         let loadSeconds = ProcessInfo.processInfo.systemUptime - begin
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target

@@ -44,6 +44,7 @@ typedef struct {
 PBExplore *PBExploreCreate(PBGround ground, void *context);
 void PBExploreDestroy(PBExplore *session);
 void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
+void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.
 int32_t PBExploreReset(PBExplore *session, double x, double z, double heading);
 void PBExploreRelease(PBExplore *session);

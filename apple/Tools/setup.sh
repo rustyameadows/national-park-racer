@@ -9,13 +9,13 @@ if ! xcrun --no-cache --toolchain Metal metal --version; then
   xcodebuild -downloadComponent MetalToolchain
   xcrun --no-cache --toolchain Metal metal --version
 fi
-for file in cast.json textures.json JOTR-skull.json JOTR-region.json pages; do
+for file in cast.json textures.json JOTR-skull.json JOTR-region.json JOTR-walk.json OLYM-walk.json YOSE-walk.json ../support/index.json pages; do
   if [[ ! -e ../web/gpu/bundles/$file ]]; then
     echo "Missing web/gpu/bundles/$file. Fetch the WebGPU asset commit." >&2
     exit 1
   fi
 done
-# Rebuilding the small pose file is the only operation requiring Godot.
+# Rebuilding offline pose and acting data is the only operation requiring Godot.
 if [[ ${1:-} == --with-godot ]]; then
   if [[ ! -x .build/Godot.app/Contents/MacOS/Godot ]]; then
     mkdir -p .build

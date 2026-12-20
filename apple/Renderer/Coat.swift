@@ -1,20 +1,26 @@
 import Foundation
 import Metal
 
-/// Expand a driver's original static and expression-following guides on the
-/// render queue once per rig. Mica's scaled skin has no fibre layer.
+/// Place the body guides once. The much smaller cheek and finger sets
+/// follow the same facial morphs as the driver at every animated frame.
 @MainActor
 final class Coat {
     private let groom: Groom?
+    let driver: Int
 
     init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
          content: ParkContent, pose: URL, driver: Int = 0) throws {
+        self.driver = driver
         let rig = try ParkGeometry.DriverRig(id: driver, content: content, pose: pose)
         if driver == 8, rig.actor.guides == 0, rig.actor.moving == 0 {
             groom = nil
         } else {
             groom = try Groom(device: device, library: library, queue: queue, content: content, rig: rig)
         }
+    }
+
+    func follow(_ encoder: MTLComputeCommandEncoder, frame: [Float]) {
+        groom?.follow(encoder, frame: frame)
     }
 
     func draw(_ encoder: MTLRenderCommandEncoder, distance: Float, speed: Float, time: Float) {
@@ -26,7 +32,12 @@ final class Coat {
 private final class Groom {
     private let pipeline: MTLRenderPipelineState
     private let depth: MTLDepthStencilState
-    private let roots, transforms: MTLBuffer
+    private let roots: MTLBuffer
+    private var transforms: [Float]
+    private let inputs: [MTLBuffer]
+    private let growth: MTLComputePipelineState
+    private var counts: [UInt32]
+    private let rows: Int
     private let guides, moving, driver: Int
 
     init(device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue,
@@ -51,7 +62,9 @@ private final class Groom {
             result.label = label
             return result
         }
-        transforms = try upload(frame.poses.flatMap { $0 }.withUnsafeBytes { Data($0) }, name + " pose rows")
+        rows = actor.parts * 12
+        guard rows * 4 <= 4096 else { throw ParkContentError.invalid("Coat rig exceeds the Metal constant limit") }
+        transforms = frame.poses.flatMap { $0 }
         let table = try content.load(rootsBlock)
         let valid = table.withUnsafeBytes { (data: UnsafeRawBufferPointer) in
             let words = data.bindMemory(to: UInt32.self)
@@ -65,7 +78,7 @@ private final class Groom {
             return true
         }
         guard valid else { throw ParkContentError.invalid("Invalid fur assignment table") }
-        let inputs = [
+        inputs = [
             try upload(content.load(actor.files.vb), name + " part-local vertices"),
             try upload(content.load(actor.files.ib), name + " opaque triangles"),
             try upload(table, name + " surface assignments"),
@@ -96,7 +109,7 @@ private final class Groom {
         }
         self.depth = depth
 
-        let growth = try device.makeComputePipelineState(function: grow)
+        growth = try device.makeComputePipelineState(function: grow)
         guard let command = queue.makeCommandBuffer(), let pass = command.makeComputeCommandEncoder() else {
             throw ParkContentError.invalid("Could not encode coat growth")
         }
@@ -105,14 +118,30 @@ private final class Groom {
         pass.setComputePipelineState(growth)
         for (index, buffer) in inputs.enumerated() { pass.setBuffer(buffer, offset: 0, index: index) }
         pass.setBuffer(roots, offset: 0, index: 6)
-        let counts = [guides, moving, table.count / 12, actor.parts, actor.files.vb.size / 32,
-                      actor.opaque, rig.morph.size / 32, frame.weights.count, rig.weightStart].map(UInt32.init)
+        counts = [guides, moving, table.count / 12, actor.parts, actor.files.vb.size / 32,
+                      actor.opaque, rig.morph.size / 32, frame.weights.count, rig.weightStart, 0].map(UInt32.init)
         counts.withUnsafeBytes { pass.setBytes($0.baseAddress!, length: $0.count, index: 7) }
         pass.dispatchThreads(MTLSize(width: guides + moving, height: 1, depth: 1),
                              threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
         pass.endEncoding()
         // The same queue submits the scene after this command. No CPU wait or readback.
         command.commit()
+        counts[9] = UInt32(guides)
+    }
+
+    func follow(_ pass: MTLComputeCommandEncoder, frame: [Float]) {
+        // setBytes copies into the command buffer, keeping in-flight frames
+        // independent. The private strand buffer is ordered on the same queue.
+        transforms = frame
+        pass.setComputePipelineState(growth)
+        for index in 0..<5 { pass.setBuffer(inputs[index], offset: 0, index: index) }
+        frame.withUnsafeBytes {
+            pass.setBytes($0.baseAddress!.advanced(by: rows * 4), length: $0.count - rows * 4, index: 5)
+        }
+        pass.setBuffer(roots, offset: 0, index: 6)
+        counts.withUnsafeBytes { pass.setBytes($0.baseAddress!, length: $0.count, index: 7) }
+        pass.dispatchThreads(MTLSize(width: moving, height: 1, depth: 1),
+                             threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
     }
 
     /// Call after drawing the driver while the rider's Frame is still at vertex
@@ -130,7 +159,7 @@ private final class Groom {
         encoder.setDepthStencilState(depth)
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(roots, offset: 0, index: 0)
-        encoder.setVertexBuffer(transforms, offset: 0, index: 2)
+        transforms.withUnsafeBytes { encoder.setVertexBytes($0.baseAddress!, length: rows * 4, index: 2) }
         encoder.setVertexBytes(&motion, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: close ? 9 : 3, instanceCount: bodyCount)
         if detailCount > 0 {

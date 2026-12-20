@@ -99,15 +99,19 @@ final class GamePad {
 
     @discardableResult func discover() -> Bool {
         let all = GCController.controllers().filter { $0.extendedGamepad != nil }
-        guard controller == nil || !all.contains(where: { $0 === controller }) else { return false }
+        if all.contains(where: { $0 === controller }) { return false }
+        return attach(all.first,index:0)
+    }
+    @discardableResult func attach(_ new: GCController?, index: Int) -> Bool {
+        if new === controller { return false }
         let lost = controller != nil
-        guard lost || !all.isEmpty else { return false }
         engine?.stop()
         engine = nil
-        controller = all.first
-        if let controller {
-            kind = PadKind(controller.productCategory+" "+(controller.vendorName ?? ""))
-            controller.playerIndex = .index1
+        controller = new
+        kind = .generic
+        if let new {
+            kind = PadKind(new.productCategory+" "+(new.vendorName ?? ""))
+            new.playerIndex = index == 0 ? .index1 : .index2
         }
         edges.release()
         return lost
@@ -129,5 +133,35 @@ final class GamePad {
             let pattern = try CHHapticPattern(events:[hit],parameters:[])
             try engine.makePlayer(with:pattern).start(atTime:CHHapticTimeImmediate)
         } catch { self.engine = nil }
+    }
+}
+
+/// Stable physical slots survive a reordered GCController.controllers() array.
+/// Never promote a connected player into the other player's missing slot.
+@MainActor final class ControllerPair {
+    let pads = [GamePad(),GamePad()]
+    var names: [String] { pads.map { $0.name ?? "" } }
+    func release() { for pad in pads { pad.edges.release() } }
+    func refresh(_ controllers: [GCController], reversed: Bool, paired: Bool) -> Set<Int> {
+        let available = controllers.filter { $0.extendedGamepad != nil }
+        var lost = Set<Int>()
+        for (i,pad) in pads.enumerated() {
+            if let controller = pad.controller, !available.contains(where: { $0 === controller }) {
+                pad.attach(nil,index:i)
+                lost.insert(reversed ? 1-i : i)
+            }
+        }
+        if !paired && pads[0].controller == nil { pads[1].attach(nil,index:1) }
+        for (i,pad) in pads.enumerated() where pad.controller == nil {
+            if let new = available.first(where: { candidate in !pads.contains { $0.controller === candidate } }) {
+                pad.attach(new,index:reversed ? 1-i : i)
+            }
+        }
+        return lost
+    }
+    func assign(reversed: Bool) {
+        for (i,pad) in pads.enumerated() {
+            pad.controller?.playerIndex = (i == 0) != reversed ? .index1 : .index2
+        }
     }
 }

@@ -9,7 +9,7 @@ private func badgeTitle(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fi
 
 extension Dashboard {
     var useItemKey: String {
-        guard pad else { return "E" }
+        guard pad else { return seat == 1 ? "/" : "E" }
         if padKind.isPS { return "L1" }
         return padKind == .nintendo ? "L" : "LB"
     }

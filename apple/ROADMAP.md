@@ -2,18 +2,24 @@
 
 The target is a native, offline game on Apple silicon. Keep the current Metal renderer throughout. Compare the desktop rules and timing with the Linux game, and use the local WebGPU game for the newer world, split screen and controller features. The old Mac drive is the visual regression baseline for Skull Rock. A course postcard is a menu asset. Only a drive through that course counts as playable.
 
-## What you can play in 0.3
+## What you can play in 0.4
 
-The native build now opens at the game desk. All 12 drivers can race all 13 courses, including the two Joshua Tree branches. Race has 11 AI opponents, three laps, three difficulties and three rule sets. All seven items have pickup, AI and use logic. Watch allows a live takeover. Time trial runs solo. The local Skull Rock drive and eight Model Studio angles use the same selected driver.
+- **Race** has 12 drivers, 13 courses, the two Joshua Tree branches, three laps, three difficulty settings and three rule sets. Full race has seven items. Watch supports takeover. Time trial runs solo. Gauge speeds are in mph.
+- **Split screen** puts two players and ten AI rivals on one shared clock. Each side has its own driver, controller, auto gas, camera, items and finish time. Two gamepads, a shared keyboard and mixed play are supported. Gold is P1, mint is P2. A dropped pad pauses the race. Confirm the device labels in the lobby and use the swap action if needed.
+- **Explore** has five entries. Skull Rock and Jumbo Rocks share the expanded Joshua Tree terrain and a 2.75 km loop. Hidden Valley, Hall of Mosses and Cook’s Meadow carry 594 Lost & Found locations across three parks. Bring finds to the ranger station to fill requests, earn stamps and collect patches. Each park has a persistent journal and backup. Maps support pins, direction guidance, travel to approaches and changing parks.
+- **Conditions** include day, golden hour and night. Fair, local weather, rain and snow are available in setup or pause. Local forecasts include mist, steam, leaf fall and blowing mineral particles. Damp ground, frost and grit affect handling.
+- **Acting** uses the original performance tracks for all 12 racers. Wheel motion, steering, driver reactions and fur update on the GPU. Use Space or the top face button in Model Studio to inspect 24 gestures. A finish camera shows each human driver before the results.
 
-The controller path includes the desk, setup, map, pause, options, live input test, item guide, results and replay. Keyboard and mouse remain available. One extended controller is supported. Xbox, PlayStation and Nintendo layouts still require hands-on verification. The software checks use Apple’s mutable controller snapshot.
+## What has been checked
+
+Two mutable Apple Game Controller profiles exercised opposite steering, pedals, drift, readiness, device reordering, disconnect and reconnect. A live Metal window exercised shared-keyboard acceleration, pause, resize, maps, weather and studio controls. Both finish orders passed in seeded races at 30 and 120 Hz. Metal replays cover the 13 courses, each local forecast, the five trailheads, separate split views and both players’ times. Isolated journals were reopened after pickups and deliveries in all three parks. Animation tests cover 288 driver and cue pairs.
 
 ## What comes next
 
-1. **Finish single-player feel.** Compare identical steering, brake, shoulder and trigger traces beside Linux. Run an entire race on physical pads. Tune the assisted steering, contact and suspension. Add reverse and edge recovery. Check frame pacing in a 12-kart pack before committing to a graphics preset.
-2. **Make the world respond.** Restore night, weather and acting, including wet road response, tire spray, pilot gestures and the full Model Studio inspection controls. Freeze matched views at every park before tuning materials.
-3. **Open the parks.** Verify the first streaming boundary north of Skull Rock, then complete one guided trip end to end. Reuse the tested path for Olympic and Yosemite. Expand the map, journal and on-foot systems alongside the routes.
-4. **Ship local multiplayer and distribution.** Stabilize two device owners and one shared race clock before adding the second render view. Test independent joining and reconnection, then check the clean installed game on a second Mac.
+1. **Validate with two physical controllers.** Run paired Xbox, DualSense and Nintendo layouts, identical pads, vibration, USB and Bluetooth reconnects. Check simultaneous held inputs, swap, focus loss, sleep and keyboard fallback. Tune frame pacing on the heaviest two-player grids. The replay’s 60 fps encoding is independent of the display frame rate.
+2. **Expand exploration.** Stream the larger Joshua Tree, Olympic and Yosemite regions beyond the local surveys. Add remaining starts, walking, camps, automated tours, the free camera and postcards. Test streaming seams, obstacle behavior, saved travel and guide continuity. The current trail guide leaves steering to the player.
+3. **Compare feel with Linux.** Replay matched steering, braking, drift, traction and item input traces. Compare order, lap clocks, recovery, reverse behavior, terrain audio, driver acting and lighting. Tune visibility in the heaviest weather. Test all weather and time combinations from both seats.
+4. **Prepare wider release.** Check the offline archive and preference migration on another Mac, then review controller calibration, accessible controls, fullscreen, localization and audio output changes. Public distribution still needs Developer ID signing and notarization.
 
 ## Milestones and acceptance tests
 
@@ -35,9 +41,9 @@ The controller path includes the desk, setup, map, pause, options, live input te
 - Use in-game captures for visual reviews. Record load time, memory high-water mark and frame-time percentiles with the device, resolution, driver, course and revision. Target 60 frames per second on the test Mac. Prefer a lower configurable render size to changes to the art.
 - Each handoff includes an offline build, actual playable paths, known gaps and reproducible checks. Hardware-only results require a real device. See README.md for the current build’s scope.
 
-## First follow-up tests with a player
+## Next playtest
 
-1. From the desk select a racer other than Maple. Run a three-lap race. During the last lap, leave the app, reconnect a pad and resume. Verify the chosen kart, no stuck gas and exactly one finish.
-2. Change grid and rivals. Watch the opening, take control and try a pass on the inside. Check the running order on the map and the post-race standings.
-3. Return to Skull Rock with the same driver. Orbit, jump and land, find the trail on the map, and compare the fur and wheel shadows against the preceding Mac build.
-4. Repeat at the smallest window size. Note any hard-to-read text, clipped controls, prompts that show the wrong button or steps that require a mouse.
+1. Start Split screen with two controllers, swap the seats and choose separate drivers. Enable auto gas on just one side and run a full race. Disconnect one pad during a drift and confirm that the other seat stays assigned.
+2. Repeat with one controller and a keyboard. Try night rain and a snowy race, then confirm separate times when each driver wins. Check both sides for readable speed, items and camera clearance.
+3. Explore each ranger trail, return a requested find and reopen the app to check stamps. Set a pin in Jumbo Rocks, follow the guide toward Skull Rock and verify the map and scenery as you drive.
+4. Repeat at the minimum window size and fullscreen. Record hardware, resolution, park, settings and any missed input or frame stalls.

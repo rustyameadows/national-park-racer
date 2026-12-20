@@ -11,6 +11,8 @@ struct Frame {
     float4x4 lastWorld, lastKart; // unjittered current clip space into prior clip space
     float4 temporal; // history validity, sample sequence, subsample offset
     float4 race; // park + 1, course scale, circuit length, race seconds
+    float4 weather; // rain, snow, dust, fog
+    float4 clock;   // elapsed, solar phase, local effect, reserved
 };
 
 struct SkyOut { float4 position [[position]]; float2 clip; };

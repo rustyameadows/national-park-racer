@@ -30,9 +30,17 @@ Geometry/Tests/cast.sh "$bundle"
     -import-objc-header Core/Explore.h -lz -o .build/item-tests
 .build/item-tests "$bundle" .build/routes
 if [[ ${1:-} == --metal ]]; then
+  Geometry/Tests/acting.sh "$bundle"
   Tools/build.sh
   executable=".build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound"
   "$executable" --smoke "$PWD/.build/Frames"
+  "${swift[@]}" World/*.swift Geometry/*.swift Renderer/Mesh.swift Renderer/RaceLandscape.swift \
+      Renderer/ExploreLandscape.swift Platform/GamePad.swift Parkbound/Drive.swift Parkbound/ExploreSession.swift \
+      Parkbound/RaceSession.swift Tests/ExploreTests.swift -import-objc-header Core/Explore.h \
+      .build/Explore.o -lc++ -lz -o .build/explore-tests
+  .build/explore-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
+  "$executable" --visit-smoke "$PWD/.build/Visits"
+  "$executable" --split-smoke "$PWD/.build/Split"
   "$executable" --menu-smoke "$PWD/.build/Menu"
   "$executable" --race-smoke "$PWD/.build/Races" --all-courses
 fi

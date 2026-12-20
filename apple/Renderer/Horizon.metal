@@ -18,19 +18,19 @@ vertex RidgePoint horizonVertex(uint id [[vertex_id]], uint row [[instance_id]],
                                constant float4& grid [[buffer(0)]],
                                constant Frame& f [[buffer(1)]],
                                texture2d<float> survey [[texture(0)]]) {
-    float2 anchor = round(grid.xy/grid.w)*grid.w-grid.xy;
+    float2 anchor = round((grid.xy+f.kart.xz)/grid.w)*grid.w-grid.xy;
     float2 xz = anchor+ridgeAxis(float2(id>>1,row+(id&1)),grid.w);
     float2 inverse = 1.f/float2(survey.get_width(),survey.get_height());
     float2 uv = ((xz+grid.xy)/grid.w+.5f)*inverse;
     float2 sample = survey.sample(clampLinear,uv,level(0.)).rg;
     constexpr float heightScale = 65535.f/12.f;
-    float distance = length(xz);
+    float distance = length(xz-f.kart.xz);
     float y = sample.r*heightScale-grid.z;
     // Sink only the inner transition under the hand-sculpted ground.
     // Keep the true DEM heights beyond it and include the geodetic drop
     // used in web/gpu/runtime/contours.js at long range.
     y -= (1.-smoothstep(175.,660.,distance))*32.;
-    y -= smoothstep(4536.,11008.,distance)*dot(xz,xz)/12742000.;
+    y -= smoothstep(4536.,11008.,distance)*(distance*distance)/12742000.;
     float2 dx = float2(.5*inverse.x,0), dz = float2(0,.5*inverse.y);
     float x = survey.sample(clampLinear,uv-dx,level(0.)).r-survey.sample(clampLinear,uv+dx,level(0.)).r;
     float z = survey.sample(clampLinear,uv-dz,level(0.)).r-survey.sample(clampLinear,uv+dz,level(0.)).r;

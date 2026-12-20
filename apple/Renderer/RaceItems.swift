@@ -35,12 +35,13 @@ struct RaceItemsFrame {
         marks.append(Mark(center: V4(p,0), right: V4(right,phase), up: V4(back,pulse), color: V4(c,alpha)))
     }
 
-    mutating func update(race: RaceSession, eye: V3, surface: RacePickupSurface) {
+    mutating func update(race: RaceSession, eye: V3, surface: RacePickupSurface, seat: Int = 0) {
         pins.removeAll(keepingCapacity: true)
         marks.removeAll(keepingCapacity: true)
         domes.removeAll(keepingCapacity: true)
-        guard race.rules == .full, let player = race.karts.first else { return }
-        let t = Float(race.hud.elapsed)
+        guard race.rules == .full, race.karts.indices.contains(seat) else { return }
+        let player = race.karts[seat]
+        let t = Float(race.raceTime)
         let blue = V3(0.583,2.167,2.27)
         for gate in race.pickups {
             let ahead = Float(race.route.wrapped(gate.station - player.station + race.route.length / 2) - race.route.length / 2)
@@ -187,9 +188,9 @@ final class RaceItems {
         dome = try pipeline("raceDomeVertex","raceDomeFragment",alpha: true)
     }
 
-    func draw(_ encoder: MTLRenderCommandEncoder, race: RaceSession, eye: V3, vertices: MTLBuffer, indices: MTLBuffer) {
+    func draw(_ encoder: MTLRenderCommandEncoder, race: RaceSession, eye: V3, vertices: MTLBuffer, indices: MTLBuffer, seat: Int = 0) {
         guard race.rules == .full else { return }
-        frame.update(race: race, eye: eye, surface: surface)
+        frame.update(race: race, eye: eye, surface: surface,seat:seat)
         guard !frame.pins.isEmpty || !frame.marks.isEmpty || !frame.domes.isEmpty else { return }
         encoder.pushDebugGroup("Trail badges and powers")
         encoder.setCullMode(.none)

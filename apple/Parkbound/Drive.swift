@@ -6,6 +6,7 @@ struct DriveAssets: Sendable {
     let terrain, maple: SceneMesh
     let actor: Int
     let race: RaceLandscape?
+    let explore: ExploreLandscape?
     let opponents: [Int:SceneMesh]
     let ground: SkullRockGround
     let stone, loom, nap, cedar, leaves, signs, sky, transport: Data
@@ -15,7 +16,7 @@ struct DriveAssets: Sendable {
     let probeHeight: Float
     let map: CGImage?
 
-    static func load(driver: Int = 0, course: String? = nil, rivals: Bool = true) throws -> Self {
+    static func load(driver: Int = 0, course: String? = nil, rivals: Bool = true, exploreCode: String = "SKUL", secondDriver: Int? = nil) throws -> Self {
         guard let resources = Bundle.main.resourceURL,
               let pose = Bundle.main.url(forResource: "cast-poses", withExtension: "json")
         else { throw ParkContentError.unreadable("cast-poses.json") }
@@ -27,11 +28,12 @@ struct DriveAssets: Sendable {
         var opponents = [Int:SceneMesh]()
         if race != nil && rivals {
             for id in 0..<12 where id != driver {
-                opponents[id] = try ParkGeometry.driver(id:id,content:store,pose:pose,opponent:true)
+                opponents[id] = try ParkGeometry.driver(id:id,content:store,pose:pose,opponent:id != secondDriver)
             }
         }
         guard maple.hubs.count == 4 else { throw ParkContentError.invalid("Missing wheel positions") }
-        let ground = try SkullRockGround(content: store)
+        let ground = try SkullRockGround(content: store,code:course == nil ? exploreCode : "SKUL")
+        let explore = try race == nil ? ExploreLandscape(content:store,ground:ground) : nil
         let textures = try JSONDecoder().decode([String:ParkBlock].self, from: store.manifest("textures"))
         struct Site: Decodable {
             struct Files: Decodable { let leaves, signs, sky, light: ParkBlock }
@@ -50,25 +52,24 @@ struct DriveAssets: Sendable {
               site.map.count == 5, site.map.allSatisfy(\.isFinite), site.map[2] > 0, site.map[4] > 0 else {
             throw ParkContentError.invalid("Invalid Skull Rock light probe atlas")
         }
-        let terrain = try race == nil ? ParkGeometry.skullRock(content: store) : SceneMesh()
-        return try Self(terrain: terrain, maple: maple, actor: driver, race: race, opponents: opponents, ground: ground,
+        let terrain = SceneMesh()
+        return try Self(terrain: terrain, maple: maple, actor: driver, race: race, explore: explore, opponents: opponents, ground: ground,
                         stone: image("stone"), loom: image("loom"), nap: image("nap"), cedar: image("cedar"),
-                        leaves: race?.spray ?? store.load(site.files.leaves), signs: store.load(site.files.signs),
-                        sky: race?.sky ?? store.load(site.files.sky), transport: race?.transport ?? store.load(site.files.light),
+                        leaves: race?.spray ?? explore?.spray ?? store.load(site.files.leaves), signs: store.load(site.files.signs),
+                        sky: race?.sky ?? explore?.sky ?? store.load(site.files.sky), transport: race?.transport ?? explore?.transport ?? store.load(site.files.light),
                         content: store, poseURL: pose,
-                        probeRect: V4(site.map[0], site.map[1], site.map[2], site.map[3]) / 1.62,
-                        probeHeight: site.map[4] / 1.62,
-                        map: race == nil ? SkullRockMap.image(ground: ground) : nil)
+                        probeRect: explore?.probeRect ?? V4(site.map[0], site.map[1], site.map[2], site.map[3]) / 1.62,
+                        probeHeight: explore?.probeHeight ?? site.map[4] / 1.62,
+                        map: race == nil ? (explore?.map ?? SkullRockMap.image(ground: ground)) : nil)
     }
 }
 
 final class LocalWorld {
     let ground: SkullRockGround
     init(_ ground: SkullRockGround) { self.ground = ground }
-    static let spawn = SIMD2<Double>(10323.76, 1783.71)
-    static let radius: Double = 95
-    static func inside(_ x: Double, _ z: Double) -> Bool {
-        simd_length_squared(SIMD2(x-10320, z-1800)) < radius*radius
+    func floor(_ x: Double, _ z: Double) -> Double {
+        guard ground.contains(x:x,z:z) else { return .nan }
+        return ground.floor(x:x,z:z)
     }
 }
 
@@ -76,29 +77,43 @@ final class LocalWorld {
 // and the world stays alive until the last C++ call returns.
 final class Drive {
     let world: LocalWorld
+    let explore: ExploreSession
     private let handle: OpaquePointer
     var pose: PBPose { PBExplorePose(handle) }
-    init(ground: SkullRockGround) throws {
+    init(ground: SkullRockGround, defaults: UserDefaults? = .standard) throws {
+        explore = ExploreSession(ground:ground,defaults:defaults)
         world = LocalWorld(ground)
         let pointer = Unmanaged.passUnretained(world).toOpaque()
         guard let active = PBExploreCreate({ context, x, z, _, _ in
-            guard let context, LocalWorld.inside(x,z) else { return .nan }
-            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.floor(x:x, z:z)
+            guard let context else { return .nan }
+            return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z)
         }, pointer) else { throw ParkContentError.invalid("Could not create the drive") }
         handle = active
         PBExploreSetSurfaceQuery(active) { context, x, z in
             guard let context else { return 0 }
             return Int32(Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.surface(x:x,z:z))
         }
-        guard reset() else { throw ParkContentError.invalid("The Skull Rock start is not on supported ground") }
+        explore.driver = self
+        guard reset() else { throw ParkContentError.invalid("The visit start is not on supported ground") }
     }
     deinit { PBExploreDestroy(handle) }
     @discardableResult func reset() -> Bool {
-        PBExploreReset(handle,LocalWorld.spawn.x,LocalWorld.spawn.y,2.157) != 0
+        relocate(explore.start,heading:explore.heading)
+    }
+    @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double) -> Bool {
+        guard p.x.isFinite, p.y.isFinite, heading.isFinite,
+              PBExploreReset(handle,p.x+10320,p.y+1800,heading) != 0 else { return false }
+        explore.arrive(p)
+        return true
+    }
+    func setWeather(_ weather: SIMD4<Float>) {
+        PBExploreSetWeather(handle,Double(weather.x),Double(weather.y),Double(weather.z))
     }
     func release() { PBExploreRelease(handle) }
     @discardableResult func step(_ seconds: Double, _ actions: PBInput) -> PBPose {
-        PBExploreStep(handle,seconds,actions)
+        let after = PBExploreStep(handle,seconds,actions)
+        explore.advance(seconds,pose:after)
+        return after
     }
 }
 
@@ -164,5 +179,20 @@ extension Chase {
         let y = elevation-slope*0.71
         let eye = c + (V3(0,sin(y),0)-f*cos(y))*d
         return (eye,lookAt(eye,c+f*2.8+V3(0,0.25+slope*1.95,0)))
+    }
+}
+
+extension Chase {
+    // Cut to the flag camera for the driver's finish reaction. A player still
+    // racing keeps their normal chase view and controls.
+    static func finishing(_ race:RaceSession,seat:Int,extra:Double) -> Chase {
+        let end = seat == 0 ? race.hud.elapsed : (race.secondHUD?.elapsed ?? race.raceTime)
+        let seconds = max(0,race.raceTime-end+extra)
+        let ease = Float(1-exp(-seconds*1.4))
+        var v = Chase.racing(race.karts[seat])
+        v.orbit = (seat == 0 ? 1 : -1) * (2.45 + 0.46*ease)
+        v.distance = (race.isSplit ? 6.7:6.15)-0.65*ease
+        v.elevation = 0.094+0.037*ease
+        return v
     }
 }
