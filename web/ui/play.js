@@ -157,7 +157,7 @@ function sheet(which){
  activeSheet=which;
  if(playing&&!$('sheet').open){release();window.parkControl?.('pause',true)}
  $('sheet').dataset.page=which;
- $('heading').textContent=Guide.sections[which]||({places:parks[tag][0]+'  /  Starting point',atlas:parks[tag][0]+'  /  Park map',duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
+ $('heading').textContent=Guide.sections[which]||({places:parks[tag][0]+'  /  Starting point',atlas:parks[tag][0],duo:Duo.repair?'Reconnect controller':'Split-screen race',tracks:'Choose a race',drivers:'Drivers',controls:'Controls',pad:'Controller check',settings:'Trip settings',pause:parks[tag][0],info:'About PARKBOUND'})[which];
  const box=$('body');let txt='';
  $('dismiss').hidden=Duo.repair;
  if(which==='duo')txt=Duo.render();

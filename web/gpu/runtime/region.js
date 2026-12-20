@@ -445,6 +445,9 @@ export class Region extends District{
   if(this.gapAt(at.x,z)>=r){this.clipZ=z;return at.x}
   this.clipZ=at.z;return at.x;
  }
+ placePin(x,z){
+  this.destination=Number.isFinite(x+z)?{x,z}:null;
+ }
  recordVisit(x,z,serial){this.journey.add(x,z,serial)}
  insetBytes(x,z,span){return drawInset(this,x,z,span)}
  nameAt(x,z){return place(this,x,z)}

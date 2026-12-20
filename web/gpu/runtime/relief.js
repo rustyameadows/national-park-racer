@@ -1,7 +1,6 @@
 import {clamp,unpack} from './land.js';
 import {OX,OZ} from './formation.js';
-import {prettyDistance} from './itineraries.js';
-const pi=Math.PI,stone=[245,231,201],green=[189,204,165],lake=[116,182,186];
+const stone=[245,231,201],green=[189,204,165],lake=[116,182,186];
 function heightColor(c,h,code){
  if(c===80)return lake;
  if(c===70)return [242,245,234];
@@ -21,7 +20,7 @@ function shaded(grid,step,code){
   const slope=Math.sqrt(1+(dx*dx+dz*dz)*1.12);
   const interval=step<16?20:240;
   const stripe=(height%interval)<Math.min(.25*interval,(Math.abs(dx)+Math.abs(dz))*step*.20);
-  const gain=kind===80?1:clamp((1.03+dx*.44+dz*.36)/slope*.82+.18-(stripe?.084:0),.56,1.17);
+  const gain=kind===80?1:clamp((1.02+dx*.44+dz*.31)/slope*.74+.27-(stripe&&step>16?.08:0),.66,1.16);
   for(let n=0;n<3;n++)out.data[k*4+n]=tone[n]*gain+((n-1)*18)*(1-gain);
   out.data[k*4+3]=255;
  }
@@ -65,7 +64,10 @@ export class Relief {
     if(!r.meta.cells[key])continue;
     const tile=this.tiles.get(key);
     if(!tile)tiles.push([key,Math.hypot(cx-px-1024,cz-pz-1024)]);
-    else ctx.drawImage(tile,.5,.5,256,256,px,pz,2048+1/scale,2048+1/scale);
+    else {
+     ctx.drawImage(tile.image,.5,.5,256,256,px,pz,2048,2048);
+     if(scale>.13)contours(ctx,tile.q,px,pz,left,top,w,h,scale);
+    }
    }
    if(tiles.length)paintTiles(tiles.sort((a,b)=>a[1]-b[1]).map(t=>t[0]));
   }
@@ -77,9 +79,12 @@ export class Relief {
   stroke(layout[0],'#18483f',1.6);
   stroke(layout[0],'#fff3d8',.65,[2,5]);
   ctx.save();ctx.clip(layout[0],'evenodd');
-  if(scale>.012)stroke(layout[1],'#80431fba',major?1.5:1,[4,3]);
+  if(scale>.012){
+   if(scale>.12)stroke(layout[1],'#fff8dfbd',scale>.74?5:3.7);
+   stroke(layout[1],'#814627',major?clamp(scale*3+1.65,2,3.5):1,scale>.65?[7,6]:[4,4]);
+  }
   for(const kind of [4,5,6]){
-   const width=clamp(scale*7,kind>4?2.8:1.6,12);
+   const width=clamp(scale*7+(major?3.6:0),kind>4?2.8:1.6,17);
    if(kind===4&&scale<.008)continue;
    stroke(layout[kind],kind===4?'#8c7656':'#796548',width);
    stroke(layout[kind],'#fff8db',Math.max(.6,width-1.6));
@@ -102,26 +107,49 @@ export class Relief {
  async detail(k){
   const page=await this.r.page(k);
   if(!page)return;
-  this.tiles.set(k,shaded(unpack(page,257),8,this.r.meta.code));
+  const grid=unpack(page,257);
+  this.tiles.set(k,{image:shaded(grid,8,this.r.meta.code),q:grid.q});
   while(this.tiles.size>24)this.tiles.delete(this.tiles.keys().next().value);
  }
 }
-export function scaleBar(ctx,w,h,scale){
- const span=clamp(w*.19,45,122);
- const interval=10**Math.floor(Math.log10(span/scale));
- const units=Math.floor(span/scale/interval);
- const length=(units>=5?5:units>=2?2:1)*interval;
- const width=Math.round(length*scale),x=20,y=h-20;
- ctx.save();
- ctx.fillStyle='#0e3632';ctx.strokeStyle='#0e3632';ctx.lineWidth=2.5;
- ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y);ctx.lineTo(x+width,y);ctx.lineTo(x+width,y-5);ctx.stroke();
- ctx.font='13px Camp, sans-serif';ctx.textAlign='left';ctx.fillText(prettyDistance(length),x,y-9);
+
+// Linear contours through the same USGS elevation pages as Explore. The
+// map is drawn in park metres. Neighbor tiles share the last row of posts.
+function contours(ctx,q,x,z,left,top,w,h,scale){
+ const i0=clamp(Math.floor((left-x)/8),0,255),i1=clamp(Math.ceil((left+w/scale-x)/8),0,256);
+ const j0=clamp(Math.floor((top-z)/8),0,255),j1=clamp(Math.ceil((top+h/scale-z)/8),0,256);
+ const step=scale>1.28?5:scale>.45?10:20;
+ const major=new Path2D(),minor=new Path2D();
+ for(let j=j0;j<j1;j++)for(let i=i0,k=j*257+i;i<i1;i++,k++){
+  const a=q[k],b=q[k+1],c=q[k+258],d=q[k+257];
+  const lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d);
+  const u=x+8*i,v=z+8*j;
+  for(let y=(Math.floor(lo/step)+1)*step;y<=hi;y+=step){
+   const path=y%(step*5)?minor:major;
+   // Pair crossings around the lower corners of a saddle. Averaging the
+   // four heights chooses which two edges meet in the ambiguous cell.
+   const ab=(a<y)!==(b<y),bc=(b<y)!==(c<y),cd=(c<y)!==(d<y),da=(d<y)!==(a<y);
+   const e=ab?u+(y-a)*8/(b-a):0,f=bc?v+(y-b)*8/(c-b):0;
+   const g=cd?u+(y-d)*8/(c-d):0,m=da?v+(y-a)*8/(d-a):0;
+   if(ab&&bc&&cd&&da){
+    const low=(a<y)===((a+b+c+d)*.25<y);
+    path.moveTo(e,v);path.lineTo(low?u+8:u,low?f:m);
+    path.moveTo(g,v+8);path.lineTo(low?u:u+8,low?m:f);
+   }else if(ab){
+    path.moveTo(e,v);
+    if(bc)path.lineTo(u+8,f);
+    else if(cd)path.lineTo(g,v+8);
+    else path.lineTo(u,m);
+   }else if(bc){
+    path.moveTo(u+8,f);
+    if(cd)path.lineTo(g,v+8);else path.lineTo(u,m);
+   }else if(cd&&da){
+    path.moveTo(g,v+8);path.lineTo(u,m);
+   }
+  }
+ }
+ ctx.save();ctx.lineCap='round';
+ ctx.strokeStyle='#6140264f';ctx.lineWidth=.87/scale;ctx.stroke(minor);
+ ctx.strokeStyle='#553b2665';ctx.lineWidth=1.28/scale;ctx.stroke(major);
  ctx.restore();
-}
-export function heading(ctx,x,z,angle,light='#fff5dc'){
- ctx.save();ctx.translate(x,z);ctx.rotate(angle);
- ctx.fillStyle='#143c35';
- ctx.beginPath();ctx.arc(0,0,12,0,pi*2);ctx.fill();
- ctx.lineWidth=2.3;ctx.strokeStyle=light;ctx.stroke();
- ctx.fillStyle='#ffbf49';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();
 }

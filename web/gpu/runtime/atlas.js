@@ -1,4 +1,5 @@
-import {Relief,heading,scaleBar} from './relief.js';
+import {Relief} from './relief.js';
+import {Letters,furniture} from './atlas-ink.js';
 import {stopDistance,closestStop,prettyDistance} from './itineraries.js';
 import {clamp} from './land.js';
 const glyph=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
@@ -20,21 +21,26 @@ export class Atlas{
   this.frame=0;this.contacts=new Map();this.dots=[];
   this.self=r.at;
   root.innerHTML='<div class="fieldAtlas">'+
-   '<div class="atlasPage"><div class="chart"><canvas aria-label="Park relief, roads and trails. Pick a place from the list or select a point on the map."></canvas>'+
-    '<div class="atTools"><button data-tool="you" aria-label="Find my position" title="Find my position">'+compass+'</button>'+
-    '<button data-tool="fit" aria-label="Fit park" title="Fit park">'+fit+'</button><button data-tool="out" aria-label="Zoom out">−</button><button data-tool="in" aria-label="Zoom in">+</button></div>'+
+   '<div class="atlasPage"><div class="chart"><canvas aria-label="Terrain, roads, trails and your drive. Pan the map or choose a stop."></canvas>'+
+    '<div class="atTools"><button data-tool="you" aria-label="Find my position" title="Find me (R)">'+compass+'</button>'+
+    '<button data-tool="fit" aria-label="Fit park" title="Whole park (Home)">'+fit+'</button><button data-tool="out" aria-label="Zoom out">−</button><button data-tool="in" aria-label="Zoom in">+</button></div>'+
     '<div class="atWait" hidden role="status"><b></b><progress></progress><span>Close the map to cancel</span></div>'+
-   '</div><div class="atLegend"><span><i></i>You</span><span><i></i>Road</span><span><i></i>Trail</span><span><i></i>Park boundary</span>'+
-    '<button data-tool="local">Trail guide '+go+'</button></div></div>'+
-   '<div class="atPlaces"><p class="atTag">Places to explore</p><div class="atRows"></div>'+
+    '<div class="atMileage" hidden><i></i><span></span></div>'+
+   '</div><div class="atFoot"></div></div>'+
+   '<div class="atPlaces"><div class="atTag"><span>Places</span><button data-tool="local">Trail guide '+go+'</button></div><div class="atRows"></div>'+
     '<div class="atSelection"><div class="atDesc"><strong></strong><small></small></div>'+
     '<div class="atAction"><button data-tool="pin" title="Pin this destination" aria-label="Pin this destination">'+drop+'</button>'+
     '<button data-tool="tour">Guided drive</button><button class="primary" data-tool="start">Go here '+go+'</button></div>'+
-   '</div></div></div>'+
-   '<div class="atFoot"><span>Choose a stop or pick open ground. Drag to move the map.</span><span>Game map · NPS / USGS / ESA WorldCover</span></div>';
+   '</div></div></div>';
   const get=t=>root.querySelector(t);
   this.tool=t=>get('[data-tool="'+t+'"]');
   this.waiting=get('.atWait');this.tag=get('.atTag');this.canvas=get('canvas');this.ctx=this.canvas.getContext('2d');
+  this.closeKey=document.createElement('span');this.closeKey.className='atBackKey';
+  dialog.querySelector('#dismiss').append(this.closeKey);
+  if(r.journey.metres>1){
+   get('.atMileage').hidden=false;
+   get('.atMileage span').textContent='Your trail  ·  '+prettyDistance(r.journey.metres);
+  }
   this.name=get('.atDesc strong');this.label=get('.atDesc small');
   this.label.setAttribute('aria-live','polite');
   this.buttons=this.points.map(p=>{
@@ -54,19 +60,20 @@ export class Atlas{
   const closest=closestStop(this.self,this.points);
   const suggested=this.points.find(p=>this.hasDrive(p));
   this.select(closest.i===0&&suggested?suggested:closest);
-  this.focus='you';this.cx=this.self.x;this.cz=this.self.z;
+  this.focus='you';this.follow=true;this.cx=this.self.x;this.cz=this.self.z;
   this.tool('local').onclick=()=>{
    if(this.wait)return;
    this.dialog.close();
    window.parkControl('trail_map');
   };
-  this.tool('start').onclick=()=>this.load(false);
+  this.tool('start').onclick=()=>this.cursor||this.keys&&this.focus==='you'?this.command('ok'):this.load(false);
   this.tool('tour').onclick=()=>this.load(true);
   this.tool('fit').onclick=()=>this.fit();
   this.tool('you').onclick=()=>this.findMe();
   this.tool('out').onclick=()=>this.scaleAt(.48);
   this.tool('in').onclick=()=>this.scaleAt(2.1);
   this.tool('pin').onclick=()=>{
+   if(this.cursor)this.pick();
    if(!this.chosen||this.wait)return;
    const p=this.chosen;
    this.r.destination=p;
@@ -82,18 +89,35 @@ export class Atlas{
  }
  hints(key,touch){
   this.keys=key;this.touch=touch;
+  const k=(...ids)=>key?ids.map(key).join(''):'';
+  const footer=this.root.querySelector('.atFoot');
+  // Navigation stays with the map. Commands for a place sit beside it.
+  const hint=(glyph,label)=>'<span>'+glyph+label+'</span>';
+  footer.innerHTML=key?
+   hint(k(16),'Pan')+hint(k(17),'Zoom')+hint(k(10),'Find me')+hint(k(11),'Whole park'):
+   touch?'':hint('<kbd>Drag</kbd>','Pan')+hint('<kbd>Scroll</kbd>','Zoom')+hint('<kbd>R</kbd>','Find me')+hint('<kbd>M</kbd>','Back');
+  footer.hidden=!!touch;
+  this.tag.querySelector('span').innerHTML=k(13)+'Places';
+  this.tool('local').innerHTML=k(9)+'Trail guide'+(key?'':go);
+  this.tool('pin').innerHTML=k(2)+drop;
+  this.tool('tour').innerHTML=k(3)+'Guided drive';
+  this.closeKey.innerHTML=key?k(1)+'Back':'';
+  this.dialog.toggleAttribute('data-atlas-pad',!!key);
   this.help();
  }
  help(){
-  const hint=this.root.querySelector('.atFoot span');
   const key=this.keys;
-  if(key){
-   const control=(i,word)=>'<span>'+key(i)+' '+word+'</span>';
-   hint.innerHTML=control(16,'Stop')+control(17,'Pick a spot')+control(4,'')+control(5,'Zoom')+
-    control(2,'Pin')+control(3,this.hasDrive(this.chosen)?'Guided drive':'Find a drive')+control(0,'Go')+control(9,'Trail guide');
-  }else{
-   hint.textContent=this.touch?'Tap a place or open ground. Pinch to zoom.':
-    '↑ ↓ Choose a stop     Enter Go     G '+(this.hasDrive(this.chosen)?'Guided drive':'Find a drive')+'     P Pin     + − Zoom';
+  const pick=!!this.cursor;
+  this.root.querySelector('.atPlaces').dataset.focus=this.focus;
+  const select=this.focus==='you'&&key;
+  this.root.querySelector('.atSelection').classList.toggle('atPicking',pick);
+  const start=this.tool('start');
+  start.innerHTML=(key?key(0):'')+(pick?'Select point':select?'Show':'Go here')+(key?'':go);
+  if(pick){
+   this.name.textContent='Map point';
+   this.label.textContent='Center the crosshair on a destination.';
+   this.label.classList.remove('issue');
+   start.disabled=this.tool('pin').disabled=false;
   }
  }
  step(by,tour=false){
@@ -109,14 +133,16 @@ export class Atlas{
  }
  findMe(){
   if(this.wait)return;
+  if(this.cursor||!this.chosen||this.chosen.i==null)this.select(closestStop(this.self,this.points));
   this.cx=this.self.x;this.cz=this.self.z;this.cursor=null;
   this.zoom=Math.max(1,clamp(this.r.mapScale||.44,.21,4)/this.base);
-  this.focus='you';this.redraw();this.help();
+  this.focus='you';this.follow=true;this.redraw();this.help();
  }
  fit(){
   if(this.wait)return;
+  if(this.cursor||!this.chosen)this.select(closestStop(this.self,this.points));
   this.cx=this.image.midX;this.cz=this.image.midZ;this.zoom=1;this.cursor=null;
-  this.focus='park';this.redraw();this.help();
+  this.focus='park';this.follow=true;this.redraw();this.help();
  }
  command(action){
   if(this.wait)return;
@@ -146,6 +172,7 @@ export class Atlas{
   if(v>.22){
    const pace=clamp(Math.min(this.w,this.h)*.92,320,940);
    const m=Math.pow(clamp((v-.22)/.78,0,1),1.64)*dt*.001*pace/(v*this.scale);
+   this.follow=false;
    this.cx+=x*m;this.cz+=y*m;
    if(!this.cursor){this.cursor=[this.w/2,this.h/2];this.focus='aim';this.help()}
    this.redraw();
@@ -161,8 +188,13 @@ export class Atlas{
  }
  select(p){
   if(this.wait)return;
-  this.chosen=p;this.cursor=null;this.focus=p.i==null?'ground':'stop';this.help();
+  this.chosen=p;this.cursor=null;this.follow=false;this.focus=p.i==null?'ground':'stop';this.help();
   this.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.i)));
+  const focused=document.activeElement;
+  if(focused?.closest('.atRows')&&this.buttons[p.i]!==focused){
+   if(this.buttons[p.i])this.buttons[p.i].focus({preventScroll:true});
+   else focused.blur();
+  }
   if(p.i!=null&&this.zoom>1){this.cx=p.x;this.cz=p.z}
   const trip=this.r.drives.get(p.i);
   this.tool('tour').hidden=p.mode!=='skull'&&!trip;
@@ -229,10 +261,18 @@ export class Atlas{
   const prev=this.zoom;
   this.zoom=clamp(this.zoom*k,1,Math.max(1,4/this.base));
   if(this.zoom===prev)return;
-  this.r.mapScale=this.zoom*this.base;
+  this.r.mapScale=Math.max(.054,this.zoom*this.base);
+  if(arguments.length>1)this.follow=false;
   this.cx+=(x-this.w*.5)*(1/prev-1/this.zoom)/this.base;
   this.cz+=(z-this.h*.5)*(1/prev-1/this.zoom)/this.base;
-  if(this.zoom===1){this.cx=this.image.midX;this.cz=this.image.midZ}
+  if(this.zoom===1){this.cx=this.image.midX;this.cz=this.image.midZ;this.follow=true}
+  else if(this.follow){
+   // Zoom smoothly from a fitted park to the driver, never to the
+   // arbitrary centre of a long, irregular park boundary.
+   const a=clamp((this.zoom-1)/1.8,0,1);
+   this.cx=this.image.midX+(this.self.x-this.image.midX)*a;
+   this.cz=this.image.midZ+(this.self.z-this.image.midZ)*a;
+  }
   this.redraw();
  }
  setup(){
@@ -242,6 +282,11 @@ export class Atlas{
   on(c,'wheel',e=>{e.preventDefault();this.scaleAt(Math.exp(-clamp(e.deltaY,-320,320)*.004),e.offsetX,e.offsetY)});
   on(c,'pointerdown',e=>{
    if(e.button!==0||this.wait)return;
+   if(this.cursor){
+    const x=this.cx,z=this.cz;
+    this.select(this.chosen||closestStop(this.self,this.points));
+    this.cx=x;this.cz=z;
+   }
    this.cursor=null;
    c.setPointerCapture(e.pointerId);
    this.contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -255,7 +300,7 @@ export class Atlas{
     const start=Math.hypot(other.x-prev.x,other.y-prev.y);
     if(start>8)this.scaleAt(Math.hypot(other.x-x,other.y-y)/start,e.offsetX,e.offsetY);
    }else{
-    this.shift+=Math.hypot(dx,dz);
+    this.shift+=Math.hypot(dx,dz);this.follow=false;
     this.cx-=dx/this.scale;this.cz-=dz/this.scale;this.redraw();
    }
    this.contacts.set(e.pointerId,{x,y});
@@ -284,6 +329,7 @@ export class Atlas{
  }
  dispose(){
   this.abort.abort();this.ro.disconnect();cancelAnimationFrame(this.frame);
+  this.closeKey.remove();this.dialog.removeAttribute('data-atlas-pad');
   clearTimeout(this.later);this.queue=[];
  }
  redraw(){
@@ -331,19 +377,21 @@ export class Atlas{
   // Numbered pins stay separated on small displays. Leader lines always
   // end at the true projected point even if labels have been nudged.
   this.dots=[];
+  const ink=new Letters(ctx,w,h,px(this.self.x),pz(this.self.z),r.journey.metres>1);
+  if(r.destination)ink.pin(px(r.destination.x),pz(r.destination.z));
   const dot=(p,selected)=>{
    let u=px(p.x),v=pz(p.z);const a=u,b=v;
    if(u< -10||u>w+10||v< -10||v>h+10)return;
    let n=0;
-   while(n<64&&(Math.hypot(px(this.self.x)-u,pz(this.self.z)-v)<29||this.dots.some(q=>Math.hypot(q.u-u,q.v-v)<29))){
-    const ang=n*2.4+pi*.35,dist=29+Math.floor(n/12)*14;
+   while(n<96&&(Math.hypot(px(this.self.x)-u,pz(this.self.z)-v)<49||this.dots.some(q=>Math.hypot(q.u-u,q.v-v)<34)||u<15||v<15||u>w-15||v>h-15||ink.busy.some(t=>u>t[0]-14&&u<t[2]+14&&v>t[1]-14&&v<t[3]+14))){
+    const ang=n*2.4-.84,dist=36+Math.floor(n/11)*15;
     u=clamp(a+Math.sin(ang)*dist,16,w-16);v=clamp(b+Math.cos(ang)*dist,16,h-16);
     n++;
    }
-   this.dots.push({u,v,p});
+   this.dots.push({u,v,p,hot:selected});
    const line=selected?'#9c3417':'#22443d';
    ctx.strokeStyle=line;ctx.lineWidth=2;
-   if(n){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(u,v);ctx.stroke()}
+   if(n){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(u,v);ctx.lineWidth=4;ctx.strokeStyle='#fff4dc';ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle=line;ctx.stroke()}
    ctx.beginPath();ctx.arc(u,v,selected?15:12,0,pi*2);
    ctx.fillStyle=selected?'#c94824':'#22443d';ctx.fill();ctx.strokeStyle='#fffae5';ctx.stroke();
    ctx.textAlign='center';ctx.fillStyle='#fffade';ctx.font='bold 12px Camp, sans-serif';
@@ -351,7 +399,10 @@ export class Atlas{
   };
   for(const p of this.points)if(p!==this.chosen)dot(p,false);
   if(this.chosen)dot(this.chosen,this.focus!=='you'&&!this.cursor);
-  heading(ctx,px(this.self.x),pz(this.self.z),this.self.heading);
+  if(this.cursor)ink.busy.push([w/2-21,h/2-21,w/2+21,h/2+21]);
+  ink.mark(this.dots,s);ink.roads(r,x,z,s);
+  furniture(ctx,w,h,s);
+  ink.driver(this.self.heading,this.cursor);
   if(this.cursor){
    const [u,v]=this.cursor;
    ctx.save();ctx.translate(u,v);ctx.beginPath();ctx.arc(0,0,9,0,pi*2);
@@ -359,8 +410,6 @@ export class Atlas{
    ctx.strokeStyle='#072625';ctx.lineWidth=5;ctx.stroke();
    ctx.strokeStyle='#fff9dc';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
   }
-  scaleBar(ctx,w,h,s);
-  ctx.fillStyle='#123d37';ctx.font='14px Camp, sans-serif';ctx.textAlign='center';ctx.fillText('N',23,22);
-  ctx.beginPath();ctx.moveTo(23,26);ctx.lineTo(30,45);ctx.lineTo(23,41);ctx.lineTo(16,45);ctx.closePath();ctx.fill();
+
  }
 }

@@ -32,7 +32,20 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 ### Getting around
 
-**M** or the controller’s map button opens the full park. Select one of 41 starting points or click open ground and choose **Go here**. Use the right stick to move the cursor, the bumpers to zoom and the left stick to select a stop. Press **P** in the map to drop a pin. **T** in the map opens the original trail guide. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
+Tap **M** or the controller’s map button to pause, find the blue arrow at your kart and see your route for this visit. Press the same button again to resume. Opening the map preserves your last close zoom. Blue ink stays on both maps until you leave Explore. A rescue, rewind or quick trip starts a new line. No part of the journey goes into the save file.
+
+| On the map | Controller | Keyboard or mouse |
+| --- | --- | --- |
+| Pan | Left stick | Drag or WASD |
+| Zoom | Right stick up or down, triggers or shoulders | Wheel, + or − |
+| Find your kart / fit the park | Click left / right stick | R / Home |
+| Browse places / guided drives | D-pad up and down / left and right | Up and down / left and right |
+| Pick open ground | Pan to it and confirm once | Click or tap |
+| Move to the selected point | Confirm **Go here** | Click **Go here** or Enter on a place |
+| Drop a flag / start a guided drive | Use the buttons shown by those actions | P / G |
+| Open the local trail guide | Menu | T |
+
+On a touchscreen, drag to pan and pinch to zoom. In the world, **T** returns you to the original trail and **1** through **5** take you to its viewpoints. **V** toggles walking, **Tab** opens the free camera and **O** saves a postcard. **L** opens Lost & Found. The quests, stops and services are concentrated around the original loops.
 
 [![The bridge near Mora](../ui/art/places/OLYM-5.webp)](parks/sources.md)
 
@@ -93,6 +106,11 @@ export URL=http://127.0.0.1:8216/
 export PARKBOUND_TEST_GPU=1
 python3 -B web/test_local.py
 node web/gpu/tests/codec.mjs
+node web/gpu/tests/ink.mjs
+TAG=JOTR node web/gpu/tests/compass.cjs hub
+TAG=OLYM node web/gpu/tests/compass.cjs xbox
+TAG=YOSE node web/gpu/tests/compass.cjs ps
+TAG=JOTR node web/gpu/tests/long-drive.cjs skull-rock
 node web/gpu/tests/terrain.mjs /tmp/PARKBOUND-WebGPU/game/gpu
 node web/gpu/tests/rolling.mjs /tmp/PARKBOUND-WebGPU/game/gpu
 TAG=JOTR node web/gpu/tests/rubber.cjs

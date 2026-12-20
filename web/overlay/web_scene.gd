@@ -13,6 +13,7 @@ var joints:=PackedInt32Array()
 var relative:Array[Transform3D]=[]
 var keys:={}
 var ordered:Array=[]
+var last_pin:=Vector2.INF
 var frame:=0
 var last_id:=-1
 var clock:=.0
@@ -159,6 +160,10 @@ func submit(dt:float)->void:
 		id=host.driver
 		camera=host.camera
 		var rover=visit.rover
+		if visit.pin!=last_pin:
+			last_pin=visit.pin
+			if last_pin.is_finite():port.roam.placePin(last_pin.x,last_pin.y)
+			else:port.roam.placePin()
 		var where:Vector2=visit.survey.point if visit.survey else visit.here()
 		var movement:Vector2=visit.survey.velocity if visit.survey else rover.velocity
 		port.roam.locate(where.x,where.y,visit.survey.yaw if visit.survey else rover.heading,movement.x,movement.y,visit.has_kart,visit.roaming,visit.field_driver.lap if visit.field_driver else -1.,visit.field_driver.lookout if visit.field_driver else false)
