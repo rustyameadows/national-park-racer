@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "world": "b9ada7bff64f24596d77227993d3aceb8023808f8828899c63562f01e95ad71d",
+  "combined": "b25283803d238a2d71610491069466931f73c33778cb9905a28a2b3595fc4266",
+  "catalogues": {
+    "cast": {
+      "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
+      "pages": 84,
+      "bytes": 33935158
+    },
+    "textures": {
+      "sha256": "a77c8a71fd257c691582355a19febc3645bb4e58cafec505f4da5d2f58611ba7",
+      "pages": 10,
+      "bytes": 13915610
+    },
+    "JOTR": {
+      "sha256": "01050212e6c06d17a52549fb48e1f16ff2dc48f14e3128cd0dd69fd02e681459",
+      "pages": 136,
+      "bytes": 40821662
+    },
+    "OLYM": {
+      "sha256": "413a6fdb93643ce0227127aa3f94b830d1cc2f1b7e1c80fe91f777b2a4b23594",
+      "pages": 642,
+      "bytes": 17493812
+    },
+    "YOSE": {
+      "sha256": "4499e82c9c32fe33425524c62b0a051fd6269e9daa88a81a702609f171f16d29",
+      "pages": 641,
+      "bytes": 15677979
+    },
+    "BRCA": {
+      "sha256": "4ab343e914fab4c370bf9c5c4488831a3470312bac57540b6d0e4b21ccd7779f",
+      "pages": 162,
+      "bytes": 31169285
+    },
+    "ROMO": {
+      "sha256": "3d0a97765829fb5d2bcbf3e99fe7e865565cf6574b3e9983cb60f157f6f15438",
+      "pages": 643,
+      "bytes": 16474005
+    },
+    "WHSA": {
+      "sha256": "5c40e28944373a99d3b369eb5ff1a9d7c1cbdef90b0bb10623a95d82c84bcbb5",
+      "pages": 641,
+      "bytes": 10464104
+    },
+    "GRSM": {
+      "sha256": "0eeb736688e74791e029767692df2b40b7325821620b005b6dc4a488c0cb8d96",
+      "pages": 661,
+      "bytes": 19906987
+    },
+    "YELL": {
+      "sha256": "a839d9cea07bc685f145b008f6e5cfd02a5257c4c38c41f4630f31525e9807a9",
+      "pages": 651,
+      "bytes": 15241981
+    },
+    "ACAD": {
+      "sha256": "c56a8e585aaa4ed951eb9c66f9debf44553a94c9de72e3a9e6aa376dd249b6dc",
+      "pages": 707,
+      "bytes": 19090846
+    },
+    "REDW": {
+      "sha256": "db98bc4827c7be79c84b1a950a27c02e858e9e740c66b0cd6b6a980dc5661a49",
+      "pages": 653,
+      "bytes": 20015185
+    },
+    "MORA": {
+      "sha256": "c9a86d863a74c98d9adcf97e8da1f35824ae6f46c38c1463b44ea320deea2245",
+      "pages": 638,
+      "bytes": 15436648
+    },
+    "LAVO": {
+      "sha256": "f606693521ad26987cc0bb1f0660f91224f86f58bc3a911d5c5af6fe79572f60",
+      "pages": 684,
+      "bytes": 18021424
+    },
+    "SUCR": {
+      "sha256": "99e0046fe29f2bb02d902c599a894d7b23bad8716b346fddeac19f813f27c134",
+      "pages": 638,
+      "bytes": 15665708
+    },
+    "JOTR-skull": {
+      "sha256": "029dc1473a49cddabfa680204329442e4cfcd380b9f99cb26d4272cf3edcab21",
+      "pages": 543,
+      "bytes": 95936819
+    },
+    "JOTR-walk": {
+      "sha256": "3ffc422fd20e471690d777dabd9dc69949e65ae3f691b485c17c4335b1bcadb6",
+      "pages": 226,
+      "bytes": 46584191
+    },
+    "JOTR-region": {
+      "sha256": "de3a91d93897393d7031fbe2c12a313fe35239850c270f6f98a75b46c746c33d",
+      "pages": 1228,
+      "bytes": 82811264
+    },
+    "JOTR-stands": {
+      "sha256": "6016c7150c52b8911e2c1ac634a79d2dcb997497550e03a09b602987b66baba2",
+      "pages": 30,
+      "bytes": 2470616
+    },
+    "JOTR-kit": {
+      "sha256": "a880a82ffde704a920f9ca22f54a9a59d8acca0555a0674902d45b32a57f188e",
+      "pages": 33,
+      "bytes": 21886717
+    },
+    "OLYM-walk": {
+      "sha256": "1feac3ce4649aa2d4c26a574733d7e60d1ef8ed0a5e8d9de67a41c8398924a88",
+      "pages": 671,
+      "bytes": 39757461
+    },
+    "OLYM-region": {
+      "sha256": "09eb4edd30028ab10e8bbe45c7ec7f39be382753ee90f0e1f6d8d548808ebb3f",
+      "pages": 1606,
+      "bytes": 105721702
+    },
+    "OLYM-stands": {
+      "sha256": "dd33aa824f39fd34786863afbfa8fb1f65cb47483c7f5dcce146a32705238d34",
+      "pages": 23,
+      "bytes": 1254933
+    },
+    "OLYM-kit": {
+      "sha256": "988b6cf011304f6a8c37b2f3ff45311518e8949dd98678a15de106a13c0366f9",
+      "pages": 21,
+      "bytes": 9940359
+    },
+    "YOSE-walk": {
+      "sha256": "32fddd22727eb3fcf0ca5f74a43dd9eda614ee5fe6f1f6597617b9a9a039c2cf",
+      "pages": 664,
+      "bytes": 28997473
+    },
+    "YOSE-region": {
+      "sha256": "2389e93df4351109ac22a99cb6b43672614aecafad36646aacca812e396ff9f0",
+      "pages": 1042,
+      "bytes": 81523048
+    },
+    "YOSE-stands": {
+      "sha256": "93b83cf43e2eb130cd783b77cba009214c123fd47e1ab3cb435dce547a4842e3",
+      "pages": 29,
+      "bytes": 1572566
+    },
+    "YOSE-kit": {
+      "sha256": "edc1c0fbc9fd34d7e3270f0f117e1cd7e0edc1d7e4739ee4d2cb42b9b25fa6be",
+      "pages": 11,
+      "bytes": 6193728
+    },
+    "icons.png": {
+      "sha256": "2ba6bedcb07090a28174475468f32477f5a1bdec5a1eed3e3de0d91742166fb7",
+      "bytes": 218403
+    },
+    "sunrise.png": {
+      "sha256": "769360b1b2730cc5b89ca1729fa1d0d7cb570c085eef41b154d40a2756c48400",
+      "bytes": 2997926
+    }
+  },
+  "rig": "52d0d8da502a7daa35f74ba675300d65a05aa4eab66f6018bec40efad589257a",
+  "gameplay": "21e64daf866f32b25dd27c4c1792d482f05385ba7e9fde329d525136faca9f7b",
+  "runtime": {
+    "april.js": "123272f4f9cb20d44a5baff6c0fc6f456fa5808b01cb7387ac2273af82c2a8b6",
+    "arrivals.js": "801a055f289b5260b2cf4a265de6e9219676a9758ee38fdc27d424a45859a8fa",
+    "assets.js": "738eec3c7084531a8639a66f8fce32f87cce52a051a136188d1351cb3da7e1c7",
+    "atlas-ink.js": "de0eb48eda5fc18d796a4e737ad4cbe30175578e9e8a65a5cf12ed4f1f223094",
+    "atlas.js": "8e53feec3afb656cb49b93df846065a59ea87222bcb3604400882689e2997ff5",
+    "black-approach.js": "e79eb99bb5438dc56bf85be08ff14996eb6a35ae6aebb9bf6870746810c7d128",
+    "black-bays.js": "b77020750d044f69dfe74028c347103ab9371691c0e5f4dbf5b3f11f1cfdb4be",
+    "black-garden.js": "5ba0f9752be36ae94f278285167a8e168f5a96f108f0c89f954d78a3708054a6",
+    "black-loop.js": "d54a4357a470e9be11423bbe556a94a3c7ccbd008c88de3e9c54cc01be27c95e",
+    "black-rock.js": "08c93ee9e60bf0cb78a1da0bfa52930b7d0d3cd1e0767af27e2a54d9ce3952ff",
+    "black-yard.js": "55fa5e4f469de47e9fe1cbc785c3254385d650b4adb2e1b76ce12298117797fc",
+    "boulders.wgsl": "0c891af2cef679e3ec32f590e45bed9346e2444196f4e24516fd8d10c08c9696",
+    "boulevard.js": "ec5b7acb142118fbc1b667dd0e55d05955caf2820bc6475a698e6dbc9f3b29a3",
+    "bridalveil.js": "2cfce3ea2b3badf416ada6dfc385e5f5271e20a42c96e1f5944fa7a8ac45e582",
+    "build-queue.js": "45aecb4b77ff55cd558d142f530db31392528ddb867fd7b1c2977f6879dbdf4f",
+    "camp-bays.js": "fafc3c007a1addba7e5e506d1fb5c4ed87da30b8bbc6198457c3254d0a4d8f31",
+    "camp-bed.js": "06f901c75677f04be1bf4516cf9b869004d172694348f850e0d30589de8b04ae",
+    "camp-belle.js": "2dbba8caa9983fad423ad1e2c4b53cd021c83f4828b4e290c6d7b65ca81d723e",
+    "camp-cove.js": "739029fe042fb62f93f5d9535cbb4d5f55dacaf6bcd820669f687756b3290bc0",
+    "camp-fork.js": "185b69eb6ee09952f34e9e2326c2179c95a916b8c7baf6951b23df119ff62685",
+    "camp-hidden.js": "59c0e2808c31fd4a6e4dad99684f7a7ddc3f4fc335f2124a3652e724eb4e5f46",
+    "camp-index.js": "2f3fa9292c626112336d99390a7e0e15f66afbe7fdfc3cd9aa0b8e27ecd5f81a",
+    "camp-indian.js": "0f40543076419915bb53cd9489ad5623857b8d1814f31f09c56aef582fa67d59",
+    "camp-map.js": "9b77f9c1f0e2a5f4a3d3aeee9d77a3128108f3e6e2bb6b7ac6171da118907b5d",
+    "camp-roads.js": "da14bcf64174ed576787acb0208aafdebb6d9f66da13302ba7a6b673cbfee5c4",
+    "camp-ryan.js": "8aa3ab2fb30187c2d999ea79992c2fb93b328e7a323ecac4f6d6cf34dc1fd0f5",
+    "camp-services.js": "6c2bc1d96df7180c52bfad4e5628e4e540929ce922c972447cb8a14ca6f19083",
+    "camp-towers.js": "856bd78bf08024b38d56a4175034e188cc9ffd30986feb29c7c4c7c23010378c",
+    "camp-wash.js": "eddc28e582429d48bcab240eb043191ae4c57bf92afc5634c5b251f058ce13ab",
+    "camp-white.js": "095fe1b32ed14686717e1e7f3299d35ec68703b18e425a2ba3c9317a2dd4e549",
+    "campgrounds.js": "c1db54e6b40a4aff94a7737bd9a097102eddb6e2ab727d7367994307cdb55d5f",
+    "cartography.js": "ce658501db7855d3b5178461152675a3771e54e22de977d742eb984a35c64841",
+    "coat.wgsl": "35cb182094487e35b5ef4601cd4c3ab2c9aa981c5cb5080279140cec1fb07e97",
+    "contours.js": "e281d299260a207b136ddb12540765c026cf89354941129588f099f4c4e59fc7",
+    "cottonwood.js": "799df91ed8d5c9793010e8db8bfddcdffb3b571c8b9b03beb16a503f58eddf19",
+    "country.wgsl": "0af3f37b34572f8fd9d2f6247062fa9bba0292bb242c0d4a8fddd10534c1e3b1",
+    "crowns.js": "fb3af6a07e03d292b19472973559ca1a02e9f1528d1e2d0ea30da368fc379771",
+    "desks.js": "da0460e9d72c0d21547db02d12a21a588726cdadf345418fd9c70c8085c4f269",
+    "detail.js": "c122ecc89073f49cd58d954301f0ac810bc70519f5c1fab23ddd4ad8de7e346a",
+    "drives.js": "e2ae7a437bece273bb1214384f8bd016ce538f620809897c71147397e4e1ae81",
+    "forecourt.js": "c0be9326dc75962e850c8448a68a42b9a80b6c6578740288fc7315212fa410f5",
+    "formation.js": "e3d819b37faa1140b4fda833fa4e621b462afac29ea5cedcfb98e91d8121260b",
+    "frame.wgsl": "1f00b210771b86335bba0f3958f2168f1dbd3c4bac1a85e0ae1b270917655a53",
+    "fx.wgsl": "da549e67c8ce0693f36d35ac4f1355692509942ef05e89e3edc7684dabe1ddd3",
+    "garden.js": "70aebd26fff78aa36320f3d1d92454be06ae6f0b4a1e281ce96ac45487286b15",
+    "geometry.wgsl": "adaa73436f85d3af4e1a5f46032f44c9c952dd867d304e4e75aeac5c55653c2f",
+    "glacier.js": "401cd2a089433a975f315b161a9b019ec897facc5fbe85eceff07aa164d23a53",
+    "groom.js": "479abc6b352e2179cd342cc17cd3083d4644ccd7a87ac1039c251747b4ccd94e",
+    "groom.wgsl": "db04feab1582a128ecccefd8c0a93dbc66b935930e0682e24fc70ca0a0909f8e",
+    "headlands.js": "532c87c34c0b33be96fad468f346b736bcd7730da98f85649e3995a7604dc3be",
+    "heritage.js": "0f1e7719f442270045275484f736b46d0e247b8853e227f80fd06d4da2701fdf",
+    "hurricane.js": "2a20166c6335fba10477fa2c858b5a3ec3a660cd4c94ecf6a331830612c0abc1",
+    "impressions.js": "175e8ef4162bd2314478168de0a00992724be33f92010535b94f27c51b1f1b98",
+    "index.js": "6846db024aa31ef635b371bd7086b4d612c502b4eaf827905a705e769426132a",
+    "inset.js": "589beecd9a8bd256e95606fd6e5382443fdb6913be3c9a164c0b1b8b8a410508",
+    "insolation.js": "2adf7940c3c88f1a1cc7d7783f3e3f6acfa11654b3a55a580f13f8f7743490bb",
+    "io.js": "f4f3d917ad68cd192298c2bec734eae0e77da8a68c8397478ca2347c33ddf5b3",
+    "itineraries.js": "ea80f76333900797abcb734f57ef9a1a868029e7feb96fb56a1e5b7b1fe1df8b",
+    "journey.js": "611f3b5c97f114f46b9f03b7508a3c1c6f9c2c09d650744d8c64c140c7fd76bd",
+    "keys.js": "b6c018d5b6487360388bdd8ecb665526ce7ed3f4bc14e34092b66db6009a2821",
+    "land.js": "dd50e77759647051884b9ab111a9ee7d9d785441b33084b4a3d392dd2aa3e9a8",
+    "lost-horse.js": "5737fb40a08a61b2fc4b487f270392e44b2e88701b8c794703b87bd9879c5438",
+    "main.js": "b1e3c259fc8cb3f5e33eac3490b4a86f3e3b4099af3fc951ecd07d420ca46e60",
+    "mariposa.js": "f0ca6e0b9fce22aeb59d45105462eebd4dc7240c9026146d0a19e10d86bc7011",
+    "mora.js": "d9c7c4486222ecb7eb6fb1a57efdce9c3db305bb26a6a002b64acd20a427f83a",
+    "offline.js": "2911285e814bf03a4ce6c6bef4d4faaa35c353bc8942345e0078c28a55ff6d7a",
+    "painted.js": "fc3f04227c0928a712e6a106a48976e14c4213bf4a507b16851f9d3b4ee072c6",
+    "particles.js": "2d4bea10b48e9833459d5d069f2e156c1f62f998f7d5b633d264277b08c2e021",
+    "pass.js": "20c77775b9c471c93e09b7439c179b12cb434953e8cfebdddc44508750751d29",
+    "post.wgsl": "a82561a17a09a4d01a733f064e728e98e1b477301882e583a23e424221e381d3",
+    "programs.js": "7c1daccbcffe0f4faf7d5e962bd88c5a1f39fb4faaa51170ab1a288f12a0582d",
+    "pullouts.js": "a420e4bed1b38521e395e19ac7d9237eff42eaf17a770f0cb85f458ef7402b0a",
+    "queen.js": "3f43ab977b95ed517403bbf691bb409bc6732514422240da07b7a391b98f8503",
+    "region.js": "feed92cd20084fd542bc868202148f7389026757b08bf906186e72de79dd316d",
+    "relief.js": "f74a70de26d5d32e6b15fceb83cb8f027ea34d3a4eb560061f8f093bda6b62a7",
+    "ridge-profile.js": "188fe111119bb9cd5fa7726d5fb413cc5cd58124c0646711de04de9371389be7",
+    "rolling.js": "09f62a210eb4c29c3ea9b3cb798889c60e4dd9403ae39644d663bfd9430df353",
+    "ryan.js": "5992591627158578ceefe025b19d39e6c73d304283bc159ed84631f1ec39365b",
+    "shading.wgsl": "359ce5ca8c8886c1e69a8177c10cff43f98733246124e065a09239255c924e9e",
+    "skylight.js": "4ccdc417ebb9a09f53f65b8580b40fb8c58aa4c95c6c415225d21539eaf24d62",
+    "skyline.js": "03a38115bbf6c06a305b5f67921b4e3fd96dd5a09a2ec5931f0c3fc2b492a1b8",
+    "solduc.js": "2d0ad8e95768bd81f1e0a6876d1b25d5a5d241b3872e4581de6da24d579f1e90",
+    "stands.js": "9cc9ea686a652b2dfaa2e42bc6b12e9d675ccc4970d3e71386f74503f9b56073",
+    "stone-contacts.js": "49d54ab1156d9930c94de135c5242dc18be709aed6d796d607d5f83d98a98724",
+    "terrain.wgsl": "d4dff76717b8a8069b7a5ad30ece5b4af485a84ab6e88899e1c652d7e00827ab",
+    "tracks.js": "fb77a88c709d7305485ad83acf7c2a1eba7f56d85df2d98b58415575dc725f00",
+    "twin.js": "cc943da29c2c59f9bb09828ef6e3bd63fd91f2e2999aebc80ef3a8d24cfe1d79",
+    "underfoot.js": "e17effdfab9d63491abfe39a6d412a3b0ce7dfb7fa4607f0273812edbcdd5165",
+    "understory.js": "6b03fcddb41cfcb94b71bc1c4c833f3fed81e7c1a1f3a0d6ae3746fc2ec8d1b4",
+    "unpack.js": "c22552d1dee5ce720c80aa4f340b684cd11ad0896f4ec737d1803990eeb75b1f",
+    "valley.js": "416d630a34095b178ebba448dfec525b8dd47be6e75790c715fd4ac966a16732",
+    "water.js": "1784a45804fbaf700624d74c8e635fcf63cff8ed2fc01849a5966c65ee036555",
+    "wawona.js": "3ab2607e82b29cb78f053f7d294c96f5d8e5d7fec07964fdb4aad6cef74e2541",
+    "waypoints.js": "c97c01f19c72a0294ab1fb104bb17972c00cb629690785001de21235e42a03ae"
+  }
+}
