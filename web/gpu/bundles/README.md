@@ -2,7 +2,7 @@
 
 **Use these files as a set.** This directory contains the generated game content, including the detailed Skull Rock layer. All files are ordinary Git objects. A standard checkout includes the binary pages. No Linux build, Git LFS, external download, remote storage key or live game server is required to read them.
 
-[Version fingerprint](../asset-lock.json) · [Driver transforms](../rig.json) · [Play surfaces](../support/README.md) · [Placement and shaders](../runtime/) · [Region reader](../../../geography/regions/README.md) · [Source designs](../../../art/README.md)
+[Version fingerprint](../asset-lock.json) · [Driver transforms](../rig.json) · [Play surfaces](../support/README.md) · [Placement and shaders](../runtime/) · [Inspect the playable world](../inspection.md) · [Region reader](../../../geography/regions/README.md) · [Source designs](../../../art/README.md)
 
 From the repository root, `python3 web/gpu/assetio.py verify` checks the 28 catalogues, every referenced page and support file, the 468 assembled driver and kart parts, the 185 shape weights and the paired runtime. It prints **World** and **Full asset set** fingerprints. Compare the Git commit and both fingerprints across machines. This verification only needs Python 3.11 or later. Add `--game /path/to/game` to compare a separate export against the checkout. The world fingerprint includes shared rendering and placement code. A lighting-only change can therefore move it too.
 

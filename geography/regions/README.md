@@ -1,6 +1,6 @@
 # The common regional survey
 
-[World catalogue index](../../web/gpu/bundles/README.md) · [Original three trail areas](../explore/README.md) · [Survey licences and sources](../../web/gpu/parks/sources.md)
+[World catalogue index](../../web/gpu/bundles/README.md) · [Export an actual patch](../../web/gpu/inspection.md) · [Original three trail areas](../explore/README.md) · [Survey licences and sources](../../web/gpu/parks/sources.md)
 
 The reference version of each map lives **once** in [the game bundles](../../web/gpu/bundles/). Read the `-region` and `-stands` catalogues with [survey.py](survey.py) and NumPy to inspect the same decoded grids that ship with the game. The overview, horizon, higher resolution terrain, route vectors, local tree plots and shoreline all come from Git. The individual downloads used during surveying are upstream sources and can change.
 
