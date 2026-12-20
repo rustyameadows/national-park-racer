@@ -44,6 +44,8 @@ export class Contacts{
  }
 }
 function thresholds(k){
+ if(k==='blackHouse'||k==='blackWall')return [83,465];
+ if(k==='blackPole'||k==='blackReuse')return [43,274];
  if(k.startsWith('pitchLetter'))return [38];
  if(k.startsWith('pitch'))return [42,214];
  if(k==='arch'||k==='spur'||k==='heart')return [43,138,553];

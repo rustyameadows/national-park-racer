@@ -274,6 +274,34 @@ def aggregate(stencils):
     store(1,1464,color)
 
 
+def window_cast(stencils):
+    """Reflect the real Joshua silhouettes on Black Rock's front glass.
+
+    Two planes in the gap below the entrance plank on channel R.
+    No runtime cubemap, readback, or extra material bindings. Positions
+    are projected in the Nature Center's long-axis frame, using the same
+    local trees, sizes and tilts as painted.js.
+    """
+    import yucca
+    for slot,group in enumerate([
+        [(1,14.84,-.26,1.205,.911,-36),(2,18.06,-.21,1.313,.815,92),
+         (1,-5.42,-.45,1.229,.894,13),(2,-6.06,-.27,1.269,.84,62),
+         (0,-19.91,-.43,1.33,.826,141),(2,-20.54,-.28,1.12,.93,38)],
+        [(2,12.4,-1.03,1.4,.818,21),(1,5.9,-1.41,.991,1.,53)]
+    ]):
+        panel=Image.new('L',(1536,228))
+        marks=ImageDraw.Draw(panel)
+        for index,u,y,h,fat,deg in group:
+            vertices,tris=yucca.tree(index,1)[:2]
+            a=math.radians(deg+175.)
+            x=(vertices[:,0]*math.cos(a)-vertices[:,2]*math.sin(a))*h*fat+u
+            z=vertices[:,1]*h+y
+            pts=np.stack((768+x*30,181-z*24.),-1).round().astype(int)
+            for tri in pts[tris]:
+                marks.polygon(tri.ravel().tolist(),fill=255)
+        stencils[0].paste(panel.resize((512,76),Image.Resampling.LANCZOS),(8+slot*520,1686))
+
+
 def rates(stencils):
     # Typeset only stable headings. Price columns are left off the
     # miniature so it can never be mistaken for current park fees.
@@ -314,6 +342,7 @@ def mask():
         stencils[i].paste(matte.filter(ImageFilter.GaussianBlur(sigma)),(1455,0))
     aggregate(stencils)
     rates(stencils)
+    window_cast(stencils)
     data = Image.merge('RGB',stencils)
     out = io.BytesIO()
     data.save(out,format='PNG',compress_level=8)

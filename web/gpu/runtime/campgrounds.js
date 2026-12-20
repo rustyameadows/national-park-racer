@@ -90,7 +90,7 @@ export function pitchGrades(field,cx,cz,grids){
   for(let i=0;i<2;i++)benchland(grids[i],cx,cz,x,z,r,y);
  });
 }
-export function pitches(cx,cz,put,colliders,stain,base){
+export function pitches(cx,cz,put,colliders,stain,base,datum){
  const near=(x,z,d)=>Math.abs(x-cx)<d&&Math.abs(z-cz)<d;
  function peg(x,z,r,y,top=true){
   if(near(x,z,151))colliders.push(x,z,r,y,top?1:0);
@@ -150,7 +150,7 @@ export function pitches(cx,cz,put,colliders,stain,base){
   peg(x,z,.372,y+.941);
   stain(x,z,1.054,.614,0);
  }
- fixtures({near,base,put,peg,stain,table,ring,grill,tag});
+ fixtures({near,base,datum,put,peg,stain,table,ring,grill,tag});
  for(const group of groups){
   if(!close(group,cx,cz,448))continue;
   const camp=group.camp;

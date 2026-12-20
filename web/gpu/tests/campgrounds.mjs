@@ -19,9 +19,63 @@ export function campgrounds(f,kit,patch,load){
   assert.equal(new Set(plots[camp].map(x=>x[0])).size,count,camp+' duplicated number');
   pitches(f,patch,s,camp);
  }
+ natureCenter(f,kit,patch,load);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
+}
+
+// Ray-test the packed triangles. The two valleys on the roof vanish
+// from view at kart height, even with the whole side of a slope missing.
+function roofHeight(kit,load){
+ const vertices=new Float32Array(load(kit.files.vb).buffer),index=new Uint32Array(load(kit.files.ib).buffer);
+ return ([count,first,base],x,z)=>{
+  let top=-Infinity;
+  for(let j=first;j<first+count;j+=3){
+   const a=8*(base+index[j]),b=8*(base+index[j+1]),c=8*(base+index[j+2]);
+   const px=vertices[a],pz=vertices[a+2],ux=vertices[b]-px,uz=vertices[b+2]-pz,
+    vx=vertices[c]-px,vz=vertices[c+2]-pz,dx=x-px,dz=z-pz;
+   const det=ux*vz-vx*uz;
+   if(Math.abs(det)<.0000002)continue;
+   const u=(dx*vz-vx*dz)/det,v=(ux*dz-dx*uz)/det;
+   if(u>=-.00001&&v>=-.00001&&u+v<=1.00001)top=Math.max(top,
+    vertices[a+1]*(1-u-v)+vertices[b+1]*u+vertices[c+1]*v);
+  }
+  return top;
+ };
+}
+
+function natureCenter(f,kit,patch,load){
+ const top=roofHeight(kit,load);
+ const near=patch(f,-20288,-6336),a=near.vegetation.actors,d=near.vegetation.colliders;
+ const found=(k,x,z)=>a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.09);
+ assert(found('blackHouse',-20275.59,-6352.65));
+ assert(found('blackPole',-20224.75,-6362.99));
+ assert(found('blackReuse',-20277.08,-6364.05));
+ const c=Math.cos(-175*Math.PI/180),s=Math.sin(-175*Math.PI/180);
+ const point=(u,v)=>[-20275.59+u*c-v*s,-6352.65+u*s+v*c];
+ const level=(u,v)=>contact(near,...point(u,v))+f.datum;
+ assert(found('gateArrow',...point(-.96,7.063)));
+ assert(Math.abs(level(-1.16,6)-1229.1)<.099);
+ assert(Math.abs(level(-1.16,10.74)-1228.09)<.159);
+ for(const sign of [-1,1]){
+  for(let i=0;i<=34;i++){
+   const v=6+.25*i,u=-1.17+.924*sign,[x,z]=point(u,v);
+   assert(Math.abs(level(u,v+.42)-level(u,v-.42))<.393,'porch steps too steep');
+   for(let j=0;j<d.length;j+=5){
+    const gap=Math.hypot(x-d[j],z-d[j+1])-d[j+2];
+    assert(gap>.53,'porch blocked at '+[u,v,gap,d[j],d[j+1]]);
+   }
+  }
+ }
+ for(const lod of kit.meshes.blackHouse){
+  for(const u of [-15.82,-9.11,-4.93,-1.52,.337,3.592,8.62,14.37])for(const v of [-4.73,-1.82,.233,1.82,3.16,4.74,6.64]){
+   if(v>5.374&&Math.abs(u+.96)>5.475)continue;
+   const slope=v<-.28?Math.abs(v+.28):Math.min(Math.abs(u+.96),v+.28);
+   const y=top(lod,u,v);
+   assert(Math.abs(y-(4.45-.369*slope))<.113,'cross gable void at '+[u,v,y]);
+  }
+ }
 }
 
 // A directly measured frame from the fork. The road signs, post bases,

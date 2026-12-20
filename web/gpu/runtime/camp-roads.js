@@ -8,6 +8,12 @@ export function campRoads(meta,roads,alignment){
   if(title==='Hidden Valley Campground'){
    if(road.north< -463||road.xy.length===28&&road.north< -216)road.kind=4;
   }
+  if(title==='Black Rock Campground'&&Math.abs(road.west+20298.8)<.16&&Math.abs(road.east+20251.7)<.16){
+   // Two Joshua islands straddle the public GIS centreline. Trace the
+   // asphalt between the crowns where they narrow the parking aisle.
+   Object.assign(road,alignment([-20251.7,-6365.5,-20262.1,-6369.18,-20270.3,-6370.4,
+    -20279.06,-6369.91,-20282.4,-6370.13,-20286.72,-6371.97,-20296.4,-6370.5,-20298.8,-6370.8]));
+  }
   if(title==='White Tank Campground'&&road.west<14131){
    road.kind=5;
    continue;

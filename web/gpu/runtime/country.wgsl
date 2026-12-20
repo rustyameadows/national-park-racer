@@ -870,6 +870,14 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let fadeOut=1.-smoothstep(79.,233.,dist);
   asphalt=mix(asphalt*(1.+.094*fadeOut),vec3f(.632,.603,.494),ink*age*fadeOut);
  }
+ if(desert&&kind==3.&&abs(p.x+20256.)<47.&&abs(p.z+6362.)<19.){
+  // Diagonal north parking slots and the south-facing row near the
+  // concrete curb, interrupted at the two Joshua islands.
+  let north=bays(p.xz,vec2f(-20278.,-6376.7),vec2f(-20261.85,-6377.41),5.,5.22,.447,groundPixel);
+  let east=bays(p.xz,vec2f(-20254.3,-6348.52),vec2f(-20231.82,-6347.8),8.,-5.57,-.072,groundPixel);
+  let paint=max(north,east);
+  asphalt=mix(asphalt*1.12,vec3f(.762,.701,.598),paint*min(.923,.147+age));
+ }
  if(desert&&kind==3.&&abs(p.x-33314.)<31.&&abs(p.z-29760.)<61.){
   // The three groups share the same parking strip.
   let west=bays(p.xz,vec2f(33330.8,29704.),vec2f(33322.,29734.6),11.,-5.04,.0,groundPixel);
@@ -1421,6 +1429,31 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    let panorama=mix(ridge,skyColor,smoothstep(peak-.008,peak+.018,r.y));
    let fresnel=.192+.484*pow(1.-min(cosine,1.),4.);
    lit=(inside+panorama*fresnel*vec3f(.376,.804,.976))*(1.-.908*u.site.w);
+   if(a>.028&&a<.041){
+    // The sunlit trees in front of Black Rock are reflected at two
+    // different depths. Use the same roll and scale as the real trunks.
+    let reflected=vec3f(dot(r.xz,i.open),r.y,dot(r.xz,vec2f(-i.open.y,i.open.x)));
+    let dir=reflected.xy/max(.16,reflected.z);
+    let closeRay=t.xy+(8.51-t.z)*dir;
+    let farRay=t.xy+(17.29-t.z)*dir;
+    let nearUV=vec2f(264.,1746.33)+clamp(closeRay*vec2f(10.,-8.),vec2f(-252.,-56.),vec2f(252.,14.));
+    let farUV=vec2f(784.,1746.33)+clamp(farRay*vec2f(10.,-8.),vec2f(-252.,-56.),vec2f(252.,14.));
+    let level=clamp(log2(max(.6,dist*.024)),0.,2.3);
+    let tree=textureSampleLevel(badge,linearSampler,nearUV/2048.,level).r;
+    let path=textureSampleLevel(badge,linearSampler,farUV/2048.,level+.41).r;
+    let dark=vec3f(.089,.071,.056);
+    let uphill=vec3f(.356,.299,.221)+.086*r.y;
+    let farColor=mix(uphill,skyColor,smoothstep(peak*.39-.016,peak*.39+.021,r.y));
+    let bushes=max(tree*.919,path*.787);
+    let outside=mix(farColor,dark,bushes*(1.-smoothstep(6.11,6.66,closeRay.y)));
+    let closed=smoothstep(2.13,2.38,t.y+dir.y*.87);
+    let parallel=fract(abs(interior.x+interior.z)*.812);
+    let blinds=smoothstep(.01,.04,min(parallel,1.-parallel));
+    let wall=vec3f(.064,.048,.037)*(.421+.579*blinds);
+    let inLight=wall+.046*vec3f(.56,.71,.66)*smoothstep(.69,1.35,interior.y);
+    let glass=inLight+mix(outside,vec3f(.085,.057,.039),closed)*(.176+.641*fresnel);
+    lit=glass*mix(vec3f(.768,.944,.866),vec3f(.32,.24,.19),.19+.777*u.site.w);
+   }
    lit+=spec(n,v,u.sun.xyz,.108,vec3f(.045))*sunlit;
   }
   if(a>.875&&a<.905){lit+=vec3f(1.,.719,.388)*(.068+u.site.w*2.41);}

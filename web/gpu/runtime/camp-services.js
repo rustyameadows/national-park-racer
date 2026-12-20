@@ -1,5 +1,6 @@
 // Survey locations in the same projected metres as the signed pitches.
 // X runs along the long edge, positive Z toward the front of the model.
+import {centerClear,center} from './black-rock.js';
 import {deskClear,deskPads,desks} from './desks.js';
 import {audience,housePads,programs} from './programs.js';
 const rad=Math.PI/180;
@@ -84,6 +85,7 @@ const aprons=[0,3.46,4.23,6.88];
 
 export function clearings(reserve){
  deskClear(reserve);
+ centerClear(reserve);
  reserve(1305.02,-8777.5,5.37);
  reserve(1298.11,-8777,3.16);
  reserve(1363,-8715,5.97);
@@ -105,6 +107,7 @@ export function foundations(grade){
 export function fixtures(kit){
  const {near,base,put,peg,stain,table}=kit;
  desks(kit);
+ center(kit);
  programs(kit);
  for(const [x,z,yaw] of groupTables)if(near(x,z,364))table(x,z,yaw);
  // Solid walls, a jumpable roof, and an entrance recess. Do not let

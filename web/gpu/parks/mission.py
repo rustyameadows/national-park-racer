@@ -179,6 +179,16 @@ def build(lib):
     stencil, deck, shield = lettershop.mask()
     for key,front in [('gateEntry',True),('gateExit',False)]:
         lib.add(key,55,[sign(front,near,deck,shield) for near in (True,False)])
+    # Reuse the complete relief and UVs at the porch and the approach
+    # panel. The offset is the centre of the outline at its mounting plane.
+    medallions=[]
+    for near in (True,False):
+        m=Model()
+        cutwork.relief(m,shield,near)
+        piece=m.output()
+        piece[0][:]-=(1.66,1.52,.548)
+        medallions.append(piece)
+    lib.add('gateArrow',55,medallions)
     walls = {}
     for key in ARMS:
         fine,contacts = wing(key,True)

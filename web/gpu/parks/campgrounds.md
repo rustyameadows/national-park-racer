@@ -42,6 +42,15 @@ Use C13 in the [2020 landscape inventory](https://irma.nps.gov/DataStore/Referen
 
 The work in `camp-fork.js` uses a local sheet centred at (1257, −8693), rotated −129°. The two peaks behind the closest row rise to 1012.8 and 1014.2 metres. Long diagonal sheets lead down toward a shallow runnel behind sites 35–39. Look for the stepped profile from 23, re-entrant at 31, and low shelves at 38. The nearby beds of bursage and darker twigs are art direction, not a species census. Distant ridges still use the regional relief mesh.
 
+### Black Rock Nature Center
+
+The [current front view](https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm) establishes the painted siding, red metal roof, west approach, bins, rack and foreground trees. The [earlier NPS view](https://npgallery.nps.gov/AssetDetail/0426b7e7-37dd-4c74-9062-fa44b99ba5bb) supplies the door and window detail from the other corner. We kept the later colours. The porch reuses the carved arrowhead from the entrance work. The wall case and easel carry a small drawing of the actual road loops from the [park plan](https://www.nps.gov/jotr/planyourvisit/images/BlackRockCampground2024_web.jpg).
+
+* Place the main roof at (−20275.59, −6352.65), with the long axis 5° clockwise from east. The roof spans 33.84 × 11.35 metres. The ridge reaches 1233.62 m. At each resolution test each half of the cross gable on both sides of the valley.
+* Step down from the 1229.17 m porch to the asphalt near 1228.09 m. The central rail divides the approach. Two kart paths remain clear either side. Facing the entrance, look for separate glazing, lamp, board courses, roof seams, lean-back cases and a short west return.
+* Ten measured tree masses anchor this parking area. Heights and footprints come from the survey. Branches, the rear service doors, window dressing and details inside the paper displays are artistic interpretations. Reflections use two local bands of tree silhouettes drawn from the same Joshua meshes as the lot. They shift independently of the glass as you move and approximate the scene beyond the lot.
+* The route between the tree islands sits slightly south of the mapped line at the centre of the lot. The sloping aisle and stall markings are drawn to suit the aerial.
+
 ## Regression checks
 
 Run `node web/gpu/tests/terrain.mjs /path/to/game/gpu` with a freshly built game. The campground tests are part of this suite. They also run with `QUICK=1 CAMPS=1`. The tests build real terrain pages, check lane widths and crossfalls, inspect marker and fixture IDs, sample uphill approaches, inspect amphitheater benches and paths, and compare stone feet with the underlying ground or a second supporting stone. A clear path is evidence about the game, not a statement about real access.

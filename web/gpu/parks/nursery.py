@@ -17,7 +17,7 @@ from form import normals, surface_details
 from quartz import geology
 import stone_caps,mission,spring,quarters,gables,waysides
 import faces as granite_faces
-import monoliths,tors,ranch,intersection,hidden_valley,queen,campgrounds,facilities,programs,desks,park_signs
+import monoliths,tors,ranch,intersection,hidden_valley,queen,campgrounds,facilities,programs,desks,park_signs,blackrock
 import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -295,6 +295,7 @@ class Library:
             facilities.build(self)
             programs.build(self)
             desks.build(self)
+            blackrock.build(self)
             park_signs.build(self)
             ranch.build(self)
             full=Library()

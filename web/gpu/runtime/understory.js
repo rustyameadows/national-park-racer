@@ -554,7 +554,7 @@ export function plant(field,patch){
  }
  if(arid){
   landmarks(cx,cz,put,colliders,stain,base);
-  pitches(cx,cz,put,colliders,stain,base);
+  pitches(cx,cz,put,colliders,stain,base,field.datum);
   welcome(cx,cz,put,colliders,stain,base,field.kit.arms);
   furniture(cx,cz,put,colliders,stain);
   twinFurniture(cx,cz,put,colliders,stain,base,field.datum);

@@ -3,6 +3,7 @@
 import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
 import {geology,guideApron} from './queen.js';
+import {centerLevel,parking} from './black-rock.js';
 import {paint,sweep} from './pullouts.js';
 
 function site(x,z,bearing,level,rise){
@@ -97,6 +98,7 @@ function bed(q,u,v){
   (u<0?.0165:.019)*v*ease((d-9)/10);
 }
 export function landingY(x,z,h){
+ if(x> -20302&&x< -20216&&z> -6373&&z< -6336)return centerLevel(x,z,h);
  // Ryan Ranch lies on an east-rising pad. Keep its open doorways, walls
  // and visible foundation at the same level on either side of the sill.
  if(x>2064&&x<2100&&z>3331&&z<3359){
@@ -181,9 +183,13 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let dumpLane,deskLane,forkLane,finLots;
+let centerLots,dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
+ if(Math.abs(cx+20257)<342&&Math.abs(cz+6361)<320){
+  centerLots??=parking.map(apron);
+  paint(centerLots,cx,cz,map,true);
+ }
  if(Math.abs(cx-33042)<285&&Math.abs(cz-29591)<285){
   dumpLane??=[apron([33030.9,29573.52,33034.62,29576.9,33038.66,29580.02,33050.48,29594.92,33052.45,29598.51,
    33053.56,29601.51,33049.34,29605.19,33045.14,29602.21,33042.91,29600.18,33032.3,29586.88,33029.89,29582.34,33026.86,29577.03])];
