@@ -75,6 +75,21 @@ def records(obj):
     else:
         for v in obj.values():yield from records(v)
 
+def check_granite(data):
+    # The wheel solver looks up contact grids by (mesh number - 12).
+    # Use the actual playing field, including the campground extensions,
+    # to reject a stale cache even if its old grids are internally valid.
+    url=(HERE.parent/'runtime/boulevard.js').as_uri()
+    script="import {stones} from "+json.dumps(url)+";"+(
+        "console.log(JSON.stringify([...new Set(stones.map(s=>s[0]))]))")
+    used=set(json.loads(subprocess.check_output(['node','--input-type=module','-e',script])))
+    packed={int(k[4:]) for k in data['meshes'] if k.startswith('rock') and k[4:].isdigit() and int(k[4:])>=12}
+    if not used.issubset(data['meshes']) or not packed or packed!=set(range(12,max(packed)+1)):
+        raise ValueError('Missing Joshua Tree granite model. Rebake the landscape kit.')
+    if data['files']['stoneCaps']['size']!=len(packed)*193*193*2:
+        raise ValueError('Joshua Tree wheel contact grids do not match the granite models.')
+
+
 def check_stops(src):
     # Share one list with the launcher. A stale landscape cache can have
     # the right number of parks and still point at the wrong survey.
@@ -126,14 +141,13 @@ def deliver(src,out):
             if surveys!=expected[tag[:4]]:
                 raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
             if tag=='JOTR-kit':
-                stones={'rock'+str(i) for i in range(12,29)}
-                assert data['files']['stoneCaps']['size']==len(stones)*193*193*2
-                assert stones.issubset(data['meshes'])
+                check_granite(data)
                 assert {'crossing0','lookoutPlate','lookoutRim0','horseRanch','horseSnag',
                         'stationVault','stationPhone','stationNotices','stationRock',
+                        'pitchTable','pitchRing','pitchBarbecue','pitchOne','pitchStake','shadeFork',
                         'stationSheep','stationPlanks','stationPassVault','stationSwing',
                         'stationGuide','stationGuideKerb','stationBox','stationTable','stationGrill',
-                        *('stationGroup'+str(i) for i in range(1,7)),
+                        *('stationGroup'+str(i) for i in range(1,14)),
                         'gateWestIn','gateWestOut','gateNorthIn','gateNorthOut','gateSouthIn','gateSouthOut',
                         'westTandem','westRest','northBooth','northKiosk','stationBajada','whip',
                         'poppy','lupine','joshua0','joshua1','joshua2','joshua3','joshua4'}.issubset(data['meshes'])
