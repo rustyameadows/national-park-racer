@@ -1010,6 +1010,91 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   if(a>.82){lit+=dye*(.128+.78*u.site.w);}
   return vec4f(openAir(p,v,lit),1.);
  }
+ // Individually cut Joshua Tree monuments. The face stencil and actual
+ // cuts use the same millimetre space. Each plank continues underneath the
+ // pigment. The tree, bison and small script are carved into the wood.
+ if(k==55u){
+  let plank=a<.18;
+  let carving=a>.39&&a<.505;
+  let board=plank||carving;
+  let fastener=a>.19&&a<.31;
+  let label=textureSample(badge,linearSampler,i.uv).rgb;
+  let text=select(.0,label.r,a>.11&&a<.132);
+  let isFace=a>.432&&a<.463;
+  let green=select(.0,label.b,isFace);
+  let cream=select(.0,label.g,isFace);
+  let paint=max(text,max(green,cream));
+  let surface=i.local;
+  let clay=triplanar(mineral,surface*2.136+vec3f(.47,.29,.96),i.init);
+  let sand=triplanar(mineral,surface*5.64,i.init);
+  let layer=triplanar(mineral,surface*.658+vec3f(.04,.3,.14),i.init);
+  let aggregate=.392*clay.r+.31*sand.g+.298*clay.b;
+  let boardSpace=select(surface.xy,surface.yx,carving);
+  let knot=.128*layer.b+.029*clay.g+.006*sand.b;
+  let curl=boardSpace.y-.056*smoothstep(.2,.53,layer.r)*layer.r+knot*.34;
+  let splinter=textureSample(mineral,repeatSampler,vec2f(boardSpace.x*.281,curl*6.42));
+  let thin=textureSample(mineral,repeatSampler,vec2f(boardSpace.x*.9,curl*17.21+splinter.g*.171));
+  let wood=.486*splinter.r+.31*thin.g+.204*splinter.b;
+  let checks=smoothstep(.67,.931,thin.a*.61+splinter.r*.49);
+  let split=smoothstep(.51,.87,layer.g+.093*thin.r)*checks;
+  let masonry=a>.686&&a<.714;
+  let units=i.uv/vec2f(.4064,.1016);
+  let brick=units+vec2f(floor(units.y)*.5,0.);
+  let halfCell=abs(fract(brick)-.5);
+  let pixel=max(fwidth(units.x)*4.,fwidth(units.y));
+  let resolve=1.-smoothstep(.25,1.08,pixel);
+  let joint=resolve*(1.-smoothstep(.018,.057+pixel*.34,min(.5-halfCell.y,(.5-halfCell.x)*4.)));
+  let brickTint=1.+.139*resolve*(fract(dot(floor(brick),vec2f(.7325,.372)))-.5)-.267*joint;
+  // Booted blocks and curved returns share a 42 cm tile of fine grain.
+  // Derivatives are taken before wrapping into the spare green/blue area.
+  let axisZ=abs(i.init.z)>abs(i.init.x);
+  let cap=abs(i.init.y)>.728;
+  let course=select(select(surface.zy,surface.xy,axisZ),surface.xz,cap);
+  let block=course*2.38+layer.rr*.048+clay.gg*.011;
+  let dx=dpdx(block)*.25;let dy=dpdy(block)*.25;
+  let mill=fract(block)*.25;
+  let detail=1.-smoothstep(.014,.073,max(length(dx),length(dy)));
+  let chip=textureSampleGrad(badge,linearSampler,mill+vec2f(1488.,904.)/2048.,dx,dy).gb;
+  let pores=textureSampleGrad(badge,linearSampler,mill+vec2f(1488.,1496.)/2048.,dx,dy).g;
+  let sandCast=(pores-.467)*detail;
+  let marbled=clamp(.934+.654*(aggregate-.48)+.497*(layer.g-.5)+1.28*sandCast,.22,1.52);
+  let boardTone=max(.424,.959+1.81*(wood-.5)+.617*(layer.g-.5)-.55*split);
+  var base=pigment(i.ink.rgb)*select(marbled,boardTone,board);
+  base*=select(1.,brickTint,masonry);
+  let ink=clamp(.839+.221*wood-.09*checks,.535,1.);
+  let teal=select(vec3f(.004,.044,.055),vec3f(.013,.008,.007),surface.y<1.166);
+  base=mix(base,teal*boardTone,green);
+  base=mix(base,vec3f(.954,.876,.74)*ink,cream);
+  base=mix(base,vec3f(.903,.877,.827)*ink,text);
+  // Darken only the shoulders of the grooves. Grain is much finer than
+  // the chiseled profile, with a different highlight width on the paint.
+  let shelf=1.-1.47*paint*(1.-paint)*(1.-smoothstep(4.,21.,dist));
+  let gouge=(.0037-.0011*green)*paint;
+  let grainDepth=wood*.0018-.0038*split-gouge;
+  // Pre-filtered surface gradients in local coordinates give aggregate
+  // and wood continuous highlights in a slow, close pass.
+  let stoneGrain=(vec3f(chip,.5)-vec3f(.5))*detail;
+  let casts=select(select(stoneGrain.zyx,stoneGrain,axisZ),stoneGrain.xzy,cap);
+  let grit=mineralSlope(surface*.811,i.init)*.487+1.473*casts;
+  let scratch=mineralSlope(surface*select(vec3f(.81,2.74,.56),vec3f(2.6,.74,.56),carving),i.init)*.213;
+  let gn=select(grit,scratch,board);
+  let slope=vec3f(gn.x*i.open.x-gn.z*i.open.y,gn.y,gn.z*i.open.x+gn.x*i.open.y);
+  let roughN=inclined(normal,slope*close*select(1.,.17,fastener));
+  let n=relief(p,roughN,select(-.0034*joint,grainDepth,board),.73*close);
+  let vis=seeSun(p,normal);
+  let atm=1.-u.track.y;
+  let mount=(surface.xy-vec2f(1.663,1.527))/vec2f(.001862,-.001812)+vec2f(1742.,419.);
+  let contact=textureSample(badge,linearSampler,clamp(mount,vec2f(1459.,5.),vec2f(2018.,836.))/2048.).gb;
+  let shadow=dot(contact,vec2f(.427,.372))*select(0.,1.,a>.61&&a<.623&&surface.z>.53);
+  let ao=mix(.48,1.,smoothstep(-.06,.75,surface.y))*(1.-shadow);
+  let sky=(vec3f(.393,.513,.682)+vec3f(.144,.095,.045)*(.64-.4*n.y))*ao*(1.-.88*u.site.w);
+  let sun=vec3f(1.473,1.142,.808)*sat(dot(n,u.sun.xyz))*vis*atm*(1.-.37*shadow);
+  let rough=select(select(.82,.641,board),.405,fastener);
+  let shine=spec(n,v,u.sun.xyz,rough,vec3f(.032))*vis*.41;
+  var lit=base*(sky+sun)*wheelShadows(p).x*shelf+shine;
+  lit+=text*vec3f(.136,.111,.085)*atm;
+  return vec4f(openAir(p,v,lit),1.);
+ }
  if(k==47u){
   // Bleached granite masonry, straight grain on the booth and a reflection
   // in each pane. Quarter-turn the grain at sill and lintel height.
@@ -1272,6 +1357,11 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let radiance=(.167+.41*rim+.55*facing+.78*spine)*(.26+.77*max(.0,n.y));
   l+=gold*living*vis*(radiance+rim*facing*1.46);
   l+=albedo*spine*(.098+.077*rim)*(1.-u.site.w);
+ }
+ if(k==57u&&a>.66){
+  // Thin petals catch transmitted light even when the camera looks
+  // into a backlit spray. Keep this on the florets, off the canes.
+  l+=albedo*(vec3f(.31,.285,.274)+vec3f(.47,.374,.266)*(rim+.57*facing)*vis)*(1.-.92*u.site.w);
  }
  if(isStone||wood>.2){l+=spec(n,v,u.sun.xyz,.59-.27*wet,vec3f(.027))*vis*(.38+.53*wet);}
  if(k==34u){

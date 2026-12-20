@@ -6,6 +6,7 @@ import {pullouts,pointParking,ridgeParking,solParking} from './pullouts.js';
 import {foundation} from './boulevard.js';
 import {landing,abutment,west,bank} from './mora.js';
 import {pointGrade,apron as pointApron} from './glacier.js';
+import {arrivals,landingY} from './arrivals.js';
 import {junction} from './pass.js';
 import {apron} from './garden.js';
 import {lighting} from './insolation.js';
@@ -98,7 +99,7 @@ export class Field extends District {
     h0=h1;
    }
   }
-  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a)}
+  if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a);arrivals(x,z,a)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a);pointParking(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
   this.road=a;this.bed=fall;this.junctions=junctions;
@@ -264,6 +265,7 @@ export class Field extends District {
     else if(c===80&&d<=road+(kind===6?2.21:1.54))c=60;
    }
   }
+  if(this.meta.code==='JOTR'&&distance<512)h=landingY(x,z,h+this.datum)-this.datum;
   if(this.alpine&&distance<292)h=ledge(x,z,h+this.datum)-this.datum;
   if(this.precision&&atView(x,z))h=finish(h,x,z);
   if(this.meta.code==='YOSE'&&inArea(x,z)){

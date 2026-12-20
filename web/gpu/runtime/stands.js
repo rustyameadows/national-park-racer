@@ -49,6 +49,8 @@ function thresholds(k){
  if(k.startsWith('bore'))return [2060];
  if(k.startsWith('ridge'))return [57,216];
  if(k.startsWith('point'))return [410];
+ if(k==='gateEntry'||k==='gateExit')return [19,331];
+ if(k.startsWith('gate'))return [29,364];
  if(k.startsWith('pass'))return [365];
  if(k.startsWith('grove'))return [238];
  if(k.startsWith('sequoia'))return [69,198,677];
@@ -69,6 +71,8 @@ function thresholds(k){
  if(k.startsWith('litter'))return [10,20,32];
  if(k.startsWith('fern'))return [32,0,0];
  if(k==='smoke'||k==='verde')return [28,81,241];
+ if(k==='whip')return [13,37,121];
+ if(k==='poppy'||k==='lupine')return [11,24,53];
  if(k.startsWith('ocotillo'))return [9,42,137];
  if(k==='juniper')return [27,52,160];
  if(k.startsWith('cholla'))return [16,39,103];
@@ -104,7 +108,7 @@ export class Stands{
     sites.push({...v,samples,centers});
    }
    for(const [key,flag] of [['vb',GPUBufferUsage.VERTEX],['ib',GPUBufferUsage.INDEX]])this[key]=await read(key,flag);
-   for(const [key,name] of [['leaves','crown'],['sky','sky']])if(kit.files[key]){
+   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions']])if(kit.files[key]){
     const b=await createImageBitmap(new Blob([await read(key)],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
     this[name]=await textures(d)(name,b);
    }
@@ -132,10 +136,10 @@ export class Stands{
    const heights=kit.heights||[];
    this.surveys=heights.filter(e=>e.step===1);
    this.relief=Object.fromEntries(heights.map(e=>[e.name,e.files]));
-   r.buildQueue.nursery({keys,sites,lite:r.lite,banks,heights});
+   r.buildQueue.nursery({keys,sites,lite:r.lite,banks,heights,arms:kit.arms});
    this.ready=true;ok=true;
   }finally{
-   if(!ok)for(const k of ['vb','ib','crown','sky','models','shade','blockers'])this[k]?.destroy();
+   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','models','shade','blockers'])this[k]?.destroy();
   }
  }
  prep(patch){
@@ -235,6 +239,7 @@ export class Stands{
   if(!view.floraBase){
    const ink=view.plantInks.slice();
    if(this.crown)ink[3]=this.crown;
+   if(this.inscriptions)ink[6]=this.inscriptions;
    if(this.sky){
     // The sky draw does not need the survey field. Bind the second sky
     // there so the home sky can dissolve into it on a through drive.

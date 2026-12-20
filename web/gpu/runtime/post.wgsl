@@ -98,9 +98,11 @@ fn cameraTilt(uv:vec2f,z:f32,here:vec3f,rand:f32)->vec3f{
  return total/7.;
 }
 fn luminance(x:vec3f)->f32{return dot(x,vec3f(.2126,.7152,.0722));}
-fn glow(uv:vec2f)->vec3f{
+fn glow(uv:vec2f,phase:f32)->vec3f{
  if(mode==0){return vec3f(0.);}
- var b=vec3f(0.);var dir=vec2f(1.,0.);let loops=select(7,13,mode==2);
+ // Fixed offsets leave a second legible copy of bright signs on the wood.
+ // Rotate the filter per pixel. Keep it still across consecutive frames.
+ var b=vec3f(0.);var dir=vec2f(cos(6.283*phase),sin(6.283*phase));let loops=select(7,13,mode==2);
  for(var i=0;i<loops;i++){
   let r=(f32(i)+.35)/f32(loops);
   let x=color(uv+dir*(1.+r*r*19.)/u.range.yz);
@@ -126,7 +128,7 @@ fn grade(c:vec3f)->vec3f{
  let beam=select(shafts(z,r,noise),vec3f(0.),u.site.y>.5||u.site.w>.5);
  var x=select(cameraTilt(uv,z,color(uv),noise),color(uv),u.site.y>.5);
  x*=vec3f(ambient,ambient*.94+.06,ambient*.84+.16);
- x+=beam+glow(uv);
+ x+=beam+glow(uv,noise);
  x*=mix(.848,1.015,u.track.y);
  let radial=uv-.5;
  x*=1.012-.831*sq(dot(radial,radial))-.189*dot(radial,radial);

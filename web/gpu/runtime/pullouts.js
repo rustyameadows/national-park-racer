@@ -30,7 +30,7 @@ const outlines=[
 ];
 // Preserve the signed distance at the rim. Plain binary coverage makes
 // the paving edge a flight of 50 cm steps when seen from the kart.
-function sweep([x,z,p]){
+export function sweep([x,z,p]){
  const rows=[],ys=p.filter((_,i)=>i%2),top=Math.min(...ys),end=Math.max(...ys);
  const xs=p.filter((_,i)=>!(i%2)),left=Math.min(...xs)-4,right=Math.max(...xs)+4;
  // Each segment only affects a narrow band beside its two ends.
@@ -130,7 +130,7 @@ export function ridgeParking(cx,cz,map){
  ].map(sweep);
  paint(alpine,cx,cz,map);
 }
-function paint(sites,cx,cz,map,blendLane=false){
+export function paint(sites,cx,cz,map,blendLane=false){
  for(const site of sites){
   if(cx+256<site.x||cz+256<site.z||cx>site.x+498||cz>site.z+520)continue;
   for(const [v,left,row] of site.rows){
@@ -143,6 +143,7 @@ function paint(sites,cx,cz,map,blendLane=false){
     const k=4*(j*1024+i),kind=map[k+1]&7;
     const old=Math.abs((map[k]-128)*32+(map[k+1]>>3));
     if(kind===6){
+     if(blendLane==='shoulder'&&old<1024)continue;
      if(blendLane)gap=Math.min(gap,Math.max(0,old-495));
      else if(old<1520)continue;
     }

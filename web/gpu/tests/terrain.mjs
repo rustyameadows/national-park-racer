@@ -46,7 +46,7 @@ function terrain(code){
  const f=new Field(meta,...['ridges','lines','rim'].map(k=>load(meta.files[k])),original.visit.extent,original.scale);
  for(const e of json(code+'-kit').heights||[])f[e.name]=heights(e,load(e.files));
  if(plots.banks)f.banks=new Banks(load(plots.banks));
- f.kit=nursery({keys:Object.keys(json(code+'-kit').meshes),sites:plots.sites.map(s=>({
+ f.kit=nursery({arms:json(code+'-kit').arms,keys:Object.keys(json(code+'-kit').meshes),sites:plots.sites.map(s=>({
   ...s,centers:load(s.centers),samples:load(s.samples)
  }))});
  return f;
@@ -163,6 +163,55 @@ function testJunctions(f){
  }
  console.log(f.meta.code,'junctions',found.size);
 }
+function testBoundaries(f){
+ const kit=json('JOTR-kit');
+ const station=(name,u,v,level,plant)=>{
+  const p=patch(f,snap(u),snap(v));
+  const {actors,colliders}=p.vegetation;
+  const find=(k)=>{
+   const id=f.kit.ids.get(k);
+   assert(id!=null,'Absent mesh '+k);
+   for(let i=0;i<actors.length;i+=10)if(actors[i]===id)return actors.slice(i+1,i+10);
+   assert.fail('Not placed '+k)
+  };
+  find(plant);
+  const [x,y,z]=find('gateEntry');
+  assert(Math.abs(f.datum+y-level)<.11,'Incorrect monument grade at '+name);
+  for(const part of ['In','Out']){
+   const key='gate'+name+part;
+   const [a,b,c,,,,yaw]=find(key),co=Math.cos(yaw),si=Math.sin(yaw);
+   const arm=kit.arms[key];
+   assert(arm.length>57&&arm.length<132);
+   for(const [dx,dz,r,h] of arm){
+    const px=a+co*dx-si*dz,pz=c+si*dx+co*dz;
+    const exposed=h+b-contact(p,px,pz);
+    assert(exposed>.18&&exposed<1.33,name+' wall exposure '+exposed+' at '+px+' / '+pz);
+    let hit=false;
+    for(let i=0;i<colliders.length;i+=5){
+     if(Math.hypot(colliders[i]-px,colliders[i+1]-pz)<.012&&
+       Math.abs(r-colliders[i+2])<.005&&Math.abs(b+h-colliders[i+3])<.012){hit=true;break}
+    }
+    assert(hit,name+' '+part+' missing wall contact');
+   }
+  }
+  const near=f.nearest(x,z,30,6);
+  assert(near?.distance>7.9&&near.distance<11.2);
+  for(let t=-28;t<=25;t++){
+   const a=Math.atan2(near.way.dx,-near.way.dz);
+   const lane=f.nearest(near.x+t*Math.sin(a),near.z-t*Math.cos(a),8,6);
+   assert(lane,name+' truncated highway');
+   assert.equal(surface(p,lane.x,lane.z),5);
+   for(let i=0;i<colliders.length;i+=5)assert(
+    Math.hypot(colliders[i]-lane.x,colliders[i+1]-lane.z)>colliders[i+2]+3.03,
+    name+' masonry or planting blocks the lane at '+t);
+  }
+ };
+ station('West',-8752,-8693,1069.56,'joshua3');
+ station('North',12390,-7156,862.64,'cholla1');
+ station('South',34589,37270,549.79,'whip');
+ assert(kit.meshes.gateEntry[0][0]>kit.meshes.gateEntry[1][0]*8);
+}
+
 function testParkBoulevard(f){
  // Samples in parking bays, a turn, and undisturbed islands. The same
  // half-metre mask is consumed by the kart, plants and the road shader.
@@ -361,6 +410,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
  if(code==='JOTR'){
   testGranite(f);
   testParkBoulevard(f);
+  testBoundaries(f);
  }else if(code==='YOSE'){
   const granite=patch(f,4800,-64);
   for(const [x,z] of [[4776,-56],[4870,-55],[4832,-126]]){

@@ -1,0 +1,138 @@
+// Joshua Tree. All coordinates in local park metres. Right is the
+// arriving visitor's right. Forward is uphill, towards the interior.
+import {flourish} from './april.js';
+import {paint,sweep} from './pullouts.js';
+
+function site(x,z,bearing,level,rise){
+ const yaw=bearing*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
+ return {x,z,yaw,c,s,level,rise,at:(u,v)=>[x+u*c+v*s,z+u*s-v*c]};
+}
+export const west=site(-8751,-8692.3,100.5,1069.57,.05);
+export const north=site(12390.8,-7155.6,180,862.37,.057);
+export const south=site(34589.1,37269.5,8.3,549.98,.043);
+export const plaza=site(-8132.9,-8261.4,160.3,1111.13,.041);
+export const booth=site(12391.49,-7024.88,178.3,869.17,.053);
+// Two surveyed centres per sign. The west ones predate the new fee plaza.
+const monuments=[
+ [west,-8753.36,-8682.91,-8749.93,-8700.78],
+ [north,12381.86,-7155.49,12400.64,-7155.69],
+ [south,34599.47,37271.11,34580.74,37268.31]
+];
+
+// The public road lines are clipped at the unit boundary. A little more
+// of each approach from the aerial keeps the asphalt in the rear view.
+// No change to park containment, travel limits or protected inholdings.
+export function alignment(coords){
+ const xy=Float64Array.from(coords);
+ const x=xy.filter((_,i)=>!(i%2)),z=xy.filter((_,i)=>i%2);
+ return {xy,west:Math.min(...x),east:Math.max(...x),north:Math.min(...z),south:Math.max(...z)};
+}
+export function approaches(meta,roads){
+ for(const road of roads){
+  const name=meta.names[road.name];
+  if(name==='Utah Trl'&&road.south> -7200)road.kind=6;
+  if(name==='Quail Springs Rd'&&road.east< -8770){
+   Object.assign(road,{kind:6},alignment([-8772.7,-8695.5,-8774.85,-8695.63,-8786,-8695.68,
+    -8797,-8695.12,-8810,-8693.86,-8823,-8691.82,-8836,-8688.94,-8850,-8684.98,
+    -8870,-8678.66,-8889,-8672.94,-8903,-8669.33,-8919,-8665.98,-8933,-8663.41,
+    -8949,-8661.1,-8964,-8659.42,-8982,-8657.86,-9004,-8656.71,-9033,-8655.81,
+    -9051,-8655.26,-9063,-8654.59,-9074,-8653.76,-9085,-8652.32]));
+  }
+  if(name==='Rainbow Ridge Rd'&&road.south> -8700){
+   Object.assign(road,{kind:4},alignment([-8772.7,-8695.5,-8773.8,-8707,-8774.38,-8720.75,
+    -8775.1,-8730.1,-8775.8,-8740.9,-8775.88,-8765]));
+  }
+ }
+ roads.push({kind:4,name:0,...alignment([-8779.1,-8695.55,-8779.65,-8688.3,-8782.5,-8679.9,
+   -8786.35,-8670.3,-8791.5,-8659.4,-8799.2,-8650.4,-8806.4,-8641])});
+ roads.push({kind:6,name:meta.names.indexOf('Cottonwood Springs'),...alignment([
+  34587.7,37279.4,34586.25,37289.6,34584.69,37300,34583.07,37310.8,34581.81,37321.6,
+  34580.65,37333.2,34579.51,37347.1,34578.55,37365.8,34577.91,37385.9,
+  34577.06,37420,34576.03,37461.7,34574.88,37500,34573.76,37540,34572.47,37585])});
+}
+
+// A short landing under the masonry, blended into the actual crossfall.
+// The main highway retains the original centreline.
+function ease(t){return t<=0?0:t>=1?1:t*t*(3-2*t)}
+function bed(q,u,v){
+ const d=Math.abs(u),f=ease((d-3.2)/4.31);
+ if(q===north){
+  const desert=ease((d-10)/8)*ease((v+17)/7);
+  const rise=u<0?.282-.053*v:.261-.041*v;
+  return 862.37+.057*v+f*((.265-.013*v)*(1-desert)+rise*desert);
+ }
+ if(q===south){
+  const side=u<0?.085:.178;
+  return 549.98+.043*v-f*(side+(u<0?.006:0)*-v)+
+   (u>0?.169*ease((u-14)/5)*ease((v+12)/6):0);
+ }
+ // At West, the long wall descends alongside the gravel shoulder.
+ const cross=u<0?.348*ease((d-10)/4.2):0;
+ return 1069.57+.05*v-cross+f*(u<0?.048:.005)+
+  (u<0?.0165:.019)*v*ease((d-9)/10);
+}
+export function landingY(x,z,h){
+ if(!((x< -8000&&x> -8850&&z< -8110&&z> -8750)||(x>12330&&x<12444&&z< -6930&&z> -7220)||(z>37200&&z<37321&&x>34540&&x<34638)))return h;
+ const q=x<0?west:z>0?south:north;
+ const dx=x-q.x,dz=z-q.z;
+ const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
+ const blend=ease((32-Math.abs(u))/10)*ease((31-Math.abs(v+8))/12);
+ if(blend)h+=(bed(q,u,v)-h)*blend;
+ return h;
+}
+
+function shape(q,points){
+ const coords=[];
+ for(let i=0;i<points.length;i+=2)coords.push(...q.at(points[i],points[i+1]));
+ return apron(coords);
+}
+function apron(xy){
+ const x=Math.floor(Math.min(...xy.filter((_,i)=>!(i%2))))-4,z=Math.floor(Math.min(...xy.filter((_,i)=>i%2)))-4;
+ return sweep([x,z,xy.map((v,i)=>Math.round((v-(i%2?z:x))*2))]);
+}
+let bays;
+export function arrivals(cx,cz,map){
+ if(!monuments.some(([q])=>Math.abs(q.x-cx)<315&&Math.abs(q.z-cz)<315))return;
+ bays??=[
+  // Utah Trail west shoulder and the unstriped pair of aprons at Cottonwood.
+  shape(north,[1.9,-43,9.1,-30,14.1,-22,15.4,-17,15.4,-13,14.2,-12,3.4,-12,1.9,-8]),
+  shape(south,[2.4,-36,5.69,-30,9.37,-21.98,13.47,-17.54,15.32,-12.22,14.06,-4.92,12.35,-.46,10.1,-.41,4.28,.42,2.4,.7]),
+  shape(south,[-2.4,-25.5,-10.59,-14.68,-17.83,-9.37,-18.14,-6.59,-13.95,-2.04,-8.62,-.68,-6.18,-.6,-3.92,1.25,-2.4,1.6])
+ ];
+ paint(bays,cx,cz,map,'shoulder');
+}
+
+export function arrivalClear(x,z,r){
+ if(x< -8840||x>34672)return false;
+ const q=x<0?west:x>30000?south:north;
+ if(Math.abs(q.x-x)>31||Math.abs(q.z-z)>35)return false;
+ const dx=x-q.x,dz=z-q.z;
+ const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
+ return Math.abs(u)<20.9+r&&v> -17-r&&v<3.7+r;
+}
+export function welcome(cx,cz,put,colliders,stain,base,arms){
+ for(const [q,x1,z1,x2,z2] of monuments){
+  if(Math.abs(cx-q.x)>412||Math.abs(cz-q.z)>412)continue;
+  for(const entry of [true,false]){
+   const x=entry?x1:x2,z=entry?z1:z2;
+   const dir=entry?1:-1,phi=q.yaw+(entry?0:Math.PI);
+   const half=entry?2.3875:1.829;
+   const y=base(x,z)-.012;
+   put(entry?'gateEntry':'gateExit',x,y,z,1,1,1,phi,1);
+   const wall='gate'+(q===west?'West':q===north?'North':'South')+(entry?'In':'Out');
+   put(wall,x,y,z,1,1,1,phi,1);
+   function block(a,b,r,t){
+    const px=x+a*dir*q.c-b*q.s,pz=z+a*dir*q.s+b*q.c;
+    if(Math.abs(cx-px)<140&&Math.abs(cz-pz)<140)colliders.push(px,pz,r,y+t,0);
+    stain(px,pz,Math.max(.79,r*2.43),.68,0);
+   }
+   for(let j=-5;j<=5;j++){
+    const a=(half-.43)*j/5;
+    block(a,0,.565,(entry?2.23:1.36)+(a>half-1.47?(entry?.31:.164):0));
+   }
+   // Arc contacts have their own height, so tires can clear the low arm.
+   for(const [a,b,r,t] of arms[wall])block(a,b*dir,r,t);
+   if(Math.abs(cx-x)<202&&Math.abs(cz-z)<202)flourish(put,stain,base,q,x,z,entry);
+  }
+ }
+}

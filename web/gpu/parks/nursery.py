@@ -15,7 +15,7 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
-import stone_caps
+import stone_caps,mission,spring
 import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -232,7 +232,7 @@ class Library:
         for i,name in enumerate(('heel','crown','blade','shelf','quoin','round','mitten','corner','heel','crown','shelf','round')):
             s=Stone(name,0,0,.63,1.08,.92,1.,i*27,i%5*3-6,(i%4-2)*6,.53+.126*(i%3),3441+i*73)
             self.add('rock'+str(i),34,[s.faces(n) for n in (13,6,2)])
-            self.add('pebble'+str(i),40,[s.faces(n) for n in (2,1)])
+            self.add('pebble'+str(i),40,[s.faces(n) for n in ((3,2) if desert else (2,1))])
         if desert:
             crowns=[]
             for i in range(len(JOINTS)):
@@ -255,6 +255,8 @@ class Library:
         if desert:
             prospect.architecture(self)
             twin.fixtures(self)
+            entrance_stencil,arms=mission.build(self)
+            spring.build(self)
             full=Library()
             tunnel=span.build(self,full)
             focus=dict(x=14522,z=2930,range=1222,meshes=full.mesh,
@@ -271,12 +273,14 @@ class Library:
                        files=dict(vb=store(np.vstack(full.v),predict=True),ib=store(np.hstack(full.f),predict=True)))
         files={'vb':store(np.vstack(self.v),predict=True),'ib':store(np.hstack(self.f),predict=True)}
         if desert:
+            files['inscriptions']=store(entrance_stencil)
             files['stoneCaps']=store(np.vstack(crowns).ravel())
             files['arches']=store(tunnel)
         files['sky']=store(np.fromfile(HERE/'skull/paint/sky.png','u1'))
         if desert:files['leaves']=store(np.fromfile(HERE/'skull/paint/leaves.png','u1'))
         print(key,len(self.mesh),'species and shapes',self.index,'vertices',self.offset//3,'triangles',round(bytes_on_disk(files)*1.e-6,2),'MB')
         kit=dict(version=1,code=key,meshes=self.mesh,files=files,focus=focus)
+        if desert:kit['arms']=arms
         if key in prospect.SURVEYS:kit['heights']=prospect.layers(store,key)
         save(key+'-kit',kit)
 if __name__=='__main__':

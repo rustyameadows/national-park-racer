@@ -82,6 +82,12 @@ fn world(v:Vertex)->Out {
    let amount=(sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024;
    p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
   }
+  if(k==57u){
+   let phase=u.track.x*1.77+dot(vec2f(a.a.w,a.c.w),vec2f(.243,-.117));
+   let wind=sin(phase)*.57+.28*sin(phase*1.883+p.x*1.46)+.15*sin(phase*3.02+1.307*p.z);
+   let leaf=max(p.y,0.);
+   p+=vec3f(.751,-.045,.329)*wind*leaf*(.026+.009*leaf);
+  }
   if(k==53u){
    let age=v.ink.g;
    let splash=sin(23.*age+v.uv.x*11.+u.track.x*5.41);
@@ -91,15 +97,19 @@ fn world(v:Vertex)->Out {
    let rate=u.track.x*1.48+p.z*.59;
    p+=vec3f(.57*sin(rate),.46*cos(rate),.21*sin(rate*.87))*v.uv.y;
   }
-  let t=vec4f(p,1.);
-  var pos=vec3f(dot(a.a,t),dot(a.b,t),dot(a.c,t));
+  // Shift the anchor before adding the mesh offset. At Cottonwood the
+  // world coordinate is ~60 km. Rounding every vertex there used to turn
+  // the thin cuts in signs, hinges and brackets into millimetre steps.
+  let anchor=vec3f(a.a.w,a.b.w,a.c.w);
+  var deltaP=vec3f(dot(a.a.xyz,p),dot(a.b.xyz,p),dot(a.c.xyz,p));
+  let pos=anchor+deltaP;
   if((k==36u||k==37u||k==35u||k==41u)&&p.y<1.98){
    let root=vec2f(a.a.w,a.c.w);
    let delta=abs(pos.xz-u.region.xy);
    let strength=(1.-smoothstep(97.,124.,max(delta.x,delta.y)))*
     (1.-smoothstep(.33,select(.67,1.98,k==36u),p.y));
    if(strength>.001){
-    pos.y+=strength*clamp(floorAt(pos.xz)-floorAt(root),-2.6,2.6);
+    deltaP.y+=strength*clamp(floorAt(pos.xz)-floorAt(root),-2.6,2.6);
    }
   }
   if(k==45u){
@@ -111,13 +121,14 @@ fn world(v:Vertex)->Out {
    let range=length(u.eye.xyz-(pos*u.weather.w-u.art.xyz))/u.weather.w;
    let spread=smoothstep(860.,2490.,range);
    let blown=(1.71+6.46*v.ink.a)*sweep*wind;
-   pos.x-=spread*(13.+t*30.)+.74*blown;
-   pos.z-=spread*(4.+t*9.)-.66*blown;
+   deltaP.x-=spread*(13.+t*30.)+.74*blown;
+   deltaP.z-=spread*(4.+t*9.)-.66*blown;
   }
-  o.world=pos*u.weather.w-u.art.xyz;
+  o.world=(anchor*u.weather.w-u.art.xyz)+deltaP*u.weather.w;
   let x=a.a.xyz;let y=a.b.xyz;let z=a.c.xyz;
   o.n=safeUnit(vec3f(dot(cross(y,z),n),dot(cross(z,x),n),dot(cross(x,y),n)));
   o.position=toScreen(o.world);o.ink=v.ink;o.extra=a.ink;o.local=p;o.init=n;o.uv=v.uv;o.kind=k;o.open=vec2f(1.);
+  if(k==55u){o.open=normalize(vec2f(a.a.x,a.c.x));}
   return o;
  }
  if(k>=16u&&v.uv.y>0.){
