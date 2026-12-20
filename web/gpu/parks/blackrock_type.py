@@ -27,6 +27,8 @@ PEN = {
  'C': 'M11.9 2 C6.24 -3.1 .1 .73 .1 7 C.1 13.96 7 16.16 12 11.9'
 }
 SERIF = {
+ 'H': 'M-2 0 L2 0 M8 0 L12 0 M-2 14 L2 14 M8 14 L12 14',
+ 'm': 'M-1.6 5 L0 5 M-1.83 14 L2 14 M4 14 L8 14 M10 14 L14 14',
  'A': 'M-2 14 L2 14 M8 14 L12 14',
  'B': 'M-2 0 L1 0 M-2 14 L1 14',
  'C': 'M11.9 .1 L11.9 3.84 M11.95 10.4 L11.95 13.92',
@@ -73,7 +75,9 @@ def title(draw, text, x, y, width, height, gap, ratio):
 # Anisotropic on the page, square letters on the meshes. Leave a
 # gutter around each block, including the two window silhouettes.
 SUITES = {
-    'body':(7,1776,1020,264),
+    'body':(7,1776,1020,216),
+    'horse':(8,2001,177,39),
+    'yard':(198,2001,73,39),
     'top':(1056,1680,492,92),
     'wild':(1056,1782,492,258),
     'flora':(1560,1680,480,210),
@@ -88,8 +92,22 @@ SUITES = {
 def arrival(page):
     for key,(x,y,w,h) in SUITES.items():
         ratio={'body':.48,'wild':.89}.get(key,1.)
-        panel=Image.new('L',(round(w*4*ratio),h*4))
+        panel=Image.new('L',(round(w*4*ratio),1056 if key=='body' else h*4))
         p=ImageDraw.Draw(panel)
+        if key=='yard':
+            # Preserve the visible strokes of an unclear inscription.
+            # The blot on the left and line lengths follow gallery #2.
+            p.ellipse((16,75,36,99),189)
+            for v,spans in [(20,[(63,93),(98,134),(142,184),(189,223)]),
+                            (68,[(61,100),(118,147),(153,190),(206,222),(230,263)]),
+                            (113,[(62,111),(117,161),(167,206)])]:
+                for a,b in spans:
+                    for i in range(a,b,7):
+                        offset=i*13%5
+                        p.rectangle((i,v+offset,i+4,v+19-(i%4)),144+i*19%98)
+                    p.rectangle((a,v+9,b,v+14),178)
+        if key=='horse':
+            title(p,'Horse Camp',32,24,645,82,5.23,ratio)
         if key=='top':
             lay(p,(0,0,4,4),'National Park Service',139,18,202,15,.17,.24)
             lay(p,(0,0,4,4),'U S Department of the Interior',187,43,298,15,.17,.27)

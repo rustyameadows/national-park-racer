@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {Granite} from '../runtime/stone-contacts.js';
 import {stones} from '../runtime/boulevard.js';
-import {contact,roadWidth} from '../runtime/land.js';
+import {contact,roadWidth,surface} from '../runtime/land.js';
 import {approach,groupTables} from '../runtime/camp-services.js';
 import {plots} from '../runtime/camp-map.js';
 import {campStones} from '../runtime/camp-bed.js';
@@ -22,6 +22,7 @@ export function campgrounds(f,kit,patch,load){
  natureCenter(f,kit,patch,load);
  blackApproach(f,patch);
  blackLoop(f,kit,patch,load);
+ horseCamp(f,patch);
  fork(f,patch,s);
  seating(f,patch,s);
  support(f,patch,kit,load,s);
@@ -117,6 +118,34 @@ function blackLoop(f,kit,patch,load){
   for(let k=0;k<c.length;k+=5){
    const gap=Math.hypot(c[k]-x,c[k+1]+6516.45)-c[k+2];
    assert(gap>.927,'drive-through clearance '+[x,c[k],c[k+1],gap]);
+  }
+ }
+}
+
+function horseCamp(f,patch){
+ const page=patch(f,-20224,-6592),{actors:a,colliders:c}=page.vegetation;
+ const found=(k,x,z)=>a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.041);
+ assert(found('yardGate',-20242.77,-6654.32)&&found('yardEnd',-20229.05,-6654.24));
+ for(const [x,z] of [[-20248.49,-6601.58],[-20229.14,-6598.4],[-20209.96,-6595.47],[-20194.85,-6636.16]]){
+  assert(found('pitchSandTable',x,z));
+  const y=contact(page,x,z);
+  for(let i=0;i<12;i++){
+   const h=contact(page,x+1.24*Math.sin(.524*i),z+1.24*Math.cos(.524*i));
+   assert(Math.abs(y-h)<.061,'horse table footing '+[x,z]);
+  }
+ }
+ for(const [x,z] of [[-20253.48,-6587.67],[-20232.04,-6584.05],[-20212.94,-6580.92]]){
+  assert(found('pitchRail',x,z));
+ }
+ // The gallery shows two simple gate ends and a drive straight through
+ // the middle row. Do not put the many booking pins here as obstacles.
+ for(let z=-6659;z< -6551;z+=.447){
+  const x=-20237;
+  if(z> -6651&&z< -6554)assert.equal(surface(page,x,z),6,'sand at '+z);
+  assert(Math.abs(contact(page,x,z+.5)-contact(page,x,z-.5))<.171,'yard grade '+z);
+  for(let j=0;j<c.length;j+=5){
+   const gap=Math.hypot(c[j]-x,c[j+1]-z)-c[j+2];
+   assert(gap>1.47,'horse camp access '+[x,z,c[j],c[j+1],gap]);
   }
  }
 }

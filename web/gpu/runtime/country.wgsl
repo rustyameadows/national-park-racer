@@ -850,6 +850,24 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let worn=mix(sunburn,pebbles,sat(.066+.123*seam+.237*ridge*seam+.141*tread));
   asphalt=mix(asphalt,mix(worn,pebbles,verge),mask);
  }
+ // Black Rock Horse Camp. Pale granitic sand. The paired tracks
+ // spread from the open entrance then disappear at the hitching rails.
+ if(desert&&kind==4.&&abs(p.x+20237.)<60.&&abs(p.z+6604.)<58.){
+  let q=p.xz-vec2f(-20236.6,-6656.);
+  let approach=q.x+.051*q.y+.041*(chip.g-.5);
+  let left=abs(approach+.0073*sq(q.y))-1.012;
+  let right=abs(approach-.00891*sq(q.y))-1.052;
+  let line=abs(approach-.159*q.y)-.978;
+  let arc=abs(length(q*vec2f(1.,.896)-vec2f(1.72,52.41))-38.83)-.989;
+  let wheel=max(max(exp(-sq(4.21*line)),exp(-sq(3.35*right))),
+   max(exp(-sq(3.75*left)),.88*exp(-sq(3.19*arc))));
+  let scuffed=wheel*sat(.758+.863*(grit.g-.541)+.792*(fines.g-.499));
+  let grain=sat(.517+.48*(chip.r-.5)+.62*(fines.g-.492)+.514*(variation-.489));
+  let sand=mix(vec3f(.264,.178,.111),vec3f(.732,.554,.359),grain);
+  let skin=sand*(.87+.315*scatter+.418*(grit.b-.49)+.384*(fines.r-.471)-.321*scuffed);
+  let edge=1.-smoothstep(47.,57.5,abs(q.y-52.)+.89*(grit.r-.533));
+  asphalt=mix(asphalt,skin,(1.-joint*transition)*(.969*edge));
+ }
  // Fine, pale wash gravel at Sheep Pass and on Geology Tour Road.
  // The darker compacted ruts follow the measured lane. Fade the pair
  // at intersections and across the wider stopping apron.

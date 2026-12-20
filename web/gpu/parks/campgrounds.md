@@ -96,3 +96,15 @@ concrete slabs and cantilevered seats follow that photograph and views
 from [62](https://www.recreation.gov/camping/campsites/3656) and
 [63](https://www.recreation.gov/camping/campsites/3702). The apron edges,
 smaller pipes, shrub spacings and iron rings are photo estimates.
+
+### Black Rock Horse Camp
+
+The [campground gallery](https://www.recreation.gov/camping/campgrounds/234723)
+shows a shared sand yard, two striped posts and a low pair of timber
+rails. The middle three tables and rails match the 2017 lidar. Positions
+of the fireboxes are estimated. Of the perimeter tables, the pair facing
+the middle hitch and the seat near the northeast brush are less certain.
+The secondary notice is reduced to visible strokes. The loose chain stops
+at the end of the gate. There is no collision wall across the opening.
+The striations in the gravel are an approximation of trailer tracks in
+the gallery. The twenty reservation points do not describe separate bays.

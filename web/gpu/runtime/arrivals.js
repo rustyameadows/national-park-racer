@@ -4,6 +4,7 @@ import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
 import {geology,guideApron} from './queen.js';
 import {centerLevel,parking} from './black-rock.js';
+import {horseSand} from './black-yard.js';
 import {paint,sweep} from './pullouts.js';
 
 function site(x,z,bearing,level,rise){
@@ -183,10 +184,14 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let serviceSpurs,picnicSpur;
+let serviceSpurs,picnicSpur,horseApron;
 let centerLots,dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
+ if(Math.abs(cx+20236)<333&&Math.abs(cz+6602)<336){
+  horseApron??=[apron(horseSand.flat())];
+  paint(horseApron,cx,cz,map,true,{field,fall});
+ }
  if(Math.abs(cx+20257)<342&&Math.abs(cz+6361)<320){
   centerLots??=parking.map(apron);
   paint(centerLots,cx,cz,map,true);
