@@ -235,8 +235,10 @@ def write_region(key,km2,base,roads,rim,names,cells,sky,coast):
               'horizon':sky}
     if key=='OLYM':manifest['pacific']=coast
     if key=='JOTR':
-        from skull.src.plots import markers
+        from skull.src.plots import markers,lanes,approaches
         manifest['jumbo']=markers()
+        manifest['jumboRoads']=lanes()
+        manifest['jumboApproach']=approaches()
     save(key+'-region',manifest)
     print(key,len(cells),'pages',round(total/1e6,2),'MB','base',sum(d['size'] for d in manifest['files'].values())//1000,'kB raw',flush=True)
 

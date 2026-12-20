@@ -22,7 +22,7 @@ Each area has its own references and exceptions. The 517 locations in this inven
 | [Indian Cove](https://irma.nps.gov/DataStore/Reference/Profile/2297129) | 114 | Includes groups. Distinct east and west loops, triangular registration board, granite-walled amphitheater and a long, sandy approach. |
 | [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), [62 individual pads](#cottonwood-reservation-loops), shaded group areas and swing grates. |
 | [Sheep Pass](https://irma.nps.gov/DataStore/Reference/Profile/2297128) | 6 | Existing group sites, rounded signs, multiple tables and large grills. Separate rings. |
-| [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | Original Skull Rock artwork. Several sites share a pull-in. Preserve the bespoke road mesh, camps and pads. |
+| [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | [Skull Rock trail and campground](#jumbo-rocks-and-the-skull-rock-trail). Use the post for arrival and the table for the label. |
 
 ## Trying a particular site
 
@@ -34,9 +34,22 @@ At about one pixel per metre, small brown site labels appear. Zoom another step 
 
 A booking number alone does not locate the table. We matched each plan to road bends, compared clearings to aerials, then checked elevations, slope and shadows in the point returns. Many small items are estimates. Adjacent numbers can be offset by a parking stall or two. A roof or a distinctive fin usually gives a better position than a picnic table. Compare the [park mobility guide](https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm) with current galleries before interpreting recent work. We retained the character of each site while making space for karts.
 
-- `runtime/camp-map.js` holds the seven newer sets of positions, one row per site. Group tables and canopies have extra positions in `camp-services.js`. Sheep Pass is in `heritage.js`. Jumbo Rocks uses `skull/art/camp.map`.
+- `runtime/camp-map.js` holds the seven newer sets of positions, one row per site. Group tables and canopies have extra positions in `camp-services.js`. Sheep Pass is in `heritage.js`. Jumbo Rocks uses [`plots.py`](skull/src/plots.py). The older paper map supplies ordering and some service fixtures.
 - `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
 - `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
+
+### Jumbo Rocks and the Skull Rock trail
+
+[Research and confidence](../../../geography/fieldwork/joshua-tree/camps/jumbo.md) · [Source models](skull/art/) · [Export the complete insert](../inspection.md#the-complete-skull-rock-and-jumbo-rocks-insert)
+
+The campground is part of the detailed Skull Rock layer. There are two places to check after an edit.
+
+1. The [atlas](skull/src/plots.py) supplies the corrected lanes, numbered table positions and roadside post positions to `JOTR-region`. In `jumboRoads` each entry contains the NPS ID, source vertex count, first X and Z, flattened corrected XZ pairs, and final X and Z. [The map](../runtime/camp-roads.js) matches both ends and the count. Branches 47 and 48 share their start and count. Match each road exactly once. The game places the kart near the post and aims it toward the table.
+2. [The local route](skull/src/journey.py) uses the same 25 traces for about 2.32 km of campground lanes. Each centreline is softened for steering. `course.campIds` links those map strokes back to the original NPS IDs. [Ground shaping](skull/src/courtyard.py) keeps the 60 parking outlines independent of through-lane widths. Compare both sides of the sandy turnout at 118, the painted bay at 122 and the steps across the road from the amphitheater.
+
+[Fixtures](skull/src/fittings.py) place all 124 tables, rings, grills and markers, the registration area, ten restroom buildings and the amphitheater with 26 separate concrete seats. The roof records are in geographic order. Only the JR10 label has been tied to the individual building. [Flora](skull/art/jumbo.flora) controls the plants that frame specific views. [The saddle](skull/art/saddle.stones) includes the perched rock south of 18. The boulder tops are metres above 1316 m, while the field records use absolute elevations. Dressings and temporary camps represent possible scenes.
+
+For edits to lettering or diagrams, run `src/wayfinding.py` in the isolated formation build with its survey and Cairo available, then review and update `skull/paint/signs.png`. The normal bake reads the saved sign atlas. Rebuild both `JOTR-skull` and `JOTR-region` if a site, fitting or trace moves. [The clearance test](../tests/jumbo.mjs) checks every table, approach, through lane and site map stroke against the packaged contact surface. It also probes the north steps, stage walk and restroom path.
 
 ### Belle
 

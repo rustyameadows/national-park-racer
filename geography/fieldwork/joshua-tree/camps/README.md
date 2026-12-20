@@ -18,7 +18,7 @@ Read the **most specific** evidence first. A site number identifies a visitor ar
 | Black Rock | [Plots](survey/br-numbered.csv), [east](survey/br-numbered-east.csv), [horse camp](survey/br-horse.csv), [building](survey/br-center.json) | Differentiate the visitor area, access lane and horse loop. |
 | Sheep Pass | [Group tables](survey/sheep-tables.csv), [cooking](survey/sheep-cooking.csv), [access](survey/sheep-access-cameras.csv) | Resolve clustered tables and separate level areas inside a group. |
 | Cottonwood | [A and B](cottonwood.md), [group shelters](survey/cotton-match-cameras.csv), [parking](survey/cotton-court-paths.json) | Keep the group numbers tied to photographs of the signs. Roof returns can hide the furniture. |
-| Jumbo Rocks | [How to read the survey](jumbo.md), [124 site records](survey/jumbo-crosswalk-v2.csv), [connected roads](survey/jumbo-roads-final.json) | Match a site from reverse views. Leave unverified numbers unassigned in the evidence. |
+| Jumbo Rocks | [How to read the survey](jumbo.md), [124 site records](survey/jumbo-crosswalk-v3.csv), [connected roads](survey/jumbo-roads-final.json) | Match a site from reverse views. Keep probable assignments and interpreted fixtures distinct. |
 
 ## Interpreting a control
 

@@ -22,7 +22,26 @@ Look in `index.json`. It is written last and includes the expected World fingerp
 | `colliders` | Five float32 values per footprint. X, Z, radius, top above datum and a flag used for low obstacles. [Granite surfaces](runtime/stone-contacts.js), shelters and crossings have additional tests. |
 | `skull-bed`, `skull-type`, `skull-lookup`, `skull-cap` | Present on a close approach. [Formation](runtime/formation.js) owns the area at X 9264–10608, Z 1480–2696. The already integrated bed is int16 in 1/128 m steps plus 46 m. The separate quarter-metre surface uses the lookup table and 64 × 64 blocks. Ignore negative lookup entries and samples below the bed. |
 
-**Skull Rock has its own geometry.** Draw [the detailed catalogue](bundles/JOTR-skull.json) as well as the regional patch. Its origin is `[10320,46,1800]`. Use `files.draws` to resolve the base draws and 243 detail groups in the original study. Select the closest available representation once per set. The place would look bare if you drew the regional ground and its surrounding trees alone. [Five photo studies](../../geography/fieldwork/joshua-tree/skull-rock/views.csv) give locations, lenses and attribution.
+**Skull Rock has its own geometry.** Draw [the detailed catalogue](bundles/JOTR-skull.json) as well as the regional patch. Its origin is `[10320,46,1800]`. Use `files.draws` and `pages` to resolve the base draws and streamed detail. Select the closest available representation once per set. The place would look bare if you drew the regional ground and its surrounding trees alone. [Five photo studies](../../geography/fieldwork/joshua-tree/skull-rock/views.csv) give locations, lenses and attribution.
+
+## The complete Skull Rock and Jumbo Rocks insert
+
+```sh
+python3 web/gpu/build/skull-data.py /tmp/parkbound-skull
+```
+
+Use Python 3.11+ and NumPy. This reads the [same catalogue](bundles/JOTR-skull.json) and expands its complete geometry, materials, signs, local light, sky, poses, trail, map and contacts into a fresh directory. `index.json` gives the expected World hash, file sizes, per-file SHA-256 digests, bounds, counts and page attributes. Its `sha256` is the canonical catalogue digest in [asset-lock.json](asset-lock.json). The plain files take roughly 336 MiB. The packed originals live in Git. Change the authored inputs and rebuild the catalogues if a placement needs editing.
+
+| Data | How to read it |
+|---|---|
+| `vb.bin`, `ib.bin` | Base geometry. The [28-byte layout](runtime/main.js) is float32×3 position at 0, snorm8×4 at 12, unorm8×4 at 16, float16×2 at 20, uint16×2 at 24. Each batch declares its own 16 or 32 index bits. |
+| `objects.bin` | 64-byte pose records. Three float32×4 rows with translation in W, then a float32×4 tint. The shader uses first instance + instance offset + the second vertex tag. Apply the pose in local game units. Divide by 1.62 then add (10320, 46, 1800) to obtain regional metres. |
+| `draws.json` | An array of base draws, per-page draw lists and the local course. A draw stores kind, index count, first index, base vertex, first instance, instance count, XYZ centre, XYZ half-extents, near, far and rock group. First index and base vertex count elements. Kind 1 is ground, 2 granite, 4 plants, 7 grit, 5 structures and 11 glass. Use [the shader](runtime/geometry.wgsl) and [materials](runtime/boulders.wgsl) with the common textures. |
+| `detail/` | Resolve each page ID against `index.pages` and its corresponding draw list. Draw a rock group once. Prefer layer 0 up close, layer 1 farther away, then the resident base. [Formation.draw](runtime/formation.js) owns visibility and ranges. The current insert has 1,605 groups in each tier and 242 streamed pages. Read the counts from the index. |
+| `bed.bin`, `type.bin`, `lookup.bin`, `cap.bin` | Byte-compatible with the `skull-` arrays from the patch export. The 2689 × 2433 bed has already been integrated. X is the fast axis. Add the 46 m offset after dividing signed heights by 128. The 84 × 76 signed lookup addresses 64 × 64 rock-top blocks. A negative entry means no upper block. Use [stone-contacts.js](runtime/stone-contacts.js) for step clearance. |
+| `course.json`, `tour.bin`, `pace.bin`, `look.bin`, `slow.bin` | The course is also the third entry in `draws.json`. Its local XZ paths use unscaled metres. The 25 `campIds` correspond to `camp` by index. The two packed paths contain float32 X, Z and cumulative distance, with separate float32 speeds. Map strokes and the guided drive have different sampling. |
+
+The route passes two road crossings and follows part of the campground network. To check a match with the [field studies](../../geography/fieldwork/joshua-tree/camps/jumbo.md), compare the steps at (10135.62, 2326.00), the stage near (10067.81, 2424.15), the painted bay at (9718.19, 2461.77) and the perched cap at (9932.73, 2530.68). These coordinates are regional metres. A site label can be dozens of metres from its arrival. Use the final atlas below for both.
 
 ## The final atlas
 
@@ -52,4 +71,14 @@ Use Python 3.11+ with NumPy. This opens the complete landing and floor packages 
 
 ## Check the translation
 
-`node web/gpu/tests/trail-data.mjs` verifies all three trail exports against the independent [browser decoder](../ui/survey.js). [shared-world.cjs](tests/shared-world.cjs) compares the export with the running WebGPU game using the normal browser-test environment. It checks all 52 arrivals, then compares the masks, vertices, actor arrays, blockers, colliders and 25 surface samples per location at Skull Rock, Jumbo Rocks, Cottonwood, Hurricane Ridge, Mora Road, Wawona Tunnel and Mariposa Grove. These are reference checks for a port. They do not certify another renderer or device.
+Run these checks from the repository root. The first three run offline with Node 22.12+, Python 3.11+ and NumPy.
+
+```sh
+node web/gpu/tests/skull-data.mjs
+node web/gpu/tests/trail-data.mjs
+node web/gpu/tests/terrain.mjs web/gpu/bundles
+```
+
+- [Skull Rock](tests/skull-data.mjs) compares every decoded buffer, texture, draw and map path against the production decoder. The [original trail test](tests/trail-data.mjs) checks the three older areas against the independent [browser decoder](../ui/survey.js).
+- [Terrain](tests/terrain.mjs) checks regional seams and placement, the 25 local campground strokes and their corrected atlas roads, all 124 table contacts, all campsite arrivals and the Skull Rock steps. The expected map and contact data come from the same Git revision.
+- With the normal browser test environment, [shared-world.cjs](tests/shared-world.cjs) compares all 52 named starts and 517 label and arrival pairs with the running WebGPU game. It checks the complete Skull Rock contact fields and map paths, then masks, vertices, actor arrays, blockers, colliders and 25 point samples at each of 12 locations. These include the north steps and sites 14, 75, 118 and 122. Compare the native result to these same samples separately.

@@ -1,0 +1,509 @@
+{
+ "projection": "PARKBOUND x,z east and south from NAD83 UTM11N E576500 N3764100. Heights Y in m.",
+ "Y": "orthometric metres. Surveyed ground is slightly smoother than rock treads.",
+ "sourceLaser": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00137.laz",
+ "sourceSky": "https://gis.wildlife.ca.gov/images/rest/services/Base_Remote_Sensing/NAIP_2022/ImageServer/exportImage?bbox=585960%2C3761090%2C587060%2C3762190&bboxSR=26911&imageSR=26911&size=2200%2C2200&format=jpg&f=image",
+ "sourceMap": "https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=UNITCODE%3D%27JOTR%27&outFields=%2A&outSR=4326&f=geojson",
+ "sourceCLI": "https://irma.nps.gov/DataStore/FileSource/Get/2297065",
+ "sourceNPSRight": "https://www.nps.gov/places/skull-rock.htm",
+ "sourcePhoto": "../../joshua/inventory/jumbo-005.jpg",
+ "photoCredit": "North Wind 2020. Reference only.",
+ "context": "Paved lane and theater pull-in use jumbo-roads-final.json 34073967. Across the lane, sandy walking trails. Reuse jumbo-stage.json for the amphitheater to the south. These controls are not an alternate road graph.",
+ "NPS": {
+  "source": {
+   "TRLFEATTYPE": "Park Trail",
+   "OBJECTID": 32622,
+   "TRLNAME": "Skull Rock Nature",
+   "TRLALTNAME": null,
+   "MAPLABEL": "Skull Rock Trail",
+   "TRLSTATUS": "Existing",
+   "TRLSURFACE": "Earth",
+   "TRLTYPE": "Standard Terra Trail",
+   "TRLCLASS": "Class 4: Highly Developed",
+   "TRLUSE": "Hiker/Pedestrian",
+   "PUBLICDISPLAY": "Public Map Display",
+   "DATAACCESS": "Unrestricted",
+   "ACCESSNOTES": null,
+   "ORIGINATOR": null,
+   "UNITCODE": "JOTR",
+   "UNITNAME": "Joshua Tree National Park",
+   "UNITTYPE": null,
+   "GROUPCODE": null,
+   "GROUPNAME": null,
+   "REGIONCODE": "PWR",
+   "CREATEDATE": 1790960048000,
+   "EDITDATE": 1791237322000,
+   "LINETYPE": null,
+   "MAPMETHOD": "Differential GPS",
+   "MAPSOURCE": "GNSS Leica GPS ground",
+   "SOURCEDATE": null,
+   "XYACCURACY": ">=50cm and <1m",
+   "GEOMETRYID": "{0f48478f-9195-46a8-886c-4df08a958c7f}",
+   "FEATUREID": "{dcda0816-6855-4820-b055-6a7f40c6dba8}",
+   "FACLOCID": "16849",
+   "FACASSETID": null,
+   "IMLOCID": null,
+   "OBSERVABLE": null,
+   "ISEXTANT": "True",
+   "OPENTOPUBLIC": null,
+   "ALTLANGNAME": null,
+   "ALTLANG": null,
+   "SEASONAL": "No",
+   "SEASDESC": null,
+   "MAINTAINER": "National Park Service",
+   "NOTES": null,
+   "Shape__Length": 0.021120427717733405
+  },
+  "part6Ground": [
+   [
+    10118.25,
+    2357.05,
+    1325.91
+   ],
+   [
+    10118.53,
+    2357.07,
+    1325.89
+   ],
+   [
+    10117.67,
+    2353.5,
+    1326.06
+   ],
+   [
+    10117.88,
+    2349.28,
+    1326.3
+   ],
+   [
+    10117.25,
+    2346.22,
+    1326.19
+   ],
+   [
+    10119.03,
+    2341.37,
+    1326.05
+   ],
+   [
+    10123.07,
+    2338.13,
+    1326.02
+   ],
+   [
+    10125.7,
+    2335.45,
+    1326.0
+   ],
+   [
+    10128.24,
+    2333.44,
+    1325.98
+   ],
+   [
+    10130.72,
+    2330.64,
+    1325.99
+   ],
+   [
+    10131.52,
+    2328.87,
+    1326.23
+   ],
+   [
+    10134.05,
+    2326.72,
+    1326.82
+   ],
+   [
+    10137.26,
+    2326.37,
+    1327.56
+   ],
+   [
+    10139.83,
+    2324.3,
+    1328.56
+   ],
+   [
+    10142.3,
+    2321.75,
+    1329.51
+   ],
+   [
+    10146.68,
+    2318.01,
+    1330.17
+   ],
+   [
+    10148.15,
+    2315.31,
+    1330.37
+   ],
+   [
+    10150.23,
+    2312.64,
+    1330.31
+   ],
+   [
+    10152.99,
+    2310.62,
+    1330.18
+   ],
+   [
+    10154.91,
+    2307.61,
+    1330.47
+   ]
+  ],
+  "confidence": "x,z directly from public ground GPS line. First two vertices 0.28 m apart. Dense growth and possible parked equipment intervene in laser study at trail start. Avoid double drawing."
+ },
+ "walkInterpretation": [
+  [
+   10119.49,
+   2359.24,
+   1325.83
+  ],
+  [
+   10120.23,
+   2356.96,
+   1325.87
+  ],
+  [
+   10120.44,
+   2354.24,
+   1325.92
+  ],
+  [
+   10119.44,
+   2352.51,
+   1326.04
+  ],
+  [
+   10118.08,
+   2350.84,
+   1326.33
+  ],
+  [
+   10117.68,
+   2348.67,
+   1326.22
+  ],
+  [
+   10118.34,
+   2346.34,
+   1326.14
+  ],
+  [
+   10118.98,
+   2343.04,
+   1326.03
+  ],
+  [
+   10119.12,
+   2341.49,
+   1326.05
+  ],
+  [
+   10120.84,
+   2339.97,
+   1326.06
+  ],
+  [
+   10123.17,
+   2338.13,
+   1326.02
+  ],
+  [
+   10125.76,
+   2335.95,
+   1325.98
+  ],
+  [
+   10128.17,
+   2333.73,
+   1325.97
+  ],
+  [
+   10130.5,
+   2331.1,
+   1325.96
+  ],
+  [
+   10131.64,
+   2329.57,
+   1326.14
+  ],
+  [
+   10133.59,
+   2327.98,
+   1326.55
+  ],
+  [
+   10134.21,
+   2327.12,
+   1326.77
+  ],
+  [
+   10135.3,
+   2326.08,
+   1327.18
+  ],
+  [
+   10136.6,
+   2325.44,
+   1327.6
+  ],
+  [
+   10137.39,
+   2324.97,
+   1327.91
+  ],
+  [
+   10138.9,
+   2324.65,
+   1328.32
+  ],
+  [
+   10139.83,
+   2324.3,
+   1328.56
+  ],
+  [
+   10142.3,
+   2321.75,
+   1329.51
+  ],
+  [
+   10146.68,
+   2318.01,
+   1330.17
+  ],
+  [
+   10148.15,
+   2315.31,
+   1330.37
+  ],
+  [
+   10150.23,
+   2312.64,
+   1330.31
+  ],
+  [
+   10152.99,
+   2310.62,
+   1330.18
+  ],
+  [
+   10154.91,
+   2307.61,
+   1330.47
+  ]
+ ],
+ "walkConfidence": "Visual, uncertain ±1–3 m. Shifts eastern approach a couple metres east to pass board and bushes, then interpolates estimated tread centerlines. Blends back into official survey at #13. Path width about 1.3–1.8 m. Use only to finesse official line if needed.",
+ "vaultWalk": [
+  [
+   10108.13,
+   2358.34,
+   1326.21
+  ],
+  [
+   10109.13,
+   2355.44,
+   1326.11
+  ],
+  [
+   10109.43,
+   2353.22,
+   1326.34
+  ],
+  [
+   10109.78,
+   2350.32,
+   1326.32
+  ],
+  [
+   10110.26,
+   2347.77,
+   1326.21
+  ],
+  [
+   10110.55,
+   2344.66,
+   1326.18
+  ],
+  [
+   10109.84,
+   2342.08,
+   1326.32
+  ],
+  [
+   10108.58,
+   2340.38,
+   1326.43
+  ],
+  [
+   10106.35,
+   2339.54,
+   1326.49
+  ]
+ ],
+ "vaultConfidence": "Visual from 2017 intensity plus 2022 NAIP. Soft corridor width ~1.6–2.4 m, uncertain ±1–2 m. Open patch between path and notice board across z2352.",
+ "treadEdges": [
+  {
+   "id": "T1",
+   "a": [
+    10133.58,
+    2327.3,
+    1326.74
+   ],
+   "b": [
+    10134.22,
+    2328.09,
+    1326.73
+   ],
+   "v": 291,
+   "photoLeft": 285.0,
+   "photoRight": 341.0
+  },
+  {
+   "id": "T1b",
+   "a": [
+    10134.18,
+    2328.16,
+    1326.76
+   ],
+   "b": [
+    10134.42,
+    2328.46,
+    1326.77
+   ],
+   "v": 290,
+   "photoLeft": 342,
+   "photoRight": 363
+  },
+  {
+   "id": "T2",
+   "a": [
+    10134.36,
+    2326.38,
+    1326.96
+   ],
+   "b": [
+    10134.9,
+    2327.05,
+    1326.95
+   ],
+   "v": 276,
+   "photoLeft": 284.0,
+   "photoRight": 327.0
+  },
+  {
+   "id": "T3",
+   "a": [
+    10134.99,
+    2325.78,
+    1327.17
+   ],
+   "b": [
+    10135.56,
+    2326.49,
+    1327.16
+   ],
+   "v": 264,
+   "photoLeft": 288.0,
+   "photoRight": 331.0
+  },
+  {
+   "id": "T4",
+   "a": [
+    10135.11,
+    2325.44,
+    1327.27
+   ],
+   "b": [
+    10135.74,
+    2326.21,
+    1327.26
+   ],
+   "v": 259,
+   "photoLeft": 282.0,
+   "photoRight": 328.0
+  },
+  {
+   "id": "T5",
+   "a": [
+    10135.65,
+    2325.61,
+    1327.43
+   ],
+   "b": [
+    10136.01,
+    2326.06,
+    1327.43
+   ],
+   "v": 251,
+   "photoLeft": 306.0,
+   "photoRight": 332.0
+  },
+  {
+   "id": "T6",
+   "a": [
+    10136.37,
+    2325.41,
+    1327.58
+   ],
+   "b": [
+    10136.88,
+    2326.03,
+    1327.57
+   ],
+   "v": 244,
+   "photoLeft": 323.0,
+   "photoRight": 358.0
+  },
+  {
+   "id": "T7",
+   "a": [
+    10136.89,
+    2325.04,
+    1327.8
+   ],
+   "b": [
+    10137.44,
+    2325.73,
+    1327.78
+   ],
+   "v": 235,
+   "photoLeft": 328.0,
+   "photoRight": 365.0
+  },
+  {
+   "id": "T8",
+   "a": [
+    10137.05,
+    2324.56,
+    1328.02
+   ],
+   "b": [
+    10137.59,
+    2325.23,
+    1328.01
+   ],
+   "v": 226,
+   "photoLeft": 319.0,
+   "photoRight": 354.0
+  }
+ ],
+ "stepConfidence": "Projection estimates within ±1 m in plan and ±0.18 m elevation. Photo coordinates use a 690 × 460 working frame. These are shallow embedded stones. T4 may be a back edge. Preserve continuous rideable grade if adapted for play.",
+ "sources95": {
+  "93C": {
+   "photo": "photos/rec/103942-2.webp",
+   "url": "https://www.recreation.gov/camping/campsites/103942"
+  },
+  "95C": {
+   "photo": "photos/rec/103856-2.webp",
+   "url": "https://www.recreation.gov/camping/campsites/103856"
+  }
+ }
+}

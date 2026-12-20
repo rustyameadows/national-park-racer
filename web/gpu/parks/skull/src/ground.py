@@ -44,6 +44,9 @@ def build():
   h=h+smooth(np.minimum(L-a,b-L)/16)*(filt-h)
  path[:len(walks[0]),2]=h[trail_mask]
  wid=half(L)[trail_mask]
+ # Leave shoulder room at the base of the steps opposite the theatre.
+ neck=np.linalg.norm(walks[0][:,:2]-[-185.9,526.48],axis=1)
+ wid+=(1.14-wid)*smooth((13.-neck)/6.)
  widths=np.concatenate([wid,np.full(len(walks[1]),1.29),np.full(len(walks[2])+len(walks[3]),1.28)])
  ip,dp=nearest(path,24)
  hy=path[:,2].astype('f')[ip]
@@ -52,7 +55,7 @@ def build():
  paved=np.concatenate([boulevard,*camp_roads])
  ik,dk=nearest(paved,26)
  lot=np.hypot(*((boulevard[:,:2]-entrance).T))
- margin=np.r_[3.81+smooth((63.-lot)/21)*3.07,np.concatenate([np.full(len(m),3.12 if k<=11 else 2.43,dtype='f')for k,m in enumerate(camp_roads)])]
+ margin=np.r_[3.81+smooth((63.-lot)/21)*3.07,np.concatenate([margins(k,len(m))for k,m in enumerate(camp_roads)])]
  road_width=margin.astype('f')[ik]
  av=paved[:,2].astype('f')[ik]
  # Covering apron around the junction eases the turn into the campground.
@@ -118,6 +121,7 @@ def build():
  np.save('dist/desert.npy',export)
  from courtyard import yard
  yard()
+ ground=load()[:,:,0]
  # 120 Hz wheel queries and rendered map use the same heights.
  print('range',ground.min(),ground.max(),'prepared',time.monotonic()-stamp,flush=True)
  b=grade(ground,base)

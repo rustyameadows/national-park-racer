@@ -71,6 +71,25 @@ def feature(name):
  ink[:,2]=.41
  ink[:,3]=1.
  return p,f,n,ink,np.column_stack([np.clip((y+.65)/12.66,0.,1.),np.zeros_like(y)])
+def steps():
+ # CLI image 5, fitted to the walkInterpretation curve. The lip heights
+ # are relative to the final sand, so the steps travel with any grade edit.
+ # Only the leading edge shows. The tires can roll up the continuous slope.
+ relief=load()[:,:,0]
+ gaps={'T1':.09,'T1b':.081,'T2':.087,'T3':.097,'T4':.058,'T5':.072,'T6':.08,'T7':.092,'T8':.077}
+ for i,row in enumerate(foot['treadEdges']):
+  key=row['id']
+  a,b=np.array([row['a'],row['b']])[:,:2]-origin
+  u=b-a
+  yaw=np.degrees(np.arctan2(u[1],u[0]))
+  parts={'T2':(0,.716,1.),'T3':(0,.512,1.),'T8':(0,.31,.67,1.)}.get(key,(0.,1.))
+  for j,(left,right) in enumerate(zip(parts,parts[1:])):
+   p=a+.5*(left+right)*u
+   y=grade(relief,p[None])[0]
+   width=np.linalg.norm(u)*(right-left)-.013
+   tint=(.78,.685,.74,.702,.596,.77,.792,.755,.654)[i]-.04*j
+   yield Stone('sill' if key in ('T1b','T8') else 'table',*p,y+gaps[key]*.693,width,
+               .306 if i<4 else .239,.286,yaw-2+j*3,0.,6.,tint,2*i+j,'Trail lip '+key)
 def site():
  stones=[]
  for fn in sorted(Path("art").glob("*.stones")):stones.extend(read_file(fn.stem))
@@ -151,6 +170,12 @@ class World:
   self.log('ground',len(self.pool))
   for level,(name,limits) in enumerate(zip(('hero','mid','far'),[(0,48),(48,160),(160,0)])):
    self.put(feature(name),2,'rock',limits,2 if not level else None)
+  if not rect:
+   # These are flush paving courses. Flag as ground like the sand they
+   # sit in. Side contact against each riser would stop a kart at rest.
+   paving=list(steps())
+   for n,limits in [(6,(0,56)),(3,(56,162)),(2,(162,0))]:
+    self.put(combine([s.faces(n) for s in paving]),2,'rock',limits,fence=1 if n==6 else None)
   blockcount=0;stones=site()
   if rect:stones=[a for a in stones if rect[0]-20<a.x<rect[2]+20 and rect[1]-20<a.z<rect[3]+20]
   for key,lods in flights(stones):

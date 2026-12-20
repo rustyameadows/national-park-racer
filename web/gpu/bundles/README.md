@@ -21,6 +21,8 @@ The other race-only courses are [Acadia](ACAD.json), [Bryce Canyon](BRCA.json), 
 
 **Skull Rock has two coordinate frames.** The Joshua Tree datum is E 576500, N 3764100, H 1270 m. The detailed site's local origin in the region is `[10320,46,1800]`, or E 586820, N 3762300, H 1316 m. Its footprint starts at regional X 9264, Z 1480 and spans 1344 m east by 1216 m south. Read [formation.js](../runtime/formation.js) for the 0.5 m bed, the separate 0.25 m rock-top grid, detailed draws, visibility and edge. [stone-contacts.js](../runtime/stone-contacts.js) handles contact. Preserve openings under rock and the ground below them. Rendering only the 8 m regional survey here loses the hand-built trail and formations.
 
+[Extract the entire detailed insert](../inspection.md#the-complete-skull-rock-and-jumbo-rocks-insert) to compare decoded buffers, map paths, poses and contact fields against a port. Use `JOTR-region` from the same commit for the surrounding surveyed terrain, the 25 matched campground roads and the 124 labels and separate approaches. The archive includes both. Use the post-correction atlas for navigation.
+
 **Placement also matters.** Use [the terrain worker](../runtime/contours.js), [roads and hand corrections](../runtime/land.js), [plant and prop placement](../runtime/understory.js), [arrival drawings](../runtime/arrivals.js), [boulder transforms](../runtime/boulevard.js), [campgrounds](../runtime/campgrounds.js) and [map IDs](../runtime/camp-index.js) from this same checkout. The meshes alone contain no decision about where a particular tree or site belongs. The runtime computes grade, applies the adjustments, and places the correct instances.
 
 ## Read a buffer

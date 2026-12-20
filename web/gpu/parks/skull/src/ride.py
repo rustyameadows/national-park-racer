@@ -61,9 +61,10 @@ def bake():
  def series(coords,step):
   return np.vstack([coords[::step,:2],coords[-1,:2]]).round(2).tolist()
  # Include drives and the two short Discovery portions.
- from courtyard import path as access_path
+ from courtyard import path as access_path,path5
  path={'approach':series(skywalk(),4),'walk':series(access_path,4),'distance':length,'loop':series(base,5),'road':series(boulevard,16),'camp':[series(p,8)for p in camp_roads],
-       'spurs':[series(p,4)for p in walks[1:]],'extent':[x0+9,z0+9,x0+W-9,z0+H-9]}
+       'campIds':[34073900+k for k in street_order],
+       'spurs':[series(p,4)for p in [*walks[1:],path5]],'extent':[x0+9,z0+9,x0+W-9,z0+H-9]}
  Path('web/course.json').write_text(json.dumps(path,separators=(',',':')))
  # Contours for Scout's physical map accessory, drawn from the same hand-sculpted field.
  f[::67,::69][:37,:37].astype('f4').tofile('game/materials/survey.dat')

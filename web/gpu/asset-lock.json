@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "1b64fb397aa9f2710d1a5fed230f0d1213775f73d3b74cd32c8533493834aa0c",
-  "combined": "7508b04a82def6ad65af1bba52f077b0f9151acd035b4177235abefa4379bb1f",
+  "world": "de51dbc848ec366b1f866a0b717ea01d5b5bbce54fd566616a410254104eae5c",
+  "combined": "a1793ebf67634a9dcf7f6377780a2bd246b623d88b63785b7946c4e4d0cd4dbe",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -79,9 +79,9 @@
       "bytes": 15665708
     },
     "JOTR-skull": {
-      "sha256": "029dc1473a49cddabfa680204329442e4cfcd380b9f99cb26d4272cf3edcab21",
-      "pages": 543,
-      "bytes": 95936819
+      "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",
+      "pages": 541,
+      "bytes": 96064719
     },
     "JOTR-walk": {
       "sha256": "3ffc422fd20e471690d777dabd9dc69949e65ae3f691b485c17c4335b1bcadb6",
@@ -89,7 +89,7 @@
       "bytes": 46584191
     },
     "JOTR-region": {
-      "sha256": "de3a91d93897393d7031fbe2c12a313fe35239850c270f6f98a75b46c746c33d",
+      "sha256": "35a3b24d189c4d9ff2ca2381a7abda01231cc689f4307e529087a281d00b951f",
       "pages": 1228,
       "bytes": 82811264
     },
@@ -176,10 +176,10 @@
     "camp-cove.js": "739029fe042fb62f93f5d9535cbb4d5f55dacaf6bcd820669f687756b3290bc0",
     "camp-fork.js": "185b69eb6ee09952f34e9e2326c2179c95a916b8c7baf6951b23df119ff62685",
     "camp-hidden.js": "59c0e2808c31fd4a6e4dad99684f7a7ddc3f4fc335f2124a3652e724eb4e5f46",
-    "camp-index.js": "816f2744abd8eaea0db4b005e52f7f75d0fe83108d40662faba158ebef87b7a9",
+    "camp-index.js": "0698611054b35720f2c17a8d81ad5858f4f1943698406bbb9ca73d0bef3255f8",
     "camp-indian.js": "0f40543076419915bb53cd9489ad5623857b8d1814f31f09c56aef582fa67d59",
     "camp-map.js": "5814626a409a0e37ed6262a0b3f6069cc83f867ad1d49214732178e7ee91bef0",
-    "camp-roads.js": "da14bcf64174ed576787acb0208aafdebb6d9f66da13302ba7a6b673cbfee5c4",
+    "camp-roads.js": "5d94f1ead8888557b87c4fc0b91c0795e09e08d2e5b9c4b8563d65681261a082",
     "camp-ryan.js": "8aa3ab2fb30187c2d999ea79992c2fb93b328e7a323ecac4f6d6cf34dc1fd0f5",
     "camp-services.js": "9d0d4dd26a27c5b754d51a9de404915a8787ff18033f3490a9f165eb1e0e3b14",
     "camp-towers.js": "856bd78bf08024b38d56a4175034e188cc9ffd30986feb29c7c4c7c23010378c",

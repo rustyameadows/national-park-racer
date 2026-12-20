@@ -15,7 +15,10 @@ export function campSites(meta){
    rows.push(stop);
   }
  }
- for(const [id,x,z] of meta.jumbo||[])rows.push({camp:'jumbo',id,x,z,a:x,b:z});
+ for(const [id,x,z] of meta.jumbo||[]){
+  const [a,b]=meta.jumboApproach?.[id]??[x,z];
+  rows.push({camp:'jumbo',id,x,z,a,b});
+ }
  sheepGroups.forEach(([a,b,,x,z],i)=>rows.push({camp:'sheep',id:'G'+(i+1),x,z,a,b}));
  return rows;
 }
