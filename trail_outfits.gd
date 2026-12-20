@@ -43,14 +43,14 @@ func box(p:Vector3,span:Vector3,col:String,m:=ENAMEL,b:=Basis.IDENTITY,rounding:
 # Radii are fitted to the individual seats. Deep chests on the bear, bison
 # and goat roll out over the lap. A high shoulder keeps the belt visible.
 const SHAPE:=[
-	Vector3(.538,.502,.403), Vector3(.274,.343,.247), Vector3(.59,.556,.426),
+	Vector3(.588,.525,.432), Vector3(.274,.343,.247), Vector3(.59,.556,.426),
 	Vector3(.35,.417,.284), Vector3(.379,.437,.335), Vector3(.219,.355,.217),
 	Vector3(.288,.378,.264), Vector3(.324,.403,.271), Vector3(.302,.404,.251),
 	Vector3(.549,.522,.397), Vector3(.367,.429,.308), Vector3(.293,.325,.285)]
-const RIG:=[.37,.192,.41,.29,.277,.157,.195,.253,.231,.39,.247,.205]
-const RISE:=[.395,.345,.417,.419,.372,.29,.328,.432,.379,.405,.341,.274]
-const ARMS:=[.164,.079,.204,.097,.117,.057,.077,.081,.106,.194,.11,.071]
-const FEET:=[.131,.076,.136,.075,.075,.066,.081,.084,.128,.145,.106,.057]
+const RIG:=[.393,.192,.41,.29,.277,.157,.195,.253,.231,.39,.247,.205]
+const RISE:=[.378,.345,.417,.419,.372,.29,.328,.432,.379,.405,.341,.274]
+const ARMS:=[.17,.079,.204,.097,.117,.057,.077,.081,.106,.194,.11,.071]
+const FEET:=[.143,.076,.136,.075,.075,.066,.081,.084,.128,.145,.106,.057]
 const SIDES:=[-1.,1.]
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
@@ -211,8 +211,8 @@ func _sling_at(t:float)->Vector3:
 	# the shoulder. Interpolate offsets for the denser mane on Gus and Kip.
 	var a:=t*PI*.52
 	var sign_x:=1. if id==Cast.MAPLE else -1.
-	var lift:=.318 if id==Cast.JUNE else (.469 if id==Cast.MAPLE else (.542 if id==Cast.GUS else .503))
-	var rise:=.161 if id==Cast.JUNE else .118
+	var lift:=.318 if id==Cast.JUNE else (.437 if id==Cast.MAPLE else (.542 if id==Cast.GUS else .503))
+	var rise:=.161 if id==Cast.JUNE else .177 if id==Cast.MAPLE else .118
 	var h:=lift+rise*sin(a)
 	var v:=asin(clampf((h-_seat_center.y)/_r.y,-1.,1.))
 	var n:=Vector3(sin(a)*sign_x,0.,-cos(a))
@@ -232,7 +232,7 @@ func _sling_at(t:float)->Vector3:
 	return p+n*(offset-.056*smoothstep(1.78,2.46,absf(a)))
 
 func _sling()->void:
-	var w:float=.052 if id!=Cast.JUNE else .032
+	var w:float=.061 if id==Cast.MAPLE else .052 if id!=Cast.JUNE else .032
 	var dye:String={Cast.MAPLE:"de943c",Cast.JUNE:"874928",Cast.GUS:"683419",Cast.KIP:"884528"}[id]
 	var count:=42 if c._hero else 17
 	var handed:=1. if id==Cast.MAPLE else -1.
@@ -258,7 +258,7 @@ func _sling()->void:
 			for j in 2:
 				var shift:=Y*w*side*.763+n*.012
 				rod(p.lerp(q,j*.5)+shift,p.lerp(q,(j+.685)*.5)+shift,.00167,thread,CLOTH)
-	var mid:=.638 if id==Cast.JUNE else .565 if id==Cast.MAPLE else .653
+	var mid:=.638 if id==Cast.JUNE else .606 if id==Cast.MAPLE else .653
 	var center:Vector3=path.call(mid)
 	var z:Vector3=normal.call(mid)
 	var x:Vector3=Y.cross(z)
@@ -291,6 +291,9 @@ func _legs(s:float)->void:
 	var x:=_foot_x(s)
 	var thigh:=Vector3(.68*x,.047,.012)
 	var knee:=Vector3(x,.072,-.201)
+	if id==Cast.MAPLE:
+		thigh=Vector3(.89*x,.081,-.121)
+		knee=Vector3(x,.087,-.299)
 	if id==Cast.RIO:
 		# High, folded bird leg ending in a banded tarsus.
 		c._ball(thigh,Vector3(.109,.097,.161),"ffedc9",FUR,Basis(X,-.163))
@@ -389,6 +392,7 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 		var across:=Y.cross(axis).normalized()
 		var up:=axis.cross(across)
 		var rad:=w*(1.018+.16*sin(v*PI)-(.55 if hoof else .375)*v*v)
+		if id==Cast.MAPLE:rad*=1.034-.104*sin(v*PI)+.11*smoothstep(.55,.812,v)
 		if heavy:rad*=1.+.053*cos(7.*u+3.*sin(8.*v))+.025*sin(8.*u-7.*v)
 		rad*=1.-smoothstep(.721,.961,v)*(.69 if heavy else .587)
 		return spine+(-across*sin(u)+up*cos(u))*rad

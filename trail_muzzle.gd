@@ -7,11 +7,11 @@ const SKIN:=5
 const LINING:=1
 # Span from the midline, corner level, upper bow, neutral aperture.
 const CUT:=[
-	Vector4(.137,-.079,.008,.137),Vector4(.097,-.134,.014,.024),Vector4(.147,-.169,-.005,.004),
+	Vector4(.139,-.079,.008,.137),Vector4(.097,-.134,.014,.024),Vector4(.147,-.169,-.005,.004),
 	Vector4(.121,-.062,.019,.096),Vector4.ZERO,Vector4(.134,-.121,.043,.003),
 	Vector4(.116,-.106,.032,.004),Vector4(.129,-.108,.011,.043),Vector4(.124,-.083,.021,.008),
 	Vector4(.123,-.119,.037,.005),Vector4(.086,-.148,-.016,.004),Vector4.ZERO]
-const DROP:=[.064,.071,.018,.057,.0,.074,.057,.061,.064,.052,.066,.0]
+const DROP:=[.047,.071,.018,.046,.0,.074,.057,.061,.064,.052,.066,.0]
 const CURL:=[.052,.036,.011,.042,.0,.047,.044,.044,.046,.036,.037,.0]
 const SWELL:=[.013,.014,.003,.015,.0,.017,.015,.015,.008,.018,.017,.0]
 const SKEW:=[-.003,.002,.0,.002,.0,.005,.008,-.006,.003,.003,-.002,.0]
@@ -306,6 +306,11 @@ func _rim(face,n:int)->void:
 				layer[2][j]=palette[i%n]
 				continue
 			var dye:=_paint(face,p)
+			if id==MAPLE:
+				# A band of cinnamon fur wraps around the lip, continuous
+				# with the tan bridge across the top of the muzzle.
+				var warmth:=smoothstep(.36,.941,float(row)/m)
+				dye=dye.lerp(Color("a45c2f"),warmth*.766*smoothstep(-.06,-.122,p.y))
 			if row==m-1:dye=dye.darkened(.083)
 			if row==m:dye=dye.darkened(.267)
 			layer[2][j]=dye
@@ -357,26 +362,36 @@ func _tongue(face,fine:bool)->void:
 	var c=face.c
 	var layer:Array=c._geo[LINING]
 	var start:int=layer[0].size()
-	var root:=_edge(face,.0,true)
-	var side:=width*(.612 if id in [PIP,MAPLE] else .52)
-	var height:=gape*(.235 if id in [MAPLE,PIP] else .203)
-	var deep:=.016+.033*arc
-	var u_count:=32 if fine else 12
-	var v_count:=14 if fine else 6
-	c._grid(u_count,v_count,func(u,v):
-		var a:float=(v-.5)*(PI-.004)
-		var x:float=cos(a)*sin(TAU*u)
-		var z:float=cos(a)*cos(TAU*u)
-		var y:float=sin(a)
-		var cleft:float=exp(-x*x*69.)*smoothstep(.4,1.,y)*smoothstep(-1.,.16,z)*.076
-		var normal_y:float=y+.56+.152*z+.436*x*x-cleft
-		return root+Vector3(x*side,height*normal_y,.014+deep*(1.+z)+.047*(1.-arc)),
-		"d75851",LINING)
-	for j in range(start,layer[0].size()):
-		var q:Vector3=layer[0][j]-root
-		var t:=smoothstep(.045,.011,q.z)
-		var crease:=.137*exp(-q.x*q.x*4140.)
-		layer[2][j]=Color("a2383b").lerp(Color("f18877"),maxf(0.,t-crease))
+	# A tongue has to follow the jaw as it opens. Carry the tip and the
+	# central fold with the teeth and let the back run into the throat.
+	# The broad crescent on a laugh also reads from low beside the kart.
+	var back:=_edge(face,.0,false)+Vector3(0.,-.48*gape,.082+.041*arc)
+	var r:=.67 if id in [PIP,MAPLE] else .604
+	var n:=32 if fine else 12
+	var m:=18 if fine else 8
+	var high:=.392 if id in [PIP,MAPLE,RIFF] else .32
+	c._grid(n,m,func(u,v):
+		var a:float=(1.-2.*u)
+		var roundness:float=maxf(.0,sin(PI*v))
+		var f:float=a*r*sqrt(maxf(.0,roundness))*(1.31-.622*v)
+		var lip:=_edge(face,f,true)
+		var top:float=sqrt(maxf(0.,1.-a*a))
+		var crease:float=.092*exp(-f*f*139.)*smoothstep(.019,.261,v)
+		var bloom:float=pow(roundness,.728)
+		var h:float=.028+bloom*(high*top-crease)+.278*v
+		var at:=lip.lerp(back,pow(v,1.128)*.77)
+		at.y=lip.y+gape*(h-.014*f)
+		at.z+=.013+.011*top*roundness+.039*(1.-arc)
+		return at,"d75851",LINING,false)
+	for i in m+1:
+		var v:=float(i)/m
+		for j in n+1:
+			var k:=start+(n+1)*i+j
+			var p:Vector3=layer[0][k]
+			var crease:=.189*exp(-p.x*p.x*5460.)*smoothstep(.066,.366,v)
+			var tone:=smoothstep(.944,.024,v)-crease
+			var base:=Color("902d34").lerp(Color("f17d6e"),maxf(0.,tone))
+			layer[2][k]=base.darkened(.234*smoothstep(.65,1.,absf(2.*j/n-1.)))
 
 func _tooth(face,u:float,bottom:bool,r:float,span:float,point:float,fine:bool)->void:
 	var c=face.c

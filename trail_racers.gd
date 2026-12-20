@@ -5,7 +5,7 @@ const NAMES := ["Maple","June","Gus","Pip","Vega","Dash","Fern","Riff","Mica","K
 enum { MAPLE, JUNE, GUS, PIP, VEGA, DASH, FERN, RIFF, MICA, KIP, SCOUT, RIO }
 # Car, face, jacket, scarf, belly, mane, gloves.
 const TINTS := [
-	["ba6436","28201e","28201e","d0974c","d58a4b","191515","302122"],
+	["ba6436","211c1a","211c1a","d0974c","c57a3e","131216","21191a"],
 	["ae6236","b86533","b9693b","a86e40","ffebc9","895033","c77b43"],
 	["dd9957","765138","765138","af6435","a95430","513421","432521"],
 	["cc7839","a96338","d75a29","ff702c","ffe6ba","663922","854726"],
@@ -33,10 +33,10 @@ var id:int
 var fur:String
 var cream:String
 var deep:String
-const HEAD_Y:=[1.538,1.462,1.624,1.569,1.554,1.516,1.507,1.575,1.452,1.674,1.537,1.755]
-const HEAD_SCALE:=[1.285,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
-const EYE_Y:=[1.60739,1.47848,1.65397,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.72928,1.59888,1.79972]
-const EYE_Z:=[-.58357,-.35423,-.53085,-.51079,-.38916,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20192]
+const HEAD_Y:=[1.551,1.462,1.624,1.569,1.554,1.516,1.507,1.575,1.452,1.674,1.537,1.755]
+const HEAD_SCALE:=[1.178,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
+const EYE_Y:=[1.60048,1.47848,1.65397,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.72928,1.59888,1.79972]
+const EYE_Z:=[-.53803,-.35423,-.53085,-.51079,-.38916,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20192]
 var crests:Array[Node3D]=[]
 var eyes_at:=Vector3.ZERO
 var head_size:Vector3
@@ -67,27 +67,27 @@ const REST_LID:=[.042,.059,.031,.085,.039,.017,.041,.064,.031,.082,.027,.049]
 # Each row controls a single continuous head. Snout = width, height, lift
 # in depth and vertical center. Eyes are solved on the same curved surface.
 const SKULL:=[
-	Vector3(.472,.393,.444),Vector3(.369,.304,.336),Vector3(.516,.489,.49),
+	Vector3(.475,.396,.447),Vector3(.369,.304,.336),Vector3(.516,.489,.49),
 	Vector3(.447,.338,.403),Vector3(.392,.346,.386),Vector3(.365,.335,.365),
 	Vector3(.418,.292,.381),Vector3(.418,.342,.376),Vector3(.354,.289,.357),
 	Vector3(.326,.335,.379),Vector3(.425,.355,.419),Vector3(.25,.226,.237)
 ]
 const SNOUT:=[
-	Vector4(.227,.213,.164,-.041),Vector4(.179,.165,.093,-.099),Vector4(.218,.19,.101,-.099),
+	Vector4(.215,.201,.152,-.04),Vector4(.179,.165,.093,-.099),Vector4(.218,.19,.101,-.099),
 	Vector4(.24,.183,.12,-.06),Vector4(.0,.0,.0,.0),Vector4(.169,.16,.148,-.092),
 	Vector4(.163,.154,.151,-.069),Vector4(.179,.151,.141,-.069),Vector4(.301,.201,.092,-.05),
 	Vector4(.192,.194,.14,-.057),Vector4(.198,.165,.111,-.103),Vector4(.0,.0,.0,.0)
 ]
 # Eye separation from center, local height, diameter factor, socket angle.
 const EYES:=[
-	Vector4(.165,.054,.544,.324),Vector4(.18,.014,1.187,.433),Vector4(.167,.027,.68,.367),
+	Vector4(.162,.042,.563,.302),Vector4(.18,.014,1.187,.433),Vector4(.167,.027,.68,.367),
 	Vector4(.162,.026,.684,.375),Vector4(.159,.071,1.103,.424),Vector4(.171,.031,1.207,.525),
 	Vector4(.162,.012,.967,.391),Vector4(.172,.028,1.01,.394),Vector4(.165,.029,.956,.469),
 	Vector4(.148,.052,.735,.476),Vector4(.167,.052,1.246,.365),Vector4(.13,.043,1.297,.61)
 ]
 # Lid arch, lower lid, cant, iris, iris dye, pupil.
 const EXPRESSIONS:=[
-	[1.123,1.056,.034,.384,"381d18",.89],
+	[1.069,1.06,-.038,.433,"452416",.866],
 	[1.137,1.05,-.055,.896,"623019",.884],
 	[1.236,1.177,.268,.334,"401e0f",.821],
 	[1.097,.926,.012,1.102,"6b2c13",.871],
@@ -103,7 +103,7 @@ const EXPRESSIONS:=[
 # Neutral point of attention for each pair of eyes, in socket space.
 # Convergence in each socket's rotated frame. The aperture already turns
 # with the cheekbone. Add only the small inward bias visible through it.
-const CONVERGENCE:=[.131,.109,.097,.081,.213,.142,.101,.109,.127,.119,.085,.243]
+const CONVERGENCE:=[.216,.109,.097,.081,.213,.142,.101,.109,.127,.119,.085,.243]
 
 func _init(car:Node3D,number:int)->void:
 	c=car
@@ -249,7 +249,7 @@ func _coat(p:Vector3)->Color:
 	var bib:=Color(cream)
 	match id:
 		MAPLE:
-			var m:=pow(x/.167,2.34)+pow(absf(y+.014)/.112,2.1)
+			var m:=pow(x/.162,2.45)+pow(absf(y+.012)/.108,2.27)
 			col=col.lerp(bib,(1.-smoothstep(.76,1.21,m))*front)
 		JUNE:
 			var blaze:=.037+.022*cos(y*21.)-.266*absf(y-.191)
@@ -660,7 +660,7 @@ func flexible(parent:Node3D,flex:RefCounted)->MeshInstance3D:
 
 func _mammals()->void:
 	var nose:Vector4=[
-		Vector4(.078,.066,.072,-.002),Vector4(.037,.023,.027,-.097),Vector4.ZERO,
+		Vector4(.082,.071,.065,.003),Vector4(.037,.023,.027,-.097),Vector4.ZERO,
 		Vector4(.055,.038,.044,-.009),Vector4.ZERO,Vector4.ZERO,Vector4(.045,.028,.034,-.069),
 		Vector4(.051,.037,.039,-.055),Vector4.ZERO,Vector4.ZERO,Vector4(.055,.036,.041,-.092),Vector4.ZERO][id]
 	var pigment:="d87560" if id==SCOUT else "af6b56" if id==JUNE else "251914"
@@ -744,6 +744,11 @@ func _nose(p:Vector3,r:Vector3,col:String)->void:
 		var nostril:=.239*exp(-width)-.051*exp(-pow((sqrt(width)-1.29)*2.5,2.))
 		var cleft:=.072*exp(-x*x*119.)*smoothstep(.2,.8,-y)
 		z+=(nostril+cleft)*smoothstep(.15,.62,-z)
+		# The bear's nose has a broad flat bridge and a rounded point.
+		if id==MAPLE:
+			var across:=x*(1.+.439*y)
+			var high_y:=y+.23*x*x-.056*exp(-x*x*17.)*maxf(y,0.)
+			return p+r*Vector3(across,high_y,z)
 		return p+r*Vector3(x*(1.+.29*y),y-.084*exp(-x*x*12.)*maxf(y,0.),z),
 		col,SKIN)
 	var tint:=Color(col)
@@ -1341,15 +1346,15 @@ func _hat()->void:
 	var bear:=id==MAPLE
 	var fox:=id==FERN
 	var canvas:=id==RIFF
-	var crown:=.33 if bear else .339 if fox else .348 if canvas else .343
-	var reach:=.553 if bear else .712 if fox else .475 if canvas else .736
+	var crown:=.343 if bear else .339 if fox else .348 if canvas else .343
+	var reach:=.546 if bear else .712 if fox else .475 if canvas else .736
 	var height:=.302 if bear else .169 if fox else .146 if canvas else .217
-	var top:=.517 if bear else .531 if fox else .437 if canvas else .526
+	var top:=.555 if bear else .531 if fox else .437 if canvas else .526
 	var cloth:="875436" if bear else "c59e65" if fox else "a57447" if canvas else "cca575"
 	var lining:="6d4022" if bear else "a97749" if canvas else "bc8648"
 	var tape:="674122" if bear else "954e28" if fox else "8b5027" if canvas else "cd5028"
 	var roll:=.011 if bear else .008
-	var tilt:=-.236 if bear else .193 if fox else .123 if canvas else -.108
+	var tilt:=-.276 if bear else .193 if fox else .123 if canvas else -.108
 	var curve:=func(a:float,r:float)->Vector3:
 		var t:=smoothstep(crown*.79,reach,r)
 		var v:float=cos(a)

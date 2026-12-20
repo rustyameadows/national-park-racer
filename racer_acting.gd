@@ -471,7 +471,22 @@ func pose(t:float)->void:
 			neck.x+=.102*beat*spice
 			shift.y+=.039*absf(beat)*spice
 			jaw+=.24*beat
-			if active==WIN:_hand(-s,w,.472,.191+.114*beat,.081,1.,.4)
+			if active==WIN:
+				# Three uneven chuckles. The eyelids close on the first
+				# accent and the shoulders settle a fraction later.
+				var first:=1.-smoothstep(.016,.136,absf(u-.203))
+				var echo:=1.-smoothstep(.022,.117,absf(u-.409))
+				var last:=1.-smoothstep(.012,.186,absf(u-.709))
+				var rumble:=first+.873*echo+.993*last
+				neck.x=.021+.153*rumble
+				neck.y*=.824
+				shift.y+=.041*rumble-.029
+				brow=.29+.48*rumble
+				squeeze=maxf(squeeze,.954*first+.431*echo+.193*last)
+				jaw=-.609+1.525*rumble
+				grin=.65+.35*rumble
+				glance-=s*(.39-.28*wiggle)
+				_hand(-s,w,.44,.153+.144*rumble,.157,1.,.4)
 		Cast.JUNE: # Wind-up, then a pair of quick little hops.
 			var spring:=pow(absf(sin(TAU*(u-.08))),3.)
 			shift.y+=(spring*.103-.026)*spice
@@ -491,6 +506,13 @@ func pose(t:float)->void:
 			neck.z-=.083*wiggle
 			fan+=.76*beat
 			jaw+=.21*wiggle
+			if active==WIN:
+				var whoop:=smoothstep(-.62,.855,sin(PI*(u-.101)*5.21))
+				neck.x=.041+.121*whoop
+				neck.y*=.87
+				squeeze=maxf(squeeze,(1.-smoothstep(.004,.049,absf(u-.492)))+.191*whoop)
+				jaw=-.428+1.381*whoop
+				grin=.7+.3*whoop
 			if bold:_hand(s,punch,.388,.138+.188*beat,.187+.15*cos(TAU*u*3.),.85,.38)
 		Cast.VEGA: # Wing tips go wide and the bill chatters in triplets.
 			jaw+=.43*flick
