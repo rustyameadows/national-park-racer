@@ -23,6 +23,7 @@ const Acting:=preload("racer_acting.gd")
 var acting:Acting
 var _camp:Camp
 const GRIP:=Vector3(0,.217,-.542)
+const RIM_RADIUS:=.238
 const DRIVER_SEAT:=Vector3(0,.611,.10)
 const STEERING_AXIS:=Vector3(0,.5553,.8317)
 # Nominal rear radius, front radius and half track are also used by the
@@ -684,11 +685,9 @@ func _steer(steer:float)->void:
 	for k in 2:
 		var side:float=-1. if k==0 else 1.
 		var shoulder:=_travel.shoulder(side)
-		var glove:=Vector3(.235*side,.226,-.535)
+		var glove:=GRIP+Vector3.RIGHT*RIM_RADIUS*side
 		var a:=_driver.transform*shoulder
 		var b:=_tiller.transform*glove
-		if _rival==Cast.RIO:
-			b.y+=.019*maxf(.0,sin(_last_time*18.85+k*PI))
 		var grip:=acting.hand(k,a,b)
 		_travel.pin_arm(k,a,grip,acting.elbows[k],acting.spread[k]*acting.weight[k])
 
@@ -1409,36 +1408,7 @@ func _jacket() -> void:
 	_commit(_driver)
 	_tiller=_part(_body,"Steering",Vector3.ZERO)
 	_begin()
-	var wheel_center:=GRIP
-	var wheel_basis:=Basis(Vector3.RIGHT,.982)
-	_rim(wheel_center,Vector3(.238,0,.238),.029,"482826",SOFT,wheel_basis)
-	_tube(wheel_center,wheel_center-STEERING_AXIS*.64,.031,"6c5740")
-	_tube(wheel_center-STEERING_AXIS*.047,wheel_center-STEERING_AXIS*.107,.041,GOLD)
-
-	_tube(wheel_center,wheel_center+Vector3(0,.021,.035),.061,"e29c4e")
-	for spoke in 3:
-		var a := TAU*float(spoke)/3.
-		_tube(wheel_center,wheel_center+wheel_basis*Vector3(.221*sin(a),0,.221*cos(a)),.016,"ad7c48")
-	if _hero:
-		# Turned horn button, enamel mountain inlay, and a stitched hide grip.
-		var center:=wheel_center+STEERING_AXIS*.041
-		_tube(center-STEERING_AXIS*.004,center+STEERING_AXIS*.009,.055,"ffce76",ALLOY,.051)
-		_tube(center+STEERING_AXIS*.009,center+STEERING_AXIS*.013,.044,"1b5555",PAINT,.042)
-		var p:=center+STEERING_AXIS*.013
-		var ridge:=[Vector2(-.032,.012),Vector2(-.013,-.013),Vector2(-.003,.001),Vector2(.012,-.02),Vector2(.033,.012)]
-		for j in range(1,ridge.size()):
-			var a:Vector2=ridge[j-1]
-			var b:Vector2=ridge[j]
-			_tube(p+wheel_basis*Vector3(a.x,0.,a.y),p+wheel_basis*Vector3(b.x,0.,b.y),.0044,CREAM,ALLOY)
-		for k in 44:
-			var a:=TAU*(k+.15)/44.
-			var b:=TAU*(k+.72)/44.
-			var m:=wheel_center+STEERING_AXIS*.027
-			_tube(m+wheel_basis*Vector3(.236*sin(a),0.,.236*cos(a)),m+wheel_basis*Vector3(.236*sin(b),0.,.236*cos(b)),.0034,"d48a56",SOFT)
-		for k in 3:
-			var r:=TAU*k/3.
-			var joint:=Vector3(sin(r),0.,cos(r))
-			_tube(wheel_center+wheel_basis*(joint*.184),wheel_center+wheel_basis*(joint*.224),.019,GOLD,ALLOY,.022)
+	preload("trail_steering.gd").new(self).build()
 	_commit(_tiller)
 	for x in [-1.,1.]:
 		var sleeve:=_part(_body,"Sleeve",Vector3.ZERO)

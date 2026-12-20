@@ -722,9 +722,11 @@ fn studioFloor(i:Out)->vec3f{
   let lint=.357*(broad.g-.491)+1.16*weave+.066*twill;
   let crossing=sin(98.*local.y-18.*local.x+1.7*broad.g)*sin(111.*local.x+18.*local.y+2.6*broad.b);
   let tuft=(.416*(broad.g-.491)+.403*weave+.067*crossing)*field;
-  mat*=1.+close*lint+(1.-close)*tuft;
-  h=.00286*weave+.00038*twill*detail+.00039*crossing*field;
-  rough=select(.843,.591,s==1u)-.119*wet;
+  let grain=select(1.,.584,s==1u);
+  mat*=1.+grain*(close*lint+(1.-close)*tuft);
+  h=grain*(.00286*weave+.00038*twill*detail+.00039*crossing*field);
+  rough=select(.843,.522,s==1u)-.119*wet;
+  layer=select(0.,.136,s==1u);
   sheen=select(.236,.084,s==1u);
  }else if(s==10u||s==11u){
   let timber=select(local,local.zyx,s==11u);

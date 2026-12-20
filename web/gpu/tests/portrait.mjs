@@ -18,7 +18,7 @@ function unpack(pack){
  }
  return data;
 }
-let joins=0,keys=0,blinks=0,jaws=0,horns=0;
+let joins=0,keys=0,blinks=0,jaws=0,horns=0,grips=0;
 for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
  const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
@@ -64,6 +64,13 @@ for(const driver of cast.drivers){
   if(fixed)part.fixed++;
  }
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
+ const hands=[...sets.values()].filter(v=>v.n===1);
+ assert.equal(hands.length,2,driver.name+' has no hand release');
+ for(const hand of hands){
+  assert(hand.max[0]>.013,driver.name+' fingers barely clear the wheel');
+  assert(hand.fixed>10,driver.name+' displaced wrist');
+  grips++;
+ }
  if(driver.name==='Vega'||driver.name==='Rio'){
   const bill=[...sets.values()].find(v=>v.n===4);
   assert.deepEqual([...bill.parts],[30,31]);
@@ -107,4 +114,5 @@ assert.equal(joins,800);
 assert.equal(blinks,24);
 assert.equal(jaws,2);
 assert.equal(horns,6);
-console.log({keys,blinks,joins,jaws,horns});
+assert.equal(grips,24);
+console.log({keys,blinks,joins,jaws,horns,grips});

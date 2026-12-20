@@ -9,6 +9,8 @@ class Race:
 
 var samples:=0
 var failures:=0
+var hands:=0
+var furthest:=.0
 func require(good:bool,message:String)->void:
 	if not good:
 		if failures<5:push_error(message)
@@ -32,7 +34,8 @@ func run()->void:
 			var keys:Array[MeshInstance3D]=[]
 			for part:MeshInstance3D in parts:
 				if part.get_blend_shape_count()>0:keys.append(part)
-			require(keys.size()>=2,"missing animation targets")
+			require(keys.size()==5,"missing animation targets")
+			require(car._travel._knuckles.size()==2,"missing wrist")
 			var t:=5.
 			for kind in Kart.Acting.TITLES.size():
 				var ok:=car.acting.cue(kind,t,1. if kind%2==1 else -1.,true)
@@ -42,6 +45,15 @@ func run()->void:
 					var clock:=t+car.acting.length*q
 					car.pose(clock,clock*12.,sin(clock*2.7))
 					samples+=1
+					for k in 2:
+						var paw:Transform3D=car._travel._knuckles[k].global_transform
+						require(absf(paw.basis.determinant()-1.)<.00006,"distorted wrist")
+						if car.acting.weight[k]>.00001:continue
+						var spot:=Kart.GRIP+Vector3.RIGHT*Kart.RIM_RADIUS*(1. if k else -1.)
+						var error:=paw.origin.distance_to(car._tiller.to_global(spot))
+						hands+=1
+						furthest=maxf(furthest,error)
+						require(error<.00002,"lost grip")
 					for node:Node3D in parts:
 						require(node.global_transform.is_finite(),"invalid transform")
 					for node in keys:
@@ -55,5 +67,5 @@ func run()->void:
 			print(Kart.NAMES[who]," ",detailed," parts=",parts.size()," morphing=",keys.size())
 			car.free()
 	track.free()
-	print("Acting ",samples," poses, failures ",failures)
+	print("Acting ",samples," poses, ",hands," held grips max offset ",furthest,", failures ",failures)
 	quit(1 if failures>0 else 0)

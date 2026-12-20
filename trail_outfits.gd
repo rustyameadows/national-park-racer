@@ -431,9 +431,9 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 	var color:=fur
 	if id==Cast.PIP:color="8c4b2d"
 	var skin:=SCALES if id==Cast.MICA else FUR
-	var steps:=10 if c._hero else 5
+	var steps:=16 if c._hero else 6
 	var begin:=0. if upper else .453
-	var end_u:=.523 if upper else 1.
+	var end_u:=.569 if upper else .961
 	var g:Array=c._geo[skin]
 	var first:int=g[0].size()
 	var sides:=22 if c._hero else 12
@@ -443,7 +443,8 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 		var across:=Y.cross(axis).normalized()
 		var up:=axis.cross(across)
 		var rad:=w*(1.018+.16*sin(v*PI)-(.55 if hoof else .375)*v*v)
-		if heavy:rad*=1.+.054*cos(7.*u+3.*sin(8.*v))+.025*sin(8.*u-7.*v)
+		if heavy:rad*=1.+.053*cos(7.*u+3.*sin(8.*v))+.025*sin(8.*u-7.*v)
+		rad*=1.-smoothstep(.721,.961,v)*(.69 if heavy else .587)
 		return spine+(-across*sin(u)+up*cos(u))*rad
 	c._grid(sides,steps,func(u,v):return silhouette.call(u*TAU,lerpf(begin,end_u,v)),color,skin)
 	if upper:
@@ -541,7 +542,7 @@ func _pin_segment(base:Vector3,tip:Vector3,p:Vector3,q:Vector3)->Transform3D:
 func pin_arm(k:int,a:Vector3,b:Vector3,bend:=0.,open:=-1.)->void:
 	var side:=1. if k else -1.
 	var root:=shoulder(side)
-	var tip:=Vector3(.235*side,.226,-.535)
+	var tip:Vector3=c.GRIP+X*c.RIM_RADIUS*side
 	var hinge:=_hinges[k]
 	var upper:=root.distance_to(hinge)
 	var lower:=tip.distance_to(hinge)
@@ -563,76 +564,46 @@ func pin_arm(k:int,a:Vector3,b:Vector3,bend:=0.,open:=-1.)->void:
 	var distal:=_pin_segment(hinge,tip,joint,b)
 	c._arms[k].transform=proximal
 	_forearms[k].transform=proximal.affine_inverse()*distal
-	if not _knuckles.is_empty():
-		var grip:Vector3=c._tiller.transform*tip
-		var release:=smoothstep(.067,.318,b.distance_to(grip)) if open<0. else clampf(open,.0,1.)
-		_knuckles[k].set_blend_shape_value(0,release)
+	# Keep the palm rigid in rim space even when the forearm stretches.
+	# As the hand comes off, rotate into the gesture at the wrist.
+	var grip:Vector3=c._tiller.transform*tip
+	var release:=smoothstep(.067,.318,b.distance_to(grip)) if open<0. else clampf(open,.0,1.)
+	var outward:Vector3=c._tiller.transform.basis.x.normalized()
+	var normal:Vector3=c.STEERING_AXIS.normalized()
+	var at_wheel:=Basis(outward,normal.cross(outward),normal)
+	if id==Cast.RIO:
+		# Tap the beat without sliding the fingertips off the wheel.
+		at_wheel=at_wheel.rotated(outward,.149*maxf(.0,sin(c._last_time*18.85+k*PI)))
+	var free:float=c.acting.weight[k]
+	var wave:=Basis(X,.186+.798*release).rotated(Y,-side*(.072+.287*release)).rotated(Z,side*bend*.419)
+	var rotation:=at_wheel.slerp(wave,free).orthonormalized()
+	_knuckles[k].transform=distal.affine_inverse()*Transform3D(rotation,b)
+	_knuckles[k].set_blend_shape_value(0,release)
 
 func arm(s:float)->void:
 	var a:=shoulder(s)
-	var b:=Vector3(.235*s,.226,-.535)
+	var b:Vector3=c.GRIP+X*c.RIM_RADIUS*s
 	var w:float=ARMS[id]
 	var bird:=id in [Cast.VEGA,Cast.RIO]
-	var hoof:=id in [Cast.GUS,Cast.KIP,Cast.DASH]
-	var shell:=id==Cast.MICA
-	var skin:=SCALES if shell else LEATHER if hoof else FUR
-	var glove:String=c._glove
 	var offset:=.209 if id in [Cast.KIP,Cast.GUS,Cast.MAPLE] else .151
 	var elbow:=a.lerp(b,.468)+Vector3(offset*s,-.148,.022)
 	_hinges.append(a.lerp(elbow,.5).lerp(elbow.lerp(b,.5),.5))
 	var lower:Node3D=c._part(c._arms[-1],"Forearm",Vector3.ZERO)
 	_forearms.append(lower)
 	_sleeve(s,a,b,elbow,w,false)
-	_hand(s,b,w,hoof,skin,glove)
 	c._commit(lower)
-	if not hoof:_articulate(lower,s,b,w,skin,glove)
+	_articulate(lower,s,w)
 	c._begin()
 	_sleeve(s,a,b,elbow,w,true)
 	if bird:_wing(s,a)
 
-func _hand(s:float,b:Vector3,w:float,hoof:bool,skin:int,glove:String)->void:
-	# Thumb rests inside the rim. Curled digits overlap the far face and
-	# the exposed hoof cleft follows the angle of the tiller.
-	var size:=clampf(w*.818,.057,.099)
-	if hoof:
-		for side:float in SIDES:
-			var p:=b+Vector3(.364*side,.0,-.12)*size
-			c._ball(p,Vector3(.478,.774,1.001)*size,glove,LEATHER,Basis(Y,-side*.104))
-			if c._hero:c._ball(p+Y*.017-Z*.047,Vector3(.033,.049,.054),Color(glove).lightened(.068).to_html(false),LEATHER)
-		return
-	c._ball(b,Vector3(1.,.937,.976)*size,glove,skin)
-	if id in [Cast.MAPLE,Cast.RIFF,Cast.PIP,Cast.SCOUT,Cast.FERN] and c._hero:
-		var pad:="80452e" if id in [Cast.MAPLE,Cast.RIFF,Cast.FERN] else "a96143"
-		c._ball(b+Vector3(.0,-.846,-.139)*size,Vector3(.49,.132,.419)*size,pad,LEATHER)
-
-# Alternate knuckle positions share one indexed mesh. A raised paw spreads
-# the thumb and three tips, then curls back onto the rim as the grip returns.
-func _fingers(s:float,b:Vector3,size:float,skin:int,glove:String,amount:float)->void:
-	var bird:=id in [Cast.VEGA,Cast.RIO]
-	for j in 3:
-		var x:float=(j-1)*(.535+.247*amount)
-		var z:=.861 if j==1 else .717
-		var p:=b+Vector3(s*x,.246-amount*.107,-z-amount*(.372 if j==1 else .282))*size
-		var frame:=Basis(Y,-s*(j-1)*(.194+.174*amount))*Basis(X,-.38-.948*amount)
-		var digit:=Vector3(.34,.763,.337) if bird else Vector3(.377,.619,.434)
-		c._ball(p,digit*size,glove,skin,frame)
-		if id in [Cast.MAPLE,Cast.RIFF,Cast.MICA,Cast.SCOUT] and c._hero:
-			var nail:="98705b" if id!=Cast.SCOUT else "b77b4e"
-			var angle:=Basis(Y,-s*(j-1)*(.194+.174*amount))
-			c._tube(p+angle*Vector3(.0,.211,-.378)*size,p+angle*Vector3(.0,.003,-.757)*size,size*.126,nail,LEATHER,.0022)
-		if c._hero and id in [Cast.MAPLE,Cast.PIP,Cast.RIFF,Cast.SCOUT,Cast.FERN]:
-			var pad:="864b36" if id in [Cast.MAPLE,Cast.RIFF,Cast.FERN] else "b66a54"
-			c._ball(p+frame*Vector3(0.,-.48,-.129)*size,Vector3(.198,.132,.194)*size,pad,LEATHER,frame)
-	var thumb:=b+Vector3(-s*(.716+.253*amount),.531-.386*amount,.155-.108*amount)*size
-	c._ball(thumb,Vector3(.483,.525,.648)*size,glove,skin,Basis(Y,s*(.298+.591*amount)))
-
-func _articulate(lower:Node3D,s:float,b:Vector3,w:float,skin:int,glove:String)->void:
-	var size:=clampf(w*.818,.057,.099)
+func _articulate(lower:Node3D,s:float,w:float)->void:
+	var hand:=preload("trail_grip.gd").new(c,s,w)
 	c._begin()
-	_fingers(s,b,size,skin,glove,.0)
+	hand.draw(.0)
 	var held:Array=c._geo.duplicate()
 	c._begin()
-	_fingers(s,b,size,skin,glove,1.)
+	hand.draw(1.)
 	var mesh:=ArrayMesh.new()
 	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	mesh.add_blend_shape("Spread")
