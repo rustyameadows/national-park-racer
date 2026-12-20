@@ -3,6 +3,7 @@ import {campSites,laneFor} from './camp-index.js';
 import {Letters,furniture,gateway} from './atlas-ink.js';
 import {gateGlyph,stopDistance,closestStop,prettyDistance} from './itineraries.js';
 import {clamp} from './land.js';
+import {landmarks} from './itineraries.js';
 const glyph=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
 const compass=glyph('M12 2v4m-10 6h4m6 10v-4m10-6h-4M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0m8-2a2 2 0 1 0 0 4a2 2 0 1 0 0-4');
 const drop=glyph('M12 22c2-3 7-7 7-13a7 7 0 1 0-14 0c0 6 5 10 7 13zM9.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0');
@@ -64,6 +65,7 @@ export class Atlas{
   const suggested=this.points.find(p=>this.hasDrive(p));
   this.select(closest.i===0&&suggested?suggested:closest);
   this.focus='you';this.follow=true;this.cx=this.self.x;this.cz=this.self.z;
+  this.tool('local').hidden=!!r.meta.regionOnly;
   this.tool('local').onclick=()=>{
    if(this.wait)return;
    this.dialog.close();
@@ -422,6 +424,7 @@ export class Atlas{
   ink.mark(this.dots,s);
   this.numbers.push(...ink.sites(this.sites,px,pz,s,site,this.cursor));
   if(this.cursor)ink.busy.push([w/2-21,h/2-21,w/2+21,h/2+21]);
+  ink.relief(landmarks[r.meta.code],px,pz,s,this.dots);
   ink.roads(r,x,z,s);
   furniture(ctx,w,h,s);
   ink.driver(this.self.heading,this.cursor);

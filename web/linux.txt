@@ -4,13 +4,18 @@ Unpack the whole folder and double-click Play. Keep the game folder next to it.
 If your file manager removed permission to run Play, open Properties, then
 Permissions, and allow it to run as a program.
 
-Start in Joshua Tree. Select Hidden Valley under the park name to choose
-another starting point. Try Hidden Valley to Skull Rock for 14.7 km along
-Park Boulevard, or Skull Rock for just the loop. Choose Explore to drive
+Start in Joshua Tree. Select the name below the title to choose another
+starting point. Choose Explore to drive
 yourself or Guided drive to take a tour. Steer or accelerate to take the
 wheel. Press G near the route to let the guide drive again. On a controller
 use D-pad down. On a touch screen tap Guide. At a connecting trailhead
 the guide offers the next route. You stay in control until you accept.
+
+Valley of the Gods   /   Cedar Mesa, Utah
+  Moki Dugway starts on the shelf road. Choose Dugway Summit for the full
+  descent, or Moki Ascent to see the switchbacks from below. Muley Point
+  overlooks the San Juan. Castle Butte brings you right to the red towers.
+  Ten starting points include guided drives. This area uses WebGPU.
 
 Joshua Tree entrances
   West    Follow Park Boulevard from the monument to the new fee plaza.
@@ -22,7 +27,7 @@ Three drives to try
   Olympic        Mora Road across the Dickey River to the Pacific
   Yosemite       Wawona Tunnel through the mountain to Tunnel View
 
-The three parks have 52 starts and 22 guided drives. In Joshua Tree, look
+In Joshua Tree, look
 for the tent markers on the map. Zoom in to see site numbers. Pick a
 number to start on the nearest approach to that site.
 

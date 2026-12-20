@@ -53,7 +53,7 @@ footer{margin:0 var(--edge);padding:clamp(15px,2.5vh,42px) 0 max(env(safe-area-i
 footer h2{margin-bottom:1em;color:#fffae2d9;font-size:clamp(.75rem,.88vw,1.1rem)}
 #places{gap:var(--gap)}
 .placeCard,.driver{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;color:#fff9e5;height:clamp(64px,min(7.2vw,11vh),125px);box-shadow:inset 0 0 0 1px #fff7de40;background-color:#244846}
-.placeCard{display:flex;width:clamp(122px,14.3vw,276px);justify-content:flex-start;align-items:flex-end;font-size:clamp(.98rem,1.28vw,1.6rem);padding:0 0 .73em .8em;text-shadow:0 1px 4px #10201e}
+.placeCard{display:flex;width:clamp(110px,12.65vw,247px);justify-content:flex-start;align-items:flex-end;font-size:clamp(.98rem,1.28vw,1.6rem);padding:0 0 .73em .8em;text-shadow:0 1px 4px #10201e}
 .placeCard img,.option img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .placeCard:before,.option:not(.cast):before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b2125f2,#16282715 90%);z-index:-1}
 .placeCard[aria-pressed=true],.option[aria-pressed=true]{box-shadow:0 0 0 3px #ffcd58}
@@ -132,7 +132,7 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
  .modes{width:100%;gap:7px}.modes button,.modes .primary{font-size:clamp(.94rem,3.5vw,1.35rem);padding:0 .6em;height:52px;flex:1;gap:.28em;border-radius:12px}
  .modes button svg{width:1.03em}.modes #guide{flex:1.33}
  footer{display:block;padding:2vh 0 max(2.7vh,env(safe-area-inset-bottom))}footer h2{font-size:.74rem;margin-bottom:.68em}
- #places{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ #places{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
  .placeCard{height:clamp(60px,9vh,110px);width:auto;font-size:clamp(.82rem,3.1vw,1.1rem);padding:.42rem .31rem;justify-content:center;border-radius:9px;text-align:center}
  .placeCard[aria-pressed=true]:after{width:1.05rem;line-height:1.05rem;font-size:.7rem;right:5px;top:5px}
  #roster{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}#roster h2{margin:0}

@@ -17,7 +17,8 @@ from play_local import HOST, make_server
 
 HERE = Path(__file__).resolve().parent
 PORT = 8216
-URL = f"http://{HOST}:{PORT}/?park=joshua-tree"
+START = "joshua-tree"
+URL = f"http://{HOST}:{PORT}/?park="
 
 
 def same_build(folder, port):
@@ -106,7 +107,7 @@ def launch(skull=False):
         profile = root / "Firefox"
         with server():
             preference_file(profile)
-            address = URL + ("&place=skull-rock" if skull else "")
+            address = URL + ("joshua-tree&place=skull-rock" if skull else START)
             args = [exe, "--no-remote", "--profile", str(profile), "--new-window", address]
             print("Opening PARKBOUND", address, flush=True)
             code = subprocess.call(args)

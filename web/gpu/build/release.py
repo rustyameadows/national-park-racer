@@ -19,6 +19,12 @@ def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
 
 DISTRICTS=['JOTR','OLYM','YOSE']
+REGIONAL=['VOGS']
+def regional_root(src,code):
+    # District exports have no desktop trail. Pick a complete catalogue set
+    # from the supplied cache or the checked-in surveys, never a partial mix.
+    files=[code+'-'+part+'.json' for part in ('walk','region','kit','stands')]
+    return src if any((src/name).is_file() for name in files) else HERE.parent/'bundles'
 PARK_DATA=HERE.parent/'parks'
 def landscapes():
     field=os.getenv('PARKBOUND_FIELD_CACHE')
@@ -104,9 +110,10 @@ def check_stops(src):
     url=(HERE.parent/'runtime/itineraries.js').as_uri()
     script="import {stopsFor} from "+json.dumps(url)+";"+(
         "console.log(JSON.stringify(process.argv.slice(1).map(k=>stopsFor(k,{}))))")
-    stops=json.loads(subprocess.check_output(['node','--input-type=module','-e',script,*DISTRICTS]))
-    for park,rows in zip(DISTRICTS,stops,strict=True):
-        plots=json.loads((src/(park+'-stands.json')).read_text())['sites']
+    stops=json.loads(subprocess.check_output(['node','--input-type=module','-e',script,*DISTRICTS,*REGIONAL]))
+    for park,rows in zip(DISTRICTS+REGIONAL,stops,strict=True):
+        base=regional_root(src,park) if park in REGIONAL else src
+        plots=json.loads((base/(park+'-stands.json')).read_text())['sites']
         expected=[]
         for stop in rows:
             card=HERE.parents[1]/'ui/art/places'/(park+'-'+str(stop['i'])+'.webp')
@@ -114,7 +121,7 @@ def check_stops(src):
                 raise ValueError('Missing departure art for '+stop['name'])
             if stop.get('landscape'):
                 expected.append((stop['name'],round(stop['x']),round(stop['z'])))
-        if expected!=[(p['name'],p['x'],p['z']) for p in plots]:
+        if park not in REGIONAL and expected!=[(p['name'],p['x'],p['z']) for p in plots]:
             raise ValueError('Refresh the survey plots in '+park+' to match the current departures')
 
 
@@ -123,10 +130,24 @@ def deliver(src,out):
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
-    for tag in ['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
+    regional=[p+'-'+part for p in REGIONAL for part in ('walk','region','kit','stands')]
+    for tag in regional+['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
         name=tag+'.json'
-        data=json.loads((src/name).read_bytes())
-        if tag=='cast':
+        base=regional_root(src,tag[:4]) if tag in regional else src
+        data=json.loads((base/name).read_bytes())
+        if tag in regional:
+            if tag.endswith('-walk'):
+                assert data['regionOnly'] and data['loopLength']>0 and data['files']['journal']['size']%12==0
+            else:
+                assert data['code']==tag[:4]
+            if tag.endswith('-region'):
+                assert data['regionOnly'] and data['cells'] and data['horizon']
+                assert {'ridges','lines','grades'}.issubset(data['files'])
+            if tag.endswith('-kit'):
+                assert data['heights'] and data['meshes']
+                if tag=='VOGS-kit':
+                    assert {'castle','rooster','hen','muley','dugway','skyline'}.issubset(t['name'] for t in data['towers'])
+        elif tag=='cast':
             assert len(data['drivers'])==12 and data['actors'] and data['weights']
             for entry in data['drivers']:
                 assert entry['parts'] and len(entry['tires'])==4 and entry['opaque']
@@ -203,16 +224,16 @@ def deliver(src,out):
                 if path in checked:
                     if checked[path]!=(n*w,size,sha):raise ValueError('Conflicting pages '+path)
                     continue
-                b=(src/path).read_bytes()
+                b=(base/path).read_bytes()
                 if len(b)!=size or hashlib.sha256(b).hexdigest()!=sha or len(gzip.decompress(b))!=n*w:
                     raise ValueError('Corrupt geometry block '+path)
                 checked[path]=(n*w,size,sha)
                 (out/path).write_bytes(b)
             if offset!=block['size']:raise ValueError('Incomplete data '+tag)
-        shutil.copyfile(src/name,out/name)
+        shutil.copyfile(base/name,out/name)
     for f in ['sunrise.png','icons.png']:shutil.copyfile(src/f,out/f)
     shutil.copytree(HERE.parent/'runtime',out,dirs_exist_ok=True)
-    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS),'full park maps including Skull Rock.')
+    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS)+len(REGIONAL),'full park maps including Skull Rock.')
 
 if __name__=='__main__':
     os.environ.setdefault('OMP_NUM_THREADS',str(min(10,os.cpu_count() or 2)))

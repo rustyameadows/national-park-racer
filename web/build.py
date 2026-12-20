@@ -30,6 +30,8 @@ def copy_game(dev):
                     HERE / "compatibility.patch"], cwd=dev, check=True)
     subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
                     HERE / "gpu/game.patch"], cwd=dev, check=True)
+    subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-i",
+                    HERE / "gpu/region.patch"], cwd=dev, check=True)
     shutil.copytree(HERE / "overlay", dev, dirs_exist_ok=True)
     shutil.copyfile(HERE / "ui/art/park-buttons.ttf", dev / "park-buttons.ttf")
 

@@ -26,7 +26,7 @@ func _init(session:Node)->void:
 	if visit:
 		visit.trail.ground.region=port.roam
 		visit.trail.ground.field.region=port.roam
-		visit.cover_plants.forward_to(visit.trail.ground,port)
+		if host.code!="VOGS":visit.cover_plants.forward_to(visit.trail.ground,port)
 		# Visit can record the spawn before the WebGPU bridge attaches.
 		var ink=visit.journey
 		if ink.count==1 and ink.last.is_finite() and not port.roam.journey.count:
@@ -170,7 +170,7 @@ func submit(dt:float)->void:
 		var sun:Vector3=host.daylight.global_basis.z
 		speed=absf(rover.speed)*host.route.scale_m
 		var anchor:Vector2=visit.survey.point if visit.survey else rover.pos
-		visit.cover_plants.follow(anchor)
+		if host.code!="VOGS":visit.cover_plants.follow(anchor)
 		turn=rover.steer
 		slide=clampf(rover.velocity.length()*absf(turn)*.038,0.,.78)
 		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,-1]))
@@ -222,5 +222,5 @@ func submit(dt:float)->void:
 			pins(host.split.second_pins,a)
 	elif visit:
 		a.append(visit.rover.brake)
-		things(a)
+		if host.code!="VOGS":things(a)
 	port.draw(Marshalls.raw_to_base64(a.to_byte_array()),id,seat2,packet,false if studio else host.night,0 if studio else host.weather)

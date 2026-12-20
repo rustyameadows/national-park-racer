@@ -19,7 +19,7 @@ const vbuf={arrayStride:32,attributes:[
  {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'snorm8x4'},{shaderLocation:2,offset:16,format:'unorm8x4'},{shaderLocation:3,offset:20,format:'float32x2'},{shaderLocation:4,offset:28,format:'uint16x2'}]};
 const hand={arrayStride:28,attributes:[...vbuf.attributes.slice(0,3),
  {shaderLocation:3,offset:20,format:'float16x2'},{shaderLocation:4,offset:24,format:'uint16x2'}]};
-const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split(' ');
+const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR VOGS'.split(' ');
 // The same authored surface families and snow lines as atlas/regions.gd.
 // Last column is the vertical datum of each local game scene.
 const ground={
@@ -28,13 +28,14 @@ const ground={
  YELL:['e5c391','98a543','a7765e',3180,2381],WHSA:['f6e7d6','dad196','f3dfd6',2960,1219],
  MORA:['977347','679144','85818b',2030,1610],OLYM:['604526','729a28','696849',1850,189],
  REDW:['83432b','749734','775341',1600,400],LAVO:['b58351','869649','786456',2600,1799],
+ VOGS:['b95838','85834c','ab432a',3820,1500],
  SUCR:['534341','746e38','362c32',3110,2123]
 };
 function palette(code){
  const row=ground[code]||['c3956b','a29c57','ebc099',4950,0];
  return row.slice(0,3).flatMap((s,i)=>[...s.match(/../g).map(x=>(parseInt(x,16)/255)**2.2),i===2?row[3]-row[4]:0]);
 }
-const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12];
+const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12,4];
 // Only allocate a readback buffer on a requested postcard. Copy after
 // tone mapping, before presentation. The Godot surface contains the HUD.
 function stagePhoto(device,cmd,image){
@@ -66,9 +67,9 @@ export async function createView(d,canvas,options,assets,side){
  const fmt=navigator.gpu.getPreferredCanvasFormat();
  let width=0,height=0,aspect=1;
  const studio=options.studio,explore=options.explore,split=options.split_driver>=0;
- const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR'].includes(park);
+ const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR','VOGS'].includes(park);
  const quality=options.quality==='high'||studio,fast=!!options.lite&&!studio,msaa=fast?1:4;
- const climate=studio?0:({JOTR:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
+ const climate=studio?0:({JOTR:0,VOGS:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
  const {world,map,inks,cast,detail,region}=assets;
  class View{
  // Godot can change the drawing buffer during fullscreen or rotation.
@@ -137,12 +138,13 @@ export async function createView(d,canvas,options,assets,side){
   const [common,shapes,optics,post,effects,coat,terrain]=await Promise.all(['frame','geometry','shading','post','fx','coat','terrain'].map(n=>text(n+'.wgsl')));
   const base='diagnostic(off, derivative_uniformity);\n'+common;
   const mod=await shader(d,'field',base+shapes+optics+coat+terrain+
-   (region?await text('country.wgsl'):'')+(region?.hasRock?await text('boulders.wgsl'):''));
+   (region?await text('country.wgsl'):'')+(region?.hasRock?await text('boulders.wgsl'):'')+
+   (region?.meta.code==='VOGS'?await text('cedar.wgsl'):''));
   const plan=d.createPipelineLayout({bindGroupLayouts:[commonLayout,sunLayout]});
   const mono=d.createPipelineLayout({bindGroupLayouts:[commonLayout]});
   const render=(part,vert='draw',shadow=false,sculpted=false)=>{
    let state={label:part,layout:shadow?mono:plan,vertex:{module:mod,entryPoint:vert,buffers:[sculpted?hand:vbuf]},fragment:{module:mod,entryPoint:part,targets:shadow?[]:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:shadow?'less':'greater'},multisample:{count:shadow?1:msaa}};
-   if((part==='rockGrove'||part==='foliage')&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
+   if((part==='rockGrove'||part==='foliage'||part==='mesaPlants')&&msaa===4)state.multisample.alphaToCoverageEnabled=true;
    if(part==='falls'||part==='crystal'||part==='marker'||part==='spray'||part==='campGlass'){
     state.depthStencil.depthWriteEnabled=false;
     state.fragment.targets[0].blend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}};
@@ -167,11 +169,11 @@ export async function createView(d,canvas,options,assets,side){
   await this.wakes.init(d,base,mono);
   this.comb=scene.at(-1);[this.beacons,this.spray]=await Promise.all([render("marker"),render("spray")]);
   this.pipes={near,far,sky,scene:scene.slice(0,6)};
-  if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render("country"),render("foliage"),
-    d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
+  if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render(park==='VOGS'?'redBeds':'country'),render(park==='VOGS'?'mesaPlants':'foliage'),
+    d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:park==='VOGS'?'highDesert':'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
   ]);
   if(region?.valley||region?.meta.code==='OLYM')this.veil=await render('falls');
-  if(region&&!region.hasRock){
+  if(region&&!region.hasRock&&park!=='VOGS'){
    this.silhouettes=await d.createRenderPipelineAsync({
     label:'Far conifer stands',layout:plan,vertex:{module:mod,entryPoint:'peaks',buffers:[{...vbuf,stepMode:'instance'}]},
     fragment:{module:mod,entryPoint:'spires',targets:[{format}]},primitive:{topology:'triangle-list'},
@@ -331,7 +333,7 @@ export async function createView(d,canvas,options,assets,side){
    const target=park==='OLYM'?Math.max(.21,.505-Math.max(h-678,0)*.00033):park==='YOSE'?.143:climate;
    vals[17]=climate+mix*(target-climate);
   }
-  const epoch=this.boundary?region.changes:-1;
+  const epoch=this.boundary?region.changes+(region.stands.towers?.serial||0):-1;
   if(map.vb!==this.lastGeometry){this.sunCache=false;this.lastGeometry=map.vb}
   if(epoch!==this.shadowPage){this.sunCache=false;this.shadowPage=epoch}
   if(this.boundary){
@@ -563,7 +565,7 @@ export async function createView(d,canvas,options,assets,side){
    if(this.site)p.setBindGroup(0,this.rockBase);
    const openSky=region?.active&&!this.site&&region.stands.sky&&this.hillSky;
    if(openSky)p.setBindGroup(0,this.hillSky);
-   p.setPipeline(this.site||openSky?this.parkSky:this.pipes.sky);p.draw(3);
+   p.setPipeline(this.site||openSky||region?.meta.code==='VOGS'?this.parkSky:this.pipes.sky);p.draw(3);
    this.stamp.view=this.list(p,0);
    p.end()
   }

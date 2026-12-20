@@ -71,17 +71,17 @@ export async function prepare(d,o,read,plan,onPlan){
    {name:'studio',sun:[.84,1.46,-.69],map:[-10,-10,20,-1,6],instances:89,pages:[],scale:1,draws:[[1,6,0,0,88,1,0,0,0,36,.1,36,0,0,'']]}:json(name)]);
  const texture=textures(d), visitors=o.explore||o.studio?[o.driver]:[...Array(12).keys()];
  const point=regionInfo&&o.departure?stopsFor(o.code,{})[o.departure]:null;
- const late=!!point&&Region.clearance(world.visit.extent,point.x,point.z)<-3000;
+ const late=!world.regionOnly&&!!point&&Region.clearance(world.visit.extent,point.x,point.z)<-3000;
  onPlan?.(late);
  const pack=[],needed=new Set(),taking=new Map();
  const active=new Map();
- const meadow=!o.studio&&!['JOTR','BRCA','WHSA','SUCR'].includes(o.code);
+ const meadow=!o.studio&&!['JOTR','BRCA','VOGS','WHSA','SUCR'].includes(o.code);
  function track(files){
   for(const entry of Object.values(files))for(const part of entry.chunks)if(!needed.has(part[5])){needed.add(part[5]);pack.push(part)}
  }
  track(Object.fromEntries(Object.entries(materials).filter(([key])=>meadow||key!=='spray')));
  if(world.files&&!late)track(world.files);
- if(world.visit&&!late)track([world.visit.field,world.visit.trail]);
+ if(world.visit&&!world.regionOnly&&!late)track([world.visit.field,world.visit.trail]);
  if(regionInfo)track(regionInfo.files);
  for(const id of visitors)track(cast.drivers[id].files);
  plan(pack.reduce((acc,c)=>acc+c[4],0));
@@ -114,14 +114,20 @@ export async function prepare(d,o,read,plan,onPlan){
  const stone=paint('stone');
  const delayed=late?deferredTrail(d,world,texture):null;
  const kit=Promise.all([stone,paint('nap'),paint('loom'),meadow?paint('spray'):texture('unused',light,2,2),
-  delayed?texture('Distant trail',zero,2,2):o.studio?texture('bounce',light,2,2):texture('irradiance',load('light'),2048,2048),
+  delayed?texture('Distant trail',zero,2,2):o.studio||world.regionOnly?texture('bounce',light,2,2):texture('irradiance',load('light'),2048,2048),
   texture('sky','sunrise.png',0,0,true),texture('badges','icons.png',0,0,true),
   stone.then(t=>texture('relief',t,1024,1024)),paint('cedar'),
-  ...(world.visit&&!late?pathImages(d,world.visit,texture):[texture('roads',zero,2,2),texture('trail',light,2,2)])
+  ...(world.visit&&!world.regionOnly&&!late?pathImages(d,world.visit,texture):[texture('roads',zero,2,2),texture('trail',light,2,2)])
  ]);
- const startup=late?delayed:o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
+ // A regional destination can start at any surveyed point. Only dynamic
+ // objects live in these two buffers. All ground is streamed by Region.
+ const startup=world.regionOnly?{
+  models:d.createBuffer({label:'Regional vehicles',size:world.instances*64,usage:storage|GPUBufferUsage.COPY_DST}),
+  exposure:d.createBuffer({label:'Regional exposure',size:world.instances*4,usage:storage})
+ }:late?delayed:o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
  const [map,inks,region]=await Promise.all([startup,kit,regionInfo?Region.start(d,regionInfo,world,o.lite):null,Promise.all(visitors.map(driver))]);
  const detail=new Detail(d,world.pages,(o.lite?36:o.split_driver>=0?96:72)*1024*1024);
+ if(world.regionOnly)await region.beginRegion(o.departure);
  if(late)region.trailMesh=map;
  else if(world.sight)detail.setFocus([world.sight]);
  return {world,cast,map,inks,driver,ready,detail,region};

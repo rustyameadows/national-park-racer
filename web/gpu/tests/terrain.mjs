@@ -1,10 +1,7 @@
 // Run on a staged game or directly on the renderer cache. No game server,
 // device or survey downloads. Uses the production geometry worker code.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {gunzipSync} from 'node:zlib';
-import {createHash} from 'node:crypto';
+import {load,json,edges} from './survey-pages.mjs';
 import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
@@ -24,27 +21,6 @@ import {stopsFor} from '../runtime/itineraries.js';
 import {campSites,laneFor} from '../runtime/camp-index.js';
 import {along,across,invert,length,below,onDeck,lining} from '../runtime/wawona.js';
 import {excursion,stationOn} from '../runtime/drives.js';
-const dir=process.argv[2];
-if(!dir)throw Error('Pass the directory containing GPU assets as the first argument');
-const json=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
-import {unpack as unpackPage} from '../runtime/unpack.js';
-function load(params){
- const result=new Uint8Array(params.size);
- let pos=0,chunk=0;
- for(const [url,off,n,w,size,sha] of params.chunks){
-  assert.equal(off,pos);
-  const blob=readFileSync(join(dir,url));
-  assert.equal(blob.length,size);
-  assert.equal(createHash('sha256').update(blob).digest('hex'),sha);
-  const a=gunzipSync(blob);
-  assert.equal(a.length,n*w);
-  unpackPage(a,result,off,n,w,params.steps?.[chunk]);
-  chunk++;
-  pos+=n*w;
- }
- assert.equal(pos,result.byteLength);
- return result;
-}
 function terrain(code){
  const meta=json(code+'-region'),original=json(code+'-walk'),plots=json(code+'-stands');
  const f=new Field(meta,...['ridges','lines','rim'].map(k=>load(meta.files[k])),original.visit.extent,original.scale);
@@ -54,30 +30,6 @@ function terrain(code){
   ...s,centers:load(s.centers),samples:load(s.samples)
  }))});
  return f;
-}
-// Compare every shared vertex, including the mask and the vegetation sample.
-// Only two rows of edges are retained even on the largest park.
-function edges(table,width){
- const south=new Map(),east=new Map();
- let seams=0;
- for(const [num,spec] of Object.entries(table)){
-  const i=Number(num);
-  const p=unpack(load(spec),257);
-  const v=k=>p.q[k]*65536+p.c[k]*256+p.cover[k];
-  const edge=(off,stride)=>Array.from({length:257},(_,j)=>v(off+stride*j));
-  if(i%width&&east.has(i-1)){
-   assert.deepEqual(edge(0,257),east.get(i-1),'west seam '+i);
-   seams++;
-  }
-  if(south.has(i-width)){
-   assert.deepEqual(edge(0,1),south.get(i-width),'north seam '+i);
-   seams++;
-  }
-  east.delete(i-1);south.delete(i-width);
-  if(table[i+width])south.set(i,edge(256*257,1));
-  if((i+1)%width&&table[i+1])east.set(i,edge(256,257));
- }
- return seams;
 }
 function patch(f,x,z){
  const key=f.cell(x,z);

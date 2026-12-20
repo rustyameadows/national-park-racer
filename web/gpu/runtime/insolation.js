@@ -16,22 +16,23 @@ function terrain(f,x,z){
  if(f.mountains)return read(f.mountains,x,z);
  return f.baseY(x,z);
 }
-// Walk a strip of rays east from the sunward margin. Reshear every row
+// Walk a strip of rays from the sunward margin. Reshear every row
 // into the ray direction first. This keeps the distant penumbra from
 // spreading over the entire ridge after hundreds of steps. All source
 // heights are independent of camera tilt and chase distance.
 function sweep(f,x,z,n,stride,out,base,sun){
- const direction=sun[2]/-sun[0];
- const rise=sun[1]/-sun[0]*stride;
+ const sign=sun[0]>0?-1:1;
+ const direction=sun[2]/Math.abs(sun[0]);
+ const rise=sun[1]/Math.abs(sun[0])*stride;
  const fetch=168,margin=6;
  const w=fetch+N+margin,h=N+2*margin;
- const x0=x-(fetch+N/2)*stride,z0=z-(margin+N/2)*stride;
+ const x0=x-(sign===1?fetch+N/2:1-fetch-N/2)*stride,z0=z-(margin+N/2)*stride;
  const samples=new Float32Array(w*h);
  const rayCount=Math.ceil(w*direction)+h+3;
  const ridge=new Float32Array(rayCount).fill(-32768);
  const profile=new Float32Array(w*h);
  for(let v=0;v<h;v++){
-  for(let u=0;u<w;u++)samples[v*w+u]=terrain(f,x0+u*stride,z0+v*stride);
+  for(let u=0;u<w;u++)samples[v*w+u]=terrain(f,x0+sign*u*stride,z0+v*stride);
  }
  // Skip the first and last edge of the temporary strip. A small
  // neighbourhood is also needed on both sides to classify a ravine.
@@ -55,7 +56,7 @@ function sweep(f,x,z,n,stride,out,base,sun){
   const wide=.25*(samples[p+5]+samples[p-5]+samples[p+w*5]+samples[p-w*5]);
   const detail=clamp(.5+(y-mid)*q*.599+(y-wide)*q*.182,0,1);
   const shadow=1-smooth(.032,1.47,q*profile[p]);
-  const k=base+4*((v-margin)*n+u-fetch);
+  const k=base+4*((v-margin)*n+(sign===1?u-fetch:N-1-u+fetch));
   out[k+2]=Math.round(255*detail);
   out[k+3]=Math.round(255*shadow);
  }
@@ -82,7 +83,7 @@ function local(f,x,z,n,out){
 export function lighting(field,x,z,n,out){
  if(n<1024)throw Error('Terrain lighting atlas is too small');
  const key=field.meta.code;
- const sun=key==='OLYM'?[-.834,.518,.192]:key==='YOSE'?[-.746,.643,.172]:[-.878,.43,.211];
+ const sun=key==='VOGS'?[.88,.825,.72]:key==='OLYM'?[-.834,.518,.192]:key==='YOSE'?[-.746,.643,.172]:[-.878,.43,.211];
  sweep(field,x,z,n,8,out,0,sun);
  sweep(field,x,z,n,32,out,N*n*4,sun);
  local(field,x,z,n,out);

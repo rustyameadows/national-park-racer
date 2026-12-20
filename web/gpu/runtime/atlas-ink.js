@@ -85,6 +85,26 @@ export class Letters{
   circle(c,0,0,3.6,'#b43719',ivory,1.75);
   c.restore();
  }
+ relief(features,px,pz,scale,dots){
+  if(!features||scale<.046)return;
+  const c=this.ctx;
+  c.save();c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
+  for(const [name,east,south,metres] of features){
+   const x=px(east),y=pz(south);
+   if(!this.reserve(x,y,17,16))continue;
+   c.beginPath();c.moveTo(x,y-7);c.lineTo(x+7,y+5);c.lineTo(x-7,y+5);c.closePath();
+   c.strokeStyle=ivory;c.lineWidth=3.6;c.stroke();c.fillStyle='#873b20';c.fill();
+   const known=dots.some(d=>d.p.name===name);
+   const label=(known?'':name)+(known||scale>=.142?(known?'':'  ·  ')+metres+' m':'');
+   c.font='italic 14px Camp,sans-serif';
+   const width=c.measureText(label).width;
+   for(const v of [y-18,y+18]){
+    if(!this.reserve(x,v,width+5,17))continue;
+    c.lineWidth=3.5;c.strokeText(label,x,v);c.fillText(label,x,v);break;
+   }
+  }
+  c.restore();
+ }
  mark(dots,scale){
   const c=this.ctx;
   c.save();c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';

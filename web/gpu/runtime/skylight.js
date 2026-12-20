@@ -22,7 +22,7 @@ export function skylight(r,x,z,weight,out){
  const {patch,viewpoint:v,longRoad:hill}=r;
  const u=x-patch.x+256,w=z-patch.z+256;
  if(Math.max(Math.abs(u-256),Math.abs(w-256))>128)return;
- const desert=r.hasRock,coast=r.meta.code==='OLYM';
+ const desert=r.hasRock||r.meta.code==='VOGS',coast=r.meta.code==='OLYM';
  const ground=contact(patch,x,z),height=ground+r.datum;
  const vegetation=r.stands.current.shadows;
  let warm=0,green=0,blue=0,cover=0,sky=0,shade=0;
