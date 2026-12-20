@@ -2,6 +2,8 @@
 
 Race three laps through twelve national parks and a bonus national monument. Pick from twelve animal drivers. Race solo against eleven computer drivers or share a screen with a friend and ten computer drivers in the local web build. Explore and Guided visit are single-player experiences. All courses, weather and drivers are available immediately.
 
+[Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md)
+
 ## Play in your browser
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
