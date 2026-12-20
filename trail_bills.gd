@@ -14,10 +14,10 @@ var fine:bool
 
 func _init(is_raven:bool)->void:
 	raven=is_raven
-	axis=Vector3(.0,-.096,-.321) if raven else Vector3(.0,-.058,-.201)
+	axis=Vector3(.0,-.075,-.321) if raven else Vector3(.0,-.058,-.201)
 	reach=.373 if raven else .467
-	span=.156 if raven else .088
-	open=.403 if raven else .347
+	span=.16 if raven else .083
+	open=.514 if raven else .425
 
 func _width(f:float)->float:
 	var fan:float=(.917+.129*sin(f*PI*1.83)) if raven else (.93-.292*sin(f*PI*1.45))
@@ -27,7 +27,7 @@ func _width(f:float)->float:
 func _edge(f:float)->float:
 	var arch:=.019 if raven else .015
 	var lift:=.033 if raven else .019
-	var hook:=.027 if raven else .044
+	var hook:=.041 if raven else .066
 	return arch*sin(f*PI)+lift*f-hook*pow(maxf(.0,f),8.)+.012*(1.-smoothstep(.03,.357,f))
 
 func _hinged(x:float,f:float,t:float)->Vector3:
@@ -54,9 +54,9 @@ func _shell(angle:float,f:float,top:bool)->Vector3:
 	# angle relaxes as the bird closes its mouth.
 	var turn:=smoothstep(.32,1.,f)*minf(1.,gap)
 	local.y-=.0038
-	local.y+=(.051 if raven else .046)*turn
-	local.z+=(.026 if raven else .014)*turn
-	local.y+=radius*(.513 if raven else .393)*minf(y,.0)
+	local.y+=(.033 if raven else .031)*turn
+	local.z+=(.046 if raven else .028)*turn
+	local.y+=radius*(.609 if raven else .464)*minf(y,.0)
 	local.y+=radius*(.019*y-.106*y*y) if y>0. else .0
 	return axis+mandible*local
 
@@ -66,10 +66,10 @@ func _keratin(face,top:bool)->void:
 	var start:int=g[0].size()
 	var steps:=64 if fine else 24
 	var sections:=54 if fine else 16
-	var dark:=(Color("322920") if raven else Color("b67539"))
-	var crest:=(Color("42382a") if raven else Color("ecc68a"))
-	var rim:=(Color("90755a") if raven else Color("ffc789"))
-	var gum:=Color("662422")
+	var dark:=(Color("231d19") if raven else Color("b67539"))
+	var crest:=(Color("383328") if raven else Color("ecc68a"))
+	var rim:=(Color("755c4a") if raven else Color("ffc789"))
+	var gum:=Color("321b1a" if raven else "4f251e")
 	var inner:=Color("350f15")
 	c._grid(steps,sections,func(u,v):
 		return _shell(u*TAU,-.17+v*1.17,top),"43392e",SKIN)
@@ -101,7 +101,7 @@ func _palate(u:float,v:float)->Vector3:
 	var a:float=(u-.5)*PI
 	var x:=sin(a)
 	var gather:float=1.-absf(v*2.-1.)
-	var dist:float=(.095 if raven else .081)+.022*pow(x,4.)-.023*(1.-x*x)*sin(v*PI)
+	var dist:float=(.083 if raven else .059)+.027*pow(x,4.)-sin(v*PI)*(.032+.007*x*x)
 	var f:=dist/reach
 	var half:=_width(f)
 	var p:=_hinged((.991-.026*gather)*x*half,f,.0)
@@ -131,11 +131,11 @@ func _cavity(face)->void:
 		c._grid(10 if fine else 5,rows,func(u,v):
 			var t:float=u if s>0. else 1.-u
 			var lip:=_palate(.5+.5*s,v)
-			var root:=axis+Vector3(s*_width(.0)*.789,.0,.044)
+			var root:=axis+Vector3(s*_width(.0)*.607,.0,.088)
 			var p:=lip.lerp(root,t)
 			p.x+=s*.012*sin(PI*t)
 			p.y+=.013*sin(PI*t)*(.5-v)
-			return p,"613322" if raven else "a55529",LINING,false)
+			return p,"362119" if raven else "a25328",LINING,false)
 		if fine:
 			var corner:=PackedVector3Array()
 			for i in rows+1:corner.append(_palate(.5+.5*s,float(i)/rows))
@@ -150,7 +150,7 @@ func _cavity(face)->void:
 		var f:float=.094+(.533 if raven else .544)*v
 		var x:float=r*sin(u*TAU)
 		var y:float=r*cos(u*TAU)
-		var rise:float=minf(1.32,gap)*(.021+.072*v+.181*y+.061*x*x-.026*exp(-36.*x*x))
+		var rise:float=minf(1.32,gap)*(.039+.131*v+.158*y+.061*x*x-.041*exp(-36.*x*x))
 		var radius:=_width(f)
 		var point:=Vector3(.598*radius*x,_edge(f)-radius*.091+rise*radius,-reach*f)
 		return axis+mandible*point,"c44341",LINING)

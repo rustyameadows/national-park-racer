@@ -68,6 +68,10 @@ def main():
                 offsets[:,0]=np.arange(nv)*num+keys;offsets[:,1]=16*slot+num
                 obj=(*obj[:3],offsets,obj[4])
                 morph.append(delta.reshape(-1,8));keys+=nv*num
+            # Slots 33..63 belong to regional terrain and props. Continue
+            # the cast's finishes in a separate range after skin (32).
+            if k>=33:
+                k+=31
             v,tri=vertex(obj,k,actor)
             if k==20:
                 # The two ribbon pieces have the same rest mesh and their

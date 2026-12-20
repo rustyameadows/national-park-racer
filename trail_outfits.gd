@@ -444,41 +444,24 @@ func _sleeve(s:float,a:Vector3,b:Vector3,elbow:Vector3,w:float,upper:bool)->void
 				dye.darkened(rng.randf_range(-.08,.116)),rng.randf_range(-1.33,1.33),heavy)
 
 func _wing(s:float,a:Vector3)->void:
-	# Two overlapping ranks of flight feathers run from the outer elbow.
-	# Curved quills, dark roots and light edges follow the raised wing.
 	var dark:=id==Cast.VEGA
-	var g:Array=c._geo[FUR]
 	var hinge:=_hinges[-1]
-	var count:=6 if c._hero else 4
-	for row in (2 if c._hero else 1):
+	var count:=7 if c._hero else 4
+	var rows:=3 if c._hero else 1
+	for row in rows:
 		for i in count:
 			var t:=float(i)/(count-1)
-			var span:=.322 if dark else .297
+			var span:=.413 if dark else .39
 			var radius:float=ARMS[id]
-			var h:=radius*(.841-1.44*t)
+			var h:=radius*(.93-1.72*t)
 			var offset:=radius*sqrt(maxf(.0,1.-pow(h/radius,2)))
-			var base:=a.lerp(hinge,.616)+Vector3(s*offset*.74,h,-.035+.024*t-.014*row)
-			var tip:=base+Vector3(s*(.061+.014*row),-.052-.083*t,span+.035*t-.119*row)
-			var col:String=(["312d33","242027","322c33"] if dark else ["b7502b","c05c32","9f4028"])[(i+row)%3]
-			var edge:=Color("574e50" if dark else "f8be6b")
-			var middle:=base.lerp(tip,.483)+X*s*(.058+.047*row)+Y*.029
-			var sides:=8 if c._hero else 6
-			var steps:=9 if c._hero else 5
-			var start:int=g[2].size()
-			c._grid(sides,steps,func(u,v):
-				var p:=base.lerp(middle,v).lerp(middle.lerp(tip,v),v)
-				var axis:=(middle-base).lerp(tip-middle,v).normalized()
-				var across:=Y.cross(axis).normalized()
-				var rise:=axis.cross(across)
-				var w:=.0318*pow(maxf(.001,sin(PI*pow(v,.872))),.625)
-				return p+(rise*cos(TAU*u)-across*sin(TAU*u)*.362)*w,col,FUR)
-			for y in range(steps+1):
-				var u:=float(y)/steps
-				for x in range(sides+1):
-					var mix:=pow(absf(cos(TAU*x/sides)),6.)
-					var shade:=(.068-.1*u)+.095*row
-					var k:=start+y*(sides+1)+x
-					g[2][k]=Color(col).darkened(shade).lerp(edge,.63*mix*u+.17*u)
+			var base:=a.lerp(hinge,.721)+Vector3(s*(offset*.813+.008*row),h,-.086+.037*t-.056*row)
+			var tip:=base+Vector3(s*(.081+.017*row),-.014-.133*t,span+.046*t-.088*row)
+			var tint:String=(["231e28","232129","252633","24202a"] if dark else ["b74521","c65b23","a84224","d28433"])[(i+row)%4]
+			var mid:=base.lerp(tip,.487)+X*s*(.085+.027*row)+Y*.041
+			var up:=Vector3(s,.382-.66*t,-.137)
+			var w:float=(.047 if dark else .034)+(.008 if row==1 else .0)
+			Cast.Plumes.feather(c,base,mid,tip,up,w,Color(tint),row*8+i,1,.875-.062*row if not dark else .0)
 
 # Both pieces are authored in the same coordinate space. Solve the arm
 # triangle in chassis space every time the wrist or shoulder moves. Only
@@ -612,33 +595,22 @@ func _quill(index:int)->void:
 	var plume:Node3D=c._part(tail,"Vane",Vector3.ZERO)
 	_fan.append(plume)
 	c._begin()
-	var sign_y:float=signf(index)
+	# Fan from the base above the drum. Each inner feather overlaps
+	# one outer feather in height, so they read from the side as well.
 	var k:=absf(index)
-	var length:=1.403-.115*k
-	var height:=.633-.079*k
-	var col:String=["cb602a","ecc186","dd8535","ad471b"][int(k)]
-	var curve:=func(t:float)->Vector3:
-		return Vector3(index*(.156*t+.036*sin(t*PI)),height*t-.115*sin(t*PI)+.044*sign_y*t,length*t)
-	var axes:=Basis(Z,index*.286)
-	var start:int=c._geo[FUR][0].size()
-	var steps:=27 if c._hero else 10
-	var sides:=10 if c._hero else 7
-	c._grid(sides,steps,func(u,t):
-		var p:Vector3=curve.call(t)
-		var veins:float=1.-.154*pow(absf(cos(32.*t+2.6*index)),16.)
-		var radius:float=.092*pow(maxf(.001,sin(PI*pow(t,1.283))),.603)*veins
-		return p+axes*Vector3(-sin(u*TAU)*radius,.261*cos(u*TAU)*radius,.0),col,FUR)
-	var cols:PackedColorArray=c._geo[FUR][2]
-	for i in range(steps+1):
-		var t:=float(i)/steps
-		var tone:=Color(col)
-		if t>.741:tone=Color("fff0c7")
-		elif t>.68:tone=tone.darkened(.313)
-		for j in range(sides+1):cols[start+i*(sides+1)+j]=tone
-	c._geo[FUR][2]=cols
+	var x:=.214*index
+	var top:=.82-.137*k+.024*index
+	var len:=1.806-.153*k+.055*index
+	var tint:String=["dc7026","db9b47","db662c","b34423"][int(k)]
+	var end:=Vector3(x,top,len)
+	var m:=Vector3(.472*x,.192-.058*k,1.039-.11*k)
+	var up:=Basis(Z,index*.281)*Y
+	Cast.Plumes.feather(c,Vector3.ZERO,m,end,up,.109-.004*k,Color(tint),index+5,2,.779-.021*sin(3.57*index))
 	if c._hero:
-		for i in 8:
-			rod(curve.call(i/8.)+Y*.022,curve.call((i+1.)/8.)+Y*.022,.0045,"f1c780",CLOTH)
+		var pale:=Color("ebc881")
+		var side:=Vector3(signf(index)*.091,.013,.0)
+		Cast.Plumes.feather(c,m*.217,m+side*.811,end*.847+side,up,.044,pale.lerp(Color(tint),.633),index+2,1,.814)
+		Cast.Plumes.feather(c,m*.13,m*.516+Y*.064,m*.768+side*.317+Y*.199,up,.094,Color(tint).darkened(.11),index,1)
 	c._commit(plume)
 
 func build_tail()->void:

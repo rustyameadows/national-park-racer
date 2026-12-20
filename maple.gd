@@ -17,7 +17,9 @@ const RUBBER:=7
 const BRAKE_GLASS:=8
 # Keep finish indices aligned with the WebGPU cast material slots.
 # 12..14 are reserved for the cornea, iris and lining in the capture.
-const FINISHES:=17
+const FEATHER:=17
+const FINISHES:=18
+var _vanes:=PackedVector2Array()
 const Camp:=preload("camp_karts.gd")
 const Acting:=preload("racer_acting.gd")
 var acting:Acting
@@ -325,6 +327,16 @@ void fragment(){
 			glint=.477;
 			CLEARCOAT=(.55+.4*damp)*(1.-wear*.89);
 			CLEARCOAT_ROUGHNESS=.238-.106*damp;
+		} else if(surface==17){
+			// Signed shaft distance and length are attached to each plume.
+			float axis=abs(UV.x);
+			float down=-UV.y;
+			float barbs=sin((down-.164*axis)*231.);
+			float quill=1.-smoothstep(.017,.061,axis);
+			c*=1.+(.071*barbs+.136*quill)*smoothstep(.03,.28,down);
+			c+=vec3(.009,.012,.026)*pow(fres,1.35);
+			rough=.58+.08*barbs;
+			glint=.157;
 		} else if(surface==15 || surface==16){
 			// Growth rings on the horn are modeled. Only the fine abrasion
 			// and pores belong in the finish.
@@ -708,6 +720,7 @@ func _part(parent: Node, label: String, pos: Vector3) -> Node3D:
 
 
 func _begin() -> void:
+	_vanes=PackedVector2Array()
 	_geo.clear()
 	for i in FINISHES:
 		_geo.append([PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()])
@@ -729,6 +742,9 @@ func _commit(parent: Node3D) -> void:
 		a[Mesh.ARRAY_NORMAL] = g[1]
 		a[Mesh.ARRAY_COLOR] = g[2]
 		a[Mesh.ARRAY_INDEX] = g[3]
+		if i==FEATHER:
+			assert(_vanes.size()==g[0].size())
+			a[Mesh.ARRAY_TEX_UV]=_vanes
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		# Only the pressed headlamps cover a reflector. Small enamel
 		# details and the eyes use separate, opaque finishes.

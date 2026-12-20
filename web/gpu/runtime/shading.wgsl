@@ -615,7 +615,7 @@ fn studioFloor(i:Out)->vec3f{
  return vec4f(haze(p,lit*(.484+.565*i.open.x)+light)+light*.64*u.site.w,1.);
 }
 @fragment fn crew(i:Out)->@location(0)vec4f{
- let s=i.kind-16u;
+ let s=i.kind-select(16u,47u,i.kind>=64u);
  let p=i.world;let local=i.local;
  let v=normalize(u.eye.xyz-p);
  // Flat guard hairs carry the outward normal of the animal's skin.
@@ -636,6 +636,7 @@ fn studioFloor(i:Out)->vec3f{
  let up=vec3f(rider.a.y,rider.b.y,rider.c.y);
  let above=dot(up,p-vec3f(rider.a.w,rider.b.w,rider.c.w))/max(.001,dot(up,up));
  let span=length(fwidth(local));
+ let vaneFootprint=fwidth(i.uv);
  let close=1.-smoothstep(.0016,.013,span);
  let field=1.-smoothstep(.018,.062,span);
  let detail=1.-smoothstep(.0035,.025,span);
@@ -671,6 +672,23 @@ fn studioFloor(i:Out)->vec3f{
   rough=.81-.14*wet-.123*strand;
   sheen=.362+.471*splay;
   gloss=.019;
+ }else if(s==17u){
+  // The two sides of each vane grow in opposite directions from its
+  // midrib. Fade tiny barbs with their footprint to avoid shimmer.
+  let x=abs(i.uv.x);let t=-i.uv.y;
+  let phase=t-.184*x-.032*x*x+.004*(napped.g-.5);
+  let visibleBarb=1.-smoothstep(.011,.031,vaneFootprint.y+.216*vaneFootprint.x);
+  let barb=(.64*sin(phase*205.)+.36*sin(phase*361.))*visibleBarb;
+  let quill=1.-smoothstep(.009,.049+min(.126,vaneFootprint.x*.44),x);
+  let hollow=smoothstep(.74,1.,x);
+  let rim=smoothstep(.22,.86,t)*(1.-smoothstep(.71,.94,t));
+  let glossy=1.-.57*hollow-.27*quill;
+  let tint=select(vec3f(.064,.025,.012),vec3f(.004,.019,.029),species==4u);
+  mat*=1.+.069*barb+.099*(napped.g-.5)+.15*quill*rim+.133*hollow;
+  mat+=tint*sq(edge)*glossy;
+  h=(.0011*quill*rim+.000193*barb+.000071*(coat.g-.5))*detail;
+  layer=.122*glossy;rough=.526-.072*wet+.063*barb;
+  gloss=.021;sheen=.228+.193*hollow;
  }else if(s==7u){
   let d=length(local.yz);let x=abs(local.x);let wall=smoothstep(.109,.166,x);
   let tread=smoothstep(.295,.334,d)*(1.-wall);

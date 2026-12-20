@@ -36,7 +36,7 @@ var deep:String
 const HEAD_Y:=[1.538,1.462,1.624,1.569,1.554,1.516,1.507,1.575,1.452,1.674,1.537,1.755]
 const HEAD_SCALE:=[1.285,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
 const EYE_Y:=[1.60739,1.47848,1.65397,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.72928,1.59888,1.79972]
-const EYE_Z:=[-.58357,-.35423,-.53085,-.51079,-.38822,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20225]
+const EYE_Z:=[-.58357,-.35423,-.53085,-.51079,-.38916,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20192]
 var crests:Array[Node3D]=[]
 var eyes_at:=Vector3.ZERO
 var head_size:Vector3
@@ -51,12 +51,13 @@ var mouth:Muzzle
 var snout:Vector4
 var brim:Node3D
 const Bill=preload("trail_bills.gd")
+const Plumes=preload("trail_plumes.gd")
 var beak:Bill
 var lips:MeshInstance3D
 var brows:Array[Node3D]=[]
 var soft_ears:Array[Node3D]=[]
 # Individual resting tilt follows the brow, muzzle and balance of the hat.
-const CHIN:=[.119,.078,.043,.118,.113,.061,.075,.084,.114,.124,.079,.069]
+const CHIN:=[.119,.078,.043,.118,.141,.061,.075,.084,.114,.124,.079,.087]
 const REST_LID:=[.042,.059,.031,.085,.039,.017,.041,.064,.031,.082,.027,.049]
 # Each row controls a single continuous head. Snout = width, height, lift
 # in depth and vertical center. Eyes are solved on the same curved surface.
@@ -75,9 +76,9 @@ const SNOUT:=[
 # Eye separation from center, local height, diameter factor, socket angle.
 const EYES:=[
 	Vector4(.165,.054,.544,.324),Vector4(.18,.014,1.187,.433),Vector4(.167,.027,.68,.367),
-	Vector4(.162,.026,.684,.375),Vector4(.159,.071,.985,.436),Vector4(.171,.031,1.207,.525),
+	Vector4(.162,.026,.684,.375),Vector4(.159,.071,1.103,.424),Vector4(.171,.031,1.207,.525),
 	Vector4(.162,.012,.967,.391),Vector4(.172,.028,1.01,.394),Vector4(.165,.029,.956,.469),
-	Vector4(.148,.052,.735,.476),Vector4(.167,.052,1.246,.365),Vector4(.13,.043,1.084,.588)
+	Vector4(.148,.052,.735,.476),Vector4(.167,.052,1.246,.365),Vector4(.13,.043,1.297,.61)
 ]
 # Lid arch, lower lid, cant, iris, iris dye, pupil.
 const EXPRESSIONS:=[
@@ -85,19 +86,19 @@ const EXPRESSIONS:=[
 	[1.137,1.05,-.055,.896,"623019",.884],
 	[1.236,1.177,.268,.334,"401e0f",.821],
 	[1.097,.926,.012,1.102,"6b2c13",.871],
-	[1.072,1.047,-.042,.714,"bd6921",.789],
+	[1.129,1.07,-.078,.584,"d07925",.796],
 	[1.138,1.068,.055,.835,"a0451e",.836],
 	[.971,.864,.048,.863,"783119",.718],
 	[1.106,.926,.078,.78,"873d15",.799],
 	[1.036,.938,-.028,.842,"49301b",.924],
 	[.814,.731,-.122,.404,"983a16",.763],
 	[1.096,1.06,.079,.946,"c76720",.784],
-	[1.129,1.107,.014,.667,"cb7f34",.729]
+	[1.183,1.147,.015,.579,"cf7d12",.758]
 ]
 # Neutral point of attention for each pair of eyes, in socket space.
 # Convergence in each socket's rotated frame. The aperture already turns
 # with the cheekbone. Add only the small inward bias visible through it.
-const CONVERGENCE:=[.131,.109,.097,.081,.11,.142,.101,.109,.127,.119,.085,.151]
+const CONVERGENCE:=[.131,.109,.097,.081,.213,.142,.101,.109,.127,.119,.085,.243]
 
 func _init(car:Node3D,number:int)->void:
 	c=car
@@ -475,7 +476,10 @@ func _fibers()->void:
 			_fiber(data,p,normal,length*1.37,width*.465,flow+tangent*.165,tone.lightened(.034),.37,false)
 	if id==SCOUT:_tuft_ruff(data,rng)
 	if heavy:_fleece(data,rng)
-	if bird:_hackles(data,rng)
+	if bird:
+		_hackles(data,rng)
+		Plumes.crown(self)
+		if id==RIO:Plumes.cheek(self)
 	elif id in [SCOUT,JUNE,PIP,FERN,RIFF,MAPLE,DASH,KIP]:_cheek_nap(data,rng)
 
 # Bend the guard coat around the mane to create characteristic curls
@@ -547,7 +551,7 @@ func _hackles(data:Array,rng:RandomNumberGenerator)->void:
 	# The two vanes bend around a central quill. Feathering at the tips
 	# gives Vega an uneven silhouette below the cheek and behind the ear.
 	var dark:=id==VEGA
-	for j in (289 if dark else 97):
+	for j in (174 if dark else 52):
 		var side:=1. if j%2 else -1.
 		var angle:=rng.randf_range(.69,2.096)*side
 		var h:=rng.randf_range(-.816,.201)*head_size.y
@@ -1031,47 +1035,34 @@ func features()->void:
 		c._commit(brim)
 	if id in [VEGA,RIO]:
 		for i in (3 if id==VEGA else 7):
-			var plume:Node3D=c._part(c._head,"Plume",Vector3(.018*(i-2),.329 if id==VEGA else .172,-.031))
+			var plume:Node3D=c._part(c._head,"Plume",Vector3(.018*(i-2),.317 if id==VEGA else .172,-.031))
 			crests.append(plume)
 			c._begin()
 			var raven:=id==VEGA
-			var high:=.086 if raven else .34
-			var end:=Vector3(.022*(i-2),high*(1.-.109*i),.122+i*.038)
+			var end:=Vector3(.086*(i-1),.127-.034*i,.056+i*.047)
+			if not raven:
+				var depth:float=[.205,.334,.411,.434,.432,.37,.341][i]
+				var rise:float=[.406,.367,.31,.228,.151,.053,-.017][i]
+				end=Vector3(.082*sin(2.48*i)-.019,rise,depth)
 			var tone:=deep if i%3==0 else fur
 			if id==RIO:tone=["b84121","d25a2f","9e341e","e28132","a93b1e","923621","c44223"][i]
 			_plume(end,i,tone)
 			c._commit(plume)
 
-func _plume(end:Vector3,i:int,tone:String)->void:
+func _plume(end:Vector3,index:int,tone:String)->void:
 	var raven:=id==VEGA
-	var curl:=Vector3(.004*sin(i*1.73),.018,-.038 if raven else -.049)
-	var width:=.017 if raven else .066
-	var tangent:=func(f:float)->Vector3:
-		return Vector3.ZERO.bezier_interpolate(end*.268+curl,end*.827+curl,end,f)
-	var frame:=Basis(Quaternion(Vector3.UP,end.normalized()))
-	var g:Array=c._geo[WOOD]
-	var start:int=g[0].size()
-	var sides:=12 if c._hero else 7
-	c._grid(sides,19 if c._hero else 8,func(u,v):
-		var p:Vector3=tangent.call(v)
-		var w:=width*pow(maxf(.0001,sin(PI*pow(v,.877))),.708)
-		var x:float=cos(TAU*u)
-		var z:float=sin(TAU*u)
-		return p+frame*Vector3(-w*x,0.,w*(.33*z+.26*x*x)),tone,WOOD)
-	var stain:=Color(tone).darkened(.309)
-	for k in range(start,g[0].size()):
-		var q:Vector3=g[0][k]
-		g[2][k]=stain.lerp(Color(tone),smoothstep(.0,end.y,q.y))
-	if not c._hero:return
-	var n:=32 if raven else 49
-	for k in n:
-		var s:=1. if k%2 else -1.
-		var f:=.143+.778*float(k)/n
-		var p:Vector3=tangent.call(f)
-		var w:=width*pow(sin(PI*pow(f,.877)),.708)
-		var normal:=frame*Vector3(s,0.,-.38)
-		var bow:=frame*Vector3(.85*s,.0,.129)
-		_fiber(g,p+bow*w,normal,.048*(1.+.24*sin(k*7.)),.0039,end,Color(tone),.6,false)
+	# A rooster-like comb reads as one continuous wedge from the side.
+	# Overlap separate flame shapes on a curve, with a soft split tip.
+	var mid:=end*.5+Vector3(.012*cos(index),.042 if raven else .121,-.039 if raven else -.085)
+	var up:=Vector3(.694+.219*sin(index*2.76),.144,-.213).normalized()
+	if raven:up=Vector3(.446*sin(2.*index),.79,-.72)
+	var w:=.016 if raven else .064-.002*index
+	Plumes.feather(c,Vector3.ZERO,mid,end,up,w,Color(tone),index,2)
+	if c._hero:
+		var shift:=mid.normalized().cross(up).normalized()*w
+		var tint:=Color(tone).darkened(.111)
+		Plumes.feather(c,mid*.436+shift*.183,mid.lerp(end,.326)+shift*.874,end+shift*.483,up,w*.23,tint,index+9,0)
+		Plumes.feather(c,mid*.653-shift*.362,mid.lerp(end,.448)-shift*.887,end-shift*.678,up,w*.211,tint.lightened(.065),index+7,0)
 
 func _fan_ear(s:float)->void:
 	# A swept pinna on its own root leaves the horns fixed as the ears fold.
@@ -1600,7 +1591,10 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 		else:
 			ear.rotation=Vector3(.091*pace-.135*load+.044*wave,0.,-.179*s+.044*wave-.051*c._neck_v.z)
 	for j in crests.size():
-		crests[j].rotation=Vector3(.14*pace+.088*sin(j*.62+cycle*8.)-.22*air,.0,.0)
+		var ripple:=.049*sin(cycle*7.744-.877*j)+.016*sin(cycle*15.67-j*.74)
+		var fold:=.212*pace+.354*load-.249*brake-.236*air
+		var delay:float=.053*(c._neck_v.x+c._neck_v.z*.33)
+		crests[j].rotation=Vector3(clampf(fold+delay+ripple,-.469,.493),-.142*steer-.081*ripple,.139*steer-.351*ripple)
 	var period:=3.03+fposmod(id*.754,1.31)
 	var blink:=smoothstep(.009,.082,absf(fposmod(cycle,period)-2.016))
 	c._head.rotation.x+=CHIN[id]
@@ -1673,7 +1667,7 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 		brim.rotation.z+=.071*smile
 	for j in crests.size():
 		crests[j].rotation.x-=ears*(.361+.018*j)
-		crests[j].rotation.z=look*.137
+		crests[j].rotation.z+=look*.137
 	for i in soft_ears.size():
 		var side:float=1. if i else -1.
 		soft_ears[i].rotation.z+=side*(.306*ears-.082*smile)-.082*look

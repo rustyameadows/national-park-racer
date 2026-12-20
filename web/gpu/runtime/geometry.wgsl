@@ -75,7 +75,7 @@ fn world(v:Vertex)->Out {
   m.kind=k;m.uv=v.uv;m.open=vec2f(v.n.w,coast);return m;
  }
  let a=poses[key];
- if(k>=34u){
+ if(k>=34u&&k<64u){
   var o:Out;
   if((k==35u||k==37u||k==36u)&&v.ink.a>.223){
    let phase=dot(vec2f(a.a.w,a.c.w),vec2f(.31,-.105))+u.track.x*1.93;
@@ -310,7 +310,7 @@ fn isLeaf(k:u32,a:f32)->bool{return ((k==35u||(u.art.w>.5&&k==4u))&&a>.89)||(k==
  if(isLeaf(i.kind,i.ink.a)&&textureSample(needles,linearSampler,i.uv).a<.21){discard;}
  let ink=pow(max(i.ink.rgb,vec3f(.002)),vec3f(2.21));
  var base=ink*vec3f(.326,.378,.406)*(.94+.34*i.n.y);
- if(i.kind>=33u){
+ if(i.kind>=33u&&i.kind<64u){
   if(i.kind==33u){
    if(i.ink.b>.41){discard;}
    let lush=vec3f(.047,.103,.053);

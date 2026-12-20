@@ -24,7 +24,7 @@ for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
  const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
  const xyz=i=>vb.toString('hex',i*32,i*32+12);
- const faces=new Map(),seam=new Map(),sets=new Map();
+ const faces=new Map(),seam=new Map(),sets=new Map(),feathers=new Set();
  const surfaces=Array.from({length:driver.head},()=>new Set());
  for(const [part,first,n] of driver.shapes){
   sets.set(part,{first,n,max:Array(n).fill(0),parts:new Set(),fixed:0});
@@ -32,6 +32,13 @@ for(const driver of cast.drivers){
   keys+=n;
  }
  for(let i=0;i<vb.length/32;i++){
+  const type=vb.readUInt16LE(i*32+28);
+  assert(type>=16&&(type<=32||type===64),'cast overlapped world vertex formats');
+  if(type===64){
+   const x=vb.readFloatLE(i*32+20),t=-vb.readFloatLE(i*32+24);
+   assert(Math.abs(x)<=1&&t>=0&&t<=1,driver.name+' plume UV read as a morph');
+   if(t>.9)feathers.add(actor(i));
+  }
   if(actor(i)<driver.head)surfaces[actor(i)].add(vb.readUInt16LE(i*32+28));
   if(actor(i)===0)faces.set(xyz(i),i);
   if(vb.readUInt16LE(i*32+28)===20){
@@ -73,6 +80,7 @@ for(const driver of cast.drivers){
   if(fixed)part.fixed++;
  }
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
+ assert.equal(feathers.size,driver.name==='Vega'?6:driver.name==='Rio'?17:0,driver.name+' detached plume');
  const flex=[...sets.values()].filter(v=>v.n===3);
  assert.equal(flex.length,driver.name==='June'?2:['Pip','Riff','Fern'].includes(driver.name)?1:0);
  for(const fold of flex){
