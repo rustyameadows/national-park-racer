@@ -8,12 +8,32 @@ import {arrivalClear,arrival} from './black-approach.js';
 import {centerClear,center} from './black-rock.js';
 import {deskClear,deskPads,desks} from './desks.js';
 import {audience,housePads,programs} from './programs.js';
-import {canopies,groupClear,groupGrades,ramadas} from './cottonwood.js';
+import {canopies,groupClear,groupGrades,ramadas,loopClear as cottonClear,dividers} from './cottonwood.js';
 const rad=Math.PI/180;
 
 // The southerly approach follows the sandy path past the reservation sign.
 // The other two turn in from the parking bay, each on its own side of the
 // comfort station. These clear brush and guide wear. They never steer.
+const loopWalk={
+ A7:[[33479.8,29626.14],[33479.88,29628.55],[33480.19,29631.34],[33480.36,29634.96]],
+ A12:[[33537.6,29639.65]],
+ A13:[[33548.27,29642.91],[33548.91,29645.96]],
+ A15:[[33554.69,29629.38],[33557.73,29631.2]],
+ A17:[[33551.88,29607.58],[33554.13,29605.59]],
+ A18:[[33517.1,29593.56]],
+ A19:[[33532.8,29594.38],[33532.5,29590.61]],
+ A21:[[33508.05,29577.34],[33507.84,29573.69]],
+ A22:[[33483.7,29576.1],[33482.64,29581.34],[33481.63,29585.31]],
+ B5:[[33489.57,29516.83],[33487.84,29518.46]],
+ B8:[[33534.64,29525.4],[33537.89,29524.74],[33542.05,29523.46]],
+ B10:[[33551.7,29535.47],[33546,29532.54]],
+ B14:[[33583.2,29527.03],[33577.33,29523.61]],
+ B16:[[33568.07,29510.21]],
+ B17:[[33585.96,29505.85],[33587.91,29503.88]],
+ B19:[[33566.89,29493.16],[33567.73,29490.1]],
+ B20:[[33539.64,29486.87],[33538.67,29490.33]],
+ B21:[[33540.31,29474.95],[33540.91,29472.78]],
+};
 const walks={
  G1:[[33296.13,29811.81],[33290.8,29811.48],[33287.22,29809.37],[33285.02,29807.58],
      [33281.36,29805.48],[33278.86,29803.5],[33276.72,29800.81],[33274.83,29798.68],
@@ -130,6 +150,7 @@ export function approach(camp,row){
  if(camp==='black'&&id==='76')return [[a,b],[-20157.43,-6352.19],[-20159.28,-6349.82],[-20166.34,-6349.45],[x,z]];
  if(camp==='black'&&id==='92')return [[a,b],[-20081.43,-6441.65],[-20084.13,-6439.1],[x,z]];
  if(camp==='indian'&&coveWalk[id])return [[a,b],...coveWalk[id],[x,z]];
+ if(camp==='cotton'&&loopWalk[id])return [[a,b],...loopWalk[id],[x,z]];
  return camp==='cotton'&&walks[id]?[[a,b],...walks[id]]:[[a,b],[x,z]];
 }
 
@@ -203,6 +224,7 @@ export function clearings(reserve){
  for(const [x,z] of groupTables)reserve(x,z,2.49);
  for(const [x,z,,kind=1] of huts)reserve(x,z,aprons[kind]+.245);
  groupClear(reserve);
+ cottonClear(reserve);
 }
 export function foundations(grade){
  // Hidden Valley. Rest the slab on the inferred sand level, below
@@ -361,4 +383,5 @@ export function fixtures(kit){
   }
  }
  ramadas(kit);
+ dividers(kit);
 }

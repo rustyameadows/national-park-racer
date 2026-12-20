@@ -126,6 +126,9 @@ def read_file(name):
    if len(raw)>10:rock.form=int(raw[10])
    if name=="seam" and rock.kind!="dike" and rock.x<-238 and rock.top>23:
     rock.seam=(np.array([.032,1.,-.015]),np.array([-254.,24.16,318.]),.164,.126)
+   # A thin exposed quartz stripe slants across the sunlit face at 85.
+   if name=='headwall' and rock.kind=='wedge' and section.startswith('Paired domes'):
+    rock.seam=(np.array([-.15,.76,.63]),np.array([-39.8,10.54,650.51]),.055,.039)
    stones.append(rock)
   except Exception as exc:raise ValueError(f'{name}:{i+1}, {line}') from exc
  return stones

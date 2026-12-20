@@ -1,0 +1,47 @@
+[
+ {
+  "name": "horse staging",
+  "type": "polygon",
+  "source": "CLI p.29 + NAIP 2022",
+  "notes": "Loose pale aggregate lane west of main road. Approximate, do not build new horse-only cut to south of main.",
+  "width": 0,
+  "xz": [
+   [
+    1531.59,
+    3538.4
+   ],
+   [
+    1531.26,
+    3524.44
+   ],
+   [
+    1529.49,
+    3509.9
+   ],
+   [
+    1532.86,
+    3496.16
+   ],
+   [
+    1536.93,
+    3493.18
+   ],
+   [
+    1542.26,
+    3495.95
+   ],
+   [
+    1541.43,
+    3515.92
+   ],
+   [
+    1540.36,
+    3530.1
+   ],
+   [
+    1543.76,
+    3537.4
+   ]
+  ]
+ }
+]

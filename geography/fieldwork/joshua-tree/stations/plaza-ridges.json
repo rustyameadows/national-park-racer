@@ -1,0 +1,662 @@
+{
+ "eyes_XZH": {
+  "approach": [
+   -8155.02,
+   -8315.08,
+   1109.49
+  ],
+  "booths": [
+   -8140,
+   -8273,
+   1111.87
+  ],
+  "side": [
+   -8112.0,
+   -8262.0,
+   1113.8294982910156
+  ]
+ },
+ "notes": "10 m sign studies use a different label system. Heights H NAVD88 in metres, Hregional from 8 m grid before game adjustments. Ground DEM in 1 m patches except distant J. A positive surplus compares heights at equal X,Z. It is not a rock diameter. Eye height 1.45 m above pre-construction terrain. Shoulder profile sightlines omit the booths, road, vegetation and temporary objects. The side camera is an approximate visual fit. Geologic contact uncertainty 51 m.",
+ "views": [
+  "Grid bearing clockwise from north",
+  "Vertical degrees above horizontal",
+  "Range m",
+  "Occlusion by nearer ground m"
+ ],
+ "controls": [
+  {
+   "id": "A",
+   "description": "Shallow line of stone left of road",
+   "source": "wfield",
+   "x": -7262.5,
+   "z": -7103.5,
+   "H": 1227.62,
+   "Hregional": 1225.32,
+   "surplus": 2.3,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     54.85
+    ]
+   ],
+   "views": {
+    "approach": [
+     143.62,
+     4.49,
+     1504.83,
+     0.0
+    ],
+    "booths": [
+     143.12,
+     4.53,
+     1462.1,
+     0.0
+    ],
+    "side": [
+     143.75,
+     4.53,
+     1436.58,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "B",
+   "description": "Lower rib, part of the series of three",
+   "source": "wfield",
+   "x": -7382.5,
+   "z": -7106.5,
+   "H": 1225.89,
+   "Hregional": 1221.84,
+   "surplus": 4.05,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     65.19
+    ]
+   ],
+   "views": {
+    "approach": [
+     147.41,
+     4.64,
+     1434.38,
+     0.0
+    ],
+    "booths": [
+     147.0,
+     4.69,
+     1390.87,
+     0.0
+    ],
+    "side": [
+     147.73,
+     4.69,
+     1366.51,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "C",
+   "description": "Larger blocky top",
+   "source": "plmain",
+   "x": -7149.5,
+   "z": -6117.5,
+   "H": 1372.4,
+   "Hregional": 1368.86,
+   "surplus": 3.54,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     413.99
+    ]
+   ],
+   "views": {
+    "approach": [
+     155.41,
+     6.21,
+     2416.7,
+     0.0
+    ],
+    "booths": [
+     155.32,
+     6.27,
+     2372.19,
+     0.0
+    ],
+    "side": [
+     155.83,
+     6.28,
+     2350.59,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "D",
+   "description": "Second capped top",
+   "source": "plmain",
+   "x": -7265.5,
+   "z": -6176.5,
+   "H": 1356.62,
+   "Hregional": 1353.01,
+   "surplus": 3.61,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     537.01
+    ]
+   ],
+   "views": {
+    "approach": [
+     157.42,
+     6.09,
+     2316.2,
+     0.0
+    ],
+    "booths": [
+     157.36,
+     6.15,
+     2271.58,
+     0.0
+    ],
+    "side": [
+     157.91,
+     6.16,
+     2250.75,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E",
+   "description": "Small point just above the road axis",
+   "source": "plmain",
+   "x": -7409.5,
+   "z": -6171.5,
+   "H": 1330.99,
+   "Hregional": 1329.57,
+   "surplus": 1.42,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     665.39
+    ]
+   ],
+   "views": {
+    "approach": [
+     160.82,
+     5.57,
+     2269.52,
+     0.0
+    ],
+    "booths": [
+     160.83,
+     5.62,
+     2224.84,
+     0.0
+    ],
+    "side": [
+     161.43,
+     5.62,
+     2205.38,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "F",
+   "description": "First lower ridge after the saddle",
+   "source": "plstep",
+   "x": -7774.5,
+   "z": -6741.5,
+   "H": 1250.12,
+   "Hregional": 1249.01,
+   "surplus": 1.11,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     274.71
+    ]
+   ],
+   "views": {
+    "approach": [
+     166.41,
+     4.96,
+     1618.93,
+     0.0
+    ],
+    "booths": [
+     166.58,
+     5.02,
+     1574.51,
+     0.0
+    ],
+    "side": [
+     167.49,
+     5.0,
+     1557.51,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "G",
+   "description": "Lower angular knuckle",
+   "source": "plstep",
+   "x": -7811.5,
+   "z": -6527.5,
+   "H": 1252.95,
+   "Hregional": 1248.49,
+   "surplus": 4.46,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     368.06
+    ]
+   ],
+   "views": {
+    "approach": [
+     169.12,
+     4.51,
+     1820.29,
+     0.0
+    ],
+    "booths": [
+     169.34,
+     4.54,
+     1776.14,
+     0.0
+    ],
+    "side": [
+     170.17,
+     4.52,
+     1760.34,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "H",
+   "description": "Middle far shoulder",
+   "source": "plstep",
+   "x": -7893.5,
+   "z": -6559.5,
+   "H": 1251.56,
+   "Hregional": 1250.77,
+   "surplus": 0.79,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     296.44
+    ]
+   ],
+   "views": {
+    "approach": [
+     171.53,
+     4.58,
+     1774.95,
+     0.0
+    ],
+    "booths": [
+     171.81,
+     4.61,
+     1731.14,
+     0.0
+    ],
+    "side": [
+     172.69,
+     4.59,
+     1716.46,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "I",
+   "description": "Last low point before distant range",
+   "source": "plstep",
+   "x": -8118.5,
+   "z": -6739.5,
+   "H": 1226.64,
+   "Hregional": 1225.96,
+   "surplus": 0.68,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     195.97
+    ]
+   ],
+   "views": {
+    "approach": [
+     178.67,
+     4.25,
+     1576.0,
+     0.01
+    ],
+    "booths": [
+     179.2,
+     4.28,
+     1533.65,
+     0.0
+    ],
+    "side": [
+     180.24,
+     4.24,
+     1522.51,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "J",
+   "description": "Distant summit through gap",
+   "source": null,
+   "x": -8814,
+   "z": -724,
+   "H": 1711.87,
+   "Hregional": 1711.87,
+   "surplus": 0.0,
+   "units": [
+    [
+     "Kggif",
+     "Granitic, granodioritic, and intermediate rocks, foliated",
+     1282.25
+    ]
+   ],
+   "views": {
+    "approach": [
+     184.96,
+     4.52,
+     7619.63,
+     0.0
+    ],
+    "booths": [
+     185.1,
+     4.53,
+     7579.03,
+     0.0
+    ],
+    "side": [
+     185.32,
+     4.52,
+     7570.62,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "K",
+   "description": "First closer rise on right",
+   "source": "wcrag",
+   "x": -8369.5,
+   "z": -7621.5,
+   "H": 1163.47,
+   "Hregional": 1161.9,
+   "surplus": 1.57,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     112.72
+    ]
+   ],
+   "views": {
+    "approach": [
+     197.18,
+     4.25,
+     725.99,
+     0.0
+    ],
+    "booths": [
+     199.41,
+     4.27,
+     690.74,
+     0.0
+    ],
+    "side": [
+     201.9,
+     4.11,
+     690.32,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "L",
+   "description": "Low forward stack",
+   "source": "plfoot",
+   "x": -8275.5,
+   "z": -8008.5,
+   "H": 1139.64,
+   "Hregional": 1137.32,
+   "surplus": 2.32,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     80.52
+    ]
+   ],
+   "views": {
+    "approach": [
+     201.45,
+     5.23,
+     329.4,
+     0.0
+    ],
+    "booths": [
+     207.13,
+     5.34,
+     297.19,
+     0.0
+    ],
+    "side": [
+     212.82,
+     4.89,
+     301.65,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "M",
+   "description": "Steep bastion above approach on right",
+   "source": "wrest",
+   "x": -8302.5,
+   "z": -8023.5,
+   "H": 1147.85,
+   "Hregional": 1145.66,
+   "surplus": 2.19,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     78.22
+    ]
+   ],
+   "views": {
+    "approach": [
+     206.83,
+     6.7,
+     326.76,
+     0.0
+    ],
+    "booths": [
+     213.08,
+     6.89,
+     297.75,
+     0.0
+    ],
+    "side": [
+     218.62,
+     6.36,
+     305.24,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "N",
+   "description": "Same as D in West sign view",
+   "source": "wrest",
+   "x": -8335.5,
+   "z": -8046.5,
+   "H": 1149.42,
+   "Hregional": 1145.5,
+   "surplus": 3.92,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     62.18
+    ]
+   ],
+   "views": {
+    "approach": [
+     213.9,
+     7.03,
+     323.59,
+     0.0
+    ],
+    "booths": [
+     220.8,
+     7.15,
+     299.2,
+     0.0
+    ],
+    "side": [
+     226.04,
+     6.54,
+     310.47,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "O",
+   "description": "Start of ribs in side view",
+   "source": "wrest",
+   "x": -8462.5,
+   "z": -8031.5,
+   "H": 1167.16,
+   "Hregional": 1164.66,
+   "surplus": 2.5,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     108.54
+    ]
+   ],
+   "views": {
+    "approach": [
+     227.32,
+     7.85,
+     418.28,
+     0.0
+    ],
+    "booths": [
+     233.17,
+     7.81,
+     402.9,
+     0.0
+    ],
+    "side": [
+     236.67,
+     7.25,
+     419.5,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "P",
+   "description": "Same as G in West sign view",
+   "source": "wrest",
+   "x": -8525.5,
+   "z": -8063.5,
+   "H": 1165.16,
+   "Hregional": 1160.64,
+   "surplus": 4.52,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     104.88
+    ]
+   ],
+   "views": {
+    "approach": [
+     235.82,
+     7.09,
+     447.83,
+     0.0
+    ],
+    "booths": [
+     241.48,
+     6.93,
+     438.75,
+     0.0
+    ],
+    "side": [
+     244.36,
+     6.39,
+     458.68,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "Q",
+   "description": "Low wedge in front of A and B",
+   "source": "plfoot",
+   "x": -7705.5,
+   "z": -7646.5,
+   "H": 1157.47,
+   "Hregional": 1153.66,
+   "surplus": 3.81,
+   "units": [
+    [
+     "Khv",
+     "Granodiorite of Hidden Valley",
+     24.42
+    ],
+    [
+     "Qoalms",
+     "Old alluvium, light-sourced pediment apron, middle unit, sheetwash deposits",
+     -24.42
+    ]
+   ],
+   "views": {
+    "approach": [
+     146.09,
+     3.41,
+     805.65,
+     0.0
+    ],
+    "booths": [
+     145.26,
+     3.42,
+     762.43,
+     0.0
+    ],
+    "side": [
+     146.56,
+     3.39,
+     737.62,
+     0.0
+    ]
+   }
+  }
+ ]
+}

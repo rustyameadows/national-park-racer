@@ -1,0 +1,43 @@
+# Where PARKBOUND keeps the work
+
+**For two people building the same park, share the commit and the World hash.** The Git commit pins the entire project. The World hash covers the regional and local terrain, race courses, contacts, support packs and the code that places things. The full asset hash adds the cast, rig and texture library. A shader change can affect both hashes even when the elevation samples stay identical. [asset-lock.json](../web/gpu/asset-lock.json) also gives per-catalogue and per-runtime-file fingerprints.
+
+Run `python3 -B web/gpu/assetio.py verify --tracked` at the repository root with Python 3.11 or later. This checks every page, gameplay pack, rig and art master. It catches a new file that works locally but never got staged, even inside an ignored directory. In an extracted source archive without Git, omit `--tracked` and check the artwork separately with `(cd art && sha256sum -c SHA256SUMS)`.
+
+## Asset index
+
+| What you need | Files to keep together |
+| --- | --- |
+| Visual targets | [12 original driver and kart images and two race props](../art/key-art/README.md), [angle sheets and close studies](../art/studies/), [standards](../art/README.md), [early directions](../art/direction/README.md), [PNG checksums](../art/SHA256SUMS) |
+| Cast in motion | [Maple and rig construction](../maple.gd), the root `trail_*.gd` and `camp_*.gd` files, [acting](../racer_acting.gd), [treads](../tread.gd), [cast packer](../web/gpu/build/cast.py), [mesh catalogue](../web/gpu/bundles/cast.json) and [joint hierarchy](../web/gpu/rig.json) |
+| Courses and terrain | [Course data](../atlas/), [original Explore areas](../explore/), [geography](../geography/), [field studies and source register](../geography/fieldwork/README.md), [park construction](../web/gpu/parks/), [terrain process](park-terrain.md) |
+| World the game draws | [All GPU catalogues and binary pages](../web/gpu/bundles/README.md), [runtime placement and shading](../web/gpu/runtime/), [contact and gameplay packs](../web/gpu/support/README.md), [grid reader](../geography/regions/README.md), [offline mesh, atlas and patch exports](../web/gpu/inspection.md) |
+| Skull Rock and Jumbo Rocks | [Source geometry](../web/gpu/parks/skull/), [photo register](../geography/fieldwork/joshua-tree/skull-rock/album.csv), [matched views](../geography/fieldwork/joshua-tree/skull-rock/views.csv), [detail catalogue](../web/gpu/bundles/JOTR-skull.json), [full insert reader](../web/gpu/inspection.md#the-complete-skull-rock-and-jumbo-rocks-insert), [camp survey](../geography/fieldwork/joshua-tree/camps/jumbo.md), [local transform](../web/gpu/runtime/formation.js), [contacts](../web/gpu/runtime/stone-contacts.js) and the rest of JOTR |
+| Surfaces and lighting | [Original material studies](../Texture-prompts.md), [materials](../materials/), [light maps](../lighting/), root textures, `.dat` and `.gdshader` files, [GPU materials](../web/gpu/build/materials.py), [texture catalogue](../web/gpu/bundles/textures.json) and the WGSL files in runtime |
+| Identity and interface | [Controller originals and encoder](../art/controllers/README.md), [identity and share art](../art/identity/README.md), [UI images and type](../web/ui/art/), [paddock](../paddock/), [postcards](../postcards/) and root fonts with [license](../Lato-licence.txt) |
+| Sound | [Score source](../score.py), [music](../music.gd), [sound library](../sounds/), [wind](../wind.gd) and [carved.wav](../carved.wav) |
+| Behavior | Root Godot project and scripts including [races](../race.gd), [collisions](../collisions.gd) and [drivers](../pilots.gd), [web overlay](../web/overlay/), [GPU integration](../web/gpu/game.patch), [UI](../web/ui/), [game checks](../tests/) and [renderer checks](../web/gpu/tests/) |
+| Direction | [Original game concept](research/PARKBOUND-Game-Concept-and-Play-Bible.md) and [native Apple rebuild brief](apple-rebuild.md) |
+
+## How the archive grew
+
+These are points in history. Use the current tree to take a complete copy. The original assembly commits predate the shared binary archive.
+
+| Revisions | What they introduced |
+| --- | --- |
+| `06ea4fff`, `9ffcbc7e`, `ec0278ea` | Concept reference, 13 circuits and first Explore areas |
+| `cc5c2354`, `a0b65653`, `5f4d369c` | Travel karts, reactions and controller illustrations |
+| `81bd7344`, `45192a52`, `7f6fc533` | Live WebGPU, three regions with Skull Rock, matching physics |
+| `53054fa0`, `71b79be2`, `65e5afaf`, `1b052a99` | Eyes, rear assemblies, animated coats, muzzles and eyelids |
+| `4dd2af11`, `51988b05`, `78d04809`, `9bf4c226` | Explore air controls, racing passes, campsite map and Cottonwood groups |
+| `45156afc`, `c3a8f6fe` | Original key art, supporting studies, controller sources and identity |
+| `15fea2f3` through `36c2e74f` | GPU archive including `3de90e63` for Skull Rock and `f10b35db` for support and pose data |
+| `cbaec483`, `f6dba7dc`, `c70a10ad` | Pinned regional surveys, evidence register and portable world readers |
+
+Use `git log --follow -- path/to/file` to see a specific change. New pages have content-based names. Follow the referring JSON catalogue to find the prior version. Git retains the replaced bytes under the old revision.
+
+## Scope
+
+The repository includes source, recipes, curated evidence, original authorized art and assets required by the game, including generated data used by other platforms. The [field register](../geography/fieldwork/README.md) identifies external imagery and survey sources. Remote providers can change them. Preserve measurements, credits and durable links when using new evidence. Keep project-owned work that would otherwise be lost.
+
+Replaceable SDKs, build folders, downloaded survey caches, playtest ZIPs, captures, review videos, throwaway variants and test logs stay outside this tree. The user's personal controller hub is a separate application. The game-side [motion reader](../web/motion.py) and [flick logic](../web/parkbound_flick.py) live here. Keep credentials, device profiles and private downloads out of this public repository.

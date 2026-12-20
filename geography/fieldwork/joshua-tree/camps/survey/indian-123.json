@@ -1,0 +1,334 @@
+[
+ {
+  "name": "IC1 pad",
+  "type": "polygon",
+  "source": "https://www.recreation.gov/camping/campsites/3511",
+  "notes": "Relatively level slab against west toe, turns northwest to raised ring. Warm mottled umber with narrow rust perimeter. Corners inferred from clear gaps in 2017 cloud, superseded post positions. Match D17 H970.0 near table and H970.12 at ring. Flush roadway transition with very gentle grade rise toward parking.",
+  "width": 0,
+  "xz": [
+   [
+    1356,
+    -8716.38
+   ],
+   [
+    1356.3,
+    -8718.3
+   ],
+   [
+    1356.68,
+    -8719.85
+   ],
+   [
+    1356.73,
+    -8720.84
+   ],
+   [
+    1355.21,
+    -8722.44
+   ],
+   [
+    1355.84,
+    -8724.7
+   ],
+   [
+    1356.96,
+    -8725.55
+   ],
+   [
+    1357.91,
+    -8725.12
+   ],
+   [
+    1358.16,
+    -8723.61
+   ],
+   [
+    1359.21,
+    -8722.06
+   ],
+   [
+    1360.27,
+    -8720.54
+   ],
+   [
+    1363.98,
+    -8719.69
+   ],
+   [
+    1365.75,
+    -8718.81
+   ],
+   [
+    1366.46,
+    -8713.32
+   ],
+   [
+    1365.65,
+    -8709.48
+   ],
+   [
+    1360.15,
+    -8709.92
+   ],
+   [
+    1359.55,
+    -8713.34
+   ],
+   [
+    1359.11,
+    -8714.28
+   ],
+   [
+    1357.38,
+    -8715.26
+   ]
+  ]
+ },
+ {
+  "name": "IC1 parking",
+  "type": "polygon",
+  "source": "https://www.recreation.gov/camping/campsites/3511",
+  "notes": "Flat pull-in adjoining slab, pale gravel brown, asphalt tongue not evidenced. NPS calls the site concrete. Driver access ends at posts.",
+  "width": 0,
+  "xz": [
+   [
+    1357.11,
+    -8703.28
+   ],
+   [
+    1358.42,
+    -8709.03
+   ],
+   [
+    1360.15,
+    -8709.92
+   ],
+   [
+    1365.65,
+    -8709.48
+   ],
+   [
+    1365.68,
+    -8703.13
+   ],
+   [
+    1364.28,
+    -8700.29
+   ]
+  ]
+ },
+ {
+  "name": "IC1 approach",
+  "type": "line",
+  "source": "https://www.recreation.gov/camping/campsites/3511",
+  "notes": "Pedestrian route from car to table.",
+  "width": 1.95,
+  "xz": [
+   [
+    1362.9,
+    -8698.8
+   ],
+   [
+    1362.11,
+    -8704.98
+   ],
+   [
+    1362.75,
+    -8710.07
+   ],
+   [
+    1362.36,
+    -8715.31
+   ],
+   [
+    1359.47,
+    -8718.2
+   ]
+  ]
+ },
+ {
+  "name": "IC1 toilet walk",
+  "type": "line",
+  "source": "https://www.recreation.gov/camping/campsites/3511",
+  "notes": "Paved link reported across road to the SW toilet. Photo of site 3511-4, actual walk geometry poorly resolved. Do not widen to a vehicle lane.",
+  "width": 1.12,
+  "xz": [
+   [
+    1360.41,
+    -8702.07
+   ],
+   [
+    1358.75,
+    -8699.43
+   ],
+   [
+    1357.1,
+    -8696.53
+   ],
+   [
+    1355.22,
+    -8696.94
+   ],
+   [
+    1353.2,
+    -8697.25
+   ],
+   [
+    1351.8,
+    -8697.1
+   ]
+  ]
+ },
+ {
+  "name": "IC2 gravel",
+  "type": "polygon",
+  "source": "https://www.recreation.gov/camping/campsites/3624",
+  "notes": "Level pull-in to low row of large stones before table. Follow sand opening.",
+  "width": 0,
+  "xz": [
+   [
+    1373,
+    -8697.52
+   ],
+   [
+    1374.75,
+    -8703.86
+   ],
+   [
+    1376.44,
+    -8707.97
+   ],
+   [
+    1376.87,
+    -8711.56
+   ],
+   [
+    1379.7,
+    -8711.76
+   ],
+   [
+    1382.3,
+    -8711.38
+   ],
+   [
+    1382.74,
+    -8705.55
+   ],
+   [
+    1381.38,
+    -8699.51
+   ],
+   [
+    1385.31,
+    -8692.8
+   ]
+  ]
+ },
+ {
+  "name": "IC2 approach",
+  "type": "line",
+  "source": "https://www.recreation.gov/camping/campsites/3624",
+  "notes": "Sandy pedestrian path only beyond barrier.",
+  "width": 1.64,
+  "xz": [
+   [
+    1377.82,
+    -8693.22
+   ],
+   [
+    1379.7,
+    -8703.03
+   ],
+   [
+    1378.91,
+    -8711.2
+   ],
+   [
+    1376.49,
+    -8713.55
+   ],
+   [
+    1377.88,
+    -8717.05
+   ],
+   [
+    1381.17,
+    -8720.6
+   ]
+  ]
+ },
+ {
+  "name": "IC3 gravel",
+  "type": "polygon",
+  "source": "https://www.recreation.gov/camping/campsites/3512",
+  "notes": "Broad gravel pull-in, opening to right. Keep table to the NE.",
+  "width": 0,
+  "xz": [
+   [
+    1390.23,
+    -8690.1
+   ],
+   [
+    1393.86,
+    -8695.83
+   ],
+   [
+    1396.54,
+    -8698.92
+   ],
+   [
+    1399.37,
+    -8699.07
+   ],
+   [
+    1401.55,
+    -8697.47
+   ],
+   [
+    1406.29,
+    -8694.33
+   ],
+   [
+    1404.88,
+    -8688.96
+   ],
+   [
+    1401.69,
+    -8685.36
+   ]
+  ]
+ },
+ {
+  "name": "IC3 approach",
+  "type": "line",
+  "source": "https://www.recreation.gov/camping/campsites/3512",
+  "notes": "Sandy path between barrier boulders.",
+  "width": 1.56,
+  "xz": [
+   [
+    1397.19,
+    -8686.12
+   ],
+   [
+    1400.24,
+    -8691.29
+   ],
+   [
+    1399.49,
+    -8696
+   ],
+   [
+    1400.45,
+    -8699.14
+   ],
+   [
+    1403.34,
+    -8703.51
+   ],
+   [
+    1407.44,
+    -8705.52
+   ]
+  ]
+ }
+]

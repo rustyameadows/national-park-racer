@@ -1,5 +1,7 @@
 # Hidden Valley survey and race geometry
 
+[Park workflow](../docs/park-terrain.md) · [Field studies](fieldwork/README.md) · [Regional surveys](regions/README.md) · [Race routes](tour/README.md) · [Original Explore areas](explore/README.md)
+
 PARKBOUND uses the closed part of the [National Park Service trail record for Hidden Valley Nature](https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=OBJECTID%3D32593&outFields=*&outSR=4326&f=geojson), Joshua Tree National Park. The public record identifies differential GPS and a Leica ground survey. Its reported accuracy is a property of the original trace. The playable world has been reshaped.
 
 The file hidden-valley.geojson retains the source properties, with a single geometry consisting of points 0 through 386 of the second line in the original MultiLineString. Point 386 returns to the fork. The parking approach and the other short segment are excluded. The loop follows the published order counterclockwise. The park describes the [whole hike](https://www.nps.gov/thingstodo/hike-hidden-valley-trail.htm), which includes the approach. This is a hiking trail.

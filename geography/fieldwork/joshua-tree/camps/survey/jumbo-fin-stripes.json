@@ -1,0 +1,30 @@
+{
+  "note": "White parking dividers. Cross-view ground intersections, approximate within 0.6 m. These are not curbs.",
+  "views": [
+    "114E",
+    "115D",
+    "116F"
+  ],
+  "segments": [
+    [
+      [
+        9872.86,
+        2412.2
+      ],
+      [
+        9870.24,
+        2417.33
+      ]
+    ],
+    [
+      [
+        9876.35,
+        2413.75
+      ],
+      [
+        9873.2,
+        2419.1
+      ]
+    ]
+  ]
+}

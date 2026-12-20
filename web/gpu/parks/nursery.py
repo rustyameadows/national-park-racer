@@ -314,6 +314,7 @@ class Library:
             ranch.build(self)
             full=Library()
             tunnel=span.build(self,full)
+            cottonwood.loops(self)
             focus=dict(x=14522,z=2930,range=1222,meshes=full.mesh,
                        files=dict(vb=store(np.vstack(full.v),predict=True),ib=store(np.hstack(full.f),predict=True)))
         if key=='OLYM':

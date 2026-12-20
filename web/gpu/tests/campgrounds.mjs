@@ -5,7 +5,8 @@ import {Granite} from '../runtime/stone-contacts.js';
 import {stones} from '../runtime/boulevard.js';
 import {contact,roadWidth,surface} from '../runtime/land.js';
 import {approach,groupTables} from '../runtime/camp-services.js';
-import {canopies} from '../runtime/cottonwood.js';
+import {canopies,loopHeight} from '../runtime/cottonwood.js';
+import {scrub} from '../runtime/camp-wash.js';
 import {sunshade} from '../runtime/camp-services.js';
 import {plots} from '../runtime/camp-map.js';
 import {campSites,laneFor} from '../runtime/camp-index.js';
@@ -34,6 +35,7 @@ export function campgrounds(f,kit,patch,load){
  ryanRidge(f,patch,s);
  bikeCamp(f,patch,s);
  atCottonwood(f,kit,patch,load);
+ cottonLoops(f,kit,patch,load);
  atBelle(f,patch,s);
  fork(f,patch,s);
  arrivals(f,patch,s);
@@ -171,6 +173,75 @@ function atCottonwood(f,kit,patch,load){
    assert(Math.abs(h-ridge+.306*Math.abs(u))<.206,'tile gap '+[x,z,u,v,h]);
   }
  }
+}
+
+function cottonLoops(f,kit,patch,load){
+ // The atlas, authored walks, render buffer and collision buffer must
+ // all describe the same site, including the shifted A13–19 sequence.
+ const area=patch(f,33472,29568),a=area.vegetation.actors,c=area.vegetation.colliders;
+ const top=roofHeight(kit,load),sites=campSites(f.meta).filter(s=>s.camp==='cotton');
+ const locate=(k,x,z)=>a.findIndex((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.035);
+ const hit=(x,z,y)=>c.some((v,i)=>i%5===0&&Math.hypot(v-x,c[i+1]-z)<.014&&Math.abs(c[i+3]-y)<.011);
+ const rows=plots.cotton.filter(row=>row[0][0]!=='G');
+ assert.equal(rows.length,62);
+ assert.equal(Object.keys(loopHeight).length,rows.length);
+ assert.equal(new Set(rows.map(([,x,z])=>Math.round(x)+'/'+Math.round(z))).size,62);
+ assert.deepEqual(sites.filter(s=>s.label).map(s=>[s.id,s.label]),[['A22','Host']]);
+ for(const [id,x,z,angle,u,v,m,n,,r,s,,,rotation] of rows){
+  const site=sites.find(row=>row.id===id);
+  assert.deepEqual([site.x,site.z,site.a,site.b],[x,z,u,v]);
+  assert.equal(surface(area,u,v),5,id+' missed the loop road');
+  for(const [p,q] of [[x,z],[m,n],[r,s]])if(p!=null){
+   assert.equal(surface(area,p,q),0,id+' fixture outside the sand');
+  }
+  const j=locate('pitchComposite',x,z);
+  assert(j>=0,id+' table missing');
+  assert(Math.abs(a[j+7]-angle*Math.PI/180)<.001,id+' orientation');
+  assert(Math.abs(a[j+2]+f.datum-loopHeight[id])<.013,id+' pad height changed');
+  assert(hit(x,z,a[j+2]+.743),id+' cannot land on table');
+  if(r!=null){
+   const k=locate('pitchAsh',r,s),t=rotation*Math.PI/180;
+   assert(k>=0&&Math.abs(a[k+7]-t)<.001,id+' missing grate');
+   assert(hit(r,s,a[k+2]+.42),id+' steel rim');
+   assert(hit(r+.605*Math.sin(t),s-.605*Math.cos(t),a[k+2]+.43),id+' rack overhang');
+  }
+ }
+ for(const [id,x,z] of [['A13',33551.49,29648.35],['A15',33559.76,29631.22],
+    ['A17',33553.99,29601.57],['A19',33534.64,29588.72],['B21',33544.20,29471.28]]){
+  const pin=sites.find(q=>q.id===id);
+  assert(Math.hypot(pin.x-x,pin.z-z)<.08,id+' east register');
+ }
+ for(const [key,x,z] of [
+  ['pitchHoop',33547.02,29520.76],['pitchHoop',33548.88,29519.34],
+  ['pitchFootpath',33596.72,29493.77],['pitchWaste',33486.39,29622.1],
+  ['stationPlanks',33480.87,29606.79],['stationPlanks',33521.4,29510.48],
+  ['skirt',33550.99,29596.33],['skirt',33532.51,29487.77]
+ ])assert(locate(key,x,z)>=0,'missing '+key+' at '+[x,z]);
+ for(const lod of kit.meshes.pitchComposite){
+  for(const z of [-.2715,-.0905,.0905,.2715])assert(Math.abs(top(lod,.31,z)-.743)<.007,'plank height');
+  for(const z of [-.589,.589])assert(Math.abs(top(lod,.31,z)-.414)<.007,'bench height');
+ }
+ for(const lod of kit.meshes.pitchAsh){
+  assert(top(lod,.05,0)<.163,'fire ring must be open');
+  assert(Math.abs(top(lod,.101,-.774)-.355)<.025,'grate rail');
+ }
+ for(const [x,z] of [[479,612],[519,518],[484,576],[531,594],[549,610],[541,642],[435,502],[588,510]]){
+  assert.equal(surface(area,33000+x,29000+z),5,'asphalt pull-in '+[x,z]);
+ }
+ for(const [x,z] of [[477,634],[493,599],[531,589],[580,536]]){
+  assert.equal(surface(area,33000+x,29000+z),0,'sand '+[x,z]);
+ }
+ // Check all of the hand-placed plants even if the camera is currently
+ // too far away to draw the small ones. No brush through the asphalt.
+ scrub({near:()=>true,base:()=>0,peg(){},stain(){},put(name,x,y,z,w){
+  if(x<33370||x>33615||z<29430||z>29676)return;
+  assert.notEqual(surface(area,x,z),5,'plant on paving '+[name,x,z]);
+  for(const [id,u,v,,,,m,n,,r,s] of rows){
+   assert(Math.hypot(x-u,z-v)>w*.55+1.29,id+' plant through a seat');
+   if(m!=null)assert(Math.hypot(x-m,z-n)>w*.55+.05,id+' hidden number');
+   if(r!=null)assert(Math.hypot(x-r,z-s)>w*.55+.58,id+' plant through grate');
+  }
+ }});
 }
 
 function blackLoop(f,kit,patch,load){
@@ -712,6 +783,11 @@ function pitches(f,patch,s,camp){
   for(const row of spots){
    const [id,x,z,,,,m,n,,r,l,u,v]=row;
    for(const [name,j,k,size] of [['table',x,z,1.4],['ring',r,l,.68],['grill',u,v,.56],['post',m,n,.21]]){
+    const loop=camp==='cotton'&&id[0]!=='G';
+    if(loop&&['A13','A22','B21'].includes(id)&&(name==='post'||name==='ring')){
+     assert.equal(j,null,id+' has no confirmed '+name);
+     continue;
+    }
     if((name==='grill'&&(u==null||camp==='black'||camp==='cotton'))||(name==='table'&&camp==='cotton'&&id[0]==='G'))continue;
     let range=0;
     const off=y(j,k);
@@ -725,9 +801,9 @@ function pitches(f,patch,s,camp){
     const raised=camp==='black'&&[28,29,30,31,32,33,34,48].includes(+id);
     const low=camp==='black'&&id!=='61'&&id!=='92'||camp==='cotton';
     const kf={
-     table:camp==='cotton'?'pitchCottonTable':camp==='black'?'pitchSandTable':'pitchTable',
-     ring:raised?'pitchDrum':low?'pitchFirebox':'pitchRing',
-     post:camp==='ryan'&&id==='32'?'pitchIvory':id[0]==='G'?(camp==='cotton'?'pitchRamada':'stationGroup')+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
+     table:loop?'pitchComposite':camp==='cotton'?'pitchCottonTable':camp==='black'?'pitchSandTable':'pitchTable',
+     ring:loop?'pitchAsh':raised?'pitchDrum':low?'pitchFirebox':'pitchRing',
+     post:loop?(id[0]==='A'?'pitchAmber':'pitchPale'):camp==='ryan'&&id==='32'?'pitchIvory':id[0]==='G'?(camp==='cotton'?'pitchRamada':'stationGroup')+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
      grill:'pitchBarbecue'
     }[name];
     let found=false;

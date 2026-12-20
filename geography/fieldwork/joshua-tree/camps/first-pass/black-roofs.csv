@@ -1,0 +1,6 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+black,P16,-20276,-6353,556224,3770453,34.073319,-116.3906517,11.5,36.4,5,3.06,4.47,Visitor facility. Verify open front and porch.
+black,F11,-20288,-6422,556212,3770522,34.0739419,-116.3907773,9.4,12.5,10,2.73,6.2,"East of sites 1 to 4. South canopy contaminates h95. Use ridge elevation 1229.2 m, around 4 m above grade."
+black,F13,-20355,-6216.5,556145,3770316.5,34.0720923,-116.3915166,9.1,9.4,20,2.89,4.02,Southwest at road elbow.
+black,F14,-20151,-6314,556349,3770414,34.0729606,-116.3892996,9.6,12.7,7,2.56,3.71,West side of upper return.
+black,F15,-20090,-6466.9,556410,3770566.9,34.0743362,-116.3886286,9.6,12.6,98,2.76,3.96,East approach at #90.

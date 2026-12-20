@@ -1,0 +1,15 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+cotton,P5,33425.3,29684.9,609925.3,3734415.1,33.744098,-115.8132399,4.6,7,82,2.7,3.77,Amphitheater roof.
+cotton,F3,33485.2,29596.9,609985.2,3734503.1,33.7448853,-115.8125824,6.8,9.2,27,2.72,3.45,A loop comfort station. See NPS 13 for tile ridge.
+cotton,F15,33522,29500.4,610022,3734599.6,33.7457517,-115.8121732,6.8,10.4,24,2.73,3.53,B loop comfort station. Some vegetation contaminates west.
+cotton,G-WC,33297.4,29752.5,609797.4,3734347.5,33.7435017,-115.8146289,6.7,9.2,-71,2.7,3.49,Group comfort station. Height values and ridge parallel to long axis distinguish this from shade structures. NPS 01 in background.
+cotton,P6,33266.9,29792.9,609766.9,3734307.1,33.7431406,-115.8149631,7.7,9.5,23,2.22,2.32,South shade cluster.
+cotton,P7,33265.9,29767.8,609765.9,3734332.2,33.743367,-115.8149708,5.9,7.6,54,2.2,2.38,South shade cluster.
+cotton,P8,33289.7,29769.2,609789.7,3734330.8,33.7433519,-115.814714,5.9,7.6,30,2.29,2.47,South shade cluster.
+cotton,P9,33270.3,29745.7,609770.3,3734354.3,33.7435658,-115.8149205,5.8,7.5,18,2.25,2.41,Middle shade cluster.
+cotton,P10,33282.4,29718.4,609782.4,3734381.6,33.7438107,-115.8147865,5.9,7.6,53,2.25,2.41,Middle shade cluster.
+cotton,P11,33300.5,29714.3,609800.5,3734385.7,33.7438458,-115.8145907,7.7,13,23,2.22,2.45,Largest flat group shade. Middle cluster meets north. Prior use guess in data/visible-controls superseded.
+cotton,P12,33297.2,29695.1,609797.2,3734404.9,33.7440193,-115.8146239,5.9,7.6,31,2.22,2.43,North shade cluster.
+cotton,P13,33278.3,29689.9,609778.3,3734410.1,33.7440682,-115.8148273,5.8,7.6,-71,2.27,2.41,North shade cluster.
+cotton,P14,33311.7,29680.7,609811.7,3734419.3,33.7441477,-115.8144656,5.9,7.5,32,2.27,2.46,North shade cluster.
+cotton,P15,33286.1,29664,609786.1,3734436,33.7443009,-115.8147399,5.9,7.6,37,2.25,2.45,North shade cluster.

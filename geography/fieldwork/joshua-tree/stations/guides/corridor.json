@@ -1,0 +1,944 @@
+{
+ "datum": "NAD83 UTM zone 11N. X=easting-576500. Z=3764100-northing. H is elevation in metres, do not subtract the vertical datum twice.",
+ "coordinates": "[X,Z,USGS 1 m terrain H,regional 8 m interpolated H]. The first H may be the top of rock or bare ground. Check the placement description before using it.",
+ "drive": "[archived drive station m,signed right-offset m,true-ish grid azimuth clockwise from north]. Historical QA. combinedBroute-valley-JOTR",
+ "method": "Block directions, crests, building footprints and signs are interpreted by hand. GPS-quality object placement is not implied. Raster heights are estimates. LPC is USGS lidar point cloud. Roof heights are above local bare earth unless noted. See source metadata for date and license per record.",
+ "features": [
+  {
+   "title": "Intersection Rock and the phone turnout",
+   "control": [
+    764.6,
+    -44.42
+   ],
+   "drive": [
+    59.0,
+    -86.3,
+    124.3
+   ],
+   "artist": "Preserve the two crossing low seams and slanted crack high on the north face. Place structures at the north edge of the turnout.",
+   "points": [
+    {
+     "id": "A",
+     "xzH": [
+      764.6,
+      -44.42,
+      1320.26,
+      1317.43
+     ],
+     "role": "Intersection Rock high point",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "Highest visible point H1320.6. Lot near H1276.1."
+    },
+    {
+     "id": "B",
+     "xzH": [
+      785.2,
+      -144.7,
+      1280.72,
+      1280.84
+     ],
+     "role": "First gable",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 2.6–2.9 m above grade, taller vent."
+    },
+    {
+     "id": "C",
+     "xzH": [
+      790.5,
+      -141.1,
+      1280.88,
+      1280.71
+     ],
+     "role": "Second gable",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "Roof pair inside X783–793 Z−147 through −139."
+    },
+    {
+     "id": "D",
+     "xzH": [
+      787,
+      -148,
+      1280.98,
+      1280.97
+     ],
+     "role": "Yellow emergency call box on blue mast",
+     "method": "NPS photograph and approximate alignment",
+     "description": "Approximate only. Not resolved by the 2017 scanner. Use the NPS photo for the solar panel, emergency light and nearby notice shelter."
+    },
+    {
+     "id": "E",
+     "xzH": [
+      770.44,
+      -146.54,
+      1281.12,
+      1281.01
+     ],
+     "role": "Tall Joshua tree",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 7.4 m above local bare earth."
+    }
+   ],
+   "references": [
+    {
+     "local": "photos/intersection.jpg",
+     "web": "https://www.nps.gov/places/intersection-rock.htm",
+     "credit": "NPS/Samantha Laarman"
+    },
+    {
+     "local": "photos/phone.jpg",
+     "web": "https://www.nps.gov/places/emergency-phone-hidden-valley-campground.htm",
+     "credit": "NPS/Donovan Smith"
+    },
+    {
+     "local": "stations/CAFZ_00392.laz",
+     "web": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00392.laz"
+    }
+   ]
+  },
+  {
+   "title": "Lost Horse Valley",
+   "control": [
+    763,
+    2169
+   ],
+   "drive": [
+    2327.8,
+    -1.6,
+    189.5
+   ],
+   "artist": "Keep the sandy pullout west of the spur, about X720–737 Z2190–2225. Leave the two large plants near the western edge distinct.",
+   "points": [
+    {
+     "id": "A",
+     "xzH": [
+      763,
+      2169,
+      1286.07,
+      1286.11
+     ],
+     "role": "Spur entry",
+     "method": "Public park line checked against the 2022 aerial and 1 m USGS elevation",
+     "description": ""
+    },
+    {
+     "id": "B",
+     "xzH": [
+      750,
+      2250,
+      1287.52,
+      1287.47
+     ],
+     "role": "Spur",
+     "method": "Public park line checked against the 2022 aerial and 1 m USGS elevation",
+     "description": ""
+    },
+    {
+     "id": "C",
+     "xzH": [
+      717.73,
+      2231.39,
+      1287.39,
+      1287.38
+     ],
+     "role": "Tall vegetation return",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "Height approximately 6.9 m, species inferred only."
+    },
+    {
+     "id": "D",
+     "xzH": [
+      718.14,
+      2196.77,
+      1286.94,
+      1286.88
+     ],
+     "role": "Second high crown",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "Height approximately 4.25 m."
+    }
+   ],
+   "asShipped": {
+    "34074005": {
+     "label": "Lost Horse Valley",
+     "X_Z": [
+      [
+       750.05,
+       2250.1
+      ],
+      [
+       734.58,
+       2248.57
+      ],
+      [
+       730.54,
+       2246.95
+      ],
+      [
+       727.6,
+       2243.14
+      ],
+      [
+       725.85,
+       2238.22
+      ],
+      [
+       725.69,
+       2231.39
+      ],
+      [
+       732.97,
+       2186.3
+      ],
+      [
+       734.9,
+       2177.73
+      ],
+      [
+       736.65,
+       2173.29
+      ],
+      [
+       739.19,
+       2170.11
+      ],
+      [
+       743.95,
+       2167.73
+      ],
+      [
+       748.39,
+       2167.26
+      ],
+      [
+       762.81,
+       2169.21
+      ]
+     ]
+    }
+   },
+   "references": [
+    {
+     "local": "stations/CAFZ_00128.laz",
+     "web": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00128.laz"
+    }
+   ]
+  },
+  {
+   "title": "Ryan Campground entrance",
+   "control": [
+    1528,
+    2880
+   ],
+   "drive": [
+    3574.4,
+    -1.4,
+    79.2
+   ],
+   "artist": "A short row of progressively taller boulders, running across the north side. This spur connects to the campground. The water station is a different turn.",
+   "points": [
+    {
+     "id": "A",
+     "xzH": [
+      1528,
+      2880,
+      1305.59,
+      1305.59
+     ],
+     "role": "Spur from Park Boulevard",
+     "method": "Public park line checked against the 2022 aerial and 1 m USGS elevation",
+     "description": ""
+    },
+    {
+     "id": "B",
+     "xzH": [
+      1473.95,
+      2851.77,
+      1304.44,
+      1304.41
+     ],
+     "role": "Leading block",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 2.53 m above smoothed ground, including the upper stone. Check the aerial before separating touching forms."
+    },
+    {
+     "id": "C",
+     "xzH": [
+      1479.79,
+      2851.09,
+      1304.3,
+      1304.38
+     ],
+     "role": "Leading block",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 3.12 m above smoothed ground, including the upper stone. Check the aerial before separating touching forms."
+    },
+    {
+     "id": "D",
+     "xzH": [
+      1484.84,
+      2849.11,
+      1304.51,
+      1304.38
+     ],
+     "role": "Leading block",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 3.31 m above smoothed ground, including the upper stone. Check the aerial before separating touching forms."
+    },
+    {
+     "id": "E",
+     "xzH": [
+      1493.42,
+      2852.13,
+      1304.51,
+      1304.63
+     ],
+     "role": "Leading block",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 4.6 m above smoothed ground, including the upper stone. Check the aerial before separating touching forms."
+    },
+    {
+     "id": "F",
+     "xzH": [
+      1498,
+      2856,
+      1304.68,
+      1304.78
+     ],
+     "role": "Leading block",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "About 5.08 m above smoothed ground, including the upper stone. Check the aerial before separating touching forms."
+    },
+    {
+     "id": "G",
+     "xzH": [
+      1654.05,
+      2861.47,
+      1306.59,
+      1306.59
+     ],
+     "role": "Ryan Ranch path shoulder",
+     "method": "NPS line and aerial",
+     "description": "Keep the light track east to the historic ranch visible."
+    },
+    {
+     "id": "H",
+     "xzH": [
+      1946,
+      2497,
+      1311.44,
+      1311.38
+     ],
+     "role": "Ryan Mountain Water Station south end",
+     "method": "Public park line checked against the 2022 aerial and 1 m USGS elevation",
+     "description": ""
+    },
+    {
+     "id": "I",
+     "xzH": [
+      2000,
+      2419,
+      1312.66,
+      1312.62
+     ],
+     "role": "Ryan Mountain Water Station north end",
+     "method": "Public park line checked against the 2022 aerial and 1 m USGS elevation",
+     "description": ""
+    }
+   ],
+   "asShipped": {
+    "34073997": {
+     "label": "Ryan Campground",
+     "X_Z": [
+      [
+       1528.45,
+       2879.95
+      ],
+      [
+       1532.35,
+       2900.87
+      ],
+      [
+       1533.89,
+       2925.76
+      ],
+      [
+       1532.58,
+       2938.8
+      ],
+      [
+       1526.23,
+       2972.13
+      ],
+      [
+       1524.52,
+       2992.78
+      ],
+      [
+       1525.38,
+       3014.51
+      ],
+      [
+       1530.42,
+       3033.72
+      ],
+      [
+       1540.62,
+       3055.46
+      ],
+      [
+       1546.83,
+       3072.93
+      ],
+      [
+       1550.01,
+       3087.57
+      ],
+      [
+       1550.73,
+       3099.08
+      ],
+      [
+       1548.26,
+       3119.67
+      ],
+      [
+       1543.64,
+       3138.15
+      ],
+      [
+       1540.25,
+       3146.83
+      ],
+      [
+       1531.32,
+       3162.91
+      ],
+      [
+       1522.7,
+       3183.25
+      ],
+      [
+       1520.52,
+       3190.36
+      ],
+      [
+       1517.21,
+       3208.8
+      ],
+      [
+       1516.31,
+       3228.86
+      ],
+      [
+       1518.54,
+       3239.86
+      ],
+      [
+       1524.0,
+       3255.02
+      ],
+      [
+       1533.47,
+       3276.24
+      ],
+      [
+       1550.04,
+       3306.67
+      ],
+      [
+       1556.08,
+       3320.13
+      ],
+      [
+       1563.04,
+       3341.48
+      ],
+      [
+       1568.66,
+       3366.57
+      ]
+     ]
+    },
+    "34073926": {
+     "label": "Ryan Mountain Water Station",
+     "X_Z": [
+      [
+       1945.87,
+       2496.7
+      ],
+      [
+       1951.75,
+       2500.19
+      ],
+      [
+       1959.69,
+       2503.37
+      ],
+      [
+       1963.53,
+       2503.63
+      ],
+      [
+       1967.23,
+       2502.84
+      ],
+      [
+       1972.66,
+       2499.79
+      ],
+      [
+       2011.25,
+       2445.71
+      ],
+      [
+       2012.61,
+       2441.06
+      ],
+      [
+       2012.56,
+       2437.47
+      ],
+      [
+       2011.02,
+       2430.61
+      ],
+      [
+       2006.92,
+       2425.18
+      ],
+      [
+       1999.99,
+       2418.8
+      ]
+     ]
+    }
+   },
+   "references": [
+    {
+     "local": "primary/ryanCamp.pdf",
+     "web": "https://irma.nps.gov/DataStore/FileSource/Get/2297063?filename=JOTR_Ryan_Campground_CL_ParkReport_main.pdf"
+    },
+    {
+     "local": "stations/CAFZ_00128.laz",
+     "web": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00128.laz"
+    },
+    {
+     "local": "stations/CAFZ_00129.laz",
+     "web": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00129.laz"
+    }
+   ]
+  },
+  {
+   "title": "Headstone Rock, loops and Ryan Ranch",
+   "control": [
+    1528,
+    2880
+   ],
+   "drive": [
+    3574.4,
+    -1.4,
+    79.2
+   ],
+   "artist": "The first two peaks are separate rock masses. Use the independent profile and plan to preserve the notch. Distinguish the low adobe walls farther east from the stone blocks below them.",
+   "points": [
+    {
+     "id": "A",
+     "xzH": [
+      1792.84,
+      3346.52,
+      1345.79,
+      1332.18
+     ],
+     "role": "Headstone high point",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "H1348.43. The regional surface is well below the cap."
+    },
+    {
+     "id": "B",
+     "xzH": [
+      1800.75,
+      3358.92,
+      1333.42,
+      1331.85
+     ],
+     "role": "Adjacent high point",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "H1341.96, on a separate base."
+    },
+    {
+     "id": "C",
+     "xzH": [
+      1605.04,
+      3414.42,
+      1323.76,
+      1321.46
+     ],
+     "role": "North loop prominence",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "H1330.2."
+    },
+    {
+     "id": "D",
+     "xzH": [
+      1599.5,
+      3566.5,
+      1340.2,
+      1330.86
+     ],
+     "role": "South loop prominence",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface",
+     "description": "H1340.2."
+    },
+    {
+     "id": "E",
+     "xzH": [
+      2082,
+      3346,
+      1332.89,
+      1332.55
+     ],
+     "role": "Ranch remains",
+     "method": "2017 USGS airborne laser point cloud and 1 m USGS ground surface and NPS ground photograph",
+     "description": "Footprint X2075–2090 and Z3342–3350. High wall fragments to 3.58 m above H1335.6. Keep the openings and broken tops."
+    }
+   ],
+   "asShipped": {
+    "34073989": {
+     "label": "Ryan Campground",
+     "X_Z": [
+      [
+       1546.82,
+       3535.9
+      ],
+      [
+       1532.39,
+       3542.12
+      ],
+      [
+       1519.82,
+       3546.09
+      ],
+      [
+       1513.04,
+       3546.76
+      ],
+      [
+       1505.36,
+       3545.26
+      ],
+      [
+       1498.79,
+       3542.78
+      ],
+      [
+       1494.29,
+       3539.87
+      ],
+      [
+       1488.85,
+       3533.78
+      ],
+      [
+       1485.03,
+       3523.73
+      ],
+      [
+       1484.04,
+       3519.01
+      ],
+      [
+       1484.15,
+       3513.43
+      ],
+      [
+       1485.86,
+       3503.31
+      ],
+      [
+       1487.63,
+       3499.93
+      ],
+      [
+       1500.51,
+       3487.62
+      ],
+      [
+       1519.16,
+       3474.92
+      ],
+      [
+       1553.4,
+       3455.67
+      ]
+     ]
+    },
+    "34073990": {
+     "label": "Ryan Campground",
+     "X_Z": [
+      [
+       1546.82,
+       3535.9
+      ],
+      [
+       1546.01,
+       3527.7
+      ],
+      [
+       1550.64,
+       3493.15
+      ],
+      [
+       1549.69,
+       3468.16
+      ],
+      [
+       1550.47,
+       3463.1
+      ],
+      [
+       1553.4,
+       3455.67
+      ]
+     ]
+    },
+    "34073991": {
+     "label": "Ryan Campground",
+     "X_Z": [
+      [
+       1553.4,
+       3455.67
+      ],
+      [
+       1564.57,
+       3430.99
+      ],
+      [
+       1568.78,
+       3414.76
+      ],
+      [
+       1568.66,
+       3366.57
+      ]
+     ]
+    },
+    "34073992": {
+     "label": "Ryan Campground",
+     "X_Z": [
+      [
+       1568.66,
+       3366.57
+      ],
+      [
+       1596.95,
+       3361.54
+      ],
+      [
+       1604.04,
+       3360.87
+      ],
+      [
+       1618.35,
+       3363.34
+      ],
+      [
+       1626.17,
+       3368.59
+      ],
+      [
+       1629.94,
+       3372.37
+      ],
+      [
+       1632.18,
+       3375.42
+      ],
+      [
+       1637.16,
+       3385.62
+      ],
+      [
+       1644.82,
+       3408.76
+      ],
+      [
+       1647.22,
+       3417.9
+      ],
+      [
+       1648.44,
+       3428.33
+      ],
+      [
+       1648.28,
+       3438.22
+      ],
+      [
+       1645.1,
+       3453.09
+      ],
+      [
+       1643.32,
+       3458.34
+      ],
+      [
+       1641.4,
+       3480.21
+      ],
+      [
+       1641.06,
+       3506.44
+      ],
+      [
+       1642.72,
+       3526.51
+      ],
+      [
+       1644.71,
+       3535.11
+      ],
+      [
+       1656.73,
+       3567.24
+      ],
+      [
+       1663.35,
+       3589.09
+      ],
+      [
+       1664.28,
+       3599.93
+      ],
+      [
+       1663.22,
+       3606.95
+      ],
+      [
+       1659.69,
+       3614.63
+      ],
+      [
+       1653.57,
+       3620.44
+      ],
+      [
+       1647.28,
+       3624.05
+      ],
+      [
+       1641.53,
+       3626.86
+      ],
+      [
+       1630.57,
+       3630.6
+      ],
+      [
+       1621.46,
+       3632.94
+      ],
+      [
+       1608.26,
+       3635.17
+      ],
+      [
+       1602.97,
+       3635.14
+      ],
+      [
+       1596.55,
+       3634.07
+      ],
+      [
+       1591.79,
+       3632.35
+      ],
+      [
+       1585.57,
+       3627.8
+      ],
+      [
+       1580.7,
+       3621.22
+      ],
+      [
+       1574.9,
+       3607.92
+      ],
+      [
+       1570.22,
+       3582.6
+      ],
+      [
+       1568.05,
+       3575.03
+      ],
+      [
+       1560.19,
+       3558.85
+      ],
+      [
+       1549.72,
+       3541.99
+      ],
+      [
+       1546.82,
+       3535.9
+      ]
+     ]
+    }
+   },
+   "references": [
+    {
+     "local": "photos/ranch2.jpg",
+     "web": "https://www.nps.gov/places/homesteading-ryan-ranch.htm",
+     "credit": "NPS/Paul Martinez"
+    },
+    {
+     "local": "primary/ryanCamp.pdf",
+     "web": "https://irma.nps.gov/DataStore/FileSource/Get/2297063?filename=JOTR_Ryan_Campground_CL_ParkReport_main.pdf"
+    },
+    {
+     "local": "stations/CAFZ_00065.laz",
+     "web": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_SE_Fault_Zone_Lidar_2017_D17/CA_SE_Fault_Zone_2017/LAZ/USGS_LPC_CA_SE_Fault_Zone_Lidar_2017_D17_CAFZ_00065.laz"
+    }
+   ]
+  }
+ ],
+ "plates": [
+  "plates/intersection-and-drive.jpg",
+  "plates/intersection-phone-lidar.jpg",
+  "plates/losthorse-study.jpg",
+  "plates/ryanentry-pair.jpg",
+  "plates/headstone-controls.jpg",
+  "plates/ranch-controls.jpg"
+ ],
+ "geospatial": {
+  "JOTR-layer32-0": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=544000%2C3718464%2C666880%2C3784000&geometryType=esriGeometryEnvelope&inSR=26911&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=26911&returnGeometry=true&f=geojson&geometryPrecision=2&objectIds=601040%2C5479095%2C7228689%2C12847454%2C18986147%2C22060817%2C26712827%2C27447181%2C31304037%2C32368989%2C34073884%2C34073885%2C34073886%2C34073887%2C34073888%2C34073889%2C34073890%2C34073891%2C34073892%2C34073893%2C34073894%2C34073895%2C34073896%2C34073897%2C34073898%2C34073899%2C34073900%2C34073901%2C34073902%2C34073903%2C34073904%2C34073905%2C34073906%2C34073907%2C34073908%2C34073909%2C34073910%2C34073911%2C34073912%2C34073913%2C34073914%2C34073915%2C34073916%2C34073917%2C34073918%2C34073919%2C34073920%2C34073921%2C34073922%2C34073923%2C34073924%2C34073925%2C34073926%2C34073927%2C34073928%2C34073929%2C34073930%2C34073931%2C34073932%2C34073933%2C34073934%2C34073935%2C34073936%2C34073937%2C34073938%2C34073939%2C34073940%2C34073941%2C34073942%2C34073943%2C34073944%2C34073945%2C34073946%2C34073947%2C34073948%2C34073949%2C34073950%2C34073951%2C34073952%2C34073953%2C34073954%2C34073955%2C34073956%2C34073957%2C34073958%2C34073959%2C34073960%2C34073961%2C34073962%2C34073963%2C34073964%2C34073965%2C34073966%2C34073967%2C34073968%2C34073969%2C34073970%2C34073971%2C34073972%2C34073973%2C34073974%2C34073975%2C34073976%2C34073977%2C34073978%2C34073979%2C34073980%2C34073981%2C34073982%2C34073989%2C34073990%2C34073991%2C34073992%2C34073993%2C34073994%2C34073995%2C34073996%2C34073997%2C34073998%2C34073999%2C34074000%2C34074001%2C34074002%2C34074003%2C34074004%2C34074005%2C34074006%2C34074007%2C34074008%2C34074009%2C34074010%2C34074011%2C34074012%2C34074013%2C34074014%2C34074015%2C34074016%2C34074017%2C34074018%2C34074019%2C34074020%2C34074021%2C34074022%2C34074023%2C34074037%2C34074038%2C34074039%2C34074040%2C34074041%2C34074042&maxAllowableOffset=0.45",
+  "JOTR-Trails-0": "https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_Trails/FeatureServer/0/query?where=UNITCODE%3D%27JOTR%27&outFields=%2A&returnGeometry=true&outSR=26911&f=geojson&geometryPrecision=2",
+  "intersection": {
+   "jpg": "https://gis.wildlife.ca.gov/images/rest/services/Base_Remote_Sensing/NAIP_2022/ImageServer/exportImage?bbox=576785%2C3763810%2C577645%2C3764670&bboxSR=26911&imageSR=26911&size=1720%2C1720&format=jpg&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=576785%2C3763810%2C577645%2C3764670&bboxSR=26911&imageSR=26911&size=860%2C860&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "losthorse": {
+   "jpg": "https://gis.wildlife.ca.gov/images/rest/services/Base_Remote_Sensing/NAIP_2022/ImageServer/exportImage?bbox=577031%2C3761668%2C577481%2C3762118&bboxSR=26911&imageSR=26911&size=900%2C900&format=jpg&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=577031%2C3761668%2C577481%2C3762118&bboxSR=26911&imageSR=26911&size=450%2C450&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "ryanapproach": {
+   "jpg": "https://gis.wildlife.ca.gov/images/rest/services/Base_Remote_Sensing/NAIP_2022/ImageServer/exportImage?bbox=577761%2C3760883%2C578295%2C3761417&bboxSR=26911&imageSR=26911&size=1068%2C1068&format=jpg&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=577761%2C3760883%2C578295%2C3761417&bboxSR=26911&imageSR=26911&size=534%2C534&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "ryan": {
+   "jpg": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=578076%2C3761289%2C578800%2C3762013&bboxSR=26911&imageSR=26911&size=1448%2C1448&format=jpg&pixelType=U8&bandIds=0%2C1%2C2&interpolation=RSP_BilinearInterpolation&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=578076%2C3761289%2C578800%2C3762013&bboxSR=26911&imageSR=26911&size=724%2C724&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "ryanEnd": {
+   "jpg": "https://gis.wildlife.ca.gov/images/rest/services/Base_Remote_Sensing/NAIP_2022/ImageServer/exportImage?bbox=577791%2C3760409%2C578335%2C3760953&bboxSR=26911&imageSR=26911&size=1088%2C1088&format=jpg&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=577791%2C3760409%2C578335%2C3760953&bboxSR=26911&imageSR=26911&size=544%2C544&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "ranchHouse": {
+   "jpg": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=578463%2C3760479%2C578861%2C3760877&bboxSR=26911&imageSR=26911&size=796%2C796&format=jpg&pixelType=U8&bandIds=0%2C1%2C2&interpolation=RSP_BilinearInterpolation&f=image",
+   "tif": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=578463%2C3760479%2C578861%2C3760877&bboxSR=26911&imageSR=26911&size=398%2C398&format=tiff&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&interpolation=RSP_BilinearInterpolation&f=image"
+  }
+ }
+}

@@ -1,0 +1,4 @@
+camp,ref,x,z,E,N,lat,lon,width,length,cwFromEast,h10,h95,notes
+ryan,F4,1644.4,3376.6,578144.4,3760723.4,33.9841711,-116.1539722,3.6,5.2,-20,2.3,2.88,Corresponding facility in data/ryan-facilities.csv. Inspection of USGS returns.
+ryan,F10,1572.7,3454.5,578072.7,3760645.5,33.9834739,-116.1547553,3.6,5.2,20,2.43,2.87,Corresponding facility in data/ryan-facilities.csv. Inspection of USGS returns.
+ryan,F14,1671.1,3590.4,578171.1,3760509.6,33.982241,-116.1537022,3.6,5.2,0,2.46,2.84,Corresponding facility in data/ryan-facilities.csv. Inspection of USGS returns.

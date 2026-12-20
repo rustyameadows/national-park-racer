@@ -3,7 +3,7 @@ The map locates the sites. The individual fixtures within them are an interpreta
 Local X/Y/Z are right, up and toward the viewer. One unit = one metre."""
 from craft import *
 import ground as land, courtyard, wayfinding, collections
-from plots import art
+from plots import art,fittings,plan,point,records,origin,tables
 from scipy.spatial import cKDTree
 from functools import cache
 from pathlib import Path
@@ -59,17 +59,29 @@ def seat(m,z=0,y=.461,w=2.02,color=concrete):
    p=vec(x,y+.051,z+.109*k)
    m.tube([p,p+Y*.0021],.013,rgb('64554d'),.65,7,True)
    m.tube([p+Y*.002,p+Y*.004],.0085,rgb('c0afa1'),.74,6,True)
-def camp_table():
+def camp_table(number):
  m=Model()
- for z in [-.729,.729]:seat(m,z,y=.451,w=2.318)
- for x in [-.802,.802]:
-  panel(m,x,.322,0,.126,.8,.437,'9c8569',.8)
-  panel(m,x,.171,0,.144,.167,1.638,'a48b6e',.8)
- rail(m,0,.756,0,2.337,.11,.805,'b5a289',.8)
- rail(m,0,.711,0,2.253,.086,.734,'b69f83',.8)
- for x in [-.8,.8]:
-  for r in [-1.,1.]:
-   dot(m,x,.273,.151+.67*r,.019,edge)
+ # Four slender planks of cast aggregate and two cantilevered seats.
+ # The front of the tabletop carries the little number plate.
+ for z in (-.668,.668):
+  rail(m,0,.417,z,2.267,.085,.303,'ab977f',.825)
+  rail(m,0,.375,z,2.198,.061,.282,'8d7862',.83)
+ for x in (-.646,.646):
+  for side in (-1,1):
+   m.beam(vec(x,-.087,.492*side),vec(x,.702,.201*side),.147,.164,rgb('997961'),.816,X,.13)
+   panel(m,x,.301,.637*side,.145,.106,.345,'9b7967',.82)
+  panel(m,x,.246,0,.154,.117,1.45,'967659',.82)
+  panel(m,x,.653,0,.168,.105,.821,'886c59',.82)
+  for z in (-.61,.61):
+   m.tube([vec(x,.453,z),vec(x,.46,z)],.014,rgb('604332'),.67,6,True)
+ for j in range(4):
+  z=(j-1.5)*.192
+  rail(m,0,.721,z,2.279,.078,.184,['b39f84','b7a084','bca88c','b7a48c'][j],.815)
+  for x in (-.645,.645):
+   m.tube([vec(x,.757,z),vec(x,.762,z)],.011,rgb('726454'),.73,6,True)
+ if number:
+  rail(m,-.893,.721,.38,.133,.074,.014,'594330',.65)
+  badge(m,number+23,-.893,.721,.389,.121,.066)
  return m.output()
 def cook():
  m=Model()
@@ -88,23 +100,38 @@ def cook():
   m.tube([vec(x,.84,.225),vec(x,.874,.313),vec(x,.962,.341),vec(x,1.01,.302),vec(x,1.01,.234)],.011,rgb('544d44'),.74,7,True)
   for s in range(4):m.tube([vec(x,1.01,.229+s*.02),vec(x,1.01,.239+s*.02)],.018,rgb(zinc),.74,6)
  return m.output()
-def ring():
- m=Model();c=rgb('653826')
- m.tube([-Y*.061,Y*.229],.397,c,.65,23)
- m.tube([Y*.227,Y*.241],.403,rgb('423329'),.65,23)
- m.tube([-.04*Y,Y*.071],.386,rgb('393534'),.81,21,True)
+def ring(raised=False):
+ m=Model()
+ lip=.292 if raised else 0.
+ radius=.482 if raised else .397
+ if raised:
+  m.tube([-.132*Y,Y*.263,Y*.296],(.61,.609,.574),rgb('aa8975'),.84,32,True)
+ m.tube([Y*(lip-.048),Y*(lip+.252)],radius,rgb('55362a'),.65,22)
+ m.tube([Y*(lip+.251),Y*(lip+.266)],radius+.008,rgb('342c27'),.65,22)
+ m.tube([Y*(lip-.018),Y*(lip+.06)],radius-.011,rgb('2a2724'),.81,20,True)
  for i in range(8):
   v=face(i*pi*.25)
-  m.tube([v*.39+Y*.069,v*.402+Y*.069],.023,rgb('242220'),.82,7,True)
- for i in range(5):
-  v=face(i*2.1);a=.177*v+Y*.077
-  m.tube([a-.155*cross(v,Y),a+.155*cross(v,Y)],.043,rgb(['403736','2e2825'][i%2]),.08,6,True)
+  m.tube([v*(radius-.009)+Y*(lip+.082),v*(radius+.007)+Y*(lip+.082)],.027,rgb('272324'),.81,7,True)
+ # Swing-out grate on a pivot post, soot-darkened rim and lifting eye.
+ dx=radius*.877
+ for z in (-.144,.136):
+  m.tube([vec(-dx,lip+.276,z),vec(dx,lip+.276,z)],.012,rgb('382d24'),.69,6)
+ for i in range(-5,6):
+  x=dx*.194*i
+  m.tube([vec(x,lip+.289,-.182),vec(x,lip+.289,.173)],.0089,rgb('483b32'),.68,5)
+ m.tube([vec(dx,lip+.103,-.145),vec(dx,lip+.391,-.145)],.021,rgb('392c2a'),.66,7,True)
+ m.tube([vec(dx-.01,lip+.276,.133),vec(dx+.162,lip+.272,.133),vec(dx+.17,lip+.312,.133)],.011,rgb('493f37'),.65,6)
  return m.output()
 def sitepost(number):
  m=Model()
  peg(m,0.,0.,0.,.829)
  rail(m,0,.693,.061,.182,.136,.03,heart)
  badge(m,23+number,0,.693,.077,.178,.121)
+ if number==93:
+  rail(m,0,.459,.061,.244,.156,.023,'7d3520',.155)
+  badge(m,20,0,.459,.074,.242,.154)
+  for x in (-.101,.101):dot(m,x,.457,.075,.006,zinc)
+  return swapped(m.output(),rot(0,8),O)
  if number%4!=0:
   m.plate(vec(0,.447,.056),X*.064,Y*.091,rgb(['e3c9a0','ebe4d5','f5db95'][number%3]),.82)
  m.tube([vec(-.033,.539,.056),vec(.034,.539,.056)],.011,rgb(zinc),.88,7,True)
@@ -114,32 +141,68 @@ def stone_border(i,wide=.63):
  m=Model();a=(i*.682%1)
  m.oval(O+Y*.109,np.array([wide,.266+.098*a,.354+a*.142]),rgb(['b38e71','a98063','c69e7f','a37a60'][i%4]),.8,rot(15.-a*30,15.-21*a,3.),sides=9,segments=5,grain=.155)
  return m.output()
-def convenience(board=False):
+# Architectural studies. The coordinate origin is the surveyed roof
+# centre. Local +x is across the gable and +z faces the lane.
+def convenience(number):
  m=Model()
- panel(m,0,-.037,0,2.78,.181,3.68,'959188',.8)
- panel(m,0,1.175,-.705,2.49,2.341,2.09,'716d64',.8,ch=.041)
- # Recessed shaded porch and clerestory.
+ v=records('vaults')[number]
+ slope=float(v['slope'])
+ def sign(face,x,y,z,w,h,key):
+  m.plate(vec(x,y,z),-Z*(face*w*.5),Y*h*.5,rgb('e0ddc5'),.466,wayfinding.uv(key))
+ panel(m,0,-.083,0,4.64,.198,2.923,'b4a693',.8)
+ # The roof falls 0.51 m over each HALF of the 4.44 m facade.
+ # The front gable opens onto the porch, with a privacy screen
+ # across the back under the high slot.
+ peak=float(v['Yapex'])-float(v['floorApprox'])
+ def roof(x):return peak-slope*abs(x)
+ panel(m,-.782,1.086,0,2.613,2.172,2.587,'7e7e74',.84,ch=.019)
+ panel(m,1.27,.87,-1.205,1.555,1.76,.175,'7e7e74',.83,ch=.023)
+ panel(m,1.969,.862,0,.172,1.77,2.58,'7c7c70',.84,ch=.033)
+ for z in (-1.205,1.205):
+  panel(m,1.976,1.93,z,.166,.514,.173,'79776f',.84,ch=.025)
+  panel(m,.469,2.162,z,.174,.776,.176,'79776f',.84,ch=.024)
  for side in (-1,1):
-  panel(m,1.164*side,.913,1.037,.174,1.834,1.465,'6a685e',.8)
-  panel(m,1.164*side,2.277,1.037,.174,.279,1.465,'6d685f',.8)
-  for z in (.46,1.685):panel(m,1.164*side,1.984,z,.174,.63,.205,'736c62',.8)
-  rail(m,.746*side,2.589,0,1.605,.154,3.931,'807c74',.8,-.381*side)
-  rail(m,.745*side,2.68,0,1.593,.041,3.908,'807a6e',.8,-.381*side)
- for x in np.arange(-1.221,1.24,.195):
-  panel(m,x,2.408-abs(x)*.096,-.719,.199,.649-abs(x)*.213,2.098,'70695e',.8)
- rail(m,0,2.777,0,.172,.101,3.954,'736f68',.8)
- panel(m,0,1.08,.364,1.151,2.139,.066,black,.65)
- panel(m,0,1.079,.412,.979,2.025,.041,'4c4134',.65)
- for y in (.34,1.014,1.754):panel(m,-.501,y,.44,.04,.151,.02,zinc,.73)
- panel(m,.366,1.09,.477,.043,.242,.081,zinc,.74)
- badge(m,6,0,1.529,.436,.446,.21)
- m.tube([vec(-.63,2.31,-1.349),vec(-.63,3.26,-1.349)],.161,rgb(black),.65,13,True)
- m.tube([vec(-.63,3.23,-1.349),vec(-.63,3.29,-1.349)],.175,rgb(iron),.65,13,True)
- if board:
-  panel(m,1.271,1.433,-.54,.11,.968,.784,'3e3029')
-  panel(m,1.316,1.433,-.54,.04,.847,.683,'dbcbbc',.8)
-  for i in range(7):panel(m,1.341,1.76-i*.06,-.54,.014,.014,.51-i%2*.05,'685143',.8)
+  x=side*2.225
+  for t,w,b,color in [(-.118,2.947,.165,'62625e'),(-.044,3.014,.088,'85847d')]:
+   m.beam(vec(0,peak+t,0),vec(x,roof(x)+t,0),w,b,rgb(color),.83,Z,.03)
+  panel(m,x,roof(x)-.116,0,.063,.203,3.041,'585754',.79,ch=.03)
+  for z in (-1.477,1.477):
+   m.beam(vec(0,peak-.096,z),vec(x,roof(x)-.096,z),.066,.192,rgb('555654'),.78,Z,.033)
+  for z in (-1.192,-.037,1.192):
+   m.beam(vec(0,peak-.201,z),vec(x*.91,roof(x*.91)-.201,z),.122,.119,rgb('534e48'),.8,Z)
+  # Stepped infill sits inside the fascia. Slot glazing only over cubicle.
+  for i in range(14 if side<0 else 4):
+   x=side*(i+.5)*.148
+   y=roof(x)-.134
+   panel(m,x,(2.07+y)*.5,0,.155,y-2.07,2.575,'77766c',.83,ch=.016)
+  rail(m,-1.021,2.063,side*1.3,1.273,.209,.04,'48433c',.65)
+  rail(m,-1.021,2.068,side*1.328,1.186,.147,.022,'424543',.77)
+  rail(m,-1.021,1.962,side*1.334,1.284,.021,.095,'a29b8b',.77)
+  panel(m,-.052,1.372,side*1.306,.339,.647,.051,'302e29',.65)
+  # Two stacked symbols with the access mark above the restroom sign.
+  m.plate(vec(-.052,1.372,side*1.335),X*.153*side,Y*.304,rgb('dfcba4'),.466,wayfinding.uv(149))
+ panel(m,0,peak-.022,0,.125,.061,3.041,'87877f',.78,ch=.08)
+ panel(m,1.969,2.098,0,.165,.121,2.55,'656158',.82,ch=.02)
+ # The steel door and recessed fittings are on the porch side.
+ panel(m,.527,1.073,0,.081,2.158,1.103,'35312e',.75)
+ panel(m,.589,1.05,0,.044,2.061,.972,'50443a',.65)
+ for y in (.33,.943,1.777):panel(m,.621,y,-.478,.024,.142,.04,'827765',.73)
+ for y in (.926,1.102):
+  m.tube([vec(.621,y,.312),vec(.735,y,.312)],.02,rgb(zinc),.76,7,True)
+ panel(m,.73,1.015,.312,.034,.226,.046,zinc,.71)
+ sign(1,.614,1.56,0,.413,.218,6)
+ # Pipe position is registered independently of the nominal gable end.
+ a=float(v['degCwEast'])+(180 if int(v['ventEnd'])>0 else 0)
+ d=rot(-a)@vec(float(v['ventX'])-float(v['x']),0,float(v['ventZ'])-float(v['z']))
+ m.tube([d,d+Y*3.644],.158,rgb('292826'),.69,15,True)
+ for h in (.085,1.656,2.61,3.629):
+  m.tube([d+Y*h,d+Y*(h+.041)],.174,rgb('322e2a'),.65,14,True)
+ if not number:
+  panel(m,-1.046,1.489,1.316,.724,.962,.063,'342e28',.78)
+  panel(m,-1.046,1.489,1.351,.599,.85,.034,'ded5bf',.81)
+  for k in range(8):rail(m,-1.081,1.811-k*.034,1.374,.401-.057*(k%3),.008,.009,'776c58',.8)
  return m.output()
+
 def recycle(k):
  m=Model()
  if k:
@@ -157,96 +220,164 @@ def recycle(k):
    for x in (.256,.65):panel(m,x*s,.652,.51,.044,.747,.062,'404336',.65)
   badge(m,19,0,.755,.536,.431,.199)
  return m.output()
-def desk(station=0):
+def reserved():
  m=Model()
- for s in (-1,1):
-  panel(m,s*1.194,1.09,0,.193,2.74,.215,heart)
-  rail(m,0,1.28+s*.641,0,2.343,.153,.18,cedar)
-  for v in (1.923,.638,2.317):dot(m,1.193*s,v,.108,.03,edge)
-  panel(m,s*1.192,.162,0,.227,.349,.259,'51483d',.71)
- panel(m,0,1.274,0,2.267,1.267,.11,'674536')
- if station==0:
-  badge(m,12,0,1.284,.065,2.049,1.025)
-  rail(m,0,2.23,0,3.107,.296,.271,'56372a')
-  rail(m,0,2.456,0,3.056,.116,.281,cedar)
-  for i in range(2):
-   sx=1 if i else -1
-   for k in range(15):
-    x=(k-7)*.203
-    m.beam(vec(x,2.747,0),vec(x,2.434,sx*.952),.206,.115,rgb(['6a5445','604839','705445'][k%3]),.113,X)
-   rail(m,0,2.391,sx*.959,3.16,.145,.122,cedar)
-   for s in (-1,1):m.beam(vec(s*1.13,1.881,0),vec(s*1.13,2.399,sx*.744),.112,.105,rgb(heart),.1,X)
-  rail(m,0,2.793,0,3.169,.15,.219,heart)
-  badge(m,4,0,2.231,.145,1.828,.277)
- else:
-  badge(m,13 if station==1 else 12,-.447,1.281,.069,1.195,.932)
-  rail(m,0,2.433,0,2.723,.145,.315,cedar)
-  for i in range(4):
-   x=.423+.431*(i%2);y=1.548-.518*(i//2)
-   m.plate(vec(x,y,.069),X*.193,Y*.237,rgb([paper,'e4c77a','d3be90','e7e1d6'][i]),.81)
-   badge(m,[15,17,16,14][i],x,y+.043,.076,.349,.238)
-   dot(m,x,y+.21,.068,.013,iron)
+ panel(m,0,.603,0,.074,1.65,.075,'403b36',.65)
+ for y,w,h,k in [(1.341,.456,.254,148),(.878,.332,.348,150)]:
+  panel(m,0,y,.045,w,h,.025,'335888',.67)
+  badge(m,k,0,y,.061,w-.005,h-.004)
+  for s in (1,-1):dot(m,0,y+s*(h*.5-.018),.064,.007,'848687')
  return m.output()
+
+def station():
+ # Three exposed timbers carry two faces. The two-sided hip roof
+ # points over the payment apron. J0, 2020 inventory, references K and N.
+ m=Model()
+ for x,z in [(-1,.722),(1,.722),(-1,-.722)]:
+  panel(m,x,.989,z,.129,2.672,.139,'564134',.117)
+  panel(m,x,.098,z,.167,.265,.177,'39322b',.67)
+  for v in (.684,1.88,2.12):dot(m,x,v,z+.071,.023,edge)
+ for z in (-.737,.737):
+  rail(m,0,2.079,z,2.434,.158,.139,'4d3931')
+ for x in (-1,1):
+  m.beam(vec(x,2.087,-.883),vec(x,2.087,.883),.158,.161,rgb('4b342c'),.115,X)
+ for side in (-1.,1.):
+  for j in range(13):
+   x=.195*(j-6)
+   m.beam(vec(x,2.629,0),vec(x,2.169,side*1.14),.197,.097,rgb(['604c3f','665043','574337'][j%3]),.13,X)
+  rail(m,0,2.143,side*1.14,2.616,.11,.106,'382c27',.11)
+  for x in (-1.,1.):
+   m.beam(vec(x,1.91,side*.71),vec(x,2.112,side*.974),.081,.079,rgb('5e4531'),.11,X)
+ rail(m,0,2.678,0,2.607,.056,.199,'4c3b31',.11)
+ rail(m,0,1.334,.729,1.932,1.355,.096,'443a2e')
+ badge(m,12,0,1.375,.784,1.756,1.093)
+ panel(m,-1.,1.33,0,.079,1.35,1.398,'503a2d')
+ m.plate(vec(-1.043,1.43,0),Z*.609,Y*.457,rgb('deb997'),.466,wayfinding.uv(13))
+ for x in (-.915,.92):panel(m,x,1.309,.78,.039,1.349,.055,'3c3025')
+ return m.output()
+
+def information():
+ m=Model()
+ for s in (-1,1):panel(m,.672*s,.816,0,.139,2.174,.124,'4b3529')
+ rail(m,0,1.39,0,1.546,.969,.136,'514231')
+ rail(m,0,1.892,0,1.662,.062,.195,'39291e')
+ badge(m,151,0,1.755,.088,.924,.196)
+ for i,c in enumerate(['dbd4b8','d0a567','91a5b7','efeee4','d4c4a4']):
+  x=.278*(i-2);y=1.372+.038*(i%2)
+  rail(m,x,y,.082,.255,.384,.021,c,.82)
+  for j in range(7):rail(m,x,y+.126-j*.039,.095,.178 if j%3 else .152,.008,.004,'807a70',.8)
+  dot(m,x,y+.163,.106,.009,iron)
+ return m.output()
+
 def payment():
- m=Model();panel(m,0,.418,0,.167,1.36,.171,'614633')
- panel(m,0,1.049,.012,.511,.462,.371,'68514a',.65)
- rail(m,0,1.297,.023,.582,.056,.48,iron,.65,-.013)
- panel(m,0,1.174,.203,.317,.051,.034,'1f1712',.65)
- badge(m,18,0,.996,.206,.415,.201)
- dot(m,.192,.822,.203,.021,edge)
- return m.output()
-def stage():
  m=Model()
- panel(m,0,-.087,0,6.54,.286,5.068,'aaa390',.8)
- panel(m,0,1.604,0,6.096,3.208,4.572,'c1b59f',.855,ch=.023)
- panel(m,0,.075,0,6.119,.164,4.588,'a89578',.8,ch=.017)
- rail(m,0,3.139,0,6.179,.045,4.702,'584838',.65)
- for z in (-1.79,1.19):
-  panel(m,3.063,2.874,z,.046,.216,.312,iron,.65)
-  for j in range(5):
-   panel(m,3.08,2.801+.038*j,z,.033,.019,.305,'7b7264',.65)
- panel(m,3.103,2.446,.56,.11,.176,.293,iron,.65)
- panel(m,3.174,2.419,.56,.047,.098,.201,'c9c2aa',.65)
- rail(m,0,3.225,0,6.286,.143,4.814,'4b4442',.74)
- rail(m,0,3.296,0,6.012,.079,4.627,'544f42',.65)
- panel(m,0,1.28,2.31,4.397,2.51,.116,'6a6256',.65)
- for x in (-2.18,2.18):panel(m,x,1.271,2.417,.11,2.62,.108,'8b8173',.65)
- # Rolled steel shutter with turned back hems and the recessed guide channels.
- for k in range(23):
-  y=.137+k*.105
-  rail(m,0,y,2.386,4.274,.097,.038,('988e82','9b9187','9d9284','9b9288')[k%4],.65)
-  rail(m,0,y-.044,2.404,4.238,.012,.017,'827362',.65)
- for x in (-2.105,2.105):
-  panel(m,x,1.274,2.419,.061,2.487,.037,'564f48',.65)
-  for y in (.293,.935,1.527,2.271):dot(m,x,y,2.443,.017,zinc)
- rail(m,0,2.537,2.419,4.518,.143,.189,'735e46',.65)
- rail(m,0,2.62,2.44,4.61,.046,.218,'a89884',.65)
- rail(m,0,.11,2.424,4.213,.083,.043,'51473e',.65)
- for x in (-1.59,1.59):
-  rail(m,x,.267,2.415,.207,.069,.021,'726555',.65)
-  m.tube([vec(x+r,.267,2.42+b) for r,b in ((-.079,0.),(-.067,.051),(.067,.051),(.079,0.))],.011,rgb(iron),.74,6)
-  for s in (-1,1):dot(m,x+s*.087,.267,2.423,.008,zinc)
- panel(m,3.072,1.093,.56,.097,2.18,1.09,'877b64',.65)
- panel(m,3.121,1.071,.56,.028,2.11,.996,'aca49b',.65)
- panel(m,3.174,1.064,.904,.042,.177,.05,brass,.74)
- for z in (-.871,.77):
-  for x in (-1.771,0,1.771):
-   rail(m,x,3.488,z,1.753,.09,1.181,'6c6758',.65,-.17)
-   for k in range(4):
-    t=(k-1.5)*.426
-    rail(m,x+t,3.542-t*.097,z,.418,.032,1.135,'343843',.74,-.041)
-    rail(m,x+t,3.565-t*.097,z,.421,.012,.02,'969589',.65,-.041)
+ panel(m,0,.39,0,.303,.999,.287,'777d78',.68)
+ panel(m,0,.864,.006,.339,.104,.331,'c0ad88',.71)
+ panel(m,0,.741,.147,.218,.083,.037,'292220',.67)
+ panel(m,0,.46,.15,.225,.406,.019,'626865',.68)
+ panel(m,0,.465,.165,.193,.378,.014,'7f8680',.65)
+ dot(m,.061,.464,.171,.017,iron)
+ panel(m,0,.021,0,.391,.069,.372,'ae9c85',.84)
  return m.output()
+
+def stripe(coords,w=.087,color='e0d9bd',high=.019):
+ # A short strip follows the same triangles as the wheels. Vertices
+ # stay on the ground at the high end of a sloping parking place.
+ m=Model();p=land.sample(np.asarray(coords)-origin,.26,.18)
+ for a,b in zip(p,p[1:]):
+  dx,dz=b-a;t=norm(np.array([-dz,dx]))*w/2
+  q=np.array([coord(x,z,high)for x,z in [a-t,a+t,b+t,b-t]])
+  m.quad(q,Y,rgb(color),.829)
+ return m.output()
+
+def curb(coords):
+ m=Model()
+ for a,b in zip(coords,coords[1:]):
+  seg=land.sample(np.asarray([a,b])-origin,.74,.13)
+  for u,v in zip(seg,seg[1:]):
+   m.beam(coord(*u,.027),coord(*v,.027),.155,.197,rgb('854b39'),.82,Y)
+ return m.output()
+
+def stage():
+ # 13ST. Stage fronts WNW. The roll-up, sconce, vents and side door
+ # are visible together looking across the central aisle.
+ m=Model()
+ panel(m,0,-.13,0,5.97,.327,4.187,'aaa290',.813,ch=.02)
+ panel(m,0,1.85,0,5.45,3.77,3.398,'cec0a6',.84,ch=.018)
+ panel(m,0,.079,0,5.498,.17,3.427,'b9a786',.82,ch=.03)
+ for x in (-2.725,2.725):
+  for z in (-1.099,1.005):
+   panel(m,x,3.467,z,.082,.266,.326,'3e3936',.68)
+   for j in range(6):panel(m,x*1.013,3.37+.038*j,z,.034,.017,.327,'635744',.69)
+ panel(m,2.792,2.681,.175,.125,.195,.297,'3b302a',.69)
+ panel(m,2.865,2.649,.175,.045,.107,.227,'c9c2aa',.65)
+ for z in (-1.746,1.74):rail(m,0,3.68+z*.039,z,5.664,.148,.142,'574b44',.79)
+ for x in np.arange(-3.09,3.15,.48):
+  m.beam(vec(x,3.648,-2.147),vec(x,3.826,2.147),.07,.112,rgb('54483c'),.11,X)
+ m.beam(vec(0,3.732,-2.234),vec(0,3.91,2.234),6.69,.126,rgb('423e3b'),.65,X,.028)
+ m.beam(vec(0,3.817,-2.21),vec(0,3.989,2.21),6.641,.063,rgb('777262'),.78,X,.031)
+ panel(m,0,1.483,1.716,4.33,2.913,.107,'51483c',.65)
+ for x in (-2.127,2.127):
+  panel(m,x,1.481,1.783,.113,2.894,.102,'88745f',.65)
+  panel(m,x*.962,1.489,1.825,.062,2.898,.027,'473d34',.65)
+  for y in (.321,1.017,1.738,2.553):dot(m,x,y,1.835,.017,zinc)
+ for k in range(27):
+  y=.151+k*.101
+  rail(m,0,y,1.788,4.112,.096,.038,('a8967e','ab9a82','ad9d86','ac9b80')[k%4],.65)
+  rail(m,0,y-.044,1.802,4.107,.011,.022,'8b7b64',.65)
+ rail(m,0,2.882,1.819,4.43,.16,.192,'785c45',.65)
+ rail(m,0,2.965,1.827,4.515,.056,.207,'998970',.65)
+ rail(m,0,.081,1.836,4.171,.08,.039,'463c34',.65)
+ for x in (-1.59,1.59):
+  rail(m,x,.236,1.83,.207,.069,.021,'726555',.65)
+  m.tube([vec(x+r,.233,1.847+b) for r,b in ((-.079,0.),(-.067,.051),(.067,.051),(.079,0.))],.011,rgb(iron),.74,6,True)
+ panel(m,2.759,1.116,.151,.097,2.23,1.077,'877b64',.65)
+ panel(m,2.814,1.09,.151,.028,2.144,1.004,'b9ac93',.65)
+ panel(m,2.851,1.046,-.193,.054,.196,.047,brass,.74)
+ # The arrays run east–west, independently of the rotation of the walls.
+ A=rot(-103.)
+ for index,key in enumerate(['north','south']):
+  corners=np.array(plan('stage')['solar'][key])
+  u,v=corners.mean(0)-origin-courtyard.court
+  W,D=np.ptp(corners,axis=0)
+  center=A@vec(u,4.445 if index==0 else 4.298,v)
+  def vertex(x,z):return center+A@vec(x,-.204*z,z)
+  for side in (-1,1):
+   x=W*.417*side
+   m.beam(vertex(x,-D*.44),vertex(x,-D*.44)-Y*.717,.079,.077,rgb('676055'),.69,X)
+  n=5 if index==0 else 3
+  for j in range(n):
+   x=W*((j+.5)/n-.5)
+   m.beam(vertex(x,-D/2),vertex(x,D/2),W/n-.024,.083,rgb('333b40'),.75,A@X)
+   for z in (-.5,0,.5):
+    c=vertex(x,z*D)+.042*Y;arm=A@X*W/(2*n)
+    m.beam(c-arm,c+arm,.021,.019,rgb('979181'),.67,Y)
+ return m.output()
+
+def auditorium(length=2.08):
+ m=Model()
+ rail(m,0,.342,0,length,.096,.348,'b5a693',.81)
+ rail(m,0,.301,0,length-.029,.039,.325,'897662',.81)
+ count=2 if length<3 else 3 if length<5 else 4
+ for x in np.linspace(-length*.5+.43,length*.5-.43,count):
+  panel(m,x,-.116,0,.196,.845,.31,'9c8d7c',.81)
+  panel(m,x,.25,0,.234,.076,.328,'958573',.81)
+  for z in (-.093,.093):
+   p=vec(x,.39,z)
+   m.tube([p,p+Y*.004],.012,rgb('6e6255'),.68,6,True)
+ return m.output()
+
 def light():
  m=Model()
- m.tube([Y*-.25,Y*.187],.154,rgb('b8a88d'),.8,11,True)
- panel(m,0,.317,0,.155,.308,.17,iron,.65)
- m.tube([Y*.423,Y*.524],.089,rgb('fcc678'),.61,9,True)
- m.tube([Y*.519,Y*.583],(.101,.081),rgb('6a4331'),.65,9,True)
+ m.tube([Y*-.25,Y*.127],.178,rgb('b8a88d'),.81,12,True)
+ panel(m,0,.237,0,.205,.282,.204,'815239',.12)
+ panel(m,0,.441,0,.181,.146,.128,'443831',.67)
+ panel(m,0,.447,.062,.167,.104,.051,'302924',.69)
+ panel(m,0,.461,.094,.149,.025,.046,'edd7ae',.68)
+ panel(m,0,.513,0,.229,.058,.225,'704631',.12)
+ dot(m,0,.315,.113,.016,iron)
  return m.output()
-def auditorium():
- m=Model();seat(m,0,.421,3.357,'aa9f91')
- return m.output()
+
 def railrun(stakes,wire=True):
  m=Model()
  points=[coord(*p)for p in stakes]
@@ -274,7 +405,7 @@ def stop():
  return m.output()
 def build(w):
  from supply import combine
- from courtyard import path,front,court,strips,yaw
+ from courtyard import court,yaw
  bins=collections.defaultdict(list)
  crop=w.rect
  # group by position, with low-cost visibility cutoffs for very small hardware
@@ -311,72 +442,81 @@ def build(w):
   p=land.pose(d,t)[[0,2]]
   put(pedestal(k),p,facing(land.at(d-1.7)[[0,2]]-p),None,61)
  if not crop:
-  # A small, sloping amphitheater. Twenty-six precast benches in six rows,
-  # separated at the centre by an aisle.
-  put(stage(),court,yaw,4,315)
-  put(cook(),court+[ -4.16,4.41],172,4,75)
-  bench=auditorium()
-  n=0
-  for i,row in enumerate([4,4,4,4,4,6]):
-   R=10.52+1.77*i
-   for j in range(row):
-    s=((j-(row-1)*.5)*3.87+(1.05 if j>=row/2 else -1.05))/R
-    q=court+np.array([[cos(s),-sin(s)],[sin(s),cos(s)]])@front*R
-    put(bench,q,yaw+180+math.degrees(s),4,126)
-    n+=1
-  assert n==26
+  # Each slab has its own length, orientation, and surveyed top.
+  put(stage(),court,yaw,4,315,14.89-alt(*court))
+  def pos(x,z):return np.array([x,z])-origin
+  put(ring(),pos(10062.75,2429.6),169,4,85)
+  for slab in records('26-benches'):
+   p=point(slab)
+   h=float(slab['topY'])-1316.39-alt(*p)
+   put(auditorium(float(slab['length'])),p,float(slab['cwFromEast']),4,149,h)
   bulb=light()
-  for i in range(19,len(path)-62,21):
-   t=path[i+1]-path[i-1];q=path[i]+1.623*norm(np.array([t[1],-t[0]]))
-   put(bulb,q,facing(q-path[i]),None,65)
-  put(notice(5,1.372,.484,1.41),[-216.93,572.37],-154,4)
-  put(notice(3,1.286,.62,1.735),[-199.02,554.41],17,4)
-  put(notice(7,.753,.419,1.369,.071,False),[-226.321,569.93],-157,4)
-  put(notice(7,.819,.483,1.612,.071,False),[-608.56,658.32],-28,4)
-  for x,z,l,h,a in strips:
-   if l<7:continue
-   # Each stripe follows the same surface grid that carries the wheels.
-   m=Model();n=max(2,int(l/3.07));A=rot(a)
-   for i in range(n+1):
-    u=l*(i/n-.5)*.891
-    for r in range(9):
-     t=(r/9-.44)*h*.83
-     points=np.array([A@vec(u+du,0.,t+dv)+vec(x,0,z)for du,dv in [(-.041,0),(-.041,h*.83/9),(.041,h*.83/9),(.041,0)]])
-     if max(land.grade(g[:,:,2],points[:,[0,2]]))>-.12:continue
-     points[:,1]=land.grade(g[:,:,0],points[:,[0,2]])+.014
-     m.quad(points,Y,rgb('d0c8ac'),.8)
-   if m.p:world(m.output(),None,85)
+  for x,z,a in [(10053.88,2432.16,148),(10068.18,2407.1,-25),(10074.23,2405.98,-16)]:
+   put(bulb,pos(x,z),a,None,65)
+  put(notice(5,1.372,.484,1.41),pos(10102.17,2370.82),-173,4)
+  put(notice(3,1.66,.818,1.78),pos(10123.44,2353.81),40.5,4)
+  put(notice(7,.753,.419,1.369,.071,False),pos(10096.2,2366.29),-160,4)
+  m=Model()
+  panel(m,0,.817,0,.058,2.271,.049,'675f51',.67)
+  panel(m,0,1.711,-.034,.325,.45,.023,'e7e0ca',.78)
+  for i in range(6):
+   rail(m,0,1.863-.054*i,-.049,.213 if i!=2 else .157,.012,.01,'934632',.73)
+  put(m.output(),pos(10107.59,2371.4),-4,4,95)
+  for u,v in [(10100.0,2366.1),(10103.4,2366.26),(10106.8,2366.14)]:
+   world(stripe([[u,v],[u-.12,2370.16]],.094),None,93)
+  control=plan('roads-final')['station']['controls']
+  put(station(),pos(9612.98,2469.35),137,4,196)
+  put(information(),pos(9598.18,2475.7),173,4,136)
+  for x,z in [(9596.44,2474.33),(9595.25,2474.36)]:put(payment(),pos(x,z),181,4,98)
+  put(auditorium(),pos(9606.43,2471.43),117,4,107)
+  put(notice(18,.419,1.151,2.292,.095,False),pos(9596.06,2475.91),158,4,136)
+  world(railrun(np.array(control['hostFence'])-origin,False),4,163)
+  for run in [control['asphaltRightEdge'][:7],control['asphaltRightEdge'][7:14]]:world(curb(run),None,125)
+  world(stripe(control['inboundWhiteStripe'],.122),None,145)
+  world(stripe(control['stopStripe'],.34),None,105)
+  for segment in control['crossingEdges']:world(stripe(segment,.146),None,113)
+  for key in ('apron','fan','fin'):
+   data=plan(key+'-stripes')
+   for segment in data.get('stripes',data.get('segments')):world(stripe(segment),None,113)
+  m=Model()
+  tangent=rot(-31)
+  corner=pos(9718.19,2461.77)
+  # Drape across the curved lip so the blue paint does not sink below grade.
+  for row in range(5):
+   for col in range(6):
+    coords=[];tex=[]
+    for i,j in ((0,0),(1,0),(1,1),(0,1)):
+     u,v=(col+i)/6,(row+j)/5
+     x,z=corner+(tangent@vec(1.46*(u-.5),0,1.19*(.5-v)))[[0,2]]
+     coords.append(coord(x,z,.029))
+     t=wayfinding.uv(150)
+     tex.append([t[0][0]*(1-u)+t[1][0]*u,t[0][1]*(1-v)+t[3][1]*v])
+    m.quad(coords,Y,rgb('deb997'),.466,tex)
+  world(m.output(),None,89)
   access=np.concatenate([a[:,:2]for a in land.camp_roads]);ct=cKDTree(access)
-  table,stove,fire=camp_table(),cook(),ring();signs=0
+  stove,fire=cook(),ring()
+  count=0
   for title,p,a,_ in art():
    near=access[int(ct.query(p)[1])]
-   direction=norm(near-p);side=np.array([-direction[1],direction[0]])
+   direction=norm(near-p)
    if title.isdigit():
-    i=int(title);turn=1. if i%2 else -1.
-    put(table,p,a,4,117)
-    offset=2.41 if i%3 else 2.79
-    put(stove,p+direction*offset+side*turn*.98,facing(direction*-.61-side*turn),4,81)
-    put(fire,p+direction*(1.56 if i%3 else -.842)-side*turn*2.412,a,4,63)
-    p1=p+direction*min(np.linalg.norm(near-p)-4.475,3.22)+side*turn*2.066
-    put(sitepost(i),p1,facing(direction),None,72)
-    signs+=1
-    for j in [0,1,2]:
-     p2=p1+side*(j-1)*1.658+direction*.842
-     if land.grade(g[:,:,2],p2[None])[0]>.984:
-      put(stone_border(i+j,[.53,.419,.691][j]),p2,facing(direction)+i%16-6,4,99)
+    i=int(title)
+    marker,grill,pit=fittings(title,p)
+    # Only the lettering varies. Reuse the topology and plank UVs.
+    put(camp_table(i),p,a,4,128)
+    put(stove,grill,51 if i==122 else facing(norm(p-grill)),4,89)
+    put(ring(True) if i==122 else fire,pit,a,4,71)
+    if i==122:put(reserved(),marker,-29,4,118)
+    else:
+     towards=access[int(ct.query(marker)[1])]-marker
+     put(sitepost(i),marker,facing(towards),None,85)
+    count+=1
    elif title.startswith('JR'):
-    put(convenience(title=='JR10'),p,facing(direction),4,223)
+    put(convenience(int(title[2:])),p,a,4,223)
    elif title in ('bins','litter'):
     put(recycle(title=='bins'),p,facing(direction),4,123)
-   elif title in ('info','board'):
-    put(desk(0 if title=='info' else 1),p,facing(direction),4,194)
-   elif title=='nature':put(pedestal(15),p,facing(direction),None,71)
-   elif title=='pay':put(payment(),p,facing(direction),4,126)
    elif title=='stop':put(stop(),p,55.,4)
-  assert signs==124
-  put(desk(2),[-711.873,672.03],169,4)
-  put(bench,[-723.19,671.52],-1.,4,104)
-  world(railrun([(-730,676),(-728,676.1),(-726,675.91),(-724.,675.61),(-722,675.4),(-720,675.14),(-718,674.94),(-716,674.704),(-714,674.472),(-712,674.113),(-710,673.741)],False),4)
+  assert count==124
   if Path('src/visitors.py').exists():
    import visitors
    visitors.settle(put)

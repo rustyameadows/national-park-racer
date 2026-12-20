@@ -16,6 +16,7 @@ import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
 import {nursery} from '../runtime/understory.js';
 import {placements} from '../runtime/painted.js';
 import {Granite} from '../runtime/stone-contacts.js';
+import {jumbo} from './jumbo.mjs';
 import {campgrounds} from './campgrounds.mjs';
 import {testCrowns} from './crowns.mjs';
 import {stones} from '../runtime/boulevard.js';
@@ -636,9 +637,10 @@ for(const code of ['JOTR','OLYM','YOSE']){
  const labels=campSites(f.meta);
  assert.equal(labels.length,code==='JOTR'?517:0);
  if(code==='JOTR'){
-  const types=load(json('JOTR-skull').files.type);
+  const formation=json('JOTR-skull');
   assert.equal(waypoints.filter(p=>p.camp).length,10);
   const r=Object.assign(Object.create(f),{waypoints});
+  const {types}=jumbo(r,formation,load);
   for(const site of labels){
    const arrival=laneFor(r,site);
    assert(arrival&&Number.isFinite(arrival.heading),site.camp+' '+site.id+' has no approach');

@@ -1,0 +1,17 @@
+id,site,feature,x,z,Y,ground,height,quality,note
+P18,18,one way sign,14188.14,1313.04,1175.8,1173.72,2.08,strong,"Single dark return at panel center, ground about 1173.70. Panel about 0.44 by 0.62 m. Black ONE / WAY and arrow right on white, fine black inset. Face near south ~173°. Y and height refer to panel center."
+J18,18,Joshua tree,14186.27,1309.23,1178.54,1173.85,4.69,strong,"Leaning trunk west of sign. Two broad heads. Crown extends to 14187.65,1311.35. Keep under the eastern shoulder."
+P15,15,number post,14139.31,1272.29,1174.17,1173.32,0.85,inferred,"White 15 and rounded white border on brown rectangle, below it a small metal fixture. Camera back projection with assumed h 0.85 m. ±1.1 m along sightline."
+S15,15,pale stone,14139.57,1271.67,1173.91,1173.3,0.61,strong,"Squat rounded pale stone by number post, shoulder dropping sharply to the left. LiDAR cluster x14139.25–139.77."
+G15,15,pedestal grill,14149.95,1270.49,1174.55,1173.75,0.8,strong,"Small black grill. Three-angle triangulation gives x14149.60 z1270.49, local flat returns 14149.95–14150.10. Center approximately 2.9 m north-northeast of table."
+R15,15,ring,14152.2,1272.93,1174.25,1173.83,0.42,inferred,"Partially behind the grill when facing southeast. Projection only, 0.9 m uncertainty."
+A15,15,edge rock,14146.72,1267.37,1174.2,1173.49,0.71,strong,Tall and pale. Verified against three photographs. Survey peak returns may be low by 0.1–0.2 m.
+B15,15,edge rock,14146.17,1270.05,1173.75,1173.51,0.24,strong,Lower and broad. Verified against three photographs. Survey peak returns may be low by 0.1–0.2 m.
+C15,15,edge rock,14144.61,1271.23,1173.88,1173.43,0.45,strong,Pale stone closest to road of this group. Verified against three photographs. Survey peak returns may be low by 0.1–0.2 m.
+YL15,15,Joshua tree crown,14157.97,1276.24,1177.15,1174.32,2.83,likely,"Left tip of long, crooked, nearly bare Joshua tree arm near the face. Root farther south. Same visible plant as YR15."
+YR15,15,Joshua tree crown,14156.76,1278.89,1177.73,1174.22,3.51,likely,Right arm of same hook-shaped plant behind the table. See BL15b for silhouette.
+J15,15,Joshua tree,14140.49,1284.04,1177.69,1173.71,3.98,strong,Slender split ascends from lower left to three tufts above #15 in BL15c.
+J9,9,Joshua tree,14038.79,1376.82,1182.42,1177.41,5.01,strong,Wide fork. Approximate trunk x14039 z1378. NPS motorhome behind on shoulder. Keep sightline to top of blades.
+J1,1,Joshua tree,13910.14,1284.33,1185.04,1179.91,5.13,strong,"Left, many clusters and close branching."
+J2,1,Joshua tree,13919.6,1274.79,1183.58,1179.54,4.04,strong,"Right, three thick antler-like branches and sparse heads."
+J3,1,Joshua tree,13887.8,1271.03,1185.11,1180.78,4.33,strong,"Narrow, just left of W."

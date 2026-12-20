@@ -1,6 +1,6 @@
 # Hand-traced pitch markers from North Wind's 2020 NPS site map, public cultural landscape inventory PDF p.8
 # Paired image coordinates for each consecutive number on a 1516px working plot, with table yaw.
-# These are survey-map estimates, move a few metres to clear rock faces in the adapted ground.
+# Historical order and coordinates. plots.py reads the current table and approach from survey controls.
 1 343 571 -23
 2 355 580 -9
 3 368 585 -2
@@ -154,5 +154,6 @@ litter 1076 549 171
 litter 1169 645 2
 litter 1121 681 -27
 litter 1244 635 -140
-litter 1378 514 79
+# The paper-map bin here would occupy the observed 77/78 foot approach.
+# litter 1378 514 79
 litter 863 602 142

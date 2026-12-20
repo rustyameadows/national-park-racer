@@ -842,6 +842,29 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let ragged=1.-smoothstep(.0,1.11,outside+.14*(rock.g-.47));
  asphalt*=max(.28,stain-.094*tireLane+.24*(m.g-.39)+.38*(grit.b-.33)-sealing);
  asphalt=mix(asphalt,gravel,ragged*(.034+.223*(1.-scatter)));
+ let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ // Windblown grit creeps over the oil seal on both Cottonwood loops.
+ // Short, irregular repair lines use the park grid so they stay put
+ // across an atlas jump, a change in detail or a new terrain page.
+ if(desert&&(kind==3.||kind==5.)&&abs(p.x-33489.)<150.&&abs(p.z-29550.)<136.){
+  let span=max(abs(p.x-33489.)*.886,abs(p.z-29550.));
+  let focus=1.-smoothstep(117.,135.,span);
+  let pt=p.xz-vec2f(33505.,29500.);
+  let granular=.63*(chip.r-.508)+.741*(grit.g-.49)+.502*(rock.b-.468)+.17*(fines.a-.54);
+  let edge=outside+.56*granular-.604*sq(fines.r)-.213*(grit.b-.41);
+  let gritFan=smoothstep(.268,.688,.49*rock.g+.14*scatter+.31*grit.b);
+  let scuff=1.-smoothstep(-.244,1.11+gritFan*.931,edge);
+  let dust=vec3f(.537,.39,.264)*clamp(.957+.835*granular+.21*(chip.a-.58),.491,1.26);
+  let q=pt+1.03*(veins.rg-.5)+.228*(grit.ga-.5)+.035*(chip.rg-.5);
+  let seam=abs(fract((q.y+.207*q.x+sin(q.x*.992)*.191+.71*sin(q.x*.326))*.1561)-.5)*6.41;
+  let split=abs(fract((q.x-.517*q.y+.411*sin(q.y*.552)+.14*sin(q.y*1.976))*.1128)-.5)*8.86;
+  let distToRepair=min(seam,split+.515*smoothstep(.45,.71,veins.g));
+  let pixel=clamp(.51*(length(groundPixel.xy)+length(groundPixel.zw)),.005,.34);
+  let seamInk=thinLine(distToRepair,.016+.028*grit.r,pixel)*smoothstep(.357,.65,rock.g+.104*fines.b);
+  let tarmac=asphalt*vec3f(1.49,1.582,1.67)*(.946+.352*(veins.r-.47)+.33*(fines.r-.5));
+  let salt=tarmac*(1.-.56*seamInk)+.023*sq(scatter);
+  asphalt=mix(asphalt,mix(salt,dust,sat(scuff*(.779+.386*(grit.g-.382))+.154*gritFan)),focus);
+ }
  // Black Rock's two sun-bleached lanes. Decomposed shoulders sit
  // on the asphalt. Leave the full road width in the tyre solver.
  if(desert&&kind==5.&&abs(p.x+20032.)<56.&&abs(p.z+6608.)<73.){
@@ -893,7 +916,6 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(asphalt,mix(vec3f(.76,.449,.052),vec3f(.981,.602,.095),east),select(stripe*age,0.,valley||turnout));
   asphalt=mix(asphalt,vec3f(.757,.743,.663),select(margin*age,0.,turnout));
  }
- let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
  if(desert&&abs(p.x-34569.6)<5.33&&abs(p.z-36630.)<31.72){
   asphalt=bajadaPaint(p.xz-vec2f(34572.41,36630.),groundPixel,asphalt,age);
  }
@@ -915,6 +937,17 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let east=bays(p.xz,vec2f(-20254.3,-6348.52),vec2f(-20231.82,-6347.8),8.,-5.57,-.072,groundPixel);
   let paint=max(north,east);
   asphalt=mix(asphalt*1.12,vec3f(.762,.701,.598),paint*min(.923,.147+age));
+ }
+ if(desert&&kind==3.&&dist<143.){
+  // Narrow paint remains visible at the two tiled comfort stations.
+  var stall=0.;
+  if(abs(p.x-33476.)<10.&&abs(p.z-29612.)<6.){
+   stall=bays(p.xz,vec2f(33472.18,29612.4),vec2f(33478.67,29615.63),2.,-5.654,.549,groundPixel);
+  }
+  if(abs(p.x-33515.)<11.&&abs(p.z-29517.)<7.){
+   stall=bays(p.xz,vec2f(33510.91,29516.07),vec2f(33517.71,29519.63),2.,-4.507,.568,groundPixel);
+  }
+  asphalt=mix(asphalt,vec3f(.69,.674,.626),stall*(1.-smoothstep(94.,142.,dist))*min(.873,.118+age));
  }
  if(desert&&kind==3.&&abs(p.x-33314.)<31.&&abs(p.z-29760.)<61.){
   // The three groups share the same parking strip.
@@ -1426,6 +1459,38 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    let finish=1.+.381*(patches.b-.46)+.356*(tooth-.472)-.097*rim;
    base=albedo*finish*mix(vec3f(1.),vec3f(.36,.332,.265),.44*seep+.41*smudge);
   }
+  let plank=a>.781&&a<.797;
+  // The end grain stays on the cap. Each four-board top and its wider
+  // seat have different scratches, stains and wear along the long sides.
+  let seat=t.y<.565;
+  let uvBoard=vec2f(t.x,select(t.y+1.47,t.z,abs(i.init.y)>.54));
+  let slot=select(floor(t.z/.181),select(-3.,3.,t.z>0.),seat);
+  let uvSlat=uvBoard*vec2f(.531,8.79)+slot*vec2f(.5927,.217);
+  let fiber=textureSample(mineral,repeatSampler,uvSlat+vec2f(grit.r*.042,patches.b*.129));
+  let gap=select(.0905-abs(t.z-(slot+.5)*.181),.1245-abs(abs(t.z)-.589),seat);
+  let wear=min(gap,select(1.0545,1.007,seat)-abs(t.x));
+  let lips=1.-smoothstep(.002,.018+fwidth(t.z),wear);
+  let age=.341*fiber.g+.351*fiber.r+.218*grit.r+.09*patches.r;
+  let pores=smoothstep(.589,.727,age+.157*(sand-.449));
+  let streak=age*.508+.337*patches.r+.155*wood.g;
+  if(plank){
+   let grainTone=1.+1.32*(age-.492)+.596*(streak-.5)+.397*(sand-.5);
+   let stain=mix(vec3f(1.),vec3f(.64,.504,.417),pores*.797);
+   let endCut=1.-.13*smoothstep(.924,1.061,abs(t.x));
+   let light=mix(albedo*stain,vec3f(.891,.724,.579),lips*close*.272);
+   base=light*max(.32,grainTone)*endCut;
+  }
+  if(a>.349&&a<.357){
+   // Rust through the mid band where the rim stays wet longest. Soot
+   // darkens the top edge. Deep brown steel shows between the patches.
+   let noise=.433*grit.r+.267*patches.r+.3*fleck.g;
+   let band=1.-smoothstep(.047,.233,abs(t.y-.184+.24*(grit.g-.483)));
+   let rust=smoothstep(.48,.683,noise+.173*band-.096);
+   let heat=smoothstep(.172,.387,t.y+.304*(tooth-.5));
+   let patina=mix(vec3f(.085,.073,.072),vec3f(.294,.116,.051),rust);
+   let ash=smoothstep(.507,.694,sand+.041*grit.g)*band;
+   base=mix(patina,vec3f(.021,.019,.023),heat)*(.684+1.12*(fleck.g-.27))+.292*ash;
+  }
   let aggregate=a>.45&&a<.48;
   let cotton=a>.62&&a<.65;
   let grid=i.uv*vec2f(1.9,1.);
@@ -1505,7 +1570,8 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   let slope=vec3f(gn.x*i.open.x-gn.z*i.open.y,gn.y,gn.z*i.open.x+gn.x*i.open.y);
   let carved=aggregate||stucco||cement||bond||timber||earthen||rubble;
   let grain=inclined(normal,slope*close*select(.029,select(1.06,1.68,bond||aggregate||earthen||rubble),carved));
-  let n=relief(p,grain,select(0.,-.0035*joint,bond),.87*close);
+  let grooves=select(0.,-.0035*joint,bond);
+  let n=relief(p,grain,select(grooves,.0023*age-.0014*pores,plank),.87*close);
   let vis=seeSun(p,normal);
   let sunlit=(1.-u.track.y)*vis;
   let floorAO=select(mix(.53,1.,smoothstep(-.004,.852,t.y)),.979,cement);

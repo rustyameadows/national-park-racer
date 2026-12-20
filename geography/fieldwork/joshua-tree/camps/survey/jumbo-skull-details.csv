@@ -1,0 +1,30 @@
+id,x,z,E,N,lat,lon,Y,Yis,terrain,degCWfromEast,width,depth,height,views,confidence,note
+T1,10133.9,2327.7,586633.9,3761772.3,33.9929635,-116.0619672,1326.74,lip top,1326.63,51.0,1.02,,,5SK,"interpretative ±1 m, ±0.18 m Y","Wide pale slab across trail with shorter, separate block at right end. Adjacent survey median 1326.58 m."
+T1b,10134.3,2328.31,586634.3,3761771.69,33.992958,-116.061963,1326.77,adjacent stone top,1326.61,51.0,0.38,,,5SK,visual ±1 m,Right end cap.
+T2,10134.63,2326.71,586634.63,3761773.29,33.9929723,-116.0619593,1326.95,lip top,1326.92,51.0,0.86,,,5SK,"interpretative ±1 m, ±0.18 m Y",Second lip breaks into a short section on the right. Adjacent survey median 1326.88 m.
+T3,10135.27,2326.13,586635.27,3761773.87,33.9929775,-116.0619522,1327.17,lip top,1327.16,51.0,0.91,,,5SK,"interpretative ±1 m, ±0.18 m Y",Two notably rectangular faces divided at center. Adjacent survey median 1327.22 m.
+T4,10135.43,2325.83,586635.43,3761774.17,33.9929803,-116.0619505,1327.27,lip top,1327.26,51.0,1.0,,,5SK,"interpretative ±1 m, ±0.18 m Y","Narrow dark seam, subtle rise, may be a back edge. Adjacent survey median 1327.41 m."
+T5,10135.83,2325.84,586635.83,3761774.16,33.9929801,-116.0619461,1327.43,lip top,1327.35,51.0,0.57,,,5SK,"interpretative ±1 m, ±0.18 m Y",Pale stone on right beside spiky yucca at left margin. Adjacent survey median 1327.32 m.
+T6,10136.62,2325.72,586636.62,3761774.28,33.9929812,-116.0619375,1327.58,lip top,1327.54,51.0,0.8,,,5SK,"interpretative ±1 m, ±0.18 m Y",Pale stones fan right at bend. Adjacent survey median 1327.61 m.
+T7,10137.16,2325.38,586637.16,3761774.62,33.9929841,-116.0619316,1327.79,lip top,1327.73,51.0,0.88,,,5SK,"interpretative ±1 m, ±0.18 m Y",Upper tier with white triangular end rock to right. Adjacent survey median 1327.70 m.
+T8,10137.32,2324.89,586637.32,3761775.11,33.9929885,-116.0619299,1328.02,lip top,1327.91,51.0,0.86,,,5SK,"interpretative ±1 m, ±0.18 m Y","Three rounder brown stones at the top, path turns right. Adjacent survey median 1327.85 m."
+H1,10139.21,2322.46,586639.21,3761777.54,33.9930103,-116.0619092,1330.24,survey top,1329.01,40.0,1.26,1.48,1.34,5SK,strong ±0.35 m,"Front egg with flattened right side. Narrow dark gap under left edge. Warm grey, chipped feet."
+H2,10140.91,2319.95,586640.91,3761780.05,33.9930328,-116.0618905,1331.16,survey top,1330.04,26.0,2.07,2.51,1.49,5SK,strong ±0.5 m,"Larger, paler shoulder above and left behind H1. Small horizontal dark crescent mark."
+H3,10142.9,2316.48,586642.9,3761783.52,33.9930639,-116.0618687,1331.69,survey top,1330.97,,,,,5SK,medium ±0.8 m,Rounded far cheek beside brush. Height from survey.
+H4,10271.76,2262.4,586771.76,3761837.6,33.993541,-116.0604682,1354.78,survey top,1346.36,,,,,5SK,strong ±1 m,First isolated finger at far right. Sharp vertical left edge against sky.
+H5,10273.3,2275.4,586773.3,3761824.6,33.9934236,-116.0604528,1356.27,survey top,1355.59,,,,,5SK,strong ±1 m,"Climb along serrated far right ridge. Oblique, locally blue-grey clefts beneath rounded facets."
+H6,10264.16,2292.49,586764.16,3761807.51,33.9932703,-116.0605535,1356.01,survey top,1350.43,,,,,5SK,medium ±2 m,"Rightward continuation of ridge, matching the east side of camp #93 and #91."
+H7,10266.94,2298.96,586766.94,3761801.04,33.9932117,-116.060524,1357.22,survey top,1353.29,,,,,5SK,medium ±2 m,Crest beyond frame right.
+V1,10130.66,2326.91,586630.66,3761773.09,33.9929709,-116.0620022,1326.43,approx base,1326.41,,3.3,,1.76,5SK,photo back-projection ±1.5 m,"Dusty green shrub on left edge, twin shaggy crowns."
+V2,10131.4,2328.79,586631.4,3761771.21,33.9929539,-116.0619944,1326.25,approx base,1326.23,,1.0,,0.61,5SK,photo back-projection ±1.5 m,Separate mounded yellow roots in foreground before step.
+V3,10135.29,2329.13,586635.29,3761770.87,33.9929505,-116.0619523,1326.64,approx base,1326.62,,2.5,,1.9,5SK,photo back-projection ±1.5 m,Deep green foliage closing against right of lowest rise.
+V4,10132.19,2332.83,586632.19,3761767.17,33.9929174,-116.0619862,1325.92,approx base,1325.9,,1.6,,0.63,5SK,photo back-projection ±1.5 m,"Pale ochre grass patch at foot of photograph, temporary extent."
+V5,10135.95,2324.82,586635.95,3761775.18,33.9929893,-116.0619448,1327.66,approx base,1327.64,,0.9,,0.68,5SK,photo back-projection ±1.5 m,"Spiny yucca protrudes from left stair margin, crown backs into low grass."
+V6,10137.15,2324.5,586637.15,3761775.5,33.9929921,-116.0619317,1328.03,approx base,1328.01,,0.55,,0.36,5SK,photo back-projection ±1.5 m,Smaller spiked tuft above large yucca.
+V7,10136.68,2322.55,586636.68,3761777.45,33.9930097,-116.0619366,1328.49,approx base,1328.47,,1.65,,1.35,5SK,photo back-projection ±1.5 m,"Darker, irregular bush left of twin knobs."
+V8,10138.9,2328.06,586638.9,3761771.94,33.9929599,-116.0619131,1327.56,approx base,1327.54,,2.85,,1.88,5SK,photo back-projection ±1.5 m,"Dense twin crown on right, with dead woody underlayer."
+V9,10131.4,2329.47,586631.4,3761770.53,33.9929477,-116.0619944,1326.15,approx base,1326.13,,0.47,,0.14,5SK,photo back-projection ±1.5 m,Cluster of small angular stones at base of yellow tuft.
+NB,10123.44,2353.81,586623.44,3761746.19,33.9927289,-116.062083,1327.66,top,1325.88,40.5,1.66,,1.78,CLI p.28 / 3DEP,"strong geometry ±0.25 m, probable identity","10 unusually dark laser returns form a 1.50 m line. Presumed wooden information board as NPS describes on p.28. Thickness and graphic unsupported, orient face SW."
+N5,10104.12,2339.11,586604.12,3761760.89,33.9928631,-116.0622907,1329.34,roof ridge,1326.48,4.8,4.44,3.0,2.78,93C 95C,strong,"Vent to west. Open shaded porch at east. Confirmed from two opposing angles. Study index 5, actual JR number not identified."
+NV,10102.16,2338.49,586602.16,3761761.51,33.9928688,-116.0623119,1330.27,vent top approx,1326.57,,,,,93C 95C,"strong side, medium position",Read as black pipe behind gable in 93C and near-right shadow in 95C.
+N1,10110.24,2357.92,586610.24,3761742.08,33.9926929,-116.0622263,1326.64,top circa,1326.12,,1.15,0.92,0.62,3DEP,probable ±0.45 m,"16 bright returns above shoulder, consistent with a single low, warm grey boulder at mouth of restroom path. Avoid placement in the lane."

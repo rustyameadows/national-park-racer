@@ -101,16 +101,54 @@ def paint():
     x=374+i*23;y=115+(i*i)*6
     trace([(374,230),(x,172+i*i*3),(x,y)],ink,7)
     for j in range(-4,5):trace([(x,y+14),(x+j*6,y-17+j*j*2)],'43492c',4.)
- start(18,night)
- label('Registration',257,122,108,426,GOTHIC,1)
+ # The tall sign by the two payment slots. Pictograms only where fine
+ # instructions are too small to resolve in the registration view.
+ start(18,'693f37',False)
+ rect(18,5,476,246,'e5d4b5',3.1)
+ rect(20,165,474,84,'4a332e')
+ trace([(105,82),(260,30),(413,82),(105,82)],cream,7.)
+ trace([(258,31),(258,82),(327,82)],cream,5.)
+ rect(94,96,324,3,cream)
+ label('i',248,126,43,123,SERIF,1)
+ for j in range(6):rect(77,177+11*j,303-44*(j%3),3,'dcc6aa')
  start(19,'235368')
  label('Recycle',258,122,113,419,GOTHIC,1)
- start(20,'f9edd2',False);arrow(255,132)
+ # The red reservation tag in the later roadside view of site 93.
+ start(20,'a5291e',False)
+ label('RESERVED',256,61,83,479,GOTHIC,1)
+ rect(14,115,484,110,'ede0bb')
  for k in (21,22,23):
   start(k,night);label(['1 – 9','17 – 26','42 – 65'][k-21],210,129,99,291,GOTHIC,1);arrow(405,128,1)
  for i in range(124):
   start(i+24,night,False)
   label(str(i+1),256,129,199,389,GOTHIC,1)
+ # Last four small tiles share the packed page with the site numbers.
+ def circle(x,y,r,c):
+  color(c);g.arc(x,y,r,0,2*math.pi);g.fill()
+ def access(u,v,w,h):
+  g.save();g.translate(u,v);g.scale(w/130,h/130)
+  circle(53,16,12,cream)
+  g.set_line_width(9);color(cream);g.arc(49,81,36,.13*math.pi,1.37*math.pi);g.stroke()
+  trace([(47,32),(54,72),(94,72),(108,106),(122,102)],cream,10)
+  trace([(53,51),(87,51)],cream,8);g.restore()
+ start(148,'204472')
+ access(9,27,175,200)
+ label('RESERVED',333,84,51,276,GOTHIC,1)
+ label('CAMPING',333,162,51,258,GOTHIC,1)
+ start(149,'302e29')
+ access(104,11,302,113)
+ for ix in (171,334):
+  g.save();g.translate(ix,138);g.scale(1.72,.44)
+  circle(0,17,19,cream)
+  rect(-19,43,38,96,cream)
+  for s in (-1,1):
+   rect(-8+12*s,125,16,70,cream);rect(-7+36*s,46,13,77,cream)
+  g.restore()
+ trace([(15,128),(497,128)],cream,4)
+ start(150,'244679')
+ access(38,13,436,230)
+ start(151,night)
+ label('INFORMATION',256,126,128,448,GOTHIC,1)
  g.restore()
  out=cairo.ImageSurface(cairo.FORMAT_RGB24,atlas,atlas)
  q=cairo.Context(out);q.scale(.5,.5);q.set_source_surface(work)

@@ -4,8 +4,22 @@ import {aisle,northWalk,arc,branch,southWalk} from './programs.js';
 import {footpaths} from './cottonwood.js';
 export function campRoads(meta,roads,alignment){
  const paved=[];
+ const matched=new Set();
  for(const road of roads){
   const title=meta.names[road.name];
+  if(title==='Jumbo Rocks Campground'&&meta.jumboRoads){
+   // 47 and 48 are two-point branches with the same start. The loops
+   // elsewhere can share both endpoints but differ in sample count.
+   const m=road.xy;
+   const fits=meta.jumboRoads.filter(([,n,x,z,,x1,z1])=>m.length===n*2&&
+    Math.abs(m[0]-x)<.11&&Math.abs(m[1]-z)<.11&&
+    Math.abs(m.at(-2)-x1)<.11&&Math.abs(m.at(-1)-z1)<.11);
+   const fit=fits[0];
+   if(fits.length!==1||matched.has(fit[0]))throw new Error('Jumbo Rocks survey and source road disagree.');
+   matched.add(fit[0]);
+   Object.assign(road,alignment(fit[4]));
+   continue;
+  }
   // At Ryan the GIS segment cuts through three of the granite
   // boulders visible in the inventory fork photo. Bend around the
   // east side of that island, meeting the same end points.
@@ -100,6 +114,7 @@ export function campRoads(meta,roads,alignment){
    'Indian Cove Campground','Indian Cove Group Campground','Indian Cove Day Use Area',
    'Black Rock Horse Campground'].includes(title))road.kind=4;
  }
+ if(meta.jumboRoads&&matched.size!==meta.jumboRoads.length)throw new Error('Incomplete Jumbo Rocks road overlay.');
  roads.push(...paved);
  function access(title,points,kind=4){
   let name=meta.names.indexOf(title);

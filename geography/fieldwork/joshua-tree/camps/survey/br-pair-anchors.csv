@@ -1,0 +1,4 @@
+name,x,z,Y,notes
+table,-20108.87,-6403.67,1221.13,"Upper surface, direct laser return except for slight edge occlusion. Assigned to #85 by lane and shoulder geometry."
+yucca,-20110.5,-6399.32,1223.1,Top of double yucca group. Foot not isolated. Approximate ground elevation 1220.68 and height 2.42 m.
+ring,-20104.32,-6400.87,1220.71,Approximate rim inferred jointly from two images. No signature of ring confirmed in earlier lidar. Slot ground nearly 1220.45.

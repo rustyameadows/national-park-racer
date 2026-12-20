@@ -46,7 +46,7 @@ def plant_site(w):
  for name in sorted(Path("art").glob("*.flora")):
   for ln in name.read_text().splitlines():
    values=ln.split('#')[0].strip().split()
-   if values:bunch(values[0],*map(float,values[1:]),2 if name.stem=="porch" else True)
+   if values:bunch(values[0],*map(float,values[1:]),{"porch":2,"jumbo":3}.get(name.stem,1))
  crop_count=sum(len(a)for a in raw.values())
  # Garden plans are small overlapping drifts. Irregular gaps are as important as density.
  for name in sorted(Path("art").glob("*.garden")):
@@ -118,6 +118,14 @@ def plant_site(w):
    ('straw',1.13,.346,3.22,.395,1.41),('flowers',.328,.443,2.66,.62,1.14),
    ('brush',.38,1.84,6.26,.521,1.24),('brush',.535,5.54,15.61,.578,1.19)])
  save=0;stats={};lobes=[];w.canopy_shade=np.ones((ZH,XW),'f4')
+ # Keep furnishings and the sightlines to the kiosks legible. Retain
+ # individually placed trees where they shade their own tables.
+ from plots import art,fittings
+ from scipy.spatial import cKDTree
+ fixtures=[]
+ for title,p,angle,_ in art():
+  if title.isdigit():fixtures.extend(fittings(title,p))
+ guard=cKDTree(fixtures)
  # Submit a palette once, sorted into patches small enough for close culling.
  for k in sorted(raw):
   mm=np.array(raw[k])
@@ -153,12 +161,40 @@ def plant_site(w):
   # An opening by the pale dike, from the curve to the foot of the band.
   # Make room for Maple and a camera turn. Keep the original random
   # sequence elsewhere, so edits affect this handful of plants only.
+  accents_here=mm[:,4]==3
+  if not chips:
+   authored=accents_here&(elevated<.238*s+.079)&(lane>.02)
+   ok|=authored
   before=ok.copy()
+  if not chips:
+   # Clear all asphalt aprons to the first wheel track. Include the
+   # foliage radius, not only the trunk (notably by the blue bay at 122).
+   verge={'broom':.58,'yucca':.65,'sage':.86,'straw':.22,'pear':.37}.get(k,.18)
+   ok&=(z<493)|(lane>.32+np.maximum(broad*.64,verge)*s)
   if not chips and k not in ('bloom','phacelia','straw','buckwheat'):
    def room(x1,z1,x2,z2,r):
     t=np.clip(((x-x1)*(x2-x1)+(z-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0.,1.)
     return np.hypot(x-(x1+(x2-x1)*t),z-(z1+(z2-z1)*t))>(r+max(.26,broad*.55)*s)
    ok&=room(-269.36,317.5,-266.57,313.29,1.17)&room(-266.57,313.29,-260.34,313.14,1.33)
+   auto=~accents_here
+   ok&=(~auto)|(guard.query(xz)[0]>.44+max(.67,broad)*s)
+   ok&=(~auto)|room(-740,661,-723.8,675.46,1.67)
+   ok&=(~auto)|room(-738,661,-707,669.42,2.34)
+   ok&=(~auto)|room(-726,674.71,-704,670.56,2.23)
+   ok&=(~auto)|room(-271.11,634.41,-261.4,627.26,1.8)
+   ok&=(~auto)|room(-218,557.01,-217.7,570.83,1.83)
+   ok&=(~auto)|room(-220.2,568.81,-211.65,572.53,1.32)
+   ok&=(~auto)|room(-200.9,558.24,-196.81,554.3,1.114)
+   ok&=(~auto)|room(-556,636,-554.56,649.65,2.23)
+   ok&=(~auto)|room(-610,667.38,-603.86,668.19,2.64)
+   ok&=(~auto)|room(-605.58,657.21,-608.33,646.39,2.)
+   ok&=(~auto)|room(-558.84,646.73,-555.06,649.16,1.016)
+   ok&=(~auto)|room(-137.43,629.35,-134.94,630.72,1.07)
+   ok&=(~auto)|room(-136.58,638.81,-135.85,632.5,1.56)
+   ok&=(~auto)|room(-254.82,614.6,-246.89,607.03,1.21)
+   ok&=(~auto)|room(-226.87,567.81,-219.76,566.21,1.04)
+   ok&=(~auto)|room(-599.82,667.13,-608.19,656.58,1.08)
+   ok&=(~auto)|room(-242.73,537,-232,517,1.51)
   # Keep fragile brush on the ground rather than emerging midway through a granite wall.
   height+=np.clip(elevated,0,.145)
   if k=='straw':height+=.02
@@ -181,7 +217,7 @@ def plant_site(w):
   accents=np.random.default_rng(323809)
   for q in np.where(before)[0]:
    size=s[q];angle=a[q]
-   pick=accents if mm[q,4]==2 else rng
+   pick=accents if mm[q,4]>=2 else rng
    stretch=pick.uniform(.78,1.12);ratio=pick.uniform(.84,1.14)
    lift=pick.uniform(.827,1.145) if not chips else pick.uniform(.45,.91)
    drift=pick.uniform(-.054,.051);exposure=pick.uniform(.772,1.216)

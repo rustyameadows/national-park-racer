@@ -1,0 +1,13 @@
+id,kind,x,z,Y,errorPx,nearestReturn,nearestX,nearestZ,nearestY,u9a,v9a,u9b,v9b,note
+1,Cap tip,1594.51,3563.42,1333.4,1.97,0.44,1594.52,3563.13,1333.08,506,51,326,102,Below pale cap and just before it meets the right tower. Follow markers 1–5 down to base.
+2,Split elbow,1594.22,3563.46,1329.99,1.7,0.43,1594.49,3563.48,1329.66,507,97,328,148,"Two matched photo rays, approximate contour."
+3,Split upper,1592.66,3562.62,1326.95,0.47,0.29,1592.47,3562.47,1326.81,492,134,324,186,"Two matched photo rays, approximate contour."
+4,Split mid,1590.77,3560.83,1322.33,1.82,0.35,1590.5,3560.99,1322.18,461,203,304,253,"Two matched photo rays, approximate contour."
+5,Split base,1590.07,3559.2,1318.85,4.05,0.69,1589.51,3559.39,1318.49,434,253,275,326,"Two matched photo rays, approximate contour."
+6,Right notch,1596.58,3565.45,1334.88,0.75,0.67,1596.11,3565.51,1335.35,537,37,342,103,"Two matched photo rays, approximate contour."
+7,Overhang edge,1589.73,3558.61,1324.51,3.6,0.5,1589.23,3558.64,1324.53,422,165,268,210,"Two matched photo rays, approximate contour."
+8,Overhang lower lip,1590.58,3556.83,1322.97,2.74,2.13,1589.61,3558.24,1321.71,400,193,227,240,Lidar absent under lip as expected. Use photo angle for depth and shape. Allow more than 1 m error.
+9,Wedge toe,1590.05,3557.56,1319.32,2.75,0.61,1589.49,3557.42,1319.13,409,247,241,315,"Two matched photo rays, approximate contour."
+10,Left fissure,1592.51,3550.32,1327.53,1.31,0.26,1592.59,3550.08,1327.6,327,144,88,145,"Two matched photo rays, approximate contour."
+11,West knob,1591.43,3549.34,1328.24,1.06,0.88,1591.91,3548.79,1327.74,309,133,61,118,"Two matched photo rays, approximate contour."
+12,Post stone,1584.11,3559.64,1319.11,2.18,0.07,1584.14,3559.58,1319.13,414,249,326,317,"Freestanding stone in front, supported by 3DEP return at 1584.14,3559.58,1319.13."

@@ -1,5 +1,7 @@
 # Joshua Tree campground field notes
 
+[Source registers, aerials and measured site studies](../../../geography/fieldwork/joshua-tree/camps/README.md)
+
 PARKBOUND is a miniature interpretation for play. These locations and surfaces are unsuitable for directions, route access, reservations or current operating information. In particular, driving off roads and on paths is a game mechanic.
 
 ## What the map means
@@ -18,9 +20,9 @@ Each area has its own references and exceptions. The 517 locations in this inven
 | [Ryan](https://irma.nps.gov/DataStore/Reference/Profile/2297063) | 32 | [Table plaques and short posts](https://www.flickr.com/photos/joshuatreenp/25118362559). Include the bicycle area. |
 | [Black Rock](https://www.nps.gov/jotr/planyourvisit/black-rock-campground.htm) | 99 | [Pale markers and low grates](https://npgallery.nps.gov/AssetDetail/38d68631-eb20-4642-8574-a149547751e1). The separate common horse yard has no individual numbered drives. |
 | [Indian Cove](https://irma.nps.gov/DataStore/Reference/Profile/2297129) | 114 | Includes groups. Distinct east and west loops, triangular registration board, granite-walled amphitheater and a long, sandy approach. |
-| [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), broad group shade and low grates. |
+| [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), [62 individual pads](#cottonwood-reservation-loops), shaded group areas and swing grates. |
 | [Sheep Pass](https://irma.nps.gov/DataStore/Reference/Profile/2297128) | 6 | Existing group sites, rounded signs, multiple tables and large grills. Separate rings. |
-| [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | Original Skull Rock artwork. Several sites share a pull-in. Preserve the bespoke road mesh, camps and pads. |
+| [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | [Skull Rock trail and campground](#jumbo-rocks-and-the-skull-rock-trail). Use the post for arrival and the table for the label. |
 
 ## Trying a particular site
 
@@ -32,9 +34,22 @@ At about one pixel per metre, small brown site labels appear. Zoom another step 
 
 A booking number alone does not locate the table. We matched each plan to road bends, compared clearings to aerials, then checked elevations, slope and shadows in the point returns. Many small items are estimates. Adjacent numbers can be offset by a parking stall or two. A roof or a distinctive fin usually gives a better position than a picnic table. Compare the [park mobility guide](https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm) with current galleries before interpreting recent work. We retained the character of each site while making space for karts.
 
-- `runtime/camp-map.js` holds the seven newer sets of positions, one row per site. Group tables and canopies have extra positions in `camp-services.js`. Sheep Pass is in `heritage.js`. Jumbo Rocks uses `skull/art/camp.map`.
+- `runtime/camp-map.js` holds the seven newer sets of positions, one row per site. Group tables and canopies have extra positions in `camp-services.js`. Sheep Pass is in `heritage.js`. Jumbo Rocks uses [`plots.py`](skull/src/plots.py). The older paper map supplies ordering and some service fixtures.
 - `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
 - `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
+
+### Jumbo Rocks and the Skull Rock trail
+
+[Research and confidence](../../../geography/fieldwork/joshua-tree/camps/jumbo.md) · [Source models](skull/art/) · [Export the complete insert](../inspection.md#the-complete-skull-rock-and-jumbo-rocks-insert)
+
+The campground is part of the detailed Skull Rock layer. There are two places to check after an edit.
+
+1. The [atlas](skull/src/plots.py) supplies the corrected lanes, numbered table positions and roadside post positions to `JOTR-region`. In `jumboRoads` each entry contains the NPS ID, source vertex count, first X and Z, flattened corrected XZ pairs, and final X and Z. [The map](../runtime/camp-roads.js) matches both ends and the count. Branches 47 and 48 share their start and count. Match each road exactly once. The game places the kart near the post and aims it toward the table.
+2. [The local route](skull/src/journey.py) uses the same 25 traces for about 2.32 km of campground lanes. Each centreline is softened for steering. `course.campIds` links those map strokes back to the original NPS IDs. [Ground shaping](skull/src/courtyard.py) keeps the 60 parking outlines independent of through-lane widths. Compare both sides of the sandy turnout at 118, the painted bay at 122 and the steps across the road from the amphitheater.
+
+[Fixtures](skull/src/fittings.py) place all 124 tables, rings, grills and markers, the registration area, ten restroom buildings and the amphitheater with 26 separate concrete seats. The roof records are in geographic order. Only the JR10 label has been tied to the individual building. [Flora](skull/art/jumbo.flora) controls the plants that frame specific views. [The saddle](skull/art/saddle.stones) includes the perched rock south of 18. The boulder tops are metres above 1316 m, while the field records use absolute elevations. Dressings and temporary camps represent possible scenes.
+
+For edits to lettering or diagrams, run `src/wayfinding.py` in the isolated formation build with its survey and Cairo available, then review and update `skull/paint/signs.png`. The normal bake reads the saved sign atlas. Rebuild both `JOTR-skull` and `JOTR-region` if a site, fitting or trace moves. [The clearance test](../tests/jumbo.mjs) checks every table, approach, through lane and site map stroke against the packaged contact surface. It also probes the north steps, stage walk and restroom path.
 
 ### Belle
 
@@ -307,6 +322,29 @@ the trunk and the two little pale rocks to the left of the firebox.
 The single stop at [57](https://www.recreation.gov/camping/campsites/3700)
 rests on the far side of the grate. The extent of compacted gravel, the
 shape of the pull-throughs, fixture bearings and water points are inferred.
+
+### Cottonwood reservation loops
+
+The [62-site study](../../../geography/fieldwork/joshua-tree/camps/cottonwood.md)
+ties the table positions to the park plan, 2017 survey, aerials and photos.
+The three group sites have separate controls below. Keep the [numbered
+sites](../runtime/camp-map.js), [asphalt and grades](../runtime/cottonwood.js),
+[shrubs](../runtime/camp-wash.js), [approaches](../runtime/camp-services.js)
+and [generated models](cottonwood.py) together.
+
+Use B8 and B10 as a shared clearing, A17 for the yucca and distant gable,
+and B20 for the reverse through the table toward the fire ring. A13, A22
+and B21 are management records. Only the A22 pad is identified as Host.
+These three have tables but no confirmed number posts or fire rings.
+There are 59 numbered markers and 59 steel rings. Unconfirmed placements
+around confirmed tables are interpretations. Do not use these to infer
+new survey points.
+
+The tests check both levels of the plank and bench profiles, the hollow
+rim and extended grate, the three management records, map positions,
+road entrances and the absence of hand-placed brush through the
+pavement or furniture. The kart can land on a tabletop, a bench or a
+grate. A slender number post supplies a side contact.
 
 ### Cottonwood group camp
 
