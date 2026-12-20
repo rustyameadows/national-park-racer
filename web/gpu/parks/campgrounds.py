@@ -225,17 +225,17 @@ def sunken(near):
 def lift_rack(near, hitch=False):
     m=Model()
     metal=IRON if hitch else rgb('aaa49a')
-    span=2.38 if hitch else 1.49
-    h=1.107 if hitch else .912
+    span=1.33 if hitch else 1.397
+    h=.935 if hitch else .823
     n=10 if near else 6
     if hitch:
-        m.tube([X*u*span+Y*h for u in (-1,1)],.047,metal,STEEL,n,True)
+        m.tube([X*u*span+Y*h for u in (-1,1)],.0305,metal,STEEL,n,True)
         for t in (-1,1):
             p=X*t*(span-.061)
-            m.tube([p-Y*.24,p+Y*h],.052,metal,STEEL,n,True)
+            m.tube([p-Y*.24,p+Y*h],.032,metal,STEEL,n,True)
             if near:
-                m.tube([p+Y*(h-.094),p+Y*(h-.042)],.061,TIN*.483,TRIM,n)
-                screw(m,p+Z*.061+Y*(h-.065),Z,.012)
+                m.tube([p+Y*(h-.094),p+Y*(h-.042)],.041,TIN*.483,TRIM,n)
+                screw(m,p+Z*.04+Y*(h-.065),Z,.012)
     else:
         # Ryan #32. A single bowed rail, wheel slots and two spread feet.
         m.tube([-X*span-Y*.18,-X*span+Y*(h-.092),-X*(span-.063)+Y*h,X*(span-.063)+Y*h,

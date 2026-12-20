@@ -4,7 +4,7 @@ import {westPlaza,northStation,westRest,wayside} from './forecourt.js';
 import {flourish} from './april.js';
 import {geology,guideApron} from './queen.js';
 import {centerLevel,parking} from './black-rock.js';
-import {tankAprons,belleAprons} from './camp-bays.js';
+import {tankAprons,belleAprons,ryanAprons} from './camp-bays.js';
 import {blackBays} from './black-bays.js';
 import {horseSand} from './black-yard.js';
 import {paint,sweep} from './pullouts.js';
@@ -187,9 +187,13 @@ export function entryLift(x,z){
   curb(u,v,12.854,.562,-26.67,16.438);
 }
 let serviceSpurs,picnicSpur,horseApron,backIns;
-let tankLots,belleLots,centerLots,dumpLane,deskLane,forkLane,finLots;
+let tankLots,belleLots,ryanLots,centerLots,dumpLane,deskLane,forkLane,finLots;
 let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
+ if(Math.abs(cx-1570)<415&&Math.abs(cz-3491)<476){
+  ryanLots??=ryanAprons.map(apron);
+  paint(ryanLots,cx,cz,map,true,{field,fall});
+ }
  if(Math.abs(cx-14041)<464&&Math.abs(cz-1315)<366){
   belleLots??=belleAprons.map(apron);
   paint(belleLots,cx,cz,map,true,{field,fall,verge:true});

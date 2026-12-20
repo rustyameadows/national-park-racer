@@ -5,6 +5,13 @@ export function campRoads(meta,roads,alignment){
  const paved=[];
  for(const road of roads){
   const title=meta.names[road.name];
+  // At Ryan the GIS segment cuts through three of the granite
+  // boulders visible in the inventory fork photo. Bend around the
+  // east side of that island, meeting the same end points.
+  if(title==='Ryan Campground'&&road.xy.length===12&&Math.abs(road.west-1546)<.19){
+   Object.assign(road,alignment([...road.xy.slice(0,4),1550.6,3493.1,1551,3486.8,
+    1551.8,3478.2,1552.26,3473.8,1552.62,3467.4,1552.41,3463.5,...road.xy.slice(-2)]));
+  }
   if(title==='Hidden Valley Campground'){
    if(road.north< -463||road.xy.length===28&&road.north< -216)road.kind=4;
   }
@@ -76,6 +83,11 @@ export function campRoads(meta,roads,alignment){
   13960,1366.2,13970.4,1372.9,13984.6,1379.5,13991.2,1384.2]);
  access('Belle Campground',[13981,1382,13988.1,1378.9,13998.3,1375,14008.4,1373.3,14018,1374.2,
   14025.3,1377.1,14035.7,1378.7,14044.3,1382.1,14052.1,1389.1]);
+ // Pedestrian approaches in the Ryan cultural landscape inventory.
+ access('Ryan Ranch',[1660.57,3617.27,1664.56,3615.79,1667.6,3615.7,1670.6,3613.7,1673.9,3612,1676.7,3610.2,1679.6,3609.1,1682.9,3607.5,1685.6,3606.1,1686.7,3604.4],1);
+ access('California Riding and Hiking Trail',[1613.76,3635.29,1614.52,3638.17,1616.28,3642.01,1619,3646.05,1622.24,3649.28],1);
+ access('California Riding and Hiking Trail',[1632.79,3634.24,1631.36,3637.82,1628.52,3641.95,1622.24,3649.28],1);
+ access('California Riding and Hiking Trail',[1622.24,3649.28,1623.06,3653.75,1624.23,3660.56],1);
  // White Tank's southeast fan. Ends on sand at the actual spur.
  access('White Tank Campground',[14358,3264,14365.2,3260.3,14372.1,3254.3,14378.6,3250.7,14384.4,3249.9]);
  // Last two pull-ins and the common turnout for 8–12. Follow the clear

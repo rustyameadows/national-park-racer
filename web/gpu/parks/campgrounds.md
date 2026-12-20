@@ -52,6 +52,27 @@ The small sign at registration has no readable copy in this version.
 | [15b](https://www.flickr.com/photos/joshuatreenp/12619988814) | 14137.69, 1258.37, 1174.70 | 133.06°, 6.19°, 51.98° |
 | [15c](https://www.flickr.com/photos/joshuatreenp/24763481973) | 14138.53, 1258.98, 1174.59 | 148.04°, 9.68°, 65.63° |
 
+### Ryan
+
+The [cultural landscape inventory](https://irma.nps.gov/DataStore/Reference/Profile/2297063)
+records the two dark steel hitch rails, three open vehicle gates, bicycle
+stand, four-slat board and the trail fences. Gate positions south of the
+fork and the short footpaths from the parking area are approximate.
+The [bicycle area](https://www.nps.gov/jotr/planyourvisit/mountain-biking.htm)
+has one shared fire ring. The bicycle marker identifies 32 as a whole.
+The four other slab returns around that spur have no assigned numbers.
+The small sign uses an illustrated bicycle in place of unreadable copy.
+
+| Inventory photograph | Estimated camera X, Z, elevation in metres | Bearing, pitch, horizontal field of view |
+|---|---|---|
+| 2, the fork | 1555.90, 3453.81, 1316.33 | 214.97°, −0.83°, 65.39° |
+| 4, hitch rails | 1529.35, 3472.67, 1316.42 | 285.15°, −4.43°, 66.13° |
+| 5, the bike spur | 1519.87, 3474.51, 1316.50 | 169.39°, 5.16°, 68.13° |
+
+The north and east sides of the blade share the same small summit
+at 1325.54 m. The three granite blocks behind the bicycle stand are
+tied to returns in the survey. The bar itself is a photo estimate.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.

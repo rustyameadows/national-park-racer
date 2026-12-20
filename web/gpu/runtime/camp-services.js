@@ -1,5 +1,6 @@
 // Survey locations in the same projected metres as the signed pitches.
 // X runs along the long edge, positive Z toward the front of the model.
+import {ryanClear,ryanPads,ryan} from './ryan.js';
 import {scrubClear,scrub} from './camp-wash.js';
 import {yardClear,yardGrade,yard} from './black-yard.js';
 import {loopClear,loopGrade,loop} from './black-loop.js';
@@ -64,6 +65,7 @@ const coveWalk={
 };
 export function approach(camp,row){
  const [id,x,z,,a,b]=row;
+ if(camp==='ryan'&&id==='32')return [[a,b],[1525.41,3481.49],[1525.87,3485.85],[1524.66,3490.19],[1525.63,3493.47],[x,z]];
  if(camp==='belle'&&belleWalk[id])return [[a,b],...belleWalk[id],[x,z]];
  if(camp==='white'&&tankWalk[id])return [[a,b],...tankWalk[id],[x,z]];
  if(camp==='black'&&id==='75')return [[a,b],[-20163.62,-6375.91],[-20167.95,-6376.15],[x,z]];
@@ -122,6 +124,7 @@ const aprons=[0,3.46,4.23,6.88];
 export function clearings(reserve){
  scrubClear(reserve);
  deskClear(reserve);
+ ryanClear(reserve);
  centerClear(reserve);
  arrivalClear(reserve);
  loopClear(reserve);
@@ -143,6 +146,7 @@ export function clearings(reserve){
 export function foundations(grade){
  grade(14149,1273.26,5.14,1173.72);
  deskPads(grade);
+ ryanPads(grade);
  loopGrade(grade);
  yardGrade(grade);
  housePads(grade);
@@ -154,6 +158,7 @@ export function fixtures(kit){
  const {near,base,put,peg,stain,table}=kit;
  scrub(kit);
  desks(kit);
+ ryan(kit);
  center(kit);
  arrival(kit);
  loop(kit);

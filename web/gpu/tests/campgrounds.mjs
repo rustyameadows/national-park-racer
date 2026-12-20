@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ bikeCamp(f,patch,s);
  atBelle(f,patch,s);
  fork(f,patch,s);
  seating(f,patch,s);
@@ -246,6 +247,52 @@ function atBelle(f,patch,s){
  }
 }
 
+// The bicycle spur has one communal fire. The horse loop on the west
+// of the same road has two separate square hitch rails and no corral.
+function bikeCamp(f,patch,s){
+ const p=patch(f,1536,3520),a=p.vegetation.actors;
+ for(const [id,x,z,y] of [
+  ['A',1526.4,3502.45,1325.54],
+  ['B',1516.69,3503.65,1320.54],
+  ['C',1513.09,3510.56,1320.3],
+  ['D',1515.36,3522.82,1319.09]
+ ]){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.29,'Ryan bike crest '+[id,x,z,y,h]);
+ }
+ const count=(name,x,z,r)=>{
+  let hits=0;
+  for(let j=0;j<a.length;j+=10){
+   if(a[j]===f.kit.ids.get(name)&&Math.hypot(a[j+1]-x,a[j+3]-z)<r)hits++;
+  }
+  return hits;
+ };
+ assert.equal(count('pitchRing',1527.95,3491.8,20),1,'Ryan shared hearth');
+ assert.equal(count('pitchRanchGate',1540,3504,45),3,'Ryan open leaves');
+ for(const [name,x,z] of [
+  ['Table',1527.01,3495.83],['Table',1516.85,3496.61],['Table',1508.56,3502.42],
+  ['Table',1528.07,3484.98],['Table',1509.72,3524.21],['Rack',1521.17,3481.8],
+  ['BikeNote',1521.57,3484.46],['Ivory',1523.81,3480.02],['Slats',1544.13,3470.57],
+  ['Rail',1516.18,3471.8],['Rail',1518.45,3469.04],['Twin',1614.13,3640.27],
+  ['Twin',1616.43,3639.2],['CampPath',1612.26,3638.04]
+ ]){
+  assert.equal(count('pitch'+name,x,z,.067),1,'Ryan missing or double '+[name,x,z]);
+  if(name!=='Table')continue;
+  for(let i=0;i<18;i++){
+   const u=x+1.42*Math.cos(i*.35),v=z+1.42*Math.sin(i*.35);
+   assert(Math.abs(contact(p,u,v)-contact(p,x,z))<.096,'Ryan slab slope '+[u,v]);
+   assert(s.height(u,v)<contact(p,u,v)+.069,'Ryan slab blocked '+[u,v]);
+  }
+ }
+ const cols=p.vegetation.colliders;
+ for(const [x,z] of [[1615.28,3639.73],[1525.84,3483.56],[1542,3462.14],[1552.7,3466.5]]){
+  for(let k=0;k<cols.length;k+=5){
+   assert(Math.hypot(cols[k]-x,cols[k+1]-z)>cols[k+2]+.683,'Ryan passage '+[x,z,cols[k],cols[k+1]]);
+  }
+ }
+ assert.equal(surface(p,1521.1,3480.1),6,'Ryan gravel missing');
+}
+
 // Several successive ridges line up behind 12 in the February 2014
 // southeast view. Sample the road, 8, 6 and 4 on the same coordinate
 // grid as the wheel solver. Every letter is a separate crest.
@@ -397,7 +444,7 @@ function pitches(f,patch,s,camp){
     const kf={
      table:camp==='black'?'pitchSandTable':'pitchTable',
      ring:raised?'pitchDrum':low?'pitchFirebox':'pitchRing',
-     post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
+     post:camp==='ryan'&&id==='32'?'pitchIvory':id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
      grill:'pitchBarbecue'
     }[name];
     let found=false;

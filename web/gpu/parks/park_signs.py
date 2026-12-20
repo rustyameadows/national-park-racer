@@ -172,7 +172,84 @@ def mesh(near):
     return m.output()
 
 
+# The Ryan bicycle spur, gravel fork and three open gates.
+def ryan(near,model):
+    m=Model()
+    if model=='BikeNote':
+        uplight(m,O,1.269,near)
+        p=board(m,Y*1.182+Z*.049,.452,.272,near)
+        if near:
+            # Negative space between the wheels is visible at kart height.
+            wheel=p-Y*.015
+            for s in (-1,1):
+                c=wheel+X*.111*s
+                m.tube([c+(.059*X*cos(i*pi/10)+.059*Y*sin(i*pi/10)) for i in range(21)],.006,IVORY,STEEL,5)
+            for pts in [[(-.111,0),(-.055,.072),(-.02,0),(-.111,0)],
+                        [(-.073,.094),(-.037,.094)],[(-.055,.072),(-.06,.096)],
+                        [(-.055,.072),(.082,.072),(-.02,0)],
+                        [(.111,0),(.074,.107),(.109,.107)]]:
+                m.tube([wheel+X*a+Y*b for a,b in pts],.0053,IVORY,STEEL,5,True)
+    elif model=='Slats':
+        box(m,Y*.846,(.107,2.268,.104),BROWN*.735,BOARD)
+        for j in range(4):
+            p=Y*(1.917-.188*j)+Z*.079
+            rail(m,p,1.02,.169,.045,BROWN*(.796+.04*j),BOARD)
+            if near:
+                # The inventory photo resolves the four rows, but the
+                # actual destinations are too small to transcribe reliably.
+                for s in (-1,1):
+                    screw(m,p+Z*.023+X*s*.463,Z,.007)
+                for k in range(3):
+                    u=-.307+k*.225
+                    m.plate(p+X*u+Z*.024,X*(.084-.013*((k+j)%3)),Y*.009,RIM*.871,TRIM)
+                m.plate(p+X*.328+Z*.024,X*.059,Y*.011,IVORY,TRIM)
+    elif model=='RanchGate':
+        steel=rgb('746c5f')
+        for s in (-1,1):
+            p=X*2.71*s
+            box(m,p+Y*.32,(.093,1.392,.092),steel,STEEL)
+            if near:
+                box(m,p+Y*1.019,(.103,.019,.103),TIN*.774,STEEL)
+                for level in [.38,.855]:
+                    box(m,p+Y*level,(.12,.082,.117),DARK,TRIM)
+                    screw(m,p+Y*level+Z*.061,Z,.012)
+        rail(m,Y*.88,5.38,.082,.083,steel,TRIM)
+        rail(m,Y*.38+X*2.491,.361,.066,.068,steel,STEEL)
+        m.beam(X*2.56+Y*.366,X*(-2.59)+Y*.855,.064,.061,steel,STEEL,guide=Z)
+        if near:
+            for a in [-2.42,-2.11,2.17,2.48]:
+                m.plate(X*a+Y*.88+Z*.042,X*.093,Y*.039,IVORY,TRIM)
+    elif model=='Twin':
+        # Two split rails approaching the California Riding and Hiking Trail.
+        for i in range(3):
+            p=X*(i-1)*2.285
+            box(m,p+Y*.33,(.16,1.37,.157),WOOD*(.903+.081*i),BOARD)
+            if near:
+                box(m,p+Y*1.016,(.158,.012,.155),WOOD*1.157,TRIM)
+        for i in range(2):
+            for k in range(2):
+                p=X*(i-.5)*2.285+Y*(.337+.424*k)
+                rail(m,p,2.306,.117,.081,WOOD*(.924+.056*k),BOARD)
+                if near:
+                    for s in (-1,1):
+                        for v in (-1,1):
+                            screw(m,p+X*1.108*s+Z*.081*v,Z*v,.008)
+    elif model=='CampPath':
+        box(m,Y*.449,(.134,1.539,.121),BROWN,BOARD)
+        p=board(m,Y*1.05+Z*.084,.534,.31,near)
+        if near:
+            label(m,p+Y*.07,'Trail Access',.454,.064)
+            for i in (-1,0,1):
+                k=p+X*.141*i-Y*.062
+                m.plate(k,X*.043,Y*.041,RIM,TRIM)
+                m.plate(k+Z*.001,X*.036,Y*.034,BROWN,TRIM)
+                m.plate(k+Z*.002,X*.018,Y*.008,RIM,TRIM)
+    return m.output()
+
+
 def build(lib):
+    for key in ('BikeNote','Slats','RanchGate','Twin','CampPath'):
+        lib.add('pitch'+key,56,[ryan(n,key) for n in (True,False)])
     for key in ('White','Flora','Sites','Speed','Stop','One','Small'):
         lib.add('pitch'+key,56,[rules(n,key) for n in (True,False)])
     for key,fn in [('Waste',trough),('FenceBin',lambda n:trough(n,True)),('Tap',tap),('Mesh',mesh)]:

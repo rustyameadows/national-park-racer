@@ -971,6 +971,23 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(vec3f(.204,.125,.067),vec3f(.574,.409,.261),.44*variation+.56*grit.g)*
    (.64+.54*fines.g+.22*chip.g)*tread;
  }
+ // Pale decomposed granite in the gravel forks at Ryan. Project the
+ // compressed wheel paths from the actual lane, not parking polygon edges.
+ let ryanBed=desert&&abs(p.x-1571.)<158.&&abs(p.z-3491.)<203.&&kind==4.;
+ let ryanMask=select(.0,1.-smoothstep(158.,199.,abs(p.z-3491.)),ryanBed);
+ if(ryanBed){
+  let rim=1.-smoothstep(1.638,2.641,gap+.416*(grit.g-.46)+.639*(chip.b-.538));
+  let tracks=roads.z+.185*(fines.r-.416)+.095*(grit.r-.479);
+  let wheel=exp(-sq((tracks-.892)*4.33))+.27*exp(-sq((tracks-1.37)*5.43));
+  let compaction=smoothstep(.386,.606,chip.r*.58+rock.g*.42)*.21+.088;
+  let tooth=clamp(.954+.736*(grit.g-.49)+.417*(chip.a-.425)+.477*(fines.g-.491)-
+    .088*sealing+1.66*(grit.r-.479)*smoothstep(.43,.69,grit.a)-compaction*wheel,.382,1.38);
+  let warm=mix(vec3f(.41,.309,.218),vec3f(.561,.501,.443),.414+.433*variation);
+  let pebble=sat((grit.a-.443)*2.62+.31*(chip.b-.48));
+  let flint=smoothstep(.507,.67,grit.g*.53+.47*grit.b-.28*(grit.r-.5));
+  let dust=warm*tooth*(1.+(.21*pebble-.31*flint)*(1.-smoothstep(9.,48.,dist)));
+  asphalt=mix(asphalt,dust,ryanMask*(.52+.48*rim));
+ }
  let grade=mix(asphalt,tar,farRoad/max(.001,road));
  let beach=i.open.y;
  let shore=select(.0,(1.-smoothstep(14.,37.,beach+(veins.r-.485)*11.))*(1.-smoothstep(7.,13.,p.y+u.region.z)),coast);
@@ -1078,7 +1095,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let bump=relief(p,normal,.048*rock.g+.012*fines.r+.0016*grit.g,.31);
  let chisel=inclined(bump,1.08*mineralSlope(p*.158,normal)+.69*mineralSlope(p*.474,normal));
  let crag=inclined(chisel,(1.773+3.6*bed)*mineralSlope(p*.014,normal));
- let street=relief(p,normal,.017*chip.r+.005*chip.b+.0026*fines.b,.42);
+ let street=relief(p,normal,.017*chip.r+.005*chip.b+.0026*fines.b+.0042*ryanMask*grit.r,.42+.14*ryanMask);
  let fractured=relief(p,crag,bed*(1.26*lean.g+2.85*walls.r+.614*veins.g),.73);
  let cliffs=inclined(fractured,shatter*.893);
  let n=normalize(mix(mix(chisel,cliffs,sat(.24+farCover*.81+cliff*.34+bed)),street,road));
@@ -1802,6 +1819,40 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
     albedo*=mix(vec3f(1.),weathered,warmBay);
     albedo=mix(albedo,vec3f(.884,.803,.691)*i.extra.rgb*speckle*(1.-.574*split),foot*.426);
     ao*=.932+.068*smoothstep(.03,.64,i.uv.x);
+   }
+   // Ryan. Fine fretting on the east face of the bicycle monolith
+   // gives way to deeper weathering on the cleft above camps 9 and 10.
+   // Keep the small loose blocks set along the gravel distinctly pale.
+   let ranchFoot=min(vec2f(1691.,3656.)-q.xz,q.xz-vec2f(1454.,3335.));
+   let ranchWeather=smoothstep(.0,26.,min(ranchFoot.x,ranchFoot.y));
+   if(k==34u&&ranchWeather>.0){
+    let monolith=1.-smoothstep(4.4,5.18,length(q.xz-vec2f(1527.46,3502.54)));
+    let nearFace=q-vec3f(1596.,48.,3560.);
+    let silt=triplanar(mineral,nearFace*vec3f(.833,.949,.771)+.094*run.g+.011*quartz.r,normal);
+    let crack=triplanar(mineral,nearFace*vec3f(.336,.142,.291)+.028*veins.b,normal);
+    let paper=.34*run.g+.29*veins.r+.39*crack.g+.15*(g.r-.467)+.113*(silt.r-.485);
+    let lip=1.-smoothstep(.346,.457,paper);
+    let quarry=smoothstep(.521,.636,paper);
+    let rough=sat(1.81*(silt.g-.491)+.24*(veins.r-.43)+.69*(silt.r-.44)-.276*(g.r-.51)+.07);
+    let pocks=.577*silt.g+.437*crack.r+.224*(quartz.b-.5)+.111*(small.b-.48);
+    let chipped=smoothstep(.469,.609,pocks)*smoothstep(.331,.71,t+.13);
+    let pits=smoothstep(.374,.641,.59*g.b+.48*veins.g);
+    let pit=sat(smoothstep(.21,.539,rough)*(.534+.47*monolith)+chipped*(.261+.62*monolith)*pits);
+    let shine=smoothstep(.531,.736,.211*quartz.g+.457*g.g+.348*silt.b);
+    let joint=sat(.414*i.ink.g+.789*quarry*(.48+.6*stainLine)+.38*pit);
+    let grain=clamp(.96+.694*(g.g-.424)+.773*(small.g-.53)+.586*(quartz.r-.46)+.811*(silt.r-.51)+.652*shine-.317*pit,.311,1.73);
+    let tilt=sat(.304+.483*t+.47*normal.y-.187*stainLine+.168*i.uv.x);
+    let outcrop=mix(vec3f(.323,.188,.106),vec3f(.827,.681,.547),tilt);
+    let granite=mix(outcrop,vec3f(.572,.472,.394)*(.573+.73*tilt),monolith);
+    let oxides=mix(vec3f(.581,.341,.187),vec3f(.265,.148,.081),stainLine);
+    let bleach=mix(granite,vec3f(.908,.856,.771),lip*.643);
+    let rock=mix(bleach,oxides,sat(.47*joint+.094*stainLine));
+    let bright=smoothstep(1.105,1.26,i.extra.r);
+    let boulder=mix(rock,vec3f(.795,.733,.651),bright*.85)*grain*(1.-joint*.54);
+    albedo=mix(albedo,boulder*i.extra.rgb,ranchWeather*.868);
+    let lift=.116*silt.r+.246*crack.g+.301*veins.r+.066*lip-.165*pit-.097*quarry-.076*chipped;
+    n=normalize(mix(n,relief(p,n,lift,.364),.737*ranchWeather));
+    ao*=1.-.13*pit;
    }
    // Around Belle and White Tank the upper faces bleach warm white. A
    // weathering front runs down older joints. Keep the sandy undercut

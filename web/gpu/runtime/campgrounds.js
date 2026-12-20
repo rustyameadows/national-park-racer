@@ -168,10 +168,11 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
   for(const row of group.rows){
    const [id,x,z,turn,,,m,n,deg,r,s,g,h,face]=row;
    if(!near(x,z,364))continue;
-   tag(m,n,deg,id,kind);
+   const bike=camp==='ryan'&&id==='32';
+   tag(m,n,deg,id,bike?'pitchIvory':kind);
    const groupSite=id[0]==='G';
    if(camp!=='cotton'||!groupSite)table(x,z,turn);
-   if((camp==='ryan'||camp==='indian')&&!groupSite)tableMark(x,z,turn,id);
+   if((camp==='ryan'||camp==='indian')&&!groupSite&&!bike)tableMark(x,z,turn,id);
    if(camp==='indian'&&id==='1'){
     const y=base(1360,-8717);
     put('pitchTerrace',1360,y,-8717,1,1,1,0,1);
@@ -196,6 +197,8 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
      peg(r-Math.sin(az)*.503,s+Math.cos(az)*.503,.181,bed+.346);
      stain(r,s,1.39,.862,0);
      stain(r,s,1.71,.601,2);
+    }else if(bike){
+     ring(r,s,-9,false,0,false,1.27);
     }else if(camp==='white'&&(id==='8'||id==='6')){
      ring(r,s,id==='8'?18:179,false,0,id==='8',1.265);
     }else ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
