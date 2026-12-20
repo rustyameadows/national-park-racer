@@ -33,10 +33,10 @@ var id:int
 var fur:String
 var cream:String
 var deep:String
-const HEAD_Y:=[1.551,1.462,1.624,1.569,1.554,1.516,1.507,1.575,1.452,1.674,1.537,1.755]
-const HEAD_SCALE:=[1.178,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
-const EYE_Y:=[1.60048,1.47848,1.65397,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.72928,1.59888,1.79972]
-const EYE_Z:=[-.53803,-.35423,-.53085,-.51079,-.38916,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20192]
+const HEAD_Y:=[1.551,1.462,1.662,1.569,1.554,1.516,1.507,1.575,1.452,1.633,1.537,1.755]
+const HEAD_SCALE:=[1.178,1.177,1.097,1.245,1.13,1.126,1.142,1.122,1.108,1.002,1.19,1.04]
+const EYE_Y:=[1.60048,1.47848,1.69162,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.68510,1.59888,1.79972]
+const EYE_Z:=[-.53803,-.35423,-.52457,-.51079,-.38916,-.36710,-.41385,-.39049,-.38637,-.35521,-.45777,-.20192]
 var crests:Array[Node3D]=[]
 var eyes_at:=Vector3.ZERO
 var head_size:Vector3
@@ -61,6 +61,11 @@ var beak:Bill
 var lips:MeshInstance3D
 var brows:Array[Node3D]=[]
 var soft_ears:Array[Node3D]=[]
+var beard:MeshInstance3D
+var beard_time:=-1.
+var beard_arc:=Vector2.ZERO
+var beard_speed:=Vector2.ZERO
+var beard_last:=Vector2.ZERO
 # Individual resting tilt follows the brow, muzzle and balance of the hat.
 const CHIN:=[.119,.078,.043,.118,.141,.061,.075,.084,.114,.124,.079,.087]
 const REST_LID:=[.042,.059,.031,.085,.039,.017,.041,.064,.031,.082,.027,.049]
@@ -89,7 +94,7 @@ const EYES:=[
 const EXPRESSIONS:=[
 	[1.069,1.06,-.038,.433,"452416",.866],
 	[1.137,1.05,-.055,.896,"623019",.884],
-	[1.236,1.177,.268,.334,"401e0f",.821],
+	[1.293,1.21,.104,.336,"401e0f",.821],
 	[1.097,.926,.012,1.102,"6b2c13",.871],
 	[1.129,1.07,-.078,.584,"d07925",.796],
 	[1.138,1.068,.055,.835,"a0451e",.836],
@@ -981,6 +986,7 @@ func _brow(side:float,open:float)->void:
 		p.y+=.004+.003*(1.-x*x)
 		if id==RIFF:p.y+=.009*side*x+.003
 		if id==KIP:p.y-=.005*side*x
+		if id==GUS:p.y+=.006-.004*side*x
 		if id==SCOUT:p.y-=.004*side*x-.004
 		p.z+=.0026
 		arc.append(p)
@@ -1050,6 +1056,11 @@ func features()->void:
 		else:
 			c._commit(brim)
 		shade.pin(hat_motion)
+	if id in [KIP,GUS]:
+		c._begin()
+		preload("trail_locks.gd").new(self).beard()
+		var knot:=Vector3(.0,-.295,-.378) if id==GUS else Vector3(.0,-.238,-.321)
+		beard=flexible(c._head,Flex.new(knot,Vector3.DOWN,Vector3.RIGHT,.236,.675,-.76,.449))
 	if id in [VEGA,RIO]:
 		for i in (3 if id==VEGA else 7):
 			var plume:Node3D=c._part(c._head,"Plume",Vector3(.018*(i-2),.317 if id==VEGA else .172,-.031))
@@ -1143,7 +1154,7 @@ func _ear(s:float)->void:
 			ear.position=Vector3(.133*s,.244,-.009)
 			var prong:=id==DASH
 			var col:="694630" if prong else "967456"
-			var h:=.56 if prong else .403
+			var h:=.56 if prong else .416
 			_horn([Vector3(0.,-.039,-.008),Vector3(s*(.132 if prong else .063),h*.47,.011),
 				Vector3((.167 if prong else .128)*s,h*.966,.067),Vector3(-.023*s,h,.169 if prong else .268)],.069 if prong else .052,.004,col,"342419",14)
 			if prong:
@@ -1595,8 +1606,30 @@ func _ear_flex(t:float,steer:float,pace:float,brake:float,load:float,air:float,h
 		_roll[j]=.249+.14*flick+.29*steer*s+.049*sin(6.1*t+1.969*s)
 		Flex.drive(fabric[j],_bend[j],_roll[j])
 
+func _whisk(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	var dt:=t-beard_time
+	beard_time=t
+	var tilt:=Vector2(c._head.rotation.x,c._head.rotation.y)
+	var delta:=Vector2.ZERO if dt<=.0 or dt>.139 else (tilt-beard_last)/dt
+	beard_last=tilt
+	var fold:float=.186-.282*pace+.138*sin(10.11*t)*pace+.52*brake-.327*air+.492*load
+	var target:=Vector2(fold-.417*tilt.x+.052*delta.x,.251+.315*steer+.627*hit-.073*delta.y)
+	target=target.clamp(Vector2.ONE*-.876,Vector2.ONE*.819)
+	if dt<.0 or dt>.139 or t<.001:
+		beard_arc=target
+		beard_speed=Vector2.ZERO
+	elif dt>.0:
+		var steps:=ceili(dt*96.)
+		var h:=dt/steps
+		var pull:=117. if id==GUS else 164.
+		for i in steps:
+			beard_speed+=((target-beard_arc)*pull-beard_speed*11.4)*h
+			beard_arc+=beard_speed*h
+	Flex.drive(beard,beard_arc.x,beard_arc.y)
+
 func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
 	var cycle:=t+id*1.37
+	if beard:_whisk(t,steer,pace,brake,load,air,hit)
 	if brim:
 		var tip:=.017*sin(cycle*5.7)*pace-.027*load+.04*air
 		# Mica tips the floppy sunhat clear of the eyes for the grid glance.
@@ -1701,6 +1734,9 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 		var side:float=1. if i else -1.
 		soft_ears[i].rotation.z+=side*(.306*ears-.082*smile)-.082*look
 		soft_ears[i].rotation.y+=side*.157*ears
+	if beard:
+		# In the studio the head can turn without any vehicle motion.
+		Flex.drive(beard,beard_arc.x-.28*c.acting.neck.x+.227*open,beard_arc.y+.26*look)
 	if id in [DASH,KIP,GUS]:return
 	for i in c._ears.size():
 		var side:float=1. if i else -1.

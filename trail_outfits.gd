@@ -43,13 +43,13 @@ func box(p:Vector3,span:Vector3,col:String,m:=ENAMEL,b:=Basis.IDENTITY,rounding:
 # Radii are fitted to the individual seats. Deep chests on the bear, bison
 # and goat roll out over the lap. A high shoulder keeps the belt visible.
 const SHAPE:=[
-	Vector3(.588,.525,.432), Vector3(.274,.343,.247), Vector3(.59,.556,.426),
+	Vector3(.588,.525,.432), Vector3(.274,.343,.247), Vector3(.638,.581,.464),
 	Vector3(.35,.417,.284), Vector3(.379,.437,.335), Vector3(.219,.355,.217),
 	Vector3(.288,.378,.264), Vector3(.324,.403,.271), Vector3(.302,.404,.251),
-	Vector3(.549,.522,.397), Vector3(.367,.429,.308), Vector3(.293,.325,.285)]
-const RIG:=[.393,.192,.41,.29,.277,.157,.195,.253,.231,.39,.247,.205]
+	Vector3(.589,.543,.432), Vector3(.367,.429,.308), Vector3(.293,.325,.285)]
+const RIG:=[.393,.192,.443,.29,.277,.157,.195,.253,.231,.413,.247,.205]
 const RISE:=[.378,.345,.417,.419,.372,.29,.328,.432,.379,.405,.341,.274]
-const ARMS:=[.17,.079,.204,.097,.117,.057,.077,.081,.106,.194,.11,.071]
+const ARMS:=[.17,.079,.219,.097,.117,.057,.077,.081,.106,.209,.11,.071]
 const FEET:=[.143,.076,.136,.075,.075,.066,.081,.084,.128,.145,.106,.057]
 const SIDES:=[-1.,1.]
 const X:=Vector3.RIGHT

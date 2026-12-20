@@ -82,10 +82,13 @@ for(const driver of cast.drivers){
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
  assert.equal(feathers.size,driver.name==='Vega'?6:driver.name==='Rio'?17:0,driver.name+' detached plume');
  const flex=[...sets.values()].filter(v=>v.n===3);
- assert.equal(flex.length,driver.name==='June'?2:['Pip','Riff','Fern'].includes(driver.name)?1:0);
+ assert.equal(flex.length,driver.name==='June'?2:['Pip','Riff','Fern','Kip','Gus'].includes(driver.name)?1:0);
  for(const fold of flex){
   assert(fold.fixed>=8,driver.name+' bend opens a root');
-  assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak flex');
+  if(driver.name==='Gus'||driver.name==='Kip'){
+   assert(fold.parts.has(21),'beard material');
+   assert(fold.max[0]>.028&&fold.max[1]>.028&&fold.max[2]>.009,driver.name+' immobile beard '+fold.max);
+  }else assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak flex');
   bends++;
  }
  if(driver.name==='Mica'){

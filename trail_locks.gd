@@ -84,7 +84,7 @@ func lock(p:Vector3,n:Vector3,flow:Vector3,height:float,length:float,width:float
 				data[3].append_array(PackedInt32Array([first-2,first,first-1,first-1,first,first+1]))
 
 func mane()->void:
-	var count:=178 if hero else 41
+	var count:=195 if hero else 43
 	for i in count:
 		var level:=.158+1.54*(float(i)/count-.5)+rng.randf_range(-.057,.057)
 		var angle:float=i*2.39996+.63+rng.randf_range(-.214,.214)
@@ -99,18 +99,53 @@ func mane()->void:
 		if bison and p.z<-.107 and p.y>.16:
 			direction=Vector3(-1.083,-.628,-.21)
 			length*=.742
-		var lift:=rng.randf_range(.019,.081) if bison else rng.randf_range(.019,.074)
+		var lift:=rng.randf_range(.022,.103) if bison else rng.randf_range(.017,.081)
+		if bison and p.y>.28:
+			direction.y+=.431
+			length*=1.207
+			lift+=.028*maxf(.0,phase)
+		elif not bison and p.z>.0:
+			# Long cape over the back of the neck with a central parting.
+			length*=1.106+.528*smoothstep(.144,.354,p.z)
+			direction+=Vector3(sin(p.x*13.)*.349,-.071,.216)
+			lift+=.033
 		if p.z<-.122 and absf(p.x)<.285:lift*=.457
 		var tone:Color=face._coat(p).darkened(rng.randf_range(-.048,.167 if bison else .075))
 		lock(p,n,direction,lift,length,w,tone)
-	var crest:=31 if hero else 10
+	if bison:_cowlick()
+
+func _cowlick()->void:
+	# Climb up from one horn socket and comb across the forehead.
+	# Leave the high outside curl loose enough to break the outline.
+	var count:=63 if hero else 16
+	for j in count:
+		var u:=float(j)/count
+		var root:=Vector3(.223-.424*u,.219+.214*pow(u,.61),-.0)
+		root.z=face._depth(root.x,root.y)
+		root.z+=rng.randf_range(.002,.059)
+		var n:=Vector3(root.x*.42,.111+u,-.901).normalized()
+		var flow:=Vector3(-.95,.286+.598*u,.193)+Vector3(.0,sin(j*5.72)*.364,.0)
+		var tip:=rng.randf_range(.048,.119)
+		var length:=rng.randf_range(.11,.206)
+		var width:=rng.randf_range(.027,.052)
+		var dye:=Color(face.fur).darkened(rng.randf_range(-.09,.132))
+		lock(root,n,flow,tip,length,width,dye)
+
+func beard()->void:
+	var crest:=44 if hero else 13
 	for j in crest:
 		var x:float=j*2./(crest-1)-1.
-		var y:=rng.randf_range(-.265,-.18)
-		var width:=.308 if bison else .122
-		var p:=Vector3(x*width,y,-.367+.102*x*x if bison else face._depth(x*width,y)+.039)
+		var y:=rng.randf_range(-.255,-.207) if bison else rng.randf_range(-.232,-.184)
+		var width:=.296 if bison else .125
+		var p:=Vector3(x*width,y,-.384+.117*x*x if bison else face._depth(x*width,y)+.027)
 		var n:=Vector3(x*.55,-.318,-1.).normalized()
-		var length:float=(.219 if bison else .178)-.056*x*x+rng.randf_range(-.051,.021)
+		var length:float=(.211 if bison else .192)-.075*x*x+rng.randf_range(-.048,.037)
 		var tone:=Color(face.fur).darkened(rng.randf_range(-.074,.221 if bison else .074))
-		var drift:=Vector3(x*.036+.18*sin(j*3.57),-1.,-.19)
+		var drift:=Vector3(x*.105+.168*sin(j*3.57),-1.,-.19)
 		lock(p,n,drift,rng.randf_range(.024,.075),length,.038 if bison else .026,tone)
+		if not hero:continue
+		for k in 7:
+			var root:=p+Vector3(rng.randf_range(-.013,.013),.011,-.018)
+			var reach:=length*rng.randf_range(.84,1.424)
+			face._fiber(c._geo[NAP],root,n,reach,rng.randf_range(.0016,.0034),drift,
+				tone.lightened(.036),rng.randf_range(-.922,.923),true)

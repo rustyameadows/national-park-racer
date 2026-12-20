@@ -35,7 +35,8 @@ func run()->void:
 			for part:MeshInstance3D in parts:
 				if part.get_blend_shape_count()>0:keys.append(part)
 			var waves:=who in [Kart.Cast.PIP,Kart.Cast.RIFF,Kart.Cast.FERN]
-			var soft:=2 if who==Kart.Cast.JUNE else 1 if waves or who==Kart.Cast.MICA else 0
+			var beard:=who in [Kart.Cast.GUS,Kart.Cast.KIP]
+			var soft:=2 if who==Kart.Cast.JUNE else 1 if waves or beard or who==Kart.Cast.MICA else 0
 			require(keys.size()==5+soft,"missing animation targets")
 			require(car._travel._knuckles.size()==2,"missing wrist")
 			var most:=Vector3.ZERO
@@ -52,8 +53,8 @@ func run()->void:
 					samples+=1
 					if who==Kart.Cast.MICA:
 						for k in 4:extremes[k]=maxf(extremes[k],car._artist.hat_cloth.get_blend_shape_value(k))
-					if waves:
-						var tip:=car._travel.brush
+					if waves or beard:
+						var tip:=car._artist.beard if beard else car._travel.brush
 						for k in 3:most[k]=maxf(most[k],tip.get_blend_shape_value(k))
 					if who==Kart.Cast.JUNE:
 						var first:=.0
@@ -86,7 +87,7 @@ func run()->void:
 				t+=car.acting.length+.5
 			if who==Kart.Cast.MICA:
 				for k in 4:require(extremes[k]>.062,"linen brim not responding")
-			if waves:require(most.x>.1 and most.y>.1 and most.z>.1,"inert tail flex")
+			if waves or beard:require(most.x>.1 and most.y>.1 and most.z>.1,"inert secondary motion")
 			if who==Kart.Cast.JUNE:
 				require(most.x>.1 and most.y>.1 and most.z>.1,"inert ear flex")
 				require(asymmetry>.15,"ears flap in lockstep")

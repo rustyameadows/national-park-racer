@@ -32,7 +32,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG='JOTR'}=process.env;
     const info=assets.ready.get(id);
     const {name,files,moving,start,shapes,vb,ib,morph}=info;
     if(!moving){
-     if(![2,8].includes(id)||info.fuzz)throw Error('missing roots on '+name);
+     if(id!==8||info.fuzz)throw Error('missing roots on '+name);
      continue;
     }
     const [vertex,index,delta,nap]=await Promise.all(['vb','ib','morph','nap'].map(k=>loadBlock(device,files[k],0,k)));
@@ -95,7 +95,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG='JOTR'}=process.env;
    buf.destroy();
    return result;
   });
-  assert.equal(rows.length,10);
+  assert.equal(rows.length,11);
   assert.deepEqual(errors,[]);
   const total=k=>rows.reduce((s,r)=>s+r[k],0);
   console.log('PASS',total('moving'),'moving fibres,',total('checks'),'attachments across',total('parts'),'meshes. Max position error',Math.max(...rows.map(r=>r.worst))/16384);
