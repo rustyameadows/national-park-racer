@@ -20,7 +20,8 @@ fn rootLength(p:vec3f,pose:u32,seed:u32)->f32{
  if(pose==runs[1]){
   let front=saturate((-p.z-.209)*7.3);
   let near=saturate((.361-abs(p.x))*11.);
-  amount=1.-.971*front*near;
+  amount=1.-.683*front*near;
+  if(driver==2u||driver==9u){amount+=.441*saturate((-p.y-.141)*9.)*front*near;}
   if(driver==1u||driver==6u||driver==7u||driver==10u){
    amount*=1.+.56*saturate((abs(p.x)-.27)*5.);
   }

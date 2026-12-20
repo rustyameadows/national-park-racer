@@ -18,18 +18,20 @@ function unpack(pack){
  }
  return data;
 }
-let joins=0,keys=0,blinks=0,jaws=0;
+let joins=0,keys=0,blinks=0,jaws=0,horns=0;
 for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
  const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
  const xyz=i=>vb.toString('hex',i*32,i*32+12);
  const faces=new Map(),seam=new Map(),sets=new Map();
+ const surfaces=Array.from({length:driver.head},()=>new Set());
  for(const [part,first,n] of driver.shapes){
   sets.set(part,{first,n,max:Array(n).fill(0),parts:new Set(),fixed:0});
   if(n===2)blinks++;
   keys+=n;
  }
  for(let i=0;i<vb.length/32;i++){
+  if(actor(i)<driver.head)surfaces[actor(i)].add(vb.readUInt16LE(i*32+28));
   if(actor(i)===0)faces.set(xyz(i),i);
   const part=sets.get(actor(i));
   if(!part)continue;
@@ -71,6 +73,15 @@ for(const driver of cast.drivers){
   jaws++;
   continue;
  }
+ assert(surfaces[0].has(32),driver.name+' missing nose or skin finish');
+ if(['Gus','Kip','Dash'].includes(driver.name)){
+  // Keratin is excluded from fur scattering. A growth-ring mesh placed
+  // in a groomed group once caused guard hairs to grow on the horns.
+  const pair=surfaces.filter(s=>s.has(31));
+  assert.equal(pair.length,2,driver.name+' missing horn material');
+  for(const s of pair)assert(!s.has(21),driver.name+' horn shares a groom');
+  horns+=pair.length;
+ }
  assert.equal(seam.size,80,driver.name+' rim');
  const counts=new Map();
  for(let j=0;j<driver.opaque*4;j+=12){
@@ -95,4 +106,5 @@ assert.equal(keys,cast.weights);
 assert.equal(joins,800);
 assert.equal(blinks,24);
 assert.equal(jaws,2);
-console.log({keys,blinks,joins,jaws});
+assert.equal(horns,6);
+console.log({keys,blinks,joins,jaws,horns});

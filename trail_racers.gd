@@ -23,6 +23,8 @@ const ALLOY:=2
 const CLOTH:=3
 const WOOD:=5
 const GLASS:=6
+const KERATIN:=15
+const SKIN:=16
 const INK:="241923"
 const CREAM:="fff6cf"
 const HONEY:="e6a149"
@@ -292,7 +294,7 @@ func head()->void:
 	eyes_at=Vector3(eyes.x,eyes.y,_depth(eyes.x,eyes.y)+.034*eyes.z)
 	var n:=176 if c._hero else 47
 	var m:=98 if c._hero else 29
-	var finish:=SOFT if id==MICA else WOOD
+	var finish:=SKIN if id==MICA else WOOD
 	var data:Array=c._geo[finish]
 	var start:int=data[0].size()
 	var faces:int=data[3].size()
@@ -309,6 +311,7 @@ func head()->void:
 		VEGA,RIO:pass
 		MICA:_tortoise()
 		_:_mammals()
+	if id in [GUS,KIP]:preload("trail_locks.gd").new(self).mane()
 	_fibers()
 	c._cut=saved
 
@@ -426,20 +429,6 @@ func _fibers()->void:
 	if heavy:_fleece(data,rng)
 	if bird:_hackles(data,rng)
 	elif id in [SCOUT,JUNE,PIP,FERN,RIFF,MAPLE,DASH,KIP]:_cheek_nap(data,rng)
-	if id==GUS:
-		for i in 348:
-			var x:float=rng.randf_range(-.266,.266)
-			var y:float=rng.randf_range(-.3,-.203)
-			var p:=Vector3(x,y,-.366+rng.randf_range(-.015,.015))
-			var length:=rng.randf_range(.75,1.2)*(.234-.179*absf(x))
-			_fiber(data,p,Vector3.FORWARD,length,rng.randf_range(.0034,.007),Vector3(-x,-1.,.0),Color(fur).darkened(rng.randf_range(-.056,.31)),rng.randf_range(-.65,.61),true)
-	if id==KIP:
-		for i in 369:
-			var x:=rng.randf_range(-.13,.13)
-			var y:=rng.randf_range(-.242,-.203)
-			var p:=Vector3(x,y,_depth(x,y))
-			var len:=rng.randf_range(.86,1.25)*(.207-.314*absf(x))
-			_fiber(data,p,Vector3.FORWARD,len,rng.randf_range(.0017,.0042),Vector3(-2.3*x,-1.,.0),Color(fur).darkened(rng.randf_range(.0,.18)),rng.randf_range(-.52,.52),true)
 
 # Bend the guard coat around the mane to create characteristic curls
 # and occasional flyaway locks that break the contour in backlight.
@@ -581,7 +570,7 @@ func _facial_mesh(neutral:Array,targets:Array[Array],labels:Array,feature:String
 			morph[Mesh.ARRAY_NORMAL]=group[1]
 			shapes.append(morph)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes)
-		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[SOFT if material==0 or id in [GUS,MICA,VEGA,RIO] else WOOD])
+		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[SOFT if material==0 else SKIN if id in [GUS,MICA] else KERATIN if beak else WOOD])
 	lips=MeshInstance3D.new()
 	lips.mesh=mesh
 	lips.name=feature
@@ -598,7 +587,7 @@ func _mammals()->void:
 func _bison()->void:
 	# The snout rolls into two dark, recessed nostrils. A quiet horizontal
 	# lower lip reads as a deadpan expression even on a small tile.
-	var g:Array=c._geo[SOFT]
+	var g:Array=c._geo[SKIN]
 	var start:int=g[0].size()
 	var faces:int=g[3].size()
 	var center:=Vector3(.0,-.099,-.511)
@@ -614,7 +603,7 @@ func _bison()->void:
 		dz+=smoothstep(-.41,-.7,z)*(.478*exp(-d*d)-.076*exp(-pow((d-1.15)*2.85,2.)))
 		var p:=center+Vector3(dx*.183,dy*.101,dz*.129)
 		return p,
-		"cb7255",SOFT)
+		"cb7255",SKIN)
 	for j in range(start,g[0].size()):
 		var p:Vector3=g[0][j]-center
 		if p.z>-.063:continue
@@ -622,10 +611,6 @@ func _bison()->void:
 		g[2][j]=Color("401a15").lerp(Color("c6745b"),smoothstep(.52,1.22,d))
 
 	mouth.seam(self,g,start,faces)
-	for s:float in [-1.,1.]:
-		for k in 4:
-			var ox:=s*(.06+.056*k)
-			tuft(Vector3(ox,-.206,-.284),Vector3(ox*1.163,-.47+.017*k,-.345),.083,deep if k%2 else fur)
 	# A single swept lock against the forehead. The skull underneath
 	# carries the mane as part of its surface on the close and far rigs.
 	tuft(Vector3(-.076,.341,-.268),Vector3(.042,.079,-.446),.111,deep,.842)
@@ -641,14 +626,7 @@ func _alpine()->void:
 	var goat:=id==KIP
 	_nose(Vector3(0.,-.065 if goat else -.087,_depth(0.,-.07)-.012),Vector3(.061,.029,.037) if goat else Vector3(.062,.033,.042),"49302a" if goat else "211718")
 	for s:float in [-1.,1.]:
-
-		if goat:
-			for j in 6:
-				var x:float=s*(.021+.024*j)
-				var base:=Vector3(x,-.206,_depth(x,-.206)+.041)
-				var tip:=base+Vector3(-x*.38,-.186+.012*j,.006*j)
-				tuft(base,tip,.049,cream if j%2 else fur)
-		else:
+		if not goat:
 			tuft(Vector3(s*.105,-.163,.097),Vector3(s*.139,-.253,.199),.053,deep)
 
 func _tortoise()->void:
@@ -679,7 +657,7 @@ func _nose(p:Vector3,r:Vector3,col:String)->void:
 	c._cut=false
 	var around:=68 if c._hero else 20
 	var high:=34 if c._hero else 10
-	var g:Array=c._geo[SOFT]
+	var g:Array=c._geo[SKIN]
 	var at:int=g[0].size()
 	# One sculpted leather form. The nasal wings curl around the two
 	# recessed, pigmented openings with a shallow cleft between them.
@@ -694,7 +672,7 @@ func _nose(p:Vector3,r:Vector3,col:String)->void:
 		var cleft:=.072*exp(-x*x*119.)*smoothstep(.2,.8,-y)
 		z+=(nostril+cleft)*smoothstep(.15,.62,-z)
 		return p+r*Vector3(x*(1.+.29*y),y-.084*exp(-x*x*12.)*maxf(y,0.),z),
-		col,SOFT)
+		col,SKIN)
 	var tint:=Color(col)
 	for j in high+1:
 		var a:float=(float(j)/high-.5)*PI
@@ -1036,13 +1014,13 @@ func _fan_ear(s:float)->void:
 	# A swept pinna on its own root leaves the horns fixed as the ears fold.
 	var bison:=id==GUS
 	var small:=id==KIP
-	var root:=Vector3(.447*s,-.054,-.201) if bison else Vector3(.232*s,.132,.042)
+	var root:=Vector3(.437*s,.005,-.227) if bison else Vector3(.245*s,.121,-.028 if small else .042)
 	var ear:Node3D=c._part(c._head,"Pinna",root)
 	soft_ears.append(ear)
-	var d:=.16 if bison else .342 if small else .52
-	var half:=.067 if bison else .073 if small else .131
+	var d:=.233 if bison else .339 if small else .557
+	var half:=.081 if bison else .089 if small else .131
 	var tint:=Color("9d4934" if bison else "d87954" if small else "fac490")
-	var angle:=.026 if bison else .555 if small else .515
+	var angle:=.167 if bison else .527 if small else .416
 	var tilt:=Basis(Vector3.BACK,s*angle)
 	var sides:=38 if c._hero else 15
 	var rows:=21 if c._hero else 8
@@ -1086,20 +1064,20 @@ func _ear(s:float)->void:
 			ear.position=Vector3(.066*s,.219,.037)
 			_long_ear(s,true)
 		GUS:
-			ear.position=Vector3(.294*s,.091,-.28)
-			_horn([Vector3(-.035*s,-.02,.018),Vector3(.153*s,.038,-.036),
-				Vector3(.204*s,.163,-.073),Vector3(.133*s,.293,-.097)],
-				.101,.011,"e1b581","fff3d2",9)
+			ear.position=Vector3(.323*s,.089,-.307)
+			_horn([Vector3(-.035*s,-.02,.018),Vector3(.209*s,.034,-.058),
+				Vector3(.265*s,.197,-.092),Vector3(.189*s,.327,-.083)],
+				.104,.009,"edbd89","804b30",11)
 		DASH,KIP:
 			ear.position=Vector3(.133*s,.244,-.009)
 			var prong:=id==DASH
-			var col:="765235" if prong else "8b664b"
-			var h:=.525 if prong else .369
-			_horn([Vector3(0.,-.039,-.008),Vector3(s*.116,h*.51,.011),
-				Vector3(.17*s,h*.953,.054),Vector3(-.023*s,h,.169 if prong else .269)],.067,.005,col,"342419",14)
+			var col:="694630" if prong else "967456"
+			var h:=.56 if prong else .403
+			_horn([Vector3(0.,-.039,-.008),Vector3(s*(.132 if prong else .063),h*.47,.011),
+				Vector3((.167 if prong else .128)*s,h*.966,.067),Vector3(-.023*s,h,.169 if prong else .268)],.069 if prong else .052,.004,col,"342419",14)
 			if prong:
 				_horn([Vector3(s*.068,h*.43,.025),Vector3(s*.123,h*.48,.014),
-					Vector3(s*.158,h*.61,-.05),Vector3(s*.169,h*.668,-.067)],.049,.004,col,"342419",5)
+					Vector3(s*.177,h*.634,-.071),Vector3(s*.213,h*.697,-.087)],.049,.004,col,"342419",5)
 		FERN,SCOUT,RIFF:
 			ear.position=Vector3(.301*s,.214,.024)
 			if id==SCOUT:ear.position=Vector3(.262*s,.249,.029)
@@ -1158,8 +1136,8 @@ func _round_ear(s:float)->void:
 func _horn(curve:Array,r0:float,r1:float,tint:String,end_tint:String,score:int)->void:
 	var station:=PackedVector3Array()
 	var frame:Array[Basis]=[]
-	var steps:=32 if c._hero else 12
-	var rings:=21 if c._hero else 9
+	var steps:=92 if c._hero else 18
+	var rings:=34 if c._hero else 12
 	for j in steps+1:
 		var t:=float(j)/steps
 		var rev:=1.-t
@@ -1170,21 +1148,27 @@ func _horn(curve:Array,r0:float,r1:float,tint:String,end_tint:String,score:int)-
 		var x:Vector3=axis.cross(Vector3.BACK).normalized()
 		frame.append(Basis(x,axis,x.cross(axis)))
 		station.append(p)
-	var g:Array=c._geo[WOOD]
+	var g:Array=c._geo[KERATIN]
 	var index:int=g[0].size()
 	c._grid(rings,steps,func(u,v):
 		var j:=roundi(v*steps)
 		var width:float=lerpf(r0,r1,pow(v,1.21))
-		var ridge:=.082*sin(TAU*v*score)*(1.-smoothstep(.09,.71,v)) if c._hero else .0
-		width*=1.+ridge+.014*sin(TAU*u*7.+v*1.6)
+		var phase:float=TAU*v*score+.154*sin(TAU*u*4.-v*5.7)+.067*sin(31.*v)
+		var base:float=1.-smoothstep(.137,.827,v)
+		var ridge:float=(.036*cos(phase)+.017*sin(2.*phase))*base if c._hero else .0
+		var flute:=.011*sin(TAU*u*7.+v*1.6)+.007*cos(TAU*u*12.-v*4.3)
+		width*=1.+ridge+flute+.082*exp(-pow((v-.134)*23.,2.))
 		if j==steps:width=0.
-		return station[j]+frame[j]*Vector3(sin(TAU*u),0.,cos(TAU*u))*width,tint,WOOD)
+		return station[j]+frame[j]*Vector3(sin(TAU*u),0.,cos(TAU*u))*width,tint,KERATIN)
 	for j in steps+1:
 		var t:=float(j)/steps
-		var ring:=sin(TAU*t*score)*(1.-smoothstep(.01,.74,t))
+		var ring:=cos(TAU*t*score)*(1.-smoothstep(.01,.74,t))
 		var color:=Color(tint).lerp(Color(end_tint),smoothstep(.26,.93,t))
 		color=color.darkened(.126*(1.-ring)*(1.-t))
-		for i in rings+1:g[2][index+j*(rings+1)+i]=color
+		for i in rings+1:
+			var az:=TAU*i/rings
+			var stripe:=.054*sin(11.*az+t*5.)+.021*sin(15.*az-12.*t)
+			g[2][index+j*(rings+1)+i]=color.darkened(stripe*(1.-t*.67))
 
 func _long_ear(s:float,rabbit:bool)->void:
 	# Outer hull, folded rim and recessed pink lining share an unbroken

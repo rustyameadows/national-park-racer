@@ -15,7 +15,9 @@ const DARK := "252531"
 
 const RUBBER:=7
 const BRAKE_GLASS:=8
-const FINISHES:=12
+# Keep finish indices aligned with the WebGPU cast material slots.
+# 12..14 are reserved for the cornea, iris and lining in the capture.
+const FINISHES:=17
 const Camp:=preload("camp_karts.gd")
 const Acting:=preload("racer_acting.gd")
 var acting:Acting
@@ -322,6 +324,14 @@ void fragment(){
 			glint=.477;
 			CLEARCOAT=(.55+.4*damp)*(1.-wear*.89);
 			CLEARCOAT_ROUGHNESS=.238-.106*damp;
+		} else if(surface==15 || surface==16){
+			// Growth rings on the horn are modeled. Only the fine abrasion
+			// and pores belong in the finish.
+			float ivory=surface==15?1.:0.;
+			c*=1.+.047*grain_detail+.049*(mid-.5);
+			rough=.473+.068*ivory-.11*damp;
+			glint=.34+.1*ivory;
+			height=detail*(.00032*grain_detail+.00022*(mid-.5));
 		} else if(surface==1){
 			c*=.992+.068*grain_detail+.076*(mid-.5);
 			rough=.69;

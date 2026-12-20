@@ -7,11 +7,6 @@ struct Strand {
 }
 @vertex fn comb(@builtin(vertex_index) id:u32,@builtin(instance_index) i:u32,
  @location(0) at:vec4i,@location(1) axis:vec4f,@location(2) tint:vec4f)->Strand {
- let group=i;
- let j=f32(id/3u);
- let seq=id%3u;
- let tip=select(.0,1.,seq==2u);
- let left=f32(seq)*2.-1.;
  let a=poses[at.w];
  let rot=transpose(mat3x3f(a.a.xyz,a.b.xyz,a.c.xyz));
  let root=vec3f(at.xyz)/16384.;
@@ -19,23 +14,65 @@ struct Strand {
  let local=rot*root+vec3f(a.a.w,a.b.w,a.c.w);
  let nv=safeUnit(rot*n);
  let view=safeUnit(u.eye.xyz-local);
- let f=fract(vec3f(f32(group)*.6180339,f32(group)*.3267391,f32(group)*.787777)+j*vec3f(.233,.594,.671));
+ let studio=u.site.y>.5;
+ let species=u32(a.ink.x+.5);
+ let wool=species==2u||species==9u;
+ let plume=species==4u||species==11u;
+ let sleek=species==3u||species==5u;
+ let face=a.ink.w==-1.;
  let unit=length(a.a.xyz);
  let size=axis.w*1.91*unit;
- let branch=vec3f(.47*root.x,-.82,.48+.42*root.z);
- let direction=branch+vec3f(.119*sin(38.*root.y+root.z*14.),.174*cos(47.*root.x),.17*sin(39.*root.y+31.*root.x))+.272*(f-.5);
- let breeze=.044*sin(15.*u.track.x+dot(root,vec3f(9.,4.,3.)))+.104*sat(u.pulse.x/49.);
- var flow=normalize(rot*(direction-n*dot(direction,n)+n*(.49+.23*f.y))+vec3f(.0,breeze*.07,breeze));
+ let iBits=(i^((i<<11u)|(i>>21u)))*0x9e3779b9u;
+ let f=vec3f(f32(iBits&1023u),f32((iBits>>10u)&1023u),f32(iBits>>20u)*.25)/1024.;
+ let tuft=root*select(64.,38.,wool);
+ let waves=vec3f(sin(tuft.x+tuft.y*.634),cos(tuft.y+tuft.z),sin(tuft.z+tuft.x*.831));
+ let sweep=smoothstep(-.24,.02,-root.z)*select(.0,1.,face);
+ let flare=clamp(root.x*5.,-1.,1.);
+ let roll=select(.047,.307,wool);
+ var part=vec3f(.21*root.x,-.868,.54+.484*root.z);
+ if(face){
+  // The part runs up from the bridge, over the crown and on to the
+  // nape. Below the cheekbone, comb the short coat towards the ear.
+  let brow=smoothstep(-.095,.159,root.y);
+  part=vec3f(flare*(.584+.213*sweep),mix(-.663,.53,brow),.719);
+  if(plume){part=vec3f(flare*.197,-.24+.219*waves.x,1.);}
+  if(wool){part=vec3f(flare*.453,-.9+.293*brow,.432);}
+ }
+ let scatter=.161*waves+vec3f(.392,.277,.476)*(f-.5);
+ var strand=part+scatter+roll*waves.yzx;
+ let wind=sat(abs(a.ink.z)/46.);
+ let breeze=.039*sin(15.*u.track.x+dot(root,vec3f(9.,4.,3.)))+.217*wind;
+ let slot=u32(a.ink.y+.5);
+ let car=u.riders[slot];
+ let drag=safeUnit(vec3f(car.a.z,car.b.z,car.c.z));
+ let release=select(.339,.204,sleek||plume)+.19*f.y;
+ let flow=safeUnit(rot*(strand-n*dot(strand,n)+n*release)+drag*breeze);
  let edge=1.-abs(dot(nv,view));
- let len=(.011+.013*f.x)*size*mix(1.,.77,u.weather.x);
- let side=safeUnit(cross(flow,view));
- let w=max(.00051,.000967*size)*(1.+.45*(f.y-.5));
- let amp=select(1.183,1.,u.pulse.w>.5);
- let scatter=(.0032*(f.y-.5)*side+.0024*(f.x-.5)*flow)*unit;
- let pos=local+scatter+side*w*left*(1.-tip)*amp+len*flow*tip-nv*(.0032-tip*.0026)*size;
+ let lengthScale=select(select(1.09,.83,sleek),1.36,wool);
+ let len=(.012+.014*f.x)*size*mix(1.,.768,u.weather.x)*lengthScale;
+ let fuse=safeUnit(cross(nv,flow));
+ // A bent, tapering ribbon takes the same nine vertices as the three
+ // straight triangles formerly drawn in a close-up. Across the track,
+ // use one tapered triangle per sample, with the same root and tip.
+ var t=select(0.,1.,id==2u);
+ var signX=select(-1.,1.,id==1u);
+ if(studio){
+  let knot=array<u32,9>(0,1,2,1,3,2,2,3,4)[id];
+  t=select(.477*f32(knot>>1u),1.,knot==4u);
+  signX=select(-1.,1.,(knot&1u)!=0u);
+ }
+ let curl=select(.031,.139,wool);
+ let bend=nv*(.119+.09*f.y)+fuse*(curl*(waves.x+.641*waves.y+.533*(f.z-.5)));
+ let tangent=safeUnit(flow+4.*(1.-2.*t)*bend);
+ let side=safeUnit(cross(tangent,view));
+ let rootWidth=select(.00116,.00104,studio)*size*(1.02+.392*(f.y-.5));
+ let width=max(.000487,rootWidth)*(1.-t*(.559+.441*t));
+ let sweepBack=flow*t+4.*t*(1.-t)*bend;
+ let pos=local+side*width*signX+len*sweepBack-nv*(.0021-.0017*t)*size;
  var o:Strand;
- o.p=pos;o.n=nv;o.dir=flow;
- o.clip=toScreen(pos);o.flags=vec3f(tip,edge,f.z);
+ o.p=pos;o.n=safeUnit(nv+.11*t*(tangent-nv)+.066*waves.z*rot[0]);
+ o.dir=tangent;
+ o.clip=toScreen(pos);o.flags=vec3f(t,edge,.271*waves.z+.74*f.z+.13);
  if(dot(view,nv)<-.23){o.clip=vec4f(.0,.0,-1.,1.);}
  o.pigment=tint;
  return o;
@@ -59,10 +96,10 @@ struct Strand {
  let key=sky*(.21+overhead)*mix(1.,.21+.79*u.bounce.w,u.daylight.z)
     +mix(fill,local,u.daylight.z)+sun*visible*exposed;
  let body=coatColor*(key+soft*.51+.147)+pow(coatColor,vec3f(.575))*(.072+.163*overhead);
- let brightness=.767+.316*i.flags.z+.149*tip;
+ let brightness=.766+.384*i.flags.z+.171*tip;
  let scatter=mix(vec3f(.818,.877,1.),vec3f(1.,.741,.448),visible*(1.-wet));
  let rim=visible*(.073*exposed+.087*back)*sheen+.307*edge*edge*(.13+.32*overhead+.31*visible+back*visible);
- let glint=.018+.011*overhead+.012*soft;
- let col=(body*brightness+scatter*(glint+rim)*(.593+.463*tip+sqrt(coatColor)))*(.629+.397*rootLight);
+ let glint=.006+.009*overhead+.009*soft+.024*sheen*soft;
+ let col=(body*brightness+scatter*(glint+rim)*(.558+.481*tip+sqrt(coatColor)))*(.629+.397*rootLight);
  return vec4f(haze(p,col),1.);
 }

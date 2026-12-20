@@ -638,21 +638,34 @@ fn studioFloor(i:Out)->vec3f{
  let field=1.-smoothstep(.018,.062,span);
  let detail=1.-smoothstep(.0035,.025,span);
  let broad=triplanar(mineral,local*1.14,i.init);
- let napped=triplanar(fibers,local*vec3f(2.83,1.74,2.83),i.init);
+ let species=u32(i.extra.x+.5);
+ let hair=s==5u;
+ let face=i.extra.w==-1.;
+ let heavy=species==2u||species==9u;
+ // Bend the undercoat around the cheeks. Use the same field for the
+ // articulated pad and skull, independent of the direction of the camera.
+ let flow=smoothstep(.108,.369,-local.z);
+ let auricle=smoothstep(.014,.288,abs(local.x));
+ let wave=sin(19.*local.y+6.*local.z)*sin(36.*local.x+7.*local.y);
+ let radial=sqrt(sq(local.x)+.000627);
+ let sweep=vec3f(radial*(1.-.484*flow)+local.y*flow*.72+.213*local.z,
+                   local.y-.373*radial*flow,local.z+.553*local.y*auricle);
+ let combed=select(local,sweep,face&&hair)+select(.0,.0031*wave,hair);
+ let napped=triplanar(fibers,combed*vec3f(2.83,1.74,2.83),i.init);
  let canvas=triplanar(loom,local*2.15,i.init);
- let coat=triplanar(fibers,local*vec3f(.74,.376,.74),i.init);
+ let coat=triplanar(fibers,combed*vec3f(.926,.697,.816),i.init);
  var raw=i.ink.rgb;var mat=raw;
  var metal=.0;var rough=.557;var h=.0;var light=vec3f(0.);var gloss=.033;
  var layer=0.;var sheen=.0;
  if(s==5u){
   let clump=coat.r-.5;let strand=napped.r-.5;
   let splay=.496+.54*clump+.73*strand;
-  let comb=sin((local.x+.762*local.z)*237.+24.*broad.r+8.*clump);
-  mat*=1.+detail*(.467*clump+.932*strand+.043*comb)+.139*(broad.g-.47);
-  mat+=vec3f(.036,.032,.031)*(1.-mat.g)*(.648+.651*splay);
-  h=detail*(.0036*strand+.0043*clump+.00028*comb);
+  let comb=wave*.77+clump*.62;
+  mat*=1.+detail*(.369*clump+.537*strand+.04*comb)+.124*(broad.g-.47);
+  mat+=vec3f(.019,.017,.017)*(1.-mat.g)*(.636+.639*splay);
+  h=detail*(.00106*strand+.00147*clump+.00042*comb)*select(1.,1.39,heavy);
   rough=.81-.14*wet-.123*strand;
-  sheen=.44+.68*splay;
+  sheen=.362+.471*splay;
   gloss=.019;
  }else if(s==7u){
   let d=length(local.yz);let x=abs(local.x);let wall=smoothstep(.109,.166,x);
@@ -683,8 +696,21 @@ fn studioFloor(i:Out)->vec3f{
   gloss=.018+.019*tongue+.039*enamel;
   layer=.194*tongue+.14*enamel;
   h=detail*.00018*tongue*stipple;
+ }else if(s==16u){
+  let nose=species!=8u;
+  let pores=napped.b-.493;
+  let dimple=canvas.b-.5;
+  let roughness=select(.58,.38,nose);
+  mat*=.983+detail*(.174*pores+.096*dimple+.129*(broad.r-.48));
+  mat+=vec3f(.009,.003,.002)*sat(.34-raw.b);
+  layer=select(.03,.194,nose);
+  rough=roughness+.072*dimple-.117*wet;
+  gloss=select(.031,.052,nose);
+  h=detail*(.000527*pores+.00029*dimple);
  }else if(s==15u){
-  let horn=sin(442.*(local.z+.36*abs(local.x))+.53*sin(149.*local.y)+7.*broad.r);
+  let growth=dot(local,vec3f(.32,1.,.3));
+  let horn=sin(select(442.*(local.z+.36*abs(local.x)),316.*growth,species!=4u&&species!=11u)+
+        .53*sin(149.*local.y)+5.*broad.r);
   let polish=.612*(broad.r-.5)+.22*(canvas.b-.5)+.093*horn;
   mat*=1.+detail*.32*polish;
   rough=.424+polish*.104-.094*wet;gloss=.046;

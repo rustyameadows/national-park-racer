@@ -32,7 +32,11 @@ def length_at(p,actor,driver,seeds):
     # Keep the muzzle, beak, and eyelids readable under all expressions.
     front=np.clip((-p[:,2]-.209)*7.3,0,1)
     near=np.clip((.361-abs(p[:,0]))*11.,0,1)
-    power=1.-.971*front*near
+    # A shallow nap softens the border of the sculpted brow and cheek.
+    # The mobile skin has its own hairs and is never sampled here.
+    power=1.-.683*front*near
+    if driver in (2,9):
+        power+=.441*np.clip((-p[:,1]-.141)*9.,0,1)*front*near
     if driver in (1,6,7,10):
         power*=1.+np.clip((abs(p[:,0])-.27)*5,0,1)*.56
     if driver in (2,9):

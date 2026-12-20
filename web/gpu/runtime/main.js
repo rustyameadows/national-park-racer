@@ -382,7 +382,10 @@ export async function createView(d,canvas,options,assets,side){
     const src=220+12*j,dest=j*16;
     for(let k=0;k<12;k++)this.poseData[dest+k]=fr[src+k];
     this.poseData[dest+12]=id;this.poseData[dest+13]=slot;
-    this.poseData[dest+14]=fr[29+16*slot];this.poseData[dest+15]=1+info.tires.indexOf(j);
+    // The first two face nodes share one comb field across the moving
+    // cheek. Positive tags still correspond to wheel hubs.
+    this.poseData[dest+14]=fr[29+16*slot];
+    this.poseData[dest+15]=j<info.start+2?-1:j<info.start+info.head?-2:1+info.tires.indexOf(j);
    }
   }
   this.finds=[];
@@ -501,7 +504,7 @@ export async function createView(d,canvas,options,assets,side){
    const density=studio?1:Math.min(1,11/Math.max(.1,dist*dist))*(fast?.44:quality?1:.84);
    const count=Math.ceil(part.guides*density);
    pass.setBindGroup(0,group);pass.setVertexBuffer(0,part.coats);
-   pass.draw(studio&&dist<3.6?9:3,count);guides+=count;calls++;
+   pass.draw(studio?9:3,count);guides+=count;calls++;
   }
   this.stamp.guides=guides;
   pass.setPipeline(this.pipes.scene[5]);
