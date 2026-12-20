@@ -4,6 +4,7 @@
 export_credentials.cfg
 
 # Local builds and editor state
+__pycache__/
 /build/
 .DS_Store
 Thumbs.db

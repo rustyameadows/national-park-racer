@@ -53,8 +53,7 @@ def prepare():
     key='mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[opened])'
     f.write_text(f.read_text().replace(key,'mesh.set_meta("morph_%d"%mesh.get_surface_count(),[opened])\n\t\t'+key))
     for f in HERE.glob('*.gd'):shutil.copyfile(f,path/f.name)
-    config=path/'project.godot'
-    config.write_text(config.read_text()+'\n[editor]\nimport/use_multiple_threads=false\n')
+    # The copied project.godot already disables parallel font import.
     subprocess.run([GODOT,'--headless','--path',path,'--import'],check=True)
     for name,out in [('props','bake'),('icons','bake/icons.png'),('leaf','bake/grove.dat')]:
         game(name,Path(out).resolve())
