@@ -14,6 +14,7 @@ fs.mkdirSync(dir,{recursive:true});
  p.on('console',e=>{if(e.type()==='error'||e.text().includes('ERROR:'))errors.push(e.text().slice(0,211))});
  try{
   await p.addInitScript(()=>localStorage.setItem('pb.mute','1'));
+  await require('./keyboard.cjs')(p);
   await p.goto(base+'?park=joshua-tree&renderer=gpu&place=skull-rock');
   await p.evaluate(()=>{chooseDriver(0);weather=0;start('drive')});
   await p.waitForFunction(()=>window.ready&&parkScene?.frames>30,null,{timeout:75000});

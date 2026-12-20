@@ -19,6 +19,7 @@ fs.mkdirSync(out,{recursive:true});
    failed:q.failed,error:q.error,fps:window.live[1],ground:s.positions[0][1],map:parkScene.roam.locality()};
  });
  try{
+  await require('./keyboard.cjs')(p);
   await p.goto(base+'?park='+TAG+'&renderer=gpu');
   await p.locator('#launch').click();
   await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive',null,{timeout:87000});

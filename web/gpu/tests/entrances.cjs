@@ -19,6 +19,7 @@ const sheet='#sheet[open][data-page=atlas]';
   p.on('pageerror',e=>bad.push(e.message));
   p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
   await p.addInitScript(q=>{if(q)localStorage.setItem('pb.quality',q);localStorage.setItem('pb.mute','1')},QUALITY);
+  await require('./keyboard.cjs')(p);
   await p.goto(base+'?park=JOTR&renderer=gpu&place=west-entrance');
   await p.locator('#startHere').click();
   const cards=p.locator('button.departure:has(.gateGlyph)');

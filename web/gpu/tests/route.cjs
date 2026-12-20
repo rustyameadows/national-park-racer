@@ -29,6 +29,7 @@ async function test(browser,stop){
  });
  try{
   await p.addInitScript(q=>{if(q)localStorage.setItem('pb.quality',q);localStorage.setItem('pb.mute','1')},QUALITY);
+  await require('./keyboard.cjs')(p);
   await p.goto(base+'?park='+park+'&renderer=gpu&place='+slug(stop));
   await p.locator('#guide').click({timeout:18000});
   await p.waitForFunction(()=>window.ready&&window.live?.[0]==='drive'&&window.parkScene?.roam?.at.tour>=0,null,{timeout:80000});

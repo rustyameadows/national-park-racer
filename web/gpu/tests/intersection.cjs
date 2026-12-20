@@ -16,8 +16,8 @@ fs.mkdirSync(path,{recursive:true});
   await page.addInitScript(q=>{
    localStorage.setItem('pb.quality',q);
    localStorage.setItem('pb.mute','1');
-   Object.defineProperty(navigator,'getGamepads',{value:()=>[]});
   },QUALITY);
+  await require('./keyboard.cjs')(page);
   await page.goto(base+'?park=JOTR&renderer=gpu');
   await page.locator('#launch').click();
   await page.waitForFunction(()=>window.ready&&window.live?.[0]==='drive',null,{timeout:75000});
