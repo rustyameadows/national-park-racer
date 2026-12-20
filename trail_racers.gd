@@ -257,6 +257,14 @@ func _coat(p:Vector3)->Color:
 		DASH:
 			col=col.lerp(bib,(1.-smoothstep(-.139,-.113,y+.021*a))*front)
 			col=col.lerp(Color(deep),(1.-smoothstep(.027,.086,x))*(1.-smoothstep(-.058,.211,y))*smoothstep(-.136,-.072,y)*front)
+			# White crown between the horns and a dark saddle curving
+			# round the occiput, framed by a sliver of pale throat.
+			var nape:=smoothstep(.03,.216,p.z)
+			var crown:float=smoothstep(.153,.211,y-.68*x+.014*cos(36.*x))
+			col=col.lerp(bib,crown*smoothstep(-.091,.055,p.z))
+			col=col.lerp(bib,nape*smoothstep(-.116,-.215,y))
+			var stripe:=smoothstep(.059,.012,absf(y+.126-.801*x*x))
+			col=col.lerp(Color("53251b"),nape*stripe*.89)
 		SCOUT,FERN,RIFF:
 			var seam:float=-.101+.078*a-.048*pow(a,5.)
 			if id==SCOUT:seam+=.027*pow(1.-minf(1.,a),3.)
@@ -272,8 +280,22 @@ func _coat(p:Vector3)->Color:
 				var marks:=absf(y-.025+.336*x+.026*cos(11.*x))
 				col=col.lerp(Color(deep),smoothstep(.244,.316,x)*(1.-smoothstep(.031,.06,marks))*front)
 				if p.z>0.:
-					var spots:=sin(x*46.+7.*y)*cos(42.*y+16.*p.z)
-					col=col.lerp(Color(deep),smoothstep(.68,.89,spots)*smoothstep(.02,.15,p.z)*.74)
+					# The forehead tabby streaks split at the crown and run
+					# downhill, loosening into shorter bars on the ruff.
+					var down:=smoothstep(.358,-.242,y)
+					var nape:=smoothstep(.0,.198,p.z)
+					var split:=.046+.093*down
+					var curl:float=absf(p.x+.008*sin(17.*y))+.011*sin(y*23.+x*8.)+.003*cos(134.*p.x+19.*p.z)
+					var ink:float=smoothstep(.028,.007,curl)*.8
+					ink=maxf(ink,smoothstep(.044,.017,absf(curl-split))*(1.-.47*down))
+					ink=maxf(ink,smoothstep(.034,.013,absf(curl-2.*split))*(1.-down)*.9)
+					var tip:=.105-absf(.08*sin(16.*y))+.037*cos(23.*x)
+					var side:=smoothstep(.228,.357,x)
+					var line:float=y+.089+.137*absf(x-.251)+.021*cos(17.*x+.016)
+					var mask:=side*smoothstep(.16,.09,absf(line-tip*.08))
+					col=col.lerp(Color(deep),ink*nape)
+					col=col.lerp(bib,.84*mask)
+					col=col.lerp(Color("562412"),mask*smoothstep(.026,.006,absf(line+.022*sin(13.*x)))*.91)
 			if id==RIFF:
 				var band:=y-.071+.348*x
 				var fall:=smoothstep(.012,.124,x)
@@ -396,6 +418,8 @@ func _fibers()->void:
 				var end:=p+normal*.002
 				if bird:
 					end+=Vector3(.01*side,-.043,.185 if id==VEGA else .074)*length
+				elif id==SCOUT:
+					end+=Vector3(side*.083,-.036+.017*cos(k*2.419),.074)*length
 				elif heavy:
 					end+=Vector3(.002*side,-.094,.038)*length
 				else:
@@ -449,6 +473,7 @@ func _fibers()->void:
 		_fiber(data,p,normal,length,width,flow,tone,rng.randf_range(-1.,1.),heavy)
 		if k%3==0 and not heavy:
 			_fiber(data,p,normal,length*1.37,width*.465,flow+tangent*.165,tone.lightened(.034),.37,false)
+	if id==SCOUT:_tuft_ruff(data,rng)
 	if heavy:_fleece(data,rng)
 	if bird:_hackles(data,rng)
 	elif id in [SCOUT,JUNE,PIP,FERN,RIFF,MAPLE,DASH,KIP]:_cheek_nap(data,rng)
@@ -1245,17 +1270,28 @@ func _long_ear(s:float,rabbit:bool)->void:
 			var sweep:=Vector3(s*.029*t,y,.053*sin(PI*t))
 			var lobe:=Vector3(dx*width*reach,.0,z-.052*dy*t)
 			return sweep+Basis(Vector3.UP,roll)*lobe
+		if id==SCOUT:x-=s*.067*pow(t,5.)
 		return Vector3(x,y,z)
 	c._grid(sides,rings,func(u,v):
 		return coord.call(u,rim[roundi(v*rings)]),deep,WOOD)
 	for j in rings+1:
 		var color:Color=tone[mini(j,tone.size()-1)]
+		if not rabbit and j>=11:
+			if id==FERN:color=Color("8d381e")
+			elif id==RIFF:color=Color("935533")
 		if rabbit:
 			if j<5:color=color.lerp(Color("ffe9c9"),.64)
 			elif j>=9:color=color.lerp(Color("bd6d39"),.84)
 		for i in sides+1:
 			var y:=cos(TAU*i/sides)
 			var tint:Color=color.darkened(.061-.059*y)
+			if not rabbit and j>=11:
+				var dark:=smoothstep(.018,.735,rim[j].x*y)
+				if id==SCOUT:
+					tint=Color("63331e").lerp(Color("211618"),dark)
+				else:
+					tint=tint.lerp(Color(deep),dark)
+				if id==RIFF:tint=tint.lerp(Color("eac698"),smoothstep(.753,1.,rim[j].x))
 			if j>4 and j<=10:
 				var tip:=smoothstep(.65,.92,y)
 				tint=tint.lerp(Color(deep),tip)
@@ -1285,7 +1321,9 @@ func _long_ear(s:float,rabbit:bool)->void:
 			var a:=i*2.399
 			var root:=Vector3(s*(.064+.019*sin(a)),.34+.014*cos(3.*a),.034+.016*cos(a))
 			var out:=Vector3(s*(.011+.014*cos(a)),.055,.013)
-			var end:=Vector3(s*(.043+.026*cos(a)),.109+.027*sin(4.*a),.055+.027*cos(a))
+			root.x-=s*.06
+			out.x-=s*.029
+			var end:=Vector3(s*(.008+.024*cos(a)),.129+.027*sin(4.*a),.055+.027*cos(a))
 			var brush:=PackedVector3Array()
 			for k in 8:
 				brush.append(root+Vector3.ZERO.bezier_interpolate(out,.66*end,end,k/7.))
@@ -1407,37 +1445,70 @@ func _hat()->void:
 		taper(Vector3(-.036,height+.079,-.314),Vector3(.036,height+.079,-.314),.012,.012,"906233",ALLOY)
 
 func _cap()->void:
-	# Six cloth panels, crown vent, arched visor and a tiny sewn tree.
+	# The cap sits on a full otter skull. Back panels follow the occiput,
+	# with room for guard hairs, a half-round opening and a leather slide.
 	var surface:=func(a:float,t:float)->Vector3:
-		var w:=cos(t*PI*.5)*(.453+.003*sin(6.*a))
-		var opening:=sqrt(maxf(.0,1.-pow(sin(a)/.293,2.)))*smoothstep(.9,.97,cos(a))
-		var h:=.079+.291*sin(t*PI*.5)-.101*cos(a)*(1.-t)
-		return Vector3(w*sin(a),h+.107*opening*pow(1.-t,4.),w*.863*cos(a))
-	c._grid(72 if c._hero else 32,19,func(u,v):
-		return surface.call(TAU*u,v),"d45129",CLOTH)
-	# Rear opening and short slide buckle, visible from the driving view.
+		var side:=sin(a)
+		var rear:=cos(a)
+		var back:=smoothstep(-.76,.74,rear)
+		var open:=sqrt(maxf(.0,1.-pow(side/.359,2.)))*smoothstep(.86,.92,rear)
+		var rise:=sin(t*PI*.5)
+		var r:=cos(t*PI*.5)
+		var y0:=.102-.086*rear+.148*open
+		var h:=lerpf(y0,.391,rise)
+		var cupping:=pow(absf(cos(3.*a)),.55)
+		var bulge:float=(.012*cupping-.003)*(.45+.55*rise)
+		var y:=h+bulge*r*rise
+		var ellipse:=sqrt(maxf(.0,1.-pow(h/.391,2.)))
+		var x:float=lerpf(.456*r,.483*ellipse,back)+bulge*r
+		var z:float=lerpf(.4*r,.443*ellipse,back)+bulge*r
+		return Vector3(side*x,y,rear*z)
+	var panels:=108 if c._hero else 48
+	c._grid(panels,23 if c._hero else 12,func(u,v):
+		return surface.call(TAU*u,v),"d0492b",CLOTH)
 	var border:=PackedVector3Array()
-	for j in 53:
-		border.append(surface.call(TAU*j/52.,.0))
-	_stroke(border,.006,"b43d22",CLOTH,.042)
+	var topstitch:=PackedVector3Array()
+	for j in panels+1:
+		var a:=TAU*j/panels
+		var p:Vector3=surface.call(a,.0)
+		border.append(p)
+		topstitch.append(surface.call(a,.025)+Vector3(sin(a),.35,cos(a))*.001)
+	_stroke(border,.008,"a63720",CLOTH,.0)
+	if c._hero:_stroke(topstitch,.0029,"ee7540",CLOTH,.0)
 	var strap:=func(f:float)->Vector3:
-		var x:=f*.151
-		return Vector3(x,.029+.005*f*f,.398-.024*f*f)
-	c._grid(26 if c._hero else 10,4,func(u,v):
-		return strap.call(2.*u-1.)+Vector3.UP*(v-.5)*.034,"8a4023",CLOTH,false)
+		return Vector3(f*.186,.044+.003*sin(3.*f),.446-.036*f*f)
+	c._grid(28 if c._hero else 10,4,func(u,v):
+		return strap.call(2.*u-1.)+Vector3.UP*(v-.5)*.053,"70361e",SOFT,false)
+	for s:float in [-1.,1.]:
+		var seam:=PackedVector3Array()
+		for j in 23:
+			var f:=j/11.-1.
+			seam.append(strap.call(f)+Vector3.UP*.026*s)
+			if c._hero and j%2:
+				var d:=Vector3(.0,.017*s,.002)
+				taper(strap.call(f-.045)+d,strap.call(f+.038)+d,.0015,.0015,"dba56c",CLOTH)
+		_stroke(seam,.0038,"572718",SOFT,.08)
+	var buckle:=PackedVector3Array()
+	for p:Vector2 in [Vector2(-.60,-.032),Vector2(-.60,.032),Vector2(-.21,.032),Vector2(-.21,-.032),Vector2(-.60,-.032)]:
+		buckle.append(strap.call(p.x)+Vector3(.0,p.y,.007))
+	for i in 4:
+		taper(buckle[i],buckle[i+1],.006,.006,"e1ac65",ALLOY)
+		if c._hero:dot(buckle[i],.006,"e1ac65",ALLOY)
+	var pivot:Vector3=strap.call(-.404)+Vector3.BACK*.008
+	taper(pivot-Vector3.UP*.03,pivot+Vector3.UP*.03,.005,.005,"da9f48",ALLOY)
+	taper(pivot,pivot+Vector3(.031,.0,.004),.005,.004,"966033",ALLOY)
 	if c._hero:
-		var tab:Vector3=strap.call(-.43)
-		var buckle:=PackedVector3Array()
-		for p:Vector2 in [Vector2(-.026,-.02),Vector2(-.026,.02),Vector2(.026,.02),Vector2(.026,-.02),Vector2(-.026,-.02)]:
-			buckle.append(tab+Vector3(p.x,p.y,.004+p.x*.136))
-		for i in 4:taper(buckle[i],buckle[i+1],.005,.005,"d49751",ALLOY)
 		for i in 4:
-			var center:Vector3=strap.call(.037+.166*i)
-			dot(center+Vector3.BACK*.002,.005,"39211c",SOFT)
+			var center:Vector3=strap.call(.04+.17*i)
+			dot(center+Vector3.BACK*.002,.006,"281917",SOFT)
+		var keeper:Vector3=strap.call(-.713)+Vector3.BACK*.002
+		taper(keeper-Vector3.UP*.028,keeper+Vector3.UP*.028,.009,.008,"b85b2c",SOFT)
 	var edge:=func(x:float,t:float)->Vector3:
-		var y:=.166-.119*x*x+.028*t
-		var z:=lerpf(-.21+.128*x*x,-.588+.241*pow(absf(x),2.36),t)
-		return Vector3(.371*x,y,z)
+		var root:Vector3=surface.call(PI-1.084*x,.0)
+		var arch:=1.-x*x
+		var tip:=Vector3(root.x+.047*x*arch,root.y+.028*arch-.011*x*x,root.z-.211*arch)
+		root+=Vector3(.0,.0,.026)
+		return root.lerp(tip,t)+Vector3.UP*.014*sin(t*PI)*arch
 	for s:float in [-1.,1.]:
 		c._grid(52 if c._hero else 20,9,func(u,v):
 			return edge.call(s*(2.*u-1.),v)+Vector3.UP*s*.009,"d55c2c" if s>0. else "a5341d",CLOTH,false)
@@ -1446,19 +1517,36 @@ func _cap()->void:
 		var f:=j/24.-1.
 		line.append(edge.call(f,1.))
 	_stroke(line,.011,"dc602e",CLOTH,.04)
-	ball(Vector3(.0,.371,.0),Vector3(.031,.014,.031),"a73a1c",CLOTH)
+	ball(Vector3(.0,.396,.0),Vector3(.031,.014,.031),"a73a1c",CLOTH)
 	if c._hero:
+		# Paired rows of topstitching sink into each seam. The inset
+		# breathers sit in a plane tangent to each individual panel.
 		for i in 6:
-			var cord:=PackedVector3Array()
 			var a:float=TAU*(i+.5)/6.
-			for j in 20:
-				cord.append(surface.call(a,j/19.))
-			_stroke(cord,.0026,"eb8650",CLOTH,.1)
-			var p:Vector3=surface.call(a+.26,.616)
-			dot(p,.007,"65311f",SOFT)
-	var axis:=Basis(Vector3.RIGHT,.536)
-	var center:=Vector3(0.,.27,-.341)
-	ball(center,Vector3(.071,.064,.016),"c98940",CLOTH,axis)
+			for s:float in [-1.,.0,1.]:
+				var cord:=PackedVector3Array()
+				for j in 24:
+					var t:=.972*j/23.
+					var angle:=a+.022*s/maxf(.21,cos(t*PI*.5))
+					var p:Vector3=surface.call(angle,t)
+					cord.append(p+p.normalized()*.001)
+				_stroke(cord,.0038 if not s else .002,"8e321c" if not s else "f2995a",CLOTH,.128)
+			var spot:Vector3=surface.call(a+.521,.549)
+			var z:=spot.normalized()
+			var x:=z.cross(Vector3.UP).normalized()
+			var y:=z.cross(x)
+			var ring:=PackedVector3Array()
+			for k in 12:ring.append(spot+.012*(cos(TAU*k/11.)*x+sin(TAU*k/11.)*y))
+			_stroke(ring,.0036,"ad311b",CLOTH,.0)
+			taper(spot,spot+z*.003,.009,.009,"613224",SOFT)
+		for j in 2:
+			var line2:=PackedVector3Array()
+			for i in 54:line2.append(edge.call(2.*i/53.-1.,.94-.062*j)+Vector3.UP*.01)
+			_stroke(line2,.0018,"fe9a63",CLOTH,.35)
+	var axis:=Basis(Vector3.RIGHT,.778)
+	var center:Vector3=surface.call(PI,.28)
+	center+=axis*Vector3.FORWARD*.006
+	ball(center,Vector3(.071,.06,.017),"eaaa51",CLOTH,axis)
 	# The embroidered pine follows the slope of the front cap panel.
 	for j in 3:
 		var w:=.023+.007*j
@@ -1601,3 +1689,27 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 		else:
 			ear.rotation.z+=side*.177*ears+.061*look
 			ear.rotation.x-=.204*ears
+
+func _tuft_ruff(data:Array,rng:RandomNumberGenerator)->void:
+	# A rusty nape and two little fans of cheek fur. The layers cross
+	# behind the ears, with creamy vanes peeking through the dark ones.
+	for s:float in [-1.,1.]:
+		for row in 5:
+			var y:=.042-.057*row
+			var tint:=Color(["ac5a30","f7dcaa","583220","ffe3b9","e29758"][row])
+			var drift:=Vector3(.874*s,.36-.181*row,.511)
+			for j in 306:
+				var a:float=s*rng.randf_range(.775,1.947)
+				var at:=_point(a,y+rng.randf_range(-.043,.022)-.024*cos(6.*a))
+				var normal:=at.normalized()
+				var d:=drift+Vector3(0.,rng.randf_range(-.21,.23),rng.randf_range(-.26,.22))
+				var reach:=smoothstep(.752,1.28,absf(a))
+				var length:=rng.randf_range(.058,.116)+reach*(.086+.023*cos(8.*a-9.*y))
+				var col:=tint.lerp(_coat(at),rng.randf_range(.05,.63))
+				_fiber(data,at,normal,length,.0031,d,col,rng.randf_range(-.94,.92),false)
+		for j in 711:
+			var a:=s*rng.randf_range(.0,.893)
+			var y:=rng.randf_range(-.144,.351)
+			var at:=_point(a,y)
+			var flow:=Vector3(.292*s-.178*cos(7.*a-8.*y),-1.,.433)
+			_fiber(data,at,at.normalized(),rng.randf_range(.054,.14),.0031,flow,_coat(at),-.38,false)
