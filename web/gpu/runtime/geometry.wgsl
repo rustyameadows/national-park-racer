@@ -233,7 +233,25 @@ fn world(v:Vertex)->Out {
  let xa=a.a.xyz;let xb=a.b.xyz;let xc=a.c.xyz;
  let det=sign(dot(xa,cross(xb,xc)));
  o.n=safeUnit(vec3f(dot(cross(xb,xc),n),dot(cross(xc,xa),n),dot(cross(xa,xb),n))*det);
+ // Locally regrade the resident terrain without drawing two floors.
+ // The negative region code identifies the Hidden Valley inset.
+ var replace=0.;
+ if(k==1u&&u.region.w< -.5){
+  let q=o.world.xz/u.weather.w;
+  let d=abs(q-u.region.xy);
+  replace=1.-smoothstep(98.,116.,max(d.x,d.y));
+  if(replace>0.){
+   let dx=vec2f(1.,0.);
+   let slope=vec3f(floorAt(q-dx)-floorAt(q+dx),2.,floorAt(q-dx.yx)-floorAt(q+dx.yx));
+   o.n=safeUnit(mix(o.n,safeUnit(slope),replace));
+   o.world.y=mix(o.world.y,floorAt(q)*u.weather.w,replace);
+  }
+ }
  o.position=toScreen(o.world);
+ if((k==2u||k==4u)&&u.region.w< -.5){
+  let root=abs(vec2f(a.a.w,a.c.w)/u.weather.w-u.region.xy);
+  if(max(root.x,root.y)<100.){o.position=vec4f(0.,0.,-1.,1.);}
+ }
  o.open=vec2f(1.);
  if(u.art.w>.5&&k<12u){
   if(k==5u){o.open=vec2f(v.n.w,1.);}
@@ -264,6 +282,7 @@ fn world(v:Vertex)->Out {
    o.open=vec2f(f32(data&15u),f32((data>>4u)&15u))/15.;
   }
  }
+ if(replace>0.){o.open=mix(o.open,vec2f(1.),replace);}
  if(k>=12u&&dot(abs(a.a),vec4f(1))==0.){o.position=vec4f(0.,0.,-1.,1.);}
  return o;
 }

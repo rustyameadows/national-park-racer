@@ -90,11 +90,14 @@ export function plant(field,patch){
  const {ids,sites,lite}=field.kit;
  const code=field.meta.code,arid=code==='JOTR',coast=code==='OLYM';
  const [homeX,homeZ,homeW]=field.home;
+ const inset=arid&&cx===768&&cz===-64;
+ const pocket=(x,z)=>Math.max(Math.abs(x-768),Math.abs(z+64))<100;
  const active=sites.filter(s=>Math.abs(s.x-cx)<1060&&Math.abs(s.z-cz)<1060);
  const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
  const shadows=new Uint8Array(512*512*4);
  const actors=[],colliders=[],rocks=[],horizon=[];
  const displays=placements[code].filter(e=>{
+  if(arid&&pocket(e[1],e[2])!==inset)return false;
   const dist=e[12]?e[12]+208:e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
   return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
  });
@@ -162,7 +165,7 @@ export function plant(field,patch){
    const f=occupied.get(Math.floor(x/8)+Math.floor(z/8)*32768);
    if(f)for(const a of f)if(sq(a[0]-x)+sq(a[1]-z)<sq(a[2]+Math.min(r*.61,2.)))return false;
   }
-  if(x>homeX-r&&x<homeX+homeW+r&&z>homeZ-r&&z<homeZ+homeW+r)return false;
+  if(inset?!pocket(x,z):x>homeX-r&&x<homeX+homeW+r&&z>homeZ-r&&z<homeZ+homeW+r)return false;
   if(arid&&x>9264-r&&x<10608+r&&z>1480-r&&z<2696+r)return false;
   const dx=Math.round((x-cx)*2)+512,dz=Math.round((z-cz)*2)+512;
   if(dx<0||dx>1023||dz<0||dz>1023)return true;
@@ -216,6 +219,7 @@ export function plant(field,patch){
   }
  }
  function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
+  if(inset&&!pocket(x,z))return;
   const id=ids.get(name);
   if(id===undefined)throw Error('Missing prototype '+name);
   if(name.startsWith('log')&&name!=='log0'){
@@ -311,7 +315,10 @@ export function plant(field,patch){
      shrub(x,z,r<.39?'verde':'smoke',.57+size*.72,s,t);
      continue;
     }
-    const name=tree?'joshua':cactus?choose(chollas,t):size>.81&&t<.26?'juniper':choose(desertBrush,r);
+    // Leave the low desert open behind the Cottonwood and Utah Trail
+    // entrance gardens. Large dark aerial marks can also be shrub shadows.
+    const scrub=place&&(place[0]===34589||place[0]===12390);
+    const name=tree?'joshua':cactus?choose(chollas,t):!scrub&&size>.81&&t<.26?'juniper':choose(desertBrush,r);
     shrub(x,z,name,(.65+size*.89)*(tree?.81:1),s,t);
    }else conifer(x,z,r,s,size,t,true);
   }

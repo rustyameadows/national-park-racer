@@ -7,6 +7,7 @@ import {sill,twinBlocks} from './twin.js';
 // resolutions cannot pull a stack apart or lift a slab off its support.
 // Each row ends with the low and high faces and an optional tint.
 export function outcrop(x,z){
+ if(Math.hypot(x-758,z+43)<102)return 'Intersection Rock';
  if(Math.hypot(x-2082,z-3345)<82)return 'Ryan Ranch';
  if(Math.hypot(x-1793,z-3349)<92)return 'Headstone Rock';
  if(x>450&&x<1080&&Math.hypot(x-787,z-2750)<275)return 'Cap Rock';
@@ -279,10 +280,48 @@ group(twinBlocks);
 group(faces,1350);
 group(horseStones);
 
+// Viewed from the north lot, +U points to the right across the rock.
+// The drawing centre is (3, 5) measured from the reference in intersection.py.
+group([
+ [28,753.28483,-39.56967,78,68,203,1276,1320.6,1.13],
+ // Western finger below the upper lip, then the lower steps facing the loop.
+ [20,727,-61,9,15,-36,1277.6,1298.52,1.12],
+ [24,735,-66,8,8.7,9,1278.83,1298.9,.92],
+ [13,729.68,-69,9.67,7.08,22,1277.91,1291.87,1.053],
+ [15,724.7,-67.7,8.92,9.44,-16,1278,1291.82,1.127],
+ [17,721.88,-70.89,6.82,6.06,31,1278,1288.01,.981],
+ [14,718.1,-68,4.14,5.98,-27,1278,1288.16,1.073],
+ [23,716.3,-64,6.02,7.83,46,1278,1286.17,1.15],
+ [18,713.17,-69.1,4.76,3.7,-26,1279,1285.01,.95],
+ [21,709.86,-67.47,5.72,6.8,11,1278.6,1284.55,1.17],
+ [14,705.56,-66.8,3.32,4.91,-31,1279.1,1283.72,1.12],
+ [15,720.87,-74.3,4.1,3.67,-17,1279.3,1284.34,1.14],
+ [25,725.79,-75.03,5.18,3.33,-36,1280.2,1286.38,.93],
+ [20,740.08,-71.84,7.96,5.9,23,1279.2,1284.9,1.16],
+ [17,747.37,-71.93,6.9,5.2,5,1279.8,1284.17,1.21],
+ [18,752.04,-71.3,7.36,6.07,18,1279.6,1285.13,1.05],
+ [16,756.32,-70.78,6.85,4.81,12,1279.2,1283.9,1.153],
+ [21,761.42,-68.63,6.97,4.36,17,1279.87,1282.53,.986],
+ // Scattered east-side blocks and short slabs above the footpath.
+ [23,784.3,-57.31,6.82,6.56,-27,1277.5,1286.36,1.14],
+ [21,788.14,-54.03,5.62,4.7,31,1277.9,1284.54,1.07],
+ [20,790.18,-46.78,6.74,9.54,-17,1277.76,1285.75,.945],
+ [22,795.63,-49.02,5.56,6.47,14,1277.61,1282.13,1.11],
+ [17,799.7,-52.07,4.52,3.19,-22,1277.81,1283.84,1.09],
+ [18,813.65,-57.46,5.15,5.86,9,1277.2,1284.52,.98],
+ [13,817.68,-54.9,6.3,7.74,39,1278.74,1285.91,1.16],
+ [19,822.26,-58.98,5.4,6.58,-12,1278.11,1284.36,1.03],
+ [15,825.18,-57.07,6.81,5.02,21,1278.6,1282.98,1.13],
+ [16,805.92,-45.44,5.38,6.49,67,1277.89,1283.95,1.05],
+ [21,799.44,-41.43,3.12,3.77,12,1278.6,1280.61,.941]
+]);
+
 // The survey includes the granite itself. Beneath each outcrop, ease the
 // ground toward its apron to leave the exposed face to the stone meshes.
 // Blend back to the surveyed crest before those meshes leave the far LOD.
 const seats=[
+ [758,-43,39,36,23,1278.3,-.042],
+ [740,-60,18,16,19,1279.5,-.042],
  [752,2738,86,52,6,1297.5,.011],
  [888,2931,57,49,19,1298.8,.01],
  [796,3019,57,40,-37,1301.7,.02],
@@ -303,7 +342,7 @@ const seats=[
 function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
 export function foundation(x,z,h,range=0){
  if(x>14375)return sill(x,z,h,range);
- if(x<633||x>3520||z<1254||z>3420||range>1024)return h;
+ if(x<633||x>3520||z< -114||z>3420||range>1024)return h;
  let low=h;
  for(let i=0;i<seats.length;i++){
   const a=seats[i],dx=x-a.x,dz=z-a.z;

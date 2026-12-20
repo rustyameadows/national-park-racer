@@ -101,7 +101,7 @@ function patch(f,x,z){
   assert(horizon[i]<actors.length&&horizon[i]%10===0&&horizon[i+1]>0,'Invalid skyline range');
   if(i)assert(horizon[i]>horizon[i-2],'Skyline out of order');
  }
- const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock27')??f.kit.ids.get('rock11');
+ const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock28')??f.kit.ids.get('rock11');
  assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
  for(let i=0;i<actors.length;i+=10){
   const tag=actors[i+9];
@@ -313,6 +313,23 @@ function testParkBoulevard(f){
 function testGranite(f){
  const profile=json('JOTR-kit').files;
  const s=new Granite(load(profile.stoneCaps),stones,f.datum,load(profile.arches));
+ // The small survey inside Hidden Valley uses the same surface and
+ // collision data as an outer streaming patch, with no doubled stands.
+ const loop=patch(f,768,-64);
+ for(const [x,z] of [[768,-117],[814,-100],[776,-118]])
+  assert.equal(surface(loop,x,z),0,'Lost Intersection Rock island');
+ for(const [x,z] of [[780,-127],[803,-125],[794,-108],[776,-96]])
+  assert.equal(surface(loop,x,z),5,'Missing Intersection Rock parking');
+ assert(Math.abs(s.height(764.60,-44.42)+f.datum-1320.6)<.38,'Intersection Rock summit drift');
+ const adjacent=patch(f,1088,-64);
+ const names=['rock28','stationVault','stationPhone','stationNotices','stationRock'];
+ for(const name of names){
+  const id=f.kit.ids.get(name);
+  assert.notEqual(id,undefined);
+  const matches=p=>p.vegetation.actors.filter((val,i)=>i%10===0&&val===id).length;
+  assert.equal(matches(loop),1,'Expected one '+name+' at Intersection Rock');
+  assert.equal(matches(adjacent),0,'Duplicated starter '+name+' on district boundary');
+ }
  const lot=patch(f,13760,2624);
  for(const [x,z]of [[13745,2667],[13761,2610],[13768,2611]])assert.equal(surface(lot,x,z),0,'Lost Twin Tanks island');
  for(const [x,z]of [[13749,2643],[13754,2632],[13782,2604]])assert.equal(surface(lot,x,z),5,'Missing Twin Tanks parking');

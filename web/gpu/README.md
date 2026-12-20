@@ -1,6 +1,6 @@
 # PARKBOUND on WebGPU
 
-**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 19 guided drives. **Esc** shows the active renderer.
+**First drive** — In the Linux release, open **Play** after extracting the entire folder. Choose the **Hidden Valley** picture under Joshua Tree. Choose **Hidden Valley to Skull Rock** to follow 14.7 km of Park Boulevard. For a shorter visit, start at **Skull Rock**. Steer or accelerate to take over. Press **G** near the route to resume. Explore includes 44 starting points and 22 guided drives. **Esc** shows the active renderer.
 
 [![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
 
@@ -10,6 +10,9 @@ These addresses go to a local copy running on port 8216. They select the start a
 
 | Park | Start | What to watch for |
 | --- | --- | --- |
+| Joshua Tree | [West Entrance](http://127.0.0.1:8216/?park=joshua-tree&place=west-entrance) | See the Mission 66 monument and continue to the new tandem fee plaza. |
+| Joshua Tree | [North Entrance](http://127.0.0.1:8216/?park=joshua-tree&place=north-entrance) | Follow Utah Trail past the tile roof to the Contact Mine turnout. |
+| Joshua Tree | [South Entrance](http://127.0.0.1:8216/?park=joshua-tree&place=south-entrance) | Start by the ocotillo and follow Cottonwood Springs Road to Bajada. |
 | Joshua Tree | [Hidden Valley to Skull Rock](http://127.0.0.1:8216/?park=joshua-tree&place=hidden-valley-to-skull-rock) | Start near Intersection Rock, pass Cap Rock and the Ryan Mountain trailhead, then reach the Skull Rock crossing from the west. |
 | Joshua Tree | [Skull Rock](http://127.0.0.1:8216/?park=joshua-tree&place=skull-rock) | Drive the trail loop. Look back at the formation from the side. |
 | Joshua Tree | [Park Boulevard East](http://127.0.0.1:8216/?park=joshua-tree&place=park-boulevard-east) | Follow the highway west and cross into the modeled boulder field. |
@@ -135,6 +138,8 @@ do
     node web/gpu/tests/offline.cjs
 done
 TAG=JOTR node web/gpu/tests/keys.cjs
+TAG=JOTR node web/gpu/tests/intersection.cjs
+TAG=JOTR node web/gpu/tests/entrances.cjs
 TAG=OLYM node web/gpu/tests/keys.cjs hurricane
 TAG=JOTR node web/gpu/tests/garden.cjs
 TAG=JOTR node web/gpu/tests/arch.cjs

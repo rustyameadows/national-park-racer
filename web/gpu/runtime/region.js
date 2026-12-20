@@ -80,6 +80,13 @@ export class Region extends District{
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);
  }
  margin(x,z){return Region.clearance(this.home,x,z)}
+ // Intersection Rock sits inside Hidden Valley's resident starter mesh.
+ // Borrow the idle streaming slot for its detailed surface and props.
+ // Release it before approaching any actual streaming boundary.
+ get intersection(){return !!(this.hasRock&&same(this.patch,768,-64))}
+ approachingRock(x,z){
+  return this.hasRock&&Math.max(Math.abs(x-768),Math.abs(z+64))<278&&this.margin(x,z)>166;
+ }
  async rocks(){
   if(!this.hasRock)return;
   if(this.formation?.ready)return this.formation;
@@ -263,7 +270,7 @@ export class Region extends District{
  // survey while the connection is down. Keep one complete patch, so
  // restoring the exact wheel heights, plants and road takes no fetch.
  park(x,z){
-  const point=dist(this.patch,x,z)<radius?this.patch:null;
+  const point=this.intersection||dist(this.patch,x,z)<radius?this.patch:null;
   const rock=this.hasRock&&areaGap(x,z)>-863;
   this.parked={point,x,z,rock,focus:this.at,road:this.longRoad,viewpoint:this.viewpoint,tunnel:this.tunnel};
   this.tunnel=false;
@@ -287,7 +294,8 @@ export class Region extends District{
   const seq=++this.seq;this.working={x,z};
   this.make(x,z,seq).then(next=>{
    if(seq!==this.seq||!next)return;
-   if(dist(next,this.at.x,this.at.z)<radius-24)this.use(next);
+   if(dist(next,this.at.x,this.at.z)<radius-24||
+      same(next,768,-64)&&this.approachingRock(this.at.x,this.at.z))this.use(next);
   }).catch(error=>{
    if(seq!==this.seq)return;
    this.failed++;this.retryAfter=performance.now()+2400;this.error=error.message;
@@ -324,7 +332,13 @@ export class Region extends District{
    this.changeSite(x,z);
   }
   this.active=!!this.patch&&margin<86&&dist(this.patch,x,z)<radius-3;
-  if(margin>166||this.working||this.retryAfter>performance.now())return;
+  if(this.working||this.retryAfter>performance.now())return;
+  if(margin>166){
+   if(this.approachingRock(x,z)&&(!this.intersection||this.regenerate)){
+    this.regenerate=false;this.request(768,-64);
+   }
+   return;
+  }
   const cx=snap(x+clamp(vx*.48,-10,10)),cz=snap(z+clamp(vz*.48,-10,10));
   const now=performance.now();
   if(this.cooldown.size){
@@ -513,7 +527,9 @@ export class Region extends District{
    if(signal?.aborted)return false;
    if(this.hasRock&&areaGap(x,z)>-863)await this.rocks();
    if(signal?.aborted)return false;
-   const next=m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
+   const inset=this.approachingRock(x,z);
+   const next=inset&&!this.intersection?await this.make(768,-64,seq):
+     m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
    if(signal?.aborted||seq!==this.seq)return false;
    if(next)this.patch=next;
    if(this.valley)this.tunnel=below(x,z,false,true);
@@ -533,6 +549,7 @@ export class Region extends District{
   this.placed=true;this.at={...this.at,x,z,heading:h};
  }
  draw(view,p,mode){
+  if(this.intersection&&mode!==3)return this.stands.draw(view,p,mode);
   if(!this.active||!this.patch||(mode===2&&!view.boundary)||(mode===3&&!view.reflectLake))return [0,0];
   const [center,r]=mode===2?view.farBox:view.nearBox;
   let calls=0;
@@ -560,7 +577,7 @@ export class Region extends District{
  }
  summary(){
   const {x,z,heading}=this.at;
-  return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline')||this.buildQueue.resident.has('strait'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
+  return {x,z,heading,trailReady:!this.trailPending(),tunnel:this.tunnel,lookout:this.buildQueue.resident.has('lookout'),garden:this.buildQueue.resident.has('garden'),skyline:this.buildQueue.resident.has('skyline')||this.buildQueue.resident.has('strait'),plants:this.stands.summary(),tour:this.at.tour,approach:this.at.approach,site:this.formation?.summary(),showRock:this.showRock,intersection:this.intersection,parked:!!this.parked,active:this.active,pages:this.memo.size,worker:this.buildQueue.resident.size,restarts:this.buildQueue.restarts,backfill:this.viewQueue.length+this.background,bytes:this.bytes,peak:this.peak,limit:this.limit,horizons:[...this.buildQueue.resident].filter(k=>typeof k==='string').length,vistaErrors:this.vistaErrors,
     gpu:(this.vbBytes||0)+maskSide**2*5+(radius*2+1)**2*4+4*this.sight**2,loaded:this.loaded,changes:this.changes,retired:this.evicted,awaiting:this.requests.size,
     failed:this.failed,error:this.error||'',geometryMs:this.ms||0,center:this.patch?[this.patch.x,this.patch.z]:[]};
  }

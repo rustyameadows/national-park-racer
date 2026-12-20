@@ -121,14 +121,19 @@ def deliver(src,out):
                 assert len(entry['contact'])==4 and all(.31<r<.35 and .075<w<.191 for r,w in entry['contact'])
         elif tag.endswith('-kit'):
             assert data['code']==tag[:4] and data['version']==1 and len(data['meshes'])>30
-            if tag=='JOTR-kit':
-                assert data['files']['stoneCaps']['size']==14*193*193*2
             surveys={h['name'] for h in data.get('heights',[])}
             expected={'JOTR':{'lookout','garden','twin','skyline'},'OLYM':{'solduc','mora','rialto','hurricane','hillrise','ridgecenter','hillsummit','strait'},'YOSE':{'tioga','glacier','mariposa'}}
             if surveys!=expected[tag[:4]]:
                 raise ValueError('Rebake missing or obsolete landscape surveys in '+tag)
             if tag=='JOTR-kit':
-                assert {'crossing0','lookoutPlate','lookoutRim0'}.issubset(data['meshes'])
+                stones={'rock'+str(i) for i in range(12,29)}
+                assert data['files']['stoneCaps']['size']==len(stones)*193*193*2
+                assert stones.issubset(data['meshes'])
+                assert {'crossing0','lookoutPlate','lookoutRim0','horseRanch','horseSnag',
+                        'stationVault','stationPhone','stationNotices','stationRock',
+                        'gateWestIn','gateWestOut','gateNorthIn','gateNorthOut','gateSouthIn','gateSouthOut',
+                        'westTandem','westRest','northBooth','northKiosk','stationBajada','whip',
+                        'poppy','lupine','joshua0','joshua1','joshua2','joshua3','joshua4'}.issubset(data['meshes'])
             if tag=='YOSE-kit':
                 assert {'passBooth','passCabin','boreWest','boreEast','bridalveil','pointHut','pointRail0','pointPlaque'}.issubset(data['meshes'])
                 assert {'grovePost','groveRail','groveBoard','grovePlaque'}.issubset(data['meshes'])

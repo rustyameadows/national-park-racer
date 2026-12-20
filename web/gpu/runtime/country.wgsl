@@ -1612,6 +1612,19 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    let westFace=q.x< -6500.&&q.z< -6080.;
    let northFace=q.x>11100.&&q.x<13224.&&q.z< -5950.;
    let ranch=q.x>1390.&&q.x<2195.&&q.z>2776.&&q.z<3450.;
+   let crossing=abs(q.x-758.)<92.&&abs(q.z+43.)<86.;
+   if(crossing&&k==34u){
+    // Concentrate iron staining on the main fissures cut into this
+    // particular crag. Preserve the unbroken granite between the joints.
+    let sheet=smoothstep(.21,.896,.62*veins.g+.462*run.g+.443*(small.g-.5)+.688*(g.r-.494));
+    let rind=mix(vec3f(.566,.403,.314),vec3f(.952,.757,.609),sat(1.37*sheet));
+    let scar=sat((i.ink.g-.176)*1.87+(veins.g-.5)*1.416);
+    let grain=clamp(.95+1.43*(veins.g-.496)+1.076*(g.g-.436)+.71*(run.r-.516),.22,1.66);
+    let warm=rind*i.extra.rgb*grain*(.642+.346*i.uv.x)*(.35+.65*crack);
+    albedo=mix(albedo,warm,.687)*(1.-.431*scar);
+    let facet=relief(p,n,.78*veins.g+.46*run.g+.24*g.r-.42*scar,.74);
+    n=normalize(mix(n,facet,.78));
+   }
    if((westFace||northFace||ranch)&&k==34u){
     let start=select(smoothstep(63.,108.,dist/u.weather.w),.944,ranch);
     let first=select(vec3f(-.249,.941,-.172),vec3f(.417,.853,-.312),westFace);

@@ -167,8 +167,23 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt,station,mineApron,bajadaApron,valleyApron;
+let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot;
 export function arrivals(cx,cz,map){
+ if(cx===768&&cz===-64){
+  // Hidden Valley. Two sand islands divide the loop, with the
+  // diagonal row between them. Trace the pavement, not the yellow
+  // survey line, so visitors can park beyond the nominal lane.
+  climbingLot??=[apron([739,-111,747,-114,753,-122,758,-130,765,-136,773,-139,
+   782,-138.5,796,-135,810,-130,823,-123,830,-116,834,-108,835.5,-97,
+   834,-89,829,-82,823,-78,816,-76.6,806,-77.5,790,-84,777,-90,753,-96,
+   746,-101,738,-102.5,739,-111,
+   762,-111,766,-108,774,-108,785,-111.5,790,-115,789,-119.5,
+   783,-124,772,-126,767,-125,763,-121,761,-115,762,-111,
+   739,-111,800,-99,802,-94.5,812,-90.5,818,-91.5,823,-95,824,-100,822,-105,
+   817,-108,809,-108,805,-106,800,-99])];
+  paint(climbingLot,cx,cz,map,true);
+  return;
+ }
  if(Math.abs(cx-1348)<975&&Math.abs(cz-2331)<486){
   valleyApron??=[
    apron([737.2,2191,736,2195,731.5,2223.5,728.1,2227.8,727.4,2233,724.8,2233,

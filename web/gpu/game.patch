@@ -415,7 +415,7 @@
  
  class Patch:
  	var vertices:PackedVector3Array
-@@ -105,7 +106,59 @@
+@@ -105,9 +106,67 @@
  		for z in roundi(width/grid):
  			tiles[corner+Vector2i(x,z)]=t
  
@@ -473,9 +473,18 @@
  func bare(p:Vector2)->float:
 +	if region and not bounds.has_point(p):return float(region.elevation(p.x,p.y))
  	var chunk:Patch=tiles.get(Vector2i((p/grid).floor()))
- 	if chunk:return chunk.height(p)
+-	if chunk:return chunk.height(p)
++	if chunk:
++		var h:=chunk.height(p)
++		if region and code=="JOTR":
++			var d:=maxf(absf(p.x-768.),absf(p.y+64.))
++			if d<116. and region.intersection:
++				return lerpf(float(region.elevation(p.x,p.y)),h,smoothstep(98.,116.,d))
++		return h
  	missing+=1
-@@ -179,10 +232,15 @@
+ 	return OUTSIDE
+ 
+@@ -179,10 +238,15 @@
  	return .86/sqrt(.86*.86+a*a+b*b)
  
  func gap(p:Vector2)->float:
@@ -491,25 +500,25 @@
  	return p.clamp(bounds.position+Vector2.ONE*r,bounds.end-Vector2.ONE*r)
  
  # Small indexed footprints are shared by walking, kart contacts, the map
-@@ -215,6 +273,9 @@
+@@ -215,6 +279,9 @@
  		block(Vector2(v.x,v.z),r/scale_m,v.y+r/scale_m,true)
  
  func contact(p:Vector2,r:float,base:float,chip:=.0)->Vector2:
-+	if region and not bounds.has_point(p):
++	if region and (not bounds.has_point(p) or field.intersection(p)):
 +		var x:=float(region.push(p.x,p.y,r,base,chip))
 +		return Vector2(x,float(region.clipZ))
  	var bunch:Array=solids.get(Vector2i((p/CELL).floor()),[])
  	var out:=p
  	for q:Vector4 in bunch:
-@@ -230,6 +291,7 @@
+@@ -230,6 +297,7 @@
  # clipped footprint that the lateral collision query uses. Never step up
  # onto a trunk or a building. Small chips round over under the tires.
  func tire_floor(p:Vector2,terrain:float,ceiling:float)->float:
-+	if region and not bounds.has_point(p):return float(region.summit(p.x,p.y,terrain,ceiling))
++	if region and (not bounds.has_point(p) or field.intersection(p)):return float(region.summit(p.x,p.y,terrain,ceiling))
  	var h:=terrain
  	var cell:=Vector2i((p/CELL).floor())
  	for stone:Vector4 in chips.get(cell,[]):
-@@ -262,7 +324,7 @@
+@@ -262,7 +330,7 @@
  # A map jump and an aerial landing obey the same placement rules.
  # Search only within a few metres, without moving any marker.
  func landing(p:Vector2,radius:float,aerial:=false)->Vector2:
@@ -518,14 +527,17 @@
  	for ring in 7:
  		for i in maxi(1,ring*8):
  			var q:=p+Vector2.RIGHT.rotated(i*TAU/maxi(1,ring*8))*(ring*.72)
-@@ -308,6 +370,7 @@
+@@ -308,7 +376,9 @@
  		var v:=eye+dir*minf(distance,d)
  		var p:=Vector2(v.x,v.z)
  		if v.y<height(p)+.215:return maxf(.06,d-.21)
-+		if region and not bounds.has_point(p) and v.y<float(region.obstacle(p.x,p.y,v.y))+.146:return maxf(.06,d-.21)
- 		if not obstacles:
+-		if not obstacles:
++		var inset:=field.intersection(p)
++		if region and (inset or not bounds.has_point(p)) and v.y<float(region.obstacle(p.x,p.y,v.y))+.146:return maxf(.06,d-.21)
++		if not obstacles or inset:
  			d+=.115
  			continue
+ 		var batch:Array=solids.get(Vector2i((p/CELL).floor()),[])
 --- a/explore/rover.gd
 +++ b/explore/rover.gd
 @@ -10,6 +10,7 @@
@@ -670,15 +682,21 @@
  	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
  	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
  	water=_texture(extent,Image.FORMAT_R8,shoreline)
-@@ -168,6 +173,7 @@
+@@ -167,7 +172,13 @@
+ 
  func density(p:Vector2)->float:return cover[_index(p)]/15.
  
++# In the resident Hidden Valley grid one detailed surface borrows the
++# streaming slot. Its colliders and road mask replace the old ones together.
++func intersection(p:Vector2)->bool:
++	return extent==WIDTH.JOTR and region!=null and absf(p.x-768.)<100. and absf(p.y+64.)<100. and region.intersection
++
  func water_level(p:Vector2)->float:
 +	if region and not bounds.has_point(p):return float(region.water(p.x,p.y))
  	var d:=p-bounds.position-Vector2(.5,.5)
  	var x:=clampi(floori(d.x),0,extent-2)
  	var z:=clampi(floori(d.y),0,extent-2)
-@@ -177,6 +183,7 @@
+@@ -177,6 +188,7 @@
  			lerpf(shoreline[i+extent],shoreline[i+extent+1],t),clampf(d.y-z,.0,1.))/255.
  
  func deep(p:Vector2)->bool:
@@ -686,12 +704,12 @@
  	if shoreline[_index(p)]<96:return false
  	return water_level(p)>.75 and crossings.over(p)==null
  
-@@ -190,7 +197,7 @@
+@@ -190,7 +202,7 @@
  	return from if deep(p) else p
  
  func material(p:Vector2,margin:=0)->int:
 -	if not bounds.has_point(p):return 0
-+	if not bounds.has_point(p):return int(region.surface(p.x,p.y,margin)) if region else 0
++	if not bounds.has_point(p) or intersection(p):return int(region.surface(p.x,p.y,margin)) if region else 0
  	if not crossings.spans.is_empty():
  		var deck:=crossings.over(p)
  		if deck and deck.timber:return 2

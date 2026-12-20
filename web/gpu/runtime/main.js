@@ -314,7 +314,7 @@ export async function createView(d,canvas,options,assets,side){
   vals.set([...center,radius,...this.staticFocus,scene.map[2]*(this.site?.647:.705),1/this.size0,1/this.size1,fast?0:quality?2:1,Math.max(fr[15],1),fr[4],fr[7],t,+studio,0,0,0,0],44);
   vals.set(fr.subarray(28,220),64);
   vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
-  if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,region.active?msaa:0,...this.shift,+!!this.site],284);
+  if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,region.intersection?-msaa:region.active?msaa:0,...this.shift,+!!this.site],284);
   if(region?.viewpoint)vals.set(region.viewpoint,292);
   if(this.site)vals[63]=msaa;
   // In the wide park the second cascade travels with the terrain page.
@@ -455,7 +455,7 @@ export async function createView(d,canvas,options,assets,side){
    calls++;
   };
   const outside=region?.active&&(!far||this.boundary);
-  if(outside){
+  if(outside||region?.intersection){
    const emitted=region.draw(this,pass,mode);
    calls+=emitted[0];triangles+=emitted[1];this.stamp.rings=emitted[0];
    pass.setBindGroup(0,this.base);original();
