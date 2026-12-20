@@ -19,7 +19,7 @@ function unpack(pack){
  return data;
 }
 const scarf=new Map();
-let joins=0,keys=0,blinks=0,jaws=0,horns=0,grips=0;
+let joins=0,keys=0,blinks=0,jaws=0,horns=0,grips=0,bends=0;
 for(const driver of cast.drivers){
  const vb=unpack(driver.files.vb),ib=unpack(driver.files.ib),d=unpack(driver.files.morph);
  const actor=i=>vb.readUInt16LE(i*32+30)-driver.start;
@@ -73,6 +73,13 @@ for(const driver of cast.drivers){
   if(fixed)part.fixed++;
  }
  for(const {max} of sets.values())assert(Math.min(...max)>.0001,driver.name+' has an inert shape');
+ const flex=[...sets.values()].filter(v=>v.n===3);
+ assert.equal(flex.length,driver.name==='June'?2:0);
+ for(const fold of flex){
+  assert(fold.fixed>=8,driver.name+' bend opens a root');
+  assert(fold.max[0]>.14&&fold.max[1]>.14&&fold.max[2]>.012,driver.name+' weak ear bend');
+  bends++;
+ }
  const hands=[...sets.values()].filter(v=>v.n===1);
  assert.equal(hands.length,2,driver.name+' has no hand release');
  for(const hand of hands){
@@ -126,4 +133,4 @@ assert.equal(horns,6);
 assert.equal(grips,24);
 assert.deepEqual([...scarf.keys()],[0,1]);
 assert.notEqual(scarf.get(0),scarf.get(1));
-console.log({keys,blinks,joins,jaws,horns,grips});
+console.log({keys,blinks,joins,jaws,horns,grips,bends});

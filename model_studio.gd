@@ -15,7 +15,7 @@ const VIEWS:=["Racer","Face","Tire","Cockpit","Nose","Badge","Eyes","Tread"]
 const EYES:=Car.Cast.EYE_Y
 # Turn the same rig through each view without changing the pose.
 const POSE_NAMES:=["Hero","Front","Left","Rear","Rear 3/4","Right","Top","Chase"]
-const HERO_YAW:=[-42.,42.,39.,-48.,-36.,-44.,37.,-33.,-38.,43.,29.,-56.]
+const HERO_YAW:=[-42.,52.,39.,-48.,-36.,-44.,37.,-33.,-38.,43.,29.,-56.]
 const HERO_PITCH:=[1.7,4.,2.7,1.6,2.3,3.,3.,3.,2.1,1.,2.1,3.]
 const HEIGHT:=[1.037,1.157,1.198,1.065,1.098,1.128,1.148,1.099,1.079,1.189,1.169,1.169]
 var angle:=0
@@ -211,7 +211,7 @@ func portrait()->void:
 	car.pose(87./60.,0.,0.)
 	# A gentle turn toward the photo camera. Keep that very same pose
 	# when orbiting, so the two side views are true turnarounds.
-	var glance:float=[.104,-.278,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
+	var glance:float=[.104,-.092,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
 	car._head.rotation.y-=glance
 	car._head.rotation.x-=.027
 	car._artist.emote(.0,-glance,.029,.048,.0,.0)

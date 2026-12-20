@@ -6,7 +6,7 @@ enum { MAPLE, JUNE, GUS, PIP, VEGA, DASH, FERN, RIFF, MICA, KIP, SCOUT, RIO }
 # Car, face, jacket, scarf, belly, mane, gloves.
 const TINTS := [
 	["ba6436","28201e","28201e","d0974c","d58a4b","191515","302122"],
-	["ae6236","c77b43","c77b43","a86e40","ffebc9","895033","c77b43"],
+	["ae6236","b86533","b9693b","a86e40","ffebc9","895033","c77b43"],
 	["dd9957","765138","765138","af6435","a95430","513421","432521"],
 	["cc7839","a96338","d75a29","ff702c","ffe6ba","663922","854726"],
 	["23384c","232126","232126","d86029","433c43","151418","201c21"],
@@ -35,12 +35,18 @@ var cream:String
 var deep:String
 const HEAD_Y:=[1.538,1.462,1.624,1.569,1.554,1.516,1.507,1.575,1.452,1.674,1.537,1.755]
 const HEAD_SCALE:=[1.285,1.177,1.11,1.245,1.13,1.126,1.142,1.122,1.108,1.063,1.19,1.04]
-const EYE_Y:=[1.59583,1.46671,1.64842,1.59888,1.65231,1.53965,1.51956,1.58846,1.48746,1.73884,1.58817,1.7966]
-const EYE_Z:=[-0.56809,-0.37041,-0.52409,-0.48645,-0.3841,-0.36084,-0.42018,-0.41838,-0.38706,-0.37936,-0.45933,-0.20409]
+const EYE_Y:=[1.60739,1.47848,1.65397,1.60137,1.63423,1.55091,1.52070,1.60642,1.48413,1.72928,1.59888,1.79972]
+const EYE_Z:=[-.58357,-.35423,-.53085,-.51079,-.38822,-.36710,-.41385,-.39049,-.38637,-.37713,-.45777,-.20225]
 var crests:Array[Node3D]=[]
 var eyes_at:=Vector3.ZERO
 var head_size:Vector3
 const Muzzle=preload("trail_muzzle.gd")
+const Flex=preload("trail_flex.gd")
+var fabric:Array[MeshInstance3D]=[]
+var _ear_clock:=-1.
+var _bend:=Vector2.ZERO
+var _spring:=Vector2.ZERO
+var _roll:=Vector2.ZERO
 var mouth:Muzzle
 var snout:Vector4
 var brim:Node3D
@@ -55,20 +61,20 @@ const REST_LID:=[.042,.059,.031,.085,.039,.017,.041,.064,.031,.082,.027,.049]
 # Each row controls a single continuous head. Snout = width, height, lift
 # in depth and vertical center. Eyes are solved on the same curved surface.
 const SKULL:=[
-	Vector3(.472,.393,.444),Vector3(.373,.307,.349),Vector3(.516,.489,.49),
+	Vector3(.472,.393,.444),Vector3(.369,.304,.336),Vector3(.516,.489,.49),
 	Vector3(.447,.338,.403),Vector3(.392,.346,.386),Vector3(.365,.335,.365),
 	Vector3(.418,.292,.381),Vector3(.418,.342,.376),Vector3(.354,.289,.357),
 	Vector3(.326,.335,.379),Vector3(.425,.355,.419),Vector3(.25,.226,.237)
 ]
 const SNOUT:=[
-	Vector4(.227,.213,.164,-.041),Vector4(.182,.16,.116,-.088),Vector4(.218,.19,.101,-.099),
+	Vector4(.227,.213,.164,-.041),Vector4(.179,.165,.093,-.099),Vector4(.218,.19,.101,-.099),
 	Vector4(.24,.183,.12,-.06),Vector4(.0,.0,.0,.0),Vector4(.169,.16,.148,-.092),
 	Vector4(.163,.154,.151,-.069),Vector4(.179,.151,.141,-.069),Vector4(.301,.201,.092,-.05),
 	Vector4(.192,.194,.14,-.057),Vector4(.198,.165,.111,-.103),Vector4(.0,.0,.0,.0)
 ]
 # Eye separation from center, local height, diameter factor, socket angle.
 const EYES:=[
-	Vector4(.165,.054,.544,.324),Vector4(.162,.012,1.11,.415),Vector4(.167,.027,.68,.367),
+	Vector4(.165,.054,.544,.324),Vector4(.18,.014,1.187,.433),Vector4(.167,.027,.68,.367),
 	Vector4(.162,.026,.684,.375),Vector4(.159,.071,.985,.436),Vector4(.171,.031,1.207,.525),
 	Vector4(.162,.012,.967,.391),Vector4(.172,.028,1.01,.394),Vector4(.165,.029,.956,.469),
 	Vector4(.148,.052,.735,.476),Vector4(.167,.052,1.246,.365),Vector4(.13,.043,1.084,.588)
@@ -76,11 +82,11 @@ const EYES:=[
 # Lid arch, lower lid, cant, iris, iris dye, pupil.
 const EXPRESSIONS:=[
 	[1.123,1.056,.034,.384,"381d18",.89],
-	[1.105,.967,-.087,.884,"6a2d12",.881],
+	[1.137,1.05,-.055,.896,"623019",.884],
 	[1.236,1.177,.268,.334,"401e0f",.821],
 	[1.097,.926,.012,1.102,"6b2c13",.871],
 	[1.072,1.047,-.042,.714,"bd6921",.789],
-	[1.118,1.023,.055,.782,"a0451e",.836],
+	[1.138,1.068,.055,.835,"a0451e",.836],
 	[.971,.864,.048,.863,"783119",.718],
 	[1.106,.926,.078,.78,"873d15",.799],
 	[1.036,.938,-.028,.842,"49301b",.924],
@@ -89,7 +95,9 @@ const EXPRESSIONS:=[
 	[1.129,1.107,.014,.667,"cb7f34",.729]
 ]
 # Neutral point of attention for each pair of eyes, in socket space.
-const CONVERGENCE:=[.194,.176,.145,.146,.179,.217,.174,.154,.201,.171,.124,.263]
+# Convergence in each socket's rotated frame. The aperture already turns
+# with the cheekbone. Add only the small inward bias visible through it.
+const CONVERGENCE:=[.131,.109,.097,.081,.11,.142,.101,.109,.127,.119,.085,.151]
 
 func _init(car:Node3D,number:int)->void:
 	c=car
@@ -213,9 +221,15 @@ func _point(a:float,y:float)->Vector3:
 	var r:=Vector2(point.x,point.y).length()
 	if r>.155 or point.z>.107:return p
 	var k:=1.-smoothstep(.09,.155,r)
-	var inner:=PIVOT-sqrt(.13*.13-pow(clampf(r,.092,.103),2.))
-	var arch:float=.004+.012*smoothstep(.0,.084,point.y)
-	point.z=lerpf(point.z,inner-arch*smoothstep(.079,.105,r),k)
+	# The eyelid rolls into this seat. A narrow ledge covers the fold
+	# around the socket while the opening stays clear during a blink.
+	var cap:=.086 if id in [GUS,SCOUT,MAPLE,KIP] else .08
+	var inner:=PIVOT-sqrt(.133*.133-pow(clampf(r,cap,.096),2.))
+	var arch:=.009+.005*smoothstep(.0,.074,point.y)
+	var outer:=inner-arch*smoothstep(.067,.096,r)
+	var opening:=PIVOT-.091
+	var crease:=smoothstep(.059,.087,r)
+	point.z=lerpf(point.z,lerpf(opening,outer,crease),k)
 	return center+axis*point*e.z
 
 func _coat(p:Vector3)->Color:
@@ -233,8 +247,8 @@ func _coat(p:Vector3)->Color:
 			col=col.lerp(bib,(1.-smoothstep(.76,1.21,m))*front)
 		JUNE:
 			var blaze:=.037+.022*cos(y*21.)-.266*absf(y-.191)
-			var stripe:=smoothstep(.144,.255,y)*(1.-smoothstep(blaze-.011,blaze+.009,x))
-			col=col.lerp(bib,maxf(stripe,1.-smoothstep(-.116,-.089,y+.042*a))*front)
+			var stripe:=smoothstep(.139,.239,y)*(1.-smoothstep(blaze-.011,blaze+.009,x))
+			col=col.lerp(bib,maxf(stripe,1.-smoothstep(-.105,-.066,y+.033*a))*front)
 		PIP:
 			col=col.lerp(bib,(1.-smoothstep(-.046,-.012,y-.034*a))*front)
 		GUS:
@@ -585,6 +599,30 @@ func _facial_mesh(neutral:Array,targets:Array[Array],labels:Array,feature:String
 	lips.name=feature
 	c._head.add_child(lips)
 
+func flexible(parent:Node3D,flex:Flex)->MeshInstance3D:
+	var mesh:=ArrayMesh.new()
+	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for label in ["Fold","Lift","Twist"]:mesh.add_blend_shape(label)
+	for i in c._geo.size():
+		var g:Array=c._geo[i]
+		if g[0].is_empty():continue
+		var a:=[]
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX]=g[0]
+		a[Mesh.ARRAY_NORMAL]=g[1]
+		a[Mesh.ARRAY_COLOR]=g[2]
+		a[Mesh.ARRAY_INDEX]=g[3]
+		var shapes:Array[Array]=[]
+		for j in 3:shapes.append(flex.bake(g[0],g[1],j))
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes)
+		mesh.surface_set_material(mesh.get_surface_count()-1,c._mats[i])
+	var part:=MeshInstance3D.new()
+	part.name="Bend"
+	part.mesh=mesh
+	part.extra_cull_margin=.47
+	parent.add_child(part)
+	return part
+
 func _mammals()->void:
 	var nose:Vector4=[
 		Vector4(.078,.066,.072,-.002),Vector4(.037,.023,.027,-.097),Vector4.ZERO,
@@ -814,16 +852,16 @@ func _lid_point(x:float,side:float,upper:bool,open:float,v:float)->Vector3:
 	var y:=lerpf(closed,border,open)
 	var wide:=lerpf(EYE_SPAN[id],.115,v)
 	var py:=lerpf(y,(.113 if upper else -.109)*envelope,v)+tip*(1.-v)
-	var crest:=sin(v*PI)*(.0048 if upper else .0029)
-	var fold:=.0018*exp(-pow(12.*(v-.615),2.)) if upper else .0
-	var depth:=.0103+(crest-fold)*envelope-.0152*pow(v,4.)
+	var crest:=sin(v*PI)*(.0021 if upper else .00097)
+	var fold:=.0009*exp(-pow(12.*(v-.615),2.)) if upper else .0
+	var depth:=.0093+(crest-fold)*envelope-.0152*pow(v,3.4)
 	return _orb(wide*x,py,depth)
 
 func _eyelid_mesh(side:float,open:float)->Array:
 	var steps:=44 if c._hero else 16
 	var rows:=10 if c._hero else 4
 	c._begin()
-	var tint:String=["30231e","cc874b","88361e","9e5431","1c1719","ba703d","c85a22","35231d","89944b","eab398","e2a267","cb7434"][id]
+	var tint:String=["30231e","b76933","88361e","9e5431","1c1719","ba703d","c85a22","35231d","89944b","eab398","e2a267","cb7434"][id]
 	for upper in [true,false]:
 		var sign_y:=1. if upper else -1.
 		var data:Array=c._geo[WOOD]
@@ -842,7 +880,7 @@ func _eyelid_mesh(side:float,open:float)->Array:
 				if not upper and id in [PIP,KIP,JUNE,FERN,DASH]:
 					col=col.lerp(Color(cream),.53*smoothstep(.18,.96,v))
 				var value:=smoothstep(.0,.39 if upper else .16,v)
-				var crease:=.104*exp(-pow(11.*(v-.61),2.)) if upper else .0
+				var crease:=.043*exp(-pow(9.*(v-.61),2.)) if upper else .0
 				data[2][start+j*(steps+1)+i]=edge_tint.lerp(col,value).darkened(crease)
 		var lash:=PackedVector3Array()
 		for i in steps+1:
@@ -891,7 +929,7 @@ func _lids(eye:Node3D,side:float)->void:
 # clumps are buried, so an eyebrow can pivot without floating in profile.
 func _brow(side:float,open:float)->void:
 	var count:=38 if c._hero else 16
-	var roll:float=[.012,.011,.024,.01,.012,.012,.011,.016,.009,.017,.019,.013][id]
+	var roll:float=[.012,.008,.024,.01,.012,.009,.011,.016,.009,.017,.019,.013][id]
 	var paint:String=["211919","ad6b33","88391d","9a5634","141316","9e562b","af4e21","ebcaa0","85924e","f1dfc2","a26843","bf5722"][id]
 	var arc:=PackedVector3Array()
 	var broad:=id in [GUS,KIP,SCOUT,RIFF]
@@ -1082,7 +1120,10 @@ func _ear(s:float)->void:
 			ear.position=Vector3(.301*s,.214,.024)
 			if id==SCOUT:ear.position=Vector3(.262*s,.249,.029)
 			_long_ear(s,false)
-	c._commit(ear)
+	if id==JUNE:
+		fabric.append(flexible(ear,Flex.new(Vector3(.0,.073,.0),Vector3.UP,Vector3.RIGHT,.893,.676,-.72,-.907*s)))
+	else:
+		c._commit(ear)
 
 func _round_ear(s:float)->void:
 	var radius:=.609 if id==PIP else .858
@@ -1187,23 +1228,31 @@ func _long_ear(s:float,rabbit:bool)->void:
 	var sides:=48 if c._hero else 24
 	var g:Array=c._geo[WOOD]
 	var index:int=g[0].size()
-	var span:=.472 if rabbit else .289 if id==FERN else .203 if id==RIFF else .257
-	var start:=.424 if rabbit else .113 if id==FERN else .063 if id==RIFF else .118
-	var width:=.137 if rabbit else .176 if id==FERN else .128 if id==RIFF else .139
-	var depth:=.082 if rabbit else .114
+	var span:=.508 if rabbit else .289 if id==FERN else .203 if id==RIFF else .257
+	var start:=.454 if rabbit else .113 if id==FERN else .063 if id==RIFF else .118
+	var width:=.149 if rabbit else .176 if id==FERN else .128 if id==RIFF else .139
+	var depth:=.091 if rabbit else .114
 	var coord:=func(u:float,profile:Vector2)->Vector3:
 		var dy:float=profile.x*cos(TAU*u)
 		var dx:float=-profile.x*sin(TAU*u)
 		var t:=.5+.5*dy
-		var reach:float=1.+.136*dy if rabbit else 1.-.526*dy
+		var reach:float=1.+.245*dy if rabbit else 1.-.526*dy
 		var y:=start+span*dy
 		var x:=t*s*(.058 if rabbit else .136 if id==FERN else .063)+dx*width*reach
 		var z:float=-depth*profile.y*(1.-.614*dy*dy)+(.051 if not rabbit else -.051)*t*t+.014*s*dx
+		if rabbit:
+			var roll:=-s*(.213+.357*t-.156*dy*dy)
+			var sweep:=Vector3(s*.029*t,y,.053*sin(PI*t))
+			var lobe:=Vector3(dx*width*reach,.0,z-.052*dy*t)
+			return sweep+Basis(Vector3.UP,roll)*lobe
 		return Vector3(x,y,z)
 	c._grid(sides,rings,func(u,v):
 		return coord.call(u,rim[roundi(v*rings)]),deep,WOOD)
 	for j in rings+1:
 		var color:Color=tone[mini(j,tone.size()-1)]
+		if rabbit:
+			if j<5:color=color.lerp(Color("ffe9c9"),.64)
+			elif j>=9:color=color.lerp(Color("bd6d39"),.84)
 		for i in sides+1:
 			var y:=cos(TAU*i/sides)
 			var tint:Color=color.darkened(.061-.059*y)
@@ -1420,6 +1469,28 @@ func _cap()->void:
 			var z:float=-.017-.003*j+.007*sin(TAU*u)*(1.-v)
 			return center+axis*Vector3(x,y,z),"254f42",CLOTH)
 
+func _ear_flex(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
+	var dt:=t-_ear_clock
+	_ear_clock=t
+	for j in 2:
+		var s:=1. if j else -1.
+		var flick:=pow(maxf(.0,sin(t*2.677-1.171*s)),14.)
+		var wind:=.091*pace*sin(11.821*t+s*2.29)+.056*cos(6.775*t-s*1.691)
+		var target:float=wind+.232*pace-.39*brake+.83*load-.47*air+.73*hit+.294*steer*s
+		target+=.104*c._neck_v.x-.047*c._neck_v.z*s-.226*flick-.045
+		target=clampf(target,-.91,.879)
+		if dt<.0 or dt>.169 or t<.001:
+			_bend[j]=target
+			_spring[j]=.0
+		elif dt>.0:
+			var steps:=ceili(dt*95.)
+			var h:=dt/steps
+			for i in steps:
+				_spring[j]+=((target-_bend[j])*(169.+s*19.)-_spring[j]*10.1)*h
+				_bend[j]=clampf(_bend[j]+h*_spring[j],-.98,.98)
+		_roll[j]=.249+.14*flick+.29*steer*s+.049*sin(6.1*t+1.969*s)
+		Flex.drive(fabric[j],_bend[j],_roll[j])
+
 func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:float)->void:
 	var cycle:=t+id*1.37
 	if brim:
@@ -1428,13 +1499,14 @@ func react(t:float,steer:float,pace:float,brake:float,load:float,air:float,hit:f
 		if id==MICA and c._distant:
 			tip+=.196*smoothstep(.41,1.13,absf(c._neck.y))*(1.-smoothstep(2.1,2.65,t))
 		brim.rotation=Vector3(tip,0.,-.023*steer)
+	if id==JUNE:_ear_flex(t,steer,pace,brake,load,air,hit)
 	for i in c._ears.size():
 		var s:= -1. if i==0 else 1.
 		var wave:=sin(cycle*8.+i*1.04)
 		var ear:Node3D=c._ears[i]
 		if id==JUNE:
 			var flick:=pow(maxf(.0,sin(4.27*t-s*.89)),12.)
-			ear.rotation=Vector3(1.192+.179*pace-.157*brake-.158*load+.129*air+.052*wave+.107*flick-.155*s,s*.31,-.079*s+.068*wave+.157*steer+.13*hit+s*.086*flick)
+			ear.rotation=Vector3(1.314+.13*pace-.139*brake-.083*load+.101*air+.044*wave+.093*flick-.139*s,s*.241,-.058*s+.048*wave+.113*steer+.13*hit+s*.078*flick)
 		elif id in [DASH,KIP,GUS]:
 			ear.rotation=Vector3.ZERO
 		else:
@@ -1524,7 +1596,8 @@ func emote(lift:float,look:float,open:float,smile:float,blink:float,ears:float)-
 		var ear:Node3D=c._ears[i]
 		if id==JUNE:
 			ear.rotation.x-=ears*(.633+side*.108)
-			ear.rotation.y+=side*.266*ears
+			ear.rotation.y+=side*.226*ears
+			Flex.drive(fabric[i],_bend[i]-.43*ears+.102*look*side,_roll[i]+.23*absf(ears))
 		else:
 			ear.rotation.z+=side*.177*ears+.061*look
 			ear.rotation.x-=.204*ears

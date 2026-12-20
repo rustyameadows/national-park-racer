@@ -56,7 +56,7 @@ class Groom:
 
     def add(self,actor,label,has_keys,obj,index_start):
         density=GROOM[self.driver][0]
-        if has_keys and density and label in ("Smile","Grip"):
+        if has_keys and density and label in ("Smile","Grip","Bend"):
             self.movable(actor,label,obj,index_start)
         if not density or has_keys or label in ('Grip','Smile','Lids'):
             return
@@ -119,7 +119,11 @@ class Groom:
         area=.5*np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
         if jaw:
             area[9*160:]=0
-        samples=int(area.sum()*(119000 if jaw else 32000))
+        soft=label=="Bend"
+        if soft:
+            incident=np.bincount(idx.ravel())
+            area[incident[idx].min(axis=1)<=3]=0
+        samples=int(area.sum()*(119000 if jaw else 19500 if soft else 32000))
         if not samples:return
         rng=np.random.default_rng(376*actor+719)
         which=rng.choice(len(idx),samples,replace=True,p=area/area.sum())
@@ -127,7 +131,7 @@ class Groom:
         f=idx[which]
         weights=barycentric(seeds)
         ao=np.sum(tint[f,3]*weights,axis=1)
-        length=(.369 if jaw else .462)*(.71+.699*rng.random(samples))
+        length=(.369 if jaw else .604 if soft else .462)*(.71+.699*rng.random(samples))
         if jaw:
             # Pat down the nap beside the lips. Keep the jawline softer.
             y=np.sum(v[f,1]*weights,axis=1)

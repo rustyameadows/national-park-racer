@@ -271,7 +271,7 @@ func _preview(car:Car,event:int,nodes:Array,label:String,signatures:Dictionary)-
 		car.pose(clock,0.,0.)
 		frames+=1
 		_validate(car,nodes,label)
-		if car._artist.beak:bill=maxf(bill,absf(car._artist.beak.rotation.x))
+		if car._artist.beak:bill=maxf(bill,_bill_gap(car._artist.lips))
 		hands=maxf(hands,maxf(actor.weight.x,actor.weight.y))
 		if phase==.33 or phase==.61:
 			path.append_array([actor.neck,actor.spine,actor.face,actor.weight])
@@ -315,6 +315,14 @@ func _identical(car:Car,nodes:Array,snapshot:Array,label:String)->void:
 		return
 	_check(true,label)
 
+func _bill_gap(mouth:MeshInstance3D)->float:
+	# Arc sampled at -1, -1/2, neutral, 1/2, 1.
+	var gap:=.0
+	for j in 4:
+		var angle:float=[-1.,-.5,.5,1.][j]
+		gap+=mouth.get_blend_shape_value(j)*angle
+	return gap
+
 func _validate(car:Car,nodes:Array,label:String)->void:
 	var valid:=true
 	for node:Node3D in nodes:
@@ -341,21 +349,22 @@ func _validate(car:Car,nodes:Array,label:String)->void:
 			if part<0.:total=INF
 			total+=part
 		var expected:=1.-(1.-absf(actor.face.z))*(1.-absf(actor.face.w))
+		if car._artist.beak:
+			var gap:=clampf(actor.face.z+.149*actor.face.w,-1.,1.)
+			_check(absf(_bill_gap(mouth)-gap)<.0001,label+" follows bill hinge")
+			expected=minf(1.,2.*absf(gap))
 		_check(absf(expected-total)<.0001,label+" jaw, smile and neutral weights")
-	else:
-		_check(absf(car._artist.beak.rotation.x)<.45,label+" bill hinge limit")
+	else:_check(false,label+" missing mouth")
 	for k in 2:_arm(car,k,label)
 
 func _arm(car:Car,k:int,label:String)->void:
 	var actor:=car.acting
 	var side:=1. if k else -1.
 	var root_point:=car._travel.shoulder(side)
-	var tip:=Vector3(.235*side,.226,-.535)
+	var tip:=Car.GRIP+Vector3.RIGHT*Car.RIM_RADIUS*side
 	var elbow:Vector3=car._travel._hinges[k]
 	var shoulder:=car._driver.transform*root_point
 	var grip:=car._tiller.transform*tip
-	if actor.id==Car.Cast.RIO:
-		grip.y+=.019*maxf(0.,sin(car._last_time*18.85+k*PI))
 	var wrist:=actor.hand(k,shoulder,grip)
 	var upper:=car._arms[k].transform
 	var lower:=upper*car._travel._forearms[k].transform
@@ -367,6 +376,8 @@ func _arm(car:Car,k:int,label:String)->void:
 			absf(actor.elbows[k])<=1.0001 and actor.targets[k].length()<=.563,label+" wrist limits")
 	if not car._travel._knuckles.is_empty():
 		var palm:float=car._travel._knuckles[k].get_blend_shape_value(0)
+		var joint:Transform3D=lower*car._travel._knuckles[k].transform
+		_check(joint.origin.distance_to(wrist)<.0001,label+" hand centred on wrist")
 		_check(absf(palm-actor.spread[k]*w)<.0001,label+" fingers follow the grip")
 	if w==.0:_check(wrist.is_equal_approx(grip),label+" wheel contact")
 	if w>.9999:

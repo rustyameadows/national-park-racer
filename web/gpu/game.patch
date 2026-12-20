@@ -2,7 +2,7 @@
 +++ b/model_studio.gd
 @@ -223,8 +223,19 @@
  	# when orbiting, so the two side views are true turnarounds.
- 	var glance:float=[.104,-.278,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
+ 	var glance:float=[.104,-.092,.026,.252,-.077,.108,-.091,.128,.147,-.044,-.052,.081][driver]
  	car._head.rotation.y-=glance
 -	car._head.rotation.x-=.027
 -	car._artist.emote(.0,-glance,.029,.048,.0,.0)

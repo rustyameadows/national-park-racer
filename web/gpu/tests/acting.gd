@@ -34,8 +34,11 @@ func run()->void:
 			var keys:Array[MeshInstance3D]=[]
 			for part:MeshInstance3D in parts:
 				if part.get_blend_shape_count()>0:keys.append(part)
-			require(keys.size()==5,"missing animation targets")
+			var soft:=2 if who==Kart.Cast.JUNE else 0
+			require(keys.size()==5+soft,"missing animation targets")
 			require(car._travel._knuckles.size()==2,"missing wrist")
+			var most:=Vector3.ZERO
+			var asymmetry:=.0
 			var t:=5.
 			for kind in Kart.Acting.TITLES.size():
 				var ok:=car.acting.cue(kind,t,1. if kind%2==1 else -1.,true)
@@ -45,6 +48,16 @@ func run()->void:
 					var clock:=t+car.acting.length*q
 					car.pose(clock,clock*12.,sin(clock*2.7))
 					samples+=1
+					if who==Kart.Cast.JUNE:
+						var first:=.0
+						for j in 2:
+							var pinna:MeshInstance3D=car._artist.fabric[j]
+							var delta:=Vector3.ZERO
+							for k in 3:delta[k]=pinna.get_blend_shape_value(k)
+							most=most.max(delta)
+							var curl:=delta.x-delta.y
+							if j==0:first=curl
+							else:asymmetry=maxf(asymmetry,absf(curl-first))
 					for k in 2:
 						var paw:Transform3D=car._travel._knuckles[k].global_transform
 						require(absf(paw.basis.determinant()-1.)<.00006,"distorted wrist")
@@ -64,6 +77,9 @@ func run()->void:
 							weight+=v
 						require(weight<=1.0001,"overshot shape envelope")
 				t+=car.acting.length+.5
+			if who==Kart.Cast.JUNE:
+				require(most.x>.1 and most.y>.1 and most.z>.1,"inert ear flex")
+				require(asymmetry>.15,"ears flap in lockstep")
 			print(Kart.NAMES[who]," ",detailed," parts=",parts.size()," morphing=",keys.size())
 			car.free()
 	track.free()

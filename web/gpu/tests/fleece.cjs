@@ -45,11 +45,11 @@ const {URL:base='http://127.0.0.1:8216/',TAG='JOTR'}=process.env;
     const read=device.createBuffer({size:moving*16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
     let worst=0,checks=0;
     const seen=new Set(),changed=new Set();
-    const full=shapes.some(s=>s[2]===8)?8:1;
+    const full=Math.max(...shapes.filter(s=>[1,3,8].includes(s[2])).map(s=>s[2]));
     for(let j=0;j<=full;j++){
      weights.fill(0);
      if(j)for(const [,offset,n] of shapes){
-      if(n===8)weights[offset+j-1]=1;
+      if(n===8||n===3)weights[offset+(j-1)%n]=1;
       else if(n===1)weights[offset]=1;
      }
      device.queue.writeBuffer(buf,0,weights);
@@ -74,7 +74,7 @@ const {URL:base='http://127.0.0.1:8216/',TAG='JOTR'}=process.env;
       const sums=[0,0,0];
       for(let m=0;m<3;m++){
        const p=8*v[m],h=pos[p+6],n=h%16,offset=Math.floor(h/16);
-       if(vertex[p*4+28]!==21||vertex[p*4+30]+256*vertex[p*4+31]!==actor||![1,8].includes(n))throw Error('wrong actor on '+name);
+       if(vertex[p*4+28]!==21||vertex[p*4+30]+256*vertex[p*4+31]!==actor||![1,3,8].includes(n))throw Error('wrong actor on '+name);
        seen.add(actor);
        for(let c=0;c<3;c++){
         let move=0;

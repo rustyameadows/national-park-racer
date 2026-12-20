@@ -64,6 +64,7 @@ func run():
 			assert(lowest<.3)
 			print("OK ",Car.Cast.NAMES[i],"   hero ",hero,"   triangles ",ntri,"   blink ",highest)
 			car.free()
+	assert(worst_y<.00001 and worst_z<.00001,"Studio eye target drifted off the finished model")
 	print("Maximum targeting offset Y ",worst_y," Z ",worst_z)
 	print("Poses checked ",count)
 	quit(0)
