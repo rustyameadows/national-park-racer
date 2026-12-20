@@ -110,7 +110,7 @@ export async function createView(d,canvas,options,assets,side){
   this.mirrors=!studio&&!fast;
 
   const commonLayout=layout(d,[[vs|usage,'buffer','uniform'],[vs,'buffer','read-only-storage'],[usage,'sampler','filtering'],[usage,'sampler','filtering'],...Array.from({length:7},()=>[usage,'texture','float']),[vs,'buffer','read-only-storage'],[vs|usage,'buffer','read-only-storage'],[usage,'texture','float'],[vs,'buffer','read-only-storage'],[usage,'texture','float'],[usage,'texture','float'],[usage,'texture','float'],[usage,'texture','float'],[vs,'texture','unfilterable-float']]);
-  this.wakes=new TireMask(d);
+  this.wakes=new TireMask(d,explore?region:null);
   const sunLayout=layout(d,[[usage,'texture','depth'],[usage,'texture','depth'],[usage,'sampler','comparison'],[usage,'texture','float'],[usage,'texture','float']]);
   this.updateHalo=()=>{this.halo=bind(d,null,[this.ns,this.fs,pcf,this.canopy,this.wakes.target],0,sunLayout)};
   this.resize(canvas.width,canvas.height);

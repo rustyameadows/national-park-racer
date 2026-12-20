@@ -22,18 +22,21 @@ fs.mkdirSync(dir,{recursive:true});
    const {stainOffset,supportOffset,brakeOffset,groundIndex}=await import('./gpu/rolling.js');
    const v=parkScene.views[0],draw=v.wakes.draw,queue=parkScene.device.queue,write=queue.writeBuffer;
    window.footSamples=[];
-   let records=null;
+   let records=null,weathered=0;
    queue.writeBuffer=function(target,offset,vertices,begin,size){
     if(target===v.wakes.buffer&&records){
-     for(let i=begin;i<begin+size;i+=8)if(vertices[i+4]===0)records.push(vertices[i+7]);
+     for(let i=begin;i<begin+size;i+=8){
+      if(vertices[i+4]===0)records.push(vertices[i+7]);
+      else if(vertices[i+4]<0)weathered++;
+     }
     }
     return write.apply(this,arguments);
    };
    v.wakes.draw=function(){
-    records=[];
+    records=[];weathered=0;
     const result=draw.apply(this,arguments);
     const airborne=v.frame[7],widths=Array.from(v.value.slice(supportOffset,supportOffset+16));
-    const sample={time:v.frame[2],speed:v.frame[4],surface:v.frame[13],airborne,records,widths,brake:v.value[brakeOffset],signal:v.frame[groundIndex(v.frame,0)+3],
+    const sample={time:v.frame[2],speed:v.frame[4],surface:v.frame[13],airborne,records,weathered,widths,brake:v.value[brakeOffset],signal:v.frame[groundIndex(v.frame,0)+3],
      coat:Array.from(v.value.slice(stainOffset,stainOffset+4))};
     window.footSamples.push(sample);
     records=null;
@@ -56,7 +59,16 @@ fs.mkdirSync(dir,{recursive:true});
   await shot('braking');
   await p.keyboard.up('s');
   await p.waitForFunction(()=>footSamples.at(-1)?.brake<.05,null,{timeout:4000});
+  // Turn to look back at the prints after the old 144-frame window.
+  await p.mouse.move(130,273);await p.mouse.down();
+  await p.mouse.move(1080,384,{steps:32});await p.mouse.up();
+  await p.waitForFunction(()=>footSamples.at(-1)?.speed<1,null,{timeout:20000});
+  const count=await p.evaluate(()=>footSamples.length);
+  await p.waitForFunction(n=>footSamples.length>=n+187,count,{timeout:30000});
+  await shot('return');
   const log=await p.evaluate(()=>footSamples);
+  assert(log.slice(-157).every(r=>r.records.length===0),'stationary wheel laid ink');
+  assert(log.at(-1).weathered>12,'tracks vanished while parked');
   fs.writeFileSync(dir+'/contacts.json',JSON.stringify(log));
   const air=log.filter(s=>s.airborne>.087);
   assert(air.length>4);

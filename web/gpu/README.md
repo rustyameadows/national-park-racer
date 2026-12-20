@@ -51,7 +51,7 @@ On a touchscreen, drag to pan and pinch to zoom. In the world, **T** returns you
 
 All three parks share a geographic map with real boundaries, terrain and mapped alignments. Detail varies. The original loops, Skull Rock and selected stops have individually placed objects and special surfaces. Elsewhere the game fits roads to regional elevation and interprets the vegetation from land cover and aerial samples. A tree silhouette is an artistic interpretation. Waterlines can differ with weather, season and survey date. Road widths and the transitions onto trails accommodate a kart. This is a game, and its map and travel rules are unsuitable for navigation. See the [park sources and modeling notes](parks/sources.md).
 
-Each wheel uses its own mesh and animated hub for its contact shadow and print width. Loose soil collects with travel, a ford washes it away, and wheels stop making fresh marks when airborne. Both views in a split race use the same per-driver contact data. These effects leave handling unchanged.
+Each wheel uses its own mesh and animated hub for its contact shadow and print width. Loose soil collects with travel, a ford washes it away, and wheels stop making fresh marks when airborne. In Explore, [the local contact log](runtime/impressions.js) holds up to 49,152 ground segments independently of the map and of rendered frame count. Marks fade over 20 minutes of dry game time or about 71 seconds in sustained rain. The oldest ones can fall out sooner on a long drive. Both views in a split race use the same per-driver contact data. These effects leave handling unchanged.
 
 ### Running locally
 
@@ -107,6 +107,7 @@ export PARKBOUND_TEST_GPU=1
 python3 -B web/test_local.py
 node web/gpu/tests/codec.mjs
 node web/gpu/tests/ink.mjs
+node web/gpu/tests/impressions.mjs
 TAG=JOTR node web/gpu/tests/compass.cjs hub
 TAG=OLYM node web/gpu/tests/compass.cjs xbox
 TAG=YOSE node web/gpu/tests/compass.cjs ps

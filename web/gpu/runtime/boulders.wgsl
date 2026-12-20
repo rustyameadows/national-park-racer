@@ -345,7 +345,8 @@ fn sandWash(i:Out,v:vec3f,normal:vec3f,light:Light)->vec3f{
  let uvMark=(i.world.xz-floor(u.eye.xz*16.)/16.)/64.+.5;
  let seen=1.-smoothstep(.388,.496,max(abs(uvMark.x-.5),abs(uvMark.y-.5)));
  let print=textureSampleLevel(wheelPrint,linearSampler,uvMark,0.).rgb*seen;
- mat*=1.-(.18+.084*sealed)*print.r-.261*print.b+.074*print.g;
+ let pressure=(.48-.26*sealed)*(.75+.47*dust.r);
+ mat*=1.-pressure*print.r-.241*print.b+(.117-.037*sealed)*print.g;
  let detail=.029*dust.r+.0093*chip.r+.0027*crumb.r+.0009*grain.g+.017*fold.r+.011*gravel-.0036*print.r;
  let slope=1.271*(textureSample(slopeMap,repeatSampler,uv*.221+.041*m.r).rg-.501961)+1.376*(textureSample(slopeMap,repeatSampler,uv*.827+vec2f(.794,.101)).rg-.501961)+.83*(textureSample(slopeMap,repeatSampler,uv*2.534+.025*chip.r).rg-.501961);
  let n=inclined(relief(p,normal,detail,.47*(1.-.626*sealed)),vec3f(slope.x,.0,slope.y)*(.92-.593*sealed));

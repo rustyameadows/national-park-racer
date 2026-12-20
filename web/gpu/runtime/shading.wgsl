@@ -266,7 +266,7 @@ fn hillside(i:Out,view:vec3f,n0:vec3f,light:Light)->vec3f{
   let uvMark=(i.world.xz-floor(u.eye.xz*16.)/16.)/64.+.5;
   let seen=1.-smoothstep(.387,.496,max(abs(uvMark.x-.5),abs(uvMark.y-.5)));
   let print=textureSampleLevel(wheelPrint,linearSampler,uvMark,0.).rgb*seen;
-  color=path.rgb*(1.-.189*print.r-.239*print.b+.094*print.g);
+  color=path.rgb*(1.-select(.189,.414,u.site.z>.5)*print.r-.239*print.b+.094*print.g);
   occlusion=wheelShadows(i.world).x;
  }
  let ice=u.weather.y*smoothstep(.24,.87,n0.y+.33*(bank.g-.48));
@@ -395,7 +395,7 @@ fn dirt(i:Out,v:vec3f,normal:vec3f,light:Light)->vec3f{
  let wind=pavement*clamp(1.078+1.26*dune+.468*(dust.a-.421)+.398*(grains.g-.477)-pressed+.062*rim-.16*shoulder,.287,1.67);
  albedo=mix(wind,albedo,u.track.y);
  let bevel=.17*smoothstep(4.4,5.989,border);
- albedo*=(1.-bevel)*(1.-(.078+.071*u.track.y)*crush-.244*print.b+.036*print.g);
+ albedo*=(1.-bevel)*(1.-(select(.078,.257,u.site.z>.5)+.071*u.track.y)*crush-.244*print.b+.036*print.g);
  if(u.site.x==5.){albedo=mix(albedo,vec3f(.819,.732,.647)*surface,.93);}
  if(u.site.x==12.){albedo=mix(albedo,vec3f(.132,.105,.09)*surface,.89);}
  albedo=mix(albedo,vec3f(.751,.802,.858)*(.97+.11*surface-.245*t-.306*crush-.197*print.b+.131*print.g),u.weather.y*.94);

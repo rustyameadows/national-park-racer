@@ -764,7 +764,7 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  color*=1.-.263*wet;
  let camUV=(i.world.xz-floor(u.eye.xz*16.)/16.)/64.+.5;
  let prints=textureSampleLevel(wheelPrint,linearSampler,camUV,0.).rgb*(1.-smoothstep(.389,.495,max(abs(camUV.x-.5),abs(camUV.y-.5))));
- color*=1.-.265*prints.r-.21*prints.b+.083*prints.g;
+ color*=1.-(.43+.08*snow-.20*road)*prints.r-.21*prints.b+.113*prints.g;
  let bump=relief(p,normal,.048*rock.g+.012*fines.r+.0016*grit.g,.31);
  let chisel=inclined(bump,1.08*mineralSlope(p*.158,normal)+.69*mineralSlope(p*.474,normal));
  let crag=inclined(chisel,(1.773+3.6*bed)*mineralSlope(p*.014,normal));
