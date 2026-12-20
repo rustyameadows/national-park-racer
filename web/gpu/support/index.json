@@ -1,0 +1,163 @@
+{
+  "gauge": [
+    "data/gauge-f57e1d60751b12cf.bin",
+    4418,
+    "f57e1d60751b12cf2b16ac45705fdc691661b3e96db4f6c9f81ec5bf19f5fcf6"
+  ],
+  "JOTRplay": [
+    "data/JOTRplay-dec02d52c78d6e90.bin",
+    120928,
+    "dec02d52c78d6e90bf6de0b12208f5de403b6687ec7374c9c5daca5bf887ff31"
+  ],
+  "OLYMplay": [
+    "data/OLYMplay-d34f55408d0889e7.bin",
+    76896,
+    "d34f55408d0889e71bbf4781da810543658d5b7a2d4696bb1c824becda3b7674"
+  ],
+  "YOSEplay": [
+    "data/YOSEplay-ad51575139335eaf.bin",
+    94063,
+    "ad51575139335eafdbb2b2c38405d8a04e3f0892c40dda817598aa25a133b2a4"
+  ],
+  "BRCAplay": [
+    "data/BRCAplay-35836895eecf1bc0.bin",
+    161782,
+    "35836895eecf1bc076ae5c13a20eac37d0810a2840973fdbf5e17b35a7e83028"
+  ],
+  "ROMOplay": [
+    "data/ROMOplay-4022cea3b60b57e1.bin",
+    73500,
+    "4022cea3b60b57e1c9ca37ee5c58f92215512f490082425dbe8d5cc812cb0bb9"
+  ],
+  "WHSAplay": [
+    "data/WHSAplay-75c40f0d27d6e1e4.bin",
+    98502,
+    "75c40f0d27d6e1e496aca9c37b33a8a86e6621582ecab201260c950fb8ed0636"
+  ],
+  "GRSMplay": [
+    "data/GRSMplay-f570e6d9b4817081.bin",
+    109057,
+    "f570e6d9b48170814f2fea8ce0bc13594fbbe55f24ffa2de87ecd41f84af402b"
+  ],
+  "YELLplay": [
+    "data/YELLplay-819e1d18838f0fe3.bin",
+    94988,
+    "819e1d18838f0fe3981207a07956caecd7e770266b7efb2dbd00f0a5db2ad83d"
+  ],
+  "ACADplay": [
+    "data/ACADplay-b55d78c223659f0a.bin",
+    170049,
+    "b55d78c223659f0af0f575195ab67684c12a54f17f8fb2b80b7edf02dd013d4a"
+  ],
+  "REDWplay": [
+    "data/REDWplay-1ef407f9269e2a66.bin",
+    107985,
+    "1ef407f9269e2a66a81321e0b4cfcafaab99983bc386415002b0b1415bd86737"
+  ],
+  "MORAplay": [
+    "data/MORAplay-e21551f8283c7335.bin",
+    67449,
+    "e21551f8283c733505aefb9b6660e3017f17d2bbf2df6b20d9ac46b358cb8216"
+  ],
+  "LAVOplay": [
+    "data/LAVOplay-af7c78ad4b92080e.bin",
+    133886,
+    "af7c78ad4b92080e6209adc8a59145c97372eb92d7ad39368a25aa41aba24fc7"
+  ],
+  "SUCRplay": [
+    "data/SUCRplay-d9d24d68133afa04.bin",
+    85009,
+    "d9d24d68133afa042a687ebe171eb3a207a9a6b7ab945d9760af95700b537405"
+  ],
+  "JOTRfield": [
+    "data/JOTRfield-8f20bcba07963ac3.bin",
+    1999993,
+    "8f20bcba07963ac397f4edf3ad80010eecfd47b021d746b0b4f249e33d2cef2b"
+  ],
+  "JOTRlanding": [
+    "data/JOTRlanding-2b4c53a6cc3334ca.bin",
+    699139,
+    "2b4c53a6cc3334cad869ffd630ae9c2ff2cdbfd15eb179c3e066d125dfbcb47f"
+  ],
+  "JOTRfloor": [
+    "data/JOTRfloor-7d1527ff3b7d9c1a.bin",
+    10107405,
+    "36f83ae03d459c76e4563a3d4f1d95d648e00dfaceb80af50296868d7558e9aa",
+    [
+      [
+        "data/JOTRfloor-7d1527ff3b7d9c1a.bin",
+        4194304,
+        "7d1527ff3b7d9c1a2195ca639c7b2944b40ac9c4536dc09144b7a3f576773fd1"
+      ],
+      [
+        "data/JOTRfloor-867ac3311c2311be.bin",
+        4194304,
+        "867ac3311c2311beead4e2d65b3eb0fa4cdb5131b9b3556ad74ca03111e07b63"
+      ],
+      [
+        "data/JOTRfloor-e5d258c62abbd14a.bin",
+        1718797,
+        "e5d258c62abbd14aa7aafc677c61664f309867a157648d6a43bd64f7bd6653e9"
+      ]
+    ]
+  ],
+  "OLYMfield": [
+    "data/OLYMfield-72992e993f100bd6.bin",
+    1360689,
+    "72992e993f100bd6c4e51cdec7f725cbc260c470e9c5fae98e33fe3609fb0d1a"
+  ],
+  "OLYMlanding": [
+    "data/OLYMlanding-e188473d9ed08688.bin",
+    106142,
+    "e188473d9ed086887c95110a93f79043f272333a73dc4437b018757f5a97cf7f"
+  ],
+  "OLYMfloor": [
+    "data/OLYMfloor-b0bf90427004427f.bin",
+    7407123,
+    "56365d577186da5b0634dc3dacc76f1c809121a0f81ec3fbb48c4ad323bf8aa9",
+    [
+      [
+        "data/OLYMfloor-b0bf90427004427f.bin",
+        4194304,
+        "b0bf90427004427f6b2d38fe528d1de8ef37b2e48537e143b271e19fcce045a7"
+      ],
+      [
+        "data/OLYMfloor-a1ce39c61e22ea9b.bin",
+        3212819,
+        "a1ce39c61e22ea9b4d7e8086ee15c1e2972c93e93c2b9c00fb113b06d057d969"
+      ]
+    ]
+  ],
+  "YOSEfield": [
+    "data/YOSEfield-f3ee3391a206049f.bin",
+    1207335,
+    "f3ee3391a206049f8603e35232a60bf798344285513811c9aa46189e224939ed"
+  ],
+  "YOSElanding": [
+    "data/YOSElanding-3fc2d1e3ce95544d.bin",
+    105151,
+    "3fc2d1e3ce95544d178f1f1c3436b1caa96889de35c01c86bd019efd131eb0ad"
+  ],
+  "YOSEfloor": [
+    "data/YOSEfloor-f998389519652025.bin",
+    8899442,
+    "35b3e1099665298c0d0ad06fda7678a04feeff58d477a066d7cee8fd8ead7135",
+    [
+      [
+        "data/YOSEfloor-f998389519652025.bin",
+        4194304,
+        "f9983895196520256094bb15d57077062d4c7265699901e5912aa96dd7dcb095"
+      ],
+      [
+        "data/YOSEfloor-695896657acb5f4c.bin",
+        4194304,
+        "695896657acb5f4c5bae811298cc87996f0baaf6fa0505b45542167f00756dd9"
+      ],
+      [
+        "data/YOSEfloor-9befbea21b3f6e15.bin",
+        510834,
+        "9befbea21b3f6e15b84abd42428114731ead00905819de4e9817734864976bdc"
+      ]
+    ]
+  ]
+}
