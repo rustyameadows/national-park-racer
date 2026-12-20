@@ -68,6 +68,8 @@ var zoom_goal:=1.
 var look_goal:=Vector2.ZERO
 var pin:=Vector2.INF
 var nearby:=Vector4.ZERO
+var journey:=preload("journey.gd").new()
+# Only this short tail is rewound with Return to last spot.
 var path_to_here:=PackedVector2Array()
 var trigger_held:=false
 var edge_warning:=.0
@@ -170,7 +172,9 @@ func _navigation(force:=false)->void:
 		position_m=nearby.w
 		pace=rover.speed
 		edge_warning=trail.ground.gap(p)
-	if roaming and has_kart and (rover.air.active or rover.returns.waiting>.0):return
+	if roaming and has_kart and rover.returns.waiting>.0:return
+	journey.record(p)
+	if roaming and has_kart and rover.air.active:return
 	if path_to_here.is_empty() or path_to_here[-1].distance_squared_to(p)>6.25:
 		path_to_here.append(p)
 		if path_to_here.size()>640:path_to_here=path_to_here.slice(64)
@@ -237,6 +241,7 @@ func return_to_spot()->void:
 	has_kart=saved.drive
 	if has_kart:_build_car()
 	rig.driver_view=saved.driver_view
+	journey.lift()
 	path_to_here=saved.path
 	_free(saved.at,saved.heading)
 	rig.yaw=saved.yaw
@@ -272,6 +277,7 @@ func show_stop(i:int,auto_stop:=false)->void:
 	if not auto_stop:
 		total_m=0.
 		start_at=position_m
+		journey.lift()
 		path_to_here.clear()
 	_navigation(true)
 	view(0.)
@@ -292,6 +298,7 @@ func resume()->void:
 		_navigation(true)
 		if nearby.z>4.:
 			mark("Guide resumed on the trail")
+			journey.lift()
 			path_to_here.clear()
 		roaming=false
 		rover.halt()
@@ -421,6 +428,7 @@ func take_photo()->void:
 func relocate(s:float)->void:
 	_remember()
 	_set_map(false)
+	journey.lift()
 	path_to_here.clear()
 	var station:=fposmod(s,trail.length)
 	# A guide can pass along a narrow ridge. For a map jump or rescue,
@@ -463,6 +471,7 @@ func travel_to(p:Vector2)->bool:
 	_remember()
 	_set_map(false)
 	_ground_view()
+	journey.lift()
 	path_to_here.clear()
 	_free(choose,h)
 	view(0.)
@@ -847,7 +856,8 @@ func advance(dt:float,move:=.0,fast:=false,side:=.0,brake:=false,lift:=.0)->void
 			tracks.clear()
 			rig.reset(rover.heading,has_kart)
 			if miniature:miniature.acting.reset()
-			# Remove only the missed approach from the breadcrumb trail.
+			journey.lift()
+			# Rewind the rescue tail. The map still shows the approach.
 			var nearest_sample:=-1
 			for i in range(path_to_here.size()-1,maxi(-1,path_to_here.size()-20),-1):
 				if path_to_here[i].distance_squared_to(rover.pos)<6.25:

@@ -26,6 +26,10 @@ func _init(session:Node)->void:
 		visit.trail.ground.region=port.roam
 		visit.trail.ground.field.region=port.roam
 		visit.cover_plants.forward_to(visit.trail.ground,port)
+		# Visit can record the spawn before the WebGPU bridge attaches.
+		var ink=visit.journey
+		if ink.count==1 and ink.last.is_finite() and not port.roam.journey.count:
+			port.roam.recordVisit(ink.last.x,ink.last.y,ink.serial)
 	# Draw the native HUD above the 3D surface. Input stays on this canvas.
 	var viewport:=host.get_viewport()
 	viewport.disable_3d=true

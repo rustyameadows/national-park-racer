@@ -768,7 +768,7 @@
  const Lookout=preload("lookout.gd")
  const Act=preload("res://racer_acting.gd")
  var rover:Rover
-@@ -81,28 +145,33 @@
+@@ -83,28 +147,33 @@
  	controls.release()
  	trail=host.trail
  	camera=host.camera
@@ -820,7 +820,7 @@
  	# A recovery is part of the world, even with the journal HUD hidden.
  	_rescue_fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
  	_rescue_fade.visible=false
-@@ -114,7 +183,7 @@
+@@ -116,7 +185,7 @@
  	rover=Rover.new(trail.ground)
  	tracks=Tracks.new(host,rover)
  	host.world.add_child(cover_plants)
@@ -829,7 +829,17 @@
  	var args:=OS.get_cmdline_user_args()
  	running=get_tree().get_meta("guided","guided" in args) and not "manual" in args
  	has_kart=get_tree().get_meta("drive_explore",not running and not "foot" in args)
-@@ -249,7 +318,19 @@
+@@ -173,7 +242,8 @@
+ 		pace=rover.speed
+ 		edge_warning=trail.ground.gap(p)
+ 	if roaming and has_kart and rover.returns.waiting>.0:return
+-	journey.record(p)
++	if journey.record(p) and trail.ground.region:
++		trail.ground.region.recordVisit(p.x,p.y,journey.serial)
+ 	if roaming and has_kart and rover.air.active:return
+ 	if path_to_here.is_empty() or path_to_here[-1].distance_squared_to(p)>6.25:
+ 		path_to_here.append(p)
+@@ -254,7 +324,19 @@
  	view(.0)
  	mark("Back at your previous spot")
  
@@ -849,7 +859,7 @@
  	_remember()
  	var stop:Dictionary=stops[i]
  	if auto_stop and clock>.01 and camera.position.distance_to(stop.eye)<6.:_pivot()
-@@ -285,6 +366,8 @@
+@@ -291,6 +373,8 @@
  	_reset_view()
  
  func resume()->void:
@@ -858,7 +868,7 @@
  	# Explicit opt-in is the only transition that projects the visitor
  	# onto the guide. It starts at the closest part of the real line.
  	if roaming:
-@@ -312,6 +395,7 @@
+@@ -319,6 +403,7 @@
  	view(0.)
  
  func _free(p:Vector2,h:float)->void:
@@ -866,7 +876,7 @@
  	roaming=true
  	running=false
  	complete=false
-@@ -392,6 +476,15 @@
+@@ -399,6 +484,15 @@
  	finds.show_world()
  	var was:bool=ui.visible
  	ui.hide()
@@ -882,7 +892,7 @@
  	await RenderingServer.frame_post_draw
  	var image:=get_viewport().get_texture().get_image()
  	if OS.has_feature("web"):
-@@ -440,7 +533,7 @@
+@@ -448,7 +542,7 @@
  
  func travel_to(p:Vector2)->bool:
  	var g:=trail.ground
@@ -891,7 +901,7 @@
  		mark("Choose dry ground inside the map")
  		return false
  	var choose:=g.landing(p,.42 if has_kart else .27,survey!=null)
-@@ -471,7 +564,28 @@
+@@ -480,7 +574,29 @@
  	else:mark("Free drive" if has_kart else "On foot")
  	return true
  
@@ -904,6 +914,7 @@
 +	release_controls()
 +	_set_map(false)
 +	_ground_view()
++	journey.lift()
 +	path_to_here.clear()
 +	pin=Vector2.INF
 +	previous={}
@@ -920,7 +931,7 @@
  	var near:=trail.ground.nearest(here())
  	relocate(near.w)
  	mark("Back on the trail")
-@@ -495,6 +609,7 @@
+@@ -504,6 +620,7 @@
  
  func _set_map(show:bool)->void:
  	if mode_map==show:return
@@ -928,7 +939,7 @@
  	release_controls()
  	mode_map=show
  	if mode_map:
-@@ -515,10 +630,15 @@
+@@ -524,10 +641,15 @@
  		hold_capture=false
  
  func toggle_map()->void:
@@ -945,7 +956,7 @@
  	survey.atmosphere(camera.environment,true)
  	if host.code=="OLYM":host.canyon.grove.above_trees(false)
  	survey=null
-@@ -536,8 +656,9 @@
+@@ -545,8 +667,9 @@
  	release_controls()
  	time_left=.0
  	if survey:
@@ -956,7 +967,7 @@
  		survey=Overlook.new(trail.ground,camera.position/trail.scale_m,-camera.basis.z,has_kart)
  		survey.read_light(camera.environment)
  	view(.0)
-@@ -626,6 +747,7 @@
+@@ -635,6 +758,7 @@
  		KEY_TAB,KEY_G,KEY_SPACE:
  			if key==KEY_TAB and roaming:toggle_survey()
  			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
@@ -964,7 +975,7 @@
  			elif running:
  				running=false
  				pace=.0
-@@ -795,6 +917,11 @@
+@@ -804,6 +928,11 @@
  func _process(delta:float)->void:
  	if returning or paused or postcard or get_tree().get_meta("web_blur",false):return
  	if not OS.has_feature("web") and not get_window().has_focus():return
@@ -976,7 +987,7 @@
  	var dt:=minf(delta,.1)
  	controls.sample(dt)
  	if controls.using_pad:pad_ui=true
-@@ -840,6 +967,19 @@
+@@ -849,6 +978,19 @@
  		var from:=rover.pos
  		var serial:=rover.returns.serial
  		var aloft:=rover.air.active
@@ -996,7 +1007,7 @@
  		# Walking follows the lens. In a kart the lens follows the new heading.
  		if not has_kart:rig.turn(dt,rover)
  		rover.advance(dt,Vector2(side,move),fast,brake,rig.yaw,1. if host.forecast._wet else .0)
-@@ -858,10 +998,28 @@
+@@ -868,10 +1010,28 @@
  			_navigation(true)
  			mark("Back on dry ground" if rover.returns.reason=="Water" else "Back on solid ground",1.7)
  			from=rover.pos
@@ -1026,7 +1037,7 @@
  		finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
-@@ -919,6 +1077,22 @@
+@@ -929,6 +1089,22 @@
  	if roaming:
  		if has_kart:
  			rover.ride(miniature,dt,clock)
@@ -1049,7 +1060,7 @@
  		rig.frame(rover,dt,controls.rear and has_kart)
  		if miniature:miniature.visible=rig.show_kart
  		camera.position=rig.eye*trail.scale_m
-@@ -986,34 +1160,35 @@
+@@ -996,34 +1172,35 @@
  	var fade:=rover.returns.fade(rover.time) if roaming and not survey else .0
  	_rescue_fade.visible=fade>.0
  	if _rescue_fade.visible:_rescue_fade.color=Color(.032,.092,.097,fade)
@@ -1237,7 +1248,7 @@
  	settled=true
 --- a/explore/journal.gd
 +++ b/explore/journal.gd
-@@ -40,6 +40,42 @@
+@@ -40,6 +40,37 @@
  var pointer:=Vector2(-1,-1)
  var v:Node
  var relief:ImageTexture
@@ -1269,18 +1280,13 @@
 +		var dir:Vector2=(v.pin-p)*scale_px
 +		if maxf(absf(dir.x),absf(dir.y))<62.:
 +			_flag(center+dir,.75)
-+	var path:PackedVector2Array=v.path_to_here
-+	var area_px:=MINI.grow(-2.)
-+	for i in range(path.size()-1,maxi(0,path.size()-96),-1):
-+		var a1:=center+(path[i]-p)*scale_px
-+		var a2:=center+(path[i-1]-p)*scale_px
-+		if area_px.has_point(a1) and area_px.has_point(a2):draw_line(a1,a2,FIR,2.,true)
++	v.journey.draw(self,center-p*scale_px,scale_px,MINI.grow(-2.),false)
 +	draw_circle(center,12.,NIGHT)
 +	_arrow(center,a,9.5,GOLD)
  var pins:=PackedVector2Array()
  var z:=1.
  var origin:=Vector2.ZERO
-@@ -402,6 +438,7 @@
+@@ -402,6 +433,7 @@
  	words(v.park.park.to_upper(),84,55,16,GOLD)
  	var place:String=v.park.trail
  	if v.survey:place="Free camera"
@@ -1288,7 +1294,7 @@
  	elif v.roaming and v.nearby.z>14.:
  		var label:String=v.trail.ground.field.label_at(v.here(),38.)
  		if label.is_empty():label=v.rover.street
-@@ -415,7 +452,7 @@
+@@ -415,7 +447,7 @@
  		return
  	if v.roaming:
  		_free(pad)
@@ -1297,7 +1303,7 @@
  		return
  	if v.selected>=0:
  		var i:int=v.selected
-@@ -493,6 +530,9 @@
+@@ -493,6 +525,9 @@
  	var scale_px:=panel.size.x/window.size.x
  	# The web map uses a lighter relief sheet. Keep the projected window,
  	# route and pins in metres, scaling only the source texture rectangle.
@@ -1307,7 +1313,7 @@
  	var pixels_per_metre:=relief.get_size()/bounds.size
  	draw_texture_rect_region(relief,panel,Rect2((window.position-bounds.position)*pixels_per_metre,window.size*pixels_per_metre))
  	var start:=panel.position-window.position*scale_px
-@@ -563,7 +603,8 @@
+@@ -554,7 +589,8 @@
  	var span:=Vector2.ONE*clampf(130.+v.survey.altitude*4.,165.,650.)
  	var corner:Vector2=(eye-span*.5).clamp(bounds.position,bounds.end-span)
  	box(MINI.grow(5.),NIGHT,8)
@@ -1317,7 +1323,7 @@
  	box(Rect2(33,545,23,23),NIGHT,12)
  	words("N",44.5,561,13,CREAM,false,1)
  	box(Rect2(28,495,150,36),NIGHT,11)
-@@ -599,15 +640,22 @@
+@@ -590,15 +626,22 @@
  	var span:=Vector2.ONE*(156. if v.has_kart else 97.)
  	var corner:= (p-span*.5).clamp(bounds.position,bounds.end-span)
  	box(MINI.grow(5.),NIGHT,8)
@@ -1342,7 +1348,7 @@
  	var line:="On foot"
  	if v.has_kart:
  		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
-@@ -632,7 +680,9 @@
+@@ -623,7 +666,9 @@
  		words("%s    %d m"%[target if named else "Pin",roundi(dir.length())],654,55,18 if named else 19,CREAM,true,1,1230.-2.*x)
  	if v.time_left>0.:
  		draw_string_hint(v.notice,Vector2(686,107),minf(717.,68.+v.notice.length()*9.6))

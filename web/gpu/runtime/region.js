@@ -1,3 +1,4 @@
+import {Journey} from './journey.js';
 import {groveName} from './mariposa.js';
 import {fallsSpan,overFalls} from './solduc.js';
 import {onBridge} from './mora.js';
@@ -32,6 +33,7 @@ export class Region extends District{
   this.peak=0;this.bytes=0;this.loaded=0;this.evicted=0;this.failed=0;this.changes=0;
   this.active=false;this.seq=0;this.limit=lite?(this.hasRock?16:14):23;this.vistaErrors=0;
   this.background=0;this.viewQueue=[];this.target=new Set();this.refreshAt=0;this.cooldown=new Map();
+  this.journey=new Journey();
   this.at={x:0,z:0,heading:0};this.working=false;this.traveling=false;
   this.buildQueue=new BuildQueue({action:'start',meta,vertical,paths,rim,visit:this.home,scale:this.scale});
   this.indices=tile*tile*6;
@@ -54,7 +56,7 @@ export class Region extends District{
  async reconnect(old){
   // Retain the CPU contact sheet, the pin, any parked return point and the
   // tunnel layer. Re-landing a kart through travel() would reset the player.
-  for(const k of ['arrival','waypoints','drives','destination','at','tunnel','parked','active'])this[k]=old[k];
+  for(const k of ['arrival','waypoints','drives','destination','at','journey','tunnel','parked','active'])this[k]=old[k];
   this.departed=old.departed;
   if(!old.trailPending())await this.trailMesh?.load();
   const stone=old.showRock||old.parked?.rock;
@@ -443,6 +445,7 @@ export class Region extends District{
   if(this.gapAt(at.x,z)>=r){this.clipZ=z;return at.x}
   this.clipZ=at.z;return at.x;
  }
+ recordVisit(x,z,serial){this.journey.add(x,z,serial)}
  insetBytes(x,z,span){return drawInset(this,x,z,span)}
  nameAt(x,z){return place(this,x,z)}
  edgeAhead(){

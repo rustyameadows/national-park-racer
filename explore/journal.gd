@@ -496,16 +496,7 @@ func _map_at(panel:Rect2,window:Rect2,big:bool)->void:
 				_guide_ink(arc)
 				arc.clear()
 		_guide_ink(arc)
-	var line:=PackedVector2Array()
-	var prev:=Vector2.INF
-	for loc in v.path_to_here:
-		var pt:Vector2=start+loc*scale_px
-		if clip.has_point(pt) and prev.is_finite():
-			line.append(prev)
-			line.append(pt)
-		prev=pt if clip.has_point(pt) else Vector2.INF
-	if line.size()>=2:
-		draw_multiline(line,Color("0d7779"),2.75 if big else 1.7,true)
+	v.journey.draw(self,start,scale_px,clip,big)
 	if big:_draw_labels()
 	if not big or dispatch.opened:dispatch.markers(panel,start,scale_px,big)
 	for i in (0 if big and dispatch.opened else v.stops.size()):

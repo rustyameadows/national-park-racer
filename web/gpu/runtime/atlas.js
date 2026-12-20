@@ -292,6 +292,7 @@ export class Atlas{
    ctx.fillStyle='#bd3b13';ctx.fill();ctx.strokeStyle='#fff8df';ctx.lineWidth=1.5;ctx.stroke();
    ctx.restore();
   }
+  r.journey.paint(ctx,x,z,w,h,s);
   // Numbered pins stay separated on small displays. Leader lines always
   // end at the true projected point even if labels have been nudged.
   this.dots=[];
