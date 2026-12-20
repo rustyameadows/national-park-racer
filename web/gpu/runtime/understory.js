@@ -5,6 +5,8 @@ import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
 import {atGrove,sequoiaClear} from './mariposa.js';
 import {atPoint,pointClear} from './glacier.js';
+import {valleyPage,valleyGap} from './valley.js';
+import {campClear,pitches} from './campgrounds.js';
 import {objectsClear,landmarks} from './heritage.js';
 import {arrivalClear,welcome} from './arrivals.js';
 import {atPass,stationClear} from './pass.js';
@@ -25,6 +27,7 @@ function seed(x,z,layer){
 const hue=['rock','tuft','pebble','fern','maple','pine','log'].map((s,i)=>Array.from({length:[12,3,12,6,3,6,2][i]},(_,n)=>s+n));
 const [rock,tuft,pebble,fern,maple,pine,log]=hue;
 const choose=(a,t)=>a[Math.floor(t*a.length)];
+const lowerDesert=['creosote','claw','creosote','broom','sage','creosote'];
 const desertBrush=['broom','sage','sage','broom','claw','yucca','pear'];
 const chollas=['cholla','cholla1','cholla2','cholla3','cholla4','cholla5'];
 const joshua=['joshua0','joshua1','joshua2','joshua3','joshua4'];
@@ -90,14 +93,15 @@ export function plant(field,patch){
  const {ids,sites,lite}=field.kit;
  const code=field.meta.code,arid=code==='JOTR',coast=code==='OLYM';
  const [homeX,homeZ,homeW]=field.home;
- const inset=arid&&cx===768&&cz===-64;
- const pocket=(x,z)=>Math.max(Math.abs(x-768),Math.abs(z+64))<100;
+ const inset=arid&&valleyPage(cx,cz);
+ const pocket=(x,z)=>valleyGap(x,z)<0;
+ const resident=(x,z,r)=>x>homeX-r&&x<homeX+homeW+r&&z>homeZ-r&&z<homeZ+homeW+r;
  const active=sites.filter(s=>Math.abs(s.x-cx)<1060&&Math.abs(s.z-cz)<1060);
  const zones=palette[code].filter(p=>Math.abs(p[0]-cx)<p[2]+950&&Math.abs(p[1]-cz)<p[2]+950);
  const shadows=new Uint8Array(512*512*4);
  const actors=[],colliders=[],rocks=[],horizon=[];
  const displays=placements[code].filter(e=>{
-  if(arid&&pocket(e[1],e[2])!==inset)return false;
+  if(arid&&pocket(e[1],e[2])&&(!inset||Math.abs(cx-e[1])>270||Math.abs(cz-e[2])>270))return false;
   const dist=e[12]?e[12]+208:e[0].startsWith('rock')&&Math.max(e[3],e[4],e[5])>=6?1580:766;
   return Math.abs(e[1]-cx)<dist&&Math.abs(e[2]-cz)<dist;
  });
@@ -154,7 +158,7 @@ export function plant(field,patch){
   if(coast&&r>.24&&riverClear(x,z,r))return false;
   if(coast&&field.precision?.name==='mora'&&Math.abs(x+51248)<128&&Math.abs(z+7342)<134&&field.y(x,z)+field.datum<2.85)return false;
   if(code==='YOSE'&&(stationClear(x,z,r)||pointClear(x,z,r)||sequoiaClear(x,z,r)))return false;
-  if(arid&&(arrivalClear(x,z,r)||objectsClear(x,z,r)))return false;
+  if(arid&&(arrivalClear(x,z,r)||objectsClear(x,z,r)||campClear(x,z,r)))return false;
   if(arid&&Math.abs(x-13740.4)<4.18+r&&Math.abs(z-2688.1)<5.22+r)return false;
   if(patch.garden&&boards(x,z,true)>-1e3)return false;
   if(arid&&atView(x,z)&&upper(x,z)<r+.51)return false;
@@ -165,7 +169,7 @@ export function plant(field,patch){
    const f=occupied.get(Math.floor(x/8)+Math.floor(z/8)*32768);
    if(f)for(const a of f)if(sq(a[0]-x)+sq(a[1]-z)<sq(a[2]+Math.min(r*.61,2.)))return false;
   }
-  if(inset?!pocket(x,z):x>homeX-r&&x<homeX+homeW+r&&z>homeZ-r&&z<homeZ+homeW+r)return false;
+  if(resident(x,z,r)&&!(inset&&pocket(x,z)))return false;
   if(arid&&x>9264-r&&x<10608+r&&z>1480-r&&z<2696+r)return false;
   const dx=Math.round((x-cx)*2)+512,dz=Math.round((z-cz)*2)+512;
   if(dx<0||dx>1023||dz<0||dz>1023)return true;
@@ -219,7 +223,7 @@ export function plant(field,patch){
   }
  }
  function put(name,x,y,z,w,height,d,angle,tone,r=0,rise=0,ao=.5){
-  if(inset&&!pocket(x,z))return;
+  if(inset&&resident(x,z,0)&&!pocket(x,z))return;
   const id=ids.get(name);
   if(id===undefined)throw Error('Missing prototype '+name);
   if(name.startsWith('log')&&name!=='log0'){
@@ -318,6 +322,10 @@ export function plant(field,patch){
     // Leave the low desert open behind the Cottonwood and Utah Trail
     // entrance gardens. Large dark aerial marks can also be shrub shadows.
     const scrub=place&&(place[0]===34589||place[0]===12390);
+    if(place?.[0]===33390){
+     shrub(x,z,cactus?choose(chollas,t):choose(lowerDesert,r),.51+size*.91,s,t);
+     continue;
+    }
     const name=tree?'joshua':cactus?choose(chollas,t):!scrub&&size>.81&&t<.26?'juniper':choose(desertBrush,r);
     shrub(x,z,name,(.65+size*.89)*(tree?.81:1),s,t);
    }else conifer(x,z,r,s,size,t,true);
@@ -359,6 +367,11 @@ export function plant(field,patch){
   points(null,cx,cz,288,6.44,767,(x,z,a,b,t,n)=>{
    if(site(x,z)||!lookup(x,z)||!clear(x,z,.77,1.13))return;
    const place=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
+   if(place?.[0]===33390){
+    if(a<.026)shrub(x,z,t>.5?'ocotillo0':'ocotillo1',.68+b*.448,n,t);
+    else if(a<.33+.64*layer)shrub(x,z,choose(lowerDesert,n),.492+b*.945,t,b);
+    return;
+   }
    const freq=place?place[3]:1;
    const stand=h>865&&h<1760&&side<.61&&a<(.016+.105*layer)*freq;
    if(stand&&clear(x,z,1.42,1.44))shrub(x,z,'joshua',.72+b*.76,n,t);
@@ -400,7 +413,7 @@ export function plant(field,patch){
    const zone=zones.find(p=>sq(p[0]-x)+sq(p[1]-z)<sq(p[2]));
    const q=zone?zone[6]:1;
    if(a>(.12+.365*amount)*q)return;
-   const type=zone&&t<zone[5]?choose(chollas,n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
+   const type=zone&&t<zone[5]?choose(chollas,n):zone?.[0]===33390?choose(lowerDesert,n):b>.82&&amount<.487?'yucca':choose(desertBrush,n);
    shrub(x,z,type,.253+.676*b,n,t);
   }else{
    if(coast&&h<9&&x<field.pacific(z)+36)return;
@@ -516,8 +529,10 @@ export function plant(field,patch){
  for(const entry of displays){
   const [name,x,z,w,ht,d,yaw,dy=0,tone=1,radius=0,top=0,level,visible]=entry;
 
+  const first=actors.length;
   put(name,x,level==null?base(x,z)+dy:level-field.datum,z,w,ht,d,yaw*Math.PI/180,tone,level==null?radius:0,top,.81);
-  if(visible)horizon.push(actors.length-10,visible);
+  if(first===actors.length)continue;
+  if(visible)horizon.push(first,visible);
   stain(x,z,Math.max(1,w),.6,0);
   if(name.startsWith('pine')||name.startsWith('maple')){
    stain(x,z,6.73*w,.39,2);stain(x,z,4.05*w,.71,0);
@@ -537,6 +552,7 @@ export function plant(field,patch){
  }
  if(arid){
   landmarks(cx,cz,put,colliders,stain,base);
+  pitches(cx,cz,put,colliders,stain,base);
   welcome(cx,cz,put,colliders,stain,base,field.kit.arms);
   furniture(cx,cz,put,colliders,stain);
   twinFurniture(cx,cz,put,colliders,stain,base,field.datum);

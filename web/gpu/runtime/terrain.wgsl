@@ -61,7 +61,7 @@ fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
  let width=select(select(.415,.66,forest),1.085,y);
  let fringe=select(.122,.043,y);
  let edge=d+fringe*(2.*broad+fleck+grit-1.93);
- let strength=1.-smoothstep(width-fringe,width+fringe,edge);
+ var strength=1.-smoothstep(width-fringe,width+fringe,edge);
  let foot=select(select(vec3f(.565,.326,.173),vec3f(.23,.132,.078),forest),vec3f(.118,.121,.127),y);
  let sand=max(.41,.99+.46*(broad-.5)+.79*(fleck-.49)+.57*(grit-.44));
  let surface=foot*sand*(.81+.42*smoothstep(.09,.63,edge))*(1.-.26*wet);
@@ -106,12 +106,30 @@ fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
    coverage=mix(coverage,fringe,blend);
   }
  }else{lay*=sand;}
- if(u.region.w< -.5){
+ if(valleyPage()){
   let cell=(p.xz-u.region.xy)*2.+512.;
   let paint=textureSampleLevel(regionalWay,linearSampler,(cell+.5)/1024.,0.)*255.;
   let k=f32(u32(round(255.*textureLoad(regionalWay,clamp(vec2i(cell+.5),vec2i(0),vec2i(1023)),0).g))&7u);
   let offset=(32.*(paint.r-128.)+(paint.g-k)*.125)/384.;
   let fill=1.-smoothstep(2.17,2.51,offset+(grit-.5)*.21);
+  let insert=1.-smoothstep(-2.,16.,valleyGap(p.xz));
+  let gravel=k==4.;
+  let asphalt=k==5.||k==6.;
+  let area=1.-smoothstep(-10.,5.,min(max(abs(p.x-833.)-262.,abs(p.z+344.)-202.),
+                                      max(abs(p.x-918.)-61.,abs(p.z+96.)-112.)));
+  if(area>0.&&k!=6.){
+   let width0=select(2.85,2.35,gravel);
+   let atRoad=(1.-smoothstep(width0-.19,width0+.22,abs(offset)+(grit-.5)*.46))*select(0.,1.,asphalt||gravel);
+   let loose=vec3f(.579,.405,.244)*(.58+.498*fleck+.39*broad+.33*(grit-.5));
+   let edge=smoothstep(1.29,2.98,abs(offset)+.42*(broad-.5)+.22*(grit-.5));
+   let wear=1.-smoothstep(.1,.67,abs(abs(offset)-.88)+.26*(grit-.5));
+   let blacktop=mix(vec3f(.165,.151,.135),loose,.057+.35*edge+.156*fleck)*
+      (.68+.34*broad+.31*fleck+.22*(grit-.44)-.057*wear);
+   let alpha=insert*area;
+   lay=mix(lay,select(blacktop,loose,gravel),alpha*atRoad);
+   coverage=mix(coverage,atRoad,alpha);
+   strength*=1.-alpha;
+  }
   // Short angled bays in the middle of the loop. Distances in metres.
   let delta=p.xz-vec2f(794.1,-108.35);
   let lane=dot(delta,vec2f(.865,-.502));
@@ -122,8 +140,8 @@ fn pathColor(earth:vec3f,p:vec3f,fieldValue:vec4f,wet:f32)->vec4f{
    let asphalt=vec3f(.134,.126,.127)*(.64+.33*broad+.21*fleck+.24*(grit-.44));
    let white=vec3f(.811,.737,.602);
    let lot=mix(asphalt,white,strip*(1.-smoothstep(.06,.38,width))*(.29+.233*grit+.418*fleck));
-   lay=mix(lay,lot,fill);
-   coverage=max(coverage,fill);
+   lay=mix(lay,lot,insert*fill);
+   coverage=max(coverage,insert*fill);
   }
  }
  let paved=mix(earth,lay*(1.-.32*wet),coverage);

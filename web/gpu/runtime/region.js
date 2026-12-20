@@ -1,3 +1,5 @@
+import {sunshade} from './camp-services.js';
+import {valleyGap,valleyPage,valleyPlot} from './valley.js';
 import {entryLift} from './arrivals.js';
 import {Journey} from './journey.js';
 import {groveName} from './mariposa.js';
@@ -46,7 +48,7 @@ export class Region extends District{
   new Uint16Array(this.ib.getMappedRange()).set(grid);this.ib.unmap();
   this.sight=lite?1024:1536;
   this.ribbon=d.createTexture({label:'Raking sunlight, habitat and distant roads',size:[this.sight,this.sight],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
-  this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,radius*2+1],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
+  this.heights=d.createTexture({label:'Forest floor in contact metres',size:[radius*2+1,(radius*2+1)*(this.hasRock?2:1)],format:'r32float',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   this.texture=d.createTexture({label:'Regional roads, paths and junctions',mipLevelCount:2,size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
  stop(){
@@ -80,12 +82,12 @@ export class Region extends District{
   return Math.min(x-x0,z-z0,x0+w-x,z0+w-z);
  }
  margin(x,z){return Region.clearance(this.home,x,z)}
- // Intersection Rock sits inside Hidden Valley's resident starter mesh.
- // Borrow the idle streaming slot for its detailed surface and props.
- // Release it before approaching any actual streaming boundary.
- get intersection(){return !!(this.hasRock&&same(this.patch,768,-64))}
+ // Intersection Rock and the campground occupy part of the resident
+ // start mesh. The same rolling contact page serves both park districts.
+ get intersection(){return !!(this.hasRock&&this.patch&&valleyPage(this.patch.x,this.patch.z))}
+ insetGap(x,z){return this.intersection?valleyPlot(x,z,this.patch.x,this.patch.z):1e4}
  approachingRock(x,z){
-  return this.hasRock&&Math.max(Math.abs(x-768),Math.abs(z+64))<278&&this.margin(x,z)>166;
+  return this.hasRock&&valleyGap(x,z)<148&&this.margin(x,z)>166;
  }
  async rocks(){
   if(!this.hasRock)return;
@@ -259,6 +261,10 @@ export class Region extends District{
    next.approach=null;
   }
   d.queue.writeTexture({texture:this.heights},next.alt,{bytesPerRow:(radius*2+1)*4},[radius*2+1,radius*2+1]);
+  if(next.valleyBed){
+   const w=radius*2+1;
+   d.queue.writeTexture({texture:this.heights,origin:[0,w]},next.valleyBed,{bytesPerRow:w*4},[w,w]);
+  }
   d.queue.writeTexture({texture:this.texture,mipLevel:1},next.junctions,{bytesPerRow:maskSide*2},[maskSide/2,maskSide/2]);
   d.queue.writeTexture({texture:this.texture},next.mask,{bytesPerRow:maskSide*4},[maskSide,maskSide]);
   this.vbBytes=next.vb.length;
@@ -294,8 +300,7 @@ export class Region extends District{
   const seq=++this.seq;this.working={x,z};
   this.make(x,z,seq).then(next=>{
    if(seq!==this.seq||!next)return;
-   if(dist(next,this.at.x,this.at.z)<radius-24||
-      same(next,768,-64)&&this.approachingRock(this.at.x,this.at.z))this.use(next);
+   if(dist(next,this.at.x,this.at.z)<radius-24)this.use(next);
   }).catch(error=>{
    if(seq!==this.seq)return;
    this.failed++;this.retryAfter=performance.now()+2400;this.error=error.message;
@@ -333,12 +338,7 @@ export class Region extends District{
   }
   this.active=!!this.patch&&margin<86&&dist(this.patch,x,z)<radius-3;
   if(this.working||this.retryAfter>performance.now())return;
-  if(margin>166){
-   if(this.approachingRock(x,z)&&(!this.intersection||this.regenerate)){
-    this.regenerate=false;this.request(768,-64);
-   }
-   return;
-  }
+  if(margin>166&&!this.approachingRock(x,z))return;
   const cx=snap(x+clamp(vx*.48,-10,10)),cz=snap(z+clamp(vz*.48,-10,10));
   const now=performance.now();
   if(this.cooldown.size){
@@ -405,15 +405,42 @@ export class Region extends District{
   return 0;
  }
  onRock(x,z){return this.hasRock&&this.formation?.ready&&areaGap(x,z)>=0}
+ // A picnic shade is open underneath. Test both faces of its roof,
+ // independently of the posts, ground and low table contact patches.
+ shadeTop(x,z,pad=0){
+  const q=this.hasRock&&sunshade(x,z,pad);
+  return q?this.elevation(q.x,q.z)+2.376:-1e6;
+ }
  push(x,z,r,limit,chip){
   if(this.tunnel)return shoulder(this,x,z,r);
   if(this.onRock(x,z))return this.formation.contact(x,z,r,limit,chip,this);
+  if(this.hasRock&&x>33254&&x<33323&&z>29653&&z<29804){
+   const q=sunshade(x,z,r);
+   if(q){
+    const top=this.elevation(q.x,q.z)+2.376;
+    if(limit<top&&limit>top-1.305){
+     // Sliding past a fascia must not snap the kart onto the roof.
+     const u=(x-q.x)*q.c+(z-q.z)*q.s,v=(z-q.z)*q.c-(x-q.x)*q.s;
+     const dx=q.w*.5+r-Math.abs(u),dz=q.d*.5+r-Math.abs(v);
+     if(dx<dz){x+=q.c*Math.sign(u)*dx;z+=q.s*Math.sign(u)*dx}
+     else{x-=q.s*Math.sign(v)*dz;z+=q.c*Math.sign(v)*dz}
+    }
+   }
+  }
   if(this.patch?.contacts)return this.patch.contacts.push(x,z,r,limit,chip,this);
   this.clipZ=z;return x;
  }
- summit(x,z,h,cap){if(this.tunnel)return h;return this.onRock(x,z)?this.formation.support(x,z,h,cap):(this.patch?.contacts?.top(x,z,h,cap,true)??h)}
+ summit(x,z,h,cap){
+  if(this.tunnel)return h;
+  if(this.onRock(x,z))return this.formation.support(x,z,h,cap);
+  const top=this.shadeTop(x,z,.374);
+  if(top<=cap)h=Math.max(h,top);
+  return this.patch?.contacts?.top(x,z,h,cap,true)??h;
+ }
  obstacle(x,z,height=0){
   if(this.tunnel)return lining(x,z,height);
+  const top=this.shadeTop(x,z,.12);
+  if(height>top-.362&&height<=top+.146)return top;
   return this.onRock(x,z)?this.formation.high(Math.round((x-9264)*4),Math.round((z-1480)*4)):(this.patch?.contacts?.top(x,z,-1000,1e6,false,height)??-1000);
  }
  elevation(x,z){
@@ -528,8 +555,7 @@ export class Region extends District{
    if(this.hasRock&&areaGap(x,z)>-863)await this.rocks();
    if(signal?.aborted)return false;
    const inset=this.approachingRock(x,z);
-   const next=inset&&!this.intersection?await this.make(768,-64,seq):
-     m<166&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
+   const next=(inset||m<=166)&&!same(this.patch,snap(x),snap(z))?await this.make(snap(x),snap(z),seq):null;
    if(signal?.aborted||seq!==this.seq)return false;
    if(next)this.patch=next;
    if(this.valley)this.tunnel=below(x,z,false,true);
@@ -549,7 +575,7 @@ export class Region extends District{
   this.placed=true;this.at={...this.at,x,z,heading:h};
  }
  draw(view,p,mode){
-  if(this.intersection&&mode!==3)return this.stands.draw(view,p,mode);
+  if(this.intersection&&!this.active&&mode!==3)return this.stands.draw(view,p,mode);
   if(!this.active||!this.patch||(mode===2&&!view.boundary)||(mode===3&&!view.reflectLake))return [0,0];
   const [center,r]=mode===2?view.farBox:view.nearBox;
   let calls=0;

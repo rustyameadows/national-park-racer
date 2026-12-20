@@ -11,6 +11,20 @@ struct Global {
  bounce:vec4f, daylight:vec4f, support:array<vec4f,48>, coating:array<vec4f,12>, stop:array<vec4f,3>
 }
 @group(0) @binding(0) var<uniform> u:Global;
+// Bounds match valley.js. Restrict the replacement to the region where
+// the contact texture contains metre samples, including a soft overlap.
+fn valleyPage()->bool {
+ let a=u.region.xy;
+ return u.site.x==0.&&abs(u.region.w)>.5&&a.x>=384.&&a.x<=1088.&&a.y>= -704.&&a.y<=192.&&(a.x<1088.||a.y<= -128.);
+}
+fn valleyGap(p:vec2f)->f32{
+ let lot=abs(p-vec2f(768.,-64.))-100.;
+ let camp=abs(p-vec2f(833.,-344.))-vec2f(262.,202.);
+ let spur=abs(p-vec2f(918.,-96.))-vec2f(65.,112.);
+ let gap=min(max(lot.x,lot.y),min(max(camp.x,camp.y),max(spur.x,spur.y)));
+ let d=abs(p-u.region.xy)-234.;
+ return max(gap,max(d.x,d.y));
+}
 fn sat(x:f32)->f32 {return clamp(x,0.,1.);}
 fn sq(x:f32)->f32 {return x*x;}
 fn safeUnit(x:vec3f)->vec3f {return x*inverseSqrt(max(.000000000001,dot(x,x)));}

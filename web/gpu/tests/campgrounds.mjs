@@ -1,0 +1,255 @@
+// Exercise the live terrain worker and the packed mesh contact profiles.
+// No source imagery, survey downloads, browser or native controller needed.
+import assert from 'node:assert/strict';
+import {Granite} from '../runtime/stone-contacts.js';
+import {stones} from '../runtime/boulevard.js';
+import {contact,roadWidth} from '../runtime/land.js';
+import {approach,groupTables} from '../runtime/camp-services.js';
+import {plots} from '../runtime/camp-map.js';
+import {campStones} from '../runtime/camp-bed.js';
+import {cove,cotton,aisle,northWalk,arc,branch,southWalk} from '../runtime/programs.js';
+
+const by={white:'White Tank',belle:'Belle',hidden:'Hidden Valley',ryan:'Ryan',
+ black:'Black Rock',indian:'Indian Cove',cotton:'Cottonwood'};
+const counts={white:15,belle:18,hidden:44,ryan:32,black:99,indian:114,cotton:65};
+export function campgrounds(f,kit,patch,load){
+ const s=new Granite(load(kit.files.stoneCaps),stones,f.datum,load(kit.files.arches));
+ for(const [camp,count] of Object.entries(counts)){
+  assert.equal(plots[camp].length,count,camp+' pitch count');
+  assert.equal(new Set(plots[camp].map(x=>x[0])).size,count,camp+' duplicated number');
+  pitches(f,patch,s,camp);
+ }
+ seating(f,patch,s);
+ support(f,patch,kit,load,s);
+}
+
+// Test the whole lane in five strips, then follow each actual turn-in.
+// A sign at the shoulder or a rock just inside a turn can block either.
+function pitches(f,patch,s,camp){
+ const list=plots[camp]||[], cells=new Map(),fault=new Map();
+ function cell(x,z){
+  const wx=Math.round(x/192)*192,wz=Math.round(z/192)*192,key=wx+'/'+wz;
+  if(!cells.has(key))cells.set(key,{wx,wz,spots:[],ways:[]});
+  return cells.get(key);
+ }
+ for(const entry of list)cell(entry[1],entry[2]).spots.push(entry);
+ const scope=by[camp];
+ for(const r of f.roads){
+  const n=f.meta.names[r.name];
+  if(!n?.startsWith(scope)||(!n.includes('Campground')&&n!=='Sheep Pass')||r.kind<2)continue;
+  for(let i=2;i<r.xy.length;i+=2){
+   const u=r.xy[i-2],v=r.xy[i-1],du=r.xy[i]-u,dv=r.xy[i+1]-v,d=Math.hypot(du,dv);
+   if(!d)continue;
+   for(let l=0;l<d;l+=.8){
+    const x=u+l/d*du,z=v+l/d*dv,w=roadWidth(r.kind);
+    cell(x,z).ways.push([x,z,-dv/d,du/d,Math.min(2.12,w-.26)]);
+   }
+  }
+ }
+ let max=0,roadMax=0,total=0;
+ function issue(tag,h,x,z){
+  if(!fault.has(tag)||fault.get(tag)[0]<h)fault.set(tag,[h,x,z].map(t=>Number(t.toFixed(2))));
+ }
+ for(const {wx,wz,spots,ways} of cells.values()){
+  const p=patch(f,wx,wz),y=(x,z)=>contact(p,x,z),g=(x,z)=>s.height(x,z)-y(x,z),a=p.vegetation.actors,col=p.vegetation.colliders;
+  function collide(u,v){
+   let best=20,hit;
+   for(let i=0;i<col.length;i+=5){
+    const dx=u-col[i],dz=v-col[i+1],d=Math.sqrt(dx*dx+dz*dz)-col[i+2];
+    if(d<best){best=d;hit=[col[i],col[i+1],col[i+2]]}
+   }
+   return {best,hit};
+  }
+  for(const [x,z,n,m,w] of ways){
+   const plate=y(x,z);
+   total++;
+   for(let s=-2;s<=2;s++){
+    const u=x+n*w*s*.5,v=z+m*w*s*.5;
+    const raised=g(u,v);
+    if(raised>.095)issue('blocked_'+Math.round(u/5)+'_'+Math.round(v/5),raised,u,v);
+    const cross=Math.abs(y(u,v)-plate);
+    if(cross>1.1)issue('bank_'+Math.round(u/12)+'_'+Math.round(v/12),cross,u,v);
+   }
+   const slope=Math.hypot(y(x+.5,z)-y(x-.5,z),y(x,z+.5)-y(x,z-.5));
+   if(slope>.4)issue('steepRoad_'+Math.round(x/12)+'_'+Math.round(z/12),slope,x,z);
+   roadMax=Math.max(roadMax,slope);
+   const {best,hit}=collide(x,z);
+   if(best<1.91)issue('collision_'+Math.round(hit[0])+'_'+Math.round(hit[1]),1.91-best,x,z);
+  }
+  for(const row of spots){
+   const [id,x,z,,,,m,n,,r,l,u,v]=row;
+   for(const [name,j,k,size] of [['table',x,z,1.4],['ring',r,l,.68],['grill',u,v,.56],['post',m,n,.21]]){
+    if((name==='grill'&&(camp==='black'||camp==='cotton'))||(name==='table'&&camp==='cotton'&&id[0]==='G'))continue;
+    let range=0;
+    const off=y(j,k);
+    for(let i=0;i<=14;i++){
+     const a=j+Math.sin(i*.45)*size,h=k+Math.cos(i*.45)*size;
+     const lift=Math.abs(y(a,h)-off);
+     range=Math.max(range,lift);
+     if(g(a,h)>.08)issue(id+' '+name+' inside stone',g(a,h),a,h);
+    }
+    if(range>({table:.119,ring:.109,grill:.167,post:.25}[name]))issue(id+' '+name+' footing',range,j,k);
+    const kf={table:'pitchTable',ring:camp==='black'||camp==='cotton'?'pitchFirebox':'pitchRing',post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),grill:'pitchBarbecue'}[name];
+    let found=false;
+    for(let i=0;i<a.length;i+=10){
+     const range=Math.hypot(a[i+1]-j,a[i+3]-k);
+     if(range<.051&&(a[i]===f.kit.ids.get(kf)||(name==='post'&&a[i]===f.kit.ids.get('pitchSlip')))){
+      found=true;
+     }
+    }
+    if(!found) issue(id+' '+name+' missing',0,j,k);
+   }
+   if(camp==='indian'&&id[0]==='G'){
+    let count=0;
+    for(const [u0,v0] of groupTables){
+     const delta=Math.hypot(u0-x,v0-z);
+     if(delta>7)continue;
+     count++;
+     if(delta<2.93||Math.hypot(u0-r,v0-l)<2.11||Math.hypot(u0-u,v0-v)<2.02)issue(id+' crowding',delta,u0,v0);
+     for(let k=0;k<16;k++){
+      const xx=u0+1.4*Math.sin(k*.393),zz=v0+1.4*Math.cos(k*.393);
+      const lift=Math.abs(y(u0,v0)-y(xx,zz));
+      if(g(xx,zz)>.08)issue(id+' extra buried',g(xx,zz),xx,zz);
+      if(lift>.122)issue(id+' extra footing',lift,u0,v0);
+     }
+    }
+    if(count<2)issue(id+' group seating',count,x,z);
+   }
+   const route=approach(camp,row);
+   for(let step=1;step<route.length;step++){
+    const [A,B]=route[step-1],[X,Z]=route[step];
+    const d=Math.hypot(X-A,Z-B),end=step===route.length-1&&route.length===2?1.9:0;
+    for(let i=0;i<d-end;i+=.45){
+     const j=A+(X-A)*i/d,k=B+(Z-B)*i/d;
+     const slope=Math.hypot(y(j+.5,k)-y(j-.5,k),y(j,k+.5)-y(j,k-.5));max=Math.max(max,slope);
+     if(slope>.5)issue(id+' steep',slope,j,k);
+     if(g(j,k)>.15)issue(id+' blocked',g(j,k),j,k);
+     const {best,hit}=collide(j,k);
+     if(best<.43)issue(id+' solid at '+hit.slice(0,2).map(t=>t.toFixed(1)).join(' '),.43-best,j,k);
+    }
+   }
+  }
+ }
+ console.log(camp,list.length,'pitches',total,'road samples',cells.size,'terrain frames',max.toFixed(2),'max slope',roadMax.toFixed(2),'road slope',fault.size,'flags');
+ assert(total>150,camp+' has no campground road');
+ assert.equal(fault.size,0,camp+' access/footing '+JSON.stringify([...fault]));
+}
+
+function seating(f,patch,s){
+ const bad={},pages=new Map();
+ function reach(x,z){
+  const u=Math.round(x/192)*192,v=Math.round(z/192)*192,key=u+'/'+v;
+  if(!pages.has(key))pages.set(key,patch(f,u,v));
+  return pages.get(key);
+ }
+ function flag(test,name,value,x,z){
+  if(test&&(!bad[name]||bad[name].value<value))bad[name]={value,x,z};
+ }
+ function around(x,z,w,t=0,label='bench'){
+  const p=reach(x,z),g=contact(p,x,z);
+  const h=(u,v)=>contact(p,u,v);
+  for(const q of [-.493,-.353,0,.353,.493]){
+   const u=x+w*q*Math.cos(t),v=z+w*q*Math.sin(t);
+   const d=Math.abs(g-h(u,v));
+   flag(d>.113,label+' slope '+Math.round(x/6),d,x,z);
+   const k=s.height(u,v)-h(u,v);
+   flag(k>.035,label+' stone '+Math.round(z/6),k,x,z);
+  }
+ }
+ function route(key,xy,margin){
+  let gp=9,danger,row=0,grade=0;
+  for(let i=2;i<xy.length;i+=2){
+   const dx=xy[i]-xy[i-2],dz=xy[i+1]-xy[i-1],L=Math.ceil(Math.hypot(dx,dz)/.226);
+   for(let j=0;j<=L;j++){
+    const x=xy[i-2]+dx*j/L,z=xy[i-1]+dz*j/L,p=reach(x,z),c=p.vegetation.colliders;
+    const h=(u,v)=>contact(p,u,v),g=h(x,z);
+    const lift=Math.hypot(h(x+.5,z)-h(x-.5,z),h(x,z+.5)-h(x,z-.5));
+    if(lift>grade)grade=lift;
+    flag(lift>.35,key+' grade',lift,x,z);
+    for(const q of [-.812,0,.812]){
+     const u=x+q*dz/Math.hypot(dx,dz),v=z-q*dx/Math.hypot(dx,dz);
+     const rock=s.height(u,v)-h(u,v);
+     flag(rock>.056,key+' stone',rock,u,v);
+    }
+    for(let n=0;n<c.length;n+=5){
+     const u=c[n],v=c[n+1];
+     if(Math.abs(u-x)>21||Math.abs(v-z)>21)continue;
+     const gap=Math.hypot(x-u,z-v)-c[n+2];
+     if(gap<gp){gp=gap;danger=[x,z,u,v].map(a=>+a.toFixed(2))}
+     if(gap<margin)flag(true,key+' near '+Math.round(u)+' '+Math.round(v),margin-gap,x,z);
+    }
+    row++;
+   }
+  }
+  console.log(key,row,'grade',grade.toFixed(2),'gap',gp.toFixed(2),danger);
+ }
+ for(const [x,z,a] of [...cove,...cotton])around(x,z,2.04,a*Math.PI/180);
+ route('cove',aisle,.516);route('south',southWalk,.516);route('north',northWalk,.516);route('arc',arc,.516);route('branch',branch,.516);
+ assert.equal(cove.length+cotton.length,71);
+ assert.deepEqual(bad,{});
+}
+
+// For each bottom surface, require support from soil or a lower solid.
+// Evaluate in translated mesh space. Sample the more detailed vertices
+// again for grazing cases to distinguish a small foot from a floating slab.
+function support(f,patch,kit,load,space){
+ const vert=new Float32Array(load(kit.files.vb).buffer);
+ let pages=0;
+ const cells=new Map(),sampleBy=new Map();
+ function mesh(i,lod){
+  const key=i+'_'+lod;
+  if(sampleBy.has(key))return sampleBy.get(key);
+  const lods=kit.meshes['rock'+i];
+  const begin=lods[lod][2],end=lods[lod+1][2];
+  const rows=[];
+  for(let j=begin;j<end;j++)rows.push([vert[j*8],vert[j*8+1]+.366,vert[j*8+2]]);
+  sampleBy.set(key,rows);return rows;
+ }
+ let count=0,solids=0;
+ for(const [id,x,z,w,d,theta,low,high] of campStones){
+  const code=x>10000?z<2000?'belle':'white':z< -2000?'indian':x>1200?'ryan':'hidden';
+  const key=[Math.round(x/184),Math.round(z/184)].join('/');
+  if(!cells.has(key))cells.set(key,[]);
+  cells.get(key).push({id,x,z,w,d,theta,low,high,code});
+ }
+ const flags=[];
+ for(const [cell,pieces] of cells){
+  const [wx,wz]=cell.split('/').map(j=>+j*184);
+  const p=patch(f,wx,wz);pages++;
+  for(const {id,x,z,w,d,theta,low,high,code} of pieces){
+   count++;
+   const h=high-low,a=theta*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   const stamp=(u,v)=>Math.floor(u/16)+32768*Math.floor(v/16);
+   const list=space.blocks.get(stamp(x,z));
+   const target=list.find(t=>Math.abs(t.x-x)<1e-5&&Math.abs(t.z-z)<1e-5&&Math.abs(t.lift*4094-h)<1e-3);
+   if(!target)throw Error('unknown '+[id,x,z]);
+   const other=list.filter(t=>t!==target);
+   let min=1e6,inside=0,seen=0,support;
+   function run(lod){
+    for(const [fx,fy,fz] of mesh(id,lod)){
+     if(fy>.655)continue;
+     const u=x+fx*w*c-fz*d*s,v=z+fz*d*c+fx*w*s,y=low+fy*h-f.datum;
+     let ground=contact(p,u,v),by='soil';
+     for(const t of other){
+      if(t.base>=high-f.datum||t.base>y+.105||t.base+t.lift*4094<ground)continue;
+      const dx=u-t.x,dz=v-t.z,i=Math.round(96+t.a*dx+t.b*dz),j=Math.round(96+t.c*dx+t.d*dz);
+      if(i<0||j<0||i>=193||j>=193)continue;
+      const sample=space.caps[t.offset+j*193+i];
+      if(sample&&t.base+t.lift*(sample-1)>ground){
+       ground=t.base+t.lift*(sample-1);by=[t.x,t.z];
+      }
+     }
+     if(y-ground<min){min=y-ground;support=by;}
+     if(ground>y)inside++;
+     seen++;
+    }
+   }
+   run(1);
+   if(min>-.18||inside/seen<.01)run(0);
+   if(min>-.055||inside/seen<.003)flags.push([min,inside/seen,code,id,x,z,low,high,support]);
+   if(min>0)solids++;
+  }
+ }
+ console.log(pages+' pages, '+count+' hand-set rocks, '+solids+' with no sampled support, '+flags.length+' thin contacts');
+ assert.equal(flags.length,0,'Loose stone contacts '+JSON.stringify(flags));
+}

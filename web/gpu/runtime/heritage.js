@@ -186,6 +186,10 @@ function desertCamp(cx,cz,put,colliders,stain,base,isTour){
   }
   const g=place('stationGrill',-1.65,-2.413,0,.72);
   peg(-1.65,-2.413,.38,g+.927);
+  const [du,dv]=[[.07,4.29],[4.398,.7],[.62,3.94],[4.02,2.75],[.69,3.83],[3.98,.788]][i];
+  const hRing=place('pitchRing',du,dv);
+  peg(du,dv,.43,hRing+.281);
+  stain(...plot(x,z,deg).at(du,dv),1.42,.85,0);
  }
  for(const [x,z,w,k] of [[4715.19,1631.19,1.41,8],[4718.92,1632.41,1.18,9],
    [4713.96,1634.61,.817,4],[4727.09,1633.96,.646,1],[4727.95,1634.37,.38,11],
@@ -235,7 +239,7 @@ function desertCamp(cx,cz,put,colliders,stain,base,isTour){
 export function landmarks(cx,cz,put,colliders,stain,base){
  if(Math.abs(cx-4602)<713&&Math.abs(cz-1532)<630)desertCamp(cx,cz,put,colliders,stain,base,false);
  if(Math.abs(cx-7980)<459&&Math.abs(cz-936)<507)desertCamp(cx,cz,put,colliders,stain,base,true);
- if(cx===768&&cz===-64)camp(cx,cz,put,colliders,stain,base);
+ if(Math.abs(cx-785)<224&&Math.abs(cz+144)<218)camp(cx,cz,put,colliders,stain,base);
  if(Math.abs(cx-ranch.x)<492&&Math.abs(cz-ranch.z)<492)
   adobe(ranch,tools(ranch,cx,cz,put,colliders,stain,base),stain);
 }

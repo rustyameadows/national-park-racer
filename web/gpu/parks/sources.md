@@ -13,6 +13,10 @@ The map uses projected metres east and south of each original trail datum. The r
 * [USDA and USGS aerial imagery via The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer). Regional colour and canopy measurements guide the vegetation and exposed rock. These estimates describe habitat, not the exact location of each tree.
 * [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), 10 m land-cover classes, reprojected and combined with USGS water features for this game. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
+## Campgrounds
+
+[Joshua Tree campsite locations, photographs, field checks and limits](campgrounds.md) cover the nine campground areas and their approaches.
+
 ## Skull Rock
 
 The actual trail and road lines, aerials and terrain measurements informed the loop. The rock forms and trail details were art directed for the game. The authored model includes changes for playability.

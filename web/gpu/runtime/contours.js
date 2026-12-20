@@ -1,5 +1,7 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {valleyPage} from './valley.js';
+import {pitchGrades} from './campgrounds.js';
 import {groveGrades} from './mariposa.js';
 import {shadeInset} from './inset.js';
 import {pullouts,pointParking,ridgeParking,solParking} from './pullouts.js';
@@ -338,6 +340,7 @@ export class Field extends District {
    }
    grids.push({step,height,type,density,stone});
   }
+  if(this.meta.code==='JOTR')pitchGrades(this,x,z,grids);
   const alt=grids[0].height;
   // Resolve a level from the water interior before fitting the bank. Broad
   // lakes carry one level. A descending river keeps its longitudinal grade.
@@ -429,6 +432,9 @@ export class Field extends District {
    if((mask[k+1]&7)===2){mask[k]=255;mask[k+1]=0}
   }
   const patch={vb,blocks,alt,mask,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR'),garden:this.precision?.name==='garden'};
+  // Beyond the contact grid, the campground silhouettes still have to
+  // sit on the same slope as their props. Reuse the existing 4 m ring.
+  if(this.meta.code==='JOTR'&&valleyPage(x,z))patch.valleyBed=grids[1].height;
   if(Number.isFinite(waterLevel))patch.level=waterLevel*this.scale;
   // Root distant trunks and granite feet on the very same triangles
   // shown on screen, including the overlap of two resolutions.
@@ -462,6 +468,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined')self.onmessage=event
    }
    const start=performance.now(),patch=field.build(x,z);
    const parts=[patch.vb.buffer,patch.alt.buffer,patch.mask.buffer,patch.junctions.buffer,patch.type.buffer,patch.inset.buffer];
+   if(patch.valleyBed)parts.push(patch.valleyBed.buffer);
    if(patch.vegetation)for(const a of Object.values(patch.vegetation))parts.push(a.buffer);
    if(event.data.longRoad){
     const [u,v,n,final]=event.data.longRoad;

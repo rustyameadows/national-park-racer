@@ -78,7 +78,7 @@ def page(m,p,t,n,width,height,tint,head,near):
         m.tube([pin,pin+n*.005],.006,TIN,TRIM,5,True)
 
 
-def kiosk(near):
+def kiosk(near,sheep=True):
     m=Model()
     for i in range(3):
         a=2*pi*i/3
@@ -95,7 +95,9 @@ def kiosk(near):
         p=u+.049*n
         m.plate(p,t*.481,Y*.578,PAPER,STEEL)
         m.plate(p+n*.002+.487*Y,t*.478,Y*.09,LEAF,STEEL)
-        if i==0:
+        if not sheep:
+            m.plate(p+n*.003-Y*.248,t*.481,Y*.026,RED,STEEL)
+        elif i==0:
             ink(m,p+Y*.485+n*.004,.79,.138,slot(10),LEAF)
         for k in range(3):
             page(m,p+n*.003+t*((k-1)*.289)+Y*(.019+.071*cos(3*k)),t,n,.242,.391,
@@ -227,7 +229,7 @@ def site(near,number):
     if near:
         type_line(m,p+.069*Z+.113*Y,'Group',.29,.069)
         type_line(m,p+.069*Z+.005*Y,'Site',.196,.067)
-        type_line(m,p+.069*Z-.116*Y,str(number),.049,.079)
+        type_line(m,p+.069*Z-.116*Y,str(number),.049 if number<10 else .112,.079)
         for h in [.178,-.176]:
             at=p+.067*Z+Y*h
             m.tube([at,at+Z*.006],.006,TIN,TRIM,6,True)
@@ -298,5 +300,5 @@ def build(lib):
     for name,fn in [('Sheep',kiosk),('Planks',notices),('PassVault',single),('Swing',gate),
                     ('Guide',guide),('GuideKerb',kerb),('Box',mailbox),('Table',table),('Grill',grill)]:
         lib.add('station'+name,56,[fn(n) for n in (True,False)])
-    for i in range(1,7):
+    for i in range(1,14):
         lib.add('stationGroup'+str(i),56,[site(n,i) for n in (True,False)])

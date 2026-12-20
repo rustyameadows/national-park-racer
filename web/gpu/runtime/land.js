@@ -5,7 +5,8 @@ import {mora,onBridge,spanHeight} from './mora.js';
 import {arrivals} from './mariposa.js';
 import {tioga} from './pass.js';
 import {boards} from './garden.js';
-import {approaches} from './arrivals.js';
+import {campRoads} from './camp-roads.js';
+import {approaches,alignment} from './arrivals.js';
 import {realign} from './keys.js';
 import {strand} from './headlands.js';
 export const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
@@ -47,7 +48,7 @@ export class District {
   this.base=unpack(vertical,meta.bounds[2]/meta.coarse+1);
   this.x0=meta.bounds[0];this.z0=meta.bounds[1];
   this.roads=lines(paths);
-  if(meta.code==='JOTR'){realign(meta,this.roads);approaches(meta,this.roads)}
+  if(meta.code==='JOTR'){realign(meta,this.roads);approaches(meta,this.roads);campRoads(meta,this.roads,alignment)}
   if(meta.code==='YOSE'){tioga(meta,this.roads);arrivals(meta,this.roads)}
   if(meta.code==='OLYM'){mora(meta,this.roads);solApproach(this.roads)}
   this.rings=this.roads.filter(s=>!s.kind);

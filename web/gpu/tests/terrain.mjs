@@ -16,6 +16,7 @@ import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
 import {nursery} from '../runtime/understory.js';
 import {placements} from '../runtime/painted.js';
 import {Granite} from '../runtime/stone-contacts.js';
+import {campgrounds} from './campgrounds.mjs';
 import {testCrowns} from './crowns.mjs';
 import {stones} from '../runtime/boulevard.js';
 import {stopsFor} from '../runtime/itineraries.js';
@@ -101,7 +102,7 @@ function patch(f,x,z){
   assert(horizon[i]<actors.length&&horizon[i]%10===0&&horizon[i+1]>0,'Invalid skyline range');
   if(i)assert(horizon[i]>horizon[i-2],'Skyline out of order');
  }
- const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock28')??f.kit.ids.get('rock11');
+ const start=f.kit.ids.get('rock0'),end=f.kit.ids.get('rock39')??f.kit.ids.get('rock11');
  assert(blockers.every(Number.isFinite)&&blockers.length%8===0&&blockers.length<=32768*8);
  for(let i=0;i<actors.length;i+=10){
   const tag=actors[i+9];
@@ -617,6 +618,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
   testBoundaries(f);
   testPlaza(f);
   testWaysides(f);
+  if(!process.env.QUICK||process.env.CAMPS)campgrounds(f,json('JOTR-kit'),patch,load);
  }else if(code==='YOSE'){
   const granite=patch(f,4800,-64);
   for(const [x,z] of [[4776,-56],[4870,-55],[4832,-126]]){

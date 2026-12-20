@@ -477,9 +477,9 @@
 +	if chunk:
 +		var h:=chunk.height(p)
 +		if region and code=="JOTR":
-+			var d:=maxf(absf(p.x-768.),absf(p.y+64.))
-+			if d<116. and region.intersection:
-+				return lerpf(float(region.elevation(p.x,p.y)),h,smoothstep(98.,116.,d))
++			var d:=field.inset_gap(p)
++			if d<16.:
++				return lerpf(float(region.elevation(p.x,p.y)),h,smoothstep(-2.,16.,d))
 +		return h
  	missing+=1
  	return OUTSIDE
@@ -564,7 +564,22 @@
  	pos=Vector2(spot.x,spot.y)
  	heading=spot.z
  	floor_y=ground.height(pos)
-@@ -307,9 +310,22 @@
+@@ -262,6 +265,14 @@
+ 			_begin_air(fast and move>.05,move)
+ 		shoulder_held=handbrake
+ 		air.integrate(H,time)
++		# Feet and tires fit underneath the open picnic shelter. A rising
++		# kart meets the soffit while one arriving from above can land.
++		if air.active and air.vy>.0 and ground.region and ground.code=="JOTR":
++			var limit:=float(ground.region.shadeTop(pos.x,pos.y,.374))
++			if floor_y<limit-.34 and air.y>limit-1.476:
++				air.y=maxf(air.floor_y,limit-1.476)
++				air.vy=-.08
++				jolt=maxf(jolt,.17)
+ 		landing=move_toward(landing,.0,H*4.6)
+ 		jolt=move_toward(jolt,.0,H*5.8)
+ 		if air.active:
+@@ -307,9 +318,22 @@
  	var before:=pos
  	var old_floor:=air.floor_y
  	var moving:=velocity.length_squared()>=.000001
@@ -589,7 +604,7 @@
  	var along:=moved.dot(direction)
  	var impact:=maxf(.0,(wanted-moved).length()/H-.8)
  	if impact>1.45 and kart and time-last_hit>.55 and returns.waiting<=.0:
-@@ -321,9 +337,8 @@
+@@ -321,9 +345,8 @@
  		var rise:=air.floor_y-old_floor if kart else ground.height(pos)-ground.height(before)
  		grade=lerpf(grade,clampf(rise/maxf(.0001,moved.length())*signf(along),-1.,1.),.08)
  	else:grade=.0
@@ -601,7 +616,7 @@
  	if not moving or returns.waiting>.0:velocity=Vector2.ZERO
  	if kart and air.last_landing==time:
  		var sideways:=velocity.dot(right)
-@@ -344,7 +359,8 @@
+@@ -344,7 +367,8 @@
  		if distance>=next_wave and absf(steer)<.18 and not air.active and landing<=.0:
  			emote=Act.CHECK
  			next_wave=distance+73.
@@ -611,7 +626,7 @@
  				blocked_for>.0 or absf(speed)<.27 and absf(grade)>.45)
  	var acceleration:=clampf((speed-previous_speed)/H,-17.,12.)
  	previous_speed=speed
-@@ -377,7 +393,10 @@
+@@ -377,7 +401,10 @@
  	var desire:=move*(maxspeed if move>0. else 4.9)
  	var gap:=ground.gap(pos)
  	var future:=ground.gap(pos+velocity*.5)
@@ -623,7 +638,7 @@
  		desire*=lerpf(.16,1.,smoothstep(.45,12.,gap))
  	# Keep the normal turning radius on a tight exit. Feed in the
  	# extra acceleration as the stick straightens.
-@@ -435,8 +454,13 @@
+@@ -435,8 +462,13 @@
  	const R:=.374
  	var target:=ground.edge(pos+step,R+.04)
  	if target.distance_squared_to(pos+step)>.0000001:
@@ -639,7 +654,7 @@
  	var h:=ground.height(pos)
  	var to:=ground.height(target)
  	# Only rising terrain can be a wall. Never reject the downhill side
-@@ -515,7 +539,7 @@
+@@ -515,7 +547,7 @@
  	var prev:=pos
  	var target:=ground.edge(pos+step,r+.04)
  	if target.distance_squared_to(pos+step)>.0000001:
@@ -682,21 +697,25 @@
  	relief=_texture(extent,Image.FORMAT_RGB8,Tiles.unpack_part(file))
  	paint_lines=_texture(extent,Image.FORMAT_R8,Tiles.unpack_part(file))
  	water=_texture(extent,Image.FORMAT_R8,shoreline)
-@@ -167,7 +172,13 @@
+@@ -167,7 +172,17 @@
  
  func density(p:Vector2)->float:return cover[_index(p)]/15.
  
 +# In the resident Hidden Valley grid one detailed surface borrows the
 +# streaming slot. Its colliders and road mask replace the old ones together.
++func inset_gap(p:Vector2)->float:
++	if extent!=WIDTH.JOTR or region==null or p.x<552. or p.x>1112. or p.y< -564. or p.y>56.:return 1e4
++	return float(region.insetGap(p.x,p.y))
++
 +func intersection(p:Vector2)->bool:
-+	return extent==WIDTH.JOTR and region!=null and absf(p.x-768.)<100. and absf(p.y+64.)<100. and region.intersection
++	return inset_gap(p)<.0
 +
  func water_level(p:Vector2)->float:
 +	if region and not bounds.has_point(p):return float(region.water(p.x,p.y))
  	var d:=p-bounds.position-Vector2(.5,.5)
  	var x:=clampi(floori(d.x),0,extent-2)
  	var z:=clampi(floori(d.y),0,extent-2)
-@@ -177,6 +188,7 @@
+@@ -177,6 +192,7 @@
  			lerpf(shoreline[i+extent],shoreline[i+extent+1],t),clampf(d.y-z,.0,1.))/255.
  
  func deep(p:Vector2)->bool:
@@ -704,7 +723,7 @@
  	if shoreline[_index(p)]<96:return false
  	return water_level(p)>.75 and crossings.over(p)==null
  
-@@ -190,7 +202,7 @@
+@@ -190,7 +206,7 @@
  	return from if deep(p) else p
  
  func material(p:Vector2,margin:=0)->int:

@@ -18,9 +18,9 @@
 
 // Same two triangles per square metre as the tires. The roots grow along
 // the hill. Trunks and leaders stay upright. Also used in the light pass.
-fn floorAt(v:vec2f)->f32{
- let a=clamp(v-u.region.xy+128.,vec2f(0.),vec2f(255.9999));
- let c=vec2i(a);
+fn onGrid(offset:vec2f,row:i32)->f32{
+ let a=clamp(offset+128.,vec2f(0.),vec2f(255.9999));
+ let c=vec2i(a)+vec2i(0,row);
  let t=fract(a);
  let h0=textureLoad(rootBed,c,0).r;
  let h1=textureLoad(rootBed,c+vec2i(1,0),0).r;
@@ -28,6 +28,18 @@ fn floorAt(v:vec2f)->f32{
  let h3=textureLoad(rootBed,c+vec2i(1,1),0).r;
  return select(h3*(t.x+t.y-1.)+h2*(1.-t.x)+h1*(1.-t.y),
   h0*(1.-t.x-t.y)+h1*t.x+h2*t.y,t.x+t.y<=1.);
+}
+fn floorAt(v:vec2f)->f32{
+ let r=v-u.region.xy;
+ return onGrid(r,0);
+}
+fn campAltitude(v:vec2f)->f32{
+ let r=v-u.region.xy;
+ let edge=max(abs(r.x),abs(r.y));
+ if(edge<=109.){return onGrid(r,0);}
+ let far=onGrid(.25*r,257);
+ if(edge>=127.){return far;}
+ return mix(onGrid(r,0),far,smoothstep(109.,127.,edge));
 }
 struct Adjustment { pos:vec4f, normal:vec4f }
 @group(0) @binding(11) var<storage,read> morph:array<Adjustment>;
@@ -234,23 +246,22 @@ fn world(v:Vertex)->Out {
  let det=sign(dot(xa,cross(xb,xc)));
  o.n=safeUnit(vec3f(dot(cross(xb,xc),n),dot(cross(xc,xa),n),dot(cross(xa,xb),n))*det);
  // Locally regrade the resident terrain without drawing two floors.
- // The negative region code identifies the Hidden Valley inset.
+ // The close page also works alongside the eastern regional mesh.
  var replace=0.;
- if(k==1u&&u.region.w< -.5){
+ if(k==1u&&valleyPage()){
   let q=o.world.xz/u.weather.w;
-  let d=abs(q-u.region.xy);
-  replace=1.-smoothstep(98.,116.,max(d.x,d.y));
+  replace=1.-smoothstep(-2.,16.,valleyGap(q));
   if(replace>0.){
    let dx=vec2f(1.,0.);
-   let slope=vec3f(floorAt(q-dx)-floorAt(q+dx),2.,floorAt(q-dx.yx)-floorAt(q+dx.yx));
+   let slope=vec3f(campAltitude(q-dx)-campAltitude(q+dx),2.,campAltitude(q-dx.yx)-campAltitude(q+dx.yx));
    o.n=safeUnit(mix(o.n,safeUnit(slope),replace));
-   o.world.y=mix(o.world.y,floorAt(q)*u.weather.w,replace);
+   o.world.y=mix(o.world.y,campAltitude(q)*u.weather.w,replace);
   }
  }
  o.position=toScreen(o.world);
- if((k==2u||k==4u)&&u.region.w< -.5){
-  let root=abs(vec2f(a.a.w,a.c.w)/u.weather.w-u.region.xy);
-  if(max(root.x,root.y)<100.){o.position=vec4f(0.,0.,-1.,1.);}
+ if((k==2u||k==4u)&&valleyPage()){
+  let root=vec2f(a.a.w,a.c.w)/u.weather.w;
+  if(valleyGap(root)<0.){o.position=vec4f(0.,0.,-1.,1.);}
  }
  o.open=vec2f(1.);
  if(u.art.w>.5&&k<12u){

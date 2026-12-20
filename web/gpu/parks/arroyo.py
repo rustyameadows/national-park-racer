@@ -51,6 +51,46 @@ def ocotillo(seed,lod):
                     m.tube([p,e],[.008,.019],bloom*a.uniform(.96,1.4),.612,4,True)
     return m.output()
 
+def larrea(lod):
+    # Creosote. Old silver stems lean out from the sandy crown, dividing
+    # into light, open fans of fine dark leaflets. Let the sand show through.
+    m=Model()
+    stem=rgb('877260')
+    leaf=rgb('81823b')
+    for i in range(14):
+        r=random.Random(3471+151*i)
+        a=i*2.399+r.uniform(-.39,.39)
+        v=face(a)
+        t=face(a+pi*.5)
+        width=r.uniform(.31,1.08) if i%4 else .28
+        h=r.uniform(1.27,1.56)-.394*width
+        heel=v*.147-Y*.206
+        joint=v*width*.532+Y*(h*.42)
+        tip=v*width+Y*h+t*r.uniform(-.25,.18)
+        if not lod or lod==1 and i%2:
+            m.tube([heel,.35*joint+Y*.086,joint,tip],[.025,.018,.012,.001],stem*r.uniform(.79,1.35),.091,5-lod)
+        for k in range((4,3,1)[lod]):
+            u=face(a+2.171*k)
+            b=.32+(.65 if k==0 else r.random()*.61)
+            q=joint*(1.-b)+tip*b
+            p=q+u*r.uniform(.087,.28)+Y*.105
+            if not lod:m.tube([q,p,p+u*.11+Y*.15],[.008,.005,.0011],stem,.117,4)
+            theta=a+k*1.57
+            scale=r.uniform(.27,.422)*(1.,1.3,1.84)[lod]
+            w=face(theta+pi*.5)*scale*.781
+            up=(u*.317+Y)*scale*1.11
+            shade=leaf*r.uniform(.624,1.38)
+            card(m,p-up*.53,w,up,shade,-.156,5,.48)
+            if lod<2:
+                card(m,p-up*.565,face(theta)*scale*.643,up*.817,shade*.79,.153,1,.42)
+            if k==1 and not lod and i%3==1:
+                # Tiny yellow flowers, not a continuous band of color.
+                for j in range(4):
+                    c=p+w*r.uniform(-.55,.64)+up*r.uniform(.031,.29)
+                    m.tube([p-up*.36,c],[.003,.001],stem,.085,4)
+                    m.tube([c,c+Y*.017],[.017,.01],rgb('e2b337'),.566,5,True)
+    return m.output()
+
 def wash_tree(seed,lod):
     m=Model();r=random.Random(1501*seed+130)
     # The green-barked palo verde and ash-grey smoke tree have very

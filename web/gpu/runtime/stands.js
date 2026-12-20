@@ -44,6 +44,8 @@ export class Contacts{
  }
 }
 function thresholds(k){
+ if(k.startsWith('pitchLetter'))return [38];
+ if(k.startsWith('pitch'))return [42,214];
  if(k==='arch'||k==='spur'||k==='heart')return [43,138,553];
  if(k==='bridalveil')return [11000];
  if(k.startsWith('bore'))return [2060];

@@ -181,13 +181,42 @@ export function entryLift(x,z){
  return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
   curb(u,v,12.854,.562,-26.67,16.438);
 }
-let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot;
+let dumpLane,deskLane,forkLane;
+let bays,forecourt,station,mineApron,bajadaApron,valleyApron,climbingLot,guideLot,cottonLot,coveLot;
 export function arrivals(cx,cz,map,field,fall){
+ if(Math.abs(cx-33042)<285&&Math.abs(cz-29591)<285){
+  dumpLane??=[apron([33030.9,29573.52,33034.62,29576.9,33038.66,29580.02,33050.48,29594.92,33052.45,29598.51,
+   33053.56,29601.51,33049.34,29605.19,33045.14,29602.21,33042.91,29600.18,33032.3,29586.88,33029.89,29582.34,33026.86,29577.03])];
+  paint(dumpLane,cx,cz,map,true);
+ }
+ if(Math.abs(cx-33352)<285&&Math.abs(cz-29658)<285){
+  deskLane??=[apron([33344.1,29672.6,33349.1,29666.2,33352.5,29662,33355,29656.6,33355.25,29653.7,33353.7,29648.4,
+   33352.8,29642.3,33352.5,29637.6,33349,29635,33346,29629,33344,29641,33346,29655,33338,29666])];
+  paint(deskLane,cx,cz,map,true);
+ }
+ if(Math.abs(cx-1314)<285&&Math.abs(cz+8747)<285){
+  forkLane??=[apron([1303,-8750.82,1315.7,-8753.3,1319.9,-8753.5,1323.86,-8751.6,1329.6,-8748.4,
+   1332.1,-8738,1327.2,-8741.8,1320.5,-8744.4,1314,-8745.2,1306.8,-8744.7])];
+  paint(forkLane,cx,cz,map,true,{field,fall});
+ }
+ if(Math.abs(cx-1206)<273&&Math.abs(cz+8880)<285){
+  coveLot??=[apron([1201.8,-8882.4,1203.7,-8888.5,1206.8,-8887.1,1211.5,-8885.6,
+   1211.1,-8881.5,1211.1,-8878.7,1208.3,-8870.4,1204.3,-8869.9,1203.6,-8877.5])];
+  paint(coveLot,cx,cz,map,true,{field,fall});
+ }
+ if(Math.abs(cx-33314)<303&&Math.abs(cz-29760)<334){
+  // The long nose-in row on the *west* of the group road. Only
+  // extend the surface beyond the through lane, keeping its camber.
+  cottonLot??=[apron([33331,29702,33338,29703,33331,29736,33319,29775,33308,29806,
+   33301,29818,33295.4,29815.6,33300,29803,33305.1,29789.9,33310.2,29772.9,
+   33316,29753.5,33321.7,29734.2,33326.8,29718.6])];
+  paint(cottonLot,cx,cz,map,true);
+ }
  if(Math.abs(cx-7968)<300&&Math.abs(cz-960)<300){
   guideLot??=[apron(guideApron)];
   paint(guideLot,cx,cz,map,true,{field,fall});
  }
- if(cx===768&&cz===-64){
+ if(Math.abs(cx-785)<305&&Math.abs(cz+108)<294){
   // Hidden Valley. Two sand islands divide the loop, with the
   // diagonal row between them. Trace the pavement, not the yellow
   // survey line, so visitors can park beyond the nominal lane.

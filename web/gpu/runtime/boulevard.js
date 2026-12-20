@@ -1,3 +1,10 @@
+import {campStones,bench,packBeds} from './camp-bed.js';
+import './camp-white.js';
+import './camp-indian.js';
+import './camp-towers.js';
+import './camp-hidden.js';
+import './camp-ryan.js';
+import './camp-belle.js';
 import {crags} from './queen.js';
 import {horseStones} from './lost-horse.js';
 import {faces} from './skyline.js';
@@ -278,6 +285,8 @@ group([
  [15,3368,1288,6,8,-21,1344,1352.3]
 ]);
 
+packBeds();
+group(campStones,544);
 group(twinBlocks);
 group(faces,1350);
 group(horseStones);
@@ -344,6 +353,7 @@ const seats=[
 });
 function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
 export function foundation(x,z,h,range=0){
+ if((x>=13820&&x<=14460&&z>=1140&&z<=3310)||(x>=-80&&x<=5100&&z>=-9570&&z<=3790))h=bench(x,z,h,range);
  if(x>14375)return sill(x,z,h,range);
  if(x<633||x>3520||z< -114||z>3420||range>1024)return h;
  let low=h;

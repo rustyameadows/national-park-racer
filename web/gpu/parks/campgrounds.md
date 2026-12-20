@@ -1,0 +1,35 @@
+# Joshua Tree campground field notes
+
+PARKBOUND is a miniature interpretation for play. These locations and surfaces are unsuitable for directions, route access, reservations or current operating information. In particular, driving off roads and on paths is a game mechanic.
+
+## What the map means
+
+We used the [park maps](https://www.nps.gov/jotr/planyourvisit/maps.htm), [campground pages](https://www.nps.gov/jotr/planyourvisit/campgrounds.htm), NPS inventories, park photo galleries and individual Recreation.gov site photographs to identify loops, service areas and common equipment. [Regional data sources](sources.md) include the NPS road network, 2022 aerials and USGS 3DEP. The high-resolution reference here is 2017 laser coverage. Aerials and field images sometimes postdate the survey by years.
+
+Our working grid is NAD83 UTM 11N. In metres, east is 576500 + x, north is 3764100 − z. Positive rotations turn a model's X axis toward positive Z. Use world metres here, before kart scale. For a rock sheet the Y reference is absolute elevation. Keep ground contact, visible mesh and the two camera queries together when adjusting a placement.
+
+Each area has its own references and exceptions. The 517 locations in this inventory include groups, a host slot and a bike cluster. They describe the game layout. They are not a count of individually reservable campsites.
+
+| Camp | Drawn areas | Reference and distinguishing features |
+|---|---:|---|
+| [Hidden Valley](https://www.nps.gov/jotr/planyourvisit/hidden-valley-campground.htm) | 44 | The plan skips 4. [Table, ring and pedestal](https://www.flickr.com/photos/joshuatreenp/24976467573). Follow the pockets around the rock faces. |
+| [Belle](https://www.nps.gov/jotr/planyourvisit/belle-campground.htm) | 18 | [Slab table and two separate fire fixtures](https://www.flickr.com/photos/joshuatreenp/12619604945). The outer loop continues through 18. The leaning cap and the kiosk are separate features on the paved approach. |
+| [White Tank](https://www.nps.gov/jotr/planyourvisit/white-tank-campground.htm) | 15 | [Separate grill](https://www.flickr.com/photos/joshuatreenp/24857861523) and [recycling pull-in](https://www.flickr.com/photos/joshuatreenp/25117119329). The asphalt ends at the split. |
+| [Ryan](https://irma.nps.gov/DataStore/Reference/Profile/2297063) | 32 | [Table plaques and short posts](https://www.flickr.com/photos/joshuatreenp/25118362559). Include the bicycle area. |
+| [Black Rock](https://www.nps.gov/jotr/planyourvisit/black-rock-campground.htm) | 99 | [Pale markers and low grates](https://npgallery.nps.gov/AssetDetail/38d68631-eb20-4642-8574-a149547751e1). The separate common horse yard has no individual numbered drives. |
+| [Indian Cove](https://irma.nps.gov/DataStore/Reference/Profile/2297129) | 114 | Includes groups. Distinct east and west loops, triangular registration board, granite-walled amphitheater and a long, sandy approach. |
+| [Cottonwood](https://www.nps.gov/jotr/planyourvisit/cottonwood-campground.htm) | 65 | Two loops and three group areas. [Junction](https://www.flickr.com/photos/joshuatreenp/52389050790), [registration](https://www.flickr.com/photos/joshuatreenp/12750679234), [service loop](https://www.flickr.com/photos/joshuatreenp/12750719804), broad group shade and low grates. |
+| [Sheep Pass](https://irma.nps.gov/DataStore/Reference/Profile/2297128) | 6 | Existing group sites, rounded signs, multiple tables and large grills. Separate rings. |
+| [Jumbo Rocks](https://irma.nps.gov/DataStore/Reference/Profile/2297065) | 124 | Original Skull Rock artwork. Several sites share a pull-in. Preserve the bespoke road mesh, camps and pads. |
+
+## Confidence and field checks
+
+A booking number alone does not locate the table. We matched each plan to road bends, compared clearings to aerials, then checked elevations, slope and shadows in the point returns. Many small items are estimates. Adjacent numbers can be offset by a parking stall or two. A roof or a distinctive fin usually gives a better position than a picnic table. Compare the [park mobility guide](https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm) with current galleries before interpreting recent work. We retained the character of each site while making space for karts.
+
+- `runtime/camp-map.js` holds the seven newer sets of positions, one row per site. Group tables and canopies have extra positions in `camp-services.js`. Sheep Pass is in `heritage.js`. Jumbo Rocks uses `skull/art/camp.map`.
+- `camp-*.js`, `programs.js` and `desks.js` use local hand drawings. Above-ground silhouettes come from individual models. The cut below a formation removes the rounded terrain hump where the survey averaged rocks into the ground.
+- `campgrounds.py`, `facilities.py`, `programs.py`, `desks.py`, `park_signs.py` and `tors.py` supply furniture, signs, utilities, structures and extra granite forms. Regenerate the Joshua Tree kit when changing any mesh. The builder derives tyre support from the same high-detail granite meshes.
+
+## Regression checks
+
+Run `node web/gpu/tests/terrain.mjs /path/to/game/gpu` with a freshly built game. The campground tests are part of this suite. They also run with `QUICK=1 CAMPS=1`. The tests build real terrain pages, check lane widths and crossfalls, inspect marker and fixture IDs, sample uphill approaches, inspect amphitheater benches and paths, and compare stone feet with the underlying ground or a second supporting stone. A clear path is evidence about the game, not a statement about real access.

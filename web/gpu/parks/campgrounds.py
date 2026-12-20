@@ -1,0 +1,347 @@
+"""Joshua Tree campground furnishings. Units are metres.
+
+Every sign can be moved independently of its picnic area. Its plate, clip,
+corners, folded receipt and the numerals have different surface finishes.
+All pieces share the entrance kit's steel, granite aggregate and lumber.
+"""
+from math import cos, sin, pi
+import numpy as np
+from craft import Model, X, Y, Z, O, rgb, norm, face, cross
+from wawona import box
+from hidden_valley import type_line
+from quarters import STEEL, TRIM, BOARD, CAST, TIN, IVORY, BLOCK, PLASTER
+from queen import WOOD, IRON, EDGE, CEMENT, FRAME, STAIN, RUST
+from lettershop import LETTERS
+
+BROWN = rgb('512913')
+RECESS = rgb('36251e')
+GRIT = rgb('b5a189')
+BLACK = rgb('242225')
+BOLT = rgb('a4a09a')
+
+
+def footing(m, p, w, d):
+    # Feet disappear into sand. Do not let an entire footing float between
+    # two terrain samples or put the seat boards at the height of an RV.
+    box(m, p-Y*.115, (w+.04,.276,d+.04), rgb('897965'), CAST)
+
+
+def rail(m, p, w, h, d, tone, skin=CAST):
+    m.beam(p-X*w*.5, p+X*w*.5, h, d, tone, skin, guide=Y, chamfer=.064)
+
+
+def screw(m, at, axis=Z, r=.009):
+    m.tube([at-.002*axis,at+.004*axis,at+.007*axis],[r*1.19,r*1.19,r*.7],BOLT,TRIM,7,True)
+
+
+def seat(m, near, p, w, h=.434):
+    if near:
+        rail(m,p+Y*(h-.034),w-.032,.069,.306,rgb('8c8074'))
+        rail(m,p+Y*h,w,.079,.35,GRIT)
+    else:
+        box(m,p+Y*h,(w,.105,.345),GRIT,CAST)
+    for side in (-1,1):
+        a=p+X*(side*w*.344)
+        box(m,a+Y*.067,(.158,h+.222,.282),CEMENT*.875,CAST)
+        if near:
+            footing(m,a,.16,.28)
+            box(m,a+Y*(h-.081),(.206,.062,.298),CEMENT*.726,CAST)
+            for t in (-1,1):
+                screw(m,a+Y*(h+.039)+Z*t*.112,Y,.013)
+
+
+def picnic(near):
+    m=Model()
+    for t in (-1,1):
+        seat(m,near,Z*t*.732,2.307)
+        p=X*t*.794
+        box(m,p+Y*.241,(.158,.901,.436),CEMENT*.843,CAST)
+        box(m,p+Y*.132,(.167,.181,1.618),CEMENT*.943,CAST)
+        if near:
+            rail(m,p+Y*.628,.164,.081,.547,rgb('867769'))
+            for r in (-1,1):
+                screw(m,p+(X*t*.084+Z*r*.545)+Y*.146,X*t,.022)
+    if near:
+        rail(m,Y*.701,2.275,.094,.732,rgb('9c8b71'))
+        rail(m,Y*.756,2.384,.109,.834,rgb('c3ad91'))
+        for x in (-.794,.794):
+            for z in (-.265,.265):
+                screw(m,X*x+Z*z+Y*.8105,Y,.011)
+    else:
+        box(m,Y*.729,(2.372,.155,.818),GRIT,CAST)
+    return m.output()
+
+
+def bench(near):
+    m=Model()
+    seat(m,near,O,1.87,.417)
+    return m.output()
+
+
+def cylinder(m, y0, y1, r, color, sides):
+    m.tube([Y*y0,Y*y1],r,color,STEEL,sides,True)
+
+
+def fire(near):
+    m=Model()
+    # A hollow steel hoop. The inside is a second, blackened piece of
+    # metal. Leave the open top and the cutout vents visible at eye level.
+    n=48 if near else 14
+    cylinder(m,-.144,.033,.435,rgb('49403a'),n)
+    cylinder(m,.028,.044,.398,rgb('695e54'),n)
+    outside=rgb('464240')
+    for j in range(n):
+        a=2*pi*j/n
+        b=2*pi*(j+1)/n
+        p,q=face(a),face(b)
+        out=face((a+b)*.5)
+        low=.111 if near and j%4==0 else -.077
+        tint=outside*(1+.101*cos(7*a))
+        def loop(r,h):return p*r+Y*h,q*r+Y*h
+        def skirt(r,y,z,t,normal):
+            i,k=loop(r,y)
+            l,u=loop(r,z)
+            m.quad([k,i,l,u] if normal>0 else [i,k,u,l],out*normal,t,STEEL)
+        skirt(.442,low,.287,tint,1)
+        skirt(.425,low,.287,BLACK,-1)
+        a0,b0=loop(.425,.287)
+        a1,b1=loop(.442,.287)
+        m.quad([a0,b0,b1,a1],Y,FRAME,STEEL)
+        if near and low>0:
+            skirt(.442,.026,.058,RUST*.84,1)
+        if near:
+            # Rolled upper lip and oxide stains.
+            skirt(.449,.267,.285,rgb('595354'),1)
+            if j%8==3:
+                screw(m,out*.44+Y*.211,out,.014)
+    if near:
+        for i in range(13):
+            d=face(i*2.4)
+            pos=d*(.068+.103*(1+cos(i*17)))+.063*Y
+            m.oval(pos,np.array([.064,.036,.045])*(1+.3*sin(i)),rgb(['39322d','2e2a2a','94877b'][i%3]),CAST,
+                   sides=5,segments=3,grain=.23)
+        for a in (.46,3.587):
+            v=face(a)
+            u=cross(v,Y)
+            h=v*.482+Y*.213
+            m.tube([h-u*.093-v*.052,h-u*.093,h+u*.093,h+u*.093-v*.052],.012,IRON,STEEL,7)
+    return m.output()
+
+
+def sunken(near):
+    # Low horseshoe-shaped firebox. Grate at the closed end, the front
+    # half open for wood. Cottonwood photo 05, Black Rock NPS site 21.
+    m=Model()
+    n=24 if near else 8
+    ring=[-X*.534-Z*.444,X*.534-Z*.444]
+    for j in range(n+1):
+        ring.append(X*.534*cos(j*pi/n)+Z*(.063+.427*sin(j*pi/n)))
+    floor=Y*.013
+    for i,a in enumerate(ring):
+        b=ring[(i+1)%len(ring)]
+        v=norm(cross(Y,b-a))
+        oxide=rgb('59342b')*(.894+.18*sin(1.47*i))
+        q=v*.019
+        m.quad([a-.156*Y,a+Y*.155,b+Y*.155,b-.156*Y],v,oxide,STEEL)
+        m.quad([a-q+Y*.155,a-q-.156*Y,b-q-.156*Y,b-q+Y*.155],-v,BLACK,STEEL)
+        m.quad([a+Y*.155,a-q+Y*.155,b-q+Y*.155,b+Y*.155],Y,FRAME,STEEL)
+        # Non-degenerate ash bed triangles.
+        m.quad([floor+a,floor+.018*a,floor+.018*b,floor+b],Y,rgb('554a47')*(1.+.16*sin(i)),CAST)
+        if near:
+            m.quad([a+Y*.118+v*.002,a+Y*.155+v*.002,b+Y*.155+v*.002,b+Y*.118+v*.002],v,IRON,STEEL)
+    for sign in (-1,1):
+        end=X*.537*sign
+        box(m,end+Y*.166-Z*.24,(.022,.138,.421),BLACK,STEEL)
+        if near:
+            p=end*1.12+Y*.18-Z*.239
+            m.tube([p-end*.125-Z*.064,p-Z*.064,p+Z*.064,p-end*.125+Z*.064],.012,TIN*.7,TRIM,7)
+            screw(m,end+Y*.212-Z*.415,sign*X,.012)
+    for z in (-.433,-.05):
+        box(m,Y*.181+Z*z,(1.072,.106,.025),IRON,STEEL)
+    if near:
+        for j in range(12):
+            p=Y*.226+Z*(-.412+j*.031)
+            m.tube([p-X*.535,p+X*.535],.009,IRON*(1.+.16*cos(j)),STEEL,6)
+        for i in range(23):
+            pos=X*(sin(i*1.874)*.388)+Z*(.06+cos(i*3.49)*.222)+Y*.033
+            m.oval(pos,np.array([.057,.025,.044])*(1.+.356*sin(i)),rgb(['514339','211e1e','988977'][i%3]),
+                   CAST,sides=5,segments=3,grain=.23)
+    else:
+        box(m,Y*.216-Z*.243,(1.07,.029,.376),BLACK,STEEL)
+    return m.output()
+
+
+def lift_rack(near, hitch=False):
+    m=Model()
+    metal=IRON if hitch else rgb('aaa49a')
+    span=2.38 if hitch else 1.49
+    h=1.107 if hitch else .912
+    n=10 if near else 6
+    if hitch:
+        m.tube([X*u*span+Y*h for u in (-1,1)],.047,metal,STEEL,n,True)
+        for t in (-1,1):
+            p=X*t*(span-.061)
+            m.tube([p-Y*.24,p+Y*h],.052,metal,STEEL,n,True)
+            if near:
+                m.tube([p+Y*(h-.094),p+Y*(h-.042)],.061,TIN*.483,TRIM,n)
+                screw(m,p+Z*.061+Y*(h-.065),Z,.012)
+    else:
+        # Ryan #32. A single bowed rail, wheel slots and two spread feet.
+        m.tube([-X*span-Y*.18,-X*span+Y*(h-.092),-X*(span-.063)+Y*h,X*(span-.063)+Y*h,
+                X*span+Y*(h-.092),X*span-Y*.18],.032,metal,TRIM,n,True)
+        for y in (.116,.671):
+            m.tube([X*t*span+Y*y for t in (-1,1)],.019,metal,TRIM,n)
+        for t in (-1,1):
+            p=X*t*span
+            m.tube([p-Z*.495,p+Z*.495],.035,metal,TRIM,n,True)
+            for s in (-1,1):
+                m.tube([p+Z*s*.494,p+Y*(h-.056)],.017,metal,TRIM,n)
+        for j in range(7):
+            p=X*(j-3)*.416
+            for s in (-1,1):
+                q=p+s*.071*X
+                m.tube([q+Y*.116,q+Y*(h-.028)],.012,metal,TRIM,6)
+    return m.output()
+
+
+def grill(near):
+    m=Model()
+    cylinder(m,-.227,.039,.173,rgb('67564b'),10)
+    cylinder(m,.013,.686,.071,IRON,12)
+    cylinder(m,.059,.111,.087,FRAME,12)
+    box(m,Y*.652,(.818,.036,.583),BLACK,STEEL)
+    box(m,Y*.779-Z*.287,(.837,.272,.021),IRON,STEEL)
+    for t in (-1,1):
+        x=X*t*.411
+        box(m,x+Y*.787,(.021,.293,.596),IRON,STEEL)
+        if near:
+            for h in (.685,.824,.933):
+                m.tube([x+Y*h+Z*z for z in (-.307,.32)],.013,FRAME,STEEL,7,True)
+            for z in (-.26,.249):
+                screw(m,x*1.025+Y*.776+Z*z,X*t,.014)
+            p=Y*.852+x*1.22
+            m.tube([p-Z*.13-x*.235,p-Z*.13,p+Z*.13,p+Z*.13-x*.235],.012,TIN,STEEL,6)
+            for i in range(7):
+                q=p+Z*(i-3)*.032
+                m.tube([q-.011*Z,q+.011*Z],.023,IRON,STEEL,6)
+    if near:
+        for h in (.703,.864):
+            for x in (-.381,.381):
+                m.tube([Y*h+X*x+Z*z for z in (-.281,.291)],.013,TIN*.62,TRIM,7,True)
+            for j in range(16):
+                p=Z*(j*.035-.263)+Y*h
+                m.tube([p-X*.401,p+X*.401],.0087,IRON*(1.287+.398*cos(j)),STEEL,5)
+    else:
+        box(m,Y*.852,(.804,.021,.55),FRAME,STEEL)
+    return m.output()
+
+
+def stake(near, slip, region=None):
+    m=Model()
+    white=region in ('black','cotton')
+    wood=rgb('ddd9c8') if white else rgb('a47854')
+    if near:
+        m.beam(-Y*.316,Y*1.073,.154,.13,wood,BOARD,guide=X,chamfer=.084)
+        box(m,Y*.044,(.16,.069,.134),wood*.723,BOARD)
+        for x in (-.056,.048):
+            a=Y*1.012+X*x+Z*.066
+            m.plate(a+Y*.017,X*.0013,Y*.027,STAIN*.76,STEEL)
+    else:
+        box(m,Y*.402,(.152,1.34,.131),wood,BOARD)
+    center=Y*.9
+    # Both approaches can read a post, even at a fork in the sand.
+    for t in (-1,1):
+        p=center+Z*.082*t
+        box(m,p,(.31,.22,.036),IVORY,STEEL)
+        box(m,p+Z*.019*t,(.294,.204,.006),rgb('b25128') if region=='cotton' else BROWN,STEEL)
+        if near:
+            for x in (-.127,.127):
+                screw(m,p+Z*.022*t+X*x,Z*t,.005)
+        if slip:
+            mark=Z*t*.069+Y*.577
+            box(m,mark,(.144,.196,.008),rgb('ecd7ae'),STEEL)
+            box(m,mark+Z*t*.007+Y*.061,(.144,.072,.006),rgb('e2ddcc') if white else rgb('cb4922'),STEEL)
+            if near:
+                for i in range(3):
+                    m.plate(mark+Z*t*.006-Y*(.013+.024*i),X*t*.047,Y*.0021,rgb('72584a'),STEEL)
+        if near:
+            p=Z*.074*t+Y*.696
+            m.tube([p-X*.058,p+X*.058],.012,FRAME,TRIM,7,True)
+            box(m,p+Z*t*.008-Y*.021,(.045,.052,.021),TIN,TRIM)
+            screw(m,p+Z*t*.019,Z*t,.007)
+    return m.output()
+
+
+def palapa(near, w=7.6, d=5.9):
+    # The grouped sites have shallow, seamed sheet roofs with brown
+    # pipe posts slightly inset. Keep the swept floor open on every side.
+    m=Model()
+    span=w*.5-.798
+    side=d*.5-.671
+    columns=[-span,0.,span] if w>10 else [-span,span]
+    skin=rgb('dbc9b0')
+    metal=rgb('714e38')
+    box(m,-Y*.194,(w-1.21,.481,d-.927),rgb('aa9982'),CAST)
+    box(m,Y*2.313,(w,.101,d),skin,TRIM)
+    for t in (-1,1):
+        p=Z*(d*.5-.012)*t
+        box(m,p+Y*2.279,(w+.02,.122,.047),skin*.798,TRIM)
+        q=X*t*(w*.5-.012)
+        box(m,q+Y*2.281,(.052,.137,d+.048),skin*.812,TRIM)
+        box(m,Z*side*t+Y*2.211,(w-.22,.116,.108),metal,STEEL)
+        for x in columns:
+            u=Z*side*t+X*x
+            m.tube([u-Y*.032,u+Y*2.19],.066,metal,STEEL,12 if near else 6,True)
+            if near:
+                for h in (.061,2.129):
+                    box(m,u+Y*h,(.213,.028,.193),metal*.774,STEEL)
+                    for j in (-1,1):
+                        screw(m,u+Z*.069*j+X*.079+Y*(h+.015),Y,.014)
+                m.tube([u+Y*.071,u+Y*.181],.075,IRON,STEEL,9)
+                box(m,u+Y*2.193,(.319,.156,.153),metal*1.072,STEEL)
+                for j in (-1,1):
+                    screw(m,u+Z*.076*t+X*.112*j+Y*2.184,Z*t,.019)
+    if near:
+        # A rolled ridge between each pair of folded sheet panels.
+        sheets=round(w/.55)
+        for j in range(1,sheets):
+            q=X*(w*(j/sheets-.5))
+            box(m,q+Y*2.365,(.041,.023,d-.059),skin*.913,TRIM)
+            box(m,q+Y*2.269,(.037,.022,d-.054),skin*.73,TRIM)
+            if j%3==1:
+                box(m,q+Y*2.224,(.057,.078,d-.078),metal,STEEL)
+            if j%2:
+                for t in (-1,1):
+                    screw(m,q+Z*(d*.5+.012)*t+Y*2.295,Z*t,.012)
+        for q in columns:
+            m.plate(X*q+Y*.0471,X*.008,Z*(d*.5-.483),rgb('8e7b69'),CAST)
+    return m.output()
+
+
+def plaque(near):
+    m=Model()
+    box(m,O,(.239,.089,.011),IVORY,STEEL)
+    box(m,Z*.0057,(.23,.082,.004),BROWN,STEEL)
+    if near:
+        for t in (-1,1):
+            screw(m,Z*.007+X*t*.104,Z,.005)
+    return m.output()
+
+
+def digit(letter):
+    # Numerals are real geometry instead of hundreds of unique textures.
+    m=Model()
+    type_line(m,O,letter,.079,.134)
+    return m.output()
+
+
+def build(lib):
+    for key,fn in [('Table',picnic),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),
+                   ('Shade',palapa),('Wide',lambda n:palapa(n,9.5,7.7)),('Long',lambda n:palapa(n,13,7.7)),
+                   ('Firebox',sunken),('Rack',lift_rack),('Rail',lambda n:lift_rack(n,True)),
+                   ('Ivory',lambda n:stake(n,True,'black')),('Chalk',lambda n:stake(n,False,'cotton')),
+                   ('Slip',lambda n:stake(n,True)),('Stake',lambda n:stake(n,False))]:
+        lib.add('pitch'+key,56,[fn(near) for near in (True,False)])
+    for glyph in '0123456789ABG':
+        assert glyph in LETTERS, glyph
+        lib.add('pitchLetter'+glyph,56,[digit(glyph)])

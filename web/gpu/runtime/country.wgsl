@@ -808,7 +808,11 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  let margin=(1.-smoothstep(.054-aa,.064+aa,abs(gap-(3.26+.136*east))))*
     (1.-joint*smoothstep(-1.08,-.18,outerLane));
  let wayside=desert&&abs(p.x+1381.)<59.&&abs(p.z-9785.)<51.;
- let path=exists*(1.-smoothstep(.63,.97,a.a*.125+.237*(grit.g-.5)));
+ let program=desert&&p.x>1186.&&p.x<1218.&&p.z> -9042.&&p.z< -8874.;
+ let walk=desert&&p.x>33403.&&p.x<33471.&&p.z>29610.&&p.z<29693.59;
+ let groupWalk=desert&&p.x>33296.&&p.x<33421.&&p.z>29693.4&&p.z<29826.;
+ let scalePath=select(select(1.,1.-.542*smoothstep(29694.,29713.,p.z),groupWalk),.498,program);
+ let path=exists*(1.-smoothstep(.63,.97,a.a*.125*scalePath+.237*(grit.g-.5)));
  let deck=max(max(length(p.xz-vec2f(-1398.8,9801.05))-6.16,9799.1-p.z),p.x+1395.28);
  let terrace=1.-smoothstep(-.059,.039,deck);
  let concrete=select(.0,exists*max(terrace,1.-smoothstep(.933,1.042,a.a*.125+.027*(grit.g-.5))),wayside);
@@ -866,6 +870,13 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let fadeOut=1.-smoothstep(79.,233.,dist);
   asphalt=mix(asphalt*(1.+.094*fadeOut),vec3f(.632,.603,.494),ink*age*fadeOut);
  }
+ if(desert&&kind==3.&&abs(p.x-33314.)<31.&&abs(p.z-29760.)<61.){
+  // The three groups share the same parking strip.
+  let west=bays(p.xz,vec2f(33330.8,29704.),vec2f(33322.,29734.6),11.,-5.04,.0,groundPixel);
+  let south=bays(p.xz,vec2f(33322.,29734.6),vec2f(33306.2,29789.),19.,-5.09,.0,groundPixel);
+  let bend=bays(p.xz,vec2f(33306.2,29789.),vec2f(33297.45,29811.4),8.,-5.04,.0,groundPixel);
+  asphalt=mix(asphalt*1.16,vec3f(.757,.712,.607),max(max(west,south),bend)*min(.87,.16+age));
+ }
  if(desert&&kind==3.&&dist<275.&&p.x>680.&&p.x<3380.){
   let mark=pulloutPaint(p.xz,groundPixel);
   let clarity=1.-smoothstep(100.,274.,dist);
@@ -893,6 +904,16 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   color=mix(color,dust*(.68+.489*grit.g+.3*(fines.g-.45)),gritBank*exists);
  }
  color=mix(color,gravel*(.626+.74*fines.r),path);
+ if(program){
+  let compact=sat(.312+.416*grit.g+.262*fines.r+.128*(rock.g-.452));
+  let sand=mix(vec3f(.397,.284,.193),vec3f(.654,.516,.371),compact);
+  let edge=a.a*.125*scalePath+.297*(grit.g-.5)+.214*(chip.g-.488);
+  let verge=1.-smoothstep(.696,1.222,edge);
+  let core=1.-smoothstep(.617,.839,edge);
+  let scuff=mix(1.,.847,exp(-sq((edge-.776)*9.)));
+  let walkSand=sand*max(.46,.983+.46*(grit.r-.494)+.38*(fines.b-.451)-.061*wear)*scuff;
+  color=mix(color,walkSand,(verge*.52+core*.469)*exists);
+ }
  let outer=(p.xz-u.panorama.xy)/(u.panorama.z*2.)+.5;
  let alignment=textureSampleLevel(regionalWay,linearSampler,outer+.5/u.panorama.z,0.).rg;
  let reach=(1.-exists)*(1.-smoothstep(.327,.479,max(abs(outer.x-.5),abs(outer.y-.5))));
@@ -950,6 +971,15 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let shoulder=max(lane,tarEdge*.91)*zone*(1.-wedge*edge);
   color=mix(color,cobble,shoulder);
   color=mix(color,mix(cobble,tarmac,smoothstep(-.18,.19,cut+.43*(grit.r-.479))),sat(edge*wedge+edge*(1.-smoothstep(7.,9.,r))));
+ }
+ if(walk){
+  let deck=1.-smoothstep(.708,.832,a.a*.125+.045*(grit.g-.48));
+  let edge=smoothstep(.6,.735,a.a*.125);
+  let south=p.z>29678.&&p.x<33412.;
+  let joint=abs(fract(select((p.x-p.z*.81)*.525,p.z*.604,south))-.5);
+  let face=mix(vec3f(.207,.171,.142),vec3f(.388,.339,.281),smoothstep(29673.,29676.,p.z));
+  let bill=face*(.568+.657*grit.g+.222*fines.r)*(1.-edge*.112)*mix(.638,1.,smoothstep(.004,.023,joint));
+  color=mix(color,bill,exists*deck*(1.-road));
  }
  if(wayside){
   let seam=abs(fract((p.x+.127*p.z)/3.19)-.5);
@@ -1277,6 +1307,19 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
   if(bond){shade=(.387+.787*tooth+.409*sand)*shift;}
   if(timber){shade=.388+1.05*wood.r+.168*grit.g;}
   var base=albedo*shade;
+  if(stucco&&a>.160){
+   let worn=smoothstep(.55,.733,.34*patches.r+.47*grit.g+.19*fleck.b);
+   let band=1.-smoothstep(.012,.53,t.y-.33*(patches.r-.446));
+   let trowel=.952+.67*(sand-.48)+.613*(patches.g-.511)+.164*(grit.a-.5);
+   base=albedo*max(.436,trowel)*mix(vec3f(1.),vec3f(.472,.374,.276),.612*worn+.623*band);
+  }
+  if(a>.243&&a<.258){
+   let seep=1.-smoothstep(.021,.527,t.y+.22*(grit.b-.48));
+   let smudge=smoothstep(.561,.69,patches.r*.433+grit.r*.359+fleck.g*.208);
+   let rim=1.-smoothstep(.038,.463,t.y);
+   let finish=1.+.381*(patches.b-.46)+.356*(tooth-.472)-.097*rim;
+   base=albedo*finish*mix(vec3f(1.),vec3f(.36,.332,.265),.44*seep+.41*smudge);
+  }
   let aggregate=a>.45&&a<.48;
   let cotton=a>.62&&a<.65;
   let grid=i.uv*vec2f(1.9,1.);
@@ -1626,6 +1669,45 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    let northFace=q.x>11100.&&q.x<13224.&&q.z< -5950.;
    let ranch=q.x>1390.&&q.x<2195.&&q.z>2776.&&q.z<3450.;
    let crossing=abs(q.x-758.)<92.&&abs(q.z+43.)<86.;
+   // Pale freshly exposed rock amid iron-stained blocks. Local geometry
+   // supplies the large seams. Only occasional thin veins cross the face.
+   let cove=k==34u&&q.x> -27.&&q.x<3450.&&q.z> -9370.&&q.z< -7170.;
+   if(cove){
+    let bark=q-vec3f(1000.,-300.,-9000.);
+    let sheet=dot(bark,vec3f(.044,-.118,-.037))+.173*(run.g-.5)+.056*(g.r-.45)+.013*(small.r-.45);
+    let w=abs(fract(sheet+.55)-.5);
+    let finger=smoothstep(.55,.736,.683*veins.r+.44*run.g+.193*(g.r-.46));
+    let trough=(1.-smoothstep(.003,.016+min(.126,fwidth(w)),w))*finger;
+    let split=sat(.884*trough+.668*i.ink.g+.412*(g.g-.431));
+    let dike=(1.-smoothstep(.006,.014+fwidth(w)*.51,abs(w-.191)))*(1.-finger);
+    let bleach=sat(2.62*veins.r+2.38*run.g+1.432*g.r+.614*small.g-2.96);
+    let lightFace=sat(.513*bleach+.492*t+.342*dike+.177*normal.y);
+    let veinTone=mix(vec3f(.294,.205,.164),vec3f(.769,.69,.629),lightFace);
+    let speckle=clamp(.821+.653*(veins.g-.491)+1.04*(g.r-.474)+.831*(small.r-.49)+.561*(quartz.g-.5)+.301*quartz.a,.326,1.623);
+    let faceColor=veinTone*speckle*mix(.742,1.,sat(i.uv.x+.144))*(1.-.641*split);
+    let edges=relief(p,n,.416*veins.r+.078*g.g+.197*run.g-.062*split+.022*dike,.214);
+    n=normalize(mix(n,edges,.418));
+    albedo=mix(albedo,faceColor*i.extra.rgb,.71);
+    ao*=.932+.068*smoothstep(.03,.64,i.uv.x);
+   }
+   // Around Belle and White Tank the upper faces bleach warm white. A
+   // weathering front runs down older joints. Keep the sandy undercut
+   // darker than the wind-polished crown rather than tinting the sky.
+   if(k==34u&&q.x>13714.&&q.x<14420.&&((q.z>1100.&&q.z<1516.)||(q.z>2982.&&q.z<3420.&&q.x<14399.))){
+    let eastWash=q.z>2982.;
+    let w=dot(q-vec3f(14000.,-99.,1320.),vec3f(.059,.217,.039))+.084*(run.g-.46)+.028*(g.r-.452);
+    let bank=abs(fract(w+.393)-.5);
+    let mineralJoint=(1.-smoothstep(.003,.018+fwidth(w)*.532,bank))*smoothstep(.376,.616,veins.r);
+    let weather=sat(.46*stainLine+.289*veins.r+.245*run.g+.082*(quartz.g-.49));
+    let sand=sat(.188+.717*t+.396*n.y-.267*weather+.336*i.uv.x);
+    let crust=mix(vec3f(.271,.176,.101),vec3f(.908,.816,.733),sand);
+    let grain=clamp(.981+.913*(veins.g-.512)+1.071*(g.r-.477)+.71*(quartz.g-.496)+.527*(small.g-.5),.383,1.585);
+    let patina=sat(.53*mineralJoint+.457*i.ink.g+.641*(weather-.51));
+    let bleached=crust*i.extra.rgb*grain*mix(.784,1.,sat(i.uv.x+.04))*(1.-.768*patina);
+    albedo=mix(albedo,bleached,select(.742,.677,eastWash));
+    let split=relief(p,n,.422*veins.r+.148*g.g+.19*run.g-.153*mineralJoint,.376);
+    n=normalize(mix(n,split,.49));
+   }
    if(crossing&&k==34u){
     // Concentrate iron staining on the main fissures cut into this
     // particular crag. Preserve the unbroken granite between the joints.
@@ -1787,7 +1869,9 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  if(isStone||wood>.2){l+=spec(n,v,u.sun.xyz,.59-.27*wet,vec3f(.027))*vis*(.38+.53*wet);}
  if(k==34u){
   let rift=clamp(.56+.61*reliefData.x-.249*hidden,.27,1.);
-  l*=mix(1.,rift*mix(.33,.863,smoothstep(.34,.891,i.uv.x)),range);
+  let shaded=rift*mix(.33,.863,smoothstep(.34,.891,i.uv.x));
+  let cove=desert&&q.x> -27.&&q.x<3450.&&q.z> -9370.&&q.z< -7170.;
+  l*=mix(1.,select(shaded,mix(.984,shaded,.682),cove),range);
  }
  l*=mix(vec3f(1.),vec3f(.753,.813,1.),hidden);
  return vec4f(openAir(p,v,l),alpha);
