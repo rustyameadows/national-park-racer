@@ -73,6 +73,14 @@ LETTERS = {
  'p': 'M0 5 L0 18 M0 9 C-.1 3 8.3 3 8.3 9 C8.3 15 0 15.4 0 9',
  'r': 'M.1 5 L.1 14 M.1 9 Q2 5 6.5 5',
  't': 'M2 1.1 L2 14 M0 5 L5.1 5',
+ 'u': 'M.2 5 L.2 10 C.2 15.7 8 15.3 8 10 M8 5 L8 14',
+ 's': 'M7.4 5.9 C3 3.2 -4 6.8 3.7 9.4 C12.9 11.9 5 16 .1 13.1',
+ 'l': 'M.5 0 L.5 14',
+ 'k': 'M0 0 L0 14 M7.6 5 L0 11 M3 9 L8 14',
+ 'c': 'M7.5 6 C-2 1 -2 17 7.8 13',
+ 'v': 'M.1 5 L3.9 14 L8 5',
+ 'y': 'M.1 5 L3.7 13 M8 5 L2 18',
+ 'g': 'M8 5 L8 14 Q8 20 .5 17 M8 9 C8 3 .2 3 .2 9 C.2 15 8 15 8 9',
 }
 
 def contours(commands):
@@ -104,7 +112,7 @@ def contours(commands):
 
 def lay(pen, mapping, label, x, mid, width, height, weight, space=.32):
     """Lay out by actual strokes and preserve the little changes in baseline."""
-    widths = {'J':8.95,'I':1.,'i':1.,'m':12.,'f':5.,'r':6.,'t':5.,' ':7.}
+    widths = {'J':8.95,'I':1.,'i':1.,'l':1.,'m':12.,'f':5.,'r':6.,'t':5.,' ':7.}
     spans = [widths.get(c,8. if c.islower() else 10.) for c in label]
     advance = space*14
     aspect = width/(sum(spans)+advance*(len(label)-1))
@@ -141,7 +149,13 @@ def planks(pen, ss):
     lay(pen,reverse,'NATIONAL PARK',375,238,543,54,.153,.357)
     for i,word in enumerate(['16 FT   0 IN','Left Lane','Right Lane','OPEN']):
         # Small boards on the two shade roofs and approach island.
-        lay(pen,np.array([0,0,1,1])*ss,word.upper(),264+508*i,1818,409,67,.153,.398)
+        tr = np.array([0,0,1,1])*ss
+        if i:
+            lay(pen,tr,word,264+508*i,1818,392,62,.147,.313)
+        else:
+            for label,x,y,w,h in [('16',129,1818,88,55),('FT',218,1825,61,39),
+                                  ('0',325,1818,42,55),('IN',396,1825,53,39)]:
+                lay(pen,tr,label,x,y,w,h,.161,.346)
 
 
 # Inset painted portions of the wood. Follow the contours of the old
@@ -242,6 +256,29 @@ def aggregate(stencils):
     store(1,1464,color)
 
 
+def rates(stencils):
+    # Typeset only stable headings. Price columns are left off the
+    # miniature so it can never be mistaken for current park fees.
+    paper = Image.new('L',(1116,946))
+    p = ImageDraw.Draw(paper)
+    tr = np.array((0.,0.,2.,2.))
+    lay(p,tr,'Joshua Tree National Park',163,21,286,16,.153,.247)
+    for y,title,width in ((59,'INTERAGENCY PASSES',157),(234,'PARK PASSES',106),(362,'PASSES AND PAYMENTS',173)):
+        lay(p,tr,title,14+width*.5,y,width,10.3,.169,.283)
+    for j,text in enumerate(['Annual Pass','Senior Annual Pass','Senior Pass','Access','Military','Park Vehicle','Motorcycle','Per Person','Park Annual']):
+        col,row=[(0,91),(0,123),(0,154),(1,91),(1,135),(0,267),(0,303),(1,267),(1,303)][j]
+        width=6.423*len(text)
+        left=18+274*col
+        lay(p,tr,text,left+.5*width,row,width,9.2,.174,.27)
+        for t in range(2):
+            length=(4*j+t)%5+5
+            for k in range(length):
+                x=2*(left+k*15)
+                h=2*(row+11+t*5)
+                p.rectangle((x,h,x+7+(83*j+11*k+t)%18,h+4),115)
+    stencils[2].paste(paper.resize((558,473),Image.Resampling.LANCZOS),(1466,1500))
+
+
 def mask():
     """R holds plank lettering. GB hold light and dark relief on the carved wood."""
     ss = 2
@@ -258,6 +295,7 @@ def mask():
     for i,sigma in [(1,12),(2,41)]:
         stencils[i].paste(matte.filter(ImageFilter.GaussianBlur(sigma)),(1455,0))
     aggregate(stencils)
+    rates(stencils)
     data = Image.merge('RGB',stencils)
     out = io.BytesIO()
     data.save(out,format='PNG',compress_level=8)

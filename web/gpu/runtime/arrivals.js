@@ -1,5 +1,6 @@
 // Joshua Tree. All coordinates in local park metres. Right is the
 // arriving visitor's right. Forward is uphill, towards the interior.
+import {westPlaza} from './forecourt.js';
 import {flourish} from './april.js';
 import {paint,sweep} from './pullouts.js';
 
@@ -73,6 +74,13 @@ function bed(q,u,v){
 }
 export function landingY(x,z,h){
  if(!((x< -8000&&x> -8850&&z< -8110&&z> -8750)||(x>12330&&x<12444&&z< -6930&&z> -7220)||(z>37200&&z<37321&&x>34540&&x<34638)))return h;
+ if(x> -8270&&x< -8000){
+  const q=plaza,dx=x-q.x,dz=z-q.z;
+  const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
+  const strip=ease((36-Math.abs(u-2))/15)*ease((106-Math.abs(v+11))/32);
+  const lot=ease((25-Math.abs(u+21))/9)*ease((43-Math.abs(v+12))/11);
+  return h+(q.level+q.rise*v-h)*Math.max(strip,lot);
+ }
  const q=x<0?west:z>0?south:north;
  const dx=x-q.x,dz=z-q.z;
  const u=dx*q.c+dz*q.s,v=dx*q.s-dz*q.c;
@@ -90,8 +98,29 @@ function apron(xy){
  const x=Math.floor(Math.min(...xy.filter((_,i)=>!(i%2))))-4,z=Math.floor(Math.min(...xy.filter((_,i)=>i%2)))-4;
  return sweep([x,z,xy.map((v,i)=>Math.round((v-(i%2?z:x))*2))]);
 }
-let bays;
+// Keep wheel, hull and road contacts in the same survey frame. Each
+// island is a capsule. Round off just the last 15 cm at the tire.
+function curb(u,v,x,r,lo,hi){
+ return .139*ease((r+.15-Math.hypot(u-x,Math.max(0,lo+r-v,v-hi+r)))/.309);
+}
+export function entryLift(x,z){
+ if(Math.abs(x-plaza.x)>39||Math.abs(z-plaza.z)>56)return 0;
+ const dx=x-plaza.x,dz=z-plaza.z;
+ const u=dx*plaza.c+dz*plaza.s,v=dx*plaza.s-dz*plaza.c;
+ return curb(u,v,-1,1.72,-46.62,25.73)+curb(u,v,6.51,1.72,-46.62,22.45)+
+  curb(u,v,12.854,.562,-26.67,16.438);
+}
+let bays,forecourt;
 export function arrivals(cx,cz,map){
+ if(Math.abs(plaza.x-cx)<392&&Math.abs(plaza.z-cz)<392){
+  forecourt??=[
+   shape(plaza,[-2,-94,-3,-80,-6.5,-63,-9.75,-47,-11.6,-31,-11.6,23,-10.91,32,
+     -9.5,41,-6,55,-3.4,72,-2,86,3.74,86,5.16,72,7.85,60,14.67,40,16.79,31,
+     17.52,22,17.52,-22,17.04,-36,15.71,-45,12.12,-56,6.41,-74,4.31,-85,3.93,-94]),
+   shape(plaza,[-8,-39,-11.3,-31.46,-18.1,-28.2,-21.67,-24.4,-21.67,6.11,-18.5,9.8,-12,13.2,-8,19])
+  ];
+  paint(forecourt,cx,cz,map,true);
+ }
  if(!monuments.some(([q])=>Math.abs(q.x-cx)<315&&Math.abs(q.z-cz)<315))return;
  bays??=[
   // Utah Trail west shoulder and the unstriped pair of aprons at Cottonwood.
@@ -104,6 +133,12 @@ export function arrivals(cx,cz,map){
 
 export function arrivalClear(x,z,r){
  if(x< -8840||x>34672)return false;
+ if(Math.abs(plaza.x-x)<79&&Math.abs(plaza.z-z)<107){
+  const dx=x-plaza.x,dz=z-plaza.z;
+  const u=dx*plaza.c+dz*plaza.s,v=dx*plaza.s-dz*plaza.c;
+  return (u> -13.2-r&&u<18.6+r&&v> -50-r&&v<31+r)||
+   (u> -35-r&&u<0&&v> -32-r&&v<12+r);
+ }
  const q=x<0?west:x>30000?south:north;
  if(Math.abs(q.x-x)>31||Math.abs(q.z-z)>35)return false;
  const dx=x-q.x,dz=z-q.z;
@@ -111,6 +146,7 @@ export function arrivalClear(x,z,r){
  return Math.abs(u)<20.9+r&&v> -17-r&&v<3.7+r;
 }
 export function welcome(cx,cz,put,colliders,stain,base,arms){
+ if(Math.abs(plaza.x-cx)<455&&Math.abs(plaza.z-cz)<455)westPlaza(plaza,cx,cz,put,colliders,stain,base);
  for(const [q,x1,z1,x2,z2] of monuments){
   if(Math.abs(cx-q.x)>412||Math.abs(cz-q.z)>412)continue;
   for(const entry of [true,false]){

@@ -9,6 +9,7 @@ import {riverX,riverZ,onBridge,spanHeight} from '../runtime/mora.js';
 import {spans,boards} from '../runtime/garden.js';
 import {heights} from '../runtime/keys.js';
 import {skylight} from '../runtime/skylight.js';
+import {plaza,entryLift} from '../runtime/arrivals.js';
 import {Field} from '../runtime/contours.js';
 import {Banks} from '../runtime/water.js';
 import {unpack,contact,roadWidth,surface} from '../runtime/land.js';
@@ -212,6 +213,46 @@ function testBoundaries(f){
  assert(kit.meshes.gateEntry[0][0]>kit.meshes.gateEntry[1][0]*8);
 }
 
+function stationLane(q,p,lane,lo,hi,width){
+ const {colliders}=p.vegetation;
+ let h;
+ for(let j=0;j<=Math.round((hi-lo)*4);j++){
+  const t=lo+j*.25,u=lane(t);
+  const [x,z]=q.at(u,t);
+  const y=contact(p,x,z)+entryLift(x,z);
+  assert(h==null||Math.abs(h-y)<.061,'step at '+u+'/'+t);
+  h=y;
+  for(const shift of [-width,0,width]){
+   const [a,b]=q.at(u+shift,t);
+   assert.equal(surface(p,a,b),5,'asphalt at '+(u+shift)+'/'+t);
+   assert.equal(entryLift(a,b),0,'curb lies in marked lane at '+(u+shift)+'/'+t);
+   assert(Math.abs(contact(p,a,b)-y)<.079,'crossfall at '+(u+shift)+'/'+t);
+  }
+  for(let i=0;i<colliders.length;i+=5){
+   assert(Math.hypot(x-colliders[i],z-colliders[i+1])>width+colliders[i+2],
+    'blocked at '+u+'/'+t+' by '+colliders[i]+','+colliders[i+1]);
+  }
+ }
+}
+function testPlaza(f){
+ const p=patch(f,snap(plaza.x),snap(plaza.z));
+ for(const u of [2.755,10.26,15.46,-4.882,-9.229]){
+  stationLane(plaza,p,t=>u+(u< -8?.1*Math.max(0,-29-t):0),u===15.46?-30:-44,u===15.46?21:24,1.342);
+ }
+ const {actors,colliders}=p.vegetation;
+ for(const [name,count] of [['westSteel',2],['westTandem',4],['westBollard',18],['westKiosk',1],['westOpen',1]]){
+  assert.equal(actors.filter((id,i)=>i%10===0&&id===f.kit.ids.get(name)).length,count);
+ }
+ for(const u of [-1,6.51]){
+  for(const t of [-7.35,7.35,-21.4]){
+   const [x,z]=plaza.at(u,t);
+   assert(entryLift(x,z)>.12);
+   let blocks=0;
+   for(let i=0;i<colliders.length;i+=5)if(Math.hypot(colliders[i]-x,colliders[i+1]-z)<1.85&&colliders[i+4]===0)blocks++;
+   assert(blocks>=3,'booth missing perimeter');
+  }
+ }
+}
 function testParkBoulevard(f){
  // Samples in parking bays, a turn, and undisturbed islands. The same
  // half-metre mask is consumed by the kart, plants and the road shader.
@@ -411,6 +452,7 @@ for(const code of ['JOTR','OLYM','YOSE']){
   testGranite(f);
   testParkBoulevard(f);
   testBoundaries(f);
+  testPlaza(f);
  }else if(code==='YOSE'){
   const granite=patch(f,4800,-64);
   for(const [x,z] of [[4776,-56],[4870,-55],[4832,-126]]){

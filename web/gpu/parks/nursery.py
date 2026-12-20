@@ -15,7 +15,7 @@ from craft import Model,face,tangent,unit,norm,X,Y,Z,O,rgb,cos,sin,pi,cross,rot
 from granite import Stone
 from form import normals, surface_details
 from quartz import geology
-import stone_caps,mission,spring
+import stone_caps,mission,spring,quarters
 import sequoia,solduc,span,twin,dickey,entrance,glacier,ridge,teddybear,canopy,forest,yucca,wilds,arroyo,headlands,wawona,prospect
 # 34 granite, 35 Mojave plant, 36 conifer / maple, 37 herb layer,
 # 38 log or timber, 39 distant canopy, 40 low rock and gravel, 41 succulent
@@ -257,6 +257,7 @@ class Library:
             twin.fixtures(self)
             entrance_stencil,arms=mission.build(self)
             spring.build(self)
+            quarters.build(self)
             full=Library()
             tunnel=span.build(self,full)
             focus=dict(x=14522,z=2930,range=1222,meshes=full.mesh,

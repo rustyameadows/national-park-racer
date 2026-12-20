@@ -252,6 +252,52 @@ fn bays(p:vec2f,start:vec2f,end:vec2f,count:f32,depth:f32,slant:f32,grad:vec4f)-
  let d=abs(u-gap*clamp(round(u/gap),0.,count));
  return (1.-smoothstep(.043-pixel,.058+pixel,d))*min(1.,.112/pixel);
 }
+// Approach paint follows the curve out of the existing centreline.
+// The low concrete aprons extend a little beyond the shade decks.
+fn thinLine(d:f32,r:f32,pixel:f32)->f32{
+ return (1.-smoothstep(r-pixel,r+pixel,abs(d)))*min(1.,r*1.53/pixel);
+}
+fn plazaMark(xz:vec2f,t:vec2f,grad:vec4f,base:vec3f,age:f32,grit:f32)->vec3f{
+ let axis=vec2f(t.y,-t.x);
+ let q=vec2f(dot(xz,t),dot(xz,axis));
+ let e=vec4f(dot(grad.xy,t),dot(grad.xy,axis),dot(grad.zw,t),dot(grad.zw,axis));
+ let dx=clamp(.56*(abs(e.x)+abs(e.z)),.008,.46);
+ let dz=clamp(.56*(abs(e.y)+abs(e.w)),.008,.56);
+ let a=q.x;let b=q.y;
+ let curb=smoothstep(-79.,-38.,b)*(1.-smoothstep(21.,68.,b));
+ let seam=thinLine(abs(fract((b+.418)/3.76)-.5)*3.76,.012,dz);
+ let scored=thinLine(abs(fract((a+1.)/3.755)-.5)*3.755,.011,dx);
+ let apron=max(max(-1.-a,a-12.85),max(-15.59-b,b-14.58));
+ let carport=1.-smoothstep(-.06,.08,apron);
+ let concrete=vec3f(.408,.373,.332)*(.68+.42*grit+.774*base.r)*(1.-.375*max(seam,scored));
+ var asphalt=mix(base*1.138,concrete,carport);
+ let yellow=mix(.945,-1.,smoothstep(-65.,-46.,b))+
+  1.904*smoothstep(24.,46.,b);
+ let leftStripe=thinLine(abs(a-yellow)-.132,.06,dx);
+ let white=vec3f(.749,.732,.659);
+ let ochre=vec3f(.893,.487,.039);
+ let split=(1.-smoothstep(-62.27,-62.14,b))+smoothstep(40.,40.14,b);
+ asphalt=mix(asphalt,ochre,leftStripe*age*split);
+ let opening=sat((b+62.24)/15.62);
+ let stripes=thinLine(abs(a-yellow)-(.227+1.415*opening),.083,dx);
+ let inside=step(abs(a-yellow),.227+1.415*opening);
+ let hatch=thinLine((fract((b-abs(a-yellow)*.48)/1.9)-.5)*1.9,.097,dz);
+ var paint=max(stripes,inside*hatch)*step(-62.23,b)*step(b,-45.51);
+ let sep=5.085+1.419*opening;
+ let entrance=thinLine(a-sep,.074,dx)*step(-61.,b)*step(b,-46.);
+ paint=max(paint,entrance);
+ let edge=thinLine(a+6.988,.064,dx)*step(-32.,b)*step(b,27.);
+ paint=max(paint,edge);
+ let staff=bays(q,vec2f(-20.9,-24.1),vec2f(-20.9,5.77),9.,-4.878,.539,e);
+ let entryMark=thinLine(a+11.48,.053,dx)*step(-24.87,b)*step(b,5.77);
+ let crosswalk=thinLine((fract((a-.064)/.826)-.5)*.826,.224,dx)*
+  step(-20.61,a)*step(a,.01)*step(abs(b-1.1),1.191);
+ paint=max(paint,max(staff,max(crosswalk,entryMark)));
+ // Return to the highway edge markings as the bypass diverges.
+ let outer=abs(a-.94-1.981*curb)-3.26-11.003*curb;
+ paint=max(paint,thinLine(outer,.059,dx)*smoothstep(24.,49.,abs(b+8.)));
+ return mix(asphalt,white,clamp((.453+.853*age)*paint,0.,1.));
+}
 // Parking stripes at Hurricane Ridge follow the arc of the turnout.
 // Work from the same two aerial origins as the bounds in pullouts.js.
 fn ridgePaint(p:vec2f,aa:vec4f)->f32{
@@ -636,6 +682,9 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   asphalt=mix(asphalt,vec3f(.757,.743,.663),select(margin*age,0.,turnout));
  }
  let groundPixel=vec4f(dpdx(p.xz),dpdy(p.xz));
+ if(desert&&kind==3.&&abs(p.x+8132.9)<85.&&abs(p.z+8261.4)<111.){
+  asphalt=plazaMark(p.xz-vec2f(-8132.9,-8261.4),vec2f(-0.941470545,0.337095258),groundPixel,asphalt,age,grit.g);
+ }
  if(coast&&kind==3.&&p.x>31074.&&p.x<32885.&&dist<235.){
   let ink=ridgePaint(p.xz,groundPixel);
   let fadeOut=1.-smoothstep(79.,233.,dist);
@@ -1013,6 +1062,134 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
  // Individually cut Joshua Tree monuments. The face stencil and actual
  // cuts use the same millimetre space. Each plank continues underneath the
  // pigment. The tree, bison and small script are carved into the wood.
+ if(k==56u){
+  // The fabrication changes at the booth. Thin coated metal, sand-float
+  // plaster, load-bearing masonry, concrete and the folded steel deck.
+  let t=i.local;
+  let pane=a<.09;
+  let stucco=a>.141&&a<.173;
+  let metal=a>.191&&a<.379;
+  let cement=a>.4&&a<.437;
+  let bond=a>.544&&a<.569;
+  let timber=a>.80&&a<.83;
+  let notice=a>.731&&a<.768;
+  let enamel=a>.668&&a<.717;
+  let albedo=pigment(i.ink.rgb);
+  let letters=textureSample(badge,linearSampler,i.uv).rgb;
+  let patches=triplanar(mineral,t*.613,i.init);
+  let grit=triplanar(mineral,t*2.81+vec3f(.36,.182,.481),i.init);
+  let fleck=triplanar(mineral,t*6.15,i.init);
+  let wood=textureSample(mineral,repeatSampler,vec2f(select(t.z,t.x,abs(i.init.z)>.61)*.419,t.y*6.351+patches.g*.18));
+  let tooth=.507*grit.r+.291*fleck.g+.202*patches.b;
+  let sand=.511*fleck.r+.27*grit.b+.219*patches.r;
+  let line=i.uv/vec2f(.4064,.1016);
+  let units=line+vec2f(floor(line.y)*.5,0.);
+  let cut=.5-abs(fract(units)-.5);
+  let pixel=max(fwidth(line.x)*4.,fwidth(line.y));
+  let resolve=1.-smoothstep(.24,1.16,pixel);
+  let joint=resolve*(1.-smoothstep(.017,.062+.34*pixel,min(cut.y,cut.x*4.)));
+  let cell=fract(dot(floor(units),vec2f(.741632,.43021)));
+  let shift=1.+.181*resolve*(cell-.5)-.243*joint;
+  var shade=1.+.096*(tooth-.5);
+  if(stucco){shade=.68+.606*sand;}
+  if(cement){shade=.399+1.146*tooth;}
+  if(bond){shade=(.387+.787*tooth+.409*sand)*shift;}
+  if(timber){shade=.388+1.05*wood.r+.168*grit.g;}
+  var base=albedo*shade;
+  let aggregate=a>.45&&a<.48;
+  let cotton=a>.62&&a<.65;
+  let grid=i.uv*vec2f(1.9,1.);
+  let fadeStars=1.-smoothstep(.014,.075,fwidth(grid.x)+fwidth(grid.y));
+  if(cotton){
+   let stripe=floor(grid.y*13.)%2.;
+   let white=vec3f(.921,.858,.759);
+   let red=vec3f(.534,.012,.033);
+   let navy=vec3f(.013,.035,.148);
+   base=mix(red,white,stripe);
+   if(grid.x<.76&&grid.y<7./13.){
+    let row=clamp(round(grid.y*130./7.),1.,9.);
+    let head=1.+(1.-row%2.);
+    let col=head+2.*clamp(round((grid.x*12./.76-head)*.5),0.,6.-head);
+    let point=grid-vec2f(col*.76/12.,row*7./130.);
+    let angle=atan2(point.x,-point.y);
+    let fold=abs(fract(angle/1.25663706+.5)-.5)*1.25663706;
+    let label=1.-smoothstep(.95,1.094,length(point)*cos(1.25663706-fold)/.009508);
+    base=mix(navy,white,mix(.092,label,fadeStars));
+   }
+   base*=.67+.623*fleck.g;
+  }
+  if(aggregate){
+   let uneven=.277*patches.r+.372*grit.g+.351*fleck.r;
+   let dust=vec3f(1.091,.927,.633)*smoothstep(.48,.644,uneven);
+   let pitting=smoothstep(.56,.861,fleck.g+.231*patches.r);
+   base=albedo*max(.156,.791+2.34*(uneven-.5)-.44*pitting+.33*(grit.r-.371))+.144*dust;
+  }
+  if(enamel){
+   base=mix(base,select(vec3f(.009,.006,.004),vec3f(.99,.956,.907),a>.697),letters.r);
+  }
+  // Notice panels have their own type plate. No mutable fees are baked in.
+  let page=i.uv*2048.-vec2f(1466.,1500.);
+  let dp=max(1.,fwidth(page.y));
+  if(notice){
+   let edge=min(abs(page.y-59.),min(abs(page.y-234.),abs(page.y-362.)));
+   let band=1.-smoothstep(9.5-dp*.5,9.5+dp*.5,min(edge,page.y-30.));
+   let white=vec3f(.865,.793,.692);
+   let ink=vec3f(.074,.036,.024);
+   let rule=(1.-smoothstep(.12,.78+dp*.55,abs(page.x-279.)))*step(page.y,346.)*step(65.,page.y);
+   let wash=.032*floor((page.y-78.)/31.%2.)*step(77.,page.y)*step(page.y,188.);
+   let color=mix(white,ink,clamp(max(band,rule*.46)+wash,0.,1.));
+   base=mix(color,mix(ink,white,band),letters.b);
+   let card=vec2f(page.x-98.,page.y-412.);
+   if(abs(card.y)<16.&&card.x>0.&&card.x<358.){
+    let id=floor(card.x/62.);
+    let left=card.x-id*62.;
+    let stripe=select(vec3f(.038,.129,.104),vec3f(.237,.117,.071),id%2.>.5);
+    if(left<47.){base=mix(white,stripe,.64+smoothstep(-4.,2.,card.y)*.31);}
+   }
+   base*=.936+.105*tooth;
+  }
+  let gn=mineralSlope(t*1.42,i.init);
+  let slope=vec3f(gn.x*i.open.x-gn.z*i.open.y,gn.y,gn.z*i.open.x+gn.x*i.open.y);
+  let carved=aggregate||stucco||cement||bond||timber;
+  let grain=inclined(normal,slope*close*select(.029,select(1.06,1.68,bond||aggregate),carved));
+  let n=relief(p,grain,select(0.,-.0035*joint,bond),.87*close);
+  let vis=seeSun(p,normal);
+  let sunlit=(1.-u.track.y)*vis;
+  let floorAO=select(mix(.53,1.,smoothstep(-.004,.852,t.y)),.979,cement);
+  let gridUV=(q.xz-u.region.xy)/512.+.500976563;
+  let footprint=textureSampleLevel(footway,linearSampler,gridUV,0.);
+  let footLight=select(1.,1.-.88*footprint.r,aggregate||cement);
+  let ao=floorAO*wheelShadows(p).x*footLight;
+  let sky=(vec3f(.392,.494,.613)+vec3f(.167,.107,.061)*(.633-.364*n.y))*ao*(1.-.893*u.site.w);
+  let sun=vec3f(1.641,1.317,.81)*sat(dot(n,u.sun.xyz))*sunlit*ao;
+  let rough=select(select(.774,.459,metal),.32,enamel);
+  var lit=base*(sky+sun)+spec(n,v,u.sun.xyz,rough,vec3f(.038))*sunlit*.529;
+  if(pane){
+   // Two depths behind the sliding glass. Reflected light and the far
+   // mullion move in opposite directions when passing a service window.
+   let ray=vec3f(dot(v.xz,i.open),v.y,dot(v.xz,vec2f(-i.open.y,i.open.x)));
+   let cosine=max(.128,dot(n,v));
+   let interior=t-ray*min(3.576,1.976/cosine);
+   let near=t-ray*(.374/cosine);
+   let across=select(interior.x,interior.z-.366,abs(i.init.x)>.7);
+   let opening=(1.-smoothstep(.674,.712,abs(across)))*(1.-smoothstep(.501,.522,abs(interior.y-1.542)));
+   let mullion=smoothstep(.014,.046,abs(across));
+   let desk=1.-smoothstep(.891,.919,near.y);
+   var inside=mix(vec3f(.025,.027,.03),vec3f(.098,.175,.196),opening*mullion);
+   inside=mix(inside,vec3f(.073,.046,.031),desk);
+   let r=reflect(-v,n);
+   let peak=.149+.052*sin(r.x*16.311+r.z*7.61)+.017*sin(79.*r.z+32.*r.x)+.009*cos(r.x*132.);
+   let ridge=mix(vec3f(.263,.198,.145),vec3f(.175,.203,.25),smoothstep(.015,.119,r.y));
+   let skyColor=mix(vec3f(.537,.739,.892),vec3f(.085,.231,.427),sat(r.y+.075));
+   let panorama=mix(ridge,skyColor,smoothstep(peak-.008,peak+.018,r.y));
+   let fresnel=.192+.484*pow(1.-min(cosine,1.),4.);
+   lit=(inside+panorama*fresnel*vec3f(.376,.804,.976))*(1.-.908*u.site.w);
+   lit+=spec(n,v,u.sun.xyz,.108,vec3f(.045))*sunlit;
+  }
+  if(a>.875&&a<.905){lit+=vec3f(1.,.719,.388)*(.068+u.site.w*2.41);}
+  if(a>.929&&a<.955){lit+=vec3f(.223,.221,.206);}
+  return vec4f(openAir(p,v,lit),1.);
+ }
  if(k==55u){
   let plank=a<.18;
   let carving=a>.39&&a<.505;

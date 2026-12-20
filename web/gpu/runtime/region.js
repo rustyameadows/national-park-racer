@@ -1,3 +1,4 @@
+import {entryLift} from './arrivals.js';
 import {Journey} from './journey.js';
 import {groveName} from './mariposa.js';
 import {fallsSpan,overFalls} from './solduc.js';
@@ -404,7 +405,7 @@ export class Region extends District{
  elevation(x,z){
   if(this.tunnel){const y=onDeck(x,z);if(y!==null)return y}
   if(this.onRock(x,z))return this.formation.altitude(x,z);
-  if(dist(this.patch,x,z)<radius-.1)return contact(this.patch,x,z);
+  if(dist(this.patch,x,z)<radius-.1)return contact(this.patch,x,z)+(this.hasRock?entryLift(x,z):0);
   return this.baseY(x,z)-this.datum;
  }
  water(x,z){

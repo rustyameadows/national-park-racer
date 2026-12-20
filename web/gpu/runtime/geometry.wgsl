@@ -82,6 +82,23 @@ fn world(v:Vertex)->Out {
    let amount=(sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024;
    p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
   }
+  if(k==56u&&v.ink.a>.62&&v.ink.a<.65){
+   // Waves travel from halyard to free edge. Use the same displacement
+   // for the shadow caster and the colour pass. The hoist stays pinned.
+   let t=v.uv;
+   let wave=t.x*9.43-u.track.x*3.19+t.y*1.23;
+   let roll=wave*1.74+1.149*t.y+u.track.x*.494;
+   let swell=.196*sin(wave)+.054*sin(roll);
+   let gust=.615+.213*sin(u.track.x*1.69)+.172*cos(.713*u.track.x);
+   let tilt=.293*(1.-gust)+.13;
+   p.z+=t.x*swell;
+   p.y+=t.x*(.067*cos(wave+.47)-tilt-.147*(1.-t.x));
+   p.x+=t.x*.099*gust;
+   let ux=swell+t.x*(1.848*cos(wave)+.886*cos(roll));
+   let uy=.067*cos(wave+.47)-tilt-.147+t.x*(.294-.632*sin(wave+.47));
+   let vz=t.x*(.241*cos(wave)+.178*cos(roll));
+   n=normalize(cross(vec3f(0.,-1.524-.082*t.x*sin(wave+.47),vz),vec3f(2.746+.099*gust,uy,ux)));
+  }
   if(k==57u){
    let phase=u.track.x*1.77+dot(vec2f(a.a.w,a.c.w),vec2f(.243,-.117));
    let wind=sin(phase)*.57+.28*sin(phase*1.883+p.x*1.46)+.15*sin(phase*3.02+1.307*p.z);
@@ -128,7 +145,7 @@ fn world(v:Vertex)->Out {
   let x=a.a.xyz;let y=a.b.xyz;let z=a.c.xyz;
   o.n=safeUnit(vec3f(dot(cross(y,z),n),dot(cross(z,x),n),dot(cross(x,y),n)));
   o.position=toScreen(o.world);o.ink=v.ink;o.extra=a.ink;o.local=p;o.init=n;o.uv=v.uv;o.kind=k;o.open=vec2f(1.);
-  if(k==55u){o.open=normalize(vec2f(a.a.x,a.c.x));}
+  if(k==55u||k==56u){o.open=normalize(vec2f(a.a.x,a.c.x));}
   return o;
  }
  if(k>=16u&&v.uv.y>0.){

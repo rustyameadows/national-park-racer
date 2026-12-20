@@ -151,6 +151,7 @@ export function paint(sites,cx,cz,map,blendLane=false){
     // Skip the feather here so it cannot erase the walk's contact strip.
     if(kind===2&&old<477)continue;
     // Union with the access lane at the mouth of each turnout.
+    if(kind===3&&blendLane===true)gap=Math.min(gap,old);
     if(kind===5)gap=Math.min(gap,Math.max(0,old-192));
     map[k]=128+(gap>>5);map[k+1]=3+((gap&31)<<3);
    }
