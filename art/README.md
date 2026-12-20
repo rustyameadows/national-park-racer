@@ -1,6 +1,6 @@
 # PARKBOUND · Art direction
 
-[**Open the twelve original drivers and their karts, gate and bunting**](key-art/README.md) · [Angle studies](studies/) · [Original pointers for each study](studies/prompts/)
+[**Open the twelve original drivers and their karts, gate and bunting**](key-art/README.md) · [Angle studies](studies/) · [Study prompts](studies/prompts/) · [Cast and lighting history](direction/README.md) · [Controller originals](controllers/README.md) · [Share artwork](identity/README.md)
 
 Make it feel like somebody spent years building a working miniature of a real national park. From the road you should know where you are. From a few inches away you should be able to tell how someone built the kart.
 

@@ -2,7 +2,7 @@
 
 The guide contains original monochrome illustrations made with OpenAI ImageGen. Each of six models has a front, top and rear drawing. A seventh, unlabeled face stands in for an unidentified controller. The diagrams simplify small details and omit the brands’ logos. They are visual aids. They do not imply hardware certification or manufacturer endorsement.
 
-The guide uses local WebP files. It makes no remote image requests. For placement of controls and seams we consulted the following references.
+The [19 full-resolution PNGs, original prompts and export recipe](../art/controllers/README.md) are preserved with the game. The guide uses local WebP files. It makes no remote image requests. For placement of controls and seams we consulted the following references.
 
 | Model | Reference material |
 | --- | --- |
