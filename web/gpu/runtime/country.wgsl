@@ -823,10 +823,11 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
  color=mix(color,gravel*(.678+.67*grit.g)*select(vec3f(.476,.621,.759),vec3f(1.),desert),shoulder*.75);
  let paved=kind>4.49||kind==3.||kind==2.;
  let transition=smoothstep(-.18-apronAA,.159+apronAA,pavedBed+(grit.g-.48)*.265);
- // At Belle a soft gravel edge follows the subpixel contours of the
+ // At Belle and White Tank a soft gravel edge follows the subpixel contours of the
  // bitumen even where the turnout crosses the half-metre road texels.
  let belle=desert&&abs(p.x-13911.)<57.&&abs(p.z-1289.)<50.&&kind>3.5;
- let edgeBlend=select(joint,1.,belle);
+ let tankEntry=desert&&abs(p.x-14305.)<58.&&abs(p.z-3262.)<44.&&kind>3.5;
+ let edgeBlend=select(joint,1.,belle||tankEntry);
  var asphalt=mix(gravel,vec3f(.084,.079,.083),mix(select(.0,1.,paved),transition,edgeBlend));
  asphalt*=max(.51,.578+.339*veins.g+.365*fines.g+.247*grit.a+.113*(grit.r-.51));
  let wear=.42*smoothstep(.45,.89,fines.r+.34*(grit.g-.411));
@@ -970,6 +971,26 @@ fn parking(q:vec3f,soil:vec3f,chips:f32)->vec3f{
   let tread=1.-.24*smoothstep(.694,1.263,gap+.19*(grit.r-.47));
   asphalt=mix(vec3f(.204,.125,.067),vec3f(.574,.409,.261),.44*variation+.56*grit.g)*
    (.64+.54*fines.g+.22*chip.g)*tread;
+ }
+ // The gray entry lane at White Tank fades under a pale fan of sand
+ // in front of the pay station. Preserve the road contour where a
+ // parking apron touches either side. The inner lanes are light grit.
+ let tank=desert&&abs(p.x-14335.)<172.&&abs(p.z-3177.)<149.&&kind>3.5&&kind<5.5;
+ if(tank){
+  let local=p.xz-vec2f(14308.,3264.);
+  let limit=1.-smoothstep(-9.,33.,local.x+1.38*(chip.g-.46)+.67*(grit.g-.468));
+  let sweep=1.-smoothstep(2.21,3.06,roads.y+.19*(grit.g-.49)+.42*(chip.a-.462));
+  let track=min(roads.y,roads.z)+.113*(grit.r-.447)+.29*(chip.g-.476);
+  let wheel=exp(-sq((track-.924)*4.05))+.43*exp(-sq((track-1.481)*6.24));
+  let pebble=smoothstep(.516,.735,chip.a*.24+fines.g*.643+grit.b*.24);
+  let tooth=clamp(.95+.533*(grit.g-.475)+.31*(fines.r-.45)+.63*(grit.r-.51)
+      +.15*(chip.r-.48)-.143*pebble-.148*wheel,.42,1.35);
+  let granite=mix(vec3f(.372,.273,.196),vec3f(.677,.539,.405),.46*variation+.54*chip.r);
+  let drive=granite*tooth;
+  let paving=vec3f(.171,.166,.164)*(.54+.49*scatter+.32*grit.b-.14*wheel+.254*(fines.r-.446));
+  let skin=mix(drive,paving,sweep*limit);
+  let inside=(1.-smoothstep(128.,161.,abs(local.x)))*(1.-smoothstep(116.,146.,abs(p.z-3177.)));
+  asphalt=mix(asphalt,skin,inside);
  }
  // Pale decomposed granite in the gravel forks at Ryan. Project the
  // compressed wheel paths from the actual lane, not parking polygon edges.

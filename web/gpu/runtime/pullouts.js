@@ -153,7 +153,7 @@ export function paint(sites,cx,cz,map,blendLane=false,gravel=null){
     if(kind===2&&old<477)continue;
     // Union with the access lane at the mouth of each turnout.
     if(kind===material&&blendLane===true)gap=Math.min(gap,old);
-    // Belle access is paved. Keep the actual centreline distance and
+    // The approaches at Belle and White Tank are paved. Keep the actual centreline distance and
     // its grade intact beneath the gravel turnouts on the shoulders.
     if(kind===5&&gravel?.verge&&old<1102)continue;
     if(kind===5)gap=Math.min(gap,Math.max(0,old-192));

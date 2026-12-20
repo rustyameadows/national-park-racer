@@ -200,7 +200,7 @@ export function arrivals(cx,cz,map,field,fall){
  }
  if(Math.abs(cx-14338)<339&&Math.abs(cz-3160)<392){
   tankLots??=tankAprons.map(apron);
-  paint(tankLots,cx,cz,map,true,{field,fall});
+  paint(tankLots,cx,cz,map,true,{field,fall,verge:true});
  }
  if(Math.abs(cx+20236)<333&&Math.abs(cz+6602)<336){
   horseApron??=[apron(horseSand.flat())];

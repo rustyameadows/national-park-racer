@@ -507,6 +507,12 @@ function atWhiteTank(f,patch,s){
   assert(Math.abs(h-y)<.64,'White Tank crown '+[name,x,z,y,h]);
  }
  const page=patch(f,14368,3220);
+ // The kiosk turnout touches both edges of the approach. A layer
+ // painted over the middle leaves little squares of changing grip.
+ for(let x=14317;x<14334;x+=.25){
+  for(let z=3264;z<=3266;z+=.5)assert.equal(surface(page,x,z),5,'White Tank paving '+[x,z]);
+ }
+ for(const [x,z] of [[14314,3256],[14317,3268]])assert.equal(surface(page,x,z),6,'White Tank sand '+[x,z]);
  const stone=(x,z)=>s.height(x,z)-contact(page,x,z);
  const items=page.vegetation.actors;
  function present(name,x,z){
