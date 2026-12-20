@@ -1652,6 +1652,19 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    if(alpha<select(.351,.013,u.region.w>=1.5)){discard;}
    dye*=.518+.956*spray.g;
    n=safeUnit(n+v*.21+vec3f(.0,.07,.0));leaf=1.;
+  }else if(k==35u&&a>.032&&a<.047){
+   // Joshua bark uses arc length and a transported radial coordinate,
+   // including under the crooked arms. Keep the grain wrapped at the seam.
+   let bark=textureSample(mineral,repeatSampler,i.uv*vec2f(1.,.316));
+   let ridges=textureSample(mineral,repeatSampler,i.uv*vec2f(2.,.683)+bark.g*.091);
+   let strand=textureSample(mineral,repeatSampler,i.uv*vec2f(6.,1.77)+ridges.g*.13);
+   let plate=smoothstep(.327,.576,.48*bark.r+.52*ridges.g+.39*(strand.r-.483));
+   let gap=1.-smoothstep(.411,.494,ridges.r+.366*(bark.r-.509));
+   let grey=smoothstep(.361,.647,bark.g+.304*(ridges.r-.468)-.074*gap);
+   let fibre=vec3f(.938,.984,1.036)*(.503+.492*plate+.221*strand.g-.133*gap);
+   dye=mix(dye,vec3f(.536,.505,.462),grey*.572)*fibre;
+   n=relief(p,n,.025*plate-.011*gap+.007*strand.r,.81*close);
+   wood=1.;
   }else if(k==36u||k==38u||k==39u){
    if(a<.2){
     let grain=textureSample(mineral,repeatSampler,vec2f(i.local.x+i.local.z*.625,i.local.y*.082)*.82+noise.r*.023);
