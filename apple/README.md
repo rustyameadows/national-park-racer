@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.7
+# PARKBOUND for Mac · 0.7.1
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -104,6 +104,8 @@ Joshua Tree scores freely driven lines by default. No start gate is required. Tu
 | Retry your mark or last approach | ] | LB in replay or Y in Activities |
 
 A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives a hint for each of 20 discoveries. Press Return to reveal a challenge, then again to place a pin if it has a location.
+
+**What you earn.** Landing a move triggers a driver reaction. Tap jump again in the air for a salute, or add steering for a roll if there is enough clearance. The live card shows airtime and distance, then briefly retains your landing measurements. New discoveries get a patch with the same design as their passport entry. A + count includes other stamps earned together. Banking shows the total and a trophy for a personal best even while a stamp is on screen. The saved rewards are passport stamps, each discovery’s best score and a park best. There is no currency, equipment shop or separate emote wheel.
 
 **Try Skull Rock Gap.** From the Skull Rock start, drive straight. About 1.2 seconds in, hold jump for about 0.9 seconds. Aim to clear eight metres and settle on the high granite. Retry before takeoff, move the camera beside the jump and save a postcard.
 
@@ -266,6 +268,7 @@ For individual checks and recordings, use the built executable.
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
 "$game" --menu-smoke /tmp/ParkboundMenus
 "$game" --freestyle-smoke /tmp/ParkboundFreestyle --film
+"$game" --freestyle-trailer /tmp/ParkboundCut --proof
 "$game" --race-smoke /tmp/ParkboundRaces --all-courses
 "$game" --race-smoke /tmp/ParkboundProfile --retina --profile
 "$game" --race-smoke /tmp/ParkboundWeather --all-courses --local-forecast
@@ -282,6 +285,8 @@ game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacO
 "$game" --smoke /tmp/SkullRock --road
 "$game" --window-smoke
 ```
+
+See the [Freestyle trailer recipe](Tools/freestyle/README.md) for a 40-second captioned gameplay edit, including music and real game audio. The quick proof renders selected frames and checks the real trick and reward events.
 
 The regional checks render all 25 starts from both scene origins, step the kart and verify campsite travel and undo. The first also records a silent, offline `Joshua-Tree.mp4` at 1440 × 900 and 60 fps. Its playback rate is independent of real-time performance. The flight check exercises the controller reader, keyboard, safe landings, undo, walking, campsite travel and postcards across five entries. With `--film` it also writes `Explore.mp4` at 1440 × 900 and 60 fps. The split and race recordings write `Parkbound-Split.mp4` and `Parkbound.mp4`. The window check opens a live game window and needs focus. Controller snapshots exercise software input paths. Physical pairing, labels and vibration still need hardware checks.
 

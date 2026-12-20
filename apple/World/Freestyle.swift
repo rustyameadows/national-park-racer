@@ -6,7 +6,10 @@ import simd
 struct FreestyleHUD: Equatable, Sendable {
     var score = 0, multiplier = 1, jumps = 0, banked = 0, best = 0, landed = 0, discovered = 0
     var label = "", notice = ""
-    var timeLeft = 0.0, noticeLeft = 0.0, airTime = 0.0, airDistance = 0.0
+    var noticeID: String?
+    var extraStamps = 0
+    var bankNotice = "", bankLeft = 0.0, newBest = false
+    var timeLeft = 0.0, noticeLeft = 0.0, airTime = 0.0, airDistance = 0.0, landingLeft = 0.0
     var airborne = false, canBank = false, active = false
 }
 
@@ -51,6 +54,10 @@ struct FreestyleRun {
     var landed = 0, banked = 0, localJumps = 0, boostLinks = 0
     var remaining = 0.0, crash = 0.0, noticeLeft = 0.0
     var label = "", notice = ""
+    var noticeID: String?
+    var extraStamps = 0
+    var bankNotice = "", bankLeft = 0.0, newBest = false
+    var landingLeft = 0.0, lastAirTime = 0.0, lastAirDistance = 0.0
     var slide = 0.0, slideStart = 0.0, driftPoints = 0.0
     var boostRun = 0.0, boostReady = true, offBoost = 0.0
     var passCooldown = 0.0, near = false
@@ -69,6 +76,7 @@ final class Freestyle {
         var stamps: [String:Int] = [:]
     }
     static let window = 4.5
+    static let stampDuration = 3.25, bankDuration = 2.25, landingDuration = 0.75
     let park: String
     private let defaults: UserDefaults?
     private let recordKey: String, enabledKey: String
@@ -104,8 +112,11 @@ final class Freestyle {
     var hud: FreestyleHUD {
         .init(score:run.points,multiplier:run.multiplier,jumps:run.jumps,banked:run.banked,
               best:records.best,landed:run.landed,discovered:records.stamps.count,
-              label:run.label,notice:run.notice,timeLeft:run.remaining,noticeLeft:run.noticeLeft,
-              airTime:run.flight?.time ?? 0,airDistance:run.flight?.distance ?? 0,
+              label:run.label,notice:run.notice,noticeID:run.noticeID,extraStamps:run.extraStamps,
+              bankNotice:run.bankNotice,bankLeft:run.bankLeft,newBest:run.newBest,
+              timeLeft:run.remaining,noticeLeft:run.noticeLeft,
+              airTime:run.flight?.time ?? run.lastAirTime,airDistance:run.flight?.distance ?? run.lastAirDistance,
+              landingLeft:run.landingLeft,
               airborne:run.flight != nil,canBank:enabled && run.flight == nil && run.chain>0,
               active:enabled)
     }
@@ -116,9 +127,21 @@ final class Freestyle {
                           best:records.stamps[goal.id] ?? 0,point:goal.point)
         }
     }
-    private func notify(_ text:String, duration:Double = 2.5) {
-        run.notice = text
-        run.noticeLeft = duration
+    /// Keep a single headline while awards overlap. A named location leads
+    /// a general achievement, with the smaller target winning local ties.
+    /// The passport orders general goals from first flight to mastery.
+    private func announce(_ index:Int) {
+        let goal = Self.goals[index]
+        run.noticeLeft = Self.stampDuration
+        if let id = run.noticeID, let prior = Self.goals.firstIndex(where: { $0.id == id }) {
+            run.extraStamps += 1
+            let previous = Self.goals[prior]
+            let currentRadius = previous.point == nil ? .infinity : previous.radius
+            let candidateRadius = goal.point == nil ? .infinity : goal.radius
+            if currentRadius < candidateRadius || (currentRadius == candidateRadius && prior > index) { return }
+        }
+        run.noticeID = goal.id
+        run.notice = goal.title
     }
     private func earn(_ title:String, _ value:Int, style:Int = 0) {
         run.chain = min(120_000_000,run.chain+value)
@@ -137,16 +160,19 @@ final class Freestyle {
         let score = run.points, record = score > records.best
         run.banked = score
         if record { records.best = score; save() }
-        if run.noticeLeft<0.45 { notify((record ? "New best  ·  " : "Banked  ·  ") + String(score)) }
+        run.bankNotice = (record ? "New best  ·  " : "Banked  ·  ") + score.formatted()
+        run.bankLeft = Self.bankDuration
+        run.newBest = record
         clearChain()
         return true
     }
     private func award(_ id:String, _ at:Point) {
-        guard park == "JOTR", let goal = Self.goals.first(where:{$0.id == id}), goal.contains(at) else { return }
+        guard park == "JOTR", let index = Self.goals.firstIndex(where:{$0.id == id}),
+              Self.goals[index].contains(at) else { return }
         let prior = records.stamps[id] ?? 0, score = max(1,run.points)
         guard score > prior else { return }
         records.stamps[id] = score
-        if prior == 0 { notify(goal.title,duration:3.25) }
+        if prior == 0 { announce(index) }
         save()
     }
     private func checkCombo(_ p:Point) {
@@ -161,10 +187,15 @@ final class Freestyle {
         guard enabled, dt>0, dt.isFinite else { return }
         let metres = max(0,b.distance-a.distance)
         run.noticeLeft = max(0,run.noticeLeft-dt)
-        if run.noticeLeft == 0 { run.notice = "" }
+        if run.noticeLeft == 0 { run.notice = ""; run.noticeID = nil; run.extraStamps = 0 }
+        run.bankLeft = max(0,run.bankLeft-dt)
+        if run.bankLeft == 0 { run.bankNotice = ""; run.newBest = false }
+        run.landingLeft = max(0,run.landingLeft-dt)
+        if run.landingLeft == 0 { run.lastAirTime = 0; run.lastAirDistance = 0 }
         run.passCooldown = max(0,run.passCooldown-dt)
         if b.airborne && !b.rebounding {
             if run.flight == nil {
+                run.landingLeft = 0
                 run.flight = .init(start:a.point,heading:a.heading,boost:a.boosted || b.boosted,
                                    natural:b.rolledOff)
                 run.label = b.rolledOff ? "Off the lip" : "Airtime"
@@ -205,7 +236,9 @@ final class Freestyle {
         guard !b.airborne else { return }
         run.crash = b.blocked ? run.crash+dt : max(0,run.crash-3*dt)
         if run.crash>0.32, run.chain>0, abs(b.speed)<1.2 {
-            notify("Line broken",duration:1.4); clearChain()
+            run.notice = "Line broken"; run.noticeLeft = 1.4
+            run.noticeID = nil; run.extraStamps = 0
+            clearChain()
         }
         guard !b.blocked else { return }
         onGround(dt,b,metres)
@@ -218,6 +251,8 @@ final class Freestyle {
         guard f.time>=0.125, f.peak>=0.075, distance>0.5 || f.peak>0.35 else {
             run.label = run.chain>0 ? "Combo" : ""; return
         }
+        run.landingLeft = Self.landingDuration
+        run.lastAirTime = f.time; run.lastAirDistance = distance
         let clean = f.blocked < 0.10 && abs(b.side)<3.4 && (distance<1 || b.speed>1.45)
         let precision = clean && b.landing<0.59 && abs(b.side)<0.85 && distance>2
         let angle = abs(remainder(b.heading-f.heading,2*Double.pi))

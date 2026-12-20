@@ -124,6 +124,7 @@
 		F71E8C40A575E732670C8FD2 /* ExploreSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6AF75B234F7C0613A4E0F1 /* ExploreSession.swift */; };
 		F74BCD675E84BFC86BD3C03B /* boards_r.wav in Resources */ = {isa = PBXBuildFile; fileRef = F37B3DA611F91D16ECE0F613 /* boards_r.wav */; };
 		FC6C77146432992C86D146C7 /* KartControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8656E1A80F8B99B8629B9D /* KartControls.swift */; };
+		FE274588EA10E83F8A5CDBFF /* FreestyleTrailer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D97E299EABB1916AC7D219 /* FreestyleTrailer.swift */; };
 		FE7ADBAE54B5BCE4363AC259 /* FieldbookPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B7C7A81165E5BB58D23F88 /* FieldbookPhoto.swift */; };
 /* End PBXBuildFile section */
 
@@ -189,6 +190,7 @@
 		6B728B6D461026475E358CA3 /* JoshuaRoads.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JoshuaRoads.h; sourceTree = "<group>"; };
 		6DDC359BB9F0869ED6CE9BD8 /* DriveAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveAudio.swift; sourceTree = "<group>"; };
 		6E00BCCB91903394E7541830 /* RegionContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionContact.swift; sourceTree = "<group>"; };
+		73D97E299EABB1916AC7D219 /* FreestyleTrailer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreestyleTrailer.swift; sourceTree = "<group>"; };
 		73F2FC4434EA4B1981B77D66 /* dispatch.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = dispatch.wav; sourceTree = "<group>"; };
 		7476D8717C824090EA3E9258 /* FieldbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldbookView.swift; sourceTree = "<group>"; };
 		74BE74F94EC20EFA776AD2EE /* loam_r.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = loam_r.wav; sourceTree = "<group>"; };
@@ -444,6 +446,7 @@
 				DFC84C07C55671E42C29B343 /* Conditions.swift */,
 				83CD24E36642A380AB345C84 /* Drive.swift */,
 				0A6AF75B234F7C0613A4E0F1 /* ExploreSession.swift */,
+				73D97E299EABB1916AC7D219 /* FreestyleTrailer.swift */,
 				0A50996D5B6497906A8114EE /* FreestyleVerification.swift */,
 				7C8656E1A80F8B99B8629B9D /* KartControls.swift */,
 				079DDE10A7FAC61FCC0F07FD /* Lookout.swift */,
@@ -677,6 +680,7 @@
 				07EBF6845F828B683E30DA32 /* ForecastDraws.swift in Sources */,
 				28BFDB9D4DD59E1FE53705DE /* Freestyle.swift in Sources */,
 				488B7AC53991BCA92F749B80 /* FreestyleChallenges.swift in Sources */,
+				FE274588EA10E83F8A5CDBFF /* FreestyleTrailer.swift in Sources */,
 				96FA2B7762515535F7967EC7 /* FreestyleVerification.swift in Sources */,
 				3872AD49AE438195566D41A8 /* GamePad.swift in Sources */,
 				7742432FBFAC1AFBBD532F89 /* Horizon.metal in Sources */,
@@ -793,7 +797,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -813,7 +817,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
@@ -868,7 +872,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -894,7 +898,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

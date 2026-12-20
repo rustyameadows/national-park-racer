@@ -66,6 +66,12 @@ void PBExploreRelease(PBExplore *session);
 // If the kart was airborne, gravity resumes on the next simulation tick.
 void PBExploreHalt(PBExplore *session);
 PBPose PBExploreStep(PBExplore *session, double seconds, PBInput input);
+// Sample controls once as usual. Also copy each completed 120 Hz pose in
+// order for scoring. A 100 ms update produces at most 12 completed ticks.
+// The final tick count minus the initial one gives the number of samples.
+enum { PBExploreMaxTicks = 12 };
+PBPose PBExploreTrace(PBExplore *session, double seconds, PBInput input,
+                      PBPose *samples, int32_t capacity);
 PBPose PBExplorePose(const PBExplore *session);
 
 #ifdef __cplusplus

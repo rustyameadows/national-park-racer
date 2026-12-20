@@ -1979,7 +1979,7 @@ extension GameView {
         case .bank:
             let ok = driver.bank(); refreshOuting()
             if !ok { feedback("Land a trick before banking.") }
-            else if outings.panel != nil { outings.tip = driver.freestyle.hud.notice }
+            else if outings.panel != nil { outings.tip = driver.freestyle.hud.bankNotice }
         case .clear:
             driver.clearRetry(); refreshOuting()
         case .replay,.retry,.mark:

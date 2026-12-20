@@ -81,6 +81,7 @@ final class Drive {
     let explore: ExploreSession
     let freestyle: Freestyle
     private let tape = FreestyleTape()
+    private var scoringTicks = [PBPose](repeating:PBPose(),count:Int(PBExploreMaxTicks))
     private var preserveOnRearm = false
     private let handle: OpaquePointer
     private(set) var walker: Walker
@@ -150,16 +151,23 @@ final class Drive {
         if let touring = explore.tourStep(seconds,input:actions) { return touring }
         if explore.walking { return walker.pose }
         let prior = PBExplorePose(handle)
-        let after = PBExploreStep(handle,seconds,actions)
+        let after = freestyle.enabled
+            ? PBExploreTrace(handle,seconds,actions,&scoringTicks,Int32(PBExploreMaxTicks))
+            : PBExploreStep(handle,seconds,actions)
         explore.advance(seconds,pose:after)
         guard freestyle.enabled, after.ticks > prior.ticks else { return presented(after) }
-        let dt = Double(after.ticks-prior.ticks)/120
-        let start = sample(prior,atEnd:false)
-        let end = sample(after,atEnd:true)
-        if !start.airborne && end.airborne && !end.rebounding {
-            tape.rememberApproach(before:prior.ticks)
+        // Do not resample input at the physics rate. The solver exposes each
+        // integrated pose so landings, near misses and airtime have one clock
+        // even when a display update covers several ticks.
+        var previous = prior
+        for i in 0..<Int(after.ticks-prior.ticks) {
+            let current = scoringTicks[i]
+            if previous.airborne == 0 && current.airborne != 0 && current.rebounding == 0 {
+                tape.rememberApproach(before:previous.ticks)
+            }
+            freestyle.step(1.0/120,from:sample(previous,atEnd:false),to:sample(current,atEnd:true))
+            previous = current
         }
-        freestyle.step(dt,from:start,to:end)
         let shown = presented(after)
         tape.append(handle,pose:shown,state:freestyle.run)
         return shown

@@ -1,6 +1,11 @@
 import AppKit
 import MetalKit
 
+if let i = CommandLine.arguments.firstIndex(of:"--freestyle-trailer"), CommandLine.arguments.indices.contains(i+1) {
+    do { try FreestyleTrailer.capture(output:URL(fileURLWithPath:CommandLine.arguments[i+1]),proof:CommandLine.arguments.contains("--proof")) }
+    catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }
+    exit(0)
+}
 if let i = CommandLine.arguments.firstIndex(of:"--freestyle-smoke"), CommandLine.arguments.indices.contains(i+1) {
     do { try FreestyleVerification.run(output:URL(fileURLWithPath:CommandLine.arguments[i+1]),film:CommandLine.arguments.contains("--film")) }
     catch { FileHandle.standardError.write(Data((String(describing:error)+"\n").utf8)); exit(1) }

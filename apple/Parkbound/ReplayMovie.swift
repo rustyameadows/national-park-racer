@@ -19,7 +19,7 @@ final class ReplayMovie {
     private var frames: Int64 = 0
     private var time: CMTime { CMTime(value: frames, timescale: fps) }
 
-    init(url: URL, width: Int, height: Int, fps: Int) throws {
+    init(url: URL, width: Int, height: Int, fps: Int, bitRate: Int = 18_000_000) throws {
         guard url.isFileURL, width > 0, height > 0, width.isMultiple(of: 2),
               height.isMultiple(of: 2), (1...240).contains(fps) else {
             throw Failure("Expected a file URL, even video dimensions and a valid frame rate")
@@ -39,7 +39,7 @@ final class ReplayMovie {
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2
             ],
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 18_000_000, AVVideoExpectedSourceFrameRateKey: fps,
+                AVVideoAverageBitRateKey: bitRate, AVVideoExpectedSourceFrameRateKey: fps,
                 AVVideoMaxKeyFrameIntervalKey: fps * 2, AVVideoAllowFrameReorderingKey: false,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
             ]

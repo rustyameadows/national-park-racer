@@ -19,6 +19,54 @@ import simd
         i.throttle = 1; i.jump = (144..<252).contains(tick) ? 1:0
         return i
     }
+    static func rewards(_ d:Drive,_ hz:Int) throws -> Int {
+        let fs = d.freestyle
+        func land() throws -> FreestyleHUD {
+            try check(d.reset(),"Reset the approach for rewards")
+            for i in 0..<(4*hz) {
+                d.step(1/Double(hz),gapInput(i*(120/hz)))
+                if fs.hud.landed > 0 { return fs.hud }
+            }
+            throw ParkContentError.invalid("No landing in the reward check")
+        }
+        let landing = try land()
+        try check(landing.noticeID == "gap" && landing.notice == "Skull Rock Gap" &&
+                  landing.extraStamps > 0 && landing.extraStamps+1 == landing.discovered &&
+                  abs(landing.noticeLeft-Freestyle.stampDuration)<1/Double(hz),"Lost concurrent stamps at \(hz) Hz")
+        try check(abs(landing.landingLeft-Freestyle.landingDuration)<1/Double(hz) && landing.airTime > 0 &&
+                  landing.airDistance >= 8 && !landing.airborne,"Landing measurements")
+        try check(d.bank() && !d.bank(),"Quick bank must pay exactly once")
+        let bank = fs.hud
+        try check(bank.notice == landing.notice && bank.extraStamps == landing.extraStamps &&
+                  bank.newBest && bank.banked == landing.score && bank.best == landing.score &&
+                  bank.bankLeft == Freestyle.bankDuration && bank.bankNotice.contains(bank.banked.formatted()),
+                  "Stamp and record must be visible together")
+        let cards = fs.cards
+        try check(d.beginReplay(),"Replay after a new record")
+        d.scrub(to:1)
+        try check(fs.hud.noticeID == nil && fs.hud.bankNotice.isEmpty && fs.hud.best == bank.best,
+                  "Preview leaked a future notice or rewound the record")
+        d.cancelReplay()
+        try check(fs.hud == bank && fs.cards == cards,"Replay changed live reward timers")
+        for _ in 0..<(hz*5/2) { d.step(1/Double(hz),PBInput()) }
+        let after = fs.hud
+        try check(after.bankLeft == 0 && after.bankNotice.isEmpty && !after.newBest &&
+                  after.noticeID == "gap" && after.noticeLeft > 0 && after.landingLeft == 0,
+                  "Bank and stamp durations must be independent")
+        for _ in 0..<hz { d.step(1/Double(hz),PBInput()) }
+        try check(fs.hud.notice.isEmpty && fs.hud.noticeID == nil && fs.hud.extraStamps == 0,
+                  "Stamp group failed to expire")
+        // Coasting beyond the ledge can independently score another jump.
+        let beforeRepeat = fs.cards
+        let repeatJump = try land()
+        try check(repeatJump.score == landing.score,"Repeated jump changed score at \(hz) Hz")
+        try check(repeatJump.noticeID == nil && repeatJump.extraStamps == 0 && fs.cards == beforeRepeat,
+                  "Repeated stamps issued another reward at \(hz) Hz")
+        try check(d.bank() && !fs.hud.newBest && fs.hud.bankNotice == "Banked  ·  " + landing.score.formatted(),
+                  "Tied score was announced as a new best")
+        print("PASS •",hz,"Hz •",landing.notice,"+",landing.extraStamps,"•",bank.bankNotice,"• replay, expiry and tied bank")
+        return bank.banked
+    }
     static func gap(_ d:Drive,_ hz:Int) throws {
         let stride = 120/hz
         try check(d.reset(),"Arrival")
@@ -173,6 +221,8 @@ import simd
         defer { defaults.removePersistentDomain(forName:suite) }
         let d = try Drive(ground:ground,defaults:defaults)
         try presentation(Drive(ground:ground,defaults:nil))
+        let scores = try [30,60,120].map { try rewards(Drive(ground:ground,defaults:nil),$0) }
+        try check(Set(scores).count==1,"Same jump produced different scores across display rates")
         for hz in [30,60,120] { try gap(d,hz) }
         try check(!Freestyle.crossedGap(from:[10335.5,1791.5],to:[10344.3,1797.4],height:0,peak:3,blocked:0) &&
                   !Freestyle.crossedGap(from:[10344.3,1797.4],to:[10335.5,1791.5],height:2,peak:3,blocked:0),

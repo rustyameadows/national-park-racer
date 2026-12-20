@@ -489,6 +489,9 @@ void PBExploreHalt(PBExplore *s) {
 }
 
 PBPose PBExploreStep(PBExplore *s, double seconds, PBInput input) {
+    return PBExploreTrace(s,seconds,input,nullptr,0);
+}
+PBPose PBExploreTrace(PBExplore *s, double seconds, PBInput input, PBPose *samples, int32_t capacity) {
     if (!s || !s->ready || !std::isfinite(seconds) || seconds < 0) return PBExplorePose(s);
     // visit.gd's 100 ms live cap precedes rover.gd's 125 ms accumulator.
     double elapsed = std::min(.1,seconds);
@@ -497,6 +500,10 @@ PBPose PBExploreStep(PBExplore *s, double seconds, PBInput input) {
     while (s->residual >= dt-1e-12) {
         s->residual -= dt;
         s->tick(intent);
+        if (samples && capacity > 0) {
+            *samples++ = s->pose;
+            --capacity;
+        }
     }
     return s->pose;
 }

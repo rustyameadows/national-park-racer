@@ -195,9 +195,18 @@ struct OutingMenu: View {
                 if outing.cards.indices.contains(outing.stamp) {
                     let card = outing.cards[outing.stamp]
                     let visible = card.unlocked || outing.revealed
-                    Text(card.unlocked ? "STAMPED   /   \(card.best.formatted()) PTS":"DISCOVERY   /   "+String(format:"%02d",outing.stamp+1))
-                        .font(type(15)).tracking(1).foregroundStyle(wheat)
-                    Text(visible ? card.title:"Uncharted").font(outingItalic(34)).minimumScaleFactor(0.76).lineLimit(2)
+                    HStack(spacing:15) {
+                        if visible {
+                            RangerStamp(id:card.id,number:outing.stamp+1)
+                                .frame(width:83,height:83).rotationEffect(.degrees(-5))
+                        }
+                        VStack(alignment:.leading,spacing:5) {
+                            Text(card.unlocked ? "STAMPED   ·   \(card.best.formatted()) PTS":"DISCOVERY   /   "+String(format:"%02d",outing.stamp+1))
+                                .font(type(14)).tracking(1).foregroundStyle(wheat)
+                            Text(visible ? card.title:"Uncharted").font(outingItalic(32))
+                                .minimumScaleFactor(0.74).lineLimit(2).fixedSize(horizontal:false,vertical:true)
+                        }
+                    }
                     Text(visible ? card.detail:card.hint).font(type(19)).fixedSize(horizontal:false,vertical:true)
                     if visible && card.point != nil {
                         link(.locate,state.ok,"Pin on park map",primary:true)
@@ -216,57 +225,255 @@ struct OutingMenu: View {
     }
     private func medallion(_ i:Int,_ card:FreestyleCard) -> some View {
         let selected = outing.stamp == i
-        let icons = ["bolt.fill","mountain.2.fill","wind","sun.max.fill","bird.fill","flag.checkered","leaf.fill","sparkles"]
         return ZStack {
-            Circle().strokeBorder(fern.opacity(card.unlocked ? 1:0.28),style:StrokeStyle(lineWidth:2.5,dash:card.unlocked ? []:[4,4])).padding(8)
             if card.unlocked {
-                Image(systemName:icons[i%icons.count]).font(.system(size:29,weight:.black))
-                    .rotationEffect(.degrees(Double(i%5)*5-12)).foregroundStyle(fern)
-            } else { Text(String(format:"%02d",i+1)).font(outingItalic(24)).foregroundStyle(pine.opacity(selected ? 1:0.43)) }
-        }.frame(width:94,height:94).background(selected ? wheat:.clear,in:RoundedRectangle(cornerRadius:16))
+                RangerStamp(id:card.id,number:i+1)
+                    .frame(width:82,height:82)
+                    .rotationEffect(.degrees(Double((i*11)%15)-7))
+            } else {
+                StampOutline(family:StampDesign(card.id).family)
+                    .stroke(fern.opacity(selected ? 0.66:0.26),style:StrokeStyle(lineWidth:2,dash:[4.5,3.6]))
+                    .frame(width:72,height:72)
+                Text(String(format:"%02d",i+1)).font(outingItalic(23)).foregroundStyle(pine.opacity(selected ? 1:0.52))
+            }
+        }.frame(width:95,height:94)
+            .background(selected ? wheat:.clear,in:RoundedRectangle(cornerRadius:16))
+            .contentShape(Rectangle())
+    }
+}
+
+// Stable identities shared by the passport, large detail and live discovery.
+// The silhouettes and line work are drawn at the final display resolution.
+private struct StampDesign {
+    let symbol: String
+    let family: Int
+    let ink: Color
+    init(_ id:String) {
+        let rust = Color(red:0.66,green:0.235,blue:0.114)
+        let blue = Color(red:0.115,green:0.32,blue:0.45)
+        let plum = Color(red:0.42,green:0.235,blue:0.33)
+        let cedar = Color(red:0.38,green:0.30,blue:0.115)
+        switch id {
+        case "first":   (symbol,family,ink) = ("bird.fill",0,blue)
+        case "silk":    (symbol,family,ink) = ("wind",1,fern)
+        case "crest":   (symbol,family,ink) = ("arrow.up.right",2,rust)
+        case "gap":     (symbol,family,ink) = ("mountain.2.fill",3,rust)
+        case "jumbo":   (symbol,family,ink) = ("waveform.path",1,blue)
+        case "valley":  (symbol,family,ink) = ("sun.max.fill",4,fern)
+        case "keys":    (symbol,family,ink) = ("arrow.down.right",2,blue)
+        case "cholla":  (symbol,family,ink) = ("leaf.fill",3,fern)
+        case "basin":   (symbol,family,ink) = ("bolt.fill",0,rust)
+        case "arch":    (symbol,family,ink) = ("timer",1,plum)
+        case "heart":   (symbol,family,ink) = ("heart.fill",4,rust)
+        case "west":    (symbol,family,ink) = ("location.north.fill",3,blue)
+        case "south":   (symbol,family,ink) = ("hare.fill",1,cedar)
+        case "cove":    (symbol,family,ink) = ("chevron.up.2",2,fern)
+        case "belle":   (symbol,family,ink) = ("arrow.triangle.2.circlepath",0,plum)
+        case "tank":    (symbol,family,ink) = ("arrow.uturn.backward",3,plum)
+        case "needle":  (symbol,family,ink) = ("scope",0,fern)
+        case "triple":  (symbol,family,ink) = ("flame.fill",2,rust)
+        case "variety": (symbol,family,ink) = ("sparkles",4,blue)
+        default:        (symbol,family,ink) = ("crown.fill",4,cedar)
+        }
+    }
+}
+
+private struct StampOutline: Shape {
+    let family: Int
+    func path(in rect:CGRect) -> Path {
+        let size = min(rect.width,rect.height)
+        let box = CGRect(x:rect.midX-size/2,y:rect.midY-size/2,width:size,height:size)
+        if family==0 { return Path(ellipseIn:box) }
+        var p = Path()
+        func pt(_ x:CGFloat,_ y:CGFloat) -> CGPoint { .init(x:box.minX+size*x,y:box.minY+size*y) }
+        switch family {
+        case 1:
+            p.move(to:pt(0.03,0.44))
+            p.addCurve(to:pt(0.97,0.44),control1:pt(0.03,-0.13),control2:pt(0.97,-0.13))
+            p.addLine(to:pt(0.97,0.89))
+            p.addQuadCurve(to:pt(0.90,0.96),control:pt(0.97,0.96))
+            p.addLine(to:pt(0.10,0.96))
+            p.addQuadCurve(to:pt(0.03,0.89),control:pt(0.03,0.96))
+        case 2:
+            p.move(to:pt(0.5,0)); p.addLine(to:pt(0.95,0.21)); p.addLine(to:pt(0.95,0.74))
+            p.addLine(to:pt(0.5,1)); p.addLine(to:pt(0.05,0.74)); p.addLine(to:pt(0.05,0.21))
+        case 3:
+            p.move(to:pt(0.5,0.015)); p.addLine(to:pt(0.96,0.14)); p.addLine(to:pt(0.93,0.54))
+            p.addCurve(to:pt(0.5,1),control1:pt(0.92,0.74),control2:pt(0.74,0.91))
+            p.addCurve(to:pt(0.07,0.54),control1:pt(0.26,0.91),control2:pt(0.08,0.74))
+            p.addLine(to:pt(0.04,0.14))
+        default:
+            for j in 0..<32 {
+                let t = CGFloat(j)*CGFloat.pi/16, radius:CGFloat = j%2==0 ? 0.5:0.454
+                let q = pt(0.5+sin(t)*radius,0.5-cos(t)*radius)
+                if j==0 { p.move(to:q) } else { p.addLine(to:q) }
+            }
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct RangerStamp: View {
+    let id:String
+    let number:Int
+    var body: some View {
+        let art = StampDesign(id)
+        GeometryReader { proxy in
+            let side = min(proxy.size.width,proxy.size.height)
+            let badge = StampOutline(family:art.family)
+            ZStack {
+                badge.fill(art.ink)
+                badge.stroke(bone,lineWidth:side*0.025)
+                badge.stroke(bone.opacity(0.95),style:StrokeStyle(lineWidth:side*0.016,lineJoin:.round))
+                    .scaleEffect(0.862)
+                Image(systemName:art.symbol).font(.system(size:side*0.335,weight:.bold))
+                    .symbolRenderingMode(.monochrome).foregroundStyle(bone)
+                    .rotationEffect(.degrees(id=="west" ? -65:0)).offset(y:-side*0.062)
+                HStack(spacing:side*0.04) {
+                    Capsule().frame(width:side*0.085,height:side*0.021)
+                    Text(String(format:"%02d",number)).font(type(side*0.14)).monospacedDigit()
+                    Capsule().frame(width:side*0.085,height:side*0.021)
+                }.foregroundStyle(wheat).offset(y:side*0.19)
+            }.frame(width:side,height:side)
+        }.accessibilityHidden(true)
     }
 }
 
 struct FreestyleToast: View {
     let state: Dashboard
     let score: FreestyleHUD
-    private var visible: Bool { score.active && (score.score > 0 || (score.airborne && score.airTime > 0.14) || score.noticeLeft > 0) }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var flying: Bool { score.airborne && score.airTime>0.14 }
+    private var showingLine: Bool { score.score>0 || flying }
+    private var announce: Bool { score.noticeLeft>0 && !score.notice.isEmpty }
+    private var banking: Bool { score.bankLeft>0 && !score.bankNotice.isEmpty }
+    private var trickIcon: String {
+        let name = score.label
+        if name.hasPrefix("Barrel") { return "arrow.triangle.2.circlepath" }
+        if name.hasPrefix("Backflip") { return "arrow.uturn.backward" }
+        if name.hasPrefix("Salute") { return "hand.raised.fill" }
+        if name.hasPrefix("Drift") || name.hasPrefix("Slalom") { return "arrow.triangle.swap" }
+        if name.hasPrefix("Boost") { return "bolt.fill" }
+        if name.hasPrefix("Close") { return "scope" }
+        return flying ? "bird.fill":"checkmark"
+    }
+    // The counters belong to the simulated frame. Scrubbing and an offline
+    // capture show exactly the same pose of the UI as live play.
+    private func ease(_ time: Double) -> CGFloat {
+        let t = min(1,max(0,time))
+        return CGFloat(t*t*(3-2*t))
+    }
+    private func pop(_ elapsed: Double) -> CGFloat {
+        guard !reduceMotion, elapsed >= 0 && elapsed < 0.32 else { return 0 }
+        return CGFloat(sin(Double.pi*elapsed/0.32)*(1-elapsed/0.32))
+    }
+    private var visible: Bool { score.active && (showingLine || announce || banking) }
     var body: some View {
         if visible {
             GeometryReader { g in
+                let w = g.size.width, h = g.size.height
+                let scale = min(1.28,max(0.61,min(w/1160,h/736)),max(0.1,(w-20)/358))
+                let top = max(g.safeAreaInsets.top+8,24*scale)
                 VStack(spacing:6) {
-                    if score.noticeLeft > 0 && !score.notice.isEmpty {
-                        Label(score.notice,systemImage:score.notice == "Line broken" ? "xmark.circle.fill":"seal.fill")
-                            .font(outingItalic(23)).lineLimit(1).minimumScaleFactor(0.8)
-                            .padding(.horizontal,18).frame(height:40).foregroundStyle(pine).background(wheat,in:Capsule())
-                            .transition(.scale(scale:0.84).combined(with:.opacity))
-                    }
-                    if score.airborne || score.score > 0 {
-                        VStack(spacing:5) {
-                            HStack(spacing:11) {
-                                Text(score.label.isEmpty ? "Airtime":score.label).font(outingItalic(24))
-                                if score.score>0 {
-                                    Text(score.score.formatted()).monospacedDigit().foregroundStyle(wheat).font(outingItalic(26))
-                                    if score.multiplier>1 { Text("×\(score.multiplier)").font(outingItalic(22)).foregroundStyle(mint) }
-                                }
-                            }
-                            if score.airborne {
-                                Text(String(format:"%.1f m     /     %.2f s",score.airDistance,score.airTime))
-                                    .font(type(14)).monospacedDigit().foregroundStyle(mint)
-                            } else {
-                                Capsule().fill(bone.opacity(0.22)).overlay(alignment:.leading) {
-                                    Capsule().fill(score.timeLeft<1 ? Color.orange:wheat).frame(width:208*min(1,max(0,score.timeLeft/Freestyle.window)))
-                                }.frame(width:208,height:4)
-                                Text(state.pad ? "Land another trick or let it bank":"K   Bank     ·     [   Rewind").font(type(13)).foregroundStyle(mint)
-                            }
-                        }.padding(.horizontal,18).padding(.vertical,10).foregroundStyle(bone).background(pine.opacity(0.92),in:RoundedRectangle(cornerRadius:15))
-                    }
-                }.frame(width:430).shadow(color:.black.opacity(0.22),radius:6,y:4)
-                    .scaleEffect(min(1.15,g.size.width/1180,g.size.height/736),anchor:.top)
-                    .frame(width:g.size.width,alignment:.center).padding(.top,g.size.height*0.049)
-                    .animation(.easeOut(duration:0.16),value:score.notice)
+                    if showingLine { liveLine }
+                    if announce { discovery }
+                    if banking { banked }
+                }.frame(width:358)
+                    .fixedSize(horizontal:false,vertical:true)
+                    .shadow(color:Color.black.opacity(0.25),radius:4,y:2)
+                    .scaleEffect(scale,anchor:.top)
+                    .frame(width:w,height:max(0,h-top),alignment:.top)
+                    .padding(.top,top)
             }.allowsHitTesting(false)
         }
+    }
+
+    private var liveLine: some View {
+        let land = score.landingLeft>0 && !flying
+        let kick = land ? pop(Freestyle.landingDuration-score.landingLeft) : 0
+        let percent = CGFloat(min(1,max(0,score.timeLeft/Freestyle.window)))
+        let clean = score.label.hasSuffix(" · clean")
+        let label = score.label.isEmpty ? "Airtime":score.label.replacingOccurrences(of:" · clean",with:"")
+        return VStack(spacing:8) {
+            HStack(spacing:11) {
+                Image(systemName:trickIcon).font(.system(size:19,weight:.black))
+                    .foregroundStyle(pine).frame(width:37,height:37)
+                    .background(land ? wheat:mint,in:Circle())
+                    .scaleEffect(1+kick*0.19)
+                VStack(alignment:.leading,spacing:2) {
+                    Text(label).font(outingItalic(25)).lineLimit(1).minimumScaleFactor(0.63)
+                    if flying || (land && score.airTime>0) {
+                        HStack(spacing:6) {
+                            if land { Text(clean ? "CLEAN":"LANDED").foregroundStyle(wheat) }
+                            Text(String(format:"%.1f m   ·   %.2f s",score.airDistance,score.airTime))
+                        }.monospacedDigit().font(type(14)).foregroundStyle(mint)
+                    } else {
+                        Text(score.jumps>1 ? "\(score.jumps) jumps linked" : (state.pad ? "Combo":"K   Bank combo"))
+                            .font(type(14)).foregroundStyle(mint)
+                    }
+                }.frame(maxWidth:.infinity,alignment:.leading).lineLimit(1).minimumScaleFactor(0.76)
+                if score.score>0 {
+                    VStack(alignment:.trailing,spacing:0) {
+                        Text(score.score.formatted()).font(outingItalic(28)).foregroundStyle(wheat)
+                            .lineLimit(1).minimumScaleFactor(0.62).monospacedDigit()
+                        Text("×\(score.multiplier)  COMBO").font(type(13)).tracking(0.5).foregroundStyle(bone)
+                    }.frame(minWidth:76,maxWidth:108,alignment:.trailing).scaleEffect(1+kick*0.08,anchor:.trailing)
+                } else {
+                    Image(systemName:"wind").font(.system(size:24,weight:.bold)).foregroundStyle(mint.opacity(0.67))
+                }
+            }.frame(height:46)
+            if !flying || score.score>0 {
+                Capsule().fill(bone.opacity(0.24)).frame(height:4)
+                    .overlay(alignment:.leading) {
+                        Capsule().fill(percent<0.22 ? Color(red:1,green:0.47,blue:0.24):wheat)
+                            .frame(width:314*percent,height:4)
+                    }
+            }
+        }.padding(.vertical,11).padding(.horizontal,15).frame(width:344)
+            .foregroundStyle(bone)
+            .background(pine.opacity(0.94),in:RoundedRectangle(cornerRadius:16,style:.continuous))
+            .overlay { RoundedRectangle(cornerRadius:16,style:.continuous).strokeBorder(bone.opacity(0.20),lineWidth:1) }
+            .offset(y:flying && !reduceMotion ? -5*(1-ease((score.airTime-0.14)/0.15)):0)
+    }
+
+    private var discovery: some View {
+        let broken = score.notice == "Line broken"
+        let id = score.noticeID ?? ""
+        let index = Freestyle.goals.firstIndex(where:{ $0.id==id })
+        let age = (broken ? 1.4:Freestyle.stampDuration)-score.noticeLeft
+        let kick = pop(age)
+        return HStack(spacing:10) {
+            if let index {
+                RangerStamp(id:id,number:index+1).frame(width:50,height:50)
+                    .rotationEffect(.degrees(-7-8*Double(kick))).scaleEffect(1+kick*0.15)
+            } else {
+                Image(systemName:broken ? "xmark.circle.fill":"seal.fill").font(.system(size:24,weight:.bold))
+            }
+            VStack(alignment:.leading,spacing:2) {
+                if !broken {
+                    Text("PASSPORT STAMP").tracking(1.1).font(type(11)).foregroundStyle(fern)
+                }
+                Text(score.notice).font(outingItalic(22)).lineLimit(1).minimumScaleFactor(0.71)
+            }
+            if score.extraStamps>0 {
+                Text("+\(score.extraStamps)").font(type(15)).foregroundStyle(bone)
+                    .padding(.horizontal,8).frame(height:26).background(fern,in:Capsule())
+            }
+        }.padding(.leading,9).padding(.trailing,16).padding(.vertical,broken ? 10:5)
+            .frame(maxWidth:344).foregroundStyle(pine)
+            .background(broken ? bone:wheat,in:RoundedRectangle(cornerRadius:15,style:.continuous))
+            .scaleEffect(1+kick*0.037).opacity(ease(score.noticeLeft/0.22))
+    }
+
+    private var banked: some View {
+        HStack(spacing:9) {
+            Image(systemName:score.newBest ? "trophy.fill":"checkmark.circle.fill")
+            Text(score.bankNotice).font(outingItalic(22)).lineLimit(1).minimumScaleFactor(0.8)
+        }.padding(.horizontal,19).frame(height:44).foregroundStyle(score.newBest ? pine:bone)
+            .background(score.newBest ? wheat:fern,in:Capsule())
+            .scaleEffect(1+pop(Freestyle.bankDuration-score.bankLeft)*0.065)
+            .opacity(ease(score.bankLeft/0.2))
     }
 }
 

@@ -99,6 +99,7 @@ import simd
                 input.landings = freestyle.landed
                 input.badges = freestyle.discovered
                 input.style = freestyle.label
+                input.record = freestyle.newBest && freestyle.bankLeft > 0
             }
             guard let driver = drivers[hero] else { return }
             if studio {
@@ -177,7 +178,7 @@ private struct PerformanceInput {
     var racing = false, grid = false, finished = false, beside = false
     var drifting = false, drafting = false, air = false, landed = false, boosting = false
     var blocks = 0, returned = 0
-    var badges = 0, landings = 0, style = ""
+    var badges = 0, landings = 0, style = "", record = false
     var loose = false, inWater = false
     var braking = false, blocked = false, crouched = false
 }
@@ -327,7 +328,8 @@ private struct Performance {
         guard let old = previous else { return }
         // Reward a new stamp or a clean stunt using the cast's own gestures.
         // Sample the same clock as the kart, including during replay.
-        if now.badges > old.badges && now.landings>old.landings { cue(.win,t,tracks) }
+        if now.record && !old.record { cue(.lead,t,tracks) }
+        else if now.badges > old.badges && now.landings>old.landings { cue(.win,t,tracks) }
         else if now.landings == old.landings+1 && !now.racing {
             switch now.style.split(separator:"·").first?.split(separator:"+").first?.trimmingCharacters(in:.whitespaces) {
             case "Barrel roll": cue(.pass,t,tracks,side:pose.steer)
