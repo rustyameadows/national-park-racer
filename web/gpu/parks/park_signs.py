@@ -247,7 +247,103 @@ def ryan(near,model):
     return m.output()
 
 
+def ryan_plate(near, panel):
+    # Two exhibit surfaces on the east footpath. Use the four corners
+    # of the printed page, excluding the photographed aluminium frames.
+    # Images and UVs are documented in campgrounds.md. Subdivide into
+    # strips to avoid a kink across the diagonal of the leaning board.
+    m=Model()
+    coat=rgb('3a3d40')
+    border=rgb('222328')
+    if panel=='Contact':
+        wide=1.022
+        tall=.569
+        origin=Y*.917
+        up=norm(Y*.506-Z*.863)
+        out=norm(Y*.863+Z*.506)
+        edge=.065
+        source=[(47,439),(695,438),(648,66),(95,68)]
+        uv=[(x/720.,(y*960/540-96)/1792.) for x,y in source]
+    else:
+        wide=.841
+        tall=1.126
+        origin=Y*1.569
+        up=Y
+        out=Z
+        edge=.056
+        source=[(193,503),(535,501),(550,25),(181,23)]
+        uv=[((x*1536/720-128)/1280.,(688+y*1152/540)/1792.) for x,y in source]
+    w=wide*.5
+    h=tall*.5
+    m.beam(origin-X*w,origin+X*w,tall,.048,coat,STEEL,guide=up)
+    center=origin+.026*out
+    def corner(u,v):
+        def pair(i,j):
+            return [(1-u)*a+u*b for a,b in zip(uv[i],uv[j])]
+        return [(1-v)*a+v*b for a,b in zip(pair(0,1),pair(3,2))]
+    steps=7 if near else 1
+    for row in range(steps):
+        lo,hi=row/steps,(row+1)/steps
+        p=center+up*h*(lo+hi-1.)
+        m.plate(p,X*w,up*(h/steps),IVORY,.852,
+                [corner(0,lo),corner(1,lo),corner(1,hi),corner(0,hi)])
+    for s in (-1,1):
+        p=X*(w+edge*.41)*s
+        if panel=='Contact':
+            box(m,p+.346*Y,(edge,1.124,.069),coat,STEEL)
+            a=origin+p-up*(h+.024)
+            b=origin+p+up*(h+.024)
+        else:
+            a=p-Y*.274
+            b=p+Y*2.16
+        m.beam(a,b,edge,.081,coat,STEEL,guide=X)
+        lip=center+up*s*(h+.005)
+        m.beam(lip-w*X,lip+w*X,.027,.027,border,TRIM,guide=up)
+        if near:
+            footing(m,p,edge+.036,.137)
+            side=center+X*(w-.001)*s
+            m.beam(side-h*up,side+h*up,.013,.019,border,TRIM,guide=X)
+            for level in [.12,.87]:
+                screw(m,a+level*(b-a)+out*.041,out,.005)
+    return m.output()
+
+
+def foot_post(near, climb):
+    m=Model()
+    top=1.928 if climb else 1.421
+    box(m,Y*(top-.26)*.5,(.116,top+.26,.096),BROWN,BOARD)
+    if near:
+        p=Y*(top-.17)+Z*.064
+        box(m,p,(.167,.175,.036),IVORY,TRIM)
+        c=p+Z*.021
+        if climb:
+            c-=Y*.017
+            for s in (-1,1):
+                m.tube([c+X*s*.054-Y*.032,c+X*.008+Y*.041],.009,DARK,STEEL,5)
+            m.oval(c+Y*.067,(.022,.018,.005),DARK,TRIM,sides=9,segments=4)
+            box(m,Y*(top-.48)+Z*.053,(.072,.066,.018),RIM,TRIM)
+        else:
+            # Pictogram on the post to the right of the trail.
+            m.plate(c-.005*Y,X*.034,Y*.013,DARK,STEEL)
+            m.plate(c+.029*X+Y*.016,.013*X,.013*Y,DARK,STEEL)
+            m.plate(c+.041*X+Y*.013,.013*X,.005*Y,DARK,STEEL)
+            m.tube([c-.031*X,c-.048*X+.031*Y],.004,DARK,STEEL,4)
+            for s in (-1,1):
+                leg=c+.028*s*X
+                m.tube([leg,leg-.038*Y],.006,DARK,STEEL,4)
+            m.tube([c+.003*Z+.069*(X*cos(i*pi/16)+Y*sin(i*pi/16))
+                    for i in range(33)],.008,RED,TRIM,6)
+            m.tube([c+.006*Z+s*.049*(X-Y) for s in (-1,1)],.008,RED,TRIM,6)
+        for sign in (-1,1):
+            screw(m,p+Z*.019+Y*.078*sign,Z,.004)
+    return m.output()
+
+
 def build(lib):
+    for key in ('Contact','Ranch'):
+        lib.add('pitch'+key+'Guide',56,[ryan_plate(n,key) for n in (True,False)])
+    for key in ('East','Dogs'):
+        lib.add('pitch'+key+'Post',56,[foot_post(n,key=='East') for n in (True,False)])
     for key in ('BikeNote','Slats','RanchGate','Twin','CampPath'):
         lib.add('pitch'+key,56,[ryan(n,key) for n in (True,False)])
     for key in ('White','Flora','Sites','Speed','Stop','One','Small'):

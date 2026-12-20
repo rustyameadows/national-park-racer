@@ -118,9 +118,10 @@ export class Stands{
     sites.push({...v,samples,centers});
    }
    for(const [key,flag] of [['vb',GPUBufferUsage.VERTEX],['ib',GPUBufferUsage.INDEX]])this[key]=await read(key,flag);
-   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions'],['scree','scree']])if(kit.files[key]){
-    const b=await createImageBitmap(new Blob([await read(key)],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
-    this[name]=await textures(d)(name,b);
+   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions'],['waysides','waysides'],['scree','scree']])if(kit.files[key]){
+    const b=await createImageBitmap(new Blob([await read(key)],{type:key==='waysides'?'image/jpeg':'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+    this[name]=await textures(d)(name,b,0,0,key==='waysides');
+    b.close();
    }
    this.models=d.createBuffer({label:'Park plant instances',size:MAX*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
    this.blockers=d.createBuffer({label:'Granite neighbours',size:32768*32,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
@@ -149,7 +150,7 @@ export class Stands{
    r.buildQueue.nursery({keys,sites,lite:r.lite,banks,heights,arms:kit.arms});
    this.ready=true;ok=true;
   }finally{
-   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','scree','models','shade','blockers'])this[k]?.destroy();
+   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','waysides','scree','models','shade','blockers'])this[k]?.destroy();
   }
  }
  prep(patch){
@@ -254,6 +255,9 @@ export class Stands{
   this.update(x,z);
   if(!view.floraBase){
    const ink=view.plantInks.slice();
+   // The region has no fur draw. Exhibit panels can reuse that slot
+   // without adding another binding on the WebGPU minimum device.
+   if(this.waysides)ink[1]=this.waysides;
    if(this.crown)ink[3]=this.crown;
    if(this.inscriptions)ink[6]=this.inscriptions;
    if(this.sky){

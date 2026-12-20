@@ -24,6 +24,7 @@ export function campgrounds(f,kit,patch,load){
  blackLoop(f,kit,patch,load);
  horseCamp(f,patch);
  atWhiteTank(f,patch,s);
+ ryanRidge(f,patch,s);
  bikeCamp(f,patch,s);
  atBelle(f,patch,s);
  fork(f,patch,s);
@@ -291,6 +292,57 @@ function bikeCamp(f,patch,s){
   }
  }
  assert.equal(surface(p,1521.1,3480.1),6,'Ryan gravel missing');
+}
+
+function ryanRidge(f,patch,s){
+ const ties=[
+  ['A',1605.04,3414.42,1330.2],
+  ['A2',1602.13,3412.63,1327.29],
+  ['B',1603.83,3422.98,1324.9],
+  ['C',1600.74,3424.64,1323.88],
+  ['D',1596.85,3424.99,1320.89],
+  ['E',1609.17,3429.28,1321.13],
+  ['F',1608.43,3431.66,1319.11],
+  ['L',1587.19,3419.43,1318.39],
+  ['M',1619.85,3432.06,1319.6],
+  ['N',1602.92,3396.21,1320.43],
+  ['G',1600.69,3568.01,1340.78],
+  ['H',1605.15,3562.53,1339.62],
+  ['I',1596.48,3562.25,1338.65],
+  ['J',1605.28,3584.39,1333.09],
+  ['K',1604.34,3589.82,1331.33],
+  ['O',1612.2,3592.73,1330.16],
+  ['R',1602.24,3546.3,1326.55]
+ ];
+ for(const [id,x,z,y] of ties){
+  const h=s.height(x,z)+f.datum;
+  assert(Math.abs(h-y)<.29,'Ryan crest '+[id,x,z,y,h]);
+ }
+ const p=patch(f,1600,3520),a=p.vegetation.actors;
+ for(const [name,x,z] of [
+  ['pitchContactGuide',1663.46,3614.03],['pitchRanchGuide',1678.57,3612.68],
+  ['pitchDogsPost',1667.31,3616.82],['pitchEastPost',1658.18,3415.14],
+  ['pitchTable',1605.28,3437.37],['pitchBarbecue',1582.32,3433.11],
+  ['pitchStake',1581.41,3590.96],['pitchTable',1615.77,3444.9],
+  ['joshua1',1590.63,3382.76],['joshua6',1587.47,3390.38],
+  ['joshua4',1569.55,3520.13],['joshua7',1572.38,3522.2],
+  ['joshua2',1563.48,3533.73],['joshua0',1576.08,3543.28]
+ ]){
+  let hits=0;
+  for(let j=0;j<a.length;j+=10){
+   if(a[j]===f.kit.ids.get(name)&&Math.hypot(a[j+1]-x,a[j+3]-z)<.061)hits++;
+  }
+  assert.equal(hits,1,'Ryan object absent or duplicated '+[name,x,z]);
+ }
+ for(const [x,z] of [[1574,3412],[1575,3586],[1639,3534],[1641,3427],[1611,3634]]){
+  assert.equal(surface(p,x,z),6,'Ryan gravel bay '+[x,z]);
+ }
+ const c=p.vegetation.colliders;
+ for(const [x,z] of [[1664.56,3615.79],[1667.6,3615.7],[1676.7,3610.2],[1655.8,3415.91]]){
+  for(let k=0;k<c.length;k+=5){
+   assert(Math.hypot(c[k]-x,c[k+1]-z)>c[k+2]+.674,'Ryan trail pinched '+[x,z,c[k],c[k+1]]);
+  }
+ }
 }
 
 // Several successive ridges line up behind 12 in the February 2014

@@ -1439,6 +1439,12 @@ fn openAir(p:vec3f,v:vec3f,lit:vec3f)->vec3f{
    base=base*(.88+.177*oxidized+.281*(grit.g-.48))+.009*sq(oxidized);
    base=mix(base,select(vec3f(.009,.006,.004),vec3f(.99,.956,.907),a>.697),letters.r);
   }
+  // Historic trail exhibits have photographic print under a powder
+  // coated frame. The sheet takes the same light and shadows as the stand.
+  if(a>.84&&a<.862){
+   let print=textureSample(fibers,linearSampler,i.uv).rgb;
+   base=print*(.972+.083*tooth);
+  }
   // Notice panels have their own type plate. No mutable fees are baked in.
   let page=i.uv*2048.-vec2f(1466.,1500.);
   let dp=max(1.,fwidth(page.y));

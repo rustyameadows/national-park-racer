@@ -2,6 +2,10 @@
 // hitching rails are on the gravel shoulder. All three gate leaves
 // stand open. No additional stalls or parking at the bicycle clearing.
 const fittings=[
+ ['ContactGuide',1663.46,3614.03,62,1.08,1.07,.203],
+ ['DogsPost',1667.31,3616.82,62,1.42,.14,.085],
+ ['RanchGuide',1678.57,3612.68,58,2.16,.93,.087],
+ ['EastPost',1658.18,3415.14,73,1.92,.14,.084],
  ['Rail',1516.18,3471.8,-50.66,.96,2.6,.056,1,1.027,1],
  ['Rail',1518.45,3469.04,-50.66,.9,2.6,.056,1,.959,1],
  ['RanchGate',1542.35,3467.45,-29.9,.93,5.42,.089],

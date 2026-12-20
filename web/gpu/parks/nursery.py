@@ -324,6 +324,7 @@ class Library:
         files={'vb':store(np.vstack(self.v),predict=True),'ib':store(np.hstack(self.f),predict=True)}
         if desert:
             files['inscriptions']=store(entrance_stencil)
+            files['waysides']=store(np.fromfile(HERE/'skull/paint/field-notes.jpg','u1'))
             files['scree']=store(granite_faces.bake(crowns))
             files['stoneCaps']=store(np.vstack(crowns).ravel())
             files['arches']=store(tunnel)

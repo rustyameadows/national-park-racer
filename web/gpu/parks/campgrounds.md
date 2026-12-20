@@ -73,6 +73,34 @@ The north and east sides of the blade share the same small summit
 at 1325.54 m. The three granite blocks behind the bicycle stand are
 tied to returns in the survey. The bar itself is a photo estimate.
 
+The main loop uses 31 tabletop matches from the USGS California Gaps
+B23 survey. The numbers follow the map and the sight lines in the
+[reservation photos](https://www.recreation.gov/camping/campsites/10056210).
+The table at 14 has an incomplete return. A table and a place on the
+historical map do not establish that 31 is currently bookable. Small
+post, ring, grill, shrub and parking outlines are hand estimates except
+where supported by a second view or a distinct cluster of returns.
+The slab face at [9](https://www.recreation.gov/camping/campsites/10056216)
+uses three overlapping views, with a fourth from [10](https://www.recreation.gov/camping/campsites/10056217).
+The named crests are surface samples on the two rock islands. The checks
+sample the actual driving mesh at each given horizontal coordinate.
+The 29 cm tolerance applies to those 17 ties only. It does not measure
+whole-rock accuracy or claim survey precision between points.
+
+The two printed pages on the Ryan Ranch trail use original exhibit
+photography by Joshua Tree National Park. Their source records are
+[We Have Contact](https://commons.wikimedia.org/wiki/File:Joshua_Tree_Wayside_circa_early_2000s_-_We_Have_Contact_(32666692577).jpg)
+and [Ryan Ranch](https://commons.wikimedia.org/wiki/File:Joshua_Tree_Wayside_circa_early_2000s_-_Ryan_Ranch_(33731890138).jpg).
+Both are marked public domain by the NPS source. The texture in
+`skull/paint/field-notes.jpg` packs the two pages with margins. Divide
+a 1280 × 1792 reference sheet into 704 and 1088 pixel bands. Use the
+1280 × 960 first frame from y=96 and the 1536 × 1152 second frame
+from x=128, y=16. Downsample the sheet to 960 × 1344. The four UV
+corners on each mesh select the print inside the original frame. The
+hardware, feet, frame, lean, contact and shadows are 3D. Positions come
+from the landscape inventory, aerials, [approach view](https://www.flickr.com/photos/joshuatreenp/25576055546)
+and the access trail. Treat these as historical exhibits.
+
 ### White Tank
 
 The [site diagram](https://www.nps.gov/jotr/planyourvisit/images/WhiteTank_Campground_reformatted-01.jpg) establishes the order of the sites. Fourteen table centers and rotations use separate clusters of high returns, including the isolated table 42 m beyond the road at 4. The position of 11 is provisional. The fire rings, posts, access clearings, understory and the small rocks are interpretations except where they can be matched independently. The sandy gap in the boulders leads to 4. Only the pull-in has road material.

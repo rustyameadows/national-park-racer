@@ -521,9 +521,36 @@ def fluted(index, detail, ridge=None):
             pocket+=tooth*.887
             p[:,1]-=.183*(x-z*.51)*y*(1-y)
         elif index in (22,23):
-            # The dark slot at 9 has a common slope below the cap.
-            # Resist the tendency of the inner faces to close up.
-            p[:,0]+=(1. if index==23 else -1.)*.49*np.maximum(0.,z)*np.exp(-((y-.52)/.28)**2)
+            # The two slabs lean into the slot, with a tighter neck at
+            # the tip. At 10 the right slab shows a slanting shoulder.
+            xi=1. if index==23 else -1.
+            inner=np.clip((-x*xi-.21)*1.54,0.,1.)
+            p[:,0]-=xi*inner*(.33+.49*y+.401*np.maximum(0.,z))*np.sin(y*2.89)
+            p[:,2]+=.234*(.46*x+flake*.31)*np.maximum(0.,z)
+            angle=.092*x-.027*z+.011*flake
+            level=(.8 if index==22 else .881)+angle
+            seam=(.013,.022,.033)[detail]
+            parting=np.exp(-((y-level)/seam)**2)*np.clip(.44+.65*z+.166*x,.0,1.)
+            ledge=np.exp(-((y-(level-.022))/.048)**2)
+            p[:,2]-=(.54*parting+.142*ledge)*np.maximum(0.,z)
+            p[:,0]-=x*(.408*parting+.216*ledge)
+            joint+=1.52*parting+.174*ledge
+            if index==23:
+                p[:,0]-=1.24*np.maximum(x,0.)*np.sin(4.41*y)*np.sin(np.pi*y)
+                p[:,1]-=(.334*x-.139*z)*y*(1-y)
+            else:
+                p[:,1]-=.176*x*y*(1-y)
+        elif index==24:
+            # Broken edge under the sloping plate over the left half.
+            p[:,1]+=.659*y*(1.-y)*(.71*x+.819*z)
+            p[:,2]-=np.maximum(0.,z)*np.maximum(.0,np.minimum(.296,.55-y))*1.02
+            p[:,2]-=(.159*flake+.127*chip)*np.maximum(.0,z)
+        if 20<=index<=24:
+            # Small facets catch the sky, joined by a few sharp seams.
+            cut=np.maximum(0.,.276+np.sin(8.31*x+phase+5.7*z+14.1*y)*.737)
+            p[:,0]-=.157*cut*x
+            p[:,2]-=.193*cut*z
+            pocket+=.311*cut
         if index==12:
             # Slant the cap into its seat. A short vertical parting
             # turns underneath the west face.

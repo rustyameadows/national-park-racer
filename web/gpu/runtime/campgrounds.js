@@ -197,6 +197,8 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
      peg(r-Math.sin(az)*.503,s+Math.cos(az)*.503,.181,bed+.346);
      stain(r,s,1.39,.862,0);
      stain(r,s,1.71,.601,2);
+    }else if(camp==='ryan'&&[5,6,7,8,9].includes(+id)){
+     ring(r,s,turn,false,0,true,1.2);
     }else if(bike){
      ring(r,s,-9,false,0,false,1.27);
     }else if(camp==='white'&&(id==='8'||id==='6')){
