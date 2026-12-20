@@ -4,6 +4,7 @@ extends RefCounted
 const GRAVITY:=15.8
 const HOP:=5.17
 const BOOST_HOP:=5.83
+const EXTRA_LIFT:=5.48
 const FALL_LIMIT:=14.
 const GRACE:=.105
 
@@ -20,6 +21,10 @@ var last_push:=-10.
 var last_takeoff:=-10.
 var last_landing:=-10.
 var last_drop:=.0
+var power:=.0
+var gesture:=-1.
+var last_airtime:=.0
+var launch_no:=0
 var force:=.0
 var _spring:=.0
 var _slope_speed:=.0
@@ -39,6 +44,10 @@ func reset(h:float)->void:
 	last_takeoff=-10.
 	last_landing=-10.
 	last_drop=.0
+	power=.0
+	gesture=-1.
+	last_airtime=.0
+	launch_no=0
 	force=.0
 	_spring=.0
 	_slope_speed=.0
@@ -52,15 +61,31 @@ func _start(vertical:float,now:float,edge:bool,bounce:bool)->void:
 	peak=y
 	vy=vertical
 	_spring=.0
-	if not bounce:last_takeoff=now
+	if not bounce:
+		power=.0
+		gesture=-1.
+		launch_no+=1
+		last_takeoff=now
 
-func jump(now:float,boost:bool)->bool:
+func can_jump(now:float)->bool:
+	return now-last_push>=.5 and (not active or (rolled_off and age<=GRACE))
+
+func salute()->bool:
+	# A fresh press in the air changes only the rider. Consume it even
+	# when close to a landing, so a hold can never jump on touchdown.
+	if not active or rebounding or gesture>=.0:return false
+	gesture=age
+	return true
+
+func jump(now:float,boost:bool,charge:=.0)->bool:
 	# A little grace after rolling off a lip. Never stack impulses by
 	# tapping in midair, or let a long drift hold do a second jump.
-	if now-last_push<.5 or (active and (not rolled_off or age>GRACE)):return false
+	if not can_jump(now):return false
 	last_push=now
 	var run_up:=clampf(_slope_speed*.62,-.58,3.35)
-	_start((BOOST_HOP if boost else HOP)+run_up,now,false,false)
+	var added:=clampf(charge,.0,1.)
+	_start((BOOST_HOP if boost else HOP)+run_up+added*EXTRA_LIFT,now,false,false)
+	power=added
 	return true
 
 func integrate(dt:float,now:float)->void:
@@ -120,6 +145,7 @@ func meet(h:float,travel:float,dt:float,now:float,stepped:bool)->void:
 	if not rebounding and (age>.09 or closing>3.):
 		last_drop=maxf(.0,peak-y)
 		last_landing=now
+		last_airtime=age
 		force=clampf((closing-.78)*.098,.10,1.)
 		# One bounded rebound. Store the impulse until the springs have
 		# compressed. A second touchdown doesn't fire a second burst.

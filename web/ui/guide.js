@@ -39,8 +39,8 @@ const Guide=(()=>{
   generic:{name:'Other controller',sub:'USB, wireless or adaptive',pair:'Put your controller in <b>pairing mode</b> using its instructions. Look for a blinking light.',find:'your controller',tip:'If it came with a USB receiver, plug that in instead. Some pads have a PC or XInput mode.',home:'Use your console’s controller settings to pair again. Some controllers can remember more than one device.'}
  };
  const sections={diagram:'Controller views',setup:'Connect a controller',pair:'Connect a controller',pad:'Test controller',identify:'Check face buttons',remap:'Customize buttons',learn:'Choose a button',confirm:'Swap buttons?',calibrate:'Set up triggers',reset:'Restore defaults?',recover:'Controller disconnected'};
- const actions=['Accelerate','Brake / reverse','Look back','Boost','Item / radio','Hop / drift','Boost · left','Boost · right','Map','Pause','Walk / drive','Center camera','View / zoom in','Guide / zoom out','Steer left','Steer right'];
- const controlNames=['Gas','Brake','Rear','Boost','Item','Drift','Boost','Boost','Map','Pause','Walk','Center'];
+ const actions=['Accelerate','Brake / reverse','Look back','Boost','Item / jump','Drift / jump','Boost · left','Boost · right','Map','Pause','Walk / drive','Center camera','View / zoom in','Guide / zoom out','Steer left','Steer right'];
+ const controlNames=['Gas','Brake','Rear','Boost','Item / jump','Drift / jump','Boost','Boost','Map','Pause','Walk','Center'];
  let os=machine(),model='xbox',transport='bt',origin='',lost='',target=-1,other=-1,viewHeld=false,testTime=0;
  let seenTriggers=0,flash='',cal=null,face=null,returnTab='pad',captureUntil=0;
  const current=()=>Controller.pad;
@@ -144,7 +144,7 @@ const Guide=(()=>{
   return '<div class="testHeader"><div id="padStatus" role="status" class="testStatus"></div>'+layout+'</div>'+
    '<div class="liveLayout">'+preview(f,'live')+'<div class="padLights">'+lamps+'</div></div>'+
    (p&&['generic','ps'].includes(f)?'<p class="profileHelp">Your browser hides the model. Choose the closest layout above.</p>':'')+
-   '<p id="triggerTip" class="tip" role="status"></p>'+
+   '<p id="triggerTip" class="tip" role="status"></p>'+Flick.panel(p)+
    '<div class="testActions">'+(check?action('matchFace',p.family.startsWith('ps')?'Check ✕ and ○':'Check A and B','backLink'):'')+
    (p?action('editBindings','Customize buttons'):action('openGuide','Connect controller'))+
    action('checkDone',(p?Legend.key(p,9):'')+end,'primary')+'</div>'+
@@ -344,6 +344,7 @@ const Guide=(()=>{
     const selection=window.getSelection();selection?.selectAllChildren(link);
    }
   });
+  on('flickSwitch',Flick.toggle);
   on('showTester',()=>sheet('pad'));on('checkDone',finish);on('skipSetup',finish);
   on('openGuide',()=>sheet('setup'));on('pickAgain',()=>sheet('setup'));
   on('backGame',()=>{$('sheet').close()});on('keepPlaying',()=>{

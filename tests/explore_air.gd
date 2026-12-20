@@ -80,6 +80,79 @@ func arc(g:Bank,boost:bool,rate:int,turn:=.0)->Vector3:
 		check(r.skid>.1 and r.speed>4.,"hold continues into a drift")
 	return Vector3(peak,elapsed,land.length())
 
+func jump_controls(g:Bank)->void:
+	g.clear()
+	var c:=preload("res://kart_controls.gd").new()
+	var normal:=.0
+	var best:=.0
+	var actors:=[]
+	for rate:int in [30,60,120,240]:
+		var dt:=1./rate
+		for key:int in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+			var lower:=.0
+			for hold:float in [.1,.5,1.]:
+				var r:=start(g,Vector2.ZERO)
+				var peak:=.0
+				var stuck:=false
+				for j in roundi(hold*rate):
+					c.mix(dt,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,1<<key)
+					r.jump_input(dt,c.take(c.JUMP),c.jump_held)
+					r.advance(dt,Vector2.ZERO,false,false,.0)
+					stuck=stuck or r.air.active
+				check(not stuck and r.charging,"wait for the release")
+				c.mix(dt,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,0)
+				r.jump_input(dt,c.take(c.JUMP),c.jump_held)
+				var trial:=key==JOY_BUTTON_LEFT_SHOULDER and hold==1. and rate==60
+				if trial:
+					for i in 12:actors.append(preload("res://explore/rider.gd").new(i,r))
+				for j in rate*2:
+					r.advance(dt,Vector2.ZERO,false,false,.0)
+					peak=maxf(peak,r.floor_y)
+					if j==int(.2*rate):
+						var prior:=r.air.vy
+						r.jump_input(dt,true,true)
+						check(r.air.gesture>=.0 and r.air.vy==prior,"an airborne pose cannot add thrust")
+					if trial:
+						for act in actors:
+							act.pose(r.time)
+							check(act.spine.is_finite() and act.targets[0].length()<.563 and act.targets[1].length()<.563,"safe pose")
+				check(r.air.launch_no==1 and not r.air.active and not r.charging,"one jump without repeats")
+				check(r.pos==Vector2.ZERO and peak>lower,"rising height, no creep at rest")
+				if hold==.1:
+					normal=peak
+					check(absf(peak-.846)<.012,"original tap")
+				if hold==1.:
+					best=peak
+					check(absf(peak-3.59)<.018,"charged apex")
+				lower=peak
+	print("SPRING • tap %.3f m • full %.3f m"%[normal,best])
+	var r:=start(g,Vector2.ZERO)
+	for j in 60:r.jump_input(H,j==0,true)
+	r.cancel_jump()
+	r.jump_input(H,false,false)
+	r.advance(H,GAS,false,false,.0)
+	check(not r.air.active and not r.launch_pending(),"cancel the hold before closing a menu")
+	r.jump_input(H*.35,true,false)
+	r.advance(H*.35,GAS,false,false,.0)
+	r.advance(H*.65,GAS,false,false,.0)
+	check(r.air.active and r.air.launch_no==1,"a tap entirely between two 120 Hz steps")
+	for height:float in [2.65,5.6]:
+		g.clear()
+		g.block(Vector2.ZERO,3.1,height,true)
+		r=start(g,Vector2(.0,4.5),6.)
+		var perched:=false
+		for j in 180:
+			r.jump_input(H,j==70,j>=70)
+			r.advance(H,GAS,false,false,.0)
+		check(not r.air.active and r.speed<.12,"stopped by the boulder")
+		r.jump_input(H,false,false)
+		for j in 252:
+			r.advance(H,GAS,false,false,.0)
+			if not r.air.active and r.floor_y>1.7:perched=true
+		print("LEDGE • ",height," m • perched ",perched," • z ",r.pos.y)
+		check(perched==(height<3.),"climb a reasonable boulder, never a wall")
+	g.clear()
+
 func takeoffs(g:Bank)->void:
 	var normal:=arc(g,false,120)
 	var boost:=arc(g,true,120)
@@ -475,6 +548,7 @@ func run()->void:
 		if "soak" in OS.get_cmdline_user_args():soak()
 		if code=="JOTR":
 			var g:=Bank.new(v.trail)
+			jump_controls(g)
 			takeoffs(g)
 			stones(g)
 			hills(g)

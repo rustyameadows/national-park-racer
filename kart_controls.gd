@@ -14,6 +14,9 @@ const TURN:=64
 const WALK:=256
 const BOOST_R:=512
 const BOOST_L:=1024
+# The two shoulders and Space share a hold only while exploring. The
+# race continues to consume ACTION and SLIDE independently.
+const JUMP:=2048
 
 # Keep separate press edges so either trigger can fire while the other is held.
 const BOOST_INPUTS:=FAST|BOOST_L|BOOST_R
@@ -33,6 +36,7 @@ var drive:=.0
 var brake_only:=false
 var _reverse_time:=.0
 var drift:=false
+var jump_held:=false
 var boost:=false
 var use:=false
 var rear:=false
@@ -133,6 +137,12 @@ static func same_hold(v:Vector2,held:Vector2)->bool:
 	if v.is_zero_approx() or held.is_zero_approx():return false
 	return v.dot(held)>.94*v.length()*held.length() and v.length()<held.length()+.13
 
+# Called only by a driven Explore kart. A held boost can launch from
+# rest. The brake still wins, including the stop before reverse.
+func explore_throttle()->float:
+	if drive<.0 and boost:brake_only=true
+	return 1. if boost and drive>=.0 else drive
+
 func reversing(dt:float,speed:float)->bool:
 	# Give the brakes a short stop detent. Holding both pedals parks the
 	# kart. Only continued brake pressure on its own selects reverse.
@@ -226,6 +236,7 @@ func mix(dt:float,ls:Vector2,rs:Vector2,triggers:Vector2,buttons:int,movement:=V
 	if buttons&(1<<JOY_BUTTON_LEFT_SHOULDER):held|=ACTION
 	if buttons&(1<<JOY_BUTTON_Y):held|=FAST
 	if buttons&(1<<JOY_BUTTON_X):held|=REAR
+	if keys&SLIDE or buttons&((1<<JOY_BUTTON_LEFT_SHOULDER)|(1<<JOY_BUTTON_RIGHT_SHOULDER)):held|=JUMP
 	# Keep a trigger down until a definite release. This accepts digital
 	# ZL/ZR and avoids spending the whole bank on a noisy analog squeeze.
 	var down_before:=_last|_blocked
@@ -245,13 +256,14 @@ func mix(dt:float,ls:Vector2,rs:Vector2,triggers:Vector2,buttons:int,movement:=V
 	if _blocked&WALK:walk=.0
 	held&=~_blocked
 	var rising:=held&~_last
-	_pressed|=rising&(ACTION|SLIDE)
+	_pressed|=rising&(ACTION|SLIDE|JUMP)
 	if rising&BOOST_INPUTS:_pressed|=FAST
 	_last=held
 	steer=clampf(side,-1.,1.)
 	travel=Vector2(steer,clampf(walk,-1.,1.)).limit_length()
 	brake_only=bool(held&STOP) and bool(held&GAS)
 	drive=-1. if held&STOP else 1. if held&GAS else .0
+	jump_held=bool(held&JUMP)
 	drift=bool(held&SLIDE)
 	boost=bool(held&BOOST_INPUTS)
 	use=bool(held&ACTION)

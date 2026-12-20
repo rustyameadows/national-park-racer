@@ -68,13 +68,22 @@ func pose(t:float)->void:
 	super(t)
 	if view:_notice(t)
 	var air:=player.air
+	var gather:=player.charge
+	if gather>.0:
+		# Gather weight over the wheel before the springs release.
+		weight*=1.-gather
+		spine.x-=SWAY[id]*gather*.193
+		shift.y-=gather*.058
+		neck.x+=gather*.115
+		extras.y-=gather*.52
+		face.x=lerpf(face.x,-.43,gather)
+		face.w=lerpf(face.w,.56,gather)
 	if air.active and not air.rebounding:
 		var wind:=smoothstep(.0,.21,air.age)
 		var fall:=wind*smoothstep(1.45,7.2,-air.vy)
 		var high:=wind*smoothstep(.7,3.,maxf(air.lift,air.peak-air.y))
 		var brace:=fall*(1.-smoothstep(.05,1.4,air.lift))
 		# Feet up, wide eyes, then hands back to the wheel before impact.
-		weight*=1.-brace
 		spine.x+=SWAY[id]*(.06*wind-.16*brace)
 		neck.x-=.14*fall+.088*brace
 		neck.z-=player.steer*.094*wind
@@ -85,6 +94,8 @@ func pose(t:float)->void:
 		extras.x=maxf(extras.x,brace*.82)
 		extras.y=lerpf(extras.y,.93-.3*fall,wind)
 		extras.z=maxf(extras.z,wind*.82)
+		_soar(air,wind,fall,brace)
+		weight*=1.-brace
 	else:
 		# The driver counterbalances a wheel pair hanging off the edge.
 		spine.z-=player.edge_roll*.229*SWAY[id]
@@ -97,3 +108,80 @@ func pose(t:float)->void:
 			neck.x-=.159*bump
 			extras.y=lerpf(extras.y,-1.,bump)
 			extras.x=maxf(extras.x,bump)
+
+# Blend a second, rider-specific beat into an extended flight. During
+# short hops the original AIR cue plays unless the player asks to pose.
+# Arms stay in shoulder coordinates, so the reach solver also works on
+# a rotating kart. This code cannot change the collision body.
+func _wing(side_:float,mix_:float,x:float,y:float,z:float,open:float)->void:
+	var k:=int(side_>.0)
+	var old:=weight[k]*(1.-mix_)
+	var w:=old+mix_
+	if w<.0001:return
+	var goal:=Vector3(side_*x,y,-z).limit_length(.558)
+	targets[k]=(targets[k]*old+goal*mix_)/w
+	weight[k]=w
+	spread[k]=lerpf(spread[k],open,mix_)
+	elbows[k]=lerpf(elbows[k],.24,mix_)
+
+func _soar(air:Rover.Flight,wind:float,fall:float,brace:float)->void:
+	var punch:=.0
+	var dt:=air.age-air.gesture
+	if air.gesture>=.0:
+		punch=smoothstep(.0,.096,dt)*(1.-smoothstep(.35,.62,dt))
+	var ride:=smoothstep(.24,.53,air.age)*maxf(air.power,smoothstep(1.28,3.24,air.lift))
+	var a:=maxf(ride,punch)*(1.-brace)
+	if a<=.0001:return
+	var s:float=HAND[id]*(-1. if air.launch_no%2==0 else 1.)
+	var tempo:float=TEMPO[id]
+	var wave:=sin(air.age*TAU*2.31/tempo)
+	var beat:=cos(air.age*TAU*1.41/tempo)
+	var wide:=a*(.7+.3*wind)
+	var rise:=.31+.09*punch-.082*fall
+	var twist:=clampf(.37*beat+.48*punch,-.72,.83)*a*s
+	# A brief look back over the shoulder reads from the chase camera.
+	spine.y+=twist*.37
+	neck.y+=twist*.66
+	neck.z-=s*a*(.082+.068*punch)
+	shift.y+=a*(.031+.048*punch)
+	accent=maxf(accent,a)
+	face.w=lerpf(face.w,1.,a)
+	face.z=lerpf(face.z,.75+.22*wave,a)
+	extras.z=maxf(extras.z,wide)
+	match id:
+		Cast.MAPLE: # Wave with the outside paw and tip the hat.
+			_wing(s,a,.329+.112*wave,rise+.056,.108,.95)
+			neck.x+=.134*beat*a
+		Cast.JUNE: # Two quick flings, ears trailing.
+			for d in [-1.,1.]:_wing(d,wide,.335,rise+.106*wave,.066,.98)
+			extras.y=lerpf(extras.y,beat,a)
+		Cast.GUS: # A slow heavy fist pump.
+			_wing(s,wide,.27,rise+.106*beat,.173,.16)
+			spine.z+=s*a*.136
+		Cast.PIP: # The two strokes of a paddle.
+			for d in [-1.,1.]:_wing(d,a,.368,.18+.176*d*beat,.103+.22*d*wave,.69)
+		Cast.VEGA: # Flare both wings, then bank.
+			for d in [-1.,1.]:_wing(d,a,.538,.125+.135*wave+.09*d*s,.012,.99)
+			spine.z+=s*a*.23
+		Cast.DASH: # Stretch into the landing.
+			_wing(s,a,.263,.118+.116*beat,.436,.44)
+			_wing(-s,wide,.44,.06,-.191,.76)
+			spine.x-=a*.124
+		Cast.FERN: # Scan the landing with a paw at the brow.
+			_wing(s,wide,.257,.388,.234,.82)
+			neck.y+=twist*.47
+		Cast.RIFF: # A rapid two-paw shimmy.
+			for d in [-1.,1.]:_wing(d,a,.308+d*wave*.094,rise+.058*d*wave,.15,.97)
+			spine.z-=.184*wave*a
+		Cast.MICA: # Pull into the collar, then spread wide.
+			for d in [-1.,1.]:_wing(d,wide,.46-.092*beat,.206-.068*beat,.06,.72)
+			extras.w=lerpf(extras.w,.52+.4*beat,a)
+		Cast.KIP: # Rear up with the two front hooves folded.
+			for d in [-1.,1.]:_wing(d,a,.271,.224+.064*d*wave,.28,.26)
+			neck.x+=.182*beat*a
+		Cast.SCOUT: # Point out the next rock.
+			_wing(s,a,.425,rise-.079,.241,.53)
+			face.y=lerpf(face.y,-s*.86,a)
+		Cast.RIO: # A fast alternating drum roll.
+			for d in [-1.,1.]:_wing(d,a,.287,.23+.157*d*wave,.265,.68)
+			neck.x+=.136*wave*a

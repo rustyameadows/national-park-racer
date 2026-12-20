@@ -1,5 +1,6 @@
 """Loopback-only PARKBOUND preview. Usage: python3 web/play_local.py web/dist"""
 import argparse
+from contextlib import closing
 import io
 import os
 import select
@@ -11,6 +12,7 @@ from pathlib import Path
 
 HOST = "127.0.0.1"
 STREAM = "/_parkbound/hub-triggers"
+MOTION = "/_parkbound/flick/"
 
 
 def open_hub():
@@ -62,8 +64,8 @@ class Preview(SimpleHTTPRequestHandler):
         if self.headers.get("Host") != host:
             self.send_error(403)
             return None
-        if self.path == STREAM and sys.platform == "linux":
-            self.stream_triggers(host)
+        if sys.platform == "linux" and (self.path == STREAM or self.path.startswith(MOTION)):
+            self.stream_local(host)
             return None
         path = Path(self.translate_path(self.path)).resolve()
         if not path.is_relative_to(self.directory):
@@ -74,6 +76,7 @@ class Preview(SimpleHTTPRequestHandler):
         if sys.platform == "linux" and self.path.split("?")[0] in ("/", "/index.html"):
             data = (Path(self.directory) / "index.html").read_bytes()
             mark = f'<meta name="parkbound-local-hub" content="{STREAM}">'
+            mark += f'<meta name="parkbound-local-motion" content="{MOTION}">'
             stamp = getattr(self.server, "installed_build", None)
             if stamp:
                 mark += f'<meta name="parkbound-local-build" content="{stamp}">'
@@ -85,13 +88,35 @@ class Preview(SimpleHTTPRequestHandler):
             return io.BytesIO(data)
         return super().send_head()
 
-    def stream_triggers(self, host):
+    def stream_motion(self, family):
+        import motion
+        if family != "hub" and family not in motion.FAMILIES:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        try:
+            events = (motion.hub_events(self.connection) if family == "hub" else
+                      motion.direct_events(self.connection, family))
+            with closing(events):
+                for event in events:
+                    self.wfile.write(b"data: " + event.encode("ascii") + b"\n\n")
+        except OSError:
+            return
+
+    def stream_local(self, host):
         # Require a same-origin EventSource. Reject navigations, frames,
         # other sites, other local ports and DNS rebinding.
         if (self.command != "GET" or self.headers.get("Accept") != "text/event-stream"
                 or self.headers.get("Sec-Fetch-Site") != "same-origin"
                 or self.headers.get("Origin", f"http://{host}") != f"http://{host}"):
             self.send_error(403)
+            return
+        if self.path.startswith(MOTION):
+            self.stream_motion(self.path[len(MOTION):])
             return
         fd = open_hub()
         if fd is None:
@@ -120,7 +145,7 @@ class Preview(SimpleHTTPRequestHandler):
             os.close(fd)
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store" if self.path == STREAM else "no-cache")
+        self.send_header("Cache-Control", "no-store" if self.path == STREAM or self.path.startswith(MOTION) else "no-cache")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         super().end_headers()

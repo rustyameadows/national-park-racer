@@ -81,6 +81,12 @@
 .pairSignal.good i,.testStatus.good:before{background:#95e9af;box-shadow:0 0 0 5px #98f1ab1c}
 .testHeader,.padProfile{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.72rem}
 .testHeader{margin-bottom:.94rem}
+.flickRow{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-block:1px solid #ecffed28;padding:.65rem 0;margin:0 0 .8rem}
+.flickRow b{font-size:1rem}
+#flickStatus{display:block;margin-top:.14rem;line-height:1.27;color:#c9dfd6;font-size:.92rem}
+#flickStatus.hot{color:#ffda85}
+#flickSwitch{flex:none;min-width:7em}
+#flickSwitch[aria-pressed=true]{background:#fbd16e;color:var(--ink)}
 .testStatus{font-size:1.05rem}
 .padProfile{font-size:.92rem;color:#d2e6d9}
 #PadStyle{background:#28514b;padding:.44rem .7rem;border-radius:10px;max-width:100%;font-size:.94rem;border:1px solid #fff3d230}

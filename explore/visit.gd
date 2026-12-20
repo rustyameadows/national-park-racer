@@ -59,7 +59,9 @@ var cover_plants:=preload("underfoot.gd").new()
 var roaming:=false
 var captured:=false
 var hold_capture:=false
-var flight_press:=.0
+var view_press:=.0
+var guide_press:=.0
+const MENU_HOLD:=.46
 const Overlook=preload("overlook.gd")
 var survey:Overlook
 var previous:={}
@@ -536,7 +538,6 @@ func _ground_view()->void:
 func toggle_survey()->void:
 	if not roaming or mode_map:return
 	if not survey and not rover.on_footing():
-		flight_press=.0
 		mark("Find solid ground before flying",1.4)
 		return
 	dragging=false
@@ -634,7 +635,7 @@ func _act(key:Key)->void:
 				mark("Driver’s view" if rig.driver_view else "Chase view",1.5)
 		KEY_TAB,KEY_G,KEY_SPACE:
 			if key==KEY_TAB and roaming:toggle_survey()
-			elif key==KEY_SPACE and roaming:controls.queue(Controls.SLIDE)
+			elif key==KEY_SPACE and roaming:controls.queue(Controls.JUMP if has_kart else Controls.SLIDE)
 			elif running:
 				running=false
 				pace=.0
@@ -653,11 +654,14 @@ func _act(key:Key)->void:
 	if not returning and not roaming and key!=KEY_R:view(.0)
 
 func release_controls()->void:
-	if rover:rover.cancel_boost()
+	if rover:
+		rover.cancel_boost()
+		rover.cancel_jump()
 	controls.release()
 	dragging=false
 	ui.panning=false
-	flight_press=.0
+	view_press=.0
+	guide_press=.0
 	trigger_held=true
 
 func _pause()->void:
@@ -686,9 +690,12 @@ func _paused_action(key:Key)->void:
 
 func _pad_action(button:int,pressed:bool)->void:
 	if not pressed:
-		if button==JOY_BUTTON_LEFT_SHOULDER and flight_press>.0:
-			flight_press=.0
-			_act(KEY_L)
+		if button==JOY_BUTTON_DPAD_UP and view_press>.0:
+			view_press=.0
+			if not paused and not mode_map and not survey:_act(KEY_Z if has_kart else KEY_ENTER)
+		elif button==JOY_BUTTON_DPAD_DOWN and guide_press>.0:
+			guide_press=.0
+			if not paused and not mode_map and not survey:_act(KEY_G)
 		return
 	pad_ui=true
 	if button==JOY_BUTTON_START:
@@ -727,10 +734,10 @@ func _pad_action(button:int,pressed:bool)->void:
 		return
 	match button:
 		JOY_BUTTON_LEFT_STICK:_act(KEY_V)
-		JOY_BUTTON_DPAD_UP:_act(KEY_Z if has_kart else KEY_ENTER)
-		JOY_BUTTON_DPAD_DOWN:_act(KEY_G)
-		JOY_BUTTON_LEFT_SHOULDER:flight_press=.001
-		JOY_BUTTON_RIGHT_SHOULDER:controls.queue(Controls.SLIDE)
+		JOY_BUTTON_DPAD_UP:view_press=.001
+		JOY_BUTTON_DPAD_DOWN:guide_press=.001
+		JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER:
+			if has_kart:controls.queue(Controls.JUMP)
 		JOY_BUTTON_Y:controls.queue(Controls.FAST)
 
 func _input(e:InputEvent)->void:
@@ -816,19 +823,38 @@ func _process(delta:float)->void:
 		sound.update(dt,.0,false)
 		ui.queue_redraw()
 		return
-	if flight_press>.0:
-		if not controls.down(JOY_BUTTON_LEFT_SHOULDER):flight_press=.0
+	# Tap a direction for its usual action. Holding it consumes the tap,
+	# even if switching mode requires a safe landing first.
+	if view_press>.0:
+		if not controls.down(JOY_BUTTON_DPAD_UP):view_press=.0
 		else:
-			flight_press+=dt
-			if flight_press>=.46:toggle_survey()
+			view_press+=dt
+			if view_press>=MENU_HOLD:
+				view_press=.0
+				toggle_survey()
+				return
+	if guide_press>.0:
+		if not controls.down(JOY_BUTTON_DPAD_DOWN):guide_press=.0
+		else:
+			guide_press+=dt
+			if guide_press>=MENU_HOLD:
+				guide_press=.0
+				_act(KEY_L)
+				return
 	var walking:=survey!=null or not has_kart
 	var move:=controls.travel.y if walking else controls.drive
 	var side:=controls.travel.x if walking else controls.steer
 	var tapped:=controls.take(Controls.FAST)
 	var fast:=controls.boost
-	if roaming and not walking:fast=rover.update_boost(dt,move,tapped,fast)
+	var jump_edge:=controls.take(Controls.JUMP)
 	var brake:=controls.take(Controls.SLIDE) or controls.drift
 	if not walking:
+		move=controls.explore_throttle()
+		brake=false
+		if roaming:
+			fast=rover.update_boost(dt,move,tapped,fast)
+			if move<.0:rover.cancel_jump()
+			else:rover.jump_input(dt,jump_edge,controls.jump_held)
 		var reverse:=controls.reversing(dt,rover.speed)
 		if move<.0 and rover.speed<=.12 and not reverse:
 			move=.0

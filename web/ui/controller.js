@@ -186,8 +186,9 @@ const Controller=(()=>{
   requestAnimationFrame(tick);
   if(!document.hasFocus()||document.hidden){mapState=null;last='';armed=false;unlock=null;downLast=true;return}
   const list=Pads.poll();
-  if(Duo.poll(list,t))return;
+  if(Duo.poll(list,t)){Flick.stop();return}
   choosePad(Duo.live?list.map(p=>p&&Duo.allowed(p.index)?p:null):list);
+  Flick.tick(pad,t);
   if(launching||playing&&!sheetEl.open){last='';armed=false;unlock=null;downLast=true;return}
   if(sheetEl.open&&Guide.sections[activeSheet]){
    const down=!!pad&&Pads.active(pad.buttons[9]);

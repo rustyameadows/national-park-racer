@@ -354,12 +354,12 @@ func _pause_panel()->void:
 	words(v.park.park.to_upper(),358,205,17,GOLD)
 	words("Explore paused",356,252,39,CREAM,true)
 	var help:=[
-		"A    Gas     B    Brake & reverse     R    Hop / drift     ZL / ZR / Y    Boost",
+		"A    Gas     B    Brake & reverse     L / R    Jump     ZL / ZR / Y    Boost",
 		"Left stick    Steer        Right stick    Look        R3    Center",
 		"X    Look back        ↑    View        ↓    Guide",
-		"View    Map        LB    Lost & Found        Hold LB    Fly"
+		"View    Map        Hold ↓    Lost & Found        Hold ↑    Fly"
 	] if pad else [
-		"W    Gas     S    Brake & reverse     A / D    Steer     Space    Hop / drift",
+		"W    Gas     S    Brake & reverse     A / D    Steer     Space    Jump",
 		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
 		"V    Walk or drive        Shift    Boost        G    Guide        Tab    Fly",
 		"M    Map        L    Lost & Found        N    Light        F    Weather"
@@ -585,7 +585,7 @@ func _free(pad:bool)->void:
 	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
 	box(Rect2(28,495,151,36),NIGHT,11)
 	words(trail,103,519,16,CREAM,true,1)
-	button(SKY,"Free cam","Hold LB" if pad else "Tab")
+	button(SKY,"Free cam","Hold ↑" if pad else "Tab")
 	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
 	button(AUTO,"Guide","↓" if pad else "G")
 	var line:="On foot"
@@ -599,6 +599,7 @@ func _free(pad:bool)->void:
 		box(Rect2(1163,601,82,27),GOLD,7)
 		words("BOOST",1204,621,16,INK,true,1)
 	else:words(surface,1241,621,16,CREAM,false,2,80.)
+	if v.has_kart:_jump_meter()
 	var near:int=v.nearest()
 	var dir:Vector2
 	if v.pin.is_finite():
@@ -623,17 +624,36 @@ func _free(pad:bool)->void:
 	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
 		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
 	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
-		if v.rover.hop_over and not v.rover.air.active:
-			var jump_key:="R" if pad else "Space"
-			draw_string_hint("Keep driving and tap %s to hop over"%jump_key,Vector2(640,107),408.)
+		if (v.rover.hop_over or v.rover.big_step) and not v.rover.air.active:
+			var jump_key:="L / R" if pad else "Space"
+			var hint:="Hold %s and release to jump higher" if v.rover.big_step else "Keep driving and tap %s to hop over"
+			draw_string_hint(hint%jump_key,Vector2(640,107),442.)
 		else:draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
 	elif near>=0:
 		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,("View → A" if v.has_kart else "↑") if pad else "Enter"],Vector2(640,107),436.)
 	elif v.clock<9. and v.rover.distance<27.:
 		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
-		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Space   Hop / drift     Drag to look"
-		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Hop / drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
+		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Space   Jump     Hold for height"
+		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     L / R   Jump" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
 		draw_string_hint(help_line,Vector2(640,107),645.)
+
+# The jump readout only occupies space during a charge or a long flight.
+func _jump_meter()->void:
+	var r=v.rover
+	var power:float=r.charge
+	if r.charging and power>.0:
+		box(Rect2(1058,551,197,36),NIGHT,11)
+		var ready:=power>=.9999
+		words("Release" if ready else "Jump",1074,575,16,GOLD if ready else CREAM,true)
+		box(Rect2(1144,565,96,9),FIR,4)
+		box(Rect2(1144,565,maxf(5.,96.*power),9),CREAM if ready else GOLD,4)
+		return
+	var airborne:bool=r.air.active and not r.air.rebounding
+	var elapsed:float=r.air.age if airborne else r.air.last_airtime
+	if elapsed<.73 or not airborne and r.time-r.air.last_landing>.78:return
+	box(Rect2(1058,551,197,36),NIGHT,11)
+	words("Hang time",1074,575,16,CREAM,true)
+	words("%.2f s"%elapsed,1240,575,17,GOLD,true,2)
 
 func _map()->void:
 	var pad:bool=v.pad_ui
@@ -704,12 +724,12 @@ func _map()->void:
 		"Right-click a name or open ground to travel. Click the loop to join.",
 		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
 		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
-		"Shift   Boost       Space   Hop / drift       N   Night       F   Weather       O   Photo"
+		"Shift   Boost       Space   Jump       N   Night       F   Weather       O   Photo"
 	])
 	if pad:instructions=PackedStringArray([
 		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
-		"A   Gas     B   Brake / reverse     R   Hop / drift     ZL / ZR / Y   Boost",
+		"A   Gas     B   Brake / reverse     L / R   Jump     ZL / ZR / Y   Boost",
 		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
-		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
+		"L3   Walk or drive      Hold ↓   Radio      Hold ↑   Fly      Start   Pause"
 	])
 	for j in instructions.size():words(instructions[j],687,599.+j*24.,16,CREAM if j<2 else SEA,false,0,543.)

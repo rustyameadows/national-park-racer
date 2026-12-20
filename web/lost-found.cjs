@@ -40,7 +40,7 @@ async function visit(browser,tag,control){
   await wait(130);
  };
  async function open(){
-  if(pad)await click(4); // Tap the left bumper to open the ranger log.
+  if(pad){await press(13);await wait(735);await lift()} // Hold D-pad down for the ranger log.
   else if(touch)await tap(96,112);
   else await p.keyboard.press('l');
   await state('map'); await wait(165);

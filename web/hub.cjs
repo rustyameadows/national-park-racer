@@ -72,7 +72,7 @@ async function explore(browser,hub){
   await p.waitForFunction(()=>window.live?.[0]==='drive'&&window.parkGamepads()[0].localHub,null,{timeout:150000});
   const start=await shot('parked',false);
   for(const bit of [1,2]){hub.write(bit);await wait(720);hub.write(0);await wait(430)}
-  assert.equal(await shot('triggers-only',false),start,'trigger moved a parked kart');
+  assert.ok(Math.abs(await shot('triggers-only',false)-start)>.3,'the triggers must launch a parked kart');
   // Steer away from the ranger station before the first burst.
   await pad({0:1},[.72]);await wait(730);await shot('throttle',false);
   hub.write(1);await wait(55);hub.write(0);await wait(280);await pad({0:1});await shot('ZL-tap',true);

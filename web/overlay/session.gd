@@ -55,6 +55,12 @@ func _release()->void:
 
 func _command(event:Array)->void:
 	match str(event[0]):
+		"flick":
+			if priming or get_tree().paused or is_instance_valid(studio) or not host.trail:return
+			var v=host.visit
+			if not is_instance_valid(v) or v.mode_map or v.survey or not v.has_kart or not v.roaming:return
+			if v.rover.charging or v.controls.jump_held:return
+			v.controls.queue(v.Controls.JUMP)
 		"prompts":
 			PadKeys.change(str(event[1]),bool(event[2]))
 			if is_instance_valid(studio):

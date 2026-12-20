@@ -32,7 +32,7 @@ async function exercise(browser,mode,layout){
    if(triggersReady){a[2]??=-1;a[5]??=-1}
    const buttons={};
    for(const [i,value] of Object.entries(b)){
-    if(i==='13')a[7]=value;
+    if(i==='12'||i==='13')a[7]=i==='12'?-value:value;
     else buttons[({8:6,9:7,10:9,11:10})[i]??i]=value;
    }
    b=buttons;
@@ -134,7 +134,7 @@ async function exercise(browser,mode,layout){
   assert.ok(report.leftY<6,'left stick forward should not drive the kart');
   if(!race){
    assert.equal(await place(),start);
-   await press(4);await state('map');await shot('reports');await press(11);await wait(520);
+   await press(13,730);await state('map');await shot('reports');await press(11);await wait(520);
    assert.equal(await place(),start,'R3 moved the kart on the map');
    await press(profile.b);await state('drive');
    await press(8);
@@ -144,7 +144,7 @@ async function exercise(browser,mode,layout){
    await press(8);
    if(fullPark)await p.locator('#sheet[open]').waitFor({state:'hidden'});
    await state('drive');
-   await press(4,730);await state('air');await press(profile.b);await state('drive');
+   await press(12,730);await state('air');await press(profile.b);await state('drive');
    await wait(630);assert.equal(await place(),start,'map, menu or free camera changed the parked position');
   }else{
    await press(8);await state('map');await shot('map');

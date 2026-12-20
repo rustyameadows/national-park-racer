@@ -15,14 +15,14 @@ def prepare(game, folder):
             raise SystemExit("Missing release file " + key)
     if game != folder / "game":
         shutil.copytree(game, folder / "game")
-    for file in ["play_local.py", "visit.py", "Play.c"]:
+    for file in ["motion.py", "parkbound_flick.py", "play_local.py", "visit.py", "Play.c"]:
         shutil.copyfile(HERE / file, folder / file)
     shutil.copyfile(HERE / "linux.txt", folder / "Read me.txt")
     subprocess.run(["cc", "-Wall", "-Werror", "-O2", "Play.c", "-o", "Play"], cwd=folder, check=True)
 
 
 def archive(folder):
-    files = [folder / f for f in ["Play", "Play.c", "visit.py", "play_local.py", "Read me.txt"]]
+    files = [folder / f for f in ["Play", "Play.c", "visit.py", "play_local.py", "motion.py", "parkbound_flick.py", "Read me.txt"]]
     files.extend(p for p in sorted((folder / "game").rglob("*")) if p.is_file())
     dest = folder.parent / (folder.name + ".zip")
     with ZipFile(dest, mode="x", allowZip64=True) as z:

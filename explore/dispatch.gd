@@ -386,13 +386,13 @@ func radio(pad:bool)->void:
 	if touch():
 		u._arrow(Vector2(280,112),PI*.5,8.,SAGE)
 	else:
-		u.box(Rect2(265,100,26,24),TEAL,6)
-		u.words("LB" if pad else "L",278,117,14,PAPER,false,1)
+		u.box(Rect2(236 if pad else 265,100,55 if pad else 26,24),TEAL,6)
+		u.words("Hold ↓" if pad else "L",263 if pad else 278,117,14,PAPER,false,1)
 	if win:
-		u.words("Thanks, %s!"%Drivers.NAMES[v.host.driver],84,118,19,PAPER,true,0,171.)
+		u.words("Thanks, %s!"%Drivers.NAMES[v.host.driver],84,118,19,PAPER,true,0,148. if pad else 171.)
 		_thanks()
 	elif quick:
-		u.words(b.TITLES[f.last_pick]+"   +1",84,118,19,PAPER,true,0,171.)
+		u.words(b.TITLES[f.last_pick]+"   +1",84,118,19,PAPER,true,0,148. if pad else 171.)
 		var more:="   ·   Ranger request" if f.picked_request else "   ·   Keep exploring" if b.bag==1 else ""
 		u.words("%d in bag"%b.bag+more,84,142,16,tint,false,0,206.)
 	elif expanded:
@@ -421,7 +421,7 @@ func radio(pad:bool)->void:
 		elif b.returned:
 			title="More to find"
 			note="Look for new glows along trails and out in the open."
-		u.words(head,84,118,19,PAPER,true,0,171.)
+		u.words(head,84,118,19,PAPER,true,0,148. if pad else 171.)
 		u.words(title,45,151,22,GOLD,true,0,243.)
 		_wrap(note,45,174,244.,16,PAPER)
 		if guiding:_bearing(target,56.,216.,226.)

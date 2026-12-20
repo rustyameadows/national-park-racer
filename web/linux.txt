@@ -36,6 +36,22 @@ Connect a gamepad over USB or Bluetooth, click the game window and press
 a button. Use the left stick to steer and the right stick to look around.
 The game shows controls for the connected pad. Two players can race locally.
 
+In Explore, hold either back trigger or the boost button to drive.
+Brake to cut the boost. Tap either shoulder or Space to hop. Hold and
+release for a higher jump. Tap again in midair for a trick. Tap D-pad up
+to change view or hold it for free camera. Tap down for the guide or
+hold down for Lost & Found.
+
+Optional motion jump
+  Open Controls, then Test controller. Select Motion off to turn it on.
+  Hold still until Ready appears. Give the pad a quick upward flick to
+  test. In Explore the same gesture hops or performs an airborne trick.
+  Use the shoulders for charged jumps. Turn it off in the same place.
+  The Switch 2 Pro Hub needs the updated worker. Reconnect in the Hub
+  once with game output on. For a directly paired USB or Bluetooth pad,
+  Linux needs SDL3 and access to the controller's accelerometer. If the
+  test sees no motion, all normal controls still work.
+
 In Explore, tap the map button to pause or resume. The left stick pans.
 Move the right stick up or down to zoom. The triggers work too. Click
 the left stick to find your kart or the right stick to see the whole park.

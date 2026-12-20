@@ -30,10 +30,9 @@ async function test(b,tag,kind){
   await wait(510);
   if(pad)await set({...gas,5:1});else await p.keyboard.down('Space');
   await wait(140);
-  if(pad)await set({...gas,10:1});else{
-   await p.keyboard.up('Space');
-   await p.keyboard.press('v');
-  }
+  if(pad)await set(gas);else await p.keyboard.up('Space');
+  await wait(135); // Hop starts on release. Request a dismount at actual airtime.
+  if(pad)await set({...gas,10:1});else await p.keyboard.press('v');
   await wait(132);
   if(pad)await set(gas);
   await snap('jump');

@@ -50,7 +50,8 @@ Steer with the left stick. Move the right stick left or right to orbit the drive
 | Accelerate | W | A |
 | Brake, then hold at rest to reverse | S | B |
 | Steer | A / D | Left stick or D-pad left / right |
-| Hop at speed, hold with steering and gas to drift | Space | R / RB |
+| Hop and drift in Race | Space | R / RB |
+| Jump in Explore, tap again in the air for a trick | Space | L or R / LB or RB |
 | Look around | Drag or arrows | Right stick |
 | Center camera | R or middle click | R3 |
 | Look back momentarily | Hold X | Hold X |
@@ -59,12 +60,12 @@ Steer with the left stick. Move the right stick left or right to orbit the drive
 | Map | M | View / − |
 | Pause or resume | P or Esc | Start / + |
 | Use an item in Race | E | L / LB |
-| Open Lost & Found in Explore | L | L / LB |
+| Open Lost & Found in Explore | L | Hold D-pad down |
 | Boost in Race and Explore | Shift | ZL, ZR or Y. Use LT, RT or Y on a standard pad |
 
 **Race.** Keep A held while using the shoulders and triggers. Each new trigger pull spends one charge, even if you still have the other trigger down. Both triggers squeezed together on the same tick spend one. Auto gas can free your right thumb for the camera. You still steer, brake, use items and drift. Press B to slow down and release it to accelerate again.
 
-**Explore.** Boost is unlimited. Hold A and tap ZL, ZR or Y for a 1.38-second burst. Hold the boost button with A to keep going. The gold BOOST label by the speedometer shows when it’s active. Release A to coast or press B to cut the burst. Neither trigger can drive a parked kart, brake or reverse. Release the gas while holding the drift button for a quick stop.
+**Explore.** Hold either trigger, Y or Shift to accelerate and boost, even from rest. Release to coast. Keep A held to drive normally after the burst. B cuts the boost and brakes. The gold BOOST label shows when it’s active. Boost is unlimited.
 
 Pressing A and B together brakes without selecting reverse. On a Nintendo pad, use R and L for RB and LB, ZR and ZL for RT and LT. Press either stick straight down for its click. In the browser, **Controls → Test controller** lets you change the face button order and right stick axes when a pad reports a different layout.
 
@@ -88,7 +89,7 @@ The default is Free drive. Try steering away from the red line at Hidden Valley.
 
 ### Hops and drops in Free drive
 
-Keep the gas down and tap **R** on a Nintendo controller, **RB** on Xbox, **R1** on PlayStation or **Space** on the keyboard. It works even when your front wheels are stopped against a small rock. Hold the same button while steering to drift after landing. Boost before takeoff for a longer jump.
+Tap either shoulder (L or R, LB or RB, L1 or R1), **Space** or the on-screen Jump button for a hop. Hold until the meter fills, then release to spring onto a higher rock. Use a little speed to carry forward. Tap again in the air for your driver’s trick. There’s no extra lift from a trick. Open the map to cancel a charge.
 
 Try a ridge at Hidden Valley. A slow approach lets you roll down the slope. More speed carries you out over the edge. You can steer a little in the air and use the right stick to look around. The chase camera shows the landing when you leave it centered.
 
@@ -100,7 +101,7 @@ Explore Joshua Tree, Olympic or Yosemite on foot or by kart. Pick up any glowing
 
 Each item earns a stamp. The mint glow marks a ranger request. Return any matching item for one extra stamp per trip. Your first return and every fifth stamp earn park patches. The three designs repeat with higher counts. The station displays your three most recent returns.
 
-Tap **LB**, press **L** or tap the radio to open the journal. The map offers a few optional hints. **Show the way** points to one of them. **Start nearby** leaves a short drive or walk. Pick the station for the same help on the way back. Switch the radio off to explore without calls. The guide, postcards and free camera leave finds alone.
+Hold **D-pad down**, press **L** or tap the radio to open the journal. The map offers a few optional hints. **Show the way** points to one of them. **Start nearby** leaves a short drive or walk. Pick the station for the same help on the way back. Switch the radio off to explore without calls. The guide, postcards and free camera leave finds alone.
 
 The game remembers your bag, patch collection, shelf, best delivery and radio setting on this device. [Read about the historical buildings and how the game places belongings](geography/explore/lost-found.md).
 
@@ -112,10 +113,10 @@ The game remembers your bag, patch collection, shelf, best delivery and radio se
 | Walk relative to the camera | W A S D | Left stick |
 | Hands-free mouse look | C, Esc releases | |
 | Zoom in or out | Wheel or + / − | Pause menu, D-pad up / down on the map or in flight |
-| Park and open the free camera | Tab | Hold LB |
+| Park and open the free camera | Tab | Hold D-pad up |
 | Fly, rise or descend | W A S D, E or Q | Left stick, RB or LB |
 | Pin a spot, land or return in free camera | Space, Enter or Tab | Y, A or B |
-| Lost & Found | L or click the radio | Tap LB or D-pad right on map |
+| Lost & Found | L or click the radio | Hold D-pad down or use D-pad right on map |
 | Select a hint or the station | Q / E or click a row | LB / RB |
 | Track / start nearby | Enter / I | A / X |
 | Toggle radio calls in the journal | K | Y |

@@ -67,6 +67,15 @@ class TestLocal(unittest.TestCase):
                           {"Accept": "text/html"}):
                 get(preview.STREAM, headers | extra, 403)
             get(preview.STREAM, headers, 403, method="HEAD")
+            self.assertIn(b"parkbound-local-motion", get("/index.html", {}, 200))
+            for name in ["hub", "ps5"]:
+                path = preview.MOTION + name
+                for override in [{"Origin": "https://untrusted.invalid"}, {"Host": "elsewhere"},
+                                 {"Sec-Fetch-Site": "same-site"}, {"Accept": "text/html"}]:
+                    get(path, headers | override, 403)
+                get(path, headers, 403, method="HEAD")
+            for bad in ["", "../", "hub?", "test", "generic?controller=1"]:
+                get(preview.MOTION + bad, headers, 404)
             hub.assert_not_called()
             get(preview.STREAM, headers, 204)
             hub.assert_called_once()

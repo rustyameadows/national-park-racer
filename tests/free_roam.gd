@@ -31,6 +31,8 @@ func button(b:JoyButton)->void:
 	e.button_index=b
 	e.pressed=true
 	v._input(e)
+	e.pressed=false
+	v._input(e)
 
 func click(p:Vector2,id:=MOUSE_BUTTON_LEFT,pressed:=true)->void:
 	var e:=InputEventMouseButton.new()
@@ -195,7 +197,7 @@ func explore_boost()->void:
 		check(c.brake_only and not r.update_boost(H,c.drive,c.take(c.FAST),c.boost),"braking always wins")
 		check(not r.update_boost(H,1.,false,false),"no charge stored while braking")
 		r.halt()
-		check(not r.update_boost(H,.0,true,true) and not r.update_boost(H,1.,false,false),"a parked trigger cannot set off or bank a launch")
+		check(not r.update_boost(H,.0,true,true) and not r.update_boost(H,1.,false,false),"no throttle sent to the motor means no delayed launch")
 		r.speed=-.5
 		check(r.update_boost(H,1.,true,true),"rolling back on a slope does not cancel a forward boost")
 		check(not r.update_boost(H,-1.,true,true),"boost never accelerates reverse")

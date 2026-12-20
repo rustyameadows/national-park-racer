@@ -689,16 +689,16 @@
  	words(v.park.park.to_upper(),358,205,17,GOLD)
  	words("Explore paused",356,252,39,CREAM,true)
  	var help:=[
--		"A    Gas     B    Brake & reverse     R    Hop / drift     ZL / ZR / Y    Boost",
+-		"A    Gas     B    Brake & reverse     L / R    Jump     ZL / ZR / Y    Boost",
 -		"Left stick    Steer        Right stick    Look        R3    Center",
 -		"X    Look back        ↑    View        ↓    Guide",
--		"View    Map        LB    Lost & Found        Hold LB    Fly"
-+		PadKeys.hint("{a}    Gas      {b}    Brake & reverse      {rb}   Hop / drift      {boost}    Boost"),
+-		"View    Map        Hold ↓    Lost & Found        Hold ↑    Fly"
++		PadKeys.hint("{a}    Gas      {b}    Brake & reverse      {lb} {rb}   Jump      {boost}    Boost"),
 +		PadKeys.hint("{ls}    Steer        {rs}    Look        {r3}    Center"),
 +		PadKeys.hint("{x}    Look back        {up}    View        {down}    Guide"),
-+		PadKeys.hint("{map}    Map        {lb}    Lost & Found        Hold {lb}    Fly")
++		PadKeys.hint("{map}    Map        Hold {down}    Lost & Found        Hold {up}    Fly")
  	] if pad else [
- 		"W    Gas     S    Brake & reverse     A / D    Steer     Space    Hop / drift",
+ 		"W    Gas     S    Brake & reverse     A / D    Steer     Space    Jump",
  		"Drag or arrows    Look        R    Center        X    Look back        Z    View",
 @@ -365,10 +373,10 @@
  		"M    Map        L    Lost & Found        N    Light        F    Weather"
@@ -784,7 +784,7 @@
  	var start:=panel.position-window.position*scale_px
  	var clip:=panel.grow(-2.)
  	if big:
-@@ -563,12 +574,12 @@
+@@ -554,12 +565,12 @@
  	draw_circle(c,10.,NIGHT,false,4.,true)
  	draw_circle(c,10.,CREAM if has_hit else Color("fff2d398"),false,1.65,true)
  	draw_circle(c,3.,GOLD if ready else NIGHT,true,-1.,true)
@@ -800,20 +800,20 @@
  	var label:="Aim at the ground"
  	if has_hit:
  		var title:String=v.trail.ground.field.label_at(v.survey.target,38.)
-@@ -594,9 +605,9 @@
+@@ -585,9 +596,9 @@
  	var trail:="On the loop" if v.nearby.z<1.3 else "%d m to loop"%maxi(1,roundi(v.nearby.z))
  	box(Rect2(28,495,151,36),NIGHT,11)
  	words(trail,103,519,16,CREAM,true,1)
--	button(SKY,"Free cam","Hold LB" if pad else "Tab")
+-	button(SKY,"Free cam","Hold ↑" if pad else "Tab")
 -	button(MODE,"Walk" if v.has_kart else "Drive","L3" if pad else "V")
 -	button(AUTO,"Guide","↓" if pad else "G")
-+	button(SKY,"Free cam",PadKeys.hint("Hold {lb}") if pad else "Tab")
++	button(SKY,"Free cam",PadKeys.hint("Hold {up}") if pad else "Tab")
 +	button(MODE,"Walk" if v.has_kart else "Drive",PadKeys.hint("{l3}") if pad else "V")
 +	button(AUTO,"Guide",PadKeys.hint("{down}") if pad else "G")
  	var line:="On foot"
  	if v.has_kart:
  		line="%d mph"%roundi(absf(v.rover.speed)*2.23694)
-@@ -627,25 +638,26 @@
+@@ -619,22 +630,23 @@
  		# A visitor reading the card often parks at the counter. Give a
  		# useful exit cue without calling this successful arrival a crash.
  		if v.rover.blocked_for>.04 and v.has_kart and dispatch.f.elapsed>1.2:
@@ -823,21 +823,26 @@
  	elif v.rover.blocked_for>.06 and v.rover.blocking!="Obstacle":
  		draw_string_hint(v.rover.blocking+"    /    Turn to follow the edge",Vector2(640,107),395.)
  	elif v.rover.blocked_for>.04 and absf(v.rover.speed)<.4 and v.has_kart:
- 		if v.rover.hop_over and not v.rover.air.active:
--			var jump_key:="R" if pad else "Space"
-+			var jump_key:="Hop" if _touching() else PadKeys.hint("{rb}") if pad else "Space"
- 			draw_string_hint("Keep driving and tap %s to hop over"%jump_key,Vector2(640,107),408.)
+ 		if (v.rover.hop_over or v.rover.big_step) and not v.rover.air.active:
+-			var jump_key:="L / R" if pad else "Space"
++			var jump_key:="Jump" if _touching() else PadKeys.hint("{lb} / {rb}") if pad else "Space"
+ 			var hint:="Hold %s and release to jump higher" if v.rover.big_step else "Keep driving and tap %s to hop over"
+ 			draw_string_hint(hint%jump_key,Vector2(640,107),442.)
  		else:draw_string_hint("Hold steering and drive, or reverse to back out",Vector2(640,107),447.)
  	elif near>=0:
 -		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,("View → A" if v.has_kart else "↑") if pad else "Enter"],Vector2(640,107),436.)
 +		draw_string_hint("%s    /    %s   Look closer"%[v.stops[near].title,PadKeys.hint("{map} → {a}" if v.has_kart else "{up}") if pad else "Enter"],Vector2(640,107),436.)
  	elif v.clock<9. and v.rover.distance<27.:
  		var help_line:="W A S D   Walk anywhere      Shift   Run      Drag to look      C   Mouse look"
- 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Space   Hop / drift     Drag to look"
--		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     R   Hop / drift" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
-+		if _touching():help_line="Hold Go to drive    /    Tap Hop to jump    /    Hold Hop to drift"
-+		elif pad:help_line=PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {boost}   Boost     {rb}   Hop / drift") if v.has_kart else PadKeys.hint("{ls}   Walk     {y}   Run     {rs}   Look     {l3}   Drive")
+ 		if v.has_kart:help_line="W S   Drive / reverse     A D   Steer     Space   Jump     Hold for height"
+-		if pad:help_line="A   Gas     B   Brake / reverse     ZL / ZR / Y   Boost     L / R   Jump" if v.has_kart else "L   Walk     Y   Run     R   Look     L3   Drive"
++		if _touching():help_line="Tap Jump to hop    /    Hold and release for height"
++		elif pad:help_line=PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {short}   Boost     {lb} {rb}   Jump · hold for height") if v.has_kart else PadKeys.hint("{ls}   Walk     {y}   Run     {rs}   Look     {l3}   Drive")
  		draw_string_hint(help_line,Vector2(640,107),645.)
+ 
+ # The jump readout only occupies space during a charge or a long flight.
+@@ -656,7 +668,7 @@
+ 	words("%.2f s"%elapsed,1240,575,17,GOLD,true,2)
  
  func _map()->void:
 -	var pad:bool=v.pad_ui
@@ -845,7 +850,7 @@
  	draw_rect(Rect2(-origin/z,size/z),Color("041b22bd"))
  	box(Rect2(22,24,1236,673),Color("0b3036"),20)
  	box(ATLAS.grow(3.),CREAM,5)
-@@ -674,13 +686,13 @@
+@@ -688,13 +700,13 @@
  	dispatch.tab(pad)
  	words(v.park.park.to_upper(),687,63,17,GOLD,false,0,180.)
  	words(v.park.trail,684,111,40,CREAM,true,0,503.)
@@ -861,7 +866,7 @@
  	for i in v.stops.size():
  		var b:=_row(i)
  		var hot:bool=b.has_point(pointer) or i==v.index and not pad_target
-@@ -692,30 +704,36 @@
+@@ -706,30 +718,36 @@
  		if v.visited&(1<<i):words("SEEN",1110,c.y+5,12,FIR if hot else SEA,false,1)
  		words("%d m"%roundi(v.spot(i).distance_to(p)),1210,c.y+6,17,ink,false,2)
  	var title:String=v.trail.ground.field.label_at(v.pin)
@@ -888,13 +893,13 @@
  		"Right-click a name or open ground to travel. Click the loop to join.",
  		"Scroll to zoom. Drag to pan. M closes the map. T returns to the loop.",
  		"C   Mouse look      R   Recenter      Z   Camera      V   Walk or drive      H   HUD",
- 		"Shift   Boost       Space   Hop / drift       N   Night       F   Weather       O   Photo"
+ 		"Shift   Boost       Space   Jump       N   Night       F   Weather       O   Photo"
  	])
 -	if pad:instructions=PackedStringArray([
 -		"L   Move cursor     A   Place pin or visit     RT   Travel     ↑ ↓   Zoom",
--		"A   Gas     B   Brake / reverse     R   Hop / drift     ZL / ZR / Y   Boost",
+-		"A   Gas     B   Brake / reverse     L / R   Jump     ZL / ZR / Y   Boost",
 -		"L   Steer      R   Look      R3   Center      X   Look back      ↑   View",
--		"L3   Walk or drive      LB   Radio      Hold LB   Fly      Start   Pause"
+-		"L3   Walk or drive      Hold ↓   Radio      Hold ↑   Fly      Start   Pause"
 +	if _touching():instructions=PackedStringArray([
 +		"Tap your pin again to travel there. Tap the loop to join the trail.",
 +		"Drag to pan the map. Use + and – to zoom.",
@@ -903,9 +908,9 @@
 +	])
 +	elif pad:instructions=PackedStringArray([
 +		PadKeys.hint("{ls}   Move cursor     {a}   Place pin or visit     {travel}   Travel     {up} {down}   Zoom"),
-+		PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {rb}   Hop / drift     {boost}   Boost"),
++		PadKeys.hint("{a}   Gas     {b}   Brake / reverse     {lb} {rb}   Jump     {boost}   Boost"),
 +		PadKeys.hint("{ls}   Steer      {rs}   Look      {r3}   Center      {x}   Look back      {up}   View"),
-+		PadKeys.hint("{l3}   Walk or drive      {lb}   Radio      Hold {lb}   Fly      {menu}   Pause")
++		PadKeys.hint("{l3}   Walk or drive      Hold {down}   Radio      Hold {up}   Fly      {menu}   Pause")
  	])
  	for j in instructions.size():words(instructions[j],687,599.+j*24.,16,CREAM if j<2 else SEA,false,0,543.)
 --- a/explore/olym.gd
@@ -1030,7 +1035,7 @@
  		entry.multimesh=mm
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
-@@ -984,7 +984,7 @@
+@@ -1029,7 +1029,7 @@
  		# Preserve the Hoh canopy conditions at every guided stop.
  		var vista:=smoothstep(180.,590.,nearby.z) if roaming else .0
  		var env:=camera.environment
@@ -1514,11 +1519,11 @@
 @@ -387,7 +388,7 @@
  		u._arrow(Vector2(280,112),PI*.5,8.,SAGE)
  	else:
- 		u.box(Rect2(265,100,26,24),TEAL,6)
--		u.words("LB" if pad else "L",278,117,14,PAPER,false,1)
-+		u.words(PadKeys.hint("{lb}") if pad else "L",278,117,14,PAPER,false,1)
+ 		u.box(Rect2(236 if pad else 265,100,55 if pad else 26,24),TEAL,6)
+-		u.words("Hold ↓" if pad else "L",263 if pad else 278,117,14,PAPER,false,1)
++		u.words(PadKeys.hint("Hold {down}") if pad else "L",263 if pad else 278,117,14,PAPER,false,1)
  	if win:
- 		u.words("Thanks, %s!"%Drivers.NAMES[v.host.driver],84,118,19,PAPER,true,0,171.)
+ 		u.words("Thanks, %s!"%Drivers.NAMES[v.host.driver],84,118,19,PAPER,true,0,148. if pad else 171.)
  		_thanks()
 --- a/hud.gd
 +++ b/hud.gd

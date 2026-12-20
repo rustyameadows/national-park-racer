@@ -10,7 +10,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const u=new URL(event.request.url);
  const key=u.href.slice(self.registration.scope.length).split('?')[0];
- if(u.origin!==location.origin||event.request.method!=='GET'||key.startsWith('data/')||key.startsWith('gpu/pages/')||u.pathname==='/_parkbound/hub-triggers')return;
+ if(u.origin!==location.origin||event.request.method!=='GET'||key.startsWith('data/')||key.startsWith('gpu/pages/')||u.pathname.startsWith('/_parkbound/'))return;
  event.respondWith((async()=>{
   const s=await caches.open(shell);
   if(event.request.mode==='navigate'){

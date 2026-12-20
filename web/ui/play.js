@@ -109,12 +109,12 @@ function controls(){
   (livePad?btn('Customize buttons','directEdit'):btn('Connect controller','setupFromHelp'))+'</div>';
  html+=section(playing?(mode==='race'?'Driving':'Explore'):'Race &amp; Explore',[
   ['Accelerate',k(0),'W'],['Brake / reverse',k(1),'S'],['Steer',k(16,14,15),'A / D'],
-  ...(playing&&mode==='race'&&rules==='driving'?[]:[['Boost',k(6,7,3),'Shift']]),['Hop / drift',k(5),'Space'],['Look around',k(17),'Drag or arrows'],['Center camera',k(11),'R'],
+  ...(playing&&mode==='race'&&rules==='driving'?[]:[['Boost',k(6,7,3),'Shift']]),...(playing&&mode==='race'?[['Hop / drift',k(5),'Space']]:[]),['Look around',k(17),'Drag or arrows'],['Center camera',k(11),'R'],
   ['Look back','Hold '+k(2),'Hold X'],['Change view',k(12),'Z'],['Auto drive / guide',k(13),'G'],['Map',k(8),'M'],['Pause',k(9),'Esc or P']
  ]);
  if(!playing||mode==='race'){
   html+=section(formats[rules],[
-   ...(rules==='on'?[['Use an item',k(4),'E']]:[]),['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
+   ...(!playing?[['Hop / drift',k(5),'Space']]:[]),...(rules==='on'?[['Use an item',k(4),'E']]:[]),['Auto gas','Pause menu','T'],['Restart','Pause menu','F2']
   ]);
   html+='<p class="subtle">Hold the gas through five automatic gears. Lifting sheds speed quickly. Draft behind a rival, then pull out on full gas to pass.</p>';
   if(rules==='off')html+='<p class="subtle">The whole field races with earned boosts and no item pickups.</p>';
@@ -125,10 +125,11 @@ function controls(){
  if(!playing||mode!=='race'){
   html+=section('Explore',[
    ['Walk / drive',k(10),'V'],['Walk',k(16),'W A S D'],['Run',k(3),'Shift'],
-   ['Lost &amp; Found','Tap '+k(4),'L'],['Free camera','Hold '+k(4),'Tab'],
+   ['Jump / pose in air',k(4,5),'Space'],['High jump','Hold '+k(4,5)+' then release','Hold Space, release'],
+   ['Lost &amp; Found','Hold '+k(13),'L'],['Free camera','Hold '+k(12),'Tab'],
    ['Postcard','Pause, then '+k(2),'O'],['Light / weather','Pause menu','N / F'],['Zoom','Pause menu','Wheel or + / −']
   ]);
-  html+='<p class="subtle">Boost is unlimited in Explore. While accelerating, tap for a burst or hold to keep boosting. Release the gas to coast. Braking ends the burst.</p>'+
+  html+='<p class="subtle">Hold either trigger to accelerate and boost from a stop. Let go to coast. Brake to cancel. Boost is unlimited in Explore.</p><p class="subtle">Tap either shoulder for a hop. Hold until the jump bar fills, then release to clear a higher ledge. Tap again in midair for a pose.</p>'+
    ((!playing||window.parkScene?.roam)?section('WebGPU park map',[
     ['Pan map',k(16),'Drag or W A S D'],['Zoom',k(17)+' or '+k(6,7),'Wheel or − / +'],
     ['Browse stops',k(12,13),'↑ / ↓'],['Browse drives',k(14,15),'← / →'],
@@ -274,7 +275,7 @@ function touchView(state,force=false){
  if(state==='drive'||state==='race')steering.push(['X','Rear','aux']);
  $('steer').innerHTML=state==='finish'?'':steering.map(item).join('');
  const racing=[...(rules!=='driving'?[['Shift','Boost','aux']]:[]),...(rules==='on'?[['E','Item','aux']]:[]),['Space','Drift','aux']];
- const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?racing:state==='drive'?[['Shift','Boost','aux'],['Space','Hop','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
+ const pedals=state==='finish'?[['Enter','Again','go']]:[...(state==='race'?racing:state==='drive'?[['Shift','Boost','aux'],['Space','Jump','aux']]:state==='air'?[['Q','Lower','aux'],['E','Rise','aux']]:[]),['S',state==='race'||state==='drive'?'Brake':'Back'],['W','Go','go']];
  $('pedals').innerHTML=pedals.map(item).join('');
 }
 $('touchbar').addEventListener('pointerdown',e=>{

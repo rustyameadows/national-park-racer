@@ -48,6 +48,14 @@ var jolt:=.0
 var landing_side:=.0
 var edge_roll:=.0
 var shoulder_held:=false
+const TAP_TIME:=.16
+const FULL_TIME:=.82
+var charging:=false
+var charge_time:=.0
+var charge:float:
+	get:return smoothstep(TAP_TIME,FULL_TIME,charge_time)
+var _launch_request:=-1.
+var big_step:=false
 var landing:=.0
 var wheels:=PackedFloat32Array([0.,0.,0.,0.])
 var contacts:=PackedVector3Array()
@@ -77,7 +85,7 @@ func cancel_boost()->void:
 	_boost_left=.0
 
 # A tap gives the same burst length as a race. Sustain with a hold for
-# as long as you like. Only the gas pedal can put a parked kart in gear.
+# as long as you like. Explore maps a held boost to throttle before this call.
 func update_boost(dt:float,throttle:float,pressed:bool,held:bool)->bool:
 	# A slope or a collision can briefly push the kart backwards while
 	# A is held. Cancel on the brake input, not on that velocity.
@@ -93,7 +101,37 @@ func update_boost(dt:float,throttle:float,pressed:bool,held:bool)->bool:
 	boosting=live
 	return live
 
+func launch_pending()->bool:
+	return _launch_request>=.0
+
+func cancel_jump()->void:
+	charging=false
+	charge_time=.0
+	_launch_request=-1.
+
+func jump_input(dt:float,pressed:bool,held:bool)->void:
+	# A physical press starts one gesture. Holding a second shoulder
+	# extends it until the last release. Never rearm on a held button.
+	if not kart or returns.waiting>.0:
+		cancel_jump()
+		return
+	if pressed and not charging:
+		if air.active and not air.can_jump(time):
+			air.salute()
+			return
+		if not air.active or air.can_jump(time):charging=true
+	if not charging:return
+	if air.active and not air.can_jump(time):
+		cancel_jump()
+	elif held:charge_time=minf(FULL_TIME,charge_time+clampf(dt,.0,.1))
+	else:
+		# The physics step may run less often than the input sample.
+		_launch_request=charge
+		charge_time=.0
+		charging=false
+
 func halt()->void:
+	cancel_jump()
 	cancel_boost()
 	velocity=Vector2.ZERO
 	speed=.0
@@ -124,6 +162,7 @@ func halt()->void:
 	blocking=""
 	blocked_for=.0
 	hop_over=false
+	big_step=false
 	emote=-1
 
 func place(at:Vector2,facing:float,drive:bool)->void:
@@ -172,15 +211,15 @@ func advance(dt:float,stick:Vector2,fast:bool,handbrake:bool,view_heading:float,
 		_tick(input,fast,handbrake or _tap,view_heading,wet)
 		_tap=false
 
-func _begin_air(fast:bool,move:float)->void:
-	if not air.jump(time,fast):return
+func _begin_air(fast:bool,move:float,power:=.0)->void:
+	if not air.jump(time,fast,power):return
 	emote=Act.AIR
 	# A short shove lets a driver bound forward even after the bumper
 	# caught a stone. A jump never puts a parked kart in gear on its own.
 	if move>.05:
 		var dir:=forward(heading)
 		var pace:=velocity.dot(dir)
-		var leap:=maxf(pace,5.6 if fast else 3.52)
+		var leap:=maxf(pace,(5.6 if fast else 3.52)+2.65*power)
 		if fast:leap=minf(19.5,leap+1.5)
 		velocity+=dir*(leap-pace)
 		_launch_speed=leap
@@ -216,7 +255,10 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 		steer=move_toward(steer,input.x,H*(6.4 if absf(input.x)<absf(steer) else 4.6))
 		var reverse:=move*pace<-.13
 		var sliding:=handbrake and move>.05
-		if handbrake and not shoulder_held and (move>.05 or pace>1.6) and move>=.0:
+		if _launch_request>=.0:
+			_begin_air(fast and move>.05,move,_launch_request)
+			_launch_request=-1.
+		elif handbrake and not shoulder_held and (move>.05 or pace>1.6) and move>=.0:
 			_begin_air(fast and move>.05,move)
 		shoulder_held=handbrake
 		air.integrate(H,time)
@@ -233,12 +275,15 @@ func _tick(input:Vector2,fast:bool,handbrake:bool,view_heading:float,wet:float)-
 			velocity=velocity.rotated(turn*.47)*exp(-H*(.98 if slowing else .068))
 			# A nose resting against a low obstacle can rise before the
 			# back wheels push past it. This assist ends on the ascent.
-			if time-air.last_push<.215 and move>.05 and blocked_for>.0:
-				velocity+=direction*maxf(.0,minf(_launch_speed,4.15)-velocity.dot(direction))
+			if time-air.last_push<.215+.48*air.power and move>.05 and blocked_for>.0:
+				velocity+=direction*maxf(.0,minf(_launch_speed,4.15+2.05*air.power)-velocity.dot(direction))
 			brake=move_toward(brake,1. if slowing else .0,H*8.)
 			skid=move_toward(skid,.0,H*2.)
 		else:
-			_drive(H,move,sliding,handbrake,reverse,fast,wet,input.x)
+			# A deliberate carve while charging still lets the rear tires slide.
+			# Straight runs keep their full speed and steering response.
+			var carve:=charging and charge_time>.16 and move>.05 and absf(steer)>.57 and pace>4.
+			_drive(H,move,sliding or carve,handbrake or carve,reverse,fast,wet,input.x)
 			direction=forward(heading)
 			right=Vector2(-direction.y,direction.x)
 			slip=clampf(absf(velocity.dot(right))*.43,.0,1.)
@@ -421,6 +466,7 @@ func _roll(step:Vector2)->void:
 		if next.distance_squared_to(target)<1.e-8:break
 		if j==0 and not air.active:
 			hop_over=ground.contact(target,R,air.y+.78).distance_squared_to(target)<1.e-8
+			big_step=not hop_over and ground.contact(target,R,air.y+3.29).distance_squared_to(target)<1.e-8
 		target=next
 		_obstacle("Obstacle")
 	target=ground.edge(pos+(target-pos).limit_length(step.length()),R+.04)
@@ -600,4 +646,4 @@ func ride(car:Node3D,dt:float,clock:float)->void:
 	var bob:=clampf((wheels[0]+wheels[3]-wheels[1]-wheels[2])*.056,-.034,.034)
 	suspension=lerpf(suspension,bob,blend)
 	var spring:=air.force*exp(-elapsed*10.)*sin(31.*elapsed)*.136
-	car.ride(clock,_spin_distance/u,steer,suspension+spring+.038*jolt,bank+rock*.18+balance*.34,pitch-jolt*.045,floating,hit,brake,speed/u,dusty,wheels,PackedFloat32Array())
+	car.ride(clock,_spin_distance/u,steer,suspension+spring+.038*jolt-.086*charge,bank+rock*.18+balance*.34,pitch-jolt*.045,floating,hit,brake,speed/u,dusty,wheels,PackedFloat32Array())
