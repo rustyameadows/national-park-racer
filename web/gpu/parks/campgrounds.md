@@ -114,3 +114,17 @@ the gallery. The twenty reservation points do not describe separate bays.
 The [field sheet](black-rock.md) records 94 candidates. The 61–63 tables retain slight offsets to fit the handmade concrete pads. Take the view just uphill from site 85 at (−20103.31, −6404.12) with an eye height of 1.43 m, bearing 231.84°, tilt −14.17°, horizontal field of view 84.9°. Move to (−20101.02, −6400.28), eye height 1.48 m, bearing 272.1°, tilt −4.62°, horizontal field 59.28°. The two gallery shots labelled [85](https://www.recreation.gov/camping/campsites/3665) and [87](https://www.recreation.gov/camping/campsites/3492) both line up with the same yucca, table, parking cut and road bend. We treated those as one place. The second table farther northeast has a tentative number.
 
 The [fallen tree](https://www.recreation.gov/camping/campsites/3651) at 70 belongs to the period of the photo. Its length and resting direction are estimated. The [view from 90](https://www.recreation.gov/camping/campsites/3666) looks southwest past the three nearby trunks toward the bins and roof. Four new upright Joshua profiles, Spanish dagger and multiple stems of brush are placed separately from the survey crown clusters. Trunks and leaves are sculpted interpretations. Roadside clearances take priority over the width of foliage.
+
+The [Sites 21–30 sign](https://npgallery.nps.gov/AssetDetail/d4bf85b9-816b-4167-9793-7148a570f447)
+stands at the fork below 21. Compare at (−20346.24, −6348.91), bearing 223.66°.
+Its location and viewing angle are approximate. The [view east from
+2](https://www.recreation.gov/camping/campsites/3690) shows the paired
+service doors, quite different from the long public side of the building.
+Stand near (−20322.06, −6422.02) and look along 106°. Check [32](https://www.recreation.gov/camping/campsites/3671)
+and [48](https://www.recreation.gov/camping/campsites/3725) for the tall
+drums with grates tipped against the rim. At [53](https://www.recreation.gov/camping/campsites/3659)
+look toward the table from (−20234.89, −6232.23) bearing 252°. Compare
+the trunk and the two little pale rocks to the left of the firebox.
+The single stop at [57](https://www.recreation.gov/camping/campsites/3700)
+rests on the far side of the grate. The extent of compacted gravel, the
+shape of the pull-throughs, fixture bearings and water points are inferred.

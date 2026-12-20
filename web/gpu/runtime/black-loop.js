@@ -13,6 +13,13 @@ const dayTables=[
  [-20195.16,-6502.86,-18.97],[-20188.28,-6509.79,4.3],[-20184.04,-6505.37,82.7]
 ];
 const equipment=[
+ ['Bins',-20349.91,-6381.1,-91,.838,1.24],
+ ['Spout',-20337.09,-6374.9,-8,.164,.984],['Spout',-20339.76,-6481.8,-85,.163,.984],
+ ['Bins',-20280.19,-6414.63,99,.837,1.24],['Bins',-20294.67,-6357.31,-90,.832,1.24],
+ ['Bins',-20359.78,-6233.11,-84,.922,1.24],['Spout',-20319.89,-6227.82,94,.162,.984],
+ ['Spout',-20300.13,-6316.72,-85,.161,.984],['Spout',-20250.31,-6223.57,34,.163,.984],
+ ['Bins',-20140.18,-6308.36,81,.824,1.24],['Bins',-20173.32,-6210.08,72,.903,1.24],
+ ['Bins',-20263.14,-6181.82,33,.857,1.24],
  ['Picnic',-20182.79,-6471.83,-133,.066,1.462],
  ['Bins',-20215.16,-6503.91,-4.4,.811,1.31],
  ['BlueTop',-20198.41,-6360.51,13,.077,1.028],
@@ -42,8 +49,8 @@ const planters=[
  ['sage',-20291.67,-6407.88,1.37,94],['broom',-20294.11,-6411.13,1.234,131],
  ['bursage',-20295.17,-6415.63,.978,113],['sage',-20296.53,-6420.41,1.246,99],
  // Back of the upper court and the service end of the eastern block.
- ['juniper',-20367.16,-6225.2,1.946,53],['joshua2',-20367.17,-6213.51,1.173,79],
- ['juniper',-20339.77,-6219.41,1.641,-57],['joshua4',-20339.54,-6207.7,1.018,45],
+ ['hillside0',-20367.16,-6225.2,1.946,53],['joshua2',-20367.17,-6213.51,1.173,79],
+ ['hillside1',-20339.77,-6219.41,1.641,-57],['joshua4',-20339.54,-6207.7,1.018,45],
  ['bursage',-20360.9,-6221.03,1.082,87],['straw',-20361.9,-6221.13,.919,33],
  ['yucca',-20365.84,-6214.61,.942,51],['creosote',-20361.39,-6212.44,1.112,19],
  ['joshua0',-20162.69,-6326.19,1.063,133],['joshua3',-20154.9,-6320.9,.979,113],
@@ -93,6 +100,13 @@ const planters=[
 ];
 
 const blocks=[
+ // Shoulder stones visible in the 16, 30, 33, 51 and 53 galleries.
+ [2,-20337.67,-6403.29,1.657,1.262,1.324,31],[8,-20313.48,-6137.85,.844,.805,.713,-53],
+ [7,-20316.27,-6136.31,.704,.669,.776,63],[10,-20307.46,-6137.04,.901,.797,.744,-78],
+ [8,-20305.13,-6134.68,.844,.622,.579,131],[9,-20310.17,-6283.68,.526,.446,.468,67],
+ [10,-20271.86,-6226.06,.881,.716,.764,17],[9,-20270.47,-6226.44,.711,.563,.705,51],
+ [4,-20269.03,-6226.58,.649,.536,.693,47],[8,-20238.36,-6229.03,.812,.486,.531,91],
+ [2,-20237.14,-6228.94,.861,.68,.696,-17],
  [8,-20291.55,-6409.33,.89,.677,.957,64],[2,-20286.63,-6409.04,1.014,.846,.68,-44],
  [8,-20284.36,-6409.06,.818,.711,.949,132],[9,-20281.17,-6409.78,.951,.782,.738,53],
  [10,-20294.47,-6410.38,.878,.84,.662,53],[4,-20289.34,-6410.19,.699,.587,.952,4],
@@ -103,6 +117,8 @@ const blocks=[
 export function loopClear(reserve){
  blackGardenClear(reserve);
  for(const [,x,z,,,d] of rooms)reserve(x,z,d*.868);
+ reserve(-20359.67,-6236.04,2.345);
+ reserve(-20348.13,-6346.36,1.663);
  for(const [x,z] of dayTables)reserve(x,z,3.6);
  for(const [,x,z] of equipment)reserve(x,z,1.46);
  for(const [,x,z] of planters)reserve(x,z,.814);
@@ -112,6 +128,9 @@ export function loopClear(reserve){
 }
 export function loopGrade(grade){
  for(const [,x,z,,w,d,h] of rooms)grade(x,z,Math.hypot(w,d)*.5+.063,h);
+ grade(-20359.67,-6236.04,1.32);
+ grade(-20240.38,-6287.08,1.161);
+ grade(-20311.04,-6154.13,1.163);
  for(const [x,z] of dayTables)grade(x,z,1.813);
  // A shallow continuous fall towards the drain.
  for(let i=0;i<6;i++)grade(-20326.12+3.32*i,-6514.38-.022*i,1.64,1220.951-.062*i);
@@ -141,6 +160,27 @@ export function loop({near,base,datum,put,peg,stain,table}){
   peg(x,z,r,y+top,name==='Bins');
   stain(x,z,r+1.04,.731,0);
  }
+ if(near(-20240,-6286,212)){
+  const x=-20240.38,z=-6287.08,a=-11*rad,y=base(x,z);
+  put('pitchLog',x,y,z,1,1,1,a,.937);
+  for(let i=-4;i<=4;i++){
+   const u=x+i*.296*Math.cos(a),v=z+i*.296*Math.sin(a);
+   peg(u,v,.149,y+.211);
+   if(!(i%2))stain(u,v,.686,.798,0);
+  }
+ }
+ if(near(-20350,-6346,255)){
+  const x=-20348.13,z=-6346.36,y=base(x,z);
+  put('stationSites',x,y,z,1,1,1,-152*rad,1);
+  peg(x,z,.102,y+1.78,false);
+  stain(x,z,.818,.622,0);
+ }
+ if(near(-20360,-6233,249)){
+  const x=-20359.69,z=-6236.07,y=base(x,z),a=-84*rad;
+  put('blackReuse',x,y-.028,z,1,1,1,a,1);
+  for(const v of [-.77,0,.77])peg(x+Math.cos(a)*v,z+Math.sin(a)*v,.425,y+1.092);
+  stain(x,z,1.96,.763,0);
+ }
  if(near(-20317,-6515,310)){
   for(const [x,z,w,h] of islands){
    const n=Math.ceil(w/1.184);
@@ -166,7 +206,7 @@ export function loop({near,base,datum,put,peg,stain,table}){
  for(const [name,x,z,size,angle,width=1] of planters)if(near(x,z,338)){
   const y=base(x,z);
   put(name,x,y-size*.049,z,size*width,size,size*width,angle*rad,.987);
-  if(name.startsWith('joshua')||name==='juniper')peg(x,z,size*.19,y+6,false);
+  if(name.startsWith('joshua')||name==='juniper'||name.startsWith('hillside'))peg(x,z,size*.19,y+6,false);
   stain(x,z,size*1.641,.57,0);
  }
  for(const [k,x,z,w,h,d,angle] of blocks)if(near(x,z,248)){

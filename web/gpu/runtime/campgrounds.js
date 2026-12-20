@@ -185,8 +185,16 @@ export function pitches(cx,cz,put,colliders,stain,base,datum){
    }else{
     let angle=turn;
     if(camp==='indian'&&(id==='2'||id==='3'))angle=id==='2'?21:-18;
-    if(camp==='black')angle=({70:157,71:29,74:41,75:139,84:83,85:32,86:13,90:99,94:24,95:59})[id]??turn;
-    ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
+    if(camp==='black')angle=({2:4,16:56,21:89,27:142,51:119,53:96,57:-16,70:157,71:29,74:41,75:139,84:83,85:32,86:13,90:99,94:24,95:59})[id]??turn;
+    if(camp==='black'&&[28,29,30,31,32,33,34,48].includes(+id)){
+     const az=({28:21,29:-96,30:149,31:-136,32:-84,33:-59,34:-135,48:92})[id]*rad;
+     const bed=base(r,s);
+     put('pitchDrum',r,bed,s,1,1,1,az,1);
+     peg(r,s,.451,bed+.451);
+     peg(r-Math.sin(az)*.503,s+Math.cos(az)*.503,.181,bed+.346);
+     stain(r,s,1.39,.862,0);
+     stain(r,s,1.71,.601,2);
+    }else ring(r,s,angle,low&&!(camp==='black'&&(id==='61'||id==='92')));
    }
    if(!low&&g!=null)grill(g,h,face);
    stain(x,z,5.43,.36,2);

@@ -40,6 +40,29 @@ def timber(m,p,w,d,h,tint=TIMBER,full=True):
     else:box(m,p+Y*(.5*h-.166),(w,h+.332,d),tint,BOARD)
 
 
+def sites(near):
+    # Photograph 21. Reflective metal, hairline keyline, two screws,
+    # single painted post. Keep real outlines at both levels of detail.
+    from desks import label
+    m=Model()
+    timber(m,-.046*Z,.082,.081,1.736,rgb('54302a'),near)
+    p=Y*1.523
+    box(m,p,(.607,.526,.016),rgb('7b8081'),STEEL)
+    box(m,p+.006*Z,(.603,.523,.006),WHITE,TRIM)
+    m.plate(p+Z*.0097,X*.282,Y*.245,FIELD,TRIM)
+    o=p+Z*.0108
+    label(m,o+.083*Y,'Sites',.285,.103,WHITE,.061)
+    label(m,o-.088*Y,'21 30',.339,.103,WHITE,.064)
+    m.plate(o-Y*.097,X*.019,Y*.006,WHITE,TRIM)
+    if near:
+        for y,x,w in ((.03,-.047,.016),(.03,.039,.013),(-.139,-.069,.024),(.113,-.053,.009)):
+            m.plate(o+X*x+Y*y,X*w,Y*.0035,WHITE,TRIM)
+        for sign in (-1,1):
+            screw(m,p+.214*sign*Y+Z*.009,Z,.009)
+            screw(m,p+.214*sign*Y-Z*.088,-Z,.008)
+    return m.output()
+
+
 def arrival(near):
     m=Model()
     top=2.531
@@ -352,7 +375,7 @@ CROWN=[
 
 
 def build(lib):
-    for name,fn in [('Canyon',arrival),('Wildlife',wildlife),('Plants',vegetation),
+    for name,fn in [('Sites',sites),('Canyon',arrival),('Wildlife',wildlife),('Plants',vegetation),
                     ('Mail',mailbox),('Limit',speed),('Check',registration),
                     ('Picket',lambda n:fence(n,True)),('Pair',lambda n:fence(n,False)),
                     ('Yellow',bollard),('Trailhead',trailhead),('Dogs',pets)]:

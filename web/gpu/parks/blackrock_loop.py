@@ -112,7 +112,21 @@ def comfort(near,kind):
             for u in [-z,0,z]:
                 rise=h-abs(u)/3.-.19
                 bar(m,p+t*u+Y*(rise*.5),t,n,.133,rise,.085,TRUSS,BOARD)
-        if kind==15 and s==1:
+        if kind==11 and s==-1:
+            # Looking east from table 2, two steel leaves share one
+            # deep recess. The actual visitor doors are on the long side.
+            opening(m,p+Y*.029+n*.061,t,n,1.547,2.137,STAIN,near)
+            bar(m,p+n*.102+Y*1.061-t*.383,t,n,.737,2.082,.059,rgb('3e302f'),STEEL)
+            bar(m,p+n*.102+Y*1.061+t*.381,t,n,.747,2.081,.059,rgb('958571'),STEEL)
+            bar(m,p+n*.11+Y*2.199,t,n,1.816,.077,.188,DARKEN,STEEL)
+            bar(m,p+n*.097+Y*2.741,t,n,.46,.282,.056,DRAIN,TRIM)
+            if near:
+                for i in range(6):
+                    bar(m,p+n*.128+Y*(2.634+.042*i),t,n,.42,.015,.016,STAIN,STEEL)
+                for u in [-1,1]:
+                    bar(m,p+n*.164+Y*1.08+t*(u*.074),t,n,.033,.141,.059,TIN,STEEL)
+                bar(m,p+n*.68+Y*.172-t*1.154,t,n,.403,.344,.802,SLAB,CAST)
+        elif kind==15 and s==1:
             opening(m,p+Y*.031,t,n,1.127,2.064,DARKEN,near)
             light(m,p+Y*2.711,t,n,.451,.281,near,True)
             bar(m,p+n*.08+Y*2.371,t,n,.145,.191,.077,TIN,TRIM)
@@ -161,6 +175,29 @@ def comfort(near,kind):
                 m.tube([a+n*.179+Y*.133,a+.217*Y,a+Y*(high-.309),
                     a+Y*(high-.181)+n*.063,a+Y*(high-.551)+n*1.324,a+Y*(high-.391)+n*1.376],
                     .057,TIN*.733,STEEL,8,True)
+    return m.output()
+
+
+def log_stop(near):
+    # Flat cut, one pale end, sun checks and two pins. Bury a little
+    # more than a quarter of the log in the shoulder.
+    m=Model()
+    n=18 if near else 8
+    p=Y*.069
+    bark=rgb('9f7143')
+    m.tube([p+t*X for t in (-1.345,1.345)],.149,bark,BOARD,n,True)
+    if near:
+        for sign in [-1,1]:
+            q=p+sign*1.347*X
+            m.tube([q-X*.0009,q+X*.0009],.116,rgb('c69864'),CAST,n,True)
+            for r in (.042,.059,.102):
+                end=q+X*sign*.0013
+                m.tube([end+Y*cos(i*pi/9)*r+Z*sin(i*pi/9)*r for i in range(19)],.0028,bark,TRIM,4)
+            screw(m,p+Y*.151+sign*1.057*X,Y,.018)
+        for i,(a,u,w) in enumerate([(2,-.9,.44),(0,-.32,.56),(.7,.97,.253),(1.33,.394,.231),(-.78,-1.17,.141)]):
+            d=Z*cos(a)+Y*sin(a)
+            b=p+d*.148+u*X
+            m.tube([b-w*X,b+.02*X,b+w*X],[.001,.006,.001],STAIN,BOARD,3)
     return m.output()
 
 
@@ -317,6 +354,7 @@ def picnic(near):
 
 
 def build(lib):
+    lib.add("pitchLog",56,[log_stop(n) for n in (True,False)])
     for kind in [11,13,14,15]:
         lib.add('stationRoom'+str(kind),56,[comfort(n,kind) for n in (True,False)])
     for name,fn in [('Red',lambda n:spray(n,True)),('Blue',lambda n:spray(n,False)),('Cabinet',console),

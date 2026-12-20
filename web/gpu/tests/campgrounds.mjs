@@ -113,6 +113,12 @@ function blackLoop(f,kit,patch,load){
   assert(Math.abs(top(lod,.21,.04)-.76)<.012);
   assert(Math.abs(top(lod,.51,.667)-.419)<.012);
  }
+ for(const [k,x,z] of [['stationSites',-20348.13,-6346.36],['pitchLog',-20240.38,-6287.08],
+  ['pitchDrum',-20314.53,-6136.84],['pitchDrum',-20320.52,-6271.58]]){
+  const region=patch(f,Math.round(x/64)*64,Math.round(z/64)*64);
+  const {actors:a}=region.vegetation;
+  assert(a.some((v,i)=>i%10===0&&v===f.kit.ids.get(k)&&Math.hypot(a[i+1]-x,a[i+3]-z)<.046),k);
+ }
  const east=patch(f,-20096,-6400),{actors:e,colliders:logs}=east.vegetation;
  for(const [k,x,z] of [
   ['dagger',-20110.5,-6399.32],['pitchSandTable',-20108.87,-6403.67],
@@ -282,7 +288,14 @@ function pitches(f,patch,s,camp){
      if(g(a,h)>.08)issue(id+' '+name+' inside stone',g(a,h),a,h);
     }
     if(range>({table:.119,ring:.109,grill:.167,post:.25}[name]))issue(id+' '+name+' footing',range,j,k);
-    const kf={table:camp==='black'?'pitchSandTable':'pitchTable',ring:(camp==='black'&&id!=='61'&&id!=='92'||camp==='cotton')?'pitchFirebox':'pitchRing',post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),grill:'pitchBarbecue'}[name];
+    const raised=camp==='black'&&[28,29,30,31,32,33,34,48].includes(+id);
+    const low=camp==='black'&&id!=='61'&&id!=='92'||camp==='cotton';
+    const kf={
+     table:camp==='black'?'pitchSandTable':'pitchTable',
+     ring:raised?'pitchDrum':low?'pitchFirebox':'pitchRing',
+     post:id[0]==='G'?'stationGroup'+id.slice(1):({black:'pitchIvory',cotton:'pitchChalk'}[camp]||'pitchStake'),
+     grill:'pitchBarbecue'
+    }[name];
     let found=false;
     for(let i=0;i<a.length;i+=10){
      const range=Math.hypot(a[i+1]-j,a[i+3]-k);

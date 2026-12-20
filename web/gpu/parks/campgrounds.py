@@ -82,36 +82,37 @@ def cylinder(m, y0, y1, r, color, sides):
     m.tube([Y*y0,Y*y1],r,color,STEEL,sides,True)
 
 
-def fire(near):
+def fire(near, drum=False):
     m=Model()
     # A hollow steel hoop. The inside is a second, blackened piece of
     # metal. Leave the open top and the cutout vents visible at eye level.
     n=48 if near else 14
     cylinder(m,-.144,.033,.435,rgb('49403a'),n)
     cylinder(m,.028,.044,.398,rgb('695e54'),n)
-    outside=rgb('464240')
+    rim=.459 if drum else .287
+    outside=rgb('646162') if drum else rgb('464240')
     for j in range(n):
         a=2*pi*j/n
         b=2*pi*(j+1)/n
         p,q=face(a),face(b)
         out=face((a+b)*.5)
-        low=.111 if near and j%4==0 else -.077
+        low=.111 if near and not drum and j%4==0 else -.077
         tint=outside*(1+.101*cos(7*a))
         def loop(r,h):return p*r+Y*h,q*r+Y*h
         def skirt(r,y,z,t,normal):
             i,k=loop(r,y)
             l,u=loop(r,z)
             m.quad([k,i,l,u] if normal>0 else [i,k,u,l],out*normal,t,STEEL)
-        skirt(.442,low,.287,tint,1)
-        skirt(.425,low,.287,BLACK,-1)
-        a0,b0=loop(.425,.287)
-        a1,b1=loop(.442,.287)
+        skirt(.442,low,rim,tint,1)
+        skirt(.425,low,rim,BLACK,-1)
+        a0,b0=loop(.425,rim)
+        a1,b1=loop(.442,rim)
         m.quad([a0,b0,b1,a1],Y,FRAME,STEEL)
         if near and low>0:
             skirt(.442,.026,.058,RUST*.84,1)
         if near:
             # Rolled upper lip and oxide stains.
-            skirt(.449,.267,.285,rgb('595354'),1)
+            skirt(.449,rim-.02,rim-.002,rgb('595354'),1)
             if j%8==3:
                 screw(m,out*.44+Y*.211,out,.014)
     if near:
@@ -120,11 +121,34 @@ def fire(near):
             pos=d*(.068+.103*(1+cos(i*17)))+.063*Y
             m.oval(pos,np.array([.064,.036,.045])*(1+.3*sin(i)),rgb(['39322d','2e2a2a','94877b'][i%3]),CAST,
                    sides=5,segments=3,grain=.23)
-        for a in (.46,3.587):
+        for a in ((2.13,5.27) if drum else (.46,3.587)):
             v=face(a)
             u=cross(v,Y)
             h=v*.482+Y*.213
             m.tube([h-u*.093-v*.052,h-u*.093,h+u*.093,h+u*.093-v*.052],.012,IRON,STEEL,7)
+    if drum:
+        # The grate at Black Rock 32 and 48 drops forward and hooks
+        # over the rim by two little ears. Standoff from the ground.
+        up=norm(Y-.274*Z)
+        bottom=.012*Y+.598*Z
+        top=bottom+up*.499
+        wire=rgb('282421')
+        for side in (-1,1):
+            p=top+side*X*.293
+            foot=bottom+side*X*.293
+            m.tube([foot,p,p-Z*.161,p-Z*.179-Y*.074],.014,wire,STEEL,7 if near else 4)
+            if near:
+                m.tube([foot+up*.112,foot+up*.112+X*side*.107,foot+up*.189+X*side*.107,foot+up*.189],
+                        .011,IRON,STEEL,6)
+        for i in range(13 if near else 6):
+            p=bottom+up*(.021+i*(.037 if near else .087))
+            m.tube([p-X*.292,p+X*.292],.009 if near else .015,wire,STEEL,6 if near else 4)
+        if near:
+            for j in range(17):
+                angle=j*2.401
+                tip=face(angle)
+                p=tip*.442+Y*(.167+.201*sin(angle*2.03)**2)
+                m.oval(p,np.array([.013,.022,.012]),rgb('211e20'),STEEL,sides=5,segments=3)
     return m.output()
 
 
@@ -439,7 +463,7 @@ def bollard(near):
 
 
 def build(lib):
-    for key,fn in [('Table',picnic),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),
+    for key,fn in [('Table',picnic),('Bench',bench),('Plate',plaque),('Barbecue',grill),('Ring',fire),('Drum',lambda n:fire(n,True)),
                    ('Shade',palapa),('Wide',lambda n:palapa(n,9.5,7.7)),('Long',lambda n:palapa(n,13,7.7)),
                    ('Terrace',cove),('Bollard',bollard),('Raised',plinth),
                    ('Firebox',sunken),('Rack',lift_rack),('Rail',lambda n:lift_rack(n,True)),
