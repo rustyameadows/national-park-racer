@@ -113,37 +113,80 @@ import simd
         if !CommandLine.arguments.contains("--stamps-only") { try drives(ground,atlas,worker) }
         #endif
     }
-    // At 3157 m along Moki Ascent the same plants used to jump from a
-    // 4 m support grid to a 1 m sheet. Compare the visible roots after the
-    // close fade and before the survey perimeter. Ignore authored clasts.
+    // Keep the same camera with both patches. Inspect the 1 m → 4 m
+    // transition and the 4 m → 8 m transition independently.
     static func checkRoots(_ worker:RegionWorker) throws {
-        func placed(_ x:Double) throws -> [SIMD3<Float>:Float] {
-            let patch=try worker.prepareSync(x:x,z:-128)
+        func placed(_ at:Point,_ center:SIMD2<Float>) throws -> [SIMD3<Float>:Float] {
+            let patch=try worker.prepareSync(x:at.x,z:at.y)
             var result=[SIMD3<Float>:Float]()
-            let center=SIMD2<Float>(222,-152)
             try check(patch.mesaRoots.count==patch.actors.count/40,"No Utah render roots")
             patch.actors.withUnsafeBytes { raw in
                 let a=raw.bindMemory(to:Float.self)
                 for (i,root) in patch.mesaRoots.enumerated() {
                     let n=i*10, p=SIMD2(a[n+1],a[n+3])
                     let d=simd_distance(p,center)
-                    guard (90...194).contains(d), root.y==0 || d<root.y else { continue }
+                    let eye=simd_abs(p-center), reach=max(eye.x,eye.y)
+                    guard d<506, root.y==0 || d<root.y else { continue }
                     let mesh=patch.meshNames[Int(a[n])]
                     guard mesh.hasPrefix("cedar") || mesh.hasPrefix("scrub") || mesh.hasPrefix("ledge") else { continue }
-                    result[SIMD3(p,a[n])]=a[n+2]+root.x
+                    let delta=simd_abs(p-SIMD2(Float(at.x),Float(at.y)))
+                    let r=max(delta.x,delta.y)
+                    func blend(_ start:Float,_ end:Float) -> Float {
+                        let t=max(0,min(1,(reach-start)/(end-start)))
+                        return t*t*(3-2*t)
+                    }
+                    let y=a[n+2]+(r<128 ? root.x*blend(58,86):root.x)
+                    let soil=y+(r<300 ? root.z*blend(172,212):root.z+root.w*blend(358,444))
+                    result[SIMD3(p,a[n])]=soil
                 }
             }
             return result
         }
-        let old=try placed(256), new=try placed(192)
-        var count=0, worst:Float=0
-        for (id,y) in old {
-            guard let next=new[id] else { continue }
-            worst=max(worst,abs(next-y))
-            count+=1
+        for (label,a,b,eye) in [
+            ("Moki Ascent",Point(256,-128),Point(192,-128),SIMD2<Float>(222,-152)),
+            ("Dugway shoulder",Point(192,704),Point(192,768),SIMD2<Float>(215,738)),
+            ("Castle Butte",Point(7296,-4032),Point(7296,-4096),SIMD2<Float>(7308,-4066)),
+            ("Rooster Butte",Point(11840,0),Point(11840,64),SIMD2<Float>(11871,34)),
+            ("Southern Loop",Point(1472,2432),Point(1472,2368),SIMD2<Float>(1443,2398)),
+            ("Muley Point",Point(-4288,3904),Point(-4224,3904),SIMD2<Float>(-4254,3883))
+        ] {
+            let old=try placed(a,eye), new=try placed(b,eye)
+            var near=0,shoulder=0,far=0,worst:Float=0
+            for (id,y) in old {
+                guard let next=new[id] else { continue }
+                let r=simd_abs(SIMD2(id.x,id.y)-eye)
+                let reach=max(r.x,r.y)
+                if reach<=150 { near+=1 }
+                else if reach<304 { shoulder+=1 }
+                else { far+=1 }
+                worst=max(worst,abs(next-y))
+            }
+            try check(near>1000 && shoulder>500 && far>10 && worst<0.01,"Unstable plants at \(label) • \(near)/\(far) • \(worst) m")
+            print("PASS •",label,near,"near,",shoulder,"shoulder and",far,"distant plants and rocks • greatest movement",worst,"m")
         }
-        try check(count>1000 && worst<0.01,"Mobile root on the Dugway • \(count) matched, \(worst) m")
-        print("PASS •",count,"matched Moki Ascent plants and rocks • greatest movement",worst,"m")
+        try checkLight()
+    }
+    static func checkLight() throws {
+        let side=1536
+        func channel(_ x:Int,_ y:Int)->Int { (y*side+x)*4+3 }
+        var old=Data(repeating:0,count:side*side*4), new=old
+        for (base,step) in [(0,8),(512,32)] {
+            let i=channel(255+512/step,base+257-512/step)
+            let j=channel(255,base+257)
+            old[i]=152
+            new[j]=78
+            new[j-2]=70
+            old[i+4]=42
+            new[j+4]=99
+            new[j+3]=123
+        }
+        let next=SurveyLight.carry(new,from:old,east:512,south:-512)
+        var expected=new
+        expected[channel(255,257)]=152
+        expected[channel(255,769)]=152
+        try check(next==expected,"Sunlight reprojection changed a road, another cell or fresh terrain")
+        try check(SurveyLight.carry(new,from:old,east:2048,south:0)==new,"Prior sunlight followed a map jump")
+        print("PASS • 8 and 32 m sunlight grids retain visibility, roads and new relief")
     }
     #if UTAH_DRIVES
     /// Project the optical axis at every arrival and through a full pan.

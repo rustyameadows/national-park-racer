@@ -2,7 +2,7 @@
 // verified manifests and ParkBlock loads, with no browser or file APIs in JS.
 import {Field} from './runtime/contours.js';
 import {heights} from './runtime/keys.js';
-import {contact,unpack} from './runtime/land.js';
+import {contact,unpack,smooth,roadWidth} from './runtime/land.js';
 import {nursery} from './runtime/understory.js';
 import {Banks} from './runtime/water.js';
 import {below} from './runtime/wawona.js';
@@ -28,7 +28,7 @@ function mojaveRoots(names) {
   const kinds=names.map(name=>/^(clast|larrea|leaf|scrub|flower|tuft|scree)\d+$/.exec(name)?.[1]);
   const near=(a,b)=>Math.abs(a-b)<.00001;
   return patch=>{
-    const a=patch.vegetation.actors,roots=new Float32Array(a.length/5);
+    const a=patch.vegetation.actors,roots=new Float32Array(a.length/10*4);
     // The inner 65 × 65 parent vertices coincide with every fourth
     // sample of the contact sheet, including its boundary vertices.
     function parent(dx,dz){
@@ -37,7 +37,7 @@ function mojaveRoots(names) {
       return s+t<=1 ? alt[k]*(1-s-t)+alt[k+4]*s+alt[k+1028]*t :
         alt[k+1032]*(s+t-1)+alt[k+1028]*(1-s)+alt[k+4]*(1-t);
     }
-    for(let i=0,j=0;i<a.length;i+=10,j+=2){
+    for(let i=0,j=0;i<a.length;i+=10,j+=4){
       const kind=kinds[a[i]];
       if(!kind)continue;
       const x=a[i+1],z=a[i+3],dx=x-patch.x,dz=z-patch.z;
@@ -82,18 +82,76 @@ function skullRim(region) {
 }
 
 // Field.sample mixes the 1 m survey into the 8 m regional grid in a band
-// that is centered on the patch. Keep its two endpoints available to Metal
+// centered on the patch, then into the 32 m hills. Supply both differences
 // so the visible blend can follow the lens between publications. Leave the
 // original grade, cut underneath a tower, road mask and colliders intact.
 function mesaRelief(field,patch) {
-  const delta=new Float32Array(257*257);
+  const delta=new Float32Array(257*257*2);
   for(let j=-75;j<=75;j++)for(let i=-75;i<=75;i++) {
-    if (Math.max(Math.abs(i),Math.abs(j))<32) continue;
+    const r=Math.max(Math.abs(i),Math.abs(j)),k=(j+128)*257+i+128;
+    if(r<32)continue;
     const x=patch.x+i*4,z=patch.z+j*4;
     const base=field.sample(x,z,320,0);
-    delta[(j+128)*257+i+128]=base-field.y(x,z);
+    if(!field.support) {
+      delta[k*2]=base-field.y(x,z);
+      continue;
+    }
+    // Utah mixes both the road grade and the 1 m relief. Store the
+    // offset to the regional grid in R. The inner 64 cells of G hold
+    // the full shift from the graded fine surface to that same grid.
+    const bed=field.support[k];
+    delta[k*2]=base-bed;
+    if(r>=64)continue;
+    const fine=field.y(x,z), mask=patch.mask, m=((j*8+512)*1024+i*8+512)*4;
+    const kind=mask[m+1]&7;
+    let grade=0;
+    if(kind && kind!==3) {
+      const d=Math.abs(32*(mask[m]-128)+(mask[m+1]>>3))/384;
+      const width=roadWidth(kind)+mask[m+2]/24;
+      const fit=1-smooth(width+.48,width+3.28,d);
+      // Invert the two falloffs in Field.sample in their original order.
+      const rise=(base-fine)*smooth(182,300,r*4);
+      grade=(fine+rise-bed)/(1-smooth(188,255,r*4))-fit*rise;
+    }
+    delta[k*2+1]=base-fine+grade;
+  }
+  // The 16 m ring replaces the local grid with those same hill pages.
+  // Only sample the visible part of the transition, before it submerges.
+  for(let j=-110;j<=110;j++)for(let i=-110;i<=110;i++) {
+    if (Math.max(Math.abs(i),Math.abs(j))<64) continue;
+    const x=patch.x+i*16,z=patch.z+j*16;
+    delta[((j+128)*257+i+128)*2+1]=field.sample(x,z,2100,0)-field.sample(x,z,900,0);
   }
   return delta;
+}
+
+// The shared generator gives plant() the unrecessed support grid only
+// while it places the instances. Keep a reference to that same 4 m grid
+// through the render-offset calculation. GPU triangles can be lowered by
+// over 70 m under a tower and must never be used for these roots.
+class UtahField extends Field {
+  get surface(){return this.ground;}
+  set surface(grids) {
+    this.ground=grids;
+    if(grids)this.support=grids[1].support;
+  }
+}
+function mesaSupport(field,patch) {
+  const grid=field.support;
+  if(grid?.length!==257*257)throw Error('Missing Utah plant support');
+  function height(i,j,wide) {
+    const k=(j+128)*257+i+128,d=Math.max(Math.abs(i),Math.abs(j));
+    if(d<32||d>=75)return grid[k];
+    const base=grid[k]+patch.mesaDelta[k*2];
+    return wide || d>=64 ? base:base-patch.mesaDelta[k*2+1];
+  }
+  return (x,z,wide,stride=1)=>{
+    const u=(x-patch.x)/4/stride,v=(z-patch.z)/4/stride;
+    const a=Math.floor(u),b=Math.floor(v),s=u-a,t=v-b,i=a*stride,j=b*stride;
+    const right=height(i+stride,j,wide),bottom=height(i,j+stride,wide);
+    return s+t<=1 ? height(i,j,wide)*(1-s-t)+right*s+bottom*t :
+      height(i+stride,j+stride,wide)*(s+t-1)+bottom*(1-s)+right*(1-t);
+  };
 }
 
 // Moving the clipmap changes which resolution planted a distant instance.
@@ -101,16 +159,17 @@ function mesaRelief(field,patch) {
 // render offset and a draw limit separately. The original placed objects,
 // contact shadows and collision buffers stay byte-identical to the source.
 function mesaRoots(field,names) {
-  const kinds=names.map(s=>s.startsWith('ledge')?1:s.startsWith('scrub')?2:s.startsWith('cedar')?3:s==='yucca'||s==='pear'?4:0);
+  const kinds=names.map(s=>s.startsWith('ledge')?1:s.startsWith('scrub')?2:s.startsWith('cedar')?3:s==='yucca'||s==='pear'||s.startsWith('rice')||s==='bloom'?4:0);
   const pieces=field.kit.clasts;
   const address=(x,z)=>Math.round(x*50)*4194304+Math.round(z*50);
   const placed=new Set();
   // Authored plates and their shrubs already sit on specific triangles.
   if (pieces) for (let i=0;i<pieces.length;i+=10) placed.add(address(pieces[i]/50,pieces[i+2]/50));
   return patch=>{
-    const a=patch.vegetation.actors, roots=new Float32Array(a.length/5);
+    const a=patch.vegetation.actors, roots=new Float32Array(a.length/10*4);
+    const floor=mesaSupport(field,patch);
     const sheets=field.faces.filter(([x,z,w,h])=>Math.abs(patch.x-x)<w+558 && Math.abs(patch.z-z)<h+558);
-    for(let i=0,j=0;i<a.length;i+=10,j+=2) {
+    for(let i=0,j=0;i<a.length;i+=10,j+=4) {
       const k=kinds[a[i]];
       if (!k) continue;
       const x=a[i+1],z=a[i+3];
@@ -121,12 +180,19 @@ function mesaRoots(field,names) {
       if (k===1 && Math.abs(a[i+5]/a[i+4]-.261-.368*a[i+7]/(Math.PI*2))<.00001) roots[j+1]=122;
       else if (k===1 && Math.abs(a[i+6]/a[i+4]-.717)<.00001) roots[j+1]=194;
       else if (k===2) roots[j+1]=212;
-      for(const [e,n,w,h,,rim] of sheets) {
-        if (Math.abs(x-e)>w-rim || Math.abs(z-n)>h-rim) continue;
-        const sink=k===1?a[i+5]*.182:k===2?a[i+4]*.024:k===3?a[i+6]*.06:0;
-        const offset=field.y(x,z)-sink-a[i+2];
-        if (Number.isFinite(offset)) roots[j]=offset;
-        break;
+      const sink=k===1?a[i+5]*.182:k===2?a[i+4]*.024:k===3?a[i+6]*.06:0;
+      const y=a[i+2]+sink;
+      if(sheets.some(([e,n,w,h,,rim])=>Math.abs(x-e)<=w-rim && Math.abs(z-n)<=h-rim)) {
+        roots[j]=field.y(x,z)-y;
+        continue;
+      }
+      const r=Math.max(Math.abs(x-patch.x),Math.abs(z-patch.z));
+      if(r<300) {
+        const fine=floor(x,z,false);
+        roots[j]=fine-y;
+        if(r>=128)roots[j+2]=floor(x,z,true)-fine;
+      } else if(r<511.98) {
+        roots[j+3]=floor(x,z,true,2)-y;
       }
     }
     return roots;
@@ -143,7 +209,8 @@ globalThis.openRegion = function(code,stage=false) {
     throw Error('Incompatible regional data for '+code);
   const home=walk.visit.extent, scale=walk.scale;
   const layers=['ridges',stage?'race':'lines',stage?'deck':meta.regionOnly?'grades':'rim'];
-  const field=new Field(meta,...layers.map(n=>load(meta.files[n])),home,scale);
+  const Terrain=code==='VOGS'?UtahField:Field;
+  const field=new Terrain(meta,...layers.map(n=>load(meta.files[n])),home,scale);
   if (stands.banks) field.banks=new Banks(load(stands.banks));
   // Object.keys must run here, on the unmodified text of the kit manifest.
   // A Foundation Dictionary would lose this prototype-to-actor ordering.
@@ -183,8 +250,9 @@ globalThis.openRegion = function(code,stage=false) {
         // accumulate terrain or previous meshes when travelling across parks.
         field.pages=inputs;
         const patch=field.build(x,z);
-        if (anchor) patch.mesaRoots=anchor(patch);
         if (meta.regionOnly) patch.mesaDelta=mesaRelief(field,patch);
+        if (anchor) patch.mesaRoots=anchor(patch);
+        if (code==='VOGS')field.support=null;
         // Input priority changes with proximity. A reorder alone should
         // never regenerate the 1536² lighting and approach atlas.
         const key=longRoad.join(',')+'|'+[...inputs.keys()].sort().join(',');

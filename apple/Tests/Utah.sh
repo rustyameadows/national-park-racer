@@ -13,6 +13,6 @@ fi
 xcrun --sdk macosx clang++ -std=c++20 -O2 -Wall -Wextra -Werror -c Core/Explore.cpp -o "$out/Explore.o"
 xcrun --sdk macosx swiftc -swift-version 6 -O -whole-module-optimization -warnings-as-errors \
   -module-cache-path .build/Modules -import-objc-header Core/Explore.h \
-  World/*.swift ${sources[@]+"${sources[@]}"} Tests/{UtahTests,MojaveTests}.swift "$out/Explore.o" -lc++ -lz -o "$out/verify"
+  Renderer/SurveyLight.swift World/*.swift ${sources[@]+"${sources[@]}"} Tests/{UtahTests,MojaveTests}.swift "$out/Explore.o" -lc++ -lz -o "$out/verify"
 codesign --force --sign - --options runtime --entitlements Parkbound.entitlements "$out/verify"
 NSUnbufferedIO=YES "$out/verify" "$root" "${@:2}"

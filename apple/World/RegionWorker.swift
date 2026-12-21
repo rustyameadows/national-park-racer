@@ -21,8 +21,8 @@ struct RegionPatch: Sendable {
     let vb: Data                    // 33 x 33 vertices per block, stride 32
     let alt, type: Data             // 257² Float32 heights and UInt8 habitat
     let valleyBed: Data?            // 4 m adjacent ring at Intersection Rock
-    let mesaDelta: Data?            // 4 m survey transition, desert render layer only
-    let mesaRoots: [SIMD2<Float>]   // Desert render offset and far fade per actor
+    let mesaDelta: Data?            // 4 m and 16 m transitions, desert render layer only
+    let mesaRoots: [SIMD4<Float>]   // 4 m offset, draw limit, hill offset, 8 m offset
     let mask, junctions: Data       // RGBA8 1024² and 512², road and water
     let inset, approach: Data       // RGBA8 257² and overview[2]²
     let actors, colliders: Data     // Float32 records of length 10 and 5
@@ -244,8 +244,8 @@ private final class RegionSession {
             cachedRoadID = roadID
         }
         let actors=try bytes("actors",stride:40)
-        let roots:[SIMD2<Float>] = desert ? try bytes("mesaRoots",actors.count/5).withUnsafeBytes {
-            Array($0.bindMemory(to:SIMD2<Float>.self))
+        let roots:[SIMD4<Float>] = desert ? try bytes("mesaRoots",actors.count/40*16).withUnsafeBytes {
+            Array($0.bindMemory(to:SIMD4<Float>.self))
         } : []
         return try RegionPatch(x:h.x,z:h.z,scale:h.scale,datum:h.datum,code:code,
             stage:stage,flares:h.flares,courts:h.courts,spans:h.spans,home:h.home,
@@ -254,7 +254,7 @@ private final class RegionSession {
             pages:h.pages,newPages:h.newPages,vb:bytes("vb",h.blocks.count*1089*32),
             alt:bytes("alt",samples*4),type:bytes("type",samples),
             valleyBed:hasValley ? bytes("valleyBed",samples*4) : nil,
-            mesaDelta:desert ? bytes("mesaDelta",samples*4):nil,mesaRoots:roots,
+            mesaDelta:desert ? bytes("mesaDelta",samples*8):nil,mesaRoots:roots,
             mask:bytes("mask",1024*1024*4),
             junctions:bytes("junctions",512*512*4),inset:bytes("inset",samples*4),approach:road,
             actors:actors,colliders:bytes("colliders",stride:20),

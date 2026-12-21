@@ -145,6 +145,7 @@ import simd
         let patch: RegionPatch
         let vb: MTLBuffer
         let road,junctions,overview,ao,bed,wide: MTLTexture
+        let light:Data
         let space: Space
         let paint: [Float]
     }
@@ -244,13 +245,14 @@ import simd
         soilDepth=try pipe("countryDepth","countryCut")
         foliageDepth=try pipe("standDepth","countryCut")
     }
-    private func texture(_ bytes:Data,_ side:Int,float:Bool=false) throws -> MTLTexture {
-        guard (1...4096).contains(side),bytes.count==side*side*4 else { throw ParkContentError.invalid("Invalid regional raster \(side)², \(bytes.count) bytes") }
-        let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:float ? .r32Float:.rgba8Unorm,width:side,height:side,mipmapped:false)
+    private func texture(_ bytes:Data,_ side:Int,format:MTLPixelFormat = .rgba8Unorm) throws -> MTLTexture {
+        let row=side*(format == .rg32Float ? 8:4)
+        guard (1...4096).contains(side),bytes.count==side*row else { throw ParkContentError.invalid("Invalid regional raster \(side)², \(bytes.count) bytes") }
+        let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:side,height:side,mipmapped:false)
         d.usage = .shaderRead
         d.storageMode = .shared
         guard let t=device.makeTexture(descriptor:d) else { throw ParkContentError.invalid("Terrain raster allocation") }
-        bytes.withUnsafeBytes { t.replace(region:MTLRegionMake2D(0,0,side,side),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:side*4) }
+        bytes.withUnsafeBytes { t.replace(region:MTLRegionMake2D(0,0,side,side),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:row) }
         return t
     }
     /// Reconstruct the three parent grids under each finer ring, including
@@ -341,8 +343,21 @@ import simd
             paint.append(contentsOf:repeatElement(0,count:32-paint.count))
             paint.append(contentsOf:p.stage ? gates : [Float](repeating:0,count:8))
         }
+        let light:Data, overview:MTLTexture
+        if let old=surface, p.overview==old.patch.overview, p.approach==old.patch.approach {
+            light=old.light
+            overview=old.overview
+        } else {
+            if towers != nil, let old=surface {
+                light=SurveyLight.carry(p.approach,from:old.light,
+                    east:Int(p.overview[0]-old.patch.overview[0]),south:Int(p.overview[1]-old.patch.overview[1]))
+            } else { light=p.approach }
+            overview=try texture(light,Int(p.overview[2]))
+        }
         let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(roadPaint,1024),junctions:texture(p.junctions,512),
-                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.mesaDelta ?? p.alt,257,float:true),wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,float:true),space:space,paint:paint)
+                             overview:overview,ao:texture(p.shadows,512),bed:texture(p.mesaDelta ?? p.alt,257,format:p.mesaDelta == nil ? .r32Float:.rg32Float),
+                             wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,format:.r32Float),
+                             light:light,space:space,paint:paint)
         surface=next
         towers?.request(x:p.x,z:p.z)
         eyeAt=SIMD2(repeating:.infinity)
@@ -372,7 +387,13 @@ import simd
                     let k=species[id],x=a[i+1],y=a[i+2],z=a[i+3],w=a[i+4],h=a[i+5],l=a[i+6]
                     let r=k.granite ? max(1,min(3.86,max(w,h,l)*0.218)) : 1
                     let d=simd_distance_squared(SIMD2(x,z),at)
-                    let root=p.mesaRoots.isEmpty ? SIMD2<Float>.zero:p.mesaRoots[i/10]
+                    let root=p.mesaRoots.isEmpty ? V4.zero:p.mesaRoots[i/10]
+                    // Only one transition can be in view in each band. Bake
+                    // completed offsets into this render transform and pass
+                    // the active slope to the vertex shader for both passes.
+                    let radius=code=="VOGS" ? max(abs(x-Float(p.x)),abs(z-Float(p.z))) : 0
+                    let base=y+(radius>=128 ? root.x:0)+(radius>=300 ? root.z:0)
+                    let slide=radius<128 ? root.x : radius<300 ? root.z:root.w
                     var start:Float = 0
                     for slot in k.first..<k.end {
                         let range=groups[slot].part.range*r
@@ -386,9 +407,9 @@ import simd
                         if d >= (end+band)*(end+band) { start=end; continue }
                         let c=cos(a[i+7]),s=sin(a[i+7]),m=a[i+8]
                         let v=k.prone ? sin(a[i+9]):0,t=k.prone ? cos(a[i+9]):1
-                        let transform=Instance(a:V4(w*c*t,-h*v*c,-l*s,x),b:V4(w*v,h*t,0,y),c:V4(w*s*t,-h*v*s,l*c,z),
-                                               ink:towers == nil ? V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]):V4(m,start,end,root.x))
-                        let position=V3(x,y,z)-origin
+                        let transform=Instance(a:V4(w*c*t,-h*v*c,-l*s,x),b:V4(w*v,h*t,0,base),c:V4(w*s*t,-h*v*s,l*c,z),
+                                               ink:towers == nil ? V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]):V4(m,start,end,slide))
+                        let position=V3(x,base,z)-origin
                         groups[slot].instances.append(transform)
                         if towers != nil {
                             let bound=groups[slot].part.box.placed(transform,origin:origin)
@@ -457,9 +478,9 @@ import simd
         for row in p.blocks {
             if shadows && row[1]>1 { continue }
             let center=V3(Float(row[2]),Float(row[3]),Float(row[4]))*inv-origin
-            let level = towers != nil && row[1]<=2 ? Int(row[1])+1 : 0
+            let level = towers != nil && row[1]<=3 ? Int(row[1])+1 : 0
             var half=V3(Float(row[5]),Float(row[6]),Float(row[7]))*inv+0.42
-            if level != 0 { half.y += 28 }
+            if level != 0 { half.y += level==4 ? 64:28 }
             if !visible(center,half) { continue }
             e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:grid,indexBufferOffset:0,
                                     instanceCount:1,baseVertex:Int(row[0]),baseInstance:level)

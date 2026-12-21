@@ -127,6 +127,7 @@
 		EF405955EAB9BAD9BB675214 /* stone.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4441C7CA16F01B3A6A401531 /* stone.wav */; };
 		F4A640C01B68135FEC51A03D /* Dust.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E466C75882283A9412BC7D5 /* Dust.swift */; };
 		F4B94D204C52C5E13F15F91E /* MenuVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C51F7AC8D9546BA1E8E63E6 /* MenuVerification.swift */; };
+		F4E81373DD8E932437437FEE /* SurveyLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060BF7E301465F964B068D61 /* SurveyLight.swift */; };
 		F5A121A7184C7DA58F3D166A /* maple-pose.json in Resources */ = {isa = PBXBuildFile; fileRef = 659383B989E44593051B486C /* maple-pose.json */; };
 		F6170C5D6D15B18064782722 /* ItemGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82BBEDDA470D3B0FE82E3C9A /* ItemGuide.swift */; };
 		F71E8C40A575E732670C8FD2 /* ExploreSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6AF75B234F7C0613A4E0F1 /* ExploreSession.swift */; };
@@ -141,6 +142,7 @@
 		03CD6E855E3546FD2431D93E /* return.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = return.wav; sourceTree = "<group>"; };
 		04ACB307A30829CA5EB4D227 /* gust.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = gust.wav; sourceTree = "<group>"; };
 		058643F1DABE363F11F0212E /* RaceVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceVerification.swift; sourceTree = "<group>"; };
+		060BF7E301465F964B068D61 /* SurveyLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurveyLight.swift; sourceTree = "<group>"; };
 		0611F800D118B9DCEF6B305B /* Parkbound.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Parkbound.icns; sourceTree = "<group>"; };
 		064DCB36C858791752DC1564 /* StampVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StampVerification.swift; sourceTree = "<group>"; };
 		072AD9632F0BAD45FF782CB2 /* RegionWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionWorker.swift; sourceTree = "<group>"; };
@@ -432,6 +434,7 @@
 				B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */,
 				38C9B337A210C7194D6750C2 /* Renderer.swift */,
 				37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */,
+				060BF7E301465F964B068D61 /* SurveyLight.swift */,
 				3EA7EC13E03EFA0193C2F4E3 /* Tracks.metal */,
 				997A2D13B52AFDBFA305351C /* Tracks.swift */,
 			);
@@ -758,6 +761,7 @@
 				7812E65B2DE2FAD35702BAAC /* SplitVerification.swift in Sources */,
 				5D43B3CABCC80606A25C380C /* StampVerification.swift in Sources */,
 				1B5F618E2E3B393687B5FEBA /* StudioRig.swift in Sources */,
+				F4E81373DD8E932437437FEE /* SurveyLight.swift in Sources */,
 				A4807E52CB017B1C8911D91E /* Tracks.metal in Sources */,
 				68C4DF4F3C7942A8122629B8 /* Tracks.swift in Sources */,
 				9487F1468211569CCE31EC56 /* Verification.swift in Sources */,

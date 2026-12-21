@@ -43,7 +43,7 @@ static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s,constant Fra
 }
 // The 64 m paging stride used to move the 1, 4 and 8 m transitions in a
 // single frame. Ease onto the parent triangles as the camera approaches
-// the rim of the fine grid. Both passes use the same diagonal as the index
+// the rim of the fine grid. All rings use the same diagonal as the index
 // buffer. Explicitly mark only that grid, never a tower or the skyline.
 static void mesaDetail(thread float3& p, thread float3& normal, uint level, constant Frame& f,
                        constant SurveySpace& s, texture2d<float,access::read> parent) {
@@ -65,23 +65,60 @@ static void mesaDetail(thread float3& p, thread float3& normal, uint level, cons
     p.y = mix(p.y,q.w-s.origin.y,t);
     normal = mix(normal,q.xyz,t);
 }
-// Shift only the survey component. Recompute the change in slope from the
-// same four neighbours used by Field.build, so light also moves continuously.
-static float mesaShift(float2 d,float2 lens,texture2d<float,access::read> delta) {
+// Recompute the change in slope from the same four neighbours as the
+// survey. Utah also grades the shoulder, with a shorter range than relief.
+static float mesaShift(float2 d,float2 lens,bool utah,texture2d<float,access::read> delta) {
     float2 r=abs(d), q=abs(d-lens);
     float limit=max(r.x,r.y);
-    float t=smoothstep(172.f,242.f,max(q.x,q.y))-smoothstep(182.f,300.f,limit);
-    return t*smoothstep(128.f,144.f,limit)*delta.read(uint2(d*.25f+128.f)).x;
+    if (limit<=128.f || limit>=300.f) return 0.f;
+    float2 span=delta.read(uint2(d*.25f+128.f)).xy;
+    float shift;
+    if (utah) {
+        float close=1.f-smoothstep(172.f,212.f,max(q.x,q.y));
+        shift=span.x-(limit<256.f ? close*span.y:0.f);
+    } else {
+        float t=smoothstep(172.f,242.f,max(q.x,q.y))-smoothstep(182.f,300.f,limit);
+        shift=t*span.x;
+    }
+    return shift*smoothstep(128.f,144.f,limit);
 }
 static void mesaSlope(thread float3& p,thread float3& n,constant Frame& f,constant SurveySpace& s,
                       texture2d<float,access::read> delta) {
     float2 d=round(p.xz+s.origin.xz-s.center.xy);
     if (max(abs(d.x),abs(d.y))>304.f) return;
     float2 lens=f.eye.xz+s.origin.xz-s.center.xy;
-    p.y+=mesaShift(d,lens,delta);
+    bool utah=s.panorama.w == -1.f;
+    p.y+=mesaShift(d,lens,utah,delta);
     float2 step=float2(4,0);
-    n=normalize(n+float3(mesaShift(d-step,lens,delta)-mesaShift(d+step,lens,delta),0,
-                          mesaShift(d-step.yx,lens,delta)-mesaShift(d+step.yx,lens,delta))*(n.y*.125f));
+    n=normalize(n+float3(mesaShift(d-step,lens,utah,delta)-mesaShift(d+step,lens,utah,delta),0,
+                          mesaShift(d-step.yx,lens,utah,delta)-mesaShift(d+step.yx,lens,utah,delta))*(n.y*.125f));
+}
+// The survey sinks below the panorama at the outside of the 16 m ring.
+// Undo its patch-centred falloff and measure from the same eye as the
+// skyline. Taper back to the authored rim before the 32 m seam.
+static float mesaHorizon(float2 d,float2 lens,constant SurveySpace& s,texture2d<float,access::read> delta) {
+    float2 r=abs(d), q=abs(d-lens);
+    float a=max(r.x,r.y), b=max(q.x,q.y);
+    float2 pos=s.center.xy+d;
+    float border=s.panorama.w < -1.f ? 40960.-max(abs(pos.x),abs(pos.y))
+                                      : 32768.-max(abs(pos.x+4096.),abs(pos.y-12288.));
+    float shift=602.f*(smoothstep(1412.f,2910.f,a)-smoothstep(1412.f,2910.f,b));
+    shift*=smoothstep(1600.f,3280.f,border)*(1.f-smoothstep(1776.f,1968.f,a));
+    if (a>1024.f && a<1760.f) {
+        float t=smoothstep(1000.f,2020.f,b)-smoothstep(1000.f,2020.f,a);
+        float mix=t*smoothstep(1024.f,1088.f,a)*(1.f-smoothstep(1648.f,1760.f,a));
+        shift+=mix*delta.read(uint2(d*.0625f+128.f)).y;
+    }
+    return shift;
+}
+static void mesaRim(thread float3& p,thread float3& n,constant Frame& f,constant SurveySpace& s,
+                    texture2d<float,access::read> delta) {
+    float2 d=round(p.xz+s.origin.xz-s.center.xy);
+    float2 lens=f.eye.xz+s.origin.xz-s.center.xy;
+    p.y+=mesaHorizon(d,lens,s,delta);
+    float2 step=float2(16,0);
+    n=normalize(n+float3(mesaHorizon(d-step,lens,s,delta)-mesaHorizon(d+step,lens,s,delta),0,
+                          mesaHorizon(d-step.yx,lens,s,delta)-mesaHorizon(d+step.yx,lens,s,delta))*(n.y*.03125f));
 }
 vertex Out countryVertex(uint id [[vertex_id]],uint level [[instance_id]],const device RaceVertex *v [[buffer(0)]],
                          constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
@@ -91,7 +128,8 @@ vertex Out countryVertex(uint id [[vertex_id]],uint level [[instance_id]],const 
     float3 p=landscapePoint(raw,s,f);
     float3 normal=float3(raw.normal.xyz)/127.;
     if (level==2) mesaSlope(p,normal,f,s,delta);
-    if (level!=0) mesaDetail(p,normal,level,f,s,parent);
+    if (level==4) mesaRim(p,normal,f,s,delta);
+    else if (level!=0) mesaDetail(p,normal,level,f,s,parent);
     float4 ink=float4(raw.pigment)/255.;
     return {f.viewProjection*float4(p,1),p,normal,ink.rgb,p+s.origin.xyz,
             33.f,float2(raw.uv),ink.w,float2(raw.normal.w/127.f,0)};
@@ -334,8 +372,13 @@ static float3 treePosition(RaceVertex raw,RaceObject a,constant Frame& f,constan
     }
     float3 root=float3(a.a.w,a.b.w,a.c.w)-s.origin.xyz;
     if (s.panorama.w<0.f && a.extra.w!=0.f) {
-        float distance=length(root.xz-f.eye.xz);
-        root.y+=a.extra.w*(s.panorama.w< -1.f ? smoothstep(58.f,86.f,max(abs(root.x-f.eye.x),abs(root.z-f.eye.z))) : smoothstep(48.f,81.f,distance));
+        float2 lens=abs(root.xz-f.eye.xz);
+        float d=max(lens.x,lens.y);
+        float2 delta=abs(float2(a.a.w,a.c.w)-s.center.xy);
+        float r=s.panorama.w < -1.f ? 0.f:max(delta.x,delta.y);
+        float t=r<128.f ? smoothstep(58.f,86.f,d) :
+                r<300.f ? smoothstep(172.f,212.f,d) : smoothstep(358.f,444.f,d);
+        root.y+=a.extra.w*t;
     }
     return root+float3(dot(a.a.xyz,p),dot(a.b.xyz,p),dot(a.c.xyz,p));
 }

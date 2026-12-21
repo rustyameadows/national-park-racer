@@ -367,7 +367,8 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     material=mix(material,(walk ? sealant : mix(woven,sealant,paved)),road);
     const auto outer=(p.xz-s.panorama.xy)/(s.panorama.z*2.)+.5;
     const auto align=regionalWay.sample(clampLinear,outer+.5/s.panorama.z,level(0.)).rg;
-    const auto reach=(1.-here)*(1.-smoothstep(.337,.476,max(abs(outer.x-.5),abs(outer.y-.5))));
+    const auto roadDelta=abs(i.p.xz-frame.eye.xz);
+    const auto reach=(1.-here)*(1.-smoothstep(920.,1210.,max(roadDelta.x,roadDelta.y)));
     const auto distant=max(align.x,align.y)*reach;
     material=mix(material,mix(mix(dirt,.931*skin.albedo,sand),coal*1.44,align.r),distant);
     if(cone&&p.x>4090.&&p.z< -1611.){
@@ -406,7 +407,7 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     const auto trace=landRelief(p,face,.021*prints.g-.032*prints.r,.9);
     const auto n=normalize(mix(skin.normal,fine,road*(1.-.83*sand))+sand*(trace-face));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,dist));
-    const auto shadow=mesaLight(s,regionalWay,p);
+    const auto shadow=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
     const auto eclipse=(1.-shadow.y)*smoothstep(36.,139.,dist);
     const auto lightRamp=smoothstep(56.,660.,dist);
     const auto terrain=1.+(ink.r-.466)*lightRamp*1.27;
@@ -475,7 +476,7 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
     const auto near=1.-smoothstep(26.,127.,depth);
     const auto faded=smoothstep(253.,471.,p.y);
     const auto sun=mesaSun(i.p,normal,frame,farShadow,contact);
-    const auto shade=mesaLight(s,regionalWay,p);
+    const auto shade=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
     const auto visibility=sun*(1.-(1.-shade.y)*smoothstep(48.,159.,depth));
     const auto m=mineral.sample(repeatLinear,(i.local.xz+float2(.281,.487)*i.local.y)*.931);
     if(i.kind==59.f && i.road>.757 && i.road<.778 && normal.y>.8) {

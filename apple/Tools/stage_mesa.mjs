@@ -39,10 +39,12 @@ async function patchAt(stop) {
  assert.deepEqual(info.meshNames,Object.keys(kit.meshes));
  assert.equal(packet.alt.length,257*257);
  assert.equal(packet.type.length,257*257);
- assert.equal(packet.mesaDelta.length,257*257);
+ assert.equal(packet.mesaDelta.length,257*257*2);
  assert(packet.mesaDelta.every(Number.isFinite));
  assert.equal(packet.vb.length,info.blocks.length*1089*32);
  assert.equal(packet.actors.length%10,0);
+ assert.equal(packet.mesaRoots.length,packet.actors.length/10*4);
+ assert(packet.mesaRoots.every(Number.isFinite));
  assert.equal(packet.colliders.length%5,0);
  assert(packet.alt.every(Number.isFinite) && packet.actors.every(Number.isFinite));
  console.log('Parkbound • '+stop.name+' • '+info.pages+' pages, '+info.blocks.length+

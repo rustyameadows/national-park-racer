@@ -51,11 +51,11 @@ import Foundation
                           label+" road grades and bridge decks")
                 if DesertDistrict.find(code) != nil {
                     guard let delta=p.mesaDelta else { throw ParkContentError.invalid(label+" missing survey blend") }
-                    try check(delta.count==257*257*4 && delta.withUnsafeBytes {
+                    try check(delta.count==257*257*8 && delta.withUnsafeBytes {
                         $0.bindMemory(to:Float.self).allSatisfy(\.isFinite)
                     },label+" invalid survey blend")
                     try check(p.mesaRoots.count == row.actors && p.mesaRoots.allSatisfy {
-                        $0.x.isFinite && (0...516).contains($0.y)
+                        $0.x.isFinite && (0...516).contains($0.y) && $0.z.isFinite && $0.w.isFinite
                     },label+" malformed render root")
                 } else {
                     try check(p.mesaDelta==nil && p.mesaRoots.isEmpty,label+" unexpected desert render data")

@@ -59,15 +59,17 @@ static float3 mesaAir(constant Frame& frame,float3 p,float3 lit) {
     const auto f=1.-exp(-(d0*(.000036+.000106*frame.weather.w+.000027*sun)+.102*(1.-exp(-d0*.00104))));
     return mix(lit,haze,f);
 }
-static float2 mesaLight(constant SurveySpace& s,texture2d<float> regionalWay,float3 p) {
+static float2 mesaLight(constant SurveySpace& s,texture2d<float> regionalWay,float3 p,float2 eyeOffset) {
     const auto delta=p.xz-s.panorama.xy;
-    const auto reach=max(abs(delta.x),abs(delta.y));
+    // Fade between the two light grids in camera space. The texture
+    // origin still moves in half-kilometre steps behind that transition.
+    const auto reach=max(abs(eyeOffset.x),abs(eyeOffset.y));
     const auto uv=float2(256.5);
     const auto local=clamp(uv+delta*.125,float2(.5),float2(511.5));
     const auto far=clamp(uv+delta*.03125,float2(.5),float2(511.5))+float2(0.,512.);
     const auto a=regionalWay.sample(clampLinear,local/s.panorama.z,level(0.)).ba;
     const auto b=regionalWay.sample(clampLinear,far/s.panorama.z,level(0.)).ba;
-    return mix(mix(a,b,smoothstep(1487.,2012.,reach)),float2(.5,1.),smoothstep(6310.,8090.,reach));
+    return mix(mix(a,b,smoothstep(1250.,1650.,reach)),float2(.5,1.),smoothstep(6180.,7780.,reach));
 }
 struct Sandstone { float3 base, n; float hollow, dust; };
 static Sandstone mesaRock(texture2d<float> mineral,texture2d<float> fibers,texture2d<float> slopeMap,
@@ -181,7 +183,7 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto depth=length(frame.eye.xyz-i.p);
     const auto stone=mesaRock(mineral,fractures,slopeMap,p,normal,depth,i.feather.x,i.uv.y);
     if(i.road>.9){
-        const auto solarField=mesaLight(s,regionalWay,p);
+        const auto solarField=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
         const auto cavity=1.159*i.tint.r;
         const auto n=stone.n;
         const auto shadow=mesaSun(i.p,normal,frame,farShadow,contact)*mix(1.,i.tint.g,smoothstep(23.,106.,depth));
@@ -234,7 +236,8 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto asphalt=float3(.081,.083,.091)*gritLight+paint*saturate(.727+.871*stoneWear);
     const auto outer=(p.xz-s.panorama.xy)/(s.panorama.z*2.)+.5;
     const auto roadMask=regionalWay.sample(clampLinear,outer+.5/s.panorama.z,level(0.)).rg;
-    const auto reach=(1.-here)*(1.-smoothstep(.337,.476,max(abs(outer.x-.5),abs(outer.y-.5))));
+    const auto roadDelta=abs(i.p.xz-frame.eye.xz);
+    const auto reach=(1.-here)*(1.-smoothstep(920.,1210.,max(roadDelta.x,roadDelta.y)));
     const auto distant=max(roadMask.x,roadMask.y)*reach;
     const auto habitat=panoramaWeights(badge,p.xz);
     const auto land=smoothstep(35.,230.,depth);
@@ -257,7 +260,7 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto fine=landRelief(p,normal,.0056*grit.g+.013*gravel.r+.0027*pit-.016*rut+.008*lip,.55);
     const auto n=normalize(mix(mix(stone.n,normal,smoothstep(189.,2260.,depth)),fine,road));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,depth));
-    const auto shadow=mesaLight(s,regionalWay,p);
+    const auto shadow=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
     const auto eclipse=(1.-shadow.y)*smoothstep(35.,151.,depth);
     const auto slope=mix(1.,.827+.31*shadow.x,smoothstep(51.,290.,depth))*max(.284,distantLight);
     const auto reliefWeight=step(.47,i.road);
@@ -329,7 +332,7 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
     const auto near=1.-smoothstep(26.,127.,depth);
     const auto faded=smoothstep(253.,471.,p.y);
     const auto sun=mesaSun(i.p,normal,frame,farShadow,contact);
-    const auto shade=mesaLight(s,regionalWay,p);
+    const auto shade=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
     const auto visibility=sun*(1.-(1.-shade.y)*smoothstep(48.,159.,depth));
     const auto m=mineral.sample(repeatLinear,(i.local.xz+float2(.281,.487)*i.local.y)*.931);
     if(i.kind==59u){
