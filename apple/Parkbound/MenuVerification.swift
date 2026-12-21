@@ -58,7 +58,7 @@ import SwiftUI
             }
         }
         for c in Course.all {
-            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.code+".jpg")) != nil,c.title)
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.photo)) != nil,c.title)
         }
         sample()
         try capture("Desk")
@@ -112,7 +112,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 7,"existing races on itineraries")
+        try check(available == 10,"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -121,12 +121,19 @@ import SwiftUI
             try check(destination == .race(Course.all[i].code),"available course")
         }
         road.input(.right)
-        try check(road.pins.count == 7 && road.pins.filter({ $0.explore != nil }).count == 4,"Explore areas")
+        try check(road.pins.count == 10 && road.pins.filter({ $0.explore != nil }).count == 7,"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
         road.input(.accept)
         try check(destination == .explore("VOGS"),"Southern Utah launch")
+        for (i,d) in DesertDistrict.all.filter(\.hasStage).enumerated() {
+            road.select(7+i)
+            road.input(.accept)
+            try check(destination == .explore(d.code),"Explore launch from map")
+            road.input(.west)
+            try check(destination == .race(d.code),"Stage launch from map")
+        }
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -188,8 +195,30 @@ import SwiftUI
         try capture("Utah Passport")
         state.outings.panel=nil
         state.outings.stamp=0
+        for d in DesertDistrict.all.filter(\.hasStage) {
+            state.input(.right)
+            try check(state.exploreCode==d.code && state.arrivals.count==d.guides,"District guide picker")
+            for _ in 0..<d.guides {
+                guard let stop=state.selectedRegionStop,state.parkAtlas?.canGuide(stop.i)==true else {
+                    throw ParkContentError.invalid("Unguideable start in guide picker")
+                }
+                state.input(.rb)
+            }
+            try capture(d.code+" Guided")
+            state.input(.up)
+            try check(state.visitMode==1 && state.arrivals.count==d.stops,"All walking starts")
+            for _ in 0..<d.stops {
+                let art=DeskArt.folder.appendingPathComponent(state.exploreArt)
+                try check(NSImage(contentsOf:art) != nil,"Missing arrival art "+art.lastPathComponent)
+                state.input(.rb)
+            }
+            state.input(.up)
+            try check(state.visitMode==0 && state.arrivals.count==d.stops,"All driving starts")
+            try capture(d.code+" Explore")
+            state.input(.down); state.input(.down)
+        }
         state.input(.up)
-        for _ in 0..<3 { state.input(.left) }
+        for _ in 0..<6 { state.input(.left) }
         state.input(.accept)
         try check(request == .explore && state.exploreCode == "JOTR","Lost & Found departure")
         state.goBack()
@@ -203,6 +232,11 @@ import SwiftUI
         move(1,0)
         try check(state.mode == .courses && state.focus == 2,"course picker")
         try capture("Courses")
+        for c in Course.all.indices where Course.all[c].isStage {
+            state.focus=c
+            try capture(Course.all[c].code+" Race")
+        }
+        state.focus=2
         button(pad.buttonA)
         move(0,-1)
         button(pad.buttonA)

@@ -7,6 +7,8 @@ import JavaScriptCore
 struct RegionPatch: Sendable {
     let x, z, scale, datum: Double
     let code: String
+    let stage, flares, courts: Bool
+    let spans: [[Double]]
     let home, overview: [Double]
     let blocks: [[Double]]
     let meshNames: [String]
@@ -19,8 +21,8 @@ struct RegionPatch: Sendable {
     let vb: Data                    // 33 x 33 vertices per block, stride 32
     let alt, type: Data             // 257² Float32 heights and UInt8 habitat
     let valleyBed: Data?            // 4 m adjacent ring at Intersection Rock
-    let mesaDelta: Data?            // 4 m survey transition, Utah render layer only
-    let mesaRoots: [SIMD2<Float>]   // Utah render offset and far fade per actor
+    let mesaDelta: Data?            // 4 m survey transition, desert render layer only
+    let mesaRoots: [SIMD2<Float>]   // Desert render offset and far fade per actor
     let mask, junctions: Data       // RGBA8 1024² and 512², road and water
     let inset, approach: Data       // RGBA8 257² and overview[2]²
     let actors, colliders: Data     // Float32 records of length 10 and 5
@@ -61,12 +63,14 @@ final class RegionWorker: @unchecked Sendable {
     private let content: ParkContent
     private let script: URL
     private let code: String
+    private let stage: Bool
     private var session: RegionSession?
 
-    init(content: ParkContent, script: URL, code: String = "JOTR") {
+    init(content: ParkContent, script: URL, code: String = "JOTR", stage: Bool = false) {
         self.content = content
         self.script = script
         self.code = code
+        self.stage = stage
     }
 
     func prepare(x: Double, z: Double) async throws -> RegionPatch {
@@ -91,7 +95,7 @@ final class RegionWorker: @unchecked Sendable {
             throw ParkContentError.invalid("Invalid regional coordinates")
         }
         return try autoreleasepool {
-            if session == nil { session = try RegionSession(content:content,script:script,code:code) }
+            if session == nil { session = try RegionSession(content:content,script:script,code:code,stage:stage) }
             guard let session else { throw ParkContentError.invalid("Could not start regional worker") }
             return try session.prepare(x:x,z:z)
         }
@@ -137,6 +141,8 @@ private final class RegionSession {
     private struct Header: Decodable {
         let x, z, scale, datum: Double
         let code: String
+        let flares, courts: Bool
+        let spans: [[Double]]
         let home, overview: [Double]
         let blocks: [[Double]]
         let meshNames: [String]
@@ -149,14 +155,18 @@ private final class RegionSession {
     private let reader: RegionReader
     private let generate: JSValue
     private let code: String
+    private let stage: Bool
     private var cachedRoad: Data?
     private var cachedRoadID = -1
 
-    init(content: ParkContent, script: URL, code: String) throws {
-        guard ["JOTR","OLYM","YOSE","VOGS"].contains(code), let ctx = JSContext() else {
+    init(content: ParkContent, script: URL, code: String, stage: Bool) throws {
+        let district = DesertDistrict.find(code)
+        guard ["JOTR","OLYM","YOSE"].contains(code) || district != nil,
+              !stage || district?.hasStage == true, let ctx = JSContext() else {
             throw ParkContentError.invalid("Unsupported regional catalogue or JSCore unavailable")
         }
         self.code = code
+        self.stage = stage
         context = ctx
         reader = RegionReader(content)
         reader.register(in:ctx)
@@ -165,7 +175,7 @@ private final class RegionSession {
         ctx.evaluateScript(source,withSourceURL:script)
         if let exception = ctx.exception { throw Self.issue(exception) }
         guard let open = ctx.objectForKeyedSubscript("openRegion"), !open.isUndefined,
-              let build = open.call(withArguments:[code]), !build.isUndefined else {
+              let build = open.call(withArguments:[code,stage]), !build.isUndefined else {
             throw reader.failure ?? Self.issue(ctx.exception)
         }
         generate = build
@@ -189,15 +199,16 @@ private final class RegionSession {
             throw ParkContentError.invalid("Regional worker did not finish its local page queue")
         }
         let h = try JSONDecoder().decode(Header.self,from:Data(text.utf8))
-        // Valley of the Gods starts directly on the regional mesh. The
+        // Desert districts start directly on the regional mesh. The
         // zero-size visit extent is deliberate, and its nine LOD rings
         // have a different block count and a larger resident page budget.
-        let mesa = code == "VOGS"
+        let desert = DesertDistrict.find(code) != nil
         guard h.code == code, (1...3).contains(h.scale), h.home.count == 4,
-              mesa ? h.home[2] == 0 && !h.hasSkullRim : h.home[2] > 0,
-              h.overview.count == 4, h.overview[2] == 1536, (1...(mesa ? 27:23)).contains(h.pages),
+              desert ? h.home[2] == 0 && !h.hasSkullRim : h.home[2] > 0,
+              h.overview.count == 4, h.overview[2] == 1536, (1...(desert ? 27:23)).contains(h.pages),
+              h.spans.count <= 32, h.spans.allSatisfy({ $0.count == 10 && $0[7]>0 && $0[9]>0 }),
               !h.meshNames.isEmpty, Set(h.meshNames).count == h.meshNames.count,
-              mesa ? h.blocks.count == 460 : [304,376,436,472].contains(h.blocks.count),
+              desert ? h.blocks.count == 460 : [304,376,436,472].contains(h.blocks.count),
               h.blocks.enumerated().allSatisfy({ i,b in b.count == 8 && b[0] == Double(i*1089) }),
               abs(h.x-x) <= 32, abs(h.z-z) <= 32 else {
             throw ParkContentError.invalid("Invalid regional patch descriptor for "+code)
@@ -233,16 +244,17 @@ private final class RegionSession {
             cachedRoadID = roadID
         }
         let actors=try bytes("actors",stride:40)
-        let roots:[SIMD2<Float>] = mesa ? try bytes("mesaRoots",actors.count/5).withUnsafeBytes {
+        let roots:[SIMD2<Float>] = desert ? try bytes("mesaRoots",actors.count/5).withUnsafeBytes {
             Array($0.bindMemory(to:SIMD2<Float>.self))
         } : []
-        return try RegionPatch(x:h.x,z:h.z,scale:h.scale,datum:h.datum,code:code,home:h.home,
+        return try RegionPatch(x:h.x,z:h.z,scale:h.scale,datum:h.datum,code:code,
+            stage:stage,flares:h.flares,courts:h.courts,spans:h.spans,home:h.home,
             overview:h.overview,blocks:h.blocks,meshNames:h.meshNames,garden:h.garden,grove:h.grove,
             tunnel:h.tunnel,hasSkullRim:h.hasSkullRim,bridge:h.bridge,falls:h.falls,level:h.level,
             pages:h.pages,newPages:h.newPages,vb:bytes("vb",h.blocks.count*1089*32),
             alt:bytes("alt",samples*4),type:bytes("type",samples),
             valleyBed:hasValley ? bytes("valleyBed",samples*4) : nil,
-            mesaDelta:mesa ? bytes("mesaDelta",samples*4):nil,mesaRoots:roots,
+            mesaDelta:desert ? bytes("mesaDelta",samples*4):nil,mesaRoots:roots,
             mask:bytes("mask",1024*1024*4),
             junctions:bytes("junctions",512*512*4),inset:bytes("inset",samples*4),approach:road,
             actors:actors,colliders:bytes("colliders",stride:20),

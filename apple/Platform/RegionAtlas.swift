@@ -32,9 +32,10 @@ struct RegionIndex: View {
             return stop.name+"   ·   "+measure(simd_distance(site.label,site.point))+" from the road"
         }
         if s.atlasTarget != nil { return "Travel to this point or pin it for later." }
-        if let g = s.highlightedGuide { return g.title+"   ·   "+measure(g.span)+" guided drive" }
+        let altitude = stop.elevation.map { "   ·   \($0) m elevation" } ?? ""
+        if let g = s.highlightedGuide { return g.title+"   ·   "+measure(g.span)+" guided drive"+altitude }
         if !s.atlasSites.isEmpty { return stop.sub+"   ·   \(s.atlasSites.count) sites" }
-        return stop.sub
+        return stop.sub+altitude
     }
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
@@ -198,7 +199,8 @@ struct RegionChart: View {
             if s.mapLevel < 1.4 {
                 let plate = Path(roundedRect:CGRect(x:77,y:13,width:398,height:27),cornerRadius:14)
                 ctx.fill(plate,with:.color(pine.opacity(0.86)))
-                ctx.draw(Text(s.inUtah ? "C E D A R   M E S A      /      S O U T H E R N   U T A H":"J O S H U A   T R E E      /      N A T I O N A L   P A R K")
+                let title=DesertDistrict.find(atlas.code).map { $0.name+"   /   "+$0.park } ?? "Joshua Tree   /   National Park"
+                ctx.draw(Text(title.uppercased()).tracking(1.45)
                     .font(atlasFace(12)).foregroundColor(cream),at:CGPoint(x:276,y:26))
             }
             if let cursor = s.cursor {

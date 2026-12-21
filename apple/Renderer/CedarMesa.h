@@ -16,7 +16,7 @@ static float3 mesaSky(float3 d,constant Frame& frame,texture2d<float> field,text
     const auto toward=saturate(dot(d,frame.sun.xyz));
     const auto rim=mix(float3(.552,.685,.833),float3(1.14,.863,.698),toward*toward*toward);
     const auto cobalt=mix(float3(.049,.313,.716),float3(.011,.093,.349),smoothstep(.071,.74,height));
-    auto sky=mix(rim,cobalt,1.-exp(-height*7.39));
+    auto sky=mix(rim,cobalt,1.-exp(-height*(frame.race.x==-3.f ? 10.7f:7.39f)));
     const auto proj=d.xz/(.081+height);
     const auto high=proj*float2(.204,.37);
     const auto streaks=mineral.sample(repeatLinear,high*.44,level(2.)).g;
@@ -147,8 +147,13 @@ static float3 redIrradiance(constant Frame& frame,float3 n,float3 face,float3 ba
     const auto key=mix(warm,float3(.44,.523,.56),frame.weather.w);
     const auto side=saturate(.074+1.08*dot(face,frame.sun.xyz));
     const auto beam=key*mix(sun,side,.1)*visibility;
-    const auto sky=mix(float3(.235,.325,.512),float3(.532,.63,.681),frame.weather.w)*up;
-    const auto bounce=float3(.219,.077,.035)*(1.-.78*n.y);
+    const auto skylight=frame.race.x==-3.f ? float3(.188,.251,.386):float3(.235,.325,.512);
+    const auto sky=mix(skylight,float3(.532,.63,.681),frame.weather.w)*up;
+    float3 ground=float3(.219,.077,.035);
+    if(frame.race.x==-2.f) ground=float3(.157,.116,.091);
+    if(frame.race.x==-3.f) ground=float3(.294,.233,.156);
+    if(frame.race.x==-4.f) ground=float3(.212,.151,.114);
+    const auto bounce=ground*(1.-.78*n.y);
     return (beam+(sky+bounce)*ao)*base;
 }
 // An 8 m atlas extends past the playable district. A second panel
@@ -266,6 +271,47 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     return float4(mesaAir(frame,i.p,exposureSurface(light,i.p,n,view,frame,mineral,road)),1.);
 }
 
+static float4 desertPlant(Out i,constant Frame& frame,texture2d<float> mineral,texture2d<float> needles,
+                          float3 p,float3 normal,float near,float visibility,float4 m,float faded) {
+    auto dye=i.tint*(.864+.291*m.g);
+    if(i.kind==41u){
+        dye=mix(dye,dye*float3(.93,1.21,1.25),faded);
+        const auto albedo=mesaPigment(dye)*(1.-.44*frame.weather.x);
+        const auto lit=redIrradiance(frame,normal,normal,albedo,.893,visibility);
+        return float4(mesaAir(frame,i.p,lit),1.);
+    }
+    auto n=normal;
+    auto through=.058;
+    auto coverage=1.;
+    if(surveyLeaf(uint(i.kind),i.road)){
+        const auto spray=needles.sample(clampLinear,i.uv);
+        coverage=smoothstep(.042+.123*near,.386+.484*near,spray.a);
+        if (frame.clock.w > .5f) {
+            // Preserve the existing cutout edge while allowing a leaf to
+            // cover only part of a pixel against the sky.
+            coverage=saturate(.5f+(coverage-.348f)/max(.0001f,fwidth(coverage)));
+        }
+        if(coverage < (frame.clock.w > .5f ? .001f:.348f)){discard_fragment();}
+        dye*=.587+.821*spray.g;
+        n=normalize(n+float3(.0,.37,.0));
+        through=.51;
+    }else if(i.road<.16){
+        const auto fibers=mineral.sample(repeatLinear,float2(.832*i.local.x-.317*i.local.z,.146*i.local.y)*3.1);
+        dye*=.714+.56*fibers.g+.11*m.r;
+        n=landRelief(p,n,.02*fibers.g+.007*m.r,.37*near);
+        through=.011;
+    }else{
+        through=.263;
+    }
+    const auto shelter=saturate(.491+.58*i.local.y);
+    const auto base=mesaPigment(dye)*(1.-.166*frame.weather.x);
+    const auto softness=through*(.246+.754*saturate(dot(-n,frame.sun.xyz)));
+    const auto light=redIrradiance(frame,n,normal,base,shelter,visibility);
+    const auto scatter=float3(1.726,1.48,.708)*softness*visibility;
+    const auto leaves=light+base*(scatter+float3(.051,.079,.018));
+    return float4(mesaAir(frame,i.p,leaves*(.56+.44*shelter)),coverage);
+}
+
 fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         depth2d<float> farShadow [[texture(0)]],depth2d<float> contact [[texture(1)]],
         texture2d<float> mineral [[texture(2)]],texture2d<float> slopeMap [[texture(9)]],
@@ -314,41 +360,5 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
         const auto lit=redIrradiance(frame,stone.n,normal,dry,hollow,visibility);
         return float4(mesaAir(frame,i.p,lit*hollow),1.);
     }
-    auto dye=i.tint*(.864+.291*m.g);
-    if(i.kind==41u){
-        dye=mix(dye,dye*float3(.93,1.21,1.25),faded);
-        const auto albedo=mesaPigment(dye)*(1.-.44*frame.weather.x);
-        const auto lit=redIrradiance(frame,normal,normal,albedo,.893,visibility);
-        return float4(mesaAir(frame,i.p,lit),1.);
-    }
-    auto n=normal;
-    auto through=.058;
-    auto coverage=1.;
-    if(surveyLeaf(uint(i.kind),i.road)){
-        const auto spray=needles.sample(clampLinear,i.uv);
-        coverage=smoothstep(.042+.123*near,.386+.484*near,spray.a);
-        if (frame.clock.w > .5f) {
-            // Preserve the existing cutout edge while allowing a leaf to
-            // cover only part of a pixel against the sky.
-            coverage=saturate(.5f+(coverage-.348f)/max(.0001f,fwidth(coverage)));
-        }
-        if(coverage < (frame.clock.w > .5f ? .001f:.348f)){discard_fragment();}
-        dye*=.587+.821*spray.g;
-        n=normalize(n+float3(.0,.37,.0));
-        through=.51;
-    }else if(i.road<.16){
-        const auto fibers=mineral.sample(repeatLinear,float2(.832*i.local.x-.317*i.local.z,.146*i.local.y)*3.1);
-        dye*=.714+.56*fibers.g+.11*m.r;
-        n=landRelief(p,n,.02*fibers.g+.007*m.r,.37*near);
-        through=.011;
-    }else{
-        through=.263;
-    }
-    const auto shelter=saturate(.491+.58*i.local.y);
-    const auto base=mesaPigment(dye)*(1.-.166*frame.weather.x);
-    const auto softness=through*(.246+.754*saturate(dot(-n,frame.sun.xyz)));
-    const auto light=redIrradiance(frame,n,normal,base,shelter,visibility);
-    const auto scatter=float3(1.726,1.48,.708)*softness*visibility;
-    const auto leaves=light+base*(scatter+float3(.051,.079,.018));
-    return float4(mesaAir(frame,i.p,leaves*(.56+.44*shelter)),coverage);
+    return desertPlant(i,frame,mineral,needles,p,normal,near,visibility,m,faded);
 }

@@ -245,6 +245,7 @@ final class GameView: MTKView, MTKViewDelegate {
                     let session = try RaceSession(code:code,driver:trip.driver,mode:mode,difficulty:trip.level,backRow:trip.lastRow,
                                                   rules: !rivals ? .boosts : RaceRules(rawValue:trip.rules) ?? .full,secondDriver:partner)
                     race = session
+                    try await renderer?.startStage(session)
                     if let partner {
                         if passengerAudio == nil { passengerAudio = DriveAudio() }
                         audio?.pan = -0.46
@@ -258,15 +259,12 @@ final class GameView: MTKView, MTKViewDelegate {
                         state.secondary = guest
                         controllers.assign(reversed:state.reversed)
                     }
-                    state.circuit = stride(from:0,to:session.route.points.count,by:4).map {
-                        let p = session.route.points[$0]
-                        return SIMD2(p.x,p.z)
-                    }
+                    state.circuit = session.route.mapTrace
                 } else if let ground {
-                    let arrival = site == "VOGS" ? state.selectedRegionStop:nil
-                    if site == "VOGS" {
+                    let arrival = ground.district != nil ? state.selectedRegionStop:nil
+                    if ground.district != nil {
                         guard let arrival, let territory=renderer?.territory else {
-                            throw ParkContentError.invalid("Missing Cedar Mesa drive or terrain")
+                            throw ParkContentError.invalid("Missing start or terrain for "+site)
                         }
                         try await territory.start(at:arrival.point)
                     }

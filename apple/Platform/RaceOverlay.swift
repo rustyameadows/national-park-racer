@@ -10,6 +10,15 @@ private let coral = Color(red:1,green:0.43,blue:0.25)
 private func block(_ size: CGFloat) -> Font { .custom("Lato-Black",fixedSize:size) }
 private func racing(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:size) }
 
+private extension RaceHUD {
+    var stageDistance:String {
+        guard let metres=remainingMetres else { return "" }
+        if finished || metres<=0 { return "FINISH" }
+        if metres<160.9344 { return "\(max(1,Int((metres/0.3048).rounded()))) FT" }
+        return String(format:"%.2f MI",metres/1609.344)
+    }
+}
+
 /// In the live view the instruments follow the physical corners of the window.
 /// The course and results sheets keep a fixed reading width on ultra-wide screens.
 struct RaceOverlay: View {
@@ -116,11 +125,16 @@ struct RaceOverlay: View {
             }
             VStack(alignment:.leading,spacing:6) {
                 HStack(alignment:.firstTextBaseline,spacing:4) {
-                    Text("LAP").font(block(15)).tracking(1)
-                    Text(String(race.lap)).font(racing(27))
-                    Text("/ 3").font(racing(18)).opacity(0.72)
+                    if race.isStage {
+                        Text(race.stageDistance).font(racing(23)).monospacedDigit()
+                        if !race.finished { Text("LEFT").font(block(13)).opacity(0.79) }
+                    } else {
+                        Text("LAP").font(block(15)).tracking(1)
+                        Text(String(race.lap)).font(racing(27))
+                        Text("/ 3").font(racing(18)).opacity(0.72)
+                    }
                 }
-                Meter(value:race.progress,accent:amber).frame(width:93,height:5)
+                Meter(value:race.progress,accent:amber).frame(width:race.isStage ? 128:93,height:5)
             }
         }
         .padding(.horizontal,17).frame(height:76)
@@ -135,7 +149,10 @@ struct RaceOverlay: View {
                 Text(raceTime(race.elapsed)).font(racing(30)).monospacedDigit()
             }.padding(.horizontal,16).frame(height:51)
                 .background(fir.opacity(0.92),in:RoundedRectangle(cornerRadius:15))
-            if let lap = race.bestLap {
+            if let section=race.section {
+                Label(section,systemImage:"mappin.and.ellipse").font(block(16)).foregroundStyle(mint)
+                    .padding(.horizontal,12).frame(height:32).background(fir.opacity(0.88),in:Capsule())
+            } else if let lap = race.bestLap {
                 HStack(spacing:8) {
                     Text("BEST LAP").font(block(12)).tracking(1).foregroundStyle(mint)
                     Text(raceTime(lap)).font(racing(18)).monospacedDigit()
@@ -183,7 +200,7 @@ struct RaceOverlay: View {
                     key(state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
                     key(state.pad ? "L3":"V",visit.walking ? "Drive":"Step out")
                     key(state.pad ? "Hold ↑":"Tab","Free camera")
-                    if visit.inUtah { key(state.pad ? "↓":"G","Guide") }
+                    if visit.inDesert { key(state.pad ? "↓":"G","Guide") }
                     else { key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites") }
                 }
                 key(state.pad ? state.padKind.view:"M","Map")
@@ -216,7 +233,7 @@ struct RaceOverlay: View {
                 Image(systemName:"map.fill").font(.system(size:31,weight:.heavy)).foregroundStyle(amber)
                 Text(state.course.title).font(racing(44))
                 Spacer()
-                Text("LAP  " + String(race.lap) + " / 3").font(racing(24)).foregroundStyle(amber)
+                Text(race.isStage ? race.stageDistance+(race.finished ? "":" LEFT") : "LAP  " + String(race.lap) + " / 3").font(racing(24)).foregroundStyle(amber)
                 Text(raceTime(race.elapsed)).font(racing(25)).monospacedDigit()
             }
             HStack(spacing:30) {
@@ -293,7 +310,7 @@ struct RaceOverlay: View {
                         Spacer()
                         ForEach(Array(race.laps.enumerated()),id:\.offset) { index, lap in
                             HStack {
-                                Text("Lap " + String(index+1)).font(racing(27))
+                                Text(race.isStage ? state.course.trail:"Lap " + String(index+1)).font(racing(27))
                                 if lap == race.bestLap { Image(systemName:"star.fill").foregroundStyle(brush) }
                                 Spacer()
                                 Text(raceTime(lap)).font(racing(27)).monospacedDigit()
@@ -302,7 +319,7 @@ struct RaceOverlay: View {
                         }
                         Spacer()
                     } else {
-                        if let best = race.bestLap {
+                        if !race.isStage,let best = race.bestLap {
                             HStack {
                                 Text("BEST LAP").tracking(1)
                                 Spacer()
@@ -469,7 +486,7 @@ private struct CourseTrace: View {
     let compact: Bool
 
     var body: some View {
-        let line = state.circuit, racers = state.racers
+        let line = state.circuit, racers = state.racers, stage = state.course.isStage
         let split = state.secondary != nil || state.seat == 1
         let seat = state.seat
         return Canvas { context, size in
@@ -488,7 +505,8 @@ private struct CourseTrace: View {
             for i in stride(from:1,to:line.count,by:max(1,line.count/(compact ? 260 : 1200))) {
                 trace.addLine(to:point(line[i]))
             }
-            trace.closeSubpath()
+            let finish=point(stage ? (line.last ?? first):first)
+            if stage { trace.addLine(to:finish) } else { trace.closeSubpath() }
             let road: CGFloat = compact ? 5 : 10
             context.stroke(trace,with:.color(fir.opacity(0.93)),style:StrokeStyle(lineWidth:road+6,lineJoin:.round))
             context.stroke(trace,with:.color(cream),style:StrokeStyle(lineWidth:road,lineJoin:.round))
@@ -497,7 +515,7 @@ private struct CourseTrace: View {
             }
             let flag = Image(systemName:"flag.checkered")
             let size: CGFloat = compact ? 16 : 27
-            let badge = CGRect(x:start.x-size*0.7,y:start.y-size*1.5,width:size*1.4,height:size*1.4)
+            let badge = CGRect(x:finish.x-size*0.7,y:finish.y-size*1.5,width:size*1.4,height:size*1.4)
             context.fill(Path(ellipseIn:badge),with:.color(fir))
             var icon = context.resolve(flag)
             icon.shading = .color(cream)
@@ -602,7 +620,7 @@ private extension RaceOverlay {
                     Text("P\(player.seat+1)   "+player.name).font(racing(26))
                     Text(ordinal(race.place)+" place").font(racing(40)).foregroundStyle(accent)
                     Text(raceTime(race.elapsed)).font(racing(28))
-                    if let lap = race.bestLap { Text("Best lap   "+raceTime(lap)).font(block(17)).foregroundStyle(mint) }
+                    if !race.isStage,let lap = race.bestLap { Text("Best lap   "+raceTime(lap)).font(block(17)).foregroundStyle(mint) }
                 }
             }
             Spacer()

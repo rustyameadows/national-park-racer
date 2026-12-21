@@ -8,7 +8,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 mkdir -p .build
 tmp="$(mktemp -d "$PWD/.build/region-worker.XXXXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
-if [[ $# == 0 ]]; then set -- JOTR VOGS OLYM YOSE; fi
+if [[ $# == 0 ]]; then set -- JOTR VOGS OLYM YOSE AMBO KELS ARTD AMBO-stage KELS-stage ARTD-stage; fi
 python3 -B Tools/bundle_region.py ../web/gpu "$tmp/region-worker.js"
 node --no-warnings Tests/RegionWorkerReference.mjs "$@" >"$tmp/reference.json"
 xcrun --sdk macosx swiftc -O -swift-version 6 -warnings-as-errors -module-cache-path "$PWD/.build/RegionModules" \

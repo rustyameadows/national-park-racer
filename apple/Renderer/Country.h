@@ -32,7 +32,8 @@ static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s,constant Fra
     if (s.panorama.w < 0 && raw.pigment.w==64) {
         // Lower the far relief under the live centre and follow Earth's curvature.
         float2 d=q.xz-s.origin.xz-f.eye.xz;
-        float border=32768.-max(abs(q.x+4096.),abs(q.z-12288.));
+        float border=s.panorama.w < -1.f ? 40960.-max(abs(q.x),abs(q.z))
+                                         : 32768.-max(abs(q.x+4096.),abs(q.z-12288.));
         float cut=1.-smoothstep(671.,1450.,max(abs(d.x),abs(d.y)))*smoothstep(291.,2779.,border);
         q.y-=635.*cut*cut+dot(d,d)/12742000.+.72;
     } else if (s.panorama.w >= 0) {
@@ -302,9 +303,23 @@ fragment half4 countryFragment(Out i [[stage_in]],constant Frame& f [[buffer(1)]
     return half4(half3(landTracks(color,i,f,tracks)),1.h);
 }
 
+static float flagWave(RaceVertex raw,RaceObject a,constant Frame& f,thread float3& offset) {
+    float2 q=float2(raw.uv);
+    float phase=dot(a.a.ww+float2(a.c.w,raw.position.x),float2(.232,.737));
+    float wave=f.clock.x*3.642+phase+q.x*3.371+q.y*4.587;
+    float arc=sin(wave)+.393*sin(1.83*wave-.51);
+    float loose=q.y*q.y*(.729+.271*q.y);
+    offset=float3(.043*arc,.071*abs(arc),.197*arc+.061*sin(phase-f.clock.x*2.31))*loose;
+    return cos(wave)*loose;
+}
 static float3 treePosition(RaceVertex raw,RaceObject a,constant Frame& f,constant SurveySpace& s) {
     float3 p=raw.position;
     float alpha=raw.pigment.a/255.f;
+    if (raw.kind==59 && s.panorama.w < -1.f && alpha>.635 && alpha<.659) {
+        float3 flutter;
+        flagWave(raw,a,f,flutter);
+        p+=flutter;
+    }
     if ((raw.kind==35 || raw.kind==36 || raw.kind==37) && alpha>.223) {
         float phase=dot(float2(a.a.w,a.c.w),float2(.31,-.105))+f.clock.x*1.93;
         p+=float3(.57,.037,.46)*((sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024*clamp(p.y,0.f,7.f));
@@ -317,11 +332,11 @@ static float3 treePosition(RaceVertex raw,RaceObject a,constant Frame& f,constan
     float3 root=float3(a.a.w,a.b.w,a.c.w)-s.origin.xyz;
     if (s.panorama.w<0.f && a.extra.w!=0.f) {
         float distance=length(root.xz-f.eye.xz);
-        root.y+=a.extra.w*smoothstep(48.f,81.f,distance);
+        root.y+=a.extra.w*(s.panorama.w< -1.f ? smoothstep(58.f,86.f,max(abs(root.x-f.eye.x),abs(root.z-f.eye.z))) : smoothstep(48.f,81.f,distance));
     }
     return root+float3(dot(a.a.xyz,p),dot(a.b.xyz,p),dot(a.c.xyz,p));
 }
-// In Utah the spare two tint channels carry the range of this mesh.
+// In desert districts the spare two tint channels carry the range of this mesh.
 // Evaluate it every frame, independent of the CPU's instance rebuilds.
 // The two shapes select complementary samples in their shared band.
 static float2 mesaCoverage(RaceObject t,constant Frame& f,constant SurveySpace& s) {
@@ -338,6 +353,10 @@ vertex Out standVertex(uint id [[vertex_id]],uint key [[instance_id]],const devi
     RaceObject t=poses[key];
     float3 p=treePosition(raw,t,f,s);
     float3 a=t.a.xyz,b=t.b.xyz,c=t.c.xyz,n=float3(raw.normal.xyz);
+    if (raw.kind==59 && s.panorama.w < -1.f && raw.pigment.a>=162 && raw.pigment.a<=168) {
+        float3 flutter;
+        n+=float3(-.147,.431,.08)*127.f*flagWave(raw,t,f,flutter);
+    }
     n=normalize(float3(dot(cross(b,c),n),dot(cross(c,a),n),dot(cross(a,b),n))+1e-10);
     float4 ink=float4(raw.pigment)/255.;
     bool mesa = s.panorama.w<0;

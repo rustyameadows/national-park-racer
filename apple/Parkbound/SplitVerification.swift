@@ -1,6 +1,7 @@
 import AppKit
 import Metal
 import SwiftUI
+import simd
 
 /// Feeds ordinary split controls into the fixed-step session. Both pilots
 /// share the course and pickup board, but steer and deploy badges separately.
@@ -66,6 +67,19 @@ private struct SplitPilot {
         guard let device = MTLCreateSystemDefaultDevice(), let target = device.makeTexture(descriptor: spec) else {
             throw ParkContentError.invalid("Could not allocate a shared Metal split-screen target")
         }
+        if CommandLine.arguments.contains("--stages") {
+            guard !movie, width==3840, height==2160 else {
+                throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
+            }
+            for (i,code) in RaceRoute.stages.enumerated() {
+                try autoreleasepool {
+                    let shot=Shot(code:code,time:i == 1 ? 1:0,weather:i == 2 ? 1:0,seed:126315,first:0,stills:[:])
+                    try play(shot,finish:true,device:device,target:target,video:nil,output:output)
+                }
+            }
+            print("PASS • 3 open stages with independently streamed cameras and delayed second starts")
+            return
+        }
         let clips = [
             Shot(code: "JOTR", time: 0, weather: 0, seed: 1, first: 145, stills: [149:"Grid", 312:"Day"]),
             Shot(code: "BRCA", time: 1, weather: 0, seed: 1, first: 430, stills: [456:"Golden", 563:"Canopy"]),
@@ -107,10 +121,7 @@ private struct SplitPilot {
         secondary.seat = 1
         let race = try RaceSession(code: shot.code, driver: trip.driver, difficulty: trip.level, backRow: true,
                                    itemSeed: shot.seed, rules: .full, secondDriver: trip.secondDriver)
-        let circuit = stride(from: 0, to: race.route.points.count, by: 4).map {
-            let p = race.route.points[$0]
-            return SIMD2(p.x, p.z)
-        }
+        let circuit = race.route.mapTrace
         let panels = [primary, secondary]
         for panel in panels {
             panel.saveTrip = { _ in }
@@ -138,9 +149,15 @@ private struct SplitPilot {
         func advance() throws {
             guard let second = race.secondHUD else { throw ParkContentError.invalid("Lost the second local seat") }
             frame += 1
-            let a = pilots[0].input(race, hud: race.hud, frame: frame)
-            let b = pilots[1].input(race, hud: second, frame: frame)
-            race.step(dt, a, second: b)
+            if race.route.isStage {
+                if frame==1 { race.toggleAutomatic(seat:0) }
+                if frame==3601 { race.toggleAutomatic(seat:1) }
+                race.step(dt)
+            } else {
+                let a = pilots[0].input(race, hud: race.hud, frame: frame)
+                let b = pilots[1].input(race, hud: second, frame: frame)
+                race.step(dt, a, second: b)
+            }
             for i in 0...1 { cameras[i].update(dt, pose: race.karts[i].pose) }
         }
 
@@ -200,6 +217,59 @@ private struct SplitPilot {
                              sorted[sorted.count/2],sorted[sorted.count*9/10],sorted.count))
             }
         }
+        if race.route.isStage {
+            guard let left=renderer.territory,let right=renderer.secondTerritory,left !== right else {
+                throw ParkContentError.invalid("Two independent stage streams required")
+            }
+            var peak=0.0, frozen=[Double?](repeating:nil,count:2)
+            var scenes=Set<String>()
+            while !race.complete && frame<Int(60*(race.route.length/11+180)) {
+                try advance()
+                guard let guest=race.secondHUD else { throw ParkContentError.invalid("Missing second HUD") }
+                for (i,hud) in [race.hud,guest].enumerated() where hud.finished {
+                    if let old=frozen[i],old != hud.elapsed {
+                        throw ParkContentError.invalid("Running clock on a finished seat")
+                    }
+                    frozen[i]=hud.elapsed
+                }
+                let gap=abs(race.karts[0].station-race.karts[1].station)/race.route.scale
+                peak=max(peak,gap)
+                let label:String
+                if frame==157 { label="Grid" }
+                else if frame==3590 { label="Lead" }
+                else if guest.progress>0.27 && !scenes.contains("Separated") { label="Separated" }
+                else if !race.complete && (race.hud.finished || guest.finished) && !scenes.contains("FirstFinish") {
+                    label="FirstFinish"
+                } else if race.complete { label="Results" }
+                else { continue }
+                for _ in 0..<8 { try draw() }
+                try draw(still:shot.code+"-"+label)
+                for (seat,stream) in [left,right].enumerated() {
+                    let pos=race.karts[seat].position
+                    let point=SIMD2(Double(pos.x),Double(pos.z))/race.route.scale
+                    guard let center=stream.draws.center,simd_abs(point-center).max()<=34.1,
+                          stream.lastError==nil else {
+                        throw ParkContentError.invalid("Stale stage \(shot.code) at \(label) on seat \(seat+1)")
+                    }
+                }
+                if label=="Lead" {
+                    guard gap>600, left.draws.center != right.draws.center, guest.progress==0 else {
+                        throw ParkContentError.invalid("Failed to separate split views at \(shot.code)")
+                    }
+                }
+                scenes.insert(label)
+                print("\(shot.code) • \(label) • \(Int(gap)) m apart")
+            }
+            guard scenes.count==5, race.complete, frozen.allSatisfy({ $0 != nil }),
+                  race.hud.remainingMetres==0, race.secondHUD?.remainingMetres==0,
+                  race.hud.laps.count==1, race.secondHUD?.laps.count==1,
+                  left.generation>=4,right.generation>=4 else {
+                throw ParkContentError.invalid("Missing stage start, separation or two-player finish on "+shot.code)
+            }
+            print("\(shot.code) • both clocks stopped • \(Int(peak)) m maximum separation")
+            return
+        }
+
         // Simulate trimmed frames too. Prime eight real motion samples before
         // each selected still or clip to resolve both temporal histories.
         for tick in 1..<shot.frames.upperBound {

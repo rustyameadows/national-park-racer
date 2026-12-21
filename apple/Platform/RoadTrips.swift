@@ -85,7 +85,8 @@ struct RoadRegion: Sendable {
         "BRCA":all[3].stops[0], "GRSM":all[5].stops[3], "REDW":all[1].stops[0],
         "SUCR":all[8].stops[1], "YELL":.init(-110.435,44.625), "ROMO":.init(-105.648,40.312),
         "ACAD":.init(-68.18,44.334), "MORA":.init(-121.736,46.786), "WHSA":.init(-106.24,32.788),
-        "LAVO":.init(-121.56,40.54)
+        "LAVO":.init(-121.56,40.54),
+        "AMBO":all[0].stops[1], "KELS":all[0].stops[2], "ARTD":all[0].stops[3]
     ]
     struct Area: Sendable {
         let location: RoadLocation
@@ -122,7 +123,6 @@ struct RoadRegion: Sendable {
     func study(at i:Int) -> RoadStudy? {
         guard let route, let catalog, catalog.trips[route].stops.indices.contains(i), surveyURL != nil else { return nil }
         let stop=catalog.trips[route].stops[i]
-        guard stop.race == nil, stop.explore == nil else { return nil }
         return RoadStudy(rawValue:stop.id)
     }
     private let pages: [[Pin]]
@@ -139,14 +139,14 @@ struct RoadRegion: Sendable {
         let courses = Course.all.compactMap { c -> Pin? in
             guard let point=RoadRegion.courses[c.code] else { return nil }
             return Pin(name:c.title,detail:c.trail,point:point,race:c.code,
-                       explore:["JOTR","YOSE","OLYM"].contains(c.code) ? c.code:nil,route:nil)
+                       explore:c.isStage || ["JOTR","YOSE","OLYM"].contains(c.code) ? c.code:nil,route:nil)
         }
         let decoded = url.flatMap { try? Data(contentsOf:$0) }.flatMap { try? JSONDecoder().decode(RoadCatalog.self,from:$0) }
         let known = Set(courses.compactMap(\.race))
         let playable = Set(courses.compactMap(\.explore)).union(["VOGS"])
         guard let data=decoded, data.version==1, data.trips.map(\.id)==RoadRegion.all.map(\.id),
               Set(data.areas.map(\.id)) == Set(RoadRegion.areas.keys), data.areas.count==7,
-              Set(data.trips.flatMap(\.stops).map(\.id)).count==40, courses.count==13,
+              Set(data.trips.flatMap(\.stops).map(\.id)).count==40, courses.count==Course.all.count,
               data.trips.allSatisfy({ $0.stops.count==4 }),
               data.trips.flatMap(\.stops).allSatisfy({ p in
                   (p.race.map(known.contains) ?? true) && (p.explore.map(playable.contains) ?? true)
@@ -165,14 +165,21 @@ struct RoadRegion: Sendable {
             return Pin(name:a.name,detail:status,point:place.location,race:a.id=="yellowstone" ? "YELL":nil,
                        explore:a.explore,route:place.route)
         }
-        pages=[trips,courses,areas]
+        let deserts=DesertDistrict.all.compactMap { d -> Pin? in
+            guard d.hasStage,let point=RoadRegion.courses[d.code] else { return nil }
+            return Pin(name:d.name,detail:d.park,point:point,race:d.code,explore:d.code,route:0)
+        }
+        pages=[trips,courses,areas+deserts]
     }
     var index: Int { route == nil ? selections[section.rawValue]:stop }
     var pins: [Pin] {
         guard let route, let catalog else { return pages[section.rawValue] }
         return catalog.trips[route].stops.enumerated().map { i,s in
-            let detail = s.race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
-            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:s.race,explore:s.explore,route:nil)
+            // The planning catalog can lag behind the playable pack.
+            let code=RoadStudy(rawValue:s.id)?.code
+            let race=s.race ?? code, explore=s.explore ?? code
+            let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
+            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil)
         }
     }
     var selected: Pin { pins[index] }
@@ -182,9 +189,9 @@ struct RoadRegion: Sendable {
     }
     var primary: String {
         if route != nil {
+            if study(at:stop) != nil { return "Terrain map" }
             if selected.race != nil { return "Quick Race" }
             if selected.explore != nil { return "Explore" }
-            if study(at:stop) != nil { return "View terrain" }
             return stop==3 ? "Back to map":"Next stop"
         }
         if section == .trips { return "See itinerary" }
@@ -230,12 +237,11 @@ struct RoadRegion: Sendable {
     func activate() {
         let p = selected
         if route != nil {
-            if let code=p.race { onAction(.race(code)) }
-            else if let code=p.explore { onAction(.explore(code)) }
-            else if let study = study(at:stop) {
+            if let study = study(at:stop) {
                 do { survey=RoadSurvey(try RoadTerrain(study,url:surveyURL)) }
                 catch { surveyUnavailable=true }
-            }
+            } else if let code=p.race { onAction(.race(code)) }
+            else if let code=p.explore { onAction(.explore(code)) }
             else if stop==3 { back() }
             else { step(1) }
         } else if section == .explore, let code=p.explore { onAction(.explore(code)) }
@@ -310,20 +316,19 @@ struct RoadTripsView: View {
         if route != nil { return "Four stops in order" }
         switch trips.section {
         case .trips: return "10 proposed trips"
-        case .races: return "13 playable courses"
+        case .races: return "\(Course.all.count) playable courses"
         case .explore: return "Explore areas"
         }
     }
     private var subtitle:String {
         if trips.surveyUnavailable { return "Terrain map unavailable" }
-        if trips.study(at:trips.index) != nil { return "3D route preview   ·   In development" }
         if route != nil { return current.playable ? current.detail:"Proposed stop  ·  Preview only" }
         switch trips.section {
         case .trips:
             let stops=trips.catalog!.trips[trips.index].stops
             if stops.contains(where:{ $0.explore == "VOGS" }) { return current.detail+"  ·  2 Explore stops" }
-            let n=stops.filter { $0.race != nil }.count
-            return current.detail+"  ·  "+(n>0 ? "1 race available":"Preview only")
+            let n=stops.filter { $0.race != nil || RoadStudy(rawValue:$0.id) != nil }.count
+            return current.detail+"  ·  "+(n==0 ? "Preview only":n==1 ? "1 race available":"\(n) races available")
         case .races: return current.detail
         case .explore: return current.detail+(current.race=="YELL" ? "   ·   Race available":"")
         }
@@ -396,7 +401,7 @@ struct RoadTripsView: View {
                     .fixedSize(horizontal:false,vertical:true).padding(.bottom,5)
             }
             let rows = pins
-            VStack(spacing:route != nil ? 8:trips.section == .races ? 3:6) {
+            VStack(spacing:route != nil ? 8:trips.section == .races ? 3:trips.section == .explore ? 4:6) {
                 ForEach(rows.indices,id:\.self) { i in
                     row(rows[i],i)
                 }
@@ -404,8 +409,8 @@ struct RoadTripsView: View {
             Spacer(minLength:0)
             if route != nil { regionalNote }
             else if trips.section == .explore {
-                let area = trips.catalog!.areas[trips.index]
-                Text(RoadRegion.areas[area.id]!.detail).font(rtFace(16)).foregroundStyle(rtCream.opacity(0.91))
+                let area = trips.catalog?.areas.dropFirst(trips.index).first
+                Text(area.flatMap { RoadRegion.areas[$0.id]?.detail } ?? ExploreStop.all.first { $0.code == current.explore }?.note ?? current.detail).font(rtFace(16)).foregroundStyle(rtCream.opacity(0.91))
                     .lineSpacing(3).fixedSize(horizontal:false,vertical:true)
             } else if trips.section == .trips {
                 HStack(spacing:7) {
@@ -413,7 +418,7 @@ struct RoadTripsView: View {
                     Text("Includes a playable race").font(rtFace(15))
                 }.foregroundStyle(rtMint).padding(.leading,3)
             } else if trips.catalog == nil { Text("Trip catalog unavailable").font(rtFace(14)) }
-            else { Text("Includes the Sunset Crater bonus course.").font(rtFace(14)).foregroundStyle(rtMint) }
+            else { Text("13 circuits and 3 point-to-point races.").font(rtFace(14)).foregroundStyle(rtMint) }
         }.padding(17).frame(width:378,height:614,alignment:.topLeading)
             .background(rtPine.opacity(0.91),in:RoundedRectangle(cornerRadius:19))
     }
@@ -421,7 +426,7 @@ struct RoadTripsView: View {
         VStack(alignment:.leading,spacing:7) {
             let n=pins.filter(\.playable).count
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-            Text(trips.study(at:1) != nil ? "Open a terrain preview to follow the proposed route from the first turn to the finish." :
+            Text(trips.study(at:1) != nil ? "Browse the terrain in 3D, race the route or choose an Explore start." :
                 pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
@@ -432,7 +437,7 @@ struct RoadTripsView: View {
         let compact=route == nil && trips.section == .races
         let area=route == nil && trips.section == .explore
         let tall=route != nil || area
-        let height:Double = route != nil ? 72:area ? 54:compact ? 36:44
+        let height:Double = route != nil ? 72:area ? 44:compact ? 29:44
         let flag = route == nil && trips.section == .trips && trips.catalog?.trips[i].stops.contains(where:{$0.race != nil})==true
         return Button { trips.select(i) } label: {
             HStack(spacing:10) {
@@ -474,9 +479,15 @@ struct RoadTripsView: View {
                     }.lineLimit(1).minimumScaleFactor(0.78).frame(width:170,height:39)
                         .foregroundStyle(rtNight).background(rtGold,in:Capsule())
                 }
-                if current.explore != nil && trips.section != .explore {
+                if trips.study(at:trips.index) != nil {
+                    Button { trips.input(.west) } label: {
+                        Text((state.pad ? state.padKind.west:"X")+"   Quick Race").font(rtFace(15)).frame(width:170,height:27)
+                            .background(rtPine,in:Capsule())
+                    }
+                }
+                if current.explore != nil && (trips.section != .explore || route != nil) {
                     Button { trips.input(.north) } label: {
-                        Text((state.pad ? state.padKind.north:"Y")+"   Explore").font(rtFace(15)).frame(width:170,height:32)
+                        Text((state.pad ? state.padKind.north:"Y")+"   Explore").font(rtFace(15)).frame(width:170,height:27)
                             .background(rtPine,in:Capsule())
                     }
                 }

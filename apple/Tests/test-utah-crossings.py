@@ -1,4 +1,4 @@
-"""Audit full guide coverage and abrupt changes at Utah terrain publications."""
+"""Audit full guide coverage and abrupt changes at desert terrain publications."""
 import argparse
 import json
 import math
@@ -42,13 +42,15 @@ def summary(rows):
 
 def main():
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("atlas", type=Path, help="Staged VOGS-atlas.json")
+    args.add_argument("atlas", type=Path, help="Staged district atlas, e.g. VOGS-atlas.json")
     args.add_argument("captures", type=Path)
     args.add_argument("--baseline", type=Path, help="Reference run of these same guides")
     opt = args.parse_args()
     atlas = json.loads(opt.atlas.read_text())
     guides = {g["stop"]: g["span"] for g in atlas["guides"]}
-    require(atlas["code"] == "VOGS" and set(guides) == set(range(10)), "Expected all ten Cedar Mesa guides")
+    expected = {"VOGS": set(range(10)), "AMBO": {1, 2, 9, 10}, "KELS": {1, 2, 3}, "ARTD": set(range(1, 9))}
+    require(set(guides) == expected.get(atlas["code"]) and len(guides) == len(atlas["guides"]),
+            "Missing or duplicate district guides")
     all_rows, baseline = [], []
     for i, length in sorted(guides.items()):
         slug = f"{i:02d}"

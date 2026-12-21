@@ -44,7 +44,8 @@ struct RaceItemsFrame {
         let t = Float(race.raceTime)
         let blue = V3(0.583,2.167,2.27)
         for gate in race.pickups {
-            let ahead = Float(race.route.wrapped(gate.station - player.station + race.route.length / 2) - race.route.length / 2)
+            let ahead = Float(race.route.gap(gate.station - player.station))
+            if race.route.isStage && (ahead < -2.6 || ahead >= 77) { continue }
             let age = Float(gate.age)
             if (ahead <= -7 && age > 0.52) || ahead > 81 || simd_distance_squared(gate.position,eye) > 10000 { continue }
             if bases[gate.id] == nil { bases[gate.id] = surface.frame(at: gate.position, facing: gate.model) }

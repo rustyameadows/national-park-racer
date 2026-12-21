@@ -54,7 +54,7 @@ import ImageIO
 
     // Fixed reference frames from --region-smoke --utah --4k --weather.
     // Crop coordinates are native image pixels, measured from the top left.
-    static func checkUtah(_ dir:URL) throws {
+    static func checkDistrict(_ dir:URL,code:String) throws {
         func open(_ name:String) throws -> CGImage {
             let url = dir.appendingPathComponent(name+".png")
             guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
@@ -64,13 +64,20 @@ import ImageIO
             }
             return image
         }
-        var names = ["Cedar-Passport","Rooster-Roll"]
-        for i in 0..<10 {
+        guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11)][code] else {
+            throw Failure("Unknown district "+code)
+        }
+        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll"]:[]
+        for i in 0..<max(starts,vistas) {
             let prefix = String(format:"%02d-",i)
-            names += [prefix+"Drive",prefix+"View"]
-            names += ["HUD","Atlas","Menu"].map { prefix+$0 }
-            for place in ["Road-","Vista-"] {
-                names += ["Night","Golden","Local","Rain","Snow"].map { prefix+place+$0 }
+            let variants=["Night","Golden","Local","Rain","Snow"]
+            if i<starts {
+                names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
+                names += variants.map { prefix+"Road-"+$0 }
+            }
+            if i<vistas {
+                names.append(prefix+"View")
+                names += variants.map { prefix+"Vista-"+$0 }
             }
         }
         for name in names {
@@ -88,6 +95,10 @@ import ImageIO
                 }
                 guard high-low > 20 else { throw Failure("Flat frame "+name) }
             }
+        }
+        guard code=="VOGS" else {
+            print("PASS • \(code) • \(names.count) native 4K frames • \(starts) arrivals, \(vistas) views and five variations")
+            return
         }
         func ridge(_ name:String,_ area:CGRect) throws -> Double {
             guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing ridge "+name) }
@@ -124,10 +135,14 @@ import ImageIO
 
     static func run() async throws {
         if CommandLine.arguments.count == 3, CommandLine.arguments[2] == "--utah" {
-            try checkUtah(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
+            try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:"VOGS")
             return
         }
-        guard CommandLine.arguments.count == 2 else { throw Failure("Pass the sample film directory or Utah stills directory with --utah") }
+        if CommandLine.arguments.count==4,CommandLine.arguments[2]=="--district" {
+            try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:CommandLine.arguments[3])
+            return
+        }
+        guard CommandLine.arguments.count == 2 else { throw Failure("Use a film directory, or a stills directory with --utah or --district CODE") }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         let asset = AVURLAsset(url:dir.appendingPathComponent("Cedar-Mesa-Sample.mp4"))
         guard let track = try await asset.loadTracks(withMediaType:.video).first,

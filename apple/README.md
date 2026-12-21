@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.8.2
+# PARKBOUND for Mac · 0.9.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -6,18 +6,22 @@
 
 **For Utah Freestyle**, drive freely and look for a stamp at each of the ten arrivals. Use **Y → Freestyle** to reveal a hint or pin a challenge. The Cedar Mesa passport and park record are saved separately from Joshua Tree.
 
+**For the Mojave**, choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Explore. All 33 starts allow free driving or walking. The Guided visit picker shows the 15 drivable routes. Try North Rim at Amboy, High Crest at Kelso or Artists Palette in Death Valley. The atlas, saved camera positions and photo assignments are specific to the selected area.
+
+**To race through the desert**, choose **The Crater** (2.69 mi), **The Dunes** (2.02 mi) or **Artists Drive** (8.75 mi) in Quick Race or Split Screen. The map ends at the checkered flag. The counter shows miles remaining, switching to feet on the final approach. The time for the entire route counts toward your record.
+
 **For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
 
-The game runs offline on Apple silicon. This build includes 13 three-lap courses, 12 drivers, local split-screen racing, Model Studio and six Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
+The game runs offline on Apple silicon. This build includes 13 three-lap circuits, 3 point-to-point races, 12 drivers, local split-screen racing, Model Studio and nine Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## Road trips
 
 Press **M at the desk** or click **Road trips**. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
-- The US overview and ten regional maps show **40 proposed stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race keeps all 13 existing races.
-- Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop. These are terrain previews. Driving and racing are unavailable at these three stops.
-- The Explore page shows seven candidates. Joshua Tree, Southern Utah, Olympic and Yosemite open into the current game. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
+- The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 16 races.
+- Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X opens race setup and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
+- The Explore page shows ten areas. Joshua Tree, Southern Utah, Olympic, Yosemite and all three Mojave districts are playable. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
@@ -327,7 +331,7 @@ For a specific transition use `--region-smoke <output> --utah --4k --crossings -
 
 ### Checking race motion
 
-- **Shimmer**. Run the stability check at 1440 × 900 and again with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
+- **Shimmer**. Run the stability check with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
 - **Camera cadence**. The base suite plays back 120 Hz, irregular and split-screen timing traces, checks the displayed positions between physics ticks, and compares the authoritative positions and race time with the 60 Hz simulation.
 - **Live pacing**. Keep the window active during the pacing check. With `--4k`, the test renders and presents one 3840 × 2160 drawable per frame, even on a smaller display. macOS scales the presentation to fit the test window. After the countdown and one second of driving, Metal reports each displayed frame timestamp for six seconds per reference course. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
 

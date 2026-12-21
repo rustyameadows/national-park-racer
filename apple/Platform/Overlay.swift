@@ -66,7 +66,7 @@ private struct Choice<Content:View>: View {
 
 struct Overlay: View {
     let state: Dashboard
-    private var photo: String { state.course.code+".jpg" }
+    private var photo: String { state.course.photo }
     private var focus: Int { state.focus }
     private func cover(_ file:String) -> some View {
         GeometryReader { g in
@@ -230,7 +230,7 @@ struct Overlay: View {
                                 }
                                 VStack(alignment:.leading,spacing:3) {
                                     Text(state.menu[i]).font(fast(i == 1 ? 23:26))
-                                    Text(["13 courses","2 players","Park atlas",state.name,"Your trip","Input guide"][i]).font(deskFont(15)).opacity(0.79)
+                                    Text(["\(Course.all.count) courses","2 players","Park atlas",state.name,"Your trip","Input guide"][i]).font(deskFont(15)).opacity(0.79)
                                 }
                             }.lineLimit(1).minimumScaleFactor(0.84).frame(maxWidth:.infinity).frame(height:91)
                                 .foregroundStyle(active ? ink:paper)
@@ -278,7 +278,7 @@ struct Overlay: View {
     }
     private var setup: some View {
         VStack(spacing:12) {
-            heading(state.splitSetup ? "Split screen" : "Race setup",state.splitSetup ? "2 players  /  10 rivals" : "Three laps",icon:"flag.checkered.2.crossed")
+            heading(state.splitSetup ? "Split screen" : "Race setup",state.splitSetup ? "2 players  /  10 rivals" : state.course.isStage ? "Point to point":"Three laps",icon:"flag.checkered.2.crossed")
             HStack(spacing:35) {
                 VStack(alignment:.leading,spacing:13) {
                     ZStack(alignment:.bottomLeading) {
@@ -305,7 +305,7 @@ struct Overlay: View {
                             Text(ParkGeometry.driverNames[state.trip.secondDriver]).font(fast(29))
                         } else if let record = state.trip.best[state.course.code] {
                             VStack(alignment:.trailing,spacing:4) {
-                                label("Best lap")
+                                label(state.course.isStage ? "Best time":"Best lap")
                                 Text(raceTime(record)).font(fast(27))
                             }
                         }
@@ -329,15 +329,17 @@ struct Overlay: View {
     }
     private var courses: some View {
         VStack(spacing:14) {
-            heading("All races",Course.all[focus].region,icon:"map.fill")
-            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:16),count:5),spacing:17) {
+            heading("All races",Course.all[focus].isStage ? "Point to point  ·  California":Course.all[focus].region,icon:"map.fill")
+            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:16),count:Course.columns),spacing:11) {
                 ForEach(Course.all.indices,id:\.self) { i in
                     let c = Course.all[i]
                     Choice(state,i) {
                         VStack(spacing:0) {
-                            cover(c.code+".jpg").frame(height:109)
-                            Text(c.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.71)
-                                .padding(.horizontal,6).frame(maxWidth:.infinity).frame(height:43)
+                            cover(c.photo).frame(height:79)
+                            HStack(spacing:6) {
+                                if c.isStage { Image(systemName:"point.topleft.down.to.point.bottomright.curvepath.fill").font(.system(size:14,weight:.bold)) }
+                                Text(c.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.71)
+                            }.padding(.horizontal,6).frame(maxWidth:.infinity).frame(height:38)
                         }.foregroundStyle(focus == i ? ink:paper)
                             .background(focus == i ? sun:spruce).clipShape(RoundedRectangle(cornerRadius:14))
                             .overlay(RoundedRectangle(cornerRadius:14).strokeBorder(focus == i ? sun:paper.opacity(0.19),lineWidth:focus == i ? 4:1))
@@ -673,7 +675,7 @@ private extension Overlay {
     var destinations: some View {
         let site = state.exploringStop
         return VStack(spacing:14) {
-            HStack { heading("Explore","4 regions  ·  10 new drives in Southern Utah",icon:"mountain.2.fill"); roads }
+            HStack { heading("Explore",state.district.map { "\($0.stops) stops  ·  \($0.guides) guided drives" } ?? "Choose a park and a starting point",icon:"mountain.2.fill"); roads }
             HStack(spacing:33) {
                 VStack(alignment:.leading,spacing:14) {
                     ZStack(alignment:.bottomLeading) {
@@ -700,17 +702,17 @@ private extension Overlay {
                         }.disabled(state.visitMode == 2).opacity(state.visitMode == 2 ? 0.4:1)
                     }
                 }.frame(width:506)
-                VStack(spacing:11) {
+                VStack(spacing:7) {
                     ForEach(ExploreStop.all.indices,id:\.self) { i in
                         let row = ExploreStop.all[i]
                         Choice(state,i) {
                             HStack(spacing:15) {
-                                Image(systemName:row.code == "VOGS" ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:29)
-                                Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(24))
+                                Image(systemName:DesertDistrict.find(row.code) != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:29)
+                                Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(22)).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer()
-                                Text(row.park).font(deskFont(16)).opacity(0.78)
+                                Text(row.park).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
-                            }.padding(.horizontal,19).frame(height:53).foregroundStyle(site.code == row.code ? ink:paper)
+                            }.padding(.horizontal,19).frame(height:40).foregroundStyle(site.code == row.code ? ink:paper)
                                 .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
                         }
                     }

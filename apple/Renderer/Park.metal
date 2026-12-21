@@ -212,6 +212,8 @@ static float raceContact(float3 p, constant float4* cars) {
     }
     return 1.f-dim;
 }
+#include "Mojave.h"
+
 static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
                                  constant float4* contacts,
                                  depth2d<float> shadows, depth2d<float> contact,

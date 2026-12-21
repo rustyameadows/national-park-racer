@@ -10,7 +10,7 @@ final class RaceDraws {
         let draws: [RaceBatch]
     }
     private let shaded, opaque, shadow: MTLRenderPipelineState
-    private let objects, exposure: MTLBuffer
+    private let objects, exposure: MTLBuffer?
     private let tiles: [Tile]
     private let olympic: Bool
     private let items: RaceItems
@@ -39,8 +39,8 @@ final class RaceDraws {
         shaded = try pipeline("raceVertex", "parkFragment", color: true)
         opaque = try pipeline("raceVertex", "raceOpaque", color: true)
         shadow = try pipeline("raceDepth", "raceCutout", color: false)
-        objects = try upload(landscape.objects, "Race placements")
-        exposure = try upload(landscape.exposure, "Race sky and contact visibility")
+        objects = try landscape.streamed ? nil : upload(landscape.objects, "Race placements")
+        exposure = try landscape.streamed ? nil : upload(landscape.exposure, "Race sky and contact visibility")
         olympic = landscape.code == "OLYM"
         items = try RaceItems(device: device, library: library, landscape: landscape, samples:samples)
         tiles = try landscape.meshes.map { mesh in
@@ -52,6 +52,7 @@ final class RaceDraws {
     /// The caller supplies Frame at 1 and binds the foliage mask at fragment
     /// 0 in the sun pass. Scene color uses the normal parkFragment bindings.
     func draw(_ encoder: MTLRenderCommandEncoder, clip: simd_float4x4, eye: SIMD3<Float>, shadows: Bool) {
+        guard let objects,let exposure else { return }
         let m = clip.transpose.columns
         let planes = [m.3 + m.0, m.3 - m.0, m.3 + m.1, m.3 - m.1, m.2, m.3 - m.2]
         encoder.setRenderPipelineState(shadows ? shadow : shaded)

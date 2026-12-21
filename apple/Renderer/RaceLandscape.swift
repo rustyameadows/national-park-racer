@@ -33,6 +33,8 @@ struct RaceLandscape: Sendable {
     // In play.js / runtime/main.js order. The Metal ground palettes share this index.
     static let codes = ["JOTR","OLYM","YOSE","BRCA","ROMO","WHSA","GRSM",
                         "YELL","ACAD","REDW","MORA","LAVO","SUCR"]
+    static let allCodes = codes + RaceRoute.stages
+    var streamed: Bool { index >= Self.codes.count }
     let code: String
     let index: Int
     let scale: Float
@@ -78,6 +80,7 @@ struct RaceLandscape: Sendable {
 
     private struct Catalogue: Decodable {
         let version, instances: Int
+        let stage, regionOnly, openJournal: Bool?
         let name: String
         let scale: Float
         let sun: SIMD3<Float>
@@ -101,11 +104,29 @@ struct RaceLandscape: Sendable {
 
     init(content: ParkContent, code: String) throws {
         let code = code.uppercased()
-        guard let index = Self.codes.firstIndex(of: code) else {
+        guard let index = Self.allCodes.firstIndex(of: code) else {
             throw ParkContentError.invalid("Unknown course \(code)")
         }
         let decoder = JSONDecoder()
         let c = try decoder.decode(Catalogue.self, from: content.manifest(code))
+        if index >= Self.codes.count {
+            // The only resident race geometry is the collectible. All road,
+            // pennant and bridge meshes come from the stage terrain worker.
+            guard c.version==3, c.stage==true, c.regionOnly==true, c.openJournal==true,
+                  c.name==code, c.map.count==5, c.scale==1.62, c.pages.isEmpty,
+                  c.draws.count==1, let pin=c.draws.first, pin.kind==12, pin.first==0,
+                  pin.instances==40, c.instances>=40, c.instances<=1024, simd_length(c.sun)>0.5 else {
+                throw ParkContentError.invalid("Invalid open stage "+code)
+            }
+            self.code=code; self.index=index; scale=c.scale; sun=simd_normalize(c.sun)
+            probeRect=SIMD4(c.map[0],c.map[1],c.map[2],c.map[3]); probeHeight=c.map[4]
+            self.pin=pin; icons=content.root.appendingPathComponent("icons.png")
+            meshes=[try Mesh(content,c.files,draws:c.draws,instances:c.instances)]
+            objects=Data(); exposure=Data()
+            // DriveAssets loads these from the same graded district as Explore.
+            transport=Data(); sky=Data(); spray=Data(); cedar=Data()
+            return
+        }
         guard c.version == 3, c.name == code, (89...500_000).contains(c.instances),
               c.map.count == 5, c.map[2] > 0, c.map[4] > 0, (1...3).contains(c.scale),
               (0.9...1.1).contains(simd_length(c.sun)), c.draws.count <= 65_536,

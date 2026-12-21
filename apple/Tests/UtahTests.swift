@@ -3,7 +3,7 @@ import simd
 
 /// Native counterpart to web/gpu/tests/cedar.mjs. The same released atlas,
 /// ten Field.build starts, wheel solver and collision queries used in play.
-@main private enum UtahTests {
+@main enum UtahTests {
     typealias Point = SIMD2<Double>
     static func check(_ ok: Bool,_ message: @autoclosure () -> String) throws {
         if !ok { throw ParkContentError.invalid(message()) }
@@ -49,6 +49,7 @@ import simd
         #if UTAH_DRIVES
         let kart = try Drive(ground:ground,defaults:nil)
         try checkCameraPrecision(atlas)
+        try guideResumes(atlas)
         try check(kart.freestyle.enabled && kart.freestyle.cards.count == atlas.stops.count,"Utah scoring default")
         #endif
         var metres = 0.0, samples = 0
@@ -239,7 +240,16 @@ import simd
     }
     #endif
     @MainActor static func main() {
-        do { try run(URL(fileURLWithPath:CommandLine.arguments[1])) }
+        do {
+            let root = URL(fileURLWithPath:CommandLine.arguments[1])
+            #if UTAH_DRIVES
+            if CommandLine.arguments.contains("--mojave") {
+                try mojave(root)
+                return
+            }
+            #endif
+            try run(root)
+        }
         catch { print("FAIL",error); exit(1) }
     }
 }

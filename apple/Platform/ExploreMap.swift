@@ -164,7 +164,7 @@ private struct FieldBookPage: View {
             HStack(spacing:3) {
                 if s.atlas == nil {
                     tab("Map",!parksVisible && s.menuTab==0) { parksVisible = false; s.openMap() }
-                } else if !s.inUtah {
+                } else if !s.inDesert {
                     tab("Trail guide",!parksVisible && s.menuTab==0) { parksVisible = false; s.showTrailGuide() }
                 }
                 if s.atlas != nil {
@@ -200,7 +200,7 @@ private struct FieldBookPage: View {
                 Text("↑ ↓   Select")
                 Text("← →   Guides")
                 Text((state.pad ? "L3":"R")+"   Find me")
-                if !s.inUtah { Text((state.pad ? state.padKind.start:"T")+"   Trail guide") }
+                if !s.inDesert { Text((state.pad ? state.padKind.start:"T")+"   Trail guide") }
             }
             else if s.journalOpen {
                 Text(shoulders+"   Select")

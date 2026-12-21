@@ -14,7 +14,7 @@ struct ParkAtlas: @unchecked Sendable {
         let heading, x, z: Double
         let mode, camp: String?
         let view: Double?
-        let minutes: Int?
+        let minutes, elevation: Int?
         var point: Point { Point(x,z) }
     }
     struct Landmark: Decodable, Sendable {
@@ -28,7 +28,7 @@ struct ParkAtlas: @unchecked Sendable {
             point = Point(try row.decode(Double.self),try row.decode(Double.self))
             elevation = try row.decode(Double.self)
             guard row.isAtEnd, !name.isEmpty, simd_abs(point).max()<100_000,
-                  (0...6000).contains(elevation) else { throw ParkContentError.invalid("Atlas landmark") }
+                  (-100...6000).contains(elevation) else { throw ParkContentError.invalid("Atlas landmark") }
         }
     }
     struct Camp: Decodable, Sendable {
@@ -134,6 +134,30 @@ struct ParkAtlas: @unchecked Sendable {
     func nearestStop(_ p:Point,onlyCamp:Bool = false) -> Int {
         (onlyCamp ? campStops:stops).min { simd_distance_squared(p,$0.point)<simd_distance_squared(p,$1.point) }?.i ?? 0
     }
+    /// Overlapping routes share road geometry. A driver who takes the
+    /// wheel keeps their chosen route while still facing down that road.
+    /// Looking up captions and directions never changes the selection.
+    func roadGuide(at point: Point, heading: Double, resuming: Int?) -> (route:Guide,station:Double)? {
+        var best: (Guide,Double)?
+        var score = -Double.infinity
+        for route in guides {
+            var squared = 4.3*4.3, index: Int?
+            for (i,q) in route.samples.enumerated() {
+                let distance = simd_distance_squared(Point(q.x,q.y),point)
+                if distance<squared { squared=distance; index=i }
+            }
+            guard let i=index else { continue }
+            let a = route.samples[i], station = a.z
+            guard station<route.span-1.2 else { continue }
+            if code=="JOTR" { return (route,station) }
+            let b = route.samples[min(route.samples.count-1,i+3)]
+            let along = cos(atan2(b.x-a.x,a.y-b.y)-heading)
+            if route.stop == resuming && along>0.2 { return (route,station) }
+            let rank = 2*along - 0.37*sqrt(squared) + (station<10 ? 1.5:0)
+            if rank>score { score=rank; best=(route,station) }
+        }
+        return best
+    }
     func nearestGuide(_ point:Point) -> (guide:Guide, distance:Double, station:Double)? {
         var best: (guide:Guide, distance:Double, station:Double)?
         for guide in guides {
@@ -161,20 +185,23 @@ struct ParkAtlas: @unchecked Sendable {
 
     init(content:ParkContent,code:String = "JOTR") throws {
         let error = ParkContentError.invalid("Incomplete \(code) regional atlas")
-        guard code == "JOTR" || code == "VOGS" else { throw error }
+        let district = DesertDistrict.find(code)
+        guard code == "JOTR" || district != nil else { throw error }
         let d = try JSONDecoder().decode(Catalogue.self,from:content.manifest(code+"-atlas"))
-        let utah = code == "VOGS"
-        let expectedBounds: SIMD4<Double> = utah ? [-90112,-65536,163840,147456] : [-32500,-19900,122880,65536]
+        let expectedBounds = district?.bounds ?? [-32500,-19900,122880,65536]
         let cols = Int(expectedBounds.z)/2048, rows = Int(expectedBounds.w)/2048
         guard d.version==1, d.code==code, d.coarse==128, d.bounds == expectedBounds,
-              !utah || d.utm == [594000,4126000,1500],
-              d.lines.count==(utah ? 11:650), d.camps.count==(utah ? 0:517),
-              d.stops.count==(utah ? 10:25), d.guides.count==10,
+              district == nil || d.utm == district?.utm,
+              d.lines.count==(district?.lines ?? 650), d.camps.count==(district == nil ? 517:0),
+              d.stops.count==(district?.stops ?? 25), d.guides.count==(district?.guides ?? 10),
               Set(d.camps.map(\.key)).count==d.camps.count,
               Set(d.guides.map(\.stop)).count==d.guides.count,
-              !utah || d.landmarks?.count==5,
+              district == nil || d.landmarks?.count == district?.landmarks,
               d.stops.enumerated().allSatisfy({ $0.offset==$0.element.i && !$0.element.name.isEmpty }),
-              d.cells.count==(utah ? 168:1111) else { throw error }
+              d.cells.count==(district?.cells ?? 1111) else { throw error }
+        if let district {
+            guard d.stops.first?.point == district.arrival, d.stops.first?.heading == district.bearing else { throw error }
+        }
         self.content = content; self.code = d.code; stops = d.stops; camps = d.camps
         landmarks = d.landmarks ?? []
         bounds = d.bounds; utm = d.utm
@@ -206,13 +233,13 @@ struct ParkAtlas: @unchecked Sendable {
         else { throw error }
         relief = image
         let file = content.root.appendingPathComponent(code+"-guides.bin")
-        let size = (utah ? 192_375:61_463)*16
+        let size = (district?.samples ?? 61_463)*16
         guard try file.resourceValues(forKeys:[.fileSizeKey]).fileSize == size else { throw error }
         let bytes = try Data(contentsOf:file,options:.mappedIfSafe)
         guard bytes.count==size, SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()==d.sha256 else { throw error }
         var offset = 0, routes = [Guide]()
         for spec in d.guides {
-            if !utah && spec.stop==1 && spec.catalogue=="JOTR-skull" { continue }
+            if code=="JOTR" && spec.stop==1 && spec.catalogue=="JOTR-skull" { continue }
             guard spec.first==offset, let n = spec.count, n>=2, n<=bytes.count/16-offset,
                   let span = spec.span, span>0, let h = spec.heading, let title = spec.title,
                   d.stops.indices.contains(spec.stop) else { throw error }
@@ -232,7 +259,7 @@ struct ParkAtlas: @unchecked Sendable {
             routes.append(Guide(stop:spec.stop,title:title,span:span,heading:h,samples:samples,display:display))
             offset += n
         }
-        guard routes.count==(utah ? 10:9), offset*16==bytes.count else { throw error }
+        guard routes.count==(district?.guides ?? 9), offset*16==bytes.count else { throw error }
         guides = routes
     }
 

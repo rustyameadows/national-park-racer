@@ -43,8 +43,8 @@ struct SkullRockGround: Sendable {
     static let north = 1_480.0
     static let width = 1_344.0
     static let depth = 1_216.0
-    static let utahStart = SIMD2<Double>(208.5,377.1)
-    static let utahHeading = 0.705
+    static let utahStart = DesertDistrict.cedar.arrival
+    static let utahHeading = DesertDistrict.cedar.bearing
     private static let datum = 46.0
     private static let columns = 2_689, rows = 2_433
     private static let tilesAcross = 84, tilesDeep = 76
@@ -55,13 +55,15 @@ struct SkullRockGround: Sendable {
     let walk: VisitSurvey?
     private let area: RegionalTerrain?
     var regional: Bool { area != nil }
+    var district: DesertDistrict? { DesertDistrict.find(code) }
+    var regionCode: String { district?.code ?? "JOTR" }
     var companion: SkullRockGround? { area?.companion }
     var trailSurvey: VisitSurvey? { walk ?? companion?.walk }
     var regionOrigin: SIMD3<Double> {
         code == "SKUL" || code == "JUMB" ? SIMD3(10320,46,1800) : .zero
     }
     var localBounds: SIMD4<Double> {
-        if code == "VOGS", let area { return area.bounds }
+        if district != nil, let area { return area.bounds }
         return walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth)
     }
     var bounds: SIMD4<Double> {
@@ -77,8 +79,8 @@ struct SkullRockGround: Sendable {
 
     init(content: ParkContent, code: String = "SKUL", allowRegion: Bool = true) throws {
         self.code = code
-        if code == "VOGS" {
-            // Cedar Mesa is entirely streamed. It has no permanently loaded
+        if DesertDistrict.find(code) != nil {
+            // A fully streamed desert has no permanently loaded
             // walk mesh, Skull Rock insert or campground catalogue.
             area = try RegionalTerrain(content:content,code:code,companion:nil)
             walk = nil; routes = nil; itinerary = []; introduction = []; campground = nil
@@ -874,7 +876,7 @@ extension SkullRockGround {
         toRegion(Point(x,z)-Self.chassis)
     }
     private func rockGap(_ p: Point) -> Double {
-        guard code != "VOGS" else { return -.infinity }
+        guard district == nil else { return -.infinity }
         return min(p.x-Self.west,p.y-Self.north,Self.west+Self.width-p.x,Self.north+Self.depth-p.y)
     }
     private func trailGap(_ p: Point) -> Double {
@@ -995,7 +997,7 @@ extension SkullRockGround {
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
         let tile = area.sheet(p)
-        if code != "VOGS", RegionContact.insetOutline(p)<0 && (tile?.insetGap(p) ?? 1e4)>=0 { return .nan }
+        if district == nil, RegionContact.insetOutline(p)<0 && (tile?.insetGap(p) ?? 1e4)>=0 { return .nan }
         if trailAt(p,tile) != nil { return floor(x:x,z:z) }
         guard let tile, area.gap(p,sheet:tile)>=0 else { return .nan }
         let h = bedLevel(p,tile), reach = cap.isFinite ? cap-yBias : h+0.22

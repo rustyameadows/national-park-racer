@@ -17,6 +17,7 @@ import simd
         let meshes: [String:[[Int]]]
         let focus: Detail?
         let towers: [RegionTowers.Entry]?
+        let plates: [[Float]]?
     }
     private struct Instance {
         let a,b,c,ink: V4
@@ -97,6 +98,8 @@ import simd
     private let mesh, detail: Mesh
     private let field, canopy, soilDepth, foliageDepth: MTLRenderPipelineState
     private let crown, ink, board, grit: MTLTexture
+    private let paving: MTLTexture?
+    private let gates: [Float]
     private let origin: V3
     private var groups = [Group]()
     private var species = [Species]()
@@ -113,6 +116,7 @@ import simd
         let vb: MTLBuffer
         let road,junctions,overview,ao,bed,wide: MTLTexture
         let space: Space
+        let paint: [Float]
     }
     nonisolated static func buffer(_ device:MTLDevice,_ data:Data) throws -> MTLBuffer {
         guard !data.isEmpty, let b=data.withUnsafeBytes({ device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared) }) else {
@@ -124,7 +128,8 @@ import simd
         self.device=device
         self.origin=V3(origin)
         self.code=code
-        let mesa=code=="VOGS"
+        let district=DesertDistrict.find(code)
+        let mesa=district != nil, mojave=district?.hasStage == true
         let kit=try JSONDecoder().decode(Kit.self,from:store.manifest(code+"-kit"))
         self.kit=kit
         towers=mesa ? try RegionTowers(kit.towers ?? [],store:store,device:device):nil
@@ -166,6 +171,16 @@ import simd
         ink=try texture("inscriptions")
         board=try texture(mesa ? "fractures":"waysides",!mesa)
         grit=try texture(mesa ? "landform":"scree")
+        if mojave {
+            struct Survey: Decodable { let gates:[Float] }
+            let entry=try JSONDecoder().decode(Survey.self,from:store.manifest(code+"-region"))
+            guard let plates=kit.plates, !plates.isEmpty, entry.gates.count==8,
+                  plates.allSatisfy({ $0.count==8 && $0[2]>0 && $0[3]>0 }) else {
+                throw ParkContentError.invalid("Incomplete paving or finish lines for "+code)
+            }
+            gates=entry.gates
+            paving=try texture("paving")
+        } else { gates=[]; paving=nil }
         var indices=[UInt16]()
         for z in 0..<32 {
             for x in 0..<32 {
@@ -183,12 +198,12 @@ import simd
             if fs != "countryCut" {
                 d.colorAttachments[0].pixelFormat = .rgba16Float
                 d.rasterSampleCount = samples
-                d.isAlphaToCoverageEnabled = samples > 1 && fs == "mesaStandFragment"
+                d.isAlphaToCoverageEnabled = samples > 1 && (fs == "mesaStandFragment" || (fs == "mojaveFragment" && vs == "standVertex"))
             }
             return try device.makeRenderPipelineState(descriptor:d)
         }
-        field=try pipe("countryVertex",mesa ? "mesaFragment":"countryFragment")
-        canopy=try pipe("standVertex",mesa ? "mesaStandFragment":"standFragment")
+        field=try pipe("countryVertex",mojave ? "mojaveFragment":mesa ? "mesaFragment":"countryFragment")
+        canopy=try pipe("standVertex",mojave ? "mojaveFragment":mesa ? "mesaStandFragment":"standFragment")
         soilDepth=try pipe("countryDepth","countryCut")
         foliageDepth=try pipe("standDepth","countryCut")
     }
@@ -265,7 +280,7 @@ import simd
         groups=catalogue
         species=kinds
     }
-    func install(_ p:RegionPatch) throws {
+    func install(_ p:RegionPatch,roadPaint:Data) throws {
         guard p.code==code,p.vb.count==p.blocks.count*1089*32,p.blocks.allSatisfy({ $0.count==8 && $0[0]>=0 && Int($0[0])+1089<=p.vb.count/32 }),
               p.scale>0,p.overview.count>=3,p.actors.count%40==0,p.horizon.count%8==0 else { throw ParkContentError.invalid("Malformed terrain patch") }
         try register(p.meshNames)
@@ -273,9 +288,22 @@ import simd
         let walk=p.gapToWalk(x:p.x,z:p.z) > -1950
         let skull=p.hasSkullRim && p.gapToSkull(x:p.x,z:p.z) > -816
         let space=Space(origin:V4(origin,Float(1/p.scale)),center:V4(Float(p.x),Float(p.z),walk ? 1:0,skull ? 1:0),
-                        panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),towers != nil ? -1:(p.valleyBed == nil ? 0:1)))
-        let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(p.mask,1024),junctions:texture(p.junctions,512),
-                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.mesaDelta ?? p.alt,257,float:true),wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,float:true),space:space)
+                        panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),
+                                    DesertDistrict.find(code)?.material ?? (p.valleyBed == nil ? 0:1)))
+        // Select apron images independently for each viewport. The last two
+        // vectors are the timing lines and must remain clear in Explore.
+        var paint=[Float]()
+        if let plates=kit.plates {
+            let x=Float(p.x), z=Float(p.z)
+            for b in plates where x>=b[0]-307 && x<=b[0]+b[2]+307 && z>=b[1]-307 && z<=b[1]+b[3]+307 {
+                paint.append(contentsOf:b)
+                if paint.count==32 { break }
+            }
+            paint.append(contentsOf:repeatElement(0,count:32-paint.count))
+            paint.append(contentsOf:p.stage ? gates : [Float](repeating:0,count:8))
+        }
+        let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(roadPaint,1024),junctions:texture(p.junctions,512),
+                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.mesaDelta ?? p.alt,257,float:true),wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,float:true),space:space,paint:paint)
         surface=next
         towers?.request(x:p.x,z:p.z)
         eyeAt=SIMD2(repeating:.infinity)
@@ -371,6 +399,13 @@ import simd
             e.setFragmentTexture(fieldData.ao,index:18)
             e.setFragmentTexture(grit,index:19)
             if towers != nil { e.setFragmentTexture(board,index:20) }
+            if let paving {
+                e.setFragmentTexture(paving,index:21)
+                e.setFragmentTexture(ink,index:5)
+                fieldData.paint.withUnsafeBytes { bytes in
+                    if let data=bytes.baseAddress { e.setFragmentBytes(data,length:bytes.count,index:9) }
+                }
+            }
         }
         e.setRenderPipelineState(shadows ? soilDepth:field)
         e.setVertexBuffer(fieldData.vb,offset:0,index:0)

@@ -37,7 +37,7 @@ struct FieldbookMap: View {
                     var border = Path(visible)
                     border.addPath(Path(atlas.outline))
                     world.fill(border,with:.color(ink.opacity(0.66)),style:FillStyle(eoFill:true))
-                    for line in atlas.lines where line.bounds.intersects(visible) && (atlas.code=="VOGS" || line.kind<=2 || book.zoom>3) {
+                    for line in atlas.lines where line.bounds.intersects(visible) && (DesertDistrict.find(atlas.code) != nil || line.kind<=2 || book.zoom>3) {
                         world.stroke(Path(book.zoom>3 ? line.ink:line.thumbnail),
                                      with:.color(line.kind == 0 ? ink.opacity(0.7):.white.opacity(0.76)),
                                      lineWidth:(line.kind==0 ? 1.6:0.85)/scale)

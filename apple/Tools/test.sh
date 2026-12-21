@@ -19,11 +19,14 @@ Geometry/Tests/cast.sh "$bundle"
 "${swift[@]}" Platform/GamePad.swift Tests/PadTests.swift -o .build/pad-tests
 .build/pad-tests
 /usr/bin/python3 -B Tools/stage_routes.py .. .build/routes
-"${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
-    -import-objc-header Core/Explore.h -o .build/race-tests
+"${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
+    -import-objc-header Core/Explore.h -lz -o .build/race-tests
 .build/race-tests .build/routes
-"${swift[@]}" World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RacePresentationTests.swift \
-    -import-objc-header Core/Explore.h -o .build/presentation-tests
+"${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Parkbound/RaceSession.swift Tests/OpenStageTests.swift \
+    -import-objc-header Core/Explore.h -lz -o .build/open-stages
+.build/open-stages .build/routes
+"${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RacePresentationTests.swift \
+    -import-objc-header Core/Explore.h -lz -o .build/presentation-tests
 .build/presentation-tests .build/routes
 bash Tests/test-controls.sh .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Renderer/RaceLandscape.swift \

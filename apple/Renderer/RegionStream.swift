@@ -10,9 +10,11 @@ import simd
     private struct Ready:Sendable {
         let patch:RegionPatch
         let contact:RegionContact
+        let roadPaint:Data
         init(_ patch:RegionPatch) throws {
             self.patch=patch
             contact=try patch.contact()
+            roadPaint=patch.roadPaint()
         }
         var center:Point { [patch.x,patch.z] }
     }
@@ -39,10 +41,11 @@ import simd
     private(set) var lastError:String?
     private(set) var builds=0
     private(set) var restored=0
-    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,ground:SkullRockGround,samples:Int = 1) throws {
+    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,ground:SkullRockGround,samples:Int = 1,
+         stage:Bool = false) throws {
         self.ground=ground
-        let code=ground.code == "VOGS" ? "VOGS":"JOTR"
-        worker=RegionWorker(content:store,script:store.root.appendingPathComponent("region-worker.js"),code:code)
+        let code=ground.regionCode
+        worker=RegionWorker(content:store,script:store.root.appendingPathComponent("region-worker.js"),code:code,stage:stage)
         draws=try RegionDraws(device:device,library:library,store:store,origin:ground.regionOrigin,code:code,samples:samples)
     }
     private func distance(_ a:Point,_ b:Point)->Double { simd_abs(a-b).max() }
@@ -53,7 +56,7 @@ import simd
         failedAt=nil
     }
     private func commit(_ ready:Ready) throws {
-        try draws.install(ready.patch)
+        try draws.install(ready.patch,roadPaint:ready.roadPaint)
         ground.install(ready.contact)
         if let current { spare=current }
         current=ready
@@ -175,5 +178,58 @@ import simd
         } else if d>followRadius {
             request(p,preview:false)
         }
+    }
+}
+
+extension RegionPatch {
+    /// The stage polylines are sampled to a decimetre. At kart height the
+    /// resulting sawtooth is nearly as wide as the centre stripe. Filter
+    /// the signed distance for paint only, off the rendering thread. Keep
+    /// the byte-exact worker output for wheels, banking and barriers.
+    func roadPaint() -> Data {
+        guard DesertDistrict.find(code)?.hasStage == true else { return mask }
+        let side=1024, radius=8
+        guard mask.count==4*side*side else { return mask }
+        var paint=mask
+        mask.withUnsafeBytes { raw in
+            let source=raw.bindMemory(to:UInt8.self)
+            paint.withUnsafeMutableBytes { bytes in
+                let target=bytes.bindMemory(to:UInt8.self)
+                func sample(_ k:Int) -> Int { Int(source[k]) * 32 + Int(source[k+1] >> 3) }
+                // Separable triangular kernel on half-metre cells. Stop at
+                // another road, a switchback or a tight bend. Both samples
+                // must belong to the road so a fork cannot pull a stripe.
+                for pitch in [4,4*side] {
+                    let input=pitch == 4 ? mask : Data(bytes)
+                    input.withUnsafeBytes { block in
+                        let field=block.bindMemory(to:UInt8.self)
+                        func value(_ k:Int) -> Int { Int(field[k]) * 32 + Int(field[k+1] >> 3) }
+                        for y in radius..<(side-radius) {
+                            for x in radius..<(side-radius) {
+                                let k=(side*y+x)*4, kind=source[k+1]&7
+                                guard kind==5 || kind==6 else { continue }
+                                let v=value(k)
+                                guard abs(v-4096)<7*384 else { continue }
+                                var correction=0, weights=radius+1
+                                for i in 1...radius {
+                                    let u=k-pitch*i, w=k+pitch*i
+                                    guard source[u+1]&7==kind, source[w+1]&7==kind else { break }
+                                    let delta=value(u)+value(w)-2*v
+                                    guard abs(delta)<100 else { break }
+                                    correction+=delta*(radius+1-i)
+                                    weights+=2*(radius+1-i)
+                                }
+                                let smoothed=v+(correction+(correction<0 ? -1:1)*weights/2)/weights
+                                let base=sample(k)
+                                let clamped=min(base+31,max(base-31,smoothed))
+                                target[k]=UInt8(clamped>>5)
+                                target[k+1]=UInt8((clamped&31)<<3)|kind
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return paint
     }
 }

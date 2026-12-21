@@ -68,7 +68,7 @@ struct RoadSurveyView: View {
     private var header:some View {
         HStack(alignment:.top,spacing:13) {
             VStack(alignment:.leading,spacing:3) {
-                Text("MOJAVE MADNESS    /    TERRAIN PREVIEW").font(rtFace(14)).tracking(1.9).foregroundStyle(rtGold)
+                Text("MOJAVE MADNESS    /    TERRAIN MAP").font(rtFace(14)).tracking(1.9).foregroundStyle(rtGold)
                 Text(place.title).font(rtTitle(53)).foregroundStyle(rtCream)
                 Text(place.area).font(rtFace(18)).foregroundStyle(rtCream)
             }.shadow(color:.black.opacity(0.38),radius:4,y:2)
@@ -208,7 +208,7 @@ struct RoadSurveyView: View {
                 })
             }.frame(height:66)
             HStack {
-                Text("Proposed route   ·   Not playable yet")
+                Text("Back to choose Race or Explore")
                 Spacer()
                 Text("USGS 3DEP   ·   Relief exaggerated")
             }.font(rtFace(14)).foregroundStyle(rtCream.opacity(0.76))

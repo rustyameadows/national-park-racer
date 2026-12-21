@@ -2,6 +2,40 @@ import CryptoKit
 import Foundation
 import zlib
 
+/// Districts with no resident walking mesh. Keep the coordinate frame and the
+/// independently pinned coverage together. A stage uses the same frame as its
+/// Explore survey, with its own road grades, widths and placed objects.
+struct DesertDistrict: Sendable {
+    let code, name, park: String
+    let utm: SIMD3<Double>
+    let arrival: SIMD2<Double>
+    let bearing: Double
+    let cells, lines, stops, guides, samples, landmarks: Int
+    var hasStage: Bool { code != "VOGS" }
+    // Positive park indices are reserved for the static race/walk meshes.
+    var material: Float {
+        switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4; default: -1 }
+    }
+    var bounds: SIMD4<Double> {
+        hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
+    }
+
+    static let cedar = DesertDistrict(code:"VOGS",name:"Cedar Mesa",park:"Southern Utah",
+        utm:[594000,4126000,1500],arrival:[208.5,377.1],bearing:0.705,
+        cells:168,lines:11,stops:10,guides:10,samples:192_375,landmarks:5)
+    static let amboy = DesertDistrict(code:"AMBO",name:"Amboy Crater",park:"Route 66",
+        utm:[611000,3823000,200],arrival:[-16,-358],bearing:-2.94,
+        cells:104,lines:13,stops:12,guides:4,samples:6_613,landmarks:4)
+    static let kelso = DesertDistrict(code:"KELS",name:"Kelso Dunes",park:"Mojave National Preserve",
+        utm:[617000,3864000,700],arrival:[102.5,917.5],bearing:0.887,
+        cells:158,lines:5,stops:11,guides:3,samples:13_948,landmarks:3)
+    static let artists = DesertDistrict(code:"ARTD",name:"Artists Drive",park:"Death Valley",
+        utm:[516000,4024000,0],arrival:[1698,-285],bearing:1.142,
+        cells:79,lines:9,stops:10,guides:8,samples:60_804,landmarks:3)
+    static let all = [cedar,amboy,kelso,artists]
+    static func find(_ code: String) -> DesertDistrict? { all.first { $0.code == code } }
+}
+
 /// A block in web/gpu/build/blocks.py. Metadata is checked before allocating
 /// the destination. Chunk paths are derived from the compressed data digest.
 struct ParkBlock: Decodable, Sendable {

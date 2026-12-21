@@ -44,15 +44,17 @@ import Foundation
             for (j,stop) in trip.stops.enumerated() {
                 atlas.select(j)
                 precondition(stop.name==atlas.selected.name)
-                test(.west,stop.race.map(RoadAction.race))
+                let study=RoadStudy(rawValue:stop.id)
+                let action=stop.race ?? study?.code, visit=stop.explore ?? study?.code
+                test(.west,action.map(RoadAction.race))
                 if stop.explore == "VOGS" { precondition(atlas.utahStart == (stop.id == "valley-of-the-gods" ? 1:0)) }
-                test(.north,stop.explore.map(RoadAction.explore))
-                if let race=stop.race { playable.insert(race) }
-                if let code=stop.explore { exploration.insert(code) }
+                test(.north,visit.map(RoadAction.explore))
+                if let race=action { playable.insert(race) }
+                if let code=visit { exploration.insert(code) }
                 test(.accept,stop.race.map(RoadAction.race) ?? stop.explore.map(RoadAction.explore))
-                if !atlas.selected.playable, let expected=RoadStudy(rawValue:stop.id) {
+                if let expected=study {
                     guard let survey=atlas.survey else { fatalError("Missing survey for "+stop.name) }
-                    precondition(survey.place==expected && !atlas.selected.playable)
+                    precondition(survey.place==expected && atlas.selected.playable)
                     for wide in [false,true] {
                         let (grid,values)=try survey.terrain.unpack(wide:wide)
                         precondition(grid.pitch == (wide ? 16 : [2,3,4][expected.index]))
@@ -79,16 +81,16 @@ import Foundation
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==7 && exploration==["JOTR","OLYM","YOSE","VOGS"])
+        precondition(playable.count==10 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD"])
         test(.rb,nil)
-        precondition(atlas.pins.count==13)
+        precondition(atlas.pins.count==16)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==7)
+        precondition(atlas.pins.count==10)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             test(.north,p.explore.map(RoadAction.explore))
@@ -98,12 +100,12 @@ import Foundation
         test(.back,.close)
         let missing=RoadTrips(url:url,surveyURL:nil)
         missing.openTrip(0); missing.select(1); missing.activate()
-        precondition(missing.survey==nil && missing.stop==2)
+        precondition(missing.survey==nil && missing.selected.race=="AMBO" && missing.primary=="Quick Race")
         let invalid=RoadTrips(url:url,surveyURL:url)
         invalid.openTrip(0); invalid.select(1); invalid.activate()
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
-        precondition(fallback.section == .races && fallback.pins.count==13)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 3 Mojave previews at both scales, 13 races, 4 Explore launches, 7 area entries and offline fallback passed")
+        precondition(fallback.section == .races && fallback.pins.count==16)
+        print("10 trips, 40 ordered stops, 10 terrain grids, 3 Mojave surveys at both scales, 16 races, 7 Explore launches, 10 area entries and offline fallback passed")
     }
 }

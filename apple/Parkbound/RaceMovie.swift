@@ -56,10 +56,7 @@ import SwiftUI
         state.screen(.driving)
         let race = try RaceSession(code: shot.code, driver: shot.driver, mode: .watch, difficulty: trip.level,
                                    backRow: trip.lastRow, itemSeed: shot.seed, rules: .full)
-        state.circuit = stride(from: 0, to: race.route.points.count, by: 4).map {
-            let point = race.route.points[$0]
-            return SIMD2(point.x, point.z)
-        }
+        state.circuit = race.route.mapTrace
         let assets = try DriveAssets.load(driver: shot.driver, course: shot.code, rivals: true)
         guard race.karts.count == 12, assets.actor == shot.driver, assets.race?.code == shot.code,
               Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys) else {

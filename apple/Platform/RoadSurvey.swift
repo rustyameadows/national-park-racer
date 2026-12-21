@@ -4,6 +4,7 @@ import Observation
 enum RoadStudy: String, CaseIterable, Sendable {
     case amboy = "amboy-crater", kelso = "kelso-dunes", artists = "artists-drive"
 
+    var code:String { switch self { case .amboy:"AMBO"; case .kelso:"KELS"; case .artists:"ARTD" } }
     var index:Int { switch self { case .amboy: 0; case .kelso: 1; case .artists: 2 } }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park"][index] }
@@ -20,7 +21,7 @@ enum RoadStudy: String, CaseIterable, Sendable {
             self.note=note
         }
     }
-    // Interpretive stops on the proposed stage. Distances follow the
+    // Interpretive stops on the stage. Distances follow the
     // original station axis. The Palette spur is not part of the race line.
     var stops: [Stop] {
         switch self {

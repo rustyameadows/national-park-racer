@@ -21,6 +21,8 @@ final class RegionContact: Sendable {
     var radius: Double { Double(width/2) }
     private let height: [Float]
     private let mask: Data
+    private let spans: [[Double]]
+    private let courts, flares: Bool
     private struct Solid: Sendable {
         let point: GroundPoint
         let radius, top: Double
@@ -30,29 +32,35 @@ final class RegionContact: Sendable {
 
     // The first drive is created before the stream starts. Restrict its
     // temporary contact to a surveyed apron, cut from the same worker grid.
-    init(arrival content: ParkContent) throws {
+    init(arrival content: ParkContent, district: DesertDistrict) throws {
         struct Arrival: Decodable {
             struct Sheet: Decodable { let x,z:Double, alt:[Float], type:[UInt8] }
             let start: Sheet
         }
-        let pad = try JSONDecoder().decode(Arrival.self,from:content.manifest("VOGS-contacts")).start
-        guard pad.x == 208, pad.z == 377, pad.alt.count == 289, pad.type.count == 289,
+        let pad = try JSONDecoder().decode(Arrival.self,from:content.manifest(district.code+"-contacts")).start
+        guard pad.x == district.arrival.x.rounded(.towardZero), pad.z == district.arrival.y.rounded(.towardZero),
+              pad.alt.count == 289, pad.type.count == 289,
               pad.alt.allSatisfy({ abs($0) < 1000 }), pad.type.allSatisfy({ $0 <= 6 }) else {
-            throw ParkContentError.invalid("Moki Dugway arrival")
+            throw ParkContentError.invalid(district.name+" arrival")
         }
-        code = "VOGS"
+        code = district.code
+        spans = []; courts = false; flares = true
         width = 17
         center = SIMD2(pad.x,pad.z)
         height = pad.alt
         mask = Data(pad.type)
         grid = [:]
     }
-    init(x: Double, z: Double, alt: Data, type: Data, mask: Data, colliders: Data, valleyBed: Data?, code: String = "JOTR") throws {
+    init(x: Double, z: Double, alt: Data, type: Data, mask: Data, colliders: Data, valleyBed: Data?,
+         code: String = "JOTR", spans: [[Double]] = [], courts: Bool = false, flares: Bool = false) throws {
         let invalid = ParkContentError.invalid("Incomplete regional contact sheet")
         guard abs(x)<100_000, abs(z)<100_000, alt.count == 257*257*4, type.count == 257*257,
               mask.count == 1024*1024*4, colliders.count.isMultiple(of:20), colliders.count <= 20*65536,
-              valleyBed == nil || valleyBed?.count == alt.count else { throw invalid }
+              spans.allSatisfy({ $0.count == 10 }), valleyBed == nil || valleyBed?.count == alt.count else { throw invalid }
         self.code = code
+        self.spans = spans
+        self.courts = courts
+        self.flares = flares
         width = 257
         center = SIMD2(x,z)
         self.mask = mask
@@ -94,7 +102,18 @@ final class RegionContact: Sendable {
               center.x<1088 || center.y <= -128 else { return 10000 }
         return max(Self.insetOutline(p),distance(p)-100)
     }
+    /// A bridge is an independent banked plane above the wash. Use its
+    /// actual skew and the worker's mode-specific width on both approaches.
+    private func deck(_ p: GroundPoint) -> Double? {
+        for b in spans {
+            let u = (p.x-b[0])*b[2]+(p.y-b[1])*b[3]
+            let v = (p.y-b[1])*b[2]-(p.x-b[0])*b[3]
+            if abs(u-b[8]*v) < b[7]+0.19, abs(v) < b[9]+0.125 { return b[4]+b[5]*u+b[6]*v }
+        }
+        return nil
+    }
     func altitude(_ p: SIMD2<Double>) -> Double {
+        if let top = deck(p) { return top }
         let u = p.x-center.x+radius, v = p.y-center.y+radius
         guard u>=0, v>=0, u<2*radius, v<2*radius else { return .nan }
         let i = Int(u), j = Int(v), k = i+j*width
@@ -112,18 +131,27 @@ final class RegionContact: Sendable {
         let j = Int(floor((p.y-center.y)*2+0.5))+512
         return (i+1024*j)*4
     }
-    // Utah uses the blue channel to widen the Dugway's hairpins, not for water.
-    func water(_ p: SIMD2<Double>) -> Double { code == "VOGS" ? 0 : Double(mask[index(p)+2])/255 }
+    // The blue channel stores extra road width on graded desert approaches.
+    func water(_ p: SIMD2<Double>) -> Double { flares ? 0 : Double(mask[index(p)+2])/255 }
     func surface(_ p: SIMD2<Double>, margin: Double = 0) -> UInt8 {
         if width == 17 {
             guard distance(p) <= radius else { return 0 }
             return mask[Int(floor(p.x-center.x+8.5))+width*Int(floor(p.y-center.y+8.5))]
         }
+        if deck(p) != nil { return 5 }
         let i = index(p), v = Int(mask[i+1]), kind = v & 7
+        if courts {
+            switch mask[i+3] {
+            case 249: return 5
+            case 248: return 6
+            case 247: return 0
+            default: break
+            }
+        }
         if kind != 0 {
             let d = abs(32*(Int(mask[i])-128)+(v>>3))
             let width = kind == 6 ? 3.64 : kind == 5 ? 2.85 : kind == 2 ? 1.2192 : 2.35
-            let flare = code == "VOGS" ? Double(mask[i+2])/24 : 0
+            let flare = flares ? Double(mask[i+2])/24 : 0
             if Double(d)/384 < width+flare+0.14*margin {
                 switch kind {
                 case 2,3,5,6: return 5
@@ -134,7 +162,7 @@ final class RegionContact: Sendable {
             }
         }
         if Double(mask[i+3]) < 8+margin { return 1 }
-        return code != "VOGS" && mask[i+2]>75 ? 4:0
+        return !flares && mask[i+2]>75 ? 4:0
     }
     func top(_ p: SIMD2<Double>, floor: Double, limit: Double, tires: Bool) -> Double {
         guard let near = grid[cell(p,size:6)] else { return floor }
@@ -202,7 +230,7 @@ final class RegionalTerrain: Sendable {
         self.boundary = boundary
         bounds = boundary.bounds
         granite = code == "JOTR" ? try RegionalGranite(content:content,datum:boundary.datum) : nil
-        if code == "VOGS" { install(try RegionContact(arrival:content)) }
+        if let district = DesertDistrict.find(code) { install(try RegionContact(arrival:content,district:district)) }
     }
     func install(_ patch: RegionContact) {
         guard patch.code == code else { return }
@@ -253,7 +281,7 @@ private struct ParkBoundary: Sendable {
     let rows: [Int:[Edge]]
     init(content: ParkContent, code: String) throws {
         let survey = try JSONDecoder().decode(Survey.self,from:content.manifest(code+"-region"))
-        guard survey.bounds.count==4, survey.utm.count==3, survey.utm[2]==(code=="VOGS" ? 1500:1270),
+        guard survey.bounds.count==4, survey.utm.count==3, survey.utm[2]==(DesertDistrict.find(code)?.utm.z ?? 1270),
               survey.bounds[2]>0, survey.bounds[3]>0 else { throw ParkContentError.invalid("Regional datum") }
         bounds = SIMD4(survey.bounds)
         datum = survey.utm[2]

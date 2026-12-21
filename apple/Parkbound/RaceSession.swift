@@ -36,6 +36,9 @@ struct RaceEffect {
 }
 
 struct RaceHUD {
+    var remainingMetres: Double?
+    var section: String?
+    var isStage: Bool { remainingMetres != nil }
     var lap = 1, place = 1, total = 1, boosts = 1, countdown = 3
     var elapsed = 0.0, drift = 0.0, boost = 0.0, progress = 0.0, speed = 0.0
     var finished = false, watching = false
@@ -260,7 +263,7 @@ private struct Car {
         let crossing = time - tick + tick * (line - old) / (now - old)
         if nextMark > 0 {
             laps.append(crossing - lapStart)
-            if laps.count == 3 { finish = crossing }
+            if laps.count == route.lapCount { finish = crossing }
         }
         lapStart = crossing
     }
@@ -459,6 +462,10 @@ private struct Car {
         }
         let delta = (speed < 0 ? -tick : tick) * sqrt(max(0, speed * speed - 0.78 * lateral * lateral)) / ratio
         station += delta
+        if route.isStage && station < -27 {
+            station = -27
+            speed = max(0,speed)
+        }
         if !guided && path == 0 && lane < -0.65 && (input.targetLane == nil || input.fork) {
             for (index, fork) in route.branches.enumerated() where start <= fork.start && start + delta > fork.start {
                 let gust = time.truncatingRemainder(dividingBy: 4) < 3.1
@@ -716,10 +723,9 @@ final class RaceSession {
 
     private var elapsed: Double { Double(max(0, ticks - countdownTicks)) * tick }
 
-    /// Short signed distance from car a to car b across the seam, including lapped traffic.
+    /// Only closed circuits have lapped traffic across a seam.
     private func gap(_ a: Car, _ b: Car) -> Double {
-        let d = b.station - a.station
-        return d - (d / route.length).rounded() * route.length
+        route.gap(b.station-a.station)
     }
 
     /// All cars plan from the same pre-tick snapshot. Different reaction times,
@@ -989,7 +995,9 @@ final class RaceSession {
         }
         hud.place = ahead + 1
         hud.total = field.count
-        hud.lap = min(3, player.laps.count + 1)
+        hud.lap = min(route.lapCount, player.laps.count + 1)
+        hud.section = route.sector(player.station)
+        hud.remainingMetres = route.isStage ? (finished ? 0:route.remaining(player.station)) : nil
         hud.laps = player.laps
         hud.finished = finished
         hud.elapsed = finished ? player.finish : elapsed
@@ -1155,7 +1163,8 @@ private struct Wake {
 private extension RaceSession {
     func itemMatrix(_ station: Double, lane: Double, path: Int = 0) -> simd_float4x4 {
         let basis = route.facing(station, path: path)
-        let point = route.axis(station, path: path) + basis.columns.0 * Float(lane) + basis.columns.1 * 0.014
+        var point = route.axis(station, path: path) + basis.columns.0 * Float(lane) + basis.columns.1 * 0.014
+        if let height = route.stageHeight(point) { point.y = height }
         return simd_float4x4(SIMD4(basis.columns.0, 0), SIMD4(basis.columns.1, 0),
                              SIMD4(basis.columns.2, 0), SIMD4(point, 1))
     }
@@ -1176,11 +1185,12 @@ private extension RaceSession {
                 field[i].badge.random = seed &+ (UInt64(i + 1) &* 0x9e37_79b9_7f4a_7c15)
             }
         }
-        let rows = supplyRows[route.code] ?? []
+        let rows = route.stage?.rows ?? supplyRows[route.code] ?? []
         if !newRace && !rows.isEmpty {
             for i in field.indices {
                 let s = field[i].station / route.length
-                let passed = Int(floor(s)) * rows.count + rows.count { $0 <= s - floor(s) }
+                let passed = route.isStage ? rows.count { $0 <= s } :
+                    Int(floor(s)) * rows.count + rows.count { $0 <= s - floor(s) }
                 field[i].badge.row = max(field[i].badge.row, passed)
             }
         }
@@ -1203,6 +1213,7 @@ private extension RaceSession {
         var order = [(Double, Int, Int)]()
         for i in field.indices where !field[i].finish.isFinite {
             let car = field[i], row = car.badge.row
+            if route.isStage && row >= count { continue }
             let first = (row % count) * 4
             let line = Double(row / count) * route.length + pickups[first].station
             guard car.station >= line else { continue }
@@ -1250,6 +1261,7 @@ private extension RaceSession {
         let count = pickups.count / 4
         guard count > 0 else { return aim }
         let row = car.badge.row, first = (row % count) * 4
+        if route.isStage && row >= count { return aim }
         let distance = Double(row / count) * route.length + pickups[first].station - car.station
         guard (0...33).contains(distance) else { return aim }
         var best = aim, price = Double.infinity
@@ -1274,7 +1286,7 @@ private extension RaceSession {
         for roll in rolls where roll.owner != i && roll.path == car.path {
             let closing = car.speed - roll.pace
             guard abs(closing) > 1 else { continue }
-            let eta = remainder(roll.station - car.station, route.length) / closing
+            let eta = route.gap(roll.station - car.station) / closing
             let lane = roll.lane + roll.velocity * eta
             if eta >= 0 && eta < soon && abs(lane - car.lane) <= 2.44 {
                 soon = eta
@@ -1342,7 +1354,7 @@ private extension RaceSession {
             var velocity = fast ? clamp(24 * sin(car.slip) + 0.39 * car.lateral, -12, 12)
                                 : 1.25 * cos(2.58 * Double(shotNumber))
             if let target {
-                let distance = route.wrapped(field[target].station - station)
+                let distance = route.ahead(field[target].station - station)
                 velocity = clamp((field[target].lane - car.lane) * 37 / max(5, distance), -11, 11)
             }
             shotNumber += 1
@@ -1387,7 +1399,7 @@ private extension RaceSession {
         let car = field[i]
         let radius = 17.8 * min(1, (elapsed - car.badge.usedAt + 0.014) / 0.31)
         func swept(_ station: Double, _ lane: Double) -> Bool {
-            let d = route.wrapped(station - car.station)
+            let d = route.ahead(station - car.station)
             return d > 0.25 && d < radius && abs(lane - car.lane) < 1.5 + 0.28 * d
         }
         for j in field.indices where j != i && !field[j].finish.isFinite && field[j].path == car.path {
@@ -1403,7 +1415,7 @@ private extension RaceSession {
     func advanceRoll(_ object: inout RollingItem) -> Bool {
         guard elapsed - object.born <= object.duration else { return false }
         if let target = object.target {
-            let car = field[target], distance = route.wrapped(car.station - object.station)
+            let car = field[target], distance = route.ahead(car.station - object.station)
             if distance < 5 || distance > 65 || car.finish.isFinite || car.path != object.path {
                 object.target = nil
             } else {
@@ -1422,6 +1434,7 @@ private extension RaceSession {
             ratio = route.ratio(object.station, lane: object.lane)
         }
         object.station += tick * object.pace / ratio
+        if route.isStage && (object.station < -27 || object.station > route.length) { return false }
         object.lane += tick * object.velocity
         let edge = object.path == 0 ? 4.85 : 3.02
         if abs(object.lane) > edge {
@@ -1436,7 +1449,7 @@ private extension RaceSession {
         for j in field.indices where j != object.owner && !field[j].finish.isFinite {
             let car = field[j]
             guard car.path == object.path, car.hop + car.rampLift <= 0.155,
-                  abs(remainder(car.station - object.station, route.length)) < 4 else { continue }
+                  abs(route.gap(car.station - object.station)) < 4 else { continue }
             let model = itemMatrix(car.station, lane: car.lane, path: car.path)
             let entering = model.columns.3 - previous
             let t = min(1, max(0, simd_dot(entering, segment) / max(0.000001, simd_length_squared(segment))))

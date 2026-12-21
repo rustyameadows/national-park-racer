@@ -212,6 +212,7 @@ struct FieldbookView: View {
                 Text("Letters from Hidden Valley").font(titleFace(33))
                 Text("Open the fieldbook in Joshua Tree to investigate five missing belongings.")
                 if book.session.inUtah { Text("Try a photo assignment at Muley Point, Dugway Summit or Castle Butte.").foregroundStyle(mint) }
+                else if book.session.inDesert { Text("Try a photo assignment for \(book.session.stop.park) or revisit a saved view.").foregroundStyle(mint) }
                 else { Text("Local Lost & Found requests are still available on this park’s map.").foregroundStyle(mint) }
             }.frame(height:514)
         }

@@ -131,11 +131,13 @@ final class Renderer {
     private let probeHeight: Float
     private let coat: Coat
     private let tracks: Tracks
+    private let secondTracks: Tracks?
     private let dust: Dust
     private let horizon: Horizon?
     private final class ViewState {
         var previous: Frame?
         var previousTick: UInt64?
+        var patchGeneration = -1
         var sampleIndex = 0
         var film: FilmTargets?
         var sunAnchor: V3?
@@ -161,7 +163,8 @@ final class Renderer {
     }
     private let companion: Companion?
     let territory: RegionStream?
-    private var patchGeneration = -1
+    let secondTerritory: RegionStream?
+    private var liveStage = false
     private let walkIndex: Int?
     var conditions = Conditions()
     var studio = false
@@ -200,8 +203,8 @@ final class Renderer {
         self.queue = queue
         queue.label = "Parkbound"
         let preferred = highDetail ? [4, 2] : [2, 4]
-        let utah = assets.ground.code == "VOGS"
-        let coverage = assets.race == nil && !utah ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
+        let desert = assets.ground.district != nil, stage = assets.race?.streamed == true
+        let coverage = assets.race == nil && !desert ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
         samples = coverage
         func pipeline(_ vertex: String, _ fragment: String? = nil, color: MTLPixelFormat = .rgba16Float,
                       depthTest: Bool = true, translucent: Bool = false) throws -> MTLRenderPipelineState {
@@ -243,6 +246,7 @@ final class Renderer {
             return result
         }
         func pattern(_ data: Data, _ name: String, size: Int = 1024) throws -> MTLTexture {
+            guard data.count == size*size*4 else { throw ParkContentError.invalid(name+" size") }
             let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:size,height:size,mipmapped:true)
             spec.usage = .shaderRead
             spec.storageMode = .shared
@@ -257,7 +261,7 @@ final class Renderer {
             command.commit()
             return result
         }
-        shaded = try pipeline("parkVertex",assets.race == nil ? "parkFragment":"raceOpaque")
+        shaded = try pipeline("parkVertex",assets.race == nil || stage ? "parkFragment":"raceOpaque")
         glass = try pipeline("parkVertex","glassFragment",translucent:true)
         masked = try pipeline("canopyVertex","canopyMask",color:.invalid)
         gather = try pipeline("skyVertex","gatherLight",depthTest:false)
@@ -288,7 +292,14 @@ final class Renderer {
                 origin:other.isWalk ? .zero:V3(10320,46,1800),light:pattern(other.transport,"Companion irradiance",size:2048),
                 leaves:plants,probe:other.probeRect,height:other.probeHeight)
         } else { companion=nil }
-        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,ground:assets.ground,samples:coverage):nil
+        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,
+            ground:assets.ground,samples:coverage,stage:stage):nil
+        if stage && split {
+            let secondGround = try SkullRockGround(content:assets.content,code:assets.ground.code)
+            secondTerritory = try RegionStream(device:device,library:library,store:assets.content,
+                ground:secondGround,samples:coverage,stage:true)
+            secondTracks = try Tracks(device:device,library:library)
+        } else { secondTerritory=nil; secondTracks=nil }
         secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0,samples:coverage) }
         contact = try map(assets.race == nil || split ? 1024 : (highDetail ? 2048 : 1536),"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
@@ -298,14 +309,14 @@ final class Renderer {
         transport = try pattern(assets.transport,"Skull Rock indirect illumination",size:2048)
         probeRect = assets.race?.probeRect ?? assets.probeRect
         probeHeight = assets.race?.probeHeight ?? assets.probeHeight
-        clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:assets.race != nil || walkIndex != nil,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
+        clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:!desert && (assets.race != nil || walkIndex != nil),.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         slopeMap = try Self.gradients(device:device,queue:queue,library:library,stone:stone)
         tracks = try Tracks(device:device,library:library)
         dust = try Dust(device:device,library:library,samples:coverage)
-        horizon = try utah ? nil : Horizon(device:device,library:library,content:assets.content)
+        horizon = try desert ? nil : Horizon(device:device,library:library,content:assets.content)
         coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor,samples:coverage)
         if let race = assets.race {
-            leaves = try pattern(assets.leaves,"Race foliage")
+            leaves = try stage ? MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true]) : pattern(assets.leaves,"Race foliage")
             road = try RaceDraws(device:device,library:library,landscape:race,samples:coverage)
             courseSun = race.sun
             courseData = V4(Float(race.index+1),race.scale,0,0)
@@ -313,9 +324,9 @@ final class Renderer {
         } else {
             leaves = try walkIndex != nil ? pattern(assets.leaves,"Walk foliage") : MTKTextureLoader(device:device).newTexture(data:assets.leaves,options:[.SRGB:false,.generateMipmaps:true])
             road = nil
-            courseSun = utah ? V3(0.88,0.825,0.72) : assets.explore?.sun ?? .zero
+            courseSun = assets.districtSun ?? assets.explore?.sun ?? .zero
             courseData = .zero
-            landscape = assets.explore == nil && !utah ? try GPUScene(device,assets.terrain,name:"Skull Rock") : nil
+            landscape = assets.explore == nil && !desert ? try GPUScene(device,assets.terrain,name:"Skull Rock") : nil
         }
         signs = try MTKTextureLoader(device:device).newTexture(data:assets.signs,options:[.SRGB:true,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         actor = assets.actor
@@ -367,7 +378,7 @@ final class Renderer {
             return V4(h,movement)
         }
         return Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
-                     sunView:sunlight(anchor,sun:sun,radius:66,staticRaceMapSize:ground.code == "VOGS" ? shadows.width:0),
+                     sunView:sunlight(anchor,sun:sun,radius:66,staticRaceMapSize:ground.district != nil ? shadows.width:0),
                      closeView:sunlight(p,sun:sun,radius:2.4),
                      model:matrix_identity_float4x4, eye:V4(eye,1),sun:V4(sun,0),
                      kart:V4(p,1),motion:V4(Float(pose.spinDistance),Float(pose.steer),Float(pose.charge),Float(actor)),
@@ -405,15 +416,45 @@ final class Renderer {
         return v
     }
 
+    private func stageCenter(_ race:RaceSession,_ seat:Int) -> SIMD2<Double> {
+        let p=race.karts[seat].position
+        return SIMD2(Double(p.x),Double(p.z))/race.route.scale
+    }
+    func startStage(_ race: RaceSession) async throws {
+        guard race.route.isStage else { return }
+        guard let territory, !race.isSplit || secondTerritory != nil else {
+            throw ParkContentError.invalid("Missing stage viewport")
+        }
+        let point=stageCenter(race,0)
+        async let first:Void=territory.start(at:point)
+        if let secondTerritory { try await secondTerritory.start(at:stageCenter(race,1)) }
+        try await first
+        liveStage=true
+    }
     private func drawPark(_ encoder:MTLRenderCommandEncoder, frame:Frame, eye:V3,
-                          shadow:Bool, glass:Bool = false, visit:ExploreSession?) {
-        let country:RegionDraws? = !studio && territory?.draws.active == true ? territory?.draws:nil
+                          shadow:Bool, glass:Bool = false, visit:ExploreSession?, seat:Int = 0) {
+        let stream = seat == 0 ? territory:secondTerritory
+        let country:RegionDraws? = !studio && stream?.draws.active == true ? stream?.draws:nil
         var f=frame
         func bind(_ f:inout Frame) {
             encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
         }
         if !glass,let country {
+            // A race keeps its authored scaled station, chassis and camera.
+            // Terrain, culling and road paint always use survey metres.
+            if frame.race.z>0 {
+                let k=frame.race.y
+                let scale=Matrix(diagonal:V4(k,k,k,1))
+                f.viewProjection=frame.viewProjection*scale
+                f.sunView=frame.sunView*scale
+                f.closeView=frame.closeView*scale
+                f.eye/=V4(k,k,k,1)
+                f.kart/=V4(k,k,k,1)
+                bind(&f)
+                country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye/k,shadows:shadow)
+                return
+            }
             bind(&f)
             country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadows:shadow)
         }
@@ -473,8 +514,18 @@ final class Renderer {
             eyeState.sunAnchor = nil
             eyeState.conditions = conditions
         }
-        if let territory,territory.generation != patchGeneration {
-            patchGeneration=territory.generation
+        let terrain = seat == 0 ? territory : secondTerritory
+        if let race,race.route.isStage {
+            guard let terrain else { throw ParkContentError.invalid("Missing race terrain") }
+            let point=stageCenter(race,seat)
+            if liveStage { terrain.follow(point,flight:false) }
+            else if terrain.needsRefresh(at:point) { try terrain.prepareCapture(at:point) }
+            guard terrain.draws.active,terrain.draws.towerCount>0 else {
+                throw ParkContentError.invalid("Missing stage skyline")
+            }
+        }
+        if let terrain,terrain.generation != eyeState.patchGeneration {
+            eyeState.patchGeneration=terrain.generation
             eyeState.sunAnchor=nil
         }
         let previousTick = eyeState.previousTick
@@ -501,7 +552,7 @@ final class Renderer {
         let aspect = Float(color.width)/Float(color.height)
         var f = race.map { raceFrame($0,camera,aspect:aspect,anchor:anchor,seat:seat) }
             ?? uniforms(pose:pose,camera:camera,ground:ground,aspect:aspect,anchor:anchor)
-        if ground.code == "VOGS" { f.race.x = -1 }
+        if let district=ground.district { f.race.x = district.material }
         if let walkIndex { f.race = V4(Float(walkIndex+1),1,0,Float(pose.ticks)/120) }
         f.weather = conditions.uniforms
         let seconds = race.map { $0.raceTime } ?? Double(pose.ticks)/120
@@ -564,7 +615,11 @@ final class Renderer {
             let d = f.viewProjection * V4(car.kart.x,car.kart.y+1.15,car.kart.z,1)
             return d.w > -1.7 && abs(d.x) < d.w+5.5 && abs(d.y) < d.w+6.2
         }
-        let mask = try race == nil ? tracks.encode(command:command,pose:pose,hubs:hubs) : stone
+        let mask: MTLTexture
+        if let race,race.route.isStage {
+            let tires = seat == 0 ? tracks : (secondTracks ?? tracks)
+            mask = try tires.encode(command:command,pose:pose,hubs:hubs,kart:race.karts[seat],scale:f.race.y)
+        } else { mask = try race == nil ? tracks.encode(command:command,pose:pose,hubs:hubs) : stone }
         for (index, target) in [shadows,contact].enumerated() {
             if index == 0 && !refresh { continue }
             let pass = MTLRenderPassDescriptor()
@@ -584,12 +639,12 @@ final class Renderer {
             if index == 0 {
                 encoder.setRenderPipelineState(masked)
                 encoder.setFragmentTexture(leaves,index:0)
-                if let road {
+                if let road, terrain == nil {
                     encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     road.draw(encoder,clip:f.sunView,eye:eye,shadows:true)
                 } else if region != nil || territory != nil {
-                    drawPark(encoder,frame:f,eye:eye,shadow:true,visit:explore)
+                    drawPark(encoder,frame:f,eye:eye,shadow:true,visit:explore,seat:seat)
                 } else { landscape?.draw(encoder,&f,clip:f.sunView) }
             } else {
                 for (mesh, var car) in rivals where simd_length(car.kart-f.kart)<31 {
@@ -640,12 +695,12 @@ final class Renderer {
         footprint.withUnsafeBytes { pass.setFragmentBytes($0.baseAddress!,length:$0.count,index:7) }
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
-        if let road {
+        if let road, terrain == nil {
             pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
         } else if region != nil || territory != nil {
-            drawPark(pass,frame:f,eye:eye,shadow:false,visit:explore)
+            drawPark(pass,frame:f,eye:eye,shadow:false,visit:explore,seat:seat)
             if walkIndex == nil && (territory?.draws.active != true || studio) { horizon?.draw(pass) }
         } else {
             landscape?.draw(pass,&f,clip:f.viewProjection)

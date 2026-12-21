@@ -149,6 +149,7 @@
 		0BB9C20D4360F51DD2E236DF /* ExploreLandscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreLandscape.swift; sourceTree = "<group>"; };
 		0CBE31FB8CC945430CC4F6A7 /* lap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = lap.wav; sourceTree = "<group>"; };
 		0D5C912A13EBA13BFD4176BF /* leaf_air.m4a */ = {isa = PBXFileReference; path = leaf_air.m4a; sourceTree = "<group>"; };
+		0FED0A19EAEBDD77BE630B39 /* Mojave.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Mojave.h; sourceTree = "<group>"; };
 		100738ED7950B80B5D1E7D90 /* valves.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = valves.wav; sourceTree = "<group>"; };
 		1030CB4E2BAF5CD71B29966D /* FreestyleChallenges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreestyleChallenges.swift; sourceTree = "<group>"; };
 		1AA7E2AC56C7C17BF2C1BAB1 /* SkullRockMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkullRockMesh.swift; sourceTree = "<group>"; };
@@ -415,6 +416,7 @@
 				7E4026F43E711406CF1A3888 /* Kart.h */,
 				356AD58B50168409279D91A4 /* Land.h */,
 				235D17EC47C2464CE8FEE979 /* Mesh.swift */,
+				0FED0A19EAEBDD77BE630B39 /* Mojave.h */,
 				C3A407039B0A73769353C6B7 /* Park.metal */,
 				3E27D5476AD4595F2A6C2BBA /* Race.h */,
 				1B6AE91C921CA91FFDAE7515 /* RaceDraws.swift */,
@@ -823,7 +825,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -843,7 +845,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.8.2;
+				MARKETING_VERSION = 0.9.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
@@ -898,7 +900,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -924,7 +926,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.8.2;
+				MARKETING_VERSION = 0.9.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

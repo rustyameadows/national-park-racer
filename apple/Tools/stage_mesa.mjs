@@ -10,10 +10,10 @@ const [gpu,worker]=process.argv.slice(2);
 const {load} = await import(pathToFileURL(join(gpu,'build/world-sample.mjs')));
 const {contact,surface}=await import(pathToFileURL(join(gpu,'runtime/land.js')));
 const {stopsFor}=await import(pathToFileURL(join(gpu,'runtime/itineraries.js')));
-const code='VOGS';
 globalThis.nativeManifest=name=>readFileSync(join(gpu,'bundles',name+'.json'),'utf8');
 globalThis.nativePage=json=>load(JSON.parse(json));
 runInThisContext(readFileSync(worker,'utf8'),{filename:worker});
+for(const [code,datum] of Object.entries({VOGS:1500,AMBO:200,KELS:700,ARTD:0})){
 const kit=JSON.parse(nativeManifest(code+'-kit'));
 assert.equal(Object.keys(kit.lods).length,Object.keys(kit.meshes).length);
 for(const k of Object.keys(kit.meshes)){
@@ -33,12 +33,14 @@ async function patchAt(stop) {
  if(packet.error)throw Error(packet.error);
  const info=JSON.parse(packet.metadata);
  assert.equal(info.code,code);
- assert.equal(info.datum,1500);
+ assert.equal(info.datum,datum);
  assert(info.flares && info.pages<=27);
  assert.equal(info.blocks.length,460);
  assert.deepEqual(info.meshNames,Object.keys(kit.meshes));
  assert.equal(packet.alt.length,257*257);
  assert.equal(packet.type.length,257*257);
+ assert.equal(packet.mesaDelta.length,257*257);
+ assert(packet.mesaDelta.every(Number.isFinite));
  assert.equal(packet.vb.length,info.blocks.length*1089*32);
  assert.equal(packet.actors.length%10,0);
  assert.equal(packet.colliders.length%5,0);
@@ -49,8 +51,7 @@ async function patchAt(stop) {
 }
 const stops=stopsFor(code,{}), patch=await patchAt(stops[0]);
 const x=Math.trunc(stops[0].x),z=Math.trunc(stops[0].z);
-assert.equal(x,208);
-assert.equal(z,377);
+if(code==='VOGS')assert.deepEqual([x,z],[208,377]);
 const alt=[],type=[];
 for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){
  alt.push(contact(patch,x+i,z+j));
@@ -60,4 +61,5 @@ assert(alt.every(Number.isFinite) && type.every(v=>[0,1,4,5,6].includes(v)));
 deploy('contacts',{stones:[],canopies:[],start:{x,z,alt,type}});
 if(process.argv.includes('--all-stops')){
  for(const stop of stops.slice(1))await patchAt(stop);
+}
 }

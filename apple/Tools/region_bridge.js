@@ -2,7 +2,7 @@
 // verified manifests and ParkBlock loads, with no browser or file APIs in JS.
 import {Field} from './runtime/contours.js';
 import {heights} from './runtime/keys.js';
-import {unpack} from './runtime/land.js';
+import {contact,unpack} from './runtime/land.js';
 import {nursery} from './runtime/understory.js';
 import {Banks} from './runtime/water.js';
 import {below} from './runtime/wawona.js';
@@ -18,6 +18,53 @@ function load(desc) {
   const data = nativePage(JSON.stringify(desc));
   if (!data || data.byteLength !== desc.size) throw Error('Missing or damaged regional data');
   return data;
+}
+
+// Scenic objects are planted on one of two height fields. When the
+// patch moves by 64 m, the 1 m contact sheet can be replaced by a 4 m
+// triangle well inside the view. Ease roots onto that same parent along
+// with the visible earth. Never move the physical instance or collider.
+function mojaveRoots(names) {
+  const kinds=names.map(name=>/^(clast|larrea|leaf|scrub|flower|tuft|scree)\d+$/.exec(name)?.[1]);
+  const near=(a,b)=>Math.abs(a-b)<.00001;
+  return patch=>{
+    const a=patch.vegetation.actors,roots=new Float32Array(a.length/5);
+    // The inner 65 × 65 parent vertices coincide with every fourth
+    // sample of the contact sheet, including its boundary vertices.
+    function parent(dx,dz){
+      const u=dx*.25+32,v=dz*.25+32,i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j;
+      const alt=patch.alt,k=(j*257+i)*4;
+      return s+t<=1 ? alt[k]*(1-s-t)+alt[k+4]*s+alt[k+1028]*t :
+        alt[k+1032]*(s+t-1)+alt[k+1028]*(1-s)+alt[k+4]*(1-t);
+    }
+    for(let i=0,j=0;i<a.length;i+=10,j+=2){
+      const kind=kinds[a[i]];
+      if(!kind)continue;
+      const x=a[i+1],z=a[i+3],dx=x-patch.x,dz=z-patch.z;
+      const extent=Math.max(Math.abs(dx),Math.abs(dz));
+      if(extent<127.99){
+        roots[j]=parent(dx,dz)-contact(patch,x,z);
+      }
+      // Several scatter bands in mojave-forms.js share a mesh but
+      // generate over different radii. Identify them by the placement
+      // ratios. Reserve the camera margin and both halves of the LOD fade.
+      const angle=a[i+7]/(2*Math.PI),h=a[i+5]/a[i+4],d=a[i+6]/a[i+4];
+      if(kind==='clast'){
+        if(near(d,.81))roots[j+1]=48;                         // splinters at 105 m
+        else if(near(d,.791))roots[j+1]=92;                  // satellites at 149 m
+        else if(near(h,.483+.442*angle))roots[j+1]=78;       // inner scoria
+        else if(!near(d,.53+.47*angle))roots[j+1]=143;       // small plates
+        else roots[j+1]=389;                                 // surveyed boulders
+      }else if(kind==='larrea'||kind==='leaf'){
+        if(near(h,.781+.325*(d-.893)/.18))roots[j+1]=150;   // short shoulder band
+        else if(near(h,.641+.371*angle))roots[j+1]=209;
+        else roots[j+1]=239;
+      }else if(kind==='scrub')roots[j+1]=near(a[i+8],.896)?48:150;
+      else if(kind==='flower')roots[j+1]=36;
+      else if(kind==='tuft')roots[j+1]=77;
+    }
+    return roots;
+  };
 }
 
 // Only the surveyed 1 m edge is needed to join the clipmap. The native
@@ -86,25 +133,28 @@ function mesaRoots(field,names) {
   };
 }
 
-globalThis.openRegion = function(code) {
-  const meta=read(code+'-region'), walk=read(code+'-walk');
+globalThis.openRegion = function(code,stage=false) {
+  const base=read(code+'-region'), walk=read(stage?code:code+'-walk');
+  const meta=stage?{...base,stage:true,flares:{...base.flares,...base.widths}}:base;
   const kit=read(code+'-kit'), stands=read(code+'-stands');
   if (meta.code!==code || meta.version!==2 || kit.code!==code || !meta.cells ||
-      stands.code!==code || walk.name!==code+'-walk' || meta.tile!==2048 || meta.step!==8 || meta.coarse!==128)
+      stands.code!==code || walk.name!==(stage?code:code+'-walk') || !!walk.stage!==stage ||
+      meta.tile!==2048 || meta.step!==8 || meta.coarse!==128)
     throw Error('Incompatible regional data for '+code);
   const home=walk.visit.extent, scale=walk.scale;
-  const field=new Field(meta,...['ridges','lines',meta.regionOnly?'grades':'rim'].map(n=>load(meta.files[n])),home,scale);
+  const layers=['ridges',stage?'race':'lines',stage?'deck':meta.regionOnly?'grades':'rim'];
+  const field=new Field(meta,...layers.map(n=>load(meta.files[n])),home,scale);
   if (stands.banks) field.banks=new Banks(load(stands.banks));
   // Object.keys must run here, on the unmodified text of the kit manifest.
   // A Foundation Dictionary would lose this prototype-to-actor ordering.
   field.faces=kit.towers?.filter(t=>!t.backdrop).map(t=>t.box);
   field.skyline=kit.towers?.some(t=>t.backdrop);
-  field.kit=nursery({fixtures:stands.fixtures,
+  field.kit=nursery({fixtures:stands.fixtures,faces:field.faces,
     crowns:stands.crowns?load(stands.crowns):null,clasts:stands.clasts?load(stands.clasts):null,
     keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,
     sites:stands.sites.map(s=>({...s,samples:load(s.samples),centers:load(s.centers)}))});
   const meshNames=Array.from(field.kit.ids.keys());
-  const anchor=code==='VOGS'?mesaRoots(field,meshNames):null;
+  const anchor=code==='VOGS'?mesaRoots(field,meshNames):meta.regionOnly?mojaveRoots(meshNames):null;
   const surveys=new Map((kit.heights||[]).map(s=>[s.name,s]));
   let rim, roadKey, road, newPages, roadID=0;
   const r=Object.assign(Object.create(Region.prototype),field,{
@@ -133,10 +183,8 @@ globalThis.openRegion = function(code) {
         // accumulate terrain or previous meshes when travelling across parks.
         field.pages=inputs;
         const patch=field.build(x,z);
-        if (anchor) {
-          patch.mesaRoots=anchor(patch);
-          patch.mesaDelta=mesaRelief(field,patch);
-        }
+        if (anchor) patch.mesaRoots=anchor(patch);
+        if (meta.regionOnly) patch.mesaDelta=mesaRelief(field,patch);
         // Input priority changes with proximity. A reorder alone should
         // never regenerate the 1536² lighting and approach atlas.
         const key=longRoad.join(',')+'|'+[...inputs.keys()].sort().join(',');
@@ -151,6 +199,10 @@ globalThis.openRegion = function(code) {
       }
     }
   });
+  if (meta.regionOnly) {
+    r.station=load(walk.files.journal);
+    r.loopLength=walk.loopLength;
+  }
   const snap=v=>Math.round(v/64)*64;
   async function prepare(x,z) {
     if (!Number.isFinite(x)||!Number.isFinite(z)||!meta.cells[r.cell(x,z)])
@@ -168,7 +220,8 @@ globalThis.openRegion = function(code) {
     // closure. Large typed arrays cross the bridge without element boxing.
     const metadata=JSON.stringify({code,scale,home,datum:r.datum,x:p.x,z:p.z,blocks:p.blocks,
       meshNames,overview:p.overview,garden:p.garden,bridge:p.bridge,falls:p.falls,grove:p.grove,
-      level:p.level,flares:!!p.flares,tunnel,hasSkullRim:!!field.siteRim,pages:field.pages.size,newPages});
+      level:p.level,spans:p.spans||[],courts:!!p.courts,flares:!!p.flares,tunnel,
+      hasSkullRim:!!field.siteRim,pages:field.pages.size,newPages});
     const {vb,alt,type,mask,junctions,inset,valleyBed,approach}=p;
     return {metadata,roadID,vb,alt,type,mask,junctions,inset,valleyBed,approach,
             mesaDelta:p.mesaDelta,mesaRoots:p.mesaRoots,...p.vegetation};

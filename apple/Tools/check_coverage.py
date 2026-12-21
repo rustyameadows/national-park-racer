@@ -24,6 +24,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from stage_explore import contacts
 from stage_races import near_track
+from stage import DISTRICTS
+
+STAGES = tuple(code for code in DISTRICTS if code != "VOGS")
+REGIONAL = {f"{code}-{suffix}" for code in ["JOTR", *DISTRICTS] for suffix in ("region", "stands", "kit")}
 
 
 def read(path):
@@ -41,7 +45,7 @@ def projection(tag, original, parks):
         out = {k: v for k, v in original.items() if k != "crowns"}
         out["pages"] = [p for p in original["pages"] if near_track(p, roads)]
         return out
-    if tag in ("JOTR-region","JOTR-kit","JOTR-stands","VOGS-region","VOGS-kit","VOGS-stands"):
+    if tag in REGIONAL or tag in STAGES:
         return original
     if tag in ("cast", "textures", "JOTR-skull") or tag.endswith("-walk"):
         return original
@@ -60,11 +64,16 @@ def native_blocks(tag, data, parks):
     elif tag == "textures":
         for k in ("stone", "loom", "nap", "spray", "cedar"):
             yield data[k]
-    elif tag in ("JOTR-region","JOTR-kit","JOTR-stands","VOGS-region","VOGS-kit","VOGS-stands"):
+    elif tag in REGIONAL:
         # Regional streaming reads the catalogues directly. The terrain
         # worker walks per-cell records and nested survey/placement blocks.
         yield data
-    elif tag == "VOGS-walk":
+    elif tag in STAGES:
+        # The pin is the only resident mesh. The stage and Explore use
+        # the same journal, validated while the atlas is built.
+        for key in ("journal", "vb", "ib"):
+            yield data["files"][key]
+    elif tag.endswith("-walk") and tag[:-5] in DISTRICTS:
         # The worker uses visit.extent and scale. The offline atlas validates
         # the complete reference path and projects its length and point count.
         yield data["files"]["journal"]
@@ -105,6 +114,14 @@ def check_aux(a, resources, errors):
             if code == "JOTR":
                 for fork in ("sand.dat", "jump.dat"):
                     match(resources / "routes" / fork, z.read(fork))
+    if set(a.STAGES) != set(STAGES):
+        errors.append("The upstream and Mac lists of point-to-point races differ")
+    for code in STAGES:
+        with zipfile.ZipFile(io.BytesIO(a.read_support(code+"play", index=index))) as z:
+            match(resources / "routes" / (code+".dat"), z.read(f"atlas/{code}/line.dat"))
+            match(resources / "routes" / (code+".json"), z.read(f"atlas/{code}/profile.dat"))
+        if a.catalogue(code)["files"]["journal"] != a.catalogue(code+"-walk")["files"]["journal"]:
+            errors.append("Stage and Explore journals have diverged for " + code)
     for code in a.EXPLORE:
         base = bundle / code
         def dest(suffix):
@@ -148,11 +165,13 @@ def check_region(repo, bundle, rows, errors, codes):
         suffixes = ["walk", "region", "stands", "kit"]
         if code == "JOTR":
             suffixes.append("skull")
-        for suffix in suffixes:
-            tag = code + "-" + suffix
+        tags = [code + "-" + suffix for suffix in suffixes]
+        if code in STAGES:
+            tags.append(code)
+        for tag in tags:
             row = rows.get(tag, {})
             if row.get("projection") != "complete" or row.get("reader") != row.get("source"):
-                errors.append("Incomplete Explore catalogue: " + tag)
+                errors.append("Incomplete regional catalogue: " + tag)
     node = shutil.which("node", path=os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin")
     if not node:
         raise ValueError("Node 22.7+ required to regenerate regional data")
@@ -167,9 +186,12 @@ def check_region(repo, bundle, rows, errors, codes):
             expected = {code + "-" + suffix: dest / (code + "-" + suffix)
                         for suffix in ["atlas.json", "guides.bin", "contacts.json", "lod.json"]}
             expected["region-worker.js"] = dest / "region-worker.js"
-            if code == "VOGS":
-                for i in range(10):
-                    name = f"VOGS-{i}.webp"
+            if code in STAGES:
+                name = code+".webp"
+                expected["Desk/" + name] = repo / "web/ui/art" / name
+            if code in DISTRICTS:
+                for i in range(DISTRICTS[code]):
+                    name = f"{code}-{i}.webp"
                     expected["Desk/" + name] = repo / "web/ui/art/places" / name
             for name, reference in expected.items():
                 out = (bundle.parent if name.startswith("Desk/") else bundle) / name
@@ -325,9 +347,11 @@ def audit(args):
         print(f"{name:24} {item['pages']:6,} distinct pages, {item['bytes']:12,} packed bytes")
     print("Native reader figures are a static inventory, not observed draws or gameplay parity.")
     requested = [code for code, enabled in [("JOTR", args.require_joshua_tree), ("VOGS", args.require_utah)] if enabled]
+    if args.require_mojave:
+        requested.extend(STAGES)
     regional = check_region(args.repo.resolve(), bundle, rows, errors, requested) if requested else {}
     aux = check_aux(a, resources, errors)
-    print(f"Matched {len(aux)}/35 derivatives (15 race traces, 18 visit files and 2 PNGs).")
+    print(f"Matched {len(aux)}/41 derivatives (18 race traces, 3 stage profiles, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
         errors.append("Full source catalogue and reader coverage has not been reached")
     if args.require_clean:
@@ -342,6 +366,8 @@ def audit(args):
             report["joshua_tree"] = regional["JOTR"]
         if "VOGS" in regional:
             report["utah"] = regional["VOGS"]
+        if args.require_mojave:
+            report["mojave"] = {code: regional[code] for code in STAGES}
         if comparison:
             report["changes"] = comparison
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
@@ -368,6 +394,7 @@ if __name__ == "__main__":
     ap.add_argument("--require-clean", action="store_true", help="Reject unreferenced page files in incremental products")
     ap.add_argument("--require-joshua-tree", action="store_true", help="Require all five Joshua Tree Explore catalogues and regenerate the offline atlas and runtime")
     ap.add_argument("--require-utah", action="store_true", help="Verify Utah terrain, kit, stands, journal, artwork, generated atlas, guides and worker")
+    ap.add_argument("--require-mojave", action="store_true", help="Verify Amboy, Kelso and Artists Drive stages, all district data and card artwork")
     ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
     try:
         sys.exit(audit(ap.parse_args()))

@@ -1,4 +1,6 @@
+import AppKit
 import CoreGraphics
+import simd
 import Foundation
 import ImageIO
 import MetalKit
@@ -23,7 +25,12 @@ enum RaceVerification {
     static func run(output: URL) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw ParkContentError.invalid("No Metal device") }
         let flags = CommandLine.arguments
-        let courses = flags.contains("--all-courses") ? RaceLandscape.codes : ["JOTR", "YOSE", "OLYM"]
+        let courses:[String]
+        if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
+            courses=[flags[i+1]]
+        } else if flags.contains("--stages") || flags.contains("--stage-tour") {
+            courses=RaceRoute.stages
+        } else { courses=flags.contains("--all-courses") ? RaceLandscape.allCodes : ["JOTR","YOSE","OLYM"] }
         let profile = flags.contains("--profile")
         let width = dimensions.width, height = dimensions.height
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
@@ -35,6 +42,16 @@ enum RaceVerification {
             throw ParkContentError.invalid("Could not allocate race capture texture")
         }
         print("Metal • \(device.name) • \(width) × \(height) • \(courses.count) Watch races")
+        if flags.contains("--stage-tour") {
+            guard width==3840, height==2160 else { throw ParkContentError.invalid("Stage review requires --4k") }
+            _ = NSApplication.shared
+            DeskArt.register()
+            for code in courses {
+                try autoreleasepool { try tour(code,device:device,target:target,output:output) }
+            }
+            print("PASS • every selected stage section, pins, open map and finishes")
+            return
+        }
         if flags.contains("--stability") {
             var results=[Stability]()
             for code in courses {
@@ -353,5 +370,102 @@ extension RaceVerification {
             }
         }
         return [still.result(code,"fixed"),motion.result(code,"moving")]
+    }
+}
+
+extension RaceVerification {
+    /// Simulate the entire field at 60 Hz. Warm the real moving camera
+    /// before two exposures per section, the grid and the finish.
+    private static func tour(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws {
+        let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:126315,rules:.full)
+        let route=race.route
+        guard let spec=route.stage,let course=Course.all.firstIndex(where:{ $0.code==code }),
+              race.karts.count==12, race.pickups.count==spec.rows.count*4 else {
+            throw ParkContentError.invalid("Invalid stage field for "+code)
+        }
+        let assets=try DriveAssets.load(driver:0,course:code,rivals:true)
+        let renderer=try Renderer(device:device,assets:assets)
+        guard let stream=renderer.territory else { throw ParkContentError.invalid("Missing race stream") }
+        var trip=Trip()
+        trip.driver=0
+        trip.course=course
+        trip.rules=RaceRules.full.rawValue
+        let panel=Dashboard(trip:trip)
+        panel.saveTrip = { _ in }
+        panel.circuit=route.mapTrace
+        panel.screen(.driving)
+        let pass=MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture=target
+        var camera=Chase.racing(race.karts[0])
+        var queue=[(Double,String)]()
+        for (i,start) in spec.sectors.enumerated() {
+            let end=i+1<spec.sectors.count ? spec.sectors[i+1]:route.length
+            let name=String(format:"%@-%02d",code,i+1)
+            queue.append((start+(end-start)*0.05,name+"-Entry"))
+            queue.append(((start+end)*0.5,name+"-Middle"))
+        }
+        queue.append((route.length-36,code+"-Line"))
+        var captures=Set<String>()
+        func draw(_ name:String?=nil,mode:Screen = .driving) throws {
+            try autoreleasepool {
+                let kart=race.karts[0]
+                let pose=kart.pose
+                guard let buffer=try renderer.render(pose:pose,camera:camera,ground:assets.ground,descriptor:pass,race:race) else {
+                    throw ParkContentError.invalid("Missing stage frame for "+code)
+                }
+                buffer.waitUntilCompleted()
+                if let error=buffer.error { throw error }
+                guard buffer.status == .completed,
+                      !stream.needsRefresh(at:SIMD2(Double(kart.position.x),Double(kart.position.z))/route.scale),
+                      stream.draws.active,stream.lastError==nil else {
+                    throw ParkContentError.invalid("Missing terrain under driver on "+code)
+                }
+                guard let name else { return }
+                let hud=race.hud
+                if mode == .driving { _ = try capture(target,output:output,name:name) }
+                if mode != .driving || name.hasSuffix("-Middle") || name.hasSuffix("-Grid") || name.hasSuffix("-Line") {
+                    panel.screen(mode)
+                    panel.race=hud
+                    panel.speed=mph(hud.kph)
+                    panel.racers=race.karts.map { SIMD2($0.position.x,$0.position.z) }
+                    panel.order=race.standings
+                    panel.boosted=pose.boosting != 0
+                    panel.charge=pose.charge
+                    panel.heading=pose.heading
+                    guard let overlay=dimensions.overlay(Overlay(state:panel)) else {
+                        throw ParkContentError.invalid("Missing stage HUD on "+name)
+                    }
+                    try VisitVerification.save(target,overlay:overlay,file:output.appendingPathComponent(name+"-HUD.png"))
+                }
+                captures.insert(name)
+                print(name,"•",hud.section ?? "finish","•",Int(hud.remainingMetres ?? -1),"m remaining")
+            }
+        }
+        var warm=0
+        for tick in 1...Int(60*(route.length/11+120)) {
+            let hud=race.step(1/60)
+            camera.update(1/60,pose:race.karts[0].pose)
+            if (146...158).contains(tick) { try draw(tick==158 ? code+"-Grid":nil) }
+            if let next=queue.first,race.karts[0].station>=next.0 {
+                if warm==0 { renderer.resetSampling(phase:0) }
+                warm+=1
+                if warm>=12 {
+                    try draw(next.1)
+                    if next.1.hasSuffix("01-Middle") { try draw(code+"-Map",mode:.map) }
+                    queue.removeFirst()
+                    warm=0
+                } else { try draw() }
+            }
+            if hud.finished {
+                for _ in 0..<8 { try draw() }
+                try draw(code+"-Finish",mode:.finish)
+                break
+            }
+        }
+        guard captures.count==spec.titles.count*2+4,queue.isEmpty,race.hud.laps.count==1,
+              race.hud.remainingMetres==0,race.hud.uses>0,race.hud.finished else {
+            throw ParkContentError.invalid("Incomplete stage tour on "+code)
+        }
+        print("PASS •",code,"•",spec.titles.count,"sectors •",race.hud.uses,"uses •",Int(race.hud.elapsed),"s")
     }
 }

@@ -6,6 +6,10 @@ struct Course: Sendable {
     init(_ code: String, _ title: String, _ region: String, _ trail: String) {
         self.code = code; self.title = title; self.region = region; self.trail = trail
     }
+    var isStage:Bool { DesertDistrict.find(code)?.hasStage == true }
+    var photo:String { code+(isStage ? ".webp":".jpg") }
+    static let columns=4
+    // Append new entries to preserve the saved index of every circuit.
     static let all = [
         Course("JOTR","Joshua Tree","California","Hidden Valley"),
         Course("OLYM","Olympic","Washington","Hall of Mosses"),
@@ -19,7 +23,10 @@ struct Course: Sendable {
         Course("REDW","Redwood","California","Lady Bird Johnson Grove"),
         Course("MORA","Mount Rainier","Washington","Nisqually Vista"),
         Course("LAVO","Lassen Volcanic","California","Lily Pond & Reflection Lake"),
-        Course("SUCR","Sunset Crater Volcano","Arizona","Lava Flow Trail")
+        Course("SUCR","Sunset Crater Volcano","Arizona","Lava Flow Trail"),
+        Course("AMBO","The Crater","California","Amboy Crater  ·  2.69 mi"),
+        Course("KELS","The Dunes","California","Kelso Dunes  ·  2.02 mi"),
+        Course("ARTD","Artists Drive","California","Death Valley  ·  8.75 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.
@@ -111,17 +118,32 @@ enum Screen: Equatable {
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
         return try? ParkAtlas(content:ParkContent(root:folder))
     }()
-    static let cedarMesa: ParkAtlas? = {
+    private static func loadAtlas(_ code:String) -> ParkAtlas? {
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
-        return try? ParkAtlas(content:ParkContent(root:folder),code:"VOGS")
-    }()
-    var parkAtlas:ParkAtlas? { exploreCode == "VOGS" ? Self.cedarMesa:Self.joshuaTree }
+        return try? ParkAtlas(content:ParkContent(root:folder),code:code)
+    }
+    static let cedarMesa = loadAtlas("VOGS")
+    static let amboy = loadAtlas("AMBO")
+    static let kelso = loadAtlas("KELS")
+    static let artists = loadAtlas("ARTD")
+    var parkAtlas:ParkAtlas? {
+        switch exploreCode {
+        case "VOGS": Self.cedarMesa
+        case "AMBO": Self.amboy
+        case "KELS": Self.kelso
+        case "ARTD": Self.artists
+        default: Self.joshuaTree
+        }
+    }
+    var district:DesertDistrict? { DesertDistrict.find(exploreCode) }
     var exploreArt:String {
-        if exploreCode == "VOGS" { return "VOGS-\(selectedRegionStop?.i ?? 0).webp" }
+        if district != nil { return exploreCode+"-\(selectedRegionStop?.i ?? 0).webp" }
         return (["OLYM","YOSE"].contains(exploreCode) ? exploreCode:"JOTR")+".jpg"
     }
     var regionalEntries:[ParkAtlas.Stop] {
-        if exploreCode == "VOGS" { return parkAtlas?.stops ?? [] }
+        if district != nil,let atlas=parkAtlas {
+            return atlas.stops.filter { visitMode != 2 || atlas.canGuide($0.i) }
+        }
         guard exploreCode == "JOTR", let atlas=parkAtlas else { return [] }
         return atlas.stops.filter { stop in
             ![0,1,20].contains(stop.i) && (visitMode != 2 || atlas.canGuide(stop.i))
@@ -133,7 +155,7 @@ enum Screen: Equatable {
         return entries.indices.contains(i) ? entries[i]:nil
     }
     private var arrivalKey:String { visitMode == 2 ? exploreCode+"-guided":exploreCode }
-    private var localArrivals:[String] { exploreCode == "VOGS" ? [] : visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
+    private var localArrivals:[String] { district != nil ? [] : visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
     var visitMode = 0
     var arrivalByPark = [String:Int]()
     var startOnMap = false
@@ -472,7 +494,7 @@ enum Screen: Equatable {
             let delta = (key == .left || key == .up || key == .lb) ? -1 : 1
             if horizontal && (mode == .setup || mode == .settings || conditionIndex != nil) { adjust(delta) }
             else {
-                let cols = mode == .drivers ? 4 : mode == .courses ? 5 : 1
+                let cols = mode == .drivers ? 4 : mode == .courses ? Course.columns : 1
                 var next = focus + delta * (horizontal ? 1 : cols)
                 if cols > 1 && !horizontal {
                     if next >= count { next = focus % cols }

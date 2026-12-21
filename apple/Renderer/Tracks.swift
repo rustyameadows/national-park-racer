@@ -107,13 +107,13 @@ final class Tracks {
         stamps[index].state = SIMD4(time,phase[wheel],slip,width)
     }
 
-    private func record(_ now: Snapshot, pose: PBPose, seconds: Float) -> Bool {
+    private func record(_ now: Snapshot, pose: PBPose, seconds: Float, stage: Bool) -> Bool {
         defer { previous = now }
         guard let before = previous else { return true }
         let travel = simd_distance(before.position,now.position)
         let steps = now.ticks >= before.ticks ? now.ticks - before.ticks : 0
         if now.ticks < before.ticks || now.distance + 1e-5 < before.distance ||
-            travel > min(2.5,0.04 + Float(steps)*0.2) {
+            travel > min(2.5,0.04 + Float(steps)*(stage ? 0.42:0.2)) {
             newest = 0
             used = 0
             active = SIMD2(repeating: -1)
@@ -132,23 +132,26 @@ final class Tracks {
         return true
     }
 
-    func encode(command: MTLCommandBuffer, pose: PBPose, hubs: [V3]) throws -> MTLTexture {
+    func encode(command: MTLCommandBuffer, pose: PBPose, hubs: [V3],
+                kart: RaceKart? = nil, scale: Float = 1) throws -> MTLTexture {
         guard hubs.count >= 2 else { throw ParkContentError.invalid("Missing rear wheels") }
-        let model = pose.model
+        let model = kart?.model ?? pose.model
         func hub(_ index: Int) -> Point {
             let p = model * SIMD4(hubs[index],1)
-            return Point(p.x,p.z)
+            return Point(p.x,p.z)/scale
         }
-        let center = Point(pose.position.x,pose.position.z)
-        let snap = Snapshot(ticks: pose.ticks, position: center, left: hub(0), right: hub(1),
-                            grounded: pose.airborne == 0 && pose.lift < 0.01, distance: pose.distance)
-        let seconds = Float(Double(pose.ticks) / 120)
-        let changed = record(snap,pose: pose,seconds: seconds)
+        let position = kart?.position ?? pose.position
+        let center = Point(position.x,position.z)/scale
+        let ticks = kart == nil ? pose.ticks : pose.ticks*2
+        let snap = Snapshot(ticks:ticks, position:center, left:hub(0), right:hub(1),
+                            grounded:pose.airborne==0 && pose.lift<0.01, distance:kart?.station ?? pose.distance)
+        let seconds = Float(Double(ticks)/120)
+        let changed = record(snap,pose:pose,seconds:seconds,stage:kart != nil)
         let anchor = (center * 32).rounded(.down) / 32
         // Game time stops on the map and while paused. A parked kart only
         // needs a refresh for gradual weathering, not once per display frame.
-        if let lastDraw, !changed, anchor == origin, pose.ticks >= lastDraw,
-           used == 0 || pose.ticks - lastDraw < 30 { return target }
+        if let lastDraw, !changed, anchor == origin, ticks >= lastDraw,
+           used == 0 || ticks - lastDraw < 30 { return target }
 
         let descriptor = MTLRenderPassDescriptor()
         descriptor.colorAttachments[0].texture = target
@@ -180,7 +183,7 @@ final class Tracks {
         }
         encoder.endEncoding()
         origin = anchor
-        lastDraw = pose.ticks
+        lastDraw = ticks
         return target
     }
 }

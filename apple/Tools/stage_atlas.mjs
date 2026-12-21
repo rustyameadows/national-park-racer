@@ -21,10 +21,8 @@ function write(name,bytes){
 }
 function store({region,meta},record) {
  const {code,lines,stops,camps,guides} = record;
- assert.equal(stops.length,code==='VOGS'?10:25);
- assert.equal(camps.length,code==='VOGS'?0:517);
- if(code==='JOTR')assert.equal(lines.length,650);
- assert.equal(guides.length,10);
+ const counts={JOTR:[25,517,650,10],VOGS:[10,0,11,10],AMBO:[12,0,13,4],KELS:[11,0,5,3],ARTD:[10,0,9,8]};
+ assert.deepEqual([stops.length,camps.length,lines.length,guides.length],counts[code]);
  assert.equal(new Set(camps.map(v=>v.camp+'/'+v.id)).size,camps.length);
  assert(stops.every((s,i)=>s.i===i && region.inside(s.x,s.z)));
  assert(camps.every(({arrival:[x,z,h]})=>Number.isFinite(h)&&region.inside(x,z)));
@@ -65,38 +63,21 @@ function store({region,meta},record) {
  })));
  console.log('PARKBOUND • '+code+' • '+stops.length+' stops, '+camps.length+' campsite arrivals, '+lines.length+' map lines, '+first+' guide samples');
 }
-const joshua=world('JOTR');
-store(joshua,atlas(joshua));
-
-// world-sample.world() expects an original Godot walking trail. VOGS is
-// regional-only. Construct the same production District and excursion data
-// as Region.beginRegion, with road grades instead of a local trail rim.
-const code='VOGS';
-const {District} = await source('runtime/land.js');
-const {stopsFor,landmarks} = await source('runtime/itineraries.js');
-const {excursion} = await source('runtime/drives.js');
-const meta=JSON.parse(readFileSync(join(gpu,'bundles',code+'-region.json')));
-assert(meta.regionOnly && meta.code===code);
-// The journal is a separate scaled loop, not a guide or a race. Decode and
-// verify its measured chain, then preserve its source length in the atlas.
-const walk=JSON.parse(readFileSync(join(gpu,'bundles',code+'-walk.json')));
-assert(walk.regionOnly && walk.origin===meta.utm[2] && walk.loopLength>0 && walk.scale>0);
-const chain=new Float32Array(load(walk.files.journal).buffer);
-assert(chain.length>6 && chain.length%3===0 && chain.every(Number.isFinite));
-let distance=0;
-for(let i=0;i<chain.length;i+=3){
- const j=(i+3)%chain.length;
- distance+=Math.hypot(chain[j]-chain[i],chain[j+2]-chain[i+2])/walk.scale;
+const {landmarks}=await source('runtime/itineraries.js');
+for (const code of ['JOTR','VOGS','AMBO','KELS','ARTD']) {
+ const w=world(code), record=atlas(w);
+ if(w.meta.regionOnly) {
+  const {walk,meta}=w, chain=new Float32Array(load(walk.files.journal).buffer);
+  assert(walk.regionOnly && walk.origin===meta.utm[2] && walk.loopLength>0 && walk.scale>0);
+  assert(chain.length>6 && chain.length%3===0 && chain.every(Number.isFinite));
+  let distance=0;
+  for(let i=0;i<chain.length-(walk.openJournal?3:0);i+=3) {
+   const j=(i+3)%chain.length;
+   distance+=Math.hypot(chain[j]-chain[i],chain[j+2]-chain[i+2])/walk.scale;
+  }
+  assert(Math.abs(distance-walk.loopLength)<walk.loopLength*.001,code+' journal length mismatch');
+  record.journal={loopLength:walk.loopLength,samples:chain.length/3,open:!!walk.openJournal};
+  record.landmarks=landmarks[code];
+ }
+ store(w,record);
 }
-assert(Math.abs(distance-walk.loopLength)<walk.loopLength*.001,'Journal loop length mismatch');
-const journal={loopLength:walk.loopLength,samples:chain.length/3};
-const region=new District(meta,...['ridges','lines','grades'].map(k=>load(meta.files[k])));
-const stops=stopsFor(code,{});
-const lines=region.roads.map(({kind,name,xy})=>({kind,name,xy:Array.from(xy)}));
-const guides=stops.map(stop=>{
- const trip=excursion(region,stop);
- assert(trip && trip.span>0);
- return {stop:stop.i,title:trip.title,span:trip.span,heading:trip.heading,
-         triples:new Float32Array(trip.tour.buffer),pace:new Float32Array(trip.pace.buffer)};
-});
-store({region,meta},{code,lines,names:meta.names,stops,camps:[],guides,landmarks:landmarks[code],journal});
