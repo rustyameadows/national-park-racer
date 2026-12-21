@@ -52,6 +52,36 @@ func perspective(aspect: Float, fov: Float, near: Float = 0.035) -> Matrix {
     return Matrix(V4(h / aspect,0,0,0), V4(0,h,0,0), V4(0,0,0,-1), V4(0,0,near,0))
 }
 
+/// The largest surveys have a millimetre or more between adjacent Floats.
+/// Keep the translation out of the projection until after subtracting the
+/// camera. Only use this form with the infinite perspective matrix above.
+struct CameraSpace {
+    let eye: V3
+    let remainder: V3
+    let projection: Matrix
+    let body: Matrix
+
+    init(clip:Matrix,eye:V4,remainder:V4,model:Matrix,relative:V4) {
+        self.eye = V3(eye.x,eye.y,eye.z)
+        self.remainder = V3(remainder.x,remainder.y,remainder.z)
+        var local = clip
+        local.columns.3 = V4(0,0,clip.columns.3.z,0)
+        projection = local
+        var transform=model
+        transform.columns.3=V4(relative.x,relative.y,relative.z,1)
+        body=transform
+    }
+
+    /// Match each current pixel to the prior frame. The two products have
+    /// small translations even when the entire scene is tens of km away.
+    func history(from previous:CameraSpace) -> (world:Matrix,kart:Matrix) {
+        let move=(eye-previous.eye)+(remainder-previous.remainder)
+        let inverse=projection.inverse
+        return (previous.projection*translation(move)*inverse,
+                previous.projection*previous.body*body.inverse*inverse)
+    }
+}
+
 func sunlight(_ at: V3, sun: V3, radius: Float, staticRaceMapSize: Int = 0) -> Matrix {
     if staticRaceMapSize > 0 {
         // The cached course pass moves in large steps. Keep its basis and

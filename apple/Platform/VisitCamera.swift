@@ -145,7 +145,7 @@ import simd
                          fov:v.fov/Float(guideZoom),showKart:false)
         }
         return Sight(eye:rig.eye,direction:rig.direction,fov:Float(rig.lens) * .pi/180,showKart:rig.showKart,
-                     headlamps:rig.driverView || s.walking)
+                     headlamps:rig.driverView || s.walking,eyeRemainder:rig.eyeRemainder)
     }
 }
 

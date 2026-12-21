@@ -208,6 +208,41 @@ import simd
             }
         }
         print("PASS • 4K camera bearings • maximum center error",worst,"pixels")
+        try checkHistory(atlas)
+    }
+
+    /// A straight drive should keep the rider still in the chase view.
+    /// A road point at the same depth shifts by the measured travel.
+    /// Check the two reprojections separately at the actual map offsets.
+    static func checkHistory(_ atlas:ParkAtlas) throws {
+        let projection=perspective(aspect:16/9,fov:0.88)
+        let local=V4(0.46,0.23,0.53,1)
+        var worst:Float=0
+        func pixel(_ p:V4)->SIMD2<Float> { SIMD2(1920*p.x,1080*p.y)/p.w }
+        for stop in atlas.stops {
+            for i in 0..<72 {
+                let yaw=Float(i)*Float.pi/36
+                let move=V3(sin(yaw),0,-cos(yaw))*0.4
+                let p=V3(Float(stop.x)*1.62,172,Float(stop.z)*1.62)
+                func space(_ point:V3)->CameraSpace {
+                    let model=translation(point)*rotation(-yaw,V3(0,1,0))
+                    let kart=RaceKart(driver:0,position:point,model:model,pose:PBPose(),heading:yaw,
+                                      station:0,lane:0,speed:24,visible:true,path:0)
+                    let (eye,view,offset)=Chase.racing(kart).raceView(kart)
+                    return CameraSpace(clip:projection*view,eye:V4(eye,1),remainder:V4(offset-(eye-point),1),
+                                       model:model,relative:V4(-offset,1))
+                }
+                let prior=space(p),now=space(p+move)
+                let clip=now.projection*(now.body*local)
+                let history=now.history(from:prior)
+                let kart=distance(pixel(history.kart*clip),pixel(clip))
+                let road=prior.projection*(translation((p+move)-p)*prior.body*local)
+                let ground=distance(pixel(history.world*clip),pixel(road))
+                try check(kart<0.01 && ground<0.01,"History drift at "+stop.name)
+                worst=max(worst,kart,ground)
+            }
+        }
+        print("PASS • 4K road and rider reprojection • maximum error",worst,"pixels")
     }
 
     static func stamp(_ kart:Drive,_ stop:ParkAtlas.Stop) throws {

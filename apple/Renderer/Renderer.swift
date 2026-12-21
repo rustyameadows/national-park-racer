@@ -16,6 +16,12 @@ private struct Frame {
     var race = V4.zero
     var weather = V4.zero
     var clock = V4.zero
+    var eyeRemainder = V4.zero
+    var bodyOffset = V4.zero
+
+    var cameraSpace:CameraSpace {
+        CameraSpace(clip:viewProjection,eye:eye,remainder:eyeRemainder,model:model,relative:bodyOffset)
+    }
 }
 
 private struct GPUScene {
@@ -209,7 +215,8 @@ final class Renderer {
 
     init(device: MTLDevice, assets: DriveAssets, secondDriver: Int? = nil, highDetail: Bool = false) throws {
         guard MemoryLayout<MeshVertex>.stride == 64, MemoryLayout<MeshVertex>.offset(of: \.uv) == 56,
-              MemoryLayout<Frame>.stride == 672, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
+              MemoryLayout<Frame>.stride == 704, MemoryLayout<Frame>.offset(of: \.lastWorld) == 480,
+              MemoryLayout<Frame>.offset(of: \.eyeRemainder) == 672,
               let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary()
         else { throw ParkContentError.invalid("Metal library or buffer layout is invalid") }
         self.device = device
@@ -390,7 +397,7 @@ final class Renderer {
             let movement = pose.airborne == 0 ? min(0.042,max(-0.05,Float(elevation-46)-rest)) : 0
             return V4(h,movement)
         }
-        return Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
+        var frame = Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
                      sunView:sunlight(anchor,sun:sun,radius:66,staticRaceMapSize:ground.district != nil ? shadows.width:0),
                      closeView:sunlight(p,sun:sun,radius:2.4),
                      model:matrix_identity_float4x4, eye:V4(eye,1),sun:V4(sun,0),
@@ -398,6 +405,17 @@ final class Renderer {
                      leftRear:hub(0,pose.wheelRL),rightRear:hub(1,pose.wheelRR),
                      leftFront:hub(2,pose.wheelFL),rightFront:hub(3,pose.wheelFR),
                      probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(pose.speed)))
+        if ground.district != nil && !studio && camera.sight?.orthoWidth == nil {
+            let low=camera.sight?.eyeRemainder ?? .zero
+            frame.eyeRemainder=V4(low,1)
+            let center=SIMD3(pose.x-10320,pose.y-46,pose.z-1800)
+            let relative=V3(center-SIMD3<Double>(eye))-low
+            frame.bodyOffset=V4(relative,1)
+            if pose.stuntRoll != 0 || pose.stuntFlip != 0 {
+                frame.bodyOffset+=pose.model(at:.zero).columns.3-V4(0,0,0,1)
+            }
+        }
+        return frame
     }
 
     private func raceFrame(_ session: RaceSession, _ camera: Chase, aspect: Float, anchor: V3, seat: Int) -> Frame {
@@ -405,7 +423,7 @@ final class Renderer {
         let courseSun = conditions.light(self.courseSun)
         let hud = seat == 1 ? (session.secondHUD ?? session.hud) : session.hud
         let cut = session.scenic
-        let (eye,view) = cut.map { ($0.eye,lookAt($0.eye,$0.target)) } ?? camera.raceView(kart)
+        let (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-kart.position) } ?? camera.raceView(kart)
         let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
         let clip = perspective(aspect:aspect,fov:fov)*view
@@ -417,11 +435,17 @@ final class Renderer {
                       leftRear:.zero,rightRear:.zero,leftFront:.zero,rightFront:.zero,
                       probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(kart.speed)))
         f.race = V4(courseData.x,courseData.y,Float(session.route.length),Float(session.raceTime))
+        if session.route.isStage {
+            f.eyeRemainder=V4(cut == nil ? offset-(eye-kart.position):.zero,1)
+            f.bodyOffset=V4(-offset,1)
+        }
         return f
     }
     private func driverFrame(_ f: Frame, kart: RaceKart, hubs: [V3]) -> Frame {
         var v = f
         v.model = kart.model
+        v.bodyOffset=kart.model.columns.3-f.eye-f.eyeRemainder
+        v.bodyOffset.w=1
         v.kart = V4(kart.position,1)
         v.motion = V4(Float(kart.pose.spinDistance)*0.62/1.62,Float(kart.pose.steer),Float(kart.pose.charge),Float(kart.driver))
         v.leftRear = V4(hubs[0],0); v.rightRear = V4(hubs[1],0)
@@ -463,6 +487,9 @@ final class Renderer {
                 f.sunView=frame.sunView*scale
                 f.closeView=frame.closeView*scale
                 f.eye/=V4(k,k,k,1)
+                let exact=(SIMD3<Double>(eye)+SIMD3(Double(frame.eyeRemainder.x),Double(frame.eyeRemainder.y),
+                                                  Double(frame.eyeRemainder.z)))/Double(k)
+                f.eyeRemainder=V4(V3(exact-SIMD3<Double>(eye/k)),frame.eyeRemainder.w)
                 f.kart/=V4(k,k,k,1)
                 bind(&f)
                 country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye/k,shadows:shadow)
@@ -589,8 +616,12 @@ final class Renderer {
         if let prior = eyeState.previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
            simd_length(prior.eye-f.eye) < (race == nil ? 1.35:5.0), abs(prior.lens.z-f.lens.z)<0.45,
            (race == nil && f.race.x >= 0 || dot(direction(prior.viewProjection),direction(f.viewProjection))>0.85) {
-            f.lastWorld = prior.viewProjection * f.inverseViewProjection
-            f.lastKart = prior.viewProjection * prior.model * model.inverse * f.inverseViewProjection
+            if f.eyeRemainder.w>0 && prior.eyeRemainder.w>0 {
+                (f.lastWorld,f.lastKart)=snapshot.cameraSpace.history(from:prior.cameraSpace)
+            } else {
+                f.lastWorld = prior.viewProjection * f.inverseViewProjection
+                f.lastKart = prior.viewProjection * prior.model * model.inverse * f.inverseViewProjection
+            }
             f.temporal.x = 1
         }
         // With multisampled geometry, a narrow phase supplies
@@ -607,6 +638,7 @@ final class Renderer {
         f.inverseViewProjection = f.viewProjection.inverse
         var rider = race.map { driverFrame(f,kart:$0.karts[seat],hubs:hubs) } ?? f
         rider.model = model
+        rider.bodyOffset=f.bodyOffset
         let eye = V3(f.eye.x,f.eye.y,f.eye.z)
         var rivals: [(GPUScene,Frame)] = []
         if let race {

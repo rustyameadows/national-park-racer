@@ -187,7 +187,8 @@ final class Drive {
 
 extension PBPose {
     var position: V3 { V3(Float(x-10320),Float(y-46),Float(z-1800)) }
-    var model: Matrix {
+    var model: Matrix { model(at:position) }
+    func model(at position:V3) -> Matrix {
         let chassis = translation(position) * rotation(-Float(heading),V3(0,1,0))
             * rotation(Float(pitch),V3(1,0,0)) * rotation(Float(roll),V3(0,0,1))
         guard stuntRoll != 0 || stuntFlip != 0 else { return chassis }
@@ -248,15 +249,18 @@ extension Chase {
     static func racing(_ kart: RaceKart) -> Chase {
         Chase(orbit:0,elevation:0.286,distance:7.1,yaw:kart.heading,keepOrbit:true)
     }
-    func raceView(_ kart: RaceKart) -> (V3, Matrix) {
+    func raceView(_ kart: RaceKart) -> (V3, Matrix, V3) {
         let a = yaw + remainder(kart.heading-yaw,2 * .pi)*raceBlend + orbit
         let f = V3(sin(a),0,-cos(a))
         let slope = Float(kart.pose.pitch)*cos(orbit)
-        let c = kart.position + V3(0,1.33-min(0.7,Float(kart.pose.lift)*0.45),0)
+        let center = V3(0,1.33-min(0.7,Float(kart.pose.lift)*0.45),0)
         let d = distance+min(0.78,Float(kart.speed)*0.016)*(1-raceBlend)
         let y = elevation-slope*0.71
-        let eye = c + (V3(0,sin(y),0)-f*cos(y))*d
-        return (eye,lookAt(eye,c+(f*2.8+V3(0,0.25+slope*1.95,0))*(1-raceBlend)))
+        let boom = (V3(0,sin(y),0)-f*cos(y))*d
+        let offset=center+boom
+        let eye=kart.position+offset
+        let direction=(f*2.8+V3(0,0.25+slope*1.95,0))*(1-raceBlend)-boom
+        return (eye,lookAlong(eye,direction),offset)
     }
 }
 

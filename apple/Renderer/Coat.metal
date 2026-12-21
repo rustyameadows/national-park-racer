@@ -1,5 +1,4 @@
-#include <metal_stdlib>
-using namespace metal;
+#include "Frame.h"
 
 // Directly consume the release's 32-byte driver vertices. A packed position
 // keeps the signed normal at offset 12, followed by paint and the morph span.
@@ -13,10 +12,6 @@ struct CoatDelta { float4 p, n; };
 struct CoatSample { float3 p, n; };
 struct CoatCounts { uint guides, moving, runCount, parts, vertices, indices, deltas, weights, weightStart, first; };
 struct CoatPose { float4 a, b, c; };
-struct CoatFrame {
-    float4x4 clip, inverseClip, sunView, closeView, model;
-    float4 eye, sun, kart, motion, hubs[4];
-};
 static float3 coatUnit(float3 v) {
     return v * rsqrt(max(1e-12f, dot(v,v)));
 }
@@ -134,7 +129,7 @@ struct CoatStrand {
 
 vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]],
                                   const device uint4* guides [[buffer(0)]],
-                                  constant CoatFrame& frame [[buffer(1)]],
+                                  constant Frame& frame [[buffer(1)]],
                                   const device CoatPose* poses [[buffer(2)]],
                                   constant float4& motion [[buffer(3)]]) {
     uint4 guide = guides[i];
@@ -146,9 +141,11 @@ vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]]
     float3x3 car = float3x3(frame.model[0].xyz, frame.model[1].xyz, frame.model[2].xyz);
     float3x3 rot = car * transpose(float3x3(pose.a.xyz, pose.b.xyz, pose.c.xyz)) * .62f;
     float3 anchor = float3(pose.a.w,pose.b.w,pose.c.w);
-    float3 p = frame.model[3].xyz + (rot*root + car*anchor*.62f) / 1.62f;
+    float3 body = (rot*root + car*anchor*.62f) / 1.62f;
+    float3 p = frame.model[3].xyz + body;
+    float3 delta=frame.bodyOffset.xyz+body;
     float3 nv = coatUnit(rot*n);
-    float3 view = coatUnit(frame.eye.xyz-p);
+    float3 view = coatUnit(frame.eyeRemainder.w>0.f ? -delta : frame.eye.xyz-p);
     float unit = length(float3(rot[0].x,rot[1].x,rot[2].x));
     float size = lengthByte * 1.91f * unit;
     uint bits = (i ^ ((i << 11u) | (i >> 21u))) * 0x9e3779b9u;
@@ -192,9 +189,10 @@ vertex CoatStrand driverCoatVertex(uint id [[vertex_id]], uint i [[instance_id]]
     float rootWidth = (close ? .00104f : .00116f)*size*(1.02f+.392f*(f.y-.5f));
     float width = max(.000487f,rootWidth)*(1.f-t*(.559f+.441f*t));
     float3 sweepBack = flow*t+4.f*t*(1.f-t)*bend;
-    float3 world = p + (side*width*signX+len*sweepBack-nv*(.0021f-.0017f*t)*size)/1.62f;
+    float3 tip = (side*width*signX+len*sweepBack-nv*(.0021f-.0017f*t)*size)/1.62f;
+    float3 world = p + tip;
     float3 N = coatUnit(nv+.11f*t*(tangent-nv)+.066f*waves.z*rot[0]);
-    float4 clip = frame.clip*float4(world,1.f);
+    float4 clip = frame.eyeRemainder.w>0.f ? relativeClip(frame,delta+tip) : frame.viewProjection*float4(world,1.f);
     if (dot(view,nv) < -.23f || guide.z == 0) clip = float4(0,0,-1,1);
     return { clip, world, N, tangent, coatTint(guide.w), float3(t,edge,.271f*waves.z+.74f*f.z+.13f) };
 }
@@ -207,7 +205,7 @@ static float coatShadow(depth2d<float> map, float4 clip, float biasZ) {
 }
 
 // Dry afternoon in the original shader's linear HDR.
-fragment half4 driverCoatFragment(CoatStrand i [[stage_in]], constant CoatFrame& frame [[buffer(1)]],
+fragment half4 driverCoatFragment(CoatStrand i [[stage_in]], constant Frame& frame [[buffer(1)]],
                                  depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]]) {
     float3 n = coatUnit(i.n), l = frame.sun.xyz, v = coatUnit(frame.eye.xyz-i.p);
     float3 coat = pow(i.pigment.rgb,float3(2.18f));

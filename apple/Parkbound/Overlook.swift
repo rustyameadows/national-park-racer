@@ -9,6 +9,7 @@ struct Sight {
     var shadowCenter: V3? = nil
     /// First-person views hide the model but keep their own night light.
     var headlamps = false
+    var eyeRemainder = V3.zero
     var view: (V3, Matrix) { (eye,lookAlong(eye,direction)) }
 }
 
@@ -37,7 +38,8 @@ struct Overlook {
         let below = target ?? point
         let near = simd_length_squared(eye-V3(Float(parked.x),Float(height(parked)+0.45),Float(parked.y))) <= 0.78*0.78
         return Sight(eye:eye,direction:V3(ray),fov:Float(61 / zoom) * .pi/180,showKart:!walking && !near,
-                     shadowCenter:V3(Float(below.x),Float(height(below)),Float(below.y)))
+                     shadowCenter:V3(Float(below.x),Float(height(below)),Float(below.y)),
+                     eyeRemainder:V3(SIMD3(point.x,level,point.y)-SIMD3<Double>(eye)))
     }
 
     mutating func restore(_ frame: Sight) {

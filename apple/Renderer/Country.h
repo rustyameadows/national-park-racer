@@ -131,7 +131,7 @@ vertex Out countryVertex(uint id [[vertex_id]],uint level [[instance_id]],const 
     if (level==4) mesaRim(p,normal,f,s,delta);
     else if (level!=0) mesaDetail(p,normal,level,f,s,parent);
     float4 ink=float4(raw.pigment)/255.;
-    return {f.viewProjection*float4(p,1),p,normal,ink.rgb,p+s.origin.xyz,
+    return {landscapeClip(f,p),p,normal,ink.rgb,p+s.origin.xyz,
             33.f,float2(raw.uv),ink.w,float2(raw.normal.w/127.f,0)};
 }
 vertex RaceCut countryDepth(uint id [[vertex_id]],uint level [[instance_id]],const device RaceVertex *v [[buffer(0)]],
@@ -410,7 +410,7 @@ vertex Out standVertex(uint id [[vertex_id]],uint key [[instance_id]],const devi
     if (raw.kind==35 || raw.kind==36 || raw.kind==37 || raw.kind==38 || raw.kind==39 || raw.kind==57) ink.rgb*=tint;
     if (mesa && (raw.kind==41 || raw.kind==58)) ink.rgb*=tint;
     float2 coverage=mesa ? mesaCoverage(t,f,s):t.extra.xw;
-    float4 clip=mesa && coverage.x>=coverage.y ? float4(0,0,-1,1):f.viewProjection*float4(p,1);
+    float4 clip=mesa && coverage.x>=coverage.y ? float4(0,0,-1,1):landscapeClip(f,p);
     return {clip,p,n,ink.rgb,float3(raw.position),float(raw.kind),float2(raw.uv),ink.a,coverage};
 }
 vertex RaceCut standDepth(uint id [[vertex_id]],uint key [[instance_id]],const device RaceVertex *v [[buffer(0)]],

@@ -234,7 +234,9 @@ struct Lookout {
     var yaw = 0.0, pitch = 0.0, zoom = 1.0
     var desired = 0.0, elevation = 0.0, scale = 1.0
     var driverView = false
-    private(set) var eye = V3.zero
+    private var exactEye = TrailVector.zero
+    var eye:V3 { V3(exactEye) }
+    var eyeRemainder:V3 { V3(exactEye-TrailVector(eye)) }
     private(set) var direction = V3(0,0,-1)
     private(set) var lens = 67.0
     private(set) var showKart = false
@@ -356,13 +358,13 @@ struct Lookout {
             let lean = soaring ? bounded(pose.verticalSpeed*0.019,-0.13,0.085)
                                : bounded(atan(slope/2.4)*0.76,-0.39,0.42)
             bankUp += (lean*(manual ? 0.18 : 1)-bankUp)*(1-exp(-dt*5))
-            eye = V3(TrailVector(p.x, floorEye+0.93, p.y))
+            exactEye = TrailVector(p.x, floorEye+0.93, p.y)
             direction = V3(ray(angleH, bounded(angleV+bankUp-0.55*landingTilt,-1.47,1.47)))
             lens = bounded((68+ramp(3,14,abs(pose.speed))*4)/zoom,20,85)
             arm = 0
         } else if !orbit {
             lens = bounded(68/zoom,18,84)
-            eye = V3(TrailVector(p.x, floorEye+1.61, p.y))
+            exactEye = TrailVector(p.x, floorEye+1.61, p.y)
             direction = V3(ray(angleH,angleV))
         } else {
             let fast = ramp(1,14,abs(pose.speed))
@@ -414,7 +416,7 @@ struct Lookout {
             }
             var at = center-look*arm
             at.y = max(at.y,ground.terrainY(TrailPoint(at.x,at.z))+0.20)
-            eye = V3(at)
+            exactEye = at
             let ahead = !manual && !rear ? pose.steer*fast*0.069 : 0
             direction = V3(ray(angleH+ahead,bounded(angle+0.013,-1.465,0.53)))
         }

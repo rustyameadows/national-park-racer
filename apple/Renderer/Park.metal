@@ -21,7 +21,7 @@ static float3 turnWheel(float3 v, float phase, float yaw) {
     v.xz = float2(c*v.x + s*v.z, -s*v.x + c*v.z);
     return v;
 }
-static void transform(thread float3& p, thread float3& n, float part, constant Frame& f) {
+static float3 transform(thread float3& p, thread float3& n, float part, constant Frame& f) {
     if (part >= 0 && part < 4) {
         float4 hub = f.hubs[int(part)];
         float yaw = part >= 2 ? -f.motion.y*(.328 + .026*sign(hub.x)*f.motion.y) : 0;
@@ -30,14 +30,17 @@ static void transform(thread float3& p, thread float3& n, float part, constant F
         p.y += hub.w;
         n = turnWheel(n, spin, yaw);
     }
-    p = (f.model*float4(p,1)).xyz;
+    float3 body = (f.model*float4(p,0)).xyz;
+    p = body+f.model[3].xyz;
     n = (f.model*float4(n,0)).xyz;
+    return body;
 }
 vertex Out parkVertex(uint id [[vertex_id]], const device Vertex *v [[buffer(0)]],
                       constant Frame& f [[buffer(1)]]) {
     Vertex a = v[id];
     float3 p = a.position, n = a.normal;
-    transform(p,n,a.part,f);
+    float3 body=transform(p,n,a.part,f);
+    float4 clip=f.eyeRemainder.w>0.f ? relativeClip(f,body+f.bodyOffset.xyz) : f.viewProjection*float4(p,1);
     float3 local = float3(a.position.x,a.rootHeight,a.position.z);
     float2 uv = a.uv;
     if (a.color.a >= 16) {
@@ -45,7 +48,7 @@ vertex Out parkVertex(uint id [[vertex_id]], const device Vertex *v [[buffer(0)]
         local = float3(float2(xy), float(za.x));
         uv = float2(float(za.y), a.part);
     }
-    return { f.viewProjection * float4(p,1), p, n, a.color.rgb, local, a.color.a, uv, -a.part-1, float2(as_type<half2>(a.rootHeight)) };
+    return { clip, p, n, a.color.rgb, local, a.color.a, uv, -a.part-1, float2(as_type<half2>(a.rootHeight)) };
 }
 vertex float4 shadowVertex(uint id [[vertex_id]], const device Vertex *v [[buffer(0)]],
                            constant Frame& f [[buffer(1)]], constant uint& close [[buffer(2)]]) {
