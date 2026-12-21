@@ -1,0 +1,13 @@
+eye,target,horizontal_m,grid_deg,min_clearance_m,at_m,terrain_only
+XD01,XD06,3934.5,56.6,-89.47,1874,blocked
+XD04,XD01,2457.5,262.8,-26.73,762,blocked
+XD07,XD15,1668.6,338.6,-8.56,586,blocked
+XD10,XD14,436.3,74.9,-2.97,32,blocked
+XD10,XD15,504.7,80.1,-3.09,56,blocked
+XD12,XD14,213.6,44.2,0.6,212,clear
+XD12,XD15,257.9,60.8,1.62,256,clear
+XD13,XD14,200.9,43.0,0.7,199,clear
+XD13,XD15,244.5,60.6,1.29,243,clear
+XD13,XD16,328.3,98.3,-8.53,294,blocked
+XD19,XD23,1816.6,309.1,-60.06,1436,blocked
+XD23,XD24,940.4,275.3,-25.74,118,blocked

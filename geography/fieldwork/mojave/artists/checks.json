@@ -1,0 +1,23 @@
+{
+ "method": "Distances from samples at 5 m intervals plus each end to the other continuous polyline in EPSG:26911. These measure disagreement, not absolute accuracy.",
+ "comparisons": [
+  {
+   "pair": "Artists Drive, USGS NPS vs Caltrans",
+   "against": "artists-Ca.json 94543",
+   "A_m": 14193.23,
+   "B_m": 14209.08,
+   "A_to_B": {
+    "median_m": 1.01,
+    "p95_m": 3.59,
+    "max_m": 10.17,
+    "maxAtStation_m": 8875.0
+   },
+   "B_to_A": {
+    "median_m": 1.01,
+    "p95_m": 3.59,
+    "max_m": 10.17,
+    "maxAtStation_m": 8875.0
+   }
+  }
+ ]
+}

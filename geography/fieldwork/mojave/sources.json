@@ -1,0 +1,963 @@
+{
+ "coverage": "Snapshot catalogue of reference sources. Dynamic pages and feature service IDs can change. Use the exact preserved inventory and measurements as the versioned input. URLs and digests are records, not redistributed originals.",
+ "credit": "Agency identities, original metadata, item titles and rights remain with their owners. Check photo-register.csv for item-level records. Depth inputs and source release dates are in rasters.json and point-clouds.json.",
+ "captures": {
+  "BLM-ACEC.json": {
+   "url": "https://gis.blm.gov/arcgis/rest/services/lands/BLM_Natl_ACEC/MapServer/0/query?where=1%3D1&geometry=-115.8%2C34.53%2C-115.77%2C34.56&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "82bae8632bc39636b610d0d1d733e7a32776082a43dba2a780461362c310f73c",
+   "bytes": 1321,
+   "utc": "2026-12-20T22:01:45+00:00"
+  },
+  "BLM-amboy.html": {
+   "url": "https://www.blm.gov/visit/amboy-crater-national-natural-landmark",
+   "sha256": "f625925970e1a75a3467d40630f52d81cf8e068630baa6dbdd8bc5eb48269775",
+   "bytes": 176650,
+   "utc": "2026-12-20T22:01:46+00:00"
+  },
+  "CA-r66.html": {
+   "url": "https://dpw.sbcounty.gov/permits-applications/nth-route-66/",
+   "sha256": "b10afcf235c21caa5c2a7bfeb0f7bb471e81726abd1289108bef9ce82b5cfffa",
+   "bytes": 213339,
+   "utc": "2026-12-20T22:24:54+00:00"
+  },
+  "CA-r66work.html": {
+   "url": "https://dpw.sbcounty.gov/permits-applications/nth-road-closures/",
+   "sha256": "b6f7685678eef493872de0cc470fa19e41f23ca86890e4ccd91010485e0653dd",
+   "bytes": 199432,
+   "utc": "2026-12-20T22:24:55+00:00"
+  },
+  "DEVA-boundary.json": {
+   "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2/query?where=UNIT_CODE%3D%27DEVA%27&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "9385d646c895ad85db9fe03791e0c89b8f7d6b00a023217ce3be10df5d118fa3",
+   "bytes": 220005,
+   "utc": "2026-12-20T22:03:30+00:00"
+  },
+  "FRA-Amboy.pdf": {
+   "url": "https://safetydata.fra.dot.gov/OfficeofSafety/PublicSite/Crossing/Crossing.aspx?phasetype=C&rpttype=I&txtcrossingnum=026029X",
+   "sha256": "0ac569bb52c8dcd543315c79f9fbde15c3ae8c953d5a8ad8b6a5eaefd43a895c",
+   "bytes": 366738,
+   "utc": "2026-12-20T23:16:46+00:00"
+  },
+  "MOJA-boundary.json": {
+   "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2/query?where=UNIT_CODE%3D%27MOJA%27&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "98c9b0f2b786295f84917bf12415e2c2e7042100e96fe11cfef7fdb83c7c4e33",
+   "bytes": 86903,
+   "utc": "2026-12-20T22:03:30+00:00"
+  },
+  "NPS-ACCESS.html": {
+   "url": "https://www.nps.gov/deva/planyourvisit/sightseeing-and-hiking-accessibility.htm",
+   "sha256": "3090c8dd39d682d543de0d1aeb1f11e8da10c8196e0631757d88c96efc589ff5",
+   "bytes": 85319,
+   "utc": "2026-12-20T22:24:54+00:00"
+  },
+  "NPS-DEVA-closure.html": {
+   "url": "https://www.nps.gov/deva/planyourvisit/conditions.htm",
+   "sha256": "7d5df5cad47ad6dd046642bd063bd34dcaf10cfdeb4d73b5360fadcad4598e1b",
+   "bytes": 62983,
+   "utc": "2026-12-20T22:03:30+00:00"
+  },
+  "NPS-Desolation-info.html": {
+   "url": "https://www.nps.gov/places/desolation-canyon.htm",
+   "sha256": "706ff1375d29c1533db72899b5909c9d533bd70783bee4f64889434ea0189118",
+   "bytes": 35471,
+   "utc": "2026-12-20T22:26:41+00:00"
+  },
+  "NPS-Desolation.html": {
+   "url": "https://www.nps.gov/deva/planyourvisit/desolation-canyon.htm",
+   "sha256": "cb07b45ad684f2cb79cdea7c3a0c47054d67785ba1ce945a96710452558b3b0d",
+   "bytes": 44669,
+   "utc": "2026-12-20T22:26:41+00:00"
+  },
+  "NPS-Directions.html": {
+   "url": "https://www.nps.gov/deva/learn/publications.htm",
+   "sha256": "3c5caa33677a72060f53936b381c79deb1cd79ccff815d240f90994da35a5f74",
+   "bytes": 151449,
+   "utc": "2026-12-20T22:24:54+00:00"
+  },
+  "NPS-KelsoGeol.html": {
+   "url": "https://pubs.usgs.gov/of/2003/0501/",
+   "sha256": "0999f2d0673670f985f353ba7d3ea2aade2382f2a346427726a456d3bdd3295b",
+   "bytes": 12567,
+   "utc": "2026-12-20T22:03:31+00:00"
+  },
+  "NPS-MOJA-pets.html": {
+   "url": "https://www.nps.gov/moja/planyourvisit/pets.htm",
+   "sha256": "af8e4851f8baedcd17edca41caf7c0e0187f4c2ef4299748c170ce6450a0dab9",
+   "bytes": 38838,
+   "utc": "2026-12-20T22:47:32+00:00"
+  },
+  "NPS-NNL.html": {
+   "url": "https://www.nps.gov/subjects/nnlandmarks/nation.htm",
+   "sha256": "96177b8da8ac65e0e136740ec6a334e365017472fa1e030a33e00e78647f0196",
+   "bytes": 43380,
+   "utc": "2026-12-20T22:01:45+00:00"
+  },
+  "NPS-artists.html": {
+   "url": "https://www.nps.gov/thingstodo/tour-artists-drive.htm",
+   "sha256": "42da631eeeb7271d9c24bce8e2fecf18aeac3562f92904ea9dc56c334ef70ba5",
+   "bytes": 34888,
+   "utc": "2026-12-20T22:01:46+00:00"
+  },
+  "NPS-canyon-map.pdf": {
+   "url": "https://www.nps.gov/deva/planyourvisit/upload/Desolation-Canyon-Map-2.pdf",
+   "sha256": "53552adb45496a78bae83bd3e70c5b5e8268632b4041e4c58bd9c77784b1e796",
+   "bytes": 194823,
+   "utc": "2026-12-21T00:03:35+00:00"
+  },
+  "NPS-canyon.gpx": {
+   "url": "https://www.nps.gov/deva/planyourvisit/upload/Desolation-Canyon-Death-Valley-National-Park.gpx",
+   "sha256": "72a75c4b7a5f3dfab5a31e002d5e77ba3e1d16430331bcc7bda9c3563752e419",
+   "bytes": 28319,
+   "utc": "2026-12-21T00:03:35+00:00"
+  },
+  "NPS-canyon.kml": {
+   "url": "https://www.nps.gov/deva/planyourvisit/upload/Desolation-Canyon-Death-Valley-National-Park.kml",
+   "sha256": "3f4b2017babc494087ee2ed52d3481e1df7ba5b9efffd681c7fcd99dfbd2cbc7",
+   "bytes": 10701,
+   "utc": "2026-12-21T00:03:35+00:00"
+  },
+  "NPS-closure.html": {
+   "url": "https://www.nps.gov/moja/planyourvisit/conditions.htm",
+   "sha256": "966e4b4e99c8e6a789951e8d12eff5dad00d803117dbdf58173074335fd53376",
+   "bytes": 92440,
+   "utc": "2026-12-20T22:03:30+00:00"
+  },
+  "NPS-kcamp.html": {
+   "url": "https://www.nps.gov/moja/planyourvisit/undeveloped-campsites.htm",
+   "sha256": "5c9fe9d5675552d032a5946f39037a630f2f06978d5597c0acb3d3ad55377257",
+   "bytes": 45911,
+   "utc": "2026-12-20T22:31:44+00:00"
+  },
+  "NPS-kelso.html": {
+   "url": "https://www.nps.gov/moja/kelso-dunes.htm",
+   "sha256": "fb2360dacb4edce3fe7a4e1222553abc6939d2ae333346a7d6bec9f6965ab068",
+   "bytes": 44939,
+   "utc": "2026-12-20T22:01:45+00:00"
+  },
+  "NPS-kmanagement.html": {
+   "url": "https://www.nps.gov/moja/learn/management/compendium.htm",
+   "sha256": "aad3f35708cab6a20378fa99c346bffbd2c51dcec50c6caf5c5251f8e1bed9c2",
+   "bytes": 92054,
+   "utc": "2026-12-20T22:31:44+00:00"
+  },
+  "NPS-moja-places.html": {
+   "url": "https://www.nps.gov/places/kelso-dunes.htm",
+   "sha256": "5c5fae6a3c74addc03594829e69769cbcacb97f1a1f8e3a12d5d0c3adca7a040",
+   "bytes": 33333,
+   "utc": "2026-12-20T22:01:46+00:00"
+  },
+  "NPS-moja-road.html": {
+   "url": "https://www.nps.gov/moja/road-conditions.htm",
+   "sha256": "24913f2eb419b7d7e84c9e3cc8db714370315712010c869539ad1221e4abd1e3",
+   "bytes": 34480,
+   "utc": "2026-12-20T22:01:46+00:00"
+  },
+  "NPS-palette.html": {
+   "url": "https://www.nps.gov/places/artists-palette.htm",
+   "sha256": "3eda6f05b48d92584171b28165e11a2c5364c4b9d7dc7c663a8f7aeabc9e0f3e",
+   "bytes": 34699,
+   "utc": "2026-12-20T22:01:46+00:00"
+  },
+  "NPS-roys.html": {
+   "url": "https://www.nps.gov/articles/000/route-66-2023-cost-share-grant-awards-announced.htm",
+   "sha256": "458028570fcc87904ee9fd5309cd7084465c37f212de0ce988dc4b4b1823301f",
+   "bytes": 45444,
+   "utc": "2026-12-20T22:24:55+00:00"
+  },
+  "USGS-3dep.html": {
+   "url": "https://www.usgs.gov/3d-elevation-program",
+   "sha256": "095f5c040802289167fc6ea68ba719c5f022f1c5a71a11314a4473b653cc06c1",
+   "bytes": 142264,
+   "utc": "2026-12-20T22:21:43+00:00"
+  },
+  "USGS-Kelso.html": {
+   "url": "https://pubs.usgs.gov/publication/70182810",
+   "sha256": "86ac1fa2e71a471aae35023ac09daec0e6a459f78a00e2c49610c3bed1463bcd",
+   "bytes": 53091,
+   "utc": "2026-12-20T22:24:56+00:00"
+  },
+  "USGS-kelso-geol.pdf": {
+   "url": "https://pubs.usgs.gov/of/1984/0647/report.pdf",
+   "sha256": "ba891ffcfa80fe534baee09cbd2954364fb1fe42d5a7170719c1d19271501123",
+   "bytes": 483892,
+   "utc": "2026-12-20T22:03:32+00:00"
+  },
+  "amboy-Ca.json": {
+   "url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads/FeatureServer/0/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "79ab89891e3ab7d83ef68dc83076af838aba1f8e82c3dd9667a12b63bb09f102",
+   "bytes": 166660,
+   "utc": "2026-12-20T22:02:29+00:00"
+  },
+  "amboy-NAIP.json": {
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search?bbox=-115.94%2C34.43%2C-115.6%2C34.7&collections=naip&limit=500",
+   "sha256": "ae2fd07ab39739c6ef99e00185502f9f117ed4f34da5f0f0b71a4f26ce06268f",
+   "bytes": 836110,
+   "utc": "2026-12-20T22:01:49+00:00"
+  },
+  "amboy-Sbc.json": {
+   "url": "https://maps.sbcounty.gov/gis/rest/services/AddressDataManagement/SBC_Roads/FeatureServer/0/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "1ccce10881897591c7a5cf9ef69feb10b627021342ae830d02fe6406b029e248",
+   "bytes": 163774,
+   "utc": "2026-12-20T22:02:29+00:00"
+  },
+  "amboy-Usg30.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/30/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "e259e7a76cd8c0125c0265ca71c92d39750b5cf480c473cde062c14d028d90a4",
+   "bytes": 22236,
+   "utc": "2026-12-20T22:03:29+00:00"
+  },
+  "amboy-Usg32.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "c46334387a689a1f56b1417810a2cc0e4bf051d59df6ee5c5fbdad0b6e97aabe",
+   "bytes": 311317,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "amboy-Usg37.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "0fbc0e74e53b494bd430207ee97b30ba0f670591648170740c2fae906981f486",
+   "bytes": 16170,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "amboy-Usg38.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/38/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "62f31bab8a60dc57930d3d0dd377cc4c5fafcfed6fc740a7928f8002d6a77376",
+   "bytes": 18649,
+   "utc": "2026-12-20T22:03:29+00:00"
+  },
+  "amboy-bridges.json": {
+   "url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/Local_Bridges/FeatureServer/0/query?where=1%3D1&geometry=-115.94%2C34.43%2C-115.6%2C34.7&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "c31be37530a1b7f07970ce425822d5213a45954332a3d997dd81ec8bb4f041ee",
+   "bytes": 14517,
+   "utc": "2026-12-20T22:31:50+00:00"
+  },
+  "amboy-meta.xml": {
+   "url": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/1_meter/geotiff/CA_FEMALevee_D23/USGS_1M_11_x61y383_CA_FEMALevee_D23.xml",
+   "sha256": "6d3420af99f6f70d9bdf169ca35bcc71883096611f63d66b21468e79fd46063f",
+   "bytes": 13399,
+   "utc": "2026-12-20T22:21:40+00:00"
+  },
+  "amboy-topo1.json": {
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-115.94%2C34.43%2C-115.6%2C34.7&datasets=Digital+Elevation+Model+%28DEM%29+1+meter&max=200",
+   "sha256": "33c81169b5fb8e903fe0dc8dd04aaddcb8a785f972b0949f458d0ccad791b8b7",
+   "bytes": 101912,
+   "utc": "2026-12-20T22:01:48+00:00"
+  },
+  "artists-Ca.json": {
+   "url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads/FeatureServer/0/query?where=1%3D1&geometry=-116.89%2C36.23%2C-116.65%2C36.45&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "e5626382cd3efcc66faa1a44fe40063fdb388a0469aed848cf6b98caf6f4bec5",
+   "bytes": 1237396,
+   "utc": "2026-12-20T22:02:31+00:00"
+  },
+  "artists-NAIP.json": {
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search?bbox=-116.89%2C36.23%2C-116.65%2C36.45&collections=naip&limit=500",
+   "sha256": "fc53002553e334b07fe7ce29019280bb4ce86a84508aa22c41053833238d1bf7",
+   "bytes": 497788,
+   "utc": "2026-12-20T22:02:44+00:00"
+  },
+  "artists-Usg32.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?where=1%3D1&geometry=-116.89%2C36.23%2C-116.65%2C36.45&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "57a400d76a38ed75ac1aa0b73c8e19586d92c373d206de13183ce5ea1389eff6",
+   "bytes": 103243,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "artists-Usg35.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/35/query?where=1%3D1&geometry=-116.89%2C36.23%2C-116.65%2C36.45&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "6570d42cb182633903d2d5d7190b266cb30e204f4fdac473f27ec54572af9e7c",
+   "bytes": 64696,
+   "utc": "2026-12-20T22:03:30+00:00"
+  },
+  "artists-Usg37.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?where=1%3D1&geometry=-116.89%2C36.23%2C-116.65%2C36.45&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "e05ec5c5017ba5d85b69307d6a824bec83efe2a3d4e275df5223b514ba0656a2",
+   "bytes": 32101,
+   "utc": "2026-12-20T22:02:31+00:00"
+  },
+  "artists-meta.xml": {
+   "url": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/1_meter/geotiff/CA_FEMAR9Southeast_D24/USGS_1M_11_x51y403_CA_FEMAR9Southeast_D24.xml",
+   "sha256": "c1b9c98ea0a3306afc88e1ad9172920c4168efcef82de05a07f343d8195745d8",
+   "bytes": 14433,
+   "utc": "2026-12-20T22:21:41+00:00"
+  },
+  "artists-topo1.json": {
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-116.89%2C36.23%2C-116.65%2C36.45&datasets=Digital+Elevation+Model+%28DEM%29+1+meter&max=200",
+   "sha256": "dc3aa80c749a31625c71f2b11cc5ca57562e0783ed1709cf5068b6973a25cf48",
+   "bytes": 61184,
+   "utc": "2026-12-20T22:02:43+00:00"
+  },
+  "blm/AmboyManager.json": {
+   "url": "https://gis.blm.gov/caarcgis/rest/services/lands/BLM_CA_Surface_Management_Agency_and_Land_Status/MapServer/0/query?where=1%3D1&geometry=-115.9%2C34.455%2C-115.71%2C34.59&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "fe70a56156777c82fbb4facbcc7d97654eb9b38d4b5289d0ae4e4b1c245b4da0",
+   "bytes": 134643,
+   "utc": "2026-12-20T22:54:17+00:00"
+  },
+  "blm/BLM_CA_OHV-0.json": {
+   "url": "https://gis.blm.gov/caarcgis/rest/services/transportation/BLM_CA_OHV/MapServer/0/query?where=1%3D1&geometry=-115.865%2C34.47%2C-115.706%2C34.61&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "2d30a108303846d734a590348a317a9b738a9c1c82483acb1add67745f144139",
+   "bytes": 1756,
+   "utc": "2026-12-20T22:03:58+00:00"
+  },
+  "blm/BLM_CA_RECS-0.json": {
+   "url": "https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/MapServer/0/query?where=1%3D1&geometry=-115.865%2C34.47%2C-115.706%2C34.61&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "7222da8de61c8f8a81d19bba77f2accc7ddad487bc844b8a16d36a39a7da3732",
+   "bytes": 1662,
+   "utc": "2026-12-20T22:03:59+00:00"
+  },
+  "blm/BLM_Natl_GTLF_Public_Display-1.json": {
+   "url": "https://gis.blm.gov/arcgis/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/1/query?where=1%3D1&geometry=-115.82%2C34.53%2C-115.76%2C34.57&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "e20da4d255e1b379f7be8b3a819e286f403b5dd62042750ff28e722e0c5902bc",
+   "bytes": 1626,
+   "utc": "2026-12-20T22:03:58+00:00"
+  },
+  "blm/HistoricGrid.json": {
+   "url": "https://gis.blm.gov/natlplss/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query?where=PLSSID%3D%27CA270050N0110E0%27+AND+FRSTDIVNO+IN+%28%2701%27%2C%2702%27%2C%2703%27%2C%2710%27%2C%2711%27%2C%2712%27%2C%2713%27%2C%2714%27%2C%2715%27%29&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "a77db663d01192368a85fef3b3fb083fe09738f8be14c91d8b9a6e5ee6fc1ffa",
+   "bytes": 8004,
+   "utc": "2026-12-20T22:08:04+00:00"
+  },
+  "blm/history.pdf": {
+   "url": "https://archive.org/download/19891990californ00unkn/19891990californ00unkn.pdf",
+   "sha256": "c6ec1c7484fcf8540f6269d4b28dcb00a889afb847577319dda9d081de70f261",
+   "bytes": 23126380,
+   "utc": "2026-12-20T22:06:44+00:00"
+  },
+  "bridgefund.pdf": {
+   "url": "https://dot.ca.gov/-/media/dot-media/programs/local-assistance/documents/hbp/sanbernardino/dist08-sanbernardinoassocialumpsumtransaction-20251013.pdf",
+   "sha256": "13492bc9e1215b0288a75ae6fdebb086a25afc31c648a976f434e5b06d7d5e2b",
+   "bytes": 1810915,
+   "utc": "2026-12-20T22:32:19+00:00"
+  },
+  "bridges2024.pdf": {
+   "url": "https://dpw.sbcounty.gov/wp-content/uploads/sites/87/2024/05/5954142-FED-5.1.24-AJ.pdf",
+   "sha256": "6c380b9964bfcaa1a4e5d2c1d96af26f17b0512bbf814cdbaa7fe91a0a559ce8",
+   "bytes": 42992949,
+   "utc": "2026-12-20T22:32:44+00:00"
+  },
+  "bridgework.html": {
+   "url": "https://dpw.sbcounty.gov/permits-applications/nth-funding-and-future-projects/",
+   "sha256": "4dacb2ba6b9a5535d443d77fea7b5a89d8bcda7620dbaad750f2b5316173a4fa",
+   "bytes": 192209,
+   "utc": "2026-12-20T22:32:19+00:00"
+  },
+  "kelso-Ca.json": {
+   "url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads/FeatureServer/0/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "ce0f8135016520a6f86a45e66ac5393d5cf7c2d3d4d2302f70fc6688675c9d71",
+   "bytes": 190857,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "kelso-NAIP.json": {
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search?bbox=-116.01%2C34.83%2C-115.54%2C35.09&collections=naip&limit=500",
+   "sha256": "85e3ccc9ae0a125cfbae6a965d27f4d2e2a185648dffaca0aa14d0e38b946806",
+   "bytes": 895781,
+   "utc": "2026-12-20T22:02:22+00:00"
+  },
+  "kelso-Sbc.json": {
+   "url": "https://maps.sbcounty.gov/gis/rest/services/AddressDataManagement/SBC_Roads/FeatureServer/0/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "7e387bc8c1e0b623f201c500ccb6dfbb78c28b0926dcc35cea6257d94faef670",
+   "bytes": 349485,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "kelso-Usg32.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "43b3d2fcdfa4baac6b64f6e51de4b8cbc4e6ca7df83c597c0b998f385635dd27",
+   "bytes": 25809,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "kelso-Usg35.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/35/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "092a98a43b1d56a3e0ea1b1a1a0b3fba051a49fe3db28ca20a6d0caeeaa6157a",
+   "bytes": 78944,
+   "utc": "2026-12-20T22:03:29+00:00"
+  },
+  "kelso-Usg37.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "3139f56277a78b51345b186039af2bbc1030b87551a315f11eba9c9b4323609c",
+   "bytes": 9384,
+   "utc": "2026-12-20T22:02:30+00:00"
+  },
+  "kelso-Usg38.json": {
+   "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/38/query?where=1%3D1&geometry=-116.01%2C34.83%2C-115.54%2C35.09&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outSR=26911&outFields=%2A&returnGeometry=true&f=geojson&geometryPrecision=2",
+   "sha256": "03d3a95304dcb07f8aa984e7f5853543f14bc10e1e0a9b12205b192f13f77206",
+   "bytes": 28204,
+   "utc": "2026-12-20T22:03:29+00:00"
+  },
+  "kelso-meta.xml": {
+   "url": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/1_meter/geotiff/CA_FEMAR9Southeast_D24/USGS_1M_11_x61y387_CA_FEMAR9Southeast_D24.xml",
+   "sha256": "8b2e181fe111c1241cded453c4b22e835c8b122b7daa03f188bbf8367217afa5",
+   "bytes": 14429,
+   "utc": "2026-12-20T22:21:40+00:00"
+  },
+  "kelso-topo1.json": {
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-116.01%2C34.83%2C-115.54%2C35.09&datasets=Digital+Elevation+Model+%28DEM%29+1+meter&max=200",
+   "sha256": "1a43f3d431641d4f71db17cf75157894e575387fc770904b9b77ff34a333c3b1",
+   "bytes": 98406,
+   "utc": "2026-12-20T22:01:51+00:00"
+  },
+  "naip-license.json": {
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip",
+   "sha256": "798ebf4414b535d816edece8efb0d29dac909702c8968431b24c25a8b5b818f7",
+   "bytes": 4193,
+   "utc": "2026-12-20T22:21:41+00:00"
+  },
+  "roadside/adam.html": {
+   "url": "https://adammartin.space/2017-death-valley-artists-drive/",
+   "sha256": "ca880dbfdbee7c61cf5beff499c8ad5ff28151432ffb01d4646398e75c62a407",
+   "bytes": 199437,
+   "utc": "2026-12-21T00:15:52+00:00"
+  },
+  "roadside/kelroad.json": {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url%7Cextmetadata%7Csize%7Ctimestamp&iiurlwidth=800&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CDateTimeOriginal%7CGPSLatitude%7CGPSLongitude%7CGPSImgDirection&titles=File%3AKelso+Dunes+Road%2C+Mojave+%2820949535378%29.jpg",
+   "sha256": "2e03065bb3eee4efe1bfb30b32957fd077b67c673d9052bf10302aa296046ab2",
+   "bytes": 2371,
+   "utc": "2026-12-21T00:13:30+00:00"
+  },
+  "roadside/roam.html": {
+   "url": "https://thefreedom2roam.blog/2019/10/16/death-valley-national-park-artists-drive/",
+   "sha256": "755d99c095d8d73f380666fc3fd61511fa23512029f692f780bcc63e9bc94b6a",
+   "bytes": 96805,
+   "utc": "2026-12-21T00:17:58+00:00"
+  },
+  "roy-today.html": {
+   "url": "https://visitamboy.com/",
+   "sha256": "3dcc18b6626840492028c247fa2243ba8347e239f0c92404314fa50a0d87d21d",
+   "bytes": 295786,
+   "utc": "2026-12-20T22:31:45+00:00"
+  },
+  "roys.html": {
+   "url": "https://visitamboy.com/timeline/50-ft-roys-motel-cafe-neon-sign-is-erected/",
+   "sha256": "803b6bda69d5092b4bfdc2b7717ad7778f3346c0e683d897276f8a046f7c019e",
+   "bytes": 202247,
+   "utc": "2026-12-20T22:24:55+00:00"
+  },
+  "usgs/GQ1766.pdf": {
+   "url": "https://pubs.usgs.gov/gq/1766/pdf/gq1766_pamphlet.pdf",
+   "sha256": "47e6991ac384ea290b48c657c8804c6b0b00232897615aa83b7362ac02d81e8c",
+   "bytes": 936669,
+   "utc": "2026-12-20T22:54:19+00:00"
+  },
+  "usgs/GQ1766sheet.pdf": {
+   "url": "https://pubs.usgs.gov/gq/1766/pdf/gq1766_sheet.pdf",
+   "sha256": "8ca1e17c8407023dcc07ff5240fb78c702c6471316c42530e27821588e2c1193",
+   "bytes": 3152178,
+   "utc": "2026-12-20T22:54:29+00:00"
+  },
+  "usgs/SIM3109-book.pdf": {
+   "url": "https://pubs.usgs.gov/sim/3109/sim3109_pamphlet.pdf",
+   "sha256": "c818b5e0234466993064df53b7fdc5cb27cdd45ecc21bb0c5b93c9e8cbee2739",
+   "bytes": 18683827,
+   "utc": "2026-12-20T22:06:06+00:00"
+  },
+  "usgs/SIM3109-data.zip": {
+   "url": "https://pubs.usgs.gov/sim/3109/sim3109_data.zip",
+   "sha256": "1eddc3a6fec55034c7952fa6bd8a508d53f9c26ee4fdddf84d1c344a93192db8",
+   "bytes": 5398179,
+   "utc": "2026-12-20T22:06:06+00:00"
+  },
+  "usgs/SIM3109-map.pdf": {
+   "url": "https://pubs.usgs.gov/sim/3109/sim3109_map.pdf",
+   "sha256": "25c319a8ed8eb42146171827c6b3ff162e294bc26703360342ca8cb8199bb39e",
+   "bytes": 37965038,
+   "utc": "2026-12-20T22:06:09+00:00"
+  },
+  "usgs/SIM3109.html": {
+   "url": "https://pubs.usgs.gov/sim/3109/",
+   "sha256": "b3bce5f75f56082faed713d2dbd27346374773cdd1de51a94b9829f9eaf9d9b6",
+   "bytes": 11828,
+   "utc": "2026-12-20T22:05:48+00:00"
+  },
+  "usgs/artistphoto.html": {
+   "url": "https://www.usgs.gov/media/images/view-artists-palette-death-valley",
+   "sha256": "7baadb75364a8cbc7c77c172eb2748e06dd468873e77406cd1050bbfae3b7988",
+   "bytes": 97573,
+   "utc": "2026-12-20T22:06:10+00:00"
+  },
+  "usgs/devablack.pdf": {
+   "url": "https://pubs.usgs.gov/of/1997/0079/plate-1.pdf",
+   "sha256": "596062a48285bf6aca807044dc934d02a80fdaac3af47910aa1308682fde7ed8",
+   "bytes": 8199388,
+   "utc": "2026-12-20T22:06:53+00:00"
+  },
+  "usgs/us_noaa_conus.tif": {
+   "url": "https://cdn.proj.org/us_noaa_conus.tif",
+   "sha256": "44611d823c48e5347500ee6afe40ff33d2b88cf817bf59f705ed4a4c3bd687d7",
+   "bytes": 173029,
+   "utc": "2026-12-20T22:55:34+00:00"
+  }
+ },
+ "privateStudyOnlyNAIP": {
+  "gg-2016": {
+   "source": "ca_m_3611642_nw_11_.6_20160704_20161004",
+   "date": "2016-07-04",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/36116/m_3611642_nw_11_h_20160704.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_nw_11_.6_20160704_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "a8d307bc622d97afb63d71b15955bec567c586cbfc8b8f798a4af1c56161275c"
+    ],
+    [
+     229933667,
+     231042398,
+     "6cb8697c4264912fb6a3b7670ee2cc528784f1ae5ebc4c3e1df8d4eff933529c"
+    ],
+    [
+     240201191,
+     241274234,
+     "899c4df440079224eb99f97c74d4848057f545a21cef917854bb292e44bc1aba"
+    ]
+   ]
+  },
+  "gg-2018": {
+   "source": "ca_m_3611642_nw_11_060_20180722_20190209",
+   "date": "2018-07-22",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2018/ca_060cm_2018/36116/m_3611642_nw_11_060_20180722_20190209.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_nw_11_060_20180722_20190209",
+   "ranges": [
+    [
+     0,
+     131072,
+     "5b95dcb86452ce2718c2461fd1344a79f3d576dfcdf5bfffd6ba410474f31985"
+    ],
+    [
+     214338861,
+     215240260,
+     "84b4b57f36e38403edb42f0939f7889f9aa98d3b8de5e971b15ce966888e2796"
+    ],
+    [
+     224049324,
+     224898907,
+     "93a76c26cfe14be4d6a1289674af21d89887f1de00b5dca51d77796ea04e9f0a"
+    ]
+   ]
+  },
+  "gg-2020": {
+   "source": "ca_m_3611642_nw_11_060_20200620",
+   "date": "2020-06-20",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2020/ca_060cm_2020/36116/m_3611642_nw_11_060_20200620.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_nw_11_060_20200620",
+   "ranges": [
+    [
+     0,
+     131072,
+     "aec6c46000611027a7a8da21cf0d60cacbc286c03f44b88f549f038f91e85fc2"
+    ],
+    [
+     251169673,
+     252214847,
+     "84d0e2066257980565f83422f680e957f21620e1438e59e49419846bc9bedc11"
+    ],
+    [
+     261527493,
+     262552104,
+     "9ce1e38c85f08d927b5da9bee6f23be9ef07893133ccb1ec5fcd9e5103703221"
+    ]
+   ]
+  },
+  "gg-2022": {
+   "source": "ca_m_3611642_nw_11_060_20220625",
+   "date": "2022-06-25",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/36116/m_3611642_nw_11_060_20220625.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_nw_11_060_20220625",
+   "ranges": [
+    [
+     0,
+     131072,
+     "a165b61b8dd8e870fb8b52e94ad5dc562e76da5d94c29cd1ff9c436812b2cd7b"
+    ],
+    [
+     236060249,
+     236993554,
+     "29475b0e5764eb400d77cbc5a44eebd3b2ff89e42b6c6cc2a1219f93ac3b999d"
+    ],
+    [
+     246159255,
+     247041577,
+     "31903b74ea4c9ba3c0d98a562ec372d106194dce50afea66e44a2770a40092d5"
+    ]
+   ]
+  },
+  "jg-2016": {
+   "source": "ca_m_3611642_ne_11_.6_20160704_20161004",
+   "date": "2016-07-04",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/36116/m_3611642_ne_11_h_20160704.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_ne_11_.6_20160704_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "eb1cf37e98be2e000de5877925a39197c5f6d5981995472d61acdcdec52ba3a7"
+    ],
+    [
+     126185707,
+     128017795,
+     "5672802bd65d626ea380bc8cca01e79d733fc359598229c30dc1ab7eb17ed753"
+    ],
+    [
+     138191003,
+     138787804,
+     "771a4175916019eca610bbd5ecc161692031368a97410d5cf57c317d717eaa1e"
+    ],
+    [
+     138787804,
+     140067430,
+     "31c25f0dfaaa912ef28c49816dd53941241e8f98992bd073c239cf6028497f6e"
+    ],
+    [
+     150158853,
+     151800189,
+     "be4265080a50150af4ee62e3f44b039eb501d6d0acef5245d94ae4b6675c8120"
+    ]
+   ]
+  },
+  "jg-2018": {
+   "source": "ca_m_3611642_ne_11_060_20180722_20190209",
+   "date": "2018-07-22",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2018/ca_060cm_2018/36116/m_3611642_ne_11_060_20180722_20190209.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_ne_11_060_20180722_20190209",
+   "ranges": [
+    [
+     0,
+     131072,
+     "d83c40e556f4d586515d06a39abe9461a14d972363ba93a70766225903d0536f"
+    ],
+    [
+     116557233,
+     118243028,
+     "a03ee1bf6f194ef2a3c645220547867ae642b093b0ca809510e21c8dfb724170"
+    ],
+    [
+     127490559,
+     128027090,
+     "d276fdf6fc2c974c23ea133902bfc42a19a104759d041d43f1485956898fb3f9"
+    ],
+    [
+     128027090,
+     129209542,
+     "6f39c8e833eb67e2729909aab72ebcdd979ce7f59c9a5e578ffa908e0b137d17"
+    ],
+    [
+     138522031,
+     140034304,
+     "752d2e43cdd8923e334dea24d99898248945f936c3d09dbb75130c4486c8b978"
+    ]
+   ]
+  },
+  "jg-2020": {
+   "source": "ca_m_3611642_ne_11_060_20200703",
+   "date": "2020-07-03",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2020/ca_060cm_2020/36116/m_3611642_ne_11_060_20200703.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_ne_11_060_20200703",
+   "ranges": [
+    [
+     0,
+     131072,
+     "a83c8c64939e910d2a16152204177398dfd69ed5be00dd0326559d10513ec2ba"
+    ],
+    [
+     138561664,
+     140434221,
+     "173d0afe010ff8741d90b6775e2abae719dcf1793c61321053bdec9a0755d9b7"
+    ],
+    [
+     150984107,
+     151626884,
+     "6b8a99419c25ad14bb2a9aeb1d97c71b877aab8abf8b4a7492247d76e3ee864b"
+    ],
+    [
+     151626884,
+     152936112,
+     "30c91babf995fdd55165a2b766199cc9627f9dddebf188a6ae96bfc0d288f47b"
+    ],
+    [
+     163409602,
+     165171263,
+     "161094a5b7ec4b730afe1fce4e9f26a8269f31c2e3b41f7cafeec71e4ff8cf7c"
+    ]
+   ]
+  },
+  "jg-2022": {
+   "source": "ca_m_3611642_ne_11_060_20220625",
+   "date": "2022-06-25",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/36116/m_3611642_ne_11_060_20220625.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3611642_ne_11_060_20220625",
+   "ranges": [
+    [
+     0,
+     131072,
+     "9b94c09af5be7c4bed61e396735b42e93709575d7b7cf3fdb033ba8ebe83e73d"
+    ],
+    [
+     137665463,
+     139440075,
+     "7b85c93006a6c8b33d3d42587985691f73eb8db3e46e7aed1a2c680b711f8973"
+    ],
+    [
+     149927262,
+     150542050,
+     "4bc40d1efc239b82a62493396072f6f71e4eadaef60167e306256ea2158c70d0"
+    ],
+    [
+     150542050,
+     151778406,
+     "1546fb6cb8d1e3792fca7e85ba56679e311df3a4d188a636921f3057c692034f"
+    ],
+    [
+     162394373,
+     164017393,
+     "50933105dfa99b7dfa198b4bc4414e0d4aceae34ffe2dfcebc798d8af452820d"
+    ]
+   ]
+  },
+  "kf-2016": {
+   "source": "ca_m_3411503_sw_11_.6_20160426_20161004",
+   "date": "2016-04-26",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/34115/m_3411503_sw_11_h_20160426.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_.6_20160426_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "01997bdbd0d96a314139f1c66f28d2f5373bd6e408dcedfdf80069cf16524859"
+    ],
+    [
+     291845222,
+     292510491,
+     "d1e031d6cca29262813e64281db1ca3c64ebe139141da5eb474be60542a347d9"
+    ]
+   ]
+  },
+  "kf-2018": {
+   "source": "ca_m_3411503_sw_11_060_20180831_20190208",
+   "date": "2018-08-31",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2018/ca_060cm_2018/34115/m_3411503_sw_11_060_20180831_20190208.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_060_20180831_20190208",
+   "ranges": [
+    [
+     0,
+     131072,
+     "3217189207d3c9f9a1b177ba15bd12a525902087057fa916a2e69e6d5fb03ace"
+    ],
+    [
+     250539163,
+     251164814,
+     "0b2fd52eb99b1124f07129113751bad2feeb242fb7a782c84000e1af7b35760f"
+    ]
+   ]
+  },
+  "kf-2020": {
+   "source": "ca_m_3411503_sw_11_060_20200416",
+   "date": "2020-04-16",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2020/ca_060cm_2020/34115/m_3411503_sw_11_060_20200416.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_060_20200416",
+   "ranges": [
+    [
+     0,
+     131072,
+     "e6356ab308b4068e025a384bac440c0ed50e7a067c45c3068a25f7b85556ae95"
+    ],
+    [
+     272979219,
+     274285672,
+     "70dde0f102f36c1117cfb74bd503c47fb07287bcd0384d3c2cd9e34c33022b3d"
+    ],
+    [
+     283790531,
+     285064740,
+     "1c08c1a566d8622ed7a4c7160e3f2b7489ab91be56110e0b383b00b5af14089c"
+    ]
+   ]
+  },
+  "kf-2022": {
+   "source": "ca_m_3411503_sw_11_060_20220429",
+   "date": "2022-04-29",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/34115/m_3411503_sw_11_060_20220429.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_060_20220429",
+   "ranges": [
+    [
+     0,
+     131072,
+     "5b95d39af200c42ffc9c8f187416b9f1876f31244a126bdc7b0f0f8b76dee8bb"
+    ],
+    [
+     212184024,
+     213149988,
+     "9666e562143acdf3f94f1ec9bb02a9d62f128d49aaef380e76b195feec354949"
+    ],
+    [
+     220351439,
+     221291069,
+     "6367aab9d453f1d15425dfbd91501a2aee2b42a9b4246066c283e12048e18778"
+    ]
+   ]
+  },
+  "kg-2016": {
+   "source": "ca_m_3411503_se_11_.6_20160426_20161004",
+   "date": "2016-04-26",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/34115/m_3411503_se_11_h_20160426.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_se_11_.6_20160426_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "65fd6a5b57a064bc8d65e05cfb6f10b234b035b9c2935426a8cdf065ed4d3417"
+    ],
+    [
+     314041795,
+     315513788,
+     "d40c5653e9310ffdadf795cbcf90555b5e108f9f595a70f0918def8e835d4935"
+    ]
+   ]
+  },
+  "kg-2022": {
+   "source": "ca_m_3411503_se_11_060_20220429",
+   "date": "2022-04-29",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/34115/m_3411503_se_11_060_20220429.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_se_11_060_20220429",
+   "ranges": [
+    [
+     0,
+     131072,
+     "3839a74c4e71fbd8e504c4ac3c82e636b92d4df647522ceaede637eb870745c1"
+    ],
+    [
+     261949174,
+     262611152,
+     "f06a4bab7f72b337644950ad7b4af3e46aad8e2de84f36999a5da98e3863aaa3"
+    ],
+    [
+     274272404,
+     274935442,
+     "1839ab4106519356833b0f0206cce8127ed78d0aa2ca29c873044528d171ebcf"
+    ]
+   ]
+  },
+  "kw-2016": {
+   "source": "ca_m_3411503_sw_11_.6_20160426_20161004",
+   "date": "2016-04-26",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/34115/m_3411503_sw_11_h_20160426.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_.6_20160426_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "01997bdbd0d96a314139f1c66f28d2f5373bd6e408dcedfdf80069cf16524859"
+    ],
+    [
+     359988521,
+     361388083,
+     "fe247d80f7a7f20dbcb6f12c9a66a267057f1e87c0525a5fe0b7391298a5b1ea"
+    ],
+    [
+     374664634,
+     375809738,
+     "8a88cfd42e7356f04d4939b43add83bf59bffed62062304841a39caba426f582"
+    ]
+   ]
+  },
+  "kw-2022": {
+   "source": "ca_m_3411503_sw_11_060_20220429",
+   "date": "2022-04-29",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/34115/m_3411503_sw_11_060_20220429.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411503_sw_11_060_20220429",
+   "ranges": [
+    [
+     0,
+     131072,
+     "5b95d39af200c42ffc9c8f187416b9f1876f31244a126bdc7b0f0f8b76dee8bb"
+    ],
+    [
+     263212086,
+     264846099,
+     "4b779c2b6da6a672832c9fb97d5366af2511de136f66650a00fe9bf9ed7742a5"
+    ],
+    [
+     275437629,
+     277135409,
+     "bc75c1657dfa47bf0c754e7c1913d86c683bfbd7d8ca574570b2be3039013531"
+    ]
+   ]
+  },
+  "rs-2016": {
+   "source": "ca_m_3411527_sw_11_.6_20160417_20161004",
+   "date": "2016-04-17",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2016/ca_060cm_2016/34115/m_3411527_sw_11_h_20160417.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411527_sw_11_.6_20160417_20161004",
+   "ranges": [
+    [
+     0,
+     131072,
+     "9f8e512db31f08e65f6afa62435ee3d533876f63758b8ef03d6106962b9dae6b"
+    ],
+    [
+     95594104,
+     96178561,
+     "5ae2d1f20191db590bf21669d96ed9bcc2957f282609ba94b46a1c97331528f8"
+    ],
+    [
+     108599667,
+     109139653,
+     "2bc335b455f25046f41fbc027ac7effbe438c35be5be680e0a6a157c6917af2a"
+    ]
+   ]
+  },
+  "rs-2018": {
+   "source": "ca_m_3411527_sw_11_060_20180630_20190208",
+   "date": "2018-06-30",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2018/ca_060cm_2018/34115/m_3411527_sw_11_060_20180630_20190208.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411527_sw_11_060_20180630_20190208",
+   "ranges": [
+    [
+     0,
+     131072,
+     "48cbe41a646b82488bc58dcaad64dfbcf85ec8fb9062a0010605b9f2319610d7"
+    ],
+    [
+     81653438,
+     82181496,
+     "f47cb08040edb1e40bf7bdca0a142ce888f18eb2013a9962c008f40f3ea7ca88"
+    ],
+    [
+     92918541,
+     93403890,
+     "dff1af2f75e5b5f6d37d0bb3a396d291d4688b7e052521b5efb7c992ea9a3252"
+    ]
+   ]
+  },
+  "rs-2020": {
+   "source": "ca_m_3411527_sw_11_060_20200419",
+   "date": "2020-04-19",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2020/ca_060cm_2020/34115/m_3411527_sw_11_060_20200419.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411527_sw_11_060_20200419",
+   "ranges": [
+    [
+     0,
+     131072,
+     "d2aef783b0016f9998d743e4df34e2cd2bb54128f952c02713c68bce55c0e555"
+    ],
+    [
+     118300804,
+     118856744,
+     "513a68e756beb2643d7c9aff78337cb87374c230cf3745d383b653c8c7284069"
+    ]
+   ]
+  },
+  "rs-2022": {
+   "source": "ca_m_3411527_sw_11_060_20220420",
+   "date": "2022-04-20",
+   "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2022/ca_060cm_2022/34115/m_3411527_sw_11_060_20220420.tif",
+   "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3411527_sw_11_060_20220420",
+   "ranges": [
+    [
+     0,
+     131072,
+     "f619f810bf1c59cef346f3b762b01038e9bc02c159539b9514c4513c495c8e11"
+    ],
+    [
+     77149926,
+     77526047,
+     "9914247f90b764741527c762a468c1ce19f5dd394f10aff22cefd591fa9b342f"
+    ]
+   ]
+  }
+ }
+}

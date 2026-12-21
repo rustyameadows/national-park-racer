@@ -1,0 +1,77 @@
+{
+ "method": "Distances from samples at 5 m intervals plus each end to the other continuous polyline in EPSG:26911. These measure disagreement, not absolute accuracy.",
+ "comparisons": [
+  {
+   "pair": "Crater Road, USGS Census vs San Bernardino",
+   "against": "amboy-Sbc.json 1678962 reversed",
+   "A_m": 851.37,
+   "B_m": 854.28,
+   "A_to_B": {
+    "median_m": 2.91,
+    "p95_m": 4.04,
+    "max_m": 4.16,
+    "maxAtStation_m": 205.0
+   },
+   "B_to_A": {
+    "median_m": 2.94,
+    "p95_m": 4.06,
+    "max_m": 7.42,
+    "maxAtStation_m": 854.3
+   }
+  },
+  {
+   "pair": "Crater Road, USGS Census vs BLM",
+   "against": "blm/BLM_Natl_GTLF_Public_Display-1.json 53966",
+   "A_m": 851.37,
+   "B_m": 851.23,
+   "A_to_B": {
+    "median_m": 4.06,
+    "p95_m": 7.2,
+    "max_m": 11.92,
+    "maxAtStation_m": 0.0
+   },
+   "B_to_A": {
+    "median_m": 4.12,
+    "p95_m": 7.3,
+    "max_m": 14.0,
+    "maxAtStation_m": 0.0
+   }
+  },
+  {
+   "pair": "Crater Road, game fit excluding 16 m entry vs San Bernardino",
+   "against": "amboy-Sbc.json 1678962 reversed",
+   "A_m": 841.43,
+   "B_m": 854.28,
+   "A_to_B": {
+    "median_m": 0.44,
+    "p95_m": 1.63,
+    "max_m": 1.9,
+    "maxAtStation_m": 30.0
+   },
+   "B_to_A": {
+    "median_m": 0.47,
+    "p95_m": 1.7,
+    "max_m": 9.47,
+    "maxAtStation_m": 854.3
+   }
+  },
+  {
+   "pair": "Route 66, USGS Census vs San Bernardino, full town-to-junction context",
+   "against": "amboy-Sbc.json 1839171 1827445 1856752 1722943 westbound",
+   "A_m": 3393.59,
+   "B_m": 3394.87,
+   "A_to_B": {
+    "median_m": 1.34,
+    "p95_m": 1.79,
+    "max_m": 2.41,
+    "maxAtStation_m": 1045.0
+   },
+   "B_to_A": {
+    "median_m": 1.34,
+    "p95_m": 1.79,
+    "max_m": 2.42,
+    "maxAtStation_m": 1045.0
+   }
+  }
+ ]
+}

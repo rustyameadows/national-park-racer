@@ -1,0 +1,732 @@
+{
+ "region": "amboy",
+ "epsg": 26911,
+ "vertical": "NAVD88 metres",
+ "use": "Optional local geometry controls only. Original game and public survey lines are unchanged. s is source stage station in metres unless another axis is named. right is positive to driver right in plan using the tangent from s-3 to s+3. E, N and H are surface points. Recompute after applying changes and after widening.",
+ "pinCorrections": {
+  "XA04": {
+   "previous_ENH_m": [
+    612409.0,
+    3824948.0,
+    201.25
+   ],
+   "current_ENH_m": [
+    612409.55,
+    3824948.12,
+    201.3
+   ],
+   "planChange_m": 0.56,
+   "basis": "B17 B32 B33 B35 + NAIP + 3DEP sg outline"
+  },
+  "XA07": {
+   "previous_ENH_m": [
+    611801.0,
+    3824629.0,
+    203.69
+   ],
+   "current_ENH_m": [
+    611801.1,
+    3824627.48,
+    203.73
+   ],
+   "planChange_m": 1.52,
+   "basis": "A03 A04 A06 A09 + NAIP + 3DEP si outline"
+  },
+  "XA08": {
+   "previous_ENH_m": [
+    611777.0,
+    3824634.0,
+    203.47
+   ],
+   "current_ENH_m": [
+    611777.41,
+    3824632.97,
+    203.48
+   ],
+   "planChange_m": 1.11,
+   "basis": "A06 A09 A10 + NAIP + 3DEP si outline"
+  },
+  "XA09": {
+   "previous_ENH_m": [
+    611768.0,
+    3824600.0,
+    203.22
+   ],
+   "current_ENH_m": [
+    611768.68,
+    3824599.38,
+    203.23
+   ],
+   "planChange_m": 0.92,
+   "basis": "A11 A12 A13 + NAIP + 3DEP si outline"
+  },
+  "XA10": {
+   "previous_ENH_m": [
+    611776.0,
+    3824592.0,
+    203.24
+   ],
+   "current_ENH_m": [
+    611776.22,
+    3824591.72,
+    203.25
+   ],
+   "planChange_m": 0.36,
+   "basis": "A11 A12 A13 + NAIP + 3DEP si outline"
+  },
+  "XA11": {
+   "previous_ENH_m": [
+    611810.0,
+    3824579.0,
+    203.26
+   ],
+   "current_ENH_m": [
+    611810.49,
+    3824578.05,
+    203.26
+   ],
+   "planChange_m": 1.07,
+   "basis": "A11 A14 + NAIP + 3DEP si outline"
+  },
+  "XA12": {
+   "previous_ENH_m": [
+    611849.0,
+    3824501.0,
+    207.85
+   ],
+   "current_ENH_m": [
+    611849.78,
+    3824499.87,
+    207.83
+   ],
+   "planChange_m": 1.37,
+   "basis": "A14 A15 A16 A17 A18 + NAIP + 3DEP si outline"
+  },
+  "XA18": {
+   "previous_ENH_m": [
+    610931.0,
+    3823261.0,
+    261.41
+   ],
+   "current_ENH_m": [
+    610951.84,
+    3823244.42,
+    256.57
+   ],
+   "planChange_m": 26.63,
+   "basis": "B44 B48 B54 + NAIP + 3DEP floor check"
+  },
+  "XA19": {
+   "previous_ENH_m": [
+    610996.0,
+    3823221.0,
+    254.72
+   ],
+   "current_ENH_m": [
+    610998.21,
+    3823219.27,
+    254.71
+   ],
+   "planChange_m": 2.81,
+   "basis": "B44 B48 B54 + NAIP + 3DEP floor check"
+  },
+  "XA21": {
+   "previous_ENH_m": [
+    612036.0,
+    3825089.0,
+    203.46
+   ],
+   "current_ENH_m": [
+    612037.49,
+    3825087.93,
+    203.49
+   ],
+   "planChange_m": 1.83,
+   "basis": "54C0271 + NAIP + 3DEP ca outline"
+  },
+  "XA23": {
+   "previous_ENH_m": [
+    615220.0,
+    3824816.0,
+    194.89
+   ],
+   "current_ENH_m": [
+    615225.34,
+    3824809.65,
+    194.9
+   ],
+   "planChange_m": 8.3,
+   "basis": "V19 V30 + NAIP + 3DEP ro outline"
+  },
+  "XA24": {
+   "previous_ENH_m": [
+    615260.0,
+    3824832.0,
+    195.55
+   ],
+   "current_ENH_m": [
+    615260.95,
+    3824831.53,
+    195.55
+   ],
+   "planChange_m": 1.06,
+   "basis": "V43 V52 V54 + NAIP + 3DEP ro outline"
+  },
+  "XA25": {
+   "previous_ENH_m": [
+    615283.0,
+    3824813.0,
+    195.01
+   ],
+   "current_ENH_m": [
+    615283.66,
+    3824810.91,
+    195.07
+   ],
+   "planChange_m": 2.19,
+   "basis": "V01 V12 V38 V42 V54 + NAIP + 3DEP ro outline"
+  },
+  "XA29": {
+   "previous_ENH_m": [
+    611850.0,
+    3824538.0,
+    205.96
+   ],
+   "current_ENH_m": [
+    611850.45,
+    3824538.33,
+    205.98
+   ],
+   "planChange_m": 0.56,
+   "basis": "A15 A16 + NAIP + 3DEP si rail"
+  }
+ },
+ "fitColumns": [
+  "s_m",
+  "right_m",
+  "E_m",
+  "N_m",
+  "ground_H_m"
+ ],
+ "windows": {
+  "island": {
+   "source": "al + 2024 NAIP + A01 A14",
+   "axis": "stage",
+   "role": "apron",
+   "notes": "Northern side of ring at XA06. Earlier fit grazes the outside rim at s1444. Use the inset as a camera and paving control. Roll over the west asphalt lip towards XA13. Keep the low central island and separate the parking strokes from the game line.",
+   "fit": [
+    [
+     1360.0,
+     -1.15,
+     611871.72,
+     3824588.05,
+     203.84
+    ],
+    [
+     1380.0,
+     -1.65,
+     611853.45,
+     3824596.21,
+     203.76
+    ],
+    [
+     1400.0,
+     -1.7,
+     611835.42,
+     3824604.9,
+     203.63
+    ],
+    [
+     1415.0,
+     -1.73,
+     611821.97,
+     3824611.57,
+     203.65
+    ],
+    [
+     1423.0,
+     -1.91,
+     611814.74,
+     3824615.09,
+     203.63
+    ],
+    [
+     1428.0,
+     -2.03,
+     611810.45,
+     3824617.04,
+     203.65
+    ],
+    [
+     1432.0,
+     -2.23,
+     611806.98,
+     3824617.68,
+     203.65
+    ],
+    [
+     1437.0,
+     -2.68,
+     611802.82,
+     3824617.13,
+     203.62
+    ],
+    [
+     1441.0,
+     -3.04,
+     611800.23,
+     3824615.84,
+     203.57
+    ],
+    [
+     1444.0,
+     -3.2,
+     611798.95,
+     3824614.37,
+     203.54
+    ],
+    [
+     1447.0,
+     -2.76,
+     611797.47,
+     3824612.53,
+     203.53
+    ],
+    [
+     1450.0,
+     -1.09,
+     611794.66,
+     3824610.1,
+     203.43
+    ],
+    [
+     1454.0,
+     0.0,
+     611790.29,
+     3824609.99,
+     203.25
+    ]
+   ]
+  },
+  "rim": {
+   "source": "x61y383D23 + 2024 NAIP + Usg37 MT06T",
+   "axis": "stage",
+   "role": "topographic crown",
+   "notes": "Positions on the narrow high line. North arc uses the right side of the inventory. South arc returns to the left. Offset peaks in 1 m terrain, confirmed against the visible pale foot trace. Keep the north rim at XA17 and interior lenses intact. XA20 is the survey-line finish. The final row is a crown alternative for the same game finish.",
+   "fit": [
+    [
+     3990.0,
+     0.0,
+     610863.84,
+     3823332.59,
+     278.97
+    ],
+    [
+     4000.0,
+     3.25,
+     610868.04,
+     3823336.95,
+     279.17
+    ],
+    [
+     4010.0,
+     5.1,
+     610879.44,
+     3823339.21,
+     280.6
+    ],
+    [
+     4025.0,
+     4.0,
+     610890.14,
+     3823350.38,
+     282.5
+    ],
+    [
+     4040.0,
+     4.0,
+     610902.63,
+     3823357.6,
+     282.91
+    ],
+    [
+     4055.0,
+     4.5,
+     610915.71,
+     3823363.43,
+     285.54
+    ],
+    [
+     4070.0,
+     5.1,
+     610929.2,
+     3823367.72,
+     287.51
+    ],
+    [
+     4085.0,
+     4.3,
+     610942.32,
+     3823370.36,
+     287.77
+    ],
+    [
+     4100.0,
+     4.4,
+     610956.47,
+     3823367.62,
+     287.57
+    ],
+    [
+     4115.0,
+     5.5,
+     610970.16,
+     3823362.55,
+     287.08
+    ],
+    [
+     4130.0,
+     5.0,
+     610984.45,
+     3823357.95,
+     288.51
+    ],
+    [
+     4145.0,
+     5.4,
+     610997.12,
+     3823351.67,
+     287.73
+    ],
+    [
+     4160.0,
+     4.4,
+     611011.01,
+     3823345.33,
+     286.62
+    ],
+    [
+     4175.0,
+     4.95,
+     611024.02,
+     3823338.38,
+     285.33
+    ],
+    [
+     4190.0,
+     3.75,
+     611036.23,
+     3823331.52,
+     284.82
+    ],
+    [
+     4205.0,
+     3.45,
+     611046.6,
+     3823321.7,
+     285.33
+    ],
+    [
+     4220.0,
+     2.35,
+     611056.67,
+     3823310.47,
+     283.94
+    ],
+    [
+     4235.0,
+     2.15,
+     611064.14,
+     3823298.58,
+     283.17
+    ],
+    [
+     4250.0,
+     1.7,
+     611069.53,
+     3823284.54,
+     283.44
+    ],
+    [
+     4265.0,
+     0.9,
+     611074.51,
+     3823270.56,
+     282.9
+    ],
+    [
+     4280.0,
+     0.0,
+     611078.42,
+     3823256.1,
+     281.8
+    ],
+    [
+     4295.0,
+     0.0,
+     611078.82,
+     3823241.1,
+     280.91
+    ],
+    [
+     4310.0,
+     -1.9,
+     611079.39,
+     3823225.9,
+     280.39
+    ],
+    [
+     4325.0,
+     -2.2,
+     611076.56,
+     3823211.02,
+     281.12
+    ],
+    [
+     4340.0,
+     -2.0,
+     611071.77,
+     3823196.53,
+     282.73
+    ],
+    [
+     4355.0,
+     -4.25,
+     611067.38,
+     3823181.75,
+     282.69
+    ],
+    [
+     4370.0,
+     -4.7,
+     611060.25,
+     3823167.94,
+     283.14
+    ],
+    [
+     4385.0,
+     -3.6,
+     611050.89,
+     3823155.81,
+     283.16
+    ],
+    [
+     4400.0,
+     -5.6,
+     611040.23,
+     3823143.94,
+     284.72
+    ],
+    [
+     4415.0,
+     -5.05,
+     611027.69,
+     3823135.1,
+     285.06
+    ],
+    [
+     4430.0,
+     -6.3,
+     611015.02,
+     3823125.65,
+     285.41
+    ],
+    [
+     4445.0,
+     -6.8,
+     610999.02,
+     3823119.82,
+     286.86
+    ],
+    [
+     4460.0,
+     -5.45,
+     610983.67,
+     3823119.09,
+     287.93
+    ],
+    [
+     4475.0,
+     -5.6,
+     610968.35,
+     3823118.62,
+     288.38
+    ],
+    [
+     4490.7,
+     -4.8,
+     610951.87,
+     3823120.45,
+     288.28
+    ]
+   ]
+  }
+ },
+ "floorLenses": {
+  "XA18": {
+   "source": "x61y383D23, 2024 NAIP review, B44 B48 B54",
+   "outline_EN_m": [
+    [
+     610936.66,
+     3823220.87
+    ],
+    [
+     610934.8,
+     3823221.46
+    ],
+    [
+     610934.8,
+     3823231.52
+    ],
+    [
+     610938.82,
+     3823242.59
+    ],
+    [
+     610942.67,
+     3823245.47
+    ],
+    [
+     610943.82,
+     3823249.59
+    ],
+    [
+     610949.67,
+     3823256.47
+    ],
+    [
+     610953.34,
+     3823264.13
+    ],
+    [
+     610957.42,
+     3823267.18
+    ],
+    [
+     610960.58,
+     3823266.62
+    ],
+    [
+     610964.59,
+     3823268.18
+    ],
+    [
+     610965.38,
+     3823265.41
+    ],
+    [
+     610968.2,
+     3823263.48
+    ],
+    [
+     610965.23,
+     3823260.32
+    ],
+    [
+     610964.2,
+     3823247.46
+    ],
+    [
+     610960.18,
+     3823232.41
+    ],
+    [
+     610954.56,
+     3823228.81
+    ],
+    [
+     610949.54,
+     3823228.71
+    ],
+    [
+     610945.61,
+     3823224.83
+    ],
+    [
+     610938.61,
+     3823222.74
+    ]
+   ],
+   "nominal_H_m": 256.57,
+   "approxArea_m2": 818.8,
+   "notes": "Surface detail for shallow powder-coloured patches. Approximate 1 m ground contour within 4 cm of local median with small internal holes filled and a softened edge. The tone boundary varies. No claim about exact mineral composition or water."
+  },
+  "XA19": {
+   "source": "x61y383D23, 2024 NAIP review, B44 B48 B54",
+   "outline_EN_m": [
+    [
+     610985.8,
+     3823213.0
+    ],
+    [
+     610981.8,
+     3823217.48
+    ],
+    [
+     610984.85,
+     3823226.63
+    ],
+    [
+     610994.41,
+     3823236.18
+    ],
+    [
+     611001.48,
+     3823237.2
+    ],
+    [
+     611003.63,
+     3823236.15
+    ],
+    [
+     611013.2,
+     3823221.54
+    ],
+    [
+     611013.18,
+     3823216.41
+    ],
+    [
+     611007.23,
+     3823210.32
+    ],
+    [
+     611009.18,
+     3823208.59
+    ],
+    [
+     611009.15,
+     3823206.37
+    ],
+    [
+     610998.5,
+     3823203.8
+    ],
+    [
+     610996.76,
+     3823205.78
+    ],
+    [
+     610991.44,
+     3823202.81
+    ],
+    [
+     610989.8,
+     3823204.46
+    ],
+    [
+     610990.71,
+     3823206.38
+    ],
+    [
+     610987.83,
+     3823208.39
+    ]
+   ],
+   "nominal_H_m": 254.73,
+   "approxArea_m2": 729.8,
+   "notes": "Surface detail for shallow powder-coloured patches. Approximate 1 m ground contour within 4 cm of local median with small internal holes filled and a softened edge. The tone boundary varies. No claim about exact mineral composition or water."
+  }
+ },
+ "notes": "The west breach approach follows a sloping cut. From s3805 to 3985 avoid chasing the cross-sectional maximum, which leaves the walking bench. Preserve it with a narrow explicitly authored ride shelf. The last part of the rim fit rides a natural edge and still needs game grading. XA13 corresponds to the parking edge, XA32 to the separate roof. At XA02 use the measured deck in structures.json above the drainage."
+}

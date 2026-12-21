@@ -1,0 +1,1065 @@
+{
+ "epsg": 26911,
+ "vertical": "NAVD88 metres",
+ "evidence": "USGS 3DEP CA_FEMALevee_2_D23 point-cloud controls. See sources.json, anchors.json and the field notes.",
+ "meaning": "All ENH are absolute E,N,orthometric height. Open ordered rings follow roof edges or deck edges, without repeating first point. Exterior envelopes only. terrainCentre uses the bare-earth DEM and can be below a bridge. AGL by subtraction. Hundredths preserve fit, not survey accuracy. Partial or inferred surfaces marked. Source names map to the point-cloud index.",
+ "features": {
+  "XA02": {
+   "label": "Bristol Ditch deck",
+   "source": "br",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    612656.45,
+    3824896.74,
+    198.51
+   ],
+   "corners_ENH_m": [
+    [
+     612649.51,
+     3824894.72,
+     201.02
+    ],
+    [
+     612661.01,
+     3824891.14,
+     201.01
+    ],
+    [
+     612663.39,
+     3824898.77,
+     201.09
+    ],
+    [
+     612651.89,
+     3824902.35,
+     201.1
+    ]
+   ],
+   "n_class17": 1180,
+   "notes": "54C0272. Actual class-17 wearing surface is a little narrower than the inventory width. Centre deck at H201.06. Do not carve a ditch across the lane."
+  },
+  "XA21": {
+   "label": "Crater Ditch deck",
+   "source": "ca",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    612037.49,
+    3825087.93,
+    203.49
+   ],
+   "corners_ENH_m": [
+    [
+     612023.59,
+     3825088.39,
+     206.22
+    ],
+    [
+     612052.22,
+     3825078.45,
+     205.92
+    ],
+    [
+     612051.71,
+     3825087.36,
+     205.91
+    ],
+    [
+     612022.44,
+     3825097.52,
+     206.22
+    ]
+   ],
+   "n_class17": 3000,
+   "notes": "54C0271. Ends are skew. Nominal state lengths differ from return extents. Use the pointed outside returns only as end-control cues."
+  },
+  "XA12": {
+   "label": "Overlook canopy",
+   "source": "si",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    611849.78,
+    3824499.87,
+    207.83
+   ],
+   "corners_ENH_m": [
+    [
+     611853.76,
+     3824498.23,
+     210.16
+    ],
+    [
+     611853.2,
+     3824502.5,
+     210.16
+    ],
+    [
+     611849.22,
+     3824504.14,
+     210.16
+    ],
+    [
+     611845.81,
+     3824501.52,
+     210.16
+    ],
+    [
+     611846.37,
+     3824497.25,
+     210.16
+    ],
+    [
+     611850.35,
+     3824495.6,
+     210.16
+    ]
+   ],
+   "peak_ENH_m": [
+    611849.78,
+    3824499.87,
+    211.67
+   ],
+   "median_facet_fit_abs_m": 0.0181,
+   "notes": "A14–A18. Larger, separate hexagon with four benches and low panel."
+  },
+  "XA09": {
+   "label": "Picnic canopy",
+   "source": "si",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    611768.68,
+    3824599.38,
+    203.23
+   ],
+   "corners_ENH_m": [
+    [
+     611771.75,
+     3824599.68,
+     205.58
+    ],
+    [
+     611769.95,
+     3824602.19,
+     205.58
+    ],
+    [
+     611766.89,
+     3824601.88,
+     205.58
+    ],
+    [
+     611765.62,
+     3824599.07,
+     205.58
+    ],
+    [
+     611767.42,
+     3824596.57,
+     205.58
+    ],
+    [
+     611770.48,
+     3824596.88,
+     205.58
+    ]
+   ],
+   "peak_ENH_m": [
+    611768.68,
+    3824599.38,
+    206.64
+   ],
+   "median_facet_fit_abs_m": 0.018,
+   "notes": "A11 A12 A13. Six radial panels. Individual pad and low pedestal table below."
+  },
+  "XA10": {
+   "label": "Picnic canopy",
+   "source": "si",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    611776.22,
+    3824591.72,
+    203.25
+   ],
+   "corners_ENH_m": [
+    [
+     611779.02,
+     3824590.42,
+     205.62
+    ],
+    [
+     611778.75,
+     3824593.49,
+     205.62
+    ],
+    [
+     611775.95,
+     3824594.79,
+     205.62
+    ],
+    [
+     611773.43,
+     3824593.02,
+     205.62
+    ],
+    [
+     611773.7,
+     3824589.95,
+     205.62
+    ],
+    [
+     611776.49,
+     3824588.65,
+     205.62
+    ]
+   ],
+   "peak_ENH_m": [
+    611776.22,
+    3824591.72,
+    206.68
+   ],
+   "median_facet_fit_abs_m": 0.0185,
+   "notes": "A11 A12 A13. Six radial panels. Individual pad and low pedestal table below."
+  },
+  "XA11": {
+   "label": "Picnic canopy",
+   "source": "si",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    611810.49,
+    3824578.05,
+    203.26
+   ],
+   "corners_ENH_m": [
+    [
+     611813.42,
+     3824577.11,
+     205.63
+    ],
+    [
+     611812.77,
+     3824580.12,
+     205.63
+    ],
+    [
+     611809.84,
+     3824581.05,
+     205.63
+    ],
+    [
+     611807.57,
+     3824578.99,
+     205.63
+    ],
+    [
+     611808.22,
+     3824575.98,
+     205.63
+    ],
+    [
+     611811.15,
+     3824575.05,
+     205.63
+    ]
+   ],
+   "peak_ENH_m": [
+    611810.49,
+    3824578.05,
+    206.69
+   ],
+   "median_facet_fit_abs_m": 0.019,
+   "notes": "A11 A12 A13. Six radial panels. Individual pad and low pedestal table below."
+  },
+  "XA08": {
+   "label": "North picnic canopy",
+   "source": "si",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    611777.41,
+    3824632.97,
+    203.48
+   ],
+   "corners_ENH_m": [
+    [
+     611778.99,
+     3824634.96,
+     204.65
+    ],
+    [
+     611776.48,
+     3824635.33,
+     205.83
+    ],
+    [
+     611774.9,
+     3824633.34,
+     204.65
+    ],
+    [
+     611775.83,
+     3824630.98,
+     205.83
+    ],
+    [
+     611778.34,
+     3824630.61,
+     204.65
+    ],
+    [
+     611779.92,
+     3824632.6,
+     205.83
+    ]
+   ],
+   "peak_ENH_m": [
+    611777.41,
+    3824632.97,
+    207.01
+   ],
+   "median_facet_fit_abs_m": 0.032,
+   "notes": "A06 A08 A09. Three steep facets meeting at a high central point. Alternating low and high outer corners inferred by clipping the fitted three planes to a regular six-edge footprint. Check actual overhang."
+  },
+  "XA07": {
+   "label": "Twin vault roof",
+   "source": "si",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    611801.1,
+    3824627.48,
+    203.73
+   ],
+   "corners_ENH_m": [
+    [
+     611798.22,
+     3824628.95,
+     205.81
+    ],
+    [
+     611803.53,
+     3824629.61,
+     205.83
+    ],
+    [
+     611803.98,
+     3824626.02,
+     205.79
+    ],
+    [
+     611798.67,
+     3824625.36,
+     205.77
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     611800.88,
+     3824629.28,
+     206.47
+    ],
+    [
+     611801.34,
+     3824625.69,
+     206.43
+    ]
+   ],
+   "notes": "A03 A04. Two vents rise above the roof. The point fit excludes their tips."
+  },
+  "XA13.kiosk": {
+   "label": "Walking trail information roof",
+   "source": "si",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    611756.56,
+    3824596.8,
+    203.31
+   ],
+   "corners_ENH_m": [
+    [
+     611758.25,
+     3824597.47,
+     205.93
+    ],
+    [
+     611757.55,
+     3824595.28,
+     205.75
+    ],
+    [
+     611754.87,
+     3824596.14,
+     205.81
+    ],
+    [
+     611755.57,
+     3824598.33,
+     205.88
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     611757.89,
+     3824596.36,
+     206.19
+    ],
+    [
+     611755.17,
+     3824597.07,
+     206.18
+    ]
+   ],
+   "notes": "A19. Small sparse gable on the walk, west of the recreation inventory point. Match the timber framing separately."
+  },
+  "XA30": {
+   "label": "Trail rest shade",
+   "source": "walk5",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    611470.48,
+    3824130.44,
+    207.04
+   ],
+   "corners_ENH_m": [
+    [
+     611471.45,
+     3824129.04,
+     209.48
+    ],
+    [
+     611469.35,
+     3824129.17,
+     209.48
+    ],
+    [
+     611469.52,
+     3824131.84,
+     209.48
+    ],
+    [
+     611471.61,
+     3824131.71,
+     209.48
+    ]
+   ],
+   "near_station_m": 2163.1,
+   "notes": "B61 gives the slat and bench vocabulary. Location is based on 3DEP returns and matching 2024 orthophoto shadows. This individual photo could depict either shelter."
+  },
+  "XA31": {
+   "label": "Trail rest shade",
+   "source": "walk14",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    610924.58,
+    3823560.96,
+    216.33
+   ],
+   "corners_ENH_m": [
+    [
+     610925.09,
+     3823562.54,
+     218.77
+    ],
+    [
+     610925.87,
+     3823559.92,
+     218.77
+    ],
+    [
+     610924.07,
+     3823559.39,
+     218.77
+    ],
+    [
+     610923.3,
+     3823562.01,
+     218.77
+    ]
+   ],
+   "near_station_m": 3327.6,
+   "notes": "B61 gives the slat and bench vocabulary. Location is based on 3DEP returns and matching 2024 orthophoto shadows. This individual photo could depict either shelter."
+  },
+  "XA04": {
+   "label": "Entrance marker",
+   "source": "sg",
+   "quality": "partial",
+   "terrainCentre_ENH_m": [
+    612409.55,
+    3824948.12,
+    201.3
+   ],
+   "topSpan_ENH_m": [
+    [
+     612410.02,
+     3824949.26,
+     203.25
+    ],
+    [
+     612409.09,
+     3824946.99,
+     203.25
+    ]
+   ],
+   "apparent_thickness_m": 0.34,
+   "notes": "B17 B32 B33 B35. Strongest 17-return core only. Allow additional width for base and side cap. Tapered top and unreadable small text are unmeasured."
+  },
+  "XA22.south": {
+   "label": "South crossing signal cluster",
+   "source": "rr",
+   "quality": "partial",
+   "terrainCentre_ENH_m": [
+    614529.74,
+    3824510.7,
+    191.39
+   ],
+   "upperExtent_ENH_m": [
+    [
+     614532.16,
+     3824507.04,
+     197.85
+    ],
+    [
+     614525.58,
+     3824512.09,
+     197.85
+    ],
+    [
+     614527.32,
+     3824514.35,
+     197.85
+    ],
+    [
+     614533.89,
+     3824509.3,
+     197.85
+    ]
+   ],
+   "peak_ENH_m": [
+    614531.82,
+    3824510.44,
+    200.52
+   ],
+   "notes": "Shape and base of cantilever assembly uncertain. Use the high-return envelope for silhouette scale. Keep this separate from the crossing deck."
+  },
+  "XA22.north": {
+   "label": "North crossing signal cluster",
+   "source": "rr",
+   "quality": "partial",
+   "terrainCentre_ENH_m": [
+    614531.43,
+    3824530.36,
+    191.44
+   ],
+   "upperExtent_ENH_m": [
+    [
+     614528.84,
+     3824533.8,
+     197.8
+    ],
+    [
+     614535.48,
+     3824528.91,
+     197.8
+    ],
+    [
+     614534.03,
+     3824526.93,
+     197.8
+    ],
+    [
+     614527.38,
+     3824531.81,
+     197.8
+    ]
+   ],
+   "peak_ENH_m": [
+    614529.66,
+    3824530.45,
+    200.45
+   ],
+   "notes": "Shape and base of cantilever assembly uncertain. Use the high-return envelope for silhouette scale. Keep this separate from the crossing deck."
+  },
+  "XA23": {
+   "label": "Fuel canopy",
+   "source": "ro",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    615225.34,
+    3824809.65,
+    194.9
+   ],
+   "corners_ENH_m": [
+    [
+     615219.35,
+     3824803.3,
+     198.88
+    ],
+    [
+     615231.5,
+     3824803.7,
+     198.87
+    ],
+    [
+     615231.35,
+     3824816.0,
+     198.93
+    ],
+    [
+     615219.15,
+     3824815.6,
+     198.94
+    ]
+   ],
+   "notes": "V19 V31. Flat pump roof to red fascia, with a higher letter panel near the roadside. Irregular join to café omitted."
+  },
+  "XA23.sign": {
+   "label": "Raised café sign",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615228.68,
+    3824805.9,
+    194.77
+   ],
+   "topSpan_ENH_m": [
+    [
+     615228.76,
+     3824802.74,
+     202.27
+    ],
+    [
+     615228.59,
+     3824809.05,
+     202.27
+    ]
+   ],
+   "apparent_thickness_m": 0.81,
+   "notes": "V19. Separate white raised board. Thin poles below. Do not infer exact graphics."
+  },
+  "XA23.cafe": {
+   "label": "Café roof",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615224.35,
+    3824825.06,
+    195.03
+   ],
+   "corners_ENH_m": [
+    [
+     615218.6,
+     3824815.7,
+     197.99
+    ],
+    [
+     615230.8,
+     3824816.15,
+     198.19
+    ],
+    [
+     615230.1,
+     3824834.4,
+     198.13
+    ],
+    [
+     615217.9,
+     3824834.0,
+     197.92
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615225.0,
+     3824815.94,
+     199.99
+    ],
+    [
+     615224.32,
+     3824834.21,
+     199.92
+    ]
+   ],
+   "notes": "Longer gable behind canopy. Irregular side annexes and small rear returns omitted."
+  },
+  "XA24": {
+   "label": "Lobby roof",
+   "source": "ro",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    615260.95,
+    3824831.53,
+    195.55
+   ],
+   "corners_ENH_m": [
+    [
+     615269.5,
+     3824822.3,
+     201.42
+    ],
+    [
+     615253.7,
+     3824822.95,
+     198.13
+    ],
+    [
+     615252.3,
+     3824840.15,
+     197.92
+    ],
+    [
+     615268.3,
+     3824840.7,
+     197.61
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615253.5,
+     3824840.19,
+     198.17
+    ],
+    [
+     615269.49,
+     3824822.41,
+     201.42
+    ]
+   ],
+   "notes": "V40 V52 V54. High south-east glass prow. Two main planes form a diagonal crease. The inset rear junction has additional short facets."
+  },
+  "XA24.rear": {
+   "label": "Rear cross gable",
+   "source": "ro",
+   "quality": "partial",
+   "terrainCentre_ENH_m": [
+    615263.1,
+    3824843.22,
+    195.59
+   ],
+   "corners_ENH_m": [
+    [
+     615260.1,
+     3824836.5,
+     198.04
+    ],
+    [
+     615266.5,
+     3824836.7,
+     198.26
+    ],
+    [
+     615266.1,
+     3824849.95,
+     198.2
+    ],
+    [
+     615259.7,
+     3824849.75,
+     197.99
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615263.61,
+     3824836.61,
+     199.41
+    ],
+    [
+     615263.19,
+     3824849.86,
+     199.36
+    ]
+   ],
+   "notes": "Separate low rear volume. Blend front edge into the main roof at the intersection."
+  },
+  "XA25": {
+   "label": "Neon roadside landmark",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615283.66,
+    3824810.91,
+    195.07
+   ],
+   "topSpan_ENH_m": [
+    [
+     615283.8,
+     3824807.24,
+     208.34
+    ],
+    [
+     615283.53,
+     3824814.58,
+     208.34
+    ]
+   ],
+   "apparent_thickness_m": 1.06,
+   "notes": "V31 V54. Combined silhouette projected to an axis, including angled star points. Highest sampled edge is below the advertised 50 ft. Confirm the missing thin tip before inferring total height. Exterior identity needs separate review."
+  },
+  "XA26.1": {
+   "label": "Cabin 1 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615275.16,
+    3824836.28,
+    195.71
+   ],
+   "corners_ENH_m": [
+    [
+     615279.57,
+     3824832.8,
+     197.76
+    ],
+    [
+     615271.1,
+     3824832.41,
+     197.71
+    ],
+    [
+     615270.76,
+     3824839.76,
+     197.79
+    ],
+    [
+     615279.23,
+     3824840.16,
+     197.78
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615270.92,
+     3824836.18,
+     198.94
+    ],
+    [
+     615279.4,
+     3824836.49,
+     198.96
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  },
+  "XA26.2": {
+   "label": "Cabin 2 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615287.82,
+    3824836.89,
+    195.66
+   ],
+   "corners_ENH_m": [
+    [
+     615284.15,
+     3824840.57,
+     198.11
+    ],
+    [
+     615291.11,
+     3824840.91,
+     198.06
+    ],
+    [
+     615291.49,
+     3824833.21,
+     197.87
+    ],
+    [
+     615284.53,
+     3824832.87,
+     197.84
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615291.28,
+     3824837.31,
+     199.38
+    ],
+    [
+     615284.32,
+     3824837.08,
+     199.39
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  },
+  "XA26.3": {
+   "label": "Cabin 3 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615298.9,
+    3824837.26,
+    195.53
+   ],
+   "corners_ENH_m": [
+    [
+     615294.95,
+     3824841.0,
+     198.09
+    ],
+    [
+     615302.68,
+     3824841.18,
+     198.14
+    ],
+    [
+     615302.86,
+     3824833.53,
+     197.91
+    ],
+    [
+     615295.13,
+     3824833.35,
+     197.9
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615302.76,
+     3824837.69,
+     199.44
+    ],
+    [
+     615295.04,
+     3824837.44,
+     199.41
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  },
+  "XA26.4": {
+   "label": "Cabin 4 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615310.62,
+    3824837.63,
+    195.71
+   ],
+   "corners_ENH_m": [
+    [
+     615306.91,
+     3824833.7,
+     197.84
+    ],
+    [
+     615306.59,
+     3824841.22,
+     198.14
+    ],
+    [
+     615314.34,
+     3824841.56,
+     198.11
+    ],
+    [
+     615314.66,
+     3824834.04,
+     197.87
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615306.73,
+     3824837.83,
+     199.34
+    ],
+    [
+     615314.49,
+     3824838.07,
+     199.34
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  },
+  "XA26.5": {
+   "label": "Cabin 5 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615322.28,
+    3824838.06,
+    195.72
+   ],
+   "corners_ENH_m": [
+    [
+     615325.93,
+     3824842.02,
+     198.23
+    ],
+    [
+     615326.26,
+     3824834.44,
+     198.04
+    ],
+    [
+     615318.63,
+     3824834.1,
+     198.02
+    ],
+    [
+     615318.29,
+     3824841.69,
+     198.21
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615326.08,
+     3824838.53,
+     199.47
+    ],
+    [
+     615318.45,
+     3824838.19,
+     199.45
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  },
+  "XA26.6": {
+   "label": "Cabin 6 from west",
+   "source": "ro",
+   "quality": "likely",
+   "terrainCentre_ENH_m": [
+    615333.85,
+    3824838.42,
+    195.86
+   ],
+   "corners_ENH_m": [
+    [
+     615329.81,
+     3824842.05,
+     198.38
+    ],
+    [
+     615337.65,
+     3824842.3,
+     198.44
+    ],
+    [
+     615337.89,
+     3824834.78,
+     198.16
+    ],
+    [
+     615330.05,
+     3824834.54,
+     198.19
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     615337.75,
+     3824838.93,
+     199.61
+    ],
+    [
+     615329.92,
+     3824838.56,
+     199.6
+    ]
+   ],
+   "notes": "V53. Main gabled eave envelope. A smaller projecting gable faces the road. These are exterior rhythm cues only."
+  }
+ }
+}

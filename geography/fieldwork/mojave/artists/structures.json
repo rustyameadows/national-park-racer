@@ -1,0 +1,46 @@
+{
+ "epsg": 26911,
+ "vertical": "NAVD88 metres",
+ "evidence": "USGS 3DEP CA_FEMAR9Southeast_D24 point-cloud controls. See sources.json, anchors.json and the field notes.",
+ "meaning": "All ENH are absolute E,N,orthometric height. Open ordered rings follow roof edges or deck edges, without repeating first point. Exterior envelopes only. terrainCentre uses the bare-earth DEM and can be below a bridge. AGL by subtraction. Hundredths preserve fit, not survey accuracy. Partial or inferred surfaces marked. Source names map to the point-cloud index.",
+ "features": {
+  "XD11": {
+   "label": "Palette vault roof",
+   "source": "pa",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    517676.02,
+    4024289.08,
+    188.7
+   ],
+   "corners_ENH_m": [
+    [
+     517677.53,
+     4024287.62,
+     191.02
+    ],
+    [
+     517674.22,
+     4024288.01,
+     191.02
+    ],
+    [
+     517674.52,
+     4024290.55,
+     191.02
+    ],
+    [
+     517677.83,
+     4024290.15,
+     191.02
+    ]
+   ],
+   "capTop_ENH_m": [
+    517676.4,
+    4024288.9,
+    191.31
+   ],
+   "notes": "E23 E24 E25. Flat dark red-brown outer lip over pebbled aggregate. Low raised cap has sampled top near H191.31. Short privacy wing on the parking side. Dark vent with angled top is visible but absent in the returns. Put its top about 1.2–1.45 m over the roof lip as a photographic proportion only."
+  }
+ }
+}

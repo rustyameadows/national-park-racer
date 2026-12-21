@@ -1,0 +1,120 @@
+{
+ "region": "kelso",
+ "epsg": 26911,
+ "vertical": "NAVD88 orthometric metres",
+ "usage": "Hand-fit scenic reference. Base coordinates sample 1 m USGS 3DEP bare earth. The photograph establishes design. Gate and reflector positions use D24 returns. Other positions rely on spatial context and repeated overhead marks. Figures following planTolerance are judgement calls. Nothing establishes a present-day operating condition.",
+ "kelbaker": {
+  "source": [
+   "S01",
+   "kj",
+   "kelso/3411503_se.tif"
+  ],
+  "quality": "Only convincing elevated reflector in this east shoulder window. Probable match to S01. The 2015 face is historical.",
+  "position_ENH_m": [
+   623437.85,
+   3862906.45,
+   859.14
+  ],
+  "planTolerance_m": 0.6,
+  "reflectorBounds_ENH_m": [
+   [
+    623436.8,
+    3862906.11,
+    861.09
+   ],
+   [
+    623438.9,
+    3862906.88,
+    861.69
+   ]
+  ],
+  "reflectorReturns": 15,
+  "roughLongAxis_EN_m": [
+   [
+    623436.84,
+    3862906.26
+   ],
+   [
+    623438.89,
+    3862906.61
+   ]
+  ],
+  "offset_m": {
+   "eastWhite": 9.7,
+   "dashedYellow": 12.82
+  },
+  "faceToward": "South, visible to northbound traffic. Nearly east-west board. No evidence for a second message.",
+  "rows": [
+   "Kelso Dunes",
+   "3 Miles"
+  ],
+  "arrow": "Solid left, to the left of both lines.",
+  "finish": "Warm brown rectangle with a thin inset cream line rounding the corners. Tall pale serif letterforms. Two plain square wood posts.",
+  "scaleEstimate": {
+   "width_m": 2.13,
+   "height_m": 0.71,
+   "postWidth_m": 0.1,
+   "postCentres_m": 1.33,
+   "top_H_m": 861.75,
+   "method": "2.08 m return spread along panel. Image ratios roughly 370 wide by 124 high, 225 pixels between posts. Top return H861.69. Dimensions are approximate."
+  }
+ },
+ "trailhead": [
+  {
+   "id": "noCamp",
+   "source": [
+    "J01",
+    "kt"
+   ],
+   "position_ENH_m": [
+    618872.0,
+    3861887.35,
+    796.22
+   ],
+   "planTolerance_m": 2,
+   "notes": "Right-hand end post. Small brown plate with rounded border, white tent symbol crossed by a red slash."
+  },
+  {
+   "id": "petWaste",
+   "source": [
+    "J01",
+    "kt"
+   ],
+   "position_ENH_m": [
+    618871.0,
+    3861887.0,
+    796.15
+   ],
+   "planTolerance_m": 2,
+   "notes": "Separate slim green stake just left of that end post. Upper green plate with a wide white centre, walker and dog. Lower dark-green dispenser. No readable fine print."
+  },
+  {
+   "id": "farPost",
+   "source": [
+    "J01",
+    "kt"
+   ],
+   "position_ENH_m": [
+    618853.7,
+    3861905.3,
+    795.25
+   ],
+   "planTolerance_m": 4,
+   "notes": "Single narrow dark post near the opening beyond the rail ends. Face unreadable."
+  }
+ ],
+ "unplaced": [
+  {
+   "source": [
+    "K36"
+   ],
+   "rows": [
+    "KELSO",
+    "DUNES",
+    "TRAIL"
+   ],
+   "date": "2011",
+   "notes": "Small brown square plate with cream rim and two exposed bolts on a stout timber post. Historic photo. Do not assume this is the far post in J01."
+  }
+ ]
+}
