@@ -128,9 +128,19 @@ const stops={
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
 const minutes={bristol:1,craterRoad:1,village:1,crossing:2,dunesRoad:7,fanBend:1,dunesTrail:1,paletteDrive:22,firstHill:3,highCut:3,spur:1,knife:4,esses:4,valleyExit:3,desolation:1,switchbacks:6,dugway:10,gods:40,muley:12,castle:6,rooster:5,sailors:9,cedars:7,ascent:9,highways:26,westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+// Ground at the non-driving starts, rounded as on the kart HUD. A remote
+// card can be hundreds of pages away. The metre-grid test checks these
+// against the final contact patch without fetching a tile on every tap.
+const stopElevations={
+ AMBO:{'North Rim':289,Trailhead:204,'Crater Overlook':207,'Basalt Narrows':208,
+       'West Breach':225,'Crater Floor':257,'South Rim':288,'Southern Flow':192},
+ KELS:{'High Crest':945,'Ripple Field':786,'The Saddle':902,'East Crest':911,
+       'Western Clearing':768,'Eastern Dunes':761,'Northeast Dunes':737,'Western Dunes':550},
+ ARTD:{'Artists Palette':189,'Valley Floor':-84}
+};
 export function stopsFor(code,home){
  return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i||['VOGS','AMBO','KELS','ARTD'].includes(code)?
-  {i,name,x,z,heading,sub,mode,view,camp,minutes:minutes[mode],
+  {i,name,x,z,heading,sub,mode,view,camp,minutes:minutes[mode],elevation:stopElevations[code]?.[name],
    // Starts on existing hand-built terrain need no new aerial vegetation plot.
    landscape:mode!=='skull'&&(!camp||camp==='indian'||camp==='black')}:{...home,i,name,sub:x,mode:'home'});
 }

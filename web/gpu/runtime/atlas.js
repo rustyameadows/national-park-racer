@@ -213,7 +213,13 @@ export class Atlas{
   if(p.minutes){
    const distance=trip&&!/\d (?:km|m)$/.test(p.sub)?' · '+prettyDistance(trip.span):'';
    this.label.textContent=p.sub+distance+' · ~'+p.minutes+' min';
-  }else this.label.textContent=p.sub+' · Elev. '+Math.round(this.r.baseY(p.x,p.z)).toLocaleString('en-US')+' m';
+  }else{
+   const r=this.r,t=r.patch;
+   const local=r.meta.regionOnly&&t&&Math.max(Math.abs(t.x-p.x),Math.abs(t.z-p.z))<116;
+   const height=p.elevation??(local?r.elevation(p.x,p.z)+r.datum:r.baseY(p.x,p.z));
+   const approx=p.elevation==null&&!local?'~':'';
+   this.label.textContent=p.sub+' · Elev. '+approx+Math.round(height).toLocaleString('en-US')+' m';
+  }
   this.redraw();
  }
  error(s){this.label.textContent=s;this.label.classList.add('issue')}

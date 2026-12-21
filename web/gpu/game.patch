@@ -771,7 +771,7 @@
 +
 +func _start_road()->bool:
 +	var r:=trail.ground.region
-+	var proposal:JavaScriptObject=r.roadGuide(rover.pos.x,rover.pos.y)
++	var proposal:JavaScriptObject=r.roadGuide(rover.pos.x,rover.pos.y,true)
 +	if not proposal:return false
 +	if not has_kart:
 +		toggle_vehicle()

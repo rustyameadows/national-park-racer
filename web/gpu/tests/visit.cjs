@@ -73,6 +73,14 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
   await atlas();
   assert.equal(await p.locator('.atRows button').count(),counts[park]);
   assert.equal(await stop(),defaults[park]);
+  if(['AMBO','KELS','ARTD'].includes(park)){
+   const label=await p.locator('.atDesc').innerText();
+   const elev=await p.evaluate(()=>{
+    const r=parkScene.roam;
+    return Math.round(r.elevation(r.at.x,r.at.z)+r.datum);
+   });
+   assert.ok(label.includes('Elev. '+elev+' m'),label+' differs from '+elev+' m');
+  }
   await shot('atlas');
   if(pad){
    assert.ok(await p.locator('.atFoot .padGlyph').count()>3);
