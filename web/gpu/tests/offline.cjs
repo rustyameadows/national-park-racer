@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='offline-'+park}=process.env;
 const folder='qa/'+label;
-const index={JOTR:1,YOSE:1,OLYM:2}[park];
+const index={JOTR:1,YOSE:1,OLYM:2,AMBO:9,KELS:1,ARTD:1,VOGS:2}[park];
 fs.mkdirSync(folder,{recursive:true});
 (async()=>{
  const browser=await chromium.launch(require('../../probe.cjs'));
@@ -56,6 +56,11 @@ fs.mkdirSync(folder,{recursive:true});
   if(park==='JOTR')assert.ok(state.showRock&&state.site);
   assert.ok(!state.failed&&!state.errors&&state.frames>10);
   await p.screenshot({path:folder+'/visit.png'});
+  if(park==='VOGS'){
+   assert.deepEqual(errors,[]);
+   console.log('PASS',park,'offline Explore and guided drive');
+   return;
+  }
   await p.locator('#pause').click();
   await p.locator('#return').click();
   await p.locator('#desk:visible').waitFor();

@@ -8,12 +8,17 @@ from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 HERE = Path(__file__).resolve().parent
 
 
-STARTS = {"joshua-tree": "Joshua Tree", "valley-of-the-gods": "Valley of the Gods"}
+STARTS = {"joshua-tree": "Joshua Tree", "valley-of-the-gods": "Valley of the Gods",
+          "amboy-crater": "Amboy Crater", "kelso-dunes": "Kelso Dunes", "death-valley": "Death Valley"}
 
 
 def prepare(game, folder, start="joshua-tree"):
-    for key in ["sw.js", "index.html", "packs.js", "gpu/cast.json", "gpu/JOTR-skull.json",
-                "gpu/JOTR-region.json", "gpu/OLYM-region.json", "gpu/YOSE-region.json"]:
+    stages = ("AMBO", "KELS", "ARTD")
+    areas = ("JOTR", "OLYM", "YOSE", "VOGS", *stages)
+    required = ["sw.js", "index.html", "packs.js", "gpu/cast.json", "gpu/JOTR-skull.json"]
+    required += [f"gpu/{code}.json" for code in stages]
+    required += [f"gpu/{code}-{layer}.json" for code in areas for layer in ("region", "kit", "stands", "walk")]
+    for key in required:
         if not (game / key).is_file():
             raise SystemExit("Missing release file " + key)
     if game != folder / "game":

@@ -106,6 +106,7 @@ export class Stands{
   const [kit,plots]=await Promise.all([read('kit'),read('stands')]);
   if(kit.code!==code||plots.code!==code||kit.version!==1||plots.version!==1)throw Error('Mismatched habitat data');
   const keys=Object.keys(kit.meshes);
+  this.plates=kit.plates;
   let ok=false;
   try{
    const read=async(name,usage=0)=>loadBlock(d,kit.files[name],usage,name);
@@ -119,7 +120,7 @@ export class Stands{
     sites.push({...v,samples,centers});
    }
    for(const [key,flag] of [['vb',GPUBufferUsage.VERTEX],['ib',GPUBufferUsage.INDEX]])this[key]=await read(key,flag);
-   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions'],['waysides','waysides'],['fractures','waysides'],['scree','scree'],['landform','scree']])if(kit.files[key]){
+   for(const [key,name] of [['leaves','crown'],['sky','sky'],['inscriptions','inscriptions'],['waysides','waysides'],['fractures','waysides'],['scree','scree'],['landform','scree'],['paving','paving']])if(kit.files[key]){
     const b=await createImageBitmap(new Blob([await read(key)],{type:key==='waysides'?'image/jpeg':key==='landform'?'image/webp':'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
     this[name]=await textures(d)(name,b,0,0,key==='waysides');
     b.close();
@@ -157,7 +158,7 @@ export class Stands{
    r.buildQueue.nursery({keys,sites,lite:r.lite,banks,crowns,heights,clasts,fixtures:plots.fixtures,arms:kit.arms,faces:kit.towers?.filter(p=>!p.backdrop).map(p=>p.box),skyline:kit.towers?.some(p=>p.backdrop)});
    this.ready=true;ok=true;
   }finally{
-   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','waysides','scree','models','shade','blockers'])this[k]?.destroy();
+   if(!ok)for(const k of ['vb','ib','crown','sky','inscriptions','waysides','scree','paving','models','shade','blockers'])this[k]?.destroy();
   }
  }
  prep(patch){
@@ -280,6 +281,7 @@ export class Stands{
    // Ground has no signs. Reuse their texture slot for the distant
    // granite material instead of allocating another WebGPU binding.
    if(this.scree)ink[6]=this.scree;
+   if(this.paving)ink[3]=this.paving;
    view.regionBase=view.binder(view.parkMap,view.empty,ink);
   }
   if(!mode)pass.setPipeline(view.canopyPipe);

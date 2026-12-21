@@ -101,7 +101,7 @@ function fit(values,k){
  });
 }
 export function excursion(park,stop){
- const mesa=park.meta.code==='VOGS';
+ const mesa=park.meta.regionOnly;
  const trip=mesa?mesaDrive(park,stop):drives[stop.mode];if(!trip)return;
  const crest=stop.mode==='keys';
  const twin=stop.mode==='arch'||stop.mode==='heart';
@@ -123,6 +123,8 @@ export function excursion(park,stop){
  const path=course.map((p,i)=>{
   const h=ahead(course[Math.max(0,i-7)],course[Math.min(i+7,course.length-1)]);
   let side=mesa?(stop.mode==='highways'||stop.mode==='cedars'?1.38:.23):1.43;
+  if(park.meta.code==='AMBO'&&stop.mode!=='craterRoad')side=1.41;
+  if(stop.mode==='dunesTrail')side=0;
   if(beach)side*=clamp((p.x+52607)/19,0,1);
   // Clear the entrance booth in the inbound lane before merging.
   else if(stop.mode==='pass')side+=1.72*clamp((-17565-p.z)/19,0,1);
@@ -156,6 +158,7 @@ export function excursion(park,stop){
   const curvature=Math.sqrt(Math.max(0,24*(1-chord/arc)))/arc;
   const pace=Math.sqrt(4.1/Math.max(curvature,.0001));
   speed[i]=clamp(Math.min(pace,Math.sqrt(Math.max(1,(end-i*spacing)*6.2))),1.4,10.9);
+  if(stop.mode==='dunesTrail')speed[i]=Math.min(speed[i],6.22);
   if(mesa&&['dugway','ascent','switchbacks'].includes(stop.mode))speed[i]=Math.min(speed[i],8.73,pace*.84);
   if(trip.gate){
    const span=stop.mode==='westGate'?Math.hypot(p.x+8132.9,p.z+8261.4):

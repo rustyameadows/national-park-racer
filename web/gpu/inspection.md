@@ -43,6 +43,22 @@ Use Python 3.11+ and NumPy. This reads the [same catalogue](bundles/JOTR-skull.j
 
 The route passes two road crossings and follows part of the campground network. To check a match with the [field studies](../../geography/fieldwork/joshua-tree/camps/jumbo.md), compare the steps at (10135.62, 2326.00), the stage near (10067.81, 2424.15), the painted bay at (9718.19, 2461.77) and the perched cap at (9932.73, 2530.68). These coordinates are regional metres. A site label can be dozens of metres from its arrival. Use the final atlas below for both.
 
+## The desert districts
+
+The same tool reads Moki Dugway and the Valley of the Gods (`VOGS`) as well as Amboy Crater (`AMBO`), Kelso Dunes (`KELS`) and the Artists Drive area (`ARTD`). Supply a new output directory for each command. The [Cedar Mesa field book](../../geography/fieldwork/cedar-mesa/README.md) and [California build notes](parks/mojave/README.md) give the coordinate systems and limitations.
+
+```sh
+node web/gpu/build/world-sample.mjs VOGS 208.5 377.1 /tmp/parkbound-dugway
+node web/gpu/build/world-sample.mjs AMBO 841 -1498 /tmp/parkbound-overlook
+node web/gpu/build/world-sample.mjs AMBO --stage 1656 -1897 /tmp/parkbound-bristol
+node web/gpu/build/world-sample.mjs KELS 102.5 917.5 /tmp/parkbound-crest
+node web/gpu/build/world-sample.mjs ARTD --atlas /tmp/parkbound-artists
+```
+
+* **Explore** uses `lines` and `grades`. The three California races use `--stage` with the same local x and z. This selects `race`, `deck`, the timing widths and the race-only objects. The journal is a Float32 array of XYZ triples in game units. The California paths are open. Their recorded horizontal length is in metres.
+* **Contact** uses the grade, any bridge spans, elevated support and the colliders. At Bristol Ditch, compare the deck sample against the recessed visible wash and approach. In these districts the mask's blue byte encodes extra road width in 1/24 m increments. Water coverage is zero. Use `alt` and the support functions for the final wheel height.
+* **Rendering** also reads the kit skyline, surface panels and geometry, the stands records, the district shaders and the roster of names in the same revision. The sampled patch is a reference at one location. Keep the complete set of pages for streaming and the matching Play archive for timing. The [cross-check](tests/shared-world.cjs) compares contact samples and hashes the buffers from the running game.
+
 ## The final atlas
 
 ```sh

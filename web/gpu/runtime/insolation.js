@@ -83,7 +83,7 @@ function local(f,x,z,n,out){
 export function lighting(field,x,z,n,out){
  if(n<1024)throw Error('Terrain lighting atlas is too small');
  const key=field.meta.code;
- const sun=key==='VOGS'?[.88,.825,.72]:key==='OLYM'?[-.834,.518,.192]:key==='YOSE'?[-.746,.643,.172]:[-.878,.43,.211];
+ const sun=field.meta.sun|| (key==='VOGS'?[.88,.825,.72]:key==='OLYM'?[-.834,.518,.192]:key==='YOSE'?[-.746,.643,.172]:[-.878,.43,.211]);
  sweep(field,x,z,n,8,out,0,sun);
  sweep(field,x,z,n,32,out,N*n*4,sun);
  local(field,x,z,n,out);

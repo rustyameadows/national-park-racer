@@ -54,9 +54,10 @@ async function runPark(options,draw) {
  const canvas=document.getElementById('canvas');
  const requested=new URLSearchParams(location.search).get('renderer');
  const wantGPU=requested!=='gl'&&!!navigator.gpu&&window.isSecureContext;
- const district=options.code==='VOGS'&&!options.studio;
- if(district&&(!options.explore||!wantGPU))throw Error('Valley of the Gods needs WebGPU in Explore mode.');
- const files=gpu=>district?['wasm','pck','gauge']:options.studio?['wasm','pck',gpu?'gauge':'caravan']:
+ const district=['VOGS','AMBO','KELS','ARTD'].includes(options.code)&&!options.studio;
+ if(district&&!wantGPU)throw Error('This area needs WebGPU.');
+ if(district&&options.code==='VOGS'&&!options.explore)throw Error('Valley of the Gods needs WebGPU in Explore mode.');
+ const files=gpu=>district?['wasm','pck','gauge',...(options.explore?[]:[options.code+'play'])]:options.studio?['wasm','pck',gpu?'gauge':'caravan']:
   (gpu?supportFiles:parkFiles)(options.code,!options.explore);
  const sizeOf=keys=>keys.reduce((a,k)=>a+PACKS[k][1],0);
  let total=sizeOf(files(wantGPU));

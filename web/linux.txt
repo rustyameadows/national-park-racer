@@ -11,6 +11,17 @@ wheel. Press G near the route to let the guide drive again. On a controller
 use D-pad down. On a touch screen tap Guide. At a connecting trailhead
 the guide offers the next route. You stay in control until you accept.
 
+California desert stages   /   WebGPU
+  Choose Race for a single run from the grid to the finish.
+  The Crater starts on Route 66 and finishes on the south rim.
+  The Dunes starts on Kelso Dunes Road and climbs to the high crest.
+  Artists Drive follows the one-way road from south to north.
+
+  Choose Explore to leave the race line. Start at Amboy for the motel,
+  Dunes Trailhead for the climb, or Artists Palette for the overlook.
+  The races and free driving are fictional. The terrain, trails and
+  buildings are visual studies. Please use park guidance for real visits.
+
 Valley of the Gods   /   Cedar Mesa, Utah
   Moki Dugway starts on the shelf road. Choose Dugway Summit for the full
   descent, or Moki Ascent to see the switchbacks from below. Muley Point

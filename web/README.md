@@ -1,10 +1,13 @@
 # PARKBOUND in the browser
 
-The source build uses PARKBOUND’s [WebGPU renderer](gpu/README.md) for all 13 races, single and split screen, Explore, guided drives and Model Studio. Godot 4.5.1 Web runs the simulation, navigation, audio and HUD. WebGL 2 is the compatibility renderer for the original trail areas, races and studio. The [public game](https://play-parkbound.rameadows.chatgpt.site/) is an earlier release.
+The source build uses PARKBOUND’s [WebGPU renderer](gpu/README.md) for all 16 races, single and split screen, Explore, guided drives and Model Studio. Godot 4.5.1 Web runs the simulation, navigation, audio and HUD. WebGL 2 is the compatibility renderer for the original trail areas, races and studio. The [public game](https://play-parkbound.rameadows.chatgpt.site/) is an earlier release.
 
 The launcher fetches the selected park and mode. The map streams surrounding terrain as you move. Entering a different park starts a fresh game instance.
 
 ## Playing the local build
+
+- **Amboy Crater**, **Kelso Dunes** and **Death Valley** each offer one [point-to-point race](gpu/parks/mojave/README.md) plus a continuous Explore map. **Valley of the Gods** includes Moki Dugway in Explore. These four destinations need WebGPU.
+- For a short drive, open Explore at **High Crest**, open the map and choose **Dunes Trailhead**. Start its guided drive and take over with the throttle at the end of the timber fence.
 
 - Select **Hidden Valley** in Joshua Tree to open the starting point picker. Try **Hidden Valley to Skull Rock** for a continuous 14.7 km journey on Park Boulevard. Choose **Explore** for free driving or a guided option where available. **M** opens the park map, **T** there returns to the local trail guide, and **O** in the world saves a postcard. Try the [flagship routes](gpu/README.md#where-to-start). **All races** includes 12 national parks and Sunset Crater Volcano National Monument.
 - Tap the radio in free roam, press **L** or hold **D-pad down** to see [Lost & Found](../geography/explore/lost-found.md). Drive through any glowing finds and return a whole bag at the ranger station. New finds replace the ones you leave behind. The browser saves a small per-park journal in local storage. Changing browser or origin starts a separate collection. A browser that blocks storage still allows play for the current visit.
@@ -22,11 +25,11 @@ The launcher fetches the selected park and mode. The map streams surrounding ter
 
 ## Two players on one screen
 
-1. Pick any park and **2P race**. Use **All races** for the full list. The race uses the same weather, format, rivals and starting row as the solo race. The two players start fifth and sixth, or twelfth and eleventh on the back row.
+1. Pick a destination with a race and select **2P race**. Use **All races** for the full list. The race uses the same weather, format, rivals and starting row as the solo race. The two players start fifth and sixth, or twelfth and eleventh on the back row.
 2. Press the indicated join button on one controller, then the other. On a Switch or Xbox controller, use **A**. On PlayStation, use **Cross**. The first to join drives on the left in gold, the second on the right in mint. One player can choose **Use keyboard** on either side. Touch driving is for one player.
 3. Choose a different racer on each side with the stick or D-pad. Press **+**, **Menu** or **Options** to start. Each player can turn on **Auto gas** separately. Both use the usual driving controls. The right stick orbits just that player's kart. Click it to center the camera. D-pad up changes height and down toggles Auto Drive.
 4. Either player can pause. If a controller disconnects, press the join button again on the replacement controller, then resume. The other driver keeps their seat. Use **Leave park** to exit if both pads go away.
-5. Both players race all three laps. The first finisher moves out of traffic while the other continues. Compare overall places, times, best laps and the gap between you. Press the join button again for a rematch.
+5. Both players race to the stage finish or complete three laps on a circuit. The first finisher moves out of traffic while the other continues. Compare places, times and your gap at the line. Circuits also show best laps. Press the join button again for a rematch.
 
 Both cameras see the same 12 karts and the same pickups. Two Godot viewports share one world, simulation and soundtrack. Each camera has its own steering input, orbit, HUD, lights and view-facing effects. Device assignments stay in memory for the race and rematches, including when the two controllers have the same name. The browser remembers the selected drivers on this device. There is no online matchmaking. Explore, Guided visit and Model Studio keep their single-player controls.
 

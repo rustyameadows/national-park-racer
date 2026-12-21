@@ -6,12 +6,15 @@ const parks={
  BRCA:['Bryce Canyon','Utah','Navajo Loop'],ROMO:['Rocky Mountain','Colorado','Bear Lake Loop'],WHSA:['White Sands','New Mexico','Dune Life Nature Trail'],
  GRSM:['Great Smoky Mountains','Tennessee','Fighting Creek Nature Trail'],YELL:['Yellowstone','Wyoming','Mud Volcano Trail'],ACAD:['Acadia','Maine','Great Head Trail'],
  REDW:['Redwood','California','Lady Bird Johnson Grove'],MORA:['Mount Rainier','Washington','Nisqually Vista'],LAVO:['Lassen Volcanic','California','Lily Pond & Reflection Lake'],SUCR:['Sunset Crater Volcano','Arizona','Lava Flow Trail'],
+ AMBO:['Amboy Crater','California','The Crater'],KELS:['Kelso Dunes','California','The Dunes'],ARTD:['Death Valley','California','Artists Drive'],
  VOGS:['Valley of the Gods','Utah','Moki Dugway']};
 const crew=['Maple','June','Gus','Pip','Vega','Dash','Fern','Riff','Mica','Kip','Scout','Rio'];
 const species=['Black bear','Jackrabbit','Bison','River otter','Raven','Pronghorn','Red fox','Raccoon','Desert tortoise','Mountain goat','Bobcat','Roadrunner'];
 const handling=['Balanced','Quick start','High speed','Nimble','Fast drifts','Top speed','Agile','Drift expert','Quick recovery','Strong launch','Precise','Sprinter'];
 window.parkAutoGas=(on,second=false)=>{if(second)Duo.setGas(1,on);else autoGas=on};
-const openParks=['JOTR','OLYM','YOSE','VOGS'];
+const stages={AMBO:'4.32 km',KELS:'3.25 km',ARTD:'14.08 km'};
+const districtOnly=code=>code==='VOGS'||!!stages[code];
+const openParks=['JOTR','OLYM','YOSE','VOGS','AMBO','KELS','ARTD'];
 const slug=tag=>parks[tag][0].toLowerCase().replaceAll(' ','-');
 const params=new URLSearchParams(location.search);
 const localStamp=document.querySelector('meta[name="parkbound-local-build"]')?.content;
@@ -60,7 +63,7 @@ const updateAudio=()=>{
 function toggleMute(){mute=!mute;save('mute',mute?'1':'0');updateAudio()}
 // Bring the same earned artwork back to the travel desk after a visit.
 function souvenirs(code,index){
- if(code==='VOGS')return '';
+ if(districtOnly(code))return '';
  const flags=window.parkFinds(code);
  let patches=(flags|(flags>>6))&7, total=null;
  try{
@@ -81,11 +84,12 @@ function choose(k,update=true){
  Departures.choosePark(k,!update);
  $('name').textContent=name;
  $('name').classList.toggle('long',name.length>12);
- $('state').textContent=state+(tag==='VOGS'?'  ·  Cedar Mesa':tag==='SUCR'?'  ·  National Monument':'  ·  National Park');
+ $('state').textContent=state+(tag==='AMBO'?'  ·  National Natural Landmark':tag==='KELS'?'  ·  Mojave National Preserve':tag==='VOGS'?'  ·  Cedar Mesa':tag==='SUCR'?'  ·  National Monument':'  ·  National Park');
  $('launch').hidden=!canVisit;
  $('race').hidden=$('duo').hidden=tag==='VOGS';
  $('race').className=canVisit?'glass':'primary';
  $('race').innerHTML=(canVisit?'':'<span data-prompt="0" hidden></span>')+icon('flag')+(canVisit?'Race':'Start race');
+ $('race').title=stages[tag]?trail+' · '+stages[tag]+' · Point to point':'Race';
  $('kart').style.visibility=canVisit?'visible':'hidden';
  $('kart').parentElement.style.visibility=canVisit?'visible':'hidden';
  $('places').innerHTML=openParks.map((code,index)=>'<button class="placeCard" data-tag="'+code+'" aria-pressed="'+(tag===code)+'"><img src="art/'+code+'-thumb.webp" alt="">'+parks[code][0]+souvenirs(code,index)+'</button>').join('')+'<button id="more" aria-pressed="'+!canVisit+'" class="placeCard more">'+icon('flag')+'All races</button>';
@@ -168,7 +172,7 @@ function sheet(which){
  $('dismiss').hidden=Duo.repair;
  if(which==='duo')txt=Duo.render();
  if(which==='places')txt=Departures.cards();
- if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).filter(([k])=>k!=='VOGS').map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+'</span></button>').join('')+'</div>';
+ if(which==='tracks')txt='<div class="grid">'+Object.entries(parks).filter(([k])=>k!=='VOGS').map(([k,p])=>'<button aria-pressed="'+(tag===k)+'" data-course="'+k+'" class="option"><img src="art/'+k+'-thumb.webp" alt="">'+p[0]+'<span>'+p[2]+(stages[k]?' · '+stages[k]:'')+'</span></button>').join('')+'</div>';
  if(which==='drivers')txt='<div class="grid drivers">'+crew.map((n,i)=>'<button class="option cast" data-driver="'+i+'" aria-pressed="'+(driver===i)+'"><img src="art/face_'+i+'.webp" alt="">'+n+'<span>'+species[i]+'<b>'+handling[i]+'</b>'+'</span></button>').join('')+'</div>';
  if(which==='controls')txt=controls();
  $('studio').hidden=which!=='drivers';
@@ -451,7 +455,7 @@ window.parkReady=async()=>{
   try{await Departures.arrive(mode==='guided')}
   catch(e){
    console.warn('Could not start the trip',e);
-   window.parkFail(!window.parkScene&&tag!=='VOGS'?'This starting point needs WebGPU. Choose the first trail to use compatibility mode.':'This starting point couldn’t load. Check your connection or choose another stop.');
+   window.parkFail(!window.parkScene&&!districtOnly(tag)?'This starting point needs WebGPU. Choose the first trail to use compatibility mode.':'This starting point couldn’t load. Check your connection or choose another stop.');
    return;
   }finally{arriving=false}
  }
@@ -485,7 +489,7 @@ async function start(kind){
    $('progress').value=value;$('amount').textContent=(loaded/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
    $('message').textContent=value>.93?(kind==='studio'?'Lighting the studio…':'Building the landscape…'):value>.45?'Loading '+(alternate?Departures.current().name:parks[tag][2])+'…':'Packing the kart…';
   });
- }catch(e){console.error(e);window.parkFail(navigator.onLine?'Couldn’t load this park. Check your browser and try again.':'Save this park while online to play it offline.')}
+ }catch(e){console.error(e);window.parkFail(districtOnly(tag)&&/WebGPU/i.test(String(e))?'This destination needs WebGPU. Choose a browser with hardware acceleration enabled.':navigator.onLine?'Couldn’t load this park. Check your browser and try again.':'Save this park while online to play it offline.')}
 }
 document.addEventListener('keydown',e=>{
  if(playing||launching||$('sheet').open)return;
@@ -502,7 +506,7 @@ if(!installedBuild&&'serviceWorker' in navigator){
 async function offline(){
  const msg=$('cacheMsg'),button=$('savePark');
  if(!registration||!window.caches){msg.textContent='Offline access requires a browser with site storage enabled.';return}
- const codes=tag==='VOGS'?['wasm','pck','gauge']:[...new Set([...parkFiles(tag,true),...(openParks.includes(tag)?[...parkFiles(tag,false),...Array.from({length:16},(_,i)=>tag+'z'+i)]:[])])];
+ const codes=districtOnly(tag)?['wasm','pck','gauge',...(stages[tag]?[tag+'play']:[])]:[...new Set([...parkFiles(tag,true),...(openParks.includes(tag)?[...parkFiles(tag,false),...Array.from({length:16},(_,i)=>tag+'z'+i)]:[])])];
  button.disabled=true;msg.textContent='Preparing local files…';
  try{
   const reg=await registration;
@@ -518,7 +522,7 @@ async function offline(){
    msg.textContent='Saving '+parks[tag][0]+' · '+(++n)+' of '+codes.length;
   }
   if(window.isSecureContext&&navigator.gpu&&new URLSearchParams(location.search).get('renderer')!=='gl'){
-   const physics=tag==='VOGS'?new Set(codes):new Set([...supportFiles(tag,true),...(openParks.includes(tag)?supportFiles(tag,false):[])]);
+   const physics=districtOnly(tag)?new Set(codes):new Set([...supportFiles(tag,true),...(openParks.includes(tag)?supportFiles(tag,false):[])]);
    for(const id of physics){
     if(codes.includes(id))continue;
     for(const part of packParts(id)){

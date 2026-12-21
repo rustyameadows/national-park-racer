@@ -65,7 +65,8 @@ export function heights(descriptor,bytes){
  const raw=new Int16Array(bytes.buffer,bytes.byteOffset,width*height);
  const q=new Float32Array(width*height);
  for(let i=0,value=0;i<raw.length;i++){
-  value=(i%width?value:0)+raw[i];
+  const u=raw[i]&65535;
+  value=(i%width?value:0)+(descriptor.zigzag?((u>>>1)^-(u&1)):raw[i]);
   q[i]=value/precision;
  }
  const land=descriptor.valley?bytes.subarray(width*height*2):null;

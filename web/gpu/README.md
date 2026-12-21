@@ -6,6 +6,17 @@
 
 [![The balanced block at Cap Rock](../ui/art/places/JOTR-11.webp)](parks/sources.md)
 
+## Four more Explore maps
+
+[Utah](../../geography/fieldwork/cedar-mesa/README.md) joins Moki Dugway, Muley Point and Valley of the Gods. The [three California districts](parks/mojave/README.md) share their land, props and lighting with three point-to-point races. They stream 1,916 close survey sheets in addition to the coarse cells and horizon. Use a WebGPU browser for these four maps.
+
+| Start | Try this |
+| --- | --- |
+| [Moki Dugway](http://127.0.0.1:8216/?park=valley-of-the-gods&place=moki-dugway) | Descend through the shelves, then choose the red valley from the map. |
+| [Amboy](http://127.0.0.1:8216/?park=amboy-crater&place=amboy) | Drive east past the motel sign and follow the highway back to the crater turn. |
+| [The Saddle](http://127.0.0.1:8216/?park=kelso-dunes&place=the-saddle) | Cross the narrow crest and turn the camera to pick out the fan below. |
+| [Artists Palette](http://127.0.0.1:8216/?park=death-valley&place=artists-palette) | Look into the folds from the spur, then explore the wash. |
+
 ## Where to start
 
 These addresses go to a local copy running on port 8216. They select the start and let you choose how to travel. The launcher and menu both support a return to Hidden Valley.
@@ -78,7 +89,7 @@ The Linux x86-64 bundle includes a native launcher. It uses Python 3.9 or later,
 ### Streaming
 
 1. [The launcher](../ui/run.js) requests the selected mode. Each compressed block has a content address and SHA-256 digest. The maximum block size is 4 MiB. The service worker caches the shell. Normal play streams scenery on demand. The [block encoder](build/blocks.py) groups matching bytes from adjacent vertices and triangles. For channels where successive values compress better as differences, the page stores an initial value and byte steps. The [decoder](runtime/unpack.js) restores the original bits independently for every chunk, including late uploads to an active GPU buffer.
-2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets. At a start more than 3 km beyond the original trail, the game keeps collision patches around the entrance and the ranger station for initial setup. The rest of the loop’s heights, local relief chart, geometry, placements, ambient occlusion and baked lighting load on the approach. A direct return waits for the graphics and the terrain contacts before moving the player. The [arrival test](tests/arrival.cjs) holds those requests during map and keyboard travel and checks that revisiting the site reuses the resident data.
+2. [The region controller](runtime/region.js) prioritizes pages that support the kart. The original three maps have a combined 3,515 local terrain pages, each 2,048 m across, and 400 intermediate pages. A coarse skyline stays available. Regional caches retain up to 23 decoded pages in full detail and 14 to 16 in performance mode. The authored trail sectors, scene buffers and disk cache have separate budgets. At a start more than 3 km beyond the original trail, the game keeps collision patches around the entrance and the ranger station for initial setup. The rest of the loop’s heights, local relief chart, geometry, placements, ambient occlusion and baked lighting load on the approach. A direct return waits for the graphics and the terrain contacts before moving the player. The [arrival test](tests/arrival.cjs) holds those requests during map and keyboard travel and checks that revisiting the site reuses the resident data.
 3. [The terrain worker](runtime/contours.js) builds nested rings, a surface mask, local relief for the minimap and vegetation. The regional lattice samples an approximately ten-meter source at eight-meter intervals. The one-meter mesh near the player interpolates those samples. Selected survey insets add true finer elevation data. A tighter mesh alone does not increase survey accuracy.
 4. The current ground and contacts stay in use until a complete replacement is available. Under a sustained outage the game holds the player at the edge of supported ground and retries. [The worker queue](runtime/build-queue.js) can restart a stalled worker and rebuild from resident pages. Teleports check for an allowed landing. Detached camera travel retains the parked kart's original ground.
 5. [Skull Rock](runtime/formation.js) has its own paged set of authored boulders, vegetation, fixtures and wheel contacts. The [Wawona Tunnel](runtime/wawona.js) and [Dickey River bridge](runtime/mora.js) also distinguish the driving surface from the surrounding terrain.

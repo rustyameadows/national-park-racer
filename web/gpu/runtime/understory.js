@@ -1,6 +1,7 @@
 // Model placement follows the survey below each plot. Positions do not
 // depend on the order of streaming, camera path or direction of travel.
 import {canyonPlants,indexCrowns} from './mesa-plants.js';
+import {desertLife} from './mojave-forms.js';
 import {fallScene,fallsClear,gorgeForest} from './solduc.js';
 import {crossing,riverClear} from './mora.js';
 import {stair,ridgeClear} from './hurricane.js';
@@ -46,7 +47,8 @@ const points=(list,cx,cz,r,step,kind,visit)=>{
 };
 export function nursery(data){
  const ids=new Map(data.keys.map((t,i)=>[t,i]));
- return {ids,clasts:data.clasts?new Int32Array(data.clasts.buffer,data.clasts.byteOffset,data.clasts.byteLength/4):null,fixtures:data.fixtures,crowns:indexCrowns(data.crowns),lite:data.lite,arms:data.arms,sites:data.sites.map(s=>({...s,centers:new Uint16Array(s.centers.buffer)}))};
+ const desert=ids.has('scree0');
+ return {ids,exposures:desert?indexCrowns(data.clasts):null,clasts:!desert&&data.clasts?new Int32Array(data.clasts.buffer,data.clasts.byteOffset,data.clasts.byteLength/4):null,fixtures:data.fixtures,crowns:indexCrowns(data.crowns),lite:data.lite,arms:data.arms,sites:data.sites.map(s=>({...s,centers:new Uint16Array(s.centers.buffer)}))};
 }
 // Local granite occlusion. Each boulder sees at most ten other blocks.
 // Work in the terrain worker as the district streams in. The draw can
@@ -91,7 +93,7 @@ function neighbours(actors,rocks){
 }
 import {atView,upper,furniture} from './keys.js';
 export function plant(field,patch){
- if(field.meta.code==='VOGS')return canyonPlants(field,patch);
+ if(field.meta.regionOnly)return field.meta.code==='VOGS'?canyonPlants(field,patch):desertLife(field,patch);
  const {x:cx,z:cz,mask:way}=patch;
  const {ids,sites,lite}=field.kit;
  const code=field.meta.code,arid=code==='JOTR',coast=code==='OLYM';

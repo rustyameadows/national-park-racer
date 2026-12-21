@@ -2,7 +2,7 @@ import {get,shader,bind,triangle,target,eye,planes,inside,norm,minus,dot,add,cro
 import {skylight} from './skylight.js';
 import {Underfoot} from './underfoot.js';
 import {Grove} from './crowns.js';
-import {globalFloats,supports,coating,groundIndex,brakeOffset} from './rolling.js';
+import {globalFloats,supports,coating,groundIndex,brakeOffset,apronOffset,gateOffset} from './rolling.js';
 import {TireMask} from './tracks.js';
 import {EffectBatch} from './particles.js';
 
@@ -19,7 +19,7 @@ const vbuf={arrayStride:32,attributes:[
  {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'snorm8x4'},{shaderLocation:2,offset:16,format:'unorm8x4'},{shaderLocation:3,offset:20,format:'float32x2'},{shaderLocation:4,offset:28,format:'uint16x2'}]};
 const hand={arrayStride:28,attributes:[...vbuf.attributes.slice(0,3),
  {shaderLocation:3,offset:20,format:'float16x2'},{shaderLocation:4,offset:24,format:'uint16x2'}]};
-const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR VOGS'.split(' ');
+const codes='JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR VOGS AMBO KELS ARTD'.split(' ');
 // The same authored surface families and snow lines as atlas/regions.gd.
 // Last column is the vertical datum of each local game scene.
 const ground={
@@ -28,6 +28,9 @@ const ground={
  YELL:['e5c391','98a543','a7765e',3180,2381],WHSA:['f6e7d6','dad196','f3dfd6',2960,1219],
  MORA:['977347','679144','85818b',2030,1610],OLYM:['604526','729a28','696849',1850,189],
  REDW:['83432b','749734','775341',1600,400],LAVO:['b58351','869649','786456',2600,1799],
+ AMBO:['74605a','8c8553','553a35',420,200],
+ KELS:['dec08c','9e9a5e','eca875',1960,700],
+ ARTD:['b47d67','827b4e','c8997d',2560,0],
  VOGS:['b95838','85834c','ab432a',3820,1500],
  SUCR:['534341','746e38','362c32',3110,2123]
 };
@@ -35,7 +38,7 @@ function palette(code){
  const row=ground[code]||['c3956b','a29c57','ebc099',4950,0];
  return row.slice(0,3).flatMap((s,i)=>[...s.match(/../g).map(x=>(parseInt(x,16)/255)**2.2),i===2?row[3]-row[4]:0]);
 }
-const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12,4];
+const Signature=[4,2,3,6,6,5,7,8,9,10,6,11,12,4,12,4,4];
 // Only allocate a readback buffer on a requested postcard. Copy after
 // tone mapping, before presentation. The Godot surface contains the HUD.
 function stagePhoto(device,cmd,image){
@@ -67,9 +70,9 @@ export async function createView(d,canvas,options,assets,side){
  const fmt=navigator.gpu.getPreferredCanvasFormat();
  let width=0,height=0,aspect=1;
  const studio=options.studio,explore=options.explore,split=options.split_driver>=0;
- const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR','VOGS'].includes(park);
+ const park=options.code,desert=['JOTR','WHSA','BRCA','SUCR','VOGS','AMBO','KELS','ARTD'].includes(park);
  const quality=options.quality==='high'||studio,fast=!!options.lite&&!studio,msaa=fast?1:4;
- const climate=studio?0:({JOTR:0,VOGS:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
+ const climate=studio?0:({JOTR:0,VOGS:0,AMBO:0,KELS:0,ARTD:0,BRCA:.03,OLYM:1,YOSE:.24,REDW:.8,GRSM:.61,WHSA:0,ACAD:.54,YELL:.16,MORA:.42,ROMO:.26,LAVO:.38,SUCR:.07}[park]??.2);
  const {world,map,inks,cast,detail,region}=assets;
  class View{
  // Godot can change the drawing buffer during fullscreen or rotation.
@@ -137,9 +140,10 @@ export async function createView(d,canvas,options,assets,side){
  async compile(d,fmt,commonLayout,sunLayout,clamp){
   const [common,shapes,optics,post,effects,coat,terrain]=await Promise.all(['frame','geometry','shading','post','fx','coat','terrain'].map(n=>text(n+'.wgsl')));
   const base='diagnostic(off, derivative_uniformity);\n'+common;
+  const mojave=region?.meta.regionOnly&&region.meta.code!=='VOGS';
   const mod=await shader(d,'field',base+shapes+optics+coat+terrain+
    (region?await text('country.wgsl'):'')+(region?.hasRock?await text('boulders.wgsl'):'')+
-   (region?.meta.code==='VOGS'?await text('cedar.wgsl'):''));
+   (region?.meta.regionOnly?await text('desert.wgsl')+await text(mojave?'mojave.wgsl':'cedar.wgsl'):''));
   const plan=d.createPipelineLayout({bindGroupLayouts:[commonLayout,sunLayout]});
   const mono=d.createPipelineLayout({bindGroupLayouts:[commonLayout]});
   const render=(part,vert='draw',shadow=false,sculpted=false)=>{
@@ -169,11 +173,11 @@ export async function createView(d,canvas,options,assets,side){
   await this.wakes.init(d,base,mono);
   this.comb=scene.at(-1);[this.beacons,this.spray]=await Promise.all([render("marker"),render("spray")]);
   this.pipes={near,far,sky,scene:scene.slice(0,6)};
-  if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render(park==='VOGS'?'redBeds':'country'),render(park==='VOGS'?'mesaPlants':'foliage'),
-    d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:park==='VOGS'?'highDesert':'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
+  if(region)[this.surveyPipe,this.canopyPipe,this.parkSky]=await Promise.all([render(mojave?'desertFloor':world.regionOnly?'redBeds':'country'),render(world.regionOnly?'mesaPlants':'foliage'),
+    d.createRenderPipelineAsync({label:'Park sky',layout:plan,vertex:{module:mod,entryPoint:'heaven'},fragment:{module:mod,entryPoint:world.regionOnly?'highDesert':'rockSky',targets:[{format}]},depthStencil:{format:'depth32float',depthCompare:'always',depthWriteEnabled:false},multisample:{count:msaa}})
   ]);
   if(region?.valley||region?.meta.code==='OLYM')this.veil=await render('falls');
-  if(region&&!region.hasRock&&park!=='VOGS'){
+  if(region&&!region.hasRock&&!world.regionOnly){
    this.silhouettes=await d.createRenderPipelineAsync({
     label:'Far conifer stands',layout:plan,vertex:{module:mod,entryPoint:'peaks',buffers:[{...vbuf,stepMode:'instance'}]},
     fragment:{module:mod,entryPoint:'spires',targets:[{format}]},primitive:{topology:'triangle-list'},
@@ -249,7 +253,7 @@ export async function createView(d,canvas,options,assets,side){
  // Retain the current anchor across several cells. The terrain and atlas
  // stay in the survey frame, independent of this presentation origin.
  alignAnchor(driver){
-  if(!region||this.site)return;
+  if(!region||this.site||world.stage)return;
   const {x,z}=region.at;
   const far=region.active&&region.margin(x,z)<=-1800;
   const pivot=this.shift;
@@ -276,7 +280,7 @@ export async function createView(d,canvas,options,assets,side){
   this.drivers=drivers;this.cues=cues;this.events=events;
   this.alignAnchor(drivers[0]);
   const fr=this.frame=region?packet.screens[side].slice():packet.screens[side];
-  if(region){
+  if(region&&!world.stage){
    const adjust=i=>{fr[i+3]-=this.shift[0];fr[i+7]-=this.shift[1];fr[i+11]-=this.shift[2]};
    adjust(16);adjust(32);
    const info=cast.drivers[drivers[0]];
@@ -318,6 +322,19 @@ export async function createView(d,canvas,options,assets,side){
   vals.set([codes.indexOf(park),+studio,+explore,+night,wet,snow,state,world.scale,...(world.visit?.extent||[0,0,1,1]),drivers[0],packet.main[side],+ortho,fr[14]],256);
   if(region)vals.set([region.patch?.x||0,region.patch?.z||0,region.datum,region.active?msaa:region.intersection?-msaa:0,...this.shift,+!!this.site],284);
   if(region?.viewpoint)vals.set(region.viewpoint,292);
+  if(region?.stands?.plates){
+   // Select the surveyed lay-bys within reach of this camera. Local to
+   // each split view, so the second car can be in another parking lot.
+   let next=apronOffset;
+   const {x,z}=region.at;
+   for(const box of region.stands.plates){
+    if(x<box[0]-307||x>box[0]+box[2]+307||z<box[1]-307||z>box[1]+box[3]+307)continue;
+    vals.set(box,next);next+=8;
+    if(next>=gateOffset)break;
+   }
+   vals.fill(0,next,gateOffset);
+  }
+  if(world.stage&&region?.meta.gates)vals.set(region.meta.gates,gateOffset);
   if(this.site)vals[63]=msaa;
   // In the wide park the second cascade travels with the terrain page.
   // It is still cached across frames. No change to the authored sun maps.
@@ -467,7 +484,7 @@ export async function createView(d,canvas,options,assets,side){
    if(light)pass.setPipeline(this.pipes.near);
    pass.setBindGroup(0,this.base);original();
   }
-  const visibleHome=!!map.vb&&!this.site&&(!outside||region.margin(region.at.x,region.at.z)>-1800);
+  const visibleHome=!!map.vb&&!this.site&&(world.stage||!outside||region.margin(region.at.x,region.at.z)>-1800);
   for(let id=mode>0||outside?1:0;visibleHome&&id<4;id++){
    if(!mode)pass.setPipeline(this.pipes.scene[id]);
    for(const row of this.scenes[id]){
@@ -565,7 +582,7 @@ export async function createView(d,canvas,options,assets,side){
    if(this.site)p.setBindGroup(0,this.rockBase);
    const openSky=region?.active&&!this.site&&region.stands.sky&&this.hillSky;
    if(openSky)p.setBindGroup(0,this.hillSky);
-   p.setPipeline(this.site||openSky||region?.meta.code==='VOGS'?this.parkSky:this.pipes.sky);p.draw(3);
+   p.setPipeline(this.site||openSky||region?.meta.regionOnly?this.parkSky:this.pipes.sky);p.draw(3);
    this.stamp.view=this.list(p,0);
    p.end()
   }

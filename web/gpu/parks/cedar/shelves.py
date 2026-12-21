@@ -313,23 +313,11 @@ def refit(bundle,indices,face,bed,gap,tolerance):
     a[:,28]=33
     return a,tri.astype('<u4').ravel()
 
+from ridgeline import draw_cells as group_faces
+
 def draw_cells(a,idx,side):
-    """Spatial index without duplicating a single vertex at a seam."""
-    points=a[:,:12].copy().view('<f4')/SCALE
-    faces=idx.reshape(-1,3)
-    mid=points[faces].mean(1)
-    keys=np.floor(mid[:,0]/side)+2048*np.floor(mid[:,2]/side)
-    order=np.argsort(keys,kind='stable')
-    cells,counts=np.unique(keys,return_counts=True)
-    start=0;draws=[]
-    f=faces[order]
-    for n in counts:
-        pos=points[f[start:start+n].ravel()]
-        lo=pos.min(0);hi=pos.max(0)
-        draws.append([int(start*3),int(n*3),*((lo+hi)*.5).round(2).tolist(),
-                      *((hi-lo)*.5+.1).round(2).tolist()])
-        start+=n
-    return f.ravel(),draws
+    return group_faces(a,idx,side,SCALE)
+
 
 def bake(face=MOKI):
     height,gap=imprint(face)

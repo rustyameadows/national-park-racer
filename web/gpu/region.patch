@@ -1,11 +1,33 @@
+--- a/chase.gd
++++ b/chase.gd
+@@ -208,6 +208,16 @@
+ 	# A narrower frame needs room on both sides of the kart to see
+ 	# a competitor or the inside of the next bend.
+ 	if race.partner:camera.fov+=8.5
++	# Establish the starting arch, then settle behind the selected kart
++	# before launch. A manual right-stick look always takes precedence.
++	if race.stage and not capturing and t<race.countdown and race.countdown>.2:
++		var cut:float=(1.-smoothstep(.26,race.countdown*.84,t))*(1.-smoothstep(.0,.31,orbit_blend))
++		var shift:float=.84 if slot else -.84
++		var grid:Vector3=route.point(-25.7,shift,6.64)
++		var lintel:Vector3=route.point(-1.35,shift*.46,3.1)
++		camera.position=camera.position.lerp(grid,cut)
++		target=target.lerp(lintel,cut)
++		camera.fov=lerpf(camera.fov,54. if race.partner else 45.,cut)
+ 	camera.look_at(target,up)
+ 	camera.basis=camera.basis*Basis(Vector3.BACK,-.035*cam_tilt+.016*opening+.005*kick)
+ 	head.position=eye+up*1.27+aim*.86
 --- a/corner.gd
 +++ b/corner.gd
-@@ -95,30 +95,40 @@
+@@ -94,31 +94,45 @@
+ 	cam_close="close" in args
  	bryce=get_tree().get_meta("bryce","bryce" in args)
  	var requested:=str(args[args.find("park")+1]) if "park" in args else ("BRCA" if bryce else "JOTR")
- 	code=Trip.STOPS[Trip.index(get_tree().get_meta("code",requested))].code
+-	code=Trip.STOPS[Trip.index(get_tree().get_meta("code",requested))].code
++	var selected:=str(get_tree().get_meta("code",requested))
++	code=Trip.stop(selected).code if get_tree().get_meta("webgpu",false) else Trip.STOPS[Trip.index(selected)].code
 +	var landscape:bool=get_tree().get_meta("region_only",false) and get_tree().get_meta("webgpu",false) and get_tree().get_meta("explore",false)
-+	if landscape:code="VOGS"
++	if landscape and not Trip.district(code):code="VOGS"
  	driver=get_tree().get_meta("driver",posmod(int(args[args.find("driver")+1]),12) if "driver" in args else 0)
  	weather=get_tree().get_meta("weather",posmod(int(args[args.find("weather")+1]),4) if "weather" in args else 0)
  	bryce=code=="BRCA"
@@ -17,6 +39,9 @@
 +		trail=preload("explore/trail.gd").new(code,null)
 +		route=trail
 +		race=WebRace.new(null)
++	elif Trip.STAGES.has(code):
++		route=preload("stage_route.gd").new(code)
++		race=WebRace.new(route)
 +	elif code=="JOTR":
  		route=preload("route.gd").new()
  		race=WebRace.new(route)
@@ -49,13 +74,42 @@
  		camera.near=.065
  		_build()
  		visit=preload("explore/visit.gd").new()
+@@ -152,7 +166,7 @@
+ 	_arm_grid()
+ 	_reset_carriers()
+ 	_move()
+-	print("PARKBOUND Relay • ",snapped(route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
++	print("PARKBOUND Relay • ",snapped(route.meta.length_gps if race.stage else route.length/route.scale_m,.1)," m • built in ",Time.get_ticks_msec()," ms")
+ 	if "grid" in args:
+ 		waiting=true
+ 	if capturing:
+@@ -870,8 +884,9 @@
+ 		var rig:=gear[i]
+ 		# Stop culling at the driver's hip. Both karts stay opaque through
+ 		# passes, including when one kart is a little behind the other.
+-		var gap:float=fposmod(race.meters[i]-d+route.length*.5,route.length)-route.length*.5
++		var gap:float=race.gap(race.meters[i]-d)
+ 		car.visible=absf(gap)<155. or path!=race.branch[i] and absf(gap)<260.
++		if race.stage and is_finite(race.finish_at[i]) and not race.player(i):car.visible=false
+ 		if split:
+ 			if is_finite(race.finish_at[i]):car.visible=race.player(i)!=null
+ 			elif not car.visible:car.visible=split.near(race,i)
+@@ -911,7 +926,7 @@
+ 		route_props._cork.set_shader_parameter("tangents",directions)
+ 		route_props._cork.set_shader_parameter("shadow_count",count)
+ 	ruts.pose(t)
+-	if not split and race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
++	if not race.stage and not split and race.automatic and touring and not waiting and race.completed==0 and not race.absent(0):
+ 		_scenic(d)
+ 	if cam_close:
+ 		var r:Basis=route.facing(d,path)
 --- a/explore/dispatch.gd
 +++ b/explore/dispatch.gd
 @@ -78,6 +78,7 @@
  	return KEY_NONE
  
  func toggle()->void:
-+	if v.host.code=="VOGS":return
++	if preload("res://trip.gd").district(v.host.code):return
  	if not v.mode_map:
  		# Reports always use the trail guide, even with the park atlas installed.
  		v._set_map(true)
@@ -63,7 +117,7 @@
  	art.icon(kind,p,ring*.923,INK,color)
  
  func markers(panel:Rect2,start:Vector2,pixels:float,big:bool)->void:
-+	if v.host.code=="VOGS":return
++	if preload("res://trip.gd").district(v.host.code):return
  	if big:
  		for j in 4:
  			var r:=posmod(j+1+selected,4)
@@ -71,7 +125,7 @@
  	u.words(label,166,288,15,SAGE,false,1,247.)
  
  func radio(pad:bool)->void:
-+	if v.host.code=="VOGS":return
++	if preload("res://trip.gd").district(v.host.code):return
  	var b:=f.book
  	var expanded:=f.banner>.0
  	var win:=f.event==Finds.RETURNED and expanded
@@ -82,7 +136,7 @@
  
  func _init(code:String)->void:
 +	crossings=Crossings.new(code)
-+	if code=="VOGS":
++	if preload("res://trip.gd").district(code):
 +		# No fallback rectangle under the mesa. Position and ground samples
 +		# come from one regional coordinate frame, including at the origin.
 +		extent=0
@@ -127,7 +181,7 @@
  	draw_colored_polygon(PackedVector2Array([centre-n*10.,centre-n.orthogonal()*4.,centre+n.orthogonal()*4.]),CREAM)
 -	words(v.park.park.to_upper(),84,55,16,GOLD)
 +	var district:bool=not v.trail.ground.field.extent
-+	words("UTAH" if district else v.park.park.to_upper(),84,55,16,GOLD)
++	words((v.park.state if district else v.park.park).to_upper(),84,55,16,GOLD)
  	var place:String=v.park.trail
  	if v.survey:place="Free camera"
  	elif v.roaming and regional(v.here()):place=section_title if not section_title.is_empty() else "Free drive"
@@ -136,7 +190,7 @@
  		if label.is_empty():label=v.rover.street
  		place=label if not label.is_empty() else ("Free drive" if v.has_kart else "On foot")
 -	words(place,450,56,20,CREAM,true,2,225.)
-+	words(place,450,56,20,CREAM,true,2,287. if district else 225.)
++	words(place,450,56,20,CREAM,true,2,245. if district else 225.)
  	button(MAP,"Map",PadKeys.hint("{map}") if pad else "M")
  	button(SNAP,"Postcard",PadKeys.hint("{menu} · {x}" if v.roaming and not v.survey else "{x}") if pad else "O")
  	button(BACK,"Back" if v.survey else "Pause",PadKeys.hint("{b}" if v.survey else "{menu}") if pad else "Esc")
@@ -156,14 +210,23 @@
  	street=""
 --- a/explore/trail.gd
 +++ b/explore/trail.gd
-@@ -20,6 +20,19 @@
+@@ -6,6 +6,7 @@
+ var width:float
+ var scale_m:float
+ var code:String
++var open_journal:=false
+ var path:=PackedVector3Array()
+ var gps:=PackedInt32Array()
+ var boards:Array[Vector2]=[]
+@@ -20,6 +21,20 @@
  func _init(id:String,r:RefCounted)->void:
  	route=r
  	code=id
-+	if id=="VOGS":
++	if preload("res://trip.gd").district(id):
 +		# The WebGPU survey owns both the contact patch and the map. Read
 +		# the same road loop for stationing and the travel journal.
 +		var area:JavaScriptObject=JavaScriptBridge.get_interface("parkScene").roam
++		open_journal=id!="VOGS"
 +		scale_m=area.scale
 +		datum=area.datum
 +		width=area.span
@@ -176,6 +239,14 @@
  	offset=0. if id=="JOTR" else r.meta.grid_offset
  	scale_m=r.scale_m
  	pending=StreamPeerBuffer.new()
+@@ -78,6 +93,7 @@
+ 	return fposmod(offset+lerpf(route.gps[i],route.gps[i+1],u-i),length)
+ 
+ func idx(s:float)->float:
++	if open_journal:return clampf(s/length,0.,1.)*(path.size()-1)
+ 	return fposmod(s,length)*path.size()/length
+ 
+ func at(s:float)->Vector3:
 --- a/explore/visit.gd
 +++ b/explore/visit.gd
 @@ -149,7 +149,8 @@
@@ -183,7 +254,7 @@
  	trail=host.trail
  	camera=host.camera
 -	if host.gpu:
-+	if host.code=="VOGS":stops=[]
++	if Trip.district(host.code):stops=[]
 +	elif host.gpu:
  		stops=trail.ground.restore()
  	else:
@@ -193,7 +264,7 @@
  	if not OS.has_feature("web") and get_tree().has_method("record_terrain"):
  		get_tree().call("record_terrain",self)
 -	park=Trip.STOPS[Trip.index(host.code)]
-+	park={"code":host.code,"park":"Valley of the Gods","trail":"Cedar Mesa"} if host.code=="VOGS" else Trip.STOPS[Trip.index(host.code)]
++	park=Trip.stop(host.code)
  	visited=get_tree().get_meta("seen_"+host.code,0)
  	add_child(sound)
  	if not get_tree().has_method("record_terrain"):sound.build(host)
@@ -202,7 +273,7 @@
  	if has_kart:_build_car()
  	host.world.add_child(finds)
 -	finds.setup(self)
-+	if host.code!="VOGS":finds.setup(self)
++	if not Trip.district(host.code):finds.setup(self)
  	host._time_of_day()
  	var tree:=get_tree()
  	var title:String=tree.get_meta("start_here","")
@@ -210,7 +281,7 @@
  	if tree.has_meta("start_here"):tree.remove_meta("start_here")
  	if tree.has_meta("choose_on_map"):tree.remove_meta("choose_on_map")
 -	if running:
-+	if host.code=="VOGS":
++	if Trip.district(host.code):
 +		var first:JavaScriptObject=trail.ground.region.entry
 +		_free(Vector2(first.x,first.z),first.heading)
 +		_outlook(true)
@@ -243,7 +314,7 @@
  	if postcard or mode_map or returning:return
  	postcard=true
 -	finds.show_world()
-+	if host.code!="VOGS":finds.show_world()
++	if not Trip.district(host.code):finds.show_world()
  	var was:bool=ui.visible
  	ui.hide()
  	if OS.has_feature("web") and trail.ground.region:
@@ -271,7 +342,7 @@
  		_survey_action(key)
  		return
 -	if ui.dispatch.act(key):return
-+	if host.code!="VOGS" and ui.dispatch.act(key):return
++	if not Trip.district(host.code) and ui.dispatch.act(key):return
  	if key==KEY_U:
  		return_to_spot()
  		return
@@ -280,7 +351,7 @@
  		KEY_Q,KEY_E:
  			if not roaming:show_stop(next_stop(-1 if key==KEY_Q else 1))
 -			elif key==KEY_E:ui.dispatch.toggle()
-+			elif key==KEY_E and host.code!="VOGS":ui.dispatch.toggle()
++			elif key==KEY_E and not Trip.district(host.code):ui.dispatch.toggle()
  		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:show_stop(key-KEY_1)
  		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:look(0.,0.,.15)
  		KEY_MINUS,KEY_KP_SUBTRACT:look(0.,0.,-.15)
@@ -289,7 +360,7 @@
  		# across a rescue, from midair or in deep water.
  		if guided_step or aloft or rover.air.active or rover.returns.waiting>.0:from=rover.pos
 -		finds.advance(dt,from,rover.pos)
-+		if host.code!="VOGS":finds.advance(dt,from,rover.pos)
++		if not Trip.district(host.code):finds.advance(dt,from,rover.pos)
  		pace=rover.speed
  		bearing=Rover.vector(Rover.forward(rover.heading),.0)
  		_navigation()
@@ -298,7 +369,7 @@
  	host.forecast.pose(clock)
  	tracks.present(clock,roaming,camera)
 -	finds.show_world()
-+	if host.code!="VOGS":finds.show_world()
++	if not Trip.district(host.code):finds.show_world()
 --- a/forecast.gd
 +++ b/forecast.gd
 @@ -5,7 +5,7 @@
@@ -306,7 +377,7 @@
  	"REDW":"Forest mist", "ROMO":"Snow", "YELL":"Steam",
  	"MORA":"Snow", "OLYM":"Rain", "WHSA":"Gypsum drift",
 -	"LAVO":"Lake mist", "SUCR":"Cinder gusts", "JOTR":"Sand gusts", "BRCA":"Snow"
-+	"LAVO":"Lake mist", "SUCR":"Cinder gusts", "VOGS":"Sand gusts", "JOTR":"Sand gusts", "BRCA":"Snow"
++	"LAVO":"Lake mist", "SUCR":"Cinder gusts", "VOGS":"Sand gusts", "AMBO":"Cinder gusts", "KELS":"Sand gusts", "ARTD":"Sand gusts", "JOTR":"Sand gusts", "BRCA":"Snow"
  }
  
  static func mode(code:String,weather:int)->String:
@@ -315,13 +386,319 @@
  	if not stage.get("trail"):stage.ruts.connect_surface(stage.route_props._cork)
  	_spray.material_override.set_shader_parameter("soil",grain)
 -	var length:float=stage.route.length
-+	var length:float=.0 if stage.code=="VOGS" else stage.route.length
++	var length:float=.0 if preload("res://trip.gd").district(stage.code) else stage.route.length
  	_litter=_layer("Leaf litter",preload("forecast_maple.gdshader"),_leaves.multimesh.mesh,ceili(length/.88))
  	_litter.material_override.set_shader_parameter("carpet",true)
  	_banks=_layer("Banks of mist",preload("forecast_mist.gdshader"),quad,ceili(length/4.8))
+--- a/hud.gd
++++ b/hud.gd
+@@ -83,7 +83,11 @@
+ 		for j in range(0,path.size(),48):cut.append(_dot(path[j],b)*scale_map+shift)
+ 		draw_polyline(cut,HONEY if b==1 else MINT,1.74,true)
+ 	draw_line(pts[0]-Vector2(6.,0.),pts[0]+Vector2(6.,0.),HONEY,5.,true)
++	if r.stage:
++		draw_circle(pts[-1],7.,INK,true,-1,true)
++		draw_circle(pts[-1],5.,HONEY,true,-1,true)
+ 	for i in range(r.DRIVERS-1,-1,-1):
++		if r.stage and i!=0 and is_finite(r.finish_at[i]):continue
+ 		var p:=_dot(r.meters[i],r.branch[i])*scale_map+shift
+ 		if large and i==0:draw_circle(p,13.,PAPER,true,-1.,true)
+ 		draw_circle(p,4.2 if i else 8.,INK,true,-1.,true)
+@@ -91,7 +95,7 @@
+ 		if i==0:draw_circle(p,2.65,PAPER,true,-1.,true)
+ 
+ func _course_map(r:RefCounted)->void:
+-	var stop:Dictionary=world.Trip.STOPS[world.Trip.index(world.code)]
++	var stop:Dictionary=world.Trip.stop(world.code)
+ 	var x:=focus+115.
+ 	draw_rect(Rect2(0.,0.,width,720.),Color("051f267d"))
+ 	_tag(focus-440.,94.,880.,532.,Color("102f33f9"),22.)
+@@ -104,9 +108,9 @@
+ 	var title_size:=18
+ 	while title_size>13 and BOLD.get_string_size(stop.title,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>288.:title_size-=1
+ 	_label(stop.title,x+12.,249.,title_size,HONEY)
+-	_label("LAP",x+12.,313.,15,MINT)
++	_label("TO GO" if r.stage else "LAP",x+12.,313.,15,MINT)
+ 	_label("PLACE",x+147.,313.,15,MINT)
+-	_label("%d / 3"%mini(r.completed+1,3),x+12.,352.,30,PAPER,true)
++	_label(r.distance_label(0) if r.stage else "%d / 3"%mini(r.completed+1,3),x+12.,352.,30,PAPER,true)
+ 	_label("%d / 12"%r.rank,x+147.,352.,30,PAPER,true)
+ 	_label(_time(r.clock),x+12.,401.,23,HONEY,true)
+ 	for i in 3:
+@@ -123,8 +127,8 @@
+ 	_label(str(r.rank),x+42.,69.,46,HONEY,true,1)
+ 	_label("/ 12",x+70.,65.,22,PAPER,true)
+ 	_tag(x+136.,28.,94.,54.,DARK,4.)
+-	_label("LAP",x+155.,50.,13,HONEY)
+-	_label("%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
++	_label("TO GO" if r.stage else "LAP",x+155.,50.,13,HONEY)
++	_label(r.distance_label(0) if r.stage else "%d / 3"%mini(r.completed+1,3),x+151.,73.,21,PAPER,true)
+ 	_label(_time(r.clock),right,55.,30,PAPER,true,2,6)
+ 	if r.automatic and not world.capturing:_label(PadKeys.hint("AUTO DRIVE    /    {down}") if PadKeys.active else "AUTO DRIVE    /    G",right,79.,13,HONEY,false,2,4)
+ 	elif world.auto_gas and not r.automatic:_label("AUTO GAS",right,79.,14,HONEY,false,2,4)
+@@ -143,7 +147,7 @@
+ 		var xx:=left-32.-w*(1.-alpha)
+ 		_tag(xx,91.,w+11.,37.,DARK,3.)
+ 		_label(title,xx+32.,117.,22,PAPER,true)
+-	if r.time-r.stamp<1.8 and r.completed>0:
++	if not r.stage and r.time-r.stamp<1.8 and r.completed>0:
+ 		_label("LAP  %d     %s"%[r.completed,_time(r.laps.back())],focus,106.,29,HONEY,true,1,6)
+ 	elif r.time<r.countdown+.66:
+ 		var start:float=r.countdown-r.time
+@@ -399,7 +403,7 @@
+ 
+ 
+ func _menu(r:RefCounted)->void:
+-	var stop:Dictionary=world.Trip.STOPS[world.Trip.index(world.code)]
++	var stop:Dictionary=world.Trip.stop(world.code)
+ 	var nameplate:String=stop.title.to_upper()
+ 	var destination:String=stop.park.to_upper()+"   /   "+world.Weather.mode(world.code,world.weather).to_upper()
+ 	var kit:RefCounted=r.get("items")
+@@ -408,13 +412,16 @@
+ 	var toggle:="Items on" if enabled else "Items off"
+ 	var level:String=r.pilots.LEVELS[r.difficulty].to_upper()
+ 	var pad:bool=PadKeys.active
+-	if r.completed==3:
++	if r.finished():
+ 		focus=243.+width*.033
+ 		_tag(focus-242.,137.,484.,446.,DARK,16.)
+ 		_label(nameplate+"     /     FINISH",focus,185.,18,HONEY,false,1)
+ 		_label("%d / 12"%r.finish_rank,focus,271.,81,PAPER,true,1)
+ 		_label(_time(r.clock),focus,320.,32,HONEY,true,1)
+-		for j in 3:
++		if r.stage:
++			_label("%.2f km   /   POINT TO POINT"%[world.route.meta.length_gps*.001],focus,377.,19,MINT,false,1)
++			_label(world.route.TITLES[0]+"   –   "+world.route.TITLES.back(),focus,411.,17,PAPER,false,1)
++		for j in (0 if r.stage else 3):
+ 			_label("LAP  %d"%[j+1],focus-97.,370.+j*28.,17,PAPER)
+ 			_label(_time(r.laps[j]),focus+97.,370.+j*28.,19,MINT if r.laps.min()==r.laps[j] else PAPER,true,2)
+ 		var note:=level+" RIVALS"
+@@ -432,7 +439,7 @@
+ 	var base:=686.
+ 	_tag(x,y,940.,base-y,Color("16192ff5"),10.)
+ 	_tag(x+4.,y,7.,base-y,HONEY,10.)
+-	var distance:float=world.route.length/world.route.scale_m/1000.
++	var distance:float=(world.route.meta.length_gps if r.stage else world.route.length/world.route.scale_m)/1000.
+ 	_label("PAUSED" if world.paused else nameplate,x+38.,y+41.,32,PAPER,true)
+ 	_label(destination+"    /    %.2f KM    /    "%distance+level,x+38.,y+67.,14,HONEY)
+ 	_keycap(PadKeys.hint("{a}") if pad else ("P" if world.paused else "ENTER"),"Resume" if world.paused else "Drive",x+559.,y+35.,62.,HONEY)
+@@ -470,5 +477,5 @@
+ 	right=width-32.
+ 	draw_set_transform(Vector2(0.,(screen.y-720.*ratio)*.5),0.,Vector2.ONE*ratio)
+ 	if world.map_open:_course_map(world.race)
+-	elif world.waiting or world.paused or world.race.completed==3:_menu(world.race)
++	elif world.waiting or world.paused or world.race.finished():_menu(world.race)
+ 	else:_board(world.race)
+--- a/items.gd
++++ b/items.gd
+@@ -331,7 +331,7 @@
+ 	var best:=INF
+ 	for j in COUNT:
+ 		if j==i or r.absent(j) or r.branch[j]!=r.branch[i]:continue
+-		var gap:=fposmod(r.meters[j]-r.meters[i],r.total)
++		var gap:float=r.ahead_gap(r.meters[j]-r.meters[i])
+ 		if gap<.7 or gap>57.:continue
+ 		var across:float=absf(r.lane[j]-r.lane[i])
+ 		if across>minf(6.8,1.65+.29*gap):continue
+@@ -349,7 +349,7 @@
+ 	var target:=_target(r,i) if fast else -1
+ 	var velocity:float=clampf(24.*sin(r.slip[i])+.39*r.lateral[i],-12.,12.) if fast else 1.25*cos(2.58*serial)
+ 	if target>=0:
+-		var gap:=fposmod(r.meters[target]-d,r.total)
++		var gap:float=r.ahead_gap(r.meters[target]-d)
+ 		velocity=clampf((r.lane[target]-x)*37./maxf(5.,gap),-11.,11.)
+ 	serial+=1
+ 	rolls.append({"id":serial,"owner":i,"kind":k,"born":r.time,"d":d,"x":x,"path":path,
+@@ -425,7 +425,7 @@
+ 	var radius:=17.8*minf(1.,(r.time-used[i]+.014)/.31)
+ 	for j in COUNT:
+ 		if i==j or breeze[i]&(1<<j) or r.absent(j) or r.branch[j]!=r.branch[i]:continue
+-		var gap:=fposmod(r.meters[j]-r.meters[i],r.total)
++		var gap:float=r.ahead_gap(r.meters[j]-r.meters[i])
+ 		if gap>radius+3.5:continue
+ 		var rel:Vector3=frame*(_point(r,j)-here)
+ 		if rel.z>-.25 or -rel.z>radius or absf(rel.x)>1.5-.28*rel.z or absf(rel.y)>2.:continue
+@@ -456,7 +456,7 @@
+ 	if life>(2.15 if fast else 4.3):return false
+ 	var target:int=obj.get("target",-1)
+ 	if target>=0:
+-		var gap:=fposmod(r.meters[target]-obj.d,r.total)
++		var gap:float=r.ahead_gap(r.meters[target]-obj.d)
+ 		if gap<5. or gap>65. or r.absent(target) or r.branch[target]!=obj.path:
+ 			obj.target=-1
+ 		else:
+@@ -468,7 +468,8 @@
+ 	obj.d+=step/r.route.ratio(obj.d,obj.path,obj.x)
+ 	obj.travel+=step
+ 	if obj.path and not r.route.on_path(obj.d,obj.path):obj.path=0
+-	var q:=fposmod(obj.d,r.total)
++	if r.stage and (obj.d>r.total or obj.d< -27.):return false
++	var q:float=r.phase(obj.d)
+ 	if obj.path==2 and q>r.flyout and q<r.touchdown:return false
+ 	var edge:=4.85 if not obj.path else 3.02
+ 	obj.x+=obj.dx*STEP
+@@ -488,7 +489,7 @@
+ 	obj.pos=p
+ 	for j in COUNT:
+ 		if j==obj.owner or r.air_height[j]>.155 or r.absent(j) or r.branch[j]!=obj.path:continue
+-		if absf(fposmod(r.meters[j]-obj.d+r.total*.5,r.total)-r.total*.5)>4.:continue
++		if absf(r.gap(r.meters[j]-obj.d))>4.:continue
+ 		var victim:=_point(r,j)
+ 		var near:=Geometry3D.get_closest_point_to_segment(victim,last,p)
+ 		var rel:Vector3=_forward(r,j).inverse()*(near-victim)
+@@ -524,7 +525,7 @@
+ 				var target:=false
+ 				for j in COUNT:
+ 					if j==i or r.absent(j) or r.branch[i]!=r.branch[j]:continue
+-					var ahead:=fposmod(r.meters[j]-r.meters[i],r.total)
++					var ahead:float=r.ahead_gap(r.meters[j]-r.meters[i])
+ 					if ahead>0. and ahead<16. and absf(r.lane[j]-r.lane[i])<2.4:target=true
+ 				if not target:return
+ 		FIREFLY,AURORA:
+@@ -566,6 +567,7 @@
+ 	var order:Array[Vector2]=[]
+ 	for i in COUNT:
+ 		var seq:=row[i]
++		if r.stage and seq>=stations.size():continue
+ 		var d:float=(floori(float(seq)/stations.size())+stations[seq%stations.size()])*r.total
+ 		if r.meters[i]<d:continue
+ 		if prev[i]<d and held[i]<0 and r.air_height[i]<.85 and not r.absent(i) and aurora[i]<=r.time:
+--- a/pickups.gd
++++ b/pickups.gd
+@@ -5,6 +5,8 @@
+ const RETURN := preload("items.gd").RETURN
+ var course: Node3D
+ var view_slot:=0
++var streamed:=false
++var badges:Array[Transform3D]=[]
+ var visibility_layer:=1
+ var holder: RefCounted
+ var gates: Array[Gate] = []
+@@ -128,6 +130,11 @@
+ 
+ func build() -> void:
+ 	course = get_parent().get_parent()
++	# Regional stages already have a native WebGPU pin draw. Building a
++	# second set of hidden GL meshes for every lane exhausts the instance
++	# uniform buffer even on a short stage, and it doubles in split view.
++	streamed=course.race.stage
++	if streamed:return
+ 	var face := Shader.new()
+ 	var base := Shader.new()
+ 	var rim := Shader.new()
+@@ -248,17 +255,37 @@
+ 	g.pad.set_instance_shader_parameter("charge",smoothstep(-RETURN,0.,-remain))
+ 	if not active:
+ 		return
++	g.coin.transform = _pin_frame(g.position,g.frame,camera,phase,d,remain)
++	g.halo.transform = Transform3D(camera.global_basis.scaled(g.coin.transform.basis.get_scale()),g.coin.position)
++	g.coin.set_instance_shader_parameter("phase",phase)
++	g.halo.set_instance_shader_parameter("phase",phase)
++
++
++func _pin_frame(center:Vector3,road:Basis,camera:Camera3D,phase:float,d:float,remain:float)->Transform3D:
+ 	var appear := .68+.32*smoothstep(0.,.095,-remain)
+ 	var size := (appear+.154*sin(PI*appear)) * smoothstep(-.75,1.15,d)*(1.-smoothstep(52.,77.,d))
+ 	var s := Vector3.ONE*maxf(.001,size)
+-	var p := g.position+g.frame.y*(1.13+.094*sin(phase*3.66)+.22*sin(appear*PI))
++	var p := center+road.y*(1.13+.094*sin(phase*3.66)+.22*sin(appear*PI))
+ 	# Low-amplitude rotation keeps a broad, legible face on every approach.
+ 	var turn := Basis.from_euler(Vector3(-.095,.28*sin(phase*2.66)+.74*(1.-appear),.07*sin(phase*2.1)))
+-	var facing := g.frame.slerp(camera.global_basis,.43)
+-	g.coin.transform = Transform3D((facing*turn).scaled(s),p)
+-	g.halo.transform = Transform3D(camera.global_basis.scaled(s),p)
+-	g.coin.set_instance_shader_parameter("phase",phase)
+-	g.halo.set_instance_shader_parameter("phase",phase)
++	var facing := road.slerp(camera.global_basis,.43)
++	return Transform3D((facing*turn).scaled(s),p)
++
++
++func _visible_row(r:RefCounted,kit:RefCounted,t:float,camera:Camera3D)->void:
++	var start:float=r.meters[view_slot]
++	var route=course.route
++	var row:int=kit.stations.bsearch((start-2.6)/route.length)
++	for i in range(row*4,kit.gates.size()):
++		var item:Dictionary=kit.gates[i]
++		var d:float=item.d-start
++		if d>=77.:break
++		var remain:=float(item.ready)-t
++		if remain>.000001 or d<=-2.6:continue
++		var phase:float=t+item.x*.086+item.d*.12
++		var p:Vector3=route.track(item.d,item.path,item.x)
++		p.y=route.height(p)
++		badges.append(_pin_frame(p,route.frame(item.d),camera,phase,d,remain))
+ 
+ 
+ func _catch(event: Dictionary, index: int, t: float, car: Node3D, camera: Camera3D) -> void:
+@@ -305,13 +332,17 @@
+ 	var r: RefCounted = course.race
+ 	var kit: RefCounted = r.get("items")
+ 	visible = kit != null and kit.enabled
++	if streamed:
++		badges.clear()
++		if visible:_visible_row(r,kit,t,camera)
++		return
+ 	if not visible:
+ 		return
+ 	if holder != kit or kit.gates.size() > gates.size():
+ 		_mount(kit)
+ 	for j in kit.gates.size():
+ 		var item: Dictionary = kit.gates[j]
+-		var d: float = fposmod(item.d-r.meters[view_slot]+r.total*.5,r.total)-r.total*.5
++		var d: float = r.gap(item.d-r.meters[view_slot])
+ 		_display(gates[j], item, d, t, camera)
+ 	used = 0
+ 	for flash in catches:
+--- a/pilots.gd
++++ b/pilots.gd
+@@ -186,7 +186,7 @@
+ 		if i==j or r.branch[j]!=path:continue
+ 		# Use the physical gap, including at the lap seam and in lapped traffic.
+ 		var gap:float=r.meters[j]-d
+-		if absf(gap)>r.total*.5:gap=fposmod(gap+r.total*.5,r.total)-r.total*.5
++		if absf(gap)>r.total*.5:gap=r.gap(gap)
+ 		if gap< -16. or gap>22. or r.absent(j):continue
+ 		_near[_count]=j
+ 		_count+=1
+@@ -199,7 +199,7 @@
+ func _split(r:RefCounted,i:int,level:int,who:int,ahead:float,pass_now:bool,near:float,far:float)->bool:
+ 	var kit:RefCounted=r.items
+ 	var d:float=r.meters[i]
+-	var lap_d:=fposmod(d,r.total)
++	var lap_d:float=r.phase(d)
+ 	var path:int=r.branch[i]
+ 	var x:float=r.lane[i]
+ 	var v:float=r.speed[i]
+@@ -280,6 +280,7 @@
+ 	var kit:RefCounted=r.items
+ 	var n:int=kit.stations.size()
+ 	var seq:int=kit.row[i]
++	if r.stage and seq>=n:return aim
+ 	var dist:float=(kit.stations[seq%n]+floori(float(seq)/n))*r.total-d
+ 	if dist<0. or dist>33.:return aim
+ 	var price:=INF
+@@ -305,7 +306,7 @@
+ 		if obj.owner==i or obj.path!=path:continue
+ 		var diff:float=v-obj.pace
+ 		if absf(diff)<1.:continue
+-		var eta:float=(fposmod(obj.d-d+r.total*.5,r.total)-r.total*.5)/diff
++		var eta:float=r.gap(obj.d-d)/diff
+ 		if eta<.0 or eta>soon:continue
+ 		var target:float=obj.x+eta*obj.dx
+ 		if absf(target-x)>2.44:continue
 --- a/race.gd
 +++ b/race.gd
-@@ -222,6 +222,7 @@
+@@ -54,7 +54,8 @@
+ func finished()->bool:
+ 	return lead.completed>=LAPS and (not partner or partner.completed>=LAPS)
+ 
+-const LAPS:=3
++var LAPS:=3
++var stage:=false
+ const H:=1./60.
+ const NOSE:=1.21
+ var items:=preload("items.gd").new()
+@@ -222,11 +223,14 @@
  
  func _init(r:RefCounted) -> void:
  	route=r
@@ -329,3 +706,248 @@
  	verges=Verges.new(r)
  	for data in [out_time,edge,water,bank_depth,wash,finish_at,rescues]:
  		data.resize(DRIVERS)
+ 	finish_at.fill(INF)
+ 	total=route.length
++	stage=route.has_method("open_stage")
++	if stage:LAPS=1
+ 	items.setup(route,route.supplies() if route.has_method("supplies") else [.25,.5,.75])
+ 	flyout=route.chain(926.)
+ 	touchdown=route.chain(969.)
+@@ -338,10 +342,26 @@
+ 					else:cue(i,"lap")
+ 				seat.lap_start=crossing
+ 
++# Use the direct signed separation on a stage. A driver at the end
++# cannot draft the last starter or throw a stone across the finish.
++func gap(delta:float)->float:
++	return delta if stage else fposmod(delta+total*.5,total)-total*.5
++
++func ahead_gap(delta:float)->float:
++	if stage:return delta if delta>=.0 else INF
++	return fposmod(delta,total)
++
++func phase(d:float)->float:
++	return d if stage else fposmod(d,total)
++
++func distance_label(slot:int)->String:
++	var left:float=route.remaining(meters[slot])
++	return "%.1f km"%(left*.001) if left>=1000. else "%d m"%ceili(left)
++
+ func absent(i:int)->bool:
+ 	# Split races keep running after either finish. Retired karts cannot
+ 	# block the line, trade hits, refill, or tow a passing driver.
+-	return out_time[i]!=.0 or (partner!=null and is_finite(finish_at[i]))
++	return out_time[i]!=.0 or ((stage or partner!=null) and is_finite(finish_at[i]))
+ 
+ func clean_slide(i:int)->bool:
+ 	return not absent(i) and loose[i]<.45 and hit[i]<.1 and water[i]<.22 and items.stagger[i]<=time
+@@ -374,7 +394,7 @@
+ 	var best:=INF
+ 	for j in DRIVERS:
+ 		if i==j or out_time[j]>.0 or branch[j]!=0 or (partner and is_finite(finish_at[j])):continue
+-		var dz:=fposmod(meters[j]-meters[i]+total*.5,total)-total*.5
++		var dz:=gap(meters[j]-meters[i])
+ 		var dx:=lane[j]-x
+ 		best=minf(best,dx*dx+dz*dz*.61)
+ 	return best
+@@ -445,7 +465,7 @@
+ 		items._end_run(self,i,.0)
+ 		runout[i]=.0
+ 	var d:=meters[i]
+-	var q:=fposmod(d,total)
++	var q:=phase(d)
+ 	if branch[i] and not route.on_path(d,branch[i]):branch[i]=0
+ 	var path:=branch[i]
+ 	var flying:=path==2 and q>=flyout and q<touchdown
+@@ -632,7 +652,7 @@
+ 		var blocker:=-1
+ 		for j in DRIVERS:
+ 			if i==j or branch[j]!=path or absent(j):continue
+-			var gap:=fposmod(meters[j]-d,total)
++			var gap:=ahead_gap(meters[j]-d)
+ 			if gap<ahead and absf(lane[j]-aim)<2.19:
+ 				ahead=gap
+ 				blocker=j
+@@ -655,7 +675,7 @@
+ 		var clearance:float=5.9
+ 		for j in DRIVERS:
+ 			if j==i or path!=branch[j] or absent(j):continue
+-			var gap:=fposmod(meters[j]-d+total*.5,total)-total*.5
++			var gap:=self.gap(meters[j]-d)
+ 			if gap< -7.6 or gap>7.6:continue
+ 			var x:=lane[j]-lane[i]
+ 			if absf(x)>3.9:continue
+@@ -707,6 +727,9 @@
+ 	var travel:=sqrt(maxf(0.,speed[i]*speed[i]-lateral[i]*lateral[i]*.78))
+ 	factor[i]=route.ratio(d,path,lane[i])
+ 	meters[i]+=signf(speed[i])*H*travel/factor[i]
++	if stage and meters[i]<-27.:
++		meters[i]=-27.
++		speed[i]=maxf(.0,speed[i])
+ 	for b in 2:
+ 		if q<=branches[b] and q+meters[i]-d>branches[b]:
+ 			var take:=not running and lane[i]<-.65 and (bool(pilots.fork[i]) if not seat else (alternate if assisted else true))
+@@ -742,7 +765,7 @@
+ 	if seat.completed>=LAPS:return
+ 	var i:=seat.slot
+ 	var s:=meters[i]
+-	var phase:=fposmod(s,total)
++	var phase:=self.phase(s)
+ 	var use_boost:=seat.burst
+ 	var use_power:=seat.action
+ 	var hop:=seat.hop
+@@ -843,13 +866,13 @@
+ 	if partner:_intent(partner)
+ 	var prevs:=meters.duplicate()
+ 	for i in DRIVERS:
+-		if partner and is_finite(finish_at[i]):continue
++		if (stage or partner) and is_finite(finish_at[i]):continue
+ 		var seat:=player(i)
+ 		if seat:_drive(i,seat.pedal,seat.steer,seat.automatic,seat.reverse)
+ 		else:_drive(i,.0,.0,true)
+ 	dynamics.resolve(self)
+ 	for i in DRIVERS:
+-		if partner and is_finite(finish_at[i]):continue
++		if (stage or partner) and is_finite(finish_at[i]):continue
+ 		_edge(i)
+ 		if out_time[i]<=.0:_cross(i,prevs[i]+NOSE,meters[i]+NOSE)
+ 	# Resolve every nose before either result. A racer can overtake just
+--- a/roadside.gd
++++ b/roadside.gd
+@@ -39,6 +39,9 @@
+ 	_route=route
+ 	_length=route.length
+ 	_contacts_only=true
++	if route.has_method("open_stage"):
++		tread.survey=route
++		return
+ 	_ground()
+ 	if branches:
+ 		_extra(1)
+--- a/split_hud.gd
++++ b/split_hud.gd
+@@ -125,10 +125,10 @@
+ 		_label(result,mid,544.,18,tint,false,1)
+ 		_label(PLACE[seat.rank],mid-77.,596.,43,PAPER,true,1)
+ 		_label(_time(seat.clock),mid+52.,592.,31,PAPER,true,1)
+-		if not seat.laps.is_empty():_label("BEST LAP    "+_time(seat.laps.min()),mid,630.,17,PAPER,false,1)
++		if not r.stage and not seat.laps.is_empty():_label("BEST LAP    "+_time(seat.laps.min()),mid,630.,17,PAPER,false,1)
+ 		return
+ 	_label(PLACE[seat.rank],left_x,112.,46,PAPER,true,0,6)
+-	_label("LAP  %d / %d"%[mini(3,seat.completed+1),r.LAPS],right_x,49.,22,PAPER,true,2,5)
++	_label(r.distance_label(i)+"   LEFT" if r.stage else "LAP  %d / %d"%[mini(3,seat.completed+1),r.LAPS],right_x,49.,22,PAPER,true,2,5)
+ 	_label(_time(seat.clock),right_x,78.,20,PAPER,true,2,4)
+ 	var kit:=r.items
+ 	if kit.enabled:
+@@ -154,7 +154,7 @@
+ 	elif kit.gust_until[i]>r.time:message="GUST"
+ 	elif kit.firefly[i]>r.time:message="FIREFLY TRAIL"
+ 	elif kit.wake_until[i]>r.time:message="WAKE"
+-	elif seat.completed and r.time-seat.stamp<1.5:message="FINAL LAP" if seat.completed==2 else "LAP 2"
++	elif not r.stage and seat.completed and r.time-seat.stamp<1.5:message="FINAL LAP" if seat.completed==2 else "LAP 2"
+ 	if message:_label(message,mid,125.,23,tint,true,1,5)
+ 	_instruments(r,seat,25. if not side else 1070.,tint)
+ 
+@@ -168,7 +168,7 @@
+ 	draw_rect(Rect2(638.,-240.,4.,1200.),PLATE)
+ 	if world.map_open or world.paused:
+ 		draw_rect(Rect2(-400.,-240.,2080.,1200.),Color("072826dc"))
+-		_label(world.Trip.STOPS[world.Trip.index(world.code)].park,640.,80.,37,PAPER,true,1)
++		_label(world.Trip.stop(world.code).park,640.,80.,37,PAPER,true,1)
+ 		_label("COURSE MAP    /    PAUSED",640.,111.,16,MINT,false,1)
+ 		_route(r,true)
+ 		_label("Resume with the map or pause button",640.,649.,19,PAPER,false,1)
+--- a/split_view.gd
++++ b/split_view.gd
+@@ -103,7 +103,7 @@
+ 	if other.lens.shader:other.lens.set_shader_parameter("evening",host.night)
+ 
+ func near(r:Race,index:int)->bool:
+-	var d:=fposmod(r.meters[index]-r.meters[other.slot]+r.total*.5,r.total)-r.total*.5
++	var d:=r.gap(r.meters[index]-r.meters[other.slot])
+ 	return absf(d)<155. or r.branch[index]!=r.branch[other.slot] and absf(d)<260.
+ 
+ func pose(host:Node)->void:
+--- a/tread.gd
++++ b/tread.gd
+@@ -4,6 +4,7 @@
+ ## only, including through a fork where the two ribbons can overlap.
+ const CELL:=1.38
+ var bins:Dictionary={}
++var survey:RefCounted
+ var p:=PackedVector3Array()
+ var u:=PackedVector3Array()
+ var v:=PackedVector3Array()
+@@ -37,6 +38,7 @@
+ 
+ # Leave a missing road distinguishable from a level patch at a ramp lip.
+ func support_height(q:Vector3)->float:
++	if survey:return survey.height(q)
+ 	var cell:=floori(q.z/CELL)*4096+floori(q.x/CELL)
+ 	if not bins.has(cell):return -INF
+ 	var best:=-INF
+--- a/trip.gd
++++ b/trip.gd
+@@ -16,6 +16,22 @@
+ 	{"code":"SUCR","park":"Sunset Crater Volcano","trail":"Lava Flow Trail","title":"Black Rock Bonus","distance":1.09271,"state":"Arizona"}
+ ]
+ 
++# The original STOPS table also feeds the legacy GL exporter. Keep
++# streamed stages separate, including their open survey distance.
++const STAGES:={
++	"AMBO":{"code":"AMBO","park":"Amboy Crater","title":"The Crater","trail":"Amboy Crater Trail","distance":4.323,"state":"California"},
++	"KELS":{"code":"KELS","park":"Mojave National Preserve","title":"The Dunes","trail":"Kelso Dunes","distance":3.249,"state":"California"},
++	"ARTD":{"code":"ARTD","park":"Death Valley","title":"Artists Drive","trail":"Artists Palette","distance":14.083,"state":"California"}
++}
++
++static func district(code:String)->bool:
++	return code=="VOGS" or STAGES.has(code)
++
++static func stop(code:String)->Dictionary:
++	if STAGES.has(code):return STAGES[code]
++	if code=="VOGS":return {"code":"VOGS","park":"Valley of the Gods","trail":"Cedar Mesa","state":"Utah"}
++	return STOPS[index(code)]
++
+ static func index(code:String)->int:
+ 	for i in STOPS.size():
+ 		if STOPS[i].code==code:return i
+@@ -28,5 +44,5 @@
+ 	var a:=FileAccess.get_file_as_bytes(file).to_float32_array()
+ 	var out:=PackedVector2Array()
+ 	for i in range(0,a.size(),35):out.append(Vector2(a[i],a[i+2]))
+-	if not out.is_empty():out.append(out[0])
++	if not out.is_empty() and not STAGES.has(code):out.append(out[0])
+ 	return out
+--- a/verges.gd
++++ b/verges.gd
+@@ -65,6 +65,7 @@
+ }
+ var code:String
+ var length:float
++var stage:=false
+ var sites:Array
+ 
+ func _init(route:RefCounted)->void:
+@@ -75,10 +76,11 @@
+ 		code="JOTR"
+ 	elif route is NavajoLoop:
+ 		code="BRCA"
+-	sites=SITES.get(code,[])
++	stage=route.has_method("open_stage")
++	sites=route.meta.shoulders if stage else SITES.get(code,[])
+ 
+ func kind(d:float,side:float)->int:
+-	var s:=fposmod(d,length)
++	var s:=d if stage else fposmod(d,length)
+ 	for site:Array in sites:
+ 		if s>=site[0] and s<site[1] and side*site[2]>.0:
+ 			return site[3]
+@@ -190,7 +192,7 @@
+ # full-width threshold first so the taper can never sweep a kart off.
+ func width(d:float,side:float,nominal:float)->float:
+ 	if nominal<=4.32:return nominal
+-	var s:=fposmod(d,length)
++	var s:=d if stage else fposmod(d,length)
+ 	for site:Array in sites:
+ 		if s>=site[0] and s<site[1] and side*site[2]>.0:
+ 			return lerpf(4.32,nominal,smoothstep(.0,12.,site[1]-s))

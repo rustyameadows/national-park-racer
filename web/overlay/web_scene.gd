@@ -26,7 +26,7 @@ func _init(session:Node)->void:
 	if visit:
 		visit.trail.ground.region=port.roam
 		visit.trail.ground.field.region=port.roam
-		if host.code!="VOGS":visit.cover_plants.forward_to(visit.trail.ground,port)
+		if not host.Trip.district(host.code):visit.cover_plants.forward_to(visit.trail.ground,port)
 		# Visit can record the spawn before the WebGPU bridge attaches.
 		var ink=visit.journey
 		if ink.count==1 and ink.last.is_finite() and not port.roam.journey.count:
@@ -98,6 +98,11 @@ static func lens(camera:Camera3D,a:PackedFloat32Array)->void:
 
 func pins(pile:Node,a:PackedFloat32Array)->void:
 	var count:=0
+	if pile.streamed:
+		for badge in pile.badges:
+			if count>=40:break
+			pose(badge,a)
+			count+=1
 	for gate in pile.gates:
 		if gate.coin.visible and count<40:
 			pose(gate.coin.global_transform,a)
@@ -170,7 +175,7 @@ func submit(dt:float)->void:
 		var sun:Vector3=host.daylight.global_basis.z
 		speed=absf(rover.speed)*host.route.scale_m
 		var anchor:Vector2=visit.survey.point if visit.survey else rover.pos
-		if host.code!="VOGS":visit.cover_plants.follow(anchor)
+		if not host.Trip.district(host.code):visit.cover_plants.follow(anchor)
 		turn=rover.steer
 		slide=clampf(rover.velocity.length()*absf(turn)*.038,0.,.78)
 		a.append_array(PackedFloat32Array([frame,camera.fov,visit.clock,rover.distance,speed,float(rover.boosting),slide,rover.hop_height,sun.x,sun.y,sun.z,host.daylight.light_energy,host.race.damp,rover.surface,turn,-1]))
@@ -211,7 +216,9 @@ func submit(dt:float)->void:
 		for i in 12:
 			a.append(host.gear[i].air)
 			a.append(r.water[i])
-			a.append(r.loose[i])
+			# The physics shoulder factor stays independent of tread dirt.
+			# Base the visual trace on the surface under this driver's wheels.
+			a.append(r.route.wake(r.meters[i],r.loose[i]) if r.stage else r.loose[i])
 			a.append(r.brake[i])
 		pins(host.pickups,a)
 		packet=actions(kit)
@@ -222,5 +229,5 @@ func submit(dt:float)->void:
 			pins(host.split.second_pins,a)
 	elif visit:
 		a.append(visit.rover.brake)
-		if host.code!="VOGS":things(a)
+		if not host.Trip.district(host.code):things(a)
 	port.draw(Marshalls.raw_to_base64(a.to_byte_array()),id,seat2,packet,false if studio else host.night,0 if studio else host.weather)

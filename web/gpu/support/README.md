@@ -1,11 +1,12 @@
 # Shared driving and contact data
 
-These are the original game bytes selected by `supportFiles` in [run.js](../../ui/run.js). The compiled engine and application code are built separately. The [23 entries](index.json) keep the original filenames, payload lengths, SHA-256 digests and, when a pack spans several files, the ordered part descriptors from the game.
+These are the original game bytes selected by `supportFiles` in [run.js](../../ui/run.js). The compiled engine and application code are built separately. The [26 entries](index.json) keep the original filenames, payload lengths, SHA-256 digests and, when a pack spans several files, the ordered part descriptors from the game.
 
 | Entry | Meaning | Producer |
 |---|---|---|
 | `gauge` | Common compass data | [bundle.py](../../bundle.py) |
-| `PARKplay` | The driving line for the selected race, including the Joshua Tree paths | [bundle.py](../../bundle.py) |
+| `AMBOplay`, `KELSplay`, `ARTDplay` | Open race line, grid, finish, runoff, timing and pickup rows | [desert_stage.py](../parks/mojave/desert_stage.py) |
+| `PARKplay` | The driving line for the original 13 circuits, including the Joshua Tree paths | [bundle.py](../../bundle.py) |
 | `PARKfield` | Local surface, road, wet-ground, Lost & Found and support metadata | [contactpack.py](../../contactpack.py) |
 | `PARKlanding` and `PARKfloor` | Fast starting-area contact plus the full original Explore level's wheel and obstacle data | [contactpack.py](../../contactpack.py) and [floor.cjs](../build/floor.cjs) |
 

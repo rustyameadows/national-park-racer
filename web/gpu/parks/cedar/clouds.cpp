@@ -1,4 +1,4 @@
-// A sky study for the Utah drive. The driver sees the whole sky as one
+// Volumetric studies for the regional drives. The driver sees the whole sky as one
 // continuous field. Only optical weights travel in the bundle. Sky colour,
 // colour temperature, rain and glare are still computed by the renderer.
 // Use a right-handed local camera for each bank of clouds, looking toward
@@ -131,10 +131,10 @@ struct Shape{
   return ease(sat(d*15.1f+.271f));
  }
 };
-void build(std::vector<Pixel>& out,int W,Cloud c){
+void build(std::vector<Pixel>& out,int W,Cloud c,V light){
  Shape s(c);
  float yaw=rad(c.bearing);
- const V light=normal(V{.88f,.825f,.72f});
+
  V right={std::cos(yaw),0,std::sin(yaw)},front={right.z,0,-right.x};
  V sol={dot(light,right),light.y,dot(light,front)};
  const float length=1/std::tan(rad(c.width));
@@ -181,15 +181,30 @@ void build(std::vector<Pixel>& out,int W,Cloud c){
  }
 }
 int main(int argc,char **argv){
- if(argc!=3)return 1;
+ if(argc!=3&&argc!=4)return 1;
  int w=std::atoi(argv[1]);if(w%4||w<128||w>12288)return 1;
  for(unsigned i=0;i<N*N*N;i++)table[i]=(scramble(i+1153)>>8)*1.19209289551e-7f-1.f;
  std::vector<Pixel> image(w*w/4);
- for(auto b:banks){
+ if(argc==4){
+  // A custom list is already in final angular coordinates. Match the
+  // direct light in the volume to each region's world-space sun.
+  FILE *file=std::fopen(argv[3],"r");
+  if(!file)return 1;
+  V light{};Cloud b{};
+  if(std::fscanf(file,"%f%f%f",&light.x,&light.y,&light.z)!=3)return 1;
+  if(light.y<=0)return 1;
+  for(;;){
+   int k=std::fscanf(file,"%f%f%f%f%f%f%u",&b.bearing,&b.altitude,&b.width,&b.rise,&b.offset,&b.thick,&b.seed);
+   if(k==EOF)break;
+   if(k!=7||b.width<.1f||b.width>27.f||b.altitude<0||b.altitude>60||b.rise<=0||b.rise>1.1f)return 1;
+   build(image,w,b,normal(light));
+  }
+  std::fclose(file);
+ }else for(auto b:banks){
   if(b.altitude<7){b.width*=.858f;b.rise*=.86f;b.thick*=.71f;}
   else if(b.altitude<22){b.width*=.736f;b.altitude+=2.94f;b.rise*=.883f;}
   else {b.altitude+=6;b.width*=.74f;}
-  build(image,w,b);
+  build(image,w,b,normal(V{.88f,.825f,.72f}));
  }
  FILE *fp=std::fopen(argv[2],"wb");
  if(!fp)return 1;
