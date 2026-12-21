@@ -15,8 +15,13 @@ private final class MemoryDefaults: UserDefaults {
         func check(_ pass: Bool, _ message: String) throws {
             if !pass { throw ParkContentError.invalid(message) }
         }
-        // Utah is a streamed region without a local trail. UtahTests exercises its contact sheets.
-        for site in ExploreStop.all where site.code != "VOGS" {
+        // Every Explore entry must use either a local trail here or a
+        // streamed atlas in UtahTests and MojaveTests. Check both sets.
+        let local=ExploreStop.all.filter { DesertDistrict.find($0.code)==nil }
+        let regions=ExploreStop.all.filter { DesertDistrict.find($0.code) != nil }
+        try check(Set(local.map(\.code))==["SKUL","JUMB","JOTR","YOSE","OLYM"],"Uncovered local park")
+        try check(Set(regions.map(\.code))==["VOGS","AMBO","KELS","ARTD"],"Uncovered streamed district")
+        for site in local {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
             // This fixture deliberately rejects travel beyond the local chart.
             // AtlasTests covers the same arrivals with streamed terrain attached.

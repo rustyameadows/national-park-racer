@@ -125,6 +125,7 @@ import simd
     private let limits: [String:[Float]]
     private let mesh, detail: Mesh
     private let field, canopy, soilDepth, foliageDepth: MTLRenderPipelineState
+    private let fading:MTLRenderPipelineState?
     private let crown, ink, board, grit: MTLTexture
     private let paving: MTLTexture?
     private let gates: [Float]
@@ -218,7 +219,7 @@ import simd
             }
         }
         grid=try Self.buffer(device,indices.withUnsafeBytes { Data($0) })
-        func pipe(_ vs:String,_ fs:String) throws -> MTLRenderPipelineState {
+        func pipe(_ vs:String,_ fs:String,fade:Bool=false) throws -> MTLRenderPipelineState {
             let d=MTLRenderPipelineDescriptor()
             d.label=vs
             d.vertexFunction=library.makeFunction(name:vs)
@@ -234,12 +235,19 @@ import simd
             if fs != "countryCut" {
                 d.colorAttachments[0].pixelFormat = .rgba16Float
                 d.rasterSampleCount = samples
-                d.isAlphaToCoverageEnabled = samples > 1 && (fs == "mesaStandFragment" || (fs == "mojaveFragment" && vs == "standVertex"))
+                if fade {
+                    d.colorAttachments[0].isBlendingEnabled=true
+                    d.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+                    d.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+                } else {
+                    d.isAlphaToCoverageEnabled = samples > 1 && (fs == "mesaStandFragment" || (fs == "mojaveFragment" && vs == "standVertex"))
+                }
             }
             return try device.makeRenderPipelineState(descriptor:d)
         }
         field=try pipe("countryVertex",mojave ? "mojaveGround":mesa ? "mesaFragment":"countryFragment")
         canopy=try pipe("standVertex",mojave ? "mojaveFragment":mesa ? "mesaStandFragment":"standFragment")
+        fading=mesa ? try pipe("standVertex",mojave ? "mojaveFragment":"mesaStandFragment",fade:true):nil
         soilDepth=try pipe("countryDepth","countryCut")
         foliageDepth=try pipe("standDepth","countryCut")
     }
@@ -498,7 +506,20 @@ import simd
         let output=subset?.contents().assumingMemoryBound(to:Instance.self)
         e.setVertexBuffer(subset ?? poses,offset:0,index:3)
         var written=0
+        // Put the few instances changing detail at the other end of the
+        // same buffer. Keep the opaque pass and leaf coverage intact, then
+        // blend just the transitions over the fully shaded landscape.
+        var end=poses.length/MemoryLayout<Instance>.stride
+        var fades=[(Part,Int,Int)]()
+        let at=SIMD2(eye.x,eye.z)
         var prior:Bool?
+        func send(_ part:Part,_ first:Int,_ count:Int) {
+            let source=part.detail ? detail:mesh
+            if prior != part.detail { e.setVertexBuffer(source.vb,offset:0,index:0); prior=part.detail }
+            e.drawIndexedPrimitives(type:.triangle,indexCount:part.count,indexType:.uint32,indexBuffer:source.ib,
+                                    indexBufferOffset:part.start*4,instanceCount:count,baseVertex:part.base,baseInstance:first)
+        }
+        if !shadows && output==nil,let fading { e.setRenderPipelineState(fading) }
         for g in groups where !g.instances.isEmpty {
             let part=g.part
             if shadows && part.range>135 && part.count<400 { continue }
@@ -506,20 +527,33 @@ import simd
             var first=g.first,count=g.instances.count
             if let output {
                 first=written
+                let before=end
                 for i in g.bounds.indices {
                     let box=g.bounds[i]
                     if visible(box.center,box.half) {
-                        output[written]=g.instances[i]
-                        written+=1
+                        let pose=g.instances[i]
+                        let d=simd_distance(SIMD2(pose.a.w-origin.x,pose.c.w-origin.z),at)
+                        let a=pose.ink.y,b=pose.ink.z
+                        let lo=min(10,max(1.5,0.14*a)),hi=min(10,max(1.5,0.14*b))
+                        if (a>0 && d<a-lo-0.01) || d>b+hi+0.01 { continue }
+                        if (a>0 && d<a+lo+0.01) || d>b-hi-0.01 {
+                            end-=1
+                            output[end]=pose
+                        } else {
+                            output[written]=pose
+                            written+=1
+                        }
                     }
                 }
+                if before>end { fades.append((part,end,before-end)) }
                 count=written-first
                 if count==0 { continue }
             }
-            let source=part.detail ? detail:mesh
-            if prior != part.detail { e.setVertexBuffer(source.vb,offset:0,index:0); prior=part.detail }
-            e.drawIndexedPrimitives(type:.triangle,indexCount:part.count,indexType:.uint32,indexBuffer:source.ib,
-                                    indexBufferOffset:part.start*4,instanceCount:count,baseVertex:part.base,baseInstance:first)
+            send(part,first,count)
+        }
+        if !fades.isEmpty,let fading {
+            e.setRenderPipelineState(fading)
+            for (part,first,count) in fades.reversed() { send(part,first,count) }
         }
     }
 }

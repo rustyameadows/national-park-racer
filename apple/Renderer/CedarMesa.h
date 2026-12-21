@@ -178,6 +178,24 @@ static float3 panoramaWeights(texture2d<float> badge,float2 p) {
     const auto far=badge.sample(clampLinear,(float2(3072.,0.)+clamp(ext,float2(1.),float2(1023.,2047.)))/size).rgb;
     return mix(mix(near,far,inset),float3(.508,.198,.471),smoothstep(.868,.996,outboard));
 }
+// A road texel covers half a metre. Decode a centred one-metre span in
+// survey space. Differentiating the packed distance or the displaced grain
+// in screen space repeated pairs of pixels on shallow, sunlit gravel.
+static float2 rutGradient(texture2d<float> road,float2 uv,float amount) {
+    if (amount==0.) return float2(0.);
+    constexpr float2 x=float2(1./1024.,0.),z=float2(0.,1./1024.);
+    constexpr float2 unit=float2(32.,.125)*(255./384.);
+    const auto dx=road.sample(clampLinear,uv+x,level(0.)).rg-road.sample(clampLinear,uv-x,level(0.)).rg;
+    const auto dz=road.sample(clampLinear,uv+z,level(0.)).rg-road.sample(clampLinear,uv-z,level(0.)).rg;
+    const auto slope=float2(dot(dx,unit),dot(dz,unit));
+    // Reject discontinuities where the nearest road changes at a junction.
+    return slope*(amount*(1.-smoothstep(1.04,1.42,length(slope))));
+}
+
+static float trackRampSlope(float low,float high,float u) {
+    const auto t=saturate((u-low)/(high-low));
+    return 6.*t*(1.-t)/(high-low);
+}
 fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         depth2d<float> farShadow [[texture(0)]],depth2d<float> contact [[texture(1)]],
         texture2d<float> mineral [[texture(2)]],texture2d<float> slopeMap [[texture(9)]],
@@ -226,7 +244,8 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto pixel=clamp(.69*(abs(dfdx(gap))+abs(dfdy(gap))),.003,.581);
     const auto road=here*step(3.5,kind)*smoothstep(-.36-pixel,.158+pixel,verge);
     const auto apron=1.-smoothstep(.08,.79,verge);
-    const auto lane=abs(gap-.928+.177*(dust.g-.48)+.057*(gravel.r-.47));
+    const auto tread=gap-.928+.177*(dust.g-.48)+.057*(gravel.r-.47);
+    const auto lane=abs(tread);
     const auto rut=(1.-smoothstep(.1,.424,lane))*.83+.17*(1.-smoothstep(.0,.841,lane));
     const auto lip=exp(-roadSquare(7.5*(lane-.36)));
     const auto pit=smoothstep(.576,.698,grit.r+.27*(gravel.g-.5));
@@ -266,8 +285,11 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto grainSlope=slopeMap.sample(roadSurface,p.xz*1.873).ba-.501961f;
     const auto gritSlope=slopeMap.sample(roadSurface,p.xz*.441).rg-.501961f;
     const auto roadSlope=(1.57-.98*paved)*gritSlope+.59*grainSlope;
-    const auto tyre=landRelief(p,normal,-.016*rut+.008*lip,.55);
-    const auto fine=landIncline(tyre,float3(roadSlope.x,0.,roadSlope.y));
+    const auto grade=.016*(.83*trackRampSlope(.1,.424,lane)+.17*trackRampSlope(0.,.841,lane))
+                    -.9*(lane-.36)*lip;
+    const auto wheel=rutGradient(fieldWay,uv,road>0. ? .55*grade*sign(tread*lateral):0.);
+    const auto banked=roadSlope+wheel;
+    const auto fine=landIncline(normal,float3(banked.x,0.,banked.y));
     const auto n=normalize(mix(mix(stone.n,normal,smoothstep(189.,2260.,depth)),fine,road));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,depth));
     const auto shadow=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
@@ -328,15 +350,17 @@ static float4 desertPlant(Out i,constant Frame& frame,texture2d<float> mineral,t
     return float4(mesaAir(frame,i.p,leaves*(.56+.44*shelter)),coverage);
 }
 
+static float4 fadeStand(float4 result,float opacity) {
+    result.a*=opacity;
+    return result;
+}
 fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         depth2d<float> farShadow [[texture(0)]],depth2d<float> contact [[texture(1)]],
         texture2d<float> mineral [[texture(2)]],texture2d<float> slopeMap [[texture(9)]],
         texture2d<float> regionalWay [[texture(17)]],texture2d<float> fractures [[texture(20)]],
         texture2d<float> needles [[texture(4)]],texture2d<float> badge [[texture(5)]]) {
-    if (i.feather.x>0.f || i.feather.y<1.f) {
-        float phase=fract(52.982f*fract(dot(floor(i.position.xy),float2(.06711056,.00583715))));
-        if (phase<i.feather.x || phase>=i.feather.y) discard_fragment();
-    }
+    const float opacity=saturate(i.feather.y-i.feather.x);
+    if(opacity<.001f) discard_fragment();
     const auto p=i.p+s.origin.xyz;
     const auto depth=length(frame.eye.xyz-i.p);
     const auto normal=landFacing(i.p,normalize(i.n),normalize(frame.eye.xyz-i.p),.225);
@@ -365,7 +389,7 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
         const auto shine=pow(saturate(dot(n,halfway)),54.)*visibility*((wood||ink) ? .018:.166);
         const auto retrolight=ink ? .279:0.;
         const auto fill=enamel*retrolight+float3(shine);
-        return float4(mesaAir(frame,i.p,base+fill),1.);
+        return fadeStand(float4(mesaAir(frame,i.p,base+fill),1.),opacity);
     }
     if(i.kind==58u){
         const auto stone=mesaRock(mineral,fractures,slopeMap,p,normal,depth,1.,0.);
@@ -374,7 +398,7 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
         const auto dry=mix(base,base*float3(.614,.577,.562),frame.weather.x);
         const auto hollow=saturate(.853+.206*i.local.y-.225*stone.hollow);
         const auto lit=redIrradiance(frame,stone.n,normal,dry,hollow,visibility);
-        return float4(mesaAir(frame,i.p,lit*hollow),1.);
+        return fadeStand(float4(mesaAir(frame,i.p,lit*hollow),1.),opacity);
     }
-    return desertPlant(i,frame,mineral,needles,p,normal,near,visibility,m,faded);
+    return fadeStand(desertPlant(i,frame,mineral,needles,p,normal,near,visibility,m,faded),opacity);
 }

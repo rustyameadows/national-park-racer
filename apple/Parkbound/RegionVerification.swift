@@ -7,7 +7,7 @@ import simd
 /// Drive the production atlas, contacts and Metal renderer from a single
 /// session. Never write a visit, trip setting or postcard into the live profile.
 @MainActor enum RegionVerification {
-    static func run(output:URL,film:Bool) throws {
+    static func run(output:URL,film:Bool,shot:DesertReel?=nil) throws {
         _ = NSApplication.shared
         DeskArt.register()
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
@@ -22,15 +22,15 @@ import simd
         if crossings && (stability || contacts || profiling || flags.contains("--quick")) {
             throw ParkContentError.invalid("Run --crossings separately. Use --drive-index to select a single guide.")
         }
-        let dimensions=ReplayCapture(regionalFilm:recording)
+        let dimensions=ReplayCapture(regionalFilm:recording || shot != nil)
         let width=dimensions.width,height=dimensions.height
         let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
         spec.usage = .renderTarget
         spec.storageMode = .shared
         guard let device=MTLCreateSystemDefaultDevice(),let target=device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid("Regional target") }
-        let utah=sampleFilm || flags.contains("--utah")
+        let utah=shot.map { $0.district.code=="VOGS" } ?? (sampleFilm || flags.contains("--utah"))
         let code = flags.firstIndex(of:"--district").flatMap { i in flags.indices.contains(i+1) ? flags[i+1]:nil }
-        let district = utah ? DesertDistrict.cedar : code.flatMap(DesertDistrict.find)
+        let district = shot?.district ?? (utah ? DesertDistrict.cedar : code.flatMap(DesertDistrict.find))
         if flags.contains("--district") {
             guard !utah, district?.hasStage==true, width==3840, height==2160, !recording else {
                 throw ParkContentError.invalid("Choose --district AMBO, KELS or ARTD and --4k without recording")
@@ -233,6 +233,11 @@ import simd
             try check(atlas.stops.count==district.stops && atlas.guides.count==district.guides &&
                       dashboard.arrivals.count==district.stops,"Incomplete "+district.name+" atlas")
             view.conditions.code=district.code
+            if let shot {
+                try shot.render(drive:d,state:dashboard,atlas:atlas,stream:stream,renderer:view,target:target,
+                                draw:{ try draw($0,$1) },capture:{ try capture($0) })
+                return
+            }
             // Use the same surveyed camera positions as the desktop reference set.
             struct Views: Decodable { let stops:[[Double]] }
             let survey=CommandLine.arguments.firstIndex(of:"--viewpoints").flatMap { i in

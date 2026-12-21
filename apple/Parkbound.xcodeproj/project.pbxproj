@@ -46,6 +46,7 @@
 		49318C97A9B7994BDD9A94FB /* return.wav in Resources */ = {isa = PBXBuildFile; fileRef = 03CD6E855E3546FD2431D93E /* return.wav */; };
 		4A7DE1581BDC3B57D699D46F /* RaceMovie.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5961F397FE2B9AA6FA966D22 /* RaceMovie.swift */; };
 		4BA4EAD4319EB07395FDF8FB /* boards_l.wav in Resources */ = {isa = PBXBuildFile; fileRef = 342B38A65E84875D1C7ED1DC /* boards_l.wav */; };
+		5044E2610D2D0CCA21089D2B /* DisplayCadence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01E629A1FD0047BA592B684 /* DisplayCadence.swift */; };
 		55F08927EB7BD5E73CE80238 /* cast-poses.json in Resources */ = {isa = PBXBuildFile; fileRef = 36E4DDB62C3E567F2F01755A /* cast-poses.json */; };
 		56FA6F756F75E09711879B6F /* ExploreDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D84C7175ED93665B800467A /* ExploreDraws.swift */; };
 		58E512D50C3B979CBB9A1B67 /* Conditions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC84C07C55671E42C29B343 /* Conditions.swift */; };
@@ -122,6 +123,7 @@
 		E66DF2B2D83AD6DBC5B406A4 /* boost.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1BC253E4EC195A7D44F197E2 /* boost.wav */; };
 		E6898BADD0F6ABDC713822A7 /* Coat.metal in Sources */ = {isa = PBXBuildFile; fileRef = B5942987AD32A09F51CC311B /* Coat.metal */; };
 		E7AE98F9471A4828C903EAB4 /* RegionContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E00BCCB91903394E7541830 /* RegionContact.swift */; };
+		E7FE08DA251A4D2F7543A808 /* DesertReel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06007FB7ABEAB07A02D7B8A6 /* DesertReel.swift */; };
 		EE0BE1FFFBBC50346BB3ADA8 /* gust.wav in Resources */ = {isa = PBXBuildFile; fileRef = 04ACB307A30829CA5EB4D227 /* gust.wav */; };
 		EF13F5A925E91C12B8351F18 /* hop.wav in Resources */ = {isa = PBXBuildFile; fileRef = F9A83DFD87A69373669E67A0 /* hop.wav */; };
 		EF405955EAB9BAD9BB675214 /* stone.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4441C7CA16F01B3A6A401531 /* stone.wav */; };
@@ -142,6 +144,7 @@
 		03CD6E855E3546FD2431D93E /* return.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = return.wav; sourceTree = "<group>"; };
 		04ACB307A30829CA5EB4D227 /* gust.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = gust.wav; sourceTree = "<group>"; };
 		058643F1DABE363F11F0212E /* RaceVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceVerification.swift; sourceTree = "<group>"; };
+		06007FB7ABEAB07A02D7B8A6 /* DesertReel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesertReel.swift; sourceTree = "<group>"; };
 		060BF7E301465F964B068D61 /* SurveyLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurveyLight.swift; sourceTree = "<group>"; };
 		0611F800D118B9DCEF6B305B /* Parkbound.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Parkbound.icns; sourceTree = "<group>"; };
 		064DCB36C858791752DC1564 /* StampVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StampVerification.swift; sourceTree = "<group>"; };
@@ -269,6 +272,7 @@
 		E0057CA9ECC775F863EF6180 /* Outings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outings.swift; sourceTree = "<group>"; };
 		E03873252CA576D6F1706F90 /* Freestyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freestyle.swift; sourceTree = "<group>"; };
 		EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = RoadRelief.bin; sourceTree = "<group>"; };
+		F01E629A1FD0047BA592B684 /* DisplayCadence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayCadence.swift; sourceTree = "<group>"; };
 		F37B3DA611F91D16ECE0F613 /* boards_r.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = boards_r.wav; sourceTree = "<group>"; };
 		F92D5F4E31618010018BF844 /* SkullRockMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkullRockMap.swift; sourceTree = "<group>"; };
 		F9A83DFD87A69373669E67A0 /* hop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = hop.wav; sourceTree = "<group>"; };
@@ -326,6 +330,7 @@
 			children = (
 				38A7835DA30AC67D8E70C42A /* Application.swift */,
 				FAD996BBBF8682007C018419 /* Dashboard.swift */,
+				F01E629A1FD0047BA592B684 /* DisplayCadence.swift */,
 				6DDC359BB9F0869ED6CE9BD8 /* DriveAudio.swift */,
 				CF5922DFAD666AE488F333A4 /* ExploreMap.swift */,
 				A38AB8C0BC2346A87CABD292 /* Fieldbook.swift */,
@@ -474,6 +479,7 @@
 			isa = PBXGroup;
 			children = (
 				DFC84C07C55671E42C29B343 /* Conditions.swift */,
+				06007FB7ABEAB07A02D7B8A6 /* DesertReel.swift */,
 				83CD24E36642A380AB345C84 /* Drive.swift */,
 				0A6AF75B234F7C0613A4E0F1 /* ExploreSession.swift */,
 				73D97E299EABB1916AC7D219 /* FreestyleTrailer.swift */,
@@ -691,6 +697,8 @@
 				92B0B86A3CF86E5A2130EC8B /* Coat.swift in Sources */,
 				58E512D50C3B979CBB9A1B67 /* Conditions.swift in Sources */,
 				DDB17E5AE04F0276940B7B85 /* Dashboard.swift in Sources */,
+				E7FE08DA251A4D2F7543A808 /* DesertReel.swift in Sources */,
+				5044E2610D2D0CCA21089D2B /* DisplayCadence.swift in Sources */,
 				8B2D19962F08C667798E3ED1 /* Drive.swift in Sources */,
 				25D5ED354BD55B0948E06CDB /* DriveAudio.swift in Sources */,
 				350E975692BBC9E547499ED8 /* DriverActing.metal in Sources */,

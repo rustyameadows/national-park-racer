@@ -384,7 +384,7 @@ static float3 treePosition(RaceVertex raw,RaceObject a,constant Frame& f,constan
 }
 // In desert districts the spare two tint channels carry the range of this mesh.
 // Evaluate it every frame, independent of the CPU's instance rebuilds.
-// The two shapes select complementary samples in their shared band.
+// The two shapes carry complementary opacities in their shared band.
 static float2 mesaCoverage(RaceObject t,constant Frame& f,constant SurveySpace& s) {
     float2 limits=t.extra.yz;
     float d=length(float2(t.a.w,t.c.w)-s.origin.xz-f.eye.xz);

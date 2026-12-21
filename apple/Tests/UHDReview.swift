@@ -81,6 +81,39 @@ import ImageIO
         return tiles.sorted()[tiles.count*95/100]
     }
 
+    // A screen-door fade can survive the row/column test. In the fixed
+    // Moki shot, group nearby pixels by the old coverage phase. A mask
+    // leaves one group much darker on rocks changing detail. Compare
+    // locally to avoid mistaking the cliff's own gradient for that mask.
+    static func checkMokiRocks(_ image:CGImage) throws {
+        let bytes=try rgba(image)
+        guard let p=bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure("Moki rocks") }
+        defer { withExtendedLifetime(bytes) {} }
+        var differences=[Double](), crest=[Int]()
+        for y in stride(from:912,to:1040,by:16) {
+            for x in stride(from:1408,to:1632,by:16) {
+                var a=0,b=0,n=0
+                for j in y..<y+16 {
+                    for i in x..<x+16 {
+                        let k=j*bytes.bytesPerRow+4*i
+                        let luma=(19*Int(p[k])+183*Int(p[k+1])+54*Int(p[k+2]))>>8
+                        let u=Float(i)*0.06711056+Float(j)*0.00583715
+                        let v=(u-floor(u))*52.982
+                        if v-floor(v)<0.5 { a+=luma; n+=1 } else { b+=luma }
+                        if (1580..<1613).contains(i) && (930..<949).contains(j) { crest.append(luma) }
+                    }
+                }
+                guard n>0 && n<256 else { throw Failure("Missing Moki coverage samples") }
+                differences.append(abs(Double(a)/Double(n)-Double(b)/Double(256-n)))
+            }
+        }
+        let mask=differences.sorted()[differences.count*95/100]
+        crest.sort()
+        let range=crest[crest.count*95/100]-crest[crest.count*5/100]
+        print(String(format:"Moki Ascent • coverage pattern p95 %.2f levels • rock contrast %d",mask,range))
+        guard mask<4 && range>50 else { throw Failure("Dotted or missing Moki boulders") }
+    }
+
     // Fixed reference frames from --region-smoke --utah --4k --weather.
     // Crop coordinates are native image pixels, measured from the top left.
     // Visit both ends of every scan line. Test each half independently so
@@ -172,6 +205,7 @@ import ImageIO
                 names += variants.map { prefix+"Vista-"+$0 }
             }
         }
+        if code=="VOGS" { try checkMokiRocks(open("08-View")) }
         try checkFrames(dir,names)
         func brightness(_ name:String,_ area:CGRect) throws -> Double {
             guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing area in "+name) }
@@ -233,21 +267,32 @@ import ImageIO
             try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:CommandLine.arguments[3])
             return
         }
-        guard CommandLine.arguments.count == 2 else { throw Failure("Use a film directory, or a stills directory with --utah or --district CODE") }
+        let desert=CommandLine.arguments.count==3 && CommandLine.arguments[2]=="--desert"
+        guard desert || CommandLine.arguments.count == 2 else { throw Failure("Supply a film directory, --desert, --utah or --district CODE") }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-        let asset = AVURLAsset(url:dir.appendingPathComponent("Cedar-Mesa-Sample.mp4"))
+        let length=desert ? 24:11
+        let asset = AVURLAsset(url:dir.appendingPathComponent(desert ? "Desert-Drive.mp4":"Cedar-Mesa-Sample.mp4"))
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
               let desc = try await track.load(.formatDescriptions).first,
               CMFormatDescriptionGetMediaSubType(desc) == kCMVideoCodecType_HEVC,
               try await track.load(.naturalSize) == CGSize(width:3840,height:2160),
               try await track.load(.nominalFrameRate) == 60,
-              abs(try await asset.load(.duration).seconds - 11) < 0.001 else { throw Failure("Expected an 11-second 4K60 HEVC sample") }
+              abs(try await asset.load(.duration).seconds - Double(length)) < 0.001 else { throw Failure("Expected a \(length)-second 4K60 HEVC sample") }
         let mbps = try await track.load(.estimatedDataRate)/1e6
         guard mbps > 90 else { throw Failure("Unexpected bitrate for the UHD reference film") }
         let generator = AVAssetImageGenerator(asset:asset)
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
-        for (second,name) in [(1,"Moki-Aerial"),(5,"00-Chase"),(9,"03-Chase")] {
+        var samples=[(1,"Moki-Aerial"),(5,"00-Chase"),(9,"03-Chase")]
+        if desert {
+            samples.removeAll()
+            for (i,code) in ["VOGS","AMBO","KELS","ARTD"].enumerated() {
+                samples.append((6*i+1,code+"-View"))
+                samples.append((6*i+4,code+"-Drive"))
+            }
+            try checkFrames(dir,samples.map(\.1))
+        }
+        for (second,name) in samples {
             let frame = try await generator.image(at:CMTime(value:CMTimeValue(second),timescale:1))
             let url = dir.appendingPathComponent(name+".png")
             guard let input = CGImageSourceCreateWithURL(url as CFURL,nil),
@@ -269,7 +314,7 @@ import ImageIO
                   abs(pts.seconds - Double(n)/60) < 0.0001 else { throw Failure("Missing or mistimed frame \(n)") }
             n += 1
         }
-        guard n == 660, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
-        print(String(format:"PASS • 660 native 4K frames at 60 Hz • %.1f Mbps HEVC",mbps))
+        guard n == length*60, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
+        print(String(format:"PASS • %d native 4K frames at 60 Hz • %.1f Mbps HEVC",n,mbps))
     }
 }

@@ -68,7 +68,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    func applicationWillTerminate(_ notification:Notification) { game?.suspend() }
+    func applicationWillTerminate(_ notification:Notification) { game?.stop() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { true }
     func windowDidResignKey(_ note:Notification) { game?.suspend() }
     func applicationWillResignActive(_ notification:Notification) { game?.suspend() }
@@ -99,7 +99,7 @@ private final class TransparentOverlay: NSHostingView<Overlay> {
 }
 
 @MainActor
-final class GameView: MTKView, MTKViewDelegate {
+final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLinkDelegate {
     private let state: Dashboard
     private var driver: Drive?
     private var renderer: Renderer?
@@ -154,9 +154,15 @@ final class GameView: MTKView, MTKViewDelegate {
     private var loaded: (id:Int,code:String?,rivals:Bool,partner:Int?,site:String,highDetail:Bool)?
     private var loadedMap: CGImage?
     private var presentationRun: Int?
+    private var measuredTextures=Set<String>()
+    private var gpuTimes=[Double]()
+    private var missedCommands=0
     private var presentationTimes = [(time:CFTimeInterval,simulation:Double,requested:Double,acquired:Double,terrain:Int)]()
-    private let lateDrawable=CommandLine.arguments.contains("--late-drawable")
-    private let limitLead=CommandLine.arguments.contains("--limit-lead")
+    private var started=false
+    private var displayLink:CAMetalDisplayLink?
+    private var cadence=DisplayCadence(pixels:0,maximumRefresh:60)
+    private var cadenceSize=CGSize.zero
+    private var cadenceRefresh=0
 
     init(state: Dashboard) {
         self.state = state
@@ -167,9 +173,6 @@ final class GameView: MTKView, MTKViewDelegate {
         depthStencilPixelFormat = .invalid
         autoResizeDrawable = false
         framebufferOnly = false
-        if CommandLine.arguments.contains("--two-buffers"), let surface=layer as? CAMetalLayer {
-            surface.maximumDrawableCount=2
-        }
         delegate = self
     }
     required init(coder: NSCoder) { fatalError("GameView is created programmatically") }
@@ -182,9 +185,52 @@ final class GameView: MTKView, MTKViewDelegate {
         state.cue = { [weak self] in self?.audio?.event($0) }
         audio = DriveAudio()
         audio?.muted = state.trip.muted
-        resize()
-        isPaused = false
         guard device != nil else { state.mode = .failed("This Mac needs a Metal-capable GPU."); return }
+        started=true
+        resize()
+    }
+    func stop() {
+        started=false
+        displayLink?.invalidate()
+        displayLink=nil
+        isPaused=true
+        suspend()
+    }
+    private func setCadence(_ hz:Int) {
+        let rate=Float(hz)
+        displayLink?.preferredFrameRateRange=CAFrameRateRange(minimum:rate,maximum:rate,preferred:rate)
+        if benchmark4K { print("Metal display • \(hz) Hz • \(Int(cadenceSize.width)) × \(Int(cadenceSize.height))") }
+    }
+    private func configureDisplay(_ size:CGSize) {
+        guard started else { return }
+        // Leave the lower resolution modes on the MTKView clock. A native
+        // surface has a much larger range of costs depending on the display.
+        guard state.trip.rendering == .native4K, let surface=layer as? CAMetalLayer,
+              !(testing && CommandLine.arguments.contains("--view-clock")) else {
+            displayLink?.invalidate()
+            displayLink=nil
+            if isPaused { isPaused=false }
+            return
+        }
+        let refresh=window?.screen?.maximumFramesPerSecond ?? 60
+        let reset=displayLink==nil || cadenceSize != size || cadenceRefresh != refresh
+        if !isPaused { isPaused=true }
+        // MTKView can defer its backing-layer resize until currentDrawable
+        // is requested. CAMetalDisplayLink obtains its own drawable instead.
+        if surface.drawableSize != size { surface.drawableSize=size }
+        if reset {
+            cadenceSize=size
+            cadenceRefresh=refresh
+            cadence=DisplayCadence(pixels:Int(size.width*size.height),maximumRefresh:refresh)
+        }
+        if displayLink==nil {
+            let link=CAMetalDisplayLink(metalLayer:surface)
+            link.delegate=self
+            link.preferredFrameLatency=1
+            displayLink=link
+            setCadence(cadence.rate)
+            link.add(to:.main,forMode:.common)
+        } else if reset { setCadence(cadence.rate) }
     }
     // A presentation benchmark can exercise a UHD drawable even on a smaller
     // panel. Normal gameplay always uses the actual backing pixel dimensions.
@@ -198,6 +244,7 @@ final class GameView: MTKView, MTKViewDelegate {
         if inLiveResize && state.trip.rendering == .native4K { return }
         let size = state.trip.rendering.drawable(backing:pixels,racing:race != nil,split:race?.isSplit == true)
         if drawableSize != size { drawableSize = size }
+        configureDisplay(size)
     }
     override func viewDidEndLiveResize() { super.viewDidEndLiveResize(); resize() }
     override func layout() { super.layout(); resize() }
@@ -1277,10 +1324,17 @@ final class GameView: MTKView, MTKViewDelegate {
         return p
     }
     func draw(in view:MTKView) {
+        guard displayLink == nil else { return }
+        drawFrame(nil)
+    }
+    func metalDisplayLink(_ link:CAMetalDisplayLink,needsUpdate update:CAMetalDisplayLink.Update) {
+        guard link === displayLink else { return }
+        drawFrame(update)
+    }
+    private func drawFrame(_ update:CAMetalDisplayLink.Update?) {
         // At native 4K the surface pool can be full. Acquire a surface before
         // reading the controls so an older turn is never queued behind that wait.
-        if state.trip.rendering == .native4K && !lateDrawable && window?.isKeyWindow==true && state.mode.live {
-            if limitLead && renderer?.readyForFrame()==false { return }
+        if update==nil && state.trip.rendering == .native4K && window?.isKeyWindow==true && state.mode.live {
             guard currentDrawable != nil else { return }
         }
         let now = CACurrentMediaTime()
@@ -1346,8 +1400,25 @@ final class GameView: MTKView, MTKViewDelegate {
         }
         if state.boosted != fast { state.boosted = fast }
         if state.charge != pose.charge { state.charge = pose.charge }
-        guard let descriptor = currentRenderPassDescriptor, let drawable = currentDrawable else { return }
+        guard let drawable = update?.drawable ?? currentDrawable else { return }
+        let descriptor=MTLRenderPassDescriptor()
+        descriptor.colorAttachments[0].texture=drawable.texture
+        renderer.linked=update != nil
+        if update != nil || presentationRun != nil {
+            let run=presentationRun,size=cadenceSize
+            renderer.recordGPU={ [weak self,weak renderer] ms in
+                Task { @MainActor in
+                    guard let self, let renderer, renderer === self.renderer else { return }
+                    if let run, self.presentationRun==run { self.gpuTimes.append(ms) }
+                    if self.displayLink != nil && size==self.cadenceSize, let hz=self.cadence.observe(ms) {
+                        self.setCadence(hz)
+                    }
+                }
+            }
+        } else { renderer.recordGPU=nil }
         if let run = presentationRun {
+            let actual=drawable.texture
+            measuredTextures.insert("\(actual.width)x\(actual.height)")
             let simulation = race?.raceTime ?? state.explore?.clock ?? 0
             let ready=CACurrentMediaTime()
             let terrain=(renderer.territory?.generation ?? 0)+(renderer.secondTerritory?.generation ?? 0)
@@ -1366,12 +1437,15 @@ final class GameView: MTKView, MTKViewDelegate {
             if let race, race.isSplit {
                 var view2 = raceCamera(secondCamera,seat:1,rear:secondLook)
                 if race.secondHUD?.finished == true { view2 = .finishing(race,seat:1,extra:finishClock) }
-                try renderer.split(race:race,cameras:[view,view2],ground:ground,target:drawable.texture,drawable:drawable)
+                let command=try renderer.split(race:race,cameras:[view,view2],ground:ground,target:drawable.texture,drawable:drawable)
+                if presentationRun != nil && command==nil { missedCommands+=1 }
             } else {
                 let photo = wantPostcard ? Postcard.texture(drawable.texture) : nil
                 if wantPostcard && photo == nil { tell("Postcard unavailable"); wantPostcard = false }
-                if let command = try renderer.render(pose:pose,camera:view,ground:ground,descriptor:descriptor,
-                                                      drawable:drawable,race:race,explore:state.explore,postcard:photo), let photo {
+                let submitted=try renderer.render(pose:pose,camera:view,ground:ground,descriptor:descriptor,
+                                                  drawable:drawable,race:race,explore:state.explore,postcard:photo)
+                if presentationRun != nil && submitted==nil { missedCommands+=1 }
+                if let command=submitted, let photo {
                     wantPostcard = false
                     command.waitUntilCompleted()
                     if command.status == .completed, let image = try? Postcard.image(photo) {
@@ -1609,11 +1683,23 @@ extension GameView {
             throw ParkContentError.invalid("Expected a full UHD drawable")
         }
         presentationTimes.removeAll(keepingCapacity:true)
+        measuredTextures.removeAll(keepingCapacity:true)
+        gpuTimes.removeAll(keepingCapacity:true)
+        missedCommands=0
         presentationRun = run
         try await Task.sleep(for:.seconds(seconds))
         presentationRun = nil
         let trace = presentationTimes.sorted { $0.time < $1.time }
         let times = trace.map(\.time)
+        gpuTimes.sort()
+        guard !gpuTimes.isEmpty else { throw ParkContentError.invalid("No GPU timings for "+code) }
+        print(String(format:"%@ • textures %@ • %d commands, %d skipped • GPU median %.2f ms, p95 %.2f ms",
+                     code,measuredTextures.sorted().joined(separator:", "),gpuTimes.count,missedCommands,
+                     gpuTimes[gpuTimes.count/2],gpuTimes[gpuTimes.count*95/100]))
+        guard (!benchmark4K || measuredTextures==["3840x2160"]), abs(times.count-gpuTimes.count)<=5,
+              gpuTimes.allSatisfy({ $0.isFinite && $0>0 }) else {
+            throw ParkContentError.invalid(code+" • drawable size or GPU timing mismatch")
+        }
         guard state.mode == .driving, times.count >= 60, let first = times.first, let last = times.last, last-first > seconds-0.5 else {
             throw ParkContentError.invalid(code+" • incomplete live presentation trace")
         }

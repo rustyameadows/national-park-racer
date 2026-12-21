@@ -312,7 +312,8 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     const auto tread=(!cone&&!dunes ? .287*smoothstep(.812,.993,face.y) : 1.);
     const auto footwayMark=here*tread*(1.-smoothstep(.451,.981,roadMap.a/8.+pebble*.644));
     const auto apron=1.-smoothstep(.16,.794,verge);
-    const auto lane=abs(gap-1.124+.256*(dust.g-.48)+.087*(gravel.r-.47));
+    const auto trackOffset=gap-1.124+.256*(dust.g-.48)+.087*(gravel.r-.47);
+    const auto lane=abs(trackOffset);
     const auto rut=1.-smoothstep(.08,.681,lane);
     const auto lip=exp(-mojaveSquare(7.5*(lane-.36)));
     const auto chip=smoothstep(.572,.769,grit.r+.346*(gravel.g-.5));
@@ -426,8 +427,10 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     const auto stones=slopeMap.sample(alongRoad,p.xz*.408).rg-.501961f;
     const auto flecks=slopeMap.sample(alongRoad,p.xz*1.921).ba-.501961f;
     const auto roadSlope=(1.22-.84*paved)*stones+.46*flecks;
-    const auto tyre=landRelief(p,face,(1.-paved)*(-.016*rut+.009*lip),.564);
-    const auto fine=landIncline(tyre,float3(roadSlope.x,0.,roadSlope.y));
+    const auto grade=.016*trackRampSlope(.08,.681,lane)-1.0125*(lane-.36)*lip;
+    const auto wheel=rutGradient(fieldWay,uv,road>0. ? .564*(1.-paved)*grade*sign(trackOffset*lateral):0.);
+    const auto banked=roadSlope+wheel;
+    const auto fine=landIncline(face,float3(banked.x,0.,banked.y));
     const auto trace=landRelief(p,face,.021*prints.g-.032*prints.r,.9);
     const auto n=normalize(mix(skin.normal,fine,road*(1.-.83*sand))+sand*(trace-face));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,dist));
@@ -491,10 +494,8 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
         texture2d<float> regionalWay [[texture(17)]],texture2d<float> footway [[texture(18)]],texture2d<float> badge [[texture(19)]],
         texture2d<float> fibers [[texture(20)]],texture2d<float> paving [[texture(21)]],
         constant float4* contacts [[buffer(7)]]) {
-    if (i.feather.x>0.f || i.feather.y<1.f) {
-        float phase=fract(52.982f*fract(dot(floor(i.position.xy),float2(.06711056,.00583715))));
-        if (phase<i.feather.x || phase>=i.feather.y) discard_fragment();
-    }
+    const float opacity=saturate(i.feather.y-i.feather.x);
+    if(opacity<.001f) discard_fragment();
     const auto p=i.p+s.origin.xyz;
     const auto depth=length(frame.eye.xyz-i.p);
     const auto normal=landFacing(i.p,normalize(i.n),normalize(frame.eye.xyz-i.p),.225);
@@ -505,11 +506,11 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
     const auto visibility=sun*(1.-(1.-shade.y)*smoothstep(48.,159.,depth));
     const auto m=mineral.sample(repeatLinear,(i.local.xz+float2(.281,.487)*i.local.y)*.931);
     if(i.kind==59.f && i.road>.757 && i.road<.778 && normal.y>.8) {
-        return mojaveSurface(i,true,frame,s,paintData,farShadow,contact,mineral,slopeMap,regionalWay,fibers,wheelPrint,
-                             fieldWay,footway,badge,paving,contacts);
+        return fadeStand(mojaveSurface(i,true,frame,s,paintData,farShadow,contact,mineral,slopeMap,regionalWay,fibers,wheelPrint,
+                             fieldWay,footway,badge,paving,contacts),opacity);
     }
     if(i.kind!=59.f && i.kind!=58.f) {
-        return desertPlant(i,frame,mineral,needles,p,normal,near,visibility,m,faded);
+        return fadeStand(desertPlant(i,frame,mineral,needles,p,normal,near,visibility,m,faded),opacity);
     }
     const auto look=normalize(frame.eye.xyz-i.p);
     const float night = frame.clock.y==2. ? 1.:0.;
@@ -572,7 +573,7 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
             const auto tube=(a>.941 ? float3(2.114,1.891,1.276) : (a>.925 ? float3(2.59,1.433,.347) : (a>.9078 ? float3(.202,2.16,.339) : float3(2.37,.061,.017))));
             result+=mix(base*.177,tube,night)*(1.-smoothstep(453.,1693.,depth));
         }
-        return float4(result,1.);
+        return fadeStand(float4(result,1.),opacity);
     }
     const auto scoria=mojaveTri(fibers,p*.773,landAxes(normal));
     const auto pebbles=mojaveTri(fibers,p*2.14,landAxes(normal));
@@ -584,5 +585,5 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
     const auto n=landRelief(p,normal,height,.886);
     const auto old=body*max(.433,.392+.995*scoria.g+.64*(pebbles.g-.437)+.177*m.b-.366*frame.weather.x);
     const auto lit=redIrradiance(frame,n,normal,old,cavity,visibility);
-    return float4(mesaAir(frame,i.p,lit*cavity),1.);
+    return fadeStand(float4(mesaAir(frame,i.p,lit*cavity),1.),opacity);
 }

@@ -18,6 +18,8 @@ Geometry/Tests/run.sh "$bundle"
 Geometry/Tests/cast.sh "$bundle"
 "${swift[@]}" Platform/GamePad.swift Tests/PadTests.swift -o .build/pad-tests
 .build/pad-tests
+"${swift[@]}" Platform/DisplayCadence.swift Tests/DisplayCadenceTests.swift -o .build/cadence-tests
+.build/cadence-tests
 /usr/bin/python3 -B Tools/stage_routes.py .. .build/routes
 "${swift[@]}" World/ParkContent.swift World/RaceRoute.swift Parkbound/RaceSession.swift Tests/RaceTests.swift \
     -import-objc-header Core/Explore.h -lz -o .build/race-tests
@@ -59,7 +61,7 @@ if [[ ${1:-} == --metal ]]; then
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
   "$executable" --region-smoke "$out/Region" --4k --quick
-  Tests/Utah.sh "$(dirname "$executable")/../Resources/bundles"
+  Tests/Utah.sh "$app/Contents/Resources/bundles" --deserts
   "$executable" --region-smoke "$out/CedarMesa" --4k --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
   Tests/RoadTripTests.sh
   Tests/Freestyle.sh "$app/Contents/Resources/bundles"

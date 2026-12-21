@@ -192,14 +192,19 @@ final class Renderer {
     private let courseData: V4
     private let pack: [Int:(GPUScene,[V3])]
     private let hubs: [V3]
-    private let frames = DispatchSemaphore(value:CommandLine.arguments.contains("--limit-lead") ? 2:3)
-    // Sample input only after the GPU has room to take another frame.
-    // The renderer has one producer. This is a readiness check, with
-    // acquisition and release paired around the eventual submission.
-    func readyForFrame() -> Bool {
-        guard frames.wait(timeout:.now()+0.025) == .success else { return false }
-        frames.signal()
-        return true
+    private let frames = DispatchSemaphore(value:3)
+    var linked=false
+    var recordGPU:(@Sendable (Double)->Void)?
+
+    // A display link already schedules its drawable. Timed presentation
+    // is valid only for drawables obtained directly from the view.
+    private func present(_ drawable:CAMetalDrawable,on command:MTLCommandBuffer,racing:Bool) {
+        if !linked && racing { command.present(drawable,afterMinimumDuration:0.0155) }
+        else { command.present(drawable) }
+        command.addCompletedHandler { [frames,recordGPU] buffer in
+            frames.signal()
+            recordGPU?((buffer.gpuEndTime-buffer.gpuStartTime)*1000)
+        }
     }
 
     init(device: MTLDevice, assets: DriveAssets, secondDriver: Int? = nil, highDetail: Bool = false) throws {
@@ -801,13 +806,7 @@ final class Renderer {
         eyeState.previousTick = pose.ticks
         eyeState.sampleIndex = (sampleIndex+1) % Self.offsets.count
         if refresh { eyeState.sunAnchor = anchor }
-        if let drawable {
-            // A missed refresh on ProMotion can otherwise be followed
-            // by a very short frame. Pace both eyes to the 60 Hz view.
-            if race != nil { command.present(drawable,afterMinimumDuration:0.0155) }
-            else { command.present(drawable) }
-            command.addCompletedHandler { [frames] _ in frames.signal() }
-        }
+        if let drawable { present(drawable,on:command,racing:race != nil) }
         if pair==nil { command.commit() }
         committed = true
         return command
@@ -854,10 +853,7 @@ extension Renderer {
                       to:target,destinationSlice:0,destinationLevel:0,destinationOrigin:.init(x:i*mid,y:0,z:0))
         }
         blit.endEncoding()
-        if let drawable {
-            command.present(drawable,afterMinimumDuration:0.0155)
-            command.addCompletedHandler { [frames] _ in frames.signal() }
-        }
+        if let drawable { present(drawable,on:command,racing:true) }
         command.commit()
         committed = true
         return command
