@@ -125,12 +125,18 @@ import simd
             func compare(_ index:Int,_ slug:String,_ start:Chase) throws {
                 var fixed = RaceVerification.Drift(width:width,height:height)
                 var moving = RaceVerification.Drift(width:width,height:height)
+                let rows=height*45/100
+                guard let depth=device.makeBuffer(length:rows*width*4,options:.storageModeShared) else {
+                    throw ParkContentError.invalid("Landscape depth buffer")
+                }
                 view.resetSampling(phase:0)
                 try draw(start,16)
                 var last = fixed.landscape(target)
                 for _ in 0..<16 {
                     try draw(start,1)
                     let frame = fixed.landscape(target)
+                    try view.readLandscapeDepth(depth,rows:rows)
+                    fixed.measureScenery(frame,depth:depth)
                     fixed.compare(last,frame)
                     last = frame
                 }
@@ -156,7 +162,14 @@ import simd
                         try draw(sample.1,1,pose:sample.0)
                         guard frame>=16 else { continue }
                         let luma = moving.landscape(target)
-                        if attempt == 0 { reference.append(luma) }
+                        if attempt == 0 {
+                            try view.readLandscapeDepth(depth,rows:rows)
+                            moving.measureScenery(luma,depth:depth)
+                            reference.append(luma)
+                            if flags.contains("--review-stops") && frame == 32 {
+                                try capture(slug+"-Motion")
+                            }
+                        }
                         else { moving.compare(reference[frame-16],luma) }
                     }
                 }
@@ -182,7 +195,18 @@ import simd
                 try check((views?.count ?? 0)>=atlas.stops.count && views?.allSatisfy { $0.count == 7 } == true,
                           "Supply all district cameras with --viewpoints")
             }
-            let selected = sampleFilm ? [8,0,3] : film ? [8,0,7,1,3,4,5,6,9,2] : flags.contains("--quick") ? [0,2,3,7]:Array(atlas.stops.indices)
+            let selected:[Int]
+            if let arg=flags.firstIndex(of:"--review-stops") {
+                guard !recording, !flags.contains("--quick"), flags.indices.contains(arg+1) else {
+                    throw ParkContentError.invalid("Choose --review-stops 0,5,6 without film or quick mode")
+                }
+                let parts=flags[arg+1].split(separator:",",omittingEmptySubsequences:false)
+                selected=parts.compactMap { Int($0) }
+                try check(!selected.isEmpty && selected.count==parts.count && Set(selected).count==selected.count &&
+                          selected.allSatisfy { atlas.stops.indices.contains($0) },"Invalid stop list")
+            } else {
+                selected = sampleFilm ? [8,0,3] : film ? [8,0,7,1,3,4,5,6,9,2] : flags.contains("--quick") ? [0,2,3,7]:Array(atlas.stops.indices)
+            }
             func viewpoint(_ index:Int) -> [Double]? {
                 if let views, views.indices.contains(index), views[index].count == 7 { return views[index] }
                 // geography/fieldwork/cedar-mesa/cameras.json, stops[8]. A
@@ -271,6 +295,40 @@ import simd
                         dashboard.outings.score = .init()
                         dashboard.speed=0
                     }
+                    // Capture a real earned line and its saved card, using
+                    // the same input sequence as the full expedition test.
+                    if [ "AMBO":11,"KELS":5,"ARTD":6 ][atlas.code] == i {
+                        let goal=Freestyle.goals(for:atlas.code)[i]
+                        guard let move=goal.move else { throw ParkContentError.invalid("Missing stamp move") }
+                        try check(s.visitStop(i),"Stamp approach")
+                        let visit=VisitCamera(d,state:dashboard)
+                        var banked=false
+                        for frame in 0..<405 {
+                            let action=StampVerification.input(move,frame:frame)
+                            let pose=visit.step(1/60,input:action,controls:KartControls())
+                            if !banked && d.freestyle.hud.noticeID==goal.id { banked=d.bank() }
+                            let hud=d.freestyle.hud
+                            guard banked && hud.bankLeft < Freestyle.bankDuration-0.36 else { continue }
+                            try check(hud.bankLeft>0 && hud.noticeID==goal.id && d.freestyle.cards[i].best>0,"Stamp and bank")
+                            dashboard.outings.score=hud
+                            view.freestyle=hud
+                            dashboard.speed=mph(abs(pose.speed)*3.6)
+                            camera.sight=visit.sight
+                            view.resetSampling(phase:0)
+                            try draw(camera,8)
+                            try capture(atlas.code+"-Stamp",menu:true)
+                            dashboard.outings.cards=d.freestyle.cards
+                            dashboard.outings.stamp=i
+                            dashboard.outings.panel = .passport
+                            try capture(atlas.code+"-Passport",menu:true)
+                            dashboard.outings.panel=nil
+                            dashboard.outings.score = .init()
+                            dashboard.speed=0
+                            view.freestyle = .init()
+                            break
+                        }
+                        try check(banked && d.freestyle.hud.bankLeft<Freestyle.bankDuration-0.36,"Stamp proof "+goal.id)
+                    }
                     if !atlas.canGuide(i) {
                         print(String(format:"%@ • %@ • %d instances, %.2f m free drive",slug,stop.name,stream.draws.instanceCount,moved))
                         return
@@ -321,7 +379,7 @@ import simd
                     }
                 }
             }
-            if !utah, let views {
+            if !utah, let views, !flags.contains("--review-stops") {
                 for (i,a) in views.enumerated() {
                     if flags.contains("--quick") && ![0,1,2,5,views.count-1].contains(i) { continue }
                     try autoreleasepool {
@@ -507,7 +565,13 @@ extension RegionVerification {
                     let score = 100*Double(changed)/Double(old.count)
                     entries.append(Crossing(metres:session.tourMetres,elevationChange:correction,
                                             changedPercent:score,x:p.x,z:p.y))
-                    if score > (worst?.score ?? -1) { worst = (score,oldImage,try Postcard.image(target)) }
+                    if score > (worst?.score ?? -1) {
+                        worst = (score,oldImage,try Postcard.image(target))
+                        if args.contains("--ranges") {
+                            let ranges=try renderer.changedRanges(old,new)
+                            print(String(format:"%.1f m • %.4f%% • %@",session.tourMetres,score,ranges))
+                        }
+                    }
                     if entries.count.isMultiple(of:50) {
                         print("\(stop.name) • \(Int(session.tourMetres)) m • \(entries.count) crossings")
                     }

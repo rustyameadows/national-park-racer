@@ -98,7 +98,7 @@ final class Freestyle {
     init(park code: String, defaults: UserDefaults?) {
         let name = ["SKUL","JUMB"].contains(code) ? "JOTR" : code
         park = name
-        catalogue = name == "VOGS" ? Self.utahGoals : (name == "JOTR" ? Self.goals : [])
+        catalogue = Self.goals(for:name)
         self.defaults = defaults
         recordKey = "Parkbound.Freestyle.1." + name
         enabledKey = "Parkbound.Freestyle.enabled." + name
@@ -178,7 +178,13 @@ final class Freestyle {
         if prior == 0 { announce(index) }
         save()
     }
+    private var hasLocalMoves:Bool { catalogue.first?.move != nil }
+    private func award(_ move:Move,_ point:Point) {
+        guard hasLocalMoves,let goal=catalogue.first(where:{ $0.move==move && $0.contains(point) }) else { return }
+        award(goal.id,point)
+    }
     private func checkCombo(_ p:Point) {
+        guard park == "JOTR" else { return }
         if run.points >= 25_000 { award("valley",p) }
         if run.points >= 50_000 { award("master",p) }
         if run.style.nonzeroBitCount >= 3 { award("variety",p) }
@@ -280,6 +286,16 @@ final class Freestyle {
             if f.boost { award("ascent",b.point) }
             return
         }
+        if hasLocalMoves {
+            if distance>=10 { award(.longJump,b.point) }
+            if f.salute { award(.salute,b.point) }
+            if f.boost { award(.boostJump,b.point) }
+            if f.completed { award(f.trick == 2 ? .flip:.roll,b.point) }
+            if f.time>=0.7 { award(.air,b.point) }
+            if run.jumps>=2 { award(.double,b.point) }
+            if run.points>=1500 { award(.combo,b.point) }
+            return
+        }
         award("first",b.point)
         if precision { award("silk",b.point) }
         if f.natural && distance>0.75 { award("crest",b.point) }
@@ -308,6 +324,7 @@ final class Freestyle {
                 run.driftPoints -= 4
                 earn("Drift",220,style:16)
                 if park == "VOGS" { award("switchbacks",b.point) }
+                else { award(.drift,b.point) }
                 checkCombo(b.point)
             }
             if run.slide>=0.65 && run.slideStart-b.height>0.05 { award("keys",b.point) }
@@ -318,11 +335,16 @@ final class Freestyle {
             if run.boostReady && run.boostRun>=15 {
                 run.boostReady = false; run.boostLinks+=1
                 earn("Boost run",340,style:32)
-                if run.boostLinks>=2 { award(park == "VOGS" ? "highways":"basin",b.point) }
+                if run.boostLinks>=2 {
+                    if hasLocalMoves { award(.shifts,b.point) }
+                    else { award(park == "VOGS" ? "highways":"basin",b.point) }
+                }
                 checkCombo(b.point)
             }
             if park == "VOGS" {
                 if run.boostRun>=25 { award("cedars",b.point) }
+            } else if hasLocalMoves {
+                if run.boostRun>=25 { award(.sprint,b.point) }
             } else if run.boostRun>=40 { award("south",b.point) }
         } else {
             run.offBoost += dt
@@ -345,8 +367,16 @@ final class Freestyle {
             if run.turnTime>=0.16 {
                 if run.weave==0 { run.streakStart = b.point }
                 run.weave+=1; run.turn = side; run.weaveTime = 2.4; run.turnTime = 0
-                if run.weave>=3 && simd_distance(run.streakStart,b.point)>8 && Self.cholla.contains(b.point) {
-                    earn("Slalom",620,style:128); award("cholla",b.point); run.weave = 0
+                if run.weave>=3 && simd_distance(run.streakStart,b.point)>8 {
+                    if hasLocalMoves && catalogue.contains(where:{ $0.move == .slalom && $0.contains(b.point) }) {
+                        earn("Slalom",620,style:128)
+                        award(.slalom,b.point)
+                        run.weave=0
+                    } else if park=="JOTR" && Self.cholla.contains(b.point) {
+                        earn("Slalom",620,style:128)
+                        award("cholla",b.point)
+                        run.weave=0
+                    }
                 }
             }
         } else { run.turnTime = 0 }

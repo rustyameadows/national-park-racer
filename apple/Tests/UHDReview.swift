@@ -54,6 +54,56 @@ import ImageIO
 
     // Fixed reference frames from --region-smoke --utah --4k --weather.
     // Crop coordinates are native image pixels, measured from the top left.
+    // Visit both ends of every scan line. Test each half independently so
+    // a blank second viewport cannot pass on the strength of the first one.
+    static func checkFrames(_ dir:URL,_ names:[String],split:Bool=false) throws {
+        for name in names {
+            try autoreleasepool {
+                let url=dir.appendingPathComponent(name+".png")
+                guard let source=CGImageSourceCreateWithURL(url as CFURL,nil),
+                      let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+                      image.width==3840 && image.height==2160 else {
+                    throw Failure("Missing or non-UHD frame "+name)
+                }
+                let bytes=try rgba(image)
+                guard let p=bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
+                defer { withExtendedLifetime(bytes) {} }
+                let width=split ? image.width/2:image.width
+                for start in stride(from:0,to:image.width,by:width) {
+                    var low=255,high=0,sum=0,sum2=0
+                    for y in 0..<image.height {
+                        let row=y*bytes.bytesPerRow+4*start
+                        for x in 0..<width {
+                            let v=Int(p[row+4*x+1])
+                            low=min(low,v)
+                            high=max(high,v)
+                            sum+=v
+                            sum2+=v*v
+                        }
+                    }
+                    let n=Double(width*image.height)
+                    let variance=Double(sum2)/n-pow(Double(sum)/n,2)
+                    guard high-low>20 && variance>9 else { throw Failure("Flat view at x=\(start) in "+name) }
+                }
+            }
+        }
+    }
+
+    static func checkStages(_ dir:URL) throws {
+        var sections=[String](),split=[String]()
+        for (code,count) in [("AMBO",7),("KELS",7),("ARTD",10)] {
+            sections += ["Grid","Grid-HUD","Map-HUD","Line","Line-HUD","Finish-HUD"].map { code+"-"+$0 }
+            for i in 1...count {
+                let prefix=code+String(format:"-%02d-",i)
+                sections += ["Entry","Middle","Middle-HUD"].map { prefix+$0 }
+            }
+            split += ["Grid","Lead","Separated","FirstFinish","Results"].map { "Split-"+code+"-"+$0 }
+        }
+        try checkFrames(dir.appendingPathComponent("Stages"),sections)
+        try checkFrames(dir.appendingPathComponent("Split"),split,split:true)
+        print("PASS • 24 sectors • \(sections.count) 4K race frames and \(split.count) 4K splits, both views")
+    }
+
     static func checkDistrict(_ dir:URL,code:String) throws {
         func open(_ name:String) throws -> CGImage {
             let url = dir.appendingPathComponent(name+".png")
@@ -67,7 +117,7 @@ import ImageIO
         guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11)][code] else {
             throw Failure("Unknown district "+code)
         }
-        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll"]:[]
+        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll"]:[code+"-Stamp",code+"-Passport"]
         for i in 0..<max(starts,vistas) {
             let prefix = String(format:"%02d-",i)
             let variants=["Night","Golden","Local","Rain","Snow"]
@@ -80,22 +130,7 @@ import ImageIO
                 names += variants.map { prefix+"Vista-"+$0 }
             }
         }
-        for name in names {
-            try autoreleasepool {
-                let image = try open(name)
-                // Touch the full raster, including the final scan line.
-                let bytes = try rgba(image)
-                guard let data = bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
-                defer { withExtendedLifetime(bytes) {} }
-                var low = 255, high = 0
-                for k in stride(from:0,to:bytes.bytesPerRow*bytes.height,by:4) {
-                    let v = Int(data[k+1])
-                    low = min(low,v)
-                    high = max(high,v)
-                }
-                guard high-low > 20 else { throw Failure("Flat frame "+name) }
-            }
-        }
+        try checkFrames(dir,names)
         guard code=="VOGS" else {
             print("PASS • \(code) • \(names.count) native 4K frames • \(starts) arrivals, \(vistas) views and five variations")
             return
@@ -134,6 +169,10 @@ import ImageIO
     }
 
     static func run() async throws {
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--stages" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
+            return
+        }
         if CommandLine.arguments.count == 3, CommandLine.arguments[2] == "--utah" {
             try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:"VOGS")
             return

@@ -92,6 +92,9 @@ enum RaceVerification {
               Set(race.karts.dropFirst().map(\.driver)) == Set(assets.opponents.keys)
         else { throw ParkContentError.invalid("Incomplete race grid at \(code)") }
         let renderer = try Renderer(device: device, assets: assets, highDetail: dimensions.highDetail)
+        if profile && CommandLine.arguments.contains("--gpu-phases") {
+            renderer.timings=try PassTimings(device:device)
+        }
         if CommandLine.arguments.contains("--local-forecast") {
             let conditions = Conditions(time:0,weather:1,code:code)
             renderer.conditions = conditions
@@ -111,6 +114,7 @@ enum RaceVerification {
                 command.waitUntilCompleted()
                 if let error = command.error { throw error }
                 guard command.status == .completed else { throw ParkContentError.invalid("Unfinished race frame") }
+                try renderer.timings?.finish(measure:measure)
                 if measure {
                     let start = command.gpuStartTime, end = command.gpuEndTime
                     guard start > 0, end > start, end.isFinite else {
@@ -146,6 +150,7 @@ enum RaceVerification {
         print(String(format: "%@ • %@ • load %.2f s • %.1f m • %.1f%% of samples changed",
                      code, name, loadSeconds, kart.station - start, fraction * 100))
         if profile {
+            try renderer.timings?.report(code)
             let sorted = times.sorted()
             let p = [50, 95, 99].map { sorted[(sorted.count * $0 + 99) / 100 - 1] }
             print(String(format: "%@ • %d sequential offscreen frames • GPU p50 %.2f, p95 %.2f, p99 %.2f ms",
@@ -273,12 +278,31 @@ extension RaceVerification {
         let width, height: Int
         let rms, over12, over32, meanEdge: Double
         let meanEdgeAt900: Double
+        let skyPercent, sceneryPercent, sceneryEdgeAt900: Double?
         let p99, p999: Int
     }
     struct Drift {
         let width, height: Int
         var bins = [Int](repeating:0,count:256)
         var pairs = 0, edge = 0, referenceEdge = 0
+        var measured=0, sky=0, scenery=0, sceneryEdge=0
+        // Measure the far landscape independently of the sky. Exclude the
+        // kart and the silhouette itself, so a sharp hat or horizon cannot
+        // stand in for actual texture on a slope beyond the driver.
+        mutating func measureScenery(_ image:[UInt8],depth:MTLBuffer) {
+            let values=depth.contents().assumingMemoryBound(to:Float.self)
+            let step=height/900,part=height%900
+            let near:Float=0.035/5
+            measured+=image.count
+            for i in image.indices {
+                if values[i]==0 { sky+=1; continue }
+                guard values[i]<near,i%width>step,
+                      values[i-step]>0,values[i-step]<near,values[i-step-1]>0,values[i-step-1]<near else { continue }
+                let other=(900-part)*Int(image[i-step])+part*Int(image[i-step-1])
+                sceneryEdge+=abs(900*Int(image[i])-other)
+                scenery+=1
+            }
+        }
         /// Read only the sky and landscape above the driver. Keep the
         /// original drawable's sampling grid, including the final sRGB pass.
         func landscape(_ target: MTLTexture) -> [UInt8] {
@@ -321,9 +345,16 @@ extension RaceVerification {
             let reference = height == 900 ? Double(edge)/n : Double(referenceEdge)/(900*n)
             let item = Stability(code:code,test:test,pairs:pairs,width:width,height:height,
                                  rms:rms,over12:above(12),over32:above(32),meanEdge:Double(edge)/n,
-                                 meanEdgeAt900:reference,p99:pct(0.99),p999:pct(0.999))
-            print(String(format:"%@ %@ • %d pairs • RMS %.3f • p99 %d • p99.9 %d • >12 %.4f%% • >32 %.4f%% • edge %.3f • at 900p %.3f",
+                                 meanEdgeAt900:reference,
+                                 skyPercent:measured>0 ? 100*Double(sky)/Double(measured):nil,
+                                 sceneryPercent:measured>0 ? 100*Double(scenery)/Double(measured):nil,
+                                 sceneryEdgeAt900:scenery>0 ? Double(sceneryEdge)/Double(900*scenery):nil,
+                                 p99:pct(0.99),p999:pct(0.999))
+            print(String(format:"%@ %@ • %d pairs • RMS %.3f • p99 %d • p99.9 %d • >12 %.4f%% • >32 %.4f%% • edge %.3f • angular detail %.3f",
                          code,test,pairs,rms,item.p99,item.p999,item.over12,item.over32,item.meanEdge,item.meanEdgeAt900))
+            if let sky=item.skyPercent,let land=item.sceneryPercent,let detail=item.sceneryEdgeAt900 {
+                print(String(format:"%@ %@ • %.1f%% sky • %.1f%% scenery beyond 5 m • landscape detail %.3f",code,test,sky,land,detail))
+            }
             return item
         }
     }

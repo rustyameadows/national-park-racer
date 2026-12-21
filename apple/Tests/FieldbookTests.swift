@@ -65,6 +65,81 @@ private final class FieldMemory: UserDefaults {
         let recovered = try Drive(ground:g,defaults:memory)
         try check(recovered.explore.recovered && recovered.explore.caseFile.solved.count==5,"Ranger case backup")
         try await photos(content,recovered)
+        try districtPhotos(content)
+    }
+
+    static func districtPhotos(_ content:ParkContent) throws {
+        let script=content.root.appendingPathComponent("region-worker.js")
+        var count=0
+        for district in DesertDistrict.all {
+            let code=district.code
+            let ground=try SkullRockGround(content:content,code:code)
+            let atlas=try ParkAtlas(content:content,code:code)
+            let worker=RegionWorker(content:content,script:script,code:code)
+            let driver=try Drive(ground:ground,defaults:nil)
+            let session=driver.explore
+            session.installAtlas(atlas)
+            session.prepareTravel={ p in
+                do {
+                    ground.install(try worker.prepareSync(x:p.x,z:p.y).contact())
+                    return true
+                } catch { return false }
+            }
+            let state=Dashboard(trip:Trip())
+            state.saveTrip={ _ in }
+            state.exploreCode=code
+            state.explore=session
+            let visit=VisitCamera(driver,state:state)
+            var plates=[FieldPhoto]()
+            for stop in atlas.stops {
+                let p=ground.fromRegion(stop.point)
+                try check(session.visitStop(stop.i),"Visit for photograph "+stop.name)
+                let h=ground.elevation(p)
+                let eye=V3(Float(p.x),Float(h+5),Float(p.y))
+                for (time,y) in [(1,0.0),(0,0.0),(0,-1.3),(2,0.5)] {
+                    state.trip.time=time
+                    state.trip.weather=1
+                    let shot=Sight(eye:eye,direction:normalize(V3(0,Float(y),-1)),fov:1,showKart:false)
+                    let stamp=visit.postmark(sight:shot)
+                    try check(stamp.valid && stamp.park==code && simd_distance(stamp.point,stop.point)<0.002 &&
+                              stamp.elevation==Int((Double(eye.y)+ground.regionOrigin.y+atlas.utm.z).rounded()),
+                              "Wrong photograph location at "+stop.name)
+                    plates.append(FieldPhoto(url:content.root,stamp:stamp))
+                }
+            }
+            let jobs=PhotoAssignment.evaluate(plates,atlas:atlas)
+            try check(jobs.count==6 && jobs.allSatisfy { !$0.matches.isEmpty },"Photo assignments "+code)
+            for job in jobs {
+                if let i=job.stop {
+                    try check(job.matches.allSatisfy { simd_distance(plates[$0].stamp.point,atlas.stops[i].point)<350 },
+                              "Photo pin "+job.id)
+                }
+            }
+            if code=="ARTD" { try check(plates.contains { $0.stamp.elevation<0 },"Missing below sea level postcard") }
+            // Keep the kart at the last location while recalling cameras on
+            // distant pages. Exercising consecutive recalls also tests that
+            // an intermediate camera never replaces the parked contact.
+            let parked=session.position
+            for stop in atlas.stops {
+                let shot=plates[4*stop.i+2].stamp
+                try check(visit.returnToShot(shot),"Camera recall "+stop.name)
+                let copy=visit.postmark()
+                try check(simd_distance(copy.eye,shot.eye)<0.001 && copy.fov==shot.fov &&
+                          copy.direction==shot.direction && session.position==parked,"Recalled lens "+stop.name)
+                if stop.i%2==1 || stop.i==atlas.stops.count-1 {
+                    visit.returnFromFlight()
+                    try check(ground.ready(parked,margin:2) && ground.elevation(parked).isFinite &&
+                              session.position==parked && visit.flight==nil,"Parked contact after "+stop.name)
+                }
+                count+=1
+            }
+            guard let card=driver.freestyle.cards.first,let point=card.point else { throw ParkContentError.invalid("Missing challenge "+code) }
+            session.pinChallenge(point,title:card.title)
+            try check(session.atlasOpen && session.atlasTarget==card.point && session.pinTitle==card.title,
+                      "Freestyle pin "+code)
+            print("PASS •",code,atlas.stops.count,"camera returns, six photo assignments and passport pin")
+        }
+        try check(count==43,"Incomplete camera review")
     }
 
     static func photos(_ content: ParkContent, _ drive: Drive) async throws {

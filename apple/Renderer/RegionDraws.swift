@@ -26,10 +26,22 @@ import simd
         let count, start, base: Int
         let range: Float
         let detail: Bool
+        let box:Box
+    }
+    private struct Box {
+        let center,half:V3
+        // Evaluate each row of the affine instance transform. The last
+        // root component can slide between the tyre and horizon surveys.
+        func placed(_ t:Instance,origin:V3) -> Box {
+            let p=V4(center,1),h=V4(half,0),dy=t.ink.w*0.5
+            return Box(center:V3(dot(t.a,p),dot(t.b,p)+dy,dot(t.c,p))-origin,
+                       half:V3(dot(simd_abs(t.a),h),dot(simd_abs(t.b),h)+abs(dy),dot(simd_abs(t.c),h))+0.02)
+        }
     }
     private struct Group {
         let part: Part
         var instances = [Instance]()
+        var bounds = [Box]()
         var low = V3(repeating: .infinity)
         var high = V3(repeating: -.infinity)
         var first = 0
@@ -81,6 +93,24 @@ import simd
             }
             vb = try RegionDraws.buffer(device,store.load(v))
             ib = try RegionDraws.buffer(device,store.load(i))
+        }
+        func bounds(_ d:[Int]) throws -> Box {
+            // The 32-byte RaceVertex starts with three packed floats.
+            // Read the actual indexed vertices, including distant meshes.
+            let xyz=vb.contents().assumingMemoryBound(to:Float.self)
+            let indices=ib.contents().assumingMemoryBound(to:UInt32.self)
+            var lo=V3(repeating:.infinity),hi=V3(repeating:-.infinity)
+            for i in d[1]..<(d[1]+d[0]) {
+                let vertex=d[2]+Int(indices[i])
+                guard vertex<vb.length/32 else { throw ParkContentError.invalid("Regional mesh index") }
+                let k=vertex*8
+                let p=V3(xyz[k],xyz[k+1],xyz[k+2])
+                lo=simd_min(lo,p)
+                hi=simd_max(hi,p)
+            }
+            // Include the full travel of flags, branches and tall grass
+            // before any scale, rotation or ground inclination is applied.
+            return Box(center:(lo+hi)*0.5,half:(hi-lo)*0.5+0.38)
         }
     }
     private let device: MTLDevice
@@ -193,7 +223,14 @@ import simd
             let d=MTLRenderPipelineDescriptor()
             d.label=vs
             d.vertexFunction=library.makeFunction(name:vs)
-            d.fragmentFunction=library.makeFunction(name:fs)
+            if let district,district.hasStage,fs=="mojaveGround" || fs=="mojaveFragment" {
+                let constants=MTLFunctionConstantValues()
+                var material=district.material
+                constants.setConstantValue(&material,type:.float,index:0)
+                d.fragmentFunction=try library.makeFunction(name:fs,constantValues:constants)
+            } else {
+                d.fragmentFunction=library.makeFunction(name:fs)
+            }
             d.depthAttachmentPixelFormat = .depth32Float
             if fs != "countryCut" {
                 d.colorAttachments[0].pixelFormat = .rgba16Float
@@ -202,7 +239,7 @@ import simd
             }
             return try device.makeRenderPipelineState(descriptor:d)
         }
-        field=try pipe("countryVertex",mojave ? "mojaveFragment":mesa ? "mesaFragment":"countryFragment")
+        field=try pipe("countryVertex",mojave ? "mojaveGround":mesa ? "mesaFragment":"countryFragment")
         canopy=try pipe("standVertex",mojave ? "mojaveFragment":mesa ? "mesaStandFragment":"standFragment")
         soilDepth=try pipe("countryDepth","countryCut")
         foliageDepth=try pipe("standDepth","countryCut")
@@ -216,20 +253,21 @@ import simd
         bytes.withUnsafeBytes { t.replace(region:MTLRegionMake2D(0,0,side,side),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:side*4) }
         return t
     }
-    /// Reconstruct the two parent grids under each finer ring, including
+    /// Reconstruct the three parent grids under each finer ring, including
     /// the recessed bed beneath the authored ledges. Coincident samples in
     /// the children fill the missing middle. A one-cell rim supplies normals.
-    /// Rows 0…64 hold the 4 m parent and rows 65…193 hold the 8 m parent.
+    /// Rows 0…64 hold the 4 m parent, 65…193 the 8 m parent and
+    /// 194…322 the 16 m parent used near the far shoulder of a canyon.
     private func mesaParent(_ patch:RegionPatch) throws -> MTLTexture {
-        let width=129, rows=65+129, scale=Float(patch.scale)
+        let width=129, rows=65+129*2, scale=Float(patch.scale)
         var grid=[V4](repeating:.zero,count:width*rows)
-        for (level, pitch, radius, offset) in [(1,4,32,0),(2,8,64,65)] {
+        for (level, pitch, radius, offset) in [(1,4,32,0),(2,8,64,65),(3,16,64,194)] {
             let middle=radius+1, stride=middle*2+1
             var height=[Float](repeating:.nan,count:stride*stride)
             patch.vb.withUnsafeBytes { raw in
                 let vertices=raw.bindMemory(to:Float.self)
                 for block in patch.blocks where block[1] <= Double(level) {
-                    let step=block[1]==0 ? 1 : block[1]==1 ? 4:8
+                    let step=[1,4,8,16][Int(block[1])]
                     let jump=pitch/step
                     let x0=middle + Int(((block[2]-block[5])/patch.scale-patch.x).rounded())/pitch
                     let z0=middle + Int(((block[4]-block[7])/patch.scale-patch.z).rounded())/pitch
@@ -273,7 +311,8 @@ import simd
                 guard d.count==3,d[0]>0,d[1]>=0,d[2]>=0,d[0]+d[1]<=(i<close.count ? detail:mesh).ib.length/4,
                       d[2]<(i<close.count ? detail:mesh).vb.length/32 else { throw ParkContentError.invalid("Invalid region LOD "+name) }
                 let distance = ranges.indices.contains(i) ? ranges[i]:0
-                catalogue.append(Group(part:Part(count:d[0],start:d[1],base:d[2],range:distance,detail:i<close.count)))
+                let box = try (i<close.count ? detail:mesh).bounds(d)
+                catalogue.append(Group(part:Part(count:d[0],start:d[1],base:d[2],range:distance,detail:i<close.count,box:box)))
             }
             kinds.append(Species(first:first,end:catalogue.count,granite:name.hasPrefix("rock"),prone:name.hasPrefix("crossing") || name=="groveRail" || (name.hasPrefix("log") && name != "log0" && name != "log1")))
         }
@@ -316,6 +355,7 @@ import simd
         eyeAt=at
         for i in groups.indices {
             groups[i].instances.removeAll(keepingCapacity:true)
+            groups[i].bounds.removeAll(keepingCapacity:true)
             groups[i].low = V3(repeating:.infinity)
             groups[i].high = V3(repeating:-.infinity)
         }
@@ -350,6 +390,10 @@ import simd
                                                ink:towers == nil ? V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]):V4(m,start,end,root.x))
                         let position=V3(x,y,z)-origin
                         groups[slot].instances.append(transform)
+                        if towers != nil {
+                            let bound=groups[slot].part.box.placed(transform,origin:origin)
+                            groups[slot].bounds.append(bound)
+                        }
                         groups[slot].low=simd_min(groups[slot].low,position)
                         groups[slot].high=simd_max(groups[slot].high,position)
                         if d < (end-band)*(end-band) { break }
@@ -413,7 +457,7 @@ import simd
         for row in p.blocks {
             if shadows && row[1]>1 { continue }
             let center=V3(Float(row[2]),Float(row[3]),Float(row[4]))*inv-origin
-            let level = towers != nil && row[1]<=1 ? Int(row[1])+1 : 0
+            let level = towers != nil && row[1]<=2 ? Int(row[1])+1 : 0
             var half=V3(Float(row[5]),Float(row[6]),Float(row[7]))*inv+0.42
             if level != 0 { half.y += 28 }
             if !visible(center,half) { continue }
@@ -428,16 +472,36 @@ import simd
             e.setFragmentTexture(ink,index:5)
             if towers == nil { e.setFragmentTexture(board,index:16) }
         }
-        e.setVertexBuffer(poses,offset:0,index:3)
+        // Species are spread across the entire cell. Compact the visible
+        // transforms for this eye, keeping their authored order and both
+        // LODs in the transition band. Shadows keep the original set,
+        // including occluders outside the current camera frustum.
+        let subset = !shadows && towers != nil ? device.makeBuffer(length:poses.length,options:.storageModeShared):nil
+        let output=subset?.contents().assumingMemoryBound(to:Instance.self)
+        e.setVertexBuffer(subset ?? poses,offset:0,index:3)
+        var written=0
         var prior:Bool?
         for g in groups where !g.instances.isEmpty {
             let part=g.part
             if shadows && part.range>135 && part.count<400 { continue }
             guard visible((g.low+g.high)*0.5,(g.high-g.low)*0.5+V3(32,55,32)) else { continue }
+            var first=g.first,count=g.instances.count
+            if let output {
+                first=written
+                for i in g.bounds.indices {
+                    let box=g.bounds[i]
+                    if visible(box.center,box.half) {
+                        output[written]=g.instances[i]
+                        written+=1
+                    }
+                }
+                count=written-first
+                if count==0 { continue }
+            }
             let source=part.detail ? detail:mesh
             if prior != part.detail { e.setVertexBuffer(source.vb,offset:0,index:0); prior=part.detail }
             e.drawIndexedPrimitives(type:.triangle,indexCount:part.count,indexType:.uint32,indexBuffer:source.ib,
-                                    indexBufferOffset:part.start*4,instanceCount:g.instances.count,baseVertex:part.base,baseInstance:g.first)
+                                    indexBufferOffset:part.start*4,instanceCount:count,baseVertex:part.base,baseInstance:first)
         }
     }
 }

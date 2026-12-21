@@ -40,7 +40,7 @@ if [[ ${1:-} == --metal ]]; then
   Geometry/Tests/acting.sh "$bundle"
   Tools/build.sh
   executable=".build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound"
-  "$executable" --smoke "$PWD/.build/Frames"
+  "$executable" --smoke "$PWD/.build/Frames" --4k
   "${swift[@]}" World/*.swift Geometry/*.swift Renderer/Mesh.swift Renderer/RaceLandscape.swift \
       Renderer/ExploreLandscape.swift Platform/GamePad.swift Parkbound/Lookout.swift Parkbound/Overlook.swift Parkbound/Drive.swift Parkbound/ExploreSession.swift \
       Parkbound/RaceSession.swift Tests/ExploreTests.swift -import-objc-header Core/Explore.h \
@@ -50,18 +50,18 @@ if [[ ${1:-} == --metal ]]; then
       Parkbound/Lookout.swift Tests/LookoutTests.swift -import-objc-header Core/Explore.h -lz -o .build/lookout-tests
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
-  "$executable" --region-smoke "$PWD/.build/Region" --quick
+  "$executable" --region-smoke "$PWD/.build/Region" --4k --quick
   Tests/Utah.sh "$(dirname "$executable")/../Resources/bundles"
-  "$executable" --region-smoke "$PWD/.build/CedarMesa" --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
+  "$executable" --region-smoke "$PWD/.build/CedarMesa" --4k --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
   Tests/RoadTripTests.sh
   Tests/Freestyle.sh
   Tests/FieldbookTests.sh
-  "$executable" --freestyle-smoke "$PWD/.build/Freestyle-Demo"
-  "$executable" --flight-smoke "$PWD/.build/Flight"
-  "$executable" --visit-smoke "$PWD/.build/Visits"
-  "$executable" --split-smoke "$PWD/.build/Split"
-  "$executable" --menu-smoke "$PWD/.build/Menu"
-  "$executable" --race-smoke "$PWD/.build/Stability" --stability --all-courses
-  /usr/bin/python3 -B Tests/test-stability.py .build/Stability/stability.json --all-courses
-  "$executable" --race-smoke "$PWD/.build/Races" --all-courses
+  "$executable" --freestyle-smoke "$PWD/.build/Freestyle-Demo" --4k
+  "$executable" --flight-smoke "$PWD/.build/Flight" --4k
+  "$executable" --visit-smoke "$PWD/.build/Visits" --4k
+  "$executable" --split-smoke "$PWD/.build/Split" --4k
+  "$executable" --menu-smoke "$PWD/.build/Menu" --4k
+  "$executable" --race-smoke "$PWD/.build/Stability" --4k --stability --all-courses
+  /usr/bin/python3 -B Tests/test-stability.py .build/Stability/stability.json --all-courses --4k
+  "$executable" --race-smoke "$PWD/.build/Races" --4k --all-courses
 fi

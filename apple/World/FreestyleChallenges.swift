@@ -6,9 +6,10 @@ extension Freestyle {
         let id, title, hint, detail: String
         let point: Point?
         let radius: Double
-        init(_ id:String,_ title:String,_ hint:String,_ detail:String,_ point:Point? = nil,_ radius:Double = 0) {
+        let move:Move?
+        init(_ id:String,_ title:String,_ hint:String,_ detail:String,_ point:Point? = nil,_ radius:Double = 0,move:Move? = nil) {
             self.id = id; self.title = title; self.hint = hint; self.detail = detail
-            self.point = point; self.radius = radius
+            self.point = point; self.radius = radius; self.move=move
         }
         func contains(_ p:Point) -> Bool { point.map { simd_distance_squared($0,p) <= radius*radius } ?? true }
     }
@@ -85,5 +86,82 @@ extension Freestyle {
         simd_distance_squared(a,[10335.5,1791.5]) <= 2.3*2.3 &&
         simd_distance_squared(b,[10344.3,1797.4]) <= 2.1*2.1 &&
         simd_distance_squared(a,b)>=64 && height>=1.35 && peak>=1.8 && blocked<0.12
+    }
+}
+
+extension Freestyle {
+    enum Move {
+        case salute, longJump, boostJump, roll, flip, air, double, combo, drift, sprint, shifts, slalom
+        var instructions:String {
+            switch self {
+            case .salute: "Tap jump again in the air. Land the salute."
+            case .longJump: "Land at least 10 m from takeoff in one jump."
+            case .boostJump: "Take off under boost and land inside the area."
+            case .roll: "Steer as you tap jump again in the air. Land a full barrel roll."
+            case .flip: "Boost into a charged jump. Tap jump again early without steering and land a backflip."
+            case .air: "Stay airborne for at least 0.7 seconds, then land."
+            case .double: "Land two jumps in one combo."
+            case .combo: "Land a jump with at least 1,500 points in the combo."
+            case .drift: "At speed, hold jump and steer to slide for 4 m."
+            case .sprint: "Boost for 25 m above 18 mph in one run."
+            case .shifts: "Link two 15 m boost runs. Release boost briefly in between."
+            case .slalom: "At speed, weave left, right and left again over at least 8 m."
+            }
+        }
+    }
+    // One challenge per arrival, in the same order as the district atlas.
+    // These points are in survey metres even when a race uses a scaled road.
+    private static func stamp(_ id:String,_ title:String,_ hint:String,_ move:Move,
+                              _ point:Point,_ radius:Double=85) -> Goal {
+        Goal(id,title,hint,move.instructions,point,radius,move:move)
+    }
+    static let amboyGoals:[Goal] = [
+        stamp("north-rim","Crater Salute","Look over the bowl from the North Rim.",.salute,[-16,-358],60),
+        stamp("sixty-six","Get Your Kicks","Find the long stretch of Route 66.",.shifts,[1965.5,-1800.7],142),
+        stamp("cinder-road","Cinder Sprint","Follow Crater Road toward the trailhead.",.sprint,[1400.4,-1948.5]),
+        stamp("cone-trail","Trailhead Lift","Start on the apron at the trailhead.",.boostJump,[819.7,-1589.5],65),
+        stamp("cone-view","Overlook Air","Line up at Crater Overlook.",.air,[841,-1498],61),
+        stamp("basalt","Basalt Drift","Try the gap through Basalt Narrows.",.drift,[449,-889]),
+        stamp("breach","Through the Breach","Look for the opening on the west wall.",.longJump,[-263,-289]),
+        stamp("caldera","Bowl Double","Find room for two landings on the crater floor.",.double,[-41,-256],77),
+        stamp("south-rim","Rim Roll","Climb to the South Rim above the pale bowl.",.roll,[-47,-120],74),
+        stamp("motel","Neon Slalom","Look for open ground in Amboy.",.slalom,[4156.3,-1778]),
+        stamp("rail","Railway Combo","Start near the rail crossing.",.combo,[3468.5,-1451.7]),
+        stamp("southern-flow","Lava Flip","Head out to the Southern Flow.",.flip,[-4068,6142],98)
+    ]
+    static let kelsoGoals:[Goal] = [
+        stamp("high-crest","Crest Rider","Take off near the High Crest.",.air,[102.5,917.5]),
+        stamp("kelbaker","Kelbaker Sprint","Start at the junction on Kelbaker Road.",.sprint,[6425.2,1090.8]),
+        stamp("fan-bend","Fan Drift","Carry speed into Fan Bend.",.drift,[2645.8,1880]),
+        stamp("dune-trail","Dunes Salute","Wave on landing near the Dunes Trailhead.",.salute,[1870.1,2116.7]),
+        stamp("ripples","Ripple Double","Follow the wind lines across Ripple Field.",.double,[1116,1610],113),
+        stamp("saddle","Saddle Roll","Drop from the saddle between the crests.",.roll,[254,793],59),
+        stamp("east-crest","East Crest Lift","Take the high line on the East Crest.",.boostJump,[294,745],58),
+        stamp("clearing","Sand Slalom","Weave across the Western Clearing.",.slalom,[272,2599]),
+        stamp("east-dunes","Long Shadow","Try a long takeoff on the Eastern Dunes.",.longJump,[3016,-144]),
+        stamp("north-dunes","Wind Rider","Find the Northeast Dunes beyond the main ridge.",.combo,[5842,-3994]),
+        stamp("west-dunes","Sundown Flip","Look for a smooth landing in the Western Dunes.",.flip,[-5552,-3287])
+    ]
+    static let artistsGoals:[Goal] = [
+        stamp("palette","Painted Salute","Face the mineral bands at Artists Palette.",.salute,[1698,-285]),
+        stamp("south-fan","Fan Speed","Follow the start of Artists Drive.",.shifts,[-742.6,3443.3],138),
+        stamp("first-hill","First Flight","Pick a line over First Hill.",.longJump,[1355.9,3192.8]),
+        stamp("high-cut","Canyon Air","Find space between the walls at High Cut.",.air,[2539.8,1280.3]),
+        stamp("palette-spur","Spur Combo","Start near the Palette Spur turnoff.",.combo,[1497,-301.4]),
+        stamp("hairpin","Hairpin Slide","Enter the hairpin at speed.",.drift,[286.6,-1130.5]),
+        stamp("esses","Through the Esses","Find a winding line in the Esses.",.slalom,[-190.8,-2440.4]),
+        stamp("salt-flat","Salt Flat Sprint","Look for the first view of the salt flat.",.sprint,[-1275.6,-2473.5]),
+        stamp("desolation","Canyon Roll","Take off near Desolation Canyon.",.roll,[-2230.3,-3943.1]),
+        stamp("sea-level","Below Sea Level","Find the low point on the valley floor.",.boostJump,[-3222,2750])
+    ]
+    static func goals(for park:String) -> [Goal] {
+        switch park {
+        case "VOGS": utahGoals
+        case "AMBO": amboyGoals
+        case "KELS": kelsoGoals
+        case "ARTD": artistsGoals
+        case "JOTR","SKUL","JUMB": goals
+        default: []
+        }
     }
 }

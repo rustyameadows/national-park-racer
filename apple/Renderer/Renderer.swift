@@ -123,6 +123,7 @@ final class Renderer {
     static let format = MTLPixelFormat.bgra8Unorm_srgb
     let device: MTLDevice
     let samples: Int
+    var timings:PassTimings?
     private let queue: MTLCommandQueue
     private let shaded, sky, depthOnly, masked, glass, gather, finish: MTLRenderPipelineState
     private let shadowState, skyState, depthState: MTLDepthStencilState
@@ -191,8 +192,15 @@ final class Renderer {
     private let courseData: V4
     private let pack: [Int:(GPUScene,[V3])]
     private let hubs: [V3]
-    private let frames = DispatchSemaphore(value: 3)
-    private(set) var splitStart: MTLCommandBuffer?
+    private let frames = DispatchSemaphore(value:CommandLine.arguments.contains("--limit-lead") ? 2:3)
+    // Sample input only after the GPU has room to take another frame.
+    // The renderer has one producer. This is a readiness check, with
+    // acquisition and release paired around the eventual submission.
+    func readyForFrame() -> Bool {
+        guard frames.wait(timeout:.now()+0.025) == .success else { return false }
+        frames.signal()
+        return true
+    }
 
     init(device: MTLDevice, assets: DriveAssets, secondDriver: Int? = nil, highDetail: Bool = false) throws {
         guard MemoryLayout<MeshVertex>.stride == 64, MemoryLayout<MeshVertex>.offset(of: \.uv) == 56,
@@ -501,7 +509,7 @@ final class Renderer {
     @discardableResult
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
-                seat: Int = 0, postcard: MTLTexture? = nil) throws -> MTLCommandBuffer? {
+                seat: Int = 0, postcard: MTLTexture? = nil, pair:MTLCommandBuffer? = nil) throws -> MTLCommandBuffer? {
         let eyeState = eyes[seat]
         // Each seat retains its own light grid. Switching to the other
         // driver's cached map during a recenter changes whole patches of shade.
@@ -535,7 +543,7 @@ final class Renderer {
         var committed = false
         defer { if drawable != nil && !committed { frames.signal() } }
         guard let color = descriptor.colorAttachments[0].texture,
-              let command = queue.makeCommandBuffer() else { throw ParkContentError.invalid("Metal command buffer") }
+              let command = pair ?? queue.makeCommandBuffer() else { throw ParkContentError.invalid("Metal command buffer") }
         command.label = race?.route.code ?? ground.code+" drive"
         if eyeState.film?.scene.width != color.width || eyeState.film?.scene.height != color.height {
             eyeState.previous = nil
@@ -627,6 +635,7 @@ final class Renderer {
             pass.depthAttachment.clearDepth = 1
             pass.depthAttachment.loadAction = .clear
             pass.depthAttachment.storeAction = .store
+            try timings?.mark(index==0 ? .landscape:.karts,pass)
             guard let encoder = command.makeRenderCommandEncoder(descriptor:pass) else {
                 throw ParkContentError.invalid("Metal shadow encoder")
             }
@@ -671,6 +680,7 @@ final class Renderer {
             scene.depthAttachment.depthResolveFilter = .max
             scene.depthAttachment.storeAction = .multisampleResolve
         }
+        try timings?.mark(.scene,scene)
         guard let pass = command.makeRenderCommandEncoder(descriptor:scene) else {
             throw ParkContentError.invalid("Metal scene encoder")
         }
@@ -754,6 +764,7 @@ final class Renderer {
                 output.colorAttachments[1].loadAction = .dontCare
                 output.colorAttachments[1].storeAction = .store
             }
+            try timings?.mark(pipeline === finish ? .film:.light,output)
             guard let encoder = command.makeRenderCommandEncoder(descriptor:output)
             else { throw ParkContentError.invalid(name) }
             encoder.label = name
@@ -785,7 +796,7 @@ final class Renderer {
             else { command.present(drawable) }
             command.addCompletedHandler { [frames] _ in frames.signal() }
         }
-        command.commit()
+        if pair==nil { command.commit() }
         committed = true
         return command
     }
@@ -803,6 +814,9 @@ extension Renderer {
         var committed = false
         defer { if drawable != nil && !committed { frames.signal() } }
         let mid = target.width/2
+        // Keep both views and presentation in one unit of work. A separate
+        // tiny blit can otherwise wait behind another frame of scene draws.
+        guard let command=queue.makeCommandBuffer() else { throw ParkContentError.invalid("Split frame") }
         var halves = [MTLTexture]()
         for seat in 0...1 {
             let width = seat == 0 ? mid : target.width-mid
@@ -817,10 +831,9 @@ extension Renderer {
             halves.append(half)
             let pass = MTLRenderPassDescriptor()
             pass.colorAttachments[0].texture = half
-            let encoded = try render(pose:race.karts[seat].pose,camera:cameras[seat],ground:ground,descriptor:pass,race:race,seat:seat)
-            if seat == 0 && drawable == nil { splitStart = encoded }
+            try render(pose:race.karts[seat].pose,camera:cameras[seat],ground:ground,descriptor:pass,race:race,seat:seat,pair:command)
         }
-        guard let command = queue.makeCommandBuffer(), let blit = command.makeBlitCommandEncoder()
+        guard let blit = command.makeBlitCommandEncoder()
         else { throw ParkContentError.invalid("Could not present two cameras") }
         command.label = "Side by side"
         for (i,half) in halves.enumerated() {
@@ -840,6 +853,50 @@ extension Renderer {
 }
 
 extension Renderer {
+    /// Only for serial offscreen diagnostics. Reversed Z clears to zero,
+    /// which distinguishes a smooth patch of sky from a blurred hillside.
+    func readLandscapeDepth(_ buffer:MTLBuffer,rows:Int) throws {
+        guard let depth=eyes[0].film?.depth,depth.pixelFormat == .depth32Float,
+              rows>0,rows<=depth.height,buffer.length>=depth.width*rows*4,
+              let job=queue.makeCommandBuffer(),let copy=job.makeBlitCommandEncoder() else {
+            throw ParkContentError.invalid("Missing native depth for image verification")
+        }
+        copy.copy(from:depth,sourceSlice:0,sourceLevel:0,sourceOrigin:MTLOrigin(x:0,y:0,z:0),
+                  sourceSize:MTLSize(width:depth.width,height:rows,depth:1),to:buffer,
+                  destinationOffset:0,destinationBytesPerRow:depth.width*4,destinationBytesPerImage:0)
+        copy.endEncoding()
+        job.commit()
+        job.waitUntilCompleted()
+        if let error=job.error { throw error }
+        guard job.status == .completed else { throw ParkContentError.invalid("Incomplete depth read") }
+    }
+
+    /// Locate the changes on the same square distance scale as the survey
+    /// rings. Count the uncovered sky separately from the furthest ridge.
+    func changedRanges(_ before:[UInt8],_ after:[UInt8]) throws -> String {
+        guard let frame=eyes[0].previous,let film=eyes[0].film,before.count==after.count,
+              let buffer=device.makeBuffer(length:before.count*4,options:.storageModeShared) else {
+            throw ParkContentError.invalid("Missing landscape comparison")
+        }
+        let w=film.depth.width,h=film.depth.height
+        try readLandscapeDepth(buffer,rows:before.count/w)
+        let depth=buffer.contents().assumingMemoryBound(to:Float.self)
+        let bounds:[Float]=[90,144,300,448,580,850,1120,1460,1800,2560,.infinity]
+        var counts=[Int](repeating:0,count:bounds.count+1)
+        for k in before.indices where abs(Int(before[k])-Int(after[k]))>12 {
+            if depth[k]==0 { counts[bounds.count]+=1; continue }
+            let x=2*(Float(k%w)+0.5)/Float(w)-1,y=1-2*(Float(k/w)+0.5)/Float(h)
+            let q=frame.inverseViewProjection*V4(x,y,depth[k],1)
+            let range=max(abs(q.x/q.w-frame.eye.x),abs(q.z/q.w-frame.eye.z))
+            if let index=bounds.firstIndex(where:{ range<$0 }) { counts[index]+=1 }
+        }
+        return counts.enumerated().compactMap { i,n -> String? in
+            if n==0 { return nil }
+            let label=i==bounds.count ? "sky" : i==bounds.count-1 ? "farther":"<\(Int(bounds[i])) m"
+            return label+" · "+String(n)
+        }.joined(separator:", ")
+    }
+
     // Make two runs with the same input sequence but different subpixel
     // phases comparable without reloading the full park.
     func resetSampling(phase:Int) {

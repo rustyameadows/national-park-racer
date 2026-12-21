@@ -41,7 +41,7 @@ static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s,constant Fra
     }
     return q-s.origin.xyz;
 }
-// The 64 m paging stride used to move the 1 m / 4 m and 4 m / 8 m transitions in a
+// The 64 m paging stride used to move the 1, 4 and 8 m transitions in a
 // single frame. Ease onto the parent triangles as the camera approaches
 // the rim of the fine grid. Both passes use the same diagonal as the index
 // buffer. Explicitly mark only that grid, never a tower or the skyline.
@@ -49,13 +49,16 @@ static void mesaDetail(thread float3& p, thread float3& normal, uint level, cons
                        constant SurveySpace& s, texture2d<float,access::read> parent) {
     float2 distance = abs(p.xz-f.eye.xz);
     float d=max(distance.x,distance.y);
-    float t=level==1 ? smoothstep(58.f,86.f,d):smoothstep(358.f,444.f,d);
+    float t=level==1 ? smoothstep(58.f,86.f,d):
+            level==2 ? smoothstep(358.f,444.f,d):smoothstep(736.f,838.f,d);
     if (t <= 0.f) return;
     float radius=level==1 ? 32.f:64.f;
-    float2 r = clamp(round(p.xz+s.origin.xz-s.center.xy)/(level==1 ? 4.f:8.f)+radius,0.f,2.f*radius);
+    float pitch=level==1 ? 4.f:level==2 ? 8.f:16.f;
+    float2 r = clamp(round(p.xz+s.origin.xz-s.center.xy)/pitch+radius,0.f,2.f*radius);
     uint2 o = min(uint2(r),uint2(2.f*radius-1.f));
     float2 k = r-float2(o);
     if (level==2) o.y+=65;
+    if (level==3) o.y+=194;
     float4 b = parent.read(o+uint2(1,0)), c = parent.read(o+uint2(0,1));
     float4 q = k.x+k.y <= 1.f ? parent.read(o)*(1.f-k.x-k.y)+b*k.x+c*k.y :
                                 parent.read(o+1)*(k.x+k.y-1.f)+c*(1.f-k.x)+b*(1.f-k.y);

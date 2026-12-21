@@ -189,10 +189,8 @@ private struct SplitPilot {
                     overlay = capture.overlay(Overlay(state: primary))
                 }
                 command.waitUntilCompleted()
-                if let error = command.error ?? renderer.splitStart?.error { throw error }
-                if let start = renderer.splitStart {
-                    costs.append(1000*(command.gpuEndTime-start.gpuStartTime))
-                }
+                if let error = command.error { throw error }
+                costs.append(1000*(command.gpuEndTime-command.gpuStartTime))
                 guard command.status == .completed else { throw ParkContentError.invalid("Incomplete two-player render") }
                 guard encode || still != nil else { return }
                 guard let overlay, overlay.width == width, overlay.height == height else {

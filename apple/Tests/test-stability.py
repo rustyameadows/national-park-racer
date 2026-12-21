@@ -41,9 +41,24 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
         # the high-frequency detail check separate from average noise.
         # Sparse courses can have less contrast than tree canopies. Keep a floor even there.
         detail = 2 if key[0] in ("JOTR", "YOSE", "OLYM") else 1.5
-        # Preserve the 900p baseline's angular span. Adjacent UHD pixels
-        # sample a smaller arc. Flicker always uses native, unfiltered luma.
+        # Preserve the reference angular span. Adjacent UHD pixels sample
+        # a smaller arc. Never mask the flicker, RMS or brightness checks.
         spatial = "meanEdge" if row.get("height", 900) == 900 else "meanEdgeAt900"
+        if district and "skyPercent" in row:
+            sky = row["skyPercent"]
+            land = row.get("sceneryPercent", -1)
+            if not (0 <= sky <= 100 and 0 <= land <= 100 and sky+land <= 100.000001):
+                errors.append(f"{label} invalid depth coverage")
+            # A steep climb can leave most of this area above the horizon.
+            # Require measurable landscape. Judge the same detail floor on
+            # actual far surfaces, excluding the kart and horizon edge.
+            if sky > 50:
+                if land < 10 or "sceneryEdgeAt900" not in row:
+                    errors.append(f"{label} not enough distant scenery to check")
+                else:
+                    spatial = "sceneryEdgeAt900"
+                    print(f"{label} • {sky:.1f}% sky • {land:.1f}% scenery • "
+                          f"detail {row[spatial]:.3f} on land, {row['meanEdgeAt900']:.3f} overall")
         for field, low, high in (("over12", 0, 3), ("over32", 0, 1), ("p99", 0, 30),
                                  ("rms", 0, 6), (spatial, detail, 255)):
             value = row[field]

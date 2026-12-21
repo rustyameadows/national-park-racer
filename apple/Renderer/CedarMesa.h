@@ -20,8 +20,10 @@ static float3 mesaSky(float3 d,constant Frame& frame,texture2d<float> field,text
     const auto proj=d.xz/(.081+height);
     const auto high=proj*float2(.204,.37);
     const auto streaks=mineral.sample(repeatLinear,high*.44,level(2.)).g;
-    const auto sweep=mineral.sample(repeatLinear,high*1.75+.177*streaks,level(1.)).r;
-    sky+=.044*float3(.66,.74,.93)*smoothstep(.45,.62,.58*sweep+.42*streaks)*smoothstep(.06,.34,height);
+    // Bend high cirrus gently. Large offsets from the stone texture
+    // fold the projected sky into dark curls above the horizon.
+    const auto sweep=mineral.sample(repeatLinear,high*float2(.95,1.75)+.042*streaks,level(2.)).r;
+    sky+=.026*float3(.66,.74,.93)*smoothstep(.45,.62,.58*sweep+.42*streaks)*smoothstep(.06,.34,height);
     // The cloud bank is the optical integral of a volume, not a sky
     // colour. Direct and diffuse light are separate so the pale blue at
     // the base and the white crest can respond to the lighting independently.

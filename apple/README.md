@@ -20,7 +20,7 @@ Press **M at the desk** or click **Road trips**. From the Explore picker, use **
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
 - The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 16 races.
-- Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X opens race setup and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
+- Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X starts a solo race and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
 - The Explore page shows ten areas. Joshua Tree, Southern Utah, Olympic, Yosemite and all three Mojave districts are playable. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
@@ -99,7 +99,7 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
 
-Joshua Tree and Southern Utah score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
+Joshua Tree, Southern Utah, Amboy, Kelso and Artists Drive score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
 
 | Move | Keyboard | Controller |
 |---|---|---|
@@ -112,9 +112,15 @@ Joshua Tree and Southern Utah score freely driven lines by default. No start gat
 | Rewind | Hold [ or choose Replay | Choose Replay, hold left or LT |
 | Retry your mark or last approach | ] | LB in replay or Y in Activities |
 
-A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 20 Joshua Tree discoveries and 10 Southern Utah discoveries. Press Return to reveal a challenge, then again to place a pin if it has a location.
+A roll or flip needs enough clearance to finish. Try the second tap early. Link airtime, charged slides, slaloms, boost runs and close passes. The multiplier climbs to ×8. A sustained impact can break a line. Let the meter run down for 4.5 seconds of grounded time to bank automatically. The passport gives hints for 63 discoveries across five parks. Joshua Tree has 20, Utah has 10, Amboy has 12, Kelso has 11 and Artists Drive has 10. Press Return to reveal a challenge, then again to place a pin if it has a location.
 
 **What you earn.** Landing a move triggers a driver reaction. Tap jump again in the air for a salute, or add steering for a roll if there is enough clearance. The live card shows airtime and distance, then briefly retains your landing measurements. New discoveries get a patch with the same design as their passport entry. A + count includes other stamps earned together. Banking shows the total and a trophy for a personal best even while a stamp is on screen. The saved rewards are passport stamps, each discovery’s best score and a park best. There is no currency, equipment shop or separate emote wheel.
+
+**Try the desert stamps in Free drive.** Each arrival in Amboy, Kelso and Artists Drive has its own challenge. A stamp stays in your passport if you rewind, switch parks or disable scoring.
+
+- At **The Saddle** in Kelso, accelerate, charge for about one second and release. Steer as you tap jump again in the air. Complete the roll before the wheels touch down to earn **Saddle Roll**.
+- At **Southern Flow** in Amboy, hold boost on the run up. Release a charged jump and tap again early with neutral steering for **Lava Flip**.
+- At **The Esses** in Death Valley, build speed and weave left, right and left again over at least eight metres for **Through the Esses**.
 
 **Try Skull Rock Gap.** From the Skull Rock start, drive straight. About 1.2 seconds in, hold jump for about 0.9 seconds. Aim to clear eight metres and settle on the high granite. Retry before takeoff, move the camera beside the jump and save a postcard.
 
@@ -314,9 +320,9 @@ Gameplay recordings default to 3840 × 2160 HEVC at 60 fps with a 140 Mbps targe
 
 For a quick handoff, `--sample-film` renders 11 seconds of Utah. It records the Moki ascent overlook, Moki Dugway and Castle Butte using the game’s actual terrain and guide cameras. The command saves exact pre-encode PNGs at 1, 5 and 9 seconds. The review command above decodes all 660 frames and compares those pictures in sRGB. Check the clip in motion and inspect matching 100% crops of the road, driver, plants and horizon. Confirm the scene size in Settings. A smaller preview can hide floating detail or shimmer. A 60 fps offline video cannot measure live frame rate.
 
-The regional checks exercise 25 Joshua Tree starts, campsite travel and undo, or 10 Southern Utah arrivals. The flight check covers controller input, keyboard, safe landings, undo, walking and postcards across six destinations. The window check needs focus. Controller snapshots validate software input. Physical pairing, labels and vibration still need hardware checks.
+Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts and the 33 arrivals in Amboy, Kelso and Death Valley. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
 
-Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
+Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. Add `--stages` to profile the three open races. On Macs that support Metal timestamp counters, add `--gpu-phases` to see vertex and fragment costs for each pass. Passes may overlap. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
 
 ### Checking Utah at 4K
 
@@ -329,9 +335,21 @@ apple/Tests/Utah4K.sh "$app" apple/.build/Review --crossings --live
 
 For a specific transition use `--region-smoke <output> --utah --4k --crossings --drive-index 8` on the executable. The index runs from 0 to 9. A paired render fixes the pose, exposure and sample pattern, changes the loaded terrain and checks how much of the upper 45% shifts by over 12 brightness levels. The two retained PNGs show the largest change on each route. The JSON contains the position and elevation change at every crossing. To compare two complete runs use `python3 -B apple/Tests/test-utah-crossings.py "$app/Contents/Resources/bundles/VOGS-atlas.json" <output> --baseline <previous-output>`. Use the Crossings directory for each argument. The script rejects mismatched routes.
 
+### Checking Amboy, Kelso and Death Valley at 4K
+
+Run from the repository root. The first command checks all 33 starts, including earned and banked stamps, 15 guides, resumed drives, wheel contact and bridge decks. The second renders the playable scenes, including photo viewpoints, varied weather, all 24 race sections and split races with the second driver delayed by a minute.
+
+```sh
+app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
+apple/Tests/Utah.sh "$app/Contents/Resources/bundles" --mojave
+apple/Tests/Mojave4K.sh "$app" apple/.build/MojaveReview --crossings --live
+```
+
+Omit `--live` when a focused window is unavailable. Omit `--crossings` to skip the full drive comparisons. For a single seam, use `--region-smoke <folder> --district ARTD --4k --crossings --drive-index 4 --ranges` to group changed pixels by distance on the approach to Palette Spur. To inspect individual starts, use `--region-smoke <folder> --district KELS --4k --stability --review-stops 0,5,6`. This saves a frame from each moving sequence alongside the parked view.
+
 ### Checking race motion
 
-- **Shimmer**. Run the stability check with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite tests all 13 courses and enforces thresholds for large brightness swings and checks that the image retains edge detail.
+- **Shimmer**. Run the stability check with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite includes 13 circuits and three stages. Regional tests record the fraction of sky from the depth buffer. When sky occupies over half of the sampled area, the detail check needs at least 10% measurable scenery. It uses the same contrast minimum on surfaces beyond five metres, excluding the horizon edge. All temporal checks retain sky and scenery together.
 - **Camera cadence**. The base suite plays back 120 Hz, irregular and split-screen timing traces, checks the displayed positions between physics ticks, and compares the authoritative positions and race time with the 60 Hz simulation.
 - **Live pacing**. Keep the window active during the pacing check. With `--4k`, the test renders and presents one 3840 × 2160 drawable per frame, even on a smaller display. macOS scales the presentation to fit the test window. After the countdown and one second of driving, Metal reports each displayed frame timestamp for six seconds per reference course. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
 

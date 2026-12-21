@@ -22,11 +22,43 @@ extension UtahTests {
         print("PASS",atlas.code,probes,"resume checks 1.15 m off the chosen guide")
     }
 
+    static func earnStamp(_ driver:Drive,_ stop:ParkAtlas.Stop) throws {
+        let game=driver.freestyle
+        let goals=Freestyle.goals(for:game.park)
+        guard game.cards.indices.contains(stop.i), let move=goals[stop.i].move,
+              game.cards[stop.i].point==stop.point, !game.cards[stop.i].unlocked else {
+            throw ParkContentError.invalid("Missing or mistargeted stamp at "+stop.name)
+        }
+        let card=game.cards[stop.i]
+        try check(driver.relocate(stop.point,heading:stop.heading),"Freestyle start "+stop.name)
+        for i in 0..<405 {
+            let input=StampVerification.input(move,frame:i)
+            driver.step(1/60,input)
+            if game.hud.noticeID==card.id {
+                try check(game.hud.discovered==stop.i+1 && game.cards[stop.i].best>0 && driver.bank(),
+                          "Bank at "+stop.name)
+                let score=game.hud,parked=driver.explore.position
+                try check(driver.beginReplay(),"Missing recording "+card.id)
+                driver.scrub(to:0)
+                try check(!driver.bank() && game.cards[stop.i].unlocked,"Rewound score "+card.id)
+                driver.cancelReplay()
+                try check(game.hud==score && driver.explore.position==parked,"Lost score or kart after replay "+card.id)
+                print("STAMP",card.id,game.cards[stop.i].best,"points at frame",i)
+                return
+            }
+        }
+        throw ParkContentError.invalid("Unreached stamp "+card.id+" at "+String(describing:driver.explore.absolute))
+    }
+
     @MainActor static func mojave(_ url: URL) throws {
         let store = ParkContent(root:url)
         let script = url.appendingPathComponent("region-worker.js")
-        let requests = Set(CommandLine.arguments.dropFirst(3))
-        var metres = 0.0, samples = 0, walks = 0, guides = 0
+        var requests = Set(CommandLine.arguments.dropFirst(3))
+        let stampsOnly = requests.remove("--stamps") != nil
+        let suite="Parkbound.StampTest."+UUID().uuidString
+        guard let defaults=UserDefaults(suiteName:suite) else { throw ParkContentError.invalid("Test profile") }
+        defer { defaults.removePersistentDomain(forName:suite) }
+        var metres = 0.0, samples = 0, walks = 0, guides = 0, stamps = 0
         for district in DesertDistrict.all where district.hasStage && (requests.isEmpty || requests.contains(district.code)) {
             let code = district.code
             let atlas = try ParkAtlas(content:store,code:code)
@@ -38,7 +70,8 @@ extension UtahTests {
                       code+" regional origin")
             try guideResumes(atlas)
             try checkCameraPrecision(atlas)
-            let driver = try Drive(ground:ground,defaults:nil)
+            let driver = try Drive(ground:ground,defaults:defaults)
+            try check(driver.freestyle.hud.discovered==0 && driver.freestyle.enabled,"Passport shared across districts")
             let session = driver.explore
             session.installAtlas(atlas)
             var pages = 0
@@ -65,6 +98,8 @@ extension UtahTests {
                 let tiles = atlas.visibleTiles(CGRect(x:p.x-120,y:p.y-120,width:240,height:240),scale:0.10)
                 try check(tiles.contains { atlas.tileRect($0).contains(CGPoint(x:p.x,y:p.y)) && atlas.tile($0) != nil },
                           "Terrain map at "+stop.name)
+                try earnStamp(driver,stop)
+                if stampsOnly { continue }
                 try check(session.visitStop(stop.i) && session.stop.code == code && simd_distance(session.absolute,p)<0.01,"Visit "+stop.name)
                 try depart(ground,stop,ticks:60)
                 session.walking = true
@@ -105,6 +140,18 @@ extension UtahTests {
                 metres += guide.span; guides += 1; samples += guide.samples.count
                 print("PASS",guide.title,Int(guide.span),"m •",pages-first,"terrain changes •",tick,"ticks • rolling handoff")
             }
+            try check(driver.freestyle.hud.discovered==district.stops && driver.freestyle.hud.best>0,
+                      "Incomplete passport in "+code)
+            driver.freestyle.enabled=false
+            let quiet=Freestyle(park:code,defaults:defaults)
+            try check(!quiet.enabled && !quiet.hud.showingFeedback && quiet.cards==driver.freestyle.cards &&
+                      quiet.hud.best==driver.freestyle.hud.best,"Records in quiet mode "+code)
+            quiet.enabled=true
+            let reloaded=Freestyle(park:code,defaults:defaults)
+            try check(reloaded.enabled && reloaded.cards==quiet.cards && reloaded.hud.discovered==district.stops,
+                      "Lost stamps after reload "+code)
+            stamps+=district.stops
+            if stampsOnly { continue }
             let first = atlas.stops[0].point, other = atlas.stops[1].point
             try check(session.prepareTravel(first),code+" return point")
             ground.parkContact()
@@ -134,6 +181,9 @@ extension UtahTests {
                 print("PASS • both Amboy bridges • 1,764 deck, width and surface checks")
             }
         }
+        try check(stamps>0 && (!requests.isEmpty || stamps==33),"Incomplete stamp review")
+        print("PASS •",stamps,"location stamps earned in the live simulation")
+        if stampsOnly { return }
         if requests.isEmpty { try check(walks==33 && guides==15 && samples==81_365,"Incomplete desert coverage") }
         try check(walks>0 && guides>0,"No districts tested")
         print("PASS •",walks,"starts •",guides,"guided drives •",samples,"samples •",Int(metres),"m")

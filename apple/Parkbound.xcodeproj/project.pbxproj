@@ -10,6 +10,7 @@
 		07EBF6845F828B683E30DA32 /* ForecastDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFC308D7DD4383A3EEB01F1 /* ForecastDraws.swift */; };
 		0B3448BFEEB8526DB3312B59 /* Forecast.metal in Sources */ = {isa = PBXBuildFile; fileRef = 2891E7AA3D59AA3EDE11EBCD /* Forecast.metal */; };
 		0F7C98845FC9EEACC94229E6 /* RoadTrips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E2D1402D36A97901B08301 /* RoadTrips.swift */; };
+		0F7F5F023D161A3AA615E628 /* PassTimings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09BCCA3E41596A8CC467601 /* PassTimings.swift */; };
 		0FA9FF248B73627E366BAB2B /* RoadRelief.metal in Sources */ = {isa = PBXBuildFile; fileRef = 37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */; };
 		12B87EDF53D366FCEA9A919E /* drift.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5FCAC65D5D8F730BEF7A4F2B /* drift.wav */; };
 		1A8EB92284A9FBBA50FA3C4D /* ParkContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F2B34BB07213CB71A81F7C /* ParkContent.swift */; };
@@ -49,6 +50,7 @@
 		56FA6F756F75E09711879B6F /* ExploreDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D84C7175ED93665B800467A /* ExploreDraws.swift */; };
 		58E512D50C3B979CBB9A1B67 /* Conditions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC84C07C55671E42C29B343 /* Conditions.swift */; };
 		595C805C61B6EAF1A9FC0919 /* ParkGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A42C4D45459BE301ACD60C3 /* ParkGeometry.swift */; };
+		5D43B3CABCC80606A25C380C /* StampVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 064DCB36C858791752DC1564 /* StampVerification.swift */; };
 		61EDEE7E616CED1553990ED9 /* Film.metal in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AD4FD6D7D891363B19466 /* Film.metal */; };
 		62B43994ACA2EAD7EBAF81C8 /* RaceDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6AE91C921CA91FFDAE7515 /* RaceDraws.swift */; };
 		63DD5B35E6CAE9081FE76705 /* charge3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 75EF5815BF32C7CA6053C69D /* charge3.wav */; };
@@ -140,6 +142,7 @@
 		04ACB307A30829CA5EB4D227 /* gust.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = gust.wav; sourceTree = "<group>"; };
 		058643F1DABE363F11F0212E /* RaceVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceVerification.swift; sourceTree = "<group>"; };
 		0611F800D118B9DCEF6B305B /* Parkbound.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Parkbound.icns; sourceTree = "<group>"; };
+		064DCB36C858791752DC1564 /* StampVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StampVerification.swift; sourceTree = "<group>"; };
 		072AD9632F0BAD45FF782CB2 /* RegionWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionWorker.swift; sourceTree = "<group>"; };
 		079DDE10A7FAC61FCC0F07FD /* Lookout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lookout.swift; sourceTree = "<group>"; };
 		08F4387A76AAA8B0F297FB24 /* Parkbound.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Parkbound.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -233,6 +236,7 @@
 		A9547DDD6CBF211248DCD73B /* RegionAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionAtlas.swift; sourceTree = "<group>"; };
 		AB77C8A2168CCC9A0E73C463 /* Horizon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horizon.swift; sourceTree = "<group>"; };
 		AE0648410DF57B623367A1E5 /* cast-studio.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "cast-studio.json"; sourceTree = "<group>"; };
+		B09BCCA3E41596A8CC467601 /* PassTimings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassTimings.swift; sourceTree = "<group>"; };
 		B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionTowers.swift; sourceTree = "<group>"; };
 		B54F23B581EED46837C06918 /* charge1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = charge1.wav; sourceTree = "<group>"; };
 		B5942987AD32A09F51CC311B /* Coat.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Coat.metal; sourceTree = "<group>"; };
@@ -418,6 +422,7 @@
 				235D17EC47C2464CE8FEE979 /* Mesh.swift */,
 				0FED0A19EAEBDD77BE630B39 /* Mojave.h */,
 				C3A407039B0A73769353C6B7 /* Park.metal */,
+				B09BCCA3E41596A8CC467601 /* PassTimings.swift */,
 				3E27D5476AD4595F2A6C2BBA /* Race.h */,
 				1B6AE91C921CA91FFDAE7515 /* RaceDraws.swift */,
 				D6434FF9F4D4CED941785C87 /* RaceItems.swift */,
@@ -481,6 +486,7 @@
 				5ED4FD7068D1446FC056A689 /* RegionVerification.swift */,
 				58227DF6DD11F5393CCB191A /* ReplayMovie.swift */,
 				C251B3182F9E9EB93CEEC709 /* SplitVerification.swift */,
+				064DCB36C858791752DC1564 /* StampVerification.swift */,
 				DA7B314F0868DEF711365609 /* Verification.swift */,
 				36297A7EEE6827F76D9E938C /* VisitVerification.swift */,
 			);
@@ -720,6 +726,7 @@
 				CE544DDCB2A74F577748992F /* ParkAtlas.swift in Sources */,
 				1A8EB92284A9FBBA50FA3C4D /* ParkContent.swift in Sources */,
 				595C805C61B6EAF1A9FC0919 /* ParkGeometry.swift in Sources */,
+				0F7F5F023D161A3AA615E628 /* PassTimings.swift in Sources */,
 				62B43994ACA2EAD7EBAF81C8 /* RaceDraws.swift in Sources */,
 				2EB7BAB5503A9ABFD950CA0C /* RaceItems.swift in Sources */,
 				C6265BB95C639302E8F44B65 /* RaceLandscape.swift in Sources */,
@@ -749,6 +756,7 @@
 				3E7D5DC07532253F694F6424 /* SkullRockMap.swift in Sources */,
 				39D7F29D393D4464D066299E /* SkullRockMesh.swift in Sources */,
 				7812E65B2DE2FAD35702BAAC /* SplitVerification.swift in Sources */,
+				5D43B3CABCC80606A25C380C /* StampVerification.swift in Sources */,
 				1B5F618E2E3B393687B5FEBA /* StudioRig.swift in Sources */,
 				A4807E52CB017B1C8911D91E /* Tracks.metal in Sources */,
 				68C4DF4F3C7942A8122629B8 /* Tracks.swift in Sources */,

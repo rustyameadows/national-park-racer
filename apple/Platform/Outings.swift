@@ -169,24 +169,25 @@ struct OutingMenu: View {
             if !outing.cards.isEmpty {
                 VStack(alignment:.leading,spacing:7) {
                     HStack {
-                        Text(state.exploreCode == "VOGS" ? "SOUTHERN UTAH":"JOSHUA TREE").tracking(1.7)
+                        Text(state.district?.park.uppercased() ?? "JOSHUA TREE").tracking(1.7)
                         Spacer()
                         Text("\(outing.score.discovered) / \(outing.cards.count)").monospacedDigit()
                     }.font(type(16)).padding(.horizontal,14).foregroundStyle(fern)
-                    if state.exploreCode=="VOGS", let atlas=state.parkAtlas, atlas.stops.indices.contains(outing.stamp) {
+                    if let district=state.district, let atlas=state.parkAtlas, atlas.stops.indices.contains(outing.stamp) {
                         let stop=atlas.stops[outing.stamp]
                         ZStack(alignment:.bottomLeading) {
-                            artwork("VOGS-\(stop.i).webp").resizable().scaledToFill()
+                            artwork("\(district.code)-\(stop.i).webp").resizable().scaledToFill()
                                 .frame(width:527,height:173).clipped()
                             LinearGradient(colors:[pine.opacity(0.06),pine.opacity(0.88)],startPoint:.center,endPoint:.bottom)
                             HStack(alignment:.lastTextBaseline) {
                                 Text(stop.name).font(outingItalic(29))
                                 Spacer()
-                                Text("CEDAR MESA").font(type(13)).tracking(1.4).foregroundStyle(wheat)
+                                Text(district.name.uppercased()).font(type(13)).tracking(1.4).foregroundStyle(wheat)
                             }.padding(16)
                         }.frame(width:527,height:173).clipShape(RoundedRectangle(cornerRadius:14))
                     }
-                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:5),spacing:4) {
+                    let columns=state.district != nil && outing.cards.count>10 ? 6:5
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:columns),spacing:4) {
                         ForEach(outing.cards.indices,id:\.self) { i in
                             let card = outing.cards[i]
                             Button {
@@ -228,7 +229,7 @@ struct OutingMenu: View {
                     }
                 } else {
                     Text("Free sessions").font(outingItalic(33))
-                    Text("Bank a personal best on this drive. Look for named challenges in Joshua Tree and Southern Utah.")
+                    Text("Bank a personal best on this drive. Look for local challenges in Joshua Tree, Southern Utah and the Mojave.")
                 }
                 Spacer(minLength:0)
                 Text("Steer on the second tap to roll. Try a charged boost jump for a flip. Land clean and keep the line going.")
@@ -249,7 +250,7 @@ struct OutingMenu: View {
                     .frame(width:72,height:72)
                 Text(String(format:"%02d",i+1)).font(outingItalic(23)).foregroundStyle(pine.opacity(selected ? 1:0.52))
             }
-        }.frame(width:95,height:94)
+        }.frame(maxWidth:.infinity).frame(height:94)
             .background(selected ? wheat:.clear,in:RoundedRectangle(cornerRadius:16))
             .contentShape(Rectangle())
     }
@@ -267,6 +268,39 @@ private struct StampDesign {
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "north-rim":     (symbol,family,ink) = ("hand.raised.fill",4,rust)
+        case "sixty-six":     (symbol,family,ink) = ("road.lanes",3,blue)
+        case "cinder-road":   (symbol,family,ink) = ("flame.fill",2,rust)
+        case "cone-trail":    (symbol,family,ink) = ("arrow.up.right",0,cedar)
+        case "cone-view":     (symbol,family,ink) = ("binoculars.fill",4,plum)
+        case "basalt":        (symbol,family,ink) = ("arrow.triangle.swap",2,blue)
+        case "breach":        (symbol,family,ink) = ("bird.fill",1,fern)
+        case "caldera":       (symbol,family,ink) = ("chevron.up.2",0,rust)
+        case "south-rim":     (symbol,family,ink) = ("arrow.triangle.2.circlepath",1,blue)
+        case "motel":         (symbol,family,ink) = ("house.fill",3,plum)
+        case "rail":          (symbol,family,ink) = ("tram.fill",1,rust)
+        case "southern-flow": (symbol,family,ink) = ("arrow.uturn.backward",4,cedar)
+        case "high-crest":    (symbol,family,ink) = ("wind",1,blue)
+        case "kelbaker":      (symbol,family,ink) = ("bolt.fill",3,rust)
+        case "fan-bend":      (symbol,family,ink) = ("arrow.turn.up.right",2,fern)
+        case "dune-trail":    (symbol,family,ink) = ("hand.raised.fill",0,cedar)
+        case "ripples":       (symbol,family,ink) = ("water.waves",1,blue)
+        case "saddle":        (symbol,family,ink) = ("arrow.triangle.2.circlepath",3,plum)
+        case "east-crest":    (symbol,family,ink) = ("sunrise.fill",4,rust)
+        case "clearing":      (symbol,family,ink) = ("leaf.fill",2,cedar)
+        case "east-dunes":    (symbol,family,ink) = ("bird.fill",4,plum)
+        case "north-dunes":   (symbol,family,ink) = ("location.north.fill",0,blue)
+        case "west-dunes":    (symbol,family,ink) = ("sunset.fill",2,rust)
+        case "palette":       (symbol,family,ink) = ("paintpalette.fill",0,plum)
+        case "south-fan":     (symbol,family,ink) = ("bolt.fill",1,fern)
+        case "first-hill":    (symbol,family,ink) = ("arrow.up.forward",3,rust)
+        case "high-cut":      (symbol,family,ink) = ("mountain.2.fill",1,blue)
+        case "palette-spur":  (symbol,family,ink) = ("paintbrush.fill",4,plum)
+        case "hairpin":       (symbol,family,ink) = ("arrow.uturn.left",2,rust)
+        case "esses":         (symbol,family,ink) = ("waveform.path",3,blue)
+        case "salt-flat":     (symbol,family,ink) = ("hare.fill",0,fern)
+        case "desolation":    (symbol,family,ink) = ("arrow.triangle.2.circlepath",2,cedar)
+        case "sea-level":     (symbol,family,ink) = ("arrow.down.to.line",4,blue)
         case "switchbacks": (symbol,family,ink) = ("arrow.triangle.swap",2,rust)
         case "gods":        (symbol,family,ink) = ("bird.fill",4,rust)
         case "muley":       (symbol,family,ink) = ("hand.raised.fill",1,blue)
@@ -463,7 +497,7 @@ struct FreestyleToast: View {
     private var discovery: some View {
         let broken = score.notice == "Line broken"
         let id = score.noticeID ?? ""
-        let goals = state.exploreCode == "VOGS" ? Freestyle.utahGoals:Freestyle.goals
+        let goals = Freestyle.goals(for:state.exploreCode)
         let index = goals.firstIndex(where:{ $0.id==id })
         let age = (broken ? 1.4:Freestyle.stampDuration)-score.noticeLeft
         let kick = pop(age)

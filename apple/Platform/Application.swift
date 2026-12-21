@@ -154,7 +154,9 @@ final class GameView: MTKView, MTKViewDelegate {
     private var loaded: (id:Int,code:String?,rivals:Bool,partner:Int?,site:String,highDetail:Bool)?
     private var loadedMap: CGImage?
     private var presentationRun: Int?
-    private var presentationTimes = [(time:CFTimeInterval,simulation:Double)]()
+    private var presentationTimes = [(time:CFTimeInterval,simulation:Double,requested:Double,acquired:Double,terrain:Int)]()
+    private let lateDrawable=CommandLine.arguments.contains("--late-drawable")
+    private let limitLead=CommandLine.arguments.contains("--limit-lead")
 
     init(state: Dashboard) {
         self.state = state
@@ -165,6 +167,9 @@ final class GameView: MTKView, MTKViewDelegate {
         depthStencilPixelFormat = .invalid
         autoResizeDrawable = false
         framebufferOnly = false
+        if CommandLine.arguments.contains("--two-buffers"), let surface=layer as? CAMetalLayer {
+            surface.maximumDrawableCount=2
+        }
         delegate = self
     }
     required init(coder: NSCoder) { fatalError("GameView is created programmatically") }
@@ -1272,6 +1277,12 @@ final class GameView: MTKView, MTKViewDelegate {
         return p
     }
     func draw(in view:MTKView) {
+        // At native 4K the surface pool can be full. Acquire a surface before
+        // reading the controls so an older turn is never queued behind that wait.
+        if state.trip.rendering == .native4K && !lateDrawable && window?.isKeyWindow==true && state.mode.live {
+            if limitLead && renderer?.readyForFrame()==false { return }
+            guard currentDrawable != nil else { return }
+        }
         let now = CACurrentMediaTime()
         let dt = min(0.10,max(0,now-(lastTime ?? now)))
         lastTime = now
@@ -1338,10 +1349,14 @@ final class GameView: MTKView, MTKViewDelegate {
         guard let descriptor = currentRenderPassDescriptor, let drawable = currentDrawable else { return }
         if let run = presentationRun {
             let simulation = race?.raceTime ?? state.explore?.clock ?? 0
+            let ready=CACurrentMediaTime()
+            let terrain=(renderer.territory?.generation ?? 0)+(renderer.secondTerritory?.generation ?? 0)
             drawable.addPresentedHandler { [weak self] frame in
                 let timestamp = frame.presentedTime
                 Task { @MainActor in
-                    if self?.presentationRun == run && timestamp > 0 { self?.presentationTimes.append((timestamp,simulation)) }
+                    if self?.presentationRun == run && timestamp > 0 {
+                        self?.presentationTimes.append((timestamp,simulation,now,ready,terrain))
+                    }
                 }
             }
         }
@@ -1498,11 +1513,27 @@ extension GameView {
         state.trip.rendering = benchmark4K ? .native4K : CommandLine.arguments.contains("--performance") ? .performance :
             (CommandLine.arguments.contains("--retina") ? .high : .balanced)
         try await Task.sleep(for:.milliseconds(390))
-        if CommandLine.arguments.contains("--utah") {
-            try await verifyUtahPacing()
+        let args=CommandLine.arguments
+        if args.contains("--utah") {
+            try await verifyDistrictPacing(.cedar)
             return
         }
-        for (run,code) in ["JOTR","YOSE","OLYM"].enumerated() {
+        if let i=args.firstIndex(of:"--district") {
+            guard args.indices.contains(i+1), let district=DesertDistrict.find(args[i+1]), benchmark4K else {
+                throw ParkContentError.invalid("Choose --district CODE and --4k")
+            }
+            try await verifyDistrictPacing(district)
+            return
+        }
+        let stages=args.contains("--stages")
+        var codes=stages ? RaceRoute.stages:["JOTR","YOSE","OLYM"]
+        if let i=args.firstIndex(of:"--course") {
+            guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
+            codes=[args[i+1]]
+        }
+        if stages && !benchmark4K { throw ParkContentError.invalid("Stage review needs --4k") }
+        state.splitSetup=args.contains("--split")
+        for (run,code) in codes.enumerated() {
             guard let index = Course.all.firstIndex(where:{ $0.code == code }) else { throw ParkContentError.invalid(code) }
             state.trip.course = index
             load(.launchRace)
@@ -1514,36 +1545,57 @@ extension GameView {
             guard state.mode == .driving, (race?.raceTime ?? 0) >= 1 else {
                 throw ParkContentError.invalid(code+" • race did not start or lost focus")
             }
-            try await measurePacing(code,run:run,seconds:6)
+            if state.splitSetup {
+                guard race?.isSplit==true && state.secondary?.race != nil else { throw ParkContentError.invalid("Missing second driver") }
+                race?.toggleAutomatic(seat:0)
+                try await Task.sleep(for:.seconds(3))
+                race?.toggleAutomatic(seat:1)
+            }
+            try await measurePacing(code+(state.splitSetup ? " × 2":""),run:run,seconds:stages ? 16:6)
+            if stages {
+                let streams=[renderer?.territory,renderer?.secondTerritory].compactMap { $0 }
+                guard streams.count==(state.splitSetup ? 2:1),
+                      streams.allSatisfy({ $0.lastError==nil && $0.draws.towerError==nil && $0.builds>1 }) else {
+                    throw ParkContentError.invalid("Stage streaming stalled on "+code)
+                }
+            }
         }
     }
 
     /// Keep the actual view, HUD, driver, camera, asset worker and drawable
     /// in the loop. A short offscreen shot never crosses a terrain boundary.
-    private func verifyUtahPacing() async throws {
-        state.exploreCode = "VOGS"
-        state.visitMode = 2
-        guard let atlas = state.parkAtlas, atlas.stops.count == 10 else {
-            throw ParkContentError.invalid("Missing Utah starts")
+    private func verifyDistrictPacing(_ district:DesertDistrict) async throws {
+        state.exploreCode = district.code
+        guard let atlas = state.parkAtlas, atlas.stops.count == district.stops else {
+            throw ParkContentError.invalid("Incomplete atlas "+district.code)
         }
-        let starts = CommandLine.arguments.contains("--all-starts") ? Array(atlas.stops.indices) : [0,3,7]
+        let starts = CommandLine.arguments.contains("--all-starts") ? Array(atlas.stops.indices) :
+            (district.hasStage ? [0,1,atlas.stops.count-1]:[0,3,7])
         for index in starts {
             let stop = atlas.stops[index]
-            state.selectArrival(index-state.arrivalIndex)
+            let guided=atlas.canGuide(index)
+            state.visitMode=guided ? 2:0
+            guard let row=state.regionalEntries.firstIndex(where:{ $0.i==index }) else {
+                throw ParkContentError.invalid("Missing arrival "+stop.name)
+            }
+            state.selectArrival(row-state.arrivalIndex)
             load(.explore)
             for _ in 0..<300 {
-                if state.mode == .driving, let s = state.explore, s.tourMetres >= 4 { break }
+                if state.mode == .driving, let s = state.explore, !guided || s.tourMetres >= 4 { break }
                 if case .failed(let message) = state.mode { throw ParkContentError.invalid(message) }
                 try await Task.sleep(for:.milliseconds(100))
             }
-            guard state.mode == .driving, let s = state.explore, s.regionalGuide?.stop == index,
-                  let stream = renderer?.territory, stream.draws.towerCount == 15 else {
-                throw ParkContentError.invalid("Guide did not start at "+stop.name)
+            guard state.mode == .driving, let s = state.explore,
+                  guided ? s.regionalGuide?.stop==index : simd_distance(s.absolute,stop.point)<6,
+                  let stream = renderer?.territory, stream.draws.towerCount == (district.hasStage ? 1:15) else {
+                throw ParkContentError.invalid("Failed to start at "+stop.name)
             }
-            let start = s.tourMetres, builds = stream.builds
+            let start = s.tourMetres, builds = stream.builds, origin=s.absolute
+            if !guided { keys.insert(13) }
             try await measurePacing(stop.name,run:index,seconds:16)
-            let metres = s.tourMetres-start
-            guard s.running, s.touring, metres>70, stream.builds>builds,
+            keys.remove(13)
+            let metres = guided ? s.tourMetres-start:simd_distance(origin,s.absolute)
+            guard s.running, s.touring==guided, metres>70, stream.builds>builds,
                   stream.lastError==nil, stream.draws.towerError==nil,
                   ground?.ready(s.position)==true else {
                 throw ParkContentError.invalid("Terrain handoff at "+stop.name+" • "+(stream.lastError ?? stream.draws.towerError ?? s.notice))
@@ -1573,6 +1625,12 @@ extension GameView {
         }
         error.sort()
         let late = intervals.filter { $0 > 25 }.count
+        if CommandLine.arguments.contains("--frame-times") {
+            print("requested,acquired,presented,simulation,terrain")
+            for frame in trace {
+                print(String(format:"%.6f,%.6f,%.6f,%.6f,%d",frame.requested,frame.acquired,frame.time,frame.simulation,frame.terrain))
+            }
+        }
         print(String(format:"%@ • %d × %d • %d presents • %.1f fps • p50 %.2f, p95 %.2f, p99 %.2f, max %.2f ms • %d over 25 ms • motion error p95 %.2f ms",
                      code,Int(drawableSize.width),Int(drawableSize.height),times.count,Double(intervals.count)/(last-first),
                      pct(0.5),pct(0.95),pct(0.99),pct(1),late,error[error.count*95/100]))
@@ -1612,6 +1670,75 @@ extension GameView {
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
+        if CommandLine.arguments.contains("--mojave") {
+            try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Mojave needs --4k")
+            func itinerary(_ row:Int) throws {
+                try check(state.mode == .desk,"Return to desk")
+                try key(46); try key(36)
+                for _ in 0..<row { try key(125) }
+                try check(outings.trips.stop==row && outings.panel == .roads,"Mojave itinerary")
+            }
+            for (i,code) in RaceRoute.stages.enumerated() {
+                try itinerary(i+1)
+                try check(outings.trips.selected.explore==code,"Explore shortcut "+code)
+                try key(16)
+                try await waitFor(.driving)
+                guard let s=state.explore,let atlas=s.atlas,let guide=atlas.guides.first,
+                      let stream=renderer?.territory else { throw ParkContentError.invalid("Missing terrain "+code) }
+                try check(atlas.code==code && s.inDesert && stream.draws.towerCount==1,"Explore "+code)
+                let origin=s.position
+                try key(13,hold:true)
+                try await Task.sleep(for:.seconds(1.4))
+                try key(13)
+                try check(simd_distance(s.position,origin)>1,"Free drive "+code)
+                try key(46)
+                try check(state.mode == .map && s.atlasOpen,"Atlas "+code)
+                s.focusStop(guide.stop,zoom:true)
+                try key(5)
+                try await waitFor(.driving)
+                try await Task.sleep(for:.seconds(1.6))
+                try check(s.touring && s.regionalGuide?.stop==guide.stop && s.tourMetres>2,"Take a guide "+code)
+                try key(13,hold:true)
+                try await Task.sleep(for:.milliseconds(350))
+                try key(13)
+                try check(!s.touring,"Take over "+code)
+                try key(16); try key(36)
+                try check(outings.panel == .passport && outings.cards.count==atlas.stops.count,"Passport "+code)
+                try key(53); try key(53)
+                try key(48)
+                let parked=s.position
+                try key(13,hold:true)
+                try await Task.sleep(for:.milliseconds(550))
+                try key(13)
+                try check(visit?.flight != nil && visit?.postmark().park==code && s.position==parked,"Camera "+code)
+                try key(48)
+                try check(visit?.flight==nil && s.position==parked && stream.lastError==nil,"Parked return "+code)
+                try key(11)
+                try itinerary(i+1)
+                try key(7)
+                try await waitFor(.driving)
+                try check(state.course.code==code && race?.hud.isStage==true && renderer?.territory != nil,"Race shortcut "+code)
+                try key(13,hold:true)
+                try await Task.sleep(for:.seconds(4.5))
+                try key(13)
+                try check(state.speed>0,"Stage launch "+code)
+                try key(53); try key(11)
+                print("PASS • "+code+" • 4K itinerary, free drive, atlas, guide, takeover, passport, camera and race")
+            }
+            try key(19); try key(36)
+            try check(state.mode == .lobby && state.splitSetup && state.course.code=="ARTD","Artists Drive two-player lobby")
+            try key(49); try key(36); try key(36)
+            try await waitFor(.driving)
+            try key(13,hold:true); try key(126,hold:true)
+            try await Task.sleep(for:.seconds(5.2))
+            try check(race?.isSplit==true && state.speed>0 && (state.secondary?.speed ?? 0)>0 &&
+                      renderer?.territory != nil && renderer?.secondTerritory != nil &&
+                      drawableSize==CGSize(width:3840,height:2160),"Two live stage seats")
+            try key(53)
+            try check(state.mode == .paused,"Both clocks paused")
+            print("PASS • 4K two-player stage from lobby to acceleration and pause")
+            return
+        }
         if CommandLine.arguments.contains("--utah") {
             try key(14)
             try check(state.mode == .destinations,"Explore desk")
@@ -1685,8 +1812,9 @@ extension GameView {
         try check(state.mode == .desk,"Leave race")
         try key(46)
         try check(outings.panel == .roads && outings.trips.pins.count == 10,"Country map")
-        try key(36); try key(125); try key(7)
-        try check(outings.trips.stop == 1 && state.mode == .desk,"Proposed stop stays in itinerary")
+        try key(36); try key(125)
+        try check(outings.trips.stop == 1 && outings.trips.selected.race=="AMBO" &&
+                  outings.trips.selected.explore=="AMBO" && state.mode == .desk,"Amboy in itinerary")
         if let study=outings.trips.study(at:1) {
             try key(36)
             guard let survey=outings.trips.survey, survey.place == study else {
@@ -1763,7 +1891,7 @@ extension GameView {
         try check(eye != fixedShot?.eye && outings.replay.active,"Free replay camera")
         try key(53); try key(30)
         try check(!outings.replay.active && state.mode == .driving && driver?.replay.hasMark == true,"Return and retry")
-        print("PASS • country to itinerary, locked stop, Explore launch, album, favorites, camera restore, passport, case files, rewind and retry.")
+        print("PASS • country to itinerary, playable stop, Explore launch, album, favorites, camera restore, passport, case files, rewind and retry.")
         try key(9)
         try check(state.explore?.walking == true,"Exit kart")
         try key(9)
