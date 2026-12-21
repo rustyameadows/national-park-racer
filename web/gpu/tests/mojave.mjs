@@ -2,6 +2,7 @@
 // shipping build. Includes both sets of road widths and the open endpoints.
 // node web/gpu/tests/mojave.mjs /path/to/game/gpu
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {json,load,edges} from './survey-pages.mjs';
 import {Field} from '../runtime/contours.js';
@@ -16,6 +17,38 @@ const districts={
  KELS:[11,1083,3249,[617000,3864000,700]],
  ARTD:[10,325,14083,[516000,4024000,0]]
 };
+// Verify the complete playable area, including places far from every
+// marker and road. The perimeter in the pack must be the reviewed survey.
+const masks=JSON.parse(readFileSync(new URL('../../../geography/fieldwork/mojave/worlds.json',import.meta.url))).regions;
+function footprint(code,kit,f){
+ const survey=masks[{AMBO:'amboy',KELS:'kelso',ARTD:'artists'}[code]];
+ assert.deepEqual(f.meta.utm,survey.origin_ENH_m);
+ const [e,n]=survey.origin_ENH_m;
+ const shape=survey.mask_EN_m.flatMap(([x,y])=>[x-e,n-y]);
+ assert.equal(f.rings.length,1);
+ const [{xy,west,north,east,south}]=f.rings;
+ assert.equal(xy.length,shape.length);
+ assert(xy.every((p,i)=>Math.abs(p-shape[i])<.051),'Unexpected perimeter change in '+code);
+ // Each 512 m square that touches the perimeter or lies inside it must
+ // have a one metre page of its own. Overlapping skirts do not count.
+ const cells=new Set(kit.heights.map(p=>[p.x+p.skirt,p.z+p.skirt].join()));
+ function crosses(x,z){
+  for(let i=2;i<xy.length;i+=2){
+   const ax=xy[i-2]-x,az=xy[i-1]-z,bx=xy[i]-x,bz=xy[i+1]-z;
+   if(Math.min(ax,bx)>256||Math.max(ax,bx)<-256||Math.min(az,bz)>256||Math.max(az,bz)<-256)continue;
+   // Segment normal is the remaining separating axis against a square.
+   if(Math.abs(ax*bz-az*bx)<=256*(Math.abs(bx-ax)+Math.abs(bz-az)))return true;
+  }
+  return false;
+ }
+ let covered=0;
+ for(let l=Math.floor(west/512)*512;l<=east;l+=512)for(let t=Math.floor(north/512)*512;t<=south;t+=512){
+  if(!f.inside(l+256,t+256)&&!crosses(l+256,t+256))continue;
+  assert(cells.has([l,t].join()),code+' missing ground at '+[l,t]);
+  covered++;
+ }
+ console.log(code,covered,'required pages cover the complete mapped boundary and interior');
+}
 // All 89 vertices of the double overlap belong to both adjacent cuts.
 function checkCuts(kit){
  const pending=new Map(),side=512,seam=89;
@@ -145,6 +178,7 @@ for(const code of process.argv.length>3?process.argv.slice(3):Object.keys(distri
   return f;
  }
  const f=field(false);
+ footprint(code,kit,f);
  if(process.env.WHEELS||!process.env.QUICK)wheels(code,kit,field(true),stands);
  if(!process.env.QUICK){
   const result=checkCuts(kit);
@@ -163,6 +197,7 @@ for(const code of process.argv.length>3?process.argv.slice(3):Object.keys(distri
   }
   assert(ahead>=8,name+' obstructed approach');
   if(!mode){
+   assert.equal(stop.elevation,Math.round(alt),name+' atlas label differs from contact height '+alt);
    console.log(code,name,round(alt),ahead+' m clear',surface(patch,x,z));
    continue;
   }

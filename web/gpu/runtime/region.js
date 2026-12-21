@@ -580,19 +580,28 @@ export class Region extends District{
  guideAction(x,z){
   return this.roadGuide(x,z)||this.onRock(x,z)||this.margin(x,z)>=0?'Guide':'Places';
  }
- roadGuide(x,z){
+ roadGuide(x,z,start=false){
   if(!this.tunnel&&this.valley&&below(x,z,true))return null;
   let best=null,score=-Infinity;
   for(const trip of this.drives.values()){
    const {distance,station}=stationOn(trip,x,z,4.3);
    if(distance>=4.3||station>=trip.span-1.2)continue;
-   if(!this.meta.regionOnly||trip===this.requestedTrip)return trip;
+   if(!this.meta.regionOnly)return trip;
+   if(trip===this.requestedTrip){best=trip;break}
    const points=new Float32Array(trip.tour.buffer);
    const j=Math.round((points.length/3-1)*station/trip.span)*3,k=Math.min(j+9,points.length-3);
    const facing=Math.atan2(points[k]-points[j],points[j+1]-points[k+1]);
-   const rank=2*Math.cos(facing-this.at.heading)-.37*distance+(station<10?1.5:0);
+   // A short drive can share every metre with a longer guide. Give the
+   // actual selection priority after a takeover, while it still fits the
+   // position and direction. A fresh arrival always chooses afresh.
+   const along=Math.cos(facing-this.at.heading);
+   if(!this.traveling&&trip===this.resumeTrip&&along>.2){best=trip;break}
+   const rank=2*along-.37*distance+(station<10?1.5:0);
    if(rank>score){score=rank;best=trip}
   }
+  // Map labels and the next-stop prompt also call roadGuide. Only an
+  // actual driver request may remember a route.
+  if(start)this.resumeTrip=best;
   return best;
  }
  async travel(x,z,heading=0,tour=false,signal=null){
@@ -617,7 +626,7 @@ export class Region extends District{
    this.requestedTrip=tour?[...this.drives.values()].find(t=>Math.hypot(t.position.x-x,t.position.z-z)<1):null;
    try{window.parkControl('region',x,z,heading,!!tour)}
    finally{this.requestedTrip=null}
-   if(this.placed)this.destination=null;
+   if(this.placed){this.destination=null;if(!tour)this.resumeTrip=null}
    if(!this.placed){this.patch=old;this.tunnel=oldLayer;return false}
    this.departed=true;
    if(next)this.use(next);

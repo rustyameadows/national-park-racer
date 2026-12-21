@@ -81,6 +81,12 @@ async function test(browser,stop){
     await wait(180);
     await p.keyboard.press('g');
     await p.waitForFunction(d=>window.parkScene.roam.at.tour>=d-1,distance,{timeout:3000});
+    if(district){
+     const resumed=await read();
+     assert.ok(Math.abs(resumed.lap-distance)<23,'Guide switched route at takeover '+distance+' -> '+resumed.lap);
+     const selected=await p.evaluate(()=>window.parkScene.roam.resumeTrip?.stop?.mode);
+     assert.equal(selected,stop.mode,'Resumed a different guide');
+    }
     took=true;
    }
    await wait(450);

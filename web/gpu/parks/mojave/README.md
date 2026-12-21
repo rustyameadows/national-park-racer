@@ -58,6 +58,7 @@ Run these at the repository root. Set `game` to a complete WebGPU build. The Pla
 
 ```sh
 node web/gpu/tests/mojave.mjs "$game/gpu"
+node web/gpu/tests/resume.mjs "$game/gpu"
 node web/gpu/tests/shared-world.cjs VOGS AMBO KELS ARTD
 TAG=AMBO node web/gpu/tests/visit.cjs pad
 TAG=KELS node web/gpu/tests/visit.cjs touch
@@ -68,5 +69,7 @@ TAG=ARTD node web/gpu/tests/route.cjs paletteDrive
 TAG=ARTD node web/gpu/tests/offline.cjs
 OUT=qa/review-cards node web/gpu/parks/mojave/cards.cjs
 ```
+
+The [district check](../../tests/mojave.mjs) compares every perimeter vertex with the fieldbook, checks the full interior for missing meter pages and compares shared heights. The [guide check](../../tests/resume.mjs) follows all 25 desert itineraries, including the ten in Utah. It checks that taking the wheel on a shared stretch and then resuming returns to the selected destination.
 
 Use `route.cjs` without a final argument for every guided drive in a district. The tests use actual elapsed time. The relay substitutes standard gamepad input when `PAIR=1`, lets the second player depart late, then checks both streams, finish and restart. For headless simulation, [stages.gd](../../tests/stages.gd) needs the patched Godot web project with the Play archives unpacked into its atlas folder. The desktop project alone does not include them.
