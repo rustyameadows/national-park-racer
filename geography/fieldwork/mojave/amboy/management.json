@@ -1,0 +1,30 @@
+{
+ "surfaceManagementOverlap_km2": {
+  "BLM": {
+   "deposit": 41.131577,
+   "southQba": 2.669817,
+   "bothSheets": 43.801394,
+   "historical": 18.990319,
+   "acec": 2.588641,
+   "game": 58.058466
+  },
+  "UND": {
+   "deposit": 1.126871,
+   "southQba": 9.1e-05,
+   "bothSheets": 1.126962,
+   "historical": 0.0,
+   "acec": 0.0,
+   "game": 9.246142
+  },
+  "USMC": {
+   "deposit": 22.334477,
+   "southQba": 7.666132,
+   "bothSheets": 30.000609,
+   "historical": 5.165635,
+   "acec": 0.0,
+   "game": 40.003986
+  }
+ },
+ "source": "blm/AmboyManager.json",
+ "meaning": "Rounded planar overlaps with BLM California inventory. UND is unresolved. No access, title, ownership or current NNL boundary inferred."
+}

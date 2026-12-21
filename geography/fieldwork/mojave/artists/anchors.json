@@ -1,0 +1,512 @@
+{
+ "epsg": 26911,
+ "meaning": "Look development controls only. Inventory coordinates are source records, fit means hand-picked and approximate, rail is station on game proposal, dem is terrain sample. Heights are bare earth.",
+ "anchors": [
+  {
+   "id": "XD01",
+   "title": "Southern entry",
+   "ENH_m": [
+    515257.36,
+    4020556.73,
+    -48.04
+   ],
+   "lonlat": [
+    -116.830003,
+    36.3299282
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640965 + E18",
+   "kind": "rail",
+   "notes": "Branch from Badwater Road. Signed one way to the north.",
+   "station_m": 0
+  },
+  {
+   "id": "XD02",
+   "title": "Entrance arrow vicinity",
+   "ENH_m": [
+    515278.1,
+    4020566.9,
+    -47.6
+   ],
+   "lonlat": [
+    -116.8297717,
+    36.3300195
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E18 + xe north gate alignment + overhead comparison",
+   "kind": "approx",
+   "notes": "Warm brown arrow board on timber, north shoulder in the gate photo. Approximate within 3 m. Keep the second board on the reverse face unlettered."
+  },
+  {
+   "id": "XD03",
+   "title": "First pullout",
+   "ENH_m": [
+    517399.0,
+    4020846.0,
+    97.59
+   ],
+   "lonlat": [
+    -116.8061346,
+    36.3324997
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg37 2465555 + E19 E20 E21 + NAIP",
+   "kind": "fit",
+   "notes": "Point within the diagonal bay, 1.83 m from the outside edge. Through lane runs to its northwest."
+  },
+  {
+   "id": "XD04",
+   "title": "First hill",
+   "ENH_m": [
+    517695.65,
+    4020863.69,
+    136.93
+   ],
+   "lonlat": [
+    -116.8028288,
+    36.3326538
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg37 2465555 + E22",
+   "kind": "inventory",
+   "notes": "Inventory endpoint on the rise. Informal gravel foot trace."
+  },
+  {
+   "id": "XD05",
+   "title": "Upper fan",
+   "ENH_m": [
+    518389.37,
+    4021625.43,
+    223.07
+   ],
+   "lonlat": [
+    -116.7950812,
+    36.3395082
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640965 + D22 E30",
+   "kind": "rail",
+   "notes": "Road goes uphill into a narrower cut. Distant salt flat should fall away behind.",
+   "station_m": 3700
+  },
+  {
+   "id": "XD06",
+   "title": "Road high point sample",
+   "ENH_m": [
+    518541.13,
+    4022723.93,
+    286.94
+   ],
+   "lonlat": [
+    -116.793364,
+    36.3494087
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640965 + 3DEP",
+   "kind": "rail",
+   "notes": "High sampled vertex before the approach dips.",
+   "station_m": 4855
+  },
+  {
+   "id": "XD07",
+   "title": "Shadow bend",
+   "ENH_m": [
+    518529.8,
+    4022861.01,
+    273.96
+   ],
+   "lonlat": [
+    -116.7934869,
+    36.3506447
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 + NAIP",
+   "kind": "rail",
+   "notes": "Strong shadow interrupts visible asphalt in the reference. Use elevation and agency line as controls.",
+   "station_m": 5000
+  },
+  {
+   "id": "XD08",
+   "title": "Wash dip",
+   "ENH_m": [
+    518357.74,
+    4023371.03,
+    258.68
+   ],
+   "lonlat": [
+    -116.7953925,
+    36.355246
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "3DEP + NAIP",
+   "kind": "rail",
+   "notes": "Preserve the down-up rhythm. Pale drainage runs through the bend.",
+   "station_m": 5580
+  },
+  {
+   "id": "XD09",
+   "title": "Mineral seam beside dip",
+   "ENH_m": [
+    518424.0,
+    4023370.0,
+    273.61
+   ],
+   "lonlat": [
+    -116.794654,
+    36.3552355
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "NAIP + relief",
+   "kind": "approx",
+   "notes": "Subtle cool patches in northeast side gullies. Distinct from the main Palette stop."
+  },
+  {
+   "id": "XD10",
+   "title": "Palette junction",
+   "ENH_m": [
+    517424.78,
+    4024328.15,
+    174.25
+   ],
+   "lonlat": [
+    -116.8057694,
+    36.3638921
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640965 33640966 33640984",
+   "kind": "inventory",
+   "notes": "One-way race stays on the mainline. Spur for Explore and camera staging."
+  },
+  {
+   "id": "XD11",
+   "title": "Vault beside spur end",
+   "ENH_m": [
+    517676.02,
+    4024289.08,
+    188.7
+   ],
+   "lonlat": [
+    -116.8029697,
+    36.3635353
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E23 E24 E25 + NAIP + 3DEP pa outline",
+   "kind": "fit",
+   "notes": "Short brown concrete or aggregate building, shallow roof and dark vertical vent on the inner west side."
+  },
+  {
+   "id": "XD12",
+   "title": "Paved bulb",
+   "ENH_m": [
+    517697.0,
+    4024289.0,
+    189.19
+   ],
+   "lonlat": [
+    -116.8027359,
+    36.3635342
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E23 + Usg32 33640966 + NAIP",
+   "kind": "fit",
+   "notes": "Short return around the end of the paved spur. Keep the closest edge to the wash open."
+  },
+  {
+   "id": "XD13",
+   "title": "Palette sightline",
+   "ENH_m": [
+    517709.0,
+    4024295.0,
+    189.71
+   ],
+   "lonlat": [
+    -116.802602,
+    36.3635881
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E27 E28 + Usg37 2465633 + NAIP",
+   "kind": "fit",
+   "notes": "Camera study on the gravel lip 4.94 m beyond the paved bulb. Use XD12 for a paved camera."
+  },
+  {
+   "id": "XD14",
+   "title": "Pale mass",
+   "ENH_m": [
+    517846.0,
+    4024442.0,
+    217.51
+   ],
+   "lonlat": [
+    -116.8010715,
+    36.3649108
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E27 E28 P02 + NAIP",
+   "kind": "fit",
+   "notes": "Large pale sloping shoulder behind and to the north of the first channel."
+  },
+  {
+   "id": "XD15",
+   "title": "Cool seam",
+   "ENH_m": [
+    517922.0,
+    4024415.0,
+    222.43
+   ],
+   "lonlat": [
+    -116.800225,
+    36.364666
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E27 E28 P02 + NAIP",
+   "kind": "fit",
+   "notes": "Small cyan-green patches in recessed gullies. Location is a color-study pick, no mineral identification."
+  },
+  {
+   "id": "XD16",
+   "title": "East gully",
+   "ENH_m": [
+    518033.89,
+    4024247.77,
+    207.32
+   ],
+   "lonlat": [
+    -116.7989816,
+    36.3631563
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg37 2465633 + E29",
+   "kind": "inventory",
+   "notes": "End of an inventory trace through an unmaintained wash."
+  },
+  {
+   "id": "XD17",
+   "title": "Exit from the spur area",
+   "ENH_m": [
+    517196.75,
+    4024665.9,
+    144.24
+   ],
+   "lonlat": [
+    -116.8083037,
+    36.3669411
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984",
+   "kind": "rail",
+   "notes": "Road snaps west into small rolling bends.",
+   "station_m": 7410
+  },
+  {
+   "id": "XD18",
+   "title": "Approach to hairpin",
+   "ENH_m": [
+    515880.95,
+    4025096.32,
+    72.71
+   ],
+   "lonlat": [
+    -116.8229623,
+    36.3708442
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + NAIP",
+   "kind": "rail",
+   "notes": "10 m source disagreement nearby. Preserve the two parallel arms and carved rib between them.",
+   "station_m": 8880
+  },
+  {
+   "id": "XD19",
+   "title": "Western hairpin",
+   "ENH_m": [
+    515693.5,
+    4025065.63,
+    63.29
+   ],
+   "lonlat": [
+    -116.8250527,
+    36.3705706
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + NAIP",
+   "kind": "rail",
+   "notes": "Low, tight near reversal. Camera must see the apex before the return ramp.",
+   "station_m": 9080
+  },
+  {
+   "id": "XD20",
+   "title": "Knife cut",
+   "ENH_m": [
+    516151.83,
+    4025949.61,
+    159.39
+   ],
+   "lonlat": [
+    -116.8199249,
+    36.3785323
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + 3DEP",
+   "kind": "rail",
+   "notes": "Road bench sits close to the cut. Test lateral contact before adding rock.",
+   "station_m": 10230
+  },
+  {
+   "id": "XD21",
+   "title": "Northern S first arm",
+   "ENH_m": [
+    515518.31,
+    4026475.68,
+    142.6
+   ],
+   "lonlat": [
+    -116.8269775,
+    36.3832855
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + NAIP",
+   "kind": "rail",
+   "notes": "Very tight transition and steep descent.",
+   "station_m": 11400
+  },
+  {
+   "id": "XD22",
+   "title": "Northern S second arm",
+   "ENH_m": [
+    515295.34,
+    4026372.85,
+    121.59
+   ],
+   "lonlat": [
+    -116.8294655,
+    36.382362
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + NAIP",
+   "kind": "rail",
+   "notes": "Open into the fan gradually.",
+   "station_m": 11650
+  },
+  {
+   "id": "XD23",
+   "title": "Salt flat reveal",
+   "ENH_m": [
+    514284.38,
+    4026212.1,
+    6.86
+   ],
+   "lonlat": [
+    -116.8407401,
+    36.3809284
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 + D07 D45",
+   "kind": "rail",
+   "notes": "Near sea level. Last bend opens a long view of floor bands and far horizon.",
+   "station_m": 13200
+  },
+  {
+   "id": "XD24",
+   "title": "Northern exit",
+   "ENH_m": [
+    513347.93,
+    4026298.33,
+    -60.87
+   ],
+   "lonlat": [
+    -116.8511792,
+    36.3817192
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg32 33640984 + NPS-Directions",
+   "kind": "rail",
+   "notes": "Stop timing before the junction in game. Source line runs to Badwater Road.",
+   "station_m": 14193.23
+  },
+  {
+   "id": "XD25",
+   "title": "Desolation turn",
+   "ENH_m": [
+    513677.22,
+    4027950.74,
+    -59.39
+   ],
+   "lonlat": [
+    -116.8474788,
+    36.3966116
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg35 33640987 + E112",
+   "kind": "inventory",
+   "notes": "An unpaved approach separate from the race."
+  },
+  {
+   "id": "XD26",
+   "title": "Desolation gravel pad",
+   "ENH_m": [
+    514464.0,
+    4027850.0,
+    -22.24
+   ],
+   "lonlat": [
+    -116.8387069,
+    36.3956919
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "E113 E114 + NAIP",
+   "kind": "fit",
+   "notes": "Light irregular loop in fan gravel. Single post and sparse dark boulders."
+  },
+  {
+   "id": "XD27",
+   "title": "Desolation upper trace",
+   "ENH_m": [
+    516249.56,
+    4026490.57,
+    185.1
+   ],
+   "lonlat": [
+    -116.818824,
+    36.3834077
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "Usg37 2465670 + E115",
+   "kind": "inventory",
+   "notes": "NPS inventory endpoint. Neighboring multi-colored rocks and westward view."
+  },
+  {
+   "id": "XD28",
+   "title": "Low salt margin",
+   "ENH_m": [
+    512778.5,
+    4021250.5,
+    -83.81
+   ],
+   "lonlat": [
+    -116.8576109,
+    36.3362189
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "3DEP full census",
+   "kind": "dem",
+   "notes": "Lowest study cell. This is a local salt-floor sample, not the Badwater visitor site."
+  },
+  {
+   "id": "XD29",
+   "title": "Eastern high edge",
+   "ENH_m": [
+    519834.5,
+    4022778.5,
+    892.56
+   ],
+   "lonlat": [
+    -116.7789484,
+    36.3498748
+   ],
+   "heightSource": "x51y403D24",
+   "basis": "3DEP full census",
+   "kind": "dem",
+   "notes": "Upper edge of game frame. Not a claimed named summit or park boundary."
+  }
+ ]
+}

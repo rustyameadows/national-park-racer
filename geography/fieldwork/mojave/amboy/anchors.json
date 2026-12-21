@@ -1,0 +1,558 @@
+{
+ "epsg": 26911,
+ "meaning": "Look development controls only. Inventory coordinates are source records, fit means hand-picked and approximate, rail is station on game proposal, dem is terrain sample. Heights are bare earth.",
+ "anchors": [
+  {
+   "id": "XA01",
+   "title": "Route 66 opening",
+   "ENH_m": [
+    612965.81,
+    3824800.67,
+    197.92
+   ],
+   "lonlat": [
+    -115.7686487,
+    34.5587512
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg30 + B15 B16",
+   "kind": "rail",
+   "notes": "Looking west-northwest. Keep central lane stripes, dust-white verge, small distant cone.",
+   "station_m": 0
+  },
+  {
+   "id": "XA02",
+   "title": "Bristol Ditch deck",
+   "ENH_m": [
+    612656.31,
+    3824896.53,
+    198.51
+   ],
+   "lonlat": [
+    -115.7720089,
+    34.5596495
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "54C0272 + 3DEP + NAIP",
+   "kind": "fit",
+   "notes": "12.2 by 8.5 m pre-replacement structure. Interpolate deck over the below-road wash.",
+   "station_m": 324,
+   "ride_H_m": 201.06
+  },
+  {
+   "id": "XA03",
+   "title": "Route 66 turn",
+   "ENH_m": [
+    612412.0,
+    3824973.0,
+    201.54
+   ],
+   "lonlat": [
+    -115.7746613,
+    34.5603657
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg30 + Usg32 + B15 B16",
+   "kind": "fit",
+   "notes": "Southwest spur. Shields in opposite lanes flank mouth."
+  },
+  {
+   "id": "XA04",
+   "title": "BLM sign",
+   "ENH_m": [
+    612409.55,
+    3824948.12,
+    201.3
+   ],
+   "lonlat": [
+    -115.7746913,
+    34.5601416
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "B17 B32 B33 B35 + NAIP + 3DEP sg outline",
+   "kind": "fit",
+   "notes": "Dark raked side, tan topographic cap and piled black stone footing east of the spur."
+  },
+  {
+   "id": "XA05",
+   "title": "Overflow pad",
+   "ENH_m": [
+    612210.0,
+    3824675.0,
+    200.87
+   ],
+   "lonlat": [
+    -115.7769021,
+    34.557701
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A02 + NAIP",
+   "kind": "fit",
+   "notes": "Asphalt apron on northwest side, thin island beside through road."
+  },
+  {
+   "id": "XA06",
+   "title": "Main lot island",
+   "ENH_m": [
+    611807.0,
+    3824609.0,
+    203.82
+   ],
+   "lonlat": [
+    -115.7813026,
+    34.5571499
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A01 A14 + NAIP",
+   "kind": "fit",
+   "notes": "Rounded turn around a low open centre. Leave space between angled parking and rail."
+  },
+  {
+   "id": "XA07",
+   "title": "Twin vault",
+   "ENH_m": [
+    611801.1,
+    3824627.48,
+    203.73
+   ],
+   "lonlat": [
+    -115.7813645,
+    34.5573171
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A03 A04 A06 A09 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Cream shed, opposing brown doors and dark flues north of the paved turn."
+  },
+  {
+   "id": "XA08",
+   "title": "North picnic shelter",
+   "ENH_m": [
+    611777.41,
+    3824632.97,
+    203.48
+   ],
+   "lonlat": [
+    -115.781622,
+    34.5573692
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A06 A09 A10 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Short spur from toilet and roofed notice case."
+  },
+  {
+   "id": "XA09",
+   "title": "West paired shelter one",
+   "ENH_m": [
+    611768.68,
+    3824599.38,
+    203.23
+   ],
+   "lonlat": [
+    -115.7817215,
+    34.5570673
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A11 A12 A13 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Two ribbed shade roofs on separate pads. Offset them."
+  },
+  {
+   "id": "XA10",
+   "title": "West paired shelter two",
+   "ENH_m": [
+    611776.22,
+    3824591.72,
+    203.25
+   ],
+   "lonlat": [
+    -115.7816404,
+    34.5569974
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A11 A12 A13 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Pad set southeast of companion."
+  },
+  {
+   "id": "XA11",
+   "title": "South picnic shelter",
+   "ENH_m": [
+    611810.49,
+    3824578.05,
+    203.26
+   ],
+   "lonlat": [
+    -115.7812687,
+    34.5568704
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A11 A14 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Fourth shelter by south row of car spaces."
+  },
+  {
+   "id": "XA12",
+   "title": "Overlook shelter",
+   "ENH_m": [
+    611849.78,
+    3824499.87,
+    207.83
+   ],
+   "lonlat": [
+    -115.7808508,
+    34.5561613
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A14 A15 A16 A17 A18 + NAIP + 3DEP si outline",
+   "kind": "fit",
+   "notes": "Detached polygonal roof with four seats and pale rails on sinuous walk."
+  },
+  {
+   "id": "XA13",
+   "title": "Trailhead",
+   "ENH_m": [
+    611793.71,
+    3824610.35,
+    203.39
+   ],
+   "lonlat": [
+    -115.7814473,
+    34.5571635
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg37 2487689 + BLM CA RECS 224 + A19",
+   "kind": "inventory",
+   "notes": "Different access from the south overlook. End real vehicle cues here. XA32 marks the separate kiosk roof."
+  },
+  {
+   "id": "XA14",
+   "title": "Basalt constriction",
+   "ENH_m": [
+    611442.96,
+    3823885.83,
+    207.96
+   ],
+   "lonlat": [
+    -115.7853647,
+    34.5506693
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg37 + B40",
+   "kind": "rail",
+   "notes": "Dark knolls on sandy tread. Keep occasional narrow trail-marker silhouettes.",
+   "station_m": 2475
+  },
+  {
+   "id": "XA15",
+   "title": "Foot survey seam",
+   "ENH_m": [
+    610972.28,
+    3823593.31,
+    214.32
+   ],
+   "lonlat": [
+    -115.7905318,
+    34.5480828
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg37 2487689 and 2487688",
+   "kind": "rail",
+   "notes": "Two official surveyed ends are 5.73 m apart in plan. Game join spans the gap.",
+   "station_m": 3261.6
+  },
+  {
+   "id": "XA16",
+   "title": "Breach climb",
+   "ENH_m": [
+    610798.71,
+    3823226.57,
+    246.43
+   ],
+   "lonlat": [
+    -115.792471,
+    34.5447949
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg37 + B01",
+   "kind": "rail",
+   "notes": "Use the mapped branch in the stage. Separate switchback scars visible in the imagery have uncertain status.",
+   "station_m": 3840
+  },
+  {
+   "id": "XA17",
+   "title": "Rim high point",
+   "ENH_m": [
+    610983.5,
+    3823358.5,
+    288.51
+   ],
+   "lonlat": [
+    -115.7904402,
+    34.5459645
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "3DEP full census",
+   "kind": "dem",
+   "notes": "Local DEM maximum on the north rim, not the official site pin."
+  },
+  {
+   "id": "XA18",
+   "title": "West pale floor patch",
+   "ENH_m": [
+    610951.84,
+    3823244.42,
+    256.57
+   ],
+   "lonlat": [
+    -115.7908001,
+    34.5449394
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "B44 B48 B54 + NAIP + 3DEP floor check",
+   "kind": "fit",
+   "notes": "Longer chalky lens. Ground median H256.57. Leave a low separating lip."
+  },
+  {
+   "id": "XA19",
+   "title": "East pale floor patch",
+   "ENH_m": [
+    610998.21,
+    3823219.27,
+    254.71
+   ],
+   "lonlat": [
+    -115.7902981,
+    34.5447076
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "B44 B48 B54 + NAIP + 3DEP floor check",
+   "kind": "fit",
+   "notes": "Smaller round light patch east of the separating lip."
+  },
+  {
+   "id": "XA20",
+   "title": "Southern rim finish",
+   "ENH_m": [
+    610952.63,
+    3823125.19,
+    286.82
+   ],
+   "lonlat": [
+    -115.790807,
+    34.5438643
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg37 2487684 + B44 B48",
+   "kind": "rail",
+   "notes": "High finish before the mapped line turns down into the bowl.",
+   "station_m": 4490.7
+  },
+  {
+   "id": "XA21",
+   "title": "Crater Ditch",
+   "ENH_m": [
+    612037.49,
+    3825087.93,
+    203.49
+   ],
+   "lonlat": [
+    -115.7787277,
+    34.5614428
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "54C0271 + NAIP + 3DEP ca outline",
+   "kind": "fit",
+   "notes": "Separate, approximately 29.6 by 8.5 m five-span highway bridge west of the entrance."
+  },
+  {
+   "id": "XA22",
+   "title": "Route 66 grade crossing",
+   "ENH_m": [
+    614530.0,
+    3824521.0,
+    191.53
+   ],
+   "lonlat": [
+    -115.7516399,
+    34.5560566
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg38 1311981 area + NAIP",
+   "kind": "fit",
+   "notes": "Parallel railway tracks cut across the road west of the shops. Context only."
+  },
+  {
+   "id": "XA23",
+   "title": "Fuel canopy",
+   "ENH_m": [
+    615225.34,
+    3824809.65,
+    194.9
+   ],
+   "lonlat": [
+    -115.7440233,
+    34.5585813
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "V19 V30 + NAIP + 3DEP ro outline",
+   "kind": "fit",
+   "notes": "Broad shallow red fascia, canopy posts, pumps and separate raised CAFE lettering."
+  },
+  {
+   "id": "XA24",
+   "title": "Glazed lobby",
+   "ENH_m": [
+    615260.95,
+    3824831.53,
+    195.55
+   ],
+   "lonlat": [
+    -115.7436323,
+    34.5587746
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "V43 V52 V54 + NAIP + 3DEP ro outline",
+   "kind": "fit",
+   "notes": "Thin rising roof, tall glass panes and narrow posts."
+  },
+  {
+   "id": "XA25",
+   "title": "Tall neon marker",
+   "ENH_m": [
+    615283.66,
+    3824810.91,
+    195.07
+   ],
+   "lonlat": [
+    -115.7433876,
+    34.5585861
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "V01 V12 V38 V42 V54 + NAIP + 3DEP ro outline",
+   "kind": "fit",
+   "notes": "Highest laser sample 13.27 m above grade. Owner history gives 50 ft nominal. See the per-panel fit before scaling."
+  },
+  {
+   "id": "XA26",
+   "title": "Cabin row",
+   "ENH_m": [
+    615305.0,
+    3824838.0,
+    195.59
+   ],
+   "lonlat": [
+    -115.7431513,
+    34.558828
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "V15 V46 V47 V53 + NAIP",
+   "kind": "fit",
+   "notes": "Six distinct small light roofs in the orthophoto. Treat interiors and operation as unknown."
+  },
+  {
+   "id": "XA27",
+   "title": "Village shield pair",
+   "ENH_m": [
+    615225.0,
+    3824781.0,
+    194.29
+   ],
+   "lonlat": [
+    -115.7440309,
+    34.558323
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "V27 V34 V39 + NAIP",
+   "kind": "fit",
+   "notes": "Town pavement pair is additional to the one at the Crater Road junction."
+  },
+  {
+   "id": "XA28",
+   "title": "Overflow approach",
+   "ENH_m": [
+    612331.87,
+    3824830.86,
+    200.79
+   ],
+   "lonlat": [
+    -115.7755534,
+    34.5590929
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "Usg32 + NAIP",
+   "kind": "rail",
+   "notes": "Watch the cone from the spur as the pale road changes to deep asphalt.",
+   "station_m": 740
+  },
+  {
+   "id": "XA29",
+   "title": "Overlook path bend",
+   "ENH_m": [
+    611850.45,
+    3824538.33,
+    205.98
+   ],
+   "lonlat": [
+    -115.7808384,
+    34.556508
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "A15 A16 + NAIP + 3DEP si rail",
+   "kind": "fit",
+   "notes": "Rail turns gently away from the parking shelf."
+  },
+  {
+   "id": "XA30",
+   "title": "Trail rest shade on the apron",
+   "ENH_m": [
+    611470.48,
+    3824130.44,
+    207.04
+   ],
+   "lonlat": [
+    -115.7850327,
+    34.5528717
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "3DEP walk5",
+   "kind": "fit",
+   "notes": "Use XA30 in structures.json. B61 gives the slat and bench vocabulary. Location is based on 3DEP returns and matching 2024 orthophoto shadows. This individual photo could depict either shelter."
+  },
+  {
+   "id": "XA31",
+   "title": "Trail rest shade near cone",
+   "ENH_m": [
+    610924.58,
+    3823560.96,
+    216.33
+   ],
+   "lonlat": [
+    -115.7910558,
+    34.5477963
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "3DEP walk14",
+   "kind": "fit",
+   "notes": "Use XA31 in structures.json. B61 gives the slat and bench vocabulary. Location is based on 3DEP returns and matching 2024 orthophoto shadows. This individual photo could depict either shelter."
+  },
+  {
+   "id": "XA32",
+   "title": "Trail kiosk roof",
+   "ENH_m": [
+    611756.56,
+    3824596.8,
+    203.31
+   ],
+   "lonlat": [
+    -115.7818539,
+    34.5570453
+   ],
+   "heightSource": "x61y383D23",
+   "basis": "3DEP si",
+   "kind": "fit",
+   "notes": "Use XA13.kiosk in structures.json. A19. Small sparse gable on the walk, west of the recreation inventory point. Match the timber framing separately."
+  }
+ ]
+}

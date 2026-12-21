@@ -1,0 +1,41 @@
+{
+ "method": "Distances from samples at 5 m intervals plus each end to the other continuous polyline in EPSG:26911. These measure disagreement, not absolute accuracy.",
+ "comparisons": [
+  {
+   "pair": "Dunes Road, USGS NPS vs San Bernardino",
+   "against": "kelso-Sbc.json 1780569 1753816 1792189 1757474 reversed",
+   "A_m": 6117.98,
+   "B_m": 6135.9,
+   "A_to_B": {
+    "median_m": 1.82,
+    "p95_m": 2.33,
+    "max_m": 5.16,
+    "maxAtStation_m": 6118.0
+   },
+   "B_to_A": {
+    "median_m": 1.82,
+    "p95_m": 2.35,
+    "max_m": 19.82,
+    "maxAtStation_m": 6135.9
+   }
+  },
+  {
+   "pair": "Dunes Road, USGS NPS vs Caltrans, trimmed to nearest mapped endpoint",
+   "against": "kelso-Ca.json 325239 reversed, remaining western line excluded",
+   "A_m": 6117.98,
+   "B_m": 6114.72,
+   "A_to_B": {
+    "median_m": 2.98,
+    "p95_m": 3.99,
+    "max_m": 5.06,
+    "maxAtStation_m": 3000.0
+   },
+   "B_to_A": {
+    "median_m": 2.98,
+    "p95_m": 4.0,
+    "max_m": 5.03,
+    "maxAtStation_m": 3000.0
+   }
+  }
+ ]
+}

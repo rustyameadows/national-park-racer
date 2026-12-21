@@ -1,0 +1,53 @@
+{
+ "epsg": 26911,
+ "vertical": "NAVD88 metres",
+ "evidence": "USGS 3DEP CA_FEMAR9Southeast_D24 point-cloud controls. See sources.json, anchors.json and the field notes.",
+ "meaning": "All ENH are absolute E,N,orthometric height. Open ordered rings follow roof edges or deck edges, without repeating first point. Exterior envelopes only. terrainCentre uses the bare-earth DEM and can be below a bridge. AGL by subtraction. Hundredths preserve fit, not survey accuracy. Partial or inferred surfaces marked. Source names map to the point-cloud index.",
+ "features": {
+  "XK05": {
+   "label": "Trailhead vault roof",
+   "source": "kt",
+   "quality": "strong",
+   "terrainCentre_ENH_m": [
+    618891.74,
+    3861891.07,
+    796.51
+   ],
+   "corners_ENH_m": [
+    [
+     618891.59,
+     3861887.63,
+     798.48
+    ],
+    [
+     618895.16,
+     3861891.51,
+     798.52
+    ],
+    [
+     618891.9,
+     3861894.51,
+     798.5
+    ],
+    [
+     618888.33,
+     3861890.63,
+     798.45
+    ]
+   ],
+   "ridge_ENH_m": [
+    [
+     618893.35,
+     3861889.54,
+     799.17
+    ],
+    [
+     618890.1,
+     3861892.55,
+     799.14
+    ]
+   ],
+   "notes": "Distinct shallow pitched double-plane roof east of foot entry. Approximate 5.27 by 4.43 m eave. Match the darker northeast plane and northwestern shadow in the ortho. Door facing, wall widths, finish and vent count unresolved. No second shade structure confirmed."
+  }
+ }
+}

@@ -1,0 +1,249 @@
+{
+ "region": "artists",
+ "epsg": 26911,
+ "vertical": "NAVD88 orthometric metres",
+ "usage": "Hand-fit scenic reference. Base coordinates sample 1 m USGS 3DEP bare earth. The photograph establishes design. Gate and reflector positions use D24 returns. Other positions rely on spatial context and repeated overhead marks. Figures following planTolerance are judgement calls. Nothing establishes a present-day operating condition.",
+ "entry": {
+  "source": [
+   "E18",
+   "xe",
+   "ds",
+   "artists/3611642_nw.tif"
+  ],
+  "position_ENH_m": [
+   515278.1,
+   4020566.9,
+   -47.6
+  ],
+  "planTolerance_m": 3,
+  "face": "Small timber support with a flat dark-brown weathered board, fine warm rim and two exposed bolt heads. ENTRANCE in narrow dark capitals on a pale right arrow. Grey-backed second blade. Reverse message unknown.",
+  "estimatedBoardWH_m": [
+   0.65,
+   0.3
+  ],
+  "scaleCaution": "Low confidence from post width and perspective.",
+  "correction": "The far side of the northern arm is visible behind the arrow in E18. Retire the old south-shoulder candidate for this arrow. Another dark mark on that shoulder has no verified face."
+ },
+ "gates": [
+  {
+   "side": "north",
+   "raisedReturns": 32,
+   "source": [
+    "E18",
+    "xe"
+   ],
+   "topAxis_ENH_m": [
+    [
+     515280.22,
+     4020565.36,
+     -46.78
+    ],
+    [
+     515282.2,
+     4020568.21,
+     -46.74
+    ]
+   ],
+   "ground_ENH_m": [
+    [
+     515280.22,
+     4020565.36,
+     -47.74
+    ],
+    [
+     515282.2,
+     4020568.21,
+     -47.46
+    ]
+   ],
+   "span_m": 3.47,
+   "planTolerance_m": 0.4,
+   "notes": "E18 shows a thin black tube projecting past an end, narrow pale reflective bands and a diagonal brace. A small red no-entry disc with a pale crossbar is on a grey octagonal plate. The plate may face away from the approaching driver. Open position only. Hinge sense and operational state unresolved."
+  },
+  {
+   "side": "south",
+   "raisedReturns": 23,
+   "source": [
+    "xe"
+   ],
+   "topAxis_ENH_m": [
+    [
+     515282.35,
+     4020558.24,
+     -46.95
+    ],
+    [
+     515285.66,
+     4020558.06,
+     -46.87
+    ]
+   ],
+   "ground_ENH_m": [
+    [
+     515282.35,
+     4020558.24,
+     -47.74
+    ],
+    [
+     515285.66,
+     4020558.06,
+     -47.59
+    ]
+   ],
+   "span_m": 3.31,
+   "planTolerance_m": 0.4,
+   "notes": "Plausible second gate arm from the return line. No matching close photograph. Omit decorative hardware and a second disc until confirmed. Open position only. Hinge sense and operational state unresolved."
+  }
+ ],
+ "offLane": [
+  {
+   "id": "Badwater southbound",
+   "source": [
+    "S02",
+    "gg-2016",
+    "gg-2018",
+    "gg-2020",
+    "gg-2022",
+    "artists/3611642_nw.tif"
+   ],
+   "position_ENH_m": [
+    515163.0,
+    4020741.0,
+    -47.55
+   ],
+   "planTolerance_m": 4,
+   "quality": "Candidate only. Site from persistent airborne marks and relative order. No isolated matching lidar surface.",
+   "notes": "Two timber posts. Brown left arrow guide reading Artist Drive. Separate white panel below, LENGTH RESTRICTION and 25 ft. Maximum Length. Historical wording only."
+  },
+  {
+   "id": "First speed panel",
+   "source": [
+    "S05",
+    "gg-2016",
+    "gg-2018",
+    "gg-2020",
+    "gg-2022",
+    "artists/3611642_nw.tif"
+   ],
+   "position_ENH_m": [
+    515359.0,
+    4020581.5,
+    -44.89
+   ],
+   "planTolerance_m": 4,
+   "quality": "Candidate only. Site from persistent airborne marks and relative order. No isolated matching lidar surface.",
+   "notes": "White rectangular SPEED LIMIT 25 board on one post. Right shoulder.",
+   "stage_s_m": 104.1,
+   "right_m": 7.71
+  },
+  {
+   "id": "Distance guide",
+   "source": [
+    "S05",
+    "gg-2016",
+    "gg-2018",
+    "gg-2020",
+    "gg-2022",
+    "artists/3611642_nw.tif"
+   ],
+   "position_ENH_m": [
+    515382.5,
+    4020589.8,
+    -44.03
+   ],
+   "planTolerance_m": 4,
+   "quality": "Candidate only. Site from persistent airborne marks and relative order. No isolated matching lidar surface.",
+   "notes": "Brown board on the right shoulder facing approaching traffic. Top band Artist’s Palette 5 mi above a fine pale rule, then Day Use Area and four small panels. Fine copy unresolved. One support visible. Opposite foot obscured.",
+   "stage_s_m": 129.02,
+   "right_m": 8.01
+  }
+ ],
+ "firstHill": {
+  "source": [
+   "E19",
+   "E20",
+   "S06",
+   "he"
+  ],
+  "kerb_ENH_m": [
+   [
+    517379.07,
+    4020822.7,
+    95.06
+   ],
+   [
+    517384.84,
+    4020828.26,
+    95.7
+   ],
+   [
+    517397.15,
+    4020841.38,
+    97.17
+   ],
+   [
+    517406.65,
+    4020851.67,
+    98.34
+   ],
+   [
+    517420.96,
+    4020866.63,
+    100.04
+   ],
+   [
+    517423.1,
+    4020869.15,
+    100.29
+   ]
+  ],
+  "length_m": 64.02,
+  "notes": "A low, dark southeast edge with white diagonal stall dividers, followed by loose pale rock. No high wall is visible here. Retain the yellow-left and white-right edge paint on intact one-way pavement."
+ },
+ "spur": {
+  "source": [
+   "jg-2018",
+   "jg-2020",
+   "jg-2022",
+   "artists/3611642_ne.tif",
+   "pr",
+   "E23",
+   "E24",
+   "E25"
+  ],
+  "returnBar_ENH_m": [
+   [
+    517430.6,
+    4024327.4,
+    174.6
+   ],
+   [
+    517432.25,
+    4024330.2,
+    174.49
+   ]
+  ],
+  "barLength_m": 3.25,
+  "planTolerance_m": 0.9,
+  "shoulderBand_ENH_m": [
+   [
+    517430.0,
+    4024335.0,
+    174.14
+   ],
+   [
+    517445.0,
+    4024328.0,
+    175.7
+   ],
+   [
+    517468.0,
+    4024317.0,
+    177.08
+   ]
+  ],
+  "shoulderTolerance_m": 2.0,
+  "notes": "Short white transverse bar on the half returning west from the lot. The 2018–24 high-contrast line ends before the other half. Dark, separated shoulder marks run roughly parallel to the northern lip. Individual stones are plausible. No reliable count, continuous kerb, masonry wall or rail. Do not infer a STOP sign, second stop bar or a duplicate of S05.",
+  "unresolvedFace": "No close, independently placed shot verified the present fork board. S03 shows a broad sloped interpretive panel titled A Palette of Color. Exact position unknown. P12 is an archival image. Leave both unplaced."
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "source": "USGS 3DEP CA_FEMALevee_2_D23, point-clouds.json group ro. 2024 NAIP plan check. V20 V40 V52 V54 in photo-register.csv.",
+ "epsg": 26911,
+ "vertical": "NAVD88 orthometric metres",
+ "use": "Supplement to XA23–XA26. Exterior silhouette controls only. No present operation, ownership, exact tank contents or access inferred.",
+ "mast": {
+  "centreAtTerrain_ENH_m": [
+   615273.08,
+   3824841.96,
+   195.78
+  ],
+  "upperReturns_ENH_m": [
+   [
+    615272.94,
+    3824841.87,
+    241.6
+   ],
+   [
+    615273.22,
+    3824842.04,
+    240.77
+   ]
+  ],
+  "highSampleAboveGround_m": 45.82,
+  "quality": "two high samples + ortho shadow + ground photographs",
+  "notes": "Narrow open lattice with a gentle taper behind the first cabin. Cross bracing is visible through the tower. Add a small projecting side arm as seen in V20 and V40. Sparse returns constrain the mast axis and approximate height only. Allow a few metres of plan and height uncertainty. No measured foot spread or panel count. The tips of several ground photographs are cropped."
+ },
+ "palms": [
+  {
+   "name": "west",
+   "crownProjection_ENH_m": [
+    615255.54,
+    3824844.26,
+    195.71
+   ],
+   "crownEnvelopeMinMax_ENH_m": [
+    [
+     615254.61,
+     3824843.42,
+     206.58
+    ],
+    [
+     615256.54,
+     3824845.32,
+     207.61
+    ]
+   ],
+   "crownReturnCount": 46,
+   "highSampleAboveGround_m": 11.9
+  },
+  {
+   "name": "east",
+   "crownProjection_ENH_m": [
+    615260.41,
+    3824841.8,
+    195.57
+   ],
+   "crownEnvelopeMinMax_ENH_m": [
+    [
+     615259.43,
+     3824840.56,
+     202.52
+    ],
+    [
+     615261.5,
+     3824842.9,
+     203.71
+    ]
+   ],
+   "crownReturnCount": 55,
+   "highSampleAboveGround_m": 8.14
+  }
+ ],
+ "palmNotes": "V40 confirms two palms, west taller than east. V52 shows the upper fringe clearing the angled roof. Projected centres refer to crown position. Model a narrow leaning stem and hanging brown skirts, using the visible green fan for the top. Trunk roots unresolved, especially under the rear porch. Preserve clearance to the roof by adjusting the base, not the high points.",
+ "tankPlatform": {
+  "centreAtTerrain_ENH_m": [
+   615232.15,
+   3824891.75,
+   197.1
+  ],
+  "deckCorners_ENH_m": [
+   [
+    615238.36,
+    3824888.26,
+    206.65
+   ],
+   [
+    615226.28,
+    3824887.73,
+    206.65
+   ],
+   [
+    615225.95,
+    3824895.2,
+    206.65
+   ],
+   [
+    615238.03,
+    3824895.73,
+    206.65
+   ]
+  ],
+  "deckSampleCount": 943,
+  "deckAboveGround_m": 9.55,
+  "westRim": {
+   "centre_EN_m": [
+    615229.26,
+    3824891.44
+   ],
+   "radius_m": 2.32,
+   "upper_H_m": 208.82,
+   "notes": "Rust-coloured low open or partial tank. Ring fit from 82 points with median radial residual 0.11 m. Interior and exact side profile unknown."
+  },
+  "eastTank": {
+   "centre_EN_m": [
+    615235.05,
+    3824891.32
+   ],
+   "radius_m": 1.9,
+   "upper_H_m": 210.64,
+   "notes": "Taller pale cylinder with a narrow outer rim. Slight top crown suggested by clustered heights. Adjacent bright circular dish or plate on the road side, identification approximate."
+  },
+  "eastAttachment": {
+   "upperEnvelopeMinMax_ENH_m": [
+    [
+     615236.57,
+     3824888.51,
+     209.06
+    ],
+    [
+     615238.62,
+     3824890.4,
+     209.93
+    ]
+   ],
+   "notes": "Small reflective cluster, partly contiguous with east tank. Confirm exact dish orientation from the ground views before sculpting."
+  },
+  "quality": "deck outline and heights from returns, interior construction interpreted from V20 V40 V54",
+  "notes": "About 60 m north of the lobby centre. Dark slender steel uprights with X bracing and thin rails around the deck. Leave the undercroft open, including the skyline gap behind the cabin roofs. The visible narrow side panel, rails, ladder and bracing count are photographic details. Do not make it part of the tall tower."
+ }
+}

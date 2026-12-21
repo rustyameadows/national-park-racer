@@ -1,0 +1,2342 @@
+{
+ "credit": "U.S. Geological Survey, 3D Elevation Program. D23 via USGS on AWS EPT and original TNM tiles. D24 via original TNM tiles.",
+ "extent": "Requested study windows only. E,N metres in NAD83 UTM zone 11N. D23 EPT x,y transformed from EPSG:3857. Raw LAZ Eastings and Northings handled as UTM 11N, NAD83(2011). H NAVD88 orthometric metres.",
+ "ept": {
+  "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept.json",
+  "sha256": "ba0670ae5a886e4143ca65559b9c83f5111ca05e7bee5d8bd9895031c1727e62",
+  "bytes": 2531,
+  "utc": "2026-12-20T23:01:09+00:00"
+ },
+ "groups": {
+  "br": {
+   "region": "amboy",
+   "extent_EN_m": [
+    612618.0,
+    3824863.5,
+    612694.0,
+    3824928.5
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-95-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-95-47-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-765-375-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-766-375-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1531-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1532-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3064-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-191-93-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-382-187-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-383-187-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-765-376-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-766-376-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1531-752-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1532-752-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1504-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1505-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3064-1505-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-191-94-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-382-188-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-383-188-254.laz"
+   ]
+  },
+  "ca": {
+   "region": "amboy",
+   "extent_EN_m": [
+    612002.0,
+    3825064.0,
+    612070.0,
+    3825114.0
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-95-47-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-762-376-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-762-377-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1524-753-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1524-754-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1525-753-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1525-754-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1507-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1508-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1509-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3049-1507-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3050-1507-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3050-1509-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-190-94-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-381-188-254.laz"
+   ]
+  },
+  "ro": {
+   "region": "amboy",
+   "extent_EN_m": [
+    615165.0,
+    3824710.0,
+    615365.0,
+    3824910.0
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-3-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-6-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-12-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-24-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-48-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-97-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-780-374-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-780-375-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-781-374-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-781-375-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1560-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1560-750-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1560-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1561-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1561-750-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1561-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1562-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1562-750-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1562-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1563-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1563-750-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1563-751-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3121-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3121-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1500-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1503-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-195-93-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-390-187-254.laz"
+   ]
+  },
+  "sg": {
+   "region": "amboy",
+   "extent_EN_m": [
+    612390.0,
+    3824928.5,
+    612428.0,
+    3824967.5
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-95-47-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-764-376-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1528-752-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1528-753-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1529-752-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1529-753-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3057-1505-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-191-94-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-382-188-254.laz"
+   ]
+  },
+  "rr": {
+   "region": "amboy",
+   "extent_EN_m": [
+    614500.0,
+    3824491.5,
+    614560.0,
+    3824550.5
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-3-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-6-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-12-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-24-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-48-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-97-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-776-373-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1552-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1553-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3105-1494-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3105-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3106-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3107-1494-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3107-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-194-93-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-388-186-254.laz"
+   ]
+  },
+  "si": {
+   "region": "amboy",
+   "extent_EN_m": [
+    611710.0,
+    3824485.0,
+    611898.0,
+    3824675.0
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-95-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-760-373-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-760-374-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-761-373-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-761-374-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1520-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1520-748-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1520-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1521-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1521-748-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1521-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1522-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1522-748-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1522-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1523-747-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1523-748-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1523-749-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3041-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3041-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1494-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1498-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3043-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1494-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1495-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1497-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1498-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1499-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-190-93-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-380-186-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-380-187-254.laz"
+   ]
+  },
+  "walk5": {
+   "region": "amboy",
+   "extent_EN_m": [
+    611459.0,
+    3824118.0,
+    611481.0,
+    3824142.0
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-94-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-758-371-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-759-371-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1517-742-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1517-743-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1518-742-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1518-743-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1519-742-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1519-743-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1485-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1487-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-189-92-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-379-185-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-758-372-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-759-372-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1517-744-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1518-744-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1519-744-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1489-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-189-93-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-379-186-254.laz"
+   ]
+  },
+  "walk14": {
+   "region": "amboy",
+   "extent_EN_m": [
+    610913.0,
+    3823549.0,
+    610935.0,
+    3823573.0
+   ],
+   "files": [
+    "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-22-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-94-45-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/7-94-46-63.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-755-367-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1511-735-1019.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3022-1471-2038.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-188-91-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-377-183-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-755-368-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1511-736-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1511-737-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1511-737-1019.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3023-1473-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-188-92-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-377-184-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-756-367-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1512-735-1019.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1513-735-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1513-735-1019.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3024-1471-2038.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3027-1471-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-189-91-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-378-183-254.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/10-756-368-509.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1512-736-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1512-737-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1513-736-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/11-1513-737-1018.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3024-1473-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3025-1472-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3025-1475-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3026-1474-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3026-1475-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/12-3027-1473-2037.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/8-189-92-127.laz",
+    "ept/CA_FEMALevee_2_D23/ept-data/9-378-184-254.laz"
+   ]
+  },
+  "aj": {
+   "region": "amboy",
+   "extent_EN_m": [
+    612309.0,
+    3824925.5,
+    612509.0,
+    3825020.5
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMALevee_D23_61168248.laz"
+   ]
+  },
+  "al": {
+   "region": "amboy",
+   "extent_EN_m": [
+    611725.0,
+    3824554.5,
+    611885.0,
+    3824651.5
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMALevee_D23_61168238.laz"
+   ]
+  },
+  "av": {
+   "region": "amboy",
+   "extent_EN_m": [
+    612120.0,
+    3824596.5,
+    612300.0,
+    3824751.5
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMALevee_D23_61168238.laz",
+    "pc/USGS_LPC_CA_FEMALevee_D23_61168248.laz"
+   ]
+  },
+  "kt": {
+   "region": "kelso",
+   "extent_EN_m": [
+    618834.0,
+    3861825.0,
+    618946.0,
+    3861937.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU180610.laz"
+   ]
+  },
+  "ka": {
+   "region": "kelso",
+   "extent_EN_m": [
+    618781.5,
+    3861820.5,
+    618946.5,
+    3861933.5
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU180610.laz"
+   ]
+  },
+  "kj": {
+   "region": "kelso",
+   "extent_EN_m": [
+    623327.0,
+    3862828.0,
+    623529.0,
+    3862976.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU230620.laz"
+   ]
+  },
+  "pa": {
+   "region": "artists",
+   "extent_EN_m": [
+    517646.0,
+    4024259.0,
+    517708.0,
+    4024321.0
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170240.laz"
+   ]
+  },
+  "pr": {
+   "region": "artists",
+   "extent_EN_m": [
+    517395.0,
+    4024145.0,
+    517771.0,
+    4024425.0
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170240.laz"
+   ]
+  },
+  "ds": {
+   "region": "artists",
+   "extent_EN_m": [
+    515252.0,
+    4020525.0,
+    515302.0,
+    4020575.0
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150200.laz"
+   ]
+  },
+  "xe": {
+   "region": "artists",
+   "extent_EN_m": [
+    515191.0,
+    4020497.0,
+    515409.0,
+    4020627.0
+   ],
+   "files": [
+    "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150200.laz"
+   ]
+  },
+  "he": {
+   "region": "artists",
+   "extent_EN_m": [
+    517308.0,
+    4020762.0,
+    517528.0,
+    4020922.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170200.laz"
+   ]
+  },
+  "dip": {
+   "region": "artists",
+   "extent_EN_m": [
+    518271.0,
+    4023316.0,
+    518451.0,
+    4023496.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA180230.laz"
+   ]
+  },
+  "low": {
+   "region": "artists",
+   "extent_EN_m": [
+    515660.0,
+    4025005.0,
+    515990.0,
+    4025225.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150250.laz"
+   ]
+  },
+  "knifeCut": {
+   "region": "artists",
+   "extent_EN_m": [
+    516001.0,
+    4025790.0,
+    516239.0,
+    4026000.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160250.laz"
+   ]
+  },
+  "exitCut": {
+   "region": "artists",
+   "extent_EN_m": [
+    516057.0,
+    4026000.0,
+    516233.0,
+    4026320.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160260.laz"
+   ]
+  },
+  "salt": {
+   "region": "artists",
+   "extent_EN_m": [
+    514384.0,
+    4026543.0,
+    514464.0,
+    4026623.0
+   ],
+   "files": [
+    "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA140260.laz"
+   ]
+  }
+ },
+ "files": {
+  "ept/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/0-0-0-0.laz",
+   "sha256": "de450004ed84cce5ac6c81f845a074787d5758a3556327efa4cf62c983bc3217",
+   "bytes": 26801,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 1665
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/1-1-0-0.laz",
+   "sha256": "866340d4ba694b743db035245719e1dcf1a8b0c11fbc0d0cf42448344ad45b80",
+   "bytes": 47730,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 3336
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/2-2-1-1.laz",
+   "sha256": "55036ec9d3b8410d480377711afe5fabeaa2b683556e5f19f53122d39a54b3dc",
+   "bytes": 80917,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 5939
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/3-5-2-3.laz",
+   "sha256": "1ee143e1f63854b240a459783861c1b9edd67528df9e9389949423c688e20f5d",
+   "bytes": 70403,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 5373
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/4-11-5-7.laz",
+   "sha256": "f9a0f79be7ed3ae7ffcd3a6cb98847ae26f6ea897ff585ce6b053bda22a597e5",
+   "bytes": 237345,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 18747
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/5-23-11-15.laz",
+   "sha256": "07110bc5a4e5fdd7f3a0aa4afe56b2fe29a9a7be818612add87eb69ecd7fa82d",
+   "bytes": 235778,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 19237
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/6-47-23-31.laz",
+   "sha256": "f41fd29d0218ffbc63e0a81a9baafc286d0a366d7eca58cf7ce20d028b42c654",
+   "bytes": 200690,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 17469
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/7-95-46-63.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/7-95-46-63.laz",
+   "sha256": "59b0bcc770f138f75756c48f815998b978561424c62a4fa937171c8440ee7406",
+   "bytes": 183817,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 16920
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/7-95-47-63.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/7-95-47-63.laz",
+   "sha256": "59b9fc1279c438bb0043a65859f21c25bc76877ff5d1e4e0d448de58621bde3c",
+   "bytes": 190318,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 17644
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-765-375-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-765-375-509.laz",
+   "sha256": "006414045246ff03e74ab6e00bf88fdcf757f91d9af5ce0ff553798701eef935",
+   "bytes": 127577,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 17231
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-766-375-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-766-375-509.laz",
+   "sha256": "b44b402b935b1a5391f94ec80156ff0b00c9de1ee9368ccb0bd982c8aa4b2d8c",
+   "bytes": 137416,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 18354
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1531-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1531-751-1018.laz",
+   "sha256": "f8653ecf009393938a76ec5da7db46350e86ec974a324f168bf494f7aab35355",
+   "bytes": 254575,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 60203
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1532-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1532-751-1018.laz",
+   "sha256": "22d6922d56808a02ffb2f56d1ab557cea0332d6ab743e80c9019093d75e758d6",
+   "bytes": 245843,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 61147
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3062-1503-2037.laz",
+   "sha256": "c06f8f427d78fefbf3506c6490f7f4b7b2fa62c0c7b477c546638063f07f374e",
+   "bytes": 84117,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 21266
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3064-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3064-1503-2037.laz",
+   "sha256": "4f65aec0180151dad17d8b2408a0c0c02a25d68deb970374a82547fe0269139f",
+   "bytes": 96416,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 22080
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-191-93-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-191-93-127.laz",
+   "sha256": "985d0670964df0fa2c8b4e898c52282f530d000baab71d666bf04342083a592e",
+   "bytes": 164763,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 16772
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-382-187-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-382-187-254.laz",
+   "sha256": "163a5bf022261630e3e34b05defbde2ca553b1f46ea3bf48b7997e46dd4faabb",
+   "bytes": 151423,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 17454
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-383-187-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-383-187-254.laz",
+   "sha256": "4ac48929930a392ce910e449de3c503a342887e38aaebd4c68d348668ec26a5c",
+   "bytes": 158392,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 18229
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-765-376-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-765-376-509.laz",
+   "sha256": "43247c7707a6c6a89370b83bd5691479923f13015b3b28cf8251de8dd7f0e3f7",
+   "bytes": 135402,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 17822
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-766-376-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-766-376-509.laz",
+   "sha256": "d1e6e2e8e4f59d44b21914915516a86ed533ced72f7c47a346e7669fcdd4b14d",
+   "bytes": 135692,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 17681
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1531-752-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1531-752-1018.laz",
+   "sha256": "f8d1e5af6b87353e3350994b70148294b4cdc57bcbfbc1addf8614dd22d00bc3",
+   "bytes": 256847,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 59308
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1532-752-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1532-752-1018.laz",
+   "sha256": "c4833f0011b42982e6300f2fd24ab8acea0369f0864fe1f598248651563b2edd",
+   "bytes": 255636,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 61645
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1504-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3062-1504-2037.laz",
+   "sha256": "83cc08ee60e76677d950ee1b53201c51bee0b785e0d0650bfe760c11db07ce4b",
+   "bytes": 92279,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 21213
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3062-1505-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3062-1505-2037.laz",
+   "sha256": "189e6e183a0fb3e89be6bc4858e951104383b2b317ef0fc0a1ad8a27b5f37965",
+   "bytes": 86468,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 20670
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3064-1505-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3064-1505-2037.laz",
+   "sha256": "2985c81e2792ed226d117b2af46e318cd73a0e5f03a670a6011d6dd7af068209",
+   "bytes": 88741,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 21426
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-191-94-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-191-94-127.laz",
+   "sha256": "cf0fe4c30e5abe5b0a90065d14d22b31c3c5612bf69d8f1e93bf51e836dd59d7",
+   "bytes": 181706,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 18258
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-382-188-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-382-188-254.laz",
+   "sha256": "3dca4e3676230fd968dea46815c8193115c754f161d035294a5beefec516a9c1",
+   "bytes": 158636,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 17994
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-383-188-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-383-188-254.laz",
+   "sha256": "876397294573310534c3f0a966e4fab7036c97b0efbe9c216571e65527945d65",
+   "bytes": 155893,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 17801
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-762-376-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-762-376-509.laz",
+   "sha256": "1287054a1ac59feb96a2db92c6e8d9ca3b602f7450c81676baf60e9276f00dc2",
+   "bytes": 131805,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 17755
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-762-377-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-762-377-509.laz",
+   "sha256": "3a97d3280359d605711841bd4a81d52da797cf27c29bb7f07f92b109338b0fa1",
+   "bytes": 141148,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 18151
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1524-753-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1524-753-1018.laz",
+   "sha256": "50aa40261ee13ef96171731823251c66e038daa248d044cbc11a22177d9fdb21",
+   "bytes": 238666,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 61063
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1524-754-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1524-754-1018.laz",
+   "sha256": "215600fc67ed93cc3c4240e03e85b895c537b4f63b5d302f0b1a4ffdfc358f43",
+   "bytes": 267538,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 60115
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1525-753-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1525-753-1018.laz",
+   "sha256": "5288f69cc81cd988d19c54fbe3ceae24be974d7569e6ea6950ae25b9ba4cc704",
+   "bytes": 258559,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 61039
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1525-754-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1525-754-1018.laz",
+   "sha256": "22b3e7675bf1e3d80d78c682a0ff8d1e6385903b28e515d8c5dbcfa968a7a99f",
+   "bytes": 256324,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 60376
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1507-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3048-1507-2037.laz",
+   "sha256": "e9c8c2653f3a2dfad105771a31b87b78fdd032cd830710b507f8b1ab9b3f2b6f",
+   "bytes": 86526,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 22144
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1508-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3048-1508-2037.laz",
+   "sha256": "2c9c9069353ac3023d3309a8975ede904a6775765f979ce79317bcb7c06e3225",
+   "bytes": 91675,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 21541
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3048-1509-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3048-1509-2037.laz",
+   "sha256": "7e5eec9fcd3cd504e6d6e0434e5ff41abe5220de7ac275bb646d826c7dd02453",
+   "bytes": 99355,
+   "utc": "2026-12-20T23:01:41+00:00",
+   "epsg": 3857,
+   "pointCount": 21387
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3049-1507-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3049-1507-2037.laz",
+   "sha256": "3834cb0a78cb6ae4c5528f26cfc95f74df6b4482141eca47532e1cf18407bfe7",
+   "bytes": 90848,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 22109
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3050-1507-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3050-1507-2037.laz",
+   "sha256": "6a61324892ef6d5e3bcf10a15e9e7f11df587ccc3fd74818f4a0b76e99101460",
+   "bytes": 88073,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 21555
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3050-1509-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3050-1509-2037.laz",
+   "sha256": "60659622faa8718a58d41cec34e46cf0d8294e8365bc9f7a02d7fe41c2034876",
+   "bytes": 85437,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 22046
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-190-94-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-190-94-127.laz",
+   "sha256": "4e1731a83774de9467a23d74460b36dfca0ea78512263d8f73d965499ee560c9",
+   "bytes": 177654,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 17722
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-381-188-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-381-188-254.laz",
+   "sha256": "d0df22be618bb5e691f047fa1e37319df2c356d955c4c974cf3017af0075ec21",
+   "bytes": 152671,
+   "utc": "2026-12-20T23:01:42+00:00",
+   "epsg": 3857,
+   "pointCount": 17468
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/2-3-1-1.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/2-3-1-1.laz",
+   "sha256": "84e5d8ae27c35af6706d69d9450303f166cb554680de80f45c861122d1e12310",
+   "bytes": 113111,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 8364
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/3-6-2-3.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/3-6-2-3.laz",
+   "sha256": "80b2a10ed410e98a502f763a233e3959496171ae593182c68ed72df7660146d3",
+   "bytes": 123265,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 9577
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/4-12-5-7.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/4-12-5-7.laz",
+   "sha256": "b641d10a912350adb64f985560d70c283c8e3c2e72eb63512728e035577ca7a8",
+   "bytes": 326059,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 26126
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/5-24-11-15.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/5-24-11-15.laz",
+   "sha256": "af65caab41ae8cbbacd10e84e689d76aee6c544064fb0e2369b2dc0781dc6286",
+   "bytes": 216780,
+   "utc": "2026-12-20T23:01:35+00:00",
+   "epsg": 3857,
+   "pointCount": 18106
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/6-48-23-31.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/6-48-23-31.laz",
+   "sha256": "6dd1ee70078b15dc83a9e9a3887c386269b4d25cc0d1ed7d12244c73a42696fc",
+   "bytes": 212093,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 18199
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/7-97-46-63.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/7-97-46-63.laz",
+   "sha256": "25a8d93fa29c12d4e5b19e1bb416ca2a475119ee1e96b00a8009d73941022cc2",
+   "bytes": 185521,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 17220
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-780-374-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-780-374-509.laz",
+   "sha256": "9605f95c1ed6a3f7ed931cf5d11a1f2b42b8c972af079e35dc2ef2bbfcaac5a1",
+   "bytes": 134540,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 17790
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-780-375-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-780-375-509.laz",
+   "sha256": "62fb5b086268c2758ff7fd74089a608fa7541edb48111139284c0fbad47fca85",
+   "bytes": 154852,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 19511
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-781-374-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-781-374-509.laz",
+   "sha256": "1a3f8859eca2f240c10024bc62d7f57b44cf5d6baa41f066f9d1bd04b346a0fa",
+   "bytes": 130601,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 17349
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-781-375-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-781-375-509.laz",
+   "sha256": "05746c8db609b69e44b73660406877db6f0ff9340cf5b901df506c3a31c98f30",
+   "bytes": 143532,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 18138
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1560-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1560-749-1018.laz",
+   "sha256": "432d9e78411deb8196562f88c11aa6758c902deaf0648641f52a0c3b455a511e",
+   "bytes": 233809,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 59070
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1560-750-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1560-750-1018.laz",
+   "sha256": "776562ffebd36ff50fac9aec639f6397f7ee09674dad9dc2dcc6ee4ccd1cdf02",
+   "bytes": 237925,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 58784
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1560-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1560-751-1018.laz",
+   "sha256": "178267307fa29ab6bbb4d9623bfe59de8d1abda06d6f43fcfe36e49eadffeda9",
+   "bytes": 239089,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 56733
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1561-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1561-749-1018.laz",
+   "sha256": "d17ebf8121a7b950527fa99baed462c622c30b076e5a2e97d84bf8435e87a52d",
+   "bytes": 234774,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 60449
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1561-750-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1561-750-1018.laz",
+   "sha256": "7e041682bf11ba811edd6af43974b068f821c762ac67c41b79add00c87483e94",
+   "bytes": 258250,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 59664
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1561-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1561-751-1018.laz",
+   "sha256": "3c4a31ec7e0693f73c7f3af8d3b367d3a94be4cbe69c46cb1a9ce52298d7f900",
+   "bytes": 295379,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 60690
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1562-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1562-749-1018.laz",
+   "sha256": "a058e264b40746ee4291bffc2b6c817aed3b877d4d091d42f4f4a7e80dacc440",
+   "bytes": 231023,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 60708
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1562-750-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1562-750-1018.laz",
+   "sha256": "7f978f304463dd96775bddab8094220088a5b4cea32e018ddf866316e68168b8",
+   "bytes": 242738,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 60914
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1562-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1562-751-1018.laz",
+   "sha256": "7b852c21a98fa1c167392891bfc7bd2d7a0d092572fcb459ace4ffedb2cf4974",
+   "bytes": 268095,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 62932
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1563-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1563-749-1018.laz",
+   "sha256": "5b847abc8d80b76f85f7a14a059dd4c1143df9178ac6d8199a09526926d9c6ab",
+   "bytes": 237797,
+   "utc": "2026-12-20T23:01:48+00:00",
+   "epsg": 3857,
+   "pointCount": 59830
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1563-750-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1563-750-1018.laz",
+   "sha256": "aa7847e77aaaddd2a13848121e1289e2cea90570744e07a739c0276958ca7e17",
+   "bytes": 255096,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 62166
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1563-751-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1563-751-1018.laz",
+   "sha256": "5b01dce87f34cf815db5b05f9e2efceae158ce7140c7164300d8833c3c28f310",
+   "bytes": 202633,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 43287
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3121-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3121-1499-2037.laz",
+   "sha256": "3af3bced1c1e72566a951183142169d03c6df78abbd2033c7ec0743bd4c7a5fa",
+   "bytes": 79217,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21206
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3121-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3121-1500-2037.laz",
+   "sha256": "34dc48ce2c8252e96acc47031758370dff28a8d77251441dc5009184d8ae9dd1",
+   "bytes": 80265,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21014
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3122-1499-2037.laz",
+   "sha256": "12a62de58a1689216725445d57b5e9e39407ec4727b6d6316c8f7eebe45fab1a",
+   "bytes": 81530,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21384
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3122-1500-2037.laz",
+   "sha256": "3afbc525452c2494101d22561972b499cf522d2496a1cfda7d540a75ffe5e851",
+   "bytes": 82997,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21067
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3122-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3122-1503-2037.laz",
+   "sha256": "154fdf218854a813c53868a62f8da65d40e0450f2fc8daaf4f189db1b94effb2",
+   "bytes": 90848,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 19465
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3123-1499-2037.laz",
+   "sha256": "8285a3b42cc3845c4edf5eeb2900d0541475fac91d894b601bcf0e6c5cf94a06",
+   "bytes": 84043,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21702
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3123-1500-2037.laz",
+   "sha256": "9ea94fe30e7328608f8ff0f4a0f53d63bf9967caf4ed83f491aead1832f57f0e",
+   "bytes": 89463,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 21520
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3123-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3123-1503-2037.laz",
+   "sha256": "63bafec5d0aae302db0f137b719ca97cbd512f8e565811b386066ccdb30eaa28",
+   "bytes": 97543,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 20285
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3124-1499-2037.laz",
+   "sha256": "bbc6942e116dab58b68f49e8ddac30cdabb04d833ecaf6f19ff77df12a73627e",
+   "bytes": 84662,
+   "utc": "2026-12-20T23:01:49+00:00",
+   "epsg": 3857,
+   "pointCount": 22283
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3124-1500-2037.laz",
+   "sha256": "4c1520aafa48c8319990395c6d731810e7d3a34a60c00e1cc519fbc3ed8d4a00",
+   "bytes": 88898,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 22140
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3124-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3124-1503-2037.laz",
+   "sha256": "43f5200ec0fa0e1e8b99698a2b59f458b170a2adf0ba09bd111389543f98bf56",
+   "bytes": 96299,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 21627
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3125-1499-2037.laz",
+   "sha256": "d52be7acd7c595a2749d98d8efb13bd969c8cd92e23cc131f258c4c00bae6487",
+   "bytes": 83228,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 21250
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3125-1500-2037.laz",
+   "sha256": "7c4cf515ffb7fbac7f8d0a5496e9c1d4631baecdb943e9a422191c6e62903aff",
+   "bytes": 88683,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 21339
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3125-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3125-1503-2037.laz",
+   "sha256": "ae8fba08f9a8695da5c54851ac32c65dac2b6062f6a429c891a7767cd644002e",
+   "bytes": 108809,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 25815
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3126-1499-2037.laz",
+   "sha256": "13619a077c92db4d185d72f37759d184c7f9455d5a2c3f9a79ca31500c6a3180",
+   "bytes": 80865,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 20765
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1500-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3126-1500-2037.laz",
+   "sha256": "fe8525588c58bda187921fa85777595a7f62ad8c88a22fc020856c7fd4d0c01d",
+   "bytes": 83017,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 20525
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3126-1503-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3126-1503-2037.laz",
+   "sha256": "f0487235b27f95cf7a62cb81785399970f4b454b4c8be1b97effc82fd956549d",
+   "bytes": 117526,
+   "utc": "2026-12-20T23:01:50+00:00",
+   "epsg": 3857,
+   "pointCount": 29696
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-195-93-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-195-93-127.laz",
+   "sha256": "071ecac30831e84092db4ded528cf43effc88002a2888bbfa5fef7310b8d66e1",
+   "bytes": 186232,
+   "utc": "2026-12-20T23:01:51+00:00",
+   "epsg": 3857,
+   "pointCount": 18289
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-390-187-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-390-187-254.laz",
+   "sha256": "b7ecb9c20ee3abea64bf0512863c9ff0127e457702e241c1ba0fd94ffe69b057",
+   "bytes": 166771,
+   "utc": "2026-12-20T23:01:51+00:00",
+   "epsg": 3857,
+   "pointCount": 18354
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-764-376-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-764-376-509.laz",
+   "sha256": "217415ae4208e157f19450e836b7e9b870e201d3cf771eb2aaa13a172519bca7",
+   "bytes": 130808,
+   "utc": "2026-12-20T23:01:43+00:00",
+   "epsg": 3857,
+   "pointCount": 17581
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1528-752-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1528-752-1018.laz",
+   "sha256": "642652e9c614205de322a0db93939686158c95ec79c7f3dbd646a0b02cfade4f",
+   "bytes": 189903,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 41536
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1528-753-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1528-753-1018.laz",
+   "sha256": "f3e2a51e9912b0c3d402eab80689dbbdce7f1f417775ee0f07d856e5aaf59040",
+   "bytes": 276849,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 64724
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1529-752-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1529-752-1018.laz",
+   "sha256": "bfcacebfe442b606943e6a3b36e580ae2c83d36664eedb7174cb141f027b0943",
+   "bytes": 266363,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 64742
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1529-753-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1529-753-1018.laz",
+   "sha256": "939a71bd9719a9dda00bca89cd23abe036d43342415c69ffa815ffaff79c52a3",
+   "bytes": 241426,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 59460
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3057-1505-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3057-1505-2037.laz",
+   "sha256": "b48a616c592aed2b56f79160a3dfe292927e3710850981e349d93aafd434c791",
+   "bytes": 106139,
+   "utc": "2026-12-20T23:01:44+00:00",
+   "epsg": 3857,
+   "pointCount": 24582
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-776-373-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-776-373-509.laz",
+   "sha256": "826472ac3eaef65e1656a8796a64a86654be7612c02a190a4c195c0b14a818b0",
+   "bytes": 145846,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 18342
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1552-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1552-747-1018.laz",
+   "sha256": "38c78078cf10a57f72a8df2d74fadf206fb478cc4e7d6cf86ca1cf1586fe732f",
+   "bytes": 231865,
+   "utc": "2026-12-20T23:01:45+00:00",
+   "epsg": 3857,
+   "pointCount": 46915
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1553-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1553-747-1018.laz",
+   "sha256": "f2006e99bb9bdca3ba3095d684885f797d87328d2f2d3ec91ad6f9b211ab11fa",
+   "bytes": 226035,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 46807
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3105-1494-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3105-1494-2037.laz",
+   "sha256": "73f560fc9638beeb7fd76445cbcadb204e26997ef05e5610cd0cbce664c4f581",
+   "bytes": 121055,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 28851
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3105-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3105-1495-2037.laz",
+   "sha256": "345b5e9d1c216bcfee39ffd0e99133fe6383e433232bbe80fac830c64fed34f6",
+   "bytes": 124943,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 28200
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3106-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3106-1495-2037.laz",
+   "sha256": "b293dd90f254e93020b4153996a73d6a9faf5a824374f5b962df2333c803f7b8",
+   "bytes": 109185,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 26580
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3107-1494-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3107-1494-2037.laz",
+   "sha256": "db7749ddd502e64bf59f8054d7a1ce33a34a7ca0f9eadcb89e76a2223217fbd3",
+   "bytes": 114964,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 27177
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3107-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3107-1495-2037.laz",
+   "sha256": "b6598c73014bb3455eb78a4d326d13add69bf35ba4aca2e41871ca075d4ee214",
+   "bytes": 89544,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 21726
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-194-93-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-194-93-127.laz",
+   "sha256": "7f124cf977b7f709520d9460b46fac61928a4110e451a139988c24cc70be9fab",
+   "bytes": 189243,
+   "utc": "2026-12-20T23:01:46+00:00",
+   "epsg": 3857,
+   "pointCount": 18499
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-388-186-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-388-186-254.laz",
+   "sha256": "3c3d48e071c96212d84d292727c6a14e48ecc22f17471ceaa13b584580de133e",
+   "bytes": 159968,
+   "utc": "2026-12-20T23:01:47+00:00",
+   "epsg": 3857,
+   "pointCount": 17818
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-760-373-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-760-373-509.laz",
+   "sha256": "4c908164066910c12619d28248c1f2be8396312b5a894652b39ba77765c6361c",
+   "bytes": 142155,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 18136
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-760-374-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-760-374-509.laz",
+   "sha256": "d741ee5e881feba8df63bc8217edb5be5476ed8bf98e59c5364b7de209be4bc0",
+   "bytes": 153164,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 19165
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-761-373-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-761-373-509.laz",
+   "sha256": "d2f6f981e6e33ff56593ecf39b15190e7061f288c734a75fde586433fc5a2b4e",
+   "bytes": 147949,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 18696
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-761-374-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-761-374-509.laz",
+   "sha256": "4d5b17f9320eed319b0b527f532a71ca29c99afa37352c3cb44ef15228b336bd",
+   "bytes": 141217,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 17902
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1520-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1520-747-1018.laz",
+   "sha256": "6136b9399f7e0ed30efe8f7635198d41e95d9cb2d3620b4e3a081cb3f45d323c",
+   "bytes": 282562,
+   "utc": "2026-12-20T23:01:36+00:00",
+   "epsg": 3857,
+   "pointCount": 62536
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1520-748-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1520-748-1018.laz",
+   "sha256": "133bd58692821affa00b6318e966f3d501ab4fbdb0333043ff3f294872b772dc",
+   "bytes": 279869,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 61482
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1520-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1520-749-1018.laz",
+   "sha256": "a4e62bfdcc1503f323832dee2dac6a695fda149ba1140a0be1c14062edbfb9ea",
+   "bytes": 276023,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 60384
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1521-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1521-747-1018.laz",
+   "sha256": "1a2ed3a552b1dfd0da815170c6bd1964b1eedbf3fe1c6238dbc7559dada22972",
+   "bytes": 276730,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 61123
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1521-748-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1521-748-1018.laz",
+   "sha256": "d3a55004ddf0e8087d1c73ff09aa0e3a52e4851809ee61c8df077447108a8fdc",
+   "bytes": 280769,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 62997
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1521-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1521-749-1018.laz",
+   "sha256": "f02cfe4d3f9d2658e1752b2f8feab0791d10f456659b3dab978d32aef212bcb3",
+   "bytes": 279209,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 62392
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1522-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1522-747-1018.laz",
+   "sha256": "9633f198cd405dfa2397f256b6c099557727b239c30cc0f2ef064e0cfc28c0ad",
+   "bytes": 278278,
+   "utc": "2026-12-20T23:01:37+00:00",
+   "epsg": 3857,
+   "pointCount": 61887
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1522-748-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1522-748-1018.laz",
+   "sha256": "b9802637c1c83e9bb557c0a8ddcb30107408d4dc2ac65b94911087cb07e9d550",
+   "bytes": 274854,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 61583
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1522-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1522-749-1018.laz",
+   "sha256": "f173d2e92fdac00fae7ca6e64d9b1d4ab0a16f8686e34a2825f67b0597d71c25",
+   "bytes": 264208,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 62645
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1523-747-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1523-747-1018.laz",
+   "sha256": "941ca0cf2eb651425ba9274504323cc24fbc55042c6cd8a78c36eb2fe37d233a",
+   "bytes": 261526,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 61540
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1523-748-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1523-748-1018.laz",
+   "sha256": "6bba4ca6dba7f47f3121b35e6cfa426a6ede1b8954ca39023cfaa7c071e9bf06",
+   "bytes": 250683,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 61479
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1523-749-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1523-749-1018.laz",
+   "sha256": "d1fc71b95d876c67ab52892b6caad44be497c4d779cefd3d230e9044283d6a09",
+   "bytes": 269968,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 63049
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3041-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3041-1497-2037.laz",
+   "sha256": "0bc94cd875d8f97d4303545ac3749a53f6f10be1c1dd051806a98551d512ee48",
+   "bytes": 98878,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 21703
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3041-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3041-1499-2037.laz",
+   "sha256": "70b68fb7b146adf10df091bc9fe608b96579f1898c5929619e6ca7462be890a4",
+   "bytes": 95842,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 21002
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1494-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3042-1494-2037.laz",
+   "sha256": "9238debd6825998c901a10ab999847fff92bf0101e812ab273d45f9492fcbaaf",
+   "bytes": 97248,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 21300
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3042-1495-2037.laz",
+   "sha256": "d9561c5df8479953df25e8bb21d924fef58e7afb78e1b9132e5dcee538877350",
+   "bytes": 97497,
+   "utc": "2026-12-20T23:01:38+00:00",
+   "epsg": 3857,
+   "pointCount": 21830
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3042-1497-2037.laz",
+   "sha256": "604f7ca9fb54150ab0c44b2df5c40c7fe95690ab7fe4c79c3931ac6cc9a5d005",
+   "bytes": 105430,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22285
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1498-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3042-1498-2037.laz",
+   "sha256": "54cabbf398a7829f431bc1d7aeea214dc090862f32e3d3e740c64a8340a53ce2",
+   "bytes": 99503,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22249
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3042-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3042-1499-2037.laz",
+   "sha256": "cf647064bcf18cb5a4cf594885cd4356125f69a1aea9ee11f4932751e4bd8aba",
+   "bytes": 92798,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 21827
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3043-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3043-1497-2037.laz",
+   "sha256": "cf004a40b130ac26038b59a003257f154890aa301b24003a20a244f94ab425ab",
+   "bytes": 96164,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 21959
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3044-1495-2037.laz",
+   "sha256": "2bc038a4b2307d25d3600e8836ee7b27aaa37b85a4d062d851d6f4c2eed32035",
+   "bytes": 98531,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22048
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3044-1497-2037.laz",
+   "sha256": "dca49e3ca23a88911214d44354b9fa8406c4d1c8bfe21e70272e1d3a079072b6",
+   "bytes": 93668,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22057
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3044-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3044-1499-2037.laz",
+   "sha256": "7ace346004890e83f38a9d3ba4a63b8970fdf71886535e12f881aa5c948f0faa",
+   "bytes": 100936,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22071
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3045-1495-2037.laz",
+   "sha256": "0a146ba36d7ae35f1f7951309e97a07c40fbc51d65eb686659715d975b30a8bd",
+   "bytes": 91601,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22033
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3045-1497-2037.laz",
+   "sha256": "6fe3bba128986d64eb24e180bfd048b3dfadc8aae11271183738d37cdab78585",
+   "bytes": 90556,
+   "utc": "2026-12-20T23:01:39+00:00",
+   "epsg": 3857,
+   "pointCount": 22953
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3045-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3045-1499-2037.laz",
+   "sha256": "73e6d8c6cc5a340e83c17674d20111adb09a6c98364c0eed08670d2cc9f80410",
+   "bytes": 96224,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 22579
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1494-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3046-1494-2037.laz",
+   "sha256": "ba828ff03ef9355f7e741f32d817a141395f10b5dd1d74f94b81536683acd278",
+   "bytes": 95584,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 21743
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1495-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3046-1495-2037.laz",
+   "sha256": "78b00ed237292c9813b5dbb8398c3312919ab8dd2143b4fd5f1fe12c3132b357",
+   "bytes": 87257,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 22380
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1497-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3046-1497-2037.laz",
+   "sha256": "fa45f1cbde9076db38c9ce6c19085f6a9813382f14ba0a70112ee65af99b3656",
+   "bytes": 86037,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 22683
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1498-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3046-1498-2037.laz",
+   "sha256": "a3c4d868f08f42624d78cbf2ab842a48879ad01b79a330fd3bbe82b976b2bcc1",
+   "bytes": 97020,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 22903
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3046-1499-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3046-1499-2037.laz",
+   "sha256": "08efd19466f093afe17dd51f78c40d3465e31fe9dd970ee62bc3bad941df0767",
+   "bytes": 96657,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 22742
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-190-93-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-190-93-127.laz",
+   "sha256": "cee11fc6c3bd163caa44835f0e158779597ce6b0b1b797187d6fd17cad94609c",
+   "bytes": 189307,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 18583
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-380-186-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-380-186-254.laz",
+   "sha256": "048c34b5f5d300cb68472e201290a538343d090ae11f142f90af8ecf428db6a3",
+   "bytes": 164402,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 18281
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-380-187-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-380-187-254.laz",
+   "sha256": "28b3f7670a5720c9d846d0f113c3c6709e6f21426ebfebc3dc280019d26f8830",
+   "bytes": 171058,
+   "utc": "2026-12-20T23:01:40+00:00",
+   "epsg": 3857,
+   "pointCount": 18806
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/7-94-46-63.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/7-94-46-63.laz",
+   "sha256": "71fd0415f7c11d6b59cdd1df3f01bfcaca006639e427c3e77112a3754fd70ef4",
+   "bytes": 201119,
+   "utc": "2026-12-20T23:05:31+00:00",
+   "epsg": 3857,
+   "pointCount": 18192
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-758-371-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-758-371-509.laz",
+   "sha256": "586501edd666c44ae153023a285a5c947ec8a2838887a2b260528a18f3576218",
+   "bytes": 152055,
+   "utc": "2026-12-20T23:05:49+00:00",
+   "epsg": 3857,
+   "pointCount": 18970
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-759-371-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-759-371-509.laz",
+   "sha256": "d2d3f5abe32cb49e9187a381d3593dd7190cc2054dab141fa38a4d59bdd37ac6",
+   "bytes": 145357,
+   "utc": "2026-12-20T23:05:50+00:00",
+   "epsg": 3857,
+   "pointCount": 18358
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1517-742-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1517-742-1018.laz",
+   "sha256": "ebaa55a1ad45aa81249c5cc915cd70daffcf86419ad9b2c27674a1f8a5d25292",
+   "bytes": 290250,
+   "utc": "2026-12-20T23:05:54+00:00",
+   "epsg": 3857,
+   "pointCount": 64233
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1517-743-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1517-743-1018.laz",
+   "sha256": "131b71114c2571209ef3c716f56694bca1aca64b827c483b4c01b63f2b27db80",
+   "bytes": 290409,
+   "utc": "2026-12-20T23:05:54+00:00",
+   "epsg": 3857,
+   "pointCount": 63662
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1518-742-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1518-742-1018.laz",
+   "sha256": "5c023c5b0533fc31574b67fce7b257e6991547556a6033b0cf3ffe735990c365",
+   "bytes": 275277,
+   "utc": "2026-12-20T23:05:55+00:00",
+   "epsg": 3857,
+   "pointCount": 63556
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1518-743-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1518-743-1018.laz",
+   "sha256": "496624d51a0079bf83bc0a3f2c7fd05a137e354e4019ce542c17d85c3b37f469",
+   "bytes": 285921,
+   "utc": "2026-12-20T23:05:55+00:00",
+   "epsg": 3857,
+   "pointCount": 64501
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1519-742-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1519-742-1018.laz",
+   "sha256": "e697f0312d77f50c87285355c1386cc50b7a5f33e498d359ef6fbdf733ef8d24",
+   "bytes": 274419,
+   "utc": "2026-12-20T23:05:55+00:00",
+   "epsg": 3857,
+   "pointCount": 63435
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1519-743-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1519-743-1018.laz",
+   "sha256": "c08a56054a4f9300d64f9b309859a7d63e48afee5f3827350967b6501c907f44",
+   "bytes": 276441,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 62291
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3034-1485-2037.laz",
+   "sha256": "632e5e81c22e6f358c061fbccceb9ee0073a47c937e16e086be9f50336f935ad",
+   "bytes": 108013,
+   "utc": "2026-12-20T23:05:59+00:00",
+   "epsg": 3857,
+   "pointCount": 23148
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3034-1487-2037.laz",
+   "sha256": "e3418750c7a01f57925a2e4f97577b504f22aec1c2df736ec6327ed1a84f246e",
+   "bytes": 95277,
+   "utc": "2026-12-20T23:06:00+00:00",
+   "epsg": 3857,
+   "pointCount": 22214
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3035-1485-2037.laz",
+   "sha256": "3bba062377fee171ccdc0c0118e525ff0b266d8b9ebe539fac9e559387371d70",
+   "bytes": 99472,
+   "utc": "2026-12-20T23:06:00+00:00",
+   "epsg": 3857,
+   "pointCount": 23089
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3035-1487-2037.laz",
+   "sha256": "63691eefc1c0823db612e945a7fd01130ddaedfbc4aaf52dc788dab3859594fd",
+   "bytes": 100935,
+   "utc": "2026-12-20T23:06:00+00:00",
+   "epsg": 3857,
+   "pointCount": 22100
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3036-1485-2037.laz",
+   "sha256": "acabda5e3b4518afb7ed710581328e674d4eb5ea6bce4743c19bdca534b29ac8",
+   "bytes": 104175,
+   "utc": "2026-12-20T23:06:05+00:00",
+   "epsg": 3857,
+   "pointCount": 23300
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3036-1487-2037.laz",
+   "sha256": "9d16daa800ea532b9cdb254669df8f2f5fd68a208469599837d26ed7e14fc505",
+   "bytes": 102645,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 22671
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3037-1485-2037.laz",
+   "sha256": "5332f5ba98b1d4ac21804f3b376c73d8da29c2f5a2d25a535527a6586a52c163",
+   "bytes": 100701,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 23014
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3037-1487-2037.laz",
+   "sha256": "c2d535a219202fab6fa062aacba82174ecc2d381cb721170c39404a30f2b1ed3",
+   "bytes": 99735,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 23589
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3038-1485-2037.laz",
+   "sha256": "ce2c9527f90bfd0b4cbd5189ef678d8d97ee50980786d78b33bade3070033e2e",
+   "bytes": 94247,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 22143
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3038-1487-2037.laz",
+   "sha256": "bf4734970c2d1dcdfc6a76ebea21d837c0c80fc06b07c0f2df777609419a31ec",
+   "bytes": 100936,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 23335
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1485-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3039-1485-2037.laz",
+   "sha256": "38ff6b9325377d9c052a3cd43caab9e035cfea5a5235d641d5069b7f94248263",
+   "bytes": 95929,
+   "utc": "2026-12-20T23:06:06+00:00",
+   "epsg": 3857,
+   "pointCount": 22563
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1487-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3039-1487-2037.laz",
+   "sha256": "9ff1aa971d98dd595d752b410af46283e92b6ebcfef2cd3d991c79b3631f90f7",
+   "bytes": 96240,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 22057
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-189-92-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-189-92-127.laz",
+   "sha256": "8ca268b04833cf1f5b8a980b49cbd06da8c23ea3fb78687668b948b6bcaebc36",
+   "bytes": 180302,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 17831
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-379-185-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-379-185-254.laz",
+   "sha256": "3346cbd5cc77188ee5d9a32180d09e96bb6563c7d4640cfde277eb4c99b54c06",
+   "bytes": 166328,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 18444
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-758-372-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-758-372-509.laz",
+   "sha256": "1fe88e3d88c7c4f96b18779dfb28145744eeeb11d2f07c9e7de39986872c8f9e",
+   "bytes": 148974,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 18765
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-759-372-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-759-372-509.laz",
+   "sha256": "13b27859e35a2b720e6f7854d4737607d44ba5f32745e7789466a4078f197472",
+   "bytes": 134230,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 17554
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1517-744-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1517-744-1018.laz",
+   "sha256": "e652da9c95b710e2782a62e5142763c0ffd41578c8a28c36cfa946a060fae7ed",
+   "bytes": 275450,
+   "utc": "2026-12-20T23:06:08+00:00",
+   "epsg": 3857,
+   "pointCount": 61582
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1518-744-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1518-744-1018.laz",
+   "sha256": "ab07718c2aca60bf1a776ea062691769351d3baf8ec3204e4db2beb133386ecb",
+   "bytes": 270597,
+   "utc": "2026-12-20T23:06:08+00:00",
+   "epsg": 3857,
+   "pointCount": 62808
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1519-744-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1519-744-1018.laz",
+   "sha256": "72fd32af71f67d1ca8bac894637898708ed64b61335414f96e4ea34017a2c2fb",
+   "bytes": 288288,
+   "utc": "2026-12-20T23:06:09+00:00",
+   "epsg": 3857,
+   "pointCount": 64398
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3034-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3034-1489-2037.laz",
+   "sha256": "d3927e09f4fd3aef0b1e48b9d1ee60846ca1f40052b631ef7c77284cfd79afa5",
+   "bytes": 99381,
+   "utc": "2026-12-20T23:06:09+00:00",
+   "epsg": 3857,
+   "pointCount": 21516
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3035-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3035-1489-2037.laz",
+   "sha256": "5a9632aff8f1af0f8a33153edb984da4a43666c4e4b1a0fd0b0bb0250a40b050",
+   "bytes": 91208,
+   "utc": "2026-12-20T23:06:10+00:00",
+   "epsg": 3857,
+   "pointCount": 22021
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3036-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3036-1489-2037.laz",
+   "sha256": "0113da45f37da143dda8457733c1c350899e2601715db1954f420241e818e29b",
+   "bytes": 94105,
+   "utc": "2026-12-20T23:06:10+00:00",
+   "epsg": 3857,
+   "pointCount": 22090
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3037-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3037-1489-2037.laz",
+   "sha256": "2cf3b11fccd4e8e8c4118e8ff06b41e85f5b118bd6c694379754a4c98f2d8687",
+   "bytes": 97407,
+   "utc": "2026-12-20T23:06:10+00:00",
+   "epsg": 3857,
+   "pointCount": 22115
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3038-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3038-1489-2037.laz",
+   "sha256": "9ed58ecee48ab9c93e057a3947fa2bf300dfbaf50d73222b8dc6032353c7158f",
+   "bytes": 100476,
+   "utc": "2026-12-20T23:06:10+00:00",
+   "epsg": 3857,
+   "pointCount": 23720
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3039-1489-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3039-1489-2037.laz",
+   "sha256": "1de1a6f34fc432ba1f013c20ee291c78cdae893f0aba9ef6e71e81b71b4e6bbc",
+   "bytes": 98734,
+   "utc": "2026-12-20T23:06:11+00:00",
+   "epsg": 3857,
+   "pointCount": 23650
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-189-93-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-189-93-127.laz",
+   "sha256": "951f954fa3bdb67d2ca30545f45fa3ec19a4c70586eef18ee1d038e50107e5f4",
+   "bytes": 187534,
+   "utc": "2026-12-20T23:06:11+00:00",
+   "epsg": 3857,
+   "pointCount": 18557
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-379-186-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-379-186-254.laz",
+   "sha256": "ca014545ff75b58c268c9ef716a6ce05b4ea0e2f3728090d21bf1753f41fc308",
+   "bytes": 160475,
+   "utc": "2026-12-20T23:06:11+00:00",
+   "epsg": 3857,
+   "pointCount": 18076
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/6-47-22-31.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/6-47-22-31.laz",
+   "sha256": "b3c64404e5c1c291ec62232bcffaae0c7ec7dde64e4741a500982e0da954792f",
+   "bytes": 220840,
+   "utc": "2026-12-20T23:05:31+00:00",
+   "epsg": 3857,
+   "pointCount": 18816
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/7-94-45-63.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/7-94-45-63.laz",
+   "sha256": "ad12d25b433102a88ba00c8c720b1c3fcbd3aee431bfc85e1c38125fe1c3b491",
+   "bytes": 219407,
+   "utc": "2026-12-20T23:05:31+00:00",
+   "epsg": 3857,
+   "pointCount": 19437
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-755-367-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-755-367-509.laz",
+   "sha256": "d63f02b880c210b73aec5552818248870b6cd65af0563dffcb7489c6d951f918",
+   "bytes": 179646,
+   "utc": "2026-12-20T23:05:32+00:00",
+   "epsg": 3857,
+   "pointCount": 22678
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1511-735-1019.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1511-735-1019.laz",
+   "sha256": "6525ca65e803e0ffed7197847c479525ce5ea326c7b289481f673b5a3ecc6604",
+   "bytes": 283967,
+   "utc": "2026-12-20T23:05:35+00:00",
+   "epsg": 3857,
+   "pointCount": 60971
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3022-1471-2038.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3022-1471-2038.laz",
+   "sha256": "77794e4d315cd200ef24b74d6bea57108f97017ad1c261abb33fa43df4769b09",
+   "bytes": 97593,
+   "utc": "2026-12-20T23:05:38+00:00",
+   "epsg": 3857,
+   "pointCount": 20625
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-188-91-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-188-91-127.laz",
+   "sha256": "28831f1bcaf2391c8310c6f614b97157d75e9946a1f548c03aeb19032f8e04e1",
+   "bytes": 208695,
+   "utc": "2026-12-20T23:05:39+00:00",
+   "epsg": 3857,
+   "pointCount": 19878
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-377-183-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-377-183-254.laz",
+   "sha256": "5d8f41aacc89dd6c40128ca7a4fd2c01064c5c5c2ed9478467210ebe7c927085",
+   "bytes": 193798,
+   "utc": "2026-12-20T23:05:39+00:00",
+   "epsg": 3857,
+   "pointCount": 20982
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-755-368-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-755-368-509.laz",
+   "sha256": "3362c45706aaf29dc305943e8f35a3b693ea916de4e68c52467b6331b104614d",
+   "bytes": 296620,
+   "utc": "2026-12-20T23:05:39+00:00",
+   "epsg": 3857,
+   "pointCount": 54798
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1511-736-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1511-736-1018.laz",
+   "sha256": "aabd0a279d3df8284ac7ee932dfd08293b9a51e274fc70389517127a3680c08f",
+   "bytes": 204275,
+   "utc": "2026-12-20T23:05:40+00:00",
+   "epsg": 3857,
+   "pointCount": 47277
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1511-737-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1511-737-1018.laz",
+   "sha256": "648dc189240736daad45358006f8be9e37468758a2f04177f5988720d1638b10",
+   "bytes": 208512,
+   "utc": "2026-12-20T23:05:40+00:00",
+   "epsg": 3857,
+   "pointCount": 61432
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1511-737-1019.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1511-737-1019.laz",
+   "sha256": "eaa56463de1125bbc7cba5a915cf2efa0d11d8a940696914706cbc483a3f7f99",
+   "bytes": 111619,
+   "utc": "2026-12-20T23:05:40+00:00",
+   "epsg": 3857,
+   "pointCount": 28802
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3023-1473-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3023-1473-2037.laz",
+   "sha256": "e7129f3cb76f724f763b3bb30ece673db9faace8d6c71468a8c37fc81f38643a",
+   "bytes": 95638,
+   "utc": "2026-12-20T23:05:46+00:00",
+   "epsg": 3857,
+   "pointCount": 21886
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-188-92-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-188-92-127.laz",
+   "sha256": "f56adeafb2177ae5a9524de9cd8d37641242ef74a568d8c93738d4a0c3e2dd6c",
+   "bytes": 190127,
+   "utc": "2026-12-20T23:05:46+00:00",
+   "epsg": 3857,
+   "pointCount": 18530
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-377-184-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-377-184-254.laz",
+   "sha256": "94839de4f74d28d8dfe04ba45351dad81ded3cfdc669f9ef458eef30b5c51849",
+   "bytes": 168497,
+   "utc": "2026-12-20T23:05:46+00:00",
+   "epsg": 3857,
+   "pointCount": 18496
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-756-367-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-756-367-509.laz",
+   "sha256": "c019433799a11dc26fb49ec05ae44c4d582706616f71260ff8e060bed7701e24",
+   "bytes": 241209,
+   "utc": "2026-12-20T23:05:47+00:00",
+   "epsg": 3857,
+   "pointCount": 34325
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1512-735-1019.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1512-735-1019.laz",
+   "sha256": "768bb9d12bc938d0f9b6cd6aebe3547da5fe6cd4646799d405ca9b0f07d1c491",
+   "bytes": 268107,
+   "utc": "2026-12-20T23:05:47+00:00",
+   "epsg": 3857,
+   "pointCount": 57841
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1513-735-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1513-735-1018.laz",
+   "sha256": "e8a23dce0f28db3069d9ebb0e607905e722aacc39e971857d0c547eb302118c6",
+   "bytes": 231184,
+   "utc": "2026-12-20T23:05:47+00:00",
+   "epsg": 3857,
+   "pointCount": 52023
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1513-735-1019.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1513-735-1019.laz",
+   "sha256": "e2b33de35410ed990546d1a178b0caf4f863fc58ec6aec593db3c232f65e72cf",
+   "bytes": 121557,
+   "utc": "2026-12-20T23:05:47+00:00",
+   "epsg": 3857,
+   "pointCount": 28592
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3024-1471-2038.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3024-1471-2038.laz",
+   "sha256": "baa88caed3d1ab7ca26502c003ef61123208ccc1bc52aea59dfe49d78abb3049",
+   "bytes": 96784,
+   "utc": "2026-12-20T23:05:48+00:00",
+   "epsg": 3857,
+   "pointCount": 19892
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3027-1471-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3027-1471-2037.laz",
+   "sha256": "6f8bd9c01cd75d7cdd5c0a71a34e6add324690357cb9481c639872e19cb9442e",
+   "bytes": 84703,
+   "utc": "2026-12-20T23:05:48+00:00",
+   "epsg": 3857,
+   "pointCount": 18750
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/8-189-91-127.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/8-189-91-127.laz",
+   "sha256": "509018ee854bf6e641dceb92043c3f5b7ead3af785f3f3a7995aeaff59be4b8a",
+   "bytes": 218551,
+   "utc": "2026-12-20T23:05:48+00:00",
+   "epsg": 3857,
+   "pointCount": 20700
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-378-183-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-378-183-254.laz",
+   "sha256": "3a93fe53994342b18432267880c10d50bb102e107dba3719391f491efc2f99d6",
+   "bytes": 207739,
+   "utc": "2026-12-20T23:05:49+00:00",
+   "epsg": 3857,
+   "pointCount": 22245
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/10-756-368-509.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/10-756-368-509.laz",
+   "sha256": "23a8ca7439c77c60e28043a9a1bd6b3eb30394ccc2e9415878bf3c5a3af91df8",
+   "bytes": 175882,
+   "utc": "2026-12-20T23:05:49+00:00",
+   "epsg": 3857,
+   "pointCount": 25612
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1512-736-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1512-736-1018.laz",
+   "sha256": "bd0ccdb3905e65cdbf225ab4ffaeab75657a5dc815114a145f4db6ce135bee63",
+   "bytes": 226654,
+   "utc": "2026-12-20T23:05:50+00:00",
+   "epsg": 3857,
+   "pointCount": 48438
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1512-737-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1512-737-1018.laz",
+   "sha256": "d471dbed01a2413981b4b00a1122833845a31e130e391eef9c94dab0e6ccc280",
+   "bytes": 237740,
+   "utc": "2026-12-20T23:05:50+00:00",
+   "epsg": 3857,
+   "pointCount": 64335
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1513-736-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1513-736-1018.laz",
+   "sha256": "e2f56f230aa7b4b0e041bd00c73ee94ff3719bb4538fe66980891d6a238049c6",
+   "bytes": 250907,
+   "utc": "2026-12-20T23:05:50+00:00",
+   "epsg": 3857,
+   "pointCount": 65392
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/11-1513-737-1018.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/11-1513-737-1018.laz",
+   "sha256": "3cea6ce4724528ba6520aa1475664d1d6a6b5eccc59e30b76e2e8ec0a95b8947",
+   "bytes": 240495,
+   "utc": "2026-12-20T23:05:50+00:00",
+   "epsg": 3857,
+   "pointCount": 62060
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3024-1473-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3024-1473-2037.laz",
+   "sha256": "9be3da5be1639abe1a473cc0a18fa409faaf47431c3eea6bf266b4f823fc70b0",
+   "bytes": 87796,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 19236
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3025-1472-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3025-1472-2037.laz",
+   "sha256": "58c649a13978c216ddd358da966a19b0b553262181719b094f76211a932de317",
+   "bytes": 88761,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 18700
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3025-1475-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3025-1475-2037.laz",
+   "sha256": "ff54daa309a8eefc5726f0099a39f462959f20fbda3c873ef58302bfcb9138b4",
+   "bytes": 81438,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 20455
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3026-1474-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3026-1474-2037.laz",
+   "sha256": "596444862102a4b67324bea7d2f7b195b68a09b223f956fac8df1eaa5c4ce990",
+   "bytes": 82475,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 19924
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3026-1475-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3026-1475-2037.laz",
+   "sha256": "9e2e60e33bd2c5b2f86f6f1793a26e4b9717ada7e8c98759433fdce81933a84e",
+   "bytes": 86625,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 21596
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/12-3027-1473-2037.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/12-3027-1473-2037.laz",
+   "sha256": "0003491d0f5a915d70ab5e80560ac92a8c998e8ce4ca3216790117d9ca1b16ee",
+   "bytes": 77884,
+   "utc": "2026-12-20T23:05:56+00:00",
+   "epsg": 3857,
+   "pointCount": 18308
+  },
+  "ept/CA_FEMALevee_2_D23/ept-data/9-378-184-254.laz": {
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/CA_FEMALevee_2_D23/ept-data/9-378-184-254.laz",
+   "sha256": "5330c542b98f8a23920eaec41b486ead8fb963f418eee4ac309f9572f5f6b178",
+   "bytes": 160112,
+   "utc": "2026-12-20T23:06:07+00:00",
+   "epsg": 3857,
+   "pointCount": 18020
+  },
+  "pc/USGS_LPC_CA_FEMALevee_D23_61168248.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMALevee_D23/CA_FEMALevee_2_D23/LAZ/USGS_LPC_CA_FEMALevee_D23_61168248.laz",
+   "sha256": "f9830479bf8d1dda535e2e2ce3baab1f86fc106a52d47bd655b24fdd3d3a29d7",
+   "bytes": 49969261,
+   "utc": "2026-12-20T23:44:16+00:00",
+   "epsg": 6340,
+   "pointCount": 15086677,
+   "tnmId": "673e95ccd34e6b795de6c99e",
+   "title": "USGS Lidar Point Cloud CA_FEMALevee_D23 61168248",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/673e95ccd34e6b795de6c99e"
+  },
+  "pc/USGS_LPC_CA_FEMALevee_D23_61168238.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMALevee_D23/CA_FEMALevee_2_D23/LAZ/USGS_LPC_CA_FEMALevee_D23_61168238.laz",
+   "sha256": "386f750f693093b697aeb87fcd034a07fcf3972a508f68817a7032a5a4d25438",
+   "bytes": 51738370,
+   "utc": "2026-12-20T23:44:39+00:00",
+   "epsg": 6340,
+   "pointCount": 14800284,
+   "tnmId": "673ea035d34e6b795de6d268",
+   "title": "USGS Lidar Point Cloud CA_FEMALevee_D23 61168238",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/673ea035d34e6b795de6d268"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU180610.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_3_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU180610.laz",
+   "sha256": "813a2304fa3e70fb476c92d0ec57c3cd94b2c783515ee9a3c442287c8365da54",
+   "bytes": 72158707,
+   "utc": "2026-12-20T23:25:59+00:00",
+   "epsg": 6340,
+   "pointCount": 18633472,
+   "tnmId": "69e84b83b66b0164d0f8508c",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SPU180610",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/69e84b83b66b0164d0f8508c"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU230620.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_3_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SPU230620.laz",
+   "sha256": "bbb77ce438af20a513f4bd842ed5e0a6820f407e0c142409ae0e64785c11f61b",
+   "bytes": 65517120,
+   "utc": "2026-12-20T23:40:51+00:00",
+   "epsg": 6340,
+   "pointCount": 16531914,
+   "tnmId": "69e84f05b66b0164d0f871a1",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SPU230620",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/69e84f05b66b0164d0f871a1"
+  },
+  "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170240.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170240.laz",
+   "sha256": "d402b8bd775d8189ab0b45825c706225a1214d81f0e32435f8108a071587cd4d",
+   "bytes": 52105245,
+   "utc": "2026-12-20T23:16:25+00:00",
+   "epsg": 6340,
+   "pointCount": 12005937,
+   "tnmId": "699fb003b66b01a68b60bb85",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA170240",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fb003b66b01a68b60bb85"
+  },
+  "pc/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150200.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150200.laz",
+   "sha256": "3616ad98792aa8732f3382a8bff33c8495d31e5b89e20354deb935572d69b6f9",
+   "bytes": 36731320,
+   "utc": "2026-12-20T23:13:39+00:00",
+   "epsg": 6340,
+   "pointCount": 10325464,
+   "tnmId": "699fad40b66b01a68b60aead",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA150200",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fad40b66b01a68b60aead"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170200.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA170200.laz",
+   "sha256": "d76d87a161ab27c2f485c8a4c848e203a77082570c9d2e5be5daa2b4d1eff2ff",
+   "bytes": 45385778,
+   "utc": "2026-12-20T23:31:57+00:00",
+   "epsg": 6340,
+   "pointCount": 11441500,
+   "tnmId": "699fab82b66b01a68b60a9ed",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA170200",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fab82b66b01a68b60a9ed"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA180230.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA180230.laz",
+   "sha256": "782758d1caf28df4a6665c9cea016e5f20300244a054a26c166a1e3e0a877ff2",
+   "bytes": 58196346,
+   "utc": "2026-12-20T23:46:42+00:00",
+   "epsg": 6340,
+   "pointCount": 13003374,
+   "tnmId": "699fc1fcb66b01a68b60e26e",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA180230",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fc1fcb66b01a68b60e26e"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150250.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA150250.laz",
+   "sha256": "8081111f70eae9fe31e0e87750dc5cc77d5b94372cef899abad69c3b64af5069",
+   "bytes": 42550611,
+   "utc": "2026-12-20T23:50:30+00:00",
+   "epsg": 6340,
+   "pointCount": 10456116,
+   "tnmId": "699fc1fab66b01a68b60e24f",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA150250",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fc1fab66b01a68b60e24f"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160250.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160250.laz",
+   "sha256": "2f08aa4140530521f96488586e578c9a1e0d8533645b8908beb472c23725c476",
+   "bytes": 49703340,
+   "utc": "2026-12-20T23:54:36+00:00",
+   "epsg": 6340,
+   "pointCount": 11933572,
+   "tnmId": "699fad81b66b01a68b60b017",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA160250",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fad81b66b01a68b60b017"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160260.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA160260.laz",
+   "sha256": "9bc2605086f5af41888ba48af5a7bfc38c6cc3f796d3f221ad8ce7967c153b8e",
+   "bytes": 51681478,
+   "utc": "2026-12-20T23:59:12+00:00",
+   "epsg": 6340,
+   "pointCount": 11415409,
+   "tnmId": "699fbe8eb66b01a68b60df23",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA160260",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fbe8eb66b01a68b60df23"
+  },
+  "laser/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA140260.laz": {
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMAR9Southeast_D24/CA_FEMAR9Southeast_5_D24/LAZ/USGS_LPC_CA_FEMAR9Southeast_D24_11SNA140260.laz",
+   "sha256": "d84665ddc346ac35831684f9514bf2aff4ea22ecc7d95d7af0e62914fd899587",
+   "bytes": 39839789,
+   "utc": "2026-12-21T00:02:54+00:00",
+   "epsg": 6340,
+   "pointCount": 9852805,
+   "tnmId": "699fb670b66b01a68b60d0eb",
+   "title": "USGS Lidar Point Cloud CA_FEMAR9Southeast_D24 11SNA140260",
+   "tnmMetadata": "https://www.sciencebase.gov/catalog/item/699fb670b66b01a68b60d0eb"
+  }
+ }
+}

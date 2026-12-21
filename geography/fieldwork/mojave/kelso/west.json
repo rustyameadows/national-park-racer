@@ -1,0 +1,233 @@
+{
+ "epsg": 26911,
+ "vertical": "NAVD88 m",
+ "scope": "Western Kelso terrain study. Secondary track in Explore only. No assertion of rights, current use, access, status or suitability.",
+ "inventoryId": "34284845",
+ "layer": "Usg35",
+ "sourceRange_m": [
+  10730,
+  11140
+ ],
+ "order": "From west to east along inventory.json feature 34284845. Replace only this interval and reverse for opposite travel.",
+ "EN_m": [
+  [
+   614460.62,
+   3860142.8
+  ],
+  [
+   614472.0,
+   3860145.9
+  ],
+  [
+   614481.0,
+   3860147.0
+  ],
+  [
+   614495.0,
+   3860147.2
+  ],
+  [
+   614521.0,
+   3860142.3
+  ],
+  [
+   614552.0,
+   3860139.7
+  ],
+  [
+   614589.0,
+   3860135.4
+  ],
+  [
+   614605.0,
+   3860133.3
+  ],
+  [
+   614616.0,
+   3860129.2
+  ],
+  [
+   614630.7,
+   3860122.9
+  ],
+  [
+   614638.6,
+   3860118.6
+  ],
+  [
+   614646.6,
+   3860112.1
+  ],
+  [
+   614654.0,
+   3860103.0
+  ],
+  [
+   614661.7,
+   3860091.3
+  ],
+  [
+   614668.9,
+   3860076.35
+  ],
+  [
+   614678.9,
+   3860055.45
+  ],
+  [
+   614684.8,
+   3860044.0
+  ],
+  [
+   614698.3,
+   3860027.7
+  ],
+  [
+   614704.0,
+   3860021.5
+  ],
+  [
+   614710.0,
+   3860017.3
+  ],
+  [
+   614723.0,
+   3860011.3
+  ],
+  [
+   614729.0,
+   3860010.0
+  ],
+  [
+   614733.0,
+   3860010.4
+  ],
+  [
+   614735.0,
+   3860014.4
+  ],
+  [
+   614738.0,
+   3860025.0
+  ],
+  [
+   614741.0,
+   3860045.5
+  ],
+  [
+   614747.0,
+   3860068.0
+  ],
+  [
+   614754.5,
+   3860089.2
+  ],
+  [
+   614766.4,
+   3860113.3
+  ],
+  [
+   614778.9,
+   3860136.1
+  ],
+  [
+   614790.2,
+   3860162.3
+  ],
+  [
+   614803.0,
+   3860193.0
+  ],
+  [
+   614810.0,
+   3860210.0
+  ],
+  [
+   614819.0,
+   3860226.0
+  ],
+  [
+   614830.0,
+   3860239.0
+  ],
+  [
+   614839.0,
+   3860247.0
+  ],
+  [
+   614845.0,
+   3860251.7
+  ],
+  [
+   614854.07,
+   3860254.93
+  ]
+ ],
+ "evidence": [
+  "USGS 3DEP x61y387D24",
+  "ca_m_3411511_nw_11_060_20240502",
+  "ca_m_3411503_sw_11_060_20240502",
+  "ca_m_3411503_sw_11_.6_20160426_20161004",
+  "ca_m_3411503_sw_11_060_20220429"
+ ],
+ "method": "Hand registration to the pale paired track on 2024 aerials. Checked against the grade breaks in 1 m bare earth and independent 2016 and 2022 orthophotos. The surface ascends around a tower spur and cuts sharply back at the southern crest. The source line overshoots the upper contour and cuts through a 2024 work area. The two tracks coexist visually. Leave the straight disturbed strip as a separate scar, permitting no inference about its use.",
+ "context": {
+  "southernBend_EN_m": [
+   614733,
+   3860010
+  ],
+  "northDisturbance_EN_m": [
+   [
+    614536,
+    3860177
+   ],
+   [
+    614675,
+    3860207
+   ],
+   [
+    614701,
+    3860216
+   ]
+  ],
+  "latticeShadowApprox_EN_m": [
+   614694,
+   3860102
+  ],
+  "notes": "Coarse visual controls only. Light lattice-like shape by an isolated short spur inside the turn. Neither its dimensions nor exact base confirmed. Vehicles and a narrow rectangular disturbance on the north segment look date-specific. Avoid permanently furnishing the scar."
+ },
+ "precision": "Approximate within a few metres in plan. Allow extra variation at the inside of the sharp return and around the eastern wash. Retain two climbing benches and the narrow saddle between them. A game-ready curve needs a small fillet at the tip without cutting the summit.",
+ "statistic": "Absolute grade and crossfall percent, p50 / p95 / max. Sample every 1 m along the line. Cross uses the difference across normal offsets of ±2 m. Source ground only.",
+ "inventory": {
+  "length_m": 410.0,
+  "minH_m": 721.24,
+  "maxH_m": 740.75,
+  "gain_m": 16.18,
+  "absoluteGrade_pct": [
+   4.95,
+   24.71,
+   35.46
+  ],
+  "absoluteCross_pct": [
+   3.0,
+   21.38,
+   28.77
+  ]
+ },
+ "fit": {
+  "length_m": 612.33,
+  "minH_m": 721.27,
+  "maxH_m": 754.66,
+  "gain_m": 29.31,
+  "absoluteGrade_pct": [
+   10.14,
+   19.78,
+   24.57
+  ],
+  "absoluteCross_pct": [
+   3.07,
+   8.11,
+   12.08
+  ]
+ }
+}

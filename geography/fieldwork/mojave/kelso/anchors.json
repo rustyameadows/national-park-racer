@@ -1,0 +1,370 @@
+{
+ "epsg": 26911,
+ "meaning": "Look development controls only. Inventory coordinates are source records, fit means hand-picked and approximate, rail is station on game proposal, dem is terrain sample. Heights are bare earth.",
+ "anchors": [
+  {
+   "id": "XK01",
+   "title": "Kelbaker junction",
+   "ENH_m": [
+    623425.89,
+    3862909.28,
+    858.75
+   ],
+   "lonlat": [
+    -115.6490789,
+    34.9011102
+   ],
+   "heightSource": "x62y387D24",
+   "basis": "Usg32 34284854 + NAIP",
+   "kind": "inventory",
+   "notes": "North-south highway crosses a broad, pale west-going apron. Surveyed before road works."
+  },
+  {
+   "id": "XK02",
+   "title": "Road opening",
+   "ENH_m": [
+    620195.58,
+    3862238.39,
+    805.9
+   ],
+   "lonlat": [
+    -115.6845234,
+    34.8954498
+   ],
+   "heightSource": "x62y387D24",
+   "basis": "Usg32 34284850",
+   "kind": "rail",
+   "notes": "Descending road on the fan. Leading edge of the dune mass should remain layered.",
+   "station_m": 0
+  },
+  {
+   "id": "XK03",
+   "title": "Fan bend",
+   "ENH_m": [
+    619403.76,
+    3862068.17,
+    799.01
+   ],
+   "lonlat": [
+    -115.6932117,
+    34.8940087
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "Usg32 + NAIP",
+   "kind": "rail",
+   "notes": "Long bend before the widened trailhead shoulder.",
+   "station_m": 810
+  },
+  {
+   "id": "XK04",
+   "title": "Trailhead",
+   "ENH_m": [
+    618870.09,
+    3861883.34,
+    796.28
+   ],
+   "lonlat": [
+    -115.6990773,
+    34.8924051
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "Usg37 2465493 + K11 K36 J01",
+   "kind": "inventory",
+   "notes": "Rail fence and compact brown trail sign face a pale walking path."
+  },
+  {
+   "id": "XK05",
+   "title": "Trailhead vault",
+   "ENH_m": [
+    618891.74,
+    3861891.07,
+    796.51
+   ],
+   "lonlat": [
+    -115.6988393,
+    34.8924722
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "NPS-moja-places + NAIP + 3DEP kt outline",
+   "kind": "fit",
+   "notes": "Shallow gable 5.27 by 4.43 m measured at the eaves. Door, vent count and finish unresolved."
+  },
+  {
+   "id": "XK06",
+   "title": "Southern clearing",
+   "ENH_m": [
+    618340.66,
+    3861629.67,
+    788.1
+   ],
+   "lonlat": [
+    -115.704906,
+    34.89018
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "NPS-kcamp + NAIP",
+   "kind": "inventory",
+   "notes": "Disturbed pull-off from the older NPS page. Current status uncertain. No assumption about camping or furnishings."
+  },
+  {
+   "id": "XK07",
+   "title": "Western clearing",
+   "ENH_m": [
+    617271.79,
+    3861400.61,
+    768.19
+   ],
+   "lonlat": [
+    -115.716633,
+    34.888239
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "NPS-kcamp + NAIP",
+   "kind": "inventory",
+   "notes": "Irregular pale apron and cluster of larger trees at the older NPS location. No numbered modern campground."
+  },
+  {
+   "id": "XK08",
+   "title": "Mapped walking trace ends",
+   "ENH_m": [
+    618573.71,
+    3862122.15,
+    786.08
+   ],
+   "lonlat": [
+    -115.7022863,
+    34.8945927
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "Usg37 2465493 + NAIP",
+   "kind": "inventory",
+   "notes": "The rest of the race is fictional sand play. Do not extend the drawn road."
+  },
+  {
+   "id": "XK09",
+   "title": "Low ripple field",
+   "ENH_m": [
+    618192.52,
+    3862331.8,
+    782.24
+   ],
+   "lonlat": [
+    -115.7064277,
+    34.8965272
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP + K37 K65",
+   "kind": "rail",
+   "notes": "Flattest break below high train. Shrub density falls in patches.",
+   "station_m": 2220
+  },
+  {
+   "id": "XK10",
+   "title": "First trough",
+   "ENH_m": [
+    617994.04,
+    3862476.41,
+    794.06
+   ],
+   "lonlat": [
+    -115.708579,
+    34.897854
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP",
+   "kind": "rail",
+   "notes": "Short descent. Check the camera over the next lip.",
+   "station_m": 2470
+  },
+  {
+   "id": "XK11",
+   "title": "Open sand transition",
+   "ENH_m": [
+    617707.11,
+    3862680.0,
+    805.81
+   ],
+   "lonlat": [
+    -115.71169,
+    34.8997227
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP + K42",
+   "kind": "rail",
+   "notes": "Break up the climb with small asymmetric rolls.",
+   "station_m": 2880
+  },
+  {
+   "id": "XK12",
+   "title": "East-side redirection",
+   "ENH_m": [
+    617539.92,
+    3863028.19,
+    841.18
+   ],
+   "lonlat": [
+    -115.7134705,
+    34.9028812
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP",
+   "kind": "rail",
+   "notes": "Turn across the lower windward face. No built path under the markers.",
+   "station_m": 3315
+  },
+  {
+   "id": "XK13",
+   "title": "High shoulder",
+   "ENH_m": [
+    617333.7,
+    3863145.9,
+    880.66
+   ],
+   "lonlat": [
+    -115.7157107,
+    34.9039662
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP + K15",
+   "kind": "rail",
+   "notes": "The strongest sustained ascent on the proposal. Test motion, cross-grip and recovery.",
+   "station_m": 3600
+  },
+  {
+   "id": "XK14",
+   "title": "Saddle",
+   "ENH_m": [
+    617249.0,
+    3863206.0,
+    901.82
+   ],
+   "lonlat": [
+    -115.7166292,
+    34.9045178
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP + K15",
+   "kind": "fit",
+   "notes": "Low nick on the crest close to the geotag of K15."
+  },
+  {
+   "id": "XK15",
+   "title": "High crest",
+   "ENH_m": [
+    617102.5,
+    3863082.5,
+    945.23
+   ],
+   "lonlat": [
+    -115.7182497,
+    34.9034213
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP full census + K05 K15",
+   "kind": "dem",
+   "notes": "Highest sampled cell within all four mapped dune components. Preserve the narrow crest."
+  },
+  {
+   "id": "XK16",
+   "title": "Secondary crest",
+   "ENH_m": [
+    617296.0,
+    3863257.0,
+    911.19
+   ],
+   "lonlat": [
+    -115.7161077,
+    34.9049722
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP",
+   "kind": "dem",
+   "notes": "Second local crown north of the saddle."
+  },
+  {
+   "id": "XK17",
+   "title": "Northeast dune unit",
+   "ENH_m": [
+    622842.5,
+    3867993.5,
+    736.93
+   ],
+   "lonlat": [
+    -115.6547147,
+    34.9470156
+   ],
+   "heightSource": "x62y387D24",
+   "basis": "SIM3109 321 + 3DEP",
+   "kind": "dem",
+   "notes": "High point of the separate 7.595 km² component. Retain the quieter, partly stabilized texture."
+  },
+  {
+   "id": "XK18",
+   "title": "Eastern dune unit",
+   "ENH_m": [
+    620015.5,
+    3864143.5,
+    760.85
+   ],
+   "lonlat": [
+    -115.6862203,
+    34.9126461
+   ],
+   "heightSource": "x62y387D24",
+   "basis": "SIM3109 335 + 3DEP",
+   "kind": "dem",
+   "notes": "Crest sample of the 18.388 km² component."
+  },
+  {
+   "id": "XK19",
+   "title": "Southern spur",
+   "ENH_m": [
+    619187.5,
+    3864306.5,
+    782.38
+   ],
+   "lonlat": [
+    -115.6952588,
+    34.9142132
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "SIM3109 679 + 3DEP",
+   "kind": "dem",
+   "notes": "Detached small lobe. Distinguish dunes from nearby alluvial patches."
+  },
+  {
+   "id": "XK20",
+   "title": "Western road end in TNM",
+   "ENH_m": [
+    617557.18,
+    3861302.81,
+    774.1
+   ],
+   "lonlat": [
+    -115.7135243,
+    34.8873243
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "Usg32 34284850 + NAIP",
+   "kind": "inventory",
+   "notes": "Other records continue differently. Never imply the western track is a through game route."
+  },
+  {
+   "id": "XK21",
+   "title": "Apron view",
+   "ENH_m": [
+    618105.0,
+    3862393.0,
+    787.69
+   ],
+   "lonlat": [
+    -115.7073766,
+    34.8970891
+   ],
+   "heightSource": "x61y387D24",
+   "basis": "3DEP + NAIP",
+   "kind": "fit",
+   "notes": "Patches of accumulated grass and sparse shrubs before the bare ripples."
+  }
+ ]
+}
