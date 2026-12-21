@@ -1,0 +1,322 @@
+import AppKit
+import GameController
+import SwiftUI
+
+/// Exercise Game Controller's native mutable snapshot and the same dashboard
+/// actions used by the window. Never read or write the player's preferences.
+@MainActor enum MenuVerification {
+    static func run(output: URL) throws {
+        _ = NSApplication.shared
+        DeskArt.register()
+        try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
+        let state = Dashboard(trip:Trip())
+        state.saveTrip = { _ in }
+        var request: GameAction?
+        state.command = { request = $0 }
+        let controller = GCController.withExtendedGamepad()
+        guard let pad = controller.extendedGamepad else { throw ParkContentError.invalid("No extended profile") }
+        var edges = PadEdges()
+        var clock = 0.0
+        func sample() {
+            let v = PadReading(pad,swap:false,zone:0.14)
+            for key in edges.sample(v,at:clock,menu:true) { state.input(key) }
+            clock += 1/60
+        }
+        func button(_ b:GCControllerButtonInput) {
+            b.setValue(1)
+            sample()
+            sample()
+            b.setValue(0)
+            sample()
+        }
+        func move(_ x:Float,_ y:Float) {
+            pad.leftThumbstick.setValueForXAxis(x,yAxis:y)
+            sample()
+            pad.leftThumbstick.setValueForXAxis(0,yAxis:0)
+            sample()
+        }
+        func check(_ ok: Bool, _ test:String) throws {
+            if !ok { throw ParkContentError.invalid("Menu test failed · "+test) }
+        }
+        let uhd=CommandLine.arguments.contains("--4k")
+        func capture(_ name:String, small:Bool = false) throws {
+            let w:CGFloat = uhd ? 1920:small ? 720:1180, h:CGFloat = uhd ? 1080:small ? 460:736
+            let scale:CGFloat = uhd ? 2:1.5
+            let view = Overlay(state:state).frame(width:w,height:h)
+                .environment(\.colorScheme,.dark).environment(\.displayScale,scale)
+            let renderer = ImageRenderer(content:view)
+            renderer.scale = scale
+            guard let image = renderer.cgImage, image.width == Int(w*scale), image.height == Int(h*scale),
+                  let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
+                throw ParkContentError.invalid("Unable to render "+name)
+            }
+            try data.write(to:output.appendingPathComponent(name+".png"))
+        }
+        for i in 0..<12 {
+            for file in ["kart_\(i).webp","face_\(i).webp"] {
+                try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
+            }
+        }
+        for c in Course.all {
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(c.photo)) != nil,c.title)
+        }
+        sample()
+        try capture("Desk")
+        let road = state.outings.trips
+        var destination:RoadAction?
+        road.onAction = { destination = $0 }
+        state.outings.panel = .roads
+        try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
+        try capture("United States")
+        var available=0
+        for i in 0..<10 {
+            road.select(i); road.input(.accept)
+            try check(road.route == i && road.pins.count == 4,"regional itinerary")
+            try capture(String(format:"Trip %02d",i+1))
+            for j in 0..<4 {
+                road.select(j); destination=nil
+                let chosen=road.selected
+                road.input(.west)
+                try check(destination == chosen.race.map(RoadAction.race),"race gate")
+                if chosen.race != nil { available+=1 }
+                destination=nil; road.input(.north)
+                try check(destination == chosen.explore.map(RoadAction.explore),"Explore gate")
+                if uhd, road.study(at:j) != nil {
+                    try autoreleasepool {
+                        destination=nil
+                        road.input(.accept)
+                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing Mojave preview") }
+                        try check(survey.place.rawValue == road.catalog?.trips[i].stops[j].id,"Wrong study")
+                        for wide in [false,true] {
+                            if wide { road.input(.west) }
+                            try check(survey.lens.wide == wide,"Switch regional extent")
+                            survey.select(survey.marks[wide ? 1:3])
+                            for turn in 0..<4 {
+                                try check(survey.lens.turn==turn,"Rotate map")
+                                let name=survey.place.rawValue+(wide ? "-Region":"-Stage")+(turn==0 ? "":"-\(turn)")
+                                try autoreleasepool {
+                                    try survey.renderForReview()
+                                    guard let frame=survey.frame, frame.image.width==3840, frame.image.height==2160,
+                                          frame.line.count==survey.terrain.route.count, frame.north.isFinite,
+                                          frame.line.allSatisfy({ (0.04...0.96).contains($0.x) && (0.1...0.77).contains($0.y) })
+                                    else { throw ParkContentError.invalid("Clipped or undersized map "+name) }
+                                    try capture(name)
+                                }
+                                road.input(.north)
+                            }
+                        }
+                        road.input(.back)
+                        try check(road.survey==nil && road.stop==j && destination==nil,"Preview launched gameplay")
+                    }
+                }
+            }
+            road.input(.back)
+        }
+        try check(available == 10,"existing races on itineraries")
+        road.input(.right)
+        try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
+        try capture("Quick Race")
+        for i in road.pins.indices {
+            road.select(i); road.input(.accept)
+            try check(destination == .race(Course.all[i].code),"available course")
+        }
+        road.input(.right)
+        try check(road.pins.count == 10 && road.pins.filter({ $0.explore != nil }).count == 7,"Explore areas")
+        try capture("Explore areas")
+        road.select(1)
+        try check(road.selected.explore == "VOGS","Southern Utah available")
+        road.input(.accept)
+        try check(destination == .explore("VOGS"),"Southern Utah launch")
+        for (i,d) in DesertDistrict.all.filter(\.hasStage).enumerated() {
+            road.select(7+i)
+            road.input(.accept)
+            try check(destination == .explore(d.code),"Explore launch from map")
+            road.input(.west)
+            try check(destination == .race(d.code),"Stage launch from map")
+        }
+        road.reset(); road.onAction = { _ in }
+        state.outings.panel = .activities
+        try capture("Activities")
+        let free = Freestyle(park:"JOTR",defaults:nil)
+        state.outings.score = free.hud; state.outings.cards = free.cards
+        state.outings.panel = .passport
+        try capture("Passport")
+        state.outings.revealed = true
+        try capture("Stamp hint",small:true)
+        state.outings.panel = nil
+        try GameView.verifyPair()
+        try check(mph(160.9344) == 100 && mph(100) == 62 && mph(0) == 0,"mph conversion")
+        let oldTrip = try JSONEncoder().encode(Trip())
+        let migrated = try JSONDecoder().decode(Trip.self,from:oldTrip)
+        try check(migrated.valid && migrated.time == 0 && migrated.weather == 0, "old trip defaults")
+        state.click(1)
+        try capture("Split setup")
+        state.input(.accept)
+        try check(state.mode == .lobby,"two-player lobby")
+        try capture("Shared keyboard")
+        state.devices = ["Xbox Wireless Controller","DualSense Wireless Controller"]
+        state.layouts = [.xbox,.ps5]
+        state.join(0,.accept)
+        state.join(1,.accept)
+        try capture("Two controllers")
+        state.join(1,.menu)
+        try check(request == .launchRace,"race after both players ready")
+        state.devices = []
+        state.layouts = []
+        state.stack.removeAll()
+        state.screen(.desk)
+        state.click(2)
+        state.input(.right)
+        state.input(.left)
+        state.input(.rb)
+        state.input(.down)
+        try check(state.visitMode == 1 && state.arrivalIndex == 1,"on foot at alternate entrance")
+        try capture("Trailheads")
+        state.input(.right)
+        state.input(.right)
+        state.input(.right)
+        try check(state.exploreCode=="VOGS" && state.arrivals.count==10,"Utah picker")
+        for _ in 0..<10 {
+            guard let stop=state.selectedRegionStop else { throw ParkContentError.invalid("Missing Utah stop") }
+            try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(state.exploreArt)) != nil,stop.name)
+            state.input(.rb)
+        }
+        state.input(.down)
+        try check(state.selectedRegionStop?.mode=="switchbacks" && state.visitMode==2,"First guide")
+        state.input(.lb)
+        try check(state.selectedRegionStop?.mode=="highways","Last guide")
+        try capture("Cedar Mesa",small:true)
+        let mesa=Freestyle(park:"VOGS",defaults:nil)
+        try check(mesa.enabled && mesa.cards.count==10,"Cedar Mesa passport")
+        state.outings.cards=mesa.cards
+        state.outings.score=mesa.hud
+        state.outings.panel = .passport
+        state.outings.stamp=3
+        try capture("Utah Passport")
+        state.outings.panel=nil
+        state.outings.stamp=0
+        for d in DesertDistrict.all.filter(\.hasStage) {
+            state.input(.right)
+            try check(state.exploreCode==d.code && state.arrivals.count==d.guides,"District guide picker")
+            for _ in 0..<d.guides {
+                guard let stop=state.selectedRegionStop,state.parkAtlas?.canGuide(stop.i)==true else {
+                    throw ParkContentError.invalid("Unguideable start in guide picker")
+                }
+                state.input(.rb)
+            }
+            try capture(d.code+" Guided")
+            state.input(.up)
+            try check(state.visitMode==1 && state.arrivals.count==d.stops,"All walking starts")
+            for _ in 0..<d.stops {
+                let art=DeskArt.folder.appendingPathComponent(state.exploreArt)
+                try check(NSImage(contentsOf:art) != nil,"Missing arrival art "+art.lastPathComponent)
+                state.input(.rb)
+            }
+            state.input(.up)
+            try check(state.visitMode==0 && state.arrivals.count==d.stops,"All driving starts")
+            try capture(d.code+" Explore")
+            state.input(.down); state.input(.down)
+        }
+        state.input(.up)
+        for _ in 0..<6 { state.input(.left) }
+        state.input(.accept)
+        try check(request == .explore && state.exploreCode == "JOTR","Lost & Found departure")
+        state.goBack()
+        state.focus = 0
+        button(pad.buttonA)
+        try check(state.mode == .setup && state.focus == 0,"desk to setup")
+        try capture("Race setup")
+        move(0,-1)
+        button(pad.buttonA)
+        move(1,0)
+        move(1,0)
+        try check(state.mode == .courses && state.focus == 2,"course picker")
+        try capture("Courses")
+        for c in Course.all.indices where Course.all[c].isStage {
+            state.focus=c
+            try capture(Course.all[c].code+" Race")
+        }
+        state.focus=2
+        button(pad.buttonA)
+        move(0,-1)
+        button(pad.buttonA)
+        move(0,-1)
+        move(1,0)
+        move(1,0)
+        try check(state.mode == .drivers && state.focus == 6,"driver grid")
+        try capture("Drivers")
+        button(pad.buttonA)
+        try check(state.name == "Fern" && state.course.code == "YOSE","chosen driver and course")
+        move(0,1)
+        move(0,1)
+        button(pad.buttonA)
+        try check(request == .launchRace,"launch with confirm")
+        state.screen(.paused)
+        state.stack.removeAll()
+        for _ in 0..<3 { move(0,-1) }
+        button(pad.buttonA)
+        button(pad.buttonA)
+        try check(state.mode == .settings && state.trip.autoGas,"pause to settings")
+        try capture("Settings",small:true)
+        state.backingPixels = CGSize(width:3840,height:2160)
+        for _ in 0..<3 { move(0,-1) }
+        move(1,0)
+        try check(state.trip.rendering == .high,"Balanced to High detail")
+        move(1,0)
+        try check(state.trip.rendering == .native4K && state.renderingHint.contains("3840 × 2160"),"Native 4K setting")
+        try capture("4K Settings",small:true)
+        var saved = state.trip
+        saved.best["JOTR"] = 83.75
+        let data = try JSONEncoder().encode(saved)
+        let restored = try JSONDecoder().decode(Trip.self,from:data)
+        try check(restored.valid && restored == saved,"UHD save retains records")
+        guard var legacy = try JSONSerialization.jsonObject(with:data) as? [String:Any] else {
+            throw ParkContentError.invalid("Missing trip")
+        }
+        legacy.removeValue(forKey:"native4K")
+        let previous = try JSONDecoder().decode(Trip.self,from:JSONSerialization.data(withJSONObject:legacy))
+        try check(previous.valid && previous.rendering == .high && previous.best == saved.best,"previous trip format")
+        for (w,h,x,y) in [(3840,2160,3840,2160),(5120,2880,3840,2160),(3024,1964,3024,1964),
+                          (3840,2400,3456,2160),(1920,1080,1920,1080),(5120,2160,3840,1620)] {
+            for (race,split) in [(false,false),(true,false),(true,true)] {
+                let result = restored.rendering.drawable(backing:CGSize(width:w,height:h),racing:race,split:split)
+                try check(result == CGSize(width:x,height:y),"Native \(w) × \(h)")
+            }
+        }
+        move(1,0)
+        try check(state.trip.rendering == .performance,"wrap from UHD")
+        move(-1,0)
+        try check(state.trip.rendering == .native4K,"reverse from Performance")
+        move(1,0)
+        move(1,0)
+        try check(state.trip.rendering == .balanced,"restored Balanced")
+        print("PASS • Native 4K setting, controller, old trips and six backing sizes across three modes")
+        button(pad.buttonB)
+        move(0,-1)
+        button(pad.buttonA)
+        try check(state.mode == .controls,"controller guide")
+        try capture("Controls")
+        button(pad.buttonA)
+        try check(state.mode == .tester,"tester")
+        try capture("Controller")
+        button(pad.buttonMenu)
+        move(1,0)
+        button(pad.buttonA)
+        try check(state.mode == .guide,"item guide")
+        try capture("Items")
+        button(pad.buttonB)
+        button(pad.buttonB)
+        button(pad.buttonB)
+        try check(request == .resume,"resume from controller")
+        let race = try RaceSession(code:state.course.code,driver:state.trip.driver,mode:.watch,itemSeed:7243,rules:.full)
+        for _ in 0..<7500 where !race.hud.finished { _ = race.step(0.1) }
+        try check(race.hud.finished && race.hud.laps.count == 3,"three completed laps")
+        state.screen(.finish)
+        state.race = race.hud
+        state.order = race.standings
+        try capture("Results")
+        button(pad.buttonA)
+        try check(request == .replay,"play again")
+        print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
+    }
+}

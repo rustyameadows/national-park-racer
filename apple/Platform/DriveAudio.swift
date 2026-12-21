@@ -1,0 +1,253 @@
+import AVFAudio
+import Foundation
+
+/// One mix per drive. The main actor publishes changes at the display rate.
+/// AVAudioEngine keeps looping the source buffers between draws.
+@MainActor
+final class DriveAudio {
+    private enum Clip: String, CaseIterable {
+        case sand_l, sand_r, loam_l, loam_r, boards_l, boards_r, dispatch, patch, stow
+        case block, `return`, engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
+    }
+
+    private struct Voice {
+        let player: AVAudioPlayerNode
+        let buffer: AVAudioPCMBuffer
+    }
+
+    private let engine = AVAudioEngine()
+    private let motorRate = AVAudioUnitVarispeed()
+    private let intakeRate = AVAudioUnitVarispeed()
+    private var voices: [Clip: Voice] = [:]
+    private static let steps: [Clip] = [.sand_l,.sand_r,.loam_l,.loam_r,.boards_l,.boards_r]
+    private var stepRates: [Clip: AVAudioUnitVarispeed] = [:]
+    private var phase = 0.47, foot = 0
+    private var noise: UInt64 = 82766
+    private var air = SIMD3<Double>.zero
+    private var beds = [Int: AVAudioPlayer]()
+    private var preparedAir = false
+    private var previous: PBPose?
+    private var fading: Task<Void, Never>?
+    private var running = false
+    private var rpm = 0.52
+    private var gain = 0.0
+    private var load = 0.0
+
+    var pan: Float = 0 { didSet { engine.mainMixerNode.pan = pan } }
+    var muted = false {
+        didSet { if muted { pause() } }
+    }
+
+    init() {
+        // Offscreen verification must never open an audio device.
+        guard Bundle.main.bundleURL.pathExtension == "app",
+              !CommandLine.arguments.contains(where: { $0.hasPrefix("--") }) else { return }
+        for clip in Clip.allCases {
+            let file = Bundle.main.url(forResource: clip.rawValue, withExtension: "wav")
+                ?? Bundle.main.url(forResource: clip.rawValue, withExtension: "wav", subdirectory: "sounds")
+                ?? Bundle.main.url(forResource: clip.rawValue, withExtension: "wav", subdirectory: "explore")
+            guard let file, let source = try? AVAudioFile(forReading: file),
+                  source.length > 0, source.length <= 480_000,
+                  let buffer = AVAudioPCMBuffer(pcmFormat: source.processingFormat,
+                                                frameCapacity: AVAudioFrameCount(source.length)),
+                  (try? source.read(into: buffer)) != nil else { continue }
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            if clip == .engine || clip == .valves || Self.steps.contains(clip) {
+                let rate: AVAudioUnitVarispeed
+                switch clip {
+                case .engine: rate = motorRate
+                case .valves: rate = intakeRate
+                default:
+                    rate = AVAudioUnitVarispeed()
+                    stepRates[clip] = rate
+                }
+                engine.attach(rate)
+                engine.connect(player, to: rate, format: buffer.format)
+                engine.connect(rate, to: engine.mainMixerNode, format: buffer.format)
+            } else {
+                engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
+            }
+            voices[clip] = Voice(player: player, buffer: buffer)
+        }
+    }
+
+    private func start() -> Bool {
+        guard !voices.isEmpty else { return false }
+        if running && engine.isRunning { return true }
+        fading?.cancel()
+        fading = nil
+        engine.mainMixerNode.outputVolume = 0
+        for voice in voices.values { voice.player.stop() }
+        do {
+            if !engine.isRunning { try engine.start() }
+        } catch {
+            // Missing output hardware is not a reason to interrupt the drive.
+            muted = true
+            return false
+        }
+        for clip in [Clip.engine, .valves] {
+            guard let voice = voices[clip] else { continue }
+            voice.player.volume = 0
+            voice.player.scheduleBuffer(voice.buffer, at: nil, options: .loops, completionHandler: nil)
+            voice.player.play()
+        }
+        running = true
+        return true
+    }
+
+    private func cue(_ clip: Clip, _ level: Double) {
+        guard let voice = voices[clip] else { return }
+        voice.player.volume = Float(level)
+        voice.player.scheduleBuffer(voice.buffer, at: nil, options: .interrupts, completionHandler: nil)
+        if !voice.player.isPlaying { voice.player.play() }
+    }
+
+    func event(_ name: String) {
+        guard !muted, let clip = Clip(rawValue:name), start() else { return }
+        engine.mainMixerNode.outputVolume = 1
+        cue(clip, name == "tick" ? 0.13 : 0.32)
+    }
+
+    // Stereo loops from explore/breeze.gd. Stream the compact files only
+    // while exploring. Races and the second seat never decode these beds.
+    func atmosphere(conditions: Conditions, dt: Double, pose: PBPose? = nil) {
+        guard !muted, !voices.isEmpty, dt.isFinite, dt > 0 else { return }
+        if !preparedAir {
+            preparedAir = true
+            for (i, name) in ["open_air","leaf_air","soft_rain"].enumerated() {
+                let url = Bundle.main.url(forResource: name, withExtension: "m4a")
+                    ?? Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Audio")
+                guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { continue }
+                player.enableRate = true
+                player.numberOfLoops = -1
+                player.volume = 0
+                beds[i] = player
+            }
+        }
+        let desert = ["JOTR","SKUL","JUMB"].contains(conditions.code)
+        let hoh = conditions.code == "OLYM"
+        var target = desert ? SIMD3(0.217,0.045,0) : hoh ? SIMD3(0.109,0.206,0) : SIMD3(0.165,0.136,0)
+        switch conditions.phenomenon {
+        case 1: target.z = 0.286
+        case 6: target.z = 0.171
+        case 3: target *= SIMD3(1.6,1.8,1)
+        case 2: target *= SIMD3(0.85,0.48,1)
+        default: break
+        }
+        if let pose, pose.airborne != 0 {
+            target.x += 0.094*smooth(0.09,0.53,pose.airAge) + 0.09*smooth(3,12,-pose.verticalSpeed)
+        }
+        if conditions.time == 2 { target *= SIMD3(0.81,0.7,0.92) }
+        air += (target-air)*(1-exp(-min(dt,0.15)*2.6))
+        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1]
+        for (i, player) in beds {
+            if player.rate != rates[i] { player.rate = rates[i] }
+            player.volume = Float(air[i])
+            if !player.isPlaying { player.play() }
+        }
+    }
+
+    private func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double {
+        let t = min(1,max(0,(x-a)/(b-a)))
+        return t*t*(3-2*t)
+    }
+    private func variation(_ low: Double, _ high: Double) -> Double {
+        noise = noise &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return low + (high-low)*Double(noise >> 40)/16_777_216
+    }
+
+    /// The phase advances with actual travel. A paused visitor, a blocked
+    /// step, and a camera turning in place all remain silent.
+    func walk(pose: PBPose, surface: UInt8, code: String, snow: Bool, dt: Double) {
+        guard !muted, dt.isFinite, dt > 0 else { return }
+        previous = nil
+        gain = 0
+        load = 0
+        voices[.engine]?.player.volume = 0
+        voices[.valves]?.player.volume = 0
+        let speed = abs(pose.speed)
+        guard speed >= 0.065 else { phase = 0.47; return }
+        phase += min(dt,0.15)*min(speed/0.76,3.56)
+        guard phase >= 1 else { return }
+        phase -= variation(0.95,1.05)
+        let index = surface == 2 ? 4 : (["JOTR","SKUL","JUMB"].contains(code) ? 0 : 2)
+        let sample = Self.steps[index+foot]
+        foot = 1-foot
+        guard start() else { return }
+        engine.mainMixerNode.outputVolume = 1
+        let strength = 0.187*smooth(0.05,0.88,speed)*(snow ? 0.7 : 1)
+        let level = max(0.0001,strength*variation(0.82,1.06))
+        stepRates[sample]?.rate = Float(variation(0.91,1.06))
+        cue(sample,level)
+    }
+
+    func update(pose: PBPose, throttle: Double, dt: Double) {
+        phase = 0.47
+        guard !muted, dt.isFinite, dt > 0 else { return }
+        let prior = previous
+        // A display sample can carry button state before physics advances.
+        // Keep the last simulated state for the next accepted tick.
+        if prior?.ticks != pose.ticks { previous = pose }
+        let speed = abs(pose.speed)
+        guard running || speed > 0.01 || pose.charging != 0 || pose.airborne != 0 else { return }
+        guard start() else { return }
+        let t = min(0.1, dt)
+        let rate = min(1, speed / 13.5)
+        let pedal = pose.boosting != 0 ? 1 : min(1, max(0, throttle))
+        // Explore's quiet motor fades to silence at rest. The valves add
+        // intake noise under acceleration, independent of the road speed.
+        let power = min(1, speed / 0.93)
+        let pitch = 0.52 + 0.72 * rate + (pose.airborne != 0 ? 0.135 : 0)
+        rpm += (pitch - rpm) * (1 - exp(-7.5 * t))
+        gain += ((0.039 + 0.029 * rate) * power - gain) * (1 - exp(-13 * t))
+        load += (pedal * power - load) * (1 - exp(-10 * t))
+        motorRate.rate = Float(rpm)
+        intakeRate.rate = Float(rpm + 0.14 * load)
+        voices[.engine]?.player.volume = Float(gain)
+        voices[.valves]?.player.volume = Float(0.032 * load)
+        engine.mainMixerNode.outputVolume = min(1, engine.mainMixerNode.outputVolume + Float(t * 32))
+
+        guard let prior, pose.ticks > prior.ticks else { return }
+        if pose.boosting != 0 && prior.boosting == 0 { cue(.boost, 0.15) }
+        for (threshold, clip) in [(0.10, Clip.charge1), (0.55, .charge2), (0.995, .charge3)]
+            where prior.charge < threshold && pose.charge >= threshold {
+            cue(clip, 0.11)
+        }
+        // A landing spring can briefly put the wheels in the air again.
+        // Only the original takeoff and primary contact get sound cues.
+        if pose.airborne != 0 && prior.airborne == 0 && prior.landing == 0 && pose.verticalSpeed > 2.5 {
+            cue(.hop, 0.27)
+        }
+        if pose.landing > prior.landing && pose.airborne == 0 {
+            cue(.land, 0.085 + 0.4 * pose.landing)
+        }
+    }
+
+    func pause() {
+        phase = 0.47
+        air = .zero
+        for player in beds.values { player.pause() }
+        previous = nil
+        rpm = 0.52
+        gain = 0
+        load = 0
+        guard running else { return }
+        running = false
+        let initial = engine.mainMixerNode.outputVolume
+        fading = Task { [weak self] in
+            guard let self else { return }
+            for step in (0..<5).reversed() {
+                guard !Task.isCancelled else { return }
+                engine.mainMixerNode.outputVolume = initial * Float(step) / 5
+                do { try await Task.sleep(for: .milliseconds(4)) } catch { return }
+            }
+            for voice in voices.values { voice.player.stop() }
+            engine.pause()
+        }
+    }
+
+    func reset() {
+        pause()
+    }
+}

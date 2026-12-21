@@ -1,0 +1,563 @@
+import SwiftUI
+import Observation
+
+struct Course: Sendable {
+    let code, title, region, trail: String
+    init(_ code: String, _ title: String, _ region: String, _ trail: String) {
+        self.code = code; self.title = title; self.region = region; self.trail = trail
+    }
+    var isStage:Bool { DesertDistrict.find(code)?.hasStage == true }
+    var photo:String { code+(isStage ? ".webp":".jpg") }
+    static let columns=4
+    // Append new entries to preserve the saved index of every circuit.
+    static let all = [
+        Course("JOTR","Joshua Tree","California","Hidden Valley"),
+        Course("OLYM","Olympic","Washington","Hall of Mosses"),
+        Course("YOSE","Yosemite","California","Cook’s Meadow Loop"),
+        Course("BRCA","Bryce Canyon","Utah","Navajo Loop"),
+        Course("ROMO","Rocky Mountain","Colorado","Bear Lake Loop"),
+        Course("WHSA","White Sands","New Mexico","Dune Life Nature Trail"),
+        Course("GRSM","Great Smoky Mountains","Tennessee","Fighting Creek Nature Trail"),
+        Course("YELL","Yellowstone","Wyoming","Mud Volcano Trail"),
+        Course("ACAD","Acadia","Maine","Great Head Trail"),
+        Course("REDW","Redwood","California","Lady Bird Johnson Grove"),
+        Course("MORA","Mount Rainier","Washington","Nisqually Vista"),
+        Course("LAVO","Lassen Volcanic","California","Lily Pond & Reflection Lake"),
+        Course("SUCR","Sunset Crater Volcano","Arizona","Lava Flow Trail"),
+        Course("AMBO","The Crater","California","Amboy Crater  ·  2.69 mi"),
+        Course("KELS","The Dunes","California","Kelso Dunes  ·  2.02 mi"),
+        Course("ARTD","Artists Drive","California","Death Valley  ·  8.75 mi")
+    ]
+}
+/// The limit applies to the full drawable. Split screen divides it between seats.
+enum RenderQuality: Int, CaseIterable {
+    case performance, balanced, high, native4K
+
+    var title: String {
+        switch self {
+        case .performance: "Performance"
+        case .balanced: "Balanced"
+        case .high: "High detail"
+        case .native4K: "Native up to 4K"
+        }
+    }
+
+    func drawable(backing: CGSize, racing: Bool, split: Bool) -> CGSize {
+        guard backing.width > 0, backing.height > 0 else { return .zero }
+        let width: CGFloat
+        switch self {
+        case .performance: width = racing ? 1120 : 1440
+        case .balanced: width = racing ? 1440 : 2048
+        case .high: width = split ? 1920 : (racing ? 2304 : 2880)
+        case .native4K: width = 3840
+        }
+        let height = self == .native4K ? 2160 : width * 0.67
+        let factor = min(1, width / backing.width, height / backing.height)
+        return CGSize(width: max(1, (backing.width * factor).rounded()),
+                      height: max(1, (backing.height * factor).rounded()))
+    }
+}
+
+struct Trip: Codable, Equatable {
+    var driver = 0, course = 0, level = 1, format = 0, rules = 0
+    var lastRow = false, autoGas = false, muted = false, hints = true, rumble = true
+    var swap = false, invert = false, deadzone = 1, cameraSpeed = 1
+    // Older builds reject the entire trip if the saved quality exceeds 2.
+    private var quality = 1
+    private var native4K: Bool?
+    var rendering: RenderQuality {
+        get { native4K == true ? .native4K : (RenderQuality(rawValue: quality) ?? .balanced) }
+        set {
+            native4K = newValue == .native4K ? true : nil
+            quality = min(newValue.rawValue, RenderQuality.high.rawValue)
+        }
+    }
+    var best: [String:Double] = [:]
+    // Optional stored fields preserve pre-0.4 records and controller settings.
+    private var phase: Int?
+    private var sky: Int?
+    private var guestAuto: Bool?
+    var secondGas: Bool { get { guestAuto ?? false } set { guestAuto = newValue } }
+    private var partner: Int?
+    var time: Int { get { phase ?? 0 } set { phase = newValue } }
+    var weather: Int { get { sky ?? 0 } set { sky = newValue } }
+    var secondDriver: Int {
+        get { (partner ?? 6) == driver ? (driver+1)%12 : (partner ?? 6) }
+        set { partner = newValue }
+    }
+    init() {}
+    var valid: Bool {
+        (0..<12).contains(driver) && Course.all.indices.contains(course) &&
+        (0..<4).contains(weather) && (0..<12).contains(secondDriver) &&
+        [level,format,rules,deadzone,quality,cameraSpeed,time].allSatisfy { (0...2).contains($0) }
+    }
+    static let key = "Parkbound.Trip.v1"
+    static func load() -> Trip {
+        guard let data = UserDefaults.standard.data(forKey:key),
+              let result = try? JSONDecoder().decode(Trip.self,from:data), result.valid else { return Trip() }
+        return result
+    }
+    func save() {
+        if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data,forKey:Self.key) }
+    }
+}
+enum GameAction {
+    case switchInputs, launchRace, explore, resume, replay, desk, toggleMap, center, changeView, takeover, quit, pulse, studio
+}
+enum Screen: Equatable {
+    case lobby, destinations, loading, desk, setup, courses, drivers, controls, guide, tester, settings, driving, paused, map, finish, studio, failed(String)
+    var live: Bool { self == .driving || self == .studio }
+}
+@MainActor @Observable final class Dashboard {
+    let outings = Outings()
+    var fieldbook: Fieldbook?
+    var mode: Screen = .desk
+    var exploringStop: ExploreStop { ExploreStop.all.first { $0.code == exploreCode } ?? ExploreStop.all[0] }
+    var exploreCode = "JOTR"
+    static let joshuaTree: ParkAtlas? = {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
+        return try? ParkAtlas(content:ParkContent(root:folder))
+    }()
+    private static func loadAtlas(_ code:String) -> ParkAtlas? {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("bundles") else { return nil }
+        return try? ParkAtlas(content:ParkContent(root:folder),code:code)
+    }
+    static let cedarMesa = loadAtlas("VOGS")
+    static let amboy = loadAtlas("AMBO")
+    static let kelso = loadAtlas("KELS")
+    static let artists = loadAtlas("ARTD")
+    var parkAtlas:ParkAtlas? {
+        switch exploreCode {
+        case "VOGS": Self.cedarMesa
+        case "AMBO": Self.amboy
+        case "KELS": Self.kelso
+        case "ARTD": Self.artists
+        default: Self.joshuaTree
+        }
+    }
+    var district:DesertDistrict? { DesertDistrict.find(exploreCode) }
+    var exploreArt:String {
+        if district != nil { return exploreCode+"-\(selectedRegionStop?.i ?? 0).webp" }
+        return (["OLYM","YOSE"].contains(exploreCode) ? exploreCode:"JOTR")+".jpg"
+    }
+    var regionalEntries:[ParkAtlas.Stop] {
+        if district != nil,let atlas=parkAtlas {
+            return atlas.stops.filter { visitMode != 2 || atlas.canGuide($0.i) }
+        }
+        guard exploreCode == "JOTR", let atlas=parkAtlas else { return [] }
+        return atlas.stops.filter { stop in
+            ![0,1,20].contains(stop.i) && (visitMode != 2 || atlas.canGuide(stop.i))
+        }
+    }
+    var selectedRegionStop:ParkAtlas.Stop? {
+        let i=arrivalIndex-localArrivals.count
+        let entries=regionalEntries
+        return entries.indices.contains(i) ? entries[i]:nil
+    }
+    private var arrivalKey:String { visitMode == 2 ? exploreCode+"-guided":exploreCode }
+    private var localArrivals:[String] { district != nil ? [] : visitMode == 2 ? ["First view"]:ExploreSession.starts(exploreCode) }
+    var visitMode = 0
+    var arrivalByPark = [String:Int]()
+    var startOnMap = false
+    var cameraInfo: FlightReadout?
+    var message = ""
+    var mouseLook = false
+    var controlsPage = 0
+    var arrivalIndex: Int { arrivalByPark[arrivalKey] ?? 0 }
+    var visitModes: [String] { ["Free drive","On foot","Guided visit"] }
+    var arrivals: [String] { localArrivals+regionalEntries.map(\.name) }
+    func selectArrival(_ delta:Int) {
+        guard !arrivals.isEmpty else { return }
+        arrivalByPark[arrivalKey] = (arrivalIndex+arrivals.count+delta)%arrivals.count
+    }
+    func selectPark(_ delta:Int) {
+        let all = ExploreStop.all
+        let index = all.firstIndex { $0.code == exploreCode } ?? 0
+        focus = (index+delta+all.count)%all.count
+        exploreCode = all[focus].code
+    }
+    func selectVisit(_ delta:Int) { visitMode = (visitMode+delta+3)%3 }
+    func depart(map:Bool = false) {
+        guard !map || visitMode != 2 else { return }
+        startOnMap = map
+        command(.explore)
+    }
+    var explore: ExploreSession?
+    var splitSetup = false
+    var secondary: Dashboard?
+    var seat = 0
+    var devices = [String]()
+    var layouts = [PadKind]()
+    var ready = [false,false]
+    var reversed = false
+    var missing = Set<Int>()
+    var pair: [Int] { [trip.driver,trip.secondDriver] }
+    func padIndex(_ seat: Int) -> Int { reversed ? 1-seat : seat }
+    /// With one pad, the other player gets the full keyboard and mouse.
+    /// Reserve arrows for driving only when two players share one keyboard.
+    var keyboardSeat: Int? {
+        (0...1).first { seat in
+            let i = padIndex(seat)
+            return !devices.indices.contains(i) || devices[i].isEmpty
+        }
+    }
+    func usesArrows(_ seat: Int) -> Bool { seat == 1 && devices.allSatisfy(\.isEmpty) }
+    func deviceLabel(_ seat: Int) -> String {
+        let i = padIndex(seat)
+        guard devices.indices.contains(i), !devices[i].isEmpty else { return usesArrows(seat) ? "Keyboard · Arrows" : "Keyboard · WASD" }
+        let name = devices[i].replacingOccurrences(of:" Wireless Controller",with:"")
+            .replacingOccurrences(of:" Controller",with:"")
+        return "Pad \(i+1) · "+(name.isEmpty ? devices[i] : name)
+    }
+    func join(_ seat: Int, _ key: PadKey) {
+        guard mode == .lobby else { return }
+        switch key {
+        case .back:
+            if ready[seat] { ready[seat] = false } else { goBack() }
+        case .menu:
+            if ready.allSatisfy({$0}) { command(.launchRace) }
+        case .accept:
+            if ready.allSatisfy({$0}) { command(.launchRace) }
+            else { ready[seat].toggle() }
+        case .left,.right,.lb,.rb:
+            let delta = key == .left || key == .lb ? -1 : 1
+            var id = (pair[seat]+delta+12)%12
+            let other = pair[1-seat]
+            if id == other { id = (id+delta+12)%12 }
+            if seat == 0 { trip.driver = id; trip.secondDriver = other }
+            else { trip.secondDriver = id }
+            saveTrip(trip)
+            ready[seat] = false
+        case .north: swapSeats()
+        case .west:
+            if seat == 0 { trip.autoGas.toggle() } else { trip.secondGas.toggle() }
+            saveTrip(trip)
+        default: return
+        }
+        cue("tick")
+    }
+    func swapSeats() {
+        reversed.toggle()
+        ready = [false,false]
+        command(.switchInputs)
+    }
+    func startRace() {
+        if splitSetup { ready = [false,false]; open(.lobby) }
+        else { command(.launchRace) }
+    }
+    var conditions: Conditions {
+        let park = mode == .destinations || (race == nil && explore != nil) ? exploreCode : course.code
+        return Conditions(time:trip.time,weather:trip.weather,code:park)
+    }
+    var conditionsRows: [(String,String)] { [("Time of day",Conditions.times[trip.time]),("Weather",conditions.title)] }
+    var trip: Trip
+    var focus = 0
+    var stack: [(Screen,Int)] = []
+    var loading = ""
+    var disconnected = false
+    var padName: String?
+    var padKind = PadKind.generic
+    var wantsPad = false
+    var testingSeat = 0
+    var vibrating = false
+    var reading = PadReading()
+    var speed = 0
+    var charge = 0.0
+    var position = SIMD2<Double>.zero
+    var heading = 0.0
+    var nearEdge = false
+    var boosted = false
+    var hideHUD = false
+    var image: CGImage?
+    var trail: [SIMD2<Double>] = []
+    var race: RaceHUD?
+    var circuit: [SIMD2<Float>] = []
+    var racers: [SIMD2<Float>] = []
+    var order: [Int] = []
+    var best = false
+    var victory = false
+    var cameraIndex = 0
+    var studioIndex = 0
+    var studioDetail = 0
+    var studioCue: Int?
+    func cycleCue(_ delta: Int) {
+        let n = DriverActing.cueNames.count
+        studioCue = ((studioCue ?? (delta > 0 ? -1:0))+delta+n)%n
+    }
+    @ObservationIgnored var saveTrip: (Trip) -> Void = { $0.save() }
+    @ObservationIgnored private var pointer = NSEvent.mouseLocation
+    func hover(_ index:Int) {
+        let current = NSEvent.mouseLocation
+        guard current != pointer, index < count else { return }
+        pointer = current
+        focus = index
+        if mode == .destinations && index < ExploreStop.all.count { exploreCode = ExploreStop.all[index].code }
+        wantsPad = false
+    }
+    var cue: (String) -> Void = { _ in }
+    var command: (GameAction) -> Void = { _ in }
+    var mouse: () -> Void = {}
+    var pad: Bool { wantsPad && padName != nil }
+    var ok: String { pad ? padKind.confirm(swapped:trip.swap) : "Enter" }
+    var back: String { pad ? padKind.cancel(swapped:trip.swap) : "Esc" }
+    func buttonLabel(_ key:PadKey) -> String {
+        switch key {
+        case .accept: padKind.confirm(swapped:trip.swap)
+        case .back: padKind.cancel(swapped:trip.swap)
+        case .west: padKind.west
+        case .north: padKind.north
+        case .rb: padKind.shoulder
+        case .lb: padKind.leftShoulder
+        case .lt: padKind.isPS ? "L2" : padKind == .nintendo ? "ZL":"LT"
+        case .rt: padKind.isPS ? "R2" : padKind == .nintendo ? "ZR":"RT"
+        case .menu: padKind.start
+        case .map: padKind.view
+        default: key.rawValue.uppercased()
+        }
+    }
+    var course: Course { Course.all[trip.course] }
+    var name: String { ParkGeometry.driverNames[trip.driver] }
+    static let species = ["Black bear","Jackrabbit","Bison","River otter","Raven","Pronghorn",
+                          "Red fox","Raccoon","Desert tortoise","Mountain goat","Bobcat","Roadrunner"]
+    let formats = ["Race","Watch","Time trial"]
+    let levels = ["Friendly","Rally","Expert"]
+    let menu = ["Race","Split screen","Explore","Driver","Settings","Controls"]
+    let icons = ["flag.checkered.2.crossed","rectangle.split.2x1.fill","mountain.2.fill","person.crop.circle.fill","gearshape.fill","gamecontroller.fill"]
+    var pauseRows: [String] { [missing.isEmpty ? "Resume" : "Use keyboard & resume","Restart",race == nil ? "Map & Lost and Found" : "Course map","Settings","Controls","Light · "+Conditions.times[trip.time],"Weather · "+conditions.title,"Return to desk"] }
+    var rulesName: String { ["Full race","Boosts only","Driving only"][trip.rules] }
+    var backingPixels: CGSize = .zero
+    var renderingHint: String {
+        let mode = trip.rendering
+        let raceSize = mode.drawable(backing:backingPixels,racing:true,split:secondary != nil || splitSetup)
+        let parkSize = mode.drawable(backing:backingPixels,racing:false,split:false)
+        func size(_ value: CGSize) -> String { "\(Int(value.width)) × \(Int(value.height))" }
+        let detail = mode == .native4K ? "For a smoother drive, try High detail or a smaller window." : "The interface stays at display resolution."
+        guard backingPixels != .zero else { return detail }
+        let pixels = raceSize == parkSize ? "This window  \(size(parkSize))" : "Explore  \(size(parkSize))\nRace  \(size(raceSize))"
+        return pixels + "\n" + detail
+    }
+    var settings: [(String,String)] {
+        [(secondary == nil ? "Auto gas in races" : "P1 auto gas",trip.autoGas ? "On" : "Off"),
+         ("Sound",trip.muted ? "Off" : "On"),("Control hints",trip.hints ? "On" : "Off"),
+         ("Rendering",trip.rendering.title),
+         ("Controller vibration",trip.rumble ? "On" : "Off")] + (secondary == nil ? []:[("P2 auto gas",trip.secondGas ? "On":"Off")])
+    }
+    var setup: [(String,String)] {
+        if splitSetup {
+            return [("Course",course.title),("Rivals",levels[trip.level]),("Starting grid",trip.lastRow ? "Back row":"Midfield"),("Rules",rulesName)] + conditionsRows
+        }
+        var rows = [("Course",course.title),("Driver",name),("Mode",formats[trip.format])]
+        if trip.format != 2 { rows += [("Rivals",levels[trip.level]),("Starting grid",trip.lastRow ? "12th" : "5th"),("Rules",rulesName)] }
+        return rows + conditionsRows
+    }
+    var count: Int {
+        switch mode {
+        case .destinations: ExploreStop.all.count
+        case .desk: menu.count
+        case .setup: setup.count + 1
+        case .drivers: 12
+        case .courses: Course.all.count
+        case .paused: pauseRows.count
+        case .finish: 3
+        case .settings: settings.count
+        case .controls: 3
+        default: 1
+        }
+    }
+    init(trip: Trip = .load()) {
+        self.trip = trip
+        // The legacy Mac face swap was a positional remap. Read old saves,
+        // but use the Linux button labels for all stock controllers.
+        self.trip.swap = false
+    }
+    func screen(_ new: Screen, _ index: Int = 0) { pointer = NSEvent.mouseLocation; mode = new; focus = index }
+    func open(_ new: Screen, _ index: Int = 0) {
+        stack.append((mode,focus))
+        screen(new,index)
+    }
+    func goBack() {
+        if let (screen,index) = stack.popLast() { self.screen(screen,index) }
+        else { command(.desk) }
+    }
+    func click(_ index: Int, _ key: PadKey = .accept) {
+        mouse()
+        wantsPad = false
+        focus = index
+        if mode == .destinations && key == .accept && ExploreStop.all.indices.contains(index) {
+            exploreCode = ExploreStop.all[index].code
+            return
+        }
+        input(key)
+    }
+    func adjust(_ sign: Int) {
+        func next(_ value: Int, _ count: Int = 3) -> Int { (value + count + sign) % count }
+        if let i = conditionIndex {
+            if i == 0 { trip.time = next(trip.time) } else { trip.weather = next(trip.weather,4) }
+            return
+        }
+        switch mode {
+        case .setup:
+            if splitSetup {
+                switch focus {
+                case 2: trip.level = next(trip.level)
+                case 3: trip.lastRow.toggle()
+                case 4: trip.rules = next(trip.rules)
+                default: trip.course = next(trip.course,Course.all.count)
+                }
+                return
+            }
+            switch focus {
+            case 1: trip.course = next(trip.course,Course.all.count)
+            case 2: trip.driver = next(trip.driver,12)
+            case 3: trip.format = next(trip.format)
+            case 4: trip.level = next(trip.level)
+            case 5: trip.lastRow.toggle()
+            case 6: trip.rules = next(trip.rules)
+            default: trip.course = next(trip.course,Course.all.count)
+            }
+        case .settings:
+            switch focus {
+            case 0: trip.autoGas.toggle()
+            case 1: trip.muted.toggle()
+            case 2: trip.hints.toggle()
+            case 3: trip.rendering = RenderQuality.allCases[next(trip.rendering.rawValue,RenderQuality.allCases.count)]
+            case 5: trip.secondGas.toggle()
+            default: trip.rumble.toggle(); if trip.rumble { command(.pulse) }
+            }
+        default: break
+        }
+    }
+    var conditionIndex: Int? {
+        switch mode {
+        case .setup where focus >= count-2: focus-(count-2)
+        case .paused where (5...6).contains(focus): focus-5
+        default: nil
+        }
+    }
+    func input(_ key: PadKey) {
+        guard mode != .loading else { return }
+        let prior = trip
+        defer { if prior != trip { saveTrip(trip) } }
+        if mode == .driving { return }
+        if mode == .finish && victory { victory = false; return }
+        if mode == .studio {
+            switch key {
+            case .back,.menu: command(.desk)
+            case .north: cycleCue(1)
+            case .left,.lb: studioIndex = (studioIndex+7)%8; command(.changeView)
+            case .right,.rb,.accept: studioIndex = (studioIndex+1)%8; command(.changeView)
+            default: break
+            }
+            return
+        }
+        if mode == .lobby { join(0,key); return }
+        if mode == .controls && [.lb,.rb].contains(key) { controlsPage = 1-controlsPage; return }
+        if mode == .destinations {
+            switch key {
+            case .left,.right: selectPark(key == .left ? -1:1)
+            case .up,.down,.north: selectVisit(key == .up ? -1:1)
+            case .lb,.rb: selectArrival(key == .lb ? -1:1)
+            case .map: outings.act(.roads)
+            case .west: depart(map:true)
+            case .back,.rt: goBack()
+            case .accept,.menu: depart()
+            default: break
+            }
+            return
+        }
+        if mode == .map {
+            if key == .back && explore?.closeJournal() == true { return }
+            if [.back,.map,.menu].contains(key) || (race != nil && key == .accept) { command(.resume) }
+            else { explore?.mapKey(key) }
+            return
+        }
+        if mode == .tester {
+            if key == .menu { goBack() }
+            if key == .accept { command(.pulse) }
+            return
+        }
+        if case .failed = mode { if [.back,.accept,.menu].contains(key) { command(.desk) }; return }
+        if key == .back {
+            cue("tick")
+            if mode == .paused { command(.resume) }
+            else if mode != .desk { goBack() }
+            return
+        }
+        if mode == .paused {
+            if key == .menu { command(.resume); return }
+            if key == .north { command(.replay); return }
+        }
+        if mode == .setup && key == .menu { startRace(); return }
+        if mode == .drivers && key == .north { trip.driver = focus; command(.studio); return }
+        if key == .left || key == .right || key == .down || key == .up || key == .lb || key == .rb {
+            let horizontal = key == .left || key == .right || key == .lb || key == .rb
+            let delta = (key == .left || key == .up || key == .lb) ? -1 : 1
+            if horizontal && (mode == .setup || mode == .settings || conditionIndex != nil) { adjust(delta) }
+            else {
+                let cols = mode == .drivers ? 4 : mode == .courses ? Course.columns : 1
+                var next = focus + delta * (horizontal ? 1 : cols)
+                if cols > 1 && !horizontal {
+                    if next >= count { next = focus % cols }
+                    else if next < 0 { next = focus + (count-1-focus)/cols*cols }
+                }
+                focus = (next + count) % count
+            }
+            if mode == .destinations && focus < ExploreStop.all.count { exploreCode = ExploreStop.all[focus].code }
+            cue("tick")
+            return
+        }
+        guard key == .accept || key == .menu else { return }
+        cue("tick")
+        if conditionIndex != nil { adjust(1); return }
+        switch mode {
+        case .desk:
+            switch focus {
+            case 0,1: splitSetup = focus == 1; open(.setup)
+            case 2: open(.destinations,ExploreStop.all.firstIndex(where:{ $0.code == exploreCode }) ?? 0)
+            case 3: open(.drivers,trip.driver)
+            case 4: open(.settings)
+            default: open(.controls)
+            }
+        case .destinations: depart()
+        case .setup:
+            switch focus {
+            case 0: startRace()
+            case 1: open(.courses,trip.course)
+            case 2 where !splitSetup: open(.drivers,trip.driver)
+            default: adjust(1)
+            }
+        case .courses: trip.course = focus; goBack()
+        case .drivers: trip.driver = focus; goBack()
+        case .settings: adjust(1)
+        case .controls:
+            if focus == 0 { open(.tester) }
+            else if focus == 1 { open(.guide) }
+            else { goBack() }
+        case .guide: goBack()
+        case .paused:
+            switch focus {
+            case 0: command(.resume)
+            case 1: command(.replay)
+            case 2: command(.toggleMap)
+            case 3: open(.settings)
+            case 4: open(.controls)
+            default: command(.desk)
+            }
+        case .finish:
+            if focus == 0 { command(.replay) }
+            else if focus == 1 { command(.desk); open(.setup,1) }
+            else { command(.desk) }
+        default: break
+        }
+    }
+}
+
+func raceTime(_ value: Double) -> String {
+    guard value.isFinite, value >= 0, value < 86400 else { return "–:––.––" }
+    let cs = Int(value*100)
+    return String(format:"%d:%02d.%02d",cs/6000,(cs/100)%60,cs%100)
+}
+
+func ordinal(_ n: Int) -> String {
+    "\(n)" + ([1:"st",2:"nd",3:"rd"][n] ?? "th")
+}

@@ -1,0 +1,320 @@
+import AVFoundation
+import Foundation
+import CoreGraphics
+import ImageIO
+
+/// Compare the encoded picture with the exact Metal frame in the same color space.
+@main struct Review {
+    struct Failure: Error, CustomStringConvertible {
+        let description: String
+        init(_ message: String) { description = message }
+    }
+
+    static func rgba(_ image: CGImage) throws -> CGContext {
+        let w = image.width, h = image.height
+        let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:4*w,
+                                  space:srgb,bitmapInfo:flags) else { throw Failure("Unable to allocate sRGB frame") }
+        ctx.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
+        return ctx
+    }
+
+    static func compare(_ a: CGImage, _ b: CGImage, name: String) throws {
+        let w = 3840, h = 2160
+        guard a.width == w, a.height == h, b.width == w, b.height == h else {
+            throw Failure("Expected 3840 × 2160 • " + name)
+        }
+        let raw = try rgba(a), decoded = try rgba(b)
+        guard let p = raw.data?.assumingMemoryBound(to:UInt8.self),
+              let q = decoded.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure("Missing pixels") }
+        defer { withExtendedLifetime((raw,decoded)) {} }
+        func y(_ buf:UnsafePointer<UInt8>,_ k:Int) -> Double {
+            0.0722 * Double(buf[k]) + 0.7152 * Double(buf[k+1]) + 0.2126 * Double(buf[k+2])
+        }
+        var delta = 0.0, square = 0.0, rawEdges = 0.0, encodedEdges = 0.0
+        for k in stride(from:0,to:w*h*4,by:4) {
+            let x = y(p,k), z = y(q,k)
+            delta += z-x
+            square += (x-z)*(x-z)
+            if k % (4*w) >= 8 {
+                rawEdges += abs(x-y(p,k-8))
+                encodedEdges += abs(z-y(q,k-8))
+            }
+        }
+        let count = Double(w*h)
+        let bias = delta/count
+        let psnr = 10 * log10((255*255*count)/max(1,square))
+        let detail = encodedEdges/max(1,rawEdges)
+        print(String(format:"%@ • sRGB luma bias %+.2f of 255 • PSNR %.2f dB • contrast ratio %.3f",name,bias,psnr,detail))
+        guard abs(bias) < 2, psnr >= 35, (0.70...1.30).contains(detail) else {
+            throw Failure("Check the source frame, color tags and compression for " + name)
+        }
+    }
+
+    // Heights differentiated within a 2 × 2 fragment quad can shade both
+    // rows (or columns) alike. Even a stationary image can exhibit this.
+    // Compare equal numbers of within-pair and across-pair edges in each
+    // 240 × 180 tile. Clip isolated high-contrast silhouettes and divide
+    // split-screen races at their true viewport boundary.
+    static func alternatingEdges(_ p:UnsafePointer<UInt8>,row:Int,start:Int,width:Int) -> Double {
+        var tiles=[Double]()
+        @inline(__always) func intensity(_ i:Int)->Int {
+            (Int(p[i])*19+Int(p[i+1])*183+Int(p[i+2])*54)>>8
+        }
+        for y in stride(from:0,to:2160,by:180) {
+            for x in stride(from:start,to:start+width,by:240) {
+                var dx=0,dy=0
+                for j in 0..<178 {
+                    var i=(y+j)*row+x*4
+                    for k in 0..<238 {
+                        let v=intensity(i)
+                        let h=min(45,abs(v-intensity(i+4))), w=min(45,abs(v-intensity(i+row)))
+                        dx += k.isMultiple(of:2) ? -h:h
+                        dy += j.isMultiple(of:2) ? -w:w
+                        i+=4
+                    }
+                }
+                tiles.append(Double(max(abs(dx),abs(dy)))/(119*178))
+            }
+        }
+        return tiles.sorted()[tiles.count*95/100]
+    }
+
+    // A screen-door fade can survive the row/column test. In the fixed
+    // Moki shot, group nearby pixels by the old coverage phase. A mask
+    // leaves one group much darker on rocks changing detail. Compare
+    // locally to avoid mistaking the cliff's own gradient for that mask.
+    static func checkMokiRocks(_ image:CGImage) throws {
+        let bytes=try rgba(image)
+        guard let p=bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure("Moki rocks") }
+        defer { withExtendedLifetime(bytes) {} }
+        var differences=[Double](), crest=[Int]()
+        for y in stride(from:912,to:1040,by:16) {
+            for x in stride(from:1408,to:1632,by:16) {
+                var a=0,b=0,n=0
+                for j in y..<y+16 {
+                    for i in x..<x+16 {
+                        let k=j*bytes.bytesPerRow+4*i
+                        let luma=(19*Int(p[k])+183*Int(p[k+1])+54*Int(p[k+2]))>>8
+                        let u=Float(i)*0.06711056+Float(j)*0.00583715
+                        let v=(u-floor(u))*52.982
+                        if v-floor(v)<0.5 { a+=luma; n+=1 } else { b+=luma }
+                        if (1580..<1613).contains(i) && (930..<949).contains(j) { crest.append(luma) }
+                    }
+                }
+                guard n>0 && n<256 else { throw Failure("Missing Moki coverage samples") }
+                differences.append(abs(Double(a)/Double(n)-Double(b)/Double(256-n)))
+            }
+        }
+        let mask=differences.sorted()[differences.count*95/100]
+        crest.sort()
+        let range=crest[crest.count*95/100]-crest[crest.count*5/100]
+        print(String(format:"Moki Ascent • coverage pattern p95 %.2f levels • rock contrast %d",mask,range))
+        guard mask<4 && range>50 else { throw Failure("Dotted or missing Moki boulders") }
+    }
+
+    // Fixed reference frames from --region-smoke --utah --4k --weather.
+    // Crop coordinates are native image pixels, measured from the top left.
+    // Visit both ends of every scan line. Test each half independently so
+    // a blank second viewport cannot pass on the strength of the first one.
+    static func checkFrames(_ dir:URL,_ names:[String],split:Bool=false) throws {
+        var worst=0.0, scene="", tested=0
+        for name in names {
+            try autoreleasepool {
+                let url=dir.appendingPathComponent(name+".png")
+                guard let source=CGImageSourceCreateWithURL(url as CFURL,nil),
+                      let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+                      image.width==3840 && image.height==2160 else {
+                    throw Failure("Missing or non-UHD frame "+name)
+                }
+                let bytes=try rgba(image)
+                guard let p=bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
+                defer { withExtendedLifetime(bytes) {} }
+                let width=split ? image.width/2:image.width
+                for start in stride(from:0,to:image.width,by:width) {
+                    var low=255,high=0,sum=0,sum2=0
+                    for y in 0..<image.height {
+                        let row=y*bytes.bytesPerRow+4*start
+                        for x in 0..<width {
+                            let v=Int(p[row+4*x+1])
+                            low=min(low,v)
+                            high=max(high,v)
+                            sum+=v
+                            sum2+=v*v
+                        }
+                    }
+                    let n=Double(width*image.height)
+                    let variance=Double(sum2)/n-pow(Double(sum)/n,2)
+                    guard high-low>20 && variance>9 else { throw Failure("Flat view at x=\(start) in "+name) }
+                    let views=["-Drive","-View","-Motion","-Grid","-Line","-Entry","-Middle","-Lead","-Separated"]
+                    if views.contains(where:{ name.hasSuffix($0) }) || name.contains("-Road-") || name.contains("-Vista-") ||
+                        name.hasPrefix("Clear-") || name.hasPrefix("Contact-") || name=="Rooster-Air" {
+                        let score=alternatingEdges(p,row:bytes.bytesPerRow,start:start,width:width)
+                        if score>worst { worst=score; scene=name+" x="+String(start) }
+                        tested+=1
+                    }
+                }
+            }
+        }
+        if tested>0 {
+            print(String(format:"%d native views • highest alternating-edge p95 %.3f levels • %@",tested,worst,scene))
+            guard worst<2.5 else { throw Failure("Visible row or column shading pattern in "+scene) }
+        }
+    }
+
+    static func checkStages(_ dir:URL) throws {
+        var sections=[String](),split=[String]()
+        for (code,count) in [("AMBO",7),("KELS",7),("ARTD",10)] {
+            sections += ["Grid","Grid-HUD","Map-HUD","Line","Line-HUD","Finish-HUD"].map { code+"-"+$0 }
+            for i in 1...count {
+                let prefix=code+String(format:"-%02d-",i)
+                sections += ["Entry","Middle","Middle-HUD"].map { prefix+$0 }
+            }
+            split += ["Grid","Lead","Separated","FirstFinish","Results"].map { "Split-"+code+"-"+$0 }
+        }
+        try checkFrames(dir.appendingPathComponent("Stages"),sections)
+        try checkFrames(dir.appendingPathComponent("Split"),split,split:true)
+        print("PASS • 24 sectors • \(sections.count) 4K race frames and \(split.count) 4K splits, both views")
+    }
+
+    static func checkDistrict(_ dir:URL,code:String) throws {
+        func open(_ name:String) throws -> CGImage {
+            let url = dir.appendingPathComponent(name+".png")
+            guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
+                  let image = CGImageSourceCreateImageAtIndex(source,0,nil),
+                  image.width == 3840, image.height == 2160 else {
+                throw Failure("Missing or non-UHD frame "+name)
+            }
+            return image
+        }
+        guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11)][code] else {
+            throw Failure("Unknown district "+code)
+        }
+        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
+        names += ["Clear-Day","Clear-Night","Contact-Day","Contact-Night"]
+        for i in 0..<max(starts,vistas) {
+            let prefix = String(format:"%02d-",i)
+            let variants=["Night","Golden","Local","Rain","Snow"]
+            if i<starts {
+                names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
+                names += variants.map { prefix+"Road-"+$0 }
+            }
+            if i<vistas {
+                names.append(prefix+"View")
+                names += variants.map { prefix+"Vista-"+$0 }
+            }
+        }
+        if code=="VOGS" { try checkMokiRocks(open("08-View")) }
+        try checkFrames(dir,names)
+        func brightness(_ name:String,_ area:CGRect) throws -> Double {
+            guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing area in "+name) }
+            let image = try rgba(rect)
+            guard let p = image.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
+            defer { withExtendedLifetime(image) {} }
+            var total = 0.0
+            for k in stride(from:0,to:image.bytesPerRow*image.height,by:4) {
+                total += 0.0722*Double(p[k])+0.7152*Double(p[k+1])+0.2126*Double(p[k+2])
+            }
+            return total/Double(image.width*image.height)
+        }
+        // Check the light cone ahead of the hood. A clear frame alone can
+        // pass the hidden-kart test even when the headlights never switch on.
+        let beam=CGRect(x:1350,y:180,width:1140,height:640)
+        let gain=try brightness("Contact-Night",beam)-brightness("Clear-Night",beam)
+        print(String(format:"%@ • headlamps add %.1f levels on road ahead",code,gain))
+        guard gain>10 else { throw Failure("Missing headlamp beam in "+code) }
+        guard code=="VOGS" else {
+            print("PASS • \(code) • \(names.count) native 4K frames • \(starts) arrivals, \(vistas) views and five variations")
+            return
+        }
+        // Beyond 5 km a former sky cutoff left bands of fully sunlit
+        // terrain in the night scene. Include a driving and a survey view.
+        for (day,night,box) in [
+            ("00-Drive","00-Road-Night",CGRect(x:2710,y:674,width:340,height:46)),
+            ("02-View","02-Vista-Night",CGRect(x:1300,y:930,width:1170,height:130))
+        ] {
+            let a = try brightness(day,box), b = try brightness(night,box)
+            print(String(format:"%@ • distant ridge luma %.1f by day, %.1f at night",night,a,b))
+            guard a > 75, b>15, b < a*0.75 else { throw Failure("Check distant terrain lighting at "+night) }
+        }
+        print("PASS • \(names.count) native 4K frames • daylight, gold, night, local weather, rain and snow")
+    }
+
+
+    static func main() async {
+        do { try await run() }
+        catch {
+            FileHandle.standardError.write(Data("FAIL • \(error)\n".utf8))
+            exit(1)
+        }
+    }
+
+    static func run() async throws {
+        if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
+            try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
+            return
+        }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--stages" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
+            return
+        }
+        if CommandLine.arguments.count == 3, CommandLine.arguments[2] == "--utah" {
+            try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:"VOGS")
+            return
+        }
+        if CommandLine.arguments.count==4,CommandLine.arguments[2]=="--district" {
+            try checkDistrict(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),code:CommandLine.arguments[3])
+            return
+        }
+        let desert=CommandLine.arguments.count==3 && CommandLine.arguments[2]=="--desert"
+        guard desert || CommandLine.arguments.count == 2 else { throw Failure("Supply a film directory, --desert, --utah or --district CODE") }
+        let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
+        let length=desert ? 24:11
+        let asset = AVURLAsset(url:dir.appendingPathComponent(desert ? "Desert-Drive.mp4":"Cedar-Mesa-Sample.mp4"))
+        guard let track = try await asset.loadTracks(withMediaType:.video).first,
+              let desc = try await track.load(.formatDescriptions).first,
+              CMFormatDescriptionGetMediaSubType(desc) == kCMVideoCodecType_HEVC,
+              try await track.load(.naturalSize) == CGSize(width:3840,height:2160),
+              try await track.load(.nominalFrameRate) == 60,
+              abs(try await asset.load(.duration).seconds - Double(length)) < 0.001 else { throw Failure("Expected a \(length)-second 4K60 HEVC sample") }
+        let mbps = try await track.load(.estimatedDataRate)/1e6
+        guard mbps > 90 else { throw Failure("Unexpected bitrate for the UHD reference film") }
+        let generator = AVAssetImageGenerator(asset:asset)
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
+        var samples=[(1,"Moki-Aerial"),(5,"00-Chase"),(9,"03-Chase")]
+        if desert {
+            samples.removeAll()
+            for (i,code) in ["VOGS","AMBO","KELS","ARTD"].enumerated() {
+                samples.append((6*i+1,code+"-View"))
+                samples.append((6*i+4,code+"-Drive"))
+            }
+            try checkFrames(dir,samples.map(\.1))
+        }
+        for (second,name) in samples {
+            let frame = try await generator.image(at:CMTime(value:CMTimeValue(second),timescale:1))
+            let url = dir.appendingPathComponent(name+".png")
+            guard let input = CGImageSourceCreateWithURL(url as CFURL,nil),
+                  let original = CGImageSourceCreateImageAtIndex(input,0,nil) else { throw Failure("Missing " + name) }
+            try compare(original,frame.image,name:name)
+        }
+        let reader = try AVAssetReader(asset:asset)
+        let output = AVAssetReaderTrackOutput(track:track,outputSettings:[
+            kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        ])
+        output.alwaysCopiesSampleData = false
+        reader.add(output)
+        guard reader.startReading() else { throw Failure("Cannot decode sample movie") }
+        var n=0
+        while let sample = output.copyNextSampleBuffer() {
+            let pts = CMSampleBufferGetPresentationTimeStamp(sample)
+            guard let pixels = CMSampleBufferGetImageBuffer(sample),
+                  CVPixelBufferGetWidth(pixels) == 3840, CVPixelBufferGetHeight(pixels) == 2160,
+                  abs(pts.seconds - Double(n)/60) < 0.0001 else { throw Failure("Missing or mistimed frame \(n)") }
+            n += 1
+        }
+        guard n == length*60, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
+        print(String(format:"PASS • %d native 4K frames at 60 Hz • %.1f Mbps HEVC",n,mbps))
+    }
+}

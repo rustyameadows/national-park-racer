@@ -1,0 +1,72 @@
+[
+  {
+    "id": "yellowstone-country",
+    "name": "Yellowstone Country",
+    "focus": "Yellowstone, Grand Teton and the drive between them. Craters of the Moon deserves its own Idaho detour."
+  },
+  {
+    "id": "rocky-mountain-high",
+    "name": "Rocky Mountain High",
+    "focus": "Rocky Mountain National Park and the Colorado high country. Save Glacier and Going-to-the-Sun Road for a northern trip."
+  },
+  {
+    "id": "utah-extensions",
+    "name": "Utah extensions",
+    "focus": "Zion, Arches and Canyonlands. Give the Moab area room for its own series."
+  },
+  {
+    "id": "route-66",
+    "name": "Route 66 / The Mother Road",
+    "focus": "Amboy as the link back to the Mojave, roadside attractions and Petrified Forest in Arizona."
+  },
+  {
+    "id": "land-of-enchantment",
+    "name": "Land of Enchantment",
+    "focus": "White Sands and southern New Mexico. Keep Saguaro for a southern Arizona trip."
+  },
+  {
+    "id": "northern-plains",
+    "name": "The Black Hills and northern plains",
+    "focus": "Badlands, Devils Tower and a possible separate Theodore Roosevelt trip."
+  },
+  {
+    "id": "oregon-cascades",
+    "name": "Oregon Trail and the Cascades",
+    "focus": "Explore a historic westward itinerary separately from a volcanic drive linking Lassen and Crater Lake."
+  },
+  {
+    "id": "alaska",
+    "name": "Northern Lights / Alaska",
+    "focus": "Start with the Kenai Peninsula and Kenai Fjords. Keep Denali, Glacier Bay and Wrangell-St. Elias as separate possibilities."
+  },
+  {
+    "id": "new-england",
+    "name": "New England Autumn",
+    "focus": "Acadia, the Maine coast and fall color inland."
+  },
+  {
+    "id": "appalachia",
+    "name": "Appalachian extensions",
+    "focus": "New River Gorge and a possible Kentucky detour to Mammoth Cave."
+  },
+  {
+    "id": "florida-gulf",
+    "name": "Florida Keys and Gulf Coast",
+    "focus": "Everglades, Biscayne and the overseas drive through the Keys. A Gulf Coast cup could stand on its own."
+  },
+  {
+    "id": "great-lakes",
+    "name": "Great Lakes",
+    "focus": "Indiana Dunes and a longer lakeshore vacation."
+  },
+  {
+    "id": "maui",
+    "name": "More Hawaiʻi",
+    "focus": "Maui and Haleakalā as a second island trip."
+  },
+  {
+    "id": "shiprock",
+    "name": "Shiprock / Tsé Bitʼaʼí",
+    "focus": "Study the distant silhouette from public roads. Seek Diné guidance before closer exploration. Keep stunts, races and power-ups off the formation."
+  }
+]

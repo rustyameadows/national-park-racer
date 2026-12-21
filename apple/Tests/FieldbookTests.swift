@@ -1,0 +1,219 @@
+import Foundation
+import SwiftUI
+import simd
+
+// The session and camera are real. No Metal pipeline or other activity is
+// constructed when the isolated test dashboard is initialized.
+final class Outings {
+    enum Action { case roads }
+    func act(_ action:Action) {}
+}
+enum DriverActing { static let cueNames = ["Idle"] }
+
+private final class FieldMemory: UserDefaults {
+    private var storage = [String:Data]()
+    override func data(forKey key:String) -> Data? { storage[key] }
+    override func set(_ value:Any?, forKey key:String) { storage[key] = value as? Data }
+}
+
+@main @MainActor private enum FieldbookTests {
+    static func check(_ passed:Bool, _ message:String) throws {
+        if !passed { throw ParkContentError.invalid(message) }
+    }
+    static func main() async {
+        do { try await run() }
+        catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1) }
+    }
+    static func run() async throws {
+        let content = ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[1]))
+        let g = try SkullRockGround(content:content,code:"JOTR")
+        let memory = FieldMemory()
+        let key = "Parkbound.LostFound.v2.JOTR"
+        let legacy = FieldJournal(count:g.trailSurvey!.sites.count)
+        memory.set(try JSONEncoder().encode(legacy),forKey:key)
+        var drive = try Drive(ground:g,defaults:memory)
+        try check(drive.explore.hasRangerCases && drive.explore.book == legacy,"Legacy journal")
+        var throttle = PBInput()
+        throttle.throttle = 1
+        for (i,entry) in ExploreSession.rangerCases.enumerated() {
+            let s = drive.explore
+            let byFoot = i%2 == 0
+            s.walking = byFoot
+            s.revealClue(i)
+            s.revealClue(i)
+            s.revealClue(i)
+            try check(s.caseFile.clues[i]==2 && s.caseFile.solved.count==i,"Clue persistence")
+            let before = s.book.stamps
+            try check(s.followCase(i,travelToSearch:true) && s.book.bag==0 && s.target==entry.site,"Search approach "+entry.title)
+            try check(s.kind(entry.site)==entry.kind,"Wrong physical object "+entry.title)
+            for _ in 0..<300 where s.book.bag == 0 {
+                if byFoot { _ = drive.stride(1/60,travel:[0,1],fast:false,stop:false,yaw:drive.pose.heading) }
+                else { _ = drive.step(1/60,throttle) }
+            }
+            try check(s.caseFile.carried == [i] && s.book.bag==1 && s.target == ExploreSession.desk,
+                      "No physical pickup "+entry.title+" "+String(describing:s.position))
+            drive = try Drive(ground:g,defaults:memory)
+            let next = drive.explore
+            try check(next.book == s.book && next.followCase(i,travelToSearch:true) && next.book.bag==1,"Ranger approach")
+            for _ in 0..<240 where next.book.bag>0 { _ = drive.step(1/60,throttle) }
+            try check(next.caseFile.solved.count==i+1 && next.caseFile.carried.isEmpty && next.book.stamps>=before+2,
+                      "No hand-in "+entry.title)
+            try check(!next.followCase(i,travelToSearch:true),"Duplicate patch")
+            print("PASS •",entry.title,byFoot ? "on foot":"by kart",next.book.stamps,"stamps")
+        }
+        memory.set(Data([0xff]),forKey:key)
+        let recovered = try Drive(ground:g,defaults:memory)
+        try check(recovered.explore.recovered && recovered.explore.caseFile.solved.count==5,"Ranger case backup")
+        try await photos(content,recovered)
+        try districtPhotos(content)
+    }
+
+    static func districtPhotos(_ content:ParkContent) throws {
+        let script=content.root.appendingPathComponent("region-worker.js")
+        var count=0
+        for district in DesertDistrict.all {
+            let code=district.code
+            let ground=try SkullRockGround(content:content,code:code)
+            let atlas=try ParkAtlas(content:content,code:code)
+            let worker=RegionWorker(content:content,script:script,code:code)
+            let driver=try Drive(ground:ground,defaults:nil)
+            let session=driver.explore
+            session.installAtlas(atlas)
+            session.prepareTravel={ p in
+                do {
+                    ground.install(try worker.prepareSync(x:p.x,z:p.y).contact())
+                    return true
+                } catch { return false }
+            }
+            let state=Dashboard(trip:Trip())
+            state.saveTrip={ _ in }
+            state.exploreCode=code
+            state.explore=session
+            let visit=VisitCamera(driver,state:state)
+            var plates=[FieldPhoto]()
+            for stop in atlas.stops {
+                let p=ground.fromRegion(stop.point)
+                try check(session.visitStop(stop.i),"Visit for photograph "+stop.name)
+                let h=ground.elevation(p)
+                let eye=V3(Float(p.x),Float(h+5),Float(p.y))
+                for (time,y) in [(1,0.0),(0,0.0),(0,-1.3),(2,0.5)] {
+                    state.trip.time=time
+                    state.trip.weather=1
+                    let shot=Sight(eye:eye,direction:normalize(V3(0,Float(y),-1)),fov:1,showKart:false)
+                    let stamp=visit.postmark(sight:shot)
+                    try check(stamp.valid && stamp.park==code && simd_distance(stamp.point,stop.point)<0.002 &&
+                              stamp.elevation==Int((Double(eye.y)+ground.regionOrigin.y+atlas.utm.z).rounded()),
+                              "Wrong photograph location at "+stop.name)
+                    plates.append(FieldPhoto(url:content.root,stamp:stamp))
+                }
+            }
+            let jobs=PhotoAssignment.evaluate(plates,atlas:atlas)
+            try check(jobs.count==6 && jobs.allSatisfy { !$0.matches.isEmpty },"Photo assignments "+code)
+            for job in jobs {
+                if let i=job.stop {
+                    try check(job.matches.allSatisfy { simd_distance(plates[$0].stamp.point,atlas.stops[i].point)<350 },
+                              "Photo pin "+job.id)
+                }
+            }
+            if code=="ARTD" { try check(plates.contains { $0.stamp.elevation<0 },"Missing below sea level postcard") }
+            // Keep the kart at the last location while recalling cameras on
+            // distant pages. Exercising consecutive recalls also tests that
+            // an intermediate camera never replaces the parked contact.
+            let parked=session.position
+            for stop in atlas.stops {
+                let shot=plates[4*stop.i+2].stamp
+                try check(visit.returnToShot(shot),"Camera recall "+stop.name)
+                let copy=visit.postmark()
+                try check(simd_distance(copy.eye,shot.eye)<0.001 && copy.fov==shot.fov &&
+                          copy.direction==shot.direction && session.position==parked,"Recalled lens "+stop.name)
+                if stop.i%2==1 || stop.i==atlas.stops.count-1 {
+                    visit.returnFromFlight()
+                    try check(ground.ready(parked,margin:2) && ground.elevation(parked).isFinite &&
+                              session.position==parked && visit.flight==nil,"Parked contact after "+stop.name)
+                }
+                count+=1
+            }
+            guard let card=driver.freestyle.cards.first,let point=card.point else { throw ParkContentError.invalid("Missing challenge "+code) }
+            session.pinChallenge(point,title:card.title)
+            try check(session.atlasOpen && session.atlasTarget==card.point && session.pinTitle==card.title,
+                      "Freestyle pin "+code)
+            print("PASS •",code,atlas.stops.count,"camera returns, six photo assignments and passport pin")
+        }
+        try check(count==43,"Incomplete camera review")
+    }
+
+    static func photos(_ content: ParkContent, _ drive: Drive) async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Fieldbook-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let state = Dashboard(trip:Trip())
+        state.saveTrip = { _ in }
+        state.explore = drive.explore
+        state.trip.time = 2
+        state.trip.weather = 3
+        let atlas = try ParkAtlas(content:content)
+        drive.explore.installAtlas(atlas)
+        let visit = VisitCamera(drive,state:state)
+        let origin = drive.explore.position
+        let shot = Sight(eye:V3(10323.75,93,1783.75),direction:normalize(V3(0.3,-0.68,0.42)),fov:0.362,showKart:true)
+        let stamp = visit.postmark(sight:shot)
+        try check(stamp.valid && stamp.place.contains("Skull Rock") && stamp.elevation==1363,"Photo location")
+        let painter = CGContext(data:nil,width:96,height:64,bitsPerComponent:8,bytesPerRow:0,
+                                space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!
+        painter.setFillColor(red:0.8,green:0.5,blue:0.1,alpha:1)
+        painter.fill(CGRect(x:0,y:0,width:96,height:64))
+        let png = try Postcard.save(painter.makeImage()!,code:"JOTR",to:folder)
+        try stamp.save(beside:png)
+        try Data([0xff]).write(to:folder.appendingPathComponent("bad.png.json"))
+        try stamp.save(beside:folder.appendingPathComponent("missing.png"))
+        let book = Fieldbook(visit:visit,folder:folder)
+        await book.load()
+        try check(book.photos.count==1 && book.selected?.thumbnail(size:80)?.width == 80,"Photo index and downsampling")
+        try check(book.jobs.count == 6 && book.jobs[3].matches == [0],"Skull Rock aerial")
+        let anchor = atlas.stops[4].point
+        func plate(_ point:SIMD2<Double>, _ direction:V3, _ time:Int, _ weather:Int=1) -> FieldPhoto {
+            FieldPhoto(url:png,stamp:Postmark(version:1,park:"JOTR",place:"Study",date:.now,
+                eye:SIMD3(point.x,72,point.y),direction:direction,fov:1,showKart:false,
+                time:time,weather:weather,favorite:false))
+        }
+        let a=plate(anchor,V3(0,0,-1),1), b=plate(anchor,V3(0,0,-1),0)
+        let c=plate(atlas.stops[20].point,normalize(V3(0,0.46,-1)),2)
+        let jobs=PhotoAssignment.evaluate([a,b,c],atlas:atlas)
+        try check(jobs[1].matches == [0] && jobs[2].matches == [0] && jobs[4].matches == [2] &&
+                  jobs[5].matches == [0,1],"Local weather, garden, night and paired light")
+        let miss=PhotoAssignment.evaluate([a,a,c],atlas:atlas)
+        try check(miss[5].matches.isEmpty && miss[3].matches.isEmpty,"No false pair or aerial")
+        book.show(.assignments); book.chooseAssignment(2)
+        var pinned = false
+        book.onPin = { p,name in pinned = p==anchor && name==atlas.stops[4].name }
+        book.input(.accept)
+        try check(pinned,"Unfinished photo assignment pins the correct map position")
+        book.chooseAssignment(3); book.input(.accept)
+        try check(book.page == .album,"Open completed assignment")
+        book.input(.north)
+        book.input(.right)
+        try check(book.page == .map && book.selected?.stamp.favorite == true,"Map selection")
+        let saved = try FieldPhoto.album(in:folder,park:"JOTR")
+        let foreign = try FieldPhoto.album(in:folder,park:"OLYM")
+        try check(saved.first?.stamp.favorite == true && foreign.isEmpty,"Favorite or park filtering")
+        var applied = false, closed = false
+        book.onConditions = { applied = $0==2 && $1==3 }
+        book.onClose = { closed = true }
+        book.input(.accept)
+        _ = visit.step(1/60,input:PBInput(),controls:KartControls())
+        try check(applied && closed && visit.flight != nil && visit.sight.eye == shot.eye &&
+                  visit.sight.direction == shot.direction && visit.sight.fov == shot.fov,"Exact camera recall")
+        visit.returnFromFlight()
+        try check(visit.flight == nil && drive.explore.position == origin,"Parked return")
+        let east = try Drive(ground:SkullRockGround(content:content,code:"SKUL"),defaults:nil)
+        east.explore.installAtlas(atlas)
+        let other = VisitCamera(east,state:state)
+        try check(other.returnToShot(stamp) && other.sight.eye == V3(3.75,47,-16.25),"Rebase to Skull Rock")
+        other.returnFromFlight()
+        let pin = atlas.stops[14].point
+        east.explore.pinChallenge(pin,title:"Test stamp")
+        let s = east.explore
+        try check(s.pin == s.ground.fromRegion(pin) && s.pinTitle == "Test stamp" && s.atlasOpen &&
+                  s.atlasTarget == pin && s.mapCenter == s.pin,"Passport to atlas")
+        print("PASS • PNG index, thumbnail, favorite, bad sidecars, map, saved sky and exact airborne lens across both origins, parked return and challenge pin")
+    }
+}
