@@ -7,8 +7,10 @@ const {simulate}=require('../../inputs.cjs');
 const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='visit-'+park}=process.env;
 const path='qa/'+label;
 fs.mkdirSync(path,{recursive:true});
-const defaults={JOTR:'Skull Rock',OLYM:'Hurricane Ridge',YOSE:'Tenaya Lake'};
-const counts={JOTR:25,OLYM:12,YOSE:15};
+const districts={AMBO:'North Rim',KELS:'High Crest',ARTD:'Artists Palette',VOGS:'Moki Dugway'};
+const regional=park in districts;
+const defaults={...districts,JOTR:'Skull Rock',OLYM:'Hurricane Ridge',YOSE:'Tenaya Lake'};
+const counts={AMBO:12,KELS:11,ARTD:10,VOGS:10,JOTR:25,OLYM:12,YOSE:15};
 const [kind='keyboard']=process.argv.slice(2);
 const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
 (async()=>{
@@ -79,27 +81,40 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
    await control([0,0,.65,.4]);await wait(310);
    await shot('cursor');await control();await wait(270);
    await press(11);await press(8);await close();
-   await atlas();await press(9);await close();
+   if(!regional){await atlas();await press(9);await close()}
   }else if(touch){
    await p.locator('[data-tool=in]').tap();
    await p.locator('[data-tool=fit]').tap();
-   await p.locator('[data-tool=local]').tap();
+   if(regional)await p.locator('[data-tool=you]').tap();
+   else await p.locator('[data-tool=local]').tap();
   }else{
    await key('ArrowDown');assert.notEqual(await stop(),defaults[park]);
    await key('ArrowUp');assert.equal(await stop(),defaults[park]);
    await key('=');await key('=');await wait(350);await shot('zoom');
-   await key('t');
+   if(regional)await key('r');else await key('t');
   }
-  await p.waitForFunction(()=>window.live?.[0]==='map');await shot('local');
-  if(pad)await press(0);else await key('m');
-  await p.waitForFunction(()=>window.live?.[0]==='drive');
-  await atlas();
+  if(regional){
+   if(pad)await atlas();
+   assert.ok(await p.locator('[data-tool=local]').isHidden());
+  }else{
+   await p.waitForFunction(()=>window.live?.[0]==='map');await shot('local');
+   if(pad)await press(0);else await key('m');
+   await p.waitForFunction(()=>window.live?.[0]==='drive');
+   await atlas();
+  }
   if(pad)await press(3);
   else if(touch)await p.locator('[data-tool=pin]').tap();
   else await key('p');
   await close();await wait(360);
   assert.ok(await p.evaluate(()=>window.parkScene.roam.destination));
   await atlas();
+  // The California landing cards lead to viewpoints. The first drivable
+  // tour starts on the highway, one row down.
+  if(['AMBO','KELS','ARTD'].includes(park)){
+   const second=p.locator('.atRows button').nth(1);
+   if(touch)await second.tap();else await second.click();
+   await wait(210);
+  }
   if(pad)await press(2);
   else if(touch)await p.locator('[data-tool=tour]').tap();
   else await key('g');
@@ -172,7 +187,7 @@ const pad=kind==='pad',touch=kind==='touch',gl=kind==='fallback';
   assert.ok(Math.hypot(result[8]-target[0],result[9]-target[1])<3,'Missed the selected landing');
   assert.ok(!result[5]&&!result[6]&&!result[7]&&result[10]<0);
   assert.deepEqual(errors,[]);
-  console.log('PASS',park,kind,'map, trail guide, pin, drive, takeover and travel');
+  console.log('PASS',park,kind,'map, pin, drive, takeover and travel');
  }catch(e){
   console.error('FAIL',e.stack.slice(0,700),errors.slice(0,5));
   await shot('error').catch(()=>{});

@@ -13,7 +13,7 @@ const decode=s=>{
 };
 class Stage {
  constructor(d,o,assets,views,report){
-  this.o=o;this.roam=assets.region;this.device=d;this.assets=assets;this.views=views;this.report=report;
+  this.o=o;this.roam=o.explore?assets.region:null;this.device=d;this.assets=assets;this.views=views;this.report=report;
   this.actors=assets.cast.actors;this.slots=new Map();this.frames=0;
   this.frameSize=head+(this.actors+maxPins)*12+wheelStates;
   this.history=[];this.last=performance.now();this.photoStatus=1;
@@ -27,7 +27,7 @@ class Stage {
    v.shot?.reject(Error('Graphics connection lost'));v.shot=null;
    v.ctx.unconfigure();v.ctx.canvas.remove();
   }
-  this.roam?.stop();
+  for(const region of this.assets.regions)region.stop();
   this.assets.detail.dispose();
   this.device.destroy();
  }
@@ -37,7 +37,7 @@ class Stage {
    this.hud,this.read,()=>{},this.notify);
   if(!next)throw Error('The graphics adapter remains unavailable');
   try{
-   if(this.roam)await next.roam.reconnect(this.roam);
+   await Promise.all(this.assets.regions.map((r,i)=>next.assets.regions[i].reconnect(r)));
    await next.device.queue.onSubmittedWorkDone();
    if(next.failed)throw Error('The new device could not restore the current scene');
    return next;
@@ -138,6 +138,7 @@ class Stage {
    const cameras=screens.map(f=>[f[19],f[23],f[27]]);
    if(this.assets.map.vb)this.assets.detail.setFocus(cameras);
    const state={drivers,values,cues,events,night,weather,finds,screens,main:[0,second]};
+   if(this.assets.world.stage)this.assets.regions.forEach((r,i)=>r.followRace(screens[i],state.main[i]));
    const w=this.hud.width/this.views.length,h=this.hud.height;
    for(const view of this.views){
     view.resize(w,h);
@@ -159,7 +160,7 @@ class Stage {
   const average=k=>this.history.reduce((a,b)=>a+b[k],0)/Math.max(1,this.history.length);
   return {renderer:'WebGPU',frames:this.frames,views:this.views.map(v=>v.stamp),...this.status,
    fps:Math.round(1000/Math.max(.001,average(0))),cpu:+average(1).toFixed(2),
-   actors:[...this.slots.keys()],stream:this.assets.detail.summary(),region:this.roam?.summary()};
+   actors:[...this.slots.keys()],stream:this.assets.detail.summary(),region:this.assets.region?.summary(),secondRegion:this.assets.regions[1]?.summary()};
  }
 }
 export async function open(options,hud,read,plan,report,onDevice){
@@ -185,7 +186,7 @@ export async function open(options,hud,read,plan,report,onDevice){
    c.width=hud.width/(split?2:1);c.height=hud.height;
    return c;
   });
-  const views=await Promise.all(nodes.map((c,i)=>createView(d,c,options,assets,i)));
+  const views=await Promise.all(nodes.map((c,i)=>createView(d,c,options,i&&assets.world.stage?{...assets,region:assets.regions[i]}:assets,i)));
   await d.queue.onSubmittedWorkDone();
   if(failed)throw Error('Could not initialize WebGPU');
   for(const node of nodes)hud.parentNode.append(node);

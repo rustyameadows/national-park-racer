@@ -84,17 +84,7 @@ FACES=[
 def ramp(a,b,x):
     v=np.clip((x-a)/(b-a),0.,1.)
     return v*v*(3.-2.*v)
-def norm(x):
-    return x/np.maximum(1.e-8,np.linalg.norm(x,axis=1,keepdims=True))
-def summed(f,t,n):
-    k=f.reshape(-1)
-    if t.ndim==1:return np.bincount(k,t.repeat(3),minlength=n)
-    return np.column_stack([np.bincount(k,u.repeat(3),minlength=n)for u in t.T])
-def vertex_normals(v,f):
-    a,b,c=v[f.T]
-    raw=np.cross(b-a,c-a)
-    if raw[:,1].sum()<0:raw*=-1
-    return norm(summed(f,raw/np.maximum(1.e-5,np.linalg.norm(raw,axis=1,keepdims=True)**.62),len(v)))
+from ridgeline import norm, summed, vertex_normals
 
 def relax(v,f,count):
     weights=np.maximum(1,np.bincount(f.ravel(),minlength=len(v)))[:,None]*3

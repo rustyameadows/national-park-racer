@@ -223,7 +223,8 @@ export class EffectBatch {
      if(seed>intensity*.962+.147*slide)continue;
      const sample=ctx.partFrame(birth);
      if(!sample[b]||sample[b+1]<2.||sample[road]>.087)continue;
-     if(ctx.data.visit&&!rain&&!white&&(sample[13]===3||sample[13]===5||sample[13]===2)){
+     const paved=ctx.data.stage?sample[road+2]<.32:ctx.data.visit&&(sample[13]===3||sample[13]===5||sample[13]===2);
+     if(paved&&!rain&&!white){
       // On hard surfaces a sharp skid leaves a little tire haze.
       if(slide<.44||seed>.12)continue;
      }

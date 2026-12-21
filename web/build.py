@@ -4,6 +4,7 @@ import io
 import gzip
 import re
 from pigments import convert
+from gpu.assetio import PARKS,STAGES
 import json
 import os
 import zipfile
@@ -50,7 +51,8 @@ def verify(dist):
     manifest = (dist / "packs.js").read_text()
     packs = json.loads(manifest.split("=", 1)[1].rstrip(";"))
     required = {"pck", "wasm", "caravan", "track", "summit", "gauge", "legacy"}
-    for route in "JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split():
+    required.update(name+'play'for name in STAGES)
+    for route in PARKS:
         required.update([route, route + "road", route + "race", route + "play"])
     for park in ("JOTR", "OLYM", "YOSE"):
         required.update([park + "visit",park + "walk",park + "field",park + "floor",park + "landing"])
@@ -82,6 +84,13 @@ def verify(dist):
             with zipfile.ZipFile(io.BytesIO(payload)) as z:
                 if z.testzip():
                     raise RuntimeError(f"Bad ZIP payload in {key}")
+                if key[-4:]=="play" and key[:4] in STAGES:
+                    root='atlas/'+key[:4]+'/'
+                    rec=json.loads(z.read(root+'profile.dat'))
+                    target=json.loads((dist/'gpu'/(key[:4]+'-region.json')).read_bytes())
+                    assert rec['stage'] and abs(target['distance']-rec['length_gps'])<.01
+                    assert rec['origin']==target['utm'][:2] and rec['datum']==target['utm'][2]
+                    assert len(z.read(root+'line.dat'))==28*(1+rec['apron']+rec['count']+rec['after'])
                 if key.endswith(("visit","field")):
                     path = "explore/" + key[:4] + "_finds.dat"
                     # The game reads the same surveyed locations on both targets.

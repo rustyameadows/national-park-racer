@@ -8,7 +8,7 @@ struct Global {
  pulse:vec4f, spare:vec4f, riders:array<Kart,12>,
  site:vec4f, weather:vec4f, trail:vec4f, driver:vec4f,
  soil:vec4f, turf:vec4f, rock:vec4f, region:vec4f, art:vec4f, panorama:vec4f,
- bounce:vec4f, daylight:vec4f, support:array<vec4f,48>, coating:array<vec4f,12>, stop:array<vec4f,3>
+ bounce:vec4f, daylight:vec4f, support:array<vec4f,48>, coating:array<vec4f,12>, stop:array<vec4f,3>, apron:array<vec4f,8>, gates:array<vec4f,2>
 }
 @group(0) @binding(0) var<uniform> u:Global;
 // Bounds match valley.js. Restrict the replacement to the region where

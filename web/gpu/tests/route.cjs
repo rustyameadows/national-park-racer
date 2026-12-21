@@ -6,12 +6,13 @@ const {URL:base='http://127.0.0.1:8216/',TAG:park='JOTR',L:label='routes-'+park,
 const names=process.argv.slice(2);
 const dir='qa/'+label;
 const slug=s=>s.name.toLowerCase().replace(/’/g,'').replaceAll(' ','-');
-const metres={switchbacks:3079,dugway:5180,gods:26266,muley:8025,castle:3641,rooster:2892,sailors:5661,cedars:4766,ascent:4347,highways:16934,westGate:1136,northGate:927,southGate:814,grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
+const metres={bristol:529,craterRoad:841,village:414,crossing:990,dunesRoad:4674,fanBend:822,dunesTrail:360,paletteDrive:14150,firstHill:2052,highCut:2114,spur:201,knife:2230,esses:2187,valleyExit:1810,desolation:789,switchbacks:3079,dugway:5180,gods:26266,muley:8025,castle:3641,rooster:2892,sailors:5661,cedars:4766,ascent:4347,highways:16934,westGate:1136,northGate:927,southGate:814,grove:2691,giant:1188,tunnelTree:138,sol:12676,falls:1339,arch:1052,heart:315,valley:14705,skull:2752,bend:4390,garden:376,keys:2095,tenaya:3210,crescent:4030,pass:1385,mora:1630,wawona:1411,glacier:2815,hurricane:5403};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 
 async function test(browser,stop){
  const path=dir+'/'+slug(stop),loop=stop.mode==='skull';
+ const district=['AMBO','KELS','ARTD','VOGS'].includes(park);
  const p=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
  const errors=[],samples=[];
  fs.mkdirSync(path,{recursive:true});
@@ -90,6 +91,14 @@ async function test(browser,stop){
   assert.ok(miss<(loop?10:2.3),'Wrong finish '+miss.toFixed(2)+' m');
   assert.ok(didLoop&&(loop||took));
   assert.ok(last.frames>initial.frames+100&&last.changes>initial.changes);
+  if(district){
+   assert.ok(initial.resident>0&&last.limit>0&&last.limit<=27,'Unexpected district budget');
+   for(const s of samples){
+    assert.ok(s.resident<=s.limit&&s.resident>0,'Survey page budget');
+    assert.equal(s.loaded-s.retired,s.resident,'Unaccounted survey page');
+   }
+   if(trip.span>3200)assert.ok(last.retired>0&&last.changes>trip.span/100,'Long drive did not stream');
+  }
   if(stop.mode==='valley'){
    assert.ok(samples.some(q=>q.region&&!q.skull&&!q.home&&q.lap>3400&&q.lap<8700),'Skipped the regional road');
    // Check the actual LRU contract on every sample. Speculative fetch

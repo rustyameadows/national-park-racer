@@ -1,16 +1,27 @@
 # PARKBOUND · National Park Racer
 
-Race three laps through twelve national parks and a bonus national monument. Pick from twelve animal drivers. Race solo against eleven computer drivers or share a screen with a friend and ten computer drivers in the local web build. Explore and Guided visit are single-player experiences. All courses, weather and drivers are available immediately.
+Pick a three-lap circuit or race from one end of the desert to the other. The WebGPU build has 13 circuits, three point-to-point stages and seven Explore areas. Pick from twelve animal drivers. Race solo against eleven computer drivers or share a screen with a friend and ten computer drivers in the local web build. Explore and Guided visit are single-player experiences. All courses, weather and drivers are available immediately.
 
 [Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
 [How we research and build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
 
+## The desert in the source build
+
+| Destination | Race | Explore |
+| --- | --- | --- |
+| [Moki Dugway and Valley of the Gods](geography/fieldwork/cedar-mesa/README.md) | Explore only | Follow the switchbacks down from Cedar Mesa or take the valley road between the red towers. |
+| [Amboy Crater](geography/fieldwork/mojave/amboy/README.md) | The Crater · 4.32 km | Cross Bristol Ditch, visit Amboy or descend through the west breach to the two pale patches on the crater floor. |
+| [Kelso Dunes](geography/fieldwork/mojave/kelso/README.md) | The Dunes · 3.25 km | Explore the four dune fields in Mojave National Preserve. Try the traverse from the east crest to the high dune. |
+| [Death Valley](geography/fieldwork/mojave/artists/README.md) | Artists Drive · 14.08 km | Turn off the one-way drive for Artists Palette or visit Desolation Canyon and its two dryfalls. |
+
+The [new race routes](web/gpu/parks/mojave/README.md) have separate starting and finishing gates. Play alone or in split screen. The map also offers 33 starting points and 15 guided drives across the three California areas. Off-road racing, trail driving, gates and track markings are game inventions. These maps are for play and confer no real-world access.
+
 ## Play in your browser
 
 [Play PARKBOUND on ChatGPT Sites](https://play-parkbound.rameadows.chatgpt.site/). Choose **Explore** for free roaming, **Guided visit** for a tour or **All races** for the 13 courses. The three Explore areas are [Joshua Tree](https://play-parkbound.rameadows.chatgpt.site/?park=joshua-tree), [Olympic](https://play-parkbound.rameadows.chatgpt.site/?park=olympic) and [Yosemite](https://play-parkbound.rameadows.chatgpt.site/?park=yosemite).
 
-The public site runs the earlier release. The **local WebGPU build** opens in Joshua Tree and brings the same renderer to every race, both halves of [**2P race**](web/README.md#two-players-on-one-screen), all twelve drivers, Model Studio and Explore. Godot still runs the simulation. See the [WebGPU guide](web/gpu/README.md) for a first drive, the map, streaming and the renderer checks.
+The public site runs the earlier release. The **local WebGPU build** brings the same renderer to every race, both halves of [**2P race**](web/README.md#two-players-on-one-screen), all twelve drivers, Model Studio and Explore. Godot still runs the simulation. See the [WebGPU guide](web/gpu/README.md) for a first drive, the map, streaming and the renderer checks.
 
 For a first visit, open **Hidden Valley** under Joshua Tree and choose **Hidden Valley to Skull Rock**. Follow Park Boulevard for 14.7 km on the guided drive or steer at any time. **M** opens the full park map. Try **Mora Road** in Olympic and **Wawona Tunnel** in Yosemite. The three parks have 52 starting points. The tent markers in Joshua Tree open the campgrounds. Terrain between the hand-built locations uses regional survey data. Kart paths and shortcuts are part of the game.
 

@@ -21,6 +21,16 @@ The Moki Dugway, Muley Point Road and Valley of the Gods are one Explore area. [
 
 The field records in geography/fieldwork/cedar-mesa list exact inputs and photographic studies. Strata, signs, vegetation, surfaces, travel limits and collision tolerances are authored for fictional play. The game gives no route or land access advice.
 
+## Amboy, Kelso and Death Valley
+
+The three California districts use USGS 3DEP ground elevations, [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) lidar returns, state and federal road or trail records and USDA NAIP imagery for registration. The [field register](https://github.com/rustyameadows/national-park-racer/tree/main/geography/fieldwork/mojave) records source windows, survey dates, measurements, credits and the photographic references. The game uses original geometry and materials. The location cards show the game.
+
+* Amboy uses [BLM’s Amboy Crater National Natural Landmark](https://www.blm.gov/visit/amboy-crater-national-natural-landmark), San Bernardino County highway references and the [Route 66 preservation record](https://www.nps.gov/articles/000/route-66-2023-cost-share-grant-awards-announced.htm).
+* The [NPS Kelso Dunes descriptions](https://www.nps.gov/places/kelso-dunes.htm) and [USGS study of the Kelso dune field](https://pubs.usgs.gov/of/2003/0501/) informed the dune extent and change from desert fan to sand.
+* The Death Valley survey follows [Artists Drive](https://www.nps.gov/thingstodo/tour-artists-drive.htm) in its one-way direction. [Artists Palette](https://www.nps.gov/places/artists-palette.htm) is on the spur. [Desolation Canyon](https://www.nps.gov/places/desolation-canyon.htm) has separate dryfalls.
+
+Kart routes on trails, dunes and lava, race furniture, timing gates, widened bends and off-road travel are fictional. Use the land manager’s current guidance for a real visit.
+
 ## Campgrounds
 
 [Joshua Tree campsite locations, photographs, field checks and limits](campgrounds.md) cover the nine campground areas and their approaches.

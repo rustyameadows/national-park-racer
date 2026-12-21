@@ -1,6 +1,21 @@
 // Positive indices count forwards from one. Negative ones use the same
 // road in reverse. No snapping to the next branch across the cliff face.
 const trips={
+ bristol:['Route 66 to Crater Road',[-1],527],
+ craterRoad:['Across the lava to the trailhead',[2,3],841],
+ village:['The highway through Amboy',[1],413],
+ crossing:['The grade crossing to the motel',[1],989],
+ dunesRoad:['Kelbaker Road to the trailhead',[2],4672],
+ fanBend:['The last turn on Dunes Road',[2],819],
+ dunesTrail:['The sand approach',[3],359],
+ paletteDrive:['The whole scenic drive',[2],14151],
+ firstHill:['First Hill to the upper fan',[2],2050],
+ highCut:['From the high cut to the Palette junction',[2],2113],
+ spur:['The view opens at the end of the spur',[3],201],
+ knife:['The hairpin and knife cut',[2],2230],
+ esses:['The northern bends',[2],2185],
+ valleyExit:['Out onto the valley floor',[2],1808],
+ desolation:['To the mouth of Desolation Canyon',[4],790],
  switchbacks:['The lower switchbacks',[3,4],3110],
  dugway:['Down the Moki Dugway',[3,4],5190],
  gods:['Valley of the Gods Road',[5],26300],
@@ -13,7 +28,8 @@ const trips={
  highways:['The southern loop',[6,7],17000]
 };
 export function mesaDrive(park,stop){
- const [title,legs,limit]=trips[stop.mode];
+ const plan=trips[stop.mode];if(!plan)return;
+ const [title,legs,limit]=plan;
  const roads=park.roads.filter(r=>r.kind);
  const path=[];
  let distance=0;

@@ -67,7 +67,8 @@ function deferredTrail(d,world,texture){
 }
 export async function prepare(d,o,read,plan,onPlan){
  const name=o.code+(o.explore?'-walk':'');
- const [cast,materials,regionInfo,world]=await Promise.all([json('cast'),json('textures'),o.explore?json(o.code+'-region'):null,o.studio?
+ const stage=!o.studio&&!o.explore&&['AMBO','KELS','ARTD'].includes(o.code);
+ const [cast,materials,regionInfo,world]=await Promise.all([json('cast'),json('textures'),(o.explore||stage)?json(o.code+'-region'):null,o.studio?
    {name:'studio',sun:[.84,1.46,-.69],map:[-10,-10,20,-1,6],instances:89,pages:[],scale:1,draws:[[1,6,0,0,88,1,0,0,0,36,.1,36,0,0,'']]}:json(name)]);
  const texture=textures(d), visitors=o.explore||o.studio?[o.driver]:[...Array(12).keys()];
  const point=regionInfo&&o.departure?stopsFor(o.code,{})[o.departure]:null;
@@ -75,14 +76,17 @@ export async function prepare(d,o,read,plan,onPlan){
  onPlan?.(late);
  const pack=[],needed=new Set(),taking=new Map();
  const active=new Map();
- const meadow=!o.studio&&!['JOTR','BRCA','VOGS','WHSA','SUCR'].includes(o.code);
+ const meadow=!o.studio&&!world.regionOnly&&!['JOTR','BRCA','VOGS','WHSA','SUCR'].includes(o.code);
  function track(files){
   for(const entry of Object.values(files))for(const part of entry.chunks)if(!needed.has(part[5])){needed.add(part[5]);pack.push(part)}
  }
  track(Object.fromEntries(Object.entries(materials).filter(([key])=>meadow||key!=='spray')));
  if(world.files&&!late)track(world.files);
  if(world.visit&&!world.regionOnly&&!late)track([world.visit.field,world.visit.trail]);
- if(regionInfo)track(regionInfo.files);
+ if(regionInfo){
+  const {ridges,lines,grades,race,deck}=regionInfo.files;
+  track(!regionInfo.regionOnly?regionInfo.files:stage?{ridges,race,deck}:{ridges,lines,grades});
+ }
  for(const id of visitors)track(cast.drivers[id].files);
  plan(pack.reduce((acc,c)=>acc+c[4],0));
  provider(spec=>{
@@ -121,14 +125,20 @@ export async function prepare(d,o,read,plan,onPlan){
  ]);
  // A regional destination can start at any surveyed point. Only dynamic
  // objects live in these two buffers. All ground is streamed by Region.
- const startup=world.regionOnly?{
+ const dynamic=async()=>{
+  const [vb,ib]=stage?await Promise.all([load('vb',vertex),load('ib',index)]):[];
+  return {vb,ib,
   models:d.createBuffer({label:'Regional vehicles',size:world.instances*64,usage:storage|GPUBufferUsage.COPY_DST}),
   exposure:d.createBuffer({label:'Regional exposure',size:world.instances*4,usage:storage})
- }:late?delayed:o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
+  };
+ };
+ const startup=world.regionOnly?dynamic():late?delayed:o.studio?studio(d):Promise.all([load('vb',vertex),load('ib',index),load('objects',storage|GPUBufferUsage.COPY_DST),load('exposure',storage)]).then(([vb,ib,models,exposure])=>({vb,ib,models,exposure}));
  const [map,inks,region]=await Promise.all([startup,kit,regionInfo?Region.start(d,regionInfo,world,o.lite):null,Promise.all(visitors.map(driver))]);
  const detail=new Detail(d,world.pages,(o.lite?36:o.split_driver>=0?96:72)*1024*1024);
- if(world.regionOnly)await region.beginRegion(o.departure);
+ const regions=region?[region]:[];
+ if(stage&&o.split_driver>=0)regions.push(await Region.start(d,regionInfo,world,o.lite));
+ if(world.regionOnly)await Promise.all(regions.map(r=>r.beginRegion(o.departure)));
  if(late)region.trailMesh=map;
  else if(world.sight)detail.setFocus([world.sight]);
- return {world,cast,map,inks,driver,ready,detail,region};
+ return {world,cast,map,inks,driver,ready,detail,region,regions};
 }

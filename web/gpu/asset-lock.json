@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "5e585ae0a7c9f72c77c39f3e6bf45352a68f9fc9569ad287c934daf0af9276ce",
-  "combined": "afc9030a531c8ce3bc76ffb3ffd96e9e4d1af90263419021c182823abc0ace75",
+  "world": "b18b3fef0c66254623c137ba1f5885cdb7431aa9caee90c09889a8df5c1e1b9d",
+  "combined": "a4880690f2b8e0de8d7b7c6fe1bc35181b1da2d4624e85dd88dccb3a1511ad61",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -77,6 +77,21 @@
       "sha256": "99e0046fe29f2bb02d902c599a894d7b23bad8716b346fddeac19f813f27c134",
       "pages": 638,
       "bytes": 15665708
+    },
+    "AMBO": {
+      "sha256": "075c8129829862c05cd8130ad3564a824247f0ca333722a8fcc17d547e7828b2",
+      "pages": 3,
+      "bytes": 10855
+    },
+    "KELS": {
+      "sha256": "49dc32d5b25c4a6c33b7273c11fc9ba33177a44202632c49abe31a9af9d988ac",
+      "pages": 3,
+      "bytes": 9166
+    },
+    "ARTD": {
+      "sha256": "abbb56db4fd64d49c55fdcd076bb37b2f8edda6678f764cda1cac9eb84a9f7af",
+      "pages": 3,
+      "bytes": 20343
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",
@@ -163,6 +178,66 @@
       "pages": 921,
       "bytes": 192165511
     },
+    "AMBO-walk": {
+      "sha256": "e7516271ce15f09cc2022c782748172e62fd2636253ddf1911c9ff927c27c8f3",
+      "pages": 1,
+      "bytes": 5165
+    },
+    "AMBO-region": {
+      "sha256": "04785051a79b7bed0fdba7c708c1f7f29930448aab6edd32f04f5c2578f04484",
+      "pages": 143,
+      "bytes": 9606384
+    },
+    "AMBO-stands": {
+      "sha256": "5f7b9e58ac44a1050312db7975994760fb045917a165a7fa7a9e3c5c741f8a0e",
+      "pages": 2,
+      "bytes": 368862
+    },
+    "AMBO-kit": {
+      "sha256": "d4a7b756517a9bff84ca95c9a4ff5499443fa843f996c0ac89cfed4e7d9c9773",
+      "pages": 528,
+      "bytes": 76859243
+    },
+    "KELS-walk": {
+      "sha256": "c434073feb8a5e7ba6662346ab3d578d9f1e280f03317130cabf068b151cec7b",
+      "pages": 1,
+      "bytes": 3476
+    },
+    "KELS-region": {
+      "sha256": "2b3b05d989f81335b06706a5fdc3e48c059c31836f327095e44f104102bf11b8",
+      "pages": 203,
+      "bytes": 13999332
+    },
+    "KELS-stands": {
+      "sha256": "c8bfdf64152ca21849f9e5e756a6c2f83d315f92dceb8a298373caa273694f85",
+      "pages": 1,
+      "bytes": 333435
+    },
+    "KELS-kit": {
+      "sha256": "021deddc8aa330e0c18442d665ad56b3c960a5da3983824582d087467abf65d7",
+      "pages": 1101,
+      "bytes": 130551065
+    },
+    "ARTD-walk": {
+      "sha256": "34a78f037efb3962aeabc14bfca8703386401b17b5d8dc4a518fddc6e283314a",
+      "pages": 1,
+      "bytes": 14653
+    },
+    "ARTD-region": {
+      "sha256": "81be818bda70dee8c3f7f970497b11186beac1b61d39bcc486f20b55c75584aa",
+      "pages": 116,
+      "bytes": 8878435
+    },
+    "ARTD-stands": {
+      "sha256": "16455cbef4ca4c35325dd27538bdebd087cafbfbeaceac12ce11e98469178c29",
+      "pages": 1,
+      "bytes": 117518
+    },
+    "ARTD-kit": {
+      "sha256": "b8dffc90b72cda490b6e8dbf696a5b0d0dd4bf957d8f63352738117155258bf5",
+      "pages": 343,
+      "bytes": 56457207
+    },
     "icons.png": {
       "sha256": "2ba6bedcb07090a28174475468f32477f5a1bdec5a1eed3e3de0d91742166fb7",
       "bytes": 218403
@@ -173,13 +248,13 @@
     }
   },
   "rig": "52d0d8da502a7daa35f74ba675300d65a05aa4eab66f6018bec40efad589257a",
-  "gameplay": "21e64daf866f32b25dd27c4c1792d482f05385ba7e9fde329d525136faca9f7b",
+  "gameplay": "bde44c5f3ca222eaf1abebb65ad29489ef94692e06a1620b287b00c191a9e472",
   "runtime": {
     "april.js": "123272f4f9cb20d44a5baff6c0fc6f456fa5808b01cb7387ac2273af82c2a8b6",
     "arrivals.js": "138b811fa56d5f70dd2fb21e46635db26f698aabe9d1a15648aa04f46e3967ac",
-    "assets.js": "2657c90c2e9da9324296fc4297dba0f8227f0de524877e80210b6ad440586435",
+    "assets.js": "d0b97ff51131d62d304fc3b2543f8d04031755cf82ffc7578a9577bb3081141d",
     "atlas-ink.js": "1aa9c722aae263741d65236ab255f219e1eaeea3b6a669580590dd09675ec016",
-    "atlas.js": "748d07ef38461af5cce3e3008832a39fffc6a2ccc2a59b560b5b49e86818c448",
+    "atlas.js": "8d51ddeac423ca23e500afe439bd8d12f6e85fc77e9d55c7c26a4d2532e2257c",
     "black-approach.js": "e79eb99bb5438dc56bf85be08ff14996eb6a35ae6aebb9bf6870746810c7d128",
     "black-bays.js": "b77020750d044f69dfe74028c347103ab9371691c0e5f4dbf5b3f11f1cfdb4be",
     "black-garden.js": "5ba0f9752be36ae94f278285167a8e168f5a96f108f0c89f954d78a3708054a6",
@@ -207,21 +282,22 @@
     "camp-white.js": "095fe1b32ed14686717e1e7f3299d35ec68703b18e425a2ba3c9317a2dd4e549",
     "campgrounds.js": "30dd8c762fc28ad1f58ab71e59dfbe51e737d3e2b7c5f12179e130d2fa213728",
     "cartography.js": "ce658501db7855d3b5178461152675a3771e54e22de977d742eb984a35c64841",
-    "cedar.wgsl": "f5a71ae2a5761ee5bd6823e9ca125ac06f2d4e9d9c50ef1eb5549a1e39f8a0fd",
+    "cedar.wgsl": "0793fb25003d0a12b0571957ca7ab497cd4a96acd3ff80e9ac84414c28f7bfd0",
     "coat.wgsl": "35cb182094487e35b5ef4601cd4c3ab2c9aa981c5cb5080279140cec1fb07e97",
-    "contours.js": "25109cdf7e81a7cc688f433471e0359813446101fdfbfe9c04367033d09f3ab9",
+    "contours.js": "30abb50c99ab79b4711d98decf6a81ac908e3b51e63553f3ae6728929a297647",
     "cottonwood.js": "ac8ff8205ce6d9a0d08be7dae12865586108a79b810f6fef35501828acfbbc2c",
     "country.wgsl": "6306ed47e0f14153d550674191bbd2a925662ff5c0d07d28f6c970b6e92793b7",
     "crowns.js": "fb3af6a07e03d292b19472973559ca1a02e9f1528d1e2d0ea30da368fc379771",
+    "desert.wgsl": "58eebc9956aa176d0a181947e5cad3d170ea2d7666e02c3c5352e1131a021e2b",
     "desks.js": "47aac9fe36009eef65c3bb08636683b042cefd55e7e1e2213021ec06fadee669",
     "detail.js": "c122ecc89073f49cd58d954301f0ac810bc70519f5c1fab23ddd4ad8de7e346a",
-    "drives.js": "184959bb0061c25cf8302b54ce0bf572c620b2add6e01ff5c48e67383b614c72",
+    "drives.js": "65a589f7f3a1425176e17c045d5d8b0568d696b8b0c3d7a17093ecb77949a59b",
     "forecourt.js": "c0be9326dc75962e850c8448a68a42b9a80b6c6578740288fc7315212fa410f5",
     "formation.js": "e3d819b37faa1140b4fda833fa4e621b462afac29ea5cedcfb98e91d8121260b",
-    "frame.wgsl": "1f00b210771b86335bba0f3958f2168f1dbd3c4bac1a85e0ae1b270917655a53",
+    "frame.wgsl": "0500f5a838838b87813af0e846208ceb5bbc0f21a5037204701b84cda239e90d",
     "fx.wgsl": "da549e67c8ce0693f36d35ac4f1355692509942ef05e89e3edc7684dabe1ddd3",
     "garden.js": "70aebd26fff78aa36320f3d1d92454be06ae6f0b4a1e281ce96ac45487286b15",
-    "geometry.wgsl": "1fb48b09b51426c87b06ef29cf736f4c463ad128cc7a9d7748f3a99249244e3e",
+    "geometry.wgsl": "5bb73dae481d2e823642c5d644ec3437903a33b2f3b1b240a6b449d92dfb57da",
     "glacier.js": "401cd2a089433a975f315b161a9b019ec897facc5fbe85eceff07aa164d23a53",
     "groom.js": "479abc6b352e2179cd342cc17cd3083d4644ccd7a87ac1039c251747b4ccd94e",
     "groom.wgsl": "db04feab1582a128ecccefd8c0a93dbc66b935930e0682e24fc70ca0a0909f8e",
@@ -229,45 +305,47 @@
     "heritage.js": "0f1e7719f442270045275484f736b46d0e247b8853e227f80fd06d4da2701fdf",
     "hurricane.js": "2a20166c6335fba10477fa2c858b5a3ec3a660cd4c94ecf6a331830612c0abc1",
     "impressions.js": "175e8ef4162bd2314478168de0a00992724be33f92010535b94f27c51b1f1b98",
-    "index.js": "6846db024aa31ef635b371bd7086b4d612c502b4eaf827905a705e769426132a",
+    "index.js": "e6406e7a1ba4c9d2162827b9ec00c54f1b152272a7150bd7fffabcb641776e22",
     "inset.js": "2162a9a306d69e09c96afa3b9f5599b1e193ac0f88fdf7ef7538d4dfe64d327a",
-    "insolation.js": "c591b329a512f34b23f07ee7c37759f15a7805fb077feca940f5302ee7af622c",
+    "insolation.js": "6c4be559f3e94961433a544486198c5c04f38f59025bc56af96bf3c979b151cb",
     "io.js": "f4f3d917ad68cd192298c2bec734eae0e77da8a68c8397478ca2347c33ddf5b3",
-    "itineraries.js": "9b37e82ed80d615eebeccbfcf3ab01f853f2e57f32b65cb47462db175047a766",
+    "itineraries.js": "922821228353ed99574489d0c6bfecc987003d1b1dfe6d22afbae6bdd15d1d6e",
     "journey.js": "611f3b5c97f114f46b9f03b7508a3c1c6f9c2c09d650744d8c64c140c7fd76bd",
-    "keys.js": "b6c018d5b6487360388bdd8ecb665526ce7ed3f4bc14e34092b66db6009a2821",
-    "land.js": "3bbb53ce7535a6ff4ce70ed790611a96f70ecd61b9e3262a727e8f10c4134537",
+    "keys.js": "e86da072684e40960f417d92249f669841f173f1c7b7e788891a971c9b37262e",
+    "land.js": "08645dce76e162bb1c35e63a695e02d6763eb10457f0a1f5bd74d180f91d9076",
     "lost-horse.js": "5737fb40a08a61b2fc4b487f270392e44b2e88701b8c794703b87bd9879c5438",
-    "main.js": "6f3e187a3f5caed6cb0077a9cd6088cd08eed4ed636dfef351b836513c27ad06",
+    "main.js": "c739248bbf79c343334ae984ac00c17ab164a9bc891e63e0dfcbb518af3da4fa",
     "mariposa.js": "f0ca6e0b9fce22aeb59d45105462eebd4dc7240c9026146d0a19e10d86bc7011",
     "mesa-plants.js": "86643ece52271f2d3ed5c312294d86c2a56c7a3e28c8c709ac6448a994e64440",
-    "mesa.js": "12a10d321b0c80cb1ee68fe8062c26edb4264ff4903f0cba59d37a1580333b6c",
+    "mesa.js": "e2826e931ed5e89d0194137c3f4f16a73226f9eb4b87d349c3b769cd4f6a6c58",
+    "mojave-forms.js": "a7646c3f923c5f5df89a117ac5903ece32716655253822685ed707759af884c3",
+    "mojave.wgsl": "f008670aaf64095190da8a8e17196aa1fafdc72d61e7e5bdfdb83a0156ab9fe0",
     "mora.js": "d9c7c4486222ecb7eb6fb1a57efdce9c3db305bb26a6a002b64acd20a427f83a",
     "offline.js": "34d7d5a70cdcc47633f667263953b591467b0544d71286b433322fef2091a446",
     "painted.js": "fc3f04227c0928a712e6a106a48976e14c4213bf4a507b16851f9d3b4ee072c6",
-    "particles.js": "2d4bea10b48e9833459d5d069f2e156c1f62f998f7d5b633d264277b08c2e021",
+    "particles.js": "1c6442ff6e8016a5aef3e4b6332e499695aa260a512ce782c652629dd732bf2c",
     "pass.js": "20c77775b9c471c93e09b7439c179b12cb434953e8cfebdddc44508750751d29",
     "post.wgsl": "a82561a17a09a4d01a733f064e728e98e1b477301882e583a23e424221e381d3",
     "programs.js": "7c1daccbcffe0f4faf7d5e962bd88c5a1f39fb4faaa51170ab1a288f12a0582d",
     "pullouts.js": "a420e4bed1b38521e395e19ac7d9237eff42eaf17a770f0cb85f458ef7402b0a",
     "queen.js": "3f43ab977b95ed517403bbf691bb409bc6732514422240da07b7a391b98f8503",
-    "region.js": "3fc6c37db4fd330bb84e1052eb86a3528b99523e65b8944666a8d2fa22cd7094",
+    "region.js": "a55f22a70f0ab9b59cf3cf5717b2555646c174dbfde046a0d5dc9c57003a5123",
     "relief.js": "91821490782fe76305a71156c86bd5b13d5cbf97913a77c7fd2873712f6d81de",
     "ridge-profile.js": "188fe111119bb9cd5fa7726d5fb413cc5cd58124c0646711de04de9371389be7",
-    "rolling.js": "09f62a210eb4c29c3ea9b3cb798889c60e4dd9403ae39644d663bfd9430df353",
+    "rolling.js": "1bdefc87a366cce268f8b233e47b2fc53d3f6ebbf09604b9d783c47a108d6c13",
     "ryan.js": "5992591627158578ceefe025b19d39e6c73d304283bc159ed84631f1ec39365b",
     "shading.wgsl": "359ce5ca8c8886c1e69a8177c10cff43f98733246124e065a09239255c924e9e",
-    "skylight.js": "37ab7ed046286bcd07c41001117ab1f996ddec239cf13ed78808d805eb119f77",
+    "skylight.js": "2ce80c436dcec5f5983778625bfb1c16a16fb9c27451f258c534477513c8375b",
     "skyline.js": "03a38115bbf6c06a305b5f67921b4e3fd96dd5a09a2ec5931f0c3fc2b492a1b8",
     "solduc.js": "2d0ad8e95768bd81f1e0a6876d1b25d5a5d241b3872e4581de6da24d579f1e90",
-    "stands.js": "94314d3d684107bcee2c18c432aafc8bebcc66932093bc955dcfc0fc58617439",
+    "stands.js": "2acec159d56363888372b38c23601fba3d80847552cf70a8466debf369ba79ae",
     "stone-contacts.js": "49d54ab1156d9930c94de135c5242dc18be709aed6d796d607d5f83d98a98724",
     "terrain.wgsl": "d4dff76717b8a8069b7a5ad30ece5b4af485a84ab6e88899e1c652d7e00827ab",
     "towers.js": "d9530c2350457ff72caf54685904f14653394ae5f520afe6f9389c1af35537ca",
     "tracks.js": "fb77a88c709d7305485ad83acf7c2a1eba7f56d85df2d98b58415575dc725f00",
     "twin.js": "cc943da29c2c59f9bb09828ef6e3bd63fd91f2e2999aebc80ef3a8d24cfe1d79",
     "underfoot.js": "e17effdfab9d63491abfe39a6d412a3b0ce7dfb7fa4607f0273812edbcdd5165",
-    "understory.js": "905dbfa189dcb43aa296249253ad9bcd00b5ea64be54352159fc7d8d030c9926",
+    "understory.js": "5e5c385fbf12a14230a9a7fdd9846ab1933b0429cbb522285950e60a57029306",
     "unpack.js": "c22552d1dee5ce720c80aa4f340b684cd11ad0896f4ec737d1803990eeb75b1f",
     "valley.js": "416d630a34095b178ebba448dfec525b8dd47be6e75790c715fd4ac966a16732",
     "water.js": "1784a45804fbaf700624d74c8e635fcf63cff8ed2fc01849a5966c65ee036555",

@@ -8,7 +8,9 @@ export const groundIndex=(frame,slot)=>frame.length-480-wheelStates+slot*4;
 export const supportOffset=304;
 export const stainOffset=supportOffset+12*4*4;
 export const brakeOffset=stainOffset+12*4;
-export const globalFloats=brakeOffset+12;
+export const apronOffset=brakeOffset+12;
+export const gateOffset=apronOffset+4*8;
+export const globalFloats=gateOffset+8;
 export function supports(out,frame,slot,info){
  const b=32+16*slot;
  const scale2=frame[b]**2+frame[b+4]**2+frame[b+8]**2;

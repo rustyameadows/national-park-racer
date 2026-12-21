@@ -74,7 +74,8 @@ fn world(v:Vertex)->Out {
   if(u.trail.z==0.&&v.ink.a>.24&&v.ink.a<.26){
    let delta=q-u.region.xy;
    let radius=max(abs(delta.x),abs(delta.y));
-   let border=32768.-max(abs(q.x+4096.),abs(q.y-12288.));
+   let border=select(32768.-max(abs(q.x+4096.),abs(q.y-12288.)),
+                     40960.-max(abs(q.x),abs(q.y)),u.site.x>=14.);
    let cut=1.-smoothstep(671.,1450.,radius)*smoothstep(291.,2779.,border);
    let curve=dot(delta,delta)/12742000.;
    p.y-=u.weather.w*(635.*cut*cut+curve+.72);
@@ -101,6 +102,17 @@ fn world(v:Vertex)->Out {
    let phase=dot(vec2f(a.a.w,a.c.w),vec2f(.31,-.105))+u.track.x*1.93;
    let amount=(sin(phase)+.429*sin(phase*1.74+p.z*1.28))*.024;
    p+=vec3f(.57,.037,.46)*amount*min(7.,max(0.,p.y));
+  }
+  // Pennants are modelled cloth with the loose edge parameter baked
+  // into the UVs. Only fabric moves. Poles, loops and cords stay pinned.
+  if(k==59u&&u.site.x>=14.&&v.ink.a>.635&&v.ink.a<.659){
+   let q=v.uv;
+   let phase=dot(a.a.ww+vec2f(a.c.w,p.x),vec2f(.232,.737));
+   let wave=u.track.x*3.642+phase+q.x*3.371+q.y*4.587;
+   let arc=sin(wave)+.393*sin(1.83*wave-.51);
+   let loose=q.y*q.y*(.729+.271*q.y);
+   p+=vec3f(.043*arc,.071*abs(arc),.197*arc+.061*sin(phase-u.track.x*2.31))*loose;
+   n=safeUnit(n+vec3f(-.147,.431,.08)*cos(wave)*loose);
   }
   if(k==56u&&v.ink.a>.62&&v.ink.a<.65){
    // Waves travel from halyard to free edge. Use the same displacement

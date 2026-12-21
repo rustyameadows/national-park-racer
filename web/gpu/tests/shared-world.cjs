@@ -4,7 +4,8 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright-core');
 const {URL:base='http://127.0.0.1:8216/'}=process.env;
-const cases={JOTR:[1,20,23],OLYM:[1,5],YOSE:[10,12]};
+const cases={JOTR:[1,20,23],OLYM:[1,5],YOSE:[10,12],VOGS:[0,1,3,6],
+ AMBO:[0,3,4,6,9,10,11],KELS:[0,3,8,9,10],ARTD:[0,2,5,8,9]};
 
 async function visit(page,code,indices){
  const {world,sample,atlas,load}=await import('../build/world-sample.mjs');
@@ -25,6 +26,16 @@ async function visit(page,code,indices){
  }
  console.log(code,map.stops.length,'arrivals',map.guides.length,'guides',map.camps.length,'camp locations');
  const stops=indices.map(id=>w.region.waypoints[id]);
+ if(w.meta.regionOnly){
+  // In a desert the water channel holds the extra road width. Include
+  // a bridge where that would otherwise make the road appear wet.
+  if(code==='AMBO')stops.push({name:'Bristol Ditch',x:1656,z:-1897,heading:-1.2});
+  const journal=await page.evaluate(async()=>{
+   const h=await crypto.subtle.digest('SHA-256',parkScene.roam.circuit());
+   return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');
+  });
+  assert.equal(journal,createHash('sha256').update(w.region.station).digest('hex'),code+' station line');
+ }
  if(code==='JOTR'){
   const live=await page.evaluate(async()=>{
    const {campSites,laneFor}=await import('./gpu/camp-index.js');
@@ -84,6 +95,7 @@ async function visit(page,code,indices){
   const checks=[];
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
    const q=sample(w.region,x+i*12.12,z+j*10.52);
+   if(w.meta.flares)assert.equal(q.water,0,name+' dry road');
    if(q.y!==undefined)checks.push([q.x,q.z,q.y,q.surface,q.water,q.supportBelowStep,q.supportFromAbove]);
   }
   assert(checks.length);

@@ -63,7 +63,9 @@ export class Atlas{
   });
   const closest=closestStop(this.self,this.points);
   const suggested=this.points.find(p=>this.hasDrive(p));
-  this.select(closest.i===0&&suggested?suggested:closest);
+  // In a standalone district the first stop is often an overlook
+  // kilometres from the road. Keep the map beside the actual kart.
+  this.select(!r.meta.regionOnly&&closest.i===0&&suggested?suggested:closest);
   this.focus='you';this.follow=true;this.cx=this.self.x;this.cz=this.self.z;
   this.tool('local').hidden=!!r.meta.regionOnly;
   this.tool('local').onclick=()=>{

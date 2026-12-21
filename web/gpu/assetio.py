@@ -15,9 +15,10 @@ BUNDLES = HERE / 'bundles'
 SUPPORT = HERE / 'support'
 PARKS = 'JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split()
 EXPLORE = PARKS[:3]
-TAGS = ['cast', 'textures', *PARKS, 'JOTR-skull'] + [
-    code + '-' + suffix for code in [*EXPLORE,'VOGS'] for suffix in ('walk', 'region', 'stands', 'kit')]
-AUX = ['gauge'] + [p+'play' for p in PARKS] + [
+STAGES = ['AMBO', 'KELS', 'ARTD']
+TAGS = ['cast', 'textures', *PARKS, *STAGES, 'JOTR-skull'] + [
+    code + '-' + suffix for code in [*EXPLORE,'VOGS',*STAGES] for suffix in ('walk', 'region', 'stands', 'kit')]
+AUX = ['gauge'] + [p+'play' for p in PARKS+STAGES] + [
     p + suffix for p in EXPLORE for suffix in ('field', 'landing', 'floor')]
 PNG = ['icons.png', 'sunrise.png']
 

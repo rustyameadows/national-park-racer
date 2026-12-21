@@ -57,6 +57,7 @@ export class District {
   let station=0;
   for(const line of this.roads){
    const {xy,kind}=line;
+   const stage=!!(meta.stage&&kind&&meta.names[line.name].startsWith('Stage '));
    if(heights&&kind){
     line.grade=heights.subarray(station,station+xy.length/2);
     station+=xy.length/2;
@@ -73,7 +74,7 @@ export class District {
     const x=xy[j-2],z=xy[j-1],dx=xy[j]-x,dz=xy[j+1]-z;
     const lowX=Math.floor(Math.min(x,x+dx)/256),lowZ=Math.floor(Math.min(z,z+dz)/256);
     const highX=Math.floor(Math.max(x,x+dx)/256),highZ=Math.floor(Math.max(z,z+dz)/256);
-    const edge={x,z,dx,dz,inv:1/(dx*dx+dz*dz),kind,name:line.name};
+    const edge={x,z,dx,dz,inv:1/(dx*dx+dz*dz),kind,name:line.name,stage};
     if(line.widen)edge.widen=[line.widen[j/2-1],line.widen[j/2]];
     if(line.grade)edge.deck=[line.grade[j/2-1],line.grade[j/2]];
     for(let v=lowZ;v<=highZ;v++){
@@ -142,7 +143,17 @@ export class District {
  }
 }
 export const radius=128, W=2*radius+1, span=512, maskSide=1024, tile=32;
+function deckAt(spans,x,z){
+ for(const [px,pz,ax,az,top,fall,camber,half,skew,width]of spans){
+  const u=(x-px)*ax+(z-pz)*az,v=(z-pz)*ax-(x-px)*az;
+  if(Math.abs(u-skew*v)<half+.19&&Math.abs(v)<width+.125)return top+fall*u+camber*v;
+ }
+}
 export function contact(patch,x,z){
+ if(patch.spans){
+  const deck=deckAt(patch.spans,x,z);
+  if(deck!==undefined)return deck;
+ }
  if(patch.falls&&fallsSpan(x,z))return fallsDeck(patch.falls);
  if(patch.bridge&&onBridge(x,z))return spanHeight(x,z,patch.bridge);
  const u=clamp(x-patch.x+radius,0,2*radius-.0001),v=clamp(z-patch.z+radius,0,2*radius-.0001);
@@ -166,6 +177,11 @@ export function surface(patch,x,z,margin=0){
  }
  if(patch.garden&&boards(x,z,true)>-1e3)return 2;
  if(patch.bridge&&onBridge(x,z))return 5;
+ if(patch.spans&&deckAt(patch.spans,x,z)!==undefined)return 5;
+ if(patch.courts&&a[k+3]>=247&&a[k+3]<=249){
+  const zone=a[k+3];
+  return zone===249?5:zone===248?6:0;
+ }
  const kind=a[k+1]&7;
  if(kind&&Math.abs(32*(a[k]-128)+(a[k+1]>>3))/384<roadWidth(kind)+(patch.flares?a[k+2]/24:0)+.14*margin)return patch.grove&&kind===2?1:roadType(kind);
  if(a[k+3]<8+margin)return 1;

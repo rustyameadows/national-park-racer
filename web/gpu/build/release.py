@@ -15,15 +15,19 @@ import sys
 
 from native import PARKS, WALKS, HERE
 
+sys.path.insert(0,str(HERE.parent))
+from assetio import STAGES
+
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
 
 DISTRICTS=['JOTR','OLYM','YOSE']
-REGIONAL=['VOGS']
+REGIONAL=['VOGS',*STAGES]
 def regional_root(src,code):
     # District exports have no desktop trail. Pick a complete catalogue set
     # from the supplied cache or the checked-in surveys, never a partial mix.
     files=[code+'-'+part+'.json' for part in ('walk','region','kit','stands')]
+    if code in STAGES:files.append(code+'.json')
     return src if any((src/name).is_file() for name in files) else HERE.parent/'bundles'
 PARK_DATA=HERE.parent/'parks'
 def landscapes():
@@ -130,19 +134,24 @@ def deliver(src,out):
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
-    regional=[p+'-'+part for p in REGIONAL for part in ('walk','region','kit','stands')]
+    regional=STAGES+[p+'-'+part for p in REGIONAL for part in ('walk','region','kit','stands')]
     for tag in regional+['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
         name=tag+'.json'
         base=regional_root(src,tag[:4]) if tag in regional else src
         data=json.loads((base/name).read_bytes())
         if tag in regional:
-            if tag.endswith('-walk'):
+            if tag in STAGES:
+                assert data['stage'] and data['regionOnly'] and data['openJournal']
+                assert data['draws'] and {'journal','vb','ib'}.issubset(data['files'])
+            elif tag.endswith('-walk'):
                 assert data['regionOnly'] and data['loopLength']>0 and data['files']['journal']['size']%12==0
             else:
                 assert data['code']==tag[:4]
             if tag.endswith('-region'):
                 assert data['regionOnly'] and data['cells'] and data['horizon']
                 assert {'ridges','lines','grades'}.issubset(data['files'])
+                if tag[:4] in STAGES:
+                    assert {'race','deck'}.issubset(data['files']) and data['distance']>0 and data['courts']
             if tag.endswith('-kit'):
                 assert data['heights'] and data['meshes']
                 if tag=='VOGS-kit':
@@ -233,7 +242,7 @@ def deliver(src,out):
         shutil.copyfile(base/name,out/name)
     for f in ['sunrise.png','icons.png']:shutil.copyfile(src/f,out/f)
     shutil.copytree(HERE.parent/'runtime',out,dirs_exist_ok=True)
-    print('Verified',len(checked),'WebGPU pages for',len(PARKS),'races and',len(WALKS)+len(REGIONAL),'full park maps including Skull Rock.')
+    print('Verified',len(checked),'WebGPU pages for',len(PARKS)+len(STAGES),'races and',len(WALKS)+len(REGIONAL),'full park maps including Skull Rock.')
 
 if __name__=='__main__':
     os.environ.setdefault('OMP_NUM_THREADS',str(min(10,os.cpu_count() or 2)))

@@ -3,6 +3,9 @@
 // A visit with a resident trail keeps that entrance at index zero.
 // Named high points on the survey, separate from the stops on the road.
 export const landmarks={
+ AMBO:[['Amboy Crater',-16,-358,288],['West breach',-201,-227,242],['Bristol Ditch',1656,-1897,201],['Amboy',4260,-1832,195]],
+ KELS:[['Kelso Dunes',102,918,945],['East crest',296,743,911],['Kelbaker Road',6426,1091,859]],
+ ARTD:[['Artists Palette',1846,-442,218],['Desolation Canyon',-1536,-3850,-22],['Badwater Road',-2085,-546,-57]],
  VOGS:[
   ['Castle Butte',7567,-4360,1723],
   ['Rooster Butte',11390,-173,1577],
@@ -12,6 +15,45 @@ export const landmarks={
  ]
 };
 const stops={
+ AMBO:[
+  ['North Rim',-16,-358,-2.94,'Over the two pale patches on the crater floor'],
+  ['Route 66',1965.5,-1800.7,-1.268,'Bristol Ditch to the sign on Crater Road','bristol'],
+  ['Crater Road',1400.4,-1948.5,-2.626,'Across the basalt to the shaded trailhead','craterRoad'],
+  ['Trailhead',819.7,-1589.5,-1.583,'Picnic ramadas and the parking island'],
+  ['Crater Overlook',841,-1498,-2.54,'Across the lava field toward the cone'],
+  ['Basalt Narrows',449,-889,-2.4,'Between the dark lobes on the trail'],
+  ['West Breach',-263,-289,2.29,'Base of the climb into the cone'],
+  ['Crater Floor',-41,-256,.47,'Inside the breached cinder cone'],
+  ['South Rim',-47,-120,.15,'Look back across the bowl'],
+  ['Amboy',4156.3,-1778,1.537,'Highway frontage and the motel','village'],
+  ['Rail Crossing',3468.5,-1451.7,.814,'Northeast along the highway into Amboy','crossing'],
+  ['Southern Flow',-4068,6142,.597,'Beyond the southern survey seam']
+ ],
+ KELS:[
+  ['High Crest',102.5,917.5,.887,'Above the saddle on the highest dune'],
+  ['Kelbaker Junction',6425.2,1090.8,-1.664,'All the way to the dunes trailhead','dunesRoad'],
+  ['Fan Bend',2645.8,1880,-1.793,'Approach on Kelso Dunes Road','fanBend'],
+  ['Dunes Trailhead',1870.1,2116.7,-.572,'From the timber fence into open sand','dunesTrail'],
+  ['Ripple Field',1116,1610,-.967,'Wind ripples at the foot of the high dunes'],
+  ['The Saddle',254,793,-2.322,'Between the two high crests'],
+  ['East Crest',294,745,-2.302,'Across the ridge to the high dune'],
+  ['Western Clearing',272,2599,.031,'View across the fan'],
+  ['Eastern Dunes',3016,-144,-1.857,'An older sheet east of the high crest'],
+  ['Northeast Dunes',5842,-3994,-2.25,'The small dune field beside the wash'],
+  ['Western Dunes',-5552,-3287,2.21,'Low dunes toward the western margin']
+ ],
+ ARTD:[
+  ['Artists Palette',1698,-285,1.142,'Overlook at the far end of the parking spur'],
+  ['Artists Drive',-742.6,3443.3,1.324,'From the south junction to the valley exit','paletteDrive'],
+  ['First Hill',1355.9,3192.8,.773,'Above the alluvial fan','firstHill'],
+  ['High Cut',2539.8,1280.3,.53,'Down through the dips to the Palette turn','highCut'],
+  ['Palette Spur',1497,-301.4,1.832,'The last bend into the overlook','spur'],
+  ['The Hairpin',286.6,-1130.5,-1.288,'Western hairpin and the climb to the cut','knife'],
+  ['The Esses',-190.8,-2440.4,-.73,'Through the northern bends to the salt flats','esses'],
+  ['Salt Flat Reveal',-1275.6,-2473.5,-.785,'Descent to Badwater Road','valleyExit'],
+  ['Desolation Canyon',-2230.3,-3943.1,1.631,'Gravel approach to the canyon mouth','desolation'],
+  ['Valley Floor',-3222,2750,1.24,'Below sea level, looking toward the Black Mountains']
+ ],
  VOGS:[
   ['Moki Dugway',208.5,377.1,.705,'Lower switchbacks to the valley turn','switchbacks'],
   ['Valley of the Gods',653.9,1273.7,1.138,'West to east · 26.3 km of red dirt','gods'],
@@ -85,9 +127,9 @@ const stops={
 };
 // Rounded to the nearest minute from uninterrupted guided visits. A
 // player can leave or resume a drive at any point.
-const minutes={switchbacks:6,dugway:10,gods:40,muley:12,castle:6,rooster:5,sailors:9,cedars:7,ascent:9,highways:26,westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
+const minutes={bristol:1,craterRoad:1,village:1,crossing:2,dunesRoad:7,fanBend:1,dunesTrail:1,paletteDrive:22,firstHill:3,highCut:3,spur:1,knife:4,esses:4,valleyExit:3,desolation:1,switchbacks:6,dugway:10,gods:40,muley:12,castle:6,rooster:5,sailors:9,cedars:7,ascent:9,highways:26,westGate:2,northGate:2,southGate:1,grove:4,giant:5,tunnelTree:1,sol:20,falls:4,skull:7,keys:3,arch:4,heart:1,garden:2,bend:7,valley:23,crescent:6,mora:3,tenaya:5,pass:2,wawona:2,glacier:6,hurricane:12};
 export function stopsFor(code,home){
- return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i||code==='VOGS'?
+ return stops[code].map(([name,x,z,heading,sub,mode,view,camp],i)=>i||['VOGS','AMBO','KELS','ARTD'].includes(code)?
   {i,name,x,z,heading,sub,mode,view,camp,minutes:minutes[mode],
    // Starts on existing hand-built terrain need no new aerial vegetation plot.
    landscape:mode!=='skull'&&(!camp||camp==='indian'||camp==='black')}:{...home,i,name,sub:x,mode:'home'});

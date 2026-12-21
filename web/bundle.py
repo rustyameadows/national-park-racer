@@ -1,5 +1,6 @@
 from pathlib import Path
 from linear import integrate
+from gpu.assetio import PARKS,STAGES,read_support
 import hashlib,gzip,io,json,zipfile,shutil,sys,re
 base=Path("dev");packed=Path("packed");static=Path("site/dist");data=static/"data";data.mkdir(exist_ok=True)
 manifest={}
@@ -47,7 +48,9 @@ else:
  save('legacy',material.getvalue())
  package('track',['felt.dat','timber.dat'])
  package('summit',['atlas/facets.dat'])
- for tag in re.findall('"code":"([A-Z]+)"',(base/'trip.gd').read_text()):
+ # Streamed stages have no desktop companion meshes. Their controls
+ # and profile are captured alongside the corresponding terrain pages.
+ for tag in PARKS:
   shared=['lighting/'+tag+'.dat']
   if tag=='JOTR':
    tile='mesh.dat';shared+=ls('')+['lighting/valley.dat']
@@ -64,6 +67,9 @@ else:
   if tag in ['JOTR','YOSE','OLYM']:
    package(tag+'visit',ls('explore',tag+'*.dat')+ls('explore',tag.lower()+'*.dat'))
    package(tag+'field',['explore/'+tag+'_'+k+'.dat' for k in ['driving','support','line','finds']])
+for code in STAGES:
+ name=code+'play'
+ save(name,read_support(name))
 for typ in ['pck','wasm']:
  p=Path('export/park.'+typ)
  if typ=='wasm' and typ in manifest:continue

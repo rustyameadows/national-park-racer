@@ -72,16 +72,20 @@ function rocks(region){
 // Give Region.make the complete set of resident pages for a stationary
 // viewpoint. The normal page selection, grade, roads, collars, placement,
 // collision indexing and all sampling functions are production code.
-export function world(code){
+export function world(code,stage=false){
  assert.equal(endianness(),'LE');
- assert(['JOTR','OLYM','YOSE'].includes(code),'Expected JOTR, OLYM or YOSE');
- const meta=read(code+'-region'),walk=read(code+'-walk');
+ const stages=['AMBO','KELS','ARTD'];
+ assert(['JOTR','OLYM','YOSE','VOGS',...stages].includes(code),'Choose a park with an Explore atlas');
+ assert(!stage||stages.includes(code),'Only the open desert races share the regional contact surface');
+ const base=read(code+'-region'),walk=read(stage?code:code+'-walk');
+ const meta=stage?{...base,stage:true,flares:{...base.flares,...base.widths}}:base;
  const kit=read(code+'-kit'),stands=read(code+'-stands');
  const {extent}=walk.visit,scale=walk.scale;
- const f=new Field(meta,...['ridges','lines','rim'].map(n=>load(meta.files[n])),extent,scale);
+ const layers=['ridges',stage?'race':'lines',stage?'deck':meta.regionOnly?'grades':'rim'];
+ const f=new Field(meta,...layers.map(n=>load(meta.files[n])),extent,scale);
  const r=Object.assign(Object.create(Region.prototype),f,{
   valley:code==='YOSE',hasRock:code==='JOTR',lite:false,
-  limit:23,sight:1536,seq:0,cooldown:new Map(),memo:new Map(),
+  limit:meta.regionOnly?27:23,sight:1536,seq:0,cooldown:new Map(),memo:new Map(),
   waypoints:stopsFor(code,{}),tunnel:false,
   page(k){
    const spec=this.stands.relief[k]??(typeof k==='number'?meta.cells[k]:meta.horizon[k.slice(1)]);
@@ -103,13 +107,19 @@ export function world(code){
    }
   }
  });
+ if(meta.regionOnly){
+  r.station=load(walk.files.journal);r.loopLength=walk.loopLength;
+ }
  r.stands=new Stands(r);
  r.stands.start=async()=>{};
  r.stands.surveys=(kit.heights??[]).filter(h=>h.step===1);
  r.stands.relief=Object.fromEntries((kit.heights??[]).map(h=>[h.name,h.files]));
  if(stands.banks)f.banks=new Banks(load(stands.banks));
  if(r.hasRock)r.stands.granite=new Granite(load(kit.files.stoneCaps),stones,r.datum,load(kit.files.arches));
- f.kit=nursery({keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,
+ f.faces=kit.towers?.filter(t=>!t.backdrop).map(t=>t.box);
+ f.skyline=kit.towers?.some(t=>t.backdrop);
+ f.kit=nursery({keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,faces:f.faces,
+  fixtures:stands.fixtures,crowns:stands.crowns&&load(stands.crowns),clasts:stands.clasts&&load(stands.clasts),
   sites:stands.sites.map(s=>({...s,samples:load(s.samples),centers:load(s.centers)}))});
  const snap=v=>Math.round(v/64)*64;
  const prepare=async(x,z)=>{
@@ -130,7 +140,7 @@ export function sample(r,x,z){
  const p=r.patch;
  assert(p&&Math.max(Math.abs(x-p.x),Math.abs(z-p.z))<127,'Outside the current contact window');
  const [ox,oz,w]=r.home;
- const home=x>=ox&&z>=oz&&x<ox+w&&z<oz+w;
+ const home=!r.meta.regionOnly&&x>=ox&&z>=oz&&x<ox+w&&z<oz+w;
  const gap=home&&x>=552&&x<=1112&&z>=-564&&z<=56?r.insetGap(x,z):1e4;
  const inset=gap<=-2;
  // In the original walk levels Godot owns tire contact. Do not report a
@@ -144,10 +154,10 @@ export function sample(r,x,z){
 }
 
 export function atlas({region:r,code}){
- const home=JSON.parse(execFileSync(process.env.PYTHON||'python3',
+ const home=r.meta.regionOnly?{}:JSON.parse(execFileSync(process.env.PYTHON||'python3',
   ['-B',join(gpu,'build','trail-data.py'),code,'--entry'],{encoding:'utf8'}));
  const stops=stopsFor(code,home);
- const camps=campSites(r.meta).map(site=>{
+ const camps=(r.meta.regionOnly?[]:campSites(r.meta)).map(site=>{
   const arrival=laneFor(r,site);
   assert(arrival,'Missing arrival '+site.camp+' '+site.id);
   return {camp:site.camp,id:site.id,label:[site.x,site.z],arrival:[arrival.x,arrival.z,arrival.heading]};
@@ -193,7 +203,12 @@ export async function extract(w,point,path){
  }
  const expectedWorld=JSON.parse(readFileSync(join(gpu,'asset-lock.json'))).world;
  const info={version:1,expectedWorld,code,epsg:meta.epsg,utm:meta.utm,scale:r.scale,home:r.home,files};
+ if(meta.regionOnly){
+  info.mode=meta.stage?'stage':'explore';info.length=r.loopLength;
+  binary('journal',new Float32Array(r.station.buffer));
+ }
  if(!point){
+  assert(!meta.stage,'Request --atlas from Explore');
   const a=atlas(w);
   const data=Buffer.from(json(a));
   writeFileSync(join(path,'atlas.json'),data,{flag:'wx'});
@@ -208,6 +223,11 @@ export async function extract(w,point,path){
   info.resident=Array.from(f.pages.keys());
   info.blocks=p.blocks;info.overview=p.overview;info.meshNames=Array.from(f.kit.ids.keys());
   info.level=p.level;info.garden=p.garden;info.bridge=p.bridge;info.falls=p.falls;info.grove=p.grove;
+  if(meta.regionOnly){
+   // The rendered abutments and the surface under the tyres differ.
+   // Preserve the deck and centreline records for a native collision test.
+   info.spans=p.spans;info.tracks=p.tracks;info.courts=p.courts;info.flares=p.flares;
+  }
   assert.equal(p.vb.length,p.blocks.length*(tile+1)**2*32);
   assert(p.alt.every(Number.isFinite)&&p.vegetation.actors.every(Number.isFinite));
   assert.equal(p.vegetation.actors.length%10,0);
@@ -232,11 +252,13 @@ export async function extract(w,point,path){
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [code,...args]=process.argv.slice(2);
+ const stage=args[0]==='--stage';
+ if(stage)args.shift();
  const map=args.length===2&&args[0]==='--atlas';
  const point=map?null:args.slice(0,2).map(Number);
  if(!map&&(args.length!==3||point.some(v=>!Number.isFinite(v))))throw Error(
-  'Usage: node web/gpu/build/world-sample.mjs JOTR [--atlas | x z] new-directory');
- const w=world(code);
+  'Usage: node web/gpu/build/world-sample.mjs CODE [--atlas | [--stage] x z] new-directory');
+ const w=world(code,stage);
  const path=resolve(args.at(-1));
  mkdirSync(path);
  const info=await extract(w,point,path);

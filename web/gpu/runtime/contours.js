@@ -1,5 +1,6 @@
 // A dedicated geometry worker. Terrain requests finish atomically. The thread
 // never sees a GPU device, game state, keyboard or network credentials.
+import {trackBed,bridgeBeds,pavedAreas,shadePads} from './mojave-forms.js';
 import {valleyPage} from './valley.js';
 import {pitchGrades} from './campgrounds.js';
 import {groveGrades} from './mariposa.js';
@@ -41,6 +42,7 @@ export class Field extends District {
   // the full precision for the double yellow lines and the tyre contacts.
   const junctions=new Uint8Array(maskSide*maskSide);
   const sq=new Float32Array(maskSide*maskSide).fill(1024);
+  const priority=this.meta.stage?new Uint8Array(maskSide*maskSide):null;
   const fall=new Float32Array(maskSide*maskSide);
   const r=span*.5,w=maskSide;
   const offx=x-r,offz=z-r;
@@ -86,10 +88,19 @@ export class Field extends District {
      // notch out of the main road. Within either road's width, prefer
      // the higher class. Outside both, grade the nearest shoulder.
      const prior=a[l+1]&7;
-     if(prior===kind){if(d>=sq[k])continue}
-     else if(prior){
-      const existing=sq[k]<roadWidth(prior)**2,incoming=gap<roadWidth(kind);
-      if(existing?(!incoming||prior>kind):(!incoming&&d>sq[k]))continue;
+     if(priority){
+      if(priority[k]&&(!e.stage||gap>=6.48))continue;
+      if(e.stage&&gap<6.48){
+       if(priority[k]&&d>=sq[k])continue;
+       priority[k]=1;
+      }
+     }
+     if(!priority?.[k]){
+      if(prior===kind){if(d>=sq[k])continue}
+      else if(prior){
+       const existing=sq[k]<roadWidth(prior)**2,incoming=gap<roadWidth(kind);
+       if(existing?(!incoming||prior>kind):(!incoming&&d>sq[k]))continue;
+      }
      }
      sq[k]=d;
      // Preserve the signed distance across the centre line. A half-metre
@@ -105,6 +116,7 @@ export class Field extends District {
   if(this.meta.code==='JOTR'){arrival(x,z,a);apron(x,z,a);pullouts(x,z,a);arrivals(x,z,a,this,fall)}
   if(this.meta.code==='YOSE'){turnout(x,z,a);junction(x,z,a);pointParking(x,z,a)}
   if(this.meta.code==='OLYM')landing(x,z,a,this,fall);
+  if(this.meta.courts)pavedAreas(this.meta.courts,a,offx,offz,w,priority);
   this.road=a;this.bed=fall;this.junctions=junctions;
  }
  // Secondary map for long views from ridges and straight roads. Only
@@ -364,6 +376,9 @@ export class Field extends District {
   // copy under a fixed sculpt, so a changing clipmap never fills in an
   // undercut or bridges two adjacent towers.
   const alt=grids[0].height;
+  if(this.meta.code==='AMBO')shadePads(this.kit?.fixtures,x,z,alt,radius);
+  const tracks=trackBed(this.meta.tracks,grids,x,z,radius);
+  const spans=bridgeBeds(this.meta.spans,alt,x,z,radius,this.meta.stage);
   if(this.faces){
    // Keep real ground for all instance roots. Recessing the render
    // copy must not bury the vegetation under an authored ledge.
@@ -396,7 +411,8 @@ export class Field extends District {
      const dx=(i-radius)*step,dz=(j-radius)*step;
      const w=Math.max(Math.abs(dx),Math.abs(dz));
      if(w<1412)continue;
-     const border=32768-Math.max(Math.abs(x+dx+4096),Math.abs(z+dz-12288));
+     const border=this.meta.code==='VOGS'?32768-Math.max(Math.abs(x+dx+4096),Math.abs(z+dz-12288)):
+       40960-Math.max(Math.abs(x+dx),Math.abs(z+dz));
      height[j*W+i]-=602*smooth(1412,2910,w)*smooth(1600,3280,border);
     }
    }
@@ -490,7 +506,7 @@ export class Field extends District {
   if(falls)for(let k=0;k<mask.length;k+=4){
    if((mask[k+1]&7)===2){mask[k]=255;mask[k+1]=0}
   }
-  const patch={vb,blocks,alt,mask,flares:!!this.meta.flares,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR',this.meta.code),garden:this.precision?.name==='garden'};
+  const patch={vb,blocks,alt,mask,spans,tracks,courts:!!this.meta.courts,flares:!!this.meta.flares,junctions,x,z,type:fine,bridge,falls,grove:this.precision?.name==='mariposa',inset:shadeInset(grids[1],this.meta.code==='JOTR',this.meta.code),garden:this.precision?.name==='garden'};
   // Beyond the contact grid, the campground silhouettes still have to
   // sit on the same slope as their props. Reuse the existing 4 m ring.
   if(this.meta.code==='JOTR'&&valleyPage(x,z))patch.valleyBed=grids[1].height;

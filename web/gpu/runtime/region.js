@@ -24,7 +24,8 @@ const snap=v=>Math.round(v/64)*64;
 // even after crossing the whole park or revisiting every destination.
 export class Region extends District{
  static async start(d,meta,world,performanceMode){
-  const [vertical,paths,rim]=await Promise.all(['ridges','lines',meta.regionOnly?'grades':'rim'].map(k=>loadBlock(d,meta.files[k],0,k)));
+  if(world.stage)meta={...meta,stage:true,flares:{...meta.flares,...meta.widths}};
+  const [vertical,paths,rim]=await Promise.all(['ridges',world.stage?'race':'lines',world.stage?'deck':meta.regionOnly?'grades':'rim'].map(k=>loadBlock(d,meta.files[k],0,k)));
   const station=meta.regionOnly?await loadBlock(d,world.files.journal,0,'Journal path'):null;
   const region=new Region(d,meta,vertical,paths,rim,world,performanceMode);
   if(station){
@@ -58,7 +59,7 @@ export class Region extends District{
   this.texture=d.createTexture({label:'Regional roads, paths and junctions',mipLevelCount:2,size:[maskSide,maskSide],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
  }
  async beginRegion(index){
-  const waypoint=stopsFor(this.meta.code,{});
+  const waypoint=this.meta.stage?[this.meta.start]:stopsFor(this.meta.code,{});
   const p=this.entry=waypoint[index]||waypoint[0];
   if(!this.inside(p.x,p.z))throw Error('Departure falls beyond this district.');
   this.span=this.meta.bounds[2];
@@ -67,6 +68,7 @@ export class Region extends District{
    this.locate(p.x,p.z,p.heading,0,0,true,true);
    this.use(await this.make(snap(p.x),snap(p.z),this.seq));
    this.active=true;this.departed=true;
+   if(this.meta.stage)this.grid={patch:this.patch,ribbon:this.longRoad,sight:this.viewpoint};
   }finally{this.traveling=false}
  }
  circuit(){return this.station}
@@ -333,11 +335,27 @@ export class Region extends District{
    console.warn('Holding the last complete terrain patch.',error);
   }).finally(()=>{if(seq===this.seq)this.working=false});
  }
+ // Split stages have two independent clipmaps. Recenter each on the
+ // corresponding *kart*, even in rear view or while the camera orbits.
+ followRace(fr,slot){
+  const j=32+slot*16;
+  const x=fr[j+3]/this.scale,z=fr[j+11]/this.scale;
+  const heading=Math.atan2(-fr[j+2],fr[j+10]);
+  const speed=fr[j-3]/this.scale;
+  if(this.grid&&dist(this.patch,x,z)>90&&dist(this.grid.patch,x,z)<62){
+   // A rapid restart can jump the whole length of a stage. Keep a
+   // complete starting patch, including its ribbon, for this one case.
+   this.seq++;this.working=false;
+   this.use({...this.grid.patch,approach:this.grid.ribbon,overview:this.grid.sight});
+   this.regenerate=true;
+  }
+  this.locate(x,z,heading,Math.sin(heading)*speed,-Math.cos(heading)*speed,true,true);
+ }
  locate(x,z,heading,vx,vz,driving,roaming,tour=-1,approach=false){
   this.at={x,z,heading,vx,vz,driving,roaming,tour,approach};
   if(!this.arrival){
    this.arrival={x,z,heading};
-   this.waypoints=stopsFor(this.meta.code,this.arrival);
+   this.waypoints=this.meta.stage?[]:stopsFor(this.meta.code,this.arrival);
    this.drives=new Map();
    for(const s of this.waypoints){
     try{
@@ -477,7 +495,9 @@ export class Region extends District{
  }
  water(x,z){
   if(this.tunnel||this.onRock(x,z)||this.patch?.bridge&&onBridge(x,z))return 0;
-  if(!this.patch)return 0;
+  // On a graded desert map the blue channel encodes extra road width
+  // in 1/24 m steps. Reading it as shore cover makes a wide turnout wet.
+  if(!this.patch||this.patch.flares)return 0;
   if(this.patch.falls){if(fallsSpan(x,z))return 0;if(overFalls(x,z))return 1}
   const idx=maskIndex(this.patch,x,z);
   return idx<0?0:this.patch.mask[idx+2]/255;

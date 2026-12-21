@@ -19,6 +19,11 @@ stamp('index.html',entry)
 precache=[version(p) for p in entry+['park.js']]
 precache+=['index.html','park.webmanifest','park.audio.worklet.js','park.audio.position.worklet.js','sources.txt','Godot-Notices.txt','Lato-licence.txt']
 precache+=['art/'+p for p in ['Lato-Black.ttf','Lato-HeavyItalic.ttf','park-buttons.ttf','crest.svg','patches.png','JOTR-thumb.webp','YOSE-thumb.webp','OLYM-thumb.webp','contours.svg','face_0.webp','kart_0.webp','JOTR.webp','icon192.png']]
+# The park switcher is visible on every offline start. Keep every small
+# destination and race thumbnail in the shell. Full-size scenes stay local
+# to the selected park.
+precache+=sorted(p.relative_to(root).as_posix() for p in (root/'art').glob('*-thumb.webp')
+                 if p.relative_to(root).as_posix() not in precache)
 precache.remove('art/park-buttons.ttf')
 precache.append(version('art/park-buttons.ttf'))
 precache.extend(version(path) for path in drawings)
