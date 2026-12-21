@@ -38,9 +38,17 @@ bash Tests/test-controls.sh .build/routes
 .build/item-tests "$bundle" .build/routes
 if [[ ${1:-} == --metal ]]; then
   Geometry/Tests/acting.sh "$bundle"
-  Tools/build.sh
-  executable=".build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound"
-  "$executable" --smoke "$PWD/.build/Frames" --4k
+  # Verify an already signed app in place, without rebuilding it or
+  # mixing a new run with review frames retained from an earlier build.
+  if [[ -z ${PARKBOUND_TEST_APP:-} ]]; then
+    Tools/build.sh
+  fi
+  app="${PARKBOUND_TEST_APP:-$PWD/.build/DerivedData/Build/Products/Release/Parkbound.app}"
+  executable="$app/Contents/MacOS/Parkbound"
+  codesign --verify --deep --strict "$app"
+  mkdir -p "${PARKBOUND_TEST_OUTPUT:-$PWD/.build}"
+  out=$(cd "${PARKBOUND_TEST_OUTPUT:-$PWD/.build}" && pwd)
+  "$executable" --smoke "$out/Frames" --4k
   "${swift[@]}" World/*.swift Geometry/*.swift Renderer/Mesh.swift Renderer/RaceLandscape.swift \
       Renderer/ExploreLandscape.swift Platform/GamePad.swift Parkbound/Lookout.swift Parkbound/Overlook.swift Parkbound/Drive.swift Parkbound/ExploreSession.swift \
       Parkbound/RaceSession.swift Tests/ExploreTests.swift -import-objc-header Core/Explore.h \
@@ -50,18 +58,18 @@ if [[ ${1:-} == --metal ]]; then
       Parkbound/Lookout.swift Tests/LookoutTests.swift -import-objc-header Core/Explore.h -lz -o .build/lookout-tests
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
-  "$executable" --region-smoke "$PWD/.build/Region" --4k --quick
+  "$executable" --region-smoke "$out/Region" --4k --quick
   Tests/Utah.sh "$(dirname "$executable")/../Resources/bundles"
-  "$executable" --region-smoke "$PWD/.build/CedarMesa" --4k --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
+  "$executable" --region-smoke "$out/CedarMesa" --4k --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
   Tests/RoadTripTests.sh
-  Tests/Freestyle.sh
-  Tests/FieldbookTests.sh
-  "$executable" --freestyle-smoke "$PWD/.build/Freestyle-Demo" --4k
-  "$executable" --flight-smoke "$PWD/.build/Flight" --4k
-  "$executable" --visit-smoke "$PWD/.build/Visits" --4k
-  "$executable" --split-smoke "$PWD/.build/Split" --4k
-  "$executable" --menu-smoke "$PWD/.build/Menu" --4k
-  "$executable" --race-smoke "$PWD/.build/Stability" --4k --stability --all-courses
-  /usr/bin/python3 -B Tests/test-stability.py .build/Stability/stability.json --all-courses --4k
-  "$executable" --race-smoke "$PWD/.build/Races" --4k --all-courses
+  Tests/Freestyle.sh "$app/Contents/Resources/bundles"
+  Tests/FieldbookTests.sh "$app/Contents/Resources/bundles"
+  "$executable" --freestyle-smoke "$out/Freestyle-Demo" --4k
+  "$executable" --flight-smoke "$out/Flight" --4k
+  "$executable" --visit-smoke "$out/Visits" --4k
+  "$executable" --split-smoke "$out/Split" --4k
+  "$executable" --menu-smoke "$out/Menu" --4k
+  "$executable" --race-smoke "$out/Stability" --4k --stability --all-courses
+  /usr/bin/python3 -B Tests/test-stability.py "$out/Stability/stability.json" --all-courses --4k
+  "$executable" --race-smoke "$out/Races" --4k --all-courses
 fi

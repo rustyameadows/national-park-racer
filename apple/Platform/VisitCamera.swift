@@ -144,7 +144,8 @@ import simd
             return Sight(eye:v.eye,direction:V3(sin(h)*cos(a),sin(a),-cos(h)*cos(a)),
                          fov:v.fov/Float(guideZoom),showKart:false)
         }
-        return Sight(eye:rig.eye,direction:rig.direction,fov:Float(rig.lens) * .pi/180,showKart:rig.showKart)
+        return Sight(eye:rig.eye,direction:rig.direction,fov:Float(rig.lens) * .pi/180,showKart:rig.showKart,
+                     headlamps:rig.driverView || s.walking)
     }
 }
 

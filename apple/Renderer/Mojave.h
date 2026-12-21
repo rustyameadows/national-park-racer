@@ -52,7 +52,7 @@ static float mojaveSquare(float x) { return x*x; }
 
 // Angular, often porous lapilli on the upper face, slabs of older
 // broken basalt interrupted by the windswept sand of the apron.
-static MojaveSkin amboyStone(texture2d<float> mineral,texture2d<float> fibers,float3 p,float3 n,float dist,
+static MojaveSkin amboyStone(texture2d<float> mineral,texture2d<float> fibers,texture2d<float> slopeMap,float3 p,float3 n,float dist,
                         float3 mat,float4 coarse,float4 fine,float4 chips) {
     const auto radial=length(p.xz+float2(41.,231.));
     const auto cone=1.-smoothstep(175.,292.,radial);
@@ -84,15 +84,17 @@ static MojaveSkin amboyStone(texture2d<float> mineral,texture2d<float> fibers,fl
     const auto cinder=wall*black*(1.-smoothstep(464.,1204.,dist));
     const auto dark=clinker*max(.34,1.+1.63*style+1.21*(flags.g-.43)+cinder*1.74*talus);
     const auto dust=white*max(.47,.904+.503*style+.641*(fragments.b-.397));
-    const auto lumps=black*((.137*fan.r+.169*flags.r+.101*flags.b)*(1.-.65*cone)+.062*fragments.b-.019*vesicles);
-    const auto height=.007*chips.r+.012*fine.b+.021*fragments.b+lumps+.108*cinder*talus;
-    const auto normal=landRelief(p,n,height,.89*(1.-smoothstep(174.,1297.,dist)));
+    const auto axis=landAxes(n);
+    const auto crag=landMineralSlope(slopeMap,p*.062,axis);
+    const auto grit=landMineralSlope(slopeMap,p*.408,axis);
+    const auto normal=landIncline(n,(1.-smoothstep(310.,1250.,dist))*
+                                   ((1.1+.89*cinder)*crag+1.49*grit));
     return MojaveSkin{mix(dust,dark,black),normal,ambient,0.};
 }
 
 // Ripples fold, fork and disappear at the slip face. Attenuate both
 // wave bands before they become a subpixel line in the distance.
-static MojaveSkin eolian(texture2d<float> mineral,texture2d<float> fibers,float3 p,float3 n,float dist,
+static MojaveSkin eolian(texture2d<float> mineral,texture2d<float> fibers,texture2d<float> slopeMap,float3 p,float3 n,float dist,
                         float3 mat,float4 coarse,float4 fine,float4 chips) {
     const auto slope=smoothstep(.018,.119,1.-n.y);
     const auto mobileSand=smoothstep(.168,.936,mat.g+.223*(coarse.b-.48)+.054*slope);
@@ -111,8 +113,9 @@ static MojaveSkin eolian(texture2d<float> mineral,texture2d<float> fibers,float3
     const auto freq=fwidth(angle);
     const auto tip=sin(angle+f*.32)-.31*cos(angle*2.+.21);
     const auto overlap=sin(flow*25.61+q.y*.812+1.49*cos(q.y*.937+q.x*.213));
-    const auto wave=mix(tip,overlap,smoothstep(.416,.617,warp.g+changes*.12));
-    const auto moving=(1.-smoothstep(1.13,3.76,freq))*(1.-.614*slope);
+    const auto crosswind=smoothstep(.416,.617,warp.g+changes*.12);
+    const auto wave=mix(tip,overlap,crosswind);
+    const auto moving=(1.-smoothstep(1.13,2.98,freq))*(1.-.79*slope);
     // Wide calm pockets interrupt the scallops. Windward crests retain
     // small, closely spaced wavelets while the steep lee stays smooth.
     const auto quiet=smoothstep(.291,.629,fieldWind.x+.366*(warp.b-.52)-.347*(fieldWind.y-.47));
@@ -143,7 +146,7 @@ static MojaveSkin eolian(texture2d<float> mineral,texture2d<float> fibers,float3
     // Their ridges are most apparent at grazing incidence.
     const auto fall=p.x*.81+p.z*.47+.31*p.y;
     const auto crest=fall*24.6+1.81*sin(p.z*1.98+p.y*2.3)+5.73*f+2.91*warp.r;
-    const auto cover=(.49+.51*slope)*(1.-smoothstep(1.02,3.78,fwidth(crest)))*
+    const auto cover=(.12+.76*slope)*(1.-smoothstep(1.02,2.94,fwidth(crest)))*
                      smoothstep(.15f,.56f,.68f*warp.r+.32f*fieldWind.y);
     const auto rills=cover*(sin(crest)+.27*cos(1.57*crest-.72*p.x));
     // Fine quartz contributes mottled diffuse light in shadow. Its
@@ -151,8 +154,21 @@ static MojaveSkin eolian(texture2d<float> mineral,texture2d<float> fibers,float3
     const auto quartz=(coarse.b-.45)*.42+(fine.g-.488)*.68-(fine.b-.49)*.373+(chips.g-.5)*.55;
     const auto bed=streak*.32+.38*strata+.168*rills+.57*quartz;
     const auto dunes=dune*clamp(.919+.175*grain+.135*(fieldWind.x-.481)+ripples+bed,.49,1.31);
-    const auto height=mix(.033*mortar,.0097*train+.003*halo+.015*swell+.018*streak+.027*strata+.0091*rills,mobileSand)+.0022*grain;
-    return MojaveSkin{mix(edge*(1.+.66*strata),dunes,mobileSand),landRelief(p,n,height,.724),clamp(1.+.076*train+.065*swell+.076*rills+.145*quartz,.77,1.19),mobileSand};
+    // Differentiate the ripples along the wind and the rills across
+    // the slip face. A screen-space difference would share one noisy
+    // slope between alternating pairs of pixels.
+    const auto turn=float2(.58058,.8142);
+    const auto line=tangent+.214*turn;
+    const auto tipSlope=23.69*(cos(angle+f*.32)+.62*sin(angle*2.+.21));
+    const auto combSlope=25.61*cos(flow*25.61+q.y*.812+1.49*cos(q.y*.937+q.x*.213));
+    const auto ripple=.0097*mix(tipSlope,combSlope,crosswind)*moving*(.193+.623*quiet);
+    const auto broad=.043*(cos(bar)-.48*sin(2.*bar))*(1.-smoothstep(.93,3.52,fwidth(bar)));
+    const auto slip=.131*cover*(cos(crest)-.424*sin(1.57*crest-.72*p.x));
+    const auto windSlope=float3(line.x,.184,line.y)*(ripple+broad)+float3(.81,.31,.47)*slip;
+    const auto grit=slopeMap.sample(wind,p.xz*.408).rg-.501961f;
+    const auto fineGrain=float3(grit.x,0.,grit.y)*(1.42-1.06*mobileSand);
+    const auto normal=landIncline(n,windSlope*mobileSand+fineGrain);
+    return MojaveSkin{mix(edge*(1.+.66*strata),dunes,mobileSand),normal,clamp(1.+.076*train+.065*swell+.076*rills+.145*quartz,.77,1.19),mobileSand};
 }
 
 // The colour is carried by measured folds in the survey. Reserve the
@@ -164,7 +180,7 @@ static float narrows(float2 q) {
     const auto lower=length((q+float2(584.,3329.))/float2(312.,263.));
     return 1.-smoothstep(.542,1.16,min(fall,lower));
 }
-static MojaveSkin badlands(texture2d<float> mineral,texture2d<float> fibers,float3 p,float3 n,float dist,
+static MojaveSkin badlands(texture2d<float> mineral,texture2d<float> fibers,texture2d<float> slopeMap,float3 p,float3 n,float dist,
                         float3 mat,float4 coarse,float4 fine,float4 chips) {
     const auto absolute=p.y;
     const auto spill=mojaveTri(fibers,p*.019+.089*coarse.bgr,landAxes(n));
@@ -204,8 +220,12 @@ static MojaveSkin badlands(texture2d<float> mineral,texture2d<float> fibers,floa
     const auto fissure=1.-smoothstep(.227,.509,spill.g+.138*chip);
     const auto fold=mix(.62,1.075,smoothstep(.207,.71,mat.r+.634*chip+.31*spill.g-.16));
     const auto albedo=mix(stone*fold,playa,salt)*max(.346,.82+.779*chip+.464*plates.g+.043*rib-.212*ledge-.131*fissure);
-    const auto height=hard*(.217*spill.r+.161*scarp.r-.026*ledge+.129*scarp.g)+.044*plates.b+.004*chips.g+.009*fine.b;
-    const auto normal=landRelief(p,n,height,.88*(1.-smoothstep(157.,1096.,dist)));
+    const auto axis=landAxes(n);
+    const auto slope=landMineralSlope(slopeMap,p*float3(.046,.092,.046),axis);
+    const auto gravel=landMineralSlope(slopeMap,p*.411,axis);
+    const auto layer=float3(.487,1.,-.29)*(.814*cos(seam*.814)+1.27*cos(seam*2.272+.414));
+    const auto normal=landIncline(n,(1.-smoothstep(248.,1180.,dist))*
+                                    ((.946+1.13*hard)*slope+1.69*gravel+.063*hard*layer));
     return MojaveSkin{albedo,normal,1.-.152*ledge-.143*fissure,0.};
 }
 
@@ -233,7 +253,7 @@ static float3 courtPaint(texture2d<float> paving,constant float4* paintData,floa
 // Every layer uses the datum in the field catalogue, including split
 // races whose camera is following a different piece of the same road.
 static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant SurveySpace& s,constant float4* paintData,
-        depth2d<float> farShadow,depth2d<float> contact,texture2d<float> mineral,texture2d<float> regionalWay,
+        depth2d<float> farShadow,depth2d<float> contact,texture2d<float> mineral,texture2d<float> slopeMap,texture2d<float> regionalWay,
         texture2d<float> fibers,texture2d<float> wheelPrint,texture2d<float> fieldWay,texture2d<float> footway,
         texture2d<float> badge,texture2d<float> paving,constant float4* contacts) {
     const auto p=i.p+s.origin.xyz;
@@ -283,9 +303,9 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     const auto hotSand=dunes && ink.g+.223*(dust.b-.48)+.054*smoothstep(.018,.119,1.-face.y)>.168;
     MojaveSkin skin={float3(.46),face,1.,0.};
     if(simd_any(!covered || hotSand)){
-        if(cone){skin=amboyStone(mineral,fibers,p,face,dist,ink,dust,gravel,grit);}
-        else if(dunes){skin=eolian(mineral,fibers,p,face,dist,ink,dust,gravel,grit);}
-        else{skin=badlands(mineral,fibers,p,face,dist,ink,dust,gravel,grit);}
+        if(cone){skin=amboyStone(mineral,fibers,slopeMap,p,face,dist,ink,dust,gravel,grit);}
+        else if(dunes){skin=eolian(mineral,fibers,slopeMap,p,face,dist,ink,dust,gravel,grit);}
+        else{skin=badlands(mineral,fibers,slopeMap,p,face,dist,ink,dust,gravel,grit);}
     }
     // The two walking traces follow washes. Lose the tread completely
     // over a dryfall. The ground colour should continue across the step.
@@ -403,7 +423,11 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
     auto prints=float3(0.);
     if(simd_any(printRange<.495)) prints=wheelPrint.sample(clampLinear,camUV,level(0.)).rgb*(1.-smoothstep(.389,.495,printRange));
     material*=1.-.394*prints.r-.267*prints.b+.18*prints.g;
-    const auto fine=landRelief(p,face,.0045*grit.g+.0095*gravel.r+.002*chip+(1.-paved)*(.023*pebble-.016*rut+.009*lip),.564);
+    const auto stones=slopeMap.sample(alongRoad,p.xz*.408).rg-.501961f;
+    const auto flecks=slopeMap.sample(alongRoad,p.xz*1.921).ba-.501961f;
+    const auto roadSlope=(1.22-.84*paved)*stones+.46*flecks;
+    const auto tyre=landRelief(p,face,(1.-paved)*(-.016*rut+.009*lip),.564);
+    const auto fine=landIncline(tyre,float3(roadSlope.x,0.,roadSlope.y));
     const auto trace=landRelief(p,face,.021*prints.g-.032*prints.r,.9);
     const auto n=normalize(mix(skin.normal,fine,road*(1.-.83*sand))+sand*(trace-face));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,dist));
@@ -443,6 +467,7 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
         light+=wet*pow(1.-saturate(dot(view,n)),3.)*float3(.124,.279,.41)*(.31+.617*road);
     }
     if(frame.race.z>0. && dist<48.) light*=raceContact(i.p*frame.race.y,contacts);
+    else if(frame.race.z==0. && frame.kart.w>0.) light*=landContact(i.p,frame);
     return float4(mesaAir(frame,i.p,exposureSurface(light,i.p,n,view,frame,mineral,road)),1.);
 }
 
@@ -451,18 +476,18 @@ static float4 mojaveSurface(Out i,bool deck,constant Frame& frame,constant Surve
 // pipeline so Metal can reject occluded terrain before shading it.
 fragment float4 mojaveGround(Out i [[stage_in]],constant Frame& frame [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         constant float4* paintData [[buffer(9)]],depth2d<float> farShadow [[texture(0)]],depth2d<float> contact [[texture(1)]],
-        texture2d<float> mineral [[texture(2)]],texture2d<float> wheelPrint [[texture(10)]],texture2d<float> fieldWay [[texture(15)]],
+        texture2d<float> mineral [[texture(2)]],texture2d<float> slopeMap [[texture(9)]],texture2d<float> wheelPrint [[texture(10)]],texture2d<float> fieldWay [[texture(15)]],
         texture2d<float> regionalWay [[texture(17)]],texture2d<float> footway [[texture(18)]],texture2d<float> badge [[texture(19)]],
         texture2d<float> fibers [[texture(20)]],texture2d<float> paving [[texture(21)]],
         constant float4* contacts [[buffer(7)]]) {
-    return mojaveSurface(i,false,frame,s,paintData,farShadow,contact,mineral,regionalWay,fibers,wheelPrint,
+    return mojaveSurface(i,false,frame,s,paintData,farShadow,contact,mineral,slopeMap,regionalWay,fibers,wheelPrint,
                          fieldWay,footway,badge,paving,contacts);
 }
 
 fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         constant float4* paintData [[buffer(9)]],depth2d<float> farShadow [[texture(0)]],depth2d<float> contact [[texture(1)]],
         texture2d<float> mineral [[texture(2)]],texture2d<float> needles [[texture(4)]],texture2d<float> signs [[texture(5)]],
-        texture2d<float> clouds [[texture(8)]],texture2d<float> wheelPrint [[texture(10)]],texture2d<float> fieldWay [[texture(15)]],
+        texture2d<float> clouds [[texture(8)]],texture2d<float> slopeMap [[texture(9)]],texture2d<float> wheelPrint [[texture(10)]],texture2d<float> fieldWay [[texture(15)]],
         texture2d<float> regionalWay [[texture(17)]],texture2d<float> footway [[texture(18)]],texture2d<float> badge [[texture(19)]],
         texture2d<float> fibers [[texture(20)]],texture2d<float> paving [[texture(21)]],
         constant float4* contacts [[buffer(7)]]) {
@@ -480,7 +505,7 @@ fragment float4 mojaveFragment(Out i [[stage_in]],constant Frame& frame [[buffer
     const auto visibility=sun*(1.-(1.-shade.y)*smoothstep(48.,159.,depth));
     const auto m=mineral.sample(repeatLinear,(i.local.xz+float2(.281,.487)*i.local.y)*.931);
     if(i.kind==59.f && i.road>.757 && i.road<.778 && normal.y>.8) {
-        return mojaveSurface(i,true,frame,s,paintData,farShadow,contact,mineral,regionalWay,fibers,wheelPrint,
+        return mojaveSurface(i,true,frame,s,paintData,farShadow,contact,mineral,slopeMap,regionalWay,fibers,wheelPrint,
                              fieldWay,footway,badge,paving,contacts);
     }
     if(i.kind!=59.f && i.kind!=58.f) {

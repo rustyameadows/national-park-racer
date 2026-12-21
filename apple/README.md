@@ -271,6 +271,8 @@ Run these from the repository root. For the three regional terrain exports, run 
 ```sh
 apple/Tools/test.sh
 apple/Tools/test.sh --metal
+# To test an existing signed build and isolate the captures, use
+PARKBOUND_TEST_APP="$PWD/build/Parkbound.app" PARKBOUND_TEST_OUTPUT="$PWD/apple/.build/InstalledReview" apple/Tools/test.sh --metal
 REGION_ALL_STARTS=1 apple/Tests/test-region-worker.sh JOTR VOGS
 apple/Tests/test-region-contacts.sh
 apple/Tests/test-guide-handoff.sh
@@ -332,6 +334,10 @@ From the repo root, run the signed app through all ten starts, both camera heigh
 app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 apple/Tests/Utah4K.sh "$app" apple/.build/Review --crossings --live
 ```
+
+With `--weather`, both desert suites also photograph the kart from above, hide it, and compare the road with the hidden kart grounded and lifted. The 4K checker verifies that the headlights still turn on in the occupied view. Use `--contact-check --review-stops 0,4` with `--region-smoke <output> --utah --4k` for the Utah overhead views and a charged jump at Rooster Butte. For the other districts choose stop 0 in Amboy or Kelso, or 5 at the Hairpin in Artists Drive.
+
+The native image checker measures alternating edges in 240 × 180 pixel tiles. This catches a two-pixel pattern in rock and sand that can be visible even when a parked frame is perfectly stable. It checks the two split-screen halves independently.
 
 For a specific transition use `--region-smoke <output> --utah --4k --crossings --drive-index 8` on the executable. The index runs from 0 to 9. A paired render fixes the pose, exposure and sample pattern, changes the loaded terrain and checks how much of the upper 45% shifts by over 12 brightness levels. The two retained PNGs show the largest change on each route. The JSON contains the position and elevation change at every crossing. To compare two complete runs use `python3 -B apple/Tests/test-utah-crossings.py "$app/Contents/Resources/bundles/VOGS-atlas.json" <output> --baseline <previous-output>`. Use the Crossings directory for each argument. The script rejects mismatched routes.
 

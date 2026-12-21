@@ -7,6 +7,8 @@ struct Sight {
     let showKart: Bool
     var orthoWidth: Float? = nil
     var shadowCenter: V3? = nil
+    /// First-person views hide the model but keep their own night light.
+    var headlamps = false
     var view: (V3, Matrix) { (eye,lookAlong(eye,direction)) }
 }
 

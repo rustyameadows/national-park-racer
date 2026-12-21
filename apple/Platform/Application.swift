@@ -1555,7 +1555,7 @@ extension GameView {
             if stages {
                 let streams=[renderer?.territory,renderer?.secondTerritory].compactMap { $0 }
                 guard streams.count==(state.splitSetup ? 2:1),
-                      streams.allSatisfy({ $0.lastError==nil && $0.draws.towerError==nil && $0.builds>1 }) else {
+                      streams.allSatisfy({ $0.lastError==nil && $0.draws.towerCount>0 && $0.builds>1 }) else {
                     throw ParkContentError.invalid("Stage streaming stalled on "+code)
                 }
             }
@@ -1596,9 +1596,9 @@ extension GameView {
             keys.remove(13)
             let metres = guided ? s.tourMetres-start:simd_distance(origin,s.absolute)
             guard s.running, s.touring==guided, metres>70, stream.builds>builds,
-                  stream.lastError==nil, stream.draws.towerError==nil,
+                  stream.lastError==nil, stream.draws.towerCount>0,
                   ground?.ready(s.position)==true else {
-                throw ParkContentError.invalid("Terrain handoff at "+stop.name+" • "+(stream.lastError ?? stream.draws.towerError ?? s.notice))
+                throw ParkContentError.invalid("Terrain handoff at "+stop.name+" • "+(stream.lastError ?? s.notice))
             }
             print("PASS • \(stop.name) • \(Int(metres)) m driven • \(stream.builds-builds) terrain builds")
         }

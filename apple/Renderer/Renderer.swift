@@ -710,7 +710,14 @@ final class Renderer {
             pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
         } else if region != nil || territory != nil {
-            drawPark(pass,frame:f,eye:eye,shadow:false,visit:explore,seat:seat)
+            // Desert ground uses the kart axes to project contact under
+            // each wheel. Keep survey-only views free of an invisible car.
+            var groundFrame=f
+            if race == nil && ground.district != nil {
+                groundFrame.model=model
+                groundFrame.kart.w=camera.hideKart ? 0:1
+            }
+            drawPark(pass,frame:groundFrame,eye:eye,shadow:false,visit:explore,seat:seat)
             if walkIndex == nil && (territory?.draws.active != true || studio) { horizon?.draw(pass) }
         } else {
             landscape?.draw(pass,&f,clip:f.viewProjection)
@@ -753,6 +760,11 @@ final class Renderer {
         }
         pass.endEncoding()
 
+        // A detached night photo must not be lit by an invisible kart.
+        // Keep headlamps for the cockpit and first-person walking rig.
+        if camera.hideKart && camera.sight?.headlamps != true && race == nil {
+            rider.kart.w=0
+        }
         func fullscreen(_ pipeline: MTLRenderPipelineState, _ texture: MTLTexture,
                         _ inputs: [MTLTexture], _ name: String) throws {
             let output = MTLRenderPassDescriptor()

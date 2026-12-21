@@ -52,11 +52,41 @@ import ImageIO
         }
     }
 
+    // Heights differentiated within a 2 × 2 fragment quad can shade both
+    // rows (or columns) alike. Even a stationary image can exhibit this.
+    // Compare equal numbers of within-pair and across-pair edges in each
+    // 240 × 180 tile. Clip isolated high-contrast silhouettes and divide
+    // split-screen races at their true viewport boundary.
+    static func alternatingEdges(_ p:UnsafePointer<UInt8>,row:Int,start:Int,width:Int) -> Double {
+        var tiles=[Double]()
+        @inline(__always) func intensity(_ i:Int)->Int {
+            (Int(p[i])*19+Int(p[i+1])*183+Int(p[i+2])*54)>>8
+        }
+        for y in stride(from:0,to:2160,by:180) {
+            for x in stride(from:start,to:start+width,by:240) {
+                var dx=0,dy=0
+                for j in 0..<178 {
+                    var i=(y+j)*row+x*4
+                    for k in 0..<238 {
+                        let v=intensity(i)
+                        let h=min(45,abs(v-intensity(i+4))), w=min(45,abs(v-intensity(i+row)))
+                        dx += k.isMultiple(of:2) ? -h:h
+                        dy += j.isMultiple(of:2) ? -w:w
+                        i+=4
+                    }
+                }
+                tiles.append(Double(max(abs(dx),abs(dy)))/(119*178))
+            }
+        }
+        return tiles.sorted()[tiles.count*95/100]
+    }
+
     // Fixed reference frames from --region-smoke --utah --4k --weather.
     // Crop coordinates are native image pixels, measured from the top left.
     // Visit both ends of every scan line. Test each half independently so
     // a blank second viewport cannot pass on the strength of the first one.
     static func checkFrames(_ dir:URL,_ names:[String],split:Bool=false) throws {
+        var worst=0.0, scene="", tested=0
         for name in names {
             try autoreleasepool {
                 let url=dir.appendingPathComponent(name+".png")
@@ -84,8 +114,19 @@ import ImageIO
                     let n=Double(width*image.height)
                     let variance=Double(sum2)/n-pow(Double(sum)/n,2)
                     guard high-low>20 && variance>9 else { throw Failure("Flat view at x=\(start) in "+name) }
+                    let views=["-Drive","-View","-Motion","-Grid","-Line","-Entry","-Middle","-Lead","-Separated"]
+                    if views.contains(where:{ name.hasSuffix($0) }) || name.contains("-Road-") || name.contains("-Vista-") ||
+                        name.hasPrefix("Clear-") || name.hasPrefix("Contact-") || name=="Rooster-Air" {
+                        let score=alternatingEdges(p,row:bytes.bytesPerRow,start:start,width:width)
+                        if score>worst { worst=score; scene=name+" x="+String(start) }
+                        tested+=1
+                    }
                 }
             }
+        }
+        if tested>0 {
+            print(String(format:"%d native views • highest alternating-edge p95 %.3f levels • %@",tested,worst,scene))
+            guard worst<2.5 else { throw Failure("Visible row or column shading pattern in "+scene) }
         }
     }
 
@@ -117,7 +158,8 @@ import ImageIO
         guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11)][code] else {
             throw Failure("Unknown district "+code)
         }
-        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll"]:[code+"-Stamp",code+"-Passport"]
+        var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
+        names += ["Clear-Day","Clear-Night","Contact-Day","Contact-Night"]
         for i in 0..<max(starts,vistas) {
             let prefix = String(format:"%02d-",i)
             let variants=["Night","Golden","Local","Rain","Snow"]
@@ -131,12 +173,8 @@ import ImageIO
             }
         }
         try checkFrames(dir,names)
-        guard code=="VOGS" else {
-            print("PASS • \(code) • \(names.count) native 4K frames • \(starts) arrivals, \(vistas) views and five variations")
-            return
-        }
-        func ridge(_ name:String,_ area:CGRect) throws -> Double {
-            guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing ridge "+name) }
+        func brightness(_ name:String,_ area:CGRect) throws -> Double {
+            guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing area in "+name) }
             let image = try rgba(rect)
             guard let p = image.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
             defer { withExtendedLifetime(image) {} }
@@ -146,13 +184,23 @@ import ImageIO
             }
             return total/Double(image.width*image.height)
         }
+        // Check the light cone ahead of the hood. A clear frame alone can
+        // pass the hidden-kart test even when the headlights never switch on.
+        let beam=CGRect(x:1350,y:180,width:1140,height:640)
+        let gain=try brightness("Contact-Night",beam)-brightness("Clear-Night",beam)
+        print(String(format:"%@ • headlamps add %.1f levels on road ahead",code,gain))
+        guard gain>10 else { throw Failure("Missing headlamp beam in "+code) }
+        guard code=="VOGS" else {
+            print("PASS • \(code) • \(names.count) native 4K frames • \(starts) arrivals, \(vistas) views and five variations")
+            return
+        }
         // Beyond 5 km a former sky cutoff left bands of fully sunlit
         // terrain in the night scene. Include a driving and a survey view.
         for (day,night,box) in [
             ("00-Drive","00-Road-Night",CGRect(x:2710,y:674,width:340,height:46)),
             ("02-View","02-Vista-Night",CGRect(x:1300,y:930,width:1170,height:130))
         ] {
-            let a = try ridge(day,box), b = try ridge(night,box)
+            let a = try brightness(day,box), b = try brightness(night,box)
             print(String(format:"%@ • distant ridge luma %.1f by day, %.1f at night",night,a,b))
             guard a > 75, b>15, b < a*0.75 else { throw Failure("Check distant terrain lighting at "+night) }
         }
@@ -169,6 +217,10 @@ import ImageIO
     }
 
     static func run() async throws {
+        if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
+            try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
+            return
+        }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--stages" {
             try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
             return

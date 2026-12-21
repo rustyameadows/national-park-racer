@@ -37,7 +37,7 @@ import simd
     private let followRadius = 34.0
     // A new ledge mesh changes the silhouette of the cached shadow map,
     // even if the kart stayed in the same 64 m terrain cell.
-    var generation:Int { publications + draws.towerRevision }
+    var generation:Int { publications }
     private(set) var lastError:String?
     private(set) var builds=0
     private(set) var restored=0
@@ -79,7 +79,7 @@ import simd
         traveling=false
         wanted=point
         let t=ticket,worker=worker
-        async let skyline:Void=draws.prepareSkyline(at:point)
+        async let skyline:Void=draws.prepareSkyline()
         let ready=try await Task.detached(priority:.userInitiated) {
             try Ready(await worker.prepare(x:point.x,z:point.y))
         }.value

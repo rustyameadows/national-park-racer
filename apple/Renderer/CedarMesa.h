@@ -7,7 +7,7 @@ static float3 mesaPigment(float3 c) { return pow(max(c,0.f),float3(2.18)); }
 static float mesaSun(float3 p,float3 n,constant Frame& f,depth2d<float> shadow,depth2d<float> contact) {
     float slope=1.-saturate(dot(n,f.sun.xyz));
     float sun=shade(shadow,f.sunView*float4(p+n*(.011+.017*slope),1),.000067+.00008*slope);
-    float kart=kartVisibility(contact,f.closeView*float4(p+n*.0014,1),.000014+.000022*slope,f.temporal.y*2.39996f);
+    float kart=f.kart.w>0. ? kartVisibility(contact,f.closeView*float4(p+n*.0014,1),.000014+.000022*slope,f.temporal.y*2.39996f) : 1.;
     return min(sun,kart)*(1.-saturate(f.weather.w*1.05+.15*f.weather.x));
 }
 
@@ -138,10 +138,16 @@ static Sandstone mesaRock(texture2d<float> mineral,texture2d<float> fibers,textu
     const auto grit=.639*(impact.b-.454)+.714*(warpSlope.b-.465);
     const auto toe=debris*1.26*grit;
     const auto color=mix(sand*fine*max(.53,1.+toe),stone,bluff);
-    const auto signal=.212*blot.g+.117*middle.r-.26*patina+.431*chink.r+.051*splinter.r;
-    const auto spill=debris*(.23*warpSlope.b+.041*impact.b);
-    const auto bump=landRelief(p,normal,mix(spill,signal,bluff)+.012*rough.r+.0017*grain.g,.533);
-    const auto n=landIncline(bump,(.714+.45*wall)*landMineralSlope(slopeMap,p*.161,axis)+.831*landMineralSlope(slopeMap,p*.68,axis));
+    // Shade each point on a rock face from filtered, world-aligned
+    // gradients. A height difference within one screen quad otherwise
+    // shades alternating rows alike on the broad sandstone slopes.
+    const auto cleavage=landMineralSlope(slopeMap,p*float3(.041,.093,.041),axis);
+    const auto gritSlope=landMineralSlope(slopeMap,p*float3(.157,.11,.157)+.013*blot.g,axis);
+    const auto fineSlope=landMineralSlope(slopeMap,p*.568,axis);
+    const auto scar=clamp((seam-.245)*17.,-1.,1.)*ledge;
+    const auto beddingSlope=float3(.0132,1.,-.0067)*scar*.36*wall;
+    const auto n=landIncline(normal,(.84+.76*wall)*cleavage+1.24*gritSlope+
+                            (1.13+.56*debris)*fineSlope+beddingSlope);
     return {color,n,chasm,bleach};
 }
 static float3 redIrradiance(constant Frame& frame,float3 n,float3 face,float3 base,float ao,float visibility) {
@@ -190,7 +196,7 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
         const auto under=mix(1.,.74+.28*solarField.y,smoothstep(260.,750.,depth));
         const auto dry=mix(stone.base,stone.base*float3(.71,.69,.68),frame.weather.x);
         const auto lit=redIrradiance(frame,n,normal,dry,cavity,shadow)*cavity*under;
-        return float4(mesaAir(frame,i.p,lit),1.);
+        return float4(mesaAir(frame,i.p,lit*(frame.kart.w>0. ? landContact(i.p,frame):1.)),1.);
     }
     // The chase camera sees the ground at a very shallow angle. Keep
     // transverse gravel detail without sharpening the sky or rock edges.
@@ -257,7 +263,11 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto camUV=(i.p.xz-floor(frame.kart.xz*32.)/32.)/32.+.5;
     const auto prints=wheelPrint.sample(clampLinear,camUV,level(0.)).rgb*(1.-smoothstep(.389,.495,max(abs(camUV.x-.5),abs(camUV.y-.5))));
     mat*=1.-.365*prints.r-.23*prints.b+.166*prints.g;
-    const auto fine=landRelief(p,normal,.0056*grit.g+.013*gravel.r+.0027*pit-.016*rut+.008*lip,.55);
+    const auto grainSlope=slopeMap.sample(roadSurface,p.xz*1.873).ba-.501961f;
+    const auto gritSlope=slopeMap.sample(roadSurface,p.xz*.441).rg-.501961f;
+    const auto roadSlope=(1.57-.98*paved)*gritSlope+.59*grainSlope;
+    const auto tyre=landRelief(p,normal,-.016*rut+.008*lip,.55);
+    const auto fine=landIncline(tyre,float3(roadSlope.x,0.,roadSlope.y));
     const auto n=normalize(mix(mix(stone.n,normal,smoothstep(189.,2260.,depth)),fine,road));
     const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,depth));
     const auto shadow=mesaLight(s,regionalWay,p,i.p.xz-frame.eye.xz);
@@ -273,6 +283,7 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     auto light=redIrradiance(frame,n,normal,surface,occlusion,key)*slope*(1.-.51*shade.r)*carved*weatherShade;
     light+=wet*kartSpec(n,view,frame.sun.xyz,.267,float3(.034))*key*.48;
     light+=wet*pow(1.-saturate(dot(view,n)),3.)*float3(.124,.279,.41)*(.35+.626*road);
+    if(frame.kart.w>0.) light*=landContact(i.p,frame);
     return float4(mesaAir(frame,i.p,exposureSurface(light,i.p,n,view,frame,mineral,road)),1.);
 }
 

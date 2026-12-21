@@ -118,9 +118,7 @@ import simd
     private let towers: RegionTowers?
     var towerCount: Int { towers?.count ?? 0 }
     var detailedTowers: Int { towers?.closeCount ?? 0 }
-    var towerRevision: Int { towers?.revision ?? 0 }
-    var towerError: String? { towers?.lastError }
-    func prepareSkyline(at point:SIMD2<Double>) async throws { try await towers?.prepare(at:point) }
+    func prepareSkyline() async throws { try await towers?.prepare() }
     func prepareCapture() throws { try towers?.prepareCapture() }
     private let grid: MTLBuffer
     private let kit: Kit
@@ -359,7 +357,6 @@ import simd
                              wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,format:.r32Float),
                              light:light,space:space,paint:paint)
         surface=next
-        towers?.request(x:p.x,z:p.z)
         eyeAt=SIMD2(repeating:.infinity)
     }
     /// Keep model transforms in per-species, per-LOD buckets as the original
@@ -485,7 +482,7 @@ import simd
             e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:grid,indexBufferOffset:0,
                                     instanceCount:1,baseVertex:Int(row[0]),baseInstance:level)
         }
-        towers?.draw(e,datum:Float(p.datum),origin:origin,shadows:shadows,visible:visible)
+        towers?.draw(e,datum:Float(p.datum),inverseScale:inv,origin:origin,shadows:shadows,visible:visible)
         guard let poses else { return }
         e.setRenderPipelineState(shadows ? foliageDepth:canopy)
         if !shadows {

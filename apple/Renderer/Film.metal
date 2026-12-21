@@ -199,9 +199,9 @@ static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Fra
         float width = 1.28+max(ahead,0.f)*.32;
         float cone = (1.-smoothstep(.31,1.56,across/width))*smoothstep(.74,2.54,ahead)
                    *(1.-smoothstep(15.,46.,ahead))*(1.-smoothstep(2.7,6.9,abs(offset.y)));
-        float warm = exp(-abs(ahead-5.)*.079)*cone;
-        float passenger = tag>1.5 ? 1.f-smoothstep(3.1,10.5,length(offset)) : 0.f;
-        float local = exp(-dot(offset,offset)*.114);
+        float warm = exp(-abs(ahead-5.)*.079)*cone*f.kart.w;
+        float passenger = tag>1.5 ? (1.f-smoothstep(3.1,10.5,length(offset)))*f.kart.w : 0.f;
+        float local = exp(-dot(offset,offset)*.114)*f.kart.w;
         float3 blue = mix(float3(lum),c,.84)*float3(.126,.199,.361)+float3(.006,.012,.028);
         c = blue + warm*(base*float3(.98,.747,.412)+float3(.148,.102,.051));
         c += local*float3(.046,.041,.034);

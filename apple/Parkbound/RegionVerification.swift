@@ -17,8 +17,9 @@ import simd
         let profiling=flags.contains("--profile")
         let stability=flags.contains("--stability")
         let weather=flags.contains("--weather")
+        let contacts=weather || flags.contains("--contact-check")
         let crossings=flags.contains("--crossings")
-        if crossings && (stability || weather || profiling || flags.contains("--quick")) {
+        if crossings && (stability || contacts || profiling || flags.contains("--quick")) {
             throw ParkContentError.invalid("Run --crossings separately. Use --drive-index to select a single guide.")
         }
         let dimensions=ReplayCapture(regionalFilm:recording)
@@ -35,7 +36,7 @@ import simd
                 throw ParkContentError.invalid("Choose --district AMBO, KELS or ARTD and --4k without recording")
             }
         }
-        if stability || weather || crossings {
+        if stability || contacts || crossings {
             guard district != nil, !recording, width == 3840, height == 2160 else {
                 throw ParkContentError.invalid("Choose a district and --4k for regional image checks, without recording.")
             }
@@ -114,6 +115,57 @@ import simd
                 view.resetSampling(phase:0)
                 try draw(camera,8)
                 try capture(name+"-"+label)
+            }
+        }
+        // Keep the lens and light projection fixed. Moving an invisible
+        // parked kart away from the ground must not erase a contact mark
+        // or switch off lights in an otherwise identical landscape.
+        func clearLens(_ camera:Chase,_ pose:PBPose) throws {
+            let normal=view.conditions
+            defer { view.conditions=normal; view.resetSampling(phase:0) }
+            var survey=camera
+            // Fill the image with the road from behind the rear tires
+            // through the headlight beams. A distant cliff in the chase
+            // view can vary on its own by a few quantization levels.
+            let z=pose.model.columns.2
+            let back=normalize(V3(z.x,0,z.z))
+            let eye=pose.position+V3(0,5,0)+back*0.8
+            let ray=normalize(pose.position-back*0.8-eye)
+            func lens(_ visible:Bool)->Sight {
+                Sight(eye:eye,direction:ray,fov:1.03,showKart:visible,shadowCenter:pose.position)
+            }
+            var lifted=pose
+            lifted.y+=4
+            lifted.lift=4
+            lifted.airborne=1
+            func pixels(_ body:PBPose) throws -> [UInt8] {
+                view.resetSampling(phase:0)
+                try draw(survey,6,pose:body)
+                var bytes=[UInt8](repeating:0,count:width*height*4)
+                bytes.withUnsafeMutableBytes {
+                    guard let address=$0.baseAddress else { return }
+                    target.getBytes(address,bytesPerRow:width*4,from:MTLRegionMake2D(0,0,width,height),mipmapLevel:0)
+                }
+                return bytes
+            }
+            for (time,name) in [(0,"Clear-Day"),(2,"Clear-Night")] {
+                view.conditions=Conditions(time:time,weather:0,code:atlas.code)
+                survey.sight=lens(true)
+                view.resetSampling(phase:0)
+                try draw(survey,6,pose:pose)
+                try capture(time==0 ? "Contact-Day":"Contact-Night")
+                survey.sight=lens(false)
+                let parked=try pixels(pose)
+                try capture(name)
+                let raised=try pixels(lifted)
+                var changed=0
+                for i in stride(from:0,to:parked.count,by:4) {
+                    if abs(Int(parked[i])-Int(raised[i]))>3 ||
+                        abs(Int(parked[i+1])-Int(raised[i+1]))>3 ||
+                        abs(Int(parked[i+2])-Int(raised[i+2]))>3 { changed+=1 }
+                }
+                print("\(atlas.code) • \(name) • \(changed) pixels changed with kart hidden")
+                try check(changed==0,"Hidden kart affects "+name)
             }
         }
         if let district {
@@ -221,7 +273,7 @@ import simd
                     try check(dashboard.selectedRegionStop?.i == i,"Arrival menu")
                     try stream.travel(stop.point)
                     try stream.prepareCapture()
-                    try check(stream.draws.towerCount==(utah ? 15:1) && stream.draws.towerError==nil,"Missing skyline or rock mesh")
+                    try check(stream.draws.towerCount==(utah ? 15:1) && stream.draws.detailedTowers==(utah ? 14:0),"Missing skyline or rock mesh")
                     try check(s.visitStop(i) && g.ready(s.position,margin:2) && simd_distance(s.position,stop.point)<6,"Drive start "+stop.name)
                     let initial=d.pose
                     var camera=Chase()
@@ -235,6 +287,9 @@ import simd
                     view.resetSampling(phase:0)
                     try draw(camera,6)
                     if !sampleFilm { try capture(slug+"-Drive") }
+                    // The Hairpin includes both the paint and the shoulder.
+                    // The middle of the Palette parking lot is all asphalt.
+                    if contacts && i==(atlas.code=="ARTD" ? 5:0) { try clearLens(camera,initial) }
                     if stability { try compare(i,slug,camera) }
                     if weather { try forecast(camera,slug+"-Road") }
                     if !sampleFilm && (weather || [0,2,3,7].contains(i)) {
@@ -255,7 +310,7 @@ import simd
                     if utah && i==4 {
                         try check(s.visitStop(i),"Roll approach")
                         let visit=VisitCamera(d,state:dashboard)
-                        var received=false, banked=false
+                        var received=false, banked=false, airborne=false
                         view.resetSampling(phase:0)
                         for frame in 0..<300 {
                             var action=PBInput()
@@ -273,6 +328,12 @@ import simd
                             view.freestyle=hud
                             dashboard.speed=mph(abs(pose.speed)*3.6)
                             camera.sight=visit.sight
+                            if contacts && !airborne && pose.airborne != 0 && pose.y-pose.floorY>0.55 {
+                                try draw(camera,6,pose:pose)
+                                try capture("Rooster-Air")
+                                airborne=true
+                                print(String(format:"Rooster Roll • %.2f m above the road",pose.y-pose.floorY))
+                            }
                             let proof=banked && hud.bankLeft>1.93 && hud.bankLeft<1.96
                             if clip != nil || proof {
                                 try draw(camera,frame==0 || clip==nil ? 6:1,shot:"Rooster Roll")
@@ -286,6 +347,7 @@ import simd
                             }
                         }
                         try check(received && banked,"Rooster Roll and bank")
+                        try check(!contacts || airborne,"Missed the airborne contact check")
                         dashboard.outings.cards=d.freestyle.cards
                         dashboard.outings.stamp=i
                         view.freestyle = .init()
@@ -558,7 +620,6 @@ extension RegionVerification {
                     guard !stream.needsRefresh(at:p) else {
                         throw ParkContentError.invalid("Stale patch at \(p) on \(stop.name) after \(session.tourMetres) m")
                     }
-                    if let error = stream.draws.towerError { throw ParkContentError.invalid(error) }
                     let new = try sample(camera)
                     var changed = 0
                     for k in old.indices where abs(Int(old[k])-Int(new[k]))>12 { changed += 1 }

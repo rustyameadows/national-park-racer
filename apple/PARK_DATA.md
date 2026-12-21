@@ -1,12 +1,29 @@
-# Park data coverage · Mac 0.8.2
+# Park data coverage · Mac 0.9.0
+
+## Districts in this build
+
+The Mac app includes the following districts from main at `04f9d1b5`. Each row counts the starts and guided drives in Explore. The distance is the sum of guide lengths, so a road travelled in both directions counts twice.
+
+| District | Code | Starts | Guides | Samples | Guide km | Race km |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Cedar Mesa and Valley of the Gods | VOGS | 10 | 10 | 192,375 | 80.79 | — |
+| Amboy Crater | AMBO | 12 | 4 | 6,613 | 2.78 | 4.32 |
+| Kelso Dunes | KELS | 11 | 3 | 13,948 | 5.86 | 3.25 |
+| Artists Drive in Death Valley | ARTD | 10 | 8 | 60,804 | 25.53 | 14.08 |
+
+## Mojave Madness
+
+Open the trip with **M** at the desk. Choose an itinerary stop, then press **Y** for Explore, **X** for a solo race or **Return** to inspect the terrain and elevation profile. The race desk includes all three stages for local split screen. The two drivers can be kilometres apart. Each camera streams its own nearby ground and keeps its own wheel marks, shadows and image history.
+
+See the [Mojave field record](../geography/fieldwork/mojave/README.md) for survey sources and coverage. Death Valley covers Artists Drive and the associated valley approaches. The Valley Floor start is below sea level. Its saved elevation, map labels and photo recall use the district’s own vertical datum. At Amboy, check both the deck and the wash below each highway bridge. At Kelso, compare glare and sand ripples on either side of a crest. The [Mac checks](README.md#checking-amboy-kelso-and-death-valley-at-4k) cover all three districts.
 
 ## Cedar Mesa and Valley of the Gods
 
-The Mac app includes the four VOGS catalogues from main at `e1d30c91`. The [Cedar Mesa field record](../geography/fieldwork/cedar-mesa/README.md) documents the coordinate system, source surveys, dated sign lettering and the limits of the height field. Ten guided paths share 192,375 samples across 80.79 km of driving, including overlapping segments and opposite directions. The native atlas has five named landmarks. This is one Explore district. The remaining Utah proposals and a Canyon Country race cup are outside this release.
+The [Cedar Mesa field record](../geography/fieldwork/cedar-mesa/README.md) documents the coordinate system, source surveys, dated sign lettering and the limits of the height field. Ten guided paths share 192,375 samples across 80.79 km of driving, including overlapping segments and opposite directions. The native atlas has five named landmarks. This is one Explore district. The remaining Utah proposals and a Canyon Country race cup are outside this release.
 
-On arrival the Metal renderer loads the far skyline, towers, shelves and nearby detail concurrently with the first contact patch. Subsequent updates keep the distant meshes resident while streaming nearby detail. [CedarMesa.h](Renderer/CedarMesa.h) adapts the sandstone, atmosphere, road material, survey masks, optical clouds and plant shading from the shared Cedar shader. The terrain heights use a 1,500 m vertical origin. Do not apply the Joshua Tree inserts or their edge blending here.
+On arrival the Metal renderer loads the far skyline and all 14 detailed landmarks alongside the first ground patch. It keeps those meshes resident so driving through a terrain boundary cannot swap a cliff or a fin for a different silhouette. Large meshes are split into sections for visibility checks. [CedarMesa.h](Renderer/CedarMesa.h) adapts the sandstone, atmosphere, road material, survey masks, optical clouds and plant shading from the shared Cedar shader. The terrain heights use a 1,500 m vertical origin. Do not apply the Joshua Tree inserts or their edge blending here.
 
-The Mac renderer uses two-sample coverage on supported hardware. It blends the 1 m and 4 m surfaces into their parent triangles relative to each camera. A separate height adjustment keeps the change from detailed to regional surveys tied to that camera, even when the worker moves its origin by 64 m. The same transforms apply to cast shadows. A separate render record places distant procedural vegetation over the authored cuts. The shared terrain, instances, roads and colliders still come from the source runtime. See [the 4K checks](README.md#checking-utah-at-4k).
+The Mac renderer uses two-sample coverage on supported hardware. It blends the 1 m, 4 m and 8 m surfaces into their parent triangles relative to each camera. A separate height adjustment keeps the change from detailed to regional surveys tied to that camera, even when the worker moves its origin by 64 m. The same transforms apply to cast shadows. A separate render record places distant procedural vegetation over the authored cuts. The shared terrain, instances, roads and colliders still come from the source runtime. See [the 4K checks](README.md#checking-utah-at-4k).
 
 From the apple directory, run `Tests/Utah.sh .build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources/bundles --drives` to exercise every guide end to end. Use the game’s `--region-smoke <output> --utah --4k --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json` for driver-height and reference-angle captures. Use `--window-smoke --utah --4k` for a live menu, guide, camera and controller handoff check. The coverage tables below describe the dated baselines.
 
