@@ -7,7 +7,7 @@ struct Sight {
     let showKart: Bool
     var orthoWidth: Float? = nil
     var shadowCenter: V3? = nil
-    var view: (V3, Matrix) { (eye,lookAt(eye,eye+direction)) }
+    var view: (V3, Matrix) { (eye,lookAlong(eye,direction)) }
 }
 
 /// The detached rig from explore/overlook.gd. It owns no drivetrain or

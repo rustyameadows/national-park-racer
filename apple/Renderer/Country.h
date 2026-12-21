@@ -27,11 +27,11 @@ static float insetBorder(float2 p,constant SurveySpace& s) {
     float2 delta=abs(p-s.center.xy)-234.;
     return max(surveyOutline(p),max(delta.x,delta.y));
 }
-static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s) {
+static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s,constant Frame& f) {
     float3 q=float3(raw.position)*s.origin.w;
     if (s.panorama.w < 0 && raw.pigment.w==64) {
         // Lower the far relief under the live centre and follow Earth's curvature.
-        float2 d=q.xz-s.center.xy;
+        float2 d=q.xz-s.origin.xz-f.eye.xz;
         float border=32768.-max(abs(q.x+4096.),abs(q.z-12288.));
         float cut=1.-smoothstep(671.,1450.,max(abs(d.x),abs(d.y)))*smoothstep(291.,2779.,border);
         q.y-=635.*cut*cut+dot(d,d)/12742000.+.72;
@@ -40,17 +40,66 @@ static float3 landscapePoint(RaceVertex raw,constant SurveySpace& s) {
     }
     return q-s.origin.xyz;
 }
-vertex Out countryVertex(uint id [[vertex_id]],const device RaceVertex *v [[buffer(0)]],
-                         constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]]) {
+// The 64 m paging stride used to move the 1 m / 4 m and 4 m / 8 m transitions in a
+// single frame. Ease onto the parent triangles as the camera approaches
+// the rim of the fine grid. Both passes use the same diagonal as the index
+// buffer. Explicitly mark only that grid, never a tower or the skyline.
+static void mesaDetail(thread float3& p, thread float3& normal, uint level, constant Frame& f,
+                       constant SurveySpace& s, texture2d<float,access::read> parent) {
+    float2 distance = abs(p.xz-f.eye.xz);
+    float d=max(distance.x,distance.y);
+    float t=level==1 ? smoothstep(58.f,86.f,d):smoothstep(358.f,444.f,d);
+    if (t <= 0.f) return;
+    float radius=level==1 ? 32.f:64.f;
+    float2 r = clamp(round(p.xz+s.origin.xz-s.center.xy)/(level==1 ? 4.f:8.f)+radius,0.f,2.f*radius);
+    uint2 o = min(uint2(r),uint2(2.f*radius-1.f));
+    float2 k = r-float2(o);
+    if (level==2) o.y+=65;
+    float4 b = parent.read(o+uint2(1,0)), c = parent.read(o+uint2(0,1));
+    float4 q = k.x+k.y <= 1.f ? parent.read(o)*(1.f-k.x-k.y)+b*k.x+c*k.y :
+                                parent.read(o+1)*(k.x+k.y-1.f)+c*(1.f-k.x)+b*(1.f-k.y);
+    p.y = mix(p.y,q.w-s.origin.y,t);
+    normal = mix(normal,q.xyz,t);
+}
+// Shift only the survey component. Recompute the change in slope from the
+// same four neighbours used by Field.build, so light also moves continuously.
+static float mesaShift(float2 d,float2 lens,texture2d<float,access::read> delta) {
+    float2 r=abs(d), q=abs(d-lens);
+    float limit=max(r.x,r.y);
+    float t=smoothstep(172.f,242.f,max(q.x,q.y))-smoothstep(182.f,300.f,limit);
+    return t*smoothstep(128.f,144.f,limit)*delta.read(uint2(d*.25f+128.f)).x;
+}
+static void mesaSlope(thread float3& p,thread float3& n,constant Frame& f,constant SurveySpace& s,
+                      texture2d<float,access::read> delta) {
+    float2 d=round(p.xz+s.origin.xz-s.center.xy);
+    if (max(abs(d.x),abs(d.y))>304.f) return;
+    float2 lens=f.eye.xz+s.origin.xz-s.center.xy;
+    p.y+=mesaShift(d,lens,delta);
+    float2 step=float2(4,0);
+    n=normalize(n+float3(mesaShift(d-step,lens,delta)-mesaShift(d+step,lens,delta),0,
+                          mesaShift(d-step.yx,lens,delta)-mesaShift(d+step.yx,lens,delta))*(n.y*.125f));
+}
+vertex Out countryVertex(uint id [[vertex_id]],uint level [[instance_id]],const device RaceVertex *v [[buffer(0)]],
+                         constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
+                         texture2d<float,access::read> delta [[texture(0)]],
+                         texture2d<float,access::read> parent [[texture(1)]]) {
     RaceVertex raw=v[id];
-    float3 p=landscapePoint(raw,s);
+    float3 p=landscapePoint(raw,s,f);
+    float3 normal=float3(raw.normal.xyz)/127.;
+    if (level==2) mesaSlope(p,normal,f,s,delta);
+    if (level!=0) mesaDetail(p,normal,level,f,s,parent);
     float4 ink=float4(raw.pigment)/255.;
-    return {f.viewProjection*float4(p,1),p,float3(raw.normal.xyz)/127.,ink.rgb,p+s.origin.xyz,
+    return {f.viewProjection*float4(p,1),p,normal,ink.rgb,p+s.origin.xyz,
             33.f,float2(raw.uv),ink.w,float2(raw.normal.w/127.f,0)};
 }
-vertex RaceCut countryDepth(uint id [[vertex_id]],const device RaceVertex *v [[buffer(0)]],
-                            constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]]) {
-    float3 p=landscapePoint(v[id],s);
+vertex RaceCut countryDepth(uint id [[vertex_id]],uint level [[instance_id]],const device RaceVertex *v [[buffer(0)]],
+                            constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
+                            texture2d<float,access::read> delta [[texture(0)]],
+                            texture2d<float,access::read> parent [[texture(1)]]) {
+    float3 p=landscapePoint(v[id],s,f);
+    float3 normal=float3(0,1,0);
+    if (level==2) mesaSlope(p,normal,f,s,delta);
+    if (level!=0) mesaDetail(p,normal,level,f,s,parent);
     return {f.sunView*float4(p,1),p.xz+s.origin.xz,1,33};
 }
 static bool surveyLeaf(uint k,float a) {
@@ -265,7 +314,22 @@ static float3 treePosition(RaceVertex raw,RaceObject a,constant Frame& f,constan
         p.z+=t*(.196*sin(wave)+.054*sin(wave*1.74+1.149*raw.uv.y+f.clock.x*.494));
         p.y+=t*(.067*cos(wave+.47)-.247);
     }
-    return float3(a.a.w,a.b.w,a.c.w)-s.origin.xyz+float3(dot(a.a.xyz,p),dot(a.b.xyz,p),dot(a.c.xyz,p));
+    float3 root=float3(a.a.w,a.b.w,a.c.w)-s.origin.xyz;
+    if (s.panorama.w<0.f && a.extra.w!=0.f) {
+        float distance=length(root.xz-f.eye.xz);
+        root.y+=a.extra.w*smoothstep(48.f,81.f,distance);
+    }
+    return root+float3(dot(a.a.xyz,p),dot(a.b.xyz,p),dot(a.c.xyz,p));
+}
+// In Utah the spare two tint channels carry the range of this mesh.
+// Evaluate it every frame, independent of the CPU's instance rebuilds.
+// The two shapes select complementary samples in their shared band.
+static float2 mesaCoverage(RaceObject t,constant Frame& f,constant SurveySpace& s) {
+    float2 limits=t.extra.yz;
+    float d=length(float2(t.a.w,t.c.w)-s.origin.xz-f.eye.xz);
+    float2 width=clamp(limits*.14f,1.5f,10.f);
+    float2 phase=smoothstep(limits-width,limits+width,float2(d));
+    return float2(phase.y,limits.x>0.f ? phase.x:1.f);
 }
 vertex Out standVertex(uint id [[vertex_id]],uint key [[instance_id]],const device RaceVertex *v [[buffer(0)]],
                        constant Frame& f [[buffer(1)]],const device RaceObject *poses [[buffer(3)]],
@@ -276,16 +340,26 @@ vertex Out standVertex(uint id [[vertex_id]],uint key [[instance_id]],const devi
     float3 a=t.a.xyz,b=t.b.xyz,c=t.c.xyz,n=float3(raw.normal.xyz);
     n=normalize(float3(dot(cross(b,c),n),dot(cross(c,a),n),dot(cross(a,b),n))+1e-10);
     float4 ink=float4(raw.pigment)/255.;
-    if (raw.kind==35 || raw.kind==36 || raw.kind==37 || raw.kind==38 || raw.kind==39 || raw.kind==57) ink.rgb*=t.extra.rgb;
-    if (s.panorama.w<0 && (raw.kind==41 || raw.kind==58)) ink.rgb*=t.extra.rgb;
-    return {f.viewProjection*float4(p,1),p,n,ink.rgb,float3(raw.position),float(raw.kind),float2(raw.uv),ink.a,t.extra.xw};
+    bool mesa = s.panorama.w<0;
+    float3 tint = mesa ? float3(t.extra.x,.22f+.78f*t.extra.x,.28f+.72f*t.extra.x):t.extra.rgb;
+    if (raw.kind==35 || raw.kind==36 || raw.kind==37 || raw.kind==38 || raw.kind==39 || raw.kind==57) ink.rgb*=tint;
+    if (mesa && (raw.kind==41 || raw.kind==58)) ink.rgb*=tint;
+    float2 coverage=mesa ? mesaCoverage(t,f,s):t.extra.xw;
+    float4 clip=mesa && coverage.x>=coverage.y ? float4(0,0,-1,1):f.viewProjection*float4(p,1);
+    return {clip,p,n,ink.rgb,float3(raw.position),float(raw.kind),float2(raw.uv),ink.a,coverage};
 }
 vertex RaceCut standDepth(uint id [[vertex_id]],uint key [[instance_id]],const device RaceVertex *v [[buffer(0)]],
                           constant Frame& f [[buffer(1)]],const device RaceObject *poses [[buffer(3)]],
                           constant SurveySpace& s [[buffer(8)]]) {
     RaceVertex raw=v[id];
-    float3 p=treePosition(raw,poses[key],f,s);
-    return {f.sunView*float4(p,1),float2(raw.uv),raw.pigment.a/255.f,uint(raw.kind)};
+    RaceObject t=poses[key];
+    float3 p=treePosition(raw,t,f,s);
+    float4 clip=f.sunView*float4(p,1);
+    if (s.panorama.w<0) {
+        float2 coverage=mesaCoverage(t,f,s);
+        if (coverage.x>.5f || coverage.y<=.5f) clip=float4(0,0,-1,1);
+    }
+    return {clip,float2(raw.uv),raw.pigment.a/255.f,uint(raw.kind)};
 }
 fragment half4 standFragment(Out i [[stage_in]],constant Frame& f [[buffer(1)]],constant SurveySpace& s [[buffer(8)]],
         depth2d<float> shadow [[texture(0)]], depth2d<float> contact [[texture(1)]],

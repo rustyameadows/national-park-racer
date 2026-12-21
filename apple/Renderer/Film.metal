@@ -53,8 +53,10 @@ fragment half4 gatherLight(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]
         bloom += min(s,5.f)*smoothstep(.85,2.12,luminance(s));
         dir = goldenStep(dir);
     }
-    float4 farRay = f.inverseViewProjection*float4(i.clip,.035,1);
-    float3 ray = farRay.xyz/farRay.w-f.eye.xyz;
+    // A reversed-Z projection maps zero to a direction at infinity. Keep
+    // that direction independent of kilometre-scale world translations.
+    float4 farRay = f.inverseViewProjection*float4(i.clip,f.race.x<0.f ? 0.f:.035f,1);
+    float3 ray = f.race.x<0.f ? farRay.xyz : farRay.xyz/farRay.w-f.eye.xyz;
     float sun = saturate(dot(normalize(ray),f.sun.xyz));
     float3 beam = 0.f;
     if (sun>.58f && z>1.5f) {
@@ -128,7 +130,7 @@ static float3 reconstruct(float3 current, float z, float tag, float2 clip, float
     float scale = 1.f/max(.25f,expected);
     float miss = abs(old.w-target);
     float confidence = 1.f-smoothstep(.004f,.036f,miss*scale);
-    if (f.race.z > 0.f && confidence < .99f) {
+    if ((f.race.z > 0.f || f.race.x < 0.f) && confidence < .99f) {
         // A bilinear depth on a silhouette blends sky with leaves, or a
         // moving kart with road. Test the four surfaces before blending
         // their radiance. An uncovered surface still starts fresh.
@@ -169,8 +171,8 @@ static float3 reconstruct(float3 current, float z, float tag, float2 clip, float
 
 // Resolve fog and the two lamp beams in world space after temporal history.
 // This keeps headlights fixed to the chassis while the chase camera orbits.
-static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Frame& f) {
-    if (depth>5000. || (f.clock.y==0 && f.weather.w==0)) return c;
+static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Frame& f,bool sky) {
+    if (sky || (f.clock.y==0 && f.weather.w==0)) return c;
     float4 h = f.inverseViewProjection*float4(clip,.035/depth,1.);
     float3 p = h.xyz/h.w;
     float metric = f.race.z>0 ? 1.f : 2.5f;
@@ -208,6 +210,29 @@ static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Fra
     }
     float mist = f.weather.w;
     float height = offset.y;
+    if (f.race.x<0.f) {
+        // The mesa shader already integrates dry air out to the skyline.
+        // Limit drifting dust to the low layer beside the road. Beyond it,
+        // use a broad bank across the valley so the rims remain legible.
+        float metres = dist/metric;
+        float dust = 1.f-exp(-max(0.f,metres-14.f)*.004f);
+        float optical = 0.f;
+        if (mist>0.f) {
+            float2 wind = float2(-2.3f,.47f)*f.clock.x;
+            float2 local = mix(f.eye.xz,p.xz,min(1.f,90.f/max(metres,1.f)));
+            float eddy = airNoise((local+wind)*.038f);
+            float low = exp(-abs(height-.65f)*.28f);
+            float ground = 1.f-exp(-max(0.f,metres-2.4f)*.019f);
+            float bank = airNoise((p.xz+wind)*.00076f);
+            float basin = 1.f-smoothstep(-180.f,385.f,p.y);
+            optical = mist*ground*(.23f+.33f*eddy+f.weather.z*.58f*low*eddy);
+            optical += mist*(1.f-exp(-metres*.00084f))*(.49f+.37f*bank+.29f*basin);
+            optical += mist*.000035f*metres;
+        }
+        if (f.clock.y == 2.f) optical += .24f*dust+.000043f*metres;
+        if (f.clock.y == 1.f) optical += .12f*dust+.000026f*metres;
+        return mix(c,hazeColor(f),.93f*(1.f-exp(-optical)));
+    }
     float density = 0.;
     if (mist>0.) {
         float2 q = p.xz*metric*.047+float2(-.062,.013)*f.clock.x;
@@ -229,7 +254,14 @@ fragment Print printImage(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]]
                           texture2d<float> indirect [[texture(2)]], texture2d<float> history [[texture(3)]]) {
     int2 size = int2(scene.get_width(),scene.get_height());
     float2 uv = i.position.xy/float2(size), unit = 1.f/float2(size);
-    float z = distanceZ(depth,int2(i.position.xy),size);
+    // Utah's far relief extends tens of kilometres. Only a cleared
+    // reversed-Z pixel is sky. Reserve the largest finite half for it,
+    // keeping the far land separate in the history buffer as well.
+    float rawDepth = depth.read(uint2(i.position.xy));
+    bool mesa = f.race.x<0.f;
+    bool sky = mesa ? rawDepth==0.f : rawDepth<.035f/5000.f;
+    float z = .035f/max(mesa ? .035f/60000.f:.000005f,rawDepth);
+    if (mesa && sky) z=65504.f;
     float4 pixel = scene.read(uint2(i.position.xy));
     float3 c = pixel.rgb;
     float phase = fract(52.982f*fract(dot(i.position.xy,float2(.06711056,.00583715)))+.618034f*f.temporal.y);
@@ -261,7 +293,7 @@ fragment Print printImage(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]]
     // Zero is never valid scene depth. A passing opponent must leave
     // neither negative player depth nor positive scenery depth behind.
     half4 next = half4(half3(c),half(pixel.a>3.5f ? 0.f : (pixel.a>1.5f ? -z : z)));
-    c = atmosphere(c,z,pixel.a,i.clip,f);
+    c = atmosphere(c,z,pixel.a,i.clip,f,sky);
     float2 axis = uv-.5;
     float radial = dot(axis,axis);
     c *= .861*(1.012-.765*radial*radial-.172*radial);

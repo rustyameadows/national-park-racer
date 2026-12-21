@@ -32,17 +32,18 @@ import simd
         retryAfter=Date().addingTimeInterval(2.4)
     }
     private var publications=0
+    private let followRadius = 34.0
     // A new ledge mesh changes the silhouette of the cached shadow map,
     // even if the kart stayed in the same 64 m terrain cell.
     var generation:Int { publications + draws.towerRevision }
     private(set) var lastError:String?
     private(set) var builds=0
     private(set) var restored=0
-    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,ground:SkullRockGround) throws {
+    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,ground:SkullRockGround,samples:Int = 1) throws {
         self.ground=ground
         let code=ground.code == "VOGS" ? "VOGS":"JOTR"
         worker=RegionWorker(content:store,script:store.root.appendingPathComponent("region-worker.js"),code:code)
-        draws=try RegionDraws(device:device,library:library,store:store,origin:ground.regionOrigin,code:code)
+        draws=try RegionDraws(device:device,library:library,store:store,origin:ground.regionOrigin,code:code,samples:samples)
     }
     private func distance(_ a:Point,_ b:Point)->Double { simd_abs(a-b).max() }
     private func invalidate() {
@@ -60,9 +61,12 @@ import simd
         lastError=nil
         failedAt=nil
     }
-    private func available(_ p:Point)->Ready? {
+    private func available(_ p:Point,within radius:Double)->Ready? {
+        // Check both cached patches against the caller's actual follow radius.
+        // At a diagonal crossing the old cell can still be within 44 m, but
+        // reinstalling it would immediately request another replacement.
         for item in [parked,spare] {
-            if let item,distance(p,item.center)<=44 { return item }
+            if let item,distance(p,item.center)<=radius { return item }
         }
         return nil
     }
@@ -83,21 +87,26 @@ import simd
     }
     /// For deterministic offline renders, after travel to the capture point.
     /// Live gameplay uses start(at:) and streams near geometry independently.
-    func prepareCapture() throws {
+    func prepareCapture(at point:Point? = nil) throws {
+        if let point { try travel(point,reuseRadius:followRadius) }
         guard current != nil else { throw ParkContentError.invalid("No active regional terrain") }
         try draws.prepareCapture()
     }
+    func needsRefresh(at point:Point) -> Bool {
+        guard let current else { return true }
+        return distance(current.center,point)>followRadius
+    }
     /// Explicit map travel can wait for a validated destination. The active
     /// frame and parked return point are preserved on a failed lookup.
-    func travel(_ p:Point) throws {
+    func travel(_ p:Point,reuseRadius:Double = 58) throws {
         guard p.x.isFinite,p.y.isFinite else { throw ParkContentError.invalid("Invalid park coordinates") }
         invalidate()
         wanted=p
-        if let current,distance(p,current.center)<58 {
+        if let current,distance(p,current.center)<reuseRadius {
             ground.install(current.contact)
             return
         }
-        if let ready=available(p) {
+        if let ready=available(p,within:min(44,reuseRadius)) {
             restored+=1
             try commit(ready)
         } else {
@@ -122,8 +131,8 @@ import simd
     private func request(_ point:Point,preview:Bool) {
         guard task==nil,point.x.isFinite,point.y.isFinite else { return }
         if let failedAt,distance(point,failedAt)<64 && Date()<retryAfter { return }
-        if let current, distance(current.center,point)<34 { return }
-        if let ready=available(point),distance(ready.center,point)<33 {
+        if let current, distance(current.center,point)<followRadius { return }
+        if let ready=available(point,within:33) {
             if !preview { do { try commit(ready); restored+=1 } catch { lastError=error.localizedDescription } }
             return
         }
@@ -163,7 +172,7 @@ import simd
         if d>116 {
             if let failedAt,distance(p,failedAt)<64 && Date()<retryAfter { return }
             do { try travel(p) } catch { failure(error,at:p) }
-        } else if d>34 {
+        } else if d>followRadius {
             request(p,preview:false)
         }
     }

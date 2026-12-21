@@ -10,18 +10,22 @@ import ImageIO
         init(_ message: String) { description = message }
     }
 
+    static func rgba(_ image: CGImage) throws -> CGContext {
+        let w = image.width, h = image.height
+        let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:4*w,
+                                  space:srgb,bitmapInfo:flags) else { throw Failure("Unable to allocate sRGB frame") }
+        ctx.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
+        return ctx
+    }
+
     static func compare(_ a: CGImage, _ b: CGImage, name: String) throws {
         let w = 3840, h = 2160
-        func render(_ image: CGImage) throws -> CGContext {
-            let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
-            guard image.width == w, image.height == h,
-                  let srgb = CGColorSpace(name: CGColorSpace.sRGB),
-                  let ctx = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:4*w,
-                                      space:srgb,bitmapInfo:flags) else { throw Failure("Expected 3840 × 2160 • " + name) }
-            ctx.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
-            return ctx
+        guard a.width == w, a.height == h, b.width == w, b.height == h else {
+            throw Failure("Expected 3840 × 2160 • " + name)
         }
-        let raw = try render(a), decoded = try render(b)
+        let raw = try rgba(a), decoded = try rgba(b)
         guard let p = raw.data?.assumingMemoryBound(to:UInt8.self),
               let q = decoded.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure("Missing pixels") }
         defer { withExtendedLifetime((raw,decoded)) {} }
@@ -48,8 +52,82 @@ import ImageIO
         }
     }
 
-    static func main() async throws {
-        guard CommandLine.arguments.count == 2 else { throw Failure("Pass the sample film directory") }
+    // Fixed reference frames from --region-smoke --utah --4k --weather.
+    // Crop coordinates are native image pixels, measured from the top left.
+    static func checkUtah(_ dir:URL) throws {
+        func open(_ name:String) throws -> CGImage {
+            let url = dir.appendingPathComponent(name+".png")
+            guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
+                  let image = CGImageSourceCreateImageAtIndex(source,0,nil),
+                  image.width == 3840, image.height == 2160 else {
+                throw Failure("Missing or non-UHD frame "+name)
+            }
+            return image
+        }
+        var names = ["Cedar-Passport","Rooster-Roll"]
+        for i in 0..<10 {
+            let prefix = String(format:"%02d-",i)
+            names += [prefix+"Drive",prefix+"View"]
+            names += ["HUD","Atlas","Menu"].map { prefix+$0 }
+            for place in ["Road-","Vista-"] {
+                names += ["Night","Golden","Local","Rain","Snow"].map { prefix+place+$0 }
+            }
+        }
+        for name in names {
+            try autoreleasepool {
+                let image = try open(name)
+                // Touch the full raster, including the final scan line.
+                let bytes = try rgba(image)
+                guard let data = bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
+                defer { withExtendedLifetime(bytes) {} }
+                var low = 255, high = 0
+                for k in stride(from:0,to:bytes.bytesPerRow*bytes.height,by:4) {
+                    let v = Int(data[k+1])
+                    low = min(low,v)
+                    high = max(high,v)
+                }
+                guard high-low > 20 else { throw Failure("Flat frame "+name) }
+            }
+        }
+        func ridge(_ name:String,_ area:CGRect) throws -> Double {
+            guard let rect = try open(name).cropping(to:area) else { throw Failure("Missing ridge "+name) }
+            let image = try rgba(rect)
+            guard let p = image.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
+            defer { withExtendedLifetime(image) {} }
+            var total = 0.0
+            for k in stride(from:0,to:image.bytesPerRow*image.height,by:4) {
+                total += 0.0722*Double(p[k])+0.7152*Double(p[k+1])+0.2126*Double(p[k+2])
+            }
+            return total/Double(image.width*image.height)
+        }
+        // Beyond 5 km a former sky cutoff left bands of fully sunlit
+        // terrain in the night scene. Include a driving and a survey view.
+        for (day,night,box) in [
+            ("00-Drive","00-Road-Night",CGRect(x:2710,y:674,width:340,height:46)),
+            ("02-View","02-Vista-Night",CGRect(x:1300,y:930,width:1170,height:130))
+        ] {
+            let a = try ridge(day,box), b = try ridge(night,box)
+            print(String(format:"%@ • distant ridge luma %.1f by day, %.1f at night",night,a,b))
+            guard a > 75, b>15, b < a*0.75 else { throw Failure("Check distant terrain lighting at "+night) }
+        }
+        print("PASS • \(names.count) native 4K frames • daylight, gold, night, local weather, rain and snow")
+    }
+
+
+    static func main() async {
+        do { try await run() }
+        catch {
+            FileHandle.standardError.write(Data("FAIL • \(error)\n".utf8))
+            exit(1)
+        }
+    }
+
+    static func run() async throws {
+        if CommandLine.arguments.count == 3, CommandLine.arguments[2] == "--utah" {
+            try checkUtah(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
+            return
+        }
+        guard CommandLine.arguments.count == 2 else { throw Failure("Pass the sample film directory or Utah stills directory with --utah") }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         let asset = AVURLAsset(url:dir.appendingPathComponent("Cedar-Mesa-Sample.mp4"))
         guard let track = try await asset.loadTracks(withMediaType:.video).first,

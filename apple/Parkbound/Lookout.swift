@@ -245,7 +245,7 @@ struct Lookout {
     private var airtime = 0.0, landingTilt = 0.0
     private var settled = false
     var bearing: Double { atan2(Double(direction.x), -Double(direction.z)) }
-    var view: (V3, Matrix) { (eye, lookAt(eye, eye+direction)) }
+    var view: (V3, Matrix) { (eye, lookAlong(eye,direction)) }
 
     mutating func reset(heading: Double, kart: Bool, snap: Bool = true) {
         orbit = kart

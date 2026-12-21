@@ -34,7 +34,13 @@ func rotation(_ angle: Float, _ axis: V3) -> Matrix {
 }
 
 func lookAt(_ eye: V3, _ target: V3) -> Matrix {
-    let z = normalize(eye - target)
+    lookAlong(eye,target-eye)
+}
+
+/// A one-metre target added to a distant eye loses bits of the camera
+/// direction, enough to move a zoomed 4K skyline several pixels per turn.
+func lookAlong(_ eye: V3, _ direction: V3) -> Matrix {
+    let z = normalize(-direction)
     let x = normalize(cross(V3(0,1,0), z))
     let y = cross(z,x)
     return Matrix(rows: [V4(x, -dot(x,eye)), V4(y, -dot(y,eye)), V4(z, -dot(z,eye)), V4(0,0,0,1)])

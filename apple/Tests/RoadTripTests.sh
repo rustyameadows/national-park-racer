@@ -11,5 +11,5 @@ cat >> "$dir/Fixtures.swift" <<'SWIFT'
 }
 SWIFT
 xcrun --sdk macosx swiftc -swift-version 6 -warnings-as-errors -module-cache-path .build/Modules \
-    Platform/GamePad.swift Platform/Road*.swift "$dir/Fixtures.swift" Tests/RoadTripTests.swift -o "$dir/validate"
+    Platform/GamePad.swift Platform/Road*.swift "$dir/Fixtures.swift" Tests/RoadTripTests.swift -lz -o "$dir/validate"
 "$dir/validate"

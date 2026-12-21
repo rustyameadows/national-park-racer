@@ -5,9 +5,12 @@ from pathlib import Path
 import sys
 
 
-def check(report, all_courses=False, require_4k=False):
+def check(report, all_courses=False, require_4k=False, utah=False):
     parks = {"JOTR", "YOSE", "OLYM"}
-    if all_courses:
+    if utah:
+        parks = {f"VOGS-{i:02d}" for i in range(10)}
+        require_4k = True
+    elif all_courses:
         parks.update("BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split())
     expected = {(park, test) for park in parks for test in ("fixed", "moving")}
     errors = []
@@ -39,8 +42,10 @@ def check(report, all_courses=False, require_4k=False):
     errors += [f"{park} {test} missing" for park, test in sorted(expected - seen)]
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"PASS • Image stability on {len(parks)} races, stationary and in motion")
+    category = "Utah drives" if utah else "races"
+    print(f"PASS • Image stability on {len(parks)} {category}, stationary and in motion")
 
 
 if __name__ == "__main__":
-    check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:], "--4k" in sys.argv[2:])
+    check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:],
+          "--4k" in sys.argv[2:], "--utah" in sys.argv[2:])

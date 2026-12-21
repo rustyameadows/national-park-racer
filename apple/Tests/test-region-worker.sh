@@ -1,14 +1,14 @@
 #!/bin/bash
 # Compile the JSCore path in isolation and compare with the original Node
 # reference. Does not launch the game or open a GPU device.
-# REGION_ALL_STARTS=1 Tests/test-region-worker.sh JOTR checks every park stop.
+# REGION_ALL_STARTS=1 Tests/test-region-worker.sh JOTR VOGS checks every start.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 mkdir -p .build
 tmp="$(mktemp -d "$PWD/.build/region-worker.XXXXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
-if [[ $# == 0 ]]; then set -- JOTR OLYM YOSE; fi
+if [[ $# == 0 ]]; then set -- JOTR VOGS OLYM YOSE; fi
 python3 -B Tools/bundle_region.py ../web/gpu "$tmp/region-worker.js"
 node --no-warnings Tests/RegionWorkerReference.mjs "$@" >"$tmp/reference.json"
 xcrun --sdk macosx swiftc -O -swift-version 6 -warnings-as-errors -module-cache-path "$PWD/.build/RegionModules" \

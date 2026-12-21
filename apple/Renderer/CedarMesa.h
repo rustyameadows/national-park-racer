@@ -195,8 +195,10 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     const auto dry=saturate(.31+.638*stone.dust+.42*stoneWear);
     const auto color=mix(float3(.292,.091,.046),float3(.513,.306,.173),dry);
     const auto uv=(p.xz-s.center.xy)/512.+.50048828125;
-    const auto area=max(abs(uv.x-.5),abs(uv.y-.5));
-    const auto here=1.-smoothstep(.359,.482,area);
+    // Keep the edge of the decal atlas clear of the frustum while it pages.
+    // Road and local vegetation imprints have different generation radii.
+    const auto relative=abs(i.p.xz-frame.eye.xz);
+    const auto here=1.-smoothstep(144.,202.,max(relative.x,relative.y));
     const auto a=fieldWay.sample(clampLinear,uv,level(0.))*255.;
     const auto center=round(255.*fieldWay.read(uint2(clamp(uv*1024.,0.,1023.))).rg);
     const auto kind=float(uint(center.g)&7u);
@@ -247,7 +249,7 @@ fragment float4 mesaFragment(Out i [[stage_in]],constant Frame& frame [[buffer(1
     mat*=1.-.365*prints.r-.23*prints.b+.166*prints.g;
     const auto fine=landRelief(p,normal,.0056*grit.g+.013*gravel.r+.0027*pit-.016*rut+.008*lip,.55);
     const auto n=normalize(mix(mix(stone.n,normal,smoothstep(189.,2260.,depth)),fine,road));
-    const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*here;
+    const auto shade=footway.sample(clampLinear,uv+float2(.000489),level(0.))*(1.-smoothstep(91.,127.,depth));
     const auto shadow=mesaLight(s,regionalWay,p);
     const auto eclipse=(1.-shadow.y)*smoothstep(35.,151.,depth);
     const auto slope=mix(1.,.827+.31*shadow.x,smoothstep(51.,290.,depth))*max(.284,distantLight);
@@ -269,6 +271,10 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
         texture2d<float> mineral [[texture(2)]],texture2d<float> slopeMap [[texture(9)]],
         texture2d<float> regionalWay [[texture(17)]],texture2d<float> fractures [[texture(20)]],
         texture2d<float> needles [[texture(4)]],texture2d<float> badge [[texture(5)]]) {
+    if (i.feather.x>0.f || i.feather.y<1.f) {
+        float phase=fract(52.982f*fract(dot(floor(i.position.xy),float2(.06711056,.00583715))));
+        if (phase<i.feather.x || phase>=i.feather.y) discard_fragment();
+    }
     const auto p=i.p+s.origin.xyz;
     const auto depth=length(frame.eye.xyz-i.p);
     const auto normal=landFacing(i.p,normalize(i.n),normalize(frame.eye.xyz-i.p),.225);
@@ -321,7 +327,12 @@ fragment float4 mesaStandFragment(Out i [[stage_in]],constant Frame& frame [[buf
     if(surveyLeaf(uint(i.kind),i.road)){
         const auto spray=needles.sample(clampLinear,i.uv);
         coverage=smoothstep(.042+.123*near,.386+.484*near,spray.a);
-        if(coverage<.348){discard_fragment();}
+        if (frame.clock.w > .5f) {
+            // Preserve the existing cutout edge while allowing a leaf to
+            // cover only part of a pixel against the sky.
+            coverage=saturate(.5f+(coverage-.348f)/max(.0001f,fwidth(coverage)));
+        }
+        if(coverage < (frame.clock.w > .5f ? .001f:.348f)){discard_fragment();}
         dye*=.587+.821*spray.g;
         n=normalize(n+float3(.0,.37,.0));
         through=.51;

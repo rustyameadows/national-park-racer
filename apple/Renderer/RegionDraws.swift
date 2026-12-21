@@ -120,7 +120,7 @@ import simd
         }
         return b
     }
-    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,origin:SIMD3<Double>,code:String = "JOTR") throws {
+    init(device:MTLDevice,library:MTLLibrary,store:ParkContent,origin:SIMD3<Double>,code:String = "JOTR",samples:Int = 1) throws {
         self.device=device
         self.origin=V3(origin)
         self.code=code
@@ -180,7 +180,11 @@ import simd
             d.vertexFunction=library.makeFunction(name:vs)
             d.fragmentFunction=library.makeFunction(name:fs)
             d.depthAttachmentPixelFormat = .depth32Float
-            if fs != "countryCut" { d.colorAttachments[0].pixelFormat = .rgba16Float }
+            if fs != "countryCut" {
+                d.colorAttachments[0].pixelFormat = .rgba16Float
+                d.rasterSampleCount = samples
+                d.isAlphaToCoverageEnabled = samples > 1 && fs == "mesaStandFragment"
+            }
             return try device.makeRenderPipelineState(descriptor:d)
         }
         field=try pipe("countryVertex",mesa ? "mesaFragment":"countryFragment")
@@ -196,6 +200,51 @@ import simd
         guard let t=device.makeTexture(descriptor:d) else { throw ParkContentError.invalid("Terrain raster allocation") }
         bytes.withUnsafeBytes { t.replace(region:MTLRegionMake2D(0,0,side,side),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:side*4) }
         return t
+    }
+    /// Reconstruct the two parent grids under each finer ring, including
+    /// the recessed bed beneath the authored ledges. Coincident samples in
+    /// the children fill the missing middle. A one-cell rim supplies normals.
+    /// Rows 0…64 hold the 4 m parent and rows 65…193 hold the 8 m parent.
+    private func mesaParent(_ patch:RegionPatch) throws -> MTLTexture {
+        let width=129, rows=65+129, scale=Float(patch.scale)
+        var grid=[V4](repeating:.zero,count:width*rows)
+        for (level, pitch, radius, offset) in [(1,4,32,0),(2,8,64,65)] {
+            let middle=radius+1, stride=middle*2+1
+            var height=[Float](repeating:.nan,count:stride*stride)
+            patch.vb.withUnsafeBytes { raw in
+                let vertices=raw.bindMemory(to:Float.self)
+                for block in patch.blocks where block[1] <= Double(level) {
+                    let step=block[1]==0 ? 1 : block[1]==1 ? 4:8
+                    let jump=pitch/step
+                    let x0=middle + Int(((block[2]-block[5])/patch.scale-patch.x).rounded())/pitch
+                    let z0=middle + Int(((block[4]-block[7])/patch.scale-patch.z).rounded())/pitch
+                    let left=max(x0,0), right=min(x0+32/jump,stride-1)
+                    let top=max(z0,0), bottom=min(z0+32/jump,stride-1)
+                    guard left<=right,top<=bottom else { continue }
+                    for z in top...bottom {
+                        let row=Int(block[0])+(z-z0)*jump*33
+                        for x in left...right {
+                            height[z*stride+x]=vertices[(row+(x-x0)*jump)*8+1]/scale
+                        }
+                    }
+                }
+            }
+            guard height.allSatisfy(\.isFinite) else { throw ParkContentError.invalid("Incomplete Mesa detail border") }
+            for z in 1..<(stride-1) {
+                for x in 1..<(stride-1) {
+                    let k=z*stride+x
+                    let n=simd_normalize(V3(height[k-1]-height[k+1],Float(pitch*2),height[k-stride]-height[k+stride]))
+                    grid[(offset+z-1)*width+x-1]=V4(n,height[k])
+                }
+            }
+        }
+        let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba32Float,width:width,height:rows,mipmapped:false)
+        d.usage = .shaderRead
+        d.storageMode = .shared
+        guard let map=device.makeTexture(descriptor:d) else { throw ParkContentError.invalid("Mesa detail border") }
+        grid.withUnsafeBytes { map.replace(region:MTLRegionMake2D(0,0,width,rows),mipmapLevel:0,
+                                         withBytes:$0.baseAddress!,bytesPerRow:width*MemoryLayout<V4>.stride) }
+        return map
     }
     private func register(_ names:[String]) throws {
         guard groups.isEmpty else { return }
@@ -226,7 +275,7 @@ import simd
         let space=Space(origin:V4(origin,Float(1/p.scale)),center:V4(Float(p.x),Float(p.z),walk ? 1:0,skull ? 1:0),
                         panorama:V4(Float(p.overview[0]),Float(p.overview[1]),Float(p.overview[2]),towers != nil ? -1:(p.valleyBed == nil ? 0:1)))
         let next=try Surface(patch:p,vb:Self.buffer(device,p.vb),road:texture(p.mask,1024),junctions:texture(p.junctions,512),
-                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.alt,257,float:true),wide:texture(p.valleyBed ?? p.alt,257,float:true),space:space)
+                             overview:texture(p.approach,Int(p.overview[2])),ao:texture(p.shadows,512),bed:texture(p.mesaDelta ?? p.alt,257,float:true),wide:towers != nil ? mesaParent(p):texture(p.valleyBed ?? p.alt,257,float:true),space:space)
         surface=next
         towers?.request(x:p.x,z:p.z)
         eyeAt=SIMD2(repeating:.infinity)
@@ -255,18 +304,28 @@ import simd
                     let k=species[id],x=a[i+1],y=a[i+2],z=a[i+3],w=a[i+4],h=a[i+5],l=a[i+6]
                     let r=k.granite ? max(1,min(3.86,max(w,h,l)*0.218)) : 1
                     let d=simd_distance_squared(SIMD2(x,z),at)
+                    let root=p.mesaRoots.isEmpty ? SIMD2<Float>.zero:p.mesaRoots[i/10]
+                    var start:Float = 0
                     for slot in k.first..<k.end {
-                        let end=max(groups[slot].part.range*r,slot == k.end-1 ? far:0)
-                        if d>=end*end { continue }
+                        let range=groups[slot].part.range*r
+                        // Utah supplies the generation radius of short-range
+                        // debris. Joshua Tree extends selected distant crowns.
+                        let end = root.y>0 ? min(range,root.y) : max(range,slot == k.end-1 ? far:0)
+                        guard end > start else { continue }
+                        // Include both shapes over the blend, plus 4.2 m of
+                        // travel until the next bin update. See mesaCoverage.
+                        let band:Float = towers == nil ? 0:4.2+min(10,max(1.5,end*0.14))
+                        if d >= (end+band)*(end+band) { start=end; continue }
                         let c=cos(a[i+7]),s=sin(a[i+7]),m=a[i+8]
                         let v=k.prone ? sin(a[i+9]):0,t=k.prone ? cos(a[i+9]):1
                         let transform=Instance(a:V4(w*c*t,-h*v*c,-l*s,x),b:V4(w*v,h*t,0,y),c:V4(w*s*t,-h*v*s,l*c,z),
-                                               ink:V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]))
+                                               ink:towers == nil ? V4(m,0.22+m*0.78,0.28+m*0.72,a[i+9]):V4(m,start,end,root.x))
                         let position=V3(x,y,z)-origin
                         groups[slot].instances.append(transform)
                         groups[slot].low=simd_min(groups[slot].low,position)
                         groups[slot].high=simd_max(groups[slot].high,position)
-                        break
+                        if d < (end-band)*(end-band) { break }
+                        start=end
                     }
                 }
             }
@@ -319,10 +378,12 @@ import simd
         for row in p.blocks {
             if shadows && row[1]>1 { continue }
             let center=V3(Float(row[2]),Float(row[3]),Float(row[4]))*inv-origin
-            let half=V3(Float(row[5]),Float(row[6]),Float(row[7]))*inv+0.42
+            let level = towers != nil && row[1]<=1 ? Int(row[1])+1 : 0
+            var half=V3(Float(row[5]),Float(row[6]),Float(row[7]))*inv+0.42
+            if level != 0 { half.y += 28 }
             if !visible(center,half) { continue }
             e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:grid,indexBufferOffset:0,
-                                    instanceCount:1,baseVertex:Int(row[0]),baseInstance:0)
+                                    instanceCount:1,baseVertex:Int(row[0]),baseInstance:level)
         }
         towers?.draw(e,datum:Float(p.datum),origin:origin,shadows:shadows,visible:visible)
         guard let poses else { return }

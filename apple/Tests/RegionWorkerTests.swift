@@ -46,6 +46,17 @@ import Foundation
                     try check(floats.withUnsafeBytes { $0.bindMemory(to:Float.self).allSatisfy(\.isFinite) },
                               label+" nonfinite geometry")
                 }
+                if code == "VOGS" {
+                    guard let delta=p.mesaDelta else { throw ParkContentError.invalid(label+" missing survey blend") }
+                    try check(delta.count==257*257*4 && delta.withUnsafeBytes {
+                        $0.bindMemory(to:Float.self).allSatisfy(\.isFinite)
+                    },label+" invalid survey blend")
+                    try check(p.mesaRoots.count==row.actors && p.mesaRoots.allSatisfy {
+                        $0.x.isFinite && (0...516).contains($0.y)
+                    },label+" malformed render root")
+                } else {
+                    try check(p.mesaDelta==nil && p.mesaRoots.isEmpty,label+" unexpected Utah render data")
+                }
                 var values = ["vb":p.vb, "alt":p.alt, "type":p.type, "mask":p.mask, "junctions":p.junctions,
                               "approach":p.approach, "inset":p.inset, "colliders":p.colliders, "actors":p.actors,
                               "horizon":p.horizon, "shadows":p.shadows, "blockers":p.blockers]
@@ -73,7 +84,7 @@ import Foundation
         _ = getrusage(RUSAGE_SELF,&usage)
         print("Peak resident memory",usage.ru_maxrss/1_048_576,"MiB")
         try check(changes.isEmpty,"Reference differences: "+changes.joined(separator:", "))
-        print("PASS",checked,"buffers matched world-sample.mjs")
+        print("PASS",checked,"buffers matched the shared terrain runtime")
     }
     static func main() async {
         do { try await run() }

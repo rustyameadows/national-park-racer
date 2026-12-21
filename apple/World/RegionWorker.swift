@@ -19,6 +19,8 @@ struct RegionPatch: Sendable {
     let vb: Data                    // 33 x 33 vertices per block, stride 32
     let alt, type: Data             // 257² Float32 heights and UInt8 habitat
     let valleyBed: Data?            // 4 m adjacent ring at Intersection Rock
+    let mesaDelta: Data?            // 4 m survey transition, Utah render layer only
+    let mesaRoots: [SIMD2<Float>]   // Utah render offset and far fade per actor
     let mask, junctions: Data       // RGBA8 1024² and 512², road and water
     let inset, approach: Data       // RGBA8 257² and overview[2]²
     let actors, colliders: Data     // Float32 records of length 10 and 5
@@ -230,14 +232,20 @@ private final class RegionSession {
             cachedRoad = road
             cachedRoadID = roadID
         }
+        let actors=try bytes("actors",stride:40)
+        let roots:[SIMD2<Float>] = mesa ? try bytes("mesaRoots",actors.count/5).withUnsafeBytes {
+            Array($0.bindMemory(to:SIMD2<Float>.self))
+        } : []
         return try RegionPatch(x:h.x,z:h.z,scale:h.scale,datum:h.datum,code:code,home:h.home,
             overview:h.overview,blocks:h.blocks,meshNames:h.meshNames,garden:h.garden,grove:h.grove,
             tunnel:h.tunnel,hasSkullRim:h.hasSkullRim,bridge:h.bridge,falls:h.falls,level:h.level,
             pages:h.pages,newPages:h.newPages,vb:bytes("vb",h.blocks.count*1089*32),
             alt:bytes("alt",samples*4),type:bytes("type",samples),
-            valleyBed:hasValley ? bytes("valleyBed",samples*4) : nil,mask:bytes("mask",1024*1024*4),
+            valleyBed:hasValley ? bytes("valleyBed",samples*4) : nil,
+            mesaDelta:mesa ? bytes("mesaDelta",samples*4):nil,mesaRoots:roots,
+            mask:bytes("mask",1024*1024*4),
             junctions:bytes("junctions",512*512*4),inset:bytes("inset",samples*4),approach:road,
-            actors:bytes("actors",stride:40),colliders:bytes("colliders",stride:20),
+            actors:actors,colliders:bytes("colliders",stride:20),
             horizon:bytes("horizon",stride:8),blockers:bytes("blockers",stride:32),
             shadows:bytes("shadows",512*512*4))
     }

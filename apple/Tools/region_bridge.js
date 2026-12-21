@@ -34,6 +34,58 @@ function skullRim(region) {
   return site.edge();
 }
 
+// Field.sample mixes the 1 m survey into the 8 m regional grid in a band
+// that is centered on the patch. Keep its two endpoints available to Metal
+// so the visible blend can follow the lens between publications. Leave the
+// original grade, cut underneath a tower, road mask and colliders intact.
+function mesaRelief(field,patch) {
+  const delta=new Float32Array(257*257);
+  for(let j=-75;j<=75;j++)for(let i=-75;i<=75;i++) {
+    if (Math.max(Math.abs(i),Math.abs(j))<32) continue;
+    const x=patch.x+i*4,z=patch.z+j*4;
+    const base=field.sample(x,z,320,0);
+    delta[(j+128)*257+i+128]=base-field.y(x,z);
+  }
+  return delta;
+}
+
+// Moving the clipmap changes which resolution planted a distant instance.
+// On the fixed cut meshes use the survey itself for the far root. Return a
+// render offset and a draw limit separately. The original placed objects,
+// contact shadows and collision buffers stay byte-identical to the source.
+function mesaRoots(field,names) {
+  const kinds=names.map(s=>s.startsWith('ledge')?1:s.startsWith('scrub')?2:s.startsWith('cedar')?3:s==='yucca'||s==='pear'?4:0);
+  const pieces=field.kit.clasts;
+  const address=(x,z)=>Math.round(x*50)*4194304+Math.round(z*50);
+  const placed=new Set();
+  // Authored plates and their shrubs already sit on specific triangles.
+  if (pieces) for (let i=0;i<pieces.length;i+=10) placed.add(address(pieces[i]/50,pieces[i+2]/50));
+  return patch=>{
+    const a=patch.vegetation.actors, roots=new Float32Array(a.length/5);
+    const sheets=field.faces.filter(([x,z,w,h])=>Math.abs(patch.x-x)<w+558 && Math.abs(patch.z-z)<h+558);
+    for(let i=0,j=0;i<a.length;i+=10,j+=2) {
+      const k=kinds[a[i]];
+      if (!k) continue;
+      const x=a[i+1],z=a[i+3];
+      if (placed.has(address(x,z))) continue;
+      // The 130 m and 211 m scatter bands share meshes with the
+      // half-kilometre plates. Match their aspect ratios in mesa-plants.js
+      // to leave room for a gradual fade inside the 47 m streaming margin.
+      if (k===1 && Math.abs(a[i+5]/a[i+4]-.261-.368*a[i+7]/(Math.PI*2))<.00001) roots[j+1]=122;
+      else if (k===1 && Math.abs(a[i+6]/a[i+4]-.717)<.00001) roots[j+1]=194;
+      else if (k===2) roots[j+1]=212;
+      for(const [e,n,w,h,,rim] of sheets) {
+        if (Math.abs(x-e)>w-rim || Math.abs(z-n)>h-rim) continue;
+        const sink=k===1?a[i+5]*.182:k===2?a[i+4]*.024:k===3?a[i+6]*.06:0;
+        const offset=field.y(x,z)-sink-a[i+2];
+        if (Number.isFinite(offset)) roots[j]=offset;
+        break;
+      }
+    }
+    return roots;
+  };
+}
+
 globalThis.openRegion = function(code) {
   const meta=read(code+'-region'), walk=read(code+'-walk');
   const kit=read(code+'-kit'), stands=read(code+'-stands');
@@ -52,6 +104,7 @@ globalThis.openRegion = function(code) {
     keys:Object.keys(kit.meshes),arms:kit.arms,lite:false,
     sites:stands.sites.map(s=>({...s,samples:load(s.samples),centers:load(s.centers)}))});
   const meshNames=Array.from(field.kit.ids.keys());
+  const anchor=code==='VOGS'?mesaRoots(field,meshNames):null;
   const surveys=new Map((kit.heights||[]).map(s=>[s.name,s]));
   let rim, roadKey, road, newPages, roadID=0;
   const r=Object.assign(Object.create(Region.prototype),field,{
@@ -80,6 +133,10 @@ globalThis.openRegion = function(code) {
         // accumulate terrain or previous meshes when travelling across parks.
         field.pages=inputs;
         const patch=field.build(x,z);
+        if (anchor) {
+          patch.mesaRoots=anchor(patch);
+          patch.mesaDelta=mesaRelief(field,patch);
+        }
         // Input priority changes with proximity. A reorder alone should
         // never regenerate the 1536² lighting and approach atlas.
         const key=longRoad.join(',')+'|'+[...inputs.keys()].sort().join(',');
@@ -113,7 +170,8 @@ globalThis.openRegion = function(code) {
       meshNames,overview:p.overview,garden:p.garden,bridge:p.bridge,falls:p.falls,grove:p.grove,
       level:p.level,flares:!!p.flares,tunnel,hasSkullRim:!!field.siteRim,pages:field.pages.size,newPages});
     const {vb,alt,type,mask,junctions,inset,valleyBed,approach}=p;
-    return {metadata,roadID,vb,alt,type,mask,junctions,inset,valleyBed,approach,...p.vegetation};
+    return {metadata,roadID,vb,alt,type,mask,junctions,inset,valleyBed,approach,
+            mesaDelta:p.mesaDelta,mesaRoots:p.mesaRoots,...p.vegetation};
   }
   // JSCore drains the resolved, entirely local promise queue before handing
   // control back to Swift. No timer, JavaScript event loop or web worker.

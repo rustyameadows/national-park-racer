@@ -250,7 +250,7 @@ enum RaceVerification {
 // Compare the same pixels with the same camera, time and inputs. A plain
 // difference between consecutive moving frames would count intended motion.
 extension RaceVerification {
-    private struct Stability: Codable {
+    struct Stability: Codable {
         let code, test: String
         let pairs: Int
         let width, height: Int
@@ -258,10 +258,25 @@ extension RaceVerification {
         let meanEdgeAt900: Double
         let p99, p999: Int
     }
-    private struct Drift {
+    struct Drift {
         let width, height: Int
         var bins = [Int](repeating:0,count:256)
         var pairs = 0, edge = 0, referenceEdge = 0
+        /// Read only the sky and landscape above the driver. Keep the
+        /// original drawable's sampling grid, including the final sRGB pass.
+        func landscape(_ target: MTLTexture) -> [UInt8] {
+            let rows = height*45/100
+            var rgba = [UInt8](repeating:0,count:width*rows*4)
+            rgba.withUnsafeMutableBytes {
+                target.getBytes($0.baseAddress!,bytesPerRow:width*4,from:MTLRegionMake2D(0,0,width,rows),mipmapLevel:0)
+            }
+            var value = [UInt8](repeating:0,count:width*rows)
+            for i in value.indices {
+                let k = i*4
+                value[i] = UInt8((Int(rgba[k])+6*Int(rgba[k+1])+3*Int(rgba[k+2]))/10)
+            }
+            return value
+        }
         mutating func compare(_ a:[UInt8],_ b:[UInt8]) {
             // At UHD a one-pixel step covers 1/2.4 of the angle used for our
             // 900p detail floor. Interpolate at a constant angular distance.
@@ -301,26 +316,16 @@ extension RaceVerification {
         print("\(code) • \(renderer.samples)× MSAA")
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
-        let w=target.width, h=target.height*45/100
-        var rgba=[UInt8](repeating:0,count:w*h*4)
+        var still=Drift(width:target.width,height:target.height),motion=Drift(width:target.width,height:target.height)
         func draw(_ session:RaceSession,_ camera:Chase) throws -> [UInt8] {
             try autoreleasepool {
                 guard let cmd=try renderer.render(pose:session.karts[0].pose,camera:camera,ground:assets.ground,
                                                  descriptor:pass,race:session) else { throw ParkContentError.invalid("No stability frame") }
                 cmd.waitUntilCompleted()
                 if let error=cmd.error { throw error }
-                rgba.withUnsafeMutableBytes {
-                    target.getBytes($0.baseAddress!,bytesPerRow:w*4,from:MTLRegionMake2D(0,0,w,h),mipmapLevel:0)
-                }
-                var value=[UInt8](repeating:0,count:w*h)
-                for i in value.indices {
-                    let k=i*4
-                    value[i]=UInt8((Int(rgba[k])+6*Int(rgba[k+1])+3*Int(rgba[k+2]))/10)
-                }
-                return value
+                return still.landscape(target)
             }
         }
-        var still=Drift(width:w,height:target.height),motion=Drift(width:w,height:target.height)
         var reference = [[UInt8]]()
         for attempt in 0...1 {
             let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:1,rules:.full)

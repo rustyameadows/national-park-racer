@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.8
+# Park data coverage · Mac 0.8.2
 
 ## Cedar Mesa and Valley of the Gods
 
@@ -6,7 +6,9 @@ The Mac app includes the four VOGS catalogues from main at `e1d30c91`. The [Ceda
 
 On arrival the Metal renderer loads the far skyline, towers, shelves and nearby detail concurrently with the first contact patch. Subsequent updates keep the distant meshes resident while streaming nearby detail. [CedarMesa.h](Renderer/CedarMesa.h) adapts the sandstone, atmosphere, road material, survey masks, optical clouds and plant shading from the shared Cedar shader. The terrain heights use a 1,500 m vertical origin. Do not apply the Joshua Tree inserts or their edge blending here.
 
-From the apple directory, run `Tests/Utah.sh .build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources/bundles --drives` to exercise every guide end to end. Use the game’s `--region-smoke <output> --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json` for driver-height and reference-angle captures. Use `--window-smoke --utah` for a live menu, guide, camera and controller handoff check. The coverage tables below describe the dated baselines.
+The Mac renderer uses two-sample coverage on supported hardware. It blends the 1 m and 4 m surfaces into their parent triangles relative to each camera. A separate height adjustment keeps the change from detailed to regional surveys tied to that camera, even when the worker moves its origin by 64 m. The same transforms apply to cast shadows. A separate render record places distant procedural vegetation over the authored cuts. The shared terrain, instances, roads and colliders still come from the source runtime. See [the 4K checks](README.md#checking-utah-at-4k).
+
+From the apple directory, run `Tests/Utah.sh .build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources/bundles --drives` to exercise every guide end to end. Use the game’s `--region-smoke <output> --utah --4k --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json` for driver-height and reference-angle captures. Use `--window-smoke --utah --4k` for a live menu, guide, camera and controller handoff check. The coverage tables below describe the dated baselines.
 
 ## Joshua Tree
 

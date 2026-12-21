@@ -31,12 +31,18 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.appearance = NSAppearance(named:.darkAqua)
         DeskArt.register()
         let pacing = CommandLine.arguments.contains("--pacing-smoke")
-        if pacing && CommandLine.arguments.contains("--4k") {
+        let smoke = pacing || CommandLine.arguments.contains("--window-smoke")
+        let forceUHD = smoke && CommandLine.arguments.contains("--4k")
+        if forceUHD {
             window.setContentSize(NSSize(width:1184,height:666))
         }
-        let smoke = pacing || CommandLine.arguments.contains("--window-smoke")
         let state = smoke ? Dashboard(trip:Trip()) : Dashboard()
-        if smoke { state.saveTrip = { _ in } }
+        if smoke {
+            state.saveTrip = { _ in }
+            state.trip.muted = true
+            state.trip.rumble = false
+            if forceUHD { state.trip.rendering = .native4K }
+        }
         let view = GameView(state:state)
         game = view
         window.contentView = view
@@ -177,7 +183,8 @@ final class GameView: MTKView, MTKViewDelegate {
     }
     // A presentation benchmark can exercise a UHD drawable even on a smaller
     // panel. Normal gameplay always uses the actual backing pixel dimensions.
-    private let benchmark4K = CommandLine.arguments.contains("--pacing-smoke") && CommandLine.arguments.contains("--4k")
+    private let testing = CommandLine.arguments.contains("--pacing-smoke") || CommandLine.arguments.contains("--window-smoke")
+    private var benchmark4K: Bool { testing && CommandLine.arguments.contains("--4k") }
     fileprivate func resize() {
         guard bounds.width > 0, bounds.height > 0 else { return }
         let pixels = benchmark4K ? CGSize(width:3840,height:2160) : convertToBacking(bounds).size
@@ -263,7 +270,7 @@ final class GameView: MTKView, MTKViewDelegate {
                         }
                         try await territory.start(at:arrival.point)
                     }
-                    driver = try Drive(ground:ground,defaults:CommandLine.arguments.contains("--window-smoke") ? nil:.standard,arrival:arrival)
+                    driver = try Drive(ground:ground,defaults:testing ? nil:.standard,arrival:arrival)
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
                     if let s=state.explore,let territory=renderer?.territory {
@@ -1332,7 +1339,7 @@ final class GameView: MTKView, MTKViewDelegate {
         if state.charge != pose.charge { state.charge = pose.charge }
         guard let descriptor = currentRenderPassDescriptor, let drawable = currentDrawable else { return }
         if let run = presentationRun {
-            let simulation = race?.raceTime ?? 0
+            let simulation = race?.raceTime ?? state.explore?.clock ?? 0
             drawable.addPresentedHandler { [weak self] frame in
                 let timestamp = frame.presentedTime
                 Task { @MainActor in
@@ -1493,6 +1500,10 @@ extension GameView {
         state.trip.rendering = benchmark4K ? .native4K : CommandLine.arguments.contains("--performance") ? .performance :
             (CommandLine.arguments.contains("--retina") ? .high : .balanced)
         try await Task.sleep(for:.milliseconds(390))
+        if CommandLine.arguments.contains("--utah") {
+            try await verifyUtahPacing()
+            return
+        }
         for (run,code) in ["JOTR","YOSE","OLYM"].enumerated() {
             guard let index = Course.all.firstIndex(where:{ $0.code == code }) else { throw ParkContentError.invalid(code) }
             state.trip.course = index
@@ -1505,30 +1516,68 @@ extension GameView {
             guard state.mode == .driving, (race?.raceTime ?? 0) >= 1 else {
                 throw ParkContentError.invalid(code+" • race did not start or lost focus")
             }
-            if benchmark4K && drawableSize != CGSize(width:3840,height:2160) {
-                throw ParkContentError.invalid("Expected a full UHD drawable")
-            }
-            presentationTimes.removeAll(keepingCapacity:true)
-            presentationRun = run
-            try await Task.sleep(for:.seconds(6))
-            presentationRun = nil
-            let trace = presentationTimes.sorted { $0.time < $1.time }
-            let times = trace.map(\.time)
-            guard state.mode == .driving, times.count >= 60, let first = times.first, let last = times.last, last-first > 5.5 else {
-                throw ParkContentError.invalid(code+" • incomplete live presentation trace")
-            }
-            let intervals = zip(times.dropFirst(),times).map { ($0-$1)*1000 }.sorted()
-            func pct(_ f:Double) -> Double { intervals[Int(Double(intervals.count-1)*f)] }
-            var error = [Double]()
-            for (a,b) in zip(trace,trace.dropFirst()) {
-                error.append(1000 * abs((b.time-a.time) - (b.simulation-a.simulation)))
-            }
-            error.sort()
-            let late = intervals.filter { $0 > 25 }.count
-            print(String(format:"%@ • %d × %d • %d presents • %.1f fps • p50 %.2f, p95 %.2f, p99 %.2f ms • %d over 25 ms • motion error p95 %.2f ms",
-                         code,Int(drawableSize.width),Int(drawableSize.height),times.count,Double(intervals.count)/(last-first),
-                         pct(0.5),pct(0.95),pct(0.99),late,error[error.count*95/100]))
+            try await measurePacing(code,run:run,seconds:6)
         }
+    }
+
+    /// Keep the actual view, HUD, driver, camera, asset worker and drawable
+    /// in the loop. A short offscreen shot never crosses a terrain boundary.
+    private func verifyUtahPacing() async throws {
+        state.exploreCode = "VOGS"
+        state.visitMode = 2
+        guard let atlas = state.parkAtlas, atlas.stops.count == 10 else {
+            throw ParkContentError.invalid("Missing Utah starts")
+        }
+        let starts = CommandLine.arguments.contains("--all-starts") ? Array(atlas.stops.indices) : [0,3,7]
+        for index in starts {
+            let stop = atlas.stops[index]
+            state.selectArrival(index-state.arrivalIndex)
+            load(.explore)
+            for _ in 0..<300 {
+                if state.mode == .driving, let s = state.explore, s.tourMetres >= 4 { break }
+                if case .failed(let message) = state.mode { throw ParkContentError.invalid(message) }
+                try await Task.sleep(for:.milliseconds(100))
+            }
+            guard state.mode == .driving, let s = state.explore, s.regionalGuide?.stop == index,
+                  let stream = renderer?.territory, stream.draws.towerCount == 15 else {
+                throw ParkContentError.invalid("Guide did not start at "+stop.name)
+            }
+            let start = s.tourMetres, builds = stream.builds
+            try await measurePacing(stop.name,run:index,seconds:16)
+            let metres = s.tourMetres-start
+            guard s.running, s.touring, metres>70, stream.builds>builds,
+                  stream.lastError==nil, stream.draws.towerError==nil,
+                  ground?.ready(s.position)==true else {
+                throw ParkContentError.invalid("Terrain handoff at "+stop.name+" • "+(stream.lastError ?? stream.draws.towerError ?? s.notice))
+            }
+            print("PASS • \(stop.name) • \(Int(metres)) m driven • \(stream.builds-builds) terrain builds")
+        }
+    }
+
+    private func measurePacing(_ code:String,run:Int,seconds:Double) async throws {
+        if benchmark4K && drawableSize != CGSize(width:3840,height:2160) {
+            throw ParkContentError.invalid("Expected a full UHD drawable")
+        }
+        presentationTimes.removeAll(keepingCapacity:true)
+        presentationRun = run
+        try await Task.sleep(for:.seconds(seconds))
+        presentationRun = nil
+        let trace = presentationTimes.sorted { $0.time < $1.time }
+        let times = trace.map(\.time)
+        guard state.mode == .driving, times.count >= 60, let first = times.first, let last = times.last, last-first > seconds-0.5 else {
+            throw ParkContentError.invalid(code+" • incomplete live presentation trace")
+        }
+        let intervals = zip(times.dropFirst(),times).map { ($0-$1)*1000 }.sorted()
+        func pct(_ f:Double) -> Double { intervals[Int(Double(intervals.count-1)*f)] }
+        var error = [Double]()
+        for (a,b) in zip(trace,trace.dropFirst()) {
+            error.append(1000 * abs((b.time-a.time) - (b.simulation-a.simulation)))
+        }
+        error.sort()
+        let late = intervals.filter { $0 > 25 }.count
+        print(String(format:"%@ • %d × %d • %d presents • %.1f fps • p50 %.2f, p95 %.2f, p99 %.2f, max %.2f ms • %d over 25 ms • motion error p95 %.2f ms",
+                     code,Int(drawableSize.width),Int(drawableSize.height),times.count,Double(intervals.count)/(last-first),
+                     pct(0.5),pct(0.95),pct(0.99),pct(1),late,error[error.count*95/100]))
     }
 
     /// Opt-in system test. Exercise the window, responder, live drawable,
@@ -1575,6 +1624,10 @@ extension GameView {
             try key(36)
             try await waitFor(.driving)
             guard let s=state.explore,let stream=renderer?.territory else { throw ParkContentError.invalid("Utah visit") }
+            if benchmark4K {
+                try check(drawableSize == CGSize(width:3840,height:2160),"Expected a full UHD drawable")
+                print("Utah window • 3840 × 2160")
+            }
             try check(s.inUtah && s.atlas?.code == "VOGS" && stream.draws.towerCount==15,"Live Utah skyline")
             let start=s.position
             try key(13,hold:true)
@@ -1636,6 +1689,28 @@ extension GameView {
         try check(outings.panel == .roads && outings.trips.pins.count == 10,"Country map")
         try key(36); try key(125); try key(7)
         try check(outings.trips.stop == 1 && state.mode == .desk,"Proposed stop stays in itinerary")
+        if let study=outings.trips.study(at:1) {
+            try key(36)
+            guard let survey=outings.trips.survey, survey.place == study else {
+                throw ParkContentError.invalid("Missing terrain preview")
+            }
+            func waitForTerrain() async throws {
+                for _ in 0..<120 where survey.displayed != survey.lens && !survey.failed {
+                    try await Task.sleep(for:.milliseconds(60))
+                }
+                try check(survey.displayed==survey.lens && !survey.failed &&
+                          survey.frame?.image.width==3840 && survey.frame?.image.height==2160,"Terrain preview did not update")
+            }
+            try await waitForTerrain()
+            try key(124)
+            try check(survey.stop==1,"Next landmark")
+            try key(7); try key(16)
+            try check(survey.lens.wide && survey.lens.turn==1,"Region and orientation")
+            try await waitForTerrain()
+            try key(53)
+            try check(outings.trips.survey==nil && outings.trips.stop==1 && outings.panel == .roads,"Return to route")
+            print("PASS • Live 4K terrain preview, landmark, region, rotation and itinerary return")
+        }
         try key(126); try key(16)
         try await waitFor(.driving)
         try check(state.explore?.isWalk == true,"Ranger trail")
@@ -1672,7 +1747,10 @@ extension GameView {
         try await preview("Case files")
         for _ in 0..<40 where state.fieldbook?.loading == true { try await Task.sleep(for:.milliseconds(80)) }
         try key(124)
-        try check(state.fieldbook?.jobs.count == 6 && state.fieldbook?.job?.matches.first == 0,"Field assignments")
+        guard let book=state.fieldbook else { throw ParkContentError.invalid("Fieldbook closed during reload") }
+        try check(book.page == .assignments && !book.loading && book.jobs.count == 6 &&
+                  book.job?.matches.first == 0 && book.selected?.stamp.favorite == true,
+                  "Field assignments • \(book.jobs.count) jobs • \(book.photos.count) photos • loading \(book.loading)")
         try await preview("Assignments")
         try key(36)
         try check(state.fieldbook?.page == .album,"Open assigned photograph")

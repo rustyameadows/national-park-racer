@@ -15,6 +15,12 @@ import simd
         let sampleFilm=flags.contains("--sample-film")
         let recording=film || sampleFilm
         let profiling=flags.contains("--profile")
+        let stability=flags.contains("--stability")
+        let weather=flags.contains("--weather")
+        let crossings=flags.contains("--crossings")
+        if crossings && (stability || weather || profiling || flags.contains("--quick")) {
+            throw ParkContentError.invalid("Run --crossings separately. Use --drive-index to select a single guide.")
+        }
         let dimensions=ReplayCapture(regionalFilm:recording)
         let width=dimensions.width,height=dimensions.height
         let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:Renderer.format,width:width,height:height,mipmapped:false)
@@ -22,6 +28,11 @@ import simd
         spec.storageMode = .shared
         guard let device=MTLCreateSystemDefaultDevice(),let target=device.makeTexture(descriptor:spec) else { throw ParkContentError.invalid("Regional target") }
         let utah=sampleFilm || flags.contains("--utah")
+        if stability || weather || crossings {
+            guard utah, !recording, width == 3840, height == 2160 else {
+                throw ParkContentError.invalid("Use --utah --4k for regional image checks, without recording.")
+            }
+        }
         let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:utah ? "VOGS":CommandLine.arguments.contains("--east") ? "SKUL":"JOTR")
         let g=assets.ground
         let d=try Drive(ground:g,defaults:nil)
@@ -35,6 +46,10 @@ import simd
         dashboard.screen(.driving)
         guard let stream=view.territory,let atlas=dashboard.parkAtlas else { throw ParkContentError.invalid("No regional content in app") }
         stream.attach(s,atlas:atlas)
+        if crossings {
+            try traverse(output:output,drive:d,dashboard:dashboard,renderer:view,stream:stream,atlas:atlas,target:target)
+            return
+        }
         let pass=MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture=target
         let filename=sampleFilm ? "Cedar-Mesa-Sample.mp4":utah ? "Cedar-Mesa.mp4":"Joshua-Tree.mp4"
@@ -53,10 +68,10 @@ import simd
         func check(_ ok:Bool,_ what:String) throws {
             if !ok { throw ParkContentError.invalid(what+" • "+(stream.lastError ?? s.mapError)) }
         }
-        func draw(_ camera:Chase,_ frames:Int=4,shot:String?=nil) throws {
+        func draw(_ camera:Chase,_ frames:Int=4,shot:String?=nil,pose:PBPose?=nil) throws {
             for sample in 0..<frames {
                 try autoreleasepool {
-                    guard let command=try view.render(pose:d.pose,camera:camera,ground:g,descriptor:pass,explore:s) else {
+                    guard let command=try view.render(pose:pose ?? d.pose,camera:camera,ground:g,descriptor:pass,explore:s) else {
                         throw ParkContentError.invalid("Missed frame")
                     }
                     command.waitUntilCompleted()
@@ -84,7 +99,60 @@ import simd
                 try FileManager.default.removeItem(at:url)
             }
         }
+        func forecast(_ camera:Chase,_ name:String) throws {
+            let normal = view.conditions
+            defer { view.conditions = normal; view.resetSampling(phase:0) }
+            for (time,sky,label) in [(1,0,"Golden"),(2,0,"Night"),(0,1,"Local"),(0,2,"Rain"),(0,3,"Snow")] {
+                view.conditions = Conditions(time:time,weather:sky,code:"VOGS")
+                view.resetSampling(phase:0)
+                try draw(camera,8)
+                try capture(name+"-"+label)
+            }
+        }
         if utah {
+            var results = [RaceVerification.Stability]()
+            print("Utah • \(width) × \(height) • \(view.samples)× coverage")
+            // A parked comparison catches shimmer. Record poses once, then
+            // replay each instant with two different sampling phases. This
+            // separates flicker from the intended motion of the guide.
+            func compare(_ index:Int,_ slug:String,_ start:Chase) throws {
+                var fixed = RaceVerification.Drift(width:width,height:height)
+                var moving = RaceVerification.Drift(width:width,height:height)
+                view.resetSampling(phase:0)
+                try draw(start,16)
+                var last = fixed.landscape(target)
+                for _ in 0..<16 {
+                    try draw(start,1)
+                    let frame = fixed.landscape(target)
+                    fixed.compare(last,frame)
+                    last = frame
+                }
+                try check(s.visitStop(index,guided:true),"Guide for motion check "+slug)
+                var camera = start
+                let visit = VisitCamera(d,state:dashboard)
+                var poses = [(PBPose,Chase)]()
+                for frame in 0..<180 {
+                    let pose = visit.step(1/60,input:PBInput(),controls:KartControls())
+                    camera.sight = visit.sight
+                    if frame>=132 { poses.append((pose,camera)) }
+                }
+                try check(s.touring && s.tourMetres>4 && g.ready(s.position),"No movement during stability check "+slug)
+                var reference = [[UInt8]]()
+                for attempt in 0...1 {
+                    view.resetSampling(phase:attempt*3)
+                    for (frame,sample) in poses.enumerated() {
+                        try draw(sample.1,1,pose:sample.0)
+                        guard frame>=16 else { continue }
+                        let luma = moving.landscape(target)
+                        if attempt == 0 { reference.append(luma) }
+                        else { moving.compare(reference[frame-16],luma) }
+                    }
+                }
+                results.append(fixed.result("VOGS-"+slug,"fixed"))
+                results.append(moving.result("VOGS-"+slug,"moving"))
+                try check(s.visitStop(index),"Return from motion check "+slug)
+                view.resetSampling(phase:0)
+            }
             try check(atlas.stops.count==10 && atlas.guides.count==10 && dashboard.arrivals.count==10,"Incomplete Cedar Mesa atlas")
             view.conditions.code="VOGS"
             // Use the same surveyed camera positions as the desktop reference set.
@@ -93,6 +161,10 @@ import simd
                 CommandLine.arguments.indices.contains(i+1) ? URL(fileURLWithPath:CommandLine.arguments[i+1]):nil
             }
             let views=try survey.map { try JSONDecoder().decode(Views.self,from:Data(contentsOf:$0)).stops }
+            if weather {
+                try check(views?.count == atlas.stops.count && views?.allSatisfy { $0.count == 7 } == true,
+                          "Supply the ten Cedar Mesa cameras with --viewpoints")
+            }
             let selected = sampleFilm ? [8,0,3] : film ? [8,0,7,1,3,4,5,6,9,2] : flags.contains("--quick") ? [0,2,3,7]:Array(atlas.stops.indices)
             func viewpoint(_ index:Int) -> [Double]? {
                 if let views, views.indices.contains(index), views[index].count == 7 { return views[index] }
@@ -115,11 +187,17 @@ import simd
                     camera.orbit=0
                     camera.keepOrbit=true
                     camera.yaw=Float(initial.heading)
+                    // The live Explore view uses VisitCamera for the lens,
+                    // suspension, terrain avoidance and guide orientation.
+                    camera.sight=VisitCamera(d,state:dashboard).sight
                     dashboard.trail=[s.position]
                     view.resetSampling(phase:0)
                     try draw(camera,6)
                     if !sampleFilm { try capture(slug+"-Drive") }
-                    if !sampleFilm && [0,2,3,7].contains(i) {
+                    if stability { try compare(i,slug,camera) }
+                    if weather { try forecast(camera,slug+"-Road") }
+                    if !sampleFilm && (weather || [0,2,3,7].contains(i)) {
+                        if stability || weather { try draw(camera,6) }
                         try capture(slug+"-HUD",menu:true)
                         s.openAtlas()
                         dashboard.screen(.map)
@@ -135,6 +213,7 @@ import simd
                     try check(moved>1 && d.pose.floorY.isFinite && g.ready(s.position),"No movement "+stop.name)
                     if i==4 {
                         try check(s.visitStop(i),"Roll approach")
+                        let visit=VisitCamera(d,state:dashboard)
                         var received=false, banked=false
                         view.resetSampling(phase:0)
                         for frame in 0..<300 {
@@ -143,7 +222,7 @@ import simd
                             action.jump=(72..<126).contains(frame) ? 1:0
                             if (134...145).contains(frame) { action.steer=0.59 }
                             if frame==141 { action.jumpPressed=1 }
-                            let pose=d.step(1/60,action)
+                            let pose=visit.step(1/60,input:action,controls:KartControls())
                             if d.freestyle.hud.noticeID=="rooster" {
                                 received=true
                                 if !banked && d.freestyle.hud.noticeLeft < Freestyle.stampDuration-0.32 { banked=d.bank() }
@@ -152,7 +231,7 @@ import simd
                             dashboard.outings.score=hud
                             view.freestyle=hud
                             dashboard.speed=mph(abs(pose.speed)*3.6)
-                            camera.update(1/60,pose:pose)
+                            camera.sight=visit.sight
                             let proof=banked && hud.bankLeft>1.93 && hud.bankLeft<1.96
                             if clip != nil || proof {
                                 try draw(camera,frame==0 || clip==nil ? 6:1,shot:"Rooster Roll")
@@ -179,12 +258,12 @@ import simd
                     let start=s.position
                     let guideShot=[0,3,7].contains(i)
                     let frames=recording && guideShot ? 240:120
+                    let guide=VisitCamera(d,state:dashboard)
                     view.resetSampling(phase:0)
                     for tick in 0..<frames {
-                        let pose=d.step(1/60,PBInput())
-                        if guideShot && (recording || profiling) {
-                            if tick==0 { camera.yaw=Float(pose.heading) }
-                            camera.update(1/60,pose:pose)
+                        _=guide.step(1/60,input:PBInput(),controls:KartControls())
+                        if recording ? guideShot : profiling {
+                            camera.sight=guide.sight
                             try draw(camera,tick==0 ? 5:1,shot:stop.name+" • guide")
                             if sampleFilm && tick == 120 { try capture(slug+"-Chase") }
                             try clip?.append(target)
@@ -204,6 +283,7 @@ import simd
                         view.resetSampling(phase:0)
                         try draw(camera,8)
                         if !sampleFilm { try capture(slug+"-View") }
+                        if weather { try forecast(camera,slug+"-Vista") }
                         if let clip, [2,4,8].contains(i) {
                             let side=normalize(cross(dir,V3(0,1,0)))
                             for k in 0..<180 {
@@ -219,6 +299,11 @@ import simd
                         }
                     }
                 }
+            }
+            if stability {
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
+                try encoder.encode(results).write(to:output.appendingPathComponent("stability.json"),options:.atomic)
             }
             try finish()
             print("PASS • \(selected.count) Utah starts • acceleration, guided drive and live takeover • \(stream.generation) terrain publications")
@@ -296,5 +381,111 @@ import simd
             try check(s.undo(),"Return from "+key)
         }
         print("PASS • \(indices.count) starts, two local survey districts, regional drives, campsite travel and undo, \(stream.generation) terrain publications")
+    }
+}
+
+// Cross every live streaming boundary on the actual guide. Freeze the lens,
+// pose, lighting and sample phase across each publication. A normal video
+// conflates terrain changes with camera motion, especially on switchbacks.
+extension RegionVerification {
+    private struct Crossing: Codable {
+        let metres, elevationChange, changedPercent: Double
+        let x, z: Double
+    }
+
+    private static func traverse(output:URL,drive:Drive,dashboard:Dashboard,renderer:Renderer,
+                                 stream:RegionStream,atlas:ParkAtlas,target:MTLTexture) throws {
+        let session = drive.explore
+        let ground = session.ground
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        let reader = RaceVerification.Drift(width:target.width,height:target.height)
+        func sample(_ camera:Chase) throws -> [UInt8] {
+            renderer.resetSampling(phase:0)
+            guard let command = try renderer.render(pose:drive.pose,camera:camera,ground:ground,
+                                                     descriptor:pass,explore:session) else {
+                throw ParkContentError.invalid("Missing terrain comparison frame")
+            }
+            command.waitUntilCompleted()
+            if let error = command.error { throw error }
+            guard command.status == .completed else { throw ParkContentError.invalid("Terrain frame failed") }
+            return reader.landscape(target)
+        }
+
+        var stops = atlas.stops
+        let args = CommandLine.arguments
+        if let flag = args.firstIndex(of:"--drive-index") {
+            guard args.indices.contains(flag+1), let index = Int(args[flag+1]), stops.indices.contains(index) else {
+                throw ParkContentError.invalid("Expected a Utah drive index from 0 through 9")
+            }
+            stops = [stops[index]]
+        }
+        // No run loop in this check. Install the same near meshes and
+        // contact field synchronously, without speculative background work.
+        session.previewTravel = { _ in }
+        renderer.conditions = Conditions(code:"VOGS")
+        var total = 0, distance = 0.0
+        for stop in stops {
+            let slug = String(format:"%02d",stop.i)
+            try stream.prepareCapture(at:stop.point)
+            guard let route = atlas.guide(stop.i), session.visitStop(stop.i,guided:true) else {
+                throw ParkContentError.invalid("Cannot start "+stop.name)
+            }
+            let visit = VisitCamera(drive,state:dashboard)
+            var entries = [Crossing]()
+            var worst:(score:Double,before:CGImage,after:CGImage)?
+            var frames = 0
+            let controls = KartControls()
+            print("Driving \(stop.name) • \(Int(route.span.rounded())) m")
+            while !session.completed && frames < 360_000 {
+                let pose = visit.step(1/60,input:PBInput(),controls:controls)
+                frames += 1
+                let p = session.absolute
+                guard pose.y.isFinite, ground.ready(session.position), session.running || session.completed else {
+                    throw ParkContentError.invalid("Guide stopped at \(session.tourMetres) m on \(stop.name)")
+                }
+                if !stream.needsRefresh(at:p) { continue }
+                try autoreleasepool {
+                    let camera = Chase(sight:visit.sight)
+                    let h = ground.elevation(session.position)
+                    let old = try sample(camera)
+                    let oldImage = try Postcard.image(target)
+                    try stream.prepareCapture(at:p)
+                    let correction = abs(h-ground.elevation(session.position))
+                    guard ground.ready(session.position), correction < 0.05 else {
+                        throw ParkContentError.invalid("Ground changed \(correction) m on \(stop.name) at \(session.tourMetres) m")
+                    }
+                    guard !stream.needsRefresh(at:p) else {
+                        throw ParkContentError.invalid("Stale patch at \(p) on \(stop.name) after \(session.tourMetres) m")
+                    }
+                    if let error = stream.draws.towerError { throw ParkContentError.invalid(error) }
+                    let new = try sample(camera)
+                    var changed = 0
+                    for k in old.indices where abs(Int(old[k])-Int(new[k]))>12 { changed += 1 }
+                    let score = 100*Double(changed)/Double(old.count)
+                    entries.append(Crossing(metres:session.tourMetres,elevationChange:correction,
+                                            changedPercent:score,x:p.x,z:p.y))
+                    if score > (worst?.score ?? -1) { worst = (score,oldImage,try Postcard.image(target)) }
+                    if entries.count.isMultiple(of:50) {
+                        print("\(stop.name) • \(Int(session.tourMetres)) m • \(entries.count) crossings")
+                    }
+                }
+            }
+            guard session.completed, !session.touring, simd_distance(session.absolute,route.point(route.span))<5,
+                  let worst, entries.count > 3 else { throw ParkContentError.invalid("Incomplete route "+stop.name) }
+            for (side,frame) in [("before",worst.before),("after",worst.after)] {
+                let url = try Postcard.save(frame,code:slug+"-"+side,to:output)
+                let destination = output.appendingPathComponent(slug+"-"+side+".png")
+                try Data(contentsOf:url).write(to:destination,options:.atomic)
+                try FileManager.default.removeItem(at:url)
+            }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
+            try encoder.encode(entries).write(to:output.appendingPathComponent(slug+"-crossings.json"),options:.atomic)
+            total += entries.count
+            distance += route.span
+            print(String(format:"PASS • %@ • %d matched UHD pairs • worst change %.3f%%",stop.name,entries.count,worst.score))
+        }
+        print("PASS • \(stops.count) drives • \(Int(distance.rounded())) m • \(total) terrain crossings at \(target.width) × \(target.height)")
     }
 }

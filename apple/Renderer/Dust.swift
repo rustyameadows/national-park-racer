@@ -14,8 +14,9 @@ final class Dust {
     private let pipeline: MTLRenderPipelineState
     private let depth: MTLDepthStencilState
 
-    init(device: MTLDevice, library: MTLLibrary) throws {
+    init(device: MTLDevice, library: MTLLibrary, samples:Int = 1) throws {
         let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.rasterSampleCount = samples
         descriptor.label = "Skull Rock • suspended sand and grit"
         descriptor.vertexFunction = library.makeFunction(name: "dustVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "dustFragment")

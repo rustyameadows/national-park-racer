@@ -252,8 +252,8 @@ static float3 raceDirt(Out i, thread float3& n, constant Frame& f,
     return base;
 }
 
-// Resolve a continuous silhouette in the multisample mask. Only the
-// racing pipeline has alpha-to-coverage. Preserve the original walk cutouts.
+// Resolve racing silhouettes in the multisample mask. Preserve the original
+// walk cutouts on passes that reuse this shader without multisampling.
 static void raceEdge(float edge, constant Frame& f, thread float& coverage) {
     if (f.race.z > 0.f && f.clock.w > .5f) {
         float span = max(.0001f,fwidth(edge));

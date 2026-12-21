@@ -38,12 +38,15 @@ import SwiftUI
         func check(_ ok: Bool, _ test:String) throws {
             if !ok { throw ParkContentError.invalid("Menu test failed · "+test) }
         }
+        let uhd=CommandLine.arguments.contains("--4k")
         func capture(_ name:String, small:Bool = false) throws {
-            let w: CGFloat = small ? 720:1180, h: CGFloat = small ? 460:736
-            let view = Overlay(state:state).frame(width:w,height:h).environment(\.colorScheme,.dark)
+            let w:CGFloat = uhd ? 1920:small ? 720:1180, h:CGFloat = uhd ? 1080:small ? 460:736
+            let scale:CGFloat = uhd ? 2:1.5
+            let view = Overlay(state:state).frame(width:w,height:h)
+                .environment(\.colorScheme,.dark).environment(\.displayScale,scale)
             let renderer = ImageRenderer(content:view)
-            renderer.scale = 1.5
-            guard let image = renderer.cgImage, image.width == Int(w * 1.5),
+            renderer.scale = scale
+            guard let image = renderer.cgImage, image.width == Int(w*scale), image.height == Int(h*scale),
                   let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
                 throw ParkContentError.invalid("Unable to render "+name)
             }
@@ -78,6 +81,34 @@ import SwiftUI
                 if chosen.race != nil { available+=1 }
                 destination=nil; road.input(.north)
                 try check(destination == chosen.explore.map(RoadAction.explore),"Explore gate")
+                if uhd, road.study(at:j) != nil {
+                    try autoreleasepool {
+                        destination=nil
+                        road.input(.accept)
+                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing Mojave preview") }
+                        try check(survey.place.rawValue == road.catalog?.trips[i].stops[j].id,"Wrong study")
+                        for wide in [false,true] {
+                            if wide { road.input(.west) }
+                            try check(survey.lens.wide == wide,"Switch regional extent")
+                            survey.select(survey.marks[wide ? 1:3])
+                            for turn in 0..<4 {
+                                try check(survey.lens.turn==turn,"Rotate map")
+                                let name=survey.place.rawValue+(wide ? "-Region":"-Stage")+(turn==0 ? "":"-\(turn)")
+                                try autoreleasepool {
+                                    try survey.renderForReview()
+                                    guard let frame=survey.frame, frame.image.width==3840, frame.image.height==2160,
+                                          frame.line.count==survey.terrain.route.count, frame.north.isFinite,
+                                          frame.line.allSatisfy({ (0.04...0.96).contains($0.x) && (0.1...0.77).contains($0.y) })
+                                    else { throw ParkContentError.invalid("Clipped or undersized map "+name) }
+                                    try capture(name)
+                                }
+                                road.input(.north)
+                            }
+                        }
+                        road.input(.back)
+                        try check(road.survey==nil && road.stop==j && destination==nil,"Preview launched gameplay")
+                    }
+                }
             }
             road.input(.back)
         }

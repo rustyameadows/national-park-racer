@@ -116,6 +116,15 @@ struct RoadRegion: Sendable {
         var playable: Bool { race != nil || explore != nil }
     }
     let catalog: RoadCatalog?
+    private let surveyURL:URL?
+    private(set) var survey:RoadSurvey?
+    private(set) var surveyUnavailable=false
+    func study(at i:Int) -> RoadStudy? {
+        guard let route, let catalog, catalog.trips[route].stops.indices.contains(i), surveyURL != nil else { return nil }
+        let stop=catalog.trips[route].stops[i]
+        guard stop.race == nil, stop.explore == nil else { return nil }
+        return RoadStudy(rawValue:stop.id)
+    }
     private let pages: [[Pin]]
     private(set) var section = Section.trips
     private(set) var route: Int?
@@ -124,7 +133,9 @@ struct RoadRegion: Sendable {
     private var selections = [0,0,0]
     @ObservationIgnored var onAction: (RoadAction)->Void = { _ in }
 
-    init(url: URL? = Bundle.main.url(forResource:"catalog",withExtension:"json")) {
+    init(url: URL? = Bundle.main.url(forResource:"catalog",withExtension:"json"),
+         surveyURL:URL? = Bundle.main.url(forResource:"MojaveSurveys",withExtension:"bin")) {
+        self.surveyURL=surveyURL
         let courses = Course.all.compactMap { c -> Pin? in
             guard let point=RoadRegion.courses[c.code] else { return nil }
             return Pin(name:c.title,detail:c.trail,point:point,race:c.code,
@@ -173,6 +184,7 @@ struct RoadRegion: Sendable {
         if route != nil {
             if selected.race != nil { return "Quick Race" }
             if selected.explore != nil { return "Explore" }
+            if study(at:stop) != nil { return "View terrain" }
             return stop==3 ? "Back to map":"Next stop"
         }
         if section == .trips { return "See itinerary" }
@@ -180,16 +192,23 @@ struct RoadRegion: Sendable {
         if selected.race != nil { return "Quick Race" }
         return "Preview route"
     }
-    func reset() { showingSources=false; section = catalog == nil ? .races:.trips; selections=[0,0,0]; route=nil; stop=0 }
+    func reset() { survey=nil; surveyUnavailable=false; showingSources=false; section = catalog == nil ? .races:.trips; selections=[0,0,0]; route=nil; stop=0 }
     func open(_ page:Section) {
         guard !pages[page.rawValue].isEmpty else { return }
+        survey=nil
+        surveyUnavailable=false
         section=page; route=nil; stop=0
     }
     func select(_ i:Int) {
         guard pins.indices.contains(i) else { return }
+        surveyUnavailable=false
         if route != nil { stop=i } else { selections[section.rawValue]=i }
     }
-    func scroll(_ delta:Double) { if !showingSources, delta != 0 { step(delta>0 ? -1:1) } }
+    func scroll(_ delta:Double) {
+        guard !showingSources, delta != 0 else { return }
+        if let survey { survey.seek(survey.fraction + (delta>0 ? -0.01:0.01)) }
+        else { step(delta>0 ? -1:1) }
+    }
     func step(_ d:Int) {
         let n=pins.count
         guard n>0 else { return }
@@ -197,10 +216,14 @@ struct RoadRegion: Sendable {
     }
     func openTrip(_ i:Int) {
         guard let catalog, catalog.trips.indices.contains(i) else { return }
+        survey=nil
+        surveyUnavailable=false
         route=i; stop=0
         if section == .trips { selections[0]=i }
     }
     func back() {
+        if survey != nil { survey=nil; return }
+        surveyUnavailable=false
         if route != nil { route=nil; stop=0 }
         else { onAction(.close) }
     }
@@ -209,6 +232,10 @@ struct RoadRegion: Sendable {
         if route != nil {
             if let code=p.race { onAction(.race(code)) }
             else if let code=p.explore { onAction(.explore(code)) }
+            else if let study = study(at:stop) {
+                do { survey=RoadSurvey(try RoadTerrain(study,url:surveyURL)) }
+                catch { surveyUnavailable=true }
+            }
             else if stop==3 { back() }
             else { step(1) }
         } else if section == .explore, let code=p.explore { onAction(.explore(code)) }
@@ -222,6 +249,14 @@ struct RoadRegion: Sendable {
     func input(_ key:PadKey) {
         if showingSources {
             if [.accept,.menu,.map,.back,.rt,.lt].contains(key) { showingSources=false }
+            return
+        }
+        if let survey {
+            switch key {
+            case .map,.back,.menu: back()
+            case .rt,.lt: showingSources=true
+            default: survey.input(key)
+            }
             return
         }
         switch key {
@@ -242,14 +277,14 @@ struct RoadRegion: Sendable {
     }
 }
 
-private let rtInk = Color(red:0.024,green:0.147,blue:0.14)
-private let rtPine = Color(red:0.047,green:0.229,blue:0.201)
-private let rtNight = Color(red:0.018,green:0.111,blue:0.108)
-private let rtCream = Color(red:1,green:0.975,blue:0.873)
-private let rtGold = Color(red:1,green:0.77,blue:0.191)
-private let rtMint = Color(red:0.57,green:0.88,blue:0.73)
-private func rtFace(_ n:Double)->Font { .custom("Lato-Black",fixedSize:n) }
-private func rtTitle(_ n:Double)->Font { .custom("Lato-HeavyItalic",fixedSize:n) }
+let rtInk = Color(red:0.024,green:0.147,blue:0.14)
+let rtPine = Color(red:0.047,green:0.229,blue:0.201)
+let rtNight = Color(red:0.018,green:0.111,blue:0.108)
+let rtCream = Color(red:1,green:0.975,blue:0.873)
+let rtGold = Color(red:1,green:0.77,blue:0.191)
+let rtMint = Color(red:0.57,green:0.88,blue:0.73)
+func rtFace(_ n:Double)->Font { .custom("Lato-Black",fixedSize:n) }
+func rtTitle(_ n:Double)->Font { .custom("Lato-HeavyItalic",fixedSize:n) }
 
 struct RoadTripsView: View {
     let state:Dashboard
@@ -280,6 +315,8 @@ struct RoadTripsView: View {
         }
     }
     private var subtitle:String {
+        if trips.surveyUnavailable { return "Terrain map unavailable" }
+        if trips.study(at:trips.index) != nil { return "3D route preview   ·   In development" }
         if route != nil { return current.playable ? current.detail:"Proposed stop  ·  Preview only" }
         switch trips.section {
         case .trips:
@@ -296,7 +333,9 @@ struct RoadTripsView: View {
             let factor=min(geo.size.width/1220,geo.size.height/786)
             ZStack {
                 LinearGradient(colors:[rtInk,rtNight],startPoint:.topLeading,endPoint:.bottomTrailing)
-                if !pins.isEmpty {
+                if let survey=trips.survey {
+                    RoadSurveyView(survey:survey,state:state,back:trips.back).id(ObjectIdentifier(survey))
+                } else if !pins.isEmpty {
                     VStack(spacing:17) {
                         header.frame(height:74)
                         HStack(alignment:.top,spacing:20) {
@@ -382,7 +421,8 @@ struct RoadTripsView: View {
         VStack(alignment:.leading,spacing:7) {
             let n=pins.filter(\.playable).count
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-            Text(pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
+            Text(trips.study(at:1) != nil ? "Open a terrain preview to follow the proposed route from the first turn to the finish." :
+                pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
         }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(rtNight.opacity(0.62),in:RoundedRectangle(cornerRadius:13))
@@ -402,7 +442,7 @@ struct RoadTripsView: View {
                     Text(p.name).font(rtFace(compact ? 16:17)).lineLimit(route != nil ? 2:1)
                         .minimumScaleFactor(0.79).multilineTextAlignment(.leading)
                     if tall {
-                        Text(area ? p.detail:p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):"Proposed")
+                        Text(area ? p.detail:p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
                             .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
                     }
                 }
@@ -411,6 +451,8 @@ struct RoadTripsView: View {
                     Image(systemName:"flag.checkered").font(.system(size:15,weight:.bold))
                 } else if (area || compact || route != nil) && p.explore != nil {
                     Image(systemName:"figure.hiking").font(.system(size:16,weight:.bold))
+                } else if trips.study(at:i) != nil {
+                    Image(systemName:"mountain.2.fill").foregroundStyle(active ? rtInk:rtMint)
                 } else if active { Image(systemName:"chevron.right").font(.system(size:13,weight:.heavy)) }
             }.padding(.horizontal,10).frame(height:height).frame(maxWidth:.infinity)
                 .foregroundStyle(active ? rtNight:rtCream)
@@ -453,6 +495,7 @@ struct RoadTripsView: View {
                 }
             }
             Text("Itineraries show stop order. Pin locations are approximate and lines do not follow actual roads.").font(rtFace(18))
+            Text("Mojave previews  ·  USGS 3DEP and Parkbound field studies. Relief is exaggerated. These fictional routes are for the game only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
                 .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)

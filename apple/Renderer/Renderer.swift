@@ -200,7 +200,8 @@ final class Renderer {
         self.queue = queue
         queue.label = "Parkbound"
         let preferred = highDetail ? [4, 2] : [2, 4]
-        let coverage = assets.race == nil ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
+        let utah = assets.ground.code == "VOGS"
+        let coverage = assets.race == nil && !utah ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
         samples = coverage
         func pipeline(_ vertex: String, _ fragment: String? = nil, color: MTLPixelFormat = .rgba16Float,
                       depthTest: Bool = true, translucent: Bool = false) throws -> MTLRenderPipelineState {
@@ -287,8 +288,7 @@ final class Renderer {
                 origin:other.isWalk ? .zero:V3(10320,46,1800),light:pattern(other.transport,"Companion irradiance",size:2048),
                 leaves:plants,probe:other.probeRect,height:other.probeHeight)
         } else { companion=nil }
-        let utah = assets.ground.code == "VOGS"
-        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,ground:assets.ground):nil
+        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,ground:assets.ground,samples:coverage):nil
         secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0,samples:coverage) }
         contact = try map(assets.race == nil || split ? 1024 : (highDetail ? 2048 : 1536),"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
@@ -301,7 +301,7 @@ final class Renderer {
         clouds = try MTKTextureLoader(device:device).newTexture(data:assets.sky,options:[.SRGB:assets.race != nil || walkIndex != nil,.generateMipmaps:true,.origin:MTKTextureLoader.Origin.topLeft])
         slopeMap = try Self.gradients(device:device,queue:queue,library:library,stone:stone)
         tracks = try Tracks(device:device,library:library)
-        dust = try Dust(device:device,library:library)
+        dust = try Dust(device:device,library:library,samples:coverage)
         horizon = try utah ? nil : Horizon(device:device,library:library,content:assets.content)
         coat = try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:assets.actor,samples:coverage)
         if let race = assets.race {
@@ -367,7 +367,8 @@ final class Renderer {
             return V4(h,movement)
         }
         return Frame(viewProjection:clip, inverseViewProjection:clip.inverse,
-                     sunView:sunlight(anchor,sun:sun,radius:66), closeView:sunlight(p,sun:sun,radius:2.4),
+                     sunView:sunlight(anchor,sun:sun,radius:66,staticRaceMapSize:ground.code == "VOGS" ? shadows.width:0),
+                     closeView:sunlight(p,sun:sun,radius:2.4),
                      model:matrix_identity_float4x4, eye:V4(eye,1),sun:V4(sun,0),
                      kart:V4(p,1),motion:V4(Float(pose.spinDistance),Float(pose.steer),Float(pose.charge),Float(actor)),
                      leftRear:hub(0,pose.wheelRL),rightRear:hub(1,pose.wheelRR),
@@ -484,7 +485,7 @@ final class Renderer {
         defer { if drawable != nil && !committed { frames.signal() } }
         guard let color = descriptor.colorAttachments[0].texture,
               let command = queue.makeCommandBuffer() else { throw ParkContentError.invalid("Metal command buffer") }
-        command.label = race?.route.code ?? "Skull Rock drive"
+        command.label = race?.route.code ?? ground.code+" drive"
         if eyeState.film?.scene.width != color.width || eyeState.film?.scene.height != color.height {
             eyeState.previous = nil
             eyeState.film = nil
@@ -504,7 +505,7 @@ final class Renderer {
         if let walkIndex { f.race = V4(Float(walkIndex+1),1,0,Float(pose.ticks)/120) }
         f.weather = conditions.uniforms
         let seconds = race.map { $0.raceTime } ?? Double(pose.ticks)/120
-        // In race passes clock.w enables fractional foliage coverage. A
+        // In multisampled passes clock.w enables fractional foliage coverage. A
         // single-sample fallback must still discard transparent pixels.
         f.clock = V4(Float(seconds+finishTime),Float(conditions.time),Float(conditions.phenomenon),samples > 1 ? 1:0)
         if seat == 0 {
@@ -523,14 +524,14 @@ final class Renderer {
         snapshot.model = model
         if let prior = eyeState.previous, let tick = previousTick, pose.ticks >= tick, pose.ticks-tick <= 16,
            simd_length(prior.eye-f.eye) < (race == nil ? 1.35:5.0), abs(prior.lens.z-f.lens.z)<0.45,
-           (race == nil || dot(direction(prior.viewProjection),direction(f.viewProjection))>0.85) {
+           (race == nil && f.race.x >= 0 || dot(direction(prior.viewProjection),direction(f.viewProjection))>0.85) {
             f.lastWorld = prior.viewProjection * f.inverseViewProjection
             f.lastKart = prior.viewProjection * prior.model * model.inverse * f.inverseViewProjection
             f.temporal.x = 1
         }
         // With multisampled geometry, a narrow phase supplies
         // new shading samples without moving fine silhouettes a pixel.
-        let span:Float = race == nil ? 1 : (f.temporal.x == 0 ? 0:0.16)
+        let span:Float = race == nil && f.race.x >= 0 ? 1 : (f.temporal.x == 0 ? 0:0.16)
         let jitter = Self.offsets[sampleIndex] * (span/16)
         f.temporal.y = Float(sampleIndex)
         f.temporal.z = jitter.x
@@ -618,7 +619,7 @@ final class Renderer {
         guard let pass = command.makeRenderCommandEncoder(descriptor:scene) else {
             throw ParkContentError.invalid("Metal scene encoder")
         }
-        pass.label = race?.route.code ?? "Afternoon • Skull Rock"
+        pass.label = race?.route.code ?? ground.code+" • "+Conditions.times[conditions.time]
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
         for (i, texture) in [shadows,contact,stone,loom,leaves,signs,nap,transport,clouds,slopeMap,mask,cedar].enumerated() {
             pass.setFragmentTexture(texture,index:i)

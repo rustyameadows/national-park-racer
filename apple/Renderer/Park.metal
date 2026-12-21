@@ -174,8 +174,8 @@ static float3 mesaSky(float3, constant Frame&, texture2d<float>, texture2d<float
 static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float>);
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {
-    float4 h = f.inverseViewProjection*float4(i.clip,.01,1);
-    float3 ray = normalize(h.xyz/h.w-f.eye.xyz);
+    float4 h = f.inverseViewProjection*float4(i.clip,f.race.x<0.f ? 0.f:.01f,1);
+    float3 ray = normalize(f.race.x<0.f ? h.xyz : h.xyz/h.w-f.eye.xyz);
     float3 c = f.race.x < 0. ? mesaSky(ray,f,clouds,stone) : f.race.x > 0. ? raceSky(ray,f,clouds,stone) : desertSky(ray,f.sun.xyz,clouds,stone);
     return half4(half3(changedSky(c,ray,f)),1);
 }

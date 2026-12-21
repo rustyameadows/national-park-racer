@@ -56,7 +56,9 @@ struct FieldbookView: View {
             }
         }
         .font(face(18)).buttonStyle(.plain).foregroundStyle(cream)
-        .task { await book.load() }
+        // Photo recall can close the album and open a case before the next
+        // redraw. A reused view must load the new book's photos and jobs.
+        .task(id:ObjectIdentifier(book)) { await book.load() }
     }
 
     private var heading: some View {

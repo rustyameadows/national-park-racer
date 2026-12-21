@@ -48,6 +48,7 @@ import simd
         let worker = RegionWorker(content:store,script:url.appendingPathComponent("region-worker.js"),code:"VOGS")
         #if UTAH_DRIVES
         let kart = try Drive(ground:ground,defaults:nil)
+        try checkCameraPrecision(atlas)
         try check(kart.freestyle.enabled && kart.freestyle.cards.count == atlas.stops.count,"Utah scoring default")
         #endif
         var metres = 0.0, samples = 0
@@ -105,12 +106,66 @@ import simd
         try check(ground.ready(initial) && abs(ground.elevation(initial)-startHeight)<0.001 &&
                   !ground.ready(atlas.stops[9].point),"Flight did not restore the original contact sheet")
         print("PASS •",samples,"guide samples •",Int(metres.rounded()),"m • 10 starts, 20 m lanes, kart and walker")
+        try checkRoots(worker)
         #if UTAH_DRIVES
         try check(kart.freestyle.hud.discovered == 10,"Ten Utah stamps")
         if !CommandLine.arguments.contains("--stamps-only") { try drives(ground,atlas,worker) }
         #endif
     }
+    // At 3157 m along Moki Ascent the same plants used to jump from a
+    // 4 m support grid to a 1 m sheet. Compare the visible roots after the
+    // close fade and before the survey perimeter. Ignore authored clasts.
+    static func checkRoots(_ worker:RegionWorker) throws {
+        func placed(_ x:Double) throws -> [SIMD3<Float>:Float] {
+            let patch=try worker.prepareSync(x:x,z:-128)
+            var result=[SIMD3<Float>:Float]()
+            let center=SIMD2<Float>(222,-152)
+            try check(patch.mesaRoots.count==patch.actors.count/40,"No Utah render roots")
+            patch.actors.withUnsafeBytes { raw in
+                let a=raw.bindMemory(to:Float.self)
+                for (i,root) in patch.mesaRoots.enumerated() {
+                    let n=i*10, p=SIMD2(a[n+1],a[n+3])
+                    let d=simd_distance(p,center)
+                    guard (90...194).contains(d), root.y==0 || d<root.y else { continue }
+                    let mesh=patch.meshNames[Int(a[n])]
+                    guard mesh.hasPrefix("cedar") || mesh.hasPrefix("scrub") || mesh.hasPrefix("ledge") else { continue }
+                    result[SIMD3(p,a[n])]=a[n+2]+root.x
+                }
+            }
+            return result
+        }
+        let old=try placed(256), new=try placed(192)
+        var count=0, worst:Float=0
+        for (id,y) in old {
+            guard let next=new[id] else { continue }
+            worst=max(worst,abs(next-y))
+            count+=1
+        }
+        try check(count>1000 && worst<0.01,"Mobile root on the Dugway • \(count) matched, \(worst) m")
+        print("PASS •",count,"matched Moki Ascent plants and rocks • greatest movement",worst,"m")
+    }
     #if UTAH_DRIVES
+    /// Project the optical axis at every arrival and through a full pan.
+    /// Translation must have no effect on where a direction lands in UHD.
+    static func checkCameraPrecision(_ atlas:ParkAtlas) throws {
+        let lens:Float = 22 * .pi / 180
+        let projection = perspective(aspect:16.0/9.0,fov:lens)
+        var worst:Float = 0
+        for stop in atlas.stops {
+            let eye = V3(Float(stop.x),172,Float(stop.z))
+            for i in 0..<360 {
+                let angle = Float(i) * .pi / 180
+                let ray = normalize(V3(sin(angle),-0.19,-cos(angle)))
+                let camera = Sight(eye:eye,direction:ray,fov:lens,showKart:false)
+                let clip = projection * (camera.view.1 * V4(ray,0))
+                let error = hypot(1920*clip.x,1080*clip.y)/clip.w
+                try check(error.isFinite && error>=0 && error<0.01,"Optical axis moved at "+stop.name)
+                worst = max(worst,error)
+            }
+        }
+        print("PASS • 4K camera bearings • maximum center error",worst,"pixels")
+    }
+
     static func stamp(_ kart:Drive,_ stop:ParkAtlas.Stop) throws {
         let fs = kart.freestyle
         let card = fs.cards[stop.i]

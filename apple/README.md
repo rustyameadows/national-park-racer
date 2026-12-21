@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.8.1
+# PARKBOUND for Mac · 0.8.2
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -16,6 +16,7 @@ Press **M at the desk** or click **Road trips**. From the Explore picker, use **
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
 - The US overview and ten regional maps show **40 proposed stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race keeps all 13 existing races.
+- Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop. These are terrain previews. Driving and racing are unavailable at these three stops.
 - The Explore page shows seven candidates. Joshua Tree, Southern Utah, Olympic and Yosemite open into the current game. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
@@ -260,7 +261,7 @@ Run these from the repository root. For the three regional terrain exports, run 
 ```sh
 apple/Tools/test.sh
 apple/Tools/test.sh --metal
-REGION_ALL_STARTS=1 apple/Tests/test-region-worker.sh JOTR
+REGION_ALL_STARTS=1 apple/Tests/test-region-worker.sh JOTR VOGS
 apple/Tests/test-region-contacts.sh
 apple/Tests/test-guide-handoff.sh
 apple/Tests/test-atlas.sh
@@ -273,7 +274,7 @@ For individual checks and recordings, use the built executable.
 
 ```sh
 game=apple/.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/MacOS/Parkbound
-"$game" --menu-smoke /tmp/ParkboundMenus
+"$game" --menu-smoke /tmp/ParkboundMenus --4k
 "$game" --freestyle-smoke /tmp/ParkboundFreestyle --film
 "$game" --freestyle-trailer /tmp/ParkboundCut --proof
 "$game" --race-smoke /tmp/ParkboundRaces --all-courses
@@ -296,7 +297,7 @@ xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" -O -parse
 "$game" --region-smoke /tmp/ParkboundJoshua --film
 "$game" --region-smoke /tmp/ParkboundEast --east
 "$game" --region-smoke /tmp/ParkboundUtah --utah --viewpoints geography/fieldwork/cedar-mesa/cameras.json --film
-"$game" --window-smoke --utah
+"$game" --window-smoke --utah --4k
 "$game" --smoke /tmp/SkullRock --road
 "$game" --window-smoke
 ```
@@ -312,6 +313,17 @@ For a quick handoff, `--sample-film` renders 11 seconds of Utah. It records the 
 The regional checks exercise 25 Joshua Tree starts, campsite travel and undo, or 10 Southern Utah arrivals. The flight check covers controller input, keyboard, safe landings, undo, walking and postcards across six destinations. The window check needs focus. Controller snapshots validate software input. Physical pairing, labels and vibration still need hardware checks.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
+
+### Checking Utah at 4K
+
+From the repo root, run the signed app through all ten starts, both camera heights, changing light and weather, the HUD, menu, maps, controller snapshots and a short film. The optional crossing sweep drives every guide to its end. The live section needs focus and takes about three minutes. Run it without other rendering jobs.
+
+```sh
+app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
+apple/Tests/Utah4K.sh "$app" apple/.build/Review --crossings --live
+```
+
+For a specific transition use `--region-smoke <output> --utah --4k --crossings --drive-index 8` on the executable. The index runs from 0 to 9. A paired render fixes the pose, exposure and sample pattern, changes the loaded terrain and checks how much of the upper 45% shifts by over 12 brightness levels. The two retained PNGs show the largest change on each route. The JSON contains the position and elevation change at every crossing. To compare two complete runs use `python3 -B apple/Tests/test-utah-crossings.py "$app/Contents/Resources/bundles/VOGS-atlas.json" <output> --baseline <previous-output>`. Use the Crossings directory for each argument. The script rejects mismatched routes.
 
 ### Checking race motion
 
