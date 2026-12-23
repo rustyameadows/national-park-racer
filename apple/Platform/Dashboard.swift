@@ -101,7 +101,8 @@ struct Trip: Codable, Equatable {
         if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data,forKey:Self.key) }
     }
 }
-enum GameAction {
+enum GameAction: Equatable {
+    case layout(PadLayout)
     case switchInputs, launchRace, explore, resume, replay, desk, toggleMap, center, changeView, takeover, quit, pulse, studio
 }
 enum Screen: Equatable {
@@ -259,6 +260,15 @@ enum Screen: Equatable {
     var padKind = PadKind.generic
     var wantsPad = false
     var testingSeat = 0
+    var padLayout = PadLayout.automatic
+    var savesLayout = false
+    var compactPad: Bool { pad && padKind.isCompact }
+    func nextLayout() {
+        guard mode == .tester, padName != nil else { return }
+        let choices = PadLayout.allCases
+        let index = choices.firstIndex(of:padLayout) ?? 0
+        command(.layout(choices[(index+1)%choices.count]))
+    }
     var vibrating = false
     var reading = PadReading()
     var speed = 0
@@ -308,8 +318,10 @@ enum Screen: Equatable {
         case .north: padKind.north
         case .rb: padKind.shoulder
         case .lb: padKind.leftShoulder
-        case .lt: padKind.isPS ? "L2" : padKind == .nintendo ? "ZL":"LT"
-        case .rt: padKind.isPS ? "R2" : padKind == .nintendo ? "ZR":"RT"
+        case .l3: padKind.isCompact ? "Select + A" : "L3"
+        case .r3: padKind.isCompact ? "Select + B" : "R3"
+        case .lt: padKind.isCompact ? "Select + L" : padKind.isPS ? "L2" : padKind == .nintendo ? "ZL":"LT"
+        case .rt: padKind.isCompact ? "Select + R" : padKind.isPS ? "R2" : padKind == .nintendo ? "ZR":"RT"
         case .menu: padKind.start
         case .map: padKind.view
         default: key.rawValue.uppercased()
@@ -473,7 +485,7 @@ enum Screen: Equatable {
         }
         if mode == .tester {
             if key == .menu { goBack() }
-            if key == .accept { command(.pulse) }
+            if key == .accept && vibrating { command(.pulse) }
             return
         }
         if case .failed = mode { if [.back,.accept,.menu].contains(key) { command(.desk) }; return }

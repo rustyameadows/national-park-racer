@@ -1,4 +1,4 @@
-# PARKBOUND for Mac · 0.9.0
+# PARKBOUND for Mac · 0.9.1
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
@@ -45,6 +45,30 @@ These tables use standard Xbox labels. Follow the device prompts for PlayStation
 In setup, use ↑ / ↓ to choose a row and ← / → to change it. Return or A opens a picker or activates the highlighted action. Menu starts the prepared race or opens the split lobby. Escape or B goes back from a picker. **Escape at the desk quits the game.** If your Mac uses F1–F3 for system controls, hold Fn with the function key.
 
 Connect an extended controller over Bluetooth or USB. **Controls** has two pages. Switch with Tab or either shoulder. In **Test controller**, move the sticks, squeeze the triggers and press buttons to see the input. A tests vibration on supported hardware. Menu or Escape leaves the tester. **Settings** controls auto gas, sound, hints, rendering quality and vibration. Losing focus or disconnecting an active controller pauses play.
+
+### 8BitDo Zero 2 and controllers without sticks
+
+Connect the Zero 2 in Mac mode (**A + Start**). On the desk, press **Start** to open **Controls** and choose **Test controller**. If macOS initially reports a PlayStation controller, use the lower face button (printed B) to enter the tester, or click it. Press **L + R** together, use **Tab**, or click **8BitDo Zero 2**. Check that each printed letter lights up on the diagram. Use **D-pad · ABXY** for a compact pad with A at the bottom, or **Automatic** to restore the original layout. Press Start or Esc to leave.
+
+Press a button on the controller you want to configure. The layout follows that controller when players swap seats. Parkbound remembers a single identifiable Bluetooth DS4 profile on this Mac, since the Zero 2 can advertise itself as a wireless DualShock 4. If macOS presents indistinguishable pads, the tester shows **Layout for this connection**. In that case, choose the layout on each pad for the current session.
+
+| Compact controls | Action |
+| --- | --- |
+| D-pad | Choose menus, steer, walk or fly. Up and down also work as pedals in the kart. |
+| A / B | Select / back in menus. Gas / brake and reverse in the kart. |
+| X / Y on the desk | Explore / Watch. Select opens Road trips. |
+| X / Y while driving | Look back / boost |
+| L / R | Item / drift in races. Either shoulder jumps or tricks in Explore. |
+| Start | Pause. Use the D-pad and A to choose a row. B resumes. |
+| Select | Tap for the map. Hold it **first** for the shortcuts below. |
+| Select + A / B | Step out or get in / recenter |
+| Select + X | Tap X for the view, hold X for free camera |
+| Select + Y | Tap Y for the automatic driver or guide, hold Y in Explore for Lost & Found or sites |
+| X + D-pad | Look on foot or in flight. Pan the map or move its cursor. |
+| L / R in flight | Descend / rise. Hold both for speed. Select + X / Y zooms. |
+| X / Y in flight | Tap for a postcard / pin. A lands, B returns. |
+| Select + A / B on the atlas | Find me / whole park |
+| Select + L / R on the trail map | Open the park atlas / travel to the cursor |
 
 ## Racing
 

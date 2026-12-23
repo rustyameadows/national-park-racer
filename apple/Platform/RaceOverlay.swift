@@ -197,23 +197,25 @@ struct RaceOverlay: View {
                     if !visit.lookouts.isEmpty { key(state.pad ? state.padKind.leftShoulder+" / "+state.padKind.shoulder:"Q / E","Views") }
                     key(state.pad ? state.padKind.west:"O","Postcard")
                 } else {
-                    key(state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
-                    key(state.pad ? "L3":"V",visit.walking ? "Drive":"Step out")
-                    key(state.pad ? "Hold ↑":"Tab","Free camera")
-                    if visit.inDesert { key(state.pad ? "↓":"G","Guide") }
-                    else { key(state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites") }
+                    key(state.compactPad ? "D-pad" : state.pad ? (visit.walking ? "Left stick":state.ok):"WASD",visit.walking ? "Walk":"Drive")
+                    key(state.pad ? state.buttonLabel(.l3):"V",visit.walking ? "Drive":"Step out")
+                    key(state.compactPad ? "Select + hold X" : state.pad ? "Hold ↑":"Tab","Free camera")
+                    if state.compactPad && visit.walking { key("X + D-pad","Look") }
+                    else if visit.inDesert { key(state.compactPad ? "Select + Y" : state.pad ? "↓":"G","Guide") }
+                    else { key(state.compactPad ? "Select + hold Y" : state.pad ? "Hold ↓":"L",visit.isWalk ? "Journal":"Sites") }
                 }
                 key(state.pad ? state.padKind.view:"M","Map")
-                key(state.pad ? state.padKind.start+" + "+state.padKind.north:"Y","Activities")
+                if !state.compactPad { key(state.pad ? state.padKind.start+" + "+state.padKind.north:"Y","Activities") }
+                else { key("Start","Pause") }
             }.padding(.horizontal,16).frame(height:44).background(fir.opacity(0.9),in:RoundedRectangle(cornerRadius:14))
         } else if state.race?.watching == true {
             HStack(spacing:17) {
                 Label("Watching " + state.name,systemImage:"eye.fill").foregroundStyle(amber)
-                key(state.pad ? "↓":"G","Take over")
+                key(state.compactPad ? "Select + Y" : state.pad ? "↓":"G","Take over")
             }.padding(.horizontal,17).frame(height:46).background(fir.opacity(0.94),in:Capsule())
         } else if state.trip.hints && (state.race?.elapsed ?? 0) < 4 {
             HStack(spacing:19) {
-                key(state.pad ? state.padKind.confirm(swapped:state.trip.swap) : "WASD","Drive")
+                key(state.compactPad ? "D-pad" : state.pad ? state.padKind.confirm(swapped:state.trip.swap) : "WASD","Drive")
                 key(state.pad ? state.padKind.shoulder : "Space",state.race == nil ? "Jump" : "Drift")
                 if state.race?.rules != .driving {
                     key(state.pad ? state.padKind.north : "Shift","Boost")

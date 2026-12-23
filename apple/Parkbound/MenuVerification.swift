@@ -145,6 +145,7 @@ import SwiftUI
         try capture("Stamp hint",small:true)
         state.outings.panel = nil
         try GameView.verifyPair()
+        try GameView.verifyCompact()
         try check(mph(160.9344) == 100 && mph(100) == 62 && mph(0) == 0,"mph conversion")
         let oldTrip = try JSONEncoder().encode(Trip())
         let migrated = try JSONDecoder().decode(Trip.self,from:oldTrip)
@@ -159,6 +160,9 @@ import SwiftUI
         state.join(0,.accept)
         state.join(1,.accept)
         try capture("Two controllers")
+        state.devices[0] = "8BitDo Zero 2"
+        state.layouts[0] = .zero2
+        try capture("Mixed pads")
         state.join(1,.menu)
         try check(request == .launchRace,"race after both players ready")
         state.devices = []
@@ -299,6 +303,29 @@ import SwiftUI
         button(pad.buttonA)
         try check(state.mode == .tester,"tester")
         try capture("Controller")
+        state.padName = "8BitDo Zero 2"
+        state.padKind = .zero2
+        state.padLayout = .zero2
+        state.savesLayout = true
+        state.wantsPad = true
+        state.devices = ["8BitDo Zero 2",""]
+        state.reading.keys = [.right,.accept,.rb]
+        try capture("Zero 2")
+        state.screen(.controls)
+        try capture("Zero 2 controls")
+        state.controlsPage = 1
+        try capture("Zero 2 camera")
+        state.controlsPage = 0
+        state.screen(.desk,2)
+        try capture("Zero 2 desk")
+        state.screen(.tester)
+        state.padName = nil
+        state.padKind = .generic
+        state.padLayout = .automatic
+        state.savesLayout = false
+        state.wantsPad = false
+        state.devices = []
+        state.reading = PadReading()
         button(pad.buttonMenu)
         move(1,0)
         button(pad.buttonA)

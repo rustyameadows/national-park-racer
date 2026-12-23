@@ -541,6 +541,10 @@ struct ReplayHUD: View {
     private func hint(_ key:PadKey,_ text:String) -> String { state.pad ? state.buttonLabel(key):text }
     private var cameraHelp: String {
         if !outing.tip.isEmpty { return outing.tip }
+        if state.compactPad {
+            return outing.fixed ? "D-pad   Fly    ·    X + D-pad   Look    ·    Select + L / R   Height    ·    Select + B   Follow"
+                                : "X + D-pad   Orbit    ·    ↑ ↓   Zoom    ·    Select + B   Free camera"
+        }
         if outing.fixed {
             return state.pad ? "Left stick   Fly    ·    Triggers   Height    ·    R3   Follow":"WASD   Fly    ·    Q / E   Height    ·    C   Follow"
         }

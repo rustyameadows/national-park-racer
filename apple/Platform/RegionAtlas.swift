@@ -89,7 +89,7 @@ struct RegionIndex: View {
                     Image(systemName:"chevron.down").frame(width:26,height:22)
                 }.accessibilityLabel("Next seven")
                 Spacer()
-                Button { s.mapKey(.r3) } label: { Text((state.pad ? "R3":"Home")+"   Whole park") }
+                Button { s.mapKey(.r3) } label: { Text((state.pad ? state.buttonLabel(.r3):"Home")+"   Whole park") }
             }.font(atlasFace(15)).foregroundStyle(celadon).padding(.horizontal,4)
         }.frame(width:465,height:495,alignment:.topLeading)
     }

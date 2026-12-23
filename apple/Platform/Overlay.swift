@@ -200,7 +200,7 @@ struct Overlay: View {
             HStack(spacing:10) {
                 Image(systemName:"map.fill")
                 Text("Road trips").font(fast(23))
-                Text(state.pad ? (state.mode == .desk ? state.buttonLabel(.rt)+" · ":"")+state.buttonLabel(.map):(state.mode == .desk ? "M":"Y")).font(deskFont(14)).padding(6)
+                Text(state.pad ? (state.mode == .desk && !state.compactPad ? state.buttonLabel(.rt)+" · ":"")+state.buttonLabel(.map):(state.mode == .desk ? "M":"Y")).font(deskFont(14)).padding(6)
                     .foregroundStyle(pine).background(sun,in:RoundedRectangle(cornerRadius:6))
             }.padding(.horizontal,17).frame(height:50).foregroundStyle(paper)
                 .background(pine.opacity(0.96),in:Capsule())
@@ -242,14 +242,24 @@ struct Overlay: View {
                     }
                 }
                 HStack(spacing:16) {
-                    key("← →",state.course.title)
-                    key("↑ ↓",state.name)
-                    Text(state.levels[state.trip.level]+"   ·   "+state.rulesName+"   ·   "+(state.trip.lastRow ? "12th":"5th"))
-                        .foregroundStyle(moss).font(deskFont(16))
-                    Spacer()
-                    key(state.pad ? state.buttonLabel(.rt):"E","Explore")
-                    key(state.pad ? state.buttonLabel(.north):"Tab","Watch")
-                    key(state.ok,"Race")
+                    if state.compactPad {
+                        Label(state.padName ?? "D-pad",systemImage:"gamecontroller.fill").foregroundStyle(moss)
+                        Spacer()
+                        key("D-pad","Choose")
+                        key("X","Explore")
+                        key("Y","Watch")
+                        key("Start","Controls")
+                        key(state.ok,"Select")
+                    } else {
+                        key("← →",state.course.title)
+                        key("↑ ↓",state.name)
+                        Text(state.levels[state.trip.level]+"   ·   "+state.rulesName+"   ·   "+(state.trip.lastRow ? "12th":"5th"))
+                            .foregroundStyle(moss).font(deskFont(16))
+                        Spacer()
+                        key(state.pad ? state.buttonLabel(.rt):"E","Explore")
+                        key(state.pad ? state.buttonLabel(.north):"Tab","Watch")
+                        key(state.ok,"Race")
+                    }
                 }.frame(height:42)
             }.padding(.horizontal,39).padding(.bottom,20)
         }.clipped()
@@ -405,7 +415,10 @@ struct Overlay: View {
         VStack(alignment:.leading,spacing:11) {
             label(state.disconnected ? (state.missing.isEmpty ? "Controller disconnected" : "Reconnect " + state.missing.sorted().map { "P\($0+1)" }.joined(separator:" + ")) : (state.race == nil ? state.exploringStop.title : state.course.title))
             Text(state.race == nil ? "Visit paused":"Race paused").font(fast(45))
-            if state.race == nil {
+            if state.compactPad {
+                Text(state.race == nil ? "↑ ↓   Choose   ·   X   Postcard   ·   B   Resume" : "↑ ↓   Choose   ·   A   Select   ·   B   Resume")
+                    .font(deskFont(16)).foregroundStyle(moss)
+            } else if state.race == nil {
                 Text(state.pad ? state.buttonLabel(.west)+"   Postcard    ·    ↑ ↓   Zoom    ·    ← →   Sky":"O   Postcard    ·    ±   Zoom    ·    N / F   Sky").font(deskFont(16)).foregroundStyle(moss)
             } else {
                 Text((state.race?.rules == .full ? "Items on":"Items off")+"    ·    Auto gas "+(state.trip.autoGas ? "on":"off")+"    ·    Rumble "+(state.trip.rumble ? "on":"off")).font(deskFont(16)).foregroundStyle(moss)
@@ -456,7 +469,7 @@ struct Overlay: View {
                 Button { state.command(.desk) } label: { key(state.back,"Close") }.focusable(false)
             }.padding(20).background(pine.opacity(0.85),in:RoundedRectangle(cornerRadius:20))
             Spacer()
-            Text("1–8   "+StudioRig.details[state.studioDetail]+"      ·      V   "+StudioRig.angles[state.studioIndex]+"      ·      ← →   Driver      ·      Space   Replay")
+            Text(state.compactPad ? "← →   Details    ·    L / R   Driver    ·    X + D-pad   Orbit    ·    Select + A   Replay" : "1–8   "+StudioRig.details[state.studioDetail]+"      ·      V   "+StudioRig.angles[state.studioIndex]+"      ·      ← →   Driver      ·      Space   Replay")
                 .font(fast(22)).padding(.horizontal,24).padding(.vertical,12).background(pine.opacity(0.9),in:Capsule())
         }.padding(22)
     }
@@ -466,29 +479,30 @@ extension Overlay {
     private var controls: some View {
         let p = state.padKind
         let pad = state.padName == nil ? PadKind.xbox : p
+        let compact = pad.isCompact
         let entries = state.controlsPage == 0 ? [
-            ["Accelerate / brake, then reverse","W / S",pad.confirm(swapped:false)+" / "+pad.cancel(swapped:false)],
-            ["Steer","A / D","Left stick or D-pad"],
+            ["Accelerate / brake, then reverse","W / S",compact ? "A / B or ↑ / ↓" : pad.confirm(swapped:false)+" / "+pad.cancel(swapped:false)],
+            ["Steer","A / D",compact ? "D-pad ← →":"Left stick or D-pad"],
             ["Drift in a race","Hold Space",pad.shoulder],
             ["Jump / trick in the air","Hold / tap Space","Either shoulder"],
             ["Use item","E",pad.leftShoulder],
-            ["Boost","Shift",pad.triggers+" or "+pad.north],
-            ["Look around / center","Drag or arrows / R","Right stick / R3"],
-            ["View / look back","Z / hold X","D-pad ↑ / hold "+pad.west],
+            ["Boost","Shift",compact ? "Y":pad.triggers+" or "+pad.north],
+            ["Look around / center","Drag or arrows / R",compact ? "X + D-pad on foot / Select + B":"Right stick / R3"],
+            ["View / look back","Z / hold X",compact ? "Select + X / hold X":"D-pad ↑ / hold "+pad.west],
             ["Map / pause","M / P or Esc",pad.view+" / "+pad.start],
-            ["Night / weather","N / F","Explore pause ← / →"],
-            ["Auto drive / guide","G","D-pad ↓"]
+            ["Night / weather","N / F",compact ? "Pause → Light or Weather":"Explore pause ← / →"],
+            ["Auto drive / guide","G",compact ? "Select + Y":"D-pad ↓"]
         ] : [
-            ["Step out / get in","V","L3"],
-            ["Free camera","Tab","Hold D-pad ↑"],
-            ["Move on foot or in flight","W A S D","Left stick"],
+            ["Step out / get in","V",compact ? "Select + A":"L3"],
+            ["Free camera","Tab",compact ? "Select + hold X":"Hold D-pad ↑"],
+            ["Move on foot or in flight","W A S D",compact ? "D-pad":"Left stick"],
             ["Rise / descend","E / Q",pad.shoulder+" / "+pad.leftShoulder],
-            ["Fly faster","Shift",pad.triggers],
+            ["Fly faster","Shift",compact ? "L + R":pad.triggers],
             ["Pin / land / return","Space / Enter / Tab",pad.north+" / "+pad.confirm(swapped:false)+" / "+pad.cancel(swapped:false)],
-            ["Mouse look / zoom","C / wheel or ±","Right stick / ↑ ↓ in flight"],
-            ["Lost & Found","L","Hold D-pad ↓"],
+            ["Mouse look / zoom","C / wheel or ±",compact ? "X + D-pad / Select + X or Y":"Right stick / ↑ ↓ in flight"],
+            ["Lost & Found","L",compact ? "Select + hold Y":"Hold D-pad ↓"],
             ["Track / start nearby in journal","Enter / I",pad.confirm(swapped:false)+" / "+pad.west],
-            ["Return to trail / undo travel","T / U","On map, ← / L3"],
+            ["Return to trail / undo travel","T / U",compact ? "On map, ← / Select + A":"On map, ← / L3"],
             ["Postcard","O",pad.west+" in flight, tour or pause"]
         ]
         return VStack(spacing:13) {
@@ -502,7 +516,7 @@ extension Overlay {
             HStack(spacing:0) {
                 label("Action").frame(width:425,alignment:.leading)
                 label("Keyboard").frame(width:280,alignment:.leading)
-                label("Controller").frame(maxWidth:.infinity,alignment:.leading)
+                label(compact ? (state.padName ?? "D-pad"):"Controller").frame(maxWidth:.infinity,alignment:.leading)
             }.padding(.horizontal,25)
             VStack(spacing:0) {
                 ForEach(entries.indices,id:\.self) { i in
@@ -536,47 +550,140 @@ extension Overlay {
             Text(title).font(deskFont(16))
         }
     }
+    private func padButton(_ key:PadKey, _ label:String, _ width:CGFloat = 49, _ height:CGFloat = 49) -> some View {
+        let active = state.reading.keys.contains(key)
+        return Text(label).font(deskFont(height < 40 ? 14:21)).foregroundStyle(active ? ink:paper)
+            .frame(width:width,height:height)
+            .background(active ? sun:pine,in:RoundedRectangle(cornerRadius:width == height ? 25:10))
+            .overlay(RoundedRectangle(cornerRadius:width == height ? 25:10).stroke(active ? paper:ink,lineWidth:2))
+            .shadow(color:ink.opacity(0.3),radius:0,y:active ? 0:4)
+            .accessibilityValue(active ? "Pressed":"Released")
+    }
+    private var compactTest: some View {
+        let flipped = state.padKind.reversedFaces
+        return HStack(spacing:53) {
+            VStack(spacing:21) {
+                ZStack {
+                    HStack {
+                        padButton(.lb,"L",119,40)
+                        Spacer()
+                        padButton(.rb,"R",119,40)
+                    }.padding(.horizontal,36).offset(y:-120)
+                    RoundedRectangle(cornerRadius:85).fill(paper).frame(height:202)
+                        .overlay(RoundedRectangle(cornerRadius:85).stroke(sand,lineWidth:5))
+                    HStack(spacing:0) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius:9).fill(pine).frame(width:43,height:137)
+                            RoundedRectangle(cornerRadius:9).fill(pine).frame(width:137,height:43)
+                            ForEach([PadKey.up,.right,.down,.left],id:\.self) { key in
+                                let down = state.reading.keys.contains(key)
+                                Image(systemName:"arrowtriangle."+key.rawValue+".fill")
+                                    .font(.system(size:18,weight:.black)).foregroundStyle(down ? sun:paper)
+                                    .offset(x:key == .left ? -47:key == .right ? 47:0,
+                                            y:key == .up ? -47:key == .down ? 47:0)
+                            }
+                        }.frame(width:155)
+                        Spacer()
+                        HStack(spacing:8) {
+                            padButton(.map,"Select",65,30)
+                            padButton(.menu,"Start",61,30)
+                        }.offset(y:26)
+                        Spacer()
+                        ZStack {
+                            padButton(flipped ? .west:.north,flipped ? "X":"Y").offset(y:-48)
+                            padButton(flipped ? .accept:.back,flipped ? "A":"B").offset(x:48)
+                            padButton(flipped ? .back:.accept,flipped ? "B":"A").offset(y:48)
+                            padButton(flipped ? .north:.west,flipped ? "Y":"X").offset(x:-48)
+                        }.frame(width:155)
+                    }.padding(.horizontal,24)
+                }.frame(width:522,height:260)
+                Text(state.padName ?? "D-pad controller").font(fast(28))
+                Text("Press a button to see it light up.").foregroundStyle(moss)
+            }
+            VStack(alignment:.leading,spacing:17) {
+                label("Driving & exploring")
+                key("D-pad","Drive, walk or fly")
+                key("A / B","Gas / brake and reverse")
+                key("Y","Boost")
+                key("L / R","Jump or trick in Explore")
+                key("Select + A","Step out or get in")
+                key("Select + hold X","Free camera")
+                key("X + D-pad","Look on foot or in flight")
+                key("Select / Start","Map / pause")
+            }.frame(width:392,alignment:.leading)
+        }.frame(maxWidth:.infinity)
+    }
+    private var layoutPicker: some View {
+        HStack(spacing:12) {
+            label("Layout")
+            ForEach(PadLayout.allCases,id:\.self) { layout in
+                let chosen = state.padLayout == layout
+                Button { state.command(.layout(layout)) } label: {
+                    HStack(spacing:7) {
+                        if chosen { Image(systemName:"checkmark.circle.fill") }
+                        Text(layout.title).font(deskFont(17))
+                    }
+                    .foregroundStyle(chosen ? ink:paper).frame(width:177,height:44)
+                    .background(chosen ? sun:spruce,in:RoundedRectangle(cornerRadius:12))
+                }.focusable(false)
+            }
+            Spacer()
+            key(state.padKind.leftShoulder+" + "+state.padKind.shoulder+"  /  Tab","Change layout")
+        }
+    }
     private var controllerTest: some View {
         let r = state.reading
         let triggers = [r.triggers.x,r.triggers.y]
         return VStack(spacing:16) {
             heading("Test controller",state.padName == nil ? "Waiting for a controller" : "Pad \(state.testingSeat+1)  /  \(state.devices.filter { !$0.isEmpty }.count) connected",icon:"gamecontroller.fill")
-            HStack(spacing:50) {
-                VStack(spacing:13) {
-                    artwork((state.padName == nil ? "generic" : state.padKind.rawValue)+"-front.webp")
-                        .resizable().scaledToFit().padding(25).frame(width:490,height:320)
-                        .background(Color.white,in:RoundedRectangle(cornerRadius:23))
-                    Text(state.padName ?? "Connect via Bluetooth or USB").font(fast(26))
-                    Text(state.vibrating ? "Press confirm to test vibration" : "Move the sticks and press any button").foregroundStyle(moss)
+            if state.padName != nil { layoutPicker }
+            Spacer(minLength:0)
+            if state.padKind.isCompact {
+                compactTest
+            } else {
+                HStack(spacing:50) {
+                    VStack(spacing:13) {
+                        artwork((state.padName == nil ? "generic" : state.padKind.rawValue)+"-front.webp")
+                            .resizable().scaledToFit().padding(25).frame(width:490,height:320)
+                            .background(Color.white,in:RoundedRectangle(cornerRadius:23))
+                        Text(state.padName ?? "Connect via Bluetooth or USB").font(fast(26))
+                        Text(state.vibrating ? "Press confirm to test vibration" : "Move the sticks and press any button").foregroundStyle(moss)
+                    }
+                    VStack(spacing:26) {
+                        HStack(spacing:60) {
+                            stick("Left stick",r.left)
+                            stick("Right stick",r.right)
+                        }
+                        ForEach(0..<2,id:\.self) { i in
+                            HStack(spacing:14) {
+                                Text(i == 0 ? "Left trigger":"Right trigger").font(deskFont(16)).frame(width:115,alignment:.leading)
+                                GeometryReader { g in
+                                    Capsule().fill(moss.opacity(0.32))
+                                    Capsule().fill(sun).frame(width:g.size.width*CGFloat(triggers[i]))
+                                }.frame(height:11)
+                                Text("\(Int(triggers[i]*100))%").font(deskFont(15)).frame(width:47,alignment:.trailing)
+                            }
+                        }
+                        LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:4),spacing:9) {
+                            ForEach(PadKey.allCases,id:\.self) { button in
+                                let on = r.keys.contains(button)
+                                Text(state.buttonLabel(button)).font(deskFont(14)).frame(maxWidth:.infinity).frame(height:32)
+                                    .foregroundStyle(on ? pine:paper).background(on ? sun:spruce,in:RoundedRectangle(cornerRadius:8))
+                            }
+                        }
+                    }.frame(width:438)
                 }
-                VStack(spacing:26) {
-                    HStack(spacing:60) {
-                        stick("Left stick",r.left)
-                        stick("Right stick",r.right)
-                    }
-                    ForEach(0..<2,id:\.self) { i in
-                        HStack(spacing:14) {
-                            Text(i == 0 ? "Left trigger":"Right trigger").font(deskFont(16)).frame(width:115,alignment:.leading)
-                            GeometryReader { g in
-                                Capsule().fill(moss.opacity(0.32))
-                                Capsule().fill(sun).frame(width:g.size.width*CGFloat(triggers[i]))
-                            }.frame(height:11)
-                            Text("\(Int(triggers[i]*100))%").font(deskFont(15)).frame(width:47,alignment:.trailing)
-                        }
-                    }
-                    LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:4),spacing:9) {
-                        ForEach(PadKey.allCases,id:\.self) { button in
-                            let on = r.keys.contains(button)
-                            Text(state.buttonLabel(button)).font(deskFont(14)).frame(maxWidth:.infinity).frame(height:32)
-                                .foregroundStyle(on ? pine:paper).background(on ? sun:spruce,in:RoundedRectangle(cornerRadius:8))
-                        }
-                    }
-                }.frame(width:438)
             }
             Spacer()
-            Button { state.click(0,.menu) } label: {
-                key(state.padName == nil ? "Esc":state.padKind.start+"  /  Esc","Back to controls")
-            }.focusable(false)
+            HStack {
+                if state.padName != nil {
+                    Text(state.savesLayout ? "Layout saved on this Mac" : "Layout for this connection").foregroundStyle(moss)
+                    Spacer()
+                }
+                Button { state.click(0,.menu) } label: {
+                    key(state.padName == nil ? "Esc":state.padKind.start+"  /  Esc","Back to controls")
+                }.focusable(false)
+            }
         }.padding(.horizontal,60).padding(.vertical,39)
     }
 }
@@ -611,7 +718,8 @@ private extension Overlay {
         let style = state.layouts.indices.contains(index) ? state.layouts[index] : PadKind.generic
         let arrows = state.usesArrows(seat)
         let pick = connected ? style.confirm(swapped:state.trip.swap) : (!arrows ? "Space":"Enter")
-        let controls = connected ? "Stick to steer   ·   \(pick) gas   ·   \(style.shoulder) drift   ·   \(style.leftShoulder) item   ·   \(style.north) boost"
+        let steering = style.isCompact ? "D-pad" : "Stick to steer"
+        let controls = connected ? "\(steering)   ·   \(pick) gas   ·   \(style.shoulder) drift   ·   \(style.leftShoulder) item   ·   \(style.north) boost"
                                  : !arrows ? "WASD drive    ·    Space drift    ·    E item    ·    Shift boost"
                                  : "Arrows drive    ·    , drift    ·    / item    ·    . boost"
         let automatic = seat == 0 ? state.trip.autoGas : state.trip.secondGas
@@ -651,7 +759,7 @@ private extension Overlay {
                 }.frame(maxWidth:.infinity).frame(height:52).foregroundStyle(ready ? ink:paper)
                     .background(ready ? accent:pine,in:RoundedRectangle(cornerRadius:13))
             }.focusable(false).padding(.top,8)
-            Text(connected ? "Change driver with the stick or D-pad" : (!arrows ? "A  /  D   Change driver":"←  /  →   Change driver"))
+            Text(connected ? (style.isCompact ? "Change driver with the D-pad":"Change driver with the stick or D-pad") : (!arrows ? "A  /  D   Change driver":"←  /  →   Change driver"))
                 .font(deskFont(16)).foregroundStyle(moss)
         }.padding(23).frame(maxWidth:.infinity,maxHeight:.infinity).background(spruce,in:RoundedRectangle(cornerRadius:23))
             .overlay(RoundedRectangle(cornerRadius:23).strokeBorder(accent.opacity(ready ? 1:0.32),lineWidth:ready ? 4:2))

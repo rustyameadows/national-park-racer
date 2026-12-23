@@ -58,10 +58,11 @@ struct FlightHUD: View {
                 Spacer()
                 if state.trip.hints {
                     HStack(spacing:20) {
-                        key(state.pad ? "Left stick":"WASD","Fly")
+                        key(state.compactPad ? "D-pad" : state.pad ? "Left stick":"WASD","Fly")
+                        if state.compactPad { key("X + D-pad","Look") }
                         key(state.pad ? state.buttonLabel(.rb)+" / "+state.buttonLabel(.lb):"E / Q","Rise / descend")
-                        key(state.pad ? state.padKind.triggers:"Shift","Faster")
-                        key(state.pad ? "↑ ↓":"±","Zoom")
+                        key(state.compactPad ? "L + R" : state.pad ? state.padKind.triggers:"Shift","Faster")
+                        key(state.compactPad ? "Select + X / Y" : state.pad ? "↑ ↓":"±","Zoom")
                         key(state.pad ? state.buttonLabel(.west):"O","Postcard")
                     }.padding(.horizontal,18).frame(height:44).background(fir.opacity(0.85),in:Capsule())
                 }

@@ -18,8 +18,8 @@ settings:
     CODE_SIGN_ENTITLEMENTS: Parkbound.entitlements
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 12
-    MARKETING_VERSION: 0.9.0
+    CURRENT_PROJECT_VERSION: 13
+    MARKETING_VERSION: 0.9.1
     SWIFT_OBJC_BRIDGING_HEADER: Core/Explore.h
     PRODUCT_BUNDLE_IDENTIFIER: com.rustyameadows.parkbound
     INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.games

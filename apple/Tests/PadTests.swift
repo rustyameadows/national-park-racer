@@ -65,6 +65,103 @@ import GameController
         pad.attach(nil,index:0)
         precondition(pad.takeTaps([]).isEmpty && native.buttonY.pressedChangedHandler == nil)
         print("PASS • sub-frame shoulder and boost taps, no duplicate edges or taps after disconnect")
+        // Reproduce the Zero 2 in Mac (A + Start) mode. The hardware's
+        // printed A/B/X/Y arrive as Apple's B/A/Y/X on the DS4 profile.
+        precondition(PadKind("DualShock 4 Wireless Controller") == .ps4)
+        precondition(PadKind("8BitDo Zero 2 gamepad") == .zero2)
+        precondition(!PadKind("8BitDo Pro 2").isCompact)
+        let small = GCController.withExtendedGamepad()
+        guard let gc = small.extendedGamepad else { fatalError("Missing compact test pad") }
+        pad.attach(small,index:0)
+        pad.choose(.zero2)
+        precondition(pad.kind == .zero2 && !pad.canVibrate && !pad.savesLayout)
+        func sample() -> PadReading { pad.read(swap:false,zone:0) }
+        for (key,button) in [(PadKey.accept,gc.buttonB),(.back,gc.buttonA),(.west,gc.buttonY),
+                             (.north,gc.buttonX),(.lb,gc.leftShoulder),(.rb,gc.rightShoulder),(.menu,gc.buttonMenu)] {
+            button.setValue(1)
+            precondition(sample().keys == [key])
+            button.setValue(0)
+        }
+        if let select = gc.buttonOptions {
+            select.setValue(1)
+            precondition(sample().keys == [.map])
+            select.setValue(0)
+        }
+        _ = pad.takeTaps([])
+        tap(gc.buttonX)
+        precondition(pad.takeTaps([]) == [.north] && gc.buttonY.pressedChangedHandler == nil)
+        gc.leftThumbstick.setValueForXAxis(-0.004,yAxis:0.004)
+        precondition(!sample().active)
+        for source in [gc.leftThumbstick,gc.dpad,gc.rightThumbstick] {
+            source.setValueForXAxis(1,yAxis:-1)
+            let digital = sample()
+            precondition(digital.keys == [.right,.down] && digital.left == .zero && digital.right == .zero)
+            let driving = pad.compact.route(digital,in:.drive)
+            precondition(driving.left == SIMD2(1,-1) && driving.keys.isEmpty)
+            source.setValueForXAxis(0,yAxis:0)
+            precondition(!sample().active)
+        }
+        gc.dpad.setValueForXAxis(0,yAxis:1)
+        gc.leftThumbstick.setValueForXAxis(0,yAxis:1)
+        precondition(sample().keys == [.up])
+        gc.leftThumbstick.setValueForXAxis(0,yAxis:-1)
+        precondition(!sample().active)
+        gc.dpad.setValueForXAxis(0,yAxis:0)
+        gc.leftThumbstick.setValueForXAxis(0,yAxis:0)
+        pad.choose(.dpad)
+        gc.buttonA.setValue(1)
+        precondition(sample().keys == [.accept])
+        gc.buttonA.setValue(0)
+        pad.choose(.automatic)
+        gc.leftThumbstick.setValueForXAxis(0.75,yAxis:0.9)
+        precondition(!pad.kind.isCompact && sample().left.x == 0.75 && sample().keys.isEmpty)
+        pad.attach(nil,index:0)
+        print("PASS • Zero 2 printed labels, all three direction reports, diagonals, alternate ABXY and reset. Options snapshot: \(gc.buttonOptions != nil).")
+
+        var mapping = CompactInput()
+        func press(_ keys:Set<PadKey>,_ mode:CompactInput.Context = .drive) -> PadReading {
+            var p = PadReading()
+            p.keys = keys
+            return mapping.route(p,in:mode)
+        }
+        precondition(press([.map]).keys.isEmpty && press([]).keys == [.map] && press([]).keys.isEmpty)
+        for (button,key) in [(PadKey.accept,PadKey.l3),(.back,.r3),(.north,.down),(.west,.up),(.lb,.lt),(.rb,.rt)] {
+            precondition(press([.map]).keys.isEmpty)
+            let held = press([.map,button])
+            precondition(held.keys == [key])
+            precondition(held.triggers.x == (button == .lb ? 1:0) && held.triggers.y == (button == .rb ? 1:0))
+            precondition(press([button]).keys.isEmpty && press([]).keys.isEmpty)
+            precondition(press([.map,button]).keys == [key])
+            precondition(press([.map]).keys.isEmpty && press([]).keys.isEmpty)
+        }
+        precondition(press([.accept]).keys == [.accept])
+        precondition(press([.accept,.map]).keys == [.accept])
+        precondition(press([.accept]).keys == [.accept,.map])
+        _ = press([])
+        let fast = press([.lb,.rb,.up],.flight)
+        precondition(fast.triggers.y == 1 && fast.left == SIMD2(0,1))
+        _ = press([],.flight)
+        for mode in [CompactInput.Context.walk,.flight,.map] {
+            precondition(press([.west],mode).keys.isEmpty)
+            for _ in 0..<45 {
+                let aim = press([.west,.right,.up],mode)
+                precondition(aim.keys.isEmpty)
+                precondition(aim.left == (mode == .map ? SIMD2(1,1):.zero))
+                precondition(aim.right == (mode == .map ? .zero:SIMD2(1,1)))
+            }
+            precondition(press([.west],mode).keys.isEmpty && press([],mode).keys.isEmpty)
+            precondition(press([.west],mode).keys.isEmpty && press([],mode).keys == [.west])
+            precondition(press([],mode).keys.isEmpty)
+        }
+        _ = press([.west,.left],.map)
+        precondition(!press([.left],.map).active && !press([.left],.map).active)
+        _ = press([],.map)
+        precondition(press([.left],.map).keys == [.left])
+        precondition(press([.map],.buttons).keys == [.map] && !press([],.panel).active)
+        _ = press([.map,.west])
+        mapping.cancel(holding:[.map,.west])
+        precondition(!press([.map,.west],.flight).active && !press([.west],.flight).active && !press([],.flight).active)
+        print("PASS • compact tap, hold, shortcut release order, look, pan, postcard and transition gate")
         _ = pad.discover()
         print("PASS • neutral gate, latched confirm, menu repeat, stick dead zone, pad layouts. Connected gamepad: \(pad.name ?? "none").")
     }

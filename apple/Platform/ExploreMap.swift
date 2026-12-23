@@ -195,11 +195,11 @@ private struct FieldBookPage: View {
             if !s.mapError.isEmpty { Text(s.mapError).foregroundStyle(amber) }
             else if parksVisible { Text("Choose a trailhead to visit another park.") }
             else if s.atlasOpen {
-                Text(state.pad ? "Left stick   Pan":"WASD / Drag   Pan")
-                Text(state.pad ? "Right stick   Zoom":"Wheel   Zoom")
+                Text(state.compactPad ? "X + D-pad   Pan" : state.pad ? "Left stick   Pan":"WASD / Drag   Pan")
+                Text(state.compactPad ? "L / R   Zoom" : state.pad ? "Right stick   Zoom":"Wheel   Zoom")
                 Text("↑ ↓   Select")
                 Text("← →   Guides")
-                Text((state.pad ? "L3":"R")+"   Find me")
+                Text((state.pad ? state.buttonLabel(.l3):"R")+"   Find me")
                 if !s.inDesert { Text((state.pad ? state.padKind.start:"T")+"   Trail guide") }
             }
             else if s.journalOpen {
@@ -210,12 +210,12 @@ private struct FieldBookPage: View {
             } else if s.campsOpen {
                 Text(shoulders+"   Select site")
                 Text(state.ok+"   Travel")
-                Text(state.pad ? "Left stick   Cursor":"Click number   Pin")
+                Text(state.compactPad ? "X + D-pad   Cursor" : state.pad ? "Left stick   Cursor":"Click number   Pin")
                 Text(state.pad ? "↑ ↓   Zoom":"Right-click   Travel")
             } else if state.pad {
-                Text("Left stick   Cursor")
+                Text(state.compactPad ? "X + D-pad   Cursor":"Left stick   Cursor")
                 Text(state.ok+"   Pin / view")
-                Text((state.padKind.triggers.components(separatedBy:" / ").last ?? "RT")+"   Travel")
+                Text(state.buttonLabel(.rt)+"   Travel")
                 Text("↑ ↓   Zoom")
                 Text(shoulders+"   Select")
             } else {
@@ -226,7 +226,7 @@ private struct FieldBookPage: View {
                 Text("Q / E   Select")
             }
             if s.atlas != nil && !s.atlasOpen && !parksVisible {
-                Text((state.pad ? (state.padKind.triggers.components(separatedBy:" / ").first ?? "LT"):"C")+"   Park atlas").foregroundStyle(amber)
+                Text((state.pad ? state.buttonLabel(.lt):"C")+"   Park atlas").foregroundStyle(amber)
             }
             Spacer(minLength:6)
             Button {
@@ -272,7 +272,7 @@ private struct FieldBookPage: View {
             action((state.pad ? "←":"T")+"   Return to trail") { s.mapKey(.left) }
         }.padding(.top,4)
         HStack(spacing:8) {
-            action((state.pad ? "L3":"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil).opacity(s.previous==nil ? 0.48:1)
+            action((state.pad ? state.buttonLabel(.l3):"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil).opacity(s.previous==nil ? 0.48:1)
             action((state.pad ? state.padKind.west:"X")+"   Clear pin") { s.mapKey(.west) }.disabled(s.pin==nil && s.target==nil)
                 .opacity(s.pin==nil && s.target==nil ? 0.48:1)
         }
@@ -366,7 +366,7 @@ private struct FieldBookPage: View {
                 }
             }
             HStack(spacing:8) {
-                action((state.pad ? "L3":"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil)
+                action((state.pad ? state.buttonLabel(.l3):"U")+"   Previous spot") { s.mapKey(.l3) }.disabled(s.previous==nil)
                 action("Whole map") { s.openMap() }
             }.padding(.top,4)
         }

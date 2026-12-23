@@ -451,6 +451,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     private func handle(_ action: GameAction) {
         window?.makeFirstResponder(self)
         switch action {
+        case .layout(let layout):
+            guard state.mode == .tester else { return }
+            let pad = gamepad(state.testingSeat)
+            pad.choose(layout)
+            updatePadNames()
+            state.reading = pad.read(swap:false,zone:0.14)
         case .switchInputs:
             controllers.assign(reversed:state.reversed)
             controllers.release()
@@ -561,6 +567,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             mixes[i].release(snapshot(i))
             let pad = gamepad(i)
             let buttons = pad.read(swap:false,zone:0).keys
+            pad.compact.cancel(holding:buttons)
             _ = pad.takeTaps(buttons)
             if state.mode == .driving {
                 pad.edges.blockCurrent(buttons)
@@ -932,7 +939,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             case 6: if state.mode == .drivers { state.input(.north) }
             case 8: if state.mode == .setup { state.open(.courses,state.trip.course) } else if state.mode == .courses { state.goBack() }
             case 122,44: if state.mode == .controls { state.goBack() }
-            case 48,33,30: if state.mode == .controls { state.controlsPage = 1-state.controlsPage }
+            case 48,33,30:
+                if state.mode == .tester { state.nextLayout() }
+                else if state.mode == .controls { state.controlsPage = 1-state.controlsPage }
             default: break
             }
         }
@@ -1020,11 +1029,14 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     private func updatePadNames() {
         state.devices = controllers.names
         state.layouts = controllers.pads.map(\.kind)
+        if state.mode == .tester && gamepad(state.testingSeat).controller == nil { state.testingSeat = 0 }
         for i in 0..<2 {
-            let pad = gamepad(i)
+            let pad = gamepad(i == 0 && state.mode == .tester ? state.testingSeat:i)
             guard let display = i == 0 ? state : state.secondary else { continue }
             display.padName = pad.name
             display.padKind = pad.kind
+            display.padLayout = pad.layout
+            display.savesLayout = pad.savesLayout
             display.vibrating = pad.canVibrate
             display.wantsPad = pad.name != nil
         }
@@ -1052,6 +1064,22 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         }
     }
 
+    private var padContext: CompactInput.Context {
+        if outings.panel != nil { return .panel }
+        if outings.replay.active { return fixedShot == nil ? .replay:.freeReplay }
+        switch state.mode {
+        case .map: return .map
+        case .studio: return .studio
+        case .driving:
+            if visit?.flight != nil { return .flight }
+            if let s = state.explore {
+                if s.touring && !s.isRegionalDrive { return .tour }
+                if s.walking { return .walk }
+            }
+            return .drive
+        default: return .buttons
+        }
+    }
     private func snapshot(_ seat:Int, _ raw:PadReading? = nil) -> KartSample {
         let r = raw ?? gamepad(seat).read(swap:false,zone:0)
         let arrows = sharingKeyboard && seat == 1
@@ -1064,8 +1092,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         s.left = r.left
         s.right = r.right
         s.triggers = r.triggers
-        s.gas = held(13,126) || buttons.contains(.accept)
-        s.brake = held(1,125) || buttons.contains(.back)
+        let pedals = gamepad(seat).kind.isCompact && padContext == .drive
+        s.gas = held(13,126) || buttons.contains(.accept) || (pedals && r.left.y > 0)
+        s.brake = held(1,125) || buttons.contains(.back) || (pedals && r.left.y < 0)
         s.fast = (standard && boost) || (arrows && keys.contains(47)) || buttons.contains(.north)
         s.slide = held(49,43)
         s.action = held(14,44)
@@ -1085,15 +1114,22 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     private func controls(_ dt:Double, now:Double, seat:Int) -> PBInput {
         let pad = gamepad(seat)
-        let raw = pad.read(swap:false,zone:0)
-        let taps = pad.takeTaps(raw.keys)
+        let physical = pad.read(swap:false,zone:0)
+        var taps = pad.takeTaps(physical.keys)
+        let compact = pad.kind.isCompact
+        if compact && pad.edges.waiting && physical.active && state.mode != .tester {
+            pad.compact.cancel(holding:physical.keys)
+            return PBInput()
+        }
+        if compact && physical.keys.contains(.map) { taps.removeAll() }
+        let raw = compact ? pad.compact.route(physical,in:padContext) : physical
         var reading = raw
         reading.left = SIMD2(KartControls.channel(raw.left.x,dead:0.15),KartControls.channel(raw.left.y,dead:0.15))
         reading.right = KartControls.cameraStick(raw.right)
         let mode = state.mode
         let split = race?.isSplit == true, guest = seat == 1
         let display = guest ? state.secondary : state
-        if reading.active && display?.wantsPad == false { display?.wantsPad = true }
+        if (reading.active || (compact && physical.active)) && display?.wantsPad == false { display?.wantsPad = true }
         // Menu triggers have a longer pull than the digital driving edges.
         for (i,key) in [PadKey.lt,.rt].enumerated() {
             let previous = menuTriggers[seat].contains(key)
@@ -1105,7 +1141,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if !menuTriggers[seat].contains(key) { reading.keys.remove(key) }
             else { reading.keys.insert(key) }
         }
-        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && mode != .paused)
+        let repeatMenu = outings.panel != nil || (!mode.live && mode != .map && (mode != .paused || compact))
         let events = pad.edges.sample(reading,at:now,menu:repeatMenu)
         if outings.panel != nil {
             if !guest, let key = [PadKey.back,.menu,.accept,.north,.west,.map,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt].first(where:events.contains) {
@@ -1118,12 +1154,19 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             return PBInput()
         }
         if mode == .tester && (seat == state.testingSeat || reading.active) &&
-            (state.reading != reading || seat != state.testingSeat) {
+            (state.reading != reading || seat != state.testingSeat || state.padKind != pad.kind) {
             state.testingSeat = seat
             state.vibrating = pad.canVibrate
             state.reading = reading
             state.padName = pad.name
             state.padKind = pad.kind
+            state.padLayout = pad.layout
+            state.savesLayout = pad.savesLayout
+            if reading.active { state.wantsPad = true }
+        }
+        if mode == .tester && reading.keys.isSuperset(of:[.lb,.rb]) && !events.isDisjoint(with:[.lb,.rb]) {
+            state.nextLayout()
+            return PBInput()
         }
         if mode != .driving {
             if mode == .map, let s = state.explore, s.atlasOpen {
@@ -1133,6 +1176,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if mode == .map && !guest && !pad.edges.waiting { state.explore?.mapStick(reading.left,dt:dt) }
             for key:PadKey in [.menu,.back,.accept,.north,.west,.map,.l3,.r3,.left,.right,.up,.down,.lb,.rb,.lt,.rt] where events.contains(key) {
                 if mode == .lobby { state.join(seat,key) }
+                else if mode == .paused && compact && key != .west && key != .north { state.input(key) }
                 else if mode == .paused { pausedPad(key,seat:seat) }
                 else if mode == .studio { studioPad(key) }
                 else if mode == .map && key == .menu { mapAction(35) }
@@ -1145,6 +1189,15 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     case .l3 where !split: raceAction(32)
                     case .right where !split: toggleGas(seat)
                     default: break
+                    }
+                }
+                else if mode == .desk && compact {
+                    switch key {
+                    case .map: showActivity(.roads)
+                    case .west: state.focus = 2; state.input(.accept)
+                    case .menu: state.focus = 5; state.input(.accept)
+                    case .north: deskPad(key)
+                    default: state.input(key)
                     }
                 }
                 else if mode == .desk && (raw.keys.contains(key) || ![.left,.right,.up,.down].contains(key)) {
@@ -1479,6 +1532,94 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
 // Feed native mutable controller snapshots through the same neutral gate,
 // seat assignment, input translation, and disconnection logic as the window.
 extension GameView {
+    static func verifyCompact() throws {
+        let a = GCController.withExtendedGamepad(), b = GCController.withExtendedGamepad()
+        guard let zero = a.extendedGamepad, let full = b.extendedGamepad, let select = zero.buttonOptions else {
+            throw ParkContentError.invalid("Missing compact controller fixture")
+        }
+        let model = Dashboard(trip:Trip())
+        model.saveTrip = { _ in }
+        let view = GameView(state:model)
+        model.command = { [weak view] in view?.handle($0) }
+        view.discover([a,b])
+        var time = 0.0
+        @discardableResult func read() -> (PBInput,PBInput) {
+            time += 1/60
+            return (view.controls(1/60,now:time,seat:0),view.controls(1/60,now:time,seat:1))
+        }
+        func tap(_ button:GCControllerButtonInput) {
+            button.setValue(1); read()
+            button.setValue(0); read()
+        }
+        func check(_ ok:Bool,_ what:String) throws {
+            if !ok { throw ParkContentError.invalid("Compact pad • "+what) }
+        }
+        model.open(.tester)
+        read()
+        zero.leftShoulder.setValue(1); zero.rightShoulder.setValue(1)
+        read(); read()
+        try check(model.padLayout == .zero2 && view.gamepad(0).kind == .zero2 && !view.gamepad(1).kind.isCompact,"tester layout crossed seats")
+        zero.leftShoulder.setValue(0); zero.rightShoulder.setValue(0)
+        read()
+        tap(zero.buttonMenu)
+        try check(model.mode == .desk,"Start exits tester")
+        for _ in 0..<2 {
+            zero.leftThumbstick.setValueForXAxis(1,yAxis:0.004); read()
+            zero.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        }
+        try check(model.focus == 2 && model.trip.course == 0,"desk navigation")
+        tap(zero.buttonB)
+        try check(model.mode == .destinations,"printed A opens Explore")
+        tap(zero.buttonA)
+        try check(model.mode == .desk,"printed B goes back")
+        tap(select)
+        try check(model.outings.panel == .roads,"Select opens road trips")
+        tap(zero.buttonA)
+        model.outings.panel = nil
+        model.splitSetup = true
+        model.screen(.lobby)
+        tap(zero.buttonB); tap(full.buttonA)
+        try check(model.ready == [true,true],"mixed lobby ready")
+        view.race = try RaceSession(code:"JOTR",driver:1,secondDriver:5)
+        model.secondary = Dashboard(trip:Trip())
+        model.screen(.driving)
+        view.neutral(); read()
+        zero.leftThumbstick.setValueForXAxis(-1,yAxis:1)
+        full.buttonB.setValue(1)
+        full.leftThumbstick.setValueForXAxis(0.59,yAxis:0)
+        view.discover([b,a])
+        for _ in 0..<50 {
+            let (first,second) = read()
+            try check(first.throttle == 1 && first.steer == -1 && first.brake == 0 && first.boost == 0 &&
+                      second.throttle == 0 && second.brake == 1 && second.steer > 0.5 && second.steer < 0.55,
+                      "diagonal drive or independent analog steering")
+        }
+        try check(model.cameraIndex == 0 && view.race?.hud.watching == false,"D-pad triggered a shortcut")
+        zero.leftThumbstick.setValueForXAxis(0,yAxis:-1)
+        let reverse = read().0
+        try check(reverse.throttle == 0 && reverse.brake == 1 && view.race?.hud.watching == false,"reverse")
+        zero.leftThumbstick.setValueForXAxis(0,yAxis:0)
+        zero.buttonB.setValue(1); zero.buttonX.setValue(1)
+        zero.leftShoulder.setValue(1); zero.rightShoulder.setValue(1)
+        let race = read().0
+        try check(race.throttle == 1 && race.boostPressed == 1 && race.itemPressed == 1 && race.jumpPressed == 1,"gas, boost, item and drift")
+        zero.buttonB.setValue(0); zero.buttonX.setValue(0)
+        zero.leftShoulder.setValue(0); zero.rightShoulder.setValue(0)
+        read()
+        select.setValue(1); read()
+        tap(zero.buttonY)
+        select.setValue(0); read()
+        try check(model.cameraIndex == 1 && model.mode == .driving,"view without map")
+        tap(zero.buttonMenu)
+        try check(model.mode == .paused,"pause")
+        zero.leftThumbstick.setValueForXAxis(0,yAxis:-1); read()
+        zero.leftThumbstick.setValueForXAxis(0,yAxis:0); read()
+        try check(model.focus == 1 && model.mode == .paused,"navigate pause with the D-pad")
+        tap(zero.buttonMenu)
+        try check(model.mode == .driving,"resume")
+        print("PASS • Zero 2 in Test Controller, desk, Explore, mixed lobby and race, shortcuts and pause")
+    }
+
     static func verifyPair() throws {
         let a = GCController.withExtendedGamepad(), b = GCController.withExtendedGamepad()
         guard let left = a.extendedGamepad, let right = b.extendedGamepad else {
@@ -2223,13 +2364,78 @@ extension GameView {
                 v.visitAction(32)
                 tick()
                 try check(simd_distance(s.position,parkedAfterHold)<0.01,"Undo flight travel")
-                v.visitAction(9)
+                let compact = code == "JOTR" || code == "VOGS"
+                if compact {
+                    guard let select = pad.buttonOptions else { throw ParkContentError.invalid("Missing Select") }
+                    v.gamepad(0).choose(.zero2); v.updatePadNames(); tick()
+                    state.command = { [weak v] in v?.handle($0) }
+                    s.dismissMap = { [weak v] in v?.resume() }
+                    try draw("Compact-drive")
+                    select.setValue(1); tick()
+                    pad.buttonB.setValue(1); tick()
+                    select.setValue(0); tick()
+                    pad.buttonB.setValue(0); tick()
+                    try check(s.walking && state.mode == .driving,"Select + printed A steps out without opening map")
+                } else { v.visitAction(9) }
                 let foot = s.position
-                v.keys = [13]
+                if compact { pad.leftThumbstick.setValueForXAxis(0.004,yAxis:1) }
+                else { v.keys = [13] }
                 tick(40)
+                pad.leftThumbstick.setValueForXAxis(0,yAxis:0)
                 v.keys = []
-                try check(s.walking && simd_distance(foot,s.position)>0.05,"Move on foot")
+                try check(s.walking && simd_distance(foot,s.position)>0.05 && v.visit?.flight == nil,"Move on foot")
                 try draw("Foot")
+                if compact, let select = pad.buttonOptions {
+                    tick(3)
+                    select.setValue(1); tick()
+                    pad.buttonY.setValue(1); tick(34)
+                    pad.buttonY.setValue(0); tick()
+                    select.setValue(0); tick(12)
+                    guard let drone = v.visit?.flight else { throw ParkContentError.invalid("Select + hold X did not launch") }
+                    let parked = s.position
+                    pad.leftThumbstick.setValueForXAxis(0,yAxis:1)
+                    pad.rightShoulder.setValue(1); tick(35)
+                    pad.leftThumbstick.setValueForXAxis(0,yAxis:0)
+                    pad.rightShoulder.setValue(0); tick(20)
+                    try check(v.visit!.flight!.level > drone.level && simd_distance(drone.point,v.visit!.flight!.point)>1,"D-pad flight and R lift")
+                    let yaw = v.visit!.flight!.yaw
+                    pad.buttonY.setValue(1); tick()
+                    pad.leftThumbstick.setValueForXAxis(1,yAxis:0); tick(17)
+                    try check(v.mixes[0].travel == .zero && abs(v.visit!.flight!.yaw-yaw)>0.1,"Look independent of motion")
+                    pad.leftThumbstick.setValueForXAxis(0,yAxis:0); tick()
+                    pad.buttonY.setValue(0); tick()
+                    try check(!v.wantPostcard && state.mode == .driving && s.position == parked,"Look triggered a photo, map or move")
+                    try draw("Compact-flight")
+                    pad.buttonY.setValue(1); tick()
+                    pad.buttonY.setValue(0); tick()
+                    try check(v.wantPostcard,"Tap printed X for postcard")
+                    v.wantPostcard = false
+                    pad.buttonA.setValue(1); tick()
+                    pad.buttonA.setValue(0); tick()
+                    try check(v.visit?.flight == nil && s.walking && s.position == parked,"Printed B exits flight")
+                    if s.isWalk {
+                        select.setValue(1); tick()
+                        pad.buttonX.setValue(1); tick(33)
+                        pad.buttonX.setValue(0); select.setValue(0); tick()
+                        try check(state.mode == .map && s.journalOpen,"Select + hold Y opens journal")
+                        try draw("Compact-journal")
+                        v.mapAction(53); v.mapAction(53); tick()
+                    } else if s.atlas != nil {
+                        select.setValue(1); tick()
+                        select.setValue(0); tick(3)
+                        try check(state.mode == .map && s.atlasOpen,"Select opens atlas")
+                        let index = s.atlasStop
+                        pad.leftThumbstick.setValueForXAxis(0,yAxis:-1); tick()
+                        pad.leftThumbstick.setValueForXAxis(0,yAxis:0); tick()
+                        try check(index != s.atlasStop,"D-pad selects atlas row")
+                        try draw("Compact-atlas")
+                        pad.buttonA.setValue(1); tick()
+                        pad.buttonA.setValue(0); tick()
+                        try check(state.mode == .driving,"Printed B closes atlas")
+                    }
+                    v.gamepad(0).choose(.automatic); v.updatePadNames(); tick()
+                    print("PASS • \(code) compact walk, free camera, postcard, return and map")
+                }
                 if code == "JUMB" {
                     v.openMap()
                     s.focusCamp(13)
