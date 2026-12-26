@@ -2387,5 +2387,51 @@
     "2021-04-04"
    ]
   }
+ },
+ "cloud": {
+  "USGS_LPC_NC_Phase5_2018_A18_LA_37_10186612_": {
+   "title": "USGS Lidar Point Cloud NC_Phase5_2018_A18 LA_37_10186612_",
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NC_Phase5_2018_A18/NC_Phase5_Avery_2017/LAZ/USGS_LPC_NC_Phase5_2018_A18_LA_37_10186612_.laz",
+   "source_id": "61a716fdd34eb622f697acb2",
+   "publication": "2021-11-30",
+   "acquired": [
+    "2017-02-10",
+    "2017-04-10"
+   ],
+   "crs": [
+    6543,
+    6360
+   ],
+   "points": 48340285,
+   "bytes": 357841331,
+   "sha256": "b3897c9e6e30ac9f08e91a061aa28c8cd6aa06459ddf3055aa923a62d734a1a1",
+   "metadata": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NC_Phase5_2018_A18/NC_Phase5_Avery_2017/reports/vendor_provided_xml/NCEM_Phase5_ClassifiedPointCloud_Metadata.xml",
+   "metadata_sha256": "2953fd75d21e5b60faa79703fa24b9fb3e45099625065701d1ee59b963fadafd",
+   "metadata_bytes": 17966,
+   "source": "NC Emergency Management via USGS The National Map, Avery County Phase 5",
+   "rights": "Use constraints none. Historic survey, noncritical research only."
+  },
+  "USGS_LPC_NC_Phase5_2018_A18_LA_37_10186616_": {
+   "title": "USGS Lidar Point Cloud NC_Phase5_2018_A18 LA_37_10186616_",
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NC_Phase5_2018_A18/NC_Phase5_Avery_2017/LAZ/USGS_LPC_NC_Phase5_2018_A18_LA_37_10186616_.laz",
+   "source_id": "61a717eed34eb622f697b318",
+   "publication": "2021-11-30",
+   "acquired": [
+    "2017-02-10",
+    "2017-04-10"
+   ],
+   "crs": [
+    6543,
+    6360
+   ],
+   "points": 40092910,
+   "bytes": 298685222,
+   "sha256": "7ef0904e7beb8445d975e857529bafdebf4fe2028cd79d1954ee257686122472",
+   "metadata": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NC_Phase5_2018_A18/NC_Phase5_Avery_2017/reports/vendor_provided_xml/NCEM_Phase5_ClassifiedPointCloud_Metadata.xml",
+   "metadata_sha256": "2953fd75d21e5b60faa79703fa24b9fb3e45099625065701d1ee59b963fadafd",
+   "metadata_bytes": 17966,
+   "source": "NC Emergency Management via USGS The National Map, Avery County Phase 5",
+   "rights": "Use constraints none. Historic survey, noncritical research only."
+  }
  }
 }

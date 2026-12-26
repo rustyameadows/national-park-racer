@@ -50,6 +50,8 @@ NBI reports two lanes, 9.1 m approach width, 10.5 m roadway and 11.7 m overall d
 
 **Alignment test.** In the AL aerial there is a transverse contrast change near s12130 (E426856, N3994784). The far approach disappears into canopy near s12510. At s12325, a bright strip falls roughly 3.5–12 m to the right of the USGS line, measured across a 3.2 m along-road window using the minimum RGB channel above 130. Relief displacement, shadow and line error can all contribute. These visual estimates cannot fix the centerline. Fit both edges and test the span schedule against measured deck returns. Never drape pavement over ground or use a straight interpolation across a void. The Tanawha crossing at s12424.92 lies below the road.
 
+**Measured follow-up.** The [road and rail fit](../deck/README.md) recovers 80 sections from 60,579 bridge returns. At s12325 the fitted center is 1.20 m right of the road axis, despite the much greater displacement of the bright aerial strip. The bank changes sign twice and the greatest measured pavement-to-ground separation is about 23.2 m. The 395 m study window extends onto the approaches. Keep the bearing schedule independent.
+
 ## Three views of one place
 
 - **Approach.** In the game, check the southbound near edge from before the transverse joint. Compare the rail openings, boulder gaps and far bend in [H136](https://tile.loc.gov/storage-services/service/pnp/habshaer/nc/nc0400/nc0478/photos/345836pr.jpg). H137 is a related viewpoint. The [NPS October 2024 inspection image](https://npgallery.nps.gov/AssetDetail/633e8fa8-da78-4dba-b326-cde972ae1e7f) supplies an independent aerial silhouette. It records a licensed inspection flight.

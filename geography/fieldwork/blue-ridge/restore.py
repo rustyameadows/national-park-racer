@@ -6,6 +6,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
+import shutil
+from tempfile import TemporaryFile
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -59,10 +61,18 @@ def whole(file, spec, verify):
                 h.update(block)
         check(h.hexdigest()==spec['sha256'], f"Check cached copy of {file}")
     else:
-        data = download(spec["url"])
-        check(sha256(data).hexdigest()==spec["sha256"], f"Source changed for {file}. Keep the committed study.")
-        with file.open("xb") as out:
-            out.write(data)
+        request = Request(spec["url"], headers={"User-Agent":"ParkboundFieldwork/1"})
+        # Bound memory on the optional 300+ MB laser sources. Only install verified bytes.
+        h = sha256()
+        with TemporaryFile(dir=file.parent) as pending:
+            with urlopen(request,timeout=120) as response:
+                for block in iter(lambda: response.read(2**20), b''):
+                    h.update(block)
+                    pending.write(block)
+            check(h.hexdigest()==spec["sha256"], f"Source changed for {file}. Keep the committed study.")
+            pending.seek(0)
+            with file.open("xb") as out:
+                shutil.copyfileobj(pending, out)
     print(file.name, "verified")
 
 

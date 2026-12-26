@@ -24,7 +24,7 @@ For tube-b read outer pixel corners from the northwest. E = 732700 + 1.25 × col
 
 ## Independent pavement check
 
-The six primary USDA FSA footprints intersecting the study windows all report **23 October 2023**, 0.6 m source pixels. See aerial-sky-q in the register. The service mosaics and resamples them. The five requested RGB windows are 0.8–1.5 m per output pixel. No seam selection or subpixel edge precision is implied.
+The six primary USDA FSA footprints intersecting the study windows all report **23 October 2023**, 0.6 m source pixels. See aerial-sky-q in the register. The service mosaics and resamples them. The five pavement windows range from 0.8 to 1.5 m per output pixel. The sixth, Skyline, gives canopy context at 2 m per pixel. No seam selection or subpixel edge precision is implied.
 
 [alignment.csv](alignment.csv) preserves 90 attempts, including 60 without a usable pair of edges. Inspect each station as a 40 m by 18 m rotated patch, facing down along the tangent. Read the left and right apparent boundaries on the cross-axis line with metre ticks and a shifted horizontal origin, without displaying the TNM trace. Record their signed offsets after restoring the shift. Midpoint forward residual is the signed offset from the station. Reverse residual is the shortest distance from that image midpoint to any part of the full trace. Pixel columns and rows use the same northwest corner convention for each window.
 
@@ -51,13 +51,13 @@ The [1996 photo index](https://tile.loc.gov/storage-services/master/pnp/habshaer
 
 ## Camera replay
 
-Run **python3 check.py** in this directory to verify the station links, register fields, measured offsets and target angles offline with Shapely and pyproj. With the series Python dependencies and a dedicated external cache, recover just these inputs. The final comparison uses a temporary result.
+Run **python3 check.py** in this directory to verify the station links, register fields, measured offsets and target angles offline with Shapely and pyproj. With the series Python dependencies and a dedicated external cache, recover just these inputs. The comparisons use temporary outputs.
 
 ~~~sh
 CACHE=$(mktemp -d)
 python3 ../restore.py "$CACHE" --only old_x73y429 old_x73y428 old_x72y428
 python3 ../restore.py "$CACHE" --group horizon --only USGS_1_n39w079
-python3 ../restore.py "$CACHE" --group aerial --only tube-b buck pinna thorofare-c meadow
+python3 ../restore.py "$CACHE" --group aerial --only tube-b buck pinna thorofare-c meadow skyline
 python3 sightlines.py "$CACHE/heights/old_x73y429.tif" "$CACHE/heights/old_x73y428.tif" "$CACHE/heights/old_x72y428.tif" "$CACHE/horizon/USGS_1_n39w079.tif" > "$CACHE/skyline-rays.csv"
 diff -u sightlines.csv "$CACHE/skyline-rays.csv"
 ~~~
@@ -72,6 +72,37 @@ The Thorofare camera point has about 4.7 m reported horizontal uncertainty. EXIF
 
 ## Nearby obstructions
 
-The two strongest apparent openings deserve a check against actual lidar. At Pinnacles the approach rays can clear the land surface while meeting high returns above it. Compare s13675 and s13775 against the opening at s13884. At Thorofare compare s22450 and s22500 with the independent photo position B08. The latter is about 40 m off the trace and 4 m lower. It is a side view near the overlook, unavailable as a straight-ahead camera pose on the road.
+**Both mountain views belong in Explore.** In a trial 76° horizontal frame, the road points toward Old Rag while tall cover intrudes. The clearer angles come after the road has turned. Compare the [Pinnacles canopy](../orthos/skyline.jpg) and [Thorofare canopy](../orthos/thorofare-c.jpg) on 23 October 2023 with laser returns from 5 April 2014. The [park inventory](https://irma.nps.gov/DataStore/FileSource/Get/2188764?filename=SHEN_Skyline+Drive-Central+District_CLI+Update+Park+Report_2025.pdf#page=80) and [Thorofare photo](https://commons.wikimedia.org/wiki/File:Mtn_Laurel_Thorofare_Mnt_Overlook_(52768676468).jpg) show the stopped views.
+
+| Position | Aim toward Old Rag | Separate trial | Camera implication |
+| --- | --- | --- | --- |
+| A09 · s13675 | 22 | 14 at 185° | Old Rag is 32° left, within frame but screened. |
+| A10 · s13775 | 15 | 12 at 185° | Both lines stay screened through the turn. |
+| A11 · s13884 | 0 | 0 at 185° | The label is 126° left. Its left strip still has two near intervals. |
+| B05 · s22450 | 21 | 26 at 142° | The mountain sits on the screen edge, behind cover. |
+| B06 · s22500 | 12 | 16 at 142° | It moves inside the frame, 33° left. Keep the trees. |
+| B08 · photo | 0 | 0 at 143.57° | Both directions also lack higher hits across all strips. |
+
+Both middle columns count **2 m intervals with a return near the sightline** out of 58 on the center strip. At s13675 the first such return toward Old Rag is 16.5 m away. At s22500 it is 15.3 m away. [occlusion.csv](occlusion.csv) gives the angles, first hit distances, taller returns and adjacent strips. The named direction points to the GNIS label. The second line aims at the far terrain maximum on the last test bearing in [observers.csv](observers.csv). B08 uses the photograph's bearing and a proposed height of 1.6 m above local ground. Its location sits about 40 m left of the road and 4 m below it. A11 is a roadway sample beside a bay. Neither is a forward view of the mountain from a moving kart.
+
+The moving test puts Old Rag inside the ±38° frame at 3 of 22 Pinnacles positions and 8 of 17 Thorofare positions. Each of those 11 positions has near returns in all three strips. The first center strip with none occurs at s13884 at Pinnacles and s22570 at Thorofare. By then Old Rag lies 126° and 52° left respectively.
+
+### How to test a view
+
+1. Use the three USGS [point-cloud records and exact byte ranges](returns.json). The [classified LAS metadata](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/reports/Metadata/Shenandoah_VA_Metadata_Classified_LAS.xml) describes the January–April 2014 survey. The retained GPS times place all six windows on 5 April. Convert Virginia North NAD83(2011) feet (EPSG:6593) through GRS80 latitudes and longitudes into UTM 17N, with no datum realization shift. Convert NAVD88 GEOID12A elevations with 1200/3937 metres per US survey foot. Keep the union of ±410 ft boxes around the six eyes intersected with their 125 m radial buffers. Omit synthetic and withheld points.
+2. Follow [the acquisition report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/reports/LiDAR_Acquisition_Processing_Report_Shenandoah_USGS_TOG13PD00377.pdf) §3.2. Classes 2 and 18 are ground, including overlap. Compare against the 2014 grid at each point. Of 2,075,068 retained points, 787,684 are ground. Tile medians differ from the grid by -0.005 to +0.001 m, with 95th percentile absolute differences of 0.117 to 0.135 m. This checks registration within one survey. It cannot establish independent accuracy.
+3. Test unclassified returns (classes 1 and 17) between 1.5 and 55 m above the grid. For each fixed ray consider 4 ≤ longitudinal distance < 120 m. Use three parallel strips 2 m wide, centered 2 m left, on the ray and 2 m right. Heights along all three equal eye elevation plus distance times tangent of the vertical angle plus distance²/12742000. A near return falls within ±0.75 m of that height. An above return is higher by more than 0.75 m. A bin may contain both. Sampled bins contain any retained point, including ground. Primary near counts exclude overlap class 17. The 95th percentile of above-return heights is relative to local ground.
+4. For [approach.csv](approach.csv) recompute the grid bearing and pitch toward Old Rag from road center every 10 m plus each end, at 2.05 m above the grid. Limit this scan to 4–80 m, the 38 complete 2 m intervals covered from every pose. Check the target against the tangent and repeat all three strips.
+
+Treat this as a screen for fragile views. The unclassified points can include cars and branches. Counts do not measure opacity or identify species. A gap in returns leaves visibility uncertain. The two side strips probe local sensitivity only. Edge mismatches exceed 2 m and B08 has 4.7 m reported horizontal error. The canopy, surface and player camera can all change.
+
+Run [occlusion.py](occlusion.py) after the terrain recovery above. The reader fetches only missing LASzip ranges to a separate cache, about 21.0 MB total. It verifies each hash. Omit `--fetch` to replay offline.
+
+~~~sh
+python3 occlusion.py "$CACHE" --fetch > "$CACHE/skyline-occlusion.csv"
+python3 occlusion.py "$CACHE" --approach > "$CACHE/skyline-approach.csv"
+diff -u occlusion.csv "$CACHE/skyline-occlusion.csv"
+diff -u approach.csv "$CACHE/skyline-approach.csv"
+~~~
 
 A future 4K drive should repeat each view forward, backward and in split screen under dry daylight, dawn haze and boost. Check rapid exposure changes, wall and roof clipping, wheel contact across both portal joins, far-ridge jitter in motion, fog contrast through braking zones and a camera return that puts the player on valid pavement. None of those play tests has occurred.

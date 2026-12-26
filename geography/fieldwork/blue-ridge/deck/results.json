@@ -1,0 +1,44 @@
+{
+  "returns": 60579,
+  "raw_sha256": "88e99471cffa0404a430ce4bce929ff717bcf3f2cc2dce48737f9ec139c95f88",
+  "sections": 80,
+  "first": 12125,
+  "last": 12520,
+  "held": 6263,
+  "bank_pct": {
+    "min": -10.2617,
+    "median": 4.007,
+    "max": 10.6704,
+    "max_axis": 12190
+  },
+  "rail_spacing_m": {
+    "min": 10.9247,
+    "median": 11.0632,
+    "max": 11.3601,
+    "max_axis": 12155
+  },
+  "above_ground_m": {
+    "min": 1.182,
+    "median": 13.885,
+    "max": 23.2089,
+    "max_axis": 12270
+  },
+  "right_m": {
+    "min": -1.482,
+    "median": 0.0461,
+    "max": 2.8559,
+    "max_axis": 12375
+  },
+  "held_p95_m": {
+    "min": 0.0198,
+    "median": 0.0277,
+    "max": 0.0394,
+    "max_axis": 12430
+  },
+  "held_max_m": {
+    "min": 0.025,
+    "median": 0.0402,
+    "max": 0.0717,
+    "max_axis": 12185
+  }
+}

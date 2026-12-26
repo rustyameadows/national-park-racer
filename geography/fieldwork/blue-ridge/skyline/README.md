@@ -1,6 +1,6 @@
 # Skyline Drive · Shenandoah National Park
 
-**Choose the southbound climb through Marys Rock Tunnel.** In the first kilometre the driver can read a rock portal, lose the sky and see daylight at the other end. The bends before Pinnacles aim the chase camera toward Old Rag Mountain, but the 2014 lidar and 2023 aerials indicate trees across that view. Save the broad southern panorama and the Buck Hollow sunrise for players who stop.
+**Choose the southbound climb through Marys Rock Tunnel.** In the first kilometre the driver can read a rock portal, lose the sky and see daylight at the other end. At Pinnacles the driver turns away from Old Rag Mountain just as the trees thin. The same thing happens at Thorofare on the alternate route. Save both panoramas and the Buck Hollow sunrise for players who stop.
 
 This is the Skyline Drive stop of Blue Ridge Run, researched 26 December 2026. Two local stages compete for **one** race. The next stop, Peaks of Otter, follows a travel cut. Neither stage has been built, timed or driven. The public roads and walkways are references for fictional play.
 
@@ -28,7 +28,7 @@ The small numbers below are **metres from each start**. Larger values prefixed b
 | Risk | Strong portal evidence. The roof hides the road from airborne elevation data. Tunnel, camera collision and exposure must work together. | No bore on the measured cut. A road and imagery mismatch reaches about 4 m. The eastern and western views are easily missed. |
 | Reuse | One short Explore area can include three stops reached by two different kinds of turnout. | Parked views in opposite directions, a geotagged photograph and a good crest/descent test. |
 
-**Choose B instead** if a fixed chase camera cannot get through the bore without clipping or losing the exit, or if A requires major widening to keep overtaking fair. Judge B on its climb and descent. Check both side views in motion with full foliage before switching. A long climb makes a different demand from the other stops' short turns, exposed viaduct and wooded circuits.
+**Choose B instead** if a fixed chase camera cannot get through the bore without clipping or losing the exit, or if A requires major widening to keep overtaking fair. Judge B on its climb and descent. Test the western opening in motion with full foliage before switching. A long climb makes a different demand from the other stops' short turns, exposed viaduct and wooded circuits.
 
 ### A · Driving the climb
 
@@ -41,7 +41,7 @@ The small numbers below are **metres from each start**. Larger values prefixed b
 ### B · Driving the crest
 
 - **0–1,036 m.** Try the 40 m before s20600 on a heading of 168°. Hold speed for the first right around 280 m. Pass Hemlock Springs around 709 m. The left near 845 m aims at a slope. Look for the opening **after** that left, before the sharp right at 1,036 m.
-- **1,650–3,955 m.** The straight before [Thorofare Mountain](https://www.nps.gov/places/000/thorofare-mountain-overlook.htm) looks tempting for a pass. Keep it single-file in a first test pending the alignment check. Test a pass on the straighter stretch near 2,953 m instead. Stay on the drive through Skyland North. The [highest road point](https://www.nps.gov/places/000/highest-point-on-skyline-drive.htm) and the highest overlook are different places.
+- **1,650–3,955 m.** The straight before [Thorofare Mountain](https://www.nps.gov/places/000/thorofare-mountain-overlook.htm) looks tempting for a pass. Keep it single-file until the shoulder positions are confirmed. At 1,900 m the trees screen Old Rag. Use the left turnout as a light change. Test a pass on the straighter stretch near 2,953 m instead. Stay on the drive through Skyland North. The [highest road point](https://www.nps.gov/places/000/highest-point-on-skyline-drive.htm) and the highest overlook are different places.
 - **3,955–6,600 m.** Roll off at the crest, settle the kart over the changing crossfall around 4,287–4,340 m and judge the downhill braking before Skyland South. A sample at 4,795 m slopes down about 8%. No shortcut through the resort or Limberlost. The west opens to the right at [Timber Hollow](https://www.nps.gov/places/000/timber-hollow-overlook.htm). Allow at least the surveyed 100 m for a slowdown test, with about 7° heading change.
 
 Both are point-to-point stages. After the finish return by menu or restart on the grid. For missed turns reset to the last clear main-road position, never inside the portal, on a wall, in a bay or across a trail. Passing width, grid capacity, braking distance and recovery reach remain untested.
@@ -52,11 +52,11 @@ Both are point-to-point stages. After the finish return by menu or restart on th
 | --- | --- | --- |
 | A02, s9310, clear of the portal | Looking 96° grid is 73° left of the tangent. At A04, s9560, that same direction is 28° left and clears nearer terrain by 0.82°. Straight ahead, the 122° trial is blocked. | Keep the tunnel exit about light. Put the first oblique ridge glimpse in the following bend. |
 | A06 and A07, Buck Hollow | At s10190 the 96° ray clears by 1.72° at 2.05 m and fails by 1.64° at 1 m. The [official ENE view](https://www.nps.gov/places/000/buck-hollow-overlook.htm) falls roughly 100° left at the bay. | Use a gap between trees as a bonus. Let the player turn to compose the sunrise on foot. |
-| A09, before Pinnacles | The 185° opening has 4.43° clearance. The separate GNIS Old Rag label is 7.98 km away at 175.2°, 31.5° left. | The lidar test changes the decision. Keep the forest on the approach. Check the view from the bay against the [park inventory](https://irma.nps.gov/DataStore/FileSource/Get/2188764?filename=SHEN_Skyline+Drive-Central+District_CLI+Update+Park+Report_2025.pdf#page=80), fig. 23. |
+| A09, before Pinnacles | The 185° opening has 4.43° clearance. The separate GNIS Old Rag label is 7.98 km away at 175.2°, 31.5° left. | Keep the forest. Elevated returns interrupt both directions. Beside the bay the mountain is 126° to the left. Check the view from the bay against the [park inventory](https://irma.nps.gov/DataStore/FileSource/Get/2188764?filename=SHEN_Skyline+Drive-Central+District_CLI+Update+Park+Report_2025.pdf#page=80), fig. 23. |
 | B02 to B04 | The 90° trial changes from −8.13° to +1.31° clearance in 150 m. | Do not clear forest to force a view at the first turn. Test the later opening. |
-| B06 near Thorofare | The 142° trial is 26° left. The Old Rag label is 5.61 km away at 135.2°. | Keep the closer ridge and distant layers distinct. Use the separate B08 photo to check the oblique angle. |
+| B06 near Thorofare | The 142° trial is 26° left. The Old Rag label is 5.61 km away at 135.2°. | The first return near the mountain sightline is just 15 m away. Stop on the left instead. Use the B08 photo to check the layers. |
 
-The terrain column omits walls and trees. The separate [lidar test](methods.md#nearby-obstructions) checks for objects along the view. Neither accounts for actual chase motion, fog or display layout. [Camera positions](observers.csv), [open-sky rays](sightlines.csv) and [named targets](landmarks.csv) keep those assumptions inspectable.
+The terrain column omits walls and trees. The [lidar test](methods.md#nearby-obstructions) checks for objects in [36 strips](occlusion.csv) and at [39 positions along the road](approach.csv). Neither accounts for actual chase motion, fog or display layout. [Camera positions](observers.csv), [open-sky rays](sightlines.csv) and [named targets](landmarks.csv) keep those assumptions inspectable.
 
 ## Explore on its own
 

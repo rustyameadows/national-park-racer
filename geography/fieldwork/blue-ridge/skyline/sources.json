@@ -452,7 +452,7 @@
       "title": "USGS NAIP primary footprint query",
       "credit": "USDA FSA, USGS The National Map, NAIP",
       "issue": "2023-10-23 acquisition of all six candidates",
-      "used_for": "All intersecting category 1 footprints for the five RGB bounding boxes. Exact cut lines at overlaps are unknown.",
+      "used_for": "Intersecting category 1 footprints for the six RGB windows. Exact cut lines at overlaps are unknown.",
       "rights": "US public-domain data. Credit provider. No endorsement.",
       "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?where=Category%3D1&geometry=727600%2C4272500%2C734940%2C4283300&geometryType=esriGeometryEnvelope&inSR=26917&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=26917&f=json",
       "bytes": 9480,
@@ -604,7 +604,17 @@
           202707
         ],
         "window_ref": "../data/rasters.json#aerial/meadow"
+      },
+      "skyline": {
+        "intersecting_primary_footprints": [
+          202676,
+          202677,
+          202706,
+          202707
+        ],
+        "window_ref": "../data/rasters.json#aerial/skyline"
       }
     }
-  }
+  },
+  "returns": "returns.json contains a separate three-tile lidar register and the byte ranges for the visibility checks."
 }

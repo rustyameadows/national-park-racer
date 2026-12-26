@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Offline integrity checks for the Blue Ridge Run study. Standard-library Python 3.9+."""
 import csv
+import gzip
+from io import StringIO
 from hashlib import sha256
 import json
 import math
 from pathlib import Path
 import re
-from struct import iter_unpack
+from struct import iter_unpack, pack
 from urllib.parse import unquote
 
 from restore import HERE, REGISTRY, REPO, check
@@ -108,8 +110,33 @@ def shipped():
 def inside(box,x,y):
     return box[0]<=x<=box[2] and box[1]<=y<=box[3]
 
+def deck():
+    table = read('deck/results.json')
+    counts = [s['points'] for _,s in sorted(REGISTRY['cloud'].items())]
+    raw = StringIO(gzip.decompress((HERE/'deck/returns.csv.gz').read_bytes()).decode())
+    points = csv.reader(raw)
+    check(next(points)==['tile','ordinal','X','Y','Z'],'Check retained point fields')
+    h = sha256()
+    previous = (-1,-1)
+    for i, row in enumerate(points,1):
+        tile, ordinal, x, y, z = map(int,row)
+        check(0<=tile<len(counts) and 0<=ordinal<counts[tile] and (tile,ordinal)>previous,'Point order')
+        previous = (tile,ordinal)
+        h.update(pack('<5q',tile,ordinal,x,y,z))
+    check(i==table['returns'] and h.hexdigest()==table['raw_sha256'],'Changed bridge returns')
+    sections = rows('deck/sections.csv')
+    check([int(r['axis_m']) for r in sections]==list(range(12125,12521,5)),'Check bridge support')
+    check(sum(int(r['held']) for r in sections)==table['held'],'Review withheld observations')
+    for r in sections:
+        check(abs(float(r['above_ground_m'])-float(r['H_fit_m'])+float(r['ground_m']))<.001,'Ground delta')
+        check(float(r['held_p95_m'])<.05 and float(r['held_max_m'])<.1,'Review fitted deck')
+    bank = [float(r['bank_pct']) for r in sections]
+    check(sum(l*r<0 for l,r in zip(bank,bank[1:]))==2,'Recheck bank changes')
+
+
 def main():
     stops = check_sources()
+    deck()
     options = read('options.json')
     study = read('fieldbook.json')
     results = read('profiles/results.json')['routes']

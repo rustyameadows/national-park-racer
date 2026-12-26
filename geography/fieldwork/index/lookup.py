@@ -183,8 +183,9 @@ def registers():
                         entries = entries[field]
                     if isinstance(entries, list):
                         for number, feature in enumerate(entries):
-                            yield relative, f"{section}/{number}", dict(
-                                id=feature.get("id"), **feature["properties"])
+                            if isinstance(feature, dict) and feature.get("type")=="Feature":
+                                feature = dict(id=feature.get("id"), **feature["properties"])
+                            yield relative, f"{section}/{number}", feature
                     elif isinstance(entries, str):
                         yield relative, section, entries
                     else:

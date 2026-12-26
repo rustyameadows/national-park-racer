@@ -117,6 +117,10 @@ def main():
     for stop in GUIDE['stops']:
         map_stop(out,stop,lines)
     write(out/'explore.geojson',explore())
+    trail = json.loads((REPO/'geography/tour/routes/GRSM.geojson').read_text())['features'][0]
+    # Keep every original bend for the close comparison with the game chart.
+    en = projected(trail['geometry']['coordinates'])
+    np.savetxt(out/'fighting-trail.csv',en,fmt='%.3f',delimiter=',',header='E,N',comments='')
 
 
 if __name__=='__main__':

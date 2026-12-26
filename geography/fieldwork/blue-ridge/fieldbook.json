@@ -10,7 +10,7 @@
       "focus": "Climb from Thornton Gap into Marys Rock Tunnel. The bright opening ahead guides the kart through the mountain. The wide views come from the overlooks.",
       "card": "Tunnel climb and a ridge reveal",
       "play": "Start under the trees, take the left after the opening right, then use the bright exit to hold the line through the rock. The larger turn comes later, near Meadow Spring.",
-      "change": "Thorofare trades the tunnel for a higher crest and longer descent. Take that line if the portal grade or the view before Pinnacles cannot be made legible from the kart.",
+      "change": "Thorofare trades the tunnel for a higher crest and a longer descent. Take that line if the portal grade, width or chase camera clearance cannot support the pack.",
       "explore": [
         [
           "Three overlooks",
@@ -18,7 +18,7 @@
         ],
         [
           "Buck Hollow at dawn",
-          "Turn the camera about 100° left for the sunrise. At racing speed the driver is already turning away. The view belongs to a stop."
+          "Turn about 100° left for the east-northeast valley view at dawn. At racing speed the driver is already turning away."
         ],
         [
           "On the high ridge",
@@ -141,7 +141,7 @@
         {
           "at": 10233,
           "title": "Buck Hollow",
-          "note": "Look left from the widening for the sunrise. The view is almost perpendicular to travel.",
+          "note": "Look left from the widening toward the east-northeast valley. The view is almost perpendicular to travel.",
           "source": "skyline/observers.csv A07",
           "detail": "buck"
         },
@@ -163,7 +163,7 @@
     "crest": {
       "aerial": "skyland",
       "terrain": "ridge",
-      "summary": "Higher ground and a downhill finish. The best view of the ridge comes before the named overlook.",
+      "summary": "The road climbs to 1,121 m, then drops toward Timber Hollow. The clear view of Old Rag is off to the side from a stopped position.",
       "moments": [
         {
           "at": 21309,
@@ -180,8 +180,15 @@
         {
           "at": 22500,
           "title": "Thorofare approach",
-          "note": "The valley opens about 26° left. Old Rag is closer than on the first option.",
+          "note": "Tall cover interrupts the approach. By the time the direction opens, Old Rag is far to the left. Stop at Thorofare to turn toward it.",
           "source": "skyline/observers.csv B06",
+          "detail": "thorofare-c"
+        },
+        {
+          "at": 22601,
+          "title": "Thorofare bay",
+          "note": "The photographed view is from the bay, beyond the moving camera. Turn left toward the distant layers.",
+          "source": "skyline/observers.csv B08",
           "detail": "thorofare-c"
         },
         {

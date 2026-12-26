@@ -1,0 +1,308 @@
+{
+  "stop": "skyline-drive",
+  "accessed_utc": "2026-12-26",
+  "provider": "U.S. Geological Survey, The National Map, Lidar Point Cloud. Photo Science, a Quantum Spatial Company. USGS G10PC00026, task G13PD00377.",
+  "project": "NRCS_Shenandoah_VA_LiDAR / VA_Shenandoah_2014",
+  "rights": "USGS 3DEP data, free of charge without use restrictions. Credit USGS. No endorsement. No raw point data included.",
+  "rights_url": "https://www.usgs.gov/3d-elevation-program",
+  "inputs": {
+    "index": {
+      "title": "The National Map LPC catalogue, 39 intersecting records",
+      "url": "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Lidar+Point+Cloud+%28LPC%29&bbox=-78.361%2C38.587%2C-78.32%2C38.624&outputFormat=JSON&max=100",
+      "bytes": 128229,
+      "sha256": "0830a14799c17f5c74f47b0aa1fb152e801fcd64de8702f3003c0d52e7a61244"
+    },
+    "metadata": {
+      "title": "Lidar data for Shenandoah, VA. Classified LAS, 2014. Field ldrcrs and acquisition dates.",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/reports/Metadata/Shenandoah_VA_Metadata_Classified_LAS.xml",
+      "bytes": 19913,
+      "sha256": "9d5606282ea38b00ef314ee9e4db7aa1c0e99f778c0ac5a0d6a4db3a7d04f9a6"
+    },
+    "report": {
+      "title": "LiDAR Acquisition and Processing Report, 2014-11-26. Section 3.2 defines classes 1, 2, 17 and 18.",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/reports/LiDAR_Acquisition_Processing_Report_Shenandoah_USGS_TOG13PD00377.pdf",
+      "bytes": 1854681,
+      "sha256": "5607277a6c4394e2f8bbdf095b59884931d264c2909902c5a26c05f432db2b78"
+    }
+  },
+  "coordinates": "EPSG:6593 NAD83(2011) Virginia North, US survey feet. NAVD88 GEOID12A, US survey feet. Tile bounds [west,south,east,north] from the LAS extents and nominal 5000 ft tiling. West and south inclusive, east and north exclusive.",
+  "time": "Adjusted Standard GPS time in seconds, plus 1,000,000,000 minus 16 seconds from 1980-01-06 UTC. GPS is TAI minus 19 s. TAI minus UTC was 35 s in April 2014. UTC fields are earliest and latest selected local returns, not the entire tile.",
+  "time_sources": [
+    "https://maia.usno.navy.mil/ser7/tai-utc.dat",
+    "https://maia.usno.navy.mil/information/eo-values"
+  ],
+  "recipe": "See methods.md and occlusion.py. Byte ranges are [first,last,SHA-256], both endpoints included. Segments use inclusive, zero-based indices in the LASzip table, 50000 points per chunk before the final partial chunk. Byte lengths from HTTP Content-Range and actual downloads supersede catalogue hints.",
+  "tiles": {
+    "5829_20": {
+      "area": "B",
+      "source_id": "650cc8cad34e823a0273bb6c",
+      "record": "https://www.sciencebase.gov/catalog/item/650cc8cad34e823a0273bb6c",
+      "published": "2015-09-24",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/LAZ/USGS_LPC_NRCS_Shenandoah_VA_LiDAR_DO_N16_5829_20.laz",
+      "catalog_size_hint": 274163808,
+      "bytes": 130987995,
+      "las_points": 23866711,
+      "local_returns": 1029939,
+      "returns_gps_utc_first": "2014-04-05T19:38:59.182183",
+      "returns_gps_utc_last": "2014-04-05T19:53:46.056450",
+      "sha256": "59c646cc7927dbe7a593b15493618a4238624405fd15dada9a716de6b1087571",
+      "header": [
+        0,
+        1236,
+        "9f2beff0df3bd3a63d9a45f5e8aeca3f28b4c77e3ae289c015ed0e1799ffbb20"
+      ],
+      "table": [
+        130987061,
+        130987994,
+        "39404a1a9537c671e78d9fecfebe8b06aa0b4f47a9d07111b50ef9bee7d3c218"
+      ],
+      "segments": [
+        {
+          "chunks": [
+            189,
+            192
+          ],
+          "range": [
+            51804486,
+            52918928,
+            "280b3e546962bbbdd24b8bfd940770af3a2d9647474af13a85148f4e850c77eb"
+          ]
+        },
+        {
+          "chunks": [
+            196,
+            196
+          ],
+          "range": [
+            53771771,
+            54055802,
+            "413a082934bf640684f068c03455c2ba0962cd135191520ca4ca4ed2027d82ea"
+          ]
+        },
+        {
+          "chunks": [
+            229,
+            230
+          ],
+          "range": [
+            62763668,
+            63312696,
+            "1e19800b9f368ca69e2f7426a4011ea447af0dd7f0d60abdef5c0b744f8e8f19"
+          ]
+        },
+        {
+          "chunks": [
+            232,
+            240
+          ],
+          "range": [
+            63579566,
+            66139649,
+            "8be87a037f75f29869c270b42a542aae2d3e2daeeec949ae0798b0a93e5b286c"
+          ]
+        },
+        {
+          "chunks": [
+            242,
+            243
+          ],
+          "range": [
+            66422099,
+            66995591,
+            "893fc81f5de0c6a67d31ac7cee459d8b18f1a0d035bb9e508bf19ec6ae521e39"
+          ]
+        },
+        {
+          "chunks": [
+            274,
+            274
+          ],
+          "range": [
+            75076824,
+            75362580,
+            "3e4826750d7376047a6e2173fceea3f5939a929fb873b7085581925b307c5ebd"
+          ]
+        },
+        {
+          "chunks": [
+            278,
+            289
+          ],
+          "range": [
+            76213852,
+            79464303,
+            "a7d02be432c8f2b38c5003b18db8f539d3140c8e4a51991047189166dbee88a1"
+          ]
+        },
+        {
+          "chunks": [
+            324,
+            332
+          ],
+          "range": [
+            88723133,
+            91155166,
+            "c5739670d410a0ebe810281b8ba7cf12d2823c997fd9c4941f31833002213a8d"
+          ]
+        }
+      ],
+      "name": "USGS Lidar Point Cloud NRCS_Shenandoah_VA_LiDAR DO_N16_5829_20",
+      "bounds_ftUS": [
+        11520000,
+        6895000,
+        11525000,
+        6900000
+      ],
+      "local_ground": {
+        "points": 422776,
+        "median_delta_m": 0.001,
+        "p95_abs_delta_m": 0.117
+      },
+      "recovery_bytes": 11051495
+    },
+    "5930_20": {
+      "area": "A",
+      "source_id": "650cc5dcd34e823a0273b87e",
+      "record": "https://www.sciencebase.gov/catalog/item/650cc5dcd34e823a0273b87e",
+      "published": "2015-09-24",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/LAZ/USGS_LPC_NRCS_Shenandoah_VA_LiDAR_DO_N16_5930_20.laz",
+      "catalog_size_hint": 239239312,
+      "bytes": 112046747,
+      "las_points": 20472218,
+      "local_returns": 549583,
+      "returns_gps_utc_first": "2014-04-05T19:31:41.897363",
+      "returns_gps_utc_last": "2014-04-05T19:37:53.496999",
+      "sha256": "5cbc481040191f85ba10c4398b59887da42e97de095dfb3ccc1bd8556ad039dc",
+      "header": [
+        0,
+        1094,
+        "619e6a908f528aff2c6a9c34f50d99ae2639364da9c6eff9dde4bc6250a53c77"
+      ],
+      "table": [
+        112045922,
+        112046746,
+        "980cb81ff3f66ad2d536d67b01e3d2f9679c530359abfbe0455e04d2cd2ff908"
+      ],
+      "segments": [
+        {
+          "chunks": [
+            17,
+            25
+          ],
+          "range": [
+            4633132,
+            7083704,
+            "f0488772432033a44f5d86ac9f7c2942ac54c36ed8f07f8f9a5d1e0df54c9556"
+          ]
+        },
+        {
+          "chunks": [
+            42,
+            49
+          ],
+          "range": [
+            11460404,
+            13644716,
+            "c02052245e8475a79bb03c80ac4fbc000b25dcac109de822f333a38c73dd495a"
+          ]
+        }
+      ],
+      "name": "USGS Lidar Point Cloud NRCS_Shenandoah_VA_LiDAR DO_N16_5930_20",
+      "bounds_ftUS": [
+        11530000,
+        6905000,
+        11535000,
+        6910000
+      ],
+      "local_ground": {
+        "points": 188885,
+        "median_delta_m": -0.005,
+        "p95_abs_delta_m": 0.135
+      },
+      "recovery_bytes": 4636806
+    },
+    "5931_10": {
+      "area": "A",
+      "source_id": "650cc46ad34e823a0273b6e3",
+      "record": "https://www.sciencebase.gov/catalog/item/650cc46ad34e823a0273b6e3",
+      "published": "2015-09-24",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NRCS_Shenandoah_VA_LiDAR/VA_Shenandoah_2014/LAZ/USGS_LPC_NRCS_Shenandoah_VA_LiDAR_DO_N16_5931_10.laz",
+      "catalog_size_hint": 262496508,
+      "bytes": 123181037,
+      "las_points": 22597824,
+      "local_returns": 495546,
+      "returns_gps_utc_first": "2014-04-05T19:31:43.662466",
+      "returns_gps_utc_last": "2014-04-05T19:37:52.314108",
+      "sha256": "b9e98e25dc8cd66dcdc5ceadf3dc4a9d615359cf5ea27fc09231e2230a50ee03",
+      "header": [
+        0,
+        1094,
+        "1d1f45f91831704e5be560932972a8c02055b750e818888cff69f744024cae5d"
+      ],
+      "table": [
+        123180142,
+        123181036,
+        "95f08bc1166620924c60b189e79ccbde5698133d3aa82f35cabfa109b340bc5e"
+      ],
+      "segments": [
+        {
+          "chunks": [
+            410,
+            415
+          ],
+          "range": [
+            111587278,
+            113288848,
+            "21511ba420b4bde66f1305ff19c4b76a8c19764665b582b1b8f0563be2589e18"
+          ]
+        },
+        {
+          "chunks": [
+            418,
+            418
+          ],
+          "range": [
+            113832333,
+            114096667,
+            "69171a7dfad0839d9ca7fdcb881ff84b0beb199d337cead435959ab8a18ae1b8"
+          ]
+        },
+        {
+          "chunks": [
+            420,
+            421
+          ],
+          "range": [
+            114348380,
+            114894214,
+            "47f206cbb365799e4ecc7be58d081c07fc7b14a02e7ed61206d729aa3e958f6e"
+          ]
+        },
+        {
+          "chunks": [
+            442,
+            451
+          ],
+          "range": [
+            120423389,
+            123180141,
+            "2e0504b813d4bd187bf455066d45df586fd3ad39ad839346ab0d1b7ac01b6136"
+          ]
+        }
+      ],
+      "name": "USGS Lidar Point Cloud NRCS_Shenandoah_VA_LiDAR DO_N16_5931_10",
+      "bounds_ftUS": [
+        11530000,
+        6910000,
+        11535000,
+        6915000
+      ],
+      "local_ground": {
+        "points": 176023,
+        "median_delta_m": -0.001,
+        "p95_abs_delta_m": 0.123
+      },
+      "recovery_bytes": 5270484
+    }
+  }
+}

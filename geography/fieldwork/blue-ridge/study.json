@@ -79,7 +79,8 @@
     "data/rasters.json": [
       "near/tiles",
       "horizon",
-      "aerial"
+      "aerial",
+      "cloud"
     ],
     "data/photos.json": [
       "photos"
@@ -109,6 +110,12 @@
     ],
     "data/approaches.geojson": [
       "features"
+    ],
+    "skyline/returns.json": [
+      "rights_url",
+      "inputs",
+      "time_sources",
+      "tiles"
     ]
   }
 }
