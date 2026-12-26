@@ -48,7 +48,7 @@ export const worldGuide=`<div class="world-start">
     <div><img src="/references/face.webp" width="5865" height="3910" alt="Skull Rock in the park photograph" loading="lazy"><img src="/images/field/face.webp" width="3840" height="2160" alt="The Skull Rock model in the game" loading="lazy"></div>
     <h2>Reconstructing real places from public data ${icon('next')}</h2>
     <p>Compare the park photographs with Skull Rock, follow a trail over an aerial view of Hidden Valley and look down the switchbacks of Moki Dugway.</p>
-  </a>${credits}`;
+  </a><nav class="world-links" aria-label="Park research">${related('world/field-guide','Researching a place')}${related('world/archive','Park research archive')}</nav>${credits}`;
 
 const possible=JSON.parse(read('docs/road-trips/leads.json'));
 const regions={
@@ -131,7 +131,7 @@ const real=page('world/real-places','Reconstructing real places from public data
     gallery([['utah/00-hud','Moki Dugway · Looking across the road from a kart'],['utah/00-view','Moki Dugway · The line at the edge of the shelf'],['utah/08-view','Moki Ascent · The turn from above']]),
     `Twelve rock towers have their own models. The narrow tops would disappear into the coarser elevation grid. At Castle Butte, the shape of the tower tells the driver where the road turns. From Muley Point, the edge of the mesa frames the more distant terrain.`,
     columns(media('utah/03-view','Castle Butte · Road and tower'),media('utah/02-view','Muley Point · The view beyond the rim')),
-    related('graphics/terrain','How the game draws near and distant terrain')),
+    `<div class="world-links">${related('graphics/terrain','How the game draws near and distant terrain')}${related('world/field-guide','Researching a place')}${related('world/archive','Park research archive')}</div>`),
   ['docs/park-terrain.md','geography/fieldwork/README.md',skull+'album.csv',skull+'views.csv',skull+'context.csv',sculpt,'web/gpu/parks/skull/src/form.py',
     'geography/README.md','geography/hidden-valley.geojson','geography/line.csv','geography/sand.csv','geography/jump.csv',
     'geography/ortho/naip.json',cedar+'README.md',cedar+'views.json',cedar+'cameras.json','web/gpu/parks/sources.md']);

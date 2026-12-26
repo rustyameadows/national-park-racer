@@ -3,6 +3,8 @@ import {stops,otherRaces,routes,areas,mapRefs,tripRefs,courseKey,tripMap,credits
 import {courses,read} from '../src/game.mjs';
 import {page,section as h,media,gallery,link,esc,fold,tile,tiles,num,icon} from '../src/blocks.mjs';
 import {routeView} from '../src/profile.mjs';
+import {studyFor,seriesIntro,tripStudy,localStudy,researchRefs} from '../src/field.mjs';
+import {fieldGuide,archive} from './field-guide.mjs';
 import {lineNotes} from './course-notes.mjs';
 
 // Read the same stop table as apple/Tools/stage_atlas.mjs. Only the five
@@ -26,9 +28,9 @@ const plans={
   'diablo-lake':'Pacific Passage opens on mountain water in the North Cascades. Diablo Lake sets up the change to saltwater at the next crossing.',
   'deception-pass':'The bridge carries the proposed race over saltwater onto Whidbey Island. The route then trades the narrow crossing for open fields.',
   'ebeys-landing':'The fields of Whidbey Island lead into a proposed ferry interlude. The karts would park on deck for the crossing to Port Townsend before the Olympic race.',
-  'skyline-drive':'The proposed opening in Shenandoah follows the ridge above morning fog. The autumn drive continues south to the Peaks of Otter.',
-  'peaks-of-otter':'The second race would stay on the ridgeline, between Skyline Drive and the long bend at Linn Cove.',
-  'linn-cove-viaduct':'The sweeping curve around the mountainside is the central turn of this proposal. The next stop brings the road back under the trees in the Smokies.',
+  'skyline-drive':studyFor('skyline-drive').focus,
+  'peaks-of-otter':studyFor('peaks-of-otter').focus,
+  'linn-cove-viaduct':studyFor('linn-cove-viaduct').focus,
   'akaka-falls':'Island Time begins in the spray of a waterfall under a wet green canopy. The proposed route comes down to Hilo Bay before climbing toward the volcano.',
   'hilo-bay':'The waterfront is the low point between the rainforest and the volcanic climb. All four stops on this trip are on Hawaiʻi Island.',
   'hawaii-volcanoes':'The proposed third race climbs from Hilo into volcanic terrain. The rainforest and black lava fields would share an Explore area with the following descent.',
@@ -69,6 +71,7 @@ const contextual=(t,s)=>`<nav class="place-path" aria-label="Itinerary">
   ${link('world/map','Road trips')} ${icon('next')} ${link(t.key,t.name)} ${icon('next')} <span>Stop ${s.n} of ${t.stops.length}</span>
   </nav>`;
 function journey(t){
+  const blue=t.id==='blue-ridge-run';
   const raceStops=t.stops.filter(s=>s.race);
   const active=t.stops.filter(s=>s.race || s.explore);
   const summary=active.length===4?'All four stops open both a race and an Explore drive. The four races launch separately.':
@@ -78,10 +81,11 @@ function journey(t){
   const visual=s=>s.course?'races/'+s.race.toLowerCase()+'-motion':s.id==='moki-dugway'?'field/moki':'utah/03-view';
   const content=page(t.key,t.name,t.note,
     `<div class="place-path">${link('world/map','Road trips')} ${icon('next')} ${num(t.n)} &nbsp; ${esc(t.region)}</div>`,
+    blue?seriesIntro(t):'',
     tripMap(t),`<p>${summary}</p>`,
-    active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`)))):'',
+    blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`)))):'',
     h('The itinerary in the game',media('menus/trip-'+num(t.n),t.name+' · Stop order on the regional map')),
-    credits,tripRefs);
+    credits,[...tripRefs,...(blue?researchRefs():[])]);
   return {...content,kind:'Trip',nav:t.name,trip:t.id};
 }
 function place(s,t){
@@ -95,16 +99,17 @@ function place(s,t){
   const relatedArea=['chisos-basin','boquillas-canyon','ross-maxwell','santa-elena-canyon'].includes(s.id)?'big-bend':
     ['chain-of-craters','hawaii-volcanoes'].includes(s.id)?'hawaii-volcanoes':null;
   const content=page(s.key,s.name,lead,contextual(t,s),
-    view?gallery(images):'',
+    studyFor(s.id)?localStudy(s.id):view?gallery(images):'',
     h(view?'Explore in Southern Utah':'Itinerary preview',
       view?`This stop opens ${link(areasKey('VOGS'),'Southern Utah')} in Explore. The proposed race remains a pin on the road trip map.`:
         `${esc(s.name)} appears as stop ${s.n} on the ${link(t.key,t.name)} map. The pin shows its position in the proposed cup. It has no playable race or Explore start.`,
       tripMap(t,s.n-1)),
     view?h('Cedar Mesa',`The atlas covers ${territory('VOGS')} km², with ten guided drives. The valley road and the paved return form one continuous loop.`,
       media('utah/00-atlas','Southern Utah · The playable roads and overlooks'),locationList('VOGS'),
-      related('world/real-places#moki-dugway','Compare Moki Dugway with the photograph')):'',
+      related('world/real-places#moki-dugway','Compare Moki Dugway with the photograph'),
+      `<a class="forward" href="/world/archive/?find=VOGS#lookup">Park research ${icon('next')}</a>`):'',
     relatedArea?related('world/areas#'+relatedArea,'Explore area proposal'):'',
-    credits,[...tripRefs,...(view?[...atlasSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']:[])]);
+    credits,[...tripRefs,...(studyFor(s.id)?researchRefs(s.id):[]),...(view?[...atlasSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']:[])]);
   return {...content,kind:view?'Explore':'Preview',trip:t.id,stop:s.n};
 }
 function racePage(c,s,t){
@@ -117,6 +122,7 @@ function racePage(c,s,t){
   else if(code==='JOTR')refs.push('geography/README.md','geography/line.csv');
   else if(code==='BRCA')refs.push('bryce/README.md','bryce/route.gd');
   else refs.push('geography/tour/charts/'+code+'-line.csv','geography/tour/terrain/'+code+'/info.json');
+  if(code==='GRSM')refs.push(...researchRefs('great-smoky-mountains'));
   if(arrivals[code])refs.push(...atlasSources);
   const stageContent=stage?h('The field study',
     `This survey records the early ${esc(study[code][1])} proposal. The map above follows the timed ${miles}-mile stage as it plays today.`,
@@ -136,6 +142,7 @@ function racePage(c,s,t){
       code==='JOTR'?related('world/real-places#from-a-trail-to-a-circuit','See both shortcuts on the original aerial'):'',
       code==='BRCA'?'The clockwise lap passes Thor’s Hammer, drops through the eastern switchbacks and climbs through Wall Street. The paths to Two Bridges and Queen’s Garden branch off the race route.':''),
     stageContent,
+    code==='GRSM'?localStudy('great-smoky-mountains'):'',
     extra?h('Beyond the race',extra,
       code==='JOTR'?gallery([['places/jotr-drive','Hidden Valley · Free drive'],['field/face','Skull Rock · From the park road'],['places/jumb-drive','Jumbo Rocks · Campground approach']]):
         code==='YOSE'?media('flight/yose-ground','Cook’s Meadow · Along the boardwalk'):
@@ -145,7 +152,7 @@ function racePage(c,s,t){
       code==='ARTD'?media('field/artd','Artists Palette · The view from the overlook spur'):'',
       arrivals[code]?locationList(code):'',related(areasKey(code),'Open the Explore area')):'',
     s?h(t.name,tripLinks(t),related(t.key,'Open the itinerary')):h('Quick Race',`${esc(name)} is a standalone race on the national map. ${esc(extras[code])}`),
-    `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}</div>`,refs);
+    `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}<a class="forward" href="/world/archive/?find=${code}#lookup">Park research ${icon('next')}</a></div>`,refs);
   return {...body,kind:stage?'Stage':'Circuit',alias:name+' '+trail,nav:s?.name??c.name,stop:s?.n,trip:t?.id};
 }
 
@@ -188,7 +195,7 @@ const areaList=page('world/areas','Explore areas',
   h('On the map',areaRows(areas.filter(a=>!a.explore))),
   related('explore/free-roam','Free roam & scenic drives'),credits,[...tripRefs,...atlasSources]);
 export const atlasPages=[
-  {...courseList,kind:'Index'},{...areaList,kind:'Index'},
+  {...courseList,kind:'Index'},{...areaList,kind:'Index'},fieldGuide,archive,
   ...routes.flatMap(t=>[journey(t),...t.stops.map(s=>s.course?racePage(s.course,s,t):place(s,t))]),
   ...otherRaces.map(c=>racePage(c))
 ];

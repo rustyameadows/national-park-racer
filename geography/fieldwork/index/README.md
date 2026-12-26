@@ -4,6 +4,8 @@ Find a place here before surveying it again. The index follows each playable are
 
 **[Joshua Tree, end to end](joshua-tree.md)** · [Field registers](../README.md) · [Terrain method](../../../docs/park-terrain.md) · [Game assets](../../../docs/assets.md) · [Research another place](../../../docs/road-trips/field-guide.md)
 
+For a visual search, run `node bible/serve.mjs` at the project root. [Open the local archive](http://127.0.0.1:4178/world/archive/), [find Skull Rock](http://127.0.0.1:4178/world/archive/?find=Skull%20Rock#lookup) or [look up Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup). It reads the same registers, asset catalogues and current campsite arrivals as the offline lookup.
+
 ## Find a park, landmark or source
 
 Run from the repository root. The [reader](lookup.py) works offline with Python 3.9 or later. A specific campsite or a live atlas check also uses the game's Node.js modules.

@@ -4,7 +4,7 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
-[Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
+[Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
 ## The desert in the source build
 
@@ -267,6 +267,6 @@ See [Light, materials and model checks](lighting/README.md) for studio controls,
 
 ## Research
 
-For “research a place for inclusion in Parkbound”, use the [field guide](docs/road-trips/field-guide.md) and [assignment board](docs/road-trips/README.md). The [local game bible](bible/README.md) illustrates the method under The World.
+For “research a place for inclusion in Parkbound”, use the [field guide](docs/road-trips/field-guide.md) and [assignment board](docs/road-trips/README.md). The [local game bible](bible/README.md) illustrates the method under The World. The [Blue Ridge Run study](geography/fieldwork/blue-ridge/README.md) puts it into practice. Start the local book with `node bible/serve.mjs` and open [the searchable archive](http://127.0.0.1:4178/world/archive/).
 
 The [PARKBOUND game concept and play bible](docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md) is a working design reference. It describes proposed features and visual directions for exploration.

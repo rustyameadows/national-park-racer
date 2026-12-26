@@ -4,7 +4,7 @@ A local illustrated reference to the game. The twelve chapters cover sixty numbe
 
 ## Read it
 
-From the repository root, use Node.js 20 or newer and Python 3. No package installation, running game, cloud service or account is required.
+From the repository root, use Node.js 20 or newer and Python 3.9 or newer. No package installation, running game, cloud service or account is required.
 
 ```sh
 node bible/serve.mjs
@@ -12,6 +12,8 @@ node bible/serve.mjs
 
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
+- [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local studies. Within a stop choose either route, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings. Only Fighting Creek is playable in this series.
 - Select a chapter name to open its illustrated overview. The arrow beside it opens or closes its contents without changing the page. The chapter name above an article takes you back to its overview.
 - Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
 - Click a heading for its address. The link button at the top copies the current address. Enlarge an image to copy a link to that exact view. Links point to the local server.
@@ -29,7 +31,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision.
+The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
 Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO_FONT`. The local build uses a system fallback when Allo is unavailable. The licensed Allo file stays out of Git. Junicode 2 is included under the [SIL Open Font License](junicode-2/OFL.txt).
 

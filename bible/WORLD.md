@@ -2,13 +2,25 @@
 
 [Overview](http://127.0.0.1:4178/world/) · [Itineraries](http://127.0.0.1:4178/world/map/) · [Races](http://127.0.0.1:4178/world/courses/) · [Explore](http://127.0.0.1:4178/world/areas/) · [Field comparisons](http://127.0.0.1:4178/world/real-places/)
 
+[Researching a place](http://127.0.0.1:4178/world/field-guide/) · [Archive](http://127.0.0.1:4178/world/archive/) · [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/)
+
 ## What counts as a stop
 
-The atlas has its own reading order outside the sixty numbered pages. The course and Explore indexes lead to ten itinerary pages, sixteen playable race pages and thirty other stop pages. Ten race pages also serve as itinerary stops. The other six races open from Quick Race. Valley of the Gods and Moki Dugway share the Southern Utah Explore area. The other twenty-eight stops have map previews.
+The atlas has its own reading order outside the sixty numbered pages. Four index pages cover courses, Explore, the research method and the archive. The atlas also has ten itinerary pages, sixteen playable race pages and thirty other stop pages. Ten race pages also serve as itinerary stops. The other six races open from Quick Race. Valley of the Gods and Moki Dugway share the Southern Utah Explore area. The other twenty-eight stops have map previews.
 
 The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. The four races in a cup are a proposal. The game currently launches individual activities.
 
 Edit [the chapter](content/world.mjs), [stop descriptions](content/places.mjs) or [course notes](content/course-notes.mjs). The map links and stop pages come from [the atlas data](src/atlas.mjs). The build checks native pins against catalog order, game course codes and the survey overrides. The [native export](measurements/atlas.json) includes the game’s adjusted marker centers and label hit boxes. Regional lines show stop order only. The [map credits and license](../apple/Tools/roadmap/README.md) also appear with the maps.
+
+## Field studies
+
+[The agent guide](../docs/road-trips/field-guide.md) explains how to research a place. The [archive page](content/field-guide.mjs) uses [the same reader](../geography/fieldwork/index/lookup.py) as the command line. The reader expands the declared groups and passes source records and current in-game camp positions to a [local index](tools/research_index.py). The archive is the only page that loads that index. Search results link to records in main. A register can describe externally hosted data or earlier working files. A URL is not permission to republish an image.
+
+Use the [Blue Ridge Run package](../geography/fieldwork/blue-ridge/README.md) as the example for a new study. Keep original measurements and route selection in fieldwork. Place [briefs](../docs/road-trips/research/trip/blue-ridge-run/brief.md) with the assignments. Put the reading order and presentation in the book. [Stop pages](content/places.mjs) preserve their game classification. [Survey figures](src/field.mjs) derive the line and markers from the measured profiles. View links store actual distances along the selected option. Ground is sampled terrain. The dashed tunnel chord is an estimate. The Linn Cove deck is a laser fit. Fighting Creek follows its existing game chart.
+
+For a new landscape, extend the study manifest and [catalogue](../geography/fieldwork/index/catalog.json) where appropriate. Keep a survey separate from the playable catalogue. Connect the trip and stops to their papers and permitted assets. Preserve an alternative and a separate Explore study. Verify a clean build, an exact-position link and a source lookup. The guide and archive belong to the unnumbered World atlas.
+
+The Blue Ridge field photographs keep their [credits and original dimensions](../geography/fieldwork/blue-ridge/data/photos.json). Air photos are [USDA NAIP via USGS](../geography/fieldwork/blue-ridge/data/rasters.json). Shaded relief uses [3DEP bare earth](../geography/fieldwork/blue-ridge/terrain/grids.json). Read the [method and limits](../geography/fieldwork/blue-ridge/METHOD.md) before interpreting them. These are real-world study images, separate from the game captures.
 
 ## Source images
 
@@ -44,4 +56,4 @@ cp bible/.work/stone.bin bible/measurements/stone.bin
 node bible/verify.mjs --live
 ```
 
-For the optional interaction checks, open the local book in an isolated Playwright CLI session and run `run-code --filename bible/tools/check-atlas.js`. The checks exercise map pins, direct links, photo comparison, rotation, search, route controls and multiple screen widths. The copy test substitutes a clipboard in the test tab.
+For the optional interaction checks, open the local book in an isolated Playwright CLI session and run `run-code --filename bible/tools/check-atlas.js`. The checks exercise map pins, direct links, photo comparison, rotation, search, route controls and multiple screen widths. Run `run-code --filename bible/tools/check-field.js` for the eight route options, all numbered observations, the deck, archive, camp positions, responsive views and copied links. Both tests substitute a clipboard in the test tab.

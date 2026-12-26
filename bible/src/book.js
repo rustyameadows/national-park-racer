@@ -37,6 +37,7 @@
     try{hash=decodeURIComponent(location.hash.slice(1))}catch{return}
     const target=document.getElementById(hash);
     if(!target)return;
+    if(target.matches('.survey-option[hidden]'))one('[aria-controls="'+target.id+'"]').click();
     if(target.matches('details'))target.open=true;
     let node=target.closest('details');
     while(node){node.open=true;node=node.parentElement.closest('details');}
@@ -124,6 +125,10 @@
       q.set('focus',one('[data-view][aria-pressed="true"]',fig).textContent);
     }else if(fig.matches('.sculpt'))q.set('angle',one('input',fig).value);
     else if(fig.matches('.route-study'))q.set('metres',fig.dataset.at);
+    else if(fig.matches('.survey')){
+      for(const key of ['line','metres','layer','zoom','trail'])if(fig.dataset[key])q.set(key,fig.dataset[key]);
+    }else if(fig.matches('.deck-study'))q.set('station',fig.dataset.at);
+    else if(fig.matches('.archive-lookup'))q.set('find',one('input',fig).value);
     copyLink(location.origin+location.pathname+'?'+q+'#'+fig.id);
   };
   one('.image-link').onclick=()=>copyLink(location.origin+location.pathname+'#'+active.slides[active.i].id,viewer);

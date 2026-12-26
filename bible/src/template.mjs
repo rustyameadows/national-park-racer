@@ -48,7 +48,7 @@ function turn(target,dir){
 export function documentHTML(chapters,page,revision,version,hasAllo,count){
   const {chapter,title,lead,refs,prev,next}=page;
   const folio=page.number ? num(page.number)+' <i>/</i> '+count : (page.kind??'Overview');
-  const sources=refs.map(ref=>`<a href="${rootURL}${revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
+  const sources=refs.map(ref=>`<a href="${rootURL}${ref.startsWith('geography/fieldwork/') || ref.startsWith('docs/road-trips/') ? 'main' : revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
   const identifiers=new Set();
   const body=page.html
     .replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="sync"')
@@ -73,8 +73,10 @@ ${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/font
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Junicode2-Variable-Roman.woff2">
 <link rel="stylesheet" href="/book.css">
 <script defer src="/index.js"></script>
+${page.html.includes('data-series=')||page.html.includes('data-deck=')?'<script defer src="/field.js"></script>':''}
 <script defer src="/book.js"></script>
 ${chapter.overview.key==='world'?'<script defer src="/world.js"></script>':''}
+${page.key==='world/archive'?'<script defer src="/registers.js"></script><script defer src="/archive.js"></script>':''}
 ${page.key==='world/real-places'?'<script defer src="/stone.js"></script>':''}
 </head>
 <body>

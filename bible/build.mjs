@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {repo,here,read,cast,courses,stampCount} from './src/game.mjs';
 import {documentHTML,url} from './src/template.mjs';
 import {openings,chapterGuide} from './content/chapters.mjs';
+import {registers} from './content/field-guide.mjs';
 import {atlasPages} from './content/places.mjs';
 
 process.chdir(here);
@@ -84,14 +85,15 @@ const hasAllo=existsSync(allo);
 if(hasAllo)copyFileSync(allo,target('fonts/AlloVariable.ttf'));
 else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to supply Allo Variable.');
 for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
-write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
+write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')+'\n'+readFileSync('src/field.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
 asset('measurements/stone.bin','stone.bin');
-for(const name of ['book.js','world.js','stone.js','book.svg'])write(name,readFileSync('src/'+name));
+for(const name of ['book.js','world.js','archive.js','field.js','stone.js','book.svg'])write(name,readFileSync('src/'+name));
+write('registers.js','window.parkRegisters=JSON.parse('+JSON.stringify(JSON.stringify(registers))+');');
 const search=[];
 for(const page of pages){
   const html=documentHTML(chapters,page,revision,version,hasAllo,count);
-  for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys)\/([^"]+\.[a-z0-9]+)"/g)){
-    const from={atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
+  for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys|field)\/([^"]+\.[a-z0-9]+)"/g)){
+    const from={field:'../geography/fieldwork/blue-ridge',atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
       sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
     assert(!name.includes('..'));
     asset(join(from,name),folder+'/'+name);

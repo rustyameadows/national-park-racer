@@ -2,6 +2,8 @@
 
 When asked **“Research XYZ for inclusion in Parkbound”**, return a decision that a designer can inspect and a survey that another person can reuse. Resolve the name, do the work, save it here, add the visual record to The World and tell the requester where to look. Proceed with a documented working interpretation when a name is incomplete. Ask only if the plausible interpretations would send the research to different places and context cannot distinguish them.
 
+**Local reference.** Run `node bible/serve.mjs` from the root and open [the illustrated guide](http://127.0.0.1:4178/world/field-guide/), [park and source lookup](http://127.0.0.1:4178/world/archive/) or [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/). The book and its inputs belong on main. Serve it only on loopback.
+
 ## 1 · Count places before dividing the work
 
 From the repository root, substitute the requested place in the read-only lookup. Use `--json` to return separate assignment, archive and handoff fields. It works offline with Python 3.9 or later.

@@ -1,0 +1,236 @@
+import assert from 'node:assert/strict';
+import {read} from './game.mjs';
+import {section as h,esc,icon,num,viewLink,gallery} from './blocks.mjs';
+import {related} from './atlas.mjs';
+
+const root='geography/fieldwork/blue-ridge/';
+const get=name=>JSON.parse(read(root+name));
+const {stops,lines}=get('fieldbook.json');
+const options=get('options.json');
+const images=get('data/photos.json').photos;
+const {aerial}=get('data/rasters.json');
+const {grids}=get('terrain/grids.json');
+const path=key=>'/field/plates/'+key+'.webp';
+const miles=m=>(m/1609.344).toFixed(2);
+const format=v=>Math.round(v).toLocaleString('en-US');
+const round=v=>Math.round(v*100)/100;
+const draw=points=>'M'+points.map(v=>v.join(',')).join(' ');
+export const file=(src,name)=>`<a href="https://github.com/rustyameadows/national-park-racer/blob/main/${src}" target="_blank" rel="noreferrer">${esc(name)} ${icon('out')}</a>`;
+export const studyFor=id=>stops[id];
+export const researchRefs=id=>['docs/road-trips/research/'+(id??'trip/blue-ridge-run')+'/brief.md',root+'README.md',root+'METHOD.md',root+'data/photos.json',root+'data/rasters.json',
+  ...(id?[root+stops[id].study,root+'maps/'+id+'.geojson',...stops[id].pair.map(k=>root+'profiles/'+k+'.csv')]:[])];
+
+const caption={
+  buck:'Buck Hollow at dawn · NPS / Neal Lewis',
+  tunnel:'Marys Rock Tunnel · NPS / Katy Cain',
+  peaks:'Abbott Lake from Sharp Top · Gary Johnson / FHWA · National Archives 7717423',
+  linn:'Linn Cove Viaduct · National Park Service, October 2024',
+  ownby:'John Ownby Cabin · NPS / Andrea Walton, January 2018',
+  bridge:'Fighting Creek Nature Trail bridge · NPS / Andrea Walton, January 2018'
+};
+const plate=(key,small=false)=>`<img src="${path(key)}" width="${images[key].width}" height="${images[key].height}" loading="${small?'lazy':'eager'}" decoding="async" alt="${esc(caption[key])}">`;
+const credit=keys=>`<div class="survey-credits">Photograph${keys.length>1?'s':''} · ${keys.map(k=>`<a href="${esc(images[k].page)}" target="_blank" rel="noreferrer">${esc(images[k].title)} ${icon('out')}</a>`).join(' · ')}</div>`;
+export function seriesIntro(t){
+  return `<nav class="field-itinerary" aria-label="Four local studies">${t.stops.map(s=>{
+      const p=stops[s.id];
+      return `<a href="/${s.key}/"><div>${plate(p.plate,true)}</div>
+        <small>${num(s.n)} &nbsp; ${s.course?'Playable circuit':'Race proposal'}</small>
+        <strong>${esc(s.n===1?'Skyline Drive':s.name)} ${icon('next')}</strong>
+        <span>${esc(p.card)}</span></a>`;
+    }).join('')}</nav>`;
+}
+export function tripStudy(){
+  return h('Between races',
+    'Each race has its own start and finish. Travel between stops is untimed. From morning fog in Virginia, the trip cuts to a lake in late morning, an exposed deck in the afternoon and a wooded finish in Tennessee.',
+    'The original trip notes imagine fireflies in the Smokies. The documented synchronous display near Elkmont falls in late spring or early summer. A separate evening visit would let the player come back for it.',
+    `<div class="world-links">${related('world/field-guide','How we research a place')}${file(researchRefs()[0],'Read the route decisions')}</div>`,
+    `<div class="survey-credits">Photographs, in order · NPS / Katy Cain · Gary Johnson / FHWA · NPS · NPS / Andrea Walton. Each stop links to its original photographs.</div>`);
+}
+
+function data(key){
+  const spec=options[key], listing=lines[key], map=aerial[listing.aerial], relief=grids[listing.terrain];
+  const points=read(root+'profiles/'+key+'.csv').trim().split('\n').slice(1).map(line=>{
+    const a=line.split(',');
+    assert.equal(a.length,16);
+    // Local distance, E, N, ground, separate chart or chord, axis, inspection label.
+    return [+a[0],+a[2],+a[3],+a[4],a[15]?+a[15]:null,+a[1],a[14]];
+  });
+  const count=points.length,distance=points.at(-1)[0];
+  const moments=listing.moments.map(m=>{
+    const i=points.findIndex(p=>p[5]===m.at);
+    assert(i>=0,key+' · '+m.title);
+    return {...m,i};
+  });
+  return {key,spec,listing,map,relief,points,count,distance,moments};
+}
+
+function numeric(file){
+  return read(root+file).trim().split('\n').slice(1).map(row=>row.split(',').map(Number));
+}
+const decks=numeric('deck/sections.csv');
+function elevation(s){
+  const {key,points,distance}=s;
+  const separate=key==='viaduct'?decks.map(([at,,,,height])=>[at-s.spec.start,height]):
+    points.filter(p=>p[4]!==null).map(p=>[p[0],p[4]]);
+  const ground=points.map(p=>[p[0],p[3]]);
+  const heights=ground.concat(separate).map(r=>r[1]);
+  const lo=Math.floor(Math.min(...heights)),hi=Math.ceil(Math.max(...heights));
+  const graph=rows=>draw(rows.map(([at,h])=>[round(800*at/distance),round(121-110*(h-lo)/(hi-lo))]));
+  const profile=graph(ground);
+  const span=separate.length;
+  const label={fighting:'Game chart',tunnel:'Portal estimate',viaduct:'Laser fit'}[key];
+  const bands=s.spec.structures.map(([a,b])=>{
+    const x=v=>round(800*((v-s.spec.start+distance)%distance)/distance);
+    return `<rect x="${x(a)}" width="${x(b)-x(a)}" y="0" height="130" fill="#ddd" opacity=".55"/>`;
+  }).join('');
+  return `<div class="survey-profile">
+    <div class="survey-key"><span>Ground</span>${span?`<span class="ink-key">${label}</span>`:''}${bands?'<span class="zone-key">Study area</span>':''}</div>
+    <div class="survey-graph"><small>${format(hi)} m</small><small>${format(lo)} m</small>
+      <div class="elevation"><svg role="img" aria-label="Ground ranges from ${lo} to ${hi} metres" viewBox="0 0 800 130" preserveAspectRatio="none">
+        <path d="${profile}V130H0Z" fill="#ededeb"/>${bands}
+        <path d="${profile}" stroke="${span?'#888':'#171717'}" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/>
+        ${span?`<path d="${graph(separate)}" stroke="#111" stroke-width="2.3" fill="none" vector-effect="non-scaling-stroke" ${key==='tunnel'?'stroke-dasharray="5 3"':''}/>`:''}
+        <path data-axis d="M0 0V130" fill="none" stroke="#111" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      </svg><input type="range" min="0" max="${s.count-1}" value="0" aria-label="Follow ${esc(s.spec.name)}"></div>
+    </div>
+    <div class="route-ends"><span>Start</span><span>${miles(distance)} mi · ${format(distance)} m</span></div>
+  </div>`;
+}
+function background(src,bounds,box,name,visible=false){
+  const [x,y,X,Y]=bounds;
+  return `<image data-back="${name}" href="/field/${src}" x="${x-box[0]}" y="${box[3]-Y}" width="${X-x}" height="${Y-y}" preserveAspectRatio="none"${visible?'':' display="none"'}/>`;
+}
+function mapView(s){
+  const {points,key,map,relief,moments,listing}=s;
+  const [west,south,east,north]=map.bounds;
+  const xy=(e,n)=>[round(e-west),round(north-n)];
+  const route=points.map(p=>xy(p[1],p[2]));
+  const xx=route.map(p=>p[0]), yy=route.map(p=>p[1]);
+  const dw=Math.max(...xx)-Math.min(...xx),dh=Math.max(...yy)-Math.min(...yy);
+  const width=Math.min(east-west,Math.max(dw*1.31,dh*1.24));
+  const height=Math.min(north-south,Math.max(dh*1.25,width*.66));
+  const left=Math.max(0,Math.min(east-west-width,(Math.min(...xx)+Math.max(...xx)-width)/2));
+  const top=Math.max(0,Math.min(north-south-height,(Math.min(...yy)+Math.max(...yy)-height)/2));
+  const rect=[left,top,width,height].map(round);
+  const unit=Math.max(width,height)/700;
+  const path=draw(route);
+  const checkpoint=(c,i)=>`<g transform="translate(${c.join(' ')})" data-mark="${i}">
+    <path data-leader stroke="#111" stroke-width="3" vector-effect="non-scaling-stroke"/><path data-leader stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    <g class="map-stamp" transform="scale(${unit})"><circle r="12" fill="#fff" stroke="#111" stroke-width="2"/>
+    <text text-anchor="middle" y="5" font-size="15" font-weight="650">${i+1}</text></g></g>`;
+  const detail=[...new Set(moments.map(m=>m.detail).filter(Boolean))];
+  const trace=key==='fighting'?draw(numeric('maps/fighting-trail.csv').map(p=>xy(...p))):'';
+  const finish=route.at(-1);
+  const grid=route[0];
+  const scale=[25,50,100,200,250,500,1000].filter(n=>n<=width*.24).at(-1);
+  return `<div class="survey-figure">
+    <div class="survey-toolbar"><div role="group" class="survey-views" aria-label="Map background">
+      <button type="button" data-layer="photo" aria-pressed="true">Aerial</button>
+      <button type="button" data-layer="land" aria-pressed="false">Relief</button>
+    </div>
+    <button type="button" data-zoom aria-pressed="false">${icon('zoom')}<span>Closer</span></button></div>
+    <div class="survey-window">
+    <svg class="survey-map" role="img" aria-label="${esc(s.spec.name)} · white line from the round grid marker, north up" viewBox="${rect.join(' ')}" data-unit="${unit}" data-scale="${scale}" width="${rect[2]}" height="${rect[3]}">
+      ${background('orthos/'+listing.aerial+'.jpg',map.bounds,map.bounds,'photo',true)}
+      ${background('terrain/'+listing.terrain+'.webp',relief.bounds,map.bounds,'land')}
+      ${detail.map(k=>background('orthos/'+k+'.jpg',aerial[k].bounds,map.bounds,k)).join('')}
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${path}" stroke="#111" stroke-width="5" vector-effect="non-scaling-stroke"/>
+        <path d="${path}" stroke="#fff" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+        ${trace?`<path data-trail d="${trace}" stroke="#ffd04a" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`:''}
+      </g>
+      <g transform="translate(${grid.join(' ')})"><g class="map-stamp" transform="scale(${unit})"><circle r="9" fill="#141414" stroke="#fff" stroke-width="3"/></g></g>
+      ${s.spec.end?`<g transform="translate(${finish.join(' ')})"><g class="map-stamp" transform="scale(${unit})"><rect x="-9" y="-9" width="18" height="18" fill="#fff" stroke="#111" stroke-width="3"/></g></g>`:''}
+      <circle data-runner cx="${grid[0]}" cy="${grid[1]}" r="${unit*16}" fill="#ffce32" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      ${moments.map((m,i)=>checkpoint(route[m.i],i)).join('')}
+    </svg>
+    <span class="survey-north">↑ N</span><span class="survey-ruler">${scale} m</span>
+    </div>
+    <div class="map-note"><span data-map-credit>USDA NAIP via USGS · ${map.date_candidates.join(' / ')}</span>${trace?' · <button type="button" data-original aria-pressed="true">Hide original trail</button>':''}</div>
+    </div>`;
+}
+
+function panel(key,rank){
+  const s=data(key);
+  const {spec,map,moments,points,listing,distance}=s;
+  const live=key==='fighting';
+  const at=i=>`<button type="button" data-at="${i}" aria-pressed="false">`;
+  const details=moments.map((m,i)=>`${at(m.i)}<span>${i+1}</span>${esc(m.title)}</button>`).join('');
+  const encoded=points.map(p=>[p[0],round(p[1]-map.bounds[0]),round(map.bounds[3]-p[2]),p[3],p[4],p[5],p[6]]);
+  const deck=key==='viaduct'?decks.map(r=>[r[0],r[4],r[5],r[16]]):[];
+  return `<div class="survey-option" id="option-${key}" data-search="${esc(spec.name)}" data-option="${key}"${rank?' hidden':''}
+    data-series="${esc(JSON.stringify(encoded))}" data-moments="${esc(JSON.stringify(moments))}" data-sections="${JSON.stringify(deck)}">
+    <div class="map-note survey-summary"><span>${live?'In the game':rank?'Alternate study':'Preferred study'} · ${spec.end?'Stage':live?'One lap':'Circuit'} · ${spec.direction}</span><strong>${miles(distance)} mi</strong></div>
+    <div class="survey-grid">${mapView(s)}
+      <div class="profile">
+        <div class="profile-top"><strong class="station" data-focus>${esc(moments[0].title)}</strong>${viewLink('this survey position')}</div>
+        <div class="survey-readout" data-readout></div>
+        <p class="survey-note" data-observation aria-live="polite">${esc(moments[0].note)}</p>
+        <div class="survey-evidence">${moments.map(m=>{const [src,...id]=m.source.split(' ');return `<span hidden data-evidence="${m.i}">${file(root+src,'Source'+(id.length?' · '+id.join(' '):''))}</span>`;}).join('')}</div>
+        ${elevation(s)}
+        <div class="survey-places" role="group" aria-label="Look along ${esc(spec.name)}">${details}</div>
+      </div>
+    </div>
+    <div class="survey-help"><span>Select a point on the map or drag along the profile.${live?' The yellow dashes trace the park trail.':''}</span> ${file(root+'profiles/'+key+'.csv','Open measurements')}</div>
+    <p class="survey-story">${esc(listing.summary)}</p>
+    </div>`;
+}
+
+function comparison(id){
+  const keys=stops[id].pair;
+  const tabs=keys.map((key,i)=>`<button data-choice="${key}" type="button" aria-controls="option-${key}" aria-pressed="${!i}">${esc(options[key].name)}</button>`).join('');
+  return `<figure class="survey" id="route-study"><div role="group" class="survey-tabs" aria-label="Compare local routes">${tabs}</div>${keys.map(panel).join('')}</figure>`;
+}
+
+export function bridgeStudy(){
+  const k=decks.findIndex(row=>row[0]===12325);
+  const lo=Math.min(...decks.map(r=>r[15]))-2,hi=Math.max(...decks.map(r=>r[4]))+2;
+  const x=i=>round(i/(decks.length-1)*800),y=z=>round(166-158*(z-lo)/(hi-lo));
+  const series=j=>draw(decks.map((r,i)=>[x(i),y(r[j])]));
+  const deck=series(4),ground=series(15);
+  const elevation=`<div class="deck-grades">
+    <div class="survey-key"><span>Ground</span><span class="ink-key">Pavement</span></div>
+    <div class="elevation">
+    <svg viewBox="0 0 800 180" preserveAspectRatio="none" role="img" aria-label="Two separate heights across the Linn Cove approach and deck">
+      <path d="${ground} V180H0Z" fill="#e4e4e1"/>
+      <path d="${ground}" fill="none" stroke="#777" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      <path d="${deck}" fill="none" stroke="#111" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+      <path data-vertical d="M${x(k)} 0V180" stroke="#111" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+      <path data-gauge stroke="#111" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <input type="range" min="0" max="${decks.length-1}" value="${k}" aria-label="Inspect the viaduct from the first to the last measured section">
+    </div><div class="route-ends"><span>Approach</span><span>395 m study window</span></div></div>`;
+  const measurements=decks.map((r,i)=>[r[0],r[5],r[16],x(i),y(r[4]),y(r[15])]);
+  const section=`<div class="deck-cut">
+    <div class="profile-top"><strong data-location>Across the road</strong>${viewLink('this deck section')}</div>
+    <svg viewBox="0 0 340 87" role="img" aria-label="Side-to-side tilt, looking southbound">
+      <path d="M30 50H310" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+      <g data-tilt stroke="#111" fill="none"><path d="M35 50H305" stroke-width="4"/>
+      <path d="M35 50V28M305 50V28" stroke-width="3"/><path d="M99 50V55L118 66H222L241 55V50" fill="#eee" stroke-width="1"/></g>
+    </svg>
+    <div class="deck-numbers"><span><strong data-bank></strong>Cross slope</span><span><strong data-gap></strong>Above ground</span></div>
+  </div>`;
+  return h('Where the road leaves the ground',
+    'At Linn Cove the ground drops away beneath the bend. Move along the profile to see how the pavement tilts across the road as the kart travels south.',
+    `<figure class="deck-study" id="deck-study" data-deck="${JSON.stringify(measurements)}">
+      <div class="deck-grid">${elevation}${section}</div>
+      <div class="deck-shortcuts">${[12190,12270,12325,12425,12510].map((t,i)=>`<button type="button" data-deck-point="${t}">${['First bank','Highest above ground','Opposite bank','Level again','Last bend'][i]}</button>`).join('')}</div>
+      <figcaption><span>2017 laser survey · 80 sections, including both approaches. The cross section illustrates the measured tilt. Rail and box shapes are schematic.</span>${file(root+'deck/README.md','Laser study')}</figcaption>
+    </figure>`);
+}
+export const fieldPhoto=id=>{
+  const keys=stops[id].plates;
+  return `<div class="field-photo">${gallery(keys.map(key=>[path(key),caption[key]]),'survey-photos').replace(/<img src="\/field\/plates\/(\w+)\.webp"/g,(tag,key)=>tag+` width="${images[key].width}" height="${images[key].height}"`)}${credit(keys)}</div>`;
+};
+export function localStudy(id){
+  const item=stops[id];
+  return [
+    id==='great-smoky-mountains'?'':fieldPhoto(id),
+    h('Local race options',item.play,comparison(id),item.change),
+    id==='linn-cove-viaduct'?bridgeStudy():'',
+    h('Explore study',
+      `<div class="survey-visits">${item.explore.map(([title,description])=>`<div><h3>${esc(title)}</h3><p>${esc(description)}</p></div>`).join('')}</div>`,
+      id==='great-smoky-mountains'?fieldPhoto(id):''),
+    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson','Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
+  ].join('\n');
+}

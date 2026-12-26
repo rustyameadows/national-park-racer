@@ -23,7 +23,7 @@ assert.equal(chapters.length,12);
 assert.equal(new Set(chapters.map(d=>d.chapter)).size,chapters.length);
 const atlas=docs.filter(d=>d.kind),book=docs.filter(d=>!d.kind);
 assert(docs.every(d=>d.number||d.overview||(d.kind && d.chapter==='The World' && d.number===null)));
-assert.equal(atlas.length,routes.length+stops.filter(s=>!s.race).length+courses.length+2);
+assert.equal(atlas.length,routes.length+stops.filter(s=>!s.race).length+courses.length+4);
 assert.equal(atlas.filter(d=>d.kind==='Trip').length,routes.length);
 assert.equal(atlas.filter(d=>d.kind==='Preview').length,stops.filter(s=>!s.race&&!s.explore).length);
 assert.equal(atlas.filter(d=>d.kind==='Explore').length,stops.filter(s=>!s.race&&s.explore).length);
@@ -99,8 +99,42 @@ for(let stage=0;stage<2;stage++){
   for(let k=0;k<indexCount;k++,offset+=4)assert(mesh.readUInt32LE(offset)<vertices);
 }
 assert.equal(offset,mesh.length);
+// Read the generated viewer with the same names, profiles and original
+// raster fingerprints as the deposited studies.
+const registerFile=from('registers.js');
+const registers=JSON.parse(JSON.parse(registerFile.slice('window.parkRegisters=JSON.parse('.length,-2)));
+const research=p=>JSON.parse(read('geography/fieldwork/blue-ridge/'+p));
+const {stops:cases,lines}=research('fieldbook.json');
+const plates=research('data/photos.json').photos;
+const {aerial}=research('data/rasters.json');
+const {grids}=research('terrain/grids.json');
+const archive=bodyOf('world/archive');
+assert(registers.sources.length>=11000 && registers.places.JOTR && registers.camps.length>500);
+assert(archive.includes(registers.sources.length.toLocaleString('en-US')));
+for(const [key,sections] of Object.entries(registers.places)){
+  assert(archive.includes('data-entry="'+key+'"'));
+  for(const file of Object.values(sections).flat())assert(existsSync(join('..',file)),file);
+}
+for(const [path] of registers.sources)assert(existsSync(join('..',path)),path);
+for(const id of Object.keys(cases)){
+  const page=bodyOf(stops.find(s=>s.id===id).key);
+  assert(page.includes('id="explore-study"'));
+  assert.equal(page.match(/data-choice=/g)?.length,2);
+  for(const name of cases[id].pair){
+    const match=page.split('id="option-'+name+'"')[1];
+    const rows=JSON.parse(match.match(/data-series="([^"]+)"/)[1].replaceAll('&quot;','"'));
+    const line=lines[name];
+    assert(rows.length>200&&rows.every(([d,x,y],i)=>(i?d>=rows[i-1][0]:d===0)&&x>=0&&y>=0),name);
+    for(const m of line.moments)assert(rows.some(r=>r[5]===m.at)&&match.includes(escTitle(m.title)),name+' '+m.title);
+    assert(match.includes('/field/orthos/'+line.aerial+'.jpg'));
+    assert(match.includes('/field/terrain/'+line.terrain+'.webp'));
+  }
+}
+function escTitle(title){return title.replaceAll('&','&amp;');}
+assert(bodyOf('world/field-guide').includes('id="deck-study"'));
+assert(bodyOf('world/trips/blue-ridge-run').includes('class="field-itinerary"'));
 const sources=Object.values(JSON.parse(read('bible/measurements/sources.json')));
-const allowedLinks=new Set([...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
+const allowedLinks=new Set([...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
@@ -138,6 +172,14 @@ for(const key of assets){
   assert(file.startsWith(base)&&existsSync(file)&&statSync(file).isFile()&&statSync(file).size>0,key);
   if(key.startsWith('/images/')){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
+  }else if(key.startsWith('/field/')){
+    const [, ,kind,name]=key.split('/');
+    const id=name.split('.')[0];
+    const record={plates,terrain:grids,orthos:aerial}[kind][id];
+    assert(record,key);
+    const sha=kind==='orthos'?record.sha256:record.webp_sha256;
+    assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),sha,key);
+    if(kind==='plates')assert.deepEqual(webp(bytes(file,64)),[record.width,record.height],key);
   }else if(key.startsWith('/atlas/')){
     assert.deepEqual(webp(bytes(file,64)),[4524,2916],key);
   }else if(key.startsWith('/references/')){
