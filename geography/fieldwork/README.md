@@ -1,5 +1,9 @@
 # Park field records
 
+**[Browse the research archive](index/README.md)** · [Joshua Tree, from fieldwork to the game](index/joshua-tree.md) · [Find a destination](../../docs/road-trips/field-guide.md)
+
+From the repo root, run `python3 -B docs/road-trips/scout.py "Blue Ridge"` for proposed and playable work, or `python3 -B geography/fieldwork/index/lookup.py "Jumbo Rocks" --site 14` for a specific record.
+
 [Research a new place](../../docs/road-trips/field-guide.md) · [How we turn references into playable terrain](../../docs/park-terrain.md) · [The maps in the game](../regions/README.md) · [Sources and credits](../../web/gpu/parks/sources.md)
 
 Use this directory to check a placement or plan a revision. **The playable world lives in [the shared bundles](../../web/gpu/bundles/README.md) and [the corresponding runtime](../../web/gpu/runtime/).** Evidence can lead a model update. A point being listed here doesn't mean it has already been built.

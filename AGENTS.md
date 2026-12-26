@@ -2,7 +2,7 @@
 
 ## “Research <place> for inclusion in Parkbound”
 
-A place name is enough. For scouting, course options or Explore research, follow the [field guide](docs/road-trips/field-guide.md) starting with its scope and reuse check. **Carry out the study.** For a series, first identify all park units, then investigate every stop as its own local race. Travel between races is an interlude. Study Explore independently.
+A place name is enough. For scouting, course options or Explore research, run `python3 -B docs/road-trips/scout.py "<place>"` at the repo root and follow the [field guide](docs/road-trips/field-guide.md). **Carry out the study.** For a series, first identify all park units, then investigate every stop as its own local race. Travel between races is an interlude. Study Explore independently.
 
 Return a sourced recommendation, distinct alternatives, route map and height profile where evidence permits, camera anchors, Explore options and reusable records. Preserve uncertainty, access limits and credits. Link the work from the [park archive](geography/fieldwork/README.md) and update the relevant World pages in the [bible](bible/README.md). Research alone does not change playable assets, menus, or design canon.
 

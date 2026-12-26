@@ -1,6 +1,6 @@
-# <Stop name> · <Trip name> · Stop <1–4>
+# <Place or trip name>
 
-<!-- Copy to docs/road-trips/research/<stop-id>/brief.md. Replace prompts.
+<!-- Use field-guide.md for the correct path. Replace prompts. Use links to the survey, avoid duplicate records.
 Use the exact ID from catalog.json. Leave unknown source IDs blank.
 Use “unknown” for unresolved facts and “not applicable” where appropriate. -->
 
@@ -13,6 +13,8 @@ Use “unknown” for unresolved facts and “not applicable” where appropriat
 | Review state | Draft / needs evidence / ready for route study / hold |
 | Decision this brief should support | |
 | Recommendation and strongest reason | |
+
+**Scope.** Group stops by park unit and existing playable work. For a series, record four independent local studies and the differences between them. Use shared unit sources once.
 
 ## 1 · Evidence
 
@@ -54,6 +56,13 @@ Keep reference-only media out of shipped assets. Record which bytes a digest ide
 | A3 · Check view | | | | |
 
 ## 3 · Game proposals
+
+| Local option | Place and reveal | Driving decision | Evidence, cost and constraint | Preference and what would change it |
+|---|---|---|---|---|
+| Preferred | | | | |
+| Alternative | | | | |
+
+Include the camera side, source station, grid and finish space, vertical exceptions and independent Explore area for each viable option. If a second option fails, explain the evidence. Keep travel outside the timed routes.
 
 Label inventions explicitly. Cite anchor and fact IDs for each choice that depends on the landscape.
 

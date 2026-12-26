@@ -4,8 +4,15 @@ When asked **“Research XYZ for inclusion in Parkbound”**, return a decision 
 
 ## 1 · Count places before dividing the work
 
+From the repository root, substitute the requested place in the read-only lookup. Use `--json` to return separate assignment, archive and handoff fields. It works offline with Python 3.9 or later.
+
+```sh
+python3 -B docs/road-trips/scout.py "Blue Ridge"
+python3 -B geography/fieldwork/index/lookup.py "Jumbo Rocks" --site 14
+```
+
 - Check [the park archive](../../geography/fieldwork/README.md), [trip catalog](catalog.json), [leads](leads.json), [intent](../Parkbound-Road-Trips-and-Destinations.md), [Explore](../Parkbound-Explore.md) and [trip questions](research.md). Look for names, alternative spellings and park codes. Check [race routes](../../apple/World/RaceRoute.swift), [menu](../../apple/Platform/RoadTrips.swift), [stage overrides](../../apple/Platform/RoadSurvey.swift) and [bundles](../../web/gpu/bundles/README.md). A pin is a label. Check what opens, what exists only as a survey and what is a proposal.
-- Write one scope table. One row per **park unit or managing landscape**, with its stops, existing races, Explore coverage, public sources and owner. One unit may have several stops. A stop can straddle jurisdictions. For an unlisted place, record a provisional ID and closest existing work. Do not silently add it to the catalog. For a broad park, compare multiple districts before choosing a race site.
+- Write one scope table. One row per **park unit or managing landscape**, with its stops, existing races, Explore coverage, public sources and owner. One unit may have several stops. A stop can straddle jurisdictions. For an unlisted place, use a short lowercase hyphenated slug in `docs/road-trips/research/lead/<slug>/brief.md`. Put the public place name in the first heading. The next lookup can find it by either name. Check for collisions in other states and record the closest existing work. Do not silently add it to the catalog. For a broad park, compare multiple districts before choosing a race site.
 - Follow the [board](README.md) for scoped assignments. One person can handle all passes. When several work together, one person maintains shared park sources, coordinate frames and final integration. Each local study has an owner. Publish the exact task IDs, check for existing claims, share IDs instead of copying raw data, and have another reader verify the result. An existing race needs a reuse audit too.
 - A cup has **four separate local races**. The itinerary records order and short travel or time cuts. Never join stops into a timed line, invent road between survey windows or imply a continuous Explore world without evidence. Propose Explore on its own merits.
 
@@ -22,6 +29,10 @@ Build a source register once per unit. Give each record a stable ID, provider, f
 | What can travel with the project? | Individual records, provider terms, [credits](../../web/gpu/parks/sources.md), [NPS](https://www.nps.gov/aboutus/disclaimer.htm) and [USGS](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) | Record distribution decisions per item. Keep restricted photos as links. Treat the GitHub repo, including bible files, as public |
 
 Store survey positions in projected metres. Declare EPSG, vertical datum or explicit unknown, grid origin, axis order and sampling convention. Keep regional and local frames separate. Use **X east, Z south**, Y above the reference height. Convert scale once at game export. Check a known point in both directions. Follow the [frame and camera examples](../park-terrain.md#2-establish-one-coordinate-frame). A denser game grid adds no survey precision.
+
+**Check coverage along the actual line.** Intersect every station and cross section with valid raster cells. Test for no-data and missing coverage inside tile boundaries. Compare vertical references and overlapping heights before switching vintages. Use a consistent older survey when it covers the route better. Keep original ground even beneath a bridge or over a tunnel and store any separate wheel estimate with its evidence.
+
+**Look past the name filter.** At every apparent break, check neighboring feature IDs and other layers, turnouts, duplicated lines, opposing endpoints, direction and distance. At Abbott Lake the four features labelled “Abott Lake Trail” end 0.288 m apart. A fifth feature, Johnson Farm Loop Trail 2668277, closes them exactly. A second Johnson feature shares the same endpoints as a 7 m trail segment. Adding both would double count. Never bridge a break on proximity alone.
 
 Use public approaches. Omit sensitive locations and private or restricted access, including exact coordinates that would expose them. Seek appropriate guidance before interpreting cultural sites. Real travel and vehicle access must never be inferred from our game. If evidence is missing, record exactly what is missing and the best supported alternative. Do not manufacture a camera, bridge height, legal status or asset license.
 

@@ -4,7 +4,7 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
-[Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
+[Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
 ## The desert in the source build
 

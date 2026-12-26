@@ -8,6 +8,8 @@ Start with the **Mojave**, coordinate **Southern Utah** with the Linux terrain t
 
 ## Find and claim a task
 
+From the repository root, run `python3 -B docs/road-trips/scout.py "Blue Ridge"` with the place you want. Read existing work first. Once assigned, `--start TASK --owner NAME` can create the brief from the template. It refuses an existing file. The command never publishes a claim.
+
 Use Python 3.9 or newer on Linux or macOS. From the repo root, use your own handle. The examples use a fictional owner.
 
 ```sh
