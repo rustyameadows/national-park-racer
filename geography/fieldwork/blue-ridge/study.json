@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "trip": "blue-ridge-run",
+  "name": "Blue Ridge Run",
+  "units": [
+    {
+      "code": "SHEN",
+      "name": "Shenandoah National Park",
+      "stops": [
+        "skyline-drive"
+      ]
+    },
+    {
+      "code": "BLRI",
+      "name": "Blue Ridge Parkway",
+      "stops": [
+        "peaks-of-otter",
+        "linn-cove-viaduct"
+      ]
+    },
+    {
+      "code": "GRSM",
+      "name": "Great Smoky Mountains National Park",
+      "stops": [
+        "great-smoky-mountains"
+      ]
+    }
+  ],
+  "aliases": {
+    "skyline-drive": [
+      "Marys Rock",
+      "Mary's Rock",
+      "Thornton Gap",
+      "Thorofare",
+      "Buck Hollow",
+      "Pinnacles",
+      "Hazel Mountain",
+      "Skyland",
+      "Old Rag"
+    ],
+    "peaks-of-otter": [
+      "Abbott Lake",
+      "Abott Lake",
+      "Flat Top",
+      "Sharp Top",
+      "Fallingwater",
+      "Johnson Farm"
+    ],
+    "linn-cove-viaduct": [
+      "Linn Cove",
+      "Rough Ridge",
+      "Grandfather Mountain",
+      "Pilot Ridge",
+      "Wilson Creek",
+      "Tanawha",
+      "Stack Rock"
+    ],
+    "great-smoky-mountains": [
+      "Fighting Creek",
+      "John Ownby Cabin",
+      "Sugarlands",
+      "Cataract Falls",
+      "Roaring Fork",
+      "Cades Cove",
+      "Elkmont",
+      "Smokies",
+      "Grotto Falls",
+      "Trillium Gap",
+      "Place of a Thousand Drips",
+      "Cable Mill",
+      "Reagan Mill",
+      "Baskins Creek"
+    ]
+  },
+  "registers": {
+    "data/queries.json": [
+      ""
+    ],
+    "data/rasters.json": [
+      "near/tiles",
+      "horizon",
+      "aerial"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "skyline/sources.json": [
+      "records",
+      "usgs_credit"
+    ],
+    "skyline/photos.json": [
+      "images"
+    ],
+    "parkway/sources.csv": [],
+    "parkway/photos.csv": [],
+    "parkway/inventory.csv": [],
+    "smokies/sources.csv": [],
+    "smokies/views.csv": [],
+    "smokies/observations.json": [
+      ""
+    ],
+    "data/footprints.json": [
+      ""
+    ],
+    "parkway/access.csv": [],
+    "smokies/overstory.csv": [],
+    "data/lines.geojson": [
+      "features"
+    ],
+    "data/approaches.geojson": [
+      "features"
+    ]
+  }
+}

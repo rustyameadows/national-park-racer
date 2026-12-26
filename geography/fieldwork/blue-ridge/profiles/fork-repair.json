@@ -1,0 +1,76 @@
+{
+  "method": "Replace each opposing pair by its midpoint. Proposal only. Reference stations stay unchanged.",
+  "edits": [
+    {
+      "after": "32/36540343",
+      "before": "32/36537577",
+      "original_axis_m": [
+        3533.7134,
+        3534.1366
+      ],
+      "turns_deg": [
+        154.04,
+        -173.32
+      ],
+      "proposed_EN_m": [
+        277227.0892,
+        3951926.8704
+      ]
+    },
+    {
+      "after": "32/36540376",
+      "before": "32/36537730",
+      "original_axis_m": [
+        4755.7383,
+        4756.1618
+      ],
+      "turns_deg": [
+        -128.03,
+        156.1
+      ],
+      "proposed_EN_m": [
+        276811.1791,
+        3952907.1507
+      ]
+    },
+    {
+      "after": "32/36540395",
+      "before": "32/36537299",
+      "original_axis_m": [
+        6540.7369,
+        6541.1605
+      ],
+      "turns_deg": [
+        177.62,
+        178.1
+      ],
+      "proposed_EN_m": [
+        276398.849,
+        3954324.751
+      ],
+      "crossing_EN_m": [
+        276398.8323,
+        3954324.7692
+      ],
+      "crossing_axis_m": [
+        6540.5485,
+        6541.3959
+      ],
+      "doubled_back_m": 0.8474
+    }
+  ],
+  "full_length_m": 8331.7635,
+  "cut_between_same_endpoints_m": 7767.5932,
+  "plan_offset": {
+    "a_to_b": {
+      "p95_m": 0.04,
+      "worst_m": 0.158,
+      "at_plan_m": 4756.2
+    },
+    "b_to_a": {
+      "p95_m": 0.04,
+      "worst_m": 0.148,
+      "at_plan_m": 4754.6
+    }
+  }
+}

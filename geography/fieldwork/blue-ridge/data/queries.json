@@ -1,0 +1,57 @@
+{
+  "shen-tnm31": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-78.415%2C38.614%2C-78.27%2C38.711&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 73796,
+    "sha256": "89f79be27e59b0c13b88de75954023386510b74af6fd2159bb78cc535b86017b"
+  },
+  "shen-tnm34": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/34/query?geometry=-78.415%2C38.614%2C-78.27%2C38.711&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 1059,
+    "sha256": "5884195b8eca42fc3a181dbf86fdb62f182216f0ae3810df828071409c270931"
+  },
+  "thor-tnm31": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-78.418%2C38.549%2C-78.33%2C38.635&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 76757,
+    "sha256": "58016ce42bc046183fe01eb953d8cc46cb8e95a278f9a2941c5a1547bd08d87b"
+  },
+  "peaks-tnm37": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-79.67%2C37.398%2C-79.52%2C37.495&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 1040706,
+    "sha256": "f1517e0c8cc7728a5a6024b2ad7a7d72eff44ec4ec05cab665d008b198a024e1"
+  },
+  "peaks-tnm31": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-79.67%2C37.398%2C-79.52%2C37.495&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 86047,
+    "sha256": "e9364edad13a5a1d33f13236e3c32cc0ef6e20abcd2bd65e765b6877cc6deb65"
+  },
+  "linn-tnm31": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-81.87%2C36.045%2C-81.761%2C36.146&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 173180,
+    "sha256": "c717235397d63d55956dc6a1b7909c1fa1902c854c1bdeeada34c070787f89e8"
+  },
+  "roaring-tnm32": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-83.528%2C35.661%2C-83.402%2C35.725&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 762612,
+    "sha256": "44e94c39cd2e794e0ca43cbbab9ed7eacafa1caa0a7e67dd8fdd15cac5c07043"
+  },
+  "peaks-tnm32": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-79.67%2C37.398%2C-79.52%2C37.495&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 1035845,
+    "sha256": "e4a31df9972b2b98901eecb88683a2f01ed357b39d801ff5a4ea8fa161094e48"
+  },
+  "linn-tnm32": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-81.87%2C36.045%2C-81.761%2C36.146&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 1456235,
+    "sha256": "4615a2127f5e8b66d573da5c2ee8cbe651e076d70fbdd6959b5f1cfd952fd0cc"
+  },
+  "linn-tnm37": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-81.87%2C36.045%2C-81.761%2C36.146&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 337896,
+    "sha256": "21d6ec23903f381269a8378721c90aecd8a93c5bbacfeb1472b6b298e3aa8889"
+  },
+  "linn-tnm30": {
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/30/query?geometry=-81.87%2C36.045%2C-81.761%2C36.146&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=geojson",
+    "bytes": 66394,
+    "sha256": "cdb3bae4987287a5e169a290bc7a8e7765602b010a4c349bef83e7e4368a4ea5"
+  }
+}

@@ -7,8 +7,8 @@
       "explore": "Joshua Tree",
       "evidence": "geography/README.md",
       "detail": "geography/fieldwork/index/joshua-tree.md",
-      "groups": ["common", "race", "explore", "streamed", "hidden", "walk", "regional", "joshua"],
-      "aliases": ["Joshua Tree National Park", "Hidden Valley Nature Trail", "J Tree", "JTNP", "Joshua Tree NP"]
+      "groups": ["common", "race", "explore", "streamed", "hidden", "walk", "regional", "joshua", "circuit", "cartography"],
+      "aliases": ["Joshua Tree National Park", "Hidden Valley Nature Trail", "J Tree", "JTNP", "Joshua Tree NP", "Joshua Tree Hidden Valley"]
     },
     "OLYM": {
       "name": "Olympic",
@@ -16,8 +16,8 @@
       "explore": "Olympic",
       "evidence": "geography/tour/routes/OLYM.json",
       "detail": "geography/explore/olym.md",
-      "groups": ["common", "race", "explore", "tour", "walk", "regional", "olympic"],
-      "aliases": ["Olympic National Park", "Hoh", "Hoh Rain Forest", "Hurricane Hill", "Hurricane Ridge", "Mora Road", "Sol Duc", "Kalaloch", "Lake Crescent", "Rialto Beach", "Elwha Valley", "Hall of Mosses in the Hoh Rain Forest", "Hall of Mosses Trail"]
+      "groups": ["common", "race", "explore", "tour", "walk", "regional", "olympic", "circuit", "cartography"],
+      "aliases": ["Olympic National Park", "Hoh", "Hoh Rain Forest", "Hurricane Hill", "Hurricane Ridge", "Mora Road", "Sol Duc", "Kalaloch", "Lake Crescent", "Rialto Beach", "Elwha Valley", "Hall of Mosses in the Hoh Rain Forest", "Hall of Mosses Trail", "Hoh Road", "Sol Duc Falls Trail", "Sol Duc Falls", "Olympic Hall of Mosses", "Hoh Rainforest", "Olympic Peninsula"]
     },
     "YOSE": {
       "name": "Yosemite",
@@ -25,8 +25,8 @@
       "explore": "Yosemite",
       "evidence": "geography/tour/routes/YOSE.json",
       "detail": "geography/explore/yose.md",
-      "groups": ["common", "race", "explore", "tour", "walk", "regional", "yosemite"],
-      "aliases": ["Yosemite Valley", "Yosemite National Park", "Mariposa Grove", "Giant Sequoias", "Tioga Pass", "Tioga Road", "Tenaya Lake", "Wawona Tunnel", "Glacier Point", "Bridalveil Fall", "Tunnel View", "Yosemite Falls and Half Dome", "Cook’s Meadow Loop"]
+      "groups": ["common", "race", "explore", "tour", "walk", "regional", "yosemite", "circuit", "cartography"],
+      "aliases": ["Yosemite Valley", "Yosemite National Park", "Mariposa Grove", "Giant Sequoias", "Tioga Pass", "Tioga Road", "Tenaya Lake", "Wawona Tunnel", "Glacier Point", "Bridalveil Fall", "Tunnel View", "Yosemite Falls and Half Dome", "Cook’s Meadow Loop", "Glacier Point Road", "Southside Drive", "Mariposa Grove Road", "Wawona Road", "Big Oak Flat Road", "Tuolumne Meadows", "Grizzly Giant", "California Tunnel Tree", "Yosemite Cook’s Meadow", "Half Dome", "Tioga Pass Road"]
     },
     "VOGS": {
       "name": "Cedar Mesa",
@@ -34,8 +34,8 @@
       "explore": "Southern Utah",
       "evidence": "geography/fieldwork/cedar-mesa/README.md",
       "detail": "web/gpu/parks/cedar/README.md",
-      "groups": ["common", "explore", "streamed", "desert", "cedar"],
-      "aliases": ["Moki Dugway", "Moki Ascent", "Muley Point", "Valley of the Gods", "Castle Butte", "UT 261", "Rooster Butte", "Mokee Dugway", "Moki", "Moqui Dugway", "Mugwee Dugway"]
+      "groups": ["common", "explore", "streamed", "desert", "cedar", "cartography"],
+      "aliases": ["Moki Dugway", "Moki Ascent", "Muley Point", "Valley of the Gods", "Castle Butte", "UT 261", "Rooster Butte", "Mokee Dugway", "Moki", "Moqui Dugway", "Mugwee Dugway", "Valley East", "Dugway Summit", "Southern Loop", "Utah", "Valley of the Gods East", "Moki Dugway Summit", "Valley of the Gods Southern Loop"]
     },
     "AMBO": {
       "name": "Amboy Crater",
@@ -43,8 +43,8 @@
       "explore": "Amboy Crater",
       "evidence": "geography/fieldwork/mojave/amboy/README.md",
       "detail": "web/gpu/parks/mojave/README.md",
-      "groups": ["common", "race", "explore", "streamed", "desert", "mojave"],
-      "aliases": ["Route 66", "Amboy", "Bristol Ditch", "Amboy Crater National Natural Landmark"],
+      "groups": ["common", "race", "explore", "streamed", "desert", "mojave", "cartography"],
+      "aliases": ["Route 66", "Amboy", "Bristol Ditch", "Amboy Crater National Natural Landmark", "North Rim", "Crater Road", "Trailhead", "Crater Overlook", "Basalt Narrows", "West Breach", "Crater Floor", "South Rim", "Rail Crossing", "Southern Flow", "Amboy North Rim", "Amboy South Rim", "Amboy Crater North Rim", "Amboy Crater South Rim", "Amboy Trailhead", "Amboy Crater Trailhead", "Amboy Crater Overlook", "Amboy Crater Floor", "Amboy Crater Road", "Amboy Crater West Breach"],
       "area": "amboy"
     },
     "KELS": {
@@ -53,8 +53,8 @@
       "explore": "Kelso Dunes",
       "evidence": "geography/fieldwork/mojave/kelso/README.md",
       "detail": "web/gpu/parks/mojave/README.md",
-      "groups": ["common", "race", "explore", "streamed", "desert", "mojave"],
-      "aliases": ["Kelso", "Mojave National Preserve", "Mojave Preserve"],
+      "groups": ["common", "race", "explore", "streamed", "desert", "mojave", "cartography"],
+      "aliases": ["Kelso", "Mojave National Preserve", "Mojave Preserve", "High Crest", "Kelbaker Junction", "Fan Bend", "Dunes Trailhead", "Ripple Field", "The Saddle", "East Crest", "Western Clearing", "Eastern Dunes", "Northeast Dunes", "Western Dunes", "Kelso Dunes High Crest", "Kelso Dunes Trailhead", "Kelso Dunes Saddle"],
       "area": "kelso"
     },
     "ARTD": {
@@ -63,8 +63,8 @@
       "explore": "Artists Drive",
       "evidence": "geography/fieldwork/mojave/artists/README.md",
       "detail": "web/gpu/parks/mojave/README.md",
-      "groups": ["common", "race", "explore", "streamed", "desert", "mojave"],
-      "aliases": ["Artists Palette", "Desolation Canyon", "Badwater Road", "Death Valley National Park"],
+      "groups": ["common", "race", "explore", "streamed", "desert", "mojave", "cartography"],
+      "aliases": ["Artists Palette", "Desolation Canyon", "Badwater Road", "Death Valley National Park", "First Hill", "High Cut", "Palette Spur", "The Hairpin", "The Esses", "Salt Flat Reveal", "Valley Floor", "Artists Drive Hairpin", "Artists Drive Esses", "Artists Drive Palette Spur", "Death Valley Floor", "Death Valley Artists Drive"],
       "area": "artists"
     },
     "BRCA": {
@@ -73,7 +73,7 @@
       "explore": null,
       "evidence": "bryce/README.md",
       "detail": "bryce/references.md",
-      "groups": ["common", "race", "bryce"],
+      "groups": ["common", "race", "bryce", "circuit", "cartography"],
       "aliases": ["Bryce Canyon National Park", "Thor's Hammer", "Queens Garden", "Wall Street", "Hoodoo Hop"]
     },
     "ACAD": {
@@ -82,7 +82,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/ACAD.json",
       "detail": "geography/tour/terrain/ACAD/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Acadia National Park", "Great Head above Sand Beach"]
     },
     "GRSM": {
@@ -91,7 +91,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/GRSM.json",
       "detail": "geography/tour/terrain/GRSM/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Great Smoky Mountains National Park", "John Ownby Cabin", "Smokies", "The Smokies", "Great Smokies", "Fighting Creek"]
     },
     "LAVO": {
@@ -100,7 +100,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/LAVO.json",
       "detail": "geography/tour/terrain/LAVO/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Lassen Volcanic National Park", "Reflection Lake, Lily Pond and Chaos Crags"]
     },
     "MORA": {
@@ -109,7 +109,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/MORA.json",
       "detail": "geography/tour/terrain/MORA/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Mount Rainier National Park", "Nisqually Glacier and Mount Rainier"]
     },
     "REDW": {
@@ -118,7 +118,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/REDW.json",
       "detail": "geography/tour/terrain/REDW/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Redwood National and State Parks", "Redwoods", "Redwood National Park", "Lady Bird Johnson dedication grove"]
     },
     "ROMO": {
@@ -127,7 +127,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/ROMO.json",
       "detail": "geography/tour/terrain/ROMO/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Rocky Mountain National Park", "Bear Lake and the Continental Divide"]
     },
     "SUCR": {
@@ -136,7 +136,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/SUCR.json",
       "detail": "geography/tour/terrain/SUCR/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Sunset Crater Volcano National Monument", "Bonito Lava Flow and Sunset Crater Volcano", "Sunset Crater"]
     },
     "WHSA": {
@@ -145,7 +145,7 @@
       "explore": null,
       "evidence": "geography/tour/routes/WHSA.json",
       "detail": "geography/tour/terrain/WHSA/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["White Sands National Park", "Dune Life interdune basin"]
     },
     "YELL": {
@@ -154,13 +154,13 @@
       "explore": null,
       "evidence": "geography/tour/routes/YELL.json",
       "detail": "geography/tour/terrain/YELL/info.json",
-      "groups": ["common", "race", "tour"],
+      "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Yellowstone National Park", "Mud Volcano and Dragon’s Mouth Spring"]
     }
   },
   "groups": {
     "common": {
-      "read": ["docs/park-terrain.md", "docs/assets.md", "geography/fieldwork/README.md", "web/gpu/parks/sources.md", "web/gpu/bundles/README.md", "web/gpu/support/README.md", "web/gpu/inspection.md", "docs/road-trips/README.md"],
+      "read": ["docs/park-terrain.md", "docs/assets.md", "geography/fieldwork/README.md", "web/gpu/parks/sources.md", "web/gpu/bundles/README.md", "web/gpu/support/README.md", "web/gpu/inspection.md", "docs/road-trips/README.md", "docs/road-trips/field-guide.md"],
       "build": ["web/gpu/build/release.py", "web/gpu/build/world.py", "web/gpu/build/scene_data.py", "web/gpu/build/blocks.py", "web/gpu/build/materials.py", "web/bundle.py", "apple/Tools/stage.py"],
       "game": ["docs/road-trips/catalog.json", "apple/Platform/RoadTrips.swift", "apple/World/ParkContent.swift", "web/gpu/asset-lock.json", "web/gpu/support/index.json", "web/gpu/assetio.py", "web/gpu/runtime/io.js", "web/gpu/runtime/unpack.js", "web/gpu/runtime/assets.js", "web/gpu/runtime/main.js", "web/gpu/runtime/offline.js", "web/gpu/build/contacts.gd"],
       "review": ["apple/Tools/test.sh", "apple/Tests/RoadTripTests.swift", "bible/verify.mjs", "web/gpu/tests/codec.mjs"],
@@ -216,9 +216,9 @@
       "read": ["geography/README.md", "references.md", "lighting/README.md"],
       "evidence": ["geography/hidden-valley.geojson", "geography/dem/*.json", "geography/ortho/naip.json", "geography/far/sources.json"],
       "build": ["geography/*.py", "geography/dem/*.py", "geography/far/*.py", "geography/ortho/*.py", "geography/line.csv", "geography/sand.csv", "geography/jump.csv", "geography/tour/relief.py"],
-      "game": ["elevation.dat", "felt.dat", "forest.dat", "granite.dat", "horizon.dat", "jump.dat", "mesh.dat", "sand.dat", "timber.dat", "trace.dat", "terrain.gd", "verges.gd", "lighting/JOTR.dat", "lighting/valley.dat", "postcards/JOTR.jpg", "terrain.gdshader", "lighting/basin.gd", "lighting/basin.gdshaderinc"],
+      "game": ["elevation.dat", "felt.dat", "forest.dat", "granite.dat", "horizon.dat", "jump.dat", "mesh.dat", "sand.dat", "timber.dat", "trace.dat", "terrain.gd", "verges.gd", "lighting/JOTR.dat", "lighting/valley.dat", "postcards/JOTR.jpg", "terrain.gdshader", "lighting/basin.gd", "lighting/basin.gdshaderinc", "route.gd", "landmarks.gd", "roadside.gd", "horizon.gd", "pines.gd", "flora.gd", "granite.gdshader", "lighting/valley.gdshaderinc"],
       "review": ["tests/race_matrix.py"],
-      "bible": ["bible/references/valley.jpg", "bible/assets/field/jump-*.webp", "bible/assets/field/sand-*.webp", "bible/src/trace.mjs", "bible/content/world.mjs"]
+      "bible": ["bible/references/valley.jpg", "bible/assets/field/jump-*.webp", "bible/assets/field/sand-*.webp", "bible/src/trace.mjs", "bible/content/world.mjs", "bible/src/route-maps.mjs", "bible/assets/races/jotr-grid.webp", "bible/assets/racefilm/jotr.webp"]
     },
     "walk": {
       "read": [
@@ -240,7 +240,8 @@
         "web/contactpack.py",
         "web/gpu/build/contacts.gd",
         "web/gpu/build/floor.cjs",
-        "apple/Tools/stage_explore.py"
+        "apple/Tools/stage_explore.py",
+        "web/gpu/build/trail-data.py"
       ],
       "game": [
         "explore/{code}_*.dat",
@@ -261,13 +262,48 @@
         "explore/overlook.gd",
         "explore/trail.gd",
         "explore/rover.gd",
-        "explore/journal.gd"
+        "explore/journal.gd",
+        "explore/visit.gd",
+        "explore/find_light.gdshader",
+        "apple/Renderer/ExploreDraws.swift",
+        "apple/Renderer/Explore.h"
       ],
-      "review": ["tests/explore.gd", "tests/free_roam.gd", "apple/Tests/ExploreTests.swift"]
+      "review": ["tests/explore.gd", "tests/free_roam.gd", "apple/Tests/ExploreTests.swift", "web/gpu/tests/grove.cjs", "web/gpu/tests/trail-data.mjs", "tests/lost_found.gd", "tests/explore_air.gd"],
+      "bible": [
+        "bible/assets/flight/{lower}-*.webp",
+        "bible/assets/places/{lower}-*.webp"
+      ]
     },
     "explore": {
-      "game": ["web/gpu/runtime/atlas.js", "web/gpu/runtime/atlas-ink.js", "web/gpu/runtime/cartography.js", "web/gpu/runtime/land.js", "web/gpu/runtime/region.js", "web/gpu/runtime/drives.js", "web/gpu/runtime/itineraries.js", "web/gpu/runtime/waypoints.js", "web/gpu/runtime/journey.js", "web/gpu/runtime/underfoot.js", "web/gpu/runtime/water.js", "web/gpu/runtime/contours.js", "web/gpu/runtime/stands.js", "web/gpu/runtime/understory.js", "web/gpu/runtime/crowns.js", "apple/Parkbound/ExploreSession.swift", "apple/World/ParkAtlas.swift", "apple/Platform/ExploreMap.swift", "web/gpu/runtime/detail.js", "web/gpu/runtime/painted.js"],
-      "review": ["web/gpu/tests/terrain.mjs", "web/gpu/tests/survey-pages.mjs"],
+      "game": [
+        "web/gpu/runtime/atlas.js",
+        "web/gpu/runtime/atlas-ink.js",
+        "web/gpu/runtime/cartography.js",
+        "web/gpu/runtime/land.js",
+        "web/gpu/runtime/region.js",
+        "web/gpu/runtime/drives.js",
+        "web/gpu/runtime/itineraries.js",
+        "web/gpu/runtime/waypoints.js",
+        "web/gpu/runtime/journey.js",
+        "web/gpu/runtime/underfoot.js",
+        "web/gpu/runtime/water.js",
+        "web/gpu/runtime/contours.js",
+        "web/gpu/runtime/stands.js",
+        "web/gpu/runtime/understory.js",
+        "web/gpu/runtime/crowns.js",
+        "apple/Parkbound/ExploreSession.swift",
+        "apple/World/ParkAtlas.swift",
+        "apple/Platform/ExploreMap.swift",
+        "web/gpu/runtime/detail.js",
+        "web/gpu/runtime/painted.js",
+        "apple/Platform/FieldbookMap.swift",
+        "web/ui/places.js",
+        "web/ui/art/places/{code}-*.webp",
+        "web/gpu/runtime/relief.js",
+        "web/gpu/runtime/inset.js",
+        "web/gpu/runtime/country.wgsl"
+      ],
+      "review": ["web/gpu/tests/terrain.mjs", "web/gpu/tests/survey-pages.mjs", "web/gpu/tests/route.cjs", "web/gpu/tests/visit.cjs", "web/gpu/tests/depart.cjs", "web/gpu/tests/compass.cjs", "web/gpu/tests/crowns.mjs", "apple/Parkbound/VisitVerification.swift"],
       "bible": ["bible/content/explore.mjs"]
     },
     "regional": {
@@ -278,8 +314,8 @@
     },
     "streamed": {
       "build": ["apple/Tools/stage_atlas.mjs", "apple/Tools/bundle_region.py", "apple/Tools/region_bridge.js", "web/gpu/build/world-sample.mjs"],
-      "game": ["apple/Renderer/RegionStream.swift", "apple/Renderer/RegionDraws.swift", "apple/World/RegionContact.swift", "apple/World/RegionPatchContact.swift", "apple/World/RegionWorker.swift", "apple/Platform/RegionAtlas.swift"],
-      "review": ["apple/Tests/AtlasTests.swift", "apple/Tests/RegionTests.swift", "apple/Tests/RegionContactTests.swift", "apple/Tests/RegionWorkerTests.swift"]
+      "game": ["apple/Renderer/RegionStream.swift", "apple/Renderer/RegionDraws.swift", "apple/World/RegionContact.swift", "apple/World/RegionPatchContact.swift", "apple/World/RegionWorker.swift", "apple/Platform/RegionAtlas.swift", "apple/Renderer/Land.h", "apple/Renderer/SurveyLight.swift"],
+      "review": ["apple/Tests/AtlasTests.swift", "apple/Tests/RegionTests.swift", "apple/Tests/RegionContactTests.swift", "apple/Tests/RegionWorkerTests.swift", "apple/Parkbound/RegionVerification.swift", "apple/Tests/RegionReference.mjs", "apple/Tests/RegionWorkerReference.mjs"]
     },
     "joshua": {
       "read": ["geography/fieldwork/index/joshua-tree.md", "geography/fieldwork/README.md"],
@@ -287,7 +323,7 @@
       "build": ["web/gpu/parks/yucca.py", "web/gpu/parks/grama.py", "web/gpu/parks/stone_caps.py", "web/gpu/parks/stone_relief.py", "web/gpu/parks/monoliths.py", "web/gpu/parks/spring.py", "web/gpu/parks/road_shop.py", "geography/explore/desert.py", "web/gpu/parks/faces.py", "web/gpu/build/crowns.py"],
       "game": ["web/gpu/runtime/boulevard.js", "web/gpu/runtime/stone-contacts.js", "web/gpu/runtime/skyline.js", "apple/Renderer/JoshuaRoads.h", "web/gpu/runtime/boulders.wgsl"],
       "bible": ["bible/assets/places/jotr-*.webp", "bible/assets/flight/jotr-*.webp", "bible/measurements/sources.json", "bible/assets/cover/jotr-*.webp", "bible/assets/weather/jotr-motion.webp"],
-      "review": ["web/gpu/tests/long-drive.cjs", "web/gpu/tests/boulevard.cjs", "web/gpu/tests/starts.cjs", "apple/Tests/test-atlas.sh", "apple/Tests/test-region-contacts.sh", "apple/Tests/test-region-worker.sh", "web/gpu/tests/arrival.cjs"]
+      "review": ["web/gpu/tests/long-drive.cjs", "web/gpu/tests/boulevard.cjs", "web/gpu/tests/starts.cjs", "apple/Tests/test-atlas.sh", "apple/Tests/test-region-contacts.sh", "apple/Tests/test-region-worker.sh", "web/gpu/tests/arrival.cjs", "apple/Tests/ContactReference.mjs"]
     },
     "olympic": {
       "build": ["web/gpu/parks/dickey.py", "web/gpu/parks/forest.py", "web/gpu/parks/headlands.py", "web/gpu/parks/ridge.py", "web/gpu/parks/solduc.py", "web/gpu/parks/soltrail.py", "web/gpu/parks/wilds.py", "geography/explore/shingle.py", "web/gpu/parks/keys/solduc.gz", "web/gpu/parks/keys/mora.gz", "web/gpu/parks/keys/rialto.gz", "web/gpu/parks/keys/hillsummit.gz", "web/gpu/parks/keys/hillrise.gz", "web/gpu/parks/keys/hurricane.gz", "web/gpu/parks/keys/ridgecenter.gz", "web/gpu/parks/keys/strait.gz"],
@@ -297,11 +333,18 @@
     "yosemite": {
       "build": ["web/gpu/parks/entrance.py", "web/gpu/parks/forest.py", "web/gpu/parks/glacier.py", "web/gpu/parks/sequoia.py", "web/gpu/parks/wawona.py", "web/gpu/parks/wilds.py", "web/gpu/parks/keys/tioga.gz", "web/gpu/parks/keys/glacier.gz", "web/gpu/parks/keys/mariposa.gz"],
       "game": ["web/gpu/runtime/bridalveil.js", "web/gpu/runtime/glacier.js", "web/gpu/runtime/mariposa.js", "web/gpu/runtime/pass.js", "web/gpu/runtime/valley.js", "web/gpu/runtime/wawona.js"],
-      "review": ["web/gpu/tests/wawona.cjs"]
+      "review": ["web/gpu/tests/wawona.cjs", "web/gpu/tests/pass.cjs"]
     },
     "desert": {
       "build": ["web/gpu/parks/grid_reader.py", "web/gpu/parks/dry_kit.py", "web/gpu/parks/interaction.py", "web/gpu/parks/ridgeline.py"],
-      "game": ["web/gpu/runtime/painted.js", "web/gpu/runtime/towers.js", "apple/Renderer/RegionTowers.swift"],
+      "game": [
+        "web/gpu/runtime/painted.js",
+        "web/gpu/runtime/towers.js",
+        "apple/Renderer/RegionTowers.swift",
+        "web/ui/art/{code}.webp",
+        "web/ui/art/{code}-thumb.webp",
+        "web/gpu/runtime/desert.wgsl"
+      ],
       "review": ["apple/Tests/test-regions.sh"]
     },
     "cedar": {
@@ -310,7 +353,7 @@
       "build": ["web/gpu/parks/cedar/*.py", "web/gpu/parks/cedar/*.cpp", "apple/Tools/stage_mesa.mjs"],
       "game": ["web/gpu/runtime/mesa.js", "web/gpu/runtime/mesa-plants.js", "web/gpu/runtime/cedar.wgsl", "apple/Renderer/CedarMesa.h"],
       "review": ["web/gpu/tests/cedar.mjs", "apple/Tests/Utah.sh", "apple/Tests/Utah4K.sh", "apple/Tests/UtahTests.swift"],
-      "bible": ["bible/assets/field/moki.webp", "bible/references/moki.jpg", "bible/content/world.mjs", "bible/assets/utah/*.webp"]
+      "bible": ["bible/assets/field/moki.webp", "bible/references/moki.jpg", "bible/content/world.mjs", "bible/assets/utah/*.webp", "bible/assets/flight/vogs-air.webp"]
     },
     "mojave": {
       "read": [
@@ -325,8 +368,8 @@
         "geography/fieldwork/mojave/photo-register.csv",
         "geography/fieldwork/mojave/{area}/*"
       ],
-      "build": ["geography/fieldwork/mojave/*.py", "web/gpu/parks/mojave/*.py", "web/gpu/parks/mojave/cards.cjs", "web/gpu/parks/mojave/lenses.json"],
-      "game": ["web/gpu/runtime/mojave-forms.js", "web/gpu/runtime/mojave.wgsl", "apple/Renderer/Mojave.h", "apple/Platform/RoadSurvey.swift", "apple/Platform/RoadTerrain.swift", "apple/Platform/RoadSurveyView.swift"],
+      "build": ["geography/fieldwork/mojave/*.py", "web/gpu/parks/mojave/*.py", "web/gpu/parks/mojave/cards.cjs", "web/gpu/parks/mojave/lenses.json", "apple/Tools/roadmap/surveys.py"],
+      "game": ["web/gpu/runtime/mojave-forms.js", "web/gpu/runtime/mojave.wgsl", "apple/Renderer/Mojave.h", "apple/Platform/RoadSurvey.swift", "apple/Platform/RoadTerrain.swift", "apple/Platform/RoadSurveyView.swift", "apple/Assets/MojaveSurveys.bin", "apple/Renderer/RoadRelief.metal"],
       "review": ["web/gpu/tests/mojave.mjs", "web/gpu/tests/stages.gd", "apple/Tests/Mojave4K.sh", "apple/Tests/MojaveTests.swift", "apple/Tests/OpenStageTests.swift"],
       "bible": [
         "bible/assets/field/{lower}.webp",
@@ -337,9 +380,9 @@
       "read": ["geography/fieldwork/joshua-tree/skull-rock/views.csv", "geography/fieldwork/joshua-tree/skull-rock/album.csv"],
       "evidence": ["geography/fieldwork/joshua-tree/skull-rock/context.csv", "web/gpu/parks/skull/geo/*", "geography/fieldwork/joshua-tree/skull-rock/views.csv", "geography/fieldwork/joshua-tree/skull-rock/album.csv"],
       "build": ["web/gpu/parks/skull/bake.py", "web/gpu/parks/skull/src/*", "web/gpu/parks/skull/paint/*", "web/gpu/parks/skull/art/*", "web/gpu/parks/formation.py", "web/gpu/build/skull-data.py"],
-      "game": ["web/gpu/runtime/formation.js", "web/gpu/runtime/stone-contacts.js", "apple/World/SkullRockGround.swift", "apple/World/SkullRockMap.swift"],
+      "game": ["web/gpu/runtime/formation.js", "web/gpu/runtime/stone-contacts.js", "apple/World/SkullRockGround.swift", "apple/World/SkullRockMap.swift", "apple/Geometry/SkullRockMesh.swift"],
       "review": ["web/gpu/tests/skull-data.mjs", "web/gpu/tests/seam.cjs", "web/gpu/tests/jumbo.mjs", "web/gpu/inspection.md"],
-      "bible": ["bible/content/world.mjs", "bible/assets/field/face.webp", "bible/assets/field/fork.webp", "bible/references/face.webp", "bible/references/fork.webp", "bible/measurements/stone.bin", "bible/tools/carving.cpp", "bible/assets/freestyle/02-skull-rock-gap.webp"]
+      "bible": ["bible/content/world.mjs", "bible/assets/field/face.webp", "bible/assets/field/fork.webp", "bible/references/face.webp", "bible/references/fork.webp", "bible/measurements/stone.bin", "bible/tools/carving.cpp", "bible/assets/freestyle/02-skull-rock-gap.webp", "bible/assets/places/skul-drive.webp", "bible/assets/flight/skul-air.webp"]
     },
     "camps": {
       "read": ["geography/fieldwork/joshua-tree/camps/README.md", "web/gpu/parks/campgrounds.md"],
@@ -347,19 +390,32 @@
       "build": ["web/gpu/parks/campgrounds.py", "web/gpu/parks/facilities.py", "web/gpu/parks/park_signs.py"],
       "game": ["web/gpu/runtime/campgrounds.js", "web/gpu/runtime/camp-map.js", "web/gpu/runtime/camp-index.js", "web/gpu/runtime/camp-roads.js", "web/gpu/runtime/camp-bays.js", "web/gpu/runtime/camp-services.js", "web/gpu/runtime/camp-bed.js", "web/gpu/runtime/camp-wash.js", "web/gpu/runtime/desks.js"],
       "review": ["web/gpu/tests/campgrounds.mjs", "web/gpu/tests/camping.cjs", "web/gpu/tests/camp-pad.cjs"]
+    },
+    "circuit": {
+      "build": ["web/gpu/build/native.py", "web/gpu/build/extract.gd", "web/gpu/build/occlusion.py", "web/gpu/build/irradiance.cpp", "web/gpu/build/porosity.cpp", "web/terrainpack.py", "web/meshcodec.py"],
+      "game": ["tread.gd", "road.gdshader", "surface_pool.gdshaderinc", "web/ui/survey.js", "web/gpu/runtime/terrain.wgsl"],
+      "review": ["tests/contact.gd", "tests/race_matrix.py"]
+    },
+    "cartography": {
+      "read": ["apple/PARK_DATA.md", "apple/Tools/roadmap/README.md", "apple/Tools/roadmap/LICENSE"],
+      "evidence": ["apple/Tools/roadmap/states-10m.json", "apple/Tools/roadmap/tiles.sha256"],
+      "build": ["apple/Tools/roadmap/generate.py", "apple/Tools/roadmap/relief.py"],
+      "game": ["apple/Assets/RoadRelief.bin", "apple/Platform/RoadBoundaries.swift", "apple/Platform/RoadMapArt.swift"],
+      "review": ["apple/Tests/RoadTripTests.sh", "bible/tools/check-atlas.js"],
+      "bible": ["bible/measurements/atlas.json", "bible/atlas/*.webp", "bible/tools/atlas.mjs", "bible/src/route-maps.mjs", "bible/tools/terrain.mjs", "bible/tools/studio.sh"]
     }
   },
   "topics": {
     "hidden": {
       "name": "Hidden Valley",
-      "aliases": ["trail loop", "ranger station", "Great Burrito", "The Thin Wall", "The Sentinel", "sand lane", "wind jump"],
-      "groups": ["hidden", "walk"],
+      "aliases": ["trail loop", "ranger station", "Great Burrito", "The Thin Wall", "The Sentinel", "sand lane", "wind jump", "Valley gate", "Granite chute", "Joshua flats", "Boulder fork", "West wall", "Sunset bend", "Wind window", "Home stretch"],
+      "groups": ["hidden", "walk", "circuit"],
       "read": ["geography/README.md", "geography/explore/jotr.md"],
       "build": ["geography/explore/desert.py"]
     },
     "region": {
       "name": "Regional terrain",
-      "aliases": ["survey", "terrain", "habitat", "vegetation", "Pinto Basin", "Cottonwood Springs", "granite", "Lost and Found", "Colorado Desert", "desert plants", "regional survey"],
+      "aliases": ["survey", "terrain", "habitat", "vegetation", "Pinto Basin", "Cottonwood Springs", "granite", "Colorado Desert", "desert plants", "regional survey"],
       "groups": ["regional"],
       "read": ["geography/regions/README.md", "web/gpu/parks/sources.md"],
       "evidence": ["geography/fieldwork/joshua-tree/sources.csv"],
@@ -508,6 +564,16 @@
       "bible": ["bible/assets/places/jumb-drive.webp", "bible/assets/flight/jumb-*.webp"],
       "evidence": ["geography/fieldwork/joshua-tree/camps/sources/jumbo-*", "geography/fieldwork/joshua-tree/camps/first-pass/jumbo*", "geography/fieldwork/joshua-tree/camps/survey/jumbo-*"],
       "game": ["web/gpu/runtime/formation.js"]
+    },
+    "finds": {
+      "name": "Lost & Found",
+      "aliases": ["Lost and Found", "fieldbook", "journal", "outpost"],
+      "groups": ["walk"],
+      "read": ["geography/explore/lost-found.md"],
+      "build": ["geography/explore/radio.py"],
+      "game": ["explore/JOTR_finds.dat", "explore/lost_found.gd", "explore/journal.gd", "apple/Platform/Fieldbook.swift", "apple/Platform/FieldbookMap.swift", "apple/Platform/FieldbookPhoto.swift"],
+      "review": ["tests/lost_found.gd", "apple/Tests/FieldbookTests.swift"],
+      "bible": ["bible/assets/places/jotr-find.webp", "bible/assets/places/jotr-journal.webp", "bible/assets/places/jotr-return.webp"]
     }
   },
   "regional_sources": {

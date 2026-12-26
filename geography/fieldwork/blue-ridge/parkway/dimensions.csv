@@ -1,0 +1,24 @@
+source,print_page,element,measurement,feet,inches,metres
+P5,41,Northeast path,approximate width,6,0,1.8288
+P5,41,West path,width,5,0,1.524
+P5,41,Northwest boardwalk,width,6,0,1.8288
+P5,41,Northwest boardwalk,rail height where present,3,6,1.0668
+P5,45,Arched bridge 1,length,20,6,6.2484
+P5,45,Arched bridge 1,width,6,9,2.0574
+P5,45,Plank bridge 2,length,23,7,7.1882
+P5,45,Plank bridge 2,width,5,0,1.524
+P5,45,Plank bridge 2,rail height,3,3,0.9906
+P5,46,Farm trail culvert,opening width,12,0,3.6576
+P5,46,Farm trail culvert,opening height,7,6,2.286
+L6,4,Linn curves,smallest reported radius,250,0,76.2
+L6,4,Linn banking,transition length,180,0,54.864
+L7,sheet 19,Linn span chain,between backwalls,1248,10,380.6444
+L7,sheet 19,Linn span chain,between bearings,1243,0,378.8664
+L9,40,Linn box,nominal length between pier segments,8,6,2.5908
+L9,40,Linn box,pier segment length,5,0,1.524
+L9,41,Linn roadway,curb to curb,35,0,10.668
+L9,41,Linn roadway,original wearing course thickness,0,2,0.0508
+L9,42 fig 4,Linn precast segment,outer width,37,6,11.43
+L9,42 fig 4,Linn precast segment,overall depth,9,0,2.7432
+L9,42 fig 4,Linn precast segment,bottom width,18,0,5.4864
+L9,42 fig 4,Linn precast segment,lateral overhang each side from bottom edge,9,9,2.9718

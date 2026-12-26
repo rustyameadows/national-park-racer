@@ -1,0 +1,18 @@
+stream_id,watercourse,s_m,bridge_id,line_id,center_m,from_m,to_m,stream_minus_center_m
+WS5562,unnamed,514.9,,,,,,
+WS330,unnamed,934.11,,,,,,
+WS682,unnamed,1222.24,,,,,,
+WS1929,Falls Branch,1307.36,,,,,,
+WS1974,Baskins Creek,2196.94,,,,,,
+WS306,Rocky Spur Branch,2584.64,BP77,BL82,2584.85,2577.59,2594.05,-0.21
+WS4941,unnamed,2744.43,,,,,,
+WS5914,Rocky Spur Branch,3803.6,BP78,BL83,3801.96,3796.96,3809.34,1.64
+WS1771,Roaring Fork,4726.25,BP79,BL84,4725.55,4718.11,4735.85,0.7
+WS5502,Roaring Fork,5436.55,BP80,BL85,5436.34,5429.89,5444.12,0.21
+WS4648,unnamed,6222.45,,,,,,
+WS5390,Roaring Fork,6379.57,BP81,BL86,6378.52,6367.55,6397.17,1.05
+WS5390,Roaring Fork,6725.41,BP82,BL87,6725.17,6708.99,6738.11,0.24
+WS6678,Roaring Fork,6815.94,BP83,BL88,6807.06,6794.66,6820.3,8.88
+WS6678,Roaring Fork,7326.23,BP84,BL89,7322.04,7313.37,7332.41,4.19
+WS4448,unnamed,7698.74,,,,,,
+WS6738,Cliff Branch,7821.46,,,,,,

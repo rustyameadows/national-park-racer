@@ -1,0 +1,98 @@
+{
+  "tunnel": {
+    "stop": "skyline-drive",
+    "name": "Marys Rock Tunnel",
+    "axis": "SKY",
+    "region": "ridge",
+    "start": 8150,
+    "end": 14940,
+    "direction": "southbound",
+    "origin": [733000,4280000,800],
+    "structures": [[9084,9278,"tunnel"]],
+    "anchors": [8150,9084,9434,9560,10190,10233,10585,13675,13884,14836]
+  },
+  "crest": {
+    "stop": "skyline-drive",
+    "name": "Thorofare and Skyland",
+    "axis": "SKY",
+    "region": "ridge",
+    "start": 20600,
+    "end": 27200,
+    "direction": "southbound",
+    "origin": [733000,4280000,800],
+    "structures": [],
+    "anchors": [20600,21309,21600,22500,22601,24502,24900,26551,27039]
+  },
+  "lake": {
+    "stop": "peaks-of-otter",
+    "name": "Abbott Lake",
+    "axis": "LAK",
+    "region": "peaks",
+    "start": 1250,
+    "end": null,
+    "direction": "clockwise",
+    "origin": [623400,4145300,760],
+    "structures": [[264,310,"arched bridge"],[540,665,"dam crest"],[695,745,"shore inspection"],[1040,1085,"bank inspection"],[1120,1194,"stream crossing study"],[1390,1495,"boardwalk"]],
+    "anchors": [1250,1420,15,181,232,285,550,680,705,1062,1150]
+  },
+  "descent": {
+    "stop": "peaks-of-otter",
+    "name": "Fallingwater descent",
+    "axis": "PKY",
+    "region": "peaks",
+    "start": 5560,
+    "end": 9600,
+    "direction": "southbound",
+    "origin": [623400,4145300,760],
+    "structures": [[6100,6550,"alignment inspection"],[6710,7030,"alignment inspection"],[7530,8250,"alignment inspection"],[9425,9450,"Johnson Farm underpass"]],
+    "anchors": [5560,5944,6840,6925,7880,8113,8447,8814,9392,9438]
+  },
+  "viaduct": {
+    "stop": "linn-cove-viaduct",
+    "name": "Linn Cove Viaduct",
+    "axis": "LNV",
+    "region": "linn",
+    "start": 10090,
+    "end": 13850,
+    "direction": "southbound",
+    "origin": [427000,3995000,1250],
+    "structures": [[10320,10570,"NBI 178"],[11090,11260,"NBI 179"],[11360,11535,"NBI 180"],[12110,12530,"Linn Cove"],[13100,13320,"NBI 183"]],
+    "anchors": [10090,10445,11181,11295,11392,11840,12130,12325,12425,12510,13210,13404]
+  },
+  "wilson": {
+    "stop": "linn-cove-viaduct",
+    "name": "Pilot Ridge and Wilson Creek",
+    "axis": "LNV",
+    "region": "linn",
+    "start": 8130,
+    "end": 11600,
+    "direction": "southbound",
+    "origin": [427000,3995000,1250],
+    "structures": [[9168,9378,"NBI 176"],[9495,9838,"NBI 177"],[10320,10570,"NBI 178"],[11090,11260,"NBI 179"],[11360,11535,"NBI 180"]],
+    "anchors": [8130,8695,9273,9688,9894,10445,11181,11295,11392]
+  },
+  "fighting": {
+    "stop": "great-smoky-mountains",
+    "name": "Fighting Creek Nature Trail",
+    "axis": "GRSM",
+    "region": "sugar",
+    "start": 0,
+    "end": null,
+    "direction": "clockwise",
+    "origin": [269920,3952080,459],
+    "structures": [],
+    "anchors": [0,200,514.16,537.29,730,880,1034,1075,1250]
+  },
+  "fork": {
+    "stop": "great-smoky-mountains",
+    "name": "Roaring Fork",
+    "axis": "RFM",
+    "region": "fork",
+    "start": 130,
+    "end": 7900,
+    "direction": "one way",
+    "origin": [276000,3953000,650],
+    "structures": [[2558.8,2610.8,"road bridge 1"],[3776,3828,"road bridge 8"],[4699.6,4751.6,"road bridge 2"],[5410.3,5462.3,"road bridge 3"],[6352.5,6404.5,"road bridge 4"],[6699.2,6751.2,"road bridge 5"],[6781.1,6833.1,"road bridge 6"],[7296,7348,"road bridge 7"]],
+    "anchors": [130,714.5,1040,1833.5,2748.4,4725.6,5188.3,5888,6807.1,7322,7821.5]
+  }
+}

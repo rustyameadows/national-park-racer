@@ -1,0 +1,237 @@
+{
+  "accessed_utc": "2026-12-26",
+  "notes": "JPEGs inspected for place and framing. Times as stored, UTC offset unverified. Millimetres are actual focal length, not horizontal FOV. See associated sources.json records for evidence. No photos copied here.",
+  "images": {
+    "image-rocky": {
+      "title": "Rockytop Overlook",
+      "credit": "NPS / Mary O'Neill",
+      "page": "https://npgallery.nps.gov/AssetDetail/b49ae659-63cc-4d0d-b4cc-cc09dc84d8c1",
+      "url": "https://npgallery.nps.gov/GetAsset/b49ae659-63cc-4d0d-b4cc-cc09dc84d8c1/ProxyLoRes",
+      "bytes": 222572,
+      "sha256": "b5a0c7bc6e78799518f00e1d854f0851bcaa36e7e47e6e87070f05c6b4a300e1",
+      "captured_local_clock": "2017:08:22 14:38:36",
+      "lens_mm": 24.0,
+      "decoded_px": [
+        1086,
+        724
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "Exclude. Rockytop is another viewpoint.",
+      "album_record": "photo-overlooks",
+      "asset_id": "b49ae659-63cc-4d0d-b4cc-cc09dc84d8c1"
+    },
+    "image-buck": {
+      "title": "Sunrise at Buck Hollow Overlook",
+      "credit": "NPS / Neal Lewis",
+      "page": "https://npgallery.nps.gov/AssetDetail/dfb0ce20-8480-4036-964d-55ace39c3ebf",
+      "url": "https://npgallery.nps.gov/GetAsset/dfb0ce20-8480-4036-964d-55ace39c3ebf/ProxyHiRes",
+      "bytes": 3396156,
+      "sha256": "d51eb657d9a29c0f3c27dfc4da3d6ce2f5e597829189be6336b9caaa2ed49229",
+      "captured_local_clock": "2015:10:09 07:18:54",
+      "lens_mm": 20.0,
+      "decoded_px": [
+        4300,
+        2668
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "Dawn light and low cloud between ridges. No measured bearing. Service describes width 4301, decoded response is 4300.",
+      "album_record": "photo-overlooks",
+      "asset_id": "dfb0ce20-8480-4036-964d-55ace39c3ebf"
+    },
+    "image-tunnel": {
+      "title": "Tunnel Overlook in the Fall",
+      "credit": "NPS / Neal Lewis",
+      "page": "https://npgallery.nps.gov/AssetDetail/5b635de2-db40-40ba-ac48-fa47db81fb1b",
+      "url": "https://npgallery.nps.gov/GetAsset/5b635de2-db40-40ba-ac48-fa47db81fb1b/ProxyHiRes",
+      "bytes": 5387273,
+      "sha256": "3c4ae8756d7c69a388dc7ef1d7ab9cf57ce0a772d15a39d13f45ce7c190e81bb",
+      "captured_local_clock": "2016:11:04 08:05:48",
+      "lens_mm": 35.0,
+      "decoded_px": [
+        4344,
+        2896
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "View from the turnout, overlooking layered foliage. Not a portal image.",
+      "album_record": "photo-overlooks",
+      "asset_id": "5b635de2-db40-40ba-ac48-fa47db81fb1b"
+    },
+    "image-hazelcloud": {
+      "title": "Hazel Mountain Overlook",
+      "credit": "NPS / Mary O'Neill",
+      "page": "https://npgallery.nps.gov/AssetDetail/feafad6d-b7f9-4687-9fe5-7da7ed6a92b8",
+      "url": "https://npgallery.nps.gov/GetAsset/feafad6d-b7f9-4687-9fe5-7da7ed6a92b8/ProxyLoRes",
+      "bytes": 308747,
+      "sha256": "d8a9affd31737db581b63d00d59ef0225e2982b6215a4924065a277d29666c53",
+      "captured_local_clock": "2017:08:10 10:15:18",
+      "lens_mm": 11.0,
+      "decoded_px": [
+        1086,
+        724
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "Summer foliage, tree silhouette, hazy layers. Do not infer fall color.",
+      "album_record": "photo-overlooks",
+      "asset_id": "feafad6d-b7f9-4687-9fe5-7da7ed6a92b8"
+    },
+    "image-thornton": {
+      "title": "Thornton Hollow Overlook at Sunrise",
+      "credit": "NPS / Neal Lewis",
+      "page": "https://npgallery.nps.gov/AssetDetail/96b7f8b2-84ae-401d-acf4-c17da194947e",
+      "url": "https://npgallery.nps.gov/GetAsset/96b7f8b2-84ae-401d-acf4-c17da194947e/ProxyLoRes",
+      "bytes": 165798,
+      "sha256": "0f8d4f000ebe2a5290c47d71d87de67ccce5881671c56710161b9d2bbf321531",
+      "captured_local_clock": "2017:05:07 07:57:18",
+      "lens_mm": 18.0,
+      "decoded_px": [
+        718,
+        436
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "Exclude. Thornton Hollow is not Thornton Gap.",
+      "album_record": "photo-overlooks",
+      "asset_id": "96b7f8b2-84ae-401d-acf4-c17da194947e"
+    },
+    "image-hazelrock": {
+      "title": "Hazel Mountain Overlook in Early Fall",
+      "credit": "NPS / Neal Lewis",
+      "page": "https://npgallery.nps.gov/AssetDetail/c47f9749-6dbb-4cf9-a233-977f1133f1fc",
+      "url": "https://npgallery.nps.gov/GetAsset/c47f9749-6dbb-4cf9-a233-977f1133f1fc/ProxyHiRes",
+      "bytes": 4881037,
+      "sha256": "e57b61b1c02138f8e67e8eeeedae99f24b781bfc7344a56d6795baa44795c961",
+      "captured_local_clock": "2017:09:15 07:16:05",
+      "lens_mm": 13.0,
+      "decoded_px": [
+        4344,
+        2896
+      ],
+      "rights": "NPGallery item marked Public domain, Full. Preserve credit.",
+      "interpretation": "Outcrop and tree relationship in early fall. Compare cli figure 17 from the bay.",
+      "album_record": "photo-overlooks",
+      "asset_id": "c47f9749-6dbb-4cf9-a233-977f1133f1fc"
+    },
+    "photo-cain": {
+      "title": "Mary’s Rock Tunnel",
+      "credit": "NPS / Katy Cain",
+      "page": "https://commons.wikimedia.org/wiki/File:Mary%27s_Rock_Tunnel_(22700899852).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Mary%27s_Rock_Tunnel_%2822700899852%29.jpg",
+      "bytes": 10639137,
+      "sha256": "40bb6eb5f51dcd162d2ed7580c8a2fe7cd112e3b555180e61f79dd463f93a346",
+      "captured_local_clock": "2015:10:30 16:52:38",
+      "lens_mm": 16.0,
+      "decoded_px": [
+        4522,
+        2918
+      ],
+      "rights": "Commons records a federal NPS work and Flickr public-domain mark, checked there 2025-03-19. Preserve credit.",
+      "interpretation": "Fall approach. Slanting right-hand rock face resembles HAER 18. North side is a visual hypothesis. Position and bearing unknown.",
+      "rights_record": "photo-cain",
+      "flickr_id": "22700899852"
+    },
+    "photo-thorofare": {
+      "title": "Mtn Laurel Thorofare Mnt Overlook",
+      "credit": "NPS / Neal Lewis",
+      "page": "https://commons.wikimedia.org/wiki/File:Mtn_Laurel_Thorofare_Mnt_Overlook_(52768676468).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Mtn_Laurel_Thorofare_Mnt_Overlook_%2852768676468%29.jpg",
+      "bytes": 9441856,
+      "sha256": "cb39bbbea9655ee32ffcba491a49289797bab3f40180ee597480ce47e994eb93",
+      "captured_local_clock": "2022:06:14 07:07:53",
+      "lens_mm": 9.0,
+      "decoded_px": [
+        4032,
+        3024
+      ],
+      "rights": "Commons records a federal NPS work and Flickr public-domain mark, checked there 2025-03-19. Preserve credit.",
+      "interpretation": "Laurel foreground in June. Summer palette. Camera GPS and true direction available. See B08.",
+      "rights_record": "photo-thorofare",
+      "flickr_id": "52768676468",
+      "exif": {
+        "lat": 38.58745555,
+        "lon": -78.3596722167,
+        "direction_true_deg": 145.22,
+        "altitude_m_vertical_datum_unverified": 1093,
+        "horizontal_error_m": 4.7
+      }
+    },
+    "haer-17": {
+      "title": "Thornton Gap from Marys Rock",
+      "credit": "William A. Faust II / NPS, Historic American Engineering Record via Library of Congress",
+      "page": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/photos/192441pv.jpg",
+      "bytes": 160501,
+      "sha256": "eb4fb4c7d2eb74fc7a0d7ad7dd6c11831c2ea606c93b8a407af4ae26cdf36f26",
+      "decoded_px": [
+        1024,
+        822
+      ],
+      "identifier": "HAER VA-119-17",
+      "season": "Summer 1996",
+      "rights": "Reference link only. No republication assessment.",
+      "interpretation": "Distant road and parking relationships. A high view, not a driver angle."
+    },
+    "haer-18": {
+      "title": "North portal",
+      "credit": "William A. Faust II / NPS, Historic American Engineering Record via Library of Congress",
+      "page": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/photos/192442pv.jpg",
+      "bytes": 247101,
+      "sha256": "27675fc8e15e62eea62f3b1cae61a32bfcbff4f873c265504ebd229c4e37e594",
+      "decoded_px": [
+        829,
+        1024
+      ],
+      "identifier": "HAER VA-119-18",
+      "season": "Summer 1996",
+      "rights": "Reference link only. No republication assessment.",
+      "interpretation": "Left curb and grate, overhang and sloping fractures on the right, daylight in bore."
+    },
+    "haer-19": {
+      "title": "Liner edge",
+      "credit": "William A. Faust II / NPS, Historic American Engineering Record via Library of Congress",
+      "page": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/photos/192443pv.jpg",
+      "bytes": 170037,
+      "sha256": "8125e202bf6ea284f263e7462d9029cba68706179c63b779b117b96c28038ce2",
+      "decoded_px": [
+        837,
+        1024
+      ],
+      "identifier": "HAER VA-119-19",
+      "season": "Summer 1996",
+      "rights": "Reference link only. No republication assessment.",
+      "interpretation": "Compare the near-vertical liner end to the fractured unlined cut."
+    },
+    "haer-20": {
+      "title": "South portal",
+      "credit": "William A. Faust II / NPS, Historic American Engineering Record via Library of Congress",
+      "page": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/photos/192444pv.jpg",
+      "bytes": 238396,
+      "sha256": "3f8a432266af38f0250aa0cc250025f2f1f3b9a8ec8e70775d72930c009be97d",
+      "decoded_px": [
+        822,
+        1024
+      ],
+      "identifier": "HAER VA-119-20",
+      "season": "Summer 1996",
+      "rights": "Reference link only. No republication assessment.",
+      "interpretation": "Dark wet face at left and grate beside right curb. Do not infer permanent waterfall."
+    },
+    "haer-21": {
+      "title": "Interior facing south",
+      "credit": "William A. Faust II / NPS, Historic American Engineering Record via Library of Congress",
+      "page": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/photos/192445pv.jpg",
+      "bytes": 148124,
+      "sha256": "d9d9903976aceb50886bfe324c322e894b67aae4b0369a2c9e46126581dbac3d",
+      "decoded_px": [
+        840,
+        1024
+      ],
+      "identifier": "HAER VA-119-21",
+      "season": "Summer 1996",
+      "rights": "Reference link only. No republication assessment.",
+      "interpretation": "Sweeping liner bands end short of exposed rock lip. Center stripes, narrow walks and far daylight."
+    }
+  }
+}

@@ -166,23 +166,58 @@ def by_region():
 
 def registers():
     """The locator identifies a CSV record number (header excluded) or a JSON key/array index."""
+    # Studies declare registers without adding unbuilt places to the playable inventory.
+    for manifest in sorted((ROOT / FIELD).glob("*/study.json")):
+        for key, sections in load(manifest).get("registers", {}).items():
+            file = (manifest.parent / key).resolve()
+            require(manifest.parent in file.parents, "Study register must be in its own folder")
+            relative = str(file.relative_to(ROOT))
+            if file.suffix == ".csv":
+                for number, row in enumerate(rows(relative), 1):
+                    yield relative, "row " + str(number), row
+            else:
+                content = load(relative)
+                for section in sections:
+                    entries = content
+                    for field in section.split("/") if section else ():
+                        entries = entries[field]
+                    if isinstance(entries, list):
+                        for number, feature in enumerate(entries):
+                            yield relative, f"{section}/{number}", dict(
+                                id=feature.get("id"), **feature["properties"])
+                    elif isinstance(entries, str):
+                        yield relative, section, entries
+                    else:
+                        for label, row in entries.items():
+                            yield relative, "/".join(filter(None, [section, label])), row
     for relative in (FIELD + "surveys.csv", JT + "sources.csv", JT + "skull-rock/album.csv",
                      JT + "skull-rock/context.csv", JT + "skull-rock/views.csv",
-                     CAMPS + "sources/sources.csv", CAMPS + "survey/survey-all.csv",
-                     CAMPS + "survey/ridb-all.csv", CAMPS + "survey/rec-photos-all.csv",
-                     CAMPS + "survey/br-photos.csv", CAMPS + "survey/cotton-photo-register.csv",
-                     CAMPS + "survey/jumbo-penguin-refs.csv",
-                     FIELD + "mojave/photo-register.csv"):
+                     FIELD + "mojave/photo-register.csv",
+                     *(path.relative_to(ROOT).as_posix()
+                       for folder in ("survey", "first-pass", "sources")
+                       for path in sorted((ROOT / CAMPS / folder).glob("*.csv")))):
         for number, row in enumerate(rows(relative), 1):
             yield relative, "row " + str(number), row
     for relative, key in (("cedar-mesa/views.json", None), ("cedar-mesa/rasters.json", None),
                           ("mojave/sources.json", "captures"), ("mojave/rasters.json", None),
-                          ("mojave/point-clouds.json", "files")):
+                          ("mojave/sources.json", "privateStudyOnlyNAIP"),
+                          ("mojave/point-clouds.json", "files"), ("mojave/horizon.json", None),
+                          ("joshua-tree/stations/geology.json", "sources"),
+                          *((f"joshua-tree/stations/guides/{name}.json", key)
+                            for name in ("corridor", "sheep") for key in ("features", "geospatial"))):
         source = load(FIELD + relative)
         if key:
             source = source[key]
         for label, row in (source.items() if isinstance(source, dict) else enumerate(source)):
             yield FIELD + relative, "/".join(filter(None, [key, str(label)])), row
+    cloud = FIELD + "mojave/point-clouds.json"
+    yield cloud, "ept", load(cloud)["ept"]
+    for path in sorted((ROOT / CAMPS / "survey").glob("*.json")):
+        data = load(path)
+        if isinstance(data, dict):
+            for key, row in data.items():
+                if key.startswith("source") and isinstance(row, str) and row.startswith("http"):
+                    yield path.relative_to(ROOT).as_posix(), key, row
     for relative in ("nps-images.json", "field-images.json"):
         src = CAMPS + "sources/" + relative
         for camp, data in load(src).items():
@@ -204,6 +239,34 @@ def registers():
         yield path.relative_to(ROOT).as_posix(), "route", load(path)
     for path in sorted((ROOT / "geography/tour/terrain").glob("*/info.json")):
         yield path.relative_to(ROOT).as_posix(), "grid", load(path)
+
+
+def check_sources():
+    """Each recorded geography URL must be discoverable, regardless of availability today."""
+    def urls(value):
+        if isinstance(value, str):
+            yield from re.findall(r'https?://[^\\\s"<>]+', value)
+        elif isinstance(value, (dict, list, tuple)):
+            for item in (value.values() if isinstance(value, dict) else value):
+                yield from urls(item)
+    known, locators, observed = set(), set(), set()
+    for path, label, row in registers():
+        require((path,label) not in locators, f"Duplicate {path} {label}")
+        locators.add((path,label))
+        known.update(urls(row))
+    roots = [ROOT/"geography"/folder for folder in ("dem","explore","far","ortho","regions","tour")]
+    roots += [ROOT/FIELD/folder for folder in ("cedar-mesa","joshua-tree","mojave")]
+    roots += [p.parent for p in (ROOT/FIELD).glob("*/study.json")]
+    paths = set((ROOT/"geography").glob("*")) | set((ROOT/FIELD).glob("*"))
+    paths.update(path for folder in roots for path in folder.rglob("*"))
+    for path in paths:
+        if not path.is_file() or path.suffix not in {".json",".geojson",".csv"}:
+            continue
+        entries = rows(path) if path.suffix==".csv" else [load(path)]
+        found = {u for row in entries for u in urls(row)}
+        require(not found-known, f"Unindexed URL in {path}: {sorted(found-known)[:2]}")
+        observed.update(found)
+    print(f"{len(locators)} source records · {len(observed)} geography URLs indexed offline")
 
 
 def find_source(text):
@@ -297,6 +360,7 @@ def validate(atlas):
             require(item["url"] and re.fullmatch("[0-9a-f]{64}", item["sha256"]), f"Check source {ident}")
             source_ids.add(ident)
     by_region()
+    check_sources()
     camps = {item["camp"] for item in TOPICS.values() if "camp" in item}
     require(camps == {row["camp"] for row in rows(CAMPS + "sources/sources.csv")}, "Check camp list.")
     if atlas:

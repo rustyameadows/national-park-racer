@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Offline integrity checks for the Blue Ridge Run study. Standard-library Python 3.9+."""
+import csv
+from hashlib import sha256
+import json
+import math
+from pathlib import Path
+import re
+from struct import iter_unpack
+from urllib.parse import unquote
+
+from restore import HERE, REGISTRY, REPO, check
+
+
+def read(path):
+    return json.loads((HERE / path).read_text(encoding="utf-8"))
+
+
+def rows(path):
+    with (HERE / path).open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def verify_asset(path, digest, size=None):
+    p = HERE / path
+    check(size is None or p.stat().st_size==size, f"Unexpected size for {p}")
+    check(sha256(p.read_bytes()).hexdigest()==digest, f"Changed {p}")
+
+
+def check_sources():
+    study = read("study.json")
+    trips = read(REPO / "docs/road-trips/catalog.json")['trips']
+    trip = next(t for t in trips if t['id']==study['trip'])
+    stops = [s['id'] for s in trip['stops']]
+    check(stops==[s for u in study['units'] for s in u['stops']], "Reconcile the trip and unit lists")
+    check([s.get('race') for s in trip['stops']]==[None,None,None,'GRSM'], "Course status changed")
+    for filename in study["registers"]:
+        check((HERE/filename).is_file(), filename)
+    ids = {}
+    queries = read('data/queries.json')
+    for file in ('lines','approaches'):
+        for f in read('data/'+file+'.geojson')['features']:
+            fid, props = f['id'], f['properties']
+            code, oid = map(int,fid.split('/'))
+            src = props['query']
+            check(src.endswith('tnm'+str(code)) and src in queries and props['objectid']==oid, fid)
+            check(fid not in ids, "Duplicate feature "+fid)
+            ids[fid] = f
+    order = read("data/assembly.json")
+    selected = [part['id'] for chain in order.values() for part in chain]
+    check(len(selected)==len(set(selected))==188 and len(ids)==227, "Recheck the source inventory")
+    gaps = {g['after']:g for g in read("profiles/results.json")['joins']}
+    for axis, chain in order.items():
+        last, end, previous = None,0.,None
+        for part in chain:
+            feature = ids[part['id']]
+            coords = feature['geometry']['coordinates']
+            if part['reverse']:
+                coords = coords[::-1]
+            if last and last!=coords[0]:
+                gap = gaps.pop(previous)
+                check(axis=='RFM' and gap['before']==part['id'], "Unexpected gap")
+                end += gap['length_m']
+            check(abs(part['from']-end)<.0003 and part['to']>part['from'], axis)
+            end,last,previous = part['to'],coords[-1],part['id']
+    check(not gaps and order['LAK'][-1]['id']=='37/2668277', "Check loop and backwards joins")
+    for r in rows("parkway/access.csv"):
+        props = ids[r['query'][-2:]+'/'+r['objectid']]['properties']
+        source = props.get('permanent_identifier') or props['permanentidentifier']
+        check(source.lower().strip('{}')==r['permanent_id'].lower().strip('{}'),r['objectid'])
+    for name, spec in REGISTRY['near']['tiles'].items():
+        for lo,hi,digest in spec['ranges']:
+            check(0<=lo<=hi<spec['file_bytes'] and re.fullmatch('[0-9a-f]{64}',digest),name)
+    for k, spec in REGISTRY['aerial'].items():
+        verify_asset('orthos/'+k+'.jpg',spec['sha256'],spec['bytes'])
+        records = read("data/footprints.json")[spec['catalog']]['tiles']
+        dates = sorted({records[i]['acquired'] for i in spec['candidates']})
+        check(dates and spec['date_candidates']==dates,k)
+        w,h = map(int,spec['size'].split(','))
+        x,y,X,Y = spec['bounds']
+        check(w*spec['step']==X-x and h*spec['step']==Y-y,k)
+    for k, spec in read("terrain/grids.json")['grids'].items():
+        for ext in ('webp','tif'):
+            verify_asset('terrain/'+k+'.'+ext,spec[ext+'_sha256'])
+    for k,spec in read("data/photos.json")['photos'].items():
+        check(spec['rights'] and spec['credit'] and spec['page'].startswith("https://"),k)
+        verify_asset("plates/"+k+".webp",spec['webp_sha256'],spec['webp_bytes'])
+    for doc in HERE.rglob("*.md"):
+        for name in re.findall(r'\]\(([^ )]+)\)',doc.read_text()):
+            if not name.startswith(('http:', 'https:', '#', 'mailto:')):
+                p = (doc.parent / unquote(name.split('#')[0])).resolve()
+                check(REPO in p.parents and p.exists(), f"{doc} points to {name}")
+    return stops
+
+
+def shipped():
+    chart = rows(REPO/'geography/tour/charts/GRSM-line.csv')
+    game = list(iter_unpack('<7f',(REPO/'atlas/GRSM/line.dat').read_bytes()))
+    scale = read(REPO/'web/gpu/bundles/GRSM.json')['scale']
+    check(len(game)==len(chart)==4633 and scale==1.65,'GRSM input changed')
+    for row,packed in zip(chart,game):
+        en = list(row.values())
+        xyz = (packed[0]/scale+269920,3952080-packed[2]/scale,packed[1]/scale+459)
+        check(all(abs(a-float(b))<.0001 for a,b in zip(xyz,en[1:4])),'GRSM chart mismatch')
+    return game[0][6]/scale
+
+
+def inside(box,x,y):
+    return box[0]<=x<=box[2] and box[1]<=y<=box[3]
+
+def main():
+    stops = check_sources()
+    options = read('options.json')
+    study = read('fieldbook.json')
+    results = read('profiles/results.json')['routes']
+    check(stops==list(study['stops']) and set(results)==set(options)==set(study['lines']),"Stop inventory")
+    check([i for s in stops for i in study['stops'][s]['pair']]==list(options),"Route order")
+    check(abs(shipped()-results['fighting']['length_m'])<.001,"Timed distance")
+    total = 0
+    for key,opt in options.items():
+        rows5 = rows('profiles/'+key+'.csv')
+        src = study['lines'][key]
+        geo = read('maps/'+opt['stop']+'.geojson')['features']
+        check(any(r["id"]==key for r in geo),key)
+        pts = [r['properties'] for r in geo if r['properties'].get('line')==key]
+        check([r['title'] for r in pts]==[r['title'] for r in src['moments']],key+' markers')
+        box = REGISTRY['aerial'][src['aerial']]['bounds']
+        grid = read("terrain/grids.json")['grids'][src['terrain']]['bounds']
+        length = results[key]['length_m']
+        end = opt['end']
+        check(float(rows5[0]['local_m'])==0 and abs(float(rows5[-1]['local_m'])-length)<.001,key)
+        check(len(rows5)==results[key]['count'], key)
+        if end is None:
+            check(all(rows5[0][v]==rows5[-1][v] for v in ['E','N','H_ground','H_separate']),key+' closure')
+        else:
+            check(abs(length+opt['start']-end)<.001,key)
+        pos,stations = -1,{}
+        for r in rows5:
+            d,s = float(r['local_m']),float(r['axis_m'])
+            x,y = float(r['E']),float(r['N'])
+            check(0<d-pos<=5.001 and inside(box,x,y) and inside(grid,x,y),f"{key} {d} range")
+            offset = abs(s-(d+opt['start']))
+            check(offset<.002 or (end is None and abs(offset-length)<.002),f"{key} {s} station")
+            check(all(0<float(r[col])<3000 for col in ('H_ground','H_L2','H_L4','H_L8','H_R2','H_R4','H_R8')),key)
+            check(0<=float(r['heading_deg'])<=360 and math.isfinite(float(r['ground_grade_pct'])),key)
+            special = r['special']
+            separate = bool(r['H_separate'])
+            check(separate==(key=='fighting' or (key=='tunnel' and 9084<=s<=9278)), f"{key} {d} height")
+            for lo,hi,label in opt['structures']:
+                if lo<=s<=hi:
+                    check(special==('portal chord estimate' if label=='tunnel' else label),f"{key} {s} label")
+            pos,stations[s] = d,(x,y)
+        for m in src['moments']:
+            check(m['at'] in stations and (HERE/m['source'].split()[0]).is_file(),str(m))
+            if 'detail' in m:
+                crop = REGISTRY['aerial'][m['detail']]['bounds']
+                check(inside(crop,*stations[m['at']]), f"{key} · {m['title']} outside detail photo")
+        check(set(opt['anchors'])<=set(stations),key+' anchors')
+        total += len(rows5)
+    print(f"{len(stops)} local races · {len(options)} options · {total:,} ground sections · {len(REGISTRY['aerial'])} air photos")
+    print("Original lines, charts, markers, imagery, ground grids and structures agree.")
+
+
+if __name__=='__main__':
+    main()

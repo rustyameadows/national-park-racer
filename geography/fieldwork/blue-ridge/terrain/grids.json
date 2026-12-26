@@ -1,0 +1,160 @@
+{
+  "horizontal": "EPSG:26917",
+  "vertical": "NAVD88",
+  "encoding": "Read raw signed Int16 × 0.1 for metres. Mask -32768 before conversion.",
+  "method": "5 × 5 full-block mean or original 1 m sample, rounded to 0.1 m. North up.",
+  "grids": {
+    "ridge": {
+      "tiles": [
+        "old_x73y429",
+        "old_x73y428",
+        "old_x72y428"
+      ],
+      "bounds": [
+        727000,
+        4271650,
+        735000,
+        4283500
+      ],
+      "step_m": 5,
+      "shape": [
+        2370,
+        1600
+      ],
+      "valid": 3373299,
+      "total": 3792000,
+      "samples_sha256": "04c2ea5cc8e857853921b66aa8413b0dfdedc68c23561431cc7fe84520ea9a9f",
+      "tif_sha256": "de6c275bc5f6a01515251334c4f99c49d8315bd70475795b0968c7ff14f6f3ab",
+      "webp_sha256": "416e6cbcb24c98431bcb1559dd35e933050f49e7178b15d66268b53ce727f493"
+    },
+    "linn": {
+      "tiles": [
+        "x42y400",
+        "x43y400"
+      ],
+      "bounds": [
+        423250,
+        3991100,
+        430150,
+        3997000
+      ],
+      "step_m": 5,
+      "shape": [
+        1180,
+        1380
+      ],
+      "valid": 1628400,
+      "total": 1628400,
+      "samples_sha256": "59a8df7fa7073db803db40cb965f833e0243babbbc1899b7963dafa1d76e7ef0",
+      "tif_sha256": "d803f46073bdb1c1ed6aa06830c5ba465fe158ea090469c4256de0bc923911c8",
+      "webp_sha256": "156fe607670404d54f3281a741097af62aa1769d0ebc5049aa02315a151d55bd"
+    },
+    "peaks": {
+      "tiles": [
+        "x62y415"
+      ],
+      "bounds": [
+        621300,
+        4142750,
+        627150,
+        4149950
+      ],
+      "step_m": 5,
+      "shape": [
+        1440,
+        1170
+      ],
+      "valid": 1684800,
+      "total": 1684800,
+      "samples_sha256": "65870f158728362e38692699b9be07eba69dabbfc2b283d770bd8e5e0e7fc9c5",
+      "tif_sha256": "95e060a1505e252fc3fa82f4d2f5a2aedcf08c2edcc615db5b26074f8467de09",
+      "webp_sha256": "58e44f8d39fa89c0b23ec830f29833f97b3610c70fd11272dd9be30e06e30c91"
+    },
+    "abbott": {
+      "tiles": [
+        "x62y415"
+      ],
+      "bounds": [
+        623000,
+        4144850,
+        623950,
+        4145750
+      ],
+      "step_m": 1,
+      "shape": [
+        900,
+        950
+      ],
+      "valid": 855000,
+      "total": 855000,
+      "samples_sha256": "5fa96802fb187e3fd3f33b4138da44fe239bf8e7461ecac1e5df147bdfaa0602",
+      "tif_sha256": "62429c578574047b9f9f34a4f4505ac11ceab961f526820b7c8cb4d35ed95999",
+      "webp_sha256": "2912df25b487a83fbe8bbbd7834b98a6791d626280f61cba060824e374b13592"
+    },
+    "sugar": {
+      "tiles": [
+        "x26y396",
+        "x27y396"
+      ],
+      "bounds": [
+        268450,
+        3950800,
+        271450,
+        3953550
+      ],
+      "step_m": 5,
+      "shape": [
+        550,
+        600
+      ],
+      "valid": 330000,
+      "total": 330000,
+      "samples_sha256": "1a336d56c1c0a8d01c4c2c064346aa1d3678c8502a2eda991b378032822d79de",
+      "tif_sha256": "dfbae0f163866df84e45f79936bd5d0a8ff90e07c7b03d62c6587c6e656b74c4",
+      "webp_sha256": "2805304b2aac7d42b1db4f096186ea83585c9d12aa6da6ebb154f14c77529d2f"
+    },
+    "creek": {
+      "tiles": [
+        "x26y396",
+        "x27y396"
+      ],
+      "bounds": [
+        269350,
+        3951700,
+        270550,
+        3952650
+      ],
+      "step_m": 1,
+      "shape": [
+        950,
+        1200
+      ],
+      "valid": 1140000,
+      "total": 1140000,
+      "samples_sha256": "9caa80d0dfdc157556c42a42e6e3d582c604ebf4009c2e3050620fc59f1c778c",
+      "tif_sha256": "79cc39bcb217ea431ec59c8b169169b37e4a3aa4f064fe8ce9beea56adbc09e9",
+      "webp_sha256": "dfd4c86024d95d03b7a9bd17bf2a7d35e82a0ce5240a461294c1688b68facc2e"
+    },
+    "fork": {
+      "tiles": [
+        "x27y396"
+      ],
+      "bounds": [
+        273150,
+        3950550,
+        278150,
+        3955600
+      ],
+      "step_m": 5,
+      "shape": [
+        1010,
+        1000
+      ],
+      "valid": 1010000,
+      "total": 1010000,
+      "samples_sha256": "ff4d145dd822ff4b34f0828b345c9fec23b389f01747e6a08b9d08af0b04ffee",
+      "tif_sha256": "33f744b8a1c36ac3b437a35ec1c2af85dbbb69e60bb5b3a9031d65d4a32535a7",
+      "webp_sha256": "5241a8915d97c4d96288eda07e5e34f4ad4f062607bf802732c05530479d200f"
+    }
+  }
+}

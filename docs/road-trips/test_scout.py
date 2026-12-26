@@ -23,6 +23,18 @@ class LookupTest(unittest.TestCase):
         self.assertTrue(any(a['task']=='area.yellowstone.survey' and 'explore' not in a for a in r))
         self.assertTrue(any(a.get('code')=='YELL' for a in scout.lookup('Yellowstone')['archive']))
 
+    def test_research_units(self):
+        def stops(name):
+            return [r for r in scout.lookup(name)['tasks'] if 'order' in r]
+        self.assertEqual([r['code'] for r in stops('Blue Ridge')], ['SHEN','BLRI','BLRI','GRSM'])
+        self.assertEqual([r['order'] for r in stops('BLRI')], [2,3])
+        self.assertEqual([r['order'] for r in stops('SHEN')], [1])
+        self.assertEqual([r['order'] for r in stops('Abbott Lake')], [2])
+        self.assertEqual([r['order'] for r in stops('Rough Ridge')], [3])
+        self.assertEqual([r['order'] for r in stops('Roaring Fork')], [4])
+        self.assertEqual([r['code'] for r in scout.lookup('MORA')['archive']], ['MORA'])
+        self.assertTrue(any(r.get('code')=='OLYM' for r in scout.lookup('Mora Road')['archive']))
+
     def test_unlisted_and_safety(self):
         with self.assertRaises(ValueError):
             scout.lookup('  ')

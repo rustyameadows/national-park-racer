@@ -1,0 +1,410 @@
+{
+  "stops": {
+    "skyline-drive": {
+      "plate": "tunnel",
+      "pair": [
+        "tunnel",
+        "crest"
+      ],
+      "study": "skyline/README.md",
+      "focus": "Climb from Thornton Gap into Marys Rock Tunnel. The bright opening ahead guides the kart through the mountain. The wide views come from the overlooks.",
+      "card": "Tunnel climb and a ridge reveal",
+      "play": "Start under the trees, take the left after the opening right, then use the bright exit to hold the line through the rock. The larger turn comes later, near Meadow Spring.",
+      "change": "Thorofare trades the tunnel for a higher crest and longer descent. Take that line if the portal grade or the view before Pinnacles cannot be made legible from the kart.",
+      "explore": [
+        [
+          "Three overlooks",
+          "Leave the road at Tunnel Overlook. Walk to the inside of the wall, return to the kart and follow the next two widenings to Buck Hollow and Hazel Mountain. Each has a separate paved arrival."
+        ],
+        [
+          "Buck Hollow at dawn",
+          "Turn the camera about 100° left for the sunrise. At racing speed the driver is already turning away. The view belongs to a stop."
+        ],
+        [
+          "On the high ridge",
+          "Try the Thorofare parking area as a second start, then turn back from Timber Hollow for the westward light. Keep the valley floor distant."
+        ]
+      ],
+      "plates": [
+        "tunnel",
+        "buck"
+      ]
+    },
+    "peaks-of-otter": {
+      "plate": "peaks",
+      "pair": [
+        "lake",
+        "descent"
+      ],
+      "study": "parkway/peaks-of-otter.md",
+      "focus": "A clockwise lap around Abbott Lake would put the island, the lodge and Sharp Top in a different order at every turn.",
+      "card": "A tight lap on the water’s edge",
+      "play": "Use the west meadow to pass. Brake before the lodge, straighten the kart for the arched bridge and hold the crest of the dam. The return crosses a second, flatter bridge.",
+      "change": "The walking trail would need a wider surface for karts. If that takes away the shoreline or either bridge, use the descent from Fallingwater. It has more passing room but less of the lake.",
+      "explore": [
+        [
+          "Lodge arrival",
+          "Pull in from the Parkway, leave the kart near the restaurant and find the island from the north shore. Follow the water to the plaza, then walk back to the same arrival."
+        ],
+        [
+          "Under the road",
+          "Follow the Johnson Farm path through the stone-faced culvert. The line crosses the Parkway on the map but passes underneath it on the ground."
+        ],
+        [
+          "Looking back",
+          "Sharp Top offers the reverse angle on the lap. The lake should still read as a single body of water, with a small island and a long, low lodge."
+        ]
+      ],
+      "plates": [
+        "peaks"
+      ]
+    },
+    "linn-cove-viaduct": {
+      "plate": "linn",
+      "pair": [
+        "viaduct",
+        "wilson"
+      ],
+      "study": "parkway/linn-cove-viaduct.md",
+      "focus": "After Rough Ridge, the road crosses two ravines and sweeps out past the boulders on a curved deck. The driver has to set up for the return bend before the bank changes.",
+      "card": "Bank changes above the rock face",
+      "play": "Let the pack sort itself out before Wilson Creek. Keep the edges of the long deck clear so the player can read the next bend. Save the next passing opportunity for the formed road beyond.",
+      "change": "The Pilot Ridge line shares 1.51 km of approach and finishes before the main structure. It tests a chain of shorter crossings if the full deck or chase camera proves impractical.",
+      "explore": [
+        [
+          "Rough Ridge",
+          "Enter the turnout before the race grid. Walk the protected trail and look back at the viaduct. Return to the same parking area, then recognize the bend from the driver’s seat."
+        ],
+        [
+          "Below the road",
+          "A second visit could approach the south side on foot when available. The trail and roadway occupy different heights. Keep the closed northern abutment outside the route."
+        ],
+        [
+          "Beacon Heights",
+          "A separate walk toward open quartzite would frame distant ridges beyond the finish. Follow the signed fork back to the parked kart."
+        ]
+      ],
+      "plates": [
+        "linn"
+      ]
+    },
+    "great-smoky-mountains": {
+      "plate": "ownby",
+      "pair": [
+        "fighting",
+        "fork"
+      ],
+      "study": "smokies/README.md",
+      "focus": "The current Fighting Creek circuit gives the trip a close, wooded finish. The longer Roaring Fork alternative would take the player downhill over eight bridges.",
+      "card": "Three laps under the canopy",
+      "play": "The game trims the mapped trail to a 1.40 km lap. The first half climbs through the trees. The turn by the cabin brings the kart back toward the creek.",
+      "change": "Keep the playable lap for the change of pace. If the cup needs an endurance finish, Roaring Fork offers a 7.77 km line with a climb, a long descent and two bridge centres just 82 m apart.",
+      "explore": [
+        [
+          "Sugarlands",
+          "Walk from the visitor area to the fork. The cabin and creek make a short loop. A separate spur reaches the Cataract Falls sign. Follow the same fork back."
+        ],
+        [
+          "Roaring Fork",
+          "Visit the overlooks and stop for the Grotto Falls trail. Resume the one-way descent from the trailhead. Return to the entry through the map."
+        ],
+        [
+          "Cades Cove",
+          "Keep the valley untimed. The meadow opens toward mountain ridges, with separate stops for the John Oliver area and Cable Mill. The historic buildings stay outside the driving line."
+        ]
+      ],
+      "plates": [
+        "ownby",
+        "bridge"
+      ]
+    }
+  },
+  "lines": {
+    "tunnel": {
+      "aerial": "skyline",
+      "terrain": "ridge",
+      "summary": "The finish sits 341 m above the start. In the tunnel, the dashed estimate passes through the ridge.",
+      "moments": [
+        {
+          "at": 9084,
+          "title": "North portal",
+          "note": "Use the opening in the rock to judge the line. The dashed height is a straight estimate between portals.",
+          "source": "skyline/portal.csv",
+          "detail": "tube-b"
+        },
+        {
+          "at": 9560,
+          "title": "First glimpse",
+          "note": "The bend brings an eastward view to about 28° left of travel. Straight ahead the ground rises into the sightline.",
+          "source": "skyline/observers.csv A04"
+        },
+        {
+          "at": 10233,
+          "title": "Buck Hollow",
+          "note": "Look left from the widening for the sunrise. The view is almost perpendicular to travel.",
+          "source": "skyline/observers.csv A07",
+          "detail": "buck"
+        },
+        {
+          "at": 13675,
+          "title": "Before Pinnacles",
+          "note": "The ground clears toward Old Rag, but tall cover interrupts the view. Turn into the overlook for a stopped panorama.",
+          "source": "skyline/landmarks.csv A09"
+        },
+        {
+          "at": 13884,
+          "title": "Pinnacles",
+          "note": "The actual bay opens to the side of the road. Pull in, then turn south for the ridges.",
+          "source": "skyline/observers.csv A11",
+          "detail": "pinna"
+        }
+      ]
+    },
+    "crest": {
+      "aerial": "skyland",
+      "terrain": "ridge",
+      "summary": "Higher ground and a downhill finish. The best view of the ridge comes before the named overlook.",
+      "moments": [
+        {
+          "at": 21309,
+          "title": "Hemlock Springs",
+          "note": "Stay on the main road. The left turn beyond the bay initially faces a slope.",
+          "source": "skyline/controls.csv r67"
+        },
+        {
+          "at": 21600,
+          "title": "After the left",
+          "note": "The eastward sightline clears bare ground here. Check the intervening trees before opening the view.",
+          "source": "skyline/observers.csv B04"
+        },
+        {
+          "at": 22500,
+          "title": "Thorofare approach",
+          "note": "The valley opens about 26° left. Old Rag is closer than on the first option.",
+          "source": "skyline/observers.csv B06",
+          "detail": "thorofare-c"
+        },
+        {
+          "at": 24900,
+          "title": "Off the crest",
+          "note": "The road falls away as the ground tilts across the line. Settle the kart before braking for the lower bends.",
+          "source": "skyline/alignment.csv",
+          "detail": "meadow"
+        }
+      ]
+    },
+    "lake": {
+      "aerial": "peaks-c",
+      "terrain": "abbott",
+      "summary": "The start sits in the west meadow. The sharper turns, the shore and two different bridges give this short lap its rhythm.",
+      "moments": [
+        {
+          "at": 1250,
+          "title": "West meadow",
+          "note": "Start with the lodge across the water. The boardwalk and its lookout follow on the right.",
+          "source": "parkway/sightlines.csv LAK 1250"
+        },
+        {
+          "at": 15,
+          "title": "Island and summit",
+          "note": "The island sits just left of Sharp Top. Another 60 metres around the lake it appears on the other side.",
+          "source": "parkway/sightlines.csv LAK 15"
+        },
+        {
+          "at": 181,
+          "title": "Lodge turn",
+          "note": "Brake before the plaza. The line turns more than 100° over a 40 m span, then bends back for the crossing.",
+          "source": "profiles/lake.csv",
+          "detail": "abbott-plan"
+        },
+        {
+          "at": 550,
+          "title": "Dam crest",
+          "note": "Hold the water on the right and the outflow on the left. Keep the spur to Flat Top outside the lap.",
+          "source": "parkway/plan-fit.csv dam-north"
+        },
+        {
+          "at": 1150,
+          "title": "Stream crossing",
+          "note": "Two low spots in the ground mark a search area for one level plank bridge. Its ends are still uncertain.",
+          "source": "parkway/dimensions.csv"
+        }
+      ]
+    },
+    "descent": {
+      "aerial": "lake-route-b",
+      "terrain": "peaks",
+      "summary": "Climb toward the high shoulder, then descend to the lake. Parts of the mapped line sit on the bank beside the pavement.",
+      "moments": [
+        {
+          "at": 5944,
+          "title": "Flat Top",
+          "note": "Round the first right beyond the Fallingwater exit. Keep both trailheads clear.",
+          "source": "parkway/access.csv 3498658"
+        },
+        {
+          "at": 6840,
+          "title": "Road and cut",
+          "note": "The flatter bench is about 10 m to the right of the source line. The aerial shows a similar shift.",
+          "source": "parkway/pky-checks.csv 6840",
+          "detail": "pky-mid"
+        },
+        {
+          "at": 8113,
+          "title": "High shoulder",
+          "note": "The image and terrain both suggest about 9 m of offset. Follow the descent beyond the crest.",
+          "source": "parkway/pky-checks.csv 8113",
+          "detail": "pky-high"
+        },
+        {
+          "at": 9392,
+          "title": "Lodge approach",
+          "note": "The water is about 22° left of the driver. By the finish the view falls well to the side.",
+          "source": "parkway/sightlines.csv PKY 9392"
+        }
+      ]
+    },
+    "viaduct": {
+      "aerial": "linn-route",
+      "terrain": "linn",
+      "summary": "The ground falls into several ravines. The road stays high on separate structures, each with its own grade.",
+      "moments": [
+        {
+          "at": 10445,
+          "title": "First ravine",
+          "note": "Use the rock cut to set up for the first bridge. The inventory point only identifies the vicinity.",
+          "source": "parkway/inventory.csv 178",
+          "detail": "rough"
+        },
+        {
+          "at": 11295,
+          "title": "Wilson Creek",
+          "note": "A short strip of formed road separates two bridge approaches. Keep its small turnout out of the race.",
+          "source": "parkway/access.csv 37720631"
+        },
+        {
+          "at": 12130,
+          "title": "Deck approach",
+          "note": "Set the kart for the first bend before the road leaves the mountain. This is an approximate approach.",
+          "source": "parkway/linn-spans.csv",
+          "detail": "linn"
+        },
+        {
+          "at": 12325,
+          "title": "Bank reversal",
+          "note": "Read the returning curve across the boulders. Ground beneath the deck cannot carry the kart.",
+          "source": "parkway/sightlines.csv LNV",
+          "detail": "linn"
+        },
+        {
+          "at": 12425,
+          "title": "Two levels",
+          "note": "The Tanawha Trail crosses beneath the road. A walking camera here should see the underside of the same curve.",
+          "source": "parkway/access.csv 2764221",
+          "detail": "linn"
+        }
+      ]
+    },
+    "wilson": {
+      "aerial": "pilot",
+      "terrain": "linn",
+      "summary": "Start almost two kilometres earlier. Cross the short ravines and finish before the long viaduct.",
+      "moments": [
+        {
+          "at": 8695,
+          "title": "Valley overlook",
+          "note": "The long turnout looks south and west. Another feature shares its road label farther along the drive.",
+          "source": "parkway/access.csv 37720635"
+        },
+        {
+          "at": 9688,
+          "title": "Second crossing",
+          "note": "Watch for the line to rise out of the valley. The depression in the profile belongs to the ground.",
+          "source": "parkway/inventory.csv 177",
+          "detail": "rough"
+        },
+        {
+          "at": 9894,
+          "title": "Rough Ridge",
+          "note": "Brake before the bend, with the turnout clear. The trail leads to a separate view of the larger viaduct.",
+          "source": "parkway/access.csv 37720632",
+          "detail": "rough"
+        },
+        {
+          "at": 11295,
+          "title": "Between bridges",
+          "note": "Carry the climb across the second Wilson crossing into a short run to the finish.",
+          "source": "parkway/access.csv 37720631"
+        }
+      ]
+    },
+    "fighting": {
+      "aerial": "cabin",
+      "terrain": "creek",
+      "summary": "The solid line follows the existing game chart. Compare its smoothed turns with the original trail and the measured ground.",
+      "moments": [
+        {
+          "at": 0,
+          "title": "On the grid",
+          "note": "The kart starts about 76 m into the measured trail. The visitor approach remains outside the lap.",
+          "source": "profiles/results.json"
+        },
+        {
+          "at": 514.16,
+          "title": "Cabin view",
+          "note": "The winter camera projects here. The cabin itself sits farther round the bend at about 529 m.",
+          "source": "smokies/views.csv F02"
+        },
+        {
+          "at": 537.29,
+          "title": "Bridge view",
+          "note": "The photographer stood about 14 m from the game line. Use this angle for rail and creek detail.",
+          "source": "smokies/views.csv F03"
+        },
+        {
+          "at": 1075,
+          "title": "Return turn",
+          "note": "A sharp change of direction leads into the lower part of the lap. Compare the game line with the trail on the inside of the bend.",
+          "source": "profiles/fighting.csv"
+        }
+      ]
+    },
+    "fork": {
+      "aerial": "roaring-b",
+      "terrain": "fork",
+      "summary": "A steep opening climb gives way to a long descent. Take the paired crossings cleanly before the wet wall near the finish.",
+      "moments": [
+        {
+          "at": 714.5,
+          "title": "Falls Branch",
+          "note": "The first overlook sits left of the road. Keep the parking pocket free for a separate Explore view.",
+          "source": "smokies/controls.csv OP44"
+        },
+        {
+          "at": 2748.4,
+          "title": "Trillium Gap",
+          "note": "Keep the race clear of the trailhead. Grotto Falls is a separate side trip.",
+          "source": "smokies/controls.csv TH16"
+        },
+        {
+          "at": 5888,
+          "title": "Reagan Mill",
+          "note": "The mill is close to the right edge. The house sits much farther up the opposite slope.",
+          "source": "smokies/controls.csv HO246"
+        },
+        {
+          "at": 6807.1,
+          "title": "Back-to-back bridges",
+          "note": "Only about 82 m separate bridge centres. The exit of the first sets the entry to the second.",
+          "source": "smokies/crossings.csv"
+        },
+        {
+          "at": 7821.5,
+          "title": "Cliff Branch",
+          "note": "The creek crosses here. The waterfall map pin is almost 67 m off the road, farther upstream.",
+          "source": "smokies/crossings.csv WS6738"
+        }
+      ]
+    }
+  }
+}

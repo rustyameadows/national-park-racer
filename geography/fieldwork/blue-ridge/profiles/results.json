@@ -1,0 +1,361 @@
+{
+  "joins": [
+    {
+      "after": "32/36540343",
+      "before": "32/36537577",
+      "s_m": 3533.7134,
+      "length_m": 0.4232
+    },
+    {
+      "after": "32/36540376",
+      "before": "32/36537730",
+      "s_m": 4755.7383,
+      "length_m": 0.4235
+    },
+    {
+      "after": "32/36540395",
+      "before": "32/36537299",
+      "s_m": 6540.7369,
+      "length_m": 0.4236
+    }
+  ],
+  "routes": {
+    "tunnel": {
+      "new_valid_pct": 1.05,
+      "overlap_p95_abs_delta_m": 0.088,
+      "grid_swing_deg": 0.0,
+      "runout_swing_deg": 15.39,
+      "inspect_axis": [
+        [
+          9080.0,
+          9080.0,
+          9080.0,
+          59.01
+        ],
+        [
+          9280.0,
+          9280.0,
+          9280.0,
+          -34.9
+        ]
+      ],
+      "length_m": 6790,
+      "count": 1365,
+      "min_ground_m": 708.1,
+      "max_ground_m": 1052.76,
+      "start_ground_m": 708.1,
+      "finish_ground_m": 1048.82,
+      "turn_local_m": 3755.0,
+      "turn_deg": -26.18,
+      "valid_one_m_samples": 6791
+    },
+    "crest": {
+      "new_valid_pct": 14.04,
+      "overlap_p95_abs_delta_m": 0.14,
+      "grid_swing_deg": 0.0,
+      "runout_swing_deg": 7.05,
+      "inspect_axis": [],
+      "length_m": 6600,
+      "count": 1326,
+      "min_ground_m": 992.29,
+      "max_ground_m": 1121.43,
+      "start_ground_m": 992.29,
+      "finish_ground_m": 1027.58,
+      "turn_local_m": 845.0,
+      "turn_deg": -23.13,
+      "valid_one_m_samples": 6601
+    },
+    "viaduct": {
+      "grid_swing_deg": 0.98,
+      "runout_swing_deg": 12.24,
+      "inspect_axis": [],
+      "length_m": 3760,
+      "count": 756,
+      "min_ground_m": 1286.89,
+      "max_ground_m": 1345.86,
+      "start_ground_m": 1310.79,
+      "finish_ground_m": 1295.04,
+      "turn_local_m": 2260.0,
+      "turn_deg": 16.49,
+      "valid_one_m_samples": 3761
+    },
+    "wilson": {
+      "grid_swing_deg": 7.49,
+      "runout_swing_deg": 31.58,
+      "inspect_axis": [],
+      "length_m": 3470,
+      "count": 703,
+      "min_ground_m": 1286.89,
+      "max_ground_m": 1339.9,
+      "start_ground_m": 1339.9,
+      "finish_ground_m": 1337.83,
+      "turn_local_m": 2130.0,
+      "turn_deg": 16.45,
+      "valid_one_m_samples": 3471
+    },
+    "lake": {
+      "inspect_axis": [],
+      "length_m": 1503.8008,
+      "count": 321,
+      "min_ground_m": 759.5,
+      "max_ground_m": 765.09,
+      "start_ground_m": 760.48,
+      "finish_ground_m": 760.48,
+      "turn_local_m": 434.8,
+      "turn_deg": 105.94,
+      "valid_one_m_samples": 1505
+    },
+    "descent": {
+      "grid_swing_deg": 3.91,
+      "runout_swing_deg": 8.51,
+      "inspect_axis": [],
+      "length_m": 4040,
+      "count": 815,
+      "min_ground_m": 764.07,
+      "max_ground_m": 832.19,
+      "start_ground_m": 774.94,
+      "finish_ground_m": 764.83,
+      "turn_local_m": 1780.0,
+      "turn_deg": -40.59,
+      "valid_one_m_samples": 4041
+    },
+    "fighting": {
+      "samples": 4633,
+      "scale": 1.65,
+      "reported_m": 1480.26,
+      "trace_plan_m": 1481.346,
+      "race_plan_m": 1398.41,
+      "timed_m": 1403.833,
+      "first_chart_gps_m": 76.2321,
+      "race_vs_trace": {
+        "a_to_b": {
+          "p95_m": 2.774,
+          "worst_m": 5.013,
+          "at_plan_m": 1034.1
+        },
+        "b_to_a": {
+          "p95_m": 3.511,
+          "worst_m": 6.148,
+          "at_plan_m": 819.1
+        }
+      },
+      "inspect_axis": [],
+      "length_m": 1403.8333,
+      "count": 285,
+      "min_ground_m": 444.86,
+      "max_ground_m": 476.84,
+      "start_ground_m": 447.63,
+      "finish_ground_m": 447.63,
+      "turn_local_m": 1075.0,
+      "turn_deg": 93.07,
+      "valid_one_m_samples": 1405
+    },
+    "fork": {
+      "grid_swing_deg": 6.84,
+      "runout_swing_deg": 16.84,
+      "inspect_axis": [
+        [
+          220.0,
+          220.0,
+          220.0,
+          15.0
+        ],
+        [
+          320.0,
+          325.0,
+          325.0,
+          15.65
+        ],
+        [
+          440.0,
+          450.0,
+          440.0,
+          17.03
+        ],
+        [
+          485.0,
+          510.0,
+          495.0,
+          18.32
+        ],
+        [
+          520.0,
+          545.0,
+          535.0,
+          16.59
+        ],
+        [
+          1470.0,
+          1485.0,
+          1475.0,
+          18.66
+        ],
+        [
+          1505.0,
+          1510.0,
+          1505.0,
+          15.66
+        ],
+        [
+          1925.0,
+          1935.0,
+          1930.0,
+          -19.67
+        ],
+        [
+          2300.0,
+          2315.0,
+          2305.0,
+          20.52
+        ],
+        [
+          2625.0,
+          2640.0,
+          2635.0,
+          19.83
+        ],
+        [
+          2845.0,
+          2845.0,
+          2845.0,
+          -15.69
+        ],
+        [
+          3190.0,
+          3215.0,
+          3200.0,
+          -16.76
+        ],
+        [
+          3235.0,
+          3250.0,
+          3245.0,
+          -15.97
+        ],
+        [
+          3300.0,
+          3305.0,
+          3305.0,
+          -15.67
+        ],
+        [
+          3315.0,
+          3330.0,
+          3320.0,
+          -15.9
+        ],
+        [
+          3460.0,
+          3475.0,
+          3465.0,
+          -15.39
+        ],
+        [
+          3845.0,
+          3860.0,
+          3850.0,
+          -16.15
+        ],
+        [
+          4010.0,
+          4045.0,
+          4020.0,
+          -16.16
+        ],
+        [
+          4060.0,
+          4065.0,
+          4065.0,
+          -15.33
+        ],
+        [
+          4175.0,
+          4185.0,
+          4180.0,
+          -16.04
+        ],
+        [
+          4465.0,
+          4475.0,
+          4470.0,
+          -17.05
+        ],
+        [
+          4575.0,
+          4595.0,
+          4585.0,
+          -22.7
+        ],
+        [
+          4695.0,
+          4695.0,
+          4695.0,
+          -15.83
+        ],
+        [
+          4795.0,
+          4815.0,
+          4800.0,
+          -17.56
+        ],
+        [
+          5340.0,
+          5350.0,
+          5345.0,
+          -15.71
+        ],
+        [
+          6285.0,
+          6300.0,
+          6295.0,
+          -17.94
+        ],
+        [
+          7035.0,
+          7040.0,
+          7040.0,
+          -15.76
+        ],
+        [
+          7125.0,
+          7145.0,
+          7135.0,
+          -21.88
+        ],
+        [
+          7350.0,
+          7355.0,
+          7350.0,
+          28.44
+        ],
+        [
+          7405.0,
+          7405.0,
+          7405.0,
+          -15.83
+        ],
+        [
+          7590.0,
+          7595.0,
+          7595.0,
+          -16.45
+        ],
+        [
+          7730.0,
+          7790.0,
+          7785.0,
+          -17.41
+        ]
+      ],
+      "length_m": 7770,
+      "count": 1580,
+      "min_ground_m": 519.22,
+      "max_ground_m": 966.53,
+      "start_ground_m": 815.84,
+      "finish_ground_m": 519.22,
+      "turn_local_m": 910.0,
+      "turn_deg": 89.62,
+      "valid_one_m_samples": 7771
+    }
+  }
+}

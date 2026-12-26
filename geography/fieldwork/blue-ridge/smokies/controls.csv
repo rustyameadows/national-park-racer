@@ -1,0 +1,65 @@
+axis,id,feature,e_m,n_m,s_m,distance_m,side,xy_accuracy
+COVE,VC6,Cades Cove Orientation Shelter,248436.57,3943852.13,273.55,18.71,L,>=1m and <5m
+COVE,HO45,John Oliver Cabin,246810.63,3944267.75,1813.44,351.77,R,unspecified
+COVE,PK55,John Oliver Cabin Access,246845.54,3943916.95,1943.97,18.03,R,>=1m and <5m
+COVE,OP63,Oliver Cabin Overlook,246834.4,3943912.2,1956.04,17.1,R,>=1m and <5m
+COVE,PK56,John Oliver Place Parking #2,246721.79,3943803.01,2109.89,3.91,R,>=1m and <5m
+COVE,OP61,Hyatt Lane Overlook,244471.11,3944042.25,4693.07,0.0,near,>=1m and <5m
+COVE,OP59,Native Plant Overlook,243380.62,3943916.0,6038.14,6.01,L,>=1m and <5m
+COVE,HO216,John P. Cable Overshot Mill & Flume,242265.05,3941656.51,9000.94,344.25,R,unspecified
+COVE,OP57,Cable Mill Overlook,242456.47,3941756.14,9002.41,128.59,R,>=1m and <5m
+COVE,P5,Cable Mill Historic Area,242456.82,3941755.37,9002.41,128.67,R,unspecified
+COVE,PK159,Cable Mill Parking Area A,242429.77,3941711.69,9002.41,175.9,R,>=1m and <5m
+COVE,PK160,Cable Mill Parking Area B,242441.55,3941699.68,9003.87,174.86,R,>=1m and <5m
+COVE,VC3,Cades Cove Visitor Center,242389.07,3941637.96,9003.87,255.57,R,>=1m and <5m
+COVE,PK158,Cable Mill Parking Area D,242507.01,3941750.53,9005.34,92.75,R,>=1m and <5m
+COVE,OP52,Bunting Branch Overlook,246054.86,3941913.64,12922.82,3.98,L,>=1m and <5m
+COVE,OP49,Lone Grove Overlook,247211.86,3942592.32,14600.48,6.08,L,>=1m and <5m
+FC,P1,John Ownby Cabin,269652.48,3951940.78,612.13,4.13,L,unspecified
+FC,HO43,John Ownby Cabin,269652.13,3951941.56,612.96,3.95,L,unspecified
+FC,P2,Cataract Falls,270232.82,3952513.0,1428.57,259.68,L,unspecified
+FC,TS194,CATARACT FALLS,270264.87,3952467.3,1428.57,228.81,L,>1m <=5m
+FC,TS199,COVE MOUNTAIN TRAIL Cove Mountain 8.3 Laurel Falls 11.2,270281.94,3952482.86,1428.57,250.55,L,>1m <=5m
+FC,TH2,Fighting Creek Nature Trail Trailhead,270366.68,3952219.53,1447.57,200.72,L,>=1m and <5m
+FC,PK236,Sugarlands Visitor Center Parking B,270371.3,3952057.97,1455.06,275.75,L,>=1m and <5m
+FC,PK238,Sugarlands Visitor Center Parking A,270488.05,3951978.27,1455.06,416.38,L,>=1m and <5m
+FC,TH1,Fighting Creek Nature Trail Trailhead,270409.34,3952037.35,1455.06,318.06,L,>=1m and <5m
+FC,VC4,Sugarlands Visitor Center,270453.99,3952046.27,1455.06,348.49,L,>=1m and <5m
+FC,PK235,Sugarlands Visitor Center Parking B,270314.32,3952072.53,1475.39,224.31,L,>=1m and <5m
+RFM,TH13,Baskins Creek Trail Trailhead,275686.21,3951004.1,295.09,0.81,near,>=1m and <5m
+RFM,RS1455,Slf Guide Tr 1,275956.9,3951172.43,702.92,0.67,near,>=5m and <14m
+RFM,OP44,Falls Branch Overlook,275956.35,3951190.38,714.55,10.82,L,>=1m and <5m
+RFM,PK349,Roaring Fork Interpretive Marker 1 Overlook Parking,275958.06,3951200.23,717.99,18.43,L,>=1m and <5m
+RFM,OP45,Baskins Creek Overlook,276436.09,3951588.85,1833.49,15.54,L,>=1m and <5m
+RFM,PK350,Roaring Fork  Interpretive Marker 3 Overlook Parking,276439.95,3951595.06,1837.0,19.04,L,>=1m and <5m
+RFM,RS1461,Slf Guide Tr 4,276528.86,3951556.06,1923.16,0.82,near,>=5m and <14m
+RFM,BP77,Roaring Fork Motor Nature Trail Bridge #1,276970.62,3951297.66,2584.85,0.74,near,>=1m and <5m
+RFM,RS710,Grotto Falls PA,277036.45,3951284.92,2652.17,0.68,near,>=5m and <14m
+RFM,TH16,Trillium Gap Trail Trailhead,277131.22,3951280.11,2748.44,0.86,near,>=1m and <5m
+RFM,RS1445,Slf Guide Tour 5,277137.17,3951284.74,2755.88,0.81,near,>=5m and <14m
+RFM,P3,Grotto Falls,278303.67,3950537.39,2760.7,1385.45,R,unspecified
+RFM,RS1446,Slf Guide Tour 6,277157.16,3951375.02,2849.79,0.45,near,>=5m and <14m
+RFM,BP78,Roaring Fork Motor Nature Trail Bridge #8,277121.33,3952129.58,3801.96,0.54,near,>=1m and <5m
+RFM,RS1449,Slf Guide Tour 9,277063.12,3952628.64,4335.98,1.47,L,>=5m and <14m
+RFM,HO255,Homer / Jim Bales Barn,276895.28,3952889.57,4637.98,63.85,R,unspecified
+RFM,RS1456,Slf Guide Tr 10,276818.4,3952851.89,4697.44,0.02,near,>=5m and <14m
+RFM,BP79,Roaring Fork Motor Nature Trail Bridge #2,276816.23,3952879.72,4725.55,0.39,near,>=1m and <5m
+RFM,HO11,Alex Cole Cabin,276846.65,3952917.59,4745.03,35.07,R,unspecified
+RFM,HO254,Homer / Jim Bales Corn Crib,276861.53,3952900.6,4745.03,44.73,R,unspecified
+RFM,RS1457,Slf Guide Tr 11,276574.25,3953096.16,5075.73,0.43,near,>=5m and <14m
+RFM,HO33,Ephraim Bales House,276530.54,3953188.24,5188.25,40.22,L,unspecified
+RFM,BP80,Roaring Fork Motor Nature Trail Bridge #3,276388.64,3953343.77,5436.34,0.04,near,>=1m and <5m
+RFM,RS1458,Slf Guide Tr 12,276474.15,3953681.23,5822.95,0.71,near,>=5m and <14m
+RFM,HO246,Alfred Reagan Tub Mill,276508.47,3953737.5,5887.95,4.55,R,unspecified
+RFM,HO32,Alfred Reagan House,276435.47,3953776.32,5912.14,70.93,L,unspecified
+RFM,BP81,Roaring Fork Motor Nature Trail Bridge #4,276437.51,3954182.38,6378.52,0.7,near,>=1m and <5m
+RFM,RS1459,Slf Guide Tr 13,276402.38,3954320.88,6535.62,1.85,R,>=5m and <14m
+RFM,BP82,Roaring Fork Motor Nature Trail Bridge #5,276375.13,3954489.72,6725.17,0.0,near,>=1m and <5m
+RFM,BP83,Roaring Fork Motor Nature Trail Bridge #6,276318.66,3954547.77,6807.06,0.37,near,>=1m and <5m
+RFM,BP84,Roaring Fork Motor Nature Trail Bridge #7,275839.72,3954630.35,7322.04,0.85,near,>=1m and <5m
+RFM,RS1460,Slf Guide Tr 14,275811.78,3954613.88,7354.72,0.83,near,>=5m and <14m
+RFM,P4,Place of a Thousand Drips,275343.9,3954735.12,7825.97,66.71,L,unspecified
+RFM,PK658,Cool water fall parking,275392.19,3954791.09,7839.06,4.4,R,>=1m and <5m
+RFM,PK338,Roaring Fork Motor Tour Parking #12,275247.1,3954999.42,8095.95,3.38,R,>=1m and <5m
+RFM,RS585,Do Not Enter,275215.57,3955025.14,8136.73,0.27,near,>=5m and <14m
+RFM,RS217,Boundary,275123.87,3955141.26,8310.76,0.8,near,>=5m and <14m

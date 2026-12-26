@@ -10,9 +10,10 @@ Use this directory to check a placement or plan a revision. **The playable world
 
 | Looking for | Start here |
 |---|---|
+| [Blue Ridge Run](blue-ridge/README.md) | [Skyline](blue-ridge/skyline/README.md), [two Parkway stops](blue-ridge/parkway/README.md), [Smokies](blue-ridge/smokies/README.md), [profiles](blue-ridge/profiles/) and [source windows](blue-ridge/data/rasters.json) |
 | [Amboy, Kelso and Artists Drive](mojave/README.md) | [Stage and Explore methods](mojave/measurements.md), [photo register](mojave/photo-register.csv) and [source windows](mojave/rasters.json) |
 | [Cedar Mesa and Valley of the Gods](cedar-mesa/README.md) | [Roads](cedar-mesa/roads.json), [1 m surveys and imagery](cedar-mesa/rasters.json), [visual references](cedar-mesa/views.json) |
-| An exact raster window, scan or public vector query | [All three regions](surveys.csv) and [Joshua Tree close studies](joshua-tree/sources.csv) |
+| An exact raster window, scan or public vector query | [Original three regions](surveys.csv) and [Joshua Tree close studies](joshua-tree/sources.csv) |
 | Original route geometry | [Hidden Valley](../README.md), [other race routes](../tour/README.md), [original Explore areas](../explore/README.md) |
 | Joshua Tree entry signs, grade and structures | [Three approaches](joshua-tree/entrances.md) and [station controls](joshua-tree/stations/) |
 | Rock shoulders and negative space | [Park Boulevard, the plaza and monuments](joshua-tree/corridor.md) |

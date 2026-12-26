@@ -20,9 +20,15 @@ python3 -B geography/fieldwork/index/lookup.py GRSM --json
 
 A short result gives starting paths in each section. `--files` expands the study, build, runtime, verification and bible paths. `--json` includes them as arrays and lists the matching gameplay packs in part order. Add `--pages` for the actual park-specific binary files referenced by the catalogues. Shared textures, cast, engine and audio are separate. The [asset index](../../../docs/assets.md) covers the rest of a release.
 
-`--source` searches the regional and Joshua Tree registers, campsite references, Skull Rock albums and views, Cedar Mesa views and raster windows, Mojave photography, acquisitions, raster and point-cloud manifests, and the eleven tour route and terrain records. Try a source ID, photographer, URL fragment or digest. CSV rows count from one **after** the header. Names referenced inside a source register can be names in an earlier survey cache. Use their published URL and credit. For inline citations, plans or per-feature notes, follow the study links.
+`--source` searches the regional and Joshua Tree registers, campsite references, Skull Rock albums and views, Cedar Mesa views and raster windows, Mojave photography, acquisitions, raster and point-cloud manifests, and the eleven tour route and terrain records. It also reads all campground survey, first-pass and source tables, the Geology Tour and corridor records, additional regional horizons and the source lists in each study manifest. Try a source ID, photographer, URL fragment or digest. CSV rows count from one **after** the header. Names referenced inside a source register can be names in an earlier survey cache. Use their published URL and credit. For inline citations, plans or per-feature notes, follow the study links.
 
 `--regional-sources JOTR` returns the Joshua Tree rows from the shared `surveys.csv`. Substitute `OLYM` or `YOSE` for the other parks. The [selectors](catalog.json) use recorded source prefixes, named sightlines, elevation sheets, WorldCover tiles and extents of the existing USGS tile requests at each zoom. The ranges are [column minimum, column maximum, row minimum, row maximum]. They select existing records only. Each park also gets the common service metadata record. The checker flags unfamiliar and multiply assigned rows.
+
+## Regional studies
+
+[Blue Ridge Run](../blue-ridge/README.md) covers Shenandoah, both Parkway stops and the Smokies. Use `python3 -B docs/road-trips/scout.py "Abbott Lake"` to find a surveyed place without a playable code. Use `python3 -B geography/fieldwork/index/lookup.py --source 5140182P0000000` to trace an inventory record back to the Linn Cove study.
+
+The [study manifest](../blue-ridge/study.json) exposes place aliases and source lists. Each `registers` key is a path within the study. Give CSV files an empty array. For JSON objects list the sections whose children are records, with `/` between nested keys. Use `[""]` for the top level. A scalar section returns its value. Use `["features"]` for GeoJSON to index the IDs and properties without expanding every vertex. Search returns a record and its precise location. A study is independent of a game catalogue.
 
 ## Places with Explore
 
@@ -58,6 +64,10 @@ A regional race file can predate an Explore proposal for the same park. It only 
 | **SUCR** · Sunset Crater Volcano · Lava Flow Trail | [Sources](../../tour/routes/SUCR.json) · [line](../../tour/routes/SUCR.geojson) · [grid](../../tour/terrain/SUCR/info.json) | [Chart](../../tour/charts/SUCR-line.csv) · [race](../../../web/gpu/bundles/SUCR.json) |
 | **WHSA** · White Sands · Dune Life Nature Trail | [Sources](../../tour/routes/WHSA.json) · [line](../../tour/routes/WHSA.geojson) · [grid](../../tour/terrain/WHSA/info.json) | [Chart](../../tour/charts/WHSA-line.csv) · [race](../../../web/gpu/bundles/WHSA.json) |
 | **YELL** · Yellowstone · Mud Volcano Trail | [Sources](../../tour/routes/YELL.json) · [line](../../tour/routes/YELL.geojson) · [grid](../../tour/terrain/YELL/info.json) | [Chart](../../tour/charts/YELL-line.csv) · [race](../../../web/gpu/bundles/YELL.json) |
+
+## National and local maps
+
+The [road map sources](../../../apple/Tools/roadmap/README.md) connect the state outlines, elevation tiles, checksums and generator to the Mac [map artwork](../../../apple/Platform/RoadMapArt.swift) and [relief](../../../apple/Renderer/RoadRelief.metal). Compare the [Mac survey notes](../../../apple/PARK_DATA.md) and [Mojave preview](../../../apple/Platform/RoadSurveyView.swift) with the [bible map register](../../../bible/measurements/atlas.json). At Skull Rock, [Mac mesh extraction](../../../apple/Geometry/SkullRockMesh.swift) explains how the [playable view](../../../bible/assets/places/skul-drive.webp) uses the model.
 
 ## Which version is recoverable?
 

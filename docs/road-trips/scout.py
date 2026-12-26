@@ -51,13 +51,19 @@ def lookup(place):
                    if query in (norm(t['id']), norm(t['name']))}
     parent_codes = {k for k, park in index['parks'].items()
                     if hit(k, park['name'], park['race'], park['explore'], *park['aliases'])}
-    topics = {k: v for k, v in index['topics'].items() if hit(k, v['name'], *v['aliases'])}
+    exact = {k for k in index['parks'] if query==norm(k)}
+    if exact:
+        parent_codes = exact
+    topics = {} if exact else {k: v for k, v in index['topics'].items() if hit(k, v['name'], *v['aliases'])}
     parent_codes.update(topic.get('park', 'JOTR') for topic in topics.values())
-    units = {}
+    units, aliases = {}, {}
     for file in sorted(ARCHIVE.glob('*/study.json')):
         if not (file.parent / 'README.md').is_file():
             continue
-        for unit in read(file).get('units', []):
+        study = read(file)
+        for key, names in study.get('aliases', {}).items():
+            aliases.setdefault(key, []).extend(names)
+        for unit in study.get('units', []):
             for key in unit['stops']:
                 units[key] = dict(unit=unit['name'], code=unit['code'],
                                   study=str((file.parent / 'README.md').relative_to(REPO)))
@@ -87,7 +93,8 @@ def lookup(place):
         for i, stop in enumerate(trip['stops'], 1):
             u = units.get(stop['id'], {})
             if whole or hit(stop['id'], stop['name'], stop.get('race'), stop.get('explore'),
-                            override.get(stop['id']), u.get('unit'), u.get('code')):
+                            override.get(stop['id']), u.get('unit'), u.get('code'),
+                            *aliases.get(stop['id'], [])):
                 row('stop', stop, 'research', order=i, trip=trip['id'])
     for item in catalog['areas']:
         if hit(item['id'],item['name'],item.get('explore')):
@@ -106,7 +113,7 @@ def lookup(place):
     related = {r[k] for r in matches for k in ('race','explore') if r.get(k)}
     evidence = []
     for code, park in index['parks'].items():
-        if code in related or hit(code,park['name'],park['race'],park['explore'],*park['aliases']):
+        if code in related or code in parent_codes:
             evidence.append(dict(code=code, name=park['name'], race=park['race'],
                                  explore=park['explore'], detail=park['detail'], evidence=park['evidence']))
     for key, topic in topics.items():
@@ -151,6 +158,10 @@ def main():
         print(start(rec,args.owner))
         return
     print('Start here · docs/road-trips/field-guide.md')
+    stops = [r for r in result['tasks'] if 'order' in r]
+    known = {r['unit'] for r in stops if 'unit' in r}
+    if len(stops)>1 and len(known) and all('unit' in r for r in stops):
+        print(f"{len(known)} park unit(s) · {len(stops)} local stops · travel between stops is untimed")
     for r in result['tasks']:
         print(r['task'], '·', r['name'], '·', r['assignment'],r.get('owner',''))
         if 'order' in r:

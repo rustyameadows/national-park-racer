@@ -1,0 +1,610 @@
+{
+  "stop": "skyline-drive",
+  "accessed_utc": "2026-12-26",
+  "convention": "Access date applies to all records. Issue for NPS HTML pages is last update. Null means not established. SHA-256 and byte count identify retrieved responses, including mutable HTML. Never treat these as immutable service IDs.",
+  "shared": "../data/rasters.json and ../data/assembly.json supply TNM roads 31 and tunnel 34, USGS VA_Shenandoah_2014 x73y429, x73y428, x72y428 DEM source ranges. See methods.md.",
+  "usgs_credit": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "records": {
+    "drive": {
+      "title": "Driving Skyline Drive - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2026-12-16",
+      "used_for": "MP 31.5 entrance and US 211, concrete markers, public drive limits, closures and 12 ft 8 in clearance.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/planyourvisit/driving-skyline-drive.htm",
+      "bytes": 41502,
+      "sha256": "30b89a42f76cdbae128a35769f76bc9e4509ddd00adb84922e5efbfd5207a29e"
+    },
+    "tunnel": {
+      "title": "Marys Rock Tunnel",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "MP 32.2, signed clearance. Separate from the parking area at 32.4.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/marys-rock-tunnel.htm",
+      "bytes": 30109,
+      "sha256": "ac4af627257cd7fa5508b0866a0a9a9daf4475f97de33668a466f0358e0e446c"
+    },
+    "buck": {
+      "title": "Buck Hollow Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "ENE. Skinner Ridge left, Buck Ridge right. Current elevation account differs from nr.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/buck-hollow-overlook.htm",
+      "bytes": 32195,
+      "sha256": "ed061a643a2e348f9347d7bdad2c43f6ad5713f66e6c1e9fb863f593cd867b2d"
+    },
+    "hazel": {
+      "title": "Hazel Mountain Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "SE. Distinctive foreground granodiorite and distant Hazel Mountain.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/hazel-mountain-overlook.htm",
+      "bytes": 32437,
+      "sha256": "0145e3577ccdc10d1f00f72d2c960181c0960c3b53ce02baba43b53dce52c72f"
+    },
+    "pinnacles": {
+      "title": "Pinnacles Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "South. Hot Mountain left, Pinnacles Ridge right, Hannah Run and Old Rag beyond.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/pinnacles-overlook.htm",
+      "bytes": 32365,
+      "sha256": "3ef0494043364797421d0431cabac324c2c72d64ed32b3cf3e90634301dc5e0d"
+    },
+    "jewell": {
+      "title": "Jewell Hollow Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "NNW. Leading Ridge, Jewell Hollow, reservoir on left.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/jewell-hollow-overlook.htm",
+      "bytes": 32709,
+      "sha256": "4b4dfc25fa2afb90f5919ccbfda7ed0785dce19bde1ff976266e3ec51b14b673"
+    },
+    "thorofare": {
+      "title": "Thorofare Mountain Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "Highest overlook, view east. Relative order of mountain features, distinct from the highest road point.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/thorofare-mountain-overlook.htm",
+      "bytes": 31852,
+      "sha256": "9372e7fc8aad3230296a1b1e834a9c48e39f112ac4eda96385b130701c35ad19"
+    },
+    "high": {
+      "title": "Highest Point on Skyline Drive",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "Highest road point at Skyland north entrance. Separate from park summit.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/highest-point-on-skyline-drive.htm",
+      "bytes": 31024,
+      "sha256": "dd5681860ddc04428381d1564ee291ef3c6972baa43b16e611a2ea01da0dd226"
+    },
+    "timber": {
+      "title": "Timber Hollow Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "West. Two framing ridges, Ida and displacement history.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/timber-hollow-overlook.htm",
+      "bytes": 31891,
+      "sha256": "db10f6e7f80a460e10d61f8ebb2ae044e27dbca5eb1b700964b598c99ae1fcee"
+    },
+    "hogback": {
+      "title": "Hogback Overlook",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2021-11-07",
+      "used_for": "North. 0.2-mile window and mile 20.8 versus cli-north 21.0.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/hogback-overlook.htm",
+      "bytes": 32680,
+      "sha256": "7a60f61dff60e84196c1d5b9fc4d83b9f44e86f6d0e308530528b756e5f0d910"
+    },
+    "conditions": {
+      "title": "Alerts & Conditions - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2026-12-15",
+      "used_for": "Dated park alerts and weather variability. Never a live access source in the game.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/planyourvisit/conditions.htm",
+      "bytes": 68014,
+      "sha256": "abe8e93abf9b08f05c6bd638ec9675021f690a9f1e976fdf281f554be04f5a7c"
+    },
+    "fall": {
+      "title": "Fall in Shenandoah - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2026-09-18",
+      "used_for": "Mixed color progression by elevation, late September through November, crowding, service roads.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/planyourvisit/fall.htm",
+      "bytes": 56998,
+      "sha256": "3f12a34243a8542fa58df5354436253b9ce69e550330cc61ccb4a1675ff4e94c"
+    },
+    "heritage": {
+      "title": "Blue Ridge Heritage Project - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2024-06-26",
+      "used_for": "Government acquisition of private land and memorial project.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/historyculture/blue-ridge-heritage-project.htm",
+      "bytes": 43673,
+      "sha256": "1d019edf0aa9b5f251bb96f71307bc51a702e370a191603b3e9b8d63038d6d0e"
+    },
+    "people": {
+      "title": "People - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2026-12-18",
+      "used_for": "Long occupation, displaced communities, conservation work and segregation.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/historyculture/people.htm",
+      "bytes": 46693,
+      "sha256": "cd80200fb055fa359f4d58c74d675847a31093218803b800c899df21bf97d88a"
+    },
+    "lewis": {
+      "title": "Lewis Mountain",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2023-04-12",
+      "used_for": "Lewis Mountain and history of segregated park facilities.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/places/000/lewis-mountain.htm",
+      "bytes": 32999,
+      "sha256": "d0b40df6ec5e6bf34f60cfb1f4c84018f86062b909fd316e8bb28b924ab6d21b"
+    },
+    "then-now": {
+      "title": "Then And Now - Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2018-10-24",
+      "used_for": "Hazel views, Fawcett 1950 and Johnson 2016. Overhead, Moore 1934–47 and Hackney 2016. Check sightline direction separately.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/photosmultimedia/then-and-now.htm",
+      "bytes": 81538,
+      "sha256": "9f3f1ae5528b0ddfaa25c22152ccea5cb3949d88d6c342dde181251111a167d7"
+    },
+    "greatest": {
+      "title": "The Greatest Single Feature",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2022-12-09",
+      "used_for": "Road engineering and tunnel construction context.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/articles/000/skyline_drive.htm",
+      "bytes": 38584,
+      "sha256": "56c92bb354d09a11f167ed4dcc5a7e6d0e8dc315d8a75ad2a7de5621429972d6"
+    },
+    "cli": {
+      "title": "Skyline Drive — Central District Cultural Landscapes Inventory",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2010, revised 2025-03",
+      "used_for": "Printed pp. 60, 66–67, 69, 73–75, 80. Feature IDs and figures 17, 20–23, 29. The 670 ft bore conflicts with other lengths. The historical paragraph places it at 32.4 while feature 145605 gives 32.2.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://irma.nps.gov/DataStore/FileSource/Get/2188764?filename=SHEN_Skyline+Drive-Central+District_CLI+Update+Park+Report_2025.pdf",
+      "bytes": 11641539,
+      "sha256": "9264fd1e0ca3221d33dabe3b900eb1adabb8158ce68fe1db107376434aaf089d"
+    },
+    "cli-north": {
+      "title": "Skyline Drive — North District Cultural Landscapes Inventory",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2010, revised 2025-03",
+      "used_for": "Feature 145223. Hogback and the broad north-facing opening.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://irma.nps.gov/DataStore/FileSource/Get/2188765?filename=SHEN_Skyline+Drive-North+District_CLI+Update+Park+Report_2025.pdf",
+      "bytes": 10549586,
+      "sha256": "b1eb13c39d1d55d77d2bf9456aa423bb2d0fdf4bcad74c13862ce9e8496fc10b"
+    },
+    "cli-south": {
+      "title": "Skyline Drive — South District Cultural Landscapes Inventory",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2010, revised 2025-03",
+      "used_for": "Features 145681 and 145689. Bacon Hollow, Beldor Hollow and historic masonry at Bacon (fig. 20).",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://irma.nps.gov/DataStore/FileSource/Get/2188766?filename=SHEN_Skyline+Drive-South+District_CLI+Update+Park+Report_2025.pdf",
+      "bytes": 11593344,
+      "sha256": "3e9418343ba484ebe70fd54ace998c44c341a675134dedc296fb8a6c80850639"
+    },
+    "nr": {
+      "title": "Skyline Drive Historic District, National Register form",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "1992-09-30 form date, listed 1997-04-28",
+      "used_for": "§7 pp. 65–70 and 78–79. §10 pp. 141–142 zone 17 UTM entries. Datum inferred, not stated on those sheets.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://npgallery.nps.gov/GetAsset/a69ce548-547b-4c62-b741-4f913f7e2717/",
+      "bytes": 2190561,
+      "sha256": "e5c74ebb6504c4df39eabc64917c50480da88a3a9fae3051dd32cdef7b9c1f02"
+    },
+    "nhl": {
+      "title": "Skyline Drive Historic District, National Historic Landmark",
+      "credit": "NPS via Virginia Department of Historic Resources",
+      "issue": "2008 designation",
+      "used_for": "Passage on 610 ft bore and HAER VA-119 sheet 14, inventory entry at 32.2 gives 690 ft. Earlier NR listing date.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/069-0234_Skyline_Drive_Historic_District_2008_NHL_Final.pdf",
+      "bytes": 16857405,
+      "sha256": "32e01d153cb42b5af2d0349726a3f7e892ca705c6007ca25bc7a3e1e2762845d"
+    },
+    "haer-cap": {
+      "title": "HAER VA-119 photo index",
+      "credit": "Historic American Engineering Record, NPS via Library of Congress",
+      "issue": "1996",
+      "used_for": "Verified five photographs against numbers and captions, 17–21. Further index references include 23–25 Hazel, 27–30 Jewell, 39–47 Hemlock Springs.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/data/va1798cap.pdf",
+      "bytes": 87850,
+      "sha256": "e5c6d19a55ea5bf75d010c57bdf2113a32b5c1fc188888e1a4aac67d8098ed03"
+    },
+    "fog": {
+      "title": "Weather at Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2017-12-12",
+      "used_for": "Local elevation and weather variability. No observation of fog on a particular date.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/nature/weather.htm",
+      "bytes": 39053,
+      "sha256": "51069f49d04f08a3d21ec9f583dc2b1de0018a3a53f7dbac3f1f8d951ce91547"
+    },
+    "meadows": {
+      "title": "Big Meadows, Cultural Landscapes Inventory, profile 2188740",
+      "credit": "A. Crosbie / NPS",
+      "issue": "2025",
+      "used_for": "MP 51, visitor development, meadow and wetland. Metadata and summary only.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://irma.nps.gov/DataStore/Reference/Profile/2188740",
+      "bytes": 113434,
+      "sha256": "f34450f4277952684e87334c8dec4f1221af28199dcea820851a39de5d22509b"
+    },
+    "wetland": {
+      "title": "Wetlands, Marshes and Swamps",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2020-02-03",
+      "used_for": "Sensitive habitat at Big Meadows. Omit precise locations.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/nature/wetlands.htm",
+      "bytes": 37164,
+      "sha256": "97c22d1ad20ceda8262f055df45a85c577cf2e98b06328df2b9859219b9b91b7"
+    },
+    "map-thornton": {
+      "title": "Thornton Gap area",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2020-02",
+      "used_for": "Drive, Panorama, tunnel and parking order. Trailheads cross or meet the drive. Visitor scale.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/planyourvisit/upload/thorntongap_roadtrail.pdf",
+      "bytes": 706527,
+      "sha256": "fdba8ac6c779c40f492307c71159f03ec8b6ad0b5503bdb1dc2a4ff5d4f798cd"
+    },
+    "map-sky": {
+      "title": "Skyland area",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2025-01",
+      "used_for": "Little Stony Man, resort entrances, Limberlost. Visitor scale.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/planyourvisit/upload/2025_Skyland_RoadTrail_508.pdf",
+      "bytes": 611151,
+      "sha256": "ab641639515a8e8f91932887bca1632fe7b15adad87698e579b1b806f763fbd7"
+    },
+    "species": {
+      "title": "Trees, Shrubs, and Vines of Shenandoah",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2023-01",
+      "used_for": "Ridge oak and midslope hardwood assemblages, abundance classes. Park-level, not stem placement.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/learn/nature/upload/508_SHEN_SpeciesChecklist_Trees-Shrubs-Vines.pdf",
+      "bytes": 287063,
+      "sha256": "65b215838cbd5bc8ed951c13b42a0804227187a0af6b23168e68066c2a0ba319"
+    },
+    "foundation": {
+      "title": "Foundation Document, Shenandoah National Park",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": "2015-04",
+      "used_for": "Protected landscapes and wilderness, public interpretation and visual resources.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/shen/getinvolved/upload/SHEN_FD_SP-Full-doc-final-508.pdf",
+      "bytes": 10489521,
+      "sha256": "bc732ffbaad51737afea4152d641b21652f5eb74e27f1b5cfe02458b2ece901f"
+    },
+    "brhp": {
+      "title": "Blue Ridge Heritage Project",
+      "credit": "Blue Ridge Heritage Project",
+      "issue": null,
+      "used_for": "Local record of removal, affected families including tenants, and eight memorials.",
+      "rights": "Community account. Link only.",
+      "url": "https://www.blueridgeheritageproject.com/",
+      "bytes": 827418,
+      "sha256": "12f07fed20ef64ccf0bec74e295502f825c822c95c71f535b047942ec2c3f557"
+    },
+    "terms": {
+      "title": "National Park Service disclaimer",
+      "credit": "NPS",
+      "issue": null,
+      "used_for": "Source-specific reuse, third-party material and logo restrictions.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://www.nps.gov/aboutus/disclaimer.htm?mobile-app=true&theme=wiki",
+      "bytes": 38185,
+      "sha256": "3be8c6d025cd5b8de341d2b401021c5bb84b7335a57832489315b99ad9d0b2a2"
+    },
+    "conus": {
+      "title": "us_noaa_conus.tif",
+      "credit": "NOAA via PROJ",
+      "issue": "2019-12-28 TIFF date",
+      "used_for": "NAD27 to NAD83 horizontal grid correction. See methods.",
+      "rights": "TIFF copyright tag gives public domain.",
+      "url": "https://cdn.proj.org/us_noaa_conus.tif",
+      "bytes": 173029,
+      "sha256": "44611d823c48e5347500ee6afe40ff33d2b88cf817bf59f705ed4a4c3bd687d7"
+    },
+    "nti": {
+      "title": "National Tunnel Inventory, NTAD service 77879ddb06eb49d4a4a57298177bcd87",
+      "credit": "USDOT BTS / FHWA",
+      "issue": "2025. Service says compiled Sep 2 and published Aug 26.",
+      "used_for": "Schema, provenance and use terms.",
+      "rights": "Service copyrightText states unrestricted public use.",
+      "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Tunnel_Inventory/FeatureServer/0?f=pjson",
+      "bytes": 33727,
+      "sha256": "97b95d8df54f89a3112b35f58ae20d74ccb37c81c1d45ac9b6732efd1e674890"
+    },
+    "nti-spec": {
+      "title": "Specifications for the National Tunnel Inventory",
+      "credit": "FHWA",
+      "issue": "2015-07",
+      "used_for": "I.13, I.14 and G.1–G.5. Point represents a portal. Length follows centerline. Units in feet.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://fhwaapps.fhwa.dot.gov/FullNTICheckerp/Content/SNTI.pdf",
+      "bytes": 7796799,
+      "sha256": "a1a6488e14f4e18e6981e486cc91615edc6b3618a9897d92d59059878036b033"
+    },
+    "nti-window": {
+      "title": "National Tunnel Inventory 4840004P0000000",
+      "credit": "USDOT BTS / FHWA",
+      "issue": "2025 record",
+      "used_for": "Object 471. One result. EPSG:4326 service geometry. The specification associates location with NAD83. LRS mile point is 0, inappropriate as a park milepost.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Tunnel_Inventory/FeatureServer/0/query?geometry=-78.34%2C38.64%2C-78.30%2C38.67&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&f=geojson",
+      "bytes": 2094,
+      "sha256": "1ba2d31c64f9e26dd6c1dcb7055e6da72efd859075b45e6ec29e538d8015552b",
+      "fields": {
+        "tunnel_number_i1": "4840004P0000000",
+        "tunnel_name_i2": "MARYS ROCK TUNNEL",
+        "lrs_mile_point_i12": 0,
+        "portal_latitude_i13": 38.65455627,
+        "portal_longitude_i14": -78.31214,
+        "year_built_a1": 1959,
+        "year_rehabilitated_a2": 1993,
+        "total_number_of_lanes_a3": 2,
+        "tunnel_length_g1": 583,
+        "min_vert_clearance_over_tunnel_": 12.7,
+        "roadway_width_curb_to_curb_g3": 23,
+        "left_sidewalk_width_g4": 2.5,
+        "right_sidewalk_width_g5": 2.5,
+        "portal_shapes_s3": 2
+      }
+    },
+    "gnis": {
+      "title": "GNIS, The National Map Gazetteer",
+      "credit": "USGS, The National Map",
+      "issue": null,
+      "used_for": "Service metadata claims a January 2027 refresh, later than access. Acquisition date unresolved. Use the hashed query and saved labels.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer?f=json",
+      "bytes": 12463,
+      "sha256": "57ab51a84f14fcc4bfbf31907bc08a0975d76938ea01a47c5b54ec771088487e"
+    },
+    "landforms": {
+      "title": "GNIS landforms layer 5",
+      "credit": "USGS, The National Map",
+      "issue": null,
+      "used_for": "Selected gaz_id labels in landmarks.csv. EPSG:26917. Duplicate county records collapsed by ID. Point labels do not delineate ridge crests.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5/query?geometry=-78.45%2C38.49%2C-78.16%2C38.71&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=26917&f=json",
+      "bytes": 224649,
+      "sha256": "0776abea1df828a7bade7a08f5e82548545d82413fd0000505b3573cef49c7f6"
+    },
+    "far-meta": {
+      "title": "USGS 1 arc second n39w079 metadata",
+      "credit": "USGS, The National Map",
+      "issue": "2025-05-12",
+      "used_for": "Source date range and mixed vintages.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n39w079/USGS_1_n39w079.xml",
+      "bytes": 11931,
+      "sha256": "1a9867d4028d6abcb3b2fb07caf63e38e612ee8ced08b6f6f896668ac1e53340"
+    },
+    "far": {
+      "title": "USGS 1 arc second n39w079",
+      "credit": "USGS, The National Map",
+      "issue": "2025-05-12",
+      "used_for": "Far terrain only. Bilinear heights from cell centers.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n39w079/USGS_1_n39w079.tif",
+      "bytes": 58816775,
+      "sha256": "e0c8489d10b48785852e09e1b604fcd533ba2157814df3db64fa046fc4020f97",
+      "source_span": [
+        "1963-01-01",
+        "2022-12-28"
+      ],
+      "crs": "EPSG:4269",
+      "z": "NAVD88 m",
+      "bounds_wsen": [
+        -79.00166666708236,
+        37.998333332917866,
+        -77.9983333328164,
+        39.00166666718383
+      ],
+      "shape": [
+        3612,
+        3612
+      ],
+      "nodata": -999999
+    },
+    "aerial-rest": {
+      "title": "USGS NAIP ImageServer",
+      "credit": "USDA FSA, USGS The National Map, NAIP",
+      "issue": "2025-01-09 copyright label",
+      "used_for": "RGB service, mosaicking settings and use terms.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer?f=pjson",
+      "bytes": 8580,
+      "sha256": "b366ed805aa7d4fadee33def15c3e952a763134c4c9c2d07f4ad1bfabd033172"
+    },
+    "aerial-sky-q": {
+      "title": "USGS NAIP primary footprint query",
+      "credit": "USDA FSA, USGS The National Map, NAIP",
+      "issue": "2023-10-23 acquisition of all six candidates",
+      "used_for": "All intersecting category 1 footprints for the five RGB bounding boxes. Exact cut lines at overlaps are unknown.",
+      "rights": "US public-domain data. Credit provider. No endorsement.",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?where=Category%3D1&geometry=727600%2C4272500%2C734940%2C4283300&geometryType=esriGeometryEnvelope&inSR=26917&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=26917&f=json",
+      "bytes": 9480,
+      "sha256": "44e66be29c06bf71d2c0562cfa124bcc48909ad5aaac3348c5e47ee2cecadad6",
+      "footprints": [
+        {
+          "OBJECTID": 202672,
+          "Name": "m_3807821_se_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326295"
+        },
+        {
+          "OBJECTID": 202676,
+          "Name": "m_3807822_se_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326299"
+        },
+        {
+          "OBJECTID": 202677,
+          "Name": "m_3807822_sw_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326300"
+        },
+        {
+          "OBJECTID": 202702,
+          "Name": "m_3807829_ne_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326325"
+        },
+        {
+          "OBJECTID": 202706,
+          "Name": "m_3807830_ne_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326329"
+        },
+        {
+          "OBJECTID": 202707,
+          "Name": "m_3807830_nw_17_060_20231023",
+          "acquisition_date": 1698019200000,
+          "download_url": "https://earthexplorer.usgs.gov/download/options/naip/3326330"
+        }
+      ]
+    },
+    "photo-overlooks": {
+      "title": "NPGallery, Scenic Views from Skyline Drive",
+      "credit": "National Park Service, Shenandoah National Park",
+      "issue": null,
+      "used_for": "Album bfccd359-11cf-4863-8cd6-3c42d2e269e8. Individual item rights and dates in photos.json.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://npgallery.nps.gov/SearchResults/albumid/bfccd359-11cf-4863-8cd6-3c42d2e269e8",
+      "bytes": 87200,
+      "sha256": "b03d2e29584cfc858b851335eebc1105d743715cedad11d9c9a0e2f77f5a57b0"
+    },
+    "photo-cain": {
+      "title": "Mary’s Rock Tunnel",
+      "credit": "ShenandoahNPS via Wikimedia Commons",
+      "issue": "2015-10-30",
+      "used_for": "Commons record of NPS Flickr 22700899852, oldid 1213202036.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://commons.wikimedia.org/wiki/File:Mary%27s_Rock_Tunnel_(22700899852).jpg",
+      "bytes": 124031,
+      "sha256": "2dc9b44945c24f1084502065bc501dbca65a783c4723618fd9faf34d4566138e"
+    },
+    "photo-thorofare": {
+      "title": "Mtn Laurel Thorofare Mnt Overlook",
+      "credit": "ShenandoahNPS via Wikimedia Commons",
+      "issue": "2022-06-14",
+      "used_for": "Commons record of NPS Flickr 52768676468, oldid 1141938310. EXIF location and azimuth.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://commons.wikimedia.org/wiki/File:Mtn_Laurel_Thorofare_Mnt_Overlook_(52768676468).jpg",
+      "bytes": 134408,
+      "sha256": "77118918185dd6dc51e9240e33a99c7277edbad9d3d9339248be7e44830c5dbd"
+    },
+    "photo-hazel": {
+      "title": "Hazel Mountain Sunrise, Flickr 51842302206",
+      "credit": "ShenandoahNPS via Wikimedia Commons",
+      "issue": null,
+      "used_for": "Rejected. Embedded copyright wording conflicts with Flickr public-domain marking. No image fetched.",
+      "rights": "Reference page only. Do not distribute.",
+      "url": "https://commons.wikimedia.org/wiki/File:Hazel_Mountain_Sunrise_(51842302206).jpg",
+      "bytes": 127900,
+      "sha256": "e5fd37f625606d0a0ebcc99c9ab65ffe8867e5c595d667df92932bb9563f5a4c"
+    },
+    "haer-14": {
+      "title": "Marys Rock Tunnel, HAER VA-119, sheet 14 of 18",
+      "credit": "Michael P. Lanning, 1996. Historic American Engineering Record, National Park Service via Library of Congress.",
+      "issue": "1996",
+      "used_for": "Historic plan of bore and adjacent turnout, portal illustrations, 610 ft length and 1958–59 concrete lining. Scale on original drawing 1 inch to 110 ft. No modern engineering section.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/va/va1700/va1798/sheet/00014a.tif",
+      "decoded_px": [
+        14433,
+        9805
+      ],
+      "bytes": 2102312,
+      "sha256": "f80fada0a6c58e0587b17a399cdeafba66b1b5d8cf1cf8a3487f03f036162ffd"
+    },
+    "haer-14-view": {
+      "title": "Marys Rock Tunnel, HAER VA-119, sheet 14 of 18",
+      "credit": "Michael P. Lanning, 1996. Historic American Engineering Record, National Park Service via Library of Congress.",
+      "issue": "1996",
+      "used_for": "Historic plan of bore and adjacent turnout, portal illustrations, 610 ft length and 1958–59 concrete lining. Scale on original drawing 1 inch to 110 ft. No modern engineering section.",
+      "rights": "Reference and factual observations only. No page, photograph or artwork redistributed.",
+      "url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/va/va1700/va1798/sheet/00014v.jpg",
+      "decoded_px": [
+        1024,
+        696
+      ],
+      "bytes": 203059,
+      "sha256": "3bcf46568a1214ae1667cc0ad9e45f42ad3d5bbda2a7e6cf6e591495cc31757b"
+    }
+  },
+  "aerial": {
+    "credit": "USDA FSA, USGS The National Map, NAIP",
+    "rights": "US public-domain data. Credit provider. No endorsement.",
+    "crs": "EPSG:26917",
+    "registration": "W S E N outer edges. Step in metres of bilinear RGB output. Native primary records are 0.6 m. Window IDs in alignment.csv are local, not NPS place pages.",
+    "windows": {
+      "tube-b": {
+        "intersecting_primary_footprints": [
+          202676,
+          202677
+        ],
+        "window_ref": "../data/rasters.json#aerial/tube-b"
+      },
+      "buck": {
+        "intersecting_primary_footprints": [
+          202676,
+          202677
+        ],
+        "window_ref": "../data/rasters.json#aerial/buck"
+      },
+      "pinna": {
+        "intersecting_primary_footprints": [
+          202677,
+          202707
+        ],
+        "window_ref": "../data/rasters.json#aerial/pinna"
+      },
+      "thorofare-c": {
+        "intersecting_primary_footprints": [
+          202707
+        ],
+        "window_ref": "../data/rasters.json#aerial/thorofare-c"
+      },
+      "meadow": {
+        "intersecting_primary_footprints": [
+          202702,
+          202707
+        ],
+        "window_ref": "../data/rasters.json#aerial/meadow"
+      }
+    }
+  }
+}
