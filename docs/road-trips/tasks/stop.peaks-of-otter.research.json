@@ -1,8 +1,10 @@
 {
   "id": "stop.peaks-of-otter.research",
-  "status": "claimed",
+  "status": "done",
   "owner": "parkway",
   "branch": "main",
-  "updated": "2026-12-26T22:30:57+00:00",
-  "note": ""
+  "updated": "2026-12-26T23:27:56+00:00",
+  "note": "Verified exact lake closure, approach ties, plan fit, independent grades, two bridge windows and the alternate. Research only.",
+  "reviewer": "archive",
+  "evidence": "See research/peaks-of-otter/brief.md and geography/fieldwork/blue-ridge at b5f9eaa1. Run verify.py and the unit checks in METHOD.md. Research only."
 }

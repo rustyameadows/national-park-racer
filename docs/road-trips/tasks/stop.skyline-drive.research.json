@@ -1,8 +1,10 @@
 {
   "id": "stop.skyline-drive.research",
-  "status": "claimed",
+  "status": "done",
   "owner": "skyline",
   "branch": "main",
-  "updated": "2026-12-26T22:30:57+00:00",
-  "note": ""
+  "updated": "2026-12-26T23:27:56+00:00",
+  "note": "Replayed 42 rays, 36 fixed strips and 39 moving positions. Verified portal and stopped view decisions. Research only.",
+  "reviewer": "parkway",
+  "evidence": "See research/skyline-drive/brief.md and geography/fieldwork/blue-ridge at b5f9eaa1. Run verify.py and the unit checks in METHOD.md. Research only."
 }

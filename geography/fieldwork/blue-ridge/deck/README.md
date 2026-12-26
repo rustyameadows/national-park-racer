@@ -8,7 +8,7 @@
 | --- | --- |
 | 80 consecutive sections in 5 m steps from s12125 through s12520 | Includes the transition into both approaches. The 395 m sample span does **not** establish abutment positions. Retain the [drawing and span evidence](../parkway/linn-spans.csv). |
 | Fitted midpoint from −1.48 to +2.86 m relative to LNV | A single horizontal correction fails. The bright pixels in the air photo and the federal inventory pin also disagree with this alignment. |
-| Rightward rise of +10.67% near s12190, −10.23% at s12325 and +10.12% at s12510 | The bank reverses near s12265–12270 and s12420–12425. Use the full signed profile through the turns. Positive means the right side is higher looking southbound. |
+| Rightward rise of +10.67% near s12190, −10.23% at s12325 and +10.12% at s12510 | The bank reverses near s12265–12270 and s12420–12430. Use the full signed profile through the turns. Positive means the right side is higher looking southbound. |
 | Estimated midpoint height above sampled ground up to 23.21 m at s12270 | This compares pavement with bare earth. The box has depth. This number cannot locate a pier, a trail clearance or a navigable void. |
 | Median 11.06 m between raised return bands | The bands are candidate rail tops. Keep them separate from the 10.668 m original curb width, 11.43 m precast width and 11.7 m inventory width. See the [engineering section](../parkway/dimensions.csv). |
 
@@ -21,7 +21,7 @@ The [Avery County metadata](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elev
 1. At each station take a tangent from the chord ±6 m along LNV. Collect returns within 2.5 m longitudinally and 20 m laterally. Neighbouring bins can overlap on curves. Hold out every fifth original file ordinal before fitting or finding rails.
 2. Check the 1st–99th percentile span and midpoint of that envelope. Fit a local plane over the central ±4.35 m with along-road and transverse terms. Refit three times in total, excluding residuals above 0.14 m after each fit.
 3. Find a raised band on each side, at least 4.4 m off center and 0.65–1.30 m above the plane. Use the two median lateral offsets to estimate the center. Require at least 200 local returns, 80 retained plane points and 10 raised returns per side. The tested roadway surface is deliberately narrower than the complete deck.
-4. Test the plane against held-out returns in the central ±4.25 m. Over the 80 windows, 6,263 held-out observations give a median section p95 of 2.77 cm, largest section p95 3.94 cm and worst individual residual 7.17 cm. These are in-survey fit errors. They do not establish absolute survey accuracy. The changes through zero and magnitudes are consistent with the [engineers’ account](https://doi.org/10.15554/pcij.09011985.38.53).
+4. Test the plane against held-out returns in the central ±4.25 m. Over the 80 windows, 6,263 held-out section observations (6,179 distinct returns) give a median section p95 of 2.77 cm, largest section p95 3.94 cm and worst individual residual 7.17 cm. These are in-survey fit errors. They do not establish absolute survey accuracy. The changes through zero and magnitudes are consistent with the [engineers’ account](https://doi.org/10.15554/pcij.09011985.38.53).
 5. Sample bare ground at the fitted center, keeping the original line profile unchanged. The separate [main route profile](../profiles/viaduct.csv) remains on LNV. Two ground readings a metre apart can differ substantially here.
 
 ## Replay
