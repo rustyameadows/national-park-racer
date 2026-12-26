@@ -1,0 +1,88 @@
+import {cases,courses,passports,stampCount} from '../src/game.mjs';
+import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug} from '../src/blocks.mjs';
+
+function passport({name,goals}){
+  const cards=goals.map(({id,title,hint,detail},i)=>{
+    const target=slug(name)+'-'+id;
+    return `<div id="${target}" data-search="${esc(title)}"><dt><a href="#${target}"><small>${num(i+1)}</small>${esc(title)}</a></dt><dd>${esc(detail)}<span>${esc(hint)}</span></dd></div>`;
+  });
+  return fold(`${name} · ${goals.length}`,`<dl class="facts stamps">${cards.join('')}</dl>`,false,'stamps-'+slug(name));
+}
+const trackList = stage=>courses.filter(c=>c.stage===stage).map(c=>link('racing/rules#'+c.code.toLowerCase(),c.name)).join(' · ');
+
+export default [
+  page('progression/records','Set a personal best on every course',
+    'Every course has its own time to beat. On a circuit it’s the fastest lap. On a point-to-point stage it’s the entire run.',
+    gallery([['menus/results','Race results · Finishing order and lap times.'],['split/split-finish','Split screen · Both drivers can set the course record.'],['races/artd-motion','Artists Drive · One continuous timed stage.']]),
+    h('A first set of times',
+      'Finish a player-started race or time trial to put a time against the course. Once a time is on file, the game keeps the quicker one. Race again goes straight back to the start with the same setup.',
+      facts([
+        ['Circuits',trackList(false)],
+        ['Stages',trackList(true)]
+      ])),
+    h('A quick lap and a winning race',
+      'An opening lap in traffic can cost the race without spoiling a record attempt. A clean second or third lap still counts. In a stage, a slow first corner stays on the clock through the finish.',
+      'Use Time trial to repeat the same line without the pack. In a race, a draft or a clean item pickup can change where you reach top speed. Both modes feed the same course time.'),
+    h('Whose time counts',
+      `In ${link('playing-together/split-screen','split screen')}, the quicker of the two players’ eligible times competes with the saved best once both finish. Starting in Watch keeps the entire run out of the records, including a run where someone takes the wheel halfway through.`),
+    ['apple/Platform/Application.swift','apple/Parkbound/RaceSession.swift','apple/World/RaceRoute.swift','apple/README.md']),
+
+  page('progression/freestyle','Earn all Freestyle stamps',
+    'Each stamp names a move or a line through a particular place. The first success fills a space in the passport. Coming back with a bigger combo improves the score on that stamp.',
+    gallery([
+      ['utah/cedar-passport','Southern Utah · The Rooster Roll stamp with the hint and best score.'],
+      ['utah/rooster-roll','Rooster Butte · The landing that earned the stamp.'],
+      ['menus/passport','The passport · Discoveries and their locations.']
+    ]),
+    h('Discovery',
+      'Drive freely or open Activities and choose Freestyle. The first press of Return reveals the challenge. A second press places a pin when the challenge has a location. Passing through a pin is optional. It’s the move and where it happens that count.',
+      `There are ${stampCount} stamps across ${passports.length} areas in this build. Expand an area for the move and the hint given in the game.`,
+      `<div class="folds">${passports.map(passport).join('')}</div>`),
+    h('Mastery',
+      'A discovery keeps the score at the moment you meet its conditions. For Rooster Roll, build up a line on the road south of Rooster Butte before turning the kart in the air. A larger multiplier at touchdown improves the score for the same move.',
+      `Your highest ${link('explore/combos','banked line')} is a separate record for the park. Earned stamps survive a rewind, a change of park and switching scoring off. Each park remembers whether scoring and recording are enabled.`),
+    ['apple/World/FreestyleChallenges.swift','apple/World/Freestyle.swift','apple/Platform/Outings.swift']),
+
+  page('progression/photographs','Complete the photo assignments',
+    'The Fieldbook matches saved photographs to assignments in each park. A single exposure can answer several requests.',
+    gallery([
+      ['study/assignments','Fieldbook · The requests in Joshua Tree.'],
+      ['flight/skul-air','Above Skull Rock · The brief asks for a steep downward view.']
+    ]),
+    h('Three assignments in every park',
+      facts([
+        ['Your first postcard','Save a photograph anywhere in the park.'],
+        ['Local color','Switch the weather to Local and make an exposure. The park decides which weather you get.'],
+        ['Same frame, different light','Return to a saved camera, change the time of day and photograph the same view again. Keep the lens, position and direction fixed.']
+      ])),
+    h('A matched pair',
+      `The game accepted the two photographs below as a pair. The camera positions can differ by up to two metres. The directions must be within about 2.6° and the fields of view within about 1.15°. Only the time of day needs to change.`,
+      gallery([['study/golden','Skull Rock · Golden hour.'],['study/night','Skull Rock · Night, after returning to the saved camera.']])),
+    h('Location assignments',
+      'The camera must be within 350 metres of the named arrival. At golden hour, frame the horizon in the middle third with a wide lens. For the aerial, tilt down at least 45°. At night, angle up toward the sky.',
+      table(['Area','Golden hour','Aerial','Night'],[
+        ['Joshua Tree','Cholla Cactus Garden','Skull Rock','Jumbo Rocks'],
+        ['Southern Utah','Muley Point','Dugway Summit','Castle Butte'],
+        ['Amboy Crater','North Rim','Crater Floor','Amboy'],
+        ['Kelso Dunes','East Crest','Ripple Field','Dunes Trailhead'],
+        ['Artists Drive','Artists Palette','The Hairpin','Valley Floor']
+      ],'Fieldbook photography locations'),
+      `Choose an unfinished request to pin the location. The Fieldbook checks framing and conditions from the ${link('explore/photography','postcard’s saved view')}. Mark a matching photograph as a favorite to feature it for a single-shot assignment.`),
+    ['apple/Platform/FieldbookPhoto.swift','apple/Platform/Fieldbook.swift','apple/Platform/VisitCamera.swift','apple/Tools/stage_atlas.mjs']),
+
+  page('progression/patches','Collect the Lost & Found patches',
+    'Returning someone’s things fills the journal at that ranger station. A set of local patches records the visits, and five letters at Hidden Valley have their own rewards.',
+    gallery([['places/jotr-return','Hidden Valley · The Desert sun patch.'],['places/olym-return','Hall of Mosses · The Sword fern patch.'],['places/yose-return','Cook’s Meadow · The Half Dome patch.']]),
+    h('The three journals',
+      'Each object returned earns a stamp. Bringing back the ranger’s requested item adds one bonus per delivery. Solving a visitor case adds another. The journal also remembers the largest bag delivered at once.',
+      'The first delivery earns a local patch. Every five stamps adds another. The game favors the least collected design, so all three designs appear before the first repeat.',
+      facts([
+        ['Hidden Valley','Desert sun, Rock garden, Joshua tree'],
+        ['Hall of Mosses','Sword fern, Old growth, Raindrop'],
+        ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River']
+      ])),
+    h('Five thank-you letters',
+      `These are the replies to the ${link('explore/lost-and-found#letters-from-hidden-valley','letters from Hidden Valley')}. Each one arrives with a named patch when the object reaches the ranger window.`,
+      `<div class="folds">${cases.map(c=>fold(c.patch+' · '+c.title,p('“'+esc(c.thanks)+'”')+p('— '+esc(c.visitor)))).join('')}</div>`),
+    ['apple/Parkbound/ExploreSession.swift','apple/Platform/Fieldbook.swift','apple/Platform/FieldbookView.swift'])
+];

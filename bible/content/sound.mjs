@@ -1,0 +1,94 @@
+import {page,section as h,media,gallery,link,audio,fold} from '../src/blocks.mjs';
+
+const engine='apple/Platform/DriveAudio.swift',events='apple/Platform/Application.swift';
+const guide='docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md';
+const sample=items=>audio(items.map(([file,...rest])=>[file+'.wav',...rest]));
+const moments=[
+  [0,'Picked guitar and backbeat introduce the main figure.'],
+  [8,'The answer moves down an octave. Organ joins the rhythm.'],
+  [16,'Two guitar lines move together into the lift.'],
+  [23.53,'The music slows like a tape machine winding down.'],
+  [24,'The opening guitar runs backwards over a half-time beat.'],
+  [28,'Snare and toms build into the return.'],
+  [30,'The whole group comes back in.'],
+  [38,'The last chord hangs under the cymbal wash.']
+];
+export default [
+  page('sound/music','Music',
+    'Parkbound’s musical direction pairs the sound of acoustic instruments with the pace of a race. A change of arrangement gives a place its own character.',
+    h('Loose Gravel',
+      'The Freestyle trailer has an original 40-second score. Picked strings, organ, drums and the sound of the room are all synthesized. This is the isolated trailer music, without the engine and landing sounds.',
+      audio([['loose-gravel.m4a','Loose Gravel','Freestyle trailer score · 20 bars in 4/4 at 120 BPM']]),
+      `<div class="cue-list">${moments.map(([sec,desc])=>`<button type="button" data-cue="${sec}"><span>0:${String(sec).padStart(2,'0')}</span>${desc}</button>`).join('')}</div>`),
+    h('Scoring a view',
+      'The design notes describe a change in musical density as the road opens up. The rhythm builds through the trees, then the arrangement thins at the overlook. Wind and tires become easier to hear in the space between notes.',
+      media('utah/02-view','Southern Utah · The view from Muley Point.'),
+      `In Explore, the sound of the place comes from the ${link('sound/environment','air, weather and surface underfoot')}.`),
+    [guide,'docs/Parkbound-Road-Trips-and-Destinations.md','apple/Tools/freestyle/README.md','apple/Tools/freestyle/score.py','apple/Tools/freestyle/mix.py']),
+
+  page('sound/karts','Kart & race sounds',
+    'Speed changes the pitch of the motor. Throttle brings up the valves. The other sounds mark distinct events, from a change in drift charge to the instant a tire touches down.',
+    h('Under power',
+      'These are isolated game samples at their original pitch. In motion, the engine and intake loop together. The intake reacts to the pedal before the kart reaches its new speed. Airborne wheels let the engine pitch rise.',
+      sample([
+        ['engine','Engine','The motor loop follows road speed.'],
+        ['valves','Intake and valves','The second layer rises with engine load.'],
+        ['drift','Drift charge','A cue for moving up a drift stage.'],
+        ['boost','Boost','The moment the kart starts boosting.']
+      ])),
+    h('Jump and landing',
+      'A held jump in Explore has three charge cues. The first contact after a jump triggers the landing sound. Its level follows the force of the landing, and the spring settling under the kart stays quiet.',
+      sample([
+        ['charge1','First charge','10% of jump power.'],
+        ['charge2','Second charge','55% of jump power.'],
+        ['charge3','Full charge','99.5% of jump power.'],
+        ['hop','Takeoff','The wheels leave the ground.'],
+        ['land','Landing','The first contact after flight.']
+      ])),
+    h('Following the race',
+      sample([
+        ['tick','Countdown','A light changes before the start.'],
+        ['go','Go','The start signal.'],
+        ['clean_pass','Overtake','A gain in position after the opening two seconds.'],
+        ['bump','Hit','Contact that registers a hit.'],
+        ['lap','Lap','A change of lap.'],
+        ['finish','Finish','A player crosses the finish line.']
+      ])),
+    h('Items',
+      `A pin has a common pickup sound. Each of the ${link('racing/items','seven items')} has a separate cue when spent. A shield catching a hit makes another sound.`,
+      sample([['pickup','Mystery pin','An item enters the slot.'],['block','Block','The shield absorbs a hit.']]),
+      `<div class="folds">${fold('Seven item cues',sample([
+        ['canopy','Canopy','Raise the shield.'],['firefly','Firefly Trail','Start the speed trail.'],
+        ['gust','Gust','Push away nearby rivals.'],['stone','Stone Skipper','Send a stone ahead.'],
+        ['weed','Tumbleweed','Drop a hazard behind.'],['aurora','Aurora Run','Enter the guided burst.'],
+        ['sun','Sunburst','Refill the boost bank.']
+      ]))}</div>`),
+    [engine,events,'apple/Parkbound/RaceSession.swift','sounds/engine.wav','sounds/valves.wav']),
+
+  page('sound/environment','Explore & environmental sound',
+    'Stop the kart and the engine falls quiet. What remains depends on the park, the weather and the time of day.',
+    h('Three layers of air',
+      'Joshua Tree gives open air the most space. At Olympic the rustle of leaves is louder than the open air. A sun shower brings in less rain than a downpour. All three layers soften after dark.',
+      audio([
+        ['open_air.m4a','Open air','Rises with time in the air and the speed of a fall.'],
+        ['leaf_air.m4a','Leaves','Strongest at the Hall of Mosses.'],
+        ['soft_rain.m4a','Rain','Mixed into rain and local sun showers.']
+      ])),
+    h('Footsteps',
+      'Walking alternates left and right recordings. Distance sets the cadence. A turn in place makes no step, and snow reduces the level. These are the left foot samples.',
+      sample([
+        ['sand_l','Sand','Joshua Tree, including Skull Rock and Jumbo Rocks.'],
+        ['loam_l','Soil','Unboarded trail outside Joshua Tree.'],
+        ['boards_l','Boards','Wooden sections of the trail.']
+      ]),
+      gallery([['flight/yose-ground','Cook’s Meadow · The path from the ranger station.'],['flight/jotr-foot','Hidden Valley · On foot in the sand.']])),
+    h('The radio and the ranger window',
+      `In ${link('explore/lost-and-found','Lost & Found')} the radio can go quiet while collection and delivery sounds stay active. Freestyle uses the same patch cue to announce a discovery.`,
+      sample([
+        ['dispatch','Dispatch','A new message on the field radio.'],
+        ['stow','Stow','An object goes into the bag.'],
+        ['return','Return','The ranger receives the bag.'],
+        ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
+      ])),
+    [engine,events,'explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+];

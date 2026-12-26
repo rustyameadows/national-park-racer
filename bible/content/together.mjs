@@ -1,0 +1,40 @@
+import {page,section as h,link,media,gallery,facts,table} from '../src/blocks.mjs';
+
+export default [
+  page('playing-together/split-screen','Split screen & player setup',
+    'Two players race side by side with ten rivals. Gold drives on the left and mint on the right. Both seats share the course, the weather and the start.',
+    gallery([
+      ['split/split-day','Joshua Tree · Maple and Fern take different lines through the same pack.'],
+      ['split/split-golden','Bryce Canyon · Golden hour on the rim.'],
+      ['split/split-rain','Yosemite · Each driver has a separate view through the rain.']
+    ]),
+    h('Set up the race',
+      'Choose Split screen at the desk, or press 2. Pick the course, rivals, starting grid, rules, time of day and weather. Choose players opens the lobby. Each side shows its driver, controls and auto gas setting.',
+      gallery([
+        ['menus/two-controllers','Two controllers · Pad 1 on the left and Pad 2 on the right.'],
+        ['menus/shared-keyboard','One keyboard · WASD on the left and arrows on the right.'],
+        ['menus/split-setup','Race setup · Shared rules before choosing players.']
+      ])),
+    h('Assign the seats',
+      facts([
+        ['Two controllers','Use left and right or the bumpers to choose a driver. X toggles auto gas. A readies that seat. Tab or Y swaps the controllers and clears both ready checks.'],
+        ['One controller','The other player uses WASD and the mouse on either side of the screen. Space or Return readies the keyboard seat.'],
+        ['One keyboard','The left side uses WASD, the right side uses the arrows. The two ready keys are separate.']
+      ]),
+      `When both cards say Ready, confirm again or press Menu to start. A compact pad keeps its ${link('interface/controls#8bitdo-zero-2','Zero 2 layout')} after a seat swap.`),
+    h('Sharing a keyboard',
+      table(['Action','Left player','Right player'],[
+        ['Choose driver','A / D','← / →'],['Ready','Space','Return'],
+        ['Accelerate / brake','W / S','↑ / ↓'],['Steer','A / D','← / →'],
+        ['Drift','Space','Comma'],['Boost','Shift','Period'],['Use item','E','Slash'],
+        ['Change view','Z','J'],['Look back','Hold X','Hold L'],['Auto gas','T','I']
+      ],'Bindings when sharing a single keyboard')),
+    h('One race, two cameras',
+      'Each player controls their camera, items and boosts. D-pad down on a full-size controller hands only that player’s seat to the automatic driver. Either controller can pause the race or open the shared map.',
+      'A disconnected controller pauses play. Reconnect it to the vacant seat or resume with the keyboard. Release held buttons before setting off again.',
+      media('split/split-firstfinish','Mount Rainier · Player one has finished. Player two is still driving.')),
+    h('At the finish',
+      `The first player’s time stops at the line. The second can finish the run before the results appear. Both seats qualify for the ${link('progression/records','course record')}.`,
+      media('split/split-finish','Both finish times and the full standings.')),
+    ['apple/Platform/Dashboard.swift','apple/Platform/GamePad.swift','apple/Platform/Application.swift','apple/Parkbound/SplitVerification.swift','apple/README.md'])
+];

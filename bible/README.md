@@ -1,0 +1,84 @@
+# Parkbound game bible
+
+A local illustrated reference to the game. The twelve chapters cover sixty pages. Regional maps, routes and challenges live inside the relevant pages. The reference follows the Mac game in this checkout, including the compact controller layout.
+
+## Read it
+
+From the repository root, use Node.js 20 or newer and Python 3. No package installation, running game, cloud service or account is required.
+
+```sh
+node bible/serve.mjs
+```
+
+Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
+
+- Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
+- Click a heading for its address. The link button at the top copies the current address. Enlarge an image to copy a link to that exact view. Links point to the local server.
+- Inside an image, use the arrow keys, 1:1 and Escape. In the music page, select a cue to hear the score from that moment.
+
+## Edit and verify
+
+Edit a chapter under `bible/content/`. The order and counts are in `build.mjs`. A page has a stable path, a title, an introduction, illustrated sections and a list of sources. Keep those sources tied to the game revision under review. The guide uses the park artwork, menu images and recordings only inside the document.
+
+```sh
+node bible/build.mjs
+node bible/verify.mjs --live
+```
+
+Refresh the open tab after a rebuild. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
+
+The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision.
+
+Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO_FONT`. The local build uses a system fallback when Allo is unavailable. The licensed Allo file stays out of Git. Junicode 2 is included under the [SIL Open Font License](junicode-2/OFL.txt).
+
+## Images, sound and measurements
+
+- `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
+- Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
+- The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.9.1 at [65444e8d](https://github.com/rustyameadows/national-park-racer/commit/65444e8d73da2699ce8ced9cee02a50904138720) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh selected media
+
+The published files are ready to read. For a new capture, build [Parkbound for Mac](../apple/README.md) from the same game sources and use the relevant commands below from the repository root. Use an absolute path for `PARKBOUND_APP` when the bundle is elsewhere. These authoring steps use Xcode, Metal, `cwebp` and FFmpeg with libx264.
+
+```sh
+game="${PARKBOUND_APP:-$PWD/build/Parkbound.app}/Contents/MacOS/Parkbound"
+work="$PWD/bible/.work"
+mkdir -p "$work"
+"$game" --menu-smoke "$work/menus" --4k
+"$game" --race-smoke "$work/races" --all-courses --4k
+"$game" --race-smoke "$work/weather" --all-courses --local-forecast --4k
+"$game" --visit-smoke "$work/places" --4k
+"$game" --flight-smoke "$work/flight" --4k
+"$game" --split-smoke "$work/split" --4k
+"$game" --region-smoke "$work/utah" --utah --4k --viewpoints geography/fieldwork/cedar-mesa/cameras.json
+"$game" --freestyle-smoke "$work/freestyle" --4k
+"$game" --freestyle-smoke "$work/freestyle4k" --film --4k
+"$game" --race-movie "$work/racefilm" --4k
+"$game" --race-smoke "$work/stability" --stability --all-courses --4k
+python3 -B apple/Tests/test-stability.py "$work/stability/stability.json" --4k --all-courses
+```
+
+For the offscreen studies, compile once, then reuse the capture executable for the other views.
+
+```sh
+bash bible/tools/studio.sh
+studio="$work/Studio.app/Contents/MacOS/Studio"
+"$studio" "$work/studio" --course --4k
+"$studio" "$work/studio" --photo-study --4k
+"$studio" "$work/studio" --tricks --4k
+"$studio" "$work/studio" --gestures --4k
+```
+
+Inspect the captures before replacing any published file. `tools/export.mjs` contains the exact choices for each group. Existing plates are skipped unless `REFRESH=1` is set. Use only the groups being refreshed.
+
+```sh
+REFRESH=1 node bible/tools/export.mjs cover studio study tricks menus races weather split places utah flight freestyle racefilm
+bash bible/tools/movies.sh
+cp "$work/stability/stability.json" bible/measurements/races-4k.json
+node bible/verify.mjs
+```
+
+Keep the app bundle, temporary PNGs, test logs, source movies and compiler cache out of the commit. The book does not require them.

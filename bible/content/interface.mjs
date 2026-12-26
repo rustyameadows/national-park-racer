@@ -1,0 +1,132 @@
+import {page,section as h,link,media,gallery,facts,columns,table,fold} from '../src/blocks.mjs';
+
+const ui='apple/Platform/',manual='apple/README.md';
+const bind=(rows,label)=>table(['Action','Keyboard or mouse','Controller'],rows,label);
+const desk=bind([
+  ['Course','A / D or ← / →','D-pad left / right'],
+  ['Driver','W / S or ↑ / ↓','D-pad up / down'],
+  ['Start a race','Return','A on Race opens setup'],
+  ['Watch','Tab','Y'],
+  ['Explore','E','RT'],
+  ['Split screen','2','A on Split screen'],
+  ['Road trips','M','RT, then View in the picker'],
+  ['Model Studio','Z','R3'],
+  ['Course atlas','C','View'],
+  ['Race rules','I','X'],
+  ['Rivals','Q or right-click','B'],
+  ['Starting grid','F3','LT'],
+  ['Day or night','N','LB'],
+  ['Weather','F','RB'],
+  ['Controls','F1 or /','Menu'],
+  ['Item guide','P','L3']
+],'Shortcuts from the desk');
+const race=bind([
+  ['Accelerate / brake','W / S','A / B'],
+  ['Steer','A / D','Left stick or D-pad'],
+  ['Drift','Hold Space in a turn','Hold RB in a turn'],
+  ['Boost','Shift','Either trigger or Y'],
+  ['Use item','E','LB'],
+  ['Look around','Drag or arrows','Right stick'],
+  ['Center view','R or middle-click','R3'],
+  ['Change view','Z','D-pad up'],
+  ['Look back','Hold X','Hold X'],
+  ['Auto driver','G','D-pad down'],
+  ['Auto gas','T','Pause, D-pad right'],
+  ['Open map','M or click minimap','View'],
+  ['Pause','P or Escape','Menu'],
+  ['Restart','F2','Y in pause'],
+  ['Toggle items','I in pause','X in pause'],
+  ['Back to desk','B in pause or results','B in pause or results']
+],'Solo race bindings');
+const explore=bind([
+  ['Charge and jump','Hold Space, release','Hold LB or RB, release'],
+  ['Trick','Tap Space in the air','Tap a bumper in the air'],
+  ['Step out / get in','V','L3'],
+  ['Walk or fly','WASD','Left stick'],
+  ['Run or fly faster','Shift','Either trigger'],
+  ['Free camera','Tab','Hold D-pad up'],
+  ['Rise / descend','E / Q','RB / LB'],
+  ['Zoom in flight','Wheel or + / −','D-pad up / down'],
+  ['Pin / land','Space / Return','Y / A'],
+  ['Return from flight','Tab','B'],
+  ['Guide','G','Tap D-pad down'],
+  ['Journal or sites','L','Hold D-pad down'],
+  ['Map','M','View'],
+  ['Activities','Y','Pause, then Y'],
+  ['Fieldbook','J','Activities, Photographs'],
+  ['Postcard','O','X in flight, on a tour or paused']
+],'Travel and photography bindings');
+
+export default [
+  page('interface/menus','Menus, HUD & notifications',
+    'The desk holds the choices that shape a session. Once the kart moves, the interface follows the activity, with the road kept clear through the middle.',
+    gallery([
+      ['menus/desk','Desk · Race, Split screen, Explore, Driver, Settings and Controls.'],
+      ['menus/drivers','Driver selection · Fern and the Field camera.'],
+      ['menus/race-setup','Race setup · Conditions and rules before the start.'],
+      ['menus/united-states','Road trips · Choose an itinerary on the national map.'],
+      ['menus/activities','Explore activities · Return to driving or pick an activity.']
+    ]),
+    h('From the desk',
+      'Return starts a race using the current choices. Space opens the selected desk card. On a full-size controller, use the left stick and A to open a card. The D-pad changes course and driver from the desk itself. Yellow marks the active choice.',
+      `The same driver follows you into Race and Explore. In ${link('playing-together/split-screen','split screen')}, each player picks a driver on their own side of the lobby.`),
+    h('Reading the race',
+      gallery([
+        ['racefilm/yose','Yosemite · Position and lap at left, clock and item at right, route below.'],
+        ['racefilm/jotr','Joshua Tree · Watch adds a prompt to take over.'],
+        ['races/jotr-catch','A pin reveals the Canopy symbol above the kart.'],
+        ['menus/results','Results · The winner, times, standings and three ways out.']
+      ]),
+      'Speed reads in miles per hour. The three boost charges sit with the speedometer. A circuit shows laps, while an open stage shows distance remaining. The route map keeps the next bend in view. A pickup fills the item slot and plays a short cue.'),
+    h('Notices in Explore',
+      'In free drive the corners hold the place, the bag and the speed. On foot, the driving prompts give way to walking controls. A short message confirms a change of view, a location or a return.',
+      columns(media('places/skul-drive','Arrival · The pin is reached.'),media('utah/rooster-roll','Discovery · A new stamp and a personal best.')),
+      `The ${link('explore/tricks','Freestyle card')} appears with the jump. Measurements stay for 0.75 seconds after contact. A discovery shows its patch for 3.25 seconds. If several stamps land together, the most specific place gets priority and a small plus count covers the others. The banked score has its own 2.25-second notice.`),
+    h('Prompts and sound',
+      `Control hints follow the active device. Trip settings include hints, sound and vibration. The ${link('sound/karts','race sounds')} echo changes of position, charge and lap. In Explore, a ${link('sound/environment','radio call or patch cue')} can draw attention to a discovery while the player watches the terrain.`,
+      media('menus/settings','Trip settings · Auto gas, sound, control hints, rendering and vibration.')),
+    [ui+'Dashboard.swift',ui+'Overlay.swift',ui+'RaceOverlay.swift',ui+'Outings.swift','apple/World/Freestyle.swift']),
+
+  page('interface/controls','Game controllers, keyboard & mouse',
+    'The controls screen follows the device in use. Its first sheet covers driving and racing. The second covers Explore and the free camera.',
+    gallery([
+      ['menus/controls','Controls · Driving and racing.'],
+      ['menus/zero-2','Test controller · The 8BitDo Zero 2 layout with its printed letters.'],
+      ['menus/zero-2-camera','Controls · Compact camera and exploration shortcuts.']
+    ]),
+    h('Full-size controllers',
+      'Connect over Bluetooth or USB. Open Controls from the desk with Menu, F1 or /. Use either bumper or Tab to change sheets. Test controller shows the sticks, triggers and buttons. Press A there to test vibration on supported hardware.',
+      'The tables use Xbox labels. Follow the symbols on screen for PlayStation and Nintendo. L3 and R3 mean clicking a stick. View can appear as Create or −, and Menu as Options or +.',
+      `<div class="folds">${fold('At the desk',desk)}${fold('In a race',race,true)}${fold('Explore and free camera',explore)}</div>`),
+    h('8BitDo Zero 2',
+      'Start the Zero 2 in Mac mode with A + Start. At the desk, press Start and open Test controller. If the game first shows a PlayStation layout, the lower face button, printed B, can enter the tester. A click works too.',
+      'Press L and R together, use Tab or select 8BitDo Zero 2 in the tester. Check that the printed letters light up. Start or Escape leaves the tester. On a different compact controller with A at the bottom, use D-pad · ABXY. Automatic restores detection.',
+      gallery([['menus/zero-2','8BitDo Zero 2 · R and A lit in the tester.'],['menus/zero-2-controls','Driving and racing · The shoulder for drift is R.'],['menus/zero-2-camera','Explore · Either shoulder jumps.']]),
+      'The D-pad steers, walks and flies. Up and down also work as pedals. At the desk X opens Explore, Y starts Watch and Select opens Road trips. Hold Select before pressing the second button for a shortcut.',
+      table(['Zero 2 input','During play'],[
+        ['A / B','Gas / brake and reverse. Select / back in menus.'],
+        ['X / Y','Look back / boost while driving.'],
+        ['L / R','Item / drift in a race. Either button charges and jumps in Explore.'],
+        ['Start / Select','Pause / map.'],
+        ['Select + A / B','Get in or out / center the view.'],
+        ['Select + X','Tap X for the view. Hold X for free camera.'],
+        ['Select + Y','Tap Y for the guide or automatic driver. Hold Y for the journal or sites.'],
+        ['X + D-pad','Look on foot or in flight. Move the map cursor or pan the map.'],
+        ['L / R in flight','Descend / rise. Hold both for speed. Select with X or Y zooms.'],
+        ['X / Y in flight','Postcard / pin. A lands and B returns.'],
+        ['Select + A / B on the atlas','Find me / fit the whole park.'],
+        ['Select + L / R on the trail map','Open the atlas / travel to the cursor.']
+      ],'8BitDo Zero 2 and compact controls'),
+      columns(media('flight/jotr-compact-drive','Compact driving prompts · Hidden Valley.'),media('flight/jotr-compact-flight','Compact free camera · X and the D-pad look around.')),
+      `A layout follows the controller when ${link('playing-together/split-screen','players swap seats')}. If two devices identify themselves the same way, the tester shows “Layout for this connection”. Select a layout for each pad during that session.`),
+    h('Keyboard, mouse & assists',
+      facts([
+        ['Menus','Use arrows and Return. In a picker, Escape goes back. At the desk itself Escape quits the game. Hold Fn with F1–F3 if the keys control system functions.'],
+        ['Mouse','Scroll on the left of the desk for courses and on the right for drivers. Right-click cycles rival difficulty. In Explore, C frees the view from the drag button. Escape releases the mouse first.'],
+        ['Auto gas','Release the brake to accelerate. You still steer, drift and spend items. Each split-screen seat can set this independently.'],
+        ['Automatic driver','G or D-pad down hands over steering and item use. Take control again in place.'],
+        ['Hints and feedback','Settings controls button hints, sound and vibration. During a race K toggles sound, U toggles vibration and H hides the overlay. An active controller disconnect or a loss of window focus pauses play.']
+      ]),
+      media('menus/controller','The full-size tester · Waiting for input.')),
+    [ui+'GamePad.swift',ui+'Dashboard.swift',ui+'Application.swift','apple/Parkbound/KartControls.swift',manual])
+];

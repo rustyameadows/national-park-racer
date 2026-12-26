@@ -1,0 +1,87 @@
+import {existsSync,readFileSync,writeFileSync,mkdirSync,statSync,copyFileSync,constants,linkSync,renameSync} from 'node:fs';
+import {homedir} from 'node:os';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {repo,here,read,cast,courses,stampCount} from './src/game.mjs';
+import {documentHTML,url} from './src/template.mjs';
+
+process.chdir(here);
+const out=resolve('_site');
+const revision='65444e8d';
+const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
+const layout=[
+  ['The Vision','vision',3],['The World','world',2],['Characters','characters',13],
+  ['Driving & Karts','driving',16],['Racing','racing',3],['Explore','explore',6],
+  ['Progression & Long-Term Goals','progression',4],['Art Direction','art',4],
+  ['Graphics','graphics',3],['Sound & Music','sound',3],['Interface','interface',2],
+  ['Playing Together','together',1]
+];
+const chapters=[],pages=[];
+for(const [name,file,expected] of layout){
+  const src='./content/'+file+'.mjs';
+  const items=(await import(src)).default;
+  assert.equal(items.length,expected,file);
+  const chapter={name,items,number:layout.findIndex(row=>row[0]===name)+1};
+  chapters.push(chapter);
+  for(const page of items){
+    page.chapter=chapter;
+    page.index=pages.length;
+    assert(page.title && page.lead && page.html && page.refs.length, page.key);
+    assert(/^[a-z0-9/-]*$/.test(page.key) && !pages.some(p=>p.key===page.key),page.key);
+    for(const ref of page.refs) assert(existsSync(join(repo,ref)),ref);
+    pages.push(page);
+  }
+}
+assert.equal(pages.length,60);
+function target(file){
+  const path=join(out,file);
+  mkdirSync(dirname(path),{recursive:true});
+  return path;
+}
+function write(file,data){
+  const to=target(file);
+  writeFileSync(to+'.next',data);
+  renameSync(to+'.next',to);
+}
+// A real, self-contained static build. Hard links keep the 4K plates cheap on disk.
+// No symlinks to the game tree and no access to the rest of the checkout.
+const linked = new Set();
+function asset(from,file){
+  if(linked.has(file))return;
+  const to=target(file);
+  assert(statSync(from).isFile(),from);
+  if(!existsSync(to)||statSync(to).ino!==statSync(from).ino||statSync(to).dev!==statSync(from).dev){
+    try{linkSync(from,to+'.next')}catch{copyFileSync(from,to+'.next',constants.COPYFILE_FICLONE)}
+    renameSync(to+'.next',to);
+  }
+  linked.add(file);
+}
+const allo=process.env.ALLO_FONT||join(homedir(),'Library/Fonts/AlloVariable.ttf');
+const hasAllo=existsSync(allo);
+if(hasAllo)copyFileSync(allo,target('fonts/AlloVariable.ttf'));
+else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to supply Allo Variable.');
+for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
+write('book.css',readFileSync('src/book.css','utf8').replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
+for(const name of ['book.js','book.svg'])write(name,readFileSync('src/'+name));
+const search=[];
+for(const page of pages){
+  const html=documentHTML(chapters,pages,page,revision,version,hasAllo);
+  for(const [,folder,name] of html.matchAll(/(?:src|poster)="\/(images|art|movies|sound|game)\/([^"]+)"/g)){
+    const from={images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
+      sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
+    assert(!name.includes('..'));
+    asset(join(from,name),folder+'/'+name);
+  }
+  for(const [,to] of page.html.matchAll(/href="(\/[^"#]*\/)(?:#[^"]+)?"/g)){
+    assert(pages.some(p=>url(p)===to),page.key+' → '+to);
+  }
+  const subjects=[...page.html.matchAll(/id="([^"]+)" data-search="([^"]+)"/g)].map(([,id,name])=>({
+    id, title:name.replaceAll('&amp;','&').replaceAll('&quot;','"')
+  }));
+  const content=(page.lead+' '+page.html).replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
+  search.push({path:url(page),title:page.title,chapter:page.chapter.name,number:page.index+1,content,subjects});
+  write(join(page.key,'index.html'),html);
+}
+write('index.js','window.bookIndex='+JSON.stringify(search)+';');
+console.log(`${pages.length} pages, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);

@@ -1,0 +1,90 @@
+import {esc, icon, num, slug} from './blocks.mjs';
+
+const rootURL = 'https://github.com/rustyameadows/national-park-racer/blob/';
+export const url = p => p.key ? '/'+p.key+'/' : '/';
+const ctl = (action,label,glyph)=>`<button class="tool ${action}" type="button" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
+
+function bookNav(chapters,page){
+  const row=p=>`<a href="${url(p)}" ${p===page?'aria-current="page"':''}>${esc(p.nav??p.title)}</a>`;
+  return chapters.map(({name,number,items})=>{
+    let body=items.map(row).join('');
+    if(number===4){
+      body=items.slice(0,4).map(row).join('')+`<details class="karts" ${items.slice(4).includes(page)?'open':''}><summary>Individual karts</summary>${items.slice(4).map(row).join('')}</details>`;
+    }
+    return `<details class="chapter" ${items.includes(page)?'open':''}><summary><span>${num(number)}</span><span>${esc(name)}</span></summary><div class="children">${body}</div></details>`;
+  }).join('');
+}
+function step(target,dir){
+  const name = dir==='prev' ? 'Previous page':'Next page';
+  return target ? `<a class="tool" rel="${dir}" href="${url(target)}" aria-label="${esc(name+' · '+target.title)}" title="${esc(target.title)}">${icon(dir)}</a>`
+    : `<span class="tool disabled" aria-hidden="true">${icon(dir)}</span>`;
+}
+function turn(target,dir){
+  if(!target) return '<span></span>';
+  return `<a href="${url(target)}"><small>${dir==='prev'?'Previous':'Next'} · ${num(target.index+1)}</small><div>${dir==='prev'?icon('prev'):''}${esc(target.title)}${dir==='next'?icon('next'):''}</div></a>`;
+}
+
+export function documentHTML(chapters,pages,page,revision,version,hasAllo){
+  const {index,chapter,title,lead,refs}=page;
+  const prev=pages[index-1], next=pages[index+1];
+  const sources=refs.map(ref=>`<a href="${rootURL}${revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
+  const identifiers=new Set();
+  const body=page.html
+    .replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="sync"')
+    .replace(/<a href="([^"]+)" class="frame"/g,(tag,src)=>{
+      const key='image-'+slug(src.split('/').at(-1).replace(/\.[^.]+$/,''));
+      let id=key,count=1;
+      while(identifiers.has(id))id=key+'-'+(++count);
+      identifiers.add(id);
+      return tag+' id="'+id+'"';
+    });
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>${esc(title)} · Parkbound Game Bible</title>
+<meta name="description" content="${esc(lead)}">
+<link rel="icon" href="/book.svg" type="image/svg+xml">
+${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/fonts/AlloVariable.ttf">':''}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Junicode2-Variable-Roman.woff2">
+<link rel="stylesheet" href="/book.css">
+<script defer src="/index.js"></script>
+<script defer src="/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#reading">Skip to page</a>
+<header class="compact"><button class="tool contents-toggle" type="button" aria-expanded="false" aria-controls="contents" aria-label="Open contents">${icon('menu')}</button><a href="/">Parkbound <em>Game bible</em></a>${ctl('open-search','Search','search')}</header>
+<div class="shade" hidden></div>
+<aside id="contents" aria-label="Game bible">
+  <div class="mast"><a href="/">Parkbound <em>Game bible</em></a>${ctl('close-menu','Close contents','cross')}</div>
+  <button type="button" class="search open-search">${icon('search')}<span>Search</span><kbd>⌘ K</kbd></button>
+  <nav aria-label="Chapters">${bookNav(chapters,page)}</nav>
+</aside>
+<main id="reading" tabindex="-1">
+  <article>
+    <div class="running">
+      <a href="${url(chapter.items[0])}" class="trail"><span>${num(chapter.number)}</span>${esc(chapter.name)}</a>
+      <div class="steps">${ctl('copy','Copy page link','copy')}<span class="folio">${num(index+1)} <i>/</i> ${pages.length}</span>${step(prev,'prev')}${step(next,'next')}</div>
+    </div>
+    <header class="headline"><h1 ${title.length>35?'class="long"':''}>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>
+    <div class="story">${body}</div>
+    ${sources?`<details class="sources"><summary>Game sources</summary><div>${sources}</div></details>`:''}
+    <nav aria-label="Turn page" class="turn">${turn(prev,'prev')}${turn(next,'next')}</nav>
+    <footer>Parkbound · Game bible <span>Game version ${esc(version)}</span></footer>
+  </article>
+</main>
+<dialog id="finder" aria-label="Search the game bible">
+  <div class="query">${icon('search')}<input type="search" autocomplete="off" aria-label="Search pages" placeholder="Search the game bible" spellcheck="false">${ctl('close','Close search','cross')}</div>
+  <div class="results"></div>
+</dialog>
+<dialog id="viewer" aria-label="Image viewer">
+  <div class="magnify"><img alt=""></div>
+  <div class="viewer-bar"><span aria-live="polite" class="legend"></span><span class="counter"></span>${ctl('earlier','Previous image','prev')}${ctl('later','Next image','next')}<button class="tool zoom" aria-pressed="false" type="button" aria-label="Actual size" title="Actual size">1:1</button>${ctl('image-link','Copy image link','copy')}${ctl('close','Close image','cross')}</div>
+  <div class="notice" role="status"></div>
+</dialog>
+<div role="status" class="notice"></div>
+</body></html>`;
+}

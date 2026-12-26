@@ -1,0 +1,138 @@
+import {cases} from '../src/game.mjs';
+import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
+
+const session='apple/Parkbound/ExploreSession.swift', drive='apple/Parkbound/Drive.swift',
+      tricks='apple/World/Freestyle.swift', camera='apple/Platform/VisitCamera.swift',
+      book='apple/Platform/Fieldbook.swift', outings='apple/Platform/Outings.swift';
+
+const roam=page('explore/free-roam','Free roam & scenic drives',
+  'Choose a trailhead and start behind the wheel, on foot or with a guide. You can change your mind at the next bend.',
+  gallery([
+    ['utah/00-hud','Moki Dugway · The view over the valley from a free drive.'],
+    ['places/jumb-drive','Jumbo Rocks · Driving into the campground.'],
+    ['flight/jotr-foot','Hidden Valley · Walking at ground level.'],
+    ['flight/olym-ground','Hall of Mosses · The trail starts by the ranger station.'],
+    ['flight/yose-ground','Cook’s Meadow · The boardwalk through the meadow.']
+  ]),
+  h('Three ways to travel',
+    facts([
+      ['Free drive','Hold the accelerator or boost from a standstill. Leave the road where the terrain allows it. On solid ground, V or a click of the left stick steps out.'],
+      ['On foot','Move relative to the camera. Hold Shift or a trigger to run. Stop on a flat patch with space around you and use the same step-out button to get back in.'],
+      ['Guided visit','Follow the route automatically. Look around at a stop to pause the countdown. Take over with movement or resume the guide with G or a tap of D-pad down.']
+    ])),
+  h('Finding a route',
+    'M or View opens the map. A pin gives a straight bearing to the destination. The path around a boulder is up to the driver. On a local trail map, red traces the guided loop and teal traces the way you came.',
+    gallery([
+      ['utah/00-atlas','Southern Utah · The atlas connects the road to the overlooks.'],
+      ['places/jotr-map','Hidden Valley · Five numbered views along the loop.'],
+      ['menus/amboy-crater-region','Amboy Crater · A regional survey from the road trip map.']
+    ]),
+    'At Joshua Tree the atlas connects 25 stops, nine regional drives and the Skull Rock loop. Zoom into a campground to pick a site. The pin marks a picnic table. Traveling there leaves the kart on the road, facing the table.',
+    'Steer to take over a scenic drive. To rejoin, face along the route within 4.3 metres of its line and press G or tap D-pad down. U undoes the last trip.'),
+  h('Off the route',
+    `Open Activities with Y, or pause and press the top face button. From there, choose a ${link('explore/tricks','Freestyle')} line, replay the approach, look through postcards or pick up a ${link('explore/lost-and-found','ranger request')}. You can also start scoring by simply taking a jump.`),
+  [session,camera,'apple/Platform/RegionAtlas.swift','apple/README.md']);
+
+const stunts=page('explore/tricks','Freestyle trick system',
+  'Release a charged jump and tap again in the air. Steering and boost decide whether the driver salutes, rolls the kart or flips it backwards.',
+  video('freestyle','freestyle/04-barrel-roll','Skull Rock Gap · First landing, rewind, camera orbit and a second run with a barrel roll. 4K at 60 fps'),
+  h('The approach',
+    'In Free drive, hold Space or either bumper to charge. Release to jump. The charge is full after 0.82 seconds. A natural drop also gives the driver a chance to perform.',
+    'At Skull Rock, drive straight from the start. After about 1.2 seconds, hold jump for 0.9 seconds and let go. The gap asks for eight metres of travel and a landing on the high granite. To try a trick on the way across, tap again early.'),
+  h('Salute',
+    'Tap jump again with the wheels in the air. On an ordinary straight jump the driver salutes. A late tap also gives a salute when there is too little time to turn.',
+    gallery([['tricks/salute-air','Salute · The kart stays upright.'],['tricks/salute-land','Salute · The landing card records the jump.']])),
+  h('Barrel roll',
+    'Steer left or right as you tap again. Hold the steering input through the tap to choose the side. The kart rotates around its length, then comes back to wheels down.',
+    gallery([['tricks/roll-air','Barrel roll · The kart turns around the direction of travel.'],['tricks/roll-land','Barrel roll · Back on the rock.']])),
+  h('Backflip',
+    'Charge the jump, boost through takeoff and tap again with the steering centered. The nose comes up and the kart goes over backwards. Steering during the tap takes priority and asks for a roll instead.',
+    gallery([['tricks/flip-air','West Entrance · The boost starts before the jump.'],['tricks/flip-land','Backflip · Touchdown after a full turn.']])),
+  h('Room to finish',
+    'A rotation needs more than 35 centimetres of clearance and over 0.64 seconds of predicted flight left. The steering threshold for a roll is 18%. A flip needs more than 55% jump power. A rising shelf can end the jump early. The kart starts to level out and loses the rotation bonus.',
+    columns(media('tricks/short-air','Skull Rock · The live card shows Backflip at 0.58 seconds.'),media('tricks/short-land','At 0.72 seconds the shelf cuts the rotation short. The landing earns Salute and the gap stamp.')),
+    `The driver responds at touchdown. A salute uses the lap gesture, a roll uses the passing gesture and a flip uses the lead gesture. A new stamp brings out the driver’s victory animation. See ${link('characters/overview','each character in motion')} or follow the ${link('explore/combos','score from takeoff to landing')}.`),
+  [tricks,'apple/Core/Explore.cpp',drive,'apple/Renderer/DriverActing.swift','apple/Parkbound/FreestyleVerification.swift']);
+
+const combos=page('explore/combos','Scoring & combos',
+  'Every linked move adds points and raises the multiplier on the whole line. Bank the line to keep the score.',
+  gallery([['freestyle/01-air','In flight · Distance and time climb together.'],['freestyle/02-skull-rock-gap','Touchdown · The new stamp takes the top line.'],['utah/rooster-roll','Rooster Butte · A new best and a stamp can appear together.']]),
+  h('Building a line',
+    table(['Move','What counts','Points'],[
+      ['Drift','Every 4 m of charged sliding with strong steering above 4 m/s.','220'],
+      ['Boost run','Travel 15 m above 8 m/s. Ease off boost for more than 0.32 s to start another.','340'],
+      ['Close pass','Pass an obstacle at more than 5 m/s. Leave the close zone and wait 2.2 s before the next.','350'],
+      ['Slalom','Make three alternating turns spanning more than 8 m at a slalom site such as Cholla.','620']
+    ],'Linked ground moves'),
+    'Each scoring event adds a link up to ×8. A drift earns 220. Follow with a boost run and the line becomes 560 × 2, or 1,120. Add a close pass and it becomes 910 × 3, or 2,730. Further moves still add points at ×8.'),
+  h('What a jump is worth',
+    'For a qualifying jump, add 310 points per second aloft, 34 per horizontal metre up to 40 metres and 92 per metre of peak clearance up to 12 metres. Drop the fraction. The landing pays at least 80 points.',
+    facts([
+      ['Salute','Add 375 for the second tap.'],
+      ['Full turn','Add another 950 for completing a barrel roll or a backflip.'],
+      ['Carve','Add 230 for changing heading by more than about 38° in the air.'],
+      ['Precision','Add 240 for a soft, straight, clean landing after more than two metres.'],
+      ['Scrape','More than 0.22 seconds of obstruction in the air strips the landing bonuses.']
+    ]),
+    'The jump and all its bonuses count as one link. A bounce on the suspension gives no second landing.'),
+  h('Bank or break',
+    'After 4.5 seconds of unobstructed ground time without a new link, the line banks automatically. K banks it immediately on the ground. On a controller, select Freestyle under Activities and press RB.',
+    `A sustained obstruction can break the line when the kart slows below 1.2 m/s for a hit lasting over 0.32 seconds. The banked park best and earned ${link('progression/freestyle','passport stamps')} survive. A stamp records the score at discovery, so the best score for a stamp and the best banked line can differ.`),
+  [tricks,'apple/World/FreestyleChallenges.swift',outings]);
+
+const replay=page('explore/replay','Replay & rewind',
+  'Freeze a jump, walk the camera around it and drive again from the approach. Replay keeps up to 30 seconds of recent driving in this visit.',
+  gallery([['freestyle/03-freeze','Skull Rock · Replay paused with the camera beside the kart.'],['freestyle/01-air','The live approach from behind.'],['freestyle/04-barrel-roll','The second attempt from the moving retry mark.']]),
+  h('Move through the run',
+    facts([
+      ['Rewind','Hold [ while driving, or open Replay from Activities. Scrub with the left and right arrows, the left stick or triggers. Space or Y plays and pauses.'],
+      ['Orbit','Drag or move the right stick to circle the kart. Use the scroll wheel or D-pad up and down to change distance.'],
+      ['Lock the camera','C or R3 leaves the camera at a fixed spot in the world. Move with WASD and Q or E for height, or the left stick and triggers. Press the same button again to follow the kart.'],
+      ['Keep a frame','O or X saves a clean postcard of the displayed moment.']
+    ])),
+  h('Try a different line',
+    'Stop a little before the jump. M or RB marks that frame, including the speed of the moving kart. Return or A drives from the frame on screen. Escape or B takes you back to the untouched live run. To repeat the marked approach, use ] or LB in replay.',
+    `Rewinding restores the kart and the combo. Earned stamps, journal entries and ${link('explore/photography','saved photographs')} stay in the book. Replay and retry marks belong to this visit. Turning off Freestyle also turns off recording.`),
+  [drive,outings,'apple/Parkbound/FreestyleVerification.swift','apple/README.md']);
+
+const photography=page('explore/photography','Free camera & photography',
+  'Park the kart and fly the camera anywhere the terrain allows. A photograph saves the viewpoint as well as the picture.',
+  gallery([
+    ['flight/skul-air','Skull Rock · Aerial view over the granite.'],
+    ['flight/jumb-air','Jumbo Rocks · Looking down on the campground roads.'],
+    ['flight/vogs-air','Moki Dugway · The road under the rim.'],
+    ['flight/yose-air','Cook’s Meadow · The field and tree line from above.'],
+    ['flight/olym-air','Hall of Mosses · Above the canopy.']
+  ]),
+  h('Leave the kart',
+    'On firm ground, press Tab or hold D-pad up. Fly with WASD or the left stick. Raise and lower the camera with E and Q or RB and LB. Hold Shift or a trigger for speed. Scroll or tap D-pad up and down to change the lens.',
+    'The center ring measures distance from the parked position. A gold dot means there is room to land at the target or within 4.32 metres. Space or Y pins it. Return or A lands in the current travel mode. Tab or B returns to the parked spot.'),
+  h('Make a postcard',
+    'O saves a clean image. On a controller, use X in flight, at a guided view or while paused. The picture goes to Pictures/PARKBOUND/Postcards. A small file beside it holds camera position, direction, lens, time, weather and the place name.',
+    'Open the Fieldbook with J, or choose Photographs in Activities. Browse with up and down. Flip a print with X or favorite it with Y. On the photo map, select a shot and press Return or A to restore the view. The kart stays parked.'),
+  h('Return to the same view',
+    gallery([['study/day','Skull Rock · Day, from the saved viewpoint.'],['study/golden','The same lens and position at golden hour.'],['study/night','Night · The same composition after dark.']]),
+    `Revisiting a picture recreates its camera and conditions. Passing karts and a jump frozen in midair stay in the original photograph. Change the time and take a second exposure here to complete ${link('progression/photographs','Same frame, different light')}.`),
+  [camera,'apple/Parkbound/Overlook.swift',book,'apple/Platform/FieldbookPhoto.swift']);
+
+const lost=page('explore/lost-and-found','Lost & Found',
+  'A call on the radio gives you a lead. Find the object along the trail and carry it back to the ranger window.',
+  gallery([
+    ['places/jotr-find','Hidden Valley · Picking up the requested item.'],
+    ['places/jotr-drive','Hidden Valley · Approaching a requested sun hat.'],
+    ['places/jotr-journal','The field map · A journal entry points to the next search area.'],
+    ['places/jotr-return','Ranger window · A return and its rewards.'],
+    ['places/olym-find','Hall of Mosses · A find near the station.']
+  ]),
+  h('Following the radio',
+    'Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Each park keeps its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.',
+    'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
+  h('Letters from Hidden Valley',
+    'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
+    media('study/cases','The Fieldbook · Visitor cases at Hidden Valley.'),
+    `<div class="folds">${cases.map(c=>fold(c.title+' · '+c.visitor,p('“'+esc(c.letter)+'”')+facts([['Clue',esc(c.clue)]]))).join('')}</div>`),
+  h('Back at the window',
+    `The journal records the return. Each of the five stories has its own ${link('progression/patches','patch and thank-you letter')}. The same bag holds ordinary finds and case objects, so you can finish several errands in one trip.`),
+  [session,book,'apple/Platform/FieldbookView.swift','apple/README.md']);
+
+export default [roam,stunts,combos,replay,photography,lost];
