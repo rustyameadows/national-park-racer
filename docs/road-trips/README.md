@@ -1,6 +1,6 @@
 # Road trips · assignment board
 
-[Research guide](research.md) · [Brief template](brief-template.md) · [Road trips and destinations](../Parkbound-Road-Trips-and-Destinations.md) · [Explore](../Parkbound-Explore.md)
+[Research a place](field-guide.md) · [Trip questions](research.md) · [Brief template](brief-template.md) · [Road trips and destinations](../Parkbound-Road-Trips-and-Destinations.md) · [Explore](../Parkbound-Explore.md)
 
 Start with the **Mojave**, coordinate **Southern Utah** with the Linux terrain team, study the **South Rim reveal** and test **Big Bend’s** case for Explore. Ten proposed trips compete for eight slots. Seven places are in the running for six Explore areas. The shortlist is open.
 

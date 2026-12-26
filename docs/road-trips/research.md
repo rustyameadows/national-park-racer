@@ -1,5 +1,7 @@
 # Researching a PARKBOUND road trip
 
+Start with the [field guide](field-guide.md) for the procedure and deliverables. These are design questions and leads. Check the current game before reusing an older proposal.
+
 Start with a question the player can answer from the driver’s seat. Can you see the road you just raced from halfway up Moki Dugway? An answer needs a location, a sightline and a way to check it in the game. A beautiful photograph alone leaves all three open.
 
 The [working map](../Parkbound-Road-Trips-and-Destinations.md) proposes ten four-stop trips competing for eight cup slots and seven areas competing for six Explore slots. Keep all candidates in play. A race, a free-roam area and a connection between two places are separate decisions. Keep existing Quick Race courses available while testing possible cup homes.
@@ -8,7 +10,7 @@ The [working map](../Parkbound-Road-Trips-and-Destinations.md) proposes ten four
 
 | Order | First question to resolve | Useful first handoff |
 |---|---|---|
-| 1 · Mojave | How small can Amboy feel while still giving twelve karts a clear first turn? | Start with `amboy-crater`. Compare two possible alignments against the existing Hidden Valley race. Locate a silhouette and a roadside curiosity worth a separate stamp. |
+| 1 · Mojave | How small can Amboy feel while still giving twelve karts a clear first turn? | Review the [three existing stages and Explore areas](../../geography/fieldwork/mojave/README.md) before proposing alternatives to `amboy-crater`. Compare with the existing Hidden Valley race. Locate a silhouette and a roadside curiosity worth a separate stamp. |
 | 2 · Southern Utah | Can the valley road and the climb identify each other in both directions? | Pair `valley-of-the-gods` with `moki-dugway`. Use the [shipped Cedar Mesa survey](../../geography/fieldwork/cedar-mesa/README.md) for both approaches. Keep the Escalante and Burr Trail drive distinct. |
 | 3 · Grand Canyon | Where can the canyon stay hidden until the last bend? | Give `grand-canyon-south-rim` a race study now. Match the last obscured frame, first glimpse and full reveal. The rest of the Arizona cup can follow. |
 | 4 · Big Bend | Do players want to continue driving after sunset? | Pair `chisos-basin` with `ross-maxwell` and test the view toward `santa-elena-canyon`. Prototype this Explore drive before a full Grand Canyon map. |

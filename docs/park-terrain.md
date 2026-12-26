@@ -1,6 +1,6 @@
 # Building a park in PARKBOUND
 
-[Survey records](../geography/fieldwork/README.md) · [Field sources and credits](../web/gpu/parks/sources.md) · [Art standards](../art/README.md) · [Playable data](../web/gpu/bundles/README.md)
+[Scout a new place](road-trips/field-guide.md) · [Survey records](../geography/fieldwork/README.md) · [Field sources and credits](../web/gpu/parks/sources.md) · [Art standards](../art/README.md) · [Playable data](../web/gpu/bundles/README.md)
 
 A place should be recognizable from the driver's seat before the name appears. Start with an actual walk, road or junction. Keep the order of discoveries, the side of the road they occur on, the grade, the skyline and the spaces between them. Give a kart enough room to move. Keep a record of where that required a change.
 

@@ -4,7 +4,7 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Asset index and history](docs/assets.md) · [Original key art](art/key-art/README.md) · [Art direction and model standards](art/README.md) · [Native Apple rebuild brief](docs/apple-rebuild.md) · [Shared WebGPU bundles](web/gpu/bundles/README.md) · [Read the terrain grids](geography/regions/README.md) · [Export a playable area](web/gpu/inspection.md)
 
-[How we research and build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
+[Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Source registers and field studies](geography/fieldwork/README.md)
 
 ## The desert in the source build
 
@@ -266,5 +266,7 @@ See [Light, materials and model checks](lighting/README.md) for studio controls,
 
 
 ## Research
+
+For “research a place for inclusion in Parkbound”, use the [field guide](docs/road-trips/field-guide.md) and [assignment board](docs/road-trips/README.md). The [local game bible](bible/README.md) illustrates the method under The World.
 
 The [PARKBOUND game concept and play bible](docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md) is a working design reference. It describes proposed features and visual directions for exploration.

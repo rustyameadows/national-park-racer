@@ -1,11 +1,12 @@
 # Park field records
 
-[How we turn references into playable terrain](../../docs/park-terrain.md) · [The maps in the game](../regions/README.md) · [Sources and credits](../../web/gpu/parks/sources.md)
+[Research a new place](../../docs/road-trips/field-guide.md) · [How we turn references into playable terrain](../../docs/park-terrain.md) · [The maps in the game](../regions/README.md) · [Sources and credits](../../web/gpu/parks/sources.md)
 
 Use this directory to check a placement or plan a revision. **The playable world lives in [the shared bundles](../../web/gpu/bundles/README.md) and [the corresponding runtime](../../web/gpu/runtime/).** Evidence can lead a model update. A point being listed here doesn't mean it has already been built.
 
 | Looking for | Start here |
 |---|---|
+| [Amboy, Kelso and Artists Drive](mojave/README.md) | [Stage and Explore methods](mojave/measurements.md), [photo register](mojave/photo-register.csv) and [source windows](mojave/rasters.json) |
 | [Cedar Mesa and Valley of the Gods](cedar-mesa/README.md) | [Roads](cedar-mesa/roads.json), [1 m surveys and imagery](cedar-mesa/rasters.json), [visual references](cedar-mesa/views.json) |
 | An exact raster window, scan or public vector query | [All three regions](surveys.csv) and [Joshua Tree close studies](joshua-tree/sources.csv) |
 | Original route geometry | [Hidden Valley](../README.md), [other race routes](../tour/README.md), [original Explore areas](../explore/README.md) |
