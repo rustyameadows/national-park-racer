@@ -14,6 +14,7 @@ const paths={
   next:arrow, prev:'<path d="M20.5 12h-17M10 5.5 3.5 12l6.5 6.5"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h13"/>',
+  chevron:'<path d="m9 5 7 7-7 7"/>',
   cross:'<path d="M5 5l14 14M19 5 5 19"/>',
   expand:'<path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/>',
   copy:'<path d="M10 13a4.8 4.8 0 0 0 7.2.7l3-3a4.8 4.8 0 1 0-6.8-6.8l-1.7 1.7M14 11a4.8 4.8 0 0 0-7.2-.7l-3 3a4.8 4.8 0 1 0 6.8 6.8l1.7-1.7"/>',

@@ -13,15 +13,19 @@ export default [
       'In a race through Hidden Valley, the granite walls tell you when to turn. In Explore, you can get out of the kart, walk up to the same formations and look for a way over them.',
       'Both start at the desk. Pick a driver and a course for a quick race, trace an itinerary on the map, or choose a starting point in Explore. A second player can join a race on the same screen.'),
     tiles([
-      tile('racing/rules','races/jotr-motion','Racing','Circuits, open stages and time trials'),
-      tile('explore/free-roam','flight/jumb-ground','Explore','Driving, walking and guided visits'),
-      tile('world/map','menus/trip-01','Road trips','The routes between destinations')
+      tile('racing','races/jotr-motion','Racing','Circuits, open stages and time trials'),
+      tile('explore','flight/jumb-ground','Explore','Driving, walking and guided visits'),
+      tile('world','menus/trip-01','The World','Road trips and real places')
     ]),
     h('How a session plays out',
       `Start in Watch at Joshua Tree. Take over when the pack reaches the rocks and finish the race. Back at the desk, choose Skull Rock in Explore. A ledge on the trail gives you a place to ${link('explore/tricks','practice a jump')}. Save the landing as a postcard and the ${link('explore/photography','Fieldbook')} can return you to that camera on another visit.`),
     h('The drivers',
       'The karts borrow their shapes from the things you might see on a road trip. Maple drives a canvas backpack, June drives a suitcase and Fern sits behind the lens of a field camera. The pairings change how the kart accelerates, turns and charges a drift.',
       `Meet the ${link('characters/overview','characters')} or compare ${link('driving/karts','how their karts handle')}.`),
+    tiles([
+      tile('vision/players','split/split-golden','Who we’re making it for','From the first drive to a record attempt'),
+      tile('vision/principles','cover/brca-435-0','Design principles','How a landscape shapes the drive')
+    ]),
     ['docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md','docs/Parkbound-Explore.md','docs/Parkbound-Road-Trips-and-Destinations.md','apple/README.md']),
   page('vision/players','Who we’re making it for',
     'One person wants to take a second off a lap. The person beside them wants to know where the road goes. The game gives both players a way into the same landscape.',

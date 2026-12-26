@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {repo,here,read,cast,courses,stampCount} from './src/game.mjs';
 import {documentHTML,url} from './src/template.mjs';
+import {openings,chapterGuide} from './content/chapters.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
@@ -18,22 +19,34 @@ const layout=[
   ['Playing Together','together',1]
 ];
 const chapters=[],pages=[];
+let count=0;
 for(const [name,file,expected] of layout){
-  const src='./content/'+file+'.mjs';
-  const items=(await import(src)).default;
-  assert.equal(items.length,expected,file);
-  const chapter={name,items,number:layout.findIndex(row=>row[0]===name)+1};
+  const articles=(await import('./content/'+file+'.mjs')).default;
+  const opening=openings[file];
+  assert.equal(articles.length,expected,file);
+  const items=articles.filter(p=>p.key!==opening.entry);
+  const overview=opening.entry===undefined
+    ? {key:items[0].key.split('/')[0],lead:opening.lead,number:null,refs:[]}
+    : articles.find(p=>p.key===opening.entry);
+  assert(overview,'Missing chapter overview for '+file);
+  const chapter={name,opening,overview,items,number:chapters.length+1};
   chapters.push(chapter);
-  for(const page of items){
+  for(const page of [overview,...items]){
     page.chapter=chapter;
     page.index=pages.length;
-    assert(page.title && page.lead && page.html && page.refs.length, page.key);
+    if(page.number!==null){
+      page.number=++count;
+      assert(page.title && page.lead && page.html && page.refs.length, page.key);
+      for(const ref of page.refs) assert(existsSync(join(repo,ref)),ref);
+    }
     assert(/^[a-z0-9/-]*$/.test(page.key) && !pages.some(p=>p.key===page.key),page.key);
-    for(const ref of page.refs) assert(existsSync(join(repo,ref)),ref);
     pages.push(page);
   }
+  overview.alias=overview.title;
+  overview.title=name;
+  if(overview.number===null)overview.html=chapterGuide(chapter);
 }
-assert.equal(pages.length,60);
+assert.equal(count,60);
 function target(file){
   const path=join(out,file);
   mkdirSync(dirname(path),{recursive:true});
@@ -66,7 +79,7 @@ write('book.css',readFileSync('src/book.css','utf8').replace('/* Local face */',
 for(const name of ['book.js','book.svg'])write(name,readFileSync('src/'+name));
 const search=[];
 for(const page of pages){
-  const html=documentHTML(chapters,pages,page,revision,version,hasAllo);
+  const html=documentHTML(chapters,pages,page,revision,version,hasAllo,count);
   for(const [,folder,name] of html.matchAll(/(?:src|poster)="\/(images|art|movies|sound|game)\/([^"]+)"/g)){
     const from={images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
       sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
@@ -80,8 +93,9 @@ for(const page of pages){
     id, title:name.replaceAll('&amp;','&').replaceAll('&quot;','"')
   }));
   const content=(page.lead+' '+page.html).replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
-  search.push({path:url(page),title:page.title,chapter:page.chapter.name,number:page.index+1,content,subjects});
+  search.push({path:url(page),title:page.title,alias:page.alias,chapter:page.chapter.name,
+    overview:page===page.chapter.overview,number:page.number,content,subjects});
   write(join(page.key,'index.html'),html);
 }
 write('index.js','window.bookIndex='+JSON.stringify(search)+';');
-console.log(`${pages.length} pages, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);
+console.log(`${count} numbered pages, ${chapters.length} chapter overviews, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);

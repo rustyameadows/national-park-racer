@@ -63,8 +63,15 @@ const labels=['Top speed','Acceleration','Steering','Drift charge'];
 const factor=n=>n.toFixed(3)+'×';
 const tuning='The figures are multipliers from race tuning. Maple’s kart sets the reference at 1.000×. A larger value raises that setting. Actual speed and cornering still depend on the course, steering and traction.';
 const karts=page('driving/karts','Kart overview & differences',
-  'A driver and kart enter the race together. Four settings distinguish the pairings on the track, from the first push off the grid to the way a drift charges.',
-  tiles(cast.map(d=>tile('driving/'+d.key,'studio/'+d.id+'-side',d.kart+' #'+d.number,d.name))),
+  'Steer through a bend, hold a slide and release it for a burst of speed. In Explore, the same stretch of rising ground can launch the kart into a jump.',
+  tiles([
+    tile('driving/handling','cover/yose-314-1','Kart handling & physics','Steering, grip and terrain'),
+    tile('driving/drift','cover/acad-720-1','Drifting & boost','Charging and releasing a slide'),
+    tile('driving/landing','freestyle/01-air','Jumping & landing','Takeoff, flight and touchdown')
+  ]),
+  h('The karts',
+    'Choosing a driver also selects a kart. Four settings distinguish the pairings in a race, from the first push off the grid to the way a drift charges.',
+    tiles(cast.map(d=>tile('driving/'+d.key,'studio/'+d.id+'-side',d.kart+' #'+d.number,d.name)))),
   h('Comparing the field',tuning,
     table(['Kart',...labels],cast.map(d=>[link('driving/'+d.key,d.kart),...d.stats.map(factor)]),'All race kart multipliers','numbers tuning')),
   h('Where the difference shows',
@@ -76,7 +83,7 @@ const karts=page('driving/karts','Kart overview & differences',
 function kart(d){
   const [,,,identity,body,handling]=notes[d.id];
   const at='studio/'+d.id+'-';
-  return page('driving/'+d.key,d.kart+' #'+d.number,identity,
+  const record=page('driving/'+d.key,d.kart+' #'+d.number,identity,
     gallery([['side','Profile'],['front','Front'],['rear','Rear three-quarter'],['hero','Driver’s side']]
       .map(([id,label])=>[at+id,d.name+' · '+d.kart+' · '+label])),
     h('In a race',handling,
@@ -91,5 +98,7 @@ function kart(d){
       `${link('characters/'+d.id,d.name)} drives the ${d.kart.toLowerCase()}. The angle study below explores the shape from several sides. The views above come from Model Studio.`,
       media('/art/studies/'+d.study,d.kart+' · Original angle study')),
     ['art/README.md','art/studies/'+d.study,'apple/Geometry/ParkGeometry.swift',race]);
+  record.group='Individual karts';
+  return record;
 }
 export default [handling,drift,landing,karts,...cast.map(kart)];

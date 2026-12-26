@@ -12,13 +12,28 @@ const from=p=>readFileSync(join(base,p),'utf8');
 const docs=JSON.parse(from('index.js').slice('window.bookIndex='.length,-1));
 const pages=new Map(),assets=new Set();
 let links=0, photos=0, clips=0, sounds=0;
-assert.equal(docs.length,60);
-assert.equal(new Set(docs.map(d=>d.chapter)).size,12);
+const articles=docs.filter(d=>d.number!==null);
+assert.deepEqual(articles.map(d=>d.number),Array.from({length:60},(_,i)=>i+1));
+const chapters=docs.filter(d=>d.overview);
+assert.equal(chapters.length,12);
+assert.equal(new Set(chapters.map(d=>d.chapter)).size,chapters.length);
+assert(docs.every(d=>d.number||d.overview));
+for(const path of ['/','/characters/overview/','/driving/karts/']){
+  assert(chapters.some(ch=>ch.path===path && ch.number),path+' must reuse the existing overview');
+}
 assert.equal(new Set(docs.map(d=>d.path)).size,docs.length);
 assert.equal(docs.find(d=>d.path==='/progression/freestyle/').title,'Earn all Freestyle stamps');
-for(const [i,{path,number,subjects}] of docs.entries()){
+for(const [i,{path,chapter,overview,subjects}] of docs.entries()){
   const html=from(path+'index.html');
-  assert.equal(i+1,number);
+  const home=chapters.find(d=>d.chapter===chapter);
+  assert.equal(home.title,chapter);
+  assert.equal(html.match(/<a href="([^"]+)" class="trail"/)?.[1],home.path,path);
+  if(overview){
+    const body=html.split('<div class="story">')[1].split('<nav aria-label="Turn page"')[0];
+    for(const item of docs.filter(d=>d.chapter===chapter&&!d.overview)){
+      assert(body.includes('href="'+item.path+'"'),path+' missing '+item.path);
+    }
+  }
   assert(!/\b(?:undefined|NaN|FIXME|TODO|TBD)\b/.test(html),path);
   const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Duplicate id in '+path);
@@ -28,6 +43,9 @@ for(const [i,{path,number,subjects}] of docs.entries()){
   assert.deepEqual(current,[path],path);
   const nav=html.split('<nav aria-label="Chapters">')[1].split('</nav>')[0];
   assert.deepEqual([...nav.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),docs.map(d=>d.path),path);
+  const heads=[...nav.matchAll(/<a href="([^"]+)"[^>]* class="chapter-link">.*?<\/a>\s*<details name="chapters"( open)?>\s*<summary aria-label="Pages in /g)];
+  assert.deepEqual(heads.map(m=>m[1]),chapters.map(ch=>ch.path),path);
+  assert.deepEqual(heads.filter(m=>m[2]).map(m=>m[1]),[home.path],path);
   for(const [rel,j] of [['prev',i-1],['next',i+1]])assert.equal(html.match(new RegExp('rel="'+rel+'" href="([^"]+)"'))?.[1],docs[j]?.path,path);
   pages.set(path,{html,ids:new Set(ids)});
 }
@@ -90,7 +108,7 @@ verifyUsage('assets','/images');
 verifyUsage('movies','/movies');
 verifyUsage('music','/sound');
 execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/races-4k.json','--4k','--all-courses'],{stdio:'inherit'});
-console.log(`Checked ${pages.size} pages, ${links} internal links, ${photos} 4K stills, ${clips} 4K clips and ${sounds} audio samples.`);
+console.log(`Checked ${articles.length} numbered pages and ${chapters.length} overviews, ${links} internal links, ${photos} 4K stills, ${clips} 4K clips and ${sounds} audio samples.`);
 if(process.argv.includes('--live')){
   const requests=[...pages.keys(),...assets];
   const total=requests.length;

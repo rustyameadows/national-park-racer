@@ -10,8 +10,9 @@
   const index=window.bookIndex;
   const activePage=one('[aria-current=page]');
   function centerChapter(){
-    if(activePage.offsetTop+activePage.offsetHeight>toc.scrollTop+toc.clientHeight-36||activePage.offsetTop<toc.scrollTop)
-      toc.scrollTop=activePage.offsetTop-toc.clientHeight*.36;
+    const current=activePage.getClientRects().length ? activePage : one('.chapter-link',activePage.closest('.chapter'));
+    const {top,bottom}=current.getBoundingClientRect();
+    if(bottom>toc.clientHeight-36||top<0)toc.scrollTop+=top-toc.clientHeight*.36;
   }
   if(!phone.matches)centerChapter();
   function menu(open,focus=true){
@@ -23,13 +24,11 @@
     if(open){centerChapter();one('.close-menu').focus({preventScroll:true});}
     else if(focus&&phone.matches)toggle.focus({preventScroll:true});
   }
+  // A restored article should open on its text, even if we left via the drawer.
+  window.addEventListener('pagehide',()=>{if(document.body.classList.contains('menu-open'))menu(false,false)});
   toggle.onclick=()=>menu(true);
   one('.close-menu').onclick=shade.onclick=()=>menu(false);
   phone.addEventListener('change',()=>menu(false,false));
-  const nav=all('.chapter');
-  nav.forEach(item=>item.addEventListener('toggle',()=>{
-    if(item.open) for(const other of nav) if(other!==item)other.open=false;
-  }));
   all('.fold').forEach(el=>{
     el.addEventListener('toggle',()=>{if(el.open) all('img',el).forEach(img=>img.loading='eager');});
   });
@@ -48,7 +47,8 @@
     target.scrollIntoView({block:'start'});
   }
   const foldText = s=>s.normalize('NFD').toLowerCase().replace(/[’'\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const pages=index.map(p=>({...p,name:foldText(p.title),all:foldText([p.title,p.chapter,p.content].join(' ')),
+  const pages=index.map(p=>({...p,name:foldText(p.title),alias:foldText(p.alias||''),
+    all:foldText([p.title,p.alias,p.chapter,p.content].join(' ')),
     subjects:p.subjects.map(s=>({...s,name:foldText(s.title)}))}));
   function find(){
     const text=foldText(query.value);
@@ -57,13 +57,14 @@
     const matches=[];
     for(const p of pages){
       if(!text){matches.push(p);continue}
-      let score=Number(text)===p.number?11:rank(p.name),best=null;
+      let score=Number(text)===p.number?11:Math.max(rank(p.name),rank(p.alias)),best=null;
+      if(p.overview&&score)score+=0.25;
       for(const s of p.subjects){
         const value=rank(s.name);
         if(value>score){score=value;best=s}
       }
       if(!score&&tokens.every(t=>p.all.includes(t)))score=p.all.includes(text)?2:1;
-      if(score)matches.push({number:p.number,score:score-(best ? .5 : 0),
+      if(score)matches.push({number:p.number,overview:p.overview&&!best,score:score-(best ? .5 : 0),
         path:p.path+(best?'#'+best.id:''),title:best?.title||p.title,chapter:best?p.title:p.chapter});
     }
     if(text)matches.sort((a,b)=>b.score-a.score);
@@ -75,7 +76,7 @@
     }
     for(const p of matches){
       const a=document.createElement('a');a.href=p.path;
-      for(const [tag,label] of [['small',String(p.number).padStart(2,'0')],['span',p.title],['small',p.chapter]]){
+      for(const [tag,label] of [['small',p.number?String(p.number).padStart(2,'0'):''],['span',p.title],['small',p.overview?'Chapter overview':p.chapter]]){
         const el=document.createElement(tag);el.textContent=label;a.append(el);
       }
       results.append(a);
