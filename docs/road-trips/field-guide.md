@@ -44,6 +44,8 @@ Store survey positions in projected metres. Declare EPSG, vertical datum or expl
 
 **Check visibility at speed and at rest.** Test at least one lower eye height and an actual or proposed chase height. State the heading, grid bearing, difference from the driver, near blockage and competing skyline. Change the station and repeat. Bare-earth visibility still leaves trees and walls to check. Date aerials by intersecting acquisition footprints rather than the download year. Use height-classified returns or sightline photographs to test trees and structures. A label can be accurate while the view from the road faces away.
 
+**Test an untimed stop on its own.** Compare a driving view with the direction a stopped visitor would choose. At the [Cades Cove meadow](../../geography/fieldwork/blue-ridge/cove/README.md), the distant ridge rises nearly 7° above the foreground to the south. Straight ahead, the lower eye misses it by 0.10°. Keep both observations with their camera heights, profiles, dates and limitations. Place the trigger for a future photo activity only after checking the viewpoint against trees and the running game.
+
 Use public approaches. Omit sensitive locations and private or restricted access, including exact coordinates that would expose them. Seek appropriate guidance before interpreting cultural sites. Real travel and vehicle access must never be inferred from our game. If evidence is missing, record exactly what is missing and the best supported alternative. Do not manufacture a camera, bridge height, legal status or asset license.
 
 ## 3 · Compare distinct local races

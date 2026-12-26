@@ -145,5 +145,61 @@
     "datum": "NAD83"
    }
   }
+ },
+ "cove": {
+  "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?where=Category%3D1&geometry=241000%2C3941000%2C249800%2C3946000&geometryType=esriGeometryEnvelope&inSR=26917&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=26917&f=json",
+  "bytes": 7467,
+  "sha256": "12b469ea4bc9492fc6d169706590b590b18121c8a15b320ba81e4afbdb788f8b",
+  "tiles": {
+   "173499": {
+    "name": "m_3508318_se_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   },
+   "173500": {
+    "name": "m_3508318_sw_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   },
+   "173523": {
+    "name": "m_3508326_ne_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   },
+   "173524": {
+    "name": "m_3508326_nw_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   }
+  }
+ },
+ "sugar-near": {
+  "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?inSR=26917&geometry=269350%2C3951700%2C270550%2C3952650&geometryType=esriGeometryEnvelope&where=Category%3D1&outFields=%2A&returnGeometry=true&outSR=26917&spatialRel=esriSpatialRelIntersects&f=json",
+  "bytes": 4900,
+  "sha256": "8a6915458f80469d98513711218b4d6e70dd3cff435a4d8fea10afedd3aa194f",
+  "tiles": {
+   "173505": {
+    "name": "m_3508320_ne_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   },
+   "173507": {
+    "name": "m_3508320_se_17_060_20210404",
+    "acquired": "2021-04-04",
+    "resolution_m": 0.6,
+    "vendor": "USDA-FSA-APFO",
+    "datum": "NAD83"
+   }
+  }
  }
 }

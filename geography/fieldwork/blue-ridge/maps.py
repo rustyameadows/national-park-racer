@@ -73,6 +73,7 @@ def explore():
     pts = []
     def add(key,area,label,xy,bearing,source,role):
         pts.append(feature(key,'Point',xy,title=label,area=area,source=source,role=role,
+                           E_m=round(float(xy[0]),3), N_m=round(float(xy[1]),3),
                            grid_bearing_trial_deg=bearing,**{'marker-color':'#285546'}))
     for r in rows('skyline/controls.csv'):
         trials = {'tunnel_view':('Tunnel Overlook',169,'bay study'),

@@ -1,0 +1,372 @@
+{
+  "source": "../smokies/observations.json",
+  "named_m": 16449.70906,
+  "connection_m": 385.46616,
+  "total_m": 16835.17522,
+  "coverage": {
+    "checked": 16837,
+    "sections": 3376,
+    "low_m": 520.352,
+    "high_m": 590.483,
+    "p95_abs_grade_pct": 10.4
+  },
+  "segments": [
+    {
+      "id": "RD676",
+      "start_m": 0.0,
+      "end_m": 109.27633,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD381",
+      "start_m": 109.27633,
+      "end_m": 329.08502,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD95",
+      "start_m": 329.08502,
+      "end_m": 1157.18417,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1271",
+      "start_m": 1157.18417,
+      "end_m": 1171.78107,
+      "reversed_from_record": true,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1270",
+      "start_m": 1171.78107,
+      "end_m": 1186.96661,
+      "reversed_from_record": true,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1252",
+      "start_m": 1186.96661,
+      "end_m": 1232.17212,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1251",
+      "start_m": 1232.17212,
+      "end_m": 1670.70236,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1255",
+      "start_m": 1670.70236,
+      "end_m": 1690.49582,
+      "reversed_from_record": true,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1254",
+      "start_m": 1690.49582,
+      "end_m": 1829.14317,
+      "reversed_from_record": true,
+      "entrance_link": false
+    },
+    {
+      "id": "RD94",
+      "start_m": 1829.14317,
+      "end_m": 1930.9656,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD383",
+      "start_m": 1930.9656,
+      "end_m": 1965.55534,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD384",
+      "start_m": 1965.55534,
+      "end_m": 1987.49943,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD678",
+      "start_m": 1987.49943,
+      "end_m": 2073.30082,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD679",
+      "start_m": 2073.30082,
+      "end_m": 2138.57334,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD113",
+      "start_m": 2138.57334,
+      "end_m": 3867.93595,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD705",
+      "start_m": 3867.93595,
+      "end_m": 4314.47482,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD387",
+      "start_m": 4314.47482,
+      "end_m": 4334.56908,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD114",
+      "start_m": 4334.56908,
+      "end_m": 4952.57674,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD116",
+      "start_m": 4952.57674,
+      "end_m": 5206.22846,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD680",
+      "start_m": 5206.22846,
+      "end_m": 5226.25483,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD389",
+      "start_m": 5226.25483,
+      "end_m": 5248.02795,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD367",
+      "start_m": 5248.02795,
+      "end_m": 5997.03738,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD368",
+      "start_m": 5997.03738,
+      "end_m": 6070.19117,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD370",
+      "start_m": 6070.19117,
+      "end_m": 6665.63152,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD115",
+      "start_m": 6665.63152,
+      "end_m": 7213.50433,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD707",
+      "start_m": 7213.50433,
+      "end_m": 7259.71738,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD626",
+      "start_m": 7259.71738,
+      "end_m": 7482.39555,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD372",
+      "start_m": 7482.39555,
+      "end_m": 7572.63197,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD681",
+      "start_m": 7572.63197,
+      "end_m": 8258.1782,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD102",
+      "start_m": 8258.1782,
+      "end_m": 9005.33916,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD98",
+      "start_m": 9005.33916,
+      "end_m": 9013.05307,
+      "reversed_from_record": true,
+      "entrance_link": false
+    },
+    {
+      "id": "RD1277",
+      "start_m": 9013.05307,
+      "end_m": 9289.72102,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD710",
+      "start_m": 9289.72102,
+      "end_m": 9747.28292,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD711",
+      "start_m": 9747.28292,
+      "end_m": 9779.2357,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD105",
+      "start_m": 9779.2357,
+      "end_m": 10968.60538,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD374",
+      "start_m": 10968.60538,
+      "end_m": 11039.00855,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD375",
+      "start_m": 11039.00855,
+      "end_m": 11079.9633,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD377",
+      "start_m": 11079.9633,
+      "end_m": 11982.72995,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD378",
+      "start_m": 11982.72995,
+      "end_m": 12006.15368,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD713",
+      "start_m": 12006.15368,
+      "end_m": 12899.57839,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD714",
+      "start_m": 12899.57839,
+      "end_m": 12944.9293,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD716",
+      "start_m": 12944.9293,
+      "end_m": 13357.94545,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD717",
+      "start_m": 13357.94545,
+      "end_m": 13393.4456,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD101",
+      "start_m": 13393.4456,
+      "end_m": 14054.87727,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD719",
+      "start_m": 14054.87727,
+      "end_m": 14585.61087,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD720",
+      "start_m": 14585.61087,
+      "end_m": 14618.9083,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD379",
+      "start_m": 14618.9083,
+      "end_m": 16449.70906,
+      "reversed_from_record": false,
+      "entrance_link": false
+    },
+    {
+      "id": "RD675",
+      "start_m": 16449.70906,
+      "end_m": 16598.25332,
+      "reversed_from_record": true,
+      "entrance_link": true
+    },
+    {
+      "id": "RD112",
+      "start_m": 16598.25332,
+      "end_m": 16786.84549,
+      "reversed_from_record": true,
+      "entrance_link": true
+    },
+    {
+      "id": "RD97",
+      "start_m": 16786.84549,
+      "end_m": 16813.56509,
+      "reversed_from_record": true,
+      "entrance_link": true
+    },
+    {
+      "id": "RD87",
+      "start_m": 16813.56509,
+      "end_m": 16835.17522,
+      "reversed_from_record": true,
+      "entrance_link": true
+    }
+  ]
+}

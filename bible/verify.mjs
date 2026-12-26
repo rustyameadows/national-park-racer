@@ -119,6 +119,10 @@ for(const [path] of registers.sources)assert(existsSync(join('..',path)),path);
 for(const id of Object.keys(cases)){
   const page=bodyOf(stops.find(s=>s.id===id).key);
   assert(page.includes('id="explore-study"'));
+  const choices=research('fieldbook.json').visits[id];
+  assert.equal(page.match(/data-visit=/g)?.length,choices.length);
+  for(const [key,,photo] of choices)assert(page.includes('data-scene="'+key+'"')&&page.includes('/field/orthos/'+photo+'.jpg'));
+  if(id==='great-smoky-mountains')assert(page.includes('id="valley"')&&page.includes('data-valley='));
   assert.equal(page.match(/data-choice=/g)?.length,2);
   for(const name of cases[id].pair){
     const match=page.split('id="option-'+name+'"')[1];

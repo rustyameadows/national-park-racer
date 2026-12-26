@@ -22,7 +22,8 @@ NEAR = REGISTRY["near"]
 OPTIONS = json.loads((HERE / "options.json").read_text())
 SOURCES = {'ridge':['old_x73y429','old_x73y428','old_x72y428'],
            'linn':['x42y400','x43y400'], 'peaks':['x62y415'],
-           'sugar':['x26y396','x27y396'], 'fork':['x27y396']}
+           'sugar':['x26y396','x27y396'], 'fork':['x27y396'],
+           'cove':['x24y395']}
 
 
 def write_json(file, obj):

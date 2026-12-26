@@ -53,7 +53,8 @@
       "Pilot Ridge",
       "Wilson Creek",
       "Tanawha",
-      "Stack Rock"
+      "Stack Rock",
+      "Beacon Heights"
     ],
     "great-smoky-mountains": [
       "Fighting Creek",
@@ -69,7 +70,11 @@
       "Place of a Thousand Drips",
       "Cable Mill",
       "Reagan Mill",
-      "Baskins Creek"
+      "Baskins Creek",
+      "Hyatt Lane",
+      "John Oliver",
+      "Bunting Branch",
+      "Lone Grove"
     ]
   },
   "registers": {
@@ -116,6 +121,15 @@
       "inputs",
       "time_sources",
       "tiles"
+    ],
+    "maps/explore.geojson": [
+      "features"
+    ],
+    "cove/road.geojson": [
+      "features"
+    ],
+    "cove/assembly.json": [
+      "segments"
     ]
   }
 }

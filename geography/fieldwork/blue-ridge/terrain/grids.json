@@ -155,6 +155,27 @@
       "samples_sha256": "ff4d145dd822ff4b34f0828b345c9fec23b389f01747e6a08b9d08af0b04ffee",
       "tif_sha256": "33f744b8a1c36ac3b437a35ec1c2af85dbbb69e60bb5b3a9031d65d4a32535a7",
       "webp_sha256": "5241a8915d97c4d96288eda07e5e34f4ad4f062607bf802732c05530479d200f"
+    },
+    "cove": {
+      "tiles": [
+        "x24y395"
+      ],
+      "bounds": [
+        241000,
+        3941000,
+        249800,
+        3946000
+      ],
+      "step_m": 5,
+      "shape": [
+        1000,
+        1760
+      ],
+      "valid": 1760000,
+      "total": 1760000,
+      "samples_sha256": "eaa950c1bcd41dcbb85979b493a20c43c7ef449320d922fd081a55df8274d4c7",
+      "tif_sha256": "e66407ef1a1e63694ae919b863e54680e027e541a8736fc6da2c90bcf9ca5dde",
+      "webp_sha256": "07895a51679decad3eb5a99846a896f584bd8afd8c8d8027a53b2ee5ba00e6fa"
     }
   }
 }

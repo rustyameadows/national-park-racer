@@ -128,7 +128,10 @@
     else if(fig.matches('.survey')){
       for(const key of ['line','metres','layer','zoom','trail'])if(fig.dataset[key])q.set(key,fig.dataset[key]);
     }else if(fig.matches('.deck-study'))q.set('station',fig.dataset.at);
-    else if(fig.matches('.archive-lookup'))q.set('find',one('input',fig).value);
+    else if(fig.matches('.visits'))q.set('point',fig.dataset.point);
+    else if(fig.matches('.valley-study')){
+      for(const key of ['stand','eye','az','base'])q.set(key,fig.dataset[key]);
+    }else if(fig.matches('.archive-lookup'))q.set('find',one('input',fig).value);
     copyLink(location.origin+location.pathname+'?'+q+'#'+fig.id);
   };
   one('.image-link').onclick=()=>copyLink(location.origin+location.pathname+'#'+active.slides[active.i].id,viewer);

@@ -413,5 +413,155 @@
         }
       ]
     }
+  },
+  "visits": {
+    "skyline-drive": [
+      [
+        "buck_paved",
+        "Buck Hollow",
+        "buck",
+        760,
+        "Turn east-northeast toward the valley at dawn. The kart is already travelling south past the view."
+      ],
+      [
+        "tunnel_view",
+        "Tunnel Overlook",
+        "tube-b",
+        620,
+        "Walk from the paved bay toward the inside of the low wall. Use the tunnel mouth to place the turn."
+      ],
+      [
+        "hazel_view",
+        "Hazel Mountain",
+        "buck",
+        740,
+        "The rocks are close to the viewer. Keep their edges in front of the more distant ridges."
+      ],
+      [
+        "thor_camera",
+        "Thorofare",
+        "thorofare-c",
+        720,
+        "Start at the high bay and turn toward the long shoulder. Compare this position with the driving line under the trees."
+      ]
+    ],
+    "peaks-of-otter": [
+      [
+        "LAK-15",
+        "Sharp Top across the lake",
+        "peaks-c",
+        610,
+        "Look down the lake from the north shore. The island sits between the viewer and the high ground beyond."
+      ],
+      [
+        "LAK-1250",
+        "West meadow",
+        "abbott-plan",
+        575,
+        "Turn toward the island from the west side. The lodge now sits beyond the water."
+      ],
+      [
+        "36530551",
+        "Lodge entry",
+        "peaks-c",
+        525,
+        "Follow the turnoff toward the lodge. The point marks where the roads meet. Parking and the path to the water are separate."
+      ]
+    ],
+    "linn-cove-viaduct": [
+      [
+        "37720632",
+        "Rough Ridge",
+        "rough",
+        850,
+        "Leave the road for the parking area. Start the walk from the trail entrance, away from the traffic lane."
+      ],
+      [
+        "37/2764221-100",
+        "Looking back",
+        "rough",
+        1020,
+        "On the trail, turn west-southwest toward the measured reversal of the bank. Trees may screen the deck."
+      ],
+      [
+        "37720629",
+        "South approach",
+        "linn",
+        740,
+        "The spur joins the Parkway here. Keep a separate surface for any future walk below the deck."
+      ],
+      [
+        "37721298",
+        "Beacon Heights",
+        "beacon-near",
+        810,
+        "The turnout lies beyond the proposed finish. Follow the signed walking route from here toward open rock."
+      ]
+    ],
+    "great-smoky-mountains": [
+      [
+        "TH1",
+        "Fighting Creek trailhead",
+        "sugar-field",
+        940,
+        "The park trail begins closer to the visitor area than the racing grid. Retain that approach for the walk."
+      ],
+      [
+        "HO43",
+        "John Ownby Cabin",
+        "cabin",
+        500,
+        "The historic cabin stands away from the timed line. The building, the photograph and the passing kart have three distinct positions."
+      ],
+      [
+        "TS194",
+        "Cataract Falls sign",
+        "sugar-field",
+        900,
+        "Return through this junction after the falls walk. The sign marks a choice of paths."
+      ],
+      [
+        "PK349",
+        "First overlook",
+        "fork-field",
+        920,
+        "Use a separate turnout on the one-way road. Leave the full width of the main lane available on the long climb."
+      ],
+      [
+        "PK350",
+        "Third marker",
+        "fork-field",
+        920,
+        "Look back through the trees from the parking pocket. Rejoin the road in its continuing direction."
+      ],
+      [
+        "TH16",
+        "Trillium Gap Trail",
+        "fork-field",
+        920,
+        "The walk toward Grotto Falls begins at this trailhead. Use the same trail to return to the kart."
+      ],
+      [
+        "VC6",
+        "Cades Cove arrival",
+        "cove",
+        3100,
+        "The orientation shelter is off the road. The untimed valley visit starts separately from the forest circuit."
+      ],
+      [
+        "PK55",
+        "John Oliver access",
+        "cove-oliver",
+        1100,
+        "The trail runs north toward the cabin, about 350 m from the road. Keep the kart at the parking area."
+      ],
+      [
+        "P5",
+        "Cable Mill",
+        "cove-mill",
+        950,
+        "The area pin sits about 216 m from the mill itself. Place the walking approach from the parking evidence."
+      ]
+    ]
   }
 }

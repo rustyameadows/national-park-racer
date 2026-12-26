@@ -5,7 +5,7 @@ import {related} from './atlas.mjs';
 
 const root='geography/fieldwork/blue-ridge/';
 const get=name=>JSON.parse(read(root+name));
-const {stops,lines}=get('fieldbook.json');
+const {stops,lines,visits:labels}=get('fieldbook.json');
 const options=get('options.json');
 const images=get('data/photos.json').photos;
 const {aerial}=get('data/rasters.json');
@@ -18,7 +18,7 @@ const draw=points=>'M'+points.map(v=>v.join(',')).join(' ');
 export const file=(src,name)=>`<a href="https://github.com/rustyameadows/national-park-racer/blob/main/${src}" target="_blank" rel="noreferrer">${esc(name)} ${icon('out')}</a>`;
 export const studyFor=id=>stops[id];
 export const researchRefs=id=>['docs/road-trips/research/'+(id??'trip/blue-ridge-run')+'/brief.md',root+'README.md',root+'METHOD.md',root+'data/photos.json',root+'data/rasters.json',
-  ...(id?[root+stops[id].study,root+'maps/'+id+'.geojson',...stops[id].pair.map(k=>root+'profiles/'+k+'.csv')]:[])];
+  ...(id?[root+stops[id].study,root+'maps/'+id+'.geojson',root+'maps/explore.geojson',...(id==='great-smoky-mountains'?[root+'cove/README.md',root+'cove/skyline.csv']:[]),...stops[id].pair.map(k=>root+'profiles/'+k+'.csv')]:[])];
 
 const caption={
   buck:'Buck Hollow at dawn · NPS / Neal Lewis',
@@ -222,6 +222,106 @@ export const fieldPhoto=id=>{
   const keys=stops[id].plates;
   return `<div class="field-photo">${gallery(keys.map(key=>[path(key),caption[key]]),'survey-photos').replace(/<img src="\/field\/plates\/(\w+)\.webp"/g,(tag,key)=>tag+` width="${images[key].width}" height="${images[key].height}"`)}${credit(keys)}</div>`;
 };
+// These are discrete observations. Do not interpolate a road between them.
+const visits=new Map(get('maps/explore.geojson').features.map(f=>[f.id,f.properties]));
+const trial=(name,title,photo,width,note)=>{
+  const {E_m,N_m,role,source,grid_bearing_trial_deg:angle}=visits.get(name);
+  const img=aerial[photo];
+  const [x,y,X,Y]=img.bounds;
+  const height=width*.68;
+  assert(x<E_m&&E_m<X&&y<N_m&&N_m<Y);
+  assert(width<=X-x&&height<=Y-y);
+  const a=E_m-x,b=Y-N_m;
+  const left=Math.max(0,Math.min(X-x-width,a-width*.5));
+  const top=Math.max(0,Math.min(Y-y-height,b-height*.5));
+  const unit=width/640;
+  const [path,...id]=source.split(' ');
+  return {name,title,photo,width,height,x:a,y:b,role,angle,source,id:id.join(' '),path,note,unit,
+    bounds:[left,top,width,height],img};
+};
+function viewpoints(place){
+  const controls=labels[place].map(v=>trial(...v));
+  const buttons=controls.map(({name,title},i)=>`<button type="button" aria-pressed="${!i}" data-visit="${esc(name)}">${esc(title)}</button>`).join('');
+  const scenes=controls.map(({name,title,photo,width,height,x,y,role,angle,note,img,bounds,unit,path,id},i)=>{
+    const line=angle==null?'':`<g transform="rotate(${angle})"><path d="M0 -67V-12 M-10 -52L0 -67 10 -52" stroke="#111" stroke-width="8"/><path d="M0 -67V-12 M-10 -52L0 -67 10 -52" stroke="#fff" stroke-width="4"/></g>`;
+    return `<div class="visit-scene" data-scene="${esc(name)}"${i?' hidden':''}>
+      <div class="survey-window"><svg class="visit-image" role="img" aria-label="${esc(title)} · north up" width="${width}" height="${height}" viewBox="${bounds.join(' ')}">
+        ${background('orthos/'+photo+'.jpg',img.bounds,img.bounds,'photo',true)}
+        <g transform="translate(${x} ${y}) scale(${unit})" fill="none" stroke-linecap="round" stroke-linejoin="round">${line}
+          <circle r="11" stroke="#111" stroke-width="3" fill="#ffce32"/><circle r="3" fill="#111"/></g>
+      </svg><span class="survey-north">↑ N</span></div>
+      <div class="map-note">USDA NAIP via USGS · ${img.date_candidates.join(' / ')} · ${format(width)} m across</div>
+      <h3>${esc(title)}</h3><p>${esc(note)}</p>
+      <div class="map-note">${esc(role[0].toUpperCase()+role.slice(1))}${angle==null?'':' · Trial bearing '+angle+'°'} · ${file(root+path,'Source '+id)}</div>
+    </div>`;
+  }).join('');
+  return `<figure class="visits" id="explore-views"><div class="visit-layout">
+      <div class="visit-points"><div class="profile-top"><strong>Local references</strong>${viewLink('this Explore reference')}</div>
+      <select aria-label="Choose a local observation">${controls.map(({name,title})=>`<option value="${esc(name)}">${esc(title)}</option>`).join('')}</select>
+      <div role="group" aria-label="Choose a local observation">${buttons}</div></div>
+      <div class="visit-stack" aria-live="polite">${scenes}</div></div>
+    <figcaption>Each point is a separate observation for Explore. An arrow shows a camera direction to try. ${file(root+'maps/explore.geojson','All observations')}</figcaption></figure>`;
+}
+
+function valley(){
+  const ground=read(root+'cove/ground.csv').trim().split('\n').slice(1).map(r=>r.split(','));
+  const rays=numeric('cove/skyline.csv');
+  const {bounds:box}=aerial.cove;
+  const [x,y,X,Y]=box;
+  const xy=r=>[round(r[1]-x),round(Y-r[2])];
+  const path=draw(ground.filter(r=>+r[15]===0).map(xy));
+  const entrance=draw(ground.slice(ground.findIndex(r=>+r[15]) - 1).map(xy));
+  const stations=ground.filter(r=>r.at(-1)).map(r=>{
+    const s=+r[0], [a,b]=xy(r);
+    const scans=[1.2,3.5].map(eye=>{
+      const seq=rays.filter(v=>v[0]===s&&v[1]===eye);
+      assert(seq.length===360&&seq.every((row,i)=>row[2]===i));
+      return seq.map(v=>[Math.max(v[4],v[6]),v[8],v[7]]);
+    });
+    return {s,x:a,y:b,heading:Math.round(+r[3])%360,scans};
+  });
+  const options=ground.filter(r=>r.at(-1)).map(r=>`<option value="${+r[0]}"${+r[0]===1000?' selected':''}>${esc(r.at(-1))}</option>`).join('');
+  return h('Cades Cove from the road',
+    'This valley is an untimed Explore proposal. At the east meadow, compare looking straight ahead with turning left toward the south. The low camera nearly grazes a rise when it faces along the road.',
+    `<figure class="valley-study" id="valley" data-valley="${esc(JSON.stringify(stations))}">
+      <div class="profile-top"><label for="stand">Viewpoint</label>${viewLink('this valley view')}</div>
+      <select id="stand" aria-label="Cades Cove viewpoint">${options}</select>
+      <div class="valley-grid"><div>
+        <div class="survey-window"><svg class="visit-image" width="${X-x}" height="${Y-y}" viewBox="0 0 ${X-x} ${Y-y}" role="img" aria-label="Cades Cove road with a directional arrow">
+          ${background('orthos/cove.jpg',box,box,'photo',true)}
+          ${background('terrain/cove.webp',box,box,'land')}
+          <g fill="none" vector-effect="non-scaling-stroke">
+            <path d="${path}" stroke="#111" stroke-width="4" vector-effect="non-scaling-stroke"/>
+            <path d="${path}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            <path d="${entrance}" stroke="#ffd04a" stroke-width="2.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+          </g>
+          <g data-camera stroke="#111" stroke-width="24" stroke-linejoin="round" fill="#ffce32">
+            <path d="M0 0 L-180 -685 L0 -990 L180 -685Z" fill-opacity=".87"/>
+            <circle r="122"/><circle r="36" fill="#111"/>
+          </g></svg><span class="survey-north">↑ N</span></div>
+          <div class="map-note">White · named road. Yellow dashes · entrance links.</div>
+          <div class="survey-toolbar"><div class="survey-views" role="group" aria-label="Cades Cove map">
+            <button type="button" data-base="photo">Aerial</button><button type="button" data-base="land">Relief</button>
+          </div><button type="button" data-aim="heading">Face along road</button></div>
+        </div>
+        <div class="valley-horizon">
+          <div class="survey-views" role="group" aria-label="Eye height"><button type="button" data-eye="0">Low · 1.2 m</button><button type="button" data-eye="1">Chase · 3.5 m</button></div>
+          <div class="survey-key"><span>Foreground</span><span class="ink-key">Distant ridge</span></div>
+          <svg viewBox="0 0 600 185" preserveAspectRatio="none" role="img" aria-label="View over a 90 degree arc">
+            <path data-far fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            <path data-near fill="#e3e3e3" stroke="#777" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+            <path d="M300 0V185" stroke="#191919" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="bearing"><span>Turn the camera</span><strong data-angle></strong></div>
+          <input type="range" min="0" max="359" value="180" aria-label="View direction from grid north">
+          <div class="route-ends"><span>North</span><span>East</span><span>South</span><span>West</span><span>North</span></div>
+          <p data-margin></p>
+        </div>
+      </div>
+      <figcaption><span>90° field of view. Terrain only, before trees and buildings. The line at centre follows the arrow. USDA NAIP and USGS 3DEP.</span>${file(root+'cove/README.md','Valley study')}</figcaption>
+    </figure>`);
+}
+
 export function localStudy(id){
   const item=stops[id];
   return [
@@ -230,7 +330,9 @@ export function localStudy(id){
     id==='linn-cove-viaduct'?bridgeStudy():'',
     h('Explore study',
       `<div class="survey-visits">${item.explore.map(([title,description])=>`<div><h3>${esc(title)}</h3><p>${esc(description)}</p></div>`).join('')}</div>`,
+      viewpoints(id),
       id==='great-smoky-mountains'?fieldPhoto(id):''),
-    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson','Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
+    id==='great-smoky-mountains'?valley():'',
+    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson',root+'maps/explore.geojson',...(id==='great-smoky-mountains'?[root+'cove/README.md',root+'cove/skyline.csv']:[]),'Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
   ].join('\n');
 }

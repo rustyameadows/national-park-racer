@@ -134,11 +134,75 @@ def deck():
     check(sum(l*r<0 for l,r in zip(bank,bank[1:]))==2,'Recheck bank changes')
 
 
+def check_visits(study):
+    pins = {p['id']:p['properties'] for p in read('maps/explore.geojson')['features']}
+    chart = [item for group in study['visits'].values() for item in group]
+    check(set(study['visits'])==set(study['stops']), 'Explore stop order')
+    check(len(pins)==len(chart)==20 and {r[0] for r in chart}==set(pins),'Explore references')
+    for key, label, photo, width, note in chart:
+        pin = pins[key]
+        box = REGISTRY['aerial'][photo]['bounds']
+        check(inside(box,pin['E_m'],pin['N_m']) and width<=box[2]-box[0] and
+              width*.68<=box[3]-box[1], 'Explore crop '+key)
+        check(label and note and (HERE/pin['source'].split()[0]).is_file(),key)
+        angle = pin['grid_bearing_trial_deg']
+        check(angle is None or 0<=angle<360,key+' orientation')
+
+    # Independent check of directed joins and lengths from the original vertices.
+    cove = read('cove/assembly.json')
+    raw = read('smokies/observations.json')
+    first = end = None
+    length = 0.
+    spans = cove['segments']
+    check(len(spans)==len({r['id'] for r in spans})==51,'Cove segment count')
+    check([s['id'] for s in spans if s['entrance_link']]==['RD675','RD112','RD97','RD87'],'Return path')
+    for i,span in enumerate(spans):
+        key = span['id']
+        coords = raw[key]['en']
+        if span['reversed_from_record']:
+            coords = coords[::-1]
+        check(span['entrance_link']==(i>=47),key+' link flag')
+        check(end is None or end==coords[0],key+' road join')
+        check(abs(span['start_m']-length)<.00001,key)
+        if first is None:
+            first = coords[0]
+        end = coords[-1]
+        length += sum(math.dist(x,y) for x,y in zip(coords,coords[1:]))
+        check(abs(span['end_m']-length)<.00001,key)
+        if i==46:
+            check(abs(length-cove['named_m'])<.00001 and 326<math.dist(first,end)<328,'Cove gap')
+    check(first==end and abs(length-cove['total_m'])<.00001,'Cove closure')
+    trace = rows('cove/ground.csv')
+    check(len(trace)==cove['coverage']['sections'] and cove['coverage']['checked']==math.ceil(length)+1,
+          'Cove sample count')
+    check(abs(float(trace[-1]['axis_m'])-length)<.001,'Cove sampling limit')
+    check(all(trace[0][field]==trace[-1][field] for field in ['E_m','N_m','H_ground']),'Cove profile closure')
+    last = -1.
+    for r in trace:
+        s = float(r['axis_m'])
+        check(0<s-last<=5.001 and inside(REGISTRY['aerial']['cove']['bounds'],float(r['E_m']),float(r['N_m'])),
+              'Cove profile spacing and aerial')
+        check(all(0<float(v)<3000 for k,v in r.items() if k.startswith('H_')),'Cove cross section')
+        last = s
+    pos = [float(r['axis_m']) for r in trace if r['control']]
+    views = rows('cove/skyline.csv')
+    check(len(views)==len(pos)*2*360==5760,'Cove sweep coverage')
+    for i,v in enumerate(views):
+        check(float(v['axis_m'])==pos[i//720] and float(v['eye_m'])==[1.2,3.5][(i//360)%2]
+              and int(v['grid_deg'])==i%360,'Cove sweep direction')
+        check(2<=int(v['near_m'])<=500 and 510<=int(v['middle_m'])<=1995
+              and 2010<=int(v['far_m'])<=12000,'Cove sweep ranges')
+        delta = float(v['far_deg'])-max(float(v['near_deg']),float(v['middle_deg']))
+        check(abs(delta-float(v['margin_deg']))<.0002,'Cove skyline margin')
+    print(f"{len(pins)} Explore references · {len(trace):,} Cades Cove ground sections · {len(views):,} sightlines")
+
+
 def main():
     stops = check_sources()
     deck()
     options = read('options.json')
     study = read('fieldbook.json')
+    check_visits(study)
     results = read('profiles/results.json')['routes']
     check(stops==list(study['stops']) and set(results)==set(options)==set(study['lines']),"Stop inventory")
     check([i for s in stops for i in study['stops'][s]['pair']]==list(options),"Route order")

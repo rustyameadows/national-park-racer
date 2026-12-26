@@ -36,6 +36,12 @@
     3950550,
     278150,
     3955600
+   ],
+   "cove": [
+    241000,
+    3941000,
+    249800,
+    3946000
    ]
   },
   "tiles": {
@@ -1894,6 +1900,307 @@
       "d6be78372ffe112316b6128c6acae1dca5e44997fb3a7aa3c905c067a6a23fdb"
      ]
     ]
+   },
+   "x24y395": {
+    "id": "5eace50c82cefae35a247dd6",
+    "title": "USGS one meter x24y395 TN Eastern 2 16 B16 Del2 2016",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_Eastern_2_16_B16_Del2_2016/TIFF/USGS_one_meter_x24y395_TN_Eastern_2_16_B16_Del2_2016.tif",
+    "metadata": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_Eastern_2_16_B16_Del2_2016/metadata/USGS_one_meter_x24y395_TN_Eastern_2_16_B16_Del2_2016_meta.xml",
+    "metadata_sha256": "9e2e1f14a8aceb10eb3a507c923d9d3ddeb99310c2999f83c97a0b3b19917c28",
+    "dates": {
+     "pubdate": "20200330",
+     "begdate": "20160205",
+     "enddate": "20160404"
+    },
+    "bounds": [
+     239994.0,
+     3939994.0,
+     250006.0,
+     3950006.0
+    ],
+    "file_bytes": 495699465,
+    "ranges": [
+     [
+      0,
+      65535,
+      "ffa4862bec020870d7a82626c5583aab27d63ef551ca4d63f9e9e6cd0e088e78"
+     ],
+     [
+      272943238,
+      277110444,
+      "c8efae9ba9e4ca6fc56f627093651288925c3a866e6d7aa56d98437872001029"
+     ],
+     [
+      277110445,
+      281065352,
+      "38a226a1ed253a15c1925ce53c96a962bab95b734cb61c23a348d51d8b15dd00"
+     ],
+     [
+      281065353,
+      281845810,
+      "0fff81ae3a34dfdaab8f8e433d6b6f113bac0d074526e2fa0d7d32b2af19c59b"
+     ],
+     [
+      282611125,
+      286782372,
+      "05709b351a5d00af252a19b08e2a9b1d7d08f7820f7d734a94a4bdf3f7aec38d"
+     ],
+     [
+      286782373,
+      290780501,
+      "e0b5915a1a88e697ba182329dd2e325b4b0b36e3dd47e11906853b5a3c7da9d6"
+     ],
+     [
+      290780502,
+      291531088,
+      "4f8e9581e69e9b705f12be5a1e7fd6f72289a60f5821b953b1e0800c5d820e49"
+     ],
+     [
+      292318269,
+      296468103,
+      "d5037caed9d36caddb4cdd0e77d9745b793fb0ee57c85ca2a526e4aa85a6b8a7"
+     ],
+     [
+      296468104,
+      300549338,
+      "e7b5739ef12d3508338c59c51777bcc51c44e83f5cd4c4a342ea972178a283c7"
+     ],
+     [
+      300549339,
+      301280341,
+      "581aafebe3c3ba91c1d744e4e229a6e1e9dea3be7fc671e30fa2e928f3baaca6"
+     ],
+     [
+      302061350,
+      306199905,
+      "7f7cadd84a7c5c8f1ab0c3d7b71a08310a0872466fb6955908b16900d08d60af"
+     ],
+     [
+      306199906,
+      310204946,
+      "fb06d00a007ff6c1b153ce761d5d5592d8bcb7a09960cf49bdef3976fda0e5ba"
+     ],
+     [
+      310204947,
+      310969625,
+      "de8be4cb72c20a39ef4d25890a44ba54ccecf93d739200abcec33d6765c5c338"
+     ],
+     [
+      311730342,
+      315919185,
+      "3d3077fbe9c4144c46156007507586d546426325f7e123cb47ac13f51a6324b9"
+     ],
+     [
+      315919186,
+      319893747,
+      "3aa80eab37a15287849684e6f1b4a5ce721daa5ed70cd357ad7736b153abe007"
+     ],
+     [
+      319893748,
+      320664788,
+      "27db9fe6c9711c6a7f3870930b52bc768877878ece37e4ea69f399eaf8eb06fd"
+     ],
+     [
+      321448851,
+      325633284,
+      "9440d2faca9b60f2845086059b30fd03f259d813e719934117cadad687172023"
+     ],
+     [
+      325633285,
+      329599115,
+      "a626222e908f8deabff0d1c923bfc41af628242ed2eb6f8147353ccf3fe091d1"
+     ],
+     [
+      329599116,
+      330368634,
+      "916db2e6be15a03349461568a3f22c3521efc86880cb7a3a43ed84487063b61a"
+     ],
+     [
+      331141862,
+      335216457,
+      "06eec020b378a9ec80b62f7cb7a2405f04f38cc2233b54ea4ca0bba681ea8698"
+     ],
+     [
+      335216458,
+      339355691,
+      "848c7b03b16937dc5ee83e58cd0b3c27625361717ca29a90a4f90e60261aaeb1"
+     ],
+     [
+      339355692,
+      339859871,
+      "3725b93f4858d5a207c30950eef7c1821472796dc8c2f5eb8be07206a4324f80"
+     ],
+     [
+      340657073,
+      344834570,
+      "654afe54bb095782e2bb2f8a86aa722c82b8009182edd9f9a82ab9d51f1bbc0d"
+     ],
+     [
+      344834571,
+      348794986,
+      "728358e5680e2ed055aaa390dae5f8337b1e9953601fb0f9f4a6b6b5cb42200b"
+     ],
+     [
+      348794987,
+      349056402,
+      "4a2b9055248bcbbb2964f8b15ea6a947664ea0ed921cd74b263e2a24c861f00c"
+     ],
+     [
+      349835626,
+      353934574,
+      "941462de8ba90b2272bcee9f26c1d7ee235865cafc3a59fe903aab6025a4da88"
+     ],
+     [
+      353934575,
+      358075933,
+      "ea1505a3a6a904f26f081c39cf5632a0d2fd07bc69f07e696d16c619777bb428"
+     ],
+     [
+      358870693,
+      363004299,
+      "97e35d0af72173724498000db84032bc9a18474ec5026b88e9ad7a16ef29ec19"
+     ],
+     [
+      363004300,
+      366866871,
+      "368e4dcb077ee21a2459429a930454ba40f7046411cbde267b1aaaf1359f4223"
+     ],
+     [
+      367653733,
+      371721138,
+      "a6be3d0549e1c9eab5bf45f2cd314b19a0881b23f097058925cdb9fb382bf6a6"
+     ],
+     [
+      371721139,
+      375539860,
+      "d8031fd359af0daf3214f480ab3b9895d880093b50de713bec88e65f98c11070"
+     ],
+     [
+      376326469,
+      380428099,
+      "3c9c75dac5e505185745dbb359a7652d1a8700f68ec6c348a2a90d8de8eb154d"
+     ],
+     [
+      380428100,
+      384084600,
+      "1b52af8b34923ae17e7e9dbf52abe9b810358605deabf98702dcb0cbd1b3d5b5"
+     ],
+     [
+      384849165,
+      388922678,
+      "8f034039ad0dfbf2d1deb61cac2645d14ff0c8e07f9225bd486530984e866908"
+     ],
+     [
+      388922679,
+      392506762,
+      "9f2aa3c4e707e99f198d45b412a474d8fe6bea0e2af7b22bf21f63529341e912"
+     ],
+     [
+      393281303,
+      397455815,
+      "a778a8a04c841c1dfbb8dac325fb3dba5423d280603470db2f12ac34af72a619"
+     ],
+     [
+      397455816,
+      400867974,
+      "6aabf0e09583c5693bbd207b723103e1d685f57e468d23a87e241860f8b91d94"
+     ],
+     [
+      401632555,
+      405627106,
+      "026ff6c4d0fe05c128bacc657b00aa62f86bd32847a0689ffea11071a9203e72"
+     ],
+     [
+      405627107,
+      409372081,
+      "95831fc4875dc69815214149f7d6de2b299497aefaef9d44cacf6d6068778d08"
+     ],
+     [
+      410129325,
+      414253109,
+      "611939789a071940701401acd3e3d50e48d78e7bd3532f7cf050dce42e0b8c00"
+     ],
+     [
+      414253110,
+      418332161,
+      "ce6cb15073aac6783356a8f0e25ae12c0f9df919e9b55e68d89c4ad8069689e8"
+     ],
+     [
+      419083588,
+      423104559,
+      "0f56e04e7e88dc1635531e39ab026a18f188a1ce61b12e407e6acc8ccbee921f"
+     ],
+     [
+      423104560,
+      427180132,
+      "88bfe4a21b399cb0275f58988807c7467183d042000053168ec765fb927cdd83"
+     ],
+     [
+      427180133,
+      427429320,
+      "2946248b5524a69312a97a60f32d1df72125d833aff08c8078c595e11e39fd4b"
+     ],
+     [
+      428176597,
+      432346300,
+      "e20f9609417d3196419bb3cb2efad4a88a899e7d619573c74c789a78ef5b7208"
+     ],
+     [
+      432346301,
+      436343380,
+      "a3c2a6233c15d508692c2f545d164fc9cbd83f4dfc99d40952b38b51387cc22f"
+     ],
+     [
+      436343381,
+      436851215,
+      "fb4f930015e511e3cb43c853d261523600d229228d8ae32c4b1389d5d515f12d"
+     ],
+     [
+      437573068,
+      441763462,
+      "a56bc674f8d39d6b4f727c18576be57ed53183572bfeb71a02d94c377ec124cc"
+     ],
+     [
+      441763463,
+      445801792,
+      "20be29bc2e078cf15f0ace0fd65f79a077f81c1b3e76af909503d099649ee654"
+     ],
+     [
+      445801793,
+      446323118,
+      "70213ca91cb4715fc8aadb90ed1187917718a648579f6d97f7577a5b571f63f9"
+     ],
+     [
+      447055732,
+      451048472,
+      "f3b2808479a1b0421a26277c392d4d6b8e1f4c7c893834dd27fdfda5f44983f2"
+     ],
+     [
+      451048473,
+      455100155,
+      "153a9684f434e71b2db71d6f53dc94c07dafd5b526726a32f31bd94c3576ee17"
+     ],
+     [
+      455100156,
+      455858040,
+      "a6883f5598e4a2829532f126cb0cd1d4f965820c66416526dfd44e5e224b2fd2"
+     ],
+     [
+      456604080,
+      460702634,
+      "b5cd895169237ac9fb7c0fa43648f23b760f17011c6040b0914729a0e4bb5268"
+     ],
+     [
+      460702635,
+      464802707,
+      "204b0fcfe6648822def1e9fd681a620c310db69e6f1a42a9156b18fe66c9583d"
+     ],
+     [
+      464802708,
+      465574435,
+      "297ce110b9088862036e9d005dc14055bb666c17f9ae812e94e55ceedbf0f6ba"
+     ]
+    ]
    }
   }
  },
@@ -2385,6 +2692,152 @@
    ],
    "date_candidates": [
     "2021-04-04"
+   ]
+  },
+  "cove": {
+   "bounds": [
+    241000,
+    3941000,
+    249800,
+    3946000
+   ],
+   "step": 4,
+   "size": "2200,1250",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=241000%2C3941000%2C249800%2C3946000&bboxSR=26917&imageSR=26917&size=2200%2C1250&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "4a5872f8872eeff2225c60a74eca78bba31693730c20a08c5c03308c4f066e30",
+   "bytes": 635464,
+   "catalog": "cove",
+   "candidates": [
+    "173499",
+    "173500",
+    "173523",
+    "173524"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "cove-oliver": {
+   "bounds": [
+    246100,
+    3943250,
+    247400,
+    3944550
+   ],
+   "step": 0.5,
+   "size": "2600,2600",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=246100%2C3943250%2C247400%2C3944550&bboxSR=26917&imageSR=26917&size=2600%2C2600&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "e7f1237bd5d15233a70420ff342b048fdac147e27f303dabe7dbd175157e1350",
+   "bytes": 984159,
+   "catalog": "cove",
+   "candidates": [
+    "173523"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "cove-hyatt": {
+   "bounds": [
+    243250,
+    3942400,
+    245650,
+    3944800
+   ],
+   "step": 1,
+   "size": "2400,2400",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=243250%2C3942400%2C245650%2C3944800&bboxSR=26917&imageSR=26917&size=2400%2C2400&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "d95ac3fec7a3ba0af00052c508d387702f2e77caadf937f9bb49112fc961ea8c",
+   "bytes": 976732,
+   "catalog": "cove",
+   "candidates": [
+    "173523",
+    "173524"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "cove-mill": {
+   "bounds": [
+    241800,
+    3941250,
+    242900,
+    3942350
+   ],
+   "step": 0.5,
+   "size": "2200,2200",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=241800%2C3941250%2C242900%2C3942350&bboxSR=26917&imageSR=26917&size=2200%2C2200&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "07c58451d167646c8af0166d44299978a8fd48ab4b074e1b4c1cb124b803cc09",
+   "bytes": 696941,
+   "catalog": "cove",
+   "candidates": [
+    "173524"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "sugar-field": {
+   "bounds": [
+    269250,
+    3951450,
+    270950,
+    3953150
+   ],
+   "step": 2,
+   "size": "850,850",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=269250%2C3951450%2C270950%2C3953150&bboxSR=26917&imageSR=26917&size=850%2C850&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "ed368aa29dc1287bd7b12d4142ca311d4adabb326d29cca28eab98722ac4960e",
+   "bytes": 171653,
+   "catalog": "sugar-near",
+   "candidates": [
+    "173505",
+    "173507"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "fork-field": {
+   "bounds": [
+    275250,
+    3950600,
+    277850,
+    3952400
+   ],
+   "step": 2,
+   "size": "1300,900",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=275250%2C3950600%2C277850%2C3952400&bboxSR=26917&imageSR=26917&size=1300%2C900&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "f43e4dcda97d99f9024158324aac7fdeecb699ef9d6c23669f5f6dcdafa4d1c2",
+   "bytes": 262240,
+   "catalog": "fork",
+   "candidates": [
+    "173510",
+    "173512"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "beacon-near": {
+   "bounds": [
+    424800,
+    3993200,
+    425700,
+    3994100
+   ],
+   "step": 1,
+   "size": "900,900",
+   "bytes": 285926,
+   "sha256": "a8517fcf64594dff8e022a4982cdd26568a5b4a4269c93357df2f687aa1874e6",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=424800%2C3993200%2C425700%2C3994100&size=900%2C900&bboxSR=26917&imageSR=26917&format=jpg&f=image&bandIds=0%2C1%2C2&interpolation=RSP_BilinearInterpolation",
+   "catalog": "linn2",
+   "candidates": [
+    "113020"
+   ],
+   "date_candidates": [
+    "2022-10-04"
    ]
   }
  },

@@ -3,7 +3,7 @@
 async page=>{
   page.setDefaultTimeout(6000);
   const world=new URL('/world/',page.url());
-  const errors=[],report={profiles:0,moments:0,bookmarks:0,sites:0};
+  const errors=[],report={profiles:0,moments:0,visits:0,bookmarks:0,sites:0};
   const check=(ok,note)=>{if(!ok)errors.push(note)};
   const visit=async path=>{
     await page.goto(new URL(path,world).href,{waitUntil:'load'});
@@ -90,6 +90,39 @@ async page=>{
         await active.locator('[data-layer="photo"]').click();
         await active.locator('[data-zoom]').click();
         report.profiles++;
+      }
+      const views=page.locator('.visits');
+      const options=views.locator('select option');
+      for(let k=0;k<await options.count();k++){
+        if(await views.locator('select').isVisible())await views.locator('select').selectOption({index:k});
+        else await views.locator('[data-visit]').nth(k).click();
+        const point=await options.nth(k).getAttribute('value');
+        check(await views.locator('[data-scene]:visible').getAttribute('data-scene')===point,'Explore point '+point);
+        await widthCheck(point);
+        report.visits++;
+      }
+      const location=await views.getAttribute('data-point');
+      await copy(views);
+      check(await views.getAttribute('data-point')===location,'restored visit');
+      if(stop.endsWith('/grsm/')){
+        const valley=page.locator('.valley-study');
+        const angle=valley.locator('[data-margin]');
+        check((await angle.textContent()).includes('6.99° above'),'south view');
+        await valley.locator('[data-aim]').click();
+        check((await angle.textContent()).includes('0.10° below'),'forward view');
+        await valley.locator('[data-eye="1"]').click();
+        check((await angle.textContent()).includes('0.23° above'),'chase view');
+        const menu=valley.locator('select');
+        for(let k=0;k<await menu.locator('option').count();k++){
+          await menu.selectOption({index:k});
+          check((await angle.textContent()).includes('km away'),'valley reading '+k);
+          await widthCheck('valley '+k);
+        }
+        await valley.locator('[data-base="land"]').click();
+        await valley.locator('input').fill('181');
+        const margin=await angle.textContent();
+        await copy(valley);
+        check(await angle.textContent()===margin&&await valley.getAttribute('data-base')==='land','restored valley');
       }
       await visit(stop+'#option-'+await buttons.nth(1).getAttribute('data-choice'));
       check(await buttons.nth(1).getAttribute('aria-pressed')==='true','search link '+stop);

@@ -32,7 +32,7 @@ These controls compare the approach, defining feature and side or reverse view. 
 
 **Roaring Fork.** Visit the overlooks and stop for the Grotto Falls trail. Resume the one-way descent from the trailhead. Return to the entry through the map.
 
-**Cades Cove.** Keep the valley untimed. The meadow opens toward mountain ridges, with separate stops for the John Oliver area and Cable Mill. The historic buildings stay outside the driving line.
+**Cades Cove.** Keep the valley untimed. The meadow opens toward mountain ridges, with separate stops for the John Oliver area and Cable Mill. The historic buildings stay outside the driving line. The [valley survey](../../../../geography/fieldwork/blue-ridge/cove/README.md) and [rotating view](http://127.0.0.1:4178/world/courses/grsm/#valley) compare eight positions at two proposed eye heights. Look south at the east meadow. At the road heading the lower camera barely loses the distant ridge behind a rise.
 
 ## Reuse
 

@@ -139,6 +139,62 @@
     select(Math.max(0,panels.findIndex(p=>p.dataset.option===opening)));
   }
 
+  for(const fig of document.querySelectorAll('.visits')){
+    const scenes=all('[data-scene]',fig),buttons=all('[data-visit]',fig);
+    const menu=one('select',fig);
+    function select(index){
+      menu.selectedIndex=index;
+      scenes.forEach((panel,i)=>{
+        panel.hidden=i!==index;
+        pressed(buttons[i],i===index);
+      });
+      fig.dataset.point=scenes[index].dataset.scene;
+    }
+    menu.onchange=()=>select(menu.selectedIndex);
+    buttons.forEach((button,index)=>button.onclick=()=>select(index));
+    select(Math.max(0,buttons.findIndex(b=>b.dataset.visit===query.get('point'))));
+  }
+
+  for(const fig of document.querySelectorAll('.valley-study')){
+    const stations=JSON.parse(fig.dataset.valley);
+    const get=sel=>one(sel,fig);
+    const control=get('select'),slider=get('input');
+    let eye=query.get('eye')==='1'?1:0;
+    let base=query.get('base')==='land'?'land':'photo';
+    const compass=['N','NE','E','SE','S','SW','W','NW'];
+    const station=()=>stations.find(row=>row.s===Number(control.value));
+    if(stations.some(row=>row.s===Number(query.get('stand'))))control.value=String(+query.get('stand'));
+    if(query.has('az')&&Number.isInteger(+query.get('az')))slider.value=query.get('az');
+    const pitchMax=Math.ceil(Math.max(...stations.flatMap(s=>s.scans.flat(2).filter((_,i)=>i%3!==2))));
+    function draw(){
+      const {s,x,y,scans}=station();
+      const az=slider.valueAsNumber,rows=scans[eye];
+      const [foreground,ridge,range]=rows[az];
+      const delta=ridge-foreground;
+      const view=Array.from({length:91},(_,i)=>rows[(az-45+i+360)%360]);
+      // Keep a common vertical scale, including when the selected eye changes.
+      const points=k=>'M'+view.map((r,i)=>(600*i/90).toFixed(1)+','+(165-157*r[k]/pitchMax).toFixed(2)).join(' ');
+      get('[data-far]').setAttribute('d',points(1));
+      get('[data-near]').setAttribute('d',points(0)+'V195H0Z');
+      get('[data-camera]').setAttribute('transform',`translate(${x} ${y}) rotate(${az})`);
+      get('[data-angle]').textContent=az+'° '+compass[Math.round(az/45)%8];
+      const comparison=Math.abs(delta)<.005?'level with':Math.abs(delta).toFixed(2)+'° '+(delta>0?'above':'below');
+      const value=`${(range/1000).toFixed(2)} km away, the ridge sits ${comparison} the foreground.`;
+      get('[data-margin]').textContent=value;
+      slider.setAttribute('aria-valuetext',az+' degrees. '+value);
+      all('[data-eye]',fig).forEach(b=>pressed(b,+b.dataset.eye===eye));
+      all('[data-base]',fig).forEach(b=>pressed(b,b.dataset.base===base));
+      all('[data-back]',fig).forEach(b=>b.setAttribute('display',b.dataset.back===base?'inline':'none'));
+      Object.assign(fig.dataset,{stand:String(s),az:String(az),eye:String(eye),base});
+    }
+    slider.oninput=draw;
+    control.onchange=()=>{slider.value=station().heading;draw();};
+    get('[data-aim]').onclick=control.onchange;
+    for(const b of all('[data-eye]',fig))b.onclick=()=>{eye=+b.dataset.eye;draw();};
+    for(const b of all('[data-base]',fig))b.onclick=()=>{base=b.dataset.base;draw();};
+    draw();
+  }
+
   for(const fig of document.querySelectorAll('.deck-study')){
     const samples=JSON.parse(fig.dataset.deck);
     const get=sel=>one(sel,fig);
