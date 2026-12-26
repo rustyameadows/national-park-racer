@@ -1,0 +1,23 @@
+import {read,route} from './game.mjs';
+import assert from 'node:assert/strict';
+
+// East and south in metres from each game's local origin. All backdrops
+// are north-up. Keep the original grid spacing and pixel edge registration.
+export function terrain(code){
+  if(code==='JOTR')return {file:'valley.jpg',left:-275,top:-240,width:1600,height:1200,step:.4,aerial:true};
+  if(code==='BRCA')return {file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
+  if(['AMBO','KELS','ARTD'].includes(code)){
+    const {samples}=route(code);
+    const x=samples.map(s=>s.x),z=samples.map(s=>s.z);
+    const pad=code==='ARTD'?2304:1200,step=8;
+    const left=Math.floor((Math.min(...x)-pad)/step)*step;
+    const top=Math.floor((Math.min(...z)-pad)/step)*step;
+    return {file:code.toLowerCase()+'.webp',left:left-step/2,top:top-step/2,step,
+      width:Math.ceil((Math.max(...x)+pad-left)/step),height:Math.ceil((Math.max(...z)+pad-top)/step)};
+  }
+  const {rgb,dem}=JSON.parse(read('geography/tour/terrain/'+code+'/info.json'));
+  const {width,height,resolution:step,xmin,ymax}=rgb;
+  assert.equal(rgb.attribution,'USDA NAIP imagery via USGS The National Map');
+  return {file:code.toLowerCase()+'.webp',width,height,step,aerial:true,
+    left:xmin-(dem.xmin+dem.xmax)/2,top:(dem.ymin+dem.ymax)/2-ymax};
+}

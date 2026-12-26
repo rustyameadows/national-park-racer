@@ -10,8 +10,20 @@ test -f "$resources/default.metallib"
 mkdir -p "$bundle/MacOS" "$base/studio"
 ln -sfn "$resources" "$bundle/Resources"
 xcrun --sdk macosx clang++ -std=c++20 -O2 -c apple/Core/Explore.cpp -o "$base/explore.o"
+sources=(apple/Parkbound/[A-Z]*.swift apple/{Platform,Renderer,World,Geometry}/*.swift)
+# Atlas links choose the active pin in the browser. Suppress the initial gold
+# selection on this offscreen sheet only. Never write to the game sources.
+if [[ " $* " == *" --maps "* ]]; then
+  for i in "${!sources[@]}"; do
+    if [[ "${sources[$i]}" == apple/Platform/RoadMapArt.swift ]]; then
+      grep -q 'active=trips.index' "${sources[$i]}"
+      sed 's/active=trips.index/active = -1/' "${sources[$i]}" > "$base/RoadMapArt.swift"
+      sources[$i]="$base/RoadMapArt.swift"
+    fi
+  done
+fi
 xcrun --sdk macosx swiftc -swift-version 6 -O -parse-as-library -module-cache-path "$base/modules" -j 5 \
   -import-objc-header apple/Core/Explore.h "$base/explore.o" -lc++ -lz \
-  apple/Parkbound/[A-Z]*.swift apple/{Platform,Renderer,World,Geometry}/*.swift \
+  "${sources[@]}" \
   bible/tools/Studio.swift -o "$bundle/MacOS/Studio"
 "$bundle/MacOS/Studio" "$base/studio" "$@" --4k

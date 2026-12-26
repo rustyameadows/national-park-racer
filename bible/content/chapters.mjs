@@ -1,17 +1,12 @@
 import {esc, icon, num, photo} from '../src/blocks.mjs';
-import {courses, trips} from '../src/game.mjs';
+import {courses} from '../src/game.mjs';
+import {worldLead,worldGuide} from './world.mjs';
 
 // The three existing overviews own their original URLs. The other chapters
 // have an unnumbered illustrated contents page before their first article.
 export const openings = {
   vision: {entry:''},
-  world: {
-    lead:'The national map connects parks by road trip. Mojave Madness takes you from the granite at Hidden Valley to the bends of Artists Drive. Up close, a trail survey gives the course its shape.',
-    topics:{
-      map:['menus/united-states', `Follow ${trips.length} itineraries from one stop to the next. Each pin shows where you can race or explore.`],
-      'real-places':['utah/00-view','Compare a trail survey with the racing line and see how elevation and aerial imagery shape the terrain.']
-    }
-  },
+  world: {lead:worldLead,guide:worldGuide},
   characters: {entry:'characters/overview'},
   driving: {entry:'driving/karts'},
   racing: {
@@ -83,6 +78,7 @@ export const openings = {
 };
 
 export function chapterGuide({items,opening}){
+  if(opening.guide)return opening.guide;
   const cards=items.map(({key,title,number})=>{
     const [src,caption]=opening.topics[key.split('/').at(-1)];
     return `<a href="/${key}/"><img src="${photo(src)}" alt="" width="3840" height="2160" loading="lazy" decoding="async"><div><span class="page-no">${num(number)}</span><strong>${esc(title)}</strong>${icon('next')}<p>${esc(caption)}</p></div></a>`;

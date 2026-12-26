@@ -46,6 +46,138 @@ struct Studio {
                 }
             }
         }
+        if args.contains("--maps") {
+            _ = NSApplication.shared
+            DeskArt.register()
+            let roads = RoadTrips()
+            guard let catalog = roads.catalog else { throw ParkContentError.invalid("Road trips") }
+            struct Pin: Encodable {
+                let name, detail: String
+                let race, explore: String?
+                let center, box: [Double]
+            }
+            struct Sheet: Encodable {
+                let note: String?
+                let pins: [Pin]
+            }
+            var sheets = [String:Sheet]()
+            func record(_ key: String) throws {
+                try autoreleasepool {
+                    let pins = roads.pins
+                    let markers = RoadMap.markers(pins,route:roads.route)
+                    let points = markers.map { m in
+                        let p = pins[m.index], b = m.box
+                        return Pin(name:p.name,detail:p.detail,race:p.race,explore:p.explore,
+                                   center:[m.center.x,m.center.y],box:[b.minX,b.minY,b.width,b.height])
+                    }
+                    sheets[key] = Sheet(note:roads.route.map { RoadRegion.all[$0].note },pins:points)
+                    let map = RoadMap(trips:roads).buttonStyle(.plain).environment(\.displayScale,6.0)
+                    let renderer = ImageRenderer(content:map)
+                    renderer.scale = 6
+                    guard let image = renderer.cgImage, image.width == 4524, image.height == 2916,
+                          let bytes = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])
+                    else { throw ParkContentError.invalid(key) }
+                    try bytes.write(to:dest.appendingPathComponent(key+".png"))
+                    print(key, pins.count)
+                }
+            }
+            for (section, key) in [(RoadTrips.Section.trips,"trips"),(.races,"courses"),(.explore,"areas")] {
+                roads.open(section)
+                try record(key)
+            }
+            roads.open(.trips)
+            for (i,trip) in catalog.trips.enumerated() {
+                roads.openTrip(i)
+                try record(trip.id)
+            }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            try encoder.encode(sheets).write(to:dest.appendingPathComponent("atlas.json"))
+            if !args.contains("--field-views") { return }
+        }
+        if args.contains("--approaches") {
+            // The two alternate route files begin at game station 839 and
+            // 1387. Lift a race camera over each branch as the field reaches it.
+            let a = try DriveAssets.load(driver: 0, course: "JOTR")
+            let renderer = try Renderer(device: device, assets: a)
+            let session = try RaceSession(code:"JOTR",driver:0,mode:.watch,backRow:false,itemSeed:1,rules:.full)
+            var points = [(830.0, "sand"),(1400.0, "jump")]
+            for _ in 0..<6500 {
+                session.step(1/60)
+                let kart = session.karts[0]
+                guard let next = points.first, kart.station >= next.0 else { continue }
+                for (suffix,elevation,distance) in [("above",Float(1.49),Float(205)),("road",Float(0.43),Float(19))] {
+                    var camera = Chase.racing(kart)
+                    camera.elevation = elevation
+                    camera.distance = distance
+                    if suffix == "above" { camera.orbit = -camera.yaw }
+                    renderer.resetSampling(phase:0)
+                    try take(renderer,a.ground,kart.pose,camera,session)
+                    try save(next.1+"-"+suffix)
+                }
+                points.removeFirst()
+                if points.isEmpty { break }
+            }
+            guard points.isEmpty else { throw ParkContentError.invalid("Hidden Valley branches") }
+        }
+        if args.contains("--field-views") || args.contains("--approaches") {
+            _ = NSApplication.shared
+            DeskArt.register()
+            let register = "geography/fieldwork/joshua-tree/skull-rock/views.csv"
+            let rows = try String(contentsOfFile: register, encoding: .utf8).split(whereSeparator: \.isNewline)
+            let desert = try JSONDecoder().decode([String:[[Double]]].self,
+                from:Data(contentsOf:URL(fileURLWithPath:"web/gpu/parks/mojave/lenses.json")))
+            let parks = (args.contains("--field-views") ? ["SKUL","VOGS"] : []) +
+                        (args.contains("--approaches") ? ["AMBO","KELS","ARTD"] : [])
+            for code in parks {
+                let a = try DriveAssets.load(driver: 0, rivals: false, exploreCode: code)
+                let r = try Renderer(device: device, assets: a)
+                let drive = try Drive(ground: a.ground, defaults: nil)
+                let state = Dashboard(trip: Trip())
+                state.saveTrip = { _ in }
+                state.explore = drive.explore
+                state.exploreCode = a.ground.code
+                state.image = a.map
+                state.screen(.driving)
+                guard let stream = r.territory, let atlas = state.parkAtlas else { throw ParkContentError.invalid("Atlas") }
+                stream.attach(drive.explore, atlas: atlas)
+                r.conditions = state.conditions
+                func view(_ name: String, _ p: SIMD2<Double>, lift: Double, yaw: Double, pitch: Double, fov: Double) throws {
+                    if desert[code] != nil {
+                        try stream.prepareCapture(at:p)
+                    } else {
+                        try stream.travel(a.ground.toRegion(p))
+                        try stream.prepareCapture()
+                    }
+                    let eye = V3(Float(p.x), Float(a.ground.elevation(p) + lift), Float(p.y))
+                    let dir = normalize(V3(Float(sin(yaw)), Float(tan(pitch)), Float(-cos(yaw))))
+                    var camera = Chase()
+                    camera.sight = Sight(eye:eye, direction:dir, fov:Float(fov * .pi/180), showKart:false, shadowCenter:eye)
+                    r.resetSampling(phase:0)
+                    try take(r, a.ground, drive.pose, camera, explore:drive.explore)
+                    try save(name)
+                }
+                if let lens = desert[code]?.first {
+                    guard lens.count == 7 else { throw ParkContentError.invalid(code) }
+                    try view(code.lowercased(), [lens[0],lens[1]], lift:lens[4],
+                             yaw:atan2(lens[2]-lens[0],lens[1]-lens[3]), pitch:lens[5] * .pi/180, fov:lens[6])
+                } else if code == "SKUL" {
+                    // The register gives horizontal position, orientation and lens. Use standing eye height.
+                    for name in ["face","fork"] {
+                        guard let row = rows.first(where: { $0.hasPrefix(name + ",") }) else { throw ParkContentError.invalid(name) }
+                        let fields = row.split(separator: ",", maxSplits: 11)
+                        guard fields.count == 12, let x = Double(fields[4]), let z = Double(fields[5]),
+                              let yaw = Double(fields[8]), let pitch = Double(fields[9]), let lens = Double(fields[10])
+                        else { throw ParkContentError.invalid(name) }
+                        try view(name, [x,z], lift:1.6, yaw:yaw, pitch:pitch, fov:lens)
+                    }
+                } else {
+                    // Look down the two stacked bends from the survey's Moki overlook.
+                    try view("moki", [358,-48], lift:36, yaw:3.645, pitch:-0.305, fov:30)
+                }
+            }
+            return
+        }
         if args.contains("--photo-study") {
             _ = NSApplication.shared
             DeskArt.register()

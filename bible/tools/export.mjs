@@ -9,6 +9,7 @@ const list = process.argv.slice(2);
 if (!list.length) throw new Error('Supply one or more capture groups.');
 const groups = {
   racefilm: ['JOTR','YOSE'],
+  field: ['face','fork','moki','sand-road','sand-above','jump-road','jump-above','ambo','kels','artd'],
   study: ['day','golden','night','cases','assignments'],
   tricks: ['salute','roll','flip','short'].flatMap(move=>[move+'-air',move+'-land']),
   cover: ['JOTR-314-1','JOTR-435-0','ACAD-720-0','BRCA-1-0','MORA-314-0','YOSE-314-1','ACAD-720-1','BRCA-435-0','YOSE-720-0'],
@@ -30,7 +31,7 @@ let done=0;
 async function worker(){
   while(jobs.length){
     const [group,name]=jobs.shift();
-    const from='.work/'+(['cover','study','tricks'].includes(group)?'studio':group)+'/'+name+'.png';
+    const from='.work/'+(['cover','study','tricks','field'].includes(group)?'studio':group)+'/'+name+'.png';
     const to='assets/'+group+'/'+name.toLowerCase().replaceAll(' ','-')+'.webp';
     if(existsSync(to) && !process.env.REFRESH) continue;
     const fd=openSync(from,'r'),header=Buffer.alloc(24);

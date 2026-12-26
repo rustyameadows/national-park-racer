@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {repo,here,read,cast,courses,stampCount} from './src/game.mjs';
 import {documentHTML,url} from './src/template.mjs';
 import {openings,chapterGuide} from './content/chapters.mjs';
+import {atlasPages} from './content/places.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
@@ -25,6 +26,7 @@ for(const [name,file,expected] of layout){
   const opening=openings[file];
   assert.equal(articles.length,expected,file);
   const items=articles.filter(p=>p.key!==opening.entry);
+  if(file==='world')items.push(...atlasPages);
   const overview=opening.entry===undefined
     ? {key:items[0].key.split('/')[0],lead:opening.lead,number:null,refs:[]}
     : articles.find(p=>p.key===opening.entry);
@@ -33,9 +35,8 @@ for(const [name,file,expected] of layout){
   chapters.push(chapter);
   for(const page of [overview,...items]){
     page.chapter=chapter;
-    page.index=pages.length;
     if(page.number!==null){
-      page.number=++count;
+      page.number=page.kind?null:++count;
       assert(page.title && page.lead && page.html && page.refs.length, page.key);
       for(const ref of page.refs) assert(existsSync(join(repo,ref)),ref);
     }
@@ -47,6 +48,14 @@ for(const [name,file,expected] of layout){
   if(overview.number===null)overview.html=chapterGuide(chapter);
 }
 assert.equal(count,60);
+// Atlas pages have their own reading order. Continue from the second
+// World article to Characters in the numbered book.
+const book=pages.filter(p=>!p.kind);
+for(const list of [book,atlasPages]){
+  list.forEach((page,i)=>{page.prev=list[i-1];page.next=list[i+1];});
+}
+atlasPages[0].prev=atlasPages[0].chapter.overview;
+atlasPages.at(-1).next=atlasPages[0].chapter.overview;
 function target(file){
   const path=join(out,file);
   mkdirSync(dirname(path),{recursive:true});
@@ -75,13 +84,14 @@ const hasAllo=existsSync(allo);
 if(hasAllo)copyFileSync(allo,target('fonts/AlloVariable.ttf'));
 else console.warn('Using local Allo or the system fallback. Set ALLO_FONT to supply Allo Variable.');
 for(const name of ['Junicode2-Variable-Roman.woff2','Junicode2-Variable-Italic.woff2','OFL.txt']) asset('junicode-2/'+name,'fonts/'+name);
-write('book.css',readFileSync('src/book.css','utf8').replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
-for(const name of ['book.js','book.svg'])write(name,readFileSync('src/'+name));
+write('book.css',(readFileSync('src/book.css','utf8')+'\n'+readFileSync('src/world.css','utf8')).replace('/* Local face */',hasAllo?'url("/fonts/AlloVariable.ttf") format("truetype"),':''));
+asset('measurements/stone.bin','stone.bin');
+for(const name of ['book.js','world.js','stone.js','book.svg'])write(name,readFileSync('src/'+name));
 const search=[];
 for(const page of pages){
-  const html=documentHTML(chapters,pages,page,revision,version,hasAllo,count);
-  for(const [,folder,name] of html.matchAll(/(?:src|poster)="\/(images|art|movies|sound|game)\/([^"]+)"/g)){
-    const from={images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
+  const html=documentHTML(chapters,page,revision,version,hasAllo,count);
+  for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys)\/([^"]+\.[a-z0-9]+)"/g)){
+    const from={atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
       sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
     assert(!name.includes('..'));
     asset(join(from,name),folder+'/'+name);
@@ -94,8 +104,8 @@ for(const page of pages){
   }));
   const content=(page.lead+' '+page.html).replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
   search.push({path:url(page),title:page.title,alias:page.alias,chapter:page.chapter.name,
-    overview:page===page.chapter.overview,number:page.number,content,subjects});
+    overview:page===page.chapter.overview,number:page.number,kind:page.kind,content,subjects});
   write(join(page.key,'index.html'),html);
 }
 write('index.js','window.bookIndex='+JSON.stringify(search)+';');
-console.log(`${count} numbered pages, ${chapters.length} chapter overviews, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);
+console.log(`${count} numbered pages, ${atlasPages.length} atlas pages, ${chapters.length} chapter overviews, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);

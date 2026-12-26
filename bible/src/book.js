@@ -113,6 +113,19 @@
     }catch{window.prompt('Copy this link',href);}
   }
   one('.copy').onclick=()=>copyLink(location.href);
+  for(const button of all('.copy-view'))button.onclick=()=>{
+    const fig=button.closest('figure');
+    const q=new URLSearchParams();
+    if(fig.matches('.match')){
+      q.set('compare',fig.dataset.layout);
+      if(fig.dataset.layout==='slide')q.set('split',one('input',fig).value);
+    }else if(fig.matches('.trace')){
+      q.set('lines',fig.dataset.line);
+      q.set('focus',one('[data-view][aria-pressed="true"]',fig).textContent);
+    }else if(fig.matches('.sculpt'))q.set('angle',one('input',fig).value);
+    else if(fig.matches('.route-study'))q.set('metres',fig.dataset.at);
+    copyLink(location.origin+location.pathname+'?'+q+'#'+fig.id);
+  };
   one('.image-link').onclick=()=>copyLink(location.origin+location.pathname+'#'+active.slides[active.i].id,viewer);
   function zoom(on,x=.5,y=.5){
     box.classList.toggle('actual',on);
@@ -151,11 +164,12 @@
     const state={slides,i:0,step(n){
       const next=(this.i+n+slides.length)%slides.length;
       const focused=document.activeElement===slides[this.i];
-      slides[this.i].hidden=true;
+      const paired=figure.matches('.match');
+      if(!paired)slides[this.i].hidden=true;
       this.i=next;
       const f=slides[next];
       one('img',f).loading='eager';f.hidden=false;
-      one('figcaption>span',figure).textContent=f.dataset.caption;
+      if(!paired)one('figcaption>span',figure).textContent=f.dataset.caption;
       const count=one('.value',figure);
       if(count)count.textContent=`${String(next+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
       if(focused)f.focus({preventScroll:true});
@@ -169,15 +183,12 @@
       active=state;project();viewer.showModal();one('.close',viewer).focus();
     };
     figure.addEventListener('keydown',e=>{
+      if(figure.matches('.match'))return;
       if(slides.length>1&&['ArrowLeft','ArrowRight'].includes(e.key)){
         e.preventDefault();state.step(e.key==='ArrowLeft'?-1:1);
       }
     });
   }
-  all('[data-trace]').forEach(b=>b.onclick=()=>{
-    const graph=b.closest('figure');graph.dataset.line=b.dataset.trace;
-    all('[data-trace]',graph).forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
-  });
   if(location.hash)followHash();
   window.addEventListener('hashchange',followHash);
   const media=all('audio,video');

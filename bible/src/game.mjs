@@ -36,7 +36,7 @@ export const trips = json('docs/road-trips/catalog.json').trips;
 const routes = resolve(here,'.work/routes');
 mkdirSync(routes,{recursive:true});
 execFileSync('python3',['-B',resolve(repo,'apple/Tools/stage_routes.py'),repo,routes]);
-function line(code){
+export function route(code){
   const info = resolve(routes,code+'.json');
   const data = readFileSync(resolve(routes,code+'.dat'));
   const stage = existsSync(info) ? JSON.parse(readFileSync(info)) : null;
@@ -44,12 +44,23 @@ function line(code){
   const start = stage?.apron ?? 0;
   const scale = json('web/gpu/bundles/'+code+'.json').scale;
   const metres = stage?.length_gps ?? data.readFloatLE(24)/scale;
-  const xy = [];
-  for(let i=0; i<n; i+=Math.max(1,Math.floor(n/450))){
-    const j=(start+i)*28;
-    xy.push([data.readFloatLE(j),data.readFloatLE(j+8)]);
-  }
-  if (stage) xy.push([data.readFloatLE((start+n-1)*28),data.readFloatLE((start+n-1)*28+8)]);
+  // RaceRoute.swift stores scaled XYZ, survey station, turn, curvature and
+  // length/station. Omit each stage's apron and runoff. Close only circuits.
+  const samples = Array.from({length:n},(_,i)=>{
+    const at=(start+i)*28;
+    const [x,y,z]=[0,4,8].map(offset=>data.readFloatLE(at+offset)/scale);
+    const metresIn=stage ? data.readFloatLE(at+12) : i*metres/n;
+    return {x,y,z,metres:metresIn,station:stage?data.readFloatLE(at+24):i*metres*scale/n};
+  });
+  if(!stage)samples.push({...samples[0],metres,station:metres*scale});
+  assert(Math.abs(samples[0].metres)<.002 && Math.abs(samples.at(-1).metres-metres)<.002,code);
+  assert(samples.every((s,i)=>[s.x,s.y,s.z,s.metres].every(Number.isFinite)&&(!i||s.metres>samples[i-1].metres)),code);
+  return {stage,metres,samples};
+}
+function line(code){
+  const {stage,metres,samples}=route(code);
+  const stride=Math.max(1,Math.floor(samples.length/450));
+  const xy = samples.filter((_,i)=>!(i%stride)||i===samples.length-1).map(({x,z})=>[x,z]);
   const x=xy.map(p=>p[0]), y=xy.map(p=>p[1]);
   const cx=(Math.min(...x)+Math.max(...x))/2, cy=(Math.min(...y)+Math.max(...y))/2;
   const fit=Math.min(154/(Math.max(...x)-Math.min(...x)),90/(Math.max(...y)-Math.min(...y)));

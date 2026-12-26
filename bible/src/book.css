@@ -171,10 +171,6 @@ tbody th{font-weight:545}
 tbody tr:hover{background:#fafafa}
 .numbers :is(th,td):not(:first-child){text-align:end}
 .numbers th:first-child{min-width:9em}
-.trace{background:#f6f6f6;padding:1.6rem}
-.trace svg{display:block;width:100%;height:clamp(18rem,34vw,28rem)}
-.trace[data-line=course] .survey,.trace[data-line=survey] .course{display:none}
-.trace figcaption{align-items:center;flex-wrap:wrap;margin-top:1.5rem}
 .switch{display:inline-flex;gap:.28rem;font-size:.91rem}
 .switch button{padding:.5rem .8rem}
 .switch button[aria-pressed=true]{background:#111;color:#fff}
@@ -264,8 +260,6 @@ dialog::backdrop{background:#0006}
   figcaption>span{flex:1 1 10rem}
   .arrows{margin-inline-start:auto}
   .arrows button{width:2.05rem}
-  .trace{padding:1rem}
-  .trace svg{height:14rem}
   .turn div{font-size:1rem}
   .turn div .icon{display:none}
   .viewer-bar{padding:.5rem .85rem;gap:.25rem;flex-wrap:wrap;justify-content:flex-end}

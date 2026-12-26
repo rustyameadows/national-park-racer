@@ -9,7 +9,18 @@ function bookNav(chapters,page){
   const row=p=>`${anchor(p)}>${esc(p.nav??p.title)}</a>`;
   return chapters.map(chapter=>{
     const {name,number,overview,items}=chapter;
-    let body=items.filter(p=>!p.group).map(row).join('');
+    let body=items.filter(p=>!p.group&&(!p.kind||p.kind==='Index')).map(row).join('');
+    const journeys=items.filter(p=>p.kind==='Trip');
+    if(journeys.length){
+      const branches=journeys.map(p=>{
+        const entries=items.filter(s=>s.trip===p.trip&&s.stop);
+        return `<details class="karts journey"${p===page||entries.includes(page)?' open':''}>
+          <summary>${esc(p.title)}</summary>${anchor(p)}>Itinerary</a>${entries.map(s=>`${anchor(s)}>${s.stop}. ${esc(s.nav??s.title)}</a>`).join('')}</details>`;
+      }).join('');
+      const others=items.filter(p=>p.kind==='Circuit'&&!p.trip);
+      body+=`<details class="karts journeys"${page.trip?' open':''}><summary>Trips & stops</summary>${branches}</details>
+        <details class="karts"${others.includes(page)?' open':''}><summary>Other Quick Races</summary>${others.map(row).join('')}</details>`;
+    }
     for(const group of new Set(items.map(p=>p.group).filter(Boolean))){
       const members=items.filter(p=>p.group===group);
       body+=`<details class="karts"${members.includes(page)?' open':''}><summary>${esc(group)}</summary>${members.map(row).join('')}</details>`;
@@ -30,14 +41,13 @@ function step(target,dir){
 }
 function turn(target,dir){
   if(!target) return '<span></span>';
-  const label = target.number ? num(target.number) : 'Chapter '+num(target.chapter.number);
+  const label = target.kind ?? (target.number ? num(target.number) : 'Chapter '+num(target.chapter.number));
   return `<a href="${url(target)}"><small>${dir==='prev'?'Previous':'Next'} · ${label}</small><div>${dir==='prev'?icon('prev'):''}${esc(target.title)}${dir==='next'?icon('next'):''}</div></a>`;
 }
 
-export function documentHTML(chapters,pages,page,revision,version,hasAllo,count){
-  const {index,chapter,title,lead,refs}=page;
-  const prev=pages[index-1], next=pages[index+1];
-  const folio=page.number ? num(page.number)+' <i>/</i> '+count : 'Overview';
+export function documentHTML(chapters,page,revision,version,hasAllo,count){
+  const {chapter,title,lead,refs,prev,next}=page;
+  const folio=page.number ? num(page.number)+' <i>/</i> '+count : (page.kind??'Overview');
   const sources=refs.map(ref=>`<a href="${rootURL}${revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
   const identifiers=new Set();
   const body=page.html
@@ -64,6 +74,8 @@ ${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/font
 <link rel="stylesheet" href="/book.css">
 <script defer src="/index.js"></script>
 <script defer src="/book.js"></script>
+${chapter.overview.key==='world'?'<script defer src="/world.js"></script>':''}
+${page.key==='world/real-places'?'<script defer src="/stone.js"></script>':''}
 </head>
 <body>
 <a class="skip" href="#reading">Skip to page</a>
@@ -75,7 +87,7 @@ ${hasAllo?'<link rel="preload" as="font" type="font/ttf" crossorigin href="/font
   <nav aria-label="Chapters">${bookNav(chapters,page)}</nav>
 </aside>
 <main id="reading" tabindex="-1">
-  <article>
+  <article${chapter.overview.key==='world'?' class="world"':''}>
     <div class="running">
       <a href="${url(chapter.overview)}" class="trail"><span>${num(chapter.number)}</span>${esc(chapter.name)}</a>
       <div class="steps">${ctl('copy','Copy page link','copy')}<span class="folio">${folio}</span>${step(prev,'prev')}${step(next,'next')}</div>

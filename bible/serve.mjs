@@ -8,7 +8,7 @@ if(!process.argv.includes('--no-build')) await import('./build.mjs');
 const port=Number(process.env.PORT||4178);
 const base=realpathSync(fileURLToPath(new URL('_site/',import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
-  '.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.woff2':'font/woff2',
+  '.bin':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.woff2':'font/woff2',
   '.m4a':'audio/mp4','.wav':'audio/wav','.mp4':'video/mp4','.txt':'text/plain'};
 const http=createServer((req,res)=>{
   const stop=(status,detail)=>{res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8'});res.end(detail)};

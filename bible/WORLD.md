@@ -1,0 +1,47 @@
+# The World
+
+[Overview](http://127.0.0.1:4178/world/) · [Itineraries](http://127.0.0.1:4178/world/map/) · [Races](http://127.0.0.1:4178/world/courses/) · [Explore](http://127.0.0.1:4178/world/areas/) · [Field comparisons](http://127.0.0.1:4178/world/real-places/)
+
+## What counts as a stop
+
+The atlas has its own reading order outside the sixty numbered pages. The course and Explore indexes lead to ten itinerary pages, sixteen playable race pages and thirty other stop pages. Ten race pages also serve as itinerary stops. The other six races open from Quick Race. Valley of the Gods and Moki Dugway share the Southern Utah Explore area. The other twenty-eight stops have map previews.
+
+The [catalog](../docs/road-trips/catalog.json) sets the order. The native [road trip menu](../apple/Platform/RoadTrips.swift) and [survey overrides](../apple/Platform/RoadSurvey.swift) determine which activities actually open. The [trip document](../docs/Parkbound-Road-Trips-and-Destinations.md) supplies the intent for previews. The four races in a cup are a proposal. The game currently launches individual activities.
+
+Edit [the chapter](content/world.mjs), [stop descriptions](content/places.mjs) or [course notes](content/course-notes.mjs). The map links and stop pages come from [the atlas data](src/atlas.mjs). The build checks native pins against catalog order, game course codes and the survey overrides. The [native export](measurements/atlas.json) includes the game’s adjusted marker centers and label hit boxes. Regional lines show stop order only. The [map credits and license](../apple/Tools/roadmap/README.md) also appear with the maps.
+
+## Source images
+
+The [source records](measurements/sources.json) contain the original links, credits, pixel dimensions and file checksums. All imagery is served locally. Source links in captions are optional.
+
+- Samantha Laarman’s [Busy Skull Rock](https://commons.wikimedia.org/wiki/File:Busy_Skull_Rock_%2853371995375%29.jpg) and Preston Jordan Jr.’s [Skull Rock Area](https://commons.wikimedia.org/wiki/File:Skull_Rock_Area_%2851125932218%29.jpg) are public-domain National Park Service photographs. The corresponding game frames use the [face and fork records](../geography/fieldwork/joshua-tree/skull-rock/views.csv) with a 1.6 m eye height. Pair and Slide fit the two views to the photograph’s aspect ratio. Enlarge either image to see the full frame.
+- Gary B. Edstrom released [Moki Dugway](https://commons.wikimedia.org/wiki/File:Moki_Dugway.jpg) to the public domain. It is record 04-006 in the [Cedar Mesa study](../geography/fieldwork/cedar-mesa/views.json). The game view uses the Moki Ascent overlook with the lens aimed down the shelf. The two views are approximate.
+- The Hidden Valley background is a 640 × 480 m RGB export from [USDA NAIP via USGS](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) at 0.4 m output spacing, EPSG 26911. It illustrates the [survey](../geography/README.md). The service mosaic may change over time. The trail and both branches share the same fixed registration. The branch outlines use the plan coordinates in sand.csv and jump.csv. Their heights precede final banking and ramp lift.
+- The other eleven aerial maps use the supplied [RGB grids](../geography/tour/README.md) at 2 m spacing. Bryce and the three desert stages use shaded elevation data. The original Mojave field sheets retain the earlier survey distances. The interactive profiles follow the timed race lines in [RaceRoute](../apple/World/RaceRoute.swift). For stages the first and last timed records exclude the grid apron and runoff. Heights are relative to the start.
+
+For a source refresh, check the downloaded JPG against its original SHA-256 in the source records. The two NPS photographs retain their dimensions and use `cwebp -sharp_yuv -metadata icc -m 5 -q 92`. The Moki and Hidden Valley JPEGs are unchanged.
+
+## Refresh the published studies
+
+A normal book build uses the committed maps, geometry, imagery and 4K plates. To regenerate them, run the following from the repository root with the [capture tools](README.md#refresh-selected-media) and the matching Parkbound Mac app. Keep the site on the loopback address.
+
+```sh
+bash bible/tools/studio.sh --maps --field-views --approaches
+node bible/tools/atlas.mjs
+node bible/tools/terrain.mjs
+REFRESH=1 node bible/tools/export.mjs field
+```
+
+The offscreen map pass uses a temporary copy of the native map drawing source with the active pin cleared. Hover and focus move the selection on the page. The thirteen exported sheets are 4524 × 2916. The field plates are 3840 × 2160.
+
+The rotatable study samples the original [sculpture](../web/gpu/parks/skull/art/skull.cpp) at its base and carved stages. It uses a 9 cm grid and surface nets to illustrate the two fields. The [game mesh generator](../web/gpu/parks/skull/src/form.py) separately applies surface detail, placement and simplification. The study writes only to the bible.
+
+```sh
+mkdir -p bible/.work
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun --sdk macosx clang++ -std=c++20 -O3 bible/tools/carving.cpp -o bible/.work/carving
+bible/.work/carving > bible/.work/stone.bin
+cp bible/.work/stone.bin bible/measurements/stone.bin
+node bible/verify.mjs --live
+```
+
+For the optional interaction checks, open the local book in an isolated Playwright CLI session and run `run-code --filename bible/tools/check-atlas.js`. The checks exercise map pins, direct links, photo comparison, rotation, search, route controls and multiple screen widths. The copy test substitutes a clipboard in the test tab.

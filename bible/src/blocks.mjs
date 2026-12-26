@@ -24,6 +24,7 @@ const paths={
   back:'<path d="M5 12h14M12 5.5 5.5 12l6.5 6.5"/>'
 };
 export const icon=name=>`<svg class="icon i-${name}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+export const viewLink=label=>`<button class="tool copy-view" type="button" aria-label="Copy link to ${esc(label)}" title="Copy link to this view">${icon('copy')}</button>`;
 export function page(key,title,lead,...blocks){
   const refs=blocks.filter(Array.isArray).flat();
   return {key,title,lead,refs,html:blocks.filter(b=>!Array.isArray(b)).join('\n')};

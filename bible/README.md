@@ -1,6 +1,6 @@
 # Parkbound game bible
 
-A local illustrated reference to the game. The twelve chapters cover sixty pages. Regional maps, routes and challenges live inside the relevant pages. The reference follows the Mac game in this checkout, including the compact controller layout.
+A local illustrated reference to the game. The twelve chapters cover sixty numbered pages. The World adds an unnumbered [atlas](WORLD.md) with a page for every itinerary, race and proposed stop. The reference follows the Mac game in this checkout, including the compact controller layout.
 
 ## Read it
 
@@ -16,10 +16,11 @@ Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and
 - Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
 - Click a heading for its address. The link button at the top copies the current address. Enlarge an image to copy a link to that exact view. Links point to the local server.
 - Inside an image, use the arrow keys, 1:1 and Escape. In the music page, select a cue to hear the score from that moment.
+- On [The World](http://127.0.0.1:4178/world/), choose a map and open a pin. The small link buttons save a particular point on a course, a photo comparison, an aerial detail or a rotation of Skull Rock. The address works on this Mac while the local server is running.
 
 ## Edit and verify
 
-Edit a chapter under `bible/content/`. The order and counts are in `build.mjs`. The Vision, Characters and Driving & Karts use their existing articles as openers. The remaining chapters have unnumbered indexes with introductions and links in `content/chapters.mjs`. A page has a stable path, a title, an introduction, illustrated sections and a list of sources. Keep those sources tied to the game revision under review. The guide uses the park artwork, menu images and recordings only inside the document.
+Edit a chapter under `bible/content/`. The order and counts are in `build.mjs`. The Vision, Characters and Driving & Karts use their existing articles as openers. The remaining chapters have unnumbered indexes with introductions and links in `content/chapters.mjs`. The World uses a custom map in `content/world.mjs` with additional pages in `content/places.mjs`. A page has a stable path, a title, an introduction, illustrated sections and a list of sources. Keep those sources tied to the game revision under review. The guide uses the park artwork, menu images and recordings only inside the document.
 
 ```sh
 node bible/build.mjs

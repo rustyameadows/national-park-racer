@@ -1,0 +1,55 @@
+{
+  "face": {
+    "file": "face.webp",
+    "credit": "Samantha Laarman, National Park Service",
+    "photo": "53371995375",
+    "title": "Busy Skull Rock",
+    "rights": "Public domain",
+    "width": 5865,
+    "height": 3910,
+    "source": "https://commons.wikimedia.org/wiki/File:Busy_Skull_Rock_%2853371995375%29.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/09/Busy_Skull_Rock_%2853371995375%29.jpg",
+    "originalSha256": "6764ca7d91457ba86953dc9ebf4477e6670d07c7f13f2e5982799fcb0a02c96e"
+  },
+  "fork": {
+    "file": "fork.webp",
+    "credit": "Preston Jordan Jr., National Park Service",
+    "photo": "51125932218",
+    "title": "Skull Rock Area",
+    "rights": "Public domain",
+    "width": 6605,
+    "height": 4404,
+    "source": "https://commons.wikimedia.org/wiki/File:Skull_Rock_Area_%2851125932218%29.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/83/Skull_Rock_Area_%2851125932218%29.jpg",
+    "originalSha256": "e1127a4d95e864cb46518ae703977fc0ca1186627163f1bb60d735d3a1d58160"
+  },
+  "moki": {
+    "file": "moki.jpg",
+    "credit": "Gary B. Edstrom",
+    "title": "Moki Dugway",
+    "record": "04-006",
+    "rights": "Public domain",
+    "width": 1200,
+    "height": 800,
+    "source": "https://commons.wikimedia.org/wiki/File:Moki_Dugway.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Moki_Dugway.jpg",
+    "originalSha256": "0540e4668e0bb33791c1f49ec024ca034a6a8fb401aa52b2954ef8876abf5336"
+  },
+  "valley": {
+    "file": "valley.jpg",
+    "credit": "USDA NAIP via USGS The National Map",
+    "title": "Hidden Valley",
+    "width": 1600,
+    "height": 1200,
+    "crs": 26911,
+    "bounds": [
+      576225,
+      3763860,
+      576865,
+      3764340
+    ],
+    "source": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+    "original": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=576225%2C3763860%2C576865%2C3764340&bboxSR=26911&imageSR=26911&size=1600%2C1200&format=jpg&bandIds=0%2C1%2C2&interpolation=RSP_BilinearInterpolation&f=image",
+    "originalSha256": "efa9fd7b5bbd2239f99ff9d650e9f99f6cc956c8a75441e4c626ae89a64d6339"
+  }
+}
