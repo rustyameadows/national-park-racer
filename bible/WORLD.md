@@ -24,7 +24,7 @@ For a like-for-like review of the 38 arrivals and four destination pictures, use
 
 [Island Time](../web/gpu/parks/island_time/README.md) has two circuits, [ʻAkaka Falls](http://127.0.0.1:4178/world/courses/akak/) and [Hilo Bay](http://127.0.0.1:4178/world/courses/hilo/), and two open stages, [Hawaiʻi Volcanoes](http://127.0.0.1:4178/world/courses/havo/) and [Chain of Craters Road](http://127.0.0.1:4178/world/courses/cocr/). The 53 Explore starts include 16 guided drives. The last two stops share the entire drive between Uēkahuna and the coast.
 
-The [Island Time cameras](../web/gpu/parks/island_time/cameras.json) record 53 Explore arrivals and four destination cards. For an exact local comparison, follow the [fresh-session instructions](../web/gpu/parks/island_time/README.md#rebuild-and-inspect) with `--check`. The full weather pass gives a different moment in each scene.
+The [Island Time cameras](../web/gpu/parks/island_time/cameras.json) record 53 Explore arrivals and four destination cards. For a local comparison, follow the [fresh-session instructions](../web/gpu/parks/island_time/README.md#rebuild-and-inspect) with `--compare`. For byte equality when encoding the same source images, use `--check`. The full weather pass gives a different moment in each scene.
 
 On the [trip page](http://127.0.0.1:4178/world/trips/island-time/), switch from the road map to satellite or terrain. The same four numbered links sit on the [projected course lines](../geography/fieldwork/island-time/maps/island.json). The unclocked section between the rim district and the start of the descent appears separately. Open a course to inspect the full profile.
 

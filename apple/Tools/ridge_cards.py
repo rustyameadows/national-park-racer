@@ -25,6 +25,30 @@ def encode(pair):
     subprocess.run(['cwebp','-quiet','-m','5','-q','88',str(source),'-o',str(target)], check=True)
 
 
+def compare(output, reference):
+    # Metal can change the last bit of a channel even on two cold starts.
+    # A lossy encoder then changes more pixels. Report both metrics and
+    # keep byte equality separately available for a deterministic input.
+    import numpy as np
+    from PIL import Image
+
+    def pixels(path):
+        with Image.open(path) as im:
+            if im.format != 'WEBP' or im.size != (3840,2160) or im.mode != 'RGB':
+                raise ValueError(f'Expected opaque 3840 × 2160 WebP in {path}')
+            return np.array(im, dtype=np.int16)
+
+    delta = np.abs(pixels(output) - pixels(reference))
+    peak = delta.max(axis=2)
+    mean = float(delta.mean())
+    above = float((peak > 12).mean() * 100)
+    limit = int(peak.max())
+    # All three limits apply to every image independently.
+    good = mean <= 1 and above <= .01 and limit <= 32
+    print(f'{output.name}: mean {mean:.5f}/255, >12 on {above:.5f}%, peak {limit}/255')
+    return good
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
@@ -32,6 +56,11 @@ def main():
     parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
     parser.add_argument('--island-time',action='store_true',help='Capture the four Island Time stops')
     parser.add_argument('--out',type=Path,default=ART)
+    tests = parser.add_mutually_exclusive_group()
+    tests.add_argument('--check', action='store_true',
+                       help='Check --out byte for byte without replacing any cards')
+    tests.add_argument('--compare', action='store_true',
+                       help='Check the decoded 4K images in --out without replacing cards (requires Pillow and NumPy)')
     args = parser.parse_args()
     camera_file = PARKS / ('island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
     cameras = json.loads(camera_file.read_bytes())
@@ -59,6 +88,23 @@ def main():
                 jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target))
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(encode,jobs))
+        if args.check or args.compare:
+            differences=[]
+            identical=0
+            for _,path in jobs:
+                name=path.relative_to(temp)
+                dest=args.out/name
+                if not dest.is_file():
+                    differences.append(str(name))
+                elif dest.read_bytes()==path.read_bytes():
+                    identical+=1
+                elif args.check or not compare(path,dest):
+                    differences.append(str(name))
+            if differences:
+                raise SystemExit(f'{len(differences)}/{len(jobs)} cards differ or are missing from {args.out}: '
+                                 + ', '.join(differences))
+            print(f'PASS • {len(jobs)} full-resolution cards match {args.out} • {identical} byte-identical')
+            return
         for _, path in jobs:
             dest=args.out/path.relative_to(temp)
             dest.parent.mkdir(exist_ok=True,parents=True)
