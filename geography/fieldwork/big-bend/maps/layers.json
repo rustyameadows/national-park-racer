@@ -1,0 +1,125 @@
+{
+  "relief": {
+    "file": "relief.webp",
+    "bounds": [
+      631136,
+      3219616,
+      704864,
+      3252384
+    ],
+    "shape": [
+      2048,
+      4608
+    ],
+    "source": [
+      "terrain/regional.tif"
+    ],
+    "bytes": 1581754,
+    "sha256": "f6cbe93e1fd289227c40aa8a4bae13d805c3a21b80547962cb2eb726c2b9cdb2"
+  },
+  "aerial": {
+    "file": "aerial.webp",
+    "bounds": [
+      631136,
+      3219616,
+      704864,
+      3252384
+    ],
+    "shape": [
+      2048,
+      4608
+    ],
+    "source": [
+      "imagery/overview.json",
+      "imagery/cover.tif",
+      "terrain/regional.tif"
+    ],
+    "bytes": 3551016,
+    "sha256": "2d3447f6863e932c679462a7818e18d3f03cbf003ba1bc4f70a966576c4cbf2a",
+    "terrain_pixels": 343906
+  },
+  "boqu-3": {
+    "file": "boqu-3.webp",
+    "bounds": [
+      693136,
+      3230424,
+      698264,
+      3232992
+    ],
+    "shape": [
+      321,
+      641
+    ],
+    "source": [
+      "imagery/overview.json",
+      "imagery/cover.tif",
+      "terrain/regional.tif"
+    ],
+    "bytes": 48934,
+    "sha256": "9aeb4e350f48e20eaa16bd949bb573e9a9f4637a8480b0ad30f97ddb7f08d99d",
+    "terrain_pixels": 0
+  },
+  "chis-2": {
+    "file": "chis-2.webp",
+    "bounds": [
+      665848,
+      3238984,
+      670104,
+      3247072
+    ],
+    "shape": [
+      1011,
+      532
+    ],
+    "source": [
+      "imagery/overview.json",
+      "imagery/cover.tif",
+      "terrain/regional.tif"
+    ],
+    "bytes": 159618,
+    "sha256": "bce849bed1a4e819fdbbf832981afa4dc51497df67b140a5bb6602f090298321",
+    "terrain_pixels": 0
+  },
+  "ross-2": {
+    "file": "ross-2.webp",
+    "bounds": [
+      646008,
+      3224392,
+      653440,
+      3229840
+    ],
+    "shape": [
+      681,
+      929
+    ],
+    "source": [
+      "imagery/overview.json",
+      "imagery/cover.tif",
+      "terrain/regional.tif"
+    ],
+    "bytes": 192384,
+    "sha256": "6d098cb3d6a220e7d95b11c40f28d73b20340459cff3bdf8fa130c03b586fbf9",
+    "terrain_pixels": 0
+  },
+  "elen-3": {
+    "file": "elen-3.webp",
+    "bounds": [
+      634848,
+      3227208,
+      641288,
+      3233400
+    ],
+    "shape": [
+      774,
+      805
+    ],
+    "source": [
+      "imagery/overview.json",
+      "imagery/cover.tif",
+      "terrain/regional.tif"
+    ],
+    "bytes": 169946,
+    "sha256": "d920ffd880996e579db15ff9f55e6abacba21228a8901fe1d307aabb35904a3b",
+    "terrain_pixels": 0
+  }
+}

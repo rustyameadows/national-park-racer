@@ -11,6 +11,10 @@ One park, four local races and an untimed road network. Select a map for the rac
 | [Ross Maxwell](maps/ross-maxwell.webp) · [brief](../../../docs/road-trips/research/ross-maxwell/brief.md) | 7,820 m across the crest and down to Burro Mesa | 11,427.42–19,256.17 | 11,420–19,240 | Mule Ears to Tuff Canyon or the mesa spur |
 | [Santa Elena](maps/santa-elena-canyon.webp) · [brief](../../../docs/road-trips/research/santa-elena-canyon/brief.md) | 7,950 m across the wash to the western cut | 4,968.71–12,924.29 | 4,970–12,920 | Castolon bends or Maverick gravel |
 
+[Regional aerial](maps/aerial.webp) · [Shaded relief](maps/relief.webp) · [Registration](maps/layers.json)
+
+The book overlays the four timed lines and the untimed Canyon to canyon guide on these two north-up sheets. The [overview register](imagery/overview.json) adds 73 NAIP windows sampled at eight metres across the 73.728 × 32.768 km chart. The more detailed corridor observations take precedence. The regional sheet uses 16 m pixels. Gray shows the USGS surface where the imagery ends. The [builder](atlas.py) also exports four 8 m windows for studies extending beyond the main course photos. These maps are independent of the vegetation source used in the game.
+
 ## Measurements and interpretation
 
 Use NAD83 / UTM zone 13N, EPSG 26913, in metres. X = E − 668000. Z = 3236000 − N. Y = ground metres − 800. Geographic features keep longitude first in EPSG 4326. Export uses 1.62 game units per metre once. [Paths](paths.py) records both ends and directions. Negative IDs reverse digitization only. The map and heading use grid north. A game road does not grant access.
@@ -39,7 +43,7 @@ python -B "$study/verify.py" --replay
 python -B "$study/restore.py" "$work/sample" --only Tr34 kit boquilRim/0
 ```
 
-For a raw replay select a new cache, then use a scratch copy of this directory. A changed remote response fails closed. The path, compact observations and measured placement remain available offline. The first cold sample reproduced a tunnel record, a photograph and a four-band aerial window. The original study cache passed all 405 input checks.
+For a raw replay select a new cache, then use a scratch copy of this directory. A changed remote response fails closed. The path, compact observations and measured placement remain available offline. The first cold sample reproduced a tunnel record, a photograph and a four-band aerial window. The original study cache passed all 405 input checks. The regional map adds 73 checked downloads for 478 inputs in total. Use `--group overview` and `--group catalogue` to restore just these windows with their source catalogue. The checked-in game and the book both work offline.
 
 ```sh
 cache="$work/source"
@@ -47,6 +51,7 @@ python -B "$study/restore.py" "$cache"
 python -B "$study/capture.py" "$cache"
 python -B "$study/aerials.py" "$cache"
 python -B "$study/orthos.py" "$cache"
+python -B "$study/atlas.py" "$cache"
 python -B "$study/transects.py" "$cache"
 python -B "$study/alignment.py"
 python -B "$study/returns.py" "$cache/clouds"

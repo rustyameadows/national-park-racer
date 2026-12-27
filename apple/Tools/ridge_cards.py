@@ -16,13 +16,16 @@ APP = ROOT / 'apple/.build/DerivedData/Build/Products/Release/Parkbound.app'
 
 
 def encode(pair):
-    source, target = pair
+    source, target, high_detail = pair
     with source.open('rb') as f:
         header = f.read(24)
     if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', header[16:24]) != (3840,2160):
         raise ValueError(f'Expected a native 4K render in {source}')
     target.parent.mkdir(exist_ok=True,parents=True)
-    subprocess.run(['cwebp','-quiet','-m','5','-q','88',str(source),'-o',str(target)], check=True)
+    # Preserve small contours in the Big Bend long views. Use the same
+    # quality for both draws so the reference check covers the encoder.
+    options=['-sharp_yuv','-q','94'] if high_detail else ['-q','88']
+    subprocess.run(['cwebp','-quiet','-m','5',*options,str(source),'-o',str(target)], check=True)
 
 
 def compare(output, reference):
@@ -86,13 +89,13 @@ def main():
                                 '--4k','--district',code,'--views-only','--viewpoints',str(camera_file)],check=True)
             for i in range(len(shots)):
                 target=Path('places')/f'{code}-{i}.webp' if i<len(stops) else Path(code+'.webp')
-                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target))
+                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target,args.big_bend))
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(encode,jobs))
         if args.check or args.compare:
             differences=[]
             identical=0
-            for _,path in jobs:
+            for _,path,_ in jobs:
                 name=path.relative_to(temp)
                 dest=args.out/name
                 if not dest.is_file():
@@ -106,7 +109,7 @@ def main():
                                  + ', '.join(differences))
             print(f'PASS • {len(jobs)} full-resolution cards match {args.out} • {identical} byte-identical')
             return
-        for _, path in jobs:
+        for _, path, _ in jobs:
             dest=args.out/path.relative_to(temp)
             dest.parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(path,dest)

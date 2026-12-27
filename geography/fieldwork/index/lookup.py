@@ -357,7 +357,7 @@ def validate(atlas):
             require(identify(label) == key, f"Ambiguous place or feature: {label}")
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
-    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time")]
+    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time", "big-bend")]
     scopes += ["web/gpu/parks"]
     expected = {p.relative_to(ROOT).as_posix() for folder in scopes for p in (ROOT/folder).rglob("*")
                 if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts}

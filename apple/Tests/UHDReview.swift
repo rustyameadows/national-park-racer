@@ -293,14 +293,15 @@ import ImageIO
         let desert=CommandLine.arguments.count==3 && CommandLine.arguments[2]=="--desert"
         let series=(3...4).contains(CommandLine.arguments.count) ? CommandLine.arguments[2]:""
         let island=series=="--island-film"
-        let ridge=series=="--ridge-film" || island
+        let texas=series=="--texas-film"
+        let ridge=series=="--ridge-film" || island || texas
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film or --island-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film or --texas-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         let length=ridge ? 10 : desert ? 24 : 11
-        let file = island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let file = texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
         let codec = browser ? "H.264":"HEVC"
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
@@ -328,7 +329,8 @@ import ImageIO
         if ridge {
             // Sample the original uncompressed first, middle and last HUD
             // images at every cut, including both sides of each transition.
-            let anchors = island ? [0,82,164,165,240,314,315,382,449,450,525,599] :
+            let anchors = texas ? [0,75,149,150,232,314,315,382,449,450,525,599] :
+                         island ? [0,82,164,165,240,314,315,382,449,450,525,599] :
                                    [0,82,164,165,240,314,315,390,464,465,532,599]
             samples=anchors.map { ($0,"Frame-\($0)") }
         }

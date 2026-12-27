@@ -33,8 +33,19 @@ def verify():
         validate(sheet['valid']==sum(p['selected'] for p in sheet['windows']),'aerial mask count')
         validate(all(p['item'] in reg['items'] for p in sheet['windows']),'unlisted tile')
     local('imagery',reg['cover'])
+    overview=read('imagery/overview.json')
+    validate(overview['pitch']==8 and overview['shape']==[4096,9216],'overview sample grid')
+    validate(len(overview['windows'])==73 and sum(p['selected'] for p in overview['windows'])==overview['valid'],'overview coverage')
+    validate({p['item'] for p in overview['windows']}==set(overview['items']),'overview catalogue')
+    layers=read('maps/layers.json')
+    for key,r in layers.items():
+        local('maps',r)
+        validate(all((ROOT/source).is_file() for source in r['source']),key)
+    for key in ('aerial','relief'):
+        validate(layers[key]['bounds']==overview['bounds'] and layers[key]['shape']==[2048,4608],key)
+    validate(layers['aerial']['terrain_pixels']==343906,'regional terrain beyond photography')
     files=list(sources())
-    validate(len({r['file'] for _,_,r in files})==len(files)==405,'source identities')
+    validate(len({r['file'] for _,_,r in files})==len(files)==478,'source identities')
     for g,key,r in files:
         validate(len(r['sha256'])==64 and r['url'].startswith('https://') and r['bytes']>0,g,key)
     laser=read('data/laser.json')['sites']
@@ -52,8 +63,9 @@ def verify():
         validate(len([r for r in geo if r['properties']['role']=='alternative'])==2,'alternate count')
         validate((ROOT/'maps'/(stop+'.webp')).is_file(),'missing map')
     for key,p in read('data/photos.json')['photos'].items():
-        validate(p['credit'] and p['license'] and p['stop'] in unit['stops'] and (ROOT/'plates'/(key+'.webp')).is_file(),key)
-    print('Big Bend • 121 original features, 82,940 measured sections, 12 profiles, 26 view stations, 405 inputs.')
+        validate(p['credit'] and p['license'] and p['stop'] in unit['stops'],key)
+        validate(sha(ROOT/'plates'/(key+'.webp'))==p['webp_sha256'],key,'reference changed')
+    print('Big Bend • 121 original features, 82,940 measured sections, 12 profiles, 26 view stations, 478 inputs.')
 
 def replay(cache=None):
     from assess import main as assess
@@ -75,14 +87,16 @@ def replay(cache=None):
     for key,links in read('data/fit.json')['ties'].items():
         for edge in links:
             validate(lines[edge['parent']].distance(sh.Point(lines[key].coords[edge['index']]))<.01,key,'tie')
+    layers=read('maps/layers.json')
     for path in (ROOT/'maps').glob('*.webp'):
-        with Image.open(path) as im:validate(im.size==(3840,2880),path)
+        size=layers.get(path.stem,{}).get('shape',[2880,3840])
+        with Image.open(path) as im:validate(list(im.size[::-1])==size,path)
     for k,s in read('imagery/register.json')['sheets'].items():
         if not s.get('file'):continue
         with Image.open(ROOT/'imagery'/s['file']) as im:validate(list(im.size[::-1])==s['shape'],k)
     for k,r in read('data/photos.json')['photos'].items():
         with Image.open(ROOT/'plates'/(k+'.webp')) as im:
-            validate(min(3840,r['width'])==im.width,k)
+            validate(min(3840,r['width'])==im.width and list(im.size)==r['webp_size'],k)
             validate(abs(im.height-im.width*r['height']/r['width'])<1.1,k,'aspect')
     with TemporaryDirectory() as td:
         folder=Path(td)

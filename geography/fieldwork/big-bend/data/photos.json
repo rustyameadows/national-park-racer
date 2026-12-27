@@ -20,7 +20,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1147203,
-      "sha256": "108548e81da65859671a0bcf307f3629265b87b71567d20eeb7790ce081c058f"
+      "sha256": "108548e81da65859671a0bcf307f3629265b87b71567d20eeb7790ce081c058f",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "a7e2ddea6ae2facd3ab3b2b8e7784cbadf87cdc6a50d7bfb46d34d3c5914865e"
     },
     "exhibit": {
       "stop": "boquillas-canyon",
@@ -39,7 +44,12 @@
       "height": 1125,
       "orientation": 1,
       "bytes": 673928,
-      "sha256": "168fa16d207394706394e5e094c4b328d739541c3c3883740cc6c6d00386293c"
+      "sha256": "168fa16d207394706394e5e094c4b328d739541c3c3883740cc6c6d00386293c",
+      "webp_size": [
+        2000,
+        1125
+      ],
+      "webp_sha256": "e4b366e08c1b381194c0e0f9ab213931a31b5f26e98af04fe681d9fcd3d98589"
     },
     "canyon": {
       "stop": "boquillas-canyon",
@@ -58,7 +68,12 @@
       "height": 1791,
       "orientation": 1,
       "bytes": 818689,
-      "sha256": "ea4b7718e5e2614014b52a2e9ff6e614f3e4b851869dc3c4632da3e918e0587b"
+      "sha256": "ea4b7718e5e2614014b52a2e9ff6e614f3e4b851869dc3c4632da3e918e0587b",
+      "webp_size": [
+        3183,
+        1791
+      ],
+      "webp_sha256": "772312e75d520b33e9d8bb36363522c106ea2a2bca317b25f704948460043f16"
     },
     "village": {
       "stop": "boquillas-canyon",
@@ -77,7 +92,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1007729,
-      "sha256": "47c732ee24d4e281dad22a8e2599bc4b434b877546c54259729e04b46fa7e599"
+      "sha256": "47c732ee24d4e281dad22a8e2599bc4b434b877546c54259729e04b46fa7e599",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "b9bd6150af0d3b41d8cb61ea3d5f552ff1063d295d6eb1d637e915faba1b1595"
     },
     "dugout": {
       "stop": "boquillas-canyon",
@@ -96,7 +116,12 @@
       "height": 1149,
       "orientation": 1,
       "bytes": 364356,
-      "sha256": "1654218e72c8510598f946e331c3eb4fa7f75af05812842edb78e77b368d8cdb"
+      "sha256": "1654218e72c8510598f946e331c3eb4fa7f75af05812842edb78e77b368d8cdb",
+      "webp_size": [
+        2044,
+        1149
+      ],
+      "webp_sha256": "8a2027850d2eaf608b4c847b6b56cc363c625744e7c6f166990d0927ac3a333b"
     },
     "arroyo": {
       "stop": "chisos-basin",
@@ -115,7 +140,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1096667,
-      "sha256": "f4a8bb99a3094f36dd829716a731266127fafa8ed1c83aea42e989d48f36ab3f"
+      "sha256": "f4a8bb99a3094f36dd829716a731266127fafa8ed1c83aea42e989d48f36ab3f",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "120c89a3f4b973c5a80d8c529bd9ae92dbf0c1af0ae8b30a06846fcecbd0bc1b"
     },
     "trees": {
       "stop": "chisos-basin",
@@ -134,7 +164,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1569367,
-      "sha256": "7c6145df56b125021fdcb0671df5b8b8255031724fe4584cc29184a69df63dd0"
+      "sha256": "7c6145df56b125021fdcb0671df5b8b8255031724fe4584cc29184a69df63dd0",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "59ac94590a7e0bc662204e35cc2ccd86eb429374bc45a23ff91545ecb6a8505a"
     },
     "lost": {
       "stop": "chisos-basin",
@@ -153,7 +188,12 @@
       "height": 1791,
       "orientation": 1,
       "bytes": 1146166,
-      "sha256": "3eeef07814a80270eb0e7bf0f68678ad5bbd6e7078778ec750dad9e2f1f4c23c"
+      "sha256": "3eeef07814a80270eb0e7bf0f68678ad5bbd6e7078778ec750dad9e2f1f4c23c",
+      "webp_size": [
+        3183,
+        1791
+      ],
+      "webp_sha256": "ab79ccab1e6dbb31e1c878c00fd80aeab1ffd95b6dd4b4e6e32ce27bf5040633"
     },
     "window": {
       "stop": "chisos-basin",
@@ -172,7 +212,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1127386,
-      "sha256": "96add6950d04dc00c73481c5146a4c17e5401cfe0e20133981f6eded5c7d259c"
+      "sha256": "96add6950d04dc00c73481c5146a4c17e5401cfe0e20133981f6eded5c7d259c",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "3dc097479d4f29105794f8883c4e6d4eed9f75d0a992b9233128289e7aad9797"
     },
     "bibe27": {
       "stop": "chisos-basin",
@@ -191,7 +236,12 @@
       "height": 1536,
       "orientation": 1,
       "bytes": 649008,
-      "sha256": "9a98eb1fee05c2935fe0a99879fb15828b952a7c4cf8c5d8654cdb7d9ee6e66c"
+      "sha256": "9a98eb1fee05c2935fe0a99879fb15828b952a7c4cf8c5d8654cdb7d9ee6e66c",
+      "webp_size": [
+        2048,
+        1536
+      ],
+      "webp_sha256": "9cc5982fd4dc7e0c359b37085f70021de92d66a6ab30350d204e743093a04db9"
     },
     "kit": {
       "stop": "ross-maxwell",
@@ -210,7 +260,12 @@
       "height": 2304,
       "orientation": 1,
       "bytes": 5372937,
-      "sha256": "caf7aa497eda68b6c448de0ce197e432eb14d9d5b6eec9d0342c3f95f8ca4e9f"
+      "sha256": "caf7aa497eda68b6c448de0ce197e432eb14d9d5b6eec9d0342c3f95f8ca4e9f",
+      "webp_size": [
+        3840,
+        1920
+      ],
+      "webp_sha256": "8ba58f19d6f3eb347a7e1b5bb8b4ff0990e93117f72e2f98132c81864ac2c490"
     },
     "tule": {
       "stop": "ross-maxwell",
@@ -229,7 +284,12 @@
       "height": 1738,
       "orientation": 1,
       "bytes": 1521655,
-      "sha256": "12497de0354a0f21ac15694149eaf0605ad2b25b36132ac7e40d4aeaa43c2f7f"
+      "sha256": "12497de0354a0f21ac15694149eaf0605ad2b25b36132ac7e40d4aeaa43c2f7f",
+      "webp_size": [
+        3664,
+        1738
+      ],
+      "webp_sha256": "c6c92b87b3843b879089451361d9f54b4cb9fbe5d1b8ba1ac280bf6a64eaa5ef"
     },
     "mule": {
       "stop": "ross-maxwell",
@@ -248,7 +308,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1427792,
-      "sha256": "aef10abcbc37108d55a8f13607ce060b0b46c6c0350f561dc84b0cec980669c3"
+      "sha256": "aef10abcbc37108d55a8f13607ce060b0b46c6c0350f561dc84b0cec980669c3",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "1971ca4d59e60ba651536e56c236c35694a62a35ac0f31ef61e538ea17a30575"
     },
     "burro": {
       "stop": "ross-maxwell",
@@ -267,7 +332,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1560262,
-      "sha256": "42a6c024aa5120f09d7d2695a422c989c09f553703ae301a922074f25d67cb9f"
+      "sha256": "42a6c024aa5120f09d7d2695a422c989c09f553703ae301a922074f25d67cb9f",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "dbbdf2d48190859a156c7afdaebe52a9dcacee6d06ed06212d06629da0cb3189"
     },
     "tuff": {
       "stop": "ross-maxwell",
@@ -286,7 +356,12 @@
       "height": 900,
       "orientation": 1,
       "bytes": 286793,
-      "sha256": "3bdee68591575e6e052f41d16aac894a1a3ae1f519ba60abb631d07b7acd0d13"
+      "sha256": "3bdee68591575e6e052f41d16aac894a1a3ae1f519ba60abb631d07b7acd0d13",
+      "webp_size": [
+        1599,
+        900
+      ],
+      "webp_sha256": "337273d966a90a52eac1109c2ba5d1c03a56cf25a436b0737f9e0529b04468c5"
     },
     "santa": {
       "stop": "santa-elena-canyon",
@@ -305,7 +380,12 @@
       "height": 1814,
       "orientation": 3,
       "bytes": 484802,
-      "sha256": "af3a19c79b4578bdc09ba0f703ce03732fd31e5b42268f8f10715920905026d7"
+      "sha256": "af3a19c79b4578bdc09ba0f703ce03732fd31e5b42268f8f10715920905026d7",
+      "webp_size": [
+        3226,
+        1814
+      ],
+      "webp_sha256": "3a6494c11e39e9f4bac12e48fdec9a4e1726541b75452cd40695b08711dcd5ec"
     },
     "elena": {
       "stop": "santa-elena-canyon",
@@ -324,7 +404,12 @@
       "height": 1687,
       "orientation": 1,
       "bytes": 1241459,
-      "sha256": "128c4451230d029214ec45d4c5777c3421c4d49f06d7ac4a7c885170653f84a4"
+      "sha256": "128c4451230d029214ec45d4c5777c3421c4d49f06d7ac4a7c885170653f84a4",
+      "webp_size": [
+        3000,
+        1687
+      ],
+      "webp_sha256": "a5666616c9c22b37df662ecc57e74d8804f5ce16b0040a5c38a4aeab002d428c"
     },
     "bibe21": {
       "stop": "santa-elena-canyon",
@@ -343,7 +428,12 @@
       "height": 1536,
       "orientation": 1,
       "bytes": 610489,
-      "sha256": "5bddec666941629cf5f152372c802b8b717c1f2e0d7688c40a6ebaff941a19f4"
+      "sha256": "5bddec666941629cf5f152372c802b8b717c1f2e0d7688c40a6ebaff941a19f4",
+      "webp_size": [
+        2048,
+        1536
+      ],
+      "webp_sha256": "02940d67d75542ff789e9786db795099daa72337f0a48f5a5e45f716e3157726"
     },
     "bibe23": {
       "stop": "santa-elena-canyon",
@@ -362,7 +452,12 @@
       "height": 2448,
       "orientation": 1,
       "bytes": 1388943,
-      "sha256": "a6d19072b26e7d2def5564fb409bb725dbfb93a63e8704364398116c7d7b894e"
+      "sha256": "a6d19072b26e7d2def5564fb409bb725dbfb93a63e8704364398116c7d7b894e",
+      "webp_size": [
+        3264,
+        2448
+      ],
+      "webp_sha256": "cfebef5743cb8b9fa06ae392b705e22eaefe47ae5df8ec575055fe0ab991ce01"
     },
     "bibe24": {
       "stop": "santa-elena-canyon",
@@ -381,7 +476,12 @@
       "height": 1944,
       "orientation": 1,
       "bytes": 669867,
-      "sha256": "43d8618a578b785d973c6ec513f7d4f3d9e9220335c67b96bf063962464eb557"
+      "sha256": "43d8618a578b785d973c6ec513f7d4f3d9e9220335c67b96bf063962464eb557",
+      "webp_size": [
+        2592,
+        1944
+      ],
+      "webp_sha256": "715fb02e85bcc1f85e311cb9539a70ffc7a7e3d21a0332fe2d65a4f0f156b0bc"
     }
   }
 }

@@ -1,0 +1,2138 @@
+{
+  "provider": "USDA Farm Service Agency • National Agriculture Imagery Program (NAIP), Texas 2024, via Microsoft Planetary Computer",
+  "usage": "Public-domain USDA aerial imagery. Interpretive surface and road checks. Credit USDA FSA. No endorsement.",
+  "items": {
+    "tx_m_2910233_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        699858.0,
+        3251100.0,
+        706452.0,
+        3258540.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910233_se_13_060_20241013.tif"
+    },
+    "tx_m_2910233_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        693792.0,
+        3250992.0,
+        700380.0,
+        3258432.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910233_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910241_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        699978.0,
+        3244176.0,
+        706578.0,
+        3251610.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910241_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910241_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        693912.0,
+        3244068.0,
+        700506.0,
+        3251502.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910241_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910241_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        700104.0,
+        3237246.0,
+        706698.0,
+        3244686.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910241_se_13_060_20241013.tif"
+    },
+    "tx_m_2910241_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        694032.0,
+        3237138.0,
+        700626.0,
+        3244578.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910241_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910249_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        700224.0,
+        3230322.0,
+        706824.0,
+        3237756.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910249_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910249_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        694152.0,
+        3230214.0,
+        700746.0,
+        3237648.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910249_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910249_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        694266.0,
+        3223290.0,
+        700872.0,
+        3230724.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29102/m_2910249_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910335_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        627102.0,
+        3250050.0,
+        633648.0,
+        3257448.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910335_se_13_060_20241014.tif"
+    },
+    "tx_m_2910336_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639228.0,
+        3250194.0,
+        645780.0,
+        3257598.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910336_se_13_060_20241014.tif"
+    },
+    "tx_m_2910336_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        633162.0,
+        3250116.0,
+        639714.0,
+        3257520.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910336_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910337_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651348.0,
+        3250344.0,
+        657912.0,
+        3257760.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910337_se_13_060_20241014.tif"
+    },
+    "tx_m_2910337_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645288.0,
+        3250266.0,
+        651846.0,
+        3257676.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910337_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910338_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        663474.0,
+        3250518.0,
+        670044.0,
+        3257934.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910338_se_13_060_20241014.tif"
+    },
+    "tx_m_2910338_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657414.0,
+        3250428.0,
+        663978.0,
+        3257844.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910338_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910339_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        675606.0,
+        3250698.0,
+        682182.0,
+        3258120.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910339_se_13_060_20241013.tif"
+    },
+    "tx_m_2910339_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        669540.0,
+        3250608.0,
+        676110.0,
+        3258024.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910339_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910340_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        687732.0,
+        3250890.0,
+        694314.0,
+        3258324.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910340_se_13_060_20241013.tif"
+    },
+    "tx_m_2910340_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        681666.0,
+        3250794.0,
+        688248.0,
+        3258222.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910340_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910343_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        627180.0,
+        3243120.0,
+        633726.0,
+        3250518.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910343_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910343_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        627258.0,
+        3236196.0,
+        633810.0,
+        3243594.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910343_se_13_060_20241014.tif"
+    },
+    "tx_m_2910344_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639312.0,
+        3243264.0,
+        645870.0,
+        3250668.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910344_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910344_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        633246.0,
+        3243192.0,
+        639798.0,
+        3250596.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910344_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910344_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639396.0,
+        3236340.0,
+        645954.0,
+        3243744.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910344_se_13_060_20241014.tif"
+    },
+    "tx_m_2910344_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        633324.0,
+        3236268.0,
+        639882.0,
+        3243666.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910344_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910345_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651444.0,
+        3243420.0,
+        658008.0,
+        3250830.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910345_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910345_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645378.0,
+        3243342.0,
+        651936.0,
+        3250746.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910345_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910345_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651534.0,
+        3236496.0,
+        658104.0,
+        3243906.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910345_se_13_060_20241014.tif"
+    },
+    "tx_m_2910345_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645468.0,
+        3236418.0,
+        652032.0,
+        3243822.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910345_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910346_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        663576.0,
+        3243588.0,
+        670152.0,
+        3251010.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910346_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910346_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657510.0,
+        3243504.0,
+        664080.0,
+        3250920.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910346_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910346_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        663678.0,
+        3236664.0,
+        670254.0,
+        3244080.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910346_se_13_060_20241014.tif"
+    },
+    "tx_m_2910346_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657606.0,
+        3236580.0,
+        664176.0,
+        3243990.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910346_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910347_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        675708.0,
+        3243774.0,
+        682290.0,
+        3251196.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910347_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910347_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        669642.0,
+        3243678.0,
+        676218.0,
+        3251100.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910347_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910347_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        675816.0,
+        3236844.0,
+        682404.0,
+        3244266.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910347_se_13_060_20241013.tif"
+    },
+    "tx_m_2910347_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        669750.0,
+        3236754.0,
+        676326.0,
+        3244176.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910347_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910348_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        687846.0,
+        3243966.0,
+        694434.0,
+        3251394.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910348_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910348_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        681780.0,
+        3243864.0,
+        688362.0,
+        3251292.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910348_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910348_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        687960.0,
+        3237036.0,
+        694554.0,
+        3244470.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910348_se_13_060_20241013.tif"
+    },
+    "tx_m_2910348_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        681888.0,
+        3236940.0,
+        688476.0,
+        3244368.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910348_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910351_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        627336.0,
+        3229272.0,
+        633888.0,
+        3236670.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910351_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910351_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        627408.0,
+        3222348.0,
+        633972.0,
+        3229740.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910351_se_13_060_20241014.tif"
+    },
+    "tx_m_2910352_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639480.0,
+        3229416.0,
+        646044.0,
+        3236820.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910352_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910352_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        633408.0,
+        3229338.0,
+        639966.0,
+        3236742.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910352_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910352_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639564.0,
+        3222486.0,
+        646134.0,
+        3229890.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910352_se_13_060_20241014.tif"
+    },
+    "tx_m_2910352_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        633486.0,
+        3222414.0,
+        640050.0,
+        3229818.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910352_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910353_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651630.0,
+        3229566.0,
+        658200.0,
+        3236982.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910353_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910353_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645552.0,
+        3229488.0,
+        652122.0,
+        3236898.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910353_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910353_se_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651720.0,
+        3222642.0,
+        658296.0,
+        3230052.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910353_se_13_060_20241014.tif"
+    },
+    "tx_m_2910353_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645642.0,
+        3222564.0,
+        652212.0,
+        3229968.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910353_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910354_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        663774.0,
+        3229734.0,
+        670356.0,
+        3237156.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910354_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910354_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657702.0,
+        3229650.0,
+        664278.0,
+        3237066.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910354_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910354_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        663876.0,
+        3222810.0,
+        670458.0,
+        3230226.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910354_se_13_060_20241013.tif"
+    },
+    "tx_m_2910354_sw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657798.0,
+        3222726.0,
+        664380.0,
+        3230136.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910354_sw_13_060_20241014.tif"
+    },
+    "tx_m_2910355_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        675924.0,
+        3229920.0,
+        682512.0,
+        3237342.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910355_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910355_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        669852.0,
+        3229824.0,
+        676434.0,
+        3237246.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910355_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910355_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        676032.0,
+        3222990.0,
+        682620.0,
+        3230418.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910355_se_13_060_20241013.tif"
+    },
+    "tx_m_2910355_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        669954.0,
+        3222900.0,
+        676542.0,
+        3230322.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910355_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910356_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        688074.0,
+        3230112.0,
+        694668.0,
+        3237540.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910356_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910356_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        682002.0,
+        3230016.0,
+        688590.0,
+        3237438.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910356_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910356_se_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        688188.0,
+        3223188.0,
+        694788.0,
+        3230616.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910356_se_13_060_20241013.tif"
+    },
+    "tx_m_2910356_sw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        682110.0,
+        3223086.0,
+        688704.0,
+        3230514.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910356_sw_13_060_20241013.tif"
+    },
+    "tx_m_2910360_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        639648.0,
+        3215562.0,
+        646224.0,
+        3222966.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910360_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910361_ne_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        651810.0,
+        3215718.0,
+        658392.0,
+        3223128.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910361_ne_13_060_20241014.tif"
+    },
+    "tx_m_2910361_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        645732.0,
+        3215640.0,
+        652308.0,
+        3223044.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910361_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910362_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        663978.0,
+        3215886.0,
+        670560.0,
+        3223302.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910362_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910362_nw_13_060_20241014": {
+      "date": "2024-10-14",
+      "bounds": [
+        657894.0,
+        3215796.0,
+        664476.0,
+        3223212.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910362_nw_13_060_20241014.tif"
+    },
+    "tx_m_2910363_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        676140.0,
+        3216066.0,
+        682734.0,
+        3223488.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910363_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910363_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        670056.0,
+        3215976.0,
+        676650.0,
+        3223392.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910363_nw_13_060_20241013.tif"
+    },
+    "tx_m_2910364_ne_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        688302.0,
+        3216258.0,
+        694902.0,
+        3223692.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910364_ne_13_060_20241013.tif"
+    },
+    "tx_m_2910364_nw_13_060_20241013": {
+      "date": "2024-10-13",
+      "bounds": [
+        682218.0,
+        3216162.0,
+        688818.0,
+        3223590.0
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/29103/m_2910364_nw_13_060_20241013.tif"
+    }
+  },
+  "bounds": [
+    631136,
+    3219616,
+    704864,
+    3252384
+  ],
+  "shape": [
+    4096,
+    9216
+  ],
+  "pitch": 8,
+  "valid": 36370164,
+  "windows": [
+    {
+      "item": "tx_m_2910233_se_13_060_20241013",
+      "window": [
+        699856,
+        3251096,
+        704864,
+        3252384
+      ],
+      "shape": [
+        161,
+        626
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/699856,3251096,704864,3252384/626x161.tif?collection=naip&item=tx_m_2910233_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910233_se_13_060_20241013-8590-0.tif",
+      "bytes": 504814,
+      "sha256": "9e586607ada55d668e15d5e6afb99f99021e501639eeae3095dad819c2dc9a73",
+      "pixels": "1d949d980e75b8dd136c8ea68694423d49ef24d43a3f6b93dd7409e99d4471ff",
+      "selected": 100786
+    },
+    {
+      "item": "tx_m_2910233_sw_13_060_20241013",
+      "window": [
+        693792,
+        3250992,
+        700384,
+        3252384
+      ],
+      "shape": [
+        174,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/693792,3250992,700384,3252384/824x174.tif?collection=naip&item=tx_m_2910233_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910233_sw_13_060_20241013-7832-0.tif",
+      "bytes": 718322,
+      "sha256": "0175ed42b855100705133ee990f7c89b743b8e4d5eb45abe4937f3005c07cfb5",
+      "pixels": "8a68d173fe8f99c87ccb5d2b57f263090377d05174bbc3372fd06e9f76ac8ffd",
+      "selected": 132750
+    },
+    {
+      "item": "tx_m_2910241_ne_13_060_20241013",
+      "window": [
+        699976,
+        3244176,
+        704864,
+        3251616
+      ],
+      "shape": [
+        930,
+        611
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/699976,3244176,704864,3251616/611x930.tif?collection=naip&item=tx_m_2910241_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910241_ne_13_060_20241013-8605-96.tif",
+      "bytes": 2844338,
+      "sha256": "21725fb810fd18c7a011e4040fb5139ca64886ee6cc114f8c0d72236611325f8",
+      "pixels": "6b6781bd738b6f8dc16f296c76b471d1a8bf9e3116b4e911a2d872ec0936d208",
+      "selected": 527852
+    },
+    {
+      "item": "tx_m_2910241_nw_13_060_20241013",
+      "window": [
+        693912,
+        3244064,
+        700512,
+        3251504
+      ],
+      "shape": [
+        930,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/693912,3244064,700512,3251504/825x930.tif?collection=naip&item=tx_m_2910241_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910241_nw_13_060_20241013-7847-110.tif",
+      "bytes": 3842228,
+      "sha256": "9cc125505a351c8804329bf354dfd29413b6e744f93ec106c5dc0fe39f91f036",
+      "pixels": "0022827b31fb00f2d79d446e23f00fb56960bb083097d8e686f8c4c5d752f7b8",
+      "selected": 657366
+    },
+    {
+      "item": "tx_m_2910241_se_13_060_20241013",
+      "window": [
+        700104,
+        3237240,
+        704864,
+        3244688
+      ],
+      "shape": [
+        931,
+        595
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/700104,3237240,704864,3244688/595x931.tif?collection=naip&item=tx_m_2910241_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910241_se_13_060_20241013-8621-962.tif",
+      "bytes": 2772919,
+      "sha256": "f7beca1cf12f6e67b8c3b21172a25d690199f26f5a85eec148df0107c08c096d",
+      "pixels": "398720eaedad6c05ea623d4a51516fd8b1240db12ffd95d9c421dd5da1fbab28",
+      "selected": 515151
+    },
+    {
+      "item": "tx_m_2910241_sw_13_060_20241013",
+      "window": [
+        694032,
+        3237136,
+        700632,
+        3244584
+      ],
+      "shape": [
+        931,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/694032,3237136,700632,3244584/825x931.tif?collection=naip&item=tx_m_2910241_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910241_sw_13_060_20241013-7862-975.tif",
+      "bytes": 3846359,
+      "sha256": "d1842bc318d9d799342fefea7e2a31b419bd3a02f0d2dfcb4f747da9ce94fbcb",
+      "pixels": "55ec587f0c89839cec6b23c1134ea47b30b60739e08589a9f49fce5846c84883",
+      "selected": 658152
+    },
+    {
+      "item": "tx_m_2910249_ne_13_060_20241013",
+      "window": [
+        700224,
+        3230320,
+        704864,
+        3237760
+      ],
+      "shape": [
+        930,
+        580
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/700224,3230320,704864,3237760/580x930.tif?collection=naip&item=tx_m_2910249_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910249_ne_13_060_20241013-8636-1828.tif",
+      "bytes": 2700188,
+      "sha256": "7c93dbc09ceba88413fc0d535686873aeeac7b01e065f53c9c4fe13ab66359d7",
+      "pixels": "f08da67139cfb9d6f3c4b7a9a6633f650f936d5581e027966b1e3aa6691c2059",
+      "selected": 501037
+    },
+    {
+      "item": "tx_m_2910249_nw_13_060_20241013",
+      "window": [
+        694152,
+        3230208,
+        700752,
+        3237648
+      ],
+      "shape": [
+        930,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/694152,3230208,700752,3237648/825x930.tif?collection=naip&item=tx_m_2910249_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910249_nw_13_060_20241013-7877-1842.tif",
+      "bytes": 3842228,
+      "sha256": "fbfecfeff658b346df16ad1c55553d9a824f92ee20b9e7e41565dd4e27ea833e",
+      "pixels": "28d5887a40ec195a95bc61da62cdf0307cbfed60464984629944b3733b1ca059",
+      "selected": 658218
+    },
+    {
+      "item": "tx_m_2910249_sw_13_060_20241013",
+      "window": [
+        694264,
+        3223288,
+        700872,
+        3230728
+      ],
+      "shape": [
+        930,
+        826
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/694264,3223288,700872,3230728/826x930.tif?collection=naip&item=tx_m_2910249_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910249_sw_13_060_20241013-7891-2707.tif",
+      "bytes": 3846878,
+      "sha256": "e82562bdd61eb5cc28f253923d446c7a8c4321d4d3dfb1066eeb008555a1bc8e",
+      "pixels": "979e723d7166c4dfc2f5290956681e4d33a59c4086153dc38e36d286cd0a95a4",
+      "selected": 714700
+    },
+    {
+      "item": "tx_m_2910335_se_13_060_20241014",
+      "window": [
+        631136,
+        3250048,
+        633648,
+        3252384
+      ],
+      "shape": [
+        292,
+        314
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/631136,3250048,633648,3252384/314x292.tif?collection=naip&item=tx_m_2910335_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910335_se_13_060_20241014-0-0.tif",
+      "bytes": 459192,
+      "sha256": "26e862dc2e10fb420edb4ee5f241225d7ea8fdf4a26654973fcf2ecbb61ee013",
+      "pixels": "731e6a34f40d5c1962c1df85447e95e747b0159f4fcf99e87c159d050f95e721",
+      "selected": 91688
+    },
+    {
+      "item": "tx_m_2910336_se_13_060_20241014",
+      "window": [
+        639224,
+        3250192,
+        645784,
+        3252384
+      ],
+      "shape": [
+        274,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639224,3250192,645784,3252384/820x274.tif?collection=naip&item=tx_m_2910336_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910336_se_13_060_20241014-1011-0.tif",
+      "bytes": 1125442,
+      "sha256": "917eb9066d4d587225f7c9ec2dc1daa08cc42635e988e5929e54652550601f7e",
+      "pixels": "a450237d9e986ab90ae99fe7295b3115f590d89e8d6db64a21093c73094f2710",
+      "selected": 224680
+    },
+    {
+      "item": "tx_m_2910336_sw_13_060_20241014",
+      "window": [
+        633160,
+        3250112,
+        639720,
+        3252384
+      ],
+      "shape": [
+        284,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/633160,3250112,639720,3252384/820x284.tif?collection=naip&item=tx_m_2910336_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910336_sw_13_060_20241014-253-0.tif",
+      "bytes": 1166502,
+      "sha256": "8dc54aa5b8990a0ef88525cdeadf1830fe6c2cd5404f59354e82de7eeabb61c7",
+      "pixels": "68c5e0a38ac5a884d219cca44898f8d5da364ea5806cd561e3214b3c96184f87",
+      "selected": 198568
+    },
+    {
+      "item": "tx_m_2910337_se_13_060_20241014",
+      "window": [
+        651344,
+        3250344,
+        657912,
+        3252384
+      ],
+      "shape": [
+        255,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651344,3250344,657912,3252384/821x255.tif?collection=naip&item=tx_m_2910337_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910337_se_13_060_20241014-2526-0.tif",
+      "bytes": 1048703,
+      "sha256": "e1df0c0e54f0a8901b4439f9e0fceaf0d1efbb28e77f86570ecb203ad0f9b861",
+      "pixels": "ab80d95b87d87df9f5eb8c58335f50ed016da0e51a063dcd4cf216c2552338d7",
+      "selected": 209355
+    },
+    {
+      "item": "tx_m_2910337_sw_13_060_20241014",
+      "window": [
+        645288,
+        3250264,
+        651848,
+        3252384
+      ],
+      "shape": [
+        265,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645288,3250264,651848,3252384/820x265.tif?collection=naip&item=tx_m_2910337_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910337_sw_13_060_20241014-1769-0.tif",
+      "bytes": 1088488,
+      "sha256": "2025ac4702c3c3ef68a95e8db2bad67e33f2d4765500553288127cd2b3022a90",
+      "pixels": "4292e60159ac7b8133951947f25f35f8dfd0e4f8a5173da90ee30b4da877aead",
+      "selected": 184805
+    },
+    {
+      "item": "tx_m_2910338_se_13_060_20241014",
+      "window": [
+        663472,
+        3250512,
+        670048,
+        3252384
+      ],
+      "shape": [
+        234,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663472,3250512,670048,3252384/822x234.tif?collection=naip&item=tx_m_2910338_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910338_se_13_060_20241014-4042-0.tif",
+      "bytes": 963542,
+      "sha256": "031198d28e8f47a135f8f9efedc579d84d2b1901c77e13707338df3ff10d0caf",
+      "pixels": "366318775bd7f291fef1a15e616a75caf1fb589b51ce2d115e8c215826f82d70",
+      "selected": 192348
+    },
+    {
+      "item": "tx_m_2910338_sw_13_060_20241014",
+      "window": [
+        657408,
+        3250424,
+        663984,
+        3252384
+      ],
+      "shape": [
+        245,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657408,3250424,663984,3252384/822x245.tif?collection=naip&item=tx_m_2910338_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910338_sw_13_060_20241014-3284-0.tif",
+      "bytes": 1008818,
+      "sha256": "0af7684fcc527aadb332d05c091dfcb222edfe2b2e8dcce46e7d7e9c3fff5677",
+      "pixels": "2eca46faeb73381e75181385206f7c481ad7d4a44f64d1b0428f7443a0956f89",
+      "selected": 170979
+    },
+    {
+      "item": "tx_m_2910339_se_13_060_20241013",
+      "window": [
+        675600,
+        3250696,
+        682184,
+        3252384
+      ],
+      "shape": [
+        211,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/675600,3250696,682184,3252384/823x211.tif?collection=naip&item=tx_m_2910339_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910339_se_13_060_20241013-5558-0.tif",
+      "bytes": 869929,
+      "sha256": "1d8d247f6ea5f22a33a58ede338e95d1d2a87aa4d344ffa41f3a13ddb6aa883e",
+      "pixels": "0be7fca9ea107b4dd777d2c85db84cf0ce92265f82050c9212c7058b4b425c08",
+      "selected": 173653
+    },
+    {
+      "item": "tx_m_2910339_sw_13_060_20241013",
+      "window": [
+        669536,
+        3250608,
+        676112,
+        3252384
+      ],
+      "shape": [
+        222,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/669536,3250608,676112,3252384/822x222.tif?collection=naip&item=tx_m_2910339_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910339_sw_13_060_20241013-4800-0.tif",
+      "bytes": 914150,
+      "sha256": "a6d608b542309cf9b001190947db20b5f9c08eb62326d2fcba85171a8cc8dc85",
+      "pixels": "bf3bda9429dc453a021c2fa090eb4961c08d6dfd98d456c87f12cf0db3051912",
+      "selected": 154772
+    },
+    {
+      "item": "tx_m_2910340_se_13_060_20241013",
+      "window": [
+        687728,
+        3250888,
+        694320,
+        3252384
+      ],
+      "shape": [
+        187,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/687728,3250888,694320,3252384/824x187.tif?collection=naip&item=tx_m_2910340_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910340_se_13_060_20241013-7074-0.tif",
+      "bytes": 771960,
+      "sha256": "7ccf6c3793d9676f2863cc9bd2f02af2230c4bf602354c922d01b904b826811f",
+      "pixels": "052835b74b6c01a826132bb410cd3958a13ff93aa2266a5f93f89c2de629a409",
+      "selected": 141941
+    },
+    {
+      "item": "tx_m_2910340_sw_13_060_20241013",
+      "window": [
+        681664,
+        3250792,
+        688248,
+        3252384
+      ],
+      "shape": [
+        199,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/681664,3250792,688248,3252384/823x199.tif?collection=naip&item=tx_m_2910340_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910340_sw_13_060_20241013-6316-0.tif",
+      "bytes": 820477,
+      "sha256": "2cb3e48aa96e11b8a710198e8de4fcffa0ef4de2f8a55d8e41143d5b1dc926a1",
+      "pixels": "c3e8bce96acc8a033d6a41464854454170006fb9fa9d3d4d98a4d0da5397e706",
+      "selected": 138687
+    },
+    {
+      "item": "tx_m_2910343_ne_13_060_20241014",
+      "window": [
+        631136,
+        3243120,
+        633728,
+        3250520
+      ],
+      "shape": [
+        925,
+        324
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/631136,3243120,633728,3250520/324x925.tif?collection=naip&item=tx_m_2910343_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910343_ne_13_060_20241014-0-233.tif",
+      "bytes": 1500008,
+      "sha256": "1cd937a39e84d46d905b0299cb620fc7227811a1bd21395698a8f263c018c168",
+      "pixels": "bcec7adb512a1f43c52b0caf7b02e6f533577173cc0ea40b7c6eaa4d3b797863",
+      "selected": 280664
+    },
+    {
+      "item": "tx_m_2910343_se_13_060_20241014",
+      "window": [
+        631136,
+        3236192,
+        633816,
+        3243600
+      ],
+      "shape": [
+        926,
+        335
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/631136,3236192,633816,3243600/335x926.tif?collection=naip&item=tx_m_2910343_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910343_se_13_060_20241014-0-1098.tif",
+      "bytes": 1552840,
+      "sha256": "21b232db8620fc6520336d261e05c7d5d6212b2e410006d888c4a43c32041ffc",
+      "pixels": "6a3943cc137dec00f50be9b14ce647a09062dd11ced2b7dd5d1e2425a8e049f9",
+      "selected": 290770
+    },
+    {
+      "item": "tx_m_2910344_ne_13_060_20241014",
+      "window": [
+        639312,
+        3243264,
+        645872,
+        3250672
+      ],
+      "shape": [
+        926,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639312,3243264,645872,3250672/820x926.tif?collection=naip&item=tx_m_2910344_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910344_ne_13_060_20241014-1022-214.tif",
+      "bytes": 3802554,
+      "sha256": "0aac7e9ceedc13a44e505b7632365e776659e0d072837c57ef5c4fdff58b9099",
+      "pixels": "9f5450502349839bc20ec598b176c75e11b2c7b11c0e0174b813791f3e5235d6",
+      "selected": 709709
+    },
+    {
+      "item": "tx_m_2910344_nw_13_060_20241014",
+      "window": [
+        633240,
+        3243192,
+        639800,
+        3250600
+      ],
+      "shape": [
+        926,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/633240,3243192,639800,3250600/820x926.tif?collection=naip&item=tx_m_2910344_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910344_nw_13_060_20241014-263-223.tif",
+      "bytes": 3802554,
+      "sha256": "bab843aa898055329cd2cec70c03b8516861f5bf169e2640cef3c8fbebe045b8",
+      "pixels": "4466dd67c14b8b0aeb9f6858960d8b43e87e91e741b193bdd4d940e80b6ed66e",
+      "selected": 603758
+    },
+    {
+      "item": "tx_m_2910344_se_13_060_20241014",
+      "window": [
+        639392,
+        3236336,
+        645960,
+        3243744
+      ],
+      "shape": [
+        926,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639392,3236336,645960,3243744/821x926.tif?collection=naip&item=tx_m_2910344_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910344_se_13_060_20241014-1032-1080.tif",
+      "bytes": 3807184,
+      "sha256": "4e4e0880c24f973cb4b721bc0daf01ea2fe90a2cc66fd69e0ef4603470ee63cb",
+      "pixels": "b6d06dd099901a7c58dd5e85825be5d8a19afb32a214004b1e98ce5792a6aa32",
+      "selected": 711187
+    },
+    {
+      "item": "tx_m_2910344_sw_13_060_20241014",
+      "window": [
+        633320,
+        3236264,
+        639888,
+        3243672
+      ],
+      "shape": [
+        926,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/633320,3236264,639888,3243672/821x926.tif?collection=naip&item=tx_m_2910344_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910344_sw_13_060_20241014-273-1089.tif",
+      "bytes": 3807184,
+      "sha256": "fabd894a18bc84f4dbeb4651542cc8842a32e9e0d0c1c635b76b6a5e2e8c2196",
+      "pixels": "2872e0154d67a573686a59508f4ec611431e4c70b6dfd23051196773968cf211",
+      "selected": 604160
+    },
+    {
+      "item": "tx_m_2910345_ne_13_060_20241014",
+      "window": [
+        651440,
+        3243416,
+        658008,
+        3250832
+      ],
+      "shape": [
+        927,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651440,3243416,658008,3250832/821x927.tif?collection=naip&item=tx_m_2910345_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910345_ne_13_060_20241014-2538-194.tif",
+      "bytes": 3811295,
+      "sha256": "9fdb3dbd22740f5cfd4f28514fee370863e2302e11a642ee580aa4e8e5377c85",
+      "pixels": "e1ab5f66acc5d093e344fed2bf7a5ec0ffa40af7d9fb3f21d5bee916d6dc5bf7",
+      "selected": 710596
+    },
+    {
+      "item": "tx_m_2910345_nw_13_060_20241014",
+      "window": [
+        645376,
+        3243336,
+        651936,
+        3250752
+      ],
+      "shape": [
+        927,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645376,3243336,651936,3250752/820x927.tif?collection=naip&item=tx_m_2910345_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910345_nw_13_060_20241014-1780-204.tif",
+      "bytes": 3806660,
+      "sha256": "31c8f1a5e73947e43e2cd70f054c852dba50bf80156a65e80bbf90cc89268431",
+      "pixels": "a595012c50b527ef6b59898d8e54d760f9760df23bad5d4e2a29afd6dd4e7cb2",
+      "selected": 602795
+    },
+    {
+      "item": "tx_m_2910345_se_13_060_20241014",
+      "window": [
+        651528,
+        3236496,
+        658104,
+        3243912
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651528,3236496,658104,3243912/822x927.tif?collection=naip&item=tx_m_2910345_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910345_se_13_060_20241014-2549-1059.tif",
+      "bytes": 3815930,
+      "sha256": "2cf916e1c4039cf85dd164d27491b3d1876cdc51cec0034f9fcf3bd5709dd364",
+      "pixels": "e4709dc0675769a62932ce43eae4f9e844e43e143e26f1841bca225fc645bd3a",
+      "selected": 711264
+    },
+    {
+      "item": "tx_m_2910345_sw_13_060_20241014",
+      "window": [
+        645464,
+        3236416,
+        652032,
+        3243824
+      ],
+      "shape": [
+        926,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645464,3236416,652032,3243824/821x926.tif?collection=naip&item=tx_m_2910345_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910345_sw_13_060_20241014-1791-1070.tif",
+      "bytes": 3807184,
+      "sha256": "6a26257881746495097a13d8c5eff4cb99010e69ff85a4fcb1a12581849a045f",
+      "pixels": "9283df300969c7ee925889d65a526d6ae4873f9014adee41055408b41fe79f16",
+      "selected": 602670
+    },
+    {
+      "item": "tx_m_2910346_ne_13_060_20241013",
+      "window": [
+        663576,
+        3243584,
+        670152,
+        3251016
+      ],
+      "shape": [
+        929,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663576,3243584,670152,3251016/822x929.tif?collection=naip&item=tx_m_2910346_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910346_ne_13_060_20241013-4055-171.tif",
+      "bytes": 3824162,
+      "sha256": "13b21b3a6dc515adff92fc63d49a0e1923b7be584d7a989c31e3fdba98044e26",
+      "pixels": "fa7284029bf78ea7a21aa3d86b6c01b4395b14d93c69f43a09f2d6ff592b5c16",
+      "selected": 711447
+    },
+    {
+      "item": "tx_m_2910346_nw_13_060_20241014",
+      "window": [
+        657504,
+        3243504,
+        664080,
+        3250920
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657504,3243504,664080,3250920/822x927.tif?collection=naip&item=tx_m_2910346_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910346_nw_13_060_20241014-3296-183.tif",
+      "bytes": 3815930,
+      "sha256": "55490d0fa040cf413fc7fcb84ac687a73dde9ace9156a0ed7b120bca0dc03025",
+      "pixels": "2a985d2fcb4530a1244f94f5355be3a89c22ece5e7880278e7cdbb4cd71d2818",
+      "selected": 602058
+    },
+    {
+      "item": "tx_m_2910346_se_13_060_20241014",
+      "window": [
+        663672,
+        3236664,
+        670256,
+        3244080
+      ],
+      "shape": [
+        927,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663672,3236664,670256,3244080/823x927.tif?collection=naip&item=tx_m_2910346_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910346_se_13_060_20241014-4067-1038.tif",
+      "bytes": 3820565,
+      "sha256": "2d0e94af8d0866aa7bdeb48326ca3b68de75a4380ea384714c002c5b3276dc1e",
+      "pixels": "8f75b6cf17a1c986df8782639cd2bff1616ed8c85661d9bca490475572bd1fb2",
+      "selected": 712191
+    },
+    {
+      "item": "tx_m_2910346_sw_13_060_20241014",
+      "window": [
+        657600,
+        3236576,
+        664176,
+        3243992
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657600,3236576,664176,3243992/822x927.tif?collection=naip&item=tx_m_2910346_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910346_sw_13_060_20241014-3308-1049.tif",
+      "bytes": 3815930,
+      "sha256": "b7ffbab331401fdff3fd76b9aa84e9713e2d79f2b4282b9080ce8ffccb3312ee",
+      "pixels": "1cb07737cc6da50652fb659c311d083464153c65ed4b5ced7e3510a2baac719c",
+      "selected": 603429
+    },
+    {
+      "item": "tx_m_2910347_ne_13_060_20241013",
+      "window": [
+        675704,
+        3243768,
+        682296,
+        3251200
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/675704,3243768,682296,3251200/824x929.tif?collection=naip&item=tx_m_2910347_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910347_ne_13_060_20241013-5571-148.tif",
+      "bytes": 3833452,
+      "sha256": "47a9a082fc61785e15fd307d0ad80a53269d4c140252cff81c1b354bb194d646",
+      "pixels": "bc441858eb8d48e57555f728bdc9cf2a3933fa8cae044afc2b770b503f0ec2a0",
+      "selected": 713191
+    },
+    {
+      "item": "tx_m_2910347_nw_13_060_20241013",
+      "window": [
+        669640,
+        3243672,
+        676224,
+        3251104
+      ],
+      "shape": [
+        929,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/669640,3243672,676224,3251104/823x929.tif?collection=naip&item=tx_m_2910347_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910347_nw_13_060_20241013-4813-160.tif",
+      "bytes": 3828807,
+      "sha256": "d1635d2d0756282a00633b32e9b8240a1929ec57b443a600fb85435718eaaab5",
+      "pixels": "c054f33269c7b29531b2f07153f6f5d5604aea0d1df0475ff51567151b7cb907",
+      "selected": 601815
+    },
+    {
+      "item": "tx_m_2910347_se_13_060_20241013",
+      "window": [
+        675816,
+        3236840,
+        682408,
+        3244272
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/675816,3236840,682408,3244272/824x929.tif?collection=naip&item=tx_m_2910347_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910347_se_13_060_20241013-5585-1014.tif",
+      "bytes": 3833452,
+      "sha256": "8050f49e50e684d23611d82c448862a172383a17fb82f73740d12711afe42845",
+      "pixels": "b80bb9851b6f5651c44e38cc3e7f104f71e8fa1d55905de5c4cf0aa5d471a377",
+      "selected": 713854
+    },
+    {
+      "item": "tx_m_2910347_sw_13_060_20241013",
+      "window": [
+        669744,
+        3236752,
+        676328,
+        3244176
+      ],
+      "shape": [
+        928,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/669744,3236752,676328,3244176/823x928.tif?collection=naip&item=tx_m_2910347_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910347_sw_13_060_20241013-4826-1026.tif",
+      "bytes": 3824686,
+      "sha256": "214234df1b8da3ab010be474f1a66456583720779fb4924bf6a811f5b9e1027b",
+      "pixels": "2c2301027ae3dc775b9dbe30f1fef9af5a70dce2f16551b92bc25780f5ce236a",
+      "selected": 601879
+    },
+    {
+      "item": "tx_m_2910348_ne_13_060_20241013",
+      "window": [
+        687840,
+        3243960,
+        694440,
+        3251400
+      ],
+      "shape": [
+        930,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/687840,3243960,694440,3251400/825x930.tif?collection=naip&item=tx_m_2910348_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910348_ne_13_060_20241013-7088-123.tif",
+      "bytes": 3842228,
+      "sha256": "feeee34707f7a20389a3bb3ad30825e6d5fae90eb2a0a629767f4f3289725d6f",
+      "pixels": "dfb64343c1b706d5fdcc80b27ee4584b3b4ad9d3194badaabe88b75028d8dc9b",
+      "selected": 656877
+    },
+    {
+      "item": "tx_m_2910348_nw_13_060_20241013",
+      "window": [
+        681776,
+        3243864,
+        688368,
+        3251296
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/681776,3243864,688368,3251296/824x929.tif?collection=naip&item=tx_m_2910348_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910348_nw_13_060_20241013-6330-136.tif",
+      "bytes": 3833452,
+      "sha256": "dc3ad0ff38a7abe93466003fca66571f9f96c997148ca15f701f119ef5ba8b89",
+      "pixels": "7ed674107b16e4dc9feebb825172a7637f18937538145b2c56a8bb2cbb1de9e9",
+      "selected": 600216
+    },
+    {
+      "item": "tx_m_2910348_se_13_060_20241013",
+      "window": [
+        687960,
+        3237032,
+        694560,
+        3244472
+      ],
+      "shape": [
+        930,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/687960,3237032,694560,3244472/825x930.tif?collection=naip&item=tx_m_2910348_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910348_se_13_060_20241013-7103-989.tif",
+      "bytes": 3842228,
+      "sha256": "7df11264fdc94b4a1a0bcb9a2336191b221259370f6b700cdacfb8dcc2e42363",
+      "pixels": "1cb0133fcde1c92868e45fa9ee6cad207113104533780578fa742acc131c0a0a",
+      "selected": 656877
+    },
+    {
+      "item": "tx_m_2910348_sw_13_060_20241013",
+      "window": [
+        681888,
+        3236936,
+        688480,
+        3244368
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/681888,3236936,688480,3244368/824x929.tif?collection=naip&item=tx_m_2910348_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910348_sw_13_060_20241013-6344-1002.tif",
+      "bytes": 3833452,
+      "sha256": "1cadd80e5aecc5a8447fa52fb31b82e12afb75443938568b026ef54913befa02",
+      "pixels": "648bbdaf12ff41d0aac872091a1c412e7803aa97326d874c92291f14b38c69bd",
+      "selected": 601784
+    },
+    {
+      "item": "tx_m_2910351_ne_13_060_20241014",
+      "window": [
+        631136,
+        3229272,
+        633888,
+        3236672
+      ],
+      "shape": [
+        925,
+        344
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/631136,3229272,633888,3236672/344x925.tif?collection=naip&item=tx_m_2910351_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910351_ne_13_060_20241014-0-1964.tif",
+      "bytes": 1592790,
+      "sha256": "531259a6135c07c53588a1e63778e33c2579f04e88266de9728cb61607f0b5a0",
+      "pixels": "a1df963182c67cf2ca95e94fcb09d9da664e37207439e8d380942f55c4679746",
+      "selected": 297641
+    },
+    {
+      "item": "tx_m_2910351_se_13_060_20241014",
+      "window": [
+        631136,
+        3222344,
+        633976,
+        3229744
+      ],
+      "shape": [
+        925,
+        355
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/631136,3222344,633976,3229744/355x925.tif?collection=naip&item=tx_m_2910351_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910351_se_13_060_20241014-0-2830.tif",
+      "bytes": 1643665,
+      "sha256": "772497ef6d20b6a9899c6ba2d8aa213d29d742e984ae2173ef03ff47d245f25b",
+      "pixels": "4cbddfa528cf597a00e1e5b24905b3ea923780dc3929c2be8251268af49853f3",
+      "selected": 308079
+    },
+    {
+      "item": "tx_m_2910352_ne_13_060_20241014",
+      "window": [
+        639480,
+        3229416,
+        646048,
+        3236824
+      ],
+      "shape": [
+        926,
+        821
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639480,3229416,646048,3236824/821x926.tif?collection=naip&item=tx_m_2910352_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910352_ne_13_060_20241014-1043-1945.tif",
+      "bytes": 3807184,
+      "sha256": "30816174233ad1633680e9b4f351864f04fd0ff1c3364fc71044343be83f065c",
+      "pixels": "b33797b1fd4b27fdefe599778c483ec86328343aeeb6eee5e642b18948fca47f",
+      "selected": 709816
+    },
+    {
+      "item": "tx_m_2910352_nw_13_060_20241014",
+      "window": [
+        633408,
+        3229336,
+        639968,
+        3236744
+      ],
+      "shape": [
+        926,
+        820
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/633408,3229336,639968,3236744/820x926.tif?collection=naip&item=tx_m_2910352_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910352_nw_13_060_20241014-284-1955.tif",
+      "bytes": 3802554,
+      "sha256": "59087765c5a8889434889be4d1f5f3d2c84f5ce907060b75154eff1d85eec378",
+      "pixels": "953c7b934b46200d6262403a112bf170409437a2be04238d7b25717189dacd26",
+      "selected": 605383
+    },
+    {
+      "item": "tx_m_2910352_se_13_060_20241014",
+      "window": [
+        639560,
+        3222480,
+        646136,
+        3229896
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639560,3222480,646136,3229896/822x927.tif?collection=naip&item=tx_m_2910352_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910352_se_13_060_20241014-1053-2811.tif",
+      "bytes": 3815930,
+      "sha256": "9e13d6894c9fe401b534e4c7ea469660a417744718d4dcf7be1f3ecc31f5afa4",
+      "pixels": "d2a04b7ea3bbd766c93a40ed2f820a7525a009f4471e59f83cf9ecc8b0324d0e",
+      "selected": 712824
+    },
+    {
+      "item": "tx_m_2910352_sw_13_060_20241014",
+      "window": [
+        633480,
+        3222408,
+        640056,
+        3229824
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/633480,3222408,640056,3229824/822x927.tif?collection=naip&item=tx_m_2910352_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910352_sw_13_060_20241014-293-2820.tif",
+      "bytes": 3815930,
+      "sha256": "7b1ac1554eeec8334be5874778e7aaa844af9de396fa8a9d61ff0a6c0f36eb96",
+      "pixels": "1b517ef9d5fa62a3dd7c317bfac450f9c74be9236b0327846379e419361e6caf",
+      "selected": 605026
+    },
+    {
+      "item": "tx_m_2910353_ne_13_060_20241014",
+      "window": [
+        651624,
+        3229560,
+        658200,
+        3236984
+      ],
+      "shape": [
+        928,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651624,3229560,658200,3236984/822x928.tif?collection=naip&item=tx_m_2910353_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910353_ne_13_060_20241014-2561-1925.tif",
+      "bytes": 3820046,
+      "sha256": "3b8ed33ace09260c55f37045270796588a1ace3ef1a1c37fa2bab72e294d0c50",
+      "pixels": "baf9860e72d42e008a513d40dfc60af608b385b83058764506a5dfadc661f41a",
+      "selected": 712284
+    },
+    {
+      "item": "tx_m_2910353_nw_13_060_20241014",
+      "window": [
+        645552,
+        3229488,
+        652128,
+        3236904
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645552,3229488,652128,3236904/822x927.tif?collection=naip&item=tx_m_2910353_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910353_nw_13_060_20241014-1802-1935.tif",
+      "bytes": 3815930,
+      "sha256": "f6171d46e1da8ca1e0f6bbe2b59c15c3626a096d4491681b8761a20dd1c68b1f",
+      "pixels": "8eb8b519c0406b7dabed7fc3f4f7ce8e02836055ee5cd30ef45fbffe882c1225",
+      "selected": 603608
+    },
+    {
+      "item": "tx_m_2910353_se_13_060_20241014",
+      "window": [
+        651720,
+        3222640,
+        658296,
+        3230056
+      ],
+      "shape": [
+        927,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651720,3222640,658296,3230056/822x927.tif?collection=naip&item=tx_m_2910353_se_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910353_se_13_060_20241014-2573-2791.tif",
+      "bytes": 3815930,
+      "sha256": "eea25ba3b34d7ff2f83a2a302ad601302fbc86cade659424b0c81c40e1fd2e40",
+      "pixels": "bafd846d98a3a404f0dfd8be123fd80e8c80a08e78c43d3ea2742d6f5c005e4f",
+      "selected": 711315
+    },
+    {
+      "item": "tx_m_2910353_sw_13_060_20241014",
+      "window": [
+        645640,
+        3222560,
+        652216,
+        3229968
+      ],
+      "shape": [
+        926,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645640,3222560,652216,3229968/822x926.tif?collection=naip&item=tx_m_2910353_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910353_sw_13_060_20241014-1813-2802.tif",
+      "bytes": 3811814,
+      "sha256": "4fafa1a975afbab675359ffd13210684e8d6e38fae1e20f1d0ec8efa09071881",
+      "pixels": "19a1b6a4c29a22607e2bc89b5dfde94c332a1adc9d08d84db14b381e652244b8",
+      "selected": 605088
+    },
+    {
+      "item": "tx_m_2910354_ne_13_060_20241014",
+      "window": [
+        663768,
+        3229728,
+        670360,
+        3237160
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663768,3229728,670360,3237160/824x929.tif?collection=naip&item=tx_m_2910354_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910354_ne_13_060_20241014-4079-1903.tif",
+      "bytes": 3833452,
+      "sha256": "09c93c724030a6818897ee30678e340960fa823e74f3faf06f4605f56ffe670e",
+      "pixels": "a9b8d60e9c4b9914cb0feed952a7b14d49d279fe389d3aee8ff8c39fad4a8994",
+      "selected": 713990
+    },
+    {
+      "item": "tx_m_2910354_nw_13_060_20241014",
+      "window": [
+        657696,
+        3229648,
+        664280,
+        3237072
+      ],
+      "shape": [
+        928,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657696,3229648,664280,3237072/823x928.tif?collection=naip&item=tx_m_2910354_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910354_nw_13_060_20241014-3320-1914.tif",
+      "bytes": 3824686,
+      "sha256": "6e9081747b25b62e280754254c94e17a045ce962cd45fdc44c5527e23a7d78fd",
+      "pixels": "67d7837a20023ee1b4cd2221137aaea285a674e529a4f0dab7a753d5795c66dd",
+      "selected": 602764
+    },
+    {
+      "item": "tx_m_2910354_se_13_060_20241013",
+      "window": [
+        663872,
+        3222808,
+        670464,
+        3230232
+      ],
+      "shape": [
+        928,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663872,3222808,670464,3230232/824x928.tif?collection=naip&item=tx_m_2910354_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910354_se_13_060_20241013-4092-2769.tif",
+      "bytes": 3829326,
+      "sha256": "12e5be3594cf045730ff9682c090300566bae78b08dd59e578be195078d70535",
+      "pixels": "db5244368b22253fe61aac1bc883b6d5495dd2718967cc2108c80244b374e337",
+      "selected": 713069
+    },
+    {
+      "item": "tx_m_2910354_sw_13_060_20241014",
+      "window": [
+        657792,
+        3222720,
+        664384,
+        3230136
+      ],
+      "shape": [
+        927,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657792,3222720,664384,3230136/824x927.tif?collection=naip&item=tx_m_2910354_sw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910354_sw_13_060_20241014-3332-2781.tif",
+      "bytes": 3825200,
+      "sha256": "4772855384ca1be88367f71ee295c7875838a25c01107405446645ed049487aa",
+      "pixels": "dfff7bf524f027d7bc47cfdb9fce86aefa37fa640373d0a683671d269249b51e",
+      "selected": 604306
+    },
+    {
+      "item": "tx_m_2910355_ne_13_060_20241013",
+      "window": [
+        675920,
+        3229920,
+        682512,
+        3237344
+      ],
+      "shape": [
+        928,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/675920,3229920,682512,3237344/824x928.tif?collection=naip&item=tx_m_2910355_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910355_ne_13_060_20241013-5598-1880.tif",
+      "bytes": 3829326,
+      "sha256": "06766be0fcd0f69cb3e613a2b2069cb27c435147953d975f213dd35d7a746b3a",
+      "pixels": "fad6965aea95544d7cec0e0301629a663c5731ac019d86e47373b345dec4de7b",
+      "selected": 712355
+    },
+    {
+      "item": "tx_m_2910355_nw_13_060_20241013",
+      "window": [
+        669848,
+        3229824,
+        676440,
+        3237248
+      ],
+      "shape": [
+        928,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/669848,3229824,676440,3237248/824x928.tif?collection=naip&item=tx_m_2910355_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910355_nw_13_060_20241013-4839-1892.tif",
+      "bytes": 3829326,
+      "sha256": "41d48f9fe71769dbda0b912c5b58e16de06f25efc8a8d4aec505e1a7897d9451",
+      "pixels": "70cdfaef35ba4d82106254ff642cab773110f91efda9d86259f7eb740687119d",
+      "selected": 601987
+    },
+    {
+      "item": "tx_m_2910355_se_13_060_20241013",
+      "window": [
+        676032,
+        3222984,
+        682624,
+        3230424
+      ],
+      "shape": [
+        930,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/676032,3222984,682624,3230424/824x930.tif?collection=naip&item=tx_m_2910355_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910355_se_13_060_20241013-5612-2745.tif",
+      "bytes": 3837578,
+      "sha256": "af440cc0e5b6adc4d2d72d06d6fe4e436760a821d54eaa47eee70f950acf26f1",
+      "pixels": "fe7b194e0361b410457c01b8753a8d38bfacb8e2ab75efb8dfe1199812599930",
+      "selected": 714678
+    },
+    {
+      "item": "tx_m_2910355_sw_13_060_20241013",
+      "window": [
+        669952,
+        3222896,
+        676544,
+        3230328
+      ],
+      "shape": [
+        929,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/669952,3222896,676544,3230328/824x929.tif?collection=naip&item=tx_m_2910355_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910355_sw_13_060_20241013-4852-2757.tif",
+      "bytes": 3833452,
+      "sha256": "455b3c87c539fc0a0c07d3c256fcb1773c75122eaff475b862d493c01c719c46",
+      "pixels": "6e20d80f45a997ad4e82173e0dd8b0b13e3857c9b0a0ec361fe4698d2fe1d1a0",
+      "selected": 603440
+    },
+    {
+      "item": "tx_m_2910356_ne_13_060_20241013",
+      "window": [
+        688072,
+        3230112,
+        694672,
+        3237544
+      ],
+      "shape": [
+        929,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/688072,3230112,694672,3237544/825x929.tif?collection=naip&item=tx_m_2910356_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910356_ne_13_060_20241013-7117-1855.tif",
+      "bytes": 3838097,
+      "sha256": "191c2c7937da25f4856eb3b1c945ffd35ef92c02cc58b3e41bcef5401c06ad32",
+      "pixels": "5c4a6cdcc5774b983ea69bbf1d11524a8f6120da67f7377e76d7d45489a037e5",
+      "selected": 656956
+    },
+    {
+      "item": "tx_m_2910356_nw_13_060_20241013",
+      "window": [
+        682000,
+        3230016,
+        688592,
+        3237440
+      ],
+      "shape": [
+        928,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/682000,3230016,688592,3237440/824x928.tif?collection=naip&item=tx_m_2910356_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910356_nw_13_060_20241013-6358-1868.tif",
+      "bytes": 3829326,
+      "sha256": "0763cfc19164331142678119dc1783e386e21bcbe603edac1e39360a44a30b4e",
+      "pixels": "09ca7819c798c8c602cee9c0214b4e49382b0e47fc290ce9aadb287677d99cc7",
+      "selected": 601241
+    },
+    {
+      "item": "tx_m_2910356_se_13_060_20241013",
+      "window": [
+        688184,
+        3223184,
+        694792,
+        3230616
+      ],
+      "shape": [
+        929,
+        826
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/688184,3223184,694792,3230616/826x929.tif?collection=naip&item=tx_m_2910356_se_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910356_se_13_060_20241013-7131-2721.tif",
+      "bytes": 3842742,
+      "sha256": "eb4abf34050a8f4f09add4c6a0421849f2b1dc6a7bb818726647a0cdee909815",
+      "pixels": "d6788c45c6492299c49afbb9c8809abf9cfd1005e193df0e7abf180ae805df6b",
+      "selected": 658406
+    },
+    {
+      "item": "tx_m_2910356_sw_13_060_20241013",
+      "window": [
+        682104,
+        3223080,
+        688704,
+        3230520
+      ],
+      "shape": [
+        930,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/682104,3223080,688704,3230520/825x930.tif?collection=naip&item=tx_m_2910356_sw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910356_sw_13_060_20241013-6371-2733.tif",
+      "bytes": 3842228,
+      "sha256": "75ad527d419456c81eb62911081875e3fc6e689dc41cc9a7f2a1e8a9562be194",
+      "pixels": "17734fb6e23916e602308feee0777cad8d713559883837edef33ac344f2f5872",
+      "selected": 603410
+    },
+    {
+      "item": "tx_m_2910360_ne_13_060_20241014",
+      "window": [
+        639648,
+        3219616,
+        646224,
+        3222968
+      ],
+      "shape": [
+        419,
+        822
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/639648,3219616,646224,3222968/822x419.tif?collection=naip&item=tx_m_2910360_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910360_ne_13_060_20241014-1064-3677.tif",
+      "bytes": 1725002,
+      "sha256": "409bca8ed8ccfefbeeaa4bf67c06cdaaab73c0eb25548bd48b824b2231fbe8f4",
+      "pixels": "b566188c2853d253f9df29c449b99f45cf8446a50bde89ea97a846ab69a5256f",
+      "selected": 293927
+    },
+    {
+      "item": "tx_m_2910361_ne_13_060_20241014",
+      "window": [
+        651808,
+        3219616,
+        658392,
+        3223128
+      ],
+      "shape": [
+        439,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/651808,3219616,658392,3223128/823x439.tif?collection=naip&item=tx_m_2910361_ne_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910361_ne_13_060_20241014-2584-3657.tif",
+      "bytes": 1809517,
+      "sha256": "341a2cbc48c454e2f1ba5862f22d3e11cb80896193b8ee86a43e963c06b07bc4",
+      "pixels": "d166cb85a6483160d5b700164926214a741d057d9a21c3a17766d4b76deb4910",
+      "selected": 310704
+    },
+    {
+      "item": "tx_m_2910361_nw_13_060_20241014",
+      "window": [
+        645728,
+        3219616,
+        652312,
+        3223048
+      ],
+      "shape": [
+        429,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/645728,3219616,652312,3223048/823x429.tif?collection=naip&item=tx_m_2910361_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910361_nw_13_060_20241014-1824-3667.tif",
+      "bytes": 1768307,
+      "sha256": "8d062a68ba8e29d4fd3d831873fb9af900099ca31826911e4f5fab6654b84601",
+      "pixels": "4e3b2ede756e537270e0331e49446b2aeb42fb157f0384db6953f2e4c658b9f2",
+      "selected": 256864
+    },
+    {
+      "item": "tx_m_2910362_ne_13_060_20241013",
+      "window": [
+        663976,
+        3219616,
+        670560,
+        3223304
+      ],
+      "shape": [
+        461,
+        823
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/663976,3219616,670560,3223304/823x461.tif?collection=naip&item=tx_m_2910362_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910362_ne_13_060_20241013-4105-3635.tif",
+      "bytes": 1900179,
+      "sha256": "daa2a263d3ba5a45e6cc9795ce614e5783b3a532939f8688aea6e9068e446f80",
+      "pixels": "6acd926e38559e049fa29a992d10c56fb6ab75f18314240242557aa6ac54c69e",
+      "selected": 327948
+    },
+    {
+      "item": "tx_m_2910362_nw_13_060_20241014",
+      "window": [
+        657888,
+        3219616,
+        664480,
+        3223216
+      ],
+      "shape": [
+        450,
+        824
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/657888,3219616,664480,3223216/824x450.tif?collection=naip&item=tx_m_2910362_nw_13_060_20241014&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910362_nw_13_060_20241014-3344-3646.tif",
+      "bytes": 1857098,
+      "sha256": "12f2fef79d58a7993837d64ac73c01359e29f3f5974856d832746852a165b1e0",
+      "pixels": "98770524a8e950ce9c4c531b47cb51dbaac8d9e65a7b85350c097b9c653944a0",
+      "selected": 270824
+    },
+    {
+      "item": "tx_m_2910363_ne_13_060_20241013",
+      "window": [
+        676136,
+        3219616,
+        682736,
+        3223488
+      ],
+      "shape": [
+        484,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/676136,3219616,682736,3223488/825x484.tif?collection=naip&item=tx_m_2910363_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910363_ne_13_060_20241013-5625-3612.tif",
+      "bytes": 1999802,
+      "sha256": "e55eca205010d73e5fdbae27b9e43fdb974d13f1efc2c4b9a1e9b91a4864d3da",
+      "pixels": "8bdc0a885a30c4d79d4551782e3cd31fb3c71e48da780665ed7ee7a9cbd57d79",
+      "selected": 346932
+    },
+    {
+      "item": "tx_m_2910363_nw_13_060_20241013",
+      "window": [
+        670056,
+        3219616,
+        676656,
+        3223392
+      ],
+      "shape": [
+        472,
+        825
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/670056,3219616,676656,3223392/825x472.tif?collection=naip&item=tx_m_2910363_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910363_nw_13_060_20241013-4865-3624.tif",
+      "bytes": 1950230,
+      "sha256": "e17e24d340d4820a6918d007c37a8e258c8d5100dc38db24b634e1626dbf779e",
+      "pixels": "ea9e0bb4d5c8989b8f2bc1263ebe5ec43d585061787cd8d9fe0a18da306d588f",
+      "selected": 285770
+    },
+    {
+      "item": "tx_m_2910364_ne_13_060_20241013",
+      "window": [
+        688296,
+        3219616,
+        694904,
+        3223696
+      ],
+      "shape": [
+        510,
+        826
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/688296,3219616,694904,3223696/826x510.tif?collection=naip&item=tx_m_2910364_ne_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910364_ne_13_060_20241013-7145-3586.tif",
+      "bytes": 2109758,
+      "sha256": "e02390b97764cf1247d0c4a05c48d8340fdefd90101ec4fd7aed39d787ff2bb7",
+      "pixels": "a8c65b447b98ac3039f1c0f1bd3d129f325f68f2bc60a719c16e9fdc7f0e6db3",
+      "selected": 367915
+    },
+    {
+      "item": "tx_m_2910364_nw_13_060_20241013",
+      "window": [
+        682216,
+        3219616,
+        688824,
+        3223592
+      ],
+      "shape": [
+        497,
+        826
+      ],
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/682216,3219616,688824,3223592/826x497.tif?collection=naip&item=tx_m_2910364_nw_13_060_20241013&assets=image&coord_crs=EPSG%3A26913&dst_crs=EPSG%3A26913&resampling=bilinear",
+      "file": "naip-overview-tx_m_2910364_nw_13_060_20241013-6385-3599.tif",
+      "bytes": 2055990,
+      "sha256": "bc6fcb05ca56b838b2df886db4216e98ecc65318301e377218fff841841d6498",
+      "pixels": "673ab4d1af77713c968f4c13b2c9482a8110a91996220e7ab179be2e703724df",
+      "selected": 300935
+    }
+  ],
+  "pixelSHA256": "d463bc136c8ba9eb50e35c4cbd810b95975dd27dbbf94fe9b935fd41821eadad"
+}

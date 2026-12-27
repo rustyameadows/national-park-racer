@@ -54,6 +54,15 @@ def encode(cache,folder):
             assert v['orientation']==1
             subprocess.run([*args,str(f),'-o',str(target)],check=True)
 
+def register(folder):
+    # Keep source checksums separate from the exact derivatives shipped with the book.
+    index=read('data/photos.json')
+    for k,rec in index['photos'].items():
+        file=folder/(k+'.webp')
+        with Image.open(file) as im:
+            rec.update(webp_size=list(im.size),webp_sha256=digest(file))
+    write(DATA/'photos.json',index)
+
 def catalog(cache):
     src=json.loads((cache/'plates-more.json').read_text())
     d={}
@@ -92,3 +101,4 @@ if __name__=='__main__':
     a=p.parse_args()
     if a.index:catalog(a.cache)
     encode(a.cache,a.output)
+    if a.index:register(a.output)

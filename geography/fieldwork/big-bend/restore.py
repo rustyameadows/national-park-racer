@@ -28,6 +28,8 @@ def sources():
         yield 'laser',key,dict(spec,file='clouds/'+spec['file'])
     reg=read('imagery/register.json')
     yield 'catalogue','search',dict(reg['search'],file='pc-naip.json')
+    for i,part in enumerate(read('imagery/overview.json')['windows']):
+        yield 'overview','overview/'+str(i),part
     for key,spec in reg['sheets'].items():
         for i,part in enumerate(spec['windows']):
             yield 'aerials',key+'/'+str(i),part
@@ -76,7 +78,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('cache',type=Path)
     p.add_argument('--check',action='store_true')
-    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue'])
+    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue','overview'])
     p.add_argument('--only',nargs='+')
     a=p.parse_args()
     restore(a.cache,lambda g,k:(not a.group or a.group==g) and (not a.only or k in a.only),a.check)

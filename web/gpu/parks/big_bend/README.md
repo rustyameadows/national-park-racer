@@ -54,8 +54,8 @@ apple/Tools/build.sh --generate
 app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 apple/Tests/BlueRidge.sh "$app/Contents/Resources"
 apple/Tests/BigBend4K.sh "$app" "$work/checks"
-python -B apple/Tools/ridge_cards.py "$work/checks" --app "$app" --big-bend --encode-only --compare
+python -B apple/Tools/ridge_cards.py "$work/checks/Angles" --app "$app" --big-bend --encode-only --compare
 python -B apple/Tools/check_coverage.py "$app" --require-clean --require-big-bend
 ```
 
-The last image check uses all 64 native 3840 × 2160 views. To update the cards, inspect the full-size PNGs, rerun the card command without `--compare` and rebuild the app. Keep the review folder local.
+The last image check uses all 64 native 3840 × 2160 views from the camera-only pass in `Angles`. These begin with a fresh simulation clock. The route and weather folders beside it contain animated water and plants after driving, so their frames represent a different time. To compare a second independent render with the same limits, run `python -B apple/Tools/ridge_cards.py "$work/fresh" --app "$app" --big-bend --compare` in an empty directory. To update the cards, inspect the full-size PNGs, rerun the card command without `--compare` and rebuild the app. Keep the review folder local.
