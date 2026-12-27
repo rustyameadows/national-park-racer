@@ -1,8 +1,8 @@
 {
   "id": "stop.chisos-basin.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:15+00:00",
-  "note": ""
+  "updated": "2026-12-27T19:51:45+00:00",
+  "note": "4ab244d5 · docs/road-trips/research/chisos-basin/brief.md pairs two credited photographs with CHIS views and camera settings. See web/gpu/parks/big_bend/cameras.json at 649b059b and compare all 16 native 4K views with apple/Tools/ridge_cards.py --big-bend --compare as described in the park README."
 }

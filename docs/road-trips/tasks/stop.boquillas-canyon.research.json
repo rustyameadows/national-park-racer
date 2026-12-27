@@ -1,8 +1,8 @@
 {
   "id": "stop.boquillas-canyon.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:14+00:00",
-  "note": ""
+  "updated": "2026-12-27T17:20:31+00:00",
+  "note": "a12484e9 · geography/fieldwork/big-bend/README.md and linked briefs. Replayed source spans, profiles and camera stations offline."
 }

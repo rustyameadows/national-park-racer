@@ -1,8 +1,8 @@
 {
   "id": "trip.far-west-texas.audio",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:14+00:00",
-  "note": ""
+  "updated": "2026-12-27T19:51:44+00:00",
+  "note": "4ab244d5 · docs/road-trips/research/trip/far-west-texas/brief.md contains four proposed cues. No recorded host or licensed music. apple/World/RidgeSound.swift at be21755e mixes the existing loops by elevation and wet channel and uses gravel on Old Maverick. Check local ambience and tires with apple/Tests/BlueRidge.sh."
 }

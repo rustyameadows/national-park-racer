@@ -1,8 +1,8 @@
 {
   "id": "stop.chisos-basin.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:15+00:00",
-  "note": ""
+  "updated": "2026-12-27T19:51:45+00:00",
+  "note": "be21755e · CHIS 6,280 m, 7 sectors, Green Gulch climb, saddle and steep descent. docs/road-trips/research/chisos-basin/brief.md and bible/measurements/bend-lines.json at 4ab244d5. Compare the fitted profile, in-game track and alternatives in /world/courses/chis/. Use the park verify.py transfer check and apple/Tests/BigBend4K.sh."
 }

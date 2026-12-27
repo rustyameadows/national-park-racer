@@ -1,8 +1,8 @@
 {
   "id": "trip.far-west-texas.continuity",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:14+00:00",
-  "note": ""
+  "updated": "2026-12-27T19:51:44+00:00",
+  "note": "be21755e and 649b059b · 10 Far West Texas, 17.12 mi in four timed stages, separate solo and split totals. At 4ab244d5 see docs/road-trips/research/trip/far-west-texas/brief.md and the local itinerary. Reproduce with apple/Tests/RoadTripTests.sh and apple/Tests/BigBend4K.sh."
 }

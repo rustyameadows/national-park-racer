@@ -1,8 +1,8 @@
 {
   "id": "area.big-bend.terrain",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T16:44:14+00:00",
-  "note": ""
+  "updated": "2026-12-27T19:51:45+00:00",
+  "note": "be21755e through 649b059b · web/gpu/parks/big_bend/README.md and docs/road-trips/research/area/big-bend/brief.md at 4ab244d5. Shared ground for 60 starts and 16 guides. From the root run python3 -B web/gpu/parks/big_bend/verify.py --bundles web/gpu/bundles, then apple/Tests/BlueRidge.sh. Check both canyon directions, west loop and guide previews. World 828f8656ca832f7b72b6f2c974564df429d1814fad11a73177cf310c6259046a."
 }
