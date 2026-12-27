@@ -55,7 +55,7 @@ const sites={
   SUCR:site('Sunset Crater Volcano National Monument','AZ'),
   wupatki:site('Wupatki National Monument','AZ'),
   'grand-canyon-south-rim':site('Grand Canyon National Park','AZ'),
-  'big-bend':bigBend,
+  'big-bend':bigBend,BOQU:bigBend,CHIS:bigBend,ROSS:bigBend,ELEN:bigBend,
   ROMO:site('Rocky Mountain National Park','CO'),
   WHSA:site('White Sands National Park','NM'),
   YELL:site('Yellowstone National Park','WY'),
@@ -86,6 +86,7 @@ export const stopLocation=id=>byStop.get(id).location;
 // menu captures and recordings of multiple races have no single park.
 const surveyCodes={amboy:'AMBO',kelso:'KELS',artists:'ARTD'};
 export function imageLocation(src){
+  if(src.startsWith('/bend/'))return bigBend.location;
   if(src==='utah/02-view')return locationFor('muley-point');
   if(src.startsWith('utah/')||src==='field/moki')return locationFor('VOGS');
   if(/^(?:study|tricks|freestyle)\/|^field\/(?:face|fork|jump-|sand-)|^(?:flight|places)\/(?:skul|jumb)-/.test(src))return locationFor('JOTR');
@@ -93,7 +94,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 

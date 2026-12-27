@@ -5,6 +5,7 @@ export default [
     'Two players race side by side with ten rivals. Gold drives on the left and mint on the right. Both seats share the course, the weather and the start.',
     gallery([
       ['split/split-day','Joshua Tree · Maple and Fern take different lines through the same pack.'],
+      ['texas/split-elen-separated','Santa Elena Canyon · Two positions on the last stage of Far West Texas.'],
       ['ridge/split-linn-separated','Linn Cove · Each driver can be on a different section of the stage.'],
       ['split/split-golden','Bryce Canyon · Golden hour on the rim.'],
       ['split/split-rain','Yosemite · Each driver has a separate view through the rain.']
@@ -21,7 +22,10 @@ export default [
       media('menus/grsm-split-record','Fighting Creek · The last race and the complete trip for each seat.'),
       `On ${link('world/trips/island-time','Island Time')}, start at ʻAkaka Falls for the full trip. Race around the gardens at Hilo, then take on the two longer stages. Each driver can be on a different bend as the road drops to the Pacific.`,
       gallery([['island/split-cocr-separated','Hōlei Pali · Two views on the same course.'],
-        ['menus/cocr-split-record','Chain of Craters · Individual times and the full trip.']])),
+        ['menus/cocr-split-record','Chain of Craters · Individual times and the full trip.']]),
+      `On ${link('world/trips/far-west-texas','Far West Texas')}, start at Boquillas Canyon. After Ross Maxwell, choose Next to take both drivers to Santa Elena. The final screen shows each driver’s time for the river stage and the sum of their four stages.`,
+      gallery([['menus/elen-arrival','Santa Elena Canyon · The fourth starting line.'],
+        ['menus/elen-split-record','Two finish times and the totals for both drivers.']])),
     h('Assign the seats',
       facts([
         ['Two controllers','Use left and right or the bumpers to choose a driver. X toggles auto gas. A readies that seat. Tab or Y swaps the controllers and clears both ready checks.'],

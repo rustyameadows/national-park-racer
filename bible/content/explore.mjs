@@ -1,11 +1,14 @@
 import {guideLink} from '../src/guide-maps.mjs';
-import {cases} from '../src/game.mjs';
+import {cases,ridge,islands,texas} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
 const session='apple/Parkbound/ExploreSession.swift', drive='apple/Parkbound/Drive.swift',
       tricks='apple/World/Freestyle.swift', camera='apple/Platform/VisitCamera.swift',
       book='apple/Platform/Fieldbook.swift', outings='apple/Platform/Outings.swift';
+
+const hidingPlaces=series=>Object.values(series).reduce((sum,area)=>
+  sum+area.outpost.sites.reduce((n,site)=>n+site.points.length,0),0);
 
 const roam=page('explore/free-roam','Free roam & scenic drives',
   'Choose a trailhead and start behind the wheel, on foot or with a guide. You can change your mind at the next bend.',
@@ -44,6 +47,17 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['menus/cocr-visit','Chain of Craters · Choose a starting point.'],
       ['island/cocr-00-hud','Kealakomo · Drive out to the end of the deck.']
     ])),
+  h('Big Bend',
+    `The ${link('world/trips/far-west-texas','four entrances')} put you on one continuous map. Choose from 44 free starts and 16 guides. Follow ${guideLink('BOQU','Tunnel to the village')} for a short run or ${guideLink('BOQU','Canyon to canyon')} for the 66.38-mile drive. Take the same road east on ${guideLink('ELEN','Back to Boquillas')}.`,
+    gallery([
+      ['texas/boqu-00-atlas','Boquillas Canyon · The park map'],
+      ['texas/boqu-11-guide','Over the ridge · The guide from the junction to the canyon'],
+      ['texas/boqu-07-vista-golden','East tunnel · At the limestone portal'],
+      ['arrivals/CHIS-8','Window View · The path out of the basin'],
+      ['arrivals/ROSS-5','Mule Ears · Two spires above the lower road'],
+      ['arrivals/ELEN-8','Old Maverick Road · The gravel return']
+    ]),
+    'In the park atlas, press ← or → on the keyboard or D-pad to see the route of each guide. Press G or the top face button to start. If you zoom in, the atlas keeps that scale until you return to the whole park with Home or R3.'),
   h('Off the route',
     `Open Activities with Y, or pause and press the top face button. From there, choose a ${link('explore/tricks','Freestyle')} line, replay the approach, look through postcards or pick up a ${link('explore/lost-and-found','ranger request')}. You can also start scoring by simply taking a jump.`),
   [session,camera,'apple/Platform/RegionAtlas.swift','apple/README.md']);
@@ -140,7 +154,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
     ['places/olym-find','Hall of Mosses · A find near the station.']
   ]),
   h('Following the radio',
-    'Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run and Island Time add 80 each. Each keeps its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.',
+    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
     'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
   h('Letters from visitors',
     'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
@@ -150,6 +164,8 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
+    'In Boquillas, Nora Ives saw a dark spot on the cliff spread its wings. Her binoculars are on the spur to the bluff. Return them to the trailhead for the Black wings patch.',
+    gallery([['texas/boqu-letter','A moving speck · Nora’s letter'],['texas/boqu-found','River bluff · The binoculars'],['texas/boqu-returned','Boquillas trailhead · Returning the find']]),
     `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.title+' · '+c.visitor,p('“'+esc(c.letter)+'”')+facts([['Clue',esc(c.clue)]]),false,undefined,locationFor(c.code))).join('')}</div>`),
   h('Back at the window',
     `The journal records the return. Each visitor story has its own ${link('progression/patches','patch and thank-you letter')}. The same bag holds ordinary finds and case objects, so you can finish several errands in one trip.`),

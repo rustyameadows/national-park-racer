@@ -56,7 +56,7 @@ def build():
     out.mkdir(exist_ok=True,parents=True)
     root=source(ROOT)
     shared=None
-    for code in ('AKAK','HILO','HAVO','COCR'):
+    for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])
@@ -78,13 +78,19 @@ def build():
         if offset*16!=len(raw):
             raise ValueError(code+' guide length')
         paper=atlas['paper']
-        if code=='COCR':
+        if code in ('CHIS','ROSS','ELEN'):
+            if (paper,atlas['bounds'])!=texas:
+                raise ValueError('All four Big Bend stops must share their chart')
+            sheet='BOQU'
+        elif code=='COCR':
             if (paper,atlas['bounds'])!=shared:
                 raise ValueError('The two volcano districts must share their chart')
             sheet='HAVO'
         else:
             if code=='HAVO':
                 shared=paper,atlas['bounds']
+            if code=='BOQU':
+                texas=paper,atlas['bounds']
             sheet=code
             step=paper['step']
             w,h=[a//step for a in atlas['bounds'][2:]]

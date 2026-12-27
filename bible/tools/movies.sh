@@ -12,6 +12,10 @@ compress() {
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
 # This film has its own camera pass. Keep the original 600 frames and timebase.
+if [[ "${1:-}" == "--texas-only" ]]; then
+    compress "${2:-.work/studio/Far-West-Texas.mp4}" far-west-texas 72M
+    exit
+fi
 if [[ "${1:-}" == "--island-only" ]]; then
     compress "${2:-.work/studio/Island-Time.mp4}" island-time 72M
     exit

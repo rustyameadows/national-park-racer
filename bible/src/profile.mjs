@@ -1,4 +1,4 @@
-import {read,route} from './game.mjs';
+import {read,route,texas} from './game.mjs';
 import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
 import {createHash} from 'node:crypto';
@@ -7,8 +7,9 @@ import {esc,num,viewLink,gallery,parkLine} from './blocks.mjs';
 import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
-const plans=JSON.parse(read('bible/measurements/island-plans.json'));
-const {views}=JSON.parse(read('bible/measurements/island-frames.json'));
+const measurements=(area,id)=>JSON.parse(read('bible/measurements/'+area+'-'+id+'.json'));
+const plans={...measurements('island','plans'),...measurements('bend','plans')};
+const views={...measurements('island','frames').views,...measurements('bend','frames').views};
 const round=v=>+v.toFixed(2);
 const line=rows=>'M'+rows.map(r=>r.join(',')).join(' ');
 const miles=m=>(m/1609.344).toFixed(2);
@@ -17,6 +18,7 @@ const feet=m=>Math.round(m/.3048);
 export function routeView(c){
   const {samples,stage,metres,length,scale}=route(c.code);
   const t=terrain(c.code);
+  const group=texas[c.code]?'texas':'island';
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
   const high=y.indexOf(y1),low=y.indexOf(y0);
@@ -62,7 +64,7 @@ export function routeView(c){
   const frames=shots.map(({i,id},j)=>{
     const title=stage?stage.titles[indices.findLastIndex(j=>j<=i)]:c.trail;
     const dist=miles(samples[i].metres)+' mi';
-    return ['island/stages-'+id.toLowerCase(),'Race view · '+dist,title+' · '+dist+' · '+raceViews[c.code][j]];
+    return [group+'/stages-'+id.toLowerCase(),'Race view · '+dist,title+' · '+dist+' · '+raceViews[c.code][j]];
   });
   const stations=shots.map(s=>order.indexOf(s.i));
   const camera=frames.length?`<div data-stations="${JSON.stringify(stations)}">${gallery(frames,'race-scenes')}</div>`:'';
@@ -78,10 +80,10 @@ export function routeView(c){
     // orthographic capture looks north-up and is wider than the map window.
     const dw=plan.width,dh=dw*9/16,x=plan.x-dw/2,z=plan.z-dh/2;
     assert(x<=left&&z<=top&&x+dw>=left+w&&z+dh>=top+h,'Cropped overhead for '+c.code);
-    game=`<image data-overhead="" href="/images/island/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
+    game=`<image data-overhead="" href="/images/${group}/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
     layers=`<div class="switch" role="group" aria-label="Race map layer">
       <button type="button" data-course-layer="game" aria-pressed="true">Game</button>
-      <button type="button" data-course-layer="satellite" aria-pressed="false">Satellite</button>
+      <button type="button" data-course-layer="satellite" aria-pressed="false">${texas[c.code]?'Aerial':'Satellite'}</button>
     </div>`;
   }
   const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">

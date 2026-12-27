@@ -46,14 +46,15 @@ struct Studio {
                 }
             }
         }
-        if args.contains("--ridge-film") || args.contains("--island-film") {
-            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"))
+        if args.contains("--ridge-film") || args.contains("--island-film") || args.contains("--texas-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"),texas:args.contains("--texas-film"))
             return
         }
-        if args.contains("--island-plans") {
+        if args.contains("--island-plans") || args.contains("--texas-plans") {
             try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
             struct Plan:Decodable { let x,z,y,width:Float }
-            let config=URL(fileURLWithPath:"bible/measurements/island-plans.json")
+            let name=args.contains("--texas-plans") ? "bend":"island"
+            let config=URL(fileURLWithPath:"bible/measurements/"+name+"-plans.json")
             let plans=try JSONDecoder().decode([String:Plan].self,from:Data(contentsOf:config))
             for code in plans.keys.sorted() {
                 try autoreleasepool {

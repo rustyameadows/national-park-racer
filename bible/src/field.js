@@ -179,13 +179,20 @@
     // Labels may move. Keep their leaders fixed to the actual free starts.
     function layout([left,top],width,height,unit){
       const used=[],strokes=[];
+      // The type and the full link target grow on wide displays. Measure
+      // the target once, including its padding, before laying out the group.
+      const sample=pinLinks[0];
+      if(!sample)return;
+      sample.hidden=false;
+      const diameter=Math.ceil(sample.getBoundingClientRect().width);
+      const gap=diameter+1,edge=gap/2+1,radius=edge+6,step=gap/4;
       // Keep photo pins clear of the moving marker and both endpoints.
       const guard=[];
       for(let i=1;i<path.length;i++){
         const dx=(path[i][0]-path[i-1][0])/unit,dy=(path[i][1]-path[i-1][1])/unit;
         const a=(path[i-1][0]-left)/unit,b=(path[i-1][1]-top)/unit;
-        if(Math.max(a,a+dx)<-25||Math.min(a,a+dx)>width+25||
-           Math.max(b,b+dy)<-25||Math.min(b,b+dy)>height+25)continue;
+        if(Math.max(a,a+dx)<-radius||Math.min(a,a+dx)>width+radius||
+           Math.max(b,b+dy)<-radius||Math.min(b,b+dy)>height+radius)continue;
         const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
         for(let j=0;j<=count;j++)guard.push([a+dx*j/count,b+dy*j/count]);
       }
@@ -194,12 +201,13 @@
         pin.hidden=x<0||y<0||x>width||y>height;
         if(pin.hidden)continue;
         let a=x,b=y;
-        for(let i=0;i<300;i++){
-          a=clamp(x+Math.cos(i*2.4)*Math.sqrt(i)*8,17,width-17);
-          b=clamp(y+Math.sin(i*2.4)*Math.sqrt(i)*8,18,height-18);
-          if((a<width-54||b>40)&&(a>100||b<height-44)&&
-             used.every(([u,v])=>(a-u)**2+(b-v)**2>32**2)&&
-             guard.every(([u,v])=>(a-u)**2+(b-v)**2>23**2))break;
+        for(let i=0;i<640;i++){
+          const r=Math.sqrt(i)*step;
+          a=clamp(x+Math.cos(i*2.4)*r,edge,width-edge);
+          b=clamp(y+Math.sin(i*2.4)*r,edge,height-edge);
+          if((a<width-1.7*gap||b>1.4*gap)&&(a>78+gap||b<height-1.54*gap)&&
+             used.every(([u,v])=>Math.max(Math.abs(a-u),Math.abs(b-v))>=gap)&&
+             guard.every(([u,v])=>(a-u)**2+(b-v)**2>radius**2))break;
         }
         used.push([a,b]);
         pin.style.left=a+'px';pin.style.top=b+'px';
@@ -230,7 +238,8 @@
         x1=Math.min(l,x1);z1=Math.min(t,z1);x2=Math.max(l+w,x2);z2=Math.max(t+h,z2);
       }
       const detail=state.focus==='close';
-      let unit=Math.max((x2-x1)/(width-66),(z2-z1)/(height-66),.32);
+      const pad=state.focus==='area'?Math.min(66,width*.115):66;
+      let unit=Math.max((x2-x1)/(width-pad),(z2-z1)/(height-pad),.32);
       if(detail)unit=Math.max(.22,Math.min(unit*.349,1690/width));
       const l=(detail?x:(x1+x2)/2)-width*unit/2;
       const t=(detail?z:(z1+z2)/2)-height*unit/2;

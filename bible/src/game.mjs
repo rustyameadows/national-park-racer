@@ -41,7 +41,8 @@ const districts = id=>Object.fromEntries(trips.find(t=>t.id===id).stops.map(s=>{
 }));
 export const ridge=districts('blue-ridge-run');
 export const islands=districts('island-time');
-export const regions={...ridge,...islands};
+export const texas=districts('far-west-texas');
+export const regions={...ridge,...islands,...texas};
 const routes = resolve(here,'.work/routes');
 mkdirSync(routes,{recursive:true});
 execFileSync('python3',['-B',resolve(repo,'apple/Tools/stage_routes.py'),repo,routes]);
@@ -84,7 +85,7 @@ function line(code){
 const weather = read('apple/Parkbound/Conditions.swift');
 const forecasts = new Map([...weather.matchAll(/"(\w{4})":\("([^"]+)"/g)].map(([,code,title])=>[code,title]));
 export const courses = [...dashboard.matchAll(/Course\("(\w+)","([^"]+)","([^"]+)","([^"]+)"\)/g)].map(
-  ([,code,name,region,trail])=>({code,name,region,trail:trail.split('  ·')[0],forecast:forecasts.get(code)??'Sand gusts',...line(code)}));
+  ([,code,name,region,trail])=>({code,name,region,trail:trail.split('  ·')[texas[code]?1:0].trim(),forecast:forecasts.get(code)??'Sand gusts',...line(code)}));
 assert.equal(courses.length, (dashboard.match(/^\s*Course\("/gm)||[]).length);
 assert(courses.length>0 && cues.length && trips.length && cast.every(d=>d.tempo>0));
 const source = read('apple/World/FreestyleChallenges.swift');
@@ -101,7 +102,7 @@ function challenges(key){
 export const passports = [['Joshua Tree','goals','JOTR'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
   ['Kelso Dunes','kelsoGoals','KELS'],['Artists Drive','artistsGoals','ARTD'],['Skyline Drive','skylineGoals','SHEN'],
   ['Peaks of Otter','otterGoals','ABBT'],['Linn Cove','linnGoals','LINN'],['Great Smoky Mountains','smokiesGoals','SMKY'],
-  ...Object.entries(islands).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
+  ...Object.entries({...islands,...texas}).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');
@@ -122,11 +123,12 @@ const briefsFor=packs=>Object.entries(packs).map(([code,pack])=>{
   const territory=camera.split('case "'+code+'":')[1].split(/case "|default:/)[0];
   const briefs=[...territory.matchAll(/add\("([^"]+)","([^"]+)","([^"]+)","[^"]+",(\d+)(?:,radius:\d+)?\)/g)]
     .map(([,id,title,description,stop])=>({id,title,description,stop:pack.atlas.stops[+stop].name}));
-  assert.equal(briefs.length,code==='ABBT'||islands[code]?4:3,code);
+  assert.equal(briefs.length,code==='ABBT'||islands[code]||texas[code]?4:3,code);
   assert.equal(cases.filter(c=>c.code===code).length,5);
   return {code,area:pack.name,briefs};
 });
 
 export const ridgeBriefs=briefsFor(ridge);
 export const islandBriefs=briefsFor(islands);
+export const texasBriefs=briefsFor(texas);
 assert(cases.length && cases.length===read('apple/Parkbound/ExploreSession.swift').split('RangerCase(site:').length-1);

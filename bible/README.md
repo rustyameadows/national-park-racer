@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/) opens the four Big Bend races and the untimed drive between the canyons. Choose **Aerial** or **Elevation** on the itinerary. At [Sotol Vista](http://127.0.0.1:4178/world/courses/ross/#the-far-rim), compare the notch at the edge of the park with the view from Santa Elena. Select a stop for its race, Explore paths, camera positions and three local route studies.
 - [Island Time](http://127.0.0.1:4178/world/trips/island-time/) opens four races on Hawaiʻi Island. Each page includes Explore starts, a ground and track comparison, two alternative lines and paired photographs. Switch the [race map](http://127.0.0.1:4178/world/courses/akak/#profile) between a straight-down game view and satellite imagery at the same scale. Follow a bend on the map to see the nearest race photo, or step through the photos to see each position marked on the road. Open [Explore paths](http://127.0.0.1:4178/world/courses/havo/#explore-paths) and move along a guide to save a link to that position. Expand **Game camera** beneath a pair to find the view on a map and open the nearest start.
 - [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local races and four Explore destinations. Open a stop for its course, the in-game camera views at each arrival and the original field study. Expand **Explore starts** and select a name to open its photograph. Escape returns to the same name in the list. Within the study choose either line, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings.
 - Select a chapter name to open its illustrated overview. The arrow beside it opens or closes its contents without changing the page. The chapter name above an article takes you back to its overview.
@@ -34,6 +35,8 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
 Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO_FONT`. The local build uses a system fallback when Allo is unavailable. The licensed Allo file stays out of Git. Junicode 2 is included under the [SIL Open Font License](junicode-2/OFL.txt).
@@ -44,7 +47,36 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.11.0 at [47c69c6e](https://github.com/rustyameadows/national-park-racer/commit/47c69c6ed392d73f49ebdac7a9e21b8e296a1850) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.12.0 at [be21755e](https://github.com/rustyameadows/national-park-racer/commit/be21755e6d0b1d1618454a2f75f8c3e9585d8522) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh Far West Texas
+
+Use the release and source commit you are measuring. Run these commands from the repository root. Start with an empty capture directory. Keep the full-sized test images, encoder intermediates and Xcode products local.
+
+```sh
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+work="$PWD/bible/.work"
+capture="$(mktemp -d)"
+revision="$(git rev-parse HEAD)"
+apple/Tests/BigBend4K.sh "$app" "$capture/texas"
+python3 -B apple/Tools/ridge_cards.py "$capture/texas/Angles" --app "$app" --big-bend --encode-only --compare
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$capture/menus" --4k
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$capture/texas/Plans" "$capture/film"
+"$studio" "$capture/texas/Plans" --texas-plans --4k
+"$studio" "$capture/film" --texas-film --4k
+"$capture/texas/review" "$capture/film" --texas-film
+bash bible/tools/movies.sh --texas-only "$capture/film/Far-West-Texas.mp4"
+"$capture/texas/review" "$capture/film" --texas-film bible/movies/far-west-texas.mp4
+node bible/tools/measure-render.mjs "$capture/texas" "$revision" --big-bend
+PARKBOUND_TEXAS="$capture/texas" PARKBOUND_MENUS="$capture/menus" REFRESH=texas node bible/tools/export.mjs menus races texas
+node bible/verify.mjs
+```
+
+Use a build of FFmpeg with libx264 for the browser movie. Set `FFMPEG` to an absolute executable path if it is outside the search path. The two film checks inspect all 600 timestamps and compare twelve frames with the native render, including the frames on each side of all three cuts. The file runs at 60 fps. The [4K timing page](http://127.0.0.1:4178/graphics/quality/#big-bend-at-4k) measures the GPU separately. [Card views](../web/gpu/parks/big_bend/cameras.json) come from the cold camera pass. The road, weather and ranger scenarios advance the scene clock.
+
+To refresh the interactive itinerary map as well, run `PARKBOUND_APP="$app" bash bible/tools/studio.sh --maps` and `node bible/tools/atlas.mjs`, followed by `PARKBOUND_APP="$app" bash bible/tools/studio.sh --map-base all` and `node bible/tools/atlas.mjs --bases`. Review any changes to the other trips before committing. See [The World](WORLD.md#far-west-texas) for the source imagery, camera positions and distance measurements.
 
 ## Refresh Island Time
 

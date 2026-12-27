@@ -7,7 +7,7 @@
       {"box":[0,0,0,0],"center":[75.781,35.328],"detail":"Playable zone","explore":"OLYM","name":"Olympic"},
       {"box":[0,0,0,0],"center":[213.553,121.692],"detail":"Proposed","name":"Yellowstone","race":"YELL"},
       {"box":[0,0,0,0],"center":[226.828,426.56],"detail":"Playable zone","explore":"HAVO","name":"Hawaiʻi Volcanoes","race":"HAVO"},
-      {"box":[0,0,0,0],"center":[278.212,386.933],"detail":"Contender","name":"Big Bend"},
+      {"box":[0,0,0,0],"center":[278.212,386.933],"detail":"Chisos Basin  ·  Texas","explore":"CHIS","name":"Big Bend National Park","race":"CHIS"},
       {"box":[0,0,0,0],"center":[126.303,234.083],"detail":"Route 66","explore":"AMBO","name":"Amboy Crater","race":"AMBO"},
       {"box":[0,0,0,0],"center":[162.128,266.892],"detail":"Mojave National Preserve","explore":"KELS","name":"Kelso Dunes","race":"KELS"},
       {"box":[0,0,0,0],"center":[71.69,256.903],"detail":"Death Valley","explore":"ARTD","name":"Artists Drive","race":"ARTD"},
@@ -17,7 +17,10 @@
       {"box":[0,0,0,0],"center":[574.032,306.803],"detail":"Tennessee","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"},
       {"box":[0,0,0,0],"center":[269.479,427.85],"detail":"Hāmākua Coast","explore":"AKAK","name":"ʻAkaka Falls","race":"AKAK"},
       {"box":[0,0,0,0],"center":[189.706,407.426],"detail":"Waiākea Peninsula","explore":"HILO","name":"Hilo Bay","race":"HILO"},
-      {"box":[0,0,0,0],"center":[203.346,461.493],"detail":"Hawaiʻi Volcanoes National Park","explore":"COCR","name":"Chain of Craters Road","race":"COCR"}
+      {"box":[0,0,0,0],"center":[203.346,461.493],"detail":"Hawaiʻi Volcanoes National Park","explore":"COCR","name":"Chain of Craters Road","race":"COCR"},
+      {"box":[0,0,0,0],"center":[288.295,346.908],"detail":"Big Bend National Park","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
+      {"box":[0,0,0,0],"center":[234.043,383.525],"detail":"Big Bend National Park","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
+      {"box":[0,0,0,0],"center":[328.053,375.202],"detail":"Big Bend National Park","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
     ]
   },
   "blue-ridge-run": {
@@ -71,16 +74,20 @@
       {"box":[0,0,0,0],"center":[227.866,422.162],"detail":"Rainforest loop  ·  0.44 mi per lap","explore":"AKAK","name":"ʻAkaka Falls","race":"AKAK"},
       {"box":[0,0,0,0],"center":[255.745,455.369],"detail":"Liliʻuokalani Gardens  ·  0.65 mi per lap","explore":"HILO","name":"Hilo Bay","race":"HILO"},
       {"box":[0,0,0,0],"center":[203.236,461.308],"detail":"Crater Rim Drive  ·  5.42 mi","explore":"HAVO","name":"Hawaiʻi Volcanoes","race":"HAVO"},
-      {"box":[0,0,0,0],"center":[175.42,409.924],"detail":"Hōlei Pali  ·  9.08 mi","explore":"COCR","name":"Chain of Craters Road","race":"COCR"}
+      {"box":[0,0,0,0],"center":[175.42,409.924],"detail":"Hōlei Pali  ·  9.08 mi","explore":"COCR","name":"Chain of Craters Road","race":"COCR"},
+      {"box":[0,0,0,0],"center":[283.733,388.66],"detail":"Big Bend  ·  Canyon road  ·  3.42 mi","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
+      {"box":[0,0,0,0],"center":[238.184,374.213],"detail":"Big Bend  ·  Panther Pass  ·  3.90 mi","explore":"CHIS","name":"Chisos Basin","race":"CHIS"},
+      {"box":[0,0,0,0],"center":[288.192,347.572],"detail":"Big Bend  ·  Sotol descent  ·  4.86 mi","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
+      {"box":[0,0,0,0],"center":[325.925,368.337],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
     ]
   },
   "far-west-texas": {
     "note": "Climb from the Rio Grande to the Chisos Basin, then follow the desert road toward Santa Elena at dusk.",
     "pins": [
-      {"box":[596.6,215.738,147.4,28],"center":[593,261.738],"detail":"Proposed stop","name":"Boquillas Canyon"},
-      {"box":[213.514,191.877,116.8,28],"center":[352.314,205.877],"detail":"Proposed stop","name":"Chisos Basin"},
-      {"box":[114.771,232.889,116.8,28],"center":[253.571,246.889],"detail":"Proposed stop","name":"Ross Maxwell Scenic Drive"},
-      {"box":[29.85,266.123,109.15,28],"center":[161,280.123],"detail":"Proposed stop","name":"Santa Elena Canyon"}
+      {"box":[596.6,215.738,147.4,28],"center":[593,261.738],"detail":"Big Bend  ·  Canyon road  ·  3.42 mi","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
+      {"box":[213.514,191.877,116.8,28],"center":[352.314,205.877],"detail":"Big Bend  ·  Panther Pass  ·  3.90 mi","explore":"CHIS","name":"Chisos Basin","race":"CHIS"},
+      {"box":[114.771,232.889,116.8,28],"center":[253.571,246.889],"detail":"Big Bend  ·  Sotol descent  ·  4.86 mi","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
+      {"box":[29.85,266.123,109.15,28],"center":[161,280.123],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
     ]
   },
   "grand-canyon-country": {
@@ -148,7 +155,7 @@
       {"box":[0,0,0,0],"center":[227.936,424.976],"detail":"Hawaiʻi Island","name":"Island Time"},
       {"box":[0,0,0,0],"center":[85.708,221.428],"detail":"Sierra Nevada · California","name":"High Sierra"},
       {"box":[0,0,0,0],"center":[183.883,281.105],"detail":"Northern Arizona","name":"Grand Canyon Country"},
-      {"box":[0,0,0,0],"center":[277.847,387.911],"detail":"Big Bend · Texas","name":"Far West Texas"}
+      {"box":[0,0,0,0],"center":[277.847,387.911],"detail":"Big Bend National Park · Texas","name":"Far West Texas"}
     ]
   }
 }

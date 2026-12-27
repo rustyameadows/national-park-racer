@@ -5,14 +5,19 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {trips,islands,here,route} from '../src/game.mjs';
+import {trips,islands,texas,here,route} from '../src/game.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 
 const [dir,revision,mode]=process.argv.slice(2);
 const island=mode==='--island-time';
-assert(island||mode===undefined);
-const id=island?'island-time':'blue-ridge-run';
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time]');
+const bend=mode==='--big-bend';
+assert(island||bend||mode===undefined);
+const prefix=bend?'bend':'island';
+const packs=bend?texas:islands;
+const raceOnly=process.argv.includes('--frames-only');
+assert(!raceOnly||island||bend);
+const id=bend?'far-west-texas':island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend] [--frames-only]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
@@ -37,11 +42,12 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-if(island){
+if(island||bend){
   // Every guide is profiled over its departure. Never infer a frame rate
   // for the whole journey or the display from these command-buffer times.
   record.guides=[];
-  record.cameraHash=cameraHash;
+  const cameras=bend?readFileSync(resolve(here,'../web/gpu/parks/big_bend/cameras.json')):null;
+  record.cameraHash=bend?createHash('sha256').update(cameras).digest('hex'):cameraHash;
   record.sweeps=[];
   const stability=[];
   // Read the remaining distance printed on the frame that was actually
@@ -61,9 +67,10 @@ if(island){
       assert(row&&/^\d+ m remaining$/.test(row.slice(prefix.length)),name);
       return [name,parseInt(row.slice(prefix.length),10)];
     })};
+    if(raceOnly)continue;
     const log=read(code+'.log');
-    const {atlas}=islands[code];
-    assert(log.includes('PASS • '+atlas.stops.length+' '+islands[code].name+' starts'));
+    const {atlas}=packs[code];
+    assert(log.includes('PASS • '+atlas.stops.length+' '+packs[code].name+' starts'));
     const lines=log.split('\n').filter(line=>line.includes(' • guide • '));
     assert.equal(lines.length,atlas.guides.length,code);
     for(const {stop,title:name} of atlas.guides){
@@ -75,7 +82,7 @@ if(island){
       record.guides.push({code,stop,name,frames:120,p50,p95,p99});
     }
     const sweeps=JSON.parse(read('Angles/'+code+'/sweep.json'));
-    assert.deepEqual(sweeps.map(s=>s.code),angles.filter(a=>a.code===code).map(a=>a.key));
+    assert.deepEqual(sweeps.map(s=>s.code),bend?JSON.parse(cameras)[code].map((_,i)=>code+'-'+String(i).padStart(2,'0')):angles.filter(a=>a.code===code).map(a=>a.key));
     const pans=read(code+'-angles.log').split('\n').filter(l=>l.includes(' • panorama • 3840 × 2160 • 64 frames • GPU '));
     assert.equal(pans.length,sweeps.length);
     for(const row of sweeps){
@@ -100,8 +107,9 @@ if(island){
       }
     }
   }
-  writeFileSync(new URL('../measurements/island-frames.json',import.meta.url),JSON.stringify({revision,views},null,2)+'\n');
-  writeFileSync(new URL('../measurements/island-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
+  writeFileSync(new URL('../measurements/'+prefix+'-frames.json',import.meta.url),JSON.stringify({revision,views},null,2)+'\n');
+  if(raceOnly)process.exit(0);
+  writeFileSync(new URL('../measurements/'+prefix+'-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
 }
 writeFileSync(new URL('../measurements/'+id+'-gpu.json',import.meta.url),JSON.stringify(record,null,2)+'\n');
 console.log(device+' • '+races.length+' solo and split GPU profiles at 4K');

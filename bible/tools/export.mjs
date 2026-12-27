@@ -13,7 +13,16 @@ if (!list.length) throw new Error('Supply one or more capture groups.');
 const views=Object.fromEntries(angles.map(({frame,file})=>[frame,file]));
 const plans=JSON.parse(readFileSync('measurements/island-plans.json','utf8'));
 const {views:tour}=JSON.parse(readFileSync('measurements/island-frames.json','utf8'));
+const {views:bend}=JSON.parse(readFileSync('measurements/bend-frames.json','utf8'));
 const groups = {
+  texas:[
+    'Stages/BOQU-01-Middle-HUD','Stages/CHIS-05-Middle-HUD','Stages/ROSS-04-Middle-HUD','Stages/ELEN-03-Middle-HUD',
+    'BOQU/00-Atlas','BOQU/11-Guide','BOQU/BOQU-Stamp','BOQU/Letter','BOQU/Found','BOQU/Returned','BOQU/04-Road-Local','Split-ELEN-Separated',
+    'CHIS/01-Road-Local','ROSS/03-Road-Local','ELEN/06-Road-Local',
+    'BOQU/07-Vista-Golden','CHIS/03-Vista-Golden','ROSS/01-Vista-Golden','ELEN/06-Vista-Golden','ELEN/04-Vista-Night',
+    ...Object.values(bend).flatMap(({frames})=>frames.map(([name])=>'Stages/'+name)),
+    ...Object.keys(bend).map(code=>code+'-Plan')
+  ],
   island:[
     'Stages/AKAK-05-Middle-HUD','Stages/HILO-03-Middle-HUD','Stages/HAVO-05-Middle-HUD','Stages/COCR-03-Middle-HUD',
     'AKAK/Letter','AKAK/Found','AKAK/Returned','AKAK/01-HUD','COCR/00-HUD','COCR/COCR-Stamp','Split-COCR-Separated',
@@ -29,10 +38,12 @@ const groups = {
   study: ['day','golden','night','cases','assignments'],
   tricks: ['salute','roll','flip','short'].flatMap(move=>[move+'-air',move+'-land']),
   cover: ['JOTR-314-1','JOTR-435-0','ACAD-720-0','BRCA-1-0','MORA-314-0','YOSE-314-1','ACAD-720-1','BRCA-435-0','YOSE-720-0'],
-  races: ['JOTR', 'OLYM', 'YOSE', 'BRCA', 'ROMO', 'WHSA', 'GRSM', 'YELL', 'ACAD', 'REDW', 'MORA', 'LAVO', 'SUCR', 'AMBO', 'KELS', 'ARTD', 'SHEN', 'ABBT', 'LINN', 'AKAK', 'HILO', 'HAVO', 'COCR'].map(c=>c+'-motion').concat('JOTR-grid','JOTR-pins','JOTR-power','JOTR-catch','ACAD-grid','MORA-grid','BRCA-grid'),
+  races: ['JOTR', 'OLYM', 'YOSE', 'BRCA', 'ROMO', 'WHSA', 'GRSM', 'YELL', 'ACAD', 'REDW', 'MORA', 'LAVO', 'SUCR', 'AMBO', 'KELS', 'ARTD', 'SHEN', 'ABBT', 'LINN', 'AKAK', 'HILO', 'HAVO', 'COCR', 'BOQU', 'CHIS', 'ROSS', 'ELEN'].map(c=>c+'-motion').concat('JOTR-grid','JOTR-pins','JOTR-power','JOTR-catch','ACAD-grid','MORA-grid','BRCA-grid'),
   weather: ['GRSM-motion','ACAD-motion','MORA-motion','JOTR-motion','WHSA-motion','OLYM-motion'],
   freestyle: ['01-Air','02-Skull-Rock-Gap','03-Freeze','04-Barrel-Roll'],
   menus: ['Desk','Drivers','Controls','Controller','Zero 2','Zero 2 controls','Zero 2 camera','Settings','Race setup','Items','Two controllers','4K Settings','United States','Quick Race','Split setup','Shared keyboard','Results','Activities','Passport','amboy-crater-Stage','amboy-crater-Region', 'Explore areas',
+    'BOQU Record','CHIS Arrival','ROSS Explore','ELEN Arrival','ELEN Split record',
+    ...['boquillas-canyon','chisos-basin','ross-maxwell','santa-elena-canyon'].flatMap(x=>[x+'-Stage',x+'-Region']),
     'AKAK Record','HILO Arrival','HAVO Arrival','COCR Visit','COCR Split record',
     ...['akaka-falls','hilo-bay','hawaii-volcanoes','chain-of-craters'].flatMap(x=>[x+'-Stage',x+'-Region']),
     'SHEN Record','ABBT Arrival','LINN Arrival','SMKY Visit','GRSM Split record',
@@ -53,14 +64,20 @@ async function worker(){
     const [group,name]=jobs.shift();
     // Read the regional passes directly, retaining the book's stable image names.
     let source=name;
-    if(group==='ridge'||group==='island'){
+    if(group==='ridge'||group==='island'||group==='texas'){
       if(name.startsWith('Split-'))source='Split/'+name;
-      else if(/^(SMKY|AKAK)\/(Letter|Found|Returned)$/.test(name))source=name.replace('/','-ranger/');
+      else if(/^(SMKY|AKAK|BOQU)\/(Letter|Found|Returned)$/.test(name))source=name.replace('/','-ranger/');
     }
     const islandRace=group==='races' && /^(AKAK|HILO|HAVO|COCR)-motion$/.test(name);
+    const texasRace=group==='races' && /^(BOQU|CHIS|ROSS|ELEN)-motion$/.test(name);
     const base=process.env.PARKBOUND_CAPTURES??'.work';
     let folder=base+'/'+(['cover','study','tricks','field'].includes(group)?'studio':group);
     if(group==='menus' && process.env.PARKBOUND_MENUS)folder=process.env.PARKBOUND_MENUS;
+    if(group==='texas'||texasRace){
+      folder=process.env.PARKBOUND_TEXAS??base+'/texas';
+      if(texasRace)folder+='/Profile';
+      if(name.endsWith('-Plan'))folder=process.env.PARKBOUND_BEND_PLANS??folder+'/Plans';
+    }
     if(group==='island'||islandRace){
       folder=process.env.PARKBOUND_ISLAND??base+'/island';
       if(islandRace)folder+='/Profile';
@@ -74,6 +91,7 @@ async function worker(){
     const to='assets/'+group+'/'+name.replaceAll('/','-').toLowerCase().replaceAll(' ','-')+'.webp';
     if(existsSync(to) && !process.env.REFRESH) continue;
     if(group==='races' && process.env.REFRESH==='island' && !islandRace)continue;
+    if(group==='races' && process.env.REFRESH==='texas' && !texasRace)continue;
     const fd=openSync(from,'r'),header=Buffer.alloc(24);
     readSync(fd,header,0,24,0);closeSync(fd);
     if(header.readUInt32BE(16)!==3840||header.readUInt32BE(20)!==2160)throw new Error('Not 4K: '+from);

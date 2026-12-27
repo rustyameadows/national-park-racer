@@ -1,9 +1,30 @@
-import {read,route,ridge,islands} from './game.mjs';
+import {read,route,ridge,islands,texas} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
 // are north-up. Keep the original grid spacing and pixel edge registration.
+export const bendNames={BOQU:'boquillas',CHIS:'chisos',ROSS:'ross',ELEN:'santa'};
+const windows=JSON.parse(read('geography/fieldwork/big-bend/imagery/register.json')).sheets;
+export const bendLayers=JSON.parse(read('geography/fieldwork/big-bend/maps/layers.json'));
+export const bendCredit='USDA FSA · NAIP · October 2024';
+// A river sheet ends at the edge of the US photo survey. Substitute
+// only its registered display copy, on precisely the same pixel grid.
+export const bendPhotos=Object.fromEntries(Object.entries(windows).map(([key,raw])=>{
+  const edge=bendLayers['edge-'+key];
+  if(!edge)return [key,{...raw,folder:'imagery',credit:bendCredit}];
+  for(const field of ['bounds','shape','pitch'])assert.deepEqual(edge[field],raw[field],key);
+  assert.equal(edge.terrain_pixels,raw.shape[0]*raw.shape[1]-raw.valid);
+  return [key,{...edge,folder:'maps',credit:bendCredit+' · Gray shows USGS relief.'}];
+}));
 export function terrain(code){
+  if(texas[code]){
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file,folder,credit}=bendPhotos[bendNames[code]];
+    const [e,n]=texas[code].utm;
+    assert.equal(width*step,east-west);
+    assert.equal(height*step,north-south);
+    return {file,folder:'bend/'+folder,aerial:true,step,width,height,
+      left:west-e,top:n-north,credit};
+  }
   if(islands[code]){
     const {bounds:[west,south,east,north],credit,date}=JSON.parse(read('geography/fieldwork/island-time/maps/sheets.json'))[code];
     const [e,n]=islands[code].utm;

@@ -1,6 +1,8 @@
+import {texasLead} from '../src/texas.mjs';
 import {islandLead} from '../src/island.mjs';
 export const lineNotes={
   ...islandLead,
+  ...texasLead,
   JOTR:'Granite and Joshua trees frame Hidden Valley. The main road has two alternate lines, one across sand and one over a jump.',
   OLYM:'Low lamps mark the bends through the moss. The gaps between trunks give a better preview of the next turn than the horizon.',
   YOSE:'Light cuts across the meadow through the trees. The granite walls stay above the canopy as the racing line changes direction.',

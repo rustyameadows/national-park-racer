@@ -234,6 +234,13 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('Big Bend National Park');
+    for(const code of ['BOQU','CHIS','ROSS','ELEN']){
+      const title=page.locator('[data-entry="'+code+'"] .park-line');
+      check(await title.isVisible()&&(await title.textContent()).includes('Big Bend National Park · Texas'),'Texas '+code);
+    }
+    await input.fill('Sotol Vista');
+    check(await page.locator('[data-entry="ROSS"]').isVisible(),'Big Bend landmark');
     await input.fill('5140182P0000000');
     await results.first().locator('summary').click();
     check((await results.first().locator('pre').textContent()).includes('5140182P0000000'),'inventory search');
@@ -259,7 +266,8 @@ async page=>{
     await input.fill('no-matching-park-is-expected');
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
-    check(await page.locator('.archive-group:visible').count()===4,'clear');
+    const groups=await page.locator('.archive-group:visible > h2').allTextContents();
+    check(groups.length===5&&groups.includes('Far West Texas'),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;

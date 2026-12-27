@@ -5,13 +5,18 @@ extension Studio {
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture, islands:Bool) throws {
+                            target:MTLTexture, islands:Bool, texas:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent(islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
-        let cuts:[(String,Double,Int)] = islands ? [
+        let cuts:[(String,Double,Int)] = texas ? [
+            ("BOQU",122,150),   // The pack on the road to Boquillas
+            ("CHIS",4288,165),  // Setting up for the hairpin
+            ("ROSS",3745,135),  // Left turn down the volcanic slope
+            ("ELEN",7540,150)   // Limestone rim along the final approach
+        ] : islands ? [
             ("AKAK",365,165), // First opening onto the falls
             ("HILO",245,150), // The seawall and Mokuʻola
             ("HAVO",6860,135), // Crossing the wet forest
@@ -86,6 +91,6 @@ extension Studio {
             }
         }
         try movie.finish()
-        print("\(islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
+        print("\(texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

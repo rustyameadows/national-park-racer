@@ -253,6 +253,7 @@
 .guide-actions .switch{border:1px solid var(--rule);padding:3px;gap:0}
 .guide-actions .switch button{font-size:.906rem;line-height:1.2;padding:.47rem .62rem}
 .guide-canvas{position:relative;isolation:isolate;background:#eee;aspect-ratio:1.37;overflow:hidden;color:#111}
+.guide-board[data-wide][data-focus="area"] .guide-canvas{width:100%;min-width:0;aspect-ratio:1.98;min-height:15rem}
 .guide-canvas svg{display:block;width:100%;height:100%;cursor:crosshair}
 .guide-canvas path,.guide-canvas circle,.guide-canvas .guide-end{vector-effect:non-scaling-stroke;stroke:#181818;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .guide-canvas .guide-roads path{stroke-width:2.45;stroke:#fff;filter:drop-shadow(0 0 1px #000)}
@@ -300,4 +301,16 @@
   .guide-key{gap:.4rem .9rem;font-size:.82rem}
   .guide-canvas{aspect-ratio:1.04}
   .guide-side button span{font-size:.84rem}
+}
+
+.bend-horizon>svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+.bend-horizon figcaption a{white-space:nowrap}
+.bend-sheet{container-type:inline-size}
+.bend-sheet .bend-place{display:none}
+@container(max-width:37rem){
+  .bend-sheet .island-location{display:none}
+  .bend-sheet .bend-place{display:inline;font-size:30px}
+  .bend-sheet .label:not(.bend-place){font-size:34px}
+  .bend-sheet a .label:not(.bend-place){transform:translateY(10px)}
+  .bend-sheet .number{font-size:30px}
 }

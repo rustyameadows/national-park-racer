@@ -98,7 +98,7 @@ function map(key,name,links,selected,thumbnail=false){
 export const pinList=(t,selected,extra=()=>'')=>`<ol class="pin-list">${t.stops.map((s,i)=>`<li><a href="${href(s.key)}" data-pin="${i}"${i===selected?' class="here"':''}>
   <span>${num(s.n)}</span>${parkLine(s.location,s.name)}<strong>${esc(s.name)}</strong><small>${esc(s.label+extra(s))}</small>${icon('next')}</a></li>`).join('')}</ol>`;
 export function tripMap(t,selected){
-  return `<div class="map-pair local-map park-stops"${t.id==='island-time'?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
+  return `<div class="map-pair local-map park-stops"${['island-time','far-west-texas'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
     ${pinList(t,selected)}</div>`;
 }
 export function national(focus){
@@ -109,7 +109,7 @@ export function national(focus){
       <div class="map-pair national-${key}">${map(key,'United States · '+name,list)}
       <ol class="pin-list">${list.map((item,i)=>`<li><a href="${href(item.key)}" data-pin="${i}"><span>${num(i+1)}</span><strong><small class="park-line">${esc(item.location)}</small>${esc(item.name)}</strong>${icon('next')}</a></li>`).join('')}</ol>
       </div>
-      ${focus?'':`<div class="map-details"><span>${key==='trips'?'Choose a pin or a trip name to open its four stops.':key==='courses'?'Each pin opens a playable race.':'Purple pins mark proposals and the Big Bend idea.'}</span></div>`}
+      ${focus?'':`<div class="map-details"><span>${key==='trips'?'Choose a pin or a trip name to open its four stops.':key==='courses'?'Each pin opens a playable race.':'Select a pin for its Explore area. Big Bend opens at Chisos Basin.'}</span></div>`}
     </div>`).join('')}
   </div>`;
 }

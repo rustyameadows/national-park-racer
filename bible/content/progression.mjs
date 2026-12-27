@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -41,7 +41,8 @@ export default [
     h('Discovery',
       'Drive freely or open Activities and choose Freestyle. The first press of Return reveals the challenge. A second press places a pin when the challenge has a location. Passing through a pin is optional. It’s the move and where it happens that count.',
       `There are ${stampCount} stamps across ${passports.length} areas in this build. Expand an area for the move and the hint given in the game.`,
-      gallery([['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
+      gallery([['texas/boqu-boqu-stamp','Boquillas Canyon · Earning a stamp by the river.'],
+        ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
     h('Mastery',
@@ -82,6 +83,10 @@ export default [
       'At ʻAkaka Falls, shoot wide to keep the lip of the waterfall in frame. At Kahūnā, zoom through the leaves to isolate the second cascade. In the volcanoes, the angle of the camera separates the view from the deck from a look into the pit.',
       gallery([['arrivals/AKAK-1','Kahūnā · A narrow view between the trees.'],['arrivals/COCR-10','Puhimau · Above the pit.']]),
       `<div class="folds">${islandBriefs.map(assignments).join('')}</div>`),
+    h('Big Bend assignments',
+      'At Sotol Vista, zoom in on the distant notch. At Santa Elena, stand near the canyon mouth and look between the walls. The fieldbook records the two exposures under their own entrances.',
+      gallery([['arrivals/ROSS-1','The distant cut · From Sotol Vista'],['parks/ELEN','Framed by limestone · At the river']]),
+      `<div class="folds">${texasBriefs.map(assignments).join('')}</div>`),
     ['apple/Platform/FieldbookPhoto.swift','apple/Platform/Fieldbook.swift','apple/Platform/VisitCamera.swift','apple/Tools/stage_atlas.mjs']),
 
   page('progression/patches','Collect the Lost & Found patches',
@@ -101,7 +106,11 @@ export default [
         ['Park entrance','Treetops, Kolekole, Red ginger',locationFor('AKAK')],
         ['Garden','Seawall, Red bridge, Mokuʻola',locationFor('HILO')],
         ['Devastation Trail · Summit','Crater floor, Rim trail, Steam',locationFor('HAVO')],
-        ['Devastation Trail · Chain of Craters','Kealakomo, Pali, Surf',locationFor('COCR')]
+        ['Devastation Trail · Chain of Craters','Kealakomo, Pali, Surf',locationFor('COCR')],
+        ['Boquillas trailhead','River bluff, Canyon light, Village',locationFor('BOQU')],
+        ['Chisos Basin','Casa Grande, Panther Pass, Window',locationFor('CHIS')],
+        ['Sotol Vista','Sotol, Tule Mountain, Mule Ears',locationFor('ROSS')],
+        ['Santa Elena trailhead','Canyon shade, Creek, Cottonwood',locationFor('ELEN')]
       ])),
     h('Thank-you letters',
       'The summit and coast share the ranger window at Devastation Trail. Each entrance keeps a separate journal and set of patches.',

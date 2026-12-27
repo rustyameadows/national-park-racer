@@ -86,6 +86,8 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('Big Bend',
+      'Inside the eastern tunnel, the wind, leaves and rain fall away. Up in the Chisos, the balance shifts from wind toward leaves. Along the Rio Grande, the game samples the water channel around the listener and brings up the current and the riverbank.'),
     h('Blue Ridge tires',
       'The mix follows the ground under each set of wheels. A jump cuts the rolling sound until the tires land.',
       sample([['road','Pavement','Parkway and timber surfaces.'],['sand','Loose ground','Gravel and trails.'],
