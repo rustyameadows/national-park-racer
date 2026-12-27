@@ -1,0 +1,334 @@
+{
+  "crs": "EPSG:26912",
+  "units": "metres",
+  "vertical": "NAVD88",
+  "datum": {
+    "walnut": [
+      454000,
+      3894000,
+      2100
+    ],
+    "loop": [
+      458000,
+      3926000,
+      2100
+    ],
+    "rim": [
+      413000,
+      3987000,
+      2100
+    ]
+  },
+  "areas": {
+    "walnut": {
+      "regional": {
+        "file": "walnut-regional.tif",
+        "bounds": [
+          -8192,
+          -8192,
+          8192,
+          8192
+        ],
+        "shape": [
+          1025,
+          1025
+        ],
+        "pitch": 16,
+        "source": [
+          "n36w112"
+        ],
+        "range_m": [
+          1881.718994140625,
+          2769.453125
+        ],
+        "bytes": 964547,
+        "sha256": "a10b02b2f9adac6aa1ac4b167e628bdad8c6a1ec73cbe2a31a2df8dd6d649323"
+      },
+      "skyline": {
+        "file": "walnut-skyline.tif",
+        "bounds": [
+          -40960,
+          -40960,
+          32768,
+          16384
+        ],
+        "shape": [
+          1793,
+          2305
+        ],
+        "pitch": 32,
+        "source": [
+          "n36w112"
+        ],
+        "range_m": [
+          1312.2486572265625,
+          3843.695556640625
+        ],
+        "bytes": 4341060,
+        "sha256": "dfe680351239d7d12d961783642af706a6c0fd9005284f144c77dcac48bc85e2"
+      },
+      "corridor": {
+        "file": "walnut-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          251,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "w45390": {
+            "count": 1060475,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          }
+        },
+        "sha256": "3ff66a9a2d5b619f9a05461ab8d5b4405f3a4f65663e19201baab589f40d827b",
+        "bytes": 623151
+      }
+    },
+    "loop": {
+      "regional": {
+        "file": "loop-regional.tif",
+        "bounds": [
+          -16384,
+          -16384,
+          16384,
+          16384
+        ],
+        "shape": [
+          2049,
+          2049
+        ],
+        "pitch": 16,
+        "source": [
+          "n36w112"
+        ],
+        "range_m": [
+          1293.5321044921875,
+          3379.1240234375
+        ],
+        "bytes": 3466428,
+        "sha256": "5d33ab8eaae663af83dd5b26f563c0ddd44201c92f34fcfc0623d00093ab9fe3"
+      },
+      "skyline": {
+        "file": "loop-skyline.tif",
+        "bounds": [
+          -45056,
+          -40960,
+          40960,
+          32768
+        ],
+        "shape": [
+          2305,
+          2689
+        ],
+        "pitch": 32,
+        "source": [
+          "n36w112"
+        ],
+        "range_m": [
+          1262.3707275390625,
+          3843.73974609375
+        ],
+        "bytes": 6259843,
+        "sha256": "b0e3856ef1eefd09f9fe15ff4596eef1a1e8452b9723d9c96fb71145d54ab83a"
+      },
+      "corridor": {
+        "file": "loop-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          1838,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "w44392": {
+            "count": 247065,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "w45392": {
+            "count": 2791035,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "w46392": {
+            "count": 225389,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "c45394": {
+            "count": 209128,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "c46392": {
+            "count": 457600,
+            "overlap": 30324,
+            "overlap_p05_p50_p95": [
+              -0.223,
+              -0.146,
+              -0.086
+            ]
+          },
+          "c46393": {
+            "count": 248635,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "c46394": {
+            "count": 770793,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "d45394": {
+            "count": 1038183,
+            "overlap": 26936,
+            "overlap_p05_p50_p95": [
+              0.071,
+              0.096,
+              0.154
+            ]
+          },
+          "d46393": {
+            "count": 1023880,
+            "overlap": 10280,
+            "overlap_p05_p50_p95": [
+              -0.034,
+              0.002,
+              0.073
+            ]
+          },
+          "d46394": {
+            "count": 884232,
+            "overlap": 62850,
+            "overlap_p05_p50_p95": [
+              -0.053,
+              0.023,
+              0.119
+            ]
+          }
+        },
+        "sha256": "9f37ccf711bab52abf930fe8b6ec2440f216a5b71a48f40b748f31fa519cb215",
+        "bytes": 3444698
+      }
+    },
+    "rim": {
+      "regional": {
+        "file": "rim-regional.tif",
+        "bounds": [
+          -20480,
+          -28672,
+          20480,
+          12288
+        ],
+        "shape": [
+          2561,
+          2561
+        ],
+        "pitch": 16,
+        "source": [
+          "n36w112",
+          "n36w113",
+          "n37w112",
+          "n37w113"
+        ],
+        "range_m": [
+          715.648681640625,
+          2694.7021484375
+        ],
+        "bytes": 7804843,
+        "sha256": "4f64e4e6bfb96eeb510fd4fe68a2483e3880d0a867bd8a156e8f1d232a3618e5"
+      },
+      "skyline": {
+        "file": "rim-skyline.tif",
+        "bounds": [
+          -53248,
+          -49152,
+          53248,
+          36864
+        ],
+        "shape": [
+          2689,
+          3329
+        ],
+        "pitch": 32,
+        "source": [
+          "n36w112",
+          "n36w113",
+          "n37w112",
+          "n37w113"
+        ],
+        "range_m": [
+          578.824951171875,
+          2805.969482421875
+        ],
+        "bytes": 10573651,
+        "sha256": "79de774a77ff469fd6441f2380c68652a5cf199eb63ce2e2afc9b7fc1a7b3188"
+      },
+      "corridor": {
+        "file": "rim-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          1285,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "v41399": {
+            "count": 500666,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "d41399": {
+            "count": 147833,
+            "overlap": 41771,
+            "overlap_p05_p50_p95": [
+              -0.155,
+              -0.112,
+              -0.066
+            ]
+          },
+          "d42399": {
+            "count": 194289,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "g40399": {
+            "count": 1564680,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "g40400": {
+            "count": 92430,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "g41399": {
+            "count": 1977366,
+            "overlap": 472374,
+            "overlap_p05_p50_p95": [
+              -0.211,
+              -0.138,
+              0.089
+            ]
+          },
+          "g42399": {
+            "count": 1628286,
+            "overlap": 162280,
+            "overlap_p05_p50_p95": [
+              -0.541,
+              -0.164,
+              1.463
+            ]
+          }
+        },
+        "sha256": "7ed30c25e77900c3d8aaa17a48baabc0451217eb00916c054dd113bdf1eafaf2",
+        "bytes": 3499522
+      }
+    }
+  }
+}

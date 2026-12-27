@@ -1,0 +1,1270 @@
+{
+  "WACA": [
+    {
+      "name": "North forest",
+      "path": "entrance",
+      "station": 465,
+      "utm": [
+        453057.284,
+        3895784.45
+      ],
+      "altitude": 2031.84,
+      "forward": 157.53,
+      "target": "Elden Mountain",
+      "id": 190919,
+      "index": 0,
+      "aim": [
+        445642.704,
+        3899959.36
+      ],
+      "bearing": 299.382,
+      "turn": 141.86,
+      "low": {
+        "eye": 1.15,
+        "distance": 8509.2,
+        "target": 5.357,
+        "high": 5.343,
+        "highAt": 8488.0,
+        "margin": 0.014,
+        "coverSamples": 0,
+        "envelopeHighAt": 8488.0,
+        "envelopeMargin": 0.014
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 8509.2,
+        "target": 5.342,
+        "high": 5.328,
+        "highAt": 8488.0,
+        "margin": 0.014,
+        "coverSamples": 0,
+        "envelopeHighAt": 8488.0,
+        "envelopeMargin": 0.014
+      }
+    },
+    {
+      "name": "High shoulder",
+      "path": "entrance",
+      "station": 2020,
+      "utm": [
+        454001.325,
+        3894669.714
+      ],
+      "altitude": 2023.438,
+      "forward": 167.5,
+      "target": "Anderson Mesa",
+      "id": 60339,
+      "index": 0,
+      "aim": [
+        453733.41,
+        3881116.034
+      ],
+      "bearing": 181.132,
+      "turn": 13.63,
+      "low": {
+        "eye": 1.15,
+        "distance": 13556.3,
+        "target": 0.77,
+        "high": 0.969,
+        "highAt": 10744.0,
+        "margin": -0.198,
+        "coverSamples": 0,
+        "envelopeHighAt": 10744.0,
+        "envelopeMargin": -0.198
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 13556.3,
+        "target": 0.761,
+        "high": 0.957,
+        "highAt": 10744.0,
+        "margin": -0.196,
+        "coverSamples": 0,
+        "envelopeHighAt": 10744.0,
+        "envelopeMargin": -0.196
+      }
+    },
+    {
+      "name": "Last turn",
+      "path": "entrance",
+      "station": 4550,
+      "utm": [
+        453791.731,
+        3892447.882
+      ],
+      "altitude": 2048.324,
+      "forward": 251.1,
+      "target": "West break",
+      "id": null,
+      "index": null,
+      "aim": [
+        453251.0,
+        3892177.0
+      ],
+      "bearing": 243.391,
+      "turn": -7.7,
+      "low": {
+        "eye": 1.15,
+        "distance": 604.8,
+        "target": -7.828,
+        "high": 0.396,
+        "highAt": 147.0,
+        "margin": -8.224,
+        "coverSamples": 115,
+        "envelopeHighAt": 134.0,
+        "envelopeMargin": -13.901
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 604.8,
+        "target": -8.037,
+        "high": -0.463,
+        "highAt": 161.0,
+        "margin": -7.574,
+        "coverSamples": 115,
+        "envelopeHighAt": 136.0,
+        "envelopeMargin": -13.16
+      }
+    },
+    {
+      "name": "Parking end",
+      "path": "entranceTurn",
+      "station": 113,
+      "utm": [
+        453623.66,
+        3892236.548
+      ],
+      "altitude": 2044.881,
+      "forward": 127.37,
+      "target": "Island ridge",
+      "id": null,
+      "index": null,
+      "aim": [
+        453611.0,
+        3891802.0
+      ],
+      "bearing": 181.669,
+      "turn": 54.29,
+      "low": {
+        "eye": 1.15,
+        "distance": 434.7,
+        "target": -10.519,
+        "high": -4.419,
+        "highAt": 48.0,
+        "margin": -6.1,
+        "coverSamples": 94,
+        "envelopeHighAt": 8.0,
+        "envelopeMargin": -34.484
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 434.7,
+        "target": -10.805,
+        "high": -6.321,
+        "highAt": 72.0,
+        "margin": -4.484,
+        "coverSamples": 94,
+        "envelopeHighAt": 8.0,
+        "envelopeMargin": -20.077
+      }
+    },
+    {
+      "name": "Patio side",
+      "path": "rimWalk",
+      "station": 7,
+      "utm": [
+        453633.616,
+        3892205.962
+      ],
+      "altitude": 2043.135,
+      "forward": 85.5,
+      "target": "Island ridge",
+      "id": null,
+      "index": null,
+      "aim": [
+        453611.0,
+        3891802.0
+      ],
+      "bearing": 183.204,
+      "turn": 97.7,
+      "low": {
+        "eye": 1.15,
+        "distance": 404.6,
+        "target": -11.045,
+        "high": -6.965,
+        "highAt": 38.0,
+        "margin": -4.08,
+        "coverSamples": 64,
+        "envelopeHighAt": 3.0,
+        "envelopeMargin": -55.511
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 404.6,
+        "target": -11.351,
+        "high": -10.28,
+        "highAt": 38.0,
+        "margin": -1.071,
+        "coverSamples": 64,
+        "envelopeHighAt": 7.0,
+        "envelopeMargin": -25.766
+      }
+    },
+    {
+      "name": "Second overlook",
+      "path": "rimWalk",
+      "station": 414,
+      "utm": [
+        453963.837,
+        3892019.326
+      ],
+      "altitude": 2037.625,
+      "forward": 148.4,
+      "target": "East wall",
+      "id": null,
+      "index": null,
+      "aim": [
+        454039.0,
+        3891720.0
+      ],
+      "bearing": 165.904,
+      "turn": 17.5,
+      "low": {
+        "eye": 1.15,
+        "distance": 308.6,
+        "target": -19.914,
+        "high": -4.296,
+        "highAt": 24.0,
+        "margin": -15.618,
+        "coverSamples": 0,
+        "envelopeHighAt": 24.0,
+        "envelopeMargin": -15.618
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 308.6,
+        "target": -20.283,
+        "high": -9.252,
+        "highAt": 26.0,
+        "margin": -11.03,
+        "coverSamples": 0,
+        "envelopeHighAt": 26.0,
+        "envelopeMargin": -11.03
+      }
+    }
+  ],
+  "BONI": [
+    {
+      "name": "Bonito Meadow",
+      "path": "loop",
+      "station": 2460,
+      "utm": [
+        450096.012,
+        3914558.302
+      ],
+      "altitude": 2116.51,
+      "forward": 98.35,
+      "target": "Sunset Crater",
+      "id": 181405,
+      "index": 0,
+      "aim": [
+        454239.796,
+        3913568.296
+      ],
+      "bearing": 103.437,
+      "turn": 5.08,
+      "low": {
+        "eye": 1.15,
+        "distance": 4260.4,
+        "target": 2.595,
+        "high": 3.552,
+        "highAt": 4036.0,
+        "margin": -0.957,
+        "coverSamples": 0,
+        "envelopeHighAt": 4036.0,
+        "envelopeMargin": -0.957
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 4260.4,
+        "target": 2.564,
+        "high": 3.52,
+        "highAt": 4036.0,
+        "margin": -0.956,
+        "coverSamples": 0,
+        "envelopeHighAt": 4036.0,
+        "envelopeMargin": -0.956
+      }
+    },
+    {
+      "name": "The dark flow",
+      "path": "loop",
+      "station": 4870,
+      "utm": [
+        452102.569,
+        3913653.632
+      ],
+      "altitude": 2115.682,
+      "forward": 92.34,
+      "target": "Bonito Lava Flow",
+      "id": 129222,
+      "index": 0,
+      "aim": [
+        452496.718,
+        3914356.959
+      ],
+      "bearing": 29.267,
+      "turn": -63.08,
+      "low": {
+        "eye": 1.15,
+        "distance": 806.2,
+        "target": 0.559,
+        "high": 1.251,
+        "highAt": 380.0,
+        "margin": -0.692,
+        "coverSamples": 0,
+        "envelopeHighAt": 380.0,
+        "envelopeMargin": -0.692
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 806.2,
+        "target": 0.399,
+        "high": 0.912,
+        "highAt": 380.0,
+        "margin": -0.513,
+        "coverSamples": 0,
+        "envelopeHighAt": 380.0,
+        "envelopeMargin": -0.513
+      }
+    },
+    {
+      "name": "Lava entrance",
+      "path": "lava",
+      "station": 104,
+      "utm": [
+        452812.729,
+        3913379.468
+      ],
+      "altitude": 2124.0,
+      "forward": 121.16,
+      "target": "Sunset Crater",
+      "id": 181405,
+      "index": 0,
+      "aim": [
+        454239.796,
+        3913568.296
+      ],
+      "bearing": 82.462,
+      "turn": -38.7,
+      "low": {
+        "eye": 1.15,
+        "distance": 1439.5,
+        "target": 7.346,
+        "high": 11.858,
+        "highAt": 1192.0,
+        "margin": -4.512,
+        "coverSamples": 117,
+        "envelopeHighAt": 1192.0,
+        "envelopeMargin": -4.512
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 1439.5,
+        "target": 7.258,
+        "high": 11.754,
+        "highAt": 1192.0,
+        "margin": -4.497,
+        "coverSamples": 117,
+        "envelopeHighAt": 1192.0,
+        "envelopeMargin": -4.497
+      }
+    },
+    {
+      "name": "Flow edge",
+      "path": "bonito",
+      "station": 140,
+      "utm": [
+        452761.658,
+        3913301.188
+      ],
+      "altitude": 2125.619,
+      "forward": 215.87,
+      "target": "O’Leary Peak",
+      "id": 213463,
+      "index": 0,
+      "aim": [
+        452167.975,
+        3917710.242
+      ],
+      "bearing": 352.331,
+      "turn": 136.46,
+      "low": {
+        "eye": 1.15,
+        "distance": 4448.8,
+        "target": 7.537,
+        "high": 7.523,
+        "highAt": 4432.0,
+        "margin": 0.014,
+        "coverSamples": 201,
+        "envelopeHighAt": 4432.0,
+        "envelopeMargin": 0.014
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 4448.8,
+        "target": 7.509,
+        "high": 7.494,
+        "highAt": 4432.0,
+        "margin": 0.015,
+        "coverSamples": 201,
+        "envelopeHighAt": 4432.0,
+        "envelopeMargin": 0.015
+      }
+    },
+    {
+      "name": "Cinder Hills road",
+      "path": "loop",
+      "station": 8790,
+      "utm": [
+        455516.058,
+        3914481.102
+      ],
+      "altitude": 2140.524,
+      "forward": 107.29,
+      "target": "Sunset Crater",
+      "id": 181405,
+      "index": 0,
+      "aim": [
+        454239.796,
+        3913568.296
+      ],
+      "bearing": 234.427,
+      "turn": 127.13,
+      "low": {
+        "eye": 1.15,
+        "distance": 1569.1,
+        "target": 6.149,
+        "high": 13.022,
+        "highAt": 1264.0,
+        "margin": -6.873,
+        "coverSamples": 201,
+        "envelopeHighAt": 3.0,
+        "envelopeMargin": -63.034
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 1569.1,
+        "target": 6.068,
+        "high": 12.926,
+        "highAt": 1264.0,
+        "margin": -6.858,
+        "coverSamples": 201,
+        "envelopeHighAt": 3.0,
+        "envelopeMargin": -55.926
+      }
+    },
+    {
+      "name": "Cinder Hills",
+      "path": "cinderTurn",
+      "station": 16,
+      "utm": [
+        455470.01,
+        3914350.439
+      ],
+      "altitude": 2154.535,
+      "forward": 71.08,
+      "target": "Sunset Crater",
+      "id": 181405,
+      "index": 0,
+      "aim": [
+        454239.796,
+        3913568.296
+      ],
+      "bearing": 237.553,
+      "turn": 166.47,
+      "low": {
+        "eye": 1.15,
+        "distance": 1457.8,
+        "target": 6.071,
+        "high": 13.812,
+        "highAt": 1128.0,
+        "margin": -7.741,
+        "coverSamples": 145,
+        "envelopeHighAt": 1128.0,
+        "envelopeMargin": -7.741
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 1457.8,
+        "target": 5.983,
+        "high": 13.704,
+        "highAt": 1128.0,
+        "margin": -7.721,
+        "coverSamples": 145,
+        "envelopeHighAt": 1128.0,
+        "envelopeMargin": -7.721
+      }
+    },
+    {
+      "name": "Looking back",
+      "path": "loop",
+      "station": 12700,
+      "utm": [
+        458928.328,
+        3915057.025
+      ],
+      "altitude": 1969.552,
+      "forward": 59.17,
+      "target": "Lenox Crater",
+      "id": 68555,
+      "index": 0,
+      "aim": [
+        451859.256,
+        3913128.065
+      ],
+      "bearing": 254.737,
+      "turn": -164.43,
+      "low": {
+        "eye": 1.15,
+        "distance": 7327.5,
+        "target": 1.545,
+        "high": 5.579,
+        "highAt": 404.0,
+        "margin": -4.034,
+        "coverSamples": 0,
+        "envelopeHighAt": 404.0,
+        "envelopeMargin": -4.034
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 7327.5,
+        "target": 1.528,
+        "high": 5.263,
+        "highAt": 404.0,
+        "margin": -3.735,
+        "coverSamples": 0,
+        "envelopeHighAt": 404.0,
+        "envelopeMargin": -3.735
+      }
+    }
+  ],
+  "WUPA": [
+    {
+      "name": "Desert descent",
+      "path": "loop",
+      "station": 27900,
+      "utm": [
+        467238.533,
+        3926062.271
+      ],
+      "altitude": 1567.16,
+      "forward": 359.58,
+      "target": "Open horizon",
+      "id": null,
+      "index": null,
+      "aim": [
+        482520.0,
+        3946200.0
+      ],
+      "bearing": 37.193,
+      "turn": 37.61,
+      "low": {
+        "eye": 1.15,
+        "distance": 25279.5,
+        "target": -0.213,
+        "high": -0.208,
+        "highAt": 24904.0,
+        "margin": -0.005,
+        "coverSamples": 0,
+        "envelopeHighAt": 24904.0,
+        "envelopeMargin": -0.005
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 25279.5,
+        "target": -0.218,
+        "high": -0.213,
+        "highAt": 24904.0,
+        "margin": -0.005,
+        "coverSamples": 0,
+        "envelopeHighAt": 24904.0,
+        "envelopeMargin": -0.005
+      }
+    },
+    {
+      "name": "Stage start",
+      "path": "loop",
+      "station": 32130,
+      "utm": [
+        467694.783,
+        3929783.019
+      ],
+      "altitude": 1479.006,
+      "forward": 318.35,
+      "target": "Woodhouse Mesa",
+      "id": 170974,
+      "index": 0,
+      "aim": [
+        464831.534,
+        3926673.654
+      ],
+      "bearing": 222.64,
+      "turn": -95.7,
+      "low": {
+        "eye": 1.15,
+        "distance": 4226.9,
+        "target": 2.01,
+        "high": 4.614,
+        "highAt": 1532.0,
+        "margin": -2.604,
+        "coverSamples": 0,
+        "envelopeHighAt": 1532.0,
+        "envelopeMargin": -2.604
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 4226.9,
+        "target": 1.979,
+        "high": 4.53,
+        "highAt": 1532.0,
+        "margin": -2.551,
+        "coverSamples": 0,
+        "envelopeHighAt": 1532.0,
+        "envelopeMargin": -2.551
+      }
+    },
+    {
+      "name": "Public turn",
+      "path": "visitor",
+      "station": 40,
+      "utm": [
+        466442.209,
+        3930797.797
+      ],
+      "altitude": 1491.369,
+      "forward": 288.01,
+      "target": "Open horizon",
+      "id": null,
+      "index": null,
+      "aim": [
+        482520.0,
+        3946200.0
+      ],
+      "bearing": 46.229,
+      "turn": 118.22,
+      "low": {
+        "eye": 1.15,
+        "distance": 22264.8,
+        "target": -0.047,
+        "high": -0.039,
+        "highAt": 21460.0,
+        "margin": -0.008,
+        "coverSamples": 0,
+        "envelopeHighAt": 21460.0,
+        "envelopeMargin": -0.008
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 22264.8,
+        "target": -0.053,
+        "high": -0.045,
+        "highAt": 21460.0,
+        "margin": -0.008,
+        "coverSamples": 0,
+        "envelopeHighAt": 21460.0,
+        "envelopeMargin": -0.008
+      }
+    },
+    {
+      "name": "Grassland",
+      "path": "loop",
+      "station": 36130,
+      "utm": [
+        466210.97,
+        3932504.131
+      ],
+      "altitude": 1474.562,
+      "forward": 323.68,
+      "target": "Doney Mountain",
+      "id": 220275,
+      "index": 0,
+      "aim": [
+        463781.079,
+        3932971.234
+      ],
+      "bearing": 280.881,
+      "turn": -42.8,
+      "low": {
+        "eye": 1.15,
+        "distance": 2474.4,
+        "target": 5.208,
+        "high": 5.19,
+        "highAt": 2464.0,
+        "margin": 0.018,
+        "coverSamples": 97,
+        "envelopeHighAt": 2464.0,
+        "envelopeMargin": 0.018
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 2474.4,
+        "target": 5.157,
+        "high": 5.139,
+        "highAt": 2464.0,
+        "margin": 0.018,
+        "coverSamples": 97,
+        "envelopeHighAt": 2464.0,
+        "envelopeMargin": 0.018
+      }
+    },
+    {
+      "name": "Below the rise",
+      "path": "loop",
+      "station": 37830,
+      "utm": [
+        464985.303,
+        3933669.636
+      ],
+      "altitude": 1486.598,
+      "forward": 304.21,
+      "target": "Doney Mountain",
+      "id": 220275,
+      "index": 0,
+      "aim": [
+        463781.079,
+        3932971.234
+      ],
+      "bearing": 239.888,
+      "turn": -64.33,
+      "low": {
+        "eye": 1.15,
+        "distance": 1392.1,
+        "target": 8.72,
+        "high": 8.912,
+        "highAt": 1360.0,
+        "margin": -0.192,
+        "coverSamples": 0,
+        "envelopeHighAt": 1360.0,
+        "envelopeMargin": -0.192
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 1392.1,
+        "target": 8.63,
+        "high": 8.82,
+        "highAt": 1360.0,
+        "margin": -0.19,
+        "coverSamples": 0,
+        "envelopeHighAt": 1360.0,
+        "envelopeMargin": -0.19
+      }
+    },
+    {
+      "name": "High return",
+      "path": "loop",
+      "station": 40510,
+      "utm": [
+        463078.906,
+        3932418.134
+      ],
+      "altitude": 1625.036,
+      "forward": 217.0,
+      "target": "San Francisco Mountain",
+      "id": 99320,
+      "index": 0,
+      "aim": [
+        438408.054,
+        3911654.687
+      ],
+      "bearing": 229.915,
+      "turn": 12.91,
+      "low": {
+        "eye": 1.15,
+        "distance": 32245.5,
+        "target": 3.927,
+        "high": 3.924,
+        "highAt": 32224.0,
+        "margin": 0.003,
+        "coverSamples": 0,
+        "envelopeHighAt": 32224.0,
+        "envelopeMargin": 0.003
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 32245.5,
+        "target": 3.923,
+        "high": 3.92,
+        "highAt": 32224.0,
+        "margin": 0.003,
+        "coverSamples": 0,
+        "envelopeHighAt": 32224.0,
+        "envelopeMargin": 0.003
+      }
+    },
+    {
+      "name": "West horizon",
+      "path": "loop",
+      "station": 46750,
+      "utm": [
+        457853.056,
+        3933867.895
+      ],
+      "altitude": 1655.877,
+      "forward": 340.98,
+      "target": "Strawberry Crater",
+      "id": 7532,
+      "index": 0,
+      "aim": [
+        457328.59,
+        3922188.445
+      ],
+      "bearing": 182.571,
+      "turn": -158.41,
+      "low": {
+        "eye": 1.15,
+        "distance": 11691.2,
+        "target": 1.275,
+        "high": 1.619,
+        "highAt": 11500.0,
+        "margin": -0.344,
+        "coverSamples": 0,
+        "envelopeHighAt": 11500.0,
+        "envelopeMargin": -0.344
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 11691.2,
+        "target": 1.264,
+        "high": 1.608,
+        "highAt": 11500.0,
+        "margin": -0.344,
+        "coverSamples": 0,
+        "envelopeHighAt": 11500.0,
+        "envelopeMargin": -0.344
+      }
+    }
+  ],
+  "GRCA": [
+    {
+      "name": "Forest road",
+      "path": "drive",
+      "station": 11200,
+      "utm": [
+        408053.949,
+        3983801.932
+      ],
+      "altitude": 2244.002,
+      "forward": 60.49,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 36.542,
+      "turn": -23.95,
+      "low": {
+        "eye": 1.15,
+        "distance": 12941.7,
+        "target": 0.146,
+        "high": 2.065,
+        "highAt": 35.0,
+        "margin": -1.919,
+        "coverSamples": 0,
+        "envelopeHighAt": 35.0,
+        "envelopeMargin": -1.919
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 12941.7,
+        "target": 0.136,
+        "high": 0.733,
+        "highAt": 968.0,
+        "margin": -0.597,
+        "coverSamples": 0,
+        "envelopeHighAt": 968.0,
+        "envelopeMargin": -0.597
+      }
+    },
+    {
+      "name": "The fork",
+      "path": "grandview",
+      "station": 70,
+      "utm": [
+        410560.921,
+        3983280.64
+      ],
+      "altitude": 2283.812,
+      "forward": 33.36,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 25.459,
+      "turn": -7.9,
+      "low": {
+        "eye": 1.15,
+        "distance": 12093.3,
+        "target": -0.033,
+        "high": -0.07,
+        "highAt": 200.0,
+        "margin": 0.037,
+        "coverSamples": 0,
+        "envelopeHighAt": 200.0,
+        "envelopeMargin": 0.037
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 12093.3,
+        "target": -0.043,
+        "high": -0.107,
+        "highAt": 12076.0,
+        "margin": 0.064,
+        "coverSamples": 0,
+        "envelopeHighAt": 12076.0,
+        "envelopeMargin": 0.064
+      }
+    },
+    {
+      "name": "Last pines",
+      "path": "grandview",
+      "station": 800,
+      "utm": [
+        410882.56,
+        3983929.7
+      ],
+      "altitude": 2273.322,
+      "forward": 21.99,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 25.402,
+      "turn": 3.41,
+      "low": {
+        "eye": 1.15,
+        "distance": 11369.0,
+        "target": 0.018,
+        "high": -0.039,
+        "highAt": 11356.0,
+        "margin": 0.057,
+        "coverSamples": 223,
+        "envelopeHighAt": 22.0,
+        "envelopeMargin": -28.975
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 11369.0,
+        "target": 0.007,
+        "high": -0.05,
+        "highAt": 11356.0,
+        "margin": 0.057,
+        "coverSamples": 223,
+        "envelopeHighAt": 22.0,
+        "envelopeMargin": -24.311
+      }
+    },
+    {
+      "name": "First bend",
+      "path": "grandviewTurn",
+      "station": 18,
+      "utm": [
+        410947.891,
+        3984057.914
+      ],
+      "altitude": 2269.134,
+      "forward": 35.09,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 25.381,
+      "turn": -9.71,
+      "low": {
+        "eye": 1.15,
+        "distance": 11225.2,
+        "target": 0.04,
+        "high": -0.018,
+        "highAt": 11212.0,
+        "margin": 0.058,
+        "coverSamples": 205,
+        "envelopeHighAt": 2.0,
+        "envelopeMargin": -67.509
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 11225.2,
+        "target": 0.028,
+        "high": -0.03,
+        "highAt": 11212.0,
+        "margin": 0.058,
+        "coverSamples": 205,
+        "envelopeHighAt": 2.0,
+        "envelopeMargin": -52.297
+      }
+    },
+    {
+      "name": "Finish",
+      "path": "grandviewTurn",
+      "station": 100.0,
+      "utm": [
+        410985.515,
+        3984130.665
+      ],
+      "altitude": 2264.432,
+      "forward": 22.1,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 25.367,
+      "turn": 3.27,
+      "low": {
+        "eye": 1.15,
+        "distance": 11143.3,
+        "target": 0.064,
+        "high": -0.0,
+        "highAt": 11128.0,
+        "margin": 0.064,
+        "coverSamples": 144,
+        "envelopeHighAt": 4.0,
+        "envelopeMargin": -12.902
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 11143.3,
+        "target": 0.053,
+        "high": -0.012,
+        "highAt": 11128.0,
+        "margin": 0.064,
+        "coverSamples": 144,
+        "envelopeHighAt": 11128.0,
+        "envelopeMargin": 0.064
+      }
+    },
+    {
+      "name": "Northern edge",
+      "path": "grandviewTurn",
+      "station": 137,
+      "utm": [
+        410984.405,
+        3984166.463
+      ],
+      "altitude": 2262.611,
+      "forward": 330.17,
+      "target": "Wotans Throne",
+      "id": 98818,
+      "index": 0,
+      "aim": [
+        413564.73,
+        3996003.38
+      ],
+      "bearing": 12.298,
+      "turn": 42.13,
+      "low": {
+        "eye": 1.15,
+        "distance": 12114.9,
+        "target": 0.449,
+        "high": 0.451,
+        "highAt": 12100.0,
+        "margin": -0.002,
+        "coverSamples": 96,
+        "envelopeHighAt": 14.0,
+        "envelopeMargin": -26.525
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 12114.9,
+        "target": 0.438,
+        "high": 0.44,
+        "highAt": 12100.0,
+        "margin": -0.002,
+        "coverSamples": 96,
+        "envelopeHighAt": 14.0,
+        "envelopeMargin": -18.762
+      }
+    },
+    {
+      "name": "The lower bench",
+      "path": "grandviewTurn",
+      "station": 137,
+      "utm": [
+        410984.405,
+        3984166.463
+      ],
+      "altitude": 2262.611,
+      "forward": 330.17,
+      "target": "Horseshoe Mesa",
+      "id": 30261,
+      "index": 0,
+      "aim": [
+        412080.633,
+        3987055.881
+      ],
+      "bearing": 20.776,
+      "turn": 50.61,
+      "low": {
+        "eye": 1.15,
+        "distance": 3090.4,
+        "target": -12.37,
+        "high": -6.21,
+        "highAt": 36.0,
+        "margin": -6.159,
+        "coverSamples": 101,
+        "envelopeHighAt": 15.0,
+        "envelopeMargin": -35.959
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 3090.4,
+        "target": -12.409,
+        "high": -8.895,
+        "highAt": 49.0,
+        "margin": -3.515,
+        "coverSamples": 101,
+        "envelopeHighAt": 15.0,
+        "envelopeMargin": -28.405
+      }
+    },
+    {
+      "name": "West alternative",
+      "path": "moranTurn",
+      "station": 109,
+      "utm": [
+        416715.812,
+        3984879.713
+      ],
+      "altitude": 2181.009,
+      "forward": 254.78,
+      "target": "Cape Royal",
+      "id": 170141,
+      "index": 0,
+      "aim": [
+        414588.961,
+        3997396.89
+      ],
+      "bearing": 350.357,
+      "turn": 95.58,
+      "low": {
+        "eye": 1.15,
+        "distance": 12696.6,
+        "target": 0.641,
+        "high": 0.905,
+        "highAt": 12652.0,
+        "margin": -0.264,
+        "coverSamples": 72,
+        "envelopeHighAt": 9.0,
+        "envelopeMargin": -22.971
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 12696.6,
+        "target": 0.631,
+        "high": 0.895,
+        "highAt": 12652.0,
+        "margin": -0.264,
+        "coverSamples": 72,
+        "envelopeHighAt": 9.0,
+        "envelopeMargin": -9.969
+      }
+    },
+    {
+      "name": "East alternative",
+      "path": "lipanTurn",
+      "station": 77,
+      "utm": [
+        423127.122,
+        3987893.909
+      ],
+      "altitude": 2253.561,
+      "forward": 180.76,
+      "target": "Vishnu Temple",
+      "id": 150929,
+      "index": 0,
+      "aim": [
+        415759.473,
+        3994199.589
+      ],
+      "bearing": 310.559,
+      "turn": 129.8,
+      "low": {
+        "eye": 1.15,
+        "distance": 9697.6,
+        "target": 0.138,
+        "high": -0.091,
+        "highAt": 9676.0,
+        "margin": 0.229,
+        "coverSamples": 86,
+        "envelopeHighAt": 3.0,
+        "envelopeMargin": -9.604
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 9697.6,
+        "target": 0.125,
+        "high": -0.104,
+        "highAt": 9676.0,
+        "margin": 0.229,
+        "coverSamples": 86,
+        "envelopeHighAt": 9676.0,
+        "envelopeMargin": 0.229
+      }
+    },
+    {
+      "name": "Tower road",
+      "path": "drive",
+      "station": 34130,
+      "utm": [
+        424989.718,
+        3988553.161
+      ],
+      "altitude": 2277.179,
+      "forward": 54.41,
+      "target": "Desert View Point",
+      "id": 86913,
+      "index": 0,
+      "aim": [
+        425600.584,
+        3989148.526
+      ],
+      "bearing": 45.736,
+      "turn": -8.68,
+      "low": {
+        "eye": 1.15,
+        "distance": 853.0,
+        "target": -0.569,
+        "high": 2.064,
+        "highAt": 119.0,
+        "margin": -2.633,
+        "coverSamples": 0,
+        "envelopeHighAt": 119.0,
+        "envelopeMargin": -2.633
+      },
+      "chase": {
+        "eye": 3.4,
+        "distance": 853.0,
+        "target": -0.72,
+        "high": 1.118,
+        "highAt": 148.0,
+        "margin": -1.838,
+        "coverSamples": 0,
+        "envelopeHighAt": 148.0,
+        "envelopeMargin": -1.838
+      }
+    }
+  ]
+}

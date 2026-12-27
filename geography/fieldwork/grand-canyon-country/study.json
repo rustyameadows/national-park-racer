@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "trip": "grand-canyon-country",
+  "name": "Grand Canyon Country",
+  "units": [
+    {
+      "code": "WACA",
+      "name": "Walnut Canyon National Monument",
+      "stops": [
+        "walnut-canyon"
+      ]
+    },
+    {
+      "code": "SUCR",
+      "name": "Sunset Crater Volcano National Monument",
+      "stops": [
+        "sunset-crater"
+      ]
+    },
+    {
+      "code": "WUPA",
+      "name": "Wupatki National Monument",
+      "stops": [
+        "wupatki"
+      ]
+    },
+    {
+      "code": "GRCA",
+      "name": "Grand Canyon National Park",
+      "stops": [
+        "grand-canyon-south-rim"
+      ]
+    }
+  ],
+  "aliases": {
+    "walnut-canyon": [
+      "WACA",
+      "Walnut Canyon Road",
+      "Pines to the rim",
+      "Rim Trail",
+      "Island ridge",
+      "Flagstaff"
+    ],
+    "sunset-crater": [
+      "SUCR",
+      "BONI",
+      "Cinder Hills Overlook",
+      "Sunset Crater",
+      "Lava Flow Trail",
+      "Bonito Lava Flow",
+      "Bonito Meadow",
+      "O’Leary Peak",
+      "Lenox Crater"
+    ],
+    "wupatki": [
+      "WUPA",
+      "Doney Mountain",
+      "Doney climb",
+      "Loop Road",
+      "Painted Desert",
+      "Wupatki visitor center",
+      "Woodhouse Mesa"
+    ],
+    "grand-canyon-south-rim": [
+      "GRCA",
+      "Grand Canyon",
+      "South Rim",
+      "Grandview Point",
+      "Desert View Drive",
+      "Moran Point",
+      "Lipan Point",
+      "Navajo Point",
+      "Duck on a Rock",
+      "Vishnu Temple",
+      "Horseshoe Mesa",
+      "Desert View Watchtower"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/laser.json": [
+      "sites",
+      "files"
+    ],
+    "data/fit.json": [
+      "statistics"
+    ],
+    "data/sections.json": [
+      "paths"
+    ],
+    "data/photos.json": [
+      "photos", "policy"
+    ],
+    "terrain/grids.json": [
+      "areas"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets", "rights"
+    ],
+    "imagery/comparisons.json": [
+      "search",
+      "items",
+      "sheets"
+    ],
+    "profiles/options.json": [
+      "WACA",
+      "BONI",
+      "WUPA",
+      "GRCA"
+    ],
+    "profiles/sightlines.json": [
+      "WACA",
+      "BONI",
+      "WUPA",
+      "GRCA"
+    ],
+    "profiles/reveal.json": [
+      "sweeps"
+    ],
+    "maps/walnut-canyon.geojson": [
+      "features"
+    ],
+    "maps/sunset-crater.geojson": [
+      "features"
+    ],
+    "maps/wupatki.geojson": [
+      "features"
+    ],
+    "maps/grand-canyon-south-rim.geojson": [
+      "features"
+    ],
+    "maps/network.geojson": [
+      "features"
+    ]
+  }
+}

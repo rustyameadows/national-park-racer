@@ -1,0 +1,170 @@
+{
+  "file": "sections.npz",
+  "sha256": "b5658ea1ba2fac3b1b3b8875c7e76e35be30ec2ddc44b335353e4d97617b34e7",
+  "bytes": 10930077,
+  "order": [
+    "entrance",
+    "loop",
+    "drive",
+    "lava",
+    "cinder",
+    "visitor",
+    "duck",
+    "grandview",
+    "moran",
+    "lipan",
+    "navajo",
+    "parking",
+    "parkingExit"
+  ],
+  "cover": [
+    "none",
+    "pine",
+    "island",
+    "lava",
+    "bonito",
+    "overlook",
+    "approach",
+    "cinders",
+    "painted",
+    "saddle",
+    "descent",
+    "valley",
+    "wupatki",
+    "doney",
+    "grass",
+    "citadel",
+    "lipan",
+    "grandview",
+    "moran",
+    "duck",
+    "west",
+    "grapevine",
+    "buggeln",
+    "red",
+    "tusayan",
+    "east",
+    "flagstaff",
+    "north",
+    "south"
+  ],
+  "sideMetres": [
+    -32,
+    32
+  ],
+  "offset": 2100,
+  "axis": "positive right looking along assembly",
+  "step": 1,
+  "bands": [
+    "red",
+    "green",
+    "blue",
+    "near infrared"
+  ],
+  "paths": {
+    "entrance": {
+      "stations": 2509,
+      "pitch": 2.0003808463771766,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "loop": {
+      "stations": 27807,
+      "pitch": 1.9999988219843376,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "drive": {
+      "stations": 17211,
+      "pitch": 1.999949481217285,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "lava": {
+      "stations": 189,
+      "pitch": 1.9997874250348748,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "cinder": {
+      "stations": 134,
+      "pitch": 1.9952314231969186,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "visitor": {
+      "stations": 143,
+      "pitch": 2.0011543078403475,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "duck": {
+      "stations": 63,
+      "pitch": 1.98565093939537,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "grandview": {
+      "stations": 622,
+      "pitch": 1.9996279097845133,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "moran": {
+      "stations": 210,
+      "pitch": 2.002623252784634,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "lipan": {
+      "stations": 445,
+      "pitch": 2.0008062617793017,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "navajo": {
+      "stations": 60,
+      "pitch": 1.9933285796612987,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "parking": {
+      "stations": 175,
+      "pitch": 2.0024066963897393,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "parkingExit": {
+      "stations": 176,
+      "pitch": 1.9997531681039968,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    }
+  }
+}

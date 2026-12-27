@@ -1,0 +1,200 @@
+{
+  "c45394": {
+    "file": "c45394.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_CentralCoconino_B22/TIFF/USGS_1M_12_x45y394_AZ_CentralCoconino_B22.tif",
+    "bytes": 109144198,
+    "sha256": "289db0dc7993654d0c55c6c684168a7102a3e0a454e8a0f826124dcf6d7d40f0",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "c46392": {
+    "file": "c46392.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_CentralCoconino_B22/TIFF/USGS_1M_12_x46y392_AZ_CentralCoconino_B22.tif",
+    "bytes": 73530275,
+    "sha256": "12f1356c0b22a86bf5ee43db23cf03fd71a4e48f40bfb867efa5893b6b9bd80d",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "c46393": {
+    "file": "c46393.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_CentralCoconino_B22/TIFF/USGS_1M_12_x46y393_AZ_CentralCoconino_B22.tif",
+    "bytes": 137533832,
+    "sha256": "55ab1355e32a96e18c6f142f632678c3e8395beab3be0f6d186fff361e522985",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "c46394": {
+    "file": "c46394.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_CentralCoconino_B22/TIFF/USGS_1M_12_x46y394_AZ_CentralCoconino_B22.tif",
+    "bytes": 49285876,
+    "sha256": "70f0f4ebdfdb07479bebb8f7fe9a7679ad405c0a8a43fb9a57c3729c7dbbb8d8",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "d41399": {
+    "file": "d41399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/TIFF/USGS_1M_12_x41y399_AZ_NorthEast_D23.tif",
+    "bytes": 114943791,
+    "sha256": "a146e16ff84d46c89564f6ad1686c077e174bfb0ab6c1e75b0b8b898879cd1c4",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "d42399": {
+    "file": "d42399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/TIFF/USGS_1M_12_x42y399_AZ_NorthEast_D23.tif",
+    "bytes": 35095709,
+    "sha256": "0134e08fb228e763aaa74f27e8434beb911db861a2480f4bcc09e7d883521e3b",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "d45394": {
+    "file": "d45394.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/TIFF/USGS_1M_12_x45y394_AZ_NorthEast_D23.tif",
+    "bytes": 143897090,
+    "sha256": "3e4d5fdc4a1ce679773d42462e43e65a6a8f482e523337e88d64609cdcd266d7",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "d46393": {
+    "file": "d46393.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/TIFF/USGS_1M_12_x46y393_AZ_NorthEast_D23.tif",
+    "bytes": 125807256,
+    "sha256": "cf8aafe5c0e2d37ce75f69ecca5aec2a1e4dd0b5fb414b629eccc15ccfd8efc0",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "d46394": {
+    "file": "d46394.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/TIFF/USGS_1M_12_x46y394_AZ_NorthEast_D23.tif",
+    "bytes": 217631619,
+    "sha256": "7d7ce316c9b8c4f2ba0f2838b97341264885471e448d36a9c00758f0f3434ba5",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "g40399": {
+    "file": "g40399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_GrandCanyonNP_2019_B19/TIFF/USGS_1M_12_x40y399_AZ_GrandCanyonNP_2019_B19.tif",
+    "bytes": 204204320,
+    "sha256": "1e1bb2ed6e57aa28983fc84f911cd6654b09d5d8c94b862fc8a1b151a4ccb3ce",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "g40400": {
+    "file": "g40400.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_GrandCanyonNP_2019_B19/TIFF/USGS_1M_12_x40y400_AZ_GrandCanyonNP_2019_B19.tif",
+    "bytes": 328774898,
+    "sha256": "84b35005c1b650af5f4370616a4f5c9186825944670a7ad0d88fcb86ee93ed92",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "g41399": {
+    "file": "g41399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_GrandCanyonNP_2019_B19/TIFF/USGS_1M_12_x41y399_AZ_GrandCanyonNP_2019_B19.tif",
+    "bytes": 149942717,
+    "sha256": "50ecada0beb672bf482a3f307a5c945ef76719316535b66ccb61d5a3c81c552c",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "g42399": {
+    "file": "g42399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_GrandCanyonNP_2019_B19/TIFF/USGS_1M_12_x42y399_AZ_GrandCanyonNP_2019_B19.tif",
+    "bytes": 117452657,
+    "sha256": "d49eb6fee8d4323e7395cddb232e785dc118cde18998e1b15fc8df3f16ccba99",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n36w112": {
+    "file": "n36w112.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w112/USGS_13_n36w112.tif",
+    "bytes": 376605313,
+    "sha256": "f31fffb309c2e57fe71f5f87efef65a18ed2c01cec22b3abb846bc078fc8f3b4",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n36w113": {
+    "file": "n36w113.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w113/USGS_13_n36w113.tif",
+    "bytes": 377514945,
+    "sha256": "4bf2609a2e26dd52560cf9ebc685ad9ab08c01738917192a195c2407c1332f6a",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n37w112": {
+    "file": "n37w112.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w112/USGS_13_n37w112.tif",
+    "bytes": 417082057,
+    "sha256": "d123053bd1e02dd85d6355b26e8afc3d8b66e88c75c86187dc3ef18c5f201fd7",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n37w113": {
+    "file": "n37w113.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w113/USGS_13_n37w113.tif",
+    "bytes": 423101708,
+    "sha256": "850b9199cd6b0bb64df941d87616ce0d9c19a9da5f559f4738d72845335a2478",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "v41399": {
+    "file": "v41399.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_VerdeKaibab_B1_2018/TIFF/USGS_one_meter_x41y399_AZ_VerdeKaibab_B1_2018.tif",
+    "bytes": 117944566,
+    "sha256": "dd49a59f342699c1b4fcef928d24ab9b763fb1c08f7a2bf7b170bea4c29efed9",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "w44392": {
+    "file": "w44392.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_Coconino_2019_B19/TIFF/USGS_1M_12_x44y392_AZ_Coconino_2019_B19.tif",
+    "bytes": 241154772,
+    "sha256": "c66afc807d1bddb4c8f9d6ccee6061da85cb7e21f51e618d2d29596b7df94bc3",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "w45390": {
+    "file": "w45390.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_Coconino_2019_B19/TIFF/USGS_1M_12_x45y390_AZ_Coconino_2019_B19.tif",
+    "bytes": 255194386,
+    "sha256": "6432e905e54070d46d731e84d5efea10ba80b2694c0382e5eda095c227b7d733",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "w45392": {
+    "file": "w45392.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_Coconino_2019_B19/TIFF/USGS_1M_12_x45y392_AZ_Coconino_2019_B19.tif",
+    "bytes": 228001034,
+    "sha256": "5bd0178e509deab5ef6a0e74464a522eb2bb867597d516c8b42c096c42dd1fe4",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "w46392": {
+    "file": "w46392.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_Coconino_2019_B19/TIFF/USGS_1M_12_x46y392_AZ_Coconino_2019_B19.tif",
+    "bytes": 80592970,
+    "sha256": "11974cb9e2f9de53dc15cc939f44847b0af9246b28bc0fdb8dda1c772c6757da",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  }
+}

@@ -12,7 +12,7 @@ The [working map](../Parkbound-Road-Trips-and-Destinations.md) proposes ten four
 |---|---|---|
 | 1 · Mojave | How small can Amboy feel while still giving twelve karts a clear first turn? | Review the [three existing stages and Explore areas](../../geography/fieldwork/mojave/README.md) before proposing alternatives to `amboy-crater`. Compare with the existing Hidden Valley race. Locate a silhouette and a roadside curiosity worth a separate stamp. |
 | 2 · Southern Utah | Can the valley road and the climb identify each other in both directions? | Pair `valley-of-the-gods` with `moki-dugway`. Use the [shipped Cedar Mesa survey](../../geography/fieldwork/cedar-mesa/README.md) for both approaches. Keep the Escalante and Burr Trail drive distinct. |
-| 3 · Grand Canyon | Where can the canyon stay hidden until the last bend? | Give `grand-canyon-south-rim` a race study now. Match the last obscured frame, first glimpse and full reveal. The rest of the Arizona cup can follow. |
+| 3 · Grand Canyon | Where can the canyon stay hidden until the last bend? | Use the [Grandview study](research/grand-canyon-south-rim/brief.md) and [visibility sweeps](../../geography/fieldwork/grand-canyon-country/profiles/reveal.json) to match the last obscured frame, first glimpse and full reveal. [Four-stop sequence](research/trip/grand-canyon-country/brief.md). |
 | 4 · Big Bend | Do players want to continue driving after sunset? | Pair `chisos-basin` with `ross-maxwell` and test the view toward `santa-elena-canyon`. Prototype this Explore drive before a full Grand Canyon map. |
 
 ## Take one stop
