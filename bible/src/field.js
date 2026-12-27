@@ -272,6 +272,26 @@
       previous='';
       draw();
     }
+    // Long straight stretches have few vertices. Project onto each
+    // segment to make every point selectable, including on a return leg.
+    map.onclick=e=>{
+      const matrix=map.getScreenCTM();
+      if(!matrix)return;
+      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+      let best=Infinity,d=0;
+      for(let i=1;i<path.length;i++){
+        const [x,z,a]=path[i-1],[u,v,b]=path[i],dx=u-x,dz=v-z;
+        const t=clamp(((p.x-x)*dx+(p.y-z)*dz)/(dx*dx+dz*dz||1),0,1);
+        const error=(x+t*dx-p.x)**2+(z+t*dz-p.y)**2;
+        const station=a+t*(b-a);
+        if(error<best-1e-6||(Math.abs(error-best)<1e-6&&
+           Math.abs(station-slider.value)<Math.abs(d-slider.value))){
+          best=error;d=station;
+        }
+      }
+      slider.value=d;
+      draw();
+    };
     slider.oninput=draw;
     buttons.forEach(b=>b.onclick=()=>select(b));
     selectView('surface',query.get('surface'),'game');

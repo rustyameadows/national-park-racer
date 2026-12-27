@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {read,islands,trips} from './game.mjs';
 import {section as h,esc,viewLink,icon,gallery,link} from './blocks.mjs';
 import {related} from './atlas.mjs';
+import {guideLink} from './guide-maps.mjs';
 import {angles} from './island-angles.mjs';
 import {file,seriesIntro,surveyTabs} from './field.mjs';
 
@@ -128,7 +129,7 @@ export function islandTrip(){
         ['arrivals/COCR-5','Hōlei Pali · The lower return below the high shelf.'],
         ['arrivals/COCR-13','Back to the rim · Leaving the shore.']
       ]),
-      `<a href="/world/courses/havo/?guide=13&amp;distance=0&amp;focus=guide#explore-paths">Follow Summit to sea</a> or <a href="/world/courses/cocr/?guide=13&amp;distance=0&amp;focus=guide#explore-paths">start at the coast</a>. Select <em>Same spot in reverse</em> anywhere along the road to compare the two drives.`,
+      `${guideLink('HAVO','Summit to sea','Follow Summit to sea')} or ${guideLink('COCR','Back to the rim','start at the coast')}. Select <em>Same spot in reverse</em> anywhere along the road to compare the two drives.`,
       `<div class="world-links">${related('world/field-guide','How we research a place')}${file(islandRefs()[0],'Route decisions')}${file(root+'README.md','Island Time sources')}</div>`);
 }
 

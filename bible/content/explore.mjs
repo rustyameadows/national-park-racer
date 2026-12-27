@@ -1,3 +1,4 @@
+import {guideLink} from '../src/guide-maps.mjs';
 import {cases} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
@@ -33,7 +34,7 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
     `The four stops on ${link('world/trips/blue-ridge-run','Blue Ridge Run')} have 38 starts and 12 guides between them. At the Smokies, use the atlas to switch between Sugarlands, Roaring Fork and Cades Cove.`,
     'Steer to take over a scenic drive. To rejoin, face along the route within 4.3 metres of its line and press G or tap D-pad down. U undoes the last trip.'),
   h('Island Time',
-    `Choose any of the 53 starts on ${link('world/trips/island-time','Island Time')}. The sixteen guided drives range from the ${link('world/courses/hilo#explore-paths','crossing to Mokuʻola')} to a run from the ${link('world/courses/havo#explore-paths','summit to the coast')}.`,
+    `Choose any of the 53 starts on ${link('world/trips/island-time','Island Time')}. The sixteen guided drives range from the ${guideLink('HILO','Out to Mokuʻola','crossing to Mokuʻola')} to a run from the ${guideLink('HAVO','Summit to sea','summit to the coast')}.`,
     gallery([
       ['island/akak-01-hud','Kahūnā Falls · Back off the deck to rejoin the loop.'],
       ['island/hilo-00-atlas','Hilo Bay · Choose a start on the waterfront.'],

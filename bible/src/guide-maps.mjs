@@ -15,6 +15,12 @@ const image=(src,r)=>`<image href="${src}" ${box(r)} preserveAspectRatio="none"/
 const miles=m=>(m/1609.344).toFixed(2)+' mi';
 const firstRoute={AKAK:0,HILO:2,HAVO:1,COCR:1};
 
+export function guideLink(code,title,caption=title){
+  const line=islands[code].atlas.guides.find(g=>g.title===title);
+  assert(line,code+' · '+title);
+  return `<a href="/world/courses/${code.toLowerCase()}/?guide=${line.stop}&amp;distance=0&amp;focus=guide#explore-paths">${esc(caption)}</a>`;
+}
+
 export function guideMap(code){
   const {atlas,utm:[east,north]}=islands[code];
   const {sheet,digest,paths}=JSON.parse(read('bible/.work/paths/'+code+'.json'));
@@ -92,6 +98,6 @@ export function guideMap(code){
         <div class="guide-intro"><p>${esc(stops[line.stop].sub)}</p><a data-arrival href="#image-${code.toLowerCase()}-${line.stop}">View the start ${icon('expand')}</a>${returnLink}</div>
       </div>
     </div>
-    <figcaption>Choose a guide and move along its path. Select a numbered start to open the view. Distances and times follow Explore.</figcaption>
+    <figcaption>Choose a guide, then select a point on its path or drag the slider. Select a numbered start to open the view. Distances and times follow Explore.</figcaption>
   </figure>`;
 }

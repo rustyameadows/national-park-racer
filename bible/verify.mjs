@@ -169,6 +169,11 @@ const tour=JSON.parse(read('bible/measurements/island-frames.json'));
 assert.equal(tour.revision,JSON.parse(read('bible/measurements/island-time-gpu.json')).revision);
 assert.deepEqual(Object.keys(tour.views),Object.keys(islands));
 assert.deepEqual(Object.keys(overhead),Object.keys(islands));
+const roam=bodyOf('explore/free-roam');
+for(const [code,guide] of [['HILO','Out to Mokuʻola'],['HAVO','Summit to sea']]){
+  const {stop}=islands[code].atlas.guides.find(g=>g.title===guide);
+  assert(roam.includes('/world/courses/'+code.toLowerCase()+'/?guide='+stop+'&amp;distance=0&amp;focus=guide#explore-paths'));
+}
 const itinerary=bodyOf('world/trips/island-time');
 assert(itinerary.includes('src="/movies/island-time.mp4"'));
 assert(bodyOf('graphics/quality').includes('id="island-time-at-4k"'));
