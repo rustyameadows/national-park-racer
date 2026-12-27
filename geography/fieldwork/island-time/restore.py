@@ -31,16 +31,30 @@ def satellite(spec,dst):
                     win.col_off+win.width>ds.width or win.row_off+win.height>ds.height or
                     list(ds.window_bounds(win))!=spec['bounds']):
                 raise ValueError('Crop outside tile or off pixel grid: '+spec['file'])
-            data=ds.read(window=win)
-            if data.shape[1:]!=(win.height,win.width):
+            pitch = spec.get('sampling_m',10)
+            if 'overview_m' in spec:
+                # Read an existing integer overview. The far mountain sheet
+                # never needs full-resolution island-wide 10 m imagery.
+                decimate=spec['overview_m']//pitch
+                if (decimate not in ds.overviews(1) or pitch*decimate!=spec['overview_m']
+                        or any(n%decimate for n in (win.col_off,win.row_off,win.width,win.height))):
+                    raise ValueError('Missing or unaligned source overview')
+                shape=(ds.count,int(win.height)//decimate,int(win.width)//decimate)
+                data=ds.read(window=win,out_shape=shape,resampling=rasterio.enums.Resampling.nearest)
+                transform=rasterio.transform.from_origin(spec['bounds'][0],spec['bounds'][3],
+                                                         spec['overview_m'],spec['overview_m'])
+            else:
+                decimate=1
+                data=ds.read(window=win)
+                transform=ds.window_transform(win)
+            if data.shape[1:]!=(win.height//decimate,win.width//decimate):
                 raise ValueError('Incomplete satellite crop: '+spec['file'])
             count = spec.get('bands',3)
-            pitch = spec.get('sampling_m',10)
             assert ds.crs.to_epsg()==32605 and ds.count==count and ds.res==(pitch,pitch)
             assert str(data.dtype)==spec.get('dtype','uint8')
             with rasterio.open(dst,'w',driver='GTiff',count=count,width=data.shape[2],
                                height=data.shape[1],dtype=data.dtype,crs=ds.crs,compress='deflate',
-                               transform=ds.window_transform(win)) as f:f.write(data)
+                               transform=transform) as f:f.write(data)
 
 
 def compare(path,spec):
@@ -48,6 +62,7 @@ def compare(path,spec):
         assert pixels(path)==spec['pixels_sha256'],path
         with rasterio.open(path) as r:
             assert list(r.bounds)==spec['bounds'] and r.crs.to_epsg()==32605
+            assert r.res==(spec.get('overview_m',spec.get('sampling_m',10)),)*2
     elif path.stat().st_size!=spec['bytes'] or digest(path)!=spec['sha256']:
         raise ValueError('Provider response changed for '+path.name+'. Keep the archived observation and compare before updating.')
 

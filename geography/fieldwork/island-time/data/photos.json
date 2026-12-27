@@ -524,6 +524,31 @@
         449
       ],
       "tag_lonlat": null
+    },
+    "summit": {
+      "stop": "hawaii-volcanoes",
+      "title": "Kīlauea summit aerial overview",
+      "credit": "M. Patrick / USGS",
+      "date": "2026-04-23",
+      "source": "USGS Hawaiian Volcano Observatory",
+      "page": "https://www.usgs.gov/media/images/april-23-2026-kilauea-summit-aerial-overview",
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/multimediaFile-4626_0.jpg",
+      "rights": "Public domain",
+      "license": "https://www.usgs.gov/media/images/april-23-2026-kilauea-summit-aerial-overview",
+      "usage": "Lighter lobes across the dark crater floor, a pale southern wall and gas over the western vents. The April survey used for shading is from the same day.",
+      "kind": "photograph",
+      "file": "summit20260423.jpg",
+      "width": 5712,
+      "height": 4284,
+      "bytes": 3323199,
+      "sha256": "1b02f27acb3ddf7fb8d88f19a2b07ed4599d52832cdbb9816d0f658d21d24748",
+      "webp_bytes": 919400,
+      "webp_sha256": "0489cbac9db0d9b3b693b293228baecb99ec076de6e3e2617508d649a0423f15",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "tag_lonlat": null
     }
   }
 }

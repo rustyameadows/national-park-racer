@@ -74,6 +74,29 @@ def check_files():
               and abs(view['registered']-view['lidar']+v['p05_50_95_vs_regional_m'][1])<.015,key,'target')
         for src,count in v['returns'].items():
             check(reg[src]['kind']=='point-cloud' and 0<count['used']<=count['read'],key,src)
+    hills=load('cover/flanks.json')
+    same(ROOT/'cover/Flanks.tif',hills['sha256'])
+    check(hills['pitch']==40 and len(hills['keys'])==5 and
+          min(hills['red_correlations'].values())>.98 and
+          sum(hills['missing_then_used'])==2176*2880 and
+          hills['missing_then_used'][0]<160000,'distant slopes')
+    for entry in hills['keys']:
+        records=[reg[entry+k] for k in ('red','nir','scl','visual')]
+        check(all(v['overview_m']==40 and v['bounds']==records[0]['bounds']
+                  and v['source_id']==records[0]['source_id'] for v in records),entry)
+    a,b,c=hills['overlap']['red_correlation_at_minus200_zero_plus200_m']
+    check(b>.98 and b>max(a,c)+.018 and hills['overlap']['cells']>400000,'north join')
+    report=load('terrain/deposits.json')
+    art=report['illustration']
+    same(ROOT/'terrain/deposits.tif',report['sha256'])
+    same(ROOT/'terrain/episode45.tif',art['sha256'])
+    check(report['bounds']==load('terrain/grids.json')['collapse']['bounds'] and report['pitch']==1
+          and report['common_cells']>5_000_000 and report['scales']==[.05,.1],'paired summit flights')
+    check(all(reg[k]['kind']=='terrain' for k in report['dates']) and
+          reg[art['key']]['kind']=='illustration' and art['fit']['correlation']>.7 and
+          max(s['centre_difference_m'] for s in art['fit']['sectors'].values())<16,'summit fit')
+    check(report['check']['light']['fraction_above_one_m']>.8 and
+          report['check']['dark']['fraction_above_one_m']<.25,'relative change under flow lobes')
     site=load('canopy/east-shore.json')
     levels=site['levels']
     check(site['tile'] in load('canopy/heights.json')['Waiakea']['returns'] and
@@ -111,7 +134,7 @@ def check_files():
         check(c['covered'][base][0]==c['samples'] and profile['minimum_radius_m']>10,name)
     check(metrics['controls']['park_margin_m']>8 and metrics['controls']['pond_margin_m']>7,'local buffers')
     check(metrics['paths']['chain']['used_m']==30100 and metrics['paths']['chain']['input_m']>30990,'end')
-    print(len(reg),'sources,',len(photos),'ground views,',len(ids),'features,',len(rows),'sections,',
+    print(len(reg),'sources,',len(photos),'reference photographs,',len(ids),'features,',len(rows),'sections,',
           sum(map(len,data.values())),'cameras, four studies verified')
 
 
@@ -164,10 +187,14 @@ def replay(cache):
             spectral_alignment(cache)
             rebuild(cache,dest)
             reduce(cache,dest/'cover')
+            from flanks import reduce as slopes
+            slopes(cache,dest/'cover')
             from crowns import reduce as canopy
             canopy(cache,dest/'canopy')
             from volcanic import reduce as volcanic
             volcanic(cache,dest/'terrain/local')
+            from deposits import reduce as summit
+            summit(cache,dest/'terrain')
         for file in dest.rglob('*'):
             if file.is_file():
                 same(ROOT/file.relative_to(dest),hashed(file))

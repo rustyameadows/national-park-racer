@@ -27,13 +27,13 @@ Four local races. Drive around a gorge, thread a low coastal garden, follow the 
 
 ## Reading the plates
 
-[All 20 photographs](data/photos.json) carry individual dates, source links, original and derived hashes and reuse terms. Check the height of the camera, direction of light and date against the situation in the game. These comparisons guided the art.
+[All 21 photographs](data/photos.json) carry individual dates, source links, original and derived hashes and reuse terms. Check the height of the camera, direction of light and date against the situation in the game. These comparisons guided the art.
 
 | Place | View to compare | What to look for |
 |---|---|---|
 | ʻAkaka Falls | [ʻAkaka](plates/drop.webp) · [Kahuna](plates/kahuna.webp) | Continuous white drop through a dark recess versus the second fall partly hidden by trees |
 | Hilo Bay | [Lantern](plates/lantern.webp) · [Mokuʻola](plates/landing.webp) | Low pond margin, cut lawn, palm height and water between the two shores |
-| Hawaiʻi Volcanoes | [Kīlauea Iki](plates/iki.webp) · [Puʻupuaʻi](plates/cone.webp) · [Summit vents](plates/vents.webp) | The old lake's cooling plates, scar through cinder and two sources during a pause |
+| Hawaiʻi Volcanoes | [Kīlauea Iki](plates/iki.webp) · [Puʻupuaʻi](plates/cone.webp) · [Summit vents](plates/vents.webp) · [April overflight](plates/summit.webp) | The old lake's cooling plates, scar through cinder and two sources during a pause |
 | Chain of Craters Road | [Puhimau](plates/pit.webp) · [Lookout](plates/lookout.webp) · [Pali](plates/pali.webp) · [Coast](plates/ocean.webp) | Grasses at the brink, breaks in the flow fields, switchback scale and the edge after the road |
 
 ## Frames and coverage
@@ -50,6 +50,20 @@ All plans use NAD83 / UTM zone 5N (EPSG:26905). X is easting minus the origin, Z
 
 - **Roofs and crowns.** [Ten USGS 3DEP point clouds](data/register.json) contributed 50,424,015 returns to [two one-metre windows](canopy/heights.json). [Waiākea](canopy/Waiakea.tif) includes 2,005,614 measured square metres and [Honomū](canopy/Honomu.tif) 997,941. [The reduction](crowns.py) takes the highest valid return per cell, subtracts the minimum class 2 elevation in the nearest ground cell within 35 m on that tile and stores the result in quarter metres. Code 255 is unknown, zero includes negative residuals, 254 saturates at 63.5 m. Multiply other values by 0.25. The two horizontal NAD83 realizations are treated as coincident at this scale. Slopes, water, roof edges, sparse ground returns and collection dates matter. Class 1 mixes roofs with vegetation. Compare shapes to imagery before placing buildings or assigning a species. Never add these heights to the collision terrain.
 - **Imagery audit.** The state's 2000 collection has a blank waterfall window. Several southern tiles have irregular missing areas. The 2015 coastal strip was assembled for debris mapping and shifts features relative to the 2022–23 shoreline. Do not anchor the island span or cliff height from that strip alone. Registered bounds and source scene intersections, including failures, are in the register. The statewide images are for inspection only and stay out of Git. The local map layers **contain modified Copernicus Sentinel data (2025 and 2026)**. [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions). See also the [Hawaiʻi GIS source terms](https://planning.hawaii.gov/gis/download-gis-data-expanded/), [USGS use policy](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) and [NPS media policy](https://www.nps.gov/aboutus/disclaimer.htm). Government data are provided as-is, without any agency endorsement.
+
+### Seeing both mountains
+
+The [wide sheet](cover/Flanks.tif) fills the slopes between the local windows and both mountain crests. [flanks.py](flanks.py) reads twenty registered provider overviews. Each is a 40 m subset of a ten or twenty metre source, with its own scene ID and uncompressed sample hash. The first three channels retain true colour. Channel four is the positive vegetation index scaled to 255. A zero in channel five marks a gap. Positive values select the dated source in [flanks.json](cover/flanks.json).
+
+We checked September and December on 5QKB and adjoining 5QKC. January can fill additional holes on 5QKB. Cloud and shadow exclusions extend 80 m past the flagged cells. The northern tile's origin differs by 99,020 m, leaving a half-cell displacement at this resolution. The northern colours use adjacent rows only where both are visible. On 496,942 overlapping September samples, red-channel correlation is 0.9973 after alignment, versus 0.9301 and 0.9299 at 200 m offsets. The source data retain the unsupported areas. Only the game bake fills those gaps from the nearest observation. These readings can guide where to break a forest with a dark flow. They cannot identify individual trees or buildings.
+
+### Reading the April crater floor
+
+In [M. Patrick’s 23 April 2026 aerial photograph](plates/summit.webp), the silver fans sit on a much darker floor. Compare the [HVO thermal map](https://www.usgs.gov/media/images/april-23-2026-thermal-map-episode-45-lava-flows-summit-kilauea) with the [flight comparison](terrain/deposits.json). Trace the channel east from the north vent and follow the split toward the northeast and southeast. Check the pale breaks in the south wall from the opposite rim. The two quiet plumes use the January pose. Their position follows the April channel head and the September plume, with artistic latitude where the gas obscures the openings.
+
+[deposits.py](deposits.py) registers the **published illustration** on stable outer scarps using the scale bar and the 10 m regional grid. It masks the younger inner floor during the fit and removes the white leader arrows before sampling the colours. At the centres of four separate fits, displacements relative to the full fit range from 0.9 to 8.7 m. These are checks on the alignment of the backdrop. The inset and the terrain it covers can have additional offsets. [episode45.tif](terrain/episode45.tif) retains the colour index at the fitted pitch. A value of zero means outside the coloured inset. Values 1–255 describe relative printed colour, never temperature.
+
+[deposits.tif](terrain/deposits.tif) stores the April height in 5 cm units and April minus 31 March in 10 cm units on the common 1 m grid. These units describe storage. Small differences include survey error. With April heights under 1,020 m and grade below 12%, 93.7% of cells in the light group (index ≥77) are over one metre higher than in March, compared with 15.6% in the dark group (≤26). The dark median is −1.263 m. Do not subtract these surfaces to estimate erupted volume, episode boundaries or precise thickness. The comparison helps distinguish flow fronts from wall patterns. It affects colour only. The finer April relief provides normals and creases alongside the 2 m reference surface.
 
 ## Repeat the checks
 

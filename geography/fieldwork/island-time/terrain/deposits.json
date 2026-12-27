@@ -1,0 +1,69 @@
+{
+  "dates": [
+    "kil20260331",
+    "kil20260423"
+  ],
+  "bounds": [
+    259200,
+    2146498,
+    262180,
+    2148758
+  ],
+  "pitch": 1,
+  "scales": [
+    0.05,
+    0.1
+  ],
+  "sha256": "3abeb6098a05f88c7493536433fda17147b99afdf86390b1555dd5a2af5df7e9",
+  "common_cells": 5512293,
+  "check": {
+    "dark": {
+      "cells": 1378874,
+      "p05_50_95_m": [
+        -1.653,
+        -1.263,
+        3.808
+      ],
+      "fraction_above_one_m": 0.156
+    },
+    "light": {
+      "cells": 951324,
+      "p05_50_95_m": [
+        0.635,
+        4.394,
+        10.398
+      ],
+      "fraction_above_one_m": 0.937
+    }
+  },
+  "illustration": {
+    "key": "kil20260423t",
+    "nw": [
+      258191.4,
+      2150437.8
+    ],
+    "pitch": 2.77717,
+    "fit": {
+      "correlation": 0.778,
+      "sectors": {
+        "west": {
+          "correlation": 0.918,
+          "centre_difference_m": 0.9
+        },
+        "north": {
+          "correlation": 0.614,
+          "centre_difference_m": 4.9
+        },
+        "Iki": {
+          "correlation": 0.799,
+          "centre_difference_m": 8.7
+        },
+        "south": {
+          "correlation": 0.698,
+          "centre_difference_m": 4.7
+        }
+      }
+    },
+    "sha256": "da68e24ce1b87004a1220d02fc6c3d917bbfcc59b3272535f8c3fc3a8813d862"
+  }
+}
