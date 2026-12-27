@@ -75,6 +75,14 @@ vertex Out raceVertex(uint id [[vertex_id]], uint key [[instance_id]],
     return makeRaceVertex(id,key,vertices,f,objects,exposure,limits);
 }
 
+// Retain the original key for the exposure offset, palette and transform.
+vertex Out groveVertex(uint id [[vertex_id]], uint key [[instance_id]],
+                       const device RaceVertex *vertices [[buffer(0)]], constant Frame& f [[buffer(1)]],
+                       const device RaceObject *objects [[buffer(3)]], const device uint *exposure [[buffer(4)]],
+                       constant uint2& limits [[buffer(5)]], constant uint *visible [[buffer(8)]]) {
+    return makeRaceVertex(id,visible[key],vertices,f,objects,exposure,limits);
+}
+
 struct RaceCut { float4 position [[position]]; float2 uv; float alpha; uint kind [[flat]]; };
 static bool raceLeaf(uint kind, float alpha) {
     return (kind == 8 && alpha > .8) || (kind == 10 && alpha > .88 && alpha < .96);
@@ -84,6 +92,13 @@ vertex RaceCut raceDepth(uint id [[vertex_id]], uint key [[instance_id]],
                          const device RaceObject *objects [[buffer(3)]]) {
     RaceVertex raw = vertices[id];
     float3 p = racePosition(raw,objects[key],f);
+    return {f.sunView*float4(p,1),float2(raw.uv),raw.pigment.w/255.f,uint(raw.kind)};
+}
+vertex RaceCut groveDepth(uint id [[vertex_id]], uint key [[instance_id]],
+                          const device RaceVertex *vertices [[buffer(0)]], constant Frame& f [[buffer(1)]],
+                          const device RaceObject *objects [[buffer(3)]], constant uint *visible [[buffer(8)]]) {
+    RaceVertex raw=vertices[id];
+    float3 p=racePosition(raw,objects[visible[key]],f);
     return {f.sunView*float4(p,1),float2(raw.uv),raw.pigment.w/255.f,uint(raw.kind)};
 }
 fragment void raceCutout(RaceCut i [[stage_in]], texture2d<float> spray [[texture(0)]]) {

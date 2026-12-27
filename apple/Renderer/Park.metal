@@ -314,6 +314,21 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     return c;
 }
 
+fragment half4 groveFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
+                             constant float4* contacts [[buffer(7)]],
+                             depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
+                             texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
+                             texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
+                             texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
+                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
+                             texture2d<float> cedar [[texture(11)]]) {
+    Out tree=i;
+    tree.kind=8.f;
+    half4 c = shadeSurface(true,tree,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+    if (c.a <= .001h) discard_fragment();
+    return c;
+}
+
 // Opaque races have no fragment kill or alpha-to-coverage. Let the tile
 // renderer reject hidden rock, road and kart fragments before shading.
 fragment half4 raceOpaque(Out i [[stage_in]], constant Frame& f [[buffer(1)]],

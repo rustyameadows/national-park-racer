@@ -15,6 +15,50 @@ final class RaceDraws {
     private let olympic: Bool
     private let items: RaceItems
 
+    // A Smokies batch can span almost a kilometre. Tighten the clip test
+    // per plant while retaining its original object and light atlas index.
+    private struct Plant {
+        let center,extent:SIMD3<Float>
+    }
+    private struct Grove {
+        let trees,shrubs,shadow:MTLRenderPipelineState
+        let bounds:[Plant]
+    }
+    private let grove:Grove?
+
+    private static func bounds(_ tile:Tile, _ objects:MTLBuffer) throws -> [Plant] {
+        let pos=tile.vertices.contents().assumingMemoryBound(to:Float.self)
+        let idx=tile.indices.contents().assumingMemoryBound(to:UInt32.self)
+        let matrix=objects.contents().assumingMemoryBound(to:SIMD4<Float>.self)
+        let kinds=tile.vertices.contents().assumingMemoryBound(to:UInt16.self)
+        var plants=[Plant](repeating:Plant(center:.zero,extent:.zero),count:objects.length/64)
+        var source=[SIMD3<Int>:Plant]()
+        for row in tile.draws where row.kind==8 || row.kind==9 {
+            let key=SIMD3(row.start,row.count,row.base)
+            if source[key]==nil {
+                // racePosition can pull branches toward their trunk and
+                // scale ground cover by up to 1.02. Include the local origin.
+                var lo=SIMD3<Float>.zero,hi=lo
+                for k in row.start..<row.start+row.count {
+                    let j=row.base+Int(idx[k])
+                    guard kinds[j*16+14]==row.kind else {throw ParkContentError.invalid("Mixed forest materials")}
+                    let v=SIMD3(pos[j*8],pos[j*8+1],pos[j*8+2])
+                    lo=simd_min(lo,v);hi=simd_max(hi,v)
+                }
+                let scale:Float=row.kind==9 ? 0.51:0.5
+                source[key]=Plant(center:(hi+lo)*scale,extent:(hi-lo)*scale)
+            }
+            let shape=source[key]!,p=SIMD4(shape.center,1),r=SIMD4(shape.extent,0)
+            for i in row.first..<row.first+row.instances {
+                let a=matrix[i*4],b=matrix[i*4+1],c=matrix[i*4+2]
+                let center=SIMD3(dot(a,p),dot(b,p),dot(c,p))
+                let size=SIMD3(dot(simd_abs(a),r),dot(simd_abs(b),r),dot(simd_abs(c),r))
+                plants[i]=Plant(center:center,extent:size+0.25)
+            }
+        }
+        return plants
+    }
+
     init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape, samples: Int = 1) throws {
         func upload(_ data: Data, _ label: String) throws -> MTLBuffer {
             guard let result = data.withUnsafeBytes({ bytes in
@@ -28,7 +72,7 @@ final class RaceDraws {
             p.label = vertex
             if color {
                 p.rasterSampleCount = samples
-                p.isAlphaToCoverageEnabled = samples > 1 && fragment == "parkFragment"
+                p.isAlphaToCoverageEnabled = samples > 1 && (fragment == "parkFragment" || fragment == "groveFragment")
             }
             p.vertexFunction = library.makeFunction(name: vertex)
             p.fragmentFunction = library.makeFunction(name: fragment)
@@ -47,6 +91,12 @@ final class RaceDraws {
             try Tile(vertices: upload(mesh.vertices, "Course vertices"),
                      indices: upload(mesh.indices, "Course indices"), draws: mesh.draws)
         }
+        if landscape.code=="GRSM",let objects,let tile=tiles.first {
+            grove=try Grove(trees:pipeline("groveVertex","groveFragment",color:true),
+                            shrubs:pipeline("groveVertex","raceOpaque",color:true),
+                            shadow:pipeline("groveDepth","raceCutout",color:false),
+                            bounds:Self.bounds(tile,objects))
+        } else { grove=nil }
     }
 
     /// The caller supplies Frame at 1 and binds the foliage mask at fragment
@@ -63,7 +113,8 @@ final class RaceDraws {
             encoder.setVertexBuffer(exposure, offset: 0, index: 4)
             encoder.setVertexBytes(&sizes, length: 8, index: 5)
         }
-        var masking = true
+        let positive=planes.map {simd_abs($0)}
+        var masking=true,remapped=false,plants=[UInt32]()
         for tile in tiles {
             encoder.setVertexBuffer(tile.vertices, offset: 0, index: 0)
             for row in tile.draws {
@@ -82,6 +133,33 @@ final class RaceDraws {
                 let point = SIMD4(row.center, 1)
                 let bounds = SIMD4(row.extent + 0.25, 0)
                 if planes.contains(where: { dot($0, point) + dot(simd_abs($0), bounds) < 0 }) { continue }
+                if let grove,row.kind==8 || row.kind==9 {
+                    plants.removeAll(keepingCapacity:true)
+                    for key in row.first..<row.first+row.instances {
+                        let plant=grove.bounds[key]
+                        let p=SIMD4(plant.center,1),r=SIMD4(plant.extent,0)
+                        if !planes.indices.contains(where:{ dot(planes[$0],p)+dot(positive[$0],r)<0 }) {
+                            plants.append(UInt32(key))
+                        }
+                    }
+                    if plants.isEmpty {continue}
+                    encoder.setRenderPipelineState(shadows ? grove.shadow:row.kind==8 ? grove.trees:grove.shrubs)
+                    plants.withUnsafeBytes { bytes in
+                        for j in stride(from:0,to:plants.count,by:1024) {
+                            let count=min(1024,plants.count-j)
+                            encoder.setVertexBytes(bytes.baseAddress!+j*4,length:count*4,index:8)
+                            encoder.drawIndexedPrimitives(type:.triangle,indexCount:row.count,indexType:.uint32,
+                                indexBuffer:tile.indices,indexBufferOffset:4*row.start,instanceCount:count,
+                                baseVertex:row.base,baseInstance:0)
+                        }
+                    }
+                    remapped=true
+                    continue
+                }
+                if remapped {
+                    encoder.setRenderPipelineState(shadows ? shadow:masking ? shaded:opaque)
+                    remapped=false
+                }
                 if !shadows {
                     // Distant tree cards, canopy, sprays and mist need cutouts.
                     let mask = row.kind == 0 || row.kind == 8 || row.kind == 10 || row.kind >= 12

@@ -28,6 +28,10 @@ The numbers are zero-based rows in [cameras.json](cameras.json). Each row holds 
 
 [Land](land.py) uses USGS elevation with a finer inset at the lake, Fighting Creek and Grotto Falls. The relief beyond the close survey uses 32 m spacing. [Forest](forest.py) distributes hardwoods, hemlocks, exposed rocks and understory around the finished lane, buildings and sightlines with fixed seeds. [Surface](surface.py) bakes leaves, shade and canopy detail. The fall colors and vegetation are art direction. [Roads](roads.py), [places](places.py), [creeks](creeks.py) and [signs](signs.py) hold the authored structures, water and lettering. Preserve the distinction between a geolocated feature and its appearance. The wheel, flume, falls and overhang are interpretations. In-game signs use [Lato Black](../../../../Lato-licence.txt). The banners, arrows, grid gates and ranger windows are game elements.
 
+[Ridge air](../../../../apple/Renderer/BlueRidge.h) uses each camera’s height above the Shenandoah survey origin. The autumn fog gathers in the valleys between 336 and 688 m above sea level. Check the edge of the fog from Pinnacles and from a low flight above Buck Hollow. Its motion and color are authored. Keep the graded tunnel cut separate from the ordinary slope material so both portals retain their shape in the headlights.
+
+At Fighting Creek, [RaceDraws](../../../../apple/Renderer/RaceDraws.swift) tests each tree or shrub against the camera and shadow views independently. Keep the original object index for the lighting atlas. Compare the starting grid and first moving frames at 4K with and without the individual bounds test when editing plant geometry.
+
 ## Coordinate and data contract
 
 Use NAD83 / UTM 17N, EPSG:26917. For an origin `[E0,N0,H0]`, local `[x,y,z]` is `[E−E0,H−H0,N0−N]` in metres. The race scale is 1.62. Keep SMKY separate from the established GRSM race frame. The travel limits below are the four edges in increasing local X and Z. The renderer sees an extra 260 m of terrain before the outer boundary.

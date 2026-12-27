@@ -9,6 +9,7 @@ final class RidgeDraws {
         let bounds: I4
         let field: MTLBuffer
         let pitch: Int32
+        let portals: I4?
         let limits: [SIMD2<Float>]
         var columns: Int { Int(bounds.z-bounds.x)/1024 }
         func distance(_ eye: V3) -> Float {
@@ -20,6 +21,7 @@ final class RidgeDraws {
         let first, count, instance, quantity: Int
         let center, half: V3
         let mode: Int
+        let soft: Bool
         let near, far: Float
     }
     private struct Lake {
@@ -27,7 +29,7 @@ final class RidgeDraws {
         let earth,models: MTLRenderPipelineState
     }
     private let lake: Lake?
-    private let hill, hillDepth, surface, depth: MTLRenderPipelineState
+    private let hill, portal, hillDepth, surface, screened, depth: MTLRenderPipelineState
     private let patch, vertices, indices, objects: MTLBuffer
     private let fabric: MTLTexture
     private let cells: [Range]
@@ -39,14 +41,19 @@ final class RidgeDraws {
         self.fabric=fabric
         let m=ground.manifest
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
-        func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false) throws -> MTLRenderPipelineState {
             let p=MTLRenderPipelineDescriptor()
             p.label=vertex
             p.vertexFunction=library.makeFunction(name:vertex)
             if !shadow {
                 p.rasterSampleCount=mirror ? 1:samples
                 p.colorAttachments[0].pixelFormat = .rgba16Float
-                p.fragmentFunction=library.makeFunction(name:"ridgeColor")
+                let constants=MTLFunctionConstantValues()
+                var terrain=vertex=="ridgeHeight", cut=trim, reflection=mirror
+                constants.setConstantValue(&terrain,type:.bool,index:1)
+                constants.setConstantValue(&cut,type:.bool,index:2)
+                constants.setConstantValue(&reflection,type:.bool,index:3)
+                p.fragmentFunction=try library.makeFunction(name:"ridgeColor",constantValues:constants)
             }
             p.depthAttachmentPixelFormat = .depth32Float
             return try device.makeRenderPipelineState(descriptor:p)
@@ -67,6 +74,7 @@ final class RidgeDraws {
         hill=try pipeline("ridgeHeight",shadow:false)
         hillDepth=try pipeline("ridgeHeightDepth",shadow:true)
         surface=try pipeline("ridgeModel",shadow:false)
+        screened=try pipeline("ridgeModel",shadow:false,trim:true)
         depth=try pipeline("ridgeModelDepth",shadow:true)
         func upload(_ raw:UnsafeRawBufferPointer,_ label:String) throws -> MTLBuffer {
             guard raw.count>0, let buffer=device.makeBuffer(bytes:raw.baseAddress!,length:raw.count,options:.storageModeShared) else {throw error}
@@ -84,16 +92,26 @@ final class RidgeDraws {
             return try upload($0,"triangles")
         }
         objects=try o.withUnsafeBytes { try upload($0,"instances") }
+        let face=indices.contents().assumingMemoryBound(to:UInt32.self)
+        let vertex=vertices.contents().assumingMemoryBound(to:UInt16.self)
         cells=try data("rows",52).withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
-            var rows=[Range]()
+            var rows=[Range](), foliage=[Int:Bool]()
             for j in stride(from:0,to:a.count,by:13) {
                 let k=Int(a[j]),n=Int(a[j+1]),offset=Int(a[j+2]),amount=Int(a[j+3])
                 guard k>=0,n>0,n%3==0,k+n<=i.count/4,offset>=0,amount>0,offset+amount<=o.count/64 else {throw error}
+                // Atlas rows for the same mesh share their index range. The
+                // geometry stores a 16-bit material at byte 28 of each vertex.
+                if foliage[k]==nil {
+                    foliage[k]=(k..<(k+n)).contains { index in
+                        let material=vertex[Int(face[index])*16+14]
+                        return material==0 || material==12 || material==19
+                    }
+                }
                 rows.append(Range(first:k,count:n,instance:offset,quantity:amount,
                     center:V3(a[j+4],a[j+5],a[j+6]),half:V3(a[j+7],a[j+8],a[j+9]),
-                    mode:Int(a[j+10]),near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
+                    mode:Int(a[j+10]),soft:foliage[k]==true,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
             }
             return rows
         }
@@ -111,6 +129,8 @@ final class RidgeDraws {
             guard cols>0,rows>0,raw.count==length*(rows*step+1)*2 else {throw error}
             let h=raw.bindMemory(to:UInt16.self)
             var limits=[SIMD2<Float>]()
+            let origin=SIMD2(bounds.x,bounds.y)
+            var low=SIMD2(bounds.z,bounds.w),high=origin
             for z in 0..<rows {
                 for x in 0..<cols {
                     var lo=65535,hi=0
@@ -120,18 +140,29 @@ final class RidgeDraws {
                             let y=Int(h[p+k*stride])
                             lo=min(lo,y)
                             hi=max(hi,y)
+                            // Keep the extent inclusive. Adjacent patches share
+                            // a row of posts, including portal edges (tag 70).
+                            if stride==2 && h[p+k*stride+1]>>8==70 {
+                                let point=origin &+ SIMD2(Int32(x*step+k),Int32(z*step+j)) &* pitch
+                                low=simd_min(low,point)
+                                high=simd_max(high,point)
+                            }
                         }
                     }
                     limits.append(SIMD2(Float(hi+lo-65536)/32,Float(hi-lo)/32+8))
                 }
             }
-            return try Region(bounds:bounds,field:upload(raw,"elevation"),pitch:pitch,limits:limits)
+            let portals=low.x<=high.x ? I4(low.x,low.y,high.x,high.y):nil
+            return try Region(bounds:bounds,field:upload(raw,"elevation"),pitch:pitch,portals:portals,limits:limits)
         }
         let x=Int32(m.horizon.x),z=Int32(m.horizon.z)
         horizon=try content.load(m.horizon.field).withUnsafeBytes { try region(I4(x,z,x+65536,z+65536),32,$0) }
         areas=try ground.areas.map { a in
             try a.pixels.withUnsafeBytes { try region(a.sheet.bounds,Int32(a.sheet.pitch),$0) }
         }
+        if areas.contains(where:{ $0.portals != nil }) {
+            portal=try pipeline("ridgeHeight",shadow:false,trim:true)
+        } else { portal=hill }
     }
 
     /// Mirror the current eye through the actual water plane. Both split
@@ -175,19 +206,24 @@ final class RidgeDraws {
         }
 
         let local=areas.max(by: { $0.distance(eye)<$1.distance(eye) })!
-        e.setRenderPipelineState(mirror ? lake!.earth : shadow ? hillDepth:hill)
+        let earth=mirror ? lake!.earth : shadow ? hillDepth:hill
+        e.setRenderPipelineState(earth)
         // Adjacent 32×32 patches meet at the same parent triangle. The
         // far sheet shares the exact 1 km outer boundaries of the local one.
         func landscape(_ area:Region) {
             let b=area.bounds
-            var tiles=[I4]()
+            var tiles=[I4](),openings=[I4]()
+            let cut=shadow || mirror ? nil:area.portals
             let far=area.pitch==32
-            func add(_ x:Int32,_ z:Int32,_ pitch:Int32) {
+            func add(_ x:Int32,_ z:Int32,_ pitch:Int32,_ h:SIMD2<Float>) {
                 let r=Float(pitch*16)
+                if pitch<32 && !visible(V3(Float(x)+r,h.x,Float(z)+r),V3(r+1,h.y,r+1)) {return}
                 let d=max(abs(eye.x-Float(x)-r),abs(eye.z-Float(z)-r))-r
                 if pitch>area.pitch && d<60*Float(pitch) {
                     let half=pitch/2,a=x+16*pitch,c=z+16*pitch
-                    add(x,z,half);add(a,z,half);add(x,c,half);add(a,c,half)
+                    add(x,z,half,h);add(a,z,half,h);add(x,c,half,h);add(a,c,half,h)
+                } else if let cut, x<=cut.z,z<=cut.w,x+32*pitch>=cut.x,z+32*pitch>=cut.y {
+                    openings.append(I4(x,z,pitch,area.pitch))
                 } else { tiles.append(I4(x,z,pitch,area.pitch)) }
             }
             if far {
@@ -217,17 +253,25 @@ final class RidgeDraws {
             } else {
                 for (i,h) in area.limits.enumerated() {
                     let x=b.x+Int32(i%area.columns)*1024,z=b.y+Int32(i/area.columns)*1024
-                    if visible(V3(Float(x+512),h.x,Float(z+512)),V3(513,h.y,513)) { add(x,z,32) }
+                    if visible(V3(Float(x+512),h.x,Float(z+512)),V3(513,h.y,513)) { add(x,z,32,h) }
                 }
             }
-            if tiles.isEmpty {return}
+            if tiles.isEmpty && openings.isEmpty {return}
             var shape=I4(b.x,b.y,(b.z-b.x)/area.pitch+1,(b.w-b.y)/area.pitch+1)
             e.setVertexBuffer(area.field,offset:0,index:0)
             e.setVertexBytes(&shape,length:16,index:3)
-            for j in stride(from:0,to:tiles.count,by:240) {
-                let count=min(240,tiles.count-j)
-                tiles.withUnsafeBufferPointer { e.setVertexBytes($0.baseAddress!+j,length:count*16,index:2) }
-                e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:patch,indexBufferOffset:0,instanceCount:count)
+            func drawPatches(_ batch:[I4]) {
+                for j in stride(from:0,to:batch.count,by:240) {
+                    let count=min(240,batch.count-j)
+                    batch.withUnsafeBufferPointer { e.setVertexBytes($0.baseAddress!+j,length:count*16,index:2) }
+                    e.drawIndexedPrimitives(type:.triangle,indexCount:6144,indexType:.uint16,indexBuffer:patch,indexBufferOffset:0,instanceCount:count)
+                }
+            }
+            drawPatches(tiles)
+            if !openings.isEmpty {
+                e.setRenderPipelineState(portal)
+                drawPatches(openings)
+                e.setRenderPipelineState(earth)
             }
         }
         landscape(local)
@@ -235,7 +279,7 @@ final class RidgeDraws {
         e.setRenderPipelineState(mirror ? lake!.models : shadow ? depth:surface)
         e.setVertexBuffer(vertices,offset:0,index:0)
         e.setVertexBuffer(objects,offset:0,index:2)
-        var start=0,count=0,base=0,instances=0
+        var start=0,count=0,base=0,instances=0,cut=false
         func send() {
             if instances>0 {
                 e.drawIndexedPrimitives(type:.triangle,indexCount:count,indexType:.uint32,indexBuffer:indices,
@@ -247,10 +291,18 @@ final class RidgeDraws {
             if mirror && item.center.y+item.half.y < -0.5 { continue }
             let d=simd_distance_squared(item.center,eye)*(mirror && item.far>0 ? 1.9:1)
             if d<item.near || (item.far>0 && d>=item.far) || !visible(item.center,item.half) { continue }
-            if item.first==start && count==item.count && item.instance==base+instances {
+            // Only a cluster intersecting the 5 m chase sphere needs the
+            // leaf opening. The bounds include all variants of its silhouette.
+            let trim = !shadow && !mirror && item.soft &&
+                (simd_abs(item.center-eye)-item.half).max()<5.1
+            if trim==cut && item.first==start && count==item.count && item.instance==base+instances {
                 instances+=item.quantity
             } else {
                 send()
+                if trim != cut {
+                    e.setRenderPipelineState(trim ? screened:surface)
+                    cut=trim
+                }
                 start=item.first; count=item.count; base=item.instance; instances=item.quantity
             }
         }

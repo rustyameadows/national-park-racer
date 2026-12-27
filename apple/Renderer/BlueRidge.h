@@ -105,7 +105,40 @@ static float3 mountainSky(float3 d,constant Frame& f) {
     float body=airNoise(plane)*.55+airNoise(2.16*plane)*.26+airNoise(5.7*plane)*.125+airNoise(11.3*plane)*.065;
     float cl=smoothstep(.536,.678,body)*smoothstep(.015,.173,h);
     sky=mix(sky,mix(float3(.91,.926,1.02),float3(1.72,1.62,1.48),smoothstep(.63,.86,body)),cl*.92);
+    if (f.race.x == -5.f) {
+        float3 high=mix(float3(.481,.647,.946),float3(1.361,.854,.573),pow(facing,4.f));
+        sky=mix(high,mix(sky,float3(.114,.302,.664),.49f*(1.f-cl)),smoothstep(-.027f,.168f,h));
+    }
     return sky+float3(.81,.683,.382)*pow(facing,28.f)+float3(12.,9.,5.6)*smoothstep(.99934,.99967,facing);
+}
+
+// An autumn temperature inversion settles over the lower Shenandoah
+// valleys. Heights follow the local survey datum (800 m). Each eye,
+// including the drone, intersects a finite bank along the real view ray.
+static float3 hollows(float3 c,float distance,float3 direction,constant Frame& f) {
+    float y=f.eye.y, end=y+distance*direction.y;
+    if (min(y,end)>-112.f || max(y,end)<-464.f || distance<75.f) return c;
+    float dy=abs(direction.y)<.00001f ? copysign(.00001f,direction.y):direction.y;
+    float a=(-112.f-y)/dy,b=(-464.f-y)/dy;
+    float front=max(0.f,min(a,b)),back=min(distance,max(a,b));
+    if (back<=front) return c;
+    float2 wind=float2(.63,-.254)*f.clock.x;
+    float opacity=0.f,luminosity=0.f;
+    float step=(back-front)*.2f;
+    for (int k=0;k<5;k++) {
+        float3 p=f.eye.xyz+direction*(front+(float(k)+.5f)*step);
+        float2 q=(p.xz+wind)*float2(.00111,.00184);
+        float puff=airNoise(q)*.56f+airNoise(q*2.89f)*.302f+airNoise(q*8.77f)*.138f;
+        float height=-368.f+281.f*puff;
+        float body=smoothstep(-464.f,-364.f,p.y)*(1.f-smoothstep(height-68.f,height+49.f,p.y));
+        float w=(1.f-opacity)*(1.f-exp2(-step*.0056f*body));
+        opacity+=w;
+        luminosity+=w*(.56f+.31f*smoothstep(-103.f,30.f,p.y-height)+.254f*puff);
+    }
+    float facing=pow(saturate(dot(direction,f.sun.xyz)),3.f);
+    float3 dew=mix(float3(.575,.701,.965),float3(1.121,.943,.819),facing);
+    float amount=smoothstep(75.f,315.f,distance)*.768f;
+    return c*(1.f-amount*opacity)+dew*luminosity*amount;
 }
 
 static float3 ridgeAir(float3 c,float distance,float3 direction,constant Frame& f) {
@@ -114,8 +147,24 @@ static float3 ridgeAir(float3 c,float distance,float3 direction,constant Frame& 
     float3 vapor=mix(float3(.78,.909,1.06),float3(1.27,1.11,.856),light);
     float density=1.f-exp2(-distance*.00062f);
     c=mix(c,blue,density*.85f);
-    return mix(c,vapor,1.f-exp2(-distance*.000064f));
+    if (f.race.x == -5.f) {
+        float3 ridge=mix(float3(.088,.191,.401),float3(.323,.394,.562),light);
+        c=mix(c,ridge,smoothstep(949.f,4321.f,distance)*.71f);
+        c=hollows(c,distance,direction,f);
+    }
+    c=mix(c,vapor,1.f-exp2(-distance*.000064f));
+    // The outer edge of the far survey must dissolve into the same
+    // horizon as the sky, even from a high point above the mist.
+    if (f.race.x == -5.f && distance>14300.f)
+        c=mix(c,mountainSky(direction,f),smoothstep(14300.f,24200.f,distance));
+    return c;
 }
+// Most of the scene is opaque. A runtime discard, even an infrequent
+// one, forces hidden layers through the fragment shader on tile GPUs.
+// Specialize the terrain, the reflection and the few close leaf batches.
+constant bool ridgeTerrain [[function_constant(1)]];
+constant bool ridgeTrim [[function_constant(2)]];
+constant bool ridgeMirror [[function_constant(3)]];
 fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]],
         constant float4* cars [[buffer(7)]],depth2d<float> sunDepth [[texture(0)]],depth2d<float> closeDepth [[texture(1)]],
         texture2d<float> stone [[texture(2)]],texture2d<float> tracks [[texture(10)]],texture2d<float> wood [[texture(11)]],
@@ -124,13 +173,13 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     float d=max(.01f,length(toEye));
     float3 n=normalize(float3(a.normal)+1e-7f),v=toEye/d,s=f.sun.xyz;
     if (dot(n,v)<0) n=-n;
-    uint k=a.material;
-    bool mirror=f.bodyOffset.w == -2.f;
-    if (mirror && (k==7 || p.y<-.49f)) discard_fragment();
+    uint k=ridgeTerrain ? 13u:a.material;
+    bool mirror=ridgeMirror;
+    if (ridgeMirror && (k==7 || p.y<-.49f)) discard_fragment();
     // A bush is soft cover, so wheel probes can pass through it. Give the
     // attached chase view a short near plane for leaves between eye and kart.
     // Preserve the full silhouettes in shadow maps, reflections and photos.
-    if (!mirror && f.kart.w>0.f && d<5.f && (k==0 || k==12 || k==19)) {
+    if (ridgeTrim && !ridgeTerrain && f.kart.w>0.f && d<5.f && (k==0 || k==12 || k==19)) {
         float3 arm=f.kart.xyz+float3(0,.48,0)-f.eye.xyz;
         float reach=length(arm);
         if (reach>.8f && reach<6.f) {
@@ -149,7 +198,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     float ao=1.f;
     bool road=(k>=2 && k<=4) || k==16;
     if (k==13) {
-        if (a.edge>.064h) discard_fragment();
+        if (ridgeTrim && a.edge>.064h) discard_fragment();
         float woodlot=tint.x;
         float patch=airNoise(q*.0072)*.62+airNoise(q*.025)*.38;
         float body=airNoise(q*.142)*.53+.47*grain.r;
@@ -175,6 +224,19 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         float leaf=smoothstep(.17f,.69f,understory.a)*smoothstep(.16f,.73f,woodlot);
         float3 fallen=mix(float3(.275,.071,.012),float3(.73,.443,.042),saturate(tuft+.41*body));
         base=mix(base,fallen,leaf*(.104f+.54f*smoothstep(.363f,.685f,cloud.g)));
+        if (n.y<.71f && d<155.f) {
+            // Exposed road cuts have a steep face. Project the stone on
+            // its wall, keeping the moss on upward ledges.
+            float2 side=abs(n.x)>abs(n.z) ? p.zy:p.xy;
+            side.y+=.173f*side.x;
+            float3 band=stone.sample(repeatLinear,side*float2(.174f,.613f)).rgb;
+            float3 chip=stone.sample(repeatLinear,side*.851f+.06f*band.rr).rgb;
+            float joint=smoothstep(.29f,.61f,band.g+.51f*(chip.r-.48f));
+            float3 face=mix(float3(.081,.067,.062),float3(.277,.217,.164),joint);
+            float moss=smoothstep(.417f,.684f,chip.g+.16f*n.y+.28f*(band.b-.52f));
+            face=mix(face,float3(.118,.108,.043)*(.62f+chip.b),moss*.64f);
+            base=mix(base,face*(.46f+chip.r),(1.f-smoothstep(.27f,.71f,n.y))*(1.f-smoothstep(73.f,155.f,d)));
+        }
         float baked=float(a.seed);
         base*=1.-baked*(.53+.2*smoothstep(42.,108.,d));
         ao=1.-.38*baked;
@@ -203,6 +265,21 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         float2 st=(k==4 ? uv*float2(.68,2.8) : q*float2(.74,.16));
         float g=wood.sample(repeatLinear,st).r;
         base*=.785+g*.32+grain.r*.2;
+        if (k==1 && d<97.f) {
+            // Keep the grain vertical even on a leaning trunk. Both planes
+            // use absolute survey coordinates so orbiting never turns it.
+            float2 drift=float2(q.x*.14f,cloud.r)*.026f;
+            float2 barkScale=float2(1.53f,.213f);
+            float4 a0=wood.sample(repeatLinear,p.xy*barkScale+drift);
+            float4 a1=wood.sample(repeatLinear,p.zy*barkScale+drift.yx);
+            float4 bark=mix(a0,a1,n.x*n.x);
+            float band=smoothstep(.35f,.62f,bark.g+.31f*(grain.r-.5f));
+            float depth=1.f-smoothstep(37.f,97.f,d);
+            float lichen=smoothstep(.52f,.77f,bark.b+.36f*(cloud.b-.5f))*smoothstep(.26f,.57f,grain.g);
+            float3 trunk=base*(.489f+.68f*band+.297f*bark.r);
+            trunk=mix(trunk,float3(.125,.12,.074)*(.38f+grain.g),.55f*lichen);
+            base=mix(base,trunk,depth);
+        }
         if (k==4) {
             float joint=abs(fract(uv.y*4.f)-.5f);
             float m=1.-smoothstep(.02,.32,fwidth(uv.y));
@@ -243,6 +320,25 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         base*=mix(float3(.92,.87,.89),float3(1.19,1.17,.98),stitch.b);
         emit=base*(.114+.39*back)*saturate(n.y+.8);
         ao=.75+.34*saturate(.6+n.y);
+        if (k==0 || k==12) {
+            // Separate the smaller, curled leaves on sunlit shoulders
+            // from the cooler interior. Use the filtered leaf silhouettes
+            // for detail so neither camera gets screen-door breakup.
+            float shine=saturate((stitch.g-.50f)*1.75f+.46f);
+            float maple=saturate((tint.r-tint.g)*5.6f);
+            float cool=saturate((tint.g-tint.r)*4.2f);
+            float near=1.f-smoothstep(43.f,149.f,d);
+            float3 facing=mix(float3(.78,.88,1.03),float3(1.12,1.09,.934),shine);
+            base*=mix(float3(1.f),facing*(.74f+.44f*shine),near);
+            float lobes=smoothstep(.13f,.64f,stitch.a);
+            float tips=saturate(.77f*lobes+.56f*smoothstep(.43f,.91f,stitch.b));
+            float3 gold=mix(float3(.101,.115,.043),float3(.663,.283,.045),maple);
+            base+=tips*near*(.066f*gold+base*(.32f+maple*.13f));
+            float scatter=(.006f+.015f*shine)*saturate(.57f-.34f*n.y)*(.73f+.62f*back);
+            emit+=mix(float3(.637,.469,.313),float3(.247,.641,.58),cool)*scatter*near;
+            // The flat underside of a hemlock bough catches green light.
+            emit+=float3(.0065f,.014f,.012f)*saturate(-n.y)*near*(.39f+shine);
+        }
     } else if (k==23) {
         float2 flow=float2(uv.x*.63,uv.y*.66-f.clock.x*1.61);
         float pulse=airNoise(flow*float2(13.2,3.07));
