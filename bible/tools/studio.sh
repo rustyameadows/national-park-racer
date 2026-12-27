@@ -11,13 +11,18 @@ mkdir -p "$bundle/MacOS" "$base/studio"
 ln -sfn "$resources" "$bundle/Resources"
 xcrun --sdk macosx clang++ -std=c++20 -O2 -c apple/Core/Explore.cpp -o "$base/explore.o"
 sources=(apple/Parkbound/[A-Z]*.swift apple/{Platform,Renderer,World,Geometry}/*.swift)
-# Atlas links choose the active pin in the browser. Suppress the initial gold
-# selection on this offscreen sheet only. Never write to the game sources.
-if [[ " $* " == *" --maps "* ]]; then
+# Atlas links choose the active pin in the browser. Only --map-base also
+# leaves off the labels for an interactive overlay. Keep game sources intact.
+if [[ " $* " == *" --maps "* || " $* " == *" --map-base "* ]]; then
+  edits=(-e 's/active=trips.index/active = -1/')
+  if [[ " $* " == *" --map-base "* ]]; then
+    grep -q 'if !m.box.isEmpty {' apple/Platform/RoadMapArt.swift
+    edits+=(-e 's/if !m.box.isEmpty {/if route == nil, !m.box.isEmpty {/')
+  fi
   for i in "${!sources[@]}"; do
     if [[ "${sources[$i]}" == apple/Platform/RoadMapArt.swift ]]; then
       grep -q 'active=trips.index' "${sources[$i]}"
-      sed 's/active=trips.index/active = -1/' "${sources[$i]}" > "$base/RoadMapArt.swift"
+      sed "${edits[@]}" "${sources[$i]}" > "$base/RoadMapArt.swift"
       sources[$i]="$base/RoadMapArt.swift"
     fi
   done

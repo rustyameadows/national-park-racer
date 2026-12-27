@@ -70,6 +70,13 @@ REFRESH=1 node bible/tools/export.mjs field
 
 The offscreen map pass uses a temporary copy of the native map drawing source with the active pin cleared. Hover and focus move the selection on the page. The thirteen exported sheets are 4524 × 2916. The field plates are 3840 × 2160.
 
+[Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/#stops) uses a second sheet with its labels drawn by the book. The original sheet stays in the national directory. The [park names and label positions](src/atlas.mjs) follow the [three park units in the study](../docs/road-trips/research/trip/blue-ridge-run/brief.md). Each stop uses the state of its race, so Peaks of Otter and Linn Cove show different states on the same parkway. To refresh only this background, use the same game build as the pin measurements.
+
+```sh
+bash bible/tools/studio.sh --map-base blue-ridge-run
+cwebp -quiet -sharp_yuv -q 92 -m 5 bible/.work/studio/blue-ridge-run-base.png -o bible/atlas/blue-ridge-run-base.webp
+```
+
 The rotatable study samples the original [sculpture](../web/gpu/parks/skull/art/skull.cpp) at its base and carved stages. It uses a 9 cm grid and surface nets to illustrate the two fields. The [game mesh generator](../web/gpu/parks/skull/src/form.py) separately applies surface detail, placement and simplification. The study writes only to the bible.
 
 ```sh

@@ -50,6 +50,22 @@
 .local-map .pin-list a{font-size:clamp(1.02rem,1.28vw,1.3rem);padding-block:.93rem;row-gap:.43rem}
 .local-map .pin-list small{grid-column:2;grid-row:2;color:var(--secondary);font-size:.78em}
 .local-map .pin-list .icon{grid-column:3;grid-row:1}
+.map-caption rect{fill:#fff6d4}
+.map-caption text{fill:#245a51;font:520 14.5px var(--sans);pointer-events:none}
+.map-caption text:last-child{fill:#134a47;font-size:18px;font-weight:690}
+.map-caption .compact-name{display:none}
+.park-stops .plate{container-type:inline-size;align-self:center}
+@container (max-width:32rem){
+  .map-caption text:first-of-type{display:none}
+  .map-caption .compact-name{display:block;font-size:18px}
+  .map-caption text:last-child{font-size:19.5px}
+}
+.park-stops .pin-list a{row-gap:.28rem;padding-block:.48rem}
+.park-stops .pin-list a>span,.park-stops .pin-list a>.icon{grid-row:2}
+.park-stops .pin-list strong{grid-area:2/2}
+.park-stops .pin-list small{grid-row:3}
+.park-stops .pin-list .park-line{grid-row:1;color:#414141;font-weight:485;font-size:clamp(.82rem,.94vw,.96rem);line-height:1.25;text-wrap:pretty}
+.headline .park-line{font-size:clamp(1.04rem,1.25vw,1.35rem);font-weight:500;color:#444;margin-bottom:.62rem}
 .national-courses .pin-list a{font-size:.91rem;min-height:1.955rem;padding-block:.32rem}
 .national-courses .plate{align-self:center}
 .map-details,.map-note,.map-credit,.map-credit p{font:400 .875rem/1.42 var(--sans);color:var(--secondary)}
@@ -255,4 +271,5 @@
   .trace-controls,.trace-focus,.map-credit,.atlas-tabs,.match-nav .switch,.match-tip,.elevation input{display:none}
   .map-pair,.match,.route-chart{break-inside:avoid}
   .plate svg{display:none}
+  .park-stops .plate svg{display:block}
 }

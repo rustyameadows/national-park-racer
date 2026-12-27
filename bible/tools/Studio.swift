@@ -76,7 +76,7 @@ struct Studio {
             }
             return
         }
-        if args.contains("--maps") {
+        if args.contains("--maps") || args.contains("--map-base") {
             _ = NSApplication.shared
             DeskArt.register()
             let roads = RoadTrips()
@@ -110,6 +110,16 @@ struct Studio {
                     try bytes.write(to:dest.appendingPathComponent(key+".png"))
                     print(key, pins.count)
                 }
+            }
+            if let option = args.firstIndex(of:"--map-base") {
+                guard let name = args.dropFirst(option+1).first,
+                      let index = catalog.trips.firstIndex(where:{ $0.id == name }) else {
+                    throw ParkContentError.invalid("Expected a trip ID after --map-base")
+                }
+                roads.open(.trips)
+                roads.openTrip(index)
+                try record(name+"-base")
+                return
             }
             for (section, key) in [(RoadTrips.Section.trips,"trips"),(.races,"courses"),(.explore,"areas")] {
                 roads.open(section)

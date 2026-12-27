@@ -94,7 +94,7 @@ ${page.key==='world/real-places'?'<script defer src="/stone.js"></script>':''}
       <a href="${url(chapter.overview)}" class="trail"><span>${num(chapter.number)}</span>${esc(chapter.name)}</a>
       <div class="steps">${ctl('copy','Copy page link','copy')}<span class="folio">${folio}</span>${step(prev,'prev')}${step(next,'next')}</div>
     </div>
-    <header class="headline"><h1 ${title.length>35?'class="long"':''}>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>
+    <header class="headline">${page.location?`<div class="park-line">${esc(page.location)}</div>`:''}<h1 ${title.length>35?'class="long"':''}>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>
     <div class="story">${body}</div>
     ${sources?`<details class="sources"><summary>Game sources</summary><div>${sources}</div></details>`:''}
     <nav aria-label="Turn page" class="turn">${turn(prev,'prev')}${turn(next,'next')}</nav>

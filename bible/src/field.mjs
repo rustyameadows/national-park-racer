@@ -39,7 +39,7 @@ export function seriesIntro(t,cards={}){
   return `<nav class="field-itinerary" aria-label="Four races and Explore areas">${t.stops.map(s=>{
       const p=stops[s.id];
       return `<a href="/${s.key}/"><div><img src="/images/parks/${s.explore}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
-        <small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${regions[s.explore].atlas.stops.length} starts</small>
+        ${s.location?`<small class="park-line">${esc(s.location).replace(' · ','&nbsp;·&nbsp;')}</small>`:''}<small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${regions[s.explore].atlas.stops.length} starts</small>
         <strong>${esc(s.id==='skyline-drive'?'Skyline Drive':s.name)} ${icon('next')}</strong>
         <span>${esc(cards[s.explore]??p.card)}</span></a>`;
     }).join('')}</nav>`;

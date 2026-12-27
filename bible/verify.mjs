@@ -76,12 +76,21 @@ for(const [path,ids] of [['/world/map/',['itineraries','from-a-route-to-the-road
 }
 for(const t of routes){
   const html=bodyOf(t.key);
-  assert(html.includes('src="/atlas/'+t.id+'.webp"'));
+  const ridgeTrip=t.id==='blue-ridge-run';
+  assert(html.includes('src="/atlas/'+t.id+(ridgeTrip?'-base':'')+'.webp"'));
+  if(ridgeTrip){
+    assert.equal((html.match(/class="map-caption"/g)??[]).length,4);
+    const fullLabels=html.replaceAll('&nbsp;',' ');
+    for(const s of t.stops)assert.equal(fullLabels.split('>'+s.location+'<').length-1,3,s.name);
+  }
   for(const s of t.stops){
     assert(html.includes('href="/'+s.key+'/"'),s.key);
     assert(bodyOf(s.key).includes('href="/'+t.key+'/"'),s.key+' back to trip');
   }
 }
+const abbott=pages.get('/world/courses/abbt/').html;
+assert.match(abbott,/Blue Ridge Parkway · Virginia<\/div><h1\b[^>]*>Abbott Lake<\/h1>/);
+assert(abbott.includes('Peaks of Otter · Stop 2 of 4'));
 for(const c of courses){
   const html=bodyOf(courseKey(c.code));
   const map=terrain(c.code);

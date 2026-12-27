@@ -78,8 +78,8 @@ function locationList(code){
   const list=entries.map(({name,sub})=>`<li><strong>${esc(name)}</strong><span>${esc(sub)}</span></li>`).join('');
   return `<div class="folds">${fold(title,`<ul class="arrivals">${list}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
 }
-const contextual=(t,s)=>`<nav class="place-path" aria-label="Itinerary">
-  ${link('world/map','Road trips')} ${icon('next')} ${link(t.key,t.name)} ${icon('next')} <span>Stop ${s.n} of ${t.stops.length}</span>
+const contextual=(t,s,showStop=false)=>`<nav class="place-path" aria-label="Itinerary">
+  ${link('world/map','Road trips')} ${icon('next')} ${link(t.key,t.name)} ${icon('next')} <span>${showStop?esc(s.name)+' · ':''}Stop ${s.n} of ${t.stops.length}</span>
   </nav>`;
 function journey(t){
   const blue=t.id==='blue-ridge-run',island=t.id==='island-time';
@@ -141,6 +141,7 @@ const ridgeRaces={
 };
 function racePage(c,s,t){
   const {code,region,trail,name,stage,miles}=c,short=code.toLowerCase();
+  const location=code==='ABBT'?s.location:undefined;
   const title=stage?name:trail;
   const heading=stage?trail:name;
   const district=s?.explore;
@@ -168,7 +169,7 @@ function racePage(c,s,t){
   };
   const extra=island?islandVisits[district]:mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
   const body=page(courseKey(code),title,lead,
-    s?contextual(t,s):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
+    s?contextual(t,s,!!location):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
     media(...(ridgeRaces[code]??['races/'+short+'-motion',heading+' · '+title+' · '+region])),
     h(stage?'Start to finish':'One lap',
       `${stage?'Point-to-point stage':'Three-lap circuit'} · ${miles} mi${stage?'':' per lap'} · Local weather — ${esc(c.forecast.toLowerCase())}.`,
@@ -191,7 +192,7 @@ function racePage(c,s,t){
     island?islandStudy(code):mountain?localStudy(s.id):'',
     s?h(t.name,tripLinks(t),related(t.key,'Open the itinerary')):h('Quick Race',`${esc(name)} is a standalone race on the national map. ${esc(extras[code])}`),
     `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}<a class="forward" href="/world/archive/?find=${code}#lookup">Park research ${icon('next')}</a></div>`,refs);
-  return {...body,kind:stage?'Stage':'Circuit',alias:name+' '+trail,nav:s?.name??c.name,stop:s?.n,trip:t?.id};
+  return {...body,location,kind:stage?'Stage':'Circuit',alias:[name,trail,location].filter(Boolean).join(' '),nav:s?.name??c.name,stop:s?.n,trip:t?.id};
 }
 
 const courseList=page('world/courses','Race courses',
