@@ -3,9 +3,10 @@ import hashlib
 import json
 import struct
 import numpy as np
-from scipy.ndimage import gaussian_filter, maximum_filter
+import rasterio
+from scipy.ndimage import gaussian_filter, maximum_filter, distance_transform_edt
 
-from bend import MAIN, PLAY, ORIGIN, OPTIONS, smooth
+from bend import FIELD, MAIN, PLAY, ORIGIN, OPTIONS, smooth
 from journeys import ROWS
 from cartography import line, tile
 from assemble import relief
@@ -27,7 +28,21 @@ def paint(p,store):
     near=gaussian_filter(h,.8)
     broad=gaussian_filter(h,4.3)
     shadow=.56*light(near)+.78*light(broad)+.2*np.tanh((near-broad)*.08)
-    vegetation=gaussian_filter((p.cover[:-1,:-1]>>5).astype('f')*(1./7),2.6)
+    # The paper map spans the full park. The higher-resolution local
+    # cover used near roads has survey boundaries that would read as
+    # straight edges at this scale. Use a single registered grid here.
+    with rasterio.open(FIELD/'maps/greenness.tif') as src:
+        e,n,_=ORIGIN
+        expected=(e+p.x,n-p.Z,e+p.X,n-p.z)
+        assert src.shape==h.shape and src.crs.to_epsg()==26913 and tuple(src.bounds)==expected
+        measured=src.read(1)
+    valid=measured!=255
+    ndvi=(measured.astype('f')-127)/127
+    growth=.54*smooth(-.052,.132,ndvi)+.46*smooth(.049,.296,ndvi)
+    # Outside the US survey keep a subdued elevation tint. Feather
+    # toward the survey over the last 400 m of covered ground.
+    mix=smooth(0,25,distance_transform_edt(valid)).astype('f')
+    vegetation=gaussian_filter(mix*growth+(1-mix)*(.07+.5*smooth(550,1040,h)),2.6)
     elevation=smooth(-48,1020,h)*.21
     bands=np.rint(13*np.clip(vegetation*.88+elevation,0,1)).astype('u1')
     wet=p.kind[:-1,:-1]==80

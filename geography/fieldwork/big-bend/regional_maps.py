@@ -38,6 +38,27 @@ def overview(cache):
     return np.load(cache/'rgbn-overview.npy',mmap_mode='r')
 
 
+def ndvi(overview,bounds,target):
+    """Red and infrared area means in the paper map's 16 m cells."""
+    _,rows,cols=overview.shape
+    index=np.empty((rows//2,cols//2),'u1')
+    for row in range(0,rows,256):
+        def total(k):
+            slab=overview[k,row:row+256].astype('f')
+            return slab.reshape(-1,2,cols//2,2).sum(axis=(1,3))
+        r,nir=total(0),total(3)
+        value=(nir-r)/np.maximum(1,nir+r)
+        index[row//2:row//2+len(r)]=np.where(r+nir>0,np.rint(127+127*value),255)
+    grid=from_bounds(*bounds,cols//2,rows//2)
+    with rio.open(target,'w',driver='GTiff',height=rows//2,width=cols//2,count=1,dtype='uint8',
+                  transform=grid,crs=26913,nodata=255,compress='DEFLATE',predictor=2,tiled=True) as dst:
+        dst.write(index,1)
+        dst.set_band_description(1,'NAIP 2024 relative greenness, (byte - 127) / 127')
+    return dict(file=target.name,bounds=bounds,shape=list(index.shape),source=['imagery/overview.json'],
+                bytes=target.stat().st_size,sha256=digest(target),valid=int((index!=255).sum()),
+                encoding='(byte - 127) / 127, missing 255. Ratio of near infrared minus red to their sum. Display only.')
+
+
 def build(cache):
     maps=HERE/'maps'
     imagery=HERE/'imagery'
@@ -71,6 +92,7 @@ def build(cache):
                          source=source,bytes=path.stat().st_size,sha256=digest(path))
     save('relief',whole,backdrop,['terrain/'+dem['file']])
     natural=overview(cache)
+    layers['greenness']=ndvi(natural,whole,maps/'greenness.tif')
     with rio.open(imagery/cover['file']) as src:
         assert src.crs.to_epsg()==26913 and src.shape==tuple(cover['shape'])
         # Cover pixels are centred on posts. Reproject to the exact cell
@@ -100,6 +122,27 @@ def build(cache):
             xy=np.array(options[code][rank]['profile'])[:,1:3]
             bounds=np.r_[np.floor((xy.min(axis=0)-900)/8)*8,np.ceil((xy.max(axis=0)+900)/8)*8]
             window(code.lower()+'-'+str(rank+1),bounds.astype(int).tolist(),8)
+    # The two river windows cross the edge of the available NAIP coverage.
+    # Rebuild the registered four-band sources, replace only missing pixels
+    # on the book plates, and leave the observations and cover model alone.
+    for key,sheet in data['sheets'].items():
+        if 'file' not in sheet or sheet['valid']==np.prod(sheet['shape']):continue
+        source=tile(cache,collect(cache),key)
+        if any(sheet[field]!=value for field,value in source.items()):
+            raise ValueError('Changed original imagery: '+key)
+        rgb=np.load(cache/('rgbn-'+key+'.npy'),mmap_mode='r')[:3].copy()
+        missing=np.all(rgb==0,axis=0)
+        if int(missing.sum())+sheet['valid']!=missing.size:
+            raise ValueError('Ambiguous aerial mask: '+key)
+        h,w=missing.shape
+        shade=np.empty((h,w),dtype='u1')
+        reproject(grey,shade,src_transform=from_bounds(*whole,width,height),src_crs=26913,
+                  dst_transform=from_bounds(*sheet['bounds'],w,h),dst_crs=26913,resampling=Resampling.bilinear)
+        assert shade[missing].min()>0
+        rgb[:,missing]=shade[missing]
+        name='edge-'+key
+        save(name,sheet['bounds'],rgb,['imagery/register.json','terrain/'+dem['file']])
+        layers[name].update(terrain_pixels=int(missing.sum()),pitch=sheet['pitch'],sheet=key)
     write(maps/'layers.json',layers)
 
 

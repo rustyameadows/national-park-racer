@@ -41,9 +41,16 @@ def verify():
     for key,r in layers.items():
         local('maps',r)
         validate(all((ROOT/source).is_file() for source in r['source']),key)
-    for key in ('aerial','relief'):
+    for key in ('aerial','relief','greenness'):
         validate(layers[key]['bounds']==overview['bounds'] and layers[key]['shape']==[2048,4608],key)
     validate(layers['aerial']['terrain_pixels']==343906,'regional terrain beyond photography')
+    validate(layers['greenness']['valid']==9093330,'infrared and red overlap')
+    for k,r in reg['sheets'].items():
+        total=r['shape'][0]*r['shape'][1]
+        if not r.get('file') or r['valid']==total:continue
+        plate=layers['edge-'+k]
+        validate(plate['terrain_pixels']==total-r['valid'] and
+                 all(plate[field]==r[field] for field in ('pitch','bounds','shape')),k,'border alignment')
     files=list(sources())
     validate(len({r['file'] for _,_,r in files})==len(files)==478,'source identities')
     for g,key,r in files:
@@ -88,6 +95,12 @@ def replay(cache=None):
         for edge in links:
             validate(lines[edge['parent']].distance(sh.Point(lines[key].coords[edge['index']]))<.01,key,'tie')
     layers=read('maps/layers.json')
+    import rasterio as rio
+    indices=layers['greenness']
+    with rio.open(ROOT/'maps'/indices['file']) as src:
+        validate(src.crs.to_epsg()==26913 and list(src.bounds)==indices['bounds'] and
+                 src.nodata==255 and src.shape==tuple(indices['shape']) and
+                 np.count_nonzero(src.read(1)!=255)==indices['valid'],'registered red and infrared index')
     for path in (ROOT/'maps').glob('*.webp'):
         size=layers.get(path.stem,{}).get('shape',[2880,3840])
         with Image.open(path) as im:validate(list(im.size[::-1])==size,path)

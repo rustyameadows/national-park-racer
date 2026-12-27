@@ -13,7 +13,7 @@ One park, four local races and an untimed road network. Select a map for the rac
 
 [Regional aerial](maps/aerial.webp) · [Shaded relief](maps/relief.webp) · [Registration](maps/layers.json)
 
-The book overlays the four timed lines and the untimed Canyon to canyon guide on these two north-up sheets. The [overview register](imagery/overview.json) adds 73 NAIP windows sampled at eight metres across the 73.728 × 32.768 km chart. The more detailed corridor observations take precedence. The regional sheet uses 16 m pixels. Gray shows the USGS surface where the imagery ends. The [builder](atlas.py) also exports four 8 m windows for studies extending beyond the main course photos. These maps are independent of the vegetation source used in the game.
+The book overlays the four timed lines and the untimed Canyon to canyon guide on these two north-up sheets. The [overview register](imagery/overview.json) adds 73 NAIP windows sampled at eight metres across the 73.728 × 32.768 km chart. The more detailed corridor observations take precedence. The regional sheet uses 16 m pixels. Gray shows the USGS surface where the imagery ends. The [builder](regional_maps.py) also exports four 8 m windows for studies extending beyond the main course photos. The detailed [Boquillas](maps/edge-boquillas.webp) and [Santa Elena](maps/edge-santa.webp) river sheets use the same relief only where photography ends. Their pixel grids match the uncropped observations. The archive keeps the unfilled images and coverage counts. The [16 m greenness grid](maps/greenness.tif) uses the measured red and near-infrared bands of the full survey to tint the game's paper atlas. It is a relative index, independent of the fine ground cover, collision and plant placement in the 3D scene. Each byte except 255 represents an index of (byte − 127) / 127. The missing cells have value 255.
 
 ## Measurements and interpretation
 
@@ -51,7 +51,7 @@ python -B "$study/restore.py" "$cache"
 python -B "$study/capture.py" "$cache"
 python -B "$study/aerials.py" "$cache"
 python -B "$study/orthos.py" "$cache"
-python -B "$study/atlas.py" "$cache"
+python -B "$study/regional_maps.py" "$cache"
 python -B "$study/transects.py" "$cache"
 python -B "$study/alignment.py"
 python -B "$study/returns.py" "$cache/clouds"

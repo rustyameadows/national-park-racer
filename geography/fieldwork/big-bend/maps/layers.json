@@ -17,6 +17,26 @@
     "bytes": 1581754,
     "sha256": "f6cbe93e1fd289227c40aa8a4bae13d805c3a21b80547962cb2eb726c2b9cdb2"
   },
+  "greenness": {
+    "file": "greenness.tif",
+    "bounds": [
+      631136,
+      3219616,
+      704864,
+      3252384
+    ],
+    "shape": [
+      2048,
+      4608
+    ],
+    "source": [
+      "imagery/overview.json"
+    ],
+    "bytes": 4701863,
+    "sha256": "4a7f743b4a2e357211eccf183884270f1e20f58bda23a2df17bec55be7c062ac",
+    "valid": 9093330,
+    "encoding": "(byte - 127) / 127, missing 255. Ratio of near infrared minus red to their sum. Display only."
+  },
   "aerial": {
     "file": "aerial.webp",
     "bounds": [
@@ -121,5 +141,49 @@
     "bytes": 169946,
     "sha256": "d920ffd880996e579db15ff9f55e6abacba21228a8901fe1d307aabb35904a3b",
     "terrain_pixels": 0
+  },
+  "edge-boquillas": {
+    "file": "edge-boquillas.webp",
+    "bounds": [
+      696800,
+      3230200,
+      703800,
+      3234200
+    ],
+    "shape": [
+      2000,
+      3500
+    ],
+    "source": [
+      "imagery/register.json",
+      "terrain/regional.tif"
+    ],
+    "bytes": 2591796,
+    "sha256": "ffb0ba8d7ab99de55b4254ddcb28b1b19b8f5a1b8e1710c63b555e44ca6e22b6",
+    "terrain_pixels": 89304,
+    "pitch": 2,
+    "sheet": "boquillas"
+  },
+  "edge-santa": {
+    "file": "edge-santa.webp",
+    "bounds": [
+      633400,
+      3222000,
+      645400,
+      3229800
+    ],
+    "shape": [
+      2600,
+      4000
+    ],
+    "source": [
+      "imagery/register.json",
+      "terrain/regional.tif"
+    ],
+    "bytes": 4135038,
+    "sha256": "497b6dfd4ceb4f1c358b021f84f412be9dbef13995fca19420bf715b189db9a5",
+    "terrain_pixels": 283114,
+    "pitch": 3,
+    "sheet": "santa"
   }
 }
