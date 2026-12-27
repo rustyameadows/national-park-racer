@@ -27,20 +27,37 @@ def read(file):
     return json.loads(file.read_text(encoding='utf8'))
 
 
+def study_codes(source, catalog, parks):
+    """Read the launch keys in RoadStudy.allCases order, as the game and bible do."""
+    body = re.search(r'enum\s+RoadStudy\b[^{]*\{(.*?)\bvar\s+index\s*:', source, re.S)
+    board.check(body, "Check the RoadStudy case list in RoadSurvey.swift")
+    table = re.search(r'\bvar\s+code\s*:\s*String\s*\{\s*\[([^]]+)\]\s*\[\s*index\s*\]', source[body.end():])
+    board.check(table, "Check the RoadStudy code table in RoadSurvey.swift")
+    ids = re.findall(r'\b\w+\s*=\s*"([a-z0-9-]+)"', body[1])
+    codes = json.loads('[' + table[1].rstrip().rstrip(',') + ']')
+    board.check(all(isinstance(c, str) and re.fullmatch('[A-Z0-9]{4}', c) for c in codes),
+                'Expected four-character RoadStudy codes')
+    board.check(ids and len(ids) == len(set(ids)) == len(codes) == len(set(codes)),
+                "Expected one distinct RoadStudy code per stop")
+    stops = {s['id']: s for trip in catalog['trips'] for s in trip['stops']}
+    for slug, code in zip(ids, codes):
+        stop = stops.get(slug)
+        board.check(stop and stop.get('explore', code) == code, f"Check RoadStudy order at {slug} ({code})")
+        # The Smokies race and Explore codes differ. The archive is keyed by race.
+        park = parks.get(stop.get('race', code))
+        board.check(park and park['race'] and park['explore'], f"Check RoadStudy and archive for {code}")
+    return dict(zip(ids, codes))
+
+
 def lookup(place):
     query = norm(place)
     board.check(query, "Enter a name, park code or catalog ID.")
     catalog = read(ROOT / 'catalog.json')
     index = read(ARCHIVE / 'index/catalog.json')
     claim = board.records(ROOT, board.tasks(ROOT))
-    # The desert stops are launched by the Mac even when the trip catalog
-    # has no launch keys. Mirror RoadTrips.swift and fail on unknown codes.
-    source = (REPO / "apple/Platform/RoadSurvey.swift").read_text()
-    codes = dict(re.findall(r'case \.(\w+):"([A-Z]{4})"', source))
-    override = {slug: codes[key] for key, slug in re.findall(r'(\w+) = "([a-z-]+)"', source) if key in codes}
-    for code in override.values():
-        board.check(index['parks'][code]['race'] and index['parks'][code]['explore'],
-                    f"Check RoadStudy and archive for {code}")
+    # Preserve explicit catalog launches. The Mojave stops use the game fallback.
+    source = (REPO / 'apple/Platform/RoadSurvey.swift').read_text(encoding='utf8')
+    override = study_codes(source, catalog, index['parks'])
     matches = []
     def hit(*labels):
         return any(label and ' '+query+' ' in ' '+norm(label)+' ' for label in labels)

@@ -23,6 +23,45 @@ class LookupTest(unittest.TestCase):
         self.assertTrue(any(a['task']=='area.yellowstone.survey' and 'explore' not in a for a in r))
         self.assertTrue(any(a.get('code')=='YELL' for a in scout.lookup('Yellowstone')['archive']))
 
+    def test_survey_launches(self):
+        for key, race, explore in [('Amboy Crater', 'AMBO', 'AMBO'), ('Kelso Dunes', 'KELS', 'KELS'),
+                                   ('Artists Drive', 'ARTD', 'ARTD'), ('Smokies', 'GRSM', 'SMKY')]:
+            with self.subTest(place=key):
+                result = scout.lookup(key)
+                stops = [r for r in result['tasks'] if 'order' in r]
+                self.assertEqual([(s['race'],s['explore']) for s in stops], [(race,explore)])
+                self.assertIn(race, [r.get('code') for r in result['archive']])
+
+    def test_big_bend(self):
+        codes = ['BOQU', 'CHIS', 'ROSS', 'ELEN']
+        for name in ('Big Bend', 'BIBE', 'Far West Texas'):
+            with self.subTest(place=name):
+                rows = scout.lookup(name)['tasks']
+                stops = [r for r in rows if 'order' in r]
+                self.assertEqual([(r['race'],r['explore']) for r in stops], [(k,k) for k in codes])
+                self.assertTrue(all(r['code']=='BIBE' and r['saved'] and
+                                    r['study']=='geography/fieldwork/big-bend/README.md' for r in stops))
+        for landmark, code in zip(['Boquillas Overlook','Panther Pass','Sotol Vista','Old Maverick Road'], codes):
+            with self.subTest(landmark=landmark):
+                stops = [r for r in scout.lookup(landmark)['tasks'] if 'order' in r]
+                self.assertEqual([r['race'] for r in stops], [code])
+
+    def test_stale_study_table(self):
+        source = """enum RoadStudy: String, CaseIterable {
+            case one = "boquillas-canyon", two = "chisos-basin"
+            var index: Int { Self.allCases.firstIndex(of:self)! }
+            var code: String { [ "BOQU", "CHIS" ][index] }
+        }"""
+        catalog = scout.read(scout.ROOT / 'catalog.json')
+        parks = scout.read(scout.ARCHIVE / 'index/catalog.json')['parks']
+        self.assertEqual(scout.study_codes(source, catalog, parks),
+                         {'boquillas-canyon': 'BOQU', 'chisos-basin': 'CHIS'})
+        for replacement in ('"BOQU"', 'nil', '"CHIS", "ROSS"', '"ELEN"'):
+            with self.subTest(code=replacement), self.assertRaises(ValueError):
+                scout.study_codes(source.replace('"CHIS"', replacement), catalog, parks)
+        with self.assertRaises(ValueError):
+            scout.study_codes(source.replace('var code:', 'var destination:'), catalog, parks)
+
     def test_research_units(self):
         def stops(name):
             return [r for r in scout.lookup(name)['tasks'] if 'order' in r]
