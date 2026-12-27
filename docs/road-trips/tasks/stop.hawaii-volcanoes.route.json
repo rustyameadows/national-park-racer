@@ -1,8 +1,8 @@
 {
   "id": "stop.hawaii-volcanoes.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T05:29:00+00:00",
-  "note": ""
+  "updated": "2026-12-27T15:41:09+00:00",
+  "note": "47c69c6e · HAVO · Crater Rim Drive and Explore. See docs/road-trips/research/hawaii-volcanoes/brief.md and geography/fieldwork/island-time/maps/hawaii-volcanoes.geojson. Run web/gpu/parks/island_time/verify.py and apple/Tests/BlueRidge.sh for the actual race, guides and clearances."
 }

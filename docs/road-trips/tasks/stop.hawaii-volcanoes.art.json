@@ -1,8 +1,8 @@
 {
   "id": "stop.hawaii-volcanoes.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T05:29:00+00:00",
-  "note": ""
+  "updated": "2026-12-27T15:41:09+00:00",
+  "note": "47c69c6e · HAVO · Puʻupuaʻi and western vents. See docs/road-trips/research/trip/island-time/brief.md for palette, season and signage. Compare geography/fieldwork/island-time/data/photos.json against the paired 4K views in the d470e819 bible. Repeat with apple/Tests/IslandTime4K.sh."
 }

@@ -1,8 +1,8 @@
 {
   "id": "stop.akaka-falls.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T05:29:00+00:00",
-  "note": ""
+  "updated": "2026-12-27T15:41:09+00:00",
+  "note": "47c69c6e · AKAK · Rainforest loop and Explore. See docs/road-trips/research/akaka-falls/brief.md and geography/fieldwork/island-time/maps/akaka-falls.geojson. Run web/gpu/parks/island_time/verify.py and apple/Tests/BlueRidge.sh for the actual race, guides and clearances."
 }
