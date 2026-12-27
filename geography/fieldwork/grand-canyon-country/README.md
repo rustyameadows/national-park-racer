@@ -21,6 +21,23 @@ Study taken 27 December 2026. Race envelopes, circulation and camera suggestions
 - [Duck on a Rock](data/outcrop.json) adds a ninth laser box with 681,820 returns near the pullout. [The section](data/outcrop.npz) keeps all 5,326 returns in a 16 m square. Add the millimetre offsets to the register origin. The bright clusters around 2,161.5 m and 2,164.25 m align with the two ledges visible in the [NPS reference](plates/np45.webp). The top echo group is about 92 m northeast of the turnout. The game interprets the recessed sides, the neck and the broken cap. These echoes include vegetation and weak returns.
 - [13 alternatives](profiles/options.json) contain input intervals, both directions of separation, cross sections, distance and climb. The last two entries at the South Rim turn off the through road. [30 sightlines](profiles/sightlines.json) distinguish named targets from camera positions. Use [the three sweeps](profiles/reveal.json) for visibility through the final bends. Input angles are clockwise from grid north.
 
+## The whole region on one grid
+
+Open [Satellite](http://127.0.0.1:4178/world/trips/grand-canyon-country/?map=satellite#stops) or [Elevation](http://127.0.0.1:4178/world/trips/grand-canyon-country/?map=relief#stops). Both [layers](maps/trip.json) cover 120 km square at 30 m in NAD83 / UTM 12N. The southwest pixel corner is 372000 E, 3882000 N. Relative to the northwest corner, eastings increase to the right and northings decrease down the image. [trip_map.py](trip_map.py) keeps the two ground layers independent of the race and Explore geometry. Only those activities draw lines on these views.
+
+The [Landsat 9 record](imagery/orbit.json) pairs path 37 rows 35 and 36 from June 27, 2025, 24 seconds apart. The southern row replaces fill at the edge of the northern scene. The plate uses red, green and blue with one tone curve per channel over the entire region. USGS relief stands in for 137 of the 16 million pixels. See the [reflectance scale and offset](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products) and [quality flags](https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands). Landsat and 3DEP data courtesy of the U.S. Geological Survey. The image services are listed with the requests and checksums.
+
+[The three four-band rasters](imagery/cover.json) add near infrared. They extend to every corner of the 16 m terrain grids, including the north wall beyond the itinerary image. [cover.py](cover.py) retains 3,384,332 observations and masks 129 for quality or saturation. The [game palette](../../../web/gpu/parks/grand_canyon/habitat.py) uses the closest valid observation at those cells. Compare NDVI and brightness to the overlapping 8 m USDA aerials near the roads. This is an interpretation of vegetation density, exposed soil and volcanic rock. The same road lighting, sampling and terrain heights apply across the transition.
+
+To repeat only this step, use the field environment below, an empty external cache and the following commands in this directory.
+
+```sh
+python restore.py "$cache" --group satellite
+python restore.py "$cache" --only n36w112 n36w113 n37w112 n37w113
+python cover.py "$cache"
+python trip_map.py "$cache"
+```
+
 ## Rebuild a line
 
 Use [paths.py](paths.py) for the signed chains, frame and bounds. `walnut`, `loop` and `rim` are metre frames in NAD83 / UTM 12N (EPSG:26912). Local x points east, z south. The stored heights use sixteenths of a metre above 2,100 m. [heights.py](heights.py) decodes the row deltas and falls back to the wider surface only outside fine coverage. [The fit](data/centres.npz) stores **absolute** eastings and northings in millimetres. [plan.py](plan.py) uses metres along those fitted lines. Game scale is applied later. The original SUCR chart has its own frame and remains the source of its race.
@@ -54,8 +71,10 @@ python plates.py "$cache"
 python sightlines.py
 python assess.py
 python layers.py
+python cover.py "$cache"
+python trip_map.py "$cache"
 python charts.py
 python verify.py --replay --cache "$cache"
 ```
 
-The checked-in photo register is the reviewed credit record. `plates.py --index` is for a new review with separate NPS metadata downloads, outside this restore. Charts depend on local font rendering. Verify grid and profile values independently of typography. [restore.py](restore.py) only accepts the registered hosts and hashes. The 750 raw inputs total 5,756,824,488 bytes. The cache and render proofs stay outside source control.
+The checked-in photo register is the reviewed credit record. `plates.py --index` is for a new review with separate NPS metadata downloads, outside this restore. Charts depend on local font rendering. Verify grid and profile values independently of typography. [restore.py](restore.py) only accepts the registered hosts and hashes. The 806 raw inputs total 6,008,589,902 bytes. The cache and render proofs stay outside source control.

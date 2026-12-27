@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "d6804886c89fcabaedb6c44f3c56c9c90ca68f7001119c80f92db4b0c51d38dd",
-  "combined": "144a98da3b17aa2e516dbce95c42f1b42dd6776cd370d93ab4b23773fdc8ea36",
+  "world": "30a714674bcb14a06e74cf61f09f4130783d7117475a5d8e14c4cbf701293bdd",
+  "combined": "09eba05cdc7c2f44e4bd538e5a0e48a00e389bed4ac0400786bfb99e02b30dd9",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -154,24 +154,24 @@
       "bytes": 131800378
     },
     "WACA-ridge": {
-      "sha256": "b3b29b09ca38819b47cb1a26fb966f3473c98fd5bcd7488fe0ab1e4a39775d78",
+      "sha256": "8933d18952af16043c65e51bf4ae700b40d57efdba88d1195e1bb682eed76349",
       "pages": 29,
-      "bytes": 17244347
+      "bytes": 17746943
     },
     "BONI-ridge": {
-      "sha256": "01520f16720a8fad4c8e828ca8be44d76fa763a1fb2d2b9bff979c12f90e02da",
+      "sha256": "2bd0c104d91b12b46c3ecf90a2d9f932886422089457231099f227f556deea78",
       "pages": 65,
-      "bytes": 63879098
+      "bytes": 65081644
     },
     "WUPA-ridge": {
-      "sha256": "b0fecfee76d0a5de1eb288706e6284968847ad91843d0a6ba0a4a670b6b43551",
+      "sha256": "f234c91d002c86cf1a45906d8227f850bb95b238ab60f937c3eb98ef96399370",
       "pages": 69,
-      "bytes": 64043988
+      "bytes": 65246534
     },
     "GRCA-ridge": {
-      "sha256": "0da458ddc90caa6ffd4d2e4a8ede55013547f80ed1b65fdc6d4cf47ef77a092f",
+      "sha256": "99b23adaa597a06dec4f104d89442562081fb9e2bffc67915cbe117902d49b4e",
       "pages": 67,
-      "bytes": 73686457
+      "bytes": 77218119
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",

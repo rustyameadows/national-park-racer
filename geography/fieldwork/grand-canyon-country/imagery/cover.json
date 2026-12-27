@@ -1,0 +1,59 @@
+{
+  "loop": {
+    "file": "cover-loop.tif",
+    "bytes": 7383802,
+    "sha256": "eb868707004af897d036248c505e9ac78bb9c3386f5e3ef81b31973a2abf8e3f",
+    "source": "LC09_L2SP_037035_20250627_02_T1",
+    "bounds": [
+      441540,
+      3909540,
+      474450,
+      3942450
+    ],
+    "shape": [
+      1097,
+      1097
+    ],
+    "pitch": 30,
+    "valid": 1203284,
+    "masked": 125
+  },
+  "rim": {
+    "file": "cover-rim.tif",
+    "bytes": 12182255,
+    "sha256": "ea6905986e012247d6a5f59ced55ac0595f37abbac32ab318724fba4f670b30a",
+    "source": "LC09_L2SP_037035_20250627_02_T1",
+    "bounds": [
+      392460,
+      3974640,
+      433560,
+      4015740
+    ],
+    "shape": [
+      1370,
+      1370
+    ],
+    "pitch": 30,
+    "valid": 1876896,
+    "masked": 4
+  },
+  "walnut": {
+    "file": "cover-walnut.tif",
+    "bytes": 1927835,
+    "sha256": "a7faee452632f730f9c323969f5c43fe620c112d468e68c642dab1f3a2d4a4b7",
+    "source": "LC09_L2SP_037035_20250627_02_T1",
+    "bounds": [
+      445740,
+      3885720,
+      462270,
+      3902280
+    ],
+    "shape": [
+      552,
+      551
+    ],
+    "pitch": 30,
+    "valid": 304152,
+    "masked": 0
+  }
+}

@@ -9,6 +9,7 @@ from country import FIELD, smooth
 from paths import LOCAL,OUTER,NAMES,features
 from heights import posts,pages
 from sparse import SparseRelief
+from habitat import underlay, roadside
 
 SHEETS=dict(walnut='flagstaff',loop='north',rim='south')
 
@@ -17,7 +18,7 @@ class Cover:
 
     Use 8 m data to separate dormant grass, cones and woods. Reconstruct only
     vegetation density, soil brightness and the extent of dark volcanic rock.
-    Taper the outside edges into an elevation/slope estimate before interpolation.
+    Use the June Landsat scene for continuous colour beyond the road corridors.
     """
     def __init__(self,area,y):
         self.zone=zone=area.zone
@@ -36,11 +37,7 @@ class Cover:
         local=gaussian_filter(y,1.1)-y
         self.maps[:,:,2]=(.5+.31*np.tanh(.29*local)+.19*np.tanh(sag*.045))[:-1,:-1]
         self.maps[:,:,3]=.0
-        dz,dx=np.gradient(y,16.)
-        slope=np.hypot(dx,dz)[:-1,:-1]
-        woods=smooth(1615.,2110.,y[:-1,:-1]+datum)
-        self.maps[:,:,0]=(.085+woods*.64)*smooth(.69,.17,slope)
-        self.maps[:,:,1]=.67-.21*woods
+        underlay(area,self.maps)
         with rasterio.open(FIELD/'imagery'/(SHEETS[zone]+'.tif')) as src:
             assert src.crs.to_epsg()==26912 and src.res==(8.,8.)
             l,t,r,b=(int(v) for v in (src.bounds.left-e,n-src.bounds.top,src.bounds.right-e,n-src.bounds.bottom))
@@ -70,7 +67,7 @@ class Cover:
             zz,xx=np.broadcast_arrays((z0+rows*16-t+4)/8.,(x0+cols*16-l+4)/8.)
             valid=map_coordinates(self.valid.astype('f'),[zz,xx],order=1)>.999
             feather=distance_transform_edt(np.pad(valid,1))[1:-1,1:-1]
-            w=smooth(0,32,feather)
+            w=smooth(0,64,feather)*np.maximum(smooth(0,210,feather),roadside(area,rows,cols))
             for layer,channel in enumerate((0,1,3)):
                 mapped=map_coordinates(gaussian_filter(raw[:,:,layer],1.1),[zz,xx],order=1)
                 prev=self.maps[b0:d,a:c,channel]

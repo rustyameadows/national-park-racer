@@ -1,0 +1,67 @@
+{
+  "satellite": {
+    "file": "trip-satellite.webp",
+    "bounds": [
+      372000,
+      3882000,
+      492000,
+      4002000
+    ],
+    "shape": [
+      4000,
+      4000
+    ],
+    "pitch": 30,
+    "sheets": [
+      "arizona-35-00",
+      "arizona-35-01",
+      "arizona-35-10",
+      "arizona-35-11",
+      "arizona-36-0",
+      "arizona-36-1"
+    ],
+    "sha256": "5d5f9355ac56661ed63987c1a9f4b432bd413d47ec8f7d512bc418c5acdfdf99",
+    "selected": {
+      "arizona-35-00": 3999995,
+      "arizona-35-01": 3098135,
+      "arizona-35-10": 3999999,
+      "arizona-35-11": 3913257,
+      "arizona-36-0": 901865,
+      "arizona-36-1": 86612
+    },
+    "grey": 137
+  },
+  "relief": {
+    "file": "trip-relief.webp",
+    "bounds": [
+      372000,
+      3882000,
+      492000,
+      4002000
+    ],
+    "shape": [
+      4000,
+      4000
+    ],
+    "pitch": 30,
+    "sheets": [
+      "n36w112",
+      "n36w113",
+      "n37w112",
+      "n37w113"
+    ],
+    "sha256": "c003abe763a274164e24b3ea6164b3bc00850def7a4e5b3677c06d60b8742ad1",
+    "low_m": 684.6,
+    "high_m": 3847.2,
+    "landmarks": {
+      "Desert View Point": [
+        425600.58,
+        3989148.53
+      ],
+      "San Francisco Mountain": [
+        438408.05,
+        3911654.69
+      ]
+    }
+  }
+}

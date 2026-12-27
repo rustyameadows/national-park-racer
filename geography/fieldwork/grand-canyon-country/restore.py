@@ -30,6 +30,10 @@ def sources():
         cloud[key]=spec
     for key,spec in cloud.items():
         yield 'laser',key,dict(spec,file='clouds/'+spec['file'])
+    orbit=read('imagery/orbit.json')
+    for group in ('tiles','cover'):
+        for k,r in orbit[group].items():
+            yield 'satellite',k,r
     seen=set()
     for path in ('imagery/register.json','imagery/comparisons.json'):
         reg=read(path)
@@ -84,7 +88,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('cache',type=Path)
     p.add_argument('--check',action='store_true')
-    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue'])
+    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue','satellite'])
     p.add_argument('--only',nargs='+')
     a=p.parse_args()
     restore(a.cache,lambda g,k:(not a.group or a.group==g) and (not a.only or k in a.only),a.check)

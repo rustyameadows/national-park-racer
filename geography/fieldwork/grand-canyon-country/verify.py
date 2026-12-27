@@ -45,6 +45,21 @@ def verify():
         l,b,e,n=r['bounds']
         h,w=r['shape']
         check((e-l,n-b)==(w*r['pitch'],h*r['pitch']) and sha(ROOT/'maps'/r['file'])==r['sha256'],name)
+    trip=read('maps/trip.json')
+    orbit=read('imagery/orbit.json')
+    check(set(trip)=={'satellite','relief'} and set(orbit['scenes'])=={'35','36'},'regional layers')
+    for name,plate in trip.items():
+        check(plate['bounds']==[372000,3882000,492000,4002000] and plate['pitch']==30
+              and plate['shape']==[4000,4000] and sha(ROOT/'maps'/plate['file'])==plate['sha256'],name)
+    observations=read('imagery/cover.json')
+    check(set(observations)==set(orbit['cover'])=={'loop','rim','walnut'},'Landsat coverage')
+    for name,row in observations.items():
+        local('imagery',row)
+        check(row['source']==orbit['scenes']['35']['id'] and row['pitch']==30 and
+              row['valid']+row['masked']==row['shape'][0]*row['shape'][1] and row['masked']<=125,name)
+    colour=trip['satellite']
+    check(set(colour['selected'])==set(orbit['tiles']) and sum(colour['selected'].values())+colour['grey']==16000000
+          and colour['grey']<1600 and set(trip['relief']['sheets'])<=read('data/elevation.json').keys(),'orbital coverage')
     opts=read('profiles/options.json')
     looks=read('profiles/sightlines.json')
     check([u['code'] for u in archive['units']]==['WACA','SUCR','WUPA','GRCA'],'units')
@@ -61,14 +76,14 @@ def verify():
             check(abs(choice['length']-choice['profile'][-1][0])<.11,choice['title'])
         check(opts[key][0]['ring']==(key=='BONI'),stop,'lap/stage')
     table=list(sources())
-    check(len({r['file'] for _,_,r in table})==len(table)==797,'raw identities')
+    check(len({r['file'] for _,_,r in table})==len(table)==806,'raw identities')
     spur=read('data/outcrop.json')
     check(spur['capReturns']==66 and spur['points']==5326 and spur['sites']['duck']['returns']==681820,'outcrop')
     for group,k,r in table:
         check(len(r['sha256'])==64 and r['url'].startswith('https://') and r['bytes']>0,group,k)
-    print('Verified 797 source identities, 149 features, 3,374 terrain pages, 49,744 cuts, 41 aerials, 24 photos and 13 lines.')
+    print(f'Verified {len(table)} source identities, 149 features, 3,374 terrain pages, 49,744 cuts, 41 aerials, 2 regional maps, 24 photos and 13 lines.')
 
-def replay():
+def replay(cache=None):
     import numpy as np
     import shapely as sh
     import rasterio
@@ -105,6 +120,12 @@ def replay():
                           and list(ds.shape)==r['shape'],title)
             else:
                 with Image.open(p) as im:check(list(im.size[::-1])==r['shape'],title)
+    for zone,r in read('imagery/cover.json').items():
+        with rasterio.open(ROOT/'imagery'/r['file']) as ds:
+            check(ds.crs.to_epsg()==26912 and ds.res==(30.,30.) and list(ds.bounds)==r['bounds']
+                  and ds.descriptions==('red','green','blue','nir08') and ds.scales==(.0000275,)*4
+                  and ds.offsets==(-.2,)*4 and list(ds.shape)==r['shape'],zone,'orbital grid')
+            check(int((ds.read_masks(1)>0).sum())==r['valid'],zone,'mask')
     for k,r in read('data/photos.json')['photos'].items():
         with Image.open(ROOT/'plates'/(k+'.webp')) as im:
             check(im.width==min(3840,r['width']) and list(im.size)==r['webp_size'],k)
@@ -114,6 +135,10 @@ def replay():
         dest=Path(td)
         import layers as book_layers
         book_layers.build(dest/'maps')
+        if cache is not None:
+            import cover,trip_map
+            cover.build(cache,dest/'imagery')
+            trip_map.build(cache,dest/'maps')
         sightlines.build(dest)
         assess.build(dest)
         for p in dest.rglob('*'):
@@ -126,5 +151,5 @@ if __name__=='__main__':
     cli.add_argument('--cache',type=Path)
     args=cli.parse_args()
     verify()
-    if args.replay:replay()
+    if args.replay:replay(args.cache)
     if args.cache:restore(args.cache,lambda g,k:True,True)

@@ -109,6 +109,15 @@
     "terrain/grids.json": [
       "areas"
     ],
+    "imagery/orbit.json": [
+      "scenes", "tiles", "cover"
+    ],
+    "imagery/cover.json": [
+      ""
+    ],
+    "maps/trip.json": [
+      ""
+    ],
     "imagery/register.json": [
       "search",
       "items",

@@ -1,0 +1,94 @@
+{
+  "credit": "Landsat 9 data courtesy of the U.S. Geological Survey. Public domain. Microsoft Planetary Computer, Collection 2 Level 2.",
+  "accessed": "2026-12-27",
+  "reference": "https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products",
+  "quality": "https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands",
+  "scenes": {
+    "35": {
+      "id": "LC09_L2SP_037035_20250627_02_T1",
+      "time": "2025-06-27T18:02:54.727883Z",
+      "record": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_037035_20250627_02_T1"
+    },
+    "36": {
+      "id": "LC09_L2SP_037036_20250627_02_T1",
+      "time": "2025-06-27T18:03:18.618898Z",
+      "record": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_037036_20250627_02_T1"
+    }
+  },
+  "units": "Surface reflectance",
+  "channels": [
+    "SR_B4",
+    "SR_B3",
+    "SR_B2",
+    "QA_PIXEL"
+  ],
+  "scale": 2.75e-05,
+  "offset": -0.2,
+  "tiles": {
+    "arizona-35-00": {
+      "file": "arizona-35-00.tif",
+      "row": "35",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/372000,3942000,432000,4002000/2000x2000.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "a15339a84e34e8b42d8b46794888b3319e9cb9e319c477893b6f226b835d604f",
+      "bytes": 40012398
+    },
+    "arizona-35-01": {
+      "file": "arizona-35-01.tif",
+      "row": "35",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/372000,3882000,432000,3942000/2000x2000.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "5082e4e3c49705a659210de86f9455aee0536df936a3f9d3d83f287cb1227cc3",
+      "bytes": 40012398
+    },
+    "arizona-35-10": {
+      "file": "arizona-35-10.tif",
+      "row": "35",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/432000,3942000,492000,4002000/2000x2000.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "0d17e7a71950a97642c887a8d90a9036ce9c741d0d1854b74b3fad73ef7a4cd9",
+      "bytes": 40012398
+    },
+    "arizona-35-11": {
+      "file": "arizona-35-11.tif",
+      "row": "35",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/432000,3882000,492000,3942000/2000x2000.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "3eb69f1e332705834074f3d2a42d0d83c293d49744efc3290757b6988f1aa16f",
+      "bytes": 40012398
+    },
+    "arizona-36-0": {
+      "file": "arizona-36-0.tif",
+      "row": "36",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/372000,3882000,432000,3906000/2000x800.tif?collection=landsat-c2-l2&item=LC09_L2SP_037036_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "ef36c2a659d6c5ea091c1e81a544da7dd9c470c5064112ff095373d48e27b643",
+      "bytes": 16005198
+    },
+    "arizona-36-1": {
+      "file": "arizona-36-1.tif",
+      "row": "36",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/432000,3882000,492000,3906000/2000x800.tif?collection=landsat-c2-l2&item=LC09_L2SP_037036_20250627_02_T1&assets=red&assets=green&assets=blue&assets=qa_pixel&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "bd4351e60af0f56c9ecc3107ad931a1e1eefd203055f56297b0c147aae0a2123",
+      "bytes": 16005198
+    }
+  },
+  "cover": {
+    "loop": {
+      "row": "35",
+      "file": "green-loop.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/441540,3909540,474450,3942450/1097x1097.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "18e8aceccaaa2084ab662085432b1729e7a04f64f74ff44cd5286ea957d2a6b6",
+      "bytes": 16854718
+    },
+    "rim": {
+      "row": "35",
+      "file": "green-rim.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/392460,3974640,433560,4015740/1370x1370.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "b4490458815810bf40e1652cb8de4146d0a021de02e614bfdca3f15a918d897c",
+      "bytes": 26285230
+    },
+    "walnut": {
+      "row": "35",
+      "file": "green-walnut.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/445740,3885720,462270,3902280/551x552.tif?collection=landsat-c2-l2&item=LC09_L2SP_037035_20250627_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "sha256": "89d526d2a41829a348d8e4abaa5abf23ee529a41a0cfbedb19962b7f5bcb0c0d",
+      "bytes": 4261850
+    }
+  }
+}
