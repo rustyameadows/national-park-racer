@@ -89,6 +89,10 @@
     "data/elevation.json": [
       ""
     ],
+    "data/outcrop.json": [
+      "sites",
+      "files"
+    ],
     "data/laser.json": [
       "sites",
       "files"

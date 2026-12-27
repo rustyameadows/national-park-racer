@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--grand-canyon") {
+            courses=DesertDistrict.grandCanyon.map(\.courseCode)
         } else if flags.contains("--big-bend") {
             courses=DesertDistrict.bigBend.map(\.code)
         } else if flags.contains("--island-time") {
@@ -501,12 +503,20 @@ extension RaceVerification {
                 } else { try draw() }
             }
             if hud.finished {
+                if code=="GRCA" {
+                    for (label,time) in [("Flag",0.0),("Climb",0.89),("Rim",2.47)] {
+                        camera = .finishing(race,seat:0,extra:time)
+                        renderer.resetSampling(phase:0)
+                        for _ in 0..<8 { try draw() }
+                        try draw(code+"-"+label)
+                    }
+                }
                 for _ in 0..<8 { try draw() }
                 try draw(code+"-Finish",mode:.finish)
                 break
             }
         }
-        guard captures.count==sectors.count*2+4,queue.isEmpty,race.hud.laps.count==route.lapCount,
+        guard captures.count==sectors.count*2+4+(code=="GRCA" ? 3:0),queue.isEmpty,race.hud.laps.count==route.lapCount,
               race.hud.remainingMetres==(route.isStage ? 0:nil),race.hud.uses>0,race.hud.finished else {
             throw ParkContentError.invalid("Incomplete stage tour on "+code)
         }

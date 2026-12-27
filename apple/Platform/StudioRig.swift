@@ -116,8 +116,8 @@ struct StudioRig {
 }
 
 /// Right-handed, reversed depth. Preserve the same width on every aspect ratio.
-func studioProjection(width: Float, aspect: Float) -> Matrix {
-    let near: Float = 0.035, far: Float = 1000
+func studioProjection(width: Float, aspect: Float, far: Float = 1000) -> Matrix {
+    let near: Float = 0.035
     return Matrix(V4(2/width,0,0,0),V4(0,2*aspect/width,0,0),
                   V4(0,0,1/(far-near),0),V4(0,0,far/(far-near),1))
 }

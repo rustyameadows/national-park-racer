@@ -1,6 +1,6 @@
 # Grand Canyon Country · Northern Arizona
 
-[Four local decisions and the travel sequence](../../../docs/road-trips/research/trip/grand-canyon-country/brief.md) · [Park and region index](study.json) · [All approaches in WGS84](maps/network.geojson) · [Local book](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
+[Four local decisions and the travel sequence](../../../docs/road-trips/research/trip/grand-canyon-country/brief.md) · [Playable courses and Explore](../../../web/gpu/parks/grand_canyon/README.md) · [Park and region index](study.json) · [All approaches in WGS84](maps/network.geojson) · [Local book](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
 
 | Park | Race study and aerial | Untimed geography | Evidence to read with it |
 |---|---|---|---|
@@ -30,6 +30,8 @@ Use [paths.py](paths.py) for the signed chains, frame and bounds. `walnut`, `loo
 3. [Inspect the turns](controls.py) against separate flight years, join the stem, keep closures simple and retain both sides of ambiguities. The [fit statistics](data/fit.json) describe the automated pass. Final geometry is measured again in the option records. For the Desert View parking area use a single access stem and return aisle in the game. Both inventory directions remain here. The Grandview timer rounds a sharp junction. Its line is virtual and must never generate a second road.
 4. Compare 1.15 m and 3.4 m cameras over the same samples. For the final sweep each frame covers a 72° fan with rays every 2°. The near occluder is the highest angle within 1.5 km, the distant reference the highest between 6.5 and 25 km. The mean positive gap is capped per ray at 18°. At 7,916 m the 3.4 m eye has 7.40° of bare-earth opening and 0.55° using the solid envelope. Just 71% of the close samples have an envelope there. Do not claim this measures the finished view. Check foreground trees, guard and the last frame in Metal.
 
+[The book layers](maps/layers.json) record the edges, resolution and input sheets of the three regional images, five route mosaics and three shaded USGS terrain layers. [layers.py](layers.py) places the Valley and Doney pictures over the coarser North photograph. The same method covers the northern grasslands, the descent, Moran and Lipan. The joining edges follow the survey grid. The full Loop Road page uses those pictures in both directions.
+
 ## Replay
 
 Use Python 3.14 with [the pinned environment](requirements.txt), `cwebp` and `rsvg-convert`. From this directory the repository is sufficient for `python verify.py --replay`. For the full restore use a separate empty cache with at least 10 GB free. Sources can change upstream. Stop at a changed SHA-256 and review the new acquisition separately. To inspect just one record use e.g. `python restore.py "$cache" --group photos --only np42`.
@@ -51,6 +53,7 @@ python outcrop.py "$cache/clouds"
 python plates.py "$cache"
 python sightlines.py
 python assess.py
+python layers.py
 python charts.py
 python verify.py --replay --cache "$cache"
 ```

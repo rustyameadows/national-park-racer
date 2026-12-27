@@ -74,12 +74,12 @@ final class RidgeGround: Sendable {
             let count=columns*rows, size=data.count/2-count
             // The 16 m regional sheet refines to 2 m. Its second plane
             // carries the local cover, water and tunnel opening flags.
-            let texas=sheet.pitch==16
-            spacing=texas ? 2:1
+            let sparse=sheet.pitch==16
+            spacing=sparse ? 2:1
             stride=128/spacing+1
-            let words=stride*stride*(texas ? 2:1)
-            tags=texas ? count+size/2:0
-            guard (sheet.pitch==4 || texas), columns>0, rows>0, data.count%2==0, size>0,
+            let words=stride*stride*(sparse ? 2:1)
+            tags=sparse ? count+size/2:0
+            guard (sheet.pitch==4 || sparse), columns>0, rows>0, data.count%2==0, size>0,
                   size%words==0, Int(bounds.z-bounds.x)==columns*128,
                   Int(bounds.w-bounds.y)==rows*128 else {throw bad}
             pixels=data.withUnsafeBytes { Array($0.bindMemory(to:Int16.self)) }
@@ -148,6 +148,7 @@ final class RidgeGround: Sendable {
         let base,top,radius:Double
     }
     let manifest: Manifest
+    let roadAndTrail: Bool
     let areas: [Area]
     private let banks: Banks?
     private let crust: Crust?
@@ -166,12 +167,12 @@ final class RidgeGround: Sendable {
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
         for sheet in catalog.areas {
-            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, (district.isBend ? sheet.pitch==16:[1,2,4].contains(sheet.pitch)),
+            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, (district.usesSparseRelief ? sheet.pitch==16:[1,2,4].contains(sheet.pitch)),
                   (2...8193).contains(sheet.width),(2...8193).contains(sheet.depth),
                   sheet.field.size==sheet.width*sheet.depth*4,sheet.road.size%32==0 else { throw error }
             let cells=try content.load(sheet.field).withUnsafeBytes { Array($0.bindMemory(to:UInt32.self)) }
             let detail:Relief?
-            if district.isBend || code=="HAVO" || code=="COCR" {
+            if district.usesSparseRelief || code=="HAVO" || code=="COCR" {
                 guard let block=catalog.geometry["relief"] else {throw error}
                 detail=try Relief(content.load(block),sheet)
             } else { detail=nil }
@@ -215,6 +216,7 @@ final class RidgeGround: Sendable {
         }
         banks=code=="AKAK" ? try Banks(content,catalog):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
+        roadAndTrail=district.isArizona
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
 
@@ -286,6 +288,16 @@ final class RidgeGround: Sendable {
             best=max(best ?? -.infinity,c.top)
         }
         return best
+    }
+    /// In the monuments and along the rim the public corridors are the
+    /// ground network. Flight can still reach any point on the survey.
+    func permits(_ p:Point, walking:Bool, surface:UInt8?=nil) -> Bool {
+        if !roadAndTrail { return true }
+        let k=surface ?? sample(p).kind
+        if k==5 || (walking && k==1) { return true }
+        // There is a small surfaced shoulder between each ranger window
+        // and its turnout. It must be reachable from either direction.
+        return simd_distance_squared(p,manifest.outpost.post)<36
     }
     func push(_ p:Point,radius:Double,limit:Double) -> Point {
         var q=p

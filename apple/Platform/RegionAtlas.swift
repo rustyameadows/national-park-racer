@@ -35,7 +35,7 @@ struct RegionIndex: View {
         let altitude = stop.elevation.map { "   ·   \($0) m elevation" } ?? ""
         if let g = s.highlightedGuide { return g.title+"   ·   "+measure(g.span)+" guided drive"+altitude }
         if !s.atlasSites.isEmpty { return stop.sub+"   ·   \(s.atlasSites.count) sites" }
-        return stop.sub+altitude
+        return stop.detail(walking:s.walking)+(stop.walk == nil ? altitude:"")
     }
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
@@ -103,7 +103,7 @@ struct RegionIndex: View {
     private func entry(_ i:Int)->some View {
         let active = selection==i && s.atlasTarget == nil
         let camp = siteMode && atlas.camps.indices.contains(i) ? atlas.camps[i]:nil
-        let destination = camp?.point ?? atlas.stops[i].point
+        let destination = camp?.point ?? atlas.stops[i].arrival(walking:s.walking)
         let name = camp?.title ?? atlas.stops[i].name
         let mark = camp?.id ?? "\(i+1)"
         return Button {

@@ -6,6 +6,14 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## Grand Canyon Country on Mac
+
+At the desk, press **M** or **Select** on the Zero 2. Choose **09 · Grand Canyon Country**. Start at Walnut Canyon for the full trip. Race **Pines to the rim**, run three laps of **Lava Flow Trail**, climb toward **Doney Mountain** and finish at **Grandview Point**. Keep watching after the last flag.
+
+Press **Y** at Sunset Crater Volcano to drive north to Wupatki. Choose **Volcano to grassland** for the full road. The return drive begins at Wupatki. Both are untimed.
+
+[Mac controls](apple/README.md) · [Routes and rebuild](web/gpu/parks/grand_canyon/README.md) · [Public data and imagery](geography/fieldwork/grand-canyon-country/README.md) · [Local game bible](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
+
 ## Far West Texas on Mac
 
 Press **M** at the desk or **Select** on the Zero 2. Pick **10 · Far West Texas** for four races in Big Bend National Park. Use **X** to start at Boquillas Canyon. Choose **Next** at each finish to continue over Panther Pass, down Ross Maxwell Scenic Drive and along the river toward Santa Elena Canyon. Split screen keeps a separate time for each seat.

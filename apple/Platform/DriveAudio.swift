@@ -115,8 +115,8 @@ final class DriveAudio {
         cue(clip, name == "tick" ? 0.13 : 0.32)
     }
 
-    // Stereo loops from explore/breeze.gd. Stream the compact files only
-    // while exploring. Races and the second seat never decode these beds.
+    // Stereo loops from explore/breeze.gd. Explore and the three Arizona
+    // stages use one set of listeners, including during split-screen races.
     func atmosphere(conditions: Conditions, dt: Double, pose: PBPose? = nil,
                     ridge: RidgeGround.Ambience? = nil) {
         guard !muted, !voices.isEmpty, dt.isFinite, dt > 0 else { return }
@@ -268,12 +268,20 @@ final class DriveAudio {
         }
     }
 
-    func pause() {
+    func fadeAir() {
+        for player in beds.values where player.isPlaying {
+            player.setVolume(0,fadeDuration:3.08)
+        }
+    }
+
+    func pause(keepAir: Bool = false) {
         phase = 0.47
-        air = .zero
-        water = .zero
         tireGains = .zero
-        for player in beds.values { player.pause() }
+        if !keepAir {
+            air = .zero
+            water = .zero
+            for player in beds.values { player.pause() }
+        }
         previous = nil
         rpm = 0.52
         gain = 0

@@ -136,6 +136,8 @@ static float3 raceSky(float3 d, constant Frame& f, texture2d<float> dawn, textur
 }
 
 static float3 raceHaze(float3 color, float3 p, constant Frame& f) {
+    // The studio plan uses parallel rays. There is no view to the horizon.
+    if (f.viewProjection[3].w==1.f && f.viewProjection[2].w==0.f) return color;
     uint park = uint(f.race.x)-1;
     float3 delta = (f.eye.xyz-p)/1.62f;
     if (park == 2 || park == 4 || park == 10) delta *= .00031f/.001075f;
@@ -360,6 +362,16 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
     uint k = uint(i.kind);
     if (k == 0) return raceRidge(i,f,stone,coverage);
     Probe probe = readProbe(i.p,f,field);
+    if (f.viewProjection[3].w==1.f && f.viewProjection[2].w==0.f) {
+        // The whole lap fits on screen, including terrain outside the
+        // light survey. Clamping a border texel would project a dark line.
+        float2 edge=abs((i.p.xz-f.probeRect.xy)/f.probeRect.z-.5f);
+        float outside=smoothstep(.455f,.495f,max(edge.x,edge.y));
+        probe.bounce=mix(probe.bounce,float3(.026,.021,.023),outside);
+        probe.direct=mix(probe.direct,1.f,outside);
+        probe.ao=mix(probe.ao,1.f,outside);
+        probe.sky=mix(probe.sky,1.f,outside);
+    }
     // Beyond the sun pass, keep the baked direct-light visibility. This
     // preserves shade in stands of trees as the live map recenters.
     float3 sunUVW = (f.sunView*float4(i.p,1)).xyz;

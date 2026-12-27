@@ -328,14 +328,21 @@ final class Renderer {
             let fabric = try pattern(assets.content.load(block), "Leaf and crown texture", size: 512)
             let code = $0.manifest.code
             let habitat, flanks, canopy: MTLTexture
-            if DesertDistrict.find(code)?.isBend == true {
+            if let district=DesertDistrict.find(code), district.usesSparseRelief {
                 guard let cover = $0.manifest.geometry["habitat"],
                       let desert = $0.manifest.geometry["canopy"] else {
-                    throw ParkContentError.invalid("Missing Big Bend land cover")
+                    throw ParkContentError.invalid("Missing land cover for "+code)
                 }
-                habitat = try pattern(assets.content.load(cover), "Big Bend • Desert cover", size: 4608, rows: 2048)
-                canopy = try pattern(assets.content.load(desert), "Big Bend • Scrub and grasses", size: 512)
-                flanks = fabric
+                habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
+                canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
+                if district.isArizona {
+                    guard let light = $0.manifest.geometry["flanks"] else {
+                        throw ParkContentError.invalid("Missing wall light for "+code)
+                    }
+                    flanks = try pattern(assets.content.load(light), code+" • Slopes and sun exposure", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
+                } else {
+                    flanks = fabric
+                }
             } else if DesertDistrict.find(code)?.isIsland == true {
                 guard let cover = $0.manifest.geometry["habitat"],
                       let uplands = $0.manifest.geometry["flanks"],
@@ -445,7 +452,10 @@ final class Renderer {
     private func uniforms(pose: PBPose, camera: Chase, ground: SkullRockGround, aspect: Float, anchor: V3) -> Frame {
         let (eye,view) = camera.view(pose,ground:ground)
         let fov = camera.sight?.fov ?? (0.82+Float(abs(pose.speed))*0.0035)
-        let projection = camera.sight?.orthoWidth.map { studioProjection(width:$0,aspect:aspect) } ?? perspective(aspect:aspect,fov:fov)
+        let projection = camera.sight?.orthoWidth.map {
+            // The rim and the riverbed must both fit inside the plan view.
+            studioProjection(width:$0,aspect:aspect,far:ground.code == "GRCA" ? 3600 : 1000)
+        } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))
         let p = pose.position
@@ -481,11 +491,19 @@ final class Renderer {
         let kart = session.karts[seat]
         let courseSun = conditions.light(self.courseSun)
         let hud = seat == 1 ? (session.secondHUD ?? session.hud) : session.hud
-        let cut = session.scenic
-        let (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-kart.position) } ?? camera.raceView(kart)
+        let cut = camera.finishShot ?? session.scenic
+        // Studio can project the original lap mesh onto its surveyed map.
+        // All normal race views, including the finish, stay in perspective.
+        let (eye,view,offset): (V3,Matrix,V3)
+        if let sight = camera.sight, sight.orthoWidth != nil {
+            (eye,view) = sight.view
+            offset = eye-kart.position
+        } else {
+            (eye,view,offset) = cut.map { ($0.eye,lookAt($0.eye,$0.target),$0.eye-kart.position) } ?? camera.raceView(kart)
+        }
         let standard: Float = 0.83 + min(0.095,Float(kart.speed)*0.002) + Float(hud.boost)*0.025 + min(0.33,max(0,1.34-aspect)*0.44)
         let fov = cut.map { $0.fov * .pi/180 } ?? (standard+(57 * Float.pi/180-standard)*camera.raceBlend)
-        let clip = perspective(aspect:aspect,fov:fov)*view
+        let clip = (camera.sight?.orthoWidth.map { studioProjection(width:$0,aspect:aspect) } ?? perspective(aspect:aspect,fov:fov))*view
         var f = Frame(viewProjection:clip,inverseViewProjection:clip.inverse,
                       sunView:sunlight(anchor,sun:courseSun,radius:91,staticRaceMapSize:shadows.width),
                       closeView:sunlight(kart.position,sun:courseSun,radius:22),

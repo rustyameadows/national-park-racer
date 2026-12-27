@@ -18,17 +18,23 @@ struct DesertDistrict: Sendable {
         let area=code=="COCR" ? "Hawaiʻi Island":park
         return name+"   /   "+area
     }
+    var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
+    var usesSparseRelief: Bool { isArizona || isBend }
+    var courseCode: String { code == "BONI" ? "SUCR" : code == "SMKY" ? "GRSM" : code }
     var isBend: Bool { Self.bigBend.contains { $0.code == code } }
     var isIsland: Bool { Self.islandTime.contains { $0.code == code } }
     /// All roads rendered from measured height sheets with a separate road mesh.
-    var isRidge: Bool { isBend || isIsland || Self.blueRidge.contains { $0.code == code } }
-    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO"].contains(code) }
+    var isRidge: Bool { usesSparseRelief || isIsland || Self.blueRidge.contains { $0.code == code } }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
         switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
         case "SHEN": -5; case "ABBT": -6; case "LINN": -7; case "SMKY": -8
         case "AKAK": -9; case "HILO": -10; case "HAVO": -11; case "COCR": -12
         case "BOQU","CHIS","ROSS","ELEN": -13
+        case "WACA": -14
+        case "BONI","WUPA": -15
+        case "GRCA": -16
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -41,6 +47,9 @@ struct DesertDistrict: Sendable {
         case "HILO": [-2048,-2048,6144,4096]
         case "HAVO","COCR": [-12288,-12288,26624,24576]
         case "BOQU","CHIS","ROSS","ELEN": [-36864,-16384,73728,32768]
+        case "WACA": [-8192,-8192,16384,16384]
+        case "BONI","WUPA": [-16384,-16384,32768,32768]
+        case "GRCA": [-20480,-28672,40960,40960]
         default: hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
         }
     }
@@ -89,7 +98,17 @@ struct DesertDistrict: Sendable {
         .init(code:"ELEN",name:"Santa Elena Canyon",park:"Big Bend National Park",utm:[668000,3236000,800],
               arrival:[-27113.666,9653.165],bearing:-1.273234,cells:0,lines:48,stops:15,guides:4,samples:560569,landmarks:9)
     ]
-    static let districts = all + blueRidge + islandTime + bigBend
+    static let grandCanyon: [DesertDistrict] = [
+        .init(code:"WACA",name:"Walnut Canyon",park:"Walnut Canyon National Monument",utm:[454000,3894000,2100],
+              arrival:[-1048.91,-2075.458],bearing:2.932524,cells:0,lines:6,stops:15,guides:4,samples:30086,landmarks:5),
+        .init(code:"BONI",name:"Sunset Crater Volcano",park:"Sunset Crater Volcano National Monument",utm:[458000,3926000,2100],
+              arrival:[-9707.002,11530.39],bearing:1.640602,cells:0,lines:9,stops:15,guides:4,samples:169397,landmarks:8),
+        .init(code:"WUPA",name:"Wupatki",park:"Wupatki National Monument",utm:[458000,3926000,2100],
+              arrival:[9681.67,-3798.119],bearing:-0.698167,cells:0,lines:10,stops:15,guides:4,samples:180969,landmarks:8),
+        .init(code:"GRCA",name:"Grand Canyon South Rim",park:"Grand Canyon National Park",utm:[413000,3987000,2100],
+              arrival:[-8263.912,1410.889],bearing:2.017249,cells:0,lines:17,stops:15,guides:4,samples:133544,landmarks:5)
+    ]
+    static let districts = all + blueRidge + islandTime + bigBend + grandCanyon
     static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }
 

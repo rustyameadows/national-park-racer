@@ -6,7 +6,7 @@ import json
 import shutil
 import re
 
-CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN")
+CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN", "WACA", "BONI", "WUPA", "GRCA")
 
 
 def source(root):
@@ -56,7 +56,7 @@ def write(dest,name,obj):
 def routes(root,dest):
     src=source(root)
     for code in CODES:
-        if code == "SMKY": continue
+        if code in ("SMKY","BONI"): continue
         race=json.loads((src/(code+"-ridge.json")).read_bytes())["race"]
         trace=unpack(src,race["trace"])
         bank=unpack(src,race["bank"])

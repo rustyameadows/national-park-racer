@@ -72,7 +72,7 @@ private final class FieldMemory: UserDefaults {
     }
 
     static func ridgePhotos(_ content:ParkContent) throws {
-        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend {
+        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend + DesertDistrict.grandCanyon {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
             let atlas=try ParkAtlas(content:content,code:code)

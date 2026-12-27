@@ -43,7 +43,7 @@ import GameController
         precondition(atlas.route==trip)
         for district in districts {
             let code=district.code
-            precondition(atlas.selected.race==code && atlas.selected.explore==code)
+            precondition(atlas.selected.race==district.courseCode && atlas.selected.explore==code)
             press(gc.buttonB)
             guard let survey=atlas.survey else { fatalError("No terrain preview") }
             let before=survey.lens
@@ -54,7 +54,7 @@ import GameController
             precondition(atlas.survey==nil && received.isEmpty)
             press(gc.buttonY)
             press(gc.buttonX)
-            precondition(received == [.race(code),.explore(code)])
+            precondition(received == [.race(district.courseCode),.explore(code)])
             received.removeAll()
             next()
         }
@@ -71,6 +71,7 @@ import GameController
             fatalError("Missing trip catalog or terrain")
         }
         testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
+        testPad(atlas,trip:8,districts:DesertDistrict.grandCanyon)
         testPad(atlas,trip:9,districts:DesertDistrict.bigBend)
         var actions=[RoadAction]()
         atlas.onAction={ actions.append($0) }
@@ -110,6 +111,13 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="far-west-texas")
             precondition(actions.next.map { Course.all[$0].code }==DesertDistrict.bigBend.dropFirst(i+1).first?.code)
         }
+        let arizona=DesertDistrict.grandCanyon
+        precondition(arizona.map(\.courseCode)==["WACA","SUCR","WUPA","GRCA"])
+        for (i,d) in arizona.enumerated() {
+            let actions=atlas.tripFinish(d.courseCode)
+            precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="grand-canyon-country")
+            precondition(actions.next.map { Course.all[$0].code }==arizona.dropFirst(i+1).first?.courseCode)
+        }
         precondition(atlas.tripFinish("JOTR").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
@@ -145,7 +153,7 @@ import GameController
                             let x=Int((point.x-grid.x0)/grid.pitch), z=Int((point.z-grid.z0)/grid.pitch)
                             precondition((0..<grid.width).contains(x) && (0..<grid.height).contains(z))
                             let code=values[z*grid.width+x] & 32767
-                            let delta=Float(code)/(expected.ridge ? 10:20)-256-point.y
+                            let delta=Float(code)/(expected.arizona ? 8:expected.ridge ? 10:20)-256-point.y
                             // The ground is above the tunnel and below the viaduct.
                             let bore=expected == .skyline && (805...1300).contains(point.w)
                             let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
@@ -174,9 +182,9 @@ import GameController
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==21 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN"])
+        precondition(playable.count==24 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA"])
         test(.rb,nil)
-        precondition(atlas.pins.count==27)
+        precondition(atlas.pins.count==30)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -184,7 +192,7 @@ import GameController
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==20)
+        precondition(atlas.pins.count==24)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
@@ -201,6 +209,6 @@ import GameController
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 15 surveys at both scales, 27 races, 19 Explore launches, 20 area entries and offline fallback passed")
+        print("10 trips, 40 ordered stops, 10 terrain grids, 19 surveys at both scales, 30 races, 23 Explore launches, 24 area entries and offline fallback passed")
     }
 }

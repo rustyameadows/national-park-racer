@@ -80,7 +80,7 @@ import simd
         let p = drive.pose
         guard Walker.canExitKart(p,ground:s.ground) else { s.signal("Find solid ground to step out"); return }
         guard !s.walking || s.ground.safe(s.position,walking:false,below:p.floorY-46+0.52) else {
-            s.signal("Move to flatter, open ground to drive"); return
+            s.signal(s.ground.ridge?.roadAndTrail==true ? "Return to a road or turnout to drive" : "Move to flatter, open ground to drive"); return
         }
         let pin = s.pin, chosen = s.target
         let at = s.position

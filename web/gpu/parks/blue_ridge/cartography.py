@@ -40,7 +40,7 @@ def line(trip,rows=None):
     return np.round(np.column_stack((q,points)),2)
 
 
-def tile(plates,far,low,high,pitch,buffer,water=-.5):
+def tile(plates,far,low,high,pitch,buffer,water=-.5,ticks=10):
     x0,z0=(np.floor(low/pitch).astype(int)*pitch).tolist()
     X,Z=(np.ceil(high/pitch).astype(int)*pitch).tolist()
     x,z=np.meshgrid(np.arange(x0,X,pitch)+pitch*.5,np.arange(z0,Z,pitch)+pitch*.5)
@@ -55,7 +55,7 @@ def tile(plates,far,low,high,pitch,buffer,water=-.5):
         if water is not None: h[sel]=np.where(wet,water,h[sel])
         lake[sel]=wet
     h+=plates[0].area.origin[2]
-    raw=np.rint((h+256)*10)
+    raw=np.rint((h+256)*ticks)
     assert raw.min()>0 and raw.max()<32768 and max(raw.shape)<=4096
     u=raw.astype('<u2')
     u[lake]|=32768

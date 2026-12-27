@@ -13,6 +13,16 @@ extension RidgeGround {
         var steam = 0.0
     }
 
+    // Use one stereo bed even when two karts are far apart. The listener
+    // follows the active seat after the first driver crosses the line.
+    func roadAir(_ a:Point,_ b:Point?=nil) -> Ambience {
+        let first=ambience(at:a,floor:.infinity)
+        guard let b else { return first }
+        let second=ambience(at:b,floor:.infinity)
+        return Ambience(wind:(first.wind+second.wind)*0.5,leaves:(first.leaves+second.leaves)*0.5,
+                        rain:(first.rain+second.rain)*0.5)
+    }
+
     func ambience(at p:Point, floor:Double, altitude:Double = 0) -> Ambience {
         func fade(_ distance:Double, _ range:Double) -> Double {
             let t = min(1,max(0,1-distance/range))
@@ -51,6 +61,25 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "WACA":
+            let rim=fade(simd_distance(p,[-257,1860]),315)
+            air.wind=0.64+0.65*rim
+            air.leaves=1.18-0.36*rim
+        case "BONI","WUPA":
+            // Identical listener gains on either side of a saved trip.
+            let forest=fade(80-contact.h,475)
+            air.leaves=0.12+0.94*forest
+            air.wind=1.34-0.65*forest
+        case "GRCA":
+            // Use position, independent of the timer. Wind rises just
+            // outside the pines for a free camera and both local seats.
+            let grandview=fade(simd_distance(p,[-2015,2848]),172)
+            let point=max(grandview,fade(simd_distance(p,[3712,2120]),125),
+                          fade(simd_distance(p,[10157,-928]),120),
+                          fade(simd_distance(p,[12581,-2149]),165))
+            let ledge=max(point,fade(contact.h+531,564))
+            air.wind=0.59+0.94*ledge
+            air.leaves=1.12-0.98*ledge
         case "BOQU","CHIS","ROSS","ELEN":
             // The road crosses from scrub to oak and pinyon, then
             // descends to the Rio Grande. Use the actual wet channel.

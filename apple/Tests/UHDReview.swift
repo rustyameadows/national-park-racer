@@ -163,10 +163,11 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false, canyon:Bool=false) throws {
         var sections=[String](),split=[String]()
         let courses: [(String,Int)]
-        if bend { courses = [("BOQU",7),("CHIS",7),("ROSS",6),("ELEN",7)] }
+        if canyon { courses = [("WACA",7),("SUCR",8),("WUPA",7),("GRCA",7)] }
+        else if bend { courses = [("BOQU",7),("CHIS",7),("ROSS",6),("ELEN",7)] }
         else if island { courses = [("AKAK",8),("HILO",8),("HAVO",6),("COCR",6)] }
         else if ridge { courses = [("SHEN",6),("ABBT",8),("LINN",5),("GRSM",8)] }
         else { courses = [("AMBO",7),("KELS",7),("ARTD",10)] }
@@ -176,7 +177,8 @@ import ImageIO
                 let prefix=code+String(format:"-%02d-",i)
                 sections += ["Entry","Middle","Middle-HUD"].map { prefix+$0 }
             }
-            let names = ["ABBT","GRSM","AKAK","HILO"].contains(code)
+            if code=="GRCA" { sections+=["GRCA-Flag","GRCA-Climb","GRCA-Rim"] }
+            let names = ["ABBT","GRSM","AKAK","HILO","SUCR"].contains(code)
                 ? ["Grid","Lap","FirstFinish","Flag","Finish"]:["Grid","Lead","Separated","FirstFinish","Results"]
             split += names.map { "Split-"+code+"-"+$0 }
         }
@@ -199,7 +201,8 @@ import ImageIO
         guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11),
                                   "SHEN":(9,10),"ABBT":(8,9),"LINN":(7,8),"SMKY":(14,15),
                                   "AKAK":(11,12),"HILO":(13,14),"HAVO":(15,16),"COCR":(14,15),
-                                  "BOQU":(15,16),"CHIS":(15,16),"ROSS":(15,16),"ELEN":(15,16)][code] else {
+                                  "BOQU":(15,16),"CHIS":(15,16),"ROSS":(15,16),"ELEN":(15,16),
+                                  "WACA":(15,16),"BONI":(15,16),"WUPA":(15,16),"GRCA":(15,16)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -209,7 +212,9 @@ import ImageIO
             let variants=["Night","Golden","Local","Rain","Snow"]
             if i<starts {
                 names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
-                if ["BOQU","CHIS","ROSS","ELEN"].contains(code), i>=11 { names.append(prefix+"Guide") }
+                if ["BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA"].contains(code), i>=11 { names.append(prefix+"Guide") }
+                let walks=["WACA":[8,9,10],"BONI":[4,5],"GRCA":[6,7,9,10]]
+                if walks[code]?.contains(i)==true { names.append(prefix+"Walk") }
                 names += variants.map { prefix+"Road-"+$0 }
             }
             if i<vistas {
@@ -267,6 +272,10 @@ import ImageIO
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
             return
         }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--grand-canyon" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),canyon:true)
+            return
+        }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--big-bend" {
             try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),bend:true)
             return
@@ -295,14 +304,15 @@ import ImageIO
         let series=(3...4).contains(CommandLine.arguments.count) ? CommandLine.arguments[2]:""
         let island=series=="--island-film"
         let texas=series=="--texas-film"
-        let ridge=series=="--ridge-film" || island || texas
+        let canyon=series=="--canyon-film"
+        let ridge=series=="--ridge-film" || island || texas || canyon
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film or --texas-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film or --canyon-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-        let length=ridge ? 10 : desert ? 24 : 11
-        let file = texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let length=canyon ? 12 : ridge ? 10 : desert ? 24 : 11
+        let file = canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
         let codec = browser ? "H.264":"HEVC"
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
@@ -330,7 +340,8 @@ import ImageIO
         if ridge {
             // Sample the original uncompressed first, middle and last HUD
             // images at every cut, including both sides of each transition.
-            let anchors = texas ? [0,75,149,150,232,314,315,382,449,450,525,599] :
+            let anchors = canyon ? [0,60,119,120,180,239,240,300,359,360,540,719] :
+                          texas ? [0,75,149,150,232,314,315,382,449,450,525,599] :
                          island ? [0,82,164,165,240,314,315,382,449,450,525,599] :
                                    [0,82,164,165,240,314,315,390,464,465,532,599]
             samples=anchors.map { ($0,"Frame-\($0)") }

@@ -207,6 +207,8 @@ extension PBPose {
 
 struct Chase {
     var sight: Sight?
+    // Scoped to this seat. The other player may still be on the road.
+    var finishShot: RaceScenic?
     var raceBlend:Float = 0
     var hideKart: Bool { sight?.showKart == false }
     var orbit: Float = -0.292
@@ -277,6 +279,22 @@ extension Chase {
         let seconds = max(0,race.raceTime-end+extra)
         let ease = Float(1-exp(-seconds*1.4))
         var v = Chase.racing(race.karts[seat])
+        if race.route.code == "GRCA" {
+            // Grandview. Clear the line with the kart, then rise above
+            // the turn and settle on Vishnu Temple, 25° from grid north.
+            let kart=race.karts[seat]
+            let a=min(1,Float(seconds/2.65))
+            let t=a*a*(3-2*a)
+            let scale=Float(race.route.scale)
+            let forward=V3(0.428,0,-0.904)
+            let start=kart.position+V3(0,3.57,0)-forward*7.2
+            let rim=V3(-2007,195,2792)*scale
+            var eye=start+(rim-start)*t
+            eye.y+=11*scale*t*(1-t)
+            let ray=forward-V3(0,0.226-0.075*t,0)
+            v.finishShot=RaceScenic(eye:eye,target:eye+ray*200,fov:50-22*t)
+            return v
+        }
         v.orbit = (seat == 0 ? 1 : -1) * (2.45 + 0.46*ease)
         v.distance = (race.isSplit ? 6.7:6.15)-0.65*ease
         v.elevation = 0.094+0.037*ease

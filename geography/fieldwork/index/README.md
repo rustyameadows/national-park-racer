@@ -28,6 +28,8 @@ A short result gives starting paths in each section. `--files` expands the study
 
 ## Regional studies
 
+[Grand Canyon Country](../grand-canyon-country/README.md) follows Walnut Canyon, Sunset Crater Volcano, Wupatki and Grand Canyon National Park. Try `WACA`, `SUCR`, `WUPA` and `GRCA`. The original Lava Flow circuit and the Bonito Explore district share the Sunset Crater entry. Search `--source AZ_GrandCanyonNP_1_2019` for the laser returns. The [regional layers](../grand-canyon-country/maps/layers.json) locate the imagery behind the routes. Use `Grand Canyon South Rim` or `Amboy South Rim` to distinguish the two rims.
+
 [Big Bend](../big-bend/README.md) covers four Far West Texas stops and the roads between them. Look up `Big Bend`, `Sotol Vista` or source `36278241`. The [measured tunnel and bridge](../big-bend/data/laser.json) have separate road and ground profiles.
 
 [Island Time](../island-time/README.md) covers three Hawaiʻi Island landscapes. Try `python3 -B docs/road-trips/scout.py "Kealakomo"` or `python3 -B geography/fieldwork/index/lookup.py --source 37108814` for the overlook turnout.

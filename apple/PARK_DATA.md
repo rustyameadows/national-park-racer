@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.12.0
+# Park data coverage · Mac 0.13.0
 
 ## Districts in this build
 
@@ -18,10 +18,20 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Hilo Bay | HILO | 13 | 4 | 8,309 | 3.49 | 1.04 per lap |
 | Hawaiʻi Volcanoes | HAVO | 15 | 5 | 135,661 | 56.97 | 8.72 |
 | Chain of Craters Road | COCR | 14 | 4 | 174,190 | 73.16 | 14.61 |
+| Walnut Canyon | WACA | 15 | 4 | 30,086 | 12.63 | 4.46 |
+| Sunset Crater Volcano | BONI | 15 | 4 | 169,397 | 71.15 | 1.09 per lap (SUCR) |
+| Wupatki | WUPA | 15 | 4 | 180,969 | 76.00 | 8.70 |
+| Grand Canyon South Rim | GRCA | 15 | 4 | 133,544 | 56.09 | 7.83 |
 | Boquillas Canyon | BOQU | 15 | 4 | 353,362 | 148.41 | 5.50 |
 | Chisos Basin | CHIS | 15 | 4 | 167,743 | 70.45 | 6.28 |
 | Ross Maxwell Scenic Drive | ROSS | 15 | 4 | 133,246 | 55.96 | 7.82 |
 | Santa Elena Canyon | ELEN | 15 | 4 | 560,569 | 235.44 | 7.95 |
+
+## Grand Canyon Country
+
+[The Arizona survey](../geography/fieldwork/grand-canyon-country/README.md) supplies three terrain regions. WACA follows the entrance through the forest. BONI and WUPA share 55.6 km of Loop Road and the same contacts in both directions. The Sunset Crater race still loads the original SUCR lap. GRCA follows Desert View Drive to the turn for Grandview Point, with a separate Explore road east to the Watchtower.
+
+[Build and verify](../web/gpu/parks/grand_canyon/README.md) describes the 3,374 two-metre inserts, 16 m regional relief and 32 m skyline. Run [the audit](Tools/check_coverage.py) with `--require-grand-canyon` for the cards, guides, timing data, audio and previews. Each of the four stops has 15 freestyle stamps, four photo briefs and five Lost & Found returns.
 
 ## Far West Texas
 

@@ -38,6 +38,13 @@ def verify():
             local('imagery',s)
             check(s['valid']==sum(v['selected'] for v in s['windows']),name,'aerial mask')
             check(all(w['item'] in reg['items'] for w in s['windows']),name,'unlisted tile')
+    atlas=read('maps/layers.json')
+    check(set(atlas)=={'doney-drive','painted-drive','grass-drive','lipan-drive','moran-drive',
+                       'north','south','flagstaff','north-relief','south-relief','flagstaff-relief'},'book maps')
+    for name,r in atlas.items():
+        l,b,e,n=r['bounds']
+        h,w=r['shape']
+        check((e-l,n-b)==(w*r['pitch'],h*r['pitch']) and sha(ROOT/'maps'/r['file'])==r['sha256'],name)
     opts=read('profiles/options.json')
     looks=read('profiles/sightlines.json')
     check([u['code'] for u in archive['units']]==['WACA','SUCR','WUPA','GRCA'],'units')
@@ -105,6 +112,8 @@ def replay():
         with Image.open(ROOT/'maps'/(unit['stops'][0]+'.webp')) as im:check(im.size==(3840,2304),unit['name'])
     with TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
         dest=Path(td)
+        import layers as book_layers
+        book_layers.build(dest/'maps')
         sightlines.build(dest)
         assess.build(dest)
         for p in dest.rglob('*'):

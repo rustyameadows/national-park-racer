@@ -1,0 +1,212 @@
+{
+  "flagstaff": {
+    "file": "flagstaff.webp",
+    "bounds": [
+      447000,
+      3889400,
+      459000,
+      3899000
+    ],
+    "shape": [
+      1200,
+      1500
+    ],
+    "pitch": 8,
+    "sheets": [
+      "flagstaff"
+    ],
+    "sha256": "6ffe0fe1b0fe8bd2d9742e3a27982ac188af0d89cda4eb41a64f1917c9c6f2ba"
+  },
+  "flagstaff-relief": {
+    "file": "flagstaff-relief.webp",
+    "bounds": [
+      445800,
+      3885800,
+      462200,
+      3902200
+    ],
+    "shape": [
+      1025,
+      1025
+    ],
+    "pitch": 16,
+    "sheets": [
+      "terrain/walnut-regional.tif"
+    ],
+    "sha256": "d6399b76c29288cdbcc7cbd8c8ab4f74883695e253ac2fddbacf1700500e5003"
+  },
+  "north": {
+    "file": "north.webp",
+    "bounds": [
+      446800,
+      3910000,
+      470800,
+      3938800
+    ],
+    "shape": [
+      3600,
+      3000
+    ],
+    "pitch": 8,
+    "sheets": [
+      "north"
+    ],
+    "sha256": "347ca943aed68eee3bb35fd6a1ce6f56ac824d4eed805643801100a4f9999a11"
+  },
+  "north-relief": {
+    "file": "north-relief.webp",
+    "bounds": [
+      441608,
+      3909608,
+      474392,
+      3942392
+    ],
+    "shape": [
+      2049,
+      2049
+    ],
+    "pitch": 16,
+    "sheets": [
+      "terrain/loop-regional.tif"
+    ],
+    "sha256": "db34b9988f8ce6618d312a71e7919109874679fa72952fc610bcdf0617e3d492"
+  },
+  "south": {
+    "file": "south.webp",
+    "bounds": [
+      399600,
+      3980000,
+      426000,
+      3990800
+    ],
+    "shape": [
+      1350,
+      3300
+    ],
+    "pitch": 8,
+    "sheets": [
+      "south"
+    ],
+    "sha256": "027aced17bdac11e54c7b3eea682256a89ed27f68a01f7b61f97114864d307a2"
+  },
+  "south-relief": {
+    "file": "south-relief.webp",
+    "bounds": [
+      392512,
+      3974704,
+      433488,
+      4015680
+    ],
+    "shape": [
+      2561,
+      2561
+    ],
+    "pitch": 16,
+    "sheets": [
+      "terrain/rim-regional.tif"
+    ],
+    "sha256": "369e40192d9a1dd6e83c3cfec2e3af361e98aab519b5831cdfc70bdb5324ecdd"
+  },
+  "doney-drive": {
+    "file": "doney-drive.webp",
+    "bounds": [
+      462400,
+      3928500,
+      468400,
+      3935100
+    ],
+    "shape": [
+      3300,
+      3000
+    ],
+    "pitch": 2,
+    "sheets": [
+      "north",
+      "valley",
+      "doney"
+    ],
+    "sha256": "b3ce6148b52c9097b9a22f9dd57cf2d8f0f5f5f8f723d923408607f79b11deba"
+  },
+  "painted-drive": {
+    "file": "painted-drive.webp",
+    "bounds": [
+      465600,
+      3921800,
+      468800,
+      3930000
+    ],
+    "shape": [
+      4100,
+      1600
+    ],
+    "pitch": 2,
+    "sheets": [
+      "north",
+      "saddle",
+      "descent",
+      "valley"
+    ],
+    "sha256": "c1498e05d97e863422b94c74e071d2f1fd295fee6b1e61d09832a316e4633baf"
+  },
+  "grass-drive": {
+    "file": "grass-drive.webp",
+    "bounds": [
+      456800,
+      3932200,
+      459400,
+      3936800
+    ],
+    "shape": [
+      2300,
+      1300
+    ],
+    "pitch": 2,
+    "sheets": [
+      "north",
+      "grass",
+      "citadel"
+    ],
+    "sha256": "8b24545130ff4ca223bcef0d1e430519fa236fb2a8e11349b74cfc3c6905dc68"
+  },
+  "moran-drive": {
+    "file": "moran-drive.webp",
+    "bounds": [
+      410400,
+      3980300,
+      417400,
+      3985300
+    ],
+    "shape": [
+      2500,
+      3500
+    ],
+    "pitch": 2,
+    "sheets": [
+      "south",
+      "buggeln",
+      "red",
+      "tusayan"
+    ],
+    "sha256": "b672ed0b50c97328419ef9a846c3941e9a504304ca7f8bb493425ae7d38cb2f0"
+  },
+  "lipan-drive": {
+    "file": "lipan-drive.webp",
+    "bounds": [
+      418000,
+      3984400,
+      423800,
+      3988400
+    ],
+    "shape": [
+      2000,
+      2900
+    ],
+    "pitch": 2,
+    "sheets": [
+      "south",
+      "tusayan",
+      "east"
+    ],
+    "sha256": "24bdd14e6777ab7d21d8d029c5330b8a6d6d13d4b3171f63d907b39c09c93194"
+  }
+}

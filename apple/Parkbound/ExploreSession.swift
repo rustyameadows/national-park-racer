@@ -27,7 +27,11 @@ struct ExploreStop: Sendable {
         .init(code:"BOQU",title:"Boquillas Canyon",park:"Big Bend National Park",note:"River bluff, village tunnel and the drive to Santa Elena"),
         .init(code:"CHIS",title:"Chisos Basin",park:"Big Bend National Park",note:"Panther Pass, Lost Mine and Window View"),
         .init(code:"ROSS",title:"Ross Maxwell Scenic Drive",park:"Big Bend National Park",note:"Sotol Vista, Mule Ears and the descent to Castolon"),
-        .init(code:"ELEN",title:"Santa Elena Canyon",park:"Big Bend National Park",note:"The riverbank, canyon overlook and Old Maverick loop")
+        .init(code:"ELEN",title:"Santa Elena Canyon",park:"Big Bend National Park",note:"The riverbank, canyon overlook and Old Maverick loop"),
+        .init(code:"WACA",title:"Walnut Canyon",park:"Walnut Canyon National Monument",note:"Ponderosa forest and a walk along the rim"),
+        .init(code:"BONI",title:"Sunset Crater Volcano",park:"Sunset Crater Volcano National Monument",note:"Bonito Lava Flow, Cinder Hills and the road to Wupatki"),
+        .init(code:"WUPA",title:"Wupatki",park:"Wupatki National Monument",note:"Painted Desert views and the long climb to Doney Mountain"),
+        .init(code:"GRCA",title:"Grand Canyon South Rim",park:"Grand Canyon National Park",note:"Desert View Drive, Grandview Point and the watchtower")
     ]
 }
 
@@ -265,6 +269,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "WACA": "Visitor loop"
+        case "BONI": "Lava Flow turn"
+        case "WUPA": "High return"
+        case "GRCA": "Desert View"
         default: "Hidden Valley"
         }
     }
@@ -301,6 +309,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": first=[0,2,8]; patches=["Casa Grande","Panther Pass","Window"]
         case "ROSS": first=[9,7,3]; patches=["Sotol","Tule Mountain","Mule Ears"]
         case "ELEN": first=[5,11,1]; patches=["Canyon shade","Creek","Cottonwood"]
+        case "WACA": first=[0,6,7]; patches=["Ponderosa","Rim Trail","Pale ledges"]
+        case "BONI": first=[1,3,9]; patches=["Bonito","Cinder Hills","Lava flow"]
+        case "WUPA": first=[5,6,8]; patches=["Grassland","Doney","Juniper"]
+        case "GRCA": first=[2,3,5]; patches=["Grandview","Moran","Watchtower"]
         case "YOSE":
             first = [2,0,3]; patches = ["Half Dome","Meadow bloom","Merced River"]
         case "OLYM":
@@ -642,7 +654,10 @@ extension ExploreSession {
         }
         guard let landing = ground.safeSpot(p,walking:walking,below:below) else {
             restoreGround()
-            mapError = "Too steep or crowded. Pick a more open spot."; return false
+            if ground.ridge?.roadAndTrail==true && ground.ridge?.permits(p,walking:walking) == false {
+                mapError = walking ? "Choose a road or walking path. Fly to see the rest." : "Choose a road or turnout. Walk to reach a path."
+            } else { mapError = "Too steep or crowded. Pick a more open spot." }
+            return false
         }
         let name = places.first { simd_distance_squared($0.point,p)<0.01 }
         let keep = pin, keepTitle = pinTitle
@@ -1382,12 +1397,16 @@ extension ExploreSession {
             mapError = "Choose a stop with a guided drive."; return false
         }
         let previousPlace = snapshot()
-        guard travel(to:ground.fromRegion(stop.point),heading:stop.heading) else { return false }
+        guard travel(to:ground.fromRegion(stop.arrival(walking:walking)),heading:stop.bearing(walking:walking)) else { return false }
         atlasStop = index; atlasCamp = nil; atlasTarget = nil
         regionalTitle = stop.name
         if guided {
             beginTour()
             if let previousPlace { previous = previousPlace }
+        } else if stop.walk != nil && !walking {
+            mark(ground.fromRegion(stop.subject))
+            pinTitle=stop.name
+            signal(stop.name+"  ·  Continue on foot")
         } else { signal(stop.name) }
         return !guided || touring
     }
@@ -1436,7 +1455,7 @@ extension ExploreSession {
         return currentSite?.title ?? atlas.stops[atlasStop].name
     }
     var atlasDestination: Point {
-        atlasTarget ?? currentSite?.point ?? atlas?.stops[atlasStop].point ?? absolute
+        atlasTarget ?? currentSite?.point ?? atlas?.stops[atlasStop].arrival(walking:walking) ?? absolute
     }
     var highlightedGuide: ParkAtlas.Guide? {
         if atlasTarget != nil || atlasCamp != nil { return nil }
@@ -1541,12 +1560,12 @@ extension ExploreSession {
         guard let atlas, atlas.stops.indices.contains(index) else { return }
         findingMe = false; menuTab = 3; atlasStop = index; atlasCamp = nil; atlasTarget = nil
         mapError = ""; cursor = nil
-        let destination = atlas.stops[index].point
+        let destination = atlas.stops[index].arrival(walking:walking)
         // A short Big Bend drive can disappear beneath a single badge on
         // the park sheet. Frame the entire line on selection, including
         // both ends of a loop. Keep the actual departure as the travel
         // target. A deliberate zoom takes precedence while browsing.
-        if ground.district?.isBend == true, mapLevel == 1 || framingGuide || zoom,
+        if ground.district?.usesSparseRelief == true, mapLevel == 1 || framingGuide || zoom,
            let guide = atlas.guide(index) {
             var low = destination, high = destination
             for sample in guide.samples {
@@ -1692,7 +1711,7 @@ extension ExploreSession {
         order.swapAt(0,atlasStop)
         for index in order {
             let stop = atlas.stops[index]
-            place(stop.point,String(index+1),index,nil,84)
+            place(stop.arrival(walking:walking),String(index+1),index,nil,84)
         }
         return result
     }
@@ -1825,6 +1844,110 @@ extension ExploreSession {
 // format as the original fieldbook. Each search is tied to a named stop.
 extension ExploreSession {
     static let mountainLetters:[String:[RangerCase]] = [
+        "WACA":[
+            RangerCase(site:0,kind:0,place:"North forest",icon:"sun.max.fill",
+                title:"Borrowed shade",visitor:"Mae Foster",
+                letter:"I stood just inside the shadow of a pine to tie my shoe. Then I walked out into the sun and wondered why I was squinting.",
+                clue:"Follow the first bend south. Look along the west edge of the pavement beneath the pines.",
+                thanks:"My brother says the brim is too wide. He keeps standing under it.",patch:"Wide brim"),
+            RangerCase(site:1,kind:6,place:"Pine hollow",icon:"safari.fill",
+                title:"One wrong turn",visitor:"Owen Lee",
+                letter:"We drew the road as we went. My map bends east twice. My sister’s bends west. We left our compass where we turned the page.",
+                clue:"From Pine hollow, follow the road back northwest toward North forest. Check the side of the bend.",
+                thanks:"She was right about the curve. She’s signing the map now.",patch:"Magnetic north"),
+            RangerCase(site:2,kind:7,place:"Open shoulder",icon:"pencil.and.outline",
+                title:"Hold still",visitor:"Ruby Ortiz",
+                letter:"I was drawing the spaces between the trees. A passing cloud changed all the shapes at once. I put my book down to take a picture.",
+                clue:"Look just south of Open shoulder, on the left as you head toward the visitor loop.",
+                thanks:"I found a whole page of little blue pieces of sky.",patch:"Sky study"),
+            RangerCase(site:3,kind:4,place:"Juniper bend",icon:"backpack.fill",
+                title:"A dry forecast",visitor:"Jaime Vega",
+                letter:"I opened my rain pack to get an apple. The apple made it to the visitor center. My pack didn’t.",
+                clue:"Stay on the road south from Juniper bend. Look near the left edge before the next curve.",
+                thanks:"There’s a second apple in here. Want it?",patch:"Juniper"),
+            RangerCase(site:4,kind:11,place:"Visitor loop",icon:"teddybear.fill",
+                title:"A seat with a view",visitor:"Bea and Nana",
+                letter:"Bear was riding on the outside of my bag. We parked and Nana took a picture of us. I can see his ears in that one.",
+                clue:"Walk southeast around the visitor loop. Check the pavement before the Rim Trail.",
+                thanks:"He’s riding inside now, with his head poking out.",patch:"Window seat")],
+        "BONI":[
+            RangerCase(site:0,kind:1,place:"Bonito Meadow",icon:"waterbottle.fill",
+                title:"The cold side",visitor:"Tariq Green",
+                letter:"I set my blue bottle down to switch hands with the map. We were still in the meadow then. The sun was just reaching the grass.",
+                clue:"Follow Loop Road east from Bonito Meadow. Look along the left edge of the road.",
+                thanks:"Still cold. I owe you a refill.",patch:"Meadow ice"),
+            RangerCase(site:1,kind:3,place:"The dark flow",icon:"binoculars.fill",
+                title:"Two black birds",visitor:"Ida Walsh",
+                letter:"Two ravens were trading places above the black rocks. I took my binoculars off to count them one last time.",
+                clue:"Follow the pavement west from The dark flow. Check the shoulder on the way back toward the meadow.",
+                thanks:"There are three. One was sitting very still.",patch:"Raven pair"),
+            RangerCase(site:2,kind:9,place:"Lava Flow turn",icon:"snowflake",
+                title:"Cinder red",visitor:"Drew Han",
+                letter:"My aunt knitted my cap to match the top of the volcano. I took it off on the way in to the trail.",
+                clue:"Check the paved spur just southeast of Lava Flow turn. Stop before the walk begins.",
+                thanks:"She put my initials inside so someone could send it home.",patch:"Cinder stitch"),
+            RangerCase(site:3,kind:2,place:"Cinder Hills road",icon:"camera.fill",
+                title:"Looking back",visitor:"Ren Silva",
+                letter:"I stopped on the climb to photograph the road behind us. In the hurry to get to the top I zipped an empty case.",
+                clue:"Follow the short spur southwest toward Cinder Hills. Look on the left side of the climb.",
+                thanks:"The last frame is my boot and a little bit of volcano.",patch:"Turnaround"),
+            RangerCase(site:4,kind:10,place:"The cones",icon:"fork.knife",
+                title:"Last slice",visitor:"Max Chen",
+                letter:"I promised to save a slice of pie for my dad. It’s in a metal lunch tin with a very tight lid. I last saw it when the road started downhill.",
+                clue:"Look southeast of The cones on the outside edge of the road. Stay on the pavement.",
+                thanks:"The lid held. We’re splitting it.",patch:"Tin plate")],
+        "WUPA":[
+            RangerCase(site:0,kind:5,place:"The descent",icon:"cup.and.saucer.fill",
+                title:"Last warm sip",visitor:"Rose Medina",
+                letter:"From up there I could see the road running off into the grass. I pointed with both hands and forgot about my cup.",
+                clue:"Take the road east from The descent. Look along the right edge of the pavement.",
+                thanks:"It has a tiny chip that fits my thumb.",patch:"Long view"),
+            RangerCase(site:1,kind:6,place:"Painted horizon",icon:"safari.fill",
+                title:"A line across the page",visitor:"Ellis Ward",
+                letter:"I drew a straight line to the horizon and used the edge of my compass as a ruler. I left it behind when the wind took the page.",
+                clue:"Go south along Loop Road from Painted horizon. Check the pavement before the road bends away.",
+                thanks:"I found the page in the back seat. Now I have the pair.",patch:"Bearing"),
+            RangerCase(site:2,kind:8,place:"Foot of the climb",icon:"lantern.fill",
+                title:"An early start",visitor:"Vera Choi",
+                letter:"We left before the stars were gone. At the first rise we packed away the lantern. Or I thought we did.",
+                clue:"Follow Loop Road northwest from Foot of the climb. Check the right side of the pavement.",
+                thanks:"The little green light still works. That’s my favorite setting.",patch:"First light"),
+            RangerCase(site:3,kind:0,place:"The high return",icon:"sun.max.fill",
+                title:"In the wind",visitor:"Jo Bell",
+                letter:"The wind caught my hat when we stopped to look southwest. It rolled down the road on its brim like a spare wheel.",
+                clue:"Look southwest of The high return. Follow the right edge of the road toward the ranger window.",
+                thanks:"I tied a knot in the strap this time.",patch:"Headwind"),
+            RangerCase(site:4,kind:7,place:"North entrance",icon:"pencil.and.outline",
+                title:"Counting bends",visitor:"Pia Nolan",
+                letter:"We filled our book with tiny drawings of every bend from the volcano. I opened it to add the last one by the north gate.",
+                clue:"Start at North entrance. Follow the pavement northeast, back toward the grasslands.",
+                thanks:"You found all fifty pages. I’ll draw the next one for you.",patch:"Road atlas")],
+        "GRCA":[
+            RangerCase(site:0,kind:2,place:"Duck on a Rock",icon:"camera.fill",
+                title:"A second opinion",visitor:"Finn Patel",
+                letter:"My mom sees a duck. I see a very small dog. The picture that settles it is still on my red camera.",
+                clue:"Check the pullout just south of the Duck on a Rock stop. Keep to the pavement.",
+                thanks:"My brother says it’s a boot. We’re getting a print made.",patch:"Rock portrait"),
+            RangerCase(site:1,kind:3,place:"High country",icon:"binoculars.fill",
+                title:"Above the treetops",visitor:"Ari Santos",
+                letter:"I followed a hawk across the road until it vanished into the sun. My binoculars were around my neck when we stopped in the forest.",
+                clue:"Go east along Desert View Drive from High country. Search the edge on your right.",
+                thanks:"I can see the whole ridge through these again.",patch:"Hawk watch"),
+            RangerCase(site:2,kind:5,place:"Grandview turn",icon:"cup.and.saucer.fill",
+                title:"Room for two",visitor:"Sal Kim",
+                letter:"We were taking turns with a thermos when we turned toward Grandview. I put my mug on the roof. You can guess the rest.",
+                clue:"Follow the spur northeast from Grandview turn. Look along the left edge of the road.",
+                thanks:"One little dent. I think it holds exactly the same amount.",patch:"Rim enamel"),
+            RangerCase(site:3,kind:9,place:"Moran Point",icon:"snowflake",
+                title:"The other glove",visitor:"Ruth Bailey",
+                letter:"I stuffed a glove into my knit cap while I sketched the far rim. The other glove is still in my pocket.",
+                clue:"Walk southeast from the Moran Point stop along the paved loop, back toward the entrance.",
+                thanks:"Two warm hands and warm ears. Thank you.",patch:"Double knit"),
+            RangerCase(site:4,kind:11,place:"Desert View",icon:"teddybear.fill",
+                title:"Tower keeper",visitor:"Luca and Dad",
+                letter:"My bear wanted to see the tower. I gave him a ride on my shoulder from the parking loop. His scarf was gone before we got to the path and so was he.",
+                clue:"Stay on the parking loop at Desert View. Look northeast of the stop, before the walking path.",
+                thanks:"Dad tied his scarf back on. This time I’ll hold his paw.",patch:"Little keeper")],
         "BOQU":[
             RangerCase(site:0,kind:3,place:"River overlook",icon:"binoculars.fill",
                 title:"A moving speck",visitor:"Nora Ives",

@@ -2,6 +2,10 @@
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
+## Grand Canyon Country
+
+Start with [the field archive](../../../geography/fieldwork/grand-canyon-country/README.md) for the road and height records, imagery, photo credits and reproducible coordinates. The [release guide](grand_canyon/README.md) links the survey frames to the four Explore maps, three timed stages and original Lava Flow Trail lap. Preserve the distinction between the two camera targets at a park-and-walk stop. The parking point is for the kart. The overlook is reached on foot.
+
 ## Island Time
 
 [Fieldwork and terms](../../../geography/fieldwork/island-time/README.md) · [Source register](../../../geography/fieldwork/island-time/data/register.json) · [Photographs](../../../geography/fieldwork/island-time/data/photos.json) · [Export](island_time/README.md)

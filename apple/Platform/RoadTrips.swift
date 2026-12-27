@@ -73,7 +73,7 @@ struct RoadRegion: Sendable {
               ["Sequoia","Kings Canyon","Yosemite Valley","Tioga Pass"]),
         .init("grand-canyon-country","Northern Arizona",
               "Black lava, open grasslands and a final bend in the pines. Save the first glimpse of the canyon for the finish.",
-              [.init(-111.51,35.172),.init(-111.50,35.365),.init(-111.37,35.52),.init(-112.11,36.061)],
+              [.init(-111.51,35.172),.init(-111.5194,35.3626),.init(-111.3701,35.5202),.init(-111.9876,35.9976)],
               ["Walnut Canyon","Sunset Crater","Wupatki","South Rim"]),
         .init("far-west-texas","Big Bend National Park · Texas",
               "Climb from the Rio Grande to the Chisos Basin, then follow the desert road toward Santa Elena at dusk.",
@@ -88,6 +88,7 @@ struct RoadRegion: Sendable {
         "LAVO":.init(-121.56,40.54),
         "SHEN":all[5].stops[0], "ABBT":all[5].stops[1], "LINN":all[5].stops[2],
         "AKAK":all[6].stops[0], "HILO":all[6].stops[1], "HAVO":all[6].stops[2], "COCR":all[6].stops[3],
+        "WACA":all[8].stops[0], "WUPA":all[8].stops[2], "GRCA":all[8].stops[3],
         "BOQU":all[9].stops[0], "CHIS":all[9].stops[1], "ROSS":all[9].stops[2], "ELEN":all[9].stops[3],
         "AMBO":all[0].stops[1], "KELS":all[0].stops[2], "ARTD":all[0].stops[3]
     ]
@@ -142,7 +143,8 @@ struct RoadRegion: Sendable {
         let courses = Course.all.compactMap { c -> Pin? in
             guard let point=RoadRegion.courses[c.code] else { return nil }
             return Pin(name:c.title,detail:c.trail,point:point,race:c.code,
-                       explore:c.code=="GRSM" ? "SMKY":(ExploreStop.all.contains(where: { $0.code==c.code }) ? c.code:nil),route:nil)
+                       explore:DesertDistrict.districts.first(where: { $0.courseCode==c.code })?.code
+                          ?? (ExploreStop.all.contains(where: { $0.code==c.code }) ? c.code:nil),route:nil)
         }
         let decoded = url.flatMap { try? Data(contentsOf:$0) }.flatMap { try? JSONDecoder().decode(RoadCatalog.self,from:$0) }
         let known = Set(courses.compactMap(\.race))
@@ -174,7 +176,7 @@ struct RoadRegion: Sendable {
         }
         let mountains=DesertDistrict.blueRidge.enumerated().map { i,d in
             Pin(name:d.name,detail:d.park,point:RoadRegion.all[5].stops[i],
-                race:d.code=="SMKY" ? "GRSM":d.code,explore:d.code,route:5)
+                race:d.courseCode,explore:d.code,route:5)
         }
         // Keep previously saved Explore indices. The existing volcanoes area opens at the summit.
         let islands=DesertDistrict.islandTime.enumerated().compactMap { i,d -> Pin? in
@@ -187,7 +189,11 @@ struct RoadRegion: Sendable {
             return Pin(name:d.name,detail:d.park,point:RoadRegion.all[9].stops[i],
                 race:d.code,explore:d.code,route:9)
         }
-        pages=[trips,courses,areas+deserts+mountains+islands+texas]
+        let arizona=DesertDistrict.grandCanyon.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park+"  ·  Arizona",point:RoadRegion.all[8].stops[i],
+                race:d.courseCode,explore:d.code,route:8)
+        }
+        pages=[trips,courses,areas+deserts+mountains+islands+texas+arizona]
     }
     /// A new start and timing grid at each destination. The catalog owns
     /// the sequence and the distinct Smokies race and walking-area codes.
@@ -347,7 +353,7 @@ struct RoadTripsView: View {
         let code=current.race ?? current.explore ?? ""
         return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
-                "REDW":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
+                "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
     private var heading:String {
         if let route { return trips.catalog!.trips[route].name }
@@ -517,7 +523,7 @@ struct RoadTripsView: View {
     private var selection: some View {
         HStack(spacing:16) {
             Group {
-                if let code=current.race ?? current.explore,DesertDistrict.find(code)?.isBend==true {
+                if let code=current.explore ?? current.race,DesertDistrict.find(code)?.usesSparseRelief==true {
                     thumbnail(code+".webp").resizable().scaledToFill()
                 } else {
                     RoadPrint(region:art)

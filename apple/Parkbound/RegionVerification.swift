@@ -357,13 +357,13 @@ import simd
                     if contacts && i==(atlas.code=="ARTD" ? 5:0) { try clearLens(camera,initial) }
                     if stability { try compare(i,slug,camera) }
                     if weather { try forecast(camera,slug+"-Road") }
-                    if !sampleFilm && (weather || [0,2,3,7].contains(i) || (district.isBend && atlas.canGuide(i))) {
+                    if !sampleFilm && (weather || [0,2,3,7].contains(i) || (district.usesSparseRelief && atlas.canGuide(i))) {
                         if stability || weather { try draw(camera,6) }
                         try capture(slug+"-HUD",menu:true)
                         s.openAtlas()
                         dashboard.screen(.map)
                         try capture(slug+"-Atlas",menu:true)
-                        if district.isBend, atlas.canGuide(i) {
+                        if district.usesSparseRelief, atlas.canGuide(i) {
                             s.focusStop(i)
                             try check(s.atlasCanGuide && s.atlasStop==i,"Guide selection "+stop.name)
                             try capture(slug+"-Guide",menu:true)
@@ -371,6 +371,22 @@ import simd
                         dashboard.screen(.destinations,ExploreStop.all.firstIndex { $0.code==atlas.code } ?? 0)
                         try capture(slug+"-Menu",menu:true)
                         dashboard.screen(.driving)
+                    }
+                    if let path=stop.walk, !recording {
+                        // Check both spawns with the live camera. The driver
+                        // gets directions to the path, the visitor starts on it.
+                        s.walking=true
+                        try check(s.visitStop(i) && simd_distance(s.position,path.point)<0.3,
+                                  "Foot arrival "+stop.name)
+                        let visit=VisitCamera(d,state:dashboard)
+                        var walker=Chase()
+                        walker.sight=visit.sight
+                        view.resetSampling(phase:0)
+                        try draw(walker,8,shot:slug+" • walk")
+                        try capture(slug+"-Walk")
+                        s.walking=false
+                        try check(s.visitStop(i) && simd_distance(s.position,stop.point)<0.3,
+                                  "Parked return "+stop.name)
                     }
                     var input=PBInput()
                     input.throttle=1
@@ -430,7 +446,7 @@ import simd
                     // Capture a real earned line and its saved card, using
                     // the same input sequence as the full expedition test.
                     if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1,"AKAK":0,"HILO":0,"HAVO":0,"COCR":8,
-                         "BOQU":4,"CHIS":1,"ROSS":3,"ELEN":1 ][atlas.code] == i {
+                         "BOQU":4,"CHIS":1,"ROSS":3,"ELEN":1,"WACA":7,"BONI":3,"WUPA":7,"GRCA":10 ][atlas.code] == i {
                         let goal=Freestyle.goals(for:atlas.code)[i]
                         guard let move=goal.move else { throw ParkContentError.invalid("Missing stamp move") }
                         try check(s.visitStop(i),"Stamp approach")

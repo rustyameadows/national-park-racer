@@ -30,7 +30,8 @@ vertex ReliefPoint surveyReliefVertex(uint id [[vertex_id]],uint row [[instance_
     float span=lens.range.y-lens.range.x;
     // The eastern peaks exceed the old 1,382 m ceiling. PBR1 uses
     // decimetres and reserves the high bit for open water.
-    float scale=lens.grid.w>=3.f ? .1f:.05f;
+    // PBA1 uses eighths so the volcanic peaks fit below the water flag.
+    float scale=lens.grid.w>=15.f ? .125f:lens.grid.w>=3.f ? .1f:.05f;
     float h=word ? float(word&32767u)*scale-256.f:lens.range.x-.05f*span;
     float2 ground=lens.grid.xy+(float2(ij)+.5f)*lens.grid.z;
     float4 p=float4(ground.x,h,ground.y,1);
@@ -66,7 +67,7 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
     // Trace a raking light across each site. Increasing step lengths keep
     // nearby gullies distinct without tracing every metre of a long ridge.
     float2 sun=normalize(float2(-.77f,-.52f));
-    float scale=kind>=3.f ? .1f:.05f;
+    float scale=kind>=15.f ? .125f:kind>=3.f ? .1f:.05f;
     float grade=0.f, hollow=0.f, stepSize=1.4f;
     for (int j=0;j<14;j++) {
         int2 at=int2(round(p.cell+sun*stepSize));
@@ -91,6 +92,17 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
         float3 fan=mix(float3(.59,.428,.338),float3(.716,.519,.358),altitude);
         float3 sand=mix(float3(.88,.57,.272),float3(1.,.862,.548),smoothstep(.40f,1.f,altitude));
         paper=mix(fan,sand,amount);
+    } else if (kind>=15.f) {
+        float3 pale=mix(float3(.87,.627,.324),float3(.921,.784,.544),altitude);
+        float3 scoria=mix(float3(.292,.237,.26),float3(.653,.321,.161),altitude);
+        float3 grass=mix(float3(.741,.544,.315),float3(.91,.804,.52),altitude);
+        float3 woods=mix(float3(.172,.383,.274),float3(.589,.707,.327),saturate(altitude+.13*steep));
+        float3 wall=mix(float3(.51,.213,.163),pale,saturate(.5+.5*sin(p.height*.027f)));
+        if (kind<15.5f) paper=mix(woods,pale,smoothstep(.27f,.71f,steep));
+        else if (kind<16.5f) paper=mix(scoria,woods,.38f*(1.f-steep));
+        else if (kind<17.5f) paper=mix(grass,scoria,.58f*steep);
+        else paper=mix(wall,woods,smoothstep(1940.f,2160.f,p.height)*(1.f-steep));
+        paper=mix(paper,float3(.116,.498,.506),amount);
     } else if (kind>=7.f) {
         float3 basalt=mix(float3(.23,.195,.215),float3(.584,.44,.34),saturate(altitude+.53*steep));
         float3 canopy=mix(float3(.089,.335,.292),float3(.62,.772,.355),smoothstep(.19,.85,altitude));

@@ -329,6 +329,74 @@ extension Freestyle {
         stamp("elen-west-loop","West Loop","Find the northern turn onto Ross Maxwell.",.combo,[-10997.866,-8753.516],84),
         stamp("elen-return-ticket","Return Ticket","Head north from the canyon toward the Maverick turn.",.sprint,[-32853.691,8583.146],99),
     ]
+    static let wacaGoals:[Goal] = [
+        stamp("waca-green-light","Green Light","Build speed on the first straight through the pines.",.sprint,[-1048.91,-2075.458],93),
+        stamp("waca-long-shadows","Long Shadows","Drift around the bend at North forest.",.drift,[-947.771,-1796.426],57),
+        stamp("waca-reverse-flight","Reverse Flight","Take the lane back toward the gate at Pine hollow.",.flip,[-583.508,-1428.033],66),
+        stamp("waca-mesa-line","Mesa Line","Face south on the road at Open shoulder.",.air,[1.325,-669.714],59),
+        stamp("waca-sunbreak","Sunbreak","Boost across the clearing between the trees.",.longJump,[89.21,-394.31],83),
+        stamp("waca-juniper-twist","Juniper Twist","Roll over the rise at Juniper bend.",.roll,[378.407,451.48],62),
+        stamp("waca-last-left","Last Left","Aim just left of the center line at West turn. Weave right as the road opens.",.slalom,[-129.734,1525.266],66),
+        stamp("waca-visitor-welcome","Visitor Welcome","Wave from the near side of the visitor loop.",.salute,[-383.014,1756.052],34),
+        stamp("waca-turn-and-rise","Turn and Rise","From the patio parking aisle, head back up the loop.",.boostJump,[-378.568,1761.445],39),
+        stamp("waca-just-around","Just Around","Use the tight arc by the Rim Trail parking area.",.drift,[-359.042,1762.072],37),
+        stamp("waca-back-to-the-trees","Back to the Trees","Roll as you leave the Upper path entrance on the northbound aisle.",.roll,[-365.632,1744.048],51),
+        stamp("waca-canopy-run","Canopy Run","Link two boosts at the head of the entrance road.",.shifts,[-1070.766,-2185.163],137),
+        stamp("waca-pinecone-pair","Pinecone Pair","Jump twice as you begin The climb back.",.double,[-236.651,1561.838],84),
+        stamp("waca-lower-lift","Lower Lift","Go for height at the start of Lower bends.",.combo,[393.259,242.921],93),
+        stamp("waca-last-word","Last Word","Build speed as you leave on Shaded return.",.sprint,[-361.639,1749.789],62),
+    ]
+    static let boniGoals:[Goal] = [
+        stamp("boni-volcanic-launch","Volcanic Launch","Ride the first rise on Loop Road.",.boostJump,[-9707.002,11530.39],73),
+        stamp("boni-meadow-flight","Meadow Flight","Run east along the road at Bonito Meadow.",.air,[-7903.988,11441.698],65),
+        stamp("boni-night-stone","Night Stone","Follow the asphalt east at The dark flow.",.salute,[-5897.431,12346.368],56),
+        stamp("boni-lava-lift","Lava Lift","Jump on the short spur before the parking loop.",.air,[-5206.357,12595.509],53),
+        stamp("boni-bonito-break","Bonito Break","Carry speed into the aisle beside Bonito path.",.drift,[-5132.891,12627.419],46),
+        stamp("boni-broken-edge","Broken Edge","Roll along the return aisle by the Flow edge path.",.roll,[-5115.013,12621.119],49),
+        stamp("boni-uphill-kick","Uphill Kick","Boost up Cinder Hills road before the summit bend.",.boostJump,[-2584.227,11577.739],64),
+        stamp("boni-cinder-spin","Cinder Spin","Follow the turning circle at Cinder Hills.",.drift,[-2529.988,11649.565],41),
+        stamp("boni-cone-to-cone","Cone to Cone","Start left of center and weave right on the descent below the cones.",.slalom,[-1090.268,12019.44],85),
+        stamp("boni-red-horizon","Red Horizon","Look southwest and run back toward the volcano from Lenox view.",.longJump,[928.328,10942.975],93),
+        stamp("boni-saddle-sprint","Saddle Sprint","Hit a long boost at Forest saddle on the way back.",.sprint,[5562.78,6502.715],109),
+        stamp("boni-ash-and-ember","Ash and Ember","Jump twice on the approach to Bonito Meadow.",.double,[-9210.785,11675.41],108),
+        stamp("boni-high-gear","High Gear","Link two boosts on the way to Cinder Hills.",.shifts,[-7336.028,11866.492],133),
+        stamp("boni-downwind","Downwind","Flip over Loop Road as it bends east.",.flip,[-2276.117,11535.859],82),
+        stamp("boni-one-for-the-road","One for the Road","Start the long drive north with a trick combo.",.combo,[-10229.292,11494.386],97),
+    ]
+    static let wupaGoals:[Goal] = [
+        stamp("wupa-grassland-express","Grassland Express","Hold a boost on the pavement at Open grass.",.sprint,[9681.67,-3798.119],111),
+        stamp("wupa-on-the-wing","On the Wing","Use the long straight at the top of The descent.",.longJump,[7858.544,3847.838],84),
+        stamp("wupa-skyline-roll","Skyline Roll","Follow Loop Road north at Painted horizon.",.roll,[9238.533,-62.271],62),
+        stamp("wupa-valley-wind","Valley Wind","Aim left of center as you leave Valley floor and weave right.",.slalom,[10176.761,-2607.609],78),
+        stamp("wupa-roadside-turn","Roadside Turn","Slide into the turn on the public visitor loop.",.drift,[8341.294,-4805.68],54),
+        stamp("wupa-doney-double","Doney Double","Face northwest along the road at Doney view.",.double,[8210.97,-6504.131],85),
+        stamp("wupa-foothold","Foothold","Take off uphill at Foot of the climb.",.boostJump,[6985.303,-7669.636],68),
+        stamp("wupa-peak-salute","Peak Salute","Follow the high road southwest toward the peaks.",.salute,[5078.906,-6418.134],63),
+        stamp("wupa-juniper-jump","Juniper Jump","Catch air on the pavement by Juniper shelf.",.air,[2395.797,-6342.6],77),
+        stamp("wupa-red-hill","Red Hill","Follow the road south at Northern grasslands.",.flip,[-146.944,-7867.895],70),
+        stamp("wupa-northbound-wind","Northbound Wind","String two boosts together on the return from North entrance.",.shifts,[-5567.259,-11147.777],135),
+        stamp("wupa-painted-sky","Painted Sky","Start a combo at the top of Painted Desert descent.",.combo,[8265.206,3655.183],99),
+        stamp("wupa-above-the-wash","Above the Wash","Take the first sweeping turn of Doney climb.",.drift,[9694.783,-3783.019],72),
+        stamp("wupa-across-the-plain","Across the Plain","Follow the pavement south from Northern return.",.sprint,[-660.944,-10101.439],108),
+        stamp("wupa-coming-home","Coming Home","Wave to the peaks on the first leg back to the volcano.",.salute,[-6054.793,-10914.977],68),
+    ]
+    static let grcaGoals:[Goal] = [
+        stamp("grca-tall-timber","Tall Timber","Charge a jump on the eastbound stretch of Desert View Drive.",.longJump,[-8263.912,1410.889],85),
+        stamp("grca-double-take","Double Take","Turn south along the Duck on a Rock pullout.",.salute,[-9035.255,949.18],50),
+        stamp("grca-two-clearings","Two Clearings","Jump twice on the pavement through High country.",.double,[-4946.051,3198.068],98),
+        stamp("grca-last-junction","Last Junction","Take off uphill on the first straight after Grandview turn.",.boostJump,[-2432.53,3709.305],63),
+        stamp("grca-forest-flight","Forest Flight","Fly between the trees on the road at Last pines.",.flip,[-2129.463,3096.681],71),
+        stamp("grca-grand-entrance","Grand Entrance","Salute the canyon between the finish posts at Grandview.",.salute,[-2014.485,2869.335],40),
+        stamp("grca-horseshoe-turn","Horseshoe Turn","Drift along the westbound aisle by the Grandview rim walk.",.drift,[-2015.595,2833.537],36),
+        stamp("grca-moran-arc","Moran Arc","Follow the turn west around the Moran Point loop.",.air,[3715.812,2120.287],43),
+        stamp("grca-navajo-swerve","Navajo Swerve","Drift along the bend in the Navajo Point pullout.",.drift,[9925.768,17.544],44),
+        stamp("grca-river-bend","River Bend","Face south on the Lipan Point loop.",.salute,[10127.122,-893.909],42),
+        stamp("grca-tower-road","Tower Road","Go northeast on the parking loop at Desert View.",.air,[12454.725,-1842.289],48),
+        stamp("grca-eastbound","Eastbound","Link two boosts on the way to Grandview.",.shifts,[-8327.041,1380.645],128),
+        stamp("grca-across-the-ridge","Across the Ridge","Roll along the first straight of The Moran turn.",.roll,[-982.677,6055.833],67),
+        stamp("grca-lipan-lift","Lipan Lift","Gather a combo at the start of Lipan approach.",.combo,[5575.423,1464.027],86),
+        stamp("grca-all-the-way","All the Way","Begin the long eastern drive with a sprint.",.sprint,[-12520.223,-3281.567],121),
+    ]
     static func goals(for park:String) -> [Goal] {
         switch park {
         case "VOGS": utahGoals
@@ -347,6 +415,10 @@ extension Freestyle {
         case "CHIS": chisGoals
         case "ROSS": rossGoals
         case "ELEN": elenGoals
+        case "WACA": wacaGoals
+        case "BONI": boniGoals
+        case "WUPA": wupaGoals
+        case "GRCA": grcaGoals
         case "JOTR","SKUL","JUMB": goals
         default: []
         }

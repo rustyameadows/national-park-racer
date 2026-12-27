@@ -16,12 +16,13 @@ SUPPORT = HERE / 'support'
 PARKS = 'JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split()
 EXPLORE = PARKS[:3]
 STAGES = ['AMBO', 'KELS', 'ARTD']
-# Mountain, island and Big Bend districts keep race, Explore, contact and art together.
-# The historical GRSM race still has its own standalone pack.
+# Regional districts keep race, Explore, contact and art together.
+# Historical GRSM and SUCR still have their own standalone race packs.
 MOUNTAINS = [key+'-ridge' for key in ('SHEN','ABBT','LINN','SMKY')]
 ISLANDS = [key+'-ridge' for key in ('AKAK','HILO','HAVO','COCR')]
 BIG_BEND = [key+'-ridge' for key in ('BOQU','CHIS','ROSS','ELEN')]
-RIDGE = MOUNTAINS + ISLANDS + BIG_BEND
+ARIZONA = [key+'-ridge' for key in ('WACA','BONI','WUPA','GRCA')]
+RIDGE = MOUNTAINS + ISLANDS + BIG_BEND + ARIZONA
 TAGS = ['cast', 'textures', *PARKS, *STAGES, *RIDGE, 'JOTR-skull'] + [
     code + '-' + suffix for code in [*EXPLORE,'VOGS',*STAGES] for suffix in ('walk', 'region', 'stands', 'kit')]
 AUX = ['gauge'] + [p+'play' for p in PARKS+STAGES] + [

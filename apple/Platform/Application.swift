@@ -105,6 +105,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     private var renderer: Renderer?
     private var camera = Chase()
     private var audio: DriveAudio?
+    private var grandview: GrandviewMusic?
     private var passengerAudio: DriveAudio?
     private var keys = Set<UInt16>()
     private var boost = false
@@ -260,6 +261,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         let trip = state.trip
         let isRace = kind == .launchRace
         let code = isRace ? state.course.code : nil
+        grandview = code == "GRCA" ? GrandviewMusic() : nil
         let partner = state.splitSetup && isRace ? trip.secondDriver : nil
         let rivals = isRace && (partner != nil || trip.format != 2)
         let highDetail = isRace && trip.rendering == .high
@@ -341,7 +343,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             }
         }
     }
-    private func neutral() {
+    private func neutral(atRim: Bool = false) {
         captureMouse(false)
         keys.removeAll()
         boost = false
@@ -350,7 +352,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         secondLook = false
         lastTime = nil
         race?.release()
-        audio?.pause()
+        if !atRim { grandview?.pause() }
+        audio?.pause(keepAir:atRim)
         passengerAudio?.pause()
     }
     func suspend() {
@@ -375,6 +378,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     private func reset(watching: Bool? = nil) {
         neutral()
+        grandview?.reset()
         state.missing = []
         state.disconnected = false
         state.stack.removeAll()
@@ -474,6 +478,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             let wasExplore = race == nil && driver != nil
             neutral()
             race = nil; driver = nil
+            grandview = nil
             audio?.pan = 0
             passengerAudio = nil
             state.race = nil
@@ -1281,7 +1286,15 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if current.lap != prior.lap { speaker?.event("lap") }
         if current.place < prior.place && current.elapsed > 2 { speaker?.event("clean_pass") }
         if current.driftLevel > prior.driftLevel { speaker?.event("drift") }
-        if current.finished && !prior.finished { speaker?.pause(); speaker?.event("finish") }
+        if current.finished && !prior.finished {
+            // Keep the shared wind audible if the left seat finishes first.
+            // The complete-session signal below plays the last finish cue.
+            let rim = race?.route.code == "GRCA"
+            if !rim || race?.complete != true {
+                speaker?.pause(keepAir:rim && seat == 0)
+                speaker?.event("finish")
+            }
+        }
     }
     private func updateRace(_ session:RaceSession,_ dt:Double,_ input:PBInput,_ other:PBInput) -> PBPose {
         let prior = session.hud
@@ -1315,8 +1328,12 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             guest.charge = pose.charge
             guest.boosted = fast
         }
+        grandview?.advance(first:current.remainingMetres,second:session.secondHUD?.remainingMetres,
+                           muted:state.trip.muted)
         if session.complete {
-            neutral()
+            let atRim = session.route.code == "GRCA"
+            neutral(atRim:atRim)
+            if atRim { audio?.fadeAir() }
             audio?.event("finish")
             if scored,let t = [current.bestLap,session.secondHUD?.bestLap].compactMap({$0}).min(),t < (state.trip.best[state.course.code] ?? .infinity) {
                 state.trip.best[state.course.code] = t
@@ -1404,6 +1421,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if audio?.muted != state.trip.muted {
             audio?.muted = state.trip.muted
             passengerAudio?.muted = state.trip.muted
+            if state.trip.muted { grandview?.pause() }
         }
         guard window?.isKeyWindow == true else { return }
         if !state.message.isEmpty && now > messageUntil { state.message = "" }
@@ -1422,7 +1440,8 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         if let race {
             if ending {
                 finishClock += dt
-                if finishClock > 2.35 && state.victory { state.victory = false }
+                if race.route.code == "GRCA" && finishClock >= 3.25 { audio?.pause() }
+                if finishClock > (race.route.code == "GRCA" ? 3.12 : 2.35) && state.victory { state.victory = false }
                 pose = race.karts[0].pose
             }
             else { pose = updateRace(race,dt,actions,second) }
@@ -1461,6 +1480,14 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 func tireContact(_ car:PBPose) -> UInt8? {
                     let point = SIMD2(car.x,car.z)/race.route.scale
                     return ground.ridge.map { $0.rollingSurface($0.sample(point,cap:car.floorY/race.route.scale+0.25).kind) }
+                }
+                if ground.district?.isArizona == true, let region=ground.ridge {
+                    let player=SIMD2(pose.x,pose.z)/race.route.scale
+                    let both=race.isSplit && race.secondHUD?.finished == false
+                    let other=both ? race.karts[1].pose:nil
+                    let guest=other.map { SIMD2($0.x,$0.z)/race.route.scale }
+                    let mix=state.race?.finished == true ? region.roadAir(guest ?? player):region.roadAir(player,guest)
+                    audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:mix)
                 }
                 if state.race?.finished != true {
                     audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:tireContact(pose),phenomenon:weather)
@@ -1767,9 +1794,10 @@ extension GameView {
         }
         let ridge=args.contains("--blue-ridge")
         let island=args.contains("--island-time")
+        let canyon=args.contains("--grand-canyon")
         let bend=args.contains("--big-bend")
-        let stages=args.contains("--stages") || ridge || island || bend
-        var codes=bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
+        let stages=args.contains("--stages") || ridge || island || bend || canyon
+        var codes=canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]
@@ -1950,20 +1978,21 @@ extension GameView {
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
         let island=CommandLine.arguments.contains("--island-time")
+        let canyon=CommandLine.arguments.contains("--grand-canyon")
         let bend=CommandLine.arguments.contains("--big-bend")
-        if CommandLine.arguments.contains("--blue-ridge") || island || bend {
+        if CommandLine.arguments.contains("--blue-ridge") || island || bend || canyon {
             try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Series review needs --4k")
             func stop(_ row:Int) throws {
                 try check(state.mode == .desk,"Return to desk")
                 try key(46)
-                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
+                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(canyon ? "grand-canyon-country":bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
                     else { throw ParkContentError.invalid("No trip on the map") }
                 for _ in 0..<index { try key(125) }
                 try key(36)
                 for _ in 0..<row { try key(125) }
                 try check(outings.trips.stop==row && outings.panel == .roads,"Trip itinerary")
             }
-            for (i,d) in (bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
+            for (i,d) in (canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
                 let code=d.code
                 try stop(i)
                 try check(outings.trips.selected.explore==code,"Choose "+code)
@@ -2009,7 +2038,7 @@ extension GameView {
                 try check(visit?.flight != nil && visit?.postmark().park==code && s.position==parked,"Camera "+code)
                 try key(48); try key(11)
                 try stop(i)
-                let track=code=="SMKY" ? "GRSM":code
+                let track=d.courseCode
                 try key(7)
                 try await waitFor(.driving)
                 try check(state.course.code==track && race?.hud.isStage==d.hasStage,"Race "+track)

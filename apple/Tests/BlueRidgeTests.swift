@@ -62,6 +62,10 @@ private final class RidgeMemory: UserDefaults {
             "reflection":(1,0,211,2,58), "shore":(0,0,11,-63,54),
             "piers":(0,0,181,24,55), "road":(0,0,270,-50,58), "beacon":(2,0,32,16,50),
             "wheel":(0,0,180,0,28), "grotto":(0,1,124,0,58), "meadow":(1,0,273,0,58),
+            "waca-ceiling":(0,1,215,37,54), "waca-island":(0,0,181,-13,42), "waca-bands":(0,0,166,-12,29), "waca-path":(1,0,83,-41,55),
+            "boni-cone":(1,0,238,4,32), "boni-lava":(0,0,240,-33,42), "boni-oleary":(0,0,352,4,39), "boni-back":(0,1,256,0,45),
+            "wupa-plain":(0,0,37,-3,57), "wupa-peaks":(0,0,229,1,21), "wupa-doney":(0,1,281,2,41), "wupa-stars":(2,0,183,17,49),
+            "grca-duck":(0,0,41,-2,14), "grca-temple":(1,0,25,-8,37), "grca-river":(0,0,325,-13,34), "grca-tower":(0,1,338,13,50),
             "boqu-gap":(0,0,51,0,35), "boqu-bank":(0,0,151,2,45), "boqu-bore":(0,0,87,2,49), "boqu-dusk":(1,0,169,-7,44),
             "chis-window":(0,0,292,1,37), "chis-massif":(0,0,190,10,42), "chis-bends":(0,0,256,-38,40), "chis-oak":(0,1,199,8,50),
             "ross-canyon":(0,0,256,-1,12), "ross-ears":(0,0,128,0,21), "ross-tuff":(0,0,250,-31,48), "ross-stars":(2,0,35,28,52),
@@ -80,7 +84,7 @@ private final class RidgeMemory: UserDefaults {
             let url=URL(fileURLWithPath:"/"+goal.id+".png")
             func take(_ offset:Double,_ time:Int) throws -> FieldPhoto {
                 let stamp=Postmark(version:1,park:atlas.code,place:p.name,date:Date(timeIntervalSince1970:1234),
-                    eye:[p.point.x+offset,1.6,p.point.y], direction:orientation,fov:plan.4*Float.pi/180,
+                    eye:[p.subject.x+offset,1.6,p.subject.y], direction:orientation,fov:plan.4*Float.pi/180,
                     showKart:false,time:time,weather:plan.1,favorite:false)
                 let copy=try JSONDecoder().decode(Postmark.self,from:JSONEncoder().encode(stamp))
                 if !copy.valid || copy.point != stamp.point {issues.append("Postmark "+goal.id)}
@@ -385,13 +389,18 @@ private final class RidgeMemory: UserDefaults {
         let cols=Double(atlas.relief.width),rows=Double(atlas.relief.height)
         // Texas is 73.4 km east to west but only 32.4 km north to south.
         // Fit the entire sheet to the width, retaining both canyon rims.
-        let fit = texas
+        let canyon=ground.ridge?.roadAndTrail==true
+        let fit = canyon
+            ? (abs(atlas.extent.height*scale-size.y/1.114)<0.01 && rows==cols &&
+               atlas.lines.filter{$0.kind==6}.count==(atlas.code=="BONI" ? 0:1) &&
+               atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
+            : texas
             ? (abs(atlas.extent.width*scale-size.x/1.114)<0.01 && cols==4608 && rows==2048 &&
                atlas.lines.filter{$0.kind==6}.count==4 && atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
             : (atlas.extent.width*scale>=size.x*0.78 && atlas.extent.height*scale>=size.y*0.51)
-        guard atlas.reliefStep<=(texas ? 16:8), cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
-              atlas.lines.allSatisfy({ $0.kind==0 || (4...6).contains($0.kind) }),
-              atlas.lines.contains(where:{ $0.kind==6 }),
+        guard atlas.reliefStep<=(texas || canyon ? 16:8), cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
+              atlas.lines.allSatisfy({ $0.kind==0 || (canyon && $0.kind==2) || (4...6).contains($0.kind) }),
+              atlas.lines.contains(where:{ $0.kind==(atlas.code=="BONI" ? 5:6) }),
               fit
         else { return [atlas.code+" regional atlas scale or routes"] }
         var failures=[String]()
@@ -406,7 +415,7 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
         }
-        if texas {
+        if texas || canyon {
             let here = s.absolute
             for guide in atlas.guides {
                 s.focusStop(guide.stop)
@@ -485,7 +494,8 @@ private final class RidgeMemory: UserDefaults {
         var issues=try sounds(root)
         let island=CommandLine.arguments.contains("--island-time")
         let bend=CommandLine.arguments.contains("--big-bend")
-        let visits=bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let canyon=CommandLine.arguments.contains("--grand-canyon")
+        let visits=canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -498,7 +508,7 @@ private final class RidgeMemory: UserDefaults {
             }
             if d.code=="HAVO" || d.code=="COCR" { issues+=try volcanicContact(terrain,content) }
             if d.code=="AKAK" { issues+=cascadeContact(terrain) }
-            if d.isIsland || d.isBend { issues+=try regionalAtlas(atlas,g,texas:d.isBend) }
+            if d.isIsland || d.usesSparseRelief { issues+=try regionalAtlas(atlas,g,texas:d.isBend) }
             if d.isBend { issues+=bendContact(terrain) }
             issues+=try photos(atlas)
             issues+=try cases(g,atlas)
@@ -537,16 +547,21 @@ private final class RidgeMemory: UserDefaults {
             driver.explore.installAtlas(atlas)
             precondition(goals.count==atlas.stops.count && Set(goals.map(\.id)).count==goals.count)
             let briefs=PhotoAssignment.evaluate([],atlas:atlas)
-            let assignments=d.code=="ABBT" || d.isIsland || d.isBend ? 4:3
+            let assignments=d.code=="ABBT" || d.isIsland || d.usesSparseRelief ? 4:3
             if briefs.count != assignments+3 || Set(briefs.compactMap(\.stop)).count != assignments {issues.append(d.code+" photo assignments")}
             for stop in atlas.stops {
                 let goal=goals[stop.i],game=driver.freestyle
-                // At photo overlooks the suggested trick is on the
-                // return path. Keep the same starting point, turn the kart
+                // Some tricks use the return path at an overlook or begin
+                // left of center for a slalom. Start at the pin and turn
                 // as directed in its hint and play the inputs normally.
                 let turn:[String:Double]=[
                     "akak-veil":160,"akak-plunge":91,"hilo-stone":312,
-                    "hilo-palm":176,"havo-crest":41,"havo-view":48,"havo-ledge":352
+                    "hilo-palm":176,"havo-crest":41,"havo-view":48,"havo-ledge":352,
+                    "waca-mesa-line":168,"boni-meadow-flight":98,"boni-night-stone":92,
+                    "boni-red-horizon":239,"wupa-skyline-roll":0,"wupa-doney-double":324,
+                    "wupa-red-hill":160,"grca-double-take":168,"grca-horseshoe-turn":310,
+                    "grca-moran-arc":242,"grca-river-bend":174,"grca-tower-road":28,
+                    "waca-last-left":244,"boni-cone-to-cone":114,"wupa-valley-wind":30,
                 ]
                 let heading=turn[goal.id].map { $0 * .pi/180 } ?? stop.heading
                 guard let move=goal.move,goal.point==stop.point,driver.relocate(stop.point,heading:heading) else {
@@ -604,6 +619,37 @@ private final class RidgeMemory: UserDefaults {
                     terrain.ambience(at:[-27655,10423],floor:.infinity).flow<0.25 ||
                     terrain.ambience(at:atlas.stops[11].point,floor:.infinity).flow != 0 {
                     issues.append("Waterfall and mill proximity")
+                }
+                continue
+            }
+            if d.isArizona {
+                var walks=0
+                for stop in atlas.stops where stop.walk != nil {
+                    walks+=1
+                    driver.explore.walking=true
+                    if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.subject)>0.05 ||
+                        g.safe(stop.subject,walking:false) || !g.safe(stop.subject,walking:true) ||
+                        g.wheelFloor(x:stop.subject.x+10320,z:stop.subject.y+1800,cap:.infinity).isFinite {
+                        issues.append(d.code+" path access "+stop.name+" "+driver.explore.mapError)
+                    }
+                    driver.explore.walking=false
+                    if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.point)>0.05 ||
+                       driver.explore.pin != stop.subject {issues.append(d.code+" turnout "+stop.name)}
+                }
+                if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4][d.code] { issues.append(d.code+" missing paired arrivals") }
+                let away=SIMD2<Double>(3045,342)
+                if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
+                if d.code=="GRCA" {
+                    let rim=terrain.ambience(at:atlas.stops[5].point,floor:.infinity)
+                    let wood=terrain.ambience(at:atlas.stops[2].point,floor:.infinity)
+                    let both=terrain.roadAir(atlas.stops[5].point,atlas.stops[2].point)
+                    if !(rim.wind>both.wind && both.wind>wood.wind && rim.leaves<both.leaves &&
+                         both.leaves<wood.leaves && both.rain==1) {issues.append(d.code+" rim ambience")}
+                }
+            }
+            if d.code=="BONI" {
+                if d.courseCode != "SUCR" || d.hasStage || atlas.lines.contains(where:{$0.kind==6}) {
+                    issues.append("Use the original Sunset Crater lap")
                 }
                 continue
             }
@@ -672,7 +718,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",island || bend ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",island || bend || canyon ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

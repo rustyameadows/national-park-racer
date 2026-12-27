@@ -44,7 +44,7 @@
       "evidence": "geography/fieldwork/mojave/amboy/README.md",
       "detail": "web/gpu/parks/mojave/README.md",
       "groups": ["common", "race", "explore", "streamed", "desert", "mojave", "cartography"],
-      "aliases": ["Route 66", "Amboy", "Bristol Ditch", "Amboy Crater National Natural Landmark", "North Rim", "Crater Road", "Trailhead", "Crater Overlook", "Basalt Narrows", "West Breach", "Crater Floor", "South Rim", "Rail Crossing", "Southern Flow", "Amboy North Rim", "Amboy South Rim", "Amboy Crater North Rim", "Amboy Crater South Rim", "Amboy Trailhead", "Amboy Crater Trailhead", "Amboy Crater Overlook", "Amboy Crater Floor", "Amboy Crater Road", "Amboy Crater West Breach"],
+      "aliases": ["Route 66", "Amboy", "Bristol Ditch", "Amboy Crater National Natural Landmark", "North Rim", "Crater Road", "Trailhead", "Crater Overlook", "Basalt Narrows", "West Breach", "Crater Floor", "Rail Crossing", "Southern Flow", "Amboy North Rim", "Amboy South Rim", "Amboy Crater North Rim", "Amboy Crater South Rim", "Amboy Trailhead", "Amboy Crater Trailhead", "Amboy Crater Overlook", "Amboy Crater Floor", "Amboy Crater Road", "Amboy Crater West Breach"],
       "area": "amboy"
     },
     "KELS": {
@@ -143,6 +143,50 @@
       "detail": "web/gpu/parks/island_time/README.md",
       "groups": ["common", "race", "island", "cartography", "chain-of-craters"],
       "aliases": ["Hōlei Pali", "Hōlei Sea Arch", "Maunaulu", "Puhimau Crater", "Kealakomo", "COCR", "Chain of Craters", "Pali descent"]
+    },
+    "WACA": {
+      "name": "Walnut Canyon",
+      "race": "Pines to the rim",
+      "explore": "Walnut Canyon",
+      "district": "WACA",
+      "area": "walnut-canyon",
+      "evidence": "docs/road-trips/research/walnut-canyon/brief.md",
+      "detail": "web/gpu/parks/grand_canyon/README.md",
+      "groups": ["common", "race", "canyon", "cartography", "walnut-canyon"],
+      "aliases": ["Walnut Canyon National Monument", "Walnut Canyon Road", "Pines to the rim", "Rim Trail", "Island ridge", "Flagstaff"]
+    },
+    "SUCR": {
+      "name": "Sunset Crater Volcano",
+      "race": "Lava Flow Trail",
+      "explore": "Sunset Crater Volcano",
+      "district": "BONI",
+      "area": "sunset-crater",
+      "evidence": "docs/road-trips/research/sunset-crater/brief.md",
+      "detail": "web/gpu/parks/grand_canyon/README.md",
+      "groups": ["common", "race", "canyon", "cartography", "sunset-crater", "tour", "circuit"],
+      "aliases": ["Sunset Crater Volcano National Monument", "Bonito Lava Flow and Sunset Crater Volcano", "Sunset Crater", "BONI", "Cinder Hills Overlook", "Lava Flow Trail", "Bonito Lava Flow", "Bonito Meadow", "O’Leary Peak", "Lenox Crater"]
+    },
+    "WUPA": {
+      "name": "Wupatki",
+      "race": "Doney climb",
+      "explore": "Wupatki",
+      "district": "WUPA",
+      "area": "wupatki",
+      "evidence": "docs/road-trips/research/wupatki/brief.md",
+      "detail": "web/gpu/parks/grand_canyon/README.md",
+      "groups": ["common", "race", "canyon", "cartography", "wupatki"],
+      "aliases": ["Wupatki National Monument", "Doney Mountain", "Doney climb", "Loop Road", "Painted Desert", "Wupatki visitor center", "Woodhouse Mesa"]
+    },
+    "GRCA": {
+      "name": "Grand Canyon South Rim",
+      "race": "Grandview Point",
+      "explore": "Grand Canyon South Rim",
+      "district": "GRCA",
+      "area": "grand-canyon-south-rim",
+      "evidence": "docs/road-trips/research/grand-canyon-south-rim/brief.md",
+      "detail": "web/gpu/parks/grand_canyon/README.md",
+      "groups": ["common", "race", "canyon", "cartography", "grand-canyon-south-rim"],
+      "aliases": ["Grand Canyon National Park", "Grand Canyon", "Grand Canyon National Park South Rim", "Grandview Point", "Desert View Drive", "Moran Point", "Lipan Point", "Navajo Point", "Duck on a Rock", "Vishnu Temple", "Horseshoe Mesa", "Desert View Watchtower"]
     },
     "BOQU": {
       "name": "Boquillas Canyon",
@@ -253,15 +297,6 @@
       "groups": ["common", "race", "tour", "circuit", "cartography"],
       "aliases": ["Rocky Mountain National Park", "Bear Lake and the Continental Divide"]
     },
-    "SUCR": {
-      "name": "Sunset Crater Volcano",
-      "race": "Lava Flow Trail",
-      "explore": null,
-      "evidence": "geography/tour/routes/SUCR.json",
-      "detail": "geography/tour/terrain/SUCR/info.json",
-      "groups": ["common", "race", "tour", "circuit", "cartography"],
-      "aliases": ["Sunset Crater Volcano National Monument", "Bonito Lava Flow and Sunset Crater Volcano", "Sunset Crater"]
-    },
     "WHSA": {
       "name": "White Sands",
       "race": "Dune Life Nature Trail",
@@ -282,6 +317,30 @@
     }
   },
   "groups": {
+    "canyon": {
+      "read": ["geography/fieldwork/grand-canyon-country/README.md", "docs/road-trips/research/trip/grand-canyon-country/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/grand_canyon/README.md"],
+      "evidence": ["geography/fieldwork/grand-canyon-country/study.json", "geography/fieldwork/grand-canyon-country/data/*", "geography/fieldwork/grand-canyon-country/profiles/*", "geography/fieldwork/grand-canyon-country/maps/{area}.geojson", "geography/fieldwork/grand-canyon-country/maps/{area}.webp", "geography/fieldwork/grand-canyon-country/maps/network.geojson", "geography/fieldwork/grand-canyon-country/maps/layers.json", "geography/fieldwork/grand-canyon-country/imagery/*.json", "geography/fieldwork/grand-canyon-country/terrain/grids.json"],
+      "build": ["geography/fieldwork/grand-canyon-country/*.py", "geography/fieldwork/grand-canyon-country/requirements.txt", "web/gpu/parks/grand_canyon/*.py", "web/gpu/parks/grand_canyon/requirements.txt", "web/gpu/parks/grand_canyon/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/ArizonaSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Arizona.h", "apple/Platform/GrandviewMusic.swift", "apple/Audio/grandview_*.m4a", "apple/Tools/grandview/score.py", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/GrandCanyon4K.sh", "apple/Tests/GrandviewMusic*", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "bible": ["bible/src/canyon.mjs", "bible/assets/canyon/*.webp", "bible/movies/grand-canyon-country.mp4", "bible/music/grandview.m4a", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/measurements/canyon-*.json", "bible/atlas/grand-canyon-country*.webp", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs"]
+    },
+    "walnut-canyon": {
+      "evidence": ["geography/fieldwork/grand-canyon-country/terrain/walnut-*", "geography/fieldwork/grand-canyon-country/imagery/flagstaff.tif", "geography/fieldwork/grand-canyon-country/maps/flagstaff.webp", "geography/fieldwork/grand-canyon-country/maps/flagstaff-relief.webp", "geography/fieldwork/grand-canyon-country/imagery/pine.webp", "geography/fieldwork/grand-canyon-country/imagery/island.webp", "geography/fieldwork/grand-canyon-country/imagery/walnut-2023.webp", "geography/fieldwork/grand-canyon-country/plates/waca0.webp", "geography/fieldwork/grand-canyon-country/plates/wacavc1.webp", "geography/fieldwork/grand-canyon-country/plates/waca5.webp", "geography/fieldwork/grand-canyon-country/plates/wacavc0.webp"]
+    },
+    "sunset-crater": {
+      "evidence": ["geography/fieldwork/grand-canyon-country/terrain/loop-*", "geography/fieldwork/grand-canyon-country/imagery/north.tif", "geography/fieldwork/grand-canyon-country/maps/north.webp", "geography/fieldwork/grand-canyon-country/maps/north-relief.webp", "geography/fieldwork/grand-canyon-country/maps/painted-drive.webp", "geography/fieldwork/grand-canyon-country/maps/grass-drive.webp", "geography/fieldwork/grand-canyon-country/maps/doney-drive.webp", "geography/fieldwork/grand-canyon-country/imagery/lava.webp", "geography/fieldwork/grand-canyon-country/imagery/bonito.webp", "geography/fieldwork/grand-canyon-country/imagery/overlook.webp", "geography/fieldwork/grand-canyon-country/imagery/approach.webp", "geography/fieldwork/grand-canyon-country/imagery/cinders.webp", "geography/fieldwork/grand-canyon-country/imagery/lava-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/cinder-2023.webp", "geography/fieldwork/grand-canyon-country/plates/np6.webp", "geography/fieldwork/grand-canyon-country/plates/sucr1.webp", "geography/fieldwork/grand-canyon-country/plates/np3.webp", "geography/fieldwork/grand-canyon-country/plates/np5.webp", "geography/fieldwork/grand-canyon-country/plates/sucr2.webp", "geography/fieldwork/grand-canyon-country/plates/sucrvc0.webp", "geography/tour/routes/SUCR.json", "geography/tour/terrain/SUCR/info.json"]
+    },
+    "wupatki": {
+      "evidence": ["geography/fieldwork/grand-canyon-country/terrain/loop-*", "geography/fieldwork/grand-canyon-country/imagery/north.tif", "geography/fieldwork/grand-canyon-country/maps/north.webp", "geography/fieldwork/grand-canyon-country/maps/north-relief.webp", "geography/fieldwork/grand-canyon-country/maps/painted-drive.webp", "geography/fieldwork/grand-canyon-country/maps/grass-drive.webp", "geography/fieldwork/grand-canyon-country/maps/doney-drive.webp", "geography/fieldwork/grand-canyon-country/imagery/painted.webp", "geography/fieldwork/grand-canyon-country/imagery/saddle.webp", "geography/fieldwork/grand-canyon-country/imagery/descent.webp", "geography/fieldwork/grand-canyon-country/imagery/valley.webp", "geography/fieldwork/grand-canyon-country/imagery/wupatki.webp", "geography/fieldwork/grand-canyon-country/imagery/doney.webp", "geography/fieldwork/grand-canyon-country/imagery/grass.webp", "geography/fieldwork/grand-canyon-country/imagery/citadel.webp", "geography/fieldwork/grand-canyon-country/imagery/saddle-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/visitor-2023.webp", "geography/fieldwork/grand-canyon-country/plates/np27.webp", "geography/fieldwork/grand-canyon-country/plates/wupavc1.webp", "geography/fieldwork/grand-canyon-country/plates/wupavc0.webp", "geography/fieldwork/grand-canyon-country/plates/wupavc3.webp", "geography/fieldwork/grand-canyon-country/plates/np25.webp", "geography/fieldwork/grand-canyon-country/plates/np28.webp", "geography/fieldwork/grand-canyon-country/plates/wupa3.webp"]
+    },
+    "grand-canyon-south-rim": {
+      "evidence": ["geography/fieldwork/grand-canyon-country/terrain/rim-*", "geography/fieldwork/grand-canyon-country/imagery/south.tif", "geography/fieldwork/grand-canyon-country/maps/south.webp", "geography/fieldwork/grand-canyon-country/maps/south-relief.webp", "geography/fieldwork/grand-canyon-country/maps/lipan-drive.webp", "geography/fieldwork/grand-canyon-country/maps/moran-drive.webp", "geography/fieldwork/grand-canyon-country/imagery/lipan.webp", "geography/fieldwork/grand-canyon-country/imagery/grandview.webp", "geography/fieldwork/grand-canyon-country/imagery/moran.webp", "geography/fieldwork/grand-canyon-country/imagery/duck.webp", "geography/fieldwork/grand-canyon-country/imagery/west.webp", "geography/fieldwork/grand-canyon-country/imagery/grapevine.webp", "geography/fieldwork/grand-canyon-country/imagery/buggeln.webp", "geography/fieldwork/grand-canyon-country/imagery/red.webp", "geography/fieldwork/grand-canyon-country/imagery/tusayan.webp", "geography/fieldwork/grand-canyon-country/imagery/east.webp", "geography/fieldwork/grand-canyon-country/imagery/grandview-2021.webp", "geography/fieldwork/grand-canyon-country/imagery/grandview-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/lipan-2021.webp", "geography/fieldwork/grand-canyon-country/imagery/lipan-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/right-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/apron-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/tower-2023.webp", "geography/fieldwork/grand-canyon-country/imagery/moran-2023.webp", "geography/fieldwork/grand-canyon-country/plates/np42.webp", "geography/fieldwork/grand-canyon-country/plates/np31.webp", "geography/fieldwork/grand-canyon-country/plates/np43.webp", "geography/fieldwork/grand-canyon-country/plates/np44.webp", "geography/fieldwork/grand-canyon-country/plates/np45.webp", "geography/fieldwork/grand-canyon-country/plates/grca2.webp", "geography/fieldwork/grand-canyon-country/plates/grca4.webp"],
+      "build": ["apple/Tools/grandview/*"],
+      "game": ["apple/Audio/grandview_*.m4a", "apple/Platform/GrandviewMusic.swift"],
+      "review": ["apple/Tests/GrandviewMusic*"],
+      "bible": ["bible/music/grandview.m4a"]
+    },
     "bend": {
       "read": ["geography/fieldwork/big-bend/README.md", "docs/road-trips/research/trip/far-west-texas/brief.md", "docs/road-trips/research/area/big-bend/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/big_bend/README.md"],
       "evidence": ["geography/fieldwork/big-bend/study.json", "geography/fieldwork/big-bend/data/*", "geography/fieldwork/big-bend/profiles/*", "geography/fieldwork/big-bend/terrain/*", "geography/fieldwork/big-bend/maps/{area}.geojson", "geography/fieldwork/big-bend/maps/{area}.webp", "geography/fieldwork/big-bend/maps/relief.webp", "geography/fieldwork/big-bend/maps/aerial.webp", "geography/fieldwork/big-bend/maps/layers.json", "geography/fieldwork/big-bend/maps/greenness.tif", "geography/fieldwork/big-bend/maps/{lower}-*.webp", "geography/fieldwork/big-bend/maps/network.geojson", "geography/fieldwork/big-bend/imagery/*.json", "geography/fieldwork/big-bend/imagery/cover.tif"],

@@ -10,26 +10,32 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case boquillas = "boquillas-canyon", chisos = "chisos-basin", ross = "ross-maxwell", elena = "santa-elena-canyon"
 
+    case walnut = "walnut-canyon", sunset = "sunset-crater", wupatki = "wupatki", grandview = "grand-canyon-south-rim"
+
     var index:Int { Self.allCases.firstIndex(of:self)! }
     var island:Bool { (7...10).contains(index) }
-    var bend:Bool { index>=11 }
+    var bend:Bool { (11...14).contains(index) }
+    var arizona:Bool { (15...18).contains(index) }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
         "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
-        "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon"][index] }
+        "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon",
+        "Walnut Canyon","Sunset Crater Volcano","Wupatki","Grand Canyon South Rim"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
         "Hāmākua Coast · Rainforest loop","Waiākea Peninsula · Liliʻuokalani Gardens",
         "Hawaiʻi Volcanoes · Summit","Hawaiʻi Volcanoes · Hōlei Pali to the Pacific",
         "Big Bend National Park · Texas","Big Bend National Park · Texas",
-        "Big Bend National Park · Texas","Big Bend National Park · Texas"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32][index] }
+        "Big Bend National Park · Texas","Big Bend National Park · Texas",
+        "Walnut Canyon National Monument · Arizona","Sunset Crater Volcano National Monument · Arizona",
+        "Wupatki National Monument · Arizona","Grand Canyon National Park · Arizona"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -143,6 +149,37 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(7205,"Canyon overlook","Look up to see where the river cuts through the escarpment."),
              Stop(7492,"Old Maverick","The gravel road circles back to the top of Ross Maxwell."),
              Stop(7950,"Santa Elena","Follow the footpath from the parking loop to the riverbank.")]
+        case .walnut:
+            [Stop(0,"Pines to the rim","Enter the forest on Walnut Canyon Road."),
+             Stop(416,"Pine bend","Take the long curve under the branches."),
+             Stop(1656,"The rise","Let the incline bring the speed down."),
+             Stop(2170,"The clearing","The view opens for a moment in the pines."),
+             Stop(3100,"Juniper bend","Follow the lower trees into the turn."),
+             Stop(4210,"West turn","Set up for the final sweep."),
+             Stop(4455,"Rim approach","The visitor loop and Rim Trail continue in Explore.")]
+        case .sunset:
+            [Stop(0,"Lava Flow Trail","The original circuit returns for a short lap."),
+             Stop(270,"Dark ground","Look for the bend against the lava."),
+             Stop(545,"On the flow","Settle the kart between turns."),
+             Stop(966,"The climb","Keep momentum up the last pitch."),
+             Stop(1028,"Western hairpin","Make room for the tight return."),
+             Stop(1090,"The line","Drive to Cinder Hills in Explore.")]
+        case .wupatki:
+            [Stop(0,"Open grass","Start across the open valley."),
+             Stop(790,"Red ground","The road turns across the low country."),
+             Stop(1652,"Visitor turn","Stay on the main road past the public turn."),
+             Stop(3005,"Grassland","Watch for Doney Mountain to the west."),
+             Stop(4690,"Long grade","The road begins to climb."),
+             Stop(6906,"The shelf","Carry speed into the steepest pitch."),
+             Stop(8700,"Doney climb","Look back across the desert in Explore.")]
+        case .grandview:
+            [Stop(0,"Desert View Drive","Run east along the wooded rim."),
+             Stop(1100,"Pine shade","Stay with the road through the trees."),
+             Stop(2550,"The ridge","Climb toward the high country."),
+             Stop(4342,"The rise","The road lifts through the pines."),
+             Stop(6797,"Grandview turn","Brake for the sharp left off the main drive."),
+             Stop(7370,"Last trees","Follow the spur down to the point."),
+             Stop(7825,"Grandview Point","The canyon opens beyond the checkered line.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

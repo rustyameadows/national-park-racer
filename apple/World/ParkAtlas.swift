@@ -16,6 +16,24 @@ struct ParkAtlas: @unchecked Sendable {
         let view: Double?
         let minutes, elevation: Int?
         var point: Point { Point(x,z) }
+
+        // A named overlook and its parking loop can be hundreds of
+        // metres apart. Keep the public footway out of the kart network.
+        struct Walk: Decodable, Sendable {
+            let x, z, heading: Double
+            var point: Point { Point(x,z) }
+        }
+        let walk: Walk?
+        var subject: Point { walk?.point ?? point }
+        func arrival(walking: Bool) -> Point { walking ? subject:point }
+        func bearing(walking: Bool) -> Double { walking ? (walk?.heading ?? heading):heading }
+        func detail(walking: Bool) -> String {
+            guard walk != nil else { return sub }
+            return walking ? sub : "Park at the turnout  ·  Choose Walk to start on the path"
+        }
+        func squaredDistance(to p: Point) -> Double {
+            min(simd_distance_squared(point,p),simd_distance_squared(subject,p))
+        }
     }
     struct Landmark: Decodable, Sendable {
         let name: String
@@ -104,7 +122,7 @@ struct ParkAtlas: @unchecked Sendable {
     struct RoadPoint: Sendable {
         let point:Point, heading:Double, name:String, kind:Int, distance:Double
     }
-    /// Island and Texas districts carry an indexed relief sheet. The full
+    /// Island and sparse districts carry an indexed relief sheet. The full
     /// overview remains available at every zoom. The route picker, loaded
     /// map and offscreen capture all read the same north-up pixels.
     private struct Paper: Decodable {
@@ -125,6 +143,7 @@ struct ParkAtlas: @unchecked Sendable {
             let f=try JSONDecoder().decode(Header.self,from:content.manifest(code+"-ridge")).horizon
             guard f.valid, f.unit==0.0625 else {throw ParkContentError.invalid("Atlas horizon")}
             let field=try content.load(f.field)
+            let canyon=DesertDistrict.find(code)?.isArizona == true
             let w=(f.width-1)/4,h=(f.depth-1)/4
             var values=[UInt8](repeating:0,count:w*h)
             field.withUnsafeBytes { raw in
@@ -135,7 +154,9 @@ struct ParkAtlas: @unchecked Sendable {
                         let dx=Int(v[i+2])-Int(v[i-2])
                         let dz=Int(v[i+2*f.width])-Int(v[i-2*f.width])
                         let shade=7.5+7.5*tanh((0.82*Double(dx)+0.57*Double(dz))*(3.8/2048))
-                        let tint=min(3,max(0,(Int(v[i])-31808)/4800))
+                        let tint=canyon
+                            ? min(10,max(3,(Int(v[i])-9600)/3100))
+                            : min(3,max(0,(Int(v[i])-31808)/4800))
                         values[z*w+x]=UInt8(16*tint+Int(shade.rounded()))
                     }
                 }
@@ -199,7 +220,7 @@ struct ParkAtlas: @unchecked Sendable {
             outline.contains(CGPoint(x:p.x,y:p.y),using:.evenOdd)
     }
     func nearestStop(_ p:Point,onlyCamp:Bool = false) -> Int {
-        (onlyCamp ? campStops:stops).min { simd_distance_squared(p,$0.point)<simd_distance_squared(p,$1.point) }?.i ?? 0
+        (onlyCamp ? campStops:stops).min { $0.squaredDistance(to:p)<$1.squaredDistance(to:p) }?.i ?? 0
     }
     /// Overlapping routes share road geometry. A driver who takes the
     /// wheel keeps their chosen route while still facing down that road.
@@ -294,14 +315,19 @@ struct ParkAtlas: @unchecked Sendable {
         }
         self.lines = lines; outline = path.copy()!
         extent = path.boundingBoxOfPath
-        guard d.stops.allSatisfy({ path.contains(CGPoint(x:$0.x,y:$0.z),using:.evenOdd) }),
+        guard d.stops.allSatisfy({ stop in
+            guard path.contains(CGPoint(x:stop.x,y:stop.z),using:.evenOdd) else { return false }
+            guard let walk=stop.walk else { return true }
+            return district?.isArizona == true && walk.heading.isFinite &&
+                path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<600
+        }),
               d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) })
         else { throw error }
-        if district?.isIsland == true || district?.isBend == true {
+        if district?.isIsland == true || district?.usesSparseRelief == true {
             guard let paper=d.paper else { throw error }
             relief = try paper.draw(content,d.bounds)
             reliefStep=Double(paper.step)
-            backdrop = district?.isBend == true ? try paper.distantRelief(content,code:code) : nil
+            backdrop = district?.usesSparseRelief == true ? try paper.distantRelief(content,code:code) : nil
         } else {
             guard let image=SkullRockMap.relief(try content.load(d.ridges),width:cols*16+1,height:rows*16+1,step:128)
             else { throw error }

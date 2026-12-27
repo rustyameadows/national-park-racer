@@ -37,7 +37,10 @@ struct Course: Sendable {
         Course("BOQU","Boquillas Canyon","Texas","Big Bend  ·  Canyon road  ·  3.42 mi"),
         Course("CHIS","Chisos Basin","Texas","Big Bend  ·  Panther Pass  ·  3.90 mi"),
         Course("ROSS","Ross Maxwell Scenic Drive","Texas","Big Bend  ·  Sotol descent  ·  4.86 mi"),
-        Course("ELEN","Santa Elena Canyon","Texas","Big Bend  ·  River bends  ·  4.94 mi")
+        Course("ELEN","Santa Elena Canyon","Texas","Big Bend  ·  River bends  ·  4.94 mi"),
+        Course("WACA","Walnut Canyon","Arizona","Pines to the rim  ·  2.77 mi"),
+        Course("WUPA","Wupatki","Arizona","Doney climb  ·  5.41 mi"),
+        Course("GRCA","Grand Canyon South Rim","Arizona","Grandview Point  ·  4.86 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.

@@ -55,8 +55,8 @@ import SwiftUI
         func verifyTrip(_ series:[DesertDistrict]) throws {
             sample() // Start from a released controller, including standalone series checks.
             let districts=series.map(\.code)
-            let codes=districts.map { $0=="SMKY" ? "GRSM":$0 }
-            let name=series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
+            let codes=series.map(\.courseCode)
+            let name=series[0].isArizona ? "Grand Canyon Country":series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
             state.wantsPad=false
             state.outings.panel=nil
             state.victory=false
@@ -132,6 +132,7 @@ import SwiftUI
             try check(state.tripLeg(state.opening)==nil,"Studio loading")
             state.screen(.desk)
         }
+        if CommandLine.arguments.contains("--grand-canyon") { try verifyTrip(DesertDistrict.grandCanyon); return }
         if CommandLine.arguments.contains("--big-bend") { try verifyTrip(DesertDistrict.bigBend); return }
         if CommandLine.arguments.contains("--island-time") { try verifyTrip(DesertDistrict.islandTime); return }
         if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(DesertDistrict.blueRidge); return }
@@ -195,7 +196,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 21,"existing races on itineraries")
+        try check(available == 24,"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -203,16 +204,16 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
-        try check(road.selected.race=="ELEN" && road.directoryRange.contains(road.index),"Last race off screen")
-        try capture("Santa Elena on the race map")
+        try check(road.selected.race=="GRCA" && road.directoryRange.contains(road.index),"Last race off screen")
+        try capture("Grand Canyon on the race map")
         road.input(.right)
-        try check(road.pins.count == 20 && road.pins.filter({ $0.explore != nil }).count == 19,"Explore areas")
+        try check(road.pins.count == 24 && road.pins.filter({ $0.explore != nil }).count == 23,"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
         road.input(.accept)
         try check(destination == .explore("VOGS"),"Southern Utah launch")
-        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge+DesertDistrict.islandTime+DesertDistrict.bigBend
+        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge+DesertDistrict.islandTime+DesertDistrict.bigBend+DesertDistrict.grandCanyon
         for d in districts {
             guard let row=road.pins.firstIndex(where: { $0.explore==d.code }) else {
                 throw ParkContentError.invalid("Missing Explore stop "+d.code)
@@ -221,10 +222,10 @@ import SwiftUI
             road.input(.accept)
             try check(destination == .explore(d.code),"Explore launch from map")
             road.input(.west)
-            try check(destination == .race(d.code=="SMKY" ? "GRSM":d.code),"Race launch from map")
+            try check(destination == .race(d.courseCode),"Race launch from map")
         }
-        try check(road.selected.explore=="ELEN" && road.directoryRange.contains(road.index),"Last area off screen")
-        try capture("Santa Elena on the Explore map")
+        try check(road.selected.explore=="GRCA" && road.directoryRange.contains(road.index),"Last area off screen")
+        try capture("Grand Canyon on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -438,9 +439,9 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
-        for series in [DesertDistrict.blueRidge,DesertDistrict.islandTime,DesertDistrict.bigBend] {
+        for series in [DesertDistrict.blueRidge,DesertDistrict.islandTime,DesertDistrict.bigBend,DesertDistrict.grandCanyon] {
             let visits=series.map(\.code)
-            let codes=visits.map { $0=="SMKY" ? "GRSM":$0 }
+            let codes=series.map(\.courseCode)
             for i in codes.indices {
                 let source=Course.all.firstIndex { $0.code==codes[i] }!
                 let next=i+1<codes.count

@@ -1,0 +1,55 @@
+# Grand Canyon Country · Arizona
+
+[Trip 09](../../../../docs/road-trips/research/trip/grand-canyon-country/brief.md) · [Source archive](../../../../geography/fieldwork/grand-canyon-country/README.md) · [World](http://127.0.0.1:4178/world/trips/grand-canyon-country/)
+
+| Park | Race | Explore |
+|---|---|---|
+| Walnut Canyon National Monument | WACA · 4.455 km stage from the north forest to the visitor loop | Drive the entrance road. Leave the kart at the loop for the patio and two upper paths. |
+| Sunset Crater Volcano National Monument | SUCR · 1.090 km circuit × 3 · original Lava Flow lap | BONI · south end of Loop Road, the lava flow and Cinder Hills |
+| Wupatki National Monument | WUPA · 8.700 km stage climbing toward Doney | The other end of the same road. Cross the grasslands and return to the pines. |
+| Grand Canyon National Park | GRCA · 7.825 km stage from Desert View Drive to Grandview Point | Drive east to Desert View. Walk the last stretch at Grandview, Moran, Lipan and the Watchtower. |
+
+Distances follow the timed centreline in plan. Each race ends locally. There is a separate untimed drive in each direction on the full 55.6 km Loop Road. Both use exactly the same height field, surface, objects, sky and collision. The guided portions begin 42 m inside the road and cover 55.516 km.
+
+## From field observation to play
+
+- [Route assembly](country.py) converts the three [survey frames](../../../../geography/fieldwork/grand-canyon-country/paths.py) to local metres. X points east and Z south, with height relative to 2,100 m. Only the race presentation scales these measurements. Preserve the original SUCR origin, scale and station order. [The rotating preview](atlas.py) places the lap in its regional context. The in-car map leaves the footway untimed. Racing still loads the original course.
+- [Terrain](plateau.py) and [exposure](exposure.py) use 3,374 close inserts at 2 m, regional relief at 16 m and distant relief at 32 m. The Colorado follows the hydrographic polygons. [Arizona.h](../../../../apple/Renderer/Arizona.h) shades the cliffs by elevation and slope, then filters the bands as the eye retreats. The colours, vegetation, water level and shape of each shelf are art decisions.
+- [Trees and grasses](botany.py), [limestone](limestone.py), [placements](scatter.py) and [local shade](shade.py) use shared, seeded world coordinates. The canopy, surface and road are sampled before planting. Inspect each resolution of a crown against the neighbouring silhouettes. Keep the opening across Grandview narrow enough for the player to discover the canyon on the turn. The moving finish shot runs after the timing line.
+- [Buildings and rock silhouettes](buildings.py) include the Desert View Watchtower and Duck on a Rock. The field archive preserves aerials, laser returns and photo credits. Volumes, signs, benches, trees and walkable surfaces are interpretations. Keep the kart, collectibles, challenges and drive guides away from ancestral places. In particular, keep the Wupatki stage on Loop Road and the Walnut Canyon walks above the cliff dwellings. No game route is a navigation or access guide.
+- [Arrivals and returns](journeys.py) distinguish a parking position from a walk. Each of four manifests has eleven stops, four drives, four photo stops and five Lost & Found cases. [View rows](cameras.json) give eye X/Z, target X/Z, height above local ground, pitch and vertical field of view in degrees. The first fifteen follow the selector. The sixteenth is the place card. Test a stop in the player camera as well as the composed view.
+
+## Offline rebuild
+
+Use Python 3.14 with the [field packages](requirements.txt) and Node. Run at the root, with a fresh folder outside the repository. The committed terrain, control points and images suffice for a rebuild without redownloading government datasets.
+
+```sh
+az=web/gpu/parks/grand_canyon
+work="$(mktemp -d)"
+python3 -m venv "$work/env"
+. "$work/env/bin/activate"
+python -m pip install -r "$az/requirements.txt"
+python -B geography/fieldwork/grand-canyon-country/verify.py --replay
+python -B "$az/bake.py" "$work/raw" --surveys "$work/ArizonaSurveys.bin"
+cmp "$work/ArizonaSurveys.bin" apple/Assets/ArizonaSurveys.bin
+python -B web/gpu/parks/blue_ridge/export.py "$work/raw" "$work/game"
+python -B web/gpu/assetio.py stage "$work/game" "$work/staged"
+python -B "$az/verify.py" --bundles "$work/staged/bundles"
+python -B web/gpu/assetio.py verify --tracked --game "$work/game"
+```
+
+[Verification](verify.py) compares the fitted lines and the packed buffers, including every shared 2 m edge, lane spacing, surface contacts, arrivals, parking, the 132,180 guide samples in each direction, and the [book profiles](../../../../bible/measurements/canyon-lines.json). The largest horizontal stage transfer difference is 0.017 m. The maximum change in wheel height at survey stations is 0.266 m. See the field archive for the much larger uncertainties in the original ground, road fit and line of sight.
+
+After edits, review the staged catalogues and shared pages following [the asset conventions](../../../../AGENTS.md). Review the elevation comparison before refreshing it with `python -B "$az/verify.py" --write`. Keep [ArizonaSurveys.bin](../../../../apple/Assets/ArizonaSurveys.bin) and the [preview checksum](../../../../apple/Platform/RoadTerrain.swift) together. Regenerate the project when adding new sources.
+
+```sh
+apple/Tools/build.sh --generate
+app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
+apple/Tests/RoadTripTests.sh
+apple/Tests/BlueRidge.sh "$app/Contents/Resources"
+apple/Tests/GrandCanyon4K.sh "$app" "$work/review"
+python -B apple/Tools/ridge_cards.py "$work/review/Angles" --app "$app" --grand-canyon --encode-only --compare
+python -B apple/Tools/check_coverage.py "$app" --require-clean --require-grand-canyon
+```
+
+Use the cold camera pass for the 64 card comparisons. Drive and weather passes have already advanced the clock. If refreshing the cards, inspect the original 3840 × 2160 views, run the same card command without `--compare` and rebuild the app. Keep the captures and local release products out of Git. See the [bible workflow](../../../../bible/README.md) for films, diagrams and timings.

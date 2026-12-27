@@ -209,20 +209,27 @@
       "stops": [
         {
           "id": "walnut-canyon",
-          "name": "Walnut Canyon"
+          "name": "Walnut Canyon",
+          "race": "WACA",
+          "explore": "WACA"
         },
         {
           "id": "sunset-crater",
           "name": "Sunset Crater Volcano",
-          "race": "SUCR"
+          "race": "SUCR",
+          "explore": "BONI"
         },
         {
           "id": "wupatki",
-          "name": "Wupatki"
+          "name": "Wupatki",
+          "race": "WUPA",
+          "explore": "WUPA"
         },
         {
           "id": "grand-canyon-south-rim",
-          "name": "Grand Canyon South Rim"
+          "name": "Grand Canyon South Rim",
+          "race": "GRCA",
+          "explore": "GRCA"
         }
       ]
     },

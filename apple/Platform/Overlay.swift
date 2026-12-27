@@ -859,7 +859,7 @@ private extension Overlay {
                         VStack(alignment:.leading,spacing:7) {
                             label(site.park)
                             Text(state.selectedRegionStop?.name ?? site.title).font(fast(42)).lineLimit(2).minimumScaleFactor(0.72)
-                            Text(state.selectedRegionStop?.sub ?? (site.code == "JOTR" ? "Choose a start below or open the park atlas.":site.note)).font(deskFont(18)).lineLimit(2).minimumScaleFactor(0.8)
+                            Text(state.selectedRegionStop?.detail(walking:state.visitMode==1) ?? (site.code == "JOTR" ? "Choose a start below or open the park atlas.":site.note)).font(deskFont(18)).lineLimit(2).minimumScaleFactor(0.8)
                         }.padding(25)
                     }.frame(height:276).clipShape(RoundedRectangle(cornerRadius:20))
                         .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(sand,lineWidth:4))
@@ -897,7 +897,7 @@ private extension Overlay {
                         Choice(state,i) {
                             HStack(spacing:10) {
                                 let district=DesertDistrict.find(row.code)
-                                Image(systemName:district?.isBend == true ? "sun.max.fill":district?.isIsland == true ? "water.waves":district != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:26)
+                                Image(systemName:district?.isArizona == true ? "mountain.2.fill":district?.isBend == true ? "sun.max.fill":district?.isIsland == true ? "water.waves":district != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:26)
                                 Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer()
                                 Text(row.park == "Hawaiʻi Volcanoes National Park" ? "Hawaiʻi Island":row.park).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)

@@ -172,7 +172,7 @@ final class RidgeDraws {
             }
             return rows
         }
-        windows = Self.windows(for: cells, enabled: district.isBend)
+        windows = Self.windows(for: cells, enabled: district.usesSparseRelief)
         var grid=[UInt16]()
         for z in 0..<32 {
             for x in 0..<32 {

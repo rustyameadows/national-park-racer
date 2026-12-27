@@ -772,7 +772,8 @@ extension SkullRockGround {
     }
     func safe(_ p: SIMD2<Double>, walking: Bool, below:Double = .infinity) -> Bool {
         let r = walking ? 0.27:0.42
-        guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r), !deep(p,below:below), normal(p,below:below).y>0.79,
+        guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r),
+              ridge?.permits(p,walking:walking) != false, !deep(p,below:below), normal(p,below:below).y>0.79,
               normal(p,span:0.43,below:below).y>0.735 else { return false }
         let x = p.x+10320, z = p.y+1800
         let h = (ridge?.sample(p,cap:below).h ?? elevation(p))+46
@@ -1025,7 +1026,9 @@ extension SkullRockGround {
             let p=regionPoint(x,z)
             guard x.isFinite,z.isFinite,ridge.gap(p)>0 else {return .nan}
             if cap.isFinite && simd_distance_squared(p,ridge.push(p,radius:0.085,limit:cap-yBias))>1e-10 {return .nan}
-            return ridge.sample(p,cap:cap-yBias).h+yBias
+            let hit=ridge.sample(p,cap:cap-yBias)
+            guard ridge.permits(p,walking:false,surface:hit.kind) else {return .nan}
+            return hit.h+yBias
         }
         guard let area else { return localFloor(x:x,z:z) }
         let p = regionPoint(x,z)

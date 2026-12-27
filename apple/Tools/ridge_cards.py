@@ -22,7 +22,7 @@ def encode(pair):
     if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', header[16:24]) != (3840,2160):
         raise ValueError(f'Expected a native 4K render in {source}')
     target.parent.mkdir(exist_ok=True,parents=True)
-    # Preserve small contours in the Big Bend long views. Use the same
+    # Preserve small contours in the Big Bend and Grand Canyon long views. Use the same
     # quality for both draws so the reference check covers the encoder.
     options=['-sharp_yuv','-q','94'] if high_detail else ['-q','88']
     subprocess.run(['cwebp','-quiet','-m','5',*options,str(source),'-o',str(target)], check=True)
@@ -57,6 +57,7 @@ def main():
     parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
     parser.add_argument('--app',type=Path,default=APP)
     parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
+    parser.add_argument('--grand-canyon',action='store_true',help='Capture the Grand Canyon Country itinerary')
     parser.add_argument('--big-bend',action='store_true',help='Capture the Far West Texas itinerary')
     parser.add_argument('--island-time',action='store_true',help='Capture the four Island Time stops')
     parser.add_argument('--out',type=Path,default=ART)
@@ -66,13 +67,13 @@ def main():
     tests.add_argument('--compare', action='store_true',
                        help='Check the decoded 4K images in --out without replacing cards (requires Pillow and NumPy)')
     args = parser.parse_args()
-    camera_file = PARKS / ('big_bend' if args.big_bend else 'island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
+    camera_file = PARKS / ('grand_canyon' if args.grand_canyon else 'big_bend' if args.big_bend else 'island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
     cameras = json.loads(camera_file.read_bytes())
     if ROOT in args.frames.resolve().parents or ROOT == args.frames.resolve():
         parser.error('Keep review frames outside the checkout')
     if shutil.which('cwebp') is None:
         parser.error('Install the WebP command-line tools first')
-    codes = {'BOQU','CHIS','ROSS','ELEN'} if args.big_bend else {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
+    codes = {'WACA','BONI','WUPA','GRCA'} if args.grand_canyon else {'BOQU','CHIS','ROSS','ELEN'} if args.big_bend else {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
     if set(cameras) != codes:
         parser.error('Incomplete district camera list')
     with TemporaryDirectory() as temp:
@@ -89,7 +90,7 @@ def main():
                                 '--4k','--district',code,'--views-only','--viewpoints',str(camera_file)],check=True)
             for i in range(len(shots)):
                 target=Path('places')/f'{code}-{i}.webp' if i<len(stops) else Path(code+'.webp')
-                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target,args.big_bend))
+                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target,args.big_bend or args.grand_canyon))
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(encode,jobs))
         if args.check or args.compare:

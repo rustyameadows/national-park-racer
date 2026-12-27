@@ -15,6 +15,11 @@ elif [[ ${1:-} == --big-bend ]]; then
   series=--big-bend
   park=big_bend
   districts=(BOQU CHIS ROSS ELEN)
+elif [[ ${1:-} == --grand-canyon ]]; then
+  shift
+  series=--grand-canyon
+  park=grand_canyon
+  districts=(WACA BONI WUPA GRCA)
 fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live]" >&2
@@ -33,6 +38,9 @@ codesign --verify --deep --strict "$app"
 xcrun --sdk macosx swiftc -O -parse-as-library -module-cache-path apple/.build/Modules \
   apple/Tests/UHDReview.swift -o "$review"
 
+if [[ $series == --grand-canyon ]]; then
+  apple/Tests/GrandviewMusic.sh "$app/Contents/Resources"
+fi
 # Record completed GPU work independently of display refresh and app focus.
 "$game" --race-smoke "$output/Profile" --profile "$series" --4k | tee "$output/profile.log"
 MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" "$series" --4k | tee "$output/split.log"
@@ -48,9 +56,9 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time || $series == --big-bend ]]; then
+  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon ]]; then
     angles=bible/measurements/island-views.json
-    if [[ $series == --big-bend ]]; then angles=web/gpu/parks/big_bend/cameras.json; fi
+    if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"
     "$game" --region-smoke "$target" --district "$code" --4k --views-only --view-sweep --profile \
       --viewpoints "$angles" | tee "$output/$code-angles.log"

@@ -82,6 +82,7 @@ struct Walker {
         guard local.x.isFinite, local.y.isFinite, heading.isFinite else { return false }
         if ground.regional && !ground.ready(local,margin:1) { return false }
         let p = ground.constrained(local, 0.266)
+        guard ground.ridge?.permits(p,walking:true) != false else {return false}
         let h = ground.terrainY(p,below:(level ?? .infinity)+0.52)
         guard h.isFinite else { return false }
         position = p
@@ -221,6 +222,7 @@ struct Walker {
         target = ground.constrained(p+limited(target-p, simd_length(step)), r+0.04)
         guard simd_distance_squared(target, p) > 1e-7 else { return }
         if ground.regional && !ground.ready(target,margin:1) { obstacle("Loading terrain"); return }
+        guard ground.ridge?.permits(target,walking:true) != false else { obstacle("Trail edge"); return }
         let nextY = ground.terrainY(target,below:bound)
         guard nextY.isFinite, abs(nextY-height) <= 0.33 else { obstacle("Steep ground"); return }
         let overlap = simd_distance_squared(ground.resolve(target, radius: r, base: nextY+0.144), target)

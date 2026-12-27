@@ -157,7 +157,7 @@ vertex RidgeOut ridgeHeight(uint id [[vertex_id]],uint group [[instance_id]],con
         if (data>=0) pixel=(uint(ushort(extra[attributes+data]))<<16)|(pixel&65535u);
     }
     uint tag=pixel>>24;
-    half trees=w==32 && f.race.x==-13.f ? 0.h:half((pixel>>21)&7)/7.h;
+    half trees=w==32 && f.race.x<=-13.f ? 0.h:half((pixel>>21)&7)/7.h;
     half shade=w==32 ? 0.h:half((pixel>>16)&31)/31.h;
     return {landscapeClip(f,p),p,half3(normalize(float3(dx,2*t.z,dz))),half3(trees,half(tag==4),half(tag==80)),
         p.xz,shade,half(tag==70 && (w!=16 || t.z<=4)),13};
@@ -228,6 +228,7 @@ vertex float4 ridgeModelDepth(uint id [[vertex_id]],uint index [[instance_id]],c
     return f.sunView*float4(ridgePlacement(objects[index],vertices[id],f,ground,shape,extra),1);
 }
 static float3 mountainSky(float3 d,constant Frame& f) {
+    if (f.race.x<=-14.f) return plateauSky(d,f);
     if (f.race.x==-13.f) return bendSky(d,f);
     if (f.race.x<=-9.f) return islandSky(d,f);
     float h=max(0.f,d.y);
@@ -276,6 +277,7 @@ static float3 hollows(float3 c,float distance,float3 direction,constant Frame& f
 }
 
 static float3 ridgeAir(float3 c,float distance,float3 direction,constant Frame& f,float region) {
+    if (region<=-14.f) return plateauAir(c,distance,direction,f);
     if (region==-13.f) return bendAir(c,distance,direction,f);
     if (region<=-9.f) return islandAir(c,distance,direction,f,region);
     float light=pow(saturate(dot(direction,f.sun.xyz)),5.f);
@@ -312,20 +314,21 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         texture2d<float> summit [[texture(17)]],texture2d<float> flanks [[texture(18)]],
         texture2d<float> canopy [[texture(19)]]) {
     bool texas=ridgeStyle==-13.f;
-    bool island=ridgeStyle<=-9.f && !texas;
+    bool arizona=ridgeStyle<=-14.f;
+    bool island=ridgeStyle<=-9.f && ridgeStyle>=-12.f;
     float3 p=a.p, toEye=f.eye.xyz-p;
     float d=max(.01f,length(toEye));
     float3 n=normalize(float3(a.normal)+1e-7f),v=toEye/d,s=f.sun.xyz;
     uint k=ridgeTerrain ? 13u:a.material;
     // 33 and 34 belong to the riverbed and pit. Only paving carries
     // the encoded half-width and lateral road coordinate (routes.py).
-    uint paint=(island || texas) && k>=40u && k<=43u ? k:0u;
+    uint paint=(island || texas || arizona) && k>=40u && k<=43u ? k:0u;
     float halfWidth=3.f+round(float(a.edge)*255.f)*.01f;
     if (paint) k=2;
     // The surface has a definite upward normal. A silhouette crossing
     // the camera ray must not invert lighting on the whole triangle.
     if (ridgeStyle==-9.f && k==32) n=n.y<0 ? -n:n;
-    else if ((k!=13 || (!island && !texas)) && dot(n,v)<0) n=-n;
+    else if ((k!=13 || (!island && !texas && !arizona)) && dot(n,v)<0) n=-n;
     bool mirror=ridgeMirror;
     float mirrorFloor=texas ? f.bodyOffset.x+.012f:(ridgeStyle== -10.f ? .13f:-.49f);
     if (ridgeMirror && (k==7 || k==27 || k==28 || p.y<mirrorFloor || (texas && ridgeTerrain && a.color.b>.18h))) discard_fragment();
@@ -348,11 +351,13 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     float3 cloud=stone.sample(repeatLinear,q*.052f).rgb;
     float variation=(grain.g-.49f)*.73f+(cloud.b-.5f)*.52f;
     float3 emit=0;
-    float ao=1.f;
+    float ao=1.f, plateauSun=1.f;
     bool road=(k>=2 && k<=4) || k==16;
     if (ridgeTerrain) {
         if (ridgeTrim && a.edge>.064h) discard_fragment();
-        if (texas) {
+        if (arizona) {
+            base=plateauGround(p,n,d,tint,grain,cloud,ridgeStyle,stone,habitat,canopy,flanks,s,plateauSun);
+        } else if (texas) {
             base=bendRock(p,n,d,tint,grain,cloud,stone,habitat,canopy);
             if (!mirror && tint.z>.12f) bendWater(base,emit,n,p,s,v,tint.z,f,stone,lake);
         } else if (island) {
@@ -399,6 +404,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         }
         float baked=float(a.seed);
         if (texas) baked*=.66f;
+        if (arizona) baked*=.90f;
         base*=1.-baked*(.53+.2*smoothstep(42.,108.,d));
         ao=1.-.38*baked;
     } else if (k==2 || k==3 || k==6 || k==16) {
@@ -415,7 +421,11 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         float litter=saturate((fall.a-.285)*2.35)*saturate(.065+1.31*puffs);
         float3 leaf=mix(float3(.472,.086,.014),float3(.792,.413,.049),fall.b);
         base*=1.-.136*puffs;
-        if (texas) {
+        if (arizona) {
+            float shoulder=puffs*saturate(litter*.68f+.41f*cloud.b);
+            float3 pine=mix(float3(.153,.063,.026),float3(.502,.254,.084),fall.g);
+            base=mix(base,pine,shoulder*(k==2 ? .29f:.637f));
+        } else if (texas) {
             float sand=puffs*saturate(litter*.51f+.4f*cloud.b);
             base=mix(base,float3(.42,.27,.14),sand*(k==2 ? .24f:.78f));
         } else if (!island) base=mix(base,leaf,litter);
@@ -652,7 +662,13 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
                     +fabric.sample(repeatLinear,uvw.zx)*mask.y;
         float accents=fabric.sample(repeatLinear,(p.xy+p.z*float2(.93,.47))*.017).g;
         base*=.26+.47*stitch.b+.31*(grain.r-.5)+.59*stitch.g+.32*accents;
-        if (texas) {
+        if (arizona) {
+            float crown=saturate(.564f+.606f*n.y);
+            float bloom=smoothstep(.29f,.789f,stitch.b+stitch.g*.299f);
+            base*=mix(float3(.469,.672,.82),float3(1.14,1.096,.788),crown)*(.65f+.57f*bloom);
+            emit=base*float3(.266,.214,.095)*(.24f+.76f*back)*crown;
+            ao=.54f+.51f*crown;
+        } else if (texas) {
             // Dusky pinyon and wind-scoured cottonwood. Keep blossoms
             // and waxy leaves separate from the broad crowns.
             float glade=saturate(.64f+n.y*.49f);
@@ -688,6 +704,11 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
             emit+=mix(float3(.637,.469,.313),float3(.247,.641,.58),cool)*scatter*near;
             // The flat underside of a hemlock bough catches green light.
             emit+=float3(.0065f,.014f,.012f)*saturate(-n.y)*near*(.39f+shine);
+        }
+        if (arizona && k==12) {
+            // Sun reaches the shaded side of a thin grass blade too.
+            n=normalize(float3(n.x*.58f,abs(n.y)+.45f,n.z*.58f));
+            emit+=base*(.21f+.18f*back);
         }
         if (island && !mirror)
             islandFoliage(base,emit,n,p,v,s,d,tint,stitch,grain,cloud,k,canopy);
@@ -798,9 +819,21 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         if (k==18) {
             if (ridgeStyle>-11.f) base=mix(base,float3(.069,.101,.022),smoothstep(.39,.79,n.y+variation)*.61);
             base*=.79+.23*saturate(n.y)+.35*(veins-.4);
-            // Strata and mineral flecks follow each exposed face. Project
-            // from the dominant side so vertical slabs keep their texture.
-            if (d<64.f) {
+            if (arizona && d<238.f) {
+                // Keep the texture attached to the shelf as it rolls from a
+                // flat cap over the lip and down the cut face. Blend in 3D
+                // so the two shoulders of a curved neck share a seam.
+                float3 weight=n*n;
+                weight*=weight;
+                weight/=max(.01f,weight.x+weight.y+weight.z);
+                float3 bedding=bendStrata(stone,p*float3(.17f,.49f,.17f),weight);
+                float3 calcite=bendStrata(stone,p*float3(.69f,1.03f,.69f),weight);
+                float3 level=p+float3(0,.081f*(bedding.g-.5f),0);
+                float3 seam=bendStrata(stone,level*float3(.068f,.972f,.068f),weight);
+                float grit=.79f*(calcite.g-.49f)+.62f*(bedding.r-.5f);
+                float line=.95f*(seam.b-.493f);
+                base*=1.f+grit*(1.f-smoothstep(19.f,88.f,d))+line*(1.f-smoothstep(98.f,238.f,d));
+            } else if (d<64.f) {
                 float2 face=abs(n.x)>abs(n.z) ? p.zy:p.xy;
                 face.y+=face.x*.181;
                 float4 mineral=stone.sample(repeatLinear,face*float2(.73f,1.48f));
@@ -862,6 +895,18 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         sun*=1.f-.83f*shade;
         ambient=mix(float3(.188,.117,.108),float3(.204,.296,.453),saturate(.56f+.5f*n.y));
         sun*=float3(1.045,.992,.964);
+    }
+    if (arizona) {
+        float gulf=ridgeStyle==-16.f ? 1.f-smoothstep(-1400.f,9.f,p.y) : 0.f;
+        ambient=mix(float3(.18,.119,.121),float3(.217,.306,.458),saturate(.55f+.51f*n.y));
+        sun*=float3(1.107,1.013,.941)*(1.f-.21f*gulf);
+        if (ridgeTerrain) {
+            // A partly shaded wall picks up cool skylight and warm bounce
+            // from across the valley. Keep detail in the purple shadows.
+            ambient*=mix(float3(.76,.89,1.06),float3(.77,.85,.97),plateauSun);
+            ambient+=float3(.008,.016,.048)*gulf;
+            sun*=plateauSun;
+        }
     }
     float3 c=base*(ambient*ao+sun)+emit;
     if (ridgeStyle==-9.f && (k==0 || k==12 || k==18 || k==19 || k==30)) {

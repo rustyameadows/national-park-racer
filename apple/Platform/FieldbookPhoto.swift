@@ -80,7 +80,7 @@ struct PhotoAssignment: Identifiable, Sendable {
         var results = [Self]()
         func add(_ id:String,_ title:String,_ brief:String,_ symbol:String,_ stop:Int? = nil,radius:Double=350,
                  eligible:(Postmark)->Bool) {
-            let anchor = stop.flatMap { index in atlas?.stops.first { $0.i == index }?.point }
+            let anchor = stop.flatMap { index in atlas?.stops.first { $0.i == index }?.subject }
             if stop != nil && anchor == nil { return }
             let qualifying = photos.indices.filter { i in
                 let mark = photos[i].stamp
@@ -207,6 +207,58 @@ struct PhotoAssignment: Identifiable, Sendable {
                 }
                 add("elen-bridge","The dry crossing","Fly within 82 m of Dry crossing. Tilt down at least 32° to show the bridge deck and the wash.","bird.fill",1,radius:82) {
                     $0.direction.y <= -0.53
+                }
+            case "WACA":
+                add("waca-ceiling","Pine ceiling","Within 55 m of North forest, turn on the pine shower and tilt at least 20° up into the branches.","cloud.rain.fill",1,radius:55) {
+                    $0.weather==1 && $0.direction.y>=sin(Float.pi/9)
+                }
+                add("waca-island","Island ridge","From the patio, stay within 45 m and aim south. Tilt down between 5° and 24°.","mountain.2.fill",8,radius:45) {
+                    (164...202).contains($0.bearing) && (-0.407 ... -0.087).contains($0.direction.y)
+                }
+                add("waca-bands","Layers of limestone","Within 48 m of Second overlook, face south-southeast. Zoom below 33° to isolate the far wall.","binoculars.fill",9,radius:48) {
+                    (147...181).contains($0.bearing) && $0.fov<33 * .pi/180
+                }
+                add("waca-path","Above the loop","Fly above the Upper path stop at golden hour. Stay within 65 m and aim down at least 35°.","bird.fill",10,radius:65) {
+                    $0.time==1 && $0.direction.y < -0.5735
+                }
+            case "BONI":
+                add("boni-cone","Burnt orange","At golden hour, face southwest at Cinder Hills. Zoom below 40° within 60 m of the overlook.","sunset.fill",7,radius:60) {
+                    $0.time==1 && (218...256).contains($0.bearing) && $0.fov<40 * .pi/180
+                }
+                add("boni-lava","Broken black","Look down at least 28° along Bonito path. Stay within 48 m of the walking start.","square.stack.3d.up.fill",4,radius:48) {
+                    $0.direction.y < -0.4694
+                }
+                add("boni-oleary","Above the flow","Within 50 m of the Flow edge walking start, face north toward O’Leary Peak. Tilt up slightly.","mountain.2.fill",5,radius:50) {
+                    ($0.bearing>=334 || $0.bearing<11) && $0.direction.y>0.018
+                }
+                add("boni-back","Cinders in the air","At Lenox view, turn on cinder gusts. Aim west-southwest within 82 m of the stop.","wind",9,radius:82) {
+                    $0.weather==1 && (234...276).contains($0.bearing)
+                }
+            case "WUPA":
+                add("wupa-plain","Edge of the sky","From within 64 m of Painted horizon, look northeast. Keep the horizon level in a wide frame of at least 48°.","sun.horizon.fill",2,radius:64) {
+                    (21...69).contains($0.bearing) && abs($0.direction.y)<0.127 && $0.fov>=48 * .pi/180
+                }
+                add("wupa-peaks","Distant peaks","Within 60 m of The high return, aim southwest. Zoom below 25° to bring the San Francisco Peaks into view.","binoculars.fill",7,radius:60) {
+                    (219...240).contains($0.bearing) && $0.fov<25 * .pi/180 && abs($0.direction.y)<0.147
+                }
+                add("wupa-doney","Dust over Doney","Within 75 m of Doney view, face west toward the rise with dust gusts on.","wind",5,radius:75) {
+                    $0.weather==1 && (259...304).contains($0.bearing)
+                }
+                add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
+                    $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
+                }
+            case "GRCA":
+                add("grca-duck","Duck or stone?","Zoom below 20° from the Duck on a Rock pullout. Aim northeast, close to level, within 28 m of the stop.","binoculars.fill",1,radius:28) {
+                    (33...49).contains($0.bearing) && $0.fov<20 * .pi/180 && abs($0.direction.y)<0.1046
+                }
+                add("grca-temple","Vishnu Temple","At Grandview Point, face north-northeast in the last sunlight. Stay within 130 m and tilt slightly down.","sunset.fill",5,radius:130) {
+                    $0.time==1 && (11...41).contains($0.bearing) && (-0.28 ... -0.026).contains($0.direction.y)
+                }
+                add("grca-river","Ribbon of water","Fly within 85 m of the Lipan Point walking start. Aim northwest and tilt 6° to 24° down toward the Colorado.","water.waves",9,radius:85) {
+                    (297...341).contains($0.bearing) && (-0.407 ... -0.1045).contains($0.direction.y)
+                }
+                add("grca-tower","Snow on the tower","Set snow near the Desert View walking start. Within 57 m, look northwest and tilt up to frame the tower.","snowflake",10,radius:57) {
+                    $0.weather==1 && (304...352).contains($0.bearing) && $0.direction.y>0.052
                 }
             case "SHEN":
                 add("portal","Out of the mountain","Within 350 m of Tunnel Overlook, face northwest toward the tunnel. Keep the camera nearly level.","mountain.2.fill",1) {

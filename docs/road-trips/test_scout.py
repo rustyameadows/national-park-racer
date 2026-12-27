@@ -32,6 +32,17 @@ class LookupTest(unittest.TestCase):
                 self.assertEqual([(s['race'],s['explore']) for s in stops], [(race,explore)])
                 self.assertIn(race, [r.get('code') for r in result['archive']])
 
+    def test_grand_canyon_country(self):
+        runs = [('WACA','WACA'),('SUCR','BONI'),('WUPA','WUPA'),('GRCA','GRCA')]
+        stops = [r for r in scout.lookup('Grand Canyon Country')['tasks'] if 'order' in r]
+        self.assertEqual([(r['race'],r['explore']) for r in stops],runs)
+        self.assertTrue(all(r['saved'] and r['study']=='geography/fieldwork/grand-canyon-country/README.md'
+                            for r in stops))
+        for name,pair in zip(['Walnut Canyon Road','Bonito Lava Flow','Doney Mountain','Duck on a Rock'],runs):
+            with self.subTest(name=name):
+                rows = [r for r in scout.lookup(name)['tasks'] if 'order' in r]
+                self.assertEqual([(r['race'],r['explore']) for r in rows],[pair])
+
     def test_big_bend(self):
         codes = ['BOQU', 'CHIS', 'ROSS', 'ELEN']
         for name in ('Big Bend', 'BIBE', 'Far West Texas'):
