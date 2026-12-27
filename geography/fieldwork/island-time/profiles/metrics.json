@@ -572,6 +572,204 @@
         ]
       }
     },
+    "craterTrail": {
+      "used_m": 2802.04,
+      "fitted_plan_m": 2797.33,
+      "input_m": 2802.04,
+      "minimum_radius_m": 10.03,
+      "radius_at_m": 2317.53,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.21,
+            1.54
+          ],
+          "worst_at_m": 2317.03
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.2,
+            1.08
+          ],
+          "worst_at_m": 2314.28
+        }
+      },
+      "coverage": {
+        "samples": 2803,
+        "covered": {
+          "volcano": [
+            2803,
+            2803
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1200.17,
+          1219.98,
+          1245.51,
+          1246.21
+        ],
+        "ground_grade_pct": [
+          -11.81,
+          -0.79,
+          2.31,
+          9.81
+        ],
+        "crossfall_pct": [
+          -44.32,
+          -1.33,
+          3.13,
+          14.65
+        ]
+      }
+    },
+    "rimPath": {
+      "used_m": 64.88,
+      "fitted_plan_m": 64.6,
+      "input_m": 64.88,
+      "minimum_radius_m": 22.59,
+      "radius_at_m": 44.92,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.04,
+            0.34,
+            0.67
+          ],
+          "worst_at_m": 44.92
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.03,
+            0.32,
+            0.65
+          ],
+          "worst_at_m": 44.72
+        }
+      },
+      "coverage": {
+        "samples": 66,
+        "covered": {
+          "volcano": [
+            66,
+            66
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1229.5,
+          1230.76,
+          1231.9,
+          1231.96
+        ],
+        "ground_grade_pct": [
+          0.43,
+          3.75,
+          4.52,
+          4.54
+        ],
+        "crossfall_pct": [
+          -0.48,
+          2.83,
+          3.69,
+          3.78
+        ]
+      }
+    },
+    "rimApron": {
+      "used_m": 39.98,
+      "fitted_plan_m": 39.98,
+      "input_m": 39.98,
+      "minimum_radius_m": 310441721.86,
+      "radius_at_m": 3.0,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_at_m": 36.98
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_at_m": 6.0
+        }
+      },
+      "coverage": {
+        "samples": 41,
+        "covered": {
+          "volcano": [
+            41,
+            41
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1241.17,
+          1241.9,
+          1242.66,
+          1242.72
+        ],
+        "ground_grade_pct": [
+          0.51,
+          3.46,
+          4.1,
+          4.12
+        ],
+        "crossfall_pct": [
+          -2.27,
+          -1.57,
+          -1.01,
+          -0.86
+        ]
+      }
+    },
     "steam": {
       "used_m": 227.65,
       "fitted_plan_m": 226.67,
@@ -1525,6 +1723,15 @@
     "cone": [],
     "ikiRoad": [],
     "west": [],
+    "craterTrail": [
+      0.0,
+      0.0,
+      27.16,
+      10.47,
+      5.75
+    ],
+    "rimPath": [],
+    "rimApron": [],
     "chain": [
       1.73,
       3.89,

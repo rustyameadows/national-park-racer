@@ -11,6 +11,8 @@ Four local races. Drive around a gorge, thread a low coastal garden, follow the 
 | Hawaiʻi Volcanoes | 8.72 km on Crater Rim Drive | 5.16 km crater foot trail or 3.67 km eastern stage | [Decision](../../../docs/road-trips/research/hawaii-volcanoes/brief.md) · [GIS](maps/hawaii-volcanoes.geojson) · [Colour](maps/HAVO-color.webp) · [Relief](maps/HAVO-relief.webp) |
 | Chain of Craters Road | 14.61 km to the coast | 7.10 km upper craters or 7.05 km on the pali | [Decision](../../../docs/road-trips/research/chain-of-craters/brief.md) · [GIS](maps/chain-of-craters.geojson) · [Colour](maps/COCR-color.webp) · [Relief](maps/COCR-relief.webp) |
 
+**Reading the western rim.** The first game camera check showed why two viewpoints matter here. Compare Western rim with Trail above the west wall and Kīlauea Overlook with Across the nested rims in the [camera table](profiles/sightlines.json). The higher near horizon blocks the road view. Six joined NPS trail records give 2.8 km of slower travel between Uēkahuna and Wahinekapu, with a separate 65 m leg above the overlook parking spur. The [summit overlay](maps/hawaii-volcanoes.geojson) retains the two road tests as well as the trail tests.
+
 **Use as a game study only.** Trail widths, bridges, finishes and vehicle access are fictional. Roads, public access and volcanic terrain change. Place names do not confer permission to drive or enter. No cultural sites, sacred objects or sensitive species locations are rewards. The agency references are about specific dates.
 
 ## Recover a location

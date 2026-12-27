@@ -25,6 +25,8 @@ VIEWS = {
  'HAVO':[
   ('Western rim','rim',240,(260198,2147411,None),3,'kil20260423','Bare ground at the Halemaʻumaʻu label.'),
   ('Kīlauea Overlook','west',309,(261005,2148005,None),3,'kil20260423','Move off the road to read the nested rims.'),
+  ('Trail above the west wall','craterTrail',283,(260198,2147411,None),3,'kil20260423','Foreground rim and the dark inner depression beyond.'),
+  ('Across the nested rims','craterTrail',608,(261005,2148005,None),3,'kil20260423','Walk beyond the parking spur to look across the lower rim.'),
   ('Steam Vents','rim',2880,(261968,2149988,None),14,'steam','Grass and intermittent white vapour.'),
   ('Wahinekapu','vent',156,(261005,2148005,None),3,'steam','Aim across the caldera from the end of the path.'),
   ('Kīlauea Iki Overlook','ikiRoad',58,(263387,2147971,None),1,'iki','Look across the cooling floor towards Puʻupuaʻi.'),

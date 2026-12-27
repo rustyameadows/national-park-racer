@@ -536,6 +536,82 @@
       "source": "kil20260423",
       "interpretation": "Move off the road to read the nested rims."
     },
+    "Trail above the west wall": {
+      "key": "craterTrail",
+      "station_m": 283,
+      "position": [
+        259913.66,
+        2149096.23,
+        1245.05
+      ],
+      "lonlat": [
+        -155.2864608,
+        19.4218221
+      ],
+      "target": [
+        260198,
+        2147411,
+        1020.7
+      ],
+      "driver_deg": 41.99,
+      "subject_deg": 170.42,
+      "turn_right_deg": 128.43,
+      "range_m": 1709.05,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -1.25,
+          "at_m": 103.0,
+          "high_ground_deg": -5.75,
+          "sight_deg": -7.52
+        },
+        "3.6": {
+          "min_clearance_m": 1.01,
+          "at_m": 103.0,
+          "high_ground_deg": -7.7,
+          "sight_deg": -7.6
+        }
+      },
+      "source": "kil20260423",
+      "interpretation": "Foreground rim and the dark inner depression beyond."
+    },
+    "Across the nested rims": {
+      "key": "craterTrail",
+      "station_m": 608,
+      "position": [
+        260173.29,
+        2149279.86,
+        1231.5
+      ],
+      "lonlat": [
+        -155.2840128,
+        19.4235114
+      ],
+      "target": [
+        261005,
+        2148005,
+        993.9
+      ],
+      "driver_deg": 48.43,
+      "subject_deg": 146.88,
+      "turn_right_deg": 98.45,
+      "range_m": 1522.17,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 0.65,
+          "at_m": 8.0,
+          "high_ground_deg": -9.04,
+          "sight_deg": -8.92
+        },
+        "3.6": {
+          "min_clearance_m": 3.04,
+          "at_m": 9.0,
+          "high_ground_deg": -9.12,
+          "sight_deg": -9.0
+        }
+      },
+      "source": "kil20260423",
+      "interpretation": "Walk beyond the parking spur to look across the lower rim."
+    },
     "Steam Vents": {
       "key": "rim",
       "station_m": 2880,

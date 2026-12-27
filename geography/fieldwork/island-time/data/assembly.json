@@ -298,6 +298,47 @@
     "closed": false,
     "simple": true
   },
+  "craterTrail": {
+    "source": "rim37",
+    "oriented": [
+      -2594600,
+      -2594602,
+      -2594627,
+      -2594630,
+      -2594629,
+      -2594625
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 2802.037,
+    "closed": false,
+    "simple": true
+  },
+  "rimPath": {
+    "source": "rim37",
+    "oriented": [
+      -2594603
+    ],
+    "joins_m": [],
+    "length_m": 64.879,
+    "closed": false,
+    "simple": true
+  },
+  "rimApron": {
+    "source": "rim32",
+    "oriented": [
+      4832485
+    ],
+    "joins_m": [],
+    "length_m": 39.975,
+    "closed": false,
+    "simple": true
+  },
   "chain": {
     "source": "coc32",
     "oriented": [

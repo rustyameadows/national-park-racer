@@ -39,7 +39,7 @@ OPTIONS = {
 }
 VISITS = {'AKAK':['falls','approach'],
           'HILO':['garden','peninsula','pier','islet','gardenPath','red'],
-          'HAVO':['rim','west','steam','vent','ikiRoad','iki','cone','devastation','cinder'],
+          'HAVO':['rim','west','craterTrail','rimPath','rimApron','steam','vent','ikiRoad','iki','cone','devastation','cinder'],
           'COCR':['chain','puhimau','turnout','maunaulu','return','pali']}
 CUT = {'chain':30100}
 # Horizontal smoothing sigma (m). Stay below the spacing of parallel trails.
