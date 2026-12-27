@@ -41,7 +41,7 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.10.0 at [ea8a355e](https://github.com/rustyameadows/national-park-racer/commit/ea8a355e830dbbcb18639ac33136c7a2e970e31b) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.10.0 at [3e5f9ab4](https://github.com/rustyameadows/national-park-racer/commit/3e5f9ab47593644097c3ab51caf3b204bc2811c3) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
 
 ## Refresh selected media
 
@@ -68,7 +68,9 @@ bash apple/Tests/BlueRidge4K.sh "${PARKBOUND_APP:-$PWD/build/Parkbound.app}" "$w
 python3 -B apple/Tests/test-stability.py "$work/stability/stability.json" --4k --all-courses
 ```
 
-The [4K timing section](http://127.0.0.1:4178/graphics/quality/#blue-ridge-at-4k) uses six pacing logs. Each log records the frames actually displayed. To update the table, supply the exact commit of the tested game. For a game built from the current clean checkout use `node bible/tools/measure-ridge.mjs "$work/ridge" "$(git rev-parse HEAD)"`. The importer checks both dimensions, every driver count and each of the guided starts. For an image-only run, omit `--live` and keep the timing measurements from the previous full run.
+The [4K timing section](http://127.0.0.1:4178/graphics/quality/#blue-ridge-at-4k) separates drawing cost from frames shown on screen. After the 4K pass, use `node bible/tools/measure-render.mjs "$work/ridge" "$(git rev-parse HEAD)"` with the exact revision of the tested game. It checks all 120 solo frame times for each race and the two-camera summaries. Solo and split cover different scenes.
+
+The live tables use six pacing logs. Each log records the frames actually displayed. To update the table, supply the exact commit of the tested game. For a game built from the current clean checkout use `node bible/tools/measure-ridge.mjs "$work/ridge" "$(git rev-parse HEAD)"`. The importer checks both dimensions, every driver count and each of the guided starts. For an offscreen run, omit `--live` and keep the last measured display results. The book labels the live race table with its earlier revision when the two sessions differ.
 
 For the offscreen studies, compile once, then reuse the capture executable for the other views.
 

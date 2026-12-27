@@ -50,6 +50,8 @@ async page=>{
     const timing=page.locator('section[aria-labelledby="blue-ridge-at-4k"]');
     await timing.waitFor({state:'visible'});
     check(await timing.locator('table').first().locator('tbody tr').count()===8,'race timings');
+    await timing.locator('#live-races summary').click();
+    check(await timing.locator('#live-races tbody tr').count()===8,'display timings');
     await timing.locator('#guided-timing summary').click();
     const guided=timing.locator('#guided-timing tbody a');
     check(await guided.count()===12,'guide timings');

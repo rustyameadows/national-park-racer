@@ -4,8 +4,11 @@ import {courses,trips,ridge} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
 import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold} from '../src/blocks.mjs';
 
+const gpu=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-gpu.json',import.meta.url)));
 const live=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-4k.json',import.meta.url)));
 const run=trips.find(t=>t.id==='blue-ridge-run');
+assert.deepEqual(gpu.races.map(a=>a.code),run.stops.map(s=>s.race));
+assert(gpu.width===3840&&gpu.height===2160&&[gpu,live].every(s=>/^[a-f0-9]{40}$/.test(s.revision)));
 assert.deepEqual(live.races.map(a=>a.code),run.stops.map(s=>s.race));
 assert.deepEqual(live.guides.map(g=>[g.code,g.stop,g.name]),run.stops.flatMap(({explore:code})=>{
   const {atlas}=ridge[code];
@@ -25,14 +28,29 @@ function liveTiming(){
     const {race}=run.stops.find(s=>s.explore===g.code);
     return liveRow(link(courseKey(race)+'#image-'+g.code.toLowerCase()+'-'+g.stop,g.name),g);
   });
+  function cost(place,m) {
+    assert(m.frames>=45 && m.p50>0 && m.p50<=m.p90);
+    return [place,m.frames,m.p50.toFixed(1),m.p90.toFixed(1)];
+  }
+  const costs=gpu.races.flatMap(({code,solo,split})=>{
+    const title=courses.find(c=>c.code===code).name;
+    assert(solo.frames===120 && solo.p90<=solo.p95 && solo.p95<=solo.p99);
+    return [cost(link(courseKey(code),title),solo),cost(title+' · Split',split)];
+  });
   const headers=['Run','FPS','Median (ms)','95th (ms)'];
+  const prior=live.revision!==gpu.revision;
+  const when=prior?' · '+live.revision.slice(0,8):'';
+  const age=prior?'These readings predate the changes to kart and forest shading. ':'';
   return h('Blue Ridge at 4K',
-    `The ${link('world/trips/blue-ridge-run','four races')} ran in a native 3840 × 2160 window on ${esc(live.device)}. Each reading covers about ${live.seconds} seconds of live play near the start. Split screen renders both views in one frame.`,
-    'FPS counts the frames displayed per second. The next two columns show how long the screen held each frame. At a steady 30 fps that would be 33.3 ms. The 95th percentile shows the wait near the slow end, with about one in twenty frames taking longer.',
-    table(headers,raceRows,'Live 4K races on Blue Ridge Run','numbers'),
-    `<div class="folds">${fold('Guided drives · '+drives.length+' starts',
-      '<p>Each drive starts at the named arrival in Explore. Select a name to see that place in the game.</p>'+
-      table(headers,drives,'Live 4K guided drives','numbers'),false,'guided-timing')}</div>`);
+    `The ${link('world/trips/blue-ridge-run','four races')} render at 3840 × 2160 on ${esc(gpu.device)}. The table measures the time Metal took to draw each frame. At 30 fps the whole game has 33.3 ms for a frame. One frame in ten took longer to draw than the last column shows.`,
+    'Solo samples 120 consecutive frames near the start. Split screen draws both cameras and samples different scenes from the grid through the finish. The samples exclude the interface and the wait for the display.',
+    table(['Run','Frames','Median (ms)','90th (ms)'],costs,'GPU time per frame at native 4K','numbers'),
+    '<div class="folds">'+fold('Live races'+when,
+      `<p>${age}Each reading covers about ${live.seconds} seconds in a 4K window on ${esc(live.device)}. FPS counts frames displayed per second. The last two columns show how long the screen held each frame, including the slower frames at the 95th percentile.</p>`+
+      table(headers,raceRows,'Live 4K races on Blue Ridge Run','numbers'),false,'live-races')+
+    fold('Guided drives · '+drives.length+' starts',
+      `<p>Each drive starts at the named arrival in Explore. These are live measurements over about ${live.seconds} seconds in a 4K window on ${esc(live.device)}. Select a name to see that place in the game.</p>`+
+      table(headers,drives,'Live 4K guided drives','numbers'),false,'guided-timing')+'</div>');
 }
 
 const r='apple/Renderer/';
