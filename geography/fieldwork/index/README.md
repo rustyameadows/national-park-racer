@@ -28,6 +28,8 @@ A short result gives starting paths in each section. `--files` expands the study
 
 ## Regional studies
 
+[Big Bend](../big-bend/README.md) covers four Far West Texas stops and the roads between them. Look up `Big Bend`, `Sotol Vista` or source `36278241`. The [measured tunnel and bridge](../big-bend/data/laser.json) have separate road and ground profiles.
+
 [Island Time](../island-time/README.md) covers three Hawaiʻi Island landscapes. Try `python3 -B docs/road-trips/scout.py "Kealakomo"` or `python3 -B geography/fieldwork/index/lookup.py --source 37108814` for the overlook turnout.
 
 [Blue Ridge Run](../blue-ridge/README.md) covers Shenandoah, both Parkway stops and the Smokies. Use `python3 -B docs/road-trips/scout.py "Abbott Lake"` to find the lake survey and its ABBT entry by name. Use `python3 -B geography/fieldwork/index/lookup.py --source 5140182P0000000` to trace an inventory record back to the Linn Cove study.

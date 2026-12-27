@@ -1,0 +1,920 @@
+{
+  "BOQU": [
+    {
+      "name": "East light",
+      "path": "boquillas",
+      "station": 200,
+      "utm": [
+        697713.865,
+        3231321.537
+      ],
+      "altitude": 568.625,
+      "forward": 81.88,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": -0.28,
+      "low": {
+        "bearing": 81.605,
+        "distance": 5105.8,
+        "target": -0.26,
+        "high": 3.45,
+        "highAt": 2270.0,
+        "margin": -3.71
+      },
+      "chase": {
+        "bearing": 81.605,
+        "distance": 5105.8,
+        "target": -0.276,
+        "high": 3.416,
+        "highAt": 2270.0,
+        "margin": -3.692
+      }
+    },
+    {
+      "name": "High shelf",
+      "path": "boquillas",
+      "station": 3060,
+      "utm": [
+        700317.401,
+        3231201.011
+      ],
+      "altitude": 594.574,
+      "forward": 106.86,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": -36.35,
+      "low": {
+        "bearing": 70.515,
+        "distance": 2596.2,
+        "target": -1.085,
+        "high": 2.784,
+        "highAt": 38.0,
+        "margin": -3.869
+      },
+      "chase": {
+        "bearing": 70.515,
+        "distance": 2596.2,
+        "target": -1.115,
+        "high": 0.92,
+        "highAt": 48.0,
+        "margin": -2.035
+      }
+    },
+    {
+      "name": "Village spur",
+      "path": "villageTurn",
+      "station": 65,
+      "utm": [
+        701015.778,
+        3231504.614
+      ],
+      "altitude": 576.438,
+      "forward": 74.01,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": -1.84,
+      "low": {
+        "bearing": 72.177,
+        "distance": 1837.4,
+        "target": -0.967,
+        "high": 0.372,
+        "highAt": 734.0,
+        "margin": -1.34
+      },
+      "chase": {
+        "bearing": 72.177,
+        "distance": 1837.4,
+        "target": -1.009,
+        "high": 0.267,
+        "highAt": 734.0,
+        "margin": -1.277
+      }
+    },
+    {
+      "name": "River bluff",
+      "path": "boquillasView",
+      "station": 815,
+      "utm": [
+        701818.573,
+        3231303.672
+      ],
+      "altitude": 568.11,
+      "forward": 110.92,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": -59.81,
+      "low": {
+        "bearing": 51.111,
+        "distance": 1215.9,
+        "target": -1.069,
+        "high": -0.834,
+        "highAt": 534.0,
+        "margin": -0.236
+      },
+      "chase": {
+        "bearing": 51.111,
+        "distance": 1215.9,
+        "target": -1.133,
+        "high": -0.979,
+        "highAt": 534.0,
+        "margin": -0.155
+      }
+    },
+    {
+      "name": "Last bend",
+      "path": "boquillas",
+      "station": 5140,
+      "utm": [
+        701991.601,
+        3231671.912
+      ],
+      "altitude": 560.426,
+      "forward": 19.56,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": 43.38,
+      "low": {
+        "bearing": 62.939,
+        "distance": 868.4,
+        "target": -0.99,
+        "high": -0.323,
+        "highAt": 258.0,
+        "margin": -0.667
+      },
+      "chase": {
+        "bearing": 62.939,
+        "distance": 868.4,
+        "target": -1.079,
+        "high": -0.623,
+        "highAt": 258.0,
+        "margin": -0.456
+      }
+    },
+    {
+      "name": "Canyon foot",
+      "path": "canyonWalk",
+      "station": 745,
+      "utm": [
+        702749.114,
+        3232095.833
+      ],
+      "altitude": 549.884,
+      "forward": 19.55,
+      "target": "eastGap",
+      "id": 180714,
+      "index": 1,
+      "aim": [
+        702764.959,
+        3232067.003
+      ],
+      "turn": 131.66,
+      "low": {
+        "bearing": 151.208,
+        "distance": 32.9,
+        "target": -7.74,
+        "high": -5.699,
+        "highAt": 18.0,
+        "margin": -2.041
+      },
+      "chase": {
+        "bearing": 151.208,
+        "distance": 32.9,
+        "target": -10.035,
+        "high": -9.662,
+        "highAt": 20.0,
+        "margin": -0.373
+      }
+    }
+  ],
+  "CHIS": [
+    {
+      "name": "Green Gulch",
+      "path": "chisos",
+      "station": 3440,
+      "utm": [
+        668611.055,
+        3243057.576
+      ],
+      "altitude": 1400.25,
+      "forward": 200.85,
+      "target": "casa",
+      "id": 38874,
+      "index": 0,
+      "aim": [
+        666394.859,
+        3238857.033
+      ],
+      "turn": 6.97,
+      "low": {
+        "bearing": 207.816,
+        "distance": 4749.3,
+        "target": 9.8,
+        "high": 9.548,
+        "highAt": 4734.0,
+        "margin": 0.251
+      },
+      "chase": {
+        "bearing": 207.816,
+        "distance": 4749.3,
+        "target": 9.784,
+        "high": 9.533,
+        "highAt": 4734.0,
+        "margin": 0.251
+      }
+    },
+    {
+      "name": "The tree zone",
+      "path": "chisos",
+      "station": 5790,
+      "utm": [
+        667412.303,
+        3241317.512
+      ],
+      "altitude": 1553.565,
+      "forward": 202.88,
+      "target": "casa",
+      "id": 38874,
+      "index": 0,
+      "aim": [
+        666394.859,
+        3238857.033
+      ],
+      "turn": -0.41,
+      "low": {
+        "bearing": 202.466,
+        "distance": 2662.5,
+        "target": 14.064,
+        "high": 13.611,
+        "highAt": 2646.0,
+        "margin": 0.453
+      },
+      "chase": {
+        "bearing": 202.466,
+        "distance": 2662.5,
+        "target": 14.037,
+        "high": 13.583,
+        "highAt": 2646.0,
+        "margin": 0.454
+      }
+    },
+    {
+      "name": "Below the pass",
+      "path": "chisos",
+      "station": 7845,
+      "utm": [
+        666837.584,
+        3239545.149
+      ],
+      "altitude": 1730.609,
+      "forward": 184.65,
+      "target": "pass",
+      "id": 187396,
+      "index": 0,
+      "aim": [
+        666566.027,
+        3239603.19
+      ],
+      "turn": 97.42,
+      "low": {
+        "bearing": 282.065,
+        "distance": 277.7,
+        "target": 6.042,
+        "high": 6.424,
+        "highAt": 254.0,
+        "margin": -0.383
+      },
+      "chase": {
+        "bearing": 282.065,
+        "distance": 277.7,
+        "target": 5.766,
+        "high": 6.123,
+        "highAt": 254.0,
+        "margin": -0.357
+      }
+    },
+    {
+      "name": "Panther Pass",
+      "path": "chisos",
+      "station": 8190,
+      "utm": [
+        666530.013,
+        3239593.288
+      ],
+      "altitude": 1755.229,
+      "forward": 307.03,
+      "target": "casa",
+      "id": 38874,
+      "index": 0,
+      "aim": [
+        666394.859,
+        3238857.033
+      ],
+      "turn": -116.63,
+      "low": {
+        "bearing": 190.402,
+        "distance": 748.6,
+        "target": 31.868,
+        "high": 31.322,
+        "highAt": 734.0,
+        "margin": 0.546
+      },
+      "chase": {
+        "bearing": 190.402,
+        "distance": 748.6,
+        "target": 31.794,
+        "high": 31.245,
+        "highAt": 734.0,
+        "margin": 0.549
+      }
+    },
+    {
+      "name": "The second hairpin",
+      "path": "chisos",
+      "station": 8550,
+      "utm": [
+        666318.621,
+        3239695.013
+      ],
+      "altitude": 1719.86,
+      "forward": 13.95,
+      "target": "window",
+      "id": 45255,
+      "index": 0,
+      "aim": [
+        662209.966,
+        3240279.156
+      ],
+      "turn": -95.85,
+      "low": {
+        "bearing": 278.092,
+        "distance": 4150.0,
+        "target": -4.57,
+        "high": 0.252,
+        "highAt": 3262.0,
+        "margin": -4.823
+      },
+      "chase": {
+        "bearing": 278.092,
+        "distance": 4150.0,
+        "target": -4.589,
+        "high": 0.228,
+        "highAt": 3262.0,
+        "margin": -4.817
+      }
+    },
+    {
+      "name": "Window View",
+      "path": "window",
+      "station": 205,
+      "utm": [
+        664880.244,
+        3239175.499
+      ],
+      "altitude": 1635.837,
+      "forward": 49.14,
+      "target": "window",
+      "id": 45255,
+      "index": 0,
+      "aim": [
+        662209.966,
+        3240279.156
+      ],
+      "turn": -116.68,
+      "low": {
+        "bearing": 292.456,
+        "distance": 2889.4,
+        "target": -4.9,
+        "high": -2.965,
+        "highAt": 2046.0,
+        "margin": -1.935
+      },
+      "chase": {
+        "bearing": 292.456,
+        "distance": 2889.4,
+        "target": -4.927,
+        "high": -3.003,
+        "highAt": 2046.0,
+        "margin": -1.924
+      }
+    }
+  ],
+  "ROSS": [
+    {
+      "name": "Above the spur",
+      "path": "ross",
+      "station": 13120,
+      "utm": [
+        658449.506,
+        3233017.373
+      ],
+      "altitude": 1295.09,
+      "forward": 211.62,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 44.28,
+      "low": {
+        "bearing": 255.892,
+        "distance": 24210.0,
+        "target": -1.515,
+        "high": 0.276,
+        "highAt": 646.0,
+        "margin": -1.791
+      },
+      "chase": {
+        "bearing": 255.892,
+        "distance": 24210.0,
+        "target": -1.518,
+        "high": 0.156,
+        "highAt": 646.0,
+        "margin": -1.674
+      }
+    },
+    {
+      "name": "Sotol Vista",
+      "path": "sotolTurn",
+      "station": 84,
+      "utm": [
+        657766.327,
+        3232859.334
+      ],
+      "altitude": 1298.694,
+      "forward": 288.63,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": -32.77,
+      "low": {
+        "bearing": 255.86,
+        "distance": 23508.9,
+        "target": -1.569,
+        "high": -1.402,
+        "highAt": 7550.0,
+        "margin": -0.166
+      },
+      "chase": {
+        "bearing": 255.86,
+        "distance": 23508.9,
+        "target": -1.572,
+        "high": -1.413,
+        "highAt": 7550.0,
+        "margin": -0.16
+      }
+    },
+    {
+      "name": "Return side",
+      "path": "sotolTurn",
+      "station": 161,
+      "utm": [
+        657787.378,
+        3232887.251
+      ],
+      "altitude": 1295.325,
+      "forward": 114.48,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 141.33,
+      "low": {
+        "bearing": 255.807,
+        "distance": 23536.1,
+        "target": -1.559,
+        "high": 2.395,
+        "highAt": 32.0,
+        "margin": -3.954
+      },
+      "chase": {
+        "bearing": 255.807,
+        "distance": 23536.1,
+        "target": -1.562,
+        "high": 0.856,
+        "highAt": 52.0,
+        "margin": -2.418
+      }
+    },
+    {
+      "name": "Kit Mountain",
+      "path": "sotolTurn",
+      "station": 84,
+      "utm": [
+        657766.327,
+        3232859.334
+      ],
+      "altitude": 1298.694,
+      "forward": 288.63,
+      "target": "kit",
+      "id": 4094,
+      "index": 0,
+      "aim": [
+        650623.142,
+        3231550.409
+      ],
+      "turn": -29.01,
+      "low": {
+        "bearing": 259.616,
+        "distance": 7262.1,
+        "target": -1.077,
+        "high": -1.079,
+        "highAt": 7246.0,
+        "margin": 0.002
+      },
+      "chase": {
+        "bearing": 259.616,
+        "distance": 7262.1,
+        "target": -1.088,
+        "high": -1.09,
+        "highAt": 7246.0,
+        "margin": 0.002
+      }
+    },
+    {
+      "name": "Tule Mountain",
+      "path": "sotolTurn",
+      "station": 84,
+      "utm": [
+        657766.327,
+        3232859.334
+      ],
+      "altitude": 1298.694,
+      "forward": 288.63,
+      "target": "tule",
+      "id": 14878,
+      "index": 0,
+      "aim": [
+        647962.738,
+        3238260.958
+      ],
+      "turn": 10.23,
+      "low": {
+        "bearing": 298.854,
+        "distance": 11193.2,
+        "target": -0.701,
+        "high": -0.702,
+        "highAt": 11182.0,
+        "margin": 0.001
+      },
+      "chase": {
+        "bearing": 298.854,
+        "distance": 11193.2,
+        "target": -0.708,
+        "high": -0.709,
+        "highAt": 11182.0,
+        "margin": 0.001
+      }
+    },
+    {
+      "name": "Lower bench",
+      "path": "ross",
+      "station": 13780,
+      "utm": [
+        657851.618,
+        3233028.505
+      ],
+      "altitude": 1269.519,
+      "forward": 291.52,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": -36.01,
+      "low": {
+        "bearing": 255.513,
+        "distance": 23633.4,
+        "target": -1.49,
+        "high": 0.337,
+        "highAt": 208.0,
+        "margin": -1.827
+      },
+      "chase": {
+        "bearing": 255.513,
+        "distance": 23633.4,
+        "target": -1.493,
+        "high": -0.035,
+        "highAt": 208.0,
+        "margin": -1.459
+      }
+    },
+    {
+      "name": "Mule Ears",
+      "path": "muleTurn",
+      "station": 130,
+      "utm": [
+        652168.847,
+        3227441.446
+      ],
+      "altitude": 880.089,
+      "forward": 218.23,
+      "target": "ears",
+      "id": 112529,
+      "index": 0,
+      "aim": [
+        655410.476,
+        3224945.274
+      ],
+      "turn": -90.63,
+      "low": {
+        "bearing": 127.598,
+        "distance": 4091.3,
+        "target": 3.89,
+        "high": 3.799,
+        "highAt": 4078.0,
+        "margin": 0.091
+      },
+      "chase": {
+        "bearing": 127.598,
+        "distance": 4091.3,
+        "target": 3.871,
+        "high": 3.78,
+        "highAt": 4078.0,
+        "margin": 0.091
+      }
+    },
+    {
+      "name": "Volcanic shelf",
+      "path": "ross",
+      "station": 31700,
+      "utm": [
+        647342.815,
+        3225626.019
+      ],
+      "altitude": 730.588,
+      "forward": 221.74,
+      "target": "castellan",
+      "id": 56555,
+      "index": 0,
+      "aim": [
+        646157.523,
+        3224944.9
+      ],
+      "turn": 18.38,
+      "low": {
+        "bearing": 240.117,
+        "distance": 1367.1,
+        "target": 10.932,
+        "high": 10.543,
+        "highAt": 1350.0,
+        "margin": 0.389
+      },
+      "chase": {
+        "bearing": 240.117,
+        "distance": 1367.1,
+        "target": 10.877,
+        "high": 10.487,
+        "highAt": 1350.0,
+        "margin": 0.39
+      }
+    }
+  ],
+  "ELEN": [
+    {
+      "name": "Dry crossing",
+      "path": "santa",
+      "station": 5445,
+      "utm": [
+        640602.22,
+        3226648.111
+      ],
+      "altitude": 659.698,
+      "forward": 320.64,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": -45.89,
+      "low": {
+        "bearing": 274.751,
+        "distance": 5651.9,
+        "target": -0.05,
+        "high": 0.648,
+        "highAt": 3062.0,
+        "margin": -0.697
+      },
+      "chase": {
+        "bearing": 274.751,
+        "distance": 5651.9,
+        "target": -0.063,
+        "high": 0.622,
+        "highAt": 3062.0,
+        "margin": -0.686
+      }
+    },
+    {
+      "name": "River bends",
+      "path": "santa",
+      "station": 8750,
+      "utm": [
+        637997.072,
+        3225829.799
+      ],
+      "altitude": 656.069,
+      "forward": 257.65,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 35.37,
+      "low": {
+        "bearing": 293.023,
+        "distance": 3289.4,
+        "target": -0.022,
+        "high": 5.73,
+        "highAt": 118.0,
+        "margin": -5.752
+      },
+      "chase": {
+        "bearing": 293.023,
+        "distance": 3289.4,
+        "target": -0.046,
+        "high": 5.08,
+        "highAt": 118.0,
+        "margin": -5.126
+      }
+    },
+    {
+      "name": "Landing",
+      "path": "landing",
+      "station": 244,
+      "utm": [
+        636343.164,
+        3226085.972
+      ],
+      "altitude": 658.563,
+      "forward": 300.75,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 6.12,
+      "low": {
+        "bearing": 306.875,
+        "distance": 1716.9,
+        "target": -0.126,
+        "high": 0.76,
+        "highAt": 1430.0,
+        "margin": -0.886
+      },
+      "chase": {
+        "bearing": 306.875,
+        "distance": 1716.9,
+        "target": -0.171,
+        "high": 0.706,
+        "highAt": 1430.0,
+        "margin": -0.877
+      }
+    },
+    {
+      "name": "High turn",
+      "path": "santaTurn",
+      "station": 65,
+      "utm": [
+        635765.985,
+        3227489.249
+      ],
+      "altitude": 680.391,
+      "forward": 190.1,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 54.8,
+      "low": {
+        "bearing": 244.9,
+        "distance": 879.3,
+        "target": -1.668,
+        "high": -1.701,
+        "highAt": 862.0,
+        "margin": 0.033
+      },
+      "chase": {
+        "bearing": 244.9,
+        "distance": 879.3,
+        "target": -1.756,
+        "high": -1.791,
+        "highAt": 862.0,
+        "margin": 0.035
+      }
+    },
+    {
+      "name": "Behind the crest",
+      "path": "santa",
+      "station": 12500,
+      "utm": [
+        635732.598,
+        3227728.509
+      ],
+      "altitude": 664.251,
+      "forward": 282.35,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": -51.1,
+      "low": {
+        "bearing": 231.251,
+        "distance": 978.2,
+        "target": -0.554,
+        "high": -0.35,
+        "highAt": 758.0,
+        "margin": -0.204
+      },
+      "chase": {
+        "bearing": 231.251,
+        "distance": 978.2,
+        "target": -0.633,
+        "high": -0.444,
+        "highAt": 830.0,
+        "margin": -0.19
+      }
+    },
+    {
+      "name": "Runoff",
+      "path": "santa",
+      "station": 13170,
+      "utm": [
+        635155.982,
+        3227621.52
+      ],
+      "altitude": 660.549,
+      "forward": 192.84,
+      "target": "elena",
+      "id": 187126,
+      "index": 0,
+      "aim": [
+        634969.719,
+        3227116.254
+      ],
+      "turn": 7.39,
+      "low": {
+        "bearing": 200.236,
+        "distance": 538.5,
+        "target": -0.613,
+        "high": -0.165,
+        "highAt": 302.0,
+        "margin": -0.448
+      },
+      "chase": {
+        "bearing": 200.236,
+        "distance": 538.5,
+        "target": -0.757,
+        "high": -0.382,
+        "highAt": 358.0,
+        "margin": -0.374
+      }
+    }
+  ]
+}

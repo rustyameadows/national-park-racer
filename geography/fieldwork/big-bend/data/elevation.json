@@ -1,0 +1,530 @@
+{
+  "cop29104": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N29_00_W104_00_DEM/Copernicus_DSM_COG_10_N29_00_W104_00_DEM.tif",
+    "file": "cop29104.tif",
+    "bytes": 40528541,
+    "sha256": "a1ee2af6bcb762f20eb6fb2891a6756206fd797735b7da219922630496e564a1",
+    "accessed": "2026-12-27",
+    "provider": "Copernicus DEM GLO-30, AWS public bucket",
+    "usage": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "crs": "EPSG:4326",
+    "bounds": [
+      -104.00013888888888,
+      29.000138888888888,
+      -103.00013888888888,
+      30.000138888888888
+    ],
+    "shape": [
+      3600,
+      3600
+    ],
+    "units": "metres",
+    "vertical": "EGM2008 (surface)",
+    "pitch": 0.0002777777777777778,
+    "nodata": null
+  },
+  "cop29103": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N29_00_W103_00_DEM/Copernicus_DSM_COG_10_N29_00_W103_00_DEM.tif",
+    "file": "cop29103.tif",
+    "bytes": 42036141,
+    "sha256": "99b968325b83ff14180270fb03b68b09c79ebb42e3334a185a4d865f3cb1dcd1",
+    "accessed": "2026-12-27",
+    "provider": "Copernicus DEM GLO-30, AWS public bucket",
+    "usage": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "crs": "EPSG:4326",
+    "bounds": [
+      -103.00013888888888,
+      29.000138888888888,
+      -102.00013888888888,
+      30.000138888888888
+    ],
+    "shape": [
+      3600,
+      3600
+    ],
+    "units": "metres",
+    "vertical": "EGM2008 (surface)",
+    "pitch": 0.0002777777777777778,
+    "nodata": null
+  },
+  "cop28104": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_W104_00_DEM/Copernicus_DSM_COG_10_N28_00_W104_00_DEM.tif",
+    "file": "cop28104.tif",
+    "bytes": 38718676,
+    "sha256": "74da1dfbdba7f3c91d5eda5eebc2ce728139e8d9b0a7901341b8c6d1cab03000",
+    "accessed": "2026-12-27",
+    "provider": "Copernicus DEM GLO-30, AWS public bucket",
+    "usage": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "crs": "EPSG:4326",
+    "bounds": [
+      -104.00013888888888,
+      28.000138888888888,
+      -103.00013888888888,
+      29.000138888888888
+    ],
+    "shape": [
+      3600,
+      3600
+    ],
+    "units": "metres",
+    "vertical": "EGM2008 (surface)",
+    "pitch": 0.0002777777777777778,
+    "nodata": null
+  },
+  "cop28103": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_W103_00_DEM/Copernicus_DSM_COG_10_N28_00_W103_00_DEM.tif",
+    "file": "cop28103.tif",
+    "bytes": 39980173,
+    "sha256": "648ebe5e18812f7ffade77484647792c64482ea09e191f1fd3210d5d5ccb8614",
+    "accessed": "2026-12-27",
+    "provider": "Copernicus DEM GLO-30, AWS public bucket",
+    "usage": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "crs": "EPSG:4326",
+    "bounds": [
+      -103.00013888888888,
+      28.000138888888888,
+      -102.00013888888888,
+      29.000138888888888
+    ],
+    "shape": [
+      3600,
+      3600
+    ],
+    "units": "metres",
+    "vertical": "EGM2008 (surface)",
+    "pitch": 0.0002777777777777778,
+    "nodata": null
+  },
+  "n30w104": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n30w104/USGS_13_n30w104.tif",
+    "file": "n30w104.tif",
+    "bytes": 421068820,
+    "sha256": "1cb025013094501786ec4dd566dcbce8b4a1c9e9616f570fa6e414d301dca71d",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP seamless 1/3 arc second, 2022 current tiles",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:4269",
+    "bounds": [
+      -104.00055555599351,
+      28.999444443956776,
+      -102.99944444335577,
+      30.00055555659452
+    ],
+    "shape": [
+      10812,
+      10812
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 9.259259273379062e-05,
+    "nodata": -999999.0
+  },
+  "n30w103": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n30w103/USGS_13_n30w103.tif",
+    "file": "n30w103.tif",
+    "bytes": 386519928,
+    "sha256": "705912890fee2af2131555cdd0058418835c996c2b9d49104843f8d7cdc34ace",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP seamless 1/3 arc second, 2022 current tiles",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:4269",
+    "bounds": [
+      -103.00055555619338,
+      28.999444443956776,
+      -101.99944444355563,
+      30.00055555659452
+    ],
+    "shape": [
+      10812,
+      10812
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 9.259259273379062e-05,
+    "nodata": -999999.0
+  },
+  "d63323": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x63y323_TX_WestTexas_2018_D19.tif",
+    "file": "d63323.tif",
+    "bytes": 120635900,
+    "sha256": "f1af8a561e903d3c97f03367300d44cb33424b3e06b03d1c6b8fc1c1e81ba0aa",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      629993.9999813798,
+      3219994.0000385614,
+      640005.9999813798,
+      3230006.0000385614
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d63324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x63y324_TX_WestTexas_2018_D19.tif",
+    "file": "d63324.tif",
+    "bytes": 299851626,
+    "sha256": "a2e80f0fce7683b64dfe7b2cf4ad58334792e7d90b53d18be05994192c651129",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      629993.9999969539,
+      3229993.999986857,
+      640005.9999969539,
+      3240005.999986857
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d64323": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x64y323_TX_WestTexas_2018_D19.tif",
+    "file": "d64323.tif",
+    "bytes": 244759040,
+    "sha256": "c8c07863b73ca29df7017702095c1546e7872e167d8afccc45a4cd5a4ae48328",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      639993.9999768292,
+      3219994.000008484,
+      650005.9999768292,
+      3230006.000008484
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d64324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x64y324_TX_WestTexas_2018_D19.tif",
+    "file": "d64324.tif",
+    "bytes": 305575686,
+    "sha256": "86321c6765500f8e84e17ab08c99a0cd634f4fed192cfbf6a8a6747298213c47",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      639993.9999885375,
+      3229993.999986857,
+      650005.9999885375,
+      3240005.999986857
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d64325": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x64y325_TX_WestTexas_2018_D19.tif",
+    "file": "d64325.tif",
+    "bytes": 309284022,
+    "sha256": "05778f87d81d4e3119f06875a95683d9eb8e34a265d9ff96975d248de4cb183f",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      639993.9999885375,
+      3239994.000036141,
+      650005.9999885375,
+      3250006.000036141
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d65323": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x65y323_TX_WestTexas_2018_D19.tif",
+    "file": "d65323.tif",
+    "bytes": 321036019,
+    "sha256": "5b1d4baa87b2a01e51059e978cc1bb5a3b17b048ab0ac7cf235448145ea6708a",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      649993.9999865837,
+      3219994.0000378625,
+      660005.9999865837,
+      3230006.0000378625
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d65324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x65y324_TX_WestTexas_2018_D19.tif",
+    "file": "d65324.tif",
+    "bytes": 291985992,
+    "sha256": "870fc1ad6cc9378def8015bafac5e600a1f915c0280de734a0605d9c287707e0",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      649993.9999531052,
+      3229994.0000394834,
+      660005.9999531052,
+      3240006.0000394834
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d65325": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x65y325_TX_WestTexas_2018_D19.tif",
+    "file": "d65325.tif",
+    "bytes": 300225998,
+    "sha256": "4278801bbbb187d544029a2995af9e85cfdaab4ea9cc5161b052489c84fda6ff",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      649993.9999531052,
+      3239994.000036141,
+      660005.9999531052,
+      3250006.000036141
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d66324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x66y324_TX_WestTexas_2018_D19.tif",
+    "file": "d66324.tif",
+    "bytes": 309415938,
+    "sha256": "4b2a3639b5ed3af9502c7f5d427183c9c48f914c5c1c998886eed911d258c345",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      659993.9999588787,
+      3229994.0000394834,
+      670005.9999588787,
+      3240006.0000394834
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d66325": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x66y325_TX_WestTexas_2018_D19.tif",
+    "file": "d66325.tif",
+    "bytes": 289251673,
+    "sha256": "4744ecd77553b033ad6d22f4552436218351a99aa1c3b73174d351e30d5515d9",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      659993.9999568434,
+      3239993.999979036,
+      670005.9999568434,
+      3250005.999979036
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d67324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x67y324_TX_WestTexas_2018_D19.tif",
+    "file": "d67324.tif",
+    "bytes": 292954892,
+    "sha256": "9795134074645e9cbebad7fbd4723109273cfeb942d9634f44731f3ceb7c3189",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      669993.99995948,
+      3229994.000024693,
+      680005.99995948,
+      3240006.000024693
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d67325": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x67y325_TX_WestTexas_2018_D19.tif",
+    "file": "d67325.tif",
+    "bytes": 281223610,
+    "sha256": "9b6942eb866969f90982f526a5f869b243f10d0507a54f8f6016ec1ab09e24e5",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      669993.9999782791,
+      3239993.999979036,
+      680005.9999782791,
+      3250005.999979036
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d68324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x68y324_TX_WestTexas_2018_D19.tif",
+    "file": "d68324.tif",
+    "bytes": 299014430,
+    "sha256": "9f0065e5124db96536d12e855e17f8a0fbb39dc200602fcb36b93d85b4ac7bba",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      679993.9999705089,
+      3229994.000024693,
+      690005.9999705089,
+      3240006.000024693
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d69323": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x69y323_TX_WestTexas_2018_D19.tif",
+    "file": "d69323.tif",
+    "bytes": 111454714,
+    "sha256": "57aac07f40f01cfb622950a740d613811daefec304db3d6f79dc265855666d50",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      689993.9999974101,
+      3219994.000043308,
+      700005.9999974101,
+      3230006.000043308
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d69324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x69y324_TX_WestTexas_2018_D19.tif",
+    "file": "d69324.tif",
+    "bytes": 314507214,
+    "sha256": "5c5890ebfa98d63143918f265b87fe6604a9e1acaa6812f6978503892a557015",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      689993.9999874309,
+      3229994.000052539,
+      700005.9999874309,
+      3240006.000052539
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  },
+  "d70324": {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_WestTexas_2018_D19/TIFF/USGS_1M_13_x70y324_TX_WestTexas_2018_D19.tif",
+    "file": "d70324.tif",
+    "bytes": 157288716,
+    "sha256": "3cd1ec1f344e8bc41b801c2e516eb9b4a011d373cb8ab98c3124784478d45ecc",
+    "accessed": "2026-12-27",
+    "provider": "USGS 3DEP 1 m TX_WestTexas_2018_D19",
+    "usage": "Public domain federal data. Keep contributor, edition and feature identifiers. No endorsement or current access assurance.",
+    "crs": "EPSG:26913",
+    "bounds": [
+      699993.9999666059,
+      3229994.000052539,
+      710005.9999666059,
+      3240006.000052539
+    ],
+    "shape": [
+      10012,
+      10012
+    ],
+    "units": "metres",
+    "vertical": "NAVD88 (ground)",
+    "pitch": 1.0,
+    "nodata": -999999.0
+  }
+}

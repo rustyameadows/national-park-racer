@@ -1,0 +1,248 @@
+{
+  "file": "sections.npz",
+  "sha256": "bc5b5260305799870a089762f8462a3fd9cf0c9f54d5198469061ff977a1bff3",
+  "bytes": 14087437,
+  "order": [
+    "boquillas",
+    "boquillasView",
+    "village",
+    "rgv",
+    "daniels",
+    "west",
+    "chisos",
+    "lowerBasin",
+    "ross",
+    "sotol",
+    "burro",
+    "mule",
+    "castolon",
+    "santa",
+    "santaView",
+    "old",
+    "dugout",
+    "oak",
+    "hot",
+    "landing",
+    "cottonwood"
+  ],
+  "cover": [
+    "none",
+    "boquillas",
+    "boquilTurn",
+    "boquilRim",
+    "tunnel",
+    "village",
+    "chisos",
+    "pass",
+    "basin",
+    "ross",
+    "sotol",
+    "sotolTurn",
+    "mule",
+    "tuff",
+    "santa",
+    "banks",
+    "elenaRim",
+    "nearCastolon",
+    "panther",
+    "oldMaverick",
+    "west",
+    "gap",
+    "ridge",
+    "wells",
+    "eastern",
+    "blue",
+    "eastWash",
+    "cerro",
+    "maverickBend",
+    "oakRoad",
+    "green",
+    "descent",
+    "approach",
+    "boquilStart",
+    "rioCut",
+    "castolon"
+  ],
+  "sideMetres": [
+    -24,
+    24
+  ],
+  "axis": "positive right looking along assembly",
+  "step": 1,
+  "bands": [
+    "red",
+    "green",
+    "blue",
+    "near infrared"
+  ],
+  "paths": {
+    "boquillas": {
+      "stations": 2904,
+      "pitch": 1.999940329933554,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "boquillasView": {
+      "stations": 441,
+      "pitch": 1.999133832315898,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "village": {
+      "stations": 15544,
+      "pitch": 1.99994484083112,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "rgv": {
+      "stations": 820,
+      "pitch": 2.0003195156439197,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "daniels": {
+      "stations": 570,
+      "pitch": 1.9984491388236014,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "west": {
+      "stations": 10209,
+      "pitch": 1.9999543301194223,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "chisos": {
+      "stations": 5175,
+      "pitch": 2.0000216344790576,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "lowerBasin": {
+      "stations": 382,
+      "pitch": 1.9997773022362164,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "ross": {
+      "stations": 18098,
+      "pitch": 2.0000109676149544,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "sotol": {
+      "stations": 225,
+      "pitch": 2.001723335180931,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "burro": {
+      "stations": 1452,
+      "pitch": 2.0000701458102323,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "mule": {
+      "stations": 367,
+      "pitch": 2.0022753167518315,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "castolon": {
+      "stations": 122,
+      "pitch": 2.0028854491177768,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "santa": {
+      "stations": 6695,
+      "pitch": 2.0000583143131703,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "santaView": {
+      "stations": 36,
+      "pitch": 2.021717367082599,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "old": {
+      "stations": 16630,
+      "pitch": 2.0000365755925182,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "dugout": {
+      "stations": 314,
+      "pitch": 1.998658244436137,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "oak": {
+      "stations": 1724,
+      "pitch": 1.9997022530497903,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "hot": {
+      "stations": 995,
+      "pitch": 2.0009076721479935,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "landing": {
+      "stations": 134,
+      "pitch": 2.000882770379759,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "cottonwood": {
+      "stations": 103,
+      "pitch": 1.9938926847484701,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    }
+  }
+}

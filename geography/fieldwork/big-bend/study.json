@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "trip": "far-west-texas",
+  "name": "Far West Texas · Big Bend",
+  "units": [
+    {
+      "code": "BIBE",
+      "name": "Big Bend National Park",
+      "stops": ["boquillas-canyon", "chisos-basin", "ross-maxwell", "santa-elena-canyon"]
+    }
+  ],
+  "aliases": {
+    "boquillas-canyon": ["BOQU", "Boquillas Overlook", "Rio Grande Village", "Sierra del Carmen", "Dugout Wells", "Daniel’s Ranch", "Hot Springs", "Panther Junction"],
+    "chisos-basin": ["CHIS", "Panther Pass", "Green Gulch", "The Window", "Chisos Mountains", "Lost Mine", "Casa Grande", "Emory Peak", "Window View"],
+    "ross-maxwell": ["ROSS", "Sotol Vista", "Burro Mesa", "Sam Nail Ranch", "Homer Wilson", "Kit Mountain", "Tule Mountain", "Mule Ears", "Tuff Canyon", "Castolon"],
+    "santa-elena-canyon": ["ELEN", "Santa Elena Overlook", "Rio Grande", "Terlingua Creek", "Old Maverick Road", "Dorgan", "Cottonwood Campground", "Maverick Junction"]
+  },
+  "registers": {
+    "data/vectors.json": [""],
+    "data/features.geojson": ["features"],
+    "data/assembly.json": [""],
+    "data/elevation.json": [""],
+    "data/laser.json": ["sites", "files"],
+    "data/fit.json": ["statistics"],
+    "data/sections.json": ["paths"],
+    "data/photos.json": ["photos"],
+    "terrain/grids.json": [""],
+    "imagery/register.json": ["items", "sheets"],
+    "profiles/sightlines.json": ["BOQU", "CHIS", "ROSS", "ELEN"],
+    "maps/boquillas-canyon.geojson": ["features"],
+    "maps/chisos-basin.geojson": ["features"],
+    "maps/ross-maxwell.geojson": ["features"],
+    "maps/santa-elena-canyon.geojson": ["features"],
+    "maps/network.geojson": ["features"]
+  }
+}
