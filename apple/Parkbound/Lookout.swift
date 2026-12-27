@@ -40,7 +40,8 @@ private extension SkullRockGround {
         let b = bounds
         return TrailPoint(bounded(p.x, b.x+margin, b.x+b.z-margin), bounded(p.y, b.y+margin, b.y+b.w-margin))
     }
-    func terrainY(_ p: TrailPoint) -> Double {
+    func terrainY(_ p: TrailPoint, below:Double = .infinity) -> Double {
+        if let ridge { return ridge.sample(constrained(p),cap:below).h }
         let q = constrained(p)+parkOffset
         return altitude(x: q.x, z: q.y)-46
     }
@@ -74,14 +75,14 @@ struct Walker {
     init(ground: SkullRockGround) { self.ground = ground }
 
     static func canExitKart(_ pose: PBPose, ground: SkullRockGround) -> Bool {
-        pose.airborne == 0 && pose.y - 46 - ground.terrainY(localPoint(pose)) <= 0.12
+        pose.airborne == 0 && pose.y - 46 - ground.terrainY(localPoint(pose),below:pose.floorY-46+0.52) <= 0.12
     }
 
-    @discardableResult mutating func place(_ local: SIMD2<Double>, heading: Double) -> Bool {
+    @discardableResult mutating func place(_ local: SIMD2<Double>, heading: Double, level:Double? = nil) -> Bool {
         guard local.x.isFinite, local.y.isFinite, heading.isFinite else { return false }
         if ground.regional && !ground.ready(local,margin:1) { return false }
         let p = ground.constrained(local, 0.266)
-        let h = ground.terrainY(p)
+        let h = ground.terrainY(p,below:(level ?? .infinity)+0.52)
         guard h.isFinite else { return false }
         position = p
         release()
@@ -138,7 +139,7 @@ struct Walker {
             pose.velocityZ = velocity.y
             pose.blocked = blockedFor > 0 ? 1 : 0
         }
-        publish(height: ground.terrainY(position))
+        publish(height: ground.terrainY(position,below:pose.floorY-46+0.62))
         return pose
     }
 
@@ -156,7 +157,7 @@ struct Walker {
 
     private mutating func sampleSurface() {
         let p = position+parkOffset
-        surface = ground.surface(x: p.x, z: p.y)
+        surface = ground.surface(x: p.x, z: p.y, floorY:pose.floorY)
         nextSample = 0.062
     }
 
@@ -174,13 +175,16 @@ struct Walker {
             obstacle("Loading terrain")
         }
         if simd_distance_squared(target, p+step) > 1e-7 { obstacle("Map edge") }
-        let height = ground.terrainY(p)
+        // Keep the active level through each contact test. At stacked
+        // crossings the next tread can lie metres below a second road.
+        let bound=pose.floorY-46+0.62
+        let height = ground.terrainY(p,below:bound)
         let span = 0.39, limit = 1.14, heading = unit(step)
-        let rise = abs(ground.terrainY(p+heading*span)-height)
+        let rise = abs(ground.terrainY(p+heading*span,below:bound)-height)
         func support(_ at: TrailPoint) -> Double {
             // Ordinary plank lift does not change the side slope. On a
             // spanning bridge the navigable surface is the deck itself.
-            ground.walkingUp(ground.constrained(at, 0.43001))
+            ground.walkingUp(ground.constrained(at, 0.43001),below:bound)
         }
         var dangerous = rise > limit*span
         if dangerous && rise < (limit+0.24)*span {
@@ -188,7 +192,7 @@ struct Walker {
             if before < 0.866 && support(p+heading*span) >= min(0.729, before-0.003) { dangerous = false }
         }
         if dangerous {
-            let n = ground.normal(p+heading*(span*0.48), span: span*0.42)
+            let n = ground.normal(p+heading*(span*0.48), span: span*0.42,below:bound)
             let outward = unit(TrailPoint(n.x, n.z))
             target = outward == .zero || abs(simd_dot(heading, outward)) > 0.976
                 ? p : p+slide(step, along: outward)
@@ -209,7 +213,7 @@ struct Walker {
             obstacle("Water’s edge")
         }
         for _ in 0..<3 {
-            let next = ground.resolve(target, radius: r, base: min(height, ground.terrainY(target))+0.144)
+            let next = ground.resolve(target, radius: r, base: min(height, ground.terrainY(target,below:bound))+0.144)
             if simd_distance_squared(next, target) < 1e-8 { break }
             target = next
             obstacle("Obstacle")
@@ -217,7 +221,7 @@ struct Walker {
         target = ground.constrained(p+limited(target-p, simd_length(step)), r+0.04)
         guard simd_distance_squared(target, p) > 1e-7 else { return }
         if ground.regional && !ground.ready(target,margin:1) { obstacle("Loading terrain"); return }
-        let nextY = ground.terrainY(target)
+        let nextY = ground.terrainY(target,below:bound)
         guard nextY.isFinite, abs(nextY-height) <= 0.33 else { obstacle("Steep ground"); return }
         let overlap = simd_distance_squared(ground.resolve(target, radius: r, base: nextY+0.144), target)
         if overlap > 0.0001 && overlap >= simd_distance_squared(ground.resolve(p, radius: r, base: height+0.144), p) {
@@ -334,14 +338,16 @@ struct Lookout {
         let angleH = rear ? wrap(pose.heading + .pi) : yaw
         let angleV = rear ? neutral : pitch
         let p = localPoint(pose)
-        let h = orbit ? pose.y-46 : ground.terrainY(p)
+        let level=pose.floorY-46+0.75
+        func floorAt(_ at:TrailPoint) -> Double {ground.terrainY(at,below:level)}
+        let h = orbit ? pose.y-46 : floorAt(p)
         let k = settled ? 1-exp(-dt*13) : 1
         let soaring = orbit && pose.airborne != 0 && pose.rebounding == 0
         var weight = 0.0, dip = 0.0
         if soaring && !rear && !manual {
             let velocity = TrailPoint(pose.velocityX, pose.velocityZ)
             let ahead = ground.constrained(p+velocity*0.34, 0.42)
-            let below = max(pose.lift, h-ground.terrainY(ahead))
+            let below = max(pose.lift, h-floorAt(ahead))
             weight = ramp(0.03,0.33,pose.airAge)*(0.28+0.72*ramp(0.65,3.6,below))
             dip = ramp(0.35,4,below)*(0.15+0.26*ramp(0,8,-pose.verticalSpeed))
         }
@@ -354,7 +360,7 @@ struct Lookout {
         if orbit && driverView {
             showKart = false
             let aim = forward(angleH)
-            let slope = ground.terrainY(p+aim*1.47)-ground.terrainY(p-aim*0.93)
+            let slope = floorAt(p+aim*1.47)-floorAt(p-aim*0.93)
             let lean = soaring ? bounded(pose.verticalSpeed*0.019,-0.13,0.085)
                                : bounded(atan(slope/2.4)*0.76,-0.39,0.42)
             bankUp += (lean*(manual ? 0.18 : 1)-bankUp)*(1-exp(-dt*5))
@@ -372,12 +378,12 @@ struct Lookout {
             var center = TrailVector(p.x,floorEye+0.525,p.y)
             let chase = bounded((2.53+0.34*fast+0.94*airtime)/zoom,1.06,5.16)
             let move = forward(angleH)
-            let slope = ground.terrainY(p+move*1.65)-ground.terrainY(p-move*1.1)
+            let slope = floorAt(p+move*1.65)-floorAt(p-move*1.1)
             let target = soaring ? -landingTilt : bounded(slope*0.205,-0.19,0.19)
             bankUp += (target*(manual ? 0.25 : 1)-bankUp)*(1-exp(-dt*(soaring ? 7.1 : 4.7)))
             var angle = bounded(angleV+bankUp,-1.24,0.27)
             let end = center-ray(angleH,angle)*chase
-            let lift = (ground.terrainY(TrailPoint(end.x,end.z))+0.38-center.y)/chase
+            let lift = (floorAt(TrailPoint(end.x,end.z))+0.38-center.y)/chase
             let limit = -asin(bounded(lift,-0.84,0.84))
             angle = min(angle,limit)
             if !rear { tiltLimit = bounded(limit-bankUp,-1.19,0.24) }
@@ -415,7 +421,7 @@ struct Lookout {
                 arm = 0
             }
             var at = center-look*arm
-            at.y = max(at.y,ground.terrainY(TrailPoint(at.x,at.z))+0.20)
+            at.y = max(at.y,floorAt(TrailPoint(at.x,at.z))+0.20)
             exactEye = at
             let ahead = !manual && !rear ? pose.steer*fast*0.069 : 0
             direction = V3(ray(angleH+ahead,bounded(angle+0.013,-1.465,0.53)))
@@ -434,7 +440,7 @@ private extension SkullRockGround {
         while d < distance+0.12 {
             let v = eye + direction * min(distance,d)
             let p = TrailPoint(v.x,v.z)
-            if v.y < terrainY(p)+0.215 { return max(0.06,d-0.21) }
+            if v.y < terrainY(p,below:v.y+0.65)+0.215 { return max(0.06,d-0.21) }
             // The Skull Rock archive bakes tall granite into a height atlas,
             // separate from its bed. A cliff in this atlas is a hard limit.
             if regional {

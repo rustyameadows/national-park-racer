@@ -30,6 +30,13 @@ import Foundation
             }
         }
         precondition(atlas.pins.count==10 && data.trips.count==10)
+        let series=["SHEN","ABBT","LINN","GRSM"]
+        for i in series.indices {
+            let actions=atlas.blueRidgeFinish(series[i])
+            precondition(actions.explore==DesertDistrict.blueRidge[i].code)
+            precondition(actions.next.map { Course.all[$0].code }==series.dropFirst(i+1).first)
+        }
+        precondition(atlas.blueRidgeFinish("JOTR").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
         test(.down,nil); precondition(atlas.index==0)
@@ -51,18 +58,27 @@ import Foundation
                 test(.north,visit.map(RoadAction.explore))
                 if let race=action { playable.insert(race) }
                 if let code=visit { exploration.insert(code) }
-                test(.accept,stop.race.map(RoadAction.race) ?? stop.explore.map(RoadAction.explore))
+                test(.accept,study == nil ? (stop.race.map(RoadAction.race) ?? stop.explore.map(RoadAction.explore)):nil)
                 if let expected=study {
                     guard let survey=atlas.survey else { fatalError("Missing survey for "+stop.name) }
                     precondition(survey.place==expected && atlas.selected.playable)
                     for wide in [false,true] {
                         let (grid,values)=try survey.terrain.unpack(wide:wide)
-                        precondition(grid.pitch == (wide ? 16 : [2,3,4][expected.index]))
+                        precondition(grid.pitch == (wide ? expected.regionPitch : expected.routePitch))
+                        precondition(survey.marks.first==0 && survey.marks.last==survey.terrain.route.count-1)
+                        precondition(zip(survey.marks,survey.marks.dropFirst()).allSatisfy { $0<$1 })
                         for point in survey.terrain.route {
                             let x=Int((point.x-grid.x0)/grid.pitch), z=Int((point.z-grid.z0)/grid.pitch)
                             precondition((0..<grid.width).contains(x) && (0..<grid.height).contains(z))
                             let code=values[z*grid.width+x] & 32767
-                            precondition(code>0 && abs(Float(code)/20-256-point.y)<grid.pitch*2)
+                            let delta=Float(code)/(expected.ridge ? 10:20)-256-point.y
+                            // The ground is above the tunnel and below the viaduct.
+                            let bore=expected == .skyline && (805...1300).contains(point.w)
+                            let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
+                            let span=expected == .linn && bridges.contains { $0.contains(point.w) }
+                            precondition(code>0 && (abs(delta)<grid.pitch*2 ||
+                                (bore && delta >= 0 && delta < 58) || (span && delta <= 0 && delta > -26)),
+                                "\(expected) at \(point.w) m, ground offset \(delta)")
                         }
                     }
                     test(.right,nil)
@@ -81,18 +97,20 @@ import Foundation
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==10 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD"])
+        precondition(playable.count==13 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY"])
         test(.rb,nil)
-        precondition(atlas.pins.count==16)
+        precondition(atlas.pins.count==19)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
+            precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=19)
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==10)
+        precondition(atlas.pins.count==14)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
+            precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
             test(.north,p.explore.map(RoadAction.explore))
             test(.accept,p.explore.map(RoadAction.explore) ?? p.race.map(RoadAction.race))
             if atlas.route != nil { test(.back,nil) }
@@ -105,7 +123,7 @@ import Foundation
         invalid.openTrip(0); invalid.select(1); invalid.activate()
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
-        precondition(fallback.section == .races && fallback.pins.count==16)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 3 Mojave surveys at both scales, 16 races, 7 Explore launches, 10 area entries and offline fallback passed")
+        precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
+        print("10 trips, 40 ordered stops, 10 terrain grids, 7 Mojave and Blue Ridge surveys at both scales, 19 races, 11 Explore launches, 14 area entries and offline fallback passed")
     }
 }

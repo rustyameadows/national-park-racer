@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 from stage_explore import contacts
 from stage_races import near_track
 from stage import DISTRICTS
+import stage_ridge
 
 STAGES = tuple(code for code in DISTRICTS if code != "VOGS")
 REGIONAL = {f"{code}-{suffix}" for code in ["JOTR", *DISTRICTS] for suffix in ("region", "stands", "kit")}
@@ -45,6 +46,8 @@ def projection(tag, original, parks):
         out = {k: v for k, v in original.items() if k != "crowns"}
         out["pages"] = [p for p in original["pages"] if near_track(p, roads)]
         return out
+    if tag.endswith("-ridge"):
+        return {k: v for k, v in original.items() if k not in ("pin", "race", "atlas", "guides")}
     if tag in REGIONAL or tag in STAGES:
         return original
     if tag in ("cast", "textures", "JOTR-skull") or tag.endswith("-walk"):
@@ -64,6 +67,8 @@ def native_blocks(tag, data, parks):
     elif tag == "textures":
         for k in ("stone", "loom", "nap", "spray", "cedar"):
             yield data[k]
+    elif tag.endswith("-ridge"):
+        yield data
     elif tag in REGIONAL:
         # Regional streaming reads the catalogues directly. The terrain
         # worker walks per-cell records and nested survey/placement blocks.
@@ -155,6 +160,47 @@ def check_aux(a, resources, errors):
             a.check(len(water) == length, "Invalid shoreline in "+code)
             match(dest("water.bin"), water)
     return verified
+
+
+def check_ridge(a, resources, errors, include_art):
+    """Match the decoded guide, timing and banking data, plus the atlas and pins."""
+    repo = a.HERE.parents[1]
+    bundle = resources / "bundles"
+    result = {}
+    def match(path, data):
+        if not path.is_file() or path.read_bytes() != data:
+            errors.append(f"Missing or stale {path.relative_to(resources)}")
+    def chart(path, data):
+        if not path.is_file() or a.canonical(read(path)) != a.canonical(data):
+            errors.append(f"Missing or stale {path.relative_to(resources)}")
+    for tag in a.RIDGE:
+        source = a.catalogue(tag)
+        code, atlas = source["code"], source["atlas"]
+        chart(bundle / (code+"-atlas.json"), atlas)
+        trace = stage_ridge.unpack(a.BUNDLES, source["guides"])
+        a.check(sha(trace) == atlas["sha256"], "Stale guide fingerprint for "+code)
+        match(bundle / (code+"-guides.bin"), trace)
+        race = source["race"]
+        if race:
+            chart(bundle / (code+".json"), source["pin"])
+            routes = resources / "routes"
+            chart(routes / (code+".json"), race["profile"])
+            match(routes / (code+".dat"), stage_ridge.unpack(a.BUNDLES, race["trace"]))
+            match(routes / (code+"-bank.dat"), stage_ridge.unpack(a.BUNDLES, race["bank"]))
+        if include_art:
+            art = repo / "web/ui/art"
+            cards = [art/(code+".webp")] + [art/"places"/f"{code}-{s['i']}.webp" for s in atlas["stops"]]
+            for card in cards:
+                match(resources / "Desk" / card.name, card.read_bytes())
+        result[code] = {"starts":len(atlas["stops"]), "guides":len(atlas["guides"]),
+                        "guide_sha256":atlas["sha256"],
+                        "race_m":race["profile"]["length_gps"] if race else None}
+    match(resources / "BlueRidgeSurveys.bin", (repo / "apple/Assets/BlueRidgeSurveys.bin").read_bytes())
+    if include_art:
+        for file in ["ridge_flow.m4a","ridge_shore.m4a","road.wav","sand.wav","wash_run.wav","snow_run.wav"]:
+            root = repo / ("apple/Audio" if file.endswith(".m4a") else "sounds")
+            match(resources / file, (root/file).read_bytes())
+    return result
 
 
 def check_region(repo, bundle, rows, errors, codes):
@@ -302,10 +348,19 @@ def audit(args):
             shape = "MISMATCH"
             errors.append(f"{tag} catalogue differs, expected {expected_hash}, found {actual_hash}")
         app_refs = pages(actual, app_meta)
+        # The atlas and the pin are separate native catalogues. Packed
+        # timing, bank and guide pages are decoded into ordinary files.
+        extra_refs = set()
+        if tag in a.RIDGE:
+            code = src["code"]
+            for name in [code+"-atlas"] + ([code] if src["pin"] else []):
+                extra_refs.update(pages(read(bundle / (name+".json")), app_meta))
+            app_refs.update(extra_refs)
         app_set.update(app_refs)
         used = set()
         if actual is not None and expected is not None:
             used = pages(list(native_blocks(tag, actual, a.PARKS)), app_meta)
+            used.update(extra_refs)
             readers.update(used)
         tiles, total_tiles = len((actual or {}).get("pages", [])), len(src.get("pages", []))
         row = {"source": len(src_refs), "app": len(app_refs), "reader": len(used),
@@ -350,6 +405,10 @@ def audit(args):
     if args.require_mojave:
         requested.extend(STAGES)
     regional = check_region(args.repo.resolve(), bundle, rows, errors, requested) if requested else {}
+    ridge = check_ridge(a, resources, errors, args.require_blue_ridge)
+    print(f"Blue Ridge • {sum(v['starts'] for v in ridge.values())} starts, "
+          f"{sum(v['guides'] for v in ridge.values())} guides, "
+          f"{sum(v['race_m'] is not None for v in ridge.values())} fitted races plus Fighting Creek")
     aux = check_aux(a, resources, errors)
     print(f"Matched {len(aux)}/41 derivatives (18 race traces, 3 stage profiles, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
@@ -362,6 +421,7 @@ def audit(args):
                   "verified_derivatives": aux, "unread_pages": sorted(valid-native),
                   "missing_pages": sorted(source_set-valid)}
         report["source_commit"] = source_commit
+        report["blue_ridge"] = ridge
         if "JOTR" in regional:
             report["joshua_tree"] = regional["JOTR"]
         if "VOGS" in regional:
@@ -395,6 +455,7 @@ if __name__ == "__main__":
     ap.add_argument("--require-joshua-tree", action="store_true", help="Require all five Joshua Tree Explore catalogues and regenerate the offline atlas and runtime")
     ap.add_argument("--require-utah", action="store_true", help="Verify Utah terrain, kit, stands, journal, artwork, generated atlas, guides and worker")
     ap.add_argument("--require-mojave", action="store_true", help="Verify Amboy, Kelso and Artists Drive stages, all district data and card artwork")
+    ap.add_argument("--require-blue-ridge", action="store_true", help="Also match every ridge card and surface and water clip")
     ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
     try:
         sys.exit(audit(ap.parse_args()))

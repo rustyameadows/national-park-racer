@@ -7,6 +7,7 @@ import Foundation
 final class DriveAudio {
     private enum Clip: String, CaseIterable {
         case sand_l, sand_r, loam_l, loam_r, boards_l, boards_r, dispatch, patch, stow
+        case road, sand, wash_run, snow_run
         case block, `return`, engine, valves, charge1, charge2, charge3, boost, hop, land, tick, go, lap, finish, clean_pass, drift, pickup, bump, canopy, firefly, gust, stone, weed, aurora, sun
     }
 
@@ -20,6 +21,10 @@ final class DriveAudio {
     private let intakeRate = AVAudioUnitVarispeed()
     private var voices: [Clip: Voice] = [:]
     private static let steps: [Clip] = [.sand_l,.sand_r,.loam_l,.loam_r,.boards_l,.boards_r]
+    private static let tires: [Clip] = [.road,.sand,.wash_run,.snow_run]
+    private var rolling = false
+    private var tireGains = SIMD4<Double>.zero
+    private var water = SIMD2<Double>.zero
     private var stepRates: [Clip: AVAudioUnitVarispeed] = [:]
     private var phase = 0.47, foot = 0
     private var noise: UInt64 = 82766
@@ -53,7 +58,7 @@ final class DriveAudio {
                   (try? source.read(into: buffer)) != nil else { continue }
             let player = AVAudioPlayerNode()
             engine.attach(player)
-            if clip == .engine || clip == .valves || Self.steps.contains(clip) {
+            if clip == .engine || clip == .valves || Self.steps.contains(clip) || Self.tires.contains(clip) {
                 let rate: AVAudioUnitVarispeed
                 switch clip {
                 case .engine: rate = motorRate
@@ -92,6 +97,7 @@ final class DriveAudio {
             voice.player.scheduleBuffer(voice.buffer, at: nil, options: .loops, completionHandler: nil)
             voice.player.play()
         }
+        rolling = false
         running = true
         return true
     }
@@ -111,11 +117,12 @@ final class DriveAudio {
 
     // Stereo loops from explore/breeze.gd. Stream the compact files only
     // while exploring. Races and the second seat never decode these beds.
-    func atmosphere(conditions: Conditions, dt: Double, pose: PBPose? = nil) {
+    func atmosphere(conditions: Conditions, dt: Double, pose: PBPose? = nil,
+                    ridge: RidgeGround.Ambience? = nil) {
         guard !muted, !voices.isEmpty, dt.isFinite, dt > 0 else { return }
         if !preparedAir {
             preparedAir = true
-            for (i, name) in ["open_air","leaf_air","soft_rain"].enumerated() {
+            for (i, name) in ["open_air","leaf_air","soft_rain","ridge_flow","ridge_shore"].enumerated() {
                 let url = Bundle.main.url(forResource: name, withExtension: "m4a")
                     ?? Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Audio")
                 guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { continue }
@@ -139,11 +146,18 @@ final class DriveAudio {
             target.x += 0.094*smooth(0.09,0.53,pose.airAge) + 0.09*smooth(3,12,-pose.verticalSpeed)
         }
         if conditions.time == 2 { target *= SIMD3(0.81,0.7,0.92) }
-        air += (target-air)*(1-exp(-min(dt,0.15)*2.6))
-        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1]
+        if let ridge { target *= SIMD3(ridge.wind, ridge.leaves, ridge.rain) }
+        let approach = 1-exp(-min(dt,0.15)*2.6)
+        air += (target-air)*approach
+        water += (SIMD2(ridge?.flow ?? 0,ridge?.shore ?? 0)-water)*approach
+        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1, 1, 1]
         for (i, player) in beds {
             if player.rate != rates[i] { player.rate = rates[i] }
-            player.volume = Float(air[i])
+            player.volume = Float(i<3 ? air[i] : water[i-3])
+            if i>=3 && player.volume<0.0001 {
+                if player.isPlaying { player.pause() }
+                continue
+            }
             if !player.isPlaying { player.play() }
         }
     }
@@ -166,6 +180,7 @@ final class DriveAudio {
         load = 0
         voices[.engine]?.player.volume = 0
         voices[.valves]?.player.volume = 0
+        stopTires()
         let speed = abs(pose.speed)
         guard speed >= 0.065 else { phase = 0.47; return }
         phase += min(dt,0.15)*min(speed/0.76,3.56)
@@ -182,7 +197,34 @@ final class DriveAudio {
         cue(sample,level)
     }
 
-    func update(pose: PBPose, throttle: Double, dt: Double) {
+    private func stopTires() {
+        guard rolling else { return }
+        rolling = false
+        tireGains = .zero
+        for clip in Self.tires { voices[clip]?.player.stop() }
+    }
+
+    private func roll(_ kind:UInt8?, phenomenon:Int, pose:PBPose, dt:Double, rate:Double) {
+        guard let kind else { stopTires(); return }
+        let target = RidgeGround.tires(kind:kind,phenomenon:phenomenon,
+                                        speed:pose.speed,airborne:pose.airborne != 0)
+        tireGains += (target-tireGains)*(1-exp(-dt*13))
+        if tireGains.max()<0.00001 { stopTires(); return }
+        let pitch = Float(0.71+0.462*rate)
+        for (i,clip) in Self.tires.enumerated() {
+            guard let voice = voices[clip] else { continue }
+            stepRates[clip]?.rate = pitch
+            voice.player.volume = Float(tireGains[i])
+            if !rolling {
+                voice.player.scheduleBuffer(voice.buffer,at:nil,options:.loops,completionHandler:nil)
+                voice.player.play()
+            }
+        }
+        rolling = true
+    }
+
+    func update(pose: PBPose, throttle: Double, dt: Double, surface:UInt8? = nil,
+                phenomenon:Int = 0) {
         phase = 0.47
         guard !muted, dt.isFinite, dt > 0 else { return }
         let prior = previous
@@ -204,6 +246,7 @@ final class DriveAudio {
         load += (pedal * power - load) * (1 - exp(-10 * t))
         motorRate.rate = Float(rpm)
         intakeRate.rate = Float(rpm + 0.14 * load)
+        roll(surface,phenomenon:phenomenon,pose:pose,dt:t,rate:rate)
         voices[.engine]?.player.volume = Float(gain)
         voices[.valves]?.player.volume = Float(0.032 * load)
         engine.mainMixerNode.outputVolume = min(1, engine.mainMixerNode.outputVolume + Float(t * 32))
@@ -227,6 +270,8 @@ final class DriveAudio {
     func pause() {
         phase = 0.47
         air = .zero
+        water = .zero
+        tireGains = .zero
         for player in beds.values { player.pause() }
         previous = nil
         rpm = 0.52

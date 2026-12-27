@@ -26,10 +26,11 @@ import simd
             throw ParkContentError.invalid("Could not allocate a Metal visit target")
         }
         let codes = Set(ExploreStop.all.map(\.code))
-        guard codes == ["SKUL", "JUMB", "JOTR", "OLYM", "YOSE", "VOGS", "AMBO", "KELS", "ARTD"] else {
+        let local:Set<String>=["SKUL","JUMB","JOTR","OLYM","YOSE"]
+        guard codes == local.union(DesertDistrict.districts.map(\.code)), codes.count==ExploreStop.all.count else {
             throw ParkContentError.invalid("Missing an Explore destination")
         }
-        // Cedar Mesa has no local scene. RegionVerification tests its atlas-only starts.
+        // RegionVerification tests the remaining atlas-only starts.
         for (index, stop) in ExploreStop.all.enumerated() where DesertDistrict.find(stop.code) == nil {
             try autoreleasepool {
                 try visit(stop, driver: (index * 5) % 12, defaults: defaults, device: device,

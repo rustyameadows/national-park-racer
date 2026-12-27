@@ -86,6 +86,7 @@ struct RoadRegion: Sendable {
         "SUCR":all[8].stops[1], "YELL":.init(-110.435,44.625), "ROMO":.init(-105.648,40.312),
         "ACAD":.init(-68.18,44.334), "MORA":.init(-121.736,46.786), "WHSA":.init(-106.24,32.788),
         "LAVO":.init(-121.56,40.54),
+        "SHEN":all[5].stops[0], "ABBT":all[5].stops[1], "LINN":all[5].stops[2],
         "AMBO":all[0].stops[1], "KELS":all[0].stops[2], "ARTD":all[0].stops[3]
     ]
     struct Area: Sendable {
@@ -139,7 +140,7 @@ struct RoadRegion: Sendable {
         let courses = Course.all.compactMap { c -> Pin? in
             guard let point=RoadRegion.courses[c.code] else { return nil }
             return Pin(name:c.title,detail:c.trail,point:point,race:c.code,
-                       explore:c.isStage || ["JOTR","YOSE","OLYM"].contains(c.code) ? c.code:nil,route:nil)
+                       explore:c.code=="GRSM" ? "SMKY":(ExploreStop.all.contains(where: { $0.code==c.code }) ? c.code:nil),route:nil)
         }
         let decoded = url.flatMap { try? Data(contentsOf:$0) }.flatMap { try? JSONDecoder().decode(RoadCatalog.self,from:$0) }
         let known = Set(courses.compactMap(\.race))
@@ -169,20 +170,42 @@ struct RoadRegion: Sendable {
             guard d.hasStage,let point=RoadRegion.courses[d.code] else { return nil }
             return Pin(name:d.name,detail:d.park,point:point,race:d.code,explore:d.code,route:0)
         }
-        pages=[trips,courses,areas+deserts]
+        let mountains=DesertDistrict.blueRidge.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park,point:RoadRegion.all[5].stops[i],
+                race:d.code=="SMKY" ? "GRSM":d.code,explore:d.code,route:5)
+        }
+        pages=[trips,courses,areas+deserts+mountains]
     }
+    /// A new start and timing grid at each destination. The catalog owns
+    /// the sequence and the distinct Smokies race and walking-area codes.
+    func blueRidgeFinish(_ code:String) -> (next:Int?, explore:String?) {
+        guard let stops=catalog?.trips.first(where:{ $0.id=="blue-ridge-run" })?.stops,
+              let i=stops.firstIndex(where:{ $0.race==code }) else { return (nil,nil) }
+        let next=stops.dropFirst(i+1).first?.race.flatMap { id in Course.all.firstIndex { $0.code==id } }
+        return (next,stops[i].explore)
+    }
+
     var index: Int { route == nil ? selections[section.rawValue]:stop }
     var pins: [Pin] {
         guard let route, let catalog else { return pages[section.rawValue] }
         return catalog.trips[route].stops.enumerated().map { i,s in
             // The planning catalog can lag behind the playable pack.
-            let code=RoadStudy(rawValue:s.id)?.code
+            let study=RoadStudy(rawValue:s.id)
+            let code=study?.ridge == true ? nil:study?.code
             let race=s.race ?? code, explore=s.explore ?? code
             let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
             return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil)
         }
     }
     var selected: Pin { pins[index] }
+    // Budget the column below the header in logical points. Preserve row
+    // size as new parks arrive, keeping the selected map pin on screen.
+    var directoryRange:Range<Int> {
+        let limit = route != nil ? 4:section == .explore ? 14:section == .races ? 19:10
+        let length=min(limit,pins.count)
+        let start=max(0,min(index-length/2,pins.count-length))
+        return start..<(start+length)
+    }
     var utahStart: Int {
         guard let route, let catalog, catalog.trips[route].stops[stop].id == "valley-of-the-gods" else { return 0 }
         return 1
@@ -301,7 +324,7 @@ struct RoadTripsView: View {
     private var art:Int {
         if let i=route ?? current.route { return i }
         let code=current.race ?? current.explore ?? ""
-        return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"MORA":4,
+        return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "REDW":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
     private var heading:String {
@@ -315,8 +338,10 @@ struct RoadTripsView: View {
     private var count:String {
         if route != nil { return "Four stops in order" }
         switch trips.section {
-        case .trips: return "10 proposed trips"
-        case .races: return "\(Course.all.count) playable courses"
+        case .trips: return "\(pins.count) road trips"
+        case .races:
+            let stages=Course.all.filter(\.isStage).count
+            return "\(Course.all.count-stages) circuits · \(stages) stages"
         case .explore: return "Explore areas"
         }
     }
@@ -401,24 +426,23 @@ struct RoadTripsView: View {
                     .fixedSize(horizontal:false,vertical:true).padding(.bottom,5)
             }
             let rows = pins
-            VStack(spacing:route != nil ? 8:trips.section == .races ? 3:trips.section == .explore ? 4:6) {
-                ForEach(rows.indices,id:\.self) { i in
+            VStack(spacing:route != nil ? 8:trips.section == .races ? 2:trips.section == .explore ? 3:6) {
+                ForEach(trips.directoryRange,id:\.self) { i in
                     row(rows[i],i)
                 }
             }
-            Spacer(minLength:0)
+            if route != nil || trips.section != .races { Spacer(minLength:0) }
             if route != nil { regionalNote }
             else if trips.section == .explore {
                 let area = trips.catalog?.areas.dropFirst(trips.index).first
                 Text(area.flatMap { RoadRegion.areas[$0.id]?.detail } ?? ExploreStop.all.first { $0.code == current.explore }?.note ?? current.detail).font(rtFace(16)).foregroundStyle(rtCream.opacity(0.91))
-                    .lineSpacing(3).fixedSize(horizontal:false,vertical:true)
+                    .lineSpacing(3).lineLimit(3).minimumScaleFactor(0.84)
             } else if trips.section == .trips {
                 HStack(spacing:7) {
                     Image(systemName:"flag.checkered")
                     Text("Includes a playable race").font(rtFace(15))
                 }.foregroundStyle(rtMint).padding(.leading,3)
-            } else if trips.catalog == nil { Text("Trip catalog unavailable").font(rtFace(14)) }
-            else { Text("13 circuits and 3 point-to-point races.").font(rtFace(14)).foregroundStyle(rtMint) }
+            }
         }.padding(17).frame(width:378,height:614,alignment:.topLeading)
             .background(rtPine.opacity(0.91),in:RoundedRectangle(cornerRadius:19))
     }
@@ -426,7 +450,8 @@ struct RoadTripsView: View {
         VStack(alignment:.leading,spacing:7) {
             let n=pins.filter(\.playable).count
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
-            Text(trips.study(at:1) != nil ? "Browse the terrain in 3D, race the route or choose an Explore start." :
+            Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
+                 trips.study(at:1) != nil ? "Browse the terrain in 3D, race the route or choose an Explore start." :
                 pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
@@ -436,8 +461,7 @@ struct RoadTripsView: View {
         let active=trips.index==i
         let compact=route == nil && trips.section == .races
         let area=route == nil && trips.section == .explore
-        let tall=route != nil || area
-        let height:Double = route != nil ? 72:area ? 44:compact ? 29:44
+        let height:Double = route != nil ? 72:area ? 31:compact ? 26:44
         let flag = route == nil && trips.section == .trips && trips.catalog?.trips[i].stops.contains(where:{$0.race != nil})==true
         return Button { trips.select(i) } label: {
             HStack(spacing:10) {
@@ -446,12 +470,16 @@ struct RoadTripsView: View {
                 VStack(alignment:.leading,spacing:3) {
                     Text(p.name).font(rtFace(compact ? 16:17)).lineLimit(route != nil ? 2:1)
                         .minimumScaleFactor(0.79).multilineTextAlignment(.leading)
-                    if tall {
-                        Text(area ? p.detail:p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
+                    if route != nil {
+                        Text(p.playable ? (p.race == nil ? "Explore":p.explore == nil ? "Quick Race":"Quick Race   ·   Explore"):trips.study(at:i) != nil ? "Terrain preview":"Proposed")
                             .font(rtFace(13)).foregroundStyle(active ? rtInk:p.playable ? rtMint:rtCream.opacity(0.74)).lineLimit(1)
                     }
                 }
                 Spacer(minLength:1)
+                if area && p.explore == nil {
+                    Text(p.detail).font(rtFace(13)).lineLimit(1)
+                        .foregroundStyle(active ? rtInk:rtCream.opacity(0.78))
+                }
                 if flag || (route != nil && p.race != nil) {
                     Image(systemName:"flag.checkered").font(.system(size:15,weight:.bold))
                 } else if (area || compact || route != nil) && p.explore != nil {
@@ -506,7 +534,7 @@ struct RoadTripsView: View {
                 }
             }
             Text("Itineraries show stop order. Pin locations are approximate and lines do not follow actual roads.").font(rtFace(18))
-            Text("Mojave previews  ·  USGS 3DEP and Parkbound field studies. Relief is exaggerated. These fictional routes are for the game only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
+            Text("Mojave and Blue Ridge  ·  USGS 3DEP, National Park Service and Parkbound field studies. Relief is exaggerated. These routes are for the game only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
                 .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)

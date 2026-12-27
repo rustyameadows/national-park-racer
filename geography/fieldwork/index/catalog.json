@@ -67,6 +67,39 @@
       "aliases": ["Artists Palette", "Desolation Canyon", "Badwater Road", "Death Valley National Park", "First Hill", "High Cut", "Palette Spur", "The Hairpin", "The Esses", "Salt Flat Reveal", "Valley Floor", "Artists Drive Hairpin", "Artists Drive Esses", "Artists Drive Palette Spur", "Death Valley Floor", "Death Valley Artists Drive"],
       "area": "artists"
     },
+    "SHEN": {
+      "name": "Skyline Drive",
+      "race": "Marys Rock Tunnel",
+      "explore": "Skyline Drive",
+      "district": "SHEN",
+      "area": "skyline-drive",
+      "evidence": "geography/fieldwork/blue-ridge/skyline/README.md",
+      "detail": "web/gpu/parks/blue_ridge/README.md",
+      "groups": ["common", "race", "ridge", "cartography", "skyline-drive"],
+      "aliases": ["Marys Rock", "Mary's Rock", "Thornton Gap", "Thorofare", "Buck Hollow", "Pinnacles", "Hazel Mountain", "Skyland", "Old Rag", "Shenandoah", "Shenandoah National Park"]
+    },
+    "ABBT": {
+      "name": "Peaks of Otter",
+      "race": "Abbott Lake",
+      "explore": "Peaks of Otter",
+      "district": "ABBT",
+      "area": "peaks-of-otter",
+      "evidence": "geography/fieldwork/blue-ridge/parkway/peaks-of-otter.md",
+      "detail": "web/gpu/parks/blue_ridge/README.md",
+      "groups": ["common", "race", "ridge", "cartography", "peaks-of-otter"],
+      "aliases": ["Abbott Lake", "Abott Lake", "Flat Top", "Sharp Top", "Fallingwater", "Johnson Farm", "Sharp Top summit", "West meadow"]
+    },
+    "LINN": {
+      "name": "Linn Cove",
+      "race": "Linn Cove Viaduct",
+      "explore": "Linn Cove",
+      "district": "LINN",
+      "area": "linn-cove-viaduct",
+      "evidence": "geography/fieldwork/blue-ridge/parkway/linn-cove-viaduct.md",
+      "detail": "web/gpu/parks/blue_ridge/README.md",
+      "groups": ["common", "race", "ridge", "cartography", "linn-cove-viaduct"],
+      "aliases": ["Linn Cove", "Rough Ridge", "Grandfather Mountain", "Pilot Ridge", "Wilson Creek", "Tanawha", "Stack Rock", "Beacon Heights", "Below the deck", "Tanawha Trail"]
+    },
     "BRCA": {
       "name": "Bryce Canyon",
       "race": "Navajo Loop",
@@ -88,11 +121,13 @@
     "GRSM": {
       "name": "Great Smoky Mountains",
       "race": "Fighting Creek Nature Trail",
-      "explore": null,
-      "evidence": "geography/tour/routes/GRSM.json",
-      "detail": "geography/tour/terrain/GRSM/info.json",
-      "groups": ["common", "race", "tour", "circuit", "cartography"],
-      "aliases": ["Great Smoky Mountains National Park", "John Ownby Cabin", "Smokies", "The Smokies", "Great Smokies", "Fighting Creek"]
+      "explore": "Great Smoky Mountains",
+      "district": "SMKY",
+      "area": "great-smoky-mountains",
+      "evidence": "geography/fieldwork/blue-ridge/smokies/README.md",
+      "detail": "web/gpu/parks/blue_ridge/README.md",
+      "groups": ["common", "race", "ridge", "cartography", "great-smoky-mountains", "tour", "circuit"],
+      "aliases": ["Fighting Creek", "John Ownby Cabin", "Sugarlands", "Cataract Falls", "Roaring Fork", "Cades Cove", "Elkmont", "Smokies", "Grotto Falls", "Trillium Gap", "Place of a Thousand Drips", "Cable Mill", "Reagan Mill", "Baskins Creek", "Hyatt Lane", "John Oliver", "Bunting Branch", "Lone Grove", "SMKY", "Great Smoky Mountains National Park", "The Smokies", "Great Smokies"]
     },
     "LAVO": {
       "name": "Lassen Volcanic",
@@ -159,6 +194,26 @@
     }
   },
   "groups": {
+    "ridge": {
+      "read": ["geography/fieldwork/blue-ridge/*.md", "docs/road-trips/research/trip/blue-ridge-run/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/blue_ridge/README.md"],
+      "evidence": ["geography/fieldwork/blue-ridge/*.json", "geography/fieldwork/blue-ridge/data/*", "geography/fieldwork/blue-ridge/maps/{area}.geojson", "geography/fieldwork/blue-ridge/maps/explore.geojson", "geography/fieldwork/blue-ridge/terrain/grids.json", "geography/fieldwork/blue-ridge/profiles/results.json"],
+      "build": ["geography/fieldwork/blue-ridge/*.py", "geography/fieldwork/blue-ridge/requirements.txt", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "web/gpu/parks/blue_ridge/cameras.json", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "apple/Tools/ridge_ambience.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/BlueRidgeSurveys.bin", "apple/Audio/ridge_*.m4a", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift"],
+      "bible": ["bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs", "bible/atlas/blue-ridge-run.webp"]
+    },
+    "skyline-drive": {
+      "evidence": ["geography/fieldwork/blue-ridge/skyline/*", "geography/fieldwork/blue-ridge/profiles/tunnel.csv", "geography/fieldwork/blue-ridge/profiles/crest.csv", "geography/fieldwork/blue-ridge/terrain/ridge.*", "geography/fieldwork/blue-ridge/plates/tunnel.*", "geography/fieldwork/blue-ridge/plates/buck.*", "geography/fieldwork/blue-ridge/orthos/sky*.jpg", "geography/fieldwork/blue-ridge/orthos/tube-b.jpg", "geography/fieldwork/blue-ridge/orthos/buck.jpg", "geography/fieldwork/blue-ridge/orthos/pinna.jpg", "geography/fieldwork/blue-ridge/orthos/meadow.jpg", "geography/fieldwork/blue-ridge/orthos/thorofare-c.jpg"]
+    },
+    "peaks-of-otter": {
+      "evidence": ["geography/fieldwork/blue-ridge/parkway/*", "geography/fieldwork/blue-ridge/profiles/lake.csv", "geography/fieldwork/blue-ridge/profiles/descent.csv", "geography/fieldwork/blue-ridge/terrain/peaks.*", "geography/fieldwork/blue-ridge/terrain/abbott.*", "geography/fieldwork/blue-ridge/plates/peaks.*", "geography/fieldwork/blue-ridge/orthos/abbott*.jpg", "geography/fieldwork/blue-ridge/orthos/peaks*.jpg", "geography/fieldwork/blue-ridge/orthos/lake*.jpg", "geography/fieldwork/blue-ridge/orthos/pky*.jpg"]
+    },
+    "linn-cove-viaduct": {
+      "evidence": ["geography/fieldwork/blue-ridge/parkway/*", "geography/fieldwork/blue-ridge/profiles/viaduct.csv", "geography/fieldwork/blue-ridge/profiles/wilson.csv", "geography/fieldwork/blue-ridge/deck/*", "geography/fieldwork/blue-ridge/terrain/linn.*", "geography/fieldwork/blue-ridge/plates/linn.*", "geography/fieldwork/blue-ridge/orthos/linn*.jpg", "geography/fieldwork/blue-ridge/orthos/rough.jpg", "geography/fieldwork/blue-ridge/orthos/pilot.jpg", "geography/fieldwork/blue-ridge/orthos/beacon*.jpg"]
+    },
+    "great-smoky-mountains": {
+      "evidence": ["geography/fieldwork/blue-ridge/smokies/*", "geography/fieldwork/blue-ridge/cove/*", "geography/fieldwork/blue-ridge/profiles/fighting*.csv", "geography/fieldwork/blue-ridge/profiles/fork*.csv", "geography/fieldwork/blue-ridge/profiles/fork-repair.json", "geography/fieldwork/blue-ridge/maps/fighting-trail.csv", "geography/fieldwork/blue-ridge/terrain/sugar.*", "geography/fieldwork/blue-ridge/terrain/creek.*", "geography/fieldwork/blue-ridge/terrain/cove.*", "geography/fieldwork/blue-ridge/terrain/fork.*", "geography/fieldwork/blue-ridge/terrain/grotto.tif", "geography/fieldwork/blue-ridge/plates/ownby.*", "geography/fieldwork/blue-ridge/plates/bridge.*", "geography/fieldwork/blue-ridge/orthos/cabin.jpg", "geography/fieldwork/blue-ridge/orthos/roaring*.jpg", "geography/fieldwork/blue-ridge/orthos/cove*.jpg", "geography/fieldwork/blue-ridge/orthos/sugar*.jpg", "geography/fieldwork/blue-ridge/orthos/fork*.jpg"]
+    },
     "common": {
       "read": ["docs/park-terrain.md", "docs/assets.md", "geography/fieldwork/README.md", "web/gpu/parks/sources.md", "web/gpu/bundles/README.md", "web/gpu/support/README.md", "web/gpu/inspection.md", "docs/road-trips/README.md", "docs/road-trips/field-guide.md"],
       "build": ["web/gpu/build/release.py", "web/gpu/build/world.py", "web/gpu/build/scene_data.py", "web/gpu/build/blocks.py", "web/gpu/build/materials.py", "web/bundle.py", "apple/Tools/stage.py"],

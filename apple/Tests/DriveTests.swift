@@ -101,9 +101,9 @@ struct DriveTests {
             PBExploreDestroy(session)
             withExtendedLifetime(atlas) {}
         }
-        PBExploreSetSurfaceQuery(session, { context, x, z in
+        PBExploreSetSurfaceQuery(session, { context, x, z, h in
             let atlas = Unmanaged<Atlas>.fromOpaque(context!).takeUnretainedValue()
-            return Int32(atlas.ground.surface(x: x, z: z))
+            return Int32(atlas.ground.surface(x: x, z: z, floorY:h))
         })
         for route in [Route.slab, .road] {
             let frames = try replay(route, hz: 120, session: session, ground: atlas.ground)

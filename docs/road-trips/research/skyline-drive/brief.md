@@ -2,7 +2,7 @@
 
 [Blue Ridge Run](../trip/blue-ridge-run/brief.md) · Stop 1 · SHEN · [Assignment](../../tasks/stop.skyline-drive.research.json) · skyline · 26 December 2026
 
-Opening → **Skyline Drive, Shenandoah** → Peaks of Otter. Each stop starts independently. The current game has a preview pin here. Explore is a proposal.
+Opening → **Skyline Drive, Shenandoah** → Peaks of Otter. Each stop starts independently. The [playable edition](../../../../web/gpu/parks/blue_ridge/README.md) includes the SHEN climb and nine Explore starts. The options below preserve the original study.
 
 **Build the climb around the tunnel’s change of light. Protect the approaches from gates or boost pads.**
 

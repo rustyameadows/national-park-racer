@@ -58,13 +58,13 @@ import simd
         if s.touring && !s.takeOver() { return }
         let p = drive.pose
         guard Walker.canExitKart(p,ground:s.ground) else { s.signal("Find solid ground to step out"); return }
-        guard !s.walking || s.ground.safe(s.position,walking:false) else {
+        guard !s.walking || s.ground.safe(s.position,walking:false,below:p.floorY-46+0.52) else {
             s.signal("Move to flatter, open ground to drive"); return
         }
         let pin = s.pin, chosen = s.target
         let at = s.position
         s.walking.toggle()
-        if !drive.relocate(at,heading:rig.bearing) { s.walking.toggle(); s.signal("Choose more open ground"); return }
+        if !drive.relocate(at,heading:rig.bearing,level:p.floorY-46) { s.walking.toggle(); s.signal("Choose more open ground"); return }
         if let pin { s.mark(pin) } else { s.choose(chosen) }
         s.signal(s.walking ? "On foot":"Free drive")
         sync()
@@ -97,7 +97,7 @@ import simd
         return "Pinned   ·   Return to follow the marker"
     }
     func land() -> Bool {
-        guard let flight, let q = flight.landing, s.travel(to:q,heading:flight.yaw) else { return false }
+        guard let flight, let q = flight.landing, s.travel(to:q,heading:flight.yaw,level:flight.landingLevel) else { return false }
         returnFromFlight()
         return true
     }
@@ -186,7 +186,7 @@ extension VisitCamera {
         let start = flight?.point ?? s.position
         if flight == nil { drive.halt() }
         let prepared = !s.ground.regional || s.prepareTravel(stamp.point)
-        let base = s.ground.elevation(p)
+        let base = s.ground.ridge?.flightSpace(p,eye:stamp.eye.y).base ?? s.ground.elevation(p)
         guard prepared, s.ground.ready(p,margin:0), base.isFinite,
               Double(frame.eye.y)>=base-0.3, Double(frame.eye.y)<base+550 else {
             if flight == nil { s.ground.restoreContact() }

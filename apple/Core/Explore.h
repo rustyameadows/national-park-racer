@@ -12,14 +12,15 @@ typedef struct PBExplore PBExplore;
 
 // Return the reachable support under (x,z). A height above reachLimit
 // blocks movement, as does a non-finite result for an unavailable page.
-// At spawn previousFloor and reachLimit are +infinity. The callback is
+// At ordinary spawn both heights are +infinity. A remount can cap all five
+// probes at the current deck. The callback is
 // synchronous. Its context must remain valid until PBExploreDestroy.
 typedef double (*PBGround)(void *context, double x, double z,
                            double previousFloor, double reachLimit);
 
 // Optional material query. It uses the same context as PBGround and is
-// sampled on the simulation clock, not at the display refresh rate.
-typedef int32_t (*PBSurfaceQuery)(void *context, double x, double z);
+// sampled on the simulation clock at the current supporting height.
+typedef int32_t (*PBSurfaceQuery)(void *context, double x, double z, double floorY);
 
 typedef struct {
     double throttle;  // 0...1
@@ -58,9 +59,14 @@ void PBExploreSetSurfaceQuery(PBExplore *session, PBSurfaceQuery query);
 void PBExploreSetWeather(PBExplore *session, double damp, double frost, double grit);
 // Returns 0 if the destination is invalid. The previous session then survives.
 int32_t PBExploreReset(PBExplore *session, double x, double z, double heading);
+// Remount on the same level below overhead roads and bridge decks.
+int32_t PBExploreResetBelow(PBExplore *session, double x, double z, double heading, double ceiling);
 // Transfer a moving guided kart onto validated wheel supports. Carry only
 // longitudinal motion and the odometers, never stale input or airborne state.
 int32_t PBExploreHandoff(PBExplore *session, double x, double z, double heading, PBPose guide);
+// Visually seat a guided kart on the same five wheel contacts as free
+// driving without changing the live solver, its clock or the player's input.
+int32_t PBExploreGuidePose(const PBExplore *session, PBPose *guide, double curvature);
 void PBExploreRelease(PBExplore *session);
 // Park for foot travel or flight without resetting placement or the clock.
 // If the kart was airborne, gravity resumes on the next simulation tick.

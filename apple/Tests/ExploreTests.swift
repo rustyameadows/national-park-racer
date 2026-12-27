@@ -16,11 +16,11 @@ private final class MemoryDefaults: UserDefaults {
             if !pass { throw ParkContentError.invalid(message) }
         }
         // Every Explore entry must use either a local trail here or a
-        // streamed atlas in UtahTests and MojaveTests. Check both sets.
+        // district atlas in Utah, Mojave or Blue Ridge tests. Check both sets.
         let local=ExploreStop.all.filter { DesertDistrict.find($0.code)==nil }
         let regions=ExploreStop.all.filter { DesertDistrict.find($0.code) != nil }
         try check(Set(local.map(\.code))==["SKUL","JUMB","JOTR","YOSE","OLYM"],"Uncovered local park")
-        try check(Set(regions.map(\.code))==["VOGS","AMBO","KELS","ARTD"],"Uncovered streamed district")
+        try check(Set(regions.map(\.code))==["VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY"],"Uncovered streamed district")
         for site in local {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
             // This fixture deliberately rejects travel beyond the local chart.

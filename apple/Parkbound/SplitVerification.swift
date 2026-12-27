@@ -67,17 +67,22 @@ private struct SplitPilot {
         guard let device = MTLCreateSystemDefaultDevice(), let target = device.makeTexture(descriptor: spec) else {
             throw ParkContentError.invalid("Could not allocate a shared Metal split-screen target")
         }
-        if CommandLine.arguments.contains("--stages") {
+        let blueRidge=CommandLine.arguments.contains("--blue-ridge")
+        if CommandLine.arguments.contains("--stages") || blueRidge {
             guard !movie, width==3840, height==2160 else {
                 throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
             }
-            for (i,code) in RaceRoute.stages.enumerated() {
+            let courses = blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
+            for (i,code) in courses.enumerated() {
                 try autoreleasepool {
-                    let shot=Shot(code:code,time:i == 1 ? 1:0,weather:i == 2 ? 1:0,seed:126315,first:0,stills:[:])
+                    let circuit = !RaceRoute.stages.contains(code)
+                    let shot = Shot(code:code,time:i == 1 ? 1:0,weather:i == 2 ? 1:0,
+                                    seed:126315,first:circuit ? 342:0,
+                                    stills:circuit ? [152:code+"-Grid",492:code+"-Lap"]:[:])
                     try play(shot,finish:true,device:device,target:target,video:nil,output:output)
                 }
             }
-            print("PASS • 3 open stages with independently streamed cameras and delayed second starts")
+            print("PASS •",courses.count,"split races with independent cameras")
             return
         }
         let clips = [
@@ -216,7 +221,8 @@ private struct SplitPilot {
             }
         }
         if race.route.isStage {
-            guard let left=renderer.territory,let right=renderer.secondTerritory,left !== right else {
+            let streams=[renderer.territory,renderer.secondTerritory].compactMap { $0 }
+            guard renderer.ridge != nil || (streams.count==2 && streams[0] !== streams[1]) else {
                 throw ParkContentError.invalid("Two independent stage streams required")
             }
             var peak=0.0, frozen=[Double?](repeating:nil,count:2)
@@ -242,7 +248,13 @@ private struct SplitPilot {
                 else { continue }
                 for _ in 0..<8 { try draw() }
                 try draw(still:shot.code+"-"+label)
-                for (seat,stream) in [left,right].enumerated() {
+                if let land=assets.ground.ridge {
+                    for k in race.karts.prefix(2) {
+                        let xy=SIMD2(Double(k.position.x),Double(k.position.z))/race.route.scale
+                        guard land.gap(xy)>0 else { throw ParkContentError.invalid("Missing Blue Ridge seat terrain") }
+                    }
+                }
+                for (seat,stream) in streams.enumerated() {
                     let pos=race.karts[seat].position
                     let point=SIMD2(Double(pos.x),Double(pos.z))/race.route.scale
                     guard let center=stream.draws.center,simd_abs(point-center).max()<=34.1,
@@ -251,7 +263,7 @@ private struct SplitPilot {
                     }
                 }
                 if label=="Lead" {
-                    guard gap>600, left.draws.center != right.draws.center, guest.progress==0 else {
+                    guard gap>600, streams.isEmpty || streams[0].draws.center != streams[1].draws.center, guest.progress==0 else {
                         throw ParkContentError.invalid("Failed to separate split views at \(shot.code)")
                     }
                 }
@@ -261,7 +273,7 @@ private struct SplitPilot {
             guard scenes.count==5, race.complete, frozen.allSatisfy({ $0 != nil }),
                   race.hud.remainingMetres==0, race.secondHUD?.remainingMetres==0,
                   race.hud.laps.count==1, race.secondHUD?.laps.count==1,
-                  left.generation>=4,right.generation>=4 else {
+                  streams.allSatisfy({ $0.generation>=4 }) else {
                 throw ParkContentError.invalid("Missing stage start, separation or two-player finish on "+shot.code)
             }
             print("\(shot.code) • both clocks stopped • \(Int(peak)) m maximum separation")
@@ -282,13 +294,14 @@ private struct SplitPilot {
         }
         print("\(shot.code) • \(Conditions.times[shot.time]) • \(conditions.title) • P\(race.hud.place) and P\(second.place) • \(race.hud.uses + second.uses) badge uses")
         guard finish else { return }
+        let prefix = CommandLine.arguments.contains("--blue-ridge") ? shot.code+"-" : ""
         var sawFirst = false
         while !race.complete && frame < 60 * 420 {
             try advance()
             if !sawFirst, !race.complete, race.hud.finished || race.secondHUD?.finished == true {
                 sawFirst = true
                 for _ in 0..<8 { try draw() }
-                try draw(still: "FirstFinish")
+                try draw(still: prefix+"FirstFinish")
             }
         }
         guard let second = race.secondHUD, race.complete, sawFirst, race.hud.laps.count == 3, second.laps.count == 3,
@@ -302,9 +315,9 @@ private struct SplitPilot {
             renderer.finishTime = Double(i)/60
             try draw()
         }
-        try draw(still:"Flag")
+        try draw(still:prefix+"Flag")
         primary.victory = false
-        try draw(still: "Finish")
+        try draw(still: prefix+"Finish")
         print(String(format: "Split result • Maple %.3f s • Fern %.3f s", race.hud.elapsed, second.elapsed))
     }
 

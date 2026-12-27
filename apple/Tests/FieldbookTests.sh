@@ -10,7 +10,7 @@ xcrun --sdk macosx swiftc -swift-version 6 -warnings-as-errors \
   -module-cache-path .build/Modules -import-objc-header Core/Explore.h \
   World/*.swift Geometry/*.swift Renderer/{Mesh,ExploreLandscape,RaceLandscape}.swift \
   Parkbound/{Drive,ExploreSession,RaceSession,Lookout,Overlook,KartControls,Conditions}.swift \
-  Platform/{GamePad,Dashboard,VisitCamera,Flight,StudioRig}.swift Platform/Fieldbook*.swift \
+  Platform/{GamePad,Dashboard,VisitCamera,Flight,StudioRig}.swift Platform/Road*.swift Platform/Fieldbook*.swift \
   Tests/FieldbookTests.swift "$out/Explore.o" -lc++ -lz -o "$out/tests"
 codesign --force --sign - --options runtime --entitlements Parkbound.entitlements "$out/tests"
-"$out/tests" "$root"
+"$out/tests" "$root" "${@:2}"

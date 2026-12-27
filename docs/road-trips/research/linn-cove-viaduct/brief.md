@@ -2,7 +2,7 @@
 
 [Blue Ridge Run](../trip/blue-ridge-run/brief.md) · Stop 3 · BLRI · [Assignment](../../tasks/stop.linn-cove-viaduct.research.json) · parkway · 26 December 2026
 
-Peaks of Otter → **Linn Cove Viaduct** → Great Smoky Mountains. Each stop starts independently. The current game has a preview pin here. Explore is a proposal.
+Peaks of Otter → **Linn Cove Viaduct** → Great Smoky Mountains. Each stop starts independently. The [playable edition](../../../../web/gpu/parks/blue_ridge/README.md) includes the LINN stage and seven Explore starts. The options below preserve the original study.
 
 **Keep the bank changes legible across the major deck. Let the player see a bend from above, then recognize it at road level.**
 

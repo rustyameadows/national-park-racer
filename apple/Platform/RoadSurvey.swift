@@ -4,13 +4,20 @@ import Observation
 enum RoadStudy: String, CaseIterable, Sendable {
     case amboy = "amboy-crater", kelso = "kelso-dunes", artists = "artists-drive"
 
-    var code:String { switch self { case .amboy:"AMBO"; case .kelso:"KELS"; case .artists:"ARTD" } }
-    var index:Int { switch self { case .amboy: 0; case .kelso: 1; case .artists: 2 } }
-    var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive"][index] }
-    var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park"][index] }
-    var heading:Float { [2.76,3.1,-1.32][index] }
-    var scale:Float { [4.6,3.2,1.9][index] }
-    var wideScale:Float { [11,4,1.6][index] }
+    case skyline = "skyline-drive", peaks = "peaks-of-otter", linn = "linn-cove-viaduct", smokies = "great-smoky-mountains"
+
+    var index:Int { Self.allCases.firstIndex(of:self)! }
+    var ridge:Bool { index>=3 }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY"][index] }
+    var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek"][index] }
+    var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
+        "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
+        "Great Smoky Mountains · Sugarlands Explore trail"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -44,6 +51,34 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(6977,"Palette turn","The painted folds hide behind a ridge on the side spur."),
              Stop(10250,"Lower cuts","The road slips between tight rock walls."),
              Stop(14194,"Salt flats","A final descent opens onto the floor of Death Valley.")]
+        case .skyline:
+            [Stop(0,"Thornton Gap","Climb south toward Marys Rock on the first long bend."),
+             Stop(915,"Marys Rock Tunnel","The line runs through the mountain. Stay in the light between the stone curbs."),
+             Stop(1275,"Tunnel Overlook","The trees open up just beyond the portal."),
+             Stop(2073,"Buck Hollow","Look east over the ledge before the road turns inland."),
+             Stop(2418,"Hazel Mountain","The granite shoulder gives way to a long wooded climb."),
+             Stop(5716,"Pinnacles","Follow the wall along the crest."),
+             Stop(6774,"Skyline saddle","Finish on the ridge. The next guided drive starts here in Explore.")]
+        case .peaks:
+            [Stop(0,"West meadow","One turn of the lake, starting on the meadow side. The race runs three laps."),
+             Stop(261,"Sharp Top view","Look south. The summit appears twice when the water is still."),
+             Stop(472,"Lodge plaza","Cross the wooden span between the lodge wings."),
+             Stop(839,"Across the dam","Turn at the far end of the lake and follow the tree line."),
+             Stop(1471,"Back to the meadow","The woods give way to the open bank at the end of the lap.")]
+        case .linn:
+            [Stop(0,"Rough Ridge","Take the southbound parkway along the face of Grandfather Mountain."),
+             Stop(609,"Wilson Creek","The road bends back to the mountainside."),
+             Stop(1486,"Grandfather Mountain","Climb through the trees toward the high point."),
+             Stop(2110,"Linn Cove Viaduct","Follow the banked deck around the cliff. The valley floor lies below the piers."),
+             Stop(2627,"South approach","Look back from the visitor center or take the path under the deck in Explore."),
+             Stop(3755,"Southern bend","Finish beyond the creek on the far side of the crossing.")]
+        case .smokies:
+            [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
+             Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),
+             Stop(525,"John Ownby Cabin","Look for the timber porch beside the turn."),
+             Stop(794,"Return through the trees","The high side of the loop turns back toward Sugarlands."),
+             Stop(1312,"Cataract Falls turn","Take the spur in Explore to reach the signed junction."),
+             Stop(1389,"Loop entrance","Back at the fork. Choose Quick Race for the Fighting Creek circuit.")]
         }
     }
 }

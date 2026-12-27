@@ -164,7 +164,7 @@ struct FieldbookView: View {
             VStack(alignment:.leading,spacing:10) {
                 Text("Greetings from").font(.system(size:23,weight:.medium,design:.serif)).italic()
                 Text(book.parkName).font(titleFace(46))
-                Text("NATIONAL  PARK").font(face(14)).tracking(3).foregroundStyle(rust)
+                Text(s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK").font(face(14)).tracking(3).foregroundStyle(rust)
                 Spacer()
                 Text(mark.place).font(titleFace(27))
                 Text(mark.date.formatted(date:.long,time:.shortened))
@@ -199,7 +199,7 @@ struct FieldbookView: View {
         if let job = book.currentCase {
             HStack(spacing:20) {
                 VStack(alignment:.leading,spacing:8) {
-                    Text("HIDDEN VALLEY   /   \(s.caseFile.solved.count) OF 5 RETURNED").font(face(14)).tracking(1.6).foregroundStyle(mint)
+                    Text(s.stationName.uppercased()+"   /   \(s.caseFile.solved.count) OF \(book.cases.count) RETURNED").font(face(14)).tracking(1.6).foregroundStyle(mint)
                     ForEach(book.cases.indices,id:\.self) { i in
                         caseButton(i,book.cases[i])
                     }
@@ -209,8 +209,8 @@ struct FieldbookView: View {
         } else {
             VStack(spacing:24) {
                 Image(systemName:"envelope.open.fill").font(.system(size:65)).foregroundStyle(gold)
-                Text("Letters from Hidden Valley").font(titleFace(33))
-                Text("Open the fieldbook in Joshua Tree to investigate five missing belongings.")
+                Text("Letters from the parks").font(titleFace(33))
+                Text("Visit Joshua Tree or any Blue Ridge stop to help local rangers return missing belongings.")
                 if book.session.inUtah { Text("Try a photo assignment at Muley Point, Dugway Summit or Castle Butte.").foregroundStyle(mint) }
                 else if book.session.inDesert { Text("Try a photo assignment for \(book.session.stop.park) or revisit a saved view.").foregroundStyle(mint) }
                 else { Text("Local Lost & Found requests are still available on this park’s map.").foregroundStyle(mint) }
@@ -264,7 +264,7 @@ struct FieldbookView: View {
                 }
             } else if book.carried {
                 Text("Ready to return").font(titleFace(25))
-                Text("Take the "+ExploreSession.names[job.kind].lowercased()+" to the Hidden Valley ranger window to receive your patch and a thank-you letter.")
+                Text("Take the "+ExploreSession.names[job.kind].lowercased()+" to the "+s.stationName+" ranger window to receive your patch and a thank-you letter.")
                     .font(.system(size:18,weight:.medium))
             } else {
                 if level > 0 {
@@ -296,10 +296,10 @@ struct FieldbookView: View {
                     Button { book.chooseAssignment(i) } label: {
                         HStack(spacing:15) {
                             Image(systemName:job.symbol).font(.system(size:21,weight:.bold)).frame(width:33)
-                            Text(job.title).font(titleFace(24))
+                            Text(job.title).font(titleFace(book.jobs.count>6 ? 22:24)).lineLimit(1).minimumScaleFactor(0.8)
                             Spacer()
                             Image(systemName:job.matches.isEmpty ? "circle":"checkmark.seal.fill")
-                        }.padding(.horizontal,20).frame(height:66).foregroundStyle(active ? ink:cream)
+                        }.padding(.horizontal,20).frame(height:book.jobs.count>6 ? 55:66).foregroundStyle(active ? ink:cream)
                             .background(active ? gold:spruce,in:RoundedRectangle(cornerRadius:14))
                     }
                 }

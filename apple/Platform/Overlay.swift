@@ -12,7 +12,17 @@ private func deskFont(_ size: CGFloat) -> Font { .custom("Lato-Black",fixedSize:
 private func fast(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSize:size) }
 
 @MainActor enum DeskArt {
+    // A 4K stop photograph expands to about 32 MiB. Keep the seven most
+    // recently used full-size pictures, while retaining the small icons.
     static var images: [String:NSImage] = [:]
+    static var recent: [String] = []
+    static func remember(_ file:String) {
+        guard file.hasSuffix(".webp"), file.count>=9,
+              let d=DesertDistrict.find(String(file.prefix(4))),d.isRidge else { return }
+        recent.removeAll { $0==file }
+        recent.append(file)
+        if recent.count>7 { images.removeValue(forKey:recent.removeFirst()) }
+    }
     static var folder: URL { Bundle.main.resourceURL!.appendingPathComponent("Desk") }
     static func register() {
         for file in ["Lato-Black.ttf","Lato-HeavyItalic.ttf"] {
@@ -22,6 +32,7 @@ private func fast(_ size: CGFloat) -> Font { .custom("Lato-HeavyItalic",fixedSiz
 }
 
 @MainActor func artwork(_ file: String) -> Image {
+    DeskArt.remember(file)
     if let image = DeskArt.images[file] { return Image(nsImage:image) }
     guard let image = NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) else {
         return Image(systemName:"photo")
@@ -339,7 +350,7 @@ struct Overlay: View {
     }
     private var courses: some View {
         VStack(spacing:14) {
-            heading("All races",Course.all[focus].isStage ? "Point to point  ·  California":Course.all[focus].region,icon:"map.fill")
+            heading("All races",Course.all[focus].isStage ? "Point to point  ·  "+Course.all[focus].region:Course.all[focus].region,icon:"map.fill")
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:16),count:Course.columns),spacing:11) {
                 ForEach(Course.all.indices,id:\.self) { i in
                     let c = Course.all[i]
@@ -810,17 +821,17 @@ private extension Overlay {
                         }.disabled(state.visitMode == 2).opacity(state.visitMode == 2 ? 0.4:1)
                     }
                 }.frame(width:506)
-                VStack(spacing:7) {
+                VStack(spacing:4) {
                     ForEach(ExploreStop.all.indices,id:\.self) { i in
                         let row = ExploreStop.all[i]
                         Choice(state,i) {
                             HStack(spacing:15) {
                                 Image(systemName:DesertDistrict.find(row.code) != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:29)
-                                Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(22)).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer()
                                 Text(row.park).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
-                            }.padding(.horizontal,19).frame(height:40).foregroundStyle(site.code == row.code ? ink:paper)
+                            }.padding(.horizontal,19).frame(height:31).foregroundStyle(site.code == row.code ? ink:paper)
                                 .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
                         }
                     }

@@ -125,20 +125,27 @@
       "stops": [
         {
           "id": "skyline-drive",
-          "name": "Skyline Drive, Shenandoah"
+          "name": "Skyline Drive, Shenandoah",
+          "race": "SHEN",
+          "explore": "SHEN"
         },
         {
           "id": "peaks-of-otter",
-          "name": "Peaks of Otter"
+          "name": "Peaks of Otter",
+          "race": "ABBT",
+          "explore": "ABBT"
         },
         {
           "id": "linn-cove-viaduct",
-          "name": "Linn Cove Viaduct"
+          "name": "Linn Cove Viaduct",
+          "race": "LINN",
+          "explore": "LINN"
         },
         {
           "id": "great-smoky-mountains",
           "name": "Great Smoky Mountains",
-          "race": "GRSM"
+          "race": "GRSM",
+          "explore": "SMKY"
         }
       ]
     },

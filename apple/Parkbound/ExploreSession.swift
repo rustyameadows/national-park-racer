@@ -15,7 +15,11 @@ struct ExploreStop: Sendable {
         .init(code:"VOGS",title:"Cedar Mesa",park:"Southern Utah",note:"Moki Dugway and Valley of the Gods · 10 scenic drives"),
         .init(code:"AMBO",title:"Amboy Crater",park:"Route 66",note:"Black lava, crater rim and Route 66 · 4 guided drives"),
         .init(code:"KELS",title:"Kelso Dunes",park:"Mojave National Preserve",note:"Dune crests and open sand · 3 guided drives"),
-        .init(code:"ARTD",title:"Artists Drive",park:"Death Valley",note:"Artists Palette and the Badwater junctions · 8 guided drives")
+        .init(code:"ARTD",title:"Artists Drive",park:"Death Valley",note:"Artists Palette and the Badwater junctions · 8 guided drives"),
+        .init(code:"SHEN",title:"Skyline Drive",park:"Shenandoah",note:"Marys Rock Tunnel and Thorofare Mountain"),
+        .init(code:"ABBT",title:"Peaks of Otter",park:"Blue Ridge Parkway",note:"The lake loop and Fallingwater descent"),
+        .init(code:"LINN",title:"Linn Cove",park:"Blue Ridge Parkway",note:"Above and below the viaduct on Grandfather Mountain"),
+        .init(code:"SMKY",title:"Great Smoky Mountains",park:"Tennessee",note:"Sugarlands, Roaring Fork and Cades Cove")
     ]
 }
 
@@ -237,7 +241,21 @@ struct FieldJournal: Codable, Equatable {
     @ObservationIgnored private var guideDistance = 0.0
     @ObservationIgnored private(set) var clock = 0.0
     var trail: [Point] { isWalk ? walkTrail : (inSkull ? skullTrail:[]) }
-    var sites: [VisitSurvey.Site] { ground.trailSurvey?.sites ?? [] }
+    let sites: [VisitSurvey.Site]
+    var localFinds: Bool { isWalk || ground.ridge != nil }
+    var stationName: String {
+        switch ground.code {
+        case "SHEN": "Buck Hollow"
+        case "ABBT": "West meadow"
+        case "LINN": "South approach"
+        case "SMKY": "Sugarlands"
+        default: "Hidden Valley"
+        }
+    }
+    var letters: [RangerCase] {
+        if let files=Self.mountainLetters[ground.code] { return files }
+        return ["JOTR","JUMB","SKUL"].contains(ground.code) ? Self.rangerCases:[]
+    }
     var isWalk: Bool { activeWalk != nil }
     var request: Int { (first[0]+book.bonuses*5)%12 }
     var requested: Bool { book.pockets[request] > 0 }
@@ -255,6 +273,10 @@ struct FieldJournal: Codable, Equatable {
         for c in journalCode.utf8 { hash = hash &* 33 &+ UInt32(c) }
         hashOffset = Int(hash%11)
         switch code {
+        case "SHEN": first=[3,6,7]; patches=["Skyline","Granite arch","Pinnacles"]
+        case "ABBT": first=[5,9,0]; patches=["Sharp Top","Lake isle","Otter"]
+        case "LINN": first=[2,7,4]; patches=["Linn Cove","Seven piers","Grandfather"]
+        case "SMKY": first=[11,1,4]; patches=["Big cove","Falls","Mill wheel"]
         case "YOSE":
             first = [2,0,3]; patches = ["Half Dome","Meadow bloom","Merced River"]
         case "OLYM":
@@ -263,9 +285,11 @@ struct FieldJournal: Codable, Equatable {
             first = [0,1,2]; patches = ["Desert sun","Rock garden","Joshua tree"]
         }
         let survey = ground.trailSurvey
+        let outpost=ground.ridge?.manifest.outpost
+        sites = outpost?.sites.map(VisitSurvey.Site.init) ?? survey?.sites ?? []
         let origin = ground.fromRegion(Point(10320,1800))
-        post = ground.fromRegion(survey?.post ?? .zero)
-        outward = survey?.outward ?? Point(0,-1)
+        post = ground.fromRegion(outpost?.post ?? survey?.post ?? .zero)
+        outward = outpost?.outward ?? survey?.outward ?? Point(0,-1)
         window = post + outward*3.35
         let path = survey?.line ?? []
         walkTrail = stride(from:0,to:path.count,by:24).map { ground.fromRegion(path[$0]) }
@@ -297,7 +321,7 @@ struct FieldJournal: Codable, Equatable {
         let key = "Parkbound.LostFound.v2."+journalCode
         self.defaults = defaults
         saveKey = key
-        let count = survey?.sites.count ?? 0
+        let count = sites.count
         func read(_ key: String) -> FieldJournal? {
             guard let data = defaults?.data(forKey:key), data.count <= 65536,
                   let value = try? JSONDecoder().decode(FieldJournal.self,from:data), value.valid(count)
@@ -318,19 +342,19 @@ struct FieldJournal: Codable, Equatable {
         defaults.set(data,forKey:saveKey+".backup")
     }
     func kind(_ i: Int) -> Int {
-        if let job = activeCase(at:i) { return Self.rangerCases[job].kind }
+        if let job = activeCase(at:i) { return letters[job].kind }
         let initial = i < 3 ? first[i] : (i*7+hashOffset+i/12)%12
         return (initial+abs(book.turns[i])*5)%12
     }
     func point(_ i: Int) -> Point { i == Self.desk ? window : ground.fromRegion(sites[i].points[2*(abs(book.turns[i])&1)]) }
-    func approach(_ i: Int) -> Point { i == Self.desk ? window+outward*7.6 : ground.fromRegion(sites[i].points[2*(abs(book.turns[i])&1)+1]) }
-    func title(_ i: Int) -> String { i == Self.desk ? "Ranger station" : Self.names[kind(i)] }
+    func approach(_ i: Int) -> Point { i == Self.desk ? (ground.ridge?.manifest.outpost.arrival ?? window+outward*7.6) : ground.fromRegion(sites[i].points[2*(abs(book.turns[i])&1)+1]) }
+    func title(_ i: Int) -> String { i == Self.desk ? (ground.ridge == nil ? "Ranger station":stationName+" ranger") : Self.names[kind(i)] }
     func height(_ p: Point) -> Double {
         // Props use the surveyed ground even when the desk itself is solid.
         ground.elevation(p)
     }
     func suggestions() -> [Int] {
-        guard isWalk else { return [] }
+        guard localFinds else { return [] }
         let available = sites.indices.filter { book.turns[$0]>=0 }.sorted {
             simd_distance_squared(point($0),position) < simd_distance_squared(point($1),position)
         }
@@ -344,7 +368,7 @@ struct FieldJournal: Codable, Equatable {
         if let pin { return pin }
         if guide && trail.indices.contains(guideIndex) { return trail[guideIndex] }
         if let target { return point(target) }
-        if isWalk && book.bag > 0 && showHome { return window }
+        if localFinds && book.bag > 0 && showHome { return window }
         return nil
     }
     var destinationTitle: String {
@@ -368,7 +392,7 @@ struct FieldJournal: Codable, Equatable {
         guideIndex = trail.indices.min { simd_distance_squared(trail[$0],position)<simd_distance_squared(trail[$1],position) } ?? 0
     }
     @discardableResult func visit(_ id: Int) -> Bool {
-        guard isWalk, id == Self.desk || (sites.indices.contains(id) && book.turns[id] >= 0) else { return false }
+        guard localFinds, id == Self.desk || (sites.indices.contains(id) && book.turns[id] >= 0) else { return false }
         let p = approach(id), d = point(id)-p
         guard travel(to:p,heading:atan2(d.x,-d.y)) else { return false }
         choose(id)
@@ -420,7 +444,7 @@ struct FieldJournal: Codable, Equatable {
             guideProgress = min(1,guideDistance/Double(trail.count))
             if guideProgress == 1 { guide = false; notice = "Trail complete"; eventAge = 0; lastFind = nil }
         }
-        guard isWalk else { return }
+        guard localFinds else { return }
         if simd_distance_squared(lastScan,now) >= 25 { scan(now) }
         guard landed, !ground.deep(now) else { return }
         if !book.quiet, clock>=nextTip, travel>=45, target==nil, pin==nil, !requested, lastTip != book.bonuses,
@@ -473,6 +497,7 @@ extension ExploreSession {
         let bearing: Double
         let walking: Bool
         let path: [Point]
+        let level: Double?
     }
     struct Start: Sendable {
         let name: String
@@ -560,11 +585,12 @@ extension ExploreSession {
         guard !touring, let driver else { return nil }
         let pose = driver.pose
         let p = pose.airborne != 0 ? (trailHistory.last ?? position):position
-        return Bookmark(point:p,bearing:pose.heading,walking:walking,path:trailHistory)
+        return Bookmark(point:p,bearing:pose.heading,walking:walking,path:trailHistory,
+                        level:ground.ridge == nil ? nil:pose.floorY-46)
     }
-    private func move(_ p: Point, _ h: Double, remember: Bool, carrying guide: PBPose? = nil) -> Bool {
+    private func move(_ p: Point, _ h: Double, remember: Bool, carrying guide: PBPose? = nil, level:Double? = nil) -> Bool {
         let old = remember ? snapshot():nil
-        guard ensure(p), let driver, driver.relocate(p,heading:h,carrying:guide) else {
+        guard ensure(p), let driver, driver.relocate(p,heading:h,carrying:guide,level:level) else {
             restoreGround()
             return false
         }
@@ -583,13 +609,14 @@ extension ExploreSession {
         if ok { previous = nil; notice = ""; eventAge = 100 }
         return ok
     }
-    @discardableResult func travel(to p: Point, heading facing: Double? = nil) -> Bool {
+    @discardableResult func travel(to p: Point, heading facing: Double? = nil, level:Double? = nil) -> Bool {
         guard ensure(p) else { restoreGround(); mapError = "No surveyed ground at that point."; return false }
-        guard ground.edge(p)>=0, !ground.deep(p) else {
+        let below=(level ?? .infinity)+0.52
+        guard ground.edge(p)>=0, !ground.deep(p,below:below) else {
             restoreGround()
             mapError = "Choose dry ground inside the map."; return false
         }
-        guard let landing = ground.safeSpot(p,walking:walking) else {
+        guard let landing = ground.safeSpot(p,walking:walking,below:below) else {
             restoreGround()
             mapError = "Too steep or crowded. Pick a more open spot."; return false
         }
@@ -599,7 +626,7 @@ extension ExploreSession {
         if facing == nil, let keep, simd_distance(keep,landing)>3 {
             let d = keep-landing; h = atan2(d.x,-d.y)
         }
-        guard move(landing,h,remember:true) else { mapError = "Choose another landing spot."; return false }
+        guard move(landing,h,remember:true,level:level) else { mapError = "Choose another landing spot."; return false }
         if let keep, simd_distance(keep,landing)>2.8 { pin = keep; pinTitle = keepTitle }
         let nearby = simd_distance(landing,p)>0.1
         if let name { signal((nearby ? "Near ":"")+name.name) }
@@ -611,7 +638,7 @@ extension ExploreSession {
         guard let old = previous else { mapError = "No previous spot yet."; return false }
         let here = snapshot(), current = walking
         walking = old.walking
-        guard move(old.point,old.bearing,remember:false) else {
+        guard move(old.point,old.bearing,remember:false,level:old.level) else {
             walking = current; mapError = "That location is no longer available."; return false
         }
         previous = here; trailHistory = old.path
@@ -871,6 +898,17 @@ extension ExploreSession {
         pose.lift = 0; pose.steer = 0; pose.charge = 0; pose.landing = 0; pose.verticalSpeed = 0
         pose.airborne = 0; pose.boosting = 0; pose.charging = 0; pose.blocked = 0
         pose.ticks = UInt64(simulatedTicks)
+        if ground.ridge != nil, let route = regionalGuide {
+            // Sample the change of tangent either side of the kart.
+            // Use the same support geometry we will inherit on takeover,
+            // especially across the two opposing banks at Linn Cove.
+            let left = max(0,station-1.35), right = min(route.span,station+1.35)
+            let a = face(left,1.8,guided:true), b = face(right,1.8,guided:true)
+            let bend = atan2(a.x*b.y-a.y*b.x,dot(a,b))/max(0.01,right-left)
+            guard driver?.seatGuide(&pose,curvature:bend) == true else {
+                running = false; pace = 0; signal("Drive paused while terrain loads"); return
+            }
+        }
         tourPose = pose; position = p
         record(p)
     }
@@ -1656,20 +1694,20 @@ extension ExploreSession {
                    thanks:"A few grains of sand are still caught in the spine. I’m leaving them there.",patch:"Granite sketch")
     ]
     var hasRangerCases: Bool {
-        ["JOTR","JUMB","SKUL"].contains(ground.code) && Self.rangerCases.allSatisfy {
+        !letters.isEmpty && letters.allSatisfy {
             sites.indices.contains($0.site) && sites[$0.site].title == $0.place
         }
     }
     private func activeCase(at site: Int) -> Int? {
-        guard let i = Self.rangerCases.firstIndex(where: { $0.site==site }),
-              ["JOTR","JUMB","SKUL"].contains(ground.code), sites.indices.contains(site),
-              sites[site].title == Self.rangerCases[i].place, book.cases?.solved.contains(i) != true,
+        guard let i = letters.firstIndex(where: { $0.site==site }),
+              sites.indices.contains(site),
+              sites[site].title == letters[i].place, book.cases?.solved.contains(i) != true,
               book.cases?.carried.contains(i) != true else { return nil }
         return i
     }
     var caseFile: FieldJournal.CaseFile { book.cases ?? .init() }
     func revealClue(_ index: Int) {
-        guard hasRangerCases, Self.rangerCases.indices.contains(index) else { return }
+        guard hasRangerCases, letters.indices.contains(index) else { return }
         var file = caseFile
         guard file.clues[index]<2, !file.carried.contains(index), !file.solved.contains(index) else { return }
         file.clues[index] += 1
@@ -1677,15 +1715,15 @@ extension ExploreSession {
         save()
     }
     func caseBearing(_ index: Int) -> String {
-        let site = Self.rangerCases[index].site, p = point(site)
+        let site = letters[index].site, p = point(site)
         let d = p-approach(site)
         let names = ["north","northeast","east","southeast","south","southwest","west","northwest"]
         let direction = names[(Int((atan2(d.x,-d.y)*4 / .pi).rounded())+8)%8]
-        return "From the search stop, go \(Int(simd_length(d).rounded())) m \(direction). Look for the \(Self.names[Self.rangerCases[index].kind].lowercased())."
+        return "From the search stop, go \(Int(simd_length(d).rounded())) m \(direction). Look for the \(Self.names[letters[index].kind].lowercased())."
     }
     @discardableResult func followCase(_ index: Int, travelToSearch: Bool) -> Bool {
-        guard hasRangerCases, Self.rangerCases.indices.contains(index), !caseFile.solved.contains(index) else { return false }
-        let id = caseFile.carried.contains(index) ? Self.desk:Self.rangerCases[index].site
+        guard hasRangerCases, letters.indices.contains(index), !caseFile.solved.contains(index) else { return false }
+        let id = caseFile.carried.contains(index) ? Self.desk:letters[index].site
         if !travelToSearch, target == id { choose(nil); return true }
         // Old journals may have this site resting from a previous visit.
         // Reopen only the requested site, keeping both its turn and the bag.
@@ -1702,4 +1740,115 @@ extension ExploreSession {
         choose(id)
         return true
     }
+}
+
+// Local stories use the same twelve physical objects and five-case save
+// format as the original fieldbook. Each search is tied to a named stop.
+extension ExploreSession {
+    static let mountainLetters:[String:[RangerCase]] = [
+        "SHEN":[
+            RangerCase(site:0,kind:3,place:"Tunnel Overlook",icon:"binoculars.fill",
+                title:"The first bird",visitor:"Isaac Reed",
+                letter:"We came out of the dark and saw a hawk hanging still over the valley. My son saw it without the binoculars. I handed him the case and walked away without the glasses.",
+                clue:"Come out of Marys Rock Tunnel heading south. Look along the outer edge of the first pullout.",
+                thanks:"A red tail, just like he said. We checked again from the same wall.",patch:"Hawk watch"),
+            RangerCase(site:1,kind:6,place:"Hazel Mountain",icon:"safari.fill",
+                title:"A needle on granite",visitor:"Lou Navarro",
+                letter:"I was trying to work out which way the road had turned. I put my compass on a piece of granite to steady it.",
+                clue:"Look beside the open side of the Hazel Mountain pullout, about halfway along.",
+                thanks:"I drew a little north arrow on the map this time.",patch:"Granite north"),
+            RangerCase(site:2,kind:7,place:"Pinnacles",icon:"book.closed.fill",
+                title:"Three shades of blue",visitor:"Etta Hall",
+                letter:"I drew the closest ridge in ink and the farthest one in pencil. I went back to the car for my blue chalk. My book stayed behind.",
+                clue:"Find the stone wall at Pinnacles. Walk toward the short end of the turnout and look down.",
+                thanks:"There was just enough light left to finish the middle ridge.",patch:"Blue pencil"),
+            RangerCase(site:3,kind:2,place:"Thorofare",icon:"camera.fill",
+                title:"Old Rag in the corner",visitor:"Nico Park",
+                letter:"I was framing a portrait with Old Rag over my sister’s shoulder. A gust took her hat and we both went running after it.",
+                clue:"Stand at the Thorofare pullout. Search along the valley side just past the middle of the curve.",
+                thanks:"In the last picture the hat is halfway out of the frame. We’re keeping it.",patch:"Old Rag"),
+            RangerCase(site:4,kind:9,place:"Skyland",icon:"snowflake",
+                title:"One more layer",visitor:"Florence Martin",
+                letter:"My knit cap fell out when I shook the leaves off my blanket on the way down to Skyland. It’s exactly the wrong color to find in October.",
+                clue:"Follow the descent south from Skyland and check the right shoulder after the turn.",
+                thanks:"I stitched a bright blue loop into the top for next time.",patch:"First frost")],
+        "ABBT":[
+            RangerCase(site:0,kind:5,place:"Sharp Top view",icon:"cup.and.saucer.fill",
+                title:"A second summit",visitor:"June Gardner",
+                letter:"I sat with my coffee until the mountain showed up in the water. When I stood up I took the thermos and left the mug.",
+                clue:"Stand at the Sharp Top view. Follow the shore clockwise and look on the lake side.",
+                thanks:"The little chip in the rim still points right at the peak.",patch:"Morning glass"),
+            RangerCase(site:1,kind:9,place:"Lodge plaza",icon:"snowflake",
+                title:"Borrowed wool",visitor:"Eli Hunt",
+                letter:"Dad lent me his cap for the walk in front of the lodge. I tucked it under my arm to count the windows.",
+                clue:"Walk clockwise from Lodge plaza. Check the side of the path nearest the rooms.",
+                thanks:"Dad already knew. He made me count the windows all over again.",patch:"Warm welcome"),
+            RangerCase(site:2,kind:0,place:"Across the dam",icon:"sun.max.fill",
+                title:"Headwind",visitor:"Priya Shah",
+                letter:"It was so still by the trees that I forgot to tie the cord on my sun hat. Then we reached the open part of the dam.",
+                clue:"Follow the pale gravel clockwise across the dam. Look on the inside of the curve.",
+                thanks:"I found a little round stone caught in the brim.",patch:"Lake breeze"),
+            RangerCase(site:3,kind:10,place:"Lodge entry",icon:"takeoutbag.and.cup.and.straw.fill",
+                title:"Two sandwiches",visitor:"Frank and Rosa Bell",
+                letter:"We split the last apple on the lane into the lodge and forgot the tin with tomorrow’s lunch.",
+                clue:"Take the short lane in from the Parkway. Check the left edge before you reach the restaurant.",
+                thanks:"Still two sandwiches. Someone saved us a very early breakfast run.",patch:"Picnic"),
+            RangerCase(site:4,kind:8,place:"Johnson Farm",icon:"lightbulb.fill",
+                title:"Before the underpass",visitor:"Mae Kim",
+                letter:"I turned back for my brother at the start of the trail. The lantern was heavy and I set it down for just a second.",
+                clue:"Start at Johnson Farm. Keep to the right on the early stretch of the path toward the underpass.",
+                thanks:"The first moth found us before we made it out of the yard.",patch:"Porch light")],
+        "LINN":[
+            RangerCase(site:0,kind:2,place:"Rough Ridge",icon:"camera.fill",
+                title:"One long exposure",visitor:"Gabe Lewis",
+                letter:"I wanted one red streak of taillights along the Parkway. I packed the tripod and left the camera on the ground.",
+                clue:"Leave the Parkway at Rough Ridge and look to the left on the way into the pullout.",
+                thanks:"The streak bends right around the mountain.",patch:"Light trail"),
+            RangerCase(site:1,kind:7,place:"Looking back",icon:"book.closed.fill",
+                title:"A line in the trees",visitor:"Robin Ellis",
+                letter:"I drew the road as a single pencil line. I stopped on the trail to compare the curve of the page to the curve below.",
+                clue:"Follow the Tanawha Trail from Looking back. Search the right edge beyond the bend.",
+                thanks:"That was the last blank page. I put the date beside the line.",patch:"Contour"),
+            RangerCase(site:2,kind:4,place:"South approach",icon:"backpack.fill",
+                title:"A break in the rain",visitor:"Akira Woods",
+                letter:"I pulled my jacket out on the lane to the visitor center. By the time I had the hood up I’d forgotten the pack.",
+                clue:"From South approach, look on the left side of the access lane before the ranger counter.",
+                thanks:"The map inside stayed dry. The same can’t be said for my socks.",patch:"Sun shower"),
+            RangerCase(site:3,kind:6,place:"Below the deck",icon:"safari.fill",
+                title:"The road overhead",visitor:"Sal Flores",
+                letter:"I tried to guess which way the cars were going by sound. I checked the compass on the lower trail and never picked it back up.",
+                clue:"Stay below the viaduct. Follow the trail back from the deck and check the right side.",
+                thanks:"I had it backwards. Those engines were heading south.",patch:"Bearing"),
+            RangerCase(site:4,kind:3,place:"Beacon Heights",icon:"binoculars.fill",
+                title:"Two small circles",visitor:"Valerie Dunn",
+                letter:"My niece used my binoculars the wrong way around to make the trees smaller. We were laughing when we put them down.",
+                clue:"Walk into the Beacon Heights turnout. Check the left edge of the short approach.",
+                thanks:"She says the right way around works pretty well too.",patch:"Far sight")],
+        "SMKY":[
+            RangerCase(site:0,kind:11,place:"John Ownby Cabin",icon:"teddybear.fill",
+                title:"A porch for Bear",visitor:"Milo, age six",
+                letter:"I was counting the logs on the cabin and Bear was watching the trail. I got to twelve and lost my place. Then I lost Bear.",
+                clue:"At the John Ownby Cabin bend, retrace the nature trail a few steps and look on the edge of the path.",
+                thanks:"Bear got to twelve too. We’re starting over tomorrow.",patch:"Log cabin"),
+            RangerCase(site:1,kind:1,place:"Falls junction",icon:"drop.fill",
+                title:"A fork in the path",visitor:"Sam Green",
+                letter:"We stopped to read the signs on the Cataract branch. I took a sip, pointed out the way back, and left my blue canteen.",
+                clue:"Search the signed trail just before Falls junction. There’s no need to leave the path.",
+                thanks:"I clipped it to the outside of my bag where it can make some noise.",patch:"Trail fork"),
+            RangerCase(site:2,kind:4,place:"Grotto Falls",icon:"backpack.fill",
+                title:"Behind the curtain",visitor:"Tess Lane",
+                letter:"We stopped to listen to the falls from the rock shelf. I put my rain pack down under the overhang to hear the water better.",
+                clue:"Follow Trillium Gap Trail along the shelf at Grotto Falls. Stay on the path behind the water.",
+                thanks:"There’s a dry patch the shape of a leaf on the top.",patch:"Cascade"),
+            RangerCase(site:3,kind:0,place:"John Oliver access",icon:"sun.max.fill",
+                title:"Off the loop",visitor:"Avery Day",
+                letter:"I took my hat off when the shade reached the cabin path. I have a picture of the kids under the trees and another of my empty hands.",
+                clue:"Turn off the Cades Cove loop toward the John Oliver cabin. Look along the first part of the lane.",
+                thanks:"Now the kids want matching hats.",patch:"Cove shade"),
+            RangerCase(site:4,kind:5,place:"Cable Mill",icon:"cup.and.saucer.fill",
+                title:"A cup of flour",visitor:"Bill Moss",
+                letter:"We were arguing about how many cups a sack would hold. I held my mug up to make a point and put it down by the millrace.",
+                clue:"Follow the footpath from Cable Mill toward the waterwheel. Look near the end of the path.",
+                thanks:"We tried it at home. Sixteen of my mugs, filled to the lip.",patch:"Millrace")]
+    ]
 }

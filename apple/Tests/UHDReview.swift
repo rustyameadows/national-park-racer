@@ -163,19 +163,23 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false) throws {
         var sections=[String](),split=[String]()
-        for (code,count) in [("AMBO",7),("KELS",7),("ARTD",10)] {
+        let courses = ridge ? [("SHEN",6),("ABBT",8),("LINN",5),("GRSM",8)] : [("AMBO",7),("KELS",7),("ARTD",10)]
+        for (code,count) in courses {
             sections += ["Grid","Grid-HUD","Map-HUD","Line","Line-HUD","Finish-HUD"].map { code+"-"+$0 }
             for i in 1...count {
                 let prefix=code+String(format:"-%02d-",i)
                 sections += ["Entry","Middle","Middle-HUD"].map { prefix+$0 }
             }
-            split += ["Grid","Lead","Separated","FirstFinish","Results"].map { "Split-"+code+"-"+$0 }
+            let names = code=="ABBT" || code=="GRSM"
+                ? ["Grid","Lap","FirstFinish","Flag","Finish"]:["Grid","Lead","Separated","FirstFinish","Results"]
+            split += names.map { "Split-"+code+"-"+$0 }
         }
         try checkFrames(dir.appendingPathComponent("Stages"),sections)
         try checkFrames(dir.appendingPathComponent("Split"),split,split:true)
-        print("PASS • 24 sectors • \(sections.count) 4K race frames and \(split.count) 4K splits, both views")
+        let sectors=courses.reduce(0) { $0+$1.1 }
+        print("PASS • \(sectors) sectors • \(sections.count) 4K race frames and \(split.count) 4K splits, both views")
     }
 
     static func checkDistrict(_ dir:URL,code:String) throws {
@@ -188,7 +192,8 @@ import ImageIO
             }
             return image
         }
-        guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11)][code] else {
+        guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11),
+                                  "SHEN":(9,10),"ABBT":(8,9),"LINN":(7,8),"SMKY":(14,15)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -253,6 +258,10 @@ import ImageIO
     static func run() async throws {
         if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
+            return
+        }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--blue-ridge" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),ridge:true)
             return
         }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--stages" {

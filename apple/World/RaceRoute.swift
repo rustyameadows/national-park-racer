@@ -6,7 +6,8 @@ import simd
 struct RaceRoute: Sendable {
     static let codes = ["JOTR", "BRCA", "YOSE", "OLYM", "ROMO", "WHSA", "GRSM",
                         "YELL", "ACAD", "REDW", "MORA", "LAVO", "SUCR"]
-    static let stages = DesertDistrict.all.filter(\.hasStage).map(\.code)
+    static let stages = DesertDistrict.districts.filter(\.hasStage).map(\.code)
+    static let ridgeCircuit = "ABBT"
     struct Stage: Decodable, Sendable {
         let name: String, stage: Bool
         let origin: SIMD2<Double>
@@ -46,7 +47,7 @@ struct RaceRoute: Sendable {
 
     init(code: String, routes: URL? = nil) throws {
         let code = code.uppercased()
-        guard Self.codes.contains(code) || Self.stages.contains(code) else { throw CocoaError(.fileReadInvalidFileName) }
+        guard Self.codes.contains(code) || Self.stages.contains(code) || code == Self.ridgeCircuit else { throw CocoaError(.fileReadInvalidFileName) }
         let root = routes ?? (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("routes")
         let staged = root.appendingPathComponent("\(code).dat")
         let original = switch code {
@@ -69,6 +70,14 @@ struct RaceRoute: Sendable {
             profile = spec
         } else { profile = nil }
         stage = profile
+        var banks = [Float]()
+        if DesertDistrict.find(code)?.isRidge == true {
+            let raw = try Data(contentsOf:root.appendingPathComponent(code+"-bank.dat"))
+            banks = raw.withUnsafeBytes { Array($0.bindMemory(to:Float.self)) }
+            guard banks.count == count,banks.allSatisfy({ abs($0)<0.2 }) else {
+                throw ParkContentError.invalid("Unmatched road bank in "+code)
+            }
+        }
         var points = [SIMD3<Float>]()
         var gps = [Double]()
         var turns = [Double]()
@@ -130,7 +139,10 @@ struct RaceRoute: Sendable {
             let right = simd_normalize(side)
             let back = -simd_normalize(direction)
             let up = simd_cross(back, right)
-            let rotation = simd_quatf(simd_float3x3(right, up, back))
+            var rotation = simd_quatf(simd_float3x3(right, up, back))
+            if !banks.isEmpty {
+                rotation *= simd_quatf(angle:atan(banks[i]),axis:[0,0,1])
+            }
             if profile != nil {
                 rotations.append(rotation.vector)
                 if i>0 {
@@ -142,7 +154,7 @@ struct RaceRoute: Sendable {
                     }
                 }
             } else {
-                let bank = simd_quatf(angle: -0.108 * Float(turns[i]), axis: SIMD3(0, 0, 1))
+                let bank = simd_quatf(angle: banks.isEmpty ? -0.108 * Float(turns[i]):0, axis: SIMD3(0, 0, 1))
                 rotations.append((rotation * bank).vector)
             }
         }
@@ -159,7 +171,7 @@ struct RaceRoute: Sendable {
             plan[i % count] = min(plan[i % count], sqrt(before * before + 36 * step))
         }
         self.code = code
-        self.scale = profile?.scale ?? (code == "JOTR" ? 1.62 : code == "BRCA" ? 1.9 : 1.65)
+        self.scale = profile?.scale ?? (code == "JOTR" || code == "ABBT" ? 1.62 : code == "BRCA" ? 1.9 : 1.65)
         self.length = length
         self.step = step
         self.points = points

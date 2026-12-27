@@ -30,10 +30,12 @@ struct RoadTerrain: Sendable {
     private let study: Study
 
     init(_ place: RoadStudy, url: URL? = Bundle.main.url(forResource:"MojaveSurveys",withExtension:"bin")) throws {
-        guard let url, let bytes = try? Data(contentsOf:url,options:.mappedIfSafe),
-              bytes.count > 8, bytes.prefix(4) == Data("PBM1".utf8),
-              SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined() ==
-              "065ad935d7d3b88a7151bcdc96baf410bb307de66557a350245b0d3a2ea9af01"
+        let source=place.ridge ? url?.deletingLastPathComponent().appendingPathComponent("BlueRidgeSurveys.bin"):url
+        let digest=place.ridge ? "bfac872b804912b932b09b09f3dc1d017bda9f4495aeab85bc813b69c5b0279c" :
+                               "065ad935d7d3b88a7151bcdc96baf410bb307de66557a350245b0d3a2ea9af01"
+        guard let source, let bytes = try? Data(contentsOf:source,options:.mappedIfSafe),
+              bytes.count > 8, bytes.prefix(4) == Data((place.ridge ? "PBR1":"PBM1").utf8),
+              SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined() == digest
         else { throw Issue.file }
         let end = 8+Int(bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset:4,as:UInt32.self) })
         guard end <= bytes.count else { throw Issue.file }

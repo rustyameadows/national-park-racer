@@ -27,6 +27,7 @@ struct Overlook {
     private(set) var lift: Double
     private(set) var target: Point?
     private(set) var landing: Point?
+    private(set) var landingLevel: Double?
     // A saved cockpit or guided lens may be lower or narrower than normal
     // flight. Keep its exact view until the first deliberate camera input.
     private var recalled: Sight?
@@ -66,7 +67,8 @@ struct Overlook {
         lift = ground.code == "OLYM" ? 46 : ground.code == "YOSE" ? 32 : 16
         point = bound(point)
         if ground.regional && !ground.ready(point,margin:1.2) { point = parked }
-        level = max(Double(eye.y),floorY(point))
+        level = Double(eye.y)
+        level = max(level,floorY(point))
         aim()
     }
     private func bound(_ p: Point) -> Point {
@@ -74,7 +76,7 @@ struct Overlook {
         return [min(b.x+b.z-1.2,max(b.x+1.2,p.x)),min(b.y+b.w-1.2,max(b.y+1.2,p.y))]
     }
     private func height(_ p: Point) -> Double {
-        ground.elevation(p)
+        ground.ridge?.flightSpace(p,eye:level).base ?? ground.elevation(p)
     }
     private func smooth(_ lo: Double, _ hi: Double, _ v: Double) -> Double {
         let t = min(1,max(0,(v-lo)/(hi-lo)))
@@ -143,16 +145,29 @@ struct Overlook {
             if ground.regional && !ground.ready(at,margin:0) { break }
             ahead = max(ahead,floorY(at)-0.48*Double(j))
         }
+        let roof = ground.ridge?.flightSpace(point,eye:level).roof ?? .infinity
+        let topLevel = min(roof,height(point)+126)
         level += climb*dt
         level += max(0,ahead-level)*(1-exp(-dt*11))
-        level = min(height(point)+126,max(floor,level))
+        level = min(topLevel,max(floor,level))
+        if level>=roof && climb>0 { lift=0; climb=0 }
         aim()
     }
     private mutating func aim() {
         let hit = intersection()
-        if hit == target { return }
+        if hit == target && ground.ridge == nil { return }
         target = hit
-        landing = hit.flatMap { ground.safeSpot($0,walking:walking,aerial:true) }
+        landing = nil; landingLevel = nil
+        guard let hit else { return }
+        let space=ground.ridge?.flightSpace(hit,eye:level)
+        guard space?.land != false,
+              let q=ground.safeSpot(hit,walking:walking,aerial:true,below:(space?.base ?? .infinity)+0.52) else {return}
+        if let ridge=ground.ridge {
+            let place=ridge.flightSpace(q,eye:level)
+            guard place.land,abs(place.base-height(hit))<1.5 else {return}
+            landingLevel=place.base
+        }
+        landing=q
     }
     private func intersection() -> Point? {
         let dir = ray, across = Point(dir.x,dir.z)

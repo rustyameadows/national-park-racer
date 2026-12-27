@@ -7,8 +7,8 @@ struct Course: Sendable {
         self.code = code; self.title = title; self.region = region; self.trail = trail
     }
     var isStage:Bool { DesertDistrict.find(code)?.hasStage == true }
-    var photo:String { code+(isStage ? ".webp":".jpg") }
-    static let columns=4
+    var photo:String { code+(DesertDistrict.find(code) != nil ? ".webp":".jpg") }
+    static let columns=5
     // Append new entries to preserve the saved index of every circuit.
     static let all = [
         Course("JOTR","Joshua Tree","California","Hidden Valley"),
@@ -26,7 +26,10 @@ struct Course: Sendable {
         Course("SUCR","Sunset Crater Volcano","Arizona","Lava Flow Trail"),
         Course("AMBO","The Crater","California","Amboy Crater  ·  2.69 mi"),
         Course("KELS","The Dunes","California","Kelso Dunes  ·  2.02 mi"),
-        Course("ARTD","Artists Drive","California","Death Valley  ·  8.75 mi")
+        Course("ARTD","Artists Drive","California","Death Valley  ·  8.75 mi"),
+        Course("SHEN","Skyline Drive","Virginia","Marys Rock Tunnel  ·  4.21 mi"),
+        Course("ABBT","Peaks of Otter","Virginia","Abbott Lake  ·  0.91 mi per lap"),
+        Course("LINN","Linn Cove","North Carolina","Linn Cove Viaduct  ·  2.33 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.
@@ -127,12 +130,16 @@ enum Screen: Equatable {
     static let amboy = loadAtlas("AMBO")
     static let kelso = loadAtlas("KELS")
     static let artists = loadAtlas("ARTD")
+    static let blueRidge=Dictionary(uniqueKeysWithValues:DesertDistrict.blueRidge.compactMap { d in
+        loadAtlas(d.code).map { (d.code,$0) }
+    })
     var parkAtlas:ParkAtlas? {
         switch exploreCode {
         case "VOGS": Self.cedarMesa
         case "AMBO": Self.amboy
         case "KELS": Self.kelso
         case "ARTD": Self.artists
+        case "SHEN","ABBT","LINN","SMKY": Self.blueRidge[exploreCode]
         default: Self.joshuaTree
         }
     }
@@ -362,6 +369,17 @@ enum Screen: Equatable {
         if trip.format != 2 { rows += [("Rivals",levels[trip.level]),("Starting grid",trip.lastRow ? "12th" : "5th"),("Rules",rulesName)] }
         return rows + conditionsRows
     }
+    enum FinishAction: Equatable {
+        case replay, setup, desk, advance(Int), explore(String)
+    }
+    var finishActions: [FinishAction] {
+        var choices:[FinishAction] = [.replay,.setup,.desk]
+        let stop=outings.trips.blueRidgeFinish(course.code)
+        if let next=stop.next { choices.append(.advance(next)) }
+        if let site=stop.explore, secondary == nil && !splitSetup { choices.append(.explore(site)) }
+        return choices
+    }
+
     var count: Int {
         switch mode {
         case .destinations: ExploreStop.all.count
@@ -370,7 +388,7 @@ enum Screen: Equatable {
         case .drivers: 12
         case .courses: Course.all.count
         case .paused: pauseRows.count
-        case .finish: 3
+        case .finish: finishActions.count
         case .settings: settings.count
         case .controls: 3
         default: 1
@@ -556,9 +574,21 @@ enum Screen: Equatable {
             default: command(.desk)
             }
         case .finish:
-            if focus == 0 { command(.replay) }
-            else if focus == 1 { command(.desk); open(.setup,1) }
-            else { command(.desk) }
+            let actions=finishActions
+            guard actions.indices.contains(focus) else { return }
+            switch actions[focus] {
+            case .replay: command(.replay)
+            case .setup: command(.desk); open(.setup,1)
+            case .desk: command(.desk)
+            case .advance(let next):
+                trip.course=next
+                command(.launchRace)
+            case .explore(let site):
+                exploreCode=site
+                visitMode=0
+                arrivalByPark[site]=0
+                depart()
+            }
         default: break
         }
     }

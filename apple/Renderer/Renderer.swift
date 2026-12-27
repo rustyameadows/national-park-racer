@@ -170,6 +170,8 @@ final class Renderer {
     }
     private let companion: Companion?
     let territory: RegionStream?
+    let ridge: RidgeDraws?
+    private let ridgeFinds: FindDraws?
     let secondTerritory: RegionStream?
     private var liveStage = false
     private let walkIndex: Int?
@@ -312,14 +314,20 @@ final class Renderer {
                 origin:other.isWalk ? .zero:V3(10320,46,1800),light:pattern(other.transport,"Companion irradiance",size:2048),
                 leaves:plants,probe:other.probeRect,height:other.probeHeight)
         } else { companion=nil }
-        territory = try assets.ground.regional ? RegionStream(device:device,library:library,store:assets.content,
+        ridge = try assets.ground.ridge.map {
+            guard let block=$0.manifest.geometry["fabric"] else {throw ParkContentError.invalid("Mountain surface material")}
+            return try RidgeDraws(device:device,library:library,content:assets.content,ground:$0,samples:coverage,
+                                  fabric:pattern(assets.content.load(block),"Leaf and crown texture",size:512))
+        }
+        ridgeFinds = try assets.ground.ridge != nil && assets.race == nil ? FindDraws(device,library,content:assets.content,samples:coverage):nil
+        territory = try assets.ground.regional && assets.ground.ridge == nil ? RegionStream(device:device,library:library,store:assets.content,
             ground:assets.ground,samples:coverage,stage:stage):nil
-        if stage && split {
+        if stage && split && assets.ground.ridge == nil {
             let secondGround = try SkullRockGround(content:assets.content,code:assets.ground.code)
             secondTerritory = try RegionStream(device:device,library:library,store:assets.content,
                 ground:secondGround,samples:coverage,stage:true)
             secondTracks = try Tracks(device:device,library:library)
-        } else { secondTerritory=nil; secondTracks=nil }
+        } else { secondTerritory=nil; secondTracks=try stage && split ? Tracks(device:device,library:library) : nil }
         secondCoat = try secondDriver.map { try Coat(device:device,library:library,queue:queue,content:assets.content,pose:assets.poseURL,driver:$0,samples:coverage) }
         contact = try map(assets.race == nil || split ? 1024 : (highDetail ? 2048 : 1536),"Kart contact")
         stone = try pattern(assets.stone,"Desert mineral")
@@ -435,7 +443,7 @@ final class Renderer {
                       leftRear:.zero,rightRear:.zero,leftFront:.zero,rightFront:.zero,
                       probeRect:probeRect,lens:V4(probeHeight,tan(fov/2),camera.distance,Float(kart.speed)))
         f.race = V4(courseData.x,courseData.y,Float(session.route.length),Float(session.raceTime))
-        if session.route.isStage {
+        if session.route.isStage || ridge != nil {
             f.eyeRemainder=V4(cut == nil ? offset-(eye-kart.position):.zero,1)
             f.bodyOffset=V4(-offset,1)
         }
@@ -458,7 +466,7 @@ final class Renderer {
         return SIMD2(Double(p.x),Double(p.z))/race.route.scale
     }
     func startStage(_ race: RaceSession) async throws {
-        guard race.route.isStage else { return }
+        guard race.route.isStage && ridge == nil else { return }
         guard let territory, !race.isSplit || secondTerritory != nil else {
             throw ParkContentError.invalid("Missing stage viewport")
         }
@@ -477,7 +485,12 @@ final class Renderer {
             encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
         }
-        if !glass,let country {
+        if glass,let ridgeFinds,let visit {
+            bind(&f)
+            ridgeFinds.props(encoder,visit,eye,accents:true)
+            return
+        }
+        if !glass && (country != nil || ridge != nil) {
             // A race keeps its authored scaled station, chassis and camera.
             // Terrain, culling and road paint always use survey metres.
             if frame.race.z>0 {
@@ -492,11 +505,14 @@ final class Renderer {
                 f.eyeRemainder=V4(V3(exact-SIMD3<Double>(eye/k)),frame.eyeRemainder.w)
                 f.kart/=V4(k,k,k,1)
                 bind(&f)
-                country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye/k,shadows:shadow)
+                ridge?.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye/k,shadow:shadow,race:true)
+                country?.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye/k,shadows:shadow)
                 return
             }
             bind(&f)
-            country.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadows:shadow)
+            ridge?.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadow:shadow,race:false)
+            if !shadow,let ridgeFinds, let visit { ridgeFinds.props(encoder,visit,eye,accents:false) }
+            country?.draw(encoder,clip:shadow ? f.sunView:f.viewProjection,eye:eye,shadows:shadow)
         }
         func materials(_ foliage:MTLTexture,_ light:MTLTexture) {
             if shadow { encoder.setFragmentTexture(foliage,index:0) }
@@ -555,7 +571,7 @@ final class Renderer {
             eyeState.conditions = conditions
         }
         let terrain = seat == 0 ? territory : secondTerritory
-        if let race,race.route.isStage {
+        if let race,race.route.isStage,ridge == nil {
             guard let terrain else { throw ParkContentError.invalid("Missing race terrain") }
             let point=stageCenter(race,seat)
             if liveStage { terrain.follow(point,flight:false) }
@@ -661,7 +677,7 @@ final class Renderer {
             return d.w > -1.7 && abs(d.x) < d.w+5.5 && abs(d.y) < d.w+6.2
         }
         let mask: MTLTexture
-        if let race,race.route.isStage {
+        if let race,race.route.isStage || ridge != nil {
             let tires = seat == 0 ? tracks : (secondTracks ?? tracks)
             mask = try tires.encode(command:command,pose:pose,hubs:hubs,kart:race.karts[seat],scale:f.race.y)
         } else { mask = try race == nil ? tracks.encode(command:command,pose:pose,hubs:hubs) : stone }
@@ -685,11 +701,11 @@ final class Renderer {
             if index == 0 {
                 encoder.setRenderPipelineState(masked)
                 encoder.setFragmentTexture(leaves,index:0)
-                if let road, terrain == nil {
+                if let road, terrain == nil, ridge == nil {
                     encoder.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     encoder.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
                     road.draw(encoder,clip:f.sunView,eye:eye,shadows:true)
-                } else if region != nil || territory != nil {
+                } else if region != nil || territory != nil || ridge != nil {
                     drawPark(encoder,frame:f,eye:eye,shadow:true,visit:explore,seat:seat)
                 } else { landscape?.draw(encoder,&f,clip:f.sunView) }
             } else {
@@ -699,6 +715,36 @@ final class Renderer {
                 if !camera.hideKart { maple.draw(encoder,&rider,clip:f.closeView) }
             }
             encoder.endEncoding()
+        }
+        var lake: MTLTexture?
+        if let ridge, f.race.x == -6 {
+            let k:Float=f.race.z>0 ? f.race.y:1
+            let scale=Matrix(diagonal:V4(k,k,k,1))
+            let localEye=eye/k
+            lake=try ridge.mirror(command,clip:f.viewProjection*scale,eye:localEye) { mirror in
+                // Water sits 0.5 m below the district datum. Reflect both
+                // clip and eye so camera-relative projection stays precise.
+                var reflected=f
+                var plane=Matrix(diagonal:V4(1,-1,1,1))
+                plane.columns.3.y = -1
+                reflected.viewProjection=f.viewProjection*scale*plane
+                reflected.eye=plane*V4(localEye,1)
+                reflected.eyeRemainder/=V4(k,-k,k,1)
+                reflected.sunView=f.sunView*scale
+                reflected.closeView=f.closeView*scale
+                reflected.bodyOffset.w = -2
+                reflected.kart.w=0
+                mirror.setDepthStencilState(depthState)
+                mirror.setVertexBytes(&reflected,length:MemoryLayout<Frame>.stride,index:1)
+                mirror.setFragmentBytes(&reflected,length:MemoryLayout<Frame>.stride,index:1)
+                var none=V4.zero
+                mirror.setFragmentBytes(&none,length:16,index:7)
+                for (n,t) in [(0,shadows),(1,contact),(2,stone),(10,mask),(11,cedar),(13,stone)] {
+                    mirror.setFragmentTexture(t,index:n)
+                }
+                ridge.draw(mirror,clip:reflected.viewProjection,eye:V3(localEye.x,-1-localEye.y,localEye.z),
+                           shadow:false,race:race != nil,mirror:true)
+            }
         }
         let scene = MTLRenderPassDescriptor()
         scene.depthAttachment.texture = film.depth
@@ -742,14 +788,18 @@ final class Renderer {
         footprint.withUnsafeBytes { pass.setFragmentBytes($0.baseAddress!,length:$0.count,index:7) }
         pass.setRenderPipelineState(shaded)
         pass.setDepthStencilState(depthState)
-        if let road, terrain == nil {
+        if let road, terrain == nil, ridge == nil {
             pass.setVertexBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             pass.setFragmentBytes(&f,length:MemoryLayout<Frame>.stride,index:1)
             road.draw(pass,clip:f.viewProjection,eye:eye,shadows:false)
-        } else if region != nil || territory != nil {
+        } else if region != nil || territory != nil || ridge != nil {
             // Desert ground uses the kart axes to project contact under
             // each wheel. Keep survey-only views free of an invisible car.
             var groundFrame=f
+            if ridge != nil {
+                pass.setFragmentTexture(lake ?? stone,index:13)
+                if lake != nil {groundFrame.bodyOffset.w = -1}
+            }
             if race == nil && ground.district != nil {
                 groundFrame.model=model
                 groundFrame.kart.w=camera.hideKart ? 0:1
@@ -777,7 +827,7 @@ final class Renderer {
         pass.setDepthStencilState(skyState)
         pass.setRenderPipelineState(glass)
         pass.setFragmentBytes(&rider,length:MemoryLayout<Frame>.stride,index:1)
-        if region != nil {
+        if region != nil || ridgeFinds != nil {
             drawPark(pass,frame:f,eye:eye,shadow:false,glass:true,visit:explore)
             pass.setRenderPipelineState(glass)
         } else { landscape?.draw(pass,&f,clip:f.viewProjection,glass:true) }

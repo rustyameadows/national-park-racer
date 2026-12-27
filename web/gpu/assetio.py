@@ -16,7 +16,10 @@ SUPPORT = HERE / 'support'
 PARKS = 'JOTR OLYM YOSE BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR'.split()
 EXPLORE = PARKS[:3]
 STAGES = ['AMBO', 'KELS', 'ARTD']
-TAGS = ['cast', 'textures', *PARKS, *STAGES, 'JOTR-skull'] + [
+# Blue Ridge combines route, Explore, collision and scenery in one catalogue
+# per district. The historical GRSM race still has its own standalone pack.
+RIDGE = [key+'-ridge' for key in ('SHEN','ABBT','LINN','SMKY')]
+TAGS = ['cast', 'textures', *PARKS, *STAGES, *RIDGE, 'JOTR-skull'] + [
     code + '-' + suffix for code in [*EXPLORE,'VOGS',*STAGES] for suffix in ('walk', 'region', 'stands', 'kit')]
 AUX = ['gauge'] + [p+'play' for p in PARKS+STAGES] + [
     p + suffix for p in EXPLORE for suffix in ('field', 'landing', 'floor')]

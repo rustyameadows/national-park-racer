@@ -1,8 +1,8 @@
-# Park data coverage · Mac 0.9.0
+# Park data coverage · Mac 0.10.0
 
 ## Districts in this build
 
-The Mac app includes the following districts from main at `04f9d1b5`. Each row counts the starts and guided drives in Explore. The distance is the sum of guide lengths, so a road travelled in both directions counts twice.
+These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.json) identifies the shared input for this checkout. Each row counts the starts and guided drives in Explore. The distance is the sum of guide lengths, so a road travelled in both directions counts twice.
 
 | District | Code | Starts | Guides | Samples | Guide km | Race km |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -10,6 +10,18 @@ The Mac app includes the following districts from main at `04f9d1b5`. Each row c
 | Amboy Crater | AMBO | 12 | 4 | 6,613 | 2.78 | 4.32 |
 | Kelso Dunes | KELS | 11 | 3 | 13,948 | 5.86 | 3.25 |
 | Artists Drive in Death Valley | ARTD | 10 | 8 | 60,804 | 25.53 | 14.08 |
+| Skyline Drive | SHEN | 9 | 3 | 45,284 | 19.02 | 6.77 |
+| Peaks of Otter | ABBT | 8 | 2 | 12,619 | 5.30 | 1.47 per lap |
+| Linn Cove | LINN | 7 | 2 | 17,200 | 7.22 | 3.75 |
+| Great Smoky Mountains | SMKY | 14 | 5 | 63,646 | 26.73 | GRSM · 1.40 per lap |
+
+## Blue Ridge Run
+
+[Field evidence](../geography/fieldwork/blue-ridge/README.md) · [Play limits and rebuild](../web/gpu/parks/blue_ridge/README.md) · [Mac 4K review](README.md#checking-blue-ridge-at-4k)
+
+The four stops add 38 starts and 12 guides covering 58.27 km. Their 138,749 samples include overlapping stretches. Each stop has its own atlas, terrain viewer, photo locations, ranger desk, journal and Freestyle passport. Old race and Explore selections retain their indexes. Skyline Drive and Linn Cove are open stages. Abbott Lake and Fighting Creek run for three laps. The latter keeps the original GRSM record, grid and forest. SMKY supplies the new untimed Sugarlands, Roaring Fork and Cades Cove visits. Change valleys at an atlas pin.
+
+The four [ridge catalogues](../web/gpu/bundles/README.md) store a shared terrain surface for the three new races and their Explore visits. Six local terrain grids sit inside larger relief maps. The native game draws a tunnel, raised and banked spans, a reflective lake and streams over these grids. [RidgeGround](World/RidgeGround.swift) treats the road and earth separately at bridges. The [relief viewer](Platform/RoadSurveyView.swift) exaggerates relief for legibility. Use its station readout for route distances. Do not infer road grades from the view angle.
 
 ## Mojave Madness
 
@@ -31,7 +43,7 @@ From the apple directory, run `Tests/Utah.sh .build/DerivedData/Build/Products/R
 
 **Joshua Tree Explore now streams the wider park offline.** The Mac app includes all five Joshua Tree Explore catalogues. The regional terrain connects Hidden Valley with Skull Rock and Jumbo Rocks, using the original placements, road masks and survey grids. The atlas contains 25 starts, 517 campsite approaches and 650 corrected map lines. Nine regional drives use 61,463 samples. Skull Rock supplies a tenth guide from its own catalogue.
 
-**The scope is still narrower than the source game.** Olympic and Yosemite retain their local walks at Hall of Mosses and Cook’s Meadow. Their regional catalogues are available to the offline tests only. Race staging is unchanged across all 13 courses, including the separate Joshua Tree race. Metal uses its own drawing and shading code. Matching terrain or actor buffers does not imply identical lighting, foliage, level of detail, camera output or collision behavior everywhere.
+**The scope is still narrower than the source game.** Olympic and Yosemite retain their local walks at Hall of Mosses and Cook’s Meadow. Their regional catalogues are available to the offline tests only. The 13 original circuits keep their existing race staging, including the separate Joshua Tree race. Metal uses its own drawing and shading code. Matching terrain or actor buffers does not imply identical lighting, foliage, level of detail, camera output or collision behavior everywhere.
 
 ## 0.7 map and Explore additions
 

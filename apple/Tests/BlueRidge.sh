@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+dir=.build/blue-ridge
+mkdir -p "$dir"
+xcrun --sdk macosx clang++ -std=c++20 -O2 -Wall -Wextra -Werror -c Core/Explore.cpp -o "$dir/Explore.o"
+xcrun --sdk macosx swiftc -swift-version 6 -O -warnings-as-errors -module-cache-path .build/Modules \
+  Geometry/*.swift Renderer/{Mesh,ExploreLandscape,RaceLandscape,SurveyLight}.swift \
+  World/*.swift Parkbound/{Drive,ExploreSession,RaceSession,Lookout,Overlook,StampVerification}.swift \
+  Platform/{FieldbookPhoto,GamePad}.swift Tests/BlueRidgeTests.swift "$dir/Explore.o" -lc++  -import-objc-header Core/Explore.h -lz -o "$dir/check"
+"$dir/check" "${1:-.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources}"

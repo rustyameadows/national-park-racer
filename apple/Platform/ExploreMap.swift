@@ -27,7 +27,7 @@ struct ExploreHUD: View {
                     }.padding(.horizontal,17).padding(.vertical,12).background(spruce.opacity(0.9),in:RoundedRectangle(cornerRadius:15))
                     Spacer()
                     if s.touring { tourStatus(s) }
-                    else if s.isWalk && state.cameraInfo == nil { radio(s) }
+                    else if state.cameraInfo == nil && (s.isWalk || (s.localFinds && (s.target != nil || s.book.bag>0))) { radio(s) }
                 }
                 if s.atLookout { lookout(s) }
                 else if !s.touring && state.cameraInfo == nil {
@@ -42,8 +42,8 @@ struct ExploreHUD: View {
     }
     private func radio(_ s: ExploreSession) -> some View {
         Button {
-            state.command(.toggleMap)
-            s.openMap(journal:true)
+            if s.ground.ridge != nil {state.outings.act(.cases)}
+            else {state.command(.toggleMap);s.openMap(journal:true)}
         } label: {
             VStack(alignment:.trailing,spacing:5) {
                 HStack {

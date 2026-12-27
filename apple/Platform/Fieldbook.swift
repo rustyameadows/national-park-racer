@@ -28,7 +28,7 @@ import simd
     private var zoomIndex = 0
     var zoom: Double { [1.0,3,12,45,140,380][zoomIndex] }
     var selected: FieldPhoto? { photos.indices.contains(index) ? photos[index]:nil }
-    var cases: [ExploreSession.RangerCase] { session.hasRangerCases ? ExploreSession.rangerCases : [] }
+    var cases: [ExploreSession.RangerCase] { session.hasRangerCases ? session.letters : [] }
     var currentCase: ExploreSession.RangerCase? { cases.indices.contains(caseIndex) ? cases[caseIndex]:nil }
     var carried: Bool { session.caseFile.carried.contains(caseIndex) }
     var solved: Bool { session.caseFile.solved.contains(caseIndex) }
@@ -36,7 +36,7 @@ import simd
         guard let job = currentCase, !solved else { return false }
         return session.target == (carried ? ExploreSession.desk:job.site)
     }
-    var parkName: String { session.homeStop.park }
+    var parkName: String { session.ground.ridge == nil ? session.homeStop.park : session.homeStop.title }
 
     init(visit:VisitCamera, folder:URL? = nil) {
         self.visit = visit

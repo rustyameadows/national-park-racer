@@ -14,17 +14,22 @@
 		0FA9FF248B73627E366BAB2B /* RoadRelief.metal in Sources */ = {isa = PBXBuildFile; fileRef = 37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */; };
 		12B87EDF53D366FCEA9A919E /* drift.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5FCAC65D5D8F730BEF7A4F2B /* drift.wav */; };
 		1A8EB92284A9FBBA50FA3C4D /* ParkContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F2B34BB07213CB71A81F7C /* ParkContent.swift */; };
+		1AB233E53A0FC2D648960D7A /* snow_run.wav in Resources */ = {isa = PBXBuildFile; fileRef = 202EB91340A70000A9F05D77 /* snow_run.wav */; };
 		1B5F618E2E3B393687B5FEBA /* StudioRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 453DCB3EE6AC72575F9B7F7D /* StudioRig.swift */; };
 		1DFBCF44477BF6A84C07D8D9 /* Park.metal in Sources */ = {isa = PBXBuildFile; fileRef = C3A407039B0A73769353C6B7 /* Park.metal */; };
 		1E8AF0EC7F3A12BA6797D3B3 /* RegionAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9547DDD6CBF211248DCD73B /* RegionAtlas.swift */; };
 		1E8F732E3509E2A90DA67491 /* leaf_air.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 0D5C912A13EBA13BFD4176BF /* leaf_air.m4a */; };
+		200F3928F73FF8470D73C70C /* sand.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3BB85E3223FDBEE1D8E10290 /* sand.wav */; };
 		21E59ECDDB6DF62D0FA036F1 /* Fieldbook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38AB8C0BC2346A87CABD292 /* Fieldbook.swift */; };
+		25C9EB68AF02E744985485CE /* RidgeGround.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69850191841E60EE278FC6F8 /* RidgeGround.swift */; };
 		25D5ED354BD55B0948E06CDB /* DriveAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DDC359BB9F0869ED6CE9BD8 /* DriveAudio.swift */; };
 		25F8F7C0F73627BC5B7AD513 /* soft_rain.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 209924360C6134C1C1E781D4 /* soft_rain.m4a */; };
 		27A81C8B29CDFF786649CB8E /* RegionPatchContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD18D0FE9D34E9E4C38E3636 /* RegionPatchContact.swift */; };
+		27B87906973E649F0D86E768 /* ridge_shore.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4FC959C5FB82BC44163CC9E0 /* ridge_shore.m4a */; };
 		28BFDB9D4DD59E1FE53705DE /* Freestyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E03873252CA576D6F1706F90 /* Freestyle.swift */; };
 		2BEA837F79C79EF0CC2CA448 /* Explore.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB8AC5F64A0CDA7E7B6FD132 /* Explore.cpp */; };
 		2C8C7F0D3D80D8DADBC0CD90 /* bump.wav in Resources */ = {isa = PBXBuildFile; fileRef = BCB919ED40E761C5FE11C92F /* bump.wav */; };
+		2E69DA00817AD2C345939953 /* RidgeSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEF9290A9A7CA245EBD0B69 /* RidgeSound.swift */; };
 		2EB7BAB5503A9ABFD950CA0C /* RaceItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6434FF9F4D4CED941785C87 /* RaceItems.swift */; };
 		3153A7C2D85FDC5BE5EEE519 /* pickup.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7A1A4A35B3212F7D55ECC444 /* pickup.wav */; };
 		350E975692BBC9E547499ED8 /* DriverActing.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1BB3BBE6624C10E37B4FB393 /* DriverActing.metal */; };
@@ -32,6 +37,7 @@
 		37FDFDFEA7493598D533DA81 /* RaceRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF343B2DB75C22E71E305C8 /* RaceRoute.swift */; };
 		3872AD49AE438195566D41A8 /* GamePad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88590297659ADCE69B067C18 /* GamePad.swift */; };
 		39D7F29D393D4464D066299E /* SkullRockMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA7E2AC56C7C17BF2C1BAB1 /* SkullRockMesh.swift */; };
+		3C2AA72BAE8BEA6738808163 /* road.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5465DBB175412148F0F9AC2A /* road.wav */; };
 		3DFC369E2CC2C25B7B500DC5 /* dispatch.wav in Resources */ = {isa = PBXBuildFile; fileRef = 73F2FC4434EA4B1981B77D66 /* dispatch.wav */; };
 		3E609241E34F9B0A249B4D82 /* land.wav in Resources */ = {isa = PBXBuildFile; fileRef = 88F4E4E1BA0CA855F2DDED97 /* land.wav */; };
 		3E7D5DC07532253F694F6424 /* SkullRockMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92D5F4E31618010018BF844 /* SkullRockMap.swift */; };
@@ -46,6 +52,7 @@
 		49318C97A9B7994BDD9A94FB /* return.wav in Resources */ = {isa = PBXBuildFile; fileRef = 03CD6E855E3546FD2431D93E /* return.wav */; };
 		4A7DE1581BDC3B57D699D46F /* RaceMovie.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5961F397FE2B9AA6FA966D22 /* RaceMovie.swift */; };
 		4BA4EAD4319EB07395FDF8FB /* boards_l.wav in Resources */ = {isa = PBXBuildFile; fileRef = 342B38A65E84875D1C7ED1DC /* boards_l.wav */; };
+		4F9100693669014C0996B98D /* wash_run.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F848ADD9BDB7FE145FFACEA /* wash_run.wav */; };
 		5044E2610D2D0CCA21089D2B /* DisplayCadence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01E629A1FD0047BA592B684 /* DisplayCadence.swift */; };
 		55F08927EB7BD5E73CE80238 /* cast-poses.json in Resources */ = {isa = PBXBuildFile; fileRef = 36E4DDB62C3E567F2F01755A /* cast-poses.json */; };
 		56FA6F756F75E09711879B6F /* ExploreDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D84C7175ED93665B800467A /* ExploreDraws.swift */; };
@@ -70,6 +77,7 @@
 		7FA5D95B19416E4D70D1D701 /* ExploreMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5922DFAD666AE488F333A4 /* ExploreMap.swift */; };
 		81FDEB1D6A217D021D9DA92A /* RegionWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072AD9632F0BAD45FF782CB2 /* RegionWorker.swift */; };
 		82122C49215B56A08630A59F /* tick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97C31800B440F8997A7CF1FD /* tick.wav */; };
+		852F2B954557AEE9599AB5B4 /* BlueRidgeSurveys.bin in Resources */ = {isa = PBXBuildFile; fileRef = 8BC09B9B9525EB1433848229 /* BlueRidgeSurveys.bin */; };
 		867AD0949A0EDCF3E66FDF20 /* cast-studio.json in Resources */ = {isa = PBXBuildFile; fileRef = AE0648410DF57B623367A1E5 /* cast-studio.json */; };
 		882383BB787DCCBD57FA04CF /* canopy.wav in Resources */ = {isa = PBXBuildFile; fileRef = 9162C6322928433BFE98ACFC /* canopy.wav */; };
 		887B2F848757EDC15A7B6187 /* clean_pass.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8E5AFB3CAC29C34BC45825AF /* clean_pass.wav */; };
@@ -82,6 +90,7 @@
 		955C4906A98DC62B46DA00FB /* RoadRelief.bin in Resources */ = {isa = PBXBuildFile; fileRef = EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */; };
 		96B8F2277DA9C6572AC6D03E /* ActingTracks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B876A99D1463EFF404F30A8F /* ActingTracks.swift */; };
 		96FA2B7762515535F7967EC7 /* FreestyleVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A50996D5B6497906A8114EE /* FreestyleVerification.swift */; };
+		97FBBEA98763BEC9AC57EC3D /* RidgeDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC81724F43460626A687550 /* RidgeDraws.swift */; };
 		9BDBB04C0C8CDAACED0622A8 /* RaceOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C208418F6E7F688F24A1C38 /* RaceOverlay.swift */; };
 		9E1DC18E32E941252791C0FE /* Lookout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 079DDE10A7FAC61FCC0F07FD /* Lookout.swift */; };
 		A319A9BB6D2A29A189CE807C /* VisitVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36297A7EEE6827F76D9E938C /* VisitVerification.swift */; };
@@ -108,6 +117,7 @@
 		CE544DDCB2A74F577748992F /* ParkAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74DF29931C695C685E26DD5A /* ParkAtlas.swift */; };
 		D3164DFE018D81D0D04D9D5F /* RoadMapArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 626D484E9D87715E1622A90A /* RoadMapArt.swift */; };
 		D36BE9006313BF44887427F3 /* RoadBoundaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1D53025A385F545FE4D283 /* RoadBoundaries.swift */; };
+		D39BB49178E8A76BB6A46B7E /* ridge_flow.m4a in Resources */ = {isa = PBXBuildFile; fileRef = DFD4F692417100FF50954D77 /* ridge_flow.m4a */; };
 		D3D4CF131A976FE47A964B9C /* MojaveSurveys.bin in Resources */ = {isa = PBXBuildFile; fileRef = 382CB06D7C61648F0298640F /* MojaveSurveys.bin */; };
 		D6389AB9BAC598FFA73AFC7F /* charge2.wav in Resources */ = {isa = PBXBuildFile; fileRef = 9F5112816D8735E215180B97 /* charge2.wav */; };
 		D9C406C3826E262E87A02D89 /* valves.wav in Resources */ = {isa = PBXBuildFile; fileRef = 100738ED7950B80B5D1E7D90 /* valves.wav */; };
@@ -157,6 +167,7 @@
 		0BB9C20D4360F51DD2E236DF /* ExploreLandscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreLandscape.swift; sourceTree = "<group>"; };
 		0CBE31FB8CC945430CC4F6A7 /* lap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = lap.wav; sourceTree = "<group>"; };
 		0D5C912A13EBA13BFD4176BF /* leaf_air.m4a */ = {isa = PBXFileReference; path = leaf_air.m4a; sourceTree = "<group>"; };
+		0F848ADD9BDB7FE145FFACEA /* wash_run.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = wash_run.wav; sourceTree = "<group>"; };
 		0FED0A19EAEBDD77BE630B39 /* Mojave.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Mojave.h; sourceTree = "<group>"; };
 		100738ED7950B80B5D1E7D90 /* valves.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = valves.wav; sourceTree = "<group>"; };
 		1030CB4E2BAF5CD71B29966D /* FreestyleChallenges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreestyleChallenges.swift; sourceTree = "<group>"; };
@@ -164,7 +175,10 @@
 		1B6AE91C921CA91FFDAE7515 /* RaceDraws.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceDraws.swift; sourceTree = "<group>"; };
 		1BB3BBE6624C10E37B4FB393 /* DriverActing.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DriverActing.metal; sourceTree = "<group>"; };
 		1BC253E4EC195A7D44F197E2 /* boost.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = boost.wav; sourceTree = "<group>"; };
+		1CEF9290A9A7CA245EBD0B69 /* RidgeSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidgeSound.swift; sourceTree = "<group>"; };
+		1EC267069C2E37634D1A59D4 /* BlueRidge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BlueRidge.h; sourceTree = "<group>"; };
 		1FF343B2DB75C22E71E305C8 /* RaceRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRoute.swift; sourceTree = "<group>"; };
+		202EB91340A70000A9F05D77 /* snow_run.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = snow_run.wav; sourceTree = "<group>"; };
 		209924360C6134C1C1E781D4 /* soft_rain.m4a */ = {isa = PBXFileReference; path = soft_rain.m4a; sourceTree = "<group>"; };
 		21BEB417CF89C19C73B80F33 /* Flight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flight.swift; sourceTree = "<group>"; };
 		235D17EC47C2464CE8FEE979 /* Mesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mesh.swift; sourceTree = "<group>"; };
@@ -186,7 +200,9 @@
 		382CB06D7C61648F0298640F /* MojaveSurveys.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = MojaveSurveys.bin; sourceTree = "<group>"; };
 		38A7835DA30AC67D8E70C42A /* Application.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Application.swift; sourceTree = "<group>"; };
 		38C9B337A210C7194D6750C2 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		3AC81724F43460626A687550 /* RidgeDraws.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidgeDraws.swift; sourceTree = "<group>"; };
 		3B5AD4FD6D7D891363B19466 /* Film.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Film.metal; sourceTree = "<group>"; };
+		3BB85E3223FDBEE1D8E10290 /* sand.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sand.wav; sourceTree = "<group>"; };
 		3C208418F6E7F688F24A1C38 /* RaceOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceOverlay.swift; sourceTree = "<group>"; };
 		3D84C7175ED93665B800467A /* ExploreDraws.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreDraws.swift; sourceTree = "<group>"; };
 		3E27D5476AD4595F2A6C2BBA /* Race.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Race.h; sourceTree = "<group>"; };
@@ -194,7 +210,9 @@
 		4441C7CA16F01B3A6A401531 /* stone.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = stone.wav; sourceTree = "<group>"; };
 		453DCB3EE6AC72575F9B7F7D /* StudioRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioRig.swift; sourceTree = "<group>"; };
 		4C51F7AC8D9546BA1E8E63E6 /* MenuVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuVerification.swift; sourceTree = "<group>"; };
+		4FC959C5FB82BC44163CC9E0 /* ridge_shore.m4a */ = {isa = PBXFileReference; path = ridge_shore.m4a; sourceTree = "<group>"; };
 		52B60DD6229015DA340076C0 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		5465DBB175412148F0F9AC2A /* road.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = road.wav; sourceTree = "<group>"; };
 		58227DF6DD11F5393CCB191A /* ReplayMovie.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayMovie.swift; sourceTree = "<group>"; };
 		5961F397FE2B9AA6FA966D22 /* RaceMovie.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceMovie.swift; sourceTree = "<group>"; };
 		59F2B34BB07213CB71A81F7C /* ParkContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkContent.swift; sourceTree = "<group>"; };
@@ -205,6 +223,7 @@
 		6499FBBEC5464FAD5B069A57 /* RoadTerrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadTerrain.swift; sourceTree = "<group>"; };
 		659383B989E44593051B486C /* maple-pose.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "maple-pose.json"; sourceTree = "<group>"; };
 		68B865EF2C48965D993FCAED /* firefly.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = firefly.wav; sourceTree = "<group>"; };
+		69850191841E60EE278FC6F8 /* RidgeGround.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidgeGround.swift; sourceTree = "<group>"; };
 		6AD1D0C0153718F4B1C4E5CD /* weed.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = weed.wav; sourceTree = "<group>"; };
 		6B728B6D461026475E358CA3 /* JoshuaRoads.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JoshuaRoads.h; sourceTree = "<group>"; };
 		6DDC359BB9F0869ED6CE9BD8 /* DriveAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveAudio.swift; sourceTree = "<group>"; };
@@ -226,6 +245,7 @@
 		88590297659ADCE69B067C18 /* GamePad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePad.swift; sourceTree = "<group>"; };
 		88F4E4E1BA0CA855F2DDED97 /* land.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = land.wav; sourceTree = "<group>"; };
 		89E2D1402D36A97901B08301 /* RoadTrips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadTrips.swift; sourceTree = "<group>"; };
+		8BC09B9B9525EB1433848229 /* BlueRidgeSurveys.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = BlueRidgeSurveys.bin; sourceTree = "<group>"; };
 		8CB5DF429CB6C3DBFF84FB70 /* sand_r.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sand_r.wav; sourceTree = "<group>"; };
 		8E5AFB3CAC29C34BC45825AF /* clean_pass.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = clean_pass.wav; sourceTree = "<group>"; };
 		8F3FF58024F5D4C8C3FE4BD3 /* sun.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sun.wav; sourceTree = "<group>"; };
@@ -269,6 +289,7 @@
 		DD1D53025A385F545FE4D283 /* RoadBoundaries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadBoundaries.swift; sourceTree = "<group>"; };
 		DEDF6663679976AB9B178372 /* sand_l.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sand_l.wav; sourceTree = "<group>"; };
 		DFC84C07C55671E42C29B343 /* Conditions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conditions.swift; sourceTree = "<group>"; };
+		DFD4F692417100FF50954D77 /* ridge_flow.m4a */ = {isa = PBXFileReference; path = ridge_flow.m4a; sourceTree = "<group>"; };
 		E0057CA9ECC775F863EF6180 /* Outings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outings.swift; sourceTree = "<group>"; };
 		E03873252CA576D6F1706F90 /* Freestyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freestyle.swift; sourceTree = "<group>"; };
 		EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = RoadRelief.bin; sourceTree = "<group>"; };
@@ -308,10 +329,14 @@
 				0CBE31FB8CC945430CC4F6A7 /* lap.wav */,
 				7A1A4A35B3212F7D55ECC444 /* pickup.wav */,
 				03CD6E855E3546FD2431D93E /* return.wav */,
+				5465DBB175412148F0F9AC2A /* road.wav */,
+				3BB85E3223FDBEE1D8E10290 /* sand.wav */,
+				202EB91340A70000A9F05D77 /* snow_run.wav */,
 				4441C7CA16F01B3A6A401531 /* stone.wav */,
 				8F3FF58024F5D4C8C3FE4BD3 /* sun.wav */,
 				97C31800B440F8997A7CF1FD /* tick.wav */,
 				100738ED7950B80B5D1E7D90 /* valves.wav */,
+				0F848ADD9BDB7FE145FFACEA /* wash_run.wav */,
 				6AD1D0C0153718F4B1C4E5CD /* weed.wav */,
 			);
 			path = sounds;
@@ -367,6 +392,8 @@
 				6E00BCCB91903394E7541830 /* RegionContact.swift */,
 				FD18D0FE9D34E9E4C38E3636 /* RegionPatchContact.swift */,
 				072AD9632F0BAD45FF782CB2 /* RegionWorker.swift */,
+				69850191841E60EE278FC6F8 /* RidgeGround.swift */,
+				1CEF9290A9A7CA245EBD0B69 /* RidgeSound.swift */,
 				B83A604BDA1B5C11E69A9F63 /* SkullRockGround.swift */,
 				F92D5F4E31618010018BF844 /* SkullRockMap.swift */,
 			);
@@ -389,6 +416,8 @@
 			children = (
 				0D5C912A13EBA13BFD4176BF /* leaf_air.m4a */,
 				FCBD84254161241C32DC163E /* open_air.m4a */,
+				DFD4F692417100FF50954D77 /* ridge_flow.m4a */,
+				4FC959C5FB82BC44163CC9E0 /* ridge_shore.m4a */,
 				209924360C6134C1C1E781D4 /* soft_rain.m4a */,
 			);
 			path = Audio;
@@ -405,6 +434,7 @@
 		9CA9EB900C4F4FE205A53B8D /* Renderer */ = {
 			isa = PBXGroup;
 			children = (
+				1EC267069C2E37634D1A59D4 /* BlueRidge.h */,
 				FEED3D7DB35876C3F5CFE563 /* CedarMesa.h */,
 				94EC07A33317E41954241A2C /* Climate.h */,
 				B5942987AD32A09F51CC311B /* Coat.metal */,
@@ -438,6 +468,7 @@
 				C5B203C8AA714661FE97226E /* RegionStream.swift */,
 				B266FEF32C1D7940C42CAB73 /* RegionTowers.swift */,
 				38C9B337A210C7194D6750C2 /* Renderer.swift */,
+				3AC81724F43460626A687550 /* RidgeDraws.swift */,
 				37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */,
 				060BF7E301465F964B068D61 /* SurveyLight.swift */,
 				3EA7EC13E03EFA0193C2F4E3 /* Tracks.metal */,
@@ -468,6 +499,7 @@
 		9D748FF05C84F1E766C28F40 /* Assets */ = {
 			isa = PBXGroup;
 			children = (
+				8BC09B9B9525EB1433848229 /* BlueRidgeSurveys.bin */,
 				382CB06D7C61648F0298640F /* MojaveSurveys.bin */,
 				0611F800D118B9DCEF6B305B /* Parkbound.icns */,
 				EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */,
@@ -614,6 +646,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				852F2B954557AEE9599AB5B4 /* BlueRidgeSurveys.bin in Resources */,
 				D3D4CF131A976FE47A964B9C /* MojaveSurveys.bin in Resources */,
 				4323D53B735B98407ABA55D4 /* Parkbound.icns in Resources */,
 				955C4906A98DC62B46DA00FB /* RoadRelief.bin in Resources */,
@@ -650,14 +683,20 @@
 				909F0FE1BE1B5D06CDC1B635 /* patch.wav in Resources */,
 				3153A7C2D85FDC5BE5EEE519 /* pickup.wav in Resources */,
 				49318C97A9B7994BDD9A94FB /* return.wav in Resources */,
+				D39BB49178E8A76BB6A46B7E /* ridge_flow.m4a in Resources */,
+				27B87906973E649F0D86E768 /* ridge_shore.m4a in Resources */,
+				3C2AA72BAE8BEA6738808163 /* road.wav in Resources */,
+				200F3928F73FF8470D73C70C /* sand.wav in Resources */,
 				E17498B5F89930B035D080FE /* sand_l.wav in Resources */,
 				DE4B3EEA937B93B6B612DAA8 /* sand_r.wav in Resources */,
+				1AB233E53A0FC2D648960D7A /* snow_run.wav in Resources */,
 				25F8F7C0F73627BC5B7AD513 /* soft_rain.m4a in Resources */,
 				EF405955EAB9BAD9BB675214 /* stone.wav in Resources */,
 				BAF31920AD517FAF4B3342E2 /* stow.wav in Resources */,
 				790272038A25EF19A4AF65C9 /* sun.wav in Resources */,
 				82122C49215B56A08630A59F /* tick.wav in Resources */,
 				D9C406C3826E262E87A02D89 /* valves.wav in Resources */,
+				4F9100693669014C0996B98D /* wash_run.wav in Resources */,
 				BC223756F4CD46224739C2C1 /* weed.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -756,6 +795,9 @@
 				81FDEB1D6A217D021D9DA92A /* RegionWorker.swift in Sources */,
 				BB23599AE0C5DE19DD444037 /* Renderer.swift in Sources */,
 				BC6090F08C128BF345001724 /* ReplayMovie.swift in Sources */,
+				97FBBEA98763BEC9AC57EC3D /* RidgeDraws.swift in Sources */,
+				25C9EB68AF02E744985485CE /* RidgeGround.swift in Sources */,
+				2E69DA00817AD2C345939953 /* RidgeSound.swift in Sources */,
 				D36BE9006313BF44887427F3 /* RoadBoundaries.swift in Sources */,
 				D3164DFE018D81D0D04D9D5F /* RoadMapArt.swift in Sources */,
 				0FA9FF248B73627E366BAB2B /* RoadRelief.metal in Sources */,
@@ -845,7 +887,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -865,7 +907,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.9.1;
+				MARKETING_VERSION = 0.10.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
@@ -920,7 +962,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -946,7 +988,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = PARKBOUND;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.9.1;
+				MARKETING_VERSION = 0.10.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

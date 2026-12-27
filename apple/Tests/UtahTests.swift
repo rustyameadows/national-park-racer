@@ -20,9 +20,9 @@ import simd
             return Unmanaged<Terrain>.fromOpaque(ptr).takeUnretainedValue().ground.wheelFloor(x:x,z:z,cap:cap)
         },context) else { throw ParkContentError.invalid("Kart creation") }
         defer { PBExploreDestroy(engine); withExtendedLifetime(terrain) {} }
-        PBExploreSetSurfaceQuery(engine) { ptr,x,z in
+        PBExploreSetSurfaceQuery(engine) { ptr,x,z,h in
             guard let ptr else { return 0 }
-            return Int32(Unmanaged<Terrain>.fromOpaque(ptr).takeUnretainedValue().ground.surface(x:x,z:z))
+            return Int32(Unmanaged<Terrain>.fromOpaque(ptr).takeUnretainedValue().ground.surface(x:x,z:z,floorY:h))
         }
         try check(PBExploreReset(engine,stop.x+10320,stop.z+1800,stop.heading) == 1,"Spawn at "+stop.name)
         var actions = PBInput()

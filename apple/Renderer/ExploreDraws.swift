@@ -9,11 +9,7 @@ import simd
         let rows: [ExploreLandscape.Row]
         let bits, layer: Int
     }
-    private struct Prop {
-        var model: Matrix
-        var info: V4
-    }
-    private let shaded, shadow, glass, item, glow: MTLRenderPipelineState
+    private let shaded, shadow, glass: MTLRenderPipelineState
     private let district, districtDepth: MTLRenderPipelineState?
     private let objects: MTLBuffer
     private let exposure: MTLBuffer?
@@ -22,8 +18,8 @@ import simd
     private let zones: [ExploreLandscape.Zone]
     private let extent: V4
     private let walk: Bool
-    private let finder: [[Int]], crowns: [[[Int]]]
-    private let shelfLift: [Float]
+    private let finds: FindDraws?
+    private let crowns: [[[Int]]]
 
     init(device: MTLDevice, library: MTLLibrary, landscape: ExploreLandscape) throws {
         func upload(_ data: Data) throws -> MTLBuffer {
@@ -66,31 +62,18 @@ import simd
         districtDepth = try walk && landscape.index == 0 ? pipe("surveyWalkDepth","raceCutout",depthOnly:true):nil
         shadow = try walk ? pipe("raceDepth","raceCutout",depthOnly:true) : pipe("visitDepth","canopyMask",depthOnly:true)
         glass = try pipe("visitRock","glassFragment",blend:true)
-        item = try pipe("visitItem","visitTreasure")
-        glow = try pipe("visitItem","visitMarker",blend:true)
         objects = try upload(landscape.objects)
         exposure = try landscape.exposure.map(upload)
         field = try landscape.field.map { try raster($0,side:Int(landscape.extent.z)*2,components:4) }
         trail = try landscape.trail.map { try raster($0,side:2048,components:1) }
         extent = landscape.extent
-        finder = landscape.finder
         crowns = landscape.crowns
-        let resident = landscape.meshes[0]
-        shelfLift = landscape.finder.prefix(12).map { row in
-            resident.ib.withUnsafeBytes { raw in
-                let ids = raw.bindMemory(to:UInt32.self)
-                return resident.vb.withUnsafeBytes { vb in
-                    var low: Float = 0
-                    for i in row[2]..<(row[2]+row[1]) {
-                        low = min(low,vb.loadUnaligned(fromByteOffset:(row[3]+Int(ids[i]))*32+4,as:Float.self))
-                    }
-                    return -low*0.65
-                }
-            }
-        }
         tiles = try landscape.meshes.map { mesh in
             try Tile(vb:upload(mesh.vb),ib:upload(mesh.ib),rows:mesh.rows,bits:mesh.bits,layer:mesh.layer)
         }.sorted { $0.layer < $1.layer }
+        if walk, let resident=tiles.first {
+            finds=try FindDraws(device,library,vb:resident.vb,ib:resident.ib,rows:landscape.finder,samples:1)
+        } else {finds=nil}
     }
 
     func draw(_ encoder: MTLRenderCommandEncoder, clip: Matrix, eye: V3, shadows: Bool,
@@ -177,16 +160,98 @@ import simd
     }
 
     func props(_ encoder: MTLRenderCommandEncoder, _ s: ExploreSession, _ eye: V3, accents: Bool) {
-        guard s.isWalk, !s.touring, let tile = tiles.first, finder.count == 15 else { return }
+        finds?.props(encoder,s,eye,accents:accents)
+    }
+}
+
+/// The twelve belongings, request rings and hand-in burst are shared
+/// across all parks. Blue Ridge needs only the small subset of the walk
+/// mesh containing these props. Keep the mountain draws multisampled.
+@MainActor final class FindDraws {
+    private struct Prop {
+        var model: Matrix
+        var info: V4
+    }
+    private let item,glow: MTLRenderPipelineState
+    private let vb,ib: MTLBuffer
+    private let finder: [[Int]]
+    private let shelfLift: [Float]
+
+    convenience init(_ device:MTLDevice,_ library:MTLLibrary,content:ParkContent,samples:Int) throws {
+        struct Source:Decodable {
+            let files:[String:ParkBlock],finder:[[Int]]
+        }
+        let error=ParkContentError.invalid("Lost & Found geometry")
+        let items=try JSONDecoder().decode(Source.self,from:content.manifest("JOTR-walk"))
+        guard items.finder.count==15,let vertices=items.files["vb"],let indices=items.files["ib"],
+              vertices.size<=96*1024*1024,indices.size<=48*1024*1024 else { throw error }
+        let source=try content.load(vertices), ids=try content.load(indices)
+        var v=Data(), i=Data(),rows=[[Int]]()
+        try ids.withUnsafeBytes { bytes in
+            let all=bytes.bindMemory(to:UInt32.self)
+            for row in items.finder {
+                guard row.count==4,row[2]>=0,row[1]>0,row[2]<=all.count-row[1],
+                      row[3]>=0,row[3]<source.count/32 else {throw error}
+                let slice=all[row[2]..<row[2]+row[1]]
+                let count=Int(slice.max() ?? 0)+1
+                guard count<=source.count/32-row[3],v.count+count*32<16*1024*1024 else {throw error}
+                rows.append([row[0],row[1],i.count/4,v.count/32])
+                v.append(source[row[3]*32..<(row[3]+count)*32])
+                i.append(ids[row[2]*4..<(row[2]+row[1])*4])
+            }
+        }
+        func buffer(_ d:Data) throws -> MTLBuffer {
+            guard let result=d.withUnsafeBytes({ device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared) }) else {throw error}
+            return result
+        }
+        try self.init(device,library,vb:buffer(v),ib:buffer(i),rows:rows,samples:samples)
+    }
+
+    init(_ device:MTLDevice,_ library:MTLLibrary,vb:MTLBuffer,ib:MTLBuffer,rows:[[Int]],samples:Int) throws {
+        self.vb=vb
+        self.ib=ib
+        finder=rows
+        func pipeline(_ name:String,blend:Bool) throws -> MTLRenderPipelineState {
+            let d=MTLRenderPipelineDescriptor()
+            d.label="Find • "+name
+            d.vertexFunction=library.makeFunction(name:"visitItem")
+            d.fragmentFunction=library.makeFunction(name:name)
+            d.rasterSampleCount=samples
+            d.depthAttachmentPixelFormat = .depth32Float
+            let a=d.colorAttachments[0]!
+            a.pixelFormat = .rgba16Float
+            if blend {
+                a.isBlendingEnabled=true
+                a.sourceRGBBlendFactor = .sourceAlpha
+                a.destinationRGBBlendFactor = .oneMinusSourceAlpha
+                a.writeMask = [.red,.green,.blue]
+            }
+            return try device.makeRenderPipelineState(descriptor:d)
+        }
+        item=try pipeline("visitTreasure",blend:false)
+        glow=try pipeline("visitMarker",blend:true)
+        let ids=ib.contents().assumingMemoryBound(to:UInt32.self)
+        let vertices=vb.contents().assumingMemoryBound(to:Float.self)
+        shelfLift=rows.prefix(12).map { row in
+            var low:Float=0
+            for i in row[2]..<(row[2]+row[1]) {
+                low=min(low,vertices[(row[3]+Int(ids[i]))*8+1])
+            }
+            return -low*0.65
+        }
+    }
+
+    func props(_ encoder: MTLRenderCommandEncoder, _ s: ExploreSession, _ eye: V3, accents: Bool) {
+        guard s.localFinds, !s.touring, finder.count == 15 else { return }
         encoder.setRenderPipelineState(accents ? glow:item)
-        encoder.setVertexBuffer(tile.vb,offset:0,index:0)
+        encoder.setVertexBuffer(vb,offset:0,index:0)
         let time = Float(s.clock)
         func place(_ kind: Int, _ model: Matrix, _ info: V4 = .zero) {
             let row = finder[kind]
             var prop = Prop(model:model,info:info)
             encoder.setVertexBytes(&prop,length:MemoryLayout<Prop>.stride,index:6)
             encoder.drawIndexedPrimitives(type:.triangle,indexCount:row[1],indexType:.uint32,
-                indexBuffer:tile.ib,indexBufferOffset:row[2]*4,instanceCount:1,baseVertex:row[3],baseInstance:0)
+                indexBuffer:ib,indexBufferOffset:row[2]*4,instanceCount:1,baseVertex:row[3],baseInstance:0)
         }
         func anchor(_ p: SIMD2<Double>) -> V3 { V3(Float(p.x),Float(s.height(p)),Float(p.y)) }
         func marker(_ id: Int, _ p: SIMD2<Double>, _ bonus: Bool) {
@@ -227,8 +292,8 @@ import simd
         }
         if simd_distance(s.post,s.position)<55 && !s.book.shelf.isEmpty {
             let face = s.outward, side = SIMD2(face.y,-face.x)
-            var base = s.height(s.post)
-            for a in [-1.0,0,1] {
+            var base = s.ground.ridge?.manifest.outpost.shelf ?? s.height(s.post)
+            for a in [-1.0,0,1] where s.ground.ridge == nil {
                 for b in [-1.0,0,1] { base = max(base,s.height(s.post+side*(2.1*a)+face*(1.48*b))) }
             }
             for (slot,k) in s.book.shelf.enumerated() {

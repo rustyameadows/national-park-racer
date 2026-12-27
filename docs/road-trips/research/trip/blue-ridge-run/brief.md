@@ -4,13 +4,13 @@
 
 26 December 2026 · fieldwork · [survey snapshot](https://github.com/rustyameadows/national-park-racer/tree/5ecbd748/geography/fieldwork/blue-ridge)
 
-**Four separate races.** Keep this a fall trip. Cut between the finishes and the next grids. Only the Fighting Creek circuit is playable in the current game. No road between these surveys is timed, modelled or needed to enter a stop.
+**Four separate races.** Keep this a fall trip. Cut between the finishes and the next grids. The [playable edition](../../../../../web/gpu/parks/blue_ridge/README.md) adds two stages, a lake circuit and four Explore destinations alongside Fighting Creek. No road between these surveys is timed, modelled or needed to enter a stop.
 
 | Managing unit | Local research and author | Game today | Shared field records |
 | --- | --- | --- | --- |
-| Shenandoah National Park | 1 · [Skyline Drive](../../skyline-drive/brief.md) · skyline | Preview | [Road geometry, tunnel, seasonal views and sightlines](../../../../../geography/fieldwork/blue-ridge/skyline/README.md) |
-| Blue Ridge Parkway | 2 · [Peaks of Otter](../../peaks-of-otter/brief.md) and 3 · [Linn Cove](../../linn-cove-viaduct/brief.md) · parkway | Two previews | [Landscape record, road and trail ties, bridge inventories and plans](../../../../../geography/fieldwork/blue-ridge/parkway/README.md) |
-| Great Smoky Mountains National Park | 4 · [Great Smoky Mountains](../../great-smoky-mountains/brief.md) · fieldwork with archive | GRSM race | [Source chart, overlooks, streams, vegetation and untimed valleys](../../../../../geography/fieldwork/blue-ridge/smokies/README.md) |
+| Shenandoah National Park | 1 · [Skyline Drive](../../skyline-drive/brief.md) · skyline | SHEN stage and Explore | [Road geometry, tunnel, seasonal views and sightlines](../../../../../geography/fieldwork/blue-ridge/skyline/README.md) |
+| Blue Ridge Parkway | 2 · [Peaks of Otter](../../peaks-of-otter/brief.md) and 3 · [Linn Cove](../../linn-cove-viaduct/brief.md) · parkway | ABBT circuit, LINN stage and two Explore areas | [Landscape record, road and trail ties, bridge inventories and plans](../../../../../geography/fieldwork/blue-ridge/parkway/README.md) |
+| Great Smoky Mountains National Park | 4 · [Great Smoky Mountains](../../great-smoky-mountains/brief.md) · fieldwork with archive | GRSM race and SMKY Explore | [Source chart, overlooks, streams, vegetation and untimed valleys](../../../../../geography/fieldwork/blue-ridge/smokies/README.md) |
 
 ## Why these four
 

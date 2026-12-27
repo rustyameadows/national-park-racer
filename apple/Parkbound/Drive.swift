@@ -50,7 +50,7 @@ struct DriveAssets: Sendable {
             struct Files: Decodable { let sky, leaves, inscriptions: ParkBlock }
             let files: Files
         }
-        let mesa = try desert ? JSONDecoder().decode(DesertKit.self,from:store.manifest(ground.code+"-kit")).files : nil
+        let mesa = try desert && ground.ridge == nil ? JSONDecoder().decode(DesertKit.self,from:store.manifest(ground.code+"-kit")).files : nil
         func image(_ name: String) throws -> Data {
             guard let block = textures[name], block.size == 1024*1024*4 else {
                 throw ParkContentError.invalid("Expected a 1024px material named \(name)")
@@ -64,7 +64,7 @@ struct DriveAssets: Sendable {
         let terrain = SceneMesh()
         let companion = try (race == nil && explore != nil ? ground.companion : nil).map { try ExploreLandscape(content:store,ground:$0) }
         struct Sky: Decodable { let sun: V3 }
-        let districtSun = try desert ? JSONDecoder().decode(Sky.self,from:store.manifest(ground.code+"-walk")).sun : nil
+        let districtSun = try ground.ridge?.manifest.sun ?? (desert ? JSONDecoder().decode(Sky.self,from:store.manifest(ground.code+"-walk")).sun : nil)
         let circuit = stage == nil ? race:nil
         return try Self(terrain: terrain, maple: maple, actor: driver, race: race, districtSun:districtSun, explore: explore, companion: companion, opponents: opponents, ground: ground,
                         stone: image("stone"), loom: image("loom"), nap: image("nap"), cedar: image("cedar"),
@@ -113,9 +113,9 @@ final class Drive {
             return Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().floor(x,z,cap)
         }, pointer) else { throw ParkContentError.invalid("Could not create the drive") }
         handle = active
-        PBExploreSetSurfaceQuery(active) { context, x, z in
+        PBExploreSetSurfaceQuery(active) { context, x, z, h in
             guard let context else { return 0 }
-            return Int32(Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.surface(x:x,z:z))
+            return Int32(Unmanaged<LocalWorld>.fromOpaque(context).takeUnretainedValue().ground.surface(x:x,z:z,floorY:h))
         }
         explore.driver = self
         guard reset() else { throw ParkContentError.invalid("The visit start is not on supported ground") }
@@ -124,18 +124,23 @@ final class Drive {
     @discardableResult func reset() -> Bool {
         relocate(explore.start,heading:explore.heading)
     }
-    @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double, carrying guide: PBPose? = nil) -> Bool {
+    @discardableResult func relocate(_ p: SIMD2<Double>, heading: Double, carrying guide: PBPose? = nil, level: Double? = nil) -> Bool {
         guard p.x.isFinite, p.y.isFinite, heading.isFinite else { return false }
         if world.ground.regional && !world.ground.ready(p,margin:1) { return false }
         if explore.walking {
-            guard walker.place(p,heading:heading) else { return false }
+            guard walker.place(p,heading:heading,level:level) else { return false }
         } else if let guide {
             guard PBExploreHandoff(handle,p.x+10320,p.y+1800,heading,guide) != 0 else { return false }
+        } else if let level, world.ground.ridge != nil {
+            guard PBExploreResetBelow(handle,p.x+10320,p.y+1800,heading,46+level+0.52) != 0 else {return false}
         } else if PBExploreReset(handle,p.x+10320,p.y+1800,heading) == 0 { return false }
         world.ground.discardParkedContact()
         explore.arrive(p)
         resetRecording()
         return true
+    }
+    func seatGuide(_ guide:inout PBPose, curvature:Double) -> Bool {
+        PBExploreGuidePose(handle,&guide,curvature) != 0
     }
     func setWeather(_ weather: SIMD4<Float>) {
         PBExploreSetWeather(handle,Double(weather.x),Double(weather.y),Double(weather.z))

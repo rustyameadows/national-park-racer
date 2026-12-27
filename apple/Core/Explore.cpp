@@ -171,7 +171,7 @@ struct PBExplore {
         if (!read(p,contact.center,limit,out.center)) return false;
         auto wheel = [&](double along, double across, double old, double &dest) {
             // On a bank the uphill wheel may already sit above the centre.
-            double cap = ready ? std::max(limit,old+.144) : inf;
+            double cap = ready ? std::max(limit,old+.144) : limit;
             return read(p+f*along+r*across,old,cap,dest);
         };
         return wheel(front,-frontTrack,contact.fl,out.fl) &&
@@ -332,7 +332,7 @@ struct PBExplore {
             // Match rover.gd's 62 ms refresh and refresh again on landing.
             untilSurface -= dt;
             if (untilSurface <= 0) {
-                material = surfaceQuery(context,pose.x,pose.z);
+                material = surfaceQuery(context,pose.x,pose.z,contact.center);
                 untilSurface = .062;
             }
             in.surface = material;
@@ -396,7 +396,7 @@ struct PBExplore {
         grade = travel > .000001 && !air.active ?
             std::lerp(grade,std::clamp(rise/std::max(.0001,travel)*sign(along),-1.,1.),.08) : 0;
         if (impact>0) {
-            if (surfaceQuery) material = surfaceQuery(context,pose.x,pose.z);
+            if (surfaceQuery) material = surfaceQuery(context,pose.x,pose.z,contact.center);
             pose.landing = impact;
             velocity = velocity*(1-.13*impact*impact);
         }
@@ -439,6 +439,11 @@ void PBExploreSetWeather(PBExplore *s, double damp, double frost, double grit) {
 }
 
 int32_t PBExploreReset(PBExplore *s, double x, double z, double heading) {
+    return PBExploreResetBelow(s,x,z,heading,inf);
+}
+
+int32_t PBExploreResetBelow(PBExplore *s, double x, double z, double heading, double ceiling) {
+    if (std::isnan(ceiling) || ceiling == -inf) return 0;
     if (!s || !std::isfinite(x) || !std::isfinite(z) || !std::isfinite(heading)) return 0;
     PBExplore fresh{s->ground,s->context};
     fresh.surfaceQuery = s->surfaceQuery;
@@ -446,7 +451,7 @@ int32_t PBExploreReset(PBExplore *s, double x, double z, double heading) {
     fresh.pose.x = x;
     fresh.pose.z = z;
     fresh.pose.heading = std::remainder(heading,tau);
-    if (!fresh.probe({x,z},fresh.pose.heading,inf,fresh.contact)) return 0;
+    if (!fresh.probe({x,z},fresh.pose.heading,ceiling,fresh.contact)) return 0;
     fresh.air.peak = fresh.air.y = fresh.contact.center;
     fresh.ready = true;
     fresh.publish(true);
@@ -463,6 +468,17 @@ int32_t PBExploreHandoff(PBExplore *s, double x, double z, double heading, PBPos
     s->pose.speed = s->spinRate = std::clamp(guide.speed,0.,20.);
     s->velocity = forward(s->pose.heading)*s->pose.speed;
     s->publish(true);
+    return 1;
+}
+
+int32_t PBExploreGuidePose(const PBExplore *s, PBPose *guide, double curvature) {
+    if (!s || !guide || !std::isfinite(curvature)) return 0;
+    PBExplore preview{s->ground,s->context};
+    if (!PBExploreHandoff(&preview,guide->x,guide->z,guide->heading,*guide)) return 0;
+    // A bicycle model supplies the front tire angle. Park.metal turns the
+    // wheels by 0.328 rad at full lock before the inner/outer adjustment.
+    preview.pose.steer = std::clamp(std::atan((front+rear)*curvature)/.328,-1.,1.);
+    *guide = preview.pose;
     return 1;
 }
 

@@ -1,0 +1,21 @@
+{
+  "id": "x27y396",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TN_Eastern_2_16_B16_Del2_2016/TIFF/USGS_one_meter_x27y396_TN_Eastern_2_16_B16_Del2_2016.tif",
+  "usgs": "5eace7bd82cefae35a248ce2",
+  "tile_sha256": "7ec15bafdef6444f3b3d671b759e8e5f62882909744d9dbea30f1d69b83727cd",
+  "bounds": [
+    277100,
+    3950100,
+    278700,
+    3951550
+  ],
+  "step_m": 1,
+  "shape": [
+    1450,
+    1600
+  ],
+  "units": "NAVD88 decimetres",
+  "crs": "EPSG:26917",
+  "samples_sha256": "ad10b0410c28a73ccc48ebd4e52e29f1a08f91ad7165055b85c54e6572296467",
+  "tif_sha256": "49604b9ae2e6ce1f6268d1336cc55252c9a62e44300c0b10fc02648bf8a951fd"
+}

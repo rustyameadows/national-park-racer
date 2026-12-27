@@ -85,7 +85,7 @@ import SwiftUI
                     try autoreleasepool {
                         destination=nil
                         road.input(.accept)
-                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing Mojave preview") }
+                        guard let survey=road.survey else { throw ParkContentError.invalid("Missing terrain preview") }
                         try check(survey.place.rawValue == road.catalog?.trips[i].stops[j].id,"Wrong study")
                         for wide in [false,true] {
                             if wide { road.input(.west) }
@@ -112,7 +112,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 10,"existing races on itineraries")
+        try check(available == 13,"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -120,20 +120,25 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
+        try check(road.selected.race=="LINN" && road.directoryRange.contains(road.index),"Last race off screen")
+        try capture("Linn Cove on the race map")
         road.input(.right)
-        try check(road.pins.count == 10 && road.pins.filter({ $0.explore != nil }).count == 7,"Explore areas")
+        try check(road.pins.count == 14 && road.pins.filter({ $0.explore != nil }).count == 11,"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
         road.input(.accept)
         try check(destination == .explore("VOGS"),"Southern Utah launch")
-        for (i,d) in DesertDistrict.all.filter(\.hasStage).enumerated() {
+        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge
+        for (i,d) in districts.enumerated() {
             road.select(7+i)
             road.input(.accept)
             try check(destination == .explore(d.code),"Explore launch from map")
             road.input(.west)
-            try check(destination == .race(d.code),"Stage launch from map")
+            try check(destination == .race(d.code=="SMKY" ? "GRSM":d.code),"Race launch from map")
         }
+        try check(road.selected.explore=="SMKY" && road.directoryRange.contains(road.index),"Last area off screen")
+        try capture("Smokies on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -199,7 +204,7 @@ import SwiftUI
         try capture("Utah Passport")
         state.outings.panel=nil
         state.outings.stamp=0
-        for d in DesertDistrict.all.filter(\.hasStage) {
+        for d in districts {
             state.input(.right)
             try check(state.exploreCode==d.code && state.arrivals.count==d.guides,"District guide picker")
             for _ in 0..<d.guides {
@@ -222,7 +227,7 @@ import SwiftUI
             state.input(.down); state.input(.down)
         }
         state.input(.up)
-        for _ in 0..<6 { state.input(.left) }
+        for _ in 0..<(ExploreStop.all.count-3) { state.input(.left) }
         state.input(.accept)
         try check(request == .explore && state.exploreCode == "JOTR","Lost & Found departure")
         state.goBack()
@@ -344,6 +349,37 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
+        let codes=["SHEN","ABBT","LINN","GRSM"]
+        let visits=["SHEN","ABBT","LINN","SMKY"]
+        for i in codes.indices {
+            let source=Course.all.firstIndex { $0.code==codes[i] }!
+            let next=i+1<codes.count
+            for split in [false,true] {
+                request=nil
+                state.trip.course=source
+                state.splitSetup=split
+                state.screen(.finish)
+                try check(state.count==3+(next ? 1:0)+(split ? 0:1),"Result choices")
+                if !split {
+                    button(pad.leftShoulder)
+                    try check(state.focus==state.count-1,"Controller selects Explore")
+                    button(pad.buttonA)
+                    try check(request == .explore && state.exploreCode==visits[i] &&
+                              state.selectedRegionStop?.i == 0 && state.visitMode==0,"Local Explore after race")
+                }
+                state.screen(.finish)
+                if next {
+                    request=nil
+                    for _ in 0..<3 { button(pad.rightShoulder) }
+                    let before=state.trip
+                    button(pad.buttonA)
+                    var expected=before
+                    expected.course=Course.all.firstIndex { $0.code==codes[i+1] }!
+                    try check(request == .launchRace && state.trip==expected && state.splitSetup==split,"Keep seats and rules")
+                }
+            }
+        }
+        print("PASS • Four Blue Ridge finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }
 }

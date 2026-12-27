@@ -11,13 +11,21 @@ struct DesertDistrict: Sendable {
     let arrival: SIMD2<Double>
     let bearing: Double
     let cells, lines, stops, guides, samples, landmarks: Int
-    var hasStage: Bool { code != "VOGS" }
+    var isRidge: Bool { Self.blueRidge.contains { $0.code == code } }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
-        switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4; default: -1 }
+        switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
+        case "SHEN": -5; case "ABBT": -6; case "LINN": -7; case "SMKY": -8; default: -1 }
     }
     var bounds: SIMD4<Double> {
-        hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
+        switch code {
+        case "SHEN": [-8192,-6144,12288,16384]
+        case "ABBT": [-2048,-6144,6144,10240]
+        case "LINN": [-4096,-4096,10240,8192]
+        case "SMKY": [-30720,-6144,40960,18432]
+        default: hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
+        }
     }
 
     static let cedar = DesertDistrict(code:"VOGS",name:"Cedar Mesa",park:"Southern Utah",
@@ -33,7 +41,18 @@ struct DesertDistrict: Sendable {
         utm:[516000,4024000,0],arrival:[1698,-285],bearing:1.142,
         cells:79,lines:9,stops:10,guides:8,samples:60_804,landmarks:3)
     static let all = [cedar,amboy,kelso,artists]
-    static func find(_ code: String) -> DesertDistrict? { all.first { $0.code == code } }
+    static let blueRidge: [DesertDistrict] = [
+        .init(code:"SHEN",name:"Skyline Drive",park:"Shenandoah",utm:[733000,4280000,800],
+              arrival:[243.249,-2410.064],bearing:2.475174,cells:24,lines:7,stops:9,guides:3,samples:45284,landmarks:4),
+        .init(code:"ABBT",name:"Peaks of Otter",park:"Blue Ridge Parkway",utm:[623400,4145300,760],
+              arrival:[-156.408,-19.051],bearing:0.75325,cells:9,lines:6,stops:8,guides:2,samples:12619,landmarks:3),
+        .init(code:"LINN",name:"Linn Cove",park:"Blue Ridge Parkway",utm:[427000,3995000,1250],
+              arrival:[1139.879,24.603],bearing:-2.962408,cells:8,lines:8,stops:7,guides:2,samples:17200,landmarks:4),
+        .init(code:"SMKY",name:"Great Smoky Mountains",park:"Tennessee",utm:[269920,3952080,459],
+              arrival:[490.054,41.956],bearing:0.798035,cells:28,lines:16,stops:14,guides:5,samples:63646,landmarks:9)
+    ]
+    static let districts = all + blueRidge
+    static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }
 
 /// A block in web/gpu/build/blocks.py. Metadata is checked before allocating

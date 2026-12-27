@@ -56,7 +56,7 @@ if [[ ${1:-} == --metal ]]; then
       Parkbound/RaceSession.swift Tests/ExploreTests.swift -import-objc-header Core/Explore.h \
       .build/Explore.o -lc++ -lz -o .build/explore-tests
   .build/explore-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
-  "${swift[@]}" World/ParkContent.swift World/RegionContact.swift World/SkullRockGround.swift Renderer/Mesh.swift \
+  "${swift[@]}" World/ParkContent.swift World/RegionContact.swift World/RidgeGround.swift World/SkullRockGround.swift Renderer/Mesh.swift \
       Parkbound/Lookout.swift Tests/LookoutTests.swift -import-objc-header Core/Explore.h -lz -o .build/lookout-tests
   .build/lookout-tests "$bundle" "$(dirname "$executable")/../Resources/bundles"
   Tests/test-atlas.sh "$(dirname "$executable")/../Resources/bundles" --quick
@@ -64,6 +64,7 @@ if [[ ${1:-} == --metal ]]; then
   Tests/Utah.sh "$app/Contents/Resources/bundles" --deserts
   "$executable" --region-smoke "$out/CedarMesa" --4k --utah --viewpoints ../geography/fieldwork/cedar-mesa/cameras.json
   Tests/RoadTripTests.sh
+  Tests/BlueRidge.sh "$app/Contents/Resources"
   Tests/Freestyle.sh "$app/Contents/Resources/bundles"
   Tests/FieldbookTests.sh "$app/Contents/Resources/bundles"
   "$executable" --freestyle-smoke "$out/Freestyle-Demo" --4k

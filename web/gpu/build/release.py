@@ -16,7 +16,7 @@ import sys
 from native import PARKS, WALKS, HERE
 
 sys.path.insert(0,str(HERE.parent))
-from assetio import STAGES
+from assetio import STAGES, RIDGE
 
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
@@ -129,17 +129,25 @@ def check_stops(src):
             raise ValueError('Refresh the survey plots in '+park+' to match the current departures')
 
 
-def deliver(src,out):
+def deliver(src,out,*,ridge_root=None):
     check_stops(src)
     out.mkdir(exist_ok=True,parents=True)
     (out/'pages').mkdir(exist_ok=True)
     checked={}
     regional=STAGES+[p+'-'+part for p in REGIONAL for part in ('walk','region','kit','stands')]
-    for tag in regional+['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
+    # Keep the measured Blue Ridge packs in shared exports, including
+    # exports baked by a platform that does not render these districts yet.
+    if ridge_root is None:
+        ridge_root=src if any((src/(t+'.json')).exists() for t in RIDGE) else HERE.parent/'bundles'
+    for tag in RIDGE+regional+['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
         name=tag+'.json'
-        base=regional_root(src,tag[:4]) if tag in regional else src
+        base=ridge_root if tag in RIDGE else regional_root(src,tag[:4]) if tag in regional else src
         data=json.loads((base/name).read_bytes())
-        if tag in regional:
+        if tag in RIDGE:
+            assert data['code']==tag[:4] and data['version']==1 and data['areas']
+            assert data['atlas']['stops'] and data['geometry']['rows'] and data['guides']
+            assert bool(data['race'])==(tag!='SMKY-ridge')
+        elif tag in regional:
             if tag in STAGES:
                 assert data['stage'] and data['regionOnly'] and data['openJournal']
                 assert data['draws'] and {'journal','vb','ib'}.issubset(data['files'])

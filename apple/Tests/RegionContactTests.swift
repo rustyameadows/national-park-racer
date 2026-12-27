@@ -28,9 +28,9 @@ import simd
             return Unmanaged<World>.fromOpaque(address).takeUnretainedValue().ground.wheelFloor(x:x,z:z,cap:cap)
         },raw) else { throw ParkContentError.invalid("No vehicle") }
         defer { PBExploreDestroy(engine); withExtendedLifetime(context) {} }
-        PBExploreSetSurfaceQuery(engine) { address,x,z in
+        PBExploreSetSurfaceQuery(engine) { address,x,z,h in
             guard let address else { return 0 }
-            return Int32(Unmanaged<World>.fromOpaque(address).takeUnretainedValue().ground.surface(x:x,z:z))
+            return Int32(Unmanaged<World>.fromOpaque(address).takeUnretainedValue().ground.surface(x:x,z:z,floorY:h))
         }
         try check(PBExploreReset(engine,p.x+10320,p.y+1800,heading)==1,name+" kart placement")
         let original = PBExplorePose(engine)

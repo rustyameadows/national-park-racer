@@ -2,7 +2,7 @@
 
 [Blue Ridge Run](../trip/blue-ridge-run/brief.md) · Stop 4 · GRSM · [Assignment](../../tasks/stop.great-smoky-mountains.research.json) · fieldwork · 26 December 2026
 
-Linn Cove Viaduct → **Great Smoky Mountains** → Finish. Each stop starts independently. GRSM is playable as a race. Explore is a proposal.
+Linn Cove Viaduct → **Great Smoky Mountains** → Finish. Each stop starts independently. The [playable edition](../../../../web/gpu/parks/blue_ridge/README.md) includes the GRSM circuit and fourteen SMKY Explore starts. The options below preserve the original study.
 
 **Keep the existing three-lap circuit. Going from open mountain road to close forest makes the finish different on the first turn.**
 

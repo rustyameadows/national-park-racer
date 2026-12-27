@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Rebuild the four destination cards and each Explore arrival from the Metal game."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[2]
+CAMERAS = ROOT / 'web/gpu/parks/blue_ridge/cameras.json'
+ART = ROOT / 'web/ui/art'
+APP = ROOT / 'apple/.build/DerivedData/Build/Products/Release/Parkbound.app'
+
+
+def encode(pair):
+    source, target = pair
+    with source.open('rb') as f:
+        header = f.read(24)
+    if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', header[16:24]) != (3840,2160):
+        raise ValueError(f'Expected a native 4K render in {source}')
+    target.parent.mkdir(exist_ok=True,parents=True)
+    subprocess.run(['cwebp','-quiet','-m','5','-q','88',str(source),'-o',str(target)], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
+    parser.add_argument('--app',type=Path,default=APP)
+    parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
+    parser.add_argument('--out',type=Path,default=ART)
+    args = parser.parse_args()
+    cameras = json.loads(CAMERAS.read_bytes())
+    if ROOT in args.frames.resolve().parents or ROOT == args.frames.resolve():
+        parser.error('Keep review frames outside the checkout')
+    if shutil.which('cwebp') is None:
+        parser.error('Install the WebP command-line tools first')
+    if set(cameras) != {'SHEN','ABBT','LINN','SMKY'}:
+        parser.error('Incomplete district camera list')
+    with TemporaryDirectory() as temp:
+        jobs=[]
+        for code, shots in cameras.items():
+            chart=args.app/'Contents/Resources/bundles'/(code+'-atlas.json')
+            stops=json.loads(chart.read_bytes())['stops']
+            if [s['i'] for s in stops] != list(range(len(shots)-1)):
+                raise ValueError('Need one camera per stop plus the destination hero for '+code)
+            folder=args.frames/code
+            if not args.encode_only:
+                folder.mkdir(parents=True)
+                subprocess.run([str(args.app/'Contents/MacOS/Parkbound'),'--region-smoke',str(folder),
+                                '--4k','--district',code,'--views-only','--viewpoints',str(CAMERAS)],check=True)
+            for i in range(len(shots)):
+                target=Path('places')/f'{code}-{i}.webp' if i<len(stops) else Path(code+'.webp')
+                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target))
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(encode,jobs))
+        for _, path in jobs:
+            dest=args.out/path.relative_to(temp)
+            dest.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(path,dest)
+        print(f'{len(jobs)} full-resolution cards in {args.out}')
+
+
+if __name__=='__main__':
+    main()

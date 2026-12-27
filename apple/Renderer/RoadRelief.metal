@@ -14,10 +14,10 @@ struct ReliefPoint {
     float2 slope;
     float height, deposit, inside;
 };
-static float surveyHeight(texture2d<uint,access::read> dem,int2 at,float fallback) {
+static float surveyHeight(texture2d<uint,access::read> dem,int2 at,float fallback,float scale) {
     int2 last=int2(dem.get_width(),dem.get_height())-1;
     uint raw=dem.read(uint2(clamp(at,int2(0),last))).r&32767u;
-    return raw ? float(raw)*.05f-256.f:fallback;
+    return raw ? float(raw)*scale-256.f:fallback;
 }
 vertex ReliefPoint surveyReliefVertex(uint id [[vertex_id]],uint row [[instance_id]],
                                        texture2d<uint,access::read> dem [[texture(0)]],
@@ -28,14 +28,17 @@ vertex ReliefPoint surveyReliefVertex(uint id [[vertex_id]],uint row [[instance_
     bool valid=all(ij>=0) && all(ij<int2(dem.get_width(),dem.get_height()));
     uint word=valid ? dem.read(uint2(ij)).r : 0u;
     float span=lens.range.y-lens.range.x;
-    float h=word ? float(word&32767u)*.05f-256.f:lens.range.x-.05f*span;
+    // The eastern peaks exceed the old 1,382 m ceiling. PBR1 uses
+    // decimetres and reserves the high bit for open water.
+    float scale=lens.grid.w>=3.f ? .1f:.05f;
+    float h=word ? float(word&32767u)*scale-256.f:lens.range.x-.05f*span;
     float2 ground=lens.grid.xy+(float2(ij)+.5f)*lens.grid.z;
     float4 p=float4(ground.x,h,ground.y,1);
     float2 uv=float2(dot(p,lens.right),dot(p,lens.down));
     float z=.91f-.84f*(h-lens.range.x)/span;
     int2 dx=int2(1,0);
-    float2 grad=float2(surveyHeight(dem,ij+dx,h)-surveyHeight(dem,ij-dx,h),
-                       surveyHeight(dem,ij+dx.yx,h)-surveyHeight(dem,ij-dx.yx,h));
+    float2 grad=float2(surveyHeight(dem,ij+dx,h,scale)-surveyHeight(dem,ij-dx,h,scale),
+                       surveyHeight(dem,ij+dx.yx,h,scale)-surveyHeight(dem,ij-dx.yx,h,scale));
     return {float4(2.f*uv.x-1.f,1.f-2.f*uv.y,z,1),float2(ij),grad/(2.f*lens.grid.z),h,
             float(word>>15),word ? 1.f:0.f};
 }
@@ -63,14 +66,15 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
     // Trace a raking light across each site. Increasing step lengths keep
     // nearby gullies distinct without tracing every metre of a long ridge.
     float2 sun=normalize(float2(-.77f,-.52f));
+    float scale=kind>=3.f ? .1f:.05f;
     float grade=0.f, hollow=0.f, stepSize=1.4f;
     for (int j=0;j<14;j++) {
         int2 at=int2(round(p.cell+sun*stepSize));
-        float rise=(surveyHeight(dem,at,p.height)-p.height)/(stepSize*pitch);
+        float rise=(surveyHeight(dem,at,p.height,scale)-p.height)/(stepSize*pitch);
         grade=max(grade,rise);
         if (j<6) {
             int2 back=int2(round(p.cell-sun*stepSize));
-            float reverse=(surveyHeight(dem,back,p.height)-p.height)/(stepSize*pitch);
+            float reverse=(surveyHeight(dem,back,p.height,scale)-p.height)/(stepSize*pitch);
             hollow+=max(0.f,rise+reverse);
         }
         stepSize*=1.45f;
@@ -87,6 +91,11 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
         float3 fan=mix(float3(.59,.428,.338),float3(.716,.519,.358),altitude);
         float3 sand=mix(float3(.88,.57,.272),float3(1.,.862,.548),smoothstep(.40f,1.f,altitude));
         paper=mix(fan,sand,amount);
+    } else if (kind>=3.f) {
+        float3 cove=mix(float3(.096,.203,.187),float3(.306,.476,.32),smoothstep(.12,.48,altitude));
+        paper=mix(cove,float3(.822,.658,.326),smoothstep(.48,.89,altitude));
+        paper=mix(paper,float3(.773,.762,.646),.59*steep);
+        paper=mix(paper,float3(.078,.471,.648),amount);
     } else {
         float salt=1.f-smoothstep(-81.f,-67.f,p.height);
         float3 fan=mix(float3(.90,.68,.473),float3(.708,.394,.283),saturate(altitude*2.4f+.45f*steep));

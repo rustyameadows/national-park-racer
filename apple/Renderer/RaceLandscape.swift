@@ -33,7 +33,7 @@ struct RaceLandscape: Sendable {
     // In play.js / runtime/main.js order. The Metal ground palettes share this index.
     static let codes = ["JOTR","OLYM","YOSE","BRCA","ROMO","WHSA","GRSM",
                         "YELL","ACAD","REDW","MORA","LAVO","SUCR"]
-    static let allCodes = codes + RaceRoute.stages
+    static let allCodes = codes + RaceRoute.stages + [RaceRoute.ridgeCircuit]
     var streamed: Bool { index >= Self.codes.count }
     let code: String
     let index: Int

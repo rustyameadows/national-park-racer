@@ -154,12 +154,62 @@ extension Freestyle {
         stamp("desolation","Canyon Roll","Take off near Desolation Canyon.",.roll,[-2230.3,-3943.1]),
         stamp("sea-level","Below Sea Level","Find the low point on the valley floor.",.boostJump,[-3222,2750])
     ]
+    static let skylineGoals:[Goal] = [
+        stamp("marys","Over the Gap","Find your line on the climb at Marys Rock.",.roll,[243.249,-2410.064]),
+        stamp("portal","Daylight","Start on the open ledge at Tunnel Overlook.",.salute,[974.892,-1527.03]),
+        stamp("buck","Hollow Air","Look for the drop on the Buck Hollow side.",.air,[1320.106,-899.194]),
+        stamp("hazel","Granite Lift","Return to the road at Hazel Mountain.",.boostJump,[1135.143,-605.356]),
+        stamp("pinnacles","High Five","Set up beside the long wall at Pinnacles.",.flip,[62.715,1720.98]),
+        stamp("saddle","Over the Saddle","Follow the Skyline link toward the second climb.",.shifts,[-491.178,1686.265],125),
+        stamp("high-crest","Skyline Sprint","Open up on the High crest run.",.sprint,[-3551.93,3985.583]),
+        stamp("rag","Two Ridges","Find a line beside the Thorofare view.",.double,[-3033.583,5683.44]),
+        stamp("skyland","Skyland Switch","Take the sweeping return at Skyland.",.slalom,[-5093.308,7129.115])
+    ]
+    static let otterGoals:[Goal] = [
+        stamp("meadow","Meadow Roll","Start by the west shore of Abbott Lake.",.roll,[-156.408,-19.051]),
+        stamp("summit","Peak Salute","Visit the Sharp Top view above the water.",.salute,[-30.034,-222.73],62),
+        stamp("plaza","Plaza Air","Find a little space in front of the lodge.",.air,[45.955,-93.101],60),
+        stamp("dam","Long Way Across","Take the gravel track along the dam.",.longJump,[229.291,179.592]),
+        stamp("fallingwater","Down the Parkway","Start on the Fallingwater descent.",.shifts,[2157.984,-2880.347],130),
+        stamp("entrance","Lodge Lift","Look for the turnoff at Lodge entry.",.boostJump,[-41.598,-269.823],62),
+        stamp("farm","Farmyard Flip","Head toward the Johnson Farm underpass.",.flip,[36.802,-615.901]),
+        stamp("reverse-view","Looking Down","Find the summit trail high above the lake.",.salute,[22.185,1416.314],70)
+    ]
+    static let linnGoals:[Goal] = [
+        stamp("linn","Along the Contour","Take the southbound road toward Linn Cove.",.roll,[1139.879,24.603]),
+        stamp("pilot","Pilot Run","Follow the approach from Pilot Ridge.",.sprint,[2797.278,-273.806]),
+        stamp("rough","Rough Air","Look for the path at Rough Ridge.",.air,[1215.236,-135.355]),
+        stamp("back","Second Look","Head down the trail at Looking back.",.salute,[1031.081,-8.234]),
+        stamp("south","Southern Swing","Head back toward the piers at South approach.",.slalom,[-400.06,718.296]),
+        stamp("below","Low Clearance","Stay on the lower path Below the deck.",.boostJump,[-270.515,469.667]),
+        stamp("beacon","Beacon Combo","Find an open line at Beacon Heights.",.combo,[-1740.736,1421.782])
+    ]
+    static let smokiesGoals:[Goal] = [
+        stamp("sugar","Sweet Start","Follow the trail out of Sugarlands.",.salute,[490.054,41.956]),
+        stamp("creek","Creek Roll","Set up on the Fighting Creek loop.",.roll,[158.429,-113.736],63),
+        stamp("porch","Front Porch","Find the bend by John Ownby Cabin.",.air,[-262.232,133.862]),
+        stamp("cataract","Forest Fork","Head up the Cataract Falls branch.",.boostJump,[225.914,-142.465],66),
+        stamp("falls","Signpost Salute","Start at the sign by Falls junction.",.salute,[345.437,-383.964]),
+        stamp("roaring","Ravine Rush","Set off down Roaring Fork.",.shifts,[5624.023,1002.208],145),
+        stamp("first-look","Over the Trees","Try a takeoff at First overlook.",.longJump,[6040.142,880.08]),
+        stamp("marker","Third Time Lucky","Use the bend at Third marker.",.drift,[6524.211,484.77]),
+        stamp("gap","Trillium Flip","Find the first clearing on Trillium Gap.",.flip,[7215.174,799.278]),
+        stamp("mist","In the Spray","Follow the shelf by Grotto Falls.",.salute,[8371.523,1534.451]),
+        stamp("cades","Valley Glide","Start at the entrance to Cades Cove.",.air,[-21210.77,8231.392]),
+        stamp("shelter","Shelter Slalom","Take the road from Orientation shelter.",.slalom,[-21483.691,8227.104]),
+        stamp("oliver","Cabin Double","Look for the short lane at John Oliver access.",.double,[-23065.134,8147.577]),
+        stamp("mill","Waterwheel","Go for a spin beside Cable Mill.",.roll,[-27583.014,10436.398])
+    ]
     static func goals(for park:String) -> [Goal] {
         switch park {
         case "VOGS": utahGoals
         case "AMBO": amboyGoals
         case "KELS": kelsoGoals
         case "ARTD": artistsGoals
+        case "SHEN": skylineGoals
+        case "ABBT": otterGoals
+        case "LINN": linnGoals
+        case "SMKY": smokiesGoals
         case "JOTR","SKUL","JUMB": goals
         default: []
         }

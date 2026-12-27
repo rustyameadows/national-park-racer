@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--blue-ridge") {
+            courses=["SHEN","ABBT","LINN","GRSM"]
         } else if flags.contains("--stages") || flags.contains("--stage-tour") {
             courses=RaceRoute.stages
         } else { courses=flags.contains("--all-courses") ? RaceLandscape.allCodes : ["JOTR","YOSE","OLYM"] }
@@ -49,7 +51,7 @@ enum RaceVerification {
             for code in courses {
                 try autoreleasepool { try tour(code,device:device,target:target,output:output) }
             }
-            print("PASS • every selected stage section, pins, open map and finishes")
+            print("PASS • every selected race section, pins, maps and finishes")
             return
         }
         if flags.contains("--stability") {
@@ -410,13 +412,15 @@ extension RaceVerification {
     private static func tour(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws {
         let race=try RaceSession(code:code,driver:0,mode:.watch,backRow:true,itemSeed:126315,rules:.full)
         let route=race.route
-        guard let spec=route.stage,let course=Course.all.firstIndex(where:{ $0.code==code }),
-              race.karts.count==12, race.pickups.count==spec.rows.count*4 else {
+        guard let course=Course.all.firstIndex(where:{ $0.code==code }),
+              race.karts.count==12, !race.pickups.isEmpty,
+              route.stage.map({ race.pickups.count==$0.rows.count*4 }) ?? true else {
             throw ParkContentError.invalid("Invalid stage field for "+code)
         }
         let assets=try DriveAssets.load(driver:0,course:code,rivals:true)
         let renderer=try Renderer(device:device,assets:assets)
-        guard let stream=renderer.territory else { throw ParkContentError.invalid("Missing race stream") }
+        let stream=renderer.territory
+        guard stream != nil || renderer.ridge != nil || assets.race?.code==code else { throw ParkContentError.invalid("Missing race landscape") }
         var trip=Trip()
         trip.driver=0
         trip.course=course
@@ -429,13 +433,17 @@ extension RaceVerification {
         pass.colorAttachments[0].texture=target
         var camera=Chase.racing(race.karts[0])
         var queue=[(Double,String)]()
-        for (i,start) in spec.sectors.enumerated() {
-            let end=i+1<spec.sectors.count ? spec.sectors[i+1]:route.length
+        let distance=route.length*Double(route.lapCount)
+        // Review a complete circuit lap in eighths before following the
+        // pack to the real third-lap finish. A stage uses surveyed sectors.
+        let sectors=route.stage?.sectors ?? (0..<8).map { route.length*Double($0)/8 }
+        for (i,start) in sectors.enumerated() {
+            let end=i+1<sectors.count ? sectors[i+1]:route.length
             let name=String(format:"%@-%02d",code,i+1)
             queue.append((start+(end-start)*0.05,name+"-Entry"))
             queue.append(((start+end)*0.5,name+"-Middle"))
         }
-        queue.append((route.length-36,code+"-Line"))
+        queue.append((distance-36,code+"-Line"))
         var captures=Set<String>()
         func draw(_ name:String?=nil,mode:Screen = .driving) throws {
             try autoreleasepool {
@@ -446,9 +454,10 @@ extension RaceVerification {
                 }
                 buffer.waitUntilCompleted()
                 if let error=buffer.error { throw error }
-                guard buffer.status == .completed,
-                      !stream.needsRefresh(at:SIMD2(Double(kart.position.x),Double(kart.position.z))/route.scale),
-                      stream.draws.active,stream.lastError==nil else {
+                let point=SIMD2(Double(kart.position.x),Double(kart.position.z))/route.scale
+                let valid=stream.map { !$0.needsRefresh(at:point) && $0.draws.active && $0.lastError==nil }
+                    ?? (assets.ground.ridge.map { $0.gap(point)>0 } ?? RaceRoute.codes.contains(code))
+                guard buffer.status == .completed, valid else {
                     throw ParkContentError.invalid("Missing terrain under driver on "+code)
                 }
                 guard let name else { return }
@@ -469,11 +478,11 @@ extension RaceVerification {
                     try VisitVerification.save(target,overlay:overlay,file:output.appendingPathComponent(name+"-HUD.png"))
                 }
                 captures.insert(name)
-                print(name,"•",hud.section ?? "finish","•",Int(hud.remainingMetres ?? -1),"m remaining")
+                print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
         }
         var warm=0
-        for tick in 1...Int(60*(route.length/11+120)) {
+        for tick in 1...Int(60*(distance/11+120)) {
             let hud=race.step(1/60)
             camera.update(1/60,pose:race.karts[0].pose)
             if (146...158).contains(tick) { try draw(tick==158 ? code+"-Grid":nil) }
@@ -493,10 +502,10 @@ extension RaceVerification {
                 break
             }
         }
-        guard captures.count==spec.titles.count*2+4,queue.isEmpty,race.hud.laps.count==1,
-              race.hud.remainingMetres==0,race.hud.uses>0,race.hud.finished else {
+        guard captures.count==sectors.count*2+4,queue.isEmpty,race.hud.laps.count==route.lapCount,
+              race.hud.remainingMetres==(route.isStage ? 0:nil),race.hud.uses>0,race.hud.finished else {
             throw ParkContentError.invalid("Incomplete stage tour on "+code)
         }
-        print("PASS •",code,"•",spec.titles.count,"sectors •",race.hud.uses,"uses •",Int(race.hud.elapsed),"s")
+        print("PASS •",code,"•",sectors.count,"sectors •",race.hud.uses,"uses •",Int(race.hud.elapsed),"s")
     }
 }

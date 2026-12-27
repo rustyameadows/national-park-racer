@@ -35,7 +35,16 @@ def check_sources():
     trip = next(t for t in trips if t['id']==study['trip'])
     stops = [s['id'] for s in trip['stops']]
     check(stops==[s for u in study['units'] for s in u['stops']], "Reconcile the trip and unit lists")
-    check([s.get('race') for s in trip['stops']]==[None,None,None,'GRSM'], "Course status changed")
+    courses=[(s.get('race'),s.get('explore')) for s in trip['stops']]
+    check(courses==[('SHEN','SHEN'),('ABBT','ABBT'),('LINN','LINN'),('GRSM','SMKY')],"Course status changed")
+    grotto=read('smokies/grotto.json')
+    tile=REGISTRY['near']['tiles'][grotto['id']]
+    check((tile['url'],tile['id'])==(grotto['url'],grotto['usgs']),"Grotto tile identity")
+    x,y,X,Y=grotto['bounds']
+    check(grotto['step_m']==1 and grotto['shape']==[Y-y,X-x]==[1450,1600] and
+          grotto['crs']=='EPSG:26917' and all(re.fullmatch('[0-9a-f]{64}',grotto[k+'_sha256'])
+            for k in ('tile','samples','tif')),"Grotto grid")
+    verify_asset('terrain/grotto.tif',grotto['tif_sha256'])
     for filename in study["registers"]:
         check((HERE/filename).is_file(), filename)
     ids = {}

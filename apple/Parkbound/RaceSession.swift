@@ -1024,6 +1024,7 @@ final class RaceSession {
 // Fractions from route.gd, bryce/route.gd and each atlas profile.dat's rows.
 // Stored with the rules so playing a race never requires the full terrain pack.
 private let supplyRows: [String: [Double]] = [
+    "ABBT":[0.045, 0.33, 0.635, 0.844],
     "JOTR": [0.083, 0.185, 0.279, 0.357, 0.537, 0.611, 0.764, 0.875, 0.962],
     "BRCA": [0.02545, 0.09678, 0.15603, 0.19111, 0.25726, 0.32542, 0.38898, 0.46060, 0.53782,
              0.60900, 0.68493, 0.75712, 0.82298, 0.87719, 0.90567, 0.94377, 0.98648],

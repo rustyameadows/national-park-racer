@@ -86,7 +86,7 @@ import simd
                 try race(root,code,split:true,rules:.driving)
                 try race(root,code,split:true,rules:.boosts)
             }
-            print("PASS • open stages • 12 complete races • 9 two-player finishes")
+            print("PASS • open stages • \(RaceRoute.stages.count * 4) complete races • \(RaceRoute.stages.count * 3) two-player finishes")
         } catch { print("FAIL",error); exit(1) }
     }
 }

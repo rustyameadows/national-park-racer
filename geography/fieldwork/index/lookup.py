@@ -74,7 +74,7 @@ def files(code, topic=None):
     """Expand only declared study patterns. No recursive sweep of a user's cache."""
     park = PARKS[code]
     out = {section: [] for section in SECTIONS}
-    fmt = dict(code=code, lower=code.lower(), area=park.get("area", ""))
+    fmt = dict(code=code, lower=code.lower(), area=park.get("area", ""), district=park.get("district", code))
 
     def collect(record):
         for name in SECTIONS:
@@ -110,7 +110,10 @@ def files(code, topic=None):
 
 def layers(code, pages=False):
     """Return only the place-specific packs. Shared textures, drivers and gauge belong to the full game."""
-    tags = [tag for tag in LOCK["catalogues"] if tag.split("-")[0] == code]
+    # Fighting Creek keeps its original race pack. The three untimed
+    # Smokies study areas share a second catalogue and a different origin.
+    keys = {code, PARKS[code].get("district", code)}
+    tags = [tag for tag in LOCK["catalogues"] if tag.split("-")[0] in keys]
     support = {name: entry for name, entry in SUPPORT.items() if name.startswith(code)}
     result = {"catalogues": ["web/gpu/bundles/" + tag + ".json" for tag in tags],
               "support": {name: ["web/gpu/support/" + row[0] for row in
@@ -330,6 +333,15 @@ def validate(atlas):
     circuits = set(assetio.PARKS)
     stages = set(assetio.STAGES)
     regions = {name[:4] for name in LOCK["catalogues"] if name.endswith("-region")}
+    districts = {row["district"]: code for code,row in PARKS.items() if "district" in row}
+    require(set(districts) == {tag.split("-")[0] for tag in assetio.RIDGE}, "Missing Blue Ridge district")
+    regions.update(districts.values())
+    for key, code in districts.items():
+        if assetio.catalogue(key+"-ridge")["race"]:
+            if key == "ABBT":
+                circuits.add(code)
+            else:
+                stages.add(code)
     require(set(PARKS) == circuits | stages | regions, "Reconcile park codes with assetio and the lock.")
     require({k for k, v in PARKS.items() if v["race"]} == circuits | stages, "Check race labels")
     require({k for k, v in PARKS.items() if v["explore"]} == regions, "Check Explore labels")
@@ -347,7 +359,7 @@ def validate(atlas):
             require(identify(label) == key, f"Ambiguous place or feature: {label}")
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
-    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree")]
+    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge")]
     scopes += ["web/gpu/parks"]
     expected = {p.relative_to(ROOT).as_posix() for folder in scopes for p in (ROOT/folder).rglob("*")
                 if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts}
@@ -391,6 +403,8 @@ def describe(key, include_pages):
     park = PARKS[code]
     result = {"code": code, "name": park["name"], "race": park["race"], "explore": park["explore"],
               "world": LOCK["world"], "start": [park["evidence"], park["detail"]]}
+    if "district" in park:
+        result["exploreCode"] = park["district"]
     if topic:
         result["feature"] = TOPICS[topic]["name"]
     elif code == "JOTR":

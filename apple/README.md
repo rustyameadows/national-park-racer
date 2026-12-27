@@ -1,6 +1,10 @@
-# PARKBOUND for Mac · 0.9.1
+# PARKBOUND for Mac · 0.10.0
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
+
+**For Blue Ridge Run**, press **M** at the desk, open **06 · Blue Ridge Run** and select a stop. Press **X** to race, **Y** to explore or **Return** for the 3D map. Climb Skyline Drive, race three laps at Abbott Lake, follow the banking across Linn Cove and finish at Fighting Creek. At results choose **Next** to start a fresh race. Between stops the clock is off. All four courses are in Split screen. Solo results also offer **Explore here**.
+
+**To see the fall scenery**, open Explore with **E** and use ← / → to find Skyline Drive, Peaks of Otter, Linn Cove or Great Smoky Mountains. Pick a start with **[** and **]** or LB / RB. Try **Sharp Top summit**, **Below the deck**, **Grotto Falls** or **Cable Mill**. Use **Tab** to fly and **M** to open the local atlas. In the Smokies, select a start on the map to change valleys. See the [local trip record](http://127.0.0.1:4178/world/trips/blue-ridge-run/) and [terrain and gameplay notes](../web/gpu/parks/blue_ridge/README.md).
 
 **To explore Southern Utah**, press **E**, choose **Cedar Mesa** with ← / → and pick one of ten starts with **[** and **]** or LB / RB. Use ↑ / ↓ to choose Free drive, On foot or Guided visit. Try **Dugway Summit** for the descent, **Moki Ascent** for the climb, **Castle Butte** for the towers, or **Muley Point** for the overlook. The **Valley of the Gods** drive runs for 26.3 km. Press **M** for the atlas, **G** to follow the selected guide or **Tab** for the free camera. Steer or accelerate to take over a guide.
 
@@ -12,16 +16,16 @@
 
 **For the full Joshua Tree drive**, press **E**, choose **Joshua Tree atlas** and **Free drive**, then press **M**. Select **Hidden Valley to Skull Rock** with ↑ / ↓ and press **G**. Steer to take the wheel or press Tab to fly. West Entrance is a good place to practice. At Jumbo Rocks, try **L** on the atlas and choose a numbered campsite.
 
-The game runs offline on Apple silicon. This build includes 13 three-lap circuits, 3 point-to-point races, 12 drivers, local split-screen racing, Model Studio and nine Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
+The game runs offline on Apple silicon. This build includes 14 three-lap circuits, 5 point-to-point races, 12 drivers, local split-screen racing, Model Studio and 13 Explore entries. All three Joshua Tree entries share one continuous region. Olympic and Yosemite still use their local walks. See [Park data coverage](PARK_DATA.md) for the exact scope.
 
 ## Road trips
 
 Press **M at the desk** or click **Road trips**. From the Explore picker, use **Y** or the controller’s View button. M in the picker still opens the selected park map. With a controller at the desk, use RT to open the picker, then View.
 
 - Use ↑ / ↓ for a place and Return to open its itinerary. Use ← / → to browse nearby pages or change trips inside a route. Q / E or LB / RB switches between Road trips, Quick Race and Explore. Click a map pin to select a place. Use Escape or B to back out.
-- The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 16 races.
+- The US overview and ten regional maps show **40 itinerary stops**. A flag identifies an existing race. Press X to start that race or Y to explore an available park. A preview never starts a substitute course. Quick Race includes all 19 races.
 - Open **Mojave Madness** and choose **Amboy Crater**, **Kelso Dunes** or **Artists Drive** in Death Valley. From the itinerary, X starts a solo race and Y opens Explore. Press Return or A to view surveyed terrain. Move between landmarks with ← / → or LB / RB. Use ↑ / ↓, scroll, drag along the route or drag across the elevation profile to inspect a position. X switches between the route and its wider region. Y rotates the map. Escape or B returns to the same stop.
-- The Explore page shows ten areas. Joshua Tree, Southern Utah, Olympic, Yosemite and all three Mojave districts are playable. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
+- The Explore map shows 14 areas. Joshua Tree, Southern Utah, Olympic, Yosemite, the three Mojave districts and all four Blue Ridge stops are playable. On the Canyon Country itinerary, Moki Dugway and Valley of the Gods have distinct Explore starts. The other places are proposals. Itineraries illustrate stop order. Use the in-park atlas for actual movement. See [map sources](Tools/roadmap/README.md) and [destination research](../docs/road-trips/README.md).
 
 ## The desk and controllers
 
@@ -123,7 +127,7 @@ Choose **Explore** at the desk. Use ← / → to pick a trailhead and ↑ / ↓ 
 
 Press **Y** during Explore or pause and choose **Explore activities**. On a controller, pause and press the top face button. Keep exploring with Space or View. The six choices are Freestyle, Replay, Photographs, Lost & Found, Scenic drives and Road trips.
 
-Joshua Tree, Southern Utah, Amboy, Kelso and Artists Drive score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
+Joshua Tree, Southern Utah, Amboy, Kelso, Artists Drive and all four Blue Ridge stops score freely driven lines by default. No start gate is required. Turn scoring and recording off together from the Freestyle passport with Y. The setting, best banked line and discoveries are saved per park. Scoring is opt-in for Olympic and Yosemite.
 
 | Move | Keyboard | Controller |
 |---|---|---|
@@ -223,7 +227,9 @@ Hidden Valley in Joshua Tree, Hall of Mosses in Olympic and Cook’s Meadow in Y
 
 Open **Lost & Found** with L or the radio. Select a hint or the station with Q / E, 6–9, a click or LB / RB. Return or A toggles tracking. Press **I** on the keyboard or **X** on the controller to start near the selected object or station. Cover the last few metres yourself to collect or return anything. K or Y toggles radio calls. Escape or B returns to the map.
 
-For five visitor stories in Hidden Valley, open **Activities → Lost & Found**. Read the letter, reveal clues with X or track a case with Return. Y takes you to the search area. Find the item and bring it back to the ranger in person. Each completed case adds a named patch, a thank-you letter and a bonus stamp. This uses the same journal as ordinary finds.
+Hidden Valley and each Blue Ridge stop have five visitor stories apiece. Open **Activities → Lost & Found**. Read the letter, reveal clues with X or track a case with Return. Y takes you to the search area. Find the item and bring it back to the ranger in person. Each completed case adds a named patch, a thank-you letter and a bonus stamp. This uses the same journal as ordinary finds.
+
+Blue Ridge has four return points. Bring items to Buck Hollow, West meadow, South approach or Sugarlands in the current district. The letter can bring you back near the window, including from another valley. Walk or drive up to the ranger to complete the return.
 
 ### Free camera and postcards
 
@@ -359,11 +365,23 @@ xcrun --sdk macosx swiftc -O -parse-as-library apple/Tests/UHDReview.swift -o "$
 "$out/review" "$out" --desert
 ```
 
-Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts and the 33 arrivals in Amboy, Kelso and Death Valley. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
+Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts, the 33 arrivals in Amboy, Kelso and Death Valley and 38 Blue Ridge starts. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
 
 Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. Add `--stages` to profile the three open races. On Macs that support Metal timestamp counters, add `--gpu-phases` to see vertex and fragment costs for each pass. Passes may overlap. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
 
-### Checking Utah at 4K
+### Checking Blue Ridge at 4K
+
+Run from the repo root with the signed Mac app. The first test follows all 12 guides to the end, checks bridge levels, evaluates photographs, tests the audio, earns each Freestyle stamp and completes all twenty letters twice. The second runs Metal validation, solo and split races, cold starts, weather, cards, ranger scenes and image comparisons at 3840 × 2160. Use an empty output directory and allow several GB for lossless frames. Append `--live` to the last command for the foreground window, controller handoff and pacing tests.
+
+```sh
+app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
+apple/Tests/BlueRidge.sh "$app/Contents/Resources"
+apple/Tests/BlueRidge4K.sh "$app" "$(mktemp -d)"
+```
+
+To inspect a single start use `"$app/Contents/MacOS/Parkbound" --region-smoke "$(mktemp -d)" --4k --district LINN --review-stops 5 --weather`. Start numbers are zero based and follow [the camera register](../web/gpu/parks/blue_ridge/cameras.json). The four district codes are SHEN, ABBT, LINN and SMKY. Use GRSM for the Fighting Creek race.
+
+## Checking Utah at 4K
 
 From the repo root, run the signed app through all ten starts, both camera heights, changing light and weather, the HUD, menu, maps, controller snapshots and a short film. The optional crossing sweep drives every guide to its end. The live section needs focus and takes about three minutes. Run it without other rendering jobs.
 
@@ -392,7 +410,7 @@ Omit `--live` when a focused window is unavailable. Omit `--crossings` to skip t
 
 ### Checking race motion
 
-- **Shimmer**. Run the stability check with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite includes 13 circuits and three stages. Regional tests record the fraction of sky from the depth buffer. When sky occupies over half of the sampled area, the detail check needs at least 10% measurable scenery. It uses the same contrast minimum on surfaces beyond five metres, excluding the horizon edge. All temporal checks retain sky and scenery together.
+- **Shimmer**. Run the stability check with `--4k`. Compare temporal changes at the original resolution. The spatial detail floor was calibrated at 900 pixels high. Check spatial contrast over the same angular distance before interpreting a difference between resolutions. It compares 16 adjacent pairs with the karts, lighting and camera fixed. Then it replays a seeded approach twice with different subpixel sample phases, comparing 32 matching instants. Both use the top 45% of the frame. This region includes scenery and sometimes parts of the pack. The test writes sample PNGs and a JSON report. The Metal suite includes 14 circuits and five stages. Regional tests record the fraction of sky from the depth buffer. When sky occupies over half of the sampled area, the detail check needs at least 10% measurable scenery. It uses the same contrast minimum on surfaces beyond five metres, excluding the horizon edge. All temporal checks retain sky and scenery together.
 - **Camera cadence**. The base suite plays back 120 Hz, irregular and split-screen timing traces, checks the displayed positions between physics ticks, and compares the authoritative positions and race time with the 60 Hz simulation.
 - **Live pacing**. Keep the window active during the pacing check. With `--4k`, the test renders and presents one 3840 × 2160 drawable per frame, even on a smaller display. macOS scales the presentation to fit the test window. Metal reports the actual texture dimensions, completed command timings and each displayed frame timestamp. A reference circuit runs for six measured seconds after the countdown and first second of driving. A desert start or stage runs for 16 measured seconds. Add `--frame-times` for per-frame times and terrain generation, or `--view-clock` for the former view timer on a comparison run. Compare the 95th percentile interval and the number of intervals longer than 25 ms across settings. The 95th percentile motion error compares each presented interval to the change in the scene’s simulation time. Run it separately from recording and GPU validation. A movie encoded at 60 fps cannot reveal skipped display frames.
 

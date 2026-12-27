@@ -334,11 +334,7 @@ struct RaceOverlay: View {
                 }.padding(24).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
                     .foregroundStyle(fir).background(cream,in:RoundedRectangle(cornerRadius:23))
             }
-            HStack(spacing:16) {
-                action(0,"Race again","arrow.clockwise")
-                action(1,"Race setup","flag.checkered")
-                action(2,"Return to desk","house.fill")
-            }.frame(height:61)
+            finishButtons
         }.padding(31).frame(maxWidth:.infinity,maxHeight:.infinity)
             .background(fir,in:RoundedRectangle(cornerRadius:29))
             .overlay(RoundedRectangle(cornerRadius:29).strokeBorder(cream.opacity(0.16),lineWidth:2))
@@ -368,13 +364,39 @@ struct RaceOverlay: View {
         }
     }
 
+    private var finishButtons: some View {
+        let actions=state.finishActions
+        return VStack(spacing:7) {
+            if actions.count>3 {
+                HStack {
+                    Text("BLUE RIDGE RUN").tracking(1.3)
+                    Spacer()
+                    Text(state.pad ? state.buttonLabel(.lb)+" / "+state.buttonLabel(.rb)+"   Choose" : "←  →   Choose")
+                    Text(state.ok+"   Select").padding(.leading,14)
+                }.font(block(14)).foregroundStyle(cream.opacity(0.86))
+            }
+            HStack(spacing:actions.count>3 ? 9:16) {
+                ForEach(actions.indices,id:\.self) { index in
+                    switch actions[index] {
+                    case .replay: action(index,"Race again","arrow.clockwise")
+                    case .setup: action(index,"Race setup","flag.checkered")
+                    case .desk: action(index,"Return to desk","house.fill")
+                    case .advance(let next):
+                        let c=Course.all[next]
+                        action(index,"Next · "+(c.code=="GRSM" ? "Smokies":c.title),"arrow.right")
+                    case .explore: action(index,"Explore here","map.fill")
+                    }
+                }
+            }.frame(height:61)
+        }
+    }
     private func action(_ index: Int, _ title: String, _ icon: String) -> some View {
         let selected = state.focus == index
         return Button { state.click(index) } label: {
             HStack(spacing:11) {
                 Image(systemName:icon).font(.system(size:20,weight:.bold))
-                Text(title).font(racing(24))
-            }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                Text(title).font(racing(state.count>3 ? 21:24)).lineLimit(1).minimumScaleFactor(0.72)
+            }.padding(.horizontal,9).frame(maxWidth:.infinity,maxHeight:.infinity)
                 .foregroundStyle(selected ? fir : cream)
                 .background(selected ? amber : brush,in:RoundedRectangle(cornerRadius:15))
                 .overlay(RoundedRectangle(cornerRadius:15).strokeBorder(cream.opacity(selected ? 0.96 : 0.16),lineWidth:2))
@@ -607,11 +629,7 @@ private extension RaceOverlay {
                 }.padding(20).frame(maxHeight:.infinity).foregroundStyle(fir)
                     .background(cream,in:RoundedRectangle(cornerRadius:22))
             }
-            HStack(spacing:16) {
-                action(0,"Race again","arrow.clockwise")
-                action(1,"Race setup","flag.checkered")
-                action(2,"Return to desk","house.fill")
-            }.frame(height:61)
+            finishButtons
         }.padding(31).background(fir,in:RoundedRectangle(cornerRadius:29))
     }
     func finishCard(_ player:Dashboard,_ accent:Color) -> some View {

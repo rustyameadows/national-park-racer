@@ -4,7 +4,8 @@ import simd
 
 // The session and camera are real. No Metal pipeline or other activity is
 // constructed when the isolated test dashboard is initialized.
-final class Outings {
+@MainActor final class Outings {
+    let trips = RoadTrips()
     enum Action { case roads }
     func act(_ action:Action) {}
 }
@@ -26,6 +27,8 @@ private final class FieldMemory: UserDefaults {
     }
     static func run() async throws {
         let content = ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[1]))
+        try ridgePhotos(content)
+        if CommandLine.arguments.contains("--ridge-only") { return }
         let g = try SkullRockGround(content:content,code:"JOTR")
         let memory = FieldMemory()
         let key = "Parkbound.LostFound.v2.JOTR"
@@ -66,6 +69,76 @@ private final class FieldMemory: UserDefaults {
         try check(recovered.explore.recovered && recovered.explore.caseFile.solved.count==5,"Ranger case backup")
         try await photos(content,recovered)
         try districtPhotos(content)
+    }
+
+    static func ridgePhotos(_ content:ParkContent) throws {
+        for district in DesertDistrict.blueRidge {
+            let code=district.code
+            let g=try SkullRockGround(content:content,code:code)
+            let atlas=try ParkAtlas(content:content,code:code)
+            let driver=try Drive(ground:g,defaults:nil)
+            let s=driver.explore
+            s.installAtlas(atlas)
+            let state=Dashboard(trip:Trip())
+            state.saveTrip={ _ in }
+            state.exploreCode=code
+            state.explore=s
+            let visit=VisitCamera(driver,state:state)
+            var shots=[Postmark]()
+            for stop in atlas.stops {
+                try check(s.visitStop(stop.i),"Blue Ridge start "+stop.name)
+                visit.sync()
+                let p=stop.point
+                let lens=Sight(eye:V3(Float(p.x),Float(g.elevation(p)+6),Float(p.y)),
+                               direction:normalize(V3(0,-1.3,-1)),fov:1,showKart:false)
+                let mark=visit.postmark(sight:lens)
+                try check(mark.valid && mark.park==code && mark.place==stop.name &&
+                          simd_distance(mark.point,p)<0.002,"Blue Ridge postcard "+stop.name)
+                shots.append(mark)
+            }
+            // In SMKY these are three disconnected valleys. The parked
+            // contact must remain in Cades Cove during Sugarlands recall.
+            let parked=s.position
+            for shot in shots {
+                try check(visit.returnToShot(shot),"Camera recall "+shot.place)
+                let copy=visit.postmark()
+                try check(simd_distance(copy.eye,shot.eye)<0.001 && copy.fov==shot.fov &&
+                          copy.direction==shot.direction && s.position==parked,"Camera drift "+shot.place)
+            }
+            visit.returnFromFlight()
+            try check(s.position==parked && visit.flight==nil,"Return from flight "+code)
+            if code=="LINN" || code=="ABBT" {
+                let q:SIMD2<Double>=code=="LINN" ? [-257.028,452.297]:[-59.785,-228.864]
+                let deck=g.elevation(q)
+                guard let ridge=g.ridge else { throw ParkContentError.invalid(code+" ground") }
+                let trail=ridge.sample(q,cap:deck-1).h
+                let lens=Sight(eye:V3(Float(q.x),Float(trail+1.61),Float(q.y)),
+                               direction:normalize(V3(0,-1,-0.02)),fov:1,showKart:false)
+                let mark=visit.postmark(sight:lens)
+                try check(deck-trail>3 && visit.returnToShot(mark) && visit.sight.eye==lens.eye,
+                          "Rejected lower photograph "+code)
+                try check(visit.land() && abs(driver.pose.floorY-46-trail)<0.2,
+                          "Flight landed on upper deck "+code)
+                let below=s.position
+                try check(s.undo() && simd_distance(s.position,parked)<0.002 &&
+                          s.undo() && simd_distance(s.position,below)<0.002 &&
+                          abs(driver.pose.floorY-46-trail)<0.2,"Undo switched levels "+code)
+                try check(visit.returnToShot(mark),"Second recall "+code)
+                guard var camera=visit.flight else { throw ParkContentError.invalid(code+" flight") }
+                for _ in 0..<90 {camera.step(1/60,stick:.zero,vertical:1,fast:false)}
+                try check(camera.level<deck-1,"Camera crossed the girder "+code)
+                visit.returnFromFlight()
+                try check(s.travel(to:q) && abs(driver.pose.floorY-46-deck)<0.2,"Lost upper road "+code)
+            }
+            if code=="SHEN",let guide=atlas.guide(0),let ridge=g.ridge {
+                let q=guide.point(1025)
+                let road=g.elevation(q)
+                let low=ridge.flightSpace(q,eye:road+1.6), high=ridge.flightSpace(q,eye:road+120)
+                try check(low.land && low.roof<road+7.2 && !high.land && high.base>low.roof,
+                          "Marys Rock free camera crossed the roof")
+            }
+            print("PASS •",code,shots.count,"postcard locations, exact lens, parked return and level")
+        }
     }
 
     static func districtPhotos(_ content:ParkContent) throws {

@@ -39,6 +39,8 @@ def stage_routes(repo: Path, destination: Path) -> None:
         sources[code] = repo / "atlas" / code / "line.dat"
     destination.mkdir(parents=True, exist_ok=True)
     stage_straights(repo, destination)
+    import stage_ridge
+    stage_ridge.routes(repo, destination)
     for code, source in sources.items():
         if source.stat().st_size < 32 * 28 or source.stat().st_size % 28:
             raise ValueError(f"Invalid race line: {source}")

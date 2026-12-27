@@ -5,23 +5,27 @@ from pathlib import Path
 import sys
 
 
-DISTRICTS = {"VOGS": 10, "AMBO": 12, "KELS": 11, "ARTD": 10}
-STAGES = {"AMBO", "KELS", "ARTD"}
+DISTRICTS = {"VOGS": 10, "AMBO": 12, "KELS": 11, "ARTD": 10,
+             "SHEN": 9, "ABBT": 8, "LINN": 7, "SMKY": 14}
+STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN"}
 
 
-def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False):
+def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False):
     parks = {"JOTR", "YOSE", "OLYM"}
     if utah:
         district = "VOGS"
     if district:
         parks = {f"{district}-{i:02d}" for i in range(DISTRICTS[district])}
         require_4k = True
+    elif ridge:
+        parks = {"SHEN", "ABBT", "LINN", "GRSM"}
+        require_4k = True
     elif stages:
         parks = STAGES
         require_4k = True
     elif all_courses:
         parks.update("BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split())
-        parks.update(STAGES)
+        parks.update(STAGES | {"ABBT"})
     expected = {(park, test) for park in parks for test in ("fixed", "moving")}
     errors = []
     seen = set()
@@ -75,4 +79,4 @@ if __name__ == "__main__":
     check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:],
           "--4k" in sys.argv[2:], "--utah" in sys.argv[2:],
           sys.argv[sys.argv.index("--district")+1] if "--district" in sys.argv[2:] else None,
-          "--stages" in sys.argv[2:])
+          "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:])

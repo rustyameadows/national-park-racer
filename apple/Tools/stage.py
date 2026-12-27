@@ -108,6 +108,8 @@ if __name__ == "__main__":
     stage_races(source, dest)
     from stage_explore import stage_explore
     stage_explore(source.parents[2], dest)
+    import stage_ridge
+    stage_ridge.deploy(source.parents[2], dest)
 
     shutil.copyfile(source / "icons.png", dest / "icons.png")
     # These build tools only consume the checked-out production data. Node

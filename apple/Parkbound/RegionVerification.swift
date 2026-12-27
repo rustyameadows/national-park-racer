@@ -32,8 +32,8 @@ import simd
         let code = flags.firstIndex(of:"--district").flatMap { i in flags.indices.contains(i+1) ? flags[i+1]:nil }
         let district = shot?.district ?? (utah ? DesertDistrict.cedar : code.flatMap(DesertDistrict.find))
         if flags.contains("--district") {
-            guard !utah, district?.hasStage==true, width==3840, height==2160, !recording else {
-                throw ParkContentError.invalid("Choose --district AMBO, KELS or ARTD and --4k without recording")
+            guard !utah, district != nil, width==3840, height==2160, !recording else {
+                throw ParkContentError.invalid("Choose a valid --district code and --4k without recording")
             }
         }
         if stability || contacts || crossings {
@@ -52,9 +52,11 @@ import simd
         dashboard.exploreCode=g.code
         dashboard.image=assets.map
         dashboard.screen(.driving)
-        guard let stream=view.territory,let atlas=dashboard.parkAtlas else { throw ParkContentError.invalid("No regional content in app") }
-        stream.attach(s,atlas:atlas)
+        let stream=view.territory
+        guard stream != nil || view.ridge != nil,let atlas=dashboard.parkAtlas else { throw ParkContentError.invalid("No regional content in app") }
+        if let stream { stream.attach(s,atlas:atlas) } else { s.installAtlas(atlas) }
         if crossings {
+            guard let stream else { throw ParkContentError.invalid("This district has no streamed chunk boundaries") }
             try traverse(output:output,drive:d,dashboard:dashboard,renderer:view,stream:stream,atlas:atlas,target:target)
             return
         }
@@ -74,7 +76,7 @@ import simd
             }
         }
         func check(_ ok:Bool,_ what:String) throws {
-            if !ok { throw ParkContentError.invalid(what+" • "+(stream.lastError ?? s.mapError)) }
+            if !ok { throw ParkContentError.invalid(what+" • "+(stream?.lastError ?? s.mapError)) }
         }
         func draw(_ camera:Chase,_ frames:Int=4,shot:String?=nil,pose:PBPose?=nil) throws {
             for sample in 0..<frames {
@@ -233,7 +235,45 @@ import simd
             try check(atlas.stops.count==district.stops && atlas.guides.count==district.guides &&
                       dashboard.arrivals.count==district.stops,"Incomplete "+district.name+" atlas")
             view.conditions.code=district.code
-            if let shot {
+            if flags.contains("--ranger") {
+                try check(district.isRidge && s.hasRangerCases,"Missing mountain ranger")
+                let visit=VisitCamera(d,state:dashboard)
+                let index=district.code=="SMKY" ? 2:0
+                func proof(_ name:String) throws {
+                    dashboard.position=s.position
+                    dashboard.heading=d.pose.heading
+                    dashboard.trail=[s.position]
+                    let camera=Chase(sight:visit.sight)
+                    view.resetSampling(phase:0)
+                    try draw(camera,8)
+                    try capture(name,menu:true)
+                }
+                let book=Fieldbook(visit:visit,folder:output)
+                book.showCases()
+                book.selectCase(index)
+                try check(book.cases.count==5 && book.currentCase != nil,"Case index")
+                dashboard.fieldbook=book
+                dashboard.outings.panel = .book
+                try proof("Letter")
+                dashboard.outings.panel=nil
+                dashboard.fieldbook=nil
+                for n in 0..<2 {
+                    try check(visit.searchCase(index,travel:true),"Local trip")
+                    try proof(n==0 ? "Search":"Station")
+                    var input=PBInput()
+                    input.throttle=1
+                    for _ in 0..<300 {
+                        _=visit.step(1/60,input:input,controls:KartControls())
+                        if n==0 ? s.book.bag>0:s.caseFile.solved.contains(index) {break}
+                    }
+                    try check(n==0 ? s.caseFile.carried.contains(index):s.caseFile.solved.contains(index),"Ranger interaction")
+                    for _ in 0..<10 { _=visit.step(1/60,input:PBInput(),controls:KartControls()) }
+                    try proof(n==0 ? "Found":"Returned")
+                }
+                print("PASS • "+district.name+" letter, pickup and ranger return in live camera")
+                return
+            }
+            if let shot,let stream {
                 try shot.render(drive:d,state:dashboard,atlas:atlas,stream:stream,renderer:view,target:target,
                                 draw:{ try draw($0,$1) },capture:{ try capture($0) })
                 return
@@ -253,7 +293,10 @@ import simd
                           "Supply all district cameras with --viewpoints")
             }
             let selected:[Int]
-            if let arg=flags.firstIndex(of:"--review-stops") {
+            if flags.contains("--views-only") {
+                try check(views?.isEmpty == false && !recording && !utah && !flags.contains("--review-stops"),"Supply district cameras with --viewpoints")
+                selected=[]
+            } else if let arg=flags.firstIndex(of:"--review-stops") {
                 guard !recording, !flags.contains("--quick"), flags.indices.contains(arg+1) else {
                     throw ParkContentError.invalid("Choose --review-stops 0,5,6 without film or quick mode")
                 }
@@ -262,7 +305,7 @@ import simd
                 try check(!selected.isEmpty && selected.count==parts.count && Set(selected).count==selected.count &&
                           selected.allSatisfy { atlas.stops.indices.contains($0) },"Invalid stop list")
             } else {
-                selected = sampleFilm ? [8,0,3] : film ? [8,0,7,1,3,4,5,6,9,2] : flags.contains("--quick") ? [0,2,3,7]:Array(atlas.stops.indices)
+                selected = sampleFilm ? [8,0,3] : film ? [8,0,7,1,3,4,5,6,9,2] : flags.contains("--quick") ? [0,2,3,7].filter { atlas.stops.indices.contains($0) }:Array(atlas.stops.indices)
             }
             func viewpoint(_ index:Int) -> [Double]? {
                 if let views, views.indices.contains(index), views[index].count == 7 { return views[index] }
@@ -276,9 +319,13 @@ import simd
                     let stop=atlas.stops[i], slug=String(format:"%02d",i)
                     dashboard.arrivalByPark[atlas.code]=i
                     try check(dashboard.selectedRegionStop?.i == i,"Arrival menu")
-                    try stream.travel(stop.point)
-                    try stream.prepareCapture()
-                    try check(stream.draws.towerCount==(utah ? 15:1) && stream.draws.detailedTowers==(utah ? 14:0),"Missing skyline or rock mesh")
+                    if let stream {
+                        try stream.travel(stop.point)
+                        try stream.prepareCapture()
+                        try check(stream.draws.towerCount==(utah ? 15:1) && stream.draws.detailedTowers==(utah ? 14:0),"Missing skyline or rock mesh")
+                    } else {
+                        try check(view.ridge != nil && g.ready(stop.point),"Missing Blue Ridge terrain")
+                    }
                     try check(s.visitStop(i) && g.ready(s.position,margin:2) && simd_distance(s.position,stop.point)<6,"Drive start "+stop.name)
                     let initial=d.pose
                     var camera=Chase()
@@ -364,7 +411,7 @@ import simd
                     }
                     // Capture a real earned line and its saved card, using
                     // the same input sequence as the full expedition test.
-                    if [ "AMBO":11,"KELS":5,"ARTD":6 ][atlas.code] == i {
+                    if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1 ][atlas.code] == i {
                         let goal=Freestyle.goals(for:atlas.code)[i]
                         guard let move=goal.move else { throw ParkContentError.invalid("Missing stamp move") }
                         try check(s.visitStop(i),"Stamp approach")
@@ -397,7 +444,7 @@ import simd
                         try check(banked && d.freestyle.hud.bankLeft<Freestyle.bankDuration-0.36,"Stamp proof "+goal.id)
                     }
                     if !atlas.canGuide(i) {
-                        print(String(format:"%@ • %@ • %d instances, %.2f m free drive",slug,stop.name,stream.draws.instanceCount,moved))
+                        print(String(format:"%@ • %@ • %d instances, %.2f m free drive",slug,stop.name,stream?.draws.instanceCount ?? view.ridge?.instanceCount ?? 0,moved))
                         return
                     }
                     try check(s.visitStop(i,guided:true) && s.touring,"No guide "+stop.name)
@@ -418,8 +465,8 @@ import simd
                     try check(simd_distance(start,s.position)>1,"Guide stationary "+stop.name)
                     d.step(1/60,input)
                     try check(!s.touring && d.pose.y.isFinite,"Manual handoff "+stop.name)
-                    print(String(format:"%@ • %@ • %d instances, %.2f m driven, guide and handoff OK",slug,stop.name,stream.draws.instanceCount,moved))
-                    if utah, let a=viewpoint(i) {
+                    print(String(format:"%@ • %@ • %d instances, %.2f m driven, guide and handoff OK",slug,stop.name,stream?.draws.instanceCount ?? view.ridge?.instanceCount ?? 0,moved))
+                    if utah, let stream,let a=viewpoint(i) {
                         let p=SIMD2(a[0],a[1])
                         try stream.travel(p)
                         try stream.prepareCapture()
@@ -452,7 +499,7 @@ import simd
                     try autoreleasepool {
                         try check(a.count==7 && a.allSatisfy(\.isFinite),"Surveyed camera")
                         let p=SIMD2(a[0],a[1])
-                        try stream.prepareCapture(at:p)
+                        try stream?.prepareCapture(at:p)
                         let eye=V3(Float(p.x),Float(g.elevation(p)+a[4]),Float(p.y))
                         let d=normalize(V3(Float(a[2]-p.x),0,Float(a[3]-p.y)))+V3(0,Float(tan(a[5] * .pi/180)),0)
                         try check(eye.y.isFinite && d.x.isFinite,"Missing elevation for camera "+String(i))
@@ -473,9 +520,10 @@ import simd
                 try encoder.encode(results).write(to:output.appendingPathComponent("stability.json"),options:.atomic)
             }
             try finish()
-            print("PASS • \(selected.count) \(district.name) starts • acceleration, guided drive and live takeover • \(stream.generation) terrain publications")
+            print("PASS • \(selected.count) \(district.name) starts • acceleration, guided drive and live takeover • \(stream?.generation ?? 1) terrain publications")
             return
         }
+        guard let stream else {throw ParkContentError.invalid("Missing Joshua Tree stream")}
         let cinematic=[14,4,10,12,20,23,1]
         let indices=CommandLine.arguments.contains("--quick") ? [0,1,11,14,4,10,12,20,23]:Array(atlas.stops.indices)
         try check(atlas.stops.count==25 && atlas.camps.count==517 && atlas.lines.count==650,"Incomplete atlas")

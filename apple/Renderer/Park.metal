@@ -175,11 +175,12 @@ static float3 desertSky(float3 d, float3 sun, texture2d<float> clouds, texture2d
 
 static float3 mesaSky(float3, constant Frame&, texture2d<float>, texture2d<float>);
 static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float>);
+static float3 mountainSky(float3,constant Frame&);
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {
     float4 h = f.inverseViewProjection*float4(i.clip,f.race.x<0.f ? 0.f:.01f,1);
     float3 ray = normalize(f.race.x<0.f ? h.xyz : h.xyz/h.w-f.eye.xyz);
-    float3 c = f.race.x < 0. ? mesaSky(ray,f,clouds,stone) : f.race.x > 0. ? raceSky(ray,f,clouds,stone) : desertSky(ray,f.sun.xyz,clouds,stone);
+    float3 c = f.race.x < -4.5 ? mountainSky(ray,f) : f.race.x < 0. ? mesaSky(ray,f,clouds,stone) : f.race.x > 0. ? raceSky(ray,f,clouds,stone) : desertSky(ray,f.sun.xyz,clouds,stone);
     return half4(half3(changedSky(c,ray,f)),1);
 }
 
@@ -216,6 +217,7 @@ static float raceContact(float3 p, constant float4* cars) {
     return 1.f-dim;
 }
 #include "Mojave.h"
+#include "BlueRidge.h"
 
 static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
                                  constant float4* contacts,
@@ -242,7 +244,7 @@ static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
         if (i.kind < 10.) c = exposureSurface(c,i.p,n,v,f,stone,i.kind == 3. ? 1.f:0.f);
         return half4(half3(max(c,0.f)),half(coverage));
     }
-    Probe probe = f.race.x<0 ? Probe{float3(.144,.056,.028),.97,1.,1.} : readProbe(i.p,f,field);
+    Probe probe = f.race.x< -4.5 ? Probe{float3(.097,.083,.038),.92,1.,1.} : f.race.x<0 ? Probe{float3(.144,.056,.028),.97,1.,1.} : readProbe(i.p,f,field);
     if (raceOnly || i.kind >= 16.) {
         float3 lit = kartRadiance(i,n,v,f,vis,stone,loom,nap,probe.bounce,probe.sky);
         // The camera kart's transform cannot reproject a passing rival.
@@ -335,7 +337,7 @@ fragment half4 glassFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
     float3 r = reflect(-v,n);
     if (i.kind == 11.) {
         // March the low-resolution skyline of the parked vehicles' surroundings.
-        float3 sky = f.race.x<0 ? mesaSky(r,f,clouds,stone) : desertSky(r,f.sun.xyz,clouds,stone);
+        float3 sky = f.race.x< -4.5 ? mountainSky(r,f) : f.race.x<0 ? mesaSky(r,f,clouds,stone) : desertSky(r,f.sun.xyz,clouds,stone);
         float3 reflected = mix(float3(.091,.067,.045),sky,smoothstep(-.32,.21,r.y));
         float d = 3.15;
         for (int j=0;j<23 && f.race.x>=0;++j) {

@@ -1,0 +1,213 @@
+import Foundation
+import simd
+
+/// Compact terrain sheets for the four mountain stops. Each one holds
+/// unscaled metres. The earth, bridge and tunnel can share an XZ coordinate.
+final class RidgeGround: Sendable {
+    typealias Point = SIMD2<Double>
+    struct Sheet: Decodable, Sendable {
+        let bounds, limit: SIMD4<Int32>
+        let pitch: Int
+        let field, road: ParkBlock
+        var width: Int { Int(bounds.z-bounds.x)/pitch+1 }
+        var depth: Int { Int(bounds.w-bounds.y)/pitch+1 }
+    }
+    struct Outpost: Decodable, Sendable {
+        struct Search: Decodable, Sendable {
+            let title: String
+            let points: [Point]
+        }
+        let post,outward,arrival: Point
+        let shelf:Double?
+        let sites: [Search]
+        func valid(_ areas:[Sheet]) -> Bool {
+            func contains(_ p:Point) -> Bool {
+                areas.contains { piece in
+                    let b=SIMD4<Double>(piece.limit)
+                    return p.x>=b.x && p.y>=b.y && p.x<b.z && p.y<b.w
+                }
+            }
+            return abs(shelf ?? 0)<10000 && sites.count==5 && Set(sites.map(\.title)).count==5 &&
+                abs(simd_length(outward)-1)<0.0001 && contains(post) && contains(arrival) &&
+                contains(post+outward*3.35) && sites.allSatisfy {
+                    (1...64).contains($0.title.count) && $0.points.count==4 && $0.points.allSatisfy(contains)
+                }
+        }
+    }
+    struct Manifest: Decodable, Sendable {
+        let outpost: Outpost
+        struct Far: Decodable, Sendable { let x,z: Int, field: ParkBlock }
+        let version: Int, code: String, utm: SIMD3<Double>, sun: SIMD3<Float>
+        let areas: [Sheet]
+        let horizon: Far
+        let geometry: [String:ParkBlock]
+    }
+    struct Area: Sendable {
+        let sheet: Sheet
+        let pixels: [UInt32]
+        func gap(_ p: Point) -> Double {
+            let v=SIMD4<Double>(sheet.limit)
+            return min(min(p.x-v.x,v.z-p.x),min(p.y-v.y,v.w-p.y))
+        }
+        func earth(_ p: Point) -> (height:Double,kind:UInt8) {
+            let u=(p.x-Double(sheet.bounds.x))/Double(sheet.pitch)
+            let v=(p.y-Double(sheet.bounds.y))/Double(sheet.pitch)
+            let x=min(max(u,0),Double(sheet.width-1)), z=min(max(v,0),Double(sheet.depth-1))
+            let i=min(Int(x),sheet.width-2),j=min(Int(z),sheet.depth-2)
+            let k=j*sheet.width+i
+            let s=x-Double(i),t=z-Double(j)
+            func y(_ n:Int) -> Double { Double(Int(pixels[n]&65535)-32768)/16 }
+            let a=y(k), b=y(k+1), c=y(k+sheet.width), d=y(k+sheet.width+1)
+            let h = s+t<=1 ? a+(b-a)*s+(c-a)*t : d+(c-d)*(1-s)+(b-d)*(1-t)
+            return (h,UInt8(pixels[k+(s>0.5 ? 1:0)+(t>0.5 ? sheet.width:0)]>>24))
+        }
+    }
+    struct Sample: Sendable {
+        var h: Double
+        var kind: UInt8
+        var water: Double
+        var structure: Int
+        var clearance: Double
+    }
+    private struct Edge: Sendable {
+        let p,d: Point
+        let inverse,length,h,rise,bank,delta,width: Double
+        let kind: UInt8, structure: Int, main: Bool
+    }
+    private struct Collider: Sendable {
+        let p:Point
+        let base,top,radius:Double
+    }
+    let manifest: Manifest
+    let areas: [Area]
+    private let segments: [Edge]
+    private let lanes: [Int:[Int]]
+    private let solids: [Int:[Collider]]
+    static func key(_ p:Point) -> Int { Int(floor(p.x/8))+Int(floor(p.y/8))*32768 }
+
+    init(_ content: ParkContent, district: DesertDistrict) throws {
+        let code=district.code
+        let error=ParkContentError.invalid("Blue Ridge terrain for "+code)
+        let catalog=try JSONDecoder().decode(Manifest.self,from:content.manifest(code+"-ridge"))
+        guard catalog.version==1, catalog.code==code,catalog.utm==district.utm,catalog.outpost.valid(catalog.areas),
+              catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.field.size==2049*2049*2,
+              let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
+        var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
+        for sheet in catalog.areas {
+            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, [1,2].contains(sheet.pitch),
+                  (2...8193).contains(sheet.width),(2...8193).contains(sheet.depth),
+                  sheet.field.size==sheet.width*sheet.depth*4,sheet.road.size%32==0 else { throw error }
+            let cells=try content.load(sheet.field).withUnsafeBytes { Array($0.bindMemory(to:UInt32.self)) }
+            pieces.append(Area(sheet:sheet,pixels:cells))
+            try content.load(sheet.road).withUnsafeBytes { bytes in
+                let v=bytes.bindMemory(to:Float.self)
+                guard v.count>=16 && v.allSatisfy({abs($0)<60000}) && v.last==0 else { throw error }
+                for j in stride(from:0,to:v.count-8,by:8) where v[j+7]>0 {
+                    let a=Point(Double(v[j]),Double(v[j+2]))
+                    let b=Point(Double(v[j+8]),Double(v[j+10]))
+                    let d=b-a, length=simd_length(d)
+                    let w=Double(v[j+4])
+                    guard length<2.5,w>0,w<=8, [1,2,3,5,6].contains(v[j+5]), [0,1,2].contains(v[j+6]) else { throw error }
+                    if length<0.0001 {continue}
+                    let index=segments.count
+                    segments.append(Edge(p:a,d:d,inverse:1/(length*length),length:length,
+                        h:Double(v[j+1]),rise:Double(v[j+9]-v[j+1]),bank:Double(v[j+3]),delta:Double(v[j+11]-v[j+3]),
+                        width:w,kind:UInt8(v[j+5]),structure:Int(v[j+6]),main:v[j+7]==2))
+                    let low=simd_min(a,b)-(w+1), high=simd_max(a,b)+(w+1)
+                    for z in Int(floor(low.y/8))...Int(floor(high.y/8)) {
+                        for x in Int(floor(low.x/8))...Int(floor(high.x/8)) {
+                            lanes[x+32768*z,default:[]].append(index)
+                        }
+                    }
+                }
+            }
+        }
+        try content.load(block).withUnsafeBytes { bytes in
+            let v=bytes.bindMemory(to:Float.self)
+            guard v.allSatisfy({abs($0)<60000}) else { throw error }
+            for j in stride(from:0,to:v.count,by:5) {
+                let p=Point(Double(v[j]),Double(v[j+1])), r=Double(v[j+4])
+                guard (0.01...16).contains(r), v[j+2]<v[j+3] else { throw error }
+                let value=Collider(p:p,base:Double(v[j+2]),top:Double(v[j+3]),radius:r)
+                for z in Int(floor((p.y-r-1.2)/8))...Int(floor((p.y+r+1.2)/8)) {
+                    for x in Int(floor((p.x-r-1.2)/8))...Int(floor((p.x+r+1.2)/8)) {
+                        solids[x+z*32768,default:[]].append(value)
+                    }
+                }
+            }
+        }
+        self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
+    }
+
+    func area(_ p:Point) -> Area {
+        if areas.count==1 { return areas[0] }
+        return areas.max(by: { $0.gap(p)<$1.gap(p) })!
+    }
+    func gap(_ p:Point)->Double { area(p).gap(p) }
+    func sample(_ p:Point,cap:Double = .infinity) -> Sample {
+        let earth=area(p).earth(p)
+        var result=Sample(h:earth.height,kind:earth.kind==80 ? 4:0,
+                          water:earth.kind==80 ? 1:earth.kind==81 ? 0.29:0,structure:0,clearance:.infinity)
+        guard let list=lanes[Self.key(p)] else { return result }
+        var nearest=Double.infinity
+        for id in list {
+            let r=segments[id]
+            let q=p-r.p
+            let f=max(0,min(1,simd_dot(q,r.d)*r.inverse))
+            let distance=simd_length_squared(q-r.d*f)
+            // Keep the through lane continuous across a junction. A lower
+            // trail is still reachable when the height cap excludes the deck.
+            // A through road can be secondary to a trail circuit in the
+            // atlas (the Parkway over Johnson Farm at Abbott Lake).
+            let score=distance+(r.main || r.kind==5 ? 0:50)+(distance>r.width*r.width ? 100:0)
+            if score>=nearest || distance>(r.width+0.48)*(r.width+0.48) { continue }
+            let lane=(q.y*r.d.x-q.x*r.d.y)/r.length
+            let deck=r.h+r.rise*f+lane*(r.bank+r.delta*f)
+            if r.structure==1 && deck>cap+0.12 { continue }
+            let blend=min(1,max(0,(sqrt(distance)-r.width)/0.48))
+            let height=deck+(r.structure==0 ? blend*(earth.height-deck):0)
+            if r.structure==1 && blend>0.05 {continue}
+            nearest=score
+            result=Sample(h:height,kind:r.kind,water:0,
+                          structure:r.structure,clearance:r.width-abs(lane))
+        }
+        return result
+    }
+    // A detached camera can be on either side of the same surface.
+    // Use the level it approached from. Keep the eye below the box girder
+    // or the tunnel lining, and never treat the rock above as a road.
+    func flightSpace(_ p:Point, eye:Double) -> (base:Double, roof:Double, land:Bool) {
+        let top=sample(p)
+        if top.structure==1 && eye<top.h-0.12 {
+            let bed=sample(p,cap:eye).h
+            let depth:Double = top.kind != 5 ? 0.55:manifest.code=="ABBT" ? 0.93:2
+            let roof=top.h-depth-0.28
+            if roof>bed+1.42 { return (bed,roof,true) }
+        }
+        if top.structure==2 {
+            // roads.py uses a 5.18 m half ellipse above a 2.76 m wall.
+            let lateral=max(0,4.4-top.clearance)/5.18
+            let lining=top.h+2.76+4.35*sqrt(max(0,1-lateral*lateral))
+            if eye<top.h+7.25 { return (top.h,lining-0.31,true) }
+            return (max(area(p).earth(p).height,lining+0.5),.infinity,false)
+        }
+        return (top.h,.infinity,true)
+    }
+    func obstacle(_ p:Point,eye:Double) -> Double? {
+        var best:Double?
+        for c in solids[Self.key(p)] ?? [] where eye>=c.base && simd_distance_squared(c.p,p)<c.radius*c.radius {
+            best=max(best ?? -.infinity,c.top)
+        }
+        return best
+    }
+    func push(_ p:Point,radius:Double,limit:Double) -> Point {
+        var q=p
+        for c in solids[Self.key(p)] ?? [] where c.top>limit && c.base<limit+1.35 {
+            let d=q-c.p
+            let r=radius+c.radius
+            let l=simd_length_squared(d)
+            if l<r*r { q=c.p+(l<1e-12 ? Point(r,0):d*(r/sqrt(l))) }
+        }
+        return q
+    }
+}

@@ -102,6 +102,53 @@ struct PhotoAssignment: Identifiable, Sendable {
             add("butte","Night at Castle Butte","Visit Castle Butte after dark. Stay within 350 m of the start and tilt up toward the stars.","moon.stars.fill",3) {
                 $0.time == 2 && $0.direction.y>0.13
             }
+        } else if let atlas,DesertDistrict.find(atlas.code)?.isRidge == true {
+            switch atlas.code {
+            case "SHEN":
+                add("portal","Out of the mountain","Within 350 m of Tunnel Overlook, face northwest toward the tunnel. Keep the camera nearly level.","mountain.2.fill",1) {
+                    (315...360).contains($0.bearing) && abs($0.direction.y)<0.2
+                }
+                add("hollow","Mist in the hollow","At Buck Hollow, switch to local weather and look east within 350 m of the ledge.","cloud.fog.fill",2) {
+                    $0.weather == 1 && (45...135).contains($0.bearing)
+                }
+                add("thorn","Last ridge of the day","At golden hour, take a wide, level landscape within 350 m of Thorofare.","sunset.fill",7) {
+                    $0.time == 1 && $0.fov>=0.8 && abs($0.direction.y) <= sin($0.fov/6)
+                }
+            case "ABBT":
+                add("top","Across the water","Within 350 m of Sharp Top view, look south across Abbott Lake. Leave room above the water for the peak.","mountain.2.fill",1) {
+                    (155...210).contains($0.bearing) && $0.direction.y >= 0 && $0.direction.y < 0.4
+                }
+                add("reverse","Back to the lodge","From Sharp Top summit, face north and tilt down 8° to 25° to find the lake.","binoculars.fill",7) {
+                    ($0.bearing >= 345 || $0.bearing <= 15) && (-0.423 ... -0.139).contains($0.direction.y)
+                }
+                add("reflection","Lake at sundown","Keep the horizon in the middle third of the frame at golden hour within 350 m of West meadow.","sunset.fill",0) {
+                    $0.time == 1 && abs($0.direction.y) <= sin($0.fov/6)
+                }
+                add("shore","Cut from the forest","Fly over the water within 350 m of Across the dam and point the lens down at least 60°.","bird.fill",3) {
+                    $0.direction.y <= -0.866
+                }
+            case "LINN":
+                add("piers","Under the curve","Tilt up at least 20° within 350 m of Below the deck. Try a low angle looking up at the concrete.","arrow.up.right",5) {
+                    $0.direction.y >= sin(Float.pi/9)
+                }
+                add("road","Over the viaduct","Fly within 350 m of South approach. Look down at least 45° to trace the arc from above.","bird.fill",4) {
+                    $0.direction.y <= -0.7071
+                }
+                add("beacon","Beacon after dark","Within 350 m of Beacon Heights, photograph the night sky with the lens tilted up.","moon.stars.fill",6) {
+                    $0.time == 2 && $0.direction.y>0.13
+                }
+            case "SMKY":
+                add("wheel","Turning water","In daylight, zoom in near Cable Mill. Stay within 350 m of the start and use a lens narrower than 35°.","camera.macro",13) {
+                    $0.time == 0 && $0.fov < 35 * .pi / 180
+                }
+                add("grotto","Water in the woods","Find a wide angle within 350 m of Grotto Falls. Switch to local weather to catch leaves in the spray.","drop.fill",9) {
+                    $0.weather == 1 && $0.fov >= 0.8
+                }
+                add("meadow","Evening in the cove","Within 350 m of Cades Cove, look west across the valley at golden hour.","sunset.fill",10) {
+                    $0.time == 1 && (225...315).contains($0.bearing)
+                }
+            default: break
+            }
         } else if let atlas,DesertDistrict.find(atlas.code)?.hasStage==true {
             let locations:[Int]
             switch atlas.code {
@@ -109,7 +156,8 @@ struct PhotoAssignment: Identifiable, Sendable {
             case "KELS": locations=[6,4,3]
             default: locations=[0,5,9]
             }
-            let names=locations.map { atlas.stops[$0].name }
+            let names = locations.compactMap { i in atlas.stops.first { $0.i == i }?.name }
+            if names.count == locations.count {
             add("gold","Last light at "+names[0],"Set golden hour within 350 m of \(names[0]). Keep the horizon in the middle third of a wide frame.","sunset.fill",locations[0]) {
                 $0.time == 1 && $0.fov>=0.8 && abs($0.direction.y) <= sin($0.fov/6)
             }
@@ -118,6 +166,7 @@ struct PhotoAssignment: Identifiable, Sendable {
             }
             add("stars","Night at "+names[2],"Within 350 m of \(names[2]), switch to night. Tilt up to frame the sky.","moon.stars.fill",locations[2]) {
                 $0.time == 2 && $0.direction.y>0.13
+            }
             }
         } else if atlas?.code == "JOTR" {
             add("garden","Cholla in gold","Work within 350 m of Cholla Cactus Garden at golden hour. Keep the horizon in the middle third of a wide frame.","sunset.fill",4) {

@@ -54,7 +54,8 @@ struct SkullRockGround: Sendable {
     let code: String
     let walk: VisitSurvey?
     private let area: RegionalTerrain?
-    var regional: Bool { area != nil }
+    let ridge: RidgeGround?
+    var regional: Bool { area != nil || ridge != nil }
     var district: DesertDistrict? { DesertDistrict.find(code) }
     var regionCode: String { district?.code ?? "JOTR" }
     var companion: SkullRockGround? { area?.companion }
@@ -63,6 +64,11 @@ struct SkullRockGround: Sendable {
         code == "SKUL" || code == "JUMB" ? SIMD3(10320,46,1800) : .zero
     }
     var localBounds: SIMD4<Double> {
+        if let ridge {
+            let a=ridge.areas.map { SIMD4<Double>($0.sheet.limit) }
+            let l=a.map(\.x).min()!, t=a.map(\.y).min()!
+            return [l,t,a.map(\.z).max()!-l,a.map(\.w).max()!-t]
+        }
         if district != nil, let area { return area.bounds }
         return walk?.bounds ?? SIMD4(-1056,-320,Self.width,Self.depth)
     }
@@ -79,6 +85,13 @@ struct SkullRockGround: Sendable {
 
     init(content: ParkContent, code: String = "SKUL", allowRegion: Bool = true) throws {
         self.code = code
+        if let district=DesertDistrict.find(code),district.isRidge {
+            ridge=try RidgeGround(content,district:district)
+            area=nil; walk=nil; routes=nil; itinerary=[]; introduction=[]; campground=nil
+            lookup=[]; caps=[]; bed=[]; surfaces=Data()
+            return
+        }
+        ridge=nil
         if DesertDistrict.find(code) != nil {
             // A fully streamed desert has no permanently loaded
             // walk mesh, Skull Rock insert or campground catalogue.
@@ -301,6 +314,10 @@ struct VisitSurvey: Sendable {
     struct Site: Decodable, Sendable {
         let title: String
         let points: [SIMD2<Double>]
+        init(_ site:RidgeGround.Outpost.Search) {
+            title=site.title
+            points=site.points
+        }
         init(from decoder: any Decoder) throws {
             var d = try decoder.unkeyedContainer()
             title = try d.decode(String.self)
@@ -710,11 +727,13 @@ extension VisitSurvey {
 
 extension SkullRockGround {
     func edge(_ p: SIMD2<Double>) -> Double {
+        if let ridge { return ridge.gap(p) }
         let b = bounds
         return min(p.x-b.x,p.y-b.y,b.x+b.z-p.x,b.y+b.w-p.y)
     }
-    func deep(_ p: SIMD2<Double>) -> Bool {
+    func deep(_ p: SIMD2<Double>, below:Double = .infinity) -> Bool {
         guard edge(p)>=0 else { return false }
+        if let ridge { return ridge.sample(p,cap:below).water>0.75 }
         if let area {
             let q = toRegion(p)
             if inHome(q) { return trailSurvey?.deep(q) ?? false }
@@ -725,6 +744,7 @@ extension SkullRockGround {
     }
     func waterLevel(_ p: SIMD2<Double>) -> Double {
         guard edge(p)>=0 else { return 0 }
+        if let ridge { return ridge.sample(p).water }
         if let area {
             let q = toRegion(p)
             if inHome(q) { return trailSurvey?.waterLevel(q) ?? 0 }
@@ -733,14 +753,16 @@ extension SkullRockGround {
         }
         return walk?.waterLevel(p) ?? 0
     }
-    func normal(_ p: SIMD2<Double>, span: Double = 0.7) -> SIMD3<Double> {
+    func normal(_ p: SIMD2<Double>, span: Double = 0.7, below:Double = .infinity) -> SIMD3<Double> {
         func y(_ x: Double,_ z: Double) -> Double {
-            elevation(SIMD2(x,z))
+            if let ridge {return ridge.sample([x,z],cap:below).h}
+            return elevation(SIMD2(x,z))
         }
         return normalize(SIMD3(y(p.x-span,p.y)-y(p.x+span,p.y),2*span,
                                y(p.x,p.y-span)-y(p.x,p.y+span)))
     }
-    func walkingUp(_ p: SIMD2<Double>) -> Double {
+    func walkingUp(_ p: SIMD2<Double>, below:Double = .infinity) -> Double {
+        if ridge != nil {return normal(p,span:0.43,below:below).y}
         if let area {
             let q = toRegion(p)
             if inHome(q), (area.sheet(q)?.insetGap(q) ?? 1e4)>=16, let survey = trailSurvey { return survey.walkingUp(q) }
@@ -748,20 +770,20 @@ extension SkullRockGround {
         }
         return walk?.walkingUp(p) ?? normal(p,span:0.43).y
     }
-    func safe(_ p: SIMD2<Double>, walking: Bool) -> Bool {
+    func safe(_ p: SIMD2<Double>, walking: Bool, below:Double = .infinity) -> Bool {
         let r = walking ? 0.27:0.42
-        guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r), !deep(p), normal(p).y>0.79,
-              normal(p,span:0.43).y>0.735 else { return false }
+        guard p.x.isFinite, p.y.isFinite, ready(p,margin:regional ? 1:r), !deep(p,below:below), normal(p,below:below).y>0.79,
+              normal(p,span:0.43,below:below).y>0.735 else { return false }
         let x = p.x+10320, z = p.y+1800
-        let h = elevation(p)+46
+        let h = (ridge?.sample(p,cap:below).h ?? elevation(p))+46
         guard h.isFinite else { return false }
         let q = contact(x:x,z:z,radius:r,limit:h+0.12,chip:0)
         return abs(q.x-x)<0.0001 && abs(q.z-z)<0.0001
     }
     /// Search the same six rings used by a free-camera landing. A click in
     /// water never silently transports the player to the opposite bank.
-    func safeSpot(_ p: SIMD2<Double>, walking: Bool, radius: Double = 4.32, aerial: Bool = false) -> SIMD2<Double>? {
-        guard p.x.isFinite, p.y.isFinite, radius.isFinite, radius>=0, ready(p,margin:0), !deep(p) else { return nil }
+    func safeSpot(_ p: SIMD2<Double>, walking: Bool, radius: Double = 4.32, aerial: Bool = false, below:Double = .infinity) -> SIMD2<Double>? {
+        guard p.x.isFinite, p.y.isFinite, radius.isFinite, radius>=0, ready(p,margin:0), !deep(p,below:below) else { return nil }
         let rings = Int(min(24,radius/0.72+1e-6))
         let minimum = walking ? 0.864:0.928
         for ring in 0...rings {
@@ -769,9 +791,9 @@ extension SkullRockGround {
             for i in 0..<count {
                 let a = 2*Double.pi*Double(i)/Double(count)
                 let q = p+SIMD2(cos(a),sin(a))*(0.72*Double(ring))
-                guard safe(q,walking:walking) else { continue }
-                if aerial && !(normal(q,span:0.43).y>=minimum && normal(q,span:0.76).y>=minimum &&
-                    normal(q,span:0.23).y>=minimum-0.031) { continue }
+                guard safe(q,walking:walking,below:below) else { continue }
+                if aerial && !(normal(q,span:0.43,below:below).y>=minimum && normal(q,span:0.76,below:below).y>=minimum &&
+                    normal(q,span:0.23,below:below).y>=minimum-0.031) { continue }
                 return q
             }
         }
@@ -932,6 +954,7 @@ extension SkullRockGround {
         return tile?.altitude(p) ?? .nan
     }
     func altitude(x: Double, z: Double) -> Double {
+        if let ridge {return ridge.sample(regionPoint(x,z)).h+yBias}
         guard let area else { return localAltitude(x:x,z:z) }
         let p = regionPoint(x,z)
         return bedLevel(p,area.sheet(p))+yBias
@@ -942,7 +965,8 @@ extension SkullRockGround {
         if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)-regionOrigin.y }
         return altitude(x:local.x+10320,z:local.y+1800)-46
     }
-    func surface(x: Double, z: Double) -> UInt8 {
+    func surface(x: Double, z: Double, floorY: Double = .infinity) -> UInt8 {
+        if let ridge {return ridge.sample(regionPoint(x,z),cap:floorY-yBias+0.25).kind}
         guard let area else { return localSurface(x:x,z:z) }
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localSurface(x:p.x,z:p.y) }
@@ -951,6 +975,7 @@ extension SkullRockGround {
         return sheet?.surface(p) ?? 0
     }
     func top(x: Double, z: Double) -> Double? {
+        if let ridge {return ridge.obstacle(regionPoint(x,z),eye:.infinity).map { $0+yBias }}
         guard let area else { return localTop(x:x,z:z) }
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localTop(x:p.x,z:p.y).map { $0+yBias } }
@@ -959,6 +984,7 @@ extension SkullRockGround {
         return h > -1000 ? h+yBias:nil
     }
     func obstacle(_ at: SIMD2<Double>, eye: Double) -> Double? {
+        if let ridge {return ridge.obstacle(at,eye:eye)}
         let p = toRegion(at)
         if let area, let tile = area.sheet(p), rockGap(p)<0, trailAt(p,tile)==nil {
             return area.obstacle(p,sheet:tile,eye:eye+regionOrigin.y)-regionOrigin.y
@@ -967,6 +993,7 @@ extension SkullRockGround {
         return nil
     }
     func support(x: Double, z: Double, altitude: Double, cap: Double) -> Double {
+        if let ridge {return ridge.sample(regionPoint(x,z),cap:cap-yBias).h+yBias}
         guard let area else { return localSupport(x:x,z:z,altitude:altitude,cap:cap) }
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localSupport(x:p.x,z:p.y,altitude:altitude-yBias,cap:cap-yBias)+yBias }
@@ -976,6 +1003,7 @@ extension SkullRockGround {
         return area.support(p,sheet:tile,base:altitude-yBias,limit:cap-yBias)+yBias
     }
     func floor(x: Double, z: Double) -> Double {
+        if let ridge {return ridge.sample(regionPoint(x,z)).h+yBias}
         guard let area else { return localFloor(x:x,z:z) }
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
@@ -993,6 +1021,12 @@ extension SkullRockGround {
     /// C++ checks each tire and the centre independently. Preserve the
     /// reach ceiling so a low passage can stay beneath the arch or a shelter.
     func wheelFloor(x: Double, z: Double, cap: Double) -> Double {
+        if let ridge {
+            let p=regionPoint(x,z)
+            guard x.isFinite,z.isFinite,ridge.gap(p)>0 else {return .nan}
+            if cap.isFinite && simd_distance_squared(p,ridge.push(p,radius:0.085,limit:cap-yBias))>1e-10 {return .nan}
+            return ridge.sample(p,cap:cap-yBias).h+yBias
+        }
         guard let area else { return localFloor(x:x,z:z) }
         let p = regionPoint(x,z)
         if rockGap(p)>=0 { return rock.localFloor(x:p.x,z:p.y)+yBias }
@@ -1008,6 +1042,11 @@ extension SkullRockGround {
         return area.support(p,sheet:tile,base:h,limit:reach)+yBias
     }
     func contact(x: Double, z: Double, radius: Double, limit: Double, chip: Double) -> (x: Double, z: Double) {
+        if let ridge {
+            guard x.isFinite,z.isFinite,radius.isFinite else { return (x,z) }
+            let q=ridge.push(regionPoint(x,z),radius:radius,limit:limit-yBias)+Self.chassis
+            return (q.x,q.y)
+        }
         guard let area else { return localContact(x:x,z:z,radius:radius,limit:limit,chip:chip) }
         guard radius.isFinite, radius>=0, radius<128, x.isFinite, z.isFinite else { return (x,z) }
         let p = regionPoint(x,z), q: Point

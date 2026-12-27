@@ -2,7 +2,7 @@
 
 [Blue Ridge Run](../trip/blue-ridge-run/brief.md) · Stop 2 · BLRI · [Assignment](../../tasks/stop.peaks-of-otter.research.json) · parkway · 26 December 2026
 
-Skyline Drive, Shenandoah → **Peaks of Otter** → Linn Cove Viaduct. Each stop starts independently. The current game has a preview pin here. Explore is a proposal.
+Skyline Drive, Shenandoah → **Peaks of Otter** → Linn Cove Viaduct. Each stop starts independently. The [playable edition](../../../../web/gpu/parks/blue_ridge/README.md) includes the ABBT lake circuit and eight Explore starts. The options below preserve the original study.
 
 **Test the lake lap before another ridge road. The driver can improve a single hard turn on repeated visits.**
 

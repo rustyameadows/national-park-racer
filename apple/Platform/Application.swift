@@ -314,7 +314,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     state.circuit = session.route.mapTrace
                 } else if let ground {
                     let arrival = ground.district != nil ? state.selectedRegionStop:nil
-                    if ground.district != nil {
+                    if ground.district != nil && ground.ridge == nil {
                         guard let arrival, let territory=renderer?.territory else {
                             throw ParkContentError.invalid("Missing start or terrain for "+site)
                         }
@@ -323,7 +323,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     driver = try Drive(ground:ground,defaults:testing ? nil:.standard,arrival:arrival)
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
-                    if let s=state.explore,let territory=renderer?.territory {
+                    if let s=state.explore,ground.ridge != nil {
+                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing Blue Ridge atlas") }
+                        s.installAtlas(atlas)
+                    } else if let s=state.explore,let territory=renderer?.territory {
                         guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing destination atlas") }
                         territory.attach(s,atlas:atlas)
                         let point=state.selectedRegionStop?.point ?? ground.toRegion(s.start)
@@ -542,6 +545,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
     }
     private func openMap(journal:Bool = false) {
         if state.mode == .map { resume(); return }
+        if journal, state.explore?.ground.ridge != nil { state.outings.act(.cases); return }
         if let s = state.explore {
             visit?.returnFromFlight()
             if !journal && s.atlas != nil { s.openAtlas() }
@@ -922,7 +926,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             case 53,11: handle(.desk)
             case 5: replay(watching:true)
             case 120: reset()
-            case 36,76,13: replay(watching:false)
+            case 13: replay(watching:false)
+            case 36,76,49: if state.victory { replay(watching:false) } else { state.input(.accept) }
+            case 123,126: state.input(.left)
+            case 124,125: state.input(.right)
             case 34: race?.toggleItems(); state.race = race?.hud
             case 17,32,3,45,40: raceAction(k)
             default: break
@@ -1183,7 +1190,9 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 else if mode == .finish {
                     switch key {
                     case .back: handle(.desk)
-                    case .accept,.menu: replay(watching:false)
+                    case .accept,.menu:
+                        if state.victory { replay(watching:false) } else { state.input(.accept) }
+                    case .up,.down,.lb,.rb: state.input(key)
                     case .north where !split: replay(watching:true)
                     case .west where !split: race?.toggleItems(); state.race = race?.hud
                     case .l3 where !split: raceAction(32)
@@ -1436,14 +1445,31 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             state.studioDetail = studio.detail
         }
         if state.mode == .driving && !outings.replay.active {
+            let weather = state.conditions.phenomenon
             if let s = state.explore {
-                audio?.atmosphere(conditions:state.conditions,dt:dt,pose:pose)
-                if s.walking && visit?.flight == nil {
-                    audio?.walk(pose:pose,surface:driver?.walker.surface ?? 0,code:s.stop.code,snow:state.conditions.phenomenon == 2,dt:dt)
-                } else if visit?.flight == nil { audio?.update(pose:pose,throttle:actions.throttle,dt:dt) }
-            } else if state.race?.finished != true { audio?.update(pose:pose,throttle:actions.throttle,dt:dt) }
-            if let race, race.isSplit, race.secondHUD?.finished != true {
-                passengerAudio?.update(pose:race.karts[1].pose,throttle:second.throttle,dt:dt)
+                let flight = visit?.flight
+                let point = flight.map { ground.toRegion($0.point) } ?? s.absolute
+                let air = ground.ridge?.ambience(at:point,floor:flight?.level ?? (pose.floorY-46),
+                                                 altitude:flight?.altitude ?? 0)
+                audio?.atmosphere(conditions:state.conditions,dt:dt,pose:pose,ridge:air)
+                if s.walking && flight == nil {
+                    audio?.walk(pose:pose,surface:driver?.walker.surface ?? 0,code:s.stop.code,snow:weather == 2,dt:dt)
+                } else if flight == nil {
+                    let surface = ground.ridge.map { _ in ground.surface(x:pose.x,z:pose.z,floorY:pose.floorY) }
+                    audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:surface,phenomenon:weather)
+                }
+            } else if let race {
+                func tireContact(_ car:PBPose) -> UInt8? {
+                    let point = SIMD2(car.x,car.z)/race.route.scale
+                    return ground.ridge?.sample(point,cap:car.floorY/race.route.scale+0.25).kind
+                }
+                if state.race?.finished != true {
+                    audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:tireContact(pose),phenomenon:weather)
+                }
+                if race.isSplit, race.secondHUD?.finished != true {
+                    let guest = race.karts[1].pose
+                    passengerAudio?.update(pose:guest,throttle:second.throttle,dt:dt,surface:tireContact(guest),phenomenon:weather)
+                }
             }
         }
         let fast = pose.boosting != 0
@@ -1740,8 +1766,9 @@ extension GameView {
             try await verifyDistrictPacing(district)
             return
         }
-        let stages=args.contains("--stages")
-        var codes=stages ? RaceRoute.stages:["JOTR","YOSE","OLYM"]
+        let ridge=args.contains("--blue-ridge")
+        let stages=args.contains("--stages") || ridge
+        var codes=ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]
@@ -1767,7 +1794,11 @@ extension GameView {
                 race?.toggleAutomatic(seat:1)
             }
             try await measurePacing(code+(state.splitSetup ? " × 2":""),run:run,seconds:stages ? 16:6)
-            if stages {
+            if DesertDistrict.find(code)?.isRidge == true {
+                guard renderer?.ridge != nil,ground?.ridge != nil else {
+                    throw ParkContentError.invalid("Missing Blue Ridge scenery on "+code)
+                }
+            } else if stages && race?.route.isStage==true {
                 let streams=[renderer?.territory,renderer?.secondTerritory].compactMap { $0 }
                 guard streams.count==(state.splitSetup ? 2:1),
                       streams.allSatisfy({ $0.lastError==nil && $0.draws.towerCount>0 && $0.builds>1 }) else {
@@ -1785,6 +1816,7 @@ extension GameView {
             throw ParkContentError.invalid("Incomplete atlas "+district.code)
         }
         let starts = CommandLine.arguments.contains("--all-starts") ? Array(atlas.stops.indices) :
+            district.isRidge ? atlas.guides.map(\.stop) :
             (district.hasStage ? [0,1,atlas.stops.count-1]:[0,3,7])
         for index in starts {
             let stop = atlas.stops[index]
@@ -1801,16 +1833,35 @@ extension GameView {
                 try await Task.sleep(for:.milliseconds(100))
             }
             guard state.mode == .driving, let s = state.explore,
-                  guided ? s.regionalGuide?.stop==index : simd_distance(s.absolute,stop.point)<6,
-                  let stream = renderer?.territory, stream.draws.towerCount == (district.hasStage ? 1:15) else {
+                  guided ? s.regionalGuide?.stop==index : simd_distance(s.absolute,stop.point)<6 else {
                 throw ParkContentError.invalid("Failed to start at "+stop.name)
             }
-            let start = s.tourMetres, builds = stream.builds, origin=s.absolute
+            let start = s.tourMetres, origin=s.absolute
+            if district.isRidge {
+                guard ground?.ridge != nil,renderer?.ridge != nil else {
+                    throw ParkContentError.invalid("Missing Blue Ridge terrain at "+stop.name)
+                }
+                if !guided { keys.insert(13) }
+                try await measurePacing(stop.name,run:index,seconds:16)
+                keys.remove(13)
+                let metres = guided ? s.tourMetres-start:simd_distance(origin,s.absolute)
+                // Some free starts look straight at an overlook wall.
+                guard s.touring==guided, !guided || s.running, metres>(guided ? 48:0.5),
+                      ground?.ready(s.position)==true, (renderer?.ridge?.instanceCount ?? 0)>0 else {
+                    throw ParkContentError.invalid("Stopped at "+stop.name+" • "+s.notice)
+                }
+                print("PASS • \(stop.name) • \(Int(metres)) m • Blue Ridge terrain")
+                continue
+            }
+            guard let stream=renderer?.territory,stream.draws.towerCount == (district.hasStage ? 1:15) else {
+                throw ParkContentError.invalid("Missing streamed terrain at "+stop.name)
+            }
+            let builds=stream.builds
             if !guided { keys.insert(13) }
             try await measurePacing(stop.name,run:index,seconds:16)
             keys.remove(13)
             let metres = guided ? s.tourMetres-start:simd_distance(origin,s.absolute)
-            guard s.running, s.touring==guided, metres>70, stream.builds>builds,
+            guard (!guided || s.running), s.touring==guided, metres>70, stream.builds>builds,
                   stream.lastError==nil, stream.draws.towerCount>0,
                   ground?.ready(s.position)==true else {
                 throw ParkContentError.invalid("Terrain handoff at "+stop.name+" • "+(stream.lastError ?? s.notice))
@@ -1897,6 +1948,77 @@ extension GameView {
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
+        if CommandLine.arguments.contains("--blue-ridge") {
+            try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Blue Ridge needs --4k")
+            func stop(_ row:Int) throws {
+                try check(state.mode == .desk,"Return to desk")
+                try key(46)
+                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id=="blue-ridge-run" })
+                    else { throw ParkContentError.invalid("No Blue Ridge Run on the map") }
+                for _ in 0..<index { try key(125) }
+                try key(36)
+                for _ in 0..<row { try key(125) }
+                try check(outings.trips.stop==row && outings.panel == .roads,"Blue Ridge itinerary")
+            }
+            for (i,d) in DesertDistrict.blueRidge.enumerated() {
+                let code=d.code
+                try stop(i)
+                try check(outings.trips.selected.explore==code,"Choose "+code)
+                try key(36)
+                try check(outings.trips.survey?.place.code==code,"Terrain "+code)
+                try key(124)
+                try check(outings.trips.survey?.stop==1,"Read profile "+code)
+                try key(53)
+                try key(16)
+                try await waitFor(.driving)
+                guard let s=state.explore,let atlas=s.atlas,let guide=atlas.guides.first else {
+                    throw ParkContentError.invalid("Missing ridge atlas "+code)
+                }
+                try check(atlas.code==code && renderer?.ridge != nil && s.hasRangerCases,"Explore "+code)
+                let origin=s.position
+                try key(13,hold:true)
+                try await Task.sleep(for:.seconds(1.2))
+                try key(13)
+                try check(simd_distance(s.position,origin)>1,"Free drive "+code)
+                try key(46)
+                try check(state.mode == .map && s.atlasOpen,"Atlas "+code)
+                s.focusStop(guide.stop,zoom:true)
+                try key(5)
+                try await waitFor(.driving)
+                try await Task.sleep(for:.seconds(1.2))
+                try check(s.touring && s.regionalGuide?.stop==guide.stop && s.tourMetres>2,"Take a guide "+code)
+                try key(13,hold:true)
+                try await Task.sleep(for:.milliseconds(350))
+                try key(13)
+                try check(!s.touring,"Take over "+code)
+                try key(37)
+                try check(outings.panel == .book && state.fieldbook?.page == .cases && state.fieldbook?.cases.count==5,"Ranger letters "+code)
+                try key(53)
+                try await waitFor(.driving)
+                try key(16); try key(36)
+                try check(outings.panel == .passport && outings.cards.count==d.stops,"Passport "+code)
+                try key(53); try key(53)
+                try key(48)
+                let parked=s.position
+                try key(13,hold:true)
+                try await Task.sleep(for:.milliseconds(550))
+                try key(13)
+                try check(visit?.flight != nil && visit?.postmark().park==code && s.position==parked,"Camera "+code)
+                try key(48); try key(11)
+                try stop(i)
+                let track=code=="SMKY" ? "GRSM":code
+                try key(7)
+                try await waitFor(.driving)
+                try check(state.course.code==track && race?.hud.isStage==d.hasStage,"Race "+track)
+                try key(13,hold:true)
+                try await Task.sleep(for:.seconds(4.5))
+                try key(13)
+                try check(state.speed>0,"Take the grid "+track)
+                try key(53); try key(11)
+                print("PASS • "+code+" • 4K map, relief, Explore, guide, manual, ranger, passport, camera and "+track+" race")
+            }
+            return
+        }
         if CommandLine.arguments.contains("--mojave") {
             try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Mojave needs --4k")
             func itinerary(_ row:Int) throws {
@@ -1905,7 +2027,7 @@ extension GameView {
                 for _ in 0..<row { try key(125) }
                 try check(outings.trips.stop==row && outings.panel == .roads,"Mojave itinerary")
             }
-            for (i,code) in RaceRoute.stages.enumerated() {
+            for (i,code) in DesertDistrict.all.filter(\.hasStage).map(\.code).enumerated() {
                 try itinerary(i+1)
                 try check(outings.trips.selected.explore==code,"Explore shortcut "+code)
                 try key(16)

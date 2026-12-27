@@ -1,0 +1,68 @@
+import simd
+
+extension RidgeGround {
+    /// Linear gains for the two water beds and the existing wind/leaf bed.
+    /// The listener can leave the vehicle behind with the free camera.
+    struct Ambience: Sendable {
+        var wind = 1.0
+        var leaves = 1.0
+        var rain = 1.0
+        var flow = 0.0
+        var shore = 0.0
+    }
+
+    func ambience(at p:Point, floor:Double, altitude:Double = 0) -> Ambience {
+        func fade(_ distance:Double, _ range:Double) -> Double {
+            let t = min(1,max(0,1-distance/range))
+            return t*t*(3-2*t)
+        }
+        let flight = fade(altitude,74)
+        let land = area(p)
+        let contact = sample(p,cap:floor+0.25)
+        if contact.structure == 2 && altitude < 5 {
+            return Ambience(wind:0.12,leaves:0.05,rain:0.08)
+        }
+        let exposure = max(1-flight, fade(350-contact.h,180))
+        var air = Ambience(wind:1+0.54*exposure,leaves:1-0.84*exposure)
+        guard flight>0, land.gap(p)>0 else { return air }
+
+        // A small ring of taps follows the actual shore, island and stream
+        // channels. A bridge hears the river below but stays dry on top.
+        if manifest.code == "ABBT" || manifest.code == "SMKY" {
+            let lake = manifest.code == "ABBT"
+            for i in -3...3 {
+                for j in -3...3 {
+                    let offset = Point(Double(i),Double(j)) * (lake ? 10.0 : 4.0)
+                    let bed = land.earth(p+offset)
+                    guard bed.kind == (lake ? 80:81) else { continue }
+                    let d = simd_length(offset)+max(0,contact.h-bed.height-1)
+                    if lake { air.shore = max(air.shore,0.24*fade(d,45)) }
+                    else { air.flow = max(air.flow,0.146*fade(d,19)) }
+                }
+            }
+        }
+        if manifest.code == "SMKY" {
+            // P2, P3 and HO216 in smokies/observations.json, relative to
+            // the district origin, with the northing axis flipped.
+            let falls = min(simd_distance(p,[312.82,-433.00]),simd_distance(p,[8383.67,1542.61]))
+            let wheel = simd_distance(p,[-27654.95,10423.49])
+            air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
+        }
+        air.flow *= flight
+        air.shore *= flight
+        return air
+    }
+
+    /// The same road, rough ground, wash and powder gains as breeze.gd.
+    /// Each seat calls this on its own contact, even across a split finish.
+    static func tires(kind:UInt8, phenomenon:Int, speed:Double, airborne:Bool) -> SIMD4<Double> {
+        guard !airborne else { return .zero }
+        let rate = min(1,abs(speed)/13.5)
+        let t = min(1,abs(speed)/0.93)
+        let power = t*t*(3-2*t)
+        if phenomenon == 2 { return [0,0,0,power*(0.071+0.033*rate)] }
+        if phenomenon == 1 || phenomenon == 6 || kind == 4 { return [0,0,power*(0.051+0.069*rate),0] }
+        if kind == 0 || kind == 1 || kind == 6 { return [0,power*(0.072+0.059*rate),0,0] }
+        return [power*(0.049+0.063*rate),0,0,0]
+    }
+}

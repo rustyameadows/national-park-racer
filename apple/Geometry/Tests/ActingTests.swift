@@ -16,9 +16,12 @@ import simd
         let library: MTLLibrary
         if source.pathExtension == "metallib" { library = try device.makeLibrary(URL: source) }
         else {
+            // Source libraries have no include search path. Supply the same
+            // shared frame layout that Xcode resolves for the coat kernel.
+            let frame = try String(contentsOf: source.appendingPathComponent("Frame.h"), encoding: .utf8)
             let code = try ["DriverActing.metal", "Coat.metal"].map {
                 try String(contentsOf: source.appendingPathComponent($0), encoding: .utf8)
-            }.joined(separator: "\n")
+            }.joined(separator: "\n").replacingOccurrences(of: "#include \"Frame.h\"", with: frame)
             library = try device.makeLibrary(source: code, options: nil)
         }
         let routes = URL(fileURLWithPath: args[4])
