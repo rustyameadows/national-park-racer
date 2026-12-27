@@ -84,6 +84,15 @@
     "terrain/grids.json": [
       ""
     ],
+    "terrain/local/surfaces.json": [
+      ""
+    ],
+    "canopy/rim.json": [
+      ""
+    ],
+    "imagery/satellite.json": [
+      ""
+    ],
     "canopy/heights.json": [
       ""
     ],

@@ -192,5 +192,25 @@
       }
     },
     "sha256": "c82cc19729d2f664efce2a15816ce94895ba6907118fa84f5b04b9046022c73a"
+  },
+  "shore": {
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "pitch": 10,
+    "height_unit": 0.1,
+    "priority": [
+      "sky"
+    ],
+    "cells": 435600,
+    "valid": 406675,
+    "source_cells": {
+      "sky": 406675
+    },
+    "overlap_m": {},
+    "sha256": "2cfd2aa888ca7367bb81251418035827b304a3141d42a04941058856d24f91ad"
   }
 }

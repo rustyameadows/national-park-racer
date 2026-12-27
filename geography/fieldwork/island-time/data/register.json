@@ -2977,5 +2977,222 @@
     "bytes": 98657,
     "sha256": "b70c6c28c88477848be483337e0353ce874ba70d6809d62d23cbcf915d1a24fd",
     "pixels_sha256": "08dccfa803ea9e81373c30b216f357bbca7cb83fcb937f7642b271752099c9b3"
+  },
+  "20251212Shore": {
+    "file": "20251212Shore.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2025/12/S2B_5QKB_20251212_0_L2A/TCI.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "bytes": 783065,
+    "sha256": "579b671b754fa9fa03b1d16e12ab702131a1e85c5da892fe33efd46c31ed7fd0",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "North-up TCI window. Hash applies to the local crop. Replays compare uncompressed RGB samples and bounds.",
+    "credit": "Contains modified Copernicus Sentinel data (2025). Cropped, re-encoded and annotated for the study.",
+    "source_id": "S2B_5QKB_20251212_0_L2A",
+    "date": "2025-12-12T21:00:01.272000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "pitch": "10 m",
+    "pixels_sha256": "c29e20c5b4b74473973491e22033741e653a47950c6cbd660c85c8930f38a3fd"
+  },
+  "20251212Shorered": {
+    "file": "20251212Shorered.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2025/12/S2B_5QKB_20251212_0_L2A/B04.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2025). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20251212_0_L2A",
+    "date": "2025-12-12T21:00:01.272000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 525010,
+    "sha256": "996b3b15456fb044b2d90b70d1cf053275b5eda7f3752ff0ce378c8a39e1864a",
+    "pixels_sha256": "a676819329569ca6765c013a755176a8e7aad97c9e7db104422701e0db1d1dc5"
+  },
+  "20260928Shorered": {
+    "file": "20260928Shorered.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/B04.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 605600,
+    "sha256": "3b904b152061cdbfdd0c161d2e885156680516cdb9bf758fab4cf0b0b6296f8d",
+    "pixels_sha256": "333a8388bf7d77cf3b2bc958f48bd767d08a550262cc4b90809224a56c1ff0b7"
+  },
+  "20251212Shorenir": {
+    "file": "20251212Shorenir.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2025/12/S2B_5QKB_20251212_0_L2A/B08.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2025). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20251212_0_L2A",
+    "date": "2025-12-12T21:00:01.272000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 512863,
+    "sha256": "5500b1bfa17a2b5e840e313c13e372973d85ba7b7bb1f4d5f99e62e8dfe4dcef",
+    "pixels_sha256": "365c796278170b22bbbd84b7160bfc2a0f76b0348834e516397811e91c1f29ed"
+  },
+  "20260928Shorenir": {
+    "file": "20260928Shorenir.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/B08.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 624525,
+    "sha256": "403a95703640ccf332d8dd39cd729058892d494cbc467a8913bb2e9ad3ddaf9a",
+    "pixels_sha256": "f01646a9d1d1ec42b422ef3faceffabb57c337be65c06c9d151d772d073e672c"
+  },
+  "20251212Shorescl": {
+    "file": "20251212Shorescl.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2025/12/S2B_5QKB_20251212_0_L2A/SCL.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2025). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20251212_0_L2A",
+    "date": "2025-12-12T21:00:01.272000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 20,
+    "bands": 1,
+    "dtype": "uint8",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint8",
+      "spatial_resolution": 20
+    },
+    "bytes": 2594,
+    "sha256": "9675a768c5a3a3b42b79b062697d3c8d8a0d89711b6cb38369f6f4c275b1022d",
+    "pixels_sha256": "0031ebadab42a6d4d267790992b9d4cbacd999466d1a9b60b48249ae68982124"
+  },
+  "20260928Shorescl": {
+    "file": "20260928Shorescl.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/SCL.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      262000,
+      2129700,
+      275200,
+      2133000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 20,
+    "bands": 1,
+    "dtype": "uint8",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint8",
+      "spatial_resolution": 20
+    },
+    "bytes": 4580,
+    "sha256": "5b695e121ed0b9e0eaff3fad8dc3d466cb01bd4cea9a85330ff71a3e8fe2c91e",
+    "pixels_sha256": "ded3cd827dbf239ac1960a0c0a1923f780a750b61a2ab7b901a52c1362bd5fc1"
   }
 }

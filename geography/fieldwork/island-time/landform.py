@@ -14,7 +14,7 @@ GRIDS = read('terrain/grids.json')
 LAYERS = {
     'AKAK': ('rain', 'ascent'),
     'HILO': ('bay',),
-    'HAVO': ('volcano', 'collapse', 'cliffs', 'edge'),
+    'HAVO': ('volcano', 'shore', 'collapse', 'cliffs', 'edge'),
 }
 LAYERS['COCR'] = LAYERS['HAVO']
 

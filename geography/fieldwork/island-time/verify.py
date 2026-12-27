@@ -173,7 +173,7 @@ def spectral_alignment(cache):
     from rasterio.windows import from_bounds
     crops=load('imagery/satellite.json')
     for scene,zone in [('Rainforest','North'),('Bay','Bay'),('Summit','Heart'),
-                       ('Descent','Heart'),('Uplands','Uplands')]:
+                       ('Descent','Heart'),('Shore','Shore'),('Uplands','Uplands')]:
         window=crops[scene]
         date=window['date']
         with rasterio.open(cache/(date+zone+'red.tif')) as red:
@@ -198,7 +198,33 @@ def spectral_alignment(cache):
         check(scores[0]>.97 and scores[0]>max(scores[1:])+.1,scene,'cover and photograph disagree')
 
 
+def shore_alignment():
+    """Check the independent water colour against the south shore relief.
+
+    The first persistent blue pixels normally lie outside the breakers.
+    These are 10 m observation bands, not a shoreline survey or a tide.
+    """
+    import numpy as np
+    import rasterio
+    with rasterio.open(ROOT/'terrain/shore.tif') as src:
+        h=src.read(1)
+    with rasterio.open(ROOT/'imagery/Shore.tif') as src:
+        r,_,b=src.read().astype('f')
+    check(h.shape==r.shape==(330,1320),'southern shore coverage')
+    blue=(r<21)&(b>r+11.5)
+    run=blue[:-2]&blue[1:-1]&blue[2:]
+    first=np.argmax(h<2,axis=0)
+    wait=run.argmax(axis=0)-first
+    margin=np.min(np.where(h==-32768,np.arange(len(h))[:,None]-first[None,:],len(h)))
+    near=int(((wait>=-3)&(wait<=7)).sum())
+    check(run.any(axis=0).all() and (first>0).all() and margin>=60 and near>=1280,
+          'open water or land missing on the southern shore')
+    print('Coast by elevation vs first persistent blue, 5/50/95 m',
+          np.percentile(wait*10,[5,50,95]).tolist(),near,'of',len(first),'within -30…70 m')
+
+
 def replay(cache):
+    shore_alignment()
     from inspect_routes import run
     from charts import run as sheets
     with tempfile.TemporaryDirectory() as work:

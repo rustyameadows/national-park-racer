@@ -14,6 +14,7 @@ SOURCES = {
     'Bay': ['20251212Bay'],
     'Heart': ['20251212Heart', '20260928Heart'],
     'Uplands': ['20260928Uplands'],
+    'Shore': ['20251212Shore', '20260928Shore'],
 }
 REGION = {'AKAK':'North','HILO':'Bay','HAVO':'Heart','COCR':'Heart'}
 
@@ -86,7 +87,22 @@ def canopy_values(region):
 def canopy(code,e,n):
     a, (x,y) = canopy_values(REGION[code])
     e,n=np.broadcast_arrays(np.atleast_1d(e),np.atleast_1d(n))
-    return map_coordinates(a,[(y-n)/10.-.5,(e-x)/10.-.5],order=1,mode='nearest')
+    result=map_coordinates(a,[(y-n)/10.-.5,(e-x)/10.-.5],order=1,mode='nearest')
+    if REGION[code]=='Heart':
+        join_shore(result,e,n)
+    return result
+
+
+def join_shore(result,e,n):
+    """Carry 10 m observations south of Heart, only inside the new window."""
+    if n.min()>=2133002:return
+    a,(w,y)=canopy_values('Shore')
+    edge=np.minimum(np.minimum(e-w,y-n),np.minimum(w+a.shape[1]*10-e,n-(y-a.shape[0]*10)))
+    m=edge>0
+    if not m.any():return
+    sampled=map_coordinates(a,[(y-n[m])/10.-.5,(e[m]-w)/10.-.5],order=1,mode='nearest')
+    t=np.clip(edge[m]/160.,0.,1.)
+    result[m]+=(sampled-result[m])*t*t*(3.-2.*t)
 
 
 if __name__=='__main__':
