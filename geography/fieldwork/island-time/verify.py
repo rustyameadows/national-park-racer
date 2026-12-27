@@ -55,6 +55,19 @@ def check_files():
         check(v['pitch']==1 and v['scale']==.25 and v['valid_m2']>600000,key)
         for src,count in v['returns'].items():
             check(reg[src]['kind']=='point-cloud' and count['used']>count['ground']>0,key,src)
+    data=load('terrain/local/surfaces.json')
+    check(set(data)=={'Iki','Puhimau'},'Lidar insets')
+    for key,v in data.items():
+        x,y,X,Y=v['bounds']
+        same(ROOT/'terrain/local'/(key+'.tif'),v['sha256'])
+        check(v['pitch']==1 and v['scale']==.05 and 0<v['sample_m2']<=v['valid_m2']<=(X-x)*(Y-y),key)
+        check(len(v['returns'])==(4 if key=='Iki' else 1) and
+              900<v['low_high_m'][0]<v['low_high_m'][1]<1300,key,'inset')
+        view=v['subject']
+        check(view['coverage']==1 and x<view['centre'][0]<X and y<view['centre'][1]<Y
+              and abs(view['registered']-view['lidar']+v['p05_50_95_vs_regional_m'][1])<.015,key,'target')
+        for src,count in v['returns'].items():
+            check(reg[src]['kind']=='point-cloud' and 0<count['used']<=count['read'],key,src)
     site=load('canopy/east-shore.json')
     levels=site['levels']
     check(site['tile'] in load('canopy/heights.json')['Waiakea']['returns'] and
@@ -114,6 +127,8 @@ def replay(cache):
             reduce(cache,dest/'cover')
             from crowns import reduce as canopy
             canopy(cache,dest/'canopy')
+            from volcanic import reduce as volcanic
+            volcanic(cache,dest/'terrain/local')
         for file in dest.rglob('*'):
             if file.is_file():
                 same(ROOT/file.relative_to(dest),hashed(file))

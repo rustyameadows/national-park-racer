@@ -1,0 +1,92 @@
+{
+  "Iki": {
+    "bounds": [
+      263000,
+      2147500,
+      264000,
+      2148500
+    ],
+    "pitch": 1,
+    "scale": 0.05,
+    "sha256": "afc3b576264a952305b9863f4f57cee18f8cc91e0e81832bec17c25fddc0aa7e",
+    "subject": {
+      "key": "Kīlauea Iki Overlook",
+      "centre": [
+        263387,
+        2147971
+      ],
+      "coverage": 1.0,
+      "regional": 1183.34,
+      "lidar": 1180.01,
+      "registered": 1184.25
+    },
+    "returns": {
+      "cloud26301475": {
+        "read": 48692594,
+        "used": 6937913
+      },
+      "cloud26301480": {
+        "read": 54736695,
+        "used": 5203597
+      },
+      "cloud26351475": {
+        "read": 53339812,
+        "used": 4243403
+      },
+      "cloud26351480": {
+        "read": 41905934,
+        "used": 8344630
+      }
+    },
+    "valid_m2": 841646,
+    "sample_m2": 445034,
+    "p05_50_95_vs_regional_m": [
+      -8.031,
+      -4.238,
+      -0.645
+    ],
+    "low_high_m": [
+      1051.91,
+      1181.82
+    ]
+  },
+  "Puhimau": {
+    "bounds": [
+      263500,
+      2145500,
+      264000,
+      2146000
+    ],
+    "pitch": 1,
+    "scale": 0.05,
+    "sha256": "d11aaa164c8a011e326f92b3ca1ad7bd0882b924ebda13070fcee02977a7c57a",
+    "subject": {
+      "key": "Puhimau",
+      "centre": [
+        263791,
+        2145842
+      ],
+      "coverage": 1.0,
+      "regional": 967.32,
+      "lidar": 985.86,
+      "registered": 990.59
+    },
+    "returns": {
+      "cloud26351455": {
+        "read": 45388262,
+        "used": 1831829
+      }
+    },
+    "valid_m2": 185345,
+    "sample_m2": 133372,
+    "p05_50_95_vs_regional_m": [
+      -7.9,
+      -4.724,
+      -1.601
+    ],
+    "low_high_m": [
+      973.45,
+      1107.63
+    ]
+  }
+}
