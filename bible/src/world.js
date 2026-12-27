@@ -60,6 +60,16 @@
       };
     }
   }
+  // A directory can load ten relief sheets at once. Reveal the overlay with
+  // its image, so labels never float in empty space as the reader scrolls.
+  for(const img of all('.plate>img')){
+    if(img.complete)continue;
+    const plate=img.parentElement;
+    plate.classList.add('loading-sheet');
+    const ready=()=>plate.classList.remove('loading-sheet');
+    img.addEventListener('load',ready,{once:true});
+    img.addEventListener('error',ready,{once:true});
+  }
   for(const map of all('.map-pair')){
     const pins=all('[data-pin]',map);
     const light=target=>pins.forEach(p=>p.classList.toggle('focus-pin',p.dataset.pin===target?.dataset.pin));

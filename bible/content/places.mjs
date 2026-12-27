@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import {stops,otherRaces,routes,areas,mapRefs,tripRefs,courseKey,tripMap,credits,related,tripLinks,national} from '../src/atlas.mjs';
+import {stops,otherRaces,routes,areas,mapRefs,tripRefs,courseKey,tripMap,credits,mapCredits,related,tripLinks,national} from '../src/atlas.mjs';
 import {islandTrip,islandIntro,islandMap,islandLead,islandVisits,islandStudy,islandRefs} from '../src/island.mjs';
 import {courses,read,islands,regions} from '../src/game.mjs';
-import {page,section as h,media,gallery,video,link,esc,fold,tile,tiles,num,icon} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
+import {page,section as h,media,gallery,video,link,esc,fold,tile,tiles,num,icon,parkLine} from '../src/blocks.mjs';
 import {guideMap} from '../src/guide-maps.mjs';
 import {routeView} from '../src/profile.mjs';
 import {studyFor,seriesIntro,tripStudy,localStudy,researchRefs} from '../src/field.mjs';
@@ -75,7 +76,7 @@ function locationList(code){
     });
     return (islands[code]?guideMap(code):'')+gallery(photos)+`<div class="folds">${fold(title+' · '+guides.length+' guides',`<ul class="arrivals">${items.join('')}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
   }
-  const list=entries.map(({name,sub})=>`<li><strong>${esc(name)}</strong><span>${esc(sub)}</span></li>`).join('');
+  const list=entries.map(({name,sub})=>`<li>${code==='VOGS'&&name==='Muley Point'?parkLine(locationFor('muley-point')):''}<strong>${esc(name)}</strong><span>${esc(sub)}</span></li>`).join('');
   return `<div class="folds">${fold(title,`<ul class="arrivals">${list}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
 }
 const contextual=(t,s,showStop=false)=>`<nav class="place-path" aria-label="Itinerary">
@@ -99,10 +100,10 @@ function journey(t){
       `The Watch camera follows Maple through the field. The clip records 60 steps a second. See ${link('graphics/quality#island-time-at-4k','timings for one and two players')}.`):blue?h('Four races in motion',
       video('blue-ridge','ridge/stages-shen-02-middle-hud','Marys Rock Tunnel, Abbott Lake, Linn Cove Viaduct and Fighting Creek · 10 seconds at 4K'),
       `The Watch camera follows Maple in a field of twelve. The recording uses a 60 fps timeline. See ${link('graphics/quality#blue-ridge-at-4k','4K timings')} for solo, split screen and guided drives.`):'',
-    island?islandTrip():blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`)))):'',
+    island?islandTrip():blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`,s.location)))):'',
     h('The itinerary in the game',media('menus/trip-'+num(t.n),t.name+' · Stop order on the regional map')),
-    credits,[...tripRefs,...(blue||island?[...(blue?researchRefs():islandRefs()),'apple/Platform/Dashboard.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Overlay.swift']:[])]);
-  return {...content,kind:'Trip',nav:t.name,trip:t.id};
+    mapCredits(t),[...tripRefs,...(blue||island?[...(blue?researchRefs():islandRefs()),'apple/Platform/Dashboard.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Overlay.swift']:[])]);
+  return {...content,kind:'Trip',nav:t.name,trip:t.id,alias:[t.region,...t.parks].join(' · '),searchPlace:t.location};
 }
 function place(s,t){
   const view=s.explore==='VOGS';
@@ -126,7 +127,7 @@ function place(s,t){
       `<a class="forward" href="/world/archive/?find=VOGS#lookup">Park research ${icon('next')}</a>`):'',
     relatedArea?related('world/areas#'+relatedArea,'Explore area proposal'):'',
     credits,[...tripRefs,...(studyFor(s.id)?researchRefs(s.id):[]),...(view?[...atlasSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']:[])]);
-  return {...content,kind:view?'Explore':'Preview',trip:t.id,stop:s.n};
+  return {...content,location:s.location,kind:view?'Explore':'Preview',trip:t.id,stop:s.n};
 }
 // Camera on the racing line, distinct from the wide Explore views.
 const ridgeRaces={
@@ -141,7 +142,7 @@ const ridgeRaces={
 };
 function racePage(c,s,t){
   const {code,region,trail,name,stage,miles}=c,short=code.toLowerCase();
-  const location=code==='ABBT'?s.location:undefined;
+  const location=locationFor(code);
   const title=stage?name:trail;
   const heading=stage?trail:name;
   const district=s?.explore;
@@ -169,7 +170,7 @@ function racePage(c,s,t){
   };
   const extra=island?islandVisits[district]:mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
   const body=page(courseKey(code),title,lead,
-    s?contextual(t,s,!!location):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
+    s?contextual(t,s,s.name!==title):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
     media(...(ridgeRaces[code]??['races/'+short+'-motion',heading+' · '+title+' · '+region])),
     h(stage?'Start to finish':'One lap',
       `${stage?'Point-to-point stage':'Three-lap circuit'} · ${miles} mi${stage?'':' per lap'} · Local weather — ${esc(c.forecast.toLowerCase())}.`,
@@ -192,7 +193,7 @@ function racePage(c,s,t){
     island?islandStudy(code):mountain?localStudy(s.id):'',
     s?h(t.name,tripLinks(t),related(t.key,'Open the itinerary')):h('Quick Race',`${esc(name)} is a standalone race on the national map. ${esc(extras[code])}`),
     `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}<a class="forward" href="/world/archive/?find=${code}#lookup">Park research ${icon('next')}</a></div>`,refs);
-  return {...body,location,kind:stage?'Stage':'Circuit',alias:[name,trail,location].filter(Boolean).join(' '),nav:s?.name??c.name,stop:s?.n,trip:t?.id};
+  return {...body,location,kind:stage?'Stage':'Circuit',alias:[...new Set([name,trail,s?.name,code])].filter(Boolean),nav:s?.name??c.name,stop:s?.n,trip:t?.id};
 }
 
 const courseList=page('world/courses','Race courses',
@@ -200,7 +201,7 @@ const courseList=page('world/courses','Race courses',
   national('courses'),
   ...[false,true].map(stage=>h(stage?'Point-to-point stages':'Three-lap circuits',
     tiles(courses.filter(c=>c.stage===stage).map(c=>tile(courseKey(c.code),'races/'+c.code.toLowerCase()+'-motion',stage?c.name:c.trail,
-      `${stage?c.trail:c.name} · ${c.miles} mi${stage?'':' per lap'}`))))),
+      `${stage?c.trail:c.name} · ${c.miles} mi${stage?'':' per lap'}`,locationFor(c.code)))))),
   h('Starting a race',`Choose ${link('racing/rules','Race, Watch or Time trial')} at the desk. Each course page follows the driving line from the grid, with the height at each turn.`,
     media('menus/quick-race','Quick Race · Every playable course on the national map')),credits,
   [...mapRefs,'apple/Platform/Dashboard.swift']);
@@ -208,7 +209,7 @@ const areaDescriptions={
   'skyline-drive':ridgeVisits.SHEN,'peaks-of-otter':ridgeVisits.ABBT,
   'linn-cove-viaduct':ridgeVisits.LINN,'great-smoky-mountains':ridgeVisits.SMKY,
   'joshua-tree':'Hidden Valley, Skull Rock and Jumbo Rocks share a park map with the entrance roads, overlooks and campground arrivals.',
-  'southern-utah':'Valley of the Gods and Moki Dugway are separate starts in one area. Ten guided drives connect the towers, road cuts and overlooks of Cedar Mesa.',
+  'southern-utah':'Valley of the Gods and Moki Dugway are separate starts in one area. Ten guided drives connect the towers, road cuts and overlooks of Cedar Mesa. The spur to Muley Point reaches Glen Canyon National Recreation Area.',
   yosemite:'Cook’s Meadow is a playable valley loop with a ranger station and boardwalks beneath the granite walls.',
   olympic:'The playable trail follows the Hall of Mosses in the Hoh Rain Forest. Its ranger station anchors the Lost & Found cases.',
   yellowstone:'The proposed tour follows wildlife, steam and changing light. Mud Volcano Trail is already playable as a race.',
@@ -220,14 +221,14 @@ const areaDescriptions={
   'artists-drive':'From the south junction the road climbs above the fan. A separate spur reaches the Artists Palette overlook.'
 };
 const areaImages={...Object.fromEntries(Object.keys(regions).map(k=>[k,'parks/'+k])),JOTR:'places/skul-drive',VOGS:'utah/01-view',OLYM:'flight/olym-air',YOSE:'flight/yose-air',AMBO:'field/ambo',KELS:'field/kels',ARTD:'field/artd'};
-const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code,n})=>{
+const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code,n,location})=>{
   const stop=stops.find(s=>s.explore===code && code);
   const links=code==='VOGS'?[['world/stops/valley-of-the-gods','Valley of the Gods'],['world/stops/moki-dugway','Moki Dugway']]:
     stop?[[stop.key,stop.course.trail]]:id==='yellowstone'?[[courseKey('YELL'),'Mud Volcano Trail']]:
     id==='big-bend'?[['world/trips/far-west-texas','Far West Texas']]:[['world/trips/island-time','Island Time']];
-  return `<div class="area-row" id="${id}" data-search="${esc(name)}">
+  return `<div class="area-row" id="${id}" data-search="${esc(name)}" data-location="${esc(location)}">
     ${code?`<a href="/${links[0][0]}/"><img loading="lazy" src="/images/${areaImages[code]}.webp" width="3840" height="2160" alt="${esc(name)} · Explore"></a>`:''}
-    <div><h3>${num(n)} &nbsp; ${esc(name)}</h3>
+    <div><small class="park-line">${esc(location)}</small><h3>${num(n)} &nbsp; ${esc(name)}</h3>
     <p>${areaDescriptions[id]}</p><div class="world-links">${links.map(([key,label])=>related(key,label)).join('')}</div></div>
   </div>`;
 }).join('')}</div>`;

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {read,islands,trips} from './game.mjs';
-import {section as h,esc,viewLink,icon,gallery,link} from './blocks.mjs';
-import {related} from './atlas.mjs';
+import {section as h,esc,viewLink,icon,gallery,link,parkLine} from './blocks.mjs';
+import {locationFor} from './locations.mjs';
+import {pinList,related} from './atlas.mjs';
 import {guideLink} from './guide-maps.mjs';
 import {angles} from './island-angles.mjs';
 import {file,seriesIntro,surveyTabs} from './field.mjs';
@@ -68,17 +69,20 @@ export function islandMap(trip,native){
     const coords=survey.races[s.explore];
     const p=path(coords);
     const [x,y]=point(coords[0]);
-    const side=s.explore==='COCR'?-1:1;
-    const offset=s.explore==='COCR'?[-41,19]:s.explore==='HAVO'?[26,-35]:[25,-21];
-    const name={AKAK:'ʻAkaka Falls',HILO:'Hilo Bay',HAVO:'Hawaiʻi Volcanoes',COCR:'Chain of Craters'}[s.explore];
-    return `<a href="/${s.key}/" data-pin="${s.n-1}" aria-label="Open ${esc(s.name)}">
-      <title>${esc(s.name)}</title>
+    const side=s.explore==='HAVO'?1:-1;
+    const offset=s.explore==='COCR'?[-41,19]:s.explore==='HAVO'?[26,-35]:[-27,-33];
+    const title=esc(s.location+' · '+s.name);
+    return `<a href="/${s.key}/" data-pin="${s.n-1}" aria-label="Open ${title}">
+      <title>${title}</title>
       <polyline class="route-halo" points="${p}"/><polyline class="route-ink" points="${p}"/>
       <polyline class="route-target" points="${p}"/>
       <g transform="translate(${x} ${y})">
         <path d="M0 0 l${offset}" class="leader"/>
         <g transform="translate(${offset})"><circle r="20"/><text class="number" y="8">${s.n}</text>
-          <text class="label" x="${side*29}" y="8" text-anchor="${side>0?'start':'end'}">${name}</text>
+          <g text-anchor="${side>0?'start':'end'}">
+            <text class="label island-location" x="${side*29}" y="-5">${esc(s.location)}</text>
+            <text class="label" x="${side*29}" y="23">${esc(s.name)}</text>
+          </g>
         </g>
       </g></a>`;
   }).join('');
@@ -94,17 +98,14 @@ export function islandMap(trip,native){
         <text class="label" x="50" y="-18" text-anchor="middle">10 km</text></g>
     </svg></div>`;
   const plates=[['game','Game map'],['color','Satellite'],['relief','Elevation']];
-  const entries=trip.stops.map(s=>`<li><a data-pin="${s.n-1}" href="/${s.key}/">
-    <span>0${s.n}</span><strong>${esc(s.name)}</strong>
-    <small>${esc(s.label)} · ${islands[s.explore].atlas.stops.length} starts</small>${icon('next')}</a></li>`).join('');
-  const panel=(key,label)=>key==='game'?native:`<div class="map-pair local-map">
+  const panel=(key,label)=>key==='game'?native:`<div class="map-pair local-map park-stops">
     ${art(key,label+' · Eastern Hawaiʻi Island, north up')}
-    <ol class="pin-list">${entries}</ol></div>
+    ${pinList(trip,undefined,s=>' · '+islands[s.explore].atlas.stops.length+' starts')}</div>
     <p class="survey-credits">Solid lines mark the races. The dashed line follows the upper road in Explore. North is up. ${key==='color'?
       'The mosaic combines three dates. Gray marks missing land observations. '+survey.credit:
       'Shading uses the 64 m elevation grid with light from the northwest.'}
       The coastline follows the terrain grid. ${file(root+'maps/island.json','Registration')}</p>`;
-  return `<div class="island-maps">
+  return `<div class="island-maps" id="stops">
     <div class="atlas-tabs switch" role="group" aria-label="Island Time map">
       ${plates.map(([key,label],i)=>`<button type="button" data-map="${key}" aria-controls="island-${key}" aria-pressed="${i===0}">${label}</button>`).join('')}
     </div>
@@ -215,7 +216,7 @@ function survey(code){
     assert(Math.abs(points.at(-1)[0]-survey_m)<.02);
     return {key,root,grid:closest(grid),surface:rank?null:'Track',label:rank?'Alternate study':'Race study',spec:{name:title,structures:[],direction,end:mode==='stage'},
       original,points,listing:{summary},moments,map,relief,distance:points.at(-1)[0],count:points.length,measurements:root+'profiles/options.json'};
-  }));
+  }),locationFor(code));
 }
 
 // A photograph can establish an edge, silhouette or material even when
@@ -321,7 +322,7 @@ function pairs(code){
     const p=plates[k],src=typeof frame==='number'?'arrivals/'+code+'-'+frame:frame;
     assert.equal(p.stop,stop.id);
     if(typeof frame==='number')assert(islands[code].atlas.stops[frame]);
-    const picture=(url,label,alt)=>`<a href="${url}" class="frame" aria-label="Enlarge ${esc(label+' · '+name)}" data-caption="${esc(alt)}">
+    const picture=(url,label,alt)=>`<a href="${url}" class="frame" data-location="${esc(locationFor(code))}" aria-label="Enlarge ${esc(label+' · '+name)}" data-caption="${esc(alt)}">
       <img src="${url}" alt="${esc(alt)}" loading="lazy" decoding="async"><span class="expand">${icon('expand')}</span></a>`;
     const byline=p.credit+(p.date?' · '+p.date:'');
     return `<div class="visit-scene" data-scene="${k}"${i?' hidden':''}>
@@ -334,7 +335,7 @@ function pairs(code){
       <div class="survey-credits">${outside(p.page,p.title)} · ${esc(byline)} · ${outside(p.license,p.rights)} · Resized and converted to WebP.</div>
     </div>`;
   }).join('');
-  return `<figure class="visits island-pairs" id="explore-views"><div class="visit-layout">
+  return `<figure class="visits island-pairs" id="explore-views">${parkLine(locationFor(code))}<div class="visit-layout">
       <div class="visit-points"><div class="profile-top"><strong>Compare views</strong>${viewLink('this comparison')}</div>
       <select aria-label="Choose a comparison">${options}</select>
       <div role="group" aria-label="Choose a comparison">${buttons}</div></div>

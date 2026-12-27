@@ -2,7 +2,8 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {islands,read,here} from './game.mjs';
-import {esc,icon,num,viewLink} from './blocks.mjs';
+import {esc,icon,num,viewLink,parkLine} from './blocks.mjs';
+import {locationFor} from './locations.mjs';
 
 // Extract from the same pages as the game. Only the lossless map images
 // enter the static site. The simplified paths travel in each HTML file.
@@ -61,7 +62,7 @@ export function guideMap(code){
   const options=(label,key,set,active)=>`<div class="switch" role="group" aria-label="${label}">${set.map(([id,text])=>
     `<button type="button" data-${key}="${id}" aria-pressed="${id===active}">${text}</button>`).join('')}</div>`;
   return `<figure id="explore-paths" data-search="Explore paths" class="guide-board" data-area="${area.join(' ')}" data-first="${selected}">
-    <div class="guide-title"><strong>Explore paths</strong>${viewLink('this Explore path')}</div>
+    <div class="guide-title"><div>${parkLine(locationFor(code))}<strong>Explore paths</strong></div>${viewLink('this Explore path')}</div>
     <div class="guide-layout">
       <div class="guide-column">
         <div class="guide-actions">

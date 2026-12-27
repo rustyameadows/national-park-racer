@@ -199,7 +199,7 @@ dialog::backdrop{background:#0006}
 .results a{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,38%);gap:.4rem;padding:.89rem .65rem;line-height:1.25;align-items:baseline}
 .results a:hover,.results a:focus-visible{background:var(--tint)}
 .results small{font-size:.8rem;color:var(--secondary);font-variant-numeric:tabular-nums}
-.results small:last-child{text-align:end;text-wrap:balance}
+.results a>small:last-child{text-align:end;text-wrap:balance}
 .results p{font:400 1rem var(--sans);padding:1.2rem}
 #viewer{width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#080808;color:#fff}
 #viewer[open]{display:flex;flex-direction:column}
@@ -266,7 +266,7 @@ dialog::backdrop{background:#0006}
   .legend{flex:1 0 100%;line-height:1.3}
   .counter{margin-inline-end:auto}
   .results a{grid-template-columns:1.6rem 1fr}
-  .results small:last-child{grid-column:2;text-align:start}
+  .results a>small:last-child{grid-column:2;text-align:start}
   .running .folio{font-size:.77rem}
   .data table{font-size:.925rem}
   th,td{padding-inline-end:.7rem}
@@ -372,5 +372,5 @@ dialog::backdrop{background:#0006}
 }
 @media(max-width:38rem){
   .results a{grid-template-columns:1.6rem minmax(0,1fr)}
-  .results small:last-child{text-wrap:pretty}
+  .results a>small:last-child{text-wrap:pretty}
 }

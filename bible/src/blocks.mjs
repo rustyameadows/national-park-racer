@@ -1,4 +1,5 @@
 // The site is plain HTML. These helpers keep its repeatable parts consistent.
+import {imageLocation} from './locations.mjs';
 export const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export const slug = name => name.toLowerCase().replaceAll('’','').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 export const num = n => String(n).padStart(2,'0');
@@ -35,24 +36,35 @@ export function section(title,...content){
 }
 export const sub=(title,description)=>`<div><h3>${esc(title)}</h3>${p(description)}</div>`;
 export const columns=(...items)=>`<div class="columns">${items.join('')}</div>`;
-export const facts=rows=>`<dl class="facts">${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
-export const fold=(title,content,open=false,id=slug(title))=>`<details class="fold" id="${id}" data-search="${esc(title)}" ${open?'open':''}><summary>${esc(title)}</summary>${content}</details>`;
+export const facts=rows=>`<dl class="facts">${rows.map(([label,value,place])=>`<div><dt>${parkLine(place,label)}${esc(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+export const fold=(title,content,open=false,id=slug(title),place)=>`<details class="fold" id="${id}" data-search="${esc(title)}" ${open?'open':''}><summary>${place?`<span>${parkLine(place)}${esc(title)}</span>`:esc(title)}</summary>${content}</details>`;
 export function table(headers,rows,label,cls=''){
   const tr=values=>`<tr>${values.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`;
   return `<div class="data ${cls}"><table aria-label="${esc(label)}"><thead><tr>${headers.map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>`;
 }
 export const media=(src,caption,alt=caption)=>gallery([[src,caption,alt]]);
-export function gallery(images,style=''){
+export function gallery(images,style='',place){
+  const locations=images.map(([src])=>place??imageLocation(src));
   const slides=images.map(([src,caption,alt],i)=>{
     const url=photo(src);
-    return `<a href="${esc(url)}" class="frame" aria-label="Enlarge image · ${esc(caption)}" data-caption="${esc(caption)}" ${i?'hidden':''}><img src="${esc(url)}" loading="lazy" decoding="async" alt="${esc(alt||caption)}" ${url.startsWith('/images/')?'width="3840" height="2160"':''}><span class="expand">${icon('expand')}</span></a>`;
+    const label=[locations[i],caption].filter(Boolean).join(' · ');
+    return `<a href="${esc(url)}" class="frame" aria-label="Enlarge image · ${esc(label)}" data-caption="${esc(caption)}"${locations[i]?` data-location="${esc(locations[i])}"`:''} ${i?'hidden':''}><img src="${esc(url)}" loading="lazy" decoding="async" alt="${esc(alt||caption)}" ${url.startsWith('/images/')?'width="3840" height="2160"':''}><span class="expand">${icon('expand')}</span></a>`;
   }).join('');
   const controls=images.length>1?`<div class="arrows"><span class="value">01 / ${num(images.length)}</span><button type="button" data-step="-1" aria-label="Previous image">${icon('prev')}</button><button type="button" data-step="1" aria-label="Next image">${icon('next')}</button></div>`:'';
-  return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${esc(images[0][1])}</span>${controls}</figcaption></figure>`;
+  const location=style!=='race-scenes'&&locations.some(Boolean)
+    ?parkLine(locations[0])||'<small class="park-line" hidden></small>':'';
+  return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${location}<span class="description">${esc(images[0][1])}</span></span>${controls}</figcaption></figure>`;
 }
 export function video(slug,poster,caption){
   return `<figure class="movie"><video controls playsinline preload="none" poster="${photo(poster)}" width="3840" height="2160" aria-label="${esc(caption)}"><source src="/movies/${slug}.mp4" type="video/mp4"></video><figcaption>${esc(caption)} · Silent</figcaption></figure>`;
 }
 export const audio=items=>`<div class="samples">${items.map(([file,label,details])=>`<figure><figcaption><strong>${esc(label)}</strong>${esc(details)}</figcaption><audio controls preload="none" src="/sound/${file}" aria-label="${esc(label)}"></audio></figure>`).join('')}</div>`;
-export const tile=(key,src,title,caption)=>`<a class="tile" href="/${key}/"><img src="${photo(src)}" width="3840" height="2160" alt="" loading="lazy"><div><span>${esc(title)}</span>${icon('out')}</div><small>${esc(caption)}</small></a>`;
+// A few stop titles already spell out the whole park. Keep the title intact
+// and add just its state above it in that case.
+export function locationLine(place,title=''){
+  const [park,state]=place.split(' · ');
+  return state&&(title===park||title.startsWith(park+', '))?state:place;
+}
+export const parkLine=(place,title)=>place?`<small class="park-line">${esc(locationLine(place,title))}</small>`:'';
+export const tile=(key,src,title,caption,location)=>`<a class="tile" href="/${key}/"><img src="${photo(src)}" width="3840" height="2160" alt="" loading="lazy"><div><span>${parkLine(location)}${esc(title)}</span>${icon('out')}</div><small>${esc(caption)}</small></a>`;
 export const tiles=(cards)=>`<div class="tiles">${cards.join('')}</div>`;

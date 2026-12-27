@@ -1,5 +1,6 @@
 import {read} from './game.mjs';
-import {viewLink} from './blocks.mjs';
+import {viewLink,parkLine} from './blocks.mjs';
+import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
 // A plan view of the source points in the same UTM 11N frame as line.csv.
@@ -42,6 +43,7 @@ const focus=[
 const [x,y]=position(adjusted[0]);
 export function trace(){
   return `<figure class="trace" id="hidden-valley" data-search="Hidden Valley aerial" data-line="both">
+    ${parkLine(locationFor('JOTR'))}
     <div class="trace-controls"><div class="switch" role="group" aria-label="Visible lines">
       ${[['none','Photo'],['survey','Trail'],['course','Race'],['both','Both']].map(([key,label])=>`<button type="button" data-trace="${key}" aria-pressed="${key==='both'}">${label}</button>`).join('')}
     </div><span class="aerial-title"><span class="map-note">Hidden Valley · North up</span>${viewLink('this aerial view')}</span></div>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {read,courses} from '../src/game.mjs';
-import {page,section as h,media,gallery,link,columns,icon,esc,fold,viewLink} from '../src/blocks.mjs';
+import {page,section as h,media,gallery,link,columns,icon,esc,fold,viewLink,parkLine} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
 import {trace,rawDistance,raceDistance} from '../src/trace.mjs';
 import {routes,stops,available,tripRefs,national,tripCard,related,credits} from '../src/atlas.mjs';
 
@@ -20,10 +21,12 @@ const cite=(p,label)=>`<a href="${esc(p.source)}" target="_blank" rel="noreferre
 const nps=read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1];
 function comparison(name,title,real,game){
   const p=photos[name];
-  const frame=(url,caption,alt,w,h)=>`<a href="${url}" class="frame" data-caption="${esc(caption)}" aria-label="Enlarge · ${esc(caption)}">
+  const location=locationFor(name==='moki'?'VOGS':'JOTR');
+  const frame=(url,caption,alt,w,h)=>`<a href="${url}" class="frame" data-location="${esc(location)}" data-caption="${esc(caption)}" aria-label="Enlarge · ${esc(caption)}">
     <img src="${url}" alt="${esc(alt)}" width="${w}" height="${h}" ${name==='face'?'loading="eager" fetchpriority="high" decoding="sync"':'loading="lazy" decoding="async"'}>
     <span class="photo-label">${url.startsWith('/images')?'In game':'Photograph'}</span><span class="expand">${icon('expand')}</span></a>`;
   return `<figure class="match" id="view-${name}" data-search="${esc(title)}" data-layout="pair" data-gallery>
+    ${parkLine(location)}
     <div class="match-nav"><strong>${title} ${viewLink('this comparison')}</strong><div class="switch" role="group" aria-label="View ${title}">
       ${[['pair','Pair'],['slide','Slide'],['photo','Photo'],['game','Game']].map(([key,label])=>`<button type="button" data-layout-choice="${key}" aria-pressed="${key==='pair'}">${label}</button>`).join('')}
     </div></div>

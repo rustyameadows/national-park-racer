@@ -9,7 +9,7 @@
     if(cls)node.className=cls;
     return node;
   };
-  const fold=text=>text.normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const fold=text=>text.normalize('NFKD').replace(/[\u0300-\u036f'’ʻ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const fmt=n=>n.toLocaleString('en-US');
   const entries=all('[data-entry]').map(row=>({
     row, key:row.dataset.entry, title:row.querySelector('strong').textContent, text:fold(row.dataset.terms)

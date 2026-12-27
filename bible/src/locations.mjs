@@ -1,0 +1,154 @@
+// Park context for the book. Keep the game's titles, order and launch IDs.
+// The state belongs to the stop, even when the park crosses a state line.
+import assert from 'node:assert/strict';
+import {courses,read,trips} from './game.mjs';
+
+const states={
+  AZ:'Arizona',CA:'California',CO:'Colorado',HI:'Hawaiʻi',ME:'Maine',
+  NC:'North Carolina',NM:'New Mexico',TN:'Tennessee',TX:'Texas',
+  UT:'Utah',VA:'Virginia',WA:'Washington',WY:'Wyoming'
+};
+const site=(park,abbr,short=park.replace('National Park','NP').replace('National Monument','NM')
+  .replace('State Historic Park','SHP').replace('State Park','SP'))=>{
+  const state=states[abbr];
+  assert(state,park);
+  return {park,state,abbr,location:park+' · '+state,compact:short+' · '+abbr};
+};
+const ridge=JSON.parse(read('geography/fieldwork/blue-ridge/study.json')).units;
+const onRidge=(id,state)=>site(ridge.find(unit=>unit.stops.includes(id)).name,state);
+const mesa=site('Cedar Mesa','UT');
+const escalante=site('Grand Staircase-Escalante National Monument','UT','Grand Staircase-Escalante NM');
+const bigBend=site('Big Bend National Park','TX');
+const volcanoes=site('Hawaiʻi Volcanoes National Park','HI');
+const yosemite=site('Yosemite National Park','CA');
+
+// Keys are the released race / Explore codes, or a stable catalogue ID for
+// a proposal. State roads and county parks retain their own geography.
+const sites={
+  JOTR:site('Joshua Tree National Park','CA'),
+  AMBO:site('Mojave Trails National Monument','CA'),
+  KELS:site('Mojave National Preserve','CA','Mojave Preserve'),
+  ARTD:site('Death Valley National Park','CA'),
+  REDW:site('Redwood National and State Parks','CA','Redwood Nat’l & State Parks'),
+  'mendocino-headlands':site('Mendocino Headlands State Park','CA'),
+  'point-sur':site('Point Sur State Historic Park','CA'),
+  'leo-carrillo':site('Leo Carrillo State Park','CA'),
+  goosenecks:site('Goosenecks State Park','UT'),
+  VOGS:mesa,'muley-point':site('Glen Canyon National Recreation Area','UT','Glen Canyon NRA'),
+  'natural-bridges':site('Natural Bridges National Monument','UT'),
+  BRCA:site('Bryce Canyon National Park','UT'),
+  hogback:escalante,'long-canyon':escalante,
+  'burr-trail-switchbacks':site('Capitol Reef National Park','UT'),
+  'diablo-lake':site('Ross Lake National Recreation Area','WA','Ross Lake NRA'),
+  'deception-pass':site('Deception Pass State Park','WA'),
+  'ebeys-landing':site('Ebey’s Landing National Historical Reserve','WA','Ebey’s Landing Reserve'),
+  OLYM:site('Olympic National Park','WA'),
+  SHEN:onRidge('skyline-drive','VA'),ABBT:onRidge('peaks-of-otter','VA'),
+  LINN:onRidge('linn-cove-viaduct','NC'),GRSM:onRidge('great-smoky-mountains','TN'),
+  AKAK:site('ʻAkaka Falls State Park','HI'),
+  HILO:site('Liliʻuokalani Gardens, Hilo','HI','Liliʻuokalani Gardens'),
+  HAVO:volcanoes,COCR:volcanoes,
+  sequoia:site('Sequoia National Park','CA'),
+  'kings-canyon':site('Kings Canyon National Park','CA'),
+  YOSE:yosemite,'tioga-pass':yosemite,
+  'walnut-canyon':site('Walnut Canyon National Monument','AZ'),
+  SUCR:site('Sunset Crater Volcano National Monument','AZ'),
+  wupatki:site('Wupatki National Monument','AZ'),
+  'grand-canyon-south-rim':site('Grand Canyon National Park','AZ'),
+  'big-bend':bigBend,
+  ROMO:site('Rocky Mountain National Park','CO'),
+  WHSA:site('White Sands National Park','NM'),
+  YELL:site('Yellowstone National Park','WY'),
+  ACAD:site('Acadia National Park','ME'),
+  MORA:site('Mount Rainier National Park','WA'),
+  LAVO:site('Lassen Volcanic National Park','CA')
+};
+sites.SMKY=sites.GRSM;
+export function placeFor(code){
+  assert(Object.hasOwn(sites,code),'Missing park and state for '+code);
+  return sites[code];
+}
+for(const c of courses)assert.equal(placeFor(c.code).state,c.region,c.code+' race state');
+export const locationFor=code=>placeFor(code).location;
+
+// Include surveyed stops that have already shipped in the game even if the
+// proposal catalogue still omits their race and Explore codes.
+export const sheets=JSON.parse(read('bible/measurements/atlas.json'));
+const byStop=new Map(trips.flatMap(t=>t.stops.map((s,i)=>{
+  const pin=sheets[t.id].pins[i];
+  assert.equal(pin.name,s.name);
+  const code=pin.race??pin.explore??(t.id==='far-west-texas'?'big-bend':s.id);
+  return [s.id,placeFor(code)];
+})));
+export const stopLocation=id=>byStop.get(id).location;
+
+// Only identify photographs with a recorded location. Cast renders, general
+// menu captures and recordings of multiple races have no single park.
+const surveyCodes={amboy:'AMBO',kelso:'KELS',artists:'ARTD'};
+export function imageLocation(src){
+  if(src==='utah/02-view')return locationFor('muley-point');
+  if(src.startsWith('utah/')||src==='field/moki')return locationFor('VOGS');
+  if(/^(?:study|tricks|freestyle)\/|^field\/(?:face|fork|jump-|sand-)|^(?:flight|places)\/(?:skul|jumb)-/.test(src))return locationFor('JOTR');
+  const survey=src.match(/^\/surveys\/([^/]+)\/fieldmap\.webp$/);
+  if(survey)return locationFor(surveyCodes[survey[1]]);
+  const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
+  if(menu)return stopLocation(menu[1]);
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  return sites[code]?.location;
+}
+
+// Layout boxes on each native 754 × 486 sheet. Pin positions remain exactly
+// as drawn by the game. The optional shorter line identifies a trail or a
+// landmark when the stop already names its parent park.
+const labels={
+  'joshua-tree':[84,365,278,'Hidden Valley'],
+  'amboy-crater':[76,302,326],
+  'kelso-dunes':[457,239,279],
+  'artists-drive':[16,67,280,'Artists Drive'],
+  redwood:[316,57,333,'Lady Bird Johnson Grove'],
+  'mendocino-headlands':[324,145,325],
+  'point-sur':[386,277,302,'Point Sur'],
+  'leo-carrillo':[177,377,259,'Leo Carrillo'],
+
+  goosenecks:[100,375,244,'Goosenecks'],
+  'valley-of-the-gods':[444,304,209],
+  'moki-dugway':[167,298,176],
+  'natural-bridges':[10,68,302,'Natural Bridges'],
+  'bryce-canyon':[24,334,275,'Navajo Loop'],
+  hogback:[41,145,382,'The Hogback'],
+  'long-canyon':[259,91,382,'Long Canyon'],
+  'burr-trail-switchbacks':[466,224,274,'Burr Trail Switchbacks'],
+
+  'diablo-lake':[375,68,354,'Diablo Lake'],
+  'deception-pass':[39,173,295],
+  'ebeys-landing':[374,258,362],
+  olympic:[186,329,269,'Hall of Mosses'],
+  'skyline-drive':[447,18,286,'Skyline Drive'],
+  'peaks-of-otter':[521,177,221],
+  'linn-cove-viaduct':[12,317,267],
+  'great-smoky-mountains':[188,395,366,'Fighting Creek Nature Trail'],
+
+  'akaka-falls':[111,45,251],
+  'hilo-bay':[447,104,263],
+  'hawaii-volcanoes':[12,309,293,'Crater Rim Drive'],
+  'chain-of-craters':[96,379,298],
+  sequoia:[162,392,259],
+  'kings-canyon':[144,333,282],
+  'yosemite-valley':[14,102,258],
+  'tioga-pass':[378,66,262],
+
+  'walnut-canyon':[93,383,324],
+  'sunset-crater':[44,304,375,'Lava Flow Trail'],
+  wupatki:[465,205,278],
+  'grand-canyon-south-rim':[297,67,310,'South Rim'],
+  'boquillas-canyon':[495,178,243],
+  'chisos-basin':[248,133,233],
+  'ross-maxwell':[276,254,261],
+  'santa-elena-canyon':[24,310,247]
+};
+export function stopContext(stop){
+  const [x,y,w,mapName=stop.name]=labels[stop.id];
+  const place=byStop.get(stop.id);
+  const mapLocation=stop.id==='ebeys-landing'?place.park+' · '+place.abbr:place.location;
+  return {...place,captionBox:[x,y,w],mapName,mapLocation};
+}

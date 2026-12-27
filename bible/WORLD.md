@@ -70,12 +70,31 @@ REFRESH=1 node bible/tools/export.mjs field
 
 The offscreen map pass uses a temporary copy of the native map drawing source with the active pin cleared. Hover and focus move the selection on the page. The thirteen exported sheets are 4524 × 2916. The field plates are 3840 × 2160.
 
-[Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/#stops) uses a second sheet with its labels drawn by the book. The original sheet stays in the national directory. The [park names and label positions](src/atlas.mjs) follow the [three park units in the study](../docs/road-trips/research/trip/blue-ridge-run/brief.md). Each stop uses the state of its race, so Peaks of Otter and Linn Cove show different states on the same parkway. To refresh only this background, use the same game build as the pin measurements.
+### Park and state labels
+
+The [directory](http://127.0.0.1:4178/world/map/#itineraries) and each itinerary use the same two-line labels. The original game sheet is available under **Map credits**. The game still supplies the art, shield positions, stop order and destinations. The book draws the text so it stays sharp at any zoom. The pin and its label open the same page.
+
+1. Check the actual start or landmark against the field study and the responsible agency's map. Use the state at that point. A trip can cross several parks, and one park can cross a state line. On [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/#stops), the [three units](../geography/fieldwork/blue-ridge/study.json) include two Blue Ridge Parkway stops, one in Virginia and the other in North Carolina.
+2. Add the full place name and state in [locations.mjs](src/locations.mjs). Use the game code where one exists and the catalogue ID for a preview. Include a compact name for narrow maps when needed. Keep the stop, race and Explore titles in their own records. A stop that spells out the entire park needs only the state above its title.
+3. Set each label's left edge, top edge and width on the native 754 × 486 sheet. A short second line can identify the local landmark. Place the box beside its shield, clear of the other shields, route, compass and scale. Add a location for any new photo series with known camera positions. Leave general menus and multi-park footage unassigned.
+4. Refresh the backgrounds with the matching game build. Use the trip ID in place of `all` to refresh one. The exporter checks the measured pin positions and race and Explore destinations before writing the images.
 
 ```sh
-bash bible/tools/studio.sh --map-base blue-ridge-run
-cwebp -quiet -sharp_yuv -q 92 -m 5 bible/.work/studio/blue-ridge-run-base.png -o bible/atlas/blue-ridge-run-base.webp
+bash bible/tools/studio.sh --map-base all
+node bible/tools/atlas.mjs --bases
+node bible/verify.mjs --live
 ```
+
+Review the full map, its directory card and the narrow layout. Check the original and compact names, the route between stops, the linked page and search results. Island Time also has independent satellite and elevation views.
+
+Some stops require a more specific source than the trip title.
+
+- [Diablo Lake](https://www.nps.gov/places/diablo-lake-overlook.htm) is in Ross Lake National Recreation Area. [Ebey’s Landing](https://www.nps.gov/ebla/index.htm) is a national historical reserve.
+- [Point Sur](https://www.parks.ca.gov/?page_id=565) is a state historic park. The [Redwood grove](https://www.nps.gov/places/lbjtrailhead.htm) uses the joint national and state park name.
+- [Valley of the Gods](https://www.blm.gov/visit/valley-gods) and Moki Dugway share the Cedar Mesa landscape. The [Muley Point overlook](https://www.nps.gov/glca/planyourvisit/muley-point.htm) has its own Glen Canyon National Recreation Area label. Compare the [BLM Utah boundaries](https://gis.blm.gov/utarcgis/rest/services/NLCS/BLM_UT_NMNCA/MapServer/1) with the actual coordinates when naming a monument.
+- The Hilo Bay race circles the county’s [Liliʻuokalani Gardens](https://www.parks.hawaiicounty.gov/Home/Components/FacilityDirectory/FacilityDirectory/574/3283). The [local study](../docs/road-trips/research/hilo-bay/brief.md) shows how the Explore drive extends along the peninsula.
+
+### Skull Rock sculpture
 
 The rotatable study samples the original [sculpture](../web/gpu/parks/skull/art/skull.cpp) at its base and carved stages. It uses a 9 cm grid and surface nets to illustrate the two fields. The [game mesh generator](../web/gpu/parks/skull/src/form.py) separately applies surface detail, placement and simplification. The study writes only to the bible.
 

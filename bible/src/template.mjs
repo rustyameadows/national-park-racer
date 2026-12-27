@@ -1,4 +1,4 @@
-import {esc, icon, num, slug} from './blocks.mjs';
+import {esc, icon, num, slug, locationLine, parkLine} from './blocks.mjs';
 
 const rootURL = 'https://github.com/rustyameadows/national-park-racer/blob/';
 export const url = p => p.key ? '/'+p.key+'/' : '/';
@@ -6,7 +6,10 @@ const ctl = (action,label,glyph)=>`<button class="tool ${action}" type="button" 
 
 function bookNav(chapters,page){
   const anchor=p=>`<a href="${url(p)}"${p===page?' aria-current="page"':''}`;
-  const row=p=>`${anchor(p)}>${esc(p.nav??p.title)}</a>`;
+  const row=p=>{
+    const name=p.nav??p.title;
+    return `${anchor(p)}>${parkLine(p.location,name)}${p.stop?p.stop+'. ':''}${esc(name)}</a>`;
+  };
   return chapters.map(chapter=>{
     const {name,number,overview,items}=chapter;
     let body=items.filter(p=>!p.group&&(!p.kind||p.kind==='Index')).map(row).join('');
@@ -15,7 +18,7 @@ function bookNav(chapters,page){
       const branches=journeys.map(p=>{
         const entries=items.filter(s=>s.trip===p.trip&&s.stop);
         return `<details class="karts journey"${p===page||entries.includes(page)?' open':''}>
-          <summary>${esc(p.title)}</summary>${anchor(p)}>Itinerary</a>${entries.map(s=>`${anchor(s)}>${s.stop}. ${esc(s.nav??s.title)}</a>`).join('')}</details>`;
+          <summary>${esc(p.title)}</summary>${anchor(p)}>Itinerary</a>${entries.map(row).join('')}</details>`;
       }).join('');
       const others=items.filter(p=>p.kind==='Circuit'&&!p.trip);
       body+=`<details class="karts journeys"${page.trip?' open':''}><summary>Trips & stops</summary>${branches}</details>
@@ -36,13 +39,14 @@ function bookNav(chapters,page){
 }
 function step(target,dir){
   const name = dir==='prev' ? 'Previous page':'Next page';
-  return target ? `<a class="tool" rel="${dir}" href="${url(target)}" aria-label="${esc(name+' · '+target.title)}" title="${esc(target.title)}">${icon(dir)}</a>`
+  const title=[target?.location,target?.title].filter(Boolean).join(' · ');
+  return target ? `<a class="tool" rel="${dir}" href="${url(target)}" aria-label="${esc(name+' · '+title)}" title="${esc(title)}">${icon(dir)}</a>`
     : `<span class="tool disabled" aria-hidden="true">${icon(dir)}</span>`;
 }
 function turn(target,dir){
   if(!target) return '<span></span>';
   const label = target.kind ?? (target.number ? num(target.number) : 'Chapter '+num(target.chapter.number));
-  return `<a href="${url(target)}"><small>${dir==='prev'?'Previous':'Next'} · ${label}</small><div>${dir==='prev'?icon('prev'):''}${esc(target.title)}${dir==='next'?icon('next'):''}</div></a>`;
+  return `<a href="${url(target)}"><small>${dir==='prev'?'Previous':'Next'} · ${label}</small>${parkLine(target.location,target.title)}<div>${dir==='prev'?icon('prev'):''}${esc(target.title)}${dir==='next'?icon('next'):''}</div></a>`;
 }
 
 export function documentHTML(chapters,page,revision,version,hasAllo,count){
@@ -94,7 +98,7 @@ ${page.key==='world/real-places'?'<script defer src="/stone.js"></script>':''}
       <a href="${url(chapter.overview)}" class="trail"><span>${num(chapter.number)}</span>${esc(chapter.name)}</a>
       <div class="steps">${ctl('copy','Copy page link','copy')}<span class="folio">${folio}</span>${step(prev,'prev')}${step(next,'next')}</div>
     </div>
-    <header class="headline">${page.location?`<div class="park-line">${esc(page.location)}</div>`:''}<h1 ${title.length>35?'class="long"':''}>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>
+    <header class="headline">${page.location?`<div class="park-line">${esc(locationLine(page.location,title))}</div>`:''}<h1 ${title.length>35?'class="long"':''}>${esc(title)}</h1><p class="lead">${esc(lead)}</p></header>
     <div class="story">${body}</div>
     ${sources?`<details class="sources"><summary>Game sources</summary><div>${sources}</div></details>`:''}
     <nav aria-label="Turn page" class="turn">${turn(prev,'prev')}${turn(next,'next')}</nav>

@@ -104,12 +104,23 @@ async page=>{
   check(pt===await x(),'restore position');
   const paths=await page.evaluate(()=>window.bookIndex.filter(p=>p.chapter==='The World').map(p=>p.path));
   await go('');
-  for(const [term,path] of [['Skull Rock','/world/real-places/#view-face'],['Artists Drive','/world/courses/artd/'],['Canyon Country','/world/trips/canyon-country/'],['Hilo Bay','/world/stops/hilo-bay/'],['Moki Dugway','/world/stops/moki-dugway/']]){
+  for(const [term,path] of [['Skull Rock','/world/real-places/#view-face'],['Artists Drive','/world/courses/artd/'],['Canyon Country','/world/trips/canyon-country/'],
+      ['Hilo Bay','/world/courses/hilo/'],['Hawaii Volcanoes','/world/courses/havo/'],['Peaks of Otter','/world/courses/abbt/'],
+      ['Mojave Trails','/world/courses/ambo/'],['Moki Dugway','/world/stops/moki-dugway/']]){
     await page.keyboard.press('/');
     await page.locator('#finder input').fill(term);
     check(await page.locator('#finder .results a').first().getAttribute('href')===path,'search '+term);
     await page.keyboard.press('Escape');
   }
+  await page.keyboard.press('/');
+  await page.locator('#finder input').fill('Blue Ridge Parkway');
+  const results=await page.locator('#finder .results a').evaluateAll(as=>as.slice(0,4).map(a=>a.getAttribute('href')+' '+a.querySelector('.park-line')?.textContent));
+  for(const [key,state] of [['courses/abbt/','Virginia'],['courses/linn/','North Carolina'],['areas/#peaks-of-otter','Virginia'],['areas/#linn-cove-viaduct','North Carolina']]){
+    check(results.includes('/world/'+key+' Blue Ridge Parkway · '+state),'Parkway search '+key);
+  }
+  check(await page.locator('#finder .results a[href^="/world/courses/"]').evaluateAll(rows=>
+    rows.filter(a=>a.pathname!=='/world/courses/').length)===2,'Parkway search included another park');
+  await page.keyboard.press('Escape');
   report.layouts=0;
   for(const width of [320,482,1120,1440,3840]){
     await page.setViewportSize({width,height:width===3840?2160:860});
@@ -136,6 +147,21 @@ async page=>{
           if(!plate.clientWidth)continue;
           const links=plate.querySelectorAll('a[data-pin]');
           if(!links.length||!Array.from(links).every(a=>a.getBoundingClientRect().width>0))issues.push('pins');
+          for(const a of links){
+            const row=plate.parentElement.querySelector('ol [data-pin="'+a.dataset.pin+'"]');
+            const where=row?.querySelector('.park-line')?.textContent;
+            if(!where||!a.getAttribute('aria-label').includes(where)||row.getAttribute('href')!==a.getAttribute('href'))issues.push('pin and row differ '+a.dataset.pin);
+          }
+        }
+        for(const caption of document.querySelectorAll('.map-caption')){
+          if(!caption.getClientRects().length)continue;
+          const width=caption.querySelector('rect').getBBox().width;
+          const text=Array.from(caption.querySelectorAll('text')).filter(t=>t.getClientRects().length);
+          if(text.length!==2)issues.push('expected two lines');
+          for(const line of text){
+            const box=line.getBBox();
+            if(box.x<3||box.x+box.width>width-3)issues.push('map label fit '+line.textContent);
+          }
         }
         return issues;
       });

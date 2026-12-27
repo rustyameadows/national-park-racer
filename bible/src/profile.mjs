@@ -3,7 +3,8 @@ import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {esc,num,viewLink,gallery} from './blocks.mjs';
+import {esc,num,viewLink,gallery,parkLine} from './blocks.mjs';
+import {locationFor} from './locations.mjs';
 import assert from 'node:assert/strict';
 
 const plans=JSON.parse(read('bible/measurements/island-plans.json'));
@@ -96,6 +97,7 @@ export function routeView(c){
   const choices=stage?names.map((name,i)=>[marks[i],num(i+1)+' '+name]):[[0,'Start'],[order.indexOf(low),'Low point'],[order.indexOf(high),'High point']];
   choices.push([rows.length-1,stage?'Finish':'End of lap']);
   return `<figure class="route-study" id="profile"${camera?' data-tour=""':''} data-samples="${JSON.stringify(rows)}" data-sectors="${esc(JSON.stringify(marks.map((index,i)=>[index,names[i]])))}">
+    ${parkLine(locationFor(c.code)+' · '+(c.stage?c.name:c.trail))}
     <div class="route-chart">
       <div>${map}<div class="map-note course-note">${layers}
         ${plan?'<span data-game-note>In-game overhead · North up</span>':''}

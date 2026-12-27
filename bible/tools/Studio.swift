@@ -112,13 +112,19 @@ struct Studio {
                 }
             }
             if let option = args.firstIndex(of:"--map-base") {
-                guard let name = args.dropFirst(option+1).first,
-                      let index = catalog.trips.firstIndex(where:{ $0.id == name }) else {
-                    throw ParkContentError.invalid("Expected a trip ID after --map-base")
+                guard let name = args.dropFirst(option+1).first else {
+                    throw ParkContentError.invalid("Expected a trip ID or all after --map-base")
                 }
                 roads.open(.trips)
-                roads.openTrip(index)
-                try record(name+"-base")
+                for (index,trip) in catalog.trips.enumerated() where name=="all" || trip.id==name {
+                    roads.openTrip(index)
+                    try record(trip.id+"-base")
+                }
+                guard !sheets.isEmpty else { throw ParkContentError.invalid(name) }
+                // Label positions must refer to the exact shields rendered here.
+                let encoder=JSONEncoder()
+                encoder.outputFormatting = [.sortedKeys]
+                try encoder.encode(sheets).write(to:dest.appendingPathComponent("map-bases.json"))
                 return
             }
             for (section, key) in [(RoadTrips.Section.trips,"trips"),(.races,"courses"),(.explore,"areas")] {

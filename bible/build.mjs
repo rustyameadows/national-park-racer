@@ -103,11 +103,16 @@ for(const page of pages){
   for(const [,to] of page.html.matchAll(/href="(\/[^"#]*\/)(?:#[^"]+)?"/g)){
     assert(pages.some(p=>url(p)===to),page.key+' → '+to);
   }
-  const subjects=[...page.html.matchAll(/id="([^"]+)" data-search="([^"]+)"/g)].map(([,id,name])=>({
-    id, title:name.replaceAll('&amp;','&').replaceAll('&quot;','"')
+  const subjects=[...page.html.matchAll(/id="([^"]+)" data-search="([^"]+)"(?: data-location="([^"]+)")?/g)].map(([,id,name,location])=>({
+    id, title:name.replaceAll('&amp;','&').replaceAll('&quot;','"'),location:location?.replaceAll('&amp;','&')
   }));
-  const content=(page.lead+' '+page.html).replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
-  search.push({path:url(page),title:page.title,alias:page.alias,chapter:page.chapter.name,
+  // A cross-link to another stop on this trip does not put the current race
+  // in that park. Index the whole route only on the itinerary and directory.
+  const article=page.stop?page.html
+    .replace(/<ol class="stop-order">[\s\S]*?<\/ol>/g,' ')
+    .replace(/<div class="map-pair local-map [\s\S]*?<\/ol><\/div>/g,' '):page.html;
+  const content=(page.lead+' '+article).replace(/<[^>]*>/g,' ').replaceAll('&amp;','&').replace(/\s+/g,' ').trim();
+  search.push({path:url(page),title:page.title,alias:page.alias,location:page.location??page.searchPlace,chapter:page.chapter.name,
     overview:page===page.chapter.overview,number:page.number,kind:page.kind,content,subjects});
   write(join(page.key,'index.html'),html);
 }

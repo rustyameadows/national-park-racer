@@ -29,6 +29,8 @@
 .plate{position:relative;min-width:0}
 .plate img,.plate svg{display:block;width:100%;height:auto}
 .plate svg{position:absolute;inset:0}
+.plate.loading-sheet{background:var(--tint);border-radius:2.4% / 3.7%}
+.plate.loading-sheet svg{visibility:hidden}
 .plate a{cursor:pointer;fill:transparent;outline:none}
 .plate .lit{display:none;pointer-events:none}
 .plate .lit path{fill:#ffc939;stroke:#d24421;stroke-width:3.3}
@@ -54,7 +56,7 @@
 .map-caption text{fill:#245a51;font:520 14.5px var(--sans);pointer-events:none}
 .map-caption text:last-child{fill:#134a47;font-size:18px;font-weight:690}
 .map-caption .compact-name{display:none}
-.park-stops .plate{container-type:inline-size;align-self:center}
+.park-stops .plate,.trip-entry .plate{container-type:inline-size;align-self:center}
 @container (max-width:32rem){
   .map-caption text:first-of-type{display:none}
   .map-caption .compact-name{display:block;font-size:18px}
@@ -64,10 +66,28 @@
 .park-stops .pin-list a>span,.park-stops .pin-list a>.icon{grid-row:2}
 .park-stops .pin-list strong{grid-area:2/2}
 .park-stops .pin-list small{grid-row:3}
-.park-stops .pin-list .park-line{grid-row:1;color:#414141;font-weight:485;font-size:clamp(.82rem,.94vw,.96rem);line-height:1.25;text-wrap:pretty}
+.park-stops .pin-list .park-line{grid-row:1;color:#414141;font-weight:485;font-size:clamp(.82rem,.94vw,.96rem);line-height:1.25}
 .headline .park-line{font-size:clamp(1.04rem,1.25vw,1.35rem);font-weight:500;color:#444;margin-bottom:.62rem}
-.national-courses .pin-list a{font-size:.91rem;min-height:1.955rem;padding-block:.32rem}
-.national-courses .plate{align-self:center}
+.park-line{display:block;text-wrap:balance;font:440 .86rem/1.29 var(--sans);color:var(--secondary)}
+.karts a:has(.park-line){display:block;padding-block:.52rem}
+.karts a .park-line{font-size:.765rem;line-height:1.22;margin-bottom:.16rem}
+.turn .park-line{margin-top:.4rem}
+.results .park-line,.fold>summary .park-line,.archive-place .park-line{margin:0 0 .22rem}
+figure>.park-line{margin-bottom:.58rem}
+.record-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.25rem}
+.record-courses a{display:block;line-height:1.25;text-decoration:none}
+.record-courses a span{text-decoration:underline;text-decoration-color:#aaa}
+.record-courses a:hover span{text-decoration-color:currentColor}
+.record-courses .park-line,.facts dt .park-line,.data .park-line{margin-bottom:.28rem}
+.gallery .park-line{color:#414141;font-weight:495;margin-bottom:.18rem}
+.headline:has(.park-line)+.story>.place-path+.gallery .park-line,.course-entry .gallery .park-line{display:none}
+.national .pin-list a{padding-block:.56rem}
+.national .park-line{font-size:.81rem;margin-bottom:.17rem}
+.national-courses .pin-list a{font-size:.94rem}
+@media screen and (min-width:70.01rem) and (min-height:34rem){
+  .national .plate{position:sticky;top:1.4rem}
+}
+.tile div .park-line{margin:0 0 .24rem;font-size:.84rem}
 .map-details,.map-note,.map-credit,.map-credit p{font:400 .875rem/1.42 var(--sans);color:var(--secondary)}
 .map-details{margin-block-start:.86rem;justify-content:space-between;gap:.52rem}
 .map-details a{color:var(--ink);font-weight:500}
@@ -78,6 +98,8 @@
 .map-credit summary:after{content:"+";margin-left:.4rem}
 .map-credit[open] summary:after{content:"−"}
 .map-credit p{max-width:83ch;margin-top:.55rem}
+.map-credit a{text-decoration:underline}
+.map-credit .icon{width:.9em;height:.9em}
 .world .tiles:has(>:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 .world .tiles:has(>:only-child){grid-template-columns:minmax(0,1fr)}
 .world .tiles:has(>:only-child) .tile{display:grid;grid-template-columns:40% 1fr;grid-template-rows:1fr 1fr;column-gap:1.2rem;align-items:end}
@@ -86,11 +108,15 @@
 .trip-cards{display:grid;grid-template-columns:1fr 1fr;gap:2.8rem 1.6rem}
 .trip-entry{min-width:0}
 .trip-entry-name{display:block}
-.trip-entry-name img{width:100%;margin-bottom:.95rem}
+.trip-entry-name .plate{margin-bottom:.95rem}
 .trip-entry-name strong{display:flex;align-items:center;justify-content:space-between;margin-top:.18em;font-size:clamp(1.4rem,2vw,1.9rem);line-height:1.2;letter-spacing:-.02em;font-weight:570}
 .trip-entry-name .icon{width:.8em}
-.stop-order{margin-top:.55em;font:420 clamp(1.13rem,1.34vw,1.32rem)/1.4 var(--book)}
-.stop-order span{font:400 .85em var(--sans);color:#888}
+.stop-order{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0 0;padding:0;column-gap:1.4rem}
+.stop-order a{display:flex;gap:.72rem;padding-block:.65rem;border-top:1px solid var(--rule);font:420 1.2rem/1.19 var(--book)}
+.stop-order span{font:420 .8rem/1.37 var(--sans);color:var(--secondary);font-variant-numeric:tabular-nums}
+.stop-order .park-line,.area-row .park-line{margin-bottom:.22rem}
+.trip-entry .stop-order{grid-template-columns:1fr}
+.trip-entry .stop-order a{padding-block:.53rem}
 .area-row{display:flex;align-items:center;gap:2rem;border-top:1px solid var(--rule);padding-block:1.55rem}
 .area-row>a{width:35%;flex:none}
 .area-row img{width:100%}
@@ -206,7 +232,7 @@
   .national-courses .pin-list{grid-template-columns:1fr 1fr;grid-auto-rows:auto;column-gap:1rem}
   .national-courses .pin-list li:last-child{border-bottom:0}
   .national-courses{grid-template-columns:auto}
-  .national-courses .plate{width:100%}
+  .national-courses .plate{width:100%;position:relative;top:auto}
   .world-start .national{margin-top:0}
   .chapter-shortcuts{justify-content:flex-start;margin-bottom:1rem}
 }
@@ -219,6 +245,13 @@
   .match-tip{display:none}
 }
 @media(max-width:44rem){
+  .assignments :is(table,thead,tbody){display:block}
+  .assignments tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:.65rem;border-bottom:1px solid var(--rule)}
+  .data.assignments tr>*{border:0;padding:.55rem 0;min-width:0}
+  .assignments thead th:first-child{position:absolute;clip-path:inset(50%)}
+  .data.assignments th[scope=row]{grid-column:1/-1;padding:1rem 0 0}
+  .data.assignments td{padding-bottom:1rem}
+  .data.assignments td .park-line{font-size:.81rem}
   .trip-cards,.arrivals{grid-template-columns:1fr;gap:1.65rem}
   .arrivals{gap:.8rem}
   .map-pair{gap:.85rem}
@@ -238,6 +271,7 @@
   .directory-links{align-items:start;flex-direction:column}
 }
 @media(max-width:33rem){
+  .stop-order,.national .pin-list{grid-template-columns:minmax(0,1fr)}
   .local-map .pin-list{grid-template-columns:auto}
   .local-map .pin-list a{padding-block:.72rem;gap:.25rem .8rem;font-size:1.05rem}
   .chapter-shortcuts .forward{font-size:.93rem}
@@ -271,5 +305,5 @@
   .trace-controls,.trace-focus,.map-credit,.atlas-tabs,.match-nav .switch,.match-tip,.elevation input{display:none}
   .map-pair,.match,.route-chart{break-inside:avoid}
   .plate svg{display:none}
-  .park-stops .plate svg{display:block}
+  .park-stops .plate svg,.trip-entry .plate svg{display:block}
 }

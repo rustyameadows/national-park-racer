@@ -1,5 +1,6 @@
 import {courses} from '../src/game.mjs';
-import {page,section as h,media,gallery,link,facts,esc,columns,sub,slug} from '../src/blocks.mjs';
+import {page,section as h,media,gallery,link,facts,esc,columns,sub,slug,parkLine} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
 const race='apple/Parkbound/RaceSession.swift';
 
 import {lineNotes} from './course-notes.mjs';
@@ -7,7 +8,7 @@ function guide(c){
   const code=c.code.toLowerCase();
   const pin=([x,y],end)=>`<circle cx="${x}" cy="${y}" r="4.2" stroke="currentColor" stroke-width="1.8" fill="${end?'white':'currentColor'}"/>`;
   const svg=`<svg viewBox="0 0 168 104" role="img" aria-label="${c.name} course shape"><path d="${c.path}" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round" fill="none"/>${pin(c.first,false)}${c.stage?pin(c.last,true):''}</svg>`;
-  return `<details class="fold course-entry" id="${code}" data-search="${esc(c.name+' · '+c.trail)}"><summary>${svg}<span>${esc(c.name)}<small>${esc(c.trail)} · ${c.region}</small></span><span>${c.miles} mi<small>${c.stage?'Stage':'Per lap'}</small></span></summary>
+  return `<details class="fold course-entry" id="${code}" data-search="${esc(c.name+' · '+c.trail)}"><summary>${svg}<span>${parkLine(locationFor(c.code),c.name)}${esc(c.name)}<small>${esc(c.trail)}</small></span><span>${c.miles} mi<small>${c.stage?'Stage':'Per lap'}</small></span></summary>
   ${media('races/'+code+'-motion',c.name+' · '+c.trail)}<p>${lineNotes[c.code]}</p>
   <p class="locator">Local weather · ${c.forecast}<a href="/world/courses/${code}/">Course map & elevation</a></p></details>`;
 }

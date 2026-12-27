@@ -1,5 +1,6 @@
 import {guideLink} from '../src/guide-maps.mjs';
 import {cases} from '../src/game.mjs';
+import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
 const session='apple/Parkbound/ExploreSession.swift', drive='apple/Parkbound/Drive.swift',
@@ -22,7 +23,7 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['Guided visit','Follow the route automatically. Look around at a stop to pause the countdown. Take over with movement or resume the guide with G or a tap of D-pad down.']
     ])),
   h('Finding a route',
-    'M or View opens the map. A pin gives a straight bearing to the destination. The path around a boulder is up to the driver. On a local trail map, red traces the guided loop and teal traces the way you came.',
+    `Browse ${link('world/areas','Explore areas by park and state')}. In the game, M or View opens the map. A pin gives a straight bearing to the destination. The path around a boulder is up to the driver. On a local trail map, red traces the guided loop and teal traces the way you came.`,
     gallery([
       ['menus/smky-visit','Great Smoky Mountains · Opening at Grotto Falls.'],
       ['ridge/linn-05-hud','Linn Cove · The lower trail beneath the Parkway.'],
@@ -149,7 +150,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
-    `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.title+' · '+c.visitor,p('“'+esc(c.letter)+'”')+facts([['Clue',esc(c.clue)]]))).join('')}</div>`),
+    `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.title+' · '+c.visitor,p('“'+esc(c.letter)+'”')+facts([['Clue',esc(c.clue)]]),false,undefined,locationFor(c.code))).join('')}</div>`),
   h('Back at the window',
     `The journal records the return. Each visitor story has its own ${link('progression/patches','patch and thank-you letter')}. The same bag holds ordinary finds and case objects, so you can finish several errands in one trip.`),
   [session,book,'apple/Platform/FieldbookView.swift','apple/README.md']);

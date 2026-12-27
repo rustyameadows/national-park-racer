@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {courses,trips,ridge,islands} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
-import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold} from '../src/blocks.mjs';
+import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold,parkLine} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
 
 const gpu=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-gpu.json',import.meta.url)));
 const live=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-4k.json',import.meta.url)));
@@ -23,11 +24,11 @@ function liveRow(place,m){
 function liveTiming(){
   const raceRows=live.races.flatMap(({code,solo,split})=>{
     const title=courses.find(c=>c.code===code).name;
-    return [liveRow(link(courseKey(code),title),solo),liveRow(title+' · Split',split)];
+    return [liveRow(parkLine(locationFor(code))+link(courseKey(code),title),solo),liveRow(title+' · Split',split)];
   });
   const drives=live.guides.map(g=>{
     const {race}=run.stops.find(s=>s.explore===g.code);
-    return liveRow(link(courseKey(race)+'#image-'+g.code.toLowerCase()+'-'+g.stop,g.name),g);
+    return liveRow(parkLine(locationFor(g.code))+link(courseKey(race)+'#image-'+g.code.toLowerCase()+'-'+g.stop,g.name),g);
   });
   function cost(place,m) {
     assert(m.frames>=45 && m.p50>0 && m.p50<=m.p90);
@@ -36,7 +37,7 @@ function liveTiming(){
   const costs=gpu.races.flatMap(({code,solo,split})=>{
     const title=courses.find(c=>c.code===code).name;
     assert(solo.frames===120 && solo.p90<=solo.p95 && solo.p95<=solo.p99);
-    return [cost(link(courseKey(code),title),solo),cost(title+' · Split',split)];
+    return [cost(parkLine(locationFor(code))+link(courseKey(code),title),solo),cost(title+' · Split',split)];
   });
   const headers=['Run','FPS','Median (ms)','95th (ms)'];
   const prior=live.revision!==gpu.revision;
@@ -59,9 +60,9 @@ function islandTimings(){
   const data=read('island-time-gpu'),motion=read('island-explore-motion');
   assert.deepEqual(data.races.map(s=>s.code),Object.keys(islands));
   assert(data.width===3840&&data.height===2160&&/^[a-f0-9]{40}$/.test(data.revision));
-  const departure=(code,i,name)=>link(courseKey(code)+'#image-'+code.toLowerCase()+'-'+i,name);
+  const departure=(code,i,name)=>parkLine(locationFor(code))+link(courseKey(code)+'#image-'+code.toLowerCase()+'-'+i,name);
   const racing=data.races.map(({code,solo,split})=>[
-    link(courseKey(code),islands[code].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
+    parkLine(locationFor(code))+link(courseKey(code),islands[code].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
     split.p50.toFixed(1),split.p90.toFixed(1)
   ]);
   const tours=data.guides.map(({code,stop,name,frames,p50,p95,p99})=>{

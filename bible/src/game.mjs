@@ -98,10 +98,10 @@ function challenges(key){
   assert(found.length && found.every(x=>x.detail) && new Set(found.map(x=>x.id)).size===found.length);
   return found;
 }
-export const passports = [['Joshua Tree','goals'],['Southern Utah','utahGoals'],['Amboy Crater','amboyGoals'],
-  ['Kelso Dunes','kelsoGoals'],['Artists Drive','artistsGoals'],['Skyline Drive','skylineGoals'],
-  ['Peaks of Otter','otterGoals'],['Linn Cove','linnGoals'],['Great Smoky Mountains','smokiesGoals'],
-  ...Object.entries(islands).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals'])].map(([name,key])=>({name,goals:challenges(key)}));
+export const passports = [['Joshua Tree','goals','JOTR'],['Southern Utah','utahGoals','VOGS'],['Amboy Crater','amboyGoals','AMBO'],
+  ['Kelso Dunes','kelsoGoals','KELS'],['Artists Drive','artistsGoals','ARTD'],['Skyline Drive','skylineGoals','SHEN'],
+  ['Peaks of Otter','otterGoals','ABBT'],['Linn Cove','linnGoals','LINN'],['Great Smoky Mountains','smokiesGoals','SMKY'],
+  ...Object.entries(islands).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals',code])].map(([name,key,code])=>({name,code,goals:challenges(key)}));
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');

@@ -49,10 +49,12 @@
     }
     target.scrollIntoView({block:'start'});
   }
-  const foldText = s=>s.normalize('NFD').toLowerCase().replace(/[’'\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const pages=index.map(p=>({...p,name:foldText(p.title),alias:foldText(p.alias||''),
-    all:foldText([p.title,p.alias,p.chapter,p.content].join(' ')),
-    subjects:p.subjects.map(s=>({...s,name:foldText(s.title)}))}));
+  const foldText = s=>s.normalize('NFD').toLowerCase().replace(/[’'ʻ\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const keys=p=>[p.title,...[p.alias??''].flat(),...(p.location?.split(' · ')??[]),
+    [p.title,p.alias,p.location].join(' ')].filter(Boolean).map(foldText);
+  const pages=index.map(p=>({...p,keys:keys(p),
+    all:foldText([p.title,p.alias,p.location,p.chapter,p.content].join(' ')),
+    subjects:p.subjects.map(s=>({...s,keys:keys(s)}))}));
   function find(){
     const text=foldText(query.value);
     const tokens=text.split(' ').filter(Boolean);
@@ -60,15 +62,23 @@
     const matches=[];
     for(const p of pages){
       if(!text){matches.push(p);continue}
-      let score=Number(text)===p.number?11:Math.max(rank(p.name),rank(p.alias)),best=null;
+      let score=Number(text)===p.number?11:Math.max(...p.keys.map(rank)),best=null;
       if(p.overview&&score)score+=0.25;
+      let areaMatch=false;
       for(const s of p.subjects){
-        const value=rank(s.name);
+        const value=Math.max(...s.keys.map(rank));
+        // A park can have several independent Explore starts on the same page.
+        if(s.location&&value){
+          areaMatch=true;
+          matches.push({...s,path:p.path+'#'+s.id,score:value-.5,chapter:p.title});
+          continue;
+        }
         if(value>score){score=value;best=s}
       }
-      if(!score&&tokens.every(t=>p.all.includes(t)))score=p.all.includes(text)?2:1;
+      if(!score&&!areaMatch&&tokens.every(t=>p.all.includes(t)))score=p.all.includes(text)?2:1;
       if(score)matches.push({number:p.number,overview:p.overview&&!best,score:score-(best ? .5 : 0),
-        path:p.path+(best?'#'+best.id:''),title:best?.title||p.title,chapter:best?p.title:p.chapter});
+        path:p.path+(best?'#'+best.id:''),title:best?.title||p.title,chapter:best?p.title:p.chapter,
+        kind:best?null:p.kind,location:p.location});
     }
     if(text)matches.sort((a,b)=>b.score-a.score);
     results.replaceChildren();
@@ -79,8 +89,14 @@
     }
     for(const p of matches){
       const a=document.createElement('a');a.href=p.path;
-      for(const [tag,label] of [['small',p.number?String(p.number).padStart(2,'0'):''],['span',p.title],['small',p.overview?'Chapter overview':p.chapter]]){
-        const el=document.createElement(tag);el.textContent=label;a.append(el);
+      const category=p.overview?'Chapter overview':p.location&&p.kind?p.kind:p.chapter;
+      for(const [tag,label] of [['small',p.number?String(p.number).padStart(2,'0'):''],['span',p.title],['small',category]]){
+        const el=document.createElement(tag);
+        if(tag==='span'&&p.location){
+          const location=document.createElement('small');
+          location.className='park-line';location.textContent=p.location;el.append(location);
+        }
+        el.append(label);a.append(el);
       }
       results.append(a);
     }
@@ -162,7 +178,8 @@
     zoom(false);
     large.src=slide.href;large.alt=img.alt;
     if(linkedImage)history.replaceState(null,'','#'+slide.id);
-    one('.legend',viewer).textContent=slide.closest('.race-scenes')?img.alt:slide.dataset.caption;
+    const caption=slide.closest('.race-scenes')?img.alt:slide.dataset.caption;
+    one('.legend',viewer).textContent=[slide.dataset.location,caption].filter(Boolean).join(' · ');
     one('.counter',viewer).textContent=slides.length>1?`${i+1} / ${slides.length}`:'';
     one('.earlier').hidden=one('.later').hidden=slides.length<2;
   }
@@ -186,7 +203,14 @@
       this.i=next;
       const f=slides[next];
       one('img',f).loading='eager';f.hidden=false;
-      if(!paired)one('figcaption>span',figure).textContent=f.dataset.caption;
+      if(!paired){
+        one('figcaption .description',figure).textContent=f.dataset.caption;
+        const place=one('figcaption .park-line',figure);
+        if(place){
+          place.hidden=!f.dataset.location;
+          place.textContent=f.dataset.location||'';
+        }
+      }
       const count=one('.value',figure);
       if(count)count.textContent=`${String(next+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
       if(focused)f.focus({preventScroll:true});

@@ -1,14 +1,18 @@
 import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs} from '../src/game.mjs';
-import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug} from '../src/blocks.mjs';
+import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
 
-function passport({name,goals}){
+function passport({name,goals,code}){
   const cards=goals.map(({id,title,hint,detail},i)=>{
     const target=slug(name)+'-'+id;
     return `<div id="${target}" data-search="${esc(title)}"><dt><a href="#${target}"><small>${num(i+1)}</small>${esc(title)}</a></dt><dd>${esc(detail)}<span>${esc(hint)}</span></dd></div>`;
   });
-  return fold(`${name} · ${goals.length}`,`<dl class="facts stamps">${cards.join('')}</dl>`,false,'stamps-'+slug(name));
+  return fold(`${name} · ${goals.length}`,`<dl class="facts stamps">${cards.join('')}</dl>`,false,'stamps-'+slug(name),locationFor(code));
 }
-const trackList = stage=>courses.filter(c=>c.stage===stage).map(c=>link('racing/rules#'+c.code.toLowerCase(),c.name)).join(' · ');
+const trackList=stage=>`<div class="record-courses">${courses.filter(c=>c.stage===stage).map(c=>
+  `<a href="/racing/rules/#${c.code.toLowerCase()}">${parkLine(locationFor(c.code))}<span>${esc(c.name)}</span></a>`).join('')}</div>`;
+const assignments=({code,area,briefs})=>fold(area+' · '+briefs.length,
+  facts(briefs.map(b=>[b.title,esc(b.description)])),false,undefined,locationFor(code));
 
 export default [
   page('progression/records','Set a personal best on every course',
@@ -63,21 +67,21 @@ export default [
     h('Location assignments',
       'The camera must be within 350 metres of the named arrival. At golden hour, frame the horizon in the middle third with a wide lens. For the aerial, tilt down at least 45°. At night, angle up toward the sky.',
       table(['Area','Golden hour','Aerial','Night'],[
-        ['Joshua Tree','Cholla Cactus Garden','Skull Rock','Jumbo Rocks'],
-        ['Southern Utah','Muley Point','Dugway Summit','Castle Butte'],
-        ['Amboy Crater','North Rim','Crater Floor','Amboy'],
-        ['Kelso Dunes','East Crest','Ripple Field','Dunes Trailhead'],
-        ['Artists Drive','Artists Palette','The Hairpin','Valley Floor']
-      ],'Fieldbook photography locations'),
+        [parkLine(locationFor('JOTR'))+'Joshua Tree','Cholla Cactus Garden','Skull Rock','Jumbo Rocks'],
+        [parkLine(locationFor('VOGS'))+'Southern Utah',parkLine(locationFor('muley-point'))+'Muley Point','Dugway Summit','Castle Butte'],
+        [parkLine(locationFor('AMBO'))+'Amboy Crater','North Rim','Crater Floor','Amboy'],
+        [parkLine(locationFor('KELS'))+'Kelso Dunes','East Crest','Ripple Field','Dunes Trailhead'],
+        [parkLine(locationFor('ARTD'))+'Artists Drive','Artists Palette','The Hairpin','Valley Floor']
+      ],'Fieldbook photography locations','assignments'),
       `Choose an unfinished request to pin the location. The Fieldbook checks framing and conditions from the ${link('explore/photography','postcard’s saved view')}. Mark a matching photograph as a favorite to feature it for a single-shot assignment.`),
     h('Blue Ridge assignments',
       'At Peaks of Otter the Fieldbook asks for both directions of the same view. Look across the water from the lodge, then take the separate summit start and aim back down toward the lake.',
       gallery([['arrivals/ABBT-1','Abbott Lake · Looking south from the shore.'],['arrivals/ABBT-7','Sharp Top · Looking back to the north.']]),
-      `<div class="folds">${ridgeBriefs.map(({area,briefs})=>fold(area+' · '+briefs.length,facts(briefs.map(b=>[b.title,esc(b.description)])))).join('')}</div>`),
+      `<div class="folds">${ridgeBriefs.map(assignments).join('')}</div>`),
     h('Island Time assignments',
       'At ʻAkaka Falls, shoot wide to keep the lip of the waterfall in frame. At Kahūnā, zoom through the leaves to isolate the second cascade. In the volcanoes, the angle of the camera separates the view from the deck from a look into the pit.',
       gallery([['arrivals/AKAK-1','Kahūnā · A narrow view between the trees.'],['arrivals/COCR-10','Puhimau · Above the pit.']]),
-      `<div class="folds">${islandBriefs.map(({area,briefs})=>fold(area+' · '+briefs.length,facts(briefs.map(b=>[b.title,esc(b.description)])))).join('')}</div>`),
+      `<div class="folds">${islandBriefs.map(assignments).join('')}</div>`),
     ['apple/Platform/FieldbookPhoto.swift','apple/Platform/Fieldbook.swift','apple/Platform/VisitCamera.swift','apple/Tools/stage_atlas.mjs']),
 
   page('progression/patches','Collect the Lost & Found patches',
@@ -87,21 +91,21 @@ export default [
       'Each object returned earns a stamp. Bringing back the ranger’s requested item adds one bonus per delivery. Solving a visitor case adds another. The journal also remembers the largest bag delivered at once.',
       'The first delivery earns a local patch. Every five stamps adds another. The game favors the least collected design, so all three designs appear before the first repeat.',
       facts([
-        ['Hidden Valley','Desert sun, Rock garden, Joshua tree'],
-        ['Hall of Mosses','Sword fern, Old growth, Raindrop'],
-        ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River'],
-        ['Buck Hollow','Skyline, Granite arch, Pinnacles'],
-        ['West meadow','Sharp Top, Lake isle, Otter'],
-        ['South approach','Linn Cove, Seven piers, Grandfather'],
-        ['Sugarlands','Big cove, Falls, Mill wheel'],
-        ['Park entrance','Treetops, Kolekole, Red ginger'],
-        ['Garden','Seawall, Red bridge, Mokuʻola'],
-        ['Devastation Trail · Summit','Crater floor, Rim trail, Steam'],
-        ['Devastation Trail · Chain of Craters','Kealakomo, Pali, Surf']
+        ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
+        ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
+        ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Buck Hollow','Skyline, Granite arch, Pinnacles',locationFor('SHEN')],
+        ['West meadow','Sharp Top, Lake isle, Otter',locationFor('ABBT')],
+        ['South approach','Linn Cove, Seven piers, Grandfather',locationFor('LINN')],
+        ['Sugarlands','Big cove, Falls, Mill wheel',locationFor('SMKY')],
+        ['Park entrance','Treetops, Kolekole, Red ginger',locationFor('AKAK')],
+        ['Garden','Seawall, Red bridge, Mokuʻola',locationFor('HILO')],
+        ['Devastation Trail · Summit','Crater floor, Rim trail, Steam',locationFor('HAVO')],
+        ['Devastation Trail · Chain of Craters','Kealakomo, Pali, Surf',locationFor('COCR')]
       ])),
     h('Thank-you letters',
       'The summit and coast share the ranger window at Devastation Trail. Each entrance keeps a separate journal and set of patches.',
       `These are the replies to the ${link('explore/lost-and-found#letters-from-visitors','letters from visitors')}. Each one arrives with a named patch when the object reaches the ranger window.`,
-      `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.patch+' · '+c.title,p('“'+esc(c.thanks)+'”')+p('— '+esc(c.visitor)))).join('')}</div>`),
+      `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.patch+' · '+c.title,p('“'+esc(c.thanks)+'”')+p('— '+esc(c.visitor)),false,undefined,locationFor(c.code))).join('')}</div>`),
     ['apple/Parkbound/ExploreSession.swift','apple/Platform/Fieldbook.swift','apple/Platform/FieldbookView.swift'])
 ];

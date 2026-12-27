@@ -19,11 +19,13 @@ Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and
 - Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
 - Click a heading for its address. The link button at the top copies the current address. Enlarge an image to copy a link to that exact view. Links point to the local server.
 - Inside an image, use the arrow keys, 1:1 and Escape. In the music page, select a cue to hear the score from that moment.
-- On [The World](http://127.0.0.1:4178/world/), choose a map and open a pin. The small link buttons save a particular point on a course, a photo comparison, an aerial detail or a rotation of Skull Rock. The address works on this Mac while the local server is running.
+- On [The World](http://127.0.0.1:4178/world/), choose a map and open a pin. The [itinerary directory](http://127.0.0.1:4178/world/map/#itineraries) shows the park or landscape and state for each stop. Search for a park, state, stop or race to find its pages and Explore entries. The small link buttons save a particular point on a course, a photo comparison, an aerial detail or a rotation of Skull Rock. The address works on this Mac while the local server is running.
 
 ## Edit and verify
 
 Edit a chapter under `bible/content/`. The order and counts are in `build.mjs`. The Vision, Characters and Driving & Karts use their existing articles as openers. The remaining chapters have unnumbered indexes with introductions and links in `content/chapters.mjs`. The World uses a custom map in `content/world.mjs` with additional pages in `content/places.mjs`. A page has a stable path, a title, an introduction, illustrated sections and a list of sources. Keep those sources tied to the game revision under review. The guide uses the park artwork, menu images and recordings only inside the document.
+
+When adding a destination, [check the park and state](WORLD.md#park-and-state-labels) and register its map label in [locations.mjs](src/locations.mjs). Keep the game name and URL stable. Run the book checks before committing.
 
 ```sh
 node bible/build.mjs

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {read,regions} from './game.mjs';
-import {section as h,esc,icon,num,viewLink,gallery} from './blocks.mjs';
+import {section as h,esc,icon,num,viewLink,gallery,parkLine} from './blocks.mjs';
+import {stopLocation,locationFor} from './locations.mjs';
 import {related} from './atlas.mjs';
 
 const root='geography/fieldwork/blue-ridge/';
@@ -188,11 +189,11 @@ export function surveyPanel(s,rank){
 }
 
 function comparison(id){
-  return surveyTabs(stops[id].pair.map(data));
+  return surveyTabs(stops[id].pair.map(data),stopLocation(id));
 }
-export function surveyTabs(lines){
+export function surveyTabs(lines,location){
   const tabs=lines.map(({key,spec},i)=>`<button data-choice="${key}" type="button" aria-controls="option-${key}" aria-pressed="${!i}">${esc(spec.name)}</button>`).join('');
-  return `<figure class="survey" id="route-study"><div role="group" class="survey-tabs" aria-label="Compare local routes">${tabs}</div>${lines.map(surveyPanel).join('')}</figure>`;
+  return `<figure class="survey" id="route-study">${parkLine(location)}<div role="group" class="survey-tabs" aria-label="Compare local routes">${tabs}</div>${lines.map(surveyPanel).join('')}</figure>`;
 }
 
 export function bridgeStudy(){
@@ -226,6 +227,7 @@ export function bridgeStudy(){
   return h('Where the road leaves the ground',
     'At Linn Cove the ground drops away beneath the bend. Move along the profile to see how the pavement tilts across the road as the kart travels south.',
     `<figure class="deck-study" id="deck-study" data-deck="${JSON.stringify(measurements)}">
+      ${parkLine(locationFor('LINN'))}
       <div class="deck-grid">${elevation}${section}</div>
       <div class="deck-shortcuts">${[12190,12270,12325,12425,12510].map((t,i)=>`<button type="button" data-deck-point="${t}">${['First bank','Highest above ground','Opposite bank','Level again','Last bend'][i]}</button>`).join('')}</div>
       <figcaption><span>2017 laser survey · 80 sections, including both approaches. The cross section illustrates the measured tilt. Rail and box shapes are schematic.</span>${file(root+'deck/README.md','Laser study')}</figcaption>
@@ -233,7 +235,7 @@ export function bridgeStudy(){
 }
 export const fieldPhoto=id=>{
   const keys=stops[id].plates;
-  return `<div class="field-photo">${gallery(keys.map(key=>[path(key),caption[key]]),'survey-photos').replace(/<img src="\/field\/plates\/(\w+)\.webp"/g,(tag,key)=>tag+` width="${images[key].width}" height="${images[key].height}"`)}${credit(keys)}</div>`;
+  return `<div class="field-photo">${gallery(keys.map(key=>[path(key),caption[key]]),'survey-photos',stopLocation(id)).replace(/<img src="\/field\/plates\/(\w+)\.webp"/g,(tag,key)=>tag+` width="${images[key].width}" height="${images[key].height}"`)}${credit(keys)}</div>`;
 };
 // These are discrete observations. Do not interpolate a road between them.
 const visits=new Map(get('maps/explore.geojson').features.map(f=>[f.id,f.properties]));
@@ -268,7 +270,7 @@ function viewpoints(place){
       <div class="map-note">${esc(role[0].toUpperCase()+role.slice(1))}${angle==null?'':' · Trial bearing '+angle+'°'} · ${file(root+path,'Source '+id)}</div>
     </div>`;
   }).join('');
-  return `<figure class="visits" id="explore-views"><div class="visit-layout">
+  return `<figure class="visits" id="explore-views">${parkLine(stopLocation(place))}<div class="visit-layout">
       <div class="visit-points"><div class="profile-top"><strong>Local references</strong>${viewLink('this Explore reference')}</div>
       <select aria-label="Choose a local observation">${controls.map(({name,title})=>`<option value="${esc(name)}">${esc(title)}</option>`).join('')}</select>
       <div role="group" aria-label="Choose a local observation">${buttons}</div></div>
@@ -297,6 +299,7 @@ function valley(){
   return h('Cades Cove from the road',
     'Cades Cove has a 10.41 mi untimed loop in Explore. At the east meadow, compare looking straight ahead with turning left toward the south. The low camera nearly grazes a rise when it faces along the road.',
     `<figure class="valley-study" id="valley" data-valley="${esc(JSON.stringify(stations))}">
+      ${parkLine(locationFor('SMKY'))}
       <div class="profile-top"><label for="stand">Viewpoint</label>${viewLink('this valley view')}</div>
       <select id="stand" aria-label="Cades Cove viewpoint">${options}</select>
       <div class="valley-grid"><div>

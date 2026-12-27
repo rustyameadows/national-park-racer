@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {repo,read} from '../src/game.mjs';
-import {page,section as h,esc,icon,viewLink,link,media} from '../src/blocks.mjs';
+import {page,section as h,esc,icon,viewLink,link,media,parkLine} from '../src/blocks.mjs';
+import {locationFor} from '../src/locations.mjs';
 import {courseKey,related,routes} from '../src/atlas.mjs';
 import {file,bridgeStudy,studyFor} from '../src/field.mjs';
 
@@ -21,8 +22,8 @@ const nSites=registers.camps.length;
 const nCamps=new Set(registers.camps.map(r=>r[0])).size;
 const nPlaces=Object.keys(parks).length;
 const group=(...links)=>`<div class="world-links">${links.join('')}</div>`;
-const section=(key,name,terms,label,links)=>`<details class="archive-place" data-entry="${esc(key)}" data-terms="${esc([key,name,...terms].filter(Boolean).join(' | '))}">
-  <summary><strong>${esc(name)}</strong><span>${esc(label)}</span></summary>
+const section=(key,name,terms,label,links,location)=>`<details class="archive-place" data-entry="${esc(key)}" data-terms="${esc([key,name,location,...terms].filter(Boolean).join(' | '))}">
+  <summary><div>${parkLine(location,name)}<strong>${esc(name)}</strong></div><span>${esc(label)}</span></summary>
   ${group(...links)}
   <div class="archive-files"></div></details>`;
 const directoryLinks=[
@@ -32,7 +33,7 @@ function park([code,p]){
   const place=p.race?courseKey(code):'world/areas#southern-utah';
   return section(code,p.name,[p.race,p.explore,...p.aliases],
     code+' · '+[p.race,p.explore?'Explore':''].filter(Boolean).join(' · '),
-    [related(place,p.race?'Open course':'Open area'),file(p.evidence,'Source'),file(p.detail,code==='JOTR'?'Full park guide':'Study')]);
+    [related(place,p.race?'Open course':'Open area'),file(p.evidence,'Source'),file(p.detail,code==='JOTR'?'Full park guide':'Study')],locationFor(code));
 }
 function landmark([id,p]){
   const match={skull:'skull-rock',hidden:'hidden-valley',region:'regional-terrain',finds:'hidden-valley'};
@@ -42,14 +43,14 @@ function landmark([id,p]){
   if(id==='hidden')links.push(related('world/real-places#from-a-trail-to-a-circuit','Compare the trail'));
   if(id==='finds')links.push(file(p.read[0],'Lost & Found cases'));
   const sites=registers.camps.filter(r=>r[0]===id).length;
-  return section(id,p.name,['Joshua Tree','JOTR',...p.aliases],sites?count(sites)+' campsite labels':'Joshua Tree',links);
+  return section(id,p.name,['Joshua Tree','JOTR',...p.aliases],sites?count(sites)+' campsite labels':'',links,locationFor('JOTR'));
 }
 function stop(s){
   const unit=units.find(u=>u.stops.includes(s.id));
   const p=studyFor(s.id);
   return section(s.id,s.name,[unit.code,unit.name,trip.name,...aliases[s.id]],
     unit.code+' · Stop '+s.n,[related(s.key+'#local-race-options','Compare routes'),
-      file(ridge+p.study,'Study'),file(ridge+'maps/'+s.id+'.geojson','Map'),file('docs/road-trips/research/'+s.id+'/brief.md','Brief')]);
+      file(ridge+p.study,'Study'),file(ridge+'maps/'+s.id+'.geojson','Map'),file('docs/road-trips/research/'+s.id+'/brief.md','Brief')],s.location);
 }
 const browse=(title,items)=>`<section class="archive-group"><h2>${title}</h2>${items.join('')}</section>`;
 const examples=['Skull Rock','Jumbo Rocks 14','Abbott Lake','Kahūnā','Puhimau','5140182P0000000'];
@@ -68,7 +69,7 @@ const inputs=`<figure class="archive-lookup" id="lookup">
       return section(code,s.name,[p.name,...p.aliases,'Island Time','Hawaiʻi','Hawaii',p.race,p.explore],
         code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
           related(s.key+'#route-study','Compare routes'),file(island+'maps/'+s.id+'.geojson','Map'),
-          file('docs/road-trips/research/'+s.id+'/brief.md','Study')]);
+          file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
     }))}
     <section class="archive-records" hidden><h2>Source records</h2><div></div><button type="button" class="archive-more">Show more records</button></section>
   </div>

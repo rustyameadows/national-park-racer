@@ -6,6 +6,8 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
+import {locationFor} from './src/locations.mjs';
+import {esc,locationLine,parkLine} from './src/blocks.mjs';
 import {courses,read,ridge,islands} from './src/game.mjs';
 import {terrain} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
@@ -74,18 +76,43 @@ const bodyOf=key=>pages.get('/'+key+'/').html.split('<div class="story">')[1].sp
 for(const [path,ids] of [['/world/map/',['itineraries','from-a-route-to-the-road']],['/world/real-places/',['from-a-trail-to-a-circuit','what-each-source-contributes','the-road-under-the-wheels','shaping-the-face','moki-dugway']]]){
   for(const id of ids)assert(pages.get(path).ids.has(id),path+'#'+id);
 }
-for(const t of routes){
-  const html=bodyOf(t.key);
-  const ridgeTrip=t.id==='blue-ridge-run';
-  assert(html.includes('src="/atlas/'+t.id+(ridgeTrip?'-base':'')+'.webp"'));
-  if(ridgeTrip){
-    assert.equal((html.match(/class="map-caption"/g)??[]).length,4);
-    const fullLabels=html.replaceAll('&nbsp;',' ');
-    for(const s of t.stops)assert.equal(fullLabels.split('>'+s.location+'<').length-1,3,s.name);
+function checkHeading(key,location){
+  const path='/'+key+'/',doc=docs.find(d=>d.path===path);
+  assert.equal(doc.location,location,path+' search');
+  const lead='<div class="park-line">'+esc(locationLine(location,doc.title))+'</div><h1';
+  assert(pages.get(path).html.includes(lead),path+' park above the name');
+}
+function checkSheet(html,t){
+  const map=html.split('src="/atlas/'+t.id+'-base.webp"')[1]?.split('</svg>')[0];
+  assert(map,t.id+' relief sheet');
+  const labels=map.split('class="map-caption"').slice(1).map(g=>g.split('</g>')[0]);
+  assert.equal(labels.length,t.stops.length,t.id+' labels');
+  for(const [i,s] of t.stops.entries()){
+    const text=Array.from(labels[i].matchAll(/<text [^>]+>([^<]+)<\/text>/g),m=>m[1]);
+    assert.deepEqual(text,[s.mapLocation,s.compact,s.mapName].map(esc),s.id+' park, state and stop');
   }
+}
+for(const t of routes){
+  const html=bodyOf(t.key),directory=bodyOf('world/map');
+  checkSheet(html,t);
+  checkSheet(directory,t);
+  assert(html.includes('href="/atlas/'+t.id+'.webp"'),t.id+' original sheet');
+  const lists=html.split('<ol class="pin-list">').slice(1).map(list=>list.split('</ol>')[0]);
+  assert.equal(lists.length,t.id==='island-time'?3:1,t.id+' map keys');
   for(const s of t.stops){
-    assert(html.includes('href="/'+s.key+'/"'),s.key);
+    const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
+    const [x,y,w]=s.captionBox;
+    assert(x>0&&x+w<754&&y>0&&y+48<486,s.id+' caption outside sheet');
+    for(const other of t.stops){
+      const [a,b]=other.center,[l,u,width]=other.captionBox;
+      assert(Math.hypot(Math.max(0,x-a,a-x-w),Math.max(0,y-b,b-y-48))>=21,s.id+' covers '+other.id);
+      if(s!==other)assert(x+w<l||l+width<x||y+48<u||u+48<y,s.id+' overlaps '+other.id);
+    }
+    for(const list of lists)assert(list.includes(link)&&list.includes(line+'<strong>'+esc(s.name)+'</strong>'),s.id+' stop list');
+    assert(directory.includes(link)&&directory.includes(line+esc(s.name)),s.id+' directory');
+    checkHeading(s.key,s.location);
     assert(bodyOf(s.key).includes('href="/'+t.key+'/"'),s.key+' back to trip');
+    if(!s.race)checkSheet(bodyOf(s.key),t);
   }
 }
 const abbott=pages.get('/world/courses/abbt/').html;
@@ -93,6 +120,10 @@ assert.match(abbott,/Blue Ridge Parkway · Virginia<\/div><h1\b[^>]*>Abbott Lake
 assert(abbott.includes('Peaks of Otter · Stop 2 of 4'));
 for(const c of courses){
   const html=bodyOf(courseKey(c.code));
+  checkHeading(courseKey(c.code),locationFor(c.code));
+  for(const index of ['world/courses','racing/rules','progression/records']){
+    assert(bodyOf(index).includes(parkLine(locationFor(c.code))),index+' '+c.code);
+  }
   const map=terrain(c.code);
   assert(html.includes('/'+(map.folder??'references')+'/'+map.file)&&html.includes('data-samples='),c.code);
   const rows=JSON.parse(html.match(/data-samples="([^"]+)"/)[1]);
@@ -101,7 +132,14 @@ for(const c of courses){
   assert.equal(rows[0][0]===rows.at(-1)[0]&&rows[0][1]===rows.at(-1)[1],!c.stage);
   assert(bodyOf('racing/rules').includes('/'+courseKey(c.code)+'/'));
 }
-for(const a of areas)assert(pages.get('/world/areas/').ids.has(a.id));
+const areaDirectory=docs.find(d=>d.path==='/world/areas/');
+for(const a of areas){
+  assert(pages.get('/world/areas/').ids.has(a.id));
+  assert.equal(areaDirectory.subjects.find(s=>s.id===a.id).location,a.location,a.id);
+  assert(bodyOf('world/areas').includes(parkLine(a.location)+'<h3>'),a.id);
+}
+assert(bodyOf('world/stops/moki-dugway').includes(parkLine(locationFor('muley-point'))+'<strong>Muley Point'));
+console.log(`Checked park and state labels for ${routes.length} itineraries, ${stops.length} stops, ${courses.length} courses and ${areas.length} Explore areas.`);
 const real=bodyOf('world/real-places');
 assert.equal((real.match(/class="match"/g)??[]).length,3);
 assert(!real.includes('<video'));
