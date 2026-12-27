@@ -446,6 +446,34 @@
         2000,
         1316
       ]
+    },
+    "landing": {
+      "stop": "hilo-bay",
+      "title": "Coconut Island (Hawaii Island).jpg",
+      "credit": "W Nowicki",
+      "date": "2009-06-12",
+      "source": "Commons 9920453",
+      "page": "https://commons.wikimedia.org/wiki/File:Coconut_Island_(Hawaii_Island).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Coconut_Island_%28Hawaii_Island%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 3.0",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "usage": "Historical side view of Mokuʻola. Low dark coping opens onto a pocket of sand, two low roofs behind palms and the pale end of the span. Predates the partial bridge collapse.",
+      "kind": "photograph",
+      "file": "master9920453.jpg",
+      "width": 2943,
+      "height": 2088,
+      "bytes": 2224209,
+      "sha256": "94929bb130b6b7042abdba47f4438480b17fe1794e7295b56b9eb9558106f8e0",
+      "webp_bytes": 1666904,
+      "webp_sha256": "4ccfceb1dfa3841cd2448aa6c9f9ed7347211b4312a8dd938e9f60c6b08ab052",
+      "webp_size": [
+        2943,
+        2088
+      ],
+      "tag_lonlat": [
+        -155.068611,
+        19.729444
+      ]
     }
   }
 }

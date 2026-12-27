@@ -55,6 +55,10 @@ def check_files():
         check(v['pitch']==1 and v['scale']==.25 and v['valid_m2']>600000,key)
         for src,count in v['returns'].items():
             check(reg[src]['kind']=='point-cloud' and count['used']>count['ground']>0,key,src)
+    site=load('canopy/east-shore.json')
+    levels=site['levels']
+    check(site['tile'] in load('canopy/heights.json')['Waiakea']['returns'] and
+          levels['upper']['p25_50_75_m'][1]>levels['lower']['p25_50_75_m'][1]+1.6,'tower')
     photos=load('data/photos.json')['photos']
     for key,v in photos.items():
         check(v['rights'] in ('CC BY 2.0','CC BY 2.5','CC BY 3.0','CC BY 4.0','Public domain','CC0'),key)

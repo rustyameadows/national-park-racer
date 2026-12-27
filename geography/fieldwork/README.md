@@ -10,7 +10,7 @@ Use this directory to check a placement or plan a revision. **The playable world
 
 | Looking for | Start here |
 |---|---|
-| [Island Time](island-time/README.md) | [Four local studies](../../docs/road-trips/research/trip/island-time/brief.md), [17 photos](island-time/data/photos.json), [survey records](island-time/data/register.json), [maps](island-time/maps/) and [camera checks](island-time/profiles/sightlines.json) |
+| [Island Time](island-time/README.md) | [Four local studies](../../docs/road-trips/research/trip/island-time/brief.md), [18 photos](island-time/data/photos.json), [survey records](island-time/data/register.json), [maps](island-time/maps/) and [camera checks](island-time/profiles/sightlines.json) |
 | [Blue Ridge Run](blue-ridge/README.md) | [Skyline](blue-ridge/skyline/README.md), [two Parkway stops](blue-ridge/parkway/README.md), [Smokies](blue-ridge/smokies/README.md), [profiles](blue-ridge/profiles/) and [source windows](blue-ridge/data/rasters.json) |
 | [Amboy, Kelso and Artists Drive](mojave/README.md) | [Stage and Explore methods](mojave/measurements.md), [photo register](mojave/photo-register.csv) and [source windows](mojave/rasters.json) |
 | [Cedar Mesa and Valley of the Gods](cedar-mesa/README.md) | [Roads](cedar-mesa/roads.json), [1 m surveys and imagery](cedar-mesa/rasters.json), [visual references](cedar-mesa/views.json) |

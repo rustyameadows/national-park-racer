@@ -52,6 +52,27 @@ def tile(path):
     return (int(x0),int(n0)),top,int(valid.sum()),int(ground.sum())
 
 
+def shore(path):
+    """Inspect the tiny platform independently of the canopy maximum.
+
+    Two survey windows fit within one broad clump of upper returns.
+    Compute sample quantiles rather than taking a single tall point for
+    the height of either step. These are absolute elevations in the tile.
+    """
+    points=laspy.read(path)
+    keep=~np.asarray(points.withheld,dtype=bool)
+    keep&=np.isin(np.asarray(points.classification),[1,2,5,6,17])
+    x,n,y=points.xyz[keep].T
+    values={}
+    for name,e,north in [('lower',283249.8,2182957.4),('upper',283250.36,2182953.46)]:
+        inside=(abs(x-e)<.58)&(abs(n-north)<.58)
+        v=y[inside]
+        if len(v)<10:raise ValueError('No tower profile')
+        values[name]=dict(center=[e,north],half_width_m=.58,count=len(v),
+                          p25_50_75_m=np.percentile(v,[25,50,75]).round(3).tolist())
+    return dict(tile='cloud830825',levels=values)
+
+
 def reduce(cache,directory):
     directory.mkdir(parents=True,exist_ok=True)
     sources=read('data/register.json')
@@ -83,6 +104,7 @@ def reduce(cache,directory):
                          valid_m2=int((out!=EMPTY).sum()),returns=totals)
         print(area,index[area]['valid_m2'],'measured cells')
     write(directory/'heights.json',index)
+    write(directory/'east-shore.json',shore(cache/sources['cloud830825']['file']))
 
 
 if __name__=='__main__':
