@@ -52,6 +52,84 @@ import SwiftUI
             }
             try data.write(to:output.appendingPathComponent(name+".png"))
         }
+        func verifyTrip() throws {
+            let codes=["SHEN","ABBT","LINN","GRSM"]
+            let districts=["SHEN","ABBT","LINN","SMKY"]
+            state.wantsPad=false
+            state.outings.panel=nil
+            state.victory=false
+            state.best=false
+            let grid=Course.all.firstIndex { $0.code==codes[0] }!
+            for split in [false,true] {
+                state.screen(.desk)
+                state.splitSetup=split
+                state.trip=Trip()
+                state.trip.course=grid
+                state.trip.driver=0
+                state.trip.secondDriver=1
+                state.trip.format=1
+                var a=0.0,b=0.0
+                for (i,code) in codes.enumerated() {
+                    try check(state.course.code==code && state.splitSetup==split,"Continuation "+code)
+                    state.beginOpening(.launchRace)
+                    try check(state.ridgeLeg(state.opening)?.index==i,"Travel card "+code)
+                    if !split { try capture(code+" Arrival") }
+                    let session=try RaceSession(code:code,driver:0,mode:.watch,itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
+                    if split {
+                        var trip=state.trip
+                        trip.driver=1
+                        let guest=Dashboard(trip:trip)
+                        guest.seat=1
+                        state.secondary=guest
+                        session.toggleAutomatic(seat:0)
+                        session.toggleAutomatic(seat:1)
+                    } else { state.secondary=nil }
+                    state.screen(.driving)
+                    state.race=session.hud
+                    try check(state.ridgeTimes==nil,"No unfinished time")
+                    for _ in 0..<5000 where !session.complete { _=session.step(0.1) }
+                    try check(session.complete,"Finish "+code)
+                    state.race=session.hud
+                    state.order=session.standings
+                    try check(!split || state.ridgeTimes==nil,"Wait for second driver")
+                    state.secondary?.race=session.secondHUD
+                    state.screen(.finish)
+                    a+=session.hud.elapsed
+                    b+=session.secondHUD?.elapsed ?? 0
+                    let totals=state.ridgeTimes
+                    try check(totals?.races==i+1 && totals?.first==a && totals?.second==(split ? b:nil),"Trip timing "+code)
+                    // Re-entering results after a replay must never add an extra event.
+                    state.screen(.driving)
+                    state.screen(.finish)
+                    try check(state.ridgeTimes?.first==a && state.ridgeTimes?.races==i+1,"Retry time")
+                    if i+1<codes.count { for _ in 0..<3 { button(pad.rightShoulder) } }
+                    try capture(code+(split ? " Split record":" Record"))
+                    if i+1<codes.count {
+                        request=nil
+                        button(pad.buttonA)
+                        try check(request == .launchRace,"Next from "+code)
+                    }
+                }
+                print("PASS • Blue Ridge Run •",split ? "split":"solo",raceTime(a),split ? raceTime(b):"")
+            }
+            state.secondary=nil
+            state.splitSetup=false
+            state.screen(.desk)
+            state.screen(.finish)
+            try check(state.ridgeTimes?.races==1,"Quick race in Tennessee")
+            for (i,site) in districts.enumerated() {
+                state.exploreCode=site
+                state.visitMode=0
+                state.arrivalByPark[site]=[2,7,5,9][i]
+                state.beginOpening(.explore)
+                try check(state.ridgeLeg(state.opening)?.index==i,"Local departure "+site)
+                try capture(site+" Visit")
+            }
+            state.beginOpening(.studio)
+            try check(state.ridgeLeg(state.opening)==nil,"Studio loading")
+            state.screen(.desk)
+        }
+        if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(); return }
         for i in 0..<12 {
             for file in ["kart_\(i).webp","face_\(i).webp"] {
                 try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
@@ -379,6 +457,7 @@ import SwiftUI
                 }
             }
         }
+        try verifyTrip()
         print("PASS • Four Blue Ridge finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }

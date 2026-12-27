@@ -262,6 +262,50 @@ enum Screen: Equatable {
     var focus = 0
     var stack: [(Screen,Int)] = []
     var loading = ""
+    private(set) var opening:GameAction = .studio
+
+    // Keep the trip clock out of local lap records and the saved course indices.
+    // Only Next carries a result. Retrying the current race replaces that leg.
+    struct RidgeLeg {
+        let trip:RoadCatalog.Trip, index:Int, course:Course
+        var label:String { "Stop \(index+1) of \(trip.stops.count)" }
+    }
+    struct RidgeTimes {
+        let index:Int, races:Int, first:Double, second:Double?
+        let watched:Bool
+    }
+    private var previousRidge:RidgeTimes?
+
+    func ridgeLeg(_ kind:GameAction) -> RidgeLeg? {
+        guard kind == .launchRace || kind == .explore,
+              let run=outings.trips.catalog?.trips.first(where:{ $0.id=="blue-ridge-run" }),
+              let index=run.stops.firstIndex(where:{
+                  kind == .explore ? $0.explore==exploreCode : $0.race==course.code
+              }), let event=Course.all.first(where:{ $0.code==run.stops[index].race }) else { return nil }
+        return RidgeLeg(trip:run,index:index,course:event)
+    }
+
+    func beginOpening(_ action:GameAction) {
+        opening=action
+        loading = action == .launchRace ? course.title : (action == .studio ? name:(selectedRegionStop?.name ?? exploringStop.title))
+        if let prior=previousRidge, action != .launchRace || ridgeLeg(action)?.index != prior.index+1 {
+            previousRidge=nil
+        }
+        screen(.loading)
+    }
+
+    var ridgeTimes:RidgeTimes? {
+        guard let leg=ridgeLeg(.launchRace), let race, race.finished,
+              !splitSetup || secondary?.race?.finished==true else { return nil }
+        let other=secondary?.race
+        let prior=previousRidge.flatMap {
+            $0.index+1==leg.index && ($0.second != nil)==(other != nil) ? $0:nil
+        }
+        return RidgeTimes(index:leg.index,races:(prior?.races ?? 0)+1,
+                          first:(prior?.first ?? 0)+race.elapsed,
+                          second:other.map { (prior?.second ?? 0)+$0.elapsed },
+                          watched:prior?.watched==true || race.watching || other?.watching==true)
+    }
     var disconnected = false
     var padName: String?
     var padKind = PadKind.generic
@@ -400,7 +444,10 @@ enum Screen: Equatable {
         // but use the Linux button labels for all stock controllers.
         self.trip.swap = false
     }
-    func screen(_ new: Screen, _ index: Int = 0) { pointer = NSEvent.mouseLocation; mode = new; focus = index }
+    func screen(_ new: Screen, _ index: Int = 0) {
+        if new == .desk { previousRidge=nil }
+        pointer = NSEvent.mouseLocation; mode = new; focus = index
+    }
     func open(_ new: Screen, _ index: Int = 0) {
         stack.append((mode,focus))
         screen(new,index)
@@ -581,6 +628,7 @@ enum Screen: Equatable {
             case .setup: command(.desk); open(.setup,1)
             case .desk: command(.desk)
             case .advance(let next):
+                previousRidge=ridgeTimes
                 trip.course=next
                 command(.launchRace)
             case .explore(let site):

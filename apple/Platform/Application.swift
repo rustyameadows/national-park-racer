@@ -265,8 +265,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         let highDetail = isRace && trip.rendering == .high
         let site = kind == .explore ? state.exploreCode : "SKUL"
         sessionKind = kind
-        state.loading = isRace ? state.course.title : (kind == .studio ? state.name:(state.selectedRegionStop?.name ?? state.exploringStop.title))
-        state.screen(.loading)
+        state.beginOpening(kind)
         state.stack.removeAll()
         state.race = nil
         state.secondary = nil

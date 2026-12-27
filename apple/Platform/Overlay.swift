@@ -117,6 +117,8 @@ struct Overlay: View {
                 }
             case .studio:
                 if !state.hideHUD { studio }
+            case .loading where state.ridgeLeg(state.opening) != nil:
+                if let leg=state.ridgeLeg(state.opening) { ridgeArrival(leg) }
             default:
                 if state.mode == .paused { Color.black.opacity(0.48) }
                 else { pine; TrailLines() }
@@ -128,11 +130,60 @@ struct Overlay: View {
             }
     }
 
+    // Replace the loading card during a real scene change. No extra input,
+    // minimum screen time, or inter-park road is inserted into a race.
+    private func ridgeArrival(_ leg:Dashboard.RidgeLeg) -> some View {
+        let exploring = state.opening == .explore
+        let c=leg.course
+        let image=exploring ? state.exploreArt : (c.code=="GRSM" ? "SMKY-2.webp":c.photo)
+        let detail=exploring ? c.title+"  ·  "+state.visitModes[state.visitMode] :
+            (c.isStage ? "Stage" : "3 laps")+"  ·  "+c.trail
+        return ZStack {
+            cover(image)
+            LinearGradient(stops:[.init(color:.clear,location:0.37),
+                                  .init(color:pine.opacity(0.67),location:0.72),
+                                  .init(color:pine,location:1)],startPoint:.top,endPoint:.bottom)
+            GeometryReader { g in
+                let unit=min(g.size.width/1180,g.size.height/660)
+                VStack(alignment:.leading,spacing:0) {
+                    HStack(spacing:12) {
+                        Image(systemName:"leaf.fill").foregroundStyle(sun)
+                        Text(leg.trip.name.uppercased()).tracking(1.3)
+                        Text("·  "+leg.label).foregroundStyle(sand)
+                    }.font(deskFont(17)).padding(.horizontal,20).frame(height:46)
+                        .background(pine.opacity(0.94),in:Capsule())
+                    Spacer()
+                    Text(c.region.uppercased()).font(deskFont(18)).tracking(2.4).foregroundStyle(sun)
+                    Text(state.loading).font(fast(68)).lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.bottom,5)
+                    Text(detail).font(deskFont(24)).lineLimit(1).minimumScaleFactor(0.65)
+                    HStack(spacing:0) {
+                        ForEach(leg.trip.stops.indices,id:\.self) { i in
+                            let active=i==leg.index
+                            let stop=leg.trip.stops[i]
+                            let title=Course.all.first(where:{ $0.code==stop.race })?.title ?? stop.name
+                            if i>0 { Rectangle().fill(paper.opacity(0.42)).frame(height:2).padding(.horizontal,18) }
+                            HStack(spacing:9) {
+                                Text(String(i+1)).font(deskFont(16)).frame(width:29,height:29)
+                                    .foregroundStyle(active ? pine:paper)
+                                    .background(active ? sun:.clear,in:Circle())
+                                    .overlay(Circle().strokeBorder(active ? sun:paper.opacity(0.7),lineWidth:2))
+                                Text(title).font(deskFont(18)).lineLimit(1)
+                                    .foregroundStyle(active ? sun:paper.opacity(0.9))
+                            }.fixedSize()
+                        }
+                    }.padding(.top,35)
+                }.frame(width:1060,height:g.size.height/unit-86,alignment:.leading)
+                    .scaleEffect(unit).position(x:g.size.width*0.5,y:g.size.height*0.5)
+            }
+        }
+    }
+
     @ViewBuilder private var screens: some View {
         switch state.mode {
         case .desk: desk
         case .loading:
-            cover(state.race != nil || state.loading == state.course.title ? photo : "parkbound.png")
+            cover(state.opening == .launchRace ? photo : "parkbound.png")
             LinearGradient(colors:[.clear,pine.opacity(0.12),pine],startPoint:.top,endPoint:.bottom)
             VStack { Spacer(); HStack(spacing:20) {
                 ProgressView().controlSize(.large)

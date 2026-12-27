@@ -69,7 +69,7 @@ struct RaceOverlay: View {
                     Group {
                         if let other = state.secondary, other.race != nil { splitResults(other) }
                         else { results(race) }
-                    }.frame(width:1072,height:644).scaleEffect(unit).position(center)
+                    }.frame(width:1072,height:state.ridgeLeg(.launchRace) == nil ? 644:684).scaleEffect(unit).position(center)
                 }
             }
         }.font(block(18)).foregroundStyle(cream)
@@ -367,13 +367,27 @@ struct RaceOverlay: View {
     private var finishButtons: some View {
         let actions=state.finishActions
         return VStack(spacing:7) {
-            if actions.count>3 {
-                HStack {
-                    Text("BLUE RIDGE RUN").tracking(1.3)
+            if let leg=state.ridgeLeg(.launchRace) {
+                HStack(spacing:12) {
+                    let clock=state.ridgeTimes
+                    let full=clock?.races==leg.trip.stops.count
+                    Image(systemName:full ? "flag.checkered":"leaf.fill").foregroundStyle(amber)
+                    Text(leg.trip.name.uppercased()).tracking(1.3)
+                    Text(full ? "Complete":leg.label).foregroundStyle(mint)
                     Spacer()
+                    if let clock,clock.races>1 {
+                        Text(String(clock.races)+" races"+(clock.watched ? " · Watch":""))
+                        Text((clock.second == nil ? "":"P1  ")+raceTime(clock.first))
+                            .font(racing(20)).monospacedDigit().foregroundStyle(amber)
+                        if let second=clock.second {
+                            Text("P2  "+raceTime(second)).font(racing(20)).monospacedDigit().foregroundStyle(mint)
+                        }
+                        Spacer()
+                    }
                     Text(state.pad ? state.buttonLabel(.lb)+" / "+state.buttonLabel(.rb)+"   Choose" : "←  →   Choose")
-                    Text(state.ok+"   Select").padding(.leading,14)
-                }.font(block(14)).foregroundStyle(cream.opacity(0.86))
+                    Text(state.ok+"   Select").padding(.leading,8)
+                }.font(block(15)).foregroundStyle(cream.opacity(0.91)).lineLimit(1).minimumScaleFactor(0.82)
+                    .frame(height:26)
             }
             HStack(spacing:actions.count>3 ? 9:16) {
                 ForEach(actions.indices,id:\.self) { index in

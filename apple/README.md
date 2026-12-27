@@ -2,7 +2,7 @@
 
 **Press Return at the desk to race.** Pick the course with ← / → and the driver with ↑ / ↓. Hold W through the countdown, steer with A / D and brake with S. For a slower start, press **E** to explore on wheels, on foot or with a guide. Press **Tab** at the desk to watch a race.
 
-**For Blue Ridge Run**, press **M** at the desk, open **06 · Blue Ridge Run** and select a stop. Press **X** to race, **Y** to explore or **Return** for the 3D map. Climb Skyline Drive, race three laps at Abbott Lake, follow the banking across Linn Cove and finish at Fighting Creek. At results choose **Next** to start a fresh race. Between stops the clock is off. All four courses are in Split screen. Solo results also offer **Explore here**.
+**For Blue Ridge Run**, press **M** at the desk, open **06 · Blue Ridge Run** and select a stop. Press **X** to race, **Y** to explore or **Return** for the 3D map. Climb Skyline Drive, race three laps at Abbott Lake, follow the banking across Linn Cove and finish at Fighting Creek. Choose **Next** on the results screen to keep both seats and start the next race. Each stop has its own grid. The trip time adds only finished races from this run. Trying the same race again replaces that leg. Returning to the desk or entering Explore ends the run. All four courses are in Split screen. Solo results also offer **Explore here**.
 
 **To see the fall scenery**, open Explore with **E** and use ← / → to find Skyline Drive, Peaks of Otter, Linn Cove or Great Smoky Mountains. Pick a start with **[** and **]** or LB / RB. Try **Sharp Top summit**, **Below the deck**, **Grotto Falls** or **Cable Mill**. Use **Tab** to fly and **M** to open the local atlas. In the Smokies, select a start on the map to change valleys. See the [local trip record](http://127.0.0.1:4178/world/trips/blue-ridge-run/) and [terrain and gameplay notes](../web/gpu/parks/blue_ridge/README.md).
 
@@ -100,7 +100,7 @@ Release the accelerator and hold the brake at rest to reverse. Hold both pedals 
 
 **Full race** includes four-lane mystery pins and seven items. Collect a pin and use the item when ready. **Boosts only** removes pins. **Driving only** keeps drafting and slides without the boost bank. The pause shortcut switches between Full race and Boosts only. It clears held items. In powered races, drift into the turn and release without braking to get a kick on exit. Clean driving and drafting also refill the bank.
 
-At results, choose **Race again**, **Race setup** or **Return to desk**. Return starts another run under your control. F2 restarts the current mode. In a solo session, G starts a new Watch race. I switches items on or off before the next run when the rules allow it. The best lap for each course is saved locally when a player-started race or time trial finishes. Both split seats are eligible. Starting in Watch keeps that run out of the records even if you take over.
+At results, move between **Race again**, **Race setup** and **Return to desk** with the arrow keys or controller shoulders. Blue Ridge Run adds the next race where available and **Explore here** in solo play. Return confirms your selection. W starts another run under your control. F2 restarts the current mode. In a solo session, G starts a new Watch race. I switches items on or off before the next run when the rules allow it. The best lap for each course is saved locally when a player-started race or time trial finishes. Both split seats are eligible. Starting in Watch keeps that run out of the records even if you take over.
 
 ## Two players on one Mac
 
