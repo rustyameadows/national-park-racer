@@ -13,6 +13,7 @@ SOURCES = {
     'North': ['20260928North'],
     'Bay': ['20251212Bay'],
     'Heart': ['20251212Heart', '20260928Heart'],
+    'Uplands': ['20260928Uplands'],
 }
 REGION = {'AKAK':'North','HILO':'Bay','HAVO':'Heart','COCR':'Heart'}
 

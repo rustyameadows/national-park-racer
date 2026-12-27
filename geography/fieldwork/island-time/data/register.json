@@ -1464,9 +1464,9 @@
     "date": "2026-09-28T21:00:03.089000Z",
     "bounds": [
       272000,
-      2194980,
+      2194400,
       280600,
-      2200600
+      2200020
     ],
     "crs": "EPSG:32605",
     "sampling_m": 20,
@@ -1479,7 +1479,7 @@
       "spatial_resolution": 20
     },
     "bytes": 3164,
-    "sha256": "361d3b4a806b34ba89cc27d779ea1d3cc0693284f0c436b42526ae42ca9641e0",
+    "sha256": "261e0a9a9e2e224503e1cce8fb069045aed57b4bed602e5754f01a091502b79c",
     "pixels_sha256": "e4d46e1a931e5f28bfcd3a93897413d5d86cccd9bafbda5a7f09460c0cbea17b"
   },
   "20260928Northred": {
@@ -1495,9 +1495,9 @@
     "date": "2026-09-28T21:00:03.089000Z",
     "bounds": [
       272000,
-      2194980,
+      2194400,
       280600,
-      2200600
+      2200020
     ],
     "crs": "EPSG:32605",
     "sampling_m": 10,
@@ -1512,7 +1512,7 @@
       "offset": -0.1
     },
     "bytes": 692910,
-    "sha256": "f0f491761df7f717c96dcdb26ba41d673c2a4b0af40b969078b39ec7ab5e5147",
+    "sha256": "88554a19e8daff6e5cc9b0e8e2a6af673b4c8fddc66e4b8f4c398078714400cc",
     "pixels_sha256": "65a0021f14109f5226f977d2842d9bc3fe736a35840b03cd05548045c0234209"
   },
   "20260928Northnir": {
@@ -1528,9 +1528,9 @@
     "date": "2026-09-28T21:00:03.089000Z",
     "bounds": [
       272000,
-      2194980,
+      2194400,
       280600,
-      2200600
+      2200020
     ],
     "crs": "EPSG:32605",
     "sampling_m": 10,
@@ -1545,7 +1545,7 @@
       "offset": -0.1
     },
     "bytes": 808606,
-    "sha256": "81e09c29d28caaf5a381566122e0d21db11131d6e3b689ebffd30beb8eabd711",
+    "sha256": "d19e069fecf4a69b891ab5059a5192695ec75d8de1b9e473b67cdf67eee4ea02",
     "pixels_sha256": "79aea7e1e8e2a4097522881a6f9588f5fe180793a80e22beb07192401b1b0bee"
   },
   "20251212Bayscl": {
@@ -2207,5 +2207,203 @@
     "crs": "NAD83(CORS96) / UTM 5N, GEOID12B in metres (tile WKT).",
     "credit": "USGS 3D Elevation Program. No warranty or endorsement.",
     "usage": "2019 class 2 ground only for the one-metre Puhimau inset. Retain gaps. Keep out of the active caldera."
+  },
+  "20251212Slope": {
+    "file": "20251212Slope.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2025/12/S2B_5QKB_20251212_0_L2A/TCI.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "bytes": 9300408,
+    "sha256": "093fc1cbb844778cfa32247b213d772c3b5b4fae663e59cbc5e5db000e98f93f",
+    "group": "visual",
+    "kind": "satellite",
+    "usage": "Cloud comparison west of Hilo. The September window informs the smaller Uplands observation.",
+    "credit": "Contains modified Copernicus Sentinel data (2025). Cropped, re-encoded and annotated for the study.",
+    "source_id": "S2B_5QKB_20251212_0_L2A",
+    "date": "2025-12-12T21:00:01.272000Z",
+    "bounds": [
+      264000,
+      2168000,
+      279500,
+      2195000
+    ],
+    "crs": "EPSG:32605",
+    "pitch": "10 m",
+    "pixels_sha256": "ce58f80804aa40cd22a0f88a7fdde07a09b8e4f31bbc0e55a3cb3c416c3e82bb"
+  },
+  "20260126Slope": {
+    "file": "20260126Slope.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/1/S2C_5QKB_20260126_0_L2A/TCI.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "visual",
+    "kind": "satellite",
+    "usage": "Cloud comparison west of Hilo. The September window informs the smaller Uplands observation.",
+    "credit": "Contains modified Copernicus Sentinel data (2026).",
+    "source_id": "S2C_5QKB_20260126_0_L2A",
+    "date": "2026-01-26T21:00:01.294000Z",
+    "bounds": [
+      264000,
+      2168000,
+      279500,
+      2195000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 3,
+    "dtype": "uint8",
+    "bytes": 10040518,
+    "sha256": "107c6456410a771f107876a747ccecefdf8113a580c8359a37da3d04d71faaea",
+    "pixels_sha256": "5a042c680e821089127bf9e89df193005e49bfbcd450b383e5c02c7a19a0e8cd",
+    "pitch": "10 m"
+  },
+  "20260928Slope": {
+    "file": "20260928Slope.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/TCI.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "visual",
+    "kind": "satellite",
+    "usage": "Cloud comparison west of Hilo. The September window informs the smaller Uplands observation.",
+    "credit": "Contains modified Copernicus Sentinel data (2026).",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      264000,
+      2168000,
+      279500,
+      2195000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 3,
+    "dtype": "uint8",
+    "bytes": 9026267,
+    "sha256": "7e8f31a19372bd76d98a78cee7be31d5e4dad364e2e2df1fcdf7705de71c1bff",
+    "pixels_sha256": "4aaf6c8d6be19a2792877a4ab1b5c7317832641fc99f702678a058f3cb734eae",
+    "pitch": "10 m"
+  },
+  "20260928Uplands": {
+    "file": "20260928Uplands.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/TCI.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Hilo foothills. Forest and settlement patterns behind the west shore. Blend across 1 km of shared coverage with Bay.",
+    "credit": "Contains modified Copernicus Sentinel data (2026).",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      269500,
+      2174000,
+      280500,
+      2191000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 3,
+    "dtype": "uint8",
+    "bytes": 4226211,
+    "sha256": "3848f8c107fb6d371e69f5630b07ac45b84f6664e8b072561017e865c91dfb87",
+    "pixels_sha256": "e95debf6890a778d57a8ae3944d96a8091cc63e042c93cd45b7e7647e7240047",
+    "pitch": "10 m"
+  },
+  "20260928Uplandsscl": {
+    "file": "20260928Uplandsscl.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/SCL.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      269500,
+      2174000,
+      280500,
+      2191000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 20,
+    "bands": 1,
+    "dtype": "uint8",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint8",
+      "spatial_resolution": 20
+    },
+    "bytes": 14738,
+    "sha256": "916c5f72e87d3ce1906261f77b1d6bafa3acecb7b5c6b3f94989b90eadf14766",
+    "pixels_sha256": "b16541e8aebc704b962e46687aa6d3f53b9b23b09e0303987eb9e82ae8bea84e"
+  },
+  "20260928Uplandsred": {
+    "file": "20260928Uplandsred.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/B04.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      269500,
+      2174000,
+      280500,
+      2191000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 2642503,
+    "sha256": "b8d7734c9e05da3d42d0bf8873934e339ae8e9e796b9f0b81788c4fb84b877d3",
+    "pixels_sha256": "dd372817ae23a27c7776fc60c3f2fb4a781ed4b3ef57e1faf24b66cf1609cf6f"
+  },
+  "20260928Uplandsnir": {
+    "file": "20260928Uplandsnir.tif",
+    "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/5/Q/KB/2026/9/S2B_5QKB_20260928_0_L2A/B08.tif",
+    "provider": "European Union, Copernicus Sentinel-2 L2A via Earth Search",
+    "accessed": "2026-12-27",
+    "group": "survey",
+    "kind": "satellite",
+    "usage": "Relative green cover and cloud rejection. Compare the same date true colour and government ground photos.",
+    "credit": "Contains modified Copernicus Sentinel data (2026). Spatial subset, derived cover classes.",
+    "source_id": "S2B_5QKB_20260928_0_L2A",
+    "date": "2026-09-28T21:00:03.089000Z",
+    "bounds": [
+      269500,
+      2174000,
+      280500,
+      2191000
+    ],
+    "crs": "EPSG:32605",
+    "sampling_m": 10,
+    "bands": 1,
+    "dtype": "uint16",
+    "boa_offset_applied": true,
+    "metadata": {
+      "nodata": 0,
+      "data_type": "uint16",
+      "spatial_resolution": 10,
+      "scale": 0.0001,
+      "offset": -0.1
+    },
+    "bytes": 3086164,
+    "sha256": "865db30246b74196e4012023911863c961b765c547a2597b1494deacd11daf55",
+    "pixels_sha256": "21473e437d09f92e2dd7be10eafb45b8473fff06ffa715618ea11d8aa6fcba60"
   }
 }

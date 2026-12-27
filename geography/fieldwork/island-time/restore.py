@@ -24,7 +24,16 @@ def satellite(spec,dst):
                       CURL_CA_BUNDLE=requests.certs.where()):
         with rasterio.open(spec['url']) as ds:
             win=from_bounds(*spec['bounds'],ds.transform).round_offsets().round_lengths()
+            # GDAL clips a non-boundless read to the tile, but the requested
+            # transform would still locate the pixels at the unclipped corner.
+            # Reject partial and off-grid windows before assigning any origin.
+            if (win.col_off<0 or win.row_off<0 or win.width<=0 or win.height<=0 or
+                    win.col_off+win.width>ds.width or win.row_off+win.height>ds.height or
+                    list(ds.window_bounds(win))!=spec['bounds']):
+                raise ValueError('Crop outside tile or off pixel grid: '+spec['file'])
             data=ds.read(window=win)
+            if data.shape[1:]!=(win.height,win.width):
+                raise ValueError('Incomplete satellite crop: '+spec['file'])
             count = spec.get('bands',3)
             pitch = spec.get('sampling_m',10)
             assert ds.crs.to_epsg()==32605 and ds.count==count and ds.res==(pitch,pitch)

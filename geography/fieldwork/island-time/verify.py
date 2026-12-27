@@ -47,6 +47,12 @@ def check_files():
     for file in ['terrain/grids','imagery/satellite','cover/inventory']:
         for key,v in load(file+'.json').items():
             same(ROOT/Path(file).parent/(key+'.tif'),v['sha256'])
+            if file=='imagery/satellite':
+                check(v['bounds']==reg[v['date']+key]['bounds'],key,'true colour window')
+            if file=='cover/inventory':
+                for stamp in v['keys']:
+                    check(all(reg[stamp+b]['bounds']==v['bounds'] for b in ['red','nir','scl']),
+                          key,'cover registration')
             if 'keys' in v:
                 check(all(s+b in reg for s in v['keys'] for b in ['red','nir','scl']),key)
                 check(v['missing_then_used'][0]/sum(v['missing_then_used'])<.02,key)
@@ -109,6 +115,38 @@ def check_files():
           sum(map(len,data.values())),'cameras, four studies verified')
 
 
+def spectral_alignment(cache):
+    """Match red samples to the independent true-colour crop of the same pass."""
+    import numpy as np
+    import rasterio
+    from rasterio.windows import from_bounds
+    crops=load('imagery/satellite.json')
+    for scene,zone in [('Rainforest','North'),('Bay','Bay'),('Summit','Heart'),
+                       ('Descent','Heart'),('Uplands','Uplands')]:
+        window=crops[scene]
+        date=window['date']
+        with rasterio.open(cache/(date+zone+'red.tif')) as red:
+            # The northern 800 m of the Summit photograph extend beyond
+            # Heart. Compare the actual intersection only.
+            box=[fn(a,b) for a,b,fn in zip(window['bounds'],red.bounds,(max,max,min,min))]
+            view=from_bounds(*box,red.transform).round_offsets().round_lengths()
+            channel=red.read(1,window=view)
+        with rasterio.open(cache/(date+scene+'.tif')) as image:
+            frame=from_bounds(*box,image.transform).round_offsets().round_lengths()
+            rgb=image.read(1,window=frame)
+        check(rgb.shape==channel.shape,scene,'incomplete red channel')
+        # The same red feature should be most similar at zero displacement.
+        # Exclude black fill and saturated highlights from the tonal fit.
+        mask=(rgb>6)&(rgb<248)
+        mask[:58]=False
+        mask[-58:]=False
+        contrast=rgb[mask].astype('f')
+        scores=[np.corrcoef(contrast,candidate[mask])[0,1] for candidate in
+                (channel,np.roll(channel,58,axis=0),np.roll(channel,-58,axis=0))]
+        print(scene,'red / true colour, aligned vs ±580 m',*(round(float(s),4) for s in scores))
+        check(scores[0]>.97 and scores[0]>max(scores[1:])+.1,scene,'cover and photograph disagree')
+
+
 def replay(cache):
     from inspect_routes import run
     from charts import run as sheets
@@ -123,6 +161,7 @@ def replay(cache):
             for key,spec in load('data/register.json').items():
                 if spec['group']=='survey':
                     compare(cache/spec['file'],spec)
+            spectral_alignment(cache)
             rebuild(cache,dest)
             reduce(cache,dest/'cover')
             from crowns import reduce as canopy
