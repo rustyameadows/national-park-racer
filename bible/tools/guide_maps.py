@@ -1,0 +1,100 @@
+"""Extract the game's indexed paper map and ungated Explore guides for the book.
+
+Requires the same standard-library Python as stage_routes.py. The profile on
+each race page uses its own timed centreline, separate from these guides.
+"""
+import json
+import math
+from pathlib import Path
+import struct
+import sys
+import zlib
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / 'apple/Tools'))
+from stage_ridge import digest, source, unpack
+
+
+def png(pixels, palette, width, height):
+    """PNG colour type 3 keeps the palette and each map index intact."""
+    def block(kind, data):
+        return struct.pack('>I', len(data))+kind+data+struct.pack('>I', zlib.crc32(kind+data))
+    header=struct.pack('>2I5B', width, height, 8, 3, 0, 0, 0)
+    scan=b''.join(b'\0'+pixels[i:i+width] for i in range(0,len(pixels),width))
+    return (b'\x89PNG\r\n\x1a\n'+block(b'IHDR',header)+block(b'PLTE',bytes(palette))+
+            block(b'IDAT',zlib.compress(scan,8))+block(b'IEND',b''))
+
+
+def simplify(points):
+    # Preserve distance at curves and switchbacks. The worst difference
+    # at any original station is at most 35 cm before cm rounding.
+    keep=[0]
+    work=[(0,len(points)-1)]
+    while work:
+        i,j=work.pop()
+        ax,az,a,_=points[i]
+        bx,bz,b,_=points[j]
+        error=.35**2
+        split=None
+        for k in range(i+1,j):
+            x,z,d,_=points[k]
+            f=(d-a)/(b-a)
+            diff=(x-ax-f*(bx-ax))**2+(z-az-f*(bz-az))**2
+            if diff>error:
+                error,split=diff,k
+        if split is None:
+            keep.append(j)
+        else:
+            work.append((split,j))
+            work.append((i,split))
+    return [[round(v,2) for v in points[i][:3]] for i in keep]
+
+
+def build():
+    out=HERE/'.work/paths'
+    out.mkdir(exist_ok=True,parents=True)
+    root=source(ROOT)
+    shared=None
+    for code in ('AKAK','HILO','HAVO','COCR'):
+        district=json.loads((root/(code+'-ridge.json')).read_bytes())
+        atlas=district['atlas']
+        raw=unpack(root,district['guides'])
+        if digest(raw)!=atlas['sha256']:
+            raise ValueError('Guide digest '+code)
+        paths=[]
+        offset=0
+        for g in atlas['guides']:
+            stop=atlas['stops'][g['stop']]
+            end=offset+g['count']
+            part=list(struct.iter_unpack('<4f',memoryview(raw)[offset*16:end*16]))
+            if (g['first']!=offset or len(part)<2 or part[0][2]!=0 or
+                math.dist(part[0][:2],(stop['x'],stop['z']))>.003 or
+                abs(part[-1][2]-g['span'])>.01 or
+                any(b[2]<=a[2] for a,b in zip(part,part[1:]))):
+                raise ValueError(code+' guide '+g['title'])
+            paths.append(simplify(part))
+            offset=end
+        if offset*16!=len(raw):
+            raise ValueError(code+' guide length')
+        paper=atlas['paper']
+        if code=='COCR':
+            if (paper,atlas['bounds'])!=shared:
+                raise ValueError('The two volcano districts must share their chart')
+            sheet='HAVO'
+        else:
+            if code=='HAVO':
+                shared=paper,atlas['bounds']
+            sheet=code
+            step=paper['step']
+            w,h=[a//step for a in atlas['bounds'][2:]]
+            pixels=unpack(root,paper['indices'])
+            if len(pixels)!=w*h or len(paper['palette'])!=768:
+                raise ValueError(code+' chart size')
+            (out/(code+'.png')).write_bytes(png(pixels,paper['palette'],w,h))
+        payload=dict(digest=atlas['sha256'],sheet=sheet,paths=paths)
+        (out/(code+'.json')).write_text(json.dumps(payload,allow_nan=False,separators=(',',':')))
+
+
+if __name__=='__main__':
+    build()

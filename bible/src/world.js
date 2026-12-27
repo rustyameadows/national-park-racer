@@ -74,13 +74,21 @@
     const rows=JSON.parse(fig.dataset.samples),sectors=JSON.parse(fig.dataset.sectors);
     const range=one('input',fig),dot=one('.runner',fig),needle=one('.needle',fig);
     const last=rows.length-1;
+    const gallery=one('.race-scenes',fig);
+    const shots=gallery?JSON.parse(one('[data-stations]',fig).dataset.stations):[];
+    if(gallery)gallery.addEventListener('race-photo',e=>jump(shots[e.detail]));
     function show(i){
       const [x,z,px,,d,ft]=rows[i];
       const sector=sectors.findLast(([k])=>k<=i);
-      const name=!i?(sector?.[1]??'Start'):i===last?(sectors.length?'Finish':'End of lap'):(sector?.[1]??Math.round(px/8)+'% of lap');
-      const height=ft===0?'Level with start':Math.abs(ft)+' ft '+(ft>0?'above':'below')+' start';
+      const selected=one('[data-sample="'+i+'"]',fig);
+      const name=!i?(sector?.[1]??'Start'):i===last?(sectors.length?'Finish':'End of lap'):(sector?.[1]??selected?.textContent??Math.round(px/8)+'% of lap');
+      const height=ft===0?'Level with start':Math.abs(ft).toLocaleString('en-US')+' ft '+(ft>0?'above':'below')+' start';
       const distance=(d/1609.344).toFixed(2)+' mi';
       fig.dataset.at=String(d);
+      if(gallery){
+        const j=shots.reduce((best,k,j)=>Math.abs(d-rows[k][4])<Math.abs(d-rows[shots[best]][4])?j:best,0);
+        gallery.dispatchEvent(new CustomEvent('race-position',{detail:j}));
+      }
       dot.setAttribute('cx',x);dot.setAttribute('cy',z);
       needle.setAttribute('transform','translate('+px+' 0)');
       one('.station',fig).textContent=name;
@@ -102,6 +110,19 @@
     };
     all('[data-sample]',fig).forEach(b=>b.onclick=()=>jump(+b.dataset.sample));
     const map=one('.course-plan',fig);
+    const layers=all('[data-course-layer]',fig);
+    if(layers.length){
+      const setLayer=layer=>{
+        fig.dataset.plan=layer;
+        const game=layer==='game';
+        one('[data-overhead]',fig).setAttribute('display',game?'inline':'none');
+        one('[data-game-note]',fig).hidden=!game;
+        one('[data-map-note]',fig).hidden=game;
+        for(const b of layers)b.setAttribute('aria-pressed',String(b.dataset.courseLayer===layer));
+      };
+      for(const b of layers)b.onclick=()=>setLayer(b.dataset.courseLayer);
+      setLayer(linked(fig)&&options.get('plan')==='satellite'?'satellite':'game');
+    }
     map.onclick=e=>{
       const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
       let best=Infinity,k=0;
@@ -112,7 +133,9 @@
       jump(k);
     };
     const at=linked(fig)?Number(options.get('metres')):0;
-    const index=rows.findIndex(row=>row[4]>=at);
-    jump(index<0?0:index);
+    let index=rows.findIndex(row=>row[4]>=at);
+    if(index>0 && at-rows[index-1][4]<rows[index][4]-at)index--;
+    const frame=gallery?all('.frame',gallery).findIndex(linked):-1;
+    jump(frame>=0?shots[frame]:index<0?0:index);
   }
 })();

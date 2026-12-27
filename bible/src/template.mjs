@@ -48,7 +48,7 @@ function turn(target,dir){
 export function documentHTML(chapters,page,revision,version,hasAllo,count){
   const {chapter,title,lead,refs,prev,next}=page;
   const folio=page.number ? num(page.number)+' <i>/</i> '+count : (page.kind??'Overview');
-  const sources=refs.map(ref=>`<a href="${rootURL}${ref.startsWith('geography/fieldwork/') || ref.startsWith('docs/road-trips/') ? 'main' : revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
+  const sources=refs.map(ref=>`<a href="${rootURL}${ref.startsWith('geography/fieldwork/') || ref.startsWith('docs/road-trips/') || ref.startsWith('bible/') ? 'main' : revision}/${encodeURI(ref)}" target="_blank" rel="noreferrer">${esc(ref)}${icon('out')}</a>`).join('');
   const identifiers=new Set();
   const body=page.html
     .replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="sync"')

@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [Island Time](http://127.0.0.1:4178/world/trips/island-time/) opens four races on Hawaiʻi Island. Each page includes Explore starts, a ground and track comparison, two alternative lines and paired photographs. Switch the [race map](http://127.0.0.1:4178/world/courses/akak/#profile) between a straight-down game view and satellite imagery at the same scale. Follow a bend on the map to see the nearest race photo, or step through the photos to see each position marked on the road. Open [Explore paths](http://127.0.0.1:4178/world/courses/havo/#explore-paths) and move along a guide to save a link to that position. Expand **Game camera** beneath a pair to find the view on a map and open the nearest start.
 - [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local races and four Explore destinations. Open a stop for its course, the in-game camera views at each arrival and the original field study. Expand **Explore starts** and select a name to open its photograph. Escape returns to the same name in the list. Within the study choose either line, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings.
 - Select a chapter name to open its illustrated overview. The arrow beside it opens or closes its contents without changing the page. The chapter name above an article takes you back to its overview.
 - Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
@@ -29,7 +30,7 @@ node bible/build.mjs
 node bible/verify.mjs --live
 ```
 
-Refresh the open tab after a rebuild. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
+Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -41,7 +42,32 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.10.0 at [3e5f9ab4](https://github.com/rustyameadows/national-park-racer/commit/3e5f9ab47593644097c3ab51caf3b204bc2811c3) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.11.0 at [47c69c6e](https://github.com/rustyameadows/national-park-racer/commit/47c69c6ed392d73f49ebdac7a9e21b8e296a1850) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh Island Time
+
+From the repository root, start with a current signed [Mac build](../apple/README.md). These checks run offscreen. Use an empty island output directory. Keep the capture set and compiler files local.
+
+```sh
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+work="$PWD/bible/.work"
+mkdir -p "$work"
+apple/Tests/IslandTime4K.sh "$app" "$work/island"
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$work/menus" --4k
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+"$work/Studio.app/Contents/MacOS/Studio" "$work/island/Plans" --island-plans --4k
+"$work/Studio.app/Contents/MacOS/Studio" "$work/studio" --island-film --4k
+"$work/island/review" "$work/studio" --island-film
+bash bible/tools/movies.sh --island-only
+"$work/island/review" "$work/studio" --island-film bible/movies/island-time.mp4
+node bible/tools/measure-render.mjs "$work/island" "$(git rev-parse HEAD)" --island-time
+REFRESH=1 node bible/tools/export.mjs island menus
+REFRESH=island node bible/tools/export.mjs races
+```
+
+Use the exact game commit when refreshing the measurements. The [timing section](http://127.0.0.1:4178/graphics/quality/#island-time-at-4k) records offscreen Watch and split-screen drawing, every guided departure, and 53 start checks. The 22 additional pans replay both the camera and scene clock. They sample the whole frame, including moving water and the foreground. Repeat a [camera](measurements/island-views.json) by keeping its row in the matching district. Keep the [shot names](src/island-angles.mjs) in the same order. Regenerate the [game cards](../apple/Tools/ridge_cards.py) from fresh visits before reviewing a new release.
+
+The silent Island Time film uses the racing camera at the falls, the seawall, the wet forest and Hōlei Pali. The source and the browser copy are checked against twelve native frames. Both should have 600 frames on a 60 Hz timeline. The book reads the installed game cards from the checkout. See [The World](WORLD.md) for camera alignment and survey comparisons.
 
 ## Refresh selected media
 

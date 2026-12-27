@@ -33,12 +33,15 @@ export const cast = drivers.map((d,i)=>{
     art,study,stats:tunes[i],tempo:tempo[i],parts:d.parts,shapes:d.shapes.reduce((n,s)=>n+s[2],0)};
 });
 export const trips = json('docs/road-trips/catalog.json').trips;
-export const ridge = Object.fromEntries(trips.find(t=>t.id==='blue-ridge-run').stops.map(s=>{
+const districts = id=>Object.fromEntries(trips.find(t=>t.id===id).stops.map(s=>{
   const chart = json('web/gpu/bundles/'+s.explore+'-ridge.json');
   assert.equal(chart.code,s.explore);
   assert.equal(chart.atlas.code,s.explore);
   return [s.explore,chart];
 }));
+export const ridge=districts('blue-ridge-run');
+export const islands=districts('island-time');
+export const regions={...ridge,...islands};
 const routes = resolve(here,'.work/routes');
 mkdirSync(routes,{recursive:true});
 execFileSync('python3',['-B',resolve(repo,'apple/Tools/stage_routes.py'),repo,routes]);
@@ -50,19 +53,22 @@ export function route(code){
   const n = stage ? stage.count + 1 : data.length/28;
   const start = stage?.apron ?? 0;
   const scale = profile?.scale ?? json('web/gpu/bundles/'+code+'.json').scale;
-  const metres = profile?.length_gps ?? data.readFloatLE(24)/scale;
+  // The race simulation advances around the 3D surface. The marked lap
+  // distance follows the horizontal survey, which can be slightly shorter.
+  const length = stage?.length ?? data.readFloatLE(24);
+  const metres = profile?.length_gps ?? length/scale;
   // RaceRoute.swift stores scaled XYZ, survey station, turn, curvature and
   // length/station. Omit each stage's apron and runoff. Close only circuits.
   const samples = Array.from({length:n},(_,i)=>{
     const at=(start+i)*28;
     const [x,y,z]=[0,4,8].map(offset=>data.readFloatLE(at+offset)/scale);
     const metresIn=profile ? data.readFloatLE(at+12) : i*metres/n;
-    return {x,y,z,metres:metresIn,station:stage?data.readFloatLE(at+24):i*metres*scale/n};
+    return {x,y,z,metres:metresIn,station:stage?data.readFloatLE(at+24):i*length/n};
   });
-  if(!stage)samples.push({...samples[0],metres,station:metres*scale});
+  if(!stage)samples.push({...samples[0],metres,station:length});
   assert(Math.abs(samples[0].metres)<.002 && Math.abs(samples.at(-1).metres-metres)<.002,code);
   assert(samples.every((s,i)=>[s.x,s.y,s.z,s.metres].every(Number.isFinite)&&(!i||s.metres>samples[i-1].metres)),code);
-  return {stage,metres,samples};
+  return {stage,metres,samples,scale,length};
 }
 function line(code){
   const {stage,metres,samples}=route(code);
@@ -94,28 +100,33 @@ function challenges(key){
 }
 export const passports = [['Joshua Tree','goals'],['Southern Utah','utahGoals'],['Amboy Crater','amboyGoals'],
   ['Kelso Dunes','kelsoGoals'],['Artists Drive','artistsGoals'],['Skyline Drive','skylineGoals'],
-  ['Peaks of Otter','otterGoals'],['Linn Cove','linnGoals'],['Great Smoky Mountains','smokiesGoals']].map(([name,key])=>({name,goals:challenges(key)}));
+  ['Peaks of Otter','otterGoals'],['Linn Cove','linnGoals'],['Great Smoky Mountains','smokiesGoals'],
+  ...Object.entries(islands).map(([code,pack])=>[pack.name,code.toLowerCase()+'Goals'])].map(([name,key])=>({name,goals:challenges(key)}));
 export const stampCount=passports.reduce((n,p)=>n+p.goals.length,0);
 
 const visits = read('apple/Parkbound/ExploreSession.swift');
-const stations = [...visits.matchAll(/case "(SHEN|ABBT|LINN|SMKY)": "([^"]+)"/g)];
-const lettersAt = [...visits.matchAll(/"(SHEN|ABBT|LINN|SMKY)":\[\s+RangerCase\(/g)];
-assert.equal(lettersAt.length,Object.keys(ridge).length);
+const stations = new Map([...visits.matchAll(/case ((?:"[A-Z]{4}",?)+): "([^"]+)"/g)]
+  .flatMap(([,codes,place])=>JSON.parse('['+codes+']').map(code=>[code,place])));
+const lettersAt = [...visits.matchAll(/"([A-Z]{4})":\[\s+RangerCase\(/g)];
+assert.deepEqual(new Set(lettersAt.map(row=>row[1])),new Set(Object.keys(regions)));
 export const cases = [...visits.matchAll(/RangerCase\(site:\d+,kind:\d+,place:"[^"]+",icon:"[^"]+",\s*title:"([^"]+)",visitor:"([^"]+)",\s*letter:"([^"]+)",\s*clue:"([^"]+)",\s*thanks:"([^"]+)",patch:"([^"]+)"\)/g)]
   .map(match=>{
     const [,title,visitor,letter,clue,thanks,patch]=match;
     const code=lettersAt.findLast(a=>a.index<match.index)?.[1]??'JOTR';
-    const station=code==='JOTR'?'Hidden Valley':stations.find(m=>m[1]===code)[2];
+    const station=code==='JOTR'?'Hidden Valley':stations.get(code);
+    assert(station,code);
     return {title,visitor,letter,clue,thanks,patch,code,station};
   });
 const camera=read('apple/Platform/FieldbookPhoto.swift');
-export const ridgeBriefs=Object.entries(ridge).map(([code,pack])=>{
+const briefsFor=packs=>Object.entries(packs).map(([code,pack])=>{
   const territory=camera.split('case "'+code+'":')[1].split(/case "|default:/)[0];
-  const briefs=[...territory.matchAll(/add\("([^"]+)","([^"]+)","([^"]+)","[^"]+",(\d+)\)/g)]
+  const briefs=[...territory.matchAll(/add\("([^"]+)","([^"]+)","([^"]+)","[^"]+",(\d+)(?:,radius:\d+)?\)/g)]
     .map(([,id,title,description,stop])=>({id,title,description,stop:pack.atlas.stops[+stop].name}));
-  assert.equal(briefs.length,code==='ABBT'?4:3);
+  assert.equal(briefs.length,code==='ABBT'||islands[code]?4:3,code);
   assert.equal(cases.filter(c=>c.code===code).length,5);
   return {code,area:pack.name,briefs};
 });
 
+export const ridgeBriefs=briefsFor(ridge);
+export const islandBriefs=briefsFor(islands);
 assert(cases.length && cases.length===read('apple/Parkbound/ExploreSession.swift').split('RangerCase(site:').length-1);

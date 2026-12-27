@@ -18,7 +18,10 @@ export default [
       ])),
     h('The next race',
       `On ${link('world/trips/blue-ridge-run','Blue Ridge Run')}, the next destination appears after both players finish. It keeps the seats together and starts a fresh race at the next stop. The gold and mint clocks add each driver’s own finish times.`,
-      media('menus/grsm-split-record','Fighting Creek · The last race and the complete trip for each seat.')),
+      media('menus/grsm-split-record','Fighting Creek · The last race and the complete trip for each seat.'),
+      `On ${link('world/trips/island-time','Island Time')}, start at ʻAkaka Falls for the full trip. Race around the gardens at Hilo, then take on the two longer stages. Each driver can be on a different bend as the road drops to the Pacific.`,
+      gallery([['island/split-cocr-separated','Hōlei Pali · Two views on the same course.'],
+        ['menus/cocr-split-record','Chain of Craters · Individual times and the full trip.']])),
     h('Assign the seats',
       facts([
         ['Two controllers','Use left and right or the bumpers to choose a driver. X toggles auto gas. A readies that seat. Tab or Y swaps the controllers and clears both ready checks.'],

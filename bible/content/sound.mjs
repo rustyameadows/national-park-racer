@@ -80,6 +80,12 @@ export default [
         ['ridge_shore.m4a','Abbott Lake','Small waves follow the bank and island.'],
         ['ridge_flow.m4a','Moving water','Streams, Grotto Falls, Cataract Falls and the wheel at Cable Mill.']
       ])),
+    h('Island Time',
+      'At ʻAkaka, both falls carry through the trees. Crossing a stream brings up a closer rush of water. On the volcano road, the hiss near the vents fades as the kart leaves the rim. Wind gives way to breaking waves on the low coast.',
+      audio([
+        ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
+        ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
+      ])),
     h('Blue Ridge tires',
       'The mix follows the ground under each set of wheels. A jump cuts the rolling sound until the tires land.',
       sample([['road','Pavement','Parkway and timber surfaces.'],['sand','Loose ground','Gravel and trails.'],
@@ -100,5 +106,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'apple/World/RidgeSound.swift','apple/Tools/ridge_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

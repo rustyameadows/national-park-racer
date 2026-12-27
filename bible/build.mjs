@@ -12,7 +12,7 @@ import {stops} from './src/atlas.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
-const revision='3e5f9ab4';
+const revision='47c69c6e';
 const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
 const layout=[
   ['The Vision','vision',3],['The World','world',2],['Characters','characters',13],
@@ -93,8 +93,8 @@ write('registers.js','window.parkRegisters=JSON.parse('+JSON.stringify(JSON.stri
 const search=[];
 for(const page of pages){
   const html=documentHTML(chapters,page,revision,version,hasAllo,count);
-  for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys|field)\/([^"]+\.[a-z0-9]+)"/g)){
-    const from={field:'../geography/fieldwork/blue-ridge',atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:name.startsWith('arrivals/')?'../web/ui/art/places':name.startsWith('parks/')?'../web/ui/art':'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
+  for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys|field|island|paths)\/([^"]+\.[a-z0-9]+)"/g)){
+    const from={paths:'.work/paths',island:'../geography/fieldwork/island-time',field:'../geography/fieldwork/blue-ridge',atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:name.startsWith('arrivals/')?'../web/ui/art/places':name.startsWith('parks/')?'../web/ui/art':'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
       sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
     assert(!name.includes('..'));
     const fileName=folder==='images' ? name.replace(/^(arrivals|parks)\//,'') : name;

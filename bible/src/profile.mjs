@@ -1,15 +1,20 @@
-import {route} from './game.mjs';
+import {read,route} from './game.mjs';
+import {raceViews} from './race-views.mjs';
 import {terrain} from './route-maps.mjs';
-import {esc,num,viewLink} from './blocks.mjs';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {esc,num,viewLink,gallery} from './blocks.mjs';
 import assert from 'node:assert/strict';
 
+const plans=JSON.parse(read('bible/measurements/island-plans.json'));
+const {views}=JSON.parse(read('bible/measurements/island-frames.json'));
 const round=v=>+v.toFixed(2);
 const line=rows=>'M'+rows.map(r=>r.join(',')).join(' ');
 const miles=m=>(m/1609.344).toFixed(2);
 const feet=m=>Math.round(m/.3048);
 
 export function routeView(c){
-  const {samples,stage,metres}=route(c.code);
+  const {samples,stage,metres,length,scale}=route(c.code);
   const t=terrain(c.code);
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
@@ -21,7 +26,26 @@ export function routeView(c){
   // Mark the exact extrema, start, finish and the first timed sample of
   // each sector even when subsampling a straight for the screen.
   const indices=stage?stage.sectors.map(v=>samples.findIndex(s=>s.station>=v)):[];
-  const selected=new Set([0,samples.length-1,high,low,...indices]);
+  // In a stage the HUD reports remaining survey metres. In a circuit
+  // the Watch log counts down the whole 3D race in metres. Its last
+  // photograph is on lap three. Use the midpoint of the logged metre,
+  // then select the closest point on the exact trace used for this run.
+  const tour=views[c.code];
+  const shots=[];
+  if(tour){
+    const trace=readFileSync(new URL('../.work/routes/'+c.code+'.dat',import.meta.url));
+    assert.equal(createHash('sha256').update(trace).digest('hex'),tour.trace,'Reshoot '+c.code);
+    for(const [id,remaining] of tour.frames){
+      const key=stage?'metres':'station';
+      const at=stage?metres-remaining-.5:(id.endsWith('-Line')?1:3)*length-(remaining+.5)*scale;
+      let i=samples.findIndex(s=>s[key]>=at);
+      assert(i>0&&i<samples.length,c.code+' race position '+id);
+      if(at-samples[i-1][key]<samples[i][key]-at)i--;
+      assert(!shots.length||i>shots.at(-1).i,id+' out of order');
+      shots.push({id,i});
+    }
+  }
+  const selected=new Set([0,samples.length-1,high,low,...indices,...shots.map(s=>s.i)]);
   const step=Math.ceil(samples.length/740);
   for(let i=0;i<samples.length;i+=step)selected.add(i);
   const order=[...selected].sort((a,b)=>a-b);
@@ -33,12 +57,35 @@ export function routeView(c){
     return [round((s.x-left)*px),round((s.z-top)*px),round(s.metres/metres*800),round(110-94*(s.y-y0)/(y1-y0)),round(s.metres),feet(s.y-y[0])];
   });
   assert(rows.every(([x,z,t,y,d])=>[x,z,t,y,d].every(Number.isFinite)&&x>0&&z>0&&x<width&&z<height),c.code);
+  if(tour)assert.equal(shots.length,raceViews[c.code].length,c.code+' photo descriptions');
+  const frames=shots.map(({i,id},j)=>{
+    const title=stage?stage.titles[indices.findLastIndex(j=>j<=i)]:c.trail;
+    const dist=miles(samples[i].metres)+' mi';
+    return ['island/stages-'+id.toLowerCase(),'Race view · '+dist,title+' · '+dist+' · '+raceViews[c.code][j]];
+  });
+  const stations=shots.map(s=>order.indexOf(s.i));
+  const camera=frames.length?`<div data-stations="${JSON.stringify(stations)}">${gallery(frames,'race-scenes')}</div>`:'';
   const at=rows[0],last=rows.at(-1);
   const path=line(rows.map(r=>r.slice(0,2))),profile=line(rows.map(r=>r.slice(2,4)));
   const marks=indices.map(i=>order.indexOf(i));
   const names=stage?.titles??[];
+  const plan=plans[c.code];
+  let game='',layers='';
+  const credit=esc(t.credit??(t.aerial?'USDA NAIP aerial via USGS The National Map':'Shaded relief from game terrain'));
+  if(plan){
+    // Project the very same game coordinates as the timing samples. The
+    // orthographic capture looks north-up and is wider than the map window.
+    const dw=plan.width,dh=dw*9/16,x=plan.x-dw/2,z=plan.z-dh/2;
+    assert(x<=left&&z<=top&&x+dw>=left+w&&z+dh>=top+h,'Cropped overhead for '+c.code);
+    game=`<image data-overhead="" href="/images/island/${c.code.toLowerCase()}-plan.webp" x="${round((x-left)*px)}" y="${round((z-top)*px)}" width="${round(dw*px)}" height="${round(dh*px)}" preserveAspectRatio="none"/>`;
+    layers=`<div class="switch" role="group" aria-label="Race map layer">
+      <button type="button" data-course-layer="game" aria-pressed="true">Game</button>
+      <button type="button" data-course-layer="satellite" aria-pressed="false">Satellite</button>
+    </div>`;
+  }
   const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
     <image href="/${t.folder??'references'}/${t.file}" x="${round((t.left-left)*px)}" y="${round((t.top-top)*px)}" width="${round(t.width*t.step*px)}" height="${round(t.height*t.step*px)}" preserveAspectRatio="none"/>
+    ${game}
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="${path}" stroke="#191816" stroke-width="10"/><path d="${path}" stroke="#fff" stroke-width="5"/>
     </g>
@@ -48,11 +95,13 @@ export function routeView(c){
   </svg>`;
   const choices=stage?names.map((name,i)=>[marks[i],num(i+1)+' '+name]):[[0,'Start'],[order.indexOf(low),'Low point'],[order.indexOf(high),'High point']];
   choices.push([rows.length-1,stage?'Finish':'End of lap']);
-  return `<figure class="route-study" id="profile" data-samples="${JSON.stringify(rows)}" data-sectors="${esc(JSON.stringify(marks.map((index,i)=>[index,names[i]])))}">
+  return `<figure class="route-study" id="profile"${camera?' data-tour=""':''} data-samples="${JSON.stringify(rows)}" data-sectors="${esc(JSON.stringify(marks.map((index,i)=>[index,names[i]])))}">
     <div class="route-chart">
-      <div>${map}<div class="map-note">${t.aerial?'USDA NAIP aerial via USGS The National Map':'Shaded relief from game terrain'} · North up</div></div>
+      <div>${map}<div class="map-note course-note">${layers}
+        ${plan?'<span data-game-note>In-game overhead · North up</span>':''}
+        <span data-map-note${plan?' hidden':''}>${credit.replace(/\.$/,'')} · North up</span></div></div>
       <div class="profile">
-        <div class="map-note profile-top">${stage?'Stage':'Lap'} distance · ${c.miles} mi ${viewLink('this position')}</div>
+        <div class="map-note profile-top"><span>${stage?'Stage':'Lap'}<span class="profile-word"> distance</span> · ${c.miles} mi</span> ${viewLink('this position')}</div>
         <strong class="station">${esc(names[0]??'Start')}</strong>
         <div class="readout"><span data-distance>0.00 mi</span> <span data-rise>Level with start</span></div>
         <div class="elevation">
@@ -64,9 +113,10 @@ export function routeView(c){
           <input type="range" min="0" max="1000" value="0" aria-label="Distance along ${esc(c.trail)}">
         </div>
         <div class="route-ends"><span>0 mi</span><span>${miles(metres)} mi</span></div>
-        <p>Drag across the elevation profile to follow the route. The highest point is ${feet(y1-y0).toLocaleString('en-US')} ft above the lowest.</p>
+        ${camera?'<div class="camera-wrap">'+camera+'</div>':`<p>Drag across the elevation profile to follow the route. The highest point is ${feet(y1-y0).toLocaleString('en-US')} ft above the lowest.</p>`}
         <div class="sector-links" role="group" aria-label="Move along the route">${choices.map(([index,label])=>`<button type="button" data-sample="${index}">${esc(label)}</button>`).join('')}</div>
       </div>
     </div>
+    ${camera?`<figcaption>Drag along the elevation profile or select a bend on the map to see the nearest race view. Use the arrows to move between captures. The route spans ${feet(y1-y0).toLocaleString('en-US')} ft of elevation.</figcaption>`:''}
   </figure>`;
 }

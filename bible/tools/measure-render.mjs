@@ -4,16 +4,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {trips} from '../src/game.mjs';
+import {createHash} from 'node:crypto';
+import {trips,islands,here,route} from '../src/game.mjs';
+import {angles,cameraHash} from '../src/island-angles.mjs';
 
-const [dir,revision]=process.argv.slice(2);
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT');
+const [dir,revision,mode]=process.argv.slice(2);
+const island=mode==='--island-time';
+assert(island||mode===undefined);
+const id=island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
 assert(device && split.includes('PASS • 4 split races with independent cameras'));
 const raw=JSON.parse(read('Profile/race-smoke.json'));
-const order=trips.find(t=>t.id==='blue-ridge-run').stops.map(s=>s.race);
+const order=trips.find(t=>t.id===id).stops.map(s=>s.race);
 assert.deepEqual(raw.map(r=>r.code),order);
 const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   assert.equal(frames.length,120);
@@ -32,5 +37,71 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-writeFileSync(new URL('../measurements/blue-ridge-gpu.json',import.meta.url),JSON.stringify(record,null,2)+'\n');
+if(island){
+  // Every guide is profiled over its departure. Never infer a frame rate
+  // for the whole journey or the display from these command-buffer times.
+  record.guides=[];
+  record.cameraHash=cameraHash;
+  record.sweeps=[];
+  const stability=[];
+  // Read the remaining distance printed on the frame that was actually
+  // captured. Racing continues throughout the twelve-frame warm-up.
+  const tour=read('race.log'),views={};
+  assert(tour.includes('PASS • every selected race section, pins, maps and finishes'));
+  for(const code of order){
+    const {stage}=route(code);
+    const names=stage?.titles??Array(8).fill('lap 1');
+    const captures=names.flatMap((name,i)=>['Entry','Middle'].map(key=>
+      [code+'-'+String(i+1).padStart(2,'0')+'-'+key,name]));
+    captures.push([code+'-Line',stage?names.at(-1):'lap 3']);
+    const trace=createHash('sha256').update(readFileSync(resolve(here,'.work/routes',code+'.dat'))).digest('hex');
+    views[code]={trace,frames:captures.map(([name,title])=>{
+      const prefix=name+' • '+title+' • ';
+      const row=tour.split('\n').find(l=>l.startsWith(prefix));
+      assert(row&&/^\d+ m remaining$/.test(row.slice(prefix.length)),name);
+      return [name,parseInt(row.slice(prefix.length),10)];
+    })};
+    const log=read(code+'.log');
+    const {atlas}=islands[code];
+    assert(log.includes('PASS • '+atlas.stops.length+' '+islands[code].name+' starts'));
+    const lines=log.split('\n').filter(line=>line.includes(' • guide • '));
+    assert.equal(lines.length,atlas.guides.length,code);
+    for(const {stop,title:name} of atlas.guides){
+      const line=lines.find(s=>s.startsWith(name+' • guide • '));
+      const match=line?.match(/ • 3840 × 2160 • 120 frames • GPU p50 ([\d.]+), p95 ([\d.]+), p99 ([\d.]+) ms$/);
+      assert(match,code+' '+name);
+      const [p50,p95,p99]=match.slice(1).map(Number);
+      assert(p50>0&&p95>=p50&&p99>=p95);
+      record.guides.push({code,stop,name,frames:120,p50,p95,p99});
+    }
+    const sweeps=JSON.parse(read('Angles/'+code+'/sweep.json'));
+    assert.deepEqual(sweeps.map(s=>s.code),angles.filter(a=>a.code===code).map(a=>a.key));
+    const pans=read(code+'-angles.log').split('\n').filter(l=>l.includes(' • panorama • 3840 × 2160 • 64 frames • GPU '));
+    assert.equal(pans.length,sweeps.length);
+    for(const row of sweeps){
+      assert(row.test==='panorama'&&row.pairs===32&&row.width===3840&&row.height===2160,row.code);
+      assert(row.over12>=0&&row.over12<=3&&row.over32>=0&&row.over32<=1&&row.rms>=0&&row.rms<=6&&row.p99>=0&&row.p99<=30,row.code);
+      assert(row.sceneryPercent>=10&&row.sceneryEdgeAt900>=1,row.code);
+      const pan=pans.find(s=>s.startsWith(row.code.slice(-2)+' • '));
+      const metrics=pan?.match(/GPU p50 ([\d.]+), p95 ([\d.]+), p99 ([\d.]+) ms$/);
+      assert(metrics,row.code);
+      const [p50,p95,p99]=metrics.slice(1).map(Number);
+      assert(p50>0&&p95>=p50&&p99>=p95);
+      record.sweeps.push({...row,gpu:{frames:64,p50,p95,p99}});
+    }
+    const samples=JSON.parse(read(code+'/stability.json'));
+    assert.equal(samples.length,atlas.stops.length*2);
+    for(const {i} of atlas.stops){
+      const name=code+'-'+String(i).padStart(2,'0');
+      for(const test of ['fixed','moving']){
+        const sample=samples.find(f=>f.code===name&&f.test===test);
+        assert(sample&&sample.pairs===(test==='fixed'?16:32)&&sample.width===3840&&sample.height===2160,name);
+        stability.push(sample);
+      }
+    }
+  }
+  writeFileSync(new URL('../measurements/island-frames.json',import.meta.url),JSON.stringify({revision,views},null,2)+'\n');
+  writeFileSync(new URL('../measurements/island-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
+}
+writeFileSync(new URL('../measurements/'+id+'-gpu.json',import.meta.url),JSON.stringify(record,null,2)+'\n');
 console.log(device+' • '+races.length+' solo and split GPU profiles at 4K');

@@ -5,13 +5,18 @@ extension Studio {
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture) throws {
+                            target:MTLTexture, islands:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent("Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
-        let cuts:[(String,Double,Int)]=[
+        let cuts:[(String,Double,Int)] = islands ? [
+            ("AKAK",365,165), // First opening onto the falls
+            ("HILO",245,150), // The seawall and Mokuʻola
+            ("HAVO",6860,135), // Crossing the wet forest
+            ("COCR",6050,150) // Pali turn toward the Pacific
+        ] : [
             ("SHEN",1067,165), // Sunlight at the far portal
             ("ABBT",260,150),  // Lodge turn and Sharp Top
             ("LINN",2028,150), // First bank over the ravine
@@ -81,6 +86,6 @@ extension Studio {
             }
         }
         try movie.finish()
-        print("Blue Ridge Run • \(frame) frames • \(w) × \(h) at 60 fps")
+        print("\(islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

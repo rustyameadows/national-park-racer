@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
-import {courses,read,ridge} from './src/game.mjs';
+import {courses,read,ridge,islands} from './src/game.mjs';
 import {terrain} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
 
@@ -14,7 +14,7 @@ const base=fileURLToPath(new URL('./_site/',import.meta.url));
 const host='http://127.0.0.1:'+(process.env.PORT||4178);
 const from=p=>readFileSync(join(base,p),'utf8');
 const docs=JSON.parse(from('index.js').slice('window.bookIndex='.length,-1));
-const pages=new Map(),assets=new Set();
+const pages=new Map(),assets=new Set(),sourceLinks=new Map();
 let links=0, photos=0, clips=0, sounds=0;
 const articles=docs.filter(d=>d.number!==null);
 assert.deepEqual(articles.map(d=>d.number),Array.from({length:60},(_,i)=>i+1));
@@ -160,12 +160,120 @@ assert(bodyOf('world/trips/blue-ridge-run').includes('class="field-itinerary"'))
 assert(bodyOf('world/trips/blue-ridge-run').includes('src="/movies/blue-ridge.mp4"'));
 assert(bodyOf('graphics/quality').includes('id="guided-timing"'));
 const sources=Object.values(JSON.parse(read('bible/measurements/sources.json')));
-const allowedLinks=new Set([...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
+const island=p=>JSON.parse(read('geography/fieldwork/island-time/'+p));
+const photosByName=island('data/photos.json').photos;
+const islandSheets={...island('maps/sheets.json'),island:island('maps/island.json')},plans=island('profiles/options.json');
+const observed=JSON.parse(read('bible/measurements/island-lines.json')).courses;
+const overhead=JSON.parse(read('bible/measurements/island-plans.json'));
+const tour=JSON.parse(read('bible/measurements/island-frames.json'));
+assert.equal(tour.revision,JSON.parse(read('bible/measurements/island-time-gpu.json')).revision);
+assert.deepEqual(Object.keys(tour.views),Object.keys(islands));
+assert.deepEqual(Object.keys(overhead),Object.keys(islands));
+const itinerary=bodyOf('world/trips/island-time');
+assert(itinerary.includes('src="/movies/island-time.mp4"'));
+assert(bodyOf('graphics/quality').includes('id="island-time-at-4k"'));
+assert.equal(Object.keys(photosByName).length,21);
+for(const layer of ['game','color','relief']){
+  assert(itinerary.includes(`aria-controls="island-${layer}"`)&&itinerary.includes(`id="island-${layer}"`));
+  if(layer!=='game')assert(itinerary.includes('/island/maps/island-'+layer+'.webp'));
+}
+assert(itinerary.includes('Mauna Kea')&&itinerary.includes('Mauna Loa')&&itinerary.includes('dashed line'));
+assert.deepEqual(Object.keys(islands),['AKAK','HILO','HAVO','COCR']);
+for(const [code,{atlas}] of Object.entries(islands)){
+  const {key,id,race}=stops.find(s=>s.explore===code);
+  assert.equal(code,race);
+  const html=bodyOf(key);
+  assert(itinerary.includes('src="/images/parks/'+code+'.webp"'),code);
+  assert(html.includes('src="/images/island/stages-'+code.toLowerCase()+'-'),code);
+  assert(html.includes(atlas.stops.length+' Explore starts · '+atlas.guides.length+' guides'),code);
+  assert(html.includes('id="explore-paths" data-search="Explore paths"')&&html.includes('data-focus="close"'),code);
+  const timed=JSON.parse(html.match(/data-samples="([^"]+)"/)[1]);
+  const indices=JSON.parse(html.match(/data-stations="([^"]+)"/)[1]);
+  const shots=tour.views[code].frames;
+  assert.equal(shots.length,courses.find(c=>c.code===code).stage?13:17);
+  assert.equal(indices.length,shots.length);
+  for(const [n,k] of indices.entries()){
+    assert(k>0&&k<timed.length-1&&(!n||indices[n-1]<k),code+' race frame order');
+    const name='stages-'+shots[n][0].toLowerCase();
+    assert(html.includes('id="image-'+name+'"')&&html.includes('src="/images/island/'+name+'.webp"'),name);
+    const dist=(timed[k][4]/1609.344).toFixed(2);
+    assert(html.includes('data-caption="Race view · '+dist+' mi"'),name+' distance');
+  }
+  if(overhead[code]){
+    const image=html.match(/<image data-overhead="" href="([^"]+)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);
+    assert(image&&image[1]==='/images/island/'+code.toLowerCase()+'-plan.webp',code+' overhead');
+    const [l,t,w,h]=image.slice(2).map(Number);
+    assert(l<=0&&t<=0&&l+w>=800&&t+h>=625&&Math.abs(w/h-16/9)<.0001,code+' full race window');
+    assert(html.includes('data-course-layer="game"')&&html.includes('data-course-layer="satellite"'));
+  }
+  for(const g of atlas.guides.filter(g=>g.span>30000))
+    assert(itinerary.includes('/'+key+'/?guide='+g.stop+'&amp;distance=0&amp;focus=guide#explore-paths'),code+' through drive');
+  const map=JSON.parse(read('bible/.work/paths/'+code+'.json'));
+  assert.equal(map.digest,atlas.sha256);
+  assert(html.includes('href="/paths/'+map.sheet+'.png"'));
+  const paths=[...html.matchAll(/data-guide-stop="(\d+)"[^>]+data-samples="([^"]+)"/g)];
+  assert.deepEqual(paths.map(p=>+p[1]),atlas.guides.map(g=>g.stop));
+  const startPins=[...html.matchAll(/class="guide-pin" href="#image-[a-z]+-(\d+)"/g)].map(p=>+p[1]);
+  assert.deepEqual(startPins,atlas.stops.map(s=>s.i).filter(i=>!atlas.guides.some(g=>g.stop===i)));
+  for(const [j,entry] of paths.entries()){
+    const points=JSON.parse(entry[2]),guide=atlas.guides[j],start=atlas.stops[guide.stop];
+    assert.deepEqual(points,map.paths[j]);
+    assert(Math.hypot(points[0][0]-start.x,points[0][1]-start.z)<.012);
+    assert(points[0][2]===0&&Math.abs(points.at(-1)[2]-guide.span)<.01);
+    const [l,t,w,h]=atlas.bounds;
+    assert(points.every(([x,z,d],i)=>x>=l&&x<=l+w&&z>=t&&z<=t+h&&(!i||d>points[i-1][2])),guide.title);
+    if(guide.span>30000){
+      const opposite=code==='HAVO'?'COCR':'HAVO';
+      const back=islands[opposite].atlas.guides.find(g=>g.span>30000);
+      assert(Math.abs(guide.span-back.span)<.01);
+      assert(html.includes('data-from="'+guide.stop+'" data-to="'+back.stop+'"'));
+    }
+  }
+  const rendered=new Set([...html.matchAll(/src="\/images\/arrivals\/([^"]+)"/g)].map(m=>m[1]));
+  assert.equal(rendered.size,atlas.stops.length,code);
+  for(const stop of atlas.stops){
+    const name=code+'-'+stop.i+'.webp';
+    assert(rendered.has(name),name);
+    assert(readFileSync(join(base,'images/arrivals',name)).equals(readFileSync(join('../web/ui/art/places',name))),name);
+  }
+  const pairs=Object.entries(photosByName).filter(([,r])=>r.stop===id);
+  assert.equal(html.match(/data-scene=/g)?.length,pairs.length,code);
+  const cameras=[...html.matchAll(/<details class="game-camera" data-camera="([^"]+)" data-heading="([^"]+)">([\s\S]*?)<\/details>/g)];
+  assert.equal(cameras.length,pairs.length,code+' camera positions');
+  for(const [,k,angle,chart] of cameras){
+    assert(k===code&&+angle>=0&&+angle<360);
+    assert(chart.includes('href="/island/maps/'+code+'-color.webp"'));
+    const start=chart.match(/href="#image-([a-z]+)-(\d+)" data-arrival/);
+    assert(start&&start[1]===code.toLowerCase()&&atlas.stops[+start[2]],code+' nearest start');
+  }
+  for(const [name,{credit}] of pairs){
+    assert(html.includes('data-scene="'+name+'"')&&html.includes('/island/plates/'+name+'.webp'),code+' '+name);
+    assert(credit&&html.includes(escTitle(credit)),code+' photo credit '+name);
+  }
+  assert.equal(html.match(/data-choice=/g)?.length,3,code);
+  for(const [i,plan] of plans[code].entries()){
+    const part=html.split('id="option-'+code.toLowerCase()+'-'+(i+1)+'"')[1].split('</figure>')[0];
+    const values=JSON.parse(part.match(/data-series="([^"]+)"/)[1].replaceAll('&quot;','"'));
+    assert.equal(values.length,plan.profile.length);
+    const [west,south,east,north]=islandSheets[code].bounds;
+    const heights=observed[code].heights_m;
+    assert(values.every(([d,x,y,h,r,s],j)=>d>=0&&x>=0&&y>=0&&x<=east-west&&y<=north-south&&
+      plan.profile[j][0]===s&&h===plan.profile[j][3]&&r===(i?null:heights[j])),plan.title);
+    assert(part.includes('/island/maps/'+code+'-color.webp')&&part.includes('/island/maps/'+code+'-relief.webp'));
+  }
+}
+const allowedLinks=new Set([...Object.values(photosByName).flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
     if(u.origin!==host){
       assert.equal(attribute,'href','Remote dependency '+uri);
+      const origin=u.pathname.match(/^\/rustyameadows\/national-park-racer\/blob\/([a-z0-9]+)\/(.+)$/);
+      if(u.hostname==='github.com'&&origin){
+        const [,rev,source]=origin;
+        if(!sourceLinks.has(rev))sourceLinks.set(rev,new Set());
+        sourceLinks.get(rev).add(decodeURIComponent(source));
+      }
       assert(u.hostname==='github.com'||allowedLinks.has(uri.replaceAll('&amp;','&')),uri);
       continue;
     }
@@ -177,6 +285,16 @@ for(const [path,{html,ids}] of pages){
     }else assets.add(key);
   }
   for(const [,id] of html.matchAll(/aria-(?:labelledby|controls)="([^"]+)"/g))assert(ids.has(id),path+' '+id);
+}
+// A release can link the game build and the current research separately.
+// Run this after staging the book, including new measurements in main.
+if(process.argv.includes('--sources')){
+  for(const [rev,refs] of sourceLinks){
+    const args=rev==='main'?['ls-files','-z']:['ls-tree','-rz','--name-only',rev];
+    const files=new Set(execFileSync('git',args,{cwd:'..',encoding:'utf8',maxBuffer:32*1024*1024}).split('\0'));
+    for(const file of refs)assert(files.has(file),'Missing at '+rev+' · '+file);
+    console.log('Checked '+refs.size+' source links at '+rev);
+  }
 }
 for(const [,path] of from('book.css').matchAll(/url\("([^"]+)"\)/g))assets.add(path);
 function bytes(file,length){
@@ -198,6 +316,21 @@ for(const key of assets){
   assert(file.startsWith(base)&&existsSync(file)&&statSync(file).isFile()&&statSync(file).size>0,key);
   if(key.startsWith('/images/')){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
+  }else if(key.startsWith('/paths/')){
+    const code=key.slice('/paths/'.length,-4);
+    const {atlas}=islands[code],buf=bytes(file,30);
+    const step=atlas.paper.step;
+    assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20),buf[25]],
+      [atlas.bounds[2]/step,atlas.bounds[3]/step,3]);
+    assert(readFileSync(file).equals(readFileSync(join('.work',key))));
+  }else if(key.startsWith('/island/')){
+    const [,,kind,name]=key.split('/');
+    const [tag,type]=name.split('.')[0].split('-');
+    const record=kind==='plates'?photosByName[tag]:islandSheets[tag];
+    assert(record,key);
+    const sha=kind==='plates'?record.webp_sha256:record[type==='color'?'aerial':'relief'];
+    assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),sha,key);
+    assert.deepEqual(webp(bytes(file,64)),kind==='plates'?record.webp_size:[record.width,record.height],key);
   }else if(key.startsWith('/field/')){
     const [, ,kind,name]=key.split('/');
     const id=name.split('.')[0];
@@ -242,6 +375,9 @@ verifyUsage('references','/references');
 verifyUsage('movies','/movies');
 verifyUsage('music','/sound');
 execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/races-4k.json','--4k','--all-courses'],{stdio:'inherit'});
+for(const code of Object.keys(islands)){
+  execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/island-explore-motion.json','--4k','--district',code],{stdio:'inherit'});
+}
 console.log(`Checked ${articles.length} numbered pages, ${atlas.length} atlas pages and ${chapters.length} overviews, ${links} internal links, ${photos} 4K stills, ${clips} 4K clips and ${sounds} audio samples.`);
 if(process.argv.includes('--live')){
   const requests=[...pages.keys(),...redirects,'/course-link.js',...assets];

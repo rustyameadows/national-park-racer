@@ -42,6 +42,8 @@
     let node=target.closest('details');
     while(node){node.open=true;node=node.parentElement.closest('details');}
     if(target.matches('.frame')){
+      const scene=target.closest('[data-scene][hidden]');
+      if(scene)one('[data-visit="'+scene.dataset.scene+'"]',scene.closest('.visits')).click();
       linkedImage=true;
       target.click();
     }
@@ -124,11 +126,16 @@
       q.set('lines',fig.dataset.line);
       q.set('focus',one('[data-view][aria-pressed="true"]',fig).textContent);
     }else if(fig.matches('.sculpt'))q.set('angle',one('input',fig).value);
-    else if(fig.matches('.route-study'))q.set('metres',fig.dataset.at);
+    else if(fig.matches('.route-study')){
+      q.set('metres',fig.dataset.at);
+      if(fig.dataset.plan)q.set('plan',fig.dataset.plan);
+    }
     else if(fig.matches('.survey')){
       for(const key of ['line','metres','layer','zoom','trail'])if(fig.dataset[key])q.set(key,fig.dataset[key]);
     }else if(fig.matches('.deck-study'))q.set('station',fig.dataset.at);
-    else if(fig.matches('.visits'))q.set('point',fig.dataset.point);
+    else if(fig.matches('.guide-board')){
+      for(const key of ['guide','distance','surface','focus'])q.set(key,fig.dataset[key]);
+    }else if(fig.matches('.visits'))q.set('point',fig.dataset.point);
     else if(fig.matches('.valley-study')){
       for(const key of ['stand','eye','az','base'])q.set(key,fig.dataset[key]);
     }else if(fig.matches('.archive-lookup'))q.set('find',one('input',fig).value);
@@ -155,7 +162,7 @@
     zoom(false);
     large.src=slide.href;large.alt=img.alt;
     if(linkedImage)history.replaceState(null,'','#'+slide.id);
-    one('.legend',viewer).textContent=slide.dataset.caption;
+    one('.legend',viewer).textContent=slide.closest('.race-scenes')?img.alt:slide.dataset.caption;
     one('.counter',viewer).textContent=slides.length>1?`${i+1} / ${slides.length}`:'';
     one('.earlier').hidden=one('.later').hidden=slides.length<2;
   }
@@ -170,10 +177,11 @@
   one('.later').onclick=()=>active.step(1);
   for (const figure of all('[data-gallery]')){
     const slides=all('.frame',figure);
-    const state={slides,i:0,step(n){
+    const race=figure.matches('.race-scenes');
+    const state={slides,i:0,step(n,follow=true){
       const next=(this.i+n+slides.length)%slides.length;
       const focused=document.activeElement===slides[this.i];
-      const paired=figure.matches('.match');
+      const paired=figure.matches('.match,.study-pair');
       if(!paired)slides[this.i].hidden=true;
       this.i=next;
       const f=slides[next];
@@ -183,7 +191,11 @@
       if(count)count.textContent=`${String(next+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
       if(focused)f.focus({preventScroll:true});
       if(active===this)project();
+      if(race&&follow)figure.dispatchEvent(new CustomEvent('race-photo',{detail:next}));
     }};
+    if(race)figure.addEventListener('race-position',e=>{
+      if(e.detail!==state.i)state.step(e.detail-state.i,false);
+    });
     for(const button of all('button[data-step]',figure))button.onclick=()=>state.step(Number(button.dataset.step));
     for(const slide of slides)slide.onclick=e=>{
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

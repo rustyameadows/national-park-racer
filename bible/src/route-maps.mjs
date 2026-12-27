@@ -1,9 +1,16 @@
-import {read,route,ridge} from './game.mjs';
+import {read,route,ridge,islands} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
 // are north-up. Keep the original grid spacing and pixel edge registration.
 export function terrain(code){
+  if(islands[code]){
+    const {bounds:[west,south,east,north],credit,date}=JSON.parse(read('geography/fieldwork/island-time/maps/sheets.json'))[code];
+    const [e,n]=islands[code].utm;
+    return {file:code+'-color.webp',folder:'island/maps',aerial:true,step:1,
+      left:west-e,top:n-north,width:east-west,height:north-south,
+      credit:'Sentinel-2 · '+date.replace(/(....)(..)(..)/,'$1-$2-$3')+' · '+credit};
+  }
   if(ridge[code]){
     const name={SHEN:'skyline',ABBT:'abbott-plan',LINN:'linn-route'}[code];
     const {bounds}=JSON.parse(read('geography/fieldwork/blue-ridge/data/rasters.json')).aerial[name];

@@ -9,6 +9,8 @@ const method='docs/road-trips/field-guide.md';
 const directory=home+'index/README.md';
 const joshua=home+'index/joshua-tree.md';
 const ridge=home+'blue-ridge/';
+const island=home+'island-time/';
+const islandTrip=routes.find(t=>t.id==='island-time');
 const trip=routes.find(t=>t.id==='blue-ridge-run');
 const {units,aliases}=JSON.parse(read(ridge+'study.json'));
 const {parks,topics}=JSON.parse(read(home+'index/catalog.json'));
@@ -50,7 +52,7 @@ function stop(s){
       file(ridge+p.study,'Study'),file(ridge+'maps/'+s.id+'.geojson','Map'),file('docs/road-trips/research/'+s.id+'/brief.md','Brief')]);
 }
 const browse=(title,items)=>`<section class="archive-group"><h2>${title}</h2>${items.join('')}</section>`;
-const examples=['Skull Rock','Jumbo Rocks 14','Abbott Lake','5140182P0000000'];
+const examples=['Skull Rock','Jumbo Rocks 14','Abbott Lake','Kahūnā','Puhimau','5140182P0000000'];
 const inputs=`<figure class="archive-lookup" id="lookup">
   <label for="find-record">Search places and ${count(registers.sources.length)} records</label>
   <div class="archive-input">${icon('search')}<input id="find-record" type="search" placeholder="Place, campsite, credit or source ID" autocapitalize="off" autocomplete="off" spellcheck="false">${viewLink('this search')}</div>
@@ -58,25 +60,32 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   <div class="archive-total" role="status"></div>
   <div class="archive-results">
     <div class="archive-sites" hidden></div>
-    ${browse('Parks & landscapes',Object.entries(parks).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
+    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>!islandTrip.stops.some(s=>s.explore===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
     ${browse('Inside Joshua Tree',Object.entries(topics).map(landmark))}
     ${browse('Blue Ridge Run',trip.stops.map(stop))}
+    ${browse('Island Time',islandTrip.stops.map(s=>{
+      const code=s.explore,p=parks[code];
+      return section(code,s.name,[p.name,...p.aliases,'Island Time','Hawaiʻi','Hawaii',p.race,p.explore],
+        code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
+          related(s.key+'#route-study','Compare routes'),file(island+'maps/'+s.id+'.geojson','Map'),
+          file('docs/road-trips/research/'+s.id+'/brief.md','Study')]);
+    }))}
     <section class="archive-records" hidden><h2>Source records</h2><div></div><button type="button" class="archive-more">Show more records</button></section>
   </div>
 </figure>`;
 export const archive={...page('world/archive','Park research archive',
-  `${nPlaces} places in the game, the field studies for Blue Ridge Run and the records behind them. Open a place to see its references, tools and game files.`,
+  `${nPlaces} places in the game, including the field studies for Blue Ridge Run and Island Time. Open a place to see its references, tools and game files.`,
   inputs,
   h('Tracing a park',
     `${link('world/courses/jotr','Joshua Tree')} has one race and ${registers.starts.length} Explore starts. Its ${nSites} campsite labels belong to ${nCamps} campgrounds. Each map label has a separate arrival on the road.`,
     media('places/skul-drive','Skull Rock · The road approach in the Mac game'),
     'A record can identify a file that lived in a survey cache. The published source, date, credit and fingerprint are the way back to that file. Some collections allow study only. The archive keeps their references.',
     group(...directoryLinks)),
-  [directory,joshua,home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
+  [directory,joshua,island+'README.md',island+'data/register.json',home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
 
 export const fieldGuide={...page('world/field-guide','Researching a place',
   'A park study follows a road or trail from its first survey to the view behind the kart. It also records where a player can stop, get out and find a different view.',
-  group(related('world/archive','Search the park archive'),file(method,'Agent field guide'),related(trip.key,'Blue Ridge Run')),
+  group(related('world/archive','Search the park archive'),file(method,'Agent field guide'),related(trip.key,'Blue Ridge Run'),related(islandTrip.key,'Island Time')),
   h('Define the visit',
     `“Research [place] for inclusion in Parkbound.” Start with the park boundary, local names and what the game already opens. Identify the landscapes that need separate surveys. A road trip sets the order. Each race stays in one place.`,
     `${link(trip.key,'Blue Ridge Run')} crosses three park units in four stops. Shenandoah opens with a tunnel climb. The Parkway supplies a lake circuit and a banked viaduct. The Smokies already have a short trail race. Travel between stops is untimed.`,
@@ -94,6 +103,12 @@ export const fieldGuide={...page('world/field-guide','Researching a place',
     'Aim a low camera and a chase camera down the driving line. Repeat along the approach. Test the terrain first, then the trees and walls. Compare the same view from a turnout.',
     `On ${link('world/courses/shen#local-race-options','Skyline Drive')}, the ground clears toward Old Rag. Laser returns show trees crossing the sightline as the kart approaches. The tunnel exit is the stronger cue at speed. The overlooks belong in Explore.`,
     group(file(ridge+'skyline/README.md','Skyline views'),file(ridge+'skyline/approach.csv','Moving observations'))),
+  h('Compare the build with the survey',
+    `At ${link('world/courses/akak#route-study','ʻAkaka Falls')}, follow the two height lines to the edge of the gorge. A terrain sample there sits 43 metres below the playable trail. The circuit uses a designed shelf. The line through the park is an interpretation of the walking loop.`,
+    `The ${link('world/courses/hilo#explore-views','Hilo photographs')} separate two crossings. The short red bridge is in the garden. The longer pale bridge reaches Mokuʻola. The game shows it restored.`,
+    `On the volcano, the ${link('world/courses/havo#explore-views','summit')} and ${link('world/courses/cocr#explore-views','coast')} share ground. Follow the long drive from one end and reverse it from the other. The release check compares every guide point in both directions, as well as all four racing lines against the plans.`,
+    group(file(island+'README.md','Surveys'),file(island+'data/photos.json','Photo credits'),
+      file('web/gpu/parks/island_time/verify.py','Release check'),file('bible/measurements/island-lines.json','Track heights'))),
   h('Plan a return',
     'Choose an arrival, a place to leave the kart, a walk and a way back. Keep the edges of the survey visible. Record the time of day, the season and anything the player should only see from a distance.',
     `At ${link('world/courses/linn#explore-study','Rough Ridge')}, the walking route looks back toward the deck. That angle explains how the viaduct wraps the slope. At the wheel the same bend hides the exit.`,
@@ -101,5 +116,5 @@ export const fieldGuide={...page('world/field-guide','Researching a place',
   h('Hand off the study',
     'Preserve the survey beside the route choices, alternatives and camera positions. Mark what was observed, measured, estimated or proposed. Have a second reader rebuild a sample and challenge a decision. Only the game can confirm a playable start.',
     group(file('docs/road-trips/research/trip/blue-ridge-run/brief.md','Series brief'),file(ridge+'METHOD.md','Reproduce the measurements'),related('world/archive','Park research archive'))),
-  [method,home+'README.md',joshua,ridge+'README.md',ridge+'METHOD.md',ridge+'deck/README.md',ridge+'deck/sections.csv',
+  [method,home+'README.md',joshua,island+'README.md','web/gpu/parks/island_time/verify.py',ridge+'README.md',ridge+'METHOD.md',ridge+'deck/README.md',ridge+'deck/sections.csv',
     ridge+'skyline/README.md','docs/road-trips/research/trip/blue-ridge-run/brief.md']),kind:'Index'};

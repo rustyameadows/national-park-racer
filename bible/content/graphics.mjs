@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {courses,trips,ridge} from '../src/game.mjs';
+import {courses,trips,ridge,islands} from '../src/game.mjs';
 import {courseKey} from '../src/atlas.mjs';
+import {angles,cameraHash} from '../src/island-angles.mjs';
 import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold} from '../src/blocks.mjs';
 
 const gpu=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-gpu.json',import.meta.url)));
@@ -51,6 +52,51 @@ function liveTiming(){
     fold('Guided drives · '+drives.length+' starts',
       `<p>Each drive starts at the named arrival in Explore. These are live measurements over about ${live.seconds} seconds in a 4K window on ${esc(live.device)}. Select a name to see that place in the game.</p>`+
       table(headers,drives,'Live 4K guided drives','numbers'),false,'guided-timing')+'</div>');
+}
+
+function islandTimings(){
+  const read=name=>JSON.parse(readFileSync(new URL('../measurements/'+name+'.json',import.meta.url)));
+  const data=read('island-time-gpu'),motion=read('island-explore-motion');
+  assert.deepEqual(data.races.map(s=>s.code),Object.keys(islands));
+  assert(data.width===3840&&data.height===2160&&/^[a-f0-9]{40}$/.test(data.revision));
+  const departure=(code,i,name)=>link(courseKey(code)+'#image-'+code.toLowerCase()+'-'+i,name);
+  const racing=data.races.map(({code,solo,split})=>[
+    link(courseKey(code),islands[code].name),solo.p50.toFixed(1),solo.p90.toFixed(1),
+    split.p50.toFixed(1),split.p90.toFixed(1)
+  ]);
+  const tours=data.guides.map(({code,stop,name,frames,p50,p95,p99})=>{
+    assert.equal(frames,120);
+    assert(islands[code].atlas.guides.some(g=>g.stop===stop&&g.title===name));
+    return [departure(code,stop,name),p50.toFixed(1),p95.toFixed(1),p99.toFixed(1)];
+  });
+  const still=Object.entries(islands).flatMap(([code,{atlas}])=>atlas.stops.map(({name,i})=>{
+    const key=code+'-'+String(i).padStart(2,'0');
+    const measure=test=>motion.find(m=>m.code===key&&m.test===test);
+    const a=measure('fixed'),b=measure('moving');
+    assert(a?.pairs===16&&b?.pairs===32,key);
+    return [departure(code,i,name),a.over12.toFixed(3)+'%',b.over12.toFixed(3)+'%',b.over32.toFixed(3)+'%'];
+  }));
+  assert(tours.length===16&&still.length===53&&motion.length===still.length*2);
+  assert.equal(data.cameraHash,cameraHash);
+  assert.deepEqual(data.sweeps.map(s=>s.code),angles.map(a=>a.key));
+  const frames=angles.map(({frame,name},i)=>{
+    const m=data.sweeps[i];
+    assert(m.width===3840&&m.height===2160&&m.pairs===32&&m.test==='panorama');
+    return ['island/'+frame,`${name} · ${m.over12.toFixed(3)}% over 12 levels · ${m.over32.toFixed(3)}% over 32 · ${m.gpu.p50.toFixed(1)} ms median · ${m.gpu.p95.toFixed(1)} ms 95th percentile`];
+  });
+  return h('Island Time at 4K',
+    `Each of the ${link('world/trips/island-time','four races')} was measured on ${esc(data.device)} at 3840 × 2160. Lower times leave more of the 33.3 ms frame budget at 30 fps for other work. These timings cover Metal drawing offscreen. They exclude the interface and display.`,
+    'Solo covers 120 frames near the start. Split covers both cameras together, sampled from the grid to the finish with Metal validation enabled. The 90th percentile is the time that nine frames in ten stayed within.',
+    table(['Course','Solo median','Solo 90th','Split median','Split 90th'],racing,'GPU time per frame in milliseconds','numbers'),
+    '<div class="folds">'+fold('Guided drives · '+tours.length,
+      '<p>GPU time in milliseconds for the first 120 frames of each guide. Follow the name to the starting view.</p>'+
+      table(['Guide','Median','95th','99th'],tours,'Guided starts at 4K','numbers'),false,'island-guide-timing')+
+    fold('Background stability · '+still.length+' starts',
+      '<p>Share of sampled pixels changing by more than 12 or 32 brightness levels in the same test used for races. Select a start to view its location.</p>'+
+      table(['Location','Still >12','Moving >12','Moving >32'],still,'Explore background differences at 4K','numbers'),false,'island-stability')+
+    fold('Full-frame pans · '+frames.length+' views',
+      '<p>These cameras pan across the same scene twice. The clock and the camera path match exactly. Only the sampling pattern changes. Each caption gives the share of pixels that differ across 32 pairs of full frames, including the water and the foreground. The gallery shows one still from each camera and the GPU time across the 64 frames.</p>'+
+      gallery(frames),false,'island-pans')+'</div>');
 }
 
 const r='apple/Renderer/';
@@ -120,6 +166,14 @@ export default [
         ['weather/whsa-motion','White Sands · Gypsum drift.']
       ]),
       `Each entry in the ${link('racing/rules#course-guide','course guide')} includes its local forecast. Yosemite gets a sun shower, Yellowstone gets steam and Sunset Crater gets cinder gusts.`),
+    h('Island forecasts',
+      'The road through the ginger and the path beside Waihonu Pond both catch passing rain. At the rim, mist softens the far wall of the crater. Below the switchbacks the wet road reflects the sky.',
+      gallery([
+        ['island/akak-04-road-local','Ginger bend · Passing rain.'],
+        ['island/hilo-00-road-local','Waihonu Pond · Bay shower.'],
+        ['island/havo-03-road-local','Steam Vents · Crater mist.'],
+        ['island/cocr-07-road-local','Looking inland · Trade shower.']
+      ])),
     h('Mist below Pinnacles',
       media('ridge/shen-04-view','Skyline Drive · Looking out from Pinnacles.'),
       'The near slope drops away into mist. The next ridge rises clear of it. The game uses the height of the surveyed terrain and the camera to work out how much mist lies between you and each hillside. Fly down into the valley and the same layer closes around you.'),
@@ -141,6 +195,7 @@ export default [
       `<div class="folds">${fold('4K measurements by course',
         '<p>Share of the sampled pixels that changed by more than 12 or 32 levels on a 0–255 brightness scale. The figures come from the renderer before video compression.</p>'+
         table(['Course','Still >12','Moving >12','Moving >32'],courses.map(row),'Native 4K background differences','numbers'))}</div>`),
+    islandTimings(),
     liveTiming(),
     h('Resolution and timing',
       'The rendering option caps scene width in pixels. The interface draws at window resolution. The split-screen column covers both views together.',
@@ -151,5 +206,5 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Tests/BlueRidge4K.sh','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
+    ['apple/Tests/BlueRidge4K.sh','apple/Tests/IslandTime4K.sh','bible/measurements/island-time-gpu.json','bible/measurements/island-views.json','bible/measurements/island-explore-motion.json','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

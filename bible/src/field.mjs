@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {read,ridge} from './game.mjs';
+import {read,regions} from './game.mjs';
 import {section as h,esc,icon,num,viewLink,gallery} from './blocks.mjs';
 import {related} from './atlas.mjs';
 
@@ -35,13 +35,13 @@ const caption={
   bridge:'Fighting Creek Nature Trail bridge · NPS / Andrea Walton, January 2018'
 };
 const credit=keys=>`<div class="survey-credits">Photograph${keys.length>1?'s':''} · ${keys.map(k=>`<a href="${esc(images[k].page)}" target="_blank" rel="noreferrer">${esc(images[k].title)} ${icon('out')}</a>`).join(' · ')}</div>`;
-export function seriesIntro(t){
+export function seriesIntro(t,cards={}){
   return `<nav class="field-itinerary" aria-label="Four races and Explore areas">${t.stops.map(s=>{
       const p=stops[s.id];
       return `<a href="/${s.key}/"><div><img src="/images/parks/${s.explore}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
-        <small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${ridge[s.explore].atlas.stops.length} starts</small>
-        <strong>${esc(s.n===1?'Skyline Drive':s.name)} ${icon('next')}</strong>
-        <span>${esc(p.card)}</span></a>`;
+        <small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${regions[s.explore].atlas.stops.length} starts</small>
+        <strong>${esc(s.id==='skyline-drive'?'Skyline Drive':s.name)} ${icon('next')}</strong>
+        <span>${esc(cards[s.explore]??p.card)}</span></a>`;
     }).join('')}</nav>`;
 }
 export function tripStudy(){
@@ -90,7 +90,7 @@ function elevation(s){
   const graph=rows=>draw(rows.map(([at,h])=>[round(800*at/distance),round(121-110*(h-lo)/(hi-lo))]));
   const profile=graph(ground);
   const span=separate.length;
-  const label={fighting:'Game chart',tunnel:'Portal estimate',viaduct:'Laser fit'}[key];
+  const label=s.surface??{fighting:'Game chart',tunnel:'Portal estimate',viaduct:'Laser fit'}[key];
   const bands=s.spec.structures.map(([a,b])=>{
     const x=v=>round(800*((v-s.spec.start+distance)%distance)/distance);
     return `<rect x="${x(a)}" width="${x(b)-x(a)}" y="0" height="130" fill="#ddd" opacity=".55"/>`;
@@ -110,7 +110,7 @@ function elevation(s){
 }
 function background(src,bounds,box,name,visible=false){
   const [x,y,X,Y]=bounds;
-  return `<image data-back="${name}" href="/field/${src}" x="${x-box[0]}" y="${box[3]-Y}" width="${X-x}" height="${Y-y}" preserveAspectRatio="none"${visible?'':' display="none"'}/>`;
+  return `<image data-back="${name}" href="${src.startsWith('/')?src:'/field/'+src}" x="${x-box[0]}" y="${box[3]-Y}" width="${X-x}" height="${Y-y}" preserveAspectRatio="none"${visible?'':' display="none"'}/>`;
 }
 function mapView(s){
   const {points,key,map,relief,moments,listing}=s;
@@ -131,20 +131,20 @@ function mapView(s){
     <g class="map-stamp" transform="scale(${unit})"><circle r="12" fill="#fff" stroke="#111" stroke-width="2"/>
     <text text-anchor="middle" y="5" font-size="15" font-weight="650">${i+1}</text></g></g>`;
   const detail=[...new Set(moments.map(m=>m.detail).filter(Boolean))];
-  const trace=key==='fighting'?draw(numeric('maps/fighting-trail.csv').map(p=>xy(...p))):'';
+  const trace=s.original?draw(s.original.map(p=>xy(...p))):key==='fighting'?draw(numeric('maps/fighting-trail.csv').map(p=>xy(...p))):'';
   const finish=route.at(-1);
-  const grid=route[0];
+  const grid=route[s.grid??0];
   const scale=[25,50,100,200,250,500,1000].filter(n=>n<=width*.24).at(-1);
   return `<div class="survey-figure">
     <div class="survey-toolbar"><div role="group" class="survey-views" aria-label="Map background">
-      <button type="button" data-layer="photo" aria-pressed="true">Aerial</button>
+      <button type="button" data-layer="photo" aria-pressed="true">${esc(map.label??'Aerial')}</button>
       <button type="button" data-layer="land" aria-pressed="false">Relief</button>
     </div>
     <button type="button" data-zoom aria-pressed="false">${icon('zoom')}<span>Closer</span></button></div>
     <div class="survey-window">
     <svg class="survey-map" role="img" aria-label="${esc(s.spec.name)} · white line from the round grid marker, north up" viewBox="${rect.join(' ')}" data-unit="${unit}" data-scale="${scale}" width="${rect[2]}" height="${rect[3]}">
-      ${background('orthos/'+listing.aerial+'.jpg',map.bounds,map.bounds,'photo',true)}
-      ${background('terrain/'+listing.terrain+'.webp',relief.bounds,map.bounds,'land')}
+      ${background(map.src??'orthos/'+listing.aerial+'.jpg',map.bounds,map.bounds,'photo',true)}
+      ${background(relief.src??'terrain/'+listing.terrain+'.webp',relief.bounds,map.bounds,'land')}
       ${detail.map(k=>background('orthos/'+k+'.jpg',aerial[k].bounds,map.bounds,k)).join('')}
       <g fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="${path}" stroke="#111" stroke-width="5" vector-effect="non-scaling-stroke"/>
@@ -158,40 +158,41 @@ function mapView(s){
     </svg>
     <span class="survey-north">↑ N</span><span class="survey-ruler">${scale} m</span>
     </div>
-    <div class="map-note"><span data-map-credit>USDA NAIP via USGS · ${map.date_candidates.join(' / ')}</span>${trace?' · <button type="button" data-original aria-pressed="true">Hide original trail</button>':''}</div>
+    <div class="map-note"><span data-map-credit data-ground-credit="${esc(relief.credit??'USGS 3DEP · Shaded bare earth')}">${esc(map.credit??('USDA NAIP via USGS · '+map.date_candidates.join(' / ')))}</span>${trace?` · <button type="button" data-original data-label="${s.original?'source line':'original trail'}" aria-pressed="true">Hide ${s.original?'source line':'original trail'}</button>`:''}</div>
     </div>`;
 }
 
-function panel(key,rank){
-  const s=data(key);
-  const {spec,map,moments,points,listing,distance}=s;
+export function surveyPanel(s,rank){
+  const {key,spec,map,moments,points,listing,distance}=s;
   const live=key==='fighting';
   const at=i=>`<button type="button" data-at="${i}" aria-pressed="false">`;
   const details=moments.map((m,i)=>`${at(m.i)}<span>${i+1}</span>${esc(m.title)}</button>`).join('');
   const encoded=points.map(p=>[p[0],round(p[1]-map.bounds[0]),round(map.bounds[3]-p[2]),p[3],p[4],p[5],p[6]]);
   const deck=key==='viaduct'?decks.map(r=>[r[0],r[4],r[5],r[16]]):[];
   return `<div class="survey-option" id="option-${key}" data-search="${esc(spec.name)}" data-option="${key}"${rank?' hidden':''}
-    data-series="${esc(JSON.stringify(encoded))}" data-moments="${esc(JSON.stringify(moments))}" data-sections="${JSON.stringify(deck)}">
-    <div class="map-note survey-summary"><span>${live?'Race trace':rank?'Alternate study':'Original survey'} · ${spec.end?'Stage':live?'One lap':'Circuit'} · ${spec.direction}</span><strong>${miles(distance)} mi</strong></div>
+    data-surface="${esc(s.surface??'')}" data-series="${esc(JSON.stringify(encoded))}" data-moments="${esc(JSON.stringify(moments))}" data-sections="${JSON.stringify(deck)}">
+    <div class="map-note survey-summary"><span>${s.label??(live?'Race trace':rank?'Alternate study':'Original survey')} · ${spec.end?'Stage':live?'One lap':'Circuit'} · ${spec.direction}</span><strong>${miles(distance)} mi</strong></div>
     <div class="survey-grid">${mapView(s)}
       <div class="profile">
         <div class="profile-top"><strong class="station" data-focus>${esc(moments[0].title)}</strong>${viewLink('this survey position')}</div>
         <div class="survey-readout" data-readout></div>
         <p class="survey-note" data-observation aria-live="polite">${esc(moments[0].note)}</p>
-        <div class="survey-evidence">${moments.map(m=>{const [src,...id]=m.source.split(' ');return `<span hidden data-evidence="${m.i}">${file(root+src,'Source'+(id.length?' · '+id.join(' '):''))}</span>`;}).join('')}</div>
+        <div class="survey-evidence">${moments.map(m=>{const [src,...id]=m.source.split(' ');return `<span hidden data-evidence="${m.i}">${file((s.root??root)+src,'Source'+(id.length?' · '+id.join(' '):''))}</span>`;}).join('')}</div>
         ${elevation(s)}
         <div class="survey-places" role="group" aria-label="Look along ${esc(spec.name)}">${details}</div>
       </div>
     </div>
-    <div class="survey-help"><span>Select a point on the map or drag along the profile.${live?' The yellow dashes trace the park trail.':''}</span> ${file(root+'profiles/'+key+'.csv','Open measurements')}</div>
+    <div class="survey-help"><span>Select a point on the map or drag along the profile.${s.original?' Yellow dashes show the source line.':live?' The yellow dashes trace the park trail.':''}</span> ${file(s.measurements??root+'profiles/'+key+'.csv','Open measurements')}</div>
     <p class="survey-story">${esc(listing.summary)}</p>
     </div>`;
 }
 
 function comparison(id){
-  const keys=stops[id].pair;
-  const tabs=keys.map((key,i)=>`<button data-choice="${key}" type="button" aria-controls="option-${key}" aria-pressed="${!i}">${esc(options[key].name)}</button>`).join('');
-  return `<figure class="survey" id="route-study"><div role="group" class="survey-tabs" aria-label="Compare local routes">${tabs}</div>${keys.map(panel).join('')}</figure>`;
+  return surveyTabs(stops[id].pair.map(data));
+}
+export function surveyTabs(lines){
+  const tabs=lines.map(({key,spec},i)=>`<button data-choice="${key}" type="button" aria-controls="option-${key}" aria-pressed="${!i}">${esc(spec.name)}</button>`).join('');
+  return `<figure class="survey" id="route-study"><div role="group" class="survey-tabs" aria-label="Compare local routes">${tabs}</div>${lines.map(surveyPanel).join('')}</figure>`;
 }
 
 export function bridgeStudy(){

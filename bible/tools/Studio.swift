@@ -46,8 +46,34 @@ struct Studio {
                 }
             }
         }
-        if args.contains("--ridge-film") {
-            try recordRidge(at:dest,device:device,pass:pass,target:target)
+        if args.contains("--ridge-film") || args.contains("--island-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target,islands:args.contains("--island-film"))
+            return
+        }
+        if args.contains("--island-plans") {
+            try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
+            struct Plan:Decodable { let x,z,y,width:Float }
+            let config=URL(fileURLWithPath:"bible/measurements/island-plans.json")
+            let plans=try JSONDecoder().decode([String:Plan].self,from:Data(contentsOf:config))
+            for code in plans.keys.sorted() {
+                try autoreleasepool {
+                    guard let p=plans[code],p.width>0 else { throw ParkContentError.invalid(code) }
+                    let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:code)
+                    let renderer=try Renderer(device:device,assets:assets)
+                    let drive=try Drive(ground:assets.ground,defaults:nil)
+                    guard renderer.ridge != nil else { throw ParkContentError.invalid("No terrain for "+code) }
+                    renderer.conditions=Conditions(code:code)
+                    // Local X points east. A one-part-per-million tilt to the
+                    // north defines up at the pole without visible parallax.
+                    let eye=V3(p.x,p.y,p.z)
+                    let ground=assets.ground.elevation(SIMD2(Double(p.x),Double(p.z)))
+                    let sight=Sight(eye:eye,direction:V3(0,-1,-0.000001),fov:1,showKart:false,
+                                    orthoWidth:p.width,shadowCenter:V3(p.x,Float(ground),p.z))
+                    renderer.resetSampling(phase:0)
+                    try take(renderer,assets.ground,drive.pose,Chase(sight:sight),explore:drive.explore)
+                    try save(code+"-Plan")
+                }
+            }
             return
         }
         if args.contains("--maps") {

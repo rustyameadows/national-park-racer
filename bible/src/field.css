@@ -185,3 +185,115 @@
   .visit-points select{display:block;margin-bottom:0;font-size:1.05rem}
   .visit-points .profile-top{margin-bottom:.1rem}
 }
+/* Keep both original aspect ratios. Select either image to compare at 1:1. */
+.island-pairs .visit-layout{grid-template-columns:minmax(10rem,.72fr) minmax(0,3fr);gap:clamp(1rem,3vw,2.6rem)}
+.island-pairs .visit-points .profile-top{justify-content:space-between}
+.study-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;font:500 .92rem/1.35 var(--sans)}
+.study-pair .frame{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#f6f6f4;margin-top:.62rem;position:relative}
+.study-pair .frame img{display:block;width:100%;height:100%;object-fit:contain}
+.island-pairs .survey-credits{margin-top:.84rem;overflow-wrap:anywhere}
+.island-pairs .survey-credits a{text-decoration:underline;text-underline-offset:2px}
+@container(max-width:43rem){
+  .island-pairs .visit-layout{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:33rem){
+  .study-pair{grid-template-columns:minmax(0,1fr)}
+  .study-pair .frame{aspect-ratio:auto}
+  .study-pair .frame img{max-height:16rem}
+  .survey-tabs button{overflow-wrap:anywhere}
+}
+
+.game-camera{border-block:1px solid var(--rule);font:440 .95rem/1.45 var(--sans);margin:.9rem 0}
+.game-camera summary{font-weight:540;padding:.74rem 0;cursor:pointer}
+.game-camera summary:hover,.game-camera a{text-decoration:underline;text-underline-offset:.2em}
+.camera-layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(12rem,1fr);gap:1.1rem;align-items:center}
+.camera-layout>svg{width:100%;height:auto;display:block;background:#eee}
+.camera-scale{fill:white;font:600 18px var(--sans);filter:drop-shadow(0 1px 1.8px #000)}
+.camera-layout strong,.camera-layout span,.camera-layout a{display:block}
+.camera-layout strong{font-weight:580}
+.camera-layout span{color:var(--secondary);margin-top:.25rem}
+.camera-layout span+strong{margin-top:.75rem}
+.camera-layout a .icon{width:.96em;height:.96em;vertical-align:-.14em}
+.game-camera .survey-credits{padding-bottom:.8rem}
+@container(max-width:42rem){
+  .camera-layout{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .camera-layout>svg{max-width:28rem}
+}
+
+/* Geographic bearings and scale stay in NAD83 on either study layer. */
+.island-sheet svg{font:520 24px var(--sans)}
+.island-sheet polyline{stroke-linejoin:round;stroke-linecap:round;fill:none}
+.island-sheet .route-halo{stroke:#111;stroke-width:9;stroke-opacity:.88}
+.island-sheet .route-ink,.island-sheet .approach{stroke:#fff;stroke-width:4.5}
+.island-sheet .approach{stroke-dasharray:7 8;stroke-width:3.5}
+.island-sheet .route-target{stroke:transparent;stroke-width:29}
+.island-sheet .leader{stroke:#fff;stroke-width:2.4}
+.island-sheet .crest{stroke:#111;stroke-width:2;fill:#fff}
+.island-sheet .ruler{fill:none;stroke:#fff;stroke-width:3.5}
+.island-sheet .label{fill:#fff;stroke:#111;paint-order:stroke;stroke-width:5;stroke-linejoin:round}
+.island-sheet a circle{fill:#fff;stroke:#111;stroke-width:2.6}
+.island-sheet .number{text-anchor:middle;fill:#111;font-weight:660}
+.island-sheet a:is(:hover,:focus-visible,.focus-pin) circle{fill:#111;stroke:#fff;stroke-width:4}
+.island-sheet a:is(:hover,:focus-visible,.focus-pin) .number{fill:#fff}
+.island-sheet a:is(:hover,:focus-visible,.focus-pin) .label{text-decoration:underline}
+.island-sheet a:is(:hover,:focus-visible,.focus-pin) .route-ink{stroke-width:7}
+.island-maps .survey-credits{margin:.85rem 0 0}
+
+/* Explore paths, in local map metres. The controls stay outside the map. */
+.guide-board{container-type:inline-size;font:420 .96rem/1.35 var(--sans);margin-block:1.65rem 2.2rem}
+.guide-title,.guide-actions,.guide-distance,.guide-side button,.guide-key{display:flex;align-items:center;justify-content:space-between}
+.guide-title{border-top:1px solid var(--rule);padding-top:.55rem;margin-bottom:.8rem}
+.guide-title strong{font-weight:560;font-size:1.23rem}
+.guide-layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(15rem,1fr);gap:clamp(1.25rem,4cqw,3.25rem)}
+.guide-actions{flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.guide-actions .switch{border:1px solid var(--rule);padding:3px;gap:0}
+.guide-actions .switch button{font-size:.906rem;line-height:1.2;padding:.47rem .62rem}
+.guide-canvas{position:relative;isolation:isolate;background:#eee;aspect-ratio:1.37;overflow:hidden;color:#111}
+.guide-canvas svg{display:block;width:100%;height:100%}
+.guide-canvas path,.guide-canvas circle,.guide-canvas .guide-end{vector-effect:non-scaling-stroke;stroke:#181818;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.guide-canvas .guide-roads path{stroke-width:2.45;stroke:#fff;filter:drop-shadow(0 0 1px #000)}
+.guide-canvas .guide-roads .path-kind-4{stroke-dasharray:3.7 3.7;stroke-width:2}
+.guide-canvas .guide-roads .path-kind-6{stroke-width:3.8}
+.guide-canvas .guide-outline{stroke-width:6;stroke:#181818}
+.guide-canvas .guide-ink{stroke-width:3;stroke:#ffd354}
+.guide-canvas .guide-now{fill:#ffd354;stroke-width:2.2}
+.guide-canvas .guide-end{fill:white;stroke-width:1.75}
+.guide-canvas .guide-leaders{stroke-width:1.4}
+.guide-pin{position:absolute;transform:translate(-50%,-50%);padding:.25rem;text-decoration:none}
+.guide-pin span{display:grid;place-items:center;font:570 .8rem/1 var(--sans);min-width:1.57rem;aspect-ratio:1;border-radius:50%;border:1.5px solid #141414;color:#111;background:white;box-shadow:0 1px 3px #1114}
+.guide-pin:hover span,.guide-pin:focus-visible span{color:white;background:#111;border-color:white}
+.guide-pin:hover,.guide-pin:focus-visible{z-index:3}
+.guide-scale,.guide-north{position:absolute;color:#fff;font-size:.808rem;font-weight:500;text-shadow:0 1px 2px #111,0 0 3px #111}
+.guide-north{top:.72rem;right:.72rem;background:#1118;line-height:1;padding:.27rem .42rem}
+.guide-scale{left:1rem;bottom:1rem;text-align:center;white-space:nowrap;border-bottom:2px solid #fff;box-shadow:0 2px 0 #1119;padding-bottom:2px}
+.guide-intro{margin-top:1rem}
+.guide-side button{width:100%;text-align:left;gap:.6rem;border-top:1px solid var(--rule);padding:.91rem 0}
+.guide-side button:last-child{border-bottom:1px solid var(--rule)}
+.guide-side strong,.guide-distance strong{font-weight:510;font-size:1.045rem}
+.guide-side button span,[data-span],.guide-key{color:var(--secondary);font-size:.89rem;font-variant-numeric:tabular-nums}
+.guide-side button span{white-space:nowrap}
+.guide-side button:is(:hover,[aria-pressed=true]) strong,.guide-intro a{text-decoration:underline;text-underline-offset:.2em}
+.guide-side button[aria-pressed=true] strong:after{content:' →';display:inline-block;text-indent:.18em}
+.guide-intro .guide-back:not([hidden]){display:block;width:fit-content;margin-top:.7rem}
+.guide-intro p{font:420 1.145rem/1.34 var(--book);margin:0 0 .7rem}
+.guide-intro .icon{height:.88rem;width:.88rem;margin-left:.3em;vertical-align:middle}
+.guide-distance{gap:.3rem;flex-wrap:wrap;margin-top:.9rem}
+.guide-board input[type=range]{display:block;width:100%;margin:.25rem 0 .3rem;height:1.55rem;cursor:pointer;accent-color:var(--ink)}
+.guide-key{justify-content:flex-start;gap:.4rem 1.4rem;flex-wrap:wrap}
+.guide-key span{display:flex;align-items:center;gap:.51rem}
+.guide-key span:before{content:'';width:1.35rem;border-top:2px solid var(--secondary)}
+.guide-key span:first-child:before{height:3px;border:1px solid #171717;background:#ffd354;border-radius:2px}
+.guide-key span:last-child:before{width:.68rem;height:.68rem;border-radius:50%;border:1.4px solid var(--ink)}
+.guide-board .guide-credit,.guide-board figcaption{color:var(--secondary);font:400 .875rem/1.4 var(--sans);margin:.7rem 0 0}
+@container (max-width:44rem){
+  .guide-layout{display:flex;flex-direction:column;gap:.8rem}
+  .guide-actions .switch button{padding:.49rem .54rem}
+  .guide-side button{padding:.7rem 0}
+  .guide-canvas{aspect-ratio:1.24}
+}
+@container (max-width:25rem){
+  .guide-actions .switch button{padding:.47rem .4rem;font-size:.83rem}
+  .guide-key{gap:.4rem .9rem;font-size:.82rem}
+  .guide-canvas{aspect-ratio:1.04}
+  .guide-side button span{font-size:.84rem}
+}
