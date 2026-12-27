@@ -50,6 +50,11 @@ def check_files():
             if 'keys' in v:
                 check(all(s+b in reg for s in v['keys'] for b in ['red','nir','scl']),key)
                 check(v['missing_then_used'][0]/sum(v['missing_then_used'])<.02,key)
+    for key,v in load('canopy/heights.json').items():
+        same(ROOT/'canopy'/(key+'.tif'),v['sha256'])
+        check(v['pitch']==1 and v['scale']==.25 and v['valid_m2']>600000,key)
+        for src,count in v['returns'].items():
+            check(reg[src]['kind']=='point-cloud' and count['used']>count['ground']>0,key,src)
     photos=load('data/photos.json')['photos']
     for key,v in photos.items():
         check(v['rights'] in ('CC BY 2.0','CC BY 2.5','CC BY 3.0','CC BY 4.0','Public domain','CC0'),key)
@@ -103,6 +108,8 @@ def replay(cache):
                     compare(cache/spec['file'],spec)
             rebuild(cache,dest)
             reduce(cache,dest/'cover')
+            from crowns import reduce as canopy
+            canopy(cache,dest/'canopy')
         for file in dest.rglob('*'):
             if file.is_file():
                 same(ROOT/file.relative_to(dest),hashed(file))

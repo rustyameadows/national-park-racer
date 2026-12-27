@@ -1,0 +1,70 @@
+{
+  "Waiakea": {
+    "bounds": [
+      281000,
+      2181500,
+      284000,
+      2183000
+    ],
+    "sha256": "8bbe24ff4c94cee1b814683787e88271aceec0c7d2082e48fddd121a9fca6ed4",
+    "pitch": 1,
+    "scale": 0.25,
+    "valid_m2": 2005614,
+    "returns": {
+      "cloud810820": {
+        "used": 14105425,
+        "ground": 1163251
+      },
+      "cloud820820": {
+        "used": 1983069,
+        "ground": 682391
+      },
+      "cloud825820": {
+        "used": 1890004,
+        "ground": 734374
+      },
+      "cloud830815": {
+        "used": 3179475,
+        "ground": 1433157
+      },
+      "cloud830820": {
+        "used": 4817833,
+        "ground": 1522449
+      },
+      "cloud830825": {
+        "used": 2072595,
+        "ground": 505288
+      },
+      "cloud835815": {
+        "used": 4859873,
+        "ground": 1221369
+      },
+      "cloud835820": {
+        "used": 4082007,
+        "ground": 1273145
+      },
+      "cloud835825": {
+        "used": 1906388,
+        "ground": 569253
+      }
+    }
+  },
+  "Honomu": {
+    "bounds": [
+      278000,
+      2198000,
+      279000,
+      2199000
+    ],
+    "sha256": "a3b4c16bd2ecf35fe9d5b8f7117f7d91cfb7f2d307a075fd54e191d1fa8837fd",
+    "pitch": 1,
+    "scale": 0.25,
+    "valid_m2": 997941,
+    "returns": {
+      "cloud780980": {
+        "used": 11527346,
+        "ground": 1786363
+      }
+    }
+  }
+}

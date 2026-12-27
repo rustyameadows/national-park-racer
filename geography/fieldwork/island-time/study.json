@@ -41,6 +41,7 @@
       "Waiākea",
       "Liliʻuokalani Gardens",
       "Mokuola",
+      "Mokuʻola",
       "Coconut Island",
       "Waihonu Pond",
       "Lihiwai Street",
@@ -81,6 +82,9 @@
       ""
     ],
     "terrain/grids.json": [
+      ""
+    ],
+    "canopy/heights.json": [
       ""
     ],
     "cover/inventory.json": [
