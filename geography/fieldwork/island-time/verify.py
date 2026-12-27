@@ -62,13 +62,24 @@ def check_files():
         for src,count in v['returns'].items():
             check(reg[src]['kind']=='point-cloud' and count['used']>count['ground']>0,key,src)
     data=load('terrain/local/surfaces.json')
-    check(set(data)=={'Iki','Puhimau'},'Lidar insets')
+    growth=load('canopy/rim.json')
+    check(set(data)==set(growth)=={'Iki','Puhimau'},'Lidar insets')
     for key,v in data.items():
         x,y,X,Y=v['bounds']
         same(ROOT/'terrain/local'/(key+'.tif'),v['sha256'])
         check(v['pitch']==1 and v['scale']==.05 and 0<v['sample_m2']<=v['valid_m2']<=(X-x)*(Y-y),key)
         check(len(v['returns'])==(4 if key=='Iki' else 1) and
               900<v['low_high_m'][0]<v['low_high_m'][1]<1300,key,'inset')
+        rim=growth[key]
+        same(ROOT/'canopy'/(key+'.tif'),rim['sha256'])
+        check(rim['bounds']==v['bounds'] and rim['ground_sha256']==v['sha256']
+              and rim['pitch']==1 and rim['scale']==.25 and
+              0<rim['over_3m_m2']<rim['valid_m2']<=(X-x)*(Y-y),key,'rim forest')
+        check(rim['returns'].keys()==v['returns'].keys(),key,'rim cloud tiles')
+        for src,q in rim['returns'].items():
+            check(sum(q['classes'].values())==q['read']==v['returns'][src]['read']
+                  and 0<q['used']<=q['read'] and min(q['classes'][k] for k in ['1','2'])>0,
+                  key,src,'first returns')
         view=v['subject']
         check(view['coverage']==1 and x<view['centre'][0]<X and y<view['centre'][1]<Y
               and abs(view['registered']-view['lidar']+v['p05_50_95_vs_regional_m'][1])<.015,key,'target')
@@ -110,6 +121,23 @@ def check_files():
     opts=load('profiles/options.json')
     data=load('profiles/sightlines.json')
     lines=load('maps/sheets.json')
+    overview=load('maps/island.json')
+    same(ROOT/'maps/island-color.webp',overview['aerial'])
+    same(ROOT/'maps/island-relief.webp',overview['relief'])
+    same(ROOT/'profiles/options.json',overview['options'])
+    same(ROOT/'terrain/island.tif',overview['heights'])
+    check(hills['sha256']==overview['cover'] and overview['pitch']==40 and
+          set(opts)==set(overview['races']) and len(overview['untimed'])>2,'regional chart')
+    x,y,X,Y=overview['bounds']
+    check(abs(X-x-overview['width']*40)<.001 and abs(Y-y-overview['height']*40)<.001,
+          'regional chart extent')
+    check(overview['untimed'][-1]==overview['races']['COCR'][0],
+          'untimed upper road to descent grid')
+    for k,line in overview['races'].items():
+        profile=opts[k][0]['profile']
+        check(len(line)>4 and all(x<e<X and y<n<Y for e,n in line) and
+              all(abs(s-t)<.01 for i in (0,-1) for s,t in zip(line[i],profile[i][1:3])),
+              k,'surveyed regional line')
     with (ROOT/'profiles/sections.csv').open() as f:rows=list(csv.DictReader(f))
     check({r['path'] for r in rows}==metrics['paths'].keys(),'section coverage')
     for code,stop in zip(['AKAK','HILO','HAVO','COCR'],load('study.json')['aliases']):
@@ -193,6 +221,8 @@ def replay(cache):
             canopy(cache,dest/'canopy')
             from volcanic import reduce as volcanic
             volcanic(cache,dest/'terrain/local')
+            from rimcover import reduce as growth
+            growth(cache,dest/'canopy',dest/'terrain/local')
             from deposits import reduce as summit
             summit(cache,dest/'terrain')
         for file in dest.rglob('*'):

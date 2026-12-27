@@ -92,6 +92,68 @@ def sheets(dst,code,scene,bounds):
                 aerial=digest(aerial_file),relief=digest(rel_file))
 
 
+def overview(dst):
+    """A common 40 m frame for the three landscapes and the two high points.
+
+    The mask belongs to the optical composite. Leave missing land visible
+    in neutral gray. Water colour comes from the elevation footprint.
+    """
+    from landform import lookup,layer
+    from alignment import samples
+    cover=read('cover/flanks.json')
+    w,h=2174,2048
+    x,y,X,Y=cover['bounds']
+    de,dn=cover['to_26905_m']
+    x+=40+de
+    Y+=dn-200*40
+    X=x+40*w
+    y=Y-40*h
+    with rasterio.open(HERE/'cover/Flanks.tif') as im:
+        assert list(im.bounds)==cover['bounds'] and im.res==(40,40)
+        band=im.read(window=rasterio.windows.Window(1,200,w,h))
+    e=x+(np.arange(w)+.5)*40
+    n=Y-(np.arange(h)+.5)*40
+    dem=layer('island')[0]
+    height=np.empty((h,w),'f')
+    for off in range(0,h,128):
+        east,north=np.broadcast_arrays(e[None,:],n[off:off+128,None])
+        height[off:off+128]=lookup('island',dem,east,north)
+    land=height>.16
+    def shade(width):
+        z,u=np.gradient(gaussian_filter(height,width),40.)
+        return np.clip((.65+1.61*u+1.73*z)/np.sqrt(1+7.5*(u*u+z*z)),.04,1)
+    glow=.584*shade(.74)+.416*shade(5.84)
+    # Mild lift for the darker 8-bit forests in the true-colour product.
+    pic=band[:3].transpose(1,2,0).astype('f')
+    pic=np.clip(276*(pic/252.)**.798,0,255)
+    pic[band[4]==0]=[104,111,110]
+    pic[~land]=[31,54,73]
+    photo=dst/'island-color.webp'
+    Image.fromarray(pic.astype('u1')).save(photo,quality=91)
+    # Elevation and shadow come only from the 64 m USGS sheet. The
+    # marked peaks are sampled by the game skyline test in the same frame.
+    s=np.clip(height/4200.,0,1)
+    low=np.array([94,128,123],'f')
+    high=np.array([248,228,203],'f')
+    tint=low+(high-low)*np.sqrt(s)[:,:,None]
+    ink=tint*(.39+glow*.926)[:,:,None]
+    ink[~land]=[50,74,93]
+    relief=dst/'island-relief.webp'
+    Image.fromarray(np.clip(ink,0,255).astype('u1')).save(relief,quality=92)
+    def points(p,tolerance=21.):
+        return np.asarray(sh.LineString(p).simplify(tolerance).coords).round(2).tolist()
+    races={k:points(np.array(rows[0]["profile"])[:,1:3],7.)
+           for k,rows in read("profiles/options.json").items()}
+    connecting=samples('chain',0.,15000.)[1]
+    crests=[('Mauna Kea',241336,2193796),('Mauna Loa',226424,2155524)]
+    write(dst/'island.json',dict(bounds=[x,y,X,Y],pitch=40,width=w,height=h,
+          credit='Contains modified Copernicus Sentinel data (2025, 2026).',
+          missing_land=int(np.count_nonzero(land&(band[4]==0))),
+          aerial=digest(photo),relief=digest(relief),cover=cover['sha256'],
+          options=digest(HERE/'profiles/options.json'),races=races,
+          heights=digest(HERE/'terrain/island.tif'),peaks=crests,untimed=points(connecting)))
+
+
 def run(dst):
     dst.mkdir(parents=True,exist_ok=True)
     atlas={}
@@ -100,6 +162,7 @@ def run(dst):
         atlas[code]=sheets(dst,code,scene,bounds)
         print(code,flush=True)
     write(dst/'sheets.json',atlas)
+    overview(dst)
 
 
 if __name__ == '__main__':
