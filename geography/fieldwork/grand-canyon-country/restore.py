@@ -24,7 +24,11 @@ def sources():
             yield group,key,spec
     for key,spec in read('data/photos.json')['photos'].items():
         yield 'photos',key,spec
-    for key,spec in read('data/laser.json')['files'].items():
+    cloud=read('data/laser.json')['files']
+    for key,spec in read('data/outcrop.json')['files'].items():
+        if key in cloud and cloud[key]!=spec:raise ValueError('Conflicting laser source '+key)
+        cloud[key]=spec
+    for key,spec in cloud.items():
         yield 'laser',key,dict(spec,file='clouds/'+spec['file'])
     seen=set()
     for path in ('imagery/register.json','imagery/comparisons.json'):

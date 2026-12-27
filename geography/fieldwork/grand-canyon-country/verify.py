@@ -27,11 +27,11 @@ def verify():
     for k,layers in grids.items():
         check(not layers['corridor']['voids'],k,'terrain gaps')
         for r in layers.values():local('terrain',r)
-    for key in ('laser','sections','fit'):local('data',read('data/'+key+'.json'))
+    for key in ('laser','sections','fit','outcrop'):local('data',read('data/'+key+'.json'))
     survey=read('data/sections.json')['paths']
     check(sum(r['stations'] for r in survey.values())==49744,'station count')
     check(all(not r['demVoids'] and not r['noAerial'] for r in survey.values()),'coverage')
-    for k,n in [('register',28),('comparisons',11)]:
+    for k,n in [('register',28),('comparisons',13)]:
         reg=read('imagery/'+k+'.json')
         check(len(reg['sheets'])==n,k)
         for name,s in reg['sheets'].items():
@@ -54,10 +54,12 @@ def verify():
             check(abs(choice['length']-choice['profile'][-1][0])<.11,choice['title'])
         check(opts[key][0]['ring']==(key=='BONI'),stop,'lap/stage')
     table=list(sources())
-    check(len({r['file'] for _,_,r in table})==len(table)==742,'raw identities')
+    check(len({r['file'] for _,_,r in table})==len(table)==797,'raw identities')
+    spur=read('data/outcrop.json')
+    check(spur['capReturns']==66 and spur['points']==5326 and spur['sites']['duck']['returns']==681820,'outcrop')
     for group,k,r in table:
         check(len(r['sha256'])==64 and r['url'].startswith('https://') and r['bytes']>0,group,k)
-    print('Verified 742 source identities, 149 features, 3,374 terrain pages, 49,744 cuts, 39 aerials, 24 photos and 13 lines.')
+    print('Verified 797 source identities, 149 features, 3,374 terrain pages, 49,744 cuts, 41 aerials, 24 photos and 13 lines.')
 
 def replay():
     import numpy as np

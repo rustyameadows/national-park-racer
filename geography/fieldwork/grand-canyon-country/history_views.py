@@ -9,6 +9,8 @@ from paths import HERE,write,digest
 from orthos import emit
 
 SITES={
+ 'tower':([425160,3988680,425820,3989340],'rNAIP'),
+ 'moran':([416420,3984480,417080,3985140],'rNAIP'),
  'grandview':([410640,3983590,411300,3984250],'rNAIP'),
  'lipan':([422860,3987480,423520,3988140],'rNAIP'),
  'right':([403600,3985600,404260,3986260],'rNAIP'),

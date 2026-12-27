@@ -153,6 +153,26 @@
         3991766.1
       ],
       "href": "https://naipeuwest.blob.core.windows.net/naip/v002/az/2023/az_030cm_2023/36112/m_3611264_sw_12_030_20230715_20240104.tif"
+    },
+    "az_m_3511101_ne_12_030_20230715_20240104": {
+      "date": "2023-07-15",
+      "bounds": [
+        415137.6,
+        3977070.0,
+        421437.3,
+        3984654.6
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/az/2023/az_030cm_2023/35111/m_3511101_ne_12_030_20230715_20240104.tif"
+    },
+    "az_m_3611157_se_12_030_20230715_20240104": {
+      "date": "2023-07-15",
+      "bounds": [
+        415204.2,
+        3984002.4,
+        421499.7,
+        3991587.3
+      ],
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/az/2023/az_030cm_2023/36111/m_3611157_se_12_030_20230715_20240104.tif"
     }
   },
   "sheets": {
@@ -1173,6 +1193,198 @@
       "file": "visitor-2023.webp",
       "bytes": 947630,
       "sha256": "bd27b5388dae29c8ba9acb032bed99d98b5fa5d053a19ff922547617688d492e"
+    },
+    "tower-2023": {
+      "bounds": [
+        425160,
+        3988680,
+        425820,
+        3989340
+      ],
+      "shape": [
+        2200,
+        2200
+      ],
+      "pitch": 0.3,
+      "valid": 4840000,
+      "windows": [
+        {
+          "item": "az_m_3611158_sw_12_030_20230714_20240104",
+          "window": [
+            425160.0,
+            3988764.0,
+            425736.0,
+            3989340.0
+          ],
+          "shape": [
+            1920,
+            1920
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/425160,3988764,425736,3989340/1920x1920.tif?collection=naip&item=az_m_3611158_sw_12_030_20230714_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-tower-2023-az_m_3611158_sw_12_030_20230714_20240104-0-0.tif",
+          "bytes": 18443918,
+          "sha256": "25a672420061135d785a91500882dbab83148c949943ccbef08b6292abb334f0",
+          "pixels": "3b1b1f9023f171829a4c8d542e83a100e905f2338dbe88872710c6f6891dc7fa",
+          "selected": 3686400
+        },
+        {
+          "item": "az_m_3611158_sw_12_030_20230714_20240104",
+          "window": [
+            425736.0,
+            3988764.0,
+            425820.0,
+            3989340.0
+          ],
+          "shape": [
+            1920,
+            280
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/425736,3988764,425820,3989340/280x1920.tif?collection=naip&item=az_m_3611158_sw_12_030_20230714_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-tower-2023-az_m_3611158_sw_12_030_20230714_20240104-1920-0.tif",
+          "bytes": 2690702,
+          "sha256": "4e2e97a3373ffb8966b4db3cce6852871528f8a01dd83a64f3261b9ee9f64b28",
+          "pixels": "c3242517a1d0aa76566b9e320e77c88d01defde12c18fa3b1254802dd27d7bd7",
+          "selected": 537600
+        },
+        {
+          "item": "az_m_3611158_sw_12_030_20230714_20240104",
+          "window": [
+            425160.0,
+            3988680.0,
+            425736.0,
+            3988764.0
+          ],
+          "shape": [
+            280,
+            1920
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/425160,3988680,425736,3988764/1920x280.tif?collection=naip&item=az_m_3611158_sw_12_030_20230714_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-tower-2023-az_m_3611158_sw_12_030_20230714_20240104-0-1920.tif",
+          "bytes": 2690078,
+          "sha256": "fb449586b9018367fb4d3a660621054c71ef59416339580875df207e62ee5b3e",
+          "pixels": "dd4d41c1fb906d48b79a2fb50011ae9cef2fb678310842febe90f5063baed62f",
+          "selected": 537600
+        },
+        {
+          "item": "az_m_3611158_sw_12_030_20230714_20240104",
+          "window": [
+            425736.0,
+            3988680.0,
+            425820.0,
+            3988764.0
+          ],
+          "shape": [
+            280,
+            280
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/425736,3988680,425820,3988764/280x280.tif?collection=naip&item=az_m_3611158_sw_12_030_20230714_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-tower-2023-az_m_3611158_sw_12_030_20230714_20240104-1920-1920.tif",
+          "bytes": 392734,
+          "sha256": "87673c85fa1c0d6e49eaeafcd063ee1442900266cf72a21d0aa39b4aa86df1f0",
+          "pixels": "87345b11836a029675a8093e4f2f509ba238a1bb70de29550d9b9898f6b4ed28",
+          "selected": 78400
+        }
+      ],
+      "pixelSHA256": "e625dde936b5aecb40238b7fe1e6a007415bb13004526b7acad7954073350622",
+      "file": "tower-2023.webp",
+      "bytes": 2100580,
+      "sha256": "99f716aaa3ea187b87fc841a94c9b6042afb557e33275eb2dea8e226ccb6dc50"
+    },
+    "moran-2023": {
+      "bounds": [
+        416420,
+        3984480,
+        417080,
+        3985140
+      ],
+      "shape": [
+        2200,
+        2200
+      ],
+      "pitch": 0.3,
+      "valid": 4840000,
+      "windows": [
+        {
+          "item": "az_m_3511101_ne_12_030_20230715_20240104",
+          "window": [
+            416420.0,
+            3984480.0,
+            416996.0,
+            3984654.9
+          ],
+          "shape": [
+            583,
+            1920
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/416420,3984480,416996,3984654.9/1920x583.tif?collection=naip&item=az_m_3511101_ne_12_030_20230715_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-moran-2023-az_m_3511101_ne_12_030_20230715_20240104-0-1617.tif",
+          "bytes": 5600696,
+          "sha256": "43b542c4f9d9a1b760fec54914783b78510436cdc8ab01c5d5f90f52a29f4e46",
+          "pixels": "42a9e9b80cd8c30d179ff788aff8eb8748dba085d42f19a09a15163f0cdefe05",
+          "selected": 1117440
+        },
+        {
+          "item": "az_m_3511101_ne_12_030_20230715_20240104",
+          "window": [
+            416996.0,
+            3984480.0,
+            417080.0,
+            3984654.9
+          ],
+          "shape": [
+            583,
+            280
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/416996,3984480,417080,3984654.9/280x583.tif?collection=naip&item=az_m_3511101_ne_12_030_20230715_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-moran-2023-az_m_3511101_ne_12_030_20230715_20240104-1920-1617.tif",
+          "bytes": 817300,
+          "sha256": "20beb117fb41330d468ea229a747b93837b2a2098e0fd99c67408fb75d5dbf0e",
+          "pixels": "167dd8c0c325a3a186c634f467a5afd83b63c31f50a76cab5129c04f7caadefa",
+          "selected": 162960
+        },
+        {
+          "item": "az_m_3611157_se_12_030_20230715_20240104",
+          "window": [
+            416420.0,
+            3984564.0,
+            416996.0,
+            3985140.0
+          ],
+          "shape": [
+            1920,
+            1920
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/416420,3984564,416996,3985140/1920x1920.tif?collection=naip&item=az_m_3611157_se_12_030_20230715_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-moran-2023-az_m_3611157_se_12_030_20230715_20240104-0-0.tif",
+          "bytes": 18443918,
+          "sha256": "44ed4d5507c9ebcf7880d996d358e2822b472a950cd311d6830326e8a344f0cf",
+          "pixels": "502a7e79651c2a864f864b63ba6964bd8bea2b9ccf4caaf07d0aa4801fc10c85",
+          "selected": 3106560
+        },
+        {
+          "item": "az_m_3611157_se_12_030_20230715_20240104",
+          "window": [
+            416996.0,
+            3984564.0,
+            417080.0,
+            3985140.0
+          ],
+          "shape": [
+            1920,
+            280
+          ],
+          "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/416996,3984564,417080,3985140/280x1920.tif?collection=naip&item=az_m_3611157_se_12_030_20230715_20240104&assets=image&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=bilinear",
+          "file": "naip-moran-2023-az_m_3611157_se_12_030_20230715_20240104-1920-0.tif",
+          "bytes": 2690702,
+          "sha256": "ce57ef8b6c8ef516ca3cde1daa90aa5fa29515692a2c288955a12c0b1a0f47e6",
+          "pixels": "4b667fc52d0f07bb7cdbc4f8d8cd7511cdab23b10fc3e73cb8d055fd5449f562",
+          "selected": 453040
+        }
+      ],
+      "pixelSHA256": "a50a2516559f0e90d0929d5ac679f50e3eb58059672c66189f69fd87eb9bd397",
+      "file": "moran-2023.webp",
+      "bytes": 1311490,
+      "sha256": "1d8d627e2c587b755502cd78005c65d1871c33affbbb4852035b75fee9fde632"
     }
   }
 }

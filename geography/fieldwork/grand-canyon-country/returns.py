@@ -30,7 +30,7 @@ CHECKS={
 MERC=Transformer.from_crs(26912,3857,always_xy=True)
 UTM=Transformer.from_crs(3857,26912,always_xy=True)
 SOURCE='USGS 3DEP point clouds / AWS EPT'
-def retrieve(cache):
+def retrieve(cache,checks=CHECKS,index='index.json'):
     cache.mkdir(parents=True,exist_ok=True)
     session=requests.Session()
     session.mount('https://',HTTPAdapter(max_retries=Retry(total=4,backoff_factor=.7,status_forcelist=(429,500,502,503,504))))
@@ -44,7 +44,7 @@ def retrieve(cache):
         record[key]=dict(file=path.name,sha256=digest(path),bytes=path.stat().st_size,url=url)
         return path
     jobs={}
-    for name,(n,e,y,a,b) in CHECKS.items():
+    for name,(n,e,y,a,b) in checks.items():
         project=n+'/'
         meta=json.loads(read_bytes(project+'ept.json').read_text())
         assert meta['srs']['horizontal']=='3857'
@@ -69,7 +69,7 @@ def retrieve(cache):
         list(ex.map(read_bytes,sorted(set(p for v in jobs.values() for p in v))))
     targets={};fields=['east','north','height','class','return','total','intensity','gps']
     for name,keys in jobs.items():
-        _,e,n,a,b=CHECKS[name]
+        _,e,n,a,b=checks[name]
         rows=[]
         for k in keys:
             cloud=laspy.read(cache/record[k]['file'])
@@ -86,7 +86,7 @@ def retrieve(cache):
         kinds,counts=np.unique(pts[:,3].astype(int),return_counts=True)
         print(name,len(pts),dict(zip(kinds.tolist(),counts.tolist())),pts[:,2].min(),pts[:,2].max(),flush=True)
         targets[name]=dict(centre=[e,n],extent=[a,b],nodes=keys,returns=len(pts),classes=dict(zip(kinds.tolist(),counts.tolist())))
-    write(cache/'index.json',dict(provider=SOURCE,accessed='2026-12-27',usage='USGS public domain. Keep original identifiers.',
+    write(cache/index,dict(provider=SOURCE,accessed='2026-12-27',usage='USGS public domain. Keep original identifiers.',
          columns=fields,sites=targets,files=dict(sorted(record.items()))))
 
 if __name__=='__main__':

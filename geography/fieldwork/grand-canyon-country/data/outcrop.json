@@ -1,0 +1,440 @@
+{
+  "provider": "USGS 3DEP point clouds / AWS EPT",
+  "accessed": "2026-12-27",
+  "usage": "USGS public domain. Keep original identifiers.",
+  "columns": [
+    "east",
+    "north",
+    "height",
+    "class",
+    "return",
+    "total",
+    "intensity",
+    "gps"
+  ],
+  "sites": {
+    "duck": {
+      "centre": [
+        404020,
+        3986115
+      ],
+      "extent": [
+        88,
+        104
+      ],
+      "nodes": [
+        "AZ_GrandCanyonNP_1_2019/ept-data/0-0-0-0.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-0.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-1.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-585-233-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-585-234-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-585-235-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-585-236-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-586-233-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-586-234-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-586-235-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-586-236-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-587-233-514.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-587-234-514.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-587-235-514.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-587-236-515.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-513.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-514.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-588-234-513.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/10-588-235-513.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/11-1173-470-1030.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/11-1176-468-1027.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/11-1176-469-1027.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-1.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-2.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-3.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-4.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-7.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-8.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-15.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-16.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-31.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-32.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-63.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-64.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/8-146-58-128.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/8-146-59-128.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/8-147-58-128.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-127.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-128.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-292-116-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-292-117-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-292-118-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-293-116-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-293-117-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-293-118-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-256.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-257.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-294-117-256.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-256.laz",
+        "AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-257.laz"
+      ],
+      "returns": 681820,
+      "classes": {
+        "1": 319967,
+        "2": 360017,
+        "7": 1836
+      }
+    }
+  },
+  "files": {
+    "AZ_GrandCanyonNP_1_2019/ept-data/0-0-0-0.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_0-0-0-0.laz",
+      "sha256": "bb1b67a722f2f1a924529b6d9390689a9d2226d8dce139121e8fd4e5a622678f",
+      "bytes": 117690,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/0-0-0-0.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-0.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_1-1-0-0.laz",
+      "sha256": "126948862b9cf211f694bb87b545567933d5f05a825ae27129d7d78c16b88309",
+      "bytes": 109695,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-0.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-1.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_1-1-0-1.laz",
+      "sha256": "39f9ca5bae0175bc10c65c1ac46d0d72d4cc5d6180faf522ca3181f5d9b47b3b",
+      "bytes": 62258,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/1-1-0-1.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-585-233-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-585-233-515.laz",
+      "sha256": "1b74ec0ca18cfb5c749a025b5e10acf51174a39304620d93e2b3d49287b36f0d",
+      "bytes": 237783,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-585-233-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-585-234-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-585-234-515.laz",
+      "sha256": "3dcb8f760cc1e00d577b026759a53700e43f80acd3fa7ae03c6669463c9ade69",
+      "bytes": 262239,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-585-234-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-585-235-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-585-235-515.laz",
+      "sha256": "9b30b5c26f419edbb9fba81e0501677b4f88c2888607f3b2fbb2ca0ddbf86865",
+      "bytes": 344211,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-585-235-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-585-236-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-585-236-515.laz",
+      "sha256": "488be88710d3a833de7ab82d912c78e58401e97cfcc6e1d9c66800c92ff0306f",
+      "bytes": 265863,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-585-236-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-586-233-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-586-233-515.laz",
+      "sha256": "a168c30424b8b74b410ac5288bee7feafa1e54e5069890fd4a7a748033a549a5",
+      "bytes": 145082,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-586-233-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-586-234-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-586-234-515.laz",
+      "sha256": "e6dd71e3babfaed03dd2fb67ba28f2bba9c24ce84af4514485ed8db51262a179",
+      "bytes": 285724,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-586-234-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-586-235-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-586-235-515.laz",
+      "sha256": "f81603fe462e2da4006377b0a4ca88a6d7e3ca6fdfd1b5969763452ced1ff4ae",
+      "bytes": 284285,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-586-235-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-586-236-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-586-236-515.laz",
+      "sha256": "90fd4ea0646b3ea9949006b77720dca42318d1efb9b1305896eb870fd8219573",
+      "bytes": 134154,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-586-236-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-587-233-514.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-587-233-514.laz",
+      "sha256": "ef3727764cb379920f57d1e1b949f9aa26e9c8e01f06b29703bc6d826018ab34",
+      "bytes": 241779,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-587-233-514.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-587-234-514.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-587-234-514.laz",
+      "sha256": "bdb1deb60dfe8bc332448a49949400404ac7ef02b65e40c3aa673f506ca558e5",
+      "bytes": 203810,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-587-234-514.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-587-235-514.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-587-235-514.laz",
+      "sha256": "a936c112b7f599c48c1f83967f8557eddc97a541344d4888f1511080cfc89eda",
+      "bytes": 254586,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-587-235-514.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-587-236-515.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-587-236-515.laz",
+      "sha256": "3e2e6cca1237b8e2b7b028f44d91021db77ef711170a8607d8beb0b14680b451",
+      "bytes": 155651,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-587-236-515.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-513.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-588-233-513.laz",
+      "sha256": "8a02844928ff010913caa4e60b378cb085abb3d9c6db502b8a37f9c484d2b64e",
+      "bytes": 190300,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-513.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-514.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-588-233-514.laz",
+      "sha256": "f648a6df80b95fbaa8b0752f315bd0132c8c4b7e1509b5bb49f70fb88c7f7328",
+      "bytes": 359383,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-588-233-514.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-588-234-513.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-588-234-513.laz",
+      "sha256": "3cf7f2144805c001054419920f745e13457e2060db9904931d57ce8fcb23ed5b",
+      "bytes": 376557,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-588-234-513.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/10-588-235-513.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_10-588-235-513.laz",
+      "sha256": "8ca4e2722f4f35d2b6c12373927dab838a390a9472fdc1e957f768174ba9fc5c",
+      "bytes": 349093,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/10-588-235-513.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/11-1173-470-1030.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_11-1173-470-1030.laz",
+      "sha256": "220be458cf4c37e495a739ba5d1df4449ce9d92ed42f542df8642c632969eeff",
+      "bytes": 97797,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/11-1173-470-1030.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/11-1176-468-1027.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_11-1176-468-1027.laz",
+      "sha256": "14cd0fba33569e2cca9f9e94e4a5890ea939c47c95a0d67fa50c90fdc0244304",
+      "bytes": 106076,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/11-1176-468-1027.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/11-1176-469-1027.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_11-1176-469-1027.laz",
+      "sha256": "1986ff1f49025098a6b63634e624735dc25903fe24ef4f012322bd6b0a11cd9d",
+      "bytes": 101372,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/11-1176-469-1027.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-1.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_2-2-0-1.laz",
+      "sha256": "129079ac5c3ab22b61778e1e124fbf302c686dd919315c26c92a8ac351086802",
+      "bytes": 41716,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-1.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-2.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_2-2-0-2.laz",
+      "sha256": "1aea7ae6cb077c00644171ffff019d0477e25670babdaf30acc09afb589c4466",
+      "bytes": 59017,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/2-2-0-2.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-3.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_3-4-1-3.laz",
+      "sha256": "ffd21b4ce6b69ed9fd0821ddff28806b2088269b7ea8ac36411be3ccae47f378",
+      "bytes": 39424,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-3.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-4.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_3-4-1-4.laz",
+      "sha256": "2df539338f75bb6b1520fbe1186778e950d2e0887c035256890a9e58432cd3b2",
+      "bytes": 126603,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/3-4-1-4.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-7.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_4-9-3-7.laz",
+      "sha256": "84056e6e14ccd9dd55707360d9b5cafd0d58f7db5a946f7359cc76f1a04ade1e",
+      "bytes": 148023,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-7.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-8.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_4-9-3-8.laz",
+      "sha256": "2fb4e1b2214667b98a098206d75709a6a57cb063f7490477c7ca986214e7ce66",
+      "bytes": 227218,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/4-9-3-8.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-15.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_5-18-7-15.laz",
+      "sha256": "08a146199fb8cbb3af382d65ab11577c8f3b50051c0d0a3abfbb8e8259321bb6",
+      "bytes": 141108,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-15.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-16.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_5-18-7-16.laz",
+      "sha256": "4441bd1be39c26cd8fd2edf65bf8f6013fcd0a81c717774e9b25304dbc1a1198",
+      "bytes": 277180,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/5-18-7-16.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-31.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_6-36-14-31.laz",
+      "sha256": "c744eb933b6dc0cfaf5ad9d339d78b0363db667033a37f9e981cea8575e60d26",
+      "bytes": 11006,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-31.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-32.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_6-36-14-32.laz",
+      "sha256": "1161a690282e30ca30794eadba252591aeecf1255900bb3a6061ae378ccc272d",
+      "bytes": 421986,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/6-36-14-32.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-63.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_7-73-29-63.laz",
+      "sha256": "55f2318f7d957c2051b8e76ff4c68a56439401c5981428f0b366554a3f6887ae",
+      "bytes": 179231,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-63.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-64.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_7-73-29-64.laz",
+      "sha256": "f908153e9a02d90d2ecab2a95fe0df25b67e5dfc15ecc0be033f87c3cb79a0cf",
+      "bytes": 436429,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/7-73-29-64.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/8-146-58-128.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_8-146-58-128.laz",
+      "sha256": "ffe7f41aaebaf926809776f954293f0d98fdcf935b9ad6d32772abc9678bbeb0",
+      "bytes": 461311,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/8-146-58-128.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/8-146-59-128.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_8-146-59-128.laz",
+      "sha256": "42557b32eff91ea87973787db212ed343e9b48b11d6897e218e8a1e416e33dc3",
+      "bytes": 351142,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/8-146-59-128.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/8-147-58-128.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_8-147-58-128.laz",
+      "sha256": "fa44d9fb4ad858eff0bf60abdc411883d0323691888b0fff92b0e7617bb22edb",
+      "bytes": 653685,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/8-147-58-128.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-127.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_8-147-59-127.laz",
+      "sha256": "e5a97ea8ff5e51d54985bb89f702a0a929ff09fcc68cf7ecad4f6e67ed81d54f",
+      "bytes": 96003,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-127.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-128.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_8-147-59-128.laz",
+      "sha256": "ef376976adf1680e4e458401961cbf8798e9a8b0d2793c929d30d400fb589af4",
+      "bytes": 352894,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/8-147-59-128.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-292-116-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-292-116-257.laz",
+      "sha256": "63e5142acc6fc1566104cd3b937566eb0d50d700c05233c99b27987a49ef75b8",
+      "bytes": 306465,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-292-116-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-292-117-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-292-117-257.laz",
+      "sha256": "a1fc48617e1327d6770cbea1d38db6584a054dfa10907784b53b1d9a3a8dcf94",
+      "bytes": 320656,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-292-117-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-292-118-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-292-118-257.laz",
+      "sha256": "95ce60bd96de957877930eef750322e5f768f85749ce4decbaa3120976270e61",
+      "bytes": 305654,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-292-118-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-293-116-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-293-116-257.laz",
+      "sha256": "b780a9b0b4d4a65190caaa01b1ab1730b5df4c582c0b24f3bcc1ae8a6c1f422b",
+      "bytes": 356524,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-293-116-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-293-117-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-293-117-257.laz",
+      "sha256": "c36237244f90e2bce9962165a05af593ae0ce8541691e50d1cae00a1b9331b75",
+      "bytes": 443221,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-293-117-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-293-118-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-293-118-257.laz",
+      "sha256": "bdfdbba71a5a68c05b2b86d8b6f20cb67b032ddbd0377e0d893588a88e21b233",
+      "bytes": 379719,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-293-118-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-256.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-294-116-256.laz",
+      "sha256": "b4d3314e8a5be2fa9a19b1959df9ede9f2bba0a11c4fba8cc3c28f824531ad70",
+      "bytes": 284049,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-256.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-294-116-257.laz",
+      "sha256": "9c13ba265d2036fe892db847946e8acbc067eabd410a5e03b171c66075bd3950",
+      "bytes": 427021,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-294-116-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-294-117-256.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-294-117-256.laz",
+      "sha256": "a80e8dde636e68edc851999311ba3888cb29975942b4bf9bb0ca81764f9f4c6c",
+      "bytes": 539804,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-294-117-256.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-256.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-294-118-256.laz",
+      "sha256": "7240f5c1043180329087d4f10165e71a6344e4d97c5abcc57fbe413e84c62622",
+      "bytes": 297481,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-256.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-257.laz": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-data_9-294-118-257.laz",
+      "sha256": "d9bb900cdee7d9f35d22826bdd3bb73c3518af560b4636a75fa676007a4715c3",
+      "bytes": 314507,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-data/9-294-118-257.laz"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-hierarchy/0-0-0-0.json": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-hierarchy_0-0-0-0.json",
+      "sha256": "0f54d8891816f453ab23f7ca0754cf0d9fc637f103c84885ed2ade8d59017b39",
+      "bytes": 57469,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-hierarchy/0-0-0-0.json"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-hierarchy/6-36-14-31.json": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-hierarchy_6-36-14-31.json",
+      "sha256": "973942c6916a4b700c69d99ac47fa547bb1c7dbf1fd8809fa3765080ea33752d",
+      "bytes": 125,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-hierarchy/6-36-14-31.json"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept-hierarchy/6-36-14-32.json": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept-hierarchy_6-36-14-32.json",
+      "sha256": "03fe4e95d80cc87653991b802bd5a997c1808c0df5de52922391cc9a98f49f04",
+      "bytes": 9414,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept-hierarchy/6-36-14-32.json"
+    },
+    "AZ_GrandCanyonNP_1_2019/ept.json": {
+      "file": "AZ_GrandCanyonNP_1_2019_ept.json",
+      "sha256": "abe2b53505eefe03477e66c5f0b9b6d6cd043ddfd8ff125b17b55fe572ffa1f1",
+      "bytes": 2533,
+      "url": "https://usgs-lidar-public.s3.amazonaws.com/AZ_GrandCanyonNP_1_2019/ept.json"
+    }
+  },
+  "file": "outcrop.npz",
+  "bytes": 45134,
+  "sha256": "a947fd6e3d77d10439cb037286a4885a51918e49c32f1bd11a8f0b03af2ba563",
+  "points": 5326,
+  "offset": [
+    404026,
+    3986120,
+    2150
+  ],
+  "units": "millimetres, UTM 12N / NAVD88",
+  "attributes": [
+    "class",
+    "return",
+    "total",
+    "intensity"
+  ],
+  "capReturns": 66,
+  "capEastingNorthingHeight": [
+    404026.625,
+    3986119.95,
+    2164.25
+  ],
+  "photo": "np45",
+  "region": "rim",
+  "turnout": [
+    403965,
+    3986051
+  ],
+  "interpretation": "Candidate from the turnout, looking northeast. Top two shelves interpreted from high returns and NPS photography. Some echoes may be shrubs. Do not use as a surveyed feature boundary."
+}
