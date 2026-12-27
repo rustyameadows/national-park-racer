@@ -1,0 +1,8 @@
+{
+  "id": "stop.linn-cove-viaduct.art",
+  "status": "claimed",
+  "owner": "mac",
+  "branch": "main",
+  "updated": "2026-12-27T02:35:24+00:00",
+  "note": "Mac 0.10.0 local course and Explore implementation with measured terrain. See web/gpu/parks/blue_ridge/README.md."
+}
