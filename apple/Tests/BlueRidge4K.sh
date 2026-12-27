@@ -19,8 +19,10 @@ codesign --verify --deep --strict "$app"
 xcrun --sdk macosx swiftc -O -parse-as-library -module-cache-path apple/.build/Modules \
   apple/Tests/UHDReview.swift -o "$review"
 
-MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour --blue-ridge --4k | tee "$output/race.log"
+# Record completed GPU work independently of display refresh and app focus.
+"$game" --race-smoke "$output/Profile" --profile --blue-ridge --4k | tee "$output/profile.log"
 MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" --blue-ridge --4k | tee "$output/split.log"
+MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour --blue-ridge --4k | tee "$output/race.log"
 "$review" "$output" --blue-ridge
 "$game" --race-smoke "$output/Stability" --blue-ridge --stability --4k | tee "$output/stability.log"
 /usr/bin/python3 -B apple/Tests/test-stability.py "$output/Stability/stability.json" --blue-ridge --4k

@@ -367,7 +367,7 @@ xcrun --sdk macosx swiftc -O -parse-as-library apple/Tests/UHDReview.swift -o "$
 
 Regional checks cover 25 Joshua Tree starts, ten Southern Utah starts, the 33 arrivals in Amboy, Kelso and Death Valley and 38 Blue Ridge starts. Flight tests exercise camera input, safe landings, undo, walking and postcards. Keep the window in focus for live checks. Controller snapshots test input handling. Use paired hardware to assess physical labels, rumble and disconnects.
 
-Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. Add `--stages` to profile the three open races. On Macs that support Metal timestamp counters, add `--gpu-phases` to see vertex and fragment costs for each pass. Passes may overlap. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
+Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures completed Metal work over 120 moving frames per course, excluding display, audio and UI. Its default courses are Joshua Tree, Yosemite and Olympic. Add `--stages` for point-to-point races or `--blue-ridge` for the full four-stop trip. On Macs that support Metal timestamp counters, add `--gpu-phases` to see vertex and fragment costs for each pass. Passes may overlap. See [Park data coverage](PARK_DATA.md) for the bundle audit, [the roadmap](ROADMAP.md) for remaining work and [the Apple brief](../docs/apple-rebuild.md) for the original design.
 
 ### Checking Blue Ridge at 4K
 
@@ -378,6 +378,8 @@ app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app
 apple/Tests/BlueRidge.sh "$app/Contents/Resources"
 apple/Tests/BlueRidge4K.sh "$app" "$(mktemp -d)"
 ```
+
+The 4K pass saves 120 consecutive GPU timings per race in `Profile/race-smoke.json`. The two-camera sample in `split.log` spans different scenes, including the finish. Both measure the cost to render a frame. Only `--live` measures frame delivery to the screen.
 
 To inspect a single start use `"$app/Contents/MacOS/Parkbound" --region-smoke "$(mktemp -d)" --4k --district LINN --review-stops 5 --weather`. Start numbers are zero based and follow [the camera register](../web/gpu/parks/blue_ridge/cameras.json). The four district codes are SHEN, ABBT, LINN and SMKY. Use GRSM for the Fighting Creek race.
 

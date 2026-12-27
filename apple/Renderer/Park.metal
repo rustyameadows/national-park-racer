@@ -219,7 +219,7 @@ static float raceContact(float3 p, constant float4* cars) {
 #include "Mojave.h"
 #include "BlueRidge.h"
 
-static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
+static inline half4 shadeSurface(bool raceOnly, bool driverOnly, Out i, constant Frame& f,
                                  constant float4* contacts,
                                  depth2d<float> shadows, depth2d<float> contact,
                                  texture2d<float> stone, texture2d<float> loom,
@@ -237,7 +237,7 @@ static inline half4 shadeSurface(bool raceOnly, Out i, constant Frame& f,
                                    f.temporal.y*2.39996f);
     float vis = min(farVis,nearVis);
     vis *= 1.-saturate(f.weather.w*1.05+.15*f.weather.x);
-    if ((raceOnly || f.race.x>0) && i.kind<16.) {
+    if (!driverOnly && (raceOnly || f.race.x>0) && i.kind<16.) {
         float coverage = 1.f;
         float3 c = raceRadiance(i,n,v,f,vis,stone,loom,leaves,cedar,slopeMap,field,coverage);
         if (i.kind == 3.) c *= raceContact(i.p,contacts);
@@ -309,7 +309,7 @@ fragment half4 parkFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
                              texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
                              texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
                              texture2d<float> cedar [[texture(11)]]) {
-    half4 c = shadeSurface(false,i,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+    half4 c = shadeSurface(false,false,i,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
     if (c.a <= .001h) discard_fragment();
     return c;
 }
@@ -324,13 +324,14 @@ fragment half4 groveFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]]
                              texture2d<float> cedar [[texture(11)]]) {
     Out tree=i;
     tree.kind=8.f;
-    half4 c = shadeSurface(true,tree,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+    half4 c = shadeSurface(true,false,tree,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
     if (c.a <= .001h) discard_fragment();
     return c;
 }
 
 // Opaque races have no fragment kill or alpha-to-coverage. Let the tile
 // renderer reject hidden rock, road and kart fragments before shading.
+constant float raceMaterial [[function_constant(4)]];
 fragment half4 raceOpaque(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
                              constant float4* contacts [[buffer(7)]],
                              depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
@@ -339,7 +340,10 @@ fragment half4 raceOpaque(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
                              texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
                              texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
                              texture2d<float> cedar [[texture(11)]]) {
-    return shadeSurface(true,i,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+    Out surface=i;
+    bool driver=raceMaterial==16.f;
+    if (raceMaterial>=0.f && !driver) surface.kind=raceMaterial;
+    return shadeSurface(true,driver,surface,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
 }
 
 fragment half4 glassFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],

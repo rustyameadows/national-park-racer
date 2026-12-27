@@ -23,6 +23,7 @@ final class RaceDraws {
     private struct Grove {
         let trees,shrubs,shadow:MTLRenderPipelineState
         let bounds:[Plant]
+        let solid:[Int:MTLRenderPipelineState]
     }
     private let grove:Grove?
 
@@ -59,6 +60,36 @@ final class RaceDraws {
         return plants
     }
 
+    // Specialize the opaque Smokies materials only when every indexed
+    // vertex carries its batch kind. A future mixed batch falls back to the
+    // original per-vertex path, including for any fine terrain insets.
+    private static func solidKinds(_ tiles:[Tile]) -> [Int] {
+        var kinds:Set<Int>=[1,2,3,5,6]
+        for tile in tiles {
+            let ids=tile.indices.contents().assumingMemoryBound(to:UInt32.self)
+            let words=tile.vertices.contents().assumingMemoryBound(to:UInt16.self)
+            for row in tile.draws where kinds.contains(row.kind) {
+                for j in row.start..<row.start+row.count {
+                    if words[(row.base+Int(ids[j]))*16+14] != row.kind {
+                        kinds.remove(row.kind)
+                        break
+                    }
+                }
+            }
+        }
+        return kinds.sorted()
+    }
+
+    // Values 0–15 identify landscape materials. 16 selects the vehicle
+    // shader while preserving the individual material of every kart part.
+    static let vehicle=16
+    static func opaqueFragment(_ library:MTLLibrary, material:Int?) throws -> MTLFunction {
+        let values=MTLFunctionConstantValues()
+        var kind=Float(material ?? -1)
+        values.setConstantValue(&kind,type:.float,index:4)
+        return try library.makeFunction(name:"raceOpaque",constantValues:values)
+    }
+
     init(device: MTLDevice, library: MTLLibrary, landscape: RaceLandscape, samples: Int = 1) throws {
         func upload(_ data: Data, _ label: String) throws -> MTLBuffer {
             guard let result = data.withUnsafeBytes({ bytes in
@@ -67,7 +98,7 @@ final class RaceDraws {
             result.label = label
             return result
         }
-        func pipeline(_ vertex: String, _ fragment: String, color: Bool) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex: String, _ fragment: String, color: Bool, solid: Int? = nil) throws -> MTLRenderPipelineState {
             let p = MTLRenderPipelineDescriptor()
             p.label = vertex
             if color {
@@ -75,7 +106,11 @@ final class RaceDraws {
                 p.isAlphaToCoverageEnabled = samples > 1 && (fragment == "parkFragment" || fragment == "groveFragment")
             }
             p.vertexFunction = library.makeFunction(name: vertex)
-            p.fragmentFunction = library.makeFunction(name: fragment)
+            if fragment=="raceOpaque" {
+                p.fragmentFunction=try Self.opaqueFragment(library,material:solid)
+            } else {
+                p.fragmentFunction = library.makeFunction(name: fragment)
+            }
             if color { p.colorAttachments[0].pixelFormat = .rgba16Float }
             p.depthAttachmentPixelFormat = .depth32Float
             return try device.makeRenderPipelineState(descriptor: p)
@@ -93,9 +128,12 @@ final class RaceDraws {
         }
         if landscape.code=="GRSM",let objects,let tile=tiles.first {
             grove=try Grove(trees:pipeline("groveVertex","groveFragment",color:true),
-                            shrubs:pipeline("groveVertex","raceOpaque",color:true),
+                            shrubs:pipeline("groveVertex","raceOpaque",color:true,solid:9),
                             shadow:pipeline("groveDepth","raceCutout",color:false),
-                            bounds:Self.bounds(tile,objects))
+                            bounds:Self.bounds(tile,objects),
+                            solid:Dictionary(uniqueKeysWithValues:Self.solidKinds(tiles).map {
+                                ($0,try pipeline("raceVertex","raceOpaque",color:true,solid:$0))
+                            }))
         } else { grove=nil }
     }
 
@@ -105,7 +143,12 @@ final class RaceDraws {
         guard let objects,let exposure else { return }
         let m = clip.transpose.columns
         let planes = [m.3 + m.0, m.3 - m.0, m.3 + m.1, m.3 - m.1, m.2, m.3 - m.2]
-        encoder.setRenderPipelineState(shadows ? shadow : shaded)
+        var active:MTLRenderPipelineState?
+        func bind(_ state:MTLRenderPipelineState) {
+            if let active, active === state { return }
+            encoder.setRenderPipelineState(state)
+            active=state
+        }
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(objects, offset: 0, index: 3)
         if !shadows {
@@ -114,7 +157,7 @@ final class RaceDraws {
             encoder.setVertexBytes(&sizes, length: 8, index: 5)
         }
         let positive=planes.map {simd_abs($0)}
-        var masking=true,remapped=false,plants=[UInt32]()
+        var plants=[UInt32]()
         for tile in tiles {
             encoder.setVertexBuffer(tile.vertices, offset: 0, index: 0)
             for row in tile.draws {
@@ -143,7 +186,7 @@ final class RaceDraws {
                         }
                     }
                     if plants.isEmpty {continue}
-                    encoder.setRenderPipelineState(shadows ? grove.shadow:row.kind==8 ? grove.trees:grove.shrubs)
+                    bind(shadows ? grove.shadow:row.kind==8 ? grove.trees:grove.shrubs)
                     plants.withUnsafeBytes { bytes in
                         for j in stride(from:0,to:plants.count,by:1024) {
                             let count=min(1024,plants.count-j)
@@ -153,20 +196,16 @@ final class RaceDraws {
                                 baseVertex:row.base,baseInstance:0)
                         }
                     }
-                    remapped=true
                     continue
                 }
-                if remapped {
-                    encoder.setRenderPipelineState(shadows ? shadow:masking ? shaded:opaque)
-                    remapped=false
-                }
-                if !shadows {
+                if shadows {
+                    bind(shadow)
+                } else if let state=grove?.solid[row.kind] {
+                    bind(state)
+                } else {
                     // Distant tree cards, canopy, sprays and mist need cutouts.
                     let mask = row.kind == 0 || row.kind == 8 || row.kind == 10 || row.kind >= 12
-                    if mask != masking {
-                        masking = mask
-                        encoder.setRenderPipelineState(mask ? shaded : opaque)
-                    }
+                    bind(mask ? shaded:opaque)
                 }
                 encoder.drawIndexedPrimitives(type: .triangle, indexCount: row.count, indexType: .uint32,
                     indexBuffer: tile.indices, indexBufferOffset: 4 * row.start, instanceCount: row.instances,

@@ -226,6 +226,7 @@ final class Renderer {
         queue.label = "Parkbound"
         let preferred = highDetail ? [4, 2] : [2, 4]
         let desert = assets.ground.district != nil, stage = assets.race?.streamed == true
+        let mountainRace = assets.race != nil && (assets.ground.ridge != nil || assets.race?.code=="GRSM")
         let coverage = assets.race == nil && !desert ? 1 : (preferred.first { device.supportsTextureSampleCount($0) } ?? 1)
         samples = coverage
         func pipeline(_ vertex: String, _ fragment: String? = nil, color: MTLPixelFormat = .rgba16Float,
@@ -235,7 +236,11 @@ final class Renderer {
             if depthTest && fragment != nil && color != .invalid { p.rasterSampleCount = coverage }
             p.vertexFunction = library.makeFunction(name:vertex)
             if let fragment {
-                p.fragmentFunction = library.makeFunction(name:fragment)
+                if fragment=="raceOpaque" {
+                    p.fragmentFunction=try RaceDraws.opaqueFragment(library,material:mountainRace ? RaceDraws.vehicle:nil)
+                } else {
+                    p.fragmentFunction = library.makeFunction(name:fragment)
+                }
                 p.colorAttachments[0].pixelFormat = color
                 if fragment == "printImage" { p.colorAttachments[1].pixelFormat = .rgba16Float }
                 if translucent {
@@ -283,7 +288,10 @@ final class Renderer {
             command.commit()
             return result
         }
-        shaded = try pipeline("parkVertex",assets.race == nil || stage ? "parkFragment":"raceOpaque")
+        // Blue Ridge roads use their own pipelines. Only opaque kart
+        // bodies use this program, including in the two-camera path.
+        let opaqueCars = mountainRace || (assets.race != nil && !stage)
+        shaded = try pipeline("parkVertex",opaqueCars ? "raceOpaque":"parkFragment")
         glass = try pipeline("parkVertex","glassFragment",translucent:true)
         masked = try pipeline("canopyVertex","canopyMask",color:.invalid)
         gather = try pipeline("skyVertex","gatherLight",depthTest:false)

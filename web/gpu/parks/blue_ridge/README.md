@@ -32,6 +32,8 @@ The numbers are zero-based rows in [cameras.json](cameras.json). Each row holds 
 
 At Fighting Creek, [RaceDraws](../../../../apple/Renderer/RaceDraws.swift) tests each tree or shrub against the camera and shadow views independently. Keep the original object index for the lighting atlas. Compare the starting grid and first moving frames at 4K with and without the individual bounds test when editing plant geometry.
 
+The four races use a separate Metal program for opaque kart bodies. It keeps the per-part material IDs, shadows, close contact and motion tags. At Fighting Creek, [RaceDraws](../../../../apple/Renderer/RaceDraws.swift) also checks the vertex IDs in the resident and detail meshes before specializing solid materials. If a batch mixes materials, that kind keeps the general shader. The forest still uses its foliage coverage and original light atlas. Compare the 120 moving frame times and split results with [the 4K test](../../../../apple/Tests/BlueRidge4K.sh). Check both cameras at the grid and through the first finish, especially the plants against the wooden rail. Preserve the pixel dimensions and coverage count across comparisons.
+
 ## Coordinate and data contract
 
 Use NAD83 / UTM 17N, EPSG:26917. For an origin `[E0,N0,H0]`, local `[x,y,z]` is `[E−E0,H−H0,N0−N]` in metres. The race scale is 1.62. Keep SMKY separate from the established GRSM race frame. The travel limits below are the four edges in increasing local X and Z. The renderer sees an extra 260 m of terrain before the outer boundary.
