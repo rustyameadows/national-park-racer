@@ -397,7 +397,10 @@ struct RaceOverlay: View {
                     case .desk: action(index,"Return to desk","house.fill")
                     case .advance(let next):
                         let c=Course.all[next]
-                        action(index,"Next · "+(["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters","ROSS":"Ross Maxwell","ELEN":"Santa Elena"][c.code] ?? c.title),"arrow.right")
+                        let short = ["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters",
+                                     "ROSS":"Ross Maxwell","ELEN":"Santa Elena",
+                                     "SUCR":"Sunset Crater","GRCA":"South Rim"]
+                        action(index,"Next · "+(short[c.code] ?? c.title),"arrow.right")
                     case .explore: action(index,"Explore here","map.fill")
                     }
                 }

@@ -900,7 +900,11 @@ private extension Overlay {
                                 Image(systemName:district?.isArizona == true ? "mountain.2.fill":district?.isBend == true ? "sun.max.fill":district?.isIsland == true ? "water.waves":district != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:26)
                                 Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer()
-                                Text(row.park == "Hawaiʻi Volcanoes National Park" ? "Hawaiʻi Island":row.park).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)
+                                // The title at left already gives the name of each Arizona monument.
+                                let monument = district?.isArizona == true && row.park == row.title + " National Monument"
+                                let detail = monument ? "National Monument · Arizona" :
+                                    (row.park == "Hawaiʻi Volcanoes National Park" ? "Hawaiʻi Island":row.park)
+                                Text(detail).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
                             }.padding(.horizontal,16).frame(height:30).foregroundStyle(site.code == row.code ? ink:paper)
                                 .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))

@@ -439,7 +439,8 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
-        for series in [DesertDistrict.blueRidge,DesertDistrict.islandTime,DesertDistrict.bigBend,DesertDistrict.grandCanyon] {
+        let trips=[DesertDistrict.blueRidge,DesertDistrict.islandTime,DesertDistrict.bigBend,DesertDistrict.grandCanyon]
+        for series in trips {
             let visits=series.map(\.code)
             let codes=series.map(\.courseCode)
             for i in codes.indices {
@@ -472,7 +473,7 @@ import SwiftUI
             }
             try verifyTrip(series)
         }
-        print("PASS • Twelve series finish menus, solo departures and split continuation")
+        print("PASS •",trips.flatMap { $0 }.count,"finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }
 }
