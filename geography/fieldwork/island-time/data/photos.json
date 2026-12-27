@@ -1,0 +1,451 @@
+{
+  "accessed": "2026-12-27",
+  "provider": "Wikimedia Commons. Dates and authors as credited at source. GPS tags refer to files, not measured camera positions.",
+  "conversion": "Resized to at most 3840 pixels wide without cropping, converted to WebP with cwebp 1.6.0. See plates.py. Use the individual credit, source, license and modification notice on reuse.",
+  "photos": {
+    "drop": {
+      "stop": "akaka-falls",
+      "title": "Akaka Falls, Hawaii 2009-07-08 (5422360727).jpg",
+      "credit": "Tim Wilson from Blaine, MN, USA",
+      "date": "2009-07-08",
+      "source": "Commons 110832194",
+      "page": "https://commons.wikimedia.org/wiki/File:Akaka_Falls,_Hawaii_2009-07-08_(5422360727).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Akaka_Falls%2C_Hawaii_2009-07-08_%285422360727%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Nearly vertical plunge, dark recess at the base and narrow white flow against moss. The GPS tag is close to the subject.",
+      "kind": "photograph",
+      "file": "master110832194.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 1731383,
+      "sha256": "d08de6f425bc0b0165ec70a7ec618b16db6e4cdd103a56ef0c62840c72651664",
+      "webp_bytes": 1238042,
+      "webp_sha256": "1e7941951eb470d800f05910535a0c059ff3c23216482587cd8754e8bb1cb0ff",
+      "webp_size": [
+        1500,
+        2000
+      ],
+      "tag_lonlat": [
+        -155.156111,
+        19.853333
+      ]
+    },
+    "framing": {
+      "stop": "akaka-falls",
+      "title": "Akaka Falls, Akaka Falls State Park, Pepeekeo (504214) (23174492261).jpg",
+      "credit": "Robert Linsdell from St. Andrews, Canada",
+      "date": "2014-11-02",
+      "source": "Commons 68820390",
+      "page": "https://commons.wikimedia.org/wiki/File:Akaka_Falls,_Akaka_Falls_State_Park,_Pepeekeo_(504214)_(23174492261).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Akaka_Falls%2C_Akaka_Falls_State_Park%2C_Pepeekeo_%28504214%29_%2823174492261%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Second angle. Broad tree frame, low green ridge, partial pool occlusion and pale ginger in front.",
+      "kind": "photograph",
+      "file": "master68820390.jpg",
+      "width": 4783,
+      "height": 2690,
+      "bytes": 5142582,
+      "sha256": "e7f10fd0761b1821933241f5662d7cfe93cfc830ff2531eb6b0cff44ccc1639c",
+      "webp_bytes": 2279874,
+      "webp_sha256": "7d07e2bd0ecc7ba230eb3b00b6861efa70bc917c6e15f72098575fa9b25acff1",
+      "webp_size": [
+        3840,
+        2160
+      ],
+      "tag_lonlat": [
+        -155.15584,
+        19.853212
+      ]
+    },
+    "vines": {
+      "stop": "akaka-falls",
+      "title": "Akaka Falls State Park, Pepeekeo (504216) (22533446153).jpg",
+      "credit": "Robert Linsdell from St. Andrews, Canada",
+      "date": "2014-11-02",
+      "source": "Commons 68820432",
+      "page": "https://commons.wikimedia.org/wiki/File:Akaka_Falls_State_Park,_Pepeekeo_(504216)_(22533446153).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Akaka_Falls_State_Park%2C_Pepeekeo_%28504216%29_%2822533446153%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Tangling vines run vertically over the crowns. Dark pockets break up the leaf mass.",
+      "kind": "photograph",
+      "file": "master68820432.jpg",
+      "width": 5431,
+      "height": 3063,
+      "bytes": 7163058,
+      "sha256": "da62573eada87d5a262f2c6adffaf24513a44098df540de33739812b30725026",
+      "webp_bytes": 2741416,
+      "webp_sha256": "fe4ca990bf1fdf480573800bf635e4279216b625b52c575d7399d8650b56c09a",
+      "webp_size": [
+        3840,
+        2166
+      ],
+      "tag_lonlat": [
+        -155.152495,
+        19.854562
+      ]
+    },
+    "rill": {
+      "stop": "akaka-falls",
+      "title": "Akaka Falls State Park, Pepeekeo (504223) (22803694597).jpg",
+      "credit": "Robert Linsdell from St. Andrews, Canada",
+      "date": "2014-11-02",
+      "source": "Commons 68820472",
+      "page": "https://commons.wikimedia.org/wiki/File:Akaka_Falls_State_Park,_Pepeekeo_(504223)_(22803694597).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Akaka_Falls_State_Park%2C_Pepeekeo_%28504223%29_%2822803694597%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Low side check. Wet rounded boulders, small rapids, rust-coloured stems, fern fans and broad leaves.",
+      "kind": "photograph",
+      "file": "master68820472.jpg",
+      "width": 5437,
+      "height": 3062,
+      "bytes": 6313083,
+      "sha256": "0c539cb0edeb2c11aeb955ed42ea307e386162e955612f98bd71580b2b77da92",
+      "webp_bytes": 2227064,
+      "webp_sha256": "6dbcc28cb409821976dafdfdd23ba8a9a218707e60d74847a9b648474bbe4868",
+      "webp_size": [
+        3840,
+        2163
+      ],
+      "tag_lonlat": [
+        -155.152189,
+        19.855333
+      ]
+    },
+    "kahuna": {
+      "stop": "akaka-falls",
+      "title": "Cascading Kahuna Falls (28791815755).jpg",
+      "credit": "Ken and Nyetta",
+      "date": "2016-08-03",
+      "source": "Commons 74762224",
+      "page": "https://commons.wikimedia.org/wiki/File:Cascading_Kahuna_Falls_(28791815755).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Cascading_Kahuna_Falls_%2828791815755%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "A few threads of white water appear intermittently behind the canopy. Do not clear this ravine.",
+      "kind": "photograph",
+      "file": "master74762224.jpg",
+      "width": 4288,
+      "height": 2848,
+      "bytes": 5682876,
+      "sha256": "7e52df9024597a50a203c5ee361fcf06036ddea882e53ba53c51a43bed2c966a",
+      "webp_bytes": 3545604,
+      "webp_sha256": "236fd2010bc4f16d6996703ac753106f5d489f609bcab1c3fb555bd8536ac9d5",
+      "webp_size": [
+        3840,
+        2551
+      ]
+    },
+    "shelter": {
+      "stop": "hilo-bay",
+      "title": "Liliuokalanigardens.jpg",
+      "credit": "Carol Walker from Cairo, Egypt",
+      "date": "2005-12-16",
+      "source": "Commons 3221276",
+      "page": "https://commons.wikimedia.org/wiki/File:Liliuokalanigardens.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Liliuokalanigardens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Short grey arched span and red rail with a dark hipped roof at the pond. The separate pedestrian link to Mokuola is much longer.",
+      "kind": "photograph",
+      "file": "master3221276.jpg",
+      "width": 1024,
+      "height": 768,
+      "bytes": 698838,
+      "sha256": "96a039d9eb0bef77aad258b97f43583242d4e4d0a621ba2bcffd7e1c5dda31a9",
+      "webp_bytes": 383594,
+      "webp_sha256": "c06c828d89c0ed4b8688f3995e1b6542e8bd24bde24c467a90a190471a84d286",
+      "webp_size": [
+        1024,
+        768
+      ]
+    },
+    "lawn": {
+      "stop": "hilo-bay",
+      "title": "LilioukalaniGardens Hilo Hawaii panorama.jpg",
+      "credit": "Carlton Stout · CLStout at English Wikipedia",
+      "date": "2007-01-18",
+      "source": "Commons 28086801",
+      "page": "https://commons.wikimedia.org/wiki/File:LilioukalaniGardens_Hilo_Hawaii_panorama.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/LilioukalaniGardens_Hilo_Hawaii_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.5",
+      "license": "https://creativecommons.org/licenses/by/2.5",
+      "usage": "Wide lawn, dark stone coping, several pools, ocean beyond and trees silhouetted over the water.",
+      "kind": "photograph",
+      "file": "master28086801.jpg",
+      "width": 4000,
+      "height": 1168,
+      "bytes": 4271707,
+      "sha256": "fbe4ebe1f6e7adccb195067c096a142641921d0dfb26c0fba309d40edecc8d21",
+      "webp_bytes": 1206464,
+      "webp_sha256": "49b0f909bc23ea5ab01fc72058197dae4ef08457ed8f3041ae96948c8f387397",
+      "webp_size": [
+        3840,
+        1122
+      ]
+    },
+    "lantern": {
+      "stop": "hilo-bay",
+      "title": "Birds of a feather (1056306857).jpg",
+      "credit": "istolethetv",
+      "date": "2007-08-02",
+      "source": "Commons 106228455",
+      "page": "https://commons.wikimedia.org/wiki/File:Birds_of_a_feather_(1056306857).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Birds_of_a_feather_%281056306857%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Side view of a garden lantern, shallow water and exposed black outcrops.",
+      "kind": "photograph",
+      "file": "master106228455.jpg",
+      "width": 3152,
+      "height": 2288,
+      "bytes": 4247618,
+      "sha256": "5809337fb19b69f1e204012db7a42f0d83c23f87a4a0b5e11ee0b9034adc1927",
+      "webp_bytes": 1448818,
+      "webp_sha256": "992daf13deb2a5686793131b161cd12ecd9e9fdab3289c535822d308af7feb24",
+      "webp_size": [
+        3152,
+        2288
+      ],
+      "tag_lonlat": [
+        -155.068845,
+        19.726816
+      ]
+    },
+    "bay": {
+      "stop": "hilo-bay",
+      "title": "Mauna loa from hilo bay.JPG",
+      "credit": "Kaleodu at English Wikipedia",
+      "date": "2017-12",
+      "source": "Commons 72668441",
+      "page": "https://commons.wikimedia.org/wiki/File:Mauna_loa_from_hilo_bay.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Mauna_loa_from_hilo_bay.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC0",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "usage": "Reverse check from the bay. Distant Mauna Loa rises gradually behind a very low band of buildings and trees.",
+      "kind": "photograph",
+      "file": "master72668441.jpg",
+      "width": 4000,
+      "height": 3000,
+      "bytes": 4421050,
+      "sha256": "af44ab04ac376881c522de3fa249330784cc89d6ac2680954dca110ae7bcfa18",
+      "webp_bytes": 1502870,
+      "webp_sha256": "14db69ba2af2240734be4490a647b7ec2c10accc2c237acfa4a7692c7f39fd5c",
+      "webp_size": [
+        3840,
+        2880
+      ]
+    },
+    "iki": {
+      "stop": "hawaii-volcanoes",
+      "title": "Kīlauea Iki Overlook will open on 9-22-18 (43921652105).jpg",
+      "credit": "Hawai‘i Volcanoes NPS",
+      "date": "2018-09-17",
+      "source": "Commons 163309017",
+      "page": "https://commons.wikimedia.org/wiki/File:K%C4%ABlauea_Iki_Overlook_will_open_on_9-22-18_(43921652105).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/K%C4%ABlauea_Iki_Overlook_will_open_on_9-22-18_%2843921652105%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "Public domain",
+      "license": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "usage": "Kīlauea Iki overlook. Broad cooling floor, narrow foot line, darker cone at left, forested rim at right. Distant summit predates the 2026 survey.",
+      "kind": "photograph",
+      "file": "master163309017.jpg",
+      "width": 2880,
+      "height": 1920,
+      "bytes": 5165947,
+      "sha256": "4b90fe805c39e2de70554e9af30ee1b39abdaefb0e7aeddfbe244f048cf01082",
+      "webp_bytes": 1713270,
+      "webp_sha256": "5ef576328a0086811e1625800206eb7101f3b23227ada5fc82b3a23c8b9e30ce",
+      "webp_size": [
+        2880,
+        1920
+      ]
+    },
+    "cone": {
+      "stop": "hawaii-volcanoes",
+      "title": "2013.10.31.122651 Iki crater Kilauea caldera Hawaii Volcanoes National Park Hawaii.jpg",
+      "credit": "Hermann Luyken",
+      "date": "2013-10-31",
+      "source": "Commons 32265913",
+      "page": "https://commons.wikimedia.org/wiki/File:2013.10.31.122651_Iki_crater_Kilauea_caldera_Hawaii_Volcanoes_National_Park_Hawaii.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/2013.10.31.122651_Iki_crater_Kilauea_caldera_Hawaii_Volcanoes_National_Park_Hawaii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC0",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "usage": "Puʻupuaʻi in profile across Kīlauea Iki. Ash breaks the tree cover. Summit behind it predates the 2018 collapse.",
+      "kind": "photograph",
+      "file": "master32265913.jpg",
+      "width": 1920,
+      "height": 1280,
+      "bytes": 1030468,
+      "sha256": "6473341802f501bdcf30cfe76931cd86dba87cb31dd4df48dbff1624b55f2109",
+      "webp_bytes": 537260,
+      "webp_sha256": "6029864233cb4a6df3b6596751a90b09394abc4c4f40b7ba8176a8e26c68e1cc",
+      "webp_size": [
+        1920,
+        1280
+      ],
+      "tag_lonlat": [
+        -155.241928,
+        19.413895
+      ]
+    },
+    "steam": {
+      "stop": "hawaii-volcanoes",
+      "title": "HAVO 2020 0615 Kilauea caldera from Wahinekapu JFerracane (50016989653).jpg",
+      "credit": "NPS / J. Ferracane, Hawaiʻi Volcanoes",
+      "date": "2020-06-15",
+      "source": "Commons 163307539",
+      "page": "https://commons.wikimedia.org/wiki/File:HAVO_2020_0615_Kilauea_caldera_from_Wahinekapu_JFerracane_(50016989653).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/HAVO_2020_0615_Kilauea_caldera_from_Wahinekapu_JFerracane_%2850016989653%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "Public domain",
+      "license": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "usage": "Wahinekapu looking across the larger caldera. Pale wisps lift just below dry grasses at the near rim. Earlier crater surface.",
+      "kind": "photograph",
+      "file": "master163307539.jpg",
+      "width": 4032,
+      "height": 3024,
+      "bytes": 3311679,
+      "sha256": "6052fe9a08fc02ffaa9357cf987839ae05fda6252a3980aeba6378ae444d3e83",
+      "webp_bytes": 2203114,
+      "webp_sha256": "986549b63d3b17ca342edc6ea8e5cf4a69d177d977a81d3ceaab3dc0817542e6",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "tag_lonlat": [
+        -155.266219,
+        19.429914
+      ]
+    },
+    "lookout": {
+      "stop": "chain-of-craters",
+      "title": "Crater Drive Volcano.jpg",
+      "credit": "Mds08011",
+      "date": "2020-12-29",
+      "source": "Commons 98979555",
+      "page": "https://commons.wikimedia.org/wiki/File:Crater_Drive_Volcano.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Crater_Drive_Volcano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 4.0",
+      "license": "https://creativecommons.org/licenses/by/4.0",
+      "usage": "High shelf looking out over dark flows to the ocean. Compare the nearby Kealakomo turnout, not a surveyed photo station.",
+      "kind": "photograph",
+      "file": "master98979555.jpg",
+      "width": 4032,
+      "height": 3024,
+      "bytes": 3683838,
+      "sha256": "13b937282de7bf58eec5dc84fdbddc2f32b096f14141a6bd657e8c6e415a53c8",
+      "webp_bytes": 1797424,
+      "webp_sha256": "63fcb4b0a864463f1d59db67dbebe82081d715064800fb8296f0d2b99cb7cf6a",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "tag_lonlat": [
+        -155.161878,
+        19.316631
+      ]
+    },
+    "pali": {
+      "stop": "chain-of-craters",
+      "title": "Chain Of Craters Road (145211119).jpeg",
+      "credit": "J Doll",
+      "date": "2016-03-11",
+      "source": "Commons 73805286",
+      "page": "https://commons.wikimedia.org/wiki/File:Chain_Of_Craters_Road_(145211119).jpeg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Chain_Of_Craters_Road_%28145211119%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 3.0",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "usage": "Lateral check of the road on the steep face under cloud. A thin guard line crosses alternating green and black bands.",
+      "kind": "photograph",
+      "file": "master73805286.jpg",
+      "width": 2048,
+      "height": 1365,
+      "bytes": 802190,
+      "sha256": "34eeffe053974ad4801a0b216a1474c10b727ceb99b7c731597d617cdeac8619",
+      "webp_bytes": 623288,
+      "webp_sha256": "8b268e767a102d87694649c060235aa57bb2f747e7837fdd27d98f49de78bd3d",
+      "webp_size": [
+        2048,
+        1365
+      ]
+    },
+    "return": {
+      "stop": "chain-of-craters",
+      "title": "Chain of Craters Rd, Hawaii Volcanoes National Park (504044) (21805928233).jpg",
+      "credit": "Robert Linsdell from St. Andrews, Canada",
+      "date": "2014-10-30",
+      "source": "Commons 68819331",
+      "page": "https://commons.wikimedia.org/wiki/File:Chain_of_Craters_Rd,_Hawaii_Volcanoes_National_Park_(504044)_(21805928233).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Chain_of_Craters_Rd%2C_Hawaii_Volcanoes_National_Park_%28504044%29_%2821805928233%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Reverse direction near the coast. Long yellow centre dashes, shoulder lines, straw grass and dark folds below the escarpment.",
+      "kind": "photograph",
+      "file": "master68819331.jpg",
+      "width": 5147,
+      "height": 2899,
+      "bytes": 4777871,
+      "sha256": "75359d4852e9f872d698c8abf05247841ff8a7a4bdc67c8932ee35e0064558dc",
+      "webp_bytes": 1796620,
+      "webp_sha256": "8b8026f46b7f250155b9016d3d3d74393a5082c9e7196d77340df1032aafb59d",
+      "webp_size": [
+        3840,
+        2163
+      ],
+      "tag_lonlat": [
+        -155.123298,
+        19.284746
+      ]
+    },
+    "ocean": {
+      "stop": "chain-of-craters",
+      "title": "Lava Field Morning (35470548570).jpg",
+      "credit": "Rennett Stowe from USA",
+      "date": "2017-06-30",
+      "source": "Commons 75873934",
+      "page": "https://commons.wikimedia.org/wiki/File:Lava_Field_Morning_(35470548570).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Lava_Field_Morning_%2835470548570%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 2.0",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "usage": "Morning light along the coast. Bright, low ocean on the right, road following the surf. Distant plume is transient.",
+      "kind": "photograph",
+      "file": "master75873934.jpg",
+      "width": 5760,
+      "height": 3205,
+      "bytes": 8043537,
+      "sha256": "b40a68f2b134ab8acddd2b8edd7b6b0453b806826d69de7a0abc26575d26df30",
+      "webp_bytes": 956766,
+      "webp_sha256": "ae0957a3f20b5072bbc066bf26fd6ad07e6ef3fa53b20f80a1ea4bf29191ebe4",
+      "webp_size": [
+        3840,
+        2137
+      ]
+    },
+    "flows": {
+      "stop": "chain-of-craters",
+      "title": "Chain of Craters Road.JPG",
+      "credit": "George Mitchell",
+      "date": "2003-12-20",
+      "source": "Commons 8723857",
+      "page": "https://commons.wikimedia.org/wiki/File:Chain_of_Craters_Road.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Chain_of_Craters_Road.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "rights": "CC BY 3.0",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "usage": "Historical crop by the source. Ropy, fractured foreground with pioneer plants and a flat sea line. Material reference only.",
+      "kind": "photograph",
+      "file": "master8723857.jpg",
+      "width": 2000,
+      "height": 1316,
+      "bytes": 1081314,
+      "sha256": "10a93151ebda0c51bf9b029da4c947f84e2a3173f6f15d7f82411180647b3120",
+      "webp_bytes": 863398,
+      "webp_sha256": "fe640621242caed27ad2d2fa554e7758e4096c0592fea5fd1403678e160500ba",
+      "webp_size": [
+        2000,
+        1316
+      ]
+    }
+  }
+}

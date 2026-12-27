@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "trip": "island-time",
+  "name": "Island Time",
+  "units": [
+    {
+      "code": "AKAK",
+      "name": "ʻAkaka Falls State Park",
+      "stops": [
+        "akaka-falls"
+      ]
+    },
+    {
+      "code": "HILO",
+      "name": "Hilo Bay · Waiākea Peninsula",
+      "stops": [
+        "hilo-bay"
+      ]
+    },
+    {
+      "code": "HAVO",
+      "name": "Hawaiʻi Volcanoes National Park",
+      "stops": [
+        "hawaii-volcanoes",
+        "chain-of-craters"
+      ]
+    }
+  ],
+  "aliases": {
+    "akaka-falls": [
+      "Akaka Falls",
+      "Kahūnā Falls",
+      "Kahuna Falls",
+      "Honomū",
+      "Kolekole Stream",
+      "Route 220"
+    ],
+    "hilo-bay": [
+      "Waiākea",
+      "Liliʻuokalani Gardens",
+      "Mokuola",
+      "Coconut Island",
+      "Waihonu Pond",
+      "Lihiwai Street",
+      "Banyan Drive"
+    ],
+    "hawaii-volcanoes": [
+      "Kīlauea",
+      "Kīlauea Iki",
+      "Halemaʻumaʻu",
+      "Crater Rim Drive",
+      "Uēkahuna",
+      "Puʻupuaʻi",
+      "Wahinekapu",
+      "Steam Vents",
+      "Devastation Trail"
+    ],
+    "chain-of-craters": [
+      "Hōlei Pali",
+      "Hōlei Sea Arch",
+      "Maunaulu",
+      "Puhimau Crater",
+      "Kealakomo",
+      "COCR"
+    ]
+  },
+  "registers": {
+    "data/register.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "terrain/grids.json": [
+      ""
+    ],
+    "cover/inventory.json": [
+      ""
+    ],
+    "profiles/sightlines.json": [
+      "AKAK",
+      "HILO",
+      "HAVO",
+      "COCR"
+    ],
+    "maps/akaka-falls.geojson": [
+      "features"
+    ],
+    "maps/hilo-bay.geojson": [
+      "features"
+    ],
+    "maps/hawaii-volcanoes.geojson": [
+      "features"
+    ],
+    "maps/chain-of-craters.geojson": [
+      "features"
+    ]
+  }
+}

@@ -1,0 +1,1632 @@
+{
+  "paths": {
+    "falls": {
+      "used_m": 734.82,
+      "fitted_plan_m": 713.11,
+      "input_m": 734.82,
+      "minimum_radius_m": 17.61,
+      "radius_at_m": 631.84,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.45,
+            2.11,
+            3.13
+          ],
+          "worst_at_m": 633.84
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.43,
+            1.87,
+            2.77
+          ],
+          "worst_at_m": 614.1
+        }
+      },
+      "coverage": {
+        "samples": 736,
+        "covered": {
+          "rain": [
+            736,
+            736
+          ],
+          "ascent": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          296.57,
+          345.13,
+          362.06,
+          364.2
+        ],
+        "ground_grade_pct": [
+          -94.33,
+          -0.3,
+          65.27,
+          95.25
+        ],
+        "crossfall_pct": [
+          -132.56,
+          -15.18,
+          54.96,
+          66.46
+        ]
+      }
+    },
+    "approach": {
+      "used_m": 5233.8,
+      "fitted_plan_m": 5223.78,
+      "input_m": 5233.8,
+      "minimum_radius_m": 32.72,
+      "radius_at_m": 5177.8,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.66,
+            2.67
+          ],
+          "worst_at_m": 5177.8
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.63,
+            2.39
+          ],
+          "worst_at_m": 5168.78
+        }
+      },
+      "coverage": {
+        "samples": 5235,
+        "covered": {
+          "rain": [
+            5235,
+            5235
+          ],
+          "ascent": [
+            4235,
+            4228
+          ]
+        },
+        "ground_m": [
+          92.31,
+          246.19,
+          371.75,
+          379.24
+        ],
+        "ground_grade_pct": [
+          -17.56,
+          5.97,
+          10.83,
+          18.84
+        ],
+        "crossfall_pct": [
+          -19.15,
+          -2.02,
+          5.8,
+          35.32
+        ]
+      }
+    },
+    "garden": {
+      "used_m": 1066.84,
+      "fitted_plan_m": 1039.69,
+      "input_m": 1066.84,
+      "minimum_radius_m": 11.75,
+      "radius_at_m": 558.92,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            3.36,
+            6.35,
+            8.77
+          ],
+          "worst_at_m": 558.92
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            3.33,
+            6.14,
+            6.62
+          ],
+          "worst_at_m": 172.95
+        }
+      },
+      "coverage": {
+        "samples": 1068,
+        "covered": {
+          "bay": [
+            1068,
+            926
+          ]
+        },
+        "ground_m": [
+          0.61,
+          3.4,
+          4.4,
+          4.5
+        ],
+        "ground_grade_pct": [
+          -5.88,
+          -0.12,
+          2.25,
+          5.95
+        ],
+        "crossfall_pct": [
+          -26.67,
+          -0.15,
+          6.41,
+          91.72
+        ]
+      }
+    },
+    "peninsula": {
+      "used_m": 1873.88,
+      "fitted_plan_m": 1854.79,
+      "input_m": 1873.88,
+      "minimum_radius_m": 11.55,
+      "radius_at_m": 1654.39,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.01,
+            1.17,
+            6.98
+          ],
+          "worst_at_m": 1653.89
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            1.09,
+            5.07
+          ],
+          "worst_at_m": 1037.88
+        }
+      },
+      "coverage": {
+        "samples": 1875,
+        "covered": {
+          "bay": [
+            1875,
+            1743
+          ]
+        },
+        "ground_m": [
+          1.99,
+          3.4,
+          5.7,
+          6.4
+        ],
+        "ground_grade_pct": [
+          -8.9,
+          0.05,
+          1.55,
+          2.55
+        ],
+        "crossfall_pct": [
+          -6.67,
+          0.58,
+          21.32,
+          52.33
+        ]
+      }
+    },
+    "pier": {
+      "used_m": 149.62,
+      "fitted_plan_m": 148.45,
+      "input_m": 149.62,
+      "minimum_radius_m": 11.08,
+      "radius_at_m": 132.1,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.02,
+            0.59,
+            0.96
+          ],
+          "worst_at_m": 129.67
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.58,
+            0.97
+          ],
+          "worst_at_m": 129.39
+        }
+      },
+      "coverage": {
+        "samples": 151,
+        "covered": {
+          "bay": [
+            151,
+            112
+          ]
+        },
+        "ground_m": [
+          1.4,
+          1.87,
+          2.5,
+          2.5
+        ],
+        "ground_grade_pct": [
+          -2.01,
+          -0.66,
+          0.52,
+          0.65
+        ],
+        "crossfall_pct": [
+          -21.04,
+          -1.62,
+          1.73,
+          3.33
+        ]
+      }
+    },
+    "islet": {
+      "used_m": 183.46,
+      "fitted_plan_m": 180.95,
+      "input_m": 183.46,
+      "minimum_radius_m": 6.7,
+      "radius_at_m": 168.46,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.02,
+            0.67,
+            1.66
+          ],
+          "worst_at_m": 168.42
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.56,
+            1.22
+          ],
+          "worst_at_m": 166.96
+        }
+      },
+      "coverage": {
+        "samples": 184,
+        "covered": {
+          "bay": [
+            109,
+            87
+          ]
+        },
+        "ground_m": [
+          -3.5,
+          1.65,
+          2.13,
+          2.35
+        ],
+        "ground_grade_pct": [
+          -31.68,
+          0.03,
+          26.67,
+          37.53
+        ],
+        "crossfall_pct": [
+          -73.85,
+          0.0,
+          12.39,
+          73.73
+        ]
+      }
+    },
+    "gardenPath": {
+      "used_m": 454.52,
+      "fitted_plan_m": 449.81,
+      "input_m": 454.52,
+      "minimum_radius_m": 6.39,
+      "radius_at_m": 129.51,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.63,
+            1.7
+          ],
+          "worst_at_m": 129.86
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.59,
+            1.25
+          ],
+          "worst_at_m": 127.95
+        }
+      },
+      "coverage": {
+        "samples": 456,
+        "covered": {
+          "bay": [
+            456,
+            456
+          ]
+        },
+        "ground_m": [
+          0.5,
+          1.9,
+          3.48,
+          3.79
+        ],
+        "ground_grade_pct": [
+          -12.44,
+          -0.06,
+          4.64,
+          5.36
+        ],
+        "crossfall_pct": [
+          -9.78,
+          1.4,
+          15.41,
+          33.84
+        ]
+      }
+    },
+    "red": {
+      "used_m": 194.22,
+      "fitted_plan_m": 193.99,
+      "input_m": 194.22,
+      "minimum_radius_m": 11.96,
+      "radius_at_m": 29.03,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.1,
+            0.46
+          ],
+          "worst_at_m": 29.03
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.09,
+            0.46
+          ],
+          "worst_at_m": 29.0
+        }
+      },
+      "coverage": {
+        "samples": 195,
+        "covered": {
+          "bay": [
+            195,
+            195
+          ]
+        },
+        "ground_m": [
+          0.5,
+          0.99,
+          1.79,
+          2.34
+        ],
+        "ground_grade_pct": [
+          -4.73,
+          -0.64,
+          3.15,
+          4.52
+        ],
+        "crossfall_pct": [
+          -20.12,
+          -1.48,
+          8.41,
+          11.62
+        ]
+      }
+    },
+    "rim": {
+      "used_m": 9277.95,
+      "fitted_plan_m": 9195.93,
+      "input_m": 9277.95,
+      "minimum_radius_m": 11.93,
+      "radius_at_m": 4360.48,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.2,
+            2.0,
+            9.26
+          ],
+          "worst_at_m": 4360.98
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.19,
+            1.9,
+            6.29
+          ],
+          "worst_at_m": 4351.97
+        }
+      },
+      "coverage": {
+        "samples": 9279,
+        "covered": {
+          "volcano": [
+            9279,
+            9279
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1126.03,
+          1197.62,
+          1233.18,
+          1241.18
+        ],
+        "ground_grade_pct": [
+          -19.36,
+          -0.94,
+          4.14,
+          13.95
+        ],
+        "crossfall_pct": [
+          -22.13,
+          0.97,
+          12.56,
+          19.03
+        ]
+      }
+    },
+    "west": {
+      "used_m": 326.9,
+      "fitted_plan_m": 325.44,
+      "input_m": 326.9,
+      "minimum_radius_m": 15.54,
+      "radius_at_m": 272.42,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.39,
+            0.87
+          ],
+          "worst_at_m": 271.92
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.39,
+            0.86
+          ],
+          "worst_at_m": 271.37
+        }
+      },
+      "coverage": {
+        "samples": 328,
+        "covered": {
+          "volcano": [
+            328,
+            328
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1230.05,
+          1232.55,
+          1234.43,
+          1234.54
+        ],
+        "ground_grade_pct": [
+          -6.92,
+          0.25,
+          3.21,
+          3.74
+        ],
+        "crossfall_pct": [
+          -0.32,
+          2.79,
+          12.7,
+          13.09
+        ]
+      }
+    },
+    "steam": {
+      "used_m": 227.65,
+      "fitted_plan_m": 226.67,
+      "input_m": 227.65,
+      "minimum_radius_m": 18.31,
+      "radius_at_m": 26.52,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.44,
+            0.72
+          ],
+          "worst_at_m": 26.96
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.44,
+            0.68
+          ],
+          "worst_at_m": 25.96
+        }
+      },
+      "coverage": {
+        "samples": 229,
+        "covered": {
+          "volcano": [
+            229,
+            229
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1203.98,
+          1205.06,
+          1206.87,
+          1207.15
+        ],
+        "ground_grade_pct": [
+          -2.16,
+          -1.53,
+          0.71,
+          1.08
+        ],
+        "crossfall_pct": [
+          -3.11,
+          -1.3,
+          1.37,
+          1.94
+        ]
+      }
+    },
+    "vent": {
+      "used_m": 171.08,
+      "fitted_plan_m": 171.08,
+      "input_m": 171.08,
+      "minimum_radius_m": 181.87,
+      "radius_at_m": 121.06,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.02,
+            0.09
+          ],
+          "worst_at_m": 121.06
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.01,
+            0.09
+          ],
+          "worst_at_m": 121.06
+        }
+      },
+      "coverage": {
+        "samples": 172,
+        "covered": {
+          "volcano": [
+            172,
+            172
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1200.17,
+          1202.67,
+          1204.13,
+          1204.25
+        ],
+        "ground_grade_pct": [
+          -5.4,
+          -1.81,
+          -1.19,
+          -0.18
+        ],
+        "crossfall_pct": [
+          -0.69,
+          0.38,
+          1.76,
+          2.66
+        ]
+      }
+    },
+    "ikiRoad": {
+      "used_m": 157.62,
+      "fitted_plan_m": 156.48,
+      "input_m": 157.62,
+      "minimum_radius_m": 15.09,
+      "radius_at_m": 21.02,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.07,
+            0.47,
+            0.92
+          ],
+          "worst_at_m": 20.95
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.07,
+            0.43,
+            0.87
+          ],
+          "worst_at_m": 21.06
+        }
+      },
+      "coverage": {
+        "samples": 159,
+        "covered": {
+          "volcano": [
+            159,
+            159
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1177.47,
+          1178.79,
+          1182.16,
+          1182.18
+        ],
+        "ground_grade_pct": [
+          -3.72,
+          1.62,
+          9.38,
+          9.64
+        ],
+        "crossfall_pct": [
+          -3.75,
+          0.64,
+          5.31,
+          5.74
+        ]
+      }
+    },
+    "iki": {
+      "used_m": 5179.02,
+      "fitted_plan_m": 5163.23,
+      "input_m": 5179.02,
+      "minimum_radius_m": 3.2,
+      "radius_at_m": 1953.51,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.52,
+            1.58
+          ],
+          "worst_at_m": 2846.01
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.5,
+            1.55
+          ],
+          "worst_at_m": 2840.13
+        }
+      },
+      "coverage": {
+        "samples": 5180,
+        "covered": {
+          "volcano": [
+            5180,
+            5180
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1066.6,
+          1138.07,
+          1193.54,
+          1201.2
+        ],
+        "ground_grade_pct": [
+          -65.97,
+          -0.29,
+          27.47,
+          90.7
+        ],
+        "crossfall_pct": [
+          -111.39,
+          7.5,
+          86.84,
+          189.72
+        ]
+      }
+    },
+    "cone": {
+      "used_m": 331.91,
+      "fitted_plan_m": 331.51,
+      "input_m": 331.91,
+      "minimum_radius_m": 25.35,
+      "radius_at_m": 32.49,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.2,
+            0.56
+          ],
+          "worst_at_m": 31.99
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.2,
+            0.56
+          ],
+          "worst_at_m": 31.95
+        }
+      },
+      "coverage": {
+        "samples": 333,
+        "covered": {
+          "volcano": [
+            333,
+            333
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1139.06,
+          1145.59,
+          1150.52,
+          1150.57
+        ],
+        "ground_grade_pct": [
+          -12.52,
+          -0.92,
+          3.5,
+          5.46
+        ],
+        "crossfall_pct": [
+          -7.77,
+          -1.15,
+          4.01,
+          17.67
+        ]
+      }
+    },
+    "devastation": {
+      "used_m": 132.35,
+      "fitted_plan_m": 132.35,
+      "input_m": 132.35,
+      "minimum_radius_m": 156.09,
+      "radius_at_m": 95.39,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.03,
+            0.1
+          ],
+          "worst_at_m": 95.25
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.03,
+            0.1
+          ],
+          "worst_at_m": 95.25
+        }
+      },
+      "coverage": {
+        "samples": 133,
+        "covered": {
+          "volcano": [
+            133,
+            133
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1130.59,
+          1131.07,
+          1133.83,
+          1133.97
+        ],
+        "ground_grade_pct": [
+          -3.01,
+          1.09,
+          7.27,
+          7.49
+        ],
+        "crossfall_pct": [
+          1.94,
+          7.87,
+          12.91,
+          13.3
+        ]
+      }
+    },
+    "cinder": {
+      "used_m": 747.76,
+      "fitted_plan_m": 740.15,
+      "input_m": 747.76,
+      "minimum_radius_m": 5.03,
+      "radius_at_m": 708.27,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.56,
+            1.81
+          ],
+          "worst_at_m": 707.77
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.49,
+            1.43
+          ],
+          "worst_at_m": 683.14
+        }
+      },
+      "coverage": {
+        "samples": 749,
+        "covered": {
+          "volcano": [
+            749,
+            749
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1131.24,
+          1142.19,
+          1146.24,
+          1146.47
+        ],
+        "ground_grade_pct": [
+          -7.49,
+          2.2,
+          6.38,
+          6.77
+        ],
+        "crossfall_pct": [
+          -14.46,
+          -4.74,
+          -0.04,
+          41.63
+        ]
+      }
+    },
+    "chain": {
+      "used_m": 30100.0,
+      "fitted_plan_m": 30085.25,
+      "input_m": 30999.95,
+      "minimum_radius_m": 76.19,
+      "radius_at_m": 100.0,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.02,
+            0.31,
+            1.02
+          ],
+          "worst_at_m": 100.0
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.01,
+            0.3,
+            1.02
+          ],
+          "worst_at_m": 100.0
+        }
+      },
+      "coverage": {
+        "samples": 30101,
+        "covered": {
+          "volcano": [
+            30101,
+            30101
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            9655,
+            9405
+          ],
+          "edge": [
+            1062,
+            1053
+          ]
+        },
+        "ground_m": [
+          11.96,
+          624.2,
+          1102.61,
+          1134.25
+        ],
+        "ground_grade_pct": [
+          -32.65,
+          -3.67,
+          1.33,
+          11.3
+        ],
+        "crossfall_pct": [
+          -76.75,
+          -1.58,
+          14.95,
+          99.0
+        ]
+      }
+    },
+    "puhimau": {
+      "used_m": 104.72,
+      "fitted_plan_m": 103.38,
+      "input_m": 104.72,
+      "minimum_radius_m": 16.22,
+      "radius_at_m": 29.56,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.18,
+            0.56,
+            0.79
+          ],
+          "worst_at_m": 28.92
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.18,
+            0.58,
+            0.85
+          ],
+          "worst_at_m": 29.11
+        }
+      },
+      "coverage": {
+        "samples": 106,
+        "covered": {
+          "volcano": [
+            106,
+            106
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          1101.82,
+          1108.07,
+          1110.23,
+          1110.36
+        ],
+        "ground_grade_pct": [
+          -7.03,
+          2.98,
+          23.65,
+          24.92
+        ],
+        "crossfall_pct": [
+          -8.07,
+          9.74,
+          30.34,
+          32.46
+        ]
+      }
+    },
+    "turnout": {
+      "used_m": 161.07,
+      "fitted_plan_m": 160.05,
+      "input_m": 161.07,
+      "minimum_radius_m": 19.87,
+      "radius_at_m": 73.53,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.08,
+            0.42,
+            0.62
+          ],
+          "worst_at_m": 73.03
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.08,
+            0.4,
+            0.65
+          ],
+          "worst_at_m": 72.02
+        }
+      },
+      "coverage": {
+        "samples": 162,
+        "covered": {
+          "volcano": [
+            162,
+            162
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          997.57,
+          1001.93,
+          1004.26,
+          1004.32
+        ],
+        "ground_grade_pct": [
+          -10.3,
+          -3.12,
+          4.45,
+          5.2
+        ],
+        "crossfall_pct": [
+          -10.83,
+          0.79,
+          14.3,
+          16.24
+        ]
+      }
+    },
+    "maunaulu": {
+      "used_m": 733.86,
+      "fitted_plan_m": 731.89,
+      "input_m": 733.86,
+      "minimum_radius_m": 10.89,
+      "radius_at_m": 693.37,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.22,
+            1.17
+          ],
+          "worst_at_m": 692.87
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.21,
+            1.1
+          ],
+          "worst_at_m": 702.9
+        }
+      },
+      "coverage": {
+        "samples": 735,
+        "covered": {
+          "volcano": [
+            735,
+            735
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          981.92,
+          985.84,
+          987.54,
+          987.58
+        ],
+        "ground_grade_pct": [
+          -2.33,
+          -0.93,
+          5.92,
+          9.42
+        ],
+        "crossfall_pct": [
+          -9.6,
+          -2.11,
+          -0.97,
+          -0.53
+        ]
+      }
+    },
+    "return": {
+      "used_m": 193.87,
+      "fitted_plan_m": 193.87,
+      "input_m": 193.87,
+      "minimum_radius_m": 137293064.26,
+      "radius_at_m": 4.5,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_at_m": 26.98
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worst_at_m": 135.91
+        }
+      },
+      "coverage": {
+        "samples": 195,
+        "covered": {
+          "volcano": [
+            195,
+            195
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          982.37,
+          983.33,
+          983.96,
+          984.09
+        ],
+        "ground_grade_pct": [
+          -1.24,
+          -0.86,
+          -0.26,
+          -0.14
+        ],
+        "crossfall_pct": [
+          -2.88,
+          -1.47,
+          -0.7,
+          -0.67
+        ]
+      }
+    },
+    "pali": {
+      "used_m": 139.67,
+      "fitted_plan_m": 138.68,
+      "input_m": 139.67,
+      "minimum_radius_m": 14.64,
+      "radius_at_m": 125.15,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.04,
+            0.5,
+            0.86
+          ],
+          "worst_at_m": 124.7
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.04,
+            0.5,
+            0.84
+          ],
+          "worst_at_m": 124.71
+        }
+      },
+      "coverage": {
+        "samples": 141,
+        "covered": {
+          "volcano": [
+            141,
+            141
+          ],
+          "collapse": [
+            0,
+            0
+          ],
+          "cliffs": [
+            0,
+            0
+          ],
+          "edge": [
+            0,
+            0
+          ]
+        },
+        "ground_m": [
+          604.02,
+          609.1,
+          612.08,
+          612.59
+        ],
+        "ground_grade_pct": [
+          -12.71,
+          -5.11,
+          -2.49,
+          -0.58
+        ],
+        "crossfall_pct": [
+          -11.65,
+          -6.3,
+          -1.99,
+          -1.37
+        ]
+      }
+    }
+  },
+  "join_angles_deg": {
+    "approach": [
+      0.04,
+      0.49,
+      14.7,
+      2.05,
+      4.74,
+      10.56,
+      15.03,
+      16.65,
+      0.0,
+      19.53,
+      23.91,
+      39.64
+    ],
+    "state220": [],
+    "garden": [
+      11.16,
+      0.3,
+      94.33,
+      88.62
+    ],
+    "outer": [
+      11.16,
+      0.3,
+      71.38,
+      13.48,
+      11.43,
+      9.93,
+      3.08,
+      10.54,
+      0.0,
+      6.16,
+      20.34,
+      82.08,
+      0.0,
+      0.03,
+      89.9,
+      2.03
+    ],
+    "peninsula": [
+      13.48,
+      11.43,
+      9.93,
+      3.08,
+      10.54,
+      0.0,
+      6.16,
+      20.34,
+      82.08,
+      0.0,
+      0.03,
+      89.9
+    ],
+    "baycheck": [
+      18.48,
+      0.58,
+      92.22,
+      89.32
+    ],
+    "pier": [],
+    "rim": [
+      7.3,
+      0.61,
+      0.46,
+      1.97,
+      0.94,
+      0.54,
+      1.71,
+      0.61,
+      0.69,
+      0.76,
+      2.13,
+      97.46,
+      0.55,
+      88.42,
+      8.56,
+      3.75,
+      9.11
+    ],
+    "iki": [
+      104.35,
+      4.35,
+      6.15,
+      42.98,
+      87.15
+    ],
+    "vent": [],
+    "steam": [],
+    "cinder": [],
+    "devastation": [],
+    "cone": [],
+    "ikiRoad": [],
+    "west": [],
+    "chain": [
+      1.73,
+      3.89,
+      0.9,
+      10.0,
+      3.6,
+      16.34,
+      8.27,
+      5.07,
+      0.0
+    ],
+    "pali": [],
+    "puhimau": [],
+    "turnout": [],
+    "maunaulu": [
+      2.05,
+      7.17
+    ],
+    "return": [],
+    "kolekole": [
+      9.86,
+      4.44,
+      39.6
+    ],
+    "tributary": []
+  },
+  "controls": {
+    "garden-baycheck": {
+      "forward": {
+        "gap_m": [
+          0.0,
+          6.06,
+          8.25,
+          10.48
+        ],
+        "worst_at_m": 162.98
+      },
+      "reverse": {
+        "gap_m": [
+          0.0,
+          6.05,
+          8.26,
+          10.64
+        ],
+        "worst_at_m": 155.97
+      }
+    },
+    "approach-state220": {
+      "forward": {
+        "gap_m": [
+          0.0,
+          2.15,
+          6.61,
+          107.01
+        ],
+        "worst_at_m": 5233.8
+      },
+      "reverse": {
+        "gap_m": [
+          0.0,
+          2.04,
+          6.14,
+          8.11
+        ],
+        "worst_at_m": 4507.94
+      }
+    },
+    "park_margin_m": 10.49,
+    "pond_margin_m": 8.37,
+    "pond_shift": {
+      "220": {
+        "original_m": 2.22,
+        "corrected_m": 2.29,
+        "offset_EN_m": [
+          5.13,
+          -2.85
+        ]
+      },
+      "390": {
+        "original_m": 1.63,
+        "corrected_m": 2.05,
+        "offset_EN_m": [
+          0.36,
+          3.64
+        ]
+      },
+      "430": {
+        "original_m": 0.9,
+        "corrected_m": 1.8,
+        "offset_EN_m": [
+          1.46,
+          5.14
+        ]
+      },
+      "455": {
+        "original_m": 1.42,
+        "corrected_m": 1.9,
+        "offset_EN_m": [
+          1.46,
+          4.73
+        ]
+      }
+    }
+  }
+}

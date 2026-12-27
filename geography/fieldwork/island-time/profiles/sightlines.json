@@ -1,0 +1,998 @@
+{
+  "AKAK": {
+    "Field approach": {
+      "key": "approach",
+      "station_m": 4580,
+      "position": [
+        274997.72,
+        2196478.77,
+        366.1
+      ],
+      "lonlat": [
+        -155.1485721,
+        19.8514707
+      ],
+      "target": [
+        274722,
+        2196620,
+        374.05
+      ],
+      "driver_deg": 325.11,
+      "subject_deg": 297.12,
+      "turn_right_deg": -27.99,
+      "range_m": 309.78,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -0.14,
+          "at_m": 104.93,
+          "high_ground_deg": 1.32,
+          "sight_deg": 1.25
+        },
+        "3.6": {
+          "min_clearance_m": 1.42,
+          "at_m": 114.92,
+          "high_ground_deg": 0.16,
+          "sight_deg": 0.8
+        }
+      },
+      "source": "20260928Rainforest",
+      "interpretation": "Tree line behind the agricultural opening."
+    },
+    "Kahūnā Falls": {
+      "key": "falls",
+      "station_m": 123,
+      "position": [
+        274613.08,
+        2196928.23,
+        348.44
+      ],
+      "lonlat": [
+        -155.1522978,
+        19.8554852
+      ],
+      "target": [
+        274496,
+        2197139,
+        318.0
+      ],
+      "driver_deg": 317.2,
+      "subject_deg": 330.95,
+      "turn_right_deg": 13.75,
+      "range_m": 241.11,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 4.49,
+          "at_m": 239.11,
+          "high_ground_deg": -8.53,
+          "sight_deg": -7.48
+        },
+        "3.6": {
+          "min_clearance_m": 4.51,
+          "at_m": 239.11,
+          "high_ground_deg": -9.09,
+          "sight_deg": -8.04
+        }
+      },
+      "source": "kahuna",
+      "interpretation": "A narrow break between crowns on the far side of the stream."
+    },
+    "Upper lip": {
+      "key": "falls",
+      "station_m": 355,
+      "position": [
+        274449.66,
+        2196841.1,
+        342.37
+      ],
+      "lonlat": [
+        -155.1538469,
+        19.8546796
+      ],
+      "target": [
+        274215,
+        2196695,
+        374.0
+      ],
+      "driver_deg": 258.51,
+      "subject_deg": 238.09,
+      "turn_right_deg": -20.42,
+      "range_m": 276.43,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 38.26,
+          "at_m": 2.0,
+          "high_ground_deg": -2.67,
+          "sight_deg": 6.28
+        },
+        "3.6": {
+          "min_clearance_m": 40.64,
+          "at_m": 2.0,
+          "high_ground_deg": -3.17,
+          "sight_deg": 5.79
+        }
+      },
+      "source": "framing",
+      "interpretation": "Check the first sight of white water between tall trees."
+    },
+    "Plunge pool": {
+      "key": "falls",
+      "station_m": 402,
+      "position": [
+        274410.75,
+        2196819.12,
+        340.79
+      ],
+      "lonlat": [
+        -155.1542157,
+        19.8544766
+      ],
+      "target": [
+        274235,
+        2196708,
+        239.28
+      ],
+      "driver_deg": 216.58,
+      "subject_deg": 237.7,
+      "turn_right_deg": 21.12,
+      "range_m": 207.93,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -54.85,
+          "at_m": 205.93,
+          "high_ground_deg": -12.82,
+          "sight_deg": -26.29
+        },
+        "3.6": {
+          "min_clearance_m": -54.82,
+          "at_m": 205.93,
+          "high_ground_deg": -13.46,
+          "sight_deg": -26.82
+        }
+      },
+      "source": "drop",
+      "interpretation": "Lower target deliberately tests the filled-in DEM wall."
+    },
+    "ʻAkaka Falls": {
+      "key": "falls",
+      "station_m": 416,
+      "position": [
+        274404.98,
+        2196807.19,
+        340.85
+      ],
+      "lonlat": [
+        -155.1542692,
+        19.8543682
+      ],
+      "target": [
+        274224,
+        2196700,
+        309.0
+      ],
+      "driver_deg": 194.55,
+      "subject_deg": 239.36,
+      "turn_right_deg": 44.81,
+      "range_m": 210.35,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -5.53,
+          "at_m": 208.34,
+          "high_ground_deg": -7.44,
+          "sight_deg": -8.93
+        },
+        "3.6": {
+          "min_clearance_m": -5.51,
+          "at_m": 208.34,
+          "high_ground_deg": -8.09,
+          "sight_deg": -9.57
+        }
+      },
+      "source": "drop",
+      "interpretation": "Full height of the drop is a separate reconstruction."
+    },
+    "Fern bank": {
+      "key": "falls",
+      "station_m": 561,
+      "position": [
+        274506.51,
+        2196748.2,
+        355.73
+      ],
+      "lonlat": [
+        -155.1532931,
+        19.8538472
+      ],
+      "target": [
+        274516,
+        2196764,
+        356.36
+      ],
+      "driver_deg": 87.63,
+      "subject_deg": 31.0,
+      "turn_right_deg": -56.63,
+      "range_m": 18.43,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 3.05,
+          "at_m": 15.36,
+          "high_ground_deg": -12.27,
+          "sight_deg": -1.76
+        },
+        "3.6": {
+          "min_clearance_m": 3.33,
+          "at_m": 16.39,
+          "high_ground_deg": -20.0,
+          "sight_deg": -9.14
+        }
+      },
+      "source": "rill",
+      "interpretation": "Detail check across the low bridge."
+    }
+  },
+  "HILO": {
+    "Bay opening": {
+      "key": "garden",
+      "station_m": 205,
+      "position": [
+        283099.74,
+        2182510.06,
+        2.44
+      ],
+      "lonlat": [
+        -155.0696124,
+        19.726235
+      ],
+      "target": [
+        282550,
+        2183140,
+        0.3
+      ],
+      "driver_deg": 27.58,
+      "subject_deg": 318.89,
+      "turn_right_deg": -68.69,
+      "range_m": 836.09,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.13,
+          "at_m": 3.0,
+          "high_ground_deg": -0.49,
+          "sight_deg": -0.23
+        },
+        "3.6": {
+          "min_clearance_m": 3.52,
+          "at_m": 3.0,
+          "high_ground_deg": -0.66,
+          "sight_deg": -0.39
+        }
+      },
+      "source": "bay",
+      "interpretation": "Low sea horizon behind the seawall."
+    },
+    "Garden crossing": {
+      "key": "garden",
+      "station_m": 393,
+      "position": [
+        283205.27,
+        2182651.68,
+        2.0
+      ],
+      "lonlat": [
+        -155.0686224,
+        19.7275256
+      ],
+      "target": [
+        283231,
+        2182560,
+        5.9
+      ],
+      "driver_deg": 93.98,
+      "subject_deg": 164.32,
+      "turn_right_deg": 70.34,
+      "range_m": 95.22,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.26,
+          "at_m": 2.0,
+          "high_ground_deg": -1.63,
+          "sight_deg": 1.62
+        },
+        "3.6": {
+          "min_clearance_m": 3.61,
+          "at_m": 2.0,
+          "high_ground_deg": -3.13,
+          "sight_deg": 0.18
+        }
+      },
+      "source": "shelter",
+      "interpretation": "Inside the bend. Look right through the trees."
+    },
+    "Waihonu Pond": {
+      "key": "red",
+      "station_m": 85,
+      "position": [
+        283179.95,
+        2182513.53,
+        1.21
+      ],
+      "lonlat": [
+        -155.0688478,
+        19.7262752
+      ],
+      "target": [
+        283231,
+        2182560,
+        5.5
+      ],
+      "driver_deg": 49.43,
+      "subject_deg": 47.69,
+      "turn_right_deg": -1.74,
+      "range_m": 69.03,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.3,
+          "at_m": 2.0,
+          "high_ground_deg": -1.63,
+          "sight_deg": 2.56
+        },
+        "3.6": {
+          "min_clearance_m": 3.63,
+          "at_m": 2.0,
+          "high_ground_deg": -3.68,
+          "sight_deg": 0.57
+        }
+      },
+      "source": "lantern",
+      "interpretation": "Closer view from the garden path."
+    },
+    "Mokuola": {
+      "key": "pier",
+      "station_m": 132,
+      "position": [
+        283286.84,
+        2182749.0,
+        1.5
+      ],
+      "lonlat": [
+        -155.0678557,
+        19.7284135
+      ],
+      "target": [
+        283208,
+        2182864,
+        8.0
+      ],
+      "driver_deg": 3.34,
+      "subject_deg": 325.57,
+      "turn_right_deg": -37.77,
+      "range_m": 139.43,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -0.19,
+          "at_m": 12.04,
+          "high_ground_deg": 3.11,
+          "sight_deg": 2.18
+        },
+        "3.6": {
+          "min_clearance_m": 2.01,
+          "at_m": 12.04,
+          "high_ground_deg": -1.02,
+          "sight_deg": 1.19
+        }
+      },
+      "source": "hilcoastal",
+      "interpretation": "Bridge bearing uses the observed shorelines."
+    },
+    "Reverse view": {
+      "key": "islet",
+      "station_m": 149,
+      "position": [
+        283213.66,
+        2182875.55,
+        1.59
+      ],
+      "lonlat": [
+        -155.0685684,
+        19.7295483
+      ],
+      "target": [
+        283286,
+        2182745,
+        7.0
+      ],
+      "driver_deg": 347.9,
+      "subject_deg": 151.01,
+      "turn_right_deg": 163.11,
+      "range_m": 149.25,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.15,
+          "at_m": 2.0,
+          "high_ground_deg": 0.2,
+          "sight_deg": 1.62
+        },
+        "3.6": {
+          "min_clearance_m": 3.1,
+          "at_m": 46.08,
+          "high_ground_deg": -0.82,
+          "sight_deg": 0.7
+        }
+      },
+      "source": "lawn",
+      "interpretation": "Return from the island looking past the landing."
+    },
+    "Banyan Drive": {
+      "key": "peninsula",
+      "station_m": 258,
+      "position": [
+        283576.24,
+        2182740.77,
+        4.15
+      ],
+      "lonlat": [
+        -155.0650947,
+        19.728371
+      ],
+      "target": [
+        283614,
+        2182698,
+        11.9
+      ],
+      "driver_deg": 73.54,
+      "subject_deg": 138.56,
+      "turn_right_deg": 65.02,
+      "range_m": 57.05,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.48,
+          "at_m": 2.0,
+          "high_ground_deg": -1.46,
+          "sight_deg": 6.55
+        },
+        "3.6": {
+          "min_clearance_m": 3.8,
+          "at_m": 2.0,
+          "high_ground_deg": -4.0,
+          "sight_deg": 4.16
+        }
+      },
+      "source": "hilcoastal",
+      "interpretation": "Eastern buildings and tree canopies alternate."
+    }
+  },
+  "HAVO": {
+    "Western rim": {
+      "key": "rim",
+      "station_m": 240,
+      "position": [
+        259673.7,
+        2149130.75,
+        1238.64
+      ],
+      "lonlat": [
+        -155.2887491,
+        19.4221051
+      ],
+      "target": [
+        260198,
+        2147411,
+        1020.7
+      ],
+      "driver_deg": 11.27,
+      "subject_deg": 163.05,
+      "turn_right_deg": 151.78,
+      "range_m": 1797.9,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -39.75,
+          "at_m": 279.98,
+          "high_ground_deg": 1.59,
+          "sight_deg": -6.95
+        },
+        "3.6": {
+          "min_clearance_m": -37.72,
+          "at_m": 279.98,
+          "high_ground_deg": 0.77,
+          "sight_deg": -7.02
+        }
+      },
+      "source": "kil20260423",
+      "interpretation": "Bare ground at the Halemaʻumaʻu label."
+    },
+    "Kīlauea Overlook": {
+      "key": "west",
+      "station_m": 309,
+      "position": [
+        260061.03,
+        2149287.8,
+        1230.3
+      ],
+      "lonlat": [
+        -155.2850824,
+        19.4235696
+      ],
+      "target": [
+        261005,
+        2148005,
+        993.9
+      ],
+      "driver_deg": 63.6,
+      "subject_deg": 143.65,
+      "turn_right_deg": 80.05,
+      "range_m": 1592.69,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -16.63,
+          "at_m": 107.98,
+          "high_ground_deg": 0.65,
+          "sight_deg": -8.48
+        },
+        "3.6": {
+          "min_clearance_m": -14.4,
+          "at_m": 107.98,
+          "high_ground_deg": -0.88,
+          "sight_deg": -8.57
+        }
+      },
+      "source": "kil20260423",
+      "interpretation": "Move off the road to read the nested rims."
+    },
+    "Steam Vents": {
+      "key": "rim",
+      "station_m": 2880,
+      "position": [
+        261847.17,
+        2150186.06,
+        1206.3
+      ],
+      "lonlat": [
+        -155.2681945,
+        19.4318943
+      ],
+      "target": [
+        261968,
+        2149988,
+        1215.71
+      ],
+      "driver_deg": 101.61,
+      "subject_deg": 148.61,
+      "turn_right_deg": 47.0,
+      "range_m": 232.01,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.31,
+          "at_m": 2.0,
+          "high_ground_deg": -1.43,
+          "sight_deg": 2.03
+        },
+        "3.6": {
+          "min_clearance_m": 3.69,
+          "at_m": 2.0,
+          "high_ground_deg": -2.03,
+          "sight_deg": 1.43
+        }
+      },
+      "source": "steam",
+      "interpretation": "Grass and intermittent white vapour."
+    },
+    "Wahinekapu": {
+      "key": "vent",
+      "station_m": 156,
+      "position": [
+        261967.32,
+        2149972.26,
+        1201.37
+      ],
+      "lonlat": [
+        -155.267024,
+        19.4299779
+      ],
+      "target": [
+        261005,
+        2148005,
+        993.9
+      ],
+      "driver_deg": 171.6,
+      "subject_deg": 206.07,
+      "turn_right_deg": 34.47,
+      "range_m": 2190.01,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -21.73,
+          "at_m": 1470.01,
+          "high_ground_deg": -4.6,
+          "sight_deg": -5.44
+        },
+        "3.6": {
+          "min_clearance_m": -20.94,
+          "at_m": 1470.01,
+          "high_ground_deg": -4.7,
+          "sight_deg": -5.5
+        }
+      },
+      "source": "steam",
+      "interpretation": "Aim across the caldera from the end of the path."
+    },
+    "Kīlauea Iki Overlook": {
+      "key": "ikiRoad",
+      "station_m": 58,
+      "position": [
+        264481.44,
+        2148456.53,
+        1177.96
+      ],
+      "lonlat": [
+        -155.2429054,
+        19.4165879
+      ],
+      "target": [
+        263387,
+        2147971,
+        1184.34
+      ],
+      "driver_deg": 152.76,
+      "subject_deg": 246.08,
+      "turn_right_deg": 93.32,
+      "range_m": 1197.31,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 0.89,
+          "at_m": 1189.31,
+          "high_ground_deg": 0.21,
+          "sight_deg": 0.25
+        },
+        "3.6": {
+          "min_clearance_m": 0.9,
+          "at_m": 1189.31,
+          "high_ground_deg": 0.09,
+          "sight_deg": 0.13
+        }
+      },
+      "source": "iki",
+      "interpretation": "Look across the cooling floor towards Puʻupuaʻi."
+    },
+    "Crater floor": {
+      "key": "iki",
+      "station_m": 1135,
+      "position": [
+        263988.67,
+        2148118.26,
+        1068.08
+      ],
+      "lonlat": [
+        -155.2475535,
+        19.4134752
+      ],
+      "target": [
+        264470,
+        2148456,
+        1181.2
+      ],
+      "driver_deg": 107.0,
+      "subject_deg": 54.94,
+      "turn_right_deg": -52.06,
+      "range_m": 588.0,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.54,
+          "at_m": 2.0,
+          "high_ground_deg": 10.42,
+          "sight_deg": 10.78
+        },
+        "3.6": {
+          "min_clearance_m": 3.77,
+          "at_m": 582.0,
+          "high_ground_deg": 10.19,
+          "sight_deg": 10.55
+        }
+      },
+      "source": "cone",
+      "interpretation": "Reverse check up towards the rim."
+    },
+    "Puʻupuaʻi": {
+      "key": "cone",
+      "station_m": 13,
+      "position": [
+        263792.78,
+        2147838.62,
+        1148.91
+      ],
+      "lonlat": [
+        -155.2493832,
+        19.4109268
+      ],
+      "target": [
+        263387,
+        2147971,
+        1185.34
+      ],
+      "driver_deg": 144.66,
+      "subject_deg": 288.07,
+      "turn_right_deg": 143.41,
+      "range_m": 426.82,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -0.11,
+          "at_m": 407.83,
+          "high_ground_deg": 4.74,
+          "sight_deg": 4.72
+        },
+        "3.6": {
+          "min_clearance_m": -0.0,
+          "at_m": 407.83,
+          "high_ground_deg": 4.4,
+          "sight_deg": 4.4
+        }
+      },
+      "source": "cone",
+      "interpretation": "Bare cinders bound the forest edge."
+    }
+  },
+  "COCR": {
+    "Puhimau": {
+      "key": "puhimau",
+      "station_m": 37,
+      "position": [
+        263781.06,
+        2145765.45,
+        1105.58
+      ],
+      "lonlat": [
+        -155.2492372,
+        19.3922042
+      ],
+      "target": [
+        263791,
+        2145842,
+        968.32
+      ],
+      "driver_deg": 122.9,
+      "subject_deg": 7.4,
+      "turn_right_deg": -115.5,
+      "range_m": 77.19,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -17.94,
+          "at_m": 20.05,
+          "high_ground_deg": -28.44,
+          "sight_deg": -60.86
+        },
+        "3.6": {
+          "min_clearance_m": -16.16,
+          "at_m": 20.05,
+          "high_ground_deg": -38.51,
+          "sight_deg": -61.28
+        }
+      },
+      "source": "cocname5/363502",
+      "interpretation": "Look north across the pit from the short arc."
+    },
+    "Upper flows": {
+      "key": "chain",
+      "station_m": 5205,
+      "position": [
+        266199.23,
+        2143348.84,
+        999.47
+      ],
+      "lonlat": [
+        -155.2259282,
+        19.3706643
+      ],
+      "target": [
+        266435,
+        2143050,
+        990.2
+      ],
+      "driver_deg": 151.89,
+      "subject_deg": 141.73,
+      "turn_right_deg": -10.16,
+      "range_m": 380.64,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 1.17,
+          "at_m": 5.0,
+          "high_ground_deg": -1.89,
+          "sight_deg": -1.58
+        },
+        "3.6": {
+          "min_clearance_m": 2.08,
+          "at_m": 378.65,
+          "high_ground_deg": -2.25,
+          "sight_deg": -1.94
+        }
+      },
+      "source": "monaer",
+      "interpretation": "Crater and forest interrupted by a narrow black tongue."
+    },
+    "Kealakomo": {
+      "key": "pali",
+      "station_m": 67,
+      "position": [
+        272816.53,
+        2137334.05,
+        609.29
+      ],
+      "lonlat": [
+        -155.1622455,
+        19.3171051
+      ],
+      "target": [
+        273576,
+        2135387,
+        177.28
+      ],
+      "driver_deg": 103.0,
+      "subject_deg": 158.69,
+      "turn_right_deg": 55.69,
+      "range_m": 2089.93,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -12.36,
+          "at_m": 192.99,
+          "high_ground_deg": -7.77,
+          "sight_deg": -11.71
+        },
+        "3.6": {
+          "min_clearance_m": -10.18,
+          "at_m": 192.99,
+          "high_ground_deg": -8.68,
+          "sight_deg": -11.77
+        }
+      },
+      "source": "lookout",
+      "interpretation": "Check the descent below the platform."
+    },
+    "High return": {
+      "key": "chain",
+      "station_m": 19410,
+      "position": [
+        276347.61,
+        2136996.65,
+        386.17
+      ],
+      "lonlat": [
+        -155.1286161,
+        19.3144532
+      ],
+      "target": [
+        274548,
+        2135850,
+        179.85
+      ],
+      "driver_deg": 142.31,
+      "subject_deg": 237.5,
+      "turn_right_deg": 95.19,
+      "range_m": 2133.87,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -14.57,
+          "at_m": 975.94,
+          "high_ground_deg": -3.99,
+          "sight_deg": -5.55
+        },
+        "3.6": {
+          "min_clearance_m": -13.26,
+          "at_m": 975.94,
+          "high_ground_deg": -4.85,
+          "sight_deg": -5.62
+        }
+      },
+      "source": "pali",
+      "interpretation": "Road runs back under the upper traverse."
+    },
+    "Escarpment": {
+      "key": "chain",
+      "station_m": 26300,
+      "position": [
+        276369.8,
+        2134036.68,
+        36.47
+      ],
+      "lonlat": [
+        -155.1280592,
+        19.2877238
+      ],
+      "target": [
+        274219,
+        2136800,
+        496.6
+      ],
+      "driver_deg": 124.09,
+      "subject_deg": 322.1,
+      "turn_right_deg": -161.99,
+      "range_m": 3501.69,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": 0.98,
+          "at_m": 3469.69,
+          "high_ground_deg": 7.45,
+          "sight_deg": 7.47
+        },
+        "3.6": {
+          "min_clearance_m": 1.01,
+          "at_m": 3469.69,
+          "high_ground_deg": 7.41,
+          "sight_deg": 7.43
+        }
+      },
+      "source": "return",
+      "interpretation": "Turn the camera uphill for the long face of Hōlei Pali."
+    },
+    "Coast": {
+      "key": "chain",
+      "station_m": 28950,
+      "position": [
+        278626.54,
+        2134241.74,
+        14.23
+      ],
+      "lonlat": [
+        -155.1066187,
+        19.2898246
+      ],
+      "target": [
+        278950,
+        2134180,
+        1.0
+      ],
+      "driver_deg": 56.35,
+      "subject_deg": 100.81,
+      "turn_right_deg": 44.46,
+      "range_m": 329.3,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -2.35,
+          "at_m": 62.06,
+          "high_ground_deg": -0.34,
+          "sight_deg": -2.51
+        },
+        "3.6": {
+          "min_clearance_m": -0.4,
+          "at_m": 63.06,
+          "high_ground_deg": -2.56,
+          "sight_deg": -2.93
+        }
+      },
+      "source": "ocean",
+      "interpretation": "Low breakers to the right of the racing line."
+    },
+    "Road end": {
+      "key": "chain",
+      "station_m": 30045,
+      "position": [
+        279543.66,
+        2134834.64,
+        18.5
+      ],
+      "lonlat": [
+        -155.0979639,
+        19.2952797
+      ],
+      "target": [
+        279602,
+        2134740,
+        1.0
+      ],
+      "driver_deg": 67.03,
+      "subject_deg": 148.35,
+      "turn_right_deg": 81.32,
+      "range_m": 111.18,
+      "eyes": {
+        "1.2": {
+          "min_clearance_m": -6.06,
+          "at_m": 61.1,
+          "high_ground_deg": -3.04,
+          "sight_deg": -9.55
+        },
+        "3.6": {
+          "min_clearance_m": -4.98,
+          "at_m": 61.1,
+          "high_ground_deg": -6.18,
+          "sight_deg": -10.75
+        }
+      },
+      "source": "coastcoastal",
+      "interpretation": "The cliff hides the near water. No standing sea arch."
+    }
+  }
+}

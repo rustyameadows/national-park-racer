@@ -1,0 +1,21 @@
+# Hawaiʻi Volcanoes
+
+[Island Time](../trip/island-time/brief.md) · Stop 3 · HAVO · [Assignment](../../tasks/stop.hawaii-volcanoes.research.json) · mac · 27 December 2026
+
+[Study](../../../../geography/fieldwork/island-time/README.md) · [Map](../../../../geography/fieldwork/island-time/maps/hawaii-volcanoes.geojson) · [Profiles](../../../../geography/fieldwork/island-time/profiles/options.json) · [Camera trials](../../../../geography/fieldwork/island-time/profiles/sightlines.json) · [Sources](../../../../geography/fieldwork/island-time/data/register.json) · [Photo keys](../../../../geography/fieldwork/island-time/data/photos.json) · [Book](http://127.0.0.1:4178/world/stops/hawaii-volcanoes/)
+
+**Hilo Bay → Hawaiʻi Volcanoes → Chain of Craters Road.** Run a clockwise open stage on [Crater Rim Drive](https://www.nps.gov/havo/planyourvisit/craterrimtour.htm). Use the prior descent as a backdrop only after the junction. See [one continuous landscape](../area/hawaii-volcanoes/brief.md).
+
+## The rim
+
+The December 2021 NPS road features in the National Map form a 9,278 m axis. The NPS tour account, checked 27 December 2026, identifies the sequence from Uēkahuna to the eastern craters. Keep the opening and finish inside the two endpoints. The older ring continues into changed terrain. No closed caldera crossing is used to make this a circuit. The summit height inset is from 23 April 2026 and colour from 28 September. These dates are deliberately separate. Review [current conditions](https://www.nps.gov/havo/planyourvisit/conditions.htm) at source for real visits.
+
+Race from station 240 to 9040, a fitted 8,719 m. The opening near 1,239 m faces away from the deepest part of the caldera. Let the large rim sit to the right. Keep the pullout at 725 for photographers. The plateau is open enough to pass before steam at about 2880, followed by two deliberate right-angle junctions near 4361 and 5180. Ease the radii and put the turn cue before the junction. The overstory closes in around the tighter bends above Kīlauea Iki. Leave the last 238 m and the road junction untimed. Compare the paired yellow lines, growing ferns and narrow shoulder in **havodrive**.
+
+## Slower trips
+
+Go to the end of the Kīlauea Overlook lane, or leave the vents road at the short side path to Wahinekapu. Bare ground still hides lower caldera targets by 16–21 m. Keep those layered rims. Frame the far wall and near vapour instead of raising the whole road. The **steam** photo documents the old skyline, vegetation and wisps. The surveyed summit replaces the old inner floor.
+
+At the [Iki overlook](https://www.nps.gov/havo/planyourvisit/hike_day_kilauea-iki.htm) look west across the dark basin towards Puʻupuaʻi, about 93° right of travel on the spur. The alternate 5,163 m floor crossing is a real foot-trail trace adapted for slow kart exploration. The first fit pinched to 1.49 m radius at 1954. Widen the tightest local turns without joining the neighbouring legs. Use the trees on the rim as the reference for returning. The **iki**, **cone** and **floor** views distinguish grey cooling plates, steep green walls, isolated flowering trees and the paler foot trace. The separate Puʻupuaʻi spur and Devastation Trail provide two more angles with no need for a road cutting across the cone.
+
+The shorter 3,665 m eastern stage is credible if the western rim or junctions cannot support racing. It loses the open plateau and grass-to-forest transition. Keep the complete sequence. No invented eruption, archaeological attraction or sacred object belongs on the route.

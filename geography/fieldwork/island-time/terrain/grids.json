@@ -1,0 +1,196 @@
+{
+  "island": {
+    "bounds": [
+      215000,
+      2100000,
+      317400,
+      2215200
+    ],
+    "pitch": 64,
+    "height_unit": 0.2,
+    "priority": [
+      "sky"
+    ],
+    "cells": 2880000,
+    "valid": 1765869,
+    "source_cells": {
+      "sky": 1765869
+    },
+    "overlap_m": {},
+    "sha256": "b7fa60938cb219f319461f239f2d9f850c491442e40d95a8fe7459099ab55625"
+  },
+  "rain": {
+    "bounds": [
+      273000,
+      2195000,
+      280200,
+      2199700
+    ],
+    "pitch": 10,
+    "height_unit": 0.1,
+    "priority": [
+      "sky"
+    ],
+    "cells": 338400,
+    "valid": 338400,
+    "source_cells": {
+      "sky": 338400
+    },
+    "overlap_m": {},
+    "sha256": "e0057121c362573210b26ab3a24c0beed6a7ce7715f550eae08b7bf4ce32047e"
+  },
+  "ascent": {
+    "bounds": [
+      275000,
+      2195800,
+      279200,
+      2199000
+    ],
+    "pitch": 2,
+    "height_unit": 0.1,
+    "priority": [
+      "ax27y220"
+    ],
+    "cells": 3360000,
+    "valid": 3173942,
+    "source_cells": {
+      "ax27y220": 3173942
+    },
+    "overlap_m": {},
+    "sha256": "f627e204e93d3752ef86f2d87182750aab1a64dc2384c7c8fc1dc3a4aea38917"
+  },
+  "bay": {
+    "bounds": [
+      281800,
+      2181400,
+      284400,
+      2183550
+    ],
+    "pitch": 1,
+    "height_unit": 0.1,
+    "priority": [
+      "bx28y219"
+    ],
+    "cells": 5590000,
+    "valid": 2482766,
+    "source_cells": {
+      "bx28y219": 2482766
+    },
+    "overlap_m": {},
+    "sha256": "b3e50bf724b82561463bcf0f8fdf8648741dc0092e0e1e78d557693021dfd39a"
+  },
+  "volcano": {
+    "bounds": [
+      256000,
+      2131000,
+      282000,
+      2152200
+    ],
+    "pitch": 10,
+    "height_unit": 0.1,
+    "priority": [
+      "sky"
+    ],
+    "cells": 5512000,
+    "valid": 5512000,
+    "source_cells": {
+      "sky": 5512000
+    },
+    "overlap_m": {},
+    "sha256": "371799152bfa6b2c23deebea48fcb8029368a3e328f62d02f40c8f041f68f376"
+  },
+  "collapse": {
+    "bounds": [
+      259200,
+      2146498,
+      262180,
+      2148758
+    ],
+    "pitch": 2,
+    "height_unit": 0.1,
+    "priority": [
+      "kil20260423"
+    ],
+    "cells": 1683700,
+    "valid": 1378239,
+    "source_cells": {
+      "kil20260423": 1378239
+    },
+    "overlap_m": {},
+    "sha256": "3681734ffe45848bdacddbd4e2ad7801df6700301765b6e2640f0fe4dc0c3d7d"
+  },
+  "cliffs": {
+    "bounds": [
+      272000,
+      2132000,
+      281000,
+      2137600
+    ],
+    "pitch": 4,
+    "height_unit": 0.1,
+    "priority": [
+      "ax27y214",
+      "ax28y214",
+      "bx27y214"
+    ],
+    "cells": 3150000,
+    "valid": 2149629,
+    "source_cells": {
+      "ax27y214": 1044882,
+      "ax28y214": 168430,
+      "bx27y214": 1509614
+    },
+    "overlap_m": {
+      "ax28y214": {
+        "count": 2189,
+        "p05_50_95": [
+          -0.161,
+          0.0,
+          0.088
+        ]
+      },
+      "bx27y214": {
+        "count": 571108,
+        "p05_50_95": [
+          -0.153,
+          0.003,
+          0.18
+        ]
+      }
+    },
+    "sha256": "87b5d3a1bc8637ddac69f9f3df714b70de596f8b506db397feb62a6374c4362d"
+  },
+  "edge": {
+    "bounds": [
+      278700,
+      2134250,
+      280400,
+      2135500
+    ],
+    "pitch": 1,
+    "height_unit": 0.1,
+    "priority": [
+      "ax27y214",
+      "ax28y214",
+      "bx27y214"
+    ],
+    "cells": 2125000,
+    "valid": 1703418,
+    "source_cells": {
+      "ax27y214": 1415678,
+      "ax28y214": 297564,
+      "bx27y214": 0
+    },
+    "overlap_m": {
+      "ax28y214": {
+        "count": 9824,
+        "p05_50_95": [
+          -0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "sha256": "c82cc19729d2f664efce2a15816ce94895ba6907118fa84f5b04b9046022c73a"
+  }
+}

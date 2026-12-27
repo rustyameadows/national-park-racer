@@ -1,0 +1,62 @@
+{
+  "AKAK": {
+    "bounds": [
+      273750,
+      2195680,
+      279360,
+      2199000
+    ],
+    "width": 1920,
+    "height": 1136,
+    "scene": "Rainforest",
+    "date": "20260928",
+    "credit": "Contains modified Copernicus Sentinel data (2026).",
+    "aerial": "d32f1a1fcff6a8f67e4e63f897d3e4829d650657c600c5e84ad68bb143450ea1",
+    "relief": "434a3f72f2cd903a508f06cd95dcf35662006c2a33790066dfe9d272c5ce12fa"
+  },
+  "HILO": {
+    "bounds": [
+      282672,
+      2181800,
+      284144,
+      2183100
+    ],
+    "width": 1920,
+    "height": 1696,
+    "scene": "Bay",
+    "date": "20251212",
+    "credit": "Contains modified Copernicus Sentinel data (2025).",
+    "aerial": "634ebcfac9b729fab979c31cc41e6e1dc3bc1ebc361f3ca4ca8f154b4cdb7391",
+    "relief": "a25796971d0420501591b5e4e7af43ece43aa25a278088182acbd339c58c7035"
+  },
+  "HAVO": {
+    "bounds": [
+      258630,
+      2145950,
+      265750,
+      2151100
+    ],
+    "width": 1920,
+    "height": 1389,
+    "scene": "Summit",
+    "date": "20260928",
+    "credit": "Contains modified Copernicus Sentinel data (2026).",
+    "aerial": "0bbdc4a8169ab0066c310f1cd6f6c578e0e60dd254975a361e5b003bdf331420",
+    "relief": "66f0631bb88e8af44574f9c46105b4a89d25b3ae293ed9e8f92fe90c9bec7ae5"
+  },
+  "COCR": {
+    "bounds": [
+      262190,
+      2131890,
+      280560,
+      2147750
+    ],
+    "width": 1920,
+    "height": 1658,
+    "scene": "Descent",
+    "date": "20251212",
+    "credit": "Contains modified Copernicus Sentinel data (2025).",
+    "aerial": "a1bac8bccf96ceec2dc8366a3941c1c9612bf4acb7f2b82f9e2d047909d054c2",
+    "relief": "2a49fe27782600714767e882ae17854d5e1487b416089f55173e0ce362d183e9"
+  }
+}

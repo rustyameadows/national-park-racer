@@ -28,6 +28,8 @@ A short result gives starting paths in each section. `--files` expands the study
 
 ## Regional studies
 
+[Island Time](../island-time/README.md) covers three Hawaiʻi Island landscapes. Try `python3 -B docs/road-trips/scout.py "Kealakomo"` or `python3 -B geography/fieldwork/index/lookup.py --source 37108814` for the overlook turnout.
+
 [Blue Ridge Run](../blue-ridge/README.md) covers Shenandoah, both Parkway stops and the Smokies. Use `python3 -B docs/road-trips/scout.py "Abbott Lake"` to find the lake survey and its ABBT entry by name. Use `python3 -B geography/fieldwork/index/lookup.py --source 5140182P0000000` to trace an inventory record back to the Linn Cove study.
 
 The [study manifest](../blue-ridge/study.json) exposes place aliases and source lists. Each `registers` key is a path within the study. Give CSV files an empty array. For JSON objects list the sections whose children are records, with `/` between nested keys. Use `[""]` for the top level. A scalar section returns its value. Use `["features"]` for GeoJSON to index the IDs and properties without expanding every vertex. Search returns a record and its precise location. A study is independent of a game catalogue.

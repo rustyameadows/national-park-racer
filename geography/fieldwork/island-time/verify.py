@@ -1,0 +1,118 @@
+"""Offline check, Python 3.9+. --replay uses the study environment and optionally --cache."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+ROOT=Path(__file__).resolve().parent
+
+
+def check(value,*context):
+    if not value:
+        raise ValueError(context)
+
+
+def load(relative):
+    return json.loads((ROOT/relative).read_text())
+
+
+def hashed(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def same(file,expected):
+    check(file.is_file() and hashed(file)==expected,file,'changed or missing')
+
+
+def check_files():
+    reg=load('data/register.json')
+    for key,v in reg.items():
+        check(v['url'].startswith('https://') and v['bytes']>0 and len(v['sha256'])==64,key)
+        check(v['accessed'] and v['provider'] and v['credit'] and Path(v['file']).name==v['file'],key)
+        if v['kind']=='satellite':
+            check(len(v['pixels_sha256'])==64 and v['crs']=='EPSG:32605',key)
+    feature_list=load('data/features.geojson')['features']
+    ids={f['id'] for f in feature_list}
+    check(len(ids)==len(feature_list),'duplicate feature')
+    for k,v in reg.items():
+        for item in v.get('selection',[]):
+            check(k+'/'+str(item) in ids,k,item)
+    for k,v in load('data/assembly.json').items():
+        check(v['simple'] and v['length_m']>0,k)
+        if 'oriented' in v:
+            check(all(v['source']+'/'+str(abs(i)) in ids for i in v['oriented']),k)
+            check(max(v['joins_m'],default=0)<.005,k)
+    for file in ['terrain/grids','imagery/satellite','cover/inventory']:
+        for key,v in load(file+'.json').items():
+            same(ROOT/Path(file).parent/(key+'.tif'),v['sha256'])
+            if 'keys' in v:
+                check(all(s+b in reg for s in v['keys'] for b in ['red','nir','scl']),key)
+                check(v['missing_then_used'][0]/sum(v['missing_then_used'])<.02,key)
+    photos=load('data/photos.json')['photos']
+    for key,v in photos.items():
+        check(v['rights'] in ('CC BY 2.0','CC BY 2.5','CC BY 3.0','CC BY 4.0','Public domain','CC0'),key)
+        check(v['license'] and v['credit'] and v['page'] and v['date'],key)
+        same(ROOT/'plates'/(key+'.webp'),v['webp_sha256'])
+    metrics=load('profiles/metrics.json')
+    opts=load('profiles/options.json')
+    data=load('profiles/sightlines.json')
+    lines=load('maps/sheets.json')
+    with (ROOT/'profiles/sections.csv').open() as f:rows=list(csv.DictReader(f))
+    check({r['path'] for r in rows}==metrics['paths'].keys(),'section coverage')
+    for code,stop in zip(['AKAK','HILO','HAVO','COCR'],load('study.json')['aliases']):
+        check(sum(v['stop']==stop for v in photos.values())>=3,stop)
+        for tag,token in [('color','aerial'),('relief','relief')]:
+            same(ROOT/'maps'/(code+'-'+tag+'.webp'),lines[code][token])
+        check(len(opts[code])==3 and len(data[code])>=6,code)
+        margin=lines[code]['bounds']
+        for o in opts[code]:
+            p=o['profile']
+            check((p[0][1:3]==p[-1][1:3])==(o['mode']=='circuit'),code,o['key'])
+            check(all(a[0]<b[0] for a,b in zip(p,p[1:])),o['key'],'order')
+            check(all(margin[0] < e < margin[2] and margin[1] < n < margin[3] for _,e,n,_ in p),code)
+        features=load('maps/'+stop+'.geojson')['features']
+        check(sum(g['properties']['role']=='camera' for g in features)==len(data[code]),code)
+        for key,v in data[code].items():
+            check(v['source'] in photos or v['source'] in reg or v['source'] in ids,key)
+            check(set(v['eyes'])=={'1.2','3.6'} and 0 <= v['subject_deg'] <= 360,key)
+    for name,base in [('falls','rain'),('garden','bay'),('rim','volcano'),('chain','volcano')]:
+        profile=metrics['paths'][name]
+        c=profile['coverage']
+        check(c['covered'][base][0]==c['samples'] and profile['minimum_radius_m']>10,name)
+    check(metrics['controls']['park_margin_m']>8 and metrics['controls']['pond_margin_m']>7,'local buffers')
+    check(metrics['paths']['chain']['used_m']==30100 and metrics['paths']['chain']['input_m']>30990,'end')
+    print(len(reg),'sources,',len(photos),'ground views,',len(ids),'features,',len(rows),'sections,',
+          sum(map(len,data.values())),'cameras, four studies verified')
+
+
+def replay(cache):
+    from inspect_routes import run
+    from charts import run as sheets
+    with tempfile.TemporaryDirectory() as work:
+        dest=Path(work)
+        run(dest/'profiles')
+        sheets(dest/'maps')
+        if cache:
+            from capture import rebuild
+            from restore import compare
+            from cover import reduce
+            for key,spec in load('data/register.json').items():
+                if spec['group']=='survey':
+                    compare(cache/spec['file'],spec)
+            rebuild(cache,dest)
+            reduce(cache,dest/'cover')
+        for file in dest.rglob('*'):
+            if file.is_file():
+                same(ROOT/file.relative_to(dest),hashed(file))
+        print('Reproduced all derived maps, profiles and selected inputs.')
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--replay',action='store_true')
+    cli.add_argument('--cache',type=Path)
+    args=cli.parse_args()
+    check_files()
+    if args.replay or args.cache:replay(args.cache)

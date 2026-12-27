@@ -1,0 +1,436 @@
+{
+  "approach": {
+    "source": "akaTr6",
+    "oriented": [
+      11317,
+      11318,
+      11319,
+      7474,
+      7475,
+      11321,
+      12170,
+      11320,
+      13082,
+      12171,
+      4817,
+      13363,
+      12172
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 5233.799,
+    "closed": false,
+    "simple": true
+  },
+  "state220": {
+    "source": "akaTr12",
+    "oriented": [
+      679
+    ],
+    "joins_m": [],
+    "length_m": 5102.933,
+    "closed": false,
+    "simple": true
+  },
+  "garden": {
+    "source": "hilTr6",
+    "oriented": [
+      1692,
+      5404,
+      5403,
+      -2208
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 1066.844,
+    "closed": true,
+    "simple": true
+  },
+  "outer": {
+    "source": "hilTr6",
+    "oriented": [
+      1692,
+      5404,
+      5403,
+      2584,
+      11142,
+      7552,
+      5895,
+      12664,
+      11143,
+      12666,
+      12665,
+      2583,
+      -7180,
+      -7179,
+      -4359,
+      1407
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 2433.054,
+    "closed": true,
+    "simple": true
+  },
+  "peninsula": {
+    "source": "hilTr6",
+    "oriented": [
+      2584,
+      11142,
+      7552,
+      5895,
+      12664,
+      11143,
+      12666,
+      12665,
+      2583,
+      -7180,
+      -7179,
+      -4359,
+      1407
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 1873.878,
+    "closed": false,
+    "simple": true
+  },
+  "baycheck": {
+    "source": "hil32",
+    "oriented": [
+      21450160,
+      28628780,
+      12876609,
+      16707420
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 1062.818,
+    "closed": true,
+    "simple": true
+  },
+  "pier": {
+    "source": "hil32",
+    "oriented": [
+      7513229
+    ],
+    "joins_m": [],
+    "length_m": 149.619,
+    "closed": false,
+    "simple": true
+  },
+  "rim": {
+    "source": "rim32",
+    "oriented": [
+      -18117536,
+      -3048370,
+      -22090763,
+      37108758,
+      37108759,
+      37108760,
+      37108761,
+      37108763,
+      20425304,
+      25038857,
+      3302761,
+      23372509,
+      7769098,
+      4194155,
+      25935885,
+      4576888,
+      -19015954,
+      -21194661
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 9277.952,
+    "closed": false,
+    "simple": true
+  },
+  "iki": {
+    "source": "rim37",
+    "oriented": [
+      2594569,
+      2594570,
+      -2594573,
+      2594577,
+      2594576
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 5179.024,
+    "closed": true,
+    "simple": true
+  },
+  "vent": {
+    "source": "rim37",
+    "oriented": [
+      2594631
+    ],
+    "joins_m": [],
+    "length_m": 171.082,
+    "closed": false,
+    "simple": true
+  },
+  "steam": {
+    "source": "rim32",
+    "oriented": [
+      11599443
+    ],
+    "joins_m": [],
+    "length_m": 227.646,
+    "closed": false,
+    "simple": true
+  },
+  "cinder": {
+    "source": "rim37",
+    "oriented": [
+      2594557
+    ],
+    "joins_m": [],
+    "length_m": 747.76,
+    "closed": false,
+    "simple": true
+  },
+  "devastation": {
+    "source": "coc32",
+    "oriented": [
+      27601231
+    ],
+    "joins_m": [],
+    "length_m": 132.353,
+    "closed": false,
+    "simple": true
+  },
+  "cone": {
+    "source": "coc32",
+    "oriented": [
+      27858148
+    ],
+    "joins_m": [],
+    "length_m": 331.911,
+    "closed": false,
+    "simple": true
+  },
+  "ikiRoad": {
+    "source": "rim32",
+    "oriented": [
+      -12493806
+    ],
+    "joins_m": [],
+    "length_m": 157.624,
+    "closed": false,
+    "simple": true
+  },
+  "west": {
+    "source": "rim32",
+    "oriented": [
+      18502664
+    ],
+    "joins_m": [],
+    "length_m": 326.903,
+    "closed": false,
+    "simple": true
+  },
+  "chain": {
+    "source": "coc32",
+    "oriented": [
+      22603384,
+      27216278,
+      16835702,
+      -2920733,
+      -11727090,
+      -16580171,
+      37108818,
+      -37108817,
+      -37108815,
+      -37108813
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 30999.949,
+    "closed": false,
+    "simple": true
+  },
+  "pali": {
+    "source": "coc32",
+    "oriented": [
+      37108814
+    ],
+    "joins_m": [],
+    "length_m": 139.666,
+    "closed": false,
+    "simple": true
+  },
+  "puhimau": {
+    "source": "coc32",
+    "oriented": [
+      22090742
+    ],
+    "joins_m": [],
+    "length_m": 104.716,
+    "closed": false,
+    "simple": true
+  },
+  "turnout": {
+    "source": "coc32",
+    "oriented": [
+      1775782
+    ],
+    "joins_m": [],
+    "length_m": 161.065,
+    "closed": false,
+    "simple": true
+  },
+  "maunaulu": {
+    "source": "coc32",
+    "oriented": [
+      -22347210,
+      -249214,
+      -3302746
+    ],
+    "joins_m": [
+      0.0,
+      0.0
+    ],
+    "length_m": 733.864,
+    "closed": false,
+    "simple": true
+  },
+  "return": {
+    "source": "coc32",
+    "oriented": [
+      6621048
+    ],
+    "joins_m": [],
+    "length_m": 193.872,
+    "closed": false,
+    "simple": true
+  },
+  "kolekole": {
+    "source": "akahyd6",
+    "oriented": [
+      19677051,
+      11945625,
+      16212788,
+      17579161
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 3848.309,
+    "closed": false,
+    "simple": true
+  },
+  "tributary": {
+    "source": "akahyd6",
+    "oriented": [
+      14737529
+    ],
+    "joins_m": [],
+    "length_m": 1875.907,
+    "closed": false,
+    "simple": true
+  },
+  "falls": {
+    "source": "game construction",
+    "length_m": 734.817,
+    "closed": true,
+    "simple": true
+  },
+  "gardenPath": {
+    "source": "game construction",
+    "length_m": 454.524,
+    "closed": false,
+    "simple": true
+  },
+  "red": {
+    "source": "game construction",
+    "length_m": 194.222,
+    "closed": false,
+    "simple": true
+  },
+  "islet": {
+    "source": "game construction",
+    "length_m": 183.46,
+    "closed": false,
+    "simple": true
+  }
+}
