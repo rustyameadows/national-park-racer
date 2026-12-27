@@ -1,6 +1,6 @@
 {
   "accessed": "2026-12-27",
-  "provider": "Wikimedia Commons. Dates and authors as credited at source. GPS tags refer to files, not measured camera positions.",
+  "provider": "Wikimedia Commons and USGS Hawaiian Volcano Observatory. Dates and authors as credited at source. GPS tags refer to files, not measured camera positions.",
   "conversion": "Resized to at most 3840 pixels wide without cropping, converted to WebP with cwebp 1.6.0. See plates.py. Use the individual credit, source, license and modification notice on reuse.",
   "photos": {
     "drop": {
@@ -474,6 +474,56 @@
         -155.068611,
         19.729444
       ]
+    },
+    "pit": {
+      "stop": "chain-of-craters",
+      "title": "Puhimau Crater on Kīlauea",
+      "credit": "K. Mulliken / USGS",
+      "date": "2024-07-02",
+      "source": "USGS Hawaiian Volcano Observatory",
+      "page": "https://www.usgs.gov/media/images/puhimau-crater-kilauea",
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/Image%20%2824%29.jpg",
+      "rights": "Public domain",
+      "license": "https://www.usgs.gov/media/images/puhimau-crater-kilauea",
+      "usage": "Grass and broken basalt below the near lip. Dark bands on the far wall, isolated shrubs and pale wisps rising below the tree line.",
+      "kind": "photograph",
+      "file": "puhimau2024.jpg",
+      "width": 2776,
+      "height": 2082,
+      "bytes": 2067467,
+      "sha256": "2b5cc9c43e99bf657a64631755b41648d98a3ccee9758c3bc809c1f1e9803ebe",
+      "webp_bytes": 1975746,
+      "webp_sha256": "48411e5780b203a62267c1661d9c21b5dc3ef6562fc4b6ec20338b56b9b09bfa",
+      "webp_size": [
+        2776,
+        2082
+      ],
+      "tag_lonlat": null
+    },
+    "vents": {
+      "stop": "hawaii-volcanoes",
+      "title": "Aerial view of the north and south vents in Halemaʻumaʻu at the summit of Kīlauea",
+      "credit": "T. Orr / USGS",
+      "date": "2026-01-16",
+      "source": "USGS Hawaiian Volcano Observatory",
+      "page": "https://www.usgs.gov/media/images/january-16-2026-aerial-view-north-and-south-vents-halemaumau-summit-kilauea",
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/multimediaFile-4566.jpg",
+      "rights": "Public domain",
+      "license": "https://www.usgs.gov/media/images/january-16-2026-aerial-view-north-and-south-vents-halemaumau-summit-kilauea",
+      "usage": "Quiet intervals between fountains. Two low sources near the western wall, the wind carrying gas to the southwest. January reference, April relief.",
+      "kind": "photograph",
+      "file": "vents20260116.jpg",
+      "width": 800,
+      "height": 449,
+      "bytes": 55668,
+      "sha256": "d852e6589f120fffd37ac6a7d0dd0212df70fcf6f9991338eaa39d8997f0ea7e",
+      "webp_bytes": 78844,
+      "webp_sha256": "761810de5ec3e88c1f8acbb15db62150bdf6a8fd98322a6c4250c53fc7b6c410",
+      "webp_size": [
+        800,
+        449
+      ],
+      "tag_lonlat": null
     }
   }
 }

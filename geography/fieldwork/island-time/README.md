@@ -25,6 +25,17 @@ Four local races. Drive around a gorge, thread a low coastal garden, follow the 
 4. [Metrics](profiles/metrics.json) report coverage at approximately one-metre spacing. Each pair counts valid centres and fully observed cross sections. Missing lidar stays missing in counts. For staging only, [landform.py](landform.py) blends the insets back to the coarser observation. Arrays for grade, height and discrepancies report minimum, median, 95th percentile and maximum. Fit errors use points every metre against the other curve simplified to 1 cm, in both directions. The [camera trials](profiles/sightlines.json) give pose, bearing, turn from the driver, eye height, limiting terrain and clearance to a specific target. Negative clearance means that target is hidden in the terrain model. Trees and fences can still block a positive ray. These tests precede final geometry and rendered checks.
 5. For an angle or material, look up the short key in [the photo register](data/photos.json) or [the survey register](data/register.json). Camera labels in our study are proposed game viewpoints. A file's geographic tag may mark the subject. Visual comparisons are independent of those labels.
 
+## Reading the plates
+
+[All 20 photographs](data/photos.json) carry individual dates, source links, original and derived hashes and reuse terms. Check the height of the camera, direction of light and date against the situation in the game. These comparisons guided the art.
+
+| Place | View to compare | What to look for |
+|---|---|---|
+| ʻAkaka Falls | [ʻAkaka](plates/drop.webp) · [Kahuna](plates/kahuna.webp) | Continuous white drop through a dark recess versus the second fall partly hidden by trees |
+| Hilo Bay | [Lantern](plates/lantern.webp) · [Mokuʻola](plates/landing.webp) | Low pond margin, cut lawn, palm height and water between the two shores |
+| Hawaiʻi Volcanoes | [Kīlauea Iki](plates/iki.webp) · [Puʻupuaʻi](plates/cone.webp) · [Summit vents](plates/vents.webp) | The old lake's cooling plates, scar through cinder and two sources during a pause |
+| Chain of Craters Road | [Puhimau](plates/pit.webp) · [Lookout](plates/lookout.webp) · [Pali](plates/pali.webp) · [Coast](plates/ocean.webp) | Grasses at the brink, breaks in the flow fields, switchback scale and the edge after the road |
+
 ## Frames and coverage
 
 All plans use NAD83 / UTM zone 5N (EPSG:26905). X is easting minus the origin, Z is origin northing minus northing, Y is height minus the reference. Local origins in metres are (275000, 2197000, 355) for AKAK, (283000, 2182500, 0) for HILO and (269000, 2141000, 640) for both HAVO and COCR. Positive bearings turn clockwise from grid north. Explore uses local metres. Only racing export multiplies geometry by 1.62.
