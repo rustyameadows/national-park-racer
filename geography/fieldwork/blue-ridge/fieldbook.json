@@ -502,8 +502,8 @@
       [
         "TH1",
         "Fighting Creek trailhead",
-        "sugar-field",
-        940,
+        "sugar-trail",
+        1060,
         "The park trail begins closer to the visitor area than the racing grid. Retain that approach for the walk."
       ],
       [
@@ -516,36 +516,36 @@
       [
         "TS194",
         "Cataract Falls sign",
-        "sugar-field",
-        900,
+        "sugar-trail",
+        910,
         "Return through this junction after the falls walk. The sign marks a choice of paths."
       ],
       [
         "PK349",
         "First overlook",
-        "fork-field",
-        920,
+        "fork-overlook",
+        1300,
         "Use a separate turnout on the one-way road. Leave the full width of the main lane available on the long climb."
       ],
       [
         "PK350",
         "Third marker",
-        "fork-field",
-        920,
+        "fork-overlook",
+        1300,
         "Look back through the trees from the parking pocket. Rejoin the road in its continuing direction."
       ],
       [
         "TH16",
         "Trillium Gap Trail",
-        "fork-field",
-        920,
+        "fork-overlook",
+        1300,
         "The walk toward Grotto Falls begins at this trailhead. Use the same trail to return to the kart."
       ],
       [
         "VC6",
         "Cades Cove arrival",
         "cove",
-        3100,
+        4350,
         "The orientation shelter is off the road. The untimed valley visit starts separately from the forest circuit."
       ],
       [

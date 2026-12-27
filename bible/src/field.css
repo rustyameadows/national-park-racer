@@ -159,11 +159,11 @@
 .visits,.valley-study{container-type:inline-size}
 .visit-layout,.valley-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:clamp(1.5rem,4vw,3.5rem)}
 .visit-points .profile-top{margin-bottom:.82rem}
-.visit-points button{display:block;text-align:left;width:100%;border-top:1px solid var(--rule);padding:.8rem .2rem;font-size:1.04rem}
-.visit-points button:last-child{border-bottom:1px solid var(--rule)}
-.visit-points button:hover{text-decoration:underline}
-.visit-points button[aria-pressed=true]{font-weight:570}
-.visit-points button[aria-pressed=true]::after{content:'→';margin-left:.65rem}
+.visit-points [data-visit]{display:block;text-align:left;width:100%;border-top:1px solid var(--rule);padding:.8rem .2rem;font-size:1.04rem}
+.visit-points [data-visit]:last-child{border-bottom:1px solid var(--rule)}
+.visit-points [data-visit]:hover{text-decoration:underline}
+.visit-points [data-visit][aria-pressed=true]{font-weight:570}
+.visit-points [data-visit][aria-pressed=true]::after{content:'→';margin-left:.65rem}
 .visit-image{display:block;width:100%;height:auto;overflow:hidden}
 .visit-scene h3{margin-top:1.3rem}
 .visit-scene p,.valley-horizon p{font-size:1.18rem;line-height:1.38}

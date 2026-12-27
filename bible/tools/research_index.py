@@ -21,9 +21,19 @@ def collect():
     # The label on the map and the spot where the kart spawns can differ.
     # Use actual atlas labels, including alphanumeric sites, in both searches.
     keys = {v["camp"]: k for k, v in lookup.TOPICS.items() if "camp" in v}
-    camps = [[keys[v["camp"]], v["id"], v["label"], v["arrival"]] for v in atlas["camps"]]
+    # Join by file and data row, so a site number can't match a year, a
+    # different campground or a coordinate in an unrelated photo record.
+    sources = list(lookup.registers())
+    source_id = {(path, at): i for i, (path, at, _) in enumerate(sources)}
+    matches = {}
+    for camp, key in keys.items():
+        for path, number, row in lookup.site_rows(key):
+            ident = ("G" if camp == "sheep" else "") + row["site"]
+            matches.setdefault((key, ident), []).append(source_id[path, f"row {number}"])
+    camps = [[keys[v["camp"]], v["id"], v["label"], v["arrival"],
+              matches.get((keys[v["camp"]], v["id"]), [])] for v in atlas["camps"]]
     return {"places": places, "camps": camps, "starts": [s["name"] for s in atlas["stops"]],
-            "sources": list(lookup.registers())}
+            "sources": sources}
 
 
 if __name__ == "__main__":

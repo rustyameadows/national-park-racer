@@ -92,6 +92,7 @@ async page=>{
         report.profiles++;
       }
       const views=page.locator('.visits');
+      check((await views.locator('.copy-view').boundingBox()).width<64,'Explore copy button '+stop);
       const options=views.locator('select option');
       for(let k=0;k<await options.count();k++){
         if(await views.locator('select').isVisible())await views.locator('select').selectOption({index:k});
@@ -147,16 +148,40 @@ async page=>{
     check(await first.locator('.archive-paths a:visible').count()>0,'linked file groups');
     await input.fill('Jumbo Rocks 14');
     check((await page.locator('.archive-sites').textContent()).includes('75.54 m'),'site 14');
+    const results=page.locator('.archive-records details');
+    check(await results.count()===13,'site 14 exact source count');
+    check((await results.first().textContent()).includes('first-pass/jumbo.csv'),'site survey');
+    check((await results.last().textContent()).includes('rec-photos-all.csv'),'site photo register');
     await copy(page.locator('.archive-lookup'));
     check(await input.inputValue()==='Jumbo Rocks 14','search saved');
+    for(const [term,count] of [['Indian Cove 13',7],['Indian Cove G13',10],['Sheep Pass 3',8],['Sheep Pass G3',8]]){
+      await input.fill(term);
+      check(await page.locator('.archive-sites h3').count()===1&&await results.count()===count,'exact site '+term);
+    }
     await input.fill('Abbott Lake');
     check(await page.locator('[data-entry="peaks-of-otter"]').isVisible(),'study alias');
     await input.fill('5140182P0000000');
-    const results=page.locator('.archive-records details');
     await results.first().locator('summary').click();
     check((await results.first().locator('pre').textContent()).includes('5140182P0000000'),'inventory search');
     await widthCheck('source');
     report.sites=await page.evaluate(()=>window.parkRegisters.camps.length);
+    if(width===3840){
+      // Exercise every displayed site ID, including group and lettered sites.
+      const wrong=await page.evaluate(()=>{
+        const input=document.querySelector('#find-record'),sites=document.querySelector('.archive-sites');
+        const report=[];
+        for(const [key,id,,,rows] of window.parkRegisters.camps){
+          const name=document.querySelector('[data-entry="'+key+'"] strong').textContent;
+          input.value=name+' '+id;
+          input.dispatchEvent(new Event('input'));
+          const count=document.querySelectorAll('.archive-records details').length;
+          if(sites.querySelectorAll('h3').length!==1||sites.querySelector('h3').textContent!==name+' · Site '+id||
+             !rows.length||count!==Math.min(15,rows.length))report.push(input.value);
+        }
+        return report;
+      });
+      check(!wrong.length,'campsite lookup '+wrong.length+' '+wrong.slice(0,10).join(', '));
+    }
     await input.fill('no-matching-park-is-expected');
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');

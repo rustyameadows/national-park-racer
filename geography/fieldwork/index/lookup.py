@@ -292,6 +292,17 @@ def game_atlas():
         raise ValueError("Node.js is needed to read the live camp atlas. Omit --site or --atlas to read files alone.")
 
 
+def site_rows(topic):
+    """Yield the campground's source records with their one-based data row."""
+    camp = TOPICS[topic]["camp"]
+    for path in files("JOTR", topic)["evidence"]:
+        if not path.endswith(".csv") or ("/first-pass/" in path and not path.endswith("/" + camp + ".csv")):
+            continue
+        for number, row in enumerate(rows(path), 1):
+            if row.get("site") and row.get("camp", camp) == camp:
+                yield path, number, row
+
+
 def site_info(topic, site):
     camp = TOPICS.get(topic, {}).get("camp")
     require(camp, "Choose one campground, for example 'Jumbo Rocks' or 'Hidden Valley Campground'.")
@@ -304,13 +315,8 @@ def site_info(topic, site):
     require(current, "No such site in this camp's game atlas. Use its displayed identifier, such as A22 or G3.")
     x, z = current["label"]
     a, b, heading = current["arrival"]
-    records = []
-    for path in files("JOTR", topic)["evidence"]:
-        if not path.endswith(".csv") or ("/first-pass/" in path and not path.endswith("/"+camp+".csv")):
-            continue
-        for n, row in enumerate(rows(path), 1):
-            if row.get("site") == label and row.get("camp", camp) == camp:
-                records.append({"path": path, "row": n, "record": row})
+    records = [{"path": path, "row": n, "record": row}
+               for path, n, row in site_rows(topic) if row["site"] == label]
     return {"camp": camp, "site": ident, "world": LOCK["world"],
             "frame": "JOTR local metres east and south. In-game positions only.",
             "label": [x, z], "arrival": [a, b], "heading_radians": heading,

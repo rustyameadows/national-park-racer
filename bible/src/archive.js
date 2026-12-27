@@ -69,7 +69,7 @@
     const names=words.slice(0,-1);
     const results=camps.filter(([key,id])=>{
       const ident=id.toLowerCase();
-      return (ident===suffix||ident==='g'+suffix)&&names.every(t=>terms.get(key).text.includes(t));
+      return (ident===suffix||(key==='sheep'&&ident==='g'+suffix))&&names.every(t=>terms.get(key).text.includes(t));
     });
     for(const [key,id,label,arrival] of results){
       const gap=Math.hypot(label[0]-arrival[0],label[1]-arrival[1]);
@@ -100,7 +100,9 @@
     }
     for(const group of groups)group.hidden=!group.querySelector('[data-entry]:not([hidden])');
     hits=[];
-    if(raw.length>=2){
+    if(matches.length){
+      hits=[...new Set(matches.flatMap(row=>row[4]))].map(i=>records[i]);
+    }else if(raw.length>=2){
       const direct=[],partial=[];
       for(const entry of records){
         if(entry.text.includes(raw))direct.push(entry);

@@ -2839,6 +2839,48 @@
    "date_candidates": [
     "2022-10-04"
    ]
+  },
+  "sugar-trail": {
+   "bounds": [
+    269650,
+    3951480,
+    270850,
+    3952800
+   ],
+   "step": 0.8,
+   "size": "1500,1650",
+   "bytes": 481410,
+   "sha256": "30d77fb728983ca9be7bfb7cfb36a08433b74e6901c4666cb8fc11e9606e595b",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=269650%2C3951480%2C270850%2C3952800&size=1500%2C1650&bboxSR=26917&imageSR=26917&format=jpg&f=image&bandIds=0%2C1%2C2&interpolation=RSP_BilinearInterpolation",
+   "catalog": "sugar-near",
+   "candidates": [
+    "173505",
+    "173507"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
+  },
+  "fork-overlook": {
+   "bounds": [
+    275250,
+    3950600,
+    277650,
+    3952400
+   ],
+   "step": 1.25,
+   "size": "1920,1440",
+   "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=275250%2C3950600%2C277650%2C3952400&bboxSR=26917&imageSR=26917&size=1920%2C1440&format=jpg&pixelType=U8&interpolation=RSP_BilinearInterpolation&bandIds=0%2C1%2C2&f=image",
+   "sha256": "ca8945275384f7aae52b427dbe89d727c181ca182984de733d095b071512a3c9",
+   "bytes": 530648,
+   "catalog": "fork",
+   "candidates": [
+    "173510",
+    "173512"
+   ],
+   "date_candidates": [
+    "2021-04-04"
+   ]
   }
  },
  "cloud": {
