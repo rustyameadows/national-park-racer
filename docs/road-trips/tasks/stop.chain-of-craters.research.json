@@ -1,8 +1,8 @@
 {
   "id": "stop.chain-of-craters.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T05:29:00+00:00",
-  "note": ""
+  "updated": "2026-12-27T06:10:15+00:00",
+  "note": "c3dcc287 · Study, trace, ground and aerial checks in geography/fieldwork/island-time. Passed clean offline replay with all local inputs."
 }
