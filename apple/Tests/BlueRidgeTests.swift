@@ -406,6 +406,48 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
         }
+        if texas {
+            let here = s.absolute
+            for guide in atlas.guides {
+                s.focusStop(guide.stop)
+                let pixels = guide.samples.map { s.atlasProject(SIMD2($0.x,$0.y)) }
+                let inside = pixels.allSatisfy { p in
+                    p.x>=48 && p.y>=64 && p.x<=size.x-48 && p.y<=size.y-64
+                }
+                let visible = pixels.contains { simd_distance($0,pixels[0])>160 }
+                let marks = s.atlasMarkers()
+                let stroke = guide.display.map { s.atlasProject($0) }
+                let clear = marks.allSatisfy { mark in
+                    let edge = mark.center+mark.half
+                    if edge.y>452 && mark.center.x-mark.half.x<204 { return false }
+                    if edge.y>444 && edge.x>372 { return false }
+                    return !stroke.contains { p in
+                        let d = simd_abs(mark.center-p)
+                        return d.x<mark.half.x+3 && d.y<mark.half.y+3
+                    }
+                }
+                let wanted = atlas.stops.filter { stop in
+                    let p = s.atlasProject(stop.point)
+                    return p.x>0 && p.y>0 && p.x<size.x && p.y<size.y
+                }
+                guard inside, visible, clear, marks.count==wanted.count,
+                      s.atlasStop==guide.stop, s.atlasCanGuide,
+                      s.atlasDestination==atlas.stops[guide.stop].point, s.absolute==here,
+                      marks.contains(where:{ $0.index==guide.stop }) else {
+                    failures.append(atlas.code+" guide framing or travel target at "+guide.title +
+                        " (clear \(clear), \(marks.count) of \(wanted.count) pins)")
+                    continue
+                }
+            }
+            s.focusStop(0)
+            if s.mapScale != scale { failures.append(atlas.code+" park scale after guide") }
+            s.cycleGuides(1)
+            s.mapZoom(1)
+            let manual = s.mapScale
+            s.cycleGuides(1)
+            if manual<=scale || s.mapScale != manual { failures.append(atlas.code+" lost manual zoom") }
+            s.resetMap()
+        }
         if atlas.code=="COCR", let end = atlas.stops.first(where:{$0.name=="End of the road"}),
            let ridge=ground.ridge {
             guard d.relocate(end.point,heading:end.heading) else {return ["Coastal turnaround departure"]}

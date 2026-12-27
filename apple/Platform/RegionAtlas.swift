@@ -189,6 +189,13 @@ struct RegionChart: View {
                 ctx.stroke(line,with:.color(pine.opacity(0.8)),lineWidth:1.5)
                 circle(&ctx,cg(item.anchor),1.7,cream)
             }
+            if let route = s.framedGuide, let a = route.display.first, let b = route.display.last {
+                if simd_distance(a,b)*scale>13 {
+                    circle(&ctx,pixel(b),5.6,cream)
+                    circle(&ctx,pixel(b),3.2,clay)
+                }
+                circle(&ctx,pixel(a),4.4,sun)
+            }
             for item in marks.reversed() { badge(&ctx,item) }
             if let point = s.atlasTarget { circle(&ctx,pixel(point),6,sun) }
             if let pin = s.pin, s.currentSite.map({ simd_distance(s.ground.toRegion(pin),$0.label)>0.5 }) ?? true {

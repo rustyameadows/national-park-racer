@@ -6,6 +6,8 @@
 
 **To cross the park**, try **Canyon to canyon** at Boquillas or **Back to Boquillas** at Santa Elena. They follow the same 66.4 miles in opposite directions. For a shorter drive try **Over Panther Pass** or **Up to Sotol**. Steer to take over, press **Tab** to fly or open the map with **M**. Use **[** and **]** or the shoulders to change starts in the picker. See the [local itinerary](http://127.0.0.1:4178/world/trips/far-west-texas/) and [build and survey notes](../web/gpu/parks/big_bend/README.md).
 
+**On the Big Bend atlas**, press ← or → on the keyboard or D-pad to browse guides. The full road fits between its gold start and ringed finish. Press G or the top face button to drive it. If you zoom in manually, the scale stays put while you browse. Press Home or R3 to see the park again.
+
 **For Island Time**, press **M** at the desk or **Select** on the Zero 2 and open **07 · Island Time**. Choose **ʻAkaka Falls** for the first race. Press **X** to race, **Y** to explore or **Return** to inspect the 3D map. Use **Next** after each finish to continue through **Hilo Bay**, **Hawaiʻi Volcanoes** and **Chain of Craters Road**. Each seat in split screen has a separate trip clock. Only race time counts.
 
 **To explore the island**, try **Honomū climb** for the drive into the forest, **Garden walk** for the red bridge or **Kīlauea Iki loop** for the descent to the crater floor. **Summit to sea** and **Back to the rim** cover the same 24.35 miles in opposite directions across a continuous landscape. Steer to leave the guide. Press **Tab** to fly, **M** for the atlas or **Y** for activities. Each of the four entrances has its own visitor letters, photo assignments and Freestyle stamps. See the [local itinerary](http://127.0.0.1:4178/world/trips/island-time/) and [field and game record](../web/gpu/parks/island_time/README.md).
@@ -383,7 +385,7 @@ Use `MTL_DEBUG_LAYER=1` for Metal API validation. The race profile measures comp
 
 ### Checking Big Bend at 4K
 
-Run from the repo root. Use a new output directory with room for the full-resolution review. These tests take the actual trip through all 27 sectors and both seats. They check the static and moving background on all four stages and all 60 starts, and compare 32 full-frame pairs on each of the 64 card cameras. The guide tests follow the roads in both directions and check player takeover. The Fieldbook test takes and recalls a photo at each start.
+Run from the repo root. Use a new output directory with room for the full-resolution review. These tests take the actual trip through all 27 sectors and both seats. They capture the whole atlas at all 60 starts and the selected route for each of the 16 guides. They check the static and moving background on all four stages and all 60 starts, and compare 32 full-frame pairs on each of the 64 card cameras. The guide tests follow the roads in both directions and check player takeover. The Fieldbook test takes and recalls a photo at each start.
 
 ```sh
 app=apple/.build/DerivedData/Build/Products/Release/Parkbound.app

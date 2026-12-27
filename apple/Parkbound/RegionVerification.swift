@@ -357,12 +357,17 @@ import simd
                     if contacts && i==(atlas.code=="ARTD" ? 5:0) { try clearLens(camera,initial) }
                     if stability { try compare(i,slug,camera) }
                     if weather { try forecast(camera,slug+"-Road") }
-                    if !sampleFilm && (weather || [0,2,3,7].contains(i)) {
+                    if !sampleFilm && (weather || [0,2,3,7].contains(i) || (district.isBend && atlas.canGuide(i))) {
                         if stability || weather { try draw(camera,6) }
                         try capture(slug+"-HUD",menu:true)
                         s.openAtlas()
                         dashboard.screen(.map)
                         try capture(slug+"-Atlas",menu:true)
+                        if district.isBend, atlas.canGuide(i) {
+                            s.focusStop(i)
+                            try check(s.atlasCanGuide && s.atlasStop==i,"Guide selection "+stop.name)
+                            try capture(slug+"-Guide",menu:true)
+                        }
                         dashboard.screen(.destinations,ExploreStop.all.firstIndex { $0.code==atlas.code } ?? 0)
                         try capture(slug+"-Menu",menu:true)
                         dashboard.screen(.driving)

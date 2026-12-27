@@ -114,6 +114,7 @@ struct FieldJournal: Codable, Equatable {
     private(set) var trailPreview = false
     private(set) var findingMe = false
     private var lastAtlasScale = 0.44
+    @ObservationIgnored private var framingGuide = false
     @ObservationIgnored private var heldDirection: PadKey?
     @ObservationIgnored private var nextDirection = 0.0
     @ObservationIgnored private var atlasControlsReady = false
@@ -1079,6 +1080,8 @@ extension ExploreSession {
         mapError = ""
     }
     private func centerMap(_ p: Point) {
+        // A manual pan, zoom, or Find me takes over the framing.
+        framingGuide = false
         let b = chartBounds, size = Point(b.z,b.w)
         if atlasOpen {
             let start = Point(b.x,b.y)
@@ -1439,6 +1442,7 @@ extension ExploreSession {
         if atlasTarget != nil || atlasCamp != nil { return nil }
         return atlas?.guide(atlasStop)
     }
+    var framedGuide: ParkAtlas.Guide? { framingGuide ? highlightedGuide:nil }
     var atlasCanGuide: Bool {
         cursor == nil && atlasTarget == nil && atlasCamp == nil && atlas?.canGuide(atlasStop) == true
     }
@@ -1538,6 +1542,27 @@ extension ExploreSession {
         findingMe = false; menuTab = 3; atlasStop = index; atlasCamp = nil; atlasTarget = nil
         mapError = ""; cursor = nil
         let destination = atlas.stops[index].point
+        // A short Big Bend drive can disappear beneath a single badge on
+        // the park sheet. Frame the entire line on selection, including
+        // both ends of a loop. Keep the actual departure as the travel
+        // target. A deliberate zoom takes precedence while browsing.
+        if ground.district?.isBend == true, mapLevel == 1 || framingGuide || zoom,
+           let guide = atlas.guide(index) {
+            var low = destination, high = destination
+            for sample in guide.samples {
+                let p = Point(sample.x,sample.y)
+                low = simd_min(low,p)
+                high = simd_max(high,p)
+            }
+            let span = simd_max(high-low,Point(repeating:1))
+            let fit = (Self.chartSize-Point(98,130))/span
+            mapLevel = max(1,min(4,fit.x,fit.y)*mapLevel/mapScale)
+            centerMap(ground.fromRegion((low+high)/2))
+            framingGuide = true
+            previewTravel(destination)
+            return
+        }
+        if framingGuide && !zoom { resetMap() }
         if zoom {
             let span = atlas.guide(index).map { min(16_000,max(800,$0.span)) } ?? 1250
             mapLevel = max(1,390*mapLevel/(span*mapScale))
@@ -1603,6 +1628,33 @@ extension ExploreSession {
         guard let atlas else { return [] }
         var result = [Annotation]()
         let player = project(position)
+        // Keep the badges off the guide. Sample in screen space once,
+        // even on a line that crosses the whole park. The leader still
+        // points at the real arrival, and hit testing uses the same layout.
+        var route = [Point]()
+        if let guide = framedGuide {
+            let origin = atlasPixel(.zero), scale = mapScale
+            for location in guide.display {
+                let q = (location-origin)*scale
+                if let a = route.last {
+                    let d = simd_distance(a,q)
+                    if d<3 { continue }
+                    let n = Int(ceil(d/4))
+                    for j in 1..<n { route.append(a+(q-a)*(Double(j)/Double(n))) }
+                }
+                route.append(q)
+            }
+        }
+        // Allow for both halves of a badge and the full scale and zoom
+        // controls, especially where the road doubles back near the edge.
+        func clearOfTools(_ q:Point, _ half:Point) -> Bool {
+            if route.isEmpty { return !(q.x<65 && q.y<49) && !(q.y>441 && (q.x<165 || q.x>402)) }
+            let margin = half + Point(repeating:4)
+            if q.y-margin.y<43 && (q.x-margin.x<61 || (mapLevel<1.4 && q.x-margin.x<475)) { return false }
+            if q.y+margin.y>452 && q.x-margin.x<204 { return false }
+            if q.y+margin.y>444 && q.x+margin.x>372 { return false }
+            return true
+        }
         func place(_ p:Point, _ tag:String, _ index:Int, _ camp:Int?, _ radius:Double) {
             let anchor = atlasProject(p)
             guard anchor.x>0,anchor.y>0,anchor.x<Self.chartSize.x,anchor.y<Self.chartSize.y else { return }
@@ -1614,7 +1666,11 @@ extension ExploreSession {
                     let q = anchor+Point(cos(theta),sin(theta))*Double(i*12)
                     guard q.x>half.x+1, q.y>half.y+1, q.x<Self.chartSize.x-half.x-1, q.y<Self.chartSize.y-half.y-1,
                           simd_distance_squared(player,q)>23*23,
-                          !(q.x<65 && q.y<49), !(q.y>441 && (q.x<165 || q.x>402)),
+                          clearOfTools(q,half),
+                          !route.contains(where:{ p in
+                              let d = simd_abs(q-p)
+                              return d.x<half.x+7 && d.y<half.y+7
+                          }),
                           !result.contains(where:{ v in
                               let d = simd_abs(q-v.center)
                               return d.x<half.x+v.half.x+2 && d.y<half.y+v.half.y+2

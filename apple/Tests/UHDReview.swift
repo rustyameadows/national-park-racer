@@ -209,6 +209,7 @@ import ImageIO
             let variants=["Night","Golden","Local","Rain","Snow"]
             if i<starts {
                 names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
+                if ["BOQU","CHIS","ROSS","ELEN"].contains(code), i>=11 { names.append(prefix+"Guide") }
                 names += variants.map { prefix+"Road-"+$0 }
             }
             if i<vistas {

@@ -13,7 +13,7 @@ Press **M** at the desk or **Select** on a Zero 2. Open **10 · Far West Texas**
 
 ## One landscape
 
-All four entrances share the same ground, roads, horizon, objects, rivers and map. Choose a start with **[** or **]**, switch to Guided visit with **↑** or **↓**, then steer to take over. **Canyon to canyon** from Boquillas and **Back to Boquillas** from Santa Elena travel the same 106.83 km in opposite directions. Both are untimed. The loop from Ross Maxwell via the river and Old Maverick is 81.90 km. Tab releases the camera. M opens the map.
+All four entrances share the same ground, roads, horizon, objects, rivers and map. Choose a start with **[** or **]**, switch to Guided visit with **↑** or **↓**, then steer to take over. **Canyon to canyon** from Boquillas and **Back to Boquillas** from Santa Elena travel the same 106.83 km in opposite directions. Both are untimed. The loop from Ross Maxwell via the river and Old Maverick is 81.90 km. Tab releases the camera. M opens the map. Use ← or → to preview the full line of a guide, G to drive it and Home to return to the park scale. The 4K check saves each park view as `NN-Atlas.png` and the selected drive as `NN-Guide.png` for starts 11–14 (zero-based).
 
 There are 43 roads and paths totalling 180.51 km. Each entrance has 11 local starts and four guides, with its own five Lost & Found cases, four photo assignments and 15 Freestyle stamps. [Journeys](journeys.py) defines the starts, paths, desks and search points. [Freestyle goals](../../../../apple/World/FreestyleChallenges.swift) and [the Fieldbook](../../../../apple/Platform/FieldbookPhoto.swift) use those coordinates. A postcard stays with the district that took it even when the guide crosses the park.
 
