@@ -62,6 +62,10 @@ private final class RidgeMemory: UserDefaults {
             "reflection":(1,0,211,2,58), "shore":(0,0,11,-63,54),
             "piers":(0,0,181,24,55), "road":(0,0,270,-50,58), "beacon":(2,0,32,16,50),
             "wheel":(0,0,180,0,28), "grotto":(0,1,124,0,58), "meadow":(1,0,273,0,58),
+            "boqu-gap":(0,0,51,0,35), "boqu-bank":(0,0,151,2,45), "boqu-bore":(0,0,87,2,49), "boqu-dusk":(1,0,169,-7,44),
+            "chis-window":(0,0,292,1,37), "chis-massif":(0,0,190,10,42), "chis-bends":(0,0,256,-38,40), "chis-oak":(0,1,199,8,50),
+            "ross-canyon":(0,0,256,-1,12), "ross-ears":(0,0,128,0,21), "ross-tuff":(0,0,250,-31,48), "ross-stars":(2,0,35,28,52),
+            "elen-rim":(0,0,245,8,39), "elen-water":(0,0,250,10,48), "elen-mist":(0,1,306,0,41), "elen-bridge":(0,0,331,-50,53),
             "akak-window":(0,0,239,-5,54), "akak-veil":(0,0,331,-8,30), "akak-pool":(0,0,239,-30,46), "akak-ginger":(0,1,30,-19,53),
             "hilo-bridge":(0,0,48,1,45), "hilo-waterline":(1,0,319,0,57), "hilo-reverse":(0,0,151,0,55), "hilo-roots":(0,1,135,29,58),
             "havo-bowl":(0,0,246,-6,57), "havo-nested":(1,0,144,-15,49), "havo-steam":(0,1,149,0,39), "havo-above":(2,0,54,26,54),
@@ -346,18 +350,50 @@ private final class RidgeMemory: UserDefaults {
         return errors
     }
 
-    @MainActor static func islandAtlas(_ atlas:ParkAtlas,_ ground:SkullRockGround) throws -> [String] {
+    // One regional sheet must support both decks, the rock above the
+    // tunnel and both reaches of the river, regardless of entry point.
+    static func bendContact(_ t:RidgeGround) -> [String] {
+        let span = SIMD2(-27400.33,9348.80), bore = SIMD2(28685.48,3916.32)
+        let road=t.sample(span), under=t.flightSpace(span,eye:road.h-3)
+        var errors=[String]()
+        if road.structure != 1 || road.water != 0 || !(4...4.8).contains(road.h-under.base)
+            || !under.roof.isFinite || under.roof<under.base+1.5 || !t.flightSpace(span,eye:road.h+2).roof.isInfinite {
+            errors.append("Santa Elena bridge levels \(road) \(under)")
+        }
+        let lane=t.sample(bore), tunnel=t.flightSpace(bore,eye:lane.h+1), ridge=t.flightSpace(bore,eye:lane.h+28)
+        if lane.structure != 2 || !(6...7.2).contains(tunnel.roof-lane.h) || ridge.land
+            || ridge.base<lane.h+20 || !ridge.roof.isInfinite
+            || t.ambience(at:bore,floor:lane.h).rain>0.1 || t.ambience(at:bore,floor:lane.h,altitude:30).rain<0.9 {
+            errors.append("East tunnel contact, flight or sound \(lane) \(tunnel) \(ridge)")
+        }
+        for p in [SIMD2(-32951.78,8838.78),SIMD2(34748.52,3905.84)] {
+            let y=t.sample(p).h
+            if t.ambience(at:p,floor:y).flow<=0 || t.ambience(at:p,floor:y,altitude:90).flow>0 {
+                errors.append("Rio Grande water sound at \(p)")
+            }
+        }
+        if errors.isEmpty { print("PASS • Rio Grande banks, east tunnel, dry crossing and airborne listener") }
+        return errors
+    }
+
+    @MainActor static func regionalAtlas(_ atlas:ParkAtlas,_ ground:SkullRockGround,texas:Bool) throws -> [String] {
         let d=try Drive(ground:ground,defaults:nil)
         let s=d.explore
         s.installAtlas(atlas)
         s.openAtlas()
         let scale=s.mapScale, size=ExploreSession.chartSize
         let cols=Double(atlas.relief.width),rows=Double(atlas.relief.height)
-        guard atlas.reliefStep<=8, cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
+        // Texas is 73.4 km east to west but only 32.4 km north to south.
+        // Fit the entire sheet to the width, retaining both canyon rims.
+        let fit = texas
+            ? (abs(atlas.extent.width*scale-size.x/1.114)<0.01 && cols==4608 && rows==2048 &&
+               atlas.lines.filter{$0.kind==6}.count==4 && atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
+            : (atlas.extent.width*scale>=size.x*0.78 && atlas.extent.height*scale>=size.y*0.51)
+        guard atlas.reliefStep<=(texas ? 16:8), cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
               atlas.lines.allSatisfy({ $0.kind==0 || (4...6).contains($0.kind) }),
               atlas.lines.contains(where:{ $0.kind==6 }),
-              atlas.extent.width*scale>=size.x*0.78,atlas.extent.height*scale>=size.y*0.51
-        else { return [atlas.code+" island atlas scale or routes"] }
+              fit
+        else { return [atlas.code+" regional atlas scale or routes"] }
         var failures=[String]()
         for stop in atlas.stops {
             let p=s.atlasProject(stop.point)
@@ -406,7 +442,8 @@ private final class RidgeMemory: UserDefaults {
         let routes=root.appendingPathComponent("routes")
         var issues=try sounds(root)
         let island=CommandLine.arguments.contains("--island-time")
-        let visits=island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let bend=CommandLine.arguments.contains("--big-bend")
+        let visits=bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -419,7 +456,8 @@ private final class RidgeMemory: UserDefaults {
             }
             if d.code=="HAVO" || d.code=="COCR" { issues+=try volcanicContact(terrain,content) }
             if d.code=="AKAK" { issues+=cascadeContact(terrain) }
-            if d.isIsland { issues+=try islandAtlas(atlas,g) }
+            if d.isIsland || d.isBend { issues+=try regionalAtlas(atlas,g,texas:d.isBend) }
+            if d.isBend { issues+=bendContact(terrain) }
             issues+=try photos(atlas)
             issues+=try cases(g,atlas)
             // Walk every published centerline, including the spurs that
@@ -457,7 +495,7 @@ private final class RidgeMemory: UserDefaults {
             driver.explore.installAtlas(atlas)
             precondition(goals.count==atlas.stops.count && Set(goals.map(\.id)).count==goals.count)
             let briefs=PhotoAssignment.evaluate([],atlas:atlas)
-            let assignments=d.code=="ABBT" || d.isIsland ? 4:3
+            let assignments=d.code=="ABBT" || d.isIsland || d.isBend ? 4:3
             if briefs.count != assignments+3 || Set(briefs.compactMap(\.stop)).count != assignments {issues.append(d.code+" photo assignments")}
             for stop in atlas.stops {
                 let goal=goals[stop.i],game=driver.freestyle
@@ -592,7 +630,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",island ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",island || bend ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

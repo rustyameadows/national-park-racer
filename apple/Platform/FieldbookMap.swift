@@ -31,8 +31,10 @@ struct FieldbookMap: View {
                 world.scaleBy(x:scale,y:scale)
                 world.translateBy(x:-origin.x,y:-origin.y)
                 if let atlas {
-                    let base = CGRect(x:atlas.bounds.x-64,y:atlas.bounds.y-64,width:atlas.bounds.z+128,height:atlas.bounds.w+128)
-                    world.draw(Image(decorative:atlas.relief,scale:1),in:base)
+                    if let outside=atlas.backdrop {
+                        world.draw(Image(decorative:outside.image,scale:1),in:outside.frame)
+                    }
+                    world.draw(Image(decorative:atlas.relief,scale:1),in:atlas.reliefRect)
                     let visible = CGRect(x:origin.x,y:origin.y,width:w/scale,height:h/scale)
                     var border = Path(visible)
                     border.addPath(Path(atlas.outline))

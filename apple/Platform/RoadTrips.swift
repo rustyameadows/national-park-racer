@@ -75,7 +75,7 @@ struct RoadRegion: Sendable {
               "Black lava, open grasslands and a final bend in the pines. Save the first glimpse of the canyon for the finish.",
               [.init(-111.51,35.172),.init(-111.50,35.365),.init(-111.37,35.52),.init(-112.11,36.061)],
               ["Walnut Canyon","Sunset Crater","Wupatki","South Rim"]),
-        .init("far-west-texas","Big Bend · Texas",
+        .init("far-west-texas","Big Bend National Park · Texas",
               "Climb from the Rio Grande to the Chisos Basin, then follow the desert road toward Santa Elena at dusk.",
               [.init(-102.91,29.191),.init(-103.30,29.27),.init(-103.46,29.212),.init(-103.61,29.165)],
               ["Boquillas Canyon","Chisos Basin","Ross Maxwell","Santa Elena"])
@@ -88,6 +88,7 @@ struct RoadRegion: Sendable {
         "LAVO":.init(-121.56,40.54),
         "SHEN":all[5].stops[0], "ABBT":all[5].stops[1], "LINN":all[5].stops[2],
         "AKAK":all[6].stops[0], "HILO":all[6].stops[1], "HAVO":all[6].stops[2], "COCR":all[6].stops[3],
+        "BOQU":all[9].stops[0], "CHIS":all[9].stops[1], "ROSS":all[9].stops[2], "ELEN":all[9].stops[3],
         "AMBO":all[0].stops[1], "KELS":all[0].stops[2], "ARTD":all[0].stops[3]
     ]
     struct Area: Sendable {
@@ -102,7 +103,7 @@ struct RoadRegion: Sendable {
         "olympic":Area(location:all[4].stops[3],route:4,detail:"Wander the Hall of Mosses in the Hoh Rain Forest."),
         "yellowstone":Area(location:RoadLocation(-110.53,44.61),route:nil,detail:"A proposed geothermal tour. The Mud Volcano Trail race is open now."),
         "hawaii-volcanoes":Area(location:all[6].stops[2],route:6,detail:"Cross Kīlauea Iki on foot or take the road from the summit to the Pacific."),
-        "big-bend":Area(location:all[9].stops[1],route:9,detail:"The Chisos climb and the long view toward Santa Elena are in consideration.")
+        "big-bend":Area(location:all[9].stops[1],route:9,detail:"Take Panther Pass into the basin or follow the park roads from one canyon to the other.")
     ]
 }
 
@@ -164,7 +165,7 @@ struct RoadRegion: Sendable {
             let place = RoadRegion.areas[a.id]!
             let status = ["park":"Full park","zone":"Playable zone","development":"In development",
                           "proposal":"Proposed","contender":"Contender"][a.stage] ?? "Proposed"
-            return Pin(name:a.name,detail:status,point:place.location,race:a.id=="yellowstone" ? "YELL":(a.explore=="HAVO" ? "HAVO":nil),
+            return Pin(name:a.name,detail:a.explore=="CHIS" ? "Chisos Basin  ·  Texas":status,point:place.location,race:a.id=="yellowstone" ? "YELL":(a.explore=="HAVO" || a.explore=="CHIS" ? a.explore:nil),
                        explore:a.explore,route:place.route)
         }
         let deserts=DesertDistrict.all.compactMap { d -> Pin? in
@@ -181,7 +182,12 @@ struct RoadRegion: Sendable {
             return Pin(name:d.name,detail:d.park,point:RoadRegion.all[6].stops[i],
                 race:d.code,explore:d.code,route:6)
         }
-        pages=[trips,courses,areas+deserts+mountains+islands]
+        let texas=DesertDistrict.bigBend.enumerated().compactMap { i,d -> Pin? in
+            guard !areas.contains(where:{ $0.explore==d.code }) else { return nil }
+            return Pin(name:d.name,detail:d.park,point:RoadRegion.all[9].stops[i],
+                race:d.code,explore:d.code,route:9)
+        }
+        pages=[trips,courses,areas+deserts+mountains+islands+texas]
     }
     /// A new start and timing grid at each destination. The catalog owns
     /// the sequence and the distinct Smokies race and walking-area codes.
@@ -211,6 +217,7 @@ struct RoadRegion: Sendable {
         }
     }
     var selected: Pin { pins[index] }
+    var tripTitle: String? { route.flatMap { catalog?.trips[$0].name } }
     // Budget the column below the header in logical points. Preserve row
     // size as new parks arrive, keeping the selected map pin on screen.
     var directoryRange:Range<Int> {
@@ -331,6 +338,7 @@ func rtTitle(_ n:Double)->Font { .custom("Lato-HeavyItalic",fixedSize:n) }
 struct RoadTripsView: View {
     let state:Dashboard
     let trips:RoadTrips
+    let thumbnail:@MainActor (String)->Image
     private var route:Int? { trips.route }
     private var pins:[RoadTrips.Pin] { trips.pins }
     private var current:RoadTrips.Pin { trips.selected }
@@ -338,7 +346,7 @@ struct RoadTripsView: View {
         if let i=route ?? current.route { return i }
         let code=current.race ?? current.explore ?? ""
         return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
-                "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,
+                "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
                 "REDW":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
     private var heading:String {
@@ -378,7 +386,7 @@ struct RoadTripsView: View {
             ZStack {
                 LinearGradient(colors:[rtInk,rtNight],startPoint:.topLeading,endPoint:.bottomTrailing)
                 if let survey=trips.survey {
-                    RoadSurveyView(survey:survey,state:state,back:trips.back).id(ObjectIdentifier(survey))
+                    RoadSurveyView(survey:survey,state:state,tripName:trips.tripTitle ?? current.name,back:trips.back).id(ObjectIdentifier(survey))
                 } else if !pins.isEmpty {
                     VStack(spacing:17) {
                         header.frame(height:74)
@@ -508,7 +516,13 @@ struct RoadTripsView: View {
     }
     private var selection: some View {
         HStack(spacing:16) {
-            RoadPrint(region:art).frame(width:190,height:116).clipped()
+            Group {
+                if let code=current.race ?? current.explore,DesertDistrict.find(code)?.isBend==true {
+                    thumbnail(code+".webp").resizable().scaledToFill()
+                } else {
+                    RoadPrint(region:art)
+                }
+            }.frame(width:190,height:116).clipped()
             VStack(alignment:.leading,spacing:6) {
                 Text(current.name).font(rtTitle(25)).lineLimit(2).minimumScaleFactor(0.78)
                 Text(subtitle).font(rtFace(15)).foregroundStyle(rtMint).lineLimit(2).minimumScaleFactor(0.78)
@@ -548,7 +562,7 @@ struct RoadTripsView: View {
                 }
             }
             Text("Itineraries show stop order. Pin locations are approximate and lines do not follow actual roads.").font(rtFace(18))
-            Text("Mojave, Blue Ridge and Island Time  ·  USGS, NPS, NOAA, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
+            Text("Mojave, Blue Ridge, Island Time and Big Bend  ·  USGS, NPS, NOAA, USDA, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
                 .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)

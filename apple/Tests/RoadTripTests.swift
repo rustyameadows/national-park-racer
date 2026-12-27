@@ -4,7 +4,7 @@ import GameController
 @main enum RoadTripTests {
     /// Navigate the new map with the compact layout, without direct
     /// selection, triggers, stick clicks or an analogue stick.
-    @MainActor static func islandPad(_ atlas:RoadTrips) {
+    @MainActor static func testPad(_ atlas:RoadTrips, trip:Int, districts:[DesertDistrict]) {
         let controller=GCController.withExtendedGamepad()
         guard let gc=controller.extendedGamepad else { fatalError("No controller snapshot") }
         let device=GamePad()
@@ -38,14 +38,14 @@ import GameController
         }
         atlas.reset()
         sample()
-        for _ in 0..<6 { next() }
+        for _ in 0..<trip { next() }
         press(gc.buttonB)  // The physical A in the Mac profile.
-        precondition(atlas.route==6)
-        for district in DesertDistrict.islandTime {
+        precondition(atlas.route==trip)
+        for district in districts {
             let code=district.code
             precondition(atlas.selected.race==code && atlas.selected.explore==code)
             press(gc.buttonB)
-            guard let survey=atlas.survey else { fatalError("No Island Time preview") }
+            guard let survey=atlas.survey else { fatalError("No terrain preview") }
             let before=survey.lens
             press(gc.buttonY)
             press(gc.buttonX)
@@ -59,8 +59,8 @@ import GameController
             next()
         }
         press(gc.buttonA)
-        precondition(atlas.route==nil && atlas.index==6)
-        print("PASS • Zero 2 snapshot • Island Time D-pad, four terrain previews, race and Explore")
+        precondition(atlas.route==nil && atlas.index==trip)
+        print("PASS • Zero 2 snapshot •",trip+1,"D-pad, four terrain previews, race and Explore")
     }
 
     @MainActor static func main() throws {
@@ -70,7 +70,8 @@ import GameController
         guard let data=atlas.catalog, let heights=RoadElevation(url:URL(fileURLWithPath:"Assets/RoadRelief.bin")) else {
             fatalError("Missing trip catalog or terrain")
         }
-        islandPad(atlas)
+        testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
+        testPad(atlas,trip:9,districts:DesertDistrict.bigBend)
         var actions=[RoadAction]()
         atlas.onAction={ actions.append($0) }
         func test(_ key:PadKey,_ expected:RoadAction?) {
@@ -104,6 +105,11 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="island-time")
             precondition(actions.next.map { Course.all[$0].code }==DesertDistrict.islandTime.dropFirst(i+1).first?.code)
         }
+        for (i,d) in DesertDistrict.bigBend.enumerated() {
+            let actions=atlas.tripFinish(d.code)
+            precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="far-west-texas")
+            precondition(actions.next.map { Course.all[$0].code }==DesertDistrict.bigBend.dropFirst(i+1).first?.code)
+        }
         precondition(atlas.tripFinish("JOTR").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
@@ -113,7 +119,7 @@ import GameController
         for (i,trip) in data.trips.enumerated() {
             atlas.select(i)
             test(.accept,nil)
-            precondition(atlas.route==i && atlas.pins.count==4)
+            precondition(atlas.route==i && atlas.pins.count==4 && atlas.tripTitle==trip.name)
             precondition(heights.image(i)?.width==240 && heights.image(i)?.height==155)
             markers()
             for (j,stop) in trip.stops.enumerated() {
@@ -168,9 +174,9 @@ import GameController
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==17 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR"])
+        precondition(playable.count==21 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN"])
         test(.rb,nil)
-        precondition(atlas.pins.count==23)
+        precondition(atlas.pins.count==27)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -178,7 +184,7 @@ import GameController
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==17)
+        precondition(atlas.pins.count==20)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
@@ -195,6 +201,6 @@ import GameController
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 11 surveys at both scales, 23 races, 15 Explore launches, 17 area entries and offline fallback passed")
+        print("10 trips, 40 ordered stops, 10 terrain grids, 15 surveys at both scales, 27 races, 19 Explore launches, 20 area entries and offline fallback passed")
     }
 }

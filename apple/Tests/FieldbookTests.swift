@@ -72,7 +72,7 @@ private final class FieldMemory: UserDefaults {
     }
 
     static func ridgePhotos(_ content:ParkContent) throws {
-        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime {
+        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
             let atlas=try ParkAtlas(content:content,code:code)
@@ -89,6 +89,10 @@ private final class FieldMemory: UserDefaults {
                               "HAVO":"Hawaiʻi Volcanoes National Park","COCR":"Chain of Craters Road   /   Hawaiʻi Island"]
                 let label=Fieldbook(visit:visit).locationTitle
                 try check(label==expected[code],"Wrong Fieldbook heading "+label)
+            }
+            if district.isBend {
+                let label=Fieldbook(visit:visit).locationTitle
+                try check(label==district.name+"   /   Big Bend National Park","Wrong Texas Fieldbook heading "+label)
             }
             var shots=[Postmark]()
             for stop in atlas.stops {
@@ -179,8 +183,9 @@ private final class FieldMemory: UserDefaults {
             }
             visit.returnFromFlight()
             try check(s.position==parked && visit.flight==nil,"Return from flight "+code)
-            if code=="LINN" || code=="ABBT" {
-                let q:SIMD2<Double>=code=="LINN" ? [-257.028,452.297]:[-59.785,-228.864]
+            let bridges:[String:SIMD2<Double>]=["LINN":[-257.028,452.297],"ABBT":[-59.785,-228.864],
+                                              "ELEN":[-27400.33,9348.80]]
+            if let q=bridges[code] {
                 let deck=g.elevation(q)
                 guard let ridge=g.ridge else { throw ParkContentError.invalid(code+" ground") }
                 let trail=ridge.sample(q,cap:deck-1).h

@@ -51,6 +51,25 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "BOQU","CHIS","ROSS","ELEN":
+            // The road crosses from scrub to oak and pinyon, then
+            // descends to the Rio Grande. Use the actual wet channel.
+            let woods=fade(875-contact.h,547)
+            air.wind=1.26-0.47*woods
+            air.leaves=0.17+0.78*woods
+            if contact.h < -43 {
+                for i in -4...4 {
+                    for j in -4...4 {
+                        let offset=Point(Double(i),Double(j))*9
+                        let wet=land.earth(p+offset)
+                        guard wet.kind==80 else { continue }
+                        let d=simd_length(offset)+max(0,contact.h-wet.height-1.2)
+                        air.flow=max(air.flow,0.29*fade(d,49))
+                        air.shore=max(air.shore,0.18*fade(d,24))
+                        air.leaves=max(air.leaves,0.76*fade(d,67))
+                    }
+                }
+            }
         case "AKAK":
             let primary=simd_distance(p,[-785,305])
             let secondary=simd_distance(p,[-510,-142])
@@ -99,6 +118,12 @@ extension RidgeGround {
         air.surf *= flight
         air.steam *= flight
         return air
+    }
+
+    /// Contact 3 is the unsealed vehicle road in the Texas survey.
+    /// Reuse the gravel sound without changing traction or wheel height.
+    func rollingSurface(_ kind:UInt8) -> UInt8 {
+        kind == 3 && manifest.areas.first?.pitch == 16 ? 1:kind
     }
 
     /// The same road, rough ground, wash and powder gains as breeze.gd.

@@ -261,6 +261,74 @@ extension Freestyle {
         stamp("cocr-surf","Long Wave","Set up on the low road at Lava and surf.",.longJump,[7205.155,6849.776],61),
         stamp("cocr-home","Up from the Sea","Leave the turnaround on the way back to the rim.",.roll,[10557.478,6159.525],55)
     ]
+    static let boquGoals:[Goal] = [
+        stamp("boqu-daybreak","Daybreak","Take the straight east of the village junction.",.sprint,[29703.967,4679.889],102),
+        stamp("boqu-white-limestone","White Limestone","Find the bluff facing the canyon mouth.",.salute,[33818.573,4696.328],49),
+        stamp("boqu-two-countries","Two Countries","Use the loop above the village.",.air,[33015.778,4495.386],48),
+        stamp("boqu-wash-and-roll","Wash and Roll","At the parking loop, line up with the open road.",.roll,[34283.467,3982.388],55),
+        stamp("boqu-river-echo","River Echo","Take the low path beside the canyon wall.",.salute,[34748.521,3905.837],39),
+        stamp("boqu-ranch-run","Ranch Run","Use the road toward Daniel’s Ranch.",.shifts,[29987.649,5975.554],94),
+        stamp("boqu-cottonwood-slide","Cottonwood Slide","Take the broad turn around the campground.",.drift,[30912.18,6353.927],49),
+        stamp("boqu-to-the-light","To the Light","Start outside the west entrance to the tunnel.",.boostJump,[28566.546,3920.031],65),
+        stamp("boqu-dust-arc","Dust Arc","Stay on the gravel spur at Hot Springs.",.slalom,[26387.278,5385.031],71),
+        stamp("boqu-desert-garden","Desert Garden","Reach the end of the road to Dugout Wells.",.double,[13128.274,-3422.514],57),
+        stamp("boqu-westbound","Westbound","Start along West Entrance Road.",.longJump,[6149.657,-9732.496],81),
+        stamp("boqu-first-ridge","First Ridge","Find the rise at the start of Over the ridge.",.flip,[29554.91,4684.828],70),
+        stamp("boqu-village-air","Village Air","Try the long eastbound run before the tunnel.",.air,[27534.785,3948.19],72),
+        stamp("boqu-upriver","Upriver","Follow the return above the river valley.",.combo,[29495.578,4624.148],79),
+        stamp("boqu-two-canyons","Two Canyons","Leave the east trailhead toward Panther Junction.",.shifts,[34244.719,3935.523],110),
+    ]
+    static let chisGoals:[Goal] = [
+        stamp("chis-green-light","Green Light","Find the first climb up Green Gulch.",.sprint,[633.247,-7118.658],96),
+        stamp("chis-up-in-the-oaks","Up in the Oaks","Use the straight through the tree line.",.boostJump,[-591.228,-5308.161],68),
+        stamp("chis-turn-one","Turn One","Approach the first hairpin below Panther Pass.",.drift,[-1216.81,-3585.723],61),
+        stamp("chis-rock-castle","Rock Castle","Look south from the pass toward Casa Grande.",.salute,[-1469.987,-3593.288],52),
+        stamp("chis-summit-sketch","Summit Sketch","Reach the upper switchbacks on Lost Mine.",.salute,[-70.412,-3255.67],45),
+        stamp("chis-in-the-bowl","In the Bowl","Keep to the road above the basin.",.slalom,[-1706.752,-3617.315],65),
+        stamp("chis-low-gear","Low Gear","Start on the road into the lower basin.",.roll,[-2856.365,-3720.385],62),
+        stamp("chis-foot-of-the-trail","Foot of the Trail","Head toward the loop from the basin path.",.air,[-2880.782,-3126.37],53),
+        stamp("chis-framed","Framed","Find the western side of the Window View loop.",.salute,[-3119.806,-3175.746],41),
+        stamp("chis-long-road-west","Long Road West","Head west from the junction with Basin Road.",.shifts,[1242.213,-10349.828],117),
+        stamp("chis-down-to-the-river","Down to the River","Take the east road from Panther Junction.",.flip,[6287.991,-9656.451],72),
+        stamp("chis-first-ascent","First Ascent","Start the climb from the foot of the mountains.",.combo,[1248.391,-10262.756],81),
+        stamp("chis-back-over","Back Over","Leave the basin toward the pass.",.double,[-2784.915,-3265.027],68),
+        stamp("chis-foothill-flight","Foothill Flight","Set up by the turn below the Chisos.",.longJump,[1329.021,-10264.192],88),
+        stamp("chis-tunnel-bound","Tunnel Bound","Follow the first sweep of the eastern road.",.roll,[6282.749,-9659.37],81),
+    ]
+    static let rossGoals:[Goal] = [
+        stamp("ross-high-grass","High Grass","Start on the long rise below Sotol Vista.",.shifts,[-10296.674,1860.168],119),
+        stamp("ross-distant-notch","Distant Notch","Stand at the west end of the Sotol loop.",.salute,[-10233.673,3140.666],43),
+        stamp("ross-tule-turn","Tule Turn","Take the turn facing Tule Mountain.",.drift,[-10251.764,3128.254],46),
+        stamp("ross-double-back","Double Back","Find the first part of the downhill S.",.drift,[-11055.968,2778.268],75),
+        stamp("ross-into-the-box","Into the Box","Try the far end of the Burro Mesa spur.",.air,[-13202.871,1086.671],65),
+        stamp("ross-two-ears","Two Ears","Look southeast from the Mule Ears loop.",.salute,[-15831.153,8558.554],51),
+        stamp("ross-pale-rock","Pale Rock","Take the upper trail into Tuff Canyon.",.roll,[-20917.288,10512.07],64),
+        stamp("ross-old-store","Old Store","Find the entrance road at Castolon.",.double,[-23460.449,12240.973],62),
+        stamp("ross-gravel-weave","Gravel Weave","Follow the winding track toward Oak Springs.",.slalom,[-7757.6,-4427.99],72),
+        stamp("ross-blue-distance","Blue Distance","Use the long westbound approach to the scenic drive.",.sprint,[-8539.746,-10160.36],119),
+        stamp("ross-old-road","Old Road","Leave the pavement at Maverick Junction.",.boostJump,[-21827.78,-5439.848],83),
+        stamp("ross-crest-line","Crest Line","Aim uphill on the approach to Sotol.",.flip,[-10262.519,1969.503],71),
+        stamp("ross-out-of-the-hills","Out of the Hills","Start the long descent below the lookout fork.",.longJump,[-9777.486,3064.84],91),
+        stamp("ross-tuff-run","Tuff Run","Head down toward Castolon.",.combo,[-20151.486,9993.708],85),
+        stamp("ross-west-side","West Side","Start the scenic drive at its north end.",.shifts,[-10965.878,-8698.844],120),
+    ]
+    static let elenGoals:[Goal] = [
+        stamp("elen-floodplain","Floodplain","Take the western road above the bend in the river.",.sprint,[-27113.666,9653.165],117),
+        stamp("elen-across-the-wash","Across the Wash","Set up on the approach to the short bridge.",.air,[-27368.629,9398.387],57),
+        stamp("elen-field-notes","Field Notes","Look over the old fields from the Dorgan–Sublett path.",.salute,[-29661.706,9967.809],43),
+        stamp("elen-landing-strip","Landing Strip","Follow the gravel road to the river.",.drift,[-31656.836,9914.028],52),
+        stamp("elen-split-stone","Split Stone","Find the gap from the canyon overlook.",.salute,[-32234.015,8510.751],45),
+        stamp("elen-roads-end","Road’s End","Use the trailhead turnaround beneath the cliff.",.double,[-32853.228,8672.876],60),
+        stamp("elen-gravel-bar","Gravel Bar","Take the path out to the bank at Terlingua Creek.",.salute,[-32951.783,8838.783],36),
+        stamp("elen-green-bend","Green Bend","Circle the cottonwoods by the campground.",.roll,[-24159.425,11936.989],67),
+        stamp("elen-maverick-dust","Maverick Dust","Weave on the first gravel stretch north.",.slalom,[-32144.137,7636.332],76),
+        stamp("elen-back-to-blacktop","Back to Blacktop","Leave the junction on West Entrance Road.",.longJump,[-21645.824,-5578.89],84),
+        stamp("elen-castolon-air","Castolon Air","Follow the first long bend on the river road.",.boostJump,[-23535.72,12162.694],71),
+        stamp("elen-along-the-water","Along the Water","Face west from the start of the canyon drive.",.flip,[-23549.307,12175.975],72),
+        stamp("elen-washboards","Washboards","Try the first rise on Old Maverick.",.shifts,[-32214.756,8243.07],113),
+        stamp("elen-west-loop","West Loop","Find the northern turn onto Ross Maxwell.",.combo,[-10997.866,-8753.516],84),
+        stamp("elen-return-ticket","Return Ticket","Head north from the canyon toward the Maverick turn.",.sprint,[-32853.691,8583.146],99),
+    ]
     static func goals(for park:String) -> [Goal] {
         switch park {
         case "VOGS": utahGoals
@@ -275,6 +343,10 @@ extension Freestyle {
         case "HILO": hiloGoals
         case "HAVO": havoGoals
         case "COCR": cocrGoals
+        case "BOQU": boquGoals
+        case "CHIS": chisGoals
+        case "ROSS": rossGoals
+        case "ELEN": elenGoals
         case "JOTR","SKUL","JUMB": goals
         default: []
         }

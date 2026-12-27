@@ -64,31 +64,49 @@ final class RidgeGround: Sendable {
     struct Relief: Sendable {
         let pixels: [Int16]
         let columns,rows:Int
+        let spacing,stride,tags:Int
         let bounds:SIMD4<Int32>
         init(_ data:Data,_ sheet:Sheet) throws {
-            let bad=ParkContentError.invalid("Kīlauea relief pages")
+            let bad=ParkContentError.invalid("Regional relief pages")
             bounds=sheet.bounds
             columns=Int(bounds.z-bounds.x)/128
             rows=Int(bounds.w-bounds.y)/128
             let count=columns*rows, size=data.count/2-count
-            guard sheet.pitch==4, columns>0, rows>0, data.count%2==0, size>0,
-                  size%16641==0, Int(bounds.z-bounds.x)==columns*128,
+            // The 16 m regional sheet refines to 2 m. Its second plane
+            // carries the local cover, water and tunnel opening flags.
+            let texas=sheet.pitch==16
+            spacing=texas ? 2:1
+            stride=128/spacing+1
+            let words=stride*stride*(texas ? 2:1)
+            tags=texas ? count+size/2:0
+            guard (sheet.pitch==4 || texas), columns>0, rows>0, data.count%2==0, size>0,
+                  size%words==0, Int(bounds.z-bounds.x)==columns*128,
                   Int(bounds.w-bounds.y)==rows*128 else {throw bad}
             pixels=data.withUnsafeBytes { Array($0.bindMemory(to:Int16.self)) }
-            guard pixels.prefix(count).allSatisfy({$0>=0 && Int($0)<=size/16641}) else {throw bad}
+            guard pixels.prefix(count).allSatisfy({$0>=0 && Int($0)<=size/words}) else {throw bad}
         }
         func active(_ x:Int32, _ z:Int32) -> Bool {
             let i=Int(x-bounds.x)>>7,j=Int(z-bounds.y)>>7
             return i>=0 && j>=0 && i<columns && j<rows && pixels[j*columns+i]>0
+        }
+        func kind(_ p:Point) -> UInt8? {
+            if tags==0 { return nil }
+            let x=Int((p.x-Double(bounds.x)).rounded(.down)),z=Int((p.y-Double(bounds.y)).rounded(.down))
+            guard x>=0,z>=0,x<columns*128,z<rows*128 else {return nil}
+            let page=Int(pixels[(z>>7)*columns+(x>>7)])-1
+            guard page>=0 else {return nil}
+            let k=tags+page*stride*stride+(((z&127)+1)/2)*stride+((x&127)+1)/2
+            return UInt8(UInt16(bitPattern:pixels[k])>>8)
         }
         func height(_ p:Point) -> Double {
             let x=p.x-Double(bounds.x), z=p.y-Double(bounds.y)
             guard x>=0,z>=0,x<Double(columns*128),z<Double(rows*128) else {return 0}
             let i=Int(x),j=Int(z),page=Int(pixels[(j>>7)*columns+(i>>7)])-1
             if page<0 {return 0}
-            let k=columns*rows+page*16641+(j&127)*129+(i&127)
-            let a=Double(pixels[k]),b=Double(pixels[k+1]),c=Double(pixels[k+129]),d=Double(pixels[k+130])
-            let s=x-Double(i),t=z-Double(j)
+            let k=columns*rows+page*stride*stride+((j&127)/spacing)*stride+(i&127)/spacing
+            let a=Double(pixels[k]),b=Double(pixels[k+1]),c=Double(pixels[k+stride]),d=Double(pixels[k+stride+1])
+            let s=(x-Double(i/spacing*spacing))/Double(spacing)
+            let t=(z-Double(j/spacing*spacing))/Double(spacing)
             return (s+t<=1 ? a+(b-a)*s+(c-a)*t : d+(c-d)*(1-s)+(b-d)*(1-t))/64
         }
     }
@@ -110,7 +128,7 @@ final class RidgeGround: Sendable {
             func y(_ n:Int) -> Double { Double(Int(pixels[n]&65535)-32768)/16 }
             let a=y(k), b=y(k+1), c=y(k+sheet.width), d=y(k+sheet.width+1)
             let h = s+t<=1 ? a+(b-a)*s+(c-a)*t : d+(c-d)*(1-s)+(b-d)*(1-t)
-            return (h+(detail?.height(p) ?? 0),UInt8(pixels[k+(s>0.5 ? 1:0)+(t>0.5 ? sheet.width:0)]>>24))
+            return (h+(detail?.height(p) ?? 0),detail?.kind(p) ?? UInt8(pixels[k+(s>0.5 ? 1:0)+(t>0.5 ? sheet.width:0)]>>24))
         }
     }
     struct Sample: Sendable {
@@ -148,12 +166,12 @@ final class RidgeGround: Sendable {
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
         for sheet in catalog.areas {
-            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, [1,2,4].contains(sheet.pitch),
+            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, (district.isBend ? sheet.pitch==16:[1,2,4].contains(sheet.pitch)),
                   (2...8193).contains(sheet.width),(2...8193).contains(sheet.depth),
                   sheet.field.size==sheet.width*sheet.depth*4,sheet.road.size%32==0 else { throw error }
             let cells=try content.load(sheet.field).withUnsafeBytes { Array($0.bindMemory(to:UInt32.self)) }
             let detail:Relief?
-            if code=="HAVO" || code=="COCR" {
+            if district.isBend || code=="HAVO" || code=="COCR" {
                 guard let block=catalog.geometry["relief"] else {throw error}
                 detail=try Relief(content.load(block),sheet)
             } else { detail=nil }
@@ -241,13 +259,15 @@ final class RidgeGround: Sendable {
         return result
     }
     // A detached camera can be on either side of the same surface.
+    private var landscapeDepth:Double { areas.first?.sheet.pitch==16 ? 1.4:2 }
+
     // Use the level it approached from. Keep the eye below the box girder
     // or the tunnel lining, and never treat the rock above as a road.
     func flightSpace(_ p:Point, eye:Double) -> (base:Double, roof:Double, land:Bool) {
         let top=sample(p)
         if top.structure==1 && eye<top.h-0.12 {
             let bed=sample(p,cap:eye).h
-            let depth:Double = top.kind != 5 ? 0.55:manifest.code=="ABBT" ? 0.93:2
+            let depth:Double = top.kind != 5 ? 0.55:manifest.code=="ABBT" ? 0.93:landscapeDepth
             let roof=top.h-depth-0.28
             if roof>bed+1.42 { return (bed,roof,true) }
         }

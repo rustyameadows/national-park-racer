@@ -52,10 +52,11 @@ import SwiftUI
             }
             try data.write(to:output.appendingPathComponent(name+".png"))
         }
-        func verifyTrip(island:Bool=false) throws {
+        func verifyTrip(_ series:[DesertDistrict]) throws {
             sample() // Start from a released controller, including standalone series checks.
-            let codes=island ? DesertDistrict.islandTime.map(\.code):["SHEN","ABBT","LINN","GRSM"]
-            let districts=island ? codes:["SHEN","ABBT","LINN","SMKY"]
+            let districts=series.map(\.code)
+            let codes=districts.map { $0=="SMKY" ? "GRSM":$0 }
+            let name=series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
             state.wantsPad=false
             state.outings.panel=nil
             state.victory=false
@@ -112,7 +113,7 @@ import SwiftUI
                         try check(request == .launchRace,"Next from "+code)
                     }
                 }
-                print(island ? "PASS • Island Time •":"PASS • Blue Ridge Run •",split ? "split":"solo",raceTime(a),split ? raceTime(b):"")
+                print("PASS •",name,"•",split ? "split":"solo",raceTime(a),split ? raceTime(b):"")
             }
             state.secondary=nil
             state.splitSetup=false
@@ -131,8 +132,9 @@ import SwiftUI
             try check(state.tripLeg(state.opening)==nil,"Studio loading")
             state.screen(.desk)
         }
-        if CommandLine.arguments.contains("--island-time") { try verifyTrip(island:true); return }
-        if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(); return }
+        if CommandLine.arguments.contains("--big-bend") { try verifyTrip(DesertDistrict.bigBend); return }
+        if CommandLine.arguments.contains("--island-time") { try verifyTrip(DesertDistrict.islandTime); return }
+        if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(DesertDistrict.blueRidge); return }
         for i in 0..<12 {
             for file in ["kart_\(i).webp","face_\(i).webp"] {
                 try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
@@ -193,7 +195,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 17,"existing races on itineraries")
+        try check(available == 21,"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -201,16 +203,16 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
-        try check(road.selected.race=="COCR" && road.directoryRange.contains(road.index),"Last race off screen")
-        try capture("Chain of Craters on the race map")
+        try check(road.selected.race=="ELEN" && road.directoryRange.contains(road.index),"Last race off screen")
+        try capture("Santa Elena on the race map")
         road.input(.right)
-        try check(road.pins.count == 17 && road.pins.filter({ $0.explore != nil }).count == 15,"Explore areas")
+        try check(road.pins.count == 20 && road.pins.filter({ $0.explore != nil }).count == 19,"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
         road.input(.accept)
         try check(destination == .explore("VOGS"),"Southern Utah launch")
-        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge+DesertDistrict.islandTime
+        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge+DesertDistrict.islandTime+DesertDistrict.bigBend
         for d in districts {
             guard let row=road.pins.firstIndex(where: { $0.explore==d.code }) else {
                 throw ParkContentError.invalid("Missing Explore stop "+d.code)
@@ -221,8 +223,8 @@ import SwiftUI
             road.input(.west)
             try check(destination == .race(d.code=="SMKY" ? "GRSM":d.code),"Race launch from map")
         }
-        try check(road.selected.explore=="COCR" && road.directoryRange.contains(road.index),"Last area off screen")
-        try capture("Chain of Craters on the Explore map")
+        try check(road.selected.explore=="ELEN" && road.directoryRange.contains(road.index),"Last area off screen")
+        try capture("Santa Elena on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -291,6 +293,9 @@ import SwiftUI
         for d in districts {
             state.input(.right)
             try check(state.exploreCode==d.code && state.arrivals.count==d.guides,"District guide picker")
+            let visible=state.destinationRange
+            try check(visible.count<=12 && visible.contains(state.focus) && ExploreStop.all[state.focus].code==d.code,
+                      "Explore picker hides the selected park "+d.code)
             for _ in 0..<d.guides {
                 guard let stop=state.selectedRegionStop,state.parkAtlas?.canGuide(stop.i)==true else {
                     throw ParkContentError.invalid("Unguideable start in guide picker")
@@ -433,9 +438,9 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
-        for island in [false,true] {
-            let codes=island ? DesertDistrict.islandTime.map(\.code):["SHEN","ABBT","LINN","GRSM"]
-            let visits=island ? codes:["SHEN","ABBT","LINN","SMKY"]
+        for series in [DesertDistrict.blueRidge,DesertDistrict.islandTime,DesertDistrict.bigBend] {
+            let visits=series.map(\.code)
+            let codes=visits.map { $0=="SMKY" ? "GRSM":$0 }
             for i in codes.indices {
                 let source=Course.all.firstIndex { $0.code==codes[i] }!
                 let next=i+1<codes.count
@@ -464,9 +469,9 @@ import SwiftUI
                     }
                 }
             }
-            try verifyTrip(island:island)
+            try verifyTrip(series)
         }
-        print("PASS • Eight series finish menus, solo departures and split continuation")
+        print("PASS • Twelve series finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }
 }

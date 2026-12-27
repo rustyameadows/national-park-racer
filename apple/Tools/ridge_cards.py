@@ -54,6 +54,7 @@ def main():
     parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
     parser.add_argument('--app',type=Path,default=APP)
     parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
+    parser.add_argument('--big-bend',action='store_true',help='Capture the Far West Texas itinerary')
     parser.add_argument('--island-time',action='store_true',help='Capture the four Island Time stops')
     parser.add_argument('--out',type=Path,default=ART)
     tests = parser.add_mutually_exclusive_group()
@@ -62,13 +63,13 @@ def main():
     tests.add_argument('--compare', action='store_true',
                        help='Check the decoded 4K images in --out without replacing cards (requires Pillow and NumPy)')
     args = parser.parse_args()
-    camera_file = PARKS / ('island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
+    camera_file = PARKS / ('big_bend' if args.big_bend else 'island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
     cameras = json.loads(camera_file.read_bytes())
     if ROOT in args.frames.resolve().parents or ROOT == args.frames.resolve():
         parser.error('Keep review frames outside the checkout')
     if shutil.which('cwebp') is None:
         parser.error('Install the WebP command-line tools first')
-    codes = {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
+    codes = {'BOQU','CHIS','ROSS','ELEN'} if args.big_bend else {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
     if set(cameras) != codes:
         parser.error('Incomplete district camera list')
     with TemporaryDirectory() as temp:

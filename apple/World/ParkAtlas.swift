@@ -104,25 +104,55 @@ struct ParkAtlas: @unchecked Sendable {
     struct RoadPoint: Sendable {
         let point:Point, heading:Double, name:String, kind:Int, distance:Double
     }
-    /// Island districts carry an indexed sheet at 2, 4 or 8 m. The full
+    /// Island and Texas districts carry an indexed relief sheet. The full
     /// overview remains available at every zoom. The route picker, loaded
     /// map and offscreen capture all read the same north-up pixels.
     private struct Paper: Decodable {
         let step:Int, palette:[UInt8], indices:ParkBlock
 
         func draw(_ content:ParkContent,_ bounds:SIMD4<Double>) throws -> CGImage {
-            let error=ParkContentError.invalid("Island Time atlas relief")
-            guard [2,4,8].contains(step),palette.count==768 else { throw error }
+            let error=ParkContentError.invalid("Regional atlas relief")
+            guard [2,4,8,16].contains(step),palette.count==768 else { throw error }
             let width=Int(bounds.z)/step, height=Int(bounds.w)/step
-            guard width*height==indices.size, width<=4096,height<=4096,
+            guard width*height==indices.size, width<=4608,height<=4096 else { throw error }
+            return try image(content.load(indices),width:width,height:height)
+        }
+        // The interactive sheet is much wider than the book. Put the actual
+        // 32 m horizon behind it, in a quieter tint outside the ink border.
+        // These pixels have no roads, hits or destinations of their own.
+        func distantRelief(_ content:ParkContent,code:String) throws -> (CGImage,CGRect) {
+            struct Header:Decodable { let horizon:RidgeGround.Manifest.Far }
+            let f=try JSONDecoder().decode(Header.self,from:content.manifest(code+"-ridge")).horizon
+            guard f.valid, f.unit==0.0625 else {throw ParkContentError.invalid("Atlas horizon")}
+            let field=try content.load(f.field)
+            let w=(f.width-1)/4,h=(f.depth-1)/4
+            var values=[UInt8](repeating:0,count:w*h)
+            field.withUnsafeBytes { raw in
+                let v=raw.bindMemory(to:UInt16.self)
+                for z in 0..<h {
+                    for x in 0..<w {
+                        let i=(4*z+2)*f.width+(4*x+2)
+                        let dx=Int(v[i+2])-Int(v[i-2])
+                        let dz=Int(v[i+2*f.width])-Int(v[i-2*f.width])
+                        let shade=7.5+7.5*tanh((0.82*Double(dx)+0.57*Double(dz))*(3.8/2048))
+                        let tint=min(3,max(0,(Int(v[i])-31808)/4800))
+                        values[z*w+x]=UInt8(16*tint+Int(shade.rounded()))
+                    }
+                }
+            }
+            let frame=CGRect(x:f.x,y:f.z,width:w*128,height:h*128)
+            return (try image(Data(values),width:w,height:h),frame)
+        }
+        private func image(_ pixels:Data,width:Int,height:Int) throws -> CGImage {
+            guard pixels.count==width*height, palette.count==768,
                   let rgb=CGColorSpace(name:CGColorSpace.sRGB),
                   let color=palette.withUnsafeBufferPointer({ values in
                       CGColorSpace(indexedBaseSpace:rgb,last:255,colorTable:values.baseAddress!)
-                  }),let data=CGDataProvider(data:try content.load(indices) as CFData),
+                  }),let data=CGDataProvider(data:pixels as CFData),
                   let image=CGImage(width:width,height:height,bitsPerComponent:8,bitsPerPixel:8,
                                   bytesPerRow:width,space:color,bitmapInfo:CGBitmapInfo(rawValue:0),
                                   provider:data,decode:nil,shouldInterpolate:true,intent:.defaultIntent)
-            else { throw error }
+            else { throw ParkContentError.invalid("Atlas image") }
             return image
         }
     }
@@ -144,6 +174,7 @@ struct ParkAtlas: @unchecked Sendable {
     let landmarks:[Landmark]
     let bounds:SIMD4<Double>, utm:SIMD3<Double>
     let outline:CGPath, extent:CGRect, relief:CGImage
+    let backdrop:(image:CGImage,frame:CGRect)?
     let reliefStep:Double
     var openingBounds:CGRect {
         if reliefStep<128 {
@@ -266,14 +297,16 @@ struct ParkAtlas: @unchecked Sendable {
         guard d.stops.allSatisfy({ path.contains(CGPoint(x:$0.x,y:$0.z),using:.evenOdd) }),
               d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) })
         else { throw error }
-        if district?.isIsland == true {
+        if district?.isIsland == true || district?.isBend == true {
             guard let paper=d.paper else { throw error }
             relief = try paper.draw(content,d.bounds)
             reliefStep=Double(paper.step)
+            backdrop = district?.isBend == true ? try paper.distantRelief(content,code:code) : nil
         } else {
             guard let image=SkullRockMap.relief(try content.load(d.ridges),width:cols*16+1,height:rows*16+1,step:128)
             else { throw error }
             relief=image
+            backdrop=nil
             reliefStep=128
         }
         let file = content.root.appendingPathComponent(code+"-guides.bin")

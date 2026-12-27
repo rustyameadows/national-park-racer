@@ -29,7 +29,7 @@ final class RidgeDraws {
         let earth,models: MTLRenderPipelineState
     }
     private let lake: Lake?
-    let waterLevel: Float
+    private let waterLevel: Float
     private let mountainHeight: Float
     private let volcanicRelief: Bool
     private let detail:RidgeGround.Relief?
@@ -38,6 +38,40 @@ final class RidgeDraws {
     private let patch, vertices, indices, objects: MTLBuffer
     private let fabric, habitat, basalt, strata, summit, flanks, canopy: MTLTexture
     private let cells: [Range]
+    private struct Window {
+        let rows: Swift.Range<Int>
+        let lower, upper: V3
+    }
+    private let windows: [Window]
+
+    /// Preserve atlas order so a culled window cannot reorder overlapping
+    /// meshes or break instance coalescing. Each interval bounds all eye
+    /// positions that could pass a member's existing far-distance test.
+    private static func windows(for cells: [Range], enabled: Bool) -> [Window] {
+        let inf = V3(repeating: .infinity)
+        if !enabled { return [Window(rows: cells.indices, lower: -inf, upper: inf)] }
+        var out = [Window]()
+        var first = 0
+        while first < cells.count {
+            let src = cells[first]
+            let infinite = src.far == 0
+            var low = inf, high = -inf, last = first
+            while last < cells.count && last-first < 256 {
+                let row = cells[last]
+                guard (row.far == 0) == infinite else { break }
+                if !infinite {
+                    if simd_abs(row.center-src.center).max() > 3800 { break }
+                    let radius = row.far.squareRoot()+0.25
+                    low = simd_min(low,row.center-radius)
+                    high = simd_max(high,row.center+radius)
+                }
+                last += 1
+            }
+            out.append(Window(rows: first..<last, lower: infinite ? -inf:low, upper: infinite ? inf:high))
+            first = last
+        }
+        return out
+    }
     private let areas: [Region]
     private let horizon: Region
     var instanceCount: Int { objects.length/64 }
@@ -77,7 +111,7 @@ final class RidgeDraws {
         }
         waterLevel=m.code == "HILO" ? 0.125 : -0.5
         mountainHeight=m.horizon.unit*32768+1
-        if m.code == "ABBT" || m.code == "HILO" {
+        if m.code == "ABBT" || m.code == "HILO" || district.isBend {
             func target(_ format:MTLPixelFormat) throws -> MTLTexture {
                 let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:1280,height:720,mipmapped:false)
                 spec.usage = format == .depth32Float ? [.renderTarget]:[.renderTarget,.shaderRead]
@@ -138,6 +172,7 @@ final class RidgeDraws {
             }
             return rows
         }
+        windows = Self.windows(for: cells, enabled: district.isBend)
         var grid=[UInt16]()
         for z in 0..<32 {
             for x in 0..<32 {
@@ -173,7 +208,7 @@ final class RidgeDraws {
                         }
                     }
                     let factor:Float=pitch==32 ? m.horizon.unit*0.5:0.03125
-                    limits.append(SIMD2(Float(hi+lo-65536)*factor,Float(hi-lo)*factor+8))
+                    limits.append(SIMD2(Float(hi+lo-65536)*factor,Float(hi-lo)*factor+(pitch==16 ? 130:8)))
                 }
             }
             let portals=low.x<=high.x ? I4(low.x,low.y,high.x,high.y):nil
@@ -190,16 +225,55 @@ final class RidgeDraws {
         } else { portal=hill }
     }
 
+    /// The Rio Grande descends across the map. Fit one local reflecting
+    /// plane to the closest wet posts for this eye. The weight goes to
+    /// zero at the edge of the search, so moving the window is continuous.
+    private func riverPlane(_ eye: V3, _ area: Region) -> SIMD2<Float>? {
+        let b=area.bounds
+        let columns=Int((b.z-b.x)/16)+1, rows=Int((b.w-b.y)/16)+1
+        let u=(eye.x-Float(b.x))/16, v=(eye.z-Float(b.y))/16
+        let x=Int(u), z=Int(v)
+        guard x >= -16, x < columns+16, z >= -16, z < rows+16 else { return nil }
+        let h=area.field.contents().assumingMemoryBound(to:UInt32.self)
+        var weight: Float=0, sum: Float=0, nearest: Float=256
+        for j in max(0,z-16)...min(rows-1,z+16) {
+            for i in max(0,x-16)...min(columns-1,x+16) {
+                let pixel=h[j*columns+i]
+                if pixel>>24 != 80 { continue }
+                let delta=SIMD2(Float(i)-u,Float(j)-v)
+                let d=simd_length_squared(delta)
+                if d>=256 { continue }
+                nearest=min(nearest,d)
+                let a=(1-d/256)/(1+d*0.25)
+                sum+=Float(Int(pixel&65535)-32768)*a*a
+                weight+=a*a
+            }
+        }
+        guard weight>0 else { return nil }
+        let level=sum/(16*weight)
+        let fade=min(1,(256-nearest)/105)*min(1,max(0,(240-(eye.y-level))/80))
+        guard fade>0,eye.y>level+0.01 else { return nil }
+        return SIMD2(level,fade)
+    }
+
     /// Mirror the current eye through the actual water plane. Both split
     /// views can reuse this target because each samples it before the next
     /// reflection is encoded on the same queue.
     func mirror(_ command:MTLCommandBuffer, clip:Matrix, eye:V3,
-                encode:(MTLRenderCommandEncoder)->Void) throws -> MTLTexture? {
-        guard let lake, eye.y > waterLevel+0.01 else { return nil }
-        let extent=waterLevel>0 ? V4(2200,0.3,1580,0):V4(213,0.3,211,0)
-        let m=clip.transpose.columns
-        for plane in [m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2] {
-            if dot(plane,V4(24,waterLevel,12,1))+dot(simd_abs(plane),extent)<0 { return nil }
+                encode:(MTLRenderCommandEncoder,Float,Float)->Void) throws -> MTLTexture? {
+        guard let lake else { return nil }
+        var level=waterLevel, gain: Float=1
+        if let area=areas.first, area.pitch==16 {
+            guard let plane=riverPlane(eye,area) else { return nil }
+            level=plane.x
+            gain=plane.y
+        } else {
+            guard eye.y > waterLevel+0.01 else { return nil }
+            let extent=waterLevel>0 ? V4(2200,0.3,1580,0):V4(213,0.3,211,0)
+            let m=clip.transpose.columns
+            for plane in [m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2] {
+                if dot(plane,V4(24,waterLevel,12,1))+dot(simd_abs(plane),extent)<0 { return nil }
+            }
         }
         let desc=MTLRenderPassDescriptor()
         desc.depthAttachment.texture=lake.depth
@@ -214,12 +288,12 @@ final class RidgeDraws {
             throw ParkContentError.invalid("Water reflection pass")
         }
         pass.label="Water • reflected shore"
-        encode(pass)
+        encode(pass,level,gain)
         pass.endEncoding()
         return lake.color
     }
 
-    func draw(_ e:MTLRenderCommandEncoder, clip:Matrix, eye:V3, shadow:Bool, race:Bool, mirror:Bool = false) {
+    func draw(_ e:MTLRenderCommandEncoder, clip:Matrix, eye:V3, shadow:Bool, race:Bool, mirror:Bool = false, plane:Float = 0) {
         e.setCullMode(.none)
         if !shadow {
             e.setFragmentTexture(fabric, index: 12)
@@ -243,6 +317,8 @@ final class RidgeDraws {
         e.setVertexBuffer(offsets ?? local.field,offset:0,index:5)
         var join=local.bounds
         e.setVertexBytes(&join,length:MemoryLayout<I4>.stride,index:6)
+        var attributeOffset=Int32(detail?.tags ?? 0)
+        e.setVertexBytes(&attributeOffset,length:4,index:7)
         let earth=mirror ? lake!.earth : shadow ? hillDepth:hill
         e.setRenderPipelineState(earth)
         // Adjacent 32×32 patches meet at the same parent triangle. The
@@ -266,11 +342,12 @@ final class RidgeDraws {
                 let r=Float(pitch*16)
                 if pitch<32 && !visible(V3(Float(x)+r,h.x,Float(z)+r),V3(r+1,h.y,r+1)) {return}
                 let d=max(abs(eye.x-Float(x)-r),abs(eye.z-Float(z)-r))-r
-                let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:d
+                let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:area.pitch==16 ? d*0.54:d
                 // Only descend below the regional 4 m grid in a populated
                 // 128 m cell. The shader uses the same page for both passes.
                 if pitch>1 && dist<60*Float(pitch) &&
-                    (pitch>area.pitch || (area.pitch==4 && detail?.active(x,z)==true)) {
+                    (pitch>area.pitch || (area.pitch==4 && detail?.active(x,z)==true) ||
+                     (area.pitch==16 && pitch>2 && (pitch>4 || detail?.active(x,z)==true))) {
                     let half=pitch/2,a=x+16*pitch,c=z+16*pitch
                     add(x,z,half,h);add(a,z,half,h);add(x,c,half,h);add(a,c,half,h)
                 } else if let cut, x<=cut.z,z<=cut.w,x+32*pitch>=cut.x,z+32*pitch>=cut.y {
@@ -347,24 +424,28 @@ final class RidgeDraws {
                     indexBufferOffset:start*4,instanceCount:instances,baseVertex:0,baseInstance:base)
             }
         }
-        for item in cells {
-            if (item.mode==1 && !race) || (item.mode==2 && race) { continue }
-            if mirror && item.center.y+item.half.y < waterLevel { continue }
-            let d=simd_distance_squared(item.center,eye)*(mirror && item.far>0 ? 1.9:1)
-            if d<item.near || (item.far>0 && d>=item.far) || !visible(item.center,item.half) { continue }
-            // Only a cluster intersecting the 5 m chase sphere needs the
-            // leaf opening. The bounds include all variants of its silhouette.
-            let trim = !shadow && !mirror && item.soft &&
-                (simd_abs(item.center-eye)-item.half).max()<5.1
-            if trim==cut && item.first==start && count==item.count && item.instance==base+instances {
-                instances+=item.quantity
-            } else {
-                send()
-                if trim != cut {
-                    e.setRenderPipelineState(trim ? screened:surface)
-                    cut=trim
+        for window in windows {
+            if (window.lower-eye).max()>0 || (eye-window.upper).max()>0 { continue }
+            for index in window.rows {
+                let item=cells[index]
+                if (item.mode==1 && !race) || (item.mode==2 && race) { continue }
+                if mirror && item.center.y+item.half.y < plane { continue }
+                let d=simd_distance_squared(item.center,eye)*(mirror && item.far>0 ? 1.9:1)
+                if d<item.near || (item.far>0 && d>=item.far) || !visible(item.center,item.half) { continue }
+                // Only a cluster intersecting the 5 m chase sphere needs the
+                // leaf opening. The bounds include all variants of its silhouette.
+                let trim = !shadow && !mirror && item.soft &&
+                    (simd_abs(item.center-eye)-item.half).max()<5.1
+                if trim==cut && item.first==start && count==item.count && item.instance==base+instances {
+                    instances+=item.quantity
+                } else {
+                    send()
+                    if trim != cut {
+                        e.setRenderPipelineState(trim ? screened:surface)
+                        cut=trim
+                    }
+                    start=item.first; count=item.count; base=item.instance; instances=item.quantity
                 }
-                start=item.first; count=item.count; base=item.instance; instances=item.quantity
             }
         }
         send()

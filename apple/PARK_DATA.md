@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.11.0
+# Park data coverage · Mac 0.12.0
 
 ## Districts in this build
 
@@ -18,6 +18,16 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Hilo Bay | HILO | 13 | 4 | 8,309 | 3.49 | 1.04 per lap |
 | Hawaiʻi Volcanoes | HAVO | 15 | 5 | 135,661 | 56.97 | 8.72 |
 | Chain of Craters Road | COCR | 14 | 4 | 174,190 | 73.16 | 14.61 |
+| Boquillas Canyon | BOQU | 15 | 4 | 353,362 | 148.41 | 5.50 |
+| Chisos Basin | CHIS | 15 | 4 | 167,743 | 70.45 | 6.28 |
+| Ross Maxwell Scenic Drive | ROSS | 15 | 4 | 133,246 | 55.96 | 7.82 |
+| Santa Elena Canyon | ELEN | 15 | 4 | 560,569 | 235.44 | 7.95 |
+
+## Far West Texas
+
+[Big Bend National Park](../geography/fieldwork/big-bend/README.md) has four local stages in one regional landscape. Each entrance uses the same 43 roads and paths, river, ridge contacts and 32 m horizon. The 60 arrivals include 16 guided routes. The two canyon departures share 254,368 positions in reverse order. Timing begins at a local grid. The 106.83 km through drive stays in Explore.
+
+[The production notes](../web/gpu/parks/big_bend/README.md) describe the west bridge deck, east tunnel, sparse relief, camera bearings and release measurements. Use `--require-big-bend` with [the Mac audit](Tools/check_coverage.py) to match the decoded timing, guide files, survey, 64 views and environmental clips. Each district has its own atlas header, return desk, five cases, 15 stamp locations and four photo briefs.
 
 ## Island Time
 

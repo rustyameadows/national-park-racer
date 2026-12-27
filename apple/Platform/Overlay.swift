@@ -88,7 +88,7 @@ struct Overlay: View {
         ZStack {
             if let panel = state.outings.panel {
                 switch panel {
-                case .roads: RoadTripsView(state:state,trips:state.outings.trips)
+                case .roads: RoadTripsView(state:state,trips:state.outings.trips,thumbnail:artwork)
                 case .book:
                     if let book = state.fieldbook { FieldbookView(state:state,book:book) }
                 default: OutingMenu(state:state,outing:state.outings)
@@ -147,7 +147,7 @@ struct Overlay: View {
                 let unit=min(g.size.width/1180,g.size.height/660)
                 VStack(alignment:.leading,spacing:0) {
                     HStack(spacing:12) {
-                        Image(systemName:leg.trip.id=="island-time" ? "water.waves":"leaf.fill").foregroundStyle(sun)
+                        Image(systemName:leg.trip.id=="far-west-texas" ? "sun.max.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill").foregroundStyle(sun)
                         Text(leg.trip.name.uppercased()).tracking(1.3)
                         Text("·  "+leg.label).foregroundStyle(sand)
                     }.font(deskFont(17)).padding(.horizontal,20).frame(height:46)
@@ -407,7 +407,7 @@ struct Overlay: View {
                     let c = Course.all[i]
                     Choice(state,i) {
                         VStack(spacing:0) {
-                            cover(c.photo).frame(height:60)
+                            cover(c.photo).frame(height:Course.all.count>5*Course.columns ? 48:60)
                             HStack(spacing:6) {
                                 if c.isStage { Image(systemName:"point.topleft.down.to.point.bottomright.curvepath.fill").font(.system(size:14,weight:.bold)) }
                                 Text(c.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.71)
@@ -844,6 +844,11 @@ private extension Overlay {
     }
     var destinations: some View {
         let site = state.exploringStop
+        let stops = ExploreStop.all
+        let selected = stops.firstIndex { $0.code == site.code } ?? 0
+        // Keep each four-stop trip together while preserving the original
+        // order, saved indices and single-step controller navigation.
+        let visible = state.destinationRange
         return VStack(spacing:14) {
             HStack { heading("Explore",state.district.map { "\($0.stops) stops  ·  \($0.guides) guided drives" } ?? "Choose a park and a starting point",icon:"mountain.2.fill"); roads }
             HStack(spacing:33) {
@@ -873,27 +878,42 @@ private extension Overlay {
                     }
                 }.frame(width:506)
                 VStack(spacing:2) {
-                    ForEach(ExploreStop.all.indices,id:\.self) { i in
+                    if visible.count < stops.count {
+                        HStack {
+                            Text("Destinations").font(deskFont(16))
+                            Spacer()
+                            Button { state.selectPark(visible.lowerBound-1-selected) } label: {
+                                Image(systemName:"chevron.left").frame(width:40,height:32)
+                            }.accessibilityLabel("Previous destinations")
+                            Text("\(visible.lowerBound+1)–\(visible.upperBound)  /  \(stops.count)")
+                                .font(deskFont(15)).monospacedDigit()
+                            Button { state.selectPark(visible.upperBound-selected) } label: {
+                                Image(systemName:"chevron.right").frame(width:40,height:32)
+                            }.accessibilityLabel("Next destinations")
+                        }.foregroundStyle(moss).padding(.leading,17)
+                    }
+                    ForEach(visible,id:\.self) { i in
                         let row = ExploreStop.all[i]
                         Choice(state,i) {
                             HStack(spacing:10) {
                                 let district=DesertDistrict.find(row.code)
-                                Image(systemName:district?.isIsland == true ? "water.waves":district != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:26)
+                                Image(systemName:district?.isBend == true ? "sun.max.fill":district?.isIsland == true ? "water.waves":district != nil ? "mountain.2.fill":i>1 ? "backpack.fill":"car.fill").frame(width:26)
                                 Text(row.code == "JOTR" ? "Joshua Tree atlas":row.title).font(fast(19)).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer()
                                 Text(row.park == "Hawaiʻi Volcanoes National Park" ? "Hawaiʻi Island":row.park).font(deskFont(16)).lineLimit(1).minimumScaleFactor(0.8).opacity(0.78)
                                 Image(systemName:site.code == row.code ? "checkmark.circle.fill":"circle")
-                            }.padding(.horizontal,16).frame(height:27).foregroundStyle(site.code == row.code ? ink:paper)
+                            }.padding(.horizontal,16).frame(height:30).foregroundStyle(site.code == row.code ? ink:paper)
                                 .background(site.code == row.code ? sun:spruce,in:RoundedRectangle(cornerRadius:14))
                         }
                     }
+                    Spacer(minLength:4)
                     journeyRow("Light",Conditions.times[state.trip.time]) { i in
                         state.trip.time = (state.trip.time+3+i)%3; state.saveTrip(state.trip)
                     }
                     journeyRow("Weather",state.conditions.title) { i in
                         state.trip.weather = (state.trip.weather+4+i)%4; state.saveTrip(state.trip)
                     }
-                }
+                }.frame(height:477,alignment:.top)
             }
             Spacer(minLength:0)
             HStack(spacing:23) {

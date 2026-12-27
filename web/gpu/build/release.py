@@ -16,7 +16,7 @@ import sys
 from native import PARKS, WALKS, HERE
 
 sys.path.insert(0,str(HERE.parent))
-from assetio import STAGES, RIDGE, MOUNTAINS, ISLANDS
+from assetio import STAGES, RIDGE, MOUNTAINS, ISLANDS, BIG_BEND
 
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
@@ -140,7 +140,7 @@ def deliver(src,out,*,ridge_root=None):
     # A bake replaces a complete trip, preserving other measured districts.
     # Never mask a missing member of a partially generated trip.
     sources={}
-    for trip in (MOUNTAINS, ISLANDS):
+    for trip in (MOUNTAINS, ISLANDS, BIG_BEND):
         for root in (ridge_root,src,HERE.parent/'bundles'):
             if root is not None and any((root/(t+'.json')).exists() for t in trip):
                 if not all((root/(t+'.json')).is_file() for t in trip):

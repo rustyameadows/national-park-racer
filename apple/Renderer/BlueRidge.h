@@ -62,6 +62,29 @@ static inline float ridgeFine(float2 xz,int4 shape,const device ushort* field,co
     float c=ridgeY(field,ij+int2(0,1),shape,4),d=ridgeY(field,ij+1,shape,4);
     return ridgeTriangle(a,b,c,d,fract(grid))+ridgeDetail(local,shape,extra);
 }
+// Big Bend carries 65 × 65 posts at 2 m, over 16 m parent triangles.
+// CPU contact in RidgeGround uses the same diagonal, datum and residuals.
+static inline int bendPage(float2 local,int4 shape,const device short* extra) {
+    int2 dims=(shape.zw-1)>>3,cell=int2(local)>>7;
+    if (any(local<0.f) || any(cell>=dims)) return -1;
+    int page=int(extra[cell.y*dims.x+cell.x])-1;
+    if (page<0) return -1;
+    int2 at=(int2(local)&127)>>1;
+    return page*4225+65*at.y+at.x;
+}
+static inline float ridgeSample(float2 xz,int4 shape,const device ushort* field,const device short* extra,int pitch) {
+    if (pitch!=16) return ridgeFine(xz,shape,field,extra);
+    float2 local=xz-float2(shape.xy),st=local*.0625f;
+    int2 ij=int2(floor(st));
+    float a=ridgeY(field,ij,shape,16),b=ridgeY(field,ij+int2(1,0),shape,16);
+    float c=ridgeY(field,ij+int2(0,1),shape,16),d=ridgeY(field,ij+1,shape,16);
+    float y=ridgeTriangle(a,b,c,d,fract(st));
+    int k=bendPage(local,shape,extra);
+    if (k<0) return y;
+    int2 dims=(shape.zw-1)>>3;
+    k+=dims.x*dims.y;
+    return y+ridgeTriangle(extra[k],extra[k+1],extra[k+65],extra[k+66],fract(local*.5f))*.015625f;
+}
 static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort* field,constant Frame& f,
                                 thread int2& ij,thread uint& pixel,const device short* extra,int4 bounds) {
     int2 uv=int2(id%33,id/33);
@@ -71,18 +94,18 @@ static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort
     float h=float(int(pixel&65535)-32768)*.0625f;
     if (tile.z<tile.w) {
         float2 point=float2(xz);
-        h=ridgeFine(point,shape,field,extra);
+        h=ridgeSample(point,shape,field,extra,tile.w);
         float2 offset=float2((uv & 1)*int2(1,-1)*tile.z);
-        float ratio=ridgeDistance(point,f.eye.xz,true)/float(tile.z);
+        float ratio=ridgeDistance(point,f.eye.xz,tile.w==4)*(tile.w==16 ? .54f:1.f)/float(tile.z);
         if (ratio>93.f && any(offset!=0.f)) {
-            float parent=.5f*(ridgeFine(point+offset,shape,field,extra)+ridgeFine(point-offset,shape,field,extra));
+            float parent=.5f*(ridgeSample(point+offset,shape,field,extra,tile.w)+ridgeSample(point-offset,shape,field,extra,tile.w));
             h=mix(h,parent,smoothstep(93.f,118.f,ratio));
         }
     } else if (tile.z<(tile.w==32 ? 128:32)) {
         // Odd vertices slide onto the two incident parent endpoints. The
         // diagonal agrees with the chassis sampler when both axes are odd.
         int2 offset=(uv & 1)*int2(1,-1)*(tile.z/tile.w);
-        float dist=ridgeDistance(float2(xz),f.eye.xz,tile.w==4 && f.race.x<=-11.f)/float(tile.z);
+        float dist=ridgeDistance(float2(xz),f.eye.xz,tile.w==4 && f.race.x<=-11.f)*(tile.w==16 ? .54f:1.f)/float(tile.z);
         // Keep the shared 32 m posts fixed on every side of the local
         // survey even as the camera crosses the far side of the park.
         if (tile.w==32) {
@@ -96,12 +119,13 @@ static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort
     }
     // Hawaiʻi spans sea level to more than 4,000 m. The distant
     // sheet uses quarter-metres and the close surface retains 1/16 m.
-    if (tile.w==32 && f.race.x<=-9.f) h*=4.f;
+    if (tile.w==32 && f.race.x<=-9.f && f.race.x>=-12.f) h*=4.f;
     return float3(float(xz.x),h,float(xz.y));
 }
 vertex RidgeOut ridgeHeight(uint id [[vertex_id]],uint group [[instance_id]],const device ushort* field [[buffer(0)]],
                             constant Frame& f [[buffer(1)]],constant int4* tiles [[buffer(2)]],constant int4& shape [[buffer(3)]],
-                            const device short* extra [[buffer(5)]],constant int4& bounds [[buffer(6)]]) {
+                            const device short* extra [[buffer(5)]],constant int4& bounds [[buffer(6)]],
+                            constant int& attributes [[buffer(7)]]) {
     int4 t=tiles[group];
     int2 ij; uint pixel;
     float3 p=ridgePoint(id,t,shape,field,f,ij,pixel,extra,bounds);
@@ -109,30 +133,34 @@ vertex RidgeOut ridgeHeight(uint id [[vertex_id]],uint group [[instance_id]],con
     int2 x=int2(k,0),z=x.yx;
     float dx=ridgeY(field,ij-x,shape,w)-ridgeY(field,ij+x,shape,w);
     float dz=ridgeY(field,ij-z,shape,w)-ridgeY(field,ij+z,shape,w);
-    if (w==32 && f.race.x<=-9.f) { dx*=4.f; dz*=4.f; }
+    if (w==32 && f.race.x<=-9.f && f.race.x>=-12.f) { dx*=4.f; dz*=4.f; }
     if (t.z<w) {
         float2 sx=float2(t.z,0),sz=sx.yx;
-        dx=ridgeFine(p.xz-sx,shape,field,extra)-ridgeFine(p.xz+sx,shape,field,extra);
-        dz=ridgeFine(p.xz-sz,shape,field,extra)-ridgeFine(p.xz+sz,shape,field,extra);
-        float ratio=ridgeDistance(p.xz,f.eye.xz,true)/float(t.z);
+        dx=ridgeSample(p.xz-sx,shape,field,extra,w)-ridgeSample(p.xz+sx,shape,field,extra,w);
+        dz=ridgeSample(p.xz-sz,shape,field,extra,w)-ridgeSample(p.xz+sz,shape,field,extra,w);
+        float ratio=ridgeDistance(p.xz,f.eye.xz,w==4)*(w==16 ? .54f:1.f)/float(t.z);
         if (ratio>93.f) {
             float weight=smoothstep(93.f,118.f,ratio);
-            dx=mix(dx,.5f*(ridgeFine(p.xz-2*sx,shape,field,extra)-ridgeFine(p.xz+2*sx,shape,field,extra)),weight);
-            dz=mix(dz,.5f*(ridgeFine(p.xz-2*sz,shape,field,extra)-ridgeFine(p.xz+2*sz,shape,field,extra)),weight);
+            dx=mix(dx,.5f*(ridgeSample(p.xz-2*sx,shape,field,extra,w)-ridgeSample(p.xz+2*sx,shape,field,extra,w)),weight);
+            dz=mix(dz,.5f*(ridgeSample(p.xz-2*sz,shape,field,extra,w)-ridgeSample(p.xz+2*sz,shape,field,extra,w)),weight);
         }
-    } else if (w==4 && t.z<32 && f.race.x<=-11.f) {
-        float ratio=ridgeDistance(p.xz,f.eye.xz,true)/float(t.z);
+    } else if ((w==16 || (w==4 && f.race.x<=-11.f)) && t.z<32) {
+        float ratio=ridgeDistance(p.xz,f.eye.xz,w==4)*(w==16 ? .54f:1.f)/float(t.z);
         if (ratio>93.f) {
             float weight=smoothstep(93.f,118.f,ratio);
             dx=mix(dx,.5f*(ridgeY(field,ij-2*x,shape,w)-ridgeY(field,ij+2*x,shape,w)),weight);
             dz=mix(dz,.5f*(ridgeY(field,ij-2*z,shape,w)-ridgeY(field,ij+2*z,shape,w)),weight);
         }
     }
+    if (w==16 && t.z<=16) {
+        int data=bendPage(p.xz-float2(shape.xy),shape,extra);
+        if (data>=0) pixel=(uint(ushort(extra[attributes+data]))<<16)|(pixel&65535u);
+    }
     uint tag=pixel>>24;
-    half trees=half((pixel>>21)&7)/7.h;
+    half trees=w==32 && f.race.x==-13.f ? 0.h:half((pixel>>21)&7)/7.h;
     half shade=w==32 ? 0.h:half((pixel>>16)&31)/31.h;
     return {landscapeClip(f,p),p,half3(normalize(float3(dx,2*t.z,dz))),half3(trees,half(tag==4),half(tag==80)),
-        p.xz,shade,half(tag==70),13};
+        p.xz,shade,half(tag==70 && (w!=16 || t.z<=4)),13};
 }
 vertex float4 ridgeHeightDepth(uint id [[vertex_id]],uint group [[instance_id]],const device ushort* field [[buffer(0)]],
                             constant Frame& f [[buffer(1)]],constant int4* tiles [[buffer(2)]],constant int4& shape [[buffer(3)]],
@@ -200,6 +228,7 @@ vertex float4 ridgeModelDepth(uint id [[vertex_id]],uint index [[instance_id]],c
     return f.sunView*float4(ridgePlacement(objects[index],vertices[id],f,ground,shape,extra),1);
 }
 static float3 mountainSky(float3 d,constant Frame& f) {
+    if (f.race.x==-13.f) return bendSky(d,f);
     if (f.race.x<=-9.f) return islandSky(d,f);
     float h=max(0.f,d.y);
     float facing=saturate(dot(d,f.sun.xyz));
@@ -247,6 +276,7 @@ static float3 hollows(float3 c,float distance,float3 direction,constant Frame& f
 }
 
 static float3 ridgeAir(float3 c,float distance,float3 direction,constant Frame& f,float region) {
+    if (region==-13.f) return bendAir(c,distance,direction,f);
     if (region<=-9.f) return islandAir(c,distance,direction,f,region);
     float light=pow(saturate(dot(direction,f.sun.xyz)),5.f);
     float3 blue=mix(float3(.086,.197,.436),float3(.427,.495,.652),light);
@@ -281,22 +311,24 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         texture2d<float> lava [[texture(15)]],texture2d<float> strata [[texture(16)]],
         texture2d<float> summit [[texture(17)]],texture2d<float> flanks [[texture(18)]],
         texture2d<float> canopy [[texture(19)]]) {
-    bool island=ridgeStyle<=-9.f;
+    bool texas=ridgeStyle==-13.f;
+    bool island=ridgeStyle<=-9.f && !texas;
     float3 p=a.p, toEye=f.eye.xyz-p;
     float d=max(.01f,length(toEye));
     float3 n=normalize(float3(a.normal)+1e-7f),v=toEye/d,s=f.sun.xyz;
     uint k=ridgeTerrain ? 13u:a.material;
     // 33 and 34 belong to the riverbed and pit. Only paving carries
     // the encoded half-width and lateral road coordinate (routes.py).
-    uint paint=island && k>=40u && k<=43u ? k:0u;
+    uint paint=(island || texas) && k>=40u && k<=43u ? k:0u;
     float halfWidth=3.f+round(float(a.edge)*255.f)*.01f;
     if (paint) k=2;
     // The surface has a definite upward normal. A silhouette crossing
     // the camera ray must not invert lighting on the whole triangle.
     if (ridgeStyle==-9.f && k==32) n=n.y<0 ? -n:n;
-    else if ((k!=13 || !island) && dot(n,v)<0) n=-n;
+    else if ((k!=13 || (!island && !texas)) && dot(n,v)<0) n=-n;
     bool mirror=ridgeMirror;
-    if (ridgeMirror && (k==7 || k==27 || k==28 || p.y<(ridgeStyle== -10.f ? .13f:-.49f))) discard_fragment();
+    float mirrorFloor=texas ? f.bodyOffset.x+.012f:(ridgeStyle== -10.f ? .13f:-.49f);
+    if (ridgeMirror && (k==7 || k==27 || k==28 || p.y<mirrorFloor || (texas && ridgeTerrain && a.color.b>.18h))) discard_fragment();
     // A bush is soft cover, so wheel probes can pass through it. Give the
     // attached chase view a short near plane for leaves between eye and kart.
     // Preserve the full silhouettes in shadow maps, reflections and photos.
@@ -320,7 +352,10 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     bool road=(k>=2 && k<=4) || k==16;
     if (ridgeTerrain) {
         if (ridgeTrim && a.edge>.064h) discard_fragment();
-        if (island) {
+        if (texas) {
+            base=bendRock(p,n,d,tint,grain,cloud,stone,habitat,canopy);
+            if (!mirror && tint.z>.12f) bendWater(base,emit,n,p,s,v,tint.z,f,stone,lake);
+        } else if (island) {
             base=islandSurface(p,n,d,tint,grain,cloud,variation,ridgeStyle,habitat,fabric,stone,lava,strata,summit,flanks);
         } else {
         float woodlot=tint.x;
@@ -363,6 +398,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         }
         }
         float baked=float(a.seed);
+        if (texas) baked*=.66f;
         base*=1.-baked*(.53+.2*smoothstep(42.,108.,d));
         ao=1.-.38*baked;
     } else if (k==2 || k==3 || k==6 || k==16) {
@@ -379,16 +415,24 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         float litter=saturate((fall.a-.285)*2.35)*saturate(.065+1.31*puffs);
         float3 leaf=mix(float3(.472,.086,.014),float3(.792,.413,.049),fall.b);
         base*=1.-.136*puffs;
-        if (!island) base=mix(base,leaf,litter);
+        if (texas) {
+            float sand=puffs*saturate(litter*.51f+.4f*cloud.b);
+            base=mix(base,float3(.42,.27,.14),sand*(k==2 ? .24f:.78f));
+        } else if (!island) base=mix(base,leaf,litter);
         else if (k==3) base=mix(base,float3(.179,.141,.067),litter*.19);
         if (k==2 || k==16) {
             float glow=.5+.5*cos((uv.y-9090.)*.448799f);
             float inBore=float(ridgeStyle== -5.f)*smoothstep(9081.,9094.,uv.y)*(1.-smoothstep(9267.,9282.,uv.y));
             emit+=inBore*(.23+.81*margin)*glow*glow*float3(.233,.127,.033);
         }
-        if (ridgeStyle<=-11.f && (k==3 || (k==6 && a<2.96f))) {
+        if (island && ridgeStyle<=-11.f && (k==3 || (k==6 && a<2.96f))) {
             float3 grit=stone.sample(basaltGrain,q*2.23f).rgb;
             base=cinderPath(p,n,d,a,grain,cloud,base,k==6,lava)*(.664f+.721f*grit.g);
+        }
+        if (texas && (k==2 || k==16)) {
+            float nearBore=smoothstep(29815.f,29826.f,uv.y)*(1.f-smoothstep(29909.f,29921.f,uv.y));
+            nearBore*=smoothstep(24500.f,28000.f,p.x);
+            emit+=nearBore*(.064f+.043f*cos((uv.y-29828.f)*.448799f))*float3(.97,.56,.23);
         }
         if (ridgeStyle==-9.f && k==3)
             forestTread(base,emit,n,p,v,s,d,uv,streak,fall,grain,cloud,stone);
@@ -396,7 +440,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
             float wear=clamp(.964f+variation*.56f+.37f*(speck-.45f)+.12f*(streak-.5f),.51f,1.17f);
             base=islandPaint(base,paint,halfWidth,uv,wear);
         }
-        if (ridgeStyle<=-11.f && (k==2 || k==16)) {
+        if (island && ridgeStyle<=-11.f && (k==2 || k==16)) {
             base=islandPavement(base,p,a,d,grain,cloud,fall,streak,speck,k,habitat);
         }
         if (island && ridgeStyle==-10.f) {
@@ -452,7 +496,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
                                                gradient2d(grainX*float2(1.282f,4.65f),grainY*float2(1.282f,4.65f))).rgb;
                 float light=1.f+.62f*(strip.g-.48f)+.54f*(pores.r-.461f)+.52f*(shade-.5f);
                 float wear=smoothstep(.34f,.784f,patch.g+.69f*(strip.r-.41f));
-                if (ridgeStyle<=-11.f) {
+                if (island && ridgeStyle<=-11.f) {
                     base=mix(base*float3(.663,.88,1.11),float3(.147,.101,.066),.36f*wear);
                     float u=abs(uv.x);
                     float rail=smoothstep(1.81f,2.76f,u);
@@ -608,6 +652,17 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
                     +fabric.sample(repeatLinear,uvw.zx)*mask.y;
         float accents=fabric.sample(repeatLinear,(p.xy+p.z*float2(.93,.47))*.017).g;
         base*=.26+.47*stitch.b+.31*(grain.r-.5)+.59*stitch.g+.32*accents;
+        if (texas) {
+            // Dusky pinyon and wind-scoured cottonwood. Keep blossoms
+            // and waxy leaves separate from the broad crowns.
+            float glade=saturate(.64f+n.y*.49f);
+            float tip=smoothstep(.34f,.88f,stitch.b+.38f*(stitch.a-.42f));
+            float3 leaf=mix(float3(.512,.686,.889),float3(.98,1.015,.869),glade);
+            base*=leaf*(.67f+.42f*tip+.35f*(stitch.g-.5f));
+            if (k!=12) base*=float3(.62,.791,.915);
+            emit=base*float3(.159,.179,.086)*(.23f+.77f*back)*glade;
+            ao=.636f+.418f*glade;
+        } else {
         if (k==0) {
             base*=mix(float3(.78,.61,.56),float3(1.26,1.16,1.03),saturate(.69*stitch.r+.51*accents));
             base*=.72+.39*saturate(.31+n.y);
@@ -636,6 +691,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         }
         if (island && !mirror)
             islandFoliage(base,emit,n,p,v,s,d,tint,stitch,grain,cloud,k,canopy);
+        }
     } else if (island && (k==37 || k==38)) {
         // Local facade coordinates from bayview.py. Keep the tall covered
         // galleries, window groups and eave shadows readable across Hilo Bay.
@@ -797,6 +853,16 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     vis*=1.-saturate(f.weather.w*1.05+.15*f.weather.x);
     float3 ambient=mix(float3(.219,.148,.099),float3(.244,.326,.435),saturate(.54+n.y*.54));
     float3 sun=float3(1.30,1.09,.83)*vis*wrapped;
+    if (texas) {
+        float east=smoothstep(24400.f,33400.f,p.x);
+        float wall=(1.f-smoothstep(-32400.f,-30700.f,p.x));
+        float low=1.f-smoothstep(-144.f,110.f,p.y);
+        float shade=max(wall*low,east*(1.f-smoothstep(-225.f,-86.f,p.y))*.39f);
+        shade*=1.f-smoothstep(.3f,.66f,s.y);
+        sun*=1.f-.83f*shade;
+        ambient=mix(float3(.188,.117,.108),float3(.204,.296,.453),saturate(.56f+.5f*n.y));
+        sun*=float3(1.045,.992,.964);
+    }
     float3 c=base*(ambient*ao+sun)+emit;
     if (ridgeStyle==-9.f && (k==0 || k==12 || k==18 || k==19 || k==30)) {
         // The recess below each lip receives reflected light from the

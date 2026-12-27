@@ -23,7 +23,11 @@ struct ExploreStop: Sendable {
         .init(code:"AKAK",title:"ʻAkaka Falls",park:"Hāmākua Coast",note:"Fern gully, two stream crossings and the falls balcony"),
         .init(code:"HILO",title:"Hilo Bay",park:"Waiākea Peninsula",note:"Waihonu Pond, Mokuʻola and the shade of Banyan Drive"),
         .init(code:"HAVO",title:"Hawaiʻi Volcanoes",park:"Hawaiʻi Volcanoes National Park",note:"Crater Rim Drive and the trail across Kīlauea Iki"),
-        .init(code:"COCR",title:"Chain of Craters Road",park:"Hawaiʻi Volcanoes National Park",note:"Maunaulu, Hōlei Pali and the waves at the end of the road")
+        .init(code:"COCR",title:"Chain of Craters Road",park:"Hawaiʻi Volcanoes National Park",note:"Maunaulu, Hōlei Pali and the waves at the end of the road"),
+        .init(code:"BOQU",title:"Boquillas Canyon",park:"Big Bend National Park",note:"River bluff, village tunnel and the drive to Santa Elena"),
+        .init(code:"CHIS",title:"Chisos Basin",park:"Big Bend National Park",note:"Panther Pass, Lost Mine and Window View"),
+        .init(code:"ROSS",title:"Ross Maxwell Scenic Drive",park:"Big Bend National Park",note:"Sotol Vista, Mule Ears and the descent to Castolon"),
+        .init(code:"ELEN",title:"Santa Elena Canyon",park:"Big Bend National Park",note:"The riverbank, canyon overlook and Old Maverick loop")
     ]
 }
 
@@ -256,6 +260,10 @@ struct FieldJournal: Codable, Equatable {
         case "AKAK": "Park entrance"
         case "HILO": "Garden"
         case "HAVO","COCR": "Devastation Trail"
+        case "BOQU": "Boquillas trailhead"
+        case "CHIS": "Chisos Basin"
+        case "ROSS": "Sotol Vista"
+        case "ELEN": "Santa Elena trailhead"
         default: "Hidden Valley"
         }
     }
@@ -288,6 +296,10 @@ struct FieldJournal: Codable, Equatable {
         case "HILO": first=[0,7,11]; patches=["Seawall","Red bridge","Mokuʻola"]
         case "HAVO": first=[2,6,9]; patches=["Crater floor","Rim trail","Steam"]
         case "COCR": first=[3,7,5]; patches=["Kealakomo","Pali","Surf"]
+        case "BOQU": first=[4,1,6]; patches=["River bluff","Canyon light","Village"]
+        case "CHIS": first=[0,2,8]; patches=["Casa Grande","Panther Pass","Window"]
+        case "ROSS": first=[9,7,3]; patches=["Sotol","Tule Mountain","Mule Ears"]
+        case "ELEN": first=[5,11,1]; patches=["Canyon shade","Creek","Cottonwood"]
         case "YOSE":
             first = [2,0,3]; patches = ["Half Dome","Meadow bloom","Merced River"]
         case "OLYM":
@@ -1757,6 +1769,110 @@ extension ExploreSession {
 // format as the original fieldbook. Each search is tied to a named stop.
 extension ExploreSession {
     static let mountainLetters:[String:[RangerCase]] = [
+        "BOQU":[
+            RangerCase(site:0,kind:3,place:"River overlook",icon:"binoculars.fill",
+                title:"A moving speck",visitor:"Nora Ives",
+                letter:"We thought a black speck on the pale cliff was a hole until it spread its wings. I left my binoculars where I passed them to June.",
+                clue:"Follow the spur toward the river. Look on the right, a little before the bluff.",
+                thanks:"June saw it again on our way back. This time I had the first look.",patch:"Black wings"),
+            RangerCase(site:1,kind:1,place:"Village overlook",icon:"waterbottle.fill",
+                title:"The far windows",visitor:"Luis Reyes",
+                letter:"My little brother was counting bright windows across the river. We lost count twice and came home a canteen short.",
+                clue:"Walk back around the village loop. The blue canteen is on the inside edge.",
+                thanks:"He wanted you to know he counted twelve.",patch:"Across the bend"),
+            RangerCase(site:2,kind:6,place:"Canyon trailhead",icon:"safari.fill",
+                title:"North of the gap",visitor:"Zoe Chen",
+                letter:"I had a brass compass in my shirt pocket when I leaned down to lace a boot. There’s a long scratch across its lid.",
+                clue:"Start on the trailhead loop. Search the right side beyond the path down to the river.",
+                thanks:"That scratch points north if I hold it just right.",patch:"True north"),
+            RangerCase(site:3,kind:2,place:"Canyon floor",icon:"camera.fill",
+                title:"The second echo",visitor:"Ed Bell",
+                letter:"My daughter took a picture of me shouting hello at the wall. I went back for one more echo and left our red camera.",
+                clue:"Follow the canyon path down. Look on the left where the grade flattens beside the water.",
+                thanks:"All the pictures came out, even the one of her boots.",patch:"Echo wall"),
+            RangerCase(site:4,kind:10,place:"Rio Grande Village",icon:"fork.knife",
+                title:"Peach season",visitor:"Inez Soto",
+                letter:"The lunch tin has a painted peach on it. Someone told us to listen for owls. The tin was on my lap when we heard one.",
+                clue:"Circle the village campground. Look near the right verge after the first bend.",
+                thanks:"The lid still makes a wonderful little drum.",patch:"Peach moon")],
+        "CHIS":[
+            RangerCase(site:0,kind:0,place:"Oak woodland",icon:"sun.max.fill",
+                title:"The first cool spot",visitor:"Mara Vidal",
+                letter:"I hung my hat up as soon as we hit shade. I kept thinking how nice the wind felt, all the way into the basin.",
+                clue:"Go uphill from Oak woodland. Look along the left shoulder under the trees.",
+                thanks:"The hat has a leaf tucked in the brim. I’m keeping it.",patch:"Oak leaf"),
+            RangerCase(site:1,kind:7,place:"Panther Pass",icon:"pencil.and.outline",
+                title:"Rock castle",visitor:"Otto Lane",
+                letter:"My sketchbook has six versions of Casa Grande. I finally got the shape of the top right, then shut the book and walked away.",
+                clue:"Return from the pass toward the first hairpin. Look beside the shoulder nearest the rock.",
+                thanks:"You found the one drawing I’d have missed.",patch:"Casa Grande"),
+            RangerCase(site:2,kind:4,place:"Lower Basin",icon:"cloud.rain.fill",
+                title:"A dry afternoon",visitor:"Hazel Nash",
+                letter:"I put my rain pack down beside the lower road to look back at the pass. Then the sun came out and I forgot it.",
+                clue:"Take the lower road downhill. Check the right edge just beyond the Lower Basin stop.",
+                thanks:"It started raining as soon as I put it back on.",patch:"Basin shower"),
+            RangerCase(site:3,kind:11,place:"Basin path",icon:"teddybear.fill",
+                title:"A bear in the woods",visitor:"Leo, age six",
+                letter:"Bea wanted to walk the little path by herself. She is brown and her sweater is green. I think she got tired.",
+                clue:"Take the path from the basin toward the loop. Look just off the left edge.",
+                thanks:"She told me she could see you coming the whole time.",patch:"Bea’s trail"),
+            RangerCase(site:4,kind:5,place:"Window View",icon:"cup.and.saucer.fill",
+                title:"The last sip",visitor:"Alice Talley",
+                letter:"I drew the outline of the Window on my camp mug. I held it up against the gap and leaned over to show Dad.",
+                clue:"Follow the short loop to Window View. The mug is near the right edge of the path.",
+                thanks:"Dad says the mug has the better view at breakfast.",patch:"Window light")],
+        "ROSS":[
+            RangerCase(site:0,kind:3,place:"Sotol Vista",icon:"binoculars.fill",
+                title:"A notch in the wall",visitor:"Tess Hall",
+                letter:"I found the canyon in my binoculars. Then someone asked how far away it was and I put them down to read the sign.",
+                clue:"Walk back along the western part of the Sotol loop. Check the edge nearest the view.",
+                thanks:"Now my friend can see the notch too.",patch:"Far wall"),
+            RangerCase(site:1,kind:7,place:"Tule Mountain",icon:"pencil.and.outline",
+                title:"Two profiles",visitor:"Mina Cho",
+                letter:"Kit Mountain is on the front of my page and Tule Mountain is on the back. I kept turning it over and dropped the whole book.",
+                clue:"Continue around the loop from the Tule Mountain view. Search the left shoulder.",
+                thanks:"I’ll have to find a longer sheet of paper.",patch:"Tule blue"),
+            RangerCase(site:2,kind:8,place:"Double back",icon:"flashlight.on.fill",
+                title:"Amber light",visitor:"Joanne Pike",
+                letter:"Our lantern slipped out when we stopped just before the big downhill bend. It still had its amber light on.",
+                clue:"Go downhill toward Double back. Look to the right just above the first sharp curve.",
+                thanks:"It glows like a tiny sunset inside our tent.",patch:"Amber bend"),
+            RangerCase(site:3,kind:1,place:"Burro Mesa",icon:"waterbottle.fill",
+                title:"A cold drink",visitor:"Cal Smith",
+                letter:"I set the blue canteen down to shake out my shoes at Burro Mesa. There was enough gravel to fill a cup.",
+                clue:"Turn back along the spur from the pouroff. Check the edge of the road near the Burro Mesa stop.",
+                thanks:"My brother saved me the last of the ice.",patch:"Mesa spring"),
+            RangerCase(site:4,kind:0,place:"Mule Ears",icon:"sun.max.fill",
+                title:"Two tall ears",visitor:"Penny James",
+                letter:"My sun hat has two little dents in its crown. We stood on the loop lining them up with the peaks and a gust did the rest.",
+                clue:"Follow the loop beyond the Mule Ears view. Look on the right for the brim.",
+                thanks:"Both dents are still there.",patch:"Twin peaks")],
+        "ELEN":[
+            RangerCase(site:0,kind:7,place:"Dorgan–Sublett",icon:"pencil.and.outline",
+                title:"Field lines",visitor:"Amado Ortiz",
+                letter:"My notebook has a sketch of the old fields above the floodplain. I put it down to get the angle of the terraces.",
+                clue:"Follow the Dorgan–Sublett path a few steps past the stop. Search the side of the trail facing the river.",
+                thanks:"There’s space on the last page for a map of the way back.",patch:"Field lines"),
+            RangerCase(site:1,kind:10,place:"River landing",icon:"fork.knife",
+                title:"River lunch",visitor:"Mary West",
+                letter:"I packed two sandwiches in a blue lunch tin. After we ate, I set the tin down beside the gravel road and took a walk.",
+                clue:"From River landing head back up the short spur. Check the verge before you reach the through road.",
+                thanks:"Now the tin holds our postcards.",patch:"Gravel bar"),
+            RangerCase(site:2,kind:2,place:"Canyon overlook",icon:"camera.fill",
+                title:"Rim light",visitor:"Talia Bell",
+                letter:"The last bit of sun lit the top of the cliff like a match. My red camera was sitting beside me when the shadow reached the rim.",
+                clue:"At the canyon overlook, follow the loop and search the left edge near the wall.",
+                thanks:"The last frame was worth the wait.",patch:"Rim light"),
+            RangerCase(site:3,kind:11,place:"Canyon trailhead",icon:"teddybear.fill",
+                title:"Tiny ranger",visitor:"Milo, age eight",
+                letter:"My bear has a little paper badge. He wanted to help at the window so I sat him down near the trail sign.",
+                clue:"Follow the Santa Elena parking loop toward the river path. Look on the right before the turn.",
+                thanks:"He says his first shift went very well.",patch:"Tiny ranger"),
+            RangerCase(site:4,kind:5,place:"Terlingua Creek",icon:"cup.and.saucer.fill",
+                title:"A line of green",visitor:"Beth Green",
+                letter:"My camp mug was on the gravel when a leaf floated past. I followed it along the bank until it slipped into the shade.",
+                clue:"Walk to the end of the path by Terlingua Creek. Check the left side near the gravel bar.",
+                thanks:"I’m having my tea by the window and watching the trees.",patch:"Creek shade")],
         "AKAK":[
             RangerCase(site:0,kind:3,place:"Kahūnā Falls",icon:"binoculars.fill",
                 title:"Two white threads",visitor:"Lani Kato",

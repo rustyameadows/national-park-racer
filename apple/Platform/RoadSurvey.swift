@@ -8,22 +8,28 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case falls = "akaka-falls", bay = "hilo-bay", summit = "hawaii-volcanoes", coast = "chain-of-craters"
 
+    case boquillas = "boquillas-canyon", chisos = "chisos-basin", ross = "ross-maxwell", elena = "santa-elena-canyon"
+
     var index:Int { Self.allCases.firstIndex(of:self)! }
-    var island:Bool { index>=7 }
+    var island:Bool { (7...10).contains(index) }
+    var bend:Bool { index>=11 }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
-        "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road"][index] }
+        "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
+        "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
         "Hāmākua Coast · Rainforest loop","Waiākea Peninsula · Liliʻuokalani Gardens",
-        "Hawaiʻi Volcanoes · Summit","Hawaiʻi Volcanoes · Hōlei Pali to the Pacific"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16][index] }
+        "Hawaiʻi Volcanoes · Summit","Hawaiʻi Volcanoes · Hōlei Pali to the Pacific",
+        "Big Bend National Park · Texas","Big Bend National Park · Texas",
+        "Big Bend National Park · Texas","Big Bend National Park · Texas"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -108,6 +114,35 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(10674,"Coastal plain","Look back inland at the wall of the pali."),
              Stop(12574,"Pacific shore","Follow the edge of the lava above the breaking waves."),
              Stop(14614,"Coastal finish","The timed stage ends before the turnaround. Continue to the bluff in Explore.")]
+        case .boquillas:
+            [Stop(0,"East road","Start just east of the Rio Grande Village junction."),
+             Stop(960,"Low ridge","A run of shallow rises hides the next dip."),
+             Stop(2850,"Limestone crest","The ledges across the river come into view."),
+             Stop(3670,"Village overlook","Look for the short loop on the river side."),
+             Stop(4153,"River bluff","In Explore, take the spur for a view toward the canyon."),
+             Stop(5500,"Boquillas","The finish sits above the trailhead loop.")]
+        case .chisos:
+            [Stop(0,"Green Gulch","Start the long climb toward the trees."),
+             Stop(2890,"Woodland","The road steepens as the hillside closes in."),
+             Stop(4515,"First hairpin","Slow before the sharp bend beneath the pass."),
+             Stop(4860,"Panther Pass","Find the Lost Mine path opposite Casa Grande."),
+             Stop(5230,"Switchbacks","Brake early for two descending hairpins."),
+             Stop(6280,"Basin rim","Explore the separate Window View loop below the finish.")]
+        case .ross:
+            [Stop(0,"High grass","Climb the last rise to Sotol Vista."),
+             Stop(1961,"Sotol Vista","The canyon mouth lies almost fifteen miles west of the lookout."),
+             Stop(3460,"First bend","Follow the first of two descending curves."),
+             Stop(3875,"Double back","The turn opens into a long downhill straight."),
+             Stop(7155,"Burro Mesa","The turnoff leads to a path into the box canyon."),
+             Stop(7820,"Lower bench","Continue to Mule Ears and Castolon in Explore.")]
+        case .elena:
+            [Stop(0,"River terrace","Follow the floodplain west from Castolon."),
+             Stop(458,"Dry crossing","A short bridge carries the road over the wash."),
+             Stop(3623,"Dorgan–Sublett","A trail leaves the road here above the river."),
+             Stop(5423,"River landing","In Explore, follow the gravel spur into the trees."),
+             Stop(7205,"Canyon overlook","Look up to see where the river cuts through the escarpment."),
+             Stop(7492,"Old Maverick","The gravel road circles back to the top of Ross Maxwell."),
+             Stop(7950,"Santa Elena","Follow the footpath from the parking loop to the riverbank.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

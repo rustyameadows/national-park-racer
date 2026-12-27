@@ -1,8 +1,8 @@
 # Big Bend National Park · Far West Texas
 
-[Park archive](../README.md) · [Itinerary](../../../docs/road-trips/research/trip/far-west-texas/brief.md) · [Explore](../../../docs/road-trips/research/area/big-bend/brief.md) · [Local book](http://127.0.0.1:4178/world/trips/far-west-texas/) · [Study index](study.json)
+[Park archive](../README.md) · [Itinerary](../../../docs/road-trips/research/trip/far-west-texas/brief.md) · [Explore](../../../docs/road-trips/research/area/big-bend/brief.md) · [Local book](http://127.0.0.1:4178/world/trips/far-west-texas/) · [Study index](study.json) · [Game build and measured transfer](../../../web/gpu/parks/big_bend/README.md)
 
-One park, four local time trials and an untimed road network. Select a map for the race, surrounding paths, original inventory and elevation trace. All distances below are **horizontal metres along the fitted line**. Race length after bank, grade, resampling and game scale belongs to the game catalogue. The 27 December 2026 observations describe an adaptation for play. For an actual visit consult [Big Bend conditions](https://www.nps.gov/bibe/planyourvisit/conditions.htm).
+One park, four local races and an untimed road network. Select a map for the race, surrounding paths, original inventory and elevation trace. All distances below are **horizontal metres along the fitted line**. Race length after bank, grade, resampling and game scale belongs to the game catalogue. The 27 December 2026 observations describe an adaptation for play. For an actual visit consult [Big Bend conditions](https://www.nps.gov/bibe/planyourvisit/conditions.htm).
 
 | Stop | Recommendation | Original station limits | Fitted limits | Alternate decisions |
 |---|---|---|---|---|

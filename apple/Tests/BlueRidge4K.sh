@@ -10,6 +10,11 @@ if [[ ${1:-} == --island-time ]]; then
   series=--island-time
   park=island_time
   districts=(AKAK HILO HAVO COCR)
+elif [[ ${1:-} == --big-bend ]]; then
+  shift
+  series=--big-bend
+  park=big_bend
+  districts=(BOQU CHIS ROSS ELEN)
 fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live]" >&2
@@ -43,8 +48,9 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time ]]; then
+  if [[ $series == --island-time || $series == --big-bend ]]; then
     angles=bible/measurements/island-views.json
+    if [[ $series == --big-bend ]]; then angles=web/gpu/parks/big_bend/cameras.json; fi
     target="$output/Angles/$code"
     "$game" --region-smoke "$target" --district "$code" --4k --views-only --view-sweep --profile \
       --viewpoints "$angles" | tee "$output/$code-angles.log"

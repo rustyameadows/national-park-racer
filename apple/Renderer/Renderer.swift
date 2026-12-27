@@ -328,7 +328,15 @@ final class Renderer {
             let fabric = try pattern(assets.content.load(block), "Leaf and crown texture", size: 512)
             let code = $0.manifest.code
             let habitat, flanks, canopy: MTLTexture
-            if DesertDistrict.find(code)?.isIsland == true {
+            if DesertDistrict.find(code)?.isBend == true {
+                guard let cover = $0.manifest.geometry["habitat"],
+                      let desert = $0.manifest.geometry["canopy"] else {
+                    throw ParkContentError.invalid("Missing Big Bend land cover")
+                }
+                habitat = try pattern(assets.content.load(cover), "Big Bend • Desert cover", size: 4608, rows: 2048)
+                canopy = try pattern(assets.content.load(desert), "Big Bend • Scrub and grasses", size: 512)
+                flanks = fabric
+            } else if DesertDistrict.find(code)?.isIsland == true {
                 guard let cover = $0.manifest.geometry["habitat"],
                       let uplands = $0.manifest.geometry["flanks"],
                       let leaves = $0.manifest.geometry["canopy"] else {
@@ -760,22 +768,25 @@ final class Renderer {
             encoder.endEncoding()
         }
         var lake: MTLTexture?
-        if let ridge, f.race.x == -6 || f.race.x == -10 {
+        var waterPlane=SIMD2<Float>.zero
+        if let ridge, f.race.x == -6 || f.race.x == -10 || f.race.x == -13 {
             let k:Float=f.race.z>0 ? f.race.y:1
             let scale=Matrix(diagonal:V4(k,k,k,1))
             let localEye=eye/k
-            lake=try ridge.mirror(command,clip:f.viewProjection*scale,eye:localEye) { mirror in
+            lake=try ridge.mirror(command,clip:f.viewProjection*scale,eye:localEye) { mirror, level, gain in
+                waterPlane=SIMD2(level,gain)
                 // Reflect around the local water level. Use the same transform for
                 // clip and eye so camera-relative projection stays precise.
                 var reflected=f
                 var plane=Matrix(diagonal:V4(1,-1,1,1))
-                plane.columns.3.y = 2*ridge.waterLevel
+                plane.columns.3.y = 2*level
                 reflected.viewProjection=f.viewProjection*scale*plane
                 reflected.eye=plane*V4(localEye,1)
                 reflected.eyeRemainder/=V4(k,-k,k,1)
                 reflected.sunView=f.sunView*scale
                 reflected.closeView=f.closeView*scale
                 reflected.bodyOffset.w = -2
+                reflected.bodyOffset.x = level
                 reflected.kart.w=0
                 mirror.setDepthStencilState(depthState)
                 mirror.setVertexBytes(&reflected,length:MemoryLayout<Frame>.stride,index:1)
@@ -785,8 +796,8 @@ final class Renderer {
                 for (n,t) in [(0,shadows),(1,contact),(2,stone),(10,mask),(11,cedar),(13,stone)] {
                     mirror.setFragmentTexture(t,index:n)
                 }
-                ridge.draw(mirror,clip:reflected.viewProjection,eye:V3(localEye.x,2*ridge.waterLevel-localEye.y,localEye.z),
-                           shadow:false,race:race != nil,mirror:true)
+                ridge.draw(mirror,clip:reflected.viewProjection,eye:V3(localEye.x,2*level-localEye.y,localEye.z),
+                           shadow:false,race:race != nil,mirror:true,plane:level)
             }
         }
         let scene = MTLRenderPassDescriptor()
@@ -841,7 +852,13 @@ final class Renderer {
             var groundFrame=f
             if ridge != nil {
                 pass.setFragmentTexture(lake ?? stone,index:13)
-                if lake != nil {groundFrame.bodyOffset.w = -1}
+                if lake != nil {
+                    groundFrame.bodyOffset.w = -1
+                    if f.race.x == -13 {
+                        groundFrame.bodyOffset.x = waterPlane.x
+                        groundFrame.bodyOffset.y = waterPlane.y
+                    }
+                }
             }
             if race == nil && ground.district != nil {
                 groundFrame.model=model

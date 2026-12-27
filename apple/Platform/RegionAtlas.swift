@@ -150,6 +150,9 @@ struct RegionChart: View {
             var map = ctx
             map.scaleBy(x:scale,y:scale)
             map.translateBy(x:-area.minX,y:-area.minY)
+            if let outside=atlas.backdrop {
+                map.draw(Image(decorative:outside.image,scale:1),in:outside.frame)
+            }
             map.draw(Image(decorative:atlas.relief,scale:1),in:atlas.reliefRect)
             for key in keys {
                 guard let tile = tiles[key] else { continue }

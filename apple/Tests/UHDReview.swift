@@ -163,10 +163,11 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false) throws {
         var sections=[String](),split=[String]()
         let courses: [(String,Int)]
-        if island { courses = [("AKAK",8),("HILO",8),("HAVO",6),("COCR",6)] }
+        if bend { courses = [("BOQU",7),("CHIS",7),("ROSS",6),("ELEN",7)] }
+        else if island { courses = [("AKAK",8),("HILO",8),("HAVO",6),("COCR",6)] }
         else if ridge { courses = [("SHEN",6),("ABBT",8),("LINN",5),("GRSM",8)] }
         else { courses = [("AMBO",7),("KELS",7),("ARTD",10)] }
         for (code,count) in courses {
@@ -197,7 +198,8 @@ import ImageIO
         }
         guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11),
                                   "SHEN":(9,10),"ABBT":(8,9),"LINN":(7,8),"SMKY":(14,15),
-                                  "AKAK":(11,12),"HILO":(13,14),"HAVO":(15,16),"COCR":(14,15)][code] else {
+                                  "AKAK":(11,12),"HILO":(13,14),"HAVO":(15,16),"COCR":(14,15),
+                                  "BOQU":(15,16),"CHIS":(15,16),"ROSS":(15,16),"ELEN":(15,16)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -262,6 +264,10 @@ import ImageIO
     static func run() async throws {
         if CommandLine.arguments.count>3,CommandLine.arguments[2]=="--frames" {
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
+            return
+        }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--big-bend" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),bend:true)
             return
         }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--island-time" {

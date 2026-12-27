@@ -2,9 +2,9 @@
 
 [Research a place](field-guide.md) · [Trip questions](research.md) · [Brief template](brief-template.md) · [Road trips and destinations](../Parkbound-Road-Trips-and-Destinations.md) · [Explore](../Parkbound-Explore.md)
 
-Start with the **Mojave**, coordinate **Southern Utah** with the Linux terrain team, study the **South Rim reveal** and test **Big Bend’s** case for Explore. Ten proposed trips compete for eight slots. Seven places are in the running for six Explore areas. The shortlist is open.
+Start with the **Mojave**, coordinate **Southern Utah** with the Linux terrain team, and study the **South Rim reveal**. The [Big Bend study](../../geography/fieldwork/big-bend/README.md) now has [four races and one continuous Explore landscape](../../web/gpu/parks/big_bend/README.md). Ten proposed trips compete for eight slots. Seven places are in the running for six Explore areas. The shortlist is open.
 
-[The map catalog](catalog.json) holds stable identifiers, stop order and game entry points. An existing race can appear on a proposed trip. Claiming or finishing a task never makes a stop playable. Check [RaceRoute](../../apple/World/RaceRoute.swift) and the [desert stages](../../apple/Platform/RoadSurvey.swift) as well as the catalog. The Mac currently has 13 circuits and 3 stages. The Mojave stages also open in Explore. [Longer-term leads](leads.json) are research only.
+[The map catalog](catalog.json) holds stable identifiers, stop order and game entry points. An existing race can appear on a proposed trip. Claiming or finishing a task never makes a stop playable. Check [RaceRoute](../../apple/World/RaceRoute.swift) and the [desert stages](../../apple/Platform/RoadSurvey.swift) as well as the catalog. The Mac currently has 16 circuits and 11 stages. Blue Ridge Run, Island Time and Far West Texas have four race and Explore entries each. The three Mojave stages also open in Explore. [Longer-term leads](leads.json) are research only.
 
 ## Find and claim a task
 

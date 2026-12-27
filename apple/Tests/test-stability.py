@@ -7,11 +7,13 @@ import sys
 
 DISTRICTS = {"VOGS": 10, "AMBO": 12, "KELS": 11, "ARTD": 10,
              "SHEN": 9, "ABBT": 8, "LINN": 7, "SMKY": 14,
-             "AKAK": 11, "HILO": 13, "HAVO": 15, "COCR": 14}
-STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN", "HAVO", "COCR"}
+             "AKAK": 11, "HILO": 13, "HAVO": 15, "COCR": 14,
+             "BOQU": 15, "CHIS": 15, "ROSS": 15, "ELEN": 15}
+BIG_BEND = {"BOQU", "CHIS", "ROSS", "ELEN"}
+STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN", "HAVO", "COCR"} | BIG_BEND
 
 
-def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False, island=False, views=None):
+def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False, island=False, views=None, bend=False):
     parks = {"JOTR", "YOSE", "OLYM"}
     if utah:
         district = "VOGS"
@@ -20,6 +22,9 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
         if not count:
             raise SystemExit(f"{district} empty camera list")
         parks = {f"{district}-{i:02d}" for i in range(count)}
+        require_4k = True
+    elif bend:
+        parks = BIG_BEND
         require_4k = True
     elif island:
         parks = {"AKAK", "HILO", "HAVO", "COCR"}
@@ -103,4 +108,4 @@ if __name__ == "__main__":
     check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:],
           "--4k" in sys.argv[2:], "--utah" in sys.argv[2:],
           sys.argv[sys.argv.index("--district")+1] if "--district" in sys.argv[2:] else None,
-          "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:], "--island-time" in sys.argv[2:], views)
+          "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:], "--island-time" in sys.argv[2:], views, "--big-bend" in sys.argv[2:])

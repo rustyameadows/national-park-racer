@@ -156,6 +156,58 @@ struct PhotoAssignment: Identifiable, Sendable {
                 add("cocr-surf","Ocean of gold","Visit End of the road at golden hour. Face southeast in a wide frame within 80 m of the bluff.","sunset.fill",9,radius:80) {
                     $0.time==1 && (113...172).contains($0.bearing) && $0.fov>0.8
                 }
+            case "BOQU":
+                add("boqu-gap","Limestone gate","At River overlook, face northeast within 60 m of the stop. Zoom below 42° to frame the notch.","binoculars.fill",1,radius:60) {
+                    (39...64).contains($0.bearing) && $0.fov<42 * .pi/180
+                }
+                add("boqu-bank","Across the river","Come within 55 m of Canyon floor. Face southeast and keep the river near the middle of the frame.","water.waves",4,radius:55) {
+                    (125...172).contains($0.bearing) && abs($0.direction.y)<0.16
+                }
+                add("boqu-bore","Through the ridge","From East tunnel, face east with a wide lens. Stay within 48 m of the start.","mountain.2.fill",7,radius:48) {
+                    (70...108).contains($0.bearing) && $0.fov>0.74
+                }
+                add("boqu-dusk","Last light on the village","Use golden hour within 65 m of Village overlook. Look south and angle down to the floodplain.","sunset.fill",2,radius:65) {
+                    $0.time==1 && (132...200).contains($0.bearing) && $0.direction.y < -0.057
+                }
+            case "CHIS":
+                add("chis-window","The Window","From Window View, point west-northwest through the gap. Stay within 46 m and zoom below 44°.","binoculars.fill",8,radius:46) {
+                    (278...304).contains($0.bearing) && $0.fov<44 * .pi/180
+                }
+                add("chis-massif","Casa Grande","Face south and tilt up toward the cliffs within 60 m of Panther Pass.","mountain.2.fill",3,radius:60) {
+                    (172...213).contains($0.bearing) && $0.direction.y>0.08
+                }
+                add("chis-bends","Hairpin from above","Fly within 95 m of Basin switchbacks. Look down at least 30° at the road.","bird.fill",5,radius:95) {
+                    $0.direction.y <= -0.5
+                }
+                add("chis-oak","Rain in the oaks","Switch to the local shower at Oak woodland. Stay within 64 m and tilt up into the leaves.","cloud.rain.fill",1,radius:64) {
+                    $0.weather==1 && $0.direction.y>0.1
+                }
+            case "ROSS":
+                add("ross-canyon","The distant cut","At Sotol Vista, face west-southwest within 48 m of the stop. Zoom below 23° and keep a level horizon.","binoculars.fill",1,radius:48) {
+                    (247...264).contains($0.bearing) && $0.fov<23 * .pi/180 && abs($0.direction.y)<0.089
+                }
+                add("ross-ears","Two peaks","From within 50 m of Mule Ears, point southeast and zoom below 34° to catch both tips.","mountain.2.fill",5,radius:50) {
+                    (115...140).contains($0.bearing) && $0.fov<34 * .pi/180
+                }
+                add("ross-tuff","Pale stone","Within 60 m of Tuff Canyon, look down at least 20° into the wash.","arrow.down.right",6,radius:60) {
+                    $0.direction.y < -0.342
+                }
+                add("ross-stars","Stars over the mesa","At night within 90 m of Burro Mesa, tilt up above the rim.","moon.stars.fill",4,radius:90) {
+                    $0.time==2 && $0.direction.y>0.31
+                }
+            case "ELEN":
+                add("elen-rim","Framed by limestone","From Canyon overlook, face west-southwest and tilt up slightly. Stay within 50 m.","mountain.2.fill",4,radius:50) {
+                    (232...259).contains($0.bearing) && $0.direction.y>0.04
+                }
+                add("elen-water","Where the waters meet","Near Terlingua Creek, turn west-southwest with a wide lens. Stay within 45 m of the bank stop.","water.waves",6,radius:45) {
+                    (229...272).contains($0.bearing) && $0.fov>0.73
+                }
+                add("elen-mist","In the cottonwoods","Use local mist within 72 m of River landing. Face northwest along the road.","cloud.fog.fill",3,radius:72) {
+                    $0.weather==1 && (284...332).contains($0.bearing)
+                }
+                add("elen-bridge","The dry crossing","Fly within 82 m of Dry crossing. Tilt down at least 32° to show the bridge deck and the wash.","bird.fill",1,radius:82) {
+                    $0.direction.y <= -0.53
+                }
             case "SHEN":
                 add("portal","Out of the mountain","Within 350 m of Tunnel Overlook, face northwest toward the tunnel. Keep the camera nearly level.","mountain.2.fill",1) {
                     (315...360).contains($0.bearing) && abs($0.direction.y)<0.2

@@ -371,7 +371,7 @@ struct RaceOverlay: View {
                 HStack(spacing:12) {
                     let clock=state.tripTimes
                     let full=clock?.races==leg.trip.stops.count
-                    Image(systemName:full ? "flag.checkered":(leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
+                    Image(systemName:full ? "flag.checkered":(leg.trip.id=="far-west-texas" ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
                     Text(full ? "Complete":leg.label).foregroundStyle(mint)
                     Spacer()
@@ -397,7 +397,7 @@ struct RaceOverlay: View {
                     case .desk: action(index,"Return to desk","house.fill")
                     case .advance(let next):
                         let c=Course.all[next]
-                        action(index,"Next · "+(["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters"][c.code] ?? c.title),"arrow.right")
+                        action(index,"Next · "+(["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters","ROSS":"Ross Maxwell","ELEN":"Santa Elena"][c.code] ?? c.title),"arrow.right")
                     case .explore: action(index,"Explore here","map.fill")
                     }
                 }

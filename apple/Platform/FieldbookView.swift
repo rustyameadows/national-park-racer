@@ -165,7 +165,7 @@ struct FieldbookView: View {
             VStack(alignment:.leading,spacing:10) {
                 Text("Greetings from").font(.system(size:23,weight:.medium,design:.serif)).italic()
                 Text(book.parkName).font(titleFace(46))
-                Text(s.ground.district?.isIsland == true ? "ISLAND  TIME" : (s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK")).font(face(14)).tracking(3).foregroundStyle(rust)
+                Text(s.ground.district?.isBend == true ? "FAR  WEST  TEXAS" : s.ground.district?.isIsland == true ? "ISLAND  TIME" : (s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK")).font(face(14)).tracking(3).foregroundStyle(rust)
                 Spacer()
                 Text(mark.place).font(titleFace(27))
                 Text(mark.date.formatted(date:.long,time:.shortened))
@@ -211,7 +211,7 @@ struct FieldbookView: View {
             VStack(spacing:24) {
                 Image(systemName:"envelope.open.fill").font(.system(size:65)).foregroundStyle(gold)
                 Text("Letters from the parks").font(titleFace(33))
-                Text("Visit Joshua Tree, Blue Ridge or Island Time to help local rangers return missing belongings.")
+                Text("Visit Joshua Tree, Blue Ridge, Island Time or Big Bend to help local rangers return missing belongings.")
                 if book.session.inUtah { Text("Try a photo assignment at Muley Point, Dugway Summit or Castle Butte.").foregroundStyle(mint) }
                 else if book.session.inDesert { Text("Try a photo assignment for \(book.session.stop.park) or revisit a saved view.").foregroundStyle(mint) }
                 else { Text("Local Lost & Found requests are still available on this park’s map.").foregroundStyle(mint) }

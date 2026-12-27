@@ -68,12 +68,13 @@ private struct SplitPilot {
             throw ParkContentError.invalid("Could not allocate a shared Metal split-screen target")
         }
         let islands=CommandLine.arguments.contains("--island-time")
+        let bend=CommandLine.arguments.contains("--big-bend")
         let blueRidge=CommandLine.arguments.contains("--blue-ridge")
-        if CommandLine.arguments.contains("--stages") || blueRidge || islands {
+        if CommandLine.arguments.contains("--stages") || blueRidge || islands || bend {
             guard !movie, width==3840, height==2160 else {
                 throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
             }
-            let courses = islands ? DesertDistrict.islandTime.map(\.code):blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
+            let courses = bend ? DesertDistrict.bigBend.map(\.code):islands ? DesertDistrict.islandTime.map(\.code):blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
             for (i,code) in courses.enumerated() {
                 try autoreleasepool {
                     let circuit = !RaceRoute.stages.contains(code)
@@ -295,7 +296,7 @@ private struct SplitPilot {
         }
         print("\(shot.code) • \(Conditions.times[shot.time]) • \(conditions.title) • P\(race.hud.place) and P\(second.place) • \(race.hud.uses + second.uses) badge uses")
         guard finish else { return }
-        let prefix = (CommandLine.arguments.contains("--blue-ridge") || CommandLine.arguments.contains("--island-time")) ? shot.code+"-" : ""
+        let prefix = (CommandLine.arguments.contains("--blue-ridge") || CommandLine.arguments.contains("--island-time") || CommandLine.arguments.contains("--big-bend")) ? shot.code+"-" : ""
         var sawFirst = false
         while !race.complete && frame < 60 * 420 {
             try advance()

@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--big-bend") {
+            courses=DesertDistrict.bigBend.map(\.code)
         } else if flags.contains("--island-time") {
             courses=DesertDistrict.islandTime.map(\.code)
         } else if flags.contains("--blue-ridge") {

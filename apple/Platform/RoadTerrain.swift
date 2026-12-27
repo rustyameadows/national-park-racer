@@ -30,13 +30,14 @@ struct RoadTerrain: Sendable {
     private let study: Study
 
     init(_ place: RoadStudy, url: URL? = Bundle.main.url(forResource:"MojaveSurveys",withExtension:"bin")) throws {
-        let file=place.island ? "IslandTimeSurveys.bin":"BlueRidgeSurveys.bin"
+        let file=place.bend ? "BigBendSurveys.bin":place.island ? "IslandTimeSurveys.bin":"BlueRidgeSurveys.bin"
         let source=place.ridge ? url?.deletingLastPathComponent().appendingPathComponent(file):url
-        let digest=place.island ? "b0501cdb27318ff4080e5ba63e57f523a781460d855b3045fa8c54627350c173" :
+        let digest=place.bend ? "246059cf0f8882e6bc16392312bf2c197f285005365a9f88177567fcc8a022d0" :
+                   place.island ? "b0501cdb27318ff4080e5ba63e57f523a781460d855b3045fa8c54627350c173" :
                    place.ridge ? "bfac872b804912b932b09b09f3dc1d017bda9f4495aeab85bc813b69c5b0279c" :
                                "065ad935d7d3b88a7151bcdc96baf410bb307de66557a350245b0d3a2ea9af01"
         guard let source, let bytes = try? Data(contentsOf:source,options:.mappedIfSafe),
-              bytes.count > 8, bytes.prefix(4) == Data((place.island ? "PBI1":place.ridge ? "PBR1":"PBM1").utf8),
+              bytes.count > 8, bytes.prefix(4) == Data((place.bend ? "PBT1":place.island ? "PBI1":place.ridge ? "PBR1":"PBM1").utf8),
               SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined() == digest
         else { throw Issue.file }
         let end = 8+Int(bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset:4,as:UInt32.self) })

@@ -12,3 +12,4 @@ xcrun --sdk macosx swiftc -swift-version 6 -O -warnings-as-errors -module-cache-
 root="${1:-.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources}"
 "$dir/check" "$root"
 "$dir/check" "$root" --island-time
+"$dir/check" "$root" --big-bend

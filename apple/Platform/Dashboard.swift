@@ -33,7 +33,11 @@ struct Course: Sendable {
         Course("AKAK","ʻAkaka Falls","Hawaiʻi","Rainforest loop  ·  0.44 mi per lap"),
         Course("HILO","Hilo Bay","Hawaiʻi","Liliʻuokalani Gardens  ·  0.65 mi per lap"),
         Course("HAVO","Hawaiʻi Volcanoes","Hawaiʻi","Crater Rim Drive  ·  5.42 mi"),
-        Course("COCR","Chain of Craters Road","Hawaiʻi","Hōlei Pali  ·  9.08 mi")
+        Course("COCR","Chain of Craters Road","Hawaiʻi","Hōlei Pali  ·  9.08 mi"),
+        Course("BOQU","Boquillas Canyon","Texas","Big Bend  ·  Canyon road  ·  3.42 mi"),
+        Course("CHIS","Chisos Basin","Texas","Big Bend  ·  Panther Pass  ·  3.90 mi"),
+        Course("ROSS","Ross Maxwell Scenic Drive","Texas","Big Bend  ·  Sotol descent  ·  4.86 mi"),
+        Course("ELEN","Santa Elena Canyon","Texas","Big Bend  ·  River bends  ·  4.94 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.
@@ -134,7 +138,7 @@ enum Screen: Equatable {
     static let amboy = loadAtlas("AMBO")
     static let kelso = loadAtlas("KELS")
     static let artists = loadAtlas("ARTD")
-    // A guide can cover 39 km. Decode only the selected district.
+    // A guide can cover more than 100 km. Decode only the selected district.
     private static var regionalAtlases=[String:ParkAtlas]()
     private static func districtAtlas(_ code:String) -> ParkAtlas? {
         if let current=regionalAtlases[code] { return current }
@@ -186,6 +190,14 @@ enum Screen: Equatable {
     func selectArrival(_ delta:Int) {
         guard !arrivals.isEmpty else { return }
         arrivalByPark[arrivalKey] = (arrivalIndex+arrivals.count+delta)%arrivals.count
+    }
+    var destinationRange: Range<Int> {
+        let stops = ExploreStop.all
+        let selected = stops.firstIndex { $0.code == exploreCode } ?? 0
+        let firstTrip = stops.firstIndex { DesertDistrict.find($0.code)?.isRidge == true } ?? stops.count
+        let block = selected<firstTrip ? 0..<firstTrip : firstTrip..<stops.count
+        let start = block.lowerBound+(selected-block.lowerBound)/12*12
+        return start..<min(start+12,block.upperBound)
     }
     func selectPark(_ delta:Int) {
         let all = ExploreStop.all

@@ -8,6 +8,7 @@ struct Conditions: Equatable, Sendable {
     var code = "JOTR"
     static let times = ["Day","Golden hour","Night"]
     private static let local: [String:(String,Int)] = [
+        "BOQU":("Dust gusts",3), "CHIS":("Mountain shower",6), "ROSS":("Dust gusts",3), "ELEN":("River mist",4),
         "AKAK":("Passing rain",6), "HILO":("Bay shower",6), "HAVO":("Crater mist",4), "COCR":("Trade shower",6),
         "SHEN":("Ridge mist",4), "ABBT":("Lake mist",4), "LINN":("Sun shower",6),
         "SMKY":("Leaf fall",5), "GRSM":("Leaf fall",5), "YOSE":("Sun shower",6), "ACAD":("Sea fog",4),

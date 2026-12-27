@@ -5,6 +5,7 @@ import SwiftUI
 struct RoadSurveyView: View {
     let survey:RoadSurvey
     let state:Dashboard
+    let tripName:String
     let back:() -> Void
     private var place:RoadStudy { survey.place }
     private var story:RoadStudy.Stop { place.stops[survey.stop] }
@@ -68,7 +69,7 @@ struct RoadSurveyView: View {
     private var header:some View {
         HStack(alignment:.top,spacing:13) {
             VStack(alignment:.leading,spacing:3) {
-                Text(place.island ? "ISLAND TIME    /    TERRAIN MAP":place.ridge ? "BLUE RIDGE RUN    /    TERRAIN MAP":"MOJAVE MADNESS    /    TERRAIN MAP").font(rtFace(14)).tracking(1.9).foregroundStyle(rtGold)
+                Text(tripName.uppercased()+"    /    TERRAIN MAP").font(rtFace(14)).tracking(1.9).foregroundStyle(rtGold)
                 Text(place.title).font(rtTitle(53)).foregroundStyle(rtCream)
                 Text(place.area).font(rtFace(18)).foregroundStyle(rtCream)
             }.shadow(color:.black.opacity(0.38),radius:4,y:2)

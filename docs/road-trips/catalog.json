@@ -232,19 +232,27 @@
       "stops": [
         {
           "id": "boquillas-canyon",
-          "name": "Boquillas Canyon"
+          "name": "Boquillas Canyon",
+          "race": "BOQU",
+          "explore": "BOQU"
         },
         {
           "id": "chisos-basin",
-          "name": "Chisos Basin"
+          "name": "Chisos Basin",
+          "race": "CHIS",
+          "explore": "CHIS"
         },
         {
           "id": "ross-maxwell",
-          "name": "Ross Maxwell Scenic Drive"
+          "name": "Ross Maxwell Scenic Drive",
+          "race": "ROSS",
+          "explore": "ROSS"
         },
         {
           "id": "santa-elena-canyon",
-          "name": "Santa Elena Canyon"
+          "name": "Santa Elena Canyon",
+          "race": "ELEN",
+          "explore": "ELEN"
         }
       ]
     }
@@ -293,9 +301,10 @@
     },
     {
       "id": "big-bend",
-      "name": "Big Bend",
-      "stage": "contender",
-      "focus": "Test the Chisos climb and Santa Elena sightline at dusk."
+      "name": "Big Bend National Park",
+      "stage": "zone",
+      "explore": "CHIS",
+      "focus": "Cross Panther Pass or follow the continuous road network between Boquillas and Santa Elena."
     }
   ]
 }
