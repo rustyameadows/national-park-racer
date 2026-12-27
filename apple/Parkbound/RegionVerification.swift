@@ -620,7 +620,9 @@ import simd
                 try encoder.encode(results).write(to:output.appendingPathComponent(panning ? "sweep.json":"stability.json"),options:.atomic)
             }
             try finish()
-            print("PASS • \(selected.count) \(district.name) starts • acceleration, guided drive and live takeover • \(stream?.generation ?? 1) terrain publications")
+            if !selected.isEmpty {
+                print("PASS • \(selected.count) \(district.name) starts • acceleration, guided drive and live takeover • \(stream?.generation ?? 1) terrain publications")
+            }
             return
         }
         guard let stream else {throw ParkContentError.invalid("Missing Joshua Tree stream")}

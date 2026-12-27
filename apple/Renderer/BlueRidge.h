@@ -85,6 +85,15 @@ static inline float ridgeSample(float2 xz,int4 shape,const device ushort* field,
     k+=dims.x*dims.y;
     return y+ridgeTriangle(extra[k],extra[k+1],extra[k+65],extra[k+66],fract(local*.5f))*.015625f;
 }
+// The surveyed Colorado ranges from 716 to 851 m above sea level.
+// Keep its 16 m relief even from the overlooks. Parent vertices on the
+// 32 m perimeter must still meet the outer sheet exactly.
+static inline float riverDetail(float ratio,float y,int2 point,int4 bounds) {
+    float inner=1.f-smoothstep(-1235.f,-1175.f,y);
+    int2 edge=min(point-bounds.xy,bounds.zw-point);
+    float keep=inner*smoothstep(0.f,128.f,float(min(edge.x,edge.y)));
+    return mix(ratio,min(ratio,92.f),keep);
+}
 static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort* field,constant Frame& f,
                                 thread int2& ij,thread uint& pixel,const device short* extra,int4 bounds) {
     int2 uv=int2(id%33,id/33);
@@ -106,6 +115,7 @@ static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort
         // diagonal agrees with the chassis sampler when both axes are odd.
         int2 offset=(uv & 1)*int2(1,-1)*(tile.z/tile.w);
         float dist=ridgeDistance(float2(xz),f.eye.xz,tile.w==4 && f.race.x<=-11.f)*(tile.w==16 ? .54f:1.f)/float(tile.z);
+        if (f.race.x==-16.f && tile.z==16 && tile.w==16) dist=riverDetail(dist,h,xz,bounds);
         // Keep the shared 32 m posts fixed on every side of the local
         // survey even as the camera crosses the far side of the park.
         if (tile.w==32) {
@@ -146,6 +156,8 @@ vertex RidgeOut ridgeHeight(uint id [[vertex_id]],uint group [[instance_id]],con
         }
     } else if ((w==16 || (w==4 && f.race.x<=-11.f)) && t.z<32) {
         float ratio=ridgeDistance(p.xz,f.eye.xz,w==4)*(w==16 ? .54f:1.f)/float(t.z);
+        if (f.race.x==-16.f && t.z==16 && w==16)
+            ratio=riverDetail(ratio,float(int(pixel&65535)-32768)*.0625f,int2(p.xz),bounds);
         if (ratio>93.f) {
             float weight=smoothstep(93.f,118.f,ratio);
             dx=mix(dx,.5f*(ridgeY(field,ij-2*x,shape,w)-ridgeY(field,ij+2*x,shape,w)),weight);

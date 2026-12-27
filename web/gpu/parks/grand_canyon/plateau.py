@@ -1,9 +1,10 @@
 """Measured volcanic, high desert and rim relief with a common wheel surface."""
 import numpy as np
+import shapely as sh
 import rasterio
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
-from scipy.ndimage import gaussian_filter,map_coordinates,distance_transform_edt
+from scipy.ndimage import gaussian_filter,map_coordinates,distance_transform_edt,maximum_filter
 
 from country import FIELD, smooth
 from paths import LOCAL,OUTER,NAMES,features
@@ -12,6 +13,35 @@ from sparse import SparseRelief
 from habitat import underlay, roadside
 
 SHEETS=dict(walnut='flagstaff',loop='north',rim='south')
+
+def riverbanks(polygons, grid, shape):
+    """Signed distance from texel centres to the Colorado, in a ±36 m band.
+
+    The two hydrography features meet inside the frame. Dissolve that seam
+    before computing distance. Keep islands, narrows and side channels.
+    """
+    h,w=shape
+    water=sh.union_all(polygons)
+    inside=rasterize([(water,1)],shape,transform=grid,dtype='uint8').astype(bool)
+    # Visit only the banks. Use exact point-to-segment distances to keep a
+    # bank in the same place at the 16 m and coarser mesh detail levels.
+    boundary=water.boundary
+    on=rasterize([(boundary,1)],shape,transform=grid,all_touched=True,dtype='uint8')
+    row,col=np.nonzero(maximum_filter(on,size=7))
+    x,y=grid*(col+.5,row+.5)
+    bounds=sh.box(grid.c-100,grid.f-h*16-100,grid.c+w*16+100,grid.f+100)
+    edges=[]
+    for line in sh.get_parts(sh.intersection(boundary,bounds)):
+        p=sh.get_coordinates(line)
+        if len(p)>1:edges.extend(sh.linestrings(np.stack((p[:-1],p[1:]),axis=1)))
+    # STRtree reports query indices, which need not follow spatial order.
+    (i,_),metres=sh.STRtree(edges).query_nearest(sh.points(x,y),return_distance=True,all_matches=False)
+    if len(i)!=len(row):raise ValueError('Missing riverbank segment')
+    a,b=row[i],col[i]
+    signed=np.where(inside[a,b],metres,-metres)
+    mask=inside.astype('f')
+    mask[a,b]=np.clip(.5+signed/72.,0.,1.)
+    return mask
 
 class Cover:
     """Three low-frequency terrain channels from the 2025 four-band observations.
@@ -73,6 +103,9 @@ class Cover:
                 prev=self.maps[b0:d,a:c,channel]
                 prev+=w*(mapped-prev)
         self.maps[:,:,0][self.wet[:-1,:-1]]=0
+        if zone=='rim':
+            grid=from_origin(e+x0,n-z0,16,16)
+            self.maps[:,:,3]=riverbanks([shapes[key] for key in NAMES['river']],grid,size)
         print(zone,'habitat',size,'water',self.wet.sum(),flush=True)
 
     def habitat(self):

@@ -72,6 +72,20 @@ def verify_surface(folder, district):
         ensure((attr&31).max()<=27 and set(np.unique(attr>>8))==tags,zone+' occlusion or material tag')
     ensure(terrain['habitat']['size']==terrain['flanks']['size']==size*size*4 and
            terrain['canopy']['size']==512*512*4,zone+' habitat, skyline exposure and canopy')
+    if zone=='rim':
+        # The river cannot grow to the pitch of the distant triangles.
+        # Compare all texel centres to the polygons, independently of the
+        # point-to-segment implementation and of the 16 m terrain wet tag.
+        from rasterio.features import rasterize
+        from rasterio.transform import from_origin
+        from paths import features,NAMES
+        east,north,_=ORIGINS[zone]
+        hydro=features()
+        grid=from_origin(east+x,north-z,16,16)
+        surveyed=rasterize([(hydro[key],1) for key in NAMES['river']],(size,size),transform=grid,dtype='uint8')
+        banks=array(terrain['habitat'],'u1').reshape(size,size,4)[:,:,3]
+        ensure(np.array_equal(banks>=128,surveyed) and surveyed.sum()==21725,'Colorado banks')
+        ensure(np.count_nonzero((banks>0)&(banks<255))>30000,'Colorado needs a continuous bank distance')
     road = array(sheet['road'],'<f4').reshape(-1,8).astype(float)
     spans = np.linalg.norm(np.diff(road[:,[0,2]],axis=0),axis=1)[road[:-1,7]!=0]
     metres = float(spans.sum())

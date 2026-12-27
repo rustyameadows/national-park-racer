@@ -32,6 +32,7 @@ final class RidgeDraws {
     private let waterLevel: Float
     private let mountainHeight: Float
     private let volcanicRelief: Bool
+    private let southRim: Bool
     private let detail:RidgeGround.Relief?
     private let offsets:MTLBuffer?
     private let hill, portal, hillDepth, surface, screened, depth: MTLRenderPipelineState
@@ -87,6 +88,7 @@ final class RidgeDraws {
         self.habitat = habitat
         self.fabric=fabric
         let m=ground.manifest
+        southRim = m.code == "GRCA"
         volcanicRelief = m.code == "HAVO" || m.code == "COCR"
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
         guard let district=DesertDistrict.find(m.code) else { throw error }
@@ -345,7 +347,11 @@ final class RidgeDraws {
                 let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:area.pitch==16 ? d*0.54:d
                 // Only descend below the regional 4 m grid in a populated
                 // 128 m cell. The shader uses the same page for both passes.
-                if pitch>1 && dist<60*Float(pitch) &&
+                // A river bend can occupy just two of the 32 m cells. The
+                // conservative tile minimum includes 130 m of insert relief.
+                // Split once at the same height as riverDetail in BlueRidge.h.
+                let bank=southRim && pitch==32 && h.x-h.y+130 < -1175
+                if pitch>1 && (dist<60*Float(pitch) || bank) &&
                     (pitch>area.pitch || (area.pitch==4 && detail?.active(x,z)==true) ||
                      (area.pitch==16 && pitch>2 && (pitch>4 || detail?.active(x,z)==true))) {
                     let half=pitch/2,a=x+16*pitch,c=z+16*pitch

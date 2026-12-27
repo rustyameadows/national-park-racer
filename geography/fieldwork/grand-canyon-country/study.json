@@ -110,7 +110,7 @@
       "areas"
     ],
     "imagery/orbit.json": [
-      "scenes", "tiles", "cover"
+      "scenes", "tiles", "cover", "reference", "quality"
     ],
     "imagery/cover.json": [
       ""

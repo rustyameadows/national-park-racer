@@ -29,6 +29,13 @@ static inline float3 plateauAir(float3 c,float d,float3 ray,constant Frame& f) {
     float3 haze=mix(float3(.107,.173,.365),float3(.381,.529,.841),.76f*far);
     haze=mix(haze,float3(1.012,.709,.445),pow(sun,6.f)*.71f);
     float fog=1.f-exp2(-d*(.000038f+.000021f*sun*sun));
+    if (f.race.x==-16.f) {
+        haze=mix(haze,float3(.081,.149,.326),.55f*(1.f-.68f*far));
+        fog*=.81f;
+        // Keep air between the successive ridges of the inner gorge.
+        float low=1.f-smoothstep(-1360.f,-25.f,f.eye.y + ray.y*d);
+        fog=1.f-(1.f-fog)*exp2(-.000031f*d*low);
+    }
     c=mix(c,haze,fog);
     // At Wupatki the San Francisco Peaks are 32 km away. Fade to
     // the sky at the actual 32 m survey edge, including from free flight.
@@ -51,7 +58,7 @@ static inline float3 plateauWall(float3 p,float3 ledge,float3 run,float3 chip,fl
     float bed=p.y+2100.f+.008f*p.x-.011f*p.z+8.7f*(run.r-.48f)+3.8f*(chip.g-.5f);
     float breakup=.62f*(ledge.b-.5f)+1.83f*(run.g-.5f)+.92f*(chip.r-.5f);
     bed+=breakup*16.8f;
-    float edge=max(2.9f,fwidth(bed)*1.15f);
+    float edge=max(5.2f,fwidth(bed)*1.32f);
     float3 wall=mix(float3(.153,.073,.089),float3(.381,.186,.112),smoothstep(761.f,864.f,bed));
     wall=mix(wall,float3(.511,.317,.174),smoothstep(968.f-edge,968.f+edge,bed));
     wall=mix(wall,float3(.346,.169,.127),smoothstep(1085.f-edge,1085.f+edge,bed));
@@ -66,14 +73,15 @@ static inline float3 plateauWall(float3 p,float3 ledge,float3 run,float3 chip,fl
     // Broad benches break into smaller, harder shelves. Filter in world
     // metres per pixel so a thin seam fades away before it can shimmer.
     float footprint=fwidth(bed);
-    float ridge=.421f*bed+.49f*(chip.b-.5f)+1.66f*(run.g-.5f);
+    float ridge=.349f*bed+.634f*(chip.b-.5f)+1.73f*(run.g-.5f)
+               +1.67f*sin(.085f*bed)+1.49f*sin(.129f*bed);
     float layer=.5f+.5f*cos(ridge);
     float end=smoothstep(.41f,.64f,run.r+.36f*(ledge.b-.46f));
     float line=pow(layer,3.f)*(1.f-smoothstep(1.25f,5.86f,footprint));
     float ledgeLight=smoothstep(.12f,.91f,sin(ridge))*(1.f-smoothstep(1.f,5.5f,footprint));
-    wall*=1.f+front*(.143f*ledgeLight+.065f*end);
+    wall*=1.f+front*(.195f*ledgeLight+.073f*end);
     float seam=smoothstep(.35f,.69f,run.r+.49f*(chip.b-.52f));
-    float cuts=1.f-(.236f+.121f*end)*line*front-.395f*smoothstep(.488f,.698f,run.b)*front;
+    float cuts=1.f-(.285f+.183f*end)*line*front-.442f*smoothstep(.498f,.696f,run.b)*front;
     float chips=clamp(.895f+.28f*seam+.82f*breakup,.376f,1.291f);
     return wall*cuts*chips*(.68f+ledge.b*.63f+.56f*(chip.r-.5f));
 }
@@ -94,9 +102,23 @@ static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint
     float3 weight=n*n;
     weight*=weight;
     weight/=max(.01f,weight.x+weight.y+weight.z);
-    float3 ledge=bendStrata(stone,p*float3(.0031,.0167,.0031),weight);
-    float3 face=bendStrata(stone,p*float3(.0179,.0044,.0179),weight);
-    float3 chip=bendStrata(stone,p*float3(.074,.128,.074),weight);
+    // Stagger the windward and side faces. The far walls span hundreds
+    // of copies of a stone sample. Bend its coordinates before the three
+    // projections so every wall has a different cut through the same rock.
+    float3 outcrop=p;
+    if (style==-16.f) {
+        float3 broad=sin(p*float3(.0051f,.0043f,.0063f)+p.zxy*float3(-.0094f,.0061f,.0104f));
+        float3 cut=sin(p.zxy*float3(.042f,.0106f,.0531f)+p*float3(.0127f,.0191f,-.0223f)+broad);
+        outcrop+=float3(38.f,7.9f,29.f)*broad+float3(6.4f,2.6f,7.6f)*cut;
+    }
+    float3 ledge=bendStrata(stone,outcrop*float3(.0031,.0167,.0031),weight);
+    float3 flank=outcrop;
+    if (style==-16.f) {
+        flank+=float3(37.f,16.f,30.f)*(ledge.gbr-.48f);
+        flank.xz+=.203f*float2(-outcrop.z,outcrop.x);
+    }
+    float3 face=bendStrata(stone,flank*float3(.0179,.0044,.0179),weight);
+    float3 chip=bendStrata(stone,outcrop*float3(.074,.128,.074),weight);
     float4 land=habitat.sample(clampLinear,st);
     float high=smoothstep(-527.f,-45.f,p.y);
     land=mix(float4(.056+.42*high,.454,.5,.0),land,field);
@@ -128,6 +150,20 @@ static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint
         canopy*=1.f-rust*.79f;
     } else if (style==-16.f) {
         rock=plateauWall(p,ledge,face,chip,slope);
+        // The gentler ground picks up scree and brush. Saturation and
+        // brightness follow the aerial relief, with the strongest red
+        // reserved for exposed rock. Keep the pale shoulders between cuts.
+        float burial=1.f-smoothstep(-258.f,-26.f,p.y);
+        float apron=(1.f-smoothstep(.072f,.626f,slope))*burial;
+        float luma=dot(rock,float3(.3,.55,.15));
+        float3 rubble=luma*float3(1.285,1.015,.754);
+        float dusting=saturate(.34f+2.4f*(ledge.r-.44f)+.66f*(land.g-.45f));
+        rock=mix(rock,mix(float3(.295,.251,.149),rubble,dusting),.74f*apron);
+        float broken=clamp(1.f+1.62f*(face.g-.491f)+.92f*(ledge.g-.473f),.454f,1.58f);
+        rock*=mix(1.f,broken,.66f*burial);
+        float flare=dot(n,sun);
+        float cut=(1.f-smoothstep(.028f,.322f,flare));
+        projected*=1.f-.873f*burial*cut;
         float shelf=1.f-smoothstep(-99.f,47.f,p.y+33.f*(face.r-.43f));
         floor=mix(floor,rock,shelf);
         canopy*=1.f-.963f*shelf;
@@ -166,7 +202,30 @@ static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint
         ground*=1.f-.37f*ridge*cleft;
         n=normalize(n+ridge*.27f*float3(face.b-.5f,chip.b-.51f,face.g-.48f));
     }
-    if (style==-16.f) ground=mix(ground,float3(.058,.238,.253),smoothstep(.19f,.75f,tint.z));
+    if (style==-16.f) {
+        // A narrow brush line follows the measured cover on the benches
+        // where the rock face steps back. Use an extra rotated projection
+        // to keep the flecks of sage out of the flat, recessed shadows.
+        float fall=1.f-smoothstep(.111f,.541f,slope);
+        float level=1.f-smoothstep(-245.f,-57.f,p.y);
+        float sage=land.r*fall*level;
+        float clump=tufts1.g+.87f*tufts0.r+.61f*(chip.g-.5f)+.48f*(face.g-.46f);
+        float speck=smoothstep(.084f,.48f,sage*(.821f+1.46f*clump));
+        float3 shrub=mix(float3(.081,.086,.037),float3(.215,.173,.082),saturate(.91f-.64f*clump));
+        ground=mix(ground,shrub*(.51f+chip.g),speck*.79f);
+        // The alpha channel gives signed distance to the surveyed river
+        // banks, in metres. The wet flag on a distant ground vertex can
+        // cover a whole hillside when the terrain tessellation coarsens.
+        float bank=(land.a-.5f)*72.f;
+        float edge=clamp(.81f*fwidth(bank),2.f,6.f);
+        float wet=smoothstep(-edge,edge,bank)*smoothstep(.58f,.914f,n.y);
+        float shallows=1.f-smoothstep(0.f,18.f,bank+8.f*(face.g-.5f));
+        float3 river=mix(float3(.052,.155,.126),float3(.302,.258,.155),.81f*shallows);
+        float glint=airNoise(p.xz*.029f+.86f*ledge.gb);
+        river*=.68f+.57f*glint+1.12f*(chip.r-.47f);
+        ground=mix(ground,river,wet);
+        n=mix(n,float3(0,1,0),wet*.94f);
+    }
     n=normalize(n+close*.106f*(chip-.51f)+.07f*(face-.5f));
     return max(.008f,ground);
 }

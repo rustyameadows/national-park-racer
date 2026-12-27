@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "30a714674bcb14a06e74cf61f09f4130783d7117475a5d8e14c4cbf701293bdd",
-  "combined": "09eba05cdc7c2f44e4bd538e5a0e48a00e389bed4ac0400786bfb99e02b30dd9",
+  "world": "f96646c1e7503b063b9803100dd135f783f0231aba03bc440f5ef24b1c351618",
+  "combined": "2094883ff94a7b72e69edcecfea294a5a14df531d14bced8a34306b8dd6f299f",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -169,9 +169,9 @@
       "bytes": 65246534
     },
     "GRCA-ridge": {
-      "sha256": "99b23adaa597a06dec4f104d89442562081fb9e2bffc67915cbe117902d49b4e",
+      "sha256": "54ccb5f6ce46f4d824d072bf7640ec2a28d071832232c9c529f50ed83ca28105",
       "pages": 67,
-      "bytes": 77218119
+      "bytes": 77263674
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",
