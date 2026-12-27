@@ -46,6 +46,10 @@ struct Studio {
                 }
             }
         }
+        if args.contains("--ridge-film") {
+            try recordRidge(at:dest,device:device,pass:pass,target:target)
+            return
+        }
         if args.contains("--maps") {
             _ = NSApplication.shared
             DeskArt.register()

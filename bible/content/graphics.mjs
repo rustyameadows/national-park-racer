@@ -1,7 +1,39 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {courses} from '../src/game.mjs';
-import {page,section as h,link,media,gallery,video,facts,columns,table,fold} from '../src/blocks.mjs';
+import {courses,trips,ridge} from '../src/game.mjs';
+import {courseKey} from '../src/atlas.mjs';
+import {page,section as h,link,esc,media,gallery,video,facts,columns,table,fold} from '../src/blocks.mjs';
+
+const live=JSON.parse(readFileSync(new URL('../measurements/blue-ridge-4k.json',import.meta.url)));
+const run=trips.find(t=>t.id==='blue-ridge-run');
+assert.deepEqual(live.races.map(a=>a.code),run.stops.map(s=>s.race));
+assert.deepEqual(live.guides.map(g=>[g.code,g.stop,g.name]),run.stops.flatMap(({explore:code})=>{
+  const {atlas}=ridge[code];
+  return atlas.guides.map(({stop})=>[code,stop,atlas.stops[stop].name]);
+}));
+assert(live.width===3840&&live.height===2160&&live.seconds===16);
+function liveRow(place,m){
+  assert(m.frames>1&&m.fps>0&&m.p50>0&&m.p95>=m.p50);
+  return [place,m.fps.toFixed(1),m.p50.toFixed(1),m.p95.toFixed(1)];
+}
+function liveTiming(){
+  const raceRows=live.races.flatMap(({code,solo,split})=>{
+    const title=courses.find(c=>c.code===code).name;
+    return [liveRow(link(courseKey(code),title),solo),liveRow(title+' · Split',split)];
+  });
+  const drives=live.guides.map(g=>{
+    const {race}=run.stops.find(s=>s.explore===g.code);
+    return liveRow(link(courseKey(race)+'#image-'+g.code.toLowerCase()+'-'+g.stop,g.name),g);
+  });
+  const headers=['Run','FPS','Median (ms)','95th (ms)'];
+  return h('Blue Ridge at 4K',
+    `The ${link('world/trips/blue-ridge-run','four races')} ran in a native 3840 × 2160 window on ${esc(live.device)}. Each reading covers about ${live.seconds} seconds of live play near the start. Split screen renders both views in one frame.`,
+    'FPS counts the frames displayed per second. The next two columns show how long the screen held each frame. At a steady 30 fps that would be 33.3 ms. The 95th percentile shows the wait near the slow end, with about one in twenty frames taking longer.',
+    table(headers,raceRows,'Live 4K races on Blue Ridge Run','numbers'),
+    `<div class="folds">${fold('Guided drives · '+drives.length+' starts',
+      '<p>Each drive starts at the named arrival in Explore. Select a name to see that place in the game.</p>'+
+      table(headers,drives,'Live 4K guided drives','numbers'),false,'guided-timing')}</div>`);
+}
 
 const r='apple/Renderer/';
 const samples=JSON.parse(readFileSync(new URL('../measurements/races-4k.json',import.meta.url)));
@@ -61,15 +93,22 @@ export default [
         ['weather/olym-motion','Olympic · Rain and wet ground.'],
         ['weather/acad-motion','Acadia · Sea fog.'],
         ['weather/mora-motion','Mount Rainier · Snow.'],
+        ['ridge/shen-02-road-local','Buck Hollow · Ridge mist.'],
+        ['ridge/abbt-01-road-golden','Abbott Lake · Golden hour and shoreline reflections.'],
+        ['ridge/linn-00-road-rain','Linn Cove · Rain over the Parkway.'],
+        ['ridge/smky-09-road-local','Grotto Falls · Leaf fall beside the water.'],
         ['weather/grsm-motion','Great Smoky Mountains · Leaf fall.'],
         ['weather/jotr-motion','Joshua Tree · Sand gusts.'],
         ['weather/whsa-motion','White Sands · Gypsum drift.']
       ]),
       `Each entry in the ${link('racing/rules#course-guide','course guide')} includes its local forecast. Yosemite gets a sun shower, Yellowstone gets steam and Sunset Crater gets cinder gusts.`),
+    h('Mist below Pinnacles',
+      media('ridge/shen-04-view','Skyline Drive · Looking out from Pinnacles.'),
+      'The near slope drops away into mist. The next ridge rises clear of it. The game uses the height of the surveyed terrain and the camera to work out how much mist lies between you and each hillside. Fly down into the valley and the same layer closes around you.'),
     h('Shadows in motion',
       'A shadow map describes the ground and objects visible from the light. The race camera snaps the light’s sampling grid to the scene to reduce crawling edges as it moves. Near the wheels, contact shading keeps the kart visually attached to the road.',
       columns(media('split/split-golden','Bryce Canyon · Split screen at golden hour.'),media('split/split-rain','Yosemite · Twin views in rain.'))),
-    ['apple/Parkbound/Conditions.swift',r+'Climate.h',r+'Renderer.swift',r+'Film.metal',r+'Forecast.metal']),
+    ['apple/Parkbound/Conditions.swift',r+'Climate.h',r+'BlueRidge.h',r+'Renderer.swift',r+'Film.metal',r+'Forecast.metal']),
 
   page('graphics/quality','Image quality & performance',
     'The race camera follows a moving kart while the road, trees and distant ridges move at different speeds across the image. Fine edges are easiest to judge in motion.',
@@ -84,6 +123,7 @@ export default [
       `<div class="folds">${fold('4K measurements by course',
         '<p>Share of the sampled pixels that changed by more than 12 or 32 levels on a 0–255 brightness scale. The figures come from the renderer before video compression.</p>'+
         table(['Course','Still >12','Moving >12','Moving >32'],courses.map(row),'Native 4K background differences','numbers'))}</div>`),
+    liveTiming(),
     h('Resolution and timing',
       'The rendering option caps scene width in pixels. The interface draws at window resolution. The split-screen column covers both views together.',
       table(['Rendering','Race','Split','Explore'],[
@@ -93,5 +133,5 @@ export default [
       'Native keeps the window’s shape up to 3840 × 2160. It starts at 30 fps for five million pixels or more, and at 60 fps below that. The game measures groups of 30 frames and steps up after two groups with enough room. Compatible high-refresh screens also offer 40 fps.',
       'The video plays on a fixed 60 fps timeline. Live frame rate depends on the scene and display. Race simulation runs at 60 updates a second and Explore driving at 120.',
       media('menus/4k-settings','Trip settings · A 3840 × 2160 window with Native up to 4K selected.')),
-    ['apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
+    ['apple/Tests/BlueRidge4K.sh','apple/Platform/DisplayCadence.swift','apple/Platform/Application.swift',r+'Film.metal','apple/Parkbound/RaceVerification.swift','apple/Tests/test-stability.py','apple/Parkbound/RaceMovie.swift','apple/README.md'])
 ];

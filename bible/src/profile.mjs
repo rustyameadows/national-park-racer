@@ -14,8 +14,10 @@ export function routeView(c){
   const x=samples.map(s=>s.x),z=samples.map(s=>s.z),y=samples.map(s=>s.y);
   const [x0,x1,z0,z1,y0,y1]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),Math.min(...y),Math.max(...y)];
   const high=y.indexOf(y1),low=y.indexOf(y0);
-  const w=Math.max(x1-x0,(z1-z0)*1.28)*1.22,h=w/1.28;
-  const left=(x0+x1-w)/2,top=(z0+z1-h)/2;
+  const size=Math.max(x1-x0,(z1-z0)*1.28)*1.22;
+  const w=Math.min(size,t.width*t.step),h=Math.min(size/1.28,t.height*t.step);
+  const left=Math.min(Math.max((x0+x1-w)/2,t.left),t.left+t.width*t.step-w);
+  const top=Math.min(Math.max((z0+z1-h)/2,t.top),t.top+t.height*t.step-h);
   // Mark the exact extrema, start, finish and the first timed sample of
   // each sector even when subsampling a straight for the screen.
   const indices=stage?stage.sectors.map(v=>samples.findIndex(s=>s.station>=v)):[];
@@ -24,18 +26,19 @@ export function routeView(c){
   for(let i=0;i<samples.length;i+=step)selected.add(i);
   const order=[...selected].sort((a,b)=>a-b);
   assert(left>=t.left&&top>=t.top&&left+w<=t.left+t.step*t.width&&top+h<=t.top+t.step*t.height,'Incomplete backdrop for '+c.code);
-  const px=800/w;
+  const px=Math.min(800/w,625/h);
+  const width=round(w*px),height=round(h*px);
   const rows=order.map(i=>{
     const s=samples[i];
     return [round((s.x-left)*px),round((s.z-top)*px),round(s.metres/metres*800),round(110-94*(s.y-y0)/(y1-y0)),round(s.metres),feet(s.y-y[0])];
   });
-  assert(rows.every(([x,z,t,y,d])=>[x,z,t,y,d].every(Number.isFinite)&&x>0&&z>0&&x<800&&z<625),c.code);
+  assert(rows.every(([x,z,t,y,d])=>[x,z,t,y,d].every(Number.isFinite)&&x>0&&z>0&&x<width&&z<height),c.code);
   const at=rows[0],last=rows.at(-1);
   const path=line(rows.map(r=>r.slice(0,2))),profile=line(rows.map(r=>r.slice(2,4)));
   const marks=indices.map(i=>order.indexOf(i));
   const names=stage?.titles??[];
-  const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 800 625">
-    <image href="/references/${t.file}" x="${round((t.left-left)*px)}" y="${round((t.top-top)*px)}" width="${round(t.width*t.step*px)}" height="${round(t.height*t.step*px)}" preserveAspectRatio="none"/>
+  const map=`<svg class="course-plan" role="img" aria-label="${esc(c.trail)} · ${c.stage?'Starting grid to finish':'One lap from the starting line'}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+    <image href="/${t.folder??'references'}/${t.file}" x="${round((t.left-left)*px)}" y="${round((t.top-top)*px)}" width="${round(t.width*t.step*px)}" height="${round(t.height*t.step*px)}" preserveAspectRatio="none"/>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="${path}" stroke="#191816" stroke-width="10"/><path d="${path}" stroke="#fff" stroke-width="5"/>
     </g>

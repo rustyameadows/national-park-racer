@@ -6,6 +6,12 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## Blue Ridge Run on Mac
+
+At the desk press **M** or **Select** on an 8BitDo Zero 2. Open **06 · Blue Ridge Run**. Pick a stop, then press **X** to race, **Y** to explore or **Return** (**A** on the Zero 2) for the 3D map. The tunnel climb, Abbott Lake circuit, banked viaduct and Fighting Creek finish each have their own clock. Choose **Next** at the finish to carry one or two drivers through the trip. Explore has 38 starts and 12 guided drives across the four stops.
+
+[Build and controls](apple/README.md) · [Playable terrain and race lines](web/gpu/parks/blue_ridge/README.md) · [Original survey](geography/fieldwork/blue-ridge/README.md) · [Local trip page](http://127.0.0.1:4178/world/trips/blue-ridge-run/)
+
 ## The desert in the source build
 
 | Destination | Race | Explore |

@@ -9,7 +9,7 @@ const desk=bind([
   ['Watch','Tab','Y'],
   ['Explore','E','RT'],
   ['Split screen','2','A on Split screen'],
-  ['Road trips','M','RT, then View in the picker'],
+  ['Road trips','M','RT, then View in the picker. Zero 2 · Select at the desk.'],
   ['Model Studio','Z','R3'],
   ['Course atlas','C','View'],
   ['Race rules','I','X'],

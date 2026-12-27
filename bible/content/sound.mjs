@@ -74,6 +74,16 @@ export default [
         ['leaf_air.m4a','Leaves','Strongest at the Hall of Mosses.'],
         ['soft_rain.m4a','Rain','Mixed into rain and local sun showers.']
       ])),
+    h('Water and shelter',
+      'Follow the shore at Abbott Lake, then take the summit start. The water falls away and the wind rises. The same change happens when the camera climbs. Inside Marys Rock Tunnel, rain and leaves fade behind the rock.',
+      audio([
+        ['ridge_shore.m4a','Abbott Lake','Small waves follow the bank and island.'],
+        ['ridge_flow.m4a','Moving water','Streams, Grotto Falls, Cataract Falls and the wheel at Cable Mill.']
+      ])),
+    h('Blue Ridge tires',
+      'The mix follows the ground under each set of wheels. A jump cuts the rolling sound until the tires land.',
+      sample([['road','Pavement','Parkway and timber surfaces.'],['sand','Loose ground','Gravel and trails.'],
+        ['wash_run','Water','Rain, sun showers and wet ground.'],['snow_run','Snow','Powder under the tires.']])),
     h('Footsteps',
       'Walking alternates left and right recordings. Distance sets the cadence. A turn in place makes no step, and snow reduces the level. These are the left foot samples.',
       sample([
@@ -90,5 +100,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','apple/Tools/ridge_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

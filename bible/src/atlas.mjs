@@ -8,10 +8,12 @@ const regionSource=read('apple/Platform/RoadTrips.swift');
 const catalog=JSON.parse(read('docs/road-trips/catalog.json'));
 export const mapRefs=['docs/road-trips/catalog.json','apple/Platform/RoadTrips.swift','apple/Platform/RoadMapArt.swift','apple/Platform/RoadSurvey.swift'];
 export const tripRefs=[...mapRefs,'docs/Parkbound-Road-Trips-and-Destinations.md'];
-const stages=new Map([...survey.matchAll(/case \.(\w+):"([A-Z]{4})"/g)].map(([,key,code])=>{
-  const id=survey.match(new RegExp('\\b'+key+' = "([a-z-]+)"'))[1];
-  return [id,code];
-}));
+// RoadStudy order is also the order of its terrain and destination codes.
+// The Smokies have separate course and area keys in the trip catalogue.
+const studyIDs=[...survey.split('var index:')[0].matchAll(/\w+ = "([a-z-]+)"/g)].map(m=>m[1]);
+const codes=JSON.parse(survey.match(/var code:String \{ (\[[^\]]+\])\[index\]/)[1]);
+assert.equal(studyIDs.length,codes.length);
+const studies=new Map(studyIDs.map((id,i)=>[id,codes[i]]));
 export const courseKey=code=>'world/courses/'+code.toLowerCase();
 export const routes=trips.map((trip,i)=>{
   const {pins,note}=sheets[trip.id];
@@ -20,7 +22,7 @@ export const routes=trips.map((trip,i)=>{
   assert(regionSource.includes(note)&&regionSource.includes(home.detail),trip.id);
   assert.equal(pins.length,trip.stops.length);
   const stops=trip.stops.map((stop,j)=>{
-    const pin=pins[j],code=stages.get(stop.id);
+    const pin=pins[j],code=studies.get(stop.id);
     assert.equal(pin.name,stop.name);
     assert.equal(pin.race,stop.race??code);
     assert.equal(pin.explore,stop.explore??code);
@@ -45,7 +47,7 @@ export const areas=sheets.areas.pins.map((p,i)=>{
   if(row){
     assert.equal(row.name,p.name);
     assert.equal(row.explore,p.explore);
-  }else assert(stages.has(stops.find(s=>s.race===p.race)?.id));
+  }else assert.equal(studies.get(stops.find(s=>s.race===p.race)?.id),p.explore);
   const id=row?.id || stops.find(s=>s.race===p.race).id;
   return {...p,id,n:i+1,key:'world/areas#'+id};
 });

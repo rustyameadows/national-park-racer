@@ -13,7 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
-- [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local studies. Within a stop choose either route, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings. Only Fighting Creek is playable in this series.
+- [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local races and four Explore destinations. Open a stop for its course, the in-game camera views at each arrival and the original field study. Expand **Explore starts** and select a name to open its photograph. Escape returns to the same name in the list. Within the study choose either line, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings.
 - Select a chapter name to open its illustrated overview. The arrow beside it opens or closes its contents without changing the page. The chapter name above an article takes you back to its overview.
 - Search with ⌘ K, Ctrl K or /. Try a driver, a place, a stamp, an item or a page number. A match inside a folded list opens that entry.
 - Click a heading for its address. The link button at the top copies the current address. Enlarge an image to copy a link to that exact view. Links point to the local server.
@@ -41,7 +41,7 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
 - The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.9.1 at [65444e8d](https://github.com/rustyameadows/national-park-racer/commit/65444e8d73da2699ce8ced9cee02a50904138720) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.10.0 at [ea8a355e](https://github.com/rustyameadows/national-park-racer/commit/ea8a355e830dbbcb18639ac33136c7a2e970e31b) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
 
 ## Refresh selected media
 
@@ -57,6 +57,9 @@ mkdir -p "$work"
 "$game" --visit-smoke "$work/places" --4k
 "$game" --flight-smoke "$work/flight" --4k
 "$game" --split-smoke "$work/split" --4k
+# The Blue Ridge pass needs an empty output directory. Leave its test windows
+# active and finish other rendering first to measure the display cadence.
+bash apple/Tests/BlueRidge4K.sh "${PARKBOUND_APP:-$PWD/build/Parkbound.app}" "$work/ridge" --live
 "$game" --region-smoke "$work/utah" --utah --4k --viewpoints geography/fieldwork/cedar-mesa/cameras.json
 "$game" --freestyle-smoke "$work/freestyle" --4k
 "$game" --freestyle-smoke "$work/freestyle4k" --film --4k
@@ -64,6 +67,8 @@ mkdir -p "$work"
 "$game" --race-smoke "$work/stability" --stability --all-courses --4k
 python3 -B apple/Tests/test-stability.py "$work/stability/stability.json" --4k --all-courses
 ```
+
+The [4K timing section](http://127.0.0.1:4178/graphics/quality/#blue-ridge-at-4k) uses six pacing logs. Each log records the frames actually displayed. To update the table, supply the exact commit of the tested game. For a game built from the current clean checkout use `node bible/tools/measure-ridge.mjs "$work/ridge" "$(git rev-parse HEAD)"`. The importer checks both dimensions, every driver count and each of the guided starts. For an image-only run, omit `--live` and keep the timing measurements from the previous full run.
 
 For the offscreen studies, compile once, then reuse the capture executable for the other views.
 
@@ -74,15 +79,22 @@ studio="$work/Studio.app/Contents/MacOS/Studio"
 "$studio" "$work/studio" --photo-study --4k
 "$studio" "$work/studio" --tricks --4k
 "$studio" "$work/studio" --gestures --4k
+"$studio" "$work/studio" --ridge-film --4k
 ```
 
 Inspect the captures before replacing any published file. `tools/export.mjs` contains the exact choices for each group. Existing plates are skipped unless `REFRESH=1` is set. Use only the groups being refreshed.
 
 ```sh
-REFRESH=1 node bible/tools/export.mjs cover studio study tricks menus races weather split places utah flight freestyle racefilm
+REFRESH=1 node bible/tools/export.mjs cover studio study tricks menus races ridge weather split places utah flight freestyle racefilm
 bash bible/tools/movies.sh
+# Run both comparisons with the same 12 uncompressed source frames.
+"$work/ridge/review" "$work/studio" --ridge-film
+bash bible/tools/movies.sh --ridge-only
+"$work/ridge/review" "$work/studio" --ridge-film bible/movies/blue-ridge.mp4
 cp "$work/stability/stability.json" bible/measurements/races-4k.json
 node bible/verify.mjs
 ```
+
+The [trip footage](tools/RidgeFilm.swift) follows the game’s Watch camera with the full field at 60 simulation steps per second. The four cuts begin at a distance along each course. At the tunnel exit, lodge turn, viaduct and Fighting Creek, the check compares the beginning, midpoint and end of the shot to the original HUD render. Both encodes must have all 600 frames at the intended times. Use the live measurements for device performance.
 
 Keep the app bundle, temporary PNGs, test logs, source movies and compiler cache out of the commit. The book does not require them.

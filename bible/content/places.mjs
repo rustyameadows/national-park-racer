@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict';
 import {stops,otherRaces,routes,areas,mapRefs,tripRefs,courseKey,tripMap,credits,related,tripLinks,national} from '../src/atlas.mjs';
-import {courses,read} from '../src/game.mjs';
-import {page,section as h,media,gallery,link,esc,fold,tile,tiles,num,icon} from '../src/blocks.mjs';
+import {courses,read,ridge} from '../src/game.mjs';
+import {page,section as h,media,gallery,video,link,esc,fold,tile,tiles,num,icon} from '../src/blocks.mjs';
 import {routeView} from '../src/profile.mjs';
 import {studyFor,seriesIntro,tripStudy,localStudy,researchRefs} from '../src/field.mjs';
 import {fieldGuide,archive} from './field-guide.mjs';
 import {lineNotes} from './course-notes.mjs';
 
-// Read the same stop table as apple/Tools/stage_atlas.mjs. Only the five
-// regions with a native ParkAtlas get the regional arrival list.
+// Both native ParkAtlas sources retain the same arrival names as the game.
 const itinerarySource='web/gpu/runtime/itineraries.js';
 const {stopsFor}=await import('data:text/javascript;base64,'+Buffer.from(read(itinerarySource)).toString('base64'));
 const atlasSources=[itinerarySource,'apple/Tools/stage_atlas.mjs','apple/World/ParkAtlas.swift'];
 const atlasCodes=['JOTR','VOGS','AMBO','KELS','ARTD'];
 const arrivals=Object.fromEntries(atlasCodes.map(code=>[code,stopsFor(code,{})]));
+for(const [code,pack] of Object.entries(ridge))arrivals[code]=pack.atlas.stops;
 const areasKey=code=>'world/areas#'+areas.find(a=>a.explore===code).id;
 const territory=(code)=>JSON.parse(read('web/gpu/bundles/'+code+'-region.json')).km2.toFixed(1);
 const plans={
@@ -28,9 +28,6 @@ const plans={
   'diablo-lake':'Pacific Passage opens on mountain water in the North Cascades. Diablo Lake sets up the change to saltwater at the next crossing.',
   'deception-pass':'The bridge carries the proposed race over saltwater onto Whidbey Island. The route then trades the narrow crossing for open fields.',
   'ebeys-landing':'The fields of Whidbey Island lead into a proposed ferry interlude. The karts would park on deck for the crossing to Port Townsend before the Olympic race.',
-  'skyline-drive':studyFor('skyline-drive').focus,
-  'peaks-of-otter':studyFor('peaks-of-otter').focus,
-  'linn-cove-viaduct':studyFor('linn-cove-viaduct').focus,
   'akaka-falls':'Island Time begins in the spray of a waterfall under a wet green canopy. The proposed route comes down to Hilo Bay before climbing toward the volcano.',
   'hilo-bay':'The waterfront is the low point between the rainforest and the volcanic climb. All four stops on this trip are on Hawaiʻi Island.',
   'hawaii-volcanoes':'The proposed third race climbs from Hilo into volcanic terrain. The rainforest and black lava fields would share an Explore area with the following descent.',
@@ -61,9 +58,25 @@ const study={
   ARTD:['artists','Artists Drive','The race follows the one-way main road through the cuts, across the wash and around the hairpin. The turn to the Artists Palette overlook is a side trip in Explore.']
 };
 
+const ridgeVisits={
+  SHEN:'At Buck Hollow, turn toward the valley and try the local mist. Skyline link and High crest carry on from the race finish toward Thorofare and Skyland. The ranger window is at Buck Hollow.',
+  ABBT:'Follow the lake past the lodge, walk the Johnson Farm path under the Parkway or take the descent from Fallingwater. Start separately on Sharp Top to see the lake from above. Return finds at West meadow.',
+  LINN:'Pilot Ridge approaches from the north. Start at Below the deck for the lower trail under the viaduct, then switch to the Parkway for the same bend from above. The ranger window is at South approach.',
+  SMKY:'Choose one of three areas. Look for the Ownby cabin at Sugarlands, follow the eight crossings of Roaring Fork or start at Grotto Falls on the Trillium Gap trail. The Cades Cove loop reaches John Oliver access and the Cable Mill path. Take finds back to Sugarlands.'
+};
 function locationList(code){
   const entries=arrivals[code];
   const title=entries.length+' Explore starts';
+  if(ridge[code]){
+    const guides=ridge[code].atlas.guides;
+    const photos=entries.map(a=>[`arrivals/${code}-${a.i}`,`${num(a.i+1)}  ${a.name} · ${a.sub}`]);
+    const items=entries.map(a=>{
+      const guide=guides.find(g=>g.stop===a.i);
+      const mode=guide?`Guide · ${(guide.span/1609.344).toFixed(2)} mi`:'Free start';
+      return `<li><a data-arrival href="#image-${code.toLowerCase()}-${a.i}" aria-haspopup="dialog"><strong>${num(a.i+1)} &nbsp; ${esc(a.name)} ${icon('expand')}</strong><span>${esc(a.sub)} · ${mode}</span></a></li>`;
+    });
+    return gallery(photos)+`<div class="folds">${fold(title+' · '+guides.length+' guides',`<ul class="arrivals">${items.join('')}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
+  }
   const list=entries.map(({name,sub})=>`<li><strong>${esc(name)}</strong><span>${esc(sub)}</span></li>`).join('');
   return `<div class="folds">${fold(title,`<ul class="arrivals">${list}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
 }
@@ -74,7 +87,7 @@ function journey(t){
   const blue=t.id==='blue-ridge-run';
   const raceStops=t.stops.filter(s=>s.race);
   const active=t.stops.filter(s=>s.race || s.explore);
-  const summary=active.length===4?'All four stops open both a race and an Explore drive. The four races launch separately.':
+  const summary=blue?'At the desk press M, or Select on an 8BitDo Zero 2. Open 06 · Blue Ridge Run and choose a stop. X starts the race. Y opens Explore. Start at Skyline Drive to run all four races in order.':active.length===4?'All four stops open both a race and an Explore drive. The four races launch separately.':
     active.length===0?'The game shows the four proposed stops in order. Each pin opens a map preview.':
     raceStops.length===0?'Valley of the Gods and Moki Dugway open the same Southern Utah Explore area from two different starts. All four races are proposals.':
     `${raceStops.map(s=>s.course.trail).join(' and ')} ${raceStops.length===1?'is the playable race':'are the playable races'} on this route. The other pins show the proposed stops.`;
@@ -83,9 +96,12 @@ function journey(t){
     `<div class="place-path">${link('world/map','Road trips')} ${icon('next')} ${num(t.n)} &nbsp; ${esc(t.region)}</div>`,
     blue?seriesIntro(t):'',
     tripMap(t),`<p>${summary}</p>`,
+    blue?h('Four races in motion',
+      video('blue-ridge','ridge/stages-shen-02-middle-hud','Marys Rock Tunnel, Abbott Lake, Linn Cove Viaduct and Fighting Creek · 10 seconds at 4K'),
+      `The Watch camera follows Maple in a field of twelve. The recording uses a 60 fps timeline. See ${link('graphics/quality#blue-ridge-at-4k','live frame rates')} for solo, split screen and guided drives.`):'',
     blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`)))):'',
     h('The itinerary in the game',media('menus/trip-'+num(t.n),t.name+' · Stop order on the regional map')),
-    credits,[...tripRefs,...(blue?researchRefs():[])]);
+    credits,[...tripRefs,...(blue?[...researchRefs(),'apple/Platform/Dashboard.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Overlay.swift']:[])]);
   return {...content,kind:'Trip',nav:t.name,trip:t.id};
 }
 function place(s,t){
@@ -112,19 +128,33 @@ function place(s,t){
     credits,[...tripRefs,...(studyFor(s.id)?researchRefs(s.id):[]),...(view?[...atlasSources,'geography/fieldwork/cedar-mesa/README.md','web/gpu/bundles/VOGS-region.json']:[])]);
   return {...content,kind:view?'Explore':'Preview',trip:t.id,stop:s.n};
 }
+// Camera on the racing line, distinct from the wide Explore views.
+const ridgeRaces={
+  SHEN:['ridge/stages-shen-02-middle-hud','Skyline Drive · Leaving Marys Rock Tunnel.'],
+  ABBT:['ridge/stages-abbt-02-middle-hud','Abbott Lake · The lodge turn on the first lap.'],
+  LINN:['ridge/stages-linn-04-entry','Linn Cove · Entering the viaduct above the trail.'],
+  GRSM:['ridge/stages-grsm-01-middle-hud','Fighting Creek · The first row of pickups under the trees.']
+};
 function racePage(c,s,t){
   const {code,region,trail,name,stage,miles}=c,short=code.toLowerCase();
   const title=stage?name:trail;
   const heading=stage?trail:name;
-  const lead=stage?study[code][2]:lineNotes[code];
-  const refs=['apple/Platform/Dashboard.swift','apple/World/RaceRoute.swift','apple/Parkbound/Conditions.swift','apple/Tools/stage_routes.py','web/gpu/bundles/'+code+'.json',...tripRefs];
-  if(stage)refs.push('web/gpu/parks/mojave/lenses.json','geography/fieldwork/mojave/'+study[code][0]+'/README.md','web/gpu/bundles/'+code+'-region.json');
+  const district=s?.explore;
+  const mountain=ridge[district];
+  const lead=mountain?({
+    ABBT:'Race clockwise from the west meadow. Brake before the lodge, straighten out for the arched bridge and hold the line across the dam. The last crossing leads back onto the boardwalk.',
+    GRSM:'The Fighting Creek lap climbs under the canopy. The turn near the cabin brings the pack back toward the creek. Three laps close the trip in Tennessee.'
+  }[code]??studyFor(s.id).focus):stage?study[code][2]:lineNotes[code];
+  const refs=['apple/Platform/Dashboard.swift','apple/World/RaceRoute.swift','apple/Parkbound/Conditions.swift','apple/Tools/stage_routes.py',...tripRefs];
+  if(mountain)refs.push(...researchRefs(s.id),'web/gpu/parks/blue_ridge/README.md','web/gpu/bundles/'+district+'-ridge.json','apple/World/RidgeGround.swift','apple/Platform/FieldbookPhoto.swift');
+  if(!mountain||code==='GRSM')refs.push('web/gpu/bundles/'+code+'.json');
+  if(mountain && code!=='GRSM')refs.push('apple/Tools/stage_ridge.py');
+  else if(stage)refs.push('web/gpu/parks/mojave/lenses.json','geography/fieldwork/mojave/'+study[code][0]+'/README.md','web/gpu/bundles/'+code+'-region.json');
   else if(code==='JOTR')refs.push('geography/README.md','geography/line.csv');
   else if(code==='BRCA')refs.push('bryce/README.md','bryce/route.gd');
   else refs.push('geography/tour/charts/'+code+'-line.csv','geography/tour/terrain/'+code+'/info.json');
-  if(code==='GRSM')refs.push(...researchRefs('great-smoky-mountains'));
-  if(arrivals[code])refs.push(...atlasSources);
-  const stageContent=stage?h('The field study',
+  if(!mountain && arrivals[code])refs.push(...atlasSources);
+  const stageContent=stage&&!mountain?h('The field study',
     `This survey records the early ${esc(study[code][1])} proposal. The map above follows the timed ${miles}-mile stage as it plays today.`,
     media('/surveys/'+study[code][0]+'/fieldmap.webp',study[code][1]+' · Original route study and Explore boundary')):'';
   const exploreInfo={
@@ -132,25 +162,29 @@ function racePage(c,s,t){
     YOSE:'The playable area follows the valley loop at Cook’s Meadow. Tioga Pass appears separately on the High Sierra itinerary.',
     OLYM:'The Hall of Mosses walking loop and ranger station are open in the Hoh Rain Forest.'
   };
-  const extra=stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
+  const extra=mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
   const body=page(courseKey(code),title,lead,
     s?contextual(t,s):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
-    media('races/'+short+'-motion',heading+' · '+title+' · '+region),
+    media(...(ridgeRaces[code]??['races/'+short+'-motion',heading+' · '+title+' · '+region])),
     h(stage?'Start to finish':'One lap',
       `${stage?'Point-to-point stage':'Three-lap circuit'} · ${miles} mi${stage?'':' per lap'} · Local weather — ${esc(c.forecast.toLowerCase())}.`,
       routeView(c),
       code==='JOTR'?related('world/real-places#from-a-trail-to-a-circuit','See both shortcuts on the original aerial'):'',
       code==='BRCA'?'The clockwise lap passes Thor’s Hammer, drops through the eastern switchbacks and climbs through Wall Street. The paths to Two Bridges and Queen’s Garden branch off the race route.':''),
     stageContent,
-    code==='GRSM'?localStudy('great-smoky-mountains'):'',
     extra?h('Beyond the race',extra,
-      code==='JOTR'?gallery([['places/jotr-drive','Hidden Valley · Free drive'],['field/face','Skull Rock · From the park road'],['places/jumb-drive','Jumbo Rocks · Campground approach']]):
+      mountain?locationList(district):code==='JOTR'?gallery([['places/jotr-drive','Hidden Valley · Free drive'],['field/face','Skull Rock · From the park road'],['places/jumb-drive','Jumbo Rocks · Campground approach']]):
         code==='YOSE'?media('flight/yose-ground','Cook’s Meadow · Along the boardwalk'):
         code==='OLYM'?media('flight/olym-ground','Hall of Mosses · The ranger station'):
         code==='AMBO'?gallery([['field/ambo','Amboy Crater · The two pale patches on the crater floor'],['menus/amboy-crater-region','Amboy Crater · Explore terrain'],['menus/amboy-crater-stage','The Crater · The stage in the terrain viewer']]):
       code==='KELS'?media('field/kels','Kelso Dunes · The high dune from the eastern crest'):
       code==='ARTD'?media('field/artd','Artists Palette · The view from the overlook spur'):'',
-      arrivals[code]?locationList(code):'',related(areasKey(code),'Open the Explore area')):'',
+      !mountain&&arrivals[code]?locationList(code):'',related(areasKey(district??code),'Open the Explore area')):'',
+    mountain?h('In the terrain viewer',gallery([
+      ['menus/'+s.id+'-stage',s.name+' · Local route in the trip menu'],
+      ['menus/'+s.id+'-region',s.name+' · Surrounding terrain']
+    ])):'',
+    mountain?localStudy(s.id):'',
     s?h(t.name,tripLinks(t),related(t.key,'Open the itinerary')):h('Quick Race',`${esc(name)} is a standalone race on the national map. ${esc(extras[code])}`),
     `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}<a class="forward" href="/world/archive/?find=${code}#lookup">Park research ${icon('next')}</a></div>`,refs);
   return {...body,kind:stage?'Stage':'Circuit',alias:name+' '+trail,nav:s?.name??c.name,stop:s?.n,trip:t?.id};
@@ -166,6 +200,8 @@ const courseList=page('world/courses','Race courses',
     media('menus/quick-race','Quick Race · Every playable course on the national map')),credits,
   [...mapRefs,'apple/Platform/Dashboard.swift']);
 const areaDescriptions={
+  'skyline-drive':ridgeVisits.SHEN,'peaks-of-otter':ridgeVisits.ABBT,
+  'linn-cove-viaduct':ridgeVisits.LINN,'great-smoky-mountains':ridgeVisits.SMKY,
   'joshua-tree':'Hidden Valley, Skull Rock and Jumbo Rocks share a park map with the entrance roads, overlooks and campground arrivals.',
   'southern-utah':'Valley of the Gods and Moki Dugway are separate starts in one area. Ten guided drives connect the towers, road cuts and overlooks of Cedar Mesa.',
   yosemite:'Cook’s Meadow is a playable valley loop with a ranger station and boardwalks beneath the granite walls.',
@@ -177,7 +213,7 @@ const areaDescriptions={
   'kelso-dunes':'Leave the gravel at the trailhead, cross the ripple field and follow the saddle to the high crest.',
   'artists-drive':'From the south junction the road climbs above the fan. A separate spur reaches the Artists Palette overlook.'
 };
-const areaImages={JOTR:'places/skul-drive',VOGS:'utah/01-view',OLYM:'flight/olym-air',YOSE:'flight/yose-air',AMBO:'field/ambo',KELS:'field/kels',ARTD:'field/artd'};
+const areaImages={...Object.fromEntries(Object.keys(ridge).map(k=>[k,'parks/'+k])),JOTR:'places/skul-drive',VOGS:'utah/01-view',OLYM:'flight/olym-air',YOSE:'flight/yose-air',AMBO:'field/ambo',KELS:'field/kels',ARTD:'field/artd'};
 const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code,n})=>{
   const stop=stops.find(s=>s.explore===code && code);
   const links=code==='VOGS'?[['world/stops/valley-of-the-gods','Valley of the Gods'],['world/stops/moki-dugway','Moki Dugway']]:
@@ -190,9 +226,10 @@ const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code
   </div>`;
 }).join('')}</div>`;
 const areaList=page('world/areas','Explore areas',
-  'Seven places open in Explore. The national map also holds two proposed areas and one more under consideration. A race can open at a place before it has a free drive.',
+  `${areas.filter(a=>a.explore).length} places open in Explore. The national map also holds two proposed areas and one more under consideration. A race can open at a place before it has a free drive.`,
   national('areas'),h('Playable areas',areaRows(areas.filter(a=>a.explore))),
   h('On the map',areaRows(areas.filter(a=>!a.explore))),
+  media('menus/explore-areas','Explore · The areas on the national map'),
   related('explore/free-roam','Free roam & scenic drives'),credits,[...tripRefs,...atlasSources]);
 export const atlasPages=[
   {...courseList,kind:'Index'},{...areaList,kind:'Index'},fieldGuide,archive,

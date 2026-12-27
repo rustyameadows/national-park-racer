@@ -11,6 +11,11 @@ compress() {
       -colorspace bt709 -color_trc bt709 -color_primaries bt709 ".work/$output.mp4"
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
+# This film has its own camera pass. Keep the original 600 frames and timebase.
+if [[ "${1:-}" == "--ridge-only" ]]; then
+    compress "${2:-.work/studio/Blue-Ridge.mp4}" blue-ridge 72M
+    exit
+fi
 compress .work/racefilm/Parkbound.mp4 race 62M -ss 9 -t 6
 if [[ "${1:-}" == "--race-only" ]]; then exit; fi
 compress .work/freestyle4k/Freestyle.mp4 freestyle 54M

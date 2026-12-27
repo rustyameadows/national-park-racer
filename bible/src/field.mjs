@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {read} from './game.mjs';
+import {read,ridge} from './game.mjs';
 import {section as h,esc,icon,num,viewLink,gallery} from './blocks.mjs';
 import {related} from './atlas.mjs';
 
@@ -17,6 +17,12 @@ const round=v=>Math.round(v*100)/100;
 const draw=points=>'M'+points.map(v=>v.join(',')).join(' ');
 export const file=(src,name)=>`<a href="https://github.com/rustyameadows/national-park-racer/blob/main/${src}" target="_blank" rel="noreferrer">${esc(name)} ${icon('out')}</a>`;
 export const studyFor=id=>stops[id];
+const alternatives={
+  'skyline-drive':'The race climbs through Marys Rock. In Explore, High crest reaches the Thorofare overlooks, with a longer descent toward Skyland.',
+  'peaks-of-otter':'The game widens the lakeside trail to fit the field and keeps both crossings. Try the longer Fallingwater descent from the Parkway in Explore.',
+  'linn-cove-viaduct':'The race runs south across the long viaduct. The Pilot Ridge guide starts farther north and crosses a series of shorter spans.',
+  'great-smoky-mountains':'Fighting Creek keeps the three-lap finish. Roaring Fork is an untimed drive over eight crossings. The full Cades Cove loop has a separate start.'
+};
 export const researchRefs=id=>['docs/road-trips/research/'+(id??'trip/blue-ridge-run')+'/brief.md',root+'README.md',root+'METHOD.md',root+'data/photos.json',root+'data/rasters.json',
   ...(id?[root+stops[id].study,root+'maps/'+id+'.geojson',root+'maps/explore.geojson',...(id==='great-smoky-mountains'?[root+'cove/README.md',root+'cove/skyline.csv']:[]),...stops[id].pair.map(k=>root+'profiles/'+k+'.csv')]:[])];
 
@@ -28,23 +34,29 @@ const caption={
   ownby:'John Ownby Cabin · NPS / Andrea Walton, January 2018',
   bridge:'Fighting Creek Nature Trail bridge · NPS / Andrea Walton, January 2018'
 };
-const plate=(key,small=false)=>`<img src="${path(key)}" width="${images[key].width}" height="${images[key].height}" loading="${small?'lazy':'eager'}" decoding="async" alt="${esc(caption[key])}">`;
 const credit=keys=>`<div class="survey-credits">Photograph${keys.length>1?'s':''} · ${keys.map(k=>`<a href="${esc(images[k].page)}" target="_blank" rel="noreferrer">${esc(images[k].title)} ${icon('out')}</a>`).join(' · ')}</div>`;
 export function seriesIntro(t){
-  return `<nav class="field-itinerary" aria-label="Four local studies">${t.stops.map(s=>{
+  return `<nav class="field-itinerary" aria-label="Four races and Explore areas">${t.stops.map(s=>{
       const p=stops[s.id];
-      return `<a href="/${s.key}/"><div>${plate(p.plate,true)}</div>
-        <small>${num(s.n)} &nbsp; ${s.course?'Playable circuit':'Race proposal'}</small>
+      return `<a href="/${s.key}/"><div><img src="/images/parks/${s.explore}.webp" width="3840" height="2160" loading="lazy" alt="${esc(s.course.trail)}"></div>
+        <small>${num(s.n)} &nbsp; ${s.course.stage?'Stage':'Circuit'} · ${ridge[s.explore].atlas.stops.length} starts</small>
         <strong>${esc(s.n===1?'Skyline Drive':s.name)} ${icon('next')}</strong>
         <span>${esc(p.card)}</span></a>`;
     }).join('')}</nav>`;
 }
 export function tripStudy(){
   return h('Between races',
-    'Each race has its own start and finish. Travel between stops is untimed. From morning fog in Virginia, the trip cuts to a lake in late morning, an exposed deck in the afternoon and a wooded finish in Tennessee.',
-    'The original trip notes imagine fireflies in the Smokies. The documented synchronous display near Elkmont falls in late spring or early summer. A separate evening visit would let the player come back for it.',
+    'Choose Next after a finish to keep the same drivers and rules. The next stop appears while the game loads. Each race starts a fresh clock. The trip time adds the finishes for each seat and leaves out travel.',
+    gallery([
+      ['menus/shen-record','Skyline Drive · Choose the next race or stay to explore.'],
+      ['menus/abbt-arrival','Stop 2 · Abbott Lake, Virginia.'],
+      ['menus/linn-arrival','Stop 3 · Linn Cove, North Carolina.'],
+      ['menus/grsm-split-record','Fighting Creek · Four race times added separately for each driver.']
+    ]),
+    'Trying a race again replaces that result. Start halfway through the itinerary and only the races you finish count. Going back to the desk ends the run.',
+    'In solo play, choose Explore here to stay at a stop. On the trip map, rotate the terrain or follow the elevation profile to see where the road leaves the ground.',
     `<div class="world-links">${related('world/field-guide','How we research a place')}${file(researchRefs()[0],'Read the route decisions')}</div>`,
-    `<div class="survey-credits">Photographs, in order · NPS / Katy Cain · Gary Johnson / FHWA · NPS · NPS / Andrea Walton. Each stop links to its original photographs.</div>`);
+    `<div class="survey-credits">All four views come from the game. Open a course for the original photographs, measured profiles and other routes.</div>`);
 }
 
 function data(key){
@@ -160,7 +172,7 @@ function panel(key,rank){
   const deck=key==='viaduct'?decks.map(r=>[r[0],r[4],r[5],r[16]]):[];
   return `<div class="survey-option" id="option-${key}" data-search="${esc(spec.name)}" data-option="${key}"${rank?' hidden':''}
     data-series="${esc(JSON.stringify(encoded))}" data-moments="${esc(JSON.stringify(moments))}" data-sections="${JSON.stringify(deck)}">
-    <div class="map-note survey-summary"><span>${live?'In the game':rank?'Alternate study':'Preferred study'} · ${spec.end?'Stage':live?'One lap':'Circuit'} · ${spec.direction}</span><strong>${miles(distance)} mi</strong></div>
+    <div class="map-note survey-summary"><span>${live?'Race trace':rank?'Alternate study':'Original survey'} · ${spec.end?'Stage':live?'One lap':'Circuit'} · ${spec.direction}</span><strong>${miles(distance)} mi</strong></div>
     <div class="survey-grid">${mapView(s)}
       <div class="profile">
         <div class="profile-top"><strong class="station" data-focus>${esc(moments[0].title)}</strong>${viewLink('this survey position')}</div>
@@ -282,7 +294,7 @@ function valley(){
   });
   const options=ground.filter(r=>r.at(-1)).map(r=>`<option value="${+r[0]}"${+r[0]===1000?' selected':''}>${esc(r.at(-1))}</option>`).join('');
   return h('Cades Cove from the road',
-    'This valley is an untimed Explore proposal. At the east meadow, compare looking straight ahead with turning left toward the south. The low camera nearly grazes a rise when it faces along the road.',
+    'Cades Cove has a 10.41 mi untimed loop in Explore. At the east meadow, compare looking straight ahead with turning left toward the south. The low camera nearly grazes a rise when it faces along the road.',
     `<figure class="valley-study" id="valley" data-valley="${esc(JSON.stringify(stations))}">
       <div class="profile-top"><label for="stand">Viewpoint</label>${viewLink('this valley view')}</div>
       <select id="stand" aria-label="Cades Cove viewpoint">${options}</select>
@@ -326,13 +338,13 @@ export function localStudy(id){
   const item=stops[id];
   return [
     id==='great-smoky-mountains'?'':fieldPhoto(id),
-    h('Local race options',item.play,comparison(id),item.change),
+    h('Local race options',alternatives[id],comparison(id),'These profiles keep the original survey distances. The course map above follows the fitted road in the game.'),
     id==='linn-cove-viaduct'?bridgeStudy():'',
     h('Explore study',
-      `<div class="survey-visits">${item.explore.map(([title,description])=>`<div><h3>${esc(title)}</h3><p>${esc(description)}</p></div>`).join('')}</div>`,
+      'The points below show the field references for the scenery. The arrival gallery above shows the in-game starts.',
       viewpoints(id),
       id==='great-smoky-mountains'?fieldPhoto(id):''),
     id==='great-smoky-mountains'?valley():'',
-    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson',root+'maps/explore.geojson',...(id==='great-smoky-mountains'?[root+'cove/README.md',root+'cove/skyline.csv']:[]),'Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
+    `<div class="world-links field-links">${file(root+item.study,'Read the local study')}${file(root+'maps/'+id+'.geojson','Open both lines on GitHub')}${related('world/field-guide','Researching a place')}</div>`
   ].join('\n');
 }

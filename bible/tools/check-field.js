@@ -3,7 +3,7 @@
 async page=>{
   page.setDefaultTimeout(6000);
   const world=new URL('/world/',page.url());
-  const errors=[],report={profiles:0,moments:0,visits:0,bookmarks:0,sites:0};
+  const errors=[],report={arrivals:0,profiles:0,moments:0,visits:0,bookmarks:0,sites:0};
   const check=(ok,note)=>{if(!ok)errors.push(note)};
   const visit=async path=>{
     await page.goto(new URL(path,world).href,{waitUntil:'load'});
@@ -30,8 +30,73 @@ async page=>{
     const stops=await page.locator('.field-itinerary a').evaluateAll(links=>links.map(e=>e.href));
     check(stops.length===4,'four local stops');
     await widthCheck('trip');
-    for(const stop of stops){
+    const motion=page.locator('section[aria-labelledby="four-races-in-motion"]');
+    const video=motion.locator('video');
+    check(await video.isVisible(),'race film');
+    if(width===3840){
+      // Buffer one frame in each chapter, including after the final cut.
+      await video.evaluate(v=>v.load());
+      await page.waitForFunction(()=>document.querySelector('.movie video').readyState>=1);
+      check(await video.evaluate(v=>v.videoWidth===3840&&v.videoHeight===2160&&v.duration===10),'movie format');
+      for(const at of [1,3,6,9]){
+        await video.evaluate((v,t)=>{v.currentTime=t},at);
+        await page.waitForFunction(t=>{
+          const v=document.querySelector('.movie video');
+          return v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-t)<0.01;
+        },at);
+      }
+    }
+    await motion.locator('a[href$="#blue-ridge-at-4k"]').click();
+    const timing=page.locator('section[aria-labelledby="blue-ridge-at-4k"]');
+    await timing.waitFor({state:'visible'});
+    check(await timing.locator('table').first().locator('tbody tr').count()===8,'race timings');
+    await timing.locator('#guided-timing summary').click();
+    const guided=timing.locator('#guided-timing tbody a');
+    check(await guided.count()===12,'guide timings');
+    await widthCheck('4K timing');
+    await guided.last().click();
+    await page.locator('#viewer').waitFor({state:'visible'});
+    check((await page.locator('#viewer img').getAttribute('src')).includes('/arrivals/SMKY-'),'guide opened its arrival');
+    await page.keyboard.press('Escape');
+    const mountain=[
+      ['skyline-drive','SHEN','SHEN',9],['peaks-of-otter','ABBT','ABBT',8],
+      ['linn-cove-viaduct','LINN','LINN',7],['great-smoky-mountains','GRSM','SMKY',14]
+    ];
+    for(const [index,stop] of stops.entries()){
+      const [id,race,code,total]=mountain[index];
+      check(stop.endsWith('/courses/'+race.toLowerCase()+'/'),'playable race '+race);
+      if(width===3840){
+        const target=stop+'?study=1#local-race-options';
+        await page.goto(new URL('stops/'+id+'/?study=1#local-race-options',world).href);
+        await page.waitForURL(target);
+      }
       await visit(stop+'#local-race-options');
+      const viewsInGame=page.locator('figure:has(img[src^="/images/arrivals/'+code+'-"])');
+      check(await viewsInGame.locator('.frame').count()===total,code+' arrival gallery');
+      check(await page.locator('#starts-'+code.toLowerCase()+' li').count()===total,code+' start descriptions');
+      for(let j=0;j<total;j++){
+        const visible=viewsInGame.locator('a.frame:not([hidden]) img');
+        check((await visible.getAttribute('src')).endsWith('/'+code+'-'+j+'.webp'),code+' image '+j);
+        await viewsInGame.locator('[data-step="1"]').click();
+      }
+      const list=page.locator('#starts-'+code.toLowerCase());
+      await list.locator('summary').click();
+      const links=list.locator('a[data-arrival]');
+      check(await links.count()===total,code+' arrival links');
+      const viewer=page.locator('#viewer');
+      for(let j=total-1;j>=0;j--){
+        const link=links.nth(j);
+        const fragment='#image-'+code.toLowerCase()+'-'+j;
+        check(await link.getAttribute('href')===fragment,fragment+' link');
+        await link.click();
+        await viewer.waitFor({state:'visible'});
+        check((await viewer.locator('img').getAttribute('src')).endsWith('/'+code+'-'+j+'.webp'),fragment+' target');
+        await page.keyboard.press('Escape');
+        await viewer.waitFor({state:'hidden'});
+        check(await link.evaluate(a=>a===document.activeElement),fragment+' focus');
+        report.arrivals++;
+      }
+      await list.locator('summary').click();
       const fig=page.locator('.survey');
       const buttons=fig.locator('[data-choice]');
       check(await buttons.count()===2,stop+' comparison');

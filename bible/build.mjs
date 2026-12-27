@@ -8,10 +8,11 @@ import {documentHTML,url} from './src/template.mjs';
 import {openings,chapterGuide} from './content/chapters.mjs';
 import {registers} from './content/field-guide.mjs';
 import {atlasPages} from './content/places.mjs';
+import {stops} from './src/atlas.mjs';
 
 process.chdir(here);
 const out=resolve('_site');
-const revision='65444e8d';
+const revision='ea8a355e';
 const version=read('apple/project.yml').match(/MARKETING_VERSION: (.*)/)[1].trim();
 const layout=[
   ['The Vision','vision',3],['The World','world',2],['Characters','characters',13],
@@ -93,10 +94,11 @@ const search=[];
 for(const page of pages){
   const html=documentHTML(chapters,page,revision,version,hasAllo,count);
   for(const [,folder,name] of html.matchAll(/(?:src|poster|href)="\/(images|art|movies|sound|game|atlas|references|surveys|field)\/([^"]+\.[a-z0-9]+)"/g)){
-    const from={field:'../geography/fieldwork/blue-ridge',atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
+    const from={field:'../geography/fieldwork/blue-ridge',atlas:'atlas',references:'references',surveys:'../geography/fieldwork/mojave',images:name.startsWith('arrivals/')?'../web/ui/art/places':name.startsWith('parks/')?'../web/ui/art':'assets',art:'../art',movies:'movies',game:'../web/gpu/bundles',
       sound:name==='loose-gravel.m4a'?'music':name.endsWith('.m4a')?'../apple/Audio':existsSync('../sounds/'+name)?'../sounds':'../explore'}[folder];
     assert(!name.includes('..'));
-    asset(join(from,name),folder+'/'+name);
+    const fileName=folder==='images' ? name.replace(/^(arrivals|parks)\//,'') : name;
+    asset(join(from,fileName),folder+'/'+name);
   }
   for(const [,to] of page.html.matchAll(/href="(\/[^"#]*\/)(?:#[^"]+)?"/g)){
     assert(pages.some(p=>url(p)===to),page.key+' → '+to);
@@ -108,6 +110,17 @@ for(const page of pages){
   search.push({path:url(page),title:page.title,alias:page.alias,chapter:page.chapter.name,
     overview:page===page.chapter.overview,number:page.number,kind:page.kind,content,subjects});
   write(join(page.key,'index.html'),html);
+}
+// Keep a reader's saved survey position when a preview becomes a playable course.
+// The local server allows scripts only from external files on its own origin.
+write('course-link.js',"location.replace(document.querySelector('a').pathname+location.search+location.hash);");
+for(const stop of stops.filter(s=>s.course)){
+  const path='/'+stop.key+'/';
+  assert(pages.some(p=>url(p)===path));
+  write('world/stops/'+stop.id+'/index.html',
+    '<!doctype html><html lang="en"><meta charset="utf-8"><title>Parkbound</title>'+
+    '<noscript><meta http-equiv="refresh" content="0;url='+path+'"></noscript>'+
+    '<a href="'+path+'">Open this course in The World</a><script src="/course-link.js"></script></html>');
 }
 write('index.js','window.bookIndex='+JSON.stringify(search)+';');
 console.log(`${count} numbered pages, ${atlasPages.length} atlas pages, ${chapters.length} chapter overviews, ${linked.size} assets · ${cast.length} racers · ${courses.length} courses · ${stampCount} Freestyle stamps`);

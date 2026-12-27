@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug} from '../src/blocks.mjs';
 
 function passport({name,goals}){
@@ -37,6 +37,7 @@ export default [
     h('Discovery',
       'Drive freely or open Activities and choose Freestyle. The first press of Return reveals the challenge. A second press places a pin when the challenge has a location. Passing through a pin is optional. It’s the move and where it happens that count.',
       `There are ${stampCount} stamps across ${passports.length} areas in this build. Expand an area for the move and the hint given in the game.`,
+      media('ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
     h('Mastery',
       'A discovery keeps the score at the moment you meet its conditions. For Rooster Roll, build up a line on the road south of Rooster Butte before turning the kart in the air. A larger multiplier at touchdown improves the score for the same move.',
@@ -68,21 +69,29 @@ export default [
         ['Artists Drive','Artists Palette','The Hairpin','Valley Floor']
       ],'Fieldbook photography locations'),
       `Choose an unfinished request to pin the location. The Fieldbook checks framing and conditions from the ${link('explore/photography','postcard’s saved view')}. Mark a matching photograph as a favorite to feature it for a single-shot assignment.`),
+    h('Blue Ridge assignments',
+      'At Peaks of Otter the Fieldbook asks for both directions of the same view. Look across the water from the lodge, then take the separate summit start and aim back down toward the lake.',
+      gallery([['arrivals/ABBT-1','Abbott Lake · Looking south from the shore.'],['arrivals/ABBT-7','Sharp Top · Looking back to the north.']]),
+      `<div class="folds">${ridgeBriefs.map(({area,briefs})=>fold(area+' · '+briefs.length,facts(briefs.map(b=>[b.title,esc(b.description)])))).join('')}</div>`),
     ['apple/Platform/FieldbookPhoto.swift','apple/Platform/Fieldbook.swift','apple/Platform/VisitCamera.swift','apple/Tools/stage_atlas.mjs']),
 
   page('progression/patches','Collect the Lost & Found patches',
-    'Returning someone’s things fills the journal at that ranger station. A set of local patches records the visits, and five letters at Hidden Valley have their own rewards.',
+    'Returning someone’s things fills the journal at that ranger station. Five stations have letters from visitors, each with its own reward.',
     gallery([['places/jotr-return','Hidden Valley · The Desert sun patch.'],['places/olym-return','Hall of Mosses · The Sword fern patch.'],['places/yose-return','Cook’s Meadow · The Half Dome patch.']]),
-    h('The three journals',
+    h('Local journals',
       'Each object returned earns a stamp. Bringing back the ranger’s requested item adds one bonus per delivery. Solving a visitor case adds another. The journal also remembers the largest bag delivered at once.',
       'The first delivery earns a local patch. Every five stamps adds another. The game favors the least collected design, so all three designs appear before the first repeat.',
       facts([
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree'],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop'],
-        ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River']
+        ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River'],
+        ['Buck Hollow','Skyline, Granite arch, Pinnacles'],
+        ['West meadow','Sharp Top, Lake isle, Otter'],
+        ['South approach','Linn Cove, Seven piers, Grandfather'],
+        ['Sugarlands','Big cove, Falls, Mill wheel']
       ])),
-    h('Five thank-you letters',
-      `These are the replies to the ${link('explore/lost-and-found#letters-from-hidden-valley','letters from Hidden Valley')}. Each one arrives with a named patch when the object reaches the ranger window.`,
-      `<div class="folds">${cases.map(c=>fold(c.patch+' · '+c.title,p('“'+esc(c.thanks)+'”')+p('— '+esc(c.visitor)))).join('')}</div>`),
+    h('Thank-you letters',
+      `These are the replies to the ${link('explore/lost-and-found#letters-from-visitors','letters from visitors')}. Each one arrives with a named patch when the object reaches the ranger window.`,
+      `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.patch+' · '+c.title,p('“'+esc(c.thanks)+'”')+p('— '+esc(c.visitor)))).join('')}</div>`),
     ['apple/Parkbound/ExploreSession.swift','apple/Platform/Fieldbook.swift','apple/Platform/FieldbookView.swift'])
 ];

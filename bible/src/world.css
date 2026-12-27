@@ -83,6 +83,9 @@
 .area-row .forward{font-size:.92rem}
 .arrivals{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem;margin-block:1rem 2rem}
 .arrivals li{display:grid;align-content:start;gap:.2rem;line-height:1.35;border-top:1px solid var(--rule);padding-top:.72rem}
+.arrivals [data-arrival]{display:grid;gap:.2rem;cursor:zoom-in}
+.arrivals [data-arrival] .icon{width:.86rem;height:.86rem;margin-left:.14rem}
+.arrivals [data-arrival]:is(:hover,:focus-visible) strong{text-decoration:underline}
 .arrivals span{color:var(--secondary);font:410 1.14rem/1.35 var(--book)}
 /* Two independent images share the book's full-resolution viewer. */
 .match-nav,.trace-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:space-between;margin-bottom:.85rem}
@@ -128,7 +131,7 @@
 .story section>.trace+.map-note{margin-top:.36rem}
 /* The route cursor follows the timed samples, including the open stages. */
 .route-chart{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(15rem,1fr);gap:clamp(1.1rem,2.6vw,2.8rem)}
-.course-plan{display:block;background:var(--tint);cursor:crosshair;width:100%;aspect-ratio:1.28}
+.course-plan{display:block;background:var(--tint);cursor:crosshair;width:100%;height:auto;max-height:42rem}
 .route-chart .map-note{margin-top:.52rem}
 .profile{align-self:center;min-width:0}
 .profile .map-note{margin-top:0}

@@ -277,18 +277,26 @@ import ImageIO
             return
         }
         let desert=CommandLine.arguments.count==3 && CommandLine.arguments[2]=="--desert"
-        guard desert || CommandLine.arguments.count == 2 else { throw Failure("Supply a film directory, --desert, --utah or --district CODE") }
+        let ridge=(3...4).contains(CommandLine.arguments.count) && CommandLine.arguments[2]=="--ridge-film"
+        let browser=ridge && CommandLine.arguments.count==4
+        guard desert || ridge || CommandLine.arguments.count == 2 else {
+            throw Failure("Supply a film directory, --desert, --ridge-film [browser.mp4], --utah or --district CODE")
+        }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-        let length=desert ? 24:11
-        let asset = AVURLAsset(url:dir.appendingPathComponent(desert ? "Desert-Drive.mp4":"Cedar-Mesa-Sample.mp4"))
+        let length=ridge ? 10 : desert ? 24 : 11
+        let file = ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
+        let codec = browser ? "H.264":"HEVC"
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
               let desc = try await track.load(.formatDescriptions).first,
-              CMFormatDescriptionGetMediaSubType(desc) == kCMVideoCodecType_HEVC,
+              CMFormatDescriptionGetMediaSubType(desc) == (browser ? kCMVideoCodecType_H264:kCMVideoCodecType_HEVC),
               try await track.load(.naturalSize) == CGSize(width:3840,height:2160),
-              try await track.load(.nominalFrameRate) == 60,
-              abs(try await asset.load(.duration).seconds - Double(length)) < 0.001 else { throw Failure("Expected a \(length)-second 4K60 HEVC sample") }
+              // A 256/15360 timebase reports 59.999996 as a Float. Require
+              // the exact rational duration here and every frame time below.
+              CMTimeCompare(try await track.load(.minFrameDuration),CMTime(value:1,timescale:60)) == 0,
+              abs(try await asset.load(.duration).seconds - Double(length)) < 0.001 else { throw Failure("Expected a \(length)-second 4K60 \(codec) sample") }
         let mbps = try await track.load(.estimatedDataRate)/1e6
-        guard mbps > 90 else { throw Failure("Unexpected bitrate for the UHD reference film") }
+        guard browser || mbps > 90 else { throw Failure("Unexpected bitrate for the UHD reference film") }
         let generator = AVAssetImageGenerator(asset:asset)
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
@@ -301,8 +309,13 @@ import ImageIO
             }
             try checkFrames(dir,samples.map(\.1))
         }
-        for (second,name) in samples {
-            let frame = try await generator.image(at:CMTime(value:CMTimeValue(second),timescale:1))
+        if ridge {
+            // Sample the original uncompressed first, middle and last HUD
+            // images at every cut, including both sides of each transition.
+            samples=[0,82,164,165,240,314,315,390,464,465,532,599].map { ($0,"Frame-\($0)") }
+        }
+        for (time,name) in samples {
+            let frame = try await generator.image(at:CMTime(value:CMTimeValue(time),timescale:ridge ? 60:1))
             let url = dir.appendingPathComponent(name+".png")
             guard let input = CGImageSourceCreateWithURL(url as CFURL,nil),
                   let original = CGImageSourceCreateImageAtIndex(input,0,nil) else { throw Failure("Missing " + name) }
@@ -324,6 +337,6 @@ import ImageIO
             n += 1
         }
         guard n == length*60, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
-        print(String(format:"PASS • %d native 4K frames at 60 Hz • %.1f Mbps HEVC",n,mbps))
+        print(String(format:"PASS • %d native 4K frames at 60 Hz • %.1f Mbps %@",n,mbps,codec))
     }
 }

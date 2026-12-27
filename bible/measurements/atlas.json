@@ -10,16 +10,20 @@
       {"box":[0,0,0,0],"center":[278.212,386.933],"detail":"Contender","name":"Big Bend"},
       {"box":[0,0,0,0],"center":[126.303,234.083],"detail":"Route 66","explore":"AMBO","name":"Amboy Crater","race":"AMBO"},
       {"box":[0,0,0,0],"center":[162.128,266.892],"detail":"Mojave National Preserve","explore":"KELS","name":"Kelso Dunes","race":"KELS"},
-      {"box":[0,0,0,0],"center":[71.69,256.903],"detail":"Death Valley","explore":"ARTD","name":"Artists Drive","race":"ARTD"}
+      {"box":[0,0,0,0],"center":[71.69,256.903],"detail":"Death Valley","explore":"ARTD","name":"Artists Drive","race":"ARTD"},
+      {"box":[0,0,0,0],"center":[606.764,215.241],"detail":"Shenandoah","explore":"SHEN","name":"Skyline Drive","race":"SHEN"},
+      {"box":[0,0,0,0],"center":[591.179,263.781],"detail":"Blue Ridge Parkway","explore":"ABBT","name":"Peaks of Otter","race":"ABBT"},
+      {"box":[0,0,0,0],"center":[542.897,266.254],"detail":"Blue Ridge Parkway","explore":"LINN","name":"Linn Cove","race":"LINN"},
+      {"box":[0,0,0,0],"center":[574.032,306.803],"detail":"Tennessee","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"}
     ]
   },
   "blue-ridge-run": {
     "note": "A fall drive above the morning fog, through the bends of Linn Cove and down into the Smokies.",
     "pins": [
-      {"box":[612.324,77.5,124.45,28],"center":[590.324,91.5],"detail":"Proposed stop","name":"Skyline Drive, Shenandoah"},
-      {"box":[517.233,194.753,132.1,28],"center":[495.233,208.753],"detail":"Proposed stop","name":"Peaks of Otter"},
-      {"box":[193.408,337.968,93.85,28],"center":[309.258,351.968],"detail":"Proposed stop","name":"Linn Cove Viaduct"},
-      {"box":[10,439.5,185.65,28],"center":[163.676,394.5],"detail":"Fighting Creek Nature Trail","name":"Great Smoky Mountains","race":"GRSM"}
+      {"box":[612.324,77.5,124.45,28],"center":[590.324,91.5],"detail":"Marys Rock Tunnel  ·  4.21 mi","explore":"SHEN","name":"Skyline Drive, Shenandoah","race":"SHEN"},
+      {"box":[517.233,194.753,132.1,28],"center":[495.233,208.753],"detail":"Abbott Lake  ·  0.91 mi per lap","explore":"ABBT","name":"Peaks of Otter","race":"ABBT"},
+      {"box":[193.408,337.968,93.85,28],"center":[309.258,351.968],"detail":"Linn Cove Viaduct  ·  2.33 mi","explore":"LINN","name":"Linn Cove Viaduct","race":"LINN"},
+      {"box":[10,439.5,185.65,28],"center":[163.676,394.5],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"}
     ]
   },
   "california-dreamin": {
@@ -48,7 +52,7 @@
       {"box":[0,0,0,0],"center":[174.898,233.727],"detail":"Navajo Loop","name":"Bryce Canyon","race":"BRCA"},
       {"box":[0,0,0,0],"center":[263.139,200.373],"detail":"Bear Lake Loop","name":"Rocky Mountain","race":"ROMO"},
       {"box":[0,0,0,0],"center":[242.237,324.823],"detail":"Dune Life Nature Trail","name":"White Sands","race":"WHSA"},
-      {"box":[0,0,0,0],"center":[548.931,273.129],"detail":"Fighting Creek Nature Trail","name":"Great Smoky Mountains","race":"GRSM"},
+      {"box":[0,0,0,0],"center":[548.931,273.129],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"},
       {"box":[0,0,0,0],"center":[214.693,121.614],"detail":"Mud Volcano Trail","name":"Yellowstone","race":"YELL"},
       {"box":[0,0,0,0],"center":[706.89,91.635],"detail":"Great Head Trail","name":"Acadia","race":"ACAD"},
       {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Lady Bird Johnson Grove","name":"Redwood","race":"REDW"},
@@ -57,7 +61,10 @@
       {"box":[0,0,0,0],"center":[163.276,274.008],"detail":"Lava Flow Trail","name":"Sunset Crater Volcano","race":"SUCR"},
       {"box":[0,0,0,0],"center":[124.069,233.696],"detail":"Amboy Crater  ·  2.69 mi","explore":"AMBO","name":"The Crater","race":"AMBO"},
       {"box":[0,0,0,0],"center":[81.513,253.648],"detail":"Kelso Dunes  ·  2.02 mi","explore":"KELS","name":"The Dunes","race":"KELS"},
-      {"box":[0,0,0,0],"center":[125.521,188.637],"detail":"Death Valley  ·  8.75 mi","explore":"ARTD","name":"Artists Drive","race":"ARTD"}
+      {"box":[0,0,0,0],"center":[125.521,188.637],"detail":"Death Valley  ·  8.75 mi","explore":"ARTD","name":"Artists Drive","race":"ARTD"},
+      {"box":[0,0,0,0],"center":[606.764,215.241],"detail":"Marys Rock Tunnel  ·  4.21 mi","explore":"SHEN","name":"Skyline Drive","race":"SHEN"},
+      {"box":[0,0,0,0],"center":[567.884,233.11],"detail":"Abbott Lake  ·  0.91 mi per lap","explore":"ABBT","name":"Peaks of Otter","race":"ABBT"},
+      {"box":[0,0,0,0],"center":[597.991,269.641],"detail":"Linn Cove Viaduct  ·  2.33 mi","explore":"LINN","name":"Linn Cove","race":"LINN"}
     ]
   },
   "far-west-texas": {

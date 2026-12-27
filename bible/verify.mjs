@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
-import {courses,read} from './src/game.mjs';
+import {courses,read,ridge} from './src/game.mjs';
 import {terrain} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
 
@@ -44,6 +44,7 @@ for(const [i,{path,chapter,overview,subjects}] of docs.entries()){
     }
   }
   assert(!/\b(?:undefined|NaN|FIXME|TODO|TBD)\b/.test(html),path);
+  assert(!/<[^>]+\sstyle\s*=/i.test(html),path+' has inline styles blocked by the local server');
   const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Duplicate id in '+path);
   for(const {id} of subjects)assert(ids.includes(id),path+'#'+id);
@@ -63,6 +64,12 @@ for(const [i,{path,chapter,overview,subjects}] of docs.entries()){
   }
   pages.set(path,{html,ids:new Set(ids)});
 }
+const redirects=stops.filter(s=>s.course).map(s=>{
+  const path='/world/stops/'+s.id+'/';
+  const text=from(path+'index.html');
+  assert(text.includes('href="/'+s.key+'/"')&&text.includes('src="/course-link.js"'),path);
+  return path;
+});
 const bodyOf=key=>pages.get('/'+key+'/').html.split('<div class="story">')[1].split('<nav aria-label="Turn page"')[0];
 for(const [path,ids] of [['/world/map/',['itineraries','from-a-route-to-the-road']],['/world/real-places/',['from-a-trail-to-a-circuit','what-each-source-contributes','the-road-under-the-wheels','shaping-the-face','moki-dugway']]]){
   for(const id of ids)assert(pages.get(path).ids.has(id),path+'#'+id);
@@ -77,7 +84,8 @@ for(const t of routes){
 }
 for(const c of courses){
   const html=bodyOf(courseKey(c.code));
-  assert(html.includes('/references/'+terrain(c.code).file)&&html.includes('data-samples='),c.code);
+  const map=terrain(c.code);
+  assert(html.includes('/'+(map.folder??'references')+'/'+map.file)&&html.includes('data-samples='),c.code);
   const rows=JSON.parse(html.match(/data-samples="([^"]+)"/)[1]);
   assert(rows.length>400&&rows[0][4]===0&&rows.every((r,i)=>!i||r[4]>rows[i-1][4]),c.code);
   assert.equal((rows.at(-1)[4]/1609.344).toFixed(2),c.miles);
@@ -117,7 +125,19 @@ for(const [key,sections] of Object.entries(registers.places)){
 }
 for(const [path] of registers.sources)assert(existsSync(join('..',path)),path);
 for(const id of Object.keys(cases)){
-  const page=bodyOf(stops.find(s=>s.id===id).key);
+  const {key,race,explore}=stops.find(s=>s.id===id);
+  const page=bodyOf(key), atlas=ridge[explore].atlas;
+  // The course camera and the arrival gallery can have different codes.
+  // In particular the Fighting Creek race and the new Smokies survey do.
+  assert.equal(key,courseKey(race));
+  assert(page.includes('src="/images/ridge/stages-'+race.toLowerCase()+'-'),id);
+  assert(bodyOf('world/trips/blue-ridge-run').includes('src="/images/parks/'+explore+'.webp"'),id);
+  assert(page.includes(atlas.stops.length+' Explore starts · '+atlas.guides.length+' guides'),id);
+  const pictures=Array.from(page.matchAll(/src="\/images\/arrivals\/([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(pictures,atlas.stops.map(a=>explore+'-'+a.i+'.webp'),id);
+  for(const shot of pictures){
+    assert(readFileSync(join(base,'images/arrivals',shot)).equals(readFileSync(join('../web/ui/art/places',shot))),shot);
+  }
   assert(page.includes('id="explore-study"'));
   const choices=research('fieldbook.json').visits[id];
   assert.equal(page.match(/data-visit=/g)?.length,choices.length);
@@ -137,6 +157,8 @@ for(const id of Object.keys(cases)){
 function escTitle(title){return title.replaceAll('&','&amp;');}
 assert(bodyOf('world/field-guide').includes('id="deck-study"'));
 assert(bodyOf('world/trips/blue-ridge-run').includes('class="field-itinerary"'));
+assert(bodyOf('world/trips/blue-ridge-run').includes('src="/movies/blue-ridge.mp4"'));
+assert(bodyOf('graphics/quality').includes('id="guided-timing"'));
 const sources=Object.values(JSON.parse(read('bible/measurements/sources.json')));
 const allowedLinks=new Set([...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
 for(const [path,{html,ids}] of pages){
@@ -222,7 +244,7 @@ verifyUsage('music','/sound');
 execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/races-4k.json','--4k','--all-courses'],{stdio:'inherit'});
 console.log(`Checked ${articles.length} numbered pages, ${atlas.length} atlas pages and ${chapters.length} overviews, ${links} internal links, ${photos} 4K stills, ${clips} 4K clips and ${sounds} audio samples.`);
 if(process.argv.includes('--live')){
-  const requests=[...pages.keys(),...assets];
+  const requests=[...pages.keys(),...redirects,'/course-link.js',...assets];
   const total=requests.length;
   async function worker(){
     while(requests.length){

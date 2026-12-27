@@ -6,7 +6,7 @@
   const toc=one('aside'),toggle=one('.contents-toggle'),shade=one('.shade');
   const finder=one('#finder'),query=one('input',finder),results=one('.results');
   const viewer=one('#viewer'),large=one('img',viewer),box=one('.magnify'),zoomButton=one('.zoom');
-  let active,linkedImage=false;
+  let active,linkedImage=false,arrivalLink=null;
   const index=window.bookIndex;
   const activePage=one('[aria-current=page]');
   function centerChapter(){
@@ -163,7 +163,8 @@
     if(linkedImage)history.replaceState(null,'',location.pathname+location.search);
     const slide=active?.slides[active.i];
     linkedImage=false;active=null;large.removeAttribute('src');zoom(false);
-    slide?.focus({preventScroll:true});
+    (arrivalLink??slide)?.focus({preventScroll:true});
+    arrivalLink=null;
   });
   one('.earlier').onclick=()=>active.step(-1);
   one('.later').onclick=()=>active.step(1);
@@ -197,6 +198,16 @@
       }
     });
   }
+  // Open a named Explore start without losing the reader’s place in the list.
+  // The native link still supports copying the view or opening it in another tab.
+  for(const link of all('a[data-arrival]'))link.onclick=e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const slide=document.getElementById(link.hash.slice(1));
+    if(!slide?.matches('.frame'))return;
+    e.preventDefault();
+    arrivalLink=link;
+    slide.click();
+  };
   if(location.hash)followHash();
   window.addEventListener('hashchange',followHash);
   const media=all('audio,video');

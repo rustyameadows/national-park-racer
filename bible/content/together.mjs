@@ -5,6 +5,7 @@ export default [
     'Two players race side by side with ten rivals. Gold drives on the left and mint on the right. Both seats share the course, the weather and the start.',
     gallery([
       ['split/split-day','Joshua Tree · Maple and Fern take different lines through the same pack.'],
+      ['ridge/split-linn-separated','Linn Cove · Each driver can be on a different section of the stage.'],
       ['split/split-golden','Bryce Canyon · Golden hour on the rim.'],
       ['split/split-rain','Yosemite · Each driver has a separate view through the rain.']
     ]),
@@ -15,6 +16,9 @@ export default [
         ['menus/shared-keyboard','One keyboard · WASD on the left and arrows on the right.'],
         ['menus/split-setup','Race setup · Shared rules before choosing players.']
       ])),
+    h('The next race',
+      `On ${link('world/trips/blue-ridge-run','Blue Ridge Run')}, the next destination appears after both players finish. It keeps the seats together and starts a fresh race at the next stop. The gold and mint clocks add each driver’s own finish times.`,
+      media('menus/grsm-split-record','Fighting Creek · The last race and the complete trip for each seat.')),
     h('Assign the seats',
       facts([
         ['Two controllers','Use left and right or the bumpers to choose a driver. X toggles auto gas. A readies that seat. Tab or Y swaps the controllers and clears both ready checks.'],

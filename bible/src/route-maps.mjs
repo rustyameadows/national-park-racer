@@ -1,9 +1,16 @@
-import {read,route} from './game.mjs';
+import {read,route,ridge} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
 // are north-up. Keep the original grid spacing and pixel edge registration.
 export function terrain(code){
+  if(ridge[code]){
+    const name={SHEN:'skyline',ABBT:'abbott-plan',LINN:'linn-route'}[code];
+    const {bounds}=JSON.parse(read('geography/fieldwork/blue-ridge/data/rasters.json')).aerial[name];
+    const [e,n]=ridge[code].utm;
+    return {file:name+'.jpg',folder:'field/orthos',aerial:true,step:1,
+      left:bounds[0]-e,top:n-bounds[3],width:bounds[2]-bounds[0],height:bounds[3]-bounds[1]};
+  }
   if(code==='JOTR')return {file:'valley.jpg',left:-275,top:-240,width:1600,height:1200,step:.4,aerial:true};
   if(code==='BRCA')return {file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
   if(['AMBO','KELS','ARTD'].includes(code)){

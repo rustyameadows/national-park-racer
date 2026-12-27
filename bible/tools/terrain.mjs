@@ -79,6 +79,7 @@ function relief(code,t){
 for(const {code} of courses){
   if(code==='JOTR'||(process.argv.length>2&&!process.argv.slice(2).includes(code)))continue;
   const t=terrain(code);
+  if(t.folder)continue; // Native orthophotos are linked from the field archive.
   const ppm=Buffer.from(`P6\n${t.width} ${t.height}\n255\n`);
   const rgb=t.aerial?aerial(code,t):relief(code,t);
   const input='.work/'+code+'.ppm';
