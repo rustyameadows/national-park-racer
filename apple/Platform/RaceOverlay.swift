@@ -69,7 +69,7 @@ struct RaceOverlay: View {
                     Group {
                         if let other = state.secondary, other.race != nil { splitResults(other) }
                         else { results(race) }
-                    }.frame(width:1072,height:state.ridgeLeg(.launchRace) == nil ? 644:684).scaleEffect(unit).position(center)
+                    }.frame(width:1072,height:state.tripLeg(.launchRace) == nil ? 644:684).scaleEffect(unit).position(center)
                 }
             }
         }.font(block(18)).foregroundStyle(cream)
@@ -367,11 +367,11 @@ struct RaceOverlay: View {
     private var finishButtons: some View {
         let actions=state.finishActions
         return VStack(spacing:7) {
-            if let leg=state.ridgeLeg(.launchRace) {
+            if let leg=state.tripLeg(.launchRace) {
                 HStack(spacing:12) {
-                    let clock=state.ridgeTimes
+                    let clock=state.tripTimes
                     let full=clock?.races==leg.trip.stops.count
-                    Image(systemName:full ? "flag.checkered":"leaf.fill").foregroundStyle(amber)
+                    Image(systemName:full ? "flag.checkered":(leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
                     Text(full ? "Complete":leg.label).foregroundStyle(mint)
                     Spacer()
@@ -397,7 +397,7 @@ struct RaceOverlay: View {
                     case .desk: action(index,"Return to desk","house.fill")
                     case .advance(let next):
                         let c=Course.all[next]
-                        action(index,"Next · "+(c.code=="GRSM" ? "Smokies":c.title),"arrow.right")
+                        action(index,"Next · "+(["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters"][c.code] ?? c.title),"arrow.right")
                     case .explore: action(index,"Explore here","map.fill")
                     }
                 }

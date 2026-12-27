@@ -200,6 +200,67 @@ extension Freestyle {
         stamp("oliver","Cabin Double","Look for the short lane at John Oliver access.",.double,[-23065.134,8147.577]),
         stamp("mill","Waterwheel","Go for a spin beside Cable Mill.",.roll,[-27583.014,10436.398])
     ]
+    static let akakGoals:[Goal] = [
+        stamp("akak-spray","Gorge Salute","Find the opening above Kolekole Stream.",.salute,[-552.359,159.328],38),
+        stamp("akak-veil","Between the Leaves","Jump down the deck from Kahūnā Falls toward the fern path.",.air,[-429.75,41.202],38),
+        stamp("akak-fern","Fern Roll","Start just before the timber span at Fern bridge.",.roll,[-440.666,73.628],42),
+        stamp("akak-plunge","Balcony Return","Turn back east along the balcony at The plunge pool and land on the main path.",.roll,[-609.881,204.249],31),
+        stamp("akak-ginger","Red Ginger","Use the curve before the last stream at Ginger bend.",.drift,[-539.763,255.445],39),
+        stamp("akak-town","Uphill Start","Leave Honomū on the approach to the falls.",.shifts,[3704.845,-1321.527],110),
+        stamp("akak-fields","Pasture Flip","Take the uphill line through Field bends.",.flip,[722.925,679.275],64),
+        stamp("akak-crown","Last Rise","Make a run at the park entrance.",.flip,[-387.241,227.555],57),
+        stamp("akak-two","Canopy Double","Return to the start of the Two falls drive.",.double,[-398.49,181.169],55),
+        stamp("akak-climb","Coast to Forest","Begin the long climb out of Honomū.",.sprint,[3732.713,-1352.95],76),
+        stamp("akak-return","Down to Honomū","Head back down from the park entrance.",.longJump,[-371.735,283.965],64)
+    ]
+    static let hiloGoals:[Goal] = [
+        stamp("hilo-pond","Still Water","Find the low crossing over Waihonu Pond.",.salute,[172.286,-6.959],34),
+        stamp("hilo-wall","Seawall Slide","Follow the seawall past the open bay.",.drift,[101.142,-12.744],51),
+        stamp("hilo-lawn","Across the Lawn","Start on the path into Liliʻuokalani Gardens.",.roll,[96.234,45.937],45),
+        stamp("hilo-stone","Lantern Light","Follow the path northwest past Stone lanterns.",.air,[289.432,-68.845],48),
+        stamp("hilo-landing","Island Bound","Weave on the approach to the Mokuʻola bridge.",.slalom,[293.772,-230.044],34),
+        stamp("hilo-palm","Back to Shore","Turn south at Mokuʻola and take the island path back toward the bridge.",.salute,[214.075,-372.707],49),
+        stamp("hilo-banyan","Under the Roots","Leave the gardens under the canopy on Banyan Drive.",.flip,[345.477,-51.074],61),
+        stamp("hilo-point","Waterfront Run","Take the long way round the Waiākea Peninsula.",.shifts,[555.989,-232.756],110),
+        stamp("hilo-ice","Ice Pond Drift","Set up for the turn inland at Ice Pond.",.drift,[777.933,127.846],53),
+        stamp("hilo-garden","Garden Circuit","Begin a loop around the gardens by the water.",.combo,[55.32,174.264],57),
+        stamp("hilo-bayside","Bayside Sprint","Pick up speed on the Peninsula drive.",.sprint,[362.236,-101.989],69),
+        stamp("hilo-walk","Stepping Stones","Find the start of Garden walk beside the lawn.",.double,[81.184,39.833],54),
+        stamp("hilo-cross","Across the Bay","Start the narrow crossing to Mokuʻola.",.longJump,[294.857,-264.006],61)
+    ]
+    static let havoGoals:[Goal] = [
+        stamp("havo-iki","Lava Lake","Frame the crater from Kīlauea Iki Overlook.",.salute,[-4518.116,-7455.691],42),
+        stamp("havo-crest","High Road","Turn northeast at Uēkahuna and roll down Crater Rim Trail.",.roll,[-9086.347,-8096.232],54),
+        stamp("havo-view","Double Rim","From Kīlauea Overlook, jump northeast along Crater Rim Trail.",.air,[-8826.711,-8279.852],54),
+        stamp("havo-steam","Vapour Trail","Find the grass around Steam Vents.",.boostJump,[-7112.964,-9128.097],58),
+        stamp("havo-ledge","Rim Retreat","Turn north at Wahinekapu and head back toward Steam Vents.",.salute,[-7034.296,-8983.211],47),
+        stamp("havo-flow","Floor It","Make a run along the pale trail on the crater floor.",.sprint,[-5346.837,-7208.979],80),
+        stamp("havo-tree","Fern Turn","Find the switchbacks up into the forest.",.air,[-4314.79,-6887.61],40),
+        stamp("havo-ash","Above the Ash","Look over the cinders at Puʻupuaʻi.",.roll,[-5200.3,-6828.817],52),
+        stamp("havo-dust","Cinder Lift","Take the north path at Devastation Trail.",.longJump,[-5586.58,-6414.985],57),
+        stamp("havo-sea","Chain Reaction","Leave the forest junction on the road to the sea.",.combo,[-5596.516,-6185.353],83),
+        stamp("havo-rim","Rim Runner","Find the high end of Crater Rim Drive.",.shifts,[-9385.04,-7937.386],117),
+        stamp("havo-loop","Into Iki","Find the start of the Kīlauea Iki loop.",.roll,[-5849.722,-7400.809],54),
+        stamp("havo-walk","Cinder Steps","Enter the cinder walk from the access road.",.double,[-5587.346,-6366.048],63),
+        stamp("havo-through","First Bend","Follow the start of Summit to sea.",.slalom,[-9377.632,-7949.225],92),
+        stamp("havo-ledge-line","Rim Hop","Jump into Crater Rim Trail from the western end.",.boostJump,[-9305.868,-7954.914],46)
+    ]
+    static let cocrGoals:[Goal] = [
+        stamp("cocr-deck","Open Ocean","Look out from the deck at Kealakomo.",.salute,[3821.802,3672.409],48),
+        stamp("cocr-pit","Pit Stop","Find the turnaround at Puhimau Crater.",.roll,[-5219.003,-4765.494],46),
+        stamp("cocr-seam","Black Seam","Leave the upper turnout for the forest edge.",.air,[-2778.469,-2403.585],56),
+        stamp("cocr-ulu","Across the Flow","Take the side road to Maunaulu.",.double,[-1971.174,-1783.325],68),
+        stamp("cocr-high","Second Wind","Start above Kealakomo on the high shelf.",.shifts,[3171.096,3690.186],125),
+        stamp("cocr-pali","Over the Pali","Find the long downhill arc at Hōlei Pali.",.flip,[7250.323,3949.749],75),
+        stamp("cocr-low","Hairpin Slide","Hold your line around the low switchback.",.drift,[4557.994,5431.32],64),
+        stamp("cocr-wall","Facing the Pali","Look uphill across the plain on the inland side.",.boostJump,[7369.796,6963.316],61),
+        stamp("cocr-wave","Wave Break","Keep to the coast above the Pacific surf.",.combo,[8964.566,7151.065],68),
+        stamp("cocr-bluff","Last Bluff","Face the water at the end of the road.",.salute,[10538.134,6167.697],44),
+        stamp("cocr-crater","Crater Weave","Pick up the road down through the craters.",.slalom,[-5596.946,-6193.341],75),
+        stamp("cocr-run","Downhill Run","Start the Pali descent before the first big turn.",.sprint,[3211.265,3682.735],79),
+        stamp("cocr-surf","Long Wave","Set up on the low road at Lava and surf.",.longJump,[7205.155,6849.776],61),
+        stamp("cocr-home","Up from the Sea","Leave the turnaround on the way back to the rim.",.roll,[10557.478,6159.525],55)
+    ]
     static func goals(for park:String) -> [Goal] {
         switch park {
         case "VOGS": utahGoals
@@ -210,6 +271,10 @@ extension Freestyle {
         case "ABBT": otterGoals
         case "LINN": linnGoals
         case "SMKY": smokiesGoals
+        case "AKAK": akakGoals
+        case "HILO": hiloGoals
+        case "HAVO": havoGoals
+        case "COCR": cocrGoals
         case "JOTR","SKUL","JUMB": goals
         default: []
         }

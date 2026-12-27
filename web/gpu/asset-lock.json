@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "world": "3a046bb93bae3fd72ce24a91cd957dc5881a59fadc10e3b917e968ad06334348",
-  "combined": "8893966c2263385fafe11c1a58fc5c29c3073576284cd9731c5d5ae358ead8da",
+  "world": "a515e2e0c9860820ef95652ac2d364752363355b9386bb99cce5c75a9948c2ae",
+  "combined": "15c82fa74c029d02ec44424b88eb97cd24e7b22402db5406639bb5fe30b00e65",
   "catalogues": {
     "cast": {
       "sha256": "2df7674fe48a4e4602e6c627a6c1fa3b2ca1d047a309c148ec21d2b1bfd1b6c7",
@@ -112,6 +112,26 @@
       "sha256": "f0dbf91510d9077695fc71969917811f7eb027dc3365710176e745ca6168534c",
       "pages": 88,
       "bytes": 43700133
+    },
+    "AKAK-ridge": {
+      "sha256": "64b551e5f75738eeb1752a01e97730cae2c741d0965839113353081138dddfdc",
+      "pages": 60,
+      "bytes": 38604246
+    },
+    "HILO-ridge": {
+      "sha256": "c571ba4a40228a6e8c20de1addad75e1379439f909f0704168ba7be4280c508e",
+      "pages": 49,
+      "bytes": 31276318
+    },
+    "HAVO-ridge": {
+      "sha256": "4b9d8fe479af92c9d1ee50976d97562ffd29abb3b732bdc843d6a5d9a229944a",
+      "pages": 270,
+      "bytes": 118809090
+    },
+    "COCR-ridge": {
+      "sha256": "5a863c9822c0a03456748c6fb9d8057fd5806f4b0d72e7f443e87e06698e17af",
+      "pages": 270,
+      "bytes": 118961051
     },
     "JOTR-skull": {
       "sha256": "c9b9cdb16b87deaba869a1af682c93196854cf11c2be55da253e085ccf62f581",

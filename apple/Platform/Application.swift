@@ -323,7 +323,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     state.explore = kind == .explore ? driver?.explore : nil
                     state.image = loadedMap
                     if let s=state.explore,ground.ridge != nil {
-                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing Blue Ridge atlas") }
+                        guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing regional atlas") }
                         s.installAtlas(atlas)
                     } else if let s=state.explore,let territory=renderer?.territory {
                         guard let atlas=state.parkAtlas else { throw ParkContentError.invalid("Missing destination atlas") }
@@ -1766,8 +1766,9 @@ extension GameView {
             return
         }
         let ridge=args.contains("--blue-ridge")
-        let stages=args.contains("--stages") || ridge
-        var codes=ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
+        let island=args.contains("--island-time")
+        let stages=args.contains("--stages") || ridge || island
+        var codes=island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]
@@ -1795,7 +1796,7 @@ extension GameView {
             try await measurePacing(code+(state.splitSetup ? " × 2":""),run:run,seconds:stages ? 16:6)
             if DesertDistrict.find(code)?.isRidge == true {
                 guard renderer?.ridge != nil,ground?.ridge != nil else {
-                    throw ParkContentError.invalid("Missing Blue Ridge scenery on "+code)
+                    throw ParkContentError.invalid("Missing regional scenery on "+code)
                 }
             } else if stages && race?.route.isStage==true {
                 let streams=[renderer?.territory,renderer?.secondTerritory].compactMap { $0 }
@@ -1838,7 +1839,7 @@ extension GameView {
             let start = s.tourMetres, origin=s.absolute
             if district.isRidge {
                 guard ground?.ridge != nil,renderer?.ridge != nil else {
-                    throw ParkContentError.invalid("Missing Blue Ridge terrain at "+stop.name)
+                    throw ParkContentError.invalid("Missing regional terrain at "+stop.name)
                 }
                 if !guided { keys.insert(13) }
                 try await measurePacing(stop.name,run:index,seconds:16)
@@ -1849,7 +1850,7 @@ extension GameView {
                       ground?.ready(s.position)==true, (renderer?.ridge?.instanceCount ?? 0)>0 else {
                     throw ParkContentError.invalid("Stopped at "+stop.name+" • "+s.notice)
                 }
-                print("PASS • \(stop.name) • \(Int(metres)) m • Blue Ridge terrain")
+                print("PASS • \(stop.name) • \(Int(metres)) m • regional terrain")
                 continue
             }
             guard let stream=renderer?.territory,stream.draws.towerCount == (district.hasStage ? 1:15) else {
@@ -1947,19 +1948,20 @@ extension GameView {
         }
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
-        if CommandLine.arguments.contains("--blue-ridge") {
-            try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Blue Ridge needs --4k")
+        let island=CommandLine.arguments.contains("--island-time")
+        if CommandLine.arguments.contains("--blue-ridge") || island {
+            try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Series review needs --4k")
             func stop(_ row:Int) throws {
                 try check(state.mode == .desk,"Return to desk")
                 try key(46)
-                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id=="blue-ridge-run" })
-                    else { throw ParkContentError.invalid("No Blue Ridge Run on the map") }
+                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(island ? "island-time":"blue-ridge-run") })
+                    else { throw ParkContentError.invalid("No trip on the map") }
                 for _ in 0..<index { try key(125) }
                 try key(36)
                 for _ in 0..<row { try key(125) }
-                try check(outings.trips.stop==row && outings.panel == .roads,"Blue Ridge itinerary")
+                try check(outings.trips.stop==row && outings.panel == .roads,"Trip itinerary")
             }
-            for (i,d) in DesertDistrict.blueRidge.enumerated() {
+            for (i,d) in (island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
                 let code=d.code
                 try stop(i)
                 try check(outings.trips.selected.explore==code,"Choose "+code)

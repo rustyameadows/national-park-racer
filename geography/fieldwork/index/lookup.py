@@ -334,14 +334,12 @@ def validate(atlas):
     stages = set(assetio.STAGES)
     regions = {name[:4] for name in LOCK["catalogues"] if name.endswith("-region")}
     districts = {row["district"]: code for code,row in PARKS.items() if "district" in row}
-    require(set(districts) == {tag.split("-")[0] for tag in assetio.RIDGE}, "Missing Blue Ridge district")
+    require(set(districts) == {tag.split("-")[0] for tag in assetio.RIDGE}, "Missing game district")
     regions.update(districts.values())
     for key, code in districts.items():
-        if assetio.catalogue(key+"-ridge")["race"]:
-            if key == "ABBT":
-                circuits.add(code)
-            else:
-                stages.add(code)
+        race = assetio.catalogue(key+"-ridge")["race"]
+        if race:
+            (stages if race["profile"]["stage"] else circuits).add(code)
     require(set(PARKS) == circuits | stages | regions, "Reconcile park codes with assetio and the lock.")
     require({k for k, v in PARKS.items() if v["race"]} == circuits | stages, "Check race labels")
     require({k for k, v in PARKS.items() if v["explore"]} == regions, "Check Explore labels")
@@ -359,7 +357,7 @@ def validate(atlas):
             require(identify(label) == key, f"Ambiguous place or feature: {label}")
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
-    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge")]
+    scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time")]
     scopes += ["web/gpu/parks"]
     expected = {p.relative_to(ROOT).as_posix() for folder in scopes for p in (ROOT/folder).rglob("*")
                 if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts}

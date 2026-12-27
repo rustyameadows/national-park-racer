@@ -59,7 +59,36 @@ fragment half4 gatherLight(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]
     float3 ray = f.race.x<0.f ? farRay.xyz : farRay.xyz/farRay.w-f.eye.xyz;
     float sun = saturate(dot(normalize(ray),f.sun.xyz));
     float3 beam = 0.f;
-    if (sun>.58f && z>1.5f) {
+    // In the wet forest the ground, sky and distant bank can be visible
+    // in a single opening. Integrate only the first few metres of lit
+    // spray, using the actual shadow test. Stop before the nearest trunk,
+    // respect the end of the shadow map and preserve each seat's scale.
+    float scale=f.race.z>0.f ? f.race.y:1.f;
+    float rain=0.f;
+    if (f.race.x==-9.f)
+        rain=1.f-smoothstep(291.f,593.f,length(f.eye.xz/scale-float2(-550,164)));
+    if (rain>0.f && z>1.55f) {
+        constexpr int steps=14;
+        constexpr sampler shadow(coord::normalized,address::clamp_to_edge,
+                                  filter::linear,compare_func::less_equal);
+        float span=min(31.f,z*length(ray)/scale);
+        float3 start=(f.sunView*float4(f.eye.xyz,1)).xyz;
+        float3 step=(f.sunView*float4(normalize(ray)*span*scale/float(steps),0)).xyz;
+        float3 pos=start+step*phase;
+        float transmission=0.f;
+        for (int j=0;j<steps;++j) {
+            float2 uvSun=pos.xy*float2(.5f,-.5f)+.5f;
+            float edge=max(abs(pos.x),abs(pos.y));
+            float open=sunMap.sample_compare(shadow,uvSun,pos.z-.000097f);
+            transmission+=open*(1.f-smoothstep(.83f,.99f,edge));
+            pos+=step;
+        }
+        float forward=pow(sun,4.f);
+        float warmth=(.024f+.069f*forward+.087f*pow(sun,16.f))*span/(31.f*steps);
+        float damp=rain*(1.f-.58f*f.weather.x-.32f*f.weather.w);
+        beam=float3(1.04f,.839f,.532f)*transmission*warmth*damp;
+    }
+    if (rain<1.f && sun>.58f && z>1.5f) {
         float distance = min(z,78.f);
         float3 start = (f.sunView*float4(f.eye.xyz,1)).xyz;
         float3 step = (f.sunView*float4(ray*distance/10.f,0)).xyz;
@@ -72,7 +101,7 @@ fragment half4 gatherLight(SkyOut i [[stage_in]], constant Frame& f [[buffer(1)]
             transmission += (point.z-.000095<zSun || max(abs(point.x),abs(point.y))>1.) ? 1.f : 0.f;
             point += step;
         }
-        beam = float3(1.,.6,.34)*transmission*(.00032+.010*pow(sun,14.f))*min(distance/55.f,1.f);
+        beam += (1.f-rain)*float3(1.,.6,.34)*transmission*(.00032+.010*pow(sun,14.f))*min(distance/55.f,1.f);
     }
     return half4(half3(bloom*.0078f+beam),half(ao));
 }

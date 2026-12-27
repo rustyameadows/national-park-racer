@@ -217,7 +217,7 @@ class Trip:
         self.guides.append((stop,samples))
 
 
-def timing(trip):
+def timing(trip,rows=None):
     road,start,end,sectors=trip.race
     loop=road.loop
     if loop:
@@ -246,11 +246,17 @@ def timing(trip):
     # Unlike the older circuit packs the road has its own physical bank,
     # encoded alongside the seven playback floats.
     trace=np.column_stack((p,gps,turn,k,np.full(count,length) if loop else line)).astype('<f4')
+    # A staggered grid on a circuit can be anywhere on the input axis.
+    # Unwrap the stations once so all sectors remain monotonic past zero.
+    def sector(i):
+        if loop and start:
+            return float(np.interp((i-start)%road.axis[-1],np.mod(s[:-1]-start,road.axis[-1]),station[:-1]))
+        return float(np.interp(i,s,station)-y0)
     metadata={'stage':not loop,'name':trip.title,'origin':list(trip.origin[:2]),'datum':trip.origin[2],
          'scale':SCALE,'length':length,'count':count,'step':step,'apron':apron,'after':after,
          'length_gps':float(plan[-1] if loop else gps[apron+count]),
-         'sectors':[float(np.interp(i,s,station)-y0) for i,_ in sectors],
+         'sectors':[sector(i) for i,_ in sectors],
          'titles':[t for _,t in sectors],'shoulders':[],
-         'rows':{'SHEN':[.055,.265,.41,.562,.72,.889],'ABBT':[.045,.33,.635,.844],
+         'rows':rows or {'SHEN':[.055,.265,.41,.562,.72,.889],'ABBT':[.045,.33,.635,.844],
                  'LINN':[.043,.235,.416,.729,.89]}[trip.code]}
     return trace,banks.astype('<f4'),metadata

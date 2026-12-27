@@ -163,16 +163,19 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL, ridge:Bool=false) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false) throws {
         var sections=[String](),split=[String]()
-        let courses = ridge ? [("SHEN",6),("ABBT",8),("LINN",5),("GRSM",8)] : [("AMBO",7),("KELS",7),("ARTD",10)]
+        let courses: [(String,Int)]
+        if island { courses = [("AKAK",8),("HILO",8),("HAVO",6),("COCR",6)] }
+        else if ridge { courses = [("SHEN",6),("ABBT",8),("LINN",5),("GRSM",8)] }
+        else { courses = [("AMBO",7),("KELS",7),("ARTD",10)] }
         for (code,count) in courses {
             sections += ["Grid","Grid-HUD","Map-HUD","Line","Line-HUD","Finish-HUD"].map { code+"-"+$0 }
             for i in 1...count {
                 let prefix=code+String(format:"-%02d-",i)
                 sections += ["Entry","Middle","Middle-HUD"].map { prefix+$0 }
             }
-            let names = code=="ABBT" || code=="GRSM"
+            let names = ["ABBT","GRSM","AKAK","HILO"].contains(code)
                 ? ["Grid","Lap","FirstFinish","Flag","Finish"]:["Grid","Lead","Separated","FirstFinish","Results"]
             split += names.map { "Split-"+code+"-"+$0 }
         }
@@ -193,7 +196,8 @@ import ImageIO
             return image
         }
         guard let (starts,vistas)=["VOGS":(10,10),"AMBO":(12,13),"KELS":(11,12),"ARTD":(10,11),
-                                  "SHEN":(9,10),"ABBT":(8,9),"LINN":(7,8),"SMKY":(14,15)][code] else {
+                                  "SHEN":(9,10),"ABBT":(8,9),"LINN":(7,8),"SMKY":(14,15),
+                                  "AKAK":(11,12),"HILO":(13,14),"HAVO":(15,16),"COCR":(14,15)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -260,6 +264,10 @@ import ImageIO
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
             return
         }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--island-time" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),island:true)
+            return
+        }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--blue-ridge" {
             try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),ridge:true)
             return
@@ -277,14 +285,16 @@ import ImageIO
             return
         }
         let desert=CommandLine.arguments.count==3 && CommandLine.arguments[2]=="--desert"
-        let ridge=(3...4).contains(CommandLine.arguments.count) && CommandLine.arguments[2]=="--ridge-film"
+        let series=(3...4).contains(CommandLine.arguments.count) ? CommandLine.arguments[2]:""
+        let island=series=="--island-film"
+        let ridge=series=="--ridge-film" || island
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film or --island-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         let length=ridge ? 10 : desert ? 24 : 11
-        let file = ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let file = island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
         let codec = browser ? "H.264":"HEVC"
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
@@ -312,7 +322,9 @@ import ImageIO
         if ridge {
             // Sample the original uncompressed first, middle and last HUD
             // images at every cut, including both sides of each transition.
-            samples=[0,82,164,165,240,314,315,390,464,465,532,599].map { ($0,"Frame-\($0)") }
+            let anchors = island ? [0,82,164,165,240,314,315,382,449,450,525,599] :
+                                   [0,82,164,165,240,314,315,390,464,465,532,599]
+            samples=anchors.map { ($0,"Frame-\($0)") }
         }
         for (time,name) in samples {
             let frame = try await generator.image(at:CMTime(value:CMTimeValue(time),timescale:ridge ? 60:1))

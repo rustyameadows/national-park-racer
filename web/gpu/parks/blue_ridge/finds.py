@@ -32,8 +32,8 @@ LETTERS={
 }
 
 
-def outpost(g,t,plates):
-    name,path,s,side=WINDOWS[t.code]
+def outpost(g,t,plates,window=None,letters=None):
+    name,path,s,side=window or WINDOWS[t.code]
     p=next(p for p in plates if p.area.name==name)
     road=next(r for r in p.area.roads if r.name==path)
     center=road.pos(s,side*(road.half+3.9))
@@ -62,7 +62,7 @@ def outpost(g,t,plates):
     face=f.ez[[0,2]]
     at=road.pos(s-9.,side*1.1)[[0,2]]
     sites=[]
-    for stop,labelled,where,lateral,direction in LETTERS[t.code]:
+    for stop,labelled,where,lateral,direction in (letters or LETTERS[t.code]):
         r=next(r for a in t.areas for r in a.roads if r.name==labelled)
         spots=[]
         for offset in [0,7.7]:

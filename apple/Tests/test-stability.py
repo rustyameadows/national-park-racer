@@ -6,16 +6,23 @@ import sys
 
 
 DISTRICTS = {"VOGS": 10, "AMBO": 12, "KELS": 11, "ARTD": 10,
-             "SHEN": 9, "ABBT": 8, "LINN": 7, "SMKY": 14}
-STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN"}
+             "SHEN": 9, "ABBT": 8, "LINN": 7, "SMKY": 14,
+             "AKAK": 11, "HILO": 13, "HAVO": 15, "COCR": 14}
+STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN", "HAVO", "COCR"}
 
 
-def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False):
+def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False, island=False, views=None):
     parks = {"JOTR", "YOSE", "OLYM"}
     if utah:
         district = "VOGS"
     if district:
-        parks = {f"{district}-{i:02d}" for i in range(DISTRICTS[district])}
+        count = DISTRICTS[district] if views is None else len(views[district])
+        if not count:
+            raise SystemExit(f"{district} empty camera list")
+        parks = {f"{district}-{i:02d}" for i in range(count)}
+        require_4k = True
+    elif island:
+        parks = {"AKAK", "HILO", "HAVO", "COCR"}
         require_4k = True
     elif ridge:
         parks = {"SHEN", "ABBT", "LINN", "GRSM"}
@@ -25,8 +32,9 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
         require_4k = True
     elif all_courses:
         parks.update("BRCA ROMO WHSA GRSM YELL ACAD REDW MORA LAVO SUCR".split())
-        parks.update(STAGES | {"ABBT"})
-    expected = {(park, test) for park in parks for test in ("fixed", "moving")}
+        parks.update(STAGES | {"ABBT", "AKAK", "HILO"})
+    tests = ("panorama",) if views is not None else ("fixed", "moving")
+    expected = {(park, test) for park in parks for test in tests}
     errors = []
     seen = set()
     for row in report:
@@ -36,6 +44,8 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
             errors.append(f"{label} duplicate")
         seen.add(key)
         if key not in expected:
+            if views is not None:
+                errors.append(f"{label} unexpected panorama")
             continue
         if require_4k and (row.get("width"), row.get("height")) != (3840, 2160):
             errors.append(f"{label} expected a native 3840 × 2160 capture")
@@ -48,6 +58,12 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
         # Preserve the reference angular span. Adjacent UHD pixels sample
         # a smaller arc. Never mask the flicker, RMS or brightness checks.
         spatial = "meanEdge" if row.get("height", 900) == 900 else "meanEdgeAt900"
+        if views is not None:
+            # An open bay and a close bank have different amounts of water
+            # and sky. Always check detail on scenery beyond five metres.
+            if "skyPercent" not in row:
+                errors.append(f"{label} missing depth buffer")
+            detail = 1.0
         if district and "skyPercent" in row:
             sky = row["skyPercent"]
             land = row.get("sceneryPercent", -1)
@@ -56,7 +72,7 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
             # A steep climb can leave most of this area above the horizon.
             # Require measurable landscape. Judge the same detail floor on
             # actual far surfaces, excluding the kart and horizon edge.
-            if sky > 50:
+            if sky > 50 or views is not None:
                 if land < 10 or "sceneryEdgeAt900" not in row:
                     errors.append(f"{label} not enough distant scenery to check")
                 else:
@@ -71,12 +87,20 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
     errors += [f"{park} {test} missing" for park, test in sorted(expected - seen)]
     if errors:
         raise SystemExit("\n".join(errors))
+    if views is not None:
+        print(f"PASS • {len(parks)} panning {district} cameras with 32 full-frame pairs each")
+        return
     category = district+" starts" if district else "races"
     print(f"PASS • Image stability on {len(parks)} {category}, stationary and in motion")
 
 
 if __name__ == "__main__":
+    views = None
+    if "--view-sweep" in sys.argv[2:]:
+        if "--district" not in sys.argv[2:]:
+            raise SystemExit("Specify --district CODE with --view-sweep CAMERAS.json")
+        views = json.loads(Path(sys.argv[sys.argv.index("--view-sweep")+1]).read_text())
     check(json.loads(Path(sys.argv[1]).read_text()), "--all-courses" in sys.argv[2:],
           "--4k" in sys.argv[2:], "--utah" in sys.argv[2:],
           sys.argv[sys.argv.index("--district")+1] if "--district" in sys.argv[2:] else None,
-          "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:])
+          "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:], "--island-time" in sys.argv[2:], views)

@@ -91,6 +91,12 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
         float3 fan=mix(float3(.59,.428,.338),float3(.716,.519,.358),altitude);
         float3 sand=mix(float3(.88,.57,.272),float3(1.,.862,.548),smoothstep(.40f,1.f,altitude));
         paper=mix(fan,sand,amount);
+    } else if (kind>=7.f) {
+        float3 basalt=mix(float3(.23,.195,.215),float3(.584,.44,.34),saturate(altitude+.53*steep));
+        float3 canopy=mix(float3(.089,.335,.292),float3(.62,.772,.355),smoothstep(.19,.85,altitude));
+        float field=kind<8.5 ? 1.f : .83*smoothstep(720.f,1190.f,p.height);
+        paper=mix(basalt,canopy,field*(1.f-.76*steep));
+        paper=mix(paper,float3(.066,.60,.779),amount);
     } else if (kind>=3.f) {
         float3 cove=mix(float3(.096,.203,.187),float3(.306,.476,.32),smoothstep(.12,.48,altitude));
         paper=mix(cove,float3(.822,.658,.326),smoothstep(.48,.89,altitude));
@@ -105,6 +111,8 @@ fragment half4 surveyReliefColor(ReliefPoint p [[stage_in]],constant ReliefLens&
     float3 bounced=float3(.155,.189,.213)*(.53f+.47f*normal.y);
     float3 ink=(bounced+paper*(.408f+.74f*bright*shade)*float3(1.05,.967,.872))*occ;
     float interval=(kind<.5f ? 5.f:kind<1.5f ? 10.f:20.f)*(1.f+lens.range.w);
+    if (kind==7.f) interval=10.f*(1.f+lens.range.w);
+    if (kind==8.f) interval=2.f*(1.f+lens.range.w);
     float band=p.height/interval;
     float width=clamp(fwidth(band),.0002f,.41f);
     float line=1.f-smoothstep(.25f*width,1.18f*width,abs(fract(band+.5f)-.5f));

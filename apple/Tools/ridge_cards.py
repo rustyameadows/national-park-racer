@@ -10,7 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-CAMERAS = ROOT / 'web/gpu/parks/blue_ridge/cameras.json'
+PARKS = ROOT / 'web/gpu/parks'
 ART = ROOT / 'web/ui/art'
 APP = ROOT / 'apple/.build/DerivedData/Build/Products/Release/Parkbound.app'
 
@@ -30,14 +30,17 @@ def main():
     parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
     parser.add_argument('--app',type=Path,default=APP)
     parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
+    parser.add_argument('--island-time',action='store_true',help='Capture the four Island Time stops')
     parser.add_argument('--out',type=Path,default=ART)
     args = parser.parse_args()
-    cameras = json.loads(CAMERAS.read_bytes())
+    camera_file = PARKS / ('island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
+    cameras = json.loads(camera_file.read_bytes())
     if ROOT in args.frames.resolve().parents or ROOT == args.frames.resolve():
         parser.error('Keep review frames outside the checkout')
     if shutil.which('cwebp') is None:
         parser.error('Install the WebP command-line tools first')
-    if set(cameras) != {'SHEN','ABBT','LINN','SMKY'}:
+    codes = {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
+    if set(cameras) != codes:
         parser.error('Incomplete district camera list')
     with TemporaryDirectory() as temp:
         jobs=[]
@@ -50,7 +53,7 @@ def main():
             if not args.encode_only:
                 folder.mkdir(parents=True)
                 subprocess.run([str(args.app/'Contents/MacOS/Parkbound'),'--region-smoke',str(folder),
-                                '--4k','--district',code,'--views-only','--viewpoints',str(CAMERAS)],check=True)
+                                '--4k','--district',code,'--views-only','--viewpoints',str(camera_file)],check=True)
             for i in range(len(shots)):
                 target=Path('places')/f'{code}-{i}.webp' if i<len(stops) else Path(code+'.webp')
                 jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target))

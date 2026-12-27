@@ -78,13 +78,13 @@ struct PhotoAssignment: Identifiable, Sendable {
 
     static func evaluate(_ photos:[FieldPhoto],atlas:ParkAtlas?) -> [Self] {
         var results = [Self]()
-        func add(_ id:String,_ title:String,_ brief:String,_ symbol:String,_ stop:Int? = nil,
+        func add(_ id:String,_ title:String,_ brief:String,_ symbol:String,_ stop:Int? = nil,radius:Double=350,
                  eligible:(Postmark)->Bool) {
             let anchor = stop.flatMap { index in atlas?.stops.first { $0.i == index }?.point }
             if stop != nil && anchor == nil { return }
             let qualifying = photos.indices.filter { i in
                 let mark = photos[i].stamp
-                return eligible(mark) && (anchor.map { simd_distance(mark.point,$0)<=350 } ?? true)
+                return eligible(mark) && (anchor.map { simd_distance(mark.point,$0)<=radius } ?? true)
             }
             let favorite = qualifying.first { photos[$0].stamp.favorite }
             results.append(.init(id:id,title:title,brief:brief,symbol:symbol,stop:stop,
@@ -104,6 +104,58 @@ struct PhotoAssignment: Identifiable, Sendable {
             }
         } else if let atlas,DesertDistrict.find(atlas.code)?.isRidge == true {
             switch atlas.code {
+            case "AKAK":
+                add("akak-window","Through the trees","From within 60 m of ʻAkaka Falls, face southwest and include the lip in a wide view.","drop.fill",0,radius:60) {
+                    (220...256).contains($0.bearing) && $0.fov>0.76 && abs($0.direction.y)<0.21
+                }
+                add("akak-veil","A second cascade","Face northwest near Kahūnā Falls. Stay within 45 m and zoom below 38° through the gap.","binoculars.fill",1,radius:45) {
+                    (309...351).contains($0.bearing) && $0.fov<38 * .pi/180
+                }
+                add("akak-pool","Into the pool","Fly within 55 m of The plunge pool. Face southwest and look down at least 22°.","arrow.down.right",3,radius:55) {
+                    (214...264).contains($0.bearing) && $0.direction.y <= -0.375
+                }
+                add("akak-ginger","Wet leaves","Switch to local rain near Ginger bend. Come within 65 m and aim down at the leaves.","leaf.fill",4,radius:65) {
+                    $0.weather==1 && $0.direction.y < -0.16
+                }
+            case "HILO":
+                add("hilo-bridge","Vermilion","Look northeast near Waihonu Pond. Keep a level lens within 48 m of the start.","camera.fill",0,radius:48) {
+                    (27...68).contains($0.bearing) && abs($0.direction.y)<0.16
+                }
+                add("hilo-waterline","Seawall sunset","At golden hour, face northwest over the bay. Keep the horizon level within 70 m of The seawall.","sunset.fill",1,radius:70) {
+                    $0.time==1 && (290...349).contains($0.bearing) && abs($0.direction.y)<0.16
+                }
+                add("hilo-reverse","Island side","Stay within 50 m of Mokuʻola. Look back southeast towards the mainland in a wide frame.","water.waves",5,radius:50) {
+                    (124...174).contains($0.bearing) && $0.fov >= 0.8
+                }
+                add("hilo-roots","Look up","Within 80 m of Banyan Drive, tilt the lens up at least 20° under the branches.","tree.fill",6,radius:80) {
+                    $0.direction.y >= sin(Float.pi/9)
+                }
+            case "HAVO":
+                add("havo-bowl","Old lava lake","From within 90 m of Kīlauea Iki Overlook, face west-southwest with a wide lens.","mountain.2.fill",0,radius:90) {
+                    (227...269).contains($0.bearing) && $0.fov>=0.82
+                }
+                add("havo-nested","Concentric rims","Fly within 125 m of Kīlauea Overlook. Point southeast and angle down 5° to 25°.","scope",2,radius:125) {
+                    (119...169).contains($0.bearing) && (-0.423 ... -0.087).contains($0.direction.y)
+                }
+                add("havo-steam","Steam in the mist","Use local weather within 85 m of Steam Vents. Keep the lens close to level.","cloud.fog.fill",3,radius:85) {
+                    $0.weather==1 && abs($0.direction.y)<0.2
+                }
+                add("havo-above","Stars over the floor","Set night on the Crater floor. Within 140 m of the start, tilt up at least 15° to frame the sky.","moon.stars.fill",5,radius:140) {
+                    $0.time==2 && $0.direction.y>=0.2588
+                }
+            case "COCR":
+                add("cocr-ledge","Beyond the deck","From within 75 m of Kealakomo, face south-southeast and tilt down 5° to 25°.","binoculars.fill",0,radius:75) {
+                    (136...183).contains($0.bearing) && (-0.423 ... -0.087).contains($0.direction.y)
+                }
+                add("cocr-pit","Down the throat","Fly within 100 m of Puhimau Crater. Look down at least 45° to trace the crater wall.","bird.fill",1,radius:100) {
+                    $0.direction.y <= -0.7071
+                }
+                add("cocr-inland","Looking back","Within 110 m of Looking inland, turn northwest to the pali and tilt up a little.","mountain.2.fill",7,radius:110) {
+                    (296...347).contains($0.bearing) && $0.direction.y>=0.065
+                }
+                add("cocr-surf","Ocean of gold","Visit End of the road at golden hour. Face southeast in a wide frame within 80 m of the bluff.","sunset.fill",9,radius:80) {
+                    $0.time==1 && (113...172).contains($0.bearing) && $0.fov>0.8
+                }
             case "SHEN":
                 add("portal","Out of the mountain","Within 350 m of Tunnel Overlook, face northwest toward the tunnel. Keep the camera nearly level.","mountain.2.fill",1) {
                     (315...360).contains($0.bearing) && abs($0.direction.y)<0.2

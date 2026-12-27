@@ -16,6 +16,10 @@ import simd
         let recording=film || sampleFilm
         let profiling=flags.contains("--profile")
         let stability=flags.contains("--stability")
+        let panning=flags.contains("--view-sweep")
+        if panning && !(flags.contains("--views-only") && flags.contains("--district") && !stability && !flags.contains("--crossings")) {
+            throw ParkContentError.invalid("Use --view-sweep with --district, --4k, --viewpoints and --views-only")
+        }
         let weather=flags.contains("--weather")
         let contacts=weather || flags.contains("--contact-check")
         let crossings=flags.contains("--crossings")
@@ -53,7 +57,10 @@ import simd
         dashboard.image=assets.map
         dashboard.screen(.driving)
         let stream=view.territory
-        guard stream != nil || view.ridge != nil,let atlas=dashboard.parkAtlas else { throw ParkContentError.invalid("No regional content in app") }
+        guard stream != nil || view.ridge != nil else { throw ParkContentError.invalid("No terrain for "+g.code) }
+        guard let atlas=dashboard.parkAtlas else {
+            throw ParkContentError.invalid("Could not open "+g.code+" atlas • "+s.mapError)
+        }
         if let stream { stream.attach(s,atlas:atlas) } else { s.installAtlas(atlas) }
         if crossings {
             guard let stream else { throw ParkContentError.invalid("This district has no streamed chunk boundaries") }
@@ -200,7 +207,13 @@ import simd
                 let visit = VisitCamera(d,state:dashboard)
                 var poses = [(PBPose,Chase)]()
                 var action = PBInput()
-                if !guided { action.throttle=1 }
+                if !guided {
+                    // The two waterfall stops face a guardrail. Pull away the
+                    // same way a visitor does, then compare moving frames.
+                    if atlas.code=="AKAK" && (index==1 || index==3) {
+                        action.brake=1
+                    } else { action.throttle=1 }
+                }
                 let startPoint=s.position
                 for frame in 0..<180 {
                     let pose = visit.step(1/60,input:action,controls:KartControls())
@@ -324,7 +337,7 @@ import simd
                         try stream.prepareCapture()
                         try check(stream.draws.towerCount==(utah ? 15:1) && stream.draws.detailedTowers==(utah ? 14:0),"Missing skyline or rock mesh")
                     } else {
-                        try check(view.ridge != nil && g.ready(stop.point),"Missing Blue Ridge terrain")
+                        try check(view.ridge != nil && g.ready(stop.point),"Missing regional terrain")
                     }
                     try check(s.visitStop(i) && g.ready(s.position,margin:2) && simd_distance(s.position,stop.point)<6,"Drive start "+stop.name)
                     let initial=d.pose
@@ -411,7 +424,7 @@ import simd
                     }
                     // Capture a real earned line and its saved card, using
                     // the same input sequence as the full expedition test.
-                    if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1 ][atlas.code] == i {
+                    if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1,"AKAK":0,"HILO":0,"HAVO":0,"COCR":8 ][atlas.code] == i {
                         let goal=Freestyle.goals(for:atlas.code)[i]
                         guard let move=goal.move else { throw ParkContentError.invalid("Missing stamp move") }
                         try check(s.visitStop(i),"Stamp approach")
@@ -493,6 +506,70 @@ import simd
                     }
                 }
             }
+            // Long lenses and water extend below the driver's horizon. Pan
+            // across the full image twice with identical positions and time,
+            // offsetting only the subpixel sequence. Advance the real waves,
+            // clouds and steam. Comparing adjacent frames would count their
+            // deliberate motion (and the camera motion) as instability.
+            // Above the east rim looking west the entire lower frame is
+            // continuous ground. At this height there are no trees over the
+            // skyline. A cleared depth sample well below it means daylight
+            // between terrain tiles, even if the temporal pass hides it.
+            func checkSummitSeams(_ depth:MTLBuffer,frame:Int) throws {
+                let values=depth.contents().assumingMemoryBound(to:Float.self)
+                var first=Array(repeating:height,count:width)
+                var holes=0,firstGap=(0,0)
+                for row in 0..<height {
+                    for x in 0..<width {
+                        let z=values[row*width+x]
+                        if z>0 {
+                            if first[x]==height { first[x]=row }
+                        } else if row>first[x]+8 {
+                            if holes==0 { firstGap=(x,row) }
+                            holes+=1
+                        }
+                    }
+                }
+                try check(holes==0 && first.max()! < height,
+                    "Summit sweep \(frame) • \(holes) sky samples below horizon, first at \(firstGap)")
+            }
+            func sweep(_ sight:Sight,_ slug:String) throws {
+                guard let depth=device.makeBuffer(length:height*width*4,options:.storageModeShared) else {
+                    throw ParkContentError.invalid("Panorama depth buffer")
+                }
+                var drift=RaceVerification.Drift(width:width,height:height)
+                var samples=[[UInt8]]()
+                let right=normalize(cross(sight.direction,V3(0,1,0)))
+                for passIndex in 0...1 {
+                    view.resetSampling(phase:passIndex*3)
+                    for frame in 0..<48 {
+                        try autoreleasepool {
+                            let t=Float(frame-32)/32
+                            let eye=sight.eye+right*(t*0.34)
+                            let direction=normalize(sight.direction+right*(t*sight.fov*0.108))
+                            let shot=Sight(eye:eye,direction:direction,fov:sight.fov,showKart:false,shadowCenter:eye)
+                            var pose=d.pose
+                            pose.ticks+=UInt64(2*frame)
+                            let label=frame<16 ? nil : slug+" • panorama"
+                            try draw(Chase(sight:shot),1,shot:label,pose:pose)
+                            if frame<16 {return}
+                            let y=drift.landscape(target,fullFrame:true)
+                            if passIndex==0 {
+                                try view.readLandscapeDepth(depth,rows:height)
+                                if atlas.code=="HAVO" && sight.eye.y>1050 && sight.direction.x < -0.75 {
+                                    try checkSummitSeams(depth,frame:frame)
+                                }
+                                drift.measureScenery(y,depth:depth)
+                                samples.append(y)
+                                if frame==43 {try capture(slug+"-Pan")}
+                            } else {
+                                drift.compare(samples[frame-16],y)
+                            }
+                        }
+                    }
+                }
+                results.append(drift.result(atlas.code+"-"+slug,"panorama"))
+            }
             if !utah, let views, !flags.contains("--review-stops") {
                 for (i,a) in views.enumerated() {
                     if flags.contains("--quick") && ![0,1,2,5,views.count-1].contains(i) { continue }
@@ -509,15 +586,16 @@ import simd
                         let slug=String(format:"%02d",i)
                         try draw(camera,8,shot:slug+" • overlook")
                         try capture(slug+"-View")
+                        if panning, let sight=camera.sight { try sweep(sight,slug) }
                         if weather { try forecast(camera,slug+"-Vista") }
                     }
                 }
                 print("PASS • "+atlas.code+" surveyed views")
             }
-            if stability {
+            if stability || panning {
                 let encoder = JSONEncoder()
                 encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
-                try encoder.encode(results).write(to:output.appendingPathComponent("stability.json"),options:.atomic)
+                try encoder.encode(results).write(to:output.appendingPathComponent(panning ? "sweep.json":"stability.json"),options:.atomic)
             }
             try finish()
             print("PASS • \(selected.count) \(district.name) starts • acceleration, guided drive and live takeover • \(stream?.generation ?? 1) terrain publications")

@@ -6,18 +6,24 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case skyline = "skyline-drive", peaks = "peaks-of-otter", linn = "linn-cove-viaduct", smokies = "great-smoky-mountains"
 
+    case falls = "akaka-falls", bay = "hilo-bay", summit = "hawaii-volcanoes", coast = "chain-of-craters"
+
     var index:Int { Self.allCases.firstIndex(of:self)! }
+    var island:Bool { index>=7 }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY"][index] }
-    var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR"][index] }
+    var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
+        "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
-        "Great Smoky Mountains · Sugarlands Explore trail"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32][index] }
+        "Great Smoky Mountains · Sugarlands Explore trail",
+        "Hāmākua Coast · Rainforest loop","Waiākea Peninsula · Liliʻuokalani Gardens",
+        "Hawaiʻi Volcanoes · Summit","Hawaiʻi Volcanoes · Hōlei Pali to the Pacific"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -72,6 +78,36 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(2110,"Linn Cove Viaduct","Follow the banked deck around the cliff. The valley floor lies below the piers."),
              Stop(2627,"South approach","Look back from the visitor center or take the path under the deck in Explore."),
              Stop(3755,"Southern bend","Finish beyond the creek on the far side of the crossing.")]
+        case .falls:
+            [Stop(0,"Fern hollow","Drop from the entrance into a tight turn beneath the ferns."),
+             Stop(141,"Kahūnā","Look north through the break in the trees for the first cascade."),
+             Stop(268,"Fern bridge","Straighten up before crossing the stream."),
+             Stop(397,"ʻAkaka Falls","The gorge opens on the right. Take the balcony path in Explore to see the pool."),
+             Stop(570,"Upper bridge","The last stream runs under the boards on the climb."),
+             Stop(713,"Park entrance","Return to the start. The race runs three laps.")]
+        case .bay:
+            [Stop(0,"Banyan Drive","Leave the trees for the edge of the gardens."),
+             Stop(231,"Lihiwai Street","Follow the turn between the pond and the seawall."),
+             Stop(410,"Hilo Bay","Open water on the left. Look across the bay as the road bends east."),
+             Stop(583,"Mokuʻola","Explore takes a rebuilt footbridge out to the island. The race stays on shore."),
+             Stop(803,"Garden return","Follow the trees inland. The pond comes back into view."),
+             Stop(1040,"Under the banyans","Complete a lap of Liliʻuokalani Gardens.")]
+        case .summit:
+            [Stop(0,"Uēkahuna","The stage starts near the high western rim."),
+             Stop(480,"Kīlauea Overlook","The turnout leads back towards the caldera."),
+             Stop(2579,"Steam Vents","Look for a wisp of steam in the grass."),
+             Stop(4087,"Summit junction","Keep to Crater Rim Drive as it bends through the forest."),
+             Stop(6043,"Kīlauea Iki","Take the overlook in Explore. The trail descends onto the cooled lava lake."),
+             Stop(7757,"Cinder forest","The forest breaks around the cinders beneath Puʻupuaʻi."),
+             Stop(8719,"Devastation","Finish near the junction with Chain of Craters Road.")]
+        case .coast:
+            [Stop(0,"High shelf","Start on the high road just above Kealakomo."),
+             Stop(704,"Kealakomo","The lookout faces the coastal plain and the ocean beyond."),
+             Stop(4408,"Hōlei Pali","Watch for the first long turn on the face of the escarpment."),
+             Stop(7980,"Low switchback","A second turn takes the road out towards the plain."),
+             Stop(10674,"Coastal plain","Look back inland at the wall of the pali."),
+             Stop(12574,"Pacific shore","Follow the edge of the lava above the breaking waves."),
+             Stop(14614,"Coastal finish","The timed stage ends before the turnaround. Continue to the bluff in Explore.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

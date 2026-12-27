@@ -9,4 +9,6 @@ xcrun --sdk macosx swiftc -swift-version 6 -O -warnings-as-errors -module-cache-
   Geometry/*.swift Renderer/{Mesh,ExploreLandscape,RaceLandscape,SurveyLight}.swift \
   World/*.swift Parkbound/{Drive,ExploreSession,RaceSession,Lookout,Overlook,StampVerification}.swift \
   Platform/{FieldbookPhoto,GamePad}.swift Tests/BlueRidgeTests.swift "$dir/Explore.o" -lc++  -import-objc-header Core/Explore.h -lz -o "$dir/check"
-"$dir/check" "${1:-.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources}"
+root="${1:-.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Resources}"
+"$dir/check" "$root"
+"$dir/check" "$root" --island-time

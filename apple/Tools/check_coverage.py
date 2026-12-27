@@ -162,7 +162,7 @@ def check_aux(a, resources, errors):
     return verified
 
 
-def check_ridge(a, resources, errors, include_art):
+def check_ridge(a, resources, errors, require_blue, require_island):
     """Match the decoded guide, timing and banking data, plus the atlas and pins."""
     repo = a.HERE.parents[1]
     bundle = resources / "bundles"
@@ -187,6 +187,7 @@ def check_ridge(a, resources, errors, include_art):
             chart(routes / (code+".json"), race["profile"])
             match(routes / (code+".dat"), stage_ridge.unpack(a.BUNDLES, race["trace"]))
             match(routes / (code+"-bank.dat"), stage_ridge.unpack(a.BUNDLES, race["bank"]))
+        include_art = require_island if tag in a.ISLANDS else require_blue
         if include_art:
             art = repo / "web/ui/art"
             cards = [art/(code+".webp")] + [art/"places"/f"{code}-{s['i']}.webp" for s in atlas["stops"]]
@@ -195,9 +196,13 @@ def check_ridge(a, resources, errors, include_art):
         result[code] = {"starts":len(atlas["stops"]), "guides":len(atlas["guides"]),
                         "guide_sha256":atlas["sha256"],
                         "race_m":race["profile"]["length_gps"] if race else None}
+    match(resources / "IslandTimeSurveys.bin", (repo / "apple/Assets/IslandTimeSurveys.bin").read_bytes())
     match(resources / "BlueRidgeSurveys.bin", (repo / "apple/Assets/BlueRidgeSurveys.bin").read_bytes())
-    if include_art:
-        for file in ["ridge_flow.m4a","ridge_shore.m4a","road.wav","sand.wav","wash_run.wav","snow_run.wav"]:
+    if require_blue or require_island:
+        clips = ["ridge_flow.m4a","ridge_shore.m4a","road.wav","sand.wav","wash_run.wav","snow_run.wav"]
+        if require_island:
+            clips.extend(["island_surf.m4a","island_vents.m4a"])
+        for file in clips:
             root = repo / ("apple/Audio" if file.endswith(".m4a") else "sounds")
             match(resources / file, (root/file).read_bytes())
     return result
@@ -405,10 +410,16 @@ def audit(args):
     if args.require_mojave:
         requested.extend(STAGES)
     regional = check_region(args.repo.resolve(), bundle, rows, errors, requested) if requested else {}
-    ridge = check_ridge(a, resources, errors, args.require_blue_ridge)
-    print(f"Blue Ridge • {sum(v['starts'] for v in ridge.values())} starts, "
-          f"{sum(v['guides'] for v in ridge.values())} guides, "
-          f"{sum(v['race_m'] is not None for v in ridge.values())} fitted races plus Fighting Creek")
+    districts = check_ridge(a, resources, errors, args.require_blue_ridge, args.require_island_time)
+    def series(name, tags):
+        entries = {tag.removesuffix("-ridge"):districts[tag.removesuffix("-ridge")] for tag in tags}
+        total = sum(v["race_m"] is not None for v in entries.values())
+        print(f"{name} • {sum(v['starts'] for v in entries.values())} starts, "
+              f"{sum(v['guides'] for v in entries.values())} guides, {total} fitted races" +
+              (" plus Fighting Creek" if "SMKY" in entries else ""))
+        return entries
+    ridge = series("Blue Ridge", a.MOUNTAINS)
+    islands = series("Island Time", a.ISLANDS)
     aux = check_aux(a, resources, errors)
     print(f"Matched {len(aux)}/41 derivatives (18 race traces, 3 stage profiles, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
@@ -422,6 +433,7 @@ def audit(args):
                   "missing_pages": sorted(source_set-valid)}
         report["source_commit"] = source_commit
         report["blue_ridge"] = ridge
+        report["island_time"] = islands
         if "JOTR" in regional:
             report["joshua_tree"] = regional["JOTR"]
         if "VOGS" in regional:
@@ -456,6 +468,7 @@ if __name__ == "__main__":
     ap.add_argument("--require-utah", action="store_true", help="Verify Utah terrain, kit, stands, journal, artwork, generated atlas, guides and worker")
     ap.add_argument("--require-mojave", action="store_true", help="Verify Amboy, Kelso and Artists Drive stages, all district data and card artwork")
     ap.add_argument("--require-blue-ridge", action="store_true", help="Also match every ridge card and surface and water clip")
+    ap.add_argument("--require-island-time", action="store_true", help="Match every Island Time card, surface, surf and vent clip")
     ap.add_argument("--require-full", action="store_true", help="Also reject missing source catalogues, fields and reader coverage")
     try:
         sys.exit(audit(ap.parse_args()))

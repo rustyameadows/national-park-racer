@@ -6,6 +6,14 @@ Pick a three-lap circuit or race from one end of the desert to the other. The We
 
 [Local game bible](bible/README.md) · [Research a new place](docs/road-trips/field-guide.md) · [Build a park](docs/park-terrain.md) · [Park research archive](geography/fieldwork/README.md) · [Joshua Tree from source to game](geography/fieldwork/index/joshua-tree.md)
 
+## Island Time on Mac
+
+Press **M** at the desk or **Select** on the 8BitDo Zero 2. Choose **07 · Island Time**. Start at **ʻAkaka Falls** with **X** and choose **Next** after each race. Complete three laps under the canopy, circle the gardens at **Hilo Bay**, then race **Crater Rim Drive** and descend **Hōlei Pali** to the Pacific. One or two drivers can race. Travel between stops is untimed.
+
+Press **Y** on the itinerary to explore a stop. There are 53 starting points and 16 guides. Try **Out to Mokuʻola** at Hilo or **Summit to sea** from Hawaiʻi Volcanoes. You can take over the guide at any time, leave the kart and find your own vantage point with **Tab**.
+
+[Mac build and controls](apple/README.md) · [Courses and terrain](web/gpu/parks/island_time/README.md) · [Surveys and photo credits](geography/fieldwork/island-time/README.md) · [Local game bible](http://127.0.0.1:4178/world/trips/island-time/)
+
 ## Blue Ridge Run on Mac
 
 At the desk press **M** or **Select** on an 8BitDo Zero 2. Open **06 · Blue Ridge Run**. Pick a stop, then press **X** to race, **Y** to explore or **Return** (**A** on the Zero 2) for the 3D map. The tunnel climb, Abbott Lake circuit, banked viaduct and Fighting Creek finish each have their own clock. Choose **Next** at the finish to carry one or two drivers through the trip. Explore has 38 starts and 12 guided drives across the four stops.

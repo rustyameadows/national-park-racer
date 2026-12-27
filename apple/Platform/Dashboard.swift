@@ -29,7 +29,11 @@ struct Course: Sendable {
         Course("ARTD","Artists Drive","California","Death Valley  ·  8.75 mi"),
         Course("SHEN","Skyline Drive","Virginia","Marys Rock Tunnel  ·  4.21 mi"),
         Course("ABBT","Peaks of Otter","Virginia","Abbott Lake  ·  0.91 mi per lap"),
-        Course("LINN","Linn Cove","North Carolina","Linn Cove Viaduct  ·  2.33 mi")
+        Course("LINN","Linn Cove","North Carolina","Linn Cove Viaduct  ·  2.33 mi"),
+        Course("AKAK","ʻAkaka Falls","Hawaiʻi","Rainforest loop  ·  0.44 mi per lap"),
+        Course("HILO","Hilo Bay","Hawaiʻi","Liliʻuokalani Gardens  ·  0.65 mi per lap"),
+        Course("HAVO","Hawaiʻi Volcanoes","Hawaiʻi","Crater Rim Drive  ·  5.42 mi"),
+        Course("COCR","Chain of Craters Road","Hawaiʻi","Hōlei Pali  ·  9.08 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.
@@ -130,16 +134,21 @@ enum Screen: Equatable {
     static let amboy = loadAtlas("AMBO")
     static let kelso = loadAtlas("KELS")
     static let artists = loadAtlas("ARTD")
-    static let blueRidge=Dictionary(uniqueKeysWithValues:DesertDistrict.blueRidge.compactMap { d in
-        loadAtlas(d.code).map { (d.code,$0) }
-    })
+    // A guide can cover 39 km. Decode only the selected district.
+    private static var regionalAtlases=[String:ParkAtlas]()
+    private static func districtAtlas(_ code:String) -> ParkAtlas? {
+        if let current=regionalAtlases[code] { return current }
+        let fresh=loadAtlas(code)
+        regionalAtlases[code]=fresh
+        return fresh
+    }
     var parkAtlas:ParkAtlas? {
         switch exploreCode {
         case "VOGS": Self.cedarMesa
         case "AMBO": Self.amboy
         case "KELS": Self.kelso
         case "ARTD": Self.artists
-        case "SHEN","ABBT","LINN","SMKY": Self.blueRidge[exploreCode]
+        case let code where DesertDistrict.find(code)?.isRidge == true: Self.districtAtlas(code)
         default: Self.joshuaTree
         }
     }
@@ -266,42 +275,44 @@ enum Screen: Equatable {
 
     // Keep the trip clock out of local lap records and the saved course indices.
     // Only Next carries a result. Retrying the current race replaces that leg.
-    struct RidgeLeg {
+    struct TripLeg {
         let trip:RoadCatalog.Trip, index:Int, course:Course
         var label:String { "Stop \(index+1) of \(trip.stops.count)" }
     }
-    struct RidgeTimes {
-        let index:Int, races:Int, first:Double, second:Double?
+    struct TripTimes {
+        let tripID:String, index:Int, races:Int, first:Double, second:Double?
         let watched:Bool
     }
-    private var previousRidge:RidgeTimes?
+    private var previousTrip:TripTimes?
 
-    func ridgeLeg(_ kind:GameAction) -> RidgeLeg? {
+    func tripLeg(_ kind:GameAction) -> TripLeg? {
         guard kind == .launchRace || kind == .explore,
-              let run=outings.trips.catalog?.trips.first(where:{ $0.id=="blue-ridge-run" }),
+              let run=outings.trips.series(race:kind == .launchRace ? course.code:nil,
+                                            explore:kind == .explore ? exploreCode:nil),
               let index=run.stops.firstIndex(where:{
                   kind == .explore ? $0.explore==exploreCode : $0.race==course.code
               }), let event=Course.all.first(where:{ $0.code==run.stops[index].race }) else { return nil }
-        return RidgeLeg(trip:run,index:index,course:event)
+        return TripLeg(trip:run,index:index,course:event)
     }
 
     func beginOpening(_ action:GameAction) {
         opening=action
         loading = action == .launchRace ? course.title : (action == .studio ? name:(selectedRegionStop?.name ?? exploringStop.title))
-        if let prior=previousRidge, action != .launchRace || ridgeLeg(action)?.index != prior.index+1 {
-            previousRidge=nil
+        if let prior=previousTrip, action != .launchRace || tripLeg(action)?.trip.id != prior.tripID ||
+            tripLeg(action)?.index != prior.index+1 {
+            previousTrip=nil
         }
         screen(.loading)
     }
 
-    var ridgeTimes:RidgeTimes? {
-        guard let leg=ridgeLeg(.launchRace), let race, race.finished,
+    var tripTimes:TripTimes? {
+        guard let leg=tripLeg(.launchRace), let race, race.finished,
               !splitSetup || secondary?.race?.finished==true else { return nil }
         let other=secondary?.race
-        let prior=previousRidge.flatMap {
-            $0.index+1==leg.index && ($0.second != nil)==(other != nil) ? $0:nil
+        let prior=previousTrip.flatMap {
+            $0.tripID==leg.trip.id && $0.index+1==leg.index && ($0.second != nil)==(other != nil) ? $0:nil
         }
-        return RidgeTimes(index:leg.index,races:(prior?.races ?? 0)+1,
+        return TripTimes(tripID:leg.trip.id,index:leg.index,races:(prior?.races ?? 0)+1,
                           first:(prior?.first ?? 0)+race.elapsed,
                           second:other.map { (prior?.second ?? 0)+$0.elapsed },
                           watched:prior?.watched==true || race.watching || other?.watching==true)
@@ -418,7 +429,7 @@ enum Screen: Equatable {
     }
     var finishActions: [FinishAction] {
         var choices:[FinishAction] = [.replay,.setup,.desk]
-        let stop=outings.trips.blueRidgeFinish(course.code)
+        let stop=outings.trips.tripFinish(course.code)
         if let next=stop.next { choices.append(.advance(next)) }
         if let site=stop.explore, secondary == nil && !splitSetup { choices.append(.explore(site)) }
         return choices
@@ -445,7 +456,7 @@ enum Screen: Equatable {
         self.trip.swap = false
     }
     func screen(_ new: Screen, _ index: Int = 0) {
-        if new == .desk { previousRidge=nil }
+        if new == .desk { previousTrip=nil }
         pointer = NSEvent.mouseLocation; mode = new; focus = index
     }
     func open(_ new: Screen, _ index: Int = 0) {
@@ -628,7 +639,7 @@ enum Screen: Equatable {
             case .setup: command(.desk); open(.setup,1)
             case .desk: command(.desk)
             case .advance(let next):
-                previousRidge=ridgeTimes
+                previousTrip=tripTimes
                 trip.course=next
                 command(.launchRace)
             case .explore(let site):

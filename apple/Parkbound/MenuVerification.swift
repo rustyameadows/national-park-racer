@@ -52,9 +52,10 @@ import SwiftUI
             }
             try data.write(to:output.appendingPathComponent(name+".png"))
         }
-        func verifyTrip() throws {
-            let codes=["SHEN","ABBT","LINN","GRSM"]
-            let districts=["SHEN","ABBT","LINN","SMKY"]
+        func verifyTrip(island:Bool=false) throws {
+            sample() // Start from a released controller, including standalone series checks.
+            let codes=island ? DesertDistrict.islandTime.map(\.code):["SHEN","ABBT","LINN","GRSM"]
+            let districts=island ? codes:["SHEN","ABBT","LINN","SMKY"]
             state.wantsPad=false
             state.outings.panel=nil
             state.victory=false
@@ -72,7 +73,7 @@ import SwiftUI
                 for (i,code) in codes.enumerated() {
                     try check(state.course.code==code && state.splitSetup==split,"Continuation "+code)
                     state.beginOpening(.launchRace)
-                    try check(state.ridgeLeg(state.opening)?.index==i,"Travel card "+code)
+                    try check(state.tripLeg(state.opening)?.index==i,"Travel card "+code)
                     if !split { try capture(code+" Arrival") }
                     let session=try RaceSession(code:code,driver:0,mode:.watch,itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
                     if split {
@@ -86,22 +87,23 @@ import SwiftUI
                     } else { state.secondary=nil }
                     state.screen(.driving)
                     state.race=session.hud
-                    try check(state.ridgeTimes==nil,"No unfinished time")
-                    for _ in 0..<5000 where !session.complete { _=session.step(0.1) }
+                    try check(state.tripTimes==nil,"No unfinished time")
+                    let limit=Int(10*(session.route.length*Double(session.route.lapCount)/10+165))
+                    for _ in 0..<limit where !session.complete { _=session.step(0.1) }
                     try check(session.complete,"Finish "+code)
                     state.race=session.hud
                     state.order=session.standings
-                    try check(!split || state.ridgeTimes==nil,"Wait for second driver")
+                    try check(!split || state.tripTimes==nil,"Wait for second driver")
                     state.secondary?.race=session.secondHUD
                     state.screen(.finish)
                     a+=session.hud.elapsed
                     b+=session.secondHUD?.elapsed ?? 0
-                    let totals=state.ridgeTimes
+                    let totals=state.tripTimes
                     try check(totals?.races==i+1 && totals?.first==a && totals?.second==(split ? b:nil),"Trip timing "+code)
                     // Re-entering results after a replay must never add an extra event.
                     state.screen(.driving)
                     state.screen(.finish)
-                    try check(state.ridgeTimes?.first==a && state.ridgeTimes?.races==i+1,"Retry time")
+                    try check(state.tripTimes?.first==a && state.tripTimes?.races==i+1,"Retry time")
                     if i+1<codes.count { for _ in 0..<3 { button(pad.rightShoulder) } }
                     try capture(code+(split ? " Split record":" Record"))
                     if i+1<codes.count {
@@ -110,25 +112,26 @@ import SwiftUI
                         try check(request == .launchRace,"Next from "+code)
                     }
                 }
-                print("PASS • Blue Ridge Run •",split ? "split":"solo",raceTime(a),split ? raceTime(b):"")
+                print(island ? "PASS • Island Time •":"PASS • Blue Ridge Run •",split ? "split":"solo",raceTime(a),split ? raceTime(b):"")
             }
             state.secondary=nil
             state.splitSetup=false
             state.screen(.desk)
             state.screen(.finish)
-            try check(state.ridgeTimes?.races==1,"Quick race in Tennessee")
+            try check(state.tripTimes?.races==1,"Standalone final race")
             for (i,site) in districts.enumerated() {
                 state.exploreCode=site
                 state.visitMode=0
                 state.arrivalByPark[site]=[2,7,5,9][i]
                 state.beginOpening(.explore)
-                try check(state.ridgeLeg(state.opening)?.index==i,"Local departure "+site)
+                try check(state.tripLeg(state.opening)?.index==i,"Local departure "+site)
                 try capture(site+" Visit")
             }
             state.beginOpening(.studio)
-            try check(state.ridgeLeg(state.opening)==nil,"Studio loading")
+            try check(state.tripLeg(state.opening)==nil,"Studio loading")
             state.screen(.desk)
         }
+        if CommandLine.arguments.contains("--island-time") { try verifyTrip(island:true); return }
         if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(); return }
         for i in 0..<12 {
             for file in ["kart_\(i).webp","face_\(i).webp"] {
@@ -190,7 +193,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 13,"existing races on itineraries")
+        try check(available == 17,"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -198,25 +201,28 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
-        try check(road.selected.race=="LINN" && road.directoryRange.contains(road.index),"Last race off screen")
-        try capture("Linn Cove on the race map")
+        try check(road.selected.race=="COCR" && road.directoryRange.contains(road.index),"Last race off screen")
+        try capture("Chain of Craters on the race map")
         road.input(.right)
-        try check(road.pins.count == 14 && road.pins.filter({ $0.explore != nil }).count == 11,"Explore areas")
+        try check(road.pins.count == 17 && road.pins.filter({ $0.explore != nil }).count == 15,"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
         road.input(.accept)
         try check(destination == .explore("VOGS"),"Southern Utah launch")
-        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge
-        for (i,d) in districts.enumerated() {
-            road.select(7+i)
+        let districts=DesertDistrict.all.filter(\.hasStage)+DesertDistrict.blueRidge+DesertDistrict.islandTime
+        for d in districts {
+            guard let row=road.pins.firstIndex(where: { $0.explore==d.code }) else {
+                throw ParkContentError.invalid("Missing Explore stop "+d.code)
+            }
+            road.select(row)
             road.input(.accept)
             try check(destination == .explore(d.code),"Explore launch from map")
             road.input(.west)
             try check(destination == .race(d.code=="SMKY" ? "GRSM":d.code),"Race launch from map")
         }
-        try check(road.selected.explore=="SMKY" && road.directoryRange.contains(road.index),"Last area off screen")
-        try capture("Smokies on the Explore map")
+        try check(road.selected.explore=="COCR" && road.directoryRange.contains(road.index),"Last area off screen")
+        try capture("Chain of Craters on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")
@@ -427,38 +433,40 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
-        let codes=["SHEN","ABBT","LINN","GRSM"]
-        let visits=["SHEN","ABBT","LINN","SMKY"]
-        for i in codes.indices {
-            let source=Course.all.firstIndex { $0.code==codes[i] }!
-            let next=i+1<codes.count
-            for split in [false,true] {
-                request=nil
-                state.trip.course=source
-                state.splitSetup=split
-                state.screen(.finish)
-                try check(state.count==3+(next ? 1:0)+(split ? 0:1),"Result choices")
-                if !split {
-                    button(pad.leftShoulder)
-                    try check(state.focus==state.count-1,"Controller selects Explore")
-                    button(pad.buttonA)
-                    try check(request == .explore && state.exploreCode==visits[i] &&
-                              state.selectedRegionStop?.i == 0 && state.visitMode==0,"Local Explore after race")
-                }
-                state.screen(.finish)
-                if next {
+        for island in [false,true] {
+            let codes=island ? DesertDistrict.islandTime.map(\.code):["SHEN","ABBT","LINN","GRSM"]
+            let visits=island ? codes:["SHEN","ABBT","LINN","SMKY"]
+            for i in codes.indices {
+                let source=Course.all.firstIndex { $0.code==codes[i] }!
+                let next=i+1<codes.count
+                for split in [false,true] {
                     request=nil
-                    for _ in 0..<3 { button(pad.rightShoulder) }
-                    let before=state.trip
-                    button(pad.buttonA)
-                    var expected=before
-                    expected.course=Course.all.firstIndex { $0.code==codes[i+1] }!
-                    try check(request == .launchRace && state.trip==expected && state.splitSetup==split,"Keep seats and rules")
+                    state.trip.course=source
+                    state.splitSetup=split
+                    state.screen(.finish)
+                    try check(state.count==3+(next ? 1:0)+(split ? 0:1),"Result choices")
+                    if !split {
+                        button(pad.leftShoulder)
+                        try check(state.focus==state.count-1,"Controller selects Explore")
+                        button(pad.buttonA)
+                        try check(request == .explore && state.exploreCode==visits[i] &&
+                                  state.selectedRegionStop?.i == 0 && state.visitMode==0,"Local Explore after race")
+                    }
+                    state.screen(.finish)
+                    if next {
+                        request=nil
+                        for _ in 0..<3 { button(pad.rightShoulder) }
+                        let before=state.trip
+                        button(pad.buttonA)
+                        var expected=before
+                        expected.course=Course.all.firstIndex { $0.code==codes[i+1] }!
+                        try check(request == .launchRace && state.trip==expected && state.splitSetup==split,"Keep seats and rules")
+                    }
                 }
             }
+            try verifyTrip(island:island)
         }
-        try verifyTrip()
-        print("PASS • Four Blue Ridge finish menus, solo departures and split continuation")
+        print("PASS • Eight series finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }
 }

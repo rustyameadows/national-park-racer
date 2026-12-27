@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-/// Compact terrain sheets for the four mountain stops. Each one holds
+/// Terrain sheets for the mountain and island stops. Each one holds
 /// unscaled metres. The earth, bridge and tunnel can share an XZ coordinate.
 final class RidgeGround: Sendable {
     typealias Point = SIMD2<Double>
@@ -36,15 +36,66 @@ final class RidgeGround: Sendable {
     }
     struct Manifest: Decodable, Sendable {
         let outpost: Outpost
-        struct Far: Decodable, Sendable { let x,z: Int, field: ParkBlock }
+        struct Far: Decodable, Sendable {
+            let x,z:Int, field:ParkBlock
+            let heightUnit:Float?
+            // Original sheets have 2,049 samples in each direction. The
+            // island sheets extend to both peaks at the same 32 m pitch.
+            let columns,rows:Int?
+            var width:Int { columns ?? 2049 }
+            var depth:Int { rows ?? 2049 }
+            var valid:Bool {
+                guard (-131072...131072).contains(x),(-131072...131072).contains(z),
+                      (129...4097).contains(width),(129...4097).contains(depth),
+                      (width-1)%128==0,(depth-1)%128==0 else {return false}
+                return field.size==width*depth*2
+            }
+            var unit:Float { heightUnit ?? 0.0625 }
+        }
         let version: Int, code: String, utm: SIMD3<Double>, sun: SIMD3<Float>
         let areas: [Sheet]
         let horizon: Far
         let geometry: [String:ParkBlock]
+        let banks: [SIMD3<Int>]?
+        let floes: [SIMD4<Int>]?
+    }
+    /// A 128 m page of offsets refines each parent triangle. Its outer
+    /// edge is shared with the next page. An absent page has zero offset.
+    struct Relief: Sendable {
+        let pixels: [Int16]
+        let columns,rows:Int
+        let bounds:SIMD4<Int32>
+        init(_ data:Data,_ sheet:Sheet) throws {
+            let bad=ParkContentError.invalid("Kīlauea relief pages")
+            bounds=sheet.bounds
+            columns=Int(bounds.z-bounds.x)/128
+            rows=Int(bounds.w-bounds.y)/128
+            let count=columns*rows, size=data.count/2-count
+            guard sheet.pitch==4, columns>0, rows>0, data.count%2==0, size>0,
+                  size%16641==0, Int(bounds.z-bounds.x)==columns*128,
+                  Int(bounds.w-bounds.y)==rows*128 else {throw bad}
+            pixels=data.withUnsafeBytes { Array($0.bindMemory(to:Int16.self)) }
+            guard pixels.prefix(count).allSatisfy({$0>=0 && Int($0)<=size/16641}) else {throw bad}
+        }
+        func active(_ x:Int32, _ z:Int32) -> Bool {
+            let i=Int(x-bounds.x)>>7,j=Int(z-bounds.y)>>7
+            return i>=0 && j>=0 && i<columns && j<rows && pixels[j*columns+i]>0
+        }
+        func height(_ p:Point) -> Double {
+            let x=p.x-Double(bounds.x), z=p.y-Double(bounds.y)
+            guard x>=0,z>=0,x<Double(columns*128),z<Double(rows*128) else {return 0}
+            let i=Int(x),j=Int(z),page=Int(pixels[(j>>7)*columns+(i>>7)])-1
+            if page<0 {return 0}
+            let k=columns*rows+page*16641+(j&127)*129+(i&127)
+            let a=Double(pixels[k]),b=Double(pixels[k+1]),c=Double(pixels[k+129]),d=Double(pixels[k+130])
+            let s=x-Double(i),t=z-Double(j)
+            return (s+t<=1 ? a+(b-a)*s+(c-a)*t : d+(c-d)*(1-s)+(b-d)*(1-t))/64
+        }
     }
     struct Area: Sendable {
         let sheet: Sheet
         let pixels: [UInt32]
+        let detail: Relief?
         func gap(_ p: Point) -> Double {
             let v=SIMD4<Double>(sheet.limit)
             return min(min(p.x-v.x,v.z-p.x),min(p.y-v.y,v.w-p.y))
@@ -59,7 +110,7 @@ final class RidgeGround: Sendable {
             func y(_ n:Int) -> Double { Double(Int(pixels[n]&65535)-32768)/16 }
             let a=y(k), b=y(k+1), c=y(k+sheet.width), d=y(k+sheet.width+1)
             let h = s+t<=1 ? a+(b-a)*s+(c-a)*t : d+(c-d)*(1-s)+(b-d)*(1-t)
-            return (h,UInt8(pixels[k+(s>0.5 ? 1:0)+(t>0.5 ? sheet.width:0)]>>24))
+            return (h+(detail?.height(p) ?? 0),UInt8(pixels[k+(s>0.5 ? 1:0)+(t>0.5 ? sheet.width:0)]>>24))
         }
     }
     struct Sample: Sendable {
@@ -80,6 +131,8 @@ final class RidgeGround: Sendable {
     }
     let manifest: Manifest
     let areas: [Area]
+    private let banks: Banks?
+    private let crust: Crust?
     private let segments: [Edge]
     private let lanes: [Int:[Int]]
     private let solids: [Int:[Collider]]
@@ -87,18 +140,24 @@ final class RidgeGround: Sendable {
 
     init(_ content: ParkContent, district: DesertDistrict) throws {
         let code=district.code
-        let error=ParkContentError.invalid("Blue Ridge terrain for "+code)
+        let error=ParkContentError.invalid("Regional terrain for "+code)
         let catalog=try JSONDecoder().decode(Manifest.self,from:content.manifest(code+"-ridge"))
         guard catalog.version==1, catalog.code==code,catalog.utm==district.utm,catalog.outpost.valid(catalog.areas),
-              catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.field.size==2049*2049*2,
+              catalog.horizon.unit==(district.isIsland ? 0.25:0.0625),
+              catalog.areas.count==(code=="SMKY" ? 3:1),catalog.horizon.valid,
               let block=catalog.geometry["solids"],block.size%20==0 else { throw error }
         var pieces=[Area](),segments=[Edge](),lanes=[Int:[Int]](),solids=[Int:[Collider]]()
         for sheet in catalog.areas {
-            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, [1,2].contains(sheet.pitch),
+            guard simd_abs(SIMD4<Double>(sheet.bounds)).max()<60000, [1,2,4].contains(sheet.pitch),
                   (2...8193).contains(sheet.width),(2...8193).contains(sheet.depth),
                   sheet.field.size==sheet.width*sheet.depth*4,sheet.road.size%32==0 else { throw error }
             let cells=try content.load(sheet.field).withUnsafeBytes { Array($0.bindMemory(to:UInt32.self)) }
-            pieces.append(Area(sheet:sheet,pixels:cells))
+            let detail:Relief?
+            if code=="HAVO" || code=="COCR" {
+                guard let block=catalog.geometry["relief"] else {throw error}
+                detail=try Relief(content.load(block),sheet)
+            } else { detail=nil }
+            pieces.append(Area(sheet:sheet,pixels:cells,detail:detail))
             try content.load(sheet.road).withUnsafeBytes { bytes in
                 let v=bytes.bindMemory(to:Float.self)
                 guard v.count>=16 && v.allSatisfy({abs($0)<60000}) && v.last==0 else { throw error }
@@ -136,6 +195,8 @@ final class RidgeGround: Sendable {
                 }
             }
         }
+        banks=code=="AKAK" ? try Banks(content,catalog):nil
+        crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
 
@@ -145,7 +206,13 @@ final class RidgeGround: Sendable {
     }
     func gap(_ p:Point)->Double { area(p).gap(p) }
     func sample(_ p:Point,cap:Double = .infinity) -> Sample {
-        let earth=area(p).earth(p)
+        let bed=area(p).earth(p)
+        let earth: (height:Double,kind:UInt8)
+        if let crust, bed.kind<80 {
+            earth=(crust.surface(p,above:bed.height),bed.kind)
+        } else {
+            earth=banks?.surface(p,above:bed.height) ?? bed
+        }
         var result=Sample(h:earth.height,kind:earth.kind==80 ? 4:0,
                           water:earth.kind==80 ? 1:earth.kind==81 ? 0.29:0,structure:0,clearance:.infinity)
         guard let list=lanes[Self.key(p)] else { return result }

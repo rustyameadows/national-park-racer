@@ -272,16 +272,17 @@ final class Renderer {
             result.label = name
             return result
         }
-        func pattern(_ data: Data, _ name: String, size: Int = 1024) throws -> MTLTexture {
-            guard data.count == size*size*4 else { throw ParkContentError.invalid(name+" size") }
-            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:size,height:size,mipmapped:true)
+        func pattern(_ data: Data, _ name: String, size: Int = 1024, rows: Int? = nil) throws -> MTLTexture {
+            let height = rows ?? size
+            guard data.count == size*height*4 else { throw ParkContentError.invalid(name+" size") }
+            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:size,height:height,mipmapped:true)
             spec.usage = .shaderRead
             spec.storageMode = .shared
             guard let result = device.makeTexture(descriptor:spec), let command = queue.makeCommandBuffer(),
                   let blit = command.makeBlitCommandEncoder() else { throw ParkContentError.invalid(name) }
             result.label = name
             data.withUnsafeBytes {
-                result.replace(region:MTLRegionMake2D(0,0,size,size),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:size*4)
+                result.replace(region:MTLRegionMake2D(0,0,size,height),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:size*4)
             }
             blit.generateMipmaps(for:result)
             blit.endEncoding()
@@ -324,8 +325,42 @@ final class Renderer {
         } else { companion=nil }
         ridge = try assets.ground.ridge.map {
             guard let block=$0.manifest.geometry["fabric"] else {throw ParkContentError.invalid("Mountain surface material")}
-            return try RidgeDraws(device:device,library:library,content:assets.content,ground:$0,samples:coverage,
-                                  fabric:pattern(assets.content.load(block),"Leaf and crown texture",size:512))
+            let fabric = try pattern(assets.content.load(block), "Leaf and crown texture", size: 512)
+            let code = $0.manifest.code
+            let habitat, flanks, canopy: MTLTexture
+            if DesertDistrict.find(code)?.isIsland == true {
+                guard let cover = $0.manifest.geometry["habitat"],
+                      let uplands = $0.manifest.geometry["flanks"],
+                      let leaves = $0.manifest.geometry["canopy"] else {
+                    throw ParkContentError.invalid("Missing cover for " + code)
+                }
+                let side = code == "HILO" ? 1536 : code == "AKAK" ? 1024 : 2560
+                canopy = try pattern(assets.content.load(leaves), "Island • Broadleaf and fern")
+                flanks = try pattern(assets.content.load(uplands), "Island • Distant slopes", size: 2176, rows: 2880)
+                habitat = try pattern(assets.content.load(cover), code + " • Vegetation and rock", size: side)
+            } else {
+                habitat = fabric
+                flanks = fabric
+                canopy = fabric
+            }
+            let basalt, strata, summit: MTLTexture
+            if code == "HAVO" || code == "COCR" {
+                guard let relief = $0.manifest.geometry["basalt"],
+                      let outcrops = $0.manifest.geometry["strata"],
+                      let flows = $0.manifest.geometry["summit"] else {
+                    throw ParkContentError.invalid("Missing lava or surveyed relief for " + code)
+                }
+                basalt = try pattern(assets.content.load(relief), "Kīlauea • Basalt")
+                strata = try pattern(assets.content.load(outcrops), "Kīlauea • Measured slopes", size: 2560)
+                summit = try pattern(assets.content.load(flows), "Halemaʻumaʻu • April relief", size: 2980, rows: 2260)
+            } else {
+                basalt = fabric
+                strata = fabric
+                summit = fabric
+            }
+            return try RidgeDraws(device: device, library: library, content: assets.content, ground: $0,
+                                  samples: coverage, fabric: fabric, habitat: habitat, basalt: basalt, strata: strata,
+                                  summit: summit, flanks: flanks, canopy: canopy)
         }
         ridgeFinds = try assets.ground.ridge != nil && assets.race == nil ? FindDraws(device,library,content:assets.content,samples:coverage):nil
         territory = try assets.ground.regional && assets.ground.ridge == nil ? RegionStream(device:device,library:library,store:assets.content,
@@ -725,16 +760,16 @@ final class Renderer {
             encoder.endEncoding()
         }
         var lake: MTLTexture?
-        if let ridge, f.race.x == -6 {
+        if let ridge, f.race.x == -6 || f.race.x == -10 {
             let k:Float=f.race.z>0 ? f.race.y:1
             let scale=Matrix(diagonal:V4(k,k,k,1))
             let localEye=eye/k
             lake=try ridge.mirror(command,clip:f.viewProjection*scale,eye:localEye) { mirror in
-                // Water sits 0.5 m below the district datum. Reflect both
+                // Reflect around the local water level. Use the same transform for
                 // clip and eye so camera-relative projection stays precise.
                 var reflected=f
                 var plane=Matrix(diagonal:V4(1,-1,1,1))
-                plane.columns.3.y = -1
+                plane.columns.3.y = 2*ridge.waterLevel
                 reflected.viewProjection=f.viewProjection*scale*plane
                 reflected.eye=plane*V4(localEye,1)
                 reflected.eyeRemainder/=V4(k,-k,k,1)
@@ -750,7 +785,7 @@ final class Renderer {
                 for (n,t) in [(0,shadows),(1,contact),(2,stone),(10,mask),(11,cedar),(13,stone)] {
                     mirror.setFragmentTexture(t,index:n)
                 }
-                ridge.draw(mirror,clip:reflected.viewProjection,eye:V3(localEye.x,-1-localEye.y,localEye.z),
+                ridge.draw(mirror,clip:reflected.viewProjection,eye:V3(localEye.x,2*ridge.waterLevel-localEye.y,localEye.z),
                            shadow:false,race:race != nil,mirror:true)
             }
         }

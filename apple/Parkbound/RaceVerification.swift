@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--island-time") {
+            courses=DesertDistrict.islandTime.map(\.code)
         } else if flags.contains("--blue-ridge") {
             courses=["SHEN","ABBT","LINN","GRSM"]
         } else if flags.contains("--stages") || flags.contains("--stage-tour") {
@@ -307,8 +309,8 @@ extension RaceVerification {
         }
         /// Read only the sky and landscape above the driver. Keep the
         /// original drawable's sampling grid, including the final sRGB pass.
-        func landscape(_ target: MTLTexture) -> [UInt8] {
-            let rows = height*45/100
+        func landscape(_ target: MTLTexture,fullFrame:Bool=false) -> [UInt8] {
+            let rows = fullFrame ? height:height*45/100
             var rgba = [UInt8](repeating:0,count:width*rows*4)
             rgba.withUnsafeMutableBytes {
                 target.getBytes($0.baseAddress!,bytesPerRow:width*4,from:MTLRegionMake2D(0,0,width,rows),mipmapLevel:0)

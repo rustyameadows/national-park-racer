@@ -11,12 +11,22 @@ struct DesertDistrict: Sendable {
     let arrival: SIMD2<Double>
     let bearing: Double
     let cells, lines, stops, guides, samples, landmarks: Int
-    var isRidge: Bool { Self.blueRidge.contains { $0.code == code } }
-    var hasStage: Bool { !["VOGS","ABBT","SMKY"].contains(code) }
+    // The atlas and the Fieldbook share one compact location line.
+    // A district can be a garden, a coastline, a parkway or a park.
+    var locationTitle: String {
+        if park.hasPrefix(name+" ") { return park }
+        let area=code=="COCR" ? "Hawaiʻi Island":park
+        return name+"   /   "+area
+    }
+    var isIsland: Bool { Self.islandTime.contains { $0.code == code } }
+    /// All roads rendered from measured height sheets with a separate road mesh.
+    var isRidge: Bool { isIsland || Self.blueRidge.contains { $0.code == code } }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
         switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
-        case "SHEN": -5; case "ABBT": -6; case "LINN": -7; case "SMKY": -8; default: -1 }
+        case "SHEN": -5; case "ABBT": -6; case "LINN": -7; case "SMKY": -8
+        case "AKAK": -9; case "HILO": -10; case "HAVO": -11; case "COCR": -12; default: -1 }
     }
     var bounds: SIMD4<Double> {
         switch code {
@@ -24,6 +34,9 @@ struct DesertDistrict: Sendable {
         case "ABBT": [-2048,-6144,6144,10240]
         case "LINN": [-4096,-4096,10240,8192]
         case "SMKY": [-30720,-6144,40960,18432]
+        case "AKAK": [-4096,-4096,10240,8192]
+        case "HILO": [-2048,-2048,6144,4096]
+        case "HAVO","COCR": [-12288,-12288,26624,24576]
         default: hasStage ? [-81920,-73728,163840,147456] : [-90112,-65536,163840,147456]
         }
     }
@@ -51,7 +64,17 @@ struct DesertDistrict: Sendable {
         .init(code:"SMKY",name:"Great Smoky Mountains",park:"Tennessee",utm:[269920,3952080,459],
               arrival:[490.054,41.956],bearing:0.798035,cells:28,lines:16,stops:14,guides:5,samples:63646,landmarks:9)
     ]
-    static let districts = all + blueRidge
+    static let islandTime: [DesertDistrict] = [
+        .init(code:"AKAK",name:"ʻAkaka Falls",park:"Hāmākua Coast",utm:[275000,2197000,355],
+              arrival:[-552.359,159.328],bearing:4.18879,cells:8,lines:8,stops:11,guides:3,samples:26161,landmarks:6),
+        .init(code:"HILO",name:"Hilo Bay",park:"Waiākea Peninsula",utm:[283000,2182500,0],
+              arrival:[172.286,-6.959],bearing:0.855211,cells:4,lines:7,stops:13,guides:4,samples:8309,landmarks:6),
+        .init(code:"HAVO",name:"Hawaiʻi Volcanoes",park:"Hawaiʻi Volcanoes National Park",utm:[269000,2141000,640],
+              arrival:[-4518.116,-7455.691],bearing:4.29351,cells:144,lines:23,stops:15,guides:5,samples:135661,landmarks:16),
+        .init(code:"COCR",name:"Chain of Craters Road",park:"Hawaiʻi Volcanoes National Park",utm:[269000,2141000,640],
+              arrival:[3821.802,3672.409],bearing:2.897247,cells:144,lines:23,stops:14,guides:4,samples:174190,landmarks:16)
+    ]
+    static let districts = all + blueRidge + islandTime
     static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }
 
@@ -145,8 +168,25 @@ struct ParkContent: Sendable {
     }
 
     func load(_ block: ParkBlock) throws -> Data {
-        var result = Data(count: block.size)
-        for (index, chunk) in block.chunks.enumerated() {
+        try decode(block,spanning:0..<block.size)
+    }
+
+    /// Decompress and authenticate just the pages that carry this mesh or
+    /// run of instances. Restore delta predictors from the start of each
+    /// page, even when a slice begins partway through a byte plane.
+    func load(_ block: ParkBlock, bytes: Range<Int>) throws -> Data {
+        guard !bytes.isEmpty, bytes.lowerBound >= 0, bytes.upperBound <= block.size,
+              let first=block.chunks.last(where:{ $0.offset<=bytes.lowerBound }) else {
+            throw ParkContentError.invalid("Regional mesh bounds")
+        }
+        let end=block.chunks.first(where:{ $0.offset>=bytes.upperBound })?.offset ?? block.size
+        let full=try decode(block,spanning:first.offset..<end)
+        return full[(bytes.lowerBound-first.offset)..<(bytes.upperBound-first.offset)]
+    }
+
+    private func decode(_ block:ParkBlock, spanning range:Range<Int>) throws -> Data {
+        var result = Data(count: range.count)
+        for (index, chunk) in block.chunks.enumerated() where range.contains(chunk.offset) {
             try Task.checkCancellation()
             let packed = try read(chunk.path, limit: chunk.packedSize)
             guard packed.count == chunk.packedSize,
@@ -161,7 +201,7 @@ struct ParkContent: Sendable {
                     for channel in 0..<chunk.width {
                         let delta = (mask >> channel) & 1 != 0
                         var value: UInt8 = 0
-                        var p = chunk.offset + channel
+                        var p = chunk.offset-range.lowerBound + channel
                         for i in (channel * chunk.rows)..<((channel + 1) * chunk.rows) {
                             value = delta ? value &+ src[i] : src[i]
                             out[p] = value

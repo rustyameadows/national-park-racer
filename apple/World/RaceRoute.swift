@@ -7,7 +7,7 @@ struct RaceRoute: Sendable {
     static let codes = ["JOTR", "BRCA", "YOSE", "OLYM", "ROMO", "WHSA", "GRSM",
                         "YELL", "ACAD", "REDW", "MORA", "LAVO", "SUCR"]
     static let stages = DesertDistrict.districts.filter(\.hasStage).map(\.code)
-    static let ridgeCircuit = "ABBT"
+    static let ridgeCircuits = ["ABBT","AKAK","HILO"]
     struct Stage: Decodable, Sendable {
         let name: String, stage: Bool
         let origin: SIMD2<Double>
@@ -47,7 +47,7 @@ struct RaceRoute: Sendable {
 
     init(code: String, routes: URL? = nil) throws {
         let code = code.uppercased()
-        guard Self.codes.contains(code) || Self.stages.contains(code) || code == Self.ridgeCircuit else { throw CocoaError(.fileReadInvalidFileName) }
+        guard Self.codes.contains(code) || Self.stages.contains(code) || Self.ridgeCircuits.contains(code) else { throw CocoaError(.fileReadInvalidFileName) }
         let root = routes ?? (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("routes")
         let staged = root.appendingPathComponent("\(code).dat")
         let original = switch code {
@@ -171,7 +171,7 @@ struct RaceRoute: Sendable {
             plan[i % count] = min(plan[i % count], sqrt(before * before + 36 * step))
         }
         self.code = code
-        self.scale = profile?.scale ?? (code == "JOTR" || code == "ABBT" ? 1.62 : code == "BRCA" ? 1.9 : 1.65)
+        self.scale = profile?.scale ?? (code == "JOTR" || Self.ridgeCircuits.contains(code) ? 1.62 : code == "BRCA" ? 1.9 : 1.65)
         self.length = length
         self.step = step
         self.points = points

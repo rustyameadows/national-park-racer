@@ -6,7 +6,7 @@ import json
 import shutil
 import re
 
-CODES = ("SHEN", "ABBT", "LINN", "SMKY")
+CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR")
 
 
 def source(root):
@@ -20,10 +20,10 @@ def digest(data):
 def parts(root, block):
     for path, offset, rows, width, size, key in block["chunks"]:
         if not re.fullmatch("[0-9a-f]{64}", key) or path != "pages/"+key[:24]+".bin":
-            raise ValueError("Invalid Blue Ridge page identity")
+            raise ValueError("Invalid regional page identity")
         data=(root/path).read_bytes()
         if size!=len(data) or digest(data)!=key or rows*width>3460000:
-            raise ValueError("Damaged Blue Ridge page "+path)
+            raise ValueError("Damaged regional page "+path)
         yield path,data,offset,rows,width
 
 
@@ -31,7 +31,7 @@ def unpack(root,block):
     result=bytearray()
     for j,(_,data,offset,rows,width) in enumerate(parts(root,block)):
         planes=gzip.decompress(data)
-        if offset!=len(result) or len(planes)!=rows*width:raise ValueError("Blue Ridge route extent")
+        if offset!=len(result) or len(planes)!=rows*width:raise ValueError("regional route extent")
         mask=block["steps"][j] if "steps" in block else 0
         raw=bytearray(len(planes))
         for i in range(width):
@@ -45,7 +45,7 @@ def unpack(root,block):
                 plane=values
             raw[i::width]=plane
         result.extend(raw)
-    if len(result)!=block["size"]:raise ValueError("Blue Ridge route size")
+    if len(result)!=block["size"]:raise ValueError("regional route size")
     return result
 
 
@@ -55,7 +55,8 @@ def write(dest,name,obj):
 
 def routes(root,dest):
     src=source(root)
-    for code in CODES[:3]:
+    for code in CODES:
+        if code == "SMKY": continue
         race=json.loads((src/(code+"-ridge.json")).read_bytes())["race"]
         trace=unpack(src,race["trace"])
         bank=unpack(src,race["bank"])

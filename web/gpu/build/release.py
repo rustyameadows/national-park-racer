@@ -16,7 +16,7 @@ import sys
 from native import PARKS, WALKS, HERE
 
 sys.path.insert(0,str(HERE.parent))
-from assetio import STAGES, RIDGE
+from assetio import STAGES, RIDGE, MOUNTAINS, ISLANDS
 
 def run(name, *args):
     subprocess.run([sys.executable, HERE/(name+'.py'), *args],check=True)
@@ -137,11 +137,19 @@ def deliver(src,out,*,ridge_root=None):
     regional=STAGES+[p+'-'+part for p in REGIONAL for part in ('walk','region','kit','stands')]
     # Keep the measured Blue Ridge packs in shared exports, including
     # exports baked by a platform that does not render these districts yet.
-    if ridge_root is None:
-        ridge_root=src if any((src/(t+'.json')).exists() for t in RIDGE) else HERE.parent/'bundles'
+    # A bake replaces a complete trip, preserving other measured districts.
+    # Never mask a missing member of a partially generated trip.
+    sources={}
+    for trip in (MOUNTAINS, ISLANDS):
+        for root in (ridge_root,src,HERE.parent/'bundles'):
+            if root is not None and any((root/(t+'.json')).exists() for t in trip):
+                if not all((root/(t+'.json')).is_file() for t in trip):
+                    raise ValueError('Incomplete trip in '+str(root)+': '+', '.join(trip))
+                sources.update(dict.fromkeys(trip,root))
+                break
     for tag in RIDGE+regional+['cast','textures']+PARKS+WALKS+[p+suffix for p in DISTRICTS for suffix in ('-region','-kit','-stands')]+['JOTR-skull']:
         name=tag+'.json'
-        base=ridge_root if tag in RIDGE else regional_root(src,tag[:4]) if tag in regional else src
+        base=sources[tag] if tag in RIDGE else regional_root(src,tag[:4]) if tag in regional else src
         data=json.loads((base/name).read_bytes())
         if tag in RIDGE:
             assert data['code']==tag[:4] and data['version']==1 and data['areas']

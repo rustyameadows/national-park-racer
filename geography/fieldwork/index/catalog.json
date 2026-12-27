@@ -100,6 +100,50 @@
       "groups": ["common", "race", "ridge", "cartography", "linn-cove-viaduct"],
       "aliases": ["Linn Cove", "Rough Ridge", "Grandfather Mountain", "Pilot Ridge", "Wilson Creek", "Tanawha", "Stack Rock", "Beacon Heights", "Below the deck", "Tanawha Trail"]
     },
+    "AKAK": {
+      "name": "ʻAkaka Falls",
+      "race": "Rainforest loop",
+      "explore": "ʻAkaka Falls",
+      "district": "AKAK",
+      "area": "akaka-falls",
+      "evidence": "docs/road-trips/research/akaka-falls/brief.md",
+      "detail": "web/gpu/parks/island_time/README.md",
+      "groups": ["common", "race", "island", "cartography", "akaka-falls"],
+      "aliases": ["Akaka Falls", "Kahūnā Falls", "Kahuna Falls", "Honomū", "Old Māmalahoa Highway", "Kalani Loop", "Kolekole Stream", "Route 220"]
+    },
+    "HILO": {
+      "name": "Hilo Bay",
+      "race": "Liliʻuokalani Gardens",
+      "explore": "Hilo Bay",
+      "district": "HILO",
+      "area": "hilo-bay",
+      "evidence": "docs/road-trips/research/hilo-bay/brief.md",
+      "detail": "web/gpu/parks/island_time/README.md",
+      "groups": ["common", "race", "island", "cartography", "hilo-bay"],
+      "aliases": ["Waiākea", "Liliʻuokalani Gardens", "Mokuola", "Coconut Island", "Waihonu Pond", "Lihiwai Street", "Banyan Drive"]
+    },
+    "HAVO": {
+      "name": "Hawaiʻi Volcanoes",
+      "race": "Crater Rim Drive",
+      "explore": "Hawaiʻi Volcanoes",
+      "district": "HAVO",
+      "area": "hawaii-volcanoes",
+      "evidence": "docs/road-trips/research/hawaii-volcanoes/brief.md",
+      "detail": "web/gpu/parks/island_time/README.md",
+      "groups": ["common", "race", "island", "cartography", "hawaii-volcanoes"],
+      "aliases": ["Kīlauea", "Kīlauea Iki", "Halemaʻumaʻu", "Crater Rim Drive", "Crater Rim Trail", "Uēkahuna", "Puʻupuaʻi", "Wahinekapu", "Steam Vents", "Devastation Trail", "Hawaii Volcanoes National Park", "Kilauea summit"]
+    },
+    "COCR": {
+      "name": "Chain of Craters Road",
+      "race": "Hōlei descent",
+      "explore": "Chain of Craters Road",
+      "district": "COCR",
+      "area": "chain-of-craters",
+      "evidence": "docs/road-trips/research/chain-of-craters/brief.md",
+      "detail": "web/gpu/parks/island_time/README.md",
+      "groups": ["common", "race", "island", "cartography", "chain-of-craters"],
+      "aliases": ["Hōlei Pali", "Hōlei Sea Arch", "Maunaulu", "Puhimau Crater", "Kealakomo", "COCR", "Chain of Craters", "Pali descent"]
+    },
     "BRCA": {
       "name": "Bryce Canyon",
       "race": "Navajo Loop",
@@ -194,6 +238,28 @@
     }
   },
   "groups": {
+    "island": {
+      "read": ["geography/fieldwork/island-time/README.md", "docs/road-trips/research/trip/island-time/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/island_time/README.md"],
+      "evidence": ["geography/fieldwork/island-time/*.json", "geography/fieldwork/island-time/data/*", "geography/fieldwork/island-time/maps/{area}.geojson", "geography/fieldwork/island-time/maps/{district}-*.webp", "geography/fieldwork/island-time/maps/sheets.json", "geography/fieldwork/island-time/maps/island*", "geography/fieldwork/island-time/terrain/*.json", "geography/fieldwork/island-time/terrain/island.tif", "geography/fieldwork/island-time/cover/Flanks.tif", "geography/fieldwork/island-time/cover/flanks.json", "geography/fieldwork/island-time/imagery/satellite.json", "geography/fieldwork/island-time/cover/inventory.json", "geography/fieldwork/island-time/profiles/*", "geography/fieldwork/island-time/canopy/heights.json", "geography/fieldwork/island-time/canopy/east-shore.json"],
+      "build": ["geography/fieldwork/island-time/*.py", "geography/fieldwork/island-time/requirements.txt", "web/gpu/parks/island_time/*.py", "web/gpu/parks/island_time/requirements.txt", "web/gpu/parks/island_time/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "apple/Tools/ridge_ambience.py", "apple/Tools/island_ambience.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/IslandTimeSurveys.bin", "apple/World/ParkContent.swift", "apple/Audio/ridge_*.m4a", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/IslandTime.h", "apple/Audio/island_*.m4a"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/IslandTime4K.sh", "apple/Parkbound/RaceVerification.swift"],
+      "bible": ["bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/sound.mjs", "bible/atlas/island-time.webp"]
+    },
+    "akaka-falls": {
+      "evidence": ["geography/fieldwork/island-time/terrain/rain.tif", "geography/fieldwork/island-time/terrain/ascent.tif", "geography/fieldwork/island-time/imagery/Rainforest.tif", "geography/fieldwork/island-time/cover/North.tif", "geography/fieldwork/island-time/plates/drop.webp", "geography/fieldwork/island-time/plates/kahuna.webp", "geography/fieldwork/island-time/plates/rill.webp", "geography/fieldwork/island-time/plates/framing.webp", "geography/fieldwork/island-time/plates/vines.webp", "geography/fieldwork/island-time/canopy/Honomu.tif"]
+    },
+    "hilo-bay": {
+      "evidence": ["geography/fieldwork/island-time/terrain/bay.tif", "geography/fieldwork/island-time/imagery/Bay.tif", "geography/fieldwork/island-time/cover/Bay.tif", "geography/fieldwork/island-time/imagery/Uplands.tif", "geography/fieldwork/island-time/cover/Uplands.tif", "geography/fieldwork/island-time/plates/shelter.webp", "geography/fieldwork/island-time/plates/lawn.webp", "geography/fieldwork/island-time/plates/bay.webp", "geography/fieldwork/island-time/plates/lantern.webp", "geography/fieldwork/island-time/plates/landing.webp", "geography/fieldwork/island-time/canopy/Waiakea.tif"]
+    },
+    "hawaii-volcanoes": {
+      "evidence": ["geography/fieldwork/island-time/terrain/volcano.tif", "geography/fieldwork/island-time/terrain/shore.tif", "geography/fieldwork/island-time/imagery/Shore.tif", "geography/fieldwork/island-time/cover/Shore.tif", "geography/fieldwork/island-time/terrain/collapse.tif", "geography/fieldwork/island-time/terrain/deposits.tif", "geography/fieldwork/island-time/terrain/episode45.tif", "geography/fieldwork/island-time/terrain/cliffs.tif", "geography/fieldwork/island-time/terrain/edge.tif", "geography/fieldwork/island-time/terrain/local/surfaces.json", "geography/fieldwork/island-time/canopy/rim.json", "geography/fieldwork/island-time/canopy/Iki.tif", "geography/fieldwork/island-time/canopy/Puhimau.tif", "geography/fieldwork/island-time/terrain/local/Iki.tif", "geography/fieldwork/island-time/terrain/local/Puhimau.tif", "geography/fieldwork/island-time/imagery/Summit.tif", "geography/fieldwork/island-time/imagery/Descent.tif", "geography/fieldwork/island-time/cover/Heart.tif", "geography/fieldwork/island-time/plates/cone.webp", "geography/fieldwork/island-time/plates/steam.webp", "geography/fieldwork/island-time/plates/iki.webp", "geography/fieldwork/island-time/plates/vents.webp", "geography/fieldwork/island-time/plates/summit.webp"],
+      "read": ["docs/road-trips/research/area/hawaii-volcanoes/brief.md"]
+    },
+    "chain-of-craters": {
+      "evidence": ["geography/fieldwork/island-time/terrain/volcano.tif", "geography/fieldwork/island-time/terrain/shore.tif", "geography/fieldwork/island-time/imagery/Shore.tif", "geography/fieldwork/island-time/cover/Shore.tif", "geography/fieldwork/island-time/terrain/collapse.tif", "geography/fieldwork/island-time/terrain/deposits.tif", "geography/fieldwork/island-time/terrain/episode45.tif", "geography/fieldwork/island-time/terrain/cliffs.tif", "geography/fieldwork/island-time/terrain/edge.tif", "geography/fieldwork/island-time/terrain/local/surfaces.json", "geography/fieldwork/island-time/canopy/rim.json", "geography/fieldwork/island-time/canopy/Iki.tif", "geography/fieldwork/island-time/canopy/Puhimau.tif", "geography/fieldwork/island-time/terrain/local/Iki.tif", "geography/fieldwork/island-time/terrain/local/Puhimau.tif", "geography/fieldwork/island-time/imagery/Summit.tif", "geography/fieldwork/island-time/imagery/Descent.tif", "geography/fieldwork/island-time/cover/Heart.tif", "geography/fieldwork/island-time/plates/lookout.webp", "geography/fieldwork/island-time/plates/return.webp", "geography/fieldwork/island-time/plates/flows.webp", "geography/fieldwork/island-time/plates/ocean.webp", "geography/fieldwork/island-time/plates/pali.webp", "geography/fieldwork/island-time/plates/pit.webp"],
+      "read": ["docs/road-trips/research/area/hawaii-volcanoes/brief.md"]
+    },
     "ridge": {
       "read": ["geography/fieldwork/blue-ridge/*.md", "docs/road-trips/research/trip/blue-ridge-run/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/blue_ridge/README.md"],
       "evidence": ["geography/fieldwork/blue-ridge/*.json", "geography/fieldwork/blue-ridge/data/*", "geography/fieldwork/blue-ridge/maps/{area}.geojson", "geography/fieldwork/blue-ridge/maps/explore.geojson", "geography/fieldwork/blue-ridge/terrain/grids.json", "geography/fieldwork/blue-ridge/profiles/results.json"],

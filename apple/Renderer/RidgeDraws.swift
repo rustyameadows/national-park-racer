@@ -29,18 +29,33 @@ final class RidgeDraws {
         let earth,models: MTLRenderPipelineState
     }
     private let lake: Lake?
+    let waterLevel: Float
+    private let mountainHeight: Float
+    private let volcanicRelief: Bool
+    private let detail:RidgeGround.Relief?
+    private let offsets:MTLBuffer?
     private let hill, portal, hillDepth, surface, screened, depth: MTLRenderPipelineState
     private let patch, vertices, indices, objects: MTLBuffer
-    private let fabric: MTLTexture
+    private let fabric, habitat, basalt, strata, summit, flanks, canopy: MTLTexture
     private let cells: [Range]
     private let areas: [Region]
     private let horizon: Region
     var instanceCount: Int { objects.length/64 }
 
-    init(device: MTLDevice, library: MTLLibrary, content: ParkContent, ground: RidgeGround, samples: Int, fabric:MTLTexture) throws {
+    init(device: MTLDevice, library: MTLLibrary, content: ParkContent, ground: RidgeGround,
+         samples: Int, fabric: MTLTexture, habitat: MTLTexture, basalt: MTLTexture, strata: MTLTexture,
+         summit: MTLTexture, flanks: MTLTexture, canopy: MTLTexture) throws {
+        self.canopy = canopy
+        self.flanks = flanks
+        self.summit = summit
+        self.strata = strata
+        self.basalt = basalt
+        self.habitat = habitat
         self.fabric=fabric
         let m=ground.manifest
+        volcanicRelief = m.code == "HAVO" || m.code == "COCR"
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
+        guard let district=DesertDistrict.find(m.code) else { throw error }
         func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false) throws -> MTLRenderPipelineState {
             let p=MTLRenderPipelineDescriptor()
             p.label=vertex
@@ -53,18 +68,22 @@ final class RidgeDraws {
                 constants.setConstantValue(&terrain,type:.bool,index:1)
                 constants.setConstantValue(&cut,type:.bool,index:2)
                 constants.setConstantValue(&reflection,type:.bool,index:3)
+                var style=district.material
+                constants.setConstantValue(&style,type:.float,index:5)
                 p.fragmentFunction=try library.makeFunction(name:"ridgeColor",constantValues:constants)
             }
             p.depthAttachmentPixelFormat = .depth32Float
             return try device.makeRenderPipelineState(descriptor:p)
         }
-        if m.code == "ABBT" {
+        waterLevel=m.code == "HILO" ? 0.125 : -0.5
+        mountainHeight=m.horizon.unit*32768+1
+        if m.code == "ABBT" || m.code == "HILO" {
             func target(_ format:MTLPixelFormat) throws -> MTLTexture {
                 let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:1280,height:720,mipmapped:false)
                 spec.usage = format == .depth32Float ? [.renderTarget]:[.renderTarget,.shaderRead]
                 spec.storageMode = .private
                 guard let t=device.makeTexture(descriptor:spec) else { throw error }
-                t.label="Abbott Lake reflection"
+                t.label=m.code+" water reflection"
                 return t
             }
             lake=try Lake(color:target(.rgba16Float),depth:target(.depth32Float),
@@ -80,6 +99,10 @@ final class RidgeDraws {
             guard raw.count>0, let buffer=device.makeBuffer(bytes:raw.baseAddress!,length:raw.count,options:.storageModeShared) else {throw error}
             buffer.label=m.code+" • "+label
             return buffer
+        }
+        detail=ground.areas.first?.detail
+        offsets=try ground.areas.first?.detail?.pixels.withUnsafeBytes {
+            try upload($0,"Metre-scale landforms")
         }
         func data(_ name:String,_ width:Int) throws -> Data {
             guard let block=m.geometry[name],block.size>0,block.size%width==0 else {throw error}
@@ -149,14 +172,16 @@ final class RidgeDraws {
                             }
                         }
                     }
-                    limits.append(SIMD2(Float(hi+lo-65536)/32,Float(hi-lo)/32+8))
+                    let factor:Float=pitch==32 ? m.horizon.unit*0.5:0.03125
+                    limits.append(SIMD2(Float(hi+lo-65536)*factor,Float(hi-lo)*factor+8))
                 }
             }
             let portals=low.x<=high.x ? I4(low.x,low.y,high.x,high.y):nil
             return try Region(bounds:bounds,field:upload(raw,"elevation"),pitch:pitch,portals:portals,limits:limits)
         }
         let x=Int32(m.horizon.x),z=Int32(m.horizon.z)
-        horizon=try content.load(m.horizon.field).withUnsafeBytes { try region(I4(x,z,x+65536,z+65536),32,$0) }
+        let width=Int32(m.horizon.width-1)*32, depth=Int32(m.horizon.depth-1)*32
+        horizon=try content.load(m.horizon.field).withUnsafeBytes { try region(I4(x,z,x+width,z+depth),32,$0) }
         areas=try ground.areas.map { a in
             try a.pixels.withUnsafeBytes { try region(a.sheet.bounds,Int32(a.sheet.pitch),$0) }
         }
@@ -170,10 +195,11 @@ final class RidgeDraws {
     /// reflection is encoded on the same queue.
     func mirror(_ command:MTLCommandBuffer, clip:Matrix, eye:V3,
                 encode:(MTLRenderCommandEncoder)->Void) throws -> MTLTexture? {
-        guard let lake, eye.y > -0.49 else { return nil }
+        guard let lake, eye.y > waterLevel+0.01 else { return nil }
+        let extent=waterLevel>0 ? V4(2200,0.3,1580,0):V4(213,0.3,211,0)
         let m=clip.transpose.columns
         for plane in [m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2] {
-            if dot(plane,V4(24,-0.5,12,1))+dot(simd_abs(plane),V4(213,0.3,211,0))<0 { return nil }
+            if dot(plane,V4(24,waterLevel,12,1))+dot(simd_abs(plane),extent)<0 { return nil }
         }
         let desc=MTLRenderPassDescriptor()
         desc.depthAttachment.texture=lake.depth
@@ -185,9 +211,9 @@ final class RidgeDraws {
         desc.colorAttachments[0].storeAction = .store
         desc.colorAttachments[0].clearColor=MTLClearColorMake(0,0,0,0)
         guard let pass=command.makeRenderCommandEncoder(descriptor:desc) else {
-            throw ParkContentError.invalid("Abbott Lake reflection pass")
+            throw ParkContentError.invalid("Water reflection pass")
         }
-        pass.label="Abbott Lake • reflected shore"
+        pass.label="Water • reflected shore"
         encode(pass)
         pass.endEncoding()
         return lake.color
@@ -195,7 +221,15 @@ final class RidgeDraws {
 
     func draw(_ e:MTLRenderCommandEncoder, clip:Matrix, eye:V3, shadow:Bool, race:Bool, mirror:Bool = false) {
         e.setCullMode(.none)
-        if !shadow {e.setFragmentTexture(fabric,index:12)}
+        if !shadow {
+            e.setFragmentTexture(fabric, index: 12)
+            e.setFragmentTexture(habitat, index: 14)
+            e.setFragmentTexture(basalt, index: 15)
+            e.setFragmentTexture(strata, index: 16)
+            e.setFragmentTexture(summit, index: 17)
+            e.setFragmentTexture(flanks, index: 18)
+            e.setFragmentTexture(canopy, index: 19)
+        }
         let m=clip.transpose.columns
         let planes=[m.3+m.0,m.3-m.0,m.3+m.1,m.3-m.1,m.2,m.3-m.2]
         let positive=planes.map { simd_abs($0) }
@@ -206,6 +240,9 @@ final class RidgeDraws {
         }
 
         let local=areas.max(by: { $0.distance(eye)<$1.distance(eye) })!
+        e.setVertexBuffer(offsets ?? local.field,offset:0,index:5)
+        var join=local.bounds
+        e.setVertexBytes(&join,length:MemoryLayout<I4>.stride,index:6)
         let earth=mirror ? lake!.earth : shadow ? hillDepth:hill
         e.setRenderPipelineState(earth)
         // Adjacent 32×32 patches meet at the same parent triangle. The
@@ -215,11 +252,25 @@ final class RidgeDraws {
             var tiles=[I4](),openings=[I4]()
             let cut=shadow || mirror ? nil:area.portals
             let far=area.pitch==32
+            // Keep the opposite walls of the craters in relief. The same
+            // continuous distance in ridgeDistance() collapses outer vertices
+            // onto the parent even as the camera crosses a window boundary.
+            func feature(_ x:Float,_ z:Float, _ distance:Float)->Float {
+                let cone=max(abs(x+5360)-687,abs(z+7080)-364)
+                let pit=max(abs(x+5181)-138,abs(z+4873)-117)
+                let rim=max(abs(x+8220)-1400,abs(z+6660)-1200)
+                let shore=max(abs(x-9470)-1177,abs(z-6870)-710)
+                return min(distance,max(distance*0.302,min(cone,pit)),max(distance*0.512,min(rim,shore)))
+            }
             func add(_ x:Int32,_ z:Int32,_ pitch:Int32,_ h:SIMD2<Float>) {
                 let r=Float(pitch*16)
                 if pitch<32 && !visible(V3(Float(x)+r,h.x,Float(z)+r),V3(r+1,h.y,r+1)) {return}
                 let d=max(abs(eye.x-Float(x)-r),abs(eye.z-Float(z)-r))-r
-                if pitch>area.pitch && d<60*Float(pitch) {
+                let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:d
+                // Only descend below the regional 4 m grid in a populated
+                // 128 m cell. The shader uses the same page for both passes.
+                if pitch>1 && dist<60*Float(pitch) &&
+                    (pitch>area.pitch || (area.pitch==4 && detail?.active(x,z)==true)) {
                     let half=pitch/2,a=x+16*pitch,c=z+16*pitch
                     add(x,z,half,h);add(a,z,half,h);add(x,c,half,h);add(a,c,half,h)
                 } else if let cut, x<=cut.z,z<=cut.w,x+32*pitch>=cut.x,z+32*pitch>=cut.y {
@@ -232,10 +283,14 @@ final class RidgeDraws {
                     let a=local.bounds
                     if x>=a.x && z>=a.y && x+size<=a.z && z+size<=a.w {return}
                     let center=V3(Float(x)+r,0,Float(z)+r)
-                    if !visible(center,V3(r+1,2049,r+1)) {return}
+                    if !visible(center,V3(r+1,mountainHeight,r+1)) {return}
                     let dist=max(abs(center.x-eye.x),abs(center.z-eye.z))-r
-                    let edge=x<=a.z && z<=a.w && x+size>=a.x && z+size>=a.y
-                    if pitch>32 && (edge || dist<60*Float(pitch)) {
+                    // Refine around the whole local sheet as well as the eye.
+                    // The GPU uses the matching point-to-sheet distance.
+                    // An isolated ring of 32 m tiles can meet a 128 m edge,
+                    // and must never morph away from a shared 32 m post.
+                    let seam=max(max(a.x-x-size,x-a.z),max(a.y-z-size,z-a.w))
+                    if pitch>32 && min(Float(seam),dist)<60*Float(pitch) {
                         let step=size/2
                         skyline(x,z,pitch/2);skyline(x+step,z,pitch/2)
                         skyline(x,z+step,pitch/2);skyline(x+step,z+step,pitch/2)
@@ -279,6 +334,12 @@ final class RidgeDraws {
         e.setRenderPipelineState(mirror ? lake!.models : shadow ? depth:surface)
         e.setVertexBuffer(vertices,offset:0,index:0)
         e.setVertexBuffer(objects,offset:0,index:2)
+        // The volcanic flow meshes use the same triangle-height interpolation
+        // as the ground. The shadow pass must sample the same local sheet.
+        let b = local.bounds
+        var field = I4(b.x,b.y,(b.z-b.x)/local.pitch+1,(b.w-b.y)/local.pitch+1)
+        e.setVertexBuffer(local.field,offset:0,index:3)
+        e.setVertexBytes(&field,length:16,index:4)
         var start=0,count=0,base=0,instances=0,cut=false
         func send() {
             if instances>0 {
@@ -288,7 +349,7 @@ final class RidgeDraws {
         }
         for item in cells {
             if (item.mode==1 && !race) || (item.mode==2 && race) { continue }
-            if mirror && item.center.y+item.half.y < -0.5 { continue }
+            if mirror && item.center.y+item.half.y < waterLevel { continue }
             let d=simd_distance_squared(item.center,eye)*(mirror && item.far>0 ? 1.9:1)
             if d<item.near || (item.far>0 && d>=item.far) || !visible(item.center,item.half) { continue }
             // Only a cluster intersecting the 5 m chase sphere needs the

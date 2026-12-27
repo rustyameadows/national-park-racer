@@ -1,0 +1,68 @@
+# Island Time
+
+[Field archive](../../../../geography/fieldwork/island-time/README.md) · [Four route decisions](../../../../docs/road-trips/research/trip/island-time/brief.md) · [Local game bible](http://127.0.0.1:4178/world/trips/island-time/) · [Mac game](../../../../apple/README.md)
+
+Open **Road Trips → 07 · Island Time**. From the desk use M, or Select on a Zero 2. X opens a race. Y opens Explore. Choose the first stop, then **Next** at each finish, to run the full trip solo or split screen. Only the four race times count. Each seat keeps a separate total. A retry replaces the result for that race.
+
+| Stop | Race | Explore | Starts · guides |
+|---|---|---|---|
+| [AKAK · ʻAkaka Falls](../../../../docs/road-trips/research/akaka-falls/brief.md) | Rainforest loop, 713.11 m × 3. The short Kahūnā sightline leads into the clearing at the big fall. | Both lookouts, stream banks, village streets, the climb from Honomū and the return. | 11 · 3 |
+| [HILO · Hilo Bay](../../../../docs/road-trips/research/hilo-bay/brief.md) | Liliʻuokalani Gardens, 1,039.69 m × 3. Clockwise between the pond and seawall. | Lawn, lanterns, two separate crossings, Mokuʻola, hotel frontage and Waiākea Peninsula. | 13 · 4 |
+| [HAVO · Hawaiʻi Volcanoes](../../../../docs/road-trips/research/hawaii-volcanoes/brief.md) | Crater Rim Drive, 8,719.02 m. One stage from Uēkahuna through the eastern forest. | Crater Rim Trail, vents, Wahinekapu, the Iki crater crossing, Puʻupuaʻi and Devastation Trail. | 15 · 5 |
+| [COCR · Chain of Craters Road](../../../../docs/road-trips/research/chain-of-craters/brief.md) | Hōlei Pali, 14,613.58 m. One descent from the high shelf to the coast. | Puhimau, Maunaulu, Kealakomo, switchbacks, ocean bluffs and the turnaround. | 14 · 4 |
+
+**Hawaiʻi Volcanoes is one continuous Explore area with two entrances.** Select **Summit to sea** or **Back to the rim** for the entire 39.19 km through drive, including the untimed upper section of Chain of Craters. The two manifests share the same ground, road strips, scenery, ranger window and horizon. Their guides, starting locations, race grids and case lists differ. Each guide permits takeover. You can walk, fly, pin a return or photograph a view.
+
+## What the measurements mean
+
+Use [the source register](../../../../geography/fieldwork/island-time/data/register.json), [photograph credits](../../../../geography/fieldwork/island-time/data/photos.json) and [the maps](../../../../geography/fieldwork/island-time/maps/). Contains modified Copernicus Sentinel data (2025, 2026). The archive keeps dates, exclusions, coverage, rights, and replay instructions. Inspection-only images remain outside the game and bible. Vehicle access, racing lines, protective structures and sightlines are game adaptations.
+
+- [Source axes](../../../../geography/fieldwork/island-time/paths.py) and [alignment](../../../../geography/fieldwork/island-time/alignment.py) use metres in NAD83 / UTM zone 5N. The three local origins are recorded under `utm` in each catalogue. Subtract easting and elevation origins. Z increases south. A survey station follows the input even where a curve has been softened. The clock, mileage and sector marks follow the playable line. Only the race uses a 1.62 scale factor for physics.
+- [Voyage](voyage.py) names roads, ranges, connectors, gradients, guides, spawns, ranger locations and timing gates. [Routes](routes.py) builds the paving, bridges, railings and direction signs. [Clearance](clearways.py) sweeps the full widths of 35 paths against the exported contacts. Only capped ends exclude solids beyond the end plane.
+- [Signs and pennants](furniture.py) keep the whole assembly together at the end of its draw distance. The low turn on Hōlei Pali is a good place to check. In the middle of sector 3 look beyond the fabric flags for the third turn board. All three signs should have posts, faces and arrows. The release check tests 238 turn boards, 83 festoons, 12 closures and 20 park plaques in the exported draw rows.
+- The four painted surfaces (40–43) use signed cross-road distance, continuous station and half-width. Metal integrates both margins and the appropriate solid or broken centre over the pixel footprint. Check the uphill view from the first Hōlei Pali return as well as the driver’s view when adjusting this. Thin raised paint triangles break into bright dots across the slope.
+- [Earth](earth.py) fits the paths and cuts into the observed terrain. [Insets](insets.py) and [strata](strata.py) add laser and photogrammetric detail. The local patch and the outer sheet use separate height precision. The detailed contact, shadow and colour surfaces use a common diagonal. [Banks](banks.py) joins the Iki loop to this surface. Its 594 one-metre tiles include 27 extra tiles for authored path grading. The shoulder check reads the actual support sheet, 48 cm outside the tread on both sides of every station, and rejects a step above 30 cm.
+- [Ravine](ravine.py) and [water](water.py) give the two falls distinct silhouettes. [RidgeBanks](../../../../apple/World/RidgeBanks.swift) reads the cliff faces, river bed and banks directly from the rendered mesh. The falling curtain is excluded. [Basins](basins.py) uses five NHD reaches to carry both outflows through the ravines. The game fits a descending profile through the sampled valley. Stream width, the sills and pool shapes are interpretations. The verifier casts rays through the actual banks and both channels. [Uplands](uplands.py) carries the scene through the fields into Honomū.
+- [Harbour](harbour.py), [Mokuʻola](moku.py) and [peninsula](peninsula.py) place the garden, bridges, tower, roofs and shore. The short red crossing and longer pale span are separate routes. The restored span is fictional. The arch at Waihonu Pond has a masonry soffit above open water. Test from water level as well as the deck. [Crown heights](crownsight.py) and [vegetation](vegetation.py) mix measured cover and authored trees.
+- [Hilo across the water](bayview.py) uses two dates of vegetation and visible light in [Biome](biome.py). The outer Hilo grid has 2,561 by 2,305 samples at 32 m intervals. Test the silhouettes of both Mauna Kea and Mauna Loa. A square sheet centred on the gardens clips the second mountain. The source grid is 64 m. Interpolation adds no survey detail.
+- [Basalt](basalt.py), [Puhimau](pit.py) and [caldera](caldera.py) define the cooled flows, steam features and returning vegetation. [IslandTime.h](../../../../apple/Renderer/IslandTime.h) uses ground normals, multiscale concavity and vegetation density in local metres. At Puhimau, the measured wall takes the colour of the exposed joints. Place loose blocks only where the ground supports their footprint. The July photograph guides the low, open canopy and bent grass around the rim. The atmospheric effects interpret still references from several dates. No eruption forecast or claim about present access is implied.
+- [Rim woods](rimwoods.py) reads the first-return envelopes from the same five flights as the two local ground insets. The assembled game places tall or low trees where adjacent cells support them. Additional crowns follow steep forested shelves. The empty corner of the slope atlas holds 2 m cover controls for the forest below the trees. Low brush takes over the dry slope below the last tall groves on the descent.
+- Off pavement, both Kīlauea entrances use the exact triangles of the two near lava meshes. The `floes` ranges in each manifest index faces, face count, starting instance and placement count. [Crust](../../../../apple/World/RidgeBanks.swift) intersects the tilted copies for tyre, foot and camera contact. [The verifier](verify.py) matches every placement to its draw range. Independent height probes and a 180-frame kart departure from **End of the road** cover the case where the visible flow sits well above the base layer.
+- From [the Kealakomo lookout](../../../../geography/fieldwork/island-time/plates/lookout.webp), the near shelf shows windblown grass between flows. Keep the ocean visible beyond the dark plain. [Water](water.py) intersects the waterline along both grid axes and widens the surf band through coves and around rocks. The extra [shore survey](../../../../geography/fieldwork/island-time/README.md#the-coast-from-kealakomo) reaches past the earlier edge of the detailed ground. Check all 1,320 sections against the released terrain, then look for surf at every north–south crossing inside the outer fade. The far side of a small outcrop west of the overlook at local X −3,712 m was easy to miss when only the first crossing was sampled.
+- [Chart](chart.py) sketches the relief, shore and vegetation for each map. The two park entrances share one chart. The ocean and pond masks come from the drive sheet, with the same pixel centres as the in-game cursor. The verifier compares all map samples and the native test uses Return to Trail at every start. It also unpacks the four **Road Trips** relief cards, compares their bounds and water bits with the game, and traces 9,577 positions back to the timed line. Rebuild the card file and pin its digest in [RoadTerrain](../../../../apple/Platform/RoadTerrain.swift) whenever the surface changes.
+- [Sound](../../../../apple/World/RidgeSound.swift) follows the listener across stream, pond, surf and vents. [Freestyle](../../../../apple/World/FreestyleChallenges.swift), [photo assignments](../../../../apple/Platform/FieldbookPhoto.swift) and [visitor letters](../../../../apple/Parkbound/ExploreSession.swift) use the same arrival order and ground as the atlas. Preserve IDs and order for existing saves.
+
+## Rebuild and inspect
+
+Use Python 3.12 with [these versions](requirements.txt). Start in the repository root. All inputs for a game bake are in Git. Regenerating the high-resolution source grids is a separate [fieldwork replay](../../../../geography/fieldwork/island-time/README.md).
+
+```sh
+work="$(mktemp -d)"
+isles=web/gpu/parks/island_time
+python3.12 -m venv "$work/env"
+. "$work/env/bin/activate"
+python -m pip install -r "$isles/requirements.txt"
+python -B "$isles/bake.py" "$work/cache" "$work/raw"
+python -B "$isles/clearways.py" "$work/raw"
+python -B "$isles/studies.py" "$work/cache" "$work/IslandTimeSurveys.bin"
+cmp "$work/IslandTimeSurveys.bin" apple/Assets/IslandTimeSurveys.bin
+python -B web/gpu/parks/blue_ridge/export.py "$work/raw" "$work/game"
+python -B web/gpu/assetio.py stage "$work/game" "$work/staged"
+python -B web/gpu/assetio.py verify --tracked --game "$work/game"
+python -B "$isles/verify.py" --bundles "$work/staged/bundles"
+```
+
+[The comparison](verify.py) decodes the actual racing lines, removes the physics scale and run-up, converts to projected coordinates and checks the selected designs in both directions. The largest sample-to-line difference is 0.163 m at Crater Rim Drive. This measures agreement with the fitted plan. It says nothing about the accuracy of the underlying survey. At ʻAkaka the playable shelf can be 43.31 m above the gorge samples. Hilo, Crater Rim and Chain of Craters have maximum height adjustments of 0.09, 1.45 and 3.90 m. The same check places each of the 53 starts on its sheet, visits all 16 guide lines and matches the 93,313 samples of the through drive in reverse. After reviewing a new bake, run `python -B "$isles/verify.py" --write` to update the [heights compared in the bible](../../../../bible/measurements/island-lines.json) with the new race and source hashes.
+
+Use `--only AKAK`, `--only HILO` or `--only HAVO` on a draft. The last builds both volcano entrances. For a revision, compare the staged tree before copying only changed catalogues and referenced pages. Keep shared pages. Update the survey binary and digest in [RoadTerrain](../../../../apple/Platform/RoadTerrain.swift) together. Rebuild game cards from the inspected game, run `assetio.py record`, stage the changed inputs and outputs, then verify the tracked release again. The World hash covers all parks, so read the current one from `assetio.py verify --tracked`.
+
+```sh
+apple/Tools/build.sh --generate
+app="$PWD/apple/.build/DerivedData/Build/Products/Release/Parkbound.app"
+apple/Tests/BlueRidge.sh "$app/Contents/Resources"
+apple/Tests/IslandTime4K.sh "$app" "$work/frames"
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$work/trip" --island-time --4k
+python3 -B apple/Tools/ridge_cards.py "$work/frames" --encode-only --app "$app" --island-time --out "$work/cards"
+```
+
+[Camera rows](cameras.json) are eye X, Z, target X, Z, height above local support, pitch in degrees and vertical field of view. The last row per district is its itinerary card. Earlier rows match the Explore starts. Inspect both the driving camera and the free camera. Look for lost contact, flickering edges, sky bands, blocked sightlines and changes between day, golden hour, night and weather. The [4K review](../../../../apple/Tests/BlueRidge4K.sh) distinguishes GPU completion from display pacing. Add `--live` on an awake display for presentation intervals. The same pass runs [the additional comparison cameras](../../../../bible/measurements/island-views.json) in `Angles/CODE`. Each camera moves twice through 48 frames with the same clock. [The checker](../../../../apple/Tests/test-stability.py) compares the final 32 full frames at different sampling phases. It checks retained detail beyond five metres separately from the brightness changes. A moving foam edge or a sign popping in at one fixed distance can still look wrong in both passes. Inspect the images at full size too. See [the bible capture instructions](../../../../bible/README.md) for the original photo comparisons.

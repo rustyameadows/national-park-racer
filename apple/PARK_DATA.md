@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.10.0
+# Park data coverage · Mac 0.11.0
 
 ## Districts in this build
 
@@ -14,6 +14,18 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Peaks of Otter | ABBT | 8 | 2 | 12,619 | 5.30 | 1.47 per lap |
 | Linn Cove | LINN | 7 | 2 | 17,200 | 7.22 | 3.75 |
 | Great Smoky Mountains | SMKY | 14 | 5 | 63,646 | 26.73 | GRSM · 1.40 per lap |
+| ʻAkaka Falls | AKAK | 11 | 3 | 26,161 | 10.99 | 0.71 per lap |
+| Hilo Bay | HILO | 13 | 4 | 8,309 | 3.49 | 1.04 per lap |
+| Hawaiʻi Volcanoes | HAVO | 15 | 5 | 135,661 | 56.97 | 8.72 |
+| Chain of Craters Road | COCR | 14 | 4 | 174,190 | 73.16 | 14.61 |
+
+## Island Time
+
+The four entries add 53 arrivals, 16 guides and 344,321 guide samples across three landscape builds. [Hawaiʻi Volcanoes](../web/gpu/bundles/HAVO-ridge.json) and [Chain of Craters](../web/gpu/bundles/COCR-ridge.json) share their terrain, scenery, road contacts, regional horizon and ranger window. Their through guides include 39.19 km each, once in each direction. They have separate races, arrivals and journals. The two entrances do not create a fifth timed connection.
+
+The [survey archive](../geography/fieldwork/island-time/README.md) records the public data, credits and terrain dates. The [build notes](../web/gpu/parks/island_time/README.md) explain the designed shelf at the falls, the reconstructed Mokuʻola crossing, the local one-metre relief surfaces and the through drive. The Mac renderer uses the same fitted ground and cliff geometry as movement and camera clearance. The map survey binary is separate from the driveable surface. Each 4K destination card comes from the native scene.
+
+Use `--require-island-time` on [the coverage check](Tools/check_coverage.py) and [compare the release](../web/gpu/parks/island_time/verify.py) with the measured plans. The total native subset changes whenever the shared assets change.
 
 ## Blue Ridge Run
 

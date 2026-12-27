@@ -250,6 +250,27 @@ struct Lookout {
     private var previousHeading = 0.0, rise = 0.0, tiltLimit = 0.24
     private var airtime = 0.0, landingTilt = 0.0
     private var settled = false
+    enum Overlook {
+        case none, cascade, plunge, rim, basin, lake, ocean, pit, bluff
+
+        // Offsets from the normal chase camera at rest. Use view angles
+        // and height appropriate to the drop beyond each foreground rail.
+        var view:(height:Double, distance:Double, dip:Double, fov:Double) {
+            switch self {
+            case .none:    (0,0,0,0)
+            case .cascade: (0.92,1.58,0.178,0)
+            case .plunge:  (4.00,2.63,0.228,20)
+            case .rim:     (0.92,2.86,0.008,-17)
+            case .basin:   (1.31,3.06,0.069,-6)
+            case .lake:    (1.41,2.41,0.061,-7)
+            case .ocean:   (1.68,2.81,0.096,-2)
+            case .pit:     (3.58,5.63,0.168,4)
+            case .bluff:   (1.55,2.93,0.066,-5)
+            }
+        }
+    }
+    private var balcony = 0.0, framing = Overlook.none
+    private var arrival = TrailPoint.zero, outward = TrailPoint.zero
     var bearing: Double { atan2(Double(direction.x), -Double(direction.z)) }
     var view: (V3, Matrix) { (eye, lookAlong(eye,direction)) }
 
@@ -269,6 +290,7 @@ struct Lookout {
         zoom = 1
         arm = 0
         settled = false
+        balcony = 0
         bankUp = 0
         airtime = 0
         landingTilt = 0
@@ -284,6 +306,7 @@ struct Lookout {
         pitch = elevation
         arm = 0
         settled = false
+        balcony = 0
         zoom = 1
         scale = 1
         bankUp = 0
@@ -333,7 +356,7 @@ struct Lookout {
 
     /// Rear is transient. A glance never redirects movement or resets a
     /// chosen orbit, zoom or tilt. No distance is integrated while paused.
-    mutating func frame(_ pose: PBPose, dt: Double, ground: SkullRockGround, rear: Bool = false) {
+    mutating func frame(_ pose: PBPose, dt: Double, ground: SkullRockGround, rear: Bool = false, overlook: Overlook = .none) {
         guard dt.isFinite, dt >= 0 else { return }
         let angleH = rear ? wrap(pose.heading + .pi) : yaw
         let angleV = rear ? neutral : pitch
@@ -375,13 +398,50 @@ struct Lookout {
         } else {
             let fast = ramp(1,14,abs(pose.speed))
             lens = 57+6*fast+2.1*airtime+bounded((1-zoom)*11,-7,6)
-            var center = TrailVector(p.x,floorEye+0.525,p.y)
-            let chase = bounded((2.53+0.34*fast+0.94*airtime)/zoom,1.06,5.16)
+            // Start high enough to see beyond the near lip of a drop.
+            // Release once, on departure or a camera gesture. Never pull the
+            // view back up on braking or when passing the overlook later.
+            if !settled && overlook != .none {
+                framing=overlook
+                balcony=1
+                arrival=p
+                outward=forward(pose.heading)
+            }
+            if rear { balcony=0 }
+            // Kealakomo has 18 m of straight deck ahead of the start. The
+            // open view stays above the rail until the kart turns or backs
+            // away. Keep the two rim layers visible while approaching the
+            // low rocks at Kīlauea. A camera gesture always takes priority.
+            var departing = abs(pose.speed)>0.25
+            if balcony>0 && (framing == .ocean || framing == .basin) {
+                let delta=p-arrival
+                let along=simd_dot(delta,outward)
+                // Allow for the end rail's contact radius, including the
+                // sub-metre movement while the bumper comes to rest.
+                let end=framing == .ocean ? 19.0:5.8
+                departing = along < -0.48 || along > end || soaring ||
+                    simd_length_squared(delta-along*outward)>6.25 || simd_dot(forward(pose.heading),outward)<0.74
+            }
+            if balcony>0 && (manual || recentering || scale != 1 || departing || balcony<1) {
+                balcony=max(0,balcony-dt*1.66)
+            }
+            let opening=rear ? 0 : ramp(0,1,balcony)
+            var view=framing.view
+            if opening>0 && framing == .ocean {
+                let edge=ramp(3,16,simd_dot(p-arrival,outward))
+                view.height+=0.48*edge
+                view.distance+=1.7*edge
+                view.dip+=0.103*edge
+            }
+            lens += opening*view.fov
+            var center = TrailVector(p.x,floorEye+0.525+opening*view.height,p.y)
+            let chase = bounded((2.53+0.34*fast+0.94*airtime+opening*view.distance)/zoom,
+                                1.06,max(5.16,2.53+opening*view.distance))
             let move = forward(angleH)
             let slope = floorAt(p+move*1.65)-floorAt(p-move*1.1)
             let target = soaring ? -landingTilt : bounded(slope*0.205,-0.19,0.19)
             bankUp += (target*(manual ? 0.25 : 1)-bankUp)*(1-exp(-dt*(soaring ? 7.1 : 4.7)))
-            var angle = bounded(angleV+bankUp,-1.24,0.27)
+            var angle = bounded(angleV+bankUp-opening*view.dip,-1.24,0.27)
             let end = center-ray(angleH,angle)*chase
             let lift = (floorAt(TrailPoint(end.x,end.z))+0.38-center.y)/chase
             let limit = -asin(bounded(lift,-0.84,0.84))

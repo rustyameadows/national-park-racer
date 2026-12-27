@@ -1,7 +1,7 @@
 import simd
 
 extension RidgeGround {
-    /// Linear gains for the two water beds and the existing wind/leaf bed.
+    /// Environmental gains follow the listener over land, water and vents.
     /// The listener can leave the vehicle behind with the free camera.
     struct Ambience: Sendable {
         var wind = 1.0
@@ -9,6 +9,8 @@ extension RidgeGround {
         var rain = 1.0
         var flow = 0.0
         var shore = 0.0
+        var surf = 0.0
+        var steam = 0.0
     }
 
     func ambience(at p:Point, floor:Double, altitude:Double = 0) -> Ambience {
@@ -48,8 +50,54 @@ extension RidgeGround {
             let wheel = simd_distance(p,[-27654.95,10423.49])
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
+        switch manifest.code {
+        case "AKAK":
+            let primary=simd_distance(p,[-785,305])
+            let secondary=simd_distance(p,[-510,-142])
+            air.flow=max(0.56*fade(primary,456),0.42*fade(secondary,311))
+            air.leaves=1.20
+            // Include both boardwalks even where the deck itself is dry.
+            for i in -2...2 {
+                for j in -2...2 {
+                    let delta=Point(Double(i),Double(j))*4
+                    if land.earth(p+delta).kind==81 { air.flow=max(air.flow,0.22*fade(simd_length(delta),15)) }
+                }
+            }
+        case "HILO","HAVO","COCR":
+            let bay=manifest.code=="HILO"
+            let level=contact.h+manifest.utm.z
+            if !bay {
+                air.leaves=0.15+0.65*fade(1150-level,420)
+                air.wind=1.27+0.16*exposure
+                if level > 1090 {
+                    let vents: [Point] = [[-7096,-9113],[-7156,-9131],[-7024,-8989],[-7057,-9018]]
+                    for vent in vents {
+                        air.steam = max(air.steam,0.253*fade(simd_distance(p,vent),66))
+                    }
+                }
+            }
+            // Trace the measured shoreline. A rock ledge high above the
+            // Pacific hears surf. A dry caldera above it stays quiet.
+            if level<90 {
+                for i in -4...4 {
+                    for j in -4...4 {
+                        let offset=Point(Double(i),Double(j))*(bay ? 9:23)
+                        guard land.earth(p+offset).kind==80 else { continue }
+                        let range=simd_length(offset)+max(0,level*0.66)
+                        if bay {
+                            air.shore=max(air.shore,0.30*fade(range,49))
+                        } else {
+                            air.surf=max(air.surf,0.52*fade(range,156))
+                        }
+                    }
+                }
+            }
+        default: break
+        }
         air.flow *= flight
         air.shore *= flight
+        air.surf *= flight
+        air.steam *= flight
         return air
     }
 

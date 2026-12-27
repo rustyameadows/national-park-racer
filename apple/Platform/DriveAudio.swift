@@ -24,7 +24,7 @@ final class DriveAudio {
     private static let tires: [Clip] = [.road,.sand,.wash_run,.snow_run]
     private var rolling = false
     private var tireGains = SIMD4<Double>.zero
-    private var water = SIMD2<Double>.zero
+    private var water = SIMD4<Double>.zero
     private var stepRates: [Clip: AVAudioUnitVarispeed] = [:]
     private var phase = 0.47, foot = 0
     private var noise: UInt64 = 82766
@@ -122,7 +122,7 @@ final class DriveAudio {
         guard !muted, !voices.isEmpty, dt.isFinite, dt > 0 else { return }
         if !preparedAir {
             preparedAir = true
-            for (i, name) in ["open_air","leaf_air","soft_rain","ridge_flow","ridge_shore"].enumerated() {
+            for (i, name) in ["open_air","leaf_air","soft_rain","ridge_flow","ridge_shore","island_surf","island_vents"].enumerated() {
                 let url = Bundle.main.url(forResource: name, withExtension: "m4a")
                     ?? Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Audio")
                 guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { continue }
@@ -149,8 +149,9 @@ final class DriveAudio {
         if let ridge { target *= SIMD3(ridge.wind, ridge.leaves, ridge.rain) }
         let approach = 1-exp(-min(dt,0.15)*2.6)
         air += (target-air)*approach
-        water += (SIMD2(ridge?.flow ?? 0,ridge?.shore ?? 0)-water)*approach
-        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1, 1, 1]
+        let landscape = SIMD4(ridge?.flow ?? 0, ridge?.shore ?? 0, ridge?.surf ?? 0, ridge?.steam ?? 0)
+        water += (landscape-water)*approach
+        let rates: [Float] = [hoh ? 0.86 : 1, desert ? 1.15 : 0.92, 1, 1, 1, 1, 1]
         for (i, player) in beds {
             if player.rate != rates[i] { player.rate = rates[i] }
             player.volume = Float(i<3 ? air[i] : water[i-3])

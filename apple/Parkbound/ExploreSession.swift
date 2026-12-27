@@ -19,7 +19,11 @@ struct ExploreStop: Sendable {
         .init(code:"SHEN",title:"Skyline Drive",park:"Shenandoah",note:"Marys Rock Tunnel and Thorofare Mountain"),
         .init(code:"ABBT",title:"Peaks of Otter",park:"Blue Ridge Parkway",note:"The lake loop and Fallingwater descent"),
         .init(code:"LINN",title:"Linn Cove",park:"Blue Ridge Parkway",note:"Above and below the viaduct on Grandfather Mountain"),
-        .init(code:"SMKY",title:"Great Smoky Mountains",park:"Tennessee",note:"Sugarlands, Roaring Fork and Cades Cove")
+        .init(code:"SMKY",title:"Great Smoky Mountains",park:"Tennessee",note:"Sugarlands, Roaring Fork and Cades Cove"),
+        .init(code:"AKAK",title:"ʻAkaka Falls",park:"Hāmākua Coast",note:"Fern gully, two stream crossings and the falls balcony"),
+        .init(code:"HILO",title:"Hilo Bay",park:"Waiākea Peninsula",note:"Waihonu Pond, Mokuʻola and the shade of Banyan Drive"),
+        .init(code:"HAVO",title:"Hawaiʻi Volcanoes",park:"Hawaiʻi Volcanoes National Park",note:"Crater Rim Drive and the trail across Kīlauea Iki"),
+        .init(code:"COCR",title:"Chain of Craters Road",park:"Hawaiʻi Volcanoes National Park",note:"Maunaulu, Hōlei Pali and the waves at the end of the road")
     ]
 }
 
@@ -159,7 +163,7 @@ struct FieldJournal: Codable, Equatable {
     var shouldShowAtlas: Bool { atlas != nil && !trailPreview && (!isWalk && !inSkull || regionalGuide != nil) }
     var chartBounds: SIMD4<Double> {
         if atlasOpen, let atlas {
-            let box = atlas.extent.insetBy(dx:-4800,dy:-3400)
+            let box = atlas.openingBounds
             let q = ground.fromRegion(Point(box.minX,box.minY))
             return SIMD4(q.x,q.y,box.width,box.height)
         }
@@ -249,6 +253,9 @@ struct FieldJournal: Codable, Equatable {
         case "ABBT": "West meadow"
         case "LINN": "South approach"
         case "SMKY": "Sugarlands"
+        case "AKAK": "Park entrance"
+        case "HILO": "Garden"
+        case "HAVO","COCR": "Devastation Trail"
         default: "Hidden Valley"
         }
     }
@@ -277,6 +284,10 @@ struct FieldJournal: Codable, Equatable {
         case "ABBT": first=[5,9,0]; patches=["Sharp Top","Lake isle","Otter"]
         case "LINN": first=[2,7,4]; patches=["Linn Cove","Seven piers","Grandfather"]
         case "SMKY": first=[11,1,4]; patches=["Big cove","Falls","Mill wheel"]
+        case "AKAK": first=[3,4,7]; patches=["Treetops","Kolekole","Red ginger"]
+        case "HILO": first=[0,7,11]; patches=["Seawall","Red bridge","Mokuʻola"]
+        case "HAVO": first=[2,6,9]; patches=["Crater floor","Rim trail","Steam"]
+        case "COCR": first=[3,7,5]; patches=["Kealakomo","Pali","Surf"]
         case "YOSE":
             first = [2,0,3]; patches = ["Half Dome","Meadow bloom","Merced River"]
         case "OLYM":
@@ -1746,6 +1757,110 @@ extension ExploreSession {
 // format as the original fieldbook. Each search is tied to a named stop.
 extension ExploreSession {
     static let mountainLetters:[String:[RangerCase]] = [
+        "AKAK":[
+            RangerCase(site:0,kind:3,place:"Kahūnā Falls",icon:"binoculars.fill",
+                title:"Two white threads",visitor:"Lani Kato",
+                letter:"My nephew found the little waterfall first. We were passing the binoculars back and forth to see if the white line split in two. Now I have a case full of air.",
+                clue:"From the Kahūnā deck, turn left on the main trail. Look along the outer edge before the bend.",
+                thanks:"He counted three streams this morning. I’m outvoted.",patch:"Sharp eyes"),
+            RangerCase(site:1,kind:4,place:"Fern bridge",icon:"cloud.rain.fill",
+                title:"Rain on the boards",visitor:"Theo Cruz",
+                letter:"I pulled my jacket out of the pack when the first drops hit the boards. By the time I had my sleeves on the rain was over. I left the rest of my gear behind.",
+                clue:"Cross Fern bridge toward the falls and look along the left side at the far end.",
+                thanks:"The jacket’s back in the pack. It’s raining again.",patch:"Fern frond"),
+            RangerCase(site:2,kind:7,place:"Ginger bend",icon:"book.closed.fill",
+                title:"One last red",visitor:"Iris Hall",
+                letter:"I tried to mix the red of the ginger with the three pencils I had left. I remember closing the book when a big drop landed on the paper.",
+                clue:"Look on the inside of Ginger bend before the last wooden crossing.",
+                thanks:"The page dried with a perfect little sun in the corner.",patch:"Ginger bloom"),
+            RangerCase(site:3,kind:5,place:"Honomū",icon:"cup.and.saucer.fill",
+                title:"One for the hill",visitor:"Cal Moss",
+                letter:"I set my mug down to help my brother strap his bag to the kart. We made it nearly to the top before he asked how the coffee was.",
+                clue:"Start in Honomū and head uphill. Search the left edge after the first stretch.",
+                thanks:"Cold. Still good.",patch:"Hill coffee"),
+            RangerCase(site:4,kind:2,place:"Field bends",icon:"camera.fill",
+                title:"An empty frame",visitor:"Rae Kim",
+                letter:"I took a photo of the gap between two fields. Everyone wanted to know what was in the picture. If you find a little red camera, play the last frame full size.",
+                clue:"At Field bends, follow the climbing road and check the right shoulder after the curve.",
+                thanks:"See the one white bird? That’s what I was waiting for.",patch:"Field notes")],
+        "HILO":[
+            RangerCase(site:0,kind:0,place:"The seawall",icon:"sun.max.fill",
+                title:"A strong gust",visitor:"Tess Lee",
+                letter:"My hat rolled along the top of the seawall like a wheel. We followed it until a wave sprayed the road. Then I lost sight of it entirely.",
+                clue:"Follow the seawall away from the gardens entrance. Look on the garden side of the road.",
+                thanks:"There’s a salt line around the brim. It stays.",patch:"Sea breeze"),
+            RangerCase(site:1,kind:7,place:"Liliʻuokalani Gardens",icon:"book.closed.fill",
+                title:"A crooked bridge",visitor:"Evan Mori",
+                letter:"I drew the bridge from the lawn. Then I turned my book upside down to draw the reflection. Somewhere between the two drawings I lost the whole pond.",
+                clue:"Take the path into Liliʻuokalani Gardens. Look to the left as it curves around the lawn.",
+                thanks:"The upside-down one came out straighter.",patch:"Two bridges"),
+            RangerCase(site:2,kind:11,place:"Mokuʻola",icon:"heart.fill",
+                title:"The smaller passenger",visitor:"Nora Kane",
+                letter:"We counted everyone before we left Mokuʻola. My daughter says we missed the passenger with two round ears. He’s wearing a permanent smile.",
+                clue:"Cross to Mokuʻola. Stay on the path a few steps beyond the bridge and look on the right.",
+                thanks:"He has a seat of his own for the ride home.",patch:"Island bear"),
+            RangerCase(site:3,kind:10,place:"Waiākea Peninsula",icon:"takeoutbag.and.cup.and.straw.fill",
+                title:"Lunch for two",visitor:"Mika Soto",
+                letter:"I had to choose between catching our paper napkins and holding onto lunch. I caught all three napkins. The tin must be near the waterfront.",
+                clue:"Follow the peninsula road from the gardens toward the waterfront. Just before the Waiākea Peninsula start, check the right edge.",
+                thanks:"Nothing came open. Lunch is saved.",patch:"Picnic"),
+            RangerCase(site:4,kind:1,place:"Ice Pond turn",icon:"drop.fill",
+                title:"Blue on blue",visitor:"Ari Paul",
+                letter:"I’d been looking for my blue canteen in the water. My friend says I still had it when we started heading inland from Ice Pond.",
+                clue:"After Ice Pond turn, follow the return inland. Check the left edge of the road beyond the bend.",
+                thanks:"My friend tied a bright yellow ribbon round the handle.",patch:"Blue tide")],
+        "HAVO":[
+            RangerCase(site:0,kind:2,place:"Kīlauea Iki Overlook",icon:"camera.fill",
+                title:"The tiny trail",visitor:"Ani Santos",
+                letter:"I was showing everyone how small the path looks down on the crater floor. I laid the camera down so I could point with both hands.",
+                clue:"Check the right side of the turnout just past Kīlauea Iki Overlook.",
+                thanks:"We can even see our friends on the trail if we zoom all the way in.",patch:"Wide angle"),
+            RangerCase(site:1,kind:6,place:"Kīlauea Overlook",icon:"safari.fill",
+                title:"Which way is home",visitor:"Ben Quinn",
+                letter:"At the overlook my sister and I tried to point straight back to Hilo. We put the compass between us to settle it. I forgot to pick it up.",
+                clue:"Follow Crater Rim Trail west from Kīlauea Overlook. Check the rim side of the path just past the junction.",
+                thanks:"She was closer by a hair. I owe her breakfast.",patch:"Rim compass"),
+            RangerCase(site:2,kind:9,place:"Steam Vents",icon:"snowflake",
+                title:"A warm patch",visitor:"Nell Chan",
+                letter:"It was cold at the car. By the time we reached the steam I’d stuffed my cap in a pocket that turned out to have a hole.",
+                clue:"Follow the short Steam Vents turnout. Look along the left side just before the marked start.",
+                thanks:"I’ve stitched up that pocket and checked the other three.",patch:"Warm wool"),
+            RangerCase(site:3,kind:1,place:"Crater floor",icon:"drop.fill",
+                title:"Halfway across",visitor:"Sam Park",
+                letter:"We stopped on the pale trail across the old lake. I took a drink and tried to count the cracks ahead. There’s a blue bottle missing from my bag now.",
+                clue:"From Crater floor, follow the pale trail toward the switchbacks. Check the right edge of the tread.",
+                thanks:"Still half full. I remembered the lid at least.",patch:"Lake crossing"),
+            RangerCase(site:4,kind:4,place:"Devastation Trail",icon:"cloud.rain.fill",
+                title:"A change in the wind",visitor:"Joy Harper",
+                letter:"My daughter took her raincoat off halfway along the cinder path. I took my pack off to put it away. We walked on wearing one coat between us.",
+                clue:"Head out on Devastation Trail. Search the left side of the path just beyond halfway.",
+                thanks:"All our dry clothes are here. We can stay for the evening.",patch:"Cinder trail")],
+        "COCR":[
+            RangerCase(site:0,kind:3,place:"Puhimau Crater",icon:"binoculars.fill",
+                title:"Beyond the grass",visitor:"Mo Chen",
+                letter:"I set the binoculars on their case while I adjusted the strap. I came back to the car wearing the strap and carrying just the case.",
+                clue:"Enter the Puhimau Crater pullout and look to the right, a little past the first view.",
+                thanks:"The strap is attached at both ends now.",patch:"Crater eye"),
+            RangerCase(site:1,kind:7,place:"Upper flows",icon:"book.closed.fill",
+                title:"A line through the trees",visitor:"Ren Dunn",
+                letter:"I used the edge of my sketchbook to line up the dark strip of lava with the trees. I left it open at the last drawing.",
+                clue:"From Upper flows, take the turnout toward its return. Search the left shoulder before the junction.",
+                thanks:"There’s a leaf pressed into the page. I think I’ll leave it there.",patch:"Dark seam"),
+            RangerCase(site:2,kind:5,place:"Maunaulu",icon:"cup.and.saucer.fill",
+                title:"A cup of quiet",visitor:"Uma Allen",
+                letter:"I brought one enamel mug to share with my dad. We stayed out by the old flows until we heard the same bird sing twice. I thought he’d packed up.",
+                clue:"Take the Maunaulu side road. Check the right verge about two hundred metres beyond the start.",
+                thanks:"Dad says the next cup is on him.",patch:"Enamel sky"),
+            RangerCase(site:3,kind:8,place:"Low switchback",icon:"flashlight.on.fill",
+                title:"One loose buckle",visitor:"Robin Bell",
+                letter:"My lantern came loose on the lower bend. I could hear it knocking against the side of the kart and then everything went quiet.",
+                clue:"Go downhill from Low switchback. Look beside the right shoulder as the road opens out.",
+                thanks:"The light works. I can see exactly which buckle I missed.",patch:"Low light"),
+            RangerCase(site:4,kind:0,place:"End of the road",icon:"sun.max.fill",
+                title:"The last mile",visitor:"Jo Reyes",
+                letter:"The wind caught my sun hat before we reached the turnaround. I walked back with my eyes on the waves and went right past it.",
+                clue:"Start at End of the road and head back inland. Look on your right before the road bends away from the coast.",
+                thanks:"There’s a little salt on it. That’s the souvenir I wanted.",patch:"Ocean rim")],
         "SHEN":[
             RangerCase(site:0,kind:3,place:"Tunnel Overlook",icon:"binoculars.fill",
                 title:"The first bird",visitor:"Isaac Reed",

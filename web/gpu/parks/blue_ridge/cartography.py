@@ -23,9 +23,9 @@ STUDIES={
 }
 
 
-def line(trip):
+def line(trip,rows=None):
     if trip.race:
-        v,_,meta=timing(trip)
+        v,_,meta=timing(trip,rows)
         start=meta['apron']
         p=v[start:start+meta['count']+1,:3].astype(float)/SCALE
         if not meta['stage']: p=np.vstack([p,p[0]])
@@ -40,7 +40,7 @@ def line(trip):
     return np.round(np.column_stack((q,points)),2)
 
 
-def tile(plates,far,low,high,pitch,buffer):
+def tile(plates,far,low,high,pitch,buffer,water=-.5):
     x0,z0=(np.floor(low/pitch).astype(int)*pitch).tolist()
     X,Z=(np.ceil(high/pitch).astype(int)*pitch).tolist()
     x,z=np.meshgrid(np.arange(x0,X,pitch)+pitch*.5,np.arange(z0,Z,pitch)+pitch*.5)
@@ -52,7 +52,7 @@ def tile(plates,far,low,high,pitch,buffer):
         h[sel]=p.field(x[sel],z[sel])
         i,j=np.rint([(z[sel]-p.z)/p.pitch,(x[sel]-p.x)/p.pitch]).astype(int)
         wet=p.kind[i,j]==80
-        h[sel]=np.where(wet,-.5,h[sel])
+        if water is not None: h[sel]=np.where(wet,water,h[sel])
         lake[sel]=wet
     h+=plates[0].area.origin[2]
     raw=np.rint((h+256)*10)

@@ -1,0 +1,2 @@
+# Same build dependencies as the shared region exporter.
+-r ../blue_ridge/requirements.txt

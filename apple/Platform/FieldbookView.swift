@@ -64,7 +64,8 @@ struct FieldbookView: View {
     private var heading: some View {
         HStack(spacing:10) {
             VStack(alignment:.leading,spacing:3) {
-                Text((book.parkName+"   /   NATIONAL PARK").uppercased()).font(face(13)).tracking(2.2).foregroundStyle(mint)
+                Text(book.locationTitle.uppercased()).font(face(13)).tracking(2.2)
+                    .lineLimit(1).minimumScaleFactor(0.77).foregroundStyle(mint)
                 Text("Fieldbook").font(titleFace(39))
             }
             Spacer()
@@ -164,7 +165,7 @@ struct FieldbookView: View {
             VStack(alignment:.leading,spacing:10) {
                 Text("Greetings from").font(.system(size:23,weight:.medium,design:.serif)).italic()
                 Text(book.parkName).font(titleFace(46))
-                Text(s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK").font(face(14)).tracking(3).foregroundStyle(rust)
+                Text(s.ground.district?.isIsland == true ? "ISLAND  TIME" : (s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK")).font(face(14)).tracking(3).foregroundStyle(rust)
                 Spacer()
                 Text(mark.place).font(titleFace(27))
                 Text(mark.date.formatted(date:.long,time:.shortened))
@@ -210,7 +211,7 @@ struct FieldbookView: View {
             VStack(spacing:24) {
                 Image(systemName:"envelope.open.fill").font(.system(size:65)).foregroundStyle(gold)
                 Text("Letters from the parks").font(titleFace(33))
-                Text("Visit Joshua Tree or any Blue Ridge stop to help local rangers return missing belongings.")
+                Text("Visit Joshua Tree, Blue Ridge or Island Time to help local rangers return missing belongings.")
                 if book.session.inUtah { Text("Try a photo assignment at Muley Point, Dugway Summit or Castle Butte.").foregroundStyle(mint) }
                 else if book.session.inDesert { Text("Try a photo assignment for \(book.session.stop.park) or revisit a saved view.").foregroundStyle(mint) }
                 else { Text("Local Lost & Found requests are still available on this park’s map.").foregroundStyle(mint) }

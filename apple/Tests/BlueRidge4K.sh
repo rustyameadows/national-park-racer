@@ -1,7 +1,16 @@
 #!/bin/bash
 # Four independent races, two seats, alternate light and weather, ranger
-# returns, menu overlays and the real visit camera at all 38 arrivals.
+# returns, menu overlays and the real visit camera at every arrival.
 set -euo pipefail
+series=--blue-ridge
+park=blue_ridge
+districts=(SHEN ABBT LINN SMKY)
+if [[ ${1:-} == --island-time ]]; then
+  shift
+  series=--island-time
+  park=island_time
+  districts=(AKAK HILO HAVO COCR)
+fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live]" >&2
   exit 2
@@ -20,26 +29,33 @@ xcrun --sdk macosx swiftc -O -parse-as-library -module-cache-path apple/.build/M
   apple/Tests/UHDReview.swift -o "$review"
 
 # Record completed GPU work independently of display refresh and app focus.
-"$game" --race-smoke "$output/Profile" --profile --blue-ridge --4k | tee "$output/profile.log"
-MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" --blue-ridge --4k | tee "$output/split.log"
-MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour --blue-ridge --4k | tee "$output/race.log"
-"$review" "$output" --blue-ridge
-"$game" --race-smoke "$output/Stability" --blue-ridge --stability --4k | tee "$output/stability.log"
-/usr/bin/python3 -B apple/Tests/test-stability.py "$output/Stability/stability.json" --blue-ridge --4k
+"$game" --race-smoke "$output/Profile" --profile "$series" --4k | tee "$output/profile.log"
+MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" "$series" --4k | tee "$output/split.log"
+MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour "$series" --4k | tee "$output/race.log"
+"$review" "$output" "$series"
+"$game" --race-smoke "$output/Stability" "$series" --stability --4k | tee "$output/stability.log"
+/usr/bin/python3 -B apple/Tests/test-stability.py "$output/Stability/stability.json" "$series" --4k
 
-for code in SHEN ABBT LINN SMKY; do
+for code in "${districts[@]}"; do
   "$game" --region-smoke "$output/$code" --district "$code" --4k --weather --stability --profile \
-    --viewpoints web/gpu/parks/blue_ridge/cameras.json | tee "$output/$code.log"
+    --viewpoints "web/gpu/parks/$park/cameras.json" | tee "$output/$code.log"
   "$review" "$output/$code" --district "$code"
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
+  if [[ $series == --island-time ]]; then
+    angles=bible/measurements/island-views.json
+    target="$output/Angles/$code"
+    "$game" --region-smoke "$target" --district "$code" --4k --views-only --view-sweep --profile \
+      --viewpoints "$angles" | tee "$output/$code-angles.log"
+    /usr/bin/python3 -B apple/Tests/test-stability.py "$target/sweep.json" --district "$code" --view-sweep "$angles"
+  fi
 done
 if [[ ${3:-} == --live ]]; then
-  "$game" --window-smoke --blue-ridge --4k
-  "$game" --pacing-smoke --blue-ridge --4k | tee "$output/race-pacing.log"
-  "$game" --pacing-smoke --blue-ridge --split --4k | tee "$output/split-pacing.log"
-  for code in SHEN ABBT LINN SMKY; do
+  "$game" --window-smoke "$series" --4k
+  "$game" --pacing-smoke "$series" --4k | tee "$output/race-pacing.log"
+  "$game" --pacing-smoke "$series" --split --4k | tee "$output/split-pacing.log"
+  for code in "${districts[@]}"; do
     "$game" --pacing-smoke --district "$code" --4k | tee "$output/$code-pacing.log"
   done
 fi

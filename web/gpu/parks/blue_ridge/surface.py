@@ -116,7 +116,7 @@ def cover(g,p):
         ok=(i>=0)&(i<raster.shape[0])&(j>=0)&(j<raster.shape[1])
         np.add.at(raster,(i[ok],j[ok]),np.broadcast_to(w,x.shape)[ok])
     for (kind,mode,end),sets in g.groups.items():
-        if mode==1 or kind not in ('rock','treeOak','treeMaple','treeFir','rhodo','hillside','box5'):continue
+        if mode==1 or not (kind.startswith('tree') or kind in ('rock','rhodo','hillside','box5')):continue
         for t in sets:
             x,y,z=t[:,3],t[:,7],t[:,11]
             high=np.linalg.norm(t[:,[1,5,9]],axis=1)

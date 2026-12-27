@@ -32,7 +32,28 @@ import simd
         lastArrival = s.relocation
         let p = drive.pose
         rig.reset(heading:p.heading,kart:!s.walking)
-        rig.frame(p,dt:0,ground:s.ground)
+        var overlook=Lookout.Overlook.none
+        if let atlas=s.atlas, !s.touring, !s.walking {
+            // At a viewpoint, frame the subject before the first input.
+            // Other visits, nearby respawns and drive-by passes retain the
+            // ordinary chase rig, including when the player comes back.
+            let i=atlas.nearestStop(s.absolute)
+            if atlas.stops.indices.contains(i),
+               simd_distance(s.absolute,atlas.stops[i].point)<0.5 {
+                switch (atlas.code,i) {
+                case ("AKAK",1): overlook = .cascade
+                case ("AKAK",3): overlook = .plunge
+                case ("HAVO",0): overlook = .lake
+                case ("HAVO",1): overlook = .rim
+                case ("HAVO",2): overlook = .basin
+                case ("COCR",0): overlook = .ocean
+                case ("COCR",1): overlook = .pit
+                case ("COCR",9): overlook = .bluff
+                default: break
+                }
+            }
+        }
+        rig.frame(p,dt:0,ground:s.ground,overlook:overlook)
         resetGuide()
     }
     func look(_ x:Double, _ y:Double, _ z:Double = 0) {

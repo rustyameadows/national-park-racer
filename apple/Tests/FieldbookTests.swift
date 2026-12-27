@@ -72,7 +72,7 @@ private final class FieldMemory: UserDefaults {
     }
 
     static func ridgePhotos(_ content:ParkContent) throws {
-        for district in DesertDistrict.blueRidge {
+        for district in DesertDistrict.blueRidge + DesertDistrict.islandTime {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
             let atlas=try ParkAtlas(content:content,code:code)
@@ -84,16 +84,88 @@ private final class FieldMemory: UserDefaults {
             state.exploreCode=code
             state.explore=s
             let visit=VisitCamera(driver,state:state)
+            if district.isIsland {
+                let expected=["AKAK":"ʻAkaka Falls   /   Hāmākua Coast","HILO":"Hilo Bay   /   Waiākea Peninsula",
+                              "HAVO":"Hawaiʻi Volcanoes National Park","COCR":"Chain of Craters Road   /   Hawaiʻi Island"]
+                let label=Fieldbook(visit:visit).locationTitle
+                try check(label==expected[code],"Wrong Fieldbook heading "+label)
+            }
             var shots=[Postmark]()
             for stop in atlas.stops {
-                try check(s.visitStop(stop.i),"Blue Ridge start "+stop.name)
+                try check(s.visitStop(stop.i),"Regional start "+stop.name)
                 visit.sync()
+                let overlook = ["AKAK":[1,3],"HAVO":[0,1,2],"COCR":[0,1,9]]
+                if overlook[code]?.contains(stop.i)==true {
+                    // Let the actual sight settle, orbit while stopped,
+                    // then visit again and drive. A release must be smooth
+                    // and must not wind back up on braking.
+                    for manual in [true,false] {
+                        try check(s.visitStop(stop.i),"Revisit "+stop.name)
+                        visit.sync()
+                        let before=visit.sight.eye
+                        let start=visit.rig.arm
+                        try check(start>3.4 && visit.sight.showKart,"Missing arrival view "+stop.name)
+                        for _ in 0..<18 { _=visit.step(1/60,input:PBInput(),controls:KartControls()) }
+                        try check(simd_distance(before,visit.sight.eye)<0.21,"Moving arrival "+stop.name)
+                        var last=visit.sight.eye
+                        for t in 0..<92 {
+                            // Apply a 90°/s pan over eight frames. A single
+                            // 13° mouse event can legitimately move a long
+                            // orbit arm much farther than one frame of driving.
+                            if manual && t<8 { visit.look(.pi/120,-.pi/240,0) }
+                            var input=PBInput()
+                            if !manual {
+                                input.throttle=t<50 ? 1:0
+                                input.brake=t<50 ? 0:1
+                            }
+                            _=visit.step(1/60,input:input,controls:KartControls())
+                            let step=simd_distance(last,visit.sight.eye)
+                            try check(step<0.63,"Arrival jump at "+stop.name+" frame "+String(t)+" by "+String(step))
+                            last=visit.sight.eye
+                        }
+                        if !manual && code=="COCR" && stop.i==0 {
+                            // Braking partway along the platform must not
+                            // lower the eye into the wooden end rail. Check
+                            // the full approach, a stop and backing away.
+                            try check(visit.rig.arm>4.5 && visit.sight.showKart,
+                                      "Lost the horizon while stopping on the deck")
+                            var throttle=PBInput()
+                            throttle.throttle=1
+                            for _ in 0..<180 {
+                                _=visit.step(1/60,input:throttle,controls:KartControls())
+                                try check(simd_distance(last,visit.sight.eye)<0.63,"Jump on the Kealakomo deck")
+                                last=visit.sight.eye
+                            }
+                            let run=simd_distance(s.absolute,stop.point)
+                            try check(run>14 && run<18.5 && visit.rig.arm>6 && visit.sight.direction.y < -0.32,
+                                      "Kealakomo travel \(run), camera arm \(visit.rig.arm), angle \(visit.sight.direction.y)")
+                            var back=PBInput()
+                            back.brake=1
+                            let heading=SIMD2(sin(driver.pose.heading),-cos(driver.pose.heading))
+                            var departed=false
+                            for _ in 0..<330 {
+                                _=visit.step(1/60,input:back,controls:KartControls())
+                                try check(simd_distance(last,visit.sight.eye)<0.63,"Jump on deck departure")
+                                last=visit.sight.eye
+                                if simd_dot(s.absolute-stop.point,heading) < -1 {
+                                    departed=true
+                                    break
+                                }
+                            }
+                            try check(departed,"Could not back off the deck")
+                            for _ in 0..<50 { _=visit.step(1/60,input:PBInput(),controls:KartControls()) }
+                        }
+                        try check(visit.rig.arm<3.3 && visit.sight.showKart,"Arrival stayed raised "+stop.name)
+                    }
+                    try check(s.visitStop(stop.i),"Arrival after driving "+stop.name)
+                    visit.sync()
+                }
                 let p=stop.point
                 let lens=Sight(eye:V3(Float(p.x),Float(g.elevation(p)+6),Float(p.y)),
                                direction:normalize(V3(0,-1.3,-1)),fov:1,showKart:false)
                 let mark=visit.postmark(sight:lens)
                 try check(mark.valid && mark.park==code && mark.place==stop.name &&
-                          simd_distance(mark.point,p)<0.002,"Blue Ridge postcard "+stop.name)
+                          simd_distance(mark.point,p)<0.002,"Regional postcard "+stop.name)
                 shots.append(mark)
             }
             // In SMKY these are three disconnected valleys. The parked

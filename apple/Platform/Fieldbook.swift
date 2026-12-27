@@ -38,6 +38,10 @@ import simd
     }
     var parkName: String { session.ground.ridge == nil ? session.homeStop.park : session.homeStop.title }
 
+    var locationTitle: String {
+        session.ground.district?.locationTitle ?? parkName+"   /   National Park"
+    }
+
     init(visit:VisitCamera, folder:URL? = nil) {
         self.visit = visit
         self.folder = folder ?? Postcard.folder

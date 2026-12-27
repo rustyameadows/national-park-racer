@@ -155,19 +155,27 @@
       "stops": [
         {
           "id": "akaka-falls",
-          "name": "ʻAkaka Falls"
+          "name": "ʻAkaka Falls",
+          "race": "AKAK",
+          "explore": "AKAK"
         },
         {
           "id": "hilo-bay",
-          "name": "Hilo Bay"
+          "name": "Hilo Bay",
+          "race": "HILO",
+          "explore": "HILO"
         },
         {
           "id": "hawaii-volcanoes",
-          "name": "Hawaiʻi Volcanoes"
+          "name": "Hawaiʻi Volcanoes",
+          "race": "HAVO",
+          "explore": "HAVO"
         },
         {
           "id": "chain-of-craters",
-          "name": "Chain of Craters Road"
+          "name": "Chain of Craters Road",
+          "race": "COCR",
+          "explore": "COCR"
         }
       ]
     },
@@ -279,8 +287,9 @@
     {
       "id": "hawaii-volcanoes",
       "name": "Hawaiʻi Volcanoes",
-      "stage": "proposal",
-      "focus": "Study rainforest, lava fields and the descent to the ocean."
+      "stage": "zone",
+      "explore": "HAVO",
+      "focus": "Descend into Kīlauea Iki or follow Crater Rim Drive and Chain of Craters Road to the Pacific."
     },
     {
       "id": "big-bend",

@@ -46,6 +46,10 @@ static inline float3 changedSky(float3 c, float3 dir, constant Frame& f) {
         c += float3(.49,.68,1.12)*(2.74*moon+.39*exp(-dist*12.8)+.088*exp(-dist*4.8));
     }
     float overcast = saturate(f.weather.w*1.8+f.weather.x*.28+f.weather.y*.22);
+    // At island overlooks the sky continues below the eye line. The
+    // horizontal cloud projection flattens there. Let it disappear
+    // continuously into the same mist colour as the distant terrain.
+    if (f.race.x<=-9.f) vapor=mix(.507f,vapor,smoothstep(-.002f,.099f,dir.y));
     float3 layer = hazeColor(f)*mix(.55,1.14,smoothstep(.22,.73,vapor));
     layer *= 1.06-.44*smoothstep(.025,.43,h);
     return mix(c,layer,saturate(overcast*(1.04-.26*smoothstep(.12,.69,h))));

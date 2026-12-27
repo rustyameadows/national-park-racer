@@ -104,7 +104,30 @@ struct ParkAtlas: @unchecked Sendable {
     struct RoadPoint: Sendable {
         let point:Point, heading:Double, name:String, kind:Int, distance:Double
     }
+    /// Island districts carry an indexed sheet at 2, 4 or 8 m. The full
+    /// overview remains available at every zoom. The route picker, loaded
+    /// map and offscreen capture all read the same north-up pixels.
+    private struct Paper: Decodable {
+        let step:Int, palette:[UInt8], indices:ParkBlock
+
+        func draw(_ content:ParkContent,_ bounds:SIMD4<Double>) throws -> CGImage {
+            let error=ParkContentError.invalid("Island Time atlas relief")
+            guard [2,4,8].contains(step),palette.count==768 else { throw error }
+            let width=Int(bounds.z)/step, height=Int(bounds.w)/step
+            guard width*height==indices.size, width<=4096,height<=4096,
+                  let rgb=CGColorSpace(name:CGColorSpace.sRGB),
+                  let color=palette.withUnsafeBufferPointer({ values in
+                      CGColorSpace(indexedBaseSpace:rgb,last:255,colorTable:values.baseAddress!)
+                  }),let data=CGDataProvider(data:try content.load(indices) as CFData),
+                  let image=CGImage(width:width,height:height,bitsPerComponent:8,bitsPerPixel:8,
+                                  bytesPerRow:width,space:color,bitmapInfo:CGBitmapInfo(rawValue:0),
+                                  provider:data,decode:nil,shouldInterpolate:true,intent:.defaultIntent)
+            else { throw error }
+            return image
+        }
+    }
     private struct Catalogue: Decodable {
+        let paper:Paper?
         struct Route: Decodable {
             let stop:Int, catalogue:String?, title:String?, span:Double?, heading:Double?
             let first, count:Int?
@@ -121,6 +144,19 @@ struct ParkAtlas: @unchecked Sendable {
     let landmarks:[Landmark]
     let bounds:SIMD4<Double>, utm:SIMD3<Double>
     let outline:CGPath, extent:CGRect, relief:CGImage
+    let reliefStep:Double
+    var openingBounds:CGRect {
+        if reliefStep<128 {
+            let edge=0.057*max(extent.width,extent.height)
+            return extent.insetBy(dx:-edge,dy:-edge)
+        }
+        return extent.insetBy(dx:-4800,dy:-3400)
+    }
+    var reliefRect:CGRect {
+        let half=reliefStep*0.5
+        return CGRect(x:bounds.x-half,y:bounds.y-half,
+                      width:Double(relief.width)*reliefStep,height:Double(relief.height)*reliefStep)
+    }
     private let cells:[Int:ParkBlock], content:ParkContent
     private let byCamp:[String:[Int]]
     var campStops: [Stop] { stops.filter { stop in stop.camp.map { byCamp[$0] != nil } ?? false } }
@@ -228,10 +264,18 @@ struct ParkAtlas: @unchecked Sendable {
         self.lines = lines; outline = path.copy()!
         extent = path.boundingBoxOfPath
         guard d.stops.allSatisfy({ path.contains(CGPoint(x:$0.x,y:$0.z),using:.evenOdd) }),
-              d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) }),
-              let image = SkullRockMap.relief(try content.load(d.ridges),width:cols*16+1,height:rows*16+1,step:128)
+              d.camps.allSatisfy({ path.contains(CGPoint(x:$0.point.x,y:$0.point.y),using:.evenOdd) })
         else { throw error }
-        relief = image
+        if district?.isIsland == true {
+            guard let paper=d.paper else { throw error }
+            relief = try paper.draw(content,d.bounds)
+            reliefStep=Double(paper.step)
+        } else {
+            guard let image=SkullRockMap.relief(try content.load(d.ridges),width:cols*16+1,height:rows*16+1,step:128)
+            else { throw error }
+            relief=image
+            reliefStep=128
+        }
         let file = content.root.appendingPathComponent(code+"-guides.bin")
         let size = (district?.samples ?? 61_463)*16
         guard try file.resourceValues(forKeys:[.fileSizeKey]).fileSize == size else { throw error }
@@ -266,7 +310,7 @@ struct ParkAtlas: @unchecked Sendable {
     // Match the web map's detail threshold and bound the number of 8 m DEMs
     // in flight. The coarse shading stays on screen until a tile is ready.
     func visibleTiles(_ rect:CGRect,scale:Double)->[Int] {
-        guard scale>0.038 else { return [] }
+        guard reliefStep==128,scale>0.038 else { return [] }
         let cols = Int(bounds.z)/2048, rows = Int(bounds.w)/2048
         let x0 = max(0,Int(floor((rect.minX-bounds.x)/2048))), z0 = max(0,Int(floor((rect.minY-bounds.y)/2048)))
         let x1 = min(cols-1,Int(floor((rect.maxX-bounds.x)/2048))), z1 = min(rows-1,Int(floor((rect.maxY-bounds.y)/2048)))

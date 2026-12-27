@@ -150,15 +150,14 @@ struct RegionChart: View {
             var map = ctx
             map.scaleBy(x:scale,y:scale)
             map.translateBy(x:-area.minX,y:-area.minY)
-            let base = CGRect(x:atlas.bounds.x-64,y:atlas.bounds.y-64,width:atlas.bounds.z+128,height:atlas.bounds.w+128)
-            map.draw(Image(decorative:atlas.relief,scale:1),in:base)
+            map.draw(Image(decorative:atlas.relief,scale:1),in:atlas.reliefRect)
             for key in keys {
                 guard let tile = tiles[key] else { continue }
                 map.draw(Image(decorative:tile,scale:1),in:atlas.tileRect(key))
             }
             var outside = Path(area)
             outside.addPath(Path(atlas.outline))
-            map.fill(outside,with:.color(pine.opacity(0.53)),style:FillStyle(eoFill:true))
+            map.fill(outside,with:.color(pine.opacity(atlas.reliefStep<128 ? 0.26:0.53)),style:FillStyle(eoFill:true))
             map.stroke(Path(atlas.outline),with:.color(pine.opacity(0.8)),lineWidth:1.8/scale)
             roads(&map,area,scale)
             if let route = s.highlightedGuide { trace(&ctx,route.display,clay,width:3.7) }
@@ -199,7 +198,7 @@ struct RegionChart: View {
             if s.mapLevel < 1.4 {
                 let plate = Path(roundedRect:CGRect(x:77,y:13,width:398,height:27),cornerRadius:14)
                 ctx.fill(plate,with:.color(pine.opacity(0.86)))
-                let title=DesertDistrict.find(atlas.code).map { $0.name+"   /   "+$0.park } ?? "Joshua Tree   /   National Park"
+                let title=DesertDistrict.find(atlas.code)?.locationTitle ?? "Joshua Tree   /   National Park"
                 ctx.draw(Text(title.uppercased()).tracking(1.45)
                     .font(atlasFace(12)).foregroundColor(cream),at:CGPoint(x:276,y:26))
             }

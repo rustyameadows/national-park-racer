@@ -150,6 +150,9 @@ class Gallery:
             t=t[np.max(abs(t[:,0:12]),axis=1)>0]
             x,y,z=t[:,3],t[:,7],t[:,11]
             spacing=224 if model=='hillside' else 48 if model.startswith('tree') else 64
+            # Dense clumps near a camera need a finer spatial partition.
+            # Keep the default layout stable for existing published worlds.
+            spacing=getattr(self,'spacing',{}).get(model,spacing)
             # Measure one enclosing box across *all* resolutions. A different
             # center per mesh can drop a complete cell for a few frames where
             # two thresholds meet, or draw the same canopy twice.

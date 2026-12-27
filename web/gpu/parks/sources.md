@@ -2,6 +2,14 @@
 
 [Terrain workflow](../../../docs/park-terrain.md) · [Field records](../../../geography/fieldwork/README.md) · [Versioned maps](../../../geography/regions/README.md)
 
+## Island Time
+
+[Fieldwork and terms](../../../geography/fieldwork/island-time/README.md) · [Source register](../../../geography/fieldwork/island-time/data/register.json) · [Photographs](../../../geography/fieldwork/island-time/data/photos.json) · [Export](island_time/README.md)
+
+The Hawaiʻi Island landscapes use public road and trail records, ground surveys, interpreted terrain and vegetation measurements. Contains modified Copernicus Sentinel data (2025, 2026). The twenty comparison photographs keep individual sources, author credits, dates where available and permissions in the register. The rainforest racing shelf, restored Mokuʻola crossing and visitor access in the game are imaginative reconstructions. See each local study for coverage, survey dates and discrepancies.
+
+## Original park maps
+
 This game interprets Joshua Tree, Olympic and Yosemite National Parks. It is an independent project. In-game roads, landings, trail widths, kart access, collision, visibility and water are gameplay decisions. For a real visit, consult the National Park Service for current conditions, road closures, accessibility and permitted uses.
 
 The map uses projected metres east and south of each original trail datum. The regional elevation grid samples USGS 1/3 arc-second elevation at 8 m intervals. This resampling does not add survey detail. The original levels have their own hand-authored adjustments. Vegetation, rocks, road markings, lighting and surface materials are art interpretations. Outlying areas have less local detail than the named trail loops.

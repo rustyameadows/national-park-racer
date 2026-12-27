@@ -1,6 +1,68 @@
 import Foundation
+import GameController
 
 @main enum RoadTripTests {
+    /// Navigate the new map with the compact layout, without direct
+    /// selection, triggers, stick clicks or an analogue stick.
+    @MainActor static func islandPad(_ atlas:RoadTrips) {
+        let controller=GCController.withExtendedGamepad()
+        guard let gc=controller.extendedGamepad else { fatalError("No controller snapshot") }
+        let device=GamePad()
+        device.attach(controller,index:0)
+        device.choose(.zero2)
+        var at=0.0
+        var received=[RoadAction]()
+        let saved=atlas.onAction
+        atlas.onAction={ received.append($0) }
+        defer { atlas.onAction=saved; atlas.reset() }
+        func sample() {
+            let reading=device.read(swap:false,zone:0.14)
+            precondition(reading.left == .zero && reading.right == .zero)
+            let sent=device.edges.sample(reading,at:at,menu:true)
+            for action in sent { atlas.input(action) }
+            at+=1.0/60.0
+        }
+        func press(_ b:GCControllerButtonInput) {
+            b.setValue(1)
+            sample()
+            sample()
+            b.setValue(0)
+            sample()
+        }
+        func next() {
+            gc.dpad.setValueForXAxis(0,yAxis:-1)
+            sample()
+            sample()
+            gc.dpad.setValueForXAxis(0,yAxis:0)
+            sample()
+        }
+        atlas.reset()
+        sample()
+        for _ in 0..<6 { next() }
+        press(gc.buttonB)  // The physical A in the Mac profile.
+        precondition(atlas.route==6)
+        for district in DesertDistrict.islandTime {
+            let code=district.code
+            precondition(atlas.selected.race==code && atlas.selected.explore==code)
+            press(gc.buttonB)
+            guard let survey=atlas.survey else { fatalError("No Island Time preview") }
+            let before=survey.lens
+            press(gc.buttonY)
+            press(gc.buttonX)
+            precondition(survey.lens.wide != before.wide && survey.lens.turn==(before.turn+1)%4)
+            press(gc.buttonA)
+            precondition(atlas.survey==nil && received.isEmpty)
+            press(gc.buttonY)
+            press(gc.buttonX)
+            precondition(received == [.race(code),.explore(code)])
+            received.removeAll()
+            next()
+        }
+        press(gc.buttonA)
+        precondition(atlas.route==nil && atlas.index==6)
+        print("PASS • Zero 2 snapshot • Island Time D-pad, four terrain previews, race and Explore")
+    }
+
     @MainActor static func main() throws {
         let url=URL(fileURLWithPath:"../docs/road-trips/catalog.json")
         let surveys=URL(fileURLWithPath:"Assets/MojaveSurveys.bin")
@@ -8,6 +70,7 @@ import Foundation
         guard let data=atlas.catalog, let heights=RoadElevation(url:URL(fileURLWithPath:"Assets/RoadRelief.bin")) else {
             fatalError("Missing trip catalog or terrain")
         }
+        islandPad(atlas)
         var actions=[RoadAction]()
         atlas.onAction={ actions.append($0) }
         func test(_ key:PadKey,_ expected:RoadAction?) {
@@ -32,11 +95,16 @@ import Foundation
         precondition(atlas.pins.count==10 && data.trips.count==10)
         let series=["SHEN","ABBT","LINN","GRSM"]
         for i in series.indices {
-            let actions=atlas.blueRidgeFinish(series[i])
+            let actions=atlas.tripFinish(series[i])
             precondition(actions.explore==DesertDistrict.blueRidge[i].code)
             precondition(actions.next.map { Course.all[$0].code }==series.dropFirst(i+1).first)
         }
-        precondition(atlas.blueRidgeFinish("JOTR").next==nil)
+        for (i,d) in DesertDistrict.islandTime.enumerated() {
+            let actions=atlas.tripFinish(d.code)
+            precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="island-time")
+            precondition(actions.next.map { Course.all[$0].code }==DesertDistrict.islandTime.dropFirst(i+1).first?.code)
+        }
+        precondition(atlas.tripFinish("JOTR").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
         test(.down,nil); precondition(atlas.index==0)
@@ -76,8 +144,11 @@ import Foundation
                             let bore=expected == .skyline && (805...1300).contains(point.w)
                             let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
                             let span=expected == .linn && bridges.contains { $0.contains(point.w) }
+                            // Both rainforest decks bridge deeply incised stream beds.
+                            let creek=expected == .falls && ((248...284).contains(point.w) || (576...604).contains(point.w))
                             precondition(code>0 && (abs(delta)<grid.pitch*2 ||
-                                (bore && delta >= 0 && delta < 58) || (span && delta <= 0 && delta > -26)),
+                                (bore && delta >= 0 && delta < 58) || (span && delta <= 0 && delta > -26) ||
+                                (creek && delta<0 && delta > -8)),
                                 "\(expected) at \(point.w) m, ground offset \(delta)")
                         }
                     }
@@ -97,9 +168,9 @@ import Foundation
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==13 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY"])
+        precondition(playable.count==17 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR"])
         test(.rb,nil)
-        precondition(atlas.pins.count==19)
+        precondition(atlas.pins.count==23)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -107,7 +178,7 @@ import Foundation
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==14)
+        precondition(atlas.pins.count==17)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
@@ -124,6 +195,6 @@ import Foundation
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 7 Mojave and Blue Ridge surveys at both scales, 19 races, 11 Explore launches, 14 area entries and offline fallback passed")
+        print("10 trips, 40 ordered stops, 10 terrain grids, 11 surveys at both scales, 23 races, 15 Explore launches, 17 area entries and offline fallback passed")
     }
 }

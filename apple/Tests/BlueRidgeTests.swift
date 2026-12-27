@@ -61,7 +61,11 @@ private final class RidgeMemory: UserDefaults {
             "top":(0,0,180,10,55), "reverse":(0,0,356,-15,37),
             "reflection":(1,0,211,2,58), "shore":(0,0,11,-63,54),
             "piers":(0,0,181,24,55), "road":(0,0,270,-50,58), "beacon":(2,0,32,16,50),
-            "wheel":(0,0,180,0,28), "grotto":(0,1,124,0,58), "meadow":(1,0,273,0,58)]
+            "wheel":(0,0,180,0,28), "grotto":(0,1,124,0,58), "meadow":(1,0,273,0,58),
+            "akak-window":(0,0,239,-5,54), "akak-veil":(0,0,331,-8,30), "akak-pool":(0,0,239,-30,46), "akak-ginger":(0,1,30,-19,53),
+            "hilo-bridge":(0,0,48,1,45), "hilo-waterline":(1,0,319,0,57), "hilo-reverse":(0,0,151,0,55), "hilo-roots":(0,1,135,29,58),
+            "havo-bowl":(0,0,246,-6,57), "havo-nested":(1,0,144,-15,49), "havo-steam":(0,1,149,0,39), "havo-above":(2,0,54,26,54),
+            "cocr-ledge":(0,0,159,-12,53), "cocr-pit":(0,0,7,-55,56), "cocr-inland":(0,1,322,7,50), "cocr-surf":(1,0,148,-8,52)]
         let empty=PhotoAssignment.evaluate([],atlas:atlas)
         var shots=[FieldPhoto]()
         var issues=[String]()
@@ -183,9 +187,98 @@ private final class RidgeMemory: UserDefaults {
         print(String(format:"PASS • %@ • %.1f m • handoff, resume, finish • bank %.2f° to %.2f°",title,distance,low*180/Double.pi,high*180/Double.pi))
         return []
     }
+    /// Check the shipped bytes through the same sampler used for wheels
+    /// and flight. Include fractional coordinates on both subcell triangles
+    /// and the occluded side of the cliff, where the coarse error is largest.
+    static func volcanicContact(_ terrain:RidgeGround, _ content:ParkContent) throws -> [String] {
+        let area=terrain.area(.zero)
+        guard let detail=area.detail else { return ["Kīlauea has no fine relief"] }
+        let probes:[(SIMD2<Double>,Double)] = [
+            ([-5213.75,-4789.50],459.308594), ([-5213.24,-4789.13],458.244376),
+            ([-5206,-4788],360.1875), ([-5215,-4778],464.875),
+            ([-5509.75,-6985.50],527.484375), ([-5509.24,-6985.13],527.615312),
+            ([-9236.75,-6316.50],391.652344), ([-7362,-6504],340.78125),
+            ([10478.25,6262.5],-643.8125), ([10482,6250],-623.921875)
+        ]
+        var failures=[String]()
+        for (p,h) in probes {
+            let y=area.earth(p).height
+            if abs(y-h)>0.002 { failures.append("Kīlauea relief at \(p) gave \(y), expected \(h)") }
+        }
+        // Independently projected onto both tilted lava meshes along the
+        // departure from the Chain of Craters turnaround. The coarse
+        // relief sits between 7 and 41 cm under the visible surface.
+        let lava:[(SIMD2<Double>,Double)] = [
+            ([10546.29,6171.50],-622.013070), ([10547.20,6171.92],-621.903837),
+            ([10548.10,6172.35],-621.887757), ([10549.01,6172.77],-621.755605),
+            ([10550.82,6173.61],-621.762331), ([10552.63,6174.46],-621.734739)
+        ]
+        for (p,h) in lava {
+            let top=terrain.sample(p)
+            if abs(top.h-h)>0.001 || h-area.earth(p).height<0.05 {
+                failures.append("Coast lava at \(p) gave \(top.h), expected \(h)")
+            }
+        }
+        // The game blends the lane into the soil over the last 48 cm.
+        // Check both shoulders of the closed Iki loop against the actual
+        // exported bank, including the lower treads under the switchbacks.
+        let roads=try content.load(terrain.manifest.areas[0].road)
+        var checked=0, gap=0.0
+        roads.withUnsafeBytes { bytes in
+            let v=bytes.bindMemory(to:Float.self)
+            func position(_ j:Int)->SIMD2<Double> { [Double(v[j]),Double(v[j+2])] }
+            var start=0
+            for end in stride(from:0,to:v.count,by:8) where v[end+7]==0 {
+                defer { start=end+8 }
+                guard end>start, v[start+5]==1, abs(v[start+4]-1.76)<0.001,
+                      simd_distance(position(start),position(end))<0.01 else { continue }
+                for j in stride(from:start,through:end,by:8) {
+                    let d=position(j==end ? start+8 : j+8)-position(j==start ? end-8 : j-8)
+                    guard simd_length_squared(d)>0.000001 else { continue }
+                    let normal=simd_normalize(SIMD2(-d.y,d.x))
+                    for side in [-1.0,1.0] {
+                        let lateral=side*(Double(v[j+4])+0.48)
+                        let point=position(j)+normal*lateral
+                        let deck=Double(v[j+1])+Double(v[j+3])*lateral
+                        gap=max(gap,abs(area.earth(point).height-deck))
+                        checked+=1
+                    }
+                }
+            }
+        }
+        if checked<20000 || gap>0.30 { failures.append("Iki shoulders · \(checked) contacts, worst step \(gap) m") }
+        print("Iki shoulders",checked,"contacts · worst step",gap,"m")
+        let count=detail.columns*detail.rows
+        let pages=detail.pixels.prefix(count).filter { $0 != 0 }
+        if Set(pages).count != pages.count || pages.count<500 || detail.pixels.count != count+pages.count*16641 {
+            return failures+["Incomplete Kīlauea relief directory"]
+        }
+        for i in 0..<count where detail.pixels[i] != 0 {
+            let base=count+(Int(detail.pixels[i])-1)*16641
+            for z in stride(from:0,through:128,by:4) {
+                for x in stride(from:0,through:128,by:4) where detail.pixels[base+129*z+x] != 0 {
+                    return failures+["Kīlauea detail changed a parent vertex"]
+                }
+            }
+            let west=Double(detail.bounds.x)+Double((i%detail.columns)*128)
+            let north=Double(detail.bounds.y)+Double((i/detail.columns)*128)
+            for k in 0...128 {
+                let x=west+Double(k),z=north+Double(k)
+                if abs(detail.height([x,north-0.000001])-detail.height([x,north]))>0.001 ||
+                    abs(detail.height([x,north+128-0.000001])-detail.height([x,north+128]))>0.001 ||
+                    abs(detail.height([west-0.000001,z])-detail.height([west,z]))>0.001 ||
+                    abs(detail.height([west+128-0.000001,z])-detail.height([west+128,z]))>0.001 {
+                    return failures+["Open metre-patch seam at \(west), \(north)"]
+                }
+            }
+        }
+        if failures.isEmpty { print("PASS •",pages.count,"Kīlauea pages, shared edges, anchors and fine heights") }
+        return failures
+    }
+
     static func sounds(_ root:URL) throws -> [String] {
         var failures=[String]()
-        for name in ["road.wav","sand.wav","wash_run.wav","snow_run.wav","ridge_flow.m4a","ridge_shore.m4a"] {
+        for name in ["road.wav","sand.wav","wash_run.wav","snow_run.wav","ridge_flow.m4a","ridge_shore.m4a","island_vents.m4a","island_surf.m4a"] {
             let file=try AVAudioFile(forReading:root.appendingPathComponent(name))
             let format=file.processingFormat
             let frames=AVAudioFrameCount(file.length)
@@ -201,8 +294,8 @@ private final class RidgeMemory: UserDefaults {
                 let rms=sqrt(values.reduce(0.0){ $0+Double($1*$1) }/Double(values.count))
                 if !(0.001..<0.6).contains(rms) { failures.append(name+" silent or clipped") }
             }
-            if name.hasPrefix("ridge_") {
-                let duration = name=="ridge_flow.m4a" ? 20.0 : 28.0
+            if name.hasSuffix(".m4a") {
+                let duration = ["ridge_flow.m4a","island_vents.m4a"].contains(name) ? 20.0 : 28.0
                 if abs(seconds-duration)>0.04 || format.channelCount != 2 { failures.append(name+" water loop") }
             } else if frames>480_000 { failures.append(name+" too long for the mixer") }
         }
@@ -219,12 +312,102 @@ private final class RidgeMemory: UserDefaults {
         return failures
     }
 
+    /// Coordinates on the headwaters, exposed ledges and pool below each
+    /// drop. A top-down cast into the exported static triangle ranges gives
+    /// these heights. Excluding the overhang can put the drone *inside*
+    /// the cliff. Counting the moving water curtain can create a ramp.
+    static func cascadeContact(_ terrain:RidgeGround) -> [String] {
+        let probes:[(RidgeGround.Point,Double,Double)] = [
+            ([-785.12,305.14],18.494810,0.29), ([-787.2,306.2],18.390920,0.29),
+            ([-510.27,-142.07],-35.498049,0.29), ([-515,-149],-35.562742,0),
+            ([-799,278],17.370016,0), ([-528,-121],-40.865081,0),
+            ([-782,310.65],18.218512,0), ([-793.31,291.5],15.277787,0),
+            ([-504.6,-132.1],-107.955002,1), ([-767,295],-116.675003,1),
+            ([-525.1,-131.7],-36.221952,0), ([-505.4,-150.1],-35.246384,0),
+            // Pool neck, outlets, shared channel and the upstream runs.
+            ([-762,289],-116.675003,1), ([-761,263],-116.675407,0.29),
+            ([-463,-130],-108.335670,0.29), ([-405,-86],-140.289993,0.29),
+            ([-656,117],-118.202068,0.29), ([-746,211],-116.982307,0.29),
+            ([1440,-1152],-222.377777,0.29), ([-558,-158],-27.122250,0.29),
+            ([-965,353],24.883536,0.29),
+            ([-777.19,296.81],-116.675003,1), ([-520.88,-147.9],-35.953191,0)
+        ]
+        var errors=[String]()
+        for (p,shell,water) in probes {
+            let bed=terrain.area(p).earth(p).height
+            let top=terrain.sample(p)
+            let room=terrain.flightSpace(p,eye:bed+1)
+            if abs(top.h-max(shell,bed))>0.001 || abs(top.h-room.base)>0.0001 ||
+                (shell>bed && top.water != water) {
+                errors.append("ʻAkaka ledge at \(p) • bed \(bed) • shell \(shell) • \(top) • \(room)")
+            }
+        }
+        if errors.isEmpty { print("ʻAkaka • \(probes.count) free-camera, bank and water contacts") }
+        return errors
+    }
+
+    @MainActor static func islandAtlas(_ atlas:ParkAtlas,_ ground:SkullRockGround) throws -> [String] {
+        let d=try Drive(ground:ground,defaults:nil)
+        let s=d.explore
+        s.installAtlas(atlas)
+        s.openAtlas()
+        let scale=s.mapScale, size=ExploreSession.chartSize
+        let cols=Double(atlas.relief.width),rows=Double(atlas.relief.height)
+        guard atlas.reliefStep<=8, cols*atlas.reliefStep==atlas.bounds.z,rows*atlas.reliefStep==atlas.bounds.w,
+              atlas.lines.allSatisfy({ $0.kind==0 || (4...6).contains($0.kind) }),
+              atlas.lines.contains(where:{ $0.kind==6 }),
+              atlas.extent.width*scale>=size.x*0.78,atlas.extent.height*scale>=size.y*0.51
+        else { return [atlas.code+" island atlas scale or routes"] }
+        var failures=[String]()
+        for stop in atlas.stops {
+            let p=s.atlasProject(stop.point)
+            guard p.x>0,p.x<size.x,p.y>0,p.y<size.y,
+                  simd_distance(s.atlasPixel(p),stop.point)<0.001,
+                  let road=atlas.nearest(stop.point,radius:12000,minimum:4),
+                  d.relocate(stop.point,heading:stop.heading), s.returnToTrail(),
+                  simd_distance(road.point,s.absolute)<2.5 else {
+                failures.append(atlas.code+" atlas or Return to trail at "+stop.name)
+                continue
+            }
+        }
+        if atlas.code=="COCR", let end = atlas.stops.first(where:{$0.name=="End of the road"}),
+           let ridge=ground.ridge {
+            guard d.relocate(end.point,heading:end.heading) else {return ["Coastal turnaround departure"]}
+            var gas=PBInput(), gain=0.0, ticks=0
+            gas.throttle=1
+            for _ in 0..<180 {
+                let car=d.step(1/60,gas)
+                let p=s.absolute
+                let bed=ridge.area(p).earth(p).height
+                let y=car.floorY-46+ground.regionOrigin.y
+                let lift=y-bed
+                if lift>0.06 && ridge.sample(p).kind==0 {
+                    ticks+=1
+                    gain=max(gain,lift)
+                    if abs(y-ridge.sample(p).h)>0.001 || car.y+0.001<car.floorY || !lift.isFinite {
+                        failures.append("Contact under lava at \(p)")
+                        break
+                    }
+                }
+            }
+            let travelled=simd_distance(end.point,s.absolute)
+            print("Chain of Craters surface •",travelled,"m •",ticks,"raised frames •",gain,"m maximum")
+            if gain<0.14 || ticks<8 || travelled<10 { failures.append("No sustained contact over the lava shelf") }
+        }
+        if failures.isEmpty {
+            print("PASS •",atlas.code,atlas.relief.width,"×",atlas.relief.height,"map •",atlas.stops.count,"kart recoveries")
+        }
+        return failures
+    }
+
     @MainActor static func main() throws {
         let root=URL(fileURLWithPath:CommandLine.arguments[1])
         let content=ParkContent(root:root.appendingPathComponent("bundles"))
         let routes=root.appendingPathComponent("routes")
         var issues=try sounds(root)
-        for d in DesertDistrict.blueRidge {
+        let island=CommandLine.arguments.contains("--island-time")
+        let visits=island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
             guard let terrain=g.ridge else {throw ParkContentError.invalid(d.code)}
@@ -234,6 +417,9 @@ private final class RidgeMemory: UserDefaults {
                     issues.append("\(d.code) \(stop.name) arrival \(p) \(terrain.sample(p))")
                 }
             }
+            if d.code=="HAVO" || d.code=="COCR" { issues+=try volcanicContact(terrain,content) }
+            if d.code=="AKAK" { issues+=cascadeContact(terrain) }
+            if d.isIsland { issues+=try islandAtlas(atlas,g) }
             issues+=try photos(atlas)
             issues+=try cases(g,atlas)
             // Walk every published centerline, including the spurs that
@@ -271,11 +457,19 @@ private final class RidgeMemory: UserDefaults {
             driver.explore.installAtlas(atlas)
             precondition(goals.count==atlas.stops.count && Set(goals.map(\.id)).count==goals.count)
             let briefs=PhotoAssignment.evaluate([],atlas:atlas)
-            let assignments=d.code=="ABBT" ? 4:3
+            let assignments=d.code=="ABBT" || d.isIsland ? 4:3
             if briefs.count != assignments+3 || Set(briefs.compactMap(\.stop)).count != assignments {issues.append(d.code+" photo assignments")}
             for stop in atlas.stops {
                 let goal=goals[stop.i],game=driver.freestyle
-                guard let move=goal.move,goal.point==stop.point,driver.relocate(stop.point,heading:stop.heading) else {
+                // At photo overlooks the suggested trick is on the
+                // return path. Keep the same starting point, turn the kart
+                // as directed in its hint and play the inputs normally.
+                let turn:[String:Double]=[
+                    "akak-veil":160,"akak-plunge":91,"hilo-stone":312,
+                    "hilo-palm":176,"havo-crest":41,"havo-view":48,"havo-ledge":352
+                ]
+                let heading=turn[goal.id].map { $0 * .pi/180 } ?? stop.heading
+                guard let move=goal.move,goal.point==stop.point,driver.relocate(stop.point,heading:heading) else {
                     issues.append("Stamp anchor "+goal.id);continue
                 }
                 var earned=false
@@ -356,22 +550,49 @@ private final class RidgeMemory: UserDefaults {
                 let p=SIMD3<Double>(route.point(route.chain(1010)))/route.scale
                 if terrain.ambience(at:[p.x,p.z],floor:p.y).rain>0.1 {issues.append("Tunnel ambience")}
             }
+            if d.isIsland {
+                let air=terrain.ambience(at:atlas.stops[0].point,floor:.infinity)
+                switch d.code {
+                case "AKAK":
+                    if air.flow<0.15 || terrain.ambience(at:atlas.stops[5].point,floor:.infinity).flow != 0 {
+                        issues.append("Kolekole water reach")
+                    }
+                case "HILO":
+                    if terrain.ambience(at:atlas.stops[5].point,floor:.infinity).shore<0.035 { issues.append("Mokuʻola water reach") }
+                case "HAVO":
+                    if air.surf != 0 || air.steam != 0 || air.shore != 0 { issues.append("Surf or steam at Iki Overlook") }
+                    let at = atlas.stops[3].point
+                    if terrain.ambience(at:at,floor:.infinity).steam < 0.09 ||
+                        terrain.ambience(at:at,floor:.infinity,altitude:91).steam != 0 { issues.append("Steam Vents proximity") }
+                default:
+                    if terrain.ambience(at:atlas.stops[9].point,floor:.infinity).surf<0.04 || air.surf != 0 {
+                        issues.append("Coastal shore reach")
+                    }
+                }
+                guard !d.hasStage else { continue }
+            }
             if d.code=="ABBT" {
                 if terrain.ambience(at:[0,0],floor:0).shore<0.20 ||
                     terrain.ambience(at:atlas.stops[7].point,floor:.infinity).shore != 0 {
                     issues.append("Lake and summit proximity")
                 }
                 if !g.deep([0,0]) || g.deep([-9,-87]) {issues.append("Lake water or island")}
+            }
+            if !d.hasStage {
+                let pickups=d.code=="ABBT" ? 16:d.code=="AKAK" ? 20:24
                 for split in [false,true] {
                     let race=try RaceSession(code:d.code,driver:0,mode:.watch,difficulty:1,backRow:split,routes:routes,itemSeed:41,rules:.full,secondDriver:split ? 1:nil)
                     if split { race.toggleAutomatic(seat:0);race.toggleAutomatic(seat:1) }
                     for _ in 0..<21600 where !race.complete { _=race.step(1/60) }
                     print(d.code,split ? "split":"solo",race.hud.elapsed,"s",race.hud.laps)
-                    if !race.complete || race.hud.laps.count != 3 || race.pickups.count != 16 {issues.append("Abbott Lake lap count or pins")}
+                    if !race.complete || race.hud.laps.count != 3 || race.pickups.count != pickups || race.hud.pickups<1 ||
+                        (split && race.secondHUD?.laps.count != 3) {issues.append(d.name+" lap count or pins")}
                 }
             }
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
-        print("PASS • Blue Ridge starts, guides, 38 freestyle stamps, 13 local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        let total=visits.reduce(0) { $0+$1.stops }
+        print("PASS •",island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",island ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }
