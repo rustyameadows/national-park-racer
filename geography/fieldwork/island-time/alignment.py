@@ -37,7 +37,7 @@ OPTIONS = {
         ('chain', 'Pali switchbacks', 17600, 24650, 'stage', 1, 17600),
     ],
 }
-VISITS = {'AKAK':['falls','approach'],
+VISITS = {'AKAK':['falls','approach','town','kalani'],
           'HILO':['garden','peninsula','pier','islet','gardenPath','red'],
           'HAVO':['rim','west','craterTrail','rimPath','rimApron','steam','vent','ikiRoad','iki','cone','devastation','cinder'],
           'COCR':['chain','puhimau','turnout','maunaulu','return','pali']}

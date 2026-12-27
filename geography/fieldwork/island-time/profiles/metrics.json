@@ -116,6 +116,122 @@
         ]
       }
     },
+    "town": {
+      "used_m": 435.81,
+      "fitted_plan_m": 435.68,
+      "input_m": 435.81,
+      "minimum_radius_m": 29.17,
+      "radius_at_m": 407.32,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.01,
+            0.47
+          ],
+          "worst_at_m": 407.82
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.01,
+            0.47
+          ],
+          "worst_at_m": 407.71
+        }
+      },
+      "coverage": {
+        "samples": 437,
+        "covered": {
+          "rain": [
+            437,
+            437
+          ],
+          "ascent": [
+            437,
+            437
+          ]
+        },
+        "ground_m": [
+          85.76,
+          90.02,
+          93.99,
+          94.0
+        ],
+        "ground_grade_pct": [
+          -4.86,
+          -1.34,
+          1.1,
+          1.24
+        ],
+        "crossfall_pct": [
+          -7.53,
+          0.0,
+          1.74,
+          2.78
+        ]
+      }
+    },
+    "kalani": {
+      "used_m": 322.05,
+      "fitted_plan_m": 317.03,
+      "input_m": 322.05,
+      "minimum_radius_m": 3.42,
+      "radius_at_m": 190.03,
+      "fit": {
+        "forward": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.39,
+            2.26
+          ],
+          "worst_at_m": 190.03
+        },
+        "reverse": {
+          "gap_m": [
+            0.0,
+            0.0,
+            0.18,
+            1.39
+          ],
+          "worst_at_m": 120.01
+        }
+      },
+      "coverage": {
+        "samples": 323,
+        "covered": {
+          "rain": [
+            323,
+            323
+          ],
+          "ascent": [
+            323,
+            323
+          ]
+        },
+        "ground_m": [
+          94.84,
+          98.76,
+          101.2,
+          101.3
+        ],
+        "ground_grade_pct": [
+          -0.5,
+          1.06,
+          6.46,
+          6.6
+        ],
+        "crossfall_pct": [
+          -5.02,
+          1.48,
+          5.02,
+          8.72
+        ]
+      }
+    },
     "garden": {
       "used_m": 1066.84,
       "fitted_plan_m": 1039.69,
@@ -1645,6 +1761,15 @@
       39.64
     ],
     "state220": [],
+    "town": [
+      0.68,
+      0.13,
+      19.25
+    ],
+    "kalani": [
+      88.62,
+      91.43
+    ],
     "garden": [
       11.16,
       0.3,

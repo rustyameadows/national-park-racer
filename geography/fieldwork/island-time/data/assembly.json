@@ -44,6 +44,38 @@
     "closed": false,
     "simple": true
   },
+  "town": {
+    "source": "akaTr6",
+    "oriented": [
+      4686,
+      4073,
+      4072,
+      11316
+    ],
+    "joins_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "length_m": 435.812,
+    "closed": false,
+    "simple": true
+  },
+  "kalani": {
+    "source": "akaTr6",
+    "oriented": [
+      -9519,
+      -9520,
+      -6663
+    ],
+    "joins_m": [
+      0.0,
+      0.0
+    ],
+    "length_m": 322.053,
+    "closed": false,
+    "simple": true
+  },
   "garden": {
     "source": "hilTr6",
     "oriented": [
