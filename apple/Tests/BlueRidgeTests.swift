@@ -195,6 +195,61 @@ private final class RidgeMemory: UserDefaults {
         print(String(format:"PASS • %@ • %.1f m • handoff, resume, finish • bank %.2f° to %.2f°",title,distance,low*180/Double.pi,high*180/Double.pi))
         return []
     }
+    /// Reconstruct stems from the nearest mesh tier. The shader uses
+    /// the opposite end of the draw table. Compare every ground contact.
+    static func cinderShade(_ ground:RidgeGround, _ content:ParkContent) throws -> [String] {
+        let geometry=ground.manifest.geometry
+        guard let solids=geometry["solids"], let models=geometry["objects"], let draws=geometry["rows"]
+        else { return ["Missing Loop Road trees"] }
+        let columns=try content.load(solids)
+        let objects=try content.load(models), ranges=try content.load(draws)
+        let field=try CinderShade.field(objects,ranges)
+        guard field.count==6144*2560*2 else { return ["Loop Road shade extent"] }
+        var counts=[0,0], bare=0, trunks=Set<Int>(), lava=[Int]()
+        func cell(_ x:Float,_ z:Float)->Int? {
+            guard x >= -11008, x < 4352, z >= 8192, z < 14592 else { return nil }
+            return Int((Double(z)-8192)*0.4)*6144 + Int((Double(x)+11008)*0.4)
+        }
+        ranges.withUnsafeBytes { bytes in
+            let batches=bytes.bindMemory(to:Float.self)
+            objects.withUnsafeBytes { raw in
+                let model=raw.bindMemory(to:Float.self)
+                for j in stride(from:0,to:batches.count,by:13) where batches[j+11]==0 {
+                    let end=batches[j+12]
+                    guard end==53 || end==57 || end==59 else { continue }
+                    let first=Int(batches[j+2]), n=Int(batches[j+3]), tier=end==57 ? 0:1
+                    for i in first..<(first+n) {
+                        guard let index=cell(model[16*i+3],model[16*i+11]) else { continue }
+                        counts[tier]+=1
+                        trunks.insert(index)
+                        if field[index*2+tier] < 104 { bare+=1 }
+                    }
+                }
+            }
+        }
+        columns.withUnsafeBytes { bytes in
+            let v=bytes.bindMemory(to:Float.self)
+            for i in stride(from:0,to:v.count,by:5) where v[i+3]-v[i+2]<1.3 {
+                if let index=cell(v[i],v[i+1]) { lava.append(index) }
+            }
+        }
+        // A lava boulder can be under a tree. Test only those beyond
+        // every crown footprint, up to four texels either side of a trunk.
+        var open=0
+        rocks: for index in lava {
+            for dz in -4...4 {
+                for dx in -4...4 where trunks.contains(index+6144*dz+dx) { continue rocks }
+            }
+            if field[index*2] != 0 || field[index*2+1] != 0 { return ["Canopy shadow on open cinders"] }
+            open+=1
+        }
+        guard counts==[17705,21830], bare==0, lava.count>20000, open>5000 else {
+            return ["Loop Road shade: \(bare) bare roots in \(counts), \(open) rocks outside the canopy"]
+        }
+        print("PASS •",ground.manifest.code,counts[0],"junipers,",counts[1],"pines,",open,"rocks clear of all crowns")
+        return []
+    }
+
     /// Check the shipped bytes through the same sampler used for wheels
     /// and flight. Include fractional coordinates on both subcell triangles
     /// and the occluded side of the cliff, where the coarse error is largest.
@@ -623,6 +678,7 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
             if d.isArizona {
+                if d.code=="BONI" || d.code=="WUPA" { issues+=try cinderShade(terrain,content) }
                 var walks=0
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1

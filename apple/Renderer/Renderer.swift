@@ -272,17 +272,20 @@ final class Renderer {
             result.label = name
             return result
         }
-        func pattern(_ data: Data, _ name: String, size: Int = 1024, rows: Int? = nil) throws -> MTLTexture {
+        func pattern(_ data: Data, _ name: String, size: Int = 1024, rows: Int? = nil,
+                     paired: Bool = false) throws -> MTLTexture {
             let height = rows ?? size
-            guard data.count == size*height*4 else { throw ParkContentError.invalid(name+" size") }
-            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:size,height:height,mipmapped:true)
+            let stride = size * (paired ? 2 : 4)
+            guard data.count == stride*height else { throw ParkContentError.invalid(name+" size") }
+            let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:paired ? .rg8Unorm : .rgba8Unorm,
+                                                                width:size,height:height,mipmapped:true)
             spec.usage = .shaderRead
             spec.storageMode = .shared
             guard let result = device.makeTexture(descriptor:spec), let command = queue.makeCommandBuffer(),
                   let blit = command.makeBlitCommandEncoder() else { throw ParkContentError.invalid(name) }
             result.label = name
             data.withUnsafeBytes {
-                result.replace(region:MTLRegionMake2D(0,0,size,height),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:size*4)
+                result.replace(region:MTLRegionMake2D(0,0,size,height),mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:stride)
             }
             blit.generateMipmaps(for:result)
             blit.endEncoding()
@@ -375,7 +378,10 @@ final class Renderer {
             }
             return try RidgeDraws(device: device, library: library, content: assets.content, ground: $0,
                                   samples: coverage, fabric: fabric, habitat: habitat, basalt: basalt, strata: strata,
-                                  summit: summit, flanks: flanks, canopy: canopy)
+                                  summit: summit, flanks: flanks, canopy: canopy) { field in
+                try pattern(field, "Loop Road • Juniper and pine shade", size: CinderShade.width,
+                            rows: CinderShade.rows, paired: true)
+            }
         }
         ridgeFinds = try assets.ground.ridge != nil && assets.race == nil ? FindDraws(device,library,content:assets.content,samples:coverage):nil
         territory = try assets.ground.regional && assets.ground.ridge == nil ? RegionStream(device:device,library:library,store:assets.content,

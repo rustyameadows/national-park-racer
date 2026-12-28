@@ -368,7 +368,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     if (ridgeTerrain) {
         if (ridgeTrim && a.edge>.064h) discard_fragment();
         if (arizona) {
-            base=plateauGround(p,n,d,tint,grain,cloud,ridgeStyle,stone,habitat,canopy,flanks,s,plateauSun);
+            base=plateauGround(p,n,d,tint,grain,cloud,ridgeStyle,stone,habitat,canopy,flanks,summit,s,plateauSun);
         } else if (texas) {
             base=bendRock(p,n,d,tint,grain,cloud,stone,habitat,canopy);
             if (!mirror && tint.z>.12f) bendWater(base,emit,n,p,s,v,tint.z,f,stone,lake);

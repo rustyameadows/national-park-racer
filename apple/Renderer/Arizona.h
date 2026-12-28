@@ -88,7 +88,7 @@ static inline float3 plateauWall(float3 p,float3 ledge,float3 run,float3 chip,fl
 
 static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint,float3 grain,float3 dust,
                                     float style,texture2d<float> stone,texture2d<float> habitat,
-                                    texture2d<float> tufts,texture2d<float> walls,float3 sun,
+                                    texture2d<float> tufts,texture2d<float> walls,texture2d<float> roots,float3 sun,
                                     thread float& projected) {
     float2 st=plateauUV(p.xz,style);
     float field=1.f-smoothstep(.466f,.5f,max(abs(st.x-.5f),abs(st.y-.5f)));
@@ -193,6 +193,21 @@ static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint
     ground=mix(ground,floor*(.88f+.32f*dust.r),tint.y*.85f);
     ground*=.7f+.63f*chip.g+.72f*(grain.r-.53f)+.38f*(dust.g-.463f);
     ground*=clamp(1.61f-1.32f*land.b,.31f,1.195f);
+    if (style==-15.f) {
+        // Loop Road. Keep the contact field stationary on the slope as
+        // the directional shadows and the fine ground inserts fade out.
+        float2 uv=(p.xz-float2(-11008.f,8192.f))/float2(15360.f,6400.f);
+        float2 edge=min(uv,1.f-uv)*float2(15360.f,6400.f);
+        float blend=smoothstep(0.f,224.f,min(edge.x,edge.y));
+        float2 shade=roots.sample(clampLinear,uv).rg;
+        // Juniper clusters end at 761 m. Pines end at 1140 or 1270 m.
+        // Allow for the furthest tree from the centre of each draw.
+        float juniper=shade.r*(1.f-smoothstep(504.f,686.f,d));
+        float pine=shade.g*(1.f-smoothstep(793.f,1068.f,d));
+        float shelter=max(juniper,pine)*blend*smoothstep(42.f,158.f,d);
+        ground*=1.f-.54f*shelter;
+        projected*=1.f-.72f*shelter;
+    }
     if (style==-16.f || style==-14.f) {
         float ridge=max(slope,.64f*(1.f-smoothstep(-283.f,31.f,p.y)));
         float cleft=smoothstep(.41f,.69f,face.b+.43f*(chip.g-.5f)+.39f*(land.b-.51f));

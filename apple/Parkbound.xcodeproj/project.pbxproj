@@ -94,6 +94,7 @@
 		9487F1468211569CCE31EC56 /* Verification.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7B314F0868DEF711365609 /* Verification.swift */; };
 		955C4906A98DC62B46DA00FB /* RoadRelief.bin in Resources */ = {isa = PBXBuildFile; fileRef = EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */; };
 		96B8F2277DA9C6572AC6D03E /* ActingTracks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B876A99D1463EFF404F30A8F /* ActingTracks.swift */; };
+		96DEE1331AAC4B9C4F990E1E /* CinderShade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972E9606DA116F9948946AF4 /* CinderShade.swift */; };
 		96FA2B7762515535F7967EC7 /* FreestyleVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A50996D5B6497906A8114EE /* FreestyleVerification.swift */; };
 		97FBBEA98763BEC9AC57EC3D /* RidgeDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC81724F43460626A687550 /* RidgeDraws.swift */; };
 		9BDBB04C0C8CDAACED0622A8 /* RaceOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C208418F6E7F688F24A1C38 /* RaceOverlay.swift */; };
@@ -268,6 +269,7 @@
 		8F3FF58024F5D4C8C3FE4BD3 /* sun.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sun.wav; sourceTree = "<group>"; };
 		9162C6322928433BFE98ACFC /* canopy.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = canopy.wav; sourceTree = "<group>"; };
 		94EC07A33317E41954241A2C /* Climate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Climate.h; sourceTree = "<group>"; };
+		972E9606DA116F9948946AF4 /* CinderShade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CinderShade.swift; sourceTree = "<group>"; };
 		97C31800B440F8997A7CF1FD /* tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = tick.wav; sourceTree = "<group>"; };
 		982C73441DF36A820221344D /* RaceLandscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceLandscape.swift; sourceTree = "<group>"; };
 		997A2D13B52AFDBFA305351C /* Tracks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracks.swift; sourceTree = "<group>"; };
@@ -468,6 +470,7 @@
 				1F1244DB31DB50EBC3D55950 /* BigBend.h */,
 				1EC267069C2E37634D1A59D4 /* BlueRidge.h */,
 				FEED3D7DB35876C3F5CFE563 /* CedarMesa.h */,
+				972E9606DA116F9948946AF4 /* CinderShade.swift */,
 				94EC07A33317E41954241A2C /* Climate.h */,
 				B5942987AD32A09F51CC311B /* Coat.metal */,
 				CEA7194FB05692D5FA123C08 /* Coat.swift */,
@@ -776,6 +779,7 @@
 			files = (
 				96B8F2277DA9C6572AC6D03E /* ActingTracks.swift in Sources */,
 				A81332E130F4087ADEB33024 /* Application.swift in Sources */,
+				96DEE1331AAC4B9C4F990E1E /* CinderShade.swift in Sources */,
 				E6898BADD0F6ABDC713822A7 /* Coat.metal in Sources */,
 				92B0B86A3CF86E5A2130EC8B /* Coat.swift in Sources */,
 				58E512D50C3B979CBB9A1B67 /* Conditions.swift in Sources */,
@@ -933,7 +937,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1008,7 +1012,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

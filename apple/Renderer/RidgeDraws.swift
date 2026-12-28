@@ -79,10 +79,10 @@ final class RidgeDraws {
 
     init(device: MTLDevice, library: MTLLibrary, content: ParkContent, ground: RidgeGround,
          samples: Int, fabric: MTLTexture, habitat: MTLTexture, basalt: MTLTexture, strata: MTLTexture,
-         summit: MTLTexture, flanks: MTLTexture, canopy: MTLTexture) throws {
+         summit: MTLTexture, flanks: MTLTexture, canopy: MTLTexture,
+         makeShade: (Data) throws -> MTLTexture) throws {
         self.canopy = canopy
         self.flanks = flanks
-        self.summit = summit
         self.strata = strata
         self.basalt = basalt
         self.habitat = habitat
@@ -153,7 +153,8 @@ final class RidgeDraws {
         objects=try o.withUnsafeBytes { try upload($0,"instances") }
         let face=indices.contents().assumingMemoryBound(to:UInt32.self)
         let vertex=vertices.contents().assumingMemoryBound(to:UInt16.self)
-        cells=try data("rows",52).withUnsafeBytes {
+        let batches=try data("rows",52)
+        cells=try batches.withUnsafeBytes {
             let a=$0.bindMemory(to:Float.self)
             guard a.allSatisfy({abs($0)<16777216}) else {throw error}
             var rows=[Range](), foliage=[Int:Bool]()
@@ -173,6 +174,13 @@ final class RidgeDraws {
                     mode:Int(a[j+10]),soft:foliage[k]==true,near:a[j+11]*a[j+11],far:a[j+12]*a[j+12]))
             }
             return rows
+        }
+        // The island summit texture slot is available on Loop Road.
+        // Use the instances already in memory, including distant stands.
+        if m.code == "BONI" || m.code == "WUPA" {
+            self.summit = try makeShade(CinderShade.field(o,batches))
+        } else {
+            self.summit = summit
         }
         windows = Self.windows(for: cells, enabled: district.usesSparseRelief)
         var grid=[UInt16]()
