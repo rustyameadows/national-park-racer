@@ -211,11 +211,20 @@ struct RaceRoute: Sendable {
         isStage && delta<0 ? .infinity : wrapped(delta)
     }
 
+    /// Distance along the original survey. Stage row zero is behind the
+    /// grid, so use the same apron offset and interpolation as point(_:).
+    func surveyMetres(at station: Double, continuous: Bool = true) -> Double {
+        let (i,j,t) = indices(station)
+        // Circuit camera cues can request the original whole-row sample.
+        // Never interpolate across the wrap back to zero.
+        guard j != 0, continuous || isStage else { return gps[i] }
+        return gps[i]+(gps[j]-gps[i])*t
+    }
+
     func remaining(_ station: Double) -> Double {
         guard let stage else { return (length-wrapped(station))/scale }
         if station>=length { return 0 }
-        let (i,j,t) = indices(station)
-        return min(stage.length_gps,max(0,stage.length_gps-(gps[i]+(gps[j]-gps[i])*t)))
+        return min(stage.length_gps,max(0,stage.length_gps-surveyMetres(at:station)))
     }
 
     func sector(_ station: Double) -> String? {
@@ -240,7 +249,7 @@ struct RaceRoute: Sendable {
         return level
     }
 
-    /// Inverse of the authored GPS chainage for the Bryce sightlines.
+    /// Convert metres along the survey to a race station.
     func chain(_ metres: Double) -> Double {
         var low = 1, high = gps.count - 1
         while low < high {

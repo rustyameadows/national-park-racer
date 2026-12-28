@@ -6,7 +6,7 @@ import json
 import shutil
 import re
 
-CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN", "WACA", "BONI", "WUPA", "GRCA", "BALD", "MEND", "PSUR", "LEOC", "AMPH", "HOGB", "LCYN", "BURR")
+CODES = ("SHEN", "ABBT", "LINN", "SMKY", "AKAK", "HILO", "HAVO", "COCR", "BOQU", "CHIS", "ROSS", "ELEN", "WACA", "BONI", "WUPA", "GRCA", "BALD", "MEND", "PSUR", "LEOC", "AMPH", "HOGB", "LCYN", "BURR", "GOOS", "VALL", "MOKI", "NABR")
 
 
 def source(root):

@@ -67,17 +67,16 @@ private struct SplitPilot {
         guard let device = MTLCreateSystemDefaultDevice(), let target = device.makeTexture(descriptor: spec) else {
             throw ParkContentError.invalid("Could not allocate a shared Metal split-screen target")
         }
-        let islands=CommandLine.arguments.contains("--island-time")
-        let staircase=CommandLine.arguments.contains("--grand-staircase")
-        let coast=CommandLine.arguments.contains("--california")
-        let canyon=CommandLine.arguments.contains("--grand-canyon")
-        let bend=CommandLine.arguments.contains("--big-bend")
-        let blueRidge=CommandLine.arguments.contains("--blue-ridge")
-        if CommandLine.arguments.contains("--stages") || blueRidge || islands || bend || canyon || coast || staircase {
+        let trip=DesertDistrict.reviewTrip(CommandLine.arguments)
+        let profiling=CommandLine.arguments.contains("--profile")
+        if profiling && (trip == nil || trip?.visits.allSatisfy({ RaceRoute.stages.contains($0.courseCode) }) != true) {
+            throw ParkContentError.invalid("Split profiling needs a four-stage road trip")
+        }
+        if CommandLine.arguments.contains("--stages") || trip != nil {
             guard !movie, width==3840, height==2160 else {
                 throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
             }
-            let courses = staircase ? DesertDistrict.staircase.map(\.courseCode):coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):islands ? DesertDistrict.islandTime.map(\.code):blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
+            let courses = trip?.visits.map(\.courseCode) ?? RaceRoute.stages
             for (i,code) in courses.enumerated() {
                 try autoreleasepool {
                     let circuit = !RaceRoute.stages.contains(code)
@@ -87,7 +86,7 @@ private struct SplitPilot {
                     try play(shot,finish:true,device:device,target:target,video:nil,output:output)
                 }
             }
-            print("PASS •",courses.count,"split races with independent cameras")
+            print("PASS •",courses.count,profiling ? "moving split profiles" : "split races with independent cameras")
             return
         }
         let clips = [
@@ -218,6 +217,53 @@ private struct SplitPilot {
             }
         }
 
+        // The five held split pictures exercise two camera histories at
+        // fixed points. Measure actual motion in a separate, unvalidated
+        // pass. Step both seats for every sample, including the warm-up.
+        if CommandLine.arguments.contains("--profile") {
+            struct Window: Encodable {
+                let name: String
+                let startTick, endTick: Int
+                let startMetres, endMetres, gpuMilliseconds: [Double]
+            }
+            func positions() -> [Double] {
+                race.karts.prefix(2).map { $0.station / race.route.scale }
+            }
+            var windows = [Window]()
+            let limit=Int(60*(race.route.length/11+180))
+            for name in ["Grid","Lead","Separated","FirstFinish"] {
+                while frame < limit && !race.complete {
+                    try advance()
+                    guard let guest=race.secondHUD else { throw ParkContentError.invalid("Missing split driver") }
+                    let start=switch name {
+                    case "Grid": frame==180
+                    case "Lead": frame==3590
+                    case "Separated": guest.progress>0.27
+                    default: race.hud.finished || guest.finished
+                    }
+                    if start { break }
+                }
+                guard frame<limit, !race.complete else { throw ParkContentError.invalid(shot.code+" missed "+name) }
+                for _ in 0..<8 { try advance(); try draw() }
+                costs.removeAll(keepingCapacity:true)
+                let first=frame+1, origin=positions()
+                for _ in 0..<120 { try advance(); try draw() }
+                let end=positions()
+                guard !race.complete, costs.count==120, costs.allSatisfy({ $0.isFinite && $0>0 }),
+                      zip(origin,end).contains(where:{ abs($0-$1)>1 }) else {
+                    throw ParkContentError.invalid(shot.code+" incomplete moving split at "+name)
+                }
+                let times=costs.sorted()
+                print(String(format:"%@ • %@ • 120 split frames • GPU p50 %.2f, p95 %.2f, p99 %.2f ms",
+                             shot.code,name,times[59],times[113],times[118]))
+                windows.append(Window(name:name,startTick:first,endTick:frame,startMetres:origin,
+                                      endMetres:end,gpuMilliseconds:costs))
+            }
+            let file=output.appendingPathComponent(shot.code+".json")
+            try JSONEncoder().encode(windows).write(to:file,options:.atomic)
+            return
+        }
+
         defer {
             let sorted = costs.sorted()
             if sorted.count >= 4 {
@@ -299,7 +345,7 @@ private struct SplitPilot {
         }
         print("\(shot.code) • \(Conditions.times[shot.time]) • \(conditions.title) • P\(race.hud.place) and P\(second.place) • \(race.hud.uses + second.uses) badge uses")
         guard finish else { return }
-        let prefix = (CommandLine.arguments.contains("--blue-ridge") || CommandLine.arguments.contains("--island-time") || CommandLine.arguments.contains("--big-bend") || CommandLine.arguments.contains("--grand-canyon") || CommandLine.arguments.contains("--california") || CommandLine.arguments.contains("--grand-staircase")) ? shot.code+"-" : ""
+        let prefix = DesertDistrict.reviewTrip(CommandLine.arguments) != nil ? shot.code+"-" : ""
         var sawFirst = false
         while !race.complete && frame < 60 * 420 {
             try advance()

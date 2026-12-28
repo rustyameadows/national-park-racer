@@ -13,7 +13,7 @@ struct RoadCatalog: Decodable, Sendable {
         // The Pacific and Utah studies carry full park and state labels. Keep
         // the catalog stop name and the name of the race independent.
         var placeStudy: RoadStudy? {
-            guard let study=RoadStudy(rawValue:id), study.california || study.staircase else { return nil }
+            guard let study=RoadStudy(rawValue:id), study.california || study.staircase || study.canyonCountry else { return nil }
             return study
         }
     }
@@ -29,6 +29,10 @@ struct RoadCatalog: Decodable, Sendable {
     let version: Int
     let trips: [Trip]
     let areas: [Area]
+
+    func tripName(explore code:String) -> String? {
+        trips.first { trip in trip.stops.contains { $0.explore == code } }?.name
+    }
 }
 
 // WGS84 anchors for the small-scale illustrations. These locate the named
@@ -56,7 +60,7 @@ struct RoadRegion: Sendable {
               ["Redwood","Mendocino","Point Sur","Leo Carrillo"]),
         .init("canyon-country","Southeastern Utah",
               "Look up at Cedar Mesa from the valley floor, then climb the switchbacks for a view of the road below.",
-              [.init(-109.93,37.174),.init(-109.844,37.269),.init(-109.94,37.27),.init(-110.00,37.61)],
+              [.init(-109.92693,37.17443),.init(-109.85091,37.31562),.init(-109.93749,37.27371),.init(-110.01382,37.58523)],
               ["Goosenecks","Valley of the Gods","Moki Dugway","Natural Bridges"]),
         .init("grand-staircase","Southern Utah",
               "Cross the narrow ridge of the Hogback, slip between sandstone walls and descend the Waterpocket Fold.",
@@ -90,6 +94,7 @@ struct RoadRegion: Sendable {
     static let courses: [String:RoadLocation] = [
         "JOTR":all[0].stops[0], "OLYM":all[4].stops[3], "YOSE":all[7].stops[2],
         "BRCA":all[3].stops[0], "GRSM":all[5].stops[3], "REDW":all[1].stops[0],
+        "GOOS":all[2].stops[0], "VALL":all[2].stops[1], "MOKI":all[2].stops[2], "NABR":all[2].stops[3],
         "HOGB":all[3].stops[1], "LCYN":all[3].stops[2], "BURR":all[3].stops[3],
         "MEND":all[1].stops[1], "PSUR":all[1].stops[2], "LEOC":all[1].stops[3],
         "SUCR":all[8].stops[1], "YELL":.init(-110.435,44.625), "ROMO":.init(-105.648,40.312),
@@ -211,8 +216,12 @@ struct RoadRegion: Sendable {
             Pin(name:d.name,detail:d.park+"  ·  Utah",point:RoadRegion.all[3].stops[i],
                 race:d.courseCode,explore:d.code,route:3)
         }
+        let country=DesertDistrict.canyonCountry.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park+"  ·  Utah",point:RoadRegion.all[2].stops[i],
+                race:d.courseCode,explore:d.code,route:2)
+        }
         let inland=areas+deserts+mountains+islands
-        pages=[trips,courses,inland+texas+arizona+pacific+staircase]
+        pages=[trips,courses,inland+texas+arizona+pacific+staircase+country]
     }
     /// A new start and timing grid at each destination. The catalog owns
     /// the sequence and the link between existing laps and separate Explore districts.
@@ -249,7 +258,8 @@ struct RoadRegion: Sendable {
         return start..<(start+length)
     }
     var utahStart: Int {
-        guard let route, let catalog, catalog.trips[route].stops[stop].id == "valley-of-the-gods" else { return 0 }
+        guard let route, let catalog, catalog.trips[route].stops[stop].explore == "VOGS",
+              catalog.trips[route].stops[stop].id == "valley-of-the-gods" else { return 0 }
         return 1
     }
     var primary: String {
@@ -367,7 +377,7 @@ struct RoadTripsView: View {
     private var art:Int {
         if let i=route ?? current.route { return i }
         let code=current.race ?? current.explore ?? ""
-        return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
+        return ["GOOS":2,"VALL":2,"MOKI":2,"NABR":2,"VOGS":2,"JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
                 "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"BALD":1,"MEND":1,"PSUR":1,"LEOC":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
@@ -395,7 +405,6 @@ struct RoadTripsView: View {
         switch trips.section {
         case .trips:
             let stops=trips.catalog!.trips[trips.index].stops
-            if stops.contains(where:{ $0.explore == "VOGS" }) { return current.detail+"  ·  2 Explore stops" }
             let n=stops.filter { $0.race != nil }.count
             return current.detail+"  ·  "+(n==0 ? "Preview only":n==1 ? "1 race available":"\(n) races available")
         case .races: return current.detail
@@ -496,7 +505,7 @@ struct RoadTripsView: View {
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
             Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
                  trips.study(at:1) != nil ? "Start at Hidden Valley. Choose Next at each finish to carry your time to Death Valley." :
-                pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
+                n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)
         }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(rtNight.opacity(0.62),in:RoundedRectangle(cornerRadius:13))

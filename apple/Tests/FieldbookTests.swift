@@ -72,8 +72,7 @@ private final class FieldMemory: UserDefaults {
     }
 
     static func ridgePhotos(_ content:ParkContent) throws {
-        let series=DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend
-            + DesertDistrict.grandCanyon + DesertDistrict.california + DesertDistrict.staircase
+        let series=DesertDistrict.trips.flatMap { $0 }
         for district in series {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
@@ -96,7 +95,7 @@ private final class FieldMemory: UserDefaults {
                 let label=Fieldbook(visit:visit).locationTitle
                 try check(label==district.name+"   /   Big Bend National Park","Wrong Texas Fieldbook heading "+label)
             }
-            if district.isCalifornia || district.isStaircase {
+            if district.isCalifornia || district.isUtahPlateau {
                 let label=Fieldbook(visit:visit).locationTitle
                 try check(label==district.name+"   /   "+district.park,"Wrong regional Fieldbook heading "+label)
             }
@@ -177,7 +176,7 @@ private final class FieldMemory: UserDefaults {
                 try check(mark.valid && mark.park==code && mark.place==stop.name &&
                           simd_distance(mark.point,p)<0.002,"Regional postcard "+stop.name)
                 shots.append(mark)
-                if district.isCalifornia || district.isStaircase, let walk=stop.walk {
+                if district.isCalifornia || district.isUtahPlateau, let walk=stop.walk {
                     let q=walk.point
                     let eye=V3(Float(q.x),Float(g.elevation(q)+5),Float(q.y))
                     let onFoot=visit.postmark(sight:Sight(eye:eye,direction:lens.direction,
@@ -200,22 +199,24 @@ private final class FieldMemory: UserDefaults {
             switch code {
             case "MEND": windows=[[-555,231]]
             case "LEOC": windows=[[-589.68,2291],[-589.68,2286.57]]
+            case "NABR": windows=[[-6757,-37674],[-8472,-35899],[-6954,-33932]]
             default: windows=[]
             }
             for p in windows {
-                let eye=V3(Float(p.x),2.21,Float(p.y))
+                let level=(code=="NABR" ? g.elevation(p):0)+2.21
+                let eye=V3(Float(p.x),Float(level),Float(p.y))
                 let lens=Sight(eye:eye,direction:normalize(V3(1,0,0)),fov:0.93,showKart:false)
                 let mark=visit.postmark(sight:lens)
                 try check(visit.returnToShot(mark) && visit.sight.eye==eye && s.position==parked,
-                          "Sea arch recall "+code)
-                guard var camera=visit.flight else { throw ParkContentError.invalid(code+" sea room") }
-                for _ in 0..<90 { camera.step(1/60,stick:.zero,vertical:1,fast:false) }
+                          "Arch recall "+code)
+                guard var camera=visit.flight else { throw ParkContentError.invalid(code+" arch opening") }
+                for _ in 0..<(code=="NABR" ? 380:90) { camera.step(1/60,stick:.zero,vertical:1,fast:false) }
                 guard let terrain=g.ridge else { throw ParkContentError.invalid(code+" ground") }
-                let room=terrain.flightSpace(p,eye:2.21)
+                let room=terrain.flightSpace(p,eye:level)
                 try check(room.roof.isFinite && abs(camera.level-room.roof)<0.001 && camera.level>room.base,
                           "Free camera escaped through the rock "+code)
                 visit.returnFromFlight()
-                try check(s.position==parked && visit.flight==nil,"Parked return at sea "+code)
+                try check(s.position==parked && visit.flight==nil,"Parked return after arch "+code)
             }
             let bridges:[String:SIMD2<Double>]=["LINN":[-257.028,452.297],"ABBT":[-59.785,-228.864],
                                               "ELEN":[-27400.33,9348.80],"BALD":[-257.709,-978.996],

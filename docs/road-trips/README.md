@@ -2,9 +2,20 @@
 
 [Research a place](field-guide.md) · [Trip questions](research.md) · [Brief template](brief-template.md) · [Road trips and destinations](../Parkbound-Road-Trips-and-Destinations.md) · [Explore](../Parkbound-Explore.md)
 
-Start with the **Mojave**, coordinate **Southern Utah** with the Linux terrain team, and see [the Grand Canyon Country study](../../geography/fieldwork/grand-canyon-country/README.md) for the [four playable Arizona stops](../../web/gpu/parks/grand_canyon/README.md). The [Big Bend study](../../geography/fieldwork/big-bend/README.md) now has [four races and one continuous Explore landscape](../../web/gpu/parks/big_bend/README.md). Ten proposed trips compete for eight slots. Seven places are in the running for six Explore areas. The shortlist is open.
+The [Mojave](../../geography/fieldwork/mojave/README.md) and [southern Utah](../../geography/fieldwork/canyon-country/README.md) now have complete four-race trips. For another example see [the Grand Canyon Country study](../../geography/fieldwork/grand-canyon-country/README.md) for the [four playable Arizona stops](../../web/gpu/parks/grand_canyon/README.md). The [Big Bend study](../../geography/fieldwork/big-bend/README.md) now has [four races and one continuous Explore landscape](../../web/gpu/parks/big_bend/README.md). Ten proposed trips compete for eight slots. Seven places are in the running for six Explore areas. The shortlist is open.
 
-[The map catalog](catalog.json) holds stable identifiers, stop order and game entry points. An existing race can appear on a proposed trip. Claiming or finishing a task never makes a stop playable. Check [RaceRoute](../../apple/World/RaceRoute.swift) and the [desert stages](../../apple/Platform/RoadSurvey.swift) as well as the catalog. The Mac currently has 17 circuits and 19 stages. [The Grand Staircase](../../geography/fieldwork/grand-staircase/README.md), [California Dreamin’](../../geography/fieldwork/california-dreamin/README.md), Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas have four race and Explore entries each. The three Mojave stages also open in Explore. [Longer-term leads](leads.json) are research only.
+[The map catalog](catalog.json) holds stable identifiers, stop order and game entry points. An existing race can appear on a proposed trip. Claiming or finishing a task never makes a stop playable. Check [RaceRoute](../../apple/World/RaceRoute.swift) and the [desert stages](../../apple/Platform/RoadSurvey.swift) as well as the catalog. The Mac currently has 17 circuits and 23 stages. Mojave Madness, [Canyon Country](../../geography/fieldwork/canyon-country/README.md), [The Grand Staircase](../../geography/fieldwork/grand-staircase/README.md), [California Dreamin’](../../geography/fieldwork/california-dreamin/README.md), Blue Ridge Run, Island Time, Grand Canyon Country and Far West Texas have four race and Explore entries each. [Longer-term leads](leads.json) are research only.
+
+### Race coverage in 0.15.0
+
+Eight trips run all four races in order. Of the 40 stops on the ten itineraries, 34 open a race. Six more races live outside these itineraries. The research lane tracks evidence independently of the game. An open research assignment can refer to a playable park.
+
+| Itinerary | Playable now | Stops without a race |
+| --- | --- | --- |
+| [05 · Pacific Passage](http://127.0.0.1:4178/world/trips/pacific-passage/) | Olympic | Diablo Lake, Deception Pass and Ebey’s Landing |
+| [08 · High Sierra](http://127.0.0.1:4178/world/trips/high-sierra/) | Yosemite Valley | Sequoia, Kings Canyon and Tioga Pass |
+
+Study each stop as a local race with separate Explore options. The proposed ferry after Ebey’s Landing is an untimed interlude. See the [trip notes](../Parkbound-Road-Trips-and-Destinations.md) and [place archive](../../geography/fieldwork/README.md) before claiming.
 
 ## Find and claim a task
 
@@ -15,24 +26,24 @@ Use Python 3.9 or newer on Linux or macOS. From the repo root, use your own hand
 ```sh
 cd docs/road-trips
 python3 board.py validate
-python3 board.py list --status open --trip mojave-madness --lane research
-python3 board.py claim stop.amboy-crater.research owl --branch main
+python3 board.py list --status open --trip pacific-passage --lane research
+python3 board.py claim stop.diablo-lake.research owl --branch main
 python3 board.py list --owner owl --json
 ```
 
 **Publish your claim before starting.** Use `main` on origin for coordination and work. Check the board on every platform.
 
-1. In a clean checkout of `main`, fast-forward to the current remote tip. Run the claim. Commit just `tasks/stop.amboy-crater.research.json` and push that commit to `main`.
+1. In a clean checkout of `main`, fast-forward to the current remote tip. Run the claim. Commit just `tasks/stop.diablo-lake.research.json` and push that commit to `main`.
 2. If the push loses a race, fetch and inspect the remote file. The first published claim wins. Drop the conflicting local claim and pick another job. If different tasks changed, rebase and retry. Never overwrite a claim or force-push the board.
 3. After a successful push, continue on `main`. Submit evidence, a commit or PR, and the test procedure. Another person or agent checks it and records the result.
 
 The tool writes one file per assigned task. It serializes claims in a single checkout and rejects duplicate assignments. Different checkouts only coordinate once changes reach the common remote. It never runs Git, sends a message or changes assets. An open slot means no claim has been published here. **The Cedar Mesa district is playable.** Reuse the [shared frame and road survey](../../geography/fieldwork/cedar-mesa/README.md) when expanding Valley of the Gods or Moki Dugway. Coordinate with the terrain team before changing those alignments.
 
 ```sh
-python3 board.py block stop.amboy-crater.research owl --note "Need source permission for the proposed reference"
-python3 board.py resume stop.amboy-crater.research owl
-python3 board.py submit stop.amboy-crater.research owl --note "research/amboy-crater/brief.md at <commit>"
-python3 board.py done stop.amboy-crater.research fox --note "Checked source IDs, rights and access notes at <commit>"
+python3 board.py block stop.diablo-lake.research owl --note "Need source permission for the proposed reference"
+python3 board.py resume stop.diablo-lake.research owl
+python3 board.py submit stop.diablo-lake.research owl --note "research/diablo-lake/brief.md at <commit>"
+python3 board.py done stop.diablo-lake.research fox --note "Checked source IDs, rights and access notes at <commit>"
 ```
 
 Owners can `resume` a review to revise work or `release ID OWNER` to return an unfinished task to the pool. Publish each change as above, including the deletion on release. The reviewer name check is a collaboration convention. Git history and branch permissions provide the audit trail.

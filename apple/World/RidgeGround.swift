@@ -150,6 +150,7 @@ final class RidgeGround: Sendable {
     let manifest: Manifest
     let roadAndTrail: Bool
     private let hasGravelRoads: Bool
+    let canyonCountry: Bool
     let areas: [Area]
     private let banks: Banks?
     private let crust: Crust?
@@ -215,10 +216,11 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=(code=="AKAK" || district.isCalifornia || district.isStaircase) ? try Banks(content,catalog,ground:pieces[0]):nil
+        banks=(code=="AKAK" || district.isCalifornia || district.isUtahPlateau) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         roadAndTrail=district.hasWalkingStarts
-        hasGravelRoads=district.isStaircase
+        hasGravelRoads=district.isUtahPlateau
+        canyonCountry=district.isCanyonCountry
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
 
@@ -330,13 +332,45 @@ final class RidgeGround: Sendable {
     // controls.CAMP in the same local east / south metres as the shared corridor.
     static let tent:Point = [378.5,-5132.7]
     var hasTent:Bool { hasGravelRoads && manifest.code != "AMPH" }
+
+    enum Camp {
+        case slickrock, rim, westRim, bridges
+
+        var title:String {
+            switch self {
+            case .slickrock: "Slickrock camp   ·   First light over the Henry Mountains"
+            case .rim,.westRim: "Rim camp   ·   Sunrise over the San Juan"
+            case .bridges: "Natural Bridges   ·   Daybreak in the junipers"
+            }
+        }
+    }
+
+    // Camps follow the ground. The same site can be reached from any
+    // entrance on the continuous survey, even after a long guided drive.
+    func camp(at p:Point) -> Camp? {
+        guard hasTent else { return nil }
+        if !canyonCountry { return simd_distance_squared(p,Self.tent)<46*46 ? .slickrock:nil }
+        if simd_distance_squared(p,[1615,11217])<38*38 { return .rim }
+        if simd_distance_squared(p,[1484,11160])<34*34 { return .westRim }
+        if simd_distance_squared(p,[-4408,-36953])<49*49 { return .bridges }
+        return nil
+    }
     func permits(_ p:Point, walking:Bool, surface:UInt8?=nil) -> Bool {
         if !roadAndTrail { return true }
         let k=surface ?? sample(p).kind
         if vehicleRoad(k) || (walking && k==1) { return true }
         // The walk from the camp loop ends at the open side of the tent.
         // The clearing is walkable beyond the end of the narrow ribbon.
-        if walking, hasGravelRoads, manifest.code != "AMPH", simd_distance_squared(p,Self.tent)<121 {return true}
+        if walking, hasTent, !canyonCountry, simd_distance_squared(p,Self.tent)<121 {return true}
+        if canyonCountry && walking {
+            // The road ribbon stops short of the picnic tables. Permit
+            // the public forecourts, tents and loop clearings on foot.
+            if (1192...1269).contains(p.x), (11143...11252).contains(p.y) { return true }
+            if (-3740 ... -3656).contains(p.x), (-36983 ... -36912).contains(p.y) { return true }
+            if simd_distance_squared(p,[-4408,-36953])<49*49 { return true }
+            if simd_distance_squared(p,[1486,11162])<17*17 ||
+               simd_distance_squared(p,[1616,11219])<17*17 { return true }
+        }
         // There is a small surfaced shoulder between each ranger window
         // and its turnout. It must be reachable from either direction.
         return simd_distance_squared(p,manifest.outpost.post)<36

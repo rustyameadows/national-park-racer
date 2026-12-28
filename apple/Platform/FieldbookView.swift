@@ -165,7 +165,8 @@ struct FieldbookView: View {
             VStack(alignment:.leading,spacing:10) {
                 Text("Greetings from").font(.system(size:23,weight:.medium,design:.serif)).italic()
                 Text(book.parkName).font(titleFace(46))
-                Text(s.ground.district?.isArizona == true ? "GRAND  CANYON  COUNTRY" : s.ground.district?.isBend == true ? "FAR  WEST  TEXAS" : s.ground.district?.isIsland == true ? "ISLAND  TIME" : (s.ground.ridge != nil ? "BLUE  RIDGE  RUN" : "NATIONAL  PARK")).font(face(14)).tracking(3).foregroundStyle(rust)
+                Text((state.outings.trips.catalog?.tripName(explore:mark.park) ?? s.ground.district?.park ?? "National Park").uppercased())
+                    .font(face(14)).tracking(3).foregroundStyle(rust).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer()
                 Text(mark.place).font(titleFace(27))
                 Text(mark.date.formatted(date:.long,time:.shortened))

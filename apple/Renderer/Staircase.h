@@ -3,7 +3,7 @@
 // At Slickrock camp the Sun rises in the notch over the Henry Mountains.
 // Sky and air use the same solar elevation, including on a restored vista.
 static inline float earlyMorning(constant Frame& f) {
-    return f.race.x==-22.f && f.clock.y==1.f ? 1.f-smoothstep(.013f,.133f,f.sun.y):0.f;
+    return (f.race.x==-22.f || f.race.x==-23.f) && f.clock.y==1.f ? 1.f-smoothstep(.013f,.133f,f.sun.y):0.f;
 }
 static inline float3 campSky(float3 c,float3 ray,constant Frame& f) {
     float early=earlyMorning(f);

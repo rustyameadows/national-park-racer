@@ -1,0 +1,1 @@
+-r ../../../../geography/fieldwork/canyon-country/requirements.txt

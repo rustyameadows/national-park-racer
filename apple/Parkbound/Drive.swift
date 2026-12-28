@@ -279,6 +279,19 @@ extension Chase {
         let seconds = max(0,race.raceTime-end+extra)
         let ease = Float(1-exp(-seconds*1.4))
         var v = Chase.racing(race.karts[seat])
+        if RaceScenic.hasArrival(race.route.code) {
+            // Keep each finish on its own clock in split screen.
+            if let scene=RaceScenic.arrival(race.route,seconds) {
+                v.finishShot=scene
+            } else {
+                let kart=race.karts[seat]
+                let forward=V3(sin(kart.heading),0,-cos(kart.heading))
+                let side=V3(-forward.z,0,forward.x)
+                let eye=kart.position+forward*(6.9+ease*2.85)+side*(ease*2.38)+V3(0,2.1+ease*1.21,0)
+                v.finishShot=RaceScenic(eye:eye,target:kart.position+V3(0,0.74,0),fov:46)
+            }
+            return v
+        }
         if race.route.code == "BURR" {
             // Let the driver celebrate at the stripe, then cut back to
             // the line just driven. Jumping to the upper turnout avoids

@@ -30,6 +30,11 @@ elif [[ ${1:-} == --grand-staircase ]]; then
   series=--grand-staircase
   park=staircase
   districts=(AMPH HOGB LCYN BURR)
+elif [[ ${1:-} == --canyon-country ]]; then
+  shift
+  series=--canyon-country
+  park=canyon_country
+  districts=(GOOS VALL MOKI NABR)
 fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live && ${3:-} != --display-only ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live | --display-only]" >&2
@@ -50,7 +55,7 @@ display_pass() {
   pacing() {
     local log="$output/$1-pacing.log"
     shift
-    if [[ $series == --grand-canyon || $series == --california || $series == --grand-staircase ]]; then
+    if [[ $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country ]]; then
       # Keep every presentation for the timing strips. Show only summaries here.
       "$game" --pacing-smoke "$@" --4k --frame-times | tee "$log" | awk '!/^[0-9]+[.][0-9]+,/'
     else
@@ -79,6 +84,9 @@ fi
 # Record completed GPU work independently of display refresh and app focus.
 "$game" --race-smoke "$output/Profile" --profile "$series" --4k | tee "$output/profile.log"
 MTL_DEBUG_LAYER=1 "$game" --split-smoke "$output/Split" "$series" --4k | tee "$output/split.log"
+if [[ $series == --canyon-country ]]; then
+  "$game" --split-smoke "$output/SplitMotion" "$series" --4k --profile | tee "$output/split-motion.log"
+fi
 MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour "$series" --4k | tee "$output/race.log"
 "$review" "$output" "$series"
 "$game" --race-smoke "$output/Stability" "$series" --stability --4k | tee "$output/stability.log"
@@ -89,6 +97,11 @@ if [[ $series == --grand-staircase ]]; then
   "$review" "$output/Fold" --frames BURR-TwoTurns
   "$game" --region-smoke "$output/Dawn" --district LCYN --daybreak --4k | tee "$output/dawn.log"
   "$review" "$output/Dawn" --frames Camp Tent Above Lantern Horizon Henry Pennell Morning Pan Sunrise
+elif [[ $series == --canyon-country ]]; then
+  for code in GOOS NABR; do
+    "$game" --region-smoke "$output/$code-Dawn" --district "$code" --daybreak --4k | tee "$output/$code-dawn.log"
+    "$review" "$output/$code-Dawn" --frames Camp Tent Above Lantern Horizon Mesa Rim Morning Pan Sunrise
+  done
 fi
 for code in "${districts[@]}"; do
   "$game" --region-smoke "$output/$code" --district "$code" --4k --weather --stability --profile \
@@ -97,7 +110,7 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase ]]; then
+  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase || $series == --canyon-country ]]; then
     angles=bible/measurements/island-views.json
     if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"

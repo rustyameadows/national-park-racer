@@ -72,7 +72,8 @@ static inline int bendPage(float2 local,int4 shape,const device short* extra) {
     int2 at=(int2(local)&127)>>1;
     return page*4225+65*at.y+at.x;
 }
-static inline float ridgeSample(float2 xz,int4 shape,const device ushort* field,const device short* extra,int pitch) {
+static inline float ridgeSample(float2 xz,int4 shape,const device ushort* field,const device short* extra,int pitch,
+                                bool atPost=false) {
     if (pitch!=16) return ridgeFine(xz,shape,field,extra);
     float2 local=xz-float2(shape.xy),st=local*.0625f;
     int2 ij=int2(floor(st));
@@ -83,6 +84,9 @@ static inline float ridgeSample(float2 xz,int4 shape,const device ushort* field,
     if (k<0) return y;
     int2 dims=(shape.zw-1)>>3;
     k+=dims.x*dims.y;
+    // Vertex and normal queries are on whole 2 m posts. Model skirts
+    // still interpolate the residual at arbitrary positions.
+    if (atPost) return y+float(extra[k])*.015625f;
     return y+ridgeTriangle(extra[k],extra[k+1],extra[k+65],extra[k+66],fract(local*.5f))*.015625f;
 }
 // The surveyed Colorado ranges from 716 to 851 m above sea level.
@@ -94,6 +98,16 @@ static inline float riverDetail(float ratio,float y,int2 point,int4 bounds) {
     float keep=inner*smoothstep(0.f,128.f,float(min(edge.x,edge.y)));
     return mix(ratio,min(ratio,92.f),keep);
 }
+// Match RidgeDraws.landscape. A second shoulder in the distance curve
+// resolves the bends below the rim while leaving the far sheet alone.
+// Both slopes are <= 1, including through the transition.
+static inline float surveyDistance(float d,int pitch,constant Frame& f) {
+    if (pitch!=16) return d;
+    if (f.race.x!=-23.f) return d*.54f;
+    float gorge=saturate(max(f.eye.z-8600.f,-f.eye.z-31400.f)*.0007f);
+    return .54f*d-(.169f+.149f*gorge)*min(d,1290.f);
+}
+
 static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort* field,constant Frame& f,
                                 thread int2& ij,thread uint& pixel,const device short* extra,int4 bounds) {
     int2 uv=int2(id%33,id/33);
@@ -103,18 +117,18 @@ static inline float3 ridgePoint(uint id,int4 tile,int4 shape,const device ushort
     float h=float(int(pixel&65535)-32768)*.0625f;
     if (tile.z<tile.w) {
         float2 point=float2(xz);
-        h=ridgeSample(point,shape,field,extra,tile.w);
+        h=ridgeSample(point,shape,field,extra,tile.w,true);
         float2 offset=float2((uv & 1)*int2(1,-1)*tile.z);
-        float ratio=ridgeDistance(point,f.eye.xz,tile.w==4)*(tile.w==16 ? .54f:1.f)/float(tile.z);
+        float ratio=surveyDistance(ridgeDistance(point,f.eye.xz,tile.w==4),tile.w,f)/float(tile.z);
         if (ratio>93.f && any(offset!=0.f)) {
-            float parent=.5f*(ridgeSample(point+offset,shape,field,extra,tile.w)+ridgeSample(point-offset,shape,field,extra,tile.w));
+            float parent=.5f*(ridgeSample(point+offset,shape,field,extra,tile.w,true)+ridgeSample(point-offset,shape,field,extra,tile.w,true));
             h=mix(h,parent,smoothstep(93.f,118.f,ratio));
         }
     } else if (tile.z<(tile.w==32 ? 128:32)) {
         // Odd vertices slide onto the two incident parent endpoints. The
         // diagonal agrees with the chassis sampler when both axes are odd.
         int2 offset=(uv & 1)*int2(1,-1)*(tile.z/tile.w);
-        float dist=ridgeDistance(float2(xz),f.eye.xz,tile.w==4 && f.race.x<=-11.f)*(tile.w==16 ? .54f:1.f)/float(tile.z);
+        float dist=surveyDistance(ridgeDistance(float2(xz),f.eye.xz,tile.w==4 && f.race.x<=-11.f),tile.w,f)/float(tile.z);
         if (f.race.x==-16.f && tile.z==16 && tile.w==16) dist=riverDetail(dist,h,xz,bounds);
         // Keep the shared 32 m posts fixed on every side of the local
         // survey even as the camera crosses the far side of the park.
@@ -146,16 +160,16 @@ vertex RidgeOut ridgeHeight(uint id [[vertex_id]],uint group [[instance_id]],con
     if (w==32 && f.race.x<=-9.f && f.race.x>=-12.f) { dx*=4.f; dz*=4.f; }
     if (t.z<w) {
         float2 sx=float2(t.z,0),sz=sx.yx;
-        dx=ridgeSample(p.xz-sx,shape,field,extra,w)-ridgeSample(p.xz+sx,shape,field,extra,w);
-        dz=ridgeSample(p.xz-sz,shape,field,extra,w)-ridgeSample(p.xz+sz,shape,field,extra,w);
-        float ratio=ridgeDistance(p.xz,f.eye.xz,w==4)*(w==16 ? .54f:1.f)/float(t.z);
+        dx=ridgeSample(p.xz-sx,shape,field,extra,w,true)-ridgeSample(p.xz+sx,shape,field,extra,w,true);
+        dz=ridgeSample(p.xz-sz,shape,field,extra,w,true)-ridgeSample(p.xz+sz,shape,field,extra,w,true);
+        float ratio=surveyDistance(ridgeDistance(p.xz,f.eye.xz,w==4),w,f)/float(t.z);
         if (ratio>93.f) {
             float weight=smoothstep(93.f,118.f,ratio);
-            dx=mix(dx,.5f*(ridgeSample(p.xz-2*sx,shape,field,extra,w)-ridgeSample(p.xz+2*sx,shape,field,extra,w)),weight);
-            dz=mix(dz,.5f*(ridgeSample(p.xz-2*sz,shape,field,extra,w)-ridgeSample(p.xz+2*sz,shape,field,extra,w)),weight);
+            dx=mix(dx,.5f*(ridgeSample(p.xz-2*sx,shape,field,extra,w,true)-ridgeSample(p.xz+2*sx,shape,field,extra,w,true)),weight);
+            dz=mix(dz,.5f*(ridgeSample(p.xz-2*sz,shape,field,extra,w,true)-ridgeSample(p.xz+2*sz,shape,field,extra,w,true)),weight);
         }
     } else if ((w==16 || (w==4 && f.race.x<=-11.f)) && t.z<32) {
-        float ratio=ridgeDistance(p.xz,f.eye.xz,w==4)*(w==16 ? .54f:1.f)/float(t.z);
+        float ratio=surveyDistance(ridgeDistance(p.xz,f.eye.xz,w==4),w,f)/float(t.z);
         if (f.race.x==-16.f && t.z==16 && w==16)
             ratio=riverDetail(ratio,float(int(pixel&65535)-32768)*.0625f,int2(p.xz),bounds);
         if (ratio>93.f) {
@@ -320,6 +334,7 @@ static float3 hollows(float3 c,float distance,float3 direction,constant Frame& f
 }
 
 static float3 ridgeAir(float3 c,float distance,float3 direction,constant Frame& f,float region) {
+    if (region==-23.f) return countryAir(c,distance,direction,f);
     if (region<=-21.f) return staircaseAir(c,distance,direction,f);
     if (region<=-17.f) return pacificAir(c,distance,direction,f);
     if (region<=-14.f) return plateauAir(c,distance,direction,f);
@@ -359,6 +374,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         texture2d<float> summit [[texture(17)]],texture2d<float> flanks [[texture(18)]],
         texture2d<float> canopy [[texture(19)]]) {
     bool texas=ridgeStyle==-13.f;
+    bool country=ridgeStyle==-23.f;
     bool staircase=ridgeStyle<=-21.f;
     bool california=ridgeStyle<=-17.f && !staircase;
     bool arizona=ridgeStyle<=-14.f && ridgeStyle>=-16.f;
@@ -380,7 +396,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     // The surface has a definite upward normal. A silhouette crossing
     // the camera ray must not invert lighting on the whole triangle.
     if (ridgeStyle==-9.f && k==32) n=n.y<0 ? -n:n;
-    else if ((k!=13 || (!island && !texas && !arizona && !california && !staircase)) && dot(n,v)<0) n=-n;
+    else if (!(country && (k==18 || k==46)) && (k!=13 || (!island && !texas && !arizona && !california && !staircase)) && dot(n,v)<0) n=-n;
     bool mirror=ridgeMirror;
     float mirrorFloor=texas ? f.bodyOffset.x+.012f:(ridgeStyle== -10.f ? .13f:-.49f);
     if (ridgeMirror && (k==7 || k==27 || k==28 || p.y<mirrorFloor || (texas && ridgeTerrain && a.color.b>.18h))) discard_fragment();
@@ -407,7 +423,9 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     bool road=(k>=2 && k<=4) || k==16;
     if (ridgeTerrain) {
         if (ridgeTrim && a.edge>.064h) discard_fragment();
-        if (staircase) {
+        if (country) {
+            base=countryGround(p,n,d,tint,grain,cloud,stone,habitat,canopy,flanks,summit,s,plateauSun);
+        } else if (staircase) {
             base=staircaseGround(p,n,d,tint,grain,cloud,ridgeStyle==-21.f,stone,habitat,canopy,flanks,s,plateauSun,false,0.f);
         } else if (california) {
             base=pacificGround(p,n,d,tint,grain,cloud,ridgeStyle,stone,habitat,canopy,flanks,s,plateauSun);
@@ -481,6 +499,12 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         if (staircase) {
             float gravel=smoothstep(.423f,.756f,speck+.47f*(grain.g-.472f));
             float3 sand=mix(float3(.419,.184,.072),float3(.752,.448,.228),fall.b);
+            if (country && k==3) {
+                float gravelRoad=smoothstep(6780.f,8910.f,p.z);
+                float valley=smoothstep(1109.f,2183.f,p.x)*(1.f-gravelRoad);
+                sand=mix(float3(.56,.413,.301),float3(.594,.206,.086),valley);
+                base=mix(base,sand,.36f+.12f*gravelRoad);
+            }
             if (k==3) {
                 float2 fan=stone.sample(repeatLinear,p.xz*.131f).gb;
                 float wander=.213f*(fan.x-.48f);
@@ -671,6 +695,9 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         float fiber=wood.sample(repeatLinear,st).g;
         base*=.974f+.291f*(fiber-.457f)+variation*.25f+read*pattern;
         ao=.937f;
+    } else if (country && k==42) {
+        base=countryRiver(p,n,v,uv.x,d,f.clock.x,stone,emit);
+        emit*=1.f-.886f*earlyMorning(f);
     } else if ((california || staircase) && k==42) {
         bool lagoon=ridgeStyle==-19.f && p.x<787.f && p.z>1190.f && p.z<1718.f;
         float2 wave=lagoon ? p.xz*float2(.051,.124):uv*float2(.354,.142);
@@ -1000,6 +1027,18 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
     } else if (k==34) {
         base=pitFace(p,n,stone,lava)*(.741f+.79f*tint);
         ao=.721+.27*saturate(n.y+.36);
+    } else if (country && k==46) {
+        float join=1.f-smoothstep(.27f,5.1f,float(a.edge)+.68f*variation);
+        float occlusion=float(a.seed)*.90f*(.63f+.37f*join);
+        ao=1.f-.38f*occlusion;
+        base=countryGround(p,n,d,tint,grain,cloud,stone,habitat,canopy,flanks,summit,s,plateauSun,true,join);
+        base*=1.f-occlusion*(.53f+.2f*smoothstep(42.f,108.f,d));
+    } else if (country && k==18) {
+        float3 face=countryStone(p,n,d,grain,cloud,.67f,stone);
+        float crown=smoothstep(30300.f,32800.f,-p.z);
+        float bounce=saturate(.162f-.827f*n.y);
+        base=mix(base,face,.53f+.297f*crown)*(.966f+.249f*variation);
+        emit=base*bounce*crown*float3(.159,.096,.057);
     } else if (staircase && (k==33 || k==18 || k==46)) {
         float3 face=k==46 ? float3(0.f):staircaseStone(p,n,d,ridgeStyle==-21.f,grain,cloud,.54f,stone);
         if (k==33) {
@@ -1152,7 +1191,7 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
             float light=smoothstep(3.2f,3.75f,distance(p.xz,float2(-179.618,-583.026)));
             base*=mix(.172f,.38f,light);
             emit=mix(.35f*reflected+float3(.21,.082,.047),float3(1.7,.793,.215),max(.316f*light,dusk));
-        } else if (staircase && distance(p.xz,float2(382.116,-5132.551))<.299f)
+        } else if (staircase && distance(p.xz,country ? countryLantern(p).xz:float2(382.116,-5132.551))<.299f)
             emit=float3(8.1,3.21,.71)*(1.+.09*sin(4.18*f.clock.x));
     } else if (k==11) {
         float3 r=reflect(-v,n);
@@ -1182,9 +1221,10 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         sun*=float3(1.045,.992,.964);
     }
     if (staircase) {
-        if (!ridgeTerrain && k!=46 && d>18.f) {
-            float2 st=.5f+p.xz/(ridgeStyle==-21.f ? float2(16384.f):float2(57344.f,32768.f));
+        if (!ridgeTerrain && k!=46 && d>18.f && !(country && k==18 && p.z< -33000.f)) {
+            float2 st=country ? countryUV(p):.5f+p.xz/(ridgeStyle==-21.f ? float2(16384.f):float2(57344.f,32768.f));
             float4 local=flanks.sample(clampLinear,st);
+            if (country && k!=18) local=countrySheet(p,local,summit);
             plateauSun=mix(1.f,mix(.08f,1.f,mix(local.a,local.b,smoothstep(.22f,.418f,s.y))),
                            smoothstep(21.f,93.f,d));
         }
@@ -1194,9 +1234,19 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         ambient+=float3(.059,.018,.015)*gorge*(1.f-up);
         float early=earlyMorning(f);
         sun*=float3(1.163,1.056,.951)*plateauSun*(1.f-.972f*early);
+        if (country) {
+            float river=smoothstep(6110.f,9210.f,p.z);
+            ambient=mix(float3(.171,.094,.081),float3(.176,.267,.426),up);
+            ambient*=mix(float3(1.f),float3(.701,.761,.84),river);
+            if (k==18 && p.z< -33000.f) {
+                // The arch receives light above its own cast shadow.
+                ambient*=.89f+.16f*n.y;
+            }
+            sun*=float3(.947,.977,1.029);
+        }
         ambient*=mix(float3(1.f),float3(.081,.165,.445),early);
-        if (ridgeStyle==-22.f && (early>0.f || f.clock.y==2.f)) {
-            float3 delta=float3(382.116,-56.779,-5132.551)-p;
+        if ((ridgeStyle==-22.f || country) && (early>0.f || f.clock.y==2.f)) {
+            float3 delta=(country ? countryLantern(p):float3(382.116,-56.779,-5132.551))-p;
             float r2=dot(delta,delta);
             if (r2<38.f) {
                 float lamp=max(.14f,dot(n,delta)*rsqrt(.03f+r2));

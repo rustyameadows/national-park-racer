@@ -70,6 +70,25 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "GOOS","VALL","MOKI","NABR":
+            // Height is relative to the 1,500 m datum. A camera 300 m
+            // above the water cannot hear the river through the lip.
+            let y=contact.h
+            let channel=fade(streamDistance(p,level:y),162)
+            let junipers=fade(376-y,213)*fade(p.y+10090,12900)
+            let green=max(0.76*channel,junipers)
+            let openRim=fade(7410-p.y,3480)*fade(24-y,143)
+            let cliff=fade(simd_distance(p,[147,44]),1220)*fade(380-y,280)
+            let walls=reflection(at:p,level:y)
+            let roof=flightSpace(p,eye:y+1.65+altitude).roof.isFinite
+            let sheltered=roof ? flight:0
+            air.rain=1-0.81*sheltered
+            air.echo=flight*max(roof ? 0.94:0,walls)
+            air.flow=0.47*channel
+            air.shore=0.15*channel*channel
+            air.leaves=(0.068+0.95*green)*flight
+            let speed=1.03+0.49*openRim+0.52*cliff-0.54*green-0.73*walls-0.34*sheltered
+            air.wind=1.54+(max(0.12,speed)-1.54)*flight
         case "AMPH":
             // Ponderosa on the western plateau, open air over the breaks.
             let woods=fade(84-contact.h,143)*fade(p.x+120,470)
@@ -225,7 +244,7 @@ extension RidgeGround {
     /// (the Hogback, Fold and overlooks) keep an open sound. The little
     /// walk-in Singing Canyon grotto is narrower than the height grid.
     func reflection(at p: Point, level: Double) -> Double {
-        guard manifest.code=="HOGB" || manifest.code=="LCYN" || manifest.code=="BURR",
+        guard canyonCountry || manifest.code=="HOGB" || manifest.code=="LCYN" || manifest.code=="BURR",
               level.isFinite else { return 0 }
         let land=area(p)
         func side(_ delta: Point) -> Double {
@@ -237,6 +256,7 @@ extension RidgeGround {
         for dir:Point in [[1,0],[0,1],[0.7071,0.7071],[0.7071,-0.7071]] {
             pair=max(pair,min(side(dir),side(-dir)))
         }
+        if canyonCountry { return 0.64*pair }
         let a=Point(-6476,1119), ray=Point(-48,-61)
         let u=min(1,max(0,simd_dot(p-a,ray)/simd_length_squared(ray)))
         let gap=simd_distance(p,a+ray*u)

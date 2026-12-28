@@ -371,7 +371,7 @@ struct RaceOverlay: View {
                 HStack(spacing:12) {
                     let clock=state.tripTimes
                     let full=clock?.races==leg.trip.stops.count
-                    Image(systemName:full ? "flag.checkered":(["far-west-texas","mojave-madness"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
+                    Image(systemName:full ? "flag.checkered":(["far-west-texas","mojave-madness","canyon-country"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
                     Text(full ? "Complete":leg.label).foregroundStyle(mint)
                     Spacer()
@@ -401,8 +401,12 @@ struct RaceOverlay: View {
                                      "ROSS":"Ross Maxwell","ELEN":"Santa Elena",
                                      "SUCR":"Sunset Crater","GRCA":"South Rim",
                                      "MEND":"Mendocino","PSUR":"Point Sur","LEOC":"Leo Carrillo",
-                                  "HOGB":"The Hogback","LCYN":"Long Canyon","BURR":"Burr Trail"]
-                        action(index,"Next · "+(short[c.code] ?? c.title),"arrow.right")
+                                  "HOGB":"The Hogback","LCYN":"Long Canyon","BURR":"Burr Trail",
+                                  "GOOS":"San Juan Rim","VALL":"Valley of the Gods","MOKI":"Moki Dugway","NABR":"Bridge View Drive"]
+                        let destination=short[c.code] ?? c.title
+                        // Leave the entire stop name visible in the five-button solo row.
+                        action(index,"Next · "+destination,"arrow.right")
+                            .frame(minWidth:actions.count>4 && destination.count>12 ? 254:0)
                     case .explore: action(index,"Explore here","map.fill")
                     }
                 }

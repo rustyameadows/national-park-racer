@@ -180,6 +180,7 @@ static float3 raceSky(float3, constant Frame&, texture2d<float>, texture2d<float
 #include "Arizona.h"
 #include "California.h"
 #include "Staircase.h"
+#include "CanyonCountry.h"
 static float3 mountainSky(float3,constant Frame&);
 fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]],
                            texture2d<float> stone [[texture(2)]], texture2d<float> clouds [[texture(8)]]) {
@@ -188,7 +189,7 @@ fragment half4 skyFragment(SkyOut i [[stage_in]],constant Frame& f [[buffer(1)]]
     float3 c = f.race.x < -4.5 ? mountainSky(ray,f) : f.race.x < 0. ? mesaSky(ray,f,clouds,stone) : f.race.x > 0. ? raceSky(ray,f,clouds,stone) : desertSky(ray,f.sun.xyz,clouds,stone);
     if (f.race.x<=-9.f && f.race.x>=-12.f) c=islandMist(c,10000.f,ray,f,f.race.x);
     c=changedSky(c,ray,f);
-    if (f.race.x==-22.f) c=campSky(c,ray,f);
+    if (f.race.x==-22.f || f.race.x==-23.f) c=campSky(c,ray,f);
     return half4(half3(c),1);
 }
 

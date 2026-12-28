@@ -249,14 +249,16 @@ import simd
                       dashboard.arrivals.count==district.stops,"Incomplete "+district.name+" atlas")
             view.conditions.code=district.code
             if flags.contains("--daybreak") {
-                try check(district.code=="LCYN" && s.visitStop(8),"Slickrock arrival")
+                guard let index=["LCYN":8,"GOOS":9,"NABR":3][district.code], s.visitStop(index) else {
+                    throw ParkContentError.invalid("Camp arrival "+district.code)
+                }
                 let visit=VisitCamera(d,state:dashboard)
                 let start=s.position
                 let activities=dashboard.outings
                 try check(visit.atCamp,"Wake action missing at camp")
-                dashboard.arrivalByPark[atlas.code]=8
+                dashboard.arrivalByPark[atlas.code]=index
                 dashboard.position=start
-                activities.atCamp=visit.atCamp
+                activities.camp=visit.camp
                 activities.index=0
                 activities.panel = .activities
                 activities.input(.up)
@@ -269,15 +271,17 @@ import simd
                 activities.input(.accept)
                 activities.act={ _ in }
                 activities.panel=nil
-                activities.atCamp=false
+                activities.camp=nil
                 try check(visit.flight != nil && visit.daybreak==0 && !activities.campSelected,"Camp confirmation")
                 var dawnMark: Postmark?
-                let marks=[0:"Tent",148:"Lantern",331:"Pan",466:"Horizon",533:"Pennell",568:"Sunrise",641:"Above",720:"Henry",961:"Morning"]
+                let sun=district.code=="GOOS" ? 468:district.code=="NABR" ? 625:568
+                let marks=[0:"Tent",148:"Lantern",331:"Pan",sun-102:"Horizon",sun-35:district.code=="LCYN" ? "Pennell":"Rim",
+                           sun:"Sunrise",sun+73:"Above",sun+152:district.code=="LCYN" ? "Henry":"Mesa",961:"Morning"]
                 for frame in 0...961 {
                     let pose=visit.step(frame==0 ? 0:1/60,input:PBInput(),controls:KartControls())
                     guard let name=marks[frame] else {continue}
                     let shot=visit.sight
-                    if frame==568 { dawnMark=visit.postmark() }
+                    if frame==sun { dawnMark=visit.postmark() }
                     let base=g.elevation([Double(shot.eye.x),Double(shot.eye.z)])
                     try check(Double(shot.eye.y)>base+0.52 && s.position==start,"Camp camera or parked kart")
                     view.conditions=dashboard.conditions
@@ -508,6 +512,7 @@ import simd
                     if [ "AMBO":11,"KELS":5,"ARTD":6,"SHEN":0,"ABBT":0,"LINN":0,"SMKY":1,"AKAK":0,"HILO":0,"HAVO":0,"COCR":8,
                          "BOQU":4,"CHIS":1,"ROSS":3,"ELEN":1,"WACA":7,"BONI":3,"WUPA":7,"GRCA":10,
                          "AMPH":1,"HOGB":0,"LCYN":8,"BURR":0,
+                         "GOOS":0,"VALL":0,"MOKI":0,"NABR":11,
                          "BALD":8,"MEND":0,"PSUR":4,"LEOC":2 ][atlas.code] == i {
                         let goal=Freestyle.goals(for:atlas.code)[i]
                         guard let move=goal.move else { throw ParkContentError.invalid("Missing stamp move") }

@@ -21,8 +21,10 @@ struct DesertDistrict: Sendable {
     var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
     var isCalifornia: Bool { Self.california.contains { $0.code == code } }
     var isStaircase: Bool { Self.staircase.contains { $0.code == code } }
-    var hasWalkingStarts: Bool { isArizona || isCalifornia || isStaircase }
-    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isStaircase }
+    var isCanyonCountry: Bool { Self.canyonCountry.contains { $0.code == code } }
+    var isUtahPlateau: Bool { isStaircase || isCanyonCountry }
+    var hasWalkingStarts: Bool { isArizona || isCalifornia || isUtahPlateau }
+    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isUtahPlateau }
     var courseCode: String {
         switch code {
         case "BONI": "SUCR"
@@ -52,6 +54,7 @@ struct DesertDistrict: Sendable {
         case "LEOC": -20
         case "AMPH": -21
         case "HOGB","LCYN","BURR": -22
+        case "GOOS","VALL","MOKI","NABR": -23
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -67,6 +70,7 @@ struct DesertDistrict: Sendable {
         case "WACA","BALD","LEOC","AMPH": [-8192,-8192,16384,16384]
         case "MEND": [-6144,-6144,12288,12288]
         case "HOGB","LCYN","BURR": [-28672,-16384,57344,32768]
+        case "GOOS","VALL","MOKI","NABR": [-16384,-40960,32768,57344]
         case "PSUR": [-8192,-10240,16384,20480]
         case "BONI","WUPA": [-16384,-16384,32768,32768]
         case "GRCA": [-20480,-28672,40960,40960]
@@ -148,7 +152,33 @@ struct DesertDistrict: Sendable {
         .init(code:"BURR",name:"Burr Trail Switchbacks",park:"Capitol Reef National Park",utm:[480000,4192000,1850],
               arrival:[17764.624,3140.038],bearing:0.02556,cells:0,lines:30,stops:17,guides:4,samples:248626,landmarks:19)
     ]
-    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase]
+    static let canyonCountry: [DesertDistrict] = [
+        .init(code:"GOOS",name:"San Juan Rim",park:"Goosenecks State Park",utm:[594000,4126000,1500],
+              arrival:[1260.548,11238.188],bearing:1.168047,cells:0,lines:32,stops:17,guides:4,samples:68811,landmarks:16),
+        .init(code:"VALL",name:"Valley of the Gods",park:"Bears Ears National Monument",utm:[594000,4126000,1500],
+              arrival:[7818.783,-4504.585],bearing:-0.888105,cells:0,lines:32,stops:17,guides:4,samples:71497,landmarks:16),
+        .init(code:"MOKI",name:"Moki Dugway",park:"Cedar Mesa · UT 261",utm:[594000,4126000,1500],
+              arrival:[199.49,234.067],bearing:0.370734,cells:0,lines:32,stops:17,guides:4,samples:70520,landmarks:16),
+        .init(code:"NABR",name:"Bridge View Drive",park:"Natural Bridges National Monument",utm:[594000,4126000,1500],
+              arrival:[-6929.896,-34253.772],bearing:2.316267,cells:0,lines:32,stops:17,guides:4,samples:69074,landmarks:16)
+    ]
+    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase, canyonCountry]
+    // All verification paths should drive the same four local events.
+    static func reviewTrip(_ arguments:[String]) -> (id:String, visits:[DesertDistrict])? {
+        for arg in arguments {
+            switch arg {
+            case "--canyon-country": return ("canyon-country",canyonCountry)
+            case "--grand-staircase": return ("grand-staircase",staircase)
+            case "--california": return ("california-dreamin",california)
+            case "--grand-canyon": return ("grand-canyon-country",grandCanyon)
+            case "--big-bend": return ("far-west-texas",bigBend)
+            case "--island-time": return ("island-time",islandTime)
+            case "--blue-ridge": return ("blue-ridge-run",blueRidge)
+            default: continue
+            }
+        }
+        return nil
+    }
     static let districts = all + trips.flatMap { $0 }
     static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }

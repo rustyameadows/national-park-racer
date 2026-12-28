@@ -16,20 +16,24 @@ enum RoadStudy: String, CaseIterable, Sendable {
 
     case bryce = "bryce-canyon", hogback = "hogback", longCanyon = "long-canyon", switchbacks = "burr-trail-switchbacks"
 
+    case goosenecks = "goosenecks", valley = "valley-of-the-gods", moki = "moki-dugway", bridges = "natural-bridges"
+
     var index:Int { Self.allCases.firstIndex(of:self)! }
     var island:Bool { (7...10).contains(index) }
     var bend:Bool { (11...14).contains(index) }
     var arizona:Bool { (15...18).contains(index) }
     var california:Bool { (19...22).contains(index) }
     var staircase:Bool { (23...26).contains(index) }
+    var canyonCountry:Bool { (27...30).contains(index) }
     var ridge:Bool { index>=3 }
-    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR"][index] }
+    var code:String { ["AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR"][index] }
     var title:String { ["Amboy Crater","Kelso Dunes","Artists Drive","Skyline Drive","Abbott Lake","Linn Cove Viaduct","Fighting Creek",
         "ʻAkaka Falls","Hilo Bay","Crater Rim Drive","Chain of Craters Road",
         "Boquillas Canyon","Chisos Basin","Ross Maxwell Scenic Drive","Santa Elena Canyon",
         "Walnut Canyon","Sunset Crater Volcano","Wupatki","Grand Canyon South Rim",
         "Lady Bird Johnson Grove","Heeser Drive","Highway 1","Mulholland to North Beach",
-        "Navajo Loop","The Hogback","Long Canyon","Burr Trail Switchbacks"][index] }
+        "Navajo Loop","The Hogback","Long Canyon","Burr Trail Switchbacks",
+        "San Juan Rim","Valley of the Gods","Moki Dugway","Bridge View Drive"][index] }
     var area:String { ["Route 66","Mojave National Preserve","Death Valley National Park",
         "Shenandoah National Park","Peaks of Otter · Blue Ridge Parkway","Grandfather Mountain · Blue Ridge Parkway",
         "Great Smoky Mountains · Sugarlands Explore trail",
@@ -41,12 +45,13 @@ enum RoadStudy: String, CaseIterable, Sendable {
         "Wupatki National Monument · Arizona","Grand Canyon National Park · Arizona",
         "Redwood National and State Parks · California","Mendocino Headlands State Park · California",
         "Point Sur State Historic Park · California","Leo Carrillo State Park · California",
-        "Bryce Canyon National Park · Utah","Grand Staircase–Escalante National Monument · Utah","Grand Staircase–Escalante National Monument · Utah","Capitol Reef National Park · Utah"][index] }
-    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29][index] }
-    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78][index] }
-    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77][index] }
-    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2][index] }
-    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
+        "Bryce Canyon National Park · Utah","Grand Staircase–Escalante National Monument · Utah","Grand Staircase–Escalante National Monument · Utah","Capitol Reef National Park · Utah",
+        "Goosenecks State Park · Utah","Bears Ears National Monument · Utah","Cedar Mesa · UT 261 · Utah","Natural Bridges National Monument · Utah"][index] }
+    var heading:Float { [2.76,3.1,-1.32,1.78,1.03,2.83,-0.44,0.18,0.70,0.45,0.37,0.14,1.1,1.32,-0.38,1.38,0.42,-0.41,0.15,-0.3,0.56,1.36,2.27,0.37,-0.54,0.92,1.29,1.77,2.57,-1.94,1.88][index] }
+    var scale:Float { [4.6,3.2,1.9,1.68,1.74,1.22,1.58,0.84,4.2,1.37,1.68,2.65,1.16,1.37,1.79,2.69,1.67,1.93,1.18,2.47,2.86,1.37,1.61,2.4,1.63,1.62,1.78,1.81,2.23,1.37,1.63][index] }
+    var wideScale:Float { [11,4,1.6,2.5,1.6,1.7,2.5,2.2,6.5,1.6,1.6,2.6,2.6,2.6,2.6,2.1,2.3,2.3,1.77,2.21,2.66,1.84,1.97,2.14,1.81,1.94,1.77,2.1,2.1,2.1,2.1][index] }
+    var routePitch:Float { [2,3,4,4,1,3,1,1,1,4,5,4,4,4,4,2,1,4,4,1,1,4,3,1,3,3,2,3,3,2,3][index] }
+    var regionPitch:Float { [16,16,16,16,8,12,32,8,4,16,16,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32][index] }
 
     struct Stop: Sendable {
         let distance: Float
@@ -259,6 +264,40 @@ enum RoadStudy: String, CaseIterable, Sendable {
              Stop(4848,"Two turns down","Look down the canyon for the leaders."),
              Stop(5630,"The narrows","Keep the kart inside the rock walls."),
              Stop(6230,"Strike Valley","Finish before the Notom junction.")]
+        case .goosenecks:
+            [Stop(0,"Utah 316","Follow the paved road south towards the state park."),
+             Stop(310,"The elbow","Come out of the first turn on a short rise."),
+             Stop(1275,"Alhambra Rock","Look south for the dark rock beyond the desert."),
+             Stop(2719,"Last rise","The canyon opens below the road."),
+             Stop(3020,"Overlook turn","The asphalt runs out at the hairpin."),
+             Stop(3420,"Rim camp","Look for canvas along the edge of the gravel."),
+             Stop(4255,"East rim","Finish on the high ground above the San Juan.")]
+        case .valley:
+            [Stop(0,"Castle Butte","Take the west half of Valley of the Gods Road."),
+             Stop(860,"The notch","Follow the gravel close to the wall."),
+             Stop(2980,"Red ramparts","A long bend looks back towards the high ground."),
+             Stop(5330,"West of the wash","Look for a single pillar at the edge of the mesa."),
+             Stop(8390,"Dry wash","A pale strip of sand crosses the road."),
+             Stop(10210,"Open floor","Let the kart run out onto the flats."),
+             Stop(13376,"The next climb","Find the line across the face of Cedar Mesa."),
+             Stop(14785,"West entrance","The Dugway rises above the Utah 261 junction.")]
+        case .moki:
+            [Stop(0,"The foot","Head north from Valley of the Gods Road."),
+             Stop(607,"End of the pavement","The gravel begins at the base of the climb."),
+             Stop(1314,"First hairpin","Look through the turn to the lower shelf."),
+             Stop(2455,"The trough","Two climbing turns double back above the valley."),
+             Stop(3060,"The shelf","Find the road you just raced on the valley floor."),
+             Stop(3988,"White cap","The wall changes from red to pale cream."),
+             Stop(5140,"Cedar Mesa","The road levels out at the top.")]
+        case .bridges:
+            [Stop(0,"Bridge View Drive","Follow the one-way loop towards White Canyon."),
+             Stop(955,"Sipapu","Leave the kart here in Explore for the first overlook."),
+             Stop(1975,"Upper Sipapu Trail","The trail below leads towards the span."),
+             Stop(2768,"White Canyon","Watch the road swing back through the junipers."),
+             Stop(5615,"Kachina","Look beyond the turn into the bend of the creek."),
+             Stop(7809,"Armstrong Canyon","The last wide sweep heads east."),
+             Stop(8701,"Owachomo","A trail descends under the thinnest of the three bridges."),
+             Stop(9100,"Juniper flats","A short climb ends the trip above the canyon.")]
         case .smokies:
             [Stop(0,"Fighting Creek","Follow the Explore loop at Sugarlands. Roaring Fork and Cades Cove have their own starts."),
              Stop(320,"Forest bend","The trail climbs gently into the hardwoods."),

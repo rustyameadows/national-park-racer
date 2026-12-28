@@ -33,6 +33,7 @@ final class RidgeDraws {
     private let mountainHeight: Float
     private let volcanicRelief: Bool
     private let southRim: Bool
+    private let canyonCountry: Bool
     private let detail:RidgeGround.Relief?
     private let offsets:MTLBuffer?
     private let hill, portal, hillDepth, surface, screened, depth: MTLRenderPipelineState
@@ -92,6 +93,7 @@ final class RidgeDraws {
         volcanicRelief = m.code == "HAVO" || m.code == "COCR"
         let error=ParkContentError.invalid("Invalid mountain scene for "+m.code)
         guard let district=DesertDistrict.find(m.code) else { throw error }
+        canyonCountry=district.isCanyonCountry
         func pipeline(_ vertex:String, shadow:Bool, mirror:Bool = false, trim:Bool = false) throws -> MTLRenderPipelineState {
             let p=MTLRenderPipelineDescriptor()
             p.label=vertex
@@ -348,11 +350,16 @@ final class RidgeDraws {
                 let shore=max(abs(x-9470)-1177,abs(z-6870)-710)
                 return min(distance,max(distance*0.302,min(cone,pit)),max(distance*0.512,min(rim,shore)))
             }
+            // See surveyDistance in BlueRidge.h. Only extend close detail
+            // across the river bends and White Canyon. Keep depth and
+            // colour on the same continuous distance curve.
+            let gorge=min(1,max(0,max(eye.z-8600,-eye.z-31400)*0.0007))
+            let gain:Float=canyonCountry ? 0.169+0.149*gorge:0
             func add(_ x:Int32,_ z:Int32,_ pitch:Int32,_ h:SIMD2<Float>) {
                 let r=Float(pitch*16)
                 if pitch<32 && !visible(V3(Float(x)+r,h.x,Float(z)+r),V3(r+1,h.y,r+1)) {return}
                 let d=max(abs(eye.x-Float(x)-r),abs(eye.z-Float(z)-r))-r
-                let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:area.pitch==16 ? d*0.54:d
+                let dist=volcanicRelief ? feature(Float(x)+r, Float(z)+r, d+r)-r:area.pitch==16 ? d*0.54-gain*min(d,1290):d
                 // Only descend below the regional 4 m grid in a populated
                 // 128 m cell. The shader uses the same page for both passes.
                 // A river bend can occupy just two of the 32 m cells. The

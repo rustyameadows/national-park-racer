@@ -28,18 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
-        } else if flags.contains("--grand-staircase") {
-            courses=DesertDistrict.staircase.map(\.courseCode)
-        } else if flags.contains("--california") {
-            courses=DesertDistrict.california.map(\.courseCode)
-        } else if flags.contains("--grand-canyon") {
-            courses=DesertDistrict.grandCanyon.map(\.courseCode)
-        } else if flags.contains("--big-bend") {
-            courses=DesertDistrict.bigBend.map(\.code)
-        } else if flags.contains("--island-time") {
-            courses=DesertDistrict.islandTime.map(\.code)
-        } else if flags.contains("--blue-ridge") {
-            courses=["SHEN","ABBT","LINN","GRSM"]
+        } else if let trip=DesertDistrict.reviewTrip(flags) {
+            courses=trip.visits.map(\.courseCode)
         } else if flags.contains("--stages") || flags.contains("--stage-tour") {
             courses=RaceRoute.stages
         } else { courses=flags.contains("--all-courses") ? RaceLandscape.allCodes : ["JOTR","YOSE","OLYM"] }
@@ -551,6 +541,10 @@ extension RaceVerification {
         // crossings, with the live pursuit camera after its settling frames.
         let landmarks:[(String,Double)]
         switch code {
+        case "GOOS": landmarks=[("Elbow",214),("Overlook",2950),("Rim",3615)]
+        case "VALL": landmarks=[("Castle",158),("Wash",8280),("Shelf",13376)]
+        case "MOKI": landmarks=[("FirstTurn",1235),("Valley",3060),("Cap",3920)]
+        case "NABR": landmarks=[("Sipapu",938),("Kachina",5525),("Owachomo",8680)]
         case "HOGB": landmarks=[("River",616),("Crest",8078)]
         case "LCYN": landmarks=[("Narrows",932),("Wingate",6972)]
         case "BURR": landmarks=[("Lip",3640),("Return",4125),("Shelf",4830)]
@@ -604,8 +598,11 @@ extension RaceVerification {
         }
         let compare=["PSUR-Bixby","LEOC-Point","MEND-Bluff",
                      "HOGB-River","HOGB-Crest","LCYN-Narrows","LCYN-Wingate",
+                     "GOOS-Elbow","GOOS-Overlook","GOOS-Rim","VALL-Castle","VALL-Wash","VALL-Shelf",
+                     "MOKI-FirstTurn","MOKI-Valley","MOKI-Cap","NABR-Sipapu","NABR-Kachina","NABR-Owachomo",
                      "BURR-Lip","BURR-Return","BURR-Shelf"].filter { $0.hasPrefix(code+"-") }
-        let finale=code=="GRCA" || code=="LEOC" || code=="BURR"
+        let arrival=RaceScenic.hasArrival(code)
+        let finale=arrival || code=="GRCA" || code=="LEOC" || code=="BURR"
         var warm=0
         for tick in 1...Int(60*(distance/11+120)) {
             let hud=race.step(1/60)
@@ -631,8 +628,8 @@ extension RaceVerification {
             }
             if hud.finished {
                 if finale {
-                    let title=code=="GRCA" ? "Rim":code=="BURR" ? "Fold":"Beach"
-                    for (label,time) in [("Flag",0.0),("Climb",0.89),(title,code=="BURR" ? 3.08:2.47)] {
+                    let title=arrival ? "Arrival":code=="GRCA" ? "Rim":code=="BURR" ? "Fold":"Beach"
+                    for (label,time) in [("Flag",0.0),("Climb",0.89),(title,arrival || code=="BURR" ? 3.08:2.47)] {
                         camera = .finishing(race,seat:0,extra:time)
                         renderer.resetSampling(phase:0)
                         for _ in 0..<8 { try draw() }

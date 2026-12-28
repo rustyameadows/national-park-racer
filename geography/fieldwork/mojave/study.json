@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "trip": "mojave-madness",
+  "name": "Mojave Madness",
+  "tripAliases": [
+    "Mojave road trip",
+    "Mojave Madness road trip"
+  ],
+  "units": [
+    {
+      "code": "JOTR",
+      "name": "Joshua Tree National Park",
+      "stops": [
+        "joshua-tree"
+      ]
+    },
+    {
+      "code": "AMBO",
+      "name": "Mojave Trails National Monument",
+      "stops": [
+        "amboy-crater"
+      ]
+    },
+    {
+      "code": "MOJA",
+      "name": "Mojave National Preserve",
+      "stops": [
+        "kelso-dunes"
+      ]
+    },
+    {
+      "code": "DEVA",
+      "name": "Death Valley National Park",
+      "stops": [
+        "artists-drive"
+      ]
+    }
+  ],
+  "aliases": {
+    "joshua-tree": [
+      "Hidden Valley Nature Trail"
+    ],
+    "amboy-crater": [
+      "Amboy Crater National Natural Landmark"
+    ],
+    "kelso-dunes": [
+      "Kelso Dunes Trailhead"
+    ],
+    "artists-drive": [
+      "Artists Palette",
+      "Palette Spur"
+    ]
+  }
+}

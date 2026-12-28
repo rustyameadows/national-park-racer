@@ -32,6 +32,19 @@ class LookupTest(unittest.TestCase):
                 self.assertEqual([(s['race'],s['explore']) for s in stops], [(race,explore)])
                 self.assertIn(race, [r.get('code') for r in result['archive']])
 
+    def test_canyon_country(self):
+        codes = ['GOOS','VALL','MOKI','NABR']
+        for trip in ['Canyon Country', 'San Juan County']:
+            stops = [r for r in scout.lookup(trip)['tasks'] if 'order' in r]
+            self.assertEqual([(r['race'],r['explore']) for r in stops], [(c,c) for c in codes])
+            self.assertTrue(all(r['saved'] and r['study']=='geography/fieldwork/canyon-country/README.md'
+                                for r in stops))
+        for name, code in zip(['San Juan River','Castle Butte','Mugwee Dugway','Sipapu Bridge'], codes):
+            with self.subTest(name=name):
+                rec = scout.lookup(name)
+                self.assertEqual([r['race'] for r in rec['tasks'] if 'order' in r], [code])
+                self.assertIn(code,[r.get('code') for r in rec['archive']])
+
     def test_grand_staircase(self):
         runs = [('BRCA','AMPH'),('HOGB','HOGB'),('LCYN','LCYN'),('BURR','BURR')]
         stops = [r for r in scout.lookup('The Grand Staircase')['tasks'] if 'order' in r]
@@ -99,6 +112,15 @@ class LookupTest(unittest.TestCase):
                 scout.study_codes(source.replace('"CHIS"', replacement), catalog, parks)
         with self.assertRaises(ValueError):
             scout.study_codes(source.replace('var code:', 'var destination:'), catalog, parks)
+
+    def test_mojave_trip(self):
+        stops = [r for r in scout.lookup('Mojave Madness')['tasks'] if 'order' in r]
+        self.assertEqual([r['race'] for r in stops], ['JOTR', 'AMBO', 'KELS', 'ARTD'])
+        self.assertEqual([r['code'] for r in stops], ['JOTR', 'AMBO', 'MOJA', 'DEVA'])
+        self.assertTrue(all(r['saved'] and r['study']=='geography/fieldwork/mojave/README.md'
+                            for r in stops))
+        self.assertEqual([r['order'] for r in scout.lookup('Mojave National Preserve')['tasks']
+                          if 'order' in r], [3])
 
     def test_research_units(self):
         def stops(name):

@@ -46,7 +46,11 @@ struct Course: Sendable {
         Course("LEOC","Leo Carrillo","California","Mulholland to North Beach  ·  5.12 mi"),
         Course("HOGB","The Hogback","Utah","Scenic Byway 12  ·  6.21 mi"),
         Course("LCYN","Long Canyon","Utah","Burr Trail  ·  6.70 mi"),
-        Course("BURR","Capitol Reef","Utah","Burr Trail Switchbacks  ·  3.87 mi")
+        Course("BURR","Capitol Reef","Utah","Burr Trail Switchbacks  ·  3.87 mi"),
+        Course("GOOS","Goosenecks","Utah","San Juan Rim  ·  2.64 mi"),
+        Course("VALL","Valley of the Gods","Utah","Castle Butte to Cedar Mesa  ·  9.19 mi"),
+        Course("MOKI","Moki Dugway","Utah","Utah 261  ·  3.19 mi"),
+        Course("NABR","Natural Bridges","Utah","Bridge View Drive  ·  5.65 mi")
     ]
 }
 /// The limit applies to the full drawable. Split screen divides it between seats.

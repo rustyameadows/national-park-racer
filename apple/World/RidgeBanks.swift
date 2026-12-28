@@ -25,7 +25,7 @@ extension RidgeGround {
 
         init(_ content: ParkContent, _ manifest: Manifest, ground:Area) throws {
             let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
-            let plateau=DesertDistrict.find(manifest.code)?.isStaircase == true
+            let plateau=DesertDistrict.find(manifest.code)?.isUtahPlateau == true
             hasOpenings=waters || plateau
             let permitted:Set<Int> = plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
             let factor=waters || plateau ? 0.25:1.0

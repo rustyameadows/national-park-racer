@@ -21,17 +21,37 @@ import simd
         let u=Float(min(1,max(0,(morning-2.8)/(Self.morningLength-2.8))))
         return u*u*(3-2*u)
     }
-    var atCamp:Bool {
-        s.ground.ridge?.hasTent == true && !s.touring && flight==nil &&
-            simd_distance_squared(s.position,RidgeGround.tent)<46*46
+    var camp:RidgeGround.Camp? {
+        guard !s.touring, flight==nil else { return nil }
+        return s.ground.ridge?.camp(at:s.position)
     }
+    var atCamp:Bool { camp != nil }
+    private var wakeSite:RidgeGround.Camp = .slickrock
     /// In the coordinate system of the camp set, clear of guy ropes and
     /// the vehicle. Hand the last view to the normal free camera, so it
     /// can be moved, photographed and recalled just like any other.
-    static func campFrame(_ seconds:Double) -> Sight {
+    static func campFrame(_ seconds:Double, at site:RidgeGround.Camp = .slickrock) -> Sight {
         func ease(_ a:Double,_ b:Double) -> Float {
             let u=Float(min(1,max(0,(seconds-a)/(b-a))))
             return u*u*(3-2*u)
+        }
+        if site != .slickrock {
+            // The San Juan skyline clears earlier than the wooded shelf
+            // across from the monument. Let the camera settle before dawn.
+            let forest=site == .bridges
+            let center:V3 = forest ? [-4414,472.12,-36935]:
+                site == .rim ? [1615,6.78,11217]:[1484,9.44,11160]
+            let pan=ease(1.91,forest ? 9.14:7.04)
+            let rise=ease(4.12,forest ? 11.11:9.35)
+            let near=ease(0,5.65), focus=ease(5.27,forest ? 9.76:7.78), lift=ease(10.61,16)
+            let shift:V3 = forest ? [-5.2,1.28,-5.52]:site == .rim ? [-5.73,1.54,5.81]:[-3.1,1.41,6.71]
+            let start:Float=forest ? 2.282:site == .rim ? 0.763:0.472
+            let move=V3(7.8*rise-0.6*pan,1.36*near+(forest ? 43:37)*rise,(forest ? -2:3.5)*rise)
+            let eye=center+shift+move
+            let yaw=start+(1.47-start)*pan
+            let tilt:Float = -0.081+0.102*pan+(forest ? 0.041:0.002)*rise+0.06*lift
+            let ray=V3(sin(yaw)*cos(tilt),sin(tilt),-cos(yaw)*cos(tilt))
+            return Sight(eye:eye,direction:ray,fov:0.742+0.147*near-0.586*focus+0.227*lift,showKart:false,shadowCenter:eye)
         }
         // From beside the lantern to a 54 m view over the low bench.
         // At ground level only a sliver of Pennell clears the tree line.
@@ -44,9 +64,10 @@ import simd
         return Sight(eye:eye,direction:ray,fov:0.783+0.128*near-0.657*focus+0.196*lift,showKart:false,shadowCenter:eye)
     }
     func wakeAtCamp() -> Bool {
-        guard atCamp else {return false}
+        guard let camp else {return false}
+        wakeSite=camp
         drive.halt()
-        let frame=Self.campFrame(0)
+        let frame=Self.campFrame(0,at:camp)
         var next=Overlook(ground:s.ground,parked:s.position,walking:s.walking,eye:frame.eye,direction:frame.direction)
         next.restore(frame)
         flight=next
@@ -181,7 +202,7 @@ import simd
             if let prior=morning {
                 if simd_length_squared(stick)>0.0001 || abs(controls.lift)>0.01 { followSun=false }
                 let elapsed=min(Self.morningLength,prior+dt)
-                if followSun {flight?.restore(Self.campFrame(elapsed))}
+                if followSun {flight?.restore(Self.campFrame(elapsed,at:wakeSite))}
                 morning = elapsed>=Self.morningLength || state.trip.time != 1 ? nil:elapsed
             }
             flight?.step(dt,stick:stick,vertical:Double(controls.lift),fast:controls.boost)

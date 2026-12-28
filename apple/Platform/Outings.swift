@@ -13,8 +13,9 @@ enum OutingAction: Equatable {
     var replay = FreestyleReplay()
     var cards: [FreestyleCard] = []
     var index = 0
-    var atCamp = false {
-        didSet { if !atCamp && index==list.count { index=0 } }
+    var atCamp:Bool { camp != nil }
+    var camp:RidgeGround.Camp? {
+        didSet { if camp == nil && index==list.count { index=0 } }
     }
     var campSelected:Bool { atCamp && index==list.count }
     var stamp = 0
@@ -134,8 +135,8 @@ struct OutingMenu: View {
                     VStack(alignment:.leading,spacing:8) {
                         Text("FREE ROAM").font(type(15)).tracking(1.4).foregroundStyle(mint)
                         Text(state.explore?.stop.title ?? "Park road").font(outingItalic(36))
-                        if outing.atCamp {
-                            Text("Slickrock camp   ·   First light over the Henry Mountains").font(type(19))
+                        if let camp=outing.camp {
+                            Text(camp.title).font(type(19))
                         } else {
                             Text("Take a detour. Find a jump. Stop for a photo.").font(type(19))
                         }
@@ -297,6 +298,74 @@ private struct StampDesign {
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "goos-two-bends":           (symbol,family,ink) = ("utah.meander",0,rust)
+        case "goos-rim-runner":          (symbol,family,ink) = ("waveform.path",3,blue)
+        case "goos-point-of-return":     (symbol,family,ink) = ("arrow.uturn.backward",1,fern)
+        case "goos-off-the-highway":     (symbol,family,ink) = ("bolt.fill",4,cedar)
+        case "goos-heat-shimmer":        (symbol,family,ink) = ("sun.max.fill",2,rust)
+        case "goos-road-to-the-rim":     (symbol,family,ink) = ("flag.fill",0,blue)
+        case "goos-elbow-room":          (symbol,family,ink) = ("arrow.turn.down.left",3,fern)
+        case "goos-ship-in-sight":       (symbol,family,ink) = ("sailboat.fill",1,cedar)
+        case "goos-over-the-rise":       (symbol,family,ink) = ("arrow.up.forward",4,rust)
+        case "goos-tent-flap":           (symbol,family,ink) = ("utah.tent",2,blue)
+        case "goos-red-steps":           (symbol,family,ink) = ("square.stack.3d.up.fill",0,fern)
+        case "goos-roadside-combo":      (symbol,family,ink) = ("link",3,cedar)
+        case "goos-hat-trick":           (symbol,family,ink) = ("utah.hat",1,rust)
+        case "goos-along-the-edge":      (symbol,family,ink) = ("utah.meander",4,blue)
+        case "goos-desert-wind":         (symbol,family,ink) = ("wind",2,fern)
+        case "goos-roll-up-camp":        (symbol,family,ink) = ("utah.tent",0,cedar)
+        case "goos-leaving-the-rim":     (symbol,family,ink) = ("location.north.fill",3,rust)
+        case "vall-castle-guard":        (symbol,family,ink) = ("utah.castle",3,fern)
+        case "vall-first-dust":          (symbol,family,ink) = ("wind",1,cedar)
+        case "vall-all-aboard":          (symbol,family,ink) = ("sailboat.fill",4,plum)
+        case "vall-rooster-tail":        (symbol,family,ink) = ("bird.fill",2,rust)
+        case "vall-the-gate":            (symbol,family,ink) = ("utah.gate",0,fern)
+        case "vall-overboard":           (symbol,family,ink) = ("water.waves",3,cedar)
+        case "vall-pinch-point":         (symbol,family,ink) = ("point.topleft.down.to.point.bottomright.curvepath.fill",1,plum)
+        case "vall-double-wall":         (symbol,family,ink) = ("square.stack.3d.up.fill",4,rust)
+        case "vall-lone-spire":          (symbol,family,ink) = ("utah.needle",2,fern)
+        case "vall-bottoms-up":          (symbol,family,ink) = ("arrow.triangle.2.circlepath",0,cedar)
+        case "vall-flat-out":            (symbol,family,ink) = ("hare.fill",3,plum)
+        case "vall-two-gears":           (symbol,family,ink) = ("gearshape.fill",1,rust)
+        case "vall-westward":            (symbol,family,ink) = ("arrow.turn.up.right",4,fern)
+        case "vall-eastbound-sail":      (symbol,family,ink) = ("sailboat.fill",2,cedar)
+        case "vall-under-the-crown":     (symbol,family,ink) = ("crown.fill",0,plum)
+        case "vall-low-road":            (symbol,family,ink) = ("arrow.uturn.right",3,rust)
+        case "vall-cliff-hanger":        (symbol,family,ink) = ("utah.turns",1,fern)
+        case "moki-across-the-valley":   (symbol,family,ink) = ("binoculars.fill",1,plum)
+        case "moki-base-camp":           (symbol,family,ink) = ("bolt.fill",4,rust)
+        case "moki-pavement-ends":       (symbol,family,ink) = ("road.lanes",2,blue)
+        case "moki-round-one":           (symbol,family,ink) = ("utah.turns",0,fern)
+        case "moki-cliff-roll":          (symbol,family,ink) = ("arrow.triangle.2.circlepath",3,plum)
+        case "moki-in-the-trough":       (symbol,family,ink) = ("waveform.path",1,rust)
+        case "moki-red-air":             (symbol,family,ink) = ("utah.castle",4,blue)
+        case "moki-round-two":           (symbol,family,ink) = ("arrow.uturn.left",2,fern)
+        case "moki-cap-flip":            (symbol,family,ink) = ("utah.hat",0,plum)
+        case "moki-above-the-grade":     (symbol,family,ink) = ("square.stack.3d.up.fill",3,rust)
+        case "moki-mesa-run":            (symbol,family,ink) = ("gearshape.fill",1,blue)
+        case "moki-high-five":           (symbol,family,ink) = ("hand.raised.fill",4,fern)
+        case "moki-cedar-line":          (symbol,family,ink) = ("tree.fill",2,plum)
+        case "moki-going-up":            (symbol,family,ink) = ("arrow.up.forward",0,rust)
+        case "moki-downshift":           (symbol,family,ink) = ("arrow.down.right",3,blue)
+        case "moki-muley-leap":          (symbol,family,ink) = ("utah.meander",1,fern)
+        case "moki-long-way-north":      (symbol,family,ink) = ("location.north.fill",4,plum)
+        case "nabr-stone-ribbon":        (symbol,family,ink) = ("utah.thin",4,blue)
+        case "nabr-front-desk":          (symbol,family,ink) = ("building.2.fill",2,fern)
+        case "nabr-sun-powered":         (symbol,family,ink) = ("sun.max.fill",0,cedar)
+        case "nabr-night-shift":         (symbol,family,ink) = ("utah.tent",3,plum)
+        case "nabr-one-way":             (symbol,family,ink) = ("road.lanes",1,blue)
+        case "nabr-canyon-air":          (symbol,family,ink) = ("utah.bridge",4,fern)
+        case "nabr-high-arch":           (symbol,family,ink) = ("arrow.triangle.2.circlepath",2,cedar)
+        case "nabr-white-water":         (symbol,family,ink) = ("water.waves",0,plum)
+        case "nabr-second-span":         (symbol,family,ink) = ("utah.span",3,blue)
+        case "nabr-mesa-hop":            (symbol,family,ink) = ("arrow.up.forward",1,fern)
+        case "nabr-armstrong-weave":     (symbol,family,ink) = ("waveform.path",4,cedar)
+        case "nabr-below-the-span":      (symbol,family,ink) = ("utah.thin",2,plum)
+        case "nabr-juniper-rush":        (symbol,family,ink) = ("tree.fill",0,blue)
+        case "nabr-pair-of-windows":     (symbol,family,ink) = ("rectangle.split.2x2",3,fern)
+        case "nabr-light-foot":          (symbol,family,ink) = ("utah.firstLight",1,cedar)
+        case "nabr-into-the-loop":       (symbol,family,ink) = ("arrow.2.squarepath",4,plum)
+        case "nabr-last-approach":       (symbol,family,ink) = ("bird.fill",2,blue)
         case "amph-curtain-call":           (symbol,family,ink) = ("hands.clap.fill",0,rust)
         case "amph-tap-the-hammer":         (symbol,family,ink) = ("utah.hammer",3,cedar)
         case "amph-between-the-fins":       (symbol,family,ink) = ("bolt.fill",1,plum)
@@ -472,6 +541,7 @@ private struct StampOutline: Shape {
 // full-size passport. The number, ink, and border come from RangerStamp.
 private enum UtahSign:String,Shape {
     case hammer, ridge, bridge, falls, firstLight, tent, turns
+    case meander, hat, castle, gate, needle, thin, span
     func path(in rect:CGRect) -> Path {
         var p=Path()
         func v(_ x:CGFloat,_ y:CGFloat)->CGPoint { CGPoint(x:x,y:y) }
@@ -480,6 +550,38 @@ private enum UtahSign:String,Shape {
             p.closeSubpath()
         }
         switch self {
+        case .meander:
+            p.move(to:v(1,24))
+            p.addCurve(to:v(11,10),control1:v(4,30),control2:v(2,3))
+            p.addCurve(to:v(21,22),control1:v(15,14),control2:v(14,30))
+            p.addCurve(to:v(31,8),control1:v(25,16),control2:v(24,1))
+            p=p.strokedPath(.init(lineWidth:4.3,lineCap:.round,lineJoin:.round))
+        case .hat:
+            edge([v(1,19),v(10,15),v(12,7),v(20,7),v(22,15),v(31,19),v(31,22),
+                  v(19,23),v(21,30),v(10,30),v(13,23),v(1,22)])
+        case .castle:
+            edge([v(0,30),v(8,21),v(9,7),v(11,4),v(15,4),v(15,8),v(18,8),v(18,5),
+                  v(23,5),v(23,18),v(26,24),v(32,30)])
+            p.addRect(CGRect(x:13,y:12,width:2.6,height:8))
+        case .gate:
+            edge([v(0,29),v(4,20),v(5,5),v(11,3),v(12,21),v(14,29)])
+            edge([v(18,29),v(21,18),v(22,6),v(28,8),v(28,22),v(32,29)])
+        case .needle:
+            edge([v(1,31),v(11,18),v(13,8),v(11,6),v(13,2),v(20,2),v(19,9),
+                  v(20,18),v(24,23),v(31,31)])
+        case .thin:
+            p.move(to:v(1,27)); p.addLine(to:v(1,10))
+            p.addQuadCurve(to:v(31,6),control:v(17,10))
+            p.addLine(to:v(31,27)); p.addLine(to:v(26,27))
+            p.addCurve(to:v(7,27),control1:v(25,6),control2:v(9,10))
+            p.closeSubpath()
+        case .span:
+            p.move(to:v(1,28)); p.addLine(to:v(1,5))
+            p.addQuadCurve(to:v(31,5),control:v(14,9))
+            p.addLine(to:v(31,28)); p.addLine(to:v(24,28))
+            p.addCurve(to:v(9,28),control1:v(23,12),control2:v(8,13))
+            p.closeSubpath()
+            edge([v(4,9),v(27,11),v(27,13),v(4,12)])
         case .hammer:
             edge([v(6,31),v(10,27),v(11,21),v(14,16),v(13,11),v(9,10),v(7,5),v(9,2),
                   v(21,1),v(24,4),v(23,9),v(18,11),v(17,17),v(20,23),v(21,27),v(26,31)])

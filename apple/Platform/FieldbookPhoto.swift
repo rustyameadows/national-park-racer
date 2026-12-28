@@ -22,7 +22,7 @@ struct Postmark: Codable, Sendable {
     }
     var bearing: Int { (Int((atan2(direction.x,-direction.z)*180 / .pi).rounded())+360)%360 }
     var valid: Bool {
-        (dawn.map { time==1 && ["HOGB","LCYN","BURR"].contains(park) && (0...1).contains($0) } ?? true) &&
+        (dawn.map { time==1 && ["HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR"].contains(park) && (0...1).contains($0) } ?? true) &&
         version==1 && (["JOTR","YOSE","OLYM"].contains(park) || DesertDistrict.find(park) != nil) && (1...100).contains(place.count) &&
         (0...2).contains(time) && (0...3).contains(weather) && (0.02...2.8).contains(fov) &&
         (0.995...1.005).contains(simd_length(direction)) &&
@@ -249,6 +249,58 @@ struct PhotoAssignment: Identifiable, Sendable {
                 }
                 add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
                     $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
+                }
+            case "GOOS":
+                add("goos-meanders","One river twice","From the San Juan overlook walk, turn southwest and tilt down at least 12° to include both bends. Stay within 55 m.","water.waves",0,radius:55) {
+                    (193...232).contains($0.bearing) && $0.direction.y < -0.2079
+                }
+                add("goos-crosscut","Across the beds","Within 60 m of the Far point walk, look northwest in golden hour. Tilt down over the opposite wall.","sunset.fill",2,radius:60) {
+                    $0.time==1 && (298...338).contains($0.bearing) && $0.direction.y < -0.08
+                }
+                add("goos-alhambra","Beyond the rim","At Alhambra Rock face south and zoom below 26°. Keep the horizon level within 75 m of the walk.","binoculars.fill",7,radius:75) {
+                    (149...185).contains($0.bearing) && abs($0.direction.y)<0.09 && $0.fov<26 * .pi/180
+                }
+                add("goos-lamps","A light left on","After dark, stand within 45 m of the Rim camp walk and point north toward the tents.","lantern.fill",9,radius:45) {
+                    $0.time==2 && ($0.bearing>334 || $0.bearing<36) && abs($0.direction.y)<0.22
+                }
+            case "VALL":
+                add("vall-castle","Above the walls","At Castle Butte, face southwest and tilt up at least 12° within 60 m of the walk.","mountain.2.fill",0,radius:60) {
+                    (217...259).contains($0.bearing) && $0.direction.y>0.2079
+                }
+                add("vall-seven","All aboard","Look southwest from the Seven Sailors walk. Use a lens below 30° within 75 m to gather the whole line.","sailboat.fill",2,radius:75) {
+                    (194...235).contains($0.bearing) && $0.fov<30 * .pi/180
+                }
+                add("vall-rooster","First call","In golden hour point north toward Rooster Butte. Look a little above the horizon within 70 m of the walk.","sunrise.fill",3,radius:70) {
+                    $0.time==1 && ($0.bearing>335 || $0.bearing<16) && $0.direction.y>0.026
+                }
+                add("vall-shelf","The road ahead","At The next climb, face west-northwest toward Moki Dugway. Zoom below 23° within 65 m of the walk and look up slightly.","road.lanes",11,radius:65) {
+                    (274...301).contains($0.bearing) && $0.fov<23 * .pi/180 && (0.03...0.21).contains($0.direction.y)
+                }
+            case "MOKI":
+                add("moki-valley","The road behind","Return the view from The shelf. Look east-southeast, zoom below 32° and tilt down a little within 70 m of the walk.","road.lanes",0,radius:70) {
+                    (93...121).contains($0.bearing) && $0.fov<32 * .pi/180 && (-0.246 ... -0.025).contains($0.direction.y)
+                }
+                add("moki-tiers","On top of the turns","Rise over Upper turns and tilt down at least 35°. Stay within 100 m of the walking start.","arrow.uturn.right",7,radius:100) {
+                    $0.direction.y < -0.5735
+                }
+                add("moki-gusts","Dust below","Choose High wind. Look east across the valley with a level horizon, within 70 m of the Red towers walk.","wind",6,radius:70) {
+                    $0.weather==1 && (68...107).contains($0.bearing) && abs($0.direction.y)<0.13
+                }
+                add("moki-beyond","All the way south","At Muley Point, frame the ridges southeast in golden hour. Keep a wide view within 85 m of the walk.","sunset.fill",11,radius:85) {
+                    $0.time==1 && (119...165).contains($0.bearing) && $0.fov>0.66
+                }
+            case "NABR":
+                add("nabr-sipapu","First opening","At Upper Sipapu Trail, turn northeast and tip down into White Canyon within 55 m of the walking start.","viewfinder",6,radius:55) {
+                    (30...67).contains($0.bearing) && $0.direction.y < -0.057
+                }
+                add("nabr-kachina","The thick span","Within 60 m of the Kachina Bridge walk, look northwest and zoom below 24°. Tilt down toward the broad crown.","binoculars.fill",8,radius:60) {
+                    (303...339).contains($0.bearing) && $0.direction.y < -0.035 && $0.fov<24 * .pi/180
+                }
+                add("nabr-owachomo","Under the ribbon","Take the walk at Under Owachomo. Within 38 m, tilt at least 34° up to put sky below the bridge.","cloud.sun.fill",11,radius:38) {
+                    $0.direction.y>0.5591
+                }
+                add("nabr-stars","The dark above","At The campground, tilt up at least 32° on a clear night. Stay within 42 m of the walk.","moon.stars.fill",3,radius:42) {
+                    $0.time==2 && $0.weather==0 && $0.direction.y>0.5299
                 }
             case "AMPH":
                 add("amph-rose","Rose at the rim","Take a wide golden-hour view southeast from the Sunset Point walk. Tilt down over the fins within 45 m.","sunrise.fill",0,radius:45) {

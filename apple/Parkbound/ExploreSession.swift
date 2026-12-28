@@ -39,7 +39,11 @@ struct ExploreStop: Sendable {
         .init(code:"AMPH",title:"Bryce Amphitheater",park:"Bryce Canyon National Park",note:"Rim Trail, Navajo Loop and the Wall of Windows"),
         .init(code:"HOGB",title:"The Hogback",park:"Grand Staircase–Escalante National Monument",note:"Scenic Byway 12, Escalante River and Calf Creek Falls"),
         .init(code:"LCYN",title:"Long Canyon",park:"Grand Staircase–Escalante National Monument",note:"The Gulch, Singing Canyon and a camp on the bench"),
-        .init(code:"BURR",title:"Burr Trail Switchbacks",park:"Capitol Reef National Park",note:"Waterpocket Fold, Strike Valley and The Post")
+        .init(code:"BURR",title:"Burr Trail Switchbacks",park:"Capitol Reef National Park",note:"Waterpocket Fold, Strike Valley and The Post"),
+        .init(code:"GOOS",title:"San Juan Rim",park:"Goosenecks State Park",note:"San Juan overlook, the east rim and the road to camp"),
+        .init(code:"VALL",title:"Valley of the Gods",park:"Bears Ears National Monument",note:"Seven Sailors, Castle Butte and the view up to Moki Dugway"),
+        .init(code:"MOKI",title:"Moki Dugway",park:"Cedar Mesa · Utah 261",note:"The switchbacks, Muley Point and the view back to the valley"),
+        .init(code:"NABR",title:"Bridge View Drive",park:"Natural Bridges National Monument",note:"Sipapu, Kachina and the walk under Owachomo Bridge")
     ]
 }
 
@@ -277,6 +281,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "GOOS": "Rim entrance"
+        case "VALL": "East entrance"
+        case "MOKI": "The foot"
+        case "NABR": "Visitor center"
         case "AMPH": "Sunset Point"
         case "HOGB": "Calf Creek"
         case "LCYN": "Wolverine Loop"
@@ -329,6 +337,10 @@ struct FieldJournal: Codable, Equatable {
         case "MEND": first=[3,0,7]; patches=["Goat Island","Coast wind","Little Lake"]
         case "PSUR": first=[2,1,9]; patches=["Bixby Creek","Sea bend","Hurricane Point"]
         case "LEOC": first=[0,4,8]; patches=["Sequit Canyon","Coast road","Camp light"]
+        case "GOOS": first=[7,3,1]; patches=["Double bend","Raven","Blue enamel"]
+        case "VALL": first=[3,0,6]; patches=["Seven sails","Red bow","Compass rose"]
+        case "MOKI": first=[5,7,3]; patches=["Rattle","Switchback","Long view"]
+        case "NABR": first=[2,11,7]; patches=["Sun cell","Star bear","Open span"]
         case "AMPH": first=[7,2,0]; patches=["Capstone","First blush","Wind stitch"]
         case "HOGB": first=[1,9,6]; patches=["River blue","Cottonwood","North needle"]
         case "LCYN": first=[2,5,7]; patches=["Deer Creek","Echo","Flipping light"]
@@ -1985,6 +1997,114 @@ extension ExploreSession {
                 letter:"My bear likes to watch the waves from the back seat. We were halfway home before I noticed how quiet he was.",
                 clue:"Look along the North Beach road beside the walking start.",
                 thanks:"He says he was saving my spot.",patch:"Bear on the beach"),
+        ],
+        "GOOS":[
+            RangerCase(site:0,kind:7,place:"Far point",icon:"book.closed.fill",
+                title:"Both sides of the river",visitor:"Tess Lin",
+                letter:"I drew the San Juan twice before it clicked that I was looking at the same river. My sketchbook has two red arrows on the cover.",
+                clue:"At Far point, check the gravel by the end of the rim road.",
+                thanks:"I joined the arrows up on the way home.",patch:"Double bend"),
+            RangerCase(site:1,kind:3,place:"High desert",icon:"binoculars.fill",
+                title:"Two black dots",visitor:"Ed Reyes",
+                letter:"I was trying to tell a bird from a bit of dust on my binoculars. I left them on the roof when we pulled away.",
+                clue:"Look on the road at High desert, before the turn toward the rim.",
+                thanks:"Both dots took off while I was cleaning the lenses.",patch:"Raven"),
+            RangerCase(site:2,kind:1,place:"The elbow",icon:"drop.fill",
+                title:"Cold water",visitor:"Lou Porter",
+                letter:"My sister and I traded seats at the elbow. I set my blue canteen down while I moved the booster.",
+                clue:"Check the inside of the bend at The elbow.",
+                thanks:"She insists the ice in it is still hers.",patch:"Blue enamel"),
+            RangerCase(site:3,kind:2,place:"Alhambra Rock",icon:"camera.fill",
+                title:"Rock or ship",visitor:"Vida Bello",
+                letter:"I took a photo of a dark shape that looks just like a ship. The camera disappeared when we packed up.",
+                clue:"At Alhambra Rock, start where the road straightens.",
+                thanks:"On the little screen I can see a mast.",patch:"Far sail"),
+            RangerCase(site:4,kind:8,place:"Rim camp",icon:"lantern.fill",
+                title:"Porch light",visitor:"Ned Hall",
+                letter:"We hung our lantern outside the tent for the last car to find us. In the morning we folded up the tent and forgot the light.",
+                clue:"Check the roadside at Rim camp, close to the tents.",
+                thanks:"It’ll go in the front seat tonight.",patch:"Campfire glow"),
+        ],
+        "VALL":[
+            RangerCase(site:0,kind:3,place:"Seven Sailors",icon:"binoculars.fill",
+                title:"Count again",visitor:"Bea King",
+                letter:"I counted six sailors. My uncle counted seven. I put down his binoculars to count on my fingers.",
+                clue:"Look beside the dirt road at Seven Sailors.",
+                thanks:"I got seven this time. Two were standing together.",patch:"Seven sails"),
+            RangerCase(site:1,kind:0,place:"Battleship Rock",icon:"sun.max.fill",
+                title:"Captain’s hat",visitor:"Aki Ito",
+                letter:"I tipped my hat to the bow of the battleship. A little whirlwind took it right out of my hand.",
+                clue:"Follow the shoulder of the road at Battleship Rock.",
+                thanks:"You can still see the little spiral of dust on the brim.",patch:"Red bow"),
+            RangerCase(site:2,kind:6,place:"The notch",icon:"safari.fill",
+                title:"Pocket north",visitor:"Ian Clarke",
+                letter:"I turned my map in my lap until the notch lined up with Castle Butte. The brass compass slid off.",
+                clue:"Go to The notch and check the tight bend under the butte.",
+                thanks:"I’ve pinned it through the map case now.",patch:"Compass rose"),
+            RangerCase(site:3,kind:10,place:"Dry wash",icon:"fork.knife",
+                title:"Lunch on the level",visitor:"Rae Wood",
+                letter:"Our whole lunch slid to one end of the tin on the descent. We stopped at the wash to put the sandwiches back together.",
+                clue:"Try the low crossing at Dry wash.",
+                thanks:"One of them came out as a triple decker.",patch:"Sandwich rock"),
+            RangerCase(site:4,kind:2,place:"The next climb",icon:"camera.fill",
+                title:"A thin white line",visitor:"Noor Patel",
+                letter:"I zoomed in on a pale line near the top of the mesa. I think it’s the road we take next. My red camera is still back there.",
+                clue:"Look along The next climb where the dirt road faces Cedar Mesa.",
+                thanks:"It’s a road, all right. I can count the turns.",patch:"Shelf road"),
+        ],
+        "MOKI":[
+            RangerCase(site:0,kind:5,place:"End of the pavement",icon:"cup.and.saucer.fill",
+                title:"Last smooth mile",visitor:"Gil Chen",
+                letter:"My mug rattled out of its holder the instant we left the pavement. There’s a chip on the handle shaped like a tooth.",
+                clue:"Start at End of the pavement and look where the surface changes.",
+                thanks:"A second chip. Now it’s smiling.",patch:"Rattle"),
+            RangerCase(site:1,kind:7,place:"Across the face",icon:"book.closed.fill",
+                title:"One more bend",visitor:"Wes Rose",
+                letter:"I’ve been drawing each turn in a single line. I put my book down halfway across the cliff to sharpen my pencil.",
+                clue:"Check the road at Across the face, between the bends.",
+                thanks:"It takes three pages to get to the top.",patch:"Switchback"),
+            RangerCase(site:2,kind:3,place:"Red towers",icon:"binoculars.fill",
+                title:"Looking back",visitor:"Ada Moss",
+                letter:"I could still make out a tower from this morning’s drive. My binoculars went missing when I called everyone over.",
+                clue:"Take Red towers and check the gravel on the shelf.",
+                thanks:"I can see the first place we stopped.",patch:"Long view"),
+            RangerCase(site:3,kind:9,place:"Cedar Mesa",icon:"snowflake",
+                title:"Bigger sky",visitor:"Ellis Vega",
+                letter:"I put on a knit cap for the breeze at the top. My hair came down the other side full of static and no hat.",
+                clue:"Check the top of the grade at Cedar Mesa.",
+                thanks:"My brother can stop calling me a tumbleweed now.",patch:"Mesa wind"),
+            RangerCase(site:4,kind:4,place:"Muley Point",icon:"backpack.fill",
+                title:"Dusty straps",visitor:"Mira Boone",
+                letter:"I sat on my rain pack to watch the light move across the river. Two dusty stripes on the straps will tell you it’s mine.",
+                clue:"Look along the turn at Muley Point, near the start of the walk.",
+                thanks:"A little dust came home with us after all.",patch:"Muley blue"),
+        ],
+        "NABR":[
+            RangerCase(site:0,kind:2,place:"Solar trail",icon:"camera.fill",
+                title:"Sun catcher",visitor:"Joy Bell",
+                letter:"I tried to get the sun and its reflection in the same frame. I left my little red camera beside the path.",
+                clue:"Choose Solar trail. Check near the parking loop by the visitor center.",
+                thanks:"The second sun came out purple.",patch:"Sun cell"),
+            RangerCase(site:1,kind:11,place:"The campground",icon:"teddybear.fill",
+                title:"Night watch",visitor:"Lee, age eight",
+                letter:"Bear was in charge of the tent while we counted stars. I forgot to tell him his shift was over.",
+                clue:"At The campground, check the loop near the tents.",
+                thanks:"He’s off duty till the next trip.",patch:"Star bear"),
+            RangerCase(site:2,kind:7,place:"Sipapu Bridge",icon:"book.closed.fill",
+                title:"The missing line",visitor:"Sol Diaz",
+                letter:"I kept drawing the top of Sipapu and erasing the part underneath. I left the book when we went for a closer look.",
+                clue:"At Sipapu Bridge, check the turn on Bridge View Drive.",
+                thanks:"I left the blank part alone. Now it looks right.",patch:"Open span"),
+            RangerCase(site:3,kind:1,place:"Kachina Bridge",icon:"drop.fill",
+                title:"A blue speck",visitor:"Ren Young",
+                letter:"We traded packs at the second bridge. I remember the blue bottle rolling away as the zipper opened.",
+                clue:"Try the road beside the Kachina Bridge turn.",
+                thanks:"There’s still a tiny bit of ice in it.",patch:"Cold spring"),
+            RangerCase(site:4,kind:0,place:"Under Owachomo",icon:"sun.max.fill",
+                title:"A sliver of shade",visitor:"Kit Gray",
+                letter:"I put my hat down to look straight up at the thinnest bridge. I got all the way back to the car before I missed it.",
+                clue:"At Under Owachomo, check the roadside by the trail entrance.",
+                thanks:"I’ve stitched a chin strap onto it.",patch:"Stone thread"),
         ],
         "AMPH":[
             RangerCase(site:0,kind:7,place:"Thor’s Hammer",icon:"book.closed.fill",

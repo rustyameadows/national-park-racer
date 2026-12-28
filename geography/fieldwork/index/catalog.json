@@ -35,7 +35,51 @@
       "evidence": "geography/fieldwork/cedar-mesa/README.md",
       "detail": "web/gpu/parks/cedar/README.md",
       "groups": ["common", "explore", "streamed", "desert", "cedar", "cartography"],
-      "aliases": ["Moki Dugway", "Moki Ascent", "Muley Point", "Valley of the Gods", "Castle Butte", "UT 261", "Rooster Butte", "Mokee Dugway", "Moki", "Moqui Dugway", "Mugwee Dugway", "Valley East", "Dugway Summit", "Southern Loop", "Utah", "Valley of the Gods East", "Moki Dugway Summit", "Valley of the Gods Southern Loop"]
+      "aliases": ["Valley East", "Dugway Summit", "Southern Loop", "Utah", "Valley of the Gods East", "Valley of the Gods Southern Loop"]
+    },
+    "GOOS": {
+      "name": "Goosenecks State Park",
+      "race": "San Juan Rim",
+      "explore": "San Juan Rim",
+      "district": "GOOS",
+      "area": "goosenecks",
+      "evidence": "docs/road-trips/research/goosenecks/brief.md",
+      "detail": "web/gpu/parks/canyon_country/README.md",
+      "groups": ["common", "race", "canyon-country", "cartography", "goosenecks"],
+      "aliases": ["Goosenecks", "San Juan River", "UT 316", "Gooseneck", "Alhambra Rock", "East rim"]
+    },
+    "VALL": {
+      "name": "Bears Ears National Monument",
+      "race": "Valley of the Gods",
+      "explore": "Valley of the Gods",
+      "district": "VALL",
+      "area": "valley-of-the-gods",
+      "evidence": "docs/road-trips/research/valley-of-the-gods/brief.md",
+      "detail": "web/gpu/parks/canyon_country/README.md",
+      "groups": ["common", "race", "canyon-country", "cartography", "valley-of-the-gods"],
+      "aliases": ["Valley of Gods", "Castle Butte", "Seven Sailors", "Rooster Butte", "Battleship Rock", "Valley of the Gods Road", "Bears Ears", "Lady in a Bathtub"]
+    },
+    "MOKI": {
+      "name": "Cedar Mesa · UT 261",
+      "race": "Moki Dugway",
+      "explore": "Moki Dugway",
+      "district": "MOKI",
+      "area": "moki-dugway",
+      "evidence": "docs/road-trips/research/moki-dugway/brief.md",
+      "detail": "web/gpu/parks/canyon_country/README.md",
+      "groups": ["common", "race", "canyon-country", "cartography", "moki-dugway"],
+      "aliases": ["Mokee Dugway", "Moki", "UT 261", "Muley Point", "Mulley Point", "Cedar Mesa switchbacks", "Moqui Dugway", "Mugwee Dugway", "Moki Ascent", "Moki Dugway Summit", "Utah State Route 261"]
+    },
+    "NABR": {
+      "name": "Natural Bridges National Monument",
+      "race": "Bridge View Drive",
+      "explore": "Bridge View Drive",
+      "district": "NABR",
+      "area": "natural-bridges",
+      "evidence": "docs/road-trips/research/natural-bridges/brief.md",
+      "detail": "web/gpu/parks/canyon_country/README.md",
+      "groups": ["common", "race", "canyon-country", "cartography", "natural-bridges"],
+      "aliases": ["Natural Bridges", "Sipapu", "Owachomo", "Kachina", "White Canyon", "Armstrong Canyon", "Sipapu Bridge", "Owachomo Bridge", "Kachina Bridge"]
     },
     "AMBO": {
       "name": "Amboy Crater",
@@ -387,6 +431,26 @@
     }
   },
   "groups": {
+    "canyon-country": {
+      "read": ["geography/fieldwork/canyon-country/README.md", "docs/road-trips/research/trip/canyon-country/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/canyon_country/README.md", "geography/fieldwork/canyon-country/plates/README.md", "geography/fieldwork/cedar-mesa/README.md"],
+      "build": ["geography/fieldwork/canyon-country/*.py", "geography/fieldwork/canyon-country/requirements.txt", "web/gpu/parks/canyon_country/*.py", "web/gpu/parks/canyon_country/requirements.txt", "web/gpu/parks/canyon_country/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/botany.py", "web/gpu/parks/island_time/furniture.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/CountrySurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift", "apple/Renderer/CanyonCountry.h"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/CanyonCountry4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "evidence": ["geography/fieldwork/canyon-country/study.json", "geography/fieldwork/canyon-country/data/*", "geography/fieldwork/canyon-country/profiles/*", "geography/fieldwork/canyon-country/maps/{area}*", "geography/fieldwork/canyon-country/maps/network.geojson", "geography/fieldwork/canyon-country/maps/layers.json", "geography/fieldwork/canyon-country/imagery/*.json", "geography/fieldwork/canyon-country/terrain/grids.json", "geography/fieldwork/canyon-country/maps/mes-*.webp", "geography/fieldwork/canyon-country/imagery/*.tif", "geography/fieldwork/canyon-country/imagery/mes-*.webp", "geography/fieldwork/canyon-country/terrain/mes-*", "geography/fieldwork/cedar-mesa/*.json"],
+      "bible": ["bible/measurements/country-lines.json"]
+    },
+    "goosenecks": {
+      "evidence": ["geography/fieldwork/canyon-country/plates/go*.webp"]
+    },
+    "valley-of-the-gods": {
+      "evidence": ["geography/fieldwork/canyon-country/plates/va*.webp"]
+    },
+    "moki-dugway": {
+      "evidence": ["geography/fieldwork/canyon-country/plates/du*.webp"]
+    },
+    "natural-bridges": {
+      "evidence": ["geography/fieldwork/canyon-country/plates/br*.webp", "geography/fieldwork/canyon-country/terrain/returns/*.npz"]
+    },
     "staircase": {
       "read": ["geography/fieldwork/grand-staircase/README.md", "docs/road-trips/research/trip/grand-staircase/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/staircase/README.md", "geography/fieldwork/grand-staircase/plates/README.md"],
       "build": ["geography/fieldwork/grand-staircase/*.py", "geography/fieldwork/grand-staircase/requirements.txt", "web/gpu/parks/staircase/*.py", "web/gpu/parks/staircase/requirements.txt", "web/gpu/parks/staircase/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/botany.py", "web/gpu/parks/island_time/furniture.py"],

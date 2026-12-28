@@ -1,4 +1,4 @@
-# Park data coverage · Mac 0.14.0
+# Park data coverage · Mac 0.15.0
 
 ## Districts in this build
 
@@ -30,6 +30,16 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Chisos Basin | CHIS | 15 | 4 | 167,743 | 70.45 | 6.28 |
 | Ross Maxwell Scenic Drive | ROSS | 15 | 4 | 133,246 | 55.96 | 7.82 |
 | Santa Elena Canyon | ELEN | 15 | 4 | 560,569 | 235.44 | 7.95 |
+| Goosenecks State Park | GOOS | 17 | 4 | 68,811 | 28.90 | 4.25 |
+| Valley of the Gods | VALL | 17 | 4 | 71,497 | 30.03 | 14.78 |
+| Moki Dugway | MOKI | 17 | 4 | 70,520 | 29.62 | 5.14 |
+| Natural Bridges National Monument | NABR | 17 | 4 | 69,074 | 29.01 | 9.10 |
+
+## Canyon Country
+
+The [San Juan County survey](../geography/fieldwork/canyon-country/README.md) extends the original Cedar Mesa frame in EPSG:26912. Four local stages use [measured road profiles](../bible/measurements/country-lines.json) on one Explore landscape. Separate starts, letters, photographs and stamps distinguish the four entrances. The San Juan channel follows the summer aerial coverage. The bridges use lidar profiles across the crowns, cross-sections fitted to published dimensions and a second walking surface under the rock.
+
+[Build and verify](../web/gpu/parks/canyon_country/README.md) covers the 6,723 two-metre terrain tiles, 30 roads and paths, 40 foot starts, 16 guides and both sunrise sequences. [CountrySurveys.bin](Assets/CountrySurveys.bin) supplies the four terrain previews at the desk. Check the signed app with `--require-canyon-country`.
 
 ## The Grand Staircase
 
@@ -79,7 +89,7 @@ See the [Mojave field record](../geography/fieldwork/mojave/README.md) for surve
 
 ## Cedar Mesa and Valley of the Gods
 
-The [Cedar Mesa field record](../geography/fieldwork/cedar-mesa/README.md) documents the coordinate system, source surveys, dated sign lettering and the limits of the height field. Ten guided paths share 192,375 samples across 80.79 km of driving, including overlapping segments and opposite directions. The native atlas has five named landmarks. This is one Explore district. The remaining Utah proposals and a Canyon Country race cup are outside this release.
+The [Cedar Mesa field record](../geography/fieldwork/cedar-mesa/README.md) documents the coordinate system, source surveys, dated sign lettering and the limits of the height field. Ten guided paths share 192,375 samples across 80.79 km of driving, including overlapping segments and opposite directions. The native atlas has five named landmarks. The original district keeps its own journal, ten starts and return points. Trip 03 uses the expanded Canyon Country landscape above.
 
 On arrival the Metal renderer loads the far skyline and all 14 detailed landmarks alongside the first ground patch. It keeps those meshes resident so driving through a terrain boundary cannot swap a cliff or a fin for a different silhouette. Large meshes are split into sections for visibility checks. [CedarMesa.h](Renderer/CedarMesa.h) adapts the sandstone, atmosphere, road material, survey masks, optical clouds and plant shading from the shared Cedar shader. The terrain heights use a 1,500 m vertical origin. Do not apply the Joshua Tree inserts or their edge blending here.
 

@@ -67,21 +67,27 @@
       "stops": [
         {
           "id": "goosenecks",
-          "name": "Goosenecks State Park"
+          "name": "Goosenecks State Park",
+          "race": "GOOS",
+          "explore": "GOOS"
         },
         {
           "id": "valley-of-the-gods",
           "name": "Valley of the Gods",
-          "explore": "VOGS"
+          "race": "VALL",
+          "explore": "VALL"
         },
         {
           "id": "moki-dugway",
           "name": "Moki Dugway",
-          "explore": "VOGS"
+          "race": "MOKI",
+          "explore": "MOKI"
         },
         {
           "id": "natural-bridges",
-          "name": "Natural Bridges National Monument"
+          "name": "Natural Bridges National Monument",
+          "race": "NABR",
+          "explore": "NABR"
         }
       ]
     },

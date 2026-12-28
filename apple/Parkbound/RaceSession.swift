@@ -1603,6 +1603,65 @@ struct RaceScenic {
     let eye, target: SIMD3<Float>
     let fov: Float
 
+    // Survey metres in the common Cedar Mesa frame. Follow the centreline
+    // through a shot, or hold a line between two fixed points at a landmark.
+    // Film the bridges *from* the canyon. The race stays on Bridge View Drive.
+    private struct Rail {
+        let start, end: Double
+        let a, b, aim: SIMD3<Float>
+        let fov: Float
+        let fixed: Bool
+        init(_ start: Double, _ end: Double, _ a: SIMD3<Float>, _ b: SIMD3<Float>,
+             _ aim: SIMD3<Float>, _ fov: Float, fixed: Bool = false) {
+            self.start=start
+            self.end=end
+            self.a=a
+            self.b=b
+            self.aim=aim
+            self.fov=fov
+            self.fixed=fixed
+        }
+        func shot(_ t: Double, _ scale: Float, center: SIMD3<Float> = .zero) -> RaceScenic {
+            let f=Float(ease(start,end,t))
+            let base=fixed ? SIMD3<Float>.zero:center
+            return RaceScenic(eye:base+(a+(b-a)*f)*scale, target:base+aim*scale, fov:fov)
+        }
+    }
+    private static let passes: [String: [Rail]] = [
+        "GOOS": [
+            Rail(153,296,SIMD3(18,8,35),SIMD3(-17,18,29),SIMD3(-5,1,1),46),
+            Rail(2871,3024,SIMD3(24,12,-31),SIMD3(17,29,-54),SIMD3(-4,-3,6),52),
+            Rail(3531,3700,SIMD3(32,23,-18),SIMD3(57,38,-3),SIMD3(-7,-6,4),55)
+        ],
+        "VALL": [
+            Rail(86,234,SIMD3(43,10,-12),SIMD3(36,6,-17),SIMD3(-8,10,2),51),
+            Rail(8187,8369,SIMD3(-31,8,-4),SIMD3(-27,4,11),SIMD3(6,2,-1),43),
+            Rail(13284,13475,SIMD3(32,3,9),SIMD3(46,8,11),SIMD3(-21,5,-5),33)
+        ],
+        "MOKI": [
+            Rail(1156,1328,SIMD3(15,8,26),SIMD3(31,23,35),SIMD3(-5,2,3),48),
+            Rail(2974,3147,SIMD3(207,341,288),SIMD3(205,351,267),SIMD3(645,237,564),39,fixed:true)
+        ],
+        "NABR": [
+            Rail(864,1018,SIMD3(-6656,305,-37657),SIMD3(-6668,297,-37668),SIMD3(-6757,296,-37674),47,fixed:true),
+            Rail(5440,5610,SIMD3(-8467,226,-35955),SIMD3(-8479,231,-35963),SIMD3(-8472,250,-35899),58,fixed:true),
+            Rail(8597,8767,SIMD3(-6941,341,-34015),SIMD3(-6960,344,-34026),SIMD3(-6954,325,-33932),37,fixed:true)
+        ]
+    ]
+    private static let arrivals: [String: Rail] = [
+        "GOOS": Rail(1.36,3.07,SIMD3(1251,44,11283),SIMD3(1225,66,11295),SIMD3(638,-215,12169),52),
+        "VALL": Rail(1.36,3.07,SIMD3(2027,91,801),SIMD3(2008,96,793),SIMD3(199,284,234),22),
+        "MOKI": Rail(1.36,3.07,SIMD3(569,418,313),SIMD3(519,421,285),SIMD3(-56,231,229),47),
+        "NABR": Rail(1.36,3.07,SIMD3(-6972,317,-33858),SIMD3(-6962,315,-33869),SIMD3(-6954,326,-33932),43)
+    ]
+
+    static func hasArrival(_ code: String) -> Bool { arrivals[code] != nil }
+
+    static func arrival(_ route: RaceRoute, _ seconds: Double) -> RaceScenic? {
+        guard let camera=arrivals[route.code], seconds>=camera.start else { return nil }
+        return camera.shot(seconds,Float(route.scale))
+    }
+
     private struct Overlook {
         let start, end: Double
         let look: SIMD3<Float>
@@ -1635,13 +1694,7 @@ struct RaceScenic {
     static func shot(_ route: RaceRoute, _ d: Double, path: Int, anchor: SIMD3<Float>, continuous: Bool = false) -> RaceScenic? {
         guard d >= 0 && d < route.length else { return nil }
         let up = SIMD3<Float>(0, 1, 0)
-        // The Joshua Tree and Bryce camera rails use metres on the original
-        // survey. Rounding to a row makes the camera stop between samples.
-        let row = d / route.step, i = min(route.gps.count - 1,Int(row))
-        var gps = route.gps[i]
-        if continuous && i+1 < route.gps.count {
-            gps += (route.gps[i+1]-gps)*(row-Double(i))
-        }
+        let gps = route.surveyMetres(at:d,continuous:continuous)
         func cut(_ eye: SIMD3<Float>, _ target: SIMD3<Float>, _ fov: Float) -> RaceScenic {
             RaceScenic(eye: eye, target: target, fov: fov)
         }
@@ -1704,6 +1757,16 @@ struct RaceScenic {
         let metres=d/route.scale
         let scale=Float(route.scale)
         let center=route.point(d)
+        if route.code=="MOKI", (3848.0..<3997.0).contains(gps) {
+            // The upper rise is nearly the same value as the gravel.
+            // Look back along the approach with the drop beyond it.
+            let t=ease(3848,3997,gps)
+            let eye=route.point(d+(15+10*t)*route.scale,lane:-2,y:(4+4*t)*route.scale)
+            return cut(eye,center+up*1.6*scale,48)
+        }
+        if let rails=passes[route.code] {
+            return rails.first { ($0.start..<$0.end).contains(gps) }?.shot(gps,scale,center:center)
+        }
         // Track the line across the Escalante. Fall away from the crest,
         // leaving enough room for the road to read on both sides.
         if route.code=="HOGB" {

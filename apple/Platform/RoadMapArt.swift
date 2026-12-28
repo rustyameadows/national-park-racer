@@ -115,7 +115,9 @@ struct RoadMarker {
         for (i,pin) in pins.enumerated() {
             let at=projection(pin.point)
             var center=at
-            for ring in 0..<7 {
+            // Search beyond the first six rings when southeast Utah,
+            // Arizona and the Mojave share one national map.
+            for ring in 0..<(route == nil ? 14:7) {
                 let count=max(1,ring*8)
                 var found=false
                 for j in 0..<count {
@@ -137,6 +139,15 @@ struct RoadMarker {
             let label=site?.title ?? RoadRegion.all[route].names[marker.index]
             let width=max(Double(label.count)*7.65+25,Double(site?.area.count ?? 0)*6.5+20)
             let height=site == nil ? 28.0 : 46.0, p=marker.center
+            if let site, site.canyonCountry {
+                // The drive doubles back to the southwest at Moki.
+                // Alternate captions so both gravel roads stay visible.
+                let west=site == .moki || site == .goosenecks
+                let x=west ? p.x-width-30 : p.x+30
+                let box=CGRect(x:x,y:p.y-height/2,width:width,height:height)
+                labeled.append(RoadMarker(index:marker.index,anchor:marker.anchor,center:p,label:label,box:box))
+                continue
+            }
             // Three shields on the same bench. Hang the park names off
             // either side of the ridge, leaving the chain of turns visible.
             if let site, site.staircase {
@@ -325,7 +336,7 @@ struct RoadMarker {
         let features:[[(Double,Double,String)]] = [
             [(-118.55,35.73,"Sierra Nevada"),(-114.98,36.13,"Las Vegas"),(-114.93,34.93,"Mojave Desert"),(-116.92,33.76,"Palm Springs")],
             [(-122.42,37.77,"San Francisco"),(-117.19,34.06,"Los Angeles"),(-119.45,37.92,"Sierra Nevada"),(-127.3,36.9,"Pacific Ocean")],
-            [(-109.57,37.6,"Blanding"),(-109.54,37.28,"Bluff"),(-110.2,37.46,"Cedar Mesa"),(-110.2,37.08,"San Juan River")],
+            [(-109.57,37.622,"Blanding"),(-109.55,37.36,"Comb Ridge"),(-110.2,37.46,"Cedar Mesa"),(-110.2,37.08,"San Juan River")],
             [(-112.01,38.06,"Dixie National Forest"),(-111.6,37.77,"Escalante"),(-111.22,37.53,"Escalante Canyons"),(-110.90,38.10,"Capitol Reef")],
             [(-123.36,48.43,"Victoria"),(-122.33,47.6,"Seattle"),(-124.31,48.34,"Strait of Juan de Fuca"),(-120.91,48.06,"Cascades")],
             [(-80.05,38.1,"West Virginia"),(-79.32,36.48,"Piedmont"),(-82.55,35.60,"Asheville"),(-84.35,36.55,"Tennessee")],
@@ -342,6 +353,9 @@ struct RoadMarker {
             if region.id=="grand-staircase", name=="Escalante" {
                 dot(&c,deep,p,3)
                 text(&c,name,P(x:p.x,y:p.y+20),deep.opacity(0.82),14,italic:true)
+            } else if region.id=="canyon-country", name=="Blanding" || name=="Comb Ridge" {
+                // Leave the two Utah captions below these place names on both map layers.
+                text(&c,name,P(x:p.x,y:p.y-(name=="Blanding" ? 19 : 12)),deep.opacity(0.82),14,italic:true)
             } else if region.id=="california-dreamin", name=="San Francisco" {
                 dot(&c,deep,p,3)
                 text(&c,name,P(x:p.x-69,y:p.y),deep.opacity(0.82),14,italic:true)

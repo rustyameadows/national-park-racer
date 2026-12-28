@@ -338,7 +338,7 @@ final class Renderer {
                 }
                 habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
                 canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
-                if district.isArizona || district.isCalifornia || district.isStaircase {
+                if district.isArizona || district.isCalifornia || district.isUtahPlateau {
                     guard let light = $0.manifest.geometry["flanks"] else {
                         throw ParkContentError.invalid("Missing wall light for "+code)
                     }
@@ -371,6 +371,13 @@ final class Renderer {
                 basalt = try pattern(assets.content.load(relief), "Kīlauea • Basalt")
                 strata = try pattern(assets.content.load(outcrops), "Kīlauea • Measured slopes", size: 2560)
                 summit = try pattern(assets.content.load(flows), "Halemaʻumaʻu • April relief", size: 2980, rows: 2260)
+            } else if DesertDistrict.find(code)?.isCanyonCountry == true {
+                guard let slopes = $0.manifest.geometry["ledges"] else {
+                    throw ParkContentError.invalid("Missing local cliff lighting for " + code)
+                }
+                basalt = fabric
+                strata = fabric
+                summit = try pattern(assets.content.load(slopes), "Cedar Mesa • Cliffs and shade", size: 4096, rows: 2048)
             } else {
                 basalt = fabric
                 strata = fabric
@@ -461,7 +468,7 @@ final class Renderer {
         let projection = camera.sight?.orthoWidth.map {
             // Fit the entire relief between the near and far planes, from
             // rim to riverbed or from the Coast Ranges to the Pacific.
-            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR"].contains(ground.code) ? 3600 : 1000)
+            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR","GOOS","VALL","MOKI","NABR"].contains(ground.code) ? 3600 : 1000)
         } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))

@@ -219,10 +219,11 @@ import ImageIO
         }
     }
 
-    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false, canyon:Bool=false, california:Bool=false, staircase:Bool=false) throws {
+    static func checkStages(_ dir:URL, ridge:Bool=false, island:Bool=false, bend:Bool=false, canyon:Bool=false, california:Bool=false, staircase:Bool=false, mesa:Bool=false) throws {
         var sections=[String](),split=[String]()
         let courses: [(String,Int)]
-        if staircase { courses = [("BRCA",8),("HOGB",9),("LCYN",9),("BURR",9)] }
+        if mesa { courses = [("GOOS",8),("VALL",10),("MOKI",10),("NABR",10)] }
+        else if staircase { courses = [("BRCA",8),("HOGB",9),("LCYN",9),("BURR",9)] }
         else if california { courses = [("REDW",8),("MEND",8),("PSUR",10),("LEOC",11)] }
         else if canyon { courses = [("WACA",7),("SUCR",8),("WUPA",7),("GRCA",7)] }
         else if bend { courses = [("BOQU",7),("CHIS",7),("ROSS",6),("ELEN",7)] }
@@ -242,6 +243,11 @@ import ImageIO
             if code=="HOGB" { sections+=["River","River-Drive","Crest","Crest-Drive"].map { code+"-"+$0 } }
             if code=="LCYN" { sections+=["Narrows","Narrows-Drive","Wingate","Wingate-Drive"].map { code+"-"+$0 } }
             if code=="BURR" { sections+=["Lip","Lip-Drive","Return","Return-Drive","Shelf","Shelf-Drive","Flag","Climb","Fold"].map { code+"-"+$0 } }
+            if let cuts=["GOOS":["Elbow","Overlook","Rim"],"VALL":["Castle","Wash","Shelf"],
+                         "MOKI":["FirstTurn","Valley","Cap"],"NABR":["Sipapu","Kachina","Owachomo"]][code] {
+                sections+=cuts.flatMap { [code+"-"+$0,code+"-"+$0+"-Drive"] }
+                sections+=["Flag","Climb","Arrival"].map { code+"-"+$0 }
+            }
             let names = ["BRCA","ABBT","GRSM","AKAK","HILO","SUCR","REDW","MEND"].contains(code)
                 ? ["Grid","Lap","FirstFinish","Flag","Finish"]:["Grid","Lead","Separated","FirstFinish","Results"]
             split += names.map { "Split-"+code+"-"+$0 }
@@ -268,7 +274,8 @@ import ImageIO
                                   "BOQU":(15,16),"CHIS":(15,16),"ROSS":(15,16),"ELEN":(15,16),
                                   "WACA":(15,16),"BONI":(15,16),"WUPA":(15,16),"GRCA":(15,16),
                                   "BALD":(15,16),"MEND":(15,16),"PSUR":(18,19),"LEOC":(18,19),
-                                  "AMPH":(17,18),"HOGB":(17,18),"LCYN":(17,18),"BURR":(17,18)][code] else {
+                                  "AMPH":(17,18),"HOGB":(17,18),"LCYN":(17,18),"BURR":(17,18),
+                                  "GOOS":(17,19),"VALL":(17,19),"MOKI":(17,19),"NABR":(17,20)][code] else {
             throw Failure("Unknown district "+code)
         }
         var names = code == "VOGS" ? ["Cedar-Passport","Rooster-Roll","Rooster-Air"]:[code+"-Stamp",code+"-Passport"]
@@ -278,13 +285,18 @@ import ImageIO
             let variants=["Night","Golden","Local","Rain","Snow"]
             if i<starts {
                 names += ["Drive","HUD","Atlas","Menu"].map { prefix+$0 }
-                if ["BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR"].contains(code), i>=starts-4 { names.append(prefix+"Guide") }
+                if ["BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR",
+                    "GOOS","VALL","MOKI","NABR"].contains(code), i>=starts-4 { names.append(prefix+"Guide") }
                 let walks=["WACA":[8,9,10],"BONI":[4,5],"GRCA":[6,7,9,10],
                            "BALD":[1,2,3,4,7],"MEND":[1,2,3,5,9,10],"PSUR":[1,4,7,10,11,12],"LEOC":[5,7,9,10,11,12,13],
                            "AMPH":[0,1,2,3,4,5,6,7,8,9,10,12],
                            "HOGB":[0,2,3,5,6,8,9,10,11],
                            "LCYN":[0,2,3,4,5,6,7,8,12],
-                           "BURR":[0,1,3,4,5,6,8,10,11]]
+                           "BURR":[0,1,3,4,5,6,8,10,11],
+                           "GOOS":[0,1,2,6,7,8,9,10,11],
+                           "VALL":[0,1,2,3,5,6,7,8,9,11,12],
+                           "MOKI":[0,1,3,4,5,6,7,8,9,11],
+                           "NABR":[0,1,2,3,5,6,8,9,10,11]]
                 if walks[code]?.contains(i)==true { names.append(prefix+"Walk") }
                 names += variants.map { prefix+"Road-"+$0 }
             }
@@ -383,6 +395,10 @@ import ImageIO
             try checkFrames(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),Array(CommandLine.arguments.dropFirst(3)))
             return
         }
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--canyon-country" {
+            try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),mesa:true)
+            return
+        }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--grand-staircase" {
             try checkStages(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true),staircase:true)
             return
@@ -424,18 +440,20 @@ import ImageIO
         let island=series=="--island-film"
         let texas=series=="--texas-film"
         let staircase=series=="--staircase-film"
-        let fourStops=series=="--california-film" || staircase
+        let country=series=="--mesa-film"
+        let fourStops=series=="--california-film" || staircase || country
         let canyon=series=="--canyon-film"
-        let sunrise=series=="--sunrise-film"
+        let rim=series=="--rim-film"
+        let sunrise=series=="--sunrise-film" || rim
         let approach=series=="--grandview-film"
         let ridge=series=="--ridge-film" || island || texas || canyon || fourStops || sunrise || approach
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film, --canyon-film, --california-film, --staircase-film, --sunrise-film or --grandview-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film, --canyon-film, --california-film, --staircase-film, --mesa-film, --rim-film, --sunrise-film or --grandview-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         var expected=(sunrise ? 16 : fourStops || canyon ? 12 : ridge ? 10 : desert ? 24 : 11)*60
-        let file = sunrise ? "Slickrock-Sunrise.mp4" : staircase ? "Grand-Staircase.mp4" : fourStops ? "California-Dreamin.mp4" : approach ? "Grandview-score.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        let file = rim ? "Rim-Sunrise.mp4" : country ? "Canyon-Country.mp4" : sunrise ? "Slickrock-Sunrise.mp4" : staircase ? "Grand-Staircase.mp4" : fourStops ? "California-Dreamin.mp4" : approach ? "Grandview-score.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
         if approach {
             let distances=try JSONDecoder().decode([Double].self,from:Data(contentsOf:dir.appendingPathComponent("Grandview.json")))

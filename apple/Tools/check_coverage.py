@@ -162,7 +162,7 @@ def check_aux(a, resources, errors):
     return verified
 
 
-def check_ridge(a, resources, errors, require_blue, require_island, require_bend, require_arizona, require_california, require_staircase):
+def check_ridge(a, resources, errors, require_blue, require_island, require_bend, require_arizona, require_california, require_staircase, require_country):
     """Match the decoded guide, timing and banking data, plus the atlas and pins."""
     repo = a.HERE.parents[1]
     bundle = resources / "bundles"
@@ -187,7 +187,7 @@ def check_ridge(a, resources, errors, require_blue, require_island, require_bend
             chart(routes / (code+".json"), race["profile"])
             match(routes / (code+".dat"), stage_ridge.unpack(a.BUNDLES, race["trace"]))
             match(routes / (code+"-bank.dat"), stage_ridge.unpack(a.BUNDLES, race["bank"]))
-        include_art = (require_staircase if tag in a.STAIRCASE else require_california if tag in a.CALIFORNIA else require_arizona if tag in a.ARIZONA else require_bend if tag in a.BIG_BEND
+        include_art = (require_country if tag in a.CANYON_COUNTRY else require_staircase if tag in a.STAIRCASE else require_california if tag in a.CALIFORNIA else require_arizona if tag in a.ARIZONA else require_bend if tag in a.BIG_BEND
                        else require_island if tag in a.ISLANDS else require_blue)
         if include_art:
             art = repo / "web/ui/art"
@@ -202,8 +202,9 @@ def check_ridge(a, resources, errors, require_blue, require_island, require_bend
     match(resources / "BigBendSurveys.bin", (repo / "apple/Assets/BigBendSurveys.bin").read_bytes())
     match(resources / "ArizonaSurveys.bin", (repo / "apple/Assets/ArizonaSurveys.bin").read_bytes())
     match(resources / "CaliforniaSurveys.bin", (repo / "apple/Assets/CaliforniaSurveys.bin").read_bytes())
+    match(resources / "CountrySurveys.bin", (repo / "apple/Assets/CountrySurveys.bin").read_bytes())
     match(resources / "StaircaseSurveys.bin", (repo / "apple/Assets/StaircaseSurveys.bin").read_bytes())
-    if require_blue or require_island or require_bend or require_arizona or require_california or require_staircase:
+    if require_blue or require_island or require_bend or require_arizona or require_california or require_staircase or require_country:
         clips = ["ridge_flow.m4a","ridge_shore.m4a","road.wav","sand.wav","wash_run.wav","snow_run.wav"]
         if require_island:
             clips.extend(["island_surf.m4a","island_vents.m4a"])
@@ -418,7 +419,7 @@ def audit(args):
         requested.extend(STAGES)
     regional = check_region(args.repo.resolve(), bundle, rows, errors, requested) if requested else {}
     districts = check_ridge(a, resources, errors, args.require_blue_ridge, args.require_island_time,
-                            args.require_big_bend, args.require_grand_canyon, args.require_california, args.require_grand_staircase)
+                            args.require_big_bend, args.require_grand_canyon, args.require_california, args.require_grand_staircase, args.require_canyon_country)
     def series(name, tags):
         entries = {tag.removesuffix("-ridge"):districts[tag.removesuffix("-ridge")] for tag in tags}
         total = sum(v["race_m"] is not None for v in entries.values())
@@ -432,6 +433,7 @@ def audit(args):
     arizona = series("Grand Canyon Country", a.ARIZONA)
     california = series("California Dreamin’", a.CALIFORNIA)
     staircase = series("The Grand Staircase", a.STAIRCASE)
+    country = series("Canyon Country", a.CANYON_COUNTRY)
     aux = check_aux(a, resources, errors)
     print(f"Matched {len(aux)}/41 derivatives (18 race traces, 3 stage profiles, 18 visit files and 2 PNGs).")
     if args.require_full and (native != source_set or any(row["app_sha256"] != row["source_sha256"] for row in rows.values())):
@@ -449,6 +451,7 @@ def audit(args):
         report["big_bend"] = texas
         report["grand_canyon"] = arizona
         report["california"] = california
+        report["canyon_country"] = country
         report["grand_staircase"] = staircase
         if "JOTR" in regional:
             report["joshua_tree"] = regional["JOTR"]
@@ -486,6 +489,7 @@ if __name__ == "__main__":
     ap.add_argument("--require-blue-ridge", action="store_true", help="Also match every ridge card and surface and water clip")
     ap.add_argument("--require-big-bend", action="store_true", help="Match every Texas card, terrain preview, surface and river sound")
     ap.add_argument("--require-island-time", action="store_true", help="Match every Island Time card, surface, surf and vent clip")
+    ap.add_argument("--require-canyon-country", action="store_true", help="Match all four Canyon Country stages and Explore cards")
     ap.add_argument("--require-grand-staircase", action="store_true", help="Match the four Utah destinations, visits, relief and sounds")
     ap.add_argument("--require-california", action="store_true", help="Match the California cards, preview terrain and road sounds")
     ap.add_argument("--require-grand-canyon", action="store_true", help="Match every Grand Canyon Country card, terrain preview, surface sound and finish cue")

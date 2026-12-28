@@ -1,5 +1,7 @@
 # The Mojave, three ways
 
+[Mojave Madness](../../../docs/road-trips/research/trip/mojave-madness/brief.md) opens with [Hidden Valley in Joshua Tree](../index/joshua-tree.md#hidden-valley). The [trip index](study.json) joins that existing circuit to these three stages in race order. Open the individual records for [Hidden Valley](../../../docs/road-trips/research/joshua-tree/brief.md), [Amboy](../../../docs/road-trips/research/amboy-crater/brief.md), [Kelso](../../../docs/road-trips/research/kelso-dunes/brief.md) or [Artists Drive](../../../docs/road-trips/research/artists-drive/brief.md).
+
 Three separate race studies, each with its own Explore area. A road becomes a trail in the black lava at Amboy, sand erases the route at Kelso, and the road itself carries the action over the dips in Death Valley. Preserve that difference from the driver's seat.
 
 **Fictional game geography.** These files include hiking traces, closures, mixed management, fragments of transport networks and explicitly invented kart lines. They give no travel, property or access guidance. Never route between the survey windows.

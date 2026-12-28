@@ -527,6 +527,82 @@ extension Freestyle {
         stamp("burr-valley-floor","Valley Floor","Follow the road north along the Fold.",.longJump,[18858.322,2282.448],70),
         stamp("burr-last-look","Last Look","Wave on the return drive across the Staircase.",.salute,[21550.754,4670.598],43),
     ]
+    static let goosGoals: [Goal] = [
+        stamp("goos-two-bends","Two Bends","Wave from the turn by San Juan overlook.",.salute,[1260.548,11238.188],48),
+        stamp("goos-rim-runner","Rim Runner","Thread the first bends on the east rim.",.slalom,[1357.948,11193.382],65),
+        stamp("goos-point-of-return","Point of Return","Turn on the gravel at the far end of the rim road.",.drift,[1902.965,12248.471],48),
+        stamp("goos-off-the-highway","Off the Highway","Build speed toward the first rise on Utah 316.",.sprint,[5401.956,8458.079],94),
+        stamp("goos-heat-shimmer","Heat Shimmer","Start under the wide sky at High desert.",.longJump,[4071.103,8342.867],71),
+        stamp("goos-road-to-the-rim","Road to the Rim","Link two boosts out of the San Juan Rim grid.",.shifts,[2982.921,8935.647],106),
+        stamp("goos-elbow-room","Elbow Room","Launch on the curve at The elbow.",.roll,[2715.844,9047.952],65),
+        stamp("goos-ship-in-sight","Ship in Sight","Lift off on the approach to Alhambra Rock.",.air,[2183.036,9800.809],62),
+        stamp("goos-over-the-rise","Over the Rise","Kick up dust on the approach to the visitor area.",.boostJump,[1383.469,10979.604],60),
+        stamp("goos-tent-flap","Tent Flap","Spin above the gravel near the tents at Rim camp.",.flip,[1612.959,11237.129],66),
+        stamp("goos-red-steps","Red Steps","Roll over the gravel beside Red ledges.",.roll,[1839.35,11560.843],91),
+        stamp("goos-roadside-combo","Roadside Combo","Start your line on the return to the junction.",.combo,[5177.87,8381.041],102),
+        stamp("goos-hat-trick","Hat Trick","Slide through the Mexican Hat turn on Utah 261.",.drift,[6536.586,8874.422],57),
+        stamp("goos-along-the-edge","Along the Edge","Run a line from the start of The rim road.",.combo,[1508.43,10758.528],91),
+        stamp("goos-desert-wind","Desert Wind","Jump twice on the first stretch of Down to the river.",.double,[5764.805,8842.529],95),
+        stamp("goos-roll-up-camp","Roll Up Camp","Roll away from the tents on North from camp.",.roll,[1710.274,11350.832],72),
+        stamp("goos-leaving-the-rim","Leaving the Rim","Boost up the road out of the overlook.",.sprint,[1246.089,11220.074],82),
+    ]
+    static let vallGoals: [Goal] = [
+        stamp("vall-castle-guard","Castle Guard","Greet the towers from the Castle Butte shoulder.",.salute,[7818.783,-4504.585],45),
+        stamp("vall-first-dust","First Dust","Slide onto the dirt at East entrance.",.drift,[11134.645,4390.664],55),
+        stamp("vall-all-aboard","All Aboard","Roll along the road by Seven Sailors.",.roll,[10994.237,2387.003],67),
+        stamp("vall-rooster-tail","Rooster Tail","Launch beneath Rooster Butte.",.boostJump,[11521.019,905.16],71),
+        stamp("vall-the-gate","The Gate","Build a line between the towers.",.combo,[11335.67,-1498.47],89),
+        stamp("vall-overboard","Overboard","Clear a long jump beside Battleship Rock.",.longJump,[9885.743,-2494.829],64),
+        stamp("vall-pinch-point","Pinch Point","Weave up the road at The notch.",.slalom,[7330.749,-4512.387],77),
+        stamp("vall-double-wall","Double Wall","Start below Red ramparts and stay on the road.",.double,[7854.63,-2721.367],96),
+        stamp("vall-lone-spire","Lone Spire","Get some air west of the wash.",.air,[7284.948,-750.941],56),
+        stamp("vall-bottoms-up","Bottoms Up","Kick off from the low crossing at Dry wash.",.flip,[6388.836,1701.519],62),
+        stamp("vall-flat-out","Flat Out","Accelerate west under the long red cliff.",.sprint,[4896.211,1912.035],86),
+        stamp("vall-two-gears","Two Gears","Start your run where the Dugway comes into view.",.shifts,[2007.888,793.025],95),
+        stamp("vall-westward","Westward","Turn out of the valley at West entrance.",.drift,[747.234,1252.437],62),
+        stamp("vall-eastbound-sail","Eastbound Sail","Start at East wall and leap toward Seven Sailors.",.longJump,[11103.75,4361.751],73),
+        stamp("vall-under-the-crown","Under the Crown","Make two landings on Under the castle.",.double,[9470.32,-2774.048],98),
+        stamp("vall-low-road","Low Road","Slide into Valley floor from the west side of the wash.",.drift,[7340.681,-772.394],53),
+        stamp("vall-cliff-hanger","Cliff Hanger","Take off at the beginning of Valley to rim.",.flip,[3643.038,1471.839],71),
+    ]
+    static let mokiGoals: [Goal] = [
+        stamp("moki-across-the-valley","Across the Valley","Wave back toward the dirt road from The shelf.",.salute,[199.49,234.067],49),
+        stamp("moki-base-camp","Base Camp","Begin with a run on the pavement at The foot.",.sprint,[563.029,1182.011],87),
+        stamp("moki-pavement-ends","Pavement Ends","Hit the gravel with a boost at End of the pavement.",.boostJump,[181.677,710.431],62),
+        stamp("moki-round-one","Round One","Slide through First hairpin.",.drift,[-350.159,326.443],51),
+        stamp("moki-cliff-roll","Cliff Roll","Roll along the lane at Across the face.",.roll,[10.771,363.111],63),
+        stamp("moki-in-the-trough","In the Trough","Weave along the road out of The trough.",.slalom,[265.735,121.856],72),
+        stamp("moki-red-air","Red Air","Stay over the shelf across from Red towers.",.air,[191.554,357.48],59),
+        stamp("moki-round-two","Round Two","Drift on the shelf at Upper turns.",.drift,[251.003,-118.696],53),
+        stamp("moki-cap-flip","Cap Flip","Lift off by the white band at the top of the grade.",.flip,[46.112,-100.683],71),
+        stamp("moki-above-the-grade","Above the Grade","Do two jumps on the high road at Cedar Mesa.",.double,[-204.165,-343.436],94),
+        stamp("moki-mesa-run","Mesa Run","Link two boosts out on Muley Point Road.",.shifts,[-509.433,-231.07],96),
+        stamp("moki-high-five","High Five","Wave on the turn at Muley Point.",.salute,[-4692.454,4773.907],51),
+        stamp("moki-cedar-line","Cedar Line","Build a combo on The high road.",.combo,[-209.425,-11146.809],101),
+        stamp("moki-going-up","Going Up","Launch toward the first bends of Up the Dugway.",.longJump,[315.001,800.916],76),
+        stamp("moki-downshift","Downshift","Slip into the first bend of From the top.",.drift,[-201.786,-346.652],61),
+        stamp("moki-muley-leap","Muley Leap","Start at the high end of the Muley Point drive.",.air,[-105.169,-475.438],68),
+        stamp("moki-long-way-north","Long Way North","Take the first stretch of High country under boost.",.sprint,[3598.836,-24373.461],97),
+    ]
+    static let nabrGoals: [Goal] = [
+        stamp("nabr-stone-ribbon","Stone Ribbon","Wave from the road above Owachomo Bridge.",.salute,[-6929.896,-34253.772],29),
+        stamp("nabr-front-desk","Front Desk","Slide through the visitor center loop.",.drift,[-3696.155,-36939.795],44),
+        stamp("nabr-sun-powered","Sun Powered","Jump from the parking lane by the solar trail.",.boostJump,[-3719.733,-36928.882],52),
+        stamp("nabr-night-shift","Night Shift","Spin out of the campground loop.",.roll,[-4417.283,-36957.042],58),
+        stamp("nabr-one-way","One Way","Take the first stretch of Bridge View Drive at speed.",.sprint,[-4604.906,-36979.757],81),
+        stamp("nabr-canyon-air","Canyon Air","Get air at the Sipapu Bridge turnout.",.air,[-6049.183,-37469.237],53),
+        stamp("nabr-high-arch","High Arch","Flip above the bend near Upper Sipapu Trail.",.flip,[-6554.145,-37361.366],62),
+        stamp("nabr-white-water","White Water","String two jumps together above White Canyon.",.double,[-7176.113,-37063.659],90),
+        stamp("nabr-second-span","Second Span","Slide around the Kachina Bridge turn.",.drift,[-8068.23,-35689.419],31),
+        stamp("nabr-mesa-hop","Mesa Hop","Jump as you come out of the bend at Mesa trail.",.air,[-8062.35,-35667.604],37),
+        stamp("nabr-armstrong-weave","Armstrong Weave","Weave through the long bend above Armstrong Canyon.",.slalom,[-6510.28,-34976.261],68),
+        stamp("nabr-below-the-span","Below the Span","Roll on the approach to Under Owachomo.",.roll,[-6889.506,-34245.256],28),
+        stamp("nabr-juniper-rush","Juniper Rush","Link two boosts through the juniper flats.",.shifts,[-5472.082,-35412.139],99),
+        stamp("nabr-pair-of-windows","Pair of Windows","Jump twice at the start of Two overlooks.",.double,[-5957.725,-37626.039],87),
+        stamp("nabr-light-foot","Light Foot","Wave as you leave on Last light.",.salute,[-8036.402,-35654.953],44),
+        stamp("nabr-into-the-loop","Into the Loop","Start a line on the first stretch of Bridge View loop.",.combo,[-3780.278,-36860.426],85),
+        stamp("nabr-last-approach","Last Approach","Make a long jump on the Approach road.",.longJump,[1860.484,-34274.297],73),
+    ]
     static let leocGoals: [Goal] = [
         stamp("leoc-park-turn","Park Turn","Follow the park entrance road away from the highway.",.drift,[-400.97,1971.226],54),
         stamp("leoc-over-the-ridge","Over the Ridge","Start above the canyon on Upper Mulholland.",.longJump,[4121.788,-2417.322],81),
@@ -572,6 +648,10 @@ extension Freestyle {
         case "BALD": baldGoals
         case "MEND": mendGoals
         case "PSUR": psurGoals
+        case "GOOS": goosGoals
+        case "VALL": vallGoals
+        case "MOKI": mokiGoals
+        case "NABR": nabrGoals
         case "AMPH": amphGoals
         case "HOGB": hogbGoals
         case "LCYN": lcynGoals
