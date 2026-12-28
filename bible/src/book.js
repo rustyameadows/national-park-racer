@@ -239,7 +239,7 @@
   // The native link still supports copying the view or opening it in another tab.
   for(const link of all('a[data-arrival]'))link.onclick=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    const slide=document.getElementById(link.hash.slice(1));
+    const slide=document.getElementById(link.getAttribute('href').slice(1));
     if(!slide?.matches('.frame'))return;
     e.preventDefault();
     arrivalLink=link;
@@ -256,6 +256,14 @@
     control.oninput();
   });
   media.forEach(m=>m.addEventListener('play',()=>media.forEach(el=>{if(m!==el)el.pause()})));
+  all('.switch-lens').forEach(lens=>{
+    const buttons=all('button[data-focus-at]',lens);
+    for(const button of buttons)button.onclick=()=>{
+      for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+      one('.switch-reticle',lens).setAttribute('transform','translate('+button.dataset.focusAt+')');
+      one('.switch-detail',lens).textContent=button.dataset.racer;
+    };
+  });
   all('.movie [data-film-stations]').forEach(line=>{
     const section=line.closest('section'),movie=one('video',section),metres=one('b',line);
     const stations=line.dataset.filmStations.split(','),cues=all('[data-cue]',section);

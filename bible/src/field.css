@@ -323,3 +323,24 @@
   .bend-sheet a .label:not(.bend-place){transform:translateY(10px)}
   .bend-sheet .number{font-size:30px}
 }
+
+/* One exposure, with the lower road at the right. */
+.switch-lens{container-type:inline-size;margin-block:1.45rem}
+.switch-pair{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:1.15rem}
+.switch-pair figure{margin:0;min-width:0}
+.switch-pair figure>svg{width:100%;display:block;aspect-ratio:4/3;border-radius:var(--radius,.6rem)}
+.switch-pair .switch-detail{font:500 .99rem/1.35 var(--sans);font-variant-numeric:tabular-nums;margin-top:.6rem}
+.switch-rivals{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+.switch-rivals button{border:1px solid var(--rule);font:500 .94rem/1.2 var(--sans);padding:.56rem 1rem;border-radius:2rem}
+.switch-rivals button:hover{border-color:var(--ink)}
+.switch-rivals button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff)}
+@container(max-width:44rem){
+  .switch-pair{grid-template-columns:1fr}
+  .switch-rivals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .switch-rivals button{padding-inline:.25rem}
+}
+.rim-study svg{display:block;overflow:hidden;border-radius:3px}
+.rim-study text{font:570 36px var(--sans)}
+.rim-study a{text-decoration:none;cursor:pointer}
+.rim-study a:is(:hover,:focus-visible) :is(text,circle){fill:#ffe571}
+.rim-study :is(svg>g)>text{font-size:31px}

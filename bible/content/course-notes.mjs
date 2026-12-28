@@ -1,14 +1,14 @@
+import {staircaseLead} from '../src/staircase.mjs';
 import {californiaLead} from '../src/california.mjs';
 import {canyonLead} from '../src/canyon.mjs';
 import {texasLead} from '../src/texas.mjs';
 import {islandLead} from '../src/island.mjs';
 export const lineNotes={
   ...islandLead,
-  ...texasLead,...canyonLead,...californiaLead,
+  ...texasLead,...canyonLead,...californiaLead,...staircaseLead,
   JOTR:'Granite and Joshua trees frame Hidden Valley. The main road has two alternate lines, one across sand and one over a jump.',
   OLYM:'Low lamps mark the bends through the moss. The gaps between trunks give a better preview of the next turn than the horizon.',
   YOSE:'Light cuts across the meadow through the trees. The granite walls stay above the canopy as the racing line changes direction.',
-  BRCA:'The road runs against a high wall on one side and an exposed rim on the other. Look down the rail to see the approaching arc.',
   ROMO:'A quick change from open lakeshore to mountain woods. The shoreline stays visible through the first sweep.',
   WHSA:'Pale dunes and a light track have very little contrast. The posts and the red rail are the clearest guide to the road edge.',
   SHEN:'The climb starts at Thornton Gap. The lights lead through Marys Rock Tunnel, then the road turns toward the walls above Buck Hollow and Hazel Mountain.',

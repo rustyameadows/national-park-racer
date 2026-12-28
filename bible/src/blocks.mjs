@@ -58,7 +58,7 @@ export function gallery(images,style='',place){
 // Front and back images must share their camera, dimensions and race state.
 export function comparison(place,first,second,label,base='Day'){
   const left=esc(base.toLowerCase()),right=esc(label.toLowerCase());
-  const subject=base==='Day'?`the ${left} and ${right} lighting at ${esc(place)}`
+  const subject=base==='Day'||base==='Golden hour'?`the ${left} and ${right} lighting at ${esc(place)}`
     :`weather at ${esc(place)} · ${esc(base)} and ${esc(label)}`;
   const image=(file,condition)=>`<img src="${photo(file)}" width="3840" height="2160" alt="${esc(place)} · ${esc(condition)}" loading="lazy">`;
   return `<figure class="comparison"><div class="wipe">

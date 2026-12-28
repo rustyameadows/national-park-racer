@@ -1,0 +1,55 @@
+{
+  "revision": "b994ab1f78c32491f51a4a0e06603b201849d177",
+  "tick": 11992,
+  "candidates": 9,
+  "rivals": [
+    {
+      "driver": 1,
+      "x": 93,
+      "y": 1266,
+      "range": 189,
+      "drop": 49,
+      "changed": 235
+    },
+    {
+      "driver": 2,
+      "x": 167,
+      "y": 1327,
+      "range": 178,
+      "drop": 51,
+      "changed": 324
+    },
+    {
+      "driver": 4,
+      "x": 205,
+      "y": 1127,
+      "range": 214,
+      "drop": 47,
+      "changed": 204
+    },
+    {
+      "driver": 6,
+      "x": 79,
+      "y": 1223,
+      "range": 198,
+      "drop": 49,
+      "changed": 237
+    },
+    {
+      "driver": 9,
+      "x": 181,
+      "y": 1344,
+      "range": 175,
+      "drop": 51,
+      "changed": 286
+    },
+    {
+      "driver": 11,
+      "x": 277,
+      "y": 1095,
+      "range": 218,
+      "drop": 46,
+      "changed": 19
+    }
+  ]
+}

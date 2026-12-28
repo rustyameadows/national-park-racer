@@ -12,6 +12,8 @@ Run from the repository root. The [reader](lookup.py) works offline with Python 
 
 ```sh
 python3 -B geography/fieldwork/index/lookup.py
+python3 -B geography/fieldwork/index/lookup.py "Singing Canyon"
+python3 -B geography/fieldwork/index/lookup.py "Grand Staircase"
 python3 -B geography/fieldwork/index/lookup.py "California Dreaming"
 python3 -B geography/fieldwork/index/lookup.py "Skull Rock"
 python3 -B geography/fieldwork/index/lookup.py "Jumbo Rocks" --site 14
@@ -30,6 +32,8 @@ A short result gives starting paths in each section. `--files` expands the study
 `--regional-sources JOTR` returns the Joshua Tree rows from the shared `surveys.csv`. Substitute `OLYM` or `YOSE` for the other parks. The [selectors](catalog.json) use recorded source prefixes, named sightlines, elevation sheets, WorldCover tiles and extents of the existing USGS tile requests at each zoom. The ranges are [column minimum, column maximum, row minimum, row maximum]. They select existing records only. Each park also gets the common service metadata record. The checker flags unfamiliar and multiply assigned rows.
 
 ## Regional studies
+
+[The Grand Staircase](../grand-staircase/README.md) joins the original Bryce Canyon race (BRCA) to a new Bryce Amphitheater visit (AMPH). The Hogback, Long Canyon and Burr Trail Switchbacks share a second field. Try `HOGB`, `LCYN` and `BURR`. See the [independent road check](../grand-staircase/data/checks.json), [29 viewpoints](../grand-staircase/profiles/sightlines.json) and [views down the Fold](../grand-staircase/profiles/reveal.json).
 
 [California Dreamin’](../california-dreamin/README.md) includes the Bald Hills visit paired with the original REDW lap, the Mendocino Headlands circuit, Highway 1 to Point Sur and Mulholland to North Beach. Start with the [route register](../california-dreamin/profiles/options.json), [aerials](../california-dreamin/imagery/register.json), [source photographs](../california-dreamin/plates/README.md) and [playable exports](../../../web/gpu/parks/california/README.md).
 
@@ -52,6 +56,10 @@ The catalogue code identifies a world. A road-trip stop can launch part of a wor
 | **JOTR** · Joshua Tree | [Full park guide](joshua-tree.md) · [Hidden Valley survey](../../README.md) · [regional records](../surveys.csv) | [Race](../../../web/gpu/bundles/JOTR.json) · [walk](../../../web/gpu/bundles/JOTR-walk.json) · [region](../../../web/gpu/bundles/JOTR-region.json) · [Skull Rock and Jumbo Rocks](../../../web/gpu/bundles/JOTR-skull.json) |
 | **OLYM** · Olympic | [Hall of Mosses](../../tour/routes/OLYM.json) · [Hoh](../../explore/olym.md) · [Mora bridge](../../../web/gpu/parks/dickey.py) · [Sol Duc](../../../web/gpu/parks/solduc.py) · [Hurricane Ridge](../../../web/gpu/runtime/hurricane.js) · [Rialto](../../../web/gpu/runtime/headlands.js) | [Race](../../../web/gpu/bundles/OLYM.json) · [walk](../../../web/gpu/bundles/OLYM-walk.json) · [regional survey](../../../web/gpu/bundles/OLYM-region.json) |
 | **YOSE** · Yosemite | [Cook’s Meadow](../../tour/routes/YOSE.json) · [valley walk](../../explore/yose.md) · [Wawona](../../../web/gpu/runtime/wawona.js) · [Glacier Point](../../../web/gpu/runtime/glacier.js) · [Mariposa](../../../web/gpu/runtime/mariposa.js) · [Tioga](../../../web/gpu/runtime/pass.js) | [Race](../../../web/gpu/bundles/YOSE.json) · [walk](../../../web/gpu/bundles/YOSE-walk.json) · [regional survey](../../../web/gpu/bundles/YOSE-region.json) |
+| **AMPH** · Bryce Canyon | [Utah survey](../grand-staircase/README.md) · [Navajo Loop and alternatives](../grand-staircase/maps/bryce-canyon.geojson) · [production](../../../web/gpu/parks/staircase/README.md) | [Race BRCA](../../../web/gpu/bundles/BRCA.json) · [Explore](../../../web/gpu/bundles/AMPH-ridge.json) · [cameras](../../../web/gpu/parks/staircase/cameras.json) |
+| **HOGB** · The Hogback | [Utah survey](../grand-staircase/README.md) · [The Hogback and alternatives](../grand-staircase/maps/hogback.geojson) · [production](../../../web/gpu/parks/staircase/README.md) | [Race and Explore](../../../web/gpu/bundles/HOGB-ridge.json) · [cameras](../../../web/gpu/parks/staircase/cameras.json) |
+| **LCYN** · Long Canyon | [Utah survey](../grand-staircase/README.md) · [Long Canyon and alternatives](../grand-staircase/maps/long-canyon.geojson) · [production](../../../web/gpu/parks/staircase/README.md) | [Race and Explore](../../../web/gpu/bundles/LCYN-ridge.json) · [cameras](../../../web/gpu/parks/staircase/cameras.json) |
+| **BURR** · Burr Trail Switchbacks | [Utah survey](../grand-staircase/README.md) · [Burr Trail Switchbacks and alternatives](../grand-staircase/maps/burr-trail-switchbacks.geojson) · [production](../../../web/gpu/parks/staircase/README.md) | [Race and Explore](../../../web/gpu/bundles/BURR-ridge.json) · [cameras](../../../web/gpu/parks/staircase/cameras.json) |
 | **VOGS** · Cedar Mesa | [Moki Dugway, Muley Point and Valley of the Gods](../cedar-mesa/README.md) · [roads](../cedar-mesa/roads.json) · [photography](../cedar-mesa/views.json) · [cameras](../cedar-mesa/cameras.json) · [build](../../../web/gpu/parks/cedar/README.md) | [Terrain and road grades](../../../web/gpu/bundles/VOGS-region.json) · [directed legs](../../../web/gpu/runtime/mesa.js) · ten Explore drives, no timed race |
 | **AMBO** · Amboy Crater | [Route 66, access road, trail and cone](../mojave/amboy/README.md) · [survey](../mojave/amboy/fieldmap.webp) | [Stage](../../../web/gpu/bundles/AMBO.json) · [region](../../../web/gpu/bundles/AMBO-region.json) |
 | **KELS** · Kelso Dunes | [Gravel road and dune crest](../mojave/kelso/README.md) · [survey](../mojave/kelso/fieldmap.webp) | [Stage](../../../web/gpu/bundles/KELS.json) · [region](../../../web/gpu/bundles/KELS-region.json) |
@@ -79,7 +87,7 @@ A regional race file can predate an Explore proposal for the same park. It only 
 
 | Race | Evidence and grid | Adjusted route and package |
 |---|---|---|
-| **BRCA** · Bryce Canyon · Navajo Loop | [Survey, reversal and grade](../../../bryce/README.md) · [landmarks and credits](../../../bryce/references.md) | [Route](../../../bryce/route.gd) · [trace](../../../bryce/trace.dat) · [race](../../../web/gpu/bundles/BRCA.json) |
+
 | **ACAD** · Acadia · Great Head Trail | [Sources](../../tour/routes/ACAD.json) · [line](../../tour/routes/ACAD.geojson) · [grid](../../tour/terrain/ACAD/info.json) | [Chart](../../tour/charts/ACAD-line.csv) · [race](../../../web/gpu/bundles/ACAD.json) |
 | **LAVO** · Lassen Volcanic · Lily Pond and Reflection Lake trails | [Sources](../../tour/routes/LAVO.json) · [line](../../tour/routes/LAVO.geojson) · [grid](../../tour/terrain/LAVO/info.json) | [Chart](../../tour/charts/LAVO-line.csv) · [race](../../../web/gpu/bundles/LAVO.json) |
 | **MORA** · Mount Rainier · Nisqually Vista Trail | [Sources](../../tour/routes/MORA.json) · [line](../../tour/routes/MORA.geojson) · [grid](../../tour/terrain/MORA/info.json) | [Chart](../../tour/charts/MORA-line.csv) · [race](../../../web/gpu/bundles/MORA.json) |

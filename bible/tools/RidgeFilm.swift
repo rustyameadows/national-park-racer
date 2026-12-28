@@ -2,19 +2,86 @@ import AppKit
 import Metal
 
 extension Studio {
+    /// Capture the player's camp action without manufacturing a second
+    /// camera in the book. The kart stays parked and the live sky advances.
+    static func recordMorning(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
+                              target:MTLTexture) throws {
+        try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
+        let assets=try DriveAssets.load(driver:0,rivals:false,exploreCode:"LCYN")
+        let ground=assets.ground, renderer=try Renderer(device:device,assets:assets)
+        let drive=try Drive(ground:ground,defaults:nil)
+        let walk=drive.explore, dashboard=Dashboard(trip:Trip())
+        dashboard.saveTrip={_ in}
+        dashboard.explore=walk
+        dashboard.exploreCode=ground.code
+        dashboard.image=assets.map
+        dashboard.screen(.driving)
+        guard let atlas=dashboard.parkAtlas, let landscape=ground.ridge else {
+            throw ParkContentError.invalid("Missing Long Canyon")
+        }
+        walk.installAtlas(atlas)
+        guard walk.visitStop(8) else { throw ParkContentError.invalid("Missing Slickrock camp") }
+        let visit=VisitCamera(drive,state:dashboard)
+        guard visit.wakeAtCamp() else { throw ParkContentError.invalid("Cannot start sunrise") }
+        let parked=walk.position
+        var audio=try RaceSound()
+        let movie=try ReplayMovie(url:dest.appendingPathComponent("Slickrock-Sunrise.mp4"),
+                                  width:w,height:h,fps:60,bitRate:180_000_000)
+        let count=Int(VisitCamera.morningLength*60)
+        renderer.resetSampling(phase:0)
+        for frame in -12..<count {
+            try autoreleasepool {
+                let pose=visit.step(frame<=0 ? 0:1/60,input:PBInput(),controls:KartControls())
+                let shot=visit.sight
+                guard let flight=visit.flight, walk.position==parked,
+                      Double(shot.eye.y)>ground.elevation([Double(shot.eye.x),Double(shot.eye.z)])+0.52 else {
+                    throw ParkContentError.invalid("Lost the view at camp")
+                }
+                renderer.conditions=dashboard.conditions
+                renderer.conditions.daybreak=visit.daybreak
+                guard let command=try renderer.render(pose:pose,camera:Chase(sight:shot),ground:ground,
+                                                        descriptor:pass,explore:walk) else {
+                    throw ParkContentError.invalid("Missing sunrise frame")
+                }
+                command.waitUntilCompleted()
+                if let error=command.error { throw error }
+                guard command.status == .completed else { throw ParkContentError.invalid("Incomplete sunrise") }
+                guard frame>=0 else {return}
+                let bed=landscape.ambience(at:ground.toRegion(flight.point),floor:flight.level,altitude:flight.altitude)
+                audio.landscape(bed,pose,conditions:dashboard.conditions,light:visit.daybreak)
+                try movie.append(target) { context in
+                    if frame%120==0 || frame==count-1 {
+                        guard let still=context.makeImage(),
+                              let image=NSBitmapImageRep(cgImage:still).representation(using:.png,properties:[:])
+                        else { throw ParkContentError.invalid("Missing sunrise reference") }
+                        try image.write(to:dest.appendingPathComponent("Frame-\(frame).png"),options:.atomic)
+                        print("Slickrock camp • frame \(frame) • light \(visit.daybreak)")
+                    }
+                }
+            }
+        }
+        try movie.finish()
+        try audio.write(to:dest,morning:true)
+    }
+
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, california:Bool, approach:Bool) throws {
+                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, california:Bool, staircase:Bool, approach:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent(california ? "California-Dreamin.mp4" : approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(staircase ? "Grand-Staircase.mp4" : california ? "California-Dreamin.mp4" : approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
         // On the continuous take, start by remaining distance and run to
         // the last camera hold. The frame cap only guards a stalled race.
         var toFlag=[Double]()
-        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : california ? [
+        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : staircase ? [
+            ("BRCA",58,180),     // Chase through the opening turns
+            ("HOGB",8036,180),   // Watch rises above the ridge
+            ("LCYN",712,180),    // Approach the sandstone narrows
+            ("BURR",4071,180)    // Pivot on the nose of the hairpin
+        ] : california ? [
             ("REDW",75,180),   // Into the grove with the pack
             ("MEND",795,180),  // Watch pans out over the bluffs
             ("PSUR",1770,180), // Following the arch of Bixby Creek Bridge
@@ -40,7 +107,7 @@ extension Studio {
             ("LINN",2028,150), // First bank over the ravine
             ("GRSM",80,135)    // First pickups in the woods
         ]
-        var sound=california ? try RaceSound():nil
+        var sound=(california || staircase) ? try RaceSound(canyon:staircase):nil
         var frame=0
         for (code,start,frames) in cuts {
             try autoreleasepool {
@@ -66,17 +133,18 @@ extension Studio {
                     let hud=race.step(1/60)
                     let kart=race.karts[0],pose=kart.pose
                     camera.update(1/60,pose:pose)
-                    sound?.advance(pose,ground:assets.ground,route:race.route,conditions:conditions,
-                                   station:kart.station/race.route.scale,record:shot>=0)
+                    try sound?.advance(pose,ground:assets.ground,route:race.route,conditions:conditions,
+                                   station:kart.station/race.route.scale,record:shot>=0,
+                                   preroll:kart.station/race.route.scale > start-100)
                     if shot == -12 {
                         if approach {
                             guard let m=hud.remainingMetres else { throw ParkContentError.invalid("Expected a stage") }
                             if m > 720 { continue }
                         } else if kart.station < start*race.route.scale { continue }
                     }
-                    if california && shot>=0 {
+                    if (california || staircase) && shot>=0 {
                         // Keep each view unbroken. Fail if Watch moves a cut.
-                        let scenic=(code=="MEND" || code=="PSUR")
+                        let scenic=["MEND","PSUR","HOGB","BURR"].contains(code)
                         guard (race.scenic != nil)==scenic else {
                             throw ParkContentError.invalid("Camera cut at "+code+" frame "+String(shot))
                         }
@@ -141,6 +209,6 @@ extension Studio {
         }
         try movie.finish()
         try sound?.write(to:dest)
-        print("\(california ? "California Dreamin’" : approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
+        print("\(staircase ? "The Grand Staircase" : california ? "California Dreamin’" : approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

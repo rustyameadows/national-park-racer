@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas,canyonRaces,californiaRaces} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces,californiaRaces,staircaseRaces} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -31,7 +31,30 @@ export const pacificSheets={
   PSUR:['sur','north','south','light','river','turn','bridge'],
   LEOC:['leo','canyon','west','valley','sequit']
 };
+const stair='geography/fieldwork/grand-staircase/';
+export const stairWindows=JSON.parse(read(stair+'imagery/register.json')).sheets;
+export const stairLayers=JSON.parse(read(stair+'maps/layers.json'));
+export const stairCredit='USDA FSA · NAIP · Utah, 2024';
+export const stairSheets={
+  AMPH:['bry','amphitheater','inspiration','point','sunset'],
+  HOGB:['ctr','ridge','river','boulder','falls','calf','creek','hogback'],
+  LCYN:['ctr','long','deer','entry','gulch','wash','bend','wall','camp'],
+  BURR:['ctr','fold','post','muley','strike','floor','drop','turns']
+};
+export const bryceRelief={file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
 export function terrain(code){
+  if(staircaseRaces[code]){
+    // The AMPH origin matches BRCA. The older lap retains its own scale.
+    // The wider Burr sheet and the close crop in Long Canyon share a slug.
+    const name=({BRCA:'bry-sunset',HOGB:'ctr-byway',LCYN:'ctr-canyon',BURR:'ctr-bend'})[code];
+    const layer=code==='BRCA'?stairWindows[name]:stairLayers[name];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=layer;
+    const [e,n]=staircaseRaces[code].utm;
+    if(code==='BRCA')assert.deepEqual([397100,4164500],[e,n]);
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:code==='BRCA'?'staircase/imagery':'staircase/maps',aerial:true,step,width,height,
+      left:west-e,top:n-north,credit:stairCredit};
+  }
   if(californiaRaces[code]){
     const name=({REDW:'red-grove',MEND:'men-bluffs',PSUR:'sur-highway',LEOC:'leo-canyon'})[code];
     const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=pacificLayers[name]??pacificWindows[name];
@@ -73,7 +96,6 @@ export function terrain(code){
       left:bounds[0]-e,top:n-bounds[3],width:bounds[2]-bounds[0],height:bounds[3]-bounds[1]};
   }
   if(code==='JOTR')return {file:'valley.jpg',left:-275,top:-240,width:1600,height:1200,step:.4,aerial:true};
-  if(code==='BRCA')return {file:'brca.webp',left:-500,top:-600,width:1300,height:1500,step:1};
   if(['AMBO','KELS','ARTD'].includes(code)){
     const {samples}=route(code);
     const x=samples.map(s=>s.x),z=samples.map(s=>s.z);

@@ -62,6 +62,7 @@
   .map-caption .compact-name{display:block;font-size:18px}
   .map-caption text:last-child{font-size:19.5px}
 }
+.park-stops .pin-list strong{text-wrap:balance}
 .park-stops .pin-list a{row-gap:.28rem;padding-block:.48rem}
 .park-stops .pin-list a>span,.park-stops .pin-list a>.icon{grid-row:2}
 .park-stops .pin-list strong{grid-area:2/2}

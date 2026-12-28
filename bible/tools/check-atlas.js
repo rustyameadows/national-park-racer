@@ -105,6 +105,9 @@ async page=>{
   const paths=await page.evaluate(()=>window.bookIndex.filter(p=>p.chapter==='The World').map(p=>p.path));
   await go('');
   for(const [term,path] of [['Skull Rock','/world/real-places/#view-face'],['Artists Drive','/world/courses/artd/'],['Canyon Country','/world/trips/canyon-country/'],
+      ['Grand Staircase','/world/trips/grand-staircase/'],['Bryce Amphitheater','/world/courses/brca/'],
+      ['Slickrock camp','/world/courses/lcyn/#slickrock-camp'],['The Hogback','/world/courses/hogb/'],
+      ['Waterpocket Fold','/world/courses/burr/'],['Two turns below','/world/courses/burr/#two-turns-below'],
       ['California Dreamin','/world/trips/california-dreamin/'],['California Dreaming','/world/trips/california-dreamin/'],['Bald Hills','/world/courses/redw/'],
       ['Mendocino Headlands','/world/courses/mend/'],['Bixby Creek Bridge','/world/courses/psur/'],
       ['Sequit Point','/world/courses/leoc/'],['Leo Carrillo State Park','/world/courses/leoc/'],
@@ -131,7 +134,7 @@ async page=>{
   report.layouts=0;
   for(const width of [320,482,1120,1440,3840]){
     await page.setViewportSize({width,height:width===3840?2160:860});
-    const tests=width===482||width===1440||width===3840?paths:paths.filter(p=>/\/world\/(|(?:map|areas|courses|real-places|trips\/(?:mojave-madness|grand-canyon-country)|courses\/(?:waca|sucr|wupa|grca)|stops\/natural-bridges|courses\/artd|courses\/jotr)\/)$/.test(p));
+    const tests=width===482||width===1440||width===3840?paths:paths.filter(p=>/\/world\/(|(?:map|areas|courses|real-places|trips\/(?:mojave-madness|grand-canyon-country|grand-staircase)|courses\/(?:waca|sucr|wupa|grca|brca|hogb|lcyn|burr)|stops\/natural-bridges|courses\/artd|courses\/jotr)\/)$/.test(p));
     for(const path of tests){
       await go(path);
       const result=await page.evaluate(async()=>{

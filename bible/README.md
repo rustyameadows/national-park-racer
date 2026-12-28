@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/#stops) follows four Utah races. Visit [Slickrock camp at sunrise](http://127.0.0.1:4178/world/courses/lcyn/#slickrock-camp) or [find the other karts at the Fold](http://127.0.0.1:4178/world/courses/burr/#two-turns-below).
 - [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/#stops) follows four local races down the coast. Compare the aerial and elevation maps, open the [crossing at Bixby Creek](http://127.0.0.1:4178/world/courses/psur/#crossing-bixby-creek) or see [both levels of the highway at Leo Carrillo](http://127.0.0.1:4178/world/courses/leoc/#one-crossing-two-levels). Search by landmarks such as Sequit Point or by the park, road or course name.
 - [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) pairs each stop with its Arizona park. Switch the itinerary from the game map to satellite imagery or elevation. At [Sunset Crater](http://127.0.0.1:4178/world/courses/sucr/#the-lap-beside-loop-road), follow the short lap and the long drive through the same bend. At the [South Rim](http://127.0.0.1:4178/world/courses/grca/#across-the-line), watch the camera leave the kart at the finish.
 - [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/) opens the four Big Bend races and the untimed drive between the canyons. Choose **Aerial** or **Elevation** on the itinerary. At [Sotol Vista](http://127.0.0.1:4178/world/courses/ross/#the-far-rim), compare the notch at the edge of the park with the view from Santa Elena. Select a stop for its race, Explore paths, camera positions and three local route studies.
@@ -37,7 +38,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For the Pacific coast or Arizona, open [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. For Utah, California or Arizona, open [The Grand Staircase](http://127.0.0.1:4178/world/trips/grand-staircase/), [California Dreamin’](http://127.0.0.1:4178/world/trips/california-dreamin/) or [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -47,9 +48,52 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 
 - `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
-- The H.264 clips in `movies/` keep the native image size. California Dreamin’ carries stereo driving and landscape sounds. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The H.264 clips in `movies/` keep the native image size. The Grand Staircase, Slickrock sunrise and California Dreamin’ carry stereo game sound. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
 - The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
-- [The measurement table](measurements/races-4k.json) combines the four California races from [Parkbound 0.14.0](#refresh-california-dreamin) with the other 29 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- [The measurement table](measurements/races-4k.json) combines the four [Utah races](#refresh-the-grand-staircase) and four [California races](#refresh-california-dreamin) from Parkbound 0.14.0 with the other 28 from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh The Grand Staircase
+
+[Trip 04](http://127.0.0.1:4178/world/trips/grand-staircase/#stops) uses the [game at b994ab1f](https://github.com/rustyameadows/national-park-racer/commit/b994ab1f78c32491f51a4a0e06603b201849d177). The [Utah survey](../geography/fieldwork/grand-staircase/README.md) supplies the maps, grades, photo credits and sightlines. The [park build](../web/gpu/parks/staircase/README.md) describes the playable surfaces and records the road heights in [staircase-lines.json](measurements/staircase-lines.json). The [camera register](../web/gpu/parks/staircase/cameras.json) ties each angle to its arrival. Keep the original BRCA circuit and its AMPH Explore atlas distinct.
+
+To refresh the media, start with a matching signed Release build. Run from the repository root. Keep the working files on local storage. Close other graphics jobs before profiling. The live test opens windows and needs focus throughout. It uses a temporary profile. Set `FFMPEG` to a build with libx264 if needed.
+
+```sh
+set -e
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+capture="$(mktemp -d "$PWD/build/Staircase-review.XXXXXX")"
+revision="$(git rev-parse HEAD)"
+pass="$capture/park"
+game="$app/Contents/MacOS/Parkbound"
+apple/Tests/GrandStaircase4K.sh "$app" "$pass" --live
+"$game" --race-smoke "$pass/Forecast" --grand-staircase --local-forecast --4k
+"$game" --menu-smoke "$capture/menus" --4k
+python3 -B apple/Tools/ridge_cards.py "$pass/Angles" --app "$app" --grand-staircase --encode-only --compare
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$PWD/bible/.work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$pass/Plans" "$capture/races" "$capture/dawn"
+"$studio" "$pass/Plans" --staircase-plans --4k
+"$studio" "$capture/races" --staircase-film --4k
+"$studio" "$capture/dawn" --sunrise-film --4k
+bash bible/tools/movies.sh --staircase-master "$capture/races"
+bash bible/tools/movies.sh --sunrise-master "$capture/dawn"
+cp "$capture/races/Staircase.json" bible/measurements/staircase-sound.json
+cp "$capture/dawn/Sunrise.json" bible/measurements/staircase-sunrise.json
+bash bible/tools/movies.sh --staircase-only "$capture/races/Grand-Staircase.mp4"
+bash bible/tools/movies.sh --sunrise-only "$capture/dawn/Slickrock-Sunrise.mp4"
+"$pass/review" "$capture/races" --staircase-film bible/movies/grand-staircase.mp4
+"$pass/review" "$capture/dawn" --sunrise-film bible/movies/slickrock-sunrise.mp4
+node bible/tools/measure-render.mjs "$pass" "$revision" --grand-staircase
+node bible/tools/measure-ridge.mjs "$pass" "$revision" --grand-staircase
+PARKBOUND_STAIRCASE="$pass" PARKBOUND_MENUS="$capture/menus" REFRESH=staircase node bible/tools/export.mjs menus races staircase
+node bible/verify.mjs
+```
+
+For a separate display pass, run `apple/Tests/GrandStaircase4K.sh "$app" "$capture/display" --display-only` and use that directory for `measure-ridge.mjs`. If only the maps change, follow the California map commands below with `grand-staircase` as the base ID.
+
+The [race film](movies/grand-staircase.mp4) cuts between four continuous three-second shots. Each uses the kart’s station and the game’s driving and ambient sounds. [Slickrock sunrise](movies/slickrock-sunrise.mp4) follows the 16-second camera move and its sound from the tent. Both are offline 4K60 captures. Read [live measurements](http://127.0.0.1:4178/graphics/quality/#staircase-live) separately for the 16-second samples of each race, split view and guide departure.
+
+The [Burr Trail detail](http://127.0.0.1:4178/world/courses/burr/#two-turns-below) and [coordinates](measurements/staircase-fold.json) belong to the same 3840 × 2160 frame. The recorder takes the first frame with the highest count of separately visible rivals. Keep the lossless frame, positions and pixel counts together if the pack, camera or rock faces change.
 
 ## Refresh California Dreamin’
 

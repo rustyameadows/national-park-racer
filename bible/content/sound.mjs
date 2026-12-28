@@ -114,6 +114,12 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('The Grand Staircase',
+      `From the walking start at Lower Calf Creek Falls, move toward the pool. The spray comes up over the quieter stream. On ${link('world/courses/hogb','the crest')}, the wind takes over. Between the sandstone walls a short echo follows the engine and footsteps. The echo fades as the road opens up.`,
+      `Listen to the cut from the Hogback into Long Canyon at six seconds in ${link('world/trips/grand-staircase#four-races-in-motion','Four races in motion')}. Three seconds later the tires change from pavement to gravel. At ${link('world/courses/lcyn#slickrock-camp','Slickrock camp')}, the engine falls quiet and you can hear the air pick up as the camera leaves the tent.`,
+      gallery([['staircase/hogb-06-walk','Lower Calf Creek Falls · Beside the pool'],
+        ['staircase/lcyn-04-vista-golden','The alcove · Sound returning from the wall'],
+        ['staircase/dawn-above','The valley as the sun clears the ridge']])),
     h('California Dreamin’',
       `At Redwood, listen for the creek through the leaves. On the coast, leave the kart on the headland and fly the camera toward the water. The surf rises as the listener approaches the shore. At ${link('world/courses/leoc','Leo Carrillo')}, drive under the highway in a shower and listen to the wind and rain fall away under the deck.`,
       `Choose Mulholland to North Beach in ${link('world/trips/california-dreamin#four-races-in-motion','Four races in motion')} to hear the crossing in fair weather. The film uses the game’s engine, tires and environmental loops. The sound follows the kart even when the camera pulls back.`,
@@ -147,5 +153,5 @@ export default [
         ['return','Return','The ranger receives the bag.'],
         ['patch','Patch','A journal patch or a newly discovered Freestyle stamp.']
       ])),
-    [engine,events,'apple/World/RidgeSound.swift','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
+    [engine,events,'apple/World/RidgeSound.swift','bible/measurements/staircase-sound.json','bible/measurements/staircase-sunrise.json','apple/Tools/ridge_ambience.py','apple/Tools/island_ambience.py','explore/breeze.gd','apple/Audio/open_air.m4a','explore/boards_l.wav'])
 ];

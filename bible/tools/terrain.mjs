@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-import {terrain} from '../src/route-maps.mjs';
+import {terrain,bryceRelief} from '../src/route-maps.mjs';
 import {courses,repo,here,read} from '../src/game.mjs';
 process.chdir(here);
 mkdirSync('references',{recursive:true});
@@ -78,7 +78,7 @@ function relief(code,t){
 }
 for(const {code} of courses){
   if(code==='JOTR'||(process.argv.length>2&&!process.argv.slice(2).includes(code)))continue;
-  const t=terrain(code);
+  const t=code==='BRCA'?bryceRelief:terrain(code);
   if(t.folder)continue; // Native orthophotos are linked from the field archive.
   const ppm=Buffer.from(`P6\n${t.width} ${t.height}\n255\n`);
   const rgb=t.aerial?aerial(code,t):relief(code,t);

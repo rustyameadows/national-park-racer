@@ -234,6 +234,17 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('The Grand Staircase road trip');
+    for(const [code,park] of [['BRCA','Bryce Canyon National Park'],['HOGB','Grand Staircase-Escalante National Monument'],
+      ['LCYN','Grand Staircase-Escalante National Monument'],['BURR','Capitol Reef National Park']]){
+      const container=page.locator('[data-entry="'+code+'"]');
+      const label=await container.textContent();
+      check(await container.isVisible()&&label.includes(park)&&label.includes('Utah'),'Staircase '+code);
+    }
+    for(const [term,code] of [['AMPH','BRCA'],['Lower Calf Creek Falls','HOGB'],['Slickrock camp','LCYN'],['Waterpocket Fold','BURR']]){
+      await input.fill(term);
+      check(await page.locator('[data-entry="'+code+'"]').isVisible(),term+' in the archive');
+    }
     await input.fill('California Dreaming');
     for(const code of ['REDW','MEND','PSUR','LEOC'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'trip alias '+code);
     await input.fill('California Dreamin’');
@@ -288,7 +299,7 @@ async page=>{
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
     const groups=await page.locator('.archive-group:visible > h2').allTextContents();
-    check(groups.length===7&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
+    check(groups.length===8&&groups.includes('The Grand Staircase')&&groups.includes('California Dreamin’')&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;

@@ -1,4 +1,4 @@
-import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs} from '../src/game.mjs';
+import {cases,courses,passports,stampCount,ridgeBriefs,islandBriefs,texasBriefs,canyonBriefs,californiaBriefs,staircaseBriefs} from '../src/game.mjs';
 import {page,section as h,link,media,gallery,table,facts,fold,esc,p,num,slug,parkLine} from '../src/blocks.mjs';
 import {locationFor} from '../src/locations.mjs';
 
@@ -47,6 +47,11 @@ export default [
         ['ridge/abbt-abbt-stamp','Peaks of Otter · A freestyle stamp in Explore.'],
         ['island/cocr-cocr-stamp','Wave Break · A combo on the coast below Hōlei Pali.']]),
       `<div class="folds">${passports.map(passport).join('')}</div>`),
+    h('The Grand Staircase',
+      'At Thor’s Hammer, steer on the second tap to roll in the air. A clean landing earns Tap the Hammer. If you wave during the same jump near Sunset Point, the passport can also record Curtain Call. The +1 on the first stamp tells you both counted.',
+      gallery([['staircase/amph-amph-stamp','Thor’s Hammer · Two stamps on the same landing'],
+        ['staircase/amph-amph-passport','Bryce Amphitheater · The hoodoo on the second stamp'],
+        ['menus/staircase-stamps','Passport art · Four sets in trip order']])),
     h('Mastery',
       'A discovery keeps the score at the moment you meet its conditions. For Rooster Roll, build up a line on the road south of Rooster Butte before turning the kart in the air. A larger multiplier at touchdown improves the score for the same move.',
       `Your highest ${link('explore/combos','banked line')} is a separate record for the park. Earned stamps survive a rewind, a change of park and switching scoring off. Each park remembers whether scoring and recording are enabled.`),
@@ -89,6 +94,10 @@ export default [
       'At the grove, point straight up through the branches, then look down from the footbridge at the road you just drove. At Point Sur, return after dark. Start on the Lantern room walk and narrow the lens until the lamp fills the frame.',
       gallery([['california/bald-02-vista-golden','Lady Bird Johnson Grove · The footbridge from below'],['california/psur-11-vista-night','Point Sur · Facing the lantern room at night']]),
       `<div class="folds">${californiaBriefs.map(assignments).join('')}</div>`),
+    h('The Grand Staircase assignments',
+      `At the foot of Lower Calf Creek Falls, tilt up through the spray. At ${link('world/courses/lcyn#slickrock-camp','Slickrock camp')}, wait for the sun to clear Mount Pennell. A shot of the eastern skyline earns First light at camp. At the Fold, turn the lens down to find the returns below the rim.`,
+      gallery([['staircase/hogb-09-vista-golden','The east rim above Calf Creek'],['staircase/lcyn-08-vista-night','The tent before dawn'],['staircase/dawn-pennell','Mount Pennell at sunrise'],['staircase/burr-06-vista-golden','The gravel shelf two turns down']]),
+      `<div class="folds">${staircaseBriefs.map(assignments).join('')}</div>`),
     h('Grand Canyon Country assignments',
       'Look southwest from Cinder Hills in the last light. On the Wupatki side, use a longer lens to bring the peaks above the grass into the frame. At the South Rim the assignments move between a single outcrop, a distant temple, the river and the Watchtower.',
       gallery([['canyon/boni-07-vista-golden','Cinder Hills · Late light on Sunset Crater'],['canyon/wupa-07-vista-golden','The high return · The peaks across the grass']]),
@@ -109,6 +118,10 @@ export default [
         ['Hidden Valley','Desert sun, Rock garden, Joshua tree',locationFor('JOTR')],
         ['Hall of Mosses','Sword fern, Old growth, Raindrop',locationFor('OLYM')],
         ['Cook’s Meadow','Half Dome, Meadow bloom, Merced River',locationFor('YOSE')],
+        ['Sunset Point','Capstone, First blush, Wind stitch',locationFor('AMPH')],
+        ['Calf Creek','River blue, Cottonwood, North needle',locationFor('HOGB')],
+        ['Wolverine Loop','Deer Creek, Echo, Flipping light',locationFor('LCYN')],
+        ['Notom Road','Henry blue, Valley fold, Half turn',locationFor('BURR')],
         ['Creek parking','Timber, Grove light, Prairie Creek',locationFor('BALD')],
         ['Headlands turn','Goat Island, Coast wind, Little Lake',locationFor('MEND')],
         ['Hurricane Point','Bixby Creek, Sea bend, Hurricane Point',locationFor('PSUR')],

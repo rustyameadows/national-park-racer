@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,trips,california,californiaDisplay,route} from './game.mjs';
-import {section as h,esc,gallery,link,video,media,parkLine,num} from './blocks.mjs';
-import {pinList,related,tripSheets} from './atlas.mjs';
+import {section as h,esc,gallery,link,video,media,parkLine} from './blocks.mjs';
+import {related} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
 import {guideLink} from './guide-maps.mjs';
-import {terrain,pacificLayers,pacificWindows,pacificCredit,pacificSheets} from './route-maps.mjs';
-import {file,seriesIntro,surveyTabs} from './field.mjs';
+import {pacificLayers,pacificWindows,pacificCredit,pacificSheets} from './route-maps.mjs';
+import {file} from './field.mjs';
+import {localSheets,localSurvey,regionalIntro} from './local-sheets.mjs';
 
 const root='geography/fieldwork/california-dreamin/';
 const get=key=>JSON.parse(read(root+key));
@@ -52,10 +53,7 @@ export const californiaVisits={
   PSUR:'Stop at the turnout to see the arch below Bixby Creek Bridge. At Little Sur, look for the narrow channel behind the sand spit. Leave the highway on the station road, then go on foot to the keepers’ houses and lantern.',
   LEOC:'Stay on the inland side for the sycamores and campground. Pass under the highway to reach the beaches. The lifeguard tower marks Sequit Point. Use free camera at the waterline to look through the two openings in the rock.'
 };
-const raceDistance=({course})=>course.miles+' mi'+(course.stage?'':' × 3');
-export const californiaIntro=t=>seriesIntro(t,Object.fromEntries(t.stops.map(s=>
-  [s.explore,raceDistance(s)+' · '+s.course.trail]
-)));
+export const californiaIntro=regionalIntro;
 
 function image(name){
   const layer=pacificLayers[name]??pacificWindows[name];
@@ -65,56 +63,13 @@ function image(name){
   return {bounds:layer.bounds,src:'/coast/'+(pacificLayers[name]?'maps':'imagery')+'/'+layer.file,credit};
 }
 
-// A statewide line would reduce the shortest lap to a dot. Keep the game
-// itinerary for travel. Compare the four local courses at individual scales.
-export function californiaMap(t,native){
-  const draw=mode=>{
-    if(mode==='game')return native;
-    const relief=mode==='relief';
-    const tiles=t.stops.map((s,i)=>{
-      const {race,explore}=s;
-      const [e,n]=race==='REDW'?JSON.parse(read('atlas/REDW/profile.dat')).origin:california[explore].utm;
-      const {samples}=route(race);
-      const m=terrain(race);
-      const x=samples.map(s=>s.x),z=samples.map(s=>s.z);
-      const l=Math.min(...x),r=Math.max(...x),a=Math.min(...z),b=Math.max(...z);
-      const w=Math.min(m.step*m.width,m.step*m.height,Math.max(r-l,b-a)*1.20),h=w;
-      assert(w>r-l&&h>b-a,s.race+' itinerary crop');
-      const left=Math.min(m.left+m.width*m.step-w,Math.max(m.left,(l+r-w)/2));
-      const top=Math.min(m.top+m.height*m.step-h,Math.max(m.top,(a+b-h)/2));
-      const px=520/Math.max(w,h);
-      const at=(u,v)=>[(260+(u-left-w*.5)*px).toFixed(2),(260+(v-top-h*.5)*px).toFixed(2)];
-      const key=pacificSheets[explore][0]+(s.course.stage?'-relief':'-circuit');
-      const {src,bounds:[W,S,E,N]}=image(key);
-      const corner=relief?at(W-e,n-N):at(m.left,m.top);
-      const [dw,dh]=relief?[E-W,N-S]:[m.width*m.step,m.height*m.step];
-      const first=at(x[0],z[0]),last=at(x.at(-1),z.at(-1));
-      const step=Math.max(1,Math.floor(samples.length/480));
-      const ink=samples.filter((_,i)=>i%step===0||i===samples.length-1).map(p=>at(p.x,p.z)).join(' ');
-      const bar=[2000,1000,500,200,100,50].find(v=>v*px<=150);
-      const label=s.location+' · '+s.course.trail;
-      return `<a class="coast-window" href="/${s.key}/" data-pin="${i}" aria-label="Open ${esc(label)}">
-        <svg viewBox="0 0 520 520" role="img" aria-label="${esc(label)} · north up">
-          <image href="${relief?src:'/'+m.folder+'/'+m.file}" x="${corner[0]}" y="${corner[1]}" width="${dw*px}" height="${dh*px}" preserveAspectRatio="none"/>
-          <polyline points="${ink}" fill="none" stroke="#181818" stroke-width="10" stroke-linejoin="round"/>
-          <polyline points="${ink}" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>
-          <circle cx="${first[0]}" cy="${first[1]}" r="9" fill="white" stroke="#111" stroke-width="4"/>
-          ${s.course.stage?`<rect x="${last[0]-9}" y="${last[1]-9}" width="18" height="18" stroke="#111" stroke-width="4" fill="white"/>`:''}
-          <g transform="translate(${race==='LEOC'?Math.round(497-bar*px):23} 490)" fill="white" stroke="#171717" paint-order="stroke">
-            <path d="M0 -7V0H${bar*px}V-7" fill="none" stroke="#171717" stroke-width="7"/>
-            <path d="M0 -7V0H${bar*px}V-7" fill="none" stroke="white" stroke-width="4"/>
-            <text x="0" y="-15" stroke-width="5" font-size="25">${bar>=1000?bar/1000+' km':bar+' m'}</text>
-          </g>
-        </svg>
-        <small>${num(s.n)} &nbsp; ${esc(s.compact)}</small><strong>${esc(s.course.trail)}</strong>
-      </a>`;
-    }).join('');
-    return `<div class="map-pair local-map park-stops"><div class="coast-windows">${tiles}</div>
-      ${pinList(t,undefined,s=>' · '+raceDistance(s))}</div>
-      <p class="survey-credits">Each park has its own scale. North is up. Circles mark the start, squares the finish of each stage. ${relief?'USGS 3DEP · 2 m grids for the circuits, 16 m for the stages and the edge of the Mendocino survey':pacificCredit+'. The change in ocean colour off Big Sur follows the join between flights'}. ${file(root+'maps/layers.json','Map registration')}</p>`;
-  };
-  return tripSheets(t,'coast',[['game','Game map'],['satellite','Aerial'],['relief','Elevation']],draw);
-}
+export const californiaMap=(t,native)=>localSheets(t,native,{
+  root,prefix:'coast',
+  origin:({race,explore})=>race==='REDW'?JSON.parse(read('atlas/REDW/profile.dat')).origin:california[explore].utm,
+  reliefFor:({explore,course})=>image(pacificSheets[explore][0]+(course.stage?'-relief':'-circuit')),
+  credit:relief=>relief?'USGS 3DEP · 2 m grids for the circuits, 16 m for the stages and the edge of the Mendocino survey':
+    pacificCredit+'. The change in ocean colour off Big Sur follows the join between flights'
+});
 
 export function californiaTrip(t){
   const meters=JSON.parse(read('bible/measurements/california-sound.json')).map(([m])=>Math.round(m));
@@ -213,27 +168,9 @@ const studies={
   ]
 };
 
-function survey(code,race){
-  assert.equal(studies[code].length,lines[code].length);
-  return surveyTabs(lines[code].map(({title,profile,start,length,ring},rank)=>{
-    const [direction,sheet,summary,labels]=studies[code][rank];
-    const key=code.toLowerCase()+'-'+(rank+1);
-    const points=profile.map(([s,e,n,h],i)=>[s,e,n,h,rank?null:measured.courses[race].heights_m[i],s,title]);
-    const moments=labels.map(([at,title,note])=>{
-      const i=points.reduce((j,p,k)=>Math.abs(p[0]-at)<Math.abs(points[j][0]-at)?k:j,0);
-      const here=points[i][0];
-      assert(Math.abs(at-here)<=10.1,key+' '+title);
-      return {i,title,note,source:`profiles/options.json ${code} · ${here} m`};
-    });
-    const map=image(sheet),relief=image(pacificSheets[code][0]+'-relief');
-    for(const {bounds:[w,s,e,n]} of [map,relief])
-      assert(points.every(([,x,y])=>x>w&&x<e&&y>s&&y<n),key+' outside imagery');
-    assert.equal(points.at(-1)[0],length);
-    return {key,root,grid:0,surface:rank?null:'Track',label:rank?'Alternate study':'Playable race',
-      spec:{name:title,structures:[],start,direction,end:!ring},points,listing:{summary},moments,map,relief,
-      distance:length,count:points.length,measurements:root+'profiles/options.json'};
-  }),locationFor(code));
-}
+const survey=(code,race)=>localSurvey(code,race,{
+  root,studies,lines,measured,image,reliefFor:key=>image(pacificSheets[key][0]+'-relief')
+});
 
 const comparisons={
   BALD:[

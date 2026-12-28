@@ -11,6 +11,9 @@ const directory=home+'index/README.md';
 const joshua=home+'index/joshua-tree.md';
 const ridge=home+'blue-ridge/';
 const island=home+'island-time/';
+const stairs=home+'grand-staircase/';
+const stairTrip=routes.find(t=>t.id==='grand-staircase');
+export const stairAliases=JSON.parse(read(stairs+'study.json')).tripAliases;
 const coast=home+'california-dreamin/';
 const coastTrip=routes.find(t=>t.id==='california-dreamin');
 export const coastAliases=JSON.parse(read(coast+'study.json')).tripAliases;
@@ -69,7 +72,7 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   <div class="archive-total" role="status"></div>
   <div class="archive-results">
     <div class="archive-sites" hidden></div>
-    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...coastTrip.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
+    ${browse('Parks & landscapes',Object.entries(parks).filter(([key])=>![...islandTrip.stops,...west.stops,...coastTrip.stops,...stairTrip.stops,...canyonTrip.stops].some(s=>s.race===key)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'en')).map(park))}
     ${browse('Inside Joshua Tree',Object.entries(topics).map(landmark))}
     ${browse('Blue Ridge Run',trip.stops.map(stop))}
     ${browse('Island Time',islandTrip.stops.map(s=>{
@@ -84,6 +87,13 @@ const inputs=`<figure class="archive-lookup" id="lookup">
       return section(code,s.name,[...p.aliases,coastTrip.name,...coastAliases,'California',p.race,p.explore,s.explore,s.location],
         code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
           related(s.key+'#route-study','Compare routes'),file(coast+'maps/'+s.id+'.geojson','Map'),
+          file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
+    }))}
+    ${browse(stairTrip.name,stairTrip.stops.map(s=>{
+      const code=s.race,p=parks[code];
+      return section(code,s.name,[...p.aliases,stairTrip.name,...stairAliases,'Utah',p.race,p.explore,s.explore,s.location],
+        code+' · Stop '+s.n,[related(s.key,'Open course'),related(s.key+'#explore-paths','Explore paths'),related(s.key+'#explore-views','Photographs'),
+          related(s.key+'#route-study','Compare routes'),file(stairs+'maps/'+s.id+'.geojson','Map'),
           file('docs/road-trips/research/'+s.id+'/brief.md','Study')],s.location);
     }))}
     ${browse('Grand Canyon Country',canyonTrip.stops.map(s=>{
@@ -104,14 +114,14 @@ const inputs=`<figure class="archive-lookup" id="lookup">
   </div>
 </figure>`;
 export const archive={...page('world/archive','Park research archive',
-  `${nPlaces} places in the game, including the field studies for Blue Ridge Run, Island Time, California Dreamin’, Grand Canyon Country and Far West Texas. Open a place to see its references, tools and game files.`,
+  `${nPlaces} places in the game, including the field studies for Blue Ridge Run, Island Time, The Grand Staircase, California Dreamin’, Grand Canyon Country and Far West Texas. Open a place to see its references, tools and game files.`,
   inputs,
   h('Tracing a park',
     `${link('world/courses/jotr','Joshua Tree')} has one race and ${registers.starts.length} Explore starts. Its ${nSites} campsite labels belong to ${nCamps} campgrounds. Each map label has a separate arrival on the road.`,
     media('places/skul-drive','Skull Rock · The road approach in the Mac game'),
     'A record can identify a file that lived in a survey cache. The published source, date, credit and fingerprint are the way back to that file. Some collections allow study only. The archive keeps their references.',
     group(...directoryLinks)),
-  [directory,joshua,arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'imagery/overview.json',island+'README.md',island+'data/register.json',home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
+  [directory,joshua,stairs+'README.md',stairs+'study.json',arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'imagery/overview.json',island+'README.md',island+'data/register.json',home+'index/catalog.json',home+'index/lookup.py',ridge+'study.json',home+'README.md',method]),kind:'Index'};
 
 export const fieldGuide={...page('world/field-guide','Researching a place',
   'A park study follows a road or trail from its first survey to the view behind the kart. It also records where a player can stop, get out and find a different view.',
@@ -154,6 +164,11 @@ export const fieldGuide={...page('world/field-guide','Researching a place',
     media('canyon/stages-grca-climb','Grand Canyon · The camera clears the foreground on the way up.'),
     `Three sweeps along the road compare ground and laser returns. The ${link('world/courses/grca#across-the-line','three frames from the finish')} show where the camera actually clears the rim. The game keeps the last stretch of the walk in Explore.`,
     group(file(arizona+'README.md','Northern Arizona survey'),file(arizona+'profiles/reveal.json','Horizon sweeps'),file(arizona+'data/outcrop.json','Duck on a Rock'),file('web/gpu/parks/grand_canyon/verify.py','Track and guide checks'))),
+  h('Look down two turns',
+    `On ${link('world/courses/hogb#route-study','Scenic Byway 12')}, the ground model follows the Escalante River under the highway. Fit the road to laser returns from the bridge deck. Check the fit against points left out of the calculation. At this crossing, 95% of 223 withheld points fall within seven centimetres of the fitted deck.`,
+    media('staircase/stages-hogb-river','Grand Staircase–Escalante National Monument · The bridge over the Escalante River'),
+    `At Capitol Reef, trace sightlines between pairs of bends down the Waterpocket Fold. The bare terrain gives possible openings. To test one, render the same moment twice, once with the distant karts and once without them. Compare the changed pixels to each kart’s position. In ${link('world/courses/burr#two-turns-below','this chase view')}, six racers are visible on the shelf 46 to 51 metres below.`,
+    group(file(stairs+'data/laser.json','Laser surveys'),file(stairs+'bridges.py','Bridge fits'),file(stairs+'profiles/reveal.json','Sightlines'),file('bible/measurements/staircase-fold.json','Karts in frame'))),
   h('Plan a return',
     'Choose an arrival, a place to leave the kart, a walk and a way back. Keep the edges of the survey visible. Record the time of day, the season and anything the player should only see from a distance.',
     `At ${link('world/courses/linn#explore-study','Rough Ridge')}, the walking route looks back toward the deck. That angle explains how the viaduct wraps the slope. At the wheel the same bend hides the exit.`,
@@ -161,5 +176,5 @@ export const fieldGuide={...page('world/field-guide','Researching a place',
   h('Hand off the study',
     'Preserve the survey beside the route choices, alternatives and camera positions. Mark what was observed, measured, estimated or proposed. Have a second reader rebuild a sample and challenge a decision. Only the game can confirm a playable start.',
     group(file('docs/road-trips/research/trip/blue-ridge-run/brief.md','Series brief'),file(ridge+'METHOD.md','Reproduce the measurements'),related('world/archive','Park research archive'))),
-  [method,home+'README.md',joshua,arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'study.json',island+'README.md','web/gpu/parks/island_time/verify.py',ridge+'README.md',ridge+'METHOD.md',ridge+'deck/README.md',ridge+'deck/sections.csv',
+  [method,home+'README.md',joshua,stairs+'README.md',stairs+'study.json','web/gpu/parks/staircase/verify.py',arizona+'README.md',arizona+'study.json',bend+'README.md',bend+'study.json',island+'README.md','web/gpu/parks/island_time/verify.py',ridge+'README.md',ridge+'METHOD.md',ridge+'deck/README.md',ridge+'deck/sections.csv',
     ridge+'skyline/README.md','docs/road-trips/research/trip/blue-ridge-run/brief.md']),kind:'Index'};

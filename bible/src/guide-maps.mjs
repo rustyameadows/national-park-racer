@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {regions,texas,canyon,read,here} from './game.mjs';
 import {esc,icon,num,viewLink,parkLine} from './blocks.mjs';
 import {locationFor} from './locations.mjs';
-import {bendPhotos,bendNames,bendLayers,bendCredit,canyonLayers,canyonWindows,canyonCredit,pacificLayers,pacificWindows,pacificCredit,pacificSheets} from './route-maps.mjs';
+import {bendPhotos,bendNames,bendLayers,bendCredit,canyonLayers,canyonWindows,canyonCredit,pacificLayers,pacificWindows,pacificCredit,pacificSheets,stairSheets,stairLayers,stairWindows,stairCredit} from './route-maps.mjs';
 
 // Extract from the same pages as the game. Only the lossless map images
 // enter the static site. The simplified paths travel in each HTML file.
@@ -15,8 +15,8 @@ const region=JSON.parse(read(maps+'island.json'));
 const box=([l,t,w,h])=>`x="${l}" y="${t}" width="${w}" height="${h}"`;
 const image=(src,r)=>`<image href="${src}" ${box(r)} preserveAspectRatio="none"/>`;
 const miles=m=>(m/1609.344).toFixed(2)+' mi';
-const firstRoute={AKAK:0,HILO:2,HAVO:1,COCR:1,BOQU:0,CHIS:0,ROSS:1,ELEN:0,WACA:0,BONI:3,WUPA:1,GRCA:0,BALD:0,MEND:0,PSUR:0,LEOC:1};
-const pageCode=code=>code==='BONI'?'sucr':code==='BALD'?'redw':code.toLowerCase();
+const firstRoute={AKAK:0,HILO:2,HAVO:1,COCR:1,BOQU:0,CHIS:0,ROSS:1,ELEN:0,WACA:0,BONI:3,WUPA:1,GRCA:0,BALD:0,MEND:0,PSUR:0,LEOC:1,AMPH:0,HOGB:0,LCYN:0,BURR:0};
+const pageCode=code=>code==='BONI'?'sucr':code==='BALD'?'redw':code==='AMPH'?'brca':code.toLowerCase();
 // Insert the higher-resolution windows at their own UTM bounds. Both ends
 // of the Loop Road guide retain the same frame, even at the reverse link.
 const orbit=JSON.parse(read('geography/fieldwork/grand-canyon-country/maps/trip.json')).satellite;
@@ -46,7 +46,8 @@ export function guideMap(code){
   const orbitSheet=ca&&pacificLayers[ca[0]+'-wide'];
   const az=canyon[code]&&arizona[code];
   const baseArizona=az&&canyonLayers[az[0]];
-  const area=ca?bounds:az?picture(baseArizona.bounds):bend?bounds:picture(sheets[code].bounds);
+  const ut=stairSheets[code],whole=ut&&stairLayers[ut[0]+'-wide'];
+  const area=ca||ut?bounds:az?picture(baseArizona.bounds):bend?bounds:picture(sheets[code].bounds);
   const local=bend&&bendPhotos[bendNames[code]];
   if(bend)assert.deepEqual(picture(bendLayers.aerial.bounds),bounds);
   const base=picture(region.bounds);
@@ -54,7 +55,14 @@ export function guideMap(code){
   // areas outside the two detailed windows on the long through drive.
   const layers=sheet==='HAVO'?['HAVO','COCR']:[code];
   const inset=(source,rect)=>'<g mask="url(#window-x)"><g mask="url(#window-y)">'+image(source,rect)+'</g></g>';
-  const photo=ca?image('/coast/maps/'+orbitSheet.file,picture(orbitSheet.bounds))+
+  const photo=ut?image('/staircase/maps/'+whole.file,picture(whole.bounds))+
+    (code==='AMPH'?['bry-rim']:['ctr-byway','ctr-approach','ctr-canyon','ctr-bend']).map(name=>{
+      const {bounds,file}=stairLayers[name];
+      return inset('/staircase/maps/'+file,picture(bounds));
+    }).join('')+ut.slice(1).map(name=>{
+      const {bounds,file}=stairWindows[ut[0]+'-'+name];
+      return inset('/staircase/imagery/'+file,picture(bounds));
+    }).join(''):ca?image('/coast/maps/'+orbitSheet.file,picture(orbitSheet.bounds))+
     ca.slice(1).map(name=>{
       const {bounds,file}=pacificWindows[ca[0]+'-'+name];
       return inset('/coast/imagery/'+file,picture(bounds));
@@ -76,7 +84,7 @@ export function guideMap(code){
   }).join('');
   const pins=stops.filter(s=>!guides.some(g=>g.stop===s.i)).map(s=>
     `<a class="guide-pin" href="#image-${code.toLowerCase()}-${s.i}" data-arrival data-x="${s.x}" data-z="${s.z}" aria-label="Open ${esc(s.name)} at Explore start ${s.i+1}" title="${esc(s.name)}"><span>${num(s.i+1)}</span></a>`).join('');
-  const other=({COCR:'HAVO',HAVO:'COCR',BOQU:'ELEN',ELEN:'BOQU',BONI:'WUPA',WUPA:'BONI'})[code];
+  const other=({COCR:'HAVO',HAVO:'COCR',BOQU:'ELEN',ELEN:'BOQU',BONI:'WUPA',WUPA:'BONI',HOGB:'BURR',BURR:'HOGB'})[code];
   const across=g=>g.span>(bend?100000:30000);
   const through=guides.find(across);
   const reverse=other&&regions[other].atlas.guides.find(across);
@@ -97,7 +105,7 @@ export function guideMap(code){
     <div class="guide-layout">
       <div class="guide-column">
         <div class="guide-actions">
-          ${options('Explore map layer','surface',[['game','Game'],['satellite',ca||bend||az?'Aerial':'Satellite']],'game')}
+          ${options('Explore map layer','surface',[['game','Game'],['satellite',ca||ut||bend||az?'Aerial':'Satellite']],'game')}
           ${options('Explore map scale','focus',[['area','Area'],['guide','Guide'],['close','Closer']],'guide')}
         </div>
         <div class="guide-canvas">
@@ -123,7 +131,7 @@ export function guideMap(code){
         <div class="guide-distance"><strong data-travel>${esc(line.title)}</strong><span data-span>0.00 / ${miles(line.span)}</span></div>
         <input aria-label="Distance on the Explore guide" type="range" min="0" max="${line.span.toFixed(2)}" step="any" value="0">
         <div class="guide-key"><span>Guide</span><span>Road or trail</span><span>Free start</span></div>
-        <p class="guide-credit" hidden>${ca?pacificCredit+'. Landsat scenes courtesy of USGS, 2024. Grey marks gaps in both satellite scenes.':az?canyonCredit+' · Landsat 9, USGS, June 27, 2025 outside the aerial survey.':bend?bendCredit+' · USGS relief outside the aerial survey.':'Contains modified Copernicus Sentinel data (2025, 2026).'}</p>
+        <p class="guide-credit" hidden>${ut?stairCredit+' · Landsat, USGS, 2024 outside the aerial windows.':ca?pacificCredit+'. Landsat scenes courtesy of USGS, 2024. Grey marks gaps in both satellite scenes.':az?canyonCredit+' · Landsat 9, USGS, June 27, 2025 outside the aerial survey.':bend?bendCredit+' · USGS relief outside the aerial survey.':'Contains modified Copernicus Sentinel data (2025, 2026).'}</p>
       </div>
       <div class="guide-side">
         <div role="group" aria-label="Guided drives">${rows}</div>

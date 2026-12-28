@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {trips,islands,texas,canyon,california,here,route} from '../src/game.mjs';
+import {trips,islands,texas,canyon,california,staircase,here,route} from '../src/game.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 
 const [dir,revision,mode]=process.argv.slice(2);
@@ -13,14 +13,15 @@ const island=mode==='--island-time';
 const bend=mode==='--big-bend';
 const arizona=mode==='--grand-canyon';
 const coast=mode==='--california';
-const cameraFile=coast?'california':arizona?'grand_canyon':bend?'big_bend':null;
-assert(island||bend||arizona||coast||mode===undefined);
-const prefix=coast?'california':arizona?'canyon':bend?'bend':'island';
-const packs=coast?california:arizona?canyon:bend?texas:islands;
+const stairs=mode==='--grand-staircase';
+const cameraFile=stairs?'staircase':coast?'california':arizona?'grand_canyon':bend?'big_bend':null;
+assert(island||bend||arizona||coast||stairs||mode===undefined);
+const prefix=stairs?'staircase':coast?'california':arizona?'canyon':bend?'bend':'island';
+const packs=stairs?staircase:coast?california:arizona?canyon:bend?texas:islands;
 const raceOnly=process.argv.includes('--frames-only');
-assert(!raceOnly||island||bend||arizona||coast);
-const id=coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon|--california] [--frames-only]');
+assert(!raceOnly||island||bend||arizona||coast||stairs);
+const id=stairs?'grand-staircase':coast?'california-dreamin':arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon|--california|--grand-staircase] [--frames-only]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
@@ -46,7 +47,24 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-if(island||bend||arizona||coast){
+if(stairs){
+  // RaceVerification replaces the still only when the visible count grows.
+  // Preserve that first peak, including the driver's measured screen position.
+  const log=read('fold.log');
+  const rows=[...log.matchAll(/^Burr (\d+) • (\d+)\/(\d+) visible$/gm)]
+    .map(([,tick,n,total])=>({tick:+tick,n:+n,total:+total}));
+  const best=rows.reduce((a,b)=>b.n>a.n?b:a);
+  assert(best.n>=2 && log.includes('PASS • '+best.n+' separate rivals'));
+  const rivals=[...log.matchAll(/^Burr (\d+) • driver (\d+) at (\d+),(\d+) • (\d+) m across • (\d+) m down • (\d+) pixels$/gm)]
+    .filter(row=>+row[1]===best.tick)
+    .map(([,tick,id,x,y,range,drop,changed])=>({driver:+id,x:+x,y:+y,range:+range,drop:+drop,changed:+changed}));
+  assert.equal(rivals.length,best.n);
+  assert.equal(new Set(rivals.map(r=>r.driver)).size,rivals.length);
+  for(const r of rivals)assert(r.x>0 && r.x<3840 && r.y>0 && r.y<2160 && r.drop>=40 && r.changed>=12);
+  const fold={revision,tick:best.tick,candidates:best.total,rivals};
+  writeFileSync(new URL('../measurements/staircase-fold.json',import.meta.url),JSON.stringify(fold,null,2)+'\n');
+}
+if(island||bend||arizona||coast||stairs){
   // Every guide is profiled over its departure. Never infer a frame rate
   // for the whole journey or the display from these command-buffer times.
   record.guides=[];
@@ -115,8 +133,8 @@ if(island||bend||arizona||coast){
   if(raceOnly)process.exit(0);
   writeFileSync(new URL('../measurements/'+prefix+'-explore-motion.json',import.meta.url),JSON.stringify(stability,null,2)+'\n');
 }
-if(coast){
-  // Replace the existing grove run in place, then append new races once.
+if(coast||stairs){
+  // Replace the existing lap in place, then append new races once.
   const all=new URL('../measurements/races-4k.json',import.meta.url);
   const rows=JSON.parse(readFileSync(all,'utf8'));
   const runs=JSON.parse(read('Stability/stability.json'));

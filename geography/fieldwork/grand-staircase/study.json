@@ -96,6 +96,7 @@
     ],
     "data/hydrology.json": [
       "source",
+      "public",
       "chains"
     ],
     "data/flowlines.geojson": [

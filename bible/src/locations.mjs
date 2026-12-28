@@ -63,6 +63,10 @@ const sites={
   MORA:site('Mount Rainier National Park','WA'),
   LAVO:site('Lassen Volcanic National Park','CA')
 };
+sites.AMPH=sites.BRCA;
+sites.HOGB=sites.hogback;
+sites.LCYN=sites['long-canyon'];
+sites.BURR=sites['burr-trail-switchbacks'];
 sites.BALD=sites.REDW;
 sites.MEND=sites['mendocino-headlands'];
 sites.PSUR=sites['point-sur'];
@@ -98,6 +102,15 @@ export function imageLocation(src){
     const id=src.slice('/coast/maps/'.length).split('.')[0].replace(/-options$/,'');
     if(byStop.has(id))return stopLocation(id);
   }
+  if(src.startsWith('staircase/dawn-'))return locationFor('LCYN');
+  if(src.startsWith('staircase/fold-'))return locationFor('BURR');
+  if(src.startsWith('/staircase/')){
+    const sheet=src.split('/').at(-1).split('.')[0];
+    if(sheet.startsWith('bry-'))return locationFor('AMPH');
+    if(/^ctr-(fold|post|muley|floor|strike|drop|turns)/.test(sheet))return locationFor('BURR');
+    if(/^ctr-(canyon|approach|long|deer|entry|gulch|wash|wall|camp|cliffs)/.test(sheet))return locationFor('LCYN');
+    if(/^ctr-(byway|ridge|river|boulder|falls|calf|creek|hogback)/.test(sheet))return locationFor('HOGB');
+  }
   if(src.startsWith('/bend/'))return bigBend.location;
   if(src==='utah/02-view')return locationFor('muley-point');
   if(src.startsWith('utah/')||src==='field/moki')return locationFor('VOGS');
@@ -106,7 +119,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|california|staircase|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 
@@ -128,8 +141,8 @@ const labels={
   'moki-dugway':[167,298,176],
   'natural-bridges':[10,68,302,'Natural Bridges'],
   'bryce-canyon':[24,334,275,'Navajo Loop'],
-  hogback:[41,145,382,'The Hogback'],
-  'long-canyon':[259,91,382,'Long Canyon'],
+  hogback:[35,163,382,'The Hogback'],
+  'long-canyon':[309,106,382,'Long Canyon'],
   'burr-trail-switchbacks':[466,224,274,'Burr Trail Switchbacks'],
 
   'diablo-lake':[375,68,354,'Diablo Lake'],

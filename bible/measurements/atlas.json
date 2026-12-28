@@ -28,7 +28,11 @@
       {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Redwood National and State Parks  ·  California","explore":"BALD","name":"Bald Hills and the Grove","race":"REDW"},
       {"box":[0,0,0,0],"center":[42.584,184.442],"detail":"Mendocino Headlands State Park  ·  California","explore":"MEND","name":"Heeser Drive","race":"MEND"},
       {"box":[0,0,0,0],"center":[35.584,236.849],"detail":"Point Sur State Historic Park  ·  California","explore":"PSUR","name":"Highway 1","race":"PSUR"},
-      {"box":[0,0,0,0],"center":[70.447,301.687],"detail":"Leo Carrillo State Park  ·  California","explore":"LEOC","name":"Mulholland to North Beach","race":"LEOC"}
+      {"box":[0,0,0,0],"center":[70.447,301.687],"detail":"Leo Carrillo State Park  ·  California","explore":"LEOC","name":"Mulholland to North Beach","race":"LEOC"},
+      {"box":[0,0,0,0],"center":[244.75,230.78],"detail":"Bryce Canyon National Park  ·  Utah","explore":"AMPH","name":"Bryce Amphitheater","race":"BRCA"},
+      {"box":[0,0,0,0],"center":[241.579,273.102],"detail":"Grand Staircase–Escalante National Monument  ·  Utah","explore":"HOGB","name":"The Hogback","race":"HOGB"},
+      {"box":[0,0,0,0],"center":[132.141,187.776],"detail":"Grand Staircase–Escalante National Monument  ·  Utah","explore":"LCYN","name":"Long Canyon","race":"LCYN"},
+      {"box":[0,0,0,0],"center":[174.289,164.188],"detail":"Capitol Reef National Park  ·  Utah","explore":"BURR","name":"Burr Trail Switchbacks","race":"BURR"}
     ]
   },
   "blue-ridge-run": {
@@ -63,7 +67,7 @@
       {"box":[0,0,0,0],"center":[111.083,283.012],"detail":"Hidden Valley","explore":"JOTR","name":"Joshua Tree","race":"JOTR"},
       {"box":[0,0,0,0],"center":[75.781,35.328],"detail":"Hall of Mosses","explore":"OLYM","name":"Olympic","race":"OLYM"},
       {"box":[0,0,0,0],"center":[81.134,211.775],"detail":"Cook’s Meadow Loop","explore":"YOSE","name":"Yosemite","race":"YOSE"},
-      {"box":[0,0,0,0],"center":[174.898,233.727],"detail":"Navajo Loop","name":"Bryce Canyon","race":"BRCA"},
+      {"box":[0,0,0,0],"center":[174.813,233.752],"detail":"Navajo Loop","explore":"AMPH","name":"Bryce Canyon","race":"BRCA"},
       {"box":[0,0,0,0],"center":[263.139,200.373],"detail":"Bear Lake Loop","name":"Rocky Mountain","race":"ROMO"},
       {"box":[0,0,0,0],"center":[242.237,324.823],"detail":"Dune Life Nature Trail","name":"White Sands","race":"WHSA"},
       {"box":[0,0,0,0],"center":[548.931,273.129],"detail":"Fighting Creek Nature Trail","explore":"SMKY","name":"Great Smoky Mountains","race":"GRSM"},
@@ -92,7 +96,10 @@
       {"box":[0,0,0,0],"center":[219.128,229.912],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"},
       {"box":[0,0,0,0],"center":[39.768,185.561],"detail":"Heeser Drive  ·  1.75 mi","explore":"MEND","name":"Mendocino Headlands","race":"MEND"},
       {"box":[0,0,0,0],"center":[33.752,234.435],"detail":"Highway 1  ·  6.46 mi","explore":"PSUR","name":"Point Sur, Big Sur","race":"PSUR"},
-      {"box":[0,0,0,0],"center":[64.589,300.14],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo","race":"LEOC"}
+      {"box":[0,0,0,0],"center":[64.589,300.14],"detail":"Mulholland to North Beach  ·  5.12 mi","explore":"LEOC","name":"Leo Carrillo","race":"LEOC"},
+      {"box":[0,0,0,0],"center":[172.697,191.744],"detail":"Scenic Byway 12  ·  6.21 mi","explore":"HOGB","name":"The Hogback","race":"HOGB"},
+      {"box":[0,0,0,0],"center":[218.996,185.499],"detail":"Burr Trail  ·  6.70 mi","explore":"LCYN","name":"Long Canyon","race":"LCYN"},
+      {"box":[0,0,0,0],"center":[257.64,250.467],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Capitol Reef","race":"BURR"}
     ]
   },
   "far-west-texas": {
@@ -116,10 +123,10 @@
   "grand-staircase": {
     "note": "Cross the narrow ridge of the Hogback, slip between sandstone walls and descend the Waterpocket Fold.",
     "pins": [
-      {"box":[22.2,294.166,116.8,28],"center":[161,308.166],"detail":"Navajo Loop","name":"Bryce Canyon","race":"BRCA"},
-      {"box":[470.741,212.064,109.15,28],"center":[448.741,194.064],"detail":"Proposed stop","name":"The Hogback on Scenic Byway 12"},
-      {"box":[513.513,131.834,109.15,28],"center":[491.513,177.834],"detail":"Proposed stop","name":"Long Canyon on Burr Trail"},
-      {"box":[615,175.146,101.5,28],"center":[593,189.146],"detail":"Proposed stop","name":"Burr Trail Switchbacks, Capitol Reef"}
+      {"box":[43.75,332.794,234.5,46],"center":[161,304.794],"detail":"Navajo Loop","explore":"AMPH","name":"Bryce Canyon","race":"BRCA"},
+      {"box":[67.364,155.678,345,46],"center":[445.364,204.678],"detail":"Scenic Byway 12  ·  6.21 mi","explore":"HOGB","name":"The Hogback on Scenic Byway 12","race":"HOGB"},
+      {"box":[383.199,92.206,345,46],"center":[498.199,181.206],"detail":"Burr Trail  ·  6.70 mi","explore":"LCYN","name":"Long Canyon on Burr Trail","race":"LCYN"},
+      {"box":[475.75,223.673,234.5,46],"center":[593,195.673],"detail":"Burr Trail Switchbacks  ·  3.87 mi","explore":"BURR","name":"Burr Trail Switchbacks, Capitol Reef","race":"BURR"}
     ]
   },
   "high-sierra": {
@@ -163,7 +170,7 @@
       {"box":[0,0,0,0],"center":[115.093,267.75],"detail":"Mojave Desert · California","name":"Mojave Madness"},
       {"box":[0,0,0,0],"center":[48.905,203.206],"detail":"California coast","name":"California Dreamin’"},
       {"box":[0,0,0,0],"center":[202.762,243.168],"detail":"Southeastern Utah","name":"Canyon Country"},
-      {"box":[0,0,0,0],"center":[163.712,212.866],"detail":"Southern Utah","name":"The Grand Staircase"},
+      {"box":[0,0,0,0],"center":[163.855,213.117],"detail":"Southern Utah","name":"The Grand Staircase"},
       {"box":[0,0,0,0],"center":[92.038,32.697],"detail":"Washington","name":"Pacific Passage"},
       {"box":[0,0,0,0],"center":[580.956,247.144],"detail":"Virginia · North Carolina · Tennessee","name":"Blue Ridge Run"},
       {"box":[0,0,0,0],"center":[227.936,424.976],"detail":"Hawaiʻi Island","name":"Island Time"},

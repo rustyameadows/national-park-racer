@@ -235,11 +235,46 @@
     "BRCA": {
       "name": "Bryce Canyon",
       "race": "Navajo Loop",
-      "explore": null,
-      "evidence": "bryce/README.md",
-      "detail": "bryce/references.md",
-      "groups": ["common", "race", "bryce", "circuit", "cartography"],
-      "aliases": ["Bryce Canyon National Park", "Thor's Hammer", "Queens Garden", "Wall Street", "Hoodoo Hop"]
+      "explore": "Bryce Amphitheater",
+      "district": "AMPH",
+      "area": "bryce-canyon",
+      "evidence": "docs/road-trips/research/bryce-canyon/brief.md",
+      "detail": "web/gpu/parks/staircase/README.md",
+      "groups": ["common", "race", "staircase", "cartography", "bryce-canyon", "bryce", "circuit"],
+      "aliases": ["Bryce Canyon National Park", "Thor's Hammer", "Queens Garden", "Wall Street", "Hoodoo Hop", "AMPH", "Bryce Amphitheater", "Bryce Point", "Inspiration Point", "Sunset Point", "Sunrise Point", "Queen's Garden", "Thor’s Hammer", "Peekaboo Loop", "Fairyland Point"]
+    },
+    "HOGB": {
+      "name": "The Hogback on Scenic Byway 12",
+      "race": "The Hogback",
+      "explore": "The Hogback",
+      "district": "HOGB",
+      "area": "hogback",
+      "evidence": "docs/road-trips/research/hogback/brief.md",
+      "detail": "web/gpu/parks/staircase/README.md",
+      "groups": ["common", "race", "staircase", "cartography", "hogback"],
+      "aliases": ["Scenic Byway 12", "Utah 12", "UT-12", "Escalante River", "Escalante Natural Bridge", "Lower Calf Creek Falls", "Upper Calf Creek Falls", "Calf Creek", "Boulder", "Utah State Route 12"]
+    },
+    "LCYN": {
+      "name": "Long Canyon on Burr Trail",
+      "race": "Long Canyon",
+      "explore": "Long Canyon",
+      "district": "LCYN",
+      "area": "long-canyon",
+      "evidence": "docs/road-trips/research/long-canyon/brief.md",
+      "detail": "web/gpu/parks/staircase/README.md",
+      "groups": ["common", "race", "staircase", "cartography", "long-canyon"],
+      "aliases": ["Burr Trail Road", "Deer Creek", "The Gulch", "Singing Canyon", "Wolverine Loop", "Circle Cliffs", "Wolverine Wash", "Slickrock camp"]
+    },
+    "BURR": {
+      "name": "Burr Trail Switchbacks, Capitol Reef",
+      "race": "Burr Trail Switchbacks",
+      "explore": "Burr Trail Switchbacks",
+      "district": "BURR",
+      "area": "burr-trail-switchbacks",
+      "evidence": "docs/road-trips/research/burr-trail-switchbacks/brief.md",
+      "detail": "web/gpu/parks/staircase/README.md",
+      "groups": ["common", "race", "staircase", "cartography", "burr-trail-switchbacks"],
+      "aliases": ["Burr Trail", "Waterpocket Fold", "Notom-Bullfrog Road", "Upper Muley Twist Canyon", "Strike Valley Overlook", "The Post", "Henry Mountains", "Capitol Reef National Park", "Capitol Reef"]
     },
     "ACAD": {
       "name": "Acadia",
@@ -352,6 +387,29 @@
     }
   },
   "groups": {
+    "staircase": {
+      "read": ["geography/fieldwork/grand-staircase/README.md", "docs/road-trips/research/trip/grand-staircase/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/staircase/README.md", "geography/fieldwork/grand-staircase/plates/README.md"],
+      "build": ["geography/fieldwork/grand-staircase/*.py", "geography/fieldwork/grand-staircase/requirements.txt", "web/gpu/parks/staircase/*.py", "web/gpu/parks/staircase/requirements.txt", "web/gpu/parks/staircase/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/botany.py", "web/gpu/parks/island_time/furniture.py"],
+      "game": ["web/ui/art/{district}.webp", "web/ui/art/places/{district}-*.webp", "apple/Assets/StaircaseSurveys.bin", "apple/World/ParkContent.swift", "apple/World/Ridge*.swift", "apple/World/SkullRockGround.swift", "apple/World/ParkAtlas.swift", "apple/World/FreestyleChallenges.swift", "apple/Parkbound/ExploreSession.swift", "apple/Platform/Fieldbook*.swift", "apple/Platform/DriveAudio.swift", "apple/Platform/RoadSurvey*.swift", "apple/Platform/RoadTerrain.swift", "apple/Renderer/BlueRidge.h", "apple/Renderer/RidgeDraws.swift", "apple/Renderer/RoadRelief.metal", "apple/Renderer/Staircase.h", "apple/Renderer/Renderer.swift", "apple/Renderer/Park.metal", "apple/Platform/RoadTrips.swift", "apple/Platform/Application.swift", "apple/Renderer/Film.metal", "apple/Platform/VisitCamera.swift", "apple/Platform/Outings.swift", "apple/Parkbound/Conditions.swift", "apple/Parkbound/RaceSession.swift"],
+      "review": ["apple/Tests/BlueRidge*", "apple/Parkbound/RegionVerification.swift", "apple/Parkbound/SplitVerification.swift", "apple/Parkbound/MenuVerification.swift", "apple/Tests/RoadTripTests.swift", "apple/Tests/GrandStaircase4K.sh", "apple/Parkbound/RaceVerification.swift", "apple/Tests/UHDReview.swift", "apple/Tests/test-stability.py", "apple/Tests/FieldbookTests.swift"],
+      "evidence": ["geography/fieldwork/grand-staircase/study.json", "geography/fieldwork/grand-staircase/data/*", "geography/fieldwork/grand-staircase/profiles/*", "geography/fieldwork/grand-staircase/maps/{area}*", "geography/fieldwork/grand-staircase/maps/network.geojson", "geography/fieldwork/grand-staircase/maps/layers.json", "geography/fieldwork/grand-staircase/imagery/*.json", "geography/fieldwork/grand-staircase/terrain/grids.json", "geography/fieldwork/grand-staircase/maps/ctr-*.webp"],
+      "bible": ["bible/README.md", "bible/WORLD.md", "bible/src/staircase.mjs", "bible/src/route-maps.mjs", "bible/src/guide-maps.mjs", "bible/src/comparisons.mjs", "bible/src/field.mjs", "bible/content/field-guide.mjs", "bible/content/places.mjs", "bible/content/explore.mjs", "bible/content/progression.mjs", "bible/content/graphics.mjs", "bible/content/sound.mjs", "bible/measurements/staircase*.json", "bible/atlas/grand-staircase*.webp", "bible/assets/menus/trip-04.webp", "bible/assets/menus/{area}-*.webp", "bible/assets/menus/{lower}-*.webp", "bible/assets/staircase/{lower}-*.webp", "bible/assets/staircase/stages-{lower}-*.webp", "bible/movies/grand-staircase.mp4", "bible/tools/RidgeFilm.swift", "bible/tools/RaceSound.swift", "bible/tools/Studio.swift", "bible/tools/guide_maps.py", "bible/tools/measure-render.mjs", "bible/tools/check-bend.js", "bible/movies/slickrock-sunrise.mp4", "bible/tools/movies.sh", "bible/src/local-sheets.mjs", "bible/src/locations.mjs", "bible/src/profile.mjs", "bible/src/race-views.mjs", "bible/content/course-notes.mjs", "bible/content/art.mjs", "bible/content/together.mjs", "bible/measurements/grand-staircase-*.json", "bible/assets/menus/staircase-stamps.webp", "bible/assets/staircase/split-{lower}-*.webp", "bible/assets/races/{lower}-motion.webp", "bible/tools/measure-ridge.mjs", "bible/tools/export.mjs", "bible/tools/check-field.js", "bible/tools/check-atlas.js"]
+    },
+    "bryce-canyon": {
+      "evidence": ["geography/fieldwork/grand-staircase/terrain/bry-*", "geography/fieldwork/grand-staircase/imagery/bry-*", "geography/fieldwork/grand-staircase/imagery/landsat-bry.tif", "geography/fieldwork/grand-staircase/terrain/returns/bry-*.npz", "geography/fieldwork/grand-staircase/plates/bry*.webp", "geography/fieldwork/grand-staircase/maps/bry-*.webp"],
+      "bible": ["bible/assets/staircase/amph-*.webp"]
+    },
+    "hogback": {
+      "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/hog-*.npz", "geography/fieldwork/grand-staircase/plates/hog*.webp"]
+    },
+    "long-canyon": {
+      "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/lng-*.npz", "geography/fieldwork/grand-staircase/plates/lng*.webp"],
+      "bible": ["bible/assets/staircase/dawn-*.webp"]
+    },
+    "burr-trail-switchbacks": {
+      "evidence": ["geography/fieldwork/grand-staircase/terrain/ctr-*", "geography/fieldwork/grand-staircase/imagery/ctr-*", "geography/fieldwork/grand-staircase/imagery/landsat-ctr.tif", "geography/fieldwork/grand-staircase/terrain/returns/bur-*.npz", "geography/fieldwork/grand-staircase/plates/bur*.webp"],
+      "bible": ["bible/assets/staircase/fold-burr-*.webp"]
+    },
     "coast": {
       "read": ["geography/fieldwork/california-dreamin/README.md", "docs/road-trips/research/trip/california-dreamin/brief.md", "docs/road-trips/research/{area}/brief.md", "web/gpu/parks/california/README.md", "geography/fieldwork/california-dreamin/plates/README.md"],
       "build": ["geography/fieldwork/california-dreamin/*.py", "geography/fieldwork/california-dreamin/requirements.txt", "web/gpu/parks/california/*.py", "web/gpu/parks/california/requirements.txt", "web/gpu/parks/california/cameras.json", "web/gpu/parks/blue_ridge/*.py", "web/gpu/parks/blue_ridge/requirements.txt", "apple/Tools/stage_ridge.py", "apple/Tools/ridge_cards.py", "web/gpu/parks/grand_canyon/exposure.py", "web/gpu/parks/island_time/furniture.py"],

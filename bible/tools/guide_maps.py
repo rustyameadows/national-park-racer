@@ -56,9 +56,9 @@ def build():
     out.mkdir(exist_ok=True,parents=True)
     root=source(ROOT)
     shared=None
-    loop_guide=None
+    forward_guide=None
     for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA',
-                 'BALD','MEND','PSUR','LEOC'):
+                 'BALD','MEND','PSUR','LEOC','AMPH','HOGB','LCYN','BURR'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])
@@ -75,20 +75,23 @@ def build():
                 abs(part[-1][2]-g['span'])>.01 or
                 any(b[2]<=a[2] for a,b in zip(part,part[1:]))):
                 raise ValueError(code+' guide '+g['title'])
-            if code=='BONI' and g['stop']==14:
+            if (code,g['stop']) in [('BONI',14),('HOGB',16)]:
                 # One simplification for both pages. Independent passes over
                 # float distances can choose different stations at a bend.
                 points=simplify(part)
-                loop_guide=part,points
-            elif code=='WUPA' and g['stop']==14:
-                if loop_guide is None:
-                    raise ValueError('Missing Loop Road departure at Sunset Crater')
-                forward,line=loop_guide
+                forward_guide=part,points
+            elif (code,g['stop']) in [('WUPA',14),('BURR',16)]:
+                if forward_guide is None:
+                    raise ValueError('Missing forward drive for '+code)
+                forward,line=forward_guide
                 total=forward[-1][2]
+                # Float32 precision at the far end of the 87 km drive is
+                # 7.8125 mm in station and 1.953125 mm on the outer easting.
+                xy,station=(.0021,1/128) if code=='BURR' else (.001,.005)
                 if len(forward)!=len(part) or any(
-                    math.dist(p[:2],q[:2])>.001 or abs(p[2]+q[2]-total)>.005
+                    math.dist(p[:2],q[:2])>xy or abs(p[2]+q[2]-total)>station
                     for p,q in zip(forward,reversed(part))):
-                    raise ValueError('Loop Road guide stations disagree')
+                    raise ValueError('Guide stations disagree at '+code)
                 # Keep the same centimetre marks as the link in the book.
                 points=[[x,z,round(line[-1][2]-d,2)] for x,z,d in reversed(line)]
             else:
@@ -98,7 +101,11 @@ def build():
         if offset*16!=len(raw):
             raise ValueError(code+' guide length')
         paper=atlas['paper']
-        if code in ('CHIS','ROSS','ELEN'):
+        if code in ('LCYN','BURR'):
+            if (paper,atlas['bounds'])!=staircase:
+                raise ValueError('The eastern Staircase stops must share their chart')
+            sheet='HOGB'
+        elif code in ('CHIS','ROSS','ELEN'):
             if (paper,atlas['bounds'])!=texas:
                 raise ValueError('All four Big Bend stops must share their chart')
             sheet='BOQU'
@@ -115,6 +122,8 @@ def build():
                 shared=paper,atlas['bounds']
             if code=='BONI':
                 loop=paper,atlas['bounds']
+            if code=='HOGB':
+                staircase=paper,atlas['bounds']
             if code=='BOQU':
                 texas=paper,atlas['bounds']
             sheet=code

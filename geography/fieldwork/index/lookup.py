@@ -187,7 +187,11 @@ def registers():
                     if isinstance(entries, list):
                         for number, feature in enumerate(entries):
                             if isinstance(feature, dict) and feature.get("type")=="Feature":
-                                feature = dict(id=feature.get("id"), **feature["properties"])
+                                # Some Utah overlooks have both a numeric feature ID
+                                # and an agency code in properties.id. Index both.
+                                props = feature["properties"]
+                                key = "feature_id" if "id" in props else "id"
+                                feature = {key: feature.get("id"), **props}
                             yield relative, f"{section}/{number}", feature
                     elif isinstance(entries, str):
                         yield relative, section, entries
@@ -365,7 +369,7 @@ def validate(atlas):
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
     scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time", "big-bend",
-                                      "california-dreamin")]
+                                      "california-dreamin", "grand-staircase")]
     scopes += ["web/gpu/parks"]
     expected = {p.relative_to(ROOT).as_posix() for folder in scopes for p in (ROOT/folder).rglob("*")
                 if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts}

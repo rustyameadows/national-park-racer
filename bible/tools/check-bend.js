@@ -6,9 +6,11 @@ async page=>{
   const root=new URL('/world/',page.url());
   const az=new URL(page.url()).pathname==='/world/trips/grand-canyon-country/';
   const coast=new URL(page.url()).pathname==='/world/trips/california-dreamin/';
-  const series=coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
+  const stairs=new URL(page.url()).pathname==='/world/trips/grand-staircase/';
+  const windowsByStop=coast||stairs;
+  const series=stairs?'grand-staircase':coast?'california-dreamin':az?'grand-canyon-country':'far-west-texas';
   const trip='trips/'+series+'/';
-  const codes=coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
+  const codes=stairs?['brca','hogb','lcyn','burr']:coast?['redw','mend','psur','leoc']:az?['waca','sucr','wupa','grca']:['boqu','chis','ross','elen'];
   const errors=[],report={series,maps:0,frames:0,starts:0,photographs:0,lines:0,guides:0,reverse:0,bookmarks:0};
   let width,place;
   const check=(ok,what)=>{if(!ok)errors.push([width,place,what])};
@@ -35,11 +37,12 @@ async page=>{
   page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])});
   for(width of [3840,390,1100]){
     await page.setViewportSize({width,height:width===3840?2160:880});
-    if(az||coast){
+    if(az||windowsByStop){
       place='/graphics/light/';
       await visit(place);
-      for(const [site,light] of coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
-        const slide=page.getByRole('slider',{name:'Compare the day and '+light+' lighting at '+site});
+      for(const [site,light] of stairs?[['Slickrock camp','night']]:coast?[['Point Sur','night']]:[['Skull Rock','night'],['Cinder Hills','golden hour']]){
+        const first=stairs?'golden hour':'day';
+        const slide=page.getByRole('slider',{name:'Compare the '+first+' and '+light+' lighting at '+site});
         await slide.scrollIntoViewIfNeeded();
         const wipe=slide.locator('..');
         const dims=await wipe.locator('img').evaluateAll(async imgs=>{
@@ -49,16 +52,17 @@ async page=>{
         check(dims.join()==='3840x2160,3840x2160',site+' comparison size');
         for(const [key,val] of [['End',100],['Home',0],['ArrowRight',1]]){
           await slide.press(key);
-          check(await slide.getAttribute('aria-valuetext')===val+'% day, '+(100-val)+'% '+light,site+' '+key);
+          check(await slide.getAttribute('aria-valuetext')===val+'% '+first+', '+(100-val)+'% '+light,site+' '+key);
           check(await wipe.evaluate(el=>el.style.getPropertyValue('--split'))===val+'%',site+' position');
         }
       }
       await fits('lighting');
     }
-    if(az){
-      place='/graphics/quality/#canyon-live';
+    if(az||stairs){
+      const table=stairs?'#staircase-live':'#canyon-live';
+      place='/graphics/quality/'+table;
       await visit(place);
-      const live=page.locator('#canyon-live');
+      const live=page.locator(table);
       check(await live.evaluate(el=>el.open),'bookmarked live timing table');
       check(await live.locator('table tbody tr').count()===24,'all races and guided drives');
       check(await live.locator('a[href*="#image-"]').count()===16,'links to measured departures');
@@ -73,36 +77,36 @@ async page=>{
     await visit(trip);
     const positions=await page.locator('.field-itinerary a').evaluateAll(a=>a.map(x=>x.pathname));
     check(positions.join()===codes.map(c=>'/world/courses/'+c+'/').join(),'stage order');
-    for(const mode of ['game',az||coast?'satellite':'aerial','relief']){
+    for(const mode of ['game',az||windowsByStop?'satellite':'aerial','relief']){
       await page.locator('[data-map="'+mode+'"]').click();
-      const map=page.locator((coast?'#coast-':az?'#canyon-':'#bend-')+mode);
-      const windows=coast&&mode!=='game';
+      const map=page.locator((stairs?'#staircase-':coast?'#coast-':az?'#canyon-':'#bend-')+mode);
+      const windows=windowsByStop&&mode!=='game';
       const pins=map.locator(windows?'.coast-window':'.plate svg a');
       check(await map.isVisible()&&await pins.count()===4,mode);
       check(await pins.evaluateAll(rows=>rows.map(a=>a.getAttribute('href')).join())===positions.join(),mode+' pins');
       const dots=map.locator('.pin-list a');
       for(let j=0;j<4;j++){
         const row=dots.nth(j);
-        const park=coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
-        check((await row.textContent()).includes(park)&&(!coast||(await row.textContent()).includes('California'))&&
+        const park=stairs?['Bryce Canyon National Park','Grand Staircase-Escalante National Monument','Grand Staircase-Escalante National Monument','Capitol Reef National Park'][j]:coast?['Redwood National and State Parks','Mendocino Headlands State Park','Point Sur State Historic Park','Leo Carrillo State Park'][j]:az?['Walnut Canyon National Monument','Sunset Crater Volcano National Monument','Wupatki National Monument','Grand Canyon National Park'][j]+' · Arizona':'Big Bend National Park · Texas';
+        check((await row.textContent()).includes(park)&&(!windowsByStop||(await row.textContent()).includes(stairs?'Utah':'California'))&&
           (await pins.nth(j).getAttribute('aria-label')).includes(park),mode+' park '+j);
         await row.hover();
         check(await pins.nth(j).evaluate(a=>a.classList.contains('focus-pin')),mode+' focus '+j);
       }
       if(windows){
-        check(await pins.evaluateAll(async (els,mode)=>{
+        check(await pins.evaluateAll(async (els,[mode,circuits])=>{
           for(const [i,el] of els.entries()){
             const svg=el.querySelector('svg');
             const image=new Image();
             image.src=svg.querySelector('image').getAttribute('href');
             await image.decode();
-            if(!image.naturalWidth||svg.querySelectorAll('rect').length!==Number(i>=2))return false;
-            if(mode==='relief'&&!image.src.endsWith(i<2?'-circuit.webp':'-relief.webp'))return false;
+            if(!image.naturalWidth||svg.querySelectorAll('rect').length!==Number(i>=circuits))return false;
+            if(mode==='relief'&&!image.src.endsWith(i<circuits?'-circuit.webp':'-relief.webp'))return false;
             const label=svg.querySelector('text').getBoundingClientRect(),r=svg.getBoundingClientRect();
             if(label.left<r.left||label.bottom>r.bottom||label.right>r.right)return false;
           }
           return true;
-        },mode),mode+' four local course layers');
+        },[mode,stairs?1:2]),mode+' four local course layers');
       }else{
         const plate=map.locator('.plate');
         await plate.locator('img').evaluate(el=>el.decode());
@@ -135,9 +139,9 @@ async page=>{
         }
         return [el.videoWidth,el.videoHeight,el.duration,...positions];
       });
-      check(frames.join()===(az||coast?'3840,2160,12,0.35,3.5,5.6,8.5,11.9':'3840,2160,10,0.35,3.5,6.4,9.9'),frames);
+      check(frames.join()===(az||windowsByStop?'3840,2160,12,0.35,3.5,5.6,8.5,11.9':'3840,2160,10,0.35,3.5,6.4,9.9'),frames);
       report.movie=frames;
-      if(coast){
+      if(windowsByStop){
         const cues=page.locator('.coast-cues [data-cue]');
         check(await cues.evaluateAll(els=>els.map(e=>e.dataset.cue).join())==='0,3,6,9','park cuts');
         for(const i of [3,0,2,1]){
@@ -207,7 +211,7 @@ async page=>{
     }
     for(place of codes){
       await visit('courses/'+place+'/');
-      if(coast){
+      if(windowsByStop){
         const panel=page.locator('#grid-weather'),slider=panel.locator('input[type="range"]');
         await panel.locator('summary').click();
         const frames=await panel.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(async img=>{
@@ -224,8 +228,8 @@ async page=>{
         report.grids=(report.grids||0)+1;
       }
       const race=page.locator('#profile'),camera=race.locator('.race-scenes');
-      const total=coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
-      const district=place==='redw'?'bald':place==='sucr'?'boni':place;
+      const total=stairs?(place==='brca'?17:19):coast?{redw:17,mend:17,psur:21,leoc:23}[place]:place==='ross'?13:place==='sucr'?17:15;
+      const district=place==='brca'?'amph':place==='redw'?'bald':place==='sucr'?'boni':place;
       const stations=await race.evaluate(e=>{
         const rows=JSON.parse(e.dataset.samples);
         return JSON.parse(e.querySelector('[data-stations]').dataset.stations).map(i=>rows[i]);
@@ -241,13 +245,13 @@ async page=>{
       }
       await race.locator('[data-course-layer="satellite"]').click();
       await race.locator('[data-sample]').last().click();
-      check(await race.locator('.station').textContent()===(['sucr','redw','mend'].includes(place)?'End of lap':'Finish'),'finish');
+      check(await race.locator('.station').textContent()===(['sucr','redw','mend','brca'].includes(place)?'End of lap':'Finish'),'finish');
       await fits('race');
       await restore(race,['at','plan']);
       const starts=page.locator('#starts-'+district);
       await starts.locator('summary').click();
       const links=starts.locator('a[data-arrival]');
-      const arrivals=['psur','leoc'].includes(place)?18:15;
+      const arrivals=stairs?17:['psur','leoc'].includes(place)?18:15;
       check(await links.count()===arrivals,'starts');
       for(let j=0;j<arrivals;j++){
         const a=links.nth(j);
@@ -284,11 +288,11 @@ async page=>{
       }
       const keys=['guide','focus','surface','distance'];
       await restore(board,keys);
-      if(['boqu','elen','sucr','wupa'].includes(place)){
+      if(['boqu','elen','sucr','wupa','hogb','burr'].includes(place)){
         const start=await point(board);
         for(let n=0;n<2;n++){
           await board.locator('.guide-back').click();
-          const other=place==='sucr'?'wupa':place==='wupa'?'sucr':place==='boqu'?'elen':'boqu';
+          const other=place==='hogb'?'burr':place==='burr'?'hogb':place==='sucr'?'wupa':place==='wupa'?'sucr':place==='boqu'?'elen':'boqu';
           await page.waitForURL(u=>u.pathname===positions[codes.indexOf(n?place:other)]&&u.hash==='#explore-paths');
           await board.waitFor({state:'visible'});
           const [x,y]=await point(board);
@@ -342,8 +346,66 @@ async page=>{
           await fits('Bonito');
         }
       }
+      if(place==='brca'){
+        for(const key of ['lap','walk','land','both']){
+          await page.locator('[aria-controls="rim-'+key+'"]').click();
+          const panel=page.locator('#rim-'+key);
+          check(await panel.isVisible()&&await panel.locator('a[data-arrival]').count()===(key==='land'?0:5),'Bryce walks '+key);
+          check(await panel.locator('[stroke="#ffd052"]').count()===Number(key==='both'||key==='lap'),'Navajo lap '+key);
+          check(await panel.locator('svg').evaluate(svg=>{
+            const box=svg.getBoundingClientRect();
+            return [...svg.querySelectorAll('text')].every(t=>{
+              const b=t.getBoundingClientRect();
+              return b.left>=box.left&&b.top>=box.top&&b.right<=box.right&&b.bottom<=box.bottom;
+            });
+          }),'Bryce label bounds '+key);
+        }
+        for(const id of [0,1,2,3,5]){
+          await page.locator('#rim-both [href="#image-amph-'+id+'"] text').click();
+          await page.locator('#viewer').waitFor({state:'visible'});
+          check((await page.locator('#viewer img').getAttribute('src')).endsWith('AMPH-'+id+'.webp'),'Bryce view '+id);
+          await page.keyboard.press('Escape');
+          await page.locator('#viewer').waitFor({state:'hidden'});
+        }
+        await fits('Bryce Canyon relief');
+      }
+      if(place==='burr'){
+        const lens=page.locator('.switch-lens');
+        const buttons=lens.locator('button[data-focus-at]');
+        check(await buttons.count()===6,'six distant racers');
+        for(const button of await buttons.all()){
+          await button.click();
+          check(await lens.locator('[aria-pressed="true"]').count()===1&&await button.getAttribute('aria-pressed')==='true','selected racer');
+          check(await lens.locator('.switch-detail').textContent()===await button.getAttribute('data-racer'),'correct sightline');
+          check(await lens.locator('.switch-reticle').getAttribute('transform')==='translate('+await button.getAttribute('data-focus-at')+')','target');
+          check(await lens.locator('.switch-reticle').evaluate(g=>{
+            const r=g.getBoundingClientRect(),s=g.ownerSVGElement.getBoundingClientRect();
+            return r.width>6&&r.left>s.left&&r.right<s.right&&r.top>s.top&&r.bottom<s.bottom;
+          }),'visible kart');
+          report.rivals=(report.rivals||0)+1;
+        }
+        await fits('sightlines');
+      }
+      if(place==='lcyn'&&width===3840){
+        const movie=page.locator('video:has(source[src="/movies/slickrock-sunrise.mp4"])');
+        await movie.scrollIntoViewIfNeeded();
+        const shot=await movie.evaluate(async el=>{
+          el.muted=true;await el.play();el.pause();
+          for(const t of [.3,8,15.8]){
+            const done=new Promise((resolve,reject)=>{
+              el.addEventListener('seeked',resolve,{once:true});
+              el.addEventListener('error',reject,{once:true});
+            });
+            el.currentTime=t;
+            await done;
+          }
+          return [el.videoWidth,el.videoHeight,el.duration,el.currentTime];
+        });
+        check(shot.join()==='3840,2160,16,15.8','Slickrock 4K chapter');
+        report.sunrise=shot;
+      }
       const study=page.locator('#route-study');
-      for(let j=0;j<(['grca','psur'].includes(place)?4:3);j++){
+      for(let j=0;j<(['grca','psur','lcyn'].includes(place)?4:3);j++){
         await study.locator('[data-choice]').nth(j).click();
         const selected=study.locator('.survey-option:visible');
         const id=district+'-'+(j+1);
