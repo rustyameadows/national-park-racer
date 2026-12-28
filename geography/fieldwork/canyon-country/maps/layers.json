@@ -1,0 +1,343 @@
+{
+  "mes-relief": {
+    "file": "mes-relief.webp",
+    "bounds": [
+      577608,
+      4109608,
+      610392,
+      4166968
+    ],
+    "shape": [
+      3585,
+      2049
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "773a57c222dfb423627f90ed101935129d389aafd1f24d986c8660ba504c28ef"
+  },
+  "mes-wide": {
+    "file": "mes-wide.webp",
+    "bounds": [
+      577500,
+      4109500,
+      610500,
+      4167100
+    ],
+    "shape": [
+      1920,
+      1100
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-mes.tif",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "9c245f2774373c15cb011e6de07f6cfbee6e871b647e5fe5b1a9be84649335ed",
+    "masked": 0
+  },
+  "mes-desert": {
+    "file": "mes-desert.webp",
+    "bounds": [
+      587000,
+      4117250,
+      610750,
+      4133250
+    ],
+    "shape": [
+      1600,
+      2375
+    ],
+    "pitch": 10,
+    "sources": [
+      "imagery/mes-desert.tif"
+    ],
+    "sha256": "5f66b739b0243acd90f0a28b32f5aac19d9744325b26bff6d7b28fff26490ea9"
+  },
+  "mes-white": {
+    "file": "mes-white.webp",
+    "bounds": [
+      584000,
+      4158400,
+      591200,
+      4165400
+    ],
+    "shape": [
+      1400,
+      1440
+    ],
+    "pitch": 5,
+    "sources": [
+      "imagery/mes-white.tif"
+    ],
+    "sha256": "12008971f34ca3bf8847f95d50ecba5d17d7a82c6e78d390d867c5d26ef315a8"
+  },
+  "mes-muley": {
+    "file": "mes-muley.webp",
+    "bounds": [
+      588560,
+      4120640,
+      594160,
+      4126240
+    ],
+    "shape": [
+      1400,
+      1400
+    ],
+    "pitch": 4,
+    "sources": [
+      "imagery/mes-muley.tif"
+    ],
+    "sha256": "6ad141495e49e62647d2eee695ed86b000d546c9c8cf605798a99d3151281fc9"
+  },
+  "mes-cedar": {
+    "file": "mes-cedar.webp",
+    "bounds": [
+      592400,
+      4123760,
+      595760,
+      4128560
+    ],
+    "shape": [
+      2400,
+      1680
+    ],
+    "pitch": 2,
+    "sources": [
+      "imagery/mes-cedar.tif"
+    ],
+    "sha256": "d96da451853d83058b766973c8e39cbf9fafe09085f97abc203be14d5ea53fca"
+  },
+  "mes-san-juan": {
+    "file": "mes-san-juan.webp",
+    "bounds": [
+      590800,
+      4111920,
+      599760,
+      4118320
+    ],
+    "shape": [
+      1600,
+      2240
+    ],
+    "pitch": 4,
+    "sources": [
+      "imagery/mes-san-juan.tif"
+    ],
+    "sha256": "f6458aebfb3ac83ff3a59194fd574af989cfb74c48b259f775a3662db2cbe548"
+  },
+  "mes-bends": {
+    "file": "mes-bends.webp",
+    "bounds": [
+      588080,
+      4110400,
+      600240,
+      4122400
+    ],
+    "shape": [
+      1500,
+      1520
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/mes-bends.tif"
+    ],
+    "sha256": "a49488e857c829fccb54c1f888de6c8b302970f63925dccf99625d92587c9bee"
+  },
+  "mes-gods": {
+    "file": "mes-gods.webp",
+    "bounds": [
+      593600,
+      4120640,
+      606400,
+      4131360
+    ],
+    "shape": [
+      2144,
+      2560
+    ],
+    "pitch": 5,
+    "sources": [
+      "imagery/mes-gods.tif"
+    ],
+    "sha256": "21c3315216c084154b3658b932292129bc3d45441d685d786f5c362c75dabbc2"
+  },
+  "mes-bridges": {
+    "file": "mes-bridges.webp",
+    "bounds": [
+      584800,
+      4158720,
+      590960,
+      4164880
+    ],
+    "shape": [
+      1760,
+      1760
+    ],
+    "pitch": 3.5,
+    "sources": [
+      "imagery/mes-bridges.tif"
+    ],
+    "sha256": "ded3f9a99febdf58509b63c718d040ea2005cced63997788e51cedb74864edce"
+  },
+  "mes-plateau": {
+    "file": "mes-plateau.webp",
+    "bounds": [
+      591800,
+      4129640,
+      599480,
+      4159880
+    ],
+    "shape": [
+      3780,
+      960
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/mes-plateau.tif"
+    ],
+    "sha256": "89e8dc595c026430eba25d7332e9a46796b50f71b3cddc833f14830e8f5f5e45"
+  },
+  "mes-approach": {
+    "file": "mes-approach.webp",
+    "bounds": [
+      589400,
+      4159200,
+      598920,
+      4164640
+    ],
+    "shape": [
+      1088,
+      1904
+    ],
+    "pitch": 5,
+    "sources": [
+      "imagery/mes-approach.tif"
+    ],
+    "sha256": "360fbcc453ccfd472ab334bf783cfcb89634eb4fc1a816ec5b1b14f9d459ef68"
+  },
+  "mes-south": {
+    "file": "mes-south.webp",
+    "bounds": [
+      597500,
+      4115500,
+      608000,
+      4124000
+    ],
+    "shape": [
+      1700,
+      2100
+    ],
+    "pitch": 5,
+    "sources": [
+      "imagery/mes-south.tif"
+    ],
+    "sha256": "9443dd8ec6902789e6f7a896f96c1076dc7a5cd504b99ca3156d4d6f6ee8996d"
+  },
+  "mes-point-detail": {
+    "file": "mes-point-detail.webp",
+    "bounds": [
+      594989,
+      4114121,
+      595909,
+      4115041
+    ],
+    "shape": [
+      460,
+      460
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/mes-corridor.npz",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "9e71645437c2f0d6ebb8692f7fafcdb9140aaf89eec3f129574e15b1047a1728",
+    "regional_posts": 0,
+    "blend_metres": 0
+  },
+  "mes-castle-detail": {
+    "file": "mes-castle-detail.webp",
+    "bounds": [
+      600909,
+      4129851,
+      601979,
+      4130921
+    ],
+    "shape": [
+      535,
+      535
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/mes-corridor.npz",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "6c30a339ad8ea558a45c721ea6c7b0cd451109d65fcafdb1bb3b45bc35c0777d",
+    "regional_posts": 0,
+    "blend_metres": 0
+  },
+  "mes-shelves-detail": {
+    "file": "mes-shelves-detail.webp",
+    "bounds": [
+      593155,
+      4125237,
+      594355,
+      4126437
+    ],
+    "shape": [
+      600,
+      600
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/mes-corridor.npz",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "c9b0a58ec67365158fb166a0d4f003bb6624762ac8df12807e49816173b16d08",
+    "regional_posts": 0,
+    "blend_metres": 0
+  },
+  "mes-white-detail": {
+    "file": "mes-white-detail.webp",
+    "bounds": [
+      586540,
+      4162975,
+      587490,
+      4163925
+    ],
+    "shape": [
+      475,
+      475
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/mes-corridor.npz",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "34a6f0025aee8e5cc51a058ac292b76d7dbf49c663cfab17d7b0c4881d9e8d72",
+    "regional_posts": 738,
+    "blend_metres": 24
+  },
+  "mes-arch-detail": {
+    "file": "mes-arch-detail.webp",
+    "bounds": [
+      586613,
+      4159521,
+      587449,
+      4160357
+    ],
+    "shape": [
+      418,
+      418
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/mes-corridor.npz",
+      "terrain/mes-regional.tif"
+    ],
+    "sha256": "e4eaee38023255f9d279a93436c69de21211f8b8a92a28a9f5010cee453c9f4d",
+    "regional_posts": 0,
+    "blend_metres": 0
+  }
+}

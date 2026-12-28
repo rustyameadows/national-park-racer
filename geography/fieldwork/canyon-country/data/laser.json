@@ -1,0 +1,791 @@
+{
+  "register": {
+    "mes-587-4163": {
+      "file": "mes-587-4163.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8763.laz",
+      "bytes": 54010978,
+      "sha256": "14f7343c6634626ca44d24eefe1d55df625329d72283e1d191a7933dcb40a5bd",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        587000,
+        4163000,
+        588000,
+        4164000
+      ],
+      "points": 12466229,
+      "classes": {
+        "1": 5635058,
+        "2": 6816352,
+        "7": 3763,
+        "18": 11056
+      },
+      "multiCells": 123712,
+      "siteCounts": {
+        "sipapu": 462423
+      },
+      "result": "mes-587-4163.npz",
+      "exportSha": "528264ed0c05cc43dc621a3037c3b8bc0f368abae96d07295db9f64852a98644",
+      "size": 3696710
+    },
+    "mes-586-4163": {
+      "file": "mes-586-4163.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8663.laz",
+      "bytes": 44514447,
+      "sha256": "77726d2138505fa1b7a55923439eb9585f5ab2d6518a8107f93936b2ae75ee27",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        586000,
+        4163000,
+        587000,
+        4164000
+      ],
+      "points": 10014538,
+      "classes": {
+        "1": 3934362,
+        "2": 6069001,
+        "7": 3286,
+        "18": 7889
+      },
+      "multiCells": 116128,
+      "siteCounts": {},
+      "result": "mes-586-4163.npz",
+      "exportSha": "087b85d3201e861c458b67021cf925eca2ad2f99ae82ce5e0fdf50fe2cc0428c",
+      "size": 366613
+    },
+    "mes-585-4161": {
+      "file": "mes-585-4161.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8561.laz",
+      "bytes": 30930646,
+      "sha256": "8fe02e122cecb4994a5b013639214721c113df2333a58bf35373b91ffc46f4dd",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        585000,
+        4161000,
+        586000,
+        4162000
+      ],
+      "points": 7116332,
+      "classes": {
+        "1": 2969000,
+        "2": 4142049,
+        "7": 1451,
+        "18": 3832
+      },
+      "multiCells": 114099,
+      "siteCounts": {
+        "kachina": 386337
+      },
+      "result": "mes-585-4161.npz",
+      "exportSha": "10deee9f23dc61381f069aaa35bcf809d9c841f2dcf34dfb4a8b971c5c87cd90",
+      "size": 2762544
+    },
+    "mes-586-4159": {
+      "file": "mes-586-4159.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8659.laz",
+      "bytes": 25364915,
+      "sha256": "e7bf7cf3978fb6f5cba0fbeeae3730a474e76ee61b0fe512ffd7f68e50fc440f",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        586000,
+        4159000,
+        587000,
+        4160000
+      ],
+      "points": 5920671,
+      "classes": {
+        "1": 2019010,
+        "2": 3899304,
+        "7": 696,
+        "18": 1661
+      },
+      "multiCells": 128495,
+      "siteCounts": {
+        "owachomo": 40219
+      },
+      "result": "mes-586-4159.npz",
+      "exportSha": "e8bf301063c1d7fa40de27b3e6ca2ff6dc8314adeef7c321760896b67ac84c6d",
+      "size": 597761
+    },
+    "mes-587-4159": {
+      "file": "mes-587-4159.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8759.laz",
+      "bytes": 26692187,
+      "sha256": "ca2d5b6221a4a9e42842ef825c0454a07c55a69d08088a8db7b966fddff4b5c7",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        587000,
+        4159000,
+        588000,
+        4160000
+      ],
+      "points": 6192640,
+      "classes": {
+        "1": 2309487,
+        "2": 3879634,
+        "7": 704,
+        "18": 2815
+      },
+      "multiCells": 113847,
+      "siteCounts": {
+        "owachomo": 135048
+      },
+      "result": "mes-587-4159.npz",
+      "exportSha": "ca139d0f3286d5cd83ce07d2661527f92702c0bb8e3f417fbdb91360c9661760",
+      "size": 1302538
+    },
+    "mes-587-4160": {
+      "file": "mes-587-4160.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8760.laz",
+      "bytes": 25725821,
+      "sha256": "fd74e67ab84c3ff324e28e8ab13b2cdfe3612c21667018a87b5b108cfb68f716",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        587000,
+        4160000,
+        588000,
+        4161000
+      ],
+      "points": 6042005,
+      "classes": {
+        "1": 2133324,
+        "2": 3906203,
+        "7": 577,
+        "18": 1901
+      },
+      "multiCells": 122819,
+      "siteCounts": {},
+      "result": "mes-587-4160.npz",
+      "exportSha": "e2dec762a6bdee8dda460ffc799f253d3af132b843598c97c4e6adca0af66069",
+      "size": 320208
+    },
+    "mes-585-4160": {
+      "file": "mes-585-4160.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8560.laz",
+      "bytes": 27068400,
+      "sha256": "0efa8359b5b3bedd24dc47cec287a0d21b6897f8ef2793ca459ead9f9f48d2db",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        585000,
+        4160000,
+        586000,
+        4161000
+      ],
+      "points": 6457650,
+      "classes": {
+        "1": 2213835,
+        "2": 4240877,
+        "7": 631,
+        "18": 2307
+      },
+      "multiCells": 101064,
+      "siteCounts": {},
+      "result": "mes-585-4160.npz",
+      "exportSha": "284fe5babb3bc6da6f3d5ba910b7d90fa6916eeeb8ddf716b079d80a1a9489fe",
+      "size": 311422
+    },
+    "mes-587-4164": {
+      "file": "mes-587-4164.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8764.laz",
+      "bytes": 43005605,
+      "sha256": "eb0d6a44732c6eaee40f8ee4d8a92271c66c2f310647d671b47ad9349a035eb5",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        587000,
+        4164000,
+        588000,
+        4165000
+      ],
+      "points": 10368657,
+      "classes": {
+        "1": 4124996,
+        "2": 6234934,
+        "7": 2002,
+        "18": 6725
+      },
+      "multiCells": 106600,
+      "siteCounts": {},
+      "result": "mes-587-4164.npz",
+      "exportSha": "8ea35b2fb52307c523758f1283db1dc48fa5fe43f6fe42a45101055a83a17685",
+      "size": 322219
+    },
+    "mes-586-4164": {
+      "file": "mes-586-4164.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8664.laz",
+      "bytes": 36955792,
+      "sha256": "5aadd3eeab0ce29b6332ac3b32a59430bcbee50c0e054b30f0e2e2fe5e4a8766",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        586000,
+        4164000,
+        587000,
+        4165000
+      ],
+      "points": 8341512,
+      "classes": {
+        "1": 2995146,
+        "2": 5339283,
+        "7": 3783,
+        "18": 3300
+      },
+      "multiCells": 123256,
+      "siteCounts": {},
+      "result": "mes-586-4164.npz",
+      "exportSha": "3e0608628a0ea3b28e924af251cba467eaba31c07d7173273085ffba0fa6dbc9",
+      "size": 356665
+    },
+    "mes-585-4162": {
+      "file": "mes-585-4162.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8562.laz",
+      "bytes": 30471229,
+      "sha256": "54ed04548bfc96161bdbacfd72c8e0a0c5931f051b48aba050c6191289a0e5cf",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        585000,
+        4162000,
+        586000,
+        4163000
+      ],
+      "points": 7213475,
+      "classes": {
+        "1": 2698113,
+        "2": 4511678,
+        "7": 1111,
+        "18": 2573
+      },
+      "multiCells": 106970,
+      "siteCounts": {},
+      "result": "mes-585-4162.npz",
+      "exportSha": "23dc596090ede55f34276b652cefe47c555525cbee0df67befbeaf850ca052b8",
+      "size": 323711
+    },
+    "mes-586-4161": {
+      "file": "mes-586-4161.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8661.laz",
+      "bytes": 26674654,
+      "sha256": "ed5479e351db138d92ab403ea53b9c9a90345893d752ecc74f4cd27a45e51c2e",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        586000,
+        4161000,
+        587000,
+        4162000
+      ],
+      "points": 6205829,
+      "classes": {
+        "1": 2103520,
+        "2": 4100049,
+        "7": 707,
+        "18": 1553
+      },
+      "multiCells": 114449,
+      "siteCounts": {},
+      "result": "mes-586-4161.npz",
+      "exportSha": "53a5ba0c98542cb59d17490529935c63b9d077f7a4adf83fcf77a9b8d9feaa5f",
+      "size": 320986
+    },
+    "mes-595-4114": {
+      "file": "mes-595-4114.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9514.laz",
+      "bytes": 23439910,
+      "sha256": "5a62bf21bb654f86311df64e1e4a6ddb5ba1b188f7a0114b97b9d4febe7748dd",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        595000,
+        4114000,
+        596000,
+        4115000
+      ],
+      "points": 6713031,
+      "classes": {
+        "1": 2325703,
+        "2": 4239468,
+        "7": 2540,
+        "9": 135212,
+        "18": 3794,
+        "20": 6314
+      },
+      "multiCells": 57382,
+      "siteCounts": {},
+      "result": "mes-595-4114.npz",
+      "exportSha": "9cbeec820ed49b7f6114475677bf9e456af5bbf5cbf1a2b555c7a1baa6e22922",
+      "size": 284679
+    },
+    "mes-594-4114": {
+      "file": "mes-594-4114.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9414.laz",
+      "bytes": 25065619,
+      "sha256": "5e73a3913441cc48def3114ba547f99916b69d4c95f0ae9bd57c030629d62efc",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        594000,
+        4114000,
+        595000,
+        4115000
+      ],
+      "points": 6881286,
+      "classes": {
+        "1": 2858533,
+        "2": 3594392,
+        "7": 4835,
+        "9": 397392,
+        "18": 7745,
+        "20": 18389
+      },
+      "multiCells": 78867,
+      "siteCounts": {},
+      "result": "mes-594-4114.npz",
+      "exportSha": "9bdeedd8efad92fc07172c4587493d6b89eeb377b11bf31c51963360c400c270",
+      "size": 331699
+    },
+    "mes-594-4115": {
+      "file": "mes-594-4115.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9415.laz",
+      "bytes": 24440330,
+      "sha256": "2ab55fc6cc4e307afaf76999bcc3a622e89cb82542616230ef4ff1e1fa4eb0c5",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        594000,
+        4115000,
+        595000,
+        4116000
+      ],
+      "points": 6689643,
+      "classes": {
+        "1": 1869737,
+        "2": 4817254,
+        "7": 1434,
+        "18": 1218
+      },
+      "multiCells": 30679,
+      "siteCounts": {},
+      "result": "mes-594-4115.npz",
+      "exportSha": "3a243bae22f7d07d7ff4e45efc80b5dd0083327be95cf1cd59cb9460849c7914",
+      "size": 206891
+    },
+    "mes-593-4126": {
+      "file": "mes-593-4126.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9326.laz",
+      "bytes": 22608788,
+      "sha256": "bdf8e56fff0291e354584c82ac7c6cc5279376e6fa2d33f8a530aa35117e9a02",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        593000,
+        4126000,
+        594000,
+        4127000
+      ],
+      "points": 5593641,
+      "classes": {
+        "1": 1985170,
+        "2": 3607179,
+        "7": 210,
+        "18": 1082
+      },
+      "multiCells": 119921,
+      "siteCounts": {},
+      "result": "mes-593-4126.npz",
+      "exportSha": "d9ad53e2de4877dca378240d63ed6cd746ecc3a1bf34cbcf9b6d4b23b577de53",
+      "size": 292489
+    },
+    "mes-593-4125": {
+      "file": "mes-593-4125.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9325.laz",
+      "bytes": 24159883,
+      "sha256": "fcb57a5ab29d154b449f19f4f1b27f06ed7fabfbe9d7cbf21e0fd7d1ad628d07",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        593000,
+        4125000,
+        594000,
+        4126000
+      ],
+      "points": 5611288,
+      "classes": {
+        "1": 2098206,
+        "2": 3510656,
+        "7": 1088,
+        "18": 1338
+      },
+      "multiCells": 85828,
+      "siteCounts": {},
+      "result": "mes-593-4125.npz",
+      "exportSha": "81ddb90490c05d2736c8cc0ee047f9047dcff124d0315c167750f30b3771efc6",
+      "size": 331243
+    },
+    "mes-594-4125": {
+      "file": "mes-594-4125.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9425.laz",
+      "bytes": 26466674,
+      "sha256": "cc87bf0b19e807085350fad8d98904ef705af0fa81187c6d521091afd1a1a45a",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        594000,
+        4125000,
+        595000,
+        4126000
+      ],
+      "points": 6666594,
+      "classes": {
+        "1": 2019134,
+        "2": 4644428,
+        "7": 1014,
+        "18": 2018
+      },
+      "multiCells": 37385,
+      "siteCounts": {},
+      "result": "mes-594-4125.npz",
+      "exportSha": "1aed9b23bfe3f8befedd04f4701fd76a34ca0cb7cb26ba1dd82ecc799f838d5c",
+      "size": 248475
+    },
+    "mes-594-4126": {
+      "file": "mes-594-4126.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9426.laz",
+      "bytes": 30562054,
+      "sha256": "a0c88e6fba3cc94aa02f8802b921dc9624caf260c369247b34ee0614ff1d710f",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        594000,
+        4126000,
+        595000,
+        4127000
+      ],
+      "points": 7100206,
+      "classes": {
+        "1": 2796697,
+        "2": 4300266,
+        "7": 1103,
+        "18": 2140
+      },
+      "multiCells": 91482,
+      "siteCounts": {},
+      "result": "mes-594-4126.npz",
+      "exportSha": "88a2d5e96f0b2a53d4790f45462ff01abe6ead1e4f44ad7c241c69acb46865bd",
+      "size": 335342
+    },
+    "mes-601-4130": {
+      "file": "mes-601-4130.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SXG0130.laz",
+      "bytes": 24211393,
+      "sha256": "343a9cad2ca43ebda69f132c6c679f3226655cfc635a85816e61dbb9bd06025f",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        601000,
+        4130000,
+        602000,
+        4131000
+      ],
+      "points": 6226106,
+      "classes": {
+        "1": 1750446,
+        "2": 4471785,
+        "7": 1959,
+        "18": 1916
+      },
+      "multiCells": 33086,
+      "siteCounts": {},
+      "result": "mes-601-4130.npz",
+      "exportSha": "a6ac829810b39b927eeb5e3dc183fdc6873889b075e2c8d4a30658e8aa737230",
+      "size": 232106
+    },
+    "mes-599-4126": {
+      "file": "mes-599-4126.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9926.laz",
+      "bytes": 21995719,
+      "sha256": "47528f505d88e58a61e503d89452062e3c05239775ee9882db43a2a07d38f46c",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        599000,
+        4126000,
+        600000,
+        4127000
+      ],
+      "points": 6064972,
+      "classes": {
+        "1": 1386418,
+        "2": 4675513,
+        "7": 1432,
+        "18": 1609
+      },
+      "multiCells": 21028,
+      "siteCounts": {},
+      "result": "mes-599-4126.npz",
+      "exportSha": "8b1fda4a9d7bce9656f1eb7de9d99e8d954b8fcd522eda326fbfdd54e235eb73",
+      "size": 224705
+    },
+    "mes-603-4127": {
+      "file": "mes-603-4127.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SXG0327.laz",
+      "bytes": 21800840,
+      "sha256": "bb40733430da9f152641dd0b82d8da85aa0bd61cd65a3a7b0b58c7eb400aeb24",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        603000,
+        4127000,
+        604000,
+        4128000
+      ],
+      "points": 6016595,
+      "classes": {
+        "1": 1290692,
+        "2": 4719951,
+        "7": 2307,
+        "18": 3645
+      },
+      "multiCells": 24728,
+      "siteCounts": {},
+      "result": "mes-603-4127.npz",
+      "exportSha": "2844c10f367a3242be4f6ef27b8728485fa0fa45dd25132daa9c04083e7000e5",
+      "size": 213365
+    },
+    "mes-604-4122": {
+      "file": "mes-604-4122.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SXG0422.laz",
+      "bytes": 19258759,
+      "sha256": "ffa81a40fb30d485ab5b751fdd8fefc377d36a353965c1a0b23292889c6f5a98",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        604000,
+        4122000,
+        605000,
+        4123000
+      ],
+      "points": 5387160,
+      "classes": {
+        "1": 1078344,
+        "2": 4305820,
+        "7": 442,
+        "18": 2554
+      },
+      "multiCells": 16792,
+      "siteCounts": {},
+      "result": "mes-604-4122.npz",
+      "exportSha": "248ace9e80ed19ef435ab33b19356c61ef88d3fb25302c8b500d7827ff63d7fb",
+      "size": 190014
+    },
+    "mes-605-4126": {
+      "file": "mes-605-4126.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SXG0526.laz",
+      "bytes": 21206893,
+      "sha256": "59260cdfc31d73ac4ba9770c3de77df88b201f1394b1a34e796e779847ec31f0",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        605000,
+        4126000,
+        606000,
+        4127000
+      ],
+      "points": 6549112,
+      "classes": {
+        "1": 1228865,
+        "2": 5317550,
+        "7": 461,
+        "18": 2236
+      },
+      "multiCells": 8461,
+      "siteCounts": {},
+      "result": "mes-605-4126.npz",
+      "exportSha": "815e8b1b8f6245c2936ab2060d563b15b81f70b269a77684eab6f696189f260c",
+      "size": 138308
+    },
+    "mes-602-4128": {
+      "file": "mes-602-4128.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SXG0228.laz",
+      "bytes": 24553478,
+      "sha256": "4950100832a914a95a92e403114d1bbe93ce5b4caf28869645c1969ceca13fc9",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        602000,
+        4128000,
+        603000,
+        4129000
+      ],
+      "points": 6710120,
+      "classes": {
+        "1": 1705367,
+        "2": 5001165,
+        "7": 1474,
+        "18": 2114
+      },
+      "multiCells": 21988,
+      "siteCounts": {},
+      "result": "mes-602-4128.npz",
+      "exportSha": "7dd7a0e97bf5a6b53d701daecfe0a5a5fd175b5dc0dab2d3989cc6a996ae612f",
+      "size": 198606
+    },
+    "mes-599-4124": {
+      "file": "mes-599-4124.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9924.laz",
+      "bytes": 21255583,
+      "sha256": "9602415b9c8a1e2467168533f385d9811edcc7896c7d66f1717a7684649caa4f",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        599000,
+        4124000,
+        600000,
+        4125000
+      ],
+      "points": 6229258,
+      "classes": {
+        "1": 1211468,
+        "2": 5015430,
+        "7": 628,
+        "18": 1732
+      },
+      "multiCells": 9600,
+      "siteCounts": {},
+      "result": "mes-599-4124.npz",
+      "exportSha": "ac6d22e78d68b16c546a05f70f3508938667bcd2670b06e2d68df544e1acb42a",
+      "size": 151496
+    },
+    "mes-597-4111": {
+      "file": "mes-597-4111.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG9711.laz",
+      "bytes": 22581544,
+      "sha256": "08f9ae65647a60e8b14749676ef79d130f63e66cfdb16b3795a736379c98cb9d",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        597000,
+        4111000,
+        598000,
+        4112000
+      ],
+      "points": 6960072,
+      "classes": {
+        "1": 1390752,
+        "2": 5566576,
+        "7": 1559,
+        "18": 1185
+      },
+      "multiCells": 9242,
+      "siteCounts": {},
+      "result": "mes-597-4111.npz",
+      "exportSha": "5895d51b1da2f66a639fe0429c01d310e0c4c357b7a16d4503e473179ec98e7c",
+      "size": 142842
+    },
+    "mes-589-4121": {
+      "file": "mes-589-4121.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/UT_WestEast_B22/UT_WestEast_4_B22/LAZ/USGS_LPC_UT_WestEast_B22_12SWG8921.laz",
+      "bytes": 20622181,
+      "sha256": "7b0bb3d07f4ddf9edaeecb84afcdef003797e088a11dbf3c6433f6b62fdb7074",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP lidar point cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 12N + NAVD88 height - Geoid18 (Meters)",
+      "bounds": [
+        589000,
+        4121000,
+        590000,
+        4122000
+      ],
+      "points": 4986492,
+      "classes": {
+        "1": 1617070,
+        "2": 3359098,
+        "7": 5119,
+        "18": 5205
+      },
+      "multiCells": 81146,
+      "siteCounts": {},
+      "result": "mes-589-4121.npz",
+      "exportSha": "be0a5cfb7acff5fc72f007aebc2b49d9f579f666a64d9a014411cb2a00886ea1",
+      "size": 325969
+    }
+  },
+  "sites": {
+    "sipapu": [
+      587243,
+      4163679,
+      87
+    ],
+    "kachina": [
+      585533,
+      4161901,
+      86
+    ],
+    "owachomo": [
+      587036,
+      4159934,
+      65
+    ]
+  },
+  "notes": "Each footprint covers 1000 m square at 2 m, north up. Span and rock are max minus low return and max classified ground minus low return at 0.2 m, saturated at 254. Split stores twice square root of count of multi-return points. 255 = no return. Sites are easting/northing offsets and NAVD88 millimetres, then LAS class unchanged.",
+  "points": 186725114
+}

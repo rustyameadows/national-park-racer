@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "trip": "canyon-country",
+  "name": "Canyon Country",
+  "tripAliases": [
+    "San Juan County",
+    "Canyon Country road trip",
+    "Cedar Mesa road trip",
+    "Southern Utah 03"
+  ],
+  "units": [
+    {
+      "code": "GOOS",
+      "name": "Goosenecks State Park",
+      "stops": [
+        "goosenecks"
+      ]
+    },
+    {
+      "code": "BENM",
+      "name": "Bears Ears National Monument",
+      "stops": [
+        "valley-of-the-gods"
+      ]
+    },
+    {
+      "code": "MOKI",
+      "name": "Cedar Mesa · UT 261",
+      "stops": [
+        "moki-dugway"
+      ]
+    },
+    {
+      "code": "NABR",
+      "name": "Natural Bridges National Monument",
+      "stops": [
+        "natural-bridges"
+      ]
+    }
+  ],
+  "aliases": {
+    "goosenecks": [
+      "GOOS",
+      "Goosenecks",
+      "San Juan Rim",
+      "Goosenecks State Park",
+      "San Juan River",
+      "UT 316",
+      "Gooseneck",
+      "Alhambra Rock",
+      "East rim"
+    ],
+    "valley-of-the-gods": [
+      "VALL",
+      "Valley of the Gods",
+      "Valley of Gods",
+      "Castle Butte",
+      "Seven Sailors",
+      "Rooster Butte",
+      "Battleship Rock",
+      "Valley of the Gods Road"
+    ],
+    "moki-dugway": [
+      "MOKI",
+      "Moki Dugway",
+      "Mokee Dugway",
+      "Moki",
+      "UT 261",
+      "Muley Point",
+      "Mulley Point",
+      "Cedar Mesa switchbacks"
+    ],
+    "natural-bridges": [
+      "NABR",
+      "Natural Bridges",
+      "Bridge View Drive",
+      "Sipapu",
+      "Owachomo",
+      "Kachina",
+      "White Canyon",
+      "Armstrong Canyon"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/water.json": [
+      "stats"
+    ],
+    "data/checks.json": [
+      "roads",
+      "bridges"
+    ],
+    "data/sections.json": [
+      "paths"
+    ],
+    "data/laser.json": [
+      "register",
+      "sites"
+    ],
+    "data/fit.json": [
+      "statistics",
+      "ties"
+    ],
+    "profiles/options.json": [
+      ""
+    ],
+    "profiles/sightlines.json": [
+      ""
+    ],
+    "profiles/reveal.json": [
+      "visible"
+    ],
+    "maps/layers.json": [
+      ""
+    ],
+    "maps/network.geojson": [
+      "features"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "terrain/grids.json": [
+      "areas"
+    ],
+    "imagery/orbits.json": [
+      "inputs",
+      "fields",
+      "science",
+      "quality",
+      "calibration"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets",
+      "rights"
+    ],
+    "data/openings.json": [
+      "bridges"
+    ]
+  }
+}

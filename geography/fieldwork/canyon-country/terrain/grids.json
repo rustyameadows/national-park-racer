@@ -1,0 +1,149 @@
+{
+  "crs": {
+    "mes": 26912
+  },
+  "units": "metres",
+  "vertical": "NAVD88",
+  "datum": {
+    "mes": [
+      594000,
+      4126000,
+      1500
+    ]
+  },
+  "areas": {
+    "mes": {
+      "regional": {
+        "file": "mes-regional.tif",
+        "bounds": [
+          -16384,
+          -40960,
+          16384,
+          16384
+        ],
+        "shape": [
+          3585,
+          2049
+        ],
+        "pitch": 16,
+        "source": [
+          "n38w110",
+          "n38w111"
+        ],
+        "voids": 0,
+        "range_m": [
+          1150.779541015625,
+          2761.327880859375
+        ],
+        "bytes": 8118093,
+        "sha256": "67eac7533b96d85984a1b9118ae3cc143691ce7d5aed91824978e023f54732f1"
+      },
+      "skyline": {
+        "file": "mes-skyline.tif",
+        "bounds": [
+          -65536,
+          -73728,
+          65536,
+          49152
+        ],
+        "shape": [
+          3841,
+          4097
+        ],
+        "pitch": 32,
+        "source": [
+          "n37w110",
+          "n37w111",
+          "n38w110",
+          "n38w111"
+        ],
+        "voids": 0,
+        "range_m": [
+          1076.83056640625,
+          3456.078369140625
+        ],
+        "bytes": 19626994,
+        "sha256": "2c171ae7fcf8242e5d19756450d76c2bf1838154bcd4f3b6fcae34d6b6f88931"
+      },
+      "corridor": {
+        "file": "mes-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          6723,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "weu59412": {
+            "count": 8390590,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu59413": {
+            "count": 4861805,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu60413": {
+            "count": 6261905,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu58417": {
+            "count": 2538380,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu58416": {
+            "count": 252135,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu59417": {
+            "count": 854360,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu59416": {
+            "count": 894790,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu59414": {
+            "count": 1009710,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu59415": {
+            "count": 983385,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu58413": {
+            "count": 638885,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu60412": {
+            "count": 539500,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu58412": {
+            "count": 525330,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "weu60414": {
+            "count": 653900,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          }
+        },
+        "sha256": "1a9d17f9148360b73ca3c0d9a867d5321e445679b480bd7c54ca5cea39ca7986",
+        "bytes": 19327576
+      }
+    }
+  }
+}

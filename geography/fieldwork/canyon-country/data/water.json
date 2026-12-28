@@ -1,0 +1,65 @@
+{
+  "file": "water.npz",
+  "sha256": "9731adfb27053d3ad8192fa99ca6ad057c91ce2780c61ada895995e6a7f1848c",
+  "bytes": 124212,
+  "columns": [
+    "NHD station",
+    "easting",
+    "northing",
+    "game surface",
+    "game half width"
+  ],
+  "units": "millimetres",
+  "stats": {
+    "flowline": [
+      25700.0,
+      61950.0
+    ],
+    "samples": 9063,
+    "countFine": 8796,
+    "percentiles": [
+      0,
+      10,
+      50,
+      90,
+      100
+    ],
+    "polygonWidth": [
+      16.0,
+      30.0,
+      40.0,
+      58.0,
+      94.0
+    ],
+    "modelWidth": [
+      28.0,
+      28.0,
+      33.82,
+      41.714,
+      57.326
+    ],
+    "summerWaterWidth": [
+      0.0,
+      0.0,
+      26.0,
+      48.0,
+      66.0
+    ],
+    "lineShift": [
+      0.002,
+      0.511,
+      2.767,
+      7.331,
+      31.511
+    ],
+    "terrainAboveSurface": [
+      -0.55,
+      -0.346,
+      -0.32,
+      -0.283,
+      2.274
+    ],
+    "fall_m": 51.56,
+    "uphillSteps": 0
+  }
+}

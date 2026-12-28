@@ -1,0 +1,690 @@
+{
+  "GOOS": [
+    {
+      "radius": 20.0,
+      "name": "Alhambra on the skyline",
+      "path": "neck",
+      "station": 3950.0,
+      "utm": [
+        596183.036,
+        4116199.191
+      ],
+      "altitude": 1487.366,
+      "forward": 225.06,
+      "target": "Alhambra Rock",
+      "id": 14673,
+      "photo": "go4",
+      "aim": [
+        597232.58,
+        4111039.443
+      ],
+      "aimHeight": 1499.847,
+      "bearing": 168.502,
+      "turn": -56.55,
+      "low": {
+        "distance": 5265.409,
+        "target": 0.1233,
+        "highAt": 62.6,
+        "margin": -0.6194
+      },
+      "chase": {
+        "distance": 5265.409,
+        "target": 0.1127,
+        "highAt": 2802.0,
+        "margin": 0.1773
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Down into the bend",
+      "path": "point",
+      "station": 42.6,
+      "utm": [
+        595217.092,
+        4114732.665
+      ],
+      "altitude": 1515.355,
+      "forward": 189.62,
+      "target": "Gooseneck",
+      "id": null,
+      "photo": "go12",
+      "aim": [
+        594415.908,
+        4114038.061
+      ],
+      "aimHeight": 1208.607,
+      "bearing": 229.076,
+      "turn": 39.46,
+      "low": {
+        "distance": 1060.363,
+        "target": -16.1917,
+        "highAt": 1056.0,
+        "margin": 0.0812
+      },
+      "chase": {
+        "distance": 1060.363,
+        "target": -16.2401,
+        "highAt": 1056.0,
+        "margin": 0.0814
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Two necks away",
+      "path": "point",
+      "station": 42.6,
+      "utm": [
+        595217.092,
+        4114732.665
+      ],
+      "altitude": 1515.355,
+      "forward": 189.62,
+      "target": "Far bend",
+      "id": null,
+      "photo": "go0",
+      "aim": [
+        594680.347,
+        4112614.294
+      ],
+      "aimHeight": 1211.4,
+      "bearing": 194.218,
+      "turn": 4.6,
+      "low": {
+        "distance": 2185.312,
+        "target": -7.948,
+        "highAt": 2178.0,
+        "margin": 0.035
+      },
+      "chase": {
+        "distance": 2185.312,
+        "target": -7.973,
+        "highAt": 2178.0,
+        "margin": 0.0351
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "From the east rim",
+      "path": "riverbend",
+      "station": 27.6,
+      "utm": [
+        595878.699,
+        4113732.386
+      ],
+      "altitude": 1498.965,
+      "forward": 239.05,
+      "target": "East bend",
+      "id": null,
+      "photo": "go47",
+      "aim": [
+        595302.518,
+        4114363.508
+      ],
+      "aimHeight": 1213.453,
+      "bearing": 317.606,
+      "turn": 78.55,
+      "low": {
+        "distance": 854.576,
+        "target": -18.5437,
+        "highAt": 850.0,
+        "margin": 0.1128
+      },
+      "chase": {
+        "distance": 854.576,
+        "target": -18.6021,
+        "highAt": 850.0,
+        "margin": 0.113
+      }
+    }
+  ],
+  "VALL": [
+    {
+      "radius": 4.0,
+      "name": "The sailing ships",
+      "path": "valley",
+      "station": 2223.0,
+      "utm": [
+        604994.237,
+        4123612.997
+      ],
+      "altitude": 1392.405,
+      "forward": 358.65,
+      "target": "Seven Sailors",
+      "id": null,
+      "photo": "va25",
+      "aim": [
+        604259.0,
+        4122535.0
+      ],
+      "aimHeight": 1477.594,
+      "bearing": 214.296,
+      "turn": -144.36,
+      "low": {
+        "distance": 1304.857,
+        "target": 3.685,
+        "highAt": 93.4,
+        "margin": -0.0405
+      },
+      "chase": {
+        "distance": 1304.857,
+        "target": 3.6426,
+        "highAt": 1296.0,
+        "margin": 0.3242
+      }
+    },
+    {
+      "radius": 20.0,
+      "name": "First red tower",
+      "path": "valley",
+      "station": 3850.0,
+      "utm": [
+        605521.019,
+        4125094.84
+      ],
+      "altitude": 1432.453,
+      "forward": 43.09,
+      "target": "Rooster Butte",
+      "id": 4758,
+      "photo": "va17",
+      "aim": [
+        605389.575,
+        4126173.347
+      ],
+      "aimHeight": 1576.501,
+      "bearing": 353.051,
+      "turn": -50.04,
+      "low": {
+        "distance": 1086.487,
+        "target": 7.4927,
+        "highAt": 1062.0,
+        "margin": 2.6425
+      },
+      "chase": {
+        "distance": 1086.487,
+        "target": 7.4424,
+        "highAt": 1062.0,
+        "margin": 2.6442
+      }
+    },
+    {
+      "radius": 20.0,
+      "name": "Broadside",
+      "path": "valley",
+      "station": 8570.0,
+      "utm": [
+        603885.743,
+        4128494.829
+      ],
+      "altitude": 1475.307,
+      "forward": 286.71,
+      "target": "Battleship Rock",
+      "id": 212643,
+      "photo": "va13",
+      "aim": [
+        603088.62,
+        4127963.81
+      ],
+      "aimHeight": 1651.035,
+      "bearing": 236.33,
+      "turn": -50.38,
+      "low": {
+        "distance": 957.803,
+        "target": 10.3299,
+        "highAt": 936.0,
+        "margin": 0.0318
+      },
+      "chase": {
+        "distance": 957.803,
+        "target": 10.2737,
+        "highAt": 936.0,
+        "margin": 0.0331
+      }
+    },
+    {
+      "radius": 20.0,
+      "name": "The castle",
+      "path": "valley",
+      "station": 11595.0,
+      "utm": [
+        601818.783,
+        4130504.585
+      ],
+      "altitude": 1543.108,
+      "forward": 309.08,
+      "target": "Castle Butte",
+      "id": 242437,
+      "photo": "va19",
+      "aim": [
+        601566.395,
+        4130361.376
+      ],
+      "aimHeight": 1722.541,
+      "bearing": 240.429,
+      "turn": -68.65,
+      "low": {
+        "distance": 290.187,
+        "target": 31.5654,
+        "highAt": 270.0,
+        "margin": 14.736
+      },
+      "chase": {
+        "distance": 290.187,
+        "target": 31.4261,
+        "highAt": 270.0,
+        "margin": 14.7855
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Beyond the wash",
+      "path": "valley",
+      "station": 16680.0,
+      "utm": [
+        601284.948,
+        4126750.941
+      ],
+      "altitude": 1481.461,
+      "forward": 236.36,
+      "target": "West of the wash",
+      "id": null,
+      "photo": "va12",
+      "aim": [
+        599331.0,
+        4126722.0
+      ],
+      "aimHeight": 1694.25,
+      "bearing": 269.151,
+      "turn": 32.79,
+      "low": {
+        "distance": 1954.162,
+        "target": 6.1811,
+        "highAt": 1950.0,
+        "margin": 0.0515
+      },
+      "chase": {
+        "distance": 1954.162,
+        "target": 6.153,
+        "highAt": 1950.0,
+        "margin": 0.0515
+      }
+    },
+    {
+      "radius": 1.0,
+      "name": "The next climb",
+      "path": "valley",
+      "station": 24726.0,
+      "utm": [
+        596007.888,
+        4125206.975
+      ],
+      "altitude": 1584.894,
+      "forward": 287.21,
+      "target": "Cedar shelf",
+      "id": null,
+      "photo": "du0",
+      "aim": [
+        594199.491,
+        4125765.933
+      ],
+      "aimHeight": 1823.404,
+      "bearing": 287.176,
+      "turn": -0.03,
+      "low": {
+        "distance": 1892.811,
+        "target": 7.1476,
+        "highAt": 1890.0,
+        "margin": 0.0099
+      },
+      "chase": {
+        "distance": 1892.811,
+        "target": 7.1187,
+        "highAt": 1890.0,
+        "margin": 0.0099
+      }
+    },
+    {
+      "radius": 1.0,
+      "name": "The road across the face",
+      "path": "valley",
+      "station": 24515.0,
+      "utm": [
+        596205.746,
+        4125133.796
+      ],
+      "altitude": 1577.453,
+      "forward": 291.73,
+      "target": "Above the apex",
+      "id": null,
+      "photo": "du3",
+      "aim": [
+        594265.735,
+        4125878.144
+      ],
+      "aimHeight": 1788.4,
+      "bearing": 290.991,
+      "turn": -0.74,
+      "low": {
+        "distance": 2077.907,
+        "target": 5.7654,
+        "highAt": 2076.0,
+        "margin": 0.007
+      },
+      "chase": {
+        "distance": 2077.907,
+        "target": 5.7389,
+        "highAt": 2076.0,
+        "margin": 0.007
+      }
+    }
+  ],
+  "MOKI": [
+    {
+      "radius": 1.0,
+      "name": "Above the lower turns",
+      "path": "ascent",
+      "station": 2680.0,
+      "utm": [
+        594265.735,
+        4125878.144
+      ],
+      "altitude": 1788.05,
+      "forward": 18.16,
+      "target": "Across the apron",
+      "id": null,
+      "photo": "du23",
+      "aim": [
+        596205.746,
+        4125133.796
+      ],
+      "aimHeight": 1577.803,
+      "bearing": 110.991,
+      "turn": 92.83,
+      "low": {
+        "distance": 2077.907,
+        "target": -5.809,
+        "highAt": 2076.0,
+        "margin": 0.0123
+      },
+      "chase": {
+        "distance": 2077.907,
+        "target": -5.8355,
+        "highAt": 2076.0,
+        "margin": 0.0123
+      }
+    },
+    {
+      "radius": 1.0,
+      "name": "The road just raced",
+      "path": "ascent",
+      "station": 3285.0,
+      "utm": [
+        594199.491,
+        4125765.933
+      ],
+      "altitude": 1823.054,
+      "forward": 21.24,
+      "target": "Lower straight",
+      "id": null,
+      "photo": "du21",
+      "aim": [
+        596007.888,
+        4125206.975
+      ],
+      "aimHeight": 1585.244,
+      "bearing": 107.176,
+      "turn": 85.93,
+      "low": {
+        "distance": 1892.811,
+        "target": -7.1953,
+        "highAt": 1890.0,
+        "margin": 0.0191
+      },
+      "chase": {
+        "distance": 1892.811,
+        "target": -7.2242,
+        "highAt": 1890.0,
+        "margin": 0.0191
+      }
+    },
+    {
+      "radius": 20.0,
+      "name": "Across the valley",
+      "path": "ascent",
+      "station": 3133.0,
+      "utm": [
+        594191.554,
+        4125642.52
+      ],
+      "altitude": 1812.747,
+      "forward": 57.51,
+      "target": "Rooster Butte",
+      "id": 4758,
+      "photo": "du9",
+      "aim": [
+        605389.575,
+        4126173.347
+      ],
+      "aimHeight": 1576.501,
+      "bearing": 87.286,
+      "turn": 29.77,
+      "low": {
+        "distance": 11210.595,
+        "target": -1.2131,
+        "highAt": 11180.0,
+        "margin": 0.319
+      },
+      "chase": {
+        "distance": 11210.595,
+        "target": -1.2181,
+        "highAt": 11180.0,
+        "margin": 0.319
+      }
+    },
+    {
+      "radius": 20.0,
+      "name": "From Muley Point",
+      "path": "ledge",
+      "station": 50.0,
+      "utm": [
+        589252.845,
+        4121198.694
+      ],
+      "altitude": 1924.863,
+      "forward": 257.53,
+      "target": "Alhambra Rock",
+      "id": 14673,
+      "photo": "du3",
+      "aim": [
+        597232.58,
+        4111039.443
+      ],
+      "aimHeight": 1499.847,
+      "bearing": 141.852,
+      "turn": -115.68,
+      "low": {
+        "distance": 12918.457,
+        "target": -1.8894,
+        "highAt": 12890.0,
+        "margin": 0.113
+      },
+      "chase": {
+        "distance": 12918.457,
+        "target": -1.8937,
+        "highAt": 12890.0,
+        "margin": 0.113
+      }
+    }
+  ],
+  "NABR": [
+    {
+      "radius": 14.0,
+      "name": "The distant span",
+      "path": "sipapu",
+      "station": 92.7,
+      "utm": [
+        587863.172,
+        4163462.031
+      ],
+      "altitude": 1903.549,
+      "forward": 270.15,
+      "target": "sipapu",
+      "id": null,
+      "photo": "br41",
+      "aim": [
+        587242.781,
+        4163674.0
+      ],
+      "aimHeight": 1814.833,
+      "bearing": 288.864,
+      "turn": 18.71,
+      "low": {
+        "distance": 655.603,
+        "target": -7.8051,
+        "highAt": 612.0,
+        "margin": 4.1282
+      },
+      "chase": {
+        "distance": 655.603,
+        "target": -7.8883,
+        "highAt": 612.0,
+        "margin": 4.1319
+      }
+    },
+    {
+      "radius": 14.0,
+      "name": "A closer angle",
+      "path": "upper",
+      "station": 592.0,
+      "utm": [
+        587093.713,
+        4163549.618
+      ],
+      "altitude": 1834.396,
+      "forward": 311.58,
+      "target": "sipapu",
+      "id": null,
+      "photo": "br170",
+      "aim": [
+        587242.781,
+        4163674.0
+      ],
+      "aimHeight": 1814.833,
+      "bearing": 50.159,
+      "turn": 98.58,
+      "low": {
+        "distance": 194.144,
+        "target": -6.0897,
+        "highAt": 10.9,
+        "margin": 1.2645
+      },
+      "chase": {
+        "distance": 194.144,
+        "target": -6.3726,
+        "highAt": 13.1,
+        "margin": 5.4476
+      }
+    },
+    {
+      "radius": 14.0,
+      "name": "The thick bridge",
+      "path": "kachina",
+      "station": 208.5,
+      "utm": [
+        585774.839,
+        4161590.763
+      ],
+      "altitude": 1828.184,
+      "forward": 352.71,
+      "target": "kachina",
+      "id": null,
+      "photo": "br10",
+      "aim": [
+        585528.0,
+        4161898.518
+      ],
+      "aimHeight": 1765.354,
+      "bearing": 321.268,
+      "turn": -31.44,
+      "low": {
+        "distance": 394.516,
+        "target": -9.2117,
+        "highAt": 356.0,
+        "margin": 3.2395
+      },
+      "chase": {
+        "distance": 394.516,
+        "target": -9.3489,
+        "highAt": 356.0,
+        "margin": 3.251
+      }
+    },
+    {
+      "radius": 14.0,
+      "name": "Above the last span",
+      "path": "owachomo",
+      "station": 83.0,
+      "utm": [
+        587084.821,
+        4160171.208
+      ],
+      "altitude": 1861.551,
+      "forward": 205.05,
+      "target": "owachomo",
+      "id": null,
+      "photo": "br137",
+      "aim": [
+        587046.0,
+        4159932.327
+      ],
+      "aimHeight": 1835.294,
+      "bearing": 189.23,
+      "turn": -15.82,
+      "low": {
+        "distance": 242.015,
+        "target": -6.461,
+        "highAt": 208.0,
+        "margin": 6.1466
+      },
+      "chase": {
+        "distance": 242.015,
+        "target": -6.6877,
+        "highAt": 208.0,
+        "margin": 6.1742
+      }
+    },
+    {
+      "radius": 14.0,
+      "name": "Below the crown",
+      "path": "under",
+      "station": 390.0,
+      "utm": [
+        587034.232,
+        4159906.865
+      ],
+      "altitude": 1801.043,
+      "forward": 206.21,
+      "target": "owachomo",
+      "id": null,
+      "photo": "br128",
+      "aim": [
+        587046.0,
+        4159932.327
+      ],
+      "aimHeight": 1835.294,
+      "bearing": 24.806,
+      "turn": 178.6,
+      "low": {
+        "distance": 28.05,
+        "target": 49.7216,
+        "highAt": 24.65,
+        "margin": 37.4297
+      },
+      "chase": {
+        "distance": 28.05,
+        "target": 48.8792,
+        "highAt": 24.65,
+        "margin": 38.7565
+      }
+    }
+  ]
+}

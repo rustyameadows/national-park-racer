@@ -1,0 +1,240 @@
+{
+  "file": "sections.npz",
+  "sha256": "fef7785415c3a63f52fdfd62c744615ba36f99958bfec402e2571c1c7c3557d9",
+  "bytes": 9830139,
+  "order": [
+    "rim",
+    "eastRim",
+    "rimWest",
+    "rimCut",
+    "muley",
+    "mesaTop",
+    "dug",
+    "base",
+    "valley",
+    "return",
+    "south261",
+    "east",
+    "mexican",
+    "high",
+    "bear",
+    "gate",
+    "visitor",
+    "drive",
+    "lot",
+    "camp",
+    "circle"
+  ],
+  "cover": [
+    "none",
+    "mes-sipapu",
+    "mes-kachina",
+    "mes-owachomo",
+    "mes-camp",
+    "mes-rim",
+    "mes-hairpins",
+    "mes-incline",
+    "mes-panorama",
+    "mes-castle",
+    "mes-wash",
+    "mes-ship",
+    "mes-west",
+    "mes-seven",
+    "mes-center",
+    "mes-entrance",
+    "mes-desert",
+    "mes-white",
+    "mes-san-juan",
+    "mes-gods",
+    "mes-cedar",
+    "mes-muley",
+    "mes-plateau",
+    "mes-bridges",
+    "mes-approach",
+    "mes-south",
+    "mes-bends"
+  ],
+  "sideMetres": [
+    -24,
+    24
+  ],
+  "offset": 1500,
+  "axis": "positive right looking along assembly",
+  "step": 1,
+  "bands": [
+    "red",
+    "green",
+    "blue",
+    "near infrared"
+  ],
+  "paths": {
+    "rim": {
+      "stations": 2856,
+      "pitch": 2.0002580218868284,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "eastRim": {
+      "stations": 773,
+      "pitch": 2.0010417304414077,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "rimWest": {
+      "stations": 486,
+      "pitch": 1.9997922435905922,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "rimCut": {
+      "stations": 493,
+      "pitch": 2.0002378560244183,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "muley": {
+      "stations": 4014,
+      "pitch": 1.9999350235444886,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "mesaTop": {
+      "stations": 2797,
+      "pitch": 2.000346477314383,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "dug": {
+      "stations": 2168,
+      "pitch": 1.9999487038846206,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "base": {
+      "stations": 417,
+      "pitch": 1.99868716260631,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "valley": {
+      "stations": 13131,
+      "pitch": 2.0000046212803895,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "return": {
+      "stations": 3309,
+      "pitch": 2.0001347723715743,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "south261": {
+      "stations": 5178,
+      "pitch": 2.000036529793993,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "east": {
+      "stations": 1149,
+      "pitch": 2.0008464800524783,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "mexican": {
+      "stations": 288,
+      "pitch": 1.9993672968069163,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "high": {
+      "stations": 15713,
+      "pitch": 1.99997651777431,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "bear": {
+      "stations": 1447,
+      "pitch": 1.9998191481918977,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "gate": {
+      "stations": 3079,
+      "pitch": 1.999855620985432,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "visitor": {
+      "stations": 935,
+      "pitch": 2.0009597689826366,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "drive": {
+      "stations": 6998,
+      "pitch": 1.9999178220362623,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "lot": {
+      "stations": 113,
+      "pitch": 1.9958472284567894,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "camp": {
+      "stations": 96,
+      "pitch": 1.9899428323255393,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "circle": {
+      "stations": 83,
+      "pitch": 2.009314676903673,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    }
+  }
+}
