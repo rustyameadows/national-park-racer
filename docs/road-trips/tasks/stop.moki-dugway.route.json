@@ -1,8 +1,8 @@
 {
   "id": "stop.moki-dugway.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:42+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:15+00:00",
+  "note": "df84cda0 and 7289c6c0 · Follow the 5,140 m climb, shoulder and switchback clearances. From the top and Valley to rim overlap without sharing endpoints."
 }

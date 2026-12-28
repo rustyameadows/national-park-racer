@@ -1,8 +1,8 @@
 {
   "id": "stop.natural-bridges.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:42+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:15+00:00",
+  "note": "8fd61396 and 7289c6c0 · Review the lidar controls, public dimensions and interpreted undersides for Sipapu, Kachina and Owachomo."
 }

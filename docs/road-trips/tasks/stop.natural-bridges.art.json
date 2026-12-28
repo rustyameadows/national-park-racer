@@ -1,8 +1,8 @@
 {
   "id": "stop.natural-bridges.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:42+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:16+00:00",
+  "note": "df84cda0 and 7289c6c0 · Compare each span from above and below, shadow and the two levels on foot. See the three game profiles in world/courses/nabr."
 }

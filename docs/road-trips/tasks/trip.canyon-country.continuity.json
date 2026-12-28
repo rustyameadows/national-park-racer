@@ -1,8 +1,8 @@
 {
   "id": "trip.canyon-country.continuity",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:41+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:13+00:00",
+  "note": "df84cda0 and 7289c6c0 · Check the Goosenecks start, four independent stage finishes, per-seat totals, retry and all four local Explore handoffs."
 }

@@ -1,8 +1,8 @@
 {
   "id": "trip.canyon-country.audio",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:41+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:14+00:00",
+  "note": "df84cda0 and 7289c6c0 · Listen for tire changes on gravel, the return from the cut on Utah 261 and shelter under Owachomo. Compare both films and apple/World/RidgeSound.swift."
 }

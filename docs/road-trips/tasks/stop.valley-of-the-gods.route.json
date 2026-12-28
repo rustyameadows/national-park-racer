@@ -1,8 +1,8 @@
 {
   "id": "stop.valley-of-the-gods.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:41+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:14+00:00",
+  "note": "df84cda0 and 7289c6c0 · Check the 14,785 m timed road from Castle Butte, the wash and the untimed connection to the Dugway."
 }

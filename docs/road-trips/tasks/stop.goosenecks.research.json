@@ -1,8 +1,8 @@
 {
   "id": "stop.goosenecks.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:41+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:14+00:00",
+  "note": "8fd61396 and 7289c6c0 · Check the three Utah 316 options and the NHD channel against the summer aerial photos."
 }

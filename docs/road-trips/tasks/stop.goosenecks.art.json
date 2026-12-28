@@ -1,8 +1,8 @@
 {
   "id": "stop.goosenecks.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T20:26:41+00:00",
-  "note": ""
+  "updated": "2026-12-28T23:47:14+00:00",
+  "note": "df84cda0 and 7289c6c0 · Check the two bends of the San Juan, wall layers, sunrise from the tent and the four pairs in world/courses/goos."
 }
