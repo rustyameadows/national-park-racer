@@ -158,6 +158,15 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(road.route == i && road.pins.count == 4,"regional itinerary")
             try capture(String(format:"Trip %02d",i+1))
+            if road.selected.coast != nil && uhd {
+                road.input(.rt)
+                try check(road.showingSources,"California map credits")
+                try capture("California-Sources")
+                road.input(.back)
+                try check(!road.showingSources && road.route==i,"Return from California credits")
+                road.select(3)
+                try capture("California-North-Beach")
+            }
             for j in 0..<4 {
                 road.select(j); destination=nil
                 let chosen=road.selected

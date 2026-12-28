@@ -133,14 +133,21 @@ struct RoadMarker {
         guard let route else { return placed }
         var labeled=[RoadMarker]()
         for marker in placed {
-            let label = RoadRegion.all[route].names[marker.index]
-            let width=Double(label.count)*7.65+25, p=marker.center
-            let direction = p.x > 377 ? 1.0 : -1.0
+            let site=pins[marker.index].coast
+            let label=site?.title ?? RoadRegion.all[route].names[marker.index]
+            let width=max(Double(label.count)*7.65+25,Double(site?.area.count ?? 0)*6.5+20)
+            let height=site == nil ? 28.0 : 46.0, p=marker.center
+            // The wider coast captions sit inland until the last turn,
+            // where the compass is on the right.
+            let direction = (p.x > 377 ? 1.0 : -1.0) * (site == nil ? 1.0 : -1.0)
+            // The last leg runs diagonally through the lower corners
+            // of a centred caption. Give the route a wider margin there.
+            let gap = site == .pointSur || site == .carrillo ? 38.0 : 22.0
             var best=CGRect.zero
             outer: for side in [direction,-direction] {
                 for dy in [0.0,-32,32,-59,59] {
-                    let x = p.x+side*(width/2+22)
-                    let box = CGRect(x:max(10,min(744-width,x-width/2)),y:p.y-14+dy,width:width,height:28)
+                    let x = p.x+side*(width/2+gap)
+                    let box = CGRect(x:max(10,min(744-width,x-width/2)),y:p.y-height/2+dy,width:width,height:height)
                     if !sheet.insetBy(dx:6,dy:6).contains(box) { continue }
                     if placed.contains(where:{ box.insetBy(dx:-18,dy:-18).contains($0.center) }) { continue }
                     if labeled.contains(where:{ box.insetBy(dx:-5,dy:-4).intersects($0.box) }) { continue }
@@ -169,7 +176,13 @@ struct RoadMarker {
                 for m in marks {
                     if !m.box.isEmpty {
                         c.fill(Path(roundedRect:m.box,cornerRadius:7),with:.color(m.index==active ? deep:cream.opacity(0.98)))
-                        text(&c,m.label,P(x:m.box.midX,y:m.box.midY),m.index==active ? cream:deep,14)
+                        let ink=m.index==active ? cream:deep
+                        if let site=pins[m.index].coast {
+                            text(&c,site.area,P(x:m.box.midX,y:m.box.midY-9),ink,12)
+                            text(&c,m.label,P(x:m.box.midX,y:m.box.midY+8),ink,15)
+                        } else {
+                            text(&c,m.label,P(x:m.box.midX,y:m.box.midY),ink,14)
+                        }
                     }
                 }
                 if route == nil {
@@ -183,8 +196,8 @@ struct RoadMarker {
                     RoadShield(number:i+1,selected:i==active,available:page == .explore && route == nil ? pins[i].explore != nil:pins[i].playable,
                                route:route != nil || page == .explore)
                         .frame(width:42,height:44).contentShape(Rectangle())
-                }.position(marker.center).help(pins[i].name)
-                    .accessibilityLabel(pins[i].name)
+                }.position(marker.center).help(pins[i].coast?.area ?? pins[i].name)
+                    .accessibilityLabel(pins[i].coast.map { $0.area+", "+$0.title } ?? pins[i].name)
                 if !marker.box.isEmpty {
                     Color.clear.contentShape(Rectangle()).frame(width:marker.box.width,height:marker.box.height)
                         .onTapGesture { trips.select(i) }.position(x:marker.box.midX,y:marker.box.midY)
@@ -298,7 +311,7 @@ struct RoadMarker {
         // Printed schematic. A dashed line records stop order only.
         let features:[[(Double,Double,String)]] = [
             [(-118.55,35.73,"Sierra Nevada"),(-114.98,36.13,"Las Vegas"),(-114.93,34.93,"Mojave Desert"),(-116.92,33.76,"Palm Springs")],
-            [(-122.42,37.77,"San Francisco"),(-117.19,34.06,"Los Angeles"),(-119.3,38.6,"Sierra Nevada"),(-127.3,36.9,"Pacific Ocean")],
+            [(-122.42,37.77,"San Francisco"),(-117.19,34.06,"Los Angeles"),(-119.45,37.92,"Sierra Nevada"),(-127.3,36.9,"Pacific Ocean")],
             [(-109.57,37.6,"Blanding"),(-109.54,37.28,"Bluff"),(-110.2,37.46,"Cedar Mesa"),(-110.2,37.08,"San Juan River")],
             [(-112.11,37.93,"Panguitch"),(-111.6,37.77,"Escalante"),(-111.22,37.53,"Escalante Canyons"),(-110.90,38.10,"Capitol Reef")],
             [(-123.36,48.43,"Victoria"),(-122.33,47.6,"Seattle"),(-124.31,48.34,"Strait of Juan de Fuca"),(-120.91,48.06,"Cascades")],
@@ -311,10 +324,17 @@ struct RoadMarker {
         for (lon,lat,name) in features[route] {
             let p=f(L(lon,lat))
             guard sheet.insetBy(dx:61,dy:45).contains(p), !points.contains(where:{hypot($0.x-p.x,$0.y-p.y)<63}) else { continue }
-            text(&c,name,p,deep.opacity(0.82),14,italic:true)
+            // The itinerary runs right through the city. Keep its dot in
+            // place and set its name over the water, clear of the dashes.
+            if region.id=="california-dreamin", name=="San Francisco" {
+                dot(&c,deep,p,3)
+                text(&c,name,P(x:p.x-69,y:p.y),deep.opacity(0.82),14,italic:true)
+            } else {
+                text(&c,name,p,deep.opacity(0.82),14,italic:true)
+            }
         }
         let stamps:[[(Double,Double)]] = [
-            [(0.12,0.3),(0.86,0.65),(0.28,0.79)],[(0.2,0.45),(0.73,0.28),(0.86,0.51)],
+            [(0.12,0.3),(0.86,0.65),(0.28,0.79)],[(0.2,0.45),(0.875,0.295),(0.86,0.51)],
             [(0.19,0.31),(0.80,0.38),(0.30,0.59)],[(0.18,0.28),(0.83,0.69),(0.44,0.83)],
             [(0.19,0.42),(0.85,0.59),(0.36,0.88)],[(0.72,0.77),(0.22,0.32),(0.84,0.52)],
             [(0.78,0.37),(0.19,0.37),(0.75,0.75)],[(0.73,0.66),(0.23,0.37),(0.2,0.67)],

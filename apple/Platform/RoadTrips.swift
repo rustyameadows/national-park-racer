@@ -10,6 +10,12 @@ struct RoadCatalog: Decodable, Sendable {
     struct Stop: Decodable, Sendable {
         let id, name: String
         let race, explore: String?
+        // The four coast studies carry full park and state labels. Keep
+        // the catalog stop name and the name of the race independent.
+        var coast: RoadStudy? {
+            guard let study=RoadStudy(rawValue:id), study.california else { return nil }
+            return study
+        }
     }
     struct Trip: Decodable, Sendable {
         let id, name: String
@@ -119,6 +125,7 @@ struct RoadRegion: Sendable {
         let point: RoadLocation
         let race, explore: String?
         let route: Int?
+        var coast: RoadStudy? = nil
         var playable: Bool { race != nil || explore != nil }
     }
     let catalog: RoadCatalog?
@@ -225,7 +232,7 @@ struct RoadRegion: Sendable {
             let code=study?.ridge == true ? nil:study?.code
             let race=s.race ?? code, explore=s.explore ?? code
             let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
-            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil)
+            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,coast:s.coast)
         }
     }
     var selected: Pin { pins[index] }
@@ -574,7 +581,7 @@ struct RoadTripsView: View {
                 }
             }
             Text("Itineraries show stop order. Pin locations are approximate and lines do not follow actual roads.").font(rtFace(18))
-            Text("Mojave, Blue Ridge, Island Time and Big Bend  ·  USGS, NPS, NOAA, USDA, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
+            Text("Local park maps  ·  USGS 3DEP and NHD, NPS, NOAA, USDA NAIP, FHWA, Caltrans, California State Parks, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
                 .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)

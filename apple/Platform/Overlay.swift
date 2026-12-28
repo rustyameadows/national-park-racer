@@ -135,6 +135,7 @@ struct Overlay: View {
     private func tripArrival(_ leg:Dashboard.TripLeg) -> some View {
         let exploring = state.opening == .explore
         let c=leg.course
+        let place=leg.trip.stops[leg.index].coast?.area ?? c.region
         let image=exploring ? state.exploreArt : (c.code=="GRSM" ? "SMKY-2.webp":c.photo)
         let detail=exploring ? c.title+"  ·  "+state.visitModes[state.visitMode] :
             (c.isStage ? "Stage" : "3 laps")+"  ·  "+c.trail
@@ -153,7 +154,7 @@ struct Overlay: View {
                     }.font(deskFont(17)).padding(.horizontal,20).frame(height:46)
                         .background(pine.opacity(0.94),in:Capsule())
                     Spacer()
-                    Text(c.region.uppercased()).font(deskFont(18)).tracking(2.4).foregroundStyle(sun)
+                    Text(place.uppercased()).font(deskFont(18)).tracking(2.4).foregroundStyle(sun)
                     Text(state.loading).font(fast(68)).lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.bottom,5)
                     Text(detail).font(deskFont(24)).lineLimit(1).minimumScaleFactor(0.65)

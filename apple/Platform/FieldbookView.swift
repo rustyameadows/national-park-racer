@@ -211,7 +211,7 @@ struct FieldbookView: View {
             VStack(spacing:24) {
                 Image(systemName:"envelope.open.fill").font(.system(size:65)).foregroundStyle(gold)
                 Text("Letters from the parks").font(titleFace(33))
-                Text("Visit Joshua Tree, Blue Ridge, Island Time or Big Bend to help local rangers return missing belongings.")
+                Text("Help rangers return lost items at Joshua Tree, Mendocino Headlands or the Grand Canyon’s South Rim.")
                 if book.session.inUtah { Text("Try a photo assignment at Muley Point, Dugway Summit or Castle Butte.").foregroundStyle(mint) }
                 else if book.session.inDesert { Text("Try a photo assignment for \(book.session.stop.park) or revisit a saved view.").foregroundStyle(mint) }
                 else { Text("Local Lost & Found requests are still available on this park’s map.").foregroundStyle(mint) }

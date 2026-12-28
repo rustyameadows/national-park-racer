@@ -229,7 +229,7 @@ struct OutingMenu: View {
                     }
                 } else {
                     Text("Free sessions").font(outingItalic(33))
-                    Text("Bank a personal best on this drive. Look for local challenges in Joshua Tree, Southern Utah and the Mojave.")
+                    Text("Bank a personal best here. Try the local challenges at Redwood Creek or on the Mendocino bluffs.")
                 }
                 Spacer(minLength:0)
                 Text("Steer on the second tap to roll. Try a charged boost jump for a flip. Land clean and keep the line going.")

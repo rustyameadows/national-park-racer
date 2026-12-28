@@ -87,7 +87,25 @@ import GameController
             for i in marks.indices {
                 precondition(sheet.contains(marks[i].center))
                 if atlas.route != nil {
-                    precondition(!marks[i].box.isEmpty && sheet.contains(marks[i].box))
+                    let box=marks[i].box
+                    precondition(!box.isEmpty && sheet.contains(box))
+                    if atlas.route==1 {
+                        let place=RoadStudy(rawValue:data.trips[1].stops[i].id)!
+                        precondition(atlas.pins[i].coast==place && place.area.hasSuffix(" · California"))
+                        precondition(marks[i].label==place.title && box.height>=44)
+                        precondition(!marks.contains(where:{ box.insetBy(dx:-18,dy:-18).contains($0.center) }))
+                        precondition(!marks.prefix(i).contains(where:{ $0.box.intersects(box) }))
+                        // Check the full stroke running between adjacent shields.
+                        let clearance=box.insetBy(dx:-5,dy:-5)
+                        for (a,b) in zip(marks,marks.dropFirst()) {
+                            let dx=b.center.x-a.center.x, dy=b.center.y-a.center.y
+                            let steps=Int(ceil(hypot(dx,dy)))
+                            for n in 0...steps {
+                                let t=CGFloat(n)/CGFloat(steps)
+                                precondition(!clearance.contains(CGPoint(x:a.center.x+t*dx,y:a.center.y+t*dy)))
+                            }
+                        }
+                    }
                 }
                 for j in 0..<i {
                     let a=marks[i].center, b=marks[j].center
