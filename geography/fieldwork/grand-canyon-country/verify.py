@@ -79,6 +79,12 @@ def verify():
     check(len({r['file'] for _,_,r in table})==len(table)==806,'raw identities')
     spur=read('data/outcrop.json')
     check(spur['capReturns']==66 and spur['points']==5326 and spur['sites']['duck']['returns']==681820,'outcrop')
+    shape=read('profiles/duck.json')
+    pic=photos[shape['photo']]
+    w,h=shape['size']
+    check(shape['photo']==spur['photo'] and [w,h]==[pic['width'],pic['height']] and
+          0<shape['cap'][1]<shape['shelfY']<h and len(shape['sections'])==6 and
+          all(0<left<right<w and 0<row<h for _,row,left,right in shape['sections']),'Duck reference')
     for group,k,r in table:
         check(len(r['sha256'])==64 and r['url'].startswith('https://') and r['bytes']>0,group,k)
     print(f'Verified {len(table)} source identities, 149 features, 3,374 terrain pages, 49,744 cuts, 41 aerials, 2 regional maps, 24 photos and 13 lines.')

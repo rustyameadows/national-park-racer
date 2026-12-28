@@ -152,6 +152,106 @@ def verify_race(folder, district, plan, alignment, tree):
     return dict(trace_sha256=sha(blob), fitted_m=round(float(station[-1]),2),
                 max_offset_m=round(float(offset),3),heights_m=heights.round(2).tolist())
 
+def verify_outcrop(folder,district,draws,vertex,index):
+    """Check the placed summit against the laser and its profile against np45."""
+    guide=read(STUDY/'profiles/duck.json')
+    e,n,h=read(STUDY/guide['register'])['capEastingNorthingHeight']
+    x,z,y=district['utm']
+    objects=np.frombuffer(read_block(district['geometry']['objects'],folder),'<f4').reshape(-1,16)
+    mid,top=guide['cap']
+    scale=(guide['shelfY']-top)/(h-guide['shelfElevation'])
+    camera,shot=guide['camera']
+    viewpoint=read(Path(__file__).with_name('cameras.json'))[camera][shot]
+    ray=np.subtract(viewpoint[2:4],viewpoint[:2])
+    for near,far in ((0,345),(345,1831)):
+        row,=draws[(draws[:,11]==near)&(draws[:,12]==far)]
+        start,count,offset,copies=row[:4].astype(int)
+        pose=objects[offset,:12].reshape(3,4)
+        ensure(copies==1 and np.max(abs(pose[:,3]-[e-x,h-y,z-n]))<.002,'Duck laser anchor')
+        ensure(np.allclose(pose[:,:3].T@pose[:,:3],np.eye(3),atol=1e-5) and
+               np.dot(ray,pose[[0,2],2])/np.linalg.norm(ray)<-.995,'Duck heading and scale')
+        mesh=vertex[index[start:start+count]]
+        rock=mesh['xyz'][mesh['kind']==18]
+        ensure(abs(rock[:,1].max())<.1,'Duck summit')
+        # Compare a narrow band of the profile, allowing for broken edges
+        # and an oblique camera. No correspondence behind the front lip.
+        for label,scan,left,right in guide['sections']:
+            strip=rock[abs(rock[:,1]-(top-scan)/scale)<.122,0]
+            edges=mid+scale*np.array([strip.min(),strip.max()])
+            ensure(np.max(abs(edges-[left,right]))<max(28,.08*(right-left)),'Duck '+label)
+        if near==0:
+            leaf=mesh[mesh['kind']==0]
+            p=leaf['xyz'][:,:2]*[scale,-scale]+[mid,top]
+            box=np.r_[p.min(0),p.max(0)]
+            ensure(np.max(abs(box-guide['treeBox']))<26 and leaf['ink'][:,1].mean()<83,'Cliff juniper')
+    print('Duck • cap registration, six shelf sections at each distance, west juniper')
+
+def verify_foliage(folder,district,known):
+    """Check the packed leaf and trunk models from 16 approach angles.
+
+    Compare consecutive tiers and track area separately. A silhouette
+    can slide sideways while covering the same number of pixels.
+    """
+    from PIL import Image,ImageDraw
+    geometry=district['geometry']
+    layout=np.dtype([('xyz','<f4',3),('normal','i1',4),('ink','u1',4),
+                     ('uv','<f4',2),('kind','<u2'),('actor','<u2')])
+    vertex=np.frombuffer(read_block(geometry['v'],folder),layout)
+    index=np.frombuffer(read_block(geometry['i'],folder),'<u4')
+    draws=np.frombuffer(read_block(geometry['rows'],folder),'<f4').reshape(-1,13)
+    if district['code']=='GRCA':
+        verify_outcrop(folder,district,draws,vertex,index)
+    for name,limits,budget,span,level in (
+            ('juniper',(0,57,167,761),(2000,350,112),6,2.15),
+            ('sage',(0,27,76,218),(1600,210,96),4,.74)):
+        masks=[]
+        for tier,(near,far) in enumerate(zip(limits,limits[1:])):
+            key=(name,tier)
+            rows=draws[(draws[:,11]==near)&(draws[:,12]==far)]
+            slices=np.unique(rows[:,:2].astype(int),axis=0)
+            ensure(len(slices)==1,f'{key} missing or split between models')
+            start,count=slices[0]
+            ensure(0<count<=budget[tier]*3 and count%3==0,f'{key} triangle count')
+            faces=index[start:start+count]
+            ids,order=np.unique(faces,return_inverse=True)
+            v=vertex[ids]
+            sig=sha(v.tobytes()+order.astype('<u4').tobytes())
+            if key in known:
+                ensure(known[key]==sig,f'{key} differs in {district["code"]}')
+                continue
+            known[key]=sig
+            p=v['xyz']
+            leaf=v['kind']==0
+            ensure(np.isfinite(p).all() and leaf.any(),f'{key} positions')
+            if name=='juniper':
+                ensure(set(v['kind'])=={0,1} and 4.1<p[:,1].max()<4.53 and
+                       p[leaf,1].min()>.67 and p[~leaf,1].min()<-1.,f'{key} fork and crown')
+                r,g,b=v['ink'][leaf,:3].mean(0)
+                ensure(g-r>35 and g>b,f'{key} grey canopy')
+            else:
+                ensure(leaf.all() and 1.4<p[:,1].max()<1.75,f'{key} shrub height')
+            views=[]
+            for angle in np.arange(16)*np.pi/16:
+                xy=np.c_[p[:,0]*np.cos(angle)+p[:,2]*np.sin(angle),p[:,1]-level]
+                pixels=xy*(196/span)+98
+                # The bottom of the trunk extends through the soil.
+                floor=98+int(((.18 if name=='juniper' else .09)-level)*196/span)
+                ensure(pixels[:,0].min()>0 and pixels.max()<196,f'{key} clipped silhouette')
+                canvas=Image.new('1',(196,196))
+                ink=ImageDraw.Draw(canvas)
+                for face in pixels[order].reshape(-1,6).tolist():
+                    ink.polygon(face,fill=1)
+                views.append(np.asarray(canvas)[floor:])
+            masks.append(np.stack(views))
+        if not masks:continue
+        m=np.stack(masks)
+        area=m.sum((2,3)).mean(1)
+        change=(m[1:]^m[:-1]).sum((2,3))/(m[1:]|m[:-1]).sum((2,3))
+        ensure(np.max(abs(area/area[0]-1))<.04,f'{name} coverage changes across tiers')
+        ensure(change.mean(1).max()<.13 and change.max()<.16,f'{name} jump in outline')
+        print(f'{name} • 16 angles • mean silhouette change '+
+              ', '.join(f'{x:.1%}' for x in change.mean(1)))
+
 def verify_lava_materials(folder):
     """Keep the station, bank, plants and basalt distinct in the shared prop draw."""
     data=read(folder/'SUCR.json')
@@ -263,6 +363,7 @@ def main():
     lines=survey()
     verify_lava_materials(args.bundles)
     shared={}
+    foliage={}
     courses,drives={},{}
     for code in PLAY:
         d=read(args.bundles/(code+'-ridge.json'))
@@ -274,7 +375,9 @@ def main():
         # The timed Doney line and its label belong only to WUPA.
         regular=[a for a in d['atlas']['lines'] if a['kind']!=6]
         signature=[d[k] for k in ('geometry','areas','horizon')]+[d['atlas'][k] for k in ('paper','ridges')]+[regular]
-        if zone not in shared: shared[zone]=signature,verify_surface(args.bundles,d)
+        if zone not in shared:
+            shared[zone]=signature,verify_surface(args.bundles,d)
+            verify_foliage(args.bundles,d,foliage)
         prior,roads=shared[zone]
         ensure(signature==prior,code+' regional terrain differs from its neighbour')
         if code=='BONI': result=verify_classic(d,choice)

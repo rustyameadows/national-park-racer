@@ -5,9 +5,9 @@ trunk, crown positions, heights and footprint. No rotating billboards.
 """
 import numpy as np
 from scipy.ndimage import gaussian_filter
-from geometry import place, column, transform, grid, lump, join, rgb
+from geometry import place, column, transform, grid, lump, join, rgb, sticks
 from limestone import bench
-from forest import twig, roundel, spray, UP
+from forest import twig, spray, UP
 from survey import unit, smooth
 
 def stand():
@@ -120,36 +120,138 @@ def ponderosa(seed,tier):
             branch.append(spray(tips,radii,foliage,color=tint))
     return join(branch)
 
+def leaf_envelope(fans,center,rise,tint,tier,brush):
+    """Retain the outside of the actual fans in the lower detail tiers.
+
+    Sample a sphere of directions. Add the vertex furthest beyond the
+    current supports until the triangle budget is spent. A few fronds
+    reaching past a fan shouldn't inflate the whole branch.
+    """
+    from scipy.spatial import ConvexHull
+    count=(17 if brush else 18) if tier==1 else 8
+    a=np.arange(144)
+    w=1-2*a/143
+    r=np.sqrt(np.clip(1-w*w,0.,1.))
+    angle=a*2.399963
+    directions=np.c_[r*np.cos(angle),w,r*np.sin(angle)]
+    pts=np.vstack([v[:,:3] for v,i in fans])
+    projections=(pts-center)@directions.T
+    best=np.max(projections,axis=0)
+    chosen=[np.argmax(projections[:,0])]
+    current=projections[chosen[0]]
+    for _ in range(count-1):
+        i=np.argmax(best-current)
+        chosen.append(np.argmax(projections[:,i]))
+        current=np.maximum(current,projections[chosen[-1]])
+    top=pts[chosen].astype(float)
+    spread=(1.016,1.113) if brush else (.972,1.062)
+    p=(top-center)*spread[tier-1]
+    # Give the packed buffers a stable winding and traversal order.
+    triangles=ConvexHull(p).simplices.copy()
+    q=p[triangles]
+    normals=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
+    flip=(normals*(q[:,0]-p.mean(0))).sum(-1)>0
+    triangles[flip]=triangles[flip,::-1]
+    triangles=np.take_along_axis(triangles,(np.argmin(triangles,axis=1)[:,None]+np.arange(3))%3,axis=1)
+    triangles=triangles[np.lexsort(triangles.T[::-1])]
+    v=np.zeros((len(p),13),'f')
+    v[:,:3]=center+p
+    v[:,3:6]=unit(p*[1,1.45 if brush else .94,1])
+    h=np.clip(p[:,1:2]/rise+.53,0,1)
+    # The envelope fills the gaps between fronds. Match their aggregate
+    # brightness in the sun and in shadow on the Grandview approach.
+    cover=np.array([.917,.915,.913] if brush else [.876,.849 if tier==1 else .88,.861])
+    v[:,6:9]=tint*cover*(.646+.501*h)*np.column_stack((.87+.246*h,1.03+.13*h,1.215-.28*h))
+    v[:,9]=1
+    return v,triangles.ravel().astype('<u4')
+
 def juniper(seed,tier,brush=False):
+    """Low, spreading stems with upright fans of blue-green scale leaves.
+
+    Keep the dominant forks and seven branch tips at every distance.
+    Only the near tree splits a bough into its individual fans. On a
+    distant slope the same pattern makes low clumps of sage.
+    """
     rng=np.random.default_rng(seed)
-    near=[]
-    for j in range(7):
-        a=j*2.42+.2*seed
-        center=np.array([np.cos(a),0,np.sin(a)])*(1.38 if j<6 else .1)
-        center+=UP*rng.uniform(1.34,2.46)
-        if j==6:center+=UP*1.15
-        scale=rng.uniform(.86,1.12)
-        if brush:center*=np.array([.61,.29,.64])
-        w,h=(1.64,1.24) if brush else (2.39,2.64)
-        if brush: center[1]-=.11
-        if tier==2 and j not in (0,2,4,6):continue
-        tip=center*np.array([.75,.72,.75])
-        if not brush and tier==2 and j==6:
-            near.append(twig(-UP*2.23,tip,.51,.73,'6e4c32',4))
-        if not brush and tier<2:
-            near.append(twig(-UP*1.25,tip,.29,.45,'986943',5))
-            if not tier:near.append(twig(tip*.56,center,.134,.61,'664026',4))
-        shade=scale*.97
-        crown=roundel(w*scale,h*scale,9 if tier==0 else 5,seed+j,tier)
-        if tier<2:near.append(transform(crown,place(center,angle=a,tint=[shade,shade,shade])))
+    parts=[]
+    if not brush:
+        foot=-1.73*UP
+        fork=.64*UP+[.068,0.,-.076]
+        stem=.509
+        if tier<2:
+            parts.append(twig(foot,fork,stem,.83,'845538',6 if tier==0 else 4))
         else:
-            near.append(transform(column([(-.42,.03),(-.12,.51),(.28,.41),(.55,.04)],4,0,phase=.43,ruffle=.21,seed=seed+j),
-              place(center*.845,[w*1.37,h*1.18,w*1.37],a,[shade*.91,shade*.93,shade*.89])))
-        if not tier:
-            theta=np.arange(6)*1.047+a
-            tips=center+np.c_[np.cos(theta)*w*.417,np.sin(theta*3)*.19,np.sin(theta)*w*.417]
-            near.append(spray(tips,np.full(6,w*.25),np.random.default_rng(seed+j),color=np.array([.95,1.,.99])))
-    return join(near)
+            stump=column([(-.5,.53),(.5,.283)],4,1,'845538')
+            parts.append(transform(stump,sticks(foot,1.69*UP,stem,stem,'ffffff')))
+
+    spur=column([(-.537,.49),(.51,.113)],3,1,'76462d')
+    bent=column([(-.57,.53),(.566,.31)],3,1,'8c5439')
+    def fan(at,angle,width,height,tint,index,small=False):
+        # The low skirt is longest on the outside. Short inward-facing
+        # tufts leave narrow slots of sky above the fork.
+        if small:
+            profile=[(-.404,.057),(-.207,.491),(.154,.405),(.487,.064)]
+            n=4
+        else:
+            profile=[(-.401,.102),(-.319,.386),(-.127,.495),(.049,.316),(.268,.359),(.477,.11)]
+            n=5
+        v,i=column(profile,n,0,phase=.391,ruffle=.337,seed=index)
+        v[:,0]+=.089*v[:,1]+.066*np.sin(5*v[:,1])
+        v[:,1]+=.096*v[:,0]-.116*abs(v[:,2])
+        h=np.clip(v[:,1:2]+.5,0,1)
+        v[:,6:9]*=.961+.145*np.cos(16*v[:,0:1]+11*v[:,2:3]+index)
+        v[:,6:9]*=tint*(.623+.41*h)*np.column_stack((.846+.243*h,.934+.197*h,1.24-.276*h))
+        parts.append(transform((v,i),place(at,[width,height,width*.931],angle)))
+
+    for j in range(7):
+        a=j*2.399963+.2*seed
+        aim=np.array([np.cos(a),0.,np.sin(a)])
+        span=rng.uniform(.986,1.527) if j<6 else .26
+        level=(1.762,2.53,1.847,2.81,2.329,2.023,3.415)[j]
+        center=span*aim+UP*(level+rng.uniform(-.142,.145))
+        size=rng.uniform(.922,1.075)
+        width,depth=(1.423*size,1.858*size)
+        tint=np.array([.657,.991,.847])*rng.uniform(.903,1.054)
+        if brush:
+            center=center*[.608,.281,.611]-.048*UP
+            width*=.842
+            depth*=.593
+            tint=np.array([.883,.952,.994])*size
+        else:
+            shoulder=np.cross(aim,UP)*(.18*np.sin(7.41*j+.91))
+            knuckle=.55*center+.45*fork+.174*aim+shoulder+(.41*np.cos(4.11*j)-.104)*UP
+            base=fork-.144*UP*(1+np.cos(9*j))
+            if tier==0:
+                parts.append(twig(base,knuckle+.061*unit(knuckle-base),.291,.612,'935539',5))
+                parts.append(twig(knuckle-.06*unit(center-knuckle),center,.183,.516,'804d36',4))
+            elif tier==1:
+                parts.append(transform(bent,sticks(base,knuckle,.297,.297,'ffffff')))
+                parts.append(transform(bent,sticks(knuckle,center,.195,.195,'eaa789')))
+            elif j in (0,2,5):
+                parts.append(transform(bent,sticks(base,center,.294,.294,'ffffff')))
+        begin=len(parts)
+        fan(center,a,width*.713,depth*.962,tint,seed+j)
+        angles=a+np.arange(4)*1.571+rng.uniform(-.282,.282,4)
+        for k,b in enumerate(angles):
+            turn=np.array([np.cos(b),0.,np.sin(b)])
+            scale=(.419,.373,.391,.444)[k]
+            shoot=center+turn*width*rng.uniform(.31,.474)+UP*depth*(-.203,-.116,.291,.095)[k]
+            if not brush and tier==0:
+                start=knuckle if k<2 else .234*knuckle+.766*center
+                parts.append(transform(spur,sticks(start,shoot,.096,.109,'ffffff')))
+            light=tint*np.array([1.136,1.18,.958])*rng.uniform(.924,1.111)
+            fan(shoot,b,width*.689,depth*scale,light,seed+93+5*j+k,True)
+            if tier:continue
+            theta=b+np.array([-.88,.52])
+            tips=shoot+width*.253*np.c_[np.cos(theta),[.25,.427],np.sin(theta)]
+            parts.append(needle_sprays(light,theta,tips,width*np.array([.201,.253])))
+        if tier:
+            parts[begin:]=[leaf_envelope(parts[begin:],center,depth,tint,tier,brush)]
+            continue
+        parts.append(needle_sprays(tint,angles,center+UP*depth*.298+width*.239*
+                                   np.c_[np.cos(angles),[.143,.02,.087,.027],np.sin(angles)],
+                                   np.full(4,.187*width)))
+    return join(parts)
 
 def grama(seed,tier):
     blades=[]

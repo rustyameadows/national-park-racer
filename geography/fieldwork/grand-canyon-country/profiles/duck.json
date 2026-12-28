@@ -1,0 +1,21 @@
+{
+  "photo": "np45",
+  "size": [1280, 720],
+  "register": "data/outcrop.json",
+  "camera": ["GRCA", 1],
+  "coordinates": "Pixels in plates/np45.webp from the upper left. Hand readings to the nearest few pixels. Compare the silhouette from the turnout only.",
+  "cap": [639, 131],
+  "shelfY": 408,
+  "shelfElevation": 2161.5,
+  "columns": ["feature", "row", "left", "right"],
+  "sections": [
+    ["crown", 136, 569, 707],
+    ["brow", 214, 508, 746],
+    ["projecting lip", 280, 523, 796],
+    ["narrow neck", 310, 563, 780],
+    ["west shelf", 424, 385, 911],
+    ["lower ledge", 511, 325, 943]
+  ],
+  "treeBox": [398, 319, 551, 425],
+  "limit": "Use the two echo levels as an approximate vertical scale. The check ignores perspective, camera focal length and foreground occlusion. The sides, facing direction and branches are art decisions. Do not infer the back of the outcrop or a boundary from this view."
+}
