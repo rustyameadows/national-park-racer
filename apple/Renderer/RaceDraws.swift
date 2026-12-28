@@ -149,7 +149,10 @@ final class RaceDraws {
             try Tile(vertices: upload(mesh.vertices, "Course vertices"),
                      indices: upload(mesh.indices, "Course indices"), draws: mesh.draws)
         }
-        if landscape.code=="GRSM" || landscape.code=="SUCR",let objects,let tile=tiles.first {
+        // These three circuits group many trunks and shrubs into one draw.
+        // Test each placement against the current eye (or sun) frustum
+        // while retaining the original transform, lighting key and order.
+        if ["GRSM","SUCR","REDW"].contains(landscape.code),let objects,let tile=tiles.first {
             let kinds=Self.solidKinds(tiles)
             // The original draw order and transforms still apply. Only the
             // multi-instance volcanic props use the compacted key buffer.
