@@ -425,18 +425,21 @@ import ImageIO
         if approach {
             let distances=try JSONDecoder().decode([Double].self,from:Data(contentsOf:dir.appendingPathComponent("Grandview.json")))
             expected=distances.count
-            guard expected>600, distances.firstIndex(of:0)==expected-186,
-                  let audio=try await asset.loadTracks(withMediaType:.audio).first,
+            guard expected>600, distances.firstIndex(of:0)==expected-186 else { throw Failure("Missing Grandview finish") }
+        }
+        if approach || coast {
+            guard let audio=try await asset.loadTracks(withMediaType:.audio).first,
                   let format=try await audio.load(.formatDescriptions).first,
                   let stream=CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
                   stream.mChannelsPerFrame==2, stream.mSampleRate==48000 else {
-                throw Failure("Missing Grandview finish or stereo mix")
+                throw Failure("Expected 48 kHz stereo")
             }
             let span=try await audio.load(.timeRange)
             guard abs(span.start.seconds)<0.001, abs(span.duration.seconds-Double(expected)/60)<1/60 else {
-                throw Failure("Music is out of sync")
+                throw Failure("Sound is out of sync")
             }
-        } else if abs(try await asset.load(.duration).seconds - Double(expected)/60) >= 0.001 {
+        }
+        if !approach, abs(try await asset.load(.duration).seconds - Double(expected)/60) >= 0.001 {
             throw Failure("Unexpected movie duration")
         }
         let codec = browser ? "H.264":"HEVC"

@@ -110,6 +110,53 @@ private final class RidgeMemory: UserDefaults {
         }
         return issues
     }
+
+    // Each listener uses its own wheel height. A single plan coordinate
+    // at Arroyo Sequit can be a rain-exposed deck or a sheltered drive.
+    static func californiaAir(_ t:RidgeGround, _ atlas:ParkAtlas) -> [String] {
+        let code=atlas.code
+        func at(_ i:Int,_ fly:Double=0) -> RidgeGround.Ambience {
+            t.ambience(at:atlas.stops[i].subject,floor:.infinity,altitude:fly)
+        }
+        var issues=[String]()
+        if code=="BALD" {
+            let woods=at(1),prairie=at(5),river=at(7)
+            if woods.leaves<1 || woods.flow != 0 || prairie.flow<0.09 || river.flow<0.01 ||
+               at(7,92).flow != 0 || prairie.surf != 0 {
+                issues.append("Prairie Creek, Redwood Creek and the dry grove \(prairie) \(river)")
+            }
+            return issues
+        }
+        let shore=code=="MEND" ? 2:code=="PSUR" ? 0:10
+        let inland=code=="MEND" ? 8:code=="PSUR" ? 3:1
+        let coast=at(shore),high=at(shore,95),dry=at(inland)
+        if coast.surf<0.03 || coast.shore<0.01 || coast.wind<=dry.wind ||
+           high.surf != 0 || high.shore != 0 || dry.surf>0.02 {
+            issues.append(code+" shore / high camera / inland \(coast) \(high) \(dry)")
+        }
+        if code=="PSUR" && at(6).flow<0.005 { issues.append("Little Sur River \(at(6))") }
+        if code=="LEOC" {
+            let crossing=SIMD2<Double>(-567,2137.5)
+            let top=t.sample(crossing),low=t.sample(crossing,cap:top.h-1)
+            let deck=t.roadAir(crossing,floor:top.h)
+            let under=t.roadAir(crossing,floor:low.h)
+            let split=t.roadAir(crossing,crossing,floor:top.h,otherFloor:low.h)
+            let reverse=t.roadAir(crossing,crossing,floor:low.h,otherFloor:top.h)
+            if top.structure != 1 || top.h-low.h<3.8 || deck.rain != 1 || under.rain>0.25 ||
+               under.wind>=deck.wind || at(8).flow<0.10 || at(8,95).flow != 0 ||
+               t.roadAir([-573.91,2127.01],floor:2.24).rain != 1 {
+                issues.append("Coast Highway leaves shelter \(deck) \(under)")
+            }
+            for key in [\.wind,\.leaves,\.rain,\.flow,\.shore,\.surf,\.steam] as [KeyPath<RidgeGround.Ambience,Double>] {
+                let both=(deck[keyPath:key]+under[keyPath:key])*0.5
+                if both != split[keyPath:key] || both != reverse[keyPath:key] {
+                    issues.append("Split sound at Arroyo Sequit \(key)")
+                }
+            }
+        }
+        return issues
+    }
+
     // Follow the free-camera line inside each opening, then pass over
     // its roof at the same coordinates. Neither level is a landing pad.
     static func rockWindows(_ g:RidgeGround) -> [String] {
@@ -418,6 +465,26 @@ private final class RidgeMemory: UserDefaults {
                 if abs(seconds-duration)>0.04 || format.channelCount != 2 { failures.append(name+" water loop") }
             } else if frames>480_000 { failures.append(name+" too long for the mixer") }
         }
+        // Steady state is independent of frame rate. Use the same gains
+        // that feed AVAudioPlayer, the engine nodes and the film recorder.
+        for hz in [30,60,120] {
+            var mix=DriveMix(),pose=PBPose()
+            pose.speed=13.5
+            let storm=Conditions(weather:2,code:"LEOC")
+            for _ in 0..<hz*6 {
+                mix.drive(pose,throttle:1,dt:1/Double(hz),surface:5,phenomenon:storm.phenomenon)
+                mix.atmosphere(conditions:storm,dt:1/Double(hz),ridge:.init(wind:0.48,rain:0.22,flow:0.17))
+            }
+            if abs(mix.rpm-1.24)>1e-6 || abs(mix.gain-0.068)>1e-6 ||
+               abs(mix.intakeGain-0.032)>1e-6 || abs(mix.tireGains[2]-0.12)>1e-6 ||
+               abs(mix.bedGain(0)-0.165*0.48)>1e-6 || abs(mix.bedGain(2)-0.286*0.22)>1e-6 ||
+               abs(mix.bedGain(3)-0.17)>1e-6 || mix.bedGain(5) != 0 {
+                failures.append("Continuous sound at \(hz) Hz")
+            }
+            pose.speed=0
+            for _ in 0..<hz*2 { mix.drive(pose,throttle:0,dt:1/Double(hz),surface:5,phenomenon:0) }
+            if max(mix.gain,mix.intakeGain,mix.tireGains.max())>1e-6 {failures.append("Motor at rest")}
+        }
         for (kind,weather,channel) in [(5,0,0),(6,0,1),(1,0,1),(2,0,0),(4,0,2),(5,1,2),(6,6,2),(5,2,3)] {
             for (speed,jump) in [(9.0,false),(-5.0,false),(0.0,false),(13.5,true)] {
                 let mix=RidgeGround.tires(kind:UInt8(kind),phenomenon:weather,speed:speed,airborne:jump)
@@ -718,6 +785,7 @@ private final class RidgeMemory: UserDefaults {
                 print(text)
                 if maximum>0.23 || obstacles>0 {issues.append(text)}
             }
+            if d.isCalifornia { issues+=californiaAir(terrain,atlas) }
             if d.code=="LEOC" || d.code=="MEND" { issues+=rockWindows(terrain) }
             if d.code=="ABBT" {
                 let checks:[(SIMD2<Double>,UInt8)]=[([40.56,-170.43],3),([86.64,-71.48],2),

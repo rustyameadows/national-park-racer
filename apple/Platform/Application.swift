@@ -1486,7 +1486,14 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     let both=race.isSplit && race.secondHUD?.finished == false
                     let other=both ? race.karts[1].pose:nil
                     let guest=other.map { SIMD2($0.x,$0.z)/race.route.scale }
-                    let mix=state.race?.finished == true ? region.roadAir(guest ?? player):region.roadAir(player,guest)
+                    let height=pose.floorY/race.route.scale
+                    let otherHeight=other.map { $0.floorY/race.route.scale } ?? .infinity
+                    let mix:RidgeGround.Ambience
+                    if let guest, state.race?.finished == true {
+                        mix=region.roadAir(guest,floor:otherHeight)
+                    } else {
+                        mix=region.roadAir(player,guest,floor:height,otherFloor:otherHeight)
+                    }
                     audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:mix)
                 }
                 if state.race?.finished != true {

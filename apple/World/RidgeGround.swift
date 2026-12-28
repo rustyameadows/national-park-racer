@@ -214,7 +214,7 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=(code=="AKAK" || district.isCalifornia) ? try Banks(content,catalog):nil
+        banks=(code=="AKAK" || district.isCalifornia) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         roadAndTrail=district.hasWalkingStarts
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
@@ -225,6 +225,9 @@ final class RidgeGround: Sendable {
         return areas.max(by: { $0.gap(p)<$1.gap(p) })!
     }
     func gap(_ p:Point)->Double { area(p).gap(p) }
+    func streamDistance(_ p:Point,level:Double) -> Double {
+        banks?.streamDistance(p,level:level) ?? .infinity
+    }
     func sample(_ p:Point,cap:Double = .infinity,drive:Point?=nil) -> Sample {
         let bed=area(p).earth(p)
         let earth: (height:Double,kind:UInt8)
@@ -267,8 +270,8 @@ final class RidgeGround: Sendable {
         }
         return result
     }
-    // A detached camera can be on either side of the same surface.
-    private var landscapeDepth:Double {
+    // The camera and the listener share the same deck thickness.
+    var landscapeDepth:Double {
         if manifest.code=="LEOC" { return 0.73 }
         return areas.first?.sheet.pitch==16 ? 1.4:2
     }

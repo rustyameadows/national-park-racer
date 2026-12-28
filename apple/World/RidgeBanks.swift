@@ -13,13 +13,17 @@ extension RidgeGround {
         let pacific:Bool
         private let vertices, indices: Data
         private let cells: [Int:[Int32]]
+        // Nearby river surfaces in 184 m squares. This uses the same faces
+        // as the flight camera, including where channels pass under a deck.
+        private let streams: [Int:[SIMD3<Double>]]
+        private static let reach=184.0
 
         private static func point(_ v: UnsafeBufferPointer<Float>, _ index: UInt32) -> Point {
             let i=Int(index)*8
             return Point(Double(v[i]),Double(v[i+2]))
         }
 
-        init(_ content: ParkContent, _ manifest: Manifest) throws {
+        init(_ content: ParkContent, _ manifest: Manifest, ground:Area) throws {
             let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
             let factor=waters ? 0.25:1.0
             density=factor
@@ -33,6 +37,7 @@ extension RidgeGround {
             self.vertices=vertices
             self.indices=indices
             var bins=[Int:[Int32]]()
+            var wet=Set<Int>(),rivers=[Int:[SIMD3<Double>]]()
             try vertices.withUnsafeBytes { buffer in
                 let points=buffer.bindMemory(to:Float.self)
                 let packed=buffer.bindMemory(to:UInt16.self)
@@ -57,6 +62,18 @@ extension RidgeGround {
                                 high=simd_max(p,high)
                             }
                             guard (high-low).max()<32 else { throw error }
+                            if material==42 {
+                                // One exposed vertex per four metres is enough for
+                                // the mix. The skirts below dry land stay silent.
+                                let i=Int(faces[offset])*8
+                                let p=Self.point(points,faces[offset]),y=Double(points[i+1])
+                                let id=Int(floor(p.x*factor))+Int(floor(p.y*factor))*131072
+                                if y>0.78 && !wet.contains(id) && y>ground.earth(p).height {
+                                    wet.insert(id)
+                                    let key=Int(floor(p.x/Self.reach))+Int(floor(p.y/Self.reach))*131072
+                                    rivers[key,default:[]].append([p.x,y,p.y])
+                                }
+                            }
                             low*=factor
                             high*=factor
                             for z in Int(floor(low.y))...Int(floor(high.y)) {
@@ -69,6 +86,21 @@ extension RidgeGround {
                 }
             }
             cells=bins
+            streams=rivers
+        }
+
+        func streamDistance(_ p:Point,level:Double) -> Double {
+            guard !streams.isEmpty else { return .infinity }
+            let x=Int(floor(p.x/Self.reach)),z=Int(floor(p.y/Self.reach))
+            let ear=SIMD3(p.x,level,p.y)
+            var nearest=Self.reach*Self.reach
+            for j in z-1...z+1 {
+                for i in x-1...x+1 {
+                    guard let sources=streams[i+j*131072] else { continue }
+                    for q in sources { nearest=min(nearest,simd_distance_squared(ear,q)) }
+                }
+            }
+            return nearest.squareRoot()
         }
 
         func surface(_ p: Point,above bed: Double) -> (height: Double, kind: UInt8)? {
