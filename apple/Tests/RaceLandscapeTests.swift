@@ -4,6 +4,41 @@ import simd
 /// swiftc -O World/{ParkContent,RaceRoute}.swift Renderer/RaceLandscape.swift Tests/RaceLandscapeTests.swift
 /// Pass the staged bundles and routes directories, or the source bundles and repository root.
 @main struct RaceLandscapeTests {
+    static func checkFacets(_ scene: RaceLandscape) {
+        guard let shared = LavaFacets(scene) else { preconditionFailure("No lava facets") }
+        let tile = scene.meshes[0]
+        var before = 0, after = 0, placed = 0
+        let index = tile.indices.withUnsafeBytes { Array($0.bindMemory(to: UInt32.self)) }
+        let samples = scene.exposure.withUnsafeBytes { Array($0.bindMemory(to: UInt32.self).prefix(scene.objects.count/64)) }
+        let header = samples.count * 4
+        tile.vertices.withUnsafeBytes { vertices in
+            let words = vertices.bindMemory(to: UInt32.self)
+            for row in tile.draws where row.kind == 5 && row.instances > 1 {
+                let key = SIMD3(row.start,row.count,row.base)
+                guard let start = shared.starts[key] else { continue }
+                let a = index[row.start..<(row.start+row.count)]
+                let b = shared.indices[start..<(start+row.count)]
+                before += Set(a).count * row.instances
+                after += Set(b).count * row.instances
+                placed += row.instances
+                for (j,(u,v)) in zip(a,b).enumerated() {
+                    if j.isMultiple(of:3) { precondition(u == v) }
+                    let i = (Int(u)+row.base)*8, k = (Int(v)+row.base)*8
+                    precondition(words[i+4] >> 24 == 0)
+                    if u == v { continue }
+                    for axis in 0..<3 { precondition(words[i+axis] == words[k+axis]) }
+                    for id in row.first..<(row.first+row.instances) where samples[id] != 0 {
+                        let address = samples[id] &+ UInt32(row.base) &- 1
+                        let original = header + Int(address &+ u), replacement = header + Int(address &+ v)
+                        precondition(scene.exposure[original] == scene.exposure[replacement])
+                    }
+                }
+            }
+        }
+        precondition(placed == 4109 && shared.starts.count == 16 && after * 2 < before)
+        print("SUCR • \(placed) basalt placements • \(before) to \(after) distinct vertex references")
+    }
+
     static func main() throws {
         let args = CommandLine.arguments
         guard args.count >= 3 else { throw ParkContentError.invalid("Expected bundles and routes paths") }
@@ -19,6 +54,7 @@ import simd
             precondition(race.transport.count == 16_777_216 && race.spray.count == 4_194_304)
             let mesh = race.meshes[0]
             if code == "SUCR" {
+                checkFacets(race)
                 // The ridge behind the grid has light baked from the full
                 // scene. Its rocks and plants still cast at this distance.
                 let eye = SIMD3<Float>(-216.8964, 10.4911, 127.3522)

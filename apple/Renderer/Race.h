@@ -91,6 +91,24 @@ vertex Out groveVertex(uint id [[vertex_id]], uint key [[instance_id]],
     return makeRaceVertex(id,visible[key],vertices,f,objects,exposure,limits);
 }
 
+// Positions and baked light vary across the face. Paint and the face normal
+// come from the original first vertex. LavaFacets checks both before sharing.
+struct BasaltOut {
+    float4 position [[position]];
+    float3 p;
+    float3 n [[flat]];
+    float3 tint [[flat]];
+    float3 local;
+    float2 feather;
+};
+vertex BasaltOut basaltVertex(uint id [[vertex_id]], uint key [[instance_id]],
+                       const device RaceVertex *vertices [[buffer(0)]], constant Frame& f [[buffer(1)]],
+                       const device RaceObject *objects [[buffer(3)]], const device uint *exposure [[buffer(4)]],
+                       constant uint2& limits [[buffer(5)]], constant uint *visible [[buffer(8)]]) {
+    Out o=makeRaceVertex(id,visible[key],vertices,f,objects,exposure,limits);
+    return {o.position,o.p,o.n,o.tint,o.local,o.feather};
+}
+
 struct RaceCut { float4 position [[position]]; float2 uv; float alpha; uint kind [[flat]]; };
 static bool raceLeaf(uint kind, float alpha) {
     return (kind == 8 && alpha > .8) || (kind == 10 && alpha > .88 && alpha < .96);

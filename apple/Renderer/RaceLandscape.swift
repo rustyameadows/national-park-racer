@@ -255,6 +255,82 @@ struct RacePickupSurface: Sendable {
     }
 }
 
+/// A basalt face is painted as a unit. Its first corner carries the normal
+/// and colour for the triangle. Share the other two corners only where
+/// their geometric position and the baked light at every placement agree.
+struct LavaFacets: Sendable {
+    private(set) var starts = [SIMD3<Int>:Int]()
+    private(set) var indices = [UInt32]()
+
+    init?(_ scene: RaceLandscape) {
+        guard scene.code == "SUCR", let tile = scene.meshes.first else { return nil }
+        let draws = tile.draws.filter { $0.kind == 5 && $0.instances > 1 }
+        let groups = Dictionary(grouping: draws) { SIMD3($0.start,$0.count,$0.base) }
+        tile.vertices.withUnsafeBytes { vertices in
+            tile.indices.withUnsafeBytes { raw in
+                scene.objects.withUnsafeBytes { matrices in
+                    scene.exposure.withUnsafeBytes { samples in
+                        for rows in groups.values.sorted(by: { $0[0].start < $1[0].start }) {
+                            add(rows, vertices.bindMemory(to: UInt32.self), raw.bindMemory(to: UInt32.self),
+                                matrices.bindMemory(to: SIMD4<Float>.self), samples)
+                        }
+                    }
+                }
+            }
+        }
+        guard !indices.isEmpty else { return nil }
+    }
+
+    private mutating func add(_ rows: [RaceBatch], _ v: UnsafeBufferPointer<UInt32>,
+                             _ ids: UnsafeBufferPointer<UInt32>, _ transforms: UnsafeBufferPointer<SIMD4<Float>>,
+                             _ light: UnsafeRawBufferPointer) {
+        let row = rows[0]
+        let source = ids[row.start..<(row.start+row.count)]
+        var result = Array(source)
+        var first = [SIMD3<UInt32>:UInt32]()
+        for j in stride(from: 0, to: row.count, by: 3) {
+            let a = 8*(row.base + Int(result[j]))
+            for offset in 0..<3 {
+                let b = 8*(row.base + Int(result[j+offset]))
+                // A stem has a wind weight in the high byte. The station
+                // and moving plants retain the original indexed shader.
+                guard v[b+7] & 0xffff == 5, v[b+4] >> 24 == 0, v[b+3] == v[a+3], v[b+4] == v[a+4],
+                      v[b+5] == 0, v[b+6] == 0 else { return }
+            }
+            first[SIMD3(v[a],v[a+1],v[a+2])] = result[j]
+        }
+        var pairs = [SIMD2<UInt32>]()
+        for j in result.indices where !j.isMultiple(of: 3) {
+            let b = 8*(row.base + Int(result[j]))
+            let key = SIMD3(v[b],v[b+1],v[b+2])
+            if let other = first[key] {
+                if other != result[j] {
+                    pairs.append(SIMD2(result[j],other))
+                    result[j] = other
+                }
+            } else { first[key] = result[j] }
+        }
+        guard !pairs.isEmpty else { return }
+        let offsets = light.bindMemory(to:UInt32.self)
+        let header = (transforms.count / 4) * MemoryLayout<UInt32>.stride
+        for draw in rows {
+            for obj in draw.first..<(draw.first+draw.instances) {
+                guard transforms[4*obj+3] != SIMD4<Float>(repeating:1) else { return }
+                if offsets[obj] == 0 { continue }
+                // Same unsigned byte address as makeRaceVertex.
+                let base = offsets[obj] &+ UInt32(row.base) &- 1
+                for pair in pairs {
+                    let i = header + Int(base &+ pair.x)
+                    let j = header + Int(base &+ pair.y)
+                    guard max(i,j) < light.count, light[i] == light[j] else { return }
+                }
+            }
+        }
+        starts[SIMD3(row.start,row.count,row.base)] = indices.count
+        indices.append(contentsOf: result)
+    }
+}
+
 /// On Lava Flow Trail the far slope is visible through the starting arch.
 /// Use only solid ground to hide scenery behind the nearer ridges. The
 /// surface comes from the same resident and detailed meshes as the race.

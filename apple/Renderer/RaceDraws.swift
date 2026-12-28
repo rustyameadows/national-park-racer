@@ -21,9 +21,15 @@ final class RaceDraws {
     private struct Plant {
         let center,extent:SIMD3<Float>
     }
+    private struct Basalt {
+        let color: MTLRenderPipelineState
+        let indices: MTLBuffer
+        let starts: [SIMD3<Int>:Int]
+    }
     private struct Grove {
         let trees,shrubs,shadow:MTLRenderPipelineState
         let volcanic:MTLRenderPipelineState?
+        let facets: Basalt?
         let bounds:[Plant]
         let solid:[Int:MTLRenderPipelineState]
     }
@@ -148,11 +154,18 @@ final class RaceDraws {
             // The original draw order and transforms still apply. Only the
             // multi-instance volcanic props use the compacted key buffer.
             let basalt=landscape.code=="SUCR" && kinds.contains(5)
+            var facets: Basalt?
+            if basalt, let lava = LavaFacets(landscape) {
+                let data = lava.indices.withUnsafeBytes { Data($0) }
+                let buffer = try upload(data, "Lava corners")
+                facets = try Basalt(color: pipeline("basaltVertex","basaltFragment",color:true),
+                                    indices: buffer, starts: lava.starts)
+            }
             grove=try Grove(trees:pipeline("groveVertex","groveFragment",color:true),
                             shrubs:pipeline("groveVertex","raceOpaque",color:true,solid:9),
                             shadow:pipeline("groveDepth","raceCutout",color:false),
                             volcanic:basalt ? pipeline("groveVertex","raceOpaque",color:true,solid:5) : nil,
-                            bounds:Self.bounds(tile,objects,volcanic:basalt),
+                            facets:facets, bounds:Self.bounds(tile,objects,volcanic:basalt),
                             solid:Dictionary(uniqueKeysWithValues:kinds.map {
                                 ($0,try pipeline("raceVertex","raceOpaque",color:true,solid:$0))
                             }))
@@ -214,14 +227,21 @@ final class RaceDraws {
                         }
                     }
                     if plants.isEmpty {continue}
-                    let color = rock ?? (row.kind==8 ? grove.trees:grove.shrubs)
+                    var color = rock ?? (row.kind==8 ? grove.trees:grove.shrubs)
+                    var buffer = tile.indices, offset = row.start
+                    if rock != nil, let facets = grove.facets, tile.indices === tiles.first?.indices,
+                       let start = facets.starts[SIMD3(row.start,row.count,row.base)] {
+                        color = facets.color
+                        buffer = facets.indices
+                        offset = start
+                    }
                     bind(shadows ? grove.shadow : color)
                     plants.withUnsafeBytes { bytes in
                         for j in stride(from:0,to:plants.count,by:1024) {
                             let count=min(1024,plants.count-j)
                             encoder.setVertexBytes(bytes.baseAddress!+j*4,length:count*4,index:8)
                             encoder.drawIndexedPrimitives(type:.triangle,indexCount:row.count,indexType:.uint32,
-                                indexBuffer:tile.indices,indexBufferOffset:4*row.start,instanceCount:count,
+                                indexBuffer:buffer,indexBufferOffset:4*offset,instanceCount:count,
                                 baseVertex:row.base,baseInstance:0)
                         }
                     }

@@ -350,6 +350,19 @@ fragment half4 raceOpaque(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
     return shadeSurface(true,driver,surface,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
 }
 
+// Solid painted lava uses kind 5 and the -1 tag from makeRaceVertex.
+fragment half4 basaltFragment(BasaltOut i [[stage_in]], constant Frame& f [[buffer(1)]],
+                             constant float4* contacts [[buffer(7)]],
+                             depth2d<float> shadows [[texture(0)]], depth2d<float> contact [[texture(1)]],
+                             texture2d<float> stone [[texture(2)]], texture2d<float> loom [[texture(3)]],
+                             texture2d<float> leaves [[texture(4)]], texture2d<float> signs [[texture(5)]],
+                             texture2d<float> nap [[texture(6)]], texture2d<float> field [[texture(7)]],
+                             texture2d<float> slopeMap [[texture(9)]], texture2d<float> tracks [[texture(10)]],
+                             texture2d<float> cedar [[texture(11)]]) {
+    Out surface={i.position,i.p,i.n,i.tint,i.local,5.f,float2(0),-1.f,i.feather};
+    return shadeSurface(true,false,surface,f,contacts,shadows,contact,stone,loom,leaves,signs,nap,field,slopeMap,tracks,cedar);
+}
+
 fragment half4 glassFragment(Out i [[stage_in]], constant Frame& f [[buffer(1)]],
                             texture2d<float> stone [[texture(2)]], texture2d<float> field [[texture(7)]],
                             texture2d<float> clouds [[texture(8)]]) {
