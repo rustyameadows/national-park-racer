@@ -1477,31 +1477,18 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                     audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:surface,phenomenon:weather)
                 }
             } else if let race {
-                func tireContact(_ car:PBPose) -> UInt8? {
-                    let point = SIMD2(car.x,car.z)/race.route.scale
-                    return ground.ridge.map { $0.rollingSurface($0.sample(point,cap:car.floorY/race.route.scale+0.25).kind) }
+                let player=RaceListener(pose,ground:ground,route:race.route)
+                let secondActive=race.isSplit && race.secondHUD?.finished != true
+                let guest=secondActive ? RaceListener(race.karts[1].pose,ground:ground,route:race.route):nil
+                let finished=state.race?.finished == true
+                let mix=finished && guest != nil ? guest?.ambience():player.ambience(with:guest)
+                if let mix { audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:mix) }
+                if !finished {
+                    audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:player.surface,phenomenon:weather)
                 }
-                if ground.district?.hasWalkingStarts == true, let region=ground.ridge {
-                    let player=SIMD2(pose.x,pose.z)/race.route.scale
-                    let both=race.isSplit && race.secondHUD?.finished == false
-                    let other=both ? race.karts[1].pose:nil
-                    let guest=other.map { SIMD2($0.x,$0.z)/race.route.scale }
-                    let height=pose.floorY/race.route.scale
-                    let otherHeight=other.map { $0.floorY/race.route.scale } ?? .infinity
-                    let mix:RidgeGround.Ambience
-                    if let guest, state.race?.finished == true {
-                        mix=region.roadAir(guest,floor:otherHeight)
-                    } else {
-                        mix=region.roadAir(player,guest,floor:height,otherFloor:otherHeight)
-                    }
-                    audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:mix)
-                }
-                if state.race?.finished != true {
-                    audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:tireContact(pose),phenomenon:weather)
-                }
-                if race.isSplit, race.secondHUD?.finished != true {
-                    let guest = race.karts[1].pose
-                    passengerAudio?.update(pose:guest,throttle:second.throttle,dt:dt,surface:tireContact(guest),phenomenon:weather)
+                if let guest {
+                    passengerAudio?.update(pose:race.karts[1].pose,throttle:second.throttle,dt:dt,
+                                            surface:guest.surface,phenomenon:weather)
                 }
             }
         }

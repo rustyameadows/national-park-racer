@@ -267,6 +267,35 @@ final class DriveAudio {
     }
 }
 
+/// A circuit can have a different origin from its Explore district.
+/// Build this seat's listener in the same frame as its own wheels.
+struct RaceListener {
+    private let point:SIMD2<Double>
+    private let height:Double
+    private let grove:Bool
+    private let region:RidgeGround?
+    let surface:UInt8?
+
+    init(_ car:PBPose,ground:SkullRockGround,route:RaceRoute) {
+        point=SIMD2(car.x,car.z)/route.scale
+        height=car.floorY/route.scale
+        region=ground.district?.hasWalkingStarts==true ? ground.ridge:nil
+        grove=route.code=="REDW"
+        if let road=ground.ridge {
+            surface=road.rollingSurface(road.sample(point,cap:height+0.25).kind)
+        } else {
+            // The original grove loop has a paved racing ribbon. There is
+            // no creek, exposed beach or dirt trail in this race frame.
+            surface=grove ? 5:nil
+        }
+    }
+
+    func ambience(with other:Self?=nil) -> RidgeGround.Ambience? {
+        if grove { return RidgeGround.Ambience(wind:0.82,leaves:1.21) }
+        return region?.roadAir(point,other?.point,floor:height,otherFloor:other?.height ?? .infinity)
+    }
+}
+
 /// Continuous controls shared by the real-time players and the offline
 /// race recorder. All values advance on simulated time, independently
 /// of the sample rate or the availability of a hardware output.

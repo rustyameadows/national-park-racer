@@ -675,6 +675,16 @@ private final class RidgeMemory: UserDefaults {
         let bend=CommandLine.arguments.contains("--big-bend")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let california=CommandLine.arguments.contains("--california")
+        if california {
+            // Use the racing asset loader's fallback ground for the
+            // legacy loop. Its coordinates must never query BALD roads.
+            let legacy=try SkullRockGround(content:content,code:"SKUL",allowRegion:false)
+            let lap=try RaceRoute(code:"REDW",routes:routes)
+            let grove=RaceListener(PBPose(),ground:legacy,route:lap)
+            if grove.surface != 5 || grove.ambience()?.leaves != 1.21 || grove.ambience()?.surf != 0 {
+                issues.append("Redwood forest lap sound")
+            }
+        }
         let visits=california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
@@ -848,6 +858,22 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
             let route=try RaceRoute(code:d.code,routes:routes)
+            if d.code=="LEOC" {
+                func listener(_ metres:Double) -> RaceListener {
+                    let q=route.point(metres*route.scale,lane:0)
+                    var pose=PBPose()
+                    pose.x=Double(q.x)
+                    pose.z=Double(q.z)
+                    pose.floorY=Double(q.y)
+                    return RaceListener(pose,ground:g,route:route)
+                }
+                let highway=listener(6764),beach=listener(7409)
+                if highway.ambience()?.rain != 1 || beach.ambience()?.rain != 0.22 ||
+                   highway.ambience(with:beach)?.rain != 0.61 ||
+                   beach.ambience(with:highway)?.rain != 0.61 {
+                    issues.append("Different road heights on the two racing passes at Sequit")
+                }
+            }
             var maximum:Double=0,at:Double=0
             for i in 0...2048 {
                 let station=route.length*Double(i)/2048
