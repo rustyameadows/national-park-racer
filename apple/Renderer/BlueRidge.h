@@ -680,6 +680,14 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
             base*=mix(float3(.469,.672,.82),float3(1.14,1.096,.788),crown)*(.65f+.57f*bloom);
             emit=base*float3(.266,.214,.095)*(.24f+.76f*back)*crown;
             ao=.54f+.51f*crown;
+            if (k==0) {
+                // Sky and ground bounce fill the spaces between branches.
+                float open=1.f-clamp(n.y+.54f,.13f,.918f);
+                emit+=tint*tint*float3(.147,.193,.173)*open;
+                float haze=smoothstep(89.f,241.f,d);
+                float tuft=clamp(1.f+1.2f*(stitch.b-.5f)+.83f*(accents-.49f),.39f,1.46f);
+                base*=mix(float3(1),float3(1.05,.916,.86)*tuft,haze);
+            }
         } else if (texas) {
             // Dusky pinyon and wind-scoured cottonwood. Keep blossoms
             // and waxy leaves separate from the broad crowns.
@@ -831,7 +839,18 @@ fragment half4 ridgeColor(RidgeOut a [[stage_in]],constant Frame& f [[buffer(1)]
         if (k==18) {
             if (ridgeStyle>-11.f) base=mix(base,float3(.069,.101,.022),smoothstep(.39,.79,n.y+variation)*.61);
             base*=.79+.23*saturate(n.y)+.35*(veins-.4);
-            if (arizona && d<238.f) {
+            if (ridgeStyle==-14.f) {
+                float3 weight=n*n; weight*=weight;
+                weight/=max(.01f,weight.x+weight.y+weight.z);
+                float3 cut=bendStrata(stone,p*float3(.126f,.69f,.126f),weight);
+                float3 joint=bendStrata(stone,p*float3(.439f,.155f,.439f),weight);
+                float grain=smoothstep(.29f,.641f,cut.g+.78f*(joint.g-.516f));
+                float edge=saturate(.586f+n.y*.76f);
+                float3 dust=mix(float3(.492,.349,.246),float3(.859,.743,.552),grain);
+                base=mix(base,dust*(.491f+edge*.46f),.183f);
+                base*=.46f+.56f*grain+.294f*edge+.55f*(joint.r-.471f);
+                ao=.424f+.623f*edge;
+            } else if (arizona && d<238.f) {
                 // Keep the texture attached to the shelf as it rolls from a
                 // flat cap over the lip and down the cut face. Blend in 3D
                 // so the two shoulders of a curved neck share a seam.

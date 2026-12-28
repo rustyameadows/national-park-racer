@@ -202,6 +202,29 @@ static inline float3 plateauGround(float3 p,thread float3& n,float d,float3 tint
         ground*=1.f-.37f*ridge*cleft;
         n=normalize(n+ridge*.27f*float3(face.b-.5f,chip.b-.51f,face.g-.48f));
     }
+    if (style==-14.f) {
+        // Keep a short, soft shadow under the roots and recessed beds.
+        // The area between the two approaches is lit in real time nearby.
+        float2 uv=(p.xz-float2(-992,1280))/1536.f;
+        float fade=1.f-smoothstep(.43f,.498f,max(abs(uv.x-.5f),abs(uv.y-.5f)));
+        float contact=habitat.sample(clampLinear,uv).a*fade;
+        float far=smoothstep(36.f,129.f,d);
+        float block=far*contact;
+        float scar=smoothstep(.268f,.663f,ledge.g+.73f*(face.b-.50f)+.54f*(chip.g-.5f));
+        float apron=far*smoothstep(.068f,.568f,slope);
+        float stain=tufts1.g+.61f*tufts0.g+.73f*(chip.g-.48f)+.28f*canopy;
+        float scrub=smoothstep(.27f,.64f,stain)*far*(1.f-.61f*slope);
+        ground=mix(ground,mix(float3(.079,.069,.039),float3(.186,.169,.052),scar),scrub*.78f);
+        ground*=1.f-.53f*block-.32f*apron*(1.f-scar);
+        projected*=1.f-.68f*block;
+        // Bridge the last visible crowns with the near-infrared cover.
+        float endTrees=smoothstep(571.f,1076.f,d);
+        float grove=smoothstep(.167f,.576f,canopy+.176f*(tufts1.r-.43));
+        float4 groveTex=tufts.sample(repeatLinear,float2(uv.y-.34*uv.x,-uv.x-.34*uv.y)*.47f);
+        float dapples=.36f+.21f*bunch+.53f*tufts0.g+.204f*chip.b+.418f*groveTex.r;
+        float3 forest=mix(float3(.038,.069,.033),float3(.123,.168,.084),tufts1.g);
+        ground=mix(ground,forest*dapples,endTrees*grove*(1.f-.73f*slope));
+    }
     if (style==-16.f) {
         // A narrow brush line follows the measured cover on the benches
         // where the rock face steps back. Use an extra rotated projection

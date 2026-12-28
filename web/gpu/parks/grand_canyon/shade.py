@@ -11,7 +11,8 @@ import numpy as np
 SHAPES={
     'tree-pine':(4.9,4.9,18), 'tree-young':(4.6,4.6,17),
     'tree-cedar':(4.16,4.16,23), 'sage':(2.99,2.99,21),
-    'talus':(1.3,1.3,13), 'bench':(.73,.91,17)
+    'talus':(1.3,1.3,13), 'bench':(.73,.91,17),
+    'walnut-bed':(.62,.83,15), 'shrub-bank':(1.01,1.01,9), 'fallen-block':(.86,.81,11)
 }
 
 def contacts(p,g):
@@ -68,3 +69,48 @@ def contacts(p,g):
     shade=np.minimum(27,(p.attrs&31)+mask)
     p.attrs=(p.attrs&0xffe0)|shade
     print('grounded canopy and rock',int(np.count_nonzero(mask)),'posts',flush=True)
+    if p.area.zone=='walnut':walnut_contact(p,g)
+
+def walnut_contact(p,g):
+    """Shelter at tree roots and recesses under the exposed limestone.
+
+    The opposite rim is visible long after close shadow maps and the
+    2 m surface inserts give way to the 16 m grid. The spare fourth
+    channel has a separate 1.5 m grid around that reach of the canyon.
+    """
+    count=1024
+    north,west,pitch=1280,-992,1.5
+    bank=np.zeros((count,count),'f')
+    shapes={'shrub-bank':(1.59,1.61,.72),'fallen-block':(.86,.81,.635),
+            'tree-pine':(4.74,4.74,.854),'tree-young':(4.79,4.79,.83),
+            'tree-cedar':(2.31,2.19,.842),'walnut-bed':(.598,.784,.918),'bench':(.69,.75,.834)}
+    for (model,_,_),chunks in g.groups.items():
+        if model not in shapes:continue
+        t=np.vstack(chunks)
+        t=t[(t[:,3]>west-12)&(t[:,3]<west+pitch*count+12)&
+            (t[:,11]>north-12)&(t[:,11]<north+pitch*count+12)]
+        if not len(t):continue
+        radius_x,radius_z,occlude=shapes[model]
+        scale=np.maximum(.01,np.hypot(t[:,0],t[:,8]))
+        c,s=t[:,0]/scale,t[:,8]/scale
+        wide=np.clip(radius_x*scale/pitch,.9,6.)
+        deep=np.clip(radius_z*np.hypot(t[:,2],t[:,10])/pitch,.9,6.)
+        u=(t[:,3]-west)/pitch-.5
+        v=(t[:,11]-north)/pitch-.5
+        if model=='walnut-bed':
+            u+=s*deep*.45
+            v-=c*deep*.45
+        a,b=np.rint(u).astype(int),np.rint(v).astype(int)
+        reach=int(np.ceil(max(wide.max(),deep.max())))+1
+        for dy in range(-reach,reach+1):
+            j=b+dy
+            rz=j-v
+            for dx in range(-reach,reach+1):
+                i=a+dx
+                rx=i-u
+                r2=((rx*c+rz*s)/wide)**2+((rz*c-rx*s)/deep)**2
+                k=(r2<1)&(i>=0)&(j>=0)&(i<count)&(j<count)
+                np.maximum.at(bank,(j[k],i[k]),occlude*(1.-r2[k])**1.46)
+    assert np.isfinite(bank).all() and bank.max()<=1
+    p.basin.maps[:,:,3]=bank
+    print('walnut pockets',int((bank>.01).sum()),'samples',flush=True)

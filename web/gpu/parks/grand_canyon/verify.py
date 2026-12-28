@@ -72,6 +72,15 @@ def verify_surface(folder, district):
         ensure((attr&31).max()<=27 and set(np.unique(attr>>8))==tags,zone+' occlusion or material tag')
     ensure(terrain['habitat']['size']==terrain['flanks']['size']==size*size*4 and
            terrain['canopy']['size']==512*512*4,zone+' habitat, skyline exposure and canopy')
+    if zone=='walnut':
+        # A tight frame around the visitor ledges, distinct from the 16 m
+        # vegetation grid. Check both the falloff and the recesses.
+        shade=array(terrain['habitat'],'u1').reshape(size,size,4)[:,:,3]
+        ensure(size==1024 and 225<=shade.max()<=235 and np.count_nonzero(shade==0)>360000,
+               'Walnut contact map needs clear ground and sheltered beds')
+        ensure(np.count_nonzero((shade>0)&(shade<90))>175000 and
+               np.count_nonzero(shade[300:800,300:700]>48)>101000,
+               'Walnut contact map needs a soft edge and a wooded inner rim')
     if zone=='rim':
         # The river cannot grow to the pitch of the distant triangles.
         # Compare all texel centres to the polygons, independently of the

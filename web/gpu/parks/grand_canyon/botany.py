@@ -10,6 +10,42 @@ from limestone import bench
 from forest import twig, roundel, spray, UP
 from survey import unit, smooth
 
+def stand():
+    """A broken spire with raised lower boughs for the far side of the canyon."""
+    joints=[(-3.82,.187),(3.6,.28),(4.98,3.854),(6.14,2.14),
+            (8.192,3.62),(9.237,1.987),(11.073,2.74),(12.871,1.239),
+            (14.07,1.947),(16.653,.086)]
+    v,i=column(joints,4,0,phase=.658,ruffle=.31,seed=21981)
+    v[:,1]+=.311*v[:,2]
+    v[:,0]+=v[:,1]*.047
+    v[:,6:9]*=np.repeat(np.array([.39,.40,.552,.534,.738,.71,.837,.654,.841,.846]),5)[:,None]
+    return v,i
+
+
+def needle_sprays(tint,theta,tips,radius):
+    """The same outer buds as the close branches, with three tapered
+    folds in each. All positions come from the shoot instead of the eye.
+    """
+    rows=np.repeat(theta,3)
+    spokes=rows+np.tile([-.983,.135,1.118],len(theta))
+    aim=np.c_[np.cos(spokes),np.zeros(len(spokes)),np.sin(spokes)]
+    axis=np.c_[np.cos(rows),np.zeros(len(rows)),np.sin(rows)]
+    span=np.repeat(radius,3)[:,None]
+    lift=np.tile([.17,.68,.48],len(theta))[:,None]
+    center=np.repeat(tips,3,axis=0)
+    root=center-span*(axis*.253+UP*.24)
+    point=center+span*(aim*.92+lift*UP)
+    side=np.cross(aim,UP)*span*.319
+    peak=.525*point+.475*root+UP*span*.19
+    v=np.zeros((len(point),4,13),'f')
+    v[:,:,:3]=np.stack([root,peak+side,point,peak-side],axis=1)
+    v[:,:,3:6]=unit(UP+.62*aim)[:,None,:]
+    v[:,:,6:9]=np.array([.604,1.,1.087,.86])[None,:,None]*tint
+    v[:,:,9]=1
+    # k = 0 is opaque canopy throughout. Empty space is geometry.
+    i=np.arange(len(v),dtype='<u4')[:,None]*4+[0,1,3,1,2,3]
+    return v.reshape(-1,13),i.ravel().astype('<u4')
+
 def ponderosa(seed,tier):
     random=np.random.default_rng(seed)
     tilt=random.uniform(-.62,.62,3)*[1,0,1]
@@ -47,30 +83,41 @@ def ponderosa(seed,tier):
             branch.append(twig(start,tip,.13,.5,'854732',4))
     crown.append((stem(h-.44),1.46,h,1.,1.))
     if tier>=2:
-        # A broken silhouette keeps the crown from becoming a green cone.
-        for j,(tip,w,y,a,shade) in enumerate(crown[::3]+crown[-1:]):
-            loc=stem(y+.255)+.77*(tip-stem(y))
-            profile=[(-2.19,.07),(-1.07,w*1.08),(.28,w*.93),(1.91,.113)]
-            branch.append(transform(column(profile,5,0,phase=.42,ruffle=.46,seed=seed*7+j),
-                         place(loc,angle=a,tint=[shade*.94,shade,shade*.92])))
+        # Keep the branch tips against the far wall. Broad clumps and a
+        # hollow between the lower branches read from the opposite rim.
+        for j,(tip,w,y,a,shade) in enumerate(crown):
+            q=tip*.829+.171*stem(y)
+            if j%3==0:
+                branch.append(twig(stem(y-1.),q,.142,.57,'654131',3))
+            col=np.array([shade*.99,shade,shade*.95])
+            bulb=column([(-1.13,.063),(-.58,.65),(.06,.554),(.999,.034)],4,
+                        0,phase=.381,ruffle=.33,seed=seed*17+j)
+            bulb[0][:,6:9]*=np.clip(.82+.236*bulb[0][:,1:2],.46,1.126)
+            branch.append(transform(bulb,place(q,[w*1.448,1.226,w*1.25],a,col)))
         return join(branch)
     detail=np.random.default_rng(seed+317)
+    foliage=np.random.default_rng(seed+474)
     for j,(tip,w,y,a,shade) in enumerate(crown):
         q=tip*.83+.17*stem(y)
         tint=np.array([shade*.96,shade,shade*.91])
-        clump=column([(-.53,.032),(-.279,.48),(-.064,.585),(.35,.237),(.676,.031)],9 if not tier else 5,
+        clump=column([(-.53,.032),(-.279,.48),(-.064,.585),(.35,.327),(.676,.031)],9 if tier==0 else 6,
                      0,phase=.24,ruffle=.292,seed=seed*47+j)
         clump[0][:,6:9]*=np.clip(.88+clump[0][:,1:2]*.6,.515,1.19)
         branch.append(transform(clump,place(q,[w*1.217,1.655,w*1.064],a,tint)))
-        if tier:continue
-        # Long paired needle sprays, a pale top tuft and dark branch tips.
+        # A single broad tip and two smaller lobes to either side.
         for k,v in enumerate([a+.56,a-.65,a]):
             d=np.array([np.cos(v),0.,np.sin(v)])
             loc=q+d*w*(.436 if k!=2 else .24)+UP*(.51 if k==2 else .03)
-            branch.append(transform(lump(5,0,seed+j+k,.29),place(loc,[w*.51,1.28,w*.48],v,tint)))
+            bud=lump(5,0,seed+j+k,.29) if not tier else column(
+                [(-.52,.04),(-.29,.44),(.21,.492),(.51,.03)],4,0,phase=.22,ruffle=.242,seed=seed+j+k)
+            branch.append(transform(bud,place(loc,[w*.51,1.28,w*.48],v,tint)))
         theta=detail.uniform(0,2*np.pi,14)
         tips=q+np.c_[np.cos(theta)*w*.484,detail.uniform(-.27,.53,14),np.sin(theta)*w*.489]
-        branch.append(spray(tips,detail.uniform(.42,.94,len(tips)),detail,color=tint))
+        radii=detail.uniform(.42,.94,len(tips))
+        if tier:
+            branch.append(needle_sprays(tint,theta,tips,radii))
+        else:
+            branch.append(spray(tips,radii,foliage,color=tint))
     return join(branch)
 
 def juniper(seed,tier,brush=False):
@@ -130,7 +177,8 @@ def install(g):
             ('tree-cedar',juniper,666,65,(0,57,167,761)),
             ('sage',lambda k,i:juniper(k,i,True),256,45,(0,27,76,218)),
             ('grass',grama,971,43,(0,19,57,154))]:
-        g.models[name]=[(plant(seed,i),lo,hi) for i,(lo,hi) in enumerate(zip(reach,reach[1:]))]
+        g.models[name]=[(plant(seed,i),lo,hi)
+                        for i,(lo,hi) in enumerate(zip(reach,reach[1:]))]
         g.spacing[name]=spacing
     shape=[(-.63,.15),(-.39,.48),(.22,.475),(.36,.255),(.4,.087)]
     g.models['talus']=[(column(shape,k,18,phase=.057,ruffle=.184,seed=679),lo,hi)

@@ -92,3 +92,37 @@ def bench(level):
        (.327,.389,.062,'fffaf4'),(.386,.257,.051,'efe5d1'),(.417,.02,0,'ede5d5')]
     if level==1:p=[p[i] for i in [0,2,3,4,7,9,11]]
     return bedding(p,[14,9][level],732,.303)
+
+def walnut_bed(tier):
+    """Pale cap, recessed joint and an undercut rooted in the hillside.
+
+    X follows the measured contour, positive Z faces into the hill. Use
+    shared corners from top to bottom so vertical cracks meet across courses.
+    The detailed mesh adds chips without moving the distant silhouette.
+    """
+    rng=np.random.default_rng(4473)
+    profile=[(-1.62,.23,'675951'),(-.93,.465,'8b7660'),(-.77,.49,'bcac97'),
+             (-.643,.469,'cfc6a9'),(-.57,.39,'665444'),(-.53,.38,'645642'),
+             (-.451,.504,'aba18c'),(-.326,.51,'d9ccb9'),(-.24,.47,'b7ad9e'),
+             (-.183,.523,'f6eedd'),(.04,.519,'e2d3be'),(.055,.47,'ab9880'),
+             (.11,.543,'e9d8c6'),(.19,.552,'eadac3'),(.286,.521,'f7edd4'),
+             (.347,.424,'e2cfb6'),(.33,.21,'e1d2b8'),(.312,.01,'dbc3a2')]
+    theta=np.arange(16)*np.pi/8+.127
+    ring=np.stack((np.cos(theta),np.sin(theta)),axis=-1)
+    ring=np.sign(ring)*abs(ring)**.657
+    ring*=rng.uniform(.86,1.11,(16,2))
+    ring[12]*=[1,.839]
+    bend=rng.uniform(-.123,.086,16)+ring[:,0]*.09
+    shade=rng.uniform(.78,1.04,16)
+    strips=[]
+    for h,r,base in profile:
+        u,v=(r*ring*rng.uniform(.94,1.06,(16,1))).T
+        y=h+bend+rng.uniform(-.031,.031,16)
+        strips.append(np.c_[u,y,v,rgb(base)*(shade*rng.uniform(.90,1.06,16))[:,None]])
+    data=np.stack(strips)
+    if tier:
+        data=data[[0,2,4,6,9,12,14,15,17]][:,[0,2,4,6,8,10,11,12,13,14,15]]
+    v=data[:,:,:3]
+    normal=unit(np.cross(np.gradient(v,axis=0),np.roll(v,-1,axis=1)-np.roll(v,1,axis=1)))
+    wrap=np.r_[0:v.shape[1],0]
+    return quarried(grid(v[:,wrap],data[:,wrap,3:],18,normals=normal[:,wrap]),.76)

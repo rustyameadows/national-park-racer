@@ -5,8 +5,9 @@ from scipy.spatial import cKDTree
 
 from country import smooth,utm
 from crowns import mask
-from geometry import place,rgb
+from geometry import column,place,rgb
 import botany
+from limestone import walnut_bed
 
 # Open the sight line on the visitor side, not the whole cliff. Distance
 # along a look, starting half-width, tangent of the aperture, range.
@@ -236,6 +237,96 @@ class Nursery:
                 count[2]+=n
         print('rock, shrubs, grass',count.tolist(),flush=True)
 
+    def far_rim(self):
+        """Carry the canopy past the individual ponderosas on the far bank.
+        Use the combined aerial and satellite cover in the middle distance.
+        Beyond the road network the silhouettes have no wheel contacts.
+        """
+        rng=np.random.default_rng(63593)
+        center=self.area.by['rimWalk'].pos(234)[[0,2]]
+        spacing=9.864
+        z,x=np.mgrid[-1250:3670:spacing,-3560:3510:spacing]
+        points=center+np.c_[x.ravel(),z.ravel()]+rng.uniform(.05,spacing,(z.size,2))
+        x,z=points.T
+        dist=np.linalg.norm(points-center,axis=1)
+        north=smooth(560,1310,dist)*smooth(3160,1930,dist)*smooth(-650,780,z-center[1])
+        sel=north>.008
+        q=points[sel]
+        h,slope,_,_=self.sample(q)
+        leaf=self.p.basin.growth(*q.T,h)
+        # Overlap the last patches without disguising the open shelves.
+        near=np.maximum(np.abs(q[:,0]+191.)/1159,np.abs(q[:,1]-2155)/755.)
+        edge=.084+smooth(.57,1.13,near)*.916
+        cell=leaf+.217*np.cos(.036*q[:,0]+.017*q[:,1])+.072*np.sin(.09*q[:,1]-.013*q[:,0])
+        chance=smooth(1.264,.498,slope)*(.098+.767*smooth(.081,.56,cell))
+        ids=np.flatnonzero(rng.random(len(q))<north[sel]*edge*chance)
+        ids=ids[(self.road.query(q[ids])[0]>375)&(self.exclude(q[ids])>170)]
+        xy=q[ids]
+        # Positive space between groups keeps the skyline uneven.
+        width=rng.uniform(.676,1.413,len(ids))
+        height=width*(.516+.54*leaf[ids])+rng.uniform(-.148,.156,len(ids))
+        pos=np.c_[xy[:,0],h[ids]-1.1,xy[:,1]]
+        tint=rgb('40522f')*rng.uniform(.683,1.163,(len(ids),1))*rng.uniform([.812,.96,.92],[1.125,1.036,1.382],(len(ids),3))
+        self.g.models['far-stand']=[(botany.stand(),0,3420)]
+        self.g.spacing['far-stand']=195
+        self.g.group('far-stand',place(pos,np.c_[width,height,width],rng.uniform(0,2*pi,len(ids)),tint,
+                                      rng.uniform(0,1,len(ids))))
+        print('far rim silhouettes',len(ids),flush=True)
+
+    def canyon_base(self,q,y):
+        """Seat small clumps in the 2 m slope and its 4 m parent.
+        These fade before the 8 m mesh takes over. Match the shared
+        diagonal in ridgePoint so the tree line survives a camera pan.
+        """
+        x,z=q.T
+        a,b=np.floor(q.T/4.)*4.
+        s,t=(x-a)/4.,(z-b)/4.
+        nw,ne,sw,se=[self.p.field(a+i,b+j) for i,j in [(0,0),(4,0),(0,4),(4,4)]]
+        parent=np.where(s+t<=1,nw+(ne-nw)*s+(sw-nw)*t,se+(ne-se)*(1-t)+(sw-se)*(1-s))
+        return np.minimum(y,parent)
+
+    def canyon_garden(self):
+        """Low clumps of brush and fallen stone below the rim.
+
+        Keep both out of circulation and off steep cut faces. The darker
+        belts follow the tree and shrub response in the infrared survey.
+        """
+        rng=np.random.default_rng(43181)
+        center=self.area.by['rimWalk'].pos(234)[[0,2]]
+        x,z=np.meshgrid(np.arange(-760,760,3.1),np.arange(-600,840,3.1))
+        points=center+np.c_[x.ravel(),z.ravel()]+rng.uniform(.02,3.08,(x.size,2))
+        dist=np.linalg.norm(points-center,axis=1)
+        points=points[dist<752]
+        h,slope,leaf,_=self.sample(points)
+        x,z=points.T
+        fleck=.5+.214*np.cos(.166*x+.049*z)+.15*np.sin(-x*.209+z*.314)+.18*np.sin(.088*x+.126*z)
+        live=smooth(1.29,.36,slope)*smooth(.16,.69,fleck+.312*leaf)
+        brush=(rng.random(len(h))<live*(.047+.387*leaf))&(slope>.155)
+        rock=(~brush)&(rng.random(len(h))<.121*smooth(.23,.66,slope))
+        ix=np.flatnonzero((brush|rock)&(slope<2.64))
+        ix=ix[(self.area.gap(points[ix])>24)&(self.exclude(points[ix])>12)]
+        floor=h.copy()
+        floor[ix]=self.canyon_base(points[ix],h[ix])
+        for green,key,colors in [(True,'shrub-bank',['9b824a','646f3e','555833','6f602e','424b2a']),
+                                 (False,'fallen-block',['bda581','a88f72','806954','dabf91'])]:
+            sel=ix[brush[ix]==green]
+            if green:
+                parts=[(botany.juniper(1793,2,True),0,635)]
+                dim=[1.,1.26,1.]
+            else:
+                parts=[(column([(-1.2,.154),(-.66,.44),(.29,.535),(.47,.28),(.52,.05)],
+                                      6,18,phase=.156,ruffle=.29,seed=593),0,665)]
+                dim=[1.55,1.,1.33]
+            self.g.models[key]=parts
+            self.g.spacing[key]=81
+            size=rng.uniform(.47,1.73,(len(sel),1))
+            inset=(.169+.112*smooth(.54,1.17,slope[sel]))*size[:,0]
+            pts=np.c_[x[sel],floor[sel]-inset,z[sel]]
+            pigment=rng.choice(np.array([rgb(c) for c in colors]),len(sel))*rng.uniform(.76,1.1,(len(sel),1))
+            self.g.group(key,place(pts,size*dim*rng.uniform(.76,1.21,pts.shape),
+                                   rng.uniform(-pi,pi,len(sel)),pigment))
+            print(key,len(sel),flush=True)
+
     def strata(self):
         """Stack exposed beds along contours on the rim and across Walnut Canyon.
 
@@ -251,6 +342,9 @@ class Nursery:
         windows=[('rimWalk',234,723)] if walnut else [
             ('pointWalk',50,467),('moranWalk',36,300),('lipanWalk',32,335),
             ('towerWalk',349,345),('navajo',52,278),('duck',64,209)]
+        if walnut:
+            self.g.spacing['walnut-bed']=58
+            self.g.models['walnut-bed']=[(walnut_bed(0),0,128),(walnut_bed(1),128,818)]
         count=0
         for key,s,radius in windows:
             cx,cz=self.area.by[key].pos(s)[[0,2]]
@@ -259,6 +353,9 @@ class Nursery:
             gz,gx=np.gradient(h,spacing)
             edge=np.hypot(gx,gz)
             depth=(h+.012*x-.009*z+1.2*np.sin(x*.026-.014*z))/(7.3 if walnut else 10.9)
+            if walnut:
+                # Thicker and thinner groups of beds recur along the walls.
+                depth+=.242*np.sin(depth*1.56)+.153*np.cos(depth*2.127)
             step=np.floor(depth)
             for axis in (0,1):
                 one=np.s_[:-1,:] if axis==0 else np.s_[:,:-1]
@@ -287,13 +384,20 @@ class Nursery:
                 # overhang a continuous dark base even as the terrain thins.
                 width=(1.38 if walnut else 1.84)+1.68*size
                 dims=np.c_[spacing*(1.89+.56*wear),width*factor,(1.75+width*.86)*factor]
+                if walnut:
+                    seam=.84+.16*np.sin(.083*x1-.037*z1+level)+.131*np.cos(.083*z1+.094*x1)
+                    breach=smooth(-.82,.21,np.sin(level*6.42-x1*.062)+.8*np.cos(z1*.066+.061*x1))
+                    dims[:,0]*=.84+.18*breach
+                    dims[:,1]*=np.clip(1.14+.47*np.sin(level*2.177),.79,1.37)*(.64+.48*breach)
+                    dims[:,2]*=np.clip(seam+.18,.71,1.25)*(.42+.67*breach)
+                    y+=.44*np.sin(x1*.228+z1*.174+level)-1.13*(1.-breach)
                 y-=rng.uniform(.21,.72,len(q))*factor
-                palette=['d9ae78','ffdda4','e2b989','e4c79f','ab8465'] if walnut else [
+                palette=['d5be96','fff0cc','eccea0','e2cda8','c4a483'] if walnut else [
                     'f5d6ad','c19575','e2ac72','dcc3ae','b58968']
                 tint=np.array([rgb(c) for c in palette])[(level.astype(int)+1)%5]
                 tint*=rng.uniform(.87,1.24,(len(q),1)).astype('f')
                 t=place(np.c_[x1,y,z1],dims,angle+rng.uniform(-.154,.154,len(q)),tint)
-                self.g.group('bench',t,end=744)
+                self.g.group('walnut-bed' if walnut else 'bench',t,end=812 if walnut else 744)
                 count+=len(t)
         print('contour ledges',count,flush=True)
 
@@ -329,6 +433,10 @@ class Nursery:
                 ['d4b389','ca986c','af7859'])])
             tint=colors[rng.integers(0,len(colors),len(x))]*rng.uniform(.75,1.11,(len(x),1))
             base=np.c_[x,h-(.17 if volcanic else .224)*size,z]
+            if self.zone=='walnut':
+                scale*=np.array([.77,1.39,.94])
+                tint=tint*.52+.47*rgb('c9ae91')
+                base[:,1]+=.122*size
             g.group('talus' if volcanic else 'bench',place(base,scale,facing+rng.uniform(-.36,.36,len(x)),tint),end=897)
 
 def install(g,p):
@@ -339,3 +447,6 @@ def install(g,p):
     nursery.shrubs()
     nursery.ledges()
     nursery.strata()
+    if nursery.zone=='walnut':
+        nursery.canyon_garden()
+        nursery.far_rim()
