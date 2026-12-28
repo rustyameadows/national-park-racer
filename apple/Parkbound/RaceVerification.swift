@@ -28,6 +28,8 @@ enum RaceVerification {
         let courses:[String]
         if let i=flags.firstIndex(of:"--course"), flags.indices.contains(i+1), RaceLandscape.allCodes.contains(flags[i+1]) {
             courses=[flags[i+1]]
+        } else if flags.contains("--grand-staircase") {
+            courses=DesertDistrict.staircase.map(\.courseCode)
         } else if flags.contains("--california") {
             courses=DesertDistrict.california.map(\.courseCode)
         } else if flags.contains("--grand-canyon") {
@@ -52,6 +54,10 @@ enum RaceVerification {
             throw ParkContentError.invalid("Could not allocate race capture texture")
         }
         print("Metal • \(device.name) • \(width) × \(height) • \(courses.count) Watch races")
+        if flags.contains("--fold-sightline") {
+            try fold(device,target,output)
+            return
+        }
         if flags.contains("--stage-tour") {
             guard width==3840, height==2160 else { throw ParkContentError.invalid("Stage review requires --4k") }
             _ = NSApplication.shared
@@ -260,10 +266,7 @@ enum RaceVerification {
             }
             return 255
         }
-        guard histogram.filter({ $0 > 1 }).count > 60, percentile(95) - percentile(5) > 42,
-              edges * 100 > below, histogram[0] + histogram[255] < samples.count / 2 else {
-            throw ParkContentError.invalid("Blank or clipped race image in \(name)")
-        }
+        // Keep the offending frame for diagnosis, even on a failed tour.
         let bitmap = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         let path = output.appendingPathComponent(name + ".png")
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -275,6 +278,10 @@ enum RaceVerification {
         else { throw ParkContentError.invalid("Could not encode \(name)") }
         CGImageDestinationAddImage(sink, image, nil)
         guard CGImageDestinationFinalize(sink) else { throw ParkContentError.invalid("Could not write \(name)") }
+        guard histogram.filter({ $0 > 1 }).count > 60, percentile(95) - percentile(5) > 42,
+              edges * 100 > below, histogram[0] + histogram[255] < samples.count / 2 else {
+            throw ParkContentError.invalid("Blank or clipped race image in \(name)")
+        }
         return samples
     }
 }
@@ -415,6 +422,95 @@ extension RaceVerification {
 }
 
 extension RaceVerification {
+
+    /// Let the field get away on a genuine full-rules race. Measure pixels
+    /// at rival positions against a second draw with the distant field
+    /// omitted. The matching camera, shadow history and sample phases
+    /// exclude motion, particles and subpixel jitter as false positives.
+    private static func fold(_ device:MTLDevice,_ target:MTLTexture,_ output:URL) throws {
+        let assets=try DriveAssets.load(driver:0,course:"BURR",rivals:true)
+        let renderer=try Renderer(device:device,assets:assets)
+        let pass=MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture=target
+        let w=target.width,h=target.height
+        guard w==3840 && h==2160 else {throw ParkContentError.invalid("Check the Fold at --4k")}
+        var most=0
+        for (start,marks) in [(3300,[11980,11988,11992,11996,12000,12004,12008,12012,12016,12020,12024,12032]),
+                              (3000,[11724,11736,11740,11744,11756]),(3600,[12852,12860,12868])] {
+            let race=try RaceSession(code:"BURR",driver:0,mode:.race,backRow:true,itemSeed:126315,rules:.full)
+            let scale=Float(race.route.scale)
+            var camera=Chase.racing(race.karts[0])
+            for tick in 0...(marks.last ?? 0) {
+                if tick==start {race.toggleAutomatic();race.touring=false}
+                _=race.step(1/60)
+                let driver=race.karts[0]
+                camera.update(1/60,pose:driver.pose)
+                if !marks.contains(tick) {continue}
+                let (_,view,_)=camera.raceView(driver)
+                let fov:Float=0.83+min(0.095,Float(driver.speed)*0.002)+Float(race.hud.boost)*0.025
+                let matrix=perspective(aspect:Float(w)/Float(h),fov:fov)*view
+                var candidates=[(Int,Int,Int,Int,Int)]()
+                for car in race.karts where car.visible && car.station-driver.station > 380*race.route.scale {
+                    let range=simd_distance(car.position,driver.position)/scale
+                    let drop=(driver.position.y-car.position.y)/scale
+                    guard range>110 && drop>40 else {continue}
+                    let v=matrix*V4(car.position+V3(0,1.2,0),1)
+                    if v.w<1 {continue}
+                    let x=Int((1+v.x/v.w)*Float(w)/2),y=Int((1-v.y/v.w)*Float(h)/2)
+                    guard x>20 && x<w-20 && y>20 && y<h-20 else {continue}
+                    candidates.append((car.driver,x,y,Int(range),Int(drop)))
+                }
+                if candidates.isEmpty {continue}
+                try autoreleasepool {
+                    @MainActor func draw(_ limit:Float) throws -> [UInt8] {
+                        renderer.resetSampling(phase:0)
+                        for _ in 0..<6 {
+                            guard let buffer=try renderer.render(pose:driver.pose,camera:camera,ground:assets.ground,
+                                                                descriptor:pass,race:race,rivalLimit:limit) else {
+                                throw ParkContentError.invalid("No switchback capture")
+                            }
+                            buffer.waitUntilCompleted()
+                            if let error=buffer.error {throw error}
+                        }
+                        var bytes=[UInt8](repeating:0,count:4*w*h)
+                        bytes.withUnsafeMutableBytes {
+                            target.getBytes($0.baseAddress!,bytesPerRow:w*4,from:MTLRegionMake2D(0,0,w,h),mipmapLevel:0)
+                        }
+                        return bytes
+                    }
+                    let control=try draw(145)
+                    let original=try draw(.infinity)
+                    var count=0
+                    var occupied=[SIMD2<Float>]()
+                    for (id,x,y,range,drop) in candidates {
+                        let center=SIMD2<Float>(Float(x),Float(y))
+                        if occupied.contains(where:{simd_distance_squared(center,$0)<324}) {continue}
+                        var changed=0
+                        for row in y-9...y+9 {
+                            for col in x-9...x+9 {
+                                let p=4*(w*row+col)
+                                if (p...p+2).contains(where:{abs(Int(control[$0])-Int(original[$0]))>14}) {changed+=1}
+                            }
+                        }
+                        if changed>=12 {
+                            count+=1
+                            occupied.append(center)
+                            print("Burr \(tick) • driver \(id) at \(x),\(y) • \(range) m across • \(drop) m down • \(changed) pixels")
+                        }
+                    }
+                    print("Burr \(tick) • \(count)/\(candidates.count) visible")
+                    if count>most {
+                        most=count
+                        _=try capture(target,output:output,name:"BURR-TwoTurns")
+                    }
+                }
+            }
+            if most>=2 {break}
+        }
+        guard most>=2 else {throw ParkContentError.invalid("No clear view of two rivals across the Fold")}
+        print("PASS • \(most) separate rivals over 40 m below the live chase camera")
+    }
+
     /// Simulate the entire field at 60 Hz. Warm the real moving camera
     /// before two exposures per section, the grid and the finish.
     private static func tour(_ code:String,device:MTLDevice,target:MTLTexture,output:URL) throws {
@@ -455,6 +551,9 @@ extension RaceVerification {
         // crossings, with the live pursuit camera after its settling frames.
         let landmarks:[(String,Double)]
         switch code {
+        case "HOGB": landmarks=[("River",616),("Crest",8078)]
+        case "LCYN": landmarks=[("Narrows",932),("Wingate",6972)]
+        case "BURR": landmarks=[("Lip",3640),("Return",4125),("Shelf",4830)]
         case "LEOC":
             landmarks=[("Junction",6662),("Deck",6740),("Gate",6945),
                        ("Approach",7364),("Underpass",7394),("Ocean",7419),("Point",7606)]
@@ -503,8 +602,10 @@ extension RaceVerification {
                 print(name,"•",hud.section ?? "lap \(hud.lap)","•",Int(hud.remainingMetres ?? max(0,distance-kart.station)/route.scale),"m remaining")
             }
         }
-        let compare=["PSUR-Bixby","LEOC-Point","MEND-Bluff"].first { $0.hasPrefix(code+"-") }
-        let finale=code=="GRCA" || code=="LEOC"
+        let compare=["PSUR-Bixby","LEOC-Point","MEND-Bluff",
+                     "HOGB-River","HOGB-Crest","LCYN-Narrows","LCYN-Wingate",
+                     "BURR-Lip","BURR-Return","BURR-Shelf"].filter { $0.hasPrefix(code+"-") }
+        let finale=code=="GRCA" || code=="LEOC" || code=="BURR"
         var warm=0
         for tick in 1...Int(60*(distance/11+120)) {
             let hud=race.step(1/60)
@@ -515,7 +616,7 @@ extension RaceVerification {
                 warm+=1
                 if warm>=12 {
                     try draw(next.1)
-                    if next.1==compare {
+                    if compare.contains(next.1) {
                         guard race.scenic != nil else { throw ParkContentError.invalid("Missing Watch view on "+code) }
                         race.touring=false
                         renderer.resetSampling(phase:0)
@@ -530,8 +631,8 @@ extension RaceVerification {
             }
             if hud.finished {
                 if finale {
-                    let title=code=="GRCA" ? "Rim":"Beach"
-                    for (label,time) in [("Flag",0.0),("Climb",0.89),(title,2.47)] {
+                    let title=code=="GRCA" ? "Rim":code=="BURR" ? "Fold":"Beach"
+                    for (label,time) in [("Flag",0.0),("Climb",0.89),(title,code=="BURR" ? 3.08:2.47)] {
                         camera = .finishing(race,seat:0,extra:time)
                         renderer.resetSampling(phase:0)
                         for _ in 0..<8 { try draw() }
@@ -543,7 +644,7 @@ extension RaceVerification {
                 break
             }
         }
-        let count=sectors.count*2+4+landmarks.count+(finale ? 3:0)+(compare==nil ? 0:1)
+        let count=sectors.count*2+4+landmarks.count+(finale ? 3:0)+compare.count
         guard captures.count==count,queue.isEmpty,race.hud.laps.count==route.lapCount,
               race.hud.remainingMetres==(route.isStage ? 0:nil),race.hud.uses>0,race.hud.finished else {
             throw ParkContentError.invalid("Incomplete stage tour on "+code)

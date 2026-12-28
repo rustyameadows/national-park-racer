@@ -349,8 +349,13 @@ struct ParkAtlas: @unchecked Sendable {
         guard d.stops.allSatisfy({ stop in
             guard path.contains(CGPoint(x:stop.x,y:stop.z),using:.evenOdd) else { return false }
             guard let walk=stop.walk else { return true }
-            // The Point Sur gate and the hill station are separate arrivals.
-            let limit = district?.isCalifornia == true ? 1500.0 : 600.0
+            // The Lower Falls walk starts at the pool, 3.74 km north
+            // of the campground. Validate that shortcut separately.
+            let limit:Double = switch code {
+            case "HOGB": 3800
+            case "AMPH","BURR": 1200
+            default: district?.isCalifornia == true ? 1500 : 600
+            }
             return district?.hasWalkingStarts == true && walk.heading.isFinite &&
                 path.contains(CGPoint(x:walk.x,y:walk.z),using:.evenOdd) && simd_distance(walk.point,stop.point)<limit
         }),

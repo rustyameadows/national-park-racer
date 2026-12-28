@@ -11,6 +11,53 @@ import simd
     private var lastStop = -1
     private var lastArrival = -1
     private var clock = 0.0
+    private var morning:Double?
+    private var recalledDawn:Float?
+    private var followSun = false
+    static let morningLength:Double = 16
+    var daybreak:Float {
+        if let recalledDawn, state.trip.time==1 { return recalledDawn }
+        guard let morning else {return 1}
+        let u=Float(min(1,max(0,(morning-2.8)/(Self.morningLength-2.8))))
+        return u*u*(3-2*u)
+    }
+    var atCamp:Bool {
+        s.ground.ridge?.hasTent == true && !s.touring && flight==nil &&
+            simd_distance_squared(s.position,RidgeGround.tent)<46*46
+    }
+    /// In the coordinate system of the camp set, clear of guy ropes and
+    /// the vehicle. Hand the last view to the normal free camera, so it
+    /// can be moved, photographed and recalled just like any other.
+    static func campFrame(_ seconds:Double) -> Sight {
+        func ease(_ a:Double,_ b:Double) -> Float {
+            let u=Float(min(1,max(0,(seconds-a)/(b-a))))
+            return u*u*(3-2*u)
+        }
+        // From beside the lantern to a 54 m view over the low bench.
+        // At ground level only a sliver of Pennell clears the tree line.
+        let pan=ease(1.35,8.52), rise=ease(4.25,10.72), settle=ease(7.1,12.7)
+        let near=ease(0,6.2), focus=ease(6.15,10.78), lift=ease(10.3,16)
+        let eye=V3(384.36-2.19*pan+8.3*settle,-55.96+1.2*near+51.8*rise,-5127.21-2.51*settle)
+        let yaw:Float = -0.707+2.153*pan+0.041*settle
+        let tilt:Float = -0.089+0.143*pan-0.043*rise+0.046*lift
+        let ray=V3(sin(yaw)*cos(tilt),sin(tilt),-cos(yaw)*cos(tilt))
+        return Sight(eye:eye,direction:ray,fov:0.783+0.128*near-0.657*focus+0.196*lift,showKart:false,shadowCenter:eye)
+    }
+    func wakeAtCamp() -> Bool {
+        guard atCamp else {return false}
+        drive.halt()
+        let frame=Self.campFrame(0)
+        var next=Overlook(ground:s.ground,parked:s.position,walking:s.walking,eye:frame.eye,direction:frame.direction)
+        next.restore(frame)
+        flight=next
+        state.cameraInfo=FlightReadout(next)
+        state.trip.time=1
+        state.trip.weather=0
+        recalledDawn=nil
+        morning=0
+        followSun=true
+        return true
+    }
     private let drive: Drive
     private let state: Dashboard
     private var s: ExploreSession { drive.explore }
@@ -57,7 +104,10 @@ import simd
         resetGuide()
     }
     func look(_ x:Double, _ y:Double, _ z:Double = 0) {
-        if flight != nil { flight?.input(x,y,z); return }
+        if flight != nil {
+            if abs(x)+abs(y)+abs(z)>0.0001 {followSun=false}
+            flight?.input(x,y,z); return
+        }
         if !s.touring || s.tourView == nil { rig.input(x,y,z); return }
         if abs(x)+abs(y)+abs(z)>0.0001 && s.atLookout { s.pauseAtView() }
         guideAim.x = remainder(guideAim.x+x/guideZoom,2 * .pi)
@@ -91,6 +141,7 @@ import simd
         sync()
     }
     func returnFromFlight() {
+        morning=nil;followSun=false;recalledDawn=nil
         if flight != nil { s.ground.restoreContact() }
         flight = nil
         state.cameraInfo = nil
@@ -126,6 +177,13 @@ import simd
         sync()
         let stick = SIMD2<Double>(controls.travel)
         if flight != nil {
+            if state.trip.time != 1 { recalledDawn=nil }
+            if let prior=morning {
+                if simd_length_squared(stick)>0.0001 || abs(controls.lift)>0.01 { followSun=false }
+                let elapsed=min(Self.morningLength,prior+dt)
+                if followSun {flight?.restore(Self.campFrame(elapsed))}
+                morning = elapsed>=Self.morningLength || state.trip.time != 1 ? nil:elapsed
+            }
             flight?.step(dt,stick:stick,vertical:Double(controls.lift),fast:controls.boost)
             if let flight {
                 let info = FlightReadout(flight)
@@ -201,7 +259,8 @@ extension VisitCamera {
                                                    simd_distance_squared(SIMD3<Double>($1.eye/walk.scale),eye) }),
            simd_distance(SIMD3<Double>(view.eye/walk.scale),eye)<60 { place = view.title }
         return Postmark(version:1,park:fieldPark,place:place,date:.now,eye:eye,direction:frame.direction,
-                        fov:frame.fov,showKart:frame.showKart,time:state.trip.time,weather:state.trip.weather,favorite:false)
+                        fov:frame.fov,showKart:frame.showKart,time:state.trip.time,weather:state.trip.weather,favorite:false,
+                        dawn:daybreak<1 && state.trip.time==1 ? daybreak:nil)
     }
 
     /// Only the camera travels. Use the regular parked contact for Tab / B
@@ -224,6 +283,7 @@ extension VisitCamera {
         }
         var view = Overlook(ground:s.ground,parked:s.position,walking:s.walking,eye:frame.eye,direction:frame.direction)
         view.restore(frame)
+        morning=nil;followSun=false;recalledDawn=stamp.dawn
         flight = view
         state.cameraInfo = FlightReadout(view)
         return true

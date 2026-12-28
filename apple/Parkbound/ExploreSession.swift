@@ -35,7 +35,11 @@ struct ExploreStop: Sendable {
         .init(code:"BALD",title:"Bald Hills and the Grove",park:"Redwood National and State Parks",note:"Bald Hills Road, the old growth and Redwood Creek"),
         .init(code:"MEND",title:"Mendocino Headlands",park:"Mendocino Headlands State Park",note:"Heeser Drive, Main Street and the sea arch"),
         .init(code:"PSUR",title:"Point Sur, Big Sur",park:"Point Sur State Historic Park",note:"Highway 1, Bixby Creek and the lightstation walk"),
-        .init(code:"LEOC",title:"Leo Carrillo",park:"Leo Carrillo State Park",note:"Mulholland Highway, the sycamores and both beaches")
+        .init(code:"LEOC",title:"Leo Carrillo",park:"Leo Carrillo State Park",note:"Mulholland Highway, the sycamores and both beaches"),
+        .init(code:"AMPH",title:"Bryce Amphitheater",park:"Bryce Canyon National Park",note:"Rim Trail, Navajo Loop and the Wall of Windows"),
+        .init(code:"HOGB",title:"The Hogback",park:"Grand Staircase–Escalante National Monument",note:"Scenic Byway 12, Escalante River and Calf Creek Falls"),
+        .init(code:"LCYN",title:"Long Canyon",park:"Grand Staircase–Escalante National Monument",note:"The Gulch, Singing Canyon and a camp on the bench"),
+        .init(code:"BURR",title:"Burr Trail Switchbacks",park:"Capitol Reef National Park",note:"Waterpocket Fold, Strike Valley and The Post")
     ]
 }
 
@@ -273,6 +277,10 @@ struct FieldJournal: Codable, Equatable {
         case "CHIS": "Chisos Basin"
         case "ROSS": "Sotol Vista"
         case "ELEN": "Santa Elena trailhead"
+        case "AMPH": "Sunset Point"
+        case "HOGB": "Calf Creek"
+        case "LCYN": "Wolverine Loop"
+        case "BURR": "Notom Road"
         case "BALD": "Creek parking"
         case "MEND": "Headlands turn"
         case "PSUR": "Hurricane Point"
@@ -321,6 +329,10 @@ struct FieldJournal: Codable, Equatable {
         case "MEND": first=[3,0,7]; patches=["Goat Island","Coast wind","Little Lake"]
         case "PSUR": first=[2,1,9]; patches=["Bixby Creek","Sea bend","Hurricane Point"]
         case "LEOC": first=[0,4,8]; patches=["Sequit Canyon","Coast road","Camp light"]
+        case "AMPH": first=[7,2,0]; patches=["Capstone","First blush","Wind stitch"]
+        case "HOGB": first=[1,9,6]; patches=["River blue","Cottonwood","North needle"]
+        case "LCYN": first=[2,5,7]; patches=["Deer Creek","Echo","Flipping light"]
+        case "BURR": first=[0,4,6]; patches=["Henry blue","Valley fold","Half turn"]
         case "WACA": first=[0,6,7]; patches=["Ponderosa","Rim Trail","Pale ledges"]
         case "BONI": first=[1,3,9]; patches=["Bonito","Cinder Hills","Lava flow"]
         case "WUPA": first=[5,6,8]; patches=["Grassland","Doney","Juniper"]
@@ -1973,6 +1985,114 @@ extension ExploreSession {
                 letter:"My bear likes to watch the waves from the back seat. We were halfway home before I noticed how quiet he was.",
                 clue:"Look along the North Beach road beside the walking start.",
                 thanks:"He says he was saving my spot.",patch:"Bear on the beach"),
+        ],
+        "AMPH":[
+            RangerCase(site:0,kind:7,place:"Thor’s Hammer",icon:"book.closed.fill",
+                title:"Cap and stem",visitor:"Nell Hart",
+                letter:"I filled a whole page with the same hoodoo. Each time I looked up, its shadow had moved. My book stayed on the car when we left.",
+                clue:"Follow the parking loop at Thor’s Hammer. Stay on the rim.",
+                thanks:"That last shadow barely fit on the page.",patch:"Capstone"),
+            RangerCase(site:1,kind:2,place:"Sunrise Point",icon:"camera.fill",
+                title:"Pink before breakfast",visitor:"Vince Yu",
+                letter:"I woke my kids before dawn to see the fins change colour. My camera came off the strap on the walk back to the car.",
+                clue:"Look on Sunrise Point Road near the end.",
+                thanks:"They want to get up early again tomorrow.",patch:"First blush"),
+            RangerCase(site:2,kind:0,place:"Inspiration Point",icon:"sun.max.fill",
+                title:"One good gust",visitor:"June Bell",
+                letter:"We held hands all the way to the overlook. That left me one hand short when the wind caught my hat.",
+                clue:"Try the far side of the Inspiration Point loop.",
+                thanks:"There’s a new string under the brim now.",patch:"Wind stitch"),
+            RangerCase(site:3,kind:3,place:"Bryce Point",icon:"binoculars.fill",
+                title:"Three distant peaks",visitor:"Wes Dale",
+                letter:"Two peaks were blue and the third was nearly white. I had my glasses at the car and then we all started pointing.",
+                clue:"Check the small parking loop at Bryce Point.",
+                thanks:"I can see the third one from the lodge.",patch:"Tableland"),
+            RangerCase(site:4,kind:11,place:"Fairyland Point",icon:"teddybear.fill",
+                title:"Pine needles",visitor:"Mina Ortiz",
+                letter:"My bear was in the window for every stop until Fairyland. I think he wanted a turn to explore.",
+                clue:"Walk around the parking loop at Fairyland Point.",
+                thanks:"He smells exactly like our campsite.",patch:"Pine bear"),
+        ],
+        "HOGB":[
+            RangerCase(site:0,kind:1,place:"Escalante River Trail",icon:"drop.fill",
+                title:"River blue",visitor:"Ana Lane",
+                letter:"I washed a little sand off my bottle by the river. The cap is still in my pocket.",
+                clue:"Check the lane at the Escalante River Trail parking area.",
+                thanks:"I knew I should have clipped them together.",patch:"River blue"),
+            RangerCase(site:1,kind:9,place:"Cottonwood crossing",icon:"snowflake",
+                title:"Cold ears",visitor:"Ollie Chen",
+                letter:"My sister showed me how to work the cable on my first knit cap. I tucked it into my sleeve to cross the bridge.",
+                clue:"Search the campground road on the east side of Cottonwood crossing.",
+                thanks:"I can still find the row I got wrong.",patch:"Cottonwood"),
+            RangerCase(site:2,kind:6,place:"The climb",icon:"safari.fill",
+                title:"Which way is up?",visitor:"Noor Gill",
+                letter:"The byway turned so many times that I took out my compass to settle a bet. We were still arguing at the next stop.",
+                clue:"Look by the shoulder at The climb.",
+                thanks:"It turns out we both owed Dad an ice cream.",patch:"North needle"),
+            RangerCase(site:3,kind:2,place:"The last saddle",icon:"camera.fill",
+                title:"Sky road",visitor:"Etta Grey",
+                letter:"I stepped back to fit both edges of the ridge into one photo. The camera was on the roof when we pulled away.",
+                clue:"Start at The last saddle and look on the road.",
+                thanks:"You can just see the road on the next ridge.",patch:"Sky road"),
+            RangerCase(site:4,kind:4,place:"Upper Calf Creek Falls",icon:"backpack.fill",
+                title:"Room for two",visitor:"Tony Maia",
+                letter:"My rain pack had both our jackets in it and the first drops hit at the very next bend.",
+                clue:"Stay at the Upper Calf Creek Falls turnout above the trail.",
+                thanks:"Even the little pocket is still dry.",patch:"Rain shell"),
+        ],
+        "LCYN":[
+            RangerCase(site:0,kind:2,place:"Deer Creek",icon:"camera.fill",
+                title:"A green stripe",visitor:"Gabe Sun",
+                letter:"My camera is red. I used it to follow that thin line of green trees all the way to the creek.",
+                clue:"Check the road just before Deer Creek.",
+                thanks:"The last picture is all yellow leaves.",patch:"Deer Creek"),
+            RangerCase(site:1,kind:5,place:"Singing Canyon",icon:"mug.fill",
+                title:"Tin bell",visitor:"Ruth MacKay",
+                letter:"A spoon hit the rim of my mug in the slot and it sounded like a bell. I left it on the hood back at the turnout.",
+                clue:"Circle the Singing Canyon turnout by the road.",
+                thanks:"The spoon was still inside.",patch:"Echo"),
+            RangerCase(site:2,kind:7,place:"Exit towers",icon:"book.closed.fill",
+                title:"A line of shade",visitor:"Kit Bass",
+                letter:"I drew the edge of each shadow on a separate page. The book slid off my lap at the last wall.",
+                clue:"Follow the road a little past Exit towers.",
+                thanks:"Flip through it fast and the walls move.",patch:"Flipping light"),
+            RangerCase(site:3,kind:8,place:"Slickrock camp",icon:"lantern.fill",
+                title:"A small moon",visitor:"Alex Stone",
+                letter:"We carried a lantern back from the tent so we could find the car. Then the moon came up and we forgot all about it.",
+                clue:"Check the short dirt loop near Slickrock camp.",
+                thanks:"We’ll hang it where we can see it from the tent.",patch:"Lantern glow"),
+            RangerCase(site:4,kind:3,place:"Five summits",icon:"binoculars.fill",
+                title:"The fifth one",visitor:"Bea Reed",
+                letter:"Four summits were easy. I got my binoculars out for the smallest one and put them down to make a sketch.",
+                clue:"Look near the shoulder at Five summits.",
+                thanks:"There it is, right on the edge.",patch:"Five peaks"),
+        ],
+        "BURR":[
+            RangerCase(site:0,kind:0,place:"Henry Mountains",icon:"sun.max.fill",
+                title:"Lost in the blue",visitor:"Jules Amos",
+                letter:"A gust took my hat while I was counting the blue ridges. There’s a bead shaped like a tiny boot on the cord.",
+                clue:"Start at Henry Mountains and check the gravel.",
+                thanks:"The bead is from my first trip out west.",patch:"Henry blue"),
+            RangerCase(site:1,kind:4,place:"Strike Valley Overlook",icon:"backpack.fill",
+                title:"The good pocket",visitor:"Robin Park",
+                letter:"My rain pack was hanging from the back of my seat when we turned up the wash. The map in it goes back three generations.",
+                clue:"Look near the high end of Upper Muley Road at Strike Valley Overlook.",
+                thanks:"The fold in the paper runs right down the Fold.",patch:"Valley fold"),
+            RangerCase(site:2,kind:6,place:"The lower turns",icon:"safari.fill",
+                title:"Three turns ago",visitor:"Cleo West",
+                letter:"Every time we turned, the compass swung all the way around. At the bottom my lap was empty.",
+                clue:"Follow The lower turns uphill from the road stop.",
+                thanks:"I sewed a loop for it inside the map bag.",patch:"Half turn"),
+            RangerCase(site:3,kind:10,place:"Surprise Canyon",icon:"fork.knife",
+                title:"Apricot slices",visitor:"Nico Day",
+                letter:"We stopped to share the last of the dried fruit. I left a tin with a picture of the orchard on the lid.",
+                clue:"Try the road at Surprise Canyon before the trail.",
+                thanks:"It still has one slice stuck to the bottom.",patch:"Orchard"),
+            RangerCase(site:4,kind:11,place:"The Post",icon:"teddybear.fill",
+                title:"End of the road",visitor:"Finn Blake",
+                letter:"I set my bear in the sun to dry the mud on his paws. He was still sitting there when the car went quiet.",
+                clue:"Take The Post Road to the last little loop.",
+                thanks:"He got to see the whole valley on his own.",patch:"Trail end"),
         ],
         "WACA":[
             RangerCase(site:0,kind:0,place:"North forest",icon:"sun.max.fill",

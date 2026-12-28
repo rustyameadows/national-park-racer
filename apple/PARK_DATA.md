@@ -31,6 +31,12 @@ These districts use a regional atlas. The [asset lock](../web/gpu/asset-lock.jso
 | Ross Maxwell Scenic Drive | ROSS | 15 | 4 | 133,246 | 55.96 | 7.82 |
 | Santa Elena Canyon | ELEN | 15 | 4 | 560,569 | 235.44 | 7.95 |
 
+## The Grand Staircase
+
+The [Utah archive](../geography/fieldwork/grand-staircase/README.md) covers two frames in EPSG:26912. BRCA retains the three-lap Navajo Loop. AMPH contains the Bryce Amphitheater walks and rim roads. HOGB, LCYN and BURR share 26 roads and paths from Scenic Byway 12 to Strike Valley. The same canyon floor, bridges and gravel contacts serve Explore and the timed stages. The 87.37 km trip between them is an untimed guide.
+
+[Build and verify](../web/gpu/parks/staircase/README.md) covers the terrain, 16 drives, 39 paired walking starts and 72 cameras. The [desk surveys](Assets/StaircaseSurveys.bin) hold both scales of each route. The [bundle audit](Tools/check_coverage.py) accepts `--require-grand-staircase`.
+
 ## California Dreamin’
 
 [The four coast surveys](../geography/fieldwork/california-dreamin/README.md) cover separate districts. BALD pairs a new Bald Hills and Redwood Creek visit with the original REDW lap. MEND closes Heeser Drive around the village. PSUR takes the road past two concrete arches to Point Sur. LEOC uses both levels at the Pacific Coast Highway bridge.

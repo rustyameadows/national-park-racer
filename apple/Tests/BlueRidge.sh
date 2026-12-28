@@ -15,3 +15,4 @@ root="${1:-.build/DerivedData/Build/Products/Release/Parkbound.app/Contents/Reso
 "$dir/check" "$root" --big-bend
 "$dir/check" "$root" --grand-canyon
 "$dir/check" "$root" --california
+"$dir/check" "$root" --grand-staircase

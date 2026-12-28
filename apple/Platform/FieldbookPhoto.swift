@@ -13,6 +13,8 @@ struct Postmark: Codable, Sendable {
     let fov: Float, showKart: Bool
     let time, weather: Int
     var favorite: Bool
+    // Optional for older photos. A dawn shot recalls the exact light, even before sunrise.
+    var dawn: Float? = nil
     var point: SIMD2<Double> { [eye.x,eye.z] }
     var elevation: Int {
         let datum=DesertDistrict.find(park)?.utm.z ?? (park=="OLYM" ? 189:park=="YOSE" ? 1208:1270)
@@ -20,6 +22,7 @@ struct Postmark: Codable, Sendable {
     }
     var bearing: Int { (Int((atan2(direction.x,-direction.z)*180 / .pi).rounded())+360)%360 }
     var valid: Bool {
+        (dawn.map { time==1 && ["HOGB","LCYN","BURR"].contains(park) && (0...1).contains($0) } ?? true) &&
         version==1 && (["JOTR","YOSE","OLYM"].contains(park) || DesertDistrict.find(park) != nil) && (1...100).contains(place.count) &&
         (0...2).contains(time) && (0...3).contains(weather) && (0.02...2.8).contains(fov) &&
         (0.995...1.005).contains(simd_length(direction)) &&
@@ -246,6 +249,58 @@ struct PhotoAssignment: Identifiable, Sendable {
                 }
                 add("wupa-stars","Strawberry sky","Visit Northern grasslands after dark. Stay within 59 m and point south at least 12° above the horizon.","moon.stars.fill",9,radius:59) {
                     $0.time==2 && (160...206).contains($0.bearing) && $0.direction.y>0.2079
+                }
+            case "AMPH":
+                add("amph-rose","Rose at the rim","Take a wide golden-hour view southeast from the Sunset Point walk. Tilt down over the fins within 45 m.","sunrise.fill",0,radius:45) {
+                    $0.time==1 && (121...163).contains($0.bearing) && $0.direction.y < -0.10 && $0.fov>0.75
+                }
+                add("amph-hammer","Balanced","At Thor’s Hammer, look northeast from within 26 m of the walk. Aim up a little and zoom below 43°.","binoculars.fill",1,radius:26) {
+                    (24...49).contains($0.bearing) && (0.02...0.42).contains($0.direction.y) && $0.fov < 43 * .pi/180
+                }
+                add("amph-snow","Snow in the garden","Choose Snow, face northeast and look up from Queen’s Garden. Stay within 40 m of the walking start.","snowflake",5,radius:40) {
+                    $0.weather==1 && (25...69).contains($0.bearing) && $0.direction.y>0
+                }
+                add("amph-window","Open sky","From the Wall of Windows walk, face west. Within 36 m tilt up 14° or more and zoom below 39°.","viewfinder",8,radius:36) {
+                    (255...288).contains($0.bearing) && $0.direction.y>0.24 && $0.fov<39 * .pi/180
+                }
+            case "HOGB":
+                add("hogb-crown","On a knife edge","Catch the wind on The Hogback. In High wind, look southeast and tilt down within 60 m of the crest walk.","wind",0,radius:60) {
+                    $0.weather==1 && (127...174).contains($0.bearing) && $0.direction.y<0
+                }
+                add("hogb-span","Through the cottonwoods","Look south-southwest at Escalante Natural Bridge. Stay within 36 m of the walk, tilt up and zoom below 37°.","binoculars.fill",3,radius:36) {
+                    (193...221).contains($0.bearing) && $0.direction.y>0.04 && $0.fov<37 * .pi/180
+                }
+                add("hogb-swing","On the boards","At golden hour, use the Cottonwood crossing walk. Within 25 m look west along the footbridge with the camera nearly level.","sunset.fill",5,radius:25) {
+                    $0.time==1 && (243...283).contains($0.bearing) && abs($0.direction.y)<0.17
+                }
+                add("hogb-mist","Through the spray","Stand within 38 m of the Lower Calf Creek Falls walk. Face northwest and tilt up by at least 10°.","water.waves",6,radius:38) {
+                    (302...345).contains($0.bearing) && $0.direction.y>0.1735
+                }
+            case "LCYN":
+                add("lcyn-red","All the way up","With the Sun shower on, aim a wide lens up the northeast wall within 50 m of the Long Canyon walk.","cloud.sun.rain.fill",0,radius:50) {
+                    $0.weather==1 && (29...84).contains($0.bearing) && $0.direction.y>0.08 && $0.fov>0.72
+                }
+                add("lcyn-echo","A sliver of sky","From within 24 m of the Singing Canyon walk, tilt up 28° or more to find the gap above the slot.","waveform",3,radius:24) {
+                    $0.direction.y>=0.469
+                }
+                add("lcyn-first-light","First light at camp","At Slickrock camp choose Wake for sunrise. Photograph the eastern horizon within 50 m of the tent as the sun clears Mount Pennell.","sunrise.fill",8,radius:50) {
+                    $0.time==1 && (67...103).contains($0.bearing) && (0.31...0.81).contains($0.dawn ?? -1)
+                }
+                add("lcyn-five","A distant range","At Five summits, look east-northeast with the camera level. Zoom below 31° within 60 m of the walk.","mountain.2.fill",12,radius:60) {
+                    (52...87).contains($0.bearing) && abs($0.direction.y)<0.11 && $0.fov<31 * .pi/180
+                }
+            case "BURR":
+                add("burr-fold","At the lip","Stay within 60 m of the Waterpocket Fold walk. In golden light face northeast and tilt down over the first drop.","sunset.fill",0,radius:60) {
+                    $0.time==1 && (30...67).contains($0.bearing) && $0.direction.y < -0.07
+                }
+                add("burr-strike","Beyond the reef","At Strike Valley Overlook, look east-northeast to the Henry Mountains. Zoom below 40° within 60 m of the walk.","mountain.2.fill",4,radius:60) {
+                    (48...88).contains($0.bearing) && $0.fov<40 * .pi/180
+                }
+                add("burr-turns","The road below","At Two turns down, rise over the switchbacks within 85 m of the walk. Tilt down at least 25° to frame the lower turns.","bird.fill",6,radius:85) {
+                    $0.direction.y < -0.4226
+                }
+                add("burr-dust","Dust in the cut","Choose Sand gusts near East narrows, within 95 m of the walk. Face northeast and look up between the walls.","wind",8,radius:95) {
+                    $0.weather==1 && (27...72).contains($0.bearing) && $0.direction.y>0.04
                 }
             case "BALD":
                 add("bald-crown","At the crowns","Within 38 m of the Lady Bird Johnson Grove walk, tilt up at least 35° for the redwood crowns.","tree.fill",1,radius:38) {

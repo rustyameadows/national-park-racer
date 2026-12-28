@@ -32,6 +32,19 @@ class LookupTest(unittest.TestCase):
                 self.assertEqual([(s['race'],s['explore']) for s in stops], [(race,explore)])
                 self.assertIn(race, [r.get('code') for r in result['archive']])
 
+    def test_grand_staircase(self):
+        runs = [('BRCA','AMPH'),('HOGB','HOGB'),('LCYN','LCYN'),('BURR','BURR')]
+        stops = [r for r in scout.lookup('The Grand Staircase')['tasks'] if 'order' in r]
+        self.assertEqual([(r['race'],r['explore']) for r in stops],runs)
+        self.assertTrue(all(r['saved'] and r['study']=='geography/fieldwork/grand-staircase/README.md'
+                            for r in stops))
+        for name,pair in zip(['Queen’s Garden','Escalante Natural Bridge','Slickrock camp','Waterpocket Fold'],runs):
+            with self.subTest(name=name):
+                found = scout.lookup(name)
+                rows = [r for r in found['tasks'] if 'order' in r]
+                self.assertEqual([(r['race'],r['explore']) for r in rows],[pair])
+                self.assertIn(pair[0], [r.get('code') for r in found['archive']])
+
     def test_california(self):
         runs = [('REDW','BALD'),('MEND','MEND'),('PSUR','PSUR'),('LEOC','LEOC')]
         for trip in ('California Dreamin’','California Dreaming'):

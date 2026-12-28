@@ -92,7 +92,7 @@ def support(g,p):
         # palette has different numbers and both gravel and dirt use ochre.
         pavement=getattr(r,'road_contact',5 if r.name in ('tunnel','viaduct','descent','fork','cove') else 3)
         path=getattr(r,'path_contact',6 if r.name in ('lake','Cable Mill') else 1)
-        contact=np.choose(r.kind,[0,pavement,path,2,3])
+        contact=np.choose(r.kind,[0,pavement,path,2,getattr(r,'gravel_contact',3)])
         line=np.c_[r.p[:,0],r.y,r.p[:,1],r.bank,r.width,contact,r.structure,np.full(len(r.p),2 if r is p.area.main or getattr(r,'through',False) else 1)]
         line[-1,-1]=0
         result.append(line)

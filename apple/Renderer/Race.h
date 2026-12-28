@@ -71,7 +71,9 @@ static Out makeRaceVertex(uint id, uint key,
         ink.a=raw.pigment.w==0 ? -1.f:-2.f;
     }
     if (raw.kind == 4 || raw.kind == 9) ink.rgb *= t.extra.rgb;
-    if (raw.kind == 0 || raw.kind == 2) ink.rgb = t.extra.rgb;
+    // Bryce's landmarks share one surface, but carry their colours
+    // and material in the vertex stream. Its instances have white ink.
+    if (raw.kind == 0 || (raw.kind == 2 && f.race.x != 4.f)) ink.rgb = t.extra.rgb;
     return {f.viewProjection*float4(p,1),p,normal,ink.rgb,float3(raw.position),
             float(raw.kind),float2(raw.uv),ink.a,open};
 }
@@ -467,6 +469,41 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
             float far=smoothstep(203.f,423.f,distance(i.p,f.eye.xyz));
             ao=mix(ao,1.f,.81f*far);
         }
+    } else if (k == 2 && f.race.x == 4.f) {
+        // bryce/landmarks.gd and spire.gdshader. The alpha channel
+        // distinguishes the path, firs and woodwork, and Claron strata.
+        n=landFacing(i.p,n,v,.43f);
+        float2 st=float2(dot(i.local.xz,float2(1,.67)),i.local.y);
+        float frost=stone.sample(repeatLinear,st*.41f).r-.5f;
+        float wear=stone.sample(repeatLinear,st*.083f).r-.5f;
+        float rib=stone.sample(repeatLinear,st*float2(.335,.053)).r-.5f;
+        float y=i.local.y+.052f*i.local.z+.014f*i.local.x+.17f*wear+.027f*frost;
+        float near=1.f-smoothstep(.049f,.29f,fwidth(y));
+        float striation=(.054f*sin(y*10.8f+3.9f*wear+1.2f*frost)+.053f*sin(y*3.8f))*near;
+        float lit=dot(n,f.sun.xyz);
+        float edge=pow(1.f-saturate(dot(n,v)),2.f)*smoothstep(-.19f,.46f,lit);
+        float rim=smoothstep(-.33f,.28f,lit);
+        float3 tint=i.tint;
+        if (i.road<.32f) {
+            tint*=.89f+.29f*wear+.27f*frost+.31f*rib+striation;
+            glow=float3(.098,.046,.025)*tint*(.76f+.43f*rim);
+        } else if (i.road>.68f) {
+            float cap=stone.sample(repeatLinear,float2(st.x*.036f,y*.092f)).r;
+            float band=smoothstep(.36f,.57f,cap+.27f*wear-.19f*rib);
+            tint*=mix(float3(.77,.71,.84),float3(1.19,1.05,.95),band);
+            tint*=.87f+frost*.37f+rib*.4f+striation+wear*.13f;
+            tint=mix(tint,float3(1.,.67,.33),.155f*smoothstep(.01f,.82f,n.y));
+            float3 reflected=tint*float3(.163,.055,.048)*(.48f+.5f*rim+.59f*n.y);
+            glow=reflected+float3(.14,.05,.015)*saturate(lit)*saturate(lit)*tint.r
+                +float3(.218,.115,.026)*tint.r*(.31f*rim+1.31f*edge);
+        } else {
+            tint*=.95f+.33f*wear+.37f*frost;
+            glow=float3(.012,.021,.013)+float3(.27,.139,.016)*edge;
+        }
+        mat=pow(saturate(tint),float3(2.2));
+        ao=.49f+.57f*dot(i.feather,float2(.69,.31));
+        glow*=.4f+.6f*ao;
+        shine=.004f;
     } else if (k == 2) {
         n = landFacing(i.p,n,v,.117);
         Out rock = i;
@@ -477,7 +514,7 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         float shelter = mix(.257,1.056,smoothstep(.09,.849,dot(i.feather,float2(.716,.284))));
         ao = mix(.64,1.04,smoothstep(-.97,.48,i.local.y+.23*n.y))*mix(.77,1.,probe.ao)*shelter;
         glow = mat*(float3(.026,.038,.062)*(1.-vis)*shelter+float3(.248,.102,.041)*saturate(i.feather.x-i.feather.y));
-        if (f.race.x != 1 && f.race.x != 4) mat *= float3(.74,.98,1.16);
+        if (f.race.x != 1) mat *= float3(.74,.98,1.16);
     } else if (k == 3) {
         mat = raceDirt(i,n,f,stone,slopeMap);
         ao = mix(.84,1.,probe.ao);
@@ -509,7 +546,7 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
             float fibre = cedar.sample(repeatLinear,i.uv*float2(1.34,1.51)).g-.5;
             mat *= 1.+.71*fibre;
             h = .002*fibre;
-        } else if (f.race.x==13.f && abs(a-.25f)<.01f) {
+        } else if ((f.race.x==4.f || f.race.x==13.f) && abs(a-.25f)<.01f) {
             // roadside.gd gives the bank a white carrier colour and
             // station/depth UVs. Fade the joints before they go subpixel.
             float2 q=i.uv*float2(.863,1.96);
@@ -523,7 +560,7 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
             float seam=smoothstep(.428f,.495f,bevel);
             float block=fract(sin(dot(floor(q),float2(1.49,7.1)))*884.7f);
             mat=mix(float3(.603,.299,.166),float3(.901,.611,.378),mix(.5f,block,detail));
-            mat*=.89f+.12f*board.r+.17f*ash-.22f*i.uv.y/3.4f;
+            mat*=.89f+.12f*board.r+.17f*ash-.22f*saturate(i.uv.y/3.4f);
             mat*=1.f+detail*(.12f*smoothstep(.33f,.427f,bevel)-.46f*seam);
             h=.018f*detail*(ash-seam);
             shine=.003f;

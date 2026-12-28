@@ -86,19 +86,26 @@
         {
           "id": "bryce-canyon",
           "name": "Bryce Canyon",
-          "race": "BRCA"
+          "race": "BRCA",
+          "explore": "AMPH"
         },
         {
           "id": "hogback",
-          "name": "The Hogback on Scenic Byway 12"
+          "name": "The Hogback on Scenic Byway 12",
+          "race": "HOGB",
+          "explore": "HOGB"
         },
         {
           "id": "long-canyon",
-          "name": "Long Canyon on Burr Trail"
+          "name": "Long Canyon on Burr Trail",
+          "race": "LCYN",
+          "explore": "LCYN"
         },
         {
           "id": "burr-trail-switchbacks",
-          "name": "Burr Trail Switchbacks, Capitol Reef"
+          "name": "Burr Trail Switchbacks, Capitol Reef",
+          "race": "BURR",
+          "explore": "BURR"
         }
       ]
     },

@@ -11,6 +11,15 @@ extension RidgeGround {
         var shore = 0.0
         var surf = 0.0
         var steam = 0.0
+        var echo = 0.0
+
+        func shared(with second:Self?) -> Self {
+            guard let second else { return self }
+            return Ambience(wind:(wind+second.wind)*0.5,leaves:(leaves+second.leaves)*0.5,
+                            rain:(rain+second.rain)*0.5,flow:(flow+second.flow)*0.5,
+                            shore:(shore+second.shore)*0.5,surf:(surf+second.surf)*0.5,
+                            steam:(steam+second.steam)*0.5,echo:(echo+second.echo)*0.5)
+        }
     }
 
     // Use one stereo bed even when two karts are far apart. The listener
@@ -20,10 +29,7 @@ extension RidgeGround {
         let first=ambience(at:a,floor:floor)
         guard let b else { return first }
         let second=ambience(at:b,floor:otherFloor)
-        return Ambience(wind:(first.wind+second.wind)*0.5,leaves:(first.leaves+second.leaves)*0.5,
-                        rain:(first.rain+second.rain)*0.5,flow:(first.flow+second.flow)*0.5,
-                        shore:(first.shore+second.shore)*0.5,surf:(first.surf+second.surf)*0.5,
-                        steam:(first.steam+second.steam)*0.5)
+        return first.shared(with:second)
     }
 
     func ambience(at p:Point, floor:Double, altitude:Double = 0) -> Ambience {
@@ -64,6 +70,29 @@ extension RidgeGround {
             air.flow = max(air.flow,0.49*fade(falls,105),0.26*fade(wheel,76))
         }
         switch manifest.code {
+        case "AMPH":
+            // Ponderosa on the western plateau, open air over the breaks.
+            let woods=fade(84-contact.h,143)*fade(p.x+120,470)
+            air.leaves=0.14+woods*1.08*flight
+            air.wind=1.36-0.87*woods*flight
+        case "HOGB","LCYN","BURR":
+            // All three maps share a frame. Keep the ears on the actual
+            // channel as the kart crosses a bridge or the camera gains height.
+            let y=contact.h
+            let stream=fade(streamDistance(p,level:y),108)
+            let lower=simd_distance(SIMD3(p.x,y,p.y),[-16977,-176.6,5054])
+            let upper=simd_distance(SIMD3(p.x,y,p.y),[-19756,-62.2,2178])
+            let spray=max(fade(lower,171),fade(upper,121))
+            air.flow=max(0.32*stream,0.73*spray)
+            air.shore=0.16*spray
+            let camp=fade(simd_distance(p,[422,-5137]),132)
+            let walls=reflection(at:p,level:y)
+            air.echo=walls*flight
+            let ridge=fade(simd_distance(p,[-16497,4887]),909)
+            let trees=max(stream,fade(simd_distance(p,[-17532,-2922]),1440))
+            air.leaves=(0.084+1.03*trees)*flight
+            let open=1.01+0.58*ridge-0.38*trees-0.54*camp-0.79*walls
+            air.wind=1.54+(max(0.16,open)-1.54)*flight
         case "BALD":
             air.flow=0.37*fade(streamDistance(p,level:contact.h),184)
             air.leaves=1.21
@@ -190,6 +219,29 @@ extension RidgeGround {
         air.surf *= flight
         air.steam *= flight
         return air
+    }
+
+    /// Late reflections from opposing walls. Cliffs on just one side
+    /// (the Hogback, Fold and overlooks) keep an open sound. The little
+    /// walk-in Singing Canyon grotto is narrower than the height grid.
+    func reflection(at p: Point, level: Double) -> Double {
+        guard manifest.code=="HOGB" || manifest.code=="LCYN" || manifest.code=="BURR",
+              level.isFinite else { return 0 }
+        let land=area(p)
+        func side(_ delta: Point) -> Double {
+            let near=land.earth(p+delta*24).height-level
+            let far=land.earth(p+delta*68).height-level
+            return max(0,min(1,max((near-5)/18,(far-13)/39)))
+        }
+        var pair=0.0
+        for dir:Point in [[1,0],[0,1],[0.7071,0.7071],[0.7071,-0.7071]] {
+            pair=max(pair,min(side(dir),side(-dir)))
+        }
+        let a=Point(-6476,1119), ray=Point(-48,-61)
+        let u=min(1,max(0,simd_dot(p-a,ray)/simd_length_squared(ray)))
+        let gap=simd_distance(p,a+ray*u)
+        let room=max(0,min(1,(16-gap)/11,(level+151)/8,(-121-level)/9))
+        return max(0.46*pair,room*room*(3-2*room))
     }
 
     /// Contact 3 is the unsealed vehicle road in the Texas survey.

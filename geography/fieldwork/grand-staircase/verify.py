@@ -48,10 +48,15 @@ def verify():
         assert all(r['item'] in aerial['items'] for r in v['windows'])
         assert v['crs']=='EPSG:26912'
     maps=read('maps/layers.json')
-    assert set(maps)=={k+suffix for k in areas for suffix in ['-relief','-wide']}|{'ctr-byway','ctr-canyon','ctr-bend','bry-circuit','ctr-circuit'}
+    assert set(maps)=={k+suffix for k in areas for suffix in ['-relief','-wide']}|{'bry-rim','ctr-approach','ctr-byway','ctr-canyon','ctr-bend','bry-circuit','ctr-circuit'}
     for key in ['bry-circuit','ctr-circuit']:
         layer=maps[key]
         assert layer['pitch']==2 and layer['regional_posts']<.12*layer['shape'][0]*layer['shape'][1]
+    # The relief crop includes every timed sample, even where the
+    # older lap diverges from the current trail on the south bend.
+    l,b,r,t=maps['bry-circuit']['bounds']
+    for _,x,y,*_ in read('profiles/options.json')['AMPH'][0]['profile']:
+        assert l<x<r and b<y<t
     for k,layer in maps.items():
         assert sha(ROOT/'maps'/layer['file'])==layer['sha256']
         assert all((ROOT/p).is_file() for p in layer['sources'])

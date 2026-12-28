@@ -73,7 +73,7 @@ private final class FieldMemory: UserDefaults {
 
     static func ridgePhotos(_ content:ParkContent) throws {
         let series=DesertDistrict.blueRidge + DesertDistrict.islandTime + DesertDistrict.bigBend
-            + DesertDistrict.grandCanyon + DesertDistrict.california
+            + DesertDistrict.grandCanyon + DesertDistrict.california + DesertDistrict.staircase
         for district in series {
             let code=district.code
             let g=try SkullRockGround(content:content,code:code)
@@ -96,9 +96,9 @@ private final class FieldMemory: UserDefaults {
                 let label=Fieldbook(visit:visit).locationTitle
                 try check(label==district.name+"   /   Big Bend National Park","Wrong Texas Fieldbook heading "+label)
             }
-            if district.isCalifornia {
+            if district.isCalifornia || district.isStaircase {
                 let label=Fieldbook(visit:visit).locationTitle
-                try check(label==district.name+"   /   "+district.park,"Wrong Pacific Fieldbook heading "+label)
+                try check(label==district.name+"   /   "+district.park,"Wrong regional Fieldbook heading "+label)
             }
             var shots=[Postmark]()
             for stop in atlas.stops {
@@ -177,7 +177,7 @@ private final class FieldMemory: UserDefaults {
                 try check(mark.valid && mark.park==code && mark.place==stop.name &&
                           simd_distance(mark.point,p)<0.002,"Regional postcard "+stop.name)
                 shots.append(mark)
-                if district.isCalifornia, let walk=stop.walk {
+                if district.isCalifornia || district.isStaircase, let walk=stop.walk {
                     let q=walk.point
                     let eye=V3(Float(q.x),Float(g.elevation(q)+5),Float(q.y))
                     let onFoot=visit.postmark(sight:Sight(eye:eye,direction:lens.direction,

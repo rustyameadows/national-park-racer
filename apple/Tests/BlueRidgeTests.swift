@@ -57,6 +57,10 @@ private final class RidgeMemory: UserDefaults {
     // player sees them in a photo caption.
     static func photos(_ atlas:ParkAtlas) throws -> [String] {
         let goals:[String:(Int,Int,Float,Float,Float)] = [
+            "amph-rose":(1,0,142,-19,53), "amph-hammer":(0,0,36,6,36), "amph-snow":(0,1,45,5,34), "amph-window":(0,0,272,25,27),
+            "hogb-crown":(0,1,152,-5,34), "hogb-span":(0,0,208,10,31), "hogb-swing":(1,0,261,1,51), "hogb-mist":(0,0,326,14,46),
+            "lcyn-red":(0,1,51,12,54), "lcyn-echo":(0,0,300,38,56), "lcyn-first-light":(1,0,84,1,16), "lcyn-five":(0,0,66,0,26),
+            "burr-fold":(1,0,49,-11,42), "burr-strike":(0,0,69,-5,37), "burr-turns":(0,0,115,-32,48), "burr-dust":(0,1,50,12,54),
             "portal":(0,0,336,0,58), "hollow":(0,1,90,0,50), "thorn":(1,0,131,1,57),
             "top":(0,0,180,10,55), "reverse":(0,0,356,-15,37),
             "reflection":(1,0,211,2,58), "shore":(0,0,11,-63,54),
@@ -89,7 +93,8 @@ private final class RidgeMemory: UserDefaults {
             func take(_ offset:Double,_ time:Int) throws -> FieldPhoto {
                 let stamp=Postmark(version:1,park:atlas.code,place:p.name,date:Date(timeIntervalSince1970:1234),
                     eye:[p.subject.x+offset,1.6,p.subject.y], direction:orientation,fov:plan.4*Float.pi/180,
-                    showKart:false,time:time,weather:plan.1,favorite:false)
+                    showKart:false,time:time,weather:plan.1,favorite:false,
+                    dawn:goal.id=="lcyn-first-light" && time==1 ? 0.5:nil)
                 let copy=try JSONDecoder().decode(Postmark.self,from:JSONEncoder().encode(stamp))
                 if !copy.valid || copy.point != stamp.point {issues.append("Postmark "+goal.id)}
                 return FieldPhoto(url:url,stamp:copy)
@@ -286,7 +291,12 @@ private final class RidgeMemory: UserDefaults {
                   abs(Double(card.minutes)*60 - Double(count)*0.1) <= 60 else {
                 return [title+" misleading map directions or duration, actual \(Double(count)*0.1) s"]
             }
-            if route.span > 50_000 {
+            if route.span > 50_000, ["HOGB","BURR"].contains(g.code) {
+                let other = g.code == "HOGB" ? "Fold":"Escalante River"
+                if !card.direction.contains(other) || !card.line.contains("54.3 mi") {
+                    return [title+" missing Staircase destination or mileage"]
+                }
+            } else if route.span > 50_000 {
                 let other = g.code == "BONI" ? "Wupatki" : "Sunset Crater Volcano"
                 if !card.direction.contains(other) || !card.line.contains("34.5 mi") {return [title+" missing Loop Road destination"]}
             }
@@ -569,7 +579,11 @@ private final class RidgeMemory: UserDefaults {
         // Fit the entire sheet to the width, retaining both canyon rims.
         let canyon=ground.ridge?.roadAndTrail==true
         let inherited = atlas.code=="BONI"
-        let fit = canyon
+        let corridor=["HOGB","LCYN","BURR"].contains(atlas.code)
+        let fit = corridor
+            ? (abs(atlas.extent.width*scale-size.x/1.114)<0.01 && cols==3584 && rows==2048 &&
+               atlas.lines.filter{$0.kind==6}.count==1 && atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
+            : canyon
             ? (abs(atlas.extent.height*scale-size.y/1.114)<0.01 && (atlas.code=="PSUR" ? rows*4==cols*5:rows==cols) &&
                atlas.lines.filter{$0.kind==6}.count==(inherited ? 0:1) &&
                atlas.backdrop?.frame.contains(atlas.openingBounds)==true)
@@ -666,6 +680,163 @@ private final class RidgeMemory: UserDefaults {
         return failures
     }
 
+    /// An eye can clear the heightfield by forty metres and still sit inside
+    /// a projecting shelf. Check actual close-tier stone, including the far
+    /// face of a shelf when a camera *starts* inside it. Sample both lanes
+    /// throughout each Watch move, independent of the seed and frame rate.
+    static func watchClearance(_ route:RaceRoute,_ t:RidgeGround,_ content:ParkContent) throws -> [String] {
+        typealias P=SIMD3<Float>
+        struct Ray {
+            let eye:P, tip:P, metres:Double
+            func hits(_ a:P,_ b:P,_ c:P) -> Bool {
+                let d=tip-eye, e=b-a, f=c-a, h=simd_cross(d,f)
+                let det=simd_dot(e,h)
+                guard abs(det)>1e-7 else { return false }
+                let from=eye-a, u=simd_dot(from,h)/det
+                guard u>=0 && u<=1 else { return false }
+                let q=simd_cross(from,e), v=simd_dot(d,q)/det
+                guard v>=0 && u+v<=1 else { return false }
+                let along=simd_dot(f,q)/det
+                return along>=0 && along<=1
+            }
+        }
+        var cuts=[[Ray]](), active=false
+        for i in 0..<Int(route.length/route.scale*2) {
+            let m=Double(i)/2, d=m*route.scale
+            guard let shot=RaceScenic.shot(route,d,path:0,anchor:route.point(d),continuous:true) else {
+                active=false
+                continue
+            }
+            if !active { cuts.append([]); active=true }
+            let eye=shot.eye/Float(route.scale)
+            for lane in [-3.75,0,3.75] {
+                let tip=route.point(d,lane:lane,y:0.92)/Float(route.scale)
+                for j in 0...80 {
+                    let p=eye+(tip-eye)*(Float(j)/80)
+                    if Double(p.y)<t.sample([Double(p.x),Double(p.z)]).h+0.12 {
+                        return ["\(route.code) Watch below terrain at \(m) m"]
+                    }
+                }
+                cuts[cuts.count-1].append(Ray(eye:eye,tip:tip,metres:m))
+            }
+        }
+        guard cuts.count==(route.code=="BURR" ? 5:4) else { return ["\(route.code) missing Watch cut"] }
+        func buffer<T>(_ key:String,_ type:T.Type) throws -> [T] {
+            guard let block=t.manifest.geometry[key] else { throw ParkContentError.invalid(key) }
+            return try content.load(block).withUnsafeBytes { Array($0.bindMemory(to:type)) }
+        }
+        let rows=try buffer("rows",Float.self), objects=try buffer("objects",SIMD4<Float>.self)
+        let positions=try buffer("v",Float.self), indices=try buffer("i",UInt32.self)
+        for rays in cuts {
+            let lo=rays.reduce(P(repeating:Float.infinity)) { simd_min($0,simd_min($1.eye,$1.tip)) }
+            let hi=rays.reduce(P(repeating:-Float.infinity)) { simd_max($0,simd_max($1.eye,$1.tip)) }
+            for j in stride(from:0,to:rows.count,by:13) where rows[j+11]==0 {
+                let mid=P(rows[j+4],rows[j+5],rows[j+6]), half=P(rows[j+7],rows[j+8],rows[j+9])
+                if any(mid+half .< lo) || any(mid-half .> hi) { continue }
+                let first=Int(rows[j]),start=Int(rows[j+2])
+                let material=positions[Int(indices[first])*8+7].bitPattern & 65535
+                guard material==46 || material==18 else { continue }
+                for instance in start..<(start+Int(rows[j+3])) {
+                    let mat=instance*4
+                    func point(_ n:Int) -> P {
+                        let k=8*Int(indices[n])
+                        let a=SIMD4(positions[k],positions[k+1],positions[k+2],1)
+                        return P(simd_dot(a,objects[mat]),simd_dot(a,objects[mat+1]),simd_dot(a,objects[mat+2]))
+                    }
+                    for f in stride(from:first,to:first+Int(rows[j+1]),by:3) {
+                        let a=point(f),b=point(f+1),c=point(f+2)
+                        if any(simd_min(a,simd_min(b,c)) .> hi) || any(simd_max(a,simd_max(b,c)) .< lo) { continue }
+                        if let hit=rays.first(where:{$0.hits(a,b,c)}) {
+                            return ["\(route.code) Watch obscured by stone \(instance) at \(hit.metres) m"]
+                        }
+                    }
+                }
+            }
+        }
+        print("PASS •",route.code,cuts.count,"Watch cuts •",cuts.reduce(0){$0+$1.count},"clear sightlines")
+        return []
+    }
+
+    static func staircaseAir(_ t:RidgeGround,_ atlas:ParkAtlas) -> [String] {
+        var issues=[String]()
+        func at(_ i:Int,_ subject:Bool=true) -> RidgeGround.Ambience {
+            let p=subject ? atlas.stops[i].subject:atlas.stops[i].point
+            return t.ambience(at:p,floor:.infinity)
+        }
+        switch atlas.code {
+        case "AMPH":
+            if at(10,false).leaves<=at(7).leaves || at(7).wind<=at(10,false).wind || t.hasTent {
+                issues.append("Bryce woods, exposed rim and camp boundary")
+            }
+        case "HOGB":
+            if at(0).flow != 0 || at(0).wind<1.3 || at(5).flow<0.08 ||
+                at(6).flow<0.51 || at(11).flow<0.48 || at(6).flow<=at(6,false).flow ||
+                t.ambience(at:atlas.stops[6].subject,floor:.infinity,altitude:100).flow>0 {
+                issues.append("Calf Creek approaches, falls and departure into the air")
+            }
+            let lens=t.flightSpace([-19161.15,11340.67],eye:-227)
+            if lens.base > -229 || !lens.roof.isFinite || lens.roof < -224 || lens.roof > -202 {
+                issues.append("Escalante opening "+String(describing:lens))
+            }
+        case "LCYN":
+            let room=at(3), roadside=at(3,false), camp=at(8)
+            let p=atlas.stops[3].subject,q=atlas.stops[8].subject
+            let together=t.roadAir(p,q)
+            if room.echo<0.95 || roadside.echo>0.35 || camp.echo>0.001 ||
+                abs(together.echo-0.5*(room.echo+camp.echo))>0.0001 || room.wind>=roadside.wind ||
+                camp.flow>0.01 || !t.permits(RidgeGround.tent,walking:true) || t.permits(RidgeGround.tent,walking:false) {
+                issues.append("Singing Canyon reflections or Slickrock camp")
+            }
+            let cover=t.ambience(at:p,floor:.infinity,altitude:200)
+            if cover.echo != 0 { issues.append("Echo above Singing Canyon") }
+        case "BURR":
+            let p=atlas.stops[5].point
+            let gravel=t.sample(p).kind
+            let gains=RidgeGround.tires(kind:gravel,phenomenon:0,speed:8,airborne:false)
+            if gravel != 6 || gains.y<=0 || gains.x>0 || !t.permits(p,walking:false) || !t.permits(p,walking:true) {
+                issues.append("Loose switchbacks, both modes")
+            }
+            let hike=atlas.stops[11].subject
+            if t.sample(hike).h > -343 || at(11).echo<0.25 {
+                issues.append("Headquarters Canyon wash")
+            }
+        default: issues.append("Unexpected Staircase district")
+        }
+        return issues
+    }
+
+    @MainActor
+    static func echoTest(_ amount:Double) throws -> [Float] {
+        let engine=AVAudioEngine(),send=CanyonEcho(),tap=AVAudioPlayerNode()
+        let format=AVAudioFormat(standardFormatWithSampleRate:48000,channels:2)!
+        let packet:AVAudioFrameCount=512
+        try engine.enableManualRenderingMode(.offline,format:format,maximumFrameCount:packet)
+        send.attach(to:engine)
+        engine.attach(tap)
+        engine.connect(tap,to:send.physical,format:format)
+        let click=AVAudioPCMBuffer(pcmFormat:format,frameCapacity:packet)!
+        click.frameLength=packet
+        for i in 0..<2 {
+            click.floatChannelData![i].initialize(repeating:0,count:Int(packet))
+            click.floatChannelData![i][192]=0.85
+        }
+        try engine.start()
+        defer { tap.stop();engine.stop() }
+        for _ in 0..<72 { send.set(amount,dt:1/60) }
+        tap.scheduleBuffer(click)
+        tap.play()
+        let buffer=AVAudioPCMBuffer(pcmFormat:format,frameCapacity:packet)!
+        var peaks=[Float]()
+        for _ in 0..<25 {
+            guard try engine.renderOffline(packet,to:buffer) == .success else {
+                throw ParkContentError.invalid("Echo loopback")
+            }
+            let pcm=UnsafeBufferPointer(start:buffer.floatChannelData![0],count:Int(buffer.frameLength))
+            peaks.append(pcm.map(abs).max() ?? 0)
+        }
+        return peaks
+    }
+
     @MainActor static func main() throws {
         let root=URL(fileURLWithPath:CommandLine.arguments[1])
         let content=ParkContent(root:root.appendingPathComponent("bundles"))
@@ -675,6 +846,14 @@ private final class RidgeMemory: UserDefaults {
         let bend=CommandLine.arguments.contains("--big-bend")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let california=CommandLine.arguments.contains("--california")
+        let staircase=CommandLine.arguments.contains("--grand-staircase")
+        if staircase {
+            let dry=try echoTest(0), wet=try echoTest(1)
+            guard dry[0]>0.5, dry.dropFirst().max()!<0.001, wet[0]>0.5,
+                  wet[8]>0.1, wet[8]>wet[16], wet[16]>wet[24], wet[24]>0.001 else {
+                throw ParkContentError.invalid("Canyon returns and dry signal")
+            }
+        }
         if california {
             // Use the racing asset loader's fallback ground for the
             // legacy loop. Its coordinates must never query BALD roads.
@@ -685,7 +864,7 @@ private final class RidgeMemory: UserDefaults {
                 issues.append("Redwood forest lap sound")
             }
         }
-        let visits=california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
+        let visits=staircase ? DesertDistrict.staircase:california ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge
         for d in visits {
             let atlas=try ParkAtlas(content:content,code:d.code)
             let g=try SkullRockGround(content:content,code:d.code)
@@ -759,6 +938,23 @@ private final class RidgeMemory: UserDefaults {
                 guard let move=goal.move,goal.point==stop.point,driver.relocate(stop.point,heading:heading) else {
                     issues.append("Stamp anchor "+goal.id);continue
                 }
+                // A nearby challenge earned earlier can mask a competing HUD
+                // notice. Also start at each marker with a blank passport.
+                if d.isStaircase {
+                    let solo=try Drive(ground:g,defaults:nil)
+                    solo.explore.installAtlas(atlas)
+                    guard solo.explore.visitStop(stop.i) else {
+                        issues.append("Cold start "+goal.id);continue
+                    }
+                    for i in 0..<405 {
+                        solo.step(1/60,StampVerification.input(move,frame:i))
+                        if solo.freestyle.cards[stop.i].best>0 { break }
+                    }
+                    let book=solo.freestyle
+                    if book.hud.noticeID != goal.id || !solo.bank() || !book.cards[stop.i].unlocked {
+                        issues.append("First stamp "+goal.id+" showed "+(book.hud.noticeID ?? "none"))
+                    }
+                }
                 var earned=false
                 for i in 0..<405 {
                     driver.step(1/60,StampVerification.input(move,frame:i))
@@ -795,6 +991,7 @@ private final class RidgeMemory: UserDefaults {
                 print(text)
                 if maximum>0.23 || obstacles>0 {issues.append(text)}
             }
+            if staircase { issues+=staircaseAir(terrain,atlas) }
             if d.isCalifornia { issues+=californiaAir(terrain,atlas) }
             if d.code=="LEOC" || d.code=="MEND" { issues+=rockWindows(terrain) }
             if d.code=="ABBT" {
@@ -823,7 +1020,10 @@ private final class RidgeMemory: UserDefaults {
                 for stop in atlas.stops where stop.walk != nil {
                     walks+=1
                     driver.explore.walking=true
-                    let shared=(d.code=="PSUR" && [1,4,7].contains(stop.i)) || (d.code=="LEOC" && stop.i==5)
+                    let shared=(d.code=="HOGB" && [0,8,9,10].contains(stop.i)) ||
+                        (d.code=="LCYN" && [0,2,4,5,6,7,12].contains(stop.i)) ||
+                        (d.code=="BURR" && [0,1,5,6,8].contains(stop.i)) ||
+                        (d.code=="PSUR" && [1,4,7].contains(stop.i)) || (d.code=="LEOC" && stop.i==5)
                     if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.subject)>0.05 ||
                         g.safe(stop.subject,walking:false) != shared ||
                         !g.safe(stop.subject,walking:true) ||
@@ -834,7 +1034,8 @@ private final class RidgeMemory: UserDefaults {
                     if !driver.explore.visitStop(stop.i) || simd_distance(driver.explore.absolute,stop.point)>0.05 ||
                        driver.explore.pin != stop.subject {issues.append(d.code+" turnout "+stop.name)}
                 }
-                if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4,"BALD":5,"MEND":6,"PSUR":6,"LEOC":7][d.code] { issues.append(d.code+" missing paired arrivals") }
+                if walks != ["WACA":3,"BONI":2,"WUPA":0,"GRCA":4,"BALD":5,"MEND":6,"PSUR":6,"LEOC":7,
+                             "AMPH":12,"HOGB":9,"LCYN":9,"BURR":9][d.code] { issues.append(d.code+" missing paired arrivals") }
                 let away=SIMD2<Double>(3045,342)
                 if g.safe(away,walking:false) || g.safe(away,walking:true) { issues.append(d.code+" off-network landing") }
                 if d.code=="GRCA" {
@@ -844,6 +1045,12 @@ private final class RidgeMemory: UserDefaults {
                     if !(rim.wind>both.wind && both.wind>wood.wind && rim.leaves<both.leaves &&
                          both.leaves<wood.leaves && both.rain==1) {issues.append(d.code+" rim ambience")}
                 }
+            }
+            if d.code=="AMPH" {
+                if d.courseCode != "BRCA" || d.hasStage || !atlas.lines.contains(where:{$0.kind==6 && $0.name=="Navajo Loop"}) {
+                    issues.append("Use the original Navajo Loop")
+                }
+                continue
             }
             if d.code=="BALD" {
                 if d.courseCode != "REDW" || d.hasStage || !atlas.lines.contains(where:{$0.kind==6 && $0.name=="Grove circuit"}) {
@@ -858,6 +1065,7 @@ private final class RidgeMemory: UserDefaults {
                 continue
             }
             let route=try RaceRoute(code:d.code,routes:routes)
+            if staircase { issues+=try watchClearance(route,terrain,content) }
             if d.code=="LEOC" {
                 func listener(_ metres:Double) -> RaceListener {
                     let q=route.point(metres*route.scale,lane:0)
@@ -938,7 +1146,7 @@ private final class RidgeMemory: UserDefaults {
         }
         if !issues.isEmpty {print(issues.joined(separator:"\n")); exit(1)}
         let total=visits.reduce(0) { $0+$1.stops }
-        print("PASS •",california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
-              "freestyle stamps,",island || bend || canyon || california ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
+        print("PASS •",staircase ? "The Grand Staircase":california ? "California Dreamin’":canyon ? "Grand Canyon Country":bend ? "Far West Texas":island ? "Island Time":"Blue Ridge","starts, guides,",total,
+              "freestyle stamps,",island || bend || canyon || california || staircase ? 16:13,"local photo briefs and repeat shots, 20 ranger searches and returns on foot and by kart, local ambience and tires, race contact and lap scoring")
     }
 }

@@ -39,7 +39,7 @@ def shade(area):
     return light(z,16.),box,src
 
 
-DETAIL={'bry':(396904,4164760,360),'ctr':(497280,4189500,456)}
+DETAIL={'bry':(396860,4164742,400),'ctr':(497280,4189500,456)}
 
 def detail(dest,area):
     from scipy.ndimage import distance_transform_edt
@@ -94,14 +94,16 @@ def orbit(area,relief):
 
 
 def aerial(dest,key,box):
-    record=read('imagery/register.json')['sheets']['ctr-region']
+    area=key[:3]
+    record=read('imagery/register.json')['sheets'][area+'-region']
+    pitch=record['pitch']
     sheet=check('imagery',record)
     with rio.open(sheet) as ds:
-        assert ds.res==(8,8) and ds.crs.to_epsg()==CRS['ctr']
+        assert ds.res==(pitch,pitch) and ds.crs.to_epsg()==CRS[area]
         window=from_bounds(*box,transform=ds.transform)
         rgb=np.moveaxis(ds.read([1,2,3],window=window),0,2)
         assert (rgb.max(axis=2)>0).all()
-    return pack(dest,key,rgb,box,8,[str(sheet.relative_to(HERE))])
+    return pack(dest,key,rgb,box,pitch,[str(sheet.relative_to(HERE))])
 
 def generate(dest):
     dest.mkdir(exist_ok=True,parents=True)
@@ -115,6 +117,10 @@ def generate(dest):
         layers[key]=pack(dest,key,rgb,box,30,[str(p.relative_to(HERE)) for p in [scene,dem]])
         layers[key]['masked']=masked
         print(area,box,masked,flush=True)
+    # These two wider chips also cover the non-racing approaches
+    # to Fairyland Point and the Deer Creek bridge in the route studies.
+    layers['bry-rim']=aerial(dest,'bry-rim',[394000,4160800,400000,4169600])
+    layers['ctr-approach']=aerial(dest,'ctr-approach',[462400,4184800,472000,4197600])
     layers['ctr-byway']=aerial(dest,'ctr-byway',[458400,4179200,468800,4196600])
     layers['ctr-canyon']=aerial(dest,'ctr-canyon',[467200,4187664,483200,4200000])
     layers['ctr-bend']=aerial(dest,'ctr-bend',[490400,4184400,503200,4196800])

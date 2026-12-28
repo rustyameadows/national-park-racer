@@ -20,12 +20,14 @@ struct DesertDistrict: Sendable {
     }
     var isArizona: Bool { Self.grandCanyon.contains { $0.code == code } }
     var isCalifornia: Bool { Self.california.contains { $0.code == code } }
-    var hasWalkingStarts: Bool { isArizona || isCalifornia }
-    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia }
+    var isStaircase: Bool { Self.staircase.contains { $0.code == code } }
+    var hasWalkingStarts: Bool { isArizona || isCalifornia || isStaircase }
+    var usesSparseRelief: Bool { isArizona || isBend || isCalifornia || isStaircase }
     var courseCode: String {
         switch code {
         case "BONI": "SUCR"
         case "SMKY": "GRSM"
+        case "AMPH": "BRCA"
         case "BALD": "REDW"
         default: code
         }
@@ -34,7 +36,7 @@ struct DesertDistrict: Sendable {
     var isIsland: Bool { Self.islandTime.contains { $0.code == code } }
     /// All roads rendered from measured height sheets with a separate road mesh.
     var isRidge: Bool { usesSparseRelief || isIsland || Self.blueRidge.contains { $0.code == code } }
-    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI","BALD","MEND"].contains(code) }
+    var hasStage: Bool { !["VOGS","ABBT","SMKY","AKAK","HILO","BONI","BALD","MEND","AMPH"].contains(code) }
     // Positive park indices are reserved for the static race/walk meshes.
     var material: Float {
         switch code { case "AMBO": -2; case "KELS": -3; case "ARTD": -4
@@ -48,6 +50,8 @@ struct DesertDistrict: Sendable {
         case "MEND": -18
         case "PSUR": -19
         case "LEOC": -20
+        case "AMPH": -21
+        case "HOGB","LCYN","BURR": -22
         default: -1 }
     }
     var bounds: SIMD4<Double> {
@@ -60,8 +64,9 @@ struct DesertDistrict: Sendable {
         case "HILO": [-2048,-2048,6144,4096]
         case "HAVO","COCR": [-12288,-12288,26624,24576]
         case "BOQU","CHIS","ROSS","ELEN": [-36864,-16384,73728,32768]
-        case "WACA","BALD","LEOC": [-8192,-8192,16384,16384]
+        case "WACA","BALD","LEOC","AMPH": [-8192,-8192,16384,16384]
         case "MEND": [-6144,-6144,12288,12288]
+        case "HOGB","LCYN","BURR": [-28672,-16384,57344,32768]
         case "PSUR": [-8192,-10240,16384,20480]
         case "BONI","WUPA": [-16384,-16384,32768,32768]
         case "GRCA": [-20480,-28672,40960,40960]
@@ -133,7 +138,17 @@ struct DesertDistrict: Sendable {
         .init(code:"LEOC",name:"Mulholland to North Beach",park:"Leo Carrillo State Park",utm:[322000,3771000,0],
               arrival:[-400.97,1971.226],bearing:-1.295738,cells:0,lines:22,stops:18,guides:4,samples:46777,landmarks:7)
     ]
-    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california]
+    static let staircase: [DesertDistrict] = [
+        .init(code:"AMPH",name:"Bryce Amphitheater",park:"Bryce Canyon National Park",utm:[397100,4164500,2300],
+              arrival:[-144.952,-169.694],bearing:1.698243,cells:0,lines:28,stops:17,guides:4,samples:28792,landmarks:6),
+        .init(code:"HOGB",name:"The Hogback",park:"Grand Staircase–Escalante National Monument",utm:[480000,4192000,1850],
+              arrival:[-16496.778,4887.296],bearing:-0.542909,cells:0,lines:30,stops:17,guides:4,samples:269831,landmarks:19),
+        .init(code:"LCYN",name:"Long Canyon",park:"Grand Staircase–Escalante National Monument",utm:[480000,4192000,1850],
+              arrival:[-6842.766,1648.255],bearing:0.887073,cells:0,lines:30,stops:17,guides:4,samples:109014,landmarks:19),
+        .init(code:"BURR",name:"Burr Trail Switchbacks",park:"Capitol Reef National Park",utm:[480000,4192000,1850],
+              arrival:[17764.624,3140.038],bearing:0.02556,cells:0,lines:30,stops:17,guides:4,samples:248626,landmarks:19)
+    ]
+    static let trips = [blueRidge, islandTime, bigBend, grandCanyon, california, staircase]
     static let districts = all + trips.flatMap { $0 }
     static func find(_ code: String) -> DesertDistrict? { districts.first { $0.code == code } }
 }

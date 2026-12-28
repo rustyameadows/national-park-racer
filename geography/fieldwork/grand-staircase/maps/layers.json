@@ -75,6 +75,42 @@
     "sha256": "d6e46f090f63dba4eee29428b4af27921dfc145398c673e456ae43300afc7acd",
     "masked": 0
   },
+  "bry-rim": {
+    "file": "bry-rim.webp",
+    "bounds": [
+      394000,
+      4160800,
+      400000,
+      4169600
+    ],
+    "shape": [
+      4400,
+      3000
+    ],
+    "pitch": 2,
+    "sources": [
+      "imagery/bry-region.tif"
+    ],
+    "sha256": "25eaa8e25ec4c834f7d6d42ebc72f248dc55b9634b301df85aa3451f93535015"
+  },
+  "ctr-approach": {
+    "file": "ctr-approach.webp",
+    "bounds": [
+      462400,
+      4184800,
+      472000,
+      4197600
+    ],
+    "shape": [
+      1600,
+      1200
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/ctr-region.tif"
+    ],
+    "sha256": "7240fba55327ba36e1665fa0cdfd41218595243f4e90604551960ceda8a6fc51"
+  },
   "ctr-byway": {
     "file": "ctr-byway.webp",
     "bounds": [
@@ -132,21 +168,21 @@
   "bry-circuit": {
     "file": "bry-circuit.webp",
     "bounds": [
-      396903,
-      4164041,
-      397623,
-      4164761
+      396859,
+      4163943,
+      397659,
+      4164743
     ],
     "shape": [
-      360,
-      360
+      400,
+      400
     ],
     "pitch": 2,
     "sources": [
       "terrain/bry-corridor.npz",
       "terrain/bry-regional.tif"
     ],
-    "sha256": "78419c628a7f833d2ba18491dd9a7df4456aa4599e603e4e6583b1946ed1d3b7",
+    "sha256": "f9a6bb0ed0e0b301c477117ed87ea50f2f2222c556018a66a830e873ce099a25",
     "regional_posts": 0,
     "blend_metres": 0
   },

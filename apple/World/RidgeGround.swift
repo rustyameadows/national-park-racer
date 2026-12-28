@@ -149,6 +149,7 @@ final class RidgeGround: Sendable {
     }
     let manifest: Manifest
     let roadAndTrail: Bool
+    private let hasGravelRoads: Bool
     let areas: [Area]
     private let banks: Banks?
     private let crust: Crust?
@@ -214,9 +215,10 @@ final class RidgeGround: Sendable {
                 }
             }
         }
-        banks=(code=="AKAK" || district.isCalifornia) ? try Banks(content,catalog,ground:pieces[0]):nil
+        banks=(code=="AKAK" || district.isCalifornia || district.isStaircase) ? try Banks(content,catalog,ground:pieces[0]):nil
         crust=code=="HAVO" || code=="COCR" ? try Crust(content,catalog):nil
         roadAndTrail=district.hasWalkingStarts
+        hasGravelRoads=district.isStaircase
         self.manifest=catalog; self.segments=segments; self.lanes=lanes; self.solids=solids; areas=pieces
     }
 
@@ -252,10 +254,10 @@ final class RidgeGround: Sendable {
             // The grove footbridge and PCH both cross a drivable lane. For
             // a guided pass, identify the deck by its tangent even on a
             // resumed drive. Manual driving uses the previous wheel height.
-            let deckCrossing = (manifest.code=="LEOC" || manifest.code=="BALD") && r.structure==1
-            if deckCrossing, let drive, r.kind != 5 || abs(simd_dot(r.d,drive)) < 0.7*r.length { continue }
+            let deckCrossing = banks?.hasOpenings == true && r.structure==1
+            if deckCrossing, let drive, !vehicleRoad(r.kind) || abs(simd_dot(r.d,drive)) < 0.7*r.length { continue }
             let upper = deckCrossing && distance<=r.width*r.width
-            let priority = upper ? -100.0 : (r.main || r.kind==5 ? 0.0:50.0)
+            let priority = upper ? -100.0 : (r.main || vehicleRoad(r.kind) ? 0.0:50.0)
             let score=distance+priority+(distance>r.width*r.width ? 100:0)
             if score>=nearest || distance>(r.width+0.48)*(r.width+0.48) { continue }
             let lane=(q.y*r.d.x-q.x*r.d.y)/r.length
@@ -285,7 +287,7 @@ final class RidgeGround: Sendable {
             // The grove footbridge has two longitudinal timbers hanging
             // 0.80 m below the walking surface (California structures.py).
             let depth:Double
-            if top.kind != 5 { depth = manifest.code=="BALD" ? 0.80:0.55 }
+            if !vehicleRoad(top.kind) { depth = manifest.code=="BALD" ? 0.80:0.55 }
             else { depth = manifest.code=="ABBT" ? 0.93:landscapeDepth }
             let roof=top.h-depth-0.28
             if roof>bed+1.42 { return (bed,roof,true) }
@@ -297,10 +299,10 @@ final class RidgeGround: Sendable {
             if eye<top.h+7.25 { return (top.h,lining-0.31,true) }
             return (max(area(p).earth(p).height,lining+0.5),.infinity,false)
         }
-        if let banks,banks.pacific {
+        if let banks,banks.hasOpenings {
             // The ocean is a plane at the same local datum in all four
             // surveys. Use the water surface, never the submerged DEM.
-            let base=max(0.78,top.h)
+            let base=banks.pacific ? max(0.78,top.h) : top.h
             if let arch=banks.opening(p) {
                 let ceiling=arch.soffit-0.17
                 if ceiling>base+1.42 && eye<arch.soffit {
@@ -308,7 +310,7 @@ final class RidgeGround: Sendable {
                 }
                 return (max(base,arch.crown),.infinity,false)
             }
-            return (base,.infinity,top.water==0 && top.h>0.78)
+            return (base,.infinity,top.water==0 && (!banks.pacific || top.h>0.78))
         }
         return (top.h,.infinity,true)
     }
@@ -321,10 +323,20 @@ final class RidgeGround: Sendable {
     }
     /// In the monuments and along the rim the public corridors are the
     /// ground network. Flight can still reach any point on the survey.
+    // The road to the Fold and the camp loop use loose gravel (6).
+    // Keep its driving feel while reserving the trail surface (1) for foot travel.
+    private func vehicleRoad(_ kind:UInt8) -> Bool { kind==5 || (hasGravelRoads && kind==6) }
+
+    // controls.CAMP in the same local east / south metres as the shared corridor.
+    static let tent:Point = [378.5,-5132.7]
+    var hasTent:Bool { hasGravelRoads && manifest.code != "AMPH" }
     func permits(_ p:Point, walking:Bool, surface:UInt8?=nil) -> Bool {
         if !roadAndTrail { return true }
         let k=surface ?? sample(p).kind
-        if k==5 || (walking && k==1) { return true }
+        if vehicleRoad(k) || (walking && k==1) { return true }
+        // The walk from the camp loop ends at the open side of the tent.
+        // The clearing is walkable beyond the end of the narrow ribbon.
+        if walking, hasGravelRoads, manifest.code != "AMPH", simd_distance_squared(p,Self.tent)<121 {return true}
         // There is a small surfaced shoulder between each ranger window
         // and its turnout. It must be reachable from either direction.
         return simd_distance_squared(p,manifest.outpost.post)<36

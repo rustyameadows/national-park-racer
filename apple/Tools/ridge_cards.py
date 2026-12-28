@@ -57,6 +57,7 @@ def main():
     parser.add_argument('frames',type=Path,help='Fresh scratch folder outside the repository')
     parser.add_argument('--app',type=Path,default=APP)
     parser.add_argument('--encode-only',action='store_true',help='Reuse an inspected set of captures')
+    parser.add_argument('--grand-staircase',action='store_true',help='Capture The Grand Staircase itinerary')
     parser.add_argument('--california',action='store_true',help='Capture the California Dreamin’ itinerary')
     parser.add_argument('--grand-canyon',action='store_true',help='Capture the Grand Canyon Country itinerary')
     parser.add_argument('--big-bend',action='store_true',help='Capture the Far West Texas itinerary')
@@ -68,13 +69,13 @@ def main():
     tests.add_argument('--compare', action='store_true',
                        help='Check the decoded 4K images in --out without replacing cards (requires Pillow and NumPy)')
     args = parser.parse_args()
-    camera_file = PARKS / ('california' if args.california else 'grand_canyon' if args.grand_canyon else 'big_bend' if args.big_bend else 'island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
+    camera_file = PARKS / ('staircase' if args.grand_staircase else 'california' if args.california else 'grand_canyon' if args.grand_canyon else 'big_bend' if args.big_bend else 'island_time' if args.island_time else 'blue_ridge') / 'cameras.json'
     cameras = json.loads(camera_file.read_bytes())
     if ROOT in args.frames.resolve().parents or ROOT == args.frames.resolve():
         parser.error('Keep review frames outside the checkout')
     if shutil.which('cwebp') is None:
         parser.error('Install the WebP command-line tools first')
-    codes = {'BALD','MEND','PSUR','LEOC'} if args.california else {'WACA','BONI','WUPA','GRCA'} if args.grand_canyon else {'BOQU','CHIS','ROSS','ELEN'} if args.big_bend else {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
+    codes = {'AMPH','HOGB','LCYN','BURR'} if args.grand_staircase else {'BALD','MEND','PSUR','LEOC'} if args.california else {'WACA','BONI','WUPA','GRCA'} if args.grand_canyon else {'BOQU','CHIS','ROSS','ELEN'} if args.big_bend else {'AKAK','HILO','HAVO','COCR'} if args.island_time else {'SHEN','ABBT','LINN','SMKY'}
     if set(cameras) != codes:
         parser.error('Incomplete district camera list')
     with TemporaryDirectory() as temp:
@@ -91,7 +92,7 @@ def main():
                                 '--4k','--district',code,'--views-only','--viewpoints',str(camera_file)],check=True)
             for i in range(len(shots)):
                 target=Path('places')/f'{code}-{i}.webp' if i<len(stops) else Path(code+'.webp')
-                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target,args.big_bend or args.grand_canyon or args.california))
+                jobs.append((folder/f'{i:02d}-View.png',Path(temp)/target,args.big_bend or args.grand_canyon or args.california or args.grand_staircase))
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(encode,jobs))
         if args.check or args.compare:

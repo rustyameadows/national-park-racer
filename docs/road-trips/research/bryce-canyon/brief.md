@@ -4,7 +4,7 @@
 
 ## Race
 
-Keep the existing [Navajo Loop](../../../../bryce/README.md) and its original timing. One lap measures 1.80 km on the plan, 1.83 km following the surface. The start is at Sunset Point. The descent tightens immediately. Wall Street closes the view, the floor gives room to gather speed and the rise below [Thor’s Hammer](../../../../geography/fieldwork/grand-staircase/plates/bry285.webp) demands a clean exit into the switchbacks. Leave the sky above the cap clear. Check the dark approach on the [Sunset Point aerial](../../../../geography/fieldwork/grand-staircase/imagery/bry-sunset.webp).
+Keep the existing [Navajo Loop](../../../../bryce/README.md) and its original timing. One lap measures 1.80 km on the plan, 1.83 km following the surface. The start is at Sunset Point. The descent tightens immediately. The first turns pass [Thor’s Hammer](../../../../geography/fieldwork/grand-staircase/plates/bry285.webp). The canyon floor gives room to gather speed before the walls close around the climb through Wall Street. Leave the sky above the cap clear. Check the dark approach on the [Sunset Point aerial](../../../../geography/fieldwork/grand-staircase/imagery/bry-sunset.webp).
 
 The [two original chains](../../../../geography/fieldwork/grand-staircase/data/assembly.json) form a 2.045 km path. Reversal and the existing race’s corner shaping account for the different length. Keep the race, rim roads and walking lines separate. This is a fictional use of a pedestrian trail. The [park trail descriptions](https://www.nps.gov/brca/planyourvisit/qgnavajocombo.htm) distinguish the two branches and explain seasonal closures.
 

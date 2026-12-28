@@ -1,6 +1,40 @@
 import AVFAudio
 import Foundation
 
+/// The physical voices share a short, damped return in each seat.
+/// Keep UI pings, race instructions and music off this bus.
+@MainActor
+final class CanyonEcho {
+    let physical=AVAudioMixerNode()
+    private let delay=AVAudioUnitDelay()
+    private var level=0.0
+
+    func attach(to engine:AVAudioEngine) {
+        engine.attach(physical)
+        engine.attach(delay)
+        let stereo=AVAudioFormat(standardFormatWithSampleRate:48000,channels:2)
+        engine.connect(physical,to:delay,format:stereo)
+        engine.connect(delay,to:engine.mainMixerNode,format:stereo)
+        delay.delayTime=0.084
+        delay.lowPassCutoff=4400
+        delay.feedback=37
+        delay.wetDryMix=0
+    }
+
+    func set(_ value:Double,dt:Double) {
+        let old=level
+        level+=(value-level)*(1-exp(-min(dt,0.15)*9))
+        if level<0.0001 {level=0}
+        if old != level { delay.wetDryMix=Float(34*level) }
+    }
+
+    func reset() {
+        level=0
+        delay.wetDryMix=0
+        delay.reset()
+    }
+}
+
 /// One mix per drive. The main actor publishes changes at the display rate.
 /// AVAudioEngine keeps looping the source buffers between draws.
 @MainActor
@@ -17,6 +51,7 @@ final class DriveAudio {
     }
 
     private let engine = AVAudioEngine()
+    let echo=CanyonEcho()
     private let motorRate = AVAudioUnitVarispeed()
     private let intakeRate = AVAudioUnitVarispeed()
     private var voices: [Clip: Voice] = [:]
@@ -42,6 +77,7 @@ final class DriveAudio {
         // Offscreen verification must never open an audio device.
         guard Bundle.main.bundleURL.pathExtension == "app",
               !CommandLine.arguments.contains(where: { $0.hasPrefix("--") }) else { return }
+        echo.attach(to:engine)
         for clip in Clip.allCases {
             let file = Bundle.main.url(forResource: clip.rawValue, withExtension: "wav")
                 ?? Bundle.main.url(forResource: clip.rawValue, withExtension: "wav", subdirectory: "sounds")
@@ -64,9 +100,10 @@ final class DriveAudio {
                 }
                 engine.attach(rate)
                 engine.connect(player, to: rate, format: buffer.format)
-                engine.connect(rate, to: engine.mainMixerNode, format: buffer.format)
+                engine.connect(rate, to: echo.physical, format: buffer.format)
             } else {
-                engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
+                let physical: [Clip] = [.boost,.hop,.land,.drift,.bump,.stone,.weed]
+                engine.connect(player, to: physical.contains(clip) ? echo.physical:engine.mainMixerNode, format: buffer.format)
             }
             voices[clip] = Voice(player: player, buffer: buffer)
         }
@@ -239,6 +276,7 @@ final class DriveAudio {
         phase = 0.47
         mix.tireGains = .zero
         if !keepAir {
+            echo.reset()
             mix.air = .zero
             mix.water = .zero
             for player in beds.values { player.pause() }
@@ -333,6 +371,11 @@ struct DriveMix {
             target.x += 0.094*Self.smooth(0.09,0.53,pose.airAge) + 0.09*Self.smooth(3,12,-pose.verticalSpeed)
         }
         if conditions.time == 2 { target *= SIMD3(0.81,0.7,0.92) }
+        if conditions.time==1 && conditions.daybreak<1 {
+            let t=Self.smooth(0,1,Double(conditions.daybreak))
+            target.x *= 0.42+0.58*t
+            target.y *= 0.54+0.46*t
+        }
         if let ridge { target *= SIMD3(ridge.wind, ridge.leaves, ridge.rain) }
         let approach = 1-exp(-min(dt,0.15)*2.6)
         air += (target-air)*approach

@@ -10,12 +10,13 @@ DISTRICTS = {"VOGS": 10, "AMBO": 12, "KELS": 11, "ARTD": 10,
              "AKAK": 11, "HILO": 13, "HAVO": 15, "COCR": 14,
              "BOQU": 15, "CHIS": 15, "ROSS": 15, "ELEN": 15,
              "WACA": 15, "BONI": 15, "WUPA": 15, "GRCA": 15,
-             "BALD": 15, "MEND": 15, "PSUR": 18, "LEOC": 18}
+             "BALD": 15, "MEND": 15, "PSUR": 18, "LEOC": 18,
+             "AMPH": 17, "HOGB": 17, "LCYN": 17, "BURR": 17}
 BIG_BEND = {"BOQU", "CHIS", "ROSS", "ELEN"}
-STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN", "HAVO", "COCR", "WACA", "WUPA", "GRCA", "PSUR", "LEOC"} | BIG_BEND
+STAGES = {"AMBO", "KELS", "ARTD", "SHEN", "LINN", "HAVO", "COCR", "WACA", "WUPA", "GRCA", "PSUR", "LEOC", "HOGB", "LCYN", "BURR"} | BIG_BEND
 
 
-def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False, island=False, views=None, bend=False, canyon=False, california=False):
+def check(report, all_courses=False, require_4k=False, utah=False, district=None, stages=False, ridge=False, island=False, views=None, bend=False, canyon=False, california=False, staircase=False):
     parks = {"JOTR", "YOSE", "OLYM"}
     if utah:
         district = "VOGS"
@@ -24,6 +25,9 @@ def check(report, all_courses=False, require_4k=False, utah=False, district=None
         if not count:
             raise SystemExit(f"{district} empty camera list")
         parks = {f"{district}-{i:02d}" for i in range(count)}
+        require_4k = True
+    elif staircase:
+        parks = {"BRCA", "HOGB", "LCYN", "BURR"}
         require_4k = True
     elif california:
         parks = {"REDW", "MEND", "PSUR", "LEOC"}
@@ -117,4 +121,5 @@ if __name__ == "__main__":
           "--4k" in sys.argv[2:], "--utah" in sys.argv[2:],
           sys.argv[sys.argv.index("--district")+1] if "--district" in sys.argv[2:] else None,
           "--stages" in sys.argv[2:], "--blue-ridge" in sys.argv[2:], "--island-time" in sys.argv[2:], views,
-          "--big-bend" in sys.argv[2:], "--grand-canyon" in sys.argv[2:], "--california" in sys.argv[2:])
+          "--big-bend" in sys.argv[2:], "--grand-canyon" in sys.argv[2:], "--california" in sys.argv[2:],
+          "--grand-staircase" in sys.argv[2:])

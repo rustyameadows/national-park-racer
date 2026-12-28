@@ -10,10 +10,10 @@ struct RoadCatalog: Decodable, Sendable {
     struct Stop: Decodable, Sendable {
         let id, name: String
         let race, explore: String?
-        // The four coast studies carry full park and state labels. Keep
+        // The Pacific and Utah studies carry full park and state labels. Keep
         // the catalog stop name and the name of the race independent.
-        var coast: RoadStudy? {
-            guard let study=RoadStudy(rawValue:id), study.california else { return nil }
+        var placeStudy: RoadStudy? {
+            guard let study=RoadStudy(rawValue:id), study.california || study.staircase else { return nil }
             return study
         }
     }
@@ -59,7 +59,7 @@ struct RoadRegion: Sendable {
               ["Goosenecks","Valley of the Gods","Moki Dugway","Natural Bridges"]),
         .init("grand-staircase","Southern Utah",
               "Cross the narrow ridge of the Hogback, slip between sandstone walls and descend the Waterpocket Fold.",
-              [.init(-112.16,37.625),.init(-111.42,37.857),.init(-111.31,37.89),.init(-111.049,37.867)],
+              [.init(-112.1661,37.6227),.init(-111.4153,37.8317),.init(-111.2758,37.8807),.init(-111.0255,37.8505)],
               ["Bryce Canyon","The Hogback","Long Canyon","Burr Trail"]),
         .init("pacific-passage","Washington",
               "Trace the saltwater passages of Whidbey Island. The ferry to Port Townsend comes before the Olympic rainforest.",
@@ -89,6 +89,7 @@ struct RoadRegion: Sendable {
     static let courses: [String:RoadLocation] = [
         "JOTR":all[0].stops[0], "OLYM":all[4].stops[3], "YOSE":all[7].stops[2],
         "BRCA":all[3].stops[0], "GRSM":all[5].stops[3], "REDW":all[1].stops[0],
+        "HOGB":all[3].stops[1], "LCYN":all[3].stops[2], "BURR":all[3].stops[3],
         "MEND":all[1].stops[1], "PSUR":all[1].stops[2], "LEOC":all[1].stops[3],
         "SUCR":all[8].stops[1], "YELL":.init(-110.435,44.625), "ROMO":.init(-105.648,40.312),
         "ACAD":.init(-68.18,44.334), "MORA":.init(-121.736,46.786), "WHSA":.init(-106.24,32.788),
@@ -125,7 +126,7 @@ struct RoadRegion: Sendable {
         let point: RoadLocation
         let race, explore: String?
         let route: Int?
-        var coast: RoadStudy? = nil
+        var placeStudy: RoadStudy? = nil
         var playable: Bool { race != nil || explore != nil }
     }
     let catalog: RoadCatalog?
@@ -205,8 +206,12 @@ struct RoadRegion: Sendable {
             Pin(name:d.name,detail:d.park+"  ·  California",point:RoadRegion.all[1].stops[i],
                 race:d.courseCode,explore:d.code,route:1)
         }
+        let staircase=DesertDistrict.staircase.enumerated().map { i,d in
+            Pin(name:d.name,detail:d.park+"  ·  Utah",point:RoadRegion.all[3].stops[i],
+                race:d.courseCode,explore:d.code,route:3)
+        }
         let inland=areas+deserts+mountains+islands
-        pages=[trips,courses,inland+texas+arizona+pacific]
+        pages=[trips,courses,inland+texas+arizona+pacific+staircase]
     }
     /// A new start and timing grid at each destination. The catalog owns
     /// the sequence and the link between existing laps and separate Explore districts.
@@ -232,7 +237,7 @@ struct RoadRegion: Sendable {
             let code=study?.ridge == true ? nil:study?.code
             let race=s.race ?? code, explore=s.explore ?? code
             let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
-            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,coast:s.coast)
+            return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,placeStudy:s.placeStudy)
         }
     }
     var selected: Pin { pins[index] }
@@ -364,7 +369,7 @@ struct RoadTripsView: View {
     private var art:Int {
         if let i=route ?? current.route { return i }
         let code=current.race ?? current.explore ?? ""
-        return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
+        return ["JOTR":0,"OLYM":4,"YOSE":7,"BRCA":3,"AMPH":3,"HOGB":3,"LCYN":3,"BURR":3,"GRSM":5,"SHEN":5,"ABBT":5,"LINN":5,"MORA":4,
                 "AKAK":6,"HILO":6,"HAVO":6,"COCR":6,"BOQU":9,"CHIS":9,"ROSS":9,"ELEN":9,
                 "WACA":8,"BONI":8,"WUPA":8,"GRCA":8,"REDW":1,"BALD":1,"MEND":1,"PSUR":1,"LEOC":1,"ACAD":4,"WHSA":9,"SUCR":8,"ROMO":7,"LAVO":7,"YELL":7][code] ?? 0
     }
@@ -581,7 +586,7 @@ struct RoadTripsView: View {
                 }
             }
             Text("Itineraries show stop order. Pin locations are approximate and lines do not follow actual roads.").font(rtFace(18))
-            Text("Local park maps  ·  USGS 3DEP and NHD, NPS, NOAA, USDA NAIP, FHWA, Caltrans, California State Parks, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
+            Text("Local park maps  ·  USGS 3DEP and NHD, NPS, NOAA, USDA NAIP, FHWA, UGRC SGID (data modified, CC BY 4.0), Caltrans, California State Parks, State of Hawaiʻi and Parkbound field studies. Contains modified Copernicus Sentinel data (2025, 2026). Exaggerated relief for play only.").font(rtFace(16)).fixedSize(horizontal:false,vertical:true)
             Text("Regional relief  ·  Mapzen Terrain Tiles").font(rtFace(19)).foregroundStyle(rtMint)
             Text("United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Canada terrain data contains information licensed under the Open Government Licence – Canada. Mexico terrain data source: INEGI, Continental relief, 2016. Parkbound sampled and shaded the elevation data.")
                 .font(.system(size:16)).fixedSize(horizontal:false,vertical:true)

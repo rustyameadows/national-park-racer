@@ -58,6 +58,7 @@
 		4BA4EAD4319EB07395FDF8FB /* boards_l.wav in Resources */ = {isa = PBXBuildFile; fileRef = 342B38A65E84875D1C7ED1DC /* boards_l.wav */; };
 		4F9100693669014C0996B98D /* wash_run.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0F848ADD9BDB7FE145FFACEA /* wash_run.wav */; };
 		5044E2610D2D0CCA21089D2B /* DisplayCadence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01E629A1FD0047BA592B684 /* DisplayCadence.swift */; };
+		5426B31C6A9E7ACDAA147EB1 /* StaircaseSurveys.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7E22089674E31389C06A003F /* StaircaseSurveys.bin */; };
 		55F08927EB7BD5E73CE80238 /* cast-poses.json in Resources */ = {isa = PBXBuildFile; fileRef = 36E4DDB62C3E567F2F01755A /* cast-poses.json */; };
 		56FA6F756F75E09711879B6F /* ExploreDraws.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D84C7175ED93665B800467A /* ExploreDraws.swift */; };
 		58E512D50C3B979CBB9A1B67 /* Conditions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC84C07C55671E42C29B343 /* Conditions.swift */; };
@@ -254,6 +255,7 @@
 		75EF5815BF32C7CA6053C69D /* charge3.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = charge3.wav; sourceTree = "<group>"; };
 		7A1A4A35B3212F7D55ECC444 /* pickup.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pickup.wav; sourceTree = "<group>"; };
 		7C8656E1A80F8B99B8629B9D /* KartControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartControls.swift; sourceTree = "<group>"; };
+		7E22089674E31389C06A003F /* StaircaseSurveys.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = StaircaseSurveys.bin; sourceTree = "<group>"; };
 		7E4026F43E711406CF1A3888 /* Kart.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Kart.h; sourceTree = "<group>"; };
 		7E466C75882283A9412BC7D5 /* Dust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dust.swift; sourceTree = "<group>"; };
 		82BBEDDA470D3B0FE82E3C9A /* ItemGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemGuide.swift; sourceTree = "<group>"; };
@@ -270,6 +272,7 @@
 		8E6D61071185F1E19352D345 /* island_vents.m4a */ = {isa = PBXFileReference; path = island_vents.m4a; sourceTree = "<group>"; };
 		8F3FF58024F5D4C8C3FE4BD3 /* sun.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sun.wav; sourceTree = "<group>"; };
 		9162C6322928433BFE98ACFC /* canopy.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = canopy.wav; sourceTree = "<group>"; };
+		93200EB833ECF11956F55746 /* Staircase.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Staircase.h; sourceTree = "<group>"; };
 		94EC07A33317E41954241A2C /* Climate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Climate.h; sourceTree = "<group>"; };
 		972E9606DA116F9948946AF4 /* CinderShade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CinderShade.swift; sourceTree = "<group>"; };
 		97C31800B440F8997A7CF1FD /* tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = tick.wav; sourceTree = "<group>"; };
@@ -510,6 +513,7 @@
 				38C9B337A210C7194D6750C2 /* Renderer.swift */,
 				3AC81724F43460626A687550 /* RidgeDraws.swift */,
 				37C7E9F7D9FD2DB91A719403 /* RoadRelief.metal */,
+				93200EB833ECF11956F55746 /* Staircase.h */,
 				060BF7E301465F964B068D61 /* SurveyLight.swift */,
 				3EA7EC13E03EFA0193C2F4E3 /* Tracks.metal */,
 				997A2D13B52AFDBFA305351C /* Tracks.swift */,
@@ -547,6 +551,7 @@
 				382CB06D7C61648F0298640F /* MojaveSurveys.bin */,
 				0611F800D118B9DCEF6B305B /* Parkbound.icns */,
 				EAFBBA6E2160A19678F35DD6 /* RoadRelief.bin */,
+				7E22089674E31389C06A003F /* StaircaseSurveys.bin */,
 			);
 			path = Assets;
 			sourceTree = "<group>";
@@ -698,6 +703,7 @@
 				D3D4CF131A976FE47A964B9C /* MojaveSurveys.bin in Resources */,
 				4323D53B735B98407ABA55D4 /* Parkbound.icns in Resources */,
 				955C4906A98DC62B46DA00FB /* RoadRelief.bin in Resources */,
+				5426B31C6A9E7ACDAA147EB1 /* StaircaseSurveys.bin in Resources */,
 				45F191C47FE1D1C8D5B560F8 /* aurora.wav in Resources */,
 				3EACDCFD52F9183AFD369A78 /* block.wav in Resources */,
 				4BA4EAD4319EB07395FDF8FB /* boards_l.wav in Resources */,

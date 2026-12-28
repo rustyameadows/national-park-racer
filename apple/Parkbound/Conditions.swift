@@ -6,8 +6,12 @@ struct Conditions: Equatable, Sendable {
     var time = 0
     var weather = 0
     var code = "JOTR"
+    /// Fraction of the morning at Slickrock Camp. The final pose is the
+    /// ordinary golden-hour sun and has the same projected relief.
+    var daybreak:Float = 1
     static let times = ["Day","Golden hour","Night"]
     private static let local: [String:(String,Int)] = [
+        "AMPH":("Snow",2), "HOGB":("High wind",9), "LCYN":("Sun shower",6), "BURR":("Sand gusts",3),
         "BALD":("Grove mist",4), "MEND":("Sea fog",4), "PSUR":("Coast mist",4), "LEOC":("Sun shower",6),
         "WACA":("Pine shower",6), "BONI":("Cinder gusts",9), "WUPA":("Dust gusts",3), "GRCA":("Snow",2),
         "BOQU":("Dust gusts",3), "CHIS":("Mountain shower",6), "ROSS":("Dust gusts",3), "ELEN":("River mist",4),
@@ -35,6 +39,13 @@ struct Conditions: Equatable, Sendable {
     func light(_ original: SIMD3<Float>) -> SIMD3<Float> {
         guard time != 0 else { return original }
         let dir = simd_normalize(SIMD2(original.x,original.z))
+        if time==1 && (code=="HOGB" || code=="LCYN" || code=="BURR") {
+            // Surveyed azimuth from camp to the north shoulder of Mount Pennell.
+            // Use the same direction as the golden-hour relief in exposure.py.
+            let a=min(1,max(0,daybreak))
+            let rise:Float=0.008+0.197*a*(0.23+0.77*a*a)
+            return simd_normalize(SIMD3<Float>(0.99489,rise,-0.10099))
+        }
         return time == 1 ? simd_normalize(SIMD3(dir.x,0.205,dir.y))
                          : simd_normalize(SIMD3(-dir.y,0.68,dir.x))
     }

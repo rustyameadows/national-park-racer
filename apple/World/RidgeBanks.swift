@@ -10,7 +10,7 @@ extension RidgeGround {
     /// faces here. Their interiors are flight space, never landing points.
     struct Banks: Sendable {
         private let density:Double
-        let pacific:Bool
+        let pacific,hasOpenings:Bool
         private let vertices, indices: Data
         private let cells: [Int:[Int32]]
         // Nearby river surfaces in 184 m squares. This uses the same faces
@@ -25,7 +25,10 @@ extension RidgeGround {
 
         init(_ content: ParkContent, _ manifest: Manifest, ground:Area) throws {
             let waters=["BALD","MEND","PSUR","LEOC"].contains(manifest.code)
-            let factor=waters ? 0.25:1.0
+            let plateau=DesertDistrict.find(manifest.code)?.isStaircase == true
+            hasOpenings=waters || plateau
+            let permitted:Set<Int> = plateau ? [7,18,33,42] : waters ? [18,42] : [7,30,32,33]
+            let factor=waters || plateau ? 0.25:1.0
             density=factor
             pacific=waters
             let error=ParkContentError.invalid("Water and banks for "+manifest.code)
@@ -46,7 +49,7 @@ extension RidgeGround {
                     var last=0
                     for range in ranges {
                         let first=range.x, count=range.y, material=range.z
-                        guard (waters ? [18,42]:[7,30,32,33]).contains(material), first>=last, first%3==0,
+                        guard permitted.contains(material), first>=last, first%3==0,
                               count>0, count%3==0, count<=faces.count, first<=faces.count-count
                         else { throw error }
                         last=first+count
@@ -68,7 +71,7 @@ extension RidgeGround {
                                 let i=Int(faces[offset])*8
                                 let p=Self.point(points,faces[offset]),y=Double(points[i+1])
                                 let id=Int(floor(p.x*factor))+Int(floor(p.y*factor))*131072
-                                if y>0.78 && !wet.contains(id) && y>ground.earth(p).height {
+                                if (!waters || y>0.78) && !wet.contains(id) && y>ground.earth(p).height {
                                     wet.insert(id)
                                     let key=Int(floor(p.x/Self.reach))+Int(floor(p.y/Self.reach))*131072
                                     rivers[key,default:[]].append([p.x,y,p.y])

@@ -1703,6 +1703,55 @@ struct RaceScenic {
         // Watch cuts only, never a change to player steering or chase.
         let metres=d/route.scale
         let scale=Float(route.scale)
+        let center=route.point(d)
+        // Track the line across the Escalante. Fall away from the crest,
+        // leaving enough room for the road to read on both sides.
+        if route.code=="HOGB" {
+            if (554.0..<679.0).contains(metres) {
+                let f=Float(ease(554,679,metres))
+                let eye=center+SIMD3(-19-12*f,8+14*f,-32+14*f)*scale
+                return cut(eye,center+SIMD3(2,1.8,0)*scale,42)
+            }
+            if (8013.0..<8177.0).contains(metres) {
+                let f=Float(ease(8013,8177,metres))
+                let eye=center+SIMD3(-18+45*f,9+21*f,46+9*f)*scale
+                return cut(eye,route.point(d+17*route.scale)+up*scale*1.7,39+6*f)
+            }
+        }
+        if route.code=="LCYN" {
+            if (846.0..<979.0).contains(metres) {
+                let f=Float(ease(846,979,metres))
+                // Float along the stream bed. Aim around the narrowing
+                // bend instead of crossing into the trees on the bank.
+                let back=route.point(d-28*route.scale)
+                let eye=back+SIMD3(-4-5*f,17-9*f,-1)*scale
+                return cut(eye,route.point(d+11*route.scale)+up*(3.9+2*f)*scale,52)
+            }
+            if (6911.0..<7054.0).contains(metres) {
+                let f=Float(ease(6911,7054,metres))
+                let eye=route.point(d+25*route.scale)+SIMD3(-3,5+6*f,-5)*scale
+                return cut(eye,center+up*scale*3.1,45)
+            }
+        }
+        if route.code=="BURR" {
+            if (3598.0..<3736.0).contains(metres) {
+                let f=Float(ease(3598,3736,metres))
+                let eye=center+SIMD3(-35+11*f,10+23*f,14+25*f)*scale
+                return cut(eye,center+SIMD3(13,2-9*f,-12)*scale,44)
+            }
+            if (4063.0..<4185.0).contains(metres) {
+                // Cross the uphill shoulder looking down the Fold. The
+                // opposite wall projects past the DEM at the first turn.
+                let f=Float(ease(4063,4185,metres))
+                let eye=SIMD3<Float>(17606-20*f,-119+21*f,2784-26*f)*scale
+                return cut(eye,center+SIMD3(2,3,0)*scale,41+2*f)
+            }
+            if (4786.0..<4908.0).contains(metres) {
+                let f=Float(ease(4786,4908,metres))
+                let eye=SIMD3<Float>(17768+22*f,-196+7*f,2740+38*f)*scale
+                return cut(eye,center+SIMD3(2,2,0)*scale,49)
+            }
+        }
         if route.code=="MEND", (778.0..<914.0).contains(metres) {
             let f=Float(ease(778,914,metres))
             let center=route.point(d)

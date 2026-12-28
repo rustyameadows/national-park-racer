@@ -400,7 +400,8 @@ struct RaceOverlay: View {
                         let short = ["GRSM":"Smokies","HAVO":"Volcanoes","COCR":"Chain of Craters",
                                      "ROSS":"Ross Maxwell","ELEN":"Santa Elena",
                                      "SUCR":"Sunset Crater","GRCA":"South Rim",
-                                     "MEND":"Mendocino","PSUR":"Point Sur","LEOC":"Leo Carrillo"]
+                                     "MEND":"Mendocino","PSUR":"Point Sur","LEOC":"Leo Carrillo",
+                                  "HOGB":"The Hogback","LCYN":"Long Canyon","BURR":"Burr Trail"]
                         action(index,"Next · "+(short[c.code] ?? c.title),"arrow.right")
                     case .explore: action(index,"Explore here","map.fill")
                     }

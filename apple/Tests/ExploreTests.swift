@@ -16,7 +16,7 @@ private final class MemoryDefaults: UserDefaults {
             if !pass { throw ParkContentError.invalid(message) }
         }
         // Every Explore entry must use either a local trail here or a
-        // district atlas in Utah, Mojave, Blue Ridge, Island Time, Big Bend or Grand Canyon Country. Check both sets.
+        // district atlas in each regional package. Check both sets.
         let local=ExploreStop.all.filter { DesertDistrict.find($0.code)==nil }
         let regions=ExploreStop.all.filter { DesertDistrict.find($0.code) != nil }
         try check(Set(local.map(\.code))==["SKUL","JUMB","JOTR","YOSE","OLYM"],"Uncovered local park")
@@ -25,7 +25,8 @@ private final class MemoryDefaults: UserDefaults {
                                            "AKAK","HILO","HAVO","COCR",
                                            "BOQU","CHIS","ROSS","ELEN",
                                            "WACA","BONI","WUPA","GRCA",
-                                           "BALD","MEND","PSUR","LEOC"],"Uncovered streamed district")
+                                           "BALD","MEND","PSUR","LEOC",
+                                           "AMPH","HOGB","LCYN","BURR"],"Uncovered streamed district")
         for site in local {
             let visitRoot = CommandLine.arguments.count > 2 ? ParkContent(root:URL(fileURLWithPath:CommandLine.arguments[2])) : content
             // This fixture deliberately rejects travel beyond the local chart.

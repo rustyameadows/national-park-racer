@@ -213,8 +213,12 @@ static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Fra
     float show = saturate(1.-smoothstep(2.2,4.3,lum));
     if (f.clock.y==1.) {
         float rim = pow(saturate(dot(normalize(to),f.sun.xyz)),6.f);
-        c = c*float3(1.23,.812,.627)+float3(.004,.002,.021);
-        c += float3(.20,.078,.012)*rim*smoothstep(7.,66.,dist);
+        float sunrise=f.race.x==-22.f ? 1.f-smoothstep(.036f,.17f,f.sun.y):0.f;
+        c = c*mix(float3(1.23,.812,.627),float3(.821,.94,1.097),sunrise)+float3(.004,.002,.021);
+        // The Colorado Plateau already carries an altitude-dependent
+        // aerosol layer. Preserve the silhouettes on the camp horizon.
+        float dry=f.race.x==-22.f ? .19f-.158f*sunrise:1.f;
+        c += float3(.20,.078,.012)*rim*dry*smoothstep(7.,66.,dist);
     }
     if (f.weather.w>0.) {
         float shade = saturate(.66*f.weather.y+.85*f.weather.x);
@@ -259,7 +263,8 @@ static float3 atmosphere(float3 c,float depth,float tag,float2 clip,constant Fra
             optical += mist*.000035f*metres;
         }
         if (f.clock.y == 2.f) optical += .24f*dust+.000043f*metres;
-        if (f.clock.y == 1.f) optical += .12f*dust+.000026f*metres;
+        if (f.clock.y == 1.f) optical += (.12f*dust+.000026f*metres)*
+            (f.race.x==-22.f ? .23f*smoothstep(.022f,.148f,f.sun.y):1.f);
         return mix(c,hazeColor(f),.93f*(1.f-exp(-optical)));
     }
     float density = 0.;

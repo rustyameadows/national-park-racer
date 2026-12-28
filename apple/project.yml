@@ -59,6 +59,8 @@ targets:
         buildPhase: resources
       - path: ../docs/road-trips/catalog.json
         buildPhase: resources
+      - path: Assets/StaircaseSurveys.bin
+        buildPhase: resources
       - path: Assets/CaliforniaSurveys.bin
         buildPhase: resources
       - path: Assets/ArizonaSurveys.bin

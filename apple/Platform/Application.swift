@@ -1441,7 +1441,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
             if ending {
                 finishClock += dt
                 if race.route.code == "GRCA" && finishClock >= 3.25 { audio?.pause() }
-                if finishClock > (race.route.code == "GRCA" ? 3.12 : 2.35) && state.victory { state.victory = false }
+                if finishClock > (race.route.code == "GRCA" || race.route.code == "BURR" ? 3.12 : 2.35) && state.victory { state.victory = false }
                 pose = race.karts[0].pose
             }
             else { pose = updateRace(race,dt,actions,second) }
@@ -1449,6 +1449,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
         } else if let driver { pose = updateDrive(driver,dt,actions) }
         else { return }
         renderer.conditions = state.conditions
+        renderer.conditions.daybreak = visit?.daybreak ?? 1
         renderer.studioCue = state.mode == .studio ? state.studioCue : nil
         renderer.finishTime = finishClock
         camera.update(dt,pose:pose)
@@ -1469,6 +1470,7 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 let point = flight.map { ground.toRegion($0.point) } ?? s.absolute
                 let air = ground.ridge?.ambience(at:point,floor:flight?.level ?? (pose.floorY-46),
                                                  altitude:flight?.altitude ?? 0)
+                audio?.echo.set(air?.echo ?? 0,dt:dt)
                 audio?.atmosphere(conditions:state.conditions,dt:dt,pose:pose,ridge:air)
                 if s.walking && flight == nil {
                     audio?.walk(pose:pose,surface:driver?.walker.surface ?? 0,code:s.stop.code,snow:weather == 2,dt:dt)
@@ -1481,7 +1483,10 @@ final class GameView: MTKView, MTKViewDelegate, @preconcurrency CAMetalDisplayLi
                 let secondActive=race.isSplit && race.secondHUD?.finished != true
                 let guest=secondActive ? RaceListener(race.karts[1].pose,ground:ground,route:race.route):nil
                 let finished=state.race?.finished == true
-                let mix=finished && guest != nil ? guest?.ambience():player.ambience(with:guest)
+                let left=player.ambience(), right=guest?.ambience()
+                audio?.echo.set(left?.echo ?? 0,dt:dt)
+                passengerAudio?.echo.set(right?.echo ?? 0,dt:dt)
+                let mix=finished && guest != nil ? right:left?.shared(with:right)
                 if let mix { audio?.atmosphere(conditions:state.conditions,dt:dt,ridge:mix) }
                 if !finished {
                     audio?.update(pose:pose,throttle:actions.throttle,dt:dt,surface:player.surface,phenomenon:weather)
@@ -1788,11 +1793,12 @@ extension GameView {
         }
         let ridge=args.contains("--blue-ridge")
         let island=args.contains("--island-time")
+        let staircase=args.contains("--grand-staircase")
         let coast=args.contains("--california")
         let canyon=args.contains("--grand-canyon")
         let bend=args.contains("--big-bend")
-        let stages=args.contains("--stages") || ridge || island || bend || canyon || coast
-        var codes=coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
+        let stages=args.contains("--stages") || ridge || island || bend || canyon || coast || staircase
+        var codes=staircase ? DesertDistrict.staircase.map(\.courseCode):coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):island ? DesertDistrict.islandTime.map(\.code):ridge ? ["SHEN","ABBT","LINN","GRSM"] : stages ? RaceRoute.stages : ["JOTR","YOSE","OLYM"]
         if let i=args.firstIndex(of:"--course") {
             guard args.indices.contains(i+1),codes.contains(args[i+1]) else { throw ParkContentError.invalid("Unrecognized pacing course") }
             codes=[args[i+1]]
@@ -1973,22 +1979,23 @@ extension GameView {
         try await Task.sleep(for:.milliseconds(390))
         try check(window?.isKeyWindow == true && window?.firstResponder === self,"Game input focus")
         let island=CommandLine.arguments.contains("--island-time")
+        let staircase=CommandLine.arguments.contains("--grand-staircase")
         let coast=CommandLine.arguments.contains("--california")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let bend=CommandLine.arguments.contains("--big-bend")
-        if CommandLine.arguments.contains("--blue-ridge") || island || bend || canyon || coast {
+        if CommandLine.arguments.contains("--blue-ridge") || island || bend || canyon || coast || staircase {
             try check(benchmark4K && drawableSize==CGSize(width:3840,height:2160),"Series review needs --4k")
             func stop(_ row:Int) throws {
                 try check(state.mode == .desk,"Return to desk")
                 try key(46)
-                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(coast ? "california-dreamin":canyon ? "grand-canyon-country":bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
+                guard let index=outings.trips.catalog?.trips.firstIndex(where:{ $0.id==(staircase ? "grand-staircase":coast ? "california-dreamin":canyon ? "grand-canyon-country":bend ? "far-west-texas":island ? "island-time":"blue-ridge-run") })
                     else { throw ParkContentError.invalid("No trip on the map") }
                 for _ in 0..<index { try key(125) }
                 try key(36)
                 for _ in 0..<row { try key(125) }
                 try check(outings.trips.stop==row && outings.panel == .roads,"Trip itinerary")
             }
-            for (i,d) in (coast ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
+            for (i,d) in (staircase ? DesertDistrict.staircase:coast ? DesertDistrict.california:canyon ? DesertDistrict.grandCanyon:bend ? DesertDistrict.bigBend:island ? DesertDistrict.islandTime:DesertDistrict.blueRidge).enumerated() {
                 let code=d.code
                 try stop(i)
                 try check(outings.trips.selected.explore==code,"Choose "+code)
@@ -2621,6 +2628,7 @@ extension GameView {
     private func resetPanels() {
         outings.panel = nil; state.fieldbook = nil; outings.tip = ""
         outings.replay = .init(); outings.score = .init()
+        outings.atCamp = false
         outings.stamp = 0; outings.index = 0; outings.cards = []
         roadParent = nil; fixedShot = nil
     }
@@ -2645,6 +2653,7 @@ extension GameView {
         guard let driver else { return }
         outings.replay = driver.replay; outings.score = driver.freestyle.hud
         outings.cards = driver.freestyle.cards
+        outings.atCamp = visit?.atCamp == true
     }
     private func showActivity(_ action:OutingAction) {
         window?.makeFirstResponder(self)
@@ -2666,7 +2675,14 @@ extension GameView {
         switch action {
         case .activities:
             stopForMenu()
+            if outings.atCamp {outings.index=outings.list.count}
             outings.panel = .activities
+        case .sunrise:
+            guard !outings.replay.active,visit.wakeAtCamp() else {return}
+            outings.atCamp=false
+            outings.panel=nil
+            pauseMap=false
+            resume()
         case .close:
             if outings.panel == .passport { outings.panel = .activities }
             else { outings.panel = nil; state.fieldbook = nil; resume() }

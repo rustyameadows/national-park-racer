@@ -133,11 +133,24 @@ struct RoadMarker {
         guard let route else { return placed }
         var labeled=[RoadMarker]()
         for marker in placed {
-            let site=pins[marker.index].coast
+            let site=pins[marker.index].placeStudy
             let label=site?.title ?? RoadRegion.all[route].names[marker.index]
             let width=max(Double(label.count)*7.65+25,Double(site?.area.count ?? 0)*6.5+20)
             let height=site == nil ? 28.0 : 46.0, p=marker.center
-            // The wider coast captions sit inland until the last turn,
+            // Three shields on the same bench. Hang the park names off
+            // either side of the ridge, leaving the chain of turns visible.
+            if let site, site.staircase {
+                let x:Double, y:Double
+                switch site {
+                case .hogback: x=p.x-width-33; y=p.y-26
+                case .longCanyon: x=min(744-width,p.x-width/3); y=p.y-66
+                default: x=p.x-width/2; y=p.y+51
+                }
+                let box=CGRect(x:x,y:y-height/2,width:width,height:height)
+                labeled.append(RoadMarker(index:marker.index,anchor:marker.anchor,center:p,label:label,box:box))
+                continue
+            }
+            // The wider park captions sit inland until the last turn,
             // where the compass is on the right.
             let direction = (p.x > 377 ? 1.0 : -1.0) * (site == nil ? 1.0 : -1.0)
             // The last leg runs diagonally through the lower corners
@@ -177,7 +190,7 @@ struct RoadMarker {
                     if !m.box.isEmpty {
                         c.fill(Path(roundedRect:m.box,cornerRadius:7),with:.color(m.index==active ? deep:cream.opacity(0.98)))
                         let ink=m.index==active ? cream:deep
-                        if let site=pins[m.index].coast {
+                        if let site=pins[m.index].placeStudy {
                             text(&c,site.area,P(x:m.box.midX,y:m.box.midY-9),ink,12)
                             text(&c,m.label,P(x:m.box.midX,y:m.box.midY+8),ink,15)
                         } else {
@@ -196,8 +209,8 @@ struct RoadMarker {
                     RoadShield(number:i+1,selected:i==active,available:page == .explore && route == nil ? pins[i].explore != nil:pins[i].playable,
                                route:route != nil || page == .explore)
                         .frame(width:42,height:44).contentShape(Rectangle())
-                }.position(marker.center).help(pins[i].coast?.area ?? pins[i].name)
-                    .accessibilityLabel(pins[i].coast.map { $0.area+", "+$0.title } ?? pins[i].name)
+                }.position(marker.center).help(pins[i].placeStudy?.area ?? pins[i].name)
+                    .accessibilityLabel(pins[i].placeStudy.map { $0.area+", "+$0.title } ?? pins[i].name)
                 if !marker.box.isEmpty {
                     Color.clear.contentShape(Rectangle()).frame(width:marker.box.width,height:marker.box.height)
                         .onTapGesture { trips.select(i) }.position(x:marker.box.midX,y:marker.box.midY)
@@ -313,7 +326,7 @@ struct RoadMarker {
             [(-118.55,35.73,"Sierra Nevada"),(-114.98,36.13,"Las Vegas"),(-114.93,34.93,"Mojave Desert"),(-116.92,33.76,"Palm Springs")],
             [(-122.42,37.77,"San Francisco"),(-117.19,34.06,"Los Angeles"),(-119.45,37.92,"Sierra Nevada"),(-127.3,36.9,"Pacific Ocean")],
             [(-109.57,37.6,"Blanding"),(-109.54,37.28,"Bluff"),(-110.2,37.46,"Cedar Mesa"),(-110.2,37.08,"San Juan River")],
-            [(-112.11,37.93,"Panguitch"),(-111.6,37.77,"Escalante"),(-111.22,37.53,"Escalante Canyons"),(-110.90,38.10,"Capitol Reef")],
+            [(-112.01,38.06,"Dixie National Forest"),(-111.6,37.77,"Escalante"),(-111.22,37.53,"Escalante Canyons"),(-110.90,38.10,"Capitol Reef")],
             [(-123.36,48.43,"Victoria"),(-122.33,47.6,"Seattle"),(-124.31,48.34,"Strait of Juan de Fuca"),(-120.91,48.06,"Cascades")],
             [(-80.05,38.1,"West Virginia"),(-79.32,36.48,"Piedmont"),(-82.55,35.60,"Asheville"),(-84.35,36.55,"Tennessee")],
             [(-155.62,19.82,"Mauna Kea"),(-155.60,19.48,"Mauna Loa"),(-154.66,19.53,"Pacific Ocean")],
@@ -326,7 +339,10 @@ struct RoadMarker {
             guard sheet.insetBy(dx:61,dy:45).contains(p), !points.contains(where:{hypot($0.x-p.x,$0.y-p.y)<63}) else { continue }
             // The itinerary runs right through the city. Keep its dot in
             // place and set its name over the water, clear of the dashes.
-            if region.id=="california-dreamin", name=="San Francisco" {
+            if region.id=="grand-staircase", name=="Escalante" {
+                dot(&c,deep,p,3)
+                text(&c,name,P(x:p.x,y:p.y+20),deep.opacity(0.82),14,italic:true)
+            } else if region.id=="california-dreamin", name=="San Francisco" {
                 dot(&c,deep,p,3)
                 text(&c,name,P(x:p.x-69,y:p.y),deep.opacity(0.82),14,italic:true)
             } else {
@@ -335,7 +351,7 @@ struct RoadMarker {
         }
         let stamps:[[(Double,Double)]] = [
             [(0.12,0.3),(0.86,0.65),(0.28,0.79)],[(0.2,0.45),(0.875,0.295),(0.86,0.51)],
-            [(0.19,0.31),(0.80,0.38),(0.30,0.59)],[(0.18,0.28),(0.83,0.69),(0.44,0.83)],
+            [(0.19,0.31),(0.80,0.38),(0.30,0.59)],[(0.08,0.48),(0.87,0.70),(0.44,0.83)],
             [(0.19,0.42),(0.85,0.59),(0.36,0.88)],[(0.72,0.77),(0.22,0.32),(0.84,0.52)],
             [(0.78,0.37),(0.19,0.37),(0.75,0.75)],[(0.73,0.66),(0.23,0.37),(0.2,0.67)],
             [(0.15,0.4),(0.78,0.37),(0.74,0.77)],[(0.18,0.30),(0.73,0.2),(0.40,0.40)]

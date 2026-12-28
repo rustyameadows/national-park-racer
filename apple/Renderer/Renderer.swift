@@ -338,7 +338,7 @@ final class Renderer {
                 }
                 habitat = try pattern(assets.content.load(cover), code+" • Land cover", size: Int(district.bounds.z)/16, rows: Int(district.bounds.w)/16)
                 canopy = try pattern(assets.content.load(desert), code+" • Scrub and grasses", size: 512)
-                if district.isArizona || district.isCalifornia {
+                if district.isArizona || district.isCalifornia || district.isStaircase {
                     guard let light = $0.manifest.geometry["flanks"] else {
                         throw ParkContentError.invalid("Missing wall light for "+code)
                     }
@@ -461,7 +461,7 @@ final class Renderer {
         let projection = camera.sight?.orthoWidth.map {
             // Fit the entire relief between the near and far planes, from
             // rim to riverbed or from the Coast Ranges to the Pacific.
-            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC"].contains(ground.code) ? 3600 : 1000)
+            studioProjection(width:$0,aspect:aspect,far:["GRCA","PSUR","LEOC","AMPH","HOGB","LCYN","BURR"].contains(ground.code) ? 3600 : 1000)
         } ?? perspective(aspect:aspect,fov:fov)
         let clip = projection*view
         let sun = conditions.light(simd_length_squared(courseSun) > 0.2 ? normalize(courseSun) : normalize(V3(-0.87751,0.43048,0.21134)))
@@ -633,7 +633,8 @@ final class Renderer {
     @discardableResult
     func render(pose: PBPose, camera: Chase, ground: SkullRockGround, descriptor: MTLRenderPassDescriptor,
                 drawable: CAMetalDrawable? = nil, race: RaceSession? = nil, explore: ExploreSession? = nil,
-                seat: Int = 0, postcard: MTLTexture? = nil, pair:MTLCommandBuffer? = nil) throws -> MTLCommandBuffer? {
+                seat: Int = 0, postcard: MTLTexture? = nil, pair:MTLCommandBuffer? = nil,
+                rivalLimit:Float = .infinity) throws -> MTLCommandBuffer? {
         let eyeState = eyes[seat]
         // Each seat retains its own light grid. Switching to the other
         // driver's cached map during a recenter changes whole patches of shade.
@@ -734,7 +735,11 @@ final class Renderer {
         let eye = V3(f.eye.x,f.eye.y,f.eye.z)
         var rivals: [(GPUScene,Frame)] = []
         if let race {
-            for kart in race.karts where kart.driver != actor && kart.visible && simd_distance_squared(kart.position,pos) < 145*145 {
+            // The next arm of the Fold can be 600 m ahead on the road
+            // and only 175 m across the ravine. Cull in survey metres
+            // before the per-seat frustum pass. Depth still tests each rim.
+            let reach = min(rivalLimit, race.route.code == "BURR" ? 560 * Float(race.route.scale) : 145)
+            for kart in race.karts where kart.driver != actor && kart.visible && simd_distance_squared(kart.position,pos) < reach*reach {
                 let entry = kart.driver == self.actor ? (self.maple,self.hubs) : pack[kart.driver]
                 guard let (mesh,wheels) = entry else { continue }
                 rivals.append((mesh,driverFrame(f,kart:kart,hubs:wheels)))
@@ -856,7 +861,9 @@ final class Renderer {
         var footprint = [V4](repeating:.zero,count:25)
         if let race {
             var n = 0
-            for kart in race.karts where kart.visible && kart.pose.lift < 1.65 && simd_distance_squared(kart.position,pos) < 45*45 {
+            let shadowReach:Float = race.route.code == "BURR" ? 560 * Float(race.route.scale):45
+            for kart in race.karts where kart.visible && kart.pose.lift < 1.65 &&
+                simd_distance_squared(kart.position,pos) < shadowReach*shadowReach {
                 let side = normalize(SIMD2(kart.model.columns.0.x,kart.model.columns.0.z))
                 footprint[1+2*n] = V4(kart.position,Float(kart.pose.lift))
                 footprint[2+2*n] = V4(side.x,side.y,-side.y,side.x)

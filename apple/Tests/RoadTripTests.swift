@@ -71,6 +71,7 @@ import GameController
             fatalError("Missing trip catalog or terrain")
         }
         testPad(atlas,trip:1,districts:DesertDistrict.california)
+        testPad(atlas,trip:3,districts:DesertDistrict.staircase)
         testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
         testPad(atlas,trip:8,districts:DesertDistrict.grandCanyon)
         testPad(atlas,trip:9,districts:DesertDistrict.bigBend)
@@ -89,9 +90,9 @@ import GameController
                 if atlas.route != nil {
                     let box=marks[i].box
                     precondition(!box.isEmpty && sheet.contains(box))
-                    if atlas.route==1 {
-                        let place=RoadStudy(rawValue:data.trips[1].stops[i].id)!
-                        precondition(atlas.pins[i].coast==place && place.area.hasSuffix(" · California"))
+                    if let route=atlas.route, route==1 || route==3 {
+                        let place=RoadStudy(rawValue:data.trips[route].stops[i].id)!
+                        precondition(atlas.pins[i].placeStudy==place && place.area.hasSuffix(route==3 ? " · Utah":" · California"))
                         precondition(marks[i].label==place.title && box.height>=44)
                         precondition(!marks.contains(where:{ box.insetBy(dx:-18,dy:-18).contains($0.center) }))
                         precondition(!marks.prefix(i).contains(where:{ $0.box.intersects(box) }))
@@ -137,6 +138,13 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="grand-canyon-country")
             precondition(actions.next.map { Course.all[$0].code }==arizona.dropFirst(i+1).first?.courseCode)
         }
+        let stair=DesertDistrict.staircase
+        precondition(stair.map(\.courseCode)==["BRCA","HOGB","LCYN","BURR"])
+        for (i,d) in stair.enumerated() {
+            let actions=atlas.tripFinish(d.courseCode)
+            precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="grand-staircase")
+            precondition(actions.next.map { Course.all[$0].code }==stair.dropFirst(i+1).first?.courseCode)
+        }
         let coast=DesertDistrict.california
         precondition(coast.map(\.courseCode)==["REDW","MEND","PSUR","LEOC"])
         for (i,d) in coast.enumerated() {
@@ -150,6 +158,7 @@ import GameController
         test(.down,nil); precondition(atlas.index==0)
         test(.back,nil); precondition(!atlas.showingSources)
         var playable=Set<String>(), exploration=Set<String>()
+        var surveyed=Set<RoadStudy>()
         for (i,trip) in data.trips.enumerated() {
             atlas.select(i)
             test(.accept,nil)
@@ -170,6 +179,7 @@ import GameController
                 if let expected=study {
                     guard let survey=atlas.survey else { fatalError("Missing survey for "+stop.name) }
                     precondition(survey.place==expected && atlas.selected.playable)
+                    surveyed.insert(expected)
                     for wide in [false,true] {
                         let (grid,values)=try survey.terrain.unpack(wide:wide)
                         precondition(grid.pitch == (wide ? expected.regionPitch : expected.routePitch))
@@ -185,7 +195,7 @@ import GameController
                             let x=Int((point.x-grid.x0)/grid.pitch), z=Int((point.z-grid.z0)/grid.pitch)
                             precondition((0..<grid.width).contains(x) && (0..<grid.height).contains(z))
                             let code=values[z*grid.width+x] & 32767
-                            let delta=Float(code)/(expected.arizona || expected.california ? 8:expected.ridge ? 10:20)-256-point.y
+                            let delta=Float(code)/(expected.arizona || expected.california || expected.staircase ? 8:expected.ridge ? 10:20)-256-point.y
                             // The ground is above the tunnel and below the viaduct.
                             let bore=expected == .skyline && (805...1300).contains(point.w)
                             let bridges:[ClosedRange<Float>]=[234...375,1015...1160,1248...1393,2018...2445,3000...3115]
@@ -216,9 +226,9 @@ import GameController
             }
             if atlas.route != nil { test(.map,nil) }
         }
-        precondition(playable.count==27 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC"])
+        precondition(playable.count==30 && exploration==["JOTR","OLYM","YOSE","VOGS","AMBO","KELS","ARTD","SHEN","ABBT","LINN","SMKY","AKAK","HILO","HAVO","COCR","BOQU","CHIS","ROSS","ELEN","WACA","BONI","WUPA","GRCA","BALD","MEND","PSUR","LEOC","AMPH","HOGB","LCYN","BURR"])
         test(.rb,nil)
-        precondition(atlas.pins.count==33)
+        precondition(atlas.pins.count==36)
         markers()
         for (i,c) in Course.all.enumerated() {
             atlas.select(i); test(.accept,.race(c.code))
@@ -226,7 +236,7 @@ import GameController
         }
         test(.right,nil)
         markers()
-        precondition(atlas.pins.count==28)
+        precondition(atlas.pins.count==32)
         for (i,p) in atlas.pins.enumerated() {
             atlas.select(i)
             precondition(atlas.directoryRange.contains(i) && atlas.directoryRange.count<=14)
@@ -235,6 +245,7 @@ import GameController
             if atlas.route != nil { test(.back,nil) }
         }
         test(.back,.close)
+        let areas=atlas.pins.count
         let missing=RoadTrips(url:url,surveyURL:nil)
         missing.openTrip(0); missing.select(1); missing.activate()
         precondition(missing.survey==nil && missing.selected.race=="AMBO" && missing.primary=="Quick Race")
@@ -243,6 +254,8 @@ import GameController
         precondition(invalid.survey==nil && invalid.surveyUnavailable)
         let fallback=RoadTrips(url:nil)
         precondition(fallback.section == .races && fallback.pins.count==Course.all.count)
-        print("10 trips, 40 ordered stops, 10 terrain grids, 23 surveys at both scales, 33 races, 27 Explore launches, 28 area entries and offline fallback passed")
+        precondition(surveyed == Set(RoadStudy.allCases))
+        print("\(data.trips.count) trips, \(surveyed.count) surveys at both scales, \(Course.all.count) races, " +
+              "\(exploration.count) Explore launches, \(areas) area entries and offline fallback passed")
     }
 }

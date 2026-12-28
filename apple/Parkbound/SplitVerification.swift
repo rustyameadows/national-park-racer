@@ -68,15 +68,16 @@ private struct SplitPilot {
             throw ParkContentError.invalid("Could not allocate a shared Metal split-screen target")
         }
         let islands=CommandLine.arguments.contains("--island-time")
+        let staircase=CommandLine.arguments.contains("--grand-staircase")
         let coast=CommandLine.arguments.contains("--california")
         let canyon=CommandLine.arguments.contains("--grand-canyon")
         let bend=CommandLine.arguments.contains("--big-bend")
         let blueRidge=CommandLine.arguments.contains("--blue-ridge")
-        if CommandLine.arguments.contains("--stages") || blueRidge || islands || bend || canyon || coast {
+        if CommandLine.arguments.contains("--stages") || blueRidge || islands || bend || canyon || coast || staircase {
             guard !movie, width==3840, height==2160 else {
                 throw ParkContentError.invalid("Stage splits require --split-smoke --stages --4k")
             }
-            let courses = coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):islands ? DesertDistrict.islandTime.map(\.code):blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
+            let courses = staircase ? DesertDistrict.staircase.map(\.courseCode):coast ? DesertDistrict.california.map(\.courseCode):canyon ? DesertDistrict.grandCanyon.map(\.courseCode):bend ? DesertDistrict.bigBend.map(\.code):islands ? DesertDistrict.islandTime.map(\.code):blueRidge ? ["SHEN","LINN","ABBT","GRSM"] : RaceRoute.stages
             for (i,code) in courses.enumerated() {
                 try autoreleasepool {
                     let circuit = !RaceRoute.stages.contains(code)
@@ -298,7 +299,7 @@ private struct SplitPilot {
         }
         print("\(shot.code) • \(Conditions.times[shot.time]) • \(conditions.title) • P\(race.hud.place) and P\(second.place) • \(race.hud.uses + second.uses) badge uses")
         guard finish else { return }
-        let prefix = (CommandLine.arguments.contains("--blue-ridge") || CommandLine.arguments.contains("--island-time") || CommandLine.arguments.contains("--big-bend") || CommandLine.arguments.contains("--grand-canyon") || CommandLine.arguments.contains("--california")) ? shot.code+"-" : ""
+        let prefix = (CommandLine.arguments.contains("--blue-ridge") || CommandLine.arguments.contains("--island-time") || CommandLine.arguments.contains("--big-bend") || CommandLine.arguments.contains("--grand-canyon") || CommandLine.arguments.contains("--california") || CommandLine.arguments.contains("--grand-staircase")) ? shot.code+"-" : ""
         var sawFirst = false
         while !race.complete && frame < 60 * 420 {
             try advance()

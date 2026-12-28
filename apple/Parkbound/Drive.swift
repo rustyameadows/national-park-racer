@@ -279,6 +279,25 @@ extension Chase {
         let seconds = max(0,race.raceTime-end+extra)
         let ease = Float(1-exp(-seconds*1.4))
         var v = Chase.racing(race.karts[seat])
+        if race.route.code == "BURR" {
+            // Let the driver celebrate at the stripe, then cut back to
+            // the line just driven. Jumping to the upper turnout avoids
+            // racing the lens through 700 m of rock in two seconds.
+            let kart=race.karts[seat]
+            let scale=Float(race.route.scale)
+            if seconds<1.36 {
+                let ahead=V3(0.781,0,-0.625), side=V3(0.625,0,0.781)
+                let eye=kart.position+V3(0,2.15+1.15*ease,0)+ahead*(6.78+3.14*ease)+side*ease*2.61
+                v.finishShot=RaceScenic(eye:eye,target:kart.position+V3(0,0.68,0),fov:48)
+            } else {
+                let u=min(1,Float((seconds-1.36)/1.69))
+                let t=u*(2-u)
+                let eye=V3(17644+26*t,32+18*t,3053+18*t)*scale
+                let ray=normalize(V3(0.439+0.04*t,-0.868+0.031*t,-0.882))
+                v.finishShot=RaceScenic(eye:eye,target:eye+ray*200,fov:47-3*t)
+            }
+            return v
+        }
         if race.route.code == "LEOC" {
             // Arrive from the canyon. Stay on the approach side of the
             // bunting as the camera rises and looks down North Beach.

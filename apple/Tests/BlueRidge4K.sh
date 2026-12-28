@@ -25,6 +25,11 @@ elif [[ ${1:-} == --california ]]; then
   series=--california
   park=california
   districts=(BALD MEND PSUR LEOC)
+elif [[ ${1:-} == --grand-staircase ]]; then
+  shift
+  series=--grand-staircase
+  park=staircase
+  districts=(AMPH HOGB LCYN BURR)
 fi
 if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live && ${3:-} != --display-only ) ]]; then
   echo "Usage: $0 Parkbound.app new-output-folder [--live | --display-only]" >&2
@@ -45,7 +50,7 @@ display_pass() {
   pacing() {
     local log="$output/$1-pacing.log"
     shift
-    if [[ $series == --grand-canyon || $series == --california ]]; then
+    if [[ $series == --grand-canyon || $series == --california || $series == --grand-staircase ]]; then
       # Keep every presentation for the timing strips. Show only summaries here.
       "$game" --pacing-smoke "$@" --4k --frame-times | tee "$log" | awk '!/^[0-9]+[.][0-9]+,/'
     else
@@ -79,6 +84,12 @@ MTL_DEBUG_LAYER=1 "$game" --race-smoke "$output/Stages" --stage-tour "$series" -
 "$game" --race-smoke "$output/Stability" "$series" --stability --4k | tee "$output/stability.log"
 /usr/bin/python3 -B apple/Tests/test-stability.py "$output/Stability/stability.json" "$series" --4k
 
+if [[ $series == --grand-staircase ]]; then
+  "$game" --race-smoke "$output/Fold" --course BURR --fold-sightline --4k | tee "$output/fold.log"
+  "$review" "$output/Fold" --frames BURR-TwoTurns
+  "$game" --region-smoke "$output/Dawn" --district LCYN --daybreak --4k | tee "$output/dawn.log"
+  "$review" "$output/Dawn" --frames Camp Tent Above Lantern Horizon Henry Pennell Morning Pan Sunrise
+fi
 for code in "${districts[@]}"; do
   "$game" --region-smoke "$output/$code" --district "$code" --4k --weather --stability --profile \
     --viewpoints "web/gpu/parks/$park/cameras.json" | tee "$output/$code.log"
@@ -86,7 +97,7 @@ for code in "${districts[@]}"; do
   /usr/bin/python3 -B apple/Tests/test-stability.py "$output/$code/stability.json" --district "$code" --4k
   "$game" --region-smoke "$output/$code-ranger" --district "$code" --4k --ranger
   "$review" "$output/$code-ranger" --frames Letter Search Found Station Returned
-  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california ]]; then
+  if [[ $series == --island-time || $series == --big-bend || $series == --grand-canyon || $series == --california || $series == --grand-staircase ]]; then
     angles=bible/measurements/island-views.json
     if [[ $series != --island-time ]]; then angles=web/gpu/parks/$park/cameras.json; fi
     target="$output/Angles/$code"

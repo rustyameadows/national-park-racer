@@ -39,10 +39,10 @@ import SwiftUI
             if !ok { throw ParkContentError.invalid("Menu test failed · "+test) }
         }
         let uhd=CommandLine.arguments.contains("--4k")
-        func capture(_ name:String, small:Bool = false) throws {
+        func render<Content:View>(_ content:Content,_ name:String,small:Bool=false) throws {
             let w:CGFloat = uhd ? 1920:small ? 720:1180, h:CGFloat = uhd ? 1080:small ? 460:736
             let scale:CGFloat = uhd ? 2:1.5
-            let view = Overlay(state:state).frame(width:w,height:h)
+            let view = content.frame(width:w,height:h)
                 .environment(\.colorScheme,.dark).environment(\.displayScale,scale)
             let renderer = ImageRenderer(content:view)
             renderer.scale = scale
@@ -52,11 +52,50 @@ import SwiftUI
             }
             try data.write(to:output.appendingPathComponent(name+".png"))
         }
+        func capture(_ name:String,small:Bool=false) throws {
+            try render(Overlay(state:state),name,small:small)
+        }
         func verifyTrip(_ series:[DesertDistrict]) throws {
             sample() // Start from a released controller, including standalone series checks.
             let districts=series.map(\.code)
             let codes=series.map(\.courseCode)
-            let name=series[0].isCalifornia ? "California Dreamin’":series[0].isArizona ? "Grand Canyon Country":series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
+            for d in series {
+                let board=Outings()
+                board.panel = .passport
+                board.cards=Freestyle(park:d.code,defaults:nil).cards
+                let width=d.stops>10 ? 6:5
+                try check(board.stampColumns==width && board.cards.count==d.stops,"Passport columns "+d.code)
+                for i in board.cards.indices {
+                    board.stamp=i
+                    board.input(.down)
+                    try check(board.stamp==(i+width<d.stops ? i+width:i%width),"Passport down "+d.code)
+                    board.input(.up)
+                    try check(board.stamp==i,"Passport up "+d.code)
+                    if d.isStaircase {
+                        try check(RangerStamp.hasArtwork(board.cards[i].id),"Missing icon "+board.cards[i].id)
+                    }
+                }
+            }
+            if series.first?.isStaircase == true && uhd {
+                // Artwork proof, without creating a fictitious save or scores.
+                let art=VStack(alignment:.leading,spacing:72) {
+                    ForEach(series,id:\.code) { d in
+                        let goals=Freestyle.goals(for:d.code)
+                        VStack(alignment:.leading,spacing:25) {
+                            Text(d.name+"    /    "+d.park).font(.custom("Lato-HeavyItalic",size:34))
+                                .foregroundStyle(Color(red:0.04,green:0.21,blue:0.18))
+                            HStack(spacing:10) {
+                                ForEach(goals.indices,id:\.self) { i in
+                                    RangerStamp(id:goals[i].id,number:i+1).frame(width:94,height:94)
+                                }
+                            }
+                        }
+                    }
+                }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                    .background(Color(red:1,green:0.975,blue:0.873))
+                try render(art,"Staircase Stamps")
+            }
+            let name=series[0].isStaircase ? "The Grand Staircase":series[0].isCalifornia ? "California Dreamin’":series[0].isArizona ? "Grand Canyon Country":series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
             state.wantsPad=false
             state.outings.panel=nil
             state.victory=false
@@ -132,6 +171,7 @@ import SwiftUI
             try check(state.tripLeg(state.opening)==nil,"Studio loading")
             state.screen(.desk)
         }
+        if CommandLine.arguments.contains("--grand-staircase") { try verifyTrip(DesertDistrict.staircase); return }
         if CommandLine.arguments.contains("--california") { try verifyTrip(DesertDistrict.california); return }
         if CommandLine.arguments.contains("--grand-canyon") { try verifyTrip(DesertDistrict.grandCanyon); return }
         if CommandLine.arguments.contains("--big-bend") { try verifyTrip(DesertDistrict.bigBend); return }
@@ -153,26 +193,30 @@ import SwiftUI
         state.outings.panel = .roads
         try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
         try capture("United States")
-        var available=0
+        let catalogStops=road.catalog?.trips.flatMap(\.stops) ?? []
+        let races=catalogStops.compactMap { $0.race ?? RoadStudy(rawValue:$0.id)?.code }
+        let visits=Set(catalogStops.compactMap { $0.explore ?? RoadStudy(rawValue:$0.id)?.code })
+        var available=[String]()
         for i in 0..<10 {
             road.select(i); road.input(.accept)
             try check(road.route == i && road.pins.count == 4,"regional itinerary")
             try capture(String(format:"Trip %02d",i+1))
-            if road.selected.coast != nil && uhd {
+            if let study=road.selected.placeStudy, uhd {
+                let region=study.staircase ? "Staircase":"California"
                 road.input(.rt)
-                try check(road.showingSources,"California map credits")
-                try capture("California-Sources")
+                try check(road.showingSources,region+" map credits")
+                try capture(region+"-Sources")
                 road.input(.back)
-                try check(!road.showingSources && road.route==i,"Return from California credits")
+                try check(!road.showingSources && road.route==i,"Return from "+region+" credits")
                 road.select(3)
-                try capture("California-North-Beach")
+                try capture(study.staircase ? "Staircase-Switchbacks":"California-North-Beach")
             }
             for j in 0..<4 {
                 road.select(j); destination=nil
                 let chosen=road.selected
                 road.input(.west)
                 try check(destination == chosen.race.map(RoadAction.race),"race gate")
-                if chosen.race != nil { available+=1 }
+                if let code=chosen.race { available.append(code) }
                 destination=nil; road.input(.north)
                 try check(destination == chosen.explore.map(RoadAction.explore),"Explore gate")
                 if uhd, road.study(at:j) != nil {
@@ -206,7 +250,7 @@ import SwiftUI
             }
             road.input(.back)
         }
-        try check(available == 27,"existing races on itineraries")
+        try check(available==races && Set(races).isSubset(of:Set(Course.all.map(\.code))),"existing races on itineraries")
         road.input(.right)
         try check(road.pins.count == Course.all.count && road.section == .races,"Quick Race")
         try capture("Quick Race")
@@ -214,10 +258,11 @@ import SwiftUI
             road.select(i); road.input(.accept)
             try check(destination == .race(Course.all[i].code),"available course")
         }
-        try check(road.selected.race=="LEOC" && road.directoryRange.contains(road.index),"Last race off screen")
-        try capture("Leo Carrillo on the race map")
+        try check(road.selected.race=="BURR" && road.directoryRange.contains(road.index),"Last race off screen")
+        try capture("Burr Trail on the race map")
         road.input(.right)
-        try check(road.pins.count == 28 && road.pins.filter({ $0.explore != nil }).count == 27,"Explore areas")
+        try check(road.pins.count == visits.count+1 && Set(road.pins.compactMap(\.explore))==visits &&
+                  road.pins.contains(where: { $0.explore==nil && $0.race=="YELL" }),"Explore areas")
         try capture("Explore areas")
         road.select(1)
         try check(road.selected.explore == "VOGS","Southern Utah available")
@@ -234,8 +279,8 @@ import SwiftUI
             road.input(.west)
             try check(destination == .race(d.courseCode),"Race launch from map")
         }
-        try check(road.selected.explore=="LEOC" && road.directoryRange.contains(road.index),"Last area off screen")
-        try capture("Leo Carrillo on the Explore map")
+        try check(road.selected.explore=="BURR" && road.directoryRange.contains(road.index),"Last area off screen")
+        try capture("Burr Trail on the Explore map")
         road.reset(); road.onAction = { _ in }
         state.outings.panel = .activities
         try capture("Activities")

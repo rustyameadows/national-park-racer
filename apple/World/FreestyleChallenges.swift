@@ -451,6 +451,82 @@ extension Freestyle {
         stamp("psur-across-little-sur","Across Little Sur","Enter the river crossing from the north.",.boostJump,[1014.337,1470.494],74),
         stamp("psur-pacific-roll","Pacific Roll","Leave Rocky Point along Coast Highway.",.roll,[-1298.887,-6430.076],74),
     ]
+    static let amphGoals: [Goal] = [
+        stamp("amph-curtain-call","Curtain Call","Start on the return loop at Sunset Point.",.salute,[-144.952,-169.694],42),
+        stamp("amph-tap-the-hammer","Tap the Hammer","Line up on the road above Thor’s Hammer.",.roll,[-126.117,-171.139],39),
+        stamp("amph-between-the-fins","Between the Fins","Leave the Wall Street trailhead on the rim loop.",.boostJump,[-101.168,-191.056],43),
+        stamp("amph-two-for-two","Two for Two","Link the two landings before leaving the loop.",.double,[-98.199,-217.266],67),
+        stamp("amph-east-of-dawn","East of Dawn","Take off beside the Sunrise Point path.",.air,[135.747,-1135.891],49),
+        stamp("amph-queens-spin","Queen’s Spin","Face along the upper lane at Queen’s Garden.",.flip,[134.174,-1251.73],70),
+        stamp("amph-pink-slip","Pink Slip","Sweep around the Inspiration Point apron.",.drift,[-410.037,714.954],44),
+        stamp("amph-point-to-point","Point to Point","Slide into the bend at Bryce Point.",.drift,[802.971,1976.923],43),
+        stamp("amph-open-window","Open Window","Leave the Wall of Windows stop along the rim.",.sprint,[808.422,2020.335],66),
+        stamp("amph-peekaboo","Peekaboo","Catch the gap on the way back to the lodge.",.salute,[786.09,1971.883],54),
+        stamp("amph-pine-needle","Pine Needle","Jump past the lodge steps.",.longJump,[-215.18,-606.174],54),
+        stamp("amph-fairy-dust","Fairy Dust","Lift off beside the Fairyland trailhead.",.roll,[1666.113,-3040.534],51),
+        stamp("amph-rim-shot","Rim Shot","Leave the Rim Trail stop on the return road.",.boostJump,[-410.511,743.826],54),
+        stamp("amph-southern-exposure","Southern Exposure","Build speed on the run to Bryce Point.",.sprint,[-659.432,-1134.152],90),
+        stamp("amph-fairy-ring","Fairy Ring","Start at the turn onto Fairyland Road.",.combo,[255.096,-3241.744],88),
+        stamp("amph-lodge-keys","Lodge Keys","Link two boosts along the lodge road.",.shifts,[-579.276,-1377.961],91),
+        stamp("amph-end-to-end","End to End","Take the first two jumps on the southbound drive.",.double,[328.651,-3648.955],91),
+    ]
+    static let hogbGoals: [Goal] = [
+        stamp("hogb-knife-edge","Knife Edge","Keep the kart above the stripe on the high ridge.",.roll,[-16496.778,4887.296],68),
+        stamp("hogb-river-runner","River Runner","Gather speed on the bridge approach.",.sprint,[-16730.791,11046.598],89),
+        stamp("hogb-red-bank","Red Bank","Slide through the turn at the river trailhead.",.drift,[-16949.951,10948.727],47),
+        stamp("hogb-through-the-arch","Through the Arch","Jump on the approach to the Natural Bridge walk.",.salute,[-16961.241,10920.375],45),
+        stamp("hogb-gold-rush","Gold Rush","Launch under the Calf Creek cottonwoods.",.boostJump,[-16551.791,9021.027],55),
+        stamp("hogb-swing-shift","Swing Shift","Take off beside the footbridge approach.",.air,[-16381.867,8883.425],55),
+        stamp("hogb-plunge-pool","Plunge Pool","Use the road at the Lower Falls trailhead.",.flip,[-16409.859,8795.179],63),
+        stamp("hogb-high-gear","High Gear","Pulse the boost twice on the climb.",.shifts,[-15430.507,7453.846],92),
+        stamp("hogb-white-caps","White Caps","Link two landings between the sandstone domes.",.double,[-16425.533,4976.246],94),
+        stamp("hogb-no-shoulder","No Shoulder","Weave down the middle of the East rim approach.",.slalom,[-16544.845,4773.28],67),
+        stamp("hogb-saddle-up","Saddle Up","Use the stretch before the final ridge.",.longJump,[-17147.293,3627.686],77),
+        stamp("hogb-high-dive","High Dive","Launch from the Upper Falls pullout.",.salute,[-18489.894,1676.215],44),
+        stamp("hogb-boulder-dash","Boulder Dash","Take off along the main road through Boulder.",.sprint,[-17531.793,-2922.524],84),
+        stamp("hogb-crest-to-crest","Crest to Crest","Build a line on the first stretch out of the valley.",.combo,[-16535.621,11253.754],97),
+        stamp("hogb-back-to-earth","Back to Earth","Turn into the downhill road towards the creek.",.drift,[-17100.08,3815.019],67),
+        stamp("hogb-around-the-bend","Around the Bend","Jump on the drive from the saddle to Boulder.",.roll,[-18221.256,1982.021],73),
+        stamp("hogb-cross-country","Cross Country","Start on the byway at Across the Staircase.",.flip,[-19455.859,14431.888],84),
+    ]
+    static let lcynGoals: [Goal] = [
+        stamp("lcyn-red-ribbon","Red Ribbon","Follow the unpainted road inside the canyon.",.flip,[-6842.766,1648.255],76),
+        stamp("lcyn-deer-crossing","Deer Crossing","Use the through road beside Deer Creek.",.salute,[-11333.673,2308.673],52),
+        stamp("lcyn-round-the-gulch","Round the Gulch","Set up on the sweeping bend into the canyon.",.drift,[-7466.792,2050.131],64),
+        stamp("lcyn-call-and-response","Call and Response","Take off at the Singing Canyon turnout.",.air,[-6441.194,1143.485],53),
+        stamp("lcyn-under-cover","Under Cover","Launch from the road beneath the dark alcove.",.boostJump,[-4230.82,-659.213],65),
+        stamp("lcyn-wall-to-wall","Wall to Wall","Carve across the road below the Wingate wall.",.slalom,[-3610,-1934.535],67),
+        stamp("lcyn-twin-towers","Twin Towers","Link two jumps before the last enclosed turn.",.double,[-1438.419,-4371.292],88),
+        stamp("lcyn-daylight","Daylight","Pick up speed as the canyon opens out.",.sprint,[-573.632,-5267.149],88),
+        stamp("lcyn-rise-and-shine","Rise and Shine","Give the tent a wave from the camp road.",.salute,[410.621,-5132.887],50),
+        stamp("lcyn-wolverine","Wolverine","Follow the gravel spur away from the junction.",.roll,[533.565,-5291.964],69),
+        stamp("lcyn-wash-out","Wash Out","Use the straight at Wolverine Wash.",.longJump,[1830.984,-4382.772],63),
+        stamp("lcyn-painted-circle","Painted Circle","Link a line on the open bench by Circle Cliffs.",.combo,[8963.495,-3752.667],90),
+        stamp("lcyn-high-five","High Five","Flip with the Henry Mountains in front of you.",.flip,[12852.2,1477.77],73),
+        stamp("lcyn-sound-barrier","Sound Barrier","Build speed at the start of Through Long Canyon.",.sprint,[-7466.792,2050.131],89),
+        stamp("lcyn-deer-leap","Deer Leap","Take off on the road out of Boulder.",.longJump,[-17056.584,-2917.872],70),
+        stamp("lcyn-bed-roll","Bed Roll","Start the drive back to the tent with a roll.",.roll,[2544.822,-4854.464],69),
+        stamp("lcyn-wide-open","Wide Open","Build a line at the start of Out to the Fold.",.combo,[4949.572,-5855.46],90),
+    ]
+    static let burrGoals: [Goal] = [
+        stamp("burr-over-the-fold","Over the Fold","Use the first stretch along the lip.",.boostJump,[17764.624,3140.038],60),
+        stamp("burr-big-sky","Big Sky","Take off against the Henry skyline.",.air,[13559.544,1660.726],69),
+        stamp("burr-hoofprint","Hoofprint","Slide along the first gravel bend on Upper Muley Road.",.drift,[16386.765,2218.857],63),
+        stamp("burr-muley-twist","Muley Twist","Launch from the turnaround above the wash.",.roll,[15899.429,-644.288],53),
+        stamp("burr-strike-a-pose","Strike a Pose","Take off on the overlook approach.",.salute,[15943.403,-578.215],45),
+        stamp("burr-first-return","First Return","Start the slide on the first return arm.",.drift,[17635.533,2782.088],59),
+        stamp("burr-double-back","Double Back","Link two jumps above the lower road.",.double,[17758.192,2767.782],72),
+        stamp("burr-low-gear","Low Gear","Make the jump on the way back up the slope.",.boostJump,[17946.898,2860.157],64),
+        stamp("burr-thread-the-needle","Thread the Needle","Weave along the floor of the east narrows.",.slalom,[18046.348,2811.686],68),
+        stamp("burr-northbound-dust","Northbound Dust","Boost along the valley road north of the junction.",.sprint,[18860.799,2144.012],86),
+        stamp("burr-surprise-landing","Surprise Landing","Stay on the road at Surprise Canyon.",.flip,[20949.734,4060.379],74),
+        stamp("burr-ranger-slide","Ranger Slide","Kick up gravel on the road at Headquarters Canyon.",.drift,[21559.863,4676.764],55),
+        stamp("burr-postage-paid","Postage Paid","Leave The Post with a wave.",.salute,[21907.652,5442.164],48),
+        stamp("burr-down-payment","Down Payment","Start a line on the west side of the Fold.",.combo,[14882.808,1801.611],98),
+        stamp("burr-hill-climber","Hill Climber","Pulse the boost twice at the foot of the climb.",.shifts,[18541.365,2402.823],90),
+        stamp("burr-valley-floor","Valley Floor","Follow the road north along the Fold.",.longJump,[18858.322,2282.448],70),
+        stamp("burr-last-look","Last Look","Wave on the return drive across the Staircase.",.salute,[21550.754,4670.598],43),
+    ]
     static let leocGoals: [Goal] = [
         stamp("leoc-park-turn","Park Turn","Follow the park entrance road away from the highway.",.drift,[-400.97,1971.226],54),
         stamp("leoc-over-the-ridge","Over the Ridge","Start above the canyon on Upper Mulholland.",.longJump,[4121.788,-2417.322],81),
@@ -496,6 +572,10 @@ extension Freestyle {
         case "BALD": baldGoals
         case "MEND": mendGoals
         case "PSUR": psurGoals
+        case "AMPH": amphGoals
+        case "HOGB": hogbGoals
+        case "LCYN": lcynGoals
+        case "BURR": burrGoals
         case "LEOC": leocGoals
         case "JOTR","SKUL","JUMB": goals
         default: []

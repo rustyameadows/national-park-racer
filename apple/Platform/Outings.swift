@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum OutingAction: Equatable {
-    case roads, activities, passport, album, cases, guide, roam, toggle, close
+    case roads, activities, passport, album, cases, guide, roam, toggle, close, sunrise
     case replay, retry, mark, bank, locate, clear
 }
 
@@ -13,7 +13,12 @@ enum OutingAction: Equatable {
     var replay = FreestyleReplay()
     var cards: [FreestyleCard] = []
     var index = 0
+    var atCamp = false {
+        didSet { if !atCamp && index==list.count { index=0 } }
+    }
+    var campSelected:Bool { atCamp && index==list.count }
     var stamp = 0
+    var stampColumns: Int { (11...18).contains(cards.count) ? 6:5 }
     var fixed = false
     var revealed = false
     var tip = ""
@@ -40,10 +45,11 @@ enum OutingAction: Equatable {
         if key == .back || key == .menu { act(.close); return }
         if panel == .activities {
             switch key {
-            case .up,.down: index = (index+3)%6
-            case .right,.rb: index = (index+1)%6
-            case .left,.lb: index = (index+5)%6
-            case .accept: act(list[index].action)
+            case .up: index = campSelected ? 3:atCamp && index<3 ? list.count:(index+3)%6
+            case .down: index = campSelected ? 0:atCamp && index>=3 ? list.count:(index+3)%6
+            case .right,.rb: index = campSelected ? 0:(index+1)%6
+            case .left,.lb: index = campSelected ? 5:(index+5)%6
+            case .accept: act(campSelected ? .sunrise:list[index].action)
             case .west: act(.mark)
             case .north: act(.retry)
             case .map: act(.roam)
@@ -58,8 +64,15 @@ enum OutingAction: Equatable {
                 if revealed || cards[stamp].unlocked { act(.locate) } else { revealed = true }
             case .west: revealed.toggle()
             case .right,.left,.up,.down:
-                let delta = key == .right ? 1 : key == .left ? -1 : key == .up ? -5:5
-                stamp = (stamp+cards.count+delta)%cards.count
+                if key == .up || key == .down {
+                    // Wrap within this column, including a partial last row.
+                    let col=stamp%stampColumns
+                    let last=col+((cards.count-1-col)/stampColumns)*stampColumns
+                    if key == .up { stamp=stamp==col ? last:stamp-stampColumns }
+                    else { stamp=stamp==last ? col:stamp+stampColumns }
+                } else {
+                    stamp=(stamp+cards.count+(key == .right ? 1:-1))%cards.count
+                }
                 revealed = false
             default: break
             }
@@ -121,10 +134,23 @@ struct OutingMenu: View {
                     VStack(alignment:.leading,spacing:8) {
                         Text("FREE ROAM").font(type(15)).tracking(1.4).foregroundStyle(mint)
                         Text(state.explore?.stop.title ?? "Park road").font(outingItalic(36))
-                        Text("Take a detour. Find a jump. Stop for a photo.").font(type(19))
+                        if outing.atCamp {
+                            Text("Slickrock camp   ·   First light over the Henry Mountains").font(type(19))
+                        } else {
+                            Text("Take a detour. Find a jump. Stop for a photo.").font(type(19))
+                        }
                     }
                     Spacer()
-                    link(.roam,state.pad ? state.buttonLabel(.map):"Space","Keep exploring",primary:true)
+                    if outing.atCamp {
+                        Button { outing.act(.sunrise) } label: {
+                            Label("Wake for sunrise",systemImage:"sunrise.fill").font(outingItalic(24))
+                                .padding(.horizontal,22).frame(height:56)
+                                .foregroundStyle(outing.campSelected ? pine:bone)
+                                .background(outing.campSelected ? wheat:fern,in:RoundedRectangle(cornerRadius:15))
+                        }.onHover { if $0 { outing.index=outing.list.count } }
+                    } else {
+                        link(.roam,state.pad ? state.buttonLabel(.map):"Space","Keep exploring",primary:true)
+                    }
                 }.padding(26)
             }.frame(height:199).clipShape(RoundedRectangle(cornerRadius:21))
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:14),count:3),spacing:14) {
@@ -167,33 +193,34 @@ struct OutingMenu: View {
     private var stamps: some View {
         HStack(spacing:23) {
             if !outing.cards.isEmpty {
+                let compact=outing.stampColumns==6 && outing.cards.count>12
+                let banner:CGFloat=compact ? 132:173
                 VStack(alignment:.leading,spacing:7) {
                     HStack {
                         Text(state.district?.park.uppercased() ?? "JOSHUA TREE").tracking(1.7)
                         Spacer()
                         Text("\(outing.score.discovered) / \(outing.cards.count)").monospacedDigit()
-                    }.font(type(16)).padding(.horizontal,14).foregroundStyle(fern)
+                    }.font(type(16)).lineLimit(1).minimumScaleFactor(0.73).padding(.horizontal,10).foregroundStyle(fern)
                     if let district=state.district, let atlas=state.parkAtlas, atlas.stops.indices.contains(outing.stamp) {
                         let stop=atlas.stops[outing.stamp]
                         ZStack(alignment:.bottomLeading) {
                             artwork("\(district.code)-\(stop.i).webp").resizable().scaledToFill()
-                                .frame(width:527,height:173).clipped()
+                                .frame(width:527,height:banner).clipped()
                             LinearGradient(colors:[pine.opacity(0.06),pine.opacity(0.88)],startPoint:.center,endPoint:.bottom)
                             HStack(alignment:.lastTextBaseline) {
-                                Text(stop.name).font(outingItalic(29))
+                                Text(stop.name).font(outingItalic(29)).lineLimit(2).minimumScaleFactor(0.73)
                                 Spacer()
-                                Text(district.name.uppercased()).font(type(13)).tracking(1.4).foregroundStyle(wheat)
+                                Text(district.name.uppercased()).font(type(13)).tracking(1.4).foregroundStyle(wheat).lineLimit(2).multilineTextAlignment(.trailing)
                             }.padding(16)
-                        }.frame(width:527,height:173).clipShape(RoundedRectangle(cornerRadius:14))
+                        }.frame(width:527,height:banner).clipShape(RoundedRectangle(cornerRadius:14))
                     }
-                    let columns=state.district != nil && outing.cards.count>10 ? 6:5
-                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:columns),spacing:4) {
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:outing.stampColumns),spacing:4) {
                         ForEach(outing.cards.indices,id:\.self) { i in
                             let card = outing.cards[i]
                             Button {
                                 if outing.stamp == i { outing.input(.accept) }
                                 else { outing.stamp = i; outing.revealed = false; outing.tip = "" }
-                            } label: { medallion(i,card) }
+                            } label: { medallion(i,card,compact:compact) }
                             .accessibilityLabel(card.unlocked ? card.title:"Stamp \(i+1)")
                         }
                     }
@@ -237,20 +264,21 @@ struct OutingMenu: View {
             }.padding(28).frame(maxWidth:.infinity).frame(height:468).background(fern,in:RoundedRectangle(cornerRadius:18))
         }
     }
-    private func medallion(_ i:Int,_ card:FreestyleCard) -> some View {
+    private func medallion(_ i:Int,_ card:FreestyleCard,compact:Bool) -> some View {
+        let diameter:CGFloat=compact ? 70:82
         let selected = outing.stamp == i
         return ZStack {
             if card.unlocked {
                 RangerStamp(id:card.id,number:i+1)
-                    .frame(width:82,height:82)
+                    .frame(width:diameter,height:diameter)
                     .rotationEffect(.degrees(Double((i*11)%15)-7))
             } else {
                 StampOutline(family:StampDesign(card.id).family)
                     .stroke(fern.opacity(selected ? 0.66:0.26),style:StrokeStyle(lineWidth:2,dash:[4.5,3.6]))
-                    .frame(width:72,height:72)
+                    .frame(width:diameter-10,height:diameter-10)
                 Text(String(format:"%02d",i+1)).font(outingItalic(23)).foregroundStyle(pine.opacity(selected ? 1:0.52))
             }
-        }.frame(maxWidth:.infinity).frame(height:94)
+        }.frame(maxWidth:.infinity).frame(height:compact ? 79:94)
             .background(selected ? wheat:.clear,in:RoundedRectangle(cornerRadius:16))
             .contentShape(Rectangle())
     }
@@ -262,12 +290,81 @@ private struct StampDesign {
     let symbol: String
     let family: Int
     let ink: Color
+    var sign: UtahSign? { symbol.hasPrefix("utah.") ? UtahSign(rawValue:String(symbol.dropFirst(5))):nil }
     init(_ id:String) {
         let rust = Color(red:0.66,green:0.235,blue:0.114)
         let blue = Color(red:0.115,green:0.32,blue:0.45)
         let plum = Color(red:0.42,green:0.235,blue:0.33)
         let cedar = Color(red:0.38,green:0.30,blue:0.115)
         switch id {
+        case "amph-curtain-call":           (symbol,family,ink) = ("hands.clap.fill",0,rust)
+        case "amph-tap-the-hammer":         (symbol,family,ink) = ("utah.hammer",3,cedar)
+        case "amph-between-the-fins":       (symbol,family,ink) = ("bolt.fill",1,plum)
+        case "amph-two-for-two":            (symbol,family,ink) = ("arrow.2.squarepath",3,fern)
+        case "amph-east-of-dawn":           (symbol,family,ink) = ("sunrise.fill",1,blue)
+        case "amph-queens-spin":            (symbol,family,ink) = ("crown.fill",4,rust)
+        case "amph-pink-slip":              (symbol,family,ink) = ("wind",1,rust)
+        case "amph-point-to-point":         (symbol,family,ink) = ("location.north.fill",4,cedar)
+        case "amph-open-window":            (symbol,family,ink) = ("rectangle.split.2x2",2,plum)
+        case "amph-peekaboo":               (symbol,family,ink) = ("eye.fill",4,fern)
+        case "amph-pine-needle":            (symbol,family,ink) = ("tree.fill",2,blue)
+        case "amph-fairy-dust":             (symbol,family,ink) = ("sparkles",0,rust)
+        case "amph-rim-shot":               (symbol,family,ink) = ("mountain.2.fill",2,rust)
+        case "amph-southern-exposure":      (symbol,family,ink) = ("sun.max.fill",0,cedar)
+        case "amph-fairy-ring":             (symbol,family,ink) = ("circle.hexagongrid.fill",3,plum)
+        case "amph-lodge-keys":             (symbol,family,ink) = ("key.fill",0,fern)
+        case "amph-end-to-end":             (symbol,family,ink) = ("arrow.left.and.right",3,blue)
+        case "hogb-knife-edge":             (symbol,family,ink) = ("utah.ridge",2,rust)
+        case "hogb-river-runner":           (symbol,family,ink) = ("water.waves",4,cedar)
+        case "hogb-red-bank":               (symbol,family,ink) = ("arrow.uturn.backward",2,plum)
+        case "hogb-through-the-arch":       (symbol,family,ink) = ("utah.bridge",0,fern)
+        case "hogb-gold-rush":              (symbol,family,ink) = ("leaf.fill",2,blue)
+        case "hogb-swing-shift":            (symbol,family,ink) = ("arrow.left.arrow.right",0,rust)
+        case "hogb-plunge-pool":            (symbol,family,ink) = ("utah.falls",3,rust)
+        case "hogb-high-gear":              (symbol,family,ink) = ("gearshape.fill",0,cedar)
+        case "hogb-white-caps":             (symbol,family,ink) = ("cloud.fill",3,plum)
+        case "hogb-no-shoulder":            (symbol,family,ink) = ("point.topleft.down.to.point.bottomright.curvepath.fill",1,fern)
+        case "hogb-saddle-up":              (symbol,family,ink) = ("arrow.up.forward",3,blue)
+        case "hogb-high-dive":              (symbol,family,ink) = ("arrow.down.right",1,rust)
+        case "hogb-boulder-dash":           (symbol,family,ink) = ("hare.fill",4,rust)
+        case "hogb-crest-to-crest":         (symbol,family,ink) = ("mountain.2.fill",1,cedar)
+        case "hogb-back-to-earth":          (symbol,family,ink) = ("arrow.down.to.line",4,plum)
+        case "hogb-around-the-bend":        (symbol,family,ink) = ("arrow.uturn.right",2,fern)
+        case "hogb-cross-country":          (symbol,family,ink) = ("map.fill",4,blue)
+        case "lcyn-red-ribbon":             (symbol,family,ink) = ("flag.fill",3,rust)
+        case "lcyn-deer-crossing":          (symbol,family,ink) = ("pawprint.fill",1,cedar)
+        case "lcyn-round-the-gulch":        (symbol,family,ink) = ("arrow.triangle.2.circlepath",3,plum)
+        case "lcyn-call-and-response":      (symbol,family,ink) = ("waveform",1,fern)
+        case "lcyn-under-cover":            (symbol,family,ink) = ("umbrella.fill",4,blue)
+        case "lcyn-wall-to-wall":           (symbol,family,ink) = ("arrow.left.and.right",1,rust)
+        case "lcyn-twin-towers":            (symbol,family,ink) = ("pause.fill",4,rust)
+        case "lcyn-daylight":               (symbol,family,ink) = ("sun.max.fill",2,cedar)
+        case "lcyn-rise-and-shine":         (symbol,family,ink) = ("utah.firstLight",4,plum)
+        case "lcyn-wolverine":              (symbol,family,ink) = ("hare.fill",2,fern)
+        case "lcyn-wash-out":               (symbol,family,ink) = ("water.waves",0,blue)
+        case "lcyn-painted-circle":         (symbol,family,ink) = ("paintpalette.fill",2,rust)
+        case "lcyn-high-five":              (symbol,family,ink) = ("hand.raised.fill",0,rust)
+        case "lcyn-sound-barrier":          (symbol,family,ink) = ("bolt.fill",3,cedar)
+        case "lcyn-deer-leap":              (symbol,family,ink) = ("leaf.fill",0,plum)
+        case "lcyn-bed-roll":               (symbol,family,ink) = ("utah.tent",3,fern)
+        case "lcyn-wide-open":              (symbol,family,ink) = ("bird.fill",1,blue)
+        case "burr-over-the-fold":          (symbol,family,ink) = ("square.stack.3d.up.fill",4,rust)
+        case "burr-big-sky":                (symbol,family,ink) = ("cloud.sun.fill",2,cedar)
+        case "burr-hoofprint":              (symbol,family,ink) = ("pawprint.fill",0,plum)
+        case "burr-muley-twist":            (symbol,family,ink) = ("arrow.triangle.swap",2,fern)
+        case "burr-strike-a-pose":          (symbol,family,ink) = ("camera.fill",0,blue)
+        case "burr-first-return":           (symbol,family,ink) = ("arrow.uturn.right",3,rust)
+        case "burr-double-back":            (symbol,family,ink) = ("utah.turns",0,rust)
+        case "burr-low-gear":               (symbol,family,ink) = ("gearshape.fill",3,cedar)
+        case "burr-thread-the-needle":      (symbol,family,ink) = ("scope",1,plum)
+        case "burr-northbound-dust":        (symbol,family,ink) = ("location.north.fill",3,fern)
+        case "burr-surprise-landing":       (symbol,family,ink) = ("sparkles",1,blue)
+        case "burr-ranger-slide":           (symbol,family,ink) = ("shield.fill",4,rust)
+        case "burr-postage-paid":           (symbol,family,ink) = ("envelope.fill",1,rust)
+        case "burr-down-payment":           (symbol,family,ink) = ("arrow.down.to.line",4,cedar)
+        case "burr-hill-climber":           (symbol,family,ink) = ("chevron.up.2",2,plum)
+        case "burr-valley-floor":           (symbol,family,ink) = ("mountain.2.fill",4,fern)
+        case "burr-last-look":              (symbol,family,ink) = ("binoculars.fill",2,blue)
         case "north-rim":     (symbol,family,ink) = ("hand.raised.fill",4,rust)
         case "sixty-six":     (symbol,family,ink) = ("road.lanes",3,blue)
         case "cinder-road":   (symbol,family,ink) = ("flame.fill",2,rust)
@@ -371,7 +468,64 @@ private struct StampOutline: Shape {
     }
 }
 
-private struct RangerStamp: View {
+// Single-color marks stay legible on both the 50 pt live toast and the
+// full-size passport. The number, ink, and border come from RangerStamp.
+private enum UtahSign:String,Shape {
+    case hammer, ridge, bridge, falls, firstLight, tent, turns
+    func path(in rect:CGRect) -> Path {
+        var p=Path()
+        func v(_ x:CGFloat,_ y:CGFloat)->CGPoint { CGPoint(x:x,y:y) }
+        func edge(_ points:[CGPoint]) {
+            p.addLines(points)
+            p.closeSubpath()
+        }
+        switch self {
+        case .hammer:
+            edge([v(6,31),v(10,27),v(11,21),v(14,16),v(13,11),v(9,10),v(7,5),v(9,2),
+                  v(21,1),v(24,4),v(23,9),v(18,11),v(17,17),v(20,23),v(21,27),v(26,31)])
+        case .ridge:
+            edge([v(2,30),v(12,11),v(15,6),v(14,2),v(18,2),v(20,7),v(19,11),v(30,30)])
+            edge([v(14,28),v(18,28),v(17,21),v(15,21)])
+            edge([v(15,18),v(17,18),v(16.5,13),v(15.5,13)])
+        case .bridge:
+            p.move(to:v(1,29)); p.addLine(to:v(4,13))
+            p.addQuadCurve(to:v(26,6),control:v(14,4))
+            p.addLine(to:v(31,29)); p.addLine(to:v(24,29))
+            p.addCurve(to:v(8,29),control1:v(25,8),control2:v(9,11))
+            p.closeSubpath()
+        case .falls:
+            edge([v(4,2),v(19,2),v(22,6),v(22,22),v(26,24),v(7,24),v(12,20),v(12,10),v(9,7),v(4,7)])
+            p.addRect(CGRect(x:15,y:9,width:2.5,height:12))
+            p.addRoundedRect(in:CGRect(x:2,y:27,width:28,height:3),cornerSize:CGSize(width:1.5,height:1.5))
+        case .firstLight:
+            for i in -2...2 {
+                let a=CGFloat(i)*0.58
+                p.move(to:v(16+cos(a)*10,16+sin(a)*10))
+                p.addLine(to:v(16+cos(a)*14,16+sin(a)*14))
+            }
+            p=p.strokedPath(.init(lineWidth:2.5,lineCap:.round)).applying(CGAffineTransform(a:0,b:-1,c:1,d:0,tx:0,ty:32))
+            p.move(to:v(8,17)); p.addCurve(to:v(24,17),control1:v(8,6),control2:v(24,6)); p.closeSubpath()
+            p.addRect(CGRect(x:1,y:20,width:30,height:3))
+            p.addRect(CGRect(x:9,y:26,width:14,height:3))
+        case .tent:
+            edge([v(0,29),v(15,5),v(18,5),v(32,29),v(22,29),v(16,13),v(10,29)])
+        case .turns:
+            p.move(to:v(5,30)); p.addLine(to:v(24,22))
+            p.addCurve(to:v(23,16),control1:v(31,19),control2:v(29,15))
+            p.addLine(to:v(8,19))
+            p.addCurve(to:v(7,12),control1:v(2,20),control2:v(0,15))
+            p.addLine(to:v(26,3))
+            p=p.strokedPath(.init(lineWidth:4.5,lineCap:.round,lineJoin:.round))
+        }
+        return p.applying(CGAffineTransform(translationX:rect.minX,y:rect.minY).scaledBy(x:rect.width/32,y:rect.height/32))
+    }
+}
+
+struct RangerStamp: View {
+    static func hasArtwork(_ id:String) -> Bool {
+        let art=StampDesign(id)
+        return art.sign != nil || NSImage(systemSymbolName:art.symbol,accessibilityDescription:nil) != nil
+    }
     let id:String
     let number:Int
     var body: some View {
@@ -384,9 +538,14 @@ private struct RangerStamp: View {
                 badge.stroke(bone,lineWidth:side*0.025)
                 badge.stroke(bone.opacity(0.95),style:StrokeStyle(lineWidth:side*0.016,lineJoin:.round))
                     .scaleEffect(0.862)
-                Image(systemName:art.symbol).font(.system(size:side*0.335,weight:.bold))
-                    .symbolRenderingMode(.monochrome).foregroundStyle(bone)
-                    .rotationEffect(.degrees(id=="west" ? -65:0)).offset(y:-side*0.062)
+                if let sign=art.sign {
+                    sign.fill(bone,style:FillStyle(eoFill:true))
+                        .frame(width:side*0.4,height:side*0.4).offset(y:-side*0.074)
+                } else {
+                    Image(systemName:art.symbol).font(.system(size:side*0.335,weight:.bold))
+                        .symbolRenderingMode(.monochrome).foregroundStyle(bone)
+                        .rotationEffect(.degrees(id=="west" ? -65:0)).offset(y:-side*0.062)
+                }
                 HStack(spacing:side*0.04) {
                     Capsule().frame(width:side*0.085,height:side*0.021)
                     Text(String(format:"%02d",number)).font(type(side*0.14)).monospacedDigit()

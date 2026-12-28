@@ -23,7 +23,8 @@ ISLANDS = [key+'-ridge' for key in ('AKAK','HILO','HAVO','COCR')]
 BIG_BEND = [key+'-ridge' for key in ('BOQU','CHIS','ROSS','ELEN')]
 ARIZONA = [key+'-ridge' for key in ('WACA','BONI','WUPA','GRCA')]
 CALIFORNIA = [key+'-ridge' for key in ('BALD','MEND','PSUR','LEOC')]
-RIDGE = MOUNTAINS + ISLANDS + BIG_BEND + ARIZONA + CALIFORNIA
+STAIRCASE = [key+'-ridge' for key in ('AMPH','HOGB','LCYN','BURR')]
+RIDGE = MOUNTAINS + ISLANDS + BIG_BEND + ARIZONA + CALIFORNIA + STAIRCASE
 TAGS = ['cast', 'textures', *PARKS, *STAGES, *RIDGE, 'JOTR-skull'] + [
     code + '-' + suffix for code in [*EXPLORE,'VOGS',*STAGES] for suffix in ('walk', 'region', 'stands', 'kit')]
 AUX = ['gauge'] + [p+'play' for p in PARKS+STAGES] + [
