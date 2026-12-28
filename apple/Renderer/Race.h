@@ -62,6 +62,14 @@ static Out makeRaceVertex(uint id, uint key,
             open = float2(sample&15u, (sample>>4u)&15u)/15.f;
         }
     }
+    // Lava Flow's volcanic_forms.gd meshes use linear colours, plus an
+    // instance paint. The station props in the same draw have a neutral
+    // multiplier. Tag the two volcanic materials before interpolation so
+    // a stem's wind weight cannot turn into the code for a lit lantern.
+    if (f.race.x==13.f && raw.kind==5 && any(t.extra!=float4(1))) {
+        ink.rgb*=t.extra.rgb;
+        ink.a=raw.pigment.w==0 ? -1.f:-2.f;
+    }
     if (raw.kind == 4 || raw.kind == 9) ink.rgb *= t.extra.rgb;
     if (raw.kind == 0 || raw.kind == 2) ink.rgb = t.extra.rgb;
     return {f.viewProjection*float4(p,1),p,normal,ink.rgb,float3(raw.position),
@@ -142,6 +150,7 @@ static float3 raceHaze(float3 color, float3 p, constant Frame& f) {
     float3 delta = (f.eye.xyz-p)/1.62f;
     if (park == 2 || park == 4 || park == 10) delta *= .00031f/.001075f;
     if (park == 1 || park == 6 || park == 9) delta *= 2.7;
+    if (park == 12) delta *= .77f;
     return aerial(color,delta,f.sun.xyz);
 }
 
@@ -208,6 +217,30 @@ static float3 raceGround(Out i, thread float3& n, constant Frame& f,
             bare = max(bare,far*(1.-grove)*smoothstep(29.,181.,p.y));
         }
         base = mix(loam,granite,bare)*mix(float3(1.),float3(.17,.29,.55),1.-r.a);
+        if (park==12) {
+            // Keep the Lava Flow course in its own survey frame. The
+            // black apron gives way to rust-coloured scoria near the rim.
+            float cone=1.f-smoothstep(516.f,1030.f,length(p.xz-float2(1150,-18)));
+            float4 apron=stone.sample(repeatLinear,p.xz*.0019+wash.r*.063);
+            float4 patch=stone.sample(repeatLinear,p.xz*.044+apron.gb*.018);
+            float rust=smoothstep(190.f,297.f,p.y+131.f*(apron.r-.50f)+77.f*(wash.g-.5f))*cone;
+            float grit=clamp(1.01f+1.23f*(wash.g-.49f)+.88f*(patch.g-.49f)+.88f*(apron.r-.5f),.42f,1.68f);
+            float3 scoria=mix(float3(.078,.047,.051),float3(.488,.126,.047),rust);
+            float grove=smoothstep(.526f,.667f,r.r+.227f*(wash.g-.49f)+.235f*(patch.r-.5f));
+            float growth=grove*(1.f-rust)*(1.f-smoothstep(94.f,210.f,p.y));
+            scoria=mix(scoria,float3(.038,.083,.032),growth*.934f);
+            // Fold the verges from volcanic_earth.gdshader into the road
+            // terrain so there is no coplanar overlay at grazing angles.
+            float band=smoothstep(.165f,.89f,p.x*.003f+p.z*.001f+.29f);
+            float oxide=smoothstep(.544f,.74f,wash.r*.75f+patch.g*.43f+p.y*.001f);
+            float chips=smoothstep(.37f,.63f,.58f*bank.g+.32f*fines.g+.23f*patch.r);
+            float3 clinker=mix(float3(.035,.031,.05),float3(.155,.102,.088),chips*.85f);
+            clinker=mix(clinker,float3(.29,.076,.036),oxide*(.39f+.371f*band));
+            clinker*=(.62f+.44f*fines.r+.35f*patch.r)*(.80f+.51f*r.g);
+            float near=1.f-smoothstep(189.f,414.f,distance(i.p,f.eye.xyz));
+            base=mix(base,clinker,.663f*near);
+            base=mix(base,scoria*grit,cone*smoothstep(29.f,109.f,p.y));
+        }
         float snow = smoothstep(float(pal.w)-78.,float(pal.w)+125.,p.y+185.*(field-.46));
         base = mix(base,float3(.79,.87,.99),snow*smoothstep(.3,.83,n.y+.28*(bank.g-.46)));
         base *= (.63+.48*field+.38*r.g)*(.9+.1*r.b)*(.96+.98*(fines.a-.488)+.35*(wash.r-.48));
@@ -356,15 +389,35 @@ static float3 raceRidge(Out i, constant Frame& f, texture2d<float> stone, thread
     return mix(raceHaze(rock,i.p,f),far,smoothstep(1110.,4275.,d));
 }
 
+// Local basalt and plant colours follow atlas/volcanic_carvings.gdshader.
+// Use a fixed projection so the rust seams stay anchored during a pan.
+static float3 lavaFlow(Out i, thread float3& n, texture2d<float> stone) {
+    float3 p=i.p;
+    float3 axis=landAxes(n);
+    float3 broad=stone.sample(repeatLinear, p.xz*.051+p.y*float2(.027,.016)).rgb;
+    float3 warp=p+float3(.27,-.17,.22)*broad.r;
+    float4 carve=landTri(stone,warp*.27,axis);
+    float4 ash=landTri(stone,warp*1.16,axis);
+    float cut=carve.g+.264*(ash.g-.5);
+    float crack=1.f-smoothstep(.018f,.07f,abs(cut-.487f));
+    float fleck=smoothstep(.63f,.761f,.63f*cut+.37f*ash.r);
+    float strata=.958f+.07f*sin(dot(p,float3(1.6,9.5,-.34))+broad.r*9.f);
+    float mottled=.36f+.51f*broad.r+.42f*carve.r+.47f*ash.g-.31f*crack;
+    float3 base=mix(i.tint*strata*mottled,float3(.36,.123,.028),fleck*.49f);
+    n=landRelief(p,n,.104*carve.r+.025*ash.r-.012*crack,.55);
+    return base*mix(.54f,1.f,smoothstep(-.15f,.54f,i.local.y));
+}
+
 static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float vis,
                            texture2d<float> stone, texture2d<float> loom, texture2d<float> spray,
                            texture2d<float> cedar, texture2d<float> slopeMap, texture2d<float> field, thread float& coverage) {
     uint k = uint(i.kind);
     if (k == 0) return raceRidge(i,f,stone,coverage);
     Probe probe = readProbe(i.p,f,field);
-    if (f.viewProjection[3].w==1.f && f.viewProjection[2].w==0.f) {
-        // The whole lap fits on screen, including terrain outside the
-        // light survey. Clamping a border texel would project a dark line.
+    if (f.race.x==13.f || (f.viewProjection[3].w==1.f && f.viewProjection[2].w==0.f)) {
+        // A course plan sees the entire light survey. Lava Flow also
+        // sees far beyond it in play. Do not stretch a roadside shadow
+        // up the flank of the cone by repeating the edge of the survey.
         float2 edge=abs((i.p.xz-f.probeRect.xy)/f.probeRect.z-.5f);
         float outside=smoothstep(.455f,.495f,max(edge.x,edge.y));
         probe.bounce=mix(probe.bounce,float3(.026,.021,.023),outside);
@@ -390,6 +443,12 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
         n = landFacing(i.p,n,v,.045);
         mat = raceGround(i,n,f,stone,slopeMap);
         ao = (.55+.45*i.tint.b)*(.468+.602*dot(i.feather,float2(.57,.43)));
+        if (f.race.x==13.f) {
+            // Past the individual pinyons, the light survey and fine
+            // occlusion are both too coarse for individual tree shadows.
+            float far=smoothstep(203.f,423.f,distance(i.p,f.eye.xyz));
+            ao=mix(ao,1.f,.81f*far);
+        }
     } else if (k == 2) {
         n = landFacing(i.p,n,v,.117);
         Out rock = i;
@@ -407,6 +466,20 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
     } else if (k == 4 || (k >= 7 && k <= 10)) {
         n = landFacing(i.p,n,v,.221);
         return raceHaze(raceGrove(i,n,v,f,vis,probe,stone,spray,coverage),i.p,f);
+    } else if (k==5 && i.road<0.f && f.race.x==13.f) {
+        n=landFacing(i.p,n,v,.071);
+        float shelter=smoothstep(.04,.91,dot(i.feather,float2(.56,.44)));
+        if (i.road< -1.5f) {
+            float chip=stone.sample(repeatLinear,i.local.xz*.29+i.local.y*.26).r;
+            mat=i.tint*(.79f+.47f*chip)*mix(.59f,1.f,smoothstep(-.11f,.55f,i.local.y));
+            n=normalize(n+float3(0,.61,0));
+            glow=mat*.094;
+        } else {
+            mat=lavaFlow(i,n,stone);
+            glow=mat*float3(.123,.127,.149)*(.484+.516*shelter);
+        }
+        shine=.009;
+        ao=.633+.439*shelter;
     } else if (k == 5 || k == 6) {
         n = landFacing(i.p,n,v,.074);
         float4 timber = cedar.sample(repeatLinear,i.uv/float2(1.28,3.2));
@@ -418,6 +491,24 @@ static float3 raceRadiance(Out i, float3 n, float3 v, constant Frame& f, float v
             float fibre = cedar.sample(repeatLinear,i.uv*float2(1.34,1.51)).g-.5;
             mat *= 1.+.71*fibre;
             h = .002*fibre;
+        } else if (f.race.x==13.f && abs(a-.25f)<.01f) {
+            // roadside.gd gives the bank a white carrier colour and
+            // station/depth UVs. Fade the joints before they go subpixel.
+            float2 q=i.uv*float2(.863,1.96);
+            float2 span=fwidth(q);
+            float detail=1.f-smoothstep(.18f,.83f,max(span.x,span.y));
+            float ash=stone.sample(repeatLinear,i.uv*.9).r;
+            q.y+=.135f*(ash-.5f)+.119f*(board.r-.5f);
+            q.x+=floor(q.y)*.477f+.04f*board.b;
+            float2 joints=abs(fract(q)-.5f);
+            float bevel=max(joints.x,joints.y);
+            float seam=smoothstep(.428f,.495f,bevel);
+            float block=fract(sin(dot(floor(q),float2(1.49,7.1)))*884.7f);
+            mat=mix(float3(.603,.299,.166),float3(.901,.611,.378),mix(.5f,block,detail));
+            mat*=.89f+.12f*board.r+.17f*ash-.22f*i.uv.y/3.4f;
+            mat*=1.f+detail*(.12f*smoothstep(.33f,.427f,bevel)-.46f*seam);
+            h=.018f*detail*(ash-seam);
+            shine=.003f;
         } else if (a > .93 || a < .35) {
             float curve = 108.*(i.p.x+.359*i.p.z)+9.*board.r+1.79*sin(i.p.y*5.11)+12.*board.g;
             float lines = .63*sin(curve)+.271*cos(2.78*curve);

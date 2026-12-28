@@ -118,6 +118,47 @@ import ImageIO
     // Crop coordinates are native image pixels, measured from the top left.
     // Visit both ends of every scan line. Test each half independently so
     // a blank second viewport cannot pass on the strength of the first one.
+    // The same 4K tour cameras see the open cone, the stone retaining
+    // face and the lava pile just below the second bend. Whole-frame
+    // contrast can pass with every one of those regions broken.
+    static func checkLavaFlow(_ p:UnsafePointer<UInt8>,row:Int,name:String) throws {
+        func green(_ x:Int,_ y:Int)->Int { Int(p[row*y+4*x+1]) }
+        if name=="SUCR-Grid" {
+            // Repeated probe texels cast straight stripes along the slope.
+            // Compare differences at equal spacing along both image axes.
+            var across=0, along=0
+            for y in 115..<345 {
+                for x in 2690..<3229 {
+                    let g=green(x,y)
+                    across+=abs(g-green(x+11,y))
+                    along+=abs(g-green(x,y+11))
+                }
+            }
+            let n=Double((345-115)*(3229-2690))
+            let ratio=Double(across)/Double(max(1,along))
+            print(String(format:"Sunset cone • across %.3f, along %.3f levels • ratio %.2f",
+                         Double(across)/n,Double(along)/n,ratio))
+            guard Double(along)/n>1,ratio>0.36,ratio<1.7 else {
+                throw Failure("Striped or flat lighting on the Sunset Crater cone")
+            }
+            var white=0
+            for y in 685..<760 {
+                for x in 2548..<2990 where green(x,y)>164 { white+=1 }
+            }
+            print("Sunset bank • "+String(white)+" bright samples")
+            guard white<1200 else { throw Failure("Missing stone on the Lava Flow bank") }
+        }
+        if name=="SUCR-02-Middle" {
+            var black=0
+            for y in 1015..<1230 {
+                for x in 2790..<3145 where green(x,y)<5 { black+=1 }
+            }
+            let clipped=Double(black)/Double((3145-2790)*(1230-1015))
+            print(String(format:"Lava Flow • %.2f%% near black in sunlit basalt",100*clipped))
+            guard clipped<0.14 else { throw Failure("Missing basalt colour at the second bend") }
+        }
+    }
+
     static func checkFrames(_ dir:URL,_ names:[String],split:Bool=false) throws {
         var worst=0.0, scene="", tested=0
         for name in names {
@@ -131,6 +172,7 @@ import ImageIO
                 let bytes=try rgba(image)
                 guard let p=bytes.data?.assumingMemoryBound(to:UInt8.self) else { throw Failure(name) }
                 defer { withExtendedLifetime(bytes) {} }
+                if !split, name.hasPrefix("SUCR-") { try checkLavaFlow(p,row:bytes.bytesPerRow,name:name) }
                 let width=split ? image.width/2:image.width
                 for start in stride(from:0,to:image.width,by:width) {
                     var low=255,high=0,sum=0,sum2=0

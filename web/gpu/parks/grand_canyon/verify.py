@@ -152,6 +152,46 @@ def verify_race(folder, district, plan, alignment, tree):
     return dict(trace_sha256=sha(blob), fitted_m=round(float(station[-1]),2),
                 max_offset_m=round(float(offset),3),heights_m=heights.round(2).tolist())
 
+def verify_lava_materials(folder):
+    """Keep the station, bank, plants and basalt distinct in the shared prop draw."""
+    data=read(folder/'SUCR.json')
+    ensure(data['scale']==1.65 and data['name']=='SUCR','Lava Flow race frame')
+    files=data['files']
+    layout=np.dtype([('xyz','<f4',3),('normal','i1',4),('ink','u1',4),
+                     ('uv','<f4',2),('kind','<u2'),('actor','<u2')])
+    vertex=np.frombuffer(read_block(files['vb'],folder),layout)
+    index=np.frombuffer(read_block(files['ib'],folder),'<u4')
+    transform=np.frombuffer(read_block(files['objects'],folder),'<f4').reshape(-1,16)
+    used=np.zeros(len(transform),'u1')
+    counts={'basalt':0,'plants':0,'station':0}
+    seen={}
+    for kind,count,start,base,first,copies,*_ in data['draws']:
+        if kind not in (5,8):continue
+        used[first:first+copies]+=1
+        if kind==8:continue
+        key=start,count,base
+        if key not in seen:
+            batch=vertex[index[start:start+count].astype(int)+base]
+            ensure((batch['kind']==5).all(),'Mixed Lava Flow prop material')
+            w=batch['ink'][:,3]
+            rock=w==0
+            leaf=np.isin(w,[56,122,145,147,160,193])
+            ensure(rock.all() or leaf.all() or not (leaf|rock).any(),'Mixed wind weights')
+            if rock.all() or leaf.all():
+                ensure(not batch['uv'].any(),'Lava and plants have no wood UVs')
+            seen[key]='basalt' if rock.all() else 'plants' if leaf.all() else 'station'
+        material=seen[key]
+        paint=transform[first:first+copies,12:]
+        ensure((np.any(paint!=1,axis=1)==(material!='station')).all(),
+               'Lava Flow lighting needs instance paint only on volcanic forms')
+        counts[material]+=copies
+    ensure(used.max()==1 and counts==dict(basalt=4124,plants=890,station=332),'Lava Flow prop placements')
+    bank=vertex[(vertex['kind']==5)&(vertex['ink'][:,3]==63)]
+    ensure(len(bank)==23754 and np.all(bank['ink'][:,:3]==255) and
+           abs(bank['uv'][:,1].max()-3.36)<.01,'Lava Flow dry-stone bank')
+    print('Lava Flow •',counts,'and',len(bank),'stone bank vertices')
+
+
 def verify_classic(district,plan):
     # SUCR and BONI intentionally have different origins and areas. Validate
     # the unchanged three-lap race against its own published Lava Flow chart.
@@ -221,6 +261,7 @@ def main():
     plans=json.loads(options)
     cameras=read(Path(__file__).with_name('cameras.json'))
     lines=survey()
+    verify_lava_materials(args.bundles)
     shared={}
     courses,drives={},{}
     for code in PLAY:

@@ -15,26 +15,27 @@ final class RaceDraws {
     private let olympic: Bool
     private let items: RaceItems
 
-    // A Smokies batch can span almost a kilometre. Tighten the clip test
-    // per plant while retaining its original object and light atlas index.
+    // One Smokies or Lava Flow batch can reach across the entire view.
+    // Test each placement without changing its object or light atlas index.
     private struct Plant {
         let center,extent:SIMD3<Float>
     }
     private struct Grove {
         let trees,shrubs,shadow:MTLRenderPipelineState
+        let volcanic:MTLRenderPipelineState?
         let bounds:[Plant]
         let solid:[Int:MTLRenderPipelineState]
     }
     private let grove:Grove?
 
-    private static func bounds(_ tile:Tile, _ objects:MTLBuffer) throws -> [Plant] {
+    private static func bounds(_ tile:Tile, _ objects:MTLBuffer, volcanic:Bool) throws -> [Plant] {
         let pos=tile.vertices.contents().assumingMemoryBound(to:Float.self)
         let idx=tile.indices.contents().assumingMemoryBound(to:UInt32.self)
         let matrix=objects.contents().assumingMemoryBound(to:SIMD4<Float>.self)
         let kinds=tile.vertices.contents().assumingMemoryBound(to:UInt16.self)
         var plants=[Plant](repeating:Plant(center:.zero,extent:.zero),count:objects.length/64)
         var source=[SIMD3<Int>:Plant]()
-        for row in tile.draws where row.kind==8 || row.kind==9 {
+        for row in tile.draws where row.kind==8 || row.kind==9 || (volcanic && row.kind==5 && row.instances>1) {
             let key=SIMD3(row.start,row.count,row.base)
             if source[key]==nil {
                 // racePosition can pull branches toward their trunk and
@@ -42,7 +43,7 @@ final class RaceDraws {
                 var lo=SIMD3<Float>.zero,hi=lo
                 for k in row.start..<row.start+row.count {
                     let j=row.base+Int(idx[k])
-                    guard kinds[j*16+14]==row.kind else {throw ParkContentError.invalid("Mixed forest materials")}
+                    guard kinds[j*16+14]==row.kind else {throw ParkContentError.invalid("Mixed placement materials")}
                     let v=SIMD3(pos[j*8],pos[j*8+1],pos[j*8+2])
                     lo=simd_min(lo,v);hi=simd_max(hi,v)
                 }
@@ -60,7 +61,7 @@ final class RaceDraws {
         return plants
     }
 
-    // Specialize the opaque Smokies materials only when every indexed
+    // Specialize the opaque race materials only when every indexed
     // vertex carries its batch kind. A future mixed batch falls back to the
     // original per-vertex path, including for any fine terrain insets.
     private static func solidKinds(_ tiles:[Tile]) -> [Int] {
@@ -126,12 +127,17 @@ final class RaceDraws {
             try Tile(vertices: upload(mesh.vertices, "Course vertices"),
                      indices: upload(mesh.indices, "Course indices"), draws: mesh.draws)
         }
-        if landscape.code=="GRSM",let objects,let tile=tiles.first {
+        if landscape.code=="GRSM" || landscape.code=="SUCR",let objects,let tile=tiles.first {
+            let kinds=Self.solidKinds(tiles)
+            // The original draw order and transforms still apply. Only the
+            // multi-instance volcanic props use the compacted key buffer.
+            let basalt=landscape.code=="SUCR" && kinds.contains(5)
             grove=try Grove(trees:pipeline("groveVertex","groveFragment",color:true),
                             shrubs:pipeline("groveVertex","raceOpaque",color:true,solid:9),
                             shadow:pipeline("groveDepth","raceCutout",color:false),
-                            bounds:Self.bounds(tile,objects),
-                            solid:Dictionary(uniqueKeysWithValues:Self.solidKinds(tiles).map {
+                            volcanic:basalt ? pipeline("groveVertex","raceOpaque",color:true,solid:5) : nil,
+                            bounds:Self.bounds(tile,objects,volcanic:basalt),
+                            solid:Dictionary(uniqueKeysWithValues:kinds.map {
                                 ($0,try pipeline("raceVertex","raceOpaque",color:true,solid:$0))
                             }))
         } else { grove=nil }
@@ -176,7 +182,8 @@ final class RaceDraws {
                 let point = SIMD4(row.center, 1)
                 let bounds = SIMD4(row.extent + 0.25, 0)
                 if planes.contains(where: { dot($0, point) + dot(simd_abs($0), bounds) < 0 }) { continue }
-                if let grove,row.kind==8 || row.kind==9 {
+                let rock = row.kind==5 && row.instances>1 ? grove?.volcanic : nil
+                if let grove,row.kind==8 || row.kind==9 || rock != nil {
                     plants.removeAll(keepingCapacity:true)
                     for key in row.first..<row.first+row.instances {
                         let plant=grove.bounds[key]
@@ -186,7 +193,8 @@ final class RaceDraws {
                         }
                     }
                     if plants.isEmpty {continue}
-                    bind(shadows ? grove.shadow:row.kind==8 ? grove.trees:grove.shrubs)
+                    let color = rock ?? (row.kind==8 ? grove.trees:grove.shrubs)
+                    bind(shadows ? grove.shadow : color)
                     plants.withUnsafeBytes { bytes in
                         for j in stride(from:0,to:plants.count,by:1024) {
                             let count=min(1024,plants.count-j)
