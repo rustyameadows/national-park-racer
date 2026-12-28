@@ -1,8 +1,8 @@
 {
   "id": "stop.leo-carrillo.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:48+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:07+00:00",
+  "note": "d8f3bc35 · The sycamore campground, underpass, lifeguard tower and two rock openings. Check the highway from both road levels. Compare all 19 LEOC views in web/gpu/parks/california/cameras.json using apple/Tests/California4K.sh. Source views and credits in geography/fieldwork/california-dreamin/plates/README.md."
 }

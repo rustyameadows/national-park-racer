@@ -1,8 +1,8 @@
 {
   "id": "trip.california-dreamin.continuity",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:46+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:05+00:00",
+  "note": "69703947 · Four local races, two circuits followed by two stages. Check separate driver totals through the fourth finish, unclocked transitions and the named park on every pin in apple/Tests/RoadTripTests.sh and apple/Parkbound/MenuVerification.swift. See docs/road-trips/research/trip/california-dreamin/brief.md and geography/fieldwork/california-dreamin/maps/network.geojson."
 }

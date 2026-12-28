@@ -1,8 +1,8 @@
 {
   "id": "stop.leo-carrillo.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:47+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:06+00:00",
+  "note": "2418bdc6, 72368fdc and 5e0e401d · docs/road-trips/research/leo-carrillo/brief.md and geography/fieldwork/california-dreamin/maps/leo-carrillo.geojson. Compare the selected local line and alternatives against 7 field photographs, aerial sheets, 3DEP and the source register. Replay with python3 -B geography/fieldwork/california-dreamin/verify.py --replay."
 }

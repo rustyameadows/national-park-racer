@@ -1,8 +1,8 @@
 {
   "id": "stop.redwood.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:46+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:05+00:00",
+  "note": "d8f3bc35 · The shaded grove lap, timber footbridge, creek and the prairie opening. Check the two survey frames at the bridge. Compare all 16 BALD views in web/gpu/parks/california/cameras.json using apple/Tests/California4K.sh. Source views and credits in geography/fieldwork/california-dreamin/plates/README.md."
 }

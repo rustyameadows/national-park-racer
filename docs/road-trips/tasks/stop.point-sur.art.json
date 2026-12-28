@@ -1,8 +1,8 @@
 {
   "id": "stop.point-sur.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:47+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:06+00:00",
+  "note": "d8f3bc35 · Both concrete arches, Hurricane Point, the lagoon and the lighthouse after dark. Check the changing view of each bridge. Compare all 19 PSUR views in web/gpu/parks/california/cameras.json using apple/Tests/California4K.sh. Source views and credits in geography/fieldwork/california-dreamin/plates/README.md."
 }

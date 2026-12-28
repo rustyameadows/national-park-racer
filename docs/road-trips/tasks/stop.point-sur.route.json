@@ -1,8 +1,8 @@
 {
   "id": "stop.point-sur.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T05:31:47+00:00",
-  "note": ""
+  "updated": "2026-12-28T10:48:06+00:00",
+  "note": "f886c8f5 and 69703947 · 10.400 km Highway 1 stage over Rocky Creek and Bixby Creek and past the Little Sur mouth. See three alternatives and the separate lightstation walk. See docs/road-trips/research/point-sur/brief.md, bible/measurements/california-lines.json and web/gpu/parks/california/verify.py. Use apple/Tests/BlueRidge.sh for the local drives and returns."
 }
