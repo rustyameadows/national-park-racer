@@ -1,8 +1,8 @@
 {
   "id": "stop.hogback.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T15:12:21+00:00",
-  "note": ""
+  "updated": "2026-12-28T19:53:58+00:00",
+  "note": "b994ab1f and 0eccb98d · Compare the open sides of the crest with the shaded footbridge, both Calf Creek cascades, spray by the lower pool and the turn at Boulder. Compare five pairs at /world/courses/hogb/#explore-views and the 18 HOGB views from web/gpu/parks/staircase/cameras.json using apple/Tests/GrandStaircase4K.sh."
 }

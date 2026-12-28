@@ -1,8 +1,8 @@
 {
   "id": "stop.bryce-canyon.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T15:12:21+00:00",
-  "note": ""
+  "updated": "2026-12-28T19:53:58+00:00",
+  "note": "b994ab1f and 0eccb98d · Compare the cap and stem, Wall of Windows, pink fins and the lodge after dark. Check the 1 m bare earth map against the separate walking starts. Compare five pairs at /world/courses/brca/#explore-views and the 18 AMPH views from web/gpu/parks/staircase/cameras.json using apple/Tests/GrandStaircase4K.sh."
 }

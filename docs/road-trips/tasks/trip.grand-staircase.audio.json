@@ -1,8 +1,8 @@
 {
   "id": "trip.grand-staircase.audio",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T15:12:21+00:00",
-  "note": ""
+  "updated": "2026-12-28T19:54:00+00:00",
+  "note": "b994ab1f and 0eccb98d · Check the Calf Creek pool and crest, wall returns, gravel and dawn at camp in apple/World/RidgeSound.swift and apple/Platform/DriveAudio.swift. Compare the two listeners with apple/Tests/BlueRidgeTests.swift. Listen to the cut at 6 s in bible/movies/grand-staircase.mp4 and the separate 16 s at Slickrock. See bible/measurements/staircase-sound.json and staircase-sunrise.json."
 }

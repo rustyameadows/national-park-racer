@@ -1,8 +1,8 @@
 {
   "id": "stop.bryce-canyon.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T15:12:21+00:00",
-  "note": ""
+  "updated": "2026-12-28T19:53:58+00:00",
+  "note": "06d57da6 and 0eccb98d · docs/road-trips/research/bryce-canyon/brief.md and geography/fieldwork/grand-staircase/maps/bryce-canyon.geojson. Check eight photographs and their credits, aerial and laser sources, profiles and walking access. Replay with python3 -B geography/fieldwork/grand-staircase/verify.py --replay."
 }

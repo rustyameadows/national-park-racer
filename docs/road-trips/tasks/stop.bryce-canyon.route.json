@@ -1,8 +1,8 @@
 {
   "id": "stop.bryce-canyon.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-28T15:12:21+00:00",
-  "note": ""
+  "updated": "2026-12-28T19:53:58+00:00",
+  "note": "b994ab1f · Clockwise three-lap Navajo Loop, 1.801 km in plan per lap. Check the fork below Sunset Point, descent past Thor’s Hammer and return up Wall Street. Explore has separate ways out to the rim. See docs/road-trips/research/bryce-canyon/brief.md and bible/measurements/staircase-lines.json. Run python3 -B web/gpu/parks/staircase/verify.py and apple/Tests/BlueRidge.sh with the app Resources directory."
 }
