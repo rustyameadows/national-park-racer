@@ -1,8 +1,8 @@
 {
   "id": "stop.grand-canyon-south-rim.route",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T20:08:39+00:00",
-  "note": ""
+  "updated": "2026-12-28T03:12:46+00:00",
+  "note": "8c307f77 · The 7.825 km Grandview finish, three alternatives and the South Rim drives. Compare geography/fieldwork/grand-canyon-country/maps/grand-canyon-south-rim.geojson and bible/measurements/canyon-lines.json with web/gpu/parks/grand_canyon/verify.py. The local brief records the alternates and access limits."
 }

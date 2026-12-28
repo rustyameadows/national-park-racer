@@ -1,8 +1,9 @@
+import {canyonLead} from '../src/canyon.mjs';
 import {texasLead} from '../src/texas.mjs';
 import {islandLead} from '../src/island.mjs';
 export const lineNotes={
   ...islandLead,
-  ...texasLead,
+  ...texasLead,...canyonLead,
   JOTR:'Granite and Joshua trees frame Hidden Valley. The main road has two alternate lines, one across sand and one over a jump.',
   OLYM:'Low lamps mark the bends through the moss. The gaps between trunks give a better preview of the next turn than the horizon.',
   YOSE:'Light cuts across the meadow through the trees. The granite walls stay above the canopy as the racing line changes direction.',
@@ -18,7 +19,6 @@ export const lineNotes={
   REDW:'Tall trunks rise directly beside the track. The light pools around the lamps, leaving the upper canopy in shadow.',
   MORA:'The starting straight opens onto a green slope. A low rail separates the road from the wildflowers and conifers.',
   LAVO:'The opening bend keeps the lake beside the road. The change from shoreline to trees closes the view ahead.',
-  SUCR:'The dark lava field sets off the orange lamps and the cone beyond the course. The local forecast carries cinders across the track.',
   AMBO:'An open road approaches the dark basalt of Amboy Crater. The end of the route is the finish, with no return lap.',
   KELS:'The shortest desert stage runs toward the dunes. The long view across the wash gives the pack room to spread out.',
   ARTD:'The longest stage crosses open desert before the road bends through the hills of Artists Drive in Death Valley.'

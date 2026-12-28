@@ -1,6 +1,7 @@
 #!/bin/bash
 # Decode the bundled tracks and test the mix offscreen. Optional second
 # argument writes a 27-second listening example at 30 m/s in float WAV.
+# A third argument supplies the per-frame remaining distances of a 60 fps run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"

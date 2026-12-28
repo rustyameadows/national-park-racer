@@ -5,25 +5,28 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {trips,islands,texas,here,route} from '../src/game.mjs';
+import {trips,islands,texas,canyon,here,route} from '../src/game.mjs';
 import {angles,cameraHash} from '../src/island-angles.mjs';
 
 const [dir,revision,mode]=process.argv.slice(2);
 const island=mode==='--island-time';
 const bend=mode==='--big-bend';
-assert(island||bend||mode===undefined);
-const prefix=bend?'bend':'island';
-const packs=bend?texas:islands;
+const arizona=mode==='--grand-canyon';
+const cameraFile=arizona?'grand_canyon':bend?'big_bend':null;
+assert(island||bend||arizona||mode===undefined);
+const prefix=arizona?'canyon':bend?'bend':'island';
+const packs=arizona?canyon:bend?texas:islands;
 const raceOnly=process.argv.includes('--frames-only');
-assert(!raceOnly||island||bend);
-const id=bend?'far-west-texas':island?'island-time':'blue-ridge-run';
-assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend] [--frames-only]');
+assert(!raceOnly||island||bend||arizona);
+const id=arizona?'grand-canyon-country':bend?'far-west-texas':island?'island-time':'blue-ridge-run';
+assert(dir && /^[a-f0-9]{40}$/.test(revision),'Use node bible/tools/measure-render.mjs REVIEW_DIR GAME_COMMIT [--island-time|--big-bend|--grand-canyon] [--frames-only]');
 const read=name=>readFileSync(resolve(dir,name),'utf8');
 const profile=read('profile.log'),split=read('split.log');
 const device=profile.match(/^Metal • (.+) • 3840 × 2160 • 4 Watch races$/m)?.[1];
 assert(device && split.includes('PASS • 4 split races with independent cameras'));
 const raw=JSON.parse(read('Profile/race-smoke.json'));
-const order=trips.find(t=>t.id===id).stops.map(s=>s.race);
+const stops=trips.find(t=>t.id===id).stops;
+const order=stops.map(s=>s.race);
 assert.deepEqual(raw.map(r=>r.code),order);
 const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   assert.equal(frames.length,120);
@@ -42,26 +45,26 @@ const races=raw.map(({code,gpuMilliseconds:frames,driver})=>{
   return {code,solo,split:{frames:n,p50,p90}};
 });
 const record={revision,device,width:3840,height:2160,races};
-if(island||bend){
+if(island||bend||arizona){
   // Every guide is profiled over its departure. Never infer a frame rate
   // for the whole journey or the display from these command-buffer times.
   record.guides=[];
-  const cameras=bend?readFileSync(resolve(here,'../web/gpu/parks/big_bend/cameras.json')):null;
-  record.cameraHash=bend?createHash('sha256').update(cameras).digest('hex'):cameraHash;
+  const cameras=cameraFile?readFileSync(resolve(here,'../web/gpu/parks/'+cameraFile+'/cameras.json')):null;
+  record.cameraHash=cameras?createHash('sha256').update(cameras).digest('hex'):cameraHash;
   record.sweeps=[];
   const stability=[];
   // Read the remaining distance printed on the frame that was actually
   // captured. Racing continues throughout the twelve-frame warm-up.
   const tour=read('race.log'),views={};
   assert(tour.includes('PASS • every selected race section, pins, maps and finishes'));
-  for(const code of order){
-    const {stage}=route(code);
+  for(const {race,explore:code} of stops){
+    const {stage}=route(race);
     const names=stage?.titles??Array(8).fill('lap 1');
     const captures=names.flatMap((name,i)=>['Entry','Middle'].map(key=>
-      [code+'-'+String(i+1).padStart(2,'0')+'-'+key,name]));
-    captures.push([code+'-Line',stage?names.at(-1):'lap 3']);
-    const trace=createHash('sha256').update(readFileSync(resolve(here,'.work/routes',code+'.dat'))).digest('hex');
-    views[code]={trace,frames:captures.map(([name,title])=>{
+      [race+'-'+String(i+1).padStart(2,'0')+'-'+key,name]));
+    captures.push([race+'-Line',stage?names.at(-1):'lap 3']);
+    const trace=createHash('sha256').update(readFileSync(resolve(here,'.work/routes',race+'.dat'))).digest('hex');
+    views[race]={trace,frames:captures.map(([name,title])=>{
       const prefix=name+' • '+title+' • ';
       const row=tour.split('\n').find(l=>l.startsWith(prefix));
       assert(row&&/^\d+ m remaining$/.test(row.slice(prefix.length)),name);
@@ -82,7 +85,7 @@ if(island||bend){
       record.guides.push({code,stop,name,frames:120,p50,p95,p99});
     }
     const sweeps=JSON.parse(read('Angles/'+code+'/sweep.json'));
-    assert.deepEqual(sweeps.map(s=>s.code),bend?JSON.parse(cameras)[code].map((_,i)=>code+'-'+String(i).padStart(2,'0')):angles.filter(a=>a.code===code).map(a=>a.key));
+    assert.deepEqual(sweeps.map(s=>s.code),cameras?JSON.parse(cameras)[code].map((_,i)=>code+'-'+String(i).padStart(2,'0')):angles.filter(a=>a.code===code).map(a=>a.key));
     const pans=read(code+'-angles.log').split('\n').filter(l=>l.includes(' • panorama • 3840 × 2160 • 64 frames • GPU '));
     assert.equal(pans.length,sweeps.length);
     for(const row of sweeps){

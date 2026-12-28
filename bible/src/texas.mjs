@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {read,texas,trips,route} from './game.mjs';
 import {section as h,esc,gallery,link,video,media} from './blocks.mjs';
-import {pinList,related} from './atlas.mjs';
+import {pinList,related,tripSheets} from './atlas.mjs';
 import {locationFor} from './locations.mjs';
 import {pairs} from './comparisons.mjs';
 import {guideLink} from './guide-maps.mjs';
@@ -97,12 +97,7 @@ export function texasMap(t,native){
       ${k==='aerial'?bendCredit+' · Gray shows USGS relief beyond the imagery.':'USGS 3DEP · Shaded relief from the 16 m ground grid.'}
       ${file(root+'maps/layers.json','Map registration')}</p>`;
   const layers=[['game','Game map'],['aerial','Aerial'],['relief','Elevation']];
-  return `<div class="island-maps" id="stops">
-    <div class="atlas-tabs switch" role="group" aria-label="Far West Texas map">
-      ${layers.map(([k,title],i)=>`<button type="button" data-map="${k}" aria-controls="bend-${k}" aria-pressed="${!i}">${title}</button>`).join('')}
-    </div>
-    ${layers.map(([k,title],i)=>`<div class="map-panel" id="bend-${k}"${i?' hidden':''}>${plate(k,title)}</div>`).join('')}
-  </div>`;
+  return tripSheets(t,'bend',layers,plate);
 }
 
 export function texasTrip(){

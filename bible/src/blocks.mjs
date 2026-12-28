@@ -55,8 +55,8 @@ export function gallery(images,style='',place){
     ?parkLine(locations[0])||'<small class="park-line" hidden></small>':'';
   return `<figure class="gallery ${style}" data-gallery>${slides}<figcaption><span aria-live="polite">${location}<span class="description">${esc(images[0][1])}</span></span>${controls}</figcaption></figure>`;
 }
-export function video(slug,poster,caption){
-  return `<figure class="movie"><video controls playsinline preload="none" poster="${photo(poster)}" width="3840" height="2160" aria-label="${esc(caption)}"><source src="/movies/${slug}.mp4" type="video/mp4"></video><figcaption>${esc(caption)} · Silent</figcaption></figure>`;
+export function video(slug,poster,caption,sound='Silent'){
+  return `<figure class="movie"><video controls playsinline preload="none" poster="${photo(poster)}" width="3840" height="2160" aria-label="${esc(caption)}"><source src="/movies/${slug}.mp4" type="video/mp4"></video><figcaption>${esc(caption)} · ${esc(sound)}</figcaption></figure>`;
 }
 export const audio=items=>`<div class="samples">${items.map(([file,label,details])=>`<figure><figcaption><strong>${esc(label)}</strong>${esc(details)}</figcaption><audio controls preload="none" src="/sound/${file}" aria-label="${esc(label)}"></audio></figure>`).join('')}</div>`;
 // A few stop titles already spell out the whole park. Keep the title intact

@@ -234,6 +234,14 @@ async page=>{
     }
     await input.fill('Hawaii Volcanoes');
     for(const code of ['HAVO','COCR'])check(await page.locator('[data-entry="'+code+'"]').isVisible(),'volcanoes '+code);
+    await input.fill('Grand Canyon Country');
+    for(const [code,name] of [['WACA','Walnut Canyon National Monument'],['SUCR','Sunset Crater Volcano National Monument'],
+      ['WUPA','Wupatki National Monument'],['GRCA','Grand Canyon National Park']]){
+      const park=page.locator('[data-entry="'+code+'"] .park-line');
+      check(await park.isVisible()&&(await park.textContent()).includes(name+' · Arizona'),'Arizona '+code);
+    }
+    await input.fill('BONI');
+    check(await page.locator('[data-entry="SUCR"]').isVisible(),'Bonito Explore and Lava Flow race');
     await input.fill('Big Bend National Park');
     for(const code of ['BOQU','CHIS','ROSS','ELEN']){
       const title=page.locator('[data-entry="'+code+'"] .park-line');
@@ -267,7 +275,7 @@ async page=>{
     check((await page.locator('.archive-total').textContent()).includes('No results'),'no result');
     await input.fill('');
     const groups=await page.locator('.archive-group:visible > h2').allTextContents();
-    check(groups.length===5&&groups.includes('Far West Texas'),'restore archive groups after clearing');
+    check(groups.length===6&&groups.includes('Grand Canyon Country')&&groups.includes('Far West Texas'),'restore archive groups after clearing');
   }
   if(errors.length)throw new Error(JSON.stringify(errors));
   return report;

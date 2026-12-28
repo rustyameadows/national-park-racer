@@ -13,6 +13,7 @@ node bible/serve.mjs
 Open [the book](http://127.0.0.1:4178/). The server listens on IPv4 loopback and serves only `bible/_site`. Set `PORT` to use a different local port. Stop it with Control-C.
 
 - [Researching a place](http://127.0.0.1:4178/world/field-guide/) follows the [agent field guide](../docs/road-trips/field-guide.md). [Search the park archive](http://127.0.0.1:4178/world/archive/) by place, landmark, source ID, photographer or campsite. For example, [Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup) shows the label, kart arrival and matching survey and photo records for that site. Open a place to browse evidence, builders and game files on GitHub. The chain icon next to the search field copies a link to the query.
+- [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) pairs each stop with its Arizona park. Switch the itinerary from the game map to satellite imagery or elevation. At [Sunset Crater](http://127.0.0.1:4178/world/courses/sucr/#the-lap-beside-loop-road), follow the short lap and the long drive through the same bend. At the [South Rim](http://127.0.0.1:4178/world/courses/grca/#across-the-line), watch the camera leave the kart at the finish.
 - [Far West Texas](http://127.0.0.1:4178/world/trips/far-west-texas/) opens the four Big Bend races and the untimed drive between the canyons. Choose **Aerial** or **Elevation** on the itinerary. At [Sotol Vista](http://127.0.0.1:4178/world/courses/ross/#the-far-rim), compare the notch at the edge of the park with the view from Santa Elena. Select a stop for its race, Explore paths, camera positions and three local route studies.
 - [Island Time](http://127.0.0.1:4178/world/trips/island-time/) opens four races on Hawaiʻi Island. Each page includes Explore starts, a ground and track comparison, two alternative lines and paired photographs. Switch the [race map](http://127.0.0.1:4178/world/courses/akak/#profile) between a straight-down game view and satellite imagery at the same scale. Follow a bend on the map to see the nearest race photo, or step through the photos to see each position marked on the road. Open [Explore paths](http://127.0.0.1:4178/world/courses/havo/#explore-paths) and move along a guide to save a link to that position. Expand **Game camera** beneath a pair to find the view on a map and open the nearest start.
 - [Blue Ridge Run](http://127.0.0.1:4178/world/trips/blue-ridge-run/) has four local races and four Explore destinations. Open a stop for its course, the in-game camera views at each arrival and the original field study. Expand **Explore starts** and select a name to open its photograph. Escape returns to the same name in the list. Within the study choose either line, switch between the aerial and relief, select a location or move along the profile. The link by the location name preserves the line, distance and map settings.
@@ -35,7 +36,7 @@ node bible/verify.mjs --live
 
 Refresh the open tab after a rebuild. After staging, add `--sources` to check repository links against the Git index and pinned game revisions. Run `node bible/verify.mjs` without a server to rebuild and check the files alone. The verifier follows page links and fragments, checks the navigation and media, and validates the saved 4K measurements. Live mode also checks local HTTP responses and media seeking. The generated site and capture workspace stay out of Git.
 
-For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
+For browser coverage, open a fresh tab at the local site with Playwright CLI. Run `run-code --filename` on [the atlas](tools/check-atlas.js), [the archive and field studies](tools/check-field.js) and [Far West Texas](tools/check-bend.js) in separate passes. To check Arizona, open [Grand Canyon Country](http://127.0.0.1:4178/world/trips/grand-canyon-country/) first and run the same [trip checks](tools/check-bend.js) there. The checks use a private copy of the link text, preserve the system clipboard and test narrow layouts through 3840 × 2160.
 
 The build reads the cast, tuning, route traces, forecast names, itinerary stops, Freestyle challenges and visitor letters from the game. Keep the original repository structure. When updating the reference, review the new game content, update the source revision in `build.mjs` and refresh the associated examples. Game sources at the foot of each page link to that revision. Fieldwork and road-trip research links track main. The builder generates the local archive from the source files. Commit the bible source alongside the measurements. Keep `_site/`, review captures and private fonts local. There is no deployment step.
 
@@ -45,11 +46,72 @@ Allo Variable comes from `~/Library/Fonts/AlloVariable.ttf` or the path in `ALLO
 
 - `assets/` contains the selected 3840 × 2160 WebP illustrations. The Mac game supplies the environments, interface, gestures and driver models. `tools/Studio.swift` also frames the live scenes from alternate camera angles, verifies saved viewpoints against the photo assignments and checks trick outcomes through normal inputs. It uses an offscreen target and a separate, empty session.
 - Original illustrations and angle studies are linked from [art](../art/README.md) and labeled separately. The Hidden Valley comparison projects the [trail](../geography/hidden-valley.geojson) onto the same coordinate system as the [race path](../geography/line.csv). The course guide draws the lines staged by [the game's route tool](../apple/Tools/stage_routes.py).
-- The silent H.264 clips in `movies/` keep the native image size. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
-- The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music.
-- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.12.0 at [be21755e](https://github.com/rustyameadows/national-park-racer/commit/be21755e6d0b1d1618454a2f75f8c3e9585d8522) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+- The H.264 clips in `movies/` keep the native image size. Grandview carries the isolated game score. The other clips are silent. Gameplay runs on a 60 fps capture timeline. The twelve gesture studies run at 30 fps. These rates describe the files, independent of the display’s live frame rate.
+- The audio players read the game’s `sounds/`, `explore/` and `apple/Audio/` samples. `music/loose-gravel.m4a` is the isolated AAC export of the project’s [original trailer score](../apple/Tools/freestyle/README.md), generated from `score.py`. It is labeled as trailer music. [Grandview](http://127.0.0.1:4178/sound/music/#grandview) is a separate [in-game score](../apple/Tools/grandview/README.md). The 27-second listening example follows a 30 m/s approach to the South Rim finish. [Grandview in motion](http://127.0.0.1:4178/sound/music/#grandview-in-motion) uses the [actual remaining metres](measurements/grandview-approach.json) from Maple’s Watch run. Each sample controls 800 stereo frames at 48 kHz. The five jumps land on the first frame at 695, 515, 124, 32 and 0 metres or closer.
+- [The measurement table](measurements/races-4k.json) comes from Parkbound 0.13.0 at [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26) on Apple M1 Pro. A fixed-camera comparison and two passes over the same moving approach sample the upper 45% of each frame. The game’s [stability test](../apple/Tests/test-stability.py) sets the acceptance thresholds.
+
+## Refresh Grand Canyon Country
+
+The park maps show the guide cards from [134dfa5a](https://github.com/rustyameadows/national-park-racer/commit/134dfa5a827ac3cd507d63dc645da4f65177bd39). All 16 drives were checked end to end. The reported minutes are estimates at the guide’s pace. This card update kept the same renderer and resources as the image checks.
+
+Use the release and source commit you are measuring. Run these commands from the repository root. Start with an empty capture directory. Keep the full-sized test images, encoder intermediates and Xcode products local.
+
+```sh
+app="${PARKBOUND_APP:-$PWD/build/Parkbound.app}"
+work="$PWD/bible/.work"
+capture="$(mktemp -d)"
+revision="$(git rev-parse HEAD)"
+apple/Tests/GrandCanyon4K.sh "$app" "$capture/canyon" --live
+python3 -B apple/Tools/ridge_cards.py "$capture/canyon/Angles" --app "$app" --grand-canyon --encode-only --compare
+"$app/Contents/MacOS/Parkbound" --menu-smoke "$capture/menus" --4k
+PARKBOUND_APP="$app" bash bible/tools/studio.sh --build-only
+studio="$work/Studio.app/Contents/MacOS/Studio"
+mkdir -p "$capture/canyon/Plans" "$capture/film"
+"$studio" "$capture/canyon/Plans" --canyon-plans --4k
+"$studio" "$capture/canyon" --canyon-lift --4k
+cp "$capture/canyon/grandview-lift.json" bible/measurements/
+"$studio" "$capture/film" --canyon-film --4k
+"$capture/canyon/review" "$capture/film" --canyon-film
+bash bible/tools/movies.sh --canyon-only "$capture/film/Grand-Canyon-Country.mp4"
+"$capture/canyon/review" "$capture/film" --canyon-film bible/movies/grand-canyon-country.mp4
+"$studio" "$capture/grandview" --grandview-film --4k
+apple/Tests/GrandviewMusic.sh "$app/Contents/Resources" "$capture/grandview/Grandview.wav" "$capture/grandview/Grandview.json"
+"${FFMPEG:-ffmpeg}" -v error -i "$capture/grandview/Grandview.mp4" -i "$capture/grandview/Grandview.wav" \
+  -map 0:v:0 -map 1:a:0 -c:v copy -tag:v hvc1 -c:a aac -b:a 320k -movflags +faststart "$capture/grandview/Grandview-score.mp4"
+"$capture/canyon/review" "$capture/grandview" --grandview-film
+bash bible/tools/movies.sh --grandview-only "$capture/grandview/Grandview-score.mp4"
+"$capture/canyon/review" "$capture/grandview" --grandview-film bible/movies/grandview.mp4
+cp "$capture/grandview/Grandview.json" bible/measurements/grandview-approach.json
+cp "$capture/grandview/Frame-0.png" "$capture/canyon/Approach.png"
+node bible/tools/measure-render.mjs "$capture/canyon" "$revision" --grand-canyon
+node bible/tools/measure-ridge.mjs "$capture/canyon" "$revision" --grand-canyon
+PARKBOUND_CANYON="$capture/canyon" PARKBOUND_MENUS="$capture/menus" REFRESH=canyon node bible/tools/export.mjs menus races canyon
+node bible/verify.mjs
+```
+
+The last complete [live table](http://127.0.0.1:4178/graphics/quality/#canyon-live) is from [e0c0724b](https://github.com/rustyameadows/national-park-racer/commit/e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e), before the juniper and limestone update. The [offscreen timings](measurements/grand-canyon-country-gpu.json) and [background comparisons](measurements/races-4k.json) use [516a5930](https://github.com/rustyameadows/national-park-racer/commit/516a5930abeb0157c6479c2376beaa66c091dc26).
+
+The live table uses the display timestamps for the four races in solo and split screen and 16 guided drives. The `--live` phase opens the game. Keep the display awake and the game in front. Avoid running other graphics work during the tests. Each measurement covers about 16 seconds, including the interface. The script keeps `--frame-times` in each pacing log. The book keeps the intervals between frames and between simulation updates in microseconds, with the absolute times removed. Its checks reproduce the percentiles, longest frame and motion error. Each strip shows the longest displayed frame in each of 64 equal time slices. The horizontal line marks 33.3 ms.
+
+If the display locks or a presentation trace is incomplete, keep the offscreen review. On the same build with the screen unlocked, collect all 24 display runs again in a fresh folder. Use the revision of the game being timed.
+
+```sh
+display="$(mktemp -d)"
+apple/Tests/GrandCanyon4K.sh "$app" "$display" --display-only
+node bible/tools/measure-ridge.mjs "$display" "$revision" --grand-canyon
+```
+
+For both Arizona films, [UHDReview](../apple/Tests/UHDReview.swift) decodes every frame. It checks exact presentation times and compares 32,400 luma samples in the road scene between consecutive driving frames. It skips edits and leaves the finish to the camera-rise test. A change of more than four brightness levels at 1% or fewer of the samples flags a possible held frame. A passing result still needs a viewing at full size.
+
+The uncut Grandview video keeps all 1,610 frames in order and carries the score from the master as a direct AAC copy. The browser check enforces 38 dB luma PSNR and 0.96 SSIM against every master frame, with separate PNG checks at two-second intervals, the flags and the last frame. It checks for a synchronized 48 kHz stereo track. The encoder also checks that the browser copy carries the same AAC samples as the master. The final 186 frames start at zero metres and include the camera rise and hold.
+
+The two-pass browser encode gives more space to the moving forest and basalt at the start of the film. Each of 720 frames must stay above 38 dB luma PSNR and 0.96 SSIM against the HEVC master. Look in `.work/canyon.psnr` and `.work/canyon.ssim` for the per-frame readings. The native review also compares the two encodes to twelve uncompressed game frames. Use a build of FFmpeg with libx264 for the browser movie. Set `FFMPEG` to an absolute executable path if it is outside the search path. The [Grandview check](tools/GrandviewReview.swift) matches distant terrain across 159 pairs during the camera rise and 24 more after it settles. Each pair must pass on its own. The two film checks inspect all 720 timestamps and compare twelve frames with the native render, including the frames on either side of all three cuts. The file runs at 60 fps. The [4K timing page](http://127.0.0.1:4178/graphics/quality/#grand-canyon-country-at-4k) measures the GPU separately. [Card views](../web/gpu/parks/grand_canyon/cameras.json) come from the cold camera pass. The road, weather and ranger scenarios advance the scene clock.
+
+To refresh the interactive itinerary map as well, run `PARKBOUND_APP="$app" bash bible/tools/studio.sh --maps` and `node bible/tools/atlas.mjs`, followed by `PARKBOUND_APP="$app" bash bible/tools/studio.sh --map-base all` and `node bible/tools/atlas.mjs --bases`. Review any changes to the other trips before committing. See [The World](WORLD.md#grand-canyon-country) for the source imagery, camera positions and distance measurements.
 
 ## Refresh Far West Texas
+
+The park maps show the guide cards from [134dfa5a](https://github.com/rustyameadows/national-park-racer/commit/134dfa5a827ac3cd507d63dc645da4f65177bd39). All 16 drives were checked end to end. The reported minutes are estimates at the guide’s pace. This card update kept the same renderer and resources as the image checks.
 
 Use the release and source commit you are measuring. Run these commands from the repository root. Start with an empty capture directory. Keep the full-sized test images, encoder intermediates and Xcode products local.
 

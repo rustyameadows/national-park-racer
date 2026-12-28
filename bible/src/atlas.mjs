@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {read,courses,trips} from './game.mjs';
-import {esc,icon,num,slug,parkLine} from './blocks.mjs';
+import {esc,icon,num,slug,parkLine,viewLink} from './blocks.mjs';
 import {placeFor,stopContext,sheets} from './locations.mjs';
 
 const survey=read('apple/Platform/RoadSurvey.swift');
@@ -97,8 +97,18 @@ function map(key,name,links,selected,thumbnail=false){
 }
 export const pinList=(t,selected,extra=()=>'')=>`<ol class="pin-list">${t.stops.map((s,i)=>`<li><a href="${href(s.key)}" data-pin="${i}"${i===selected?' class="here"':''}>
   <span>${num(s.n)}</span>${parkLine(s.location,s.name)}<strong>${esc(s.name)}</strong><small>${esc(s.label+extra(s))}</small>${icon('next')}</a></li>`).join('')}</ol>`;
+// Each regional sheet keeps one linkable place in the itinerary. The game
+// sheet is the default, including on trips with no georeferenced option.
+export function tripSheets(t,prefix,choices,draw){
+  return `<figure class="island-maps" id="stops" data-map-view="game">
+    <div class="map-choices"><div class="atlas-tabs switch" role="group" aria-label="${esc(t.name)} map">
+      ${choices.map(([key,label],i)=>`<button type="button" data-map="${key}" aria-controls="${prefix}-${key}" aria-pressed="${!i}">${esc(label)}</button>`).join('')}
+    </div>${viewLink(t.name+' map')}</div>
+    ${choices.map(([key,label],i)=>`<div class="map-panel" id="${prefix}-${key}"${i?' hidden':''}>${draw(key,label)}</div>`).join('')}
+  </figure>`;
+}
 export function tripMap(t,selected){
-  return `<div class="map-pair local-map park-stops"${['island-time','far-west-texas'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
+  return `<div class="map-pair local-map park-stops"${['island-time','grand-canyon-country','far-west-texas'].includes(t.id)?'':' id="stops"'}>${map(t.id,t.name+' · '+t.region,t.stops,selected)}
     ${pinList(t,selected)}</div>`;
 }
 export function national(focus){

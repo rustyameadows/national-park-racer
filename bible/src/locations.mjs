@@ -64,6 +64,10 @@ const sites={
   LAVO:site('Lassen Volcanic National Park','CA')
 };
 sites.SMKY=sites.GRSM;
+sites.WACA=sites['walnut-canyon'];
+sites.BONI=sites.SUCR;
+sites.WUPA=sites.wupatki;
+sites.GRCA=sites['grand-canyon-south-rim'];
 export function placeFor(code){
   assert(Object.hasOwn(sites,code),'Missing park and state for '+code);
   return sites[code];
@@ -94,7 +98,7 @@ export function imageLocation(src){
   if(survey)return locationFor(surveyCodes[survey[1]]);
   const menu=src.match(/^menus\/(.+)-(?:region|stage)$/);
   if(menu)return stopLocation(menu[1]);
-  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
+  const code=src.match(/^(?:races|arrivals|cover|racefilm|weather|places|flight|ridge|island|texas|canyon|menus|parks|field)\/(?:stages-|split-)?([a-z]{4})(?:-|$)/i)?.[1].toUpperCase();
   return sites[code]?.location;
 }
 
@@ -138,10 +142,10 @@ const labels={
   'yosemite-valley':[14,102,258],
   'tioga-pass':[378,66,262],
 
-  'walnut-canyon':[93,383,324],
-  'sunset-crater':[44,304,375,'Lava Flow Trail'],
-  wupatki:[465,205,278],
-  'grand-canyon-south-rim':[297,67,310,'South Rim'],
+  'walnut-canyon':[76,371,324],
+  'sunset-crater':[23,301,375,'Lava Flow Trail'],
+  wupatki:[458,191,278],
+  'grand-canyon-south-rim':[313,67,310,'South Rim'],
   'boquillas-canyon':[495,178,243],
   'chisos-basin':[248,133,233],
   'ross-maxwell':[276,254,261],

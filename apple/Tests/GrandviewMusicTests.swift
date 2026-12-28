@@ -29,8 +29,9 @@ import Foundation
     }
 
     // Optional listening copy. Use the actual mix function, the AAC loops and
-    // the settling chord. This pass drives at exactly 30 m/s and has no kart FX.
-    static func render(to path: String, _ a: [[Float]], _ b: [[Float]], _ end: [[Float]]) throws {
+    // the settling chord. Drive at 30 m/s or match a Watch pass, without kart FX.
+    static func render(to path: String, _ a: [[Float]], _ b: [[Float]], _ end: [[Float]],
+                       distances: [Double]?) throws {
         let fmt = AVAudioFormat(standardFormatWithSampleRate:48000,channels:2)!
         var fileSettings = fmt.settings
         fileSettings[AVLinearPCMIsNonInterleaved] = false
@@ -40,15 +41,24 @@ import Foundation
         var arrangement = GrandviewCue()
         var ring: Int?
         var peak: Float = 0
-        for frame in 0..<27*60 {
-            let mix = arrangement.follow(max(0,695-Double(frame)/2))
-            if mix.resolve { ring = frame*800 }
+        let approach = distances ?? (0..<27*60).map { max(0,695-Double($0)/2) }
+        var playing = distances == nil ? 0 : Int.max
+        for (frame,metres) in approach.enumerated() {
+            let mix = arrangement.follow(metres)
+            if mix.strings>0 && playing==Int.max {
+                // Both loops start together 48 ms after their first request.
+                playing = frame*800+2304
+            }
+            if mix.resolve { precondition(ring==nil); ring=frame*800 }
             for ear in 0...1 {
                 let samples=tick.floatChannelData![ear]
                 for i in 0..<800 {
                     let j = frame*800+i
-                    let k = j%a[ear].count
-                    var v = a[ear][k]*mix.strings+b[ear][k]*mix.percussion
+                    var v: Float = 0
+                    if j>=playing {
+                        let k = (j-playing)%a[ear].count
+                        v = a[ear][k]*mix.strings+b[ear][k]*mix.percussion
+                    }
                     if let ring, j-ring<end[ear].count { v+=end[ear][j-ring]*0.284 }
                     samples[i] = v*1.78
                     peak = max(peak,abs(samples[i]))
@@ -56,7 +66,8 @@ import Foundation
             }
             try out.write(from:tick)
         }
-        precondition(peak < 0.99 && peak > 0.31)
+        precondition(playing<approach.count*800 && ring != nil && peak<0.99 && peak>0.31)
+        print("Grandview · \(approach.count) frames · chord at \((ring ?? 0)/800) · peak \(peak)")
     }
 
     static func main() throws {
@@ -66,7 +77,16 @@ import Foundation
         let pulse = try sample("pulse",at:root,seconds:24)
         let point = try sample("point",at:root,seconds:4)
         precondition(strings[0].count==pulse[0].count)
-        if args.count>2 { try render(to:args[2],strings,pulse,point) }
+        if args.count>2 {
+            var distances:[Double]?
+            if args.count>3 {
+                let data=try Data(contentsOf:URL(fileURLWithPath:args[3]))
+                let run=try JSONDecoder().decode([Double].self,from:data)
+                precondition(run.first ?? 0 > 695 && run.firstIndex(of:0)==run.count-186)
+                distances=run
+            }
+            try render(to:args[2],strings,pulse,point,distances:distances)
+        }
         for rate in [30,60,120] {
             for pace in [8.0,25.0,41.0] {
                 var single = GrandviewCue(), left = single, right = single

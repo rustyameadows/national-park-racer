@@ -20,7 +20,11 @@
       {"box":[0,0,0,0],"center":[203.346,461.493],"detail":"Hawaiʻi Volcanoes National Park","explore":"COCR","name":"Chain of Craters Road","race":"COCR"},
       {"box":[0,0,0,0],"center":[288.295,346.908],"detail":"Big Bend National Park","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
       {"box":[0,0,0,0],"center":[234.043,383.525],"detail":"Big Bend National Park","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
-      {"box":[0,0,0,0],"center":[328.053,375.202],"detail":"Big Bend National Park","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
+      {"box":[0,0,0,0],"center":[328.053,375.202],"detail":"Big Bend National Park","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"},
+      {"box":[0,0,0,0],"center":[194.652,297.017],"detail":"Walnut Canyon National Monument  ·  Arizona","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
+      {"box":[0,0,0,0],"center":[153.34,307.245],"detail":"Sunset Crater Volcano National Monument  ·  Arizona","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
+      {"box":[0,0,0,0],"center":[164.747,216.147],"detail":"Wupatki National Monument  ·  Arizona","explore":"WUPA","name":"Wupatki","race":"WUPA"},
+      {"box":[0,0,0,0],"center":[207.69,200.449],"detail":"Grand Canyon National Park  ·  Arizona","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
     ]
   },
   "blue-ridge-run": {
@@ -64,7 +68,7 @@
       {"box":[0,0,0,0],"center":[43.169,139.416],"detail":"Lady Bird Johnson Grove","name":"Redwood","race":"REDW"},
       {"box":[0,0,0,0],"center":[107.336,65.137],"detail":"Nisqually Vista","name":"Mount Rainier","race":"MORA"},
       {"box":[0,0,0,0],"center":[82.725,162.38],"detail":"Lily Pond & Reflection Lake","name":"Lassen Volcanic","race":"LAVO"},
-      {"box":[0,0,0,0],"center":[163.276,274.008],"detail":"Lava Flow Trail","name":"Sunset Crater Volcano","race":"SUCR"},
+      {"box":[0,0,0,0],"center":[163.014,274.006],"detail":"Lava Flow Trail","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
       {"box":[0,0,0,0],"center":[124.069,233.696],"detail":"Amboy Crater  ·  2.69 mi","explore":"AMBO","name":"The Crater","race":"AMBO"},
       {"box":[0,0,0,0],"center":[81.513,253.648],"detail":"Kelso Dunes  ·  2.02 mi","explore":"KELS","name":"The Dunes","race":"KELS"},
       {"box":[0,0,0,0],"center":[125.521,188.637],"detail":"Death Valley  ·  8.75 mi","explore":"ARTD","name":"Artists Drive","race":"ARTD"},
@@ -78,7 +82,10 @@
       {"box":[0,0,0,0],"center":[283.733,388.66],"detail":"Big Bend  ·  Canyon road  ·  3.42 mi","explore":"BOQU","name":"Boquillas Canyon","race":"BOQU"},
       {"box":[0,0,0,0],"center":[238.184,374.213],"detail":"Big Bend  ·  Panther Pass  ·  3.90 mi","explore":"CHIS","name":"Chisos Basin","race":"CHIS"},
       {"box":[0,0,0,0],"center":[288.192,347.572],"detail":"Big Bend  ·  Sotol descent  ·  4.86 mi","explore":"ROSS","name":"Ross Maxwell Scenic Drive","race":"ROSS"},
-      {"box":[0,0,0,0],"center":[325.925,368.337],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"}
+      {"box":[0,0,0,0],"center":[325.925,368.337],"detail":"Big Bend  ·  River bends  ·  4.94 mi","explore":"ELEN","name":"Santa Elena Canyon","race":"ELEN"},
+      {"box":[0,0,0,0],"center":[203.716,268.93],"detail":"Pines to the rim  ·  2.77 mi","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
+      {"box":[0,0,0,0],"center":[189.796,310.891],"detail":"Doney climb  ·  5.41 mi","explore":"WUPA","name":"Wupatki","race":"WUPA"},
+      {"box":[0,0,0,0],"center":[219.128,229.912],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
     ]
   },
   "far-west-texas": {
@@ -93,10 +100,10 @@
   "grand-canyon-country": {
     "note": "Black lava, open grasslands and a final bend in the pines. Save the first glimpse of the canyon for the finish.",
     "pins": [
-      {"box":[462.727,380.5,124.45,28],"center":[440.727,394.5],"detail":"Proposed stop","name":"Walnut Canyon"},
-      {"box":[465.498,314.719,124.45,28],"center":[443.498,328.719],"detail":"Lava Flow Trail","name":"Sunset Crater Volcano","race":"SUCR"},
-      {"box":[501.517,261.89,78.55,28],"center":[479.517,275.89],"detail":"Proposed stop","name":"Wupatki"},
-      {"box":[158.633,77.5,93.85,28],"center":[274.483,91.5],"detail":"Proposed stop","name":"Grand Canyon South Rim"}
+      {"box":[449.397,380.5,124.45,28],"center":[427.397,394.5],"detail":"Pines to the rim  ·  2.77 mi","explore":"WACA","name":"Walnut Canyon","race":"WACA"},
+      {"box":[446.591,310.549,124.45,28],"center":[424.591,324.549],"detail":"Lava Flow Trail","explore":"BONI","name":"Sunset Crater Volcano","race":"SUCR"},
+      {"box":[491.152,252.709,78.55,28],"center":[469.152,266.709],"detail":"Doney climb  ·  5.41 mi","explore":"WUPA","name":"Wupatki","race":"WUPA"},
+      {"box":[168.998,77.5,93.85,28],"center":[284.848,91.5],"detail":"Grandview Point  ·  4.86 mi","explore":"GRCA","name":"Grand Canyon South Rim","race":"GRCA"}
     ]
   },
   "grand-staircase": {
@@ -154,7 +161,7 @@
       {"box":[0,0,0,0],"center":[580.956,247.144],"detail":"Virginia · North Carolina · Tennessee","name":"Blue Ridge Run"},
       {"box":[0,0,0,0],"center":[227.936,424.976],"detail":"Hawaiʻi Island","name":"Island Time"},
       {"box":[0,0,0,0],"center":[85.708,221.428],"detail":"Sierra Nevada · California","name":"High Sierra"},
-      {"box":[0,0,0,0],"center":[183.883,281.105],"detail":"Northern Arizona","name":"Grand Canyon Country"},
+      {"box":[0,0,0,0],"center":[184.177,281.432],"detail":"Northern Arizona","name":"Grand Canyon Country"},
       {"box":[0,0,0,0],"center":[277.847,387.911],"detail":"Big Bend National Park · Texas","name":"Far West Texas"}
     ]
   }

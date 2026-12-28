@@ -56,7 +56,8 @@ def build():
     out.mkdir(exist_ok=True,parents=True)
     root=source(ROOT)
     shared=None
-    for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN'):
+    loop_guide=None
+    for code in ('AKAK','HILO','HAVO','COCR','BOQU','CHIS','ROSS','ELEN','WACA','BONI','WUPA','GRCA'):
         district=json.loads((root/(code+'-ridge.json')).read_bytes())
         atlas=district['atlas']
         raw=unpack(root,district['guides'])
@@ -73,7 +74,25 @@ def build():
                 abs(part[-1][2]-g['span'])>.01 or
                 any(b[2]<=a[2] for a,b in zip(part,part[1:]))):
                 raise ValueError(code+' guide '+g['title'])
-            paths.append(simplify(part))
+            if code=='BONI' and g['stop']==14:
+                # One simplification for both pages. Independent passes over
+                # float distances can choose different stations at a bend.
+                points=simplify(part)
+                loop_guide=part,points
+            elif code=='WUPA' and g['stop']==14:
+                if loop_guide is None:
+                    raise ValueError('Missing Loop Road departure at Sunset Crater')
+                forward,line=loop_guide
+                total=forward[-1][2]
+                if len(forward)!=len(part) or any(
+                    math.dist(p[:2],q[:2])>.001 or abs(p[2]+q[2]-total)>.005
+                    for p,q in zip(forward,reversed(part))):
+                    raise ValueError('Loop Road guide stations disagree')
+                # Keep the same centimetre marks as the link in the book.
+                points=[[x,z,round(line[-1][2]-d,2)] for x,z,d in reversed(line)]
+            else:
+                points=simplify(part)
+            paths.append(points)
             offset=end
         if offset*16!=len(raw):
             raise ValueError(code+' guide length')
@@ -82,6 +101,10 @@ def build():
             if (paper,atlas['bounds'])!=texas:
                 raise ValueError('All four Big Bend stops must share their chart')
             sheet='BOQU'
+        elif code=='WUPA':
+            if (paper,atlas['bounds'])!=loop:
+                raise ValueError('Both ends of Loop Road must share their chart')
+            sheet='BONI'
         elif code=='COCR':
             if (paper,atlas['bounds'])!=shared:
                 raise ValueError('The two volcano districts must share their chart')
@@ -89,6 +112,8 @@ def build():
         else:
             if code=='HAVO':
                 shared=paper,atlas['bounds']
+            if code=='BONI':
+                loop=paper,atlas['bounds']
             if code=='BOQU':
                 texas=paper,atlas['bounds']
             sheet=code

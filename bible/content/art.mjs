@@ -67,8 +67,12 @@ export default [
     h('Following the edge',
       'Rails hold a continuous line through a curve. Lamps punctuate the edge where the road falls into shade. In open country the horizon is part of the route, with the foreground moving past a ridge that barely seems to move.',
       columns(media('races/redw-motion','Redwood · Pools of light under the canopy.'),media('utah/08-view','Southern Utah · The edge of the mesa.'))),
+    h('Lava Flow Trail',
+      `At ${link('world/courses/sucr#the-lap-beside-loop-road','Sunset Crater')}, look past the gate to the right. A row of lamps traces the road back across the lava. The stone wall below them carries that line into the hillside.`,
+      columns(media('canyon/stages-sucr-grid','Starting gate · The return road below the cone'),
+              media('canyon/stages-sucr-02-middle','Basalt shelf · Wildflowers beside the left-turn arrow'))),
     h('Beyond the race',
       `Explore uses the places themselves for directions. A named trail sign, campsite number or familiar rock gives the player a way back. The ${link('world/map','atlas')} connects those details to the wider route.`,
       gallery([['study/day','Skull Rock · A trail sign at the fork.'],['flight/jotr-cockpit','Hidden Valley · The approach to the ranger window.'],['places/jumb-drive','Jumbo Rocks · The campground road in low light.']])),
-    [guide,'art/key-art/bunting.png','art/key-art/finish-gate.png','apple/Renderer/RaceLandscape.swift','apple/Renderer/ExploreLandscape.swift'])
+    [guide,'art/key-art/bunting.png','art/key-art/finish-gate.png','apple/Renderer/RaceLandscape.swift','apple/Renderer/ExploreLandscape.swift','apple/Renderer/Race.h','atlas/volcanic_forms.gd','atlas/volcanic_carvings.gdshader','roadside.gd'])
 ];

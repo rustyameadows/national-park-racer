@@ -203,7 +203,9 @@
   .study-pair{grid-template-columns:minmax(0,1fr)}
   .study-pair .frame{aspect-ratio:auto}
   .study-pair .frame img{max-height:16rem}
-  .survey-tabs button{overflow-wrap:anywhere}
+  .survey-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .9rem}
+  .survey-tabs button{font-size:1rem;padding:.7rem 0;overflow-wrap:break-word;border-top:1px solid var(--rule)}
+  .survey-tabs button[aria-pressed=true]::after{bottom:0}
 }
 
 .game-camera{border-block:1px solid var(--rule);font:440 .95rem/1.45 var(--sans);margin:.9rem 0}
@@ -241,6 +243,8 @@
 .island-sheet a:is(:hover,:focus-visible,.focus-pin) .number{fill:#fff}
 .island-sheet a:is(:hover,:focus-visible,.focus-pin) .label{text-decoration:underline}
 .island-sheet a:is(:hover,:focus-visible,.focus-pin) .route-ink{stroke-width:7}
+.map-choices{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
+.map-choices .atlas-tabs{margin:0}
 .island-maps .survey-credits{margin:.85rem 0 0}
 
 /* Explore paths, in local map metres. The controls stay outside the map. */
@@ -254,6 +258,8 @@
 .guide-actions .switch button{font-size:.906rem;line-height:1.2;padding:.47rem .62rem}
 .guide-canvas{position:relative;isolation:isolate;background:#eee;aspect-ratio:1.37;overflow:hidden;color:#111}
 .guide-board[data-wide][data-focus="area"] .guide-canvas{width:100%;min-width:0;aspect-ratio:1.98;min-height:15rem}
+.guide-board[data-region="north"]:not([data-focus="close"]) .guide-canvas{aspect-ratio:1.01}
+.guide-board[data-region="south"]:not([data-focus="close"]) .guide-canvas{aspect-ratio:1.49}
 .guide-canvas svg{display:block;width:100%;height:100%;cursor:crosshair}
 .guide-canvas path,.guide-canvas circle,.guide-canvas .guide-end{vector-effect:non-scaling-stroke;stroke:#181818;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .guide-canvas .guide-roads path{stroke-width:2.45;stroke:#fff;filter:drop-shadow(0 0 1px #000)}
@@ -306,6 +312,9 @@
 .bend-horizon>svg{display:block;width:100%;height:auto;font-family:var(--sans)}
 .bend-horizon figcaption a{white-space:nowrap}
 .bend-sheet{container-type:inline-size}
+.canyon-sheet .label{font-size:29px}
+.canyon-sheet .island-location{font-size:23px}
+.canyon-sheet .label,.canyon-sheet .island-location{stroke-width:5.5px}
 .bend-sheet .bend-place{display:none}
 @container(max-width:37rem){
   .bend-sheet .island-location{display:none}

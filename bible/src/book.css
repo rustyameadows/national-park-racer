@@ -171,6 +171,7 @@ tbody th{font-weight:545}
 tbody tr:hover{background:#fafafa}
 .numbers :is(th,td):not(:first-child){text-align:end}
 .numbers th:first-child{min-width:9em}
+.frame-strip{display:block;width:min(9rem,100%);height:auto;margin-top:.24rem;color:var(--ink)}
 .switch{display:inline-flex;gap:.28rem;font-size:.91rem}
 .switch button{padding:.5rem .8rem}
 .switch button[aria-pressed=true]{background:#111;color:#fff}

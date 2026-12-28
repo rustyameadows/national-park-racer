@@ -11,6 +11,91 @@ compress() {
       -colorspace bt709 -color_trc bt709 -color_primaries bt709 ".work/$output.mp4"
     mv ".work/$output.mp4" "movies/$output.mp4"
 }
+if [[ "${1:-}" == "--canyon-only" || "${1:-}" == "--grandview-only" ]]; then
+    # Allocate a single budget over the whole drive. The moving pines and
+    # broken lava need more bits than the hold above the rim. Keep both
+    # passes at 4K60 and compare every frame to the original HEVC capture.
+    input="${2:-.work/studio/Grand-Canyon-Country.mp4}"
+    stem=canyon
+    name=grand-canyon-country
+    frames=720
+    rate=65.5M
+    gop=60
+    tuning='aq-mode=2:aq-strength=0.9:qcomp=0.46:deblock=-1,-1'
+    audio=(-an)
+    if [[ $1 == --grandview-only ]]; then
+        input="${2:-.work/studio/Grandview-score.mp4}"
+        stem=grandview
+        name=grandview
+        # The uninterrupted take follows distance, so its duration comes
+        # from the exact number of 60 Hz samples in the Watch pass.
+        frames=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).length)' "$(dirname "$input")/Grandview.json")
+        (( frames > 600 && frames <= 3600 ))
+        # Give the long hold above the canyon its own quality allowance.
+        # A two-pass encoder otherwise spends it on the moving forest.
+        rate=$(( 97900000 * 8 * 60 / frames ))
+        gop=120
+        # The dense stretches of sunlit juniper pick up small block
+        # edges in the browser copy. Spend a little more there and
+        # reserve detail for the nearly static view above the flags.
+        # Cut by remaining distance so a different Watch speed moves
+        # these windows with the road. Values are relative bit weights.
+        zones=$(node - "$(dirname "$input")/Grandview.json" <<'NODE'
+const metres=JSON.parse(require('node:fs').readFileSync(process.argv[2]));
+const at=distance=>metres.findIndex(m=>m<=distance);
+const forest=[
+  [0,at(610.25),0.854],[at(610.25),at(564.5),0.924],
+  [at(525.5),at(450.5),1.071],[at(450.5),at(401.5),1.148],
+  [at(401.5),at(311.5),1.048],[at(311.5),at(227.5),1.153],
+  [at(227.5),at(135),1.054],[at(73.5),at(2),0.942],
+  [at(0),metres.length-56,1.364],[metres.length-56,metres.length,1.82]
+];
+console.log(forest.map(([a,b,weight])=>{
+  if(a<0||b<=a)throw Error('Incomplete Grandview drive');
+  return a+','+(b-1)+',b='+weight;
+}).join('/'));
+NODE
+)
+        tuning="aq-mode=2:aq-strength=0.77:qcomp=0.694:deblock=-1,-1:psy-rd=0.49:rc-lookahead=96:zones=$zones"
+        audio=(-map 0:v:0 -map 0:a:0 -c:a copy)
+    fi
+    mkdir -p .work
+    passlog="$(mktemp -d ".work/$stem-encode.XXXXXX")"
+    trap 'rm -f "$passlog"/stage-0.log "$passlog"/stage-0.log.mbtree "$passlog"/output.mp4; rmdir "$passlog"' EXIT
+    film="$passlog/output.mp4"
+    for pass in 1 2; do
+        if [[ $pass == 1 ]]; then output=(-f null -); else output=(-movflags +faststart "$film"); fi
+        "${FFMPEG:-ffmpeg}" -v error -y -threads 3 -i "$input" "${audio[@]}" -c:v libx264 -threads 6 \
+          -preset slow -pix_fmt yuv420p -b:v "$rate" -g "$gop" -tune film \
+          -x264-params "$tuning" \
+          -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
+          -pass "$pass" -passlogfile "$passlog/stage" "${output[@]}"
+    done
+    if (( $(wc -c <"$film") >= 100000000 )); then echo "$name movie exceeds 100 MB" >&2; exit 1; fi
+    "${FFMPEG:-ffmpeg}" -hide_banner -v error -threads 2 -i "$film" -threads 3 -i "$input" \
+      -filter_complex_threads 3 -filter_complex \
+      "[0:v]split[c][d];[1:v]split[a][b];[c][a]psnr=stats_file=.work/$stem.psnr[p];[d][b]ssim=stats_file=.work/$stem.ssim[s]" \
+      -map '[p]' -map '[s]' -an -f null -
+    check_frames() {
+        awk -v key="$1" -v minimum="$2" -v expected="$frames" '
+            BEGIN {m=1e6}
+            {for(i=1;i<=NF;i++) if(split($i,f,":")==2 && f[1]==key){count++; if(f[2]+0<m)m=f[2]+0}}
+            END {print count,"frames, lowest",key,m; exit (count!=expected || m<minimum)}' "$3"
+    }
+    check_frames psnr_y 38 ".work/$stem.psnr"
+    check_frames All .96 ".work/$stem.ssim"
+    if [[ $name == grandview ]]; then
+        # A video re-encode must preserve the original AAC samples.
+        score_hash() {
+            "${FFMPEG:-ffmpeg}" -v error -i "$1" -map 0:a:0 -c:a copy -f hash -hash sha256 -
+        }
+        before=$(score_hash "$input")
+        after=$(score_hash "$film")
+        [[ $before == SHA256=* && $before == "$after" ]] || { echo "Grandview audio changed" >&2; exit 1; }
+    fi
+    mv "$film" "movies/$name.mp4"
+    exit
+fi
 # This film has its own camera pass. Keep the original 600 frames and timebase.
 if [[ "${1:-}" == "--texas-only" ]]; then
     compress "${2:-.work/studio/Far-West-Texas.mp4}" far-west-texas 72M

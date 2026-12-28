@@ -315,6 +315,46 @@ import ImageIO
     }
 
 
+    /// A correct 60 Hz time stamp can still contain a repeat of the previous
+    /// picture. Compare the middle of the road scene in decoded video range,
+    /// away from the corner HUD, speedometer, timer and the player's kart.
+    struct DrivingFrames {
+        private static let xs = Array(stride(from: 484, to: 3364, by: 8))
+        private static let ys = Array(stride(from: 436, to: 1156, by: 8))
+        private var previous = [UInt8](repeating: 0, count: xs.count * ys.count)
+        var pairs = 0
+        var minimum = 1.0
+        var frame = 0
+
+        mutating func check(_ pixels: CVPixelBuffer, index: Int, cut: Bool) throws {
+            guard CVPixelBufferLockBaseAddress(pixels, .readOnly) == kCVReturnSuccess else {
+                throw Failure("Unable to read frame \(index)")
+            }
+            defer { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
+            guard let address = CVPixelBufferGetBaseAddressOfPlane(pixels, 0) else {
+                throw Failure("Missing luma at frame \(index)")
+            }
+            let bytes = address.assumingMemoryBound(to: UInt8.self)
+            let pitch = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0)
+            // Sample actual luma, one point per 8 × 8 cell, without rescaling.
+            var changed = 0, sample = 0
+            for y in Self.ys {
+                let row = bytes.advanced(by: y * pitch)
+                for x in Self.xs {
+                    let now = row[x]
+                    if abs(Int(now) - Int(previous[sample])) > 4 { changed += 1 }
+                    previous[sample] = now
+                    sample += 1
+                }
+            }
+            if cut { return }
+            let share = Double(changed) / Double(sample)
+            if share < minimum { minimum = share; frame = index }
+            pairs += 1
+            guard share > 0.01 else { throw Failure("Possible held driving frame at \(index)") }
+        }
+    }
+
     static func main() async {
         do { try await run() }
         catch {
@@ -361,15 +401,33 @@ import ImageIO
         let island=series=="--island-film"
         let texas=series=="--texas-film"
         let canyon=series=="--canyon-film"
-        let ridge=series=="--ridge-film" || island || texas || canyon
+        let approach=series=="--grandview-film"
+        let ridge=series=="--ridge-film" || island || texas || canyon || approach
         let browser=ridge && CommandLine.arguments.count==4
         guard desert || ridge || CommandLine.arguments.count == 2 else {
-            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film or --canyon-film [browser.mp4], --utah or --district CODE")
+            throw Failure("Supply a film directory, --desert, --ridge-film, --island-film, --texas-film, --canyon-film or --grandview-film [browser.mp4], --utah or --district CODE")
         }
         let dir = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-        let length=canyon ? 12 : ridge ? 10 : desert ? 24 : 11
-        let file = canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
+        var expected=(canyon ? 12 : ridge ? 10 : desert ? 24 : 11)*60
+        let file = approach ? "Grandview-score.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : island ? "Island-Time.mp4" : ridge ? "Blue-Ridge.mp4" : desert ? "Desert-Drive.mp4" : "Cedar-Mesa-Sample.mp4"
         let asset = AVURLAsset(url:browser ? URL(fileURLWithPath:CommandLine.arguments[3]):dir.appendingPathComponent(file))
+        if approach {
+            let distances=try JSONDecoder().decode([Double].self,from:Data(contentsOf:dir.appendingPathComponent("Grandview.json")))
+            expected=distances.count
+            guard expected>600, distances.firstIndex(of:0)==expected-186,
+                  let audio=try await asset.loadTracks(withMediaType:.audio).first,
+                  let format=try await audio.load(.formatDescriptions).first,
+                  let stream=CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
+                  stream.mChannelsPerFrame==2, stream.mSampleRate==48000 else {
+                throw Failure("Missing Grandview finish or stereo mix")
+            }
+            let span=try await audio.load(.timeRange)
+            guard abs(span.start.seconds)<0.001, abs(span.duration.seconds-Double(expected)/60)<1/60 else {
+                throw Failure("Music is out of sync")
+            }
+        } else if abs(try await asset.load(.duration).seconds - Double(expected)/60) >= 0.001 {
+            throw Failure("Unexpected movie duration")
+        }
         let codec = browser ? "H.264":"HEVC"
         guard let track = try await asset.loadTracks(withMediaType:.video).first,
               let desc = try await track.load(.formatDescriptions).first,
@@ -378,7 +436,7 @@ import ImageIO
               // A 256/15360 timebase reports 59.999996 as a Float. Require
               // the exact rational duration here and every frame time below.
               CMTimeCompare(try await track.load(.minFrameDuration),CMTime(value:1,timescale:60)) == 0,
-              abs(try await asset.load(.duration).seconds - Double(length)) < 0.001 else { throw Failure("Expected a \(length)-second 4K60 \(codec) sample") }
+              abs(try await track.load(.timeRange).duration.seconds - Double(expected)/60) < 0.001 else { throw Failure("Expected \(expected) 4K60 \(codec) frames") }
         let mbps = try await track.load(.estimatedDataRate)/1e6
         guard browser || mbps > 90 else { throw Failure("Unexpected bitrate for the UHD reference film") }
         let generator = AVAssetImageGenerator(asset:asset)
@@ -396,7 +454,8 @@ import ImageIO
         if ridge {
             // Sample the original uncompressed first, middle and last HUD
             // images at every cut, including both sides of each transition.
-            let anchors = canyon ? [0,60,119,120,180,239,240,300,359,360,540,719] :
+            let anchors = approach ? Set(Array(stride(from:0,to:expected,by:120))+[expected-186,expected-1]).sorted() :
+                          canyon ? [0,60,119,120,180,239,240,300,359,360,540,719] :
                           texas ? [0,75,149,150,232,314,315,382,449,450,525,599] :
                          island ? [0,82,164,165,240,314,315,382,449,450,525,599] :
                                    [0,82,164,165,240,314,315,390,464,465,532,599]
@@ -416,15 +475,24 @@ import ImageIO
         output.alwaysCopiesSampleData = false
         reader.add(output)
         guard reader.startReading() else { throw Failure("Cannot decode sample movie") }
-        var n=0
+        var n=0, motion=DrivingFrames()
+        // The finish has a separate reprojection check. Use the exact Watch
+        // flag in the long take and the earliest valid finish in the cut.
+        let drivingFrames = approach ? expected-186 : canyon ? expected-188 : 0
         while let sample = output.copyNextSampleBuffer() {
             let pts = CMSampleBufferGetPresentationTimeStamp(sample)
             guard let pixels = CMSampleBufferGetImageBuffer(sample),
                   CVPixelBufferGetWidth(pixels) == 3840, CVPixelBufferGetHeight(pixels) == 2160,
                   abs(pts.seconds - Double(n)/60) < 0.0001 else { throw Failure("Missing or mistimed frame \(n)") }
+            if n < drivingFrames {
+                try motion.check(pixels, index:n, cut:n == 0 || (canyon && [120,240,360].contains(n)))
+            }
             n += 1
         }
-        guard n == length*60, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
+        if drivingFrames > 0 {
+            print(String(format:"Driving • %d pairs • least change %.2f%% at frame %d",motion.pairs,motion.minimum*100,motion.frame))
+        }
+        guard n == expected, reader.status == .completed else { throw Failure("Incomplete film at frame \(n)") }
         print(String(format:"PASS • %d native 4K frames at 60 Hz • %.1f Mbps %@",n,mbps,codec))
     }
 }

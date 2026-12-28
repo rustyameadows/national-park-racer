@@ -135,7 +135,8 @@
   for(const button of all('.copy-view'))button.onclick=()=>{
     const fig=button.closest('figure');
     const q=new URLSearchParams();
-    if(fig.matches('.match')){
+    if(fig.matches('[data-map-view]'))q.set('map',fig.dataset.mapView);
+    else if(fig.matches('.match')){
       q.set('compare',fig.dataset.layout);
       if(fig.dataset.layout==='slide')q.set('split',one('input',fig).value);
     }else if(fig.matches('.trace')){
@@ -250,13 +251,14 @@
   all('.wipe input').forEach(control=>{
     control.oninput=()=>{
       control.parentElement.style.setProperty('--split',control.value+'%');
-      control.setAttribute('aria-valuetext',control.value+'% day, '+(100-control.value)+'% night');
+      control.setAttribute('aria-valuetext',control.value+'% day, '+(100-control.value)+'% '+control.dataset.other);
     };
     control.oninput();
   });
   media.forEach(m=>m.addEventListener('play',()=>media.forEach(el=>{if(m!==el)el.pause()})));
   all('[data-cue]').forEach(button=>button.onclick=async()=>{
-    const track=one('audio',button.closest('section'));
+    const track=one('audio,video',button.closest('section'));
+    if(track.matches('video'))track.scrollIntoView({block:'nearest'});
     track.currentTime=Number(button.dataset.cue);
     try{await track.play()}catch{track.focus()}
   });

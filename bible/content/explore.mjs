@@ -1,5 +1,5 @@
 import {guideLink} from '../src/guide-maps.mjs';
-import {cases,ridge,islands,texas} from '../src/game.mjs';
+import {cases,ridge,islands,texas,canyon,picker} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,link,media,gallery,video,facts,table,fold,esc,p,columns} from '../src/blocks.mjs';
 
@@ -10,6 +10,15 @@ const session='apple/Parkbound/ExploreSession.swift', drive='apple/Parkbound/Dri
 const hidingPlaces=series=>Object.values(series).reduce((sum,area)=>
   sum+area.outpost.sites.reduce((n,site)=>n+site.points.length,0),0);
 
+function visitCount(areas){
+  const atlases=Object.values(areas).map(a=>a.atlas);
+  const drives=atlases.flatMap(a=>a.guides).length;
+  const free=atlases.flatMap(a=>a.stops).length-drives;
+  return free+' free starts and '+drives+' guides';
+}
+
+const rimShortcut=picker[0]==='SKUL' && picker.at(-1)==='GRCA' ?
+  'In the Explore picker, move left once from Skull Rock to select the South Rim. ':'';
 const roam=page('explore/free-roam','Free roam & scenic drives',
   'Choose a trailhead and start behind the wheel, on foot or with a guide. You can change your mind at the next bend.',
   gallery([
@@ -47,8 +56,25 @@ const roam=page('explore/free-roam','Free roam & scenic drives',
       ['menus/cocr-visit','Chain of Craters · Choose a starting point.'],
       ['island/cocr-00-hud','Kealakomo · Drive out to the end of the deck.']
     ])),
+  h('Grand Canyon Country',
+    `${rimShortcut}The ${link('world/trips/grand-canyon-country','four Arizona parks')} have ${visitCount(canyon)}. Take ${guideLink('BONI','Volcano to grassland')} for the full drive to Wupatki. Follow ${guideLink('WUPA','Grassland to volcano')} to climb back through the cones.`,
+    gallery([
+      ['menus/wupa-explore','Wupatki · The four Arizona parks in the destination list'],
+      ['canyon/waca-00-atlas','Walnut Canyon · Starts along the entrance road'],
+      ['canyon/waca-11-guide','Walnut Canyon · Pines to the rim, about seven minutes'],
+      ['canyon/boni-14-guide','Sunset Crater Volcano · North toward Wupatki'],
+      ['canyon/wupa-14-guide','Wupatki · The return to the volcano'],
+      ['canyon/grca-14-guide','Grand Canyon · The eastern drive to Desert View']
+    ]),
+    'For a shorter visit, start on foot. Walk to the canyon from the Walnut Canyon visitor loop, cross the black lava on the Bonito path or try the short approaches to Lipan and Desert View.',
+    gallery([
+      ['canyon/waca-09-walk','Walnut Canyon · Second overlook'],
+      ['canyon/boni-04-walk','Sunset Crater Volcano · Bonito path'],
+      ['canyon/grca-09-walk','Grand Canyon · Lipan Point'],
+      ['canyon/grca-10-walk','Grand Canyon · Desert View']
+    ])),
   h('Big Bend',
-    `The ${link('world/trips/far-west-texas','four entrances')} put you on one continuous map. Choose from 44 free starts and 16 guides. Follow ${guideLink('BOQU','Tunnel to the village')} for a short run or ${guideLink('BOQU','Canyon to canyon')} for the 66.38-mile drive. Take the same road east on ${guideLink('ELEN','Back to Boquillas')}.`,
+    `The ${link('world/trips/far-west-texas','four entrances')} put you on one continuous map. Choose from ${visitCount(texas)}. Follow ${guideLink('BOQU','Tunnel to the village')} for a short run or ${guideLink('BOQU','Canyon to canyon')} for the 66.38-mile drive. Take the same road east on ${guideLink('ELEN','Back to Boquillas')}.`,
     gallery([
       ['texas/boqu-00-atlas','Boquillas Canyon · The park map'],
       ['texas/boqu-11-guide','Over the ridge · The guide from the junction to the canyon'],
@@ -154,7 +180,7 @@ const lost=page('explore/lost-and-found','Lost & Found',
     ['places/olym-find','Hall of Mosses · A find near the station.']
   ]),
   h('Following the radio',
-    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
+    `Hidden Valley, Hall of Mosses and Cook’s Meadow share 594 hiding places. Blue Ridge Run adds ${hidingPlaces(ridge)}, Island Time adds ${hidingPlaces(islands)}, Grand Canyon Country adds ${hidingPlaces(canyon)} and Far West Texas adds ${hidingPlaces(texas)}. Each stop has its own journal. L or the field radio opens Lost & Found. Step between hints with Q and E or the bumpers and press Return or A to track a lead.`,
     'Choose Start nearby with I or X to travel to the search area. Walk or drive the last few metres through the gold ring. Teal marks the ranger’s request. The bag travels with you until you reach the window. A requested item adds a bonus stamp.'),
   h('Letters from visitors',
     'Open Activities and choose Lost & Found to read a visitor’s letter. X reveals the clue, Return tracks it and Y takes you to the search area. The visitor letters below use the wording in the Fieldbook.',
@@ -164,6 +190,8 @@ const lost=page('explore/lost-and-found','Lost & Found',
       ['ridge/smky-returned','Sugarlands · Handing it in at the window.']]),
     'Lani Kato lost her binoculars while watching Kahūnā Falls. The letter sends you back to the smaller of the two falls. Take the binoculars to the park entrance to earn Sharp eyes.',
     gallery([['island/akak-letter','Two white threads · Lani’s letter.'],['island/akak-found','Kahūnā Falls · Picking up the binoculars.'],['island/akak-returned','Park entrance · The return.']]),
+    'At Walnut Canyon, Mae lost her hat where she stepped into the shade. Try the bend at North forest. Take the hat back to the visitor loop for the Wide brim patch.',
+    gallery([['canyon/waca-letter','Borrowed shade · Mae’s letter'],['canyon/waca-found','North forest · Finding the sun hat'],['canyon/waca-returned','Visitor loop · The return']]),
     'In Boquillas, Nora Ives saw a dark spot on the cliff spread its wings. Her binoculars are on the spur to the bluff. Return them to the trailhead for the Black wings patch.',
     gallery([['texas/boqu-letter','A moving speck · Nora’s letter'],['texas/boqu-found','River bluff · The binoculars'],['texas/boqu-returned','Boquillas trailhead · Returning the find']]),
     `<div class="folds">${cases.map(c=>fold(c.station+' · '+c.title+' · '+c.visitor,p('“'+esc(c.letter)+'”')+facts([['Clue',esc(c.clue)]]),false,undefined,locationFor(c.code))).join('')}</div>`),

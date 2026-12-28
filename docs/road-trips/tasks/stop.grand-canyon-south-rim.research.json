@@ -1,8 +1,8 @@
 {
   "id": "stop.grand-canyon-south-rim.research",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T20:08:39+00:00",
-  "note": ""
+  "updated": "2026-12-28T03:12:46+00:00",
+  "note": "69af43df and 99a9c26c · docs/road-trips/research/grand-canyon-south-rim/brief.md, the GRCA records in geography/fieldwork/grand-canyon-country/study.json and the source and rights notes in geography/fieldwork/grand-canyon-country/README.md. Run python3 -B geography/fieldwork/grand-canyon-country/verify.py --replay."
 }

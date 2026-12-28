@@ -1,4 +1,4 @@
-import {read,route,ridge,islands,texas} from './game.mjs';
+import {read,route,ridge,islands,texas,canyonRaces} from './game.mjs';
 import assert from 'node:assert/strict';
 
 // East and south in metres from each game's local origin. All backdrops
@@ -16,7 +16,21 @@ export const bendPhotos=Object.fromEntries(Object.entries(windows).map(([key,raw
   assert.equal(edge.terrain_pixels,raw.shape[0]*raw.shape[1]-raw.valid);
   return [key,{...edge,folder:'maps',credit:bendCredit+' · Gray shows USGS relief.'}];
 }));
+// The BONI Explore map and SUCR timing trace have different origins.
+const field='geography/fieldwork/grand-canyon-country/';
+export const canyonWindows=JSON.parse(read(field+'imagery/register.json')).sheets;
+export const canyonLayers=JSON.parse(read(field+'maps/layers.json'));
+export const canyonCredit='USDA FSA · NAIP · Arizona, 2025';
 export function terrain(code){
+  if(canyonRaces[code]){
+    const name=({WACA:'pine',SUCR:'bonito',WUPA:'doney-drive',GRCA:'grapevine'})[code];
+    const sheet=canyonLayers[name]??canyonWindows[name];
+    const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file}=sheet;
+    const [e,n]=code==='SUCR'?JSON.parse(read('atlas/SUCR/profile.dat')).origin:canyonRaces[code].utm;
+    assert(Math.abs(width*step-east+west)<.01 && Math.abs(height*step-north+south)<.01);
+    return {file,folder:canyonLayers[name]?'canyon/maps':'canyon/imagery',aerial:true,step,width,height,
+      left:west-e,top:n-north,credit:canyonCredit};
+  }
   if(texas[code]){
     const {bounds:[west,south,east,north],pitch:step,shape:[height,width],file,folder,credit}=bendPhotos[bendNames[code]];
     const [e,n]=texas[code].utm;

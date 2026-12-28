@@ -57,7 +57,7 @@ export const openings = {
   sound: {
     lead:'The pitch of the engine follows speed. A short cue marks the instant a drift charges. Step out of the kart and the wind, leaves and sound of each footstep come forward.',
     topics:{
-      music:['utah/02-view','Listen to Loose Gravel, the Freestyle trailer score, and jump between changes in the arrangement.'],
+      music:['canyon/stages-grca-rim','Hear Grandview change with the final approach, then listen to Loose Gravel from the Freestyle trailer.'],
       karts:['cover/acad-720-1','Hear the motor, the stages of a jump and the cues for passing, items and the finish.'],
       environment:['flight/olym-ground','Compare footsteps across surfaces, weather layers and the ranger radio.']
     }

@@ -36,7 +36,7 @@ These are design questions to investigate. Each answer should name the evidence 
 | 06 · [Blue Ridge Run](../../geography/fieldwork/blue-ridge/README.md) | What distinguishes Skyline Drive from Peaks of Otter at kart height? Can the Linn Cove curve be read on approach? Do fall color and Smokies fireflies fit one season, or would the finale need an explicit change of time? |
 | 07 · [Island Time](../../geography/fieldwork/island-time/README.md) | How can the route suggest ʻAkaka Falls and Hilo Bay using public viewpoints? Which frames show the transition into Hawaiʻi Volcanoes and the descent toward the ocean? Date the alignment and extent of Chain of Craters Road. |
 | 08 · High Sierra | Which views convey the size of a Sequoia trunk, the Kings Canyon drop and Yosemite’s granite walls? Where could the existing valley course hand off toward Tioga Pass, and which seasonal gaps require a cut? |
-| 09 · Grand Canyon Country | Can a road-based sequence link Walnut Canyon, the existing Sunset Crater race and Wupatki while keeping ancestral places undisturbed? Which trees or ridges actually mask the South Rim reveal? |
+| 09 · [Grand Canyon Country](../../geography/fieldwork/grand-canyon-country/README.md) | Can a road-based sequence link Walnut Canyon, the existing Sunset Crater race and Wupatki while keeping ancestral places undisturbed? Which trees or ridges actually mask the [South Rim reveal](research/grand-canyon-south-rim/brief.md)? |
 | 10 · Far West Texas | Which dawn view establishes Boquillas Canyon? Compare the Chisos climb and the Ross Maxwell descent. Can a kart-height camera at Sotol Vista pick out the Santa Elena finish, and when would the cut in the cliffs be in shadow? |
 
 ## Study Explore separately

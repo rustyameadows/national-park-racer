@@ -1,8 +1,8 @@
 {
   "id": "stop.sunset-crater.art",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T20:08:38+00:00",
-  "note": ""
+  "updated": "2026-12-28T03:12:45+00:00",
+  "note": "516a5930 · See docs/road-trips/research/sunset-crater/brief.md and the Cinder Hills and the lava flow comparisons in the bible. Check all 16 BONI viewpoints from web/gpu/parks/grand_canyon/cameras.json with apple/Tests/GrandCanyon4K.sh and apple/Tools/ridge_cards.py --grand-canyon --compare as described in the park README."
 }

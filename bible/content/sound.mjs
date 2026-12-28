@@ -1,8 +1,19 @@
-import {page,section as h,media,gallery,link,audio,fold} from '../src/blocks.mjs';
+import {page,section as h,media,gallery,link,audio,fold,video} from '../src/blocks.mjs';
 
+import {read} from '../src/game.mjs';
+
+const approach=JSON.parse(read('bible/measurements/grandview-approach.json'));
+const cueTime=seconds=>'0:'+(Number.isInteger(seconds)
+  ? String(seconds).padStart(2,'0') : seconds.toFixed(2).padStart(5,'0'));
+const byDistance=(metres,text)=>{
+  const frame=approach.findIndex(m=>m<=metres);
+  if(frame<0)throw new Error('Missing Grandview cue at '+metres+' m');
+  return [frame/60,text];
+};
 const engine='apple/Platform/DriveAudio.swift',events='apple/Platform/Application.swift';
 const guide='docs/research/PARKBOUND-Game-Concept-and-Play-Bible.md';
 const sample=items=>audio(items.map(([file,...rest])=>[file+'.wav',...rest]));
+const cues=moments=>`<div class="cue-list">${moments.map(([sec,desc])=>`<button type="button" data-cue="${sec}"><span>${cueTime(sec)}</span>${desc}</button>`).join('')}</div>`;
 const moments=[
   [0,'Picked guitar and backbeat introduce the main figure.'],
   [8,'The answer moves down an octave. Organ joins the rhythm.'],
@@ -19,12 +30,29 @@ export default [
     h('Loose Gravel',
       'The Freestyle trailer has an original 40-second score. Picked strings, organ, drums and the sound of the room are all synthesized. This is the isolated trailer music, without the engine and landing sounds.',
       audio([['loose-gravel.m4a','Loose Gravel','Freestyle trailer score · 20 bars in 4/4 at 120 BPM']]),
-      `<div class="cue-list">${moments.map(([sec,desc])=>`<button type="button" data-cue="${sec}"><span>0:${String(sec).padStart(2,'0')}</span>${desc}</button>`).join('')}</div>`),
-    h('Scoring a view',
-      'The design notes describe a change in musical density as the road opens up. The rhythm builds through the trees, then the arrangement thins at the overlook. Wind and tires become easier to hear in the space between notes.',
-      media('utah/02-view','Southern Utah · The view from Muley Point.'),
+      cues(moments)),
+    h('Grandview in motion',
+      `Watch Maple take the last ${Math.round(approach[0])} m of the ${link('world/courses/grca#across-the-line','South Rim stage')}. The kart changes speed. Each cue uses the distance to the flags on that exact frame.`,
+      video('grandview','canyon/approach','Grand Canyon National Park, Arizona · Grandview Point','Isolated score'),
+      cues([
+        byDistance(695,'695 m. The strings come in under the pines.'),
+        byDistance(515,'515 m. Bass and drums join as the trees thin out.'),
+        byDistance(124,'124 m. The rhythm fades on the last turn.'),
+        byDistance(32,'32 m. The final chord rings over the approach.'),
+        byDistance(0,'At the flags. The camera rises above the road.')
+      ])),
+    h('Grandview',
+      `The last turn of ${link('world/courses/grca#across-the-line','Grand Canyon South Rim')} leaves Desert View Drive. The music follows the distance to the line. This recording takes the spur at a steady 67 mph. Each cue jumps to a point on that drive.`,
+      audio([['grandview.m4a','Grandview','South Rim · The approach and last chord, isolated from the engines']]),
+      cues([
+        [0,'695 m to go. The picked strings fade in.'],
+        [6,'515 m. Listen for the bass and drums building under the strings.'],
+        [19,'125 m. The rhythm starts to fall away. It drops out at 45 m.'],
+        [22,'35 m. The last chord rings just before the flags.']
+      ]),
+      'The two parts share a pulse at 120 BPM. The nearer kart sets the mix in split screen. Only the first approach triggers the final chord.',
       `In Explore, the sound of the place comes from the ${link('sound/environment','air, weather and surface underfoot')}.`),
-    [guide,'docs/Parkbound-Road-Trips-and-Destinations.md','apple/Tools/freestyle/README.md','apple/Tools/freestyle/score.py','apple/Tools/freestyle/mix.py']),
+    [guide,'docs/Parkbound-Road-Trips-and-Destinations.md','apple/Tools/grandview/README.md','apple/Tools/grandview/score.py','apple/Tests/GrandviewMusicTests.swift','bible/tools/RidgeFilm.swift','bible/measurements/grandview-approach.json','apple/Platform/GrandviewMusic.swift','apple/Tools/freestyle/README.md','apple/Tools/freestyle/score.py','apple/Tools/freestyle/mix.py']),
 
   page('sound/karts','Kart & race sounds',
     'Speed changes the pitch of the motor. Throttle brings up the valves. The other sounds mark distinct events, from a change in drift charge to the instant a tire touches down.',
@@ -86,6 +114,9 @@ export default [
         ['island_vents.m4a','Steam vents','A short, low hiss near the summit vents.'],
         ['island_surf.m4a','Pacific surf','Waves below the road at the edge of the lava shelf.']
       ])),
+    h('Grand Canyon Country',
+      'At Walnut Canyon the canopy gives way to wind at the patio. On Loop Road, listen to the leaves thin out between Sunset Crater and Wupatki. At Grandview the gusts follow the camera out to the ledge, even when the kart stays in the pines.',
+      media('arrivals/GRCA-6','Grandview Point · Beyond the last pines.')),
     h('Big Bend',
       'Inside the eastern tunnel, the wind, leaves and rain fall away. Up in the Chisos, the balance shifts from wind toward leaves. Along the Rio Grande, the game samples the water channel around the listener and brings up the current and the riverbank.'),
     h('Blue Ridge tires',

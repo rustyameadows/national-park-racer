@@ -21,8 +21,8 @@ elif [[ ${1:-} == --grand-canyon ]]; then
   park=grand_canyon
   districts=(WACA BONI WUPA GRCA)
 fi
-if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live ) ]]; then
-  echo "Usage: $0 Parkbound.app new-output-folder [--live]" >&2
+if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && ${3:-} != --live && ${3:-} != --display-only ) ]]; then
+  echo "Usage: $0 Parkbound.app new-output-folder [--live | --display-only]" >&2
   exit 2
 fi
 app=$(cd "$1" && pwd)
@@ -35,6 +35,31 @@ export NSUnbufferedIO=YES
 game="$app/Contents/MacOS/Parkbound"
 review="$output/review"
 codesign --verify --deep --strict "$app"
+display_pass() {
+  "$game" --window-smoke "$series" --4k
+  pacing() {
+    local log="$output/$1-pacing.log"
+    shift
+    if [[ $series == --grand-canyon ]]; then
+      # Keep every presentation for the timing strips. Show only summaries here.
+      "$game" --pacing-smoke "$@" --4k --frame-times | tee "$log" | awk '!/^[0-9]+[.][0-9]+,/'
+    else
+      "$game" --pacing-smoke "$@" --4k | tee "$log"
+    fi
+  }
+  pacing race "$series"
+  pacing split "$series" --split
+  for code in "${districts[@]}"; do
+    pacing "$code" --district "$code"
+  done
+}
+if [[ ${3:-} == --display-only ]]; then
+  # Keep the GPU and resolution header with a fresh set of timestamps.
+  # No dependency on pictures or timing logs from an interrupted run.
+  "$game" --race-smoke "$output/Profile" --profile "$series" --4k | tee "$output/profile.log"
+  display_pass
+  exit
+fi
 xcrun --sdk macosx swiftc -O -parse-as-library -module-cache-path apple/.build/Modules \
   apple/Tests/UHDReview.swift -o "$review"
 
@@ -65,11 +90,4 @@ for code in "${districts[@]}"; do
     /usr/bin/python3 -B apple/Tests/test-stability.py "$target/sweep.json" --district "$code" --view-sweep "$angles"
   fi
 done
-if [[ ${3:-} == --live ]]; then
-  "$game" --window-smoke "$series" --4k
-  "$game" --pacing-smoke "$series" --4k | tee "$output/race-pacing.log"
-  "$game" --pacing-smoke "$series" --split --4k | tee "$output/split-pacing.log"
-  for code in "${districts[@]}"; do
-    "$game" --pacing-smoke --district "$code" --4k | tee "$output/$code-pacing.log"
-  done
-fi
+if [[ ${3:-} == --live ]]; then display_pass; fi

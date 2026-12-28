@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {read,islands,trips} from './game.mjs';
 import {section as h,esc,gallery,link} from './blocks.mjs';
 import {locationFor} from './locations.mjs';
-import {pinList,related} from './atlas.mjs';
+import {pinList,related,tripSheets} from './atlas.mjs';
 import {guideLink} from './guide-maps.mjs';
 import {angles} from './island-angles.mjs';
 import {file,seriesIntro,surveyTabs} from './field.mjs';
@@ -106,12 +106,7 @@ export function islandMap(trip,native){
       'The mosaic combines three dates. Gray marks missing land observations. '+survey.credit:
       'Shading uses the 64 m elevation grid with light from the northwest.'}
       The coastline follows the terrain grid. ${file(root+'maps/island.json','Registration')}</p>`;
-  return `<div class="island-maps" id="stops">
-    <div class="atlas-tabs switch" role="group" aria-label="Island Time map">
-      ${plates.map(([key,label],i)=>`<button type="button" data-map="${key}" aria-controls="island-${key}" aria-pressed="${i===0}">${label}</button>`).join('')}
-    </div>
-    ${plates.map(([key,label],i)=>`<div class="map-panel" id="island-${key}"${i?' hidden':''}>${panel(key,label)}</div>`).join('')}
-  </div>`;
+  return tripSheets(trip,'island',plates,panel);
 }
 
 export function islandTrip(){

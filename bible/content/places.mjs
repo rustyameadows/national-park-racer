@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {stops,otherRaces,routes,areas,mapRefs,tripRefs,courseKey,tripMap,credits,mapCredits,related,tripLinks,national} from '../src/atlas.mjs';
 import {islandTrip,islandIntro,islandMap,islandLead,islandVisits,islandStudy,islandRefs} from '../src/island.mjs';
+import {canyonTrip,canyonIntro,canyonMap,canyonLead,canyonVisits,canyonStudy,canyonRefs} from '../src/canyon.mjs';
 import {texasTrip,texasIntro,texasMap,texasLead,texasVisits,texasStudy,texasRefs} from '../src/texas.mjs';
-import {courses,read,islands,regions,texas} from '../src/game.mjs';
+import {courses,read,islands,regions,texas,canyon} from '../src/game.mjs';
 import {locationFor} from '../src/locations.mjs';
 import {page,section as h,media,gallery,video,link,esc,fold,tile,tiles,num,icon,parkLine} from '../src/blocks.mjs';
 import {guideMap} from '../src/guide-maps.mjs';
@@ -35,9 +36,6 @@ const plans={
   sequoia:'The opening race would stay close to the bases of giant sequoias. The route then moves out from beneath the trees into Kings Canyon.',
   'kings-canyon':'A descent into the canyon separates the giant trees at Sequoia from the granite walls of Yosemite Valley. It is the second of the four proposed races.',
   'tioga-pass':'The final stage of the itinerary leaves Yosemite Valley for the open high country. Tioga Pass is the proposed finish above the valley.',
-  'walnut-canyon':'The opening in pine forest sets up the change to the black lava at Sunset Crater. The first two stops sit close together on the Arizona map.',
-  wupatki:'The proposed road follows the grasslands with views toward the Painted Desert. The race stays on the road past Wupatki to leave ancestral sites undisturbed.',
-  'grand-canyon-south-rim':'The proposed finale keeps the canyon hidden behind pines. On the last bend the trees fall away and the South Rim fills the view.',
 };
 assert.deepEqual(Object.keys(plans).sort(),stops.filter(s=>!s.race&&!s.explore).map(s=>s.id).sort());
 const extras={
@@ -71,7 +69,7 @@ function locationList(code){
       const mode=guide?`Guide · ${(guide.span/1609.344).toFixed(2)} mi`:'Free start';
       return `<li><a data-arrival href="#image-${code.toLowerCase()}-${a.i}" aria-haspopup="dialog"><strong>${num(a.i+1)} &nbsp; ${esc(a.name)} ${icon('expand')}</strong><span>${esc(a.sub)} · ${mode}</span></a></li>`;
     });
-    return (islands[code]||texas[code]?guideMap(code):'')+gallery(photos)+`<div class="folds">${fold(title+' · '+guides.length+' guides',`<ul class="arrivals">${items.join('')}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
+    return (islands[code]||texas[code]||canyon[code]?guideMap(code):'')+gallery(photos)+`<div class="folds">${fold(title+' · '+guides.length+' guides',`<ul class="arrivals">${items.join('')}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
   }
   const list=entries.map(({name,sub})=>`<li>${code==='VOGS'&&name==='Muley Point'?parkLine(locationFor('muley-point')):''}<strong>${esc(name)}</strong><span>${esc(sub)}</span></li>`).join('');
   return `<div class="folds">${fold(title,`<ul class="arrivals">${list}</ul>`,false,'starts-'+code.toLowerCase())}</div>`;
@@ -80,26 +78,26 @@ const contextual=(t,s,showStop=false)=>`<nav class="place-path" aria-label="Itin
   ${link('world/map','Road trips')} ${icon('next')} ${link(t.key,t.name)} ${icon('next')} <span>${showStop?esc(s.name)+' · ':''}Stop ${s.n} of ${t.stops.length}</span>
   </nav>`;
 function journey(t){
-  const blue=t.id==='blue-ridge-run',island=t.id==='island-time',bend=t.id==='far-west-texas';
+  const blue=t.id==='blue-ridge-run',island=t.id==='island-time',bend=t.id==='far-west-texas',az=t.id==='grand-canyon-country';
   const raceStops=t.stops.filter(s=>s.race);
   const active=t.stops.filter(s=>s.race || s.explore);
-  const summary=bend?'Press M at the desk, or Select on the 8BitDo Zero 2. Choose 10 · Far West Texas. X starts the race. Y opens Explore. Start at Boquillas Canyon to run the four stages in order.':island?'Press M at the desk, or Select on the Zero 2. Choose 07 · Island Time. X opens a race, Y opens Explore. Begin at ʻAkaka Falls to run the four races in order.':blue?'At the desk press M, or Select on an 8BitDo Zero 2. Open 06 · Blue Ridge Run and choose a stop. X starts the race. Y opens Explore. Start at Skyline Drive to run all four races in order.':active.length===4?'All four stops open both a race and an Explore drive. The four races launch separately.':
+  const summary=az?'Press M at the desk, or Select on the 8BitDo Zero 2. Open 09 · Grand Canyon Country. X starts a race. Y opens Explore. Start at Walnut Canyon to play all four races in order.':bend?'Press M at the desk, or Select on the 8BitDo Zero 2. Choose 10 · Far West Texas. X starts the race. Y opens Explore. Start at Boquillas Canyon to run the four stages in order.':island?'Press M at the desk, or Select on the Zero 2. Choose 07 · Island Time. X opens a race, Y opens Explore. Begin at ʻAkaka Falls to run the four races in order.':blue?'At the desk press M, or Select on an 8BitDo Zero 2. Open 06 · Blue Ridge Run and choose a stop. X starts the race. Y opens Explore. Start at Skyline Drive to run all four races in order.':active.length===4?'All four stops open both a race and an Explore drive. The four races launch separately.':
     active.length===0?'The game shows the four proposed stops in order. Each pin opens a map preview.':
     raceStops.length===0?'Valley of the Gods and Moki Dugway open the same Southern Utah Explore area from two different starts. All four races are proposals.':
     `${raceStops.map(s=>s.course.trail).join(' and ')} ${raceStops.length===1?'is the playable race':'are the playable races'} on this route. The other pins show the proposed stops.`;
   const visual=s=>s.course?'races/'+s.race.toLowerCase()+'-motion':s.id==='moki-dugway'?'field/moki':'utah/03-view';
   const content=page(t.key,t.name,t.note,
     `<div class="place-path">${link('world/map','Road trips')} ${icon('next')} ${num(t.n)} &nbsp; ${esc(t.region)}</div>`,
-    bend?texasIntro(t):island?islandIntro(t):blue?seriesIntro(t):'',
-    bend?texasMap(t,tripMap(t)):island?islandMap(t,tripMap(t)):tripMap(t),`<p>${summary}</p>`,
+    az?canyonIntro(t):bend?texasIntro(t):island?islandIntro(t):blue?seriesIntro(t):'',
+    az?canyonMap(t,tripMap(t)):bend?texasMap(t,tripMap(t)):island?islandMap(t,tripMap(t)):tripMap(t),`<p>${summary}</p>`,
     island?h('Four races in motion',
       video('island-time','island/stages-akak-05-middle-hud','ʻAkaka Falls, Hilo Bay, Crater Rim Drive and Hōlei Pali · 10 seconds at 4K'),
       `The Watch camera follows Maple through the field. The clip records 60 steps a second. See ${link('graphics/quality#island-time-at-4k','timings for one and two players')}.`):blue?h('Four races in motion',
       video('blue-ridge','ridge/stages-shen-02-middle-hud','Marys Rock Tunnel, Abbott Lake, Linn Cove Viaduct and Fighting Creek · 10 seconds at 4K'),
       `The Watch camera follows Maple in a field of twelve. The recording uses a 60 fps timeline. See ${link('graphics/quality#blue-ridge-at-4k','4K timings')} for solo, split screen and guided drives.`):'',
-    bend?texasTrip():island?islandTrip():blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`,s.location)))):'',
+    az?canyonTrip():bend?texasTrip():island?islandTrip():blue?tripStudy():active.length?h('On the road',tiles(active.map(s=>tile(s.key,visual(s),s.course?.trail??s.name,`Stop ${s.n} · ${s.label}`,s.location)))):'',
     h('The itinerary in the game',media('menus/trip-'+num(t.n),t.name+' · Stop order on the regional map')),
-    mapCredits(t),[...tripRefs,...(blue||island||bend?[...(bend?texasRefs():blue?researchRefs():islandRefs()),'apple/Platform/Dashboard.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Overlay.swift']:[])]);
+    mapCredits(t),[...tripRefs,...(blue||island||bend||az?[...(az?canyonRefs():bend?texasRefs():blue?researchRefs():islandRefs()),'apple/Platform/Dashboard.swift','apple/Platform/RaceOverlay.swift','apple/Platform/Overlay.swift']:[])]);
   return {...content,kind:'Trip',nav:t.name,trip:t.id,alias:[t.region,...t.parks].join(' · '),searchPlace:t.location};
 }
 function place(s,t){
@@ -128,6 +126,10 @@ function place(s,t){
 }
 // Camera on the racing line, distinct from the wide Explore views.
 const ridgeRaces={
+  WACA:['canyon/stages-waca-01-middle-hud','Walnut Canyon · The field heads into the forest.'],
+  SUCR:['canyon/stages-sucr-04-middle-hud','Lava Flow Trail · The downhill lamps.'],
+  WUPA:['canyon/stages-wupa-06-middle-hud','Wupatki · Climbing through the red cut near Doney.'],
+  GRCA:['canyon/stages-grca-07-middle-hud','Grandview Point · The last bend on the spur.'],
   BOQU:['texas/stages-boqu-01-middle-hud','Boquillas Canyon · The pack on the opening straight.'],
   CHIS:['texas/stages-chis-05-middle-hud','Chisos Basin · Near the crest at Panther Pass.'],
   ROSS:['texas/stages-ross-04-middle-hud','Ross Maxwell Scenic Drive · The double back below Sotol.'],
@@ -147,15 +149,15 @@ function racePage(c,s,t){
   const title=stage?name:trail;
   const heading=stage?trail:name;
   const district=s?.explore;
-  const mountain=regions[district],island=islands[district],bend=texas[district];
-  const lead=bend?texasLead[code]:island?islandLead[code]:mountain?({
+  const mountain=regions[district],island=islands[district],bend=texas[district],az=canyon[district];
+  const lead=az?canyonLead[code]:bend?texasLead[code]:island?islandLead[code]:mountain?({
     ABBT:'Race clockwise from the west meadow. Brake before the lodge, straighten out for the arched bridge and hold the line across the dam. The last crossing leads back onto the boardwalk.',
     GRSM:'The Fighting Creek lap climbs under the canopy. The turn near the cabin brings the pack back toward the creek. Three laps close the trip in Tennessee.'
   }[code]??studyFor(s.id).focus):stage?study[code][2]:lineNotes[code];
   const refs=['apple/Platform/Dashboard.swift','apple/World/RaceRoute.swift','apple/Parkbound/Conditions.swift','apple/Tools/stage_routes.py',...tripRefs];
-  if(mountain)refs.push(...(bend?texasRefs(s.id):island?islandRefs(s.id):[...researchRefs(s.id),'web/gpu/parks/blue_ridge/README.md']),'web/gpu/bundles/'+district+'-ridge.json','apple/World/RidgeGround.swift','apple/Platform/FieldbookPhoto.swift');
-  if(!mountain||code==='GRSM')refs.push('web/gpu/bundles/'+code+'.json');
-  if(mountain && code!=='GRSM')refs.push('apple/Tools/stage_ridge.py');
+  if(mountain)refs.push(...(az?canyonRefs(s.id):bend?texasRefs(s.id):island?islandRefs(s.id):[...researchRefs(s.id),'web/gpu/parks/blue_ridge/README.md']),'web/gpu/bundles/'+district+'-ridge.json','apple/World/RidgeGround.swift','apple/Platform/FieldbookPhoto.swift');
+  if(!mountain||code==='GRSM'||code==='SUCR')refs.push('web/gpu/bundles/'+code+'.json');
+  if(mountain && code!=='GRSM' && code!=='SUCR')refs.push('apple/Tools/stage_ridge.py');
   else if(stage)refs.push('web/gpu/parks/mojave/lenses.json','geography/fieldwork/mojave/'+study[code][0]+'/README.md','web/gpu/bundles/'+code+'-region.json');
   else if(code==='JOTR')refs.push('geography/README.md','geography/line.csv');
   else if(code==='BRCA')refs.push('bryce/README.md','bryce/route.gd');
@@ -169,7 +171,7 @@ function racePage(c,s,t){
     YOSE:'The playable area follows the valley loop at Cook’s Meadow. Tioga Pass appears separately on the High Sierra itinerary.',
     OLYM:'The Hall of Mosses walking loop and ranger station are open in the Hoh Rain Forest.'
   };
-  const extra=bend?texasVisits[district]:island?islandVisits[district]:mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
+  const extra=az?canyonVisits[district]:bend?texasVisits[district]:island?islandVisits[district]:mountain?ridgeVisits[district]:stage?`The ${territory(code)} km² Explore area has ${arrivals[code].length} starting points. ${code==='ARTD'?'Select Artists Palette for the end of the parking spur.':code==='KELS'?'Start at High Crest to look back across the saddle.':'North Rim looks down on the two pale patches on the crater floor.'}`:exploreInfo[code];
   const body=page(courseKey(code),title,lead,
     s?contextual(t,s,s.name!==title):`<div class="place-path">${link('world/courses','Race courses')} ${icon('next')} Quick Race</div>`,
     media(...(ridgeRaces[code]??['races/'+short+'-motion',heading+' · '+title+' · '+region])),
@@ -191,7 +193,7 @@ function racePage(c,s,t){
       ['menus/'+s.id+'-stage',s.name+' · Local route in the trip menu'],
       ['menus/'+s.id+'-region',s.name+' · Surrounding terrain']
     ])):'',
-    bend?texasStudy(code):island?islandStudy(code):mountain?localStudy(s.id):'',
+    az?canyonStudy(code):bend?texasStudy(code):island?islandStudy(code):mountain?localStudy(s.id):'',
     s?h(t.name,tripLinks(t),related(t.key,'Open the itinerary')):h('Quick Race',`${esc(name)} is a standalone race on the national map. ${esc(extras[code])}`),
     `<div class="world-links">${related('world/courses','All courses')}${related('racing/rules#'+short,'Race rules & setup')}<a class="forward" href="/world/archive/?find=${code}#lookup">Park research ${icon('next')}</a></div>`,refs);
   return {...body,location,kind:stage?'Stage':'Circuit',alias:[...new Set([name,trail,s?.name,code])].filter(Boolean),nav:s?.name??c.name,stop:s?.n,trip:t?.id};
@@ -207,6 +209,8 @@ const courseList=page('world/courses','Race courses',
     media('menus/quick-race','Quick Race · Every playable course on the national map')),credits,
   [...mapRefs,'apple/Platform/Dashboard.swift']);
 const areaDescriptions={
+  'walnut-canyon':canyonVisits.WACA,'sunset-crater':canyonVisits.BONI,
+  wupatki:canyonVisits.WUPA,'grand-canyon-south-rim':canyonVisits.GRCA,
   'skyline-drive':ridgeVisits.SHEN,'peaks-of-otter':ridgeVisits.ABBT,
   'linn-cove-viaduct':ridgeVisits.LINN,'great-smoky-mountains':ridgeVisits.SMKY,
   'joshua-tree':'Hidden Valley, Skull Rock and Jumbo Rocks share a park map with the entrance roads, overlooks and campground arrivals.',
@@ -226,6 +230,7 @@ const areaImages={...Object.fromEntries(Object.keys(regions).map(k=>[k,'parks/'+
 const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code,n,location})=>{
   const stop=stops.find(s=>s.explore===code && code);
   const links=code==='VOGS'?[['world/stops/valley-of-the-gods','Valley of the Gods'],['world/stops/moki-dugway','Moki Dugway']]:
+    canyon[code]?[[stop.key,stop.course.trail],['world/trips/grand-canyon-country','Grand Canyon Country']]:
     texas[code]?[[stop.key,stop.name],['world/trips/far-west-texas','Far West Texas']]:
     stop?[[stop.key,stop.course.trail]]:id==='yellowstone'?[[courseKey('YELL'),'Mud Volcano Trail']]:[['world/trips/island-time','Island Time']];
   return `<div class="area-row" id="${id}" data-search="${esc(name)}" data-location="${esc(location)}">
@@ -235,7 +240,7 @@ const areaRows=items=>`<div class="area-rows">${items.map(({id,name,explore:code
   </div>`;
 }).join('')}</div>`;
 const areaList=page('world/areas','Explore areas',
-  `${areas.filter(a=>a.explore).length} places open in Explore. The four Big Bend entries share a landscape. Yellowstone has a race and a map pin.`,
+  `${areas.filter(a=>a.explore).length} places open in Explore. Sunset Crater and Wupatki share Loop Road. Four entries cover Big Bend. Yellowstone has a race and a map pin.`,
   national('areas'),h('Playable areas',areaRows(areas.filter(a=>a.explore))),
   h('On the map',areaRows(areas.filter(a=>!a.explore))),
   media('menus/explore-areas','Explore · The areas on the national map'),

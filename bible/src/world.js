@@ -50,8 +50,10 @@
   }
   for(const chooser of all('.atlas-tabs')){
     const tabs=all('[data-map]',chooser);
+    const map=chooser.closest('figure[data-map-view]');
     for(const tab of tabs){
       tab.onclick=()=>{
+        if(map)map.dataset.mapView=tab.dataset.map;
         for(const item of tabs){
           item.setAttribute('aria-pressed',String(item===tab));
           const panel=document.getElementById(item.getAttribute('aria-controls'));
@@ -59,6 +61,7 @@
         }
       };
     }
+    if(map&&linked(map))tabs.find(t=>t.dataset.map===options.get('map'))?.click();
   }
   // A directory can load ten relief sheets at once. Reveal the overlay with
   // its image, so labels never float in empty space as the reader scrolls.

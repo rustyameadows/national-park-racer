@@ -8,7 +8,7 @@ import './build.mjs';
 import {routes,areas,stops,courseKey} from './src/atlas.mjs';
 import {locationFor} from './src/locations.mjs';
 import {esc,locationLine,parkLine} from './src/blocks.mjs';
-import {courses,read,ridge,islands,texas} from './src/game.mjs';
+import {courses,read,ridge,islands,texas,canyon} from './src/game.mjs';
 import {terrain,bendNames} from './src/route-maps.mjs';
 import {createHash} from 'node:crypto';
 
@@ -98,7 +98,7 @@ for(const t of routes){
   checkSheet(directory,t);
   assert(html.includes('href="/atlas/'+t.id+'.webp"'),t.id+' original sheet');
   const lists=html.split('<ol class="pin-list">').slice(1).map(list=>list.split('</ol>')[0]);
-  assert.equal(lists.length,['island-time','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
+  assert.equal(lists.length,['island-time','grand-canyon-country','far-west-texas'].includes(t.id)?3:1,t.id+' map keys');
   for(const s of t.stops){
     const link='href="/'+s.key+'/"',line=parkLine(s.location,s.name);
     const [x,y,w]=s.captionBox;
@@ -264,7 +264,7 @@ function sameDrive(a,b){
     const k=total-d;
     while(i>1&&k<b[i-1][2])--i;
     const [ox,oz,s]=b[i-1],[ex,ez,t]=b[i],f=(k-s)/(t-s);
-    assert(Math.hypot(x-ox-(ex-ox)*f,z-oz-(ez-oz)*f)<.72,'Canyon to canyon reverse drift at '+d);
+    assert(Math.hypot(x-ox-(ex-ox)*f,z-oz-(ez-oz)*f)<.72,'Return guide drift at '+d);
   }
 }
 
@@ -286,30 +286,151 @@ function bendOptions(code,html){
   }
 }
 
-// The same race player, route inspector and camera index serve both series.
-for(const [code,{atlas}] of Object.entries({...islands,...texas})){
-  const isBend=Boolean(texas[code]),images=isBend?'/images/texas/':'/images/island/';
-  const series=isBend?bendTrip:itinerary;
-  const library=isBend?bendPhotos:photosByName;
-  const raceViews=(isBend?bendTour:tour).views[code];
+const az=p=>JSON.parse(read('geography/fieldwork/grand-canyon-country/'+p));
+const canyonTrip=bodyOf('world/trips/grand-canyon-country');
+const tripLayers=az('maps/trip.json');
+const canyonPhotos=az('data/photos.json'),canyonMaps={...az('maps/layers.json'),
+  'trip-satellite':tripLayers.satellite,'trip-relief':tripLayers.relief};
+for(const key of ['satellite','relief']){
+  const layer=tripLayers[key];
+  assert.equal(layer.pitch,30);
+  assert.deepEqual(layer.shape,[4000,4000]);
+  const sheet=canyonTrip.split('id="canyon-'+key+'"')[1].split('</svg>')[0];
+  assert(sheet.includes('/canyon/maps/'+layer.file));
+  assert.equal((sheet.match(/class="route-ink"/g)??[]).length,4);
+  assert.equal((sheet.match(/class="approach"/g)??[]).length,2);
+  for(const s of routes.find(t=>t.id==='grand-canyon-country').stops){
+    assert(sheet.includes('href="/'+s.key+'/"')&&sheet.includes(esc(s.location))&&sheet.includes(esc(s.compact)));
+  }
+}
+const canyonSheets=az('imagery/register.json').sheets,canyonPlans=az('profiles/options.json');
+const canyonTimed=JSON.parse(read('bible/measurements/canyon-frames.json'));
+const canyonLines=JSON.parse(read('bible/measurements/canyon-lines.json')).courses;
+const canyonOverhead=JSON.parse(read('bible/measurements/canyon-plans.json'));
+const canyonGPU=JSON.parse(read('bible/measurements/grand-canyon-country-gpu.json'));
+assert.equal(canyonTimed.revision,canyonGPU.revision);
+assert.deepEqual(Object.keys(canyon),['WACA','BONI','WUPA','GRCA']);
+assert.deepEqual(Object.keys(canyonPlans),Object.keys(canyon));
+for(const source of [canyonTimed.views,canyonLines,canyonOverhead])
+  assert.deepEqual(Object.keys(source),['WACA','SUCR','WUPA','GRCA']);
+assert.equal(Object.keys(canyonPhotos.photos).length,24);
+assert.equal(canyonGPU.sweeps.length,64);
+const canyonLive=JSON.parse(read('bible/measurements/grand-canyon-country-4k.json'));
+const livePanel=bodyOf('graphics/quality').split('id="canyon-live"')[1].split('</details>')[0];
+assert.equal((livePanel.match(/<th scope="row">/g)||[]).length,24);
+if(canyonLive.revision!==canyonGPU.revision){
+  assert.equal(canyonLive.revision,'e0c0724bd4d2fc702430f4cdaa1f1cc2576ed48e');
+  assert(livePanel.includes('earlier build')&&[canyonLive,canyonGPU].every(x=>livePanel.includes(x.revision.slice(0,8))));
+}
+assert.equal(canyonLive.guides.length,16);
+assert.equal((livePanel.match(/class="frame-strip"/g)||[]).length,24);
+assert(canyonTrip.includes('/graphics/quality/#canyon-live'));
+for(const g of canyonLive.guides){
+  assert(g.metres>=48&&livePanel.includes('#image-'+g.code.toLowerCase()+'-'+g.stop+'"'));
+}
+for(const m of [...canyonLive.guides,...canyonLive.races.flatMap(r=>[r.solo,r.split])]){
+  assert.equal(m.displayUs.length,m.frames-1);
+  assert.equal(m.simulationUs.length,m.frames-1);
+  assert(m.displayUs.every(us=>Number.isSafeInteger(us)&&us>0));
+  assert(m.simulationUs.every(us=>Number.isSafeInteger(us)&&us>=0));
+  const gap=m.displayUs.slice().sort((a,b)=>a-b);
+  const error=m.displayUs.map((d,i)=>Math.abs(d-m.simulationUs[i])).sort((a,b)=>a-b);
+  const close=(us,ms)=>assert(Math.abs(us/1000-ms)<.007,'Display trace '+us+' µs vs '+ms+' ms');
+  for(const p of [50,95,99])close(gap[Math.floor((gap.length-1)*(p/100))],m['p'+p]);
+  close(gap.at(-1),m.max);
+  close(error[Math.floor(error.length*95/100)],m.motionP95);
+  const duration=gap.reduce((total,t)=>total+t,0);
+  assert(Math.abs(gap.length*1e6/duration-m.fps)<.0501);
+  assert(m.frames>=60&&m.p50>0&&m.p50<=m.p95&&m.p95<=m.p99&&m.p99<=m.max);
+  assert((m.frames-1)/(m.fps-0.05)>15.5&&(m.frames-1)/(m.fps+0.05)<18);
+  assert(livePanel.includes([m.fps,m.p50,m.p95,m.max].map(v=>'<td>'+v.toFixed(1)+'</td>').join('')));
+}
+for(const s of routes.find(t=>t.id==='grand-canyon-country').stops){
+  const distance=s.course.miles+' mi'+(s.course.stage?'':' × 3');
+  assert(canyonTrip.includes(distance+' · '+esc(s.course.trail)),s.race+' itinerary');
+}
+const sunsetArt=bodyOf('art/landscapes');
+for(const shot of ['grid','02-middle'])assert(sunsetArt.includes('/canyon/stages-sucr-'+shot+'.webp'));
+const lift=JSON.parse(read('bible/measurements/grandview-lift.json'));
+assert.deepEqual([lift.width,lift.height,lift.fps,lift.minimumMetres,lift.riseFrames,lift.pairs.length],[3840,2160,60,500,159,183]);
+for(const [i,s] of lift.pairs.entries()){
+  assert.equal(s.frame,i+1);
+  assert(Number.isInteger(s.points)&&s.points>=lift.width*lift.height/10&&s.points<=lift.width*lift.height);
+  assert(s.over12<=3&&s.over32<=1&&s.over12>=s.over32&&s.over32>=0&&s.p99<=30&&s.p99>=0);
+  assert(s.rms>0&&s.rms<=6&&s.offsetRMS>s.rms*1.2);
+}
+assert(bodyOf('graphics/quality').includes('id="grandview-rise"'));
+assert(bodyOf('graphics/quality').includes(lift.pairs.reduce((n,s)=>n+s.points,0).toLocaleString('en-US')));
+assert(canyonTrip.includes('src="/movies/grand-canyon-country.mp4"'));
+assert(bodyOf('graphics/quality').includes('id="grand-canyon-country-at-4k"'));
+const grandviewAudio=bodyOf('sound/music').split('id="grandview"')[1].split('</section>')[0];
+assert(grandviewAudio.includes('/sound/grandview.m4a'));
+assert.deepEqual([...grandviewAudio.matchAll(/data-cue="([\d.]+)"/g)].map(m=>+m[1]),[0,6,19,22]);
+for(const sec of [0,6,19,22])assert(grandviewAudio.includes((695-30*sec)+' m'));
+const played=JSON.parse(read('bible/measurements/grandview-approach.json'));
+const motion=bodyOf('sound/music').split('id="grandview-in-motion"')[1].split('</section>')[0];
+assert(played.length>600&&played[0]>695&&played[0]<720);
+assert(played.every((m,i)=>Number.isFinite(m)&&m>=0&&(!i||m<=played[i-1])));
+assert.equal(played.length-played.indexOf(0),186);
+assert(motion.includes('src="/movies/grandview.mp4"')&&motion.includes('canyon/approach.webp'));
+assert(motion.includes('Isolated score')&&!motion.includes('Silent'));
+assert.deepEqual([...motion.matchAll(/data-cue="([\d.]+)"/g)].map(m=>Math.round(+m[1]*60)),
+  [695,515,124,32,0].map(m=>played.findIndex(x=>x<=m)));
+assert(bodyOf('world/courses/grca').includes('href="/sound/music/#grandview-in-motion"'));
+assert(bodyOf('world/courses/grca').includes('id="across-the-line"'));
+for(const name of ['flag','climb','rim'])assert(bodyOf('world/courses/grca').includes('stages-grca-'+name+'.webp'));
+function canyonOptions(code,race,html){
+  if(race==='SUCR'){
+    assert(html.includes('/references/sucr.webp'));
+    for(const layer of ['both','lap','drive','air'])assert(html.includes('aria-controls="bonito-'+layer+'"'));
+  }
+  const sheets={WACA:['pine','pine','pine'],BONI:['bonito','lava','cinders'],
+    WUPA:['doney-drive','painted-drive','grass-drive'],GRCA:['grapevine','moran-drive','lipan-drive','moran-drive']};
+  const relief={WACA:'flagstaff',BONI:'north',WUPA:'north',GRCA:'south'}[code];
+  for(const [i,plan] of canyonPlans[code].entries()){
+    const key=code.toLowerCase()+'-'+(i+1);
+    const part=html.split('id="option-'+key+'"')[1].split('</div>\n    <div class="survey-help">')[0].split('id="option-')[0];
+    const data=attr=>JSON.parse(part.match(new RegExp('data-'+attr+'="([^"]+)"'))[1].replaceAll('&quot;','"'));
+    const values=data('series'),moments=data('moments'),name=sheets[code][i];
+    const detail=canyonMaps[name],sheet=detail??canyonSheets[name];
+    assert(part.includes('/canyon/'+(detail?'maps/':'imagery/')+sheet.file)&&part.includes('/canyon/maps/'+relief+'-relief.webp'),key);
+    assert.equal(values.length,plan.profile.length,key);
+    assert(moments.length>=3&&moments.every(({i})=>values[i]),key+' stories');
+    const [west,south,east,north]=sheet.bounds;
+    for(const [j,[d,x,y,h,r]] of values.entries()){
+      const [s,e,n,z]=plan.profile[j];
+      assert(x>=0&&x<=east-west&&y>=0&&y<=north-south&&Math.abs(e-west-x)<=.0051&&Math.abs(north-n-y)<=.0051,key+' map');
+      assert.equal(s,d,key+' position');assert.equal(h,z,key+' ground');
+      assert.equal(r,i?null:canyonLines[race].heights_m[j],key+' centre height');
+    }
+  }
+}
+
+// All three series use the same race player, route inspector and camera index.
+for(const [code,{atlas}] of Object.entries({...islands,...texas,...canyon})){
+  const isBend=Boolean(texas[code]),isCanyon=Boolean(canyon[code]);
+  const images=isCanyon?'/images/canyon/':isBend?'/images/texas/':'/images/island/';
+  const series=isCanyon?canyonTrip:isBend?bendTrip:itinerary;
+  const library=isCanyon?canyonPhotos.photos:isBend?bendPhotos:photosByName;
   const {key,id,race}=stops.find(s=>s.explore===code);
-  assert.equal(code,race);
+  const raceViews=(isCanyon?canyonTimed:isBend?bendTour:tour).views[race];
+  assert.equal(race,code==='BONI'?'SUCR':code);
   const html=bodyOf(key);
   assert(series.includes('src="/images/parks/'+code+'.webp"'),code);
   assert(readFileSync(join(base,'images/parks',code+'.webp')).equals(readFileSync(join('../web/ui/art',code+'.webp'))),code);
-  assert(html.includes('src="'+images+'stages-'+code.toLowerCase()+'-'),code);
-  if(isBend){
-    assert.equal(raceViews.trace,bendLines[code].trace_sha256);
+  assert(html.includes('src="'+images+'stages-'+race.toLowerCase()+'-'),code);
+  if(isBend||isCanyon){
+    assert.equal(raceViews.trace,(isCanyon?canyonLines:bendLines)[race].trace_sha256);
     assert.equal(atlas.stops.length,15);
     assert.equal(atlas.guides.length,4);
-    assert(html.includes('/bend/maps/'+id+'.webp'));
+    assert(html.includes((isCanyon?'/canyon/maps/':'/bend/maps/')+id+'.webp'));
   }
   assert(html.includes(atlas.stops.length+' Explore starts · '+atlas.guides.length+' guides'),code);
   assert(html.includes('id="explore-paths" data-search="Explore paths"')&&html.includes('data-focus="close"'),code);
   const timed=JSON.parse(html.match(/data-samples="([^"]+)"/)[1]);
   const indices=JSON.parse(html.match(/data-stations="([^"]+)"/)[1]);
   const shots=raceViews.frames;
-  assert.equal(shots.length,isBend?(code==='ROSS'?13:15):(courses.find(c=>c.code===code).stage?13:17));
+  assert.equal(shots.length,isCanyon?(race==='SUCR'?17:15):isBend?(code==='ROSS'?13:15):(courses.find(c=>c.code===code).stage?13:17));
   assert.equal(indices.length,shots.length);
   for(const [n,k] of indices.entries()){
     assert(k>0&&k<timed.length-1&&(!n||indices[n-1]<k),code+' race frame order');
@@ -318,22 +439,23 @@ for(const [code,{atlas}] of Object.entries({...islands,...texas})){
     const dist=(timed[k][4]/1609.344).toFixed(2);
     assert(html.includes('data-caption="Race view · '+dist+' mi"'),name+' distance');
   }
-  if((isBend?bendOverhead:overhead)[code]){
+  if((isCanyon?canyonOverhead:isBend?bendOverhead:overhead)[race]){
     const image=html.match(/<image data-overhead="" href="([^"]+)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);
-    assert(image&&image[1]===images+code.toLowerCase()+'-plan.webp',code+' overhead');
+    assert(image&&image[1]===images+race.toLowerCase()+'-plan.webp',code+' overhead');
     const [l,t,w,h]=image.slice(2).map(Number);
     const [viewW,viewH]=html.match(/<svg class="course-plan"[^>]+viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
     // A short aerial can limit the visible map height. Check coverage against
     // the chart itself and every timed sample at the rendered scale.
-    assert(viewW===800&&viewH===(code==='BOQU'?591.55:625),code+' chart size');
+    const expectedSize=({BOQU:[800,591.55],WACA:[503.44,625],WUPA:[744.41,625],GRCA:[800,498.62]})[code]??[800,625];
+    assert.deepEqual([viewW,viewH],expectedSize,code+' chart size');
     assert(l<=0&&t<=0&&l+w>=viewW&&t+h>=viewH&&Math.abs(w/h-16/9)<.0001,code+' full race window');
     assert(timed.every(([x,y])=>x>=0&&y>=0&&x<=viewW&&y<=viewH),code+' clipped timing sample');
     assert(html.includes('data-course-layer="game"')&&html.includes('data-course-layer="satellite"'));
   }
-  const through=g=>g.span>(isBend?100000:30000);
+  const through=g=>g.span>(isCanyon?50000:isBend?100000:30000);
   for(const g of atlas.guides.filter(through)){
     const entry='/'+key+'/?guide='+g.stop+'&amp;distance=0&amp;focus=guide#explore-paths';
-    assert(series.includes(entry)&&(!isBend||roam.includes(entry)),code+' through drive');
+    assert(series.includes(entry)&&(!(isBend||isCanyon)||roam.includes(entry)),code+' through drive');
   }
   const map=JSON.parse(read('bible/.work/paths/'+code+'.json'));
   assert.equal(map.digest,atlas.sha256);
@@ -350,14 +472,20 @@ for(const [code,{atlas}] of Object.entries({...islands,...texas})){
     const [l,t,w,h]=atlas.bounds;
     assert(points.every(([x,z,d],i)=>x>=l&&x<=l+w&&z>=t&&z<=t+h&&(!i||d>points[i-1][2])),guide.title);
     if(through(guide)){
-      const opposite=({HAVO:'COCR',COCR:'HAVO',BOQU:'ELEN',ELEN:'BOQU'})[code];
-      const other=(isBend?texas:islands)[opposite].atlas;
+      const opposite=({HAVO:'COCR',COCR:'HAVO',BOQU:'ELEN',ELEN:'BOQU',BONI:'WUPA',WUPA:'BONI'})[code];
+      const other=(isCanyon?canyon:isBend?texas:islands)[opposite].atlas;
       const back=other.guides.find(through);
-      if(isBend){
+      if(isCanyon||isBend){
         assert.equal(guide.stop,14);
-        assert.equal(map.sheet,'BOQU');
+        assert.equal(map.sheet,isCanyon?'BONI':'BOQU');
+        if(isCanyon)assert(html.includes('href="/world/courses/'+(code==='WUPA'?'sucr':'wupa')+'/#explore-paths"'));
         const reverse=JSON.parse(read('bible/.work/paths/'+opposite+'.json'));
-        sameDrive(points,reverse.paths[other.guides.indexOf(back)]);
+        const returning=reverse.paths[other.guides.indexOf(back)];
+        sameDrive(points,returning);
+        if(isCanyon){
+          const end=points.at(-1)[2];
+          assert.deepEqual(returning,points.slice().reverse().map(([x,z,d])=>[x,z,+(end-d).toFixed(2)]));
+        }
       }
       assert(Math.abs(guide.span-back.span)<.01);
       assert(html.includes('data-from="'+guide.stop+'" data-to="'+back.stop+'"'));
@@ -372,21 +500,23 @@ for(const [code,{atlas}] of Object.entries({...islands,...texas})){
     assert(rendered.has(name),name);
     assert(readFileSync(join(base,'images/arrivals',name)).equals(readFileSync(join('../web/ui/art/places',name))),name);
   }
-  const pairs=Object.entries(library).filter(([,r])=>r.stop===id);
+  const pairs=Object.entries(library).filter(([k,r])=>isCanyon?r.code===code&&html.includes('data-scene="'+k+'"'):r.stop===id);
+  if(isCanyon)assert.equal(pairs.length,{WACA:3,BONI:4,WUPA:3,GRCA:5}[code]);
   assert.equal(html.match(/data-scene=/g)?.length,pairs.length,code);
   const cameras=[...html.matchAll(/<details class="game-camera" data-camera="([^"]+)" data-heading="([^"]+)">([\s\S]*?)<\/details>/g)];
   assert.equal(cameras.length,pairs.length,code+' camera positions');
   for(const [,k,angle,chart] of cameras){
     assert(k===code&&+angle>=0&&+angle<360);
-    assert(isBend?/href="\/bend\/(?:imagery|maps)\/[^"]+\.webp"/.test(chart):chart.includes('href="/island/maps/'+code+'-color.webp"'));
+    assert(isCanyon?/href="\/canyon\/(?:imagery|maps)\/[^"]+\.webp"/.test(chart):isBend?/href="\/bend\/(?:imagery|maps)\/[^"]+\.webp"/.test(chart):chart.includes('href="/island/maps/'+code+'-color.webp"'));
     const start=chart.match(/href="#image-([a-z]+)-(\d+)" data-arrival/);
     assert(start&&start[1]===code.toLowerCase()&&atlas.stops[+start[2]],code+' nearest start');
   }
   for(const [name,{credit}] of pairs){
-    assert(html.includes('data-scene="'+name+'"')&&html.includes((isBend?'/bend/plates/':'/island/plates/')+name+'.webp'),code+' '+name);
+    assert(html.includes('data-scene="'+name+'"')&&html.includes((isCanyon?'/canyon/plates/':isBend?'/bend/plates/':'/island/plates/')+name+'.webp'),code+' '+name);
     assert(credit&&html.includes(escTitle(credit)),code+' photo credit '+name);
   }
-  assert.equal(html.match(/data-choice=/g)?.length,3,code);
+  assert.equal(html.match(/data-choice=/g)?.length,code==='GRCA'?4:3,code);
+  if(isCanyon){canyonOptions(code,race,html);continue;}
   if(isBend){bendOptions(code,html);continue;}
   for(const [i,plan] of plans[code].entries()){
     const part=html.split('id="option-'+code.toLowerCase()+'-'+(i+1)+'"')[1].split('</figure>')[0];
@@ -399,7 +529,7 @@ for(const [code,{atlas}] of Object.entries({...islands,...texas})){
     assert(part.includes('/island/maps/'+code+'-color.webp')&&part.includes('/island/maps/'+code+'-relief.webp'));
   }
 }
-const allowedLinks=new Set([...[...Object.values(photosByName),...Object.values(bendPhotos)].flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
+const allowedLinks=new Set([canyonPhotos.policy,...Object.values(canyonPhotos.photos).map(p=>p.page),...[...Object.values(photosByName),...Object.values(bendPhotos)].flatMap(p=>[p.page,p.license]),...Object.values(plates).map(p=>p.page),...sources.map(p=>p.source),read('geography/README.md').match(/\[National Park Service trail record for Hidden Valley Nature\]\((https:[^)]+)\)/)[1]]);
 for(const [path,{html,ids}] of pages){
   for(const [,attribute,uri] of html.matchAll(/\b(href|poster|src|data-carving)="([^"]+)"/g)){
     const u=new URL(uri,host+path);
@@ -455,21 +585,22 @@ for(const key of assets){
     assert.deepEqual(webp(bytes(file,64)),[3840,2160],key); photos++;
   }else if(key.startsWith('/paths/')){
     const code=key.slice('/paths/'.length,-4);
-    const {atlas}=islands[code]??texas[code],buf=bytes(file,30);
+    const {atlas}=islands[code]??texas[code]??canyon[code],buf=bytes(file,30);
     const step=atlas.paper.step;
     assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20),buf[25]],
       [atlas.bounds[2]/step,atlas.bounds[3]/step,3]);
     assert(readFileSync(file).equals(readFileSync(join('.work',key))));
-  }else if(key.startsWith('/bend/')){
+  }else if(key.startsWith('/bend/')||key.startsWith('/canyon/')){
+    const isCanyon=key.startsWith('/canyon/');
     const [,,kind,name]=key.split('/'),tag=name.slice(0,-5);
-    const record=kind==='plates'?bendPhotos[tag]:kind==='imagery'?sheets[tag]:bendMaps[tag];
+    const record=isCanyon?(kind==='plates'?canyonPhotos.photos[tag]:kind==='imagery'?canyonSheets[tag]:canyonMaps[tag]):kind==='plates'?bendPhotos[tag]:kind==='imagery'?sheets[tag]:bendMaps[tag];
     if(record){
       const digest=kind==='plates'?record.webp_sha256:record.sha256;
       assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),digest,key);
       assert.deepEqual(webp(bytes(file,64)),kind==='plates'?record.webp_size:[...record.shape].reverse(),key);
     }else{
-      assert(kind==='maps'&&stops.some(s=>s.id===tag&&texas[s.race]),key);
-      assert.deepEqual(webp(bytes(file,64)),[3840,2880],key);
+      assert(kind==='maps'&&stops.some(s=>s.id===tag&&(isCanyon?canyon[s.explore]:texas[s.race])),key);
+      assert.deepEqual(webp(bytes(file,64)),[3840,isCanyon?2304:2880],key);
     }
   }else if(key.startsWith('/island/')){
     const [,,kind,name]=key.split('/');
@@ -496,7 +627,8 @@ for(const key of assets){
       if(key.endsWith('.jpg'))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),record.originalSha256);
       else assert.deepEqual(webp(bytes(file,64)),[record.width,record.height],key);
     }else{
-      const raster=terrain(key.split('/').at(-1).split('.')[0].toUpperCase());
+      const raster=key==='/references/sucr.webp'?JSON.parse(read('geography/tour/terrain/SUCR/info.json')).rgb:
+        terrain(key.split('/').at(-1).split('.')[0].toUpperCase());
       assert.deepEqual(webp(bytes(file,64)),[raster.width,raster.height],key);
     }
   }else if(key.startsWith('/movies/')){
@@ -504,6 +636,12 @@ for(const key of assets){
     const pos=buf.indexOf('avc1',64);
     assert(pos!==-1&&buf.indexOf('moov')<buf.indexOf('mdat'),key+' needs a streamable H.264 movie');
     assert.deepEqual([buf.readUInt16BE(pos+28),buf.readUInt16BE(pos+30)],[3840,2160],key);
+    if(key==='/movies/grandview.mp4'||key==='/movies/grand-canyon-country.mp4'){
+      assert(statSync(file).size<100_000_000,key+' file size');
+      const audio=buf.indexOf('mp4a',64),hasScore=key==='/movies/grandview.mp4';
+      assert.equal(audio!==-1,hasScore,key+' score');
+      if(hasScore)assert.deepEqual([buf.readUInt16BE(audio+20),buf.readUInt16BE(audio+28)],[2,48000],key+' stereo AAC');
+    }
     clips++;
   }else if(key.startsWith('/sound/')){
     assert(bytes(file,12).includes(key.endsWith('.m4a')?'ftyp':'RIFF'),key);
@@ -523,6 +661,9 @@ verifyUsage('references','/references');
 verifyUsage('movies','/movies');
 verifyUsage('music','/sound');
 execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/races-4k.json','--4k','--all-courses'],{stdio:'inherit'});
+for(const code of Object.keys(canyon)){
+  execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/canyon-explore-motion.json','--4k','--district',code],{stdio:'inherit'});
+}
 for(const code of Object.keys(texas)){
   execFileSync('python3',['-B','../apple/Tests/test-stability.py','measurements/bend-explore-motion.json','--4k','--district',code],{stdio:'inherit'});
 }

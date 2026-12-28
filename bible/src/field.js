@@ -147,6 +147,7 @@
     const pinLinks=all('.guide-pin',fig),slider=get('input');
     const here=get('.guide-now'),end=get('.guide-end'),scale=get('.guide-scale');
     const region=fig.dataset.area.split(' ').map(Number);
+    const sheet=fig.dataset.sheet?.split(' ').map(Number);
     const state=fig.dataset;
     const miles=d=>(d/1609.344).toFixed(2);
     let path,extent,length,previous;
@@ -241,8 +242,17 @@
       const pad=state.focus==='area'?Math.min(66,width*.115):66;
       let unit=Math.max((x2-x1)/(width-pad),(z2-z1)/(height-pad),.32);
       if(detail)unit=Math.max(.22,Math.min(unit*.349,1690/width));
-      const l=(detail?x:(x1+x2)/2)-width*unit/2;
-      const t=(detail?z:(z1+z2)/2)-height*unit/2;
+      // Keep the complete drive in frame when the route runs near a
+      // paper-map edge. Use the identical extent on both layers so a
+      // switch from the game to photography never shifts the road.
+      if(sheet)unit=Math.min(unit,sheet[2]/width,sheet[3]/height);
+      let l=(detail?x:(x1+x2)/2)-width*unit/2;
+      let t=(detail?z:(z1+z2)/2)-height*unit/2;
+      if(sheet){
+        const [west,top,w,h]=sheet;
+        l=clamp(l,west,west+w-width*unit);
+        t=clamp(t,top,top+h-height*unit);
+      }
       const box=[l,t,width*unit,height*unit];
       if(previous!==box.join()){
         previous=box.join();

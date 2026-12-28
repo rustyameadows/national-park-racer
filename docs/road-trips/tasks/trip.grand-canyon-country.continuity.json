@@ -1,8 +1,8 @@
 {
   "id": "trip.grand-canyon-country.continuity",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T20:08:37+00:00",
-  "note": ""
+  "updated": "2026-12-28T03:12:43+00:00",
+  "note": "69af43df · See docs/road-trips/research/trip/grand-canyon-country/brief.md and geography/fieldwork/grand-canyon-country/maps/network.geojson. At 8c307f77 the Mac itinerary starts at Walnut Canyon, retains the Lava Flow lap, climbs toward Doney and ends at Grandview. Check the four local race transitions and the separate two-way Loop Road guides with apple/Tests/RoadTripTests.sh and apple/Tests/BlueRidge.sh."
 }

@@ -5,13 +5,21 @@ extension Studio {
     // The same 12 drivers, seed, input and camera as the stage inspection.
     // Advance from the grid. A cut is a distance in GPS metres, never a teleport.
     static func recordRidge(at dest:URL, device:MTLDevice, pass:MTLRenderPassDescriptor,
-                            target:MTLTexture, islands:Bool, texas:Bool) throws {
+                            target:MTLTexture, islands:Bool, texas:Bool, canyon:Bool, approach:Bool) throws {
         let capture=ReplayCapture()
         guard capture.width==w,capture.height==h else { throw ParkContentError.invalid("Use --4k") }
         try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let movie=try ReplayMovie(url:dest.appendingPathComponent(texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
+        let movie=try ReplayMovie(url:dest.appendingPathComponent(approach ? "Grandview.mp4" : canyon ? "Grand-Canyon-Country.mp4" : texas ? "Far-West-Texas.mp4" : islands ? "Island-Time.mp4":"Blue-Ridge.mp4"),
                                   width:w,height:h,fps:60,bitRate:180_000_000)
-        let cuts:[(String,Double,Int)] = texas ? [
+        // On the continuous take, start by remaining distance and run to
+        // the last camera hold. The frame cap only guards a stalled race.
+        var toFlag=[Double]()
+        let cuts:[(String,Double,Int)] = approach ? [("GRCA",0,3600)] : canyon ? [
+            ("WACA",115,120),   // Into the ponderosas with the pack
+            ("SUCR",386,120),   // The original Lava Flow lap
+            ("WUPA",7890,120),  // San Francisco Peaks across the grassland
+            ("GRCA",7723,360)   // Last pines, timing line and the Grandview lift
+        ] : texas ? [
             ("BOQU",122,150),   // The pack on the road to Boquillas
             ("CHIS",4288,165),  // Setting up for the hairpin
             ("ROSS",3745,135),  // Left turn down the volcanic slope
@@ -45,12 +53,26 @@ extension Studio {
                 panel.circuit=race.route.mapTrace
                 panel.screen(.driving)
                 var camera=Chase.racing(race.karts[0])
-                var shot = -12
+                var shot = -12, finish=0
                 for _ in 0..<18000 {
                     let hud=race.step(1/60)
                     let kart=race.karts[0],pose=kart.pose
                     camera.update(1/60,pose:pose)
-                    if shot == -12 && kart.station < start*race.route.scale { continue }
+                    if shot == -12 {
+                        if approach {
+                            guard let m=hud.remainingMetres else { throw ParkContentError.invalid("Expected a stage") }
+                            if m > 720 { continue }
+                        } else if kart.station < start*race.route.scale { continue }
+                    }
+                    if approach && shot>=0,let m=hud.remainingMetres { toFlag.append(m) }
+                    if hud.finished && code=="GRCA" {
+                        let time=Double(finish)/60
+                        panel.screen(.finish)
+                        panel.victory=true
+                        renderer.finishTime=time
+                        camera = .finishing(race,seat:0,extra:time)
+                        finish+=1
+                    }
                     try autoreleasepool {
                         guard let cmd=try renderer.render(pose:pose,camera:camera,ground:assets.ground,
                                                            descriptor:pass,race:race) else {
@@ -74,7 +96,9 @@ extension Studio {
                         guard let overlay else { throw ParkContentError.invalid("Missing HUD for "+code) }
                         try movie.append(target) { context in
                             context.draw(overlay,in:CGRect(x:0,y:0,width:w,height:h))
-                            if shot==0 || shot==frames/2 || shot==frames-1 {
+                            let reference = approach ? shot.isMultiple(of:120) || finish==1 || finish==186 :
+                                                     shot==0 || shot==frames/2 || shot==frames-1
+                            if reference {
                                 guard let image=context.makeImage(),
                                       let data=NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])
                                 else { throw ParkContentError.invalid("Missing reference for "+code) }
@@ -85,12 +109,20 @@ extension Studio {
                         frame+=1
                     }
                     shot+=1
-                    if shot==frames { break }
+                    if shot==frames || (approach && finish==186) { break }
                 }
-                guard shot==frames else { throw ParkContentError.invalid("Short cut at "+code) }
+                if code=="GRCA" && !(151...188).contains(finish) { throw ParkContentError.invalid("Grandview lift frames "+String(finish)) }
+                if approach {
+                    guard finish==186, toFlag.count==shot, let first=toFlag.first,first>695,
+                          toFlag.firstIndex(of:0)==shot-finish, toFlag.allSatisfy({$0.isFinite && $0>=0}) else {
+                        throw ParkContentError.invalid("Incomplete Grandview approach")
+                    }
+                    let data=try JSONEncoder().encode(toFlag)
+                    try data.write(to:dest.appendingPathComponent("Grandview.json"),options:.atomic)
+                } else if shot != frames { throw ParkContentError.invalid("Short cut at "+code) }
             }
         }
         try movie.finish()
-        print("\(texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
+        print("\(approach ? "Grandview" : canyon ? "Grand Canyon Country" : texas ? "Far West Texas" : islands ? "Island Time":"Blue Ridge Run") • \(frame) frames • \(w) × \(h) at 60 fps")
     }
 }

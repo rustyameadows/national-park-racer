@@ -1,8 +1,8 @@
 {
   "id": "trip.grand-canyon-country.audio",
-  "status": "claimed",
+  "status": "review",
   "owner": "mac",
   "branch": "main",
-  "updated": "2026-12-27T20:08:37+00:00",
-  "note": ""
+  "updated": "2026-12-28T03:12:43+00:00",
+  "note": "8c307f77 · The last 695 m mix the original Grandview score. See apple/Tools/grandview/README.md and apple/Tests/GrandviewMusic.sh for the stereo layers, tempo, player distance and one-shot ending. apple/World/RidgeSound.swift handles local ambience. Read the trip brief for the travel beats."
 }
