@@ -1,0 +1,810 @@
+{
+  "provider": "Wikimedia Commons • individual photographers",
+  "photos": {
+    "red10": {
+      "code": "BALD",
+      "title": "Grove footbridge",
+      "usage": "Timber over the road cut, seen from below.",
+      "credit": "Pi.1415926535",
+      "work": "Footbridge at Lady Bird Johnson Trail, October 2023.jpg",
+      "file": "red10.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Footbridge_at_Lady_Bird_Johnson_Trail,_October_2023.jpg",
+      "id": 140183492,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Footbridge_at_Lady_Bird_Johnson_Trail%2C_October_2023.jpg",
+      "licence": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reported_lonlat": [
+        -124.018311,
+        41.303637
+      ],
+      "cameraDate": "2023-10-26",
+      "dateText": "Taken on 26 October 2023",
+      "width": 4032,
+      "height": 3024,
+      "orientation": 1,
+      "bytes": 4729454,
+      "sha256": "7c420b75717c1c2973441fcd7315b00e9cbcaa3a6e1f369b62e13617cdce6a55",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "ce12ef619d30227ebf6e25438005274d733a8740238c622b78f69f2be4e0764c"
+    },
+    "red1": {
+      "code": "BALD",
+      "title": "Ridge mist",
+      "usage": "Several layers of trunk remain legible against the backlight.",
+      "credit": "hakkun",
+      "work": "Misty Day, Lady Bird Johnson Grove - panoramio.jpg",
+      "file": "red1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Misty_Day,_Lady_Bird_Johnson_Grove_-_panoramio.jpg",
+      "id": 55928812,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Misty_Day%2C_Lady_Bird_Johnson_Grove_-_panoramio.jpg",
+      "licence": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+      "reported_lonlat": [
+        -124.018607,
+        41.306988
+      ],
+      "cameraDate": "2012-12-21",
+      "dateText": "Taken on 21 December 2012",
+      "width": 2592,
+      "height": 1944,
+      "orientation": 1,
+      "bytes": 2032756,
+      "sha256": "e6e045722c74439fd134489325a152516935d5c588aa0dce9370e7479daf25a8",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2592,
+        1944
+      ],
+      "webp_sha256": "575136e0483694875c87f9a0b61bdb919c7f8d7a240c80d2407fd4910a47837d"
+    },
+    "red3": {
+      "code": "BALD",
+      "title": "Low trail camera",
+      "usage": "Fern height, duff and the flare of the lower trunk.",
+      "credit": "Doug Olson",
+      "work": "Lady Bird Johnson Nature Trail - panoramio.jpg",
+      "file": "red3.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lady_Bird_Johnson_Nature_Trail_-_panoramio.jpg",
+      "id": 59603294,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Lady_Bird_Johnson_Nature_Trail_-_panoramio.jpg",
+      "licence": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+      "reported_lonlat": [
+        -124.017947,
+        41.303603
+      ],
+      "cameraDate": "2015-08-04",
+      "dateText": "Taken on 4 August 2015",
+      "width": 2541,
+      "height": 1338,
+      "orientation": 1,
+      "bytes": 539528,
+      "sha256": "bcdb1ad0bda52b54dab94766295aa06a6a25850e0f680b646f79ba0a5f81df78",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2541,
+        1338
+      ],
+      "webp_sha256": "fac461340fe01cff53bba8b52a91b6b3de42f519b8d175b77ec8670dfd32a6a0"
+    },
+    "red8": {
+      "code": "BALD",
+      "title": "The old growth",
+      "usage": "Root shoulders and the hollow on the trail side.",
+      "credit": "Alexey Komarov",
+      "work": "Redwood National and State Parks 2019-09-26-3.jpg",
+      "file": "red8.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Redwood_National_and_State_Parks_2019-09-26-3.jpg",
+      "id": 84238684,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Redwood_National_and_State_Parks_2019-09-26-3.jpg",
+      "licence": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reported_lonlat": [
+        -124.020234,
+        41.305416
+      ],
+      "cameraDate": "2019-09-26",
+      "dateText": "Taken on 26 September 2019, 17:58:54",
+      "width": 5987,
+      "height": 3991,
+      "orientation": 1,
+      "bytes": 11216156,
+      "sha256": "7e3d994758ebcb85e8ba233196f2078d83a9a82b2ab8aaf4688da76a9ab009ff",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2560
+      ],
+      "webp_sha256": "cb26e5869794449ae9f09ea1023119bca8b3c4cae56e30c08ab1a595002df027"
+    },
+    "red5": {
+      "code": "BALD",
+      "title": "Slender stand",
+      "usage": "Compare pole spacing outside the oldest part of the grove.",
+      "credit": "Tony Webster from Minneapolis, Minnesota, United States",
+      "work": "Redwood State Park (17424358332).jpg",
+      "file": "red5.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Redwood_State_Park_(17424358332).jpg",
+      "id": 68594681,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Redwood_State_Park_%2817424358332%29.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -124.018334,
+        41.303833
+      ],
+      "cameraDate": "2012-03-18",
+      "dateText": "2012-03-18 11:19",
+      "width": 2448,
+      "height": 3264,
+      "orientation": 1,
+      "bytes": 6636349,
+      "sha256": "34bde194086baf81b17e8e52a3d439e7c204bc4b16b5388579c71e6251461a3b",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2448,
+        3264
+      ],
+      "webp_sha256": "476ec89bdfdb5ee6fcec1496f1f4846d74609a5b4d7594a676fd46d269d9498b"
+    },
+    "extra2": {
+      "code": "BALD",
+      "title": "Looking up",
+      "usage": "Crown gaps and the length of the bare trunks.",
+      "credit": "Clinton Steeds at Flickr",
+      "work": "Sequoia sempervirens LBJ1.jpg",
+      "file": "extra2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_LBJ1.jpg",
+      "id": 6086010,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Sequoia_sempervirens_LBJ1.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": null,
+      "cameraDate": "2007-03-24",
+      "dateText": "2007-03-24",
+      "width": 3008,
+      "height": 2000,
+      "orientation": 1,
+      "bytes": 3532529,
+      "sha256": "df2df64112185754cada63b588de9cb3a596e6b1d775c7743a75f060bb1edaf5",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3008,
+        2000
+      ],
+      "webp_sha256": "d9cd665c3c23062ac811e02e04c048c173a861ee09a37891f888749e3d95982f"
+    },
+    "men12": {
+      "code": "MEND",
+      "title": "Little Lake Street",
+      "usage": "The long straight falls toward the sea, looking opposite race travel.",
+      "credit": "Jeff Hitchcock",
+      "work": "Little Lake Street (between Heeser & Kelly).jpg",
+      "file": "men12.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Little_Lake_Street_(between_Heeser_%26_Kelly).jpg",
+      "id": 75323679,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Little_Lake_Street_%28between_Heeser_%26_Kelly%29.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -123.805278,
+        39.306388
+      ],
+      "cameraDate": "2018-04-10",
+      "dateText": "Taken on 10 April 2018, 17:39:42",
+      "width": 4830,
+      "height": 3161,
+      "orientation": 1,
+      "bytes": 7833894,
+      "sha256": "2fdbee1e756ded5f7e2e7433edeaef0721446db514eebb7a017515f51d9d7456",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2514
+      ],
+      "webp_sha256": "05666f5ed51c55c3cb51963a87083dc28171dacdcb203f108281f22797029f64"
+    },
+    "men14": {
+      "code": "MEND",
+      "title": "Main Street",
+      "usage": "Roof heights against the tree line on the village detour.",
+      "credit": "Jeff Hitchcock",
+      "work": "Main Street (between Heeser & Kasten).jpg",
+      "file": "men14.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Main_Street_(between_Heeser_%26_Kasten).jpg",
+      "id": 75323681,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Main_Street_%28between_Heeser_%26_Kasten%29.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -123.805833,
+        39.303333
+      ],
+      "cameraDate": "2018-04-10",
+      "dateText": "Taken on 10 April 2018, 17:24:10",
+      "width": 4855,
+      "height": 3216,
+      "orientation": 1,
+      "bytes": 9181394,
+      "sha256": "c72825e504c67a09a7f65421107afee7567bc93138239a9497ad11d962f7818e",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2544
+      ],
+      "webp_sha256": "682407f2f32def0c930bfed2e09453638bbaddf5e616ea3bdb63fa8bf5438863"
+    },
+    "men23": {
+      "code": "MEND",
+      "title": "The window",
+      "usage": "The south bluff is pierced. Look across the inlet at water level.",
+      "credit": "Mike Linksvayer",
+      "work": "Mendocino Headlands State Park - 11.jpg",
+      "file": "men23.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mendocino_Headlands_State_Park_-_11.jpg",
+      "id": 75346806,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Mendocino_Headlands_State_Park_-_11.jpg",
+      "licence": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reported_lonlat": [
+        -123.806558,
+        39.302942
+      ],
+      "cameraDate": "2013-12-21",
+      "dateText": "Taken on 21 December 2013, 16:56:05",
+      "width": 4320,
+      "height": 3240,
+      "orientation": 1,
+      "bytes": 5947829,
+      "sha256": "74aa735fb91e3a41d42d35019412055d995ff97e0bb80ea0d54f8a23dfda23c2",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "ff0414bd15bd7d54eb448f9b5dca123d212d055260dd9086abdc3a11125ab37a"
+    },
+    "men16": {
+      "code": "MEND",
+      "title": "Cove light",
+      "usage": "Compare a dark stack against the paler green water behind it.",
+      "credit": "Ethan Prater",
+      "work": "Mendocino Headlands State Park - 6.jpg",
+      "file": "men16.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mendocino_Headlands_State_Park_-_6.jpg",
+      "id": 75345483,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Mendocino_Headlands_State_Park_-_6.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -123.806389,
+        39.305556
+      ],
+      "cameraDate": "2017-04-21",
+      "dateText": "2017-04-21",
+      "width": 2268,
+      "height": 2268,
+      "orientation": 0,
+      "bytes": 1976726,
+      "sha256": "48e18d06b81507d70ce41dc02ff30b09412ae8bb9002df4ffcc3daad00cdd83e",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2268,
+        2268
+      ],
+      "webp_sha256": "158e0939807f0bde04dce65a2c9b2c43e160136dc5baad48115c110ba008d91f"
+    },
+    "men32": {
+      "code": "MEND",
+      "title": "The bay",
+      "usage": "Table height and the low silhouettes across the water.",
+      "credit": "alans1948",
+      "work": "Mendocino and Headlands Historic District - 4.jpg",
+      "file": "men32.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mendocino_and_Headlands_Historic_District_-_4.jpg",
+      "id": 75401073,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Mendocino_and_Headlands_Historic_District_-_4.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -123.806498,
+        39.30401
+      ],
+      "cameraDate": "2009-04-16",
+      "dateText": "Taken on 16 April 2009, 09:31:05",
+      "width": 2048,
+      "height": 1360,
+      "orientation": 1,
+      "bytes": 754830,
+      "sha256": "bcecb661b2a6c9b3fc6fb940a2f49a2b75180a2ff067ed9660bf8e56fc137004",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2048,
+        1360
+      ],
+      "webp_sha256": "90959d95fae0d1793d47ac4a18fc64b2e892c9d166c32e82afcdb8499c89a974"
+    },
+    "extra14": {
+      "code": "MEND",
+      "title": "Offshore stacks",
+      "usage": "Broken ledges, foam and an opening between two stacks.",
+      "credit": "Clinton Steeds",
+      "work": "Off the Mendocino Shore - 43966095121.jpg",
+      "file": "extra14.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Off_the_Mendocino_Shore_-_43966095121.jpg",
+      "id": 75323521,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Off_the_Mendocino_Shore_-_43966095121.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": null,
+      "cameraDate": "2017-06-19",
+      "dateText": "Taken on 19 June 2017, 16:58:48",
+      "width": 4288,
+      "height": 2848,
+      "orientation": 1,
+      "bytes": 7251941,
+      "sha256": "c2f3988d63d64c15e48575717deac6f30abef26938d1fbc85228d3f09c1083c4",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2551
+      ],
+      "webp_sha256": "ab49ab1efe830732b08d848e0457a380264df4b99db3ff44d712a927e6da8e39"
+    },
+    "men88": {
+      "code": "MEND",
+      "title": "Bluff fence",
+      "usage": "Pale, uneven stakes in dry grass.",
+      "credit": "Sharon Mollerus",
+      "work": "Fence to the Sea (229962263).jpg",
+      "file": "men88.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Fence_to_the_Sea_(229962263).jpg",
+      "id": 70199105,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Fence_to_the_Sea_%28229962263%29.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -123.796348,
+        39.30269
+      ],
+      "cameraDate": "2006-06-03",
+      "dateText": "2006-06-03 13:34",
+      "width": 2304,
+      "height": 3456,
+      "orientation": 1,
+      "bytes": 6907452,
+      "sha256": "5e0a470196e7953d506bc7b416b9d13f93b06849c9def1e1a30658ba5f8457dc",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2304,
+        3456
+      ],
+      "webp_sha256": "19800ca8155374fa318040637741011e67e3ef6d311e0a5f96b392b2d3839190"
+    },
+    "sur16": {
+      "code": "PSUR",
+      "title": "Bixby Creek Bridge",
+      "usage": "Look across the open spandrels from the north approach.",
+      "credit": "Kevin.Daniels",
+      "work": "Bixby Creek Bridge, June 2003 - panoramio.jpg",
+      "file": "sur16.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_June_2003_-_panoramio.jpg",
+      "id": 52971369,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Bixby_Creek_Bridge%2C_June_2003_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -121.902945,
+        36.372386
+      ],
+      "cameraDate": "2003-06-07",
+      "dateText": "Taken on 7 June 2003",
+      "width": 1800,
+      "height": 1200,
+      "orientation": 1,
+      "bytes": 652813,
+      "sha256": "5a2788d5e53859a0649b838200440e8b2314b7e5bf21fe1b524fe05686c4e6aa",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        1800,
+        1200
+      ],
+      "webp_sha256": "d11ac7eefc3716e42cd0992f5fd86f94b65b70bb12ab4c1f95cd7da5448c54b0"
+    },
+    "sur52": {
+      "code": "PSUR",
+      "title": "The headland",
+      "usage": "The pale bridge lies below the distant road.",
+      "credit": "Aaron Albrecht",
+      "work": "Coastal Paradise (44143146).jpeg",
+      "file": "sur52.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Coastal_Paradise_(44143146).jpeg",
+      "id": 71354325,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Coastal_Paradise_%2844143146%29.jpeg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -121.90228844003,
+        36.357771340861
+      ],
+      "cameraDate": "2013-08-07",
+      "dateText": "7 August 2013, 18:18:54 (UTC)",
+      "width": 1920,
+      "height": 1080,
+      "orientation": 1,
+      "bytes": 888446,
+      "sha256": "e212f7acde064193ea1becc0e7e2a22a3d4469601abea938d83c62294e2cb8ef",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "6bbe803a04518748db1337458fcd1c1aadc18c8520716f63c2bbad001af31944"
+    },
+    "sur68": {
+      "code": "PSUR",
+      "title": "Hurricane Point",
+      "usage": "Look back north along the successive projecting cliffs.",
+      "credit": "Alexander Hatley",
+      "work": "USA - California - Harricane Point view.jpg",
+      "file": "sur68.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:USA_-_California_-_Harricane_Point_view.jpg",
+      "id": 133757408,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/USA_-_California_-_Harricane_Point_view.jpg",
+      "licence": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "reported_lonlat": [
+        -121.90265,
+        36.357536
+      ],
+      "cameraDate": "2023-05-25",
+      "dateText": "2023-05-25 13:53:37",
+      "width": 3904,
+      "height": 2196,
+      "orientation": 1,
+      "bytes": 5093790,
+      "sha256": "48b4b3602413ee7d0fec904640b20851359e3ddbfc5e15e6e02d96b548c41d9b",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2160
+      ],
+      "webp_sha256": "55692ed40c7ce7f265c61211f5c2658c1347f5d70a6fb8d439240f19b2204635"
+    },
+    "sur126": {
+      "code": "PSUR",
+      "title": "Little Sur River",
+      "usage": "Sand spit and the pale inner arc of the beach.",
+      "credit": "Maplemoths",
+      "work": "Mouth of the Little Sur River.jpg",
+      "file": "sur126.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mouth_of_the_Little_Sur_River.jpg",
+      "id": 159717817,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Mouth_of_the_Little_Sur_River.jpg",
+      "licence": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0",
+      "reported_lonlat": [
+        -121.891708,
+        36.330911
+      ],
+      "cameraDate": "2024-08-07",
+      "dateText": "2024-08-07 12:23:40",
+      "width": 4032,
+      "height": 3024,
+      "orientation": 1,
+      "bytes": 4815028,
+      "sha256": "05fc99e1c9dab67709f3a25ca9acb526fd1bd025fd42ade9bafdd3a51bc7d64f",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "b87c720bb59055003678cd027196dcb5832fdba84868053b6a077a71739900a6"
+    },
+    "sur96": {
+      "code": "PSUR",
+      "title": "Point Sur",
+      "usage": "The volcanic rock stands above a strip of level pasture.",
+      "credit": "David Broad",
+      "work": "California Route 1 Highway - Cabrillo Highway near Big Sur Point - panoramio.jpg",
+      "file": "sur96.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:California_Route_1_Highway_-_Cabrillo_Highway_near_Big_Sur_Point_-_panoramio.jpg",
+      "id": 57343581,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/California_Route_1_Highway_-_Cabrillo_Highway_near_Big_Sur_Point_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -121.889667,
+        36.3135
+      ],
+      "cameraDate": "2013-10-14",
+      "dateText": "Taken on 14 October 2013",
+      "width": 3253,
+      "height": 2437,
+      "orientation": 1,
+      "bytes": 2528086,
+      "sha256": "c3be4e6b7461f03e94ccb1fe3acd9b315cae99636549fe8bfac70bafdca92d31",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3253,
+        2437
+      ],
+      "webp_sha256": "22ca255d4c1d85dec312689d5765ce562dc918769250651fd6ee52560fd646ab"
+    },
+    "sur98": {
+      "code": "PSUR",
+      "title": "Light station skyline",
+      "usage": "Grouped roof lines seen from the highway side.",
+      "credit": "Thomson M",
+      "work": "Point Sur buildings and lighthouse - panoramio.jpg",
+      "file": "sur98.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Point_Sur_buildings_and_lighthouse_-_panoramio.jpg",
+      "id": 59168553,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Point_Sur_buildings_and_lighthouse_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -121.885189,
+        36.308559
+      ],
+      "cameraDate": "2015-07-04",
+      "dateText": "Taken on 4 July 2015",
+      "width": 3456,
+      "height": 2304,
+      "orientation": 1,
+      "bytes": 2947502,
+      "sha256": "bf5cbf3fb08aab755ed2fee5db8b5d9dd20409d7c15505a00c24272da094fa7c",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3456,
+        2304
+      ],
+      "webp_sha256": "c81ca08ec912f2d5b906598cbb36b1a6324b883738dec0a494967ac08ab5fba5"
+    },
+    "sur102": {
+      "code": "PSUR",
+      "title": "Across the bay",
+      "usage": "The rock separates from the hills on the southbound descent.",
+      "credit": "Aaron Albrecht",
+      "work": "Point Sur Lighthouse (43398334).jpeg",
+      "file": "sur102.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Point_Sur_Lighthouse_(43398334).jpeg",
+      "id": 71353109,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Point_Sur_Lighthouse_%2843398334%29.jpeg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -121.89444351825,
+        36.32505588808
+      ],
+      "cameraDate": "2013-08-06",
+      "dateText": "6 August 2013, 20:53:03 (UTC)",
+      "width": 1920,
+      "height": 1280,
+      "orientation": 1,
+      "bytes": 711749,
+      "sha256": "09a397e1fd4b7858c966623bcaef9f99a83cb8ffdd02ad9a3316d6ea044d988d",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        1920,
+        1280
+      ],
+      "webp_sha256": "41faee4c9b3c672b18f7578b19331442cfd87aba4afde9698ae69858027c90e3"
+    },
+    "leo21": {
+      "code": "LEOC",
+      "title": "Rock arch",
+      "usage": "Sunlight through the rock at the edge of the sand.",
+      "credit": "Cam Adams camadams",
+      "work": "Leo Carrillo State Park, Malibu, United States (Unsplash).jpg",
+      "file": "leo21.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Leo_Carrillo_State_Park,_Malibu,_United_States_(Unsplash).jpg",
+      "id": 61874407,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Leo_Carrillo_State_Park%2C_Malibu%2C_United_States_%28Unsplash%29.jpg",
+      "licence": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reported_lonlat": [
+        -118.9346677,
+        34.044081
+      ],
+      "cameraDate": "2015-11-23",
+      "dateText": "2015-11-23",
+      "width": 6016,
+      "height": 4000,
+      "orientation": 1,
+      "bytes": 11178214,
+      "sha256": "47657d696a52da3abc237961a685a1f5baebef3620fb04b020c9c8d23df82374",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2554
+      ],
+      "webp_sha256": "afb99a360016a4f50cf68ac517fa18e6a35a9d5bc3e5f936537909bcc8563443"
+    },
+    "leo26": {
+      "code": "LEOC",
+      "title": "Sequit Point",
+      "usage": "The split line of rocks offshore.",
+      "credit": "blmcalifornia",
+      "work": "California Coastal National Monument at Point Vicente (28352926342).jpg",
+      "file": "leo26.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:California_Coastal_National_Monument_at_Point_Vicente_(28352926342).jpg",
+      "id": 159550406,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/California_Coastal_National_Monument_at_Point_Vicente_%2828352926342%29.jpg",
+      "licence": "Public domain",
+      "terms": "https://commons.wikimedia.org/wiki/File:California_Coastal_National_Monument_at_Point_Vicente_(28352926342).jpg",
+      "reported_lonlat": [
+        -118.93757,
+        34.04345
+      ],
+      "cameraDate": "2015-06-02",
+      "dateText": "Taken on 2 June 2015, 14:53:07",
+      "width": 5472,
+      "height": 3648,
+      "orientation": 1,
+      "bytes": 17075436,
+      "sha256": "4c5663c0d404639fd2406a8c6a57c70cb4ab476526a110caba65441510812c67",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2560
+      ],
+      "webp_sha256": "4afe9567b830aedbbbcfed0ca5bfaddfa9f9a8cbbd42e2d6975026889961e061"
+    },
+    "leo34": {
+      "code": "LEOC",
+      "title": "Arroyo Sequit",
+      "usage": "The open strand below the creek mouth.",
+      "credit": "AmeteurAngeleno",
+      "work": "Leo Carillo Beach near Arroyo Sequit.jpg",
+      "file": "leo34.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Leo_Carillo_Beach_near_Arroyo_Sequit.jpg",
+      "id": 168787251,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Leo_Carillo_Beach_near_Arroyo_Sequit.jpg",
+      "licence": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reported_lonlat": [
+        -118.9336,
+        34.0444
+      ],
+      "cameraDate": "2025-06-28",
+      "dateText": "2025-06-28",
+      "width": 4032,
+      "height": 1908,
+      "orientation": 1,
+      "bytes": 603034,
+      "sha256": "11fa2e18186a9d250626b4dc3bedf0b579c58a038fa5e93c22017cd6af095ed8",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        1818
+      ],
+      "webp_sha256": "cf4cb6f73cae4e934fdf1da8c4f6ee2e4f0e1be3c6be32b28cbd138a460630f4"
+    },
+    "leo5": {
+      "code": "LEOC",
+      "title": "Lifeguard tower",
+      "usage": "Pale lookout and the low rocks below.",
+      "credit": "bahniuk",
+      "work": "Leo Carrillo - panoramio.jpg",
+      "file": "leo5.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Leo_Carrillo_-_panoramio.jpg",
+      "id": 56617025,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Leo_Carrillo_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -118.9316,
+        34.046196
+      ],
+      "cameraDate": "2012-09-24",
+      "dateText": "Taken on 24 September 2012",
+      "width": 4896,
+      "height": 3672,
+      "orientation": 1,
+      "bytes": 6286610,
+      "sha256": "5924575ceee5f272fc36bedde58786a769c4420edc424a59c5312f0979c4751d",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "d08d504ae2eaf5e254a78b8220f3636901a9d31be0ef6540c4adc8178024829b"
+    },
+    "leo36": {
+      "code": "LEOC",
+      "title": "Sycamore shade",
+      "usage": "Tree scale and the clear ground inside the campground.",
+      "credit": "AmeteurAngeleno",
+      "work": "Leo Carillo State Park campground.jpg",
+      "file": "leo36.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Leo_Carillo_State_Park_campground.jpg",
+      "id": 168851658,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Leo_Carillo_State_Park_campground.jpg",
+      "licence": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reported_lonlat": [
+        -118.9331,
+        34.0475
+      ],
+      "cameraDate": "2025-06-12",
+      "dateText": "June 12, 2025",
+      "width": 4896,
+      "height": 3672,
+      "orientation": 1,
+      "bytes": 1999725,
+      "sha256": "0617be7b2a518b50bf2d636f5090ca552992effc7c77c54b100e8a2addc5d53d",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "760aed8ccc0595ce669a78c332a370e4d1ca15477cc3a3f01e14eb988858ad5a"
+    },
+    "leo37": {
+      "code": "LEOC",
+      "title": "South Beach",
+      "usage": "Low marine haze softens the far end of the cove.",
+      "credit": "AmeteurAngeleno",
+      "work": "South Beach near Leo Carillo beach.jpg",
+      "file": "leo37.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:South_Beach_near_Leo_Carillo_beach.jpg",
+      "id": 168851659,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/South_Beach_near_Leo_Carillo_beach.jpg",
+      "licence": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reported_lonlat": [
+        -118.9297,
+        34.0458
+      ],
+      "cameraDate": "2025-06-11",
+      "dateText": "June 11, 2025",
+      "width": 4896,
+      "height": 3672,
+      "orientation": 1,
+      "bytes": 1473399,
+      "sha256": "6a8d98008245e1d17687ebb218921c084ad711c839a82b2e78d39fed148a543d",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        3840,
+        2880
+      ],
+      "webp_sha256": "f78ba8aa6f8db785cb47978e6579f4eec84770529eb3cea04d937479821326e0"
+    },
+    "leo2": {
+      "code": "LEOC",
+      "title": "Sunset",
+      "usage": "A different reading of the surf at dusk.",
+      "credit": "Jim Helvey",
+      "work": "Leo Carrillo State Beach - panoramio.jpg",
+      "file": "leo2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Leo_Carrillo_State_Beach_-_panoramio.jpg",
+      "id": 53181536,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Leo_Carrillo_State_Beach_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "reported_lonlat": [
+        -118.936615,
+        34.042703
+      ],
+      "cameraDate": "2003-12-27",
+      "dateText": "27 December 2003 (according to Exif data)",
+      "width": 2048,
+      "height": 1536,
+      "orientation": 1,
+      "bytes": 283200,
+      "sha256": "d146df133a1beb10f06a831369916388ee4d346c3c864a13b4d8bdaf3f8e4110",
+      "accessed": "2026-12-28",
+      "webp_size": [
+        2048,
+        1536
+      ],
+      "webp_sha256": "4826743440c87acbd16004cfec199c914e661c442b9272b536eb89053c0eb3ab"
+    }
+  },
+  "rights": "Separate photographs. Each WebP retains the licence of its original, including ShareAlike where indicated. Resized and encoded, with orientation applied. No endorsement. Reported locations are approximate and may describe the subject."
+}

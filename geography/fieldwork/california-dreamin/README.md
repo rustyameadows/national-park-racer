@@ -1,0 +1,40 @@
+# California Dreamin’ · the Pacific coast
+
+[Park archive](../README.md) · [Source register](study.json) · [Photo credits](plates/README.md) · [Itinerary in the local book](http://127.0.0.1:4178/world/trips/california-dreamin/)
+
+Each park introduces a local race and its own area to explore. Travel cuts across the gaps. Even the two stops beside State Route 1 are in separate survey frames.
+
+| Place and management | Local evidence | What to look at | Owner |
+|---|---|---|---|
+| [Redwood National and State Parks](https://www.nps.gov/thingstodo/lbjgrove.htm) · National Park Service and California State Parks · the race is in Redwood National Park | [Lady Bird Johnson Grove](imagery/red-grove.webp) · [Bald Hills Road](imagery/red-hills.webp) · [Redwood Creek](imagery/red-creek.webp) | The [existing loop](../../tour/routes/REDW.json) excludes the bridge approach. Compare [the bridge above the road](plates/red10.webp) with the stand on the [forest floor](plates/red3.webp). | mac |
+| [Mendocino Headlands State Park](https://www.parks.ca.gov/?page_id=442) · California State Parks and the adjacent village in Mendocino County | [Heeser Drive](imagery/men-bluffs.webp) · [Big River](imagery/men-river.webp) | Little Lake, Lansing and Heeser form a closed road circuit. A [village return](plates/men14.webp) and a [bluff walk](plates/men23.webp) ask for different cameras. | mac |
+| [Point Sur State Historic Park](https://www.parks.ca.gov/?page_id=565) · the approach is Caltrans Highway 1 through Big Sur | [Bixby](imagery/sur-bridge.webp) · [Hurricane Point](imagery/sur-turn.webp) · [Little Sur](imagery/sur-river.webp) · [Point Sur](imagery/sur-light.webp) | Look back at the [arches from the bend](plates/sur68.webp), then south to the [volcanic headland](plates/sur102.webp). The light station requires a tour. Keep the drive on the highway. | mac |
+| [Leo Carrillo State Park](https://www.parks.ca.gov/?page_id=616) · California State Parks, Los Angeles County and Caltrans approaches | [Mulholland Highway](imagery/leo-canyon.webp) · [park and beach](imagery/leo-sequit.webp) · [campground](imagery/leo-valley.webp) | A descent reaches Pacific Coast Highway. The park access road comes back **under** the highway to North Beach. See the [park access description, p. 38](https://www.parks.ca.gov/pages/980/files/leo%20cabins%20final%20mnd.pdf#page=38). | mac |
+
+Research date 28 December 2026. Vehicle routes, walking sequences and overlooks in the game are interpretations. A mapped path or a photograph does not establish public access, current conditions or safe travel. The reference sheets describe different years. They do not assert what reopened after a fire or storm.
+
+## Evidence in this folder
+
+- [Public lines and names](data/features.geojson) retain 186 selected features. [The register](data/vectors.json) carries exact requests to USGS The National Map. [Signed assembly](data/assembly.json) records the original order, forward and reverse IDs, joins, changes of direction and endpoints. The 0.55 m gap on the lower Redwood Creek trail remains in the audit. The two surveyed sides of the [existing grove circuit](../../tour/charts/REDW.geojson) meet at each end.
+- [Hydrography](data/channels.geojson) clips 373 USGS National Hydrography Dataset features to the buffered local frames, including islands and separate river mouths. [Crossings](data/banks.json) pairs those source queries with 14 records from the [Federal Highway Administration inventory via USDOT](https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0). A bridge inventory point can be near an abutment. Use measured deck positions for a crossing. Compare [Caltrans' Bixby account](https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/env/bridges-inventory-update-2024-a11y.pdf#page=93) with the classified returns. The two eight-metre-separated highway nodes in the beach chain describe a single grade separation, not two turns.
+- [Elevation](data/elevation.json) records each USGS 3DEP tile used in [the field grids](terrain/grids.json). Use NAD83 / UTM zone 10N for the first three sites and 11N for Malibu. Easting minus origin gives x, origin northing minus northing gives z. Heights are NAVD88 metres. The 16 m regional and 32 m horizon rasters use 1/3 arc-second relief. The 3,182 local 128 m tiles store samples on a 2 m lattice from 1 m DEMs. A measured value of zero is distinct from the missing-data sentinel. The SoCal Wildfires survey fills a missing strip just west of the Los Angeles County data. Ocean voids survive in the field record.
+- [Aerial index](imagery/register.json) includes each acquisition date, tile ID, flight footprint, native scale, window, resampling and checksum for the twenty sheets. USDA FSA National Agriculture Imagery Program, California 2024, 60 cm originals via Microsoft Planetary Computer. Four georeferenced GeoTIFFs include near infrared, with the larger-scale RGB views in WebP. The far corners of three wide sheets extend past the flight selection. Masked cells do not imply water.
+- [Sections](data/sections.json) index 26,024 cuts with [height, colour and image index](data/sections.npz). The 65 observations on each cut run from 32 m left to 32 m right at one-metre steps. NIR comes from the regional sheet. The centre and both edges have elevation and imagery throughout.
+- [Photograph register](data/photos.json) preserves author, original file, work, licence, source link, size, reported coordinates where provided and digest. The [individual licences](plates/README.md) apply to the photographs and their WebP copies. They are study references. No photographs are pasted onto the game landscape. The US federal surveys are public data. Credit the agencies and original contributors without implying endorsement.
+
+## Reuse and audit
+
+Run from the repository root. The data here suffice for an offline replay. The first check only needs the Python standard library.
+
+```sh
+field=geography/fieldwork/california-dreamin
+python3 -B "$field/verify.py"
+python3 -B docs/road-trips/scout.py "Bixby Creek Bridge"
+work="$(mktemp -d)"
+python3.14 -m venv "$work/env"
+. "$work/env/bin/activate"
+python -m pip install -r "$field/requirements.txt"
+python -B "$field/verify.py" --replay
+```
+
+For a source refresh, use [restore.py](restore.py) on a **separate** cache. Select a group or a single key with `--group` and `--only`. It checks lengths and SHA-256, including the originals of individual photos. Keep changed service replies separate until their effects have been checked. The 22 elevation sources alone take 4.65 GB. [inventory.py](inventory.py), [banks.py](banks.py), [capture.py](capture.py) and [transects.py](transects.py) consume that cache in order. For aerials, run [aerials.py](aerials.py) then [orthos.py](orthos.py) before regenerating sections. For plates, [plates.py](plates.py) uses the committed credits and the original files. WebP output uses cwebp.

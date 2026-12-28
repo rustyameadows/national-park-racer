@@ -78,6 +78,8 @@ def lookup(place):
         if not (file.parent / 'README.md').is_file():
             continue
         study = read(file)
+        if 'trip' in study and any(query == norm(a) for a in study.get('tripAliases', [])):
+            exact_trips.add(study['trip'])
         for key, names in study.get('aliases', {}).items():
             aliases.setdefault(key, []).extend(names)
         for unit in study.get('units', []):

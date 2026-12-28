@@ -1,0 +1,200 @@
+{
+  "leo31377": {
+    "file": "leo31377.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SoCal_Wildfires_B3_2018/TIFF/USGS_one_meter_x31y377_CA_SoCal_Wildfires_B3_2018.tif",
+    "bytes": 9516496,
+    "sha256": "0fea8d4beb6166bba1c2512a6fc0a31a6245faa961e1750fa0b1a8a08d39ac7a",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "leo32377": {
+    "file": "leo32377.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_LosAngeles_B23/TIFF/USGS_1M_11_x32y377_CA_LosAngeles_B23.tif",
+    "bytes": 76220733,
+    "sha256": "05578aceb611854e379db438a1ef8de9f279dd42c690410b85aa4026a2859b2b",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "leo32378": {
+    "file": "leo32378.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_LosAngeles_B23/TIFF/USGS_1M_11_x32y378_CA_LosAngeles_B23.tif",
+    "bytes": 194550155,
+    "sha256": "c59a4ad290e6f5f00e74a09d491ebd1a019219cf17fb4bf8c29a97a726911295",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "men42436": {
+    "file": "men42436.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_FEMA_R9_Mendocino_HF_2017/TIFF/USGS_one_meter_x42y436_CA_FEMA_R9_Mendocino_HF_2017.tif",
+    "bytes": 31881023,
+    "sha256": "79691eb0480b6ded3cc48d5916e446deed2ab259336eb9b29850d99637a80559",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "men43436": {
+    "file": "men43436.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_FEMA_R9_Mendocino_HF_2017/TIFF/USGS_one_meter_x43y436_CA_FEMA_R9_Mendocino_HF_2017.tif",
+    "bytes": 527950377,
+    "sha256": "943f270703cf9a1ee71d5c16b8c424537c48bfab931691db07af02c95ebe50fb",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n34w119": {
+    "file": "n34w119.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n34w119/USGS_13_n34w119.tif",
+    "bytes": 77566808,
+    "sha256": "d550d73b3884ccf16d9ca30c286c2d205905a4e35292324a2b38726896bd1f00",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n34w120": {
+    "file": "n34w120.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n34w120/USGS_13_n34w120.tif",
+    "bytes": 10294405,
+    "sha256": "2d39ea42aaa2f6fa06293bd12d5f62c0b1978d8ebaf3e2f75c892ad18bb12ef6",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n35w119": {
+    "file": "n35w119.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w119/USGS_13_n35w119.tif",
+    "bytes": 454839551,
+    "sha256": "28fb065b1f33a57bee117377c65558e004488b97d5c61ec4f13c763b9b837afb",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n35w120": {
+    "file": "n35w120.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w120/USGS_13_n35w120.tif",
+    "bytes": 346783203,
+    "sha256": "fd54e7eda185fd99674b7fd2a70ff235367ff03f65064a4c83ff8d76a2c521bf",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n37w122": {
+    "file": "n37w122.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w122/USGS_13_n37w122.tif",
+    "bytes": 415276131,
+    "sha256": "786ad73dc03e5c7cde26b285631ef04198e386ac83d3e91ac8c1e577e7fdcd80",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n37w123": {
+    "file": "n37w123.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w123/USGS_13_n37w123.tif",
+    "bytes": 5494012,
+    "sha256": "3f36dd93848c01c97322ea52a3df0344daa5efe466c57aae139b08c9a490aee6",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n40w124": {
+    "file": "n40w124.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w124/USGS_13_n40w124.tif",
+    "bytes": 412850110,
+    "sha256": "bd6cec7b7aeac5c7c4613751e9bf257270c2b7fd86eb2bd66475533184dcfadd",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n40w125": {
+    "file": "n40w125.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w125/USGS_13_n40w125.tif",
+    "bytes": 1652864,
+    "sha256": "2a478f065b9882afd16a9bf13ed26d1018d6c58b3372e1e5744c1b354ac40ae2",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n42w124": {
+    "file": "n42w124.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n42w124/USGS_13_n42w124.tif",
+    "bytes": 486797332,
+    "sha256": "b231334ae30a962936e3a05262cb434fe79ac3fd3471d60d2246ccd279804744",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n42w125": {
+    "file": "n42w125.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n42w125/USGS_13_n42w125.tif",
+    "bytes": 75764491,
+    "sha256": "2920e189159da1cec73003bfe2f3e361cf63132cde095279c9aafca0f2d5478f",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "old32377": {
+    "file": "old32377.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SoCal_Wildfires_B3_2018/TIFF/USGS_one_meter_x32y377_CA_SoCal_Wildfires_B3_2018.tif",
+    "bytes": 8840983,
+    "sha256": "0d5faf3434c73ad87b7d717fcf44a8fec9f4703c2535aa859a773a074a9590f4",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "red41457": {
+    "file": "red41457.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_NorthernCA_B22/TIFF/USGS_1M_10_x41y457_CA_NorthernCA_B22.tif",
+    "bytes": 384300290,
+    "sha256": "a30edb4c0fffa2ade2dfd7c7f4d316c8b495dd49c2ff87b72a0e0ecbfbcd12db",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "red41458": {
+    "file": "red41458.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_NorthernCA_B22/TIFF/USGS_1M_10_x41y458_CA_NorthernCA_B22.tif",
+    "bytes": 400192361,
+    "sha256": "d01ba10bec2fc9912135c662077604f41855f33c65f3231812627f8629479809",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sur59402": {
+    "file": "sur59402.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/TIFF/USGS_1M_10_x59y402_CA_AZ_FEMA_R9_Lidar_2017_D18.tif",
+    "bytes": 15636473,
+    "sha256": "8c8ffe8a9a021ea4f2f7a921ce0a1cf5522687c2f2349fc913b35ff2ce2db318",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sur59403": {
+    "file": "sur59403.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/TIFF/USGS_1M_10_x59y403_CA_AZ_FEMA_R9_Lidar_2017_D18.tif",
+    "bytes": 68982545,
+    "sha256": "f1027a068bc4ddd6056477fd3ebec311d054d798c182a59a37a45cd3d9d05371",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sur60402": {
+    "file": "sur60402.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/TIFF/USGS_1M_10_x60y402_CA_AZ_FEMA_R9_Lidar_2017_D18.tif",
+    "bytes": 274056061,
+    "sha256": "57fd1d7fcc47064cf4e9be7bed65dba2e96a3e778fbadfc9bbd78749bda0b514",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sur60403": {
+    "file": "sur60403.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/TIFF/USGS_1M_10_x60y403_CA_AZ_FEMA_R9_Lidar_2017_D18.tif",
+    "bytes": 366267332,
+    "sha256": "6daf5d6abc92117a7dcc082db19169cf6577f6e3b8105f6551c58925266449e0",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  }
+}

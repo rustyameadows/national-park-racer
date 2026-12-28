@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "trip": "california-dreamin",
+  "name": "California Dreamin’",
+  "tripAliases": ["California Dreaming"],
+  "units": [
+    {
+      "code": "REDW",
+      "name": "Redwood National and State Parks",
+      "stops": [
+        "redwood"
+      ]
+    },
+    {
+      "code": "MEND",
+      "name": "Mendocino Headlands State Park",
+      "stops": [
+        "mendocino-headlands"
+      ]
+    },
+    {
+      "code": "PSUR",
+      "name": "Point Sur State Historic Park",
+      "stops": [
+        "point-sur"
+      ]
+    },
+    {
+      "code": "LEOC",
+      "name": "Leo Carrillo State Park",
+      "stops": [
+        "leo-carrillo"
+      ]
+    }
+  ],
+  "aliases": {
+    "redwood": [
+      "REDW",
+      "BALD",
+      "Redwood National Park",
+      "Bald Hills Road",
+      "Lady Bird Johnson Grove",
+      "Berry Glen",
+      "Redwood Creek",
+      "Orick",
+      "Prairie Creek"
+    ],
+    "mendocino-headlands": [
+      "MEND",
+      "Heeser Drive",
+      "Mendocino Headlands State Park",
+      "Little Lake Street",
+      "Lansing Street",
+      "Goat Island",
+      "Big River Beach",
+      "Ford House"
+    ],
+    "point-sur": [
+      "PSUR",
+      "Point Sur State Historic Park",
+      "Cabrillo Highway",
+      "Rocky Creek Bridge",
+      "Bixby Bridge",
+      "Bixby Creek Bridge",
+      "Hurricane Point",
+      "Point Sur Lightstation",
+      "Point Sur Lighthouse",
+      "Little Sur River",
+      "Big Sur"
+    ],
+    "leo-carrillo": [
+      "LEOC",
+      "Leo Carrillo State Park",
+      "Leo Carrillo State Beach",
+      "North Beach",
+      "South Beach",
+      "Sequit Point",
+      "Arroyo Sequit",
+      "Pacific Coast Highway",
+      "PCH",
+      "Lower Mulholland Highway",
+      "Nicholas Flat",
+      "Malibu"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/banks.json": [
+      "register",
+      "bridges"
+    ],
+    "data/channels.geojson": [
+      "features"
+    ],
+    "data/sections.json": [
+      "paths"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "terrain/grids.json": [
+      "areas"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets",
+      "rights"
+    ]
+  }
+}

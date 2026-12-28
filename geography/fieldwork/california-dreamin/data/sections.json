@@ -1,0 +1,153 @@
+{
+  "file": "sections.npz",
+  "sha256": "2a0119063541898f6f2fa10c8be9b69e985cb8a205b61fdba52766338146c1c0",
+  "bytes": 6726975,
+  "order": [
+    "bald",
+    "creek",
+    "heeser",
+    "village",
+    "spur",
+    "one",
+    "snake",
+    "pch",
+    "beach",
+    "camp",
+    "tent",
+    "return"
+  ],
+  "cover": [
+    "none",
+    "red-hills",
+    "red-grove",
+    "red-creek",
+    "men-outer",
+    "men-bluffs",
+    "men-river",
+    "sur-north",
+    "sur-south",
+    "sur-bridge",
+    "sur-turn",
+    "sur-river",
+    "sur-light",
+    "leo-canyon",
+    "leo-west",
+    "leo-sequit",
+    "leo-valley",
+    "red-region",
+    "men-region",
+    "sur-region",
+    "leo-region"
+  ],
+  "sideMetres": [
+    -32,
+    32
+  ],
+  "offset": 0,
+  "axis": "positive right looking along assembly",
+  "step": 1,
+  "bands": [
+    "red",
+    "green",
+    "blue",
+    "near infrared"
+  ],
+  "paths": {
+    "bald": {
+      "stations": 5631,
+      "pitch": 1.9999202310957773,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "creek": {
+      "stations": 361,
+      "pitch": 1.9993783959165587,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "heeser": {
+      "stations": 1418,
+      "pitch": 2.0001814864545864,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "village": {
+      "stations": 531,
+      "pitch": 1.9993488108037105,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "spur": {
+      "stations": 106,
+      "pitch": 2.0023853543086805,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "one": {
+      "stations": 7994,
+      "pitch": 2.000036973720863,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "snake": {
+      "stations": 5610,
+      "pitch": 1.9998474721616002,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "pch": {
+      "stations": 2510,
+      "pitch": 1.9999870336005119,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "beach": {
+      "stations": 668,
+      "pitch": 2.0002665916982485,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "camp": {
+      "stations": 607,
+      "pitch": 2.000640957597353,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "tent": {
+      "stations": 449,
+      "pitch": 1.9995859649367822,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "return": {
+      "stations": 139,
+      "pitch": 1.9946902219220468,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    }
+  }
+}
