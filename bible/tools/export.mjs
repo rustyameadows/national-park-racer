@@ -85,6 +85,7 @@ const groups = {
   weather: ['GRSM-motion','ACAD-motion','MORA-motion','JOTR-motion','WHSA-motion','OLYM-motion'],
   freestyle: ['01-Air','02-Skull-Rock-Gap','03-Freeze','04-Barrel-Roll'],
   menus: ['Desk','Drivers','Controls','Controller','Zero 2','Zero 2 controls','Zero 2 camera','Settings','Race setup','Items','Two controllers','4K Settings','United States','Quick Race','Split setup','Shared keyboard','Results','Activities','Passport','amboy-crater-Stage','amboy-crater-Region', 'Explore areas',
+    'JOTR Record','AMBO Arrival','ARTD Split record',
     'Staircase Stamps','BRCA Record','HOGB Arrival','LCYN Explore','BURR Arrival','BURR Split record',
     ...['bryce-canyon','hogback','long-canyon','burr-trail-switchbacks'].flatMap(x=>[x+'-Stage',x+'-Region']),
     'REDW Record','MEND Arrival','PSUR Explore','LEOC Arrival','LEOC Split record',
@@ -165,6 +166,8 @@ async function worker(){
     const from=folder+'/'+source+'.png';
     const to='assets/'+group+'/'+name.replaceAll('/','-').toLowerCase().replaceAll(' ','-')+'.webp';
     if(existsSync(to) && !process.env.REFRESH) continue;
+    if(group==='menus' && process.env.REFRESH==='mojave' &&
+       !/^(JOTR Record|AMBO Arrival|ARTD Split record|Trip 01)$/.test(name))continue;
     if(group==='menus' && process.env.REFRESH==='staircase' &&
        !/^(Staircase Stamps|BRCA |HOGB |LCYN |BURR |bryce-canyon-|hogback-|long-canyon-|burr-trail-switchbacks-|Trip 04$|United States$|Quick Race$|Explore areas$|Passport$)/.test(name))continue;
     if(group==='races' && process.env.REFRESH==='staircase' && !staircaseRace)continue;

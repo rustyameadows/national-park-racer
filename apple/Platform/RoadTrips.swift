@@ -20,6 +20,7 @@ struct RoadCatalog: Decodable, Sendable {
     struct Trip: Decodable, Sendable {
         let id, name: String
         let stops: [Stop]
+        var isComplete:Bool { stops.count==4 && stops.allSatisfy { $0.race != nil && $0.explore != nil } }
     }
     struct Area: Decodable, Sendable {
         let id, name, stage: String
@@ -217,7 +218,7 @@ struct RoadRegion: Sendable {
     /// the sequence and the link between existing laps and separate Explore districts.
     func series(race:String?=nil,explore:String?=nil) -> RoadCatalog.Trip? {
         catalog?.trips.first { trip in
-            trip.stops.allSatisfy { $0.race != nil && $0.explore != nil } &&
+            trip.isComplete &&
             trip.stops.contains { (race != nil && $0.race==race) || (explore != nil && $0.explore==explore) }
         }
     }
@@ -232,10 +233,7 @@ struct RoadRegion: Sendable {
     var pins: [Pin] {
         guard let route, let catalog else { return pages[section.rawValue] }
         return catalog.trips[route].stops.enumerated().map { i,s in
-            // The planning catalog can lag behind the playable pack.
-            let study=RoadStudy(rawValue:s.id)
-            let code=study?.ridge == true ? nil:study?.code
-            let race=s.race ?? code, explore=s.explore ?? code
+            let race=s.race, explore=s.explore
             let detail = race.flatMap { c in Course.all.first { $0.code==c }?.trail } ?? (s.explore == "VOGS" ? "Cedar Mesa  ·  Explore":"Proposed stop")
             return Pin(name:s.name,detail:detail,point:RoadRegion.all[route].stops[i],race:race,explore:explore,route:nil,placeStudy:s.placeStudy)
         }
@@ -398,7 +396,7 @@ struct RoadTripsView: View {
         case .trips:
             let stops=trips.catalog!.trips[trips.index].stops
             if stops.contains(where:{ $0.explore == "VOGS" }) { return current.detail+"  ·  2 Explore stops" }
-            let n=stops.filter { $0.race != nil || RoadStudy(rawValue:$0.id) != nil }.count
+            let n=stops.filter { $0.race != nil }.count
             return current.detail+"  ·  "+(n==0 ? "Preview only":n==1 ? "1 race available":"\(n) races available")
         case .races: return current.detail
         case .explore: return current.detail+(current.race=="YELL" ? "   ·   Race available":"")
@@ -497,7 +495,7 @@ struct RoadTripsView: View {
             let n=pins.filter(\.playable).count
             Text(n==0 ? "Route preview":"\(n) of 4 stops playable").font(rtTitle(21)).foregroundStyle(rtGold)
             Text(trips.study(at:1)?.ridge == true ? "Four local races. Travel between stops is untimed. Rotate each terrain map or choose Explore to start on a trail." :
-                 trips.study(at:1) != nil ? "Browse the terrain in 3D, race the route or choose an Explore start." :
+                 trips.study(at:1) != nil ? "Start at Hidden Valley. Choose Next at each finish to carry your time to Death Valley." :
                 pins.contains(where:{ $0.explore=="VOGS" }) ? "Start on the valley floor or in the switchbacks. Open the park atlas for all ten drives." : n==0 ? "All four stops are proposals. Browse the itinerary or find a course in Quick Race.":
                 "Play an available stop on its own. The full four-race cup is still a proposal.")
                 .font(rtFace(15)).foregroundStyle(rtCream.opacity(0.89)).fixedSize(horizontal:false,vertical:true)

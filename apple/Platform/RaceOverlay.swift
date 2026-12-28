@@ -371,7 +371,7 @@ struct RaceOverlay: View {
                 HStack(spacing:12) {
                     let clock=state.tripTimes
                     let full=clock?.races==leg.trip.stops.count
-                    Image(systemName:full ? "flag.checkered":(leg.trip.id=="far-west-texas" ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
+                    Image(systemName:full ? "flag.checkered":(["far-west-texas","mojave-madness"].contains(leg.trip.id) ? "sun.horizon.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill")).foregroundStyle(amber)
                     Text(leg.trip.name.uppercased()).tracking(1.3)
                     Text(full ? "Complete":leg.label).foregroundStyle(mint)
                     Spacer()

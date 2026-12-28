@@ -55,11 +55,14 @@ import SwiftUI
         func capture(_ name:String,small:Bool=false) throws {
             try render(Overlay(state:state),name,small:small)
         }
-        func verifyTrip(_ series:[DesertDistrict]) throws {
+        func verifyTrip(_ trip:RoadCatalog.Trip) throws {
             sample() // Start from a released controller, including standalone series checks.
-            let districts=series.map(\.code)
-            let codes=series.map(\.courseCode)
-            for d in series {
+            let districts=trip.stops.compactMap(\.explore)
+            let codes=trip.stops.compactMap(\.race)
+            try check(districts.count==4 && codes.count==4,"Incomplete trip "+trip.name)
+            // The original Hidden Valley map has its own local starts and stamp suite.
+            let series=districts.compactMap(DesertDistrict.find)
+            for d in series where d.isRidge {
                 let board=Outings()
                 board.panel = .passport
                 board.cards=Freestyle(park:d.code,defaults:nil).cards
@@ -95,7 +98,35 @@ import SwiftUI
                     .background(Color(red:1,green:0.975,blue:0.873))
                 try render(art,"Staircase Stamps")
             }
-            let name=series[0].isStaircase ? "The Grand Staircase":series[0].isCalifornia ? "California Dreamin’":series[0].isArizona ? "Grand Canyon Country":series[0].isBend ? "Far West Texas":series[0].isIsland ? "Island Time":"Blue Ridge Run"
+            for i in codes.indices {
+                let source=Course.all.firstIndex { $0.code==codes[i] }!
+                let next=i+1<codes.count
+                for split in [false,true] {
+                    request=nil
+                    state.trip.course=source
+                    state.splitSetup=split
+                    state.screen(.finish)
+                    try check(state.count==3+(next ? 1:0)+(split ? 0:1),"Result choices")
+                    if !split {
+                        button(pad.leftShoulder)
+                        try check(state.focus==state.count-1,"Controller selects Explore")
+                        button(pad.buttonA)
+                        try check(request == .explore && state.exploreCode==districts[i] &&
+                                  state.arrivalIndex==0 && state.visitMode==0,"Local Explore after race")
+                    }
+                    state.screen(.finish)
+                    if next {
+                        request=nil
+                        for _ in 0..<3 { button(pad.rightShoulder) }
+                        let before=state.trip
+                        button(pad.buttonA)
+                        var expected=before
+                        expected.course=Course.all.firstIndex { $0.code==codes[i+1] }!
+                        try check(request == .launchRace && state.trip==expected && state.splitSetup==split,"Keep seats and rules")
+                    }
+                }
+            }
+            let name=trip.name
             state.wantsPad=false
             state.outings.panel=nil
             state.victory=false
@@ -171,12 +202,22 @@ import SwiftUI
             try check(state.tripLeg(state.opening)==nil,"Studio loading")
             state.screen(.desk)
         }
-        if CommandLine.arguments.contains("--grand-staircase") { try verifyTrip(DesertDistrict.staircase); return }
-        if CommandLine.arguments.contains("--california") { try verifyTrip(DesertDistrict.california); return }
-        if CommandLine.arguments.contains("--grand-canyon") { try verifyTrip(DesertDistrict.grandCanyon); return }
-        if CommandLine.arguments.contains("--big-bend") { try verifyTrip(DesertDistrict.bigBend); return }
-        if CommandLine.arguments.contains("--island-time") { try verifyTrip(DesertDistrict.islandTime); return }
-        if CommandLine.arguments.contains("--blue-ridge") { try verifyTrip(DesertDistrict.blueRidge); return }
+        let completeTrips=state.outings.trips.catalog?.trips.filter(\.isComplete) ?? []
+        if let flag=CommandLine.arguments.first(where:{ ["--mojave","--grand-staircase","--california","--grand-canyon","--big-bend","--island-time","--blue-ridge"].contains($0) }) {
+            let id=["--mojave":"mojave-madness","--california":"california-dreamin","--grand-canyon":"grand-canyon-country","--big-bend":"far-west-texas","--blue-ridge":"blue-ridge-run"][flag] ?? String(flag.dropFirst(2))
+            guard let trip=completeTrips.first(where:{ $0.id==id }) else { throw ParkContentError.invalid("Missing trip "+id) }
+            let atlas=state.outings.trips
+            guard let page=atlas.catalog?.trips.firstIndex(where:{ $0.id==id }) else { throw ParkContentError.invalid(id) }
+            state.outings.panel = .roads
+            atlas.select(page)
+            atlas.input(.accept)
+            try check(atlas.route==page && atlas.selected.race==trip.stops[0].race,"Trip start")
+            try capture(String(format:"Trip %02d",page+1))
+            atlas.reset()
+            state.outings.panel=nil
+            try verifyTrip(trip)
+            return
+        }
         for i in 0..<12 {
             for file in ["kart_\(i).webp","face_\(i).webp"] {
                 try check(NSImage(contentsOf:DeskArt.folder.appendingPathComponent(file)) != nil,file)
@@ -194,8 +235,8 @@ import SwiftUI
         try check(road.catalog != nil && road.pins.count == 10,"bundled road trips")
         try capture("United States")
         let catalogStops=road.catalog?.trips.flatMap(\.stops) ?? []
-        let races=catalogStops.compactMap { $0.race ?? RoadStudy(rawValue:$0.id)?.code }
-        let visits=Set(catalogStops.compactMap { $0.explore ?? RoadStudy(rawValue:$0.id)?.code })
+        let races=catalogStops.compactMap(\.race)
+        let visits=Set(catalogStops.compactMap(\.explore))
         var available=[String]()
         for i in 0..<10 {
             road.select(i); road.input(.accept)
@@ -494,41 +535,10 @@ import SwiftUI
         try capture("Results")
         button(pad.buttonA)
         try check(request == .replay,"play again")
-        let trips=DesertDistrict.trips
-        for series in trips {
-            let visits=series.map(\.code)
-            let codes=series.map(\.courseCode)
-            for i in codes.indices {
-                let source=Course.all.firstIndex { $0.code==codes[i] }!
-                let next=i+1<codes.count
-                for split in [false,true] {
-                    request=nil
-                    state.trip.course=source
-                    state.splitSetup=split
-                    state.screen(.finish)
-                    try check(state.count==3+(next ? 1:0)+(split ? 0:1),"Result choices")
-                    if !split {
-                        button(pad.leftShoulder)
-                        try check(state.focus==state.count-1,"Controller selects Explore")
-                        button(pad.buttonA)
-                        try check(request == .explore && state.exploreCode==visits[i] &&
-                                  state.selectedRegionStop?.i == 0 && state.visitMode==0,"Local Explore after race")
-                    }
-                    state.screen(.finish)
-                    if next {
-                        request=nil
-                        for _ in 0..<3 { button(pad.rightShoulder) }
-                        let before=state.trip
-                        button(pad.buttonA)
-                        var expected=before
-                        expected.course=Course.all.firstIndex { $0.code==codes[i+1] }!
-                        try check(request == .launchRace && state.trip==expected && state.splitSetup==split,"Keep seats and rules")
-                    }
-                }
-            }
+        for series in completeTrips {
             try verifyTrip(series)
         }
-        print("PASS •",trips.flatMap { $0 }.count,"finish menus, solo departures and split continuation")
+        print("PASS •",completeTrips.flatMap(\.stops).count,"finish menus, solo departures and split continuation")
         print("PASS • GCController snapshot → course + driver → launch, pause, settings, controller test, item guide, resume, full Watch results and replay.")
     }
 }

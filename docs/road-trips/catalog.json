@@ -13,15 +13,21 @@
         },
         {
           "id": "amboy-crater",
-          "name": "Amboy Crater"
+          "name": "Amboy Crater",
+          "race": "AMBO",
+          "explore": "AMBO"
         },
         {
           "id": "kelso-dunes",
-          "name": "Kelso Dunes"
+          "name": "Kelso Dunes",
+          "race": "KELS",
+          "explore": "KELS"
         },
         {
           "id": "artists-drive",
-          "name": "Artists Drive, Death Valley"
+          "name": "Artists Drive, Death Valley",
+          "race": "ARTD",
+          "explore": "ARTD"
         }
       ]
     },

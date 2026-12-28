@@ -41,6 +41,14 @@ import GameController
         for _ in 0..<trip { next() }
         press(gc.buttonB)  // The physical A in the Mac profile.
         precondition(atlas.route==trip)
+        if trip==0 {
+            // Hidden Valley opens the race directly, the three stages have surveys.
+            press(gc.buttonY)
+            press(gc.buttonX)
+            precondition(received == [.race("JOTR"),.explore("JOTR")])
+            received.removeAll()
+            next()
+        }
         for district in districts {
             let code=district.code
             precondition(atlas.selected.race==district.courseCode && atlas.selected.explore==code)
@@ -60,7 +68,7 @@ import GameController
         }
         press(gc.buttonA)
         precondition(atlas.route==nil && atlas.index==trip)
-        print("PASS • Zero 2 snapshot •",trip+1,"D-pad, four terrain previews, race and Explore")
+        print("PASS • Zero 2 snapshot •",trip+1,"D-pad,",districts.count,"terrain previews, race and Explore")
     }
 
     @MainActor static func main() throws {
@@ -70,6 +78,7 @@ import GameController
         guard let data=atlas.catalog, let heights=RoadElevation(url:URL(fileURLWithPath:"Assets/RoadRelief.bin")) else {
             fatalError("Missing trip catalog or terrain")
         }
+        testPad(atlas,trip:0,districts:[.amboy,.kelso,.artists])
         testPad(atlas,trip:1,districts:DesertDistrict.california)
         testPad(atlas,trip:3,districts:DesertDistrict.staircase)
         testPad(atlas,trip:6,districts:DesertDistrict.islandTime)
@@ -152,7 +161,13 @@ import GameController
             precondition(actions.explore==d.code && atlas.series(explore:d.code)?.id=="california-dreamin")
             precondition(actions.next.map { Course.all[$0].code }==coast.dropFirst(i+1).first?.courseCode)
         }
-        precondition(atlas.tripFinish("JOTR").next==nil)
+        let desert=["JOTR","AMBO","KELS","ARTD"]
+        for (i,code) in desert.enumerated() {
+            let actions=atlas.tripFinish(code)
+            precondition(actions.explore==code && atlas.series(explore:code)?.id=="mojave-madness")
+            precondition(actions.next.map { Course.all[$0].code }==desert.dropFirst(i+1).first)
+        }
+        precondition(atlas.tripFinish("OLYM").next==nil)
         markers()
         test(.rt,nil); precondition(atlas.showingSources)
         test(.down,nil); precondition(atlas.index==0)
@@ -169,7 +184,7 @@ import GameController
                 atlas.select(j)
                 precondition(stop.name==atlas.selected.name)
                 let study=RoadStudy(rawValue:stop.id)
-                let action=stop.race ?? study?.code, visit=stop.explore ?? study?.code
+                let action=stop.race, visit=stop.explore
                 test(.west,action.map(RoadAction.race))
                 if stop.explore == "VOGS" { precondition(atlas.utahStart == (stop.id == "valley-of-the-gods" ? 1:0)) }
                 test(.north,visit.map(RoadAction.explore))

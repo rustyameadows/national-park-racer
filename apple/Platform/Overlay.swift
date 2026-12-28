@@ -135,7 +135,8 @@ struct Overlay: View {
     private func tripArrival(_ leg:Dashboard.TripLeg) -> some View {
         let exploring = state.opening == .explore
         let c=leg.course
-        let place=leg.trip.stops[leg.index].placeStudy?.area ?? c.region
+        let place=leg.trip.stops[leg.index].placeStudy?.area ?? (leg.trip.id=="mojave-madness" ?
+            ["Joshua Tree National Park","Mojave Trails National Monument","Mojave National Preserve","Death Valley National Park"][leg.index]+" · California":c.region)
         let image=exploring ? state.exploreArt : (c.code=="GRSM" ? "SMKY-2.webp":c.photo)
         let detail=exploring ? c.title+"  ·  "+state.visitModes[state.visitMode] :
             (c.isStage ? "Stage" : "3 laps")+"  ·  "+c.trail
@@ -148,7 +149,7 @@ struct Overlay: View {
                 let unit=min(g.size.width/1180,g.size.height/660)
                 VStack(alignment:.leading,spacing:0) {
                     HStack(spacing:12) {
-                        Image(systemName:leg.trip.id=="far-west-texas" ? "sun.max.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill").foregroundStyle(sun)
+                        Image(systemName:["far-west-texas","mojave-madness"].contains(leg.trip.id) ? "sun.max.fill":leg.trip.id=="island-time" ? "water.waves":"leaf.fill").foregroundStyle(sun)
                         Text(leg.trip.name.uppercased()).tracking(1.3)
                         Text("·  "+leg.label).foregroundStyle(sand)
                     }.font(deskFont(17)).padding(.horizontal,20).frame(height:46)
