@@ -1,0 +1,226 @@
+{
+  "register": {
+    "57062002": {
+      "file": "57062002.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B2_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57062002.laz",
+      "bytes": 34485128,
+      "sha256": "69421667740b2311e728d5c136efb159bdde4e8fc4a50c5139010ec087994f52",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 8510978,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B2_2018"
+    },
+    "57062007": {
+      "file": "57062007.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57062007.laz",
+      "bytes": 60178724,
+      "sha256": "e803c0433b582c893ec46fd49d8220426f1d07ed93dce7d76c31f479327eccba",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 15721716,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018"
+    },
+    "57102016": {
+      "file": "57102016.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57102016.laz",
+      "bytes": 47659576,
+      "sha256": "58a8e254a47c063c8b4ccd7b1a8730df6edf5a759fe9f7f0996517ee68bc880d",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 10273338,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018"
+    },
+    "57062029": {
+      "file": "57062029.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57062029.laz",
+      "bytes": 41752634,
+      "sha256": "c6deb3d8c6515f5de13599049b9753c5ffd4cd5b92e5d1e4e32bce0785173245",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 8800418,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018"
+    },
+    "57062034": {
+      "file": "57062034.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57062034.laz",
+      "bytes": 38272675,
+      "sha256": "c352f0e7b14da1b4c463e25ddb8a439e04efd2a8e6ec88612866d90c55c8b765",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 8152134,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018"
+    },
+    "57062025": {
+      "file": "57062025.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018/LAZ/USGS_LPC_CA_AZ_FEMA_R9_Lidar_2017_D18_57062025.laz",
+      "bytes": 35675879,
+      "sha256": "efc920cd26bc0824f59ebaff4f9ac155ee644edb5ea0a9f79b10570cb09d3894",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 4 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 7996569,
+      "project": "CA_AZ_FEMA_R9_Lidar_2017_D18/CA_FEMA_Z4_B1_2018"
+    },
+    "11SLT032100376800": {
+      "file": "11SLT032100376800.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_LosAngeles_B23/CA_LosAngeles_1_B23/LAZ/USGS_LPC_CA_LosAngeles_B23_11SLT032100376800.laz",
+      "bytes": 13058914,
+      "sha256": "f824b69a7149e31a6ff8e287ee2121bb3ccea649b0cbaf89411eeda26e56e421",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "count": 3300289,
+      "project": "CA_LosAngeles_B23/CA_LosAngeles_1_B23"
+    },
+    "11SLT032000376800": {
+      "file": "11SLT032000376800.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_LosAngeles_B23/CA_LosAngeles_1_B23/LAZ/USGS_LPC_CA_LosAngeles_B23_11SLT032000376800.laz",
+      "bytes": 5697850,
+      "sha256": "2cff9eaff3b84ca6617f3848bc283ebcef15984cbdec83ac87a68f4910cdeffe",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "count": 1457682,
+      "project": "CA_LosAngeles_B23/CA_LosAngeles_1_B23"
+    },
+    "11SLT032100376900": {
+      "file": "11SLT032100376900.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_LosAngeles_B23/CA_LosAngeles_1_B23/LAZ/USGS_LPC_CA_LosAngeles_B23_11SLT032100376900.laz",
+      "bytes": 73125445,
+      "sha256": "e2e417c66fa064d46302ea25ad3df2cabac185f85c937f89853b9962a47a567a",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
+      "count": 16178901,
+      "project": "CA_LosAngeles_B23/CA_LosAngeles_1_B23"
+    }
+  },
+  "fields": {
+    "light": {
+      "area": "sur",
+      "tiles": [
+        "57062002",
+        "57062007"
+      ],
+      "west": 598340,
+      "north": 4018720,
+      "spacing": 1,
+      "shape": [
+        600,
+        760
+      ],
+      "nodata": -1,
+      "valid": 443456,
+      "structure": 0,
+      "percentiles": [
+        0.6,
+        1.3,
+        4.1,
+        9.6
+      ],
+      "file": "light-top.npz",
+      "bytes": 254261,
+      "sha256": "07ea5f28a7333490da7ff5668f545672d98f0881a893ddcf4d68829c9c9b8c96"
+    },
+    "river": {
+      "area": "sur",
+      "tiles": [
+        "57102016"
+      ],
+      "west": 599600,
+      "north": 4022510,
+      "spacing": 2,
+      "shape": [
+        700,
+        675
+      ],
+      "nodata": -1,
+      "valid": 274341,
+      "structure": 0,
+      "percentiles": [
+        1.1,
+        3.9,
+        9.8,
+        18.0
+      ],
+      "file": "river-top.npz",
+      "bytes": 212788,
+      "sha256": "be715bc5185d9c1e3364b11273b733d3757f62167e83d5f520dd9a4e199712c3"
+    },
+    "arches": {
+      "area": "sur",
+      "tiles": [
+        "57062029",
+        "57062034",
+        "57062025"
+      ],
+      "west": 598000,
+      "north": 4027930,
+      "spacing": 2,
+      "shape": [
+        2070,
+        690
+      ],
+      "nodata": -1,
+      "valid": 945610,
+      "structure": 0,
+      "percentiles": [
+        0.7,
+        2.6,
+        15.7,
+        26.6
+      ],
+      "file": "arches-top.npz",
+      "bytes": 678109,
+      "sha256": "efe0aa590ab8320edfb6a980cceabeee362099fa217dff2dee493daa97b94584"
+    },
+    "sycamore": {
+      "area": "leo",
+      "tiles": [
+        "11SLT032100376800",
+        "11SLT032000376800",
+        "11SLT032100376900"
+      ],
+      "west": 320430,
+      "north": 3770000,
+      "spacing": 1,
+      "shape": [
+        1450,
+        1570
+      ],
+      "nodata": -1,
+      "valid": 1432640,
+      "structure": 0,
+      "percentiles": [
+        0.4,
+        2.0,
+        13.7,
+        21.0
+      ],
+      "file": "sycamore-top.npz",
+      "bytes": 876074,
+      "sha256": "1f13e6383a8d2118b506d387baac3c3e332b3f77b9ef0d25e986d28ba4ae4f19"
+    }
+  },
+  "method": "Maximum first or later classified surface above the archived 2 m bare-earth lattice. Exclude withheld, noise and decks. Negative one means no comparison. Heights rounded to 0.1 m. High returns can be trees or structures.",
+  "percentiles": [
+    50,
+    90,
+    99,
+    99.9
+  ]
+}

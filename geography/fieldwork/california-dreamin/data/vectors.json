@@ -42,9 +42,22 @@
       2470193
     ]
   },
+  "men31": {
+    "file": "men31.json",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/31/query?geometry=-123.836%2C39.275%2C-123.75%2C39.344&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "bytes": 38174,
+    "sha256": "739421312fa4ad159734c4d4045859c9b1ea9759d7db199f1897c5d3a9547a1b",
+    "accessed": "2026-12-28",
+    "provider": "USGS National Transportation Dataset • see source originator per feature",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+    "crs": "EPSG:4326",
+    "selection": [
+      33410393
+    ]
+  },
   "men32": {
     "file": "men32.json",
-    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/32/query?geometry=-123.836%2C39.275%2C-123.75%2C39.344&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Mendocino_and_Headlands_Historic_District_-_4.jpg",
     "bytes": 603110,
     "sha256": "0617a5ed8b2dd7eaf0417ddfbfbdfe3fd313ce0d2bebbe782d85cfb398f7f325",
     "accessed": "2026-12-28",
@@ -56,6 +69,7 @@
       33366220,
       33367728,
       33369633,
+      33373114,
       33375764,
       33377069,
       33377625,
@@ -71,16 +85,35 @@
       33395427,
       33397569,
       33398462,
+      33400744,
       33401915,
+      33402370,
+      33408796,
+      33412113,
+      33417430,
+      33417746,
+      33420423,
       33421521,
+      33428172,
+      33432858,
+      33437247,
       33437535,
       33440153,
       33441119,
+      33444018,
+      33445038,
       33445490,
       33446567,
+      33449289,
       33451286,
+      33452104,
+      33454727,
+      33456947,
+      33459072,
       33460698,
-      33467590
+      33467438,
+      33467590,
+      33471297
     ]
   },
   "men37": {
@@ -152,6 +185,27 @@
       37571486,
       37571842,
       37571843
+    ]
+  },
+  "sur37": {
+    "file": "sur37.json",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-121.951%2C36.266%2C-121.863%2C36.415&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "bytes": 76916,
+    "sha256": "30fd1da746de2500f8d8147952fd458f29854c21fe5818314ce70a70f339d37a",
+    "accessed": "2026-12-28",
+    "provider": "USGS National Transportation Dataset • see source originator per feature",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+    "crs": "EPSG:4326",
+    "selection": [
+      2382375,
+      2382379,
+      2382380,
+      2382381,
+      2382382,
+      2382383,
+      2382384,
+      2382391,
+      2382401
     ]
   },
   "leo31": {
@@ -230,7 +284,7 @@
   },
   "leo37": {
     "file": "leo37.json",
-    "url": "https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer/37/query?geometry=-118.975%2C34.022%2C-118.863%2C34.105&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/South_Beach_near_Leo_Carillo_beach.jpg",
     "bytes": 353488,
     "sha256": "acd26826b17755f687c8eccd04ee829dba3031cf644d987005acbfdeb734bdc5",
     "accessed": "2026-12-28",

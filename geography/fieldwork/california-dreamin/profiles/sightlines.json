@@ -1,0 +1,972 @@
+{
+  "BALD": [
+    {
+      "name": "Prairie Creek crossing",
+      "path": "bald",
+      "station": 53,
+      "utm": [
+        412323.78,
+        4572749.574
+      ],
+      "altitude": 14.475,
+      "forward": 131.02,
+      "target": "Prairie Creek",
+      "id": null,
+      "photo": null,
+      "aim": [
+        412308.0,
+        4572764.0
+      ],
+      "aimHeight": 9.0,
+      "bearing": 312.434,
+      "turn": -178.59,
+      "low": {
+        "distance": 21.3801,
+        "target": -17.2173,
+        "highAt": 17.0,
+        "margin": 9.8184,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 9.8184
+      },
+      "chase": {
+        "distance": 21.3801,
+        "target": -22.5444,
+        "highAt": 17.0,
+        "margin": 10.183,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 10.183
+      }
+    },
+    {
+      "name": "Creek bend",
+      "path": "lower",
+      "station": 554,
+      "utm": [
+        413842.797,
+        4572066.742
+      ],
+      "altitude": 17.106,
+      "forward": 156.07,
+      "target": "Redwood Creek",
+      "id": null,
+      "photo": null,
+      "aim": [
+        413687.0,
+        4571904.0
+      ],
+      "aimHeight": 19.0,
+      "bearing": 223.751,
+      "turn": 67.68,
+      "low": {
+        "distance": 225.2947,
+        "target": 0.1892,
+        "highAt": 220.0,
+        "margin": 1.9224,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 1.9224
+      },
+      "chase": {
+        "distance": 225.2947,
+        "target": -0.383,
+        "highAt": 220.0,
+        "margin": 1.9355,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 1.9355
+      }
+    },
+    {
+      "name": "Across Bald Hills Road",
+      "path": "bald",
+      "station": 4176,
+      "utm": [
+        414762.537,
+        4572967.006
+      ],
+      "altitude": 398.232,
+      "forward": 127.51,
+      "target": "Grove bridge",
+      "id": null,
+      "photo": "red10",
+      "aim": [
+        414742.3,
+        4572979.0
+      ],
+      "aimHeight": 404.2,
+      "bearing": 300.654,
+      "turn": 173.14,
+      "low": {
+        "distance": 23.5243,
+        "target": 11.5755,
+        "highAt": 19.0,
+        "margin": 15.7104,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 15.7104
+      },
+      "chase": {
+        "distance": 23.5243,
+        "target": 6.2308,
+        "highAt": 19.0,
+        "margin": 17.0282,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 17.0282
+      }
+    },
+    {
+      "name": "First trees",
+      "path": "approach",
+      "station": 264,
+      "utm": [
+        414622.289,
+        4573133.043
+      ],
+      "altitude": 407.128,
+      "forward": 317.71,
+      "target": "Lady Bird Johnson Grove",
+      "id": null,
+      "photo": "red8",
+      "aim": [
+        414593.0,
+        4573164.0
+      ],
+      "aimHeight": 410.0,
+      "bearing": 316.586,
+      "turn": -1.12,
+      "low": {
+        "distance": 42.6169,
+        "target": 2.3143,
+        "highAt": 38.0,
+        "margin": 4.6687,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 4.6687
+      },
+      "chase": {
+        "distance": 42.6169,
+        "target": -0.7094,
+        "highAt": 38.0,
+        "margin": 5.0196,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 5.0196
+      }
+    },
+    {
+      "name": "On the loop",
+      "path": "grove",
+      "station": 583,
+      "utm": [
+        414133.804,
+        4573598.503
+      ],
+      "altitude": 385.932,
+      "forward": 91.05,
+      "target": "Berry Glen junction",
+      "id": null,
+      "photo": "red1",
+      "aim": [
+        414140.0,
+        4573570.0
+      ],
+      "aimHeight": 390.0,
+      "bearing": 167.736,
+      "turn": 76.69,
+      "low": {
+        "distance": 29.1688,
+        "target": 5.7136,
+        "highAt": 21.0,
+        "margin": 3.0403,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 3.0403
+      },
+      "chase": {
+        "distance": 29.1688,
+        "target": 1.3128,
+        "highAt": 25.0,
+        "margin": 3.9114,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 3.9114
+      }
+    }
+  ],
+  "MEND": [
+    {
+      "name": "The straight",
+      "path": "heeser",
+      "station": 1653,
+      "utm": [
+        430571.358,
+        4351090.282
+      ],
+      "altitude": 28.185,
+      "forward": 76.47,
+      "target": "West meadow",
+      "id": null,
+      "photo": "men12",
+      "aim": [
+        430231.0,
+        4351038.0
+      ],
+      "aimHeight": 22.0,
+      "bearing": 261.267,
+      "turn": -175.2,
+      "low": {
+        "distance": 344.3497,
+        "target": -1.2202,
+        "highAt": 331.0,
+        "margin": 0.3305,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.3305
+      },
+      "chase": {
+        "distance": 344.3497,
+        "target": -1.5944,
+        "highAt": 331.0,
+        "margin": 0.3454,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.3454
+      }
+    },
+    {
+      "name": "Goat Island",
+      "path": "heeser",
+      "station": 1181,
+      "utm": [
+        430203.687,
+        4351163.739
+      ],
+      "altitude": 19.726,
+      "forward": 183.3,
+      "target": "Goat Island",
+      "id": 26361,
+      "photo": "men16",
+      "aim": [
+        429921.92,
+        4351112.59
+      ],
+      "aimHeight": 16.0,
+      "bearing": 259.711,
+      "turn": 76.42,
+      "low": {
+        "distance": 286.3719,
+        "target": -0.9755,
+        "highAt": 172.0,
+        "margin": 0.3232,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.3232
+      },
+      "chase": {
+        "distance": 286.3719,
+        "target": -1.4255,
+        "highAt": 172.0,
+        "margin": 0.6221,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.6221
+      }
+    },
+    {
+      "name": "The outcrops",
+      "path": "bluffs",
+      "station": 868,
+      "utm": [
+        430234.824,
+        4351479.807
+      ],
+      "altitude": 18.768,
+      "forward": 91.83,
+      "target": "West stacks",
+      "id": null,
+      "photo": "extra14",
+      "aim": [
+        430174.0,
+        4351606.0
+      ],
+      "aimHeight": 9.0,
+      "bearing": 334.267,
+      "turn": -117.56,
+      "low": {
+        "distance": 140.0868,
+        "target": -4.4563,
+        "highAt": 136.0,
+        "margin": 4.3905,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 4.3905
+      },
+      "chase": {
+        "distance": 140.0868,
+        "target": -5.3698,
+        "highAt": 136.0,
+        "margin": 4.4001,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 4.4001
+      }
+    },
+    {
+      "name": "A hole in the bluff",
+      "path": "window",
+      "station": 559,
+      "utm": [
+        430509.576,
+        4350698.713
+      ],
+      "altitude": 17.909,
+      "forward": 36.1,
+      "target": "Sea arch",
+      "id": null,
+      "photo": "men23",
+      "aim": [
+        430443.0,
+        4350759.0
+      ],
+      "aimHeight": 7.5,
+      "bearing": 312.162,
+      "turn": -83.94,
+      "low": {
+        "distance": 89.8157,
+        "target": -7.3334,
+        "highAt": 14.0,
+        "margin": -4.3412,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -4.3412
+      },
+      "chase": {
+        "distance": 89.8157,
+        "target": -8.7406,
+        "highAt": 85.0,
+        "margin": 1.7007,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 1.7007
+      }
+    },
+    {
+      "name": "The village edge",
+      "path": "arch",
+      "station": 397,
+      "utm": [
+        430524.052,
+        4350747.654
+      ],
+      "altitude": 19.226,
+      "forward": 187.62,
+      "target": "Main Street",
+      "id": null,
+      "photo": "men14",
+      "aim": [
+        430768.0,
+        4350834.0
+      ],
+      "aimHeight": 27.0,
+      "bearing": 70.508,
+      "turn": -117.11,
+      "low": {
+        "distance": 258.778,
+        "target": 1.4663,
+        "highAt": 253.0,
+        "margin": 1.4399,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 1.4399
+      },
+      "chase": {
+        "distance": 258.778,
+        "target": 0.9684,
+        "highAt": 253.0,
+        "margin": 1.4515,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 1.4515
+      }
+    },
+    {
+      "name": "The river mouth",
+      "path": "window",
+      "station": 220,
+      "utm": [
+        430645.347,
+        4350588.65
+      ],
+      "altitude": 14.762,
+      "forward": 180.56,
+      "target": "Big River mouth",
+      "id": null,
+      "photo": "men32",
+      "aim": [
+        431252.0,
+        4350660.0
+      ],
+      "aimHeight": 1.0,
+      "bearing": 83.292,
+      "turn": -97.27,
+      "low": {
+        "distance": 610.834,
+        "target": -1.3984,
+        "highAt": 604.0,
+        "margin": 0.2291,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2291
+      },
+      "chase": {
+        "distance": 610.834,
+        "target": -1.6093,
+        "highAt": 604.0,
+        "margin": 0.2314,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.2314
+      }
+    }
+  ],
+  "PSUR": [
+    {
+      "name": "First span",
+      "path": "one",
+      "station": 3120,
+      "utm": [
+        598534.706,
+        4026693.561
+      ],
+      "altitude": 43.82,
+      "forward": 219.26,
+      "target": "Rocky Creek Bridge",
+      "id": null,
+      "photo": null,
+      "aim": [
+        598437.0,
+        4026575.0
+      ],
+      "aimHeight": 48.6,
+      "bearing": 219.492,
+      "turn": 0.23,
+      "low": {
+        "distance": 153.6327,
+        "target": 1.3536,
+        "highAt": 76.0,
+        "margin": 1.2311,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -0.4889
+      },
+      "chase": {
+        "distance": 153.6327,
+        "target": 0.5147,
+        "highAt": 77.0,
+        "margin": 2.0731,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.0382
+      }
+    },
+    {
+      "name": "North end",
+      "path": "castle",
+      "station": 80,
+      "utm": [
+        598417.294,
+        4025820.536
+      ],
+      "altitude": 85.198,
+      "forward": 96.78,
+      "target": "Bixby arch",
+      "id": null,
+      "photo": "sur16",
+      "aim": [
+        598499.0,
+        4025729.0
+      ],
+      "aimHeight": 66.0,
+      "bearing": 138.247,
+      "turn": 41.47,
+      "low": {
+        "distance": 122.6974,
+        "target": -9.4161,
+        "highAt": 9.0,
+        "margin": 0.1523,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -18.7723
+      },
+      "chase": {
+        "distance": 122.6974,
+        "target": -10.4355,
+        "highAt": 15.0,
+        "margin": 7.908,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -8.6523
+      }
+    },
+    {
+      "name": "Looking back",
+      "path": "one",
+      "station": 6010,
+      "utm": [
+        598550.465,
+        4024192.343
+      ],
+      "altitude": 165.391,
+      "forward": 253.86,
+      "target": "Bixby Creek Bridge",
+      "id": null,
+      "photo": "sur52",
+      "aim": [
+        598499.0,
+        4025729.0
+      ],
+      "aimHeight": 83.6,
+      "bearing": 358.082,
+      "turn": 104.22,
+      "low": {
+        "distance": 1537.5185,
+        "target": -3.0878,
+        "highAt": 1339.0,
+        "margin": 0.5675,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.5675
+      },
+      "chase": {
+        "distance": 1537.5185,
+        "target": -3.1714,
+        "highAt": 1339.0,
+        "margin": 0.5798,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.5798
+      }
+    },
+    {
+      "name": "West turn",
+      "path": "hurricane",
+      "station": 48,
+      "utm": [
+        598654.473,
+        4024329.21
+      ],
+      "altitude": 152.791,
+      "forward": 201.5,
+      "target": "Bixby Creek Bridge",
+      "id": null,
+      "photo": "sur68",
+      "aim": [
+        598499.0,
+        4025729.0
+      ],
+      "aimHeight": 83.6,
+      "bearing": 353.662,
+      "turn": 152.16,
+      "low": {
+        "distance": 1408.3973,
+        "target": -2.8592,
+        "highAt": 1178.0,
+        "margin": -0.4567,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -2.496
+      },
+      "chase": {
+        "distance": 1408.3973,
+        "target": -2.9505,
+        "highAt": 1178.0,
+        "margin": -0.4387,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -0.5182
+      }
+    },
+    {
+      "name": "Above the sand",
+      "path": "sand",
+      "station": 44,
+      "utm": [
+        599480.391,
+        4021238.302
+      ],
+      "altitude": 37.804,
+      "forward": 216.79,
+      "target": "Little Sur River",
+      "id": null,
+      "photo": "sur126",
+      "aim": [
+        599445.0,
+        4021642.0
+      ],
+      "aimHeight": 2.0,
+      "bearing": 354.99,
+      "turn": 138.2,
+      "low": {
+        "distance": 405.2465,
+        "target": -5.2103,
+        "highAt": 400.0,
+        "margin": -0.0717,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.0717
+      },
+      "chase": {
+        "distance": 405.2465,
+        "target": -5.5256,
+        "highAt": 400.0,
+        "margin": -0.0675,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.0675
+      }
+    },
+    {
+      "name": "Southern silhouette",
+      "path": "one",
+      "station": 11100,
+      "utm": [
+        599288.692,
+        4020532.342
+      ],
+      "altitude": 64.204,
+      "forward": 192.12,
+      "target": "Keepers’ houses",
+      "id": null,
+      "photo": "sur102",
+      "aim": [
+        598787.0,
+        4018410.0
+      ],
+      "aimHeight": 108.0,
+      "bearing": 193.3,
+      "turn": 1.18,
+      "low": {
+        "distance": 2180.8321,
+        "target": 1.1203,
+        "highAt": 46.0,
+        "margin": -0.8161,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": -0.8161
+      },
+      "chase": {
+        "distance": 2180.8321,
+        "target": 1.0612,
+        "highAt": 2172.0,
+        "margin": 0.4548,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.4548
+      }
+    },
+    {
+      "name": "The station road",
+      "path": "one",
+      "station": 12500,
+      "utm": [
+        599726.109,
+        4019251.385
+      ],
+      "altitude": 49.481,
+      "forward": 143.87,
+      "target": "Keepers’ houses",
+      "id": null,
+      "photo": "sur96",
+      "aim": [
+        598787.0,
+        4018410.0
+      ],
+      "aimHeight": 108.0,
+      "bearing": 228.142,
+      "turn": 84.27,
+      "low": {
+        "distance": 1260.8938,
+        "target": 2.6051,
+        "highAt": 1255.0,
+        "margin": 0.683,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.683
+      },
+      "chase": {
+        "distance": 1260.8938,
+        "target": 2.503,
+        "highAt": 1255.0,
+        "margin": 0.6835,
+        "canopyCoverage": 0.0,
+        "envelopeMargin": 0.6835
+      }
+    },
+    {
+      "name": "Lantern room",
+      "path": "station",
+      "station": 965,
+      "utm": [
+        598664.094,
+        4018455.491
+      ],
+      "altitude": 89.006,
+      "forward": 301.12,
+      "target": "Lightstation",
+      "id": null,
+      "photo": "sur98",
+      "aim": [
+        598598.0,
+        4018486.0
+      ],
+      "aimHeight": 84.0,
+      "bearing": 294.778,
+      "turn": -6.34,
+      "low": {
+        "distance": 72.7957,
+        "target": -4.8335,
+        "highAt": 30.0,
+        "margin": 2.9177,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -5.181
+      },
+      "chase": {
+        "distance": 72.7957,
+        "target": -6.5867,
+        "highAt": 33.0,
+        "margin": 5.217,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.6109
+      }
+    }
+  ],
+  "LEOC": [
+    {
+      "name": "Canyon overlook",
+      "path": "willow",
+      "station": 1522,
+      "utm": [
+        322023.428,
+        3769628.097
+      ],
+      "altitude": 178.317,
+      "forward": 357.63,
+      "target": "Sycamore campground",
+      "id": null,
+      "photo": "leo36",
+      "aim": [
+        321447.0,
+        3769563.0
+      ],
+      "aimHeight": 16.0,
+      "bearing": 263.557,
+      "turn": -94.07,
+      "low": {
+        "distance": 580.092,
+        "target": -15.7376,
+        "highAt": 574.0,
+        "margin": 0.5162,
+        "canopyCoverage": 0.8721,
+        "envelopeMargin": 0.5162
+      },
+      "chase": {
+        "distance": 580.092,
+        "target": -15.9433,
+        "highAt": 574.0,
+        "margin": 0.5173,
+        "canopyCoverage": 0.8721,
+        "envelopeMargin": 0.5173
+      }
+    },
+    {
+      "name": "Under the coast road",
+      "path": "beach",
+      "station": 384,
+      "utm": [
+        321420.636,
+        3768881.826
+      ],
+      "altitude": 2.646,
+      "forward": 148.1,
+      "target": "Beach underpass",
+      "id": null,
+      "photo": null,
+      "aim": [
+        321433.0,
+        3768862.5
+      ],
+      "aimHeight": 4.0,
+      "bearing": 147.389,
+      "turn": -0.71,
+      "low": {
+        "distance": 22.9426,
+        "target": 0.5106,
+        "highAt": 18.0,
+        "margin": 5.4616,
+        "canopyCoverage": 0.7059,
+        "envelopeMargin": -64.0588
+      },
+      "chase": {
+        "distance": 22.9426,
+        "target": -5.0949,
+        "highAt": 18.0,
+        "margin": 6.8541,
+        "canopyCoverage": 0.7059,
+        "envelopeMargin": -49.4606
+      }
+    },
+    {
+      "name": "Sequit Point",
+      "path": "north",
+      "station": 793,
+      "utm": [
+        321181.333,
+        3768686.238
+      ],
+      "altitude": 11.362,
+      "forward": 132.12,
+      "target": "Sequit Point",
+      "id": 205843,
+      "photo": "leo26",
+      "aim": [
+        321195.487,
+        3768654.56
+      ],
+      "aimHeight": 5.0,
+      "bearing": 155.925,
+      "turn": 23.81,
+      "low": {
+        "distance": 34.6957,
+        "target": -12.2171,
+        "highAt": 9.0,
+        "margin": -2.1098,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -3.4662
+      },
+      "chase": {
+        "distance": 34.6957,
+        "target": -15.715,
+        "highAt": 24.0,
+        "margin": 1.0934,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.6348
+      }
+    },
+    {
+      "name": "The finish",
+      "path": "beach",
+      "station": 1150,
+      "utm": [
+        320793.013,
+        3768868.836
+      ],
+      "altitude": 6.489,
+      "forward": 287.56,
+      "target": "North Beach",
+      "id": null,
+      "photo": "leo2",
+      "aim": [
+        320664.0,
+        3768835.0
+      ],
+      "aimHeight": 2.0,
+      "bearing": 255.304,
+      "turn": -32.26,
+      "low": {
+        "distance": 133.3761,
+        "target": -2.4208,
+        "highAt": 129.0,
+        "margin": 0.802,
+        "canopyCoverage": 0.9219,
+        "envelopeMargin": -1.6665
+      },
+      "chase": {
+        "distance": 133.3761,
+        "target": -3.3849,
+        "highAt": 129.0,
+        "margin": 0.833,
+        "canopyCoverage": 0.9219,
+        "envelopeMargin": 0.7005
+      }
+    },
+    {
+      "name": "At the creek",
+      "path": "south",
+      "station": 64,
+      "utm": [
+        321505.811,
+        3768798.364
+      ],
+      "altitude": 2.259,
+      "forward": 68.91,
+      "target": "Arroyo Sequit",
+      "id": null,
+      "photo": "leo34",
+      "aim": [
+        321542.0,
+        3768789.0
+      ],
+      "aimHeight": 1.4,
+      "bearing": 104.507,
+      "turn": 35.6,
+      "low": {
+        "distance": 37.3813,
+        "target": -3.0769,
+        "highAt": 33.0,
+        "margin": 2.1767,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.6237
+      },
+      "chase": {
+        "distance": 37.3813,
+        "target": -6.5005,
+        "highAt": 33.0,
+        "margin": 2.5972,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 1.0675
+      }
+    },
+    {
+      "name": "Shore rocks",
+      "path": "tide",
+      "station": 67,
+      "utm": [
+        321423.391,
+        3768715.028
+      ],
+      "altitude": 2.273,
+      "forward": 193.55,
+      "target": "Rock window",
+      "id": null,
+      "photo": "leo21",
+      "aim": [
+        321410.0,
+        3768709.0
+      ],
+      "aimHeight": 3.6,
+      "bearing": 245.765,
+      "turn": 52.22,
+      "low": {
+        "distance": 14.6857,
+        "target": 0.6923,
+        "highAt": 10.0,
+        "margin": -2.3211,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -5.1681
+      },
+      "chase": {
+        "distance": 14.6857,
+        "target": -8.0329,
+        "highAt": 10.0,
+        "margin": 1.7464,
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -1.057
+      }
+    },
+    {
+      "name": "Sun on the strand",
+      "path": "south",
+      "station": 491,
+      "utm": [
+        321891.268,
+        3768942.536
+      ],
+      "altitude": 2.245,
+      "forward": 88.99,
+      "target": "South Beach",
+      "id": null,
+      "photo": "leo37",
+      "aim": [
+        321781.0,
+        3768880.0
+      ],
+      "aimHeight": 2.0,
+      "bearing": 240.441,
+      "turn": 151.45,
+      "low": {
+        "distance": 126.767,
+        "target": -0.6307,
+        "highAt": 122.0,
+        "margin": 0.7875,
+        "canopyCoverage": 0.876,
+        "envelopeMargin": 0.3651
+      },
+      "chase": {
+        "distance": 126.767,
+        "target": -1.6472,
+        "highAt": 122.0,
+        "margin": 0.8265,
+        "canopyCoverage": 0.876,
+        "envelopeMargin": 0.4044
+      }
+    }
+  ]
+}

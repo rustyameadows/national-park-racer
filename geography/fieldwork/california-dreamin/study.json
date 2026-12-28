@@ -106,6 +106,13 @@
     "data/sections.json": [
       "paths"
     ],
+    "data/laser.json": ["register", "fields"],
+    "data/spans.json": ["spans"],
+    "data/fit.json": ["statistics", "ties"],
+    "profiles/options.json": [""],
+    "profiles/sightlines.json": [""],
+    "profiles/reveal.json": ["sweeps"],
+    "maps/network.geojson": ["features"],
     "data/photos.json": [
       "photos"
     ],

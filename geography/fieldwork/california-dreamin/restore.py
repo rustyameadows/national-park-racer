@@ -22,6 +22,7 @@ def sources():
         for k,v in read('data/'+file+'.json').items():yield group,k,v
     for k,v in read('data/banks.json')['register'].items():yield 'hydro',k,v
     for k,v in read('data/photos.json')['photos'].items():yield 'photos',k,v
+    for k,v in read('data/laser.json')['register'].items():yield 'laser',k,v
     reg=read('imagery/register.json')
     for k,v in reg['search'].items():yield 'catalogue',k,v
     for key,spec in reg['sheets'].items():

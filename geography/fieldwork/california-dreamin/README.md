@@ -15,12 +15,29 @@ Research date 28 December 2026. Vehicle routes, walking sequences and overlooks 
 
 ## Evidence in this folder
 
-- [Public lines and names](data/features.geojson) retain 186 selected features. [The register](data/vectors.json) carries exact requests to USGS The National Map. [Signed assembly](data/assembly.json) records the original order, forward and reverse IDs, joins, changes of direction and endpoints. The 0.55 m gap on the lower Redwood Creek trail remains in the audit. The two surveyed sides of the [existing grove circuit](../../tour/charts/REDW.geojson) meet at each end.
+- [Public lines and names](data/features.geojson) retain 216 selected features. [The register](data/vectors.json) carries exact requests to USGS The National Map. [Signed assembly](data/assembly.json) records the original order, forward and reverse IDs, joins, changes of direction and endpoints. The 0.55 m gap on the lower Redwood Creek trail remains in the audit. The two surveyed sides of the [existing grove circuit](../../tour/charts/REDW.geojson) meet at each end.
 - [Hydrography](data/channels.geojson) clips 373 USGS National Hydrography Dataset features to the buffered local frames, including islands and separate river mouths. [Crossings](data/banks.json) pairs those source queries with 14 records from the [Federal Highway Administration inventory via USDOT](https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0). A bridge inventory point can be near an abutment. Use measured deck positions for a crossing. Compare [Caltrans' Bixby account](https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/env/bridges-inventory-update-2024-a11y.pdf#page=93) with the classified returns. The two eight-metre-separated highway nodes in the beach chain describe a single grade separation, not two turns.
 - [Elevation](data/elevation.json) records each USGS 3DEP tile used in [the field grids](terrain/grids.json). Use NAD83 / UTM zone 10N for the first three sites and 11N for Malibu. Easting minus origin gives x, origin northing minus northing gives z. Heights are NAVD88 metres. The 16 m regional and 32 m horizon rasters use 1/3 arc-second relief. The 3,182 local 128 m tiles store samples on a 2 m lattice from 1 m DEMs. A measured value of zero is distinct from the missing-data sentinel. The SoCal Wildfires survey fills a missing strip just west of the Los Angeles County data. Ocean voids survive in the field record.
 - [Aerial index](imagery/register.json) includes each acquisition date, tile ID, flight footprint, native scale, window, resampling and checksum for the twenty sheets. USDA FSA National Agriculture Imagery Program, California 2024, 60 cm originals via Microsoft Planetary Computer. Four georeferenced GeoTIFFs include near infrared, with the larger-scale RGB views in WebP. The far corners of three wide sheets extend past the flight selection. Masked cells do not imply water.
 - [Sections](data/sections.json) index 26,024 cuts with [height, colour and image index](data/sections.npz). The 65 observations on each cut run from 32 m left to 32 m right at one-metre steps. NIR comes from the regional sheet. The centre and both edges have elevation and imagery throughout.
 - [Photograph register](data/photos.json) preserves author, original file, work, licence, source link, size, reported coordinates where provided and digest. The [individual licences](plates/README.md) apply to the photographs and their WebP copies. They are study references. No photographs are pasted onto the game landscape. The US federal surveys are public data. Credit the agencies and original contributors without implying endorsement.
+
+## Driving and walking studies
+
+[Series decisions and park briefs](../../../docs/road-trips/research/trip/california-dreamin/brief.md) · [13 routes and profiles](profiles/options.json) · [52 road, path and context lines](maps/network.geojson) · [Camera bearings](profiles/sightlines.json) · [Moving views](profiles/reveal.json)
+
+| Site | First choice | Other lines and profiles | Geographic layers |
+|---|---|---|---|
+| Redwood National and State Parks | [Grove lap](maps/redwood.webp) | [Bald Hills and prairie](maps/redwood-options.webp) | [Redwood](maps/redwood.geojson) |
+| Mendocino Headlands State Park | [Heeser Drive](maps/mendocino-headlands.webp) | [Main and Ukiah](maps/mendocino-headlands-options.webp) | [Headlands](maps/mendocino-headlands.geojson) |
+| Point Sur State Historic Park | [Highway 1](maps/point-sur.webp) | [Arches, climb and approach](maps/point-sur-options.webp) | [Big Sur](maps/point-sur.geojson) |
+| Leo Carrillo State Park | [Mulholland to North Beach](maps/leo-carrillo.webp) | [Upper canyon and Pacific Coast Highway](maps/leo-carrillo-options.webp) | [Malibu](maps/leo-carrillo.geojson) |
+
+Each option keeps signed feature IDs, source and design lengths, two directions of nearest distance, station profiles, a 30 m grade and a 46 m heading change. The [fit](data/fit.json) holds back every fifth road cross-section from the local cost. Its slope and colour statistics compare the initial surface fit with the original line. Final shape distances include junctions and bridges. Colour is a local cue. A bright stripe can score worse than the asphalt, and foliage obscures much of Bald Hills Road. [Access controls](controls.py) describe the eleven short additional lines traced on clear areas, the trimmed sections and the walk on higher sand. [Original features](data/features.geojson) remain separate.
+
+The [laser register](data/laser.json) gives the USGS point cloud source, coordinates and checksum for every derived field. Keep the original horizontal units and the vertical scale separate. The [deck measurements](data/deck-points.npz) contain millimetre UTM easting, northing and NAVD88 height for selected class 17 returns. [Fitted sections](data/spans.json) give metres and right-hand crossfall. Median absolute vertical residuals are below two centimetres. The sampled envelope includes approach slabs and skewed ends and can differ from a structural inventory length. The FHWA point for Bixby is displaced along the span. Neither that pin nor the deeply cut bare-earth DEM determines the axis. At Sequit the upper highway and returning beach road are separated in [levels.py](levels.py), including their two appearances in the same timed route.
+
+Each camera target is an annotation. Sightline sweeps sample bare earth and, where recorded, local high surfaces. Their margins do not account for every wall, leaf or vehicle. The camera layer attaches a source photo identifier when available for comparison. A camera position derived from a game road is distinct from the photographer's own reported coordinates.
 
 ## Reuse and audit
 
@@ -35,6 +52,11 @@ python3.14 -m venv "$work/env"
 . "$work/env/bin/activate"
 python -m pip install -r "$field/requirements.txt"
 python -B "$field/verify.py" --replay
+python -B "$field/charts.py" --output "$work/maps"
+python -B "$field/options.py" --output "$work/maps"
 ```
 
 For a source refresh, use [restore.py](restore.py) on a **separate** cache. Select a group or a single key with `--group` and `--only`. It checks lengths and SHA-256, including the originals of individual photos. Keep changed service replies separate until their effects have been checked. The 22 elevation sources alone take 4.65 GB. [inventory.py](inventory.py), [banks.py](banks.py), [capture.py](capture.py) and [transects.py](transects.py) consume that cache in order. For aerials, run [aerials.py](aerials.py) then [orthos.py](orthos.py) before regenerating sections. For plates, [plates.py](plates.py) uses the committed credits and the original files. WebP output uses cwebp.
+
+
+In a fresh checkout, [bridges.py](bridges.py) without arguments uses the committed points. Run [alignment.py](alignment.py), [sightlines.py](sightlines.py) and [assess.py](assess.py) in that order to refresh the derived data. Both map writers need rsvg-convert and cwebp. To regenerate laser products after restoring the source files, use `clouds.py CACHE` then `bridges.py --collect CACHE`. Re-run the offline checks before exporting.
