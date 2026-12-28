@@ -14,6 +14,7 @@ final class RaceDraws {
     private let tiles: [Tile]
     private let olympic: Bool
     private let items: RaceItems
+    private let horizon: LavaHorizon?
 
     // One Smokies or Lava Flow batch can reach across the entire view.
     // Test each placement without changing its object or light atlas index.
@@ -53,6 +54,20 @@ final class RaceDraws {
             let shape=source[key]!,p=SIMD4(shape.center,1),r=SIMD4(shape.extent,0)
             for i in row.first..<row.first+row.instances {
                 let a=matrix[i*4],b=matrix[i*4+1],c=matrix[i*4+2]
+                if row.kind==5 {
+                    // A steeply tilted basalt cluster is much narrower than
+                    // a rotated box. Bound its actual static positions once.
+                    var lo=SIMD3<Float>(repeating:.infinity), hi = -lo
+                    for t in row.start..<row.start+row.count {
+                        let j=(row.base+Int(idx[t]))*8
+                        let v=SIMD4(pos[j],pos[j+1],pos[j+2],1)
+                        let w=SIMD3(dot(a,v),dot(b,v),dot(c,v))
+                        lo=simd_min(lo,w)
+                        hi=simd_max(hi,w)
+                    }
+                    plants[i]=Plant(center:(lo+hi)*0.5,extent:(hi-lo)*0.5+0.025)
+                    continue
+                }
                 let center=SIMD3(dot(a,p),dot(b,p),dot(c,p))
                 let size=SIMD3(dot(simd_abs(a),r),dot(simd_abs(b),r),dot(simd_abs(c),r))
                 plants[i]=Plant(center:center,extent:size+0.25)
@@ -122,6 +137,7 @@ final class RaceDraws {
         objects = try landscape.streamed ? nil : upload(landscape.objects, "Race placements")
         exposure = try landscape.streamed ? nil : upload(landscape.exposure, "Race sky and contact visibility")
         olympic = landscape.code == "OLYM"
+        horizon = LavaHorizon(landscape)
         items = try RaceItems(device: device, library: library, landscape: landscape, samples:samples)
         tiles = try landscape.meshes.map { mesh in
             try Tile(vertices: upload(mesh.vertices, "Course vertices"),
@@ -162,6 +178,10 @@ final class RaceDraws {
             encoder.setVertexBuffer(exposure, offset: 0, index: 4)
             encoder.setVertexBytes(&sizes, length: 8, index: 5)
         }
+        // Only a perspective colour pass has rays starting at eye.
+        // A plan or a shadow can see the far side of an intervening hill.
+        let perspective = simd_length_squared(SIMD3(m.3.x,m.3.y,m.3.z)) > 0.25
+        let cover = !shadows && perspective ? horizon : nil
         let positive=planes.map {simd_abs($0)}
         var plants=[UInt32]()
         for tile in tiles {
@@ -170,7 +190,7 @@ final class RaceDraws {
                 if row.kind == 12 { continue }
                 if shadows && (row.kind == 0 || row.kind >= 11) { continue }
                 let dist = simd_distance_squared(row.center, eye)
-                if dist < row.near * row.near || (row.far > 0 && dist > row.far * row.far) { continue }
+                if !row.inRange(dist, lavaFlow: horizon != nil) { continue }
                 if olympic {
                     let limit = 425 + row.extent.sum()
                     if dist > limit * limit { continue }
@@ -189,6 +209,7 @@ final class RaceDraws {
                         let plant=grove.bounds[key]
                         let p=SIMD4(plant.center,1),r=SIMD4(plant.extent,0)
                         if !planes.indices.contains(where:{ dot(planes[$0],p)+dot(positive[$0],r)<0 }) {
+                            if let cover, cover.hidden(plant.center,plant.extent,eye:eye) { continue }
                             plants.append(UInt32(key))
                         }
                     }

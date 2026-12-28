@@ -9,6 +9,14 @@ struct RaceBatch: Decodable, Sendable {
     let near, far: Float
     let zone: String
 
+    /// On Lava Flow the baked direct light and occlusion include the
+    /// basalt on the far hillside. Hiding the rocks by batch distance
+    /// leaves dark silhouettes on empty ground. Keep those placements
+    /// through the full view and let the individual frustum test run.
+    @inline(__always) func inRange(_ d2: Float, lavaFlow: Bool) -> Bool {
+        d2 >= near*near && (far == 0 || d2 <= far*far || (lavaFlow && kind == 5))
+    }
+
     init(from decoder: any Decoder) throws {
         var d = try decoder.unkeyedContainer()
         kind = try d.decode(Int.self)
@@ -244,5 +252,99 @@ struct RacePickupSurface: Sendable {
             }
         }
         return result
+    }
+}
+
+/// On Lava Flow Trail the far slope is visible through the starting arch.
+/// Use only solid ground to hide scenery behind the nearer ridges. The
+/// surface comes from the same resident and detailed meshes as the race.
+struct LavaHorizon: Sendable {
+    private static let side = 512
+    private let pitch: Float
+    private let cells: [Float]
+
+    init?(_ scene: RaceLandscape) {
+        guard scene.code == "SUCR", scene.scale > 0 else { return nil }
+        let step = scene.scale  // one survey metre in race coordinates
+        var cells = [Float](repeating: -.infinity, count: Self.side*Self.side)
+        scene.objects.withUnsafeBytes { transforms in
+            let matrices = transforms.bindMemory(to: SIMD4<Float>.self)
+            for mesh in scene.meshes {
+                mesh.vertices.withUnsafeBytes { data in
+                    let vertices = data.bindMemory(to: Float.self)
+                    for draw in mesh.draws where draw.kind == 1 && draw.instances == 1 {
+                        // A moved tile or a tile with a draw limit cannot
+                        // provide permanent cover. Leave it unknown.
+                        let base = draw.first*4
+                        guard draw.near == 0, draw.far == 0,
+                              matrices[base] == SIMD4(1,0,0,0),
+                              matrices[base+1] == SIMD4(0,1,0,0),
+                              matrices[base+2] == SIMD4(0,0,1,0) else { continue }
+                        Self.add(draw, vertices, step, to: &cells)
+                    }
+                }
+            }
+        }
+        pitch = step
+        self.cells = cells
+    }
+
+    private static func add(_ draw: RaceBatch, _ v: UnsafeBufferPointer<Float>,
+                            _ pitch: Float, to cells: inout [Float]) {
+        // The regular grids have a skirt around all four edges. Ignore
+        // that ring and keep the minimum of the four corners of each cell.
+        let n = draw.count == 18*18*6 ? 16 : 32
+        let width = n+3
+        guard draw.count == 6*(n+2)*(n+2), draw.base+width*width <= v.count/8 else { return }
+        let start = (draw.base+width+1)*8
+        let origin = SIMD2(v[start],v[start+2])/pitch
+        let spacing = (v[start+n*8]-v[start])/(Float(n)*pitch)
+        guard origin.min() >= -257, origin.max() <= 257, spacing > 0, spacing <= 32 else { return }
+        let x = Int(round(origin.x)), z = Int(round(origin.y)), span = Int(round(spacing))
+        guard span > 0, min(x,z) >= -side/2, max(x,z)+n*span <= side/2 else { return }
+        for j in 0...n {
+            for i in 0...n {
+                let b = start + 8*(width*j+i)
+                guard abs(v[b]-Float(x+i*span)*pitch) <= 0.02,
+                      abs(v[b+2]-Float(z+j*span)*pitch) <= 0.02, v[b+1].isFinite else { return }
+            }
+        }
+        for j in 0..<n {
+            for i in 0..<n {
+                let b = start + 8*(width*j+i) + 1
+                let low = min(v[b],v[b+8],v[b+8*width],v[b+8*width+8])
+                for r in 0..<span {
+                    let dest = (z+side/2+j*span+r)*side + x+side/2+i*span
+                    for s in 0..<span { cells[dest+s] = low }
+                }
+            }
+        }
+    }
+
+    /// Reject only when *every* ray from the eye to the box crosses
+    /// ground. At one depth the entire section of the box must be under
+    /// the lowest surface in every cell it touches. Pad both axes for
+    /// vertex quantization. Missing a blocker only draws extra geometry.
+    @inline(__always) func hidden(_ center: SIMD3<Float>, _ extent: SIMD3<Float>, eye: SIMD3<Float>) -> Bool {
+        let delta = center-eye
+        if simd_length_squared(delta) < 40*40 { return false }
+        let origin = SIMD2(eye.x,eye.z)/pitch+Float(Self.side/2)
+        let ray = SIMD2(delta.x,delta.z)/pitch
+        let box = SIMD2(extent.x,extent.z)/pitch
+        let slope = delta.y+extent.y
+        samples: for i in 1...23 {
+            let t = Float(i)*(1.0/24.0)
+            let start = origin+(ray-box)*t-0.04, end = origin+(ray+box)*t+0.04
+            guard start.min() >= 0, end.max() < Float(Self.side) else { continue }
+            let top = eye.y + t*slope + 0.08
+            for z in Int(start.y)...Int(end.y) {
+                let row = z*Self.side
+                for x in Int(start.x)...Int(end.x) where cells[row+x] <= top {
+                    continue samples
+                }
+            }
+            return true
+        }
+        return false
     }
 }

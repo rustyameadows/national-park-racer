@@ -141,6 +141,20 @@ import ImageIO
             guard Double(along)/n>1,ratio>0.36,ratio<1.7 else {
                 throw Failure("Striped or flat lighting on the Sunset Crater cone")
             }
+            // The bank just right of the arch has two dark patches in
+            // the light field even when its basalt has gone missing.
+            // Inspect the sharp vertical edges of the rocks in both rows.
+            func basaltEdges(_ xs:Range<Int>, _ ys:Range<Int>) -> Int {
+                var count=0
+                for y in ys {
+                    for x in xs where abs(green(x,y)-green(x+3,y))>12 { count+=1 }
+                }
+                return count
+            }
+            let high=basaltEdges(2280..<2457,522..<567)
+            let low=basaltEdges(2264..<2454,589..<640)
+            print("Sunset ridge • basalt edges", high,low)
+            guard high>50,low>70 else { throw Failure("Missing volcanic rocks behind the starting arch") }
             var white=0
             for y in 685..<760 {
                 for x in 2548..<2990 where green(x,y)>164 { white+=1 }

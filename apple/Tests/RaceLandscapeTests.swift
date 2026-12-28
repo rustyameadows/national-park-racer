@@ -18,6 +18,30 @@ import simd
             precondition(race.meshes.count > 1 && race.sky.starts(with: [137, 80, 78, 71]))
             precondition(race.transport.count == 16_777_216 && race.spray.count == 4_194_304)
             let mesh = race.meshes[0]
+            if code == "SUCR" {
+                // The ridge behind the grid has light baked from the full
+                // scene. Its rocks and plants still cast at this distance.
+                let eye = SIMD3<Float>(-216.8964, 10.4911, 127.3522)
+                guard let field = LavaHorizon(race) else { preconditionFailure("No Lava Flow terrain") }
+                let box = SIMD3<Float>(repeating: 2)
+                // A rock right of the arch, one below the crest and one
+                // above the same place. Height must change visibility.
+                let valley = SIMD3<Float>(219.5265, -11.7434, 200.973)
+                precondition(!field.hidden(SIMD3(315.9,33.5,32.6),box,eye:eye))
+                precondition(field.hidden(valley,box,eye:eye))
+                precondition(!field.hidden(valley+SIMD3(0,150,0),box,eye:eye))
+                precondition(!field.hidden(valley,SIMD3(2,152,2),eye:eye))
+                var beyond = 0
+                for draw in mesh.draws where draw.kind == 5 && draw.far > 0 {
+                    let d2 = simd_distance_squared(draw.center, eye)
+                    guard d2 > draw.far*draw.far else { continue }
+                    precondition(!draw.inRange(d2, lavaFlow: false))
+                    precondition(draw.inRange(d2, lavaFlow: true))
+                    beyond += draw.instances
+                }
+                precondition(beyond > 0)
+                print("SUCR grid •", beyond, "placements retained for view culling beyond the batch limits")
+            }
             var samples = 0, distance: Float = 0, maxStation: Float = 0
             var trackMin: Float = .infinity
             var maximumError: Float = 0
