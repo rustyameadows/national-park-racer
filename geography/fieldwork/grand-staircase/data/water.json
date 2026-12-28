@@ -1,0 +1,156 @@
+{
+  "file": "water.npz",
+  "sha256": "42a0a1745e7dc95e917fd3c111edb3b99ee8dfe771ac9080634827faeae0e83b",
+  "bytes": 137603,
+  "columns": [
+    "flow station",
+    "easting",
+    "northing",
+    "game surface"
+  ],
+  "units": "millimetres",
+  "percentiles": [
+    50,
+    90,
+    98,
+    100
+  ],
+  "stats": {
+    "escalante": {
+      "metres": 7436.62,
+      "designHalfWidth": 4.6,
+      "displacement": [
+        3.76,
+        10.82,
+        15.35,
+        22.01
+      ],
+      "mappedAboveWater": [
+        0.64,
+        1.85,
+        2.06,
+        7.83
+      ],
+      "fitAboveWater": [
+        -0.23,
+        0.06,
+        0.65,
+        1.24
+      ],
+      "fall": 36.45,
+      "stations": 3719
+    },
+    "calf": {
+      "metres": 12592.27,
+      "designHalfWidth": 1.45,
+      "displacement": [
+        3.95,
+        12.04,
+        20.6,
+        28.48
+      ],
+      "mappedAboveWater": [
+        0.62,
+        4.16,
+        9.09,
+        24.66
+      ],
+      "fitAboveWater": [
+        0.06,
+        0.64,
+        1.46,
+        9.14
+      ],
+      "fall": 245.59,
+      "stations": 6297
+    },
+    "deer": {
+      "metres": 3317.46,
+      "designHalfWidth": 0.9,
+      "displacement": [
+        3.05,
+        8.22,
+        9.5,
+        10.49
+      ],
+      "mappedAboveWater": [
+        0.7,
+        1.4,
+        3.88,
+        9.06
+      ],
+      "fitAboveWater": [
+        0.06,
+        0.44,
+        0.89,
+        1.93
+      ],
+      "fall": 45.29,
+      "stations": 1660
+    },
+    "boulder": {
+      "metres": 2791.12,
+      "designHalfWidth": 1.24,
+      "displacement": [
+        9.66,
+        17.87,
+        20.0,
+        20.93
+      ],
+      "mappedAboveWater": [
+        1.4,
+        2.8,
+        3.57,
+        5.48
+      ],
+      "fitAboveWater": [
+        0.02,
+        0.39,
+        0.86,
+        3.94
+      ],
+      "fall": 62.0,
+      "stations": 1397
+    }
+  },
+  "falls": {
+    "upper": {
+      "source": "3DEP two metre relief break",
+      "start": 467.0,
+      "end": 475.0,
+      "lip": [
+        460240.0,
+        4189832.0,
+        1815.3
+      ],
+      "pool": [
+        460244.0,
+        4189822.0,
+        1787.8
+      ],
+      "radius": [
+        4.8,
+        6.6
+      ]
+    },
+    "lower": {
+      "source": "https://www.blm.gov/visit/calf-creek-recreation-area-day-use-site",
+      "start": 5197.0,
+      "end": 5208.0,
+      "lip": [
+        463015.0,
+        4186954.0,
+        1711.8
+      ],
+      "pool": [
+        463023.0,
+        4186946.0,
+        1673.4
+      ],
+      "radius": [
+        10.6,
+        14.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "source": {
+    "file": "water6.json",
+    "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6/query?geometry=-111.534%2C37.738%2C-110.921%2C37.939&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&where=1%3D1&outFields=%2A&f=geojson",
+    "bytes": 4130425,
+    "sha256": "51d1ed6f1640ec6de4d58ed45362ba5fb2d8f964ee736146ec97116fed91f239",
+    "accessed": "2026-12-28",
+    "provider": "USGS National Hydrography Dataset • NHDFlowline",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "crs": "EPSG:4326",
+  "chains": {
+    "escalante": [
+      10333499,
+      22681497,
+      15947582,
+      22233846,
+      20661396,
+      5856754,
+      20885418
+    ],
+    "calf": [
+      24930303,
+      11455124,
+      25154353,
+      5186640,
+      21558852,
+      23131174,
+      14598395,
+      17518461,
+      25828523,
+      24479412,
+      13476215,
+      27400381,
+      28526419,
+      11904276
+    ],
+    "deer": [
+      19090676,
+      3620313,
+      12353046
+    ],
+    "boulder": [
+      22233797,
+      24479206,
+      23579853
+    ],
+    "fold": [
+      19485337
+    ],
+    "long": [
+      8539119
+    ],
+    "bench": [
+      5856757
+    ]
+  },
+  "public": "https://www.usgs.gov/national-hydrography/national-hydrography-dataset",
+  "notes": "IDs follow flow direction. FCODE 46006, perennial. FCODE 46003, intermittent. No surveyed water levels."
+}

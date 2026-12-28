@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "trip": "grand-staircase",
+  "name": "The Grand Staircase",
+  "tripAliases": [
+    "Grand Staircase",
+    "The Grand Staircase road trip"
+  ],
+  "units": [
+    {
+      "code": "BRCA",
+      "name": "Bryce Canyon National Park",
+      "stops": [
+        "bryce-canyon"
+      ]
+    },
+    {
+      "code": "GSEN",
+      "name": "Grand Staircase–Escalante National Monument",
+      "stops": [
+        "hogback",
+        "long-canyon"
+      ]
+    },
+    {
+      "code": "CARE",
+      "name": "Capitol Reef National Park",
+      "stops": [
+        "burr-trail-switchbacks"
+      ]
+    }
+  ],
+  "aliases": {
+    "bryce-canyon": [
+      "BRCA",
+      "AMPH",
+      "Bryce Amphitheater",
+      "Navajo Loop",
+      "Hoodoo Hop",
+      "Bryce Point",
+      "Inspiration Point",
+      "Sunset Point",
+      "Sunrise Point",
+      "Queen's Garden",
+      "Thor’s Hammer",
+      "Wall Street",
+      "Peekaboo Loop",
+      "Fairyland Point"
+    ],
+    "hogback": [
+      "HOGB",
+      "The Hogback",
+      "Scenic Byway 12",
+      "Utah 12",
+      "UT-12",
+      "Escalante River",
+      "Escalante Natural Bridge",
+      "Lower Calf Creek Falls",
+      "Upper Calf Creek Falls",
+      "Calf Creek",
+      "Boulder"
+    ],
+    "long-canyon": [
+      "LCYN",
+      "Burr Trail Road",
+      "Deer Creek",
+      "The Gulch",
+      "Singing Canyon",
+      "Wolverine Loop",
+      "Circle Cliffs",
+      "Wolverine Wash"
+    ],
+    "burr-trail-switchbacks": [
+      "BURR",
+      "Burr Trail",
+      "Waterpocket Fold",
+      "Notom-Bullfrog Road",
+      "Upper Muley Twist Canyon",
+      "Strike Valley Overlook",
+      "The Post",
+      "Henry Mountains"
+    ]
+  },
+  "registers": {
+    "data/vectors.json": [
+      ""
+    ],
+    "data/features.geojson": [
+      "features"
+    ],
+    "data/assembly.json": [
+      ""
+    ],
+    "data/elevation.json": [
+      ""
+    ],
+    "data/hydrology.json": [
+      "source",
+      "chains"
+    ],
+    "data/flowlines.geojson": [
+      "features"
+    ],
+    "data/water.json": [
+      "stats",
+      "falls"
+    ],
+    "data/checks.json": [
+      "crosscheck",
+      "structures"
+    ],
+    "data/sections.json": [
+      "paths"
+    ],
+    "data/laser.json": [
+      "register",
+      "sites"
+    ],
+    "data/fit.json": [
+      "statistics",
+      "ties"
+    ],
+    "profiles/options.json": [
+      ""
+    ],
+    "profiles/sightlines.json": [
+      ""
+    ],
+    "profiles/reveal.json": [
+      "ridges",
+      "fold"
+    ],
+    "maps/layers.json": [
+      ""
+    ],
+    "maps/network.geojson": [
+      "features"
+    ],
+    "data/photos.json": [
+      "photos"
+    ],
+    "terrain/grids.json": [
+      "areas"
+    ],
+    "imagery/orbits.json": [
+      "inputs",
+      "fields",
+      "science",
+      "quality",
+      "calibration"
+    ],
+    "imagery/register.json": [
+      "search",
+      "items",
+      "sheets",
+      "rights"
+    ]
+  }
+}

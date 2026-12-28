@@ -1,0 +1,91 @@
+{
+  "source": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+  "description": "2024. First usable sample in listed order. Stored zero means masked. UTM 30 m. Reflectance = value × 0.0000275 − 0.2.",
+  "science": "https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products",
+  "quality": "https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands",
+  "calibration": "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+  "inputs": {
+    "landsat-bry0": {
+      "file": "landsat-bry0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/388820,4156220,405380,4172780/552x552.tif?collection=landsat-c2-l2&item=LC08_L2SP_038034_20240709_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "bytes": 4269578,
+      "sha256": "2778d049a2aafdc836a966847fda9e3e559f68a63c6963d3db3f0590c780dd8d",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_038034_20240709_02_T1",
+      "valid": 304701,
+      "used": 304701
+    },
+    "landsat-bry1": {
+      "file": "landsat-bry1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/388820,4156220,405380,4172780/552x552.tif?collection=landsat-c2-l2&item=LC08_L2SP_038034_20240826_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "bytes": 4269578,
+      "sha256": "ff4815ea8d1631e83cba58488ff195da8e99103052ac45425300eb140002c6da",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_038034_20240826_02_T1",
+      "valid": 304702,
+      "used": 3
+    },
+    "landsat-ctr0": {
+      "file": "landsat-ctr0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/451200,4175500,508800,4208500/1920x1100.tif?collection=landsat-c2-l2&item=LC08_L2SP_037034_20240616_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "bytes": 29575010,
+      "sha256": "8f6cb74d948c99c3b4bcc97be78e075ab8823b46fab6f88c74b8a44e0ed64023",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_037034_20240616_02_T1",
+      "valid": 2112000,
+      "used": 2112000
+    },
+    "landsat-ctr1": {
+      "file": "landsat-ctr1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/451200,4175500,508800,4208500/1920x1100.tif?collection=landsat-c2-l2&item=LC09_L2SP_037034_20240827_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26912&dst_crs=EPSG%3A26912&resampling=nearest",
+      "bytes": 29575010,
+      "sha256": "73277d6232cecb3d4bb3ebb5d2ea2cfc1bedb24c13b3eafd5f10efb048a44916",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC09_L2SP_037034_20240827_02_T1",
+      "valid": 2111978,
+      "used": 0
+    }
+  },
+  "fields": {
+    "bry": {
+      "file": "landsat-bry.tif",
+      "bytes": 2032229,
+      "sha256": "914c0441ac161de373379b1396b9ead260e9f53c9636dfe9597ec06ce141af49",
+      "order": [
+        "landsat-bry0",
+        "landsat-bry1"
+      ],
+      "crs": 26912,
+      "shape": [
+        552,
+        552
+      ],
+      "valid": 304704,
+      "masked": 0
+    },
+    "ctr": {
+      "file": "landsat-ctr.tif",
+      "bytes": 13889957,
+      "sha256": "d04881cf303ffd52aa3fb528b94da09f328280186b949c597bbb193e6f0be6a3",
+      "order": [
+        "landsat-ctr0",
+        "landsat-ctr1"
+      ],
+      "crs": 26912,
+      "shape": [
+        1100,
+        1920
+      ],
+      "valid": 2112000,
+      "masked": 0
+    }
+  }
+}

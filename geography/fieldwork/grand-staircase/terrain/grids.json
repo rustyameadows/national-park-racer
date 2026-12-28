@@ -1,0 +1,254 @@
+{
+  "crs": {
+    "bry": 26912,
+    "ctr": 26912
+  },
+  "units": "metres",
+  "vertical": "NAVD88",
+  "datum": {
+    "bry": [
+      397100,
+      4164500,
+      2300
+    ],
+    "ctr": [
+      480000,
+      4192000,
+      1850
+    ]
+  },
+  "areas": {
+    "bry": {
+      "regional": {
+        "file": "bry-regional.tif",
+        "bounds": [
+          -8192,
+          -8192,
+          8192,
+          8192
+        ],
+        "shape": [
+          1025,
+          1025
+        ],
+        "pitch": 16,
+        "source": [
+          "n38w113"
+        ],
+        "voids": 0,
+        "range_m": [
+          1811.5941162109375,
+          2691.418212890625
+        ],
+        "bytes": 1178296,
+        "sha256": "aca6afe1fdf7723a934443663b2d383962d3e89f96233606019595d08e1a1742"
+      },
+      "skyline": {
+        "file": "bry-skyline.tif",
+        "bounds": [
+          -32768,
+          -32768,
+          32768,
+          32768
+        ],
+        "shape": [
+          2049,
+          2049
+        ],
+        "pitch": 32,
+        "source": [
+          "n38w113",
+          "n38w112"
+        ],
+        "voids": 0,
+        "range_m": [
+          1525.5177001953125,
+          3289.257080078125
+        ],
+        "bytes": 5445921,
+        "sha256": "e208ac1f687b23ee8e6dd75799f44cb52bf4678ff518c48210116054ab608d5b"
+      },
+      "corridor": {
+        "file": "bry-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          859,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "kan39417": {
+            "count": 193818,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "low39417": {
+            "count": 28521,
+            "overlap": 5897,
+            "overlap_p05_p50_p95": [
+              0.017,
+              0.07,
+              0.12
+            ]
+          },
+          "bry39417": {
+            "count": 3627847,
+            "overlap": 215014,
+            "overlap_p05_p50_p95": [
+              -0.123,
+              -0.038,
+              0.013
+            ]
+          }
+        },
+        "sha256": "1e2f0b43ce19c1302cea21eca114f877255bdef61abed4180c31b3e22b51ee41",
+        "bytes": 2648348
+      }
+    },
+    "ctr": {
+      "regional": {
+        "file": "ctr-regional.tif",
+        "bounds": [
+          -28672,
+          -16384,
+          28672,
+          16384
+        ],
+        "shape": [
+          2049,
+          3585
+        ],
+        "pitch": 16,
+        "source": [
+          "n38w112",
+          "n38w111",
+          "n39w112",
+          "n39w111"
+        ],
+        "voids": 0,
+        "range_m": [
+          1366.5955810546875,
+          3251.73046875
+        ],
+        "bytes": 8960869,
+        "sha256": "f02e9cd46567030cf270f04b72afcd90124e086b6c6b52579b018877d3c75b81"
+      },
+      "skyline": {
+        "file": "ctr-skyline.tif",
+        "bounds": [
+          -65536,
+          -49152,
+          65536,
+          49152
+        ],
+        "shape": [
+          3073,
+          4097
+        ],
+        "pitch": 32,
+        "source": [
+          "n38w112",
+          "n38w111",
+          "n39w112",
+          "n39w111"
+        ],
+        "voids": 0,
+        "range_m": [
+          1076.7523193359375,
+          3509.102294921875
+        ],
+        "bytes": 16623274,
+        "sha256": "165a67d1877436db2631e9eb0e7528c10fe334f0cc894452035bdff472031ba8"
+      },
+      "corridor": {
+        "file": "ctr-corridor.npz",
+        "pitch": 2,
+        "shape": [
+          6359,
+          65,
+          65
+        ],
+        "voids": 0,
+        "source": {
+          "kan45418": {
+            "count": 9360,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "kan45419": {
+            "count": 51510,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "kan45420": {
+            "count": 291365,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "kan46418": {
+            "count": 544505,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "kan46419": {
+            "count": 8109444,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "kan46420": {
+            "count": 2316760,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth46419": {
+            "count": 470472,
+            "overlap": 18016,
+            "overlap_p05_p50_p95": [
+              0.076,
+              0.119,
+              0.167
+            ]
+          },
+          "sth46420": {
+            "count": 257530,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth47419": {
+            "count": 715325,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth47420": {
+            "count": 5482295,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth48420": {
+            "count": 2643485,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth49419": {
+            "count": 1744860,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth49420": {
+            "count": 3606590,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          },
+          "sth50419": {
+            "count": 641290,
+            "overlap": 0,
+            "overlap_p05_p50_p95": null
+          }
+        },
+        "sha256": "add7b504828af5e16f36fd3211942672903cc2af3a9ca29742e74d4bd2f48ed8",
+        "bytes": 19693965
+      }
+    }
+  }
+}

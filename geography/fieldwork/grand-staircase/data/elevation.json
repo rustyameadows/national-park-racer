@@ -1,0 +1,200 @@
+{
+  "bry39417": {
+    "file": "bry39417.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_Southern_QL1_2018/TIFF/USGS_one_meter_x39y417_UT_Southern_QL1_2018.tif",
+    "bytes": 224322012,
+    "sha256": "56052c48355789655024540c69e8a8fa521153114dadd28155c489fbcb76d6b8",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan39417": {
+    "file": "kan39417.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x39y417_UT_StatewideKane_2020_A20.tif",
+    "bytes": 136638769,
+    "sha256": "b0e1f83f04263fa721575860ccc9927c2308bbe328a95c40d4e45b363dccae02",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan45418": {
+    "file": "kan45418.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x45y418_UT_StatewideKane_2020_A20.tif",
+    "bytes": 277733408,
+    "sha256": "721ade2f9bd693d81dfc0b47a91d380cc36b3aed52cdcc5309d48e10299f7363",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan45419": {
+    "file": "kan45419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x45y419_UT_StatewideKane_2020_A20.tif",
+    "bytes": 143026948,
+    "sha256": "1736a589639161c2e96c54a1b32d9c9d65dcd58b9e88da99757f545c12fb6466",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan45420": {
+    "file": "kan45420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x45y420_UT_StatewideKane_2020_A20.tif",
+    "bytes": 90996052,
+    "sha256": "fa2c547d8b286ef113dbc76ef52f0c3adb8ad3cbb27f099a44daa07da579ea88",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan46418": {
+    "file": "kan46418.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x46y418_UT_StatewideKane_2020_A20.tif",
+    "bytes": 252088798,
+    "sha256": "227cef5248a00a57105a58fd7796ed8819a1b60cc9b5ccbbaba237dc8488b77a",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan46419": {
+    "file": "kan46419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x46y419_UT_StatewideKane_2020_A20.tif",
+    "bytes": 242678916,
+    "sha256": "11acabf71d28d6aefabd363feb2ef91d9b0457271204ed7d61ce00d001374632",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "kan46420": {
+    "file": "kan46420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideKane_2020_A20/TIFF/USGS_1M_12_x46y420_UT_StatewideKane_2020_A20.tif",
+    "bytes": 213472594,
+    "sha256": "6183c6ffe1ee764a505ab214460388a5efd03c0b37594412fd25a200c62c8aa4",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "low39417": {
+    "file": "low39417.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_Southern_B2_2018/TIFF/USGS_one_meter_x39y417_UT_Southern_B2_2018.tif",
+    "bytes": 30784123,
+    "sha256": "c14f0941b549080a3c39b0fce7616419ba16318368041d8cc70c097cf313f455",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n38w111": {
+    "file": "n38w111.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w111/USGS_13_n38w111.tif",
+    "bytes": 441876036,
+    "sha256": "36ffdb4dc34caa0e4e8b41c3a8d5042cbe09d98e8ce6a5e4439023b2ea6d447a",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n38w112": {
+    "file": "n38w112.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w112/USGS_13_n38w112.tif",
+    "bytes": 440475633,
+    "sha256": "5aeb4bdb6f207045bc0244c939bc17a5db9c3ab12aecc43e979382dcde36e6e7",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n38w113": {
+    "file": "n38w113.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w113/USGS_13_n38w113.tif",
+    "bytes": 421719620,
+    "sha256": "eac6ad634f9d1d33de265f6ef4ad2d7e1bca12e0dfc5af58d0bd06b223acb04a",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n39w111": {
+    "file": "n39w111.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w111/USGS_13_n39w111.tif",
+    "bytes": 429768305,
+    "sha256": "a36b2e6e14d02eb918dcf78cbd3ac752b80d6abda44829362870f114128a926b",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "n39w112": {
+    "file": "n39w112.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n39w112/USGS_13_n39w112.tif",
+    "bytes": 414403787,
+    "sha256": "363a3ddf64c7f9e021f3bf281ea43e18c8b3aefc7de6d06f2a77ed79cfc16b1b",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • 1/3 arc-second",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth46419": {
+    "file": "sth46419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x46y419_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 76940292,
+    "sha256": "3200e8f7e702fcafd75b4537d7a4604b47090d3884018ed86de692cd473df34f",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth46420": {
+    "file": "sth46420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x46y420_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 85675097,
+    "sha256": "e37fd2c92b9311b048dda4fe4e235fb820f2cf94acdca0a45af3fe15cacaca37",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth47419": {
+    "file": "sth47419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x47y419_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 307019763,
+    "sha256": "f3ca08f9a6f920166e90f4a6ba07d4117e8aab9756df3054a76cd8c89183bc7b",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth47420": {
+    "file": "sth47420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x47y420_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 313287034,
+    "sha256": "51d07b71022b8ea8f45a3fe50145b0d529788f5812930cf2e118805bb465dc03",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth48420": {
+    "file": "sth48420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x48y420_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 287915303,
+    "sha256": "2d2088f7517d8f3f1989ff2fbc65729287b089af03046c005a7d7a5bd6ac03c4",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth49419": {
+    "file": "sth49419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x49y419_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 306364973,
+    "sha256": "9a5624ac0c5db5a52287d8905eff100e7b22f6dcb1252feafd7c87db36657522",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth49420": {
+    "file": "sth49420.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x49y420_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 307629520,
+    "sha256": "725f54b3dbe2eb6f9b6436c8b507e8b2bb56edd22f0bc511c87accb53bdb602b",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  },
+  "sth50419": {
+    "file": "sth50419.tif",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_StatewideSouth_2020_A20/TIFF/USGS_1M_12_x50y419_UT_StatewideSouth_2020_A20.tif",
+    "bytes": 303872276,
+    "sha256": "7203b981471a731291d07a42dc2070282d4159450cc6c67c8bd3d2f321759082",
+    "accessed": "2026-12-28",
+    "provider": "USGS 3DEP • one metre",
+    "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance."
+  }
+}

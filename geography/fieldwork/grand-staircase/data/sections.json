@@ -1,0 +1,198 @@
+{
+  "file": "sections.npz",
+  "sha256": "b65d87a9aa62b71d6c33096a45d860d261dbd769028418a0b79f129dc7ac4057",
+  "bytes": 10950989,
+  "order": [
+    "park",
+    "point",
+    "inspire",
+    "sunset",
+    "lodge",
+    "fairy",
+    "morning",
+    "highway",
+    "burr",
+    "fold",
+    "post",
+    "calf",
+    "upper",
+    "wolverine",
+    "notom"
+  ],
+  "cover": [
+    "none",
+    "bry-amphitheater",
+    "bry-sunset",
+    "bry-inspiration",
+    "bry-point",
+    "ctr-ridge",
+    "ctr-slickrock",
+    "ctr-river",
+    "ctr-falls",
+    "ctr-pool",
+    "ctr-hogback",
+    "ctr-calf",
+    "ctr-creek",
+    "ctr-boulder",
+    "ctr-deer",
+    "ctr-deerpass",
+    "ctr-crown",
+    "ctr-high",
+    "ctr-entry",
+    "ctr-spur",
+    "ctr-long",
+    "ctr-gulch",
+    "ctr-wash",
+    "ctr-bend",
+    "ctr-wall",
+    "ctr-bench",
+    "ctr-gap",
+    "ctr-cliffs",
+    "ctr-fold",
+    "ctr-turns",
+    "ctr-drop",
+    "ctr-camp",
+    "ctr-floor",
+    "ctr-spine",
+    "ctr-post",
+    "ctr-muley",
+    "ctr-strike",
+    "bry-region",
+    "ctr-region"
+  ],
+  "sideMetres": [
+    -24,
+    24
+  ],
+  "offset": 1850,
+  "axis": "positive right looking along assembly",
+  "step": 1,
+  "bands": [
+    "red",
+    "green",
+    "blue",
+    "near infrared"
+  ],
+  "paths": {
+    "park": {
+      "stations": 2268,
+      "pitch": 1.999637940993298,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "point": {
+      "stations": 1555,
+      "pitch": 1.9997566855436564,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "inspire": {
+      "stations": 187,
+      "pitch": 1.997337312496021,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "sunset": {
+      "stations": 117,
+      "pitch": 2.0001744122032608,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "lodge": {
+      "stations": 748,
+      "pitch": 1.999936730598549,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "fairy": {
+      "stations": 772,
+      "pitch": 2.0008976675281933,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "morning": {
+      "stations": 243,
+      "pitch": 1.9981171550906498,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "highway": {
+      "stations": 13184,
+      "pitch": 2.0000369692197175,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "burr": {
+      "stations": 24577,
+      "pitch": 1.9999909062461994,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "fold": {
+      "stations": 6061,
+      "pitch": 1.9999901331006542,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "post": {
+      "stations": 412,
+      "pitch": 2.0002538998432677,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "calf": {
+      "stations": 410,
+      "pitch": 2.000449595648521,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "upper": {
+      "stations": 2310,
+      "pitch": 1.9997092851003757,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "wolverine": {
+      "stations": 1701,
+      "pitch": 1.9999999999999882,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    },
+    "notom": {
+      "stations": 3851,
+      "pitch": 1.9999999999999365,
+      "demVoids": 0,
+      "noAerial": 0,
+      "centreDEM": 0,
+      "centreAerial": 0
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "bry-relief": {
+    "file": "bry-relief.webp",
+    "bounds": [
+      388900,
+      4156300,
+      405300,
+      4172700
+    ],
+    "shape": [
+      1025,
+      1025
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/bry-regional.tif"
+    ],
+    "sha256": "6ac29ae6c8dd3c4b45e49fa09a7b2d0a063604b3d0f1d1068e9b137baffc6f51"
+  },
+  "bry-wide": {
+    "file": "bry-wide.webp",
+    "bounds": [
+      388820,
+      4156220,
+      405380,
+      4172780
+    ],
+    "shape": [
+      552,
+      552
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-bry.tif",
+      "terrain/bry-regional.tif"
+    ],
+    "sha256": "56cd6be92fe7609b3c4224bf1d54e872f882e1107e7ad199b312acb1f24a7b3a",
+    "masked": 0
+  },
+  "ctr-relief": {
+    "file": "ctr-relief.webp",
+    "bounds": [
+      451320,
+      4175608,
+      508680,
+      4208392
+    ],
+    "shape": [
+      2049,
+      3585
+    ],
+    "pitch": 16,
+    "sources": [
+      "terrain/ctr-regional.tif"
+    ],
+    "sha256": "1dec86fa28168e7a4a38eaab6d63a4766fb863666292618386eb4870aae7ae48"
+  },
+  "ctr-wide": {
+    "file": "ctr-wide.webp",
+    "bounds": [
+      451200,
+      4175500,
+      508800,
+      4208500
+    ],
+    "shape": [
+      1100,
+      1920
+    ],
+    "pitch": 30,
+    "sources": [
+      "imagery/landsat-ctr.tif",
+      "terrain/ctr-regional.tif"
+    ],
+    "sha256": "d6e46f090f63dba4eee29428b4af27921dfc145398c673e456ae43300afc7acd",
+    "masked": 0
+  },
+  "ctr-byway": {
+    "file": "ctr-byway.webp",
+    "bounds": [
+      458400,
+      4179200,
+      468800,
+      4196600
+    ],
+    "shape": [
+      2175,
+      1300
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/ctr-region.tif"
+    ],
+    "sha256": "c5dc0fbeaf890f5b7eb90f820d89a4e59b93880f76db51909c0946192bcb7cf2"
+  },
+  "ctr-canyon": {
+    "file": "ctr-canyon.webp",
+    "bounds": [
+      467200,
+      4187664,
+      483200,
+      4200000
+    ],
+    "shape": [
+      1542,
+      2000
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/ctr-region.tif"
+    ],
+    "sha256": "1096acb998e3a2eb8a747466e00a59cba22ccc25619cc8818d8c9e387ed8bd6a"
+  },
+  "ctr-bend": {
+    "file": "ctr-bend.webp",
+    "bounds": [
+      490400,
+      4184400,
+      503200,
+      4196800
+    ],
+    "shape": [
+      1550,
+      1600
+    ],
+    "pitch": 8,
+    "sources": [
+      "imagery/ctr-region.tif"
+    ],
+    "sha256": "73e4ddae0d70847ad615da6348238857527ad558a11bb5fb75e937dd8aa3c8bc"
+  },
+  "bry-circuit": {
+    "file": "bry-circuit.webp",
+    "bounds": [
+      396903,
+      4164041,
+      397623,
+      4164761
+    ],
+    "shape": [
+      360,
+      360
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/bry-corridor.npz",
+      "terrain/bry-regional.tif"
+    ],
+    "sha256": "78419c628a7f833d2ba18491dd9a7df4456aa4599e603e4e6583b1946ed1d3b7",
+    "regional_posts": 0,
+    "blend_metres": 0
+  },
+  "ctr-circuit": {
+    "file": "ctr-circuit.webp",
+    "bounds": [
+      497279,
+      4188589,
+      498191,
+      4189501
+    ],
+    "shape": [
+      456,
+      456
+    ],
+    "pitch": 2,
+    "sources": [
+      "terrain/ctr-corridor.npz",
+      "terrain/ctr-regional.tif"
+    ],
+    "sha256": "14ce7c48d7ae07bcb90dbc9644df189cefe38d27a4ccfaad3fbaf5618f436ab1",
+    "regional_posts": 0,
+    "blend_metres": 0
+  }
+}

@@ -1,0 +1,996 @@
+{
+  "AMPH": [
+    {
+      "radius": 300.0,
+      "name": "The first light",
+      "path": "rim",
+      "station": 83,
+      "utm": [
+        397827.814,
+        4162602.559
+      ],
+      "altitude": 2536.479,
+      "forward": 237.83,
+      "target": "Powell Point",
+      "id": 150538,
+      "photo": "bry67",
+      "aim": [
+        420514.342,
+        4171482.599
+      ],
+      "aimHeight": 3108.197,
+      "bearing": 68.623,
+      "turn": -169.2,
+      "low": {
+        "distance": 24362.546,
+        "target": 1.3416,
+        "highAt": 24050.0,
+        "margin": 0.4099
+      },
+      "chase": {
+        "distance": 24362.546,
+        "target": 1.3393,
+        "highAt": 24050.0,
+        "margin": 0.4099
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The windows",
+      "path": "peek",
+      "station": 646,
+      "utm": [
+        397397.499,
+        4162997.906
+      ],
+      "altitude": 2356.471,
+      "forward": 301.94,
+      "target": "Wall of Windows",
+      "id": 144893,
+      "photo": "bry60",
+      "aim": [
+        397203.541,
+        4162996.607
+      ],
+      "aimHeight": 2475.991,
+      "bearing": 269.616,
+      "turn": -32.33,
+      "low": {
+        "distance": 193.963,
+        "target": 31.3945,
+        "highAt": 186.0,
+        "margin": 0.0524
+      },
+      "chase": {
+        "distance": 193.963,
+        "target": 31.1852,
+        "highAt": 186.0,
+        "margin": 0.0617
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "From Inspiration Point",
+      "path": "rim",
+      "station": 2536,
+      "utm": [
+        396719.273,
+        4163843.689
+      ],
+      "altitude": 2487.726,
+      "forward": 6.86,
+      "target": "Eastern fins",
+      "id": null,
+      "photo": "bry45",
+      "aim": [
+        397293.4,
+        4164481.3
+      ],
+      "aimHeight": 2404.352,
+      "bearing": 42.001,
+      "turn": 35.14,
+      "low": {
+        "distance": 858.004,
+        "target": -5.6262,
+        "highAt": 854.0,
+        "margin": 0.3732
+      },
+      "chase": {
+        "distance": 858.004,
+        "target": -5.6903,
+        "highAt": 854.0,
+        "margin": 0.3734
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The overlook",
+      "path": "rim",
+      "station": 3692,
+      "utm": [
+        397096.132,
+        4164591.006
+      ],
+      "altitude": 2440.054,
+      "forward": 26.55,
+      "target": "Thor’s Hammer",
+      "id": null,
+      "photo": "bry285",
+      "aim": [
+        397198.5,
+        4164598.5
+      ],
+      "aimHeight": 2401.0,
+      "bearing": 85.813,
+      "turn": 59.26,
+      "low": {
+        "distance": 102.641,
+        "target": -21.3898,
+        "highAt": 5.95,
+        "margin": -6.0703
+      },
+      "chase": {
+        "distance": 102.641,
+        "target": -21.8577,
+        "highAt": 5.95,
+        "margin": 1.7456
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Beside the race",
+      "path": "classic",
+      "station": 207,
+      "utm": [
+        397168.411,
+        4164557.795
+      ],
+      "altitude": 2391.749,
+      "forward": 127.58,
+      "target": "Thor’s Hammer",
+      "id": null,
+      "photo": "bry48",
+      "aim": [
+        397198.5,
+        4164598.5
+      ],
+      "aimHeight": 2401.0,
+      "bearing": 36.471,
+      "turn": -91.11,
+      "low": {
+        "distance": 50.618,
+        "target": 9.093,
+        "highAt": 46.1,
+        "margin": 24.6217
+      },
+      "chase": {
+        "distance": 50.618,
+        "target": 8.0194,
+        "highAt": 46.1,
+        "margin": 24.6611
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The side cleft",
+      "path": "navajo",
+      "station": 1405,
+      "utm": [
+        397300.324,
+        4164374.156
+      ],
+      "altitude": 2320.276,
+      "forward": 321.36,
+      "target": "Two Bridges",
+      "id": null,
+      "photo": "bry46",
+      "aim": [
+        397300.0,
+        4164389.2
+      ],
+      "aimHeight": 2331.6,
+      "bearing": 358.766,
+      "turn": 37.4,
+      "low": {
+        "distance": 15.048,
+        "target": 34.0636,
+        "highAt": 13.1,
+        "margin": 31.6867
+      },
+      "chase": {
+        "distance": 15.048,
+        "target": 31.4526,
+        "highAt": 13.1,
+        "margin": 33.3162
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Below Sunrise",
+      "path": "queens",
+      "station": 1518,
+      "utm": [
+        397663.703,
+        4164708.501
+      ],
+      "altitude": 2283.199,
+      "forward": 136.59,
+      "target": "Queen Victoria",
+      "id": 144535,
+      "photo": "bry80",
+      "aim": [
+        397715.62,
+        4164747.265
+      ],
+      "aimHeight": 2314.896,
+      "bearing": 53.253,
+      "turn": -83.34,
+      "low": {
+        "distance": 64.792,
+        "target": 25.242,
+        "highAt": 48.3,
+        "margin": 0.904
+      },
+      "chase": {
+        "distance": 64.792,
+        "target": 24.5362,
+        "highAt": 48.3,
+        "margin": 1.1605
+      }
+    }
+  ],
+  "HOGB": [
+    {
+      "radius": 4.0,
+      "name": "River crossing",
+      "path": "highway",
+      "station": 6024,
+      "utm": [
+        463269.209,
+        4180953.402
+      ],
+      "altitude": 1595.747,
+      "forward": 295.4,
+      "target": "Escalante bridge",
+      "id": null,
+      "photo": "hog197",
+      "aim": [
+        463138.0,
+        4181018.0
+      ],
+      "aimHeight": 1590.0,
+      "bearing": 296.212,
+      "turn": 0.82,
+      "low": {
+        "distance": 146.249,
+        "target": -2.7,
+        "highAt": 120.9,
+        "margin": 0.9526
+      },
+      "chase": {
+        "distance": 146.249,
+        "target": -3.079,
+        "highAt": 120.9,
+        "margin": 1.0311
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Across the river",
+      "path": "escalante",
+      "station": 2517,
+      "utm": [
+        460901.991,
+        4180773.299
+      ],
+      "altitude": 1602.141,
+      "forward": 238.64,
+      "target": "Escalante Natural Bridge",
+      "id": 117230,
+      "photo": "hog321",
+      "aim": [
+        460842.726,
+        4180666.323
+      ],
+      "aimHeight": 1607.786,
+      "bearing": 208.987,
+      "turn": -29.65,
+      "low": {
+        "distance": 122.295,
+        "target": 2.105,
+        "highAt": 118.15,
+        "margin": 0.043
+      },
+      "chase": {
+        "distance": 122.295,
+        "target": 1.6511,
+        "highAt": 118.15,
+        "margin": 0.059
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "At the falls",
+      "path": "falls",
+      "station": 4480,
+      "utm": [
+        463055.363,
+        4186910.737
+      ],
+      "altitude": 1674.454,
+      "forward": 312.29,
+      "target": "Lower Calf Creek Falls",
+      "id": null,
+      "photo": "hog100",
+      "aim": [
+        463015.0,
+        4186954.0
+      ],
+      "aimHeight": 1711.8,
+      "bearing": 316.987,
+      "turn": 4.69,
+      "low": {
+        "distance": 59.168,
+        "target": 31.4564,
+        "highAt": 54.9,
+        "margin": 22.0859
+      },
+      "chase": {
+        "distance": 59.168,
+        "target": 30.7679,
+        "highAt": 54.9,
+        "margin": 22.3856
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Above the creek",
+      "path": "pool",
+      "station": 1456,
+      "utm": [
+        460256.245,
+        4189835.964
+      ],
+      "altitude": 1817.631,
+      "forward": 274.44,
+      "target": "Upper Calf Creek Falls",
+      "id": null,
+      "photo": "hog112",
+      "aim": [
+        460240.0,
+        4189832.0
+      ],
+      "aimHeight": 1815.3,
+      "bearing": 256.288,
+      "turn": -18.15,
+      "low": {
+        "distance": 16.721,
+        "target": -11.7585,
+        "highAt": 10.35,
+        "margin": 9.1208
+      },
+      "chase": {
+        "distance": 16.721,
+        "target": -14.9046,
+        "highAt": 14.2,
+        "margin": 9.6482
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The pale domes",
+      "path": "highway",
+      "station": 13530,
+      "utm": [
+        463574.467,
+        4187023.754
+      ],
+      "altitude": 1911.105,
+      "forward": 322.44,
+      "target": "Domes",
+      "id": null,
+      "photo": "hog112",
+      "aim": [
+        462250.0,
+        4187240.0
+      ],
+      "aimHeight": 1852.688,
+      "bearing": 279.273,
+      "turn": -43.17,
+      "low": {
+        "distance": 1342.004,
+        "target": -2.5415,
+        "highAt": 1338.0,
+        "margin": 0.0506
+      },
+      "chase": {
+        "distance": 1342.004,
+        "target": -2.5829,
+        "highAt": 1338.0,
+        "margin": 0.0508
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The exposed crest",
+      "path": "highway",
+      "station": 13768,
+      "utm": [
+        463455.155,
+        4187226.72
+      ],
+      "altitude": 1917.807,
+      "forward": 341.61,
+      "target": "East rim",
+      "id": null,
+      "photo": "hog116",
+      "aim": [
+        465489.8,
+        4188816.4
+      ],
+      "aimHeight": 1966.428,
+      "bearing": 51.999,
+      "turn": 70.39,
+      "low": {
+        "distance": 2582.026,
+        "target": 1.0533,
+        "highAt": 2574.0,
+        "margin": 0.019
+      },
+      "chase": {
+        "distance": 2582.026,
+        "target": 1.0318,
+        "highAt": 2574.0,
+        "margin": 0.0191
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The next bend",
+      "path": "highway",
+      "station": 15105,
+      "utm": [
+        462852.707,
+        4188372.314
+      ],
+      "altitude": 1944.091,
+      "forward": 329.08,
+      "target": "White saddle",
+      "id": null,
+      "photo": "hog206",
+      "aim": [
+        462610.3,
+        4188606.4
+      ],
+      "aimHeight": 1952.094,
+      "bearing": 314.0,
+      "turn": -15.08,
+      "low": {
+        "distance": 336.983,
+        "target": 1.1651,
+        "highAt": 332.0,
+        "margin": 0.0035
+      },
+      "chase": {
+        "distance": 336.983,
+        "target": 1.0002,
+        "highAt": 332.0,
+        "margin": 0.0059
+      }
+    }
+  ],
+  "LCYN": [
+    {
+      "radius": 4.0,
+      "name": "Below the bend",
+      "path": "burr",
+      "station": 15430,
+      "utm": [
+        472533.208,
+        4189949.869
+      ],
+      "altitude": 1779.21,
+      "forward": 134.74,
+      "target": "Gulch wall",
+      "id": null,
+      "photo": "lng142",
+      "aim": [
+        473229.0,
+        4190108.0
+      ],
+      "aimHeight": 1819.75,
+      "bearing": 77.196,
+      "turn": -57.55,
+      "low": {
+        "distance": 713.534,
+        "target": 3.1598,
+        "highAt": 708.0,
+        "margin": 0.1055
+      },
+      "chase": {
+        "distance": 713.534,
+        "target": 3.0821,
+        "highAt": 708.0,
+        "margin": 0.1061
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "A ribbon of shade",
+      "path": "burr",
+      "station": 17775,
+      "utm": [
+        473157.234,
+        4190351.745
+      ],
+      "altitude": 1709.285,
+      "forward": 50.81,
+      "target": "Alcove",
+      "id": null,
+      "photo": "lng359",
+      "aim": [
+        473230.2,
+        4190350.5
+      ],
+      "aimHeight": 1761.686,
+      "bearing": 90.978,
+      "turn": 40.17,
+      "low": {
+        "distance": 72.976,
+        "target": 35.0802,
+        "highAt": 68.65,
+        "margin": 1.2642
+      },
+      "chase": {
+        "distance": 72.976,
+        "target": 34.567,
+        "highAt": 68.65,
+        "margin": 1.3135
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Singing Canyon",
+      "path": "singing",
+      "station": 57,
+      "utm": [
+        473511.463,
+        4190896.452
+      ],
+      "altitude": 1712.582,
+      "forward": 316.31,
+      "target": "Slot wall",
+      "id": null,
+      "photo": "lng360",
+      "aim": [
+        473491.3,
+        4190907.6
+      ],
+      "aimHeight": 1772.607,
+      "bearing": 298.938,
+      "turn": -17.37,
+      "low": {
+        "distance": 23.04,
+        "target": 68.6281,
+        "highAt": 20.25,
+        "margin": 0.7532
+      },
+      "chase": {
+        "distance": 23.04,
+        "target": 68.3031,
+        "highAt": 20.25,
+        "margin": 0.8241
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "A seam of gold",
+      "path": "burr",
+      "station": 21355,
+      "utm": [
+        475748.0,
+        4192619.515
+      ],
+      "altitude": 1770.489,
+      "forward": 28.41,
+      "target": "Sandstone cap",
+      "id": null,
+      "photo": "lng354",
+      "aim": [
+        475910.4,
+        4192654.0
+      ],
+      "aimHeight": 1923.0,
+      "bearing": 78.011,
+      "turn": 49.6,
+      "low": {
+        "distance": 166.021,
+        "target": 42.3552,
+        "highAt": 162.0,
+        "margin": 4.8089
+      },
+      "chase": {
+        "distance": 166.021,
+        "target": 42.1719,
+        "highAt": 162.0,
+        "margin": 4.8418
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Inside the wall",
+      "path": "burr",
+      "station": 22928,
+      "utm": [
+        476390.0,
+        4193934.535
+      ],
+      "altitude": 1805.376,
+      "forward": 13.4,
+      "target": "Wingate",
+      "id": null,
+      "photo": "lng360",
+      "aim": [
+        476501.0,
+        4194570.0
+      ],
+      "aimHeight": 1997.366,
+      "bearing": 9.908,
+      "turn": -3.49,
+      "low": {
+        "distance": 645.087,
+        "target": 16.4801,
+        "highAt": 640.0,
+        "margin": 0.0425
+      },
+      "chase": {
+        "distance": 645.087,
+        "target": 16.4008,
+        "highAt": 640.0,
+        "margin": 0.0432
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "The gap",
+      "path": "burr",
+      "station": 26365,
+      "utm": [
+        478561.581,
+        4196371.292
+      ],
+      "altitude": 1915.266,
+      "forward": 74.68,
+      "target": "Exit towers",
+      "id": null,
+      "photo": "lng358",
+      "aim": [
+        478578.5,
+        4196532.4
+      ],
+      "aimHeight": 2031.616,
+      "bearing": 5.995,
+      "turn": -68.68,
+      "low": {
+        "distance": 161.994,
+        "target": 35.4179,
+        "highAt": 156.0,
+        "margin": 0.0689
+      },
+      "chase": {
+        "distance": 161.994,
+        "target": 35.1894,
+        "highAt": 156.0,
+        "margin": 0.0781
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Out to the bench",
+      "path": "burr",
+      "station": 27703,
+      "utm": [
+        479426.368,
+        4197267.149
+      ],
+      "altitude": 1878.579,
+      "forward": 58.91,
+      "target": "The east gate",
+      "id": null,
+      "photo": "lng292",
+      "aim": [
+        479410.0,
+        4197500.0
+      ],
+      "aimHeight": 1871.125,
+      "bearing": 355.979,
+      "turn": -62.93,
+      "low": {
+        "distance": 233.426,
+        "target": -2.1109,
+        "highAt": 228.0,
+        "margin": 0.059
+      },
+      "chase": {
+        "distance": 233.426,
+        "target": -2.3486,
+        "highAt": 228.0,
+        "margin": 0.0646
+      }
+    },
+    {
+      "radius": 300.0,
+      "name": "From the tent",
+      "path": "canvas",
+      "station": 14,
+      "utm": [
+        480386.03,
+        4197127.79
+      ],
+      "altitude": 1792.624,
+      "forward": 303.71,
+      "target": "Mount Pennell",
+      "id": 233048,
+      "photo": "lng158",
+      "aim": [
+        518389.933,
+        4200994.427
+      ],
+      "aimHeight": 3469.355,
+      "bearing": 84.191,
+      "turn": 140.48,
+      "low": {
+        "distance": 38200.099,
+        "target": 2.5116,
+        "highAt": 506.0,
+        "margin": 0.1685
+      },
+      "chase": {
+        "distance": 38200.099,
+        "target": 2.5101,
+        "highAt": 954.0,
+        "margin": 0.2419
+      }
+    }
+  ],
+  "BURR": [
+    {
+      "radius": 300.0,
+      "name": "Before the descent",
+      "path": "fold",
+      "station": 485,
+      "utm": [
+        493559.544,
+        4190339.274
+      ],
+      "altitude": 1997.412,
+      "forward": 115.99,
+      "target": "Mount Hillers",
+      "id": 28766,
+      "photo": "bur182",
+      "aim": [
+        526652.182,
+        4193346.798
+      ],
+      "aimHeight": 3264.359,
+      "bearing": 84.807,
+      "turn": -31.19,
+      "low": {
+        "distance": 33229.022,
+        "target": 2.1815,
+        "highAt": 32915.0,
+        "margin": 0.1639
+      },
+      "chase": {
+        "distance": 33229.022,
+        "target": 2.1798,
+        "highAt": 32915.0,
+        "margin": 0.1639
+      }
+    },
+    {
+      "radius": 300.0,
+      "name": "High ledge",
+      "path": "fold",
+      "station": 5380,
+      "utm": [
+        497764.625,
+        4188859.961
+      ],
+      "altitude": 1738.603,
+      "forward": 0.87,
+      "target": "Mount Pennell",
+      "id": 233048,
+      "photo": "bur169",
+      "aim": [
+        518389.933,
+        4200994.427
+      ],
+      "aimHeight": 3469.355,
+      "bearing": 59.53,
+      "turn": 58.66,
+      "low": {
+        "distance": 23930.077,
+        "target": 4.134,
+        "highAt": 23630.0,
+        "margin": 0.3555
+      },
+      "chase": {
+        "distance": 23930.077,
+        "target": 4.1317,
+        "highAt": 23630.0,
+        "margin": 0.3555
+      }
+    },
+    {
+      "radius": 300.0,
+      "name": "Looking through the Fold",
+      "path": "fold",
+      "station": 5575,
+      "utm": [
+        497681.137,
+        4189033.992
+      ],
+      "altitude": 1725.933,
+      "forward": 339.19,
+      "target": "Mount Hillers",
+      "id": 28766,
+      "photo": "bur165",
+      "aim": [
+        526652.182,
+        4193346.798
+      ],
+      "aimHeight": 3264.359,
+      "bearing": 81.533,
+      "turn": 102.34,
+      "low": {
+        "distance": 29290.302,
+        "target": 3.0044,
+        "highAt": 28985.0,
+        "margin": 0.1815
+      },
+      "chase": {
+        "distance": 29290.302,
+        "target": 3.0025,
+        "highAt": 28985.0,
+        "margin": 0.1815
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "First return",
+      "path": "fold",
+      "station": 5854,
+      "utm": [
+        497635.533,
+        4189217.912
+      ],
+      "altitude": 1703.193,
+      "forward": 149.55,
+      "target": "Lower traverse",
+      "id": null,
+      "photo": "bur289",
+      "aim": [
+        497970.706,
+        4189127.204
+      ],
+      "aimHeight": 1555.96,
+      "bearing": 105.143,
+      "turn": -44.4,
+      "low": {
+        "distance": 347.23,
+        "target": -23.1386,
+        "highAt": 6.5,
+        "margin": -6.9064
+      },
+      "chase": {
+        "distance": 347.23,
+        "target": -23.2738,
+        "highAt": 7.05,
+        "margin": 0.2305
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Two turns down",
+      "path": "fold",
+      "station": 6538,
+      "utm": [
+        497758.192,
+        4189232.218
+      ],
+      "altitude": 1630.772,
+      "forward": 156.45,
+      "target": "The throat",
+      "id": null,
+      "photo": "bur290",
+      "aim": [
+        497911.12,
+        4189160.952
+      ],
+      "aimHeight": 1563.319,
+      "bearing": 114.986,
+      "turn": -41.47,
+      "low": {
+        "distance": 168.718,
+        "target": -22.1272,
+        "highAt": 6.5,
+        "margin": -4.4809
+      },
+      "chase": {
+        "distance": 168.718,
+        "target": -22.4093,
+        "highAt": 164.0,
+        "margin": 0.7713
+      }
+    },
+    {
+      "radius": 4.0,
+      "name": "Below the grade",
+      "path": "fold",
+      "station": 7320,
+      "utm": [
+        498046.348,
+        4189188.314
+      ],
+      "altitude": 1548.747,
+      "forward": 27.63,
+      "target": "Canyon lip",
+      "id": null,
+      "photo": "bur288",
+      "aim": [
+        498234.5,
+        4189214.8
+      ],
+      "aimHeight": 1670.694,
+      "bearing": 81.987,
+      "turn": 54.36,
+      "low": {
+        "distance": 190.007,
+        "target": 32.4462,
+        "highAt": 186.0,
+        "margin": 0.3192
+      },
+      "chase": {
+        "distance": 190.007,
+        "target": 32.2374,
+        "highAt": 186.0,
+        "margin": 0.3252
+      }
+    },
+    {
+      "radius": 300.0,
+      "name": "Strike Valley Overlook",
+      "path": "strike",
+      "station": 711,
+      "utm": [
+        496327.0,
+        4192720.96
+      ],
+      "altitude": 1833.537,
+      "forward": 99.15,
+      "target": "Mount Pennell",
+      "id": 233048,
+      "photo": "bur183",
+      "aim": [
+        518389.933,
+        4200994.427
+      ],
+      "aimHeight": 3469.355,
+      "bearing": 69.444,
+      "turn": -29.7,
+      "low": {
+        "distance": 23563.176,
+        "target": 3.9685,
+        "highAt": 23255.0,
+        "margin": 0.4183
+      },
+      "chase": {
+        "distance": 23563.176,
+        "target": 3.9661,
+        "highAt": 23255.0,
+        "margin": 0.4183
+      }
+    }
+  ]
+}

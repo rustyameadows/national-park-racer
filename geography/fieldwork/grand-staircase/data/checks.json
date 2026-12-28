@@ -1,0 +1,167 @@
+{
+  "crosscheck": {
+    "utm": "EPSG:26912",
+    "percentiles": [
+      50,
+      90,
+      99,
+      100
+    ],
+    "start": 1345.719,
+    "end": 35086.056,
+    "stateLength": 33764.175,
+    "reaches": {
+      "overlap": {
+        "federal": {
+          "samples": 16871,
+          "mm": [
+            1671,
+            6768,
+            87644,
+            177621
+          ],
+          "peakUTM": [
+            469902.8,
+            4190680.43
+          ],
+          "station": 10408.1
+        },
+        "state": {
+          "samples": 16883,
+          "mm": [
+            1672,
+            6607,
+            57976,
+            162567
+          ],
+          "peakUTM": [
+            469779.65,
+            4190824.71
+          ],
+          "station": 10422.05
+        }
+      },
+      "west": {
+        "federal": {
+          "samples": 7798,
+          "mm": [
+            701,
+            3349,
+            150288,
+            177611
+          ],
+          "peakUTM": [
+            469902.83,
+            4190680.51
+          ],
+          "station": 10408.19
+        },
+        "state": {
+          "samples": 7777,
+          "mm": [
+            686,
+            3293,
+            118067,
+            162578
+          ],
+          "peakUTM": [
+            469779.57,
+            4190824.59
+          ],
+          "station": 10421.91
+        }
+      },
+      "canyon": {
+        "federal": {
+          "samples": 5391,
+          "mm": [
+            2954,
+            21349,
+            44914,
+            51978
+          ],
+          "peakUTM": [
+            473141.95,
+            4190268.25
+          ],
+          "station": 800.0
+        },
+        "state": {
+          "samples": 5413,
+          "mm": [
+            2971,
+            21007,
+            42758,
+            48681
+          ],
+          "peakUTM": [
+            473104.11,
+            4190304.02
+          ],
+          "station": 797.93
+        }
+      }
+    },
+    "method": "Distance to nearest point on the other complete line, sampled every two metres. Federal station limits select the reaches. Not an estimate of absolute error."
+  },
+  "structures": {
+    "river": {
+      "path": "highway",
+      "stations": [
+        6143.0,
+        6187.0
+      ],
+      "classified": 1774,
+      "lane": 1134,
+      "support": 908,
+      "check": 223,
+      "fromUTM": [
+        463162.433,
+        4181005.897
+      ],
+      "toUTM": [
+        463123.333,
+        4181026.054
+      ],
+      "endpoints": [
+        1589.242,
+        1589.0607
+      ],
+      "grade": -0.004119,
+      "bank": 0.007124,
+      "median95": [
+        0.0272,
+        0.0699
+      ]
+    },
+    "wash": {
+      "path": "burr",
+      "stations": [
+        31420.0,
+        31436.0
+      ],
+      "classified": 955,
+      "lane": 832,
+      "support": 664,
+      "check": 168,
+      "fromUTM": [
+        481906.619,
+        4196418.164
+      ],
+      "toUTM": [
+        481919.295,
+        4196427.926
+      ],
+      "endpoints": [
+        1791.6033,
+        1791.6864
+      ],
+      "grade": 0.005191,
+      "bank": 0.000653,
+      "median95": [
+        0.0143,
+        0.0391
+      ]
+    }
+  }
+}
