@@ -26,12 +26,17 @@ struct RegionIndex: View {
     }
     private var visibleRows: [Int] { Array(list.dropFirst(windowStart).prefix(7)) }
     private var stop:ParkAtlas.Stop { atlas.stops[s.atlasStop] }
+    private var driveCard:ParkAtlas.DriveCard? {
+        guard s.cursor == nil, s.atlasCanGuide else { return nil }
+        return atlas.driveCard(s.atlasStop)
+    }
     private var detail:String {
         if s.cursor != nil { return "Select the point under the crosshair or pin it." }
         if let site = s.currentSite {
             return stop.name+"   ·   "+measure(simd_distance(site.label,site.point))+" from the road"
         }
         if s.atlasTarget != nil { return "Travel to this point or pin it for later." }
+        if let driveCard { return driveCard.line }
         let altitude = stop.elevation.map { "   ·   \($0) m elevation" } ?? ""
         if let g = s.highlightedGuide { return g.title+"   ·   "+measure(g.span)+" guided drive"+altitude }
         if !s.atlasSites.isEmpty { return stop.sub+"   ·   \(s.atlasSites.count) sites" }
@@ -60,7 +65,11 @@ struct RegionIndex: View {
                 HStack {
                     Text(s.cursor != nil ? "Map point":s.atlasName).font(.custom("Lato-HeavyItalic",fixedSize:23)).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer()
-                    Text(measure(simd_distance(s.absolute,s.atlasDestination))).font(atlasFace(16)).foregroundStyle(celadon)
+                    if let driveCard {
+                        Text("\(driveCard.elevation) m elevation").font(atlasFace(15)).foregroundStyle(celadon)
+                    } else {
+                        Text(measure(simd_distance(s.absolute,s.atlasDestination))).font(atlasFace(16)).foregroundStyle(celadon)
+                    }
                 }
                 Text(detail).font(atlasFace(15)).lineLimit(1).minimumScaleFactor(0.72).foregroundStyle(cream.opacity(0.86))
                 HStack(spacing:6) {

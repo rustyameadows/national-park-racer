@@ -214,6 +214,29 @@ struct ParkAtlas: @unchecked Sendable {
     var campStops: [Stop] { stops.filter { stop in stop.camp.map { byCamp[$0] != nil } ?? false } }
     func sites(_ id:String) -> [Int] { byCamp[id] ?? [] }
     func guide(_ stop:Int) -> Guide? { guides.first { $0.stop==stop } }
+    /// The list already gives the distance to the departure. Describe the
+    /// journey itself here. Minutes come from the sampled guide speeds.
+    struct DriveCard {
+        let direction: String
+        let minutes: Int
+        let miles: Double
+        let elevation: Int
+        var line: String {
+            let distance = String(format:"%.1f mi",miles)
+            return direction+"   ·   "+distance+"   ·   about \(minutes) min"
+        }
+    }
+    func driveCard(_ index: Int) -> DriveCard? {
+        guard let route = guide(index), DesertDistrict.find(code)?.isArizona == true else { return nil }
+        let stop = stops[index]
+        guard let minutes = stop.minutes, minutes > 0, let height = stop.elevation else { return nil }
+        let direction: String = switch (code, route.title) {
+        case ("BONI", "Volcano to grassland"): "Loop Road to Wupatki"
+        case ("WUPA", "Grassland to volcano"): "Loop Road to Sunset Crater Volcano"
+        default: stop.sub
+        }
+        return DriveCard(direction:direction, minutes:minutes, miles:route.span/1609.344, elevation:height)
+    }
     func canGuide(_ stop:Int) -> Bool { (code=="JOTR" && stop==1) || guide(stop) != nil }
     func contains(_ p:Point)->Bool {
         p.x.isFinite && p.y.isFinite && extent.contains(CGPoint(x:p.x,y:p.y)) &&

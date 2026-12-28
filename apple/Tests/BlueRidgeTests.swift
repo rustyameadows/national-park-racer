@@ -189,6 +189,18 @@ private final class RidgeMemory: UserDefaults {
         guard s.completed, !s.touring, !s.walking, tookOver, driver.pose.speed>0,
               abs(distance-route.span)<1.2, simd_distance(s.absolute,route.point(route.span))<0.3,
               steering>0.001 else {return [title+" did not complete \(distance) m of \(route.span) m"]}
+        if DesertDistrict.find(g.code)?.isArizona == true {
+            guard let card = s.atlas?.driveCard(route.stop), !card.direction.isEmpty,
+                  card.direction != route.title, abs(card.miles*1609.344-route.span)<0.01,
+                  abs(Double(card.minutes)*60 - Double(count)*0.1) <= 60 else {
+                return [title+" misleading map directions or duration, actual \(Double(count)*0.1) s"]
+            }
+            if route.span > 50_000 {
+                let other = g.code == "BONI" ? "Wupatki" : "Sunset Crater Volcano"
+                if !card.direction.contains(other) || !card.line.contains("34.5 mi") {return [title+" missing Loop Road destination"]}
+            }
+            print(String(format:"Map • %@ • %.1f s",card.line,Double(count)*0.1))
+        }
         if g.code=="LINN", route.title.contains("Viaduct"), !(low < -0.06 && high > 0.06) {
             return [title+" missing bank reversal"]
         }
