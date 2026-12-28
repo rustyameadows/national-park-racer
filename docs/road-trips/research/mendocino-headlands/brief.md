@@ -18,6 +18,8 @@ The turn off the bluff puts the village straight ahead. Little Lake Street has e
 
 [Compare all routes and grades](../../../../geography/fieldwork/california-dreamin/maps/mendocino-headlands-options.webp) · [Geographic layers](../../../../geography/fieldwork/california-dreamin/maps/mendocino-headlands.geojson) · [Stations, signed IDs and cuts](../../../../geography/fieldwork/california-dreamin/profiles/options.json)
 
+The [village roof survey](../../../../geography/fieldwork/california-dreamin/data/roofs.json) preserves positions, axes and heights. Several roof sections can belong to one building. Compare the four tower candidates with the [Main Street view](../../../../geography/fieldwork/california-dreamin/plates/men14.webp). At the [Big River bridge](../../../../geography/fieldwork/california-dreamin/data/spans.json), the classified deck moves the source axis by as much as 8.84 m. The crossing sits east of the circuit.
+
 ## Explore
 
 MEND keeps the cross streets, including Kasten, Ford and William. Turn down the western spur and change to Walk for the bluff path. Go north to the stacks or follow the south path towards the [sea arch](../../../../geography/fieldwork/california-dreamin/plates/men23.webp). The view across the inlet clears the edge from window station 559 m, bearing 312°. On the east side, walk the separate stretch of Big River sand below Highway 1. The town is adjacent to the state park. Keep the headlands free of invented rows of houses and preserve the gap under the bridge.

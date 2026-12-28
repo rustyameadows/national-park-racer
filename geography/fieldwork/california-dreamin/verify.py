@@ -51,13 +51,19 @@ def verify():
         assert sha(ROOT/'plates'/(name+'.webp'))==v['webp_sha256']
         assert all(v[s] and v[s] in credit for s in ('page','work','credit','licence','terms'))
     assert len(photos)==27
+    orbit=read('imagery/orbits.json')
+    assert len(orbit['fields'])==4 and len(orbit['inputs'])==8
+    for k,r in orbit['fields'].items():
+        check('imagery',r)
+        assert sum(orbit['inputs'][s]['used'] for s in r['order'])==r['valid']
+        assert r['valid']/(r['valid']+r['masked'])>.975
     laser=read('data/laser.json')
     for k,r in laser['fields'].items():
         check('terrain',r)
         assert all(t in laser['register'] for t in r['tiles'])
     bridges=read('data/spans.json')
     check('data',bridges)
-    assert len(bridges['spans'])==6
+    assert len(bridges['spans'])==7
     for k,r in bridges['spans'].items():
         assert all(t in laser['register'] for t in r['tiles'])
         assert r['returns']>1300 and r['residualsMetres'][0]<.04
@@ -114,6 +120,8 @@ def replay():
     from levels import wheels
     from plan import survey,choices
     import assess,sightlines
+    from settlement import build as massing
+    assert massing()==read('data/roofs.json')
     assert measure()==read('data/spans.json')
     for k,g in fitted().items():
         assert g.is_simple,(k,g.length)

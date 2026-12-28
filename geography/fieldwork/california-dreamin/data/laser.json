@@ -107,6 +107,54 @@
       "crs": "NAD83(2011) / UTM zone 11N + NAVD88 height - Geoid18 (m)",
       "count": 16178901,
       "project": "CA_LosAngeles_B23/CA_LosAngeles_1_B23"
+    },
+    "10SDJ287502": {
+      "file": "10SDJ287502.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMA_R9_Lidar_2016_D17/CA_FEMA_R9_Mendocino_HF_2017/LAZ/USGS_LPC_CA_FEMA_R9_Lidar_2016_D17_10SDJ287502.laz",
+      "bytes": 47647721,
+      "sha256": "d608ae6380f4decf8a9c3f5bfeabfd9ee466ad95f287588ec4a69d228af27f16",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 2 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 8302803,
+      "project": "CA_FEMA_R9_Lidar_2016_D17/CA_FEMA_R9_Mendocino_HF_2017"
+    },
+    "10SDJ303502": {
+      "file": "10SDJ303502.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_FEMA_R9_Lidar_2016_D17/CA_FEMA_R9_Mendocino_HF_2017/LAZ/USGS_LPC_CA_FEMA_R9_Lidar_2016_D17_10SDJ303502.laz",
+      "bytes": 172940904,
+      "sha256": "29c041e7cbcd3743b47234d8b249ad95349f41a50916fc91761fcb371b4f8bf6",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / California zone 2 (ftUS) + NAVD88 height - Geoid12B (ftUS)",
+      "count": 30648869,
+      "project": "CA_FEMA_R9_Lidar_2016_D17/CA_FEMA_R9_Mendocino_HF_2017"
+    },
+    "10TDL1472": {
+      "file": "10TDL1472.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_NorthernCA_B22/CA_NorthernCA_5_B22/LAZ/USGS_LPC_CA_NorthernCA_B22_10TDL1472.laz",
+      "bytes": 223314568,
+      "sha256": "7d03059c67a66be9a36cc3ebdd3ef2bb1156f044fbd8c84774952b3c29d03721",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 10N + NAVD88 height - Geoid18 (m)",
+      "count": 30154871,
+      "project": "CA_NorthernCA_B22/CA_NorthernCA_5_B22"
+    },
+    "10TDL1473": {
+      "file": "10TDL1473.laz",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_NorthernCA_B22/CA_NorthernCA_5_B22/LAZ/USGS_LPC_CA_NorthernCA_B22_10TDL1473.laz",
+      "bytes": 232374319,
+      "sha256": "a864b1cead417ca330fd6a871f7550880a0570c2c270c7cc8e5f3d1515c5d5e9",
+      "accessed": "2026-12-28",
+      "provider": "USGS 3DEP Lidar Point Cloud",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "crs": "NAD83(2011) / UTM zone 10N + NAVD88 height - Geoid18 (m)",
+      "count": 31452368,
+      "project": "CA_NorthernCA_B22/CA_NorthernCA_5_B22"
     }
   },
   "fields": {
@@ -214,6 +262,58 @@
       "file": "sycamore-top.npz",
       "bytes": 876074,
       "sha256": "1f13e6383a8d2118b506d387baac3c3e332b3f77b9ef0d25e986d28ba4ae4f19"
+    },
+    "village": {
+      "area": "men",
+      "tiles": [
+        "10SDJ287502",
+        "10SDJ303502"
+      ],
+      "west": 429750,
+      "north": 4352070,
+      "spacing": 1,
+      "shape": [
+        1620,
+        1740
+      ],
+      "nodata": -1,
+      "valid": 1765364,
+      "structure": 90180,
+      "percentiles": [
+        0.4,
+        5.9,
+        22.0,
+        29.3
+      ],
+      "file": "village-top.npz",
+      "bytes": 1165683,
+      "sha256": "10395d8bc70705659516c3dcbc27dea2f4c3bbdeb571920c3348c35dd73d8b5b"
+    },
+    "grove": {
+      "area": "red",
+      "tiles": [
+        "10TDL1472",
+        "10TDL1473"
+      ],
+      "west": 414000,
+      "north": 4574000,
+      "spacing": 1,
+      "shape": [
+        2000,
+        1000
+      ],
+      "nodata": -1,
+      "valid": 1827998,
+      "structure": 0,
+      "percentiles": [
+        41.6,
+        70.8,
+        82.9,
+        91.5
+      ],
+      "file": "grove-top.npz",
+      "bytes": 2459404,
+      "sha256": "84d822d5181d196ddc4cf6f61c6cd440ecb5045531cdb7a563e06e0a022b1ecb"
     }
   },
   "method": "Maximum first or later classified surface above the archived 2 m bare-earth lattice. Exclude withheld, noise and decks. Negative one means no comparison. Heights rounded to 0.1 m. High returns can be trees or structures.",

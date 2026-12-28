@@ -1,0 +1,171 @@
+{
+  "source": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+  "description": "2024. First usable sample in listed order. Stored zero means masked. UTM 30 m. Reflectance = value × 0.0000275 − 0.2.",
+  "science": "https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products",
+  "quality": "https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands",
+  "calibration": "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+  "inputs": {
+    "landsat-red0": {
+      "file": "landsat-red0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/406740,4563720,423270,4580280/551x552.tif?collection=landsat-c2-l2&item=LC08_L2SP_046031_20241005_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 4261850,
+      "sha256": "fb16745e84d82c3843e78be745682387aecbdf88d1178f21677c7044fea877dd",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_046031_20241005_02_T1",
+      "valid": 297731,
+      "used": 297731
+    },
+    "landsat-red1": {
+      "file": "landsat-red1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/406740,4563720,423270,4580280/551x552.tif?collection=landsat-c2-l2&item=LC09_L2SP_046031_20240607_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 4261850,
+      "sha256": "17550773db6a426e93429bc769c57920f865125d58aad6189d783962b6082c83",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC09_L2SP_046031_20240607_02_T1",
+      "valid": 283665,
+      "used": 104
+    },
+    "landsat-men0": {
+      "file": "landsat-men0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/424770,4344780,437220,4357230/415x415.tif?collection=landsat-c2-l2&item=LC08_L2SP_046033_20241005_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 2414050,
+      "sha256": "eca55c2e66ca6abc518e0b1109cc86c5e40c10ba7bb4745034c3bd2ed5df4aad",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_046033_20241005_02_T1",
+      "valid": 172142,
+      "used": 172142
+    },
+    "landsat-men1": {
+      "file": "landsat-men1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/424770,4344780,437220,4357230/415x415.tif?collection=landsat-c2-l2&item=LC08_L2SP_045033_20240912_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 2414050,
+      "sha256": "17b261db96fb73c4122530d934fd3ba975eb731b22f1740235595a4f583edb84",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_045033_20240912_02_T1",
+      "valid": 171836,
+      "used": 33
+    },
+    "landsat-sur0": {
+      "file": "landsat-sur0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/590730,4012680,607260,4033320/551x688.tif?collection=landsat-c2-l2&item=LC08_L2SP_044035_20241023_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 5311770,
+      "sha256": "959236dc7c1570d5809496070897c98543c80308505f0d42b1a081052894dcf9",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_044035_20241023_02_T1",
+      "valid": 375472,
+      "used": 375472
+    },
+    "landsat-sur1": {
+      "file": "landsat-sur1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/590730,4012680,607260,4033320/551x688.tif?collection=landsat-c2-l2&item=LC08_L2SP_044035_20240820_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26910&dst_crs=EPSG%3A26910&resampling=nearest",
+      "bytes": 5311770,
+      "sha256": "ffeff03aa5abe307e3711c5471cd563a4333674d177556bfa712262a94498d5d",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_044035_20240820_02_T1",
+      "valid": 375489,
+      "used": 2233
+    },
+    "landsat-leo1": {
+      "file": "landsat-leo1.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/313740,3762720,330270,3779280/551x552.tif?collection=landsat-c2-l2&item=LC08_L2SP_041036_20241018_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26911&dst_crs=EPSG%3A26911&resampling=nearest",
+      "bytes": 4261850,
+      "sha256": "a22e3a385e883794bf8aa07bc5118a74ce3a2d42ead05e87b419b303398c4a09",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_041036_20241018_02_T1",
+      "valid": 304141,
+      "used": 304141
+    },
+    "landsat-leo0": {
+      "file": "landsat-leo0.tif",
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/313740,3762720,330270,3779280/551x552.tif?collection=landsat-c2-l2&item=LC08_L2SP_041036_20240815_02_T1&assets=red&assets=green&assets=blue&assets=nir08&assets=qa_pixel&assets=qa_radsat&coord_crs=EPSG%3A26911&dst_crs=EPSG%3A26911&resampling=nearest",
+      "bytes": 4261850,
+      "sha256": "b328f41a2413f23cf09bbba683713c8ebb3e06280642cf643ee0dfff30f4ba47",
+      "accessed": "2026-12-28",
+      "provider": "USGS Landsat Collection 2 Level 2, via Microsoft Planetary Computer",
+      "usage": "Public domain federal data. Preserve agency and feature IDs. No endorsement or vehicle access assurance.",
+      "scene": "LC08_L2SP_041036_20240815_02_T1",
+      "valid": 303703,
+      "used": 10
+    }
+  },
+  "fields": {
+    "red": {
+      "file": "landsat-red.tif",
+      "bytes": 1876701,
+      "sha256": "9b446a835f5bab43060948d7ee9abfe44cd18ea717fc0fe2a912ff0f87933bb2",
+      "order": [
+        "landsat-red0",
+        "landsat-red1"
+      ],
+      "crs": 26910,
+      "shape": [
+        552,
+        551
+      ],
+      "valid": 297835,
+      "masked": 6317
+    },
+    "men": {
+      "file": "landsat-men.tif",
+      "bytes": 982365,
+      "sha256": "691eefff09da43d97f3f7bb10b19b4f89e30db3a8770e3d5776492ec621d36e8",
+      "order": [
+        "landsat-men0",
+        "landsat-men1"
+      ],
+      "crs": 26910,
+      "shape": [
+        415,
+        415
+      ],
+      "valid": 172175,
+      "masked": 50
+    },
+    "sur": {
+      "file": "landsat-sur.tif",
+      "bytes": 2256389,
+      "sha256": "7cdd7a3db9ea1db6fbba3852de7708a03357ed85093b3b4bfab7a29395fabf9c",
+      "order": [
+        "landsat-sur0",
+        "landsat-sur1"
+      ],
+      "crs": 26910,
+      "shape": [
+        688,
+        551
+      ],
+      "valid": 377705,
+      "masked": 1383
+    },
+    "leo": {
+      "file": "landsat-leo.tif",
+      "bytes": 1820347,
+      "sha256": "54f29ec0d75ce606722cae684417ff45ff1f8ce6920698bd5b2e4f7fac39d56c",
+      "order": [
+        "landsat-leo1",
+        "landsat-leo0"
+      ],
+      "crs": 26911,
+      "shape": [
+        552,
+        551
+      ],
+      "valid": 304151,
+      "masked": 1
+    }
+  }
+}

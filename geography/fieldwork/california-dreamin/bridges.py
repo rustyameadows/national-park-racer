@@ -16,6 +16,7 @@ from clouds import parts
 
 # NBI key, transported road, *rough* station limits, laser sources.
 PICKS={
+ 'estuary':('10 0146','bigRiver',158,402,['10SDJ303502']),
  'rocky':('44 0036','one',3050,3440,['57062034','57062029']),
  'bixby':('44 0019','one',4050,4540,['57062029']),
  'little':('44 0020','one',9520,9760,['57102016']),

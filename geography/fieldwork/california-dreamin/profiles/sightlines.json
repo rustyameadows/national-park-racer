@@ -99,16 +99,16 @@
         "target": 11.5755,
         "highAt": 19.0,
         "margin": 15.7104,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 15.7104
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -62.9247
       },
       "chase": {
         "distance": 23.5243,
         "target": 6.2308,
         "highAt": 19.0,
         "margin": 17.0282,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 17.0282
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -65.5799
       }
     },
     {
@@ -136,16 +136,16 @@
         "target": 2.3143,
         "highAt": 38.0,
         "margin": 4.6687,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 4.6687
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -85.6417
       },
       "chase": {
         "distance": 42.6169,
         "target": -0.7094,
         "highAt": 38.0,
         "margin": 5.0196,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 5.0196
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -88.5799
       }
     },
     {
@@ -173,16 +173,16 @@
         "target": 5.7136,
         "highAt": 21.0,
         "margin": 3.0403,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 3.0403
+        "canopyCoverage": 0.9167,
+        "envelopeMargin": -71.8966
       },
       "chase": {
         "distance": 29.1688,
         "target": 1.3128,
         "highAt": 25.0,
         "margin": 3.9114,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 3.9114
+        "canopyCoverage": 0.9167,
+        "envelopeMargin": -75.8237
       }
     }
   ],
@@ -212,7 +212,7 @@
         "target": -1.2202,
         "highAt": 331.0,
         "margin": 0.3305,
-        "canopyCoverage": 0.0,
+        "canopyCoverage": 1.0,
         "envelopeMargin": 0.3305
       },
       "chase": {
@@ -220,7 +220,7 @@
         "target": -1.5944,
         "highAt": 331.0,
         "margin": 0.3454,
-        "canopyCoverage": 0.0,
+        "canopyCoverage": 1.0,
         "envelopeMargin": 0.3454
       }
     },
@@ -249,16 +249,16 @@
         "target": -0.9755,
         "highAt": 172.0,
         "margin": 0.3232,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 0.3232
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.2566
       },
       "chase": {
         "distance": 286.3719,
         "target": -1.4255,
         "highAt": 172.0,
         "margin": 0.6221,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 0.6221
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.5556
       }
     },
     {
@@ -286,16 +286,16 @@
         "target": -4.4563,
         "highAt": 136.0,
         "margin": 4.3905,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 4.3905
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -2.6669
       },
       "chase": {
         "distance": 140.0868,
         "target": -5.3698,
         "highAt": 136.0,
         "margin": 4.4001,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 4.4001
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -2.567
       }
     },
     {
@@ -323,16 +323,16 @@
         "target": -7.3334,
         "highAt": 14.0,
         "margin": -4.3412,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": -4.3412
+        "canopyCoverage": 1.0,
+        "envelopeMargin": -6.3848
       },
       "chase": {
         "distance": 89.8157,
         "target": -8.7406,
         "highAt": 85.0,
         "margin": 1.7007,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 1.7007
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 0.9165
       }
     },
     {
@@ -360,15 +360,15 @@
         "target": 1.4663,
         "highAt": 253.0,
         "margin": 1.4399,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 1.4399
+        "canopyCoverage": 1.0,
+        "envelopeMargin": 1.2159
       },
       "chase": {
         "distance": 258.778,
         "target": 0.9684,
         "highAt": 253.0,
         "margin": 1.4515,
-        "canopyCoverage": 0.0,
+        "canopyCoverage": 1.0,
         "envelopeMargin": 1.4515
       }
     },
@@ -397,15 +397,15 @@
         "target": -1.3984,
         "highAt": 604.0,
         "margin": 0.2291,
-        "canopyCoverage": 0.0,
-        "envelopeMargin": 0.2291
+        "canopyCoverage": 0.9244,
+        "envelopeMargin": -0.0872
       },
       "chase": {
         "distance": 610.834,
         "target": -1.6093,
         "highAt": 604.0,
         "margin": 0.2314,
-        "canopyCoverage": 0.0,
+        "canopyCoverage": 0.9244,
         "envelopeMargin": 0.2314
       }
     }

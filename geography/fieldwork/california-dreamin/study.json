@@ -108,6 +108,7 @@
     ],
     "data/laser.json": ["register", "fields"],
     "data/spans.json": ["spans"],
+    "data/roofs.json": ["village", "light"],
     "data/fit.json": ["statistics", "ties"],
     "profiles/options.json": [""],
     "profiles/sightlines.json": [""],
@@ -119,6 +120,7 @@
     "terrain/grids.json": [
       "areas"
     ],
+    "imagery/orbits.json": ["inputs", "fields"],
     "imagery/register.json": [
       "search",
       "items",

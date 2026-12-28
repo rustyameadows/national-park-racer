@@ -22,6 +22,7 @@ def sources():
         for k,v in read('data/'+file+'.json').items():yield group,k,v
     for k,v in read('data/banks.json')['register'].items():yield 'hydro',k,v
     for k,v in read('data/photos.json')['photos'].items():yield 'photos',k,v
+    for k,v in read('imagery/orbits.json')['inputs'].items():yield 'landsat',k,v
     for k,v in read('data/laser.json')['register'].items():yield 'laser',k,v
     reg=read('imagery/register.json')
     for k,v in reg['search'].items():yield 'catalogue',k,v
@@ -60,7 +61,7 @@ def restore(cache,selected,check=False):
                 if tmp.tell()!=r['bytes'] or sha(Path(tmp.name))!=r['sha256']:
                     raise ValueError('Changed source '+r['file']+' • compare in a separate study')
                 os.link(tmp.name,dest)
-            if group in ('elevation','vectors','photos','hydro','catalogue','laser'):
+            if group in ('elevation','vectors','photos','hydro','catalogue','landsat','laser'):
                 dest.with_suffix('.url').write_text(r['url'])
         if not dest.is_file() or dest.stat().st_size!=r['bytes'] or sha(dest)!=r['sha256']:
             raise ValueError('Missing or changed input '+str(dest))
@@ -72,7 +73,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('cache',type=Path)
     p.add_argument('--check',action='store_true')
-    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue','hydro'])
+    p.add_argument('--group',choices=['vectors','photos','laser','aerials','elevation','catalogue','landsat','hydro'])
     p.add_argument('--only',nargs='+')
     a=p.parse_args()
     restore(a.cache,lambda g,k:(not a.group or a.group==g) and (not a.only or k in a.only),a.check)

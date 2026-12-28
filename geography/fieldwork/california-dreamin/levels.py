@@ -26,15 +26,16 @@ def deck_profiles(k,g):
             d=sh.line_locate_point(g,sh.points(q[:,:2]))
             assert np.diff(d).min()>0
             yield label,d,q[:,2],q[:,3]
-    if k=='bigRiver':
-        yield 'estuary',np.array([208.,363.1]),np.array([18.72,16.9]),np.zeros(2)
     if k=='bald':
         # The Prairie Creek span starts just before the DEM loses the bed.
         # Only the length comes from FHWA. Interpolate the two tied approaches.
         half=read('data/banks.json')['bridges']['04C0005']['structure_len_mt_049']/2
         yield 'prairie',np.array([32.-half,32.+half]),np.array([15.57,14.54]),np.zeros(2)
     if k=='approach':
-        yield 'timber',np.array([22.,52.]),np.array([404.,404.15]),np.zeros(2)
+        # 10TDL1472 returns have no bridge classification. The two
+        # approaches and the bed below are measured. Retain headroom
+        # above Bald Hills Road between the tied forest-floor heights.
+        yield 'timber',np.array([30.,49.5]),np.array([403.22,403.65]),np.zeros(2)
 
 def bounded(h,s,grade):
     d=s*grade
