@@ -355,6 +355,13 @@ def validate(atlas):
     for key, item in {**PARKS, **TOPICS}.items():
         for label in [item["name"], *item["aliases"]]:
             require(identify(label) == key, f"Ambiguous place or feature: {label}")
+    trips = studied_trips()
+    tested = set()
+    for trip, manifest in trips.values():
+        if trip["id"] not in tested:
+            describe_trip(trip, manifest, False)
+            tested.add(trip["id"])
+    print(f"{len(tested)} complete itineraries checked against the race and Explore records")
     # Scope this audit to the original studies, independent of new research in progress.
     scopes = ["geography/" + key for key in ("dem", "ortho", "far", "regions", "tour", "explore")]
     scopes += [FIELD + key for key in ("cedar-mesa", "mojave", "joshua-tree", "blue-ridge", "island-time", "big-bend",
@@ -413,9 +420,59 @@ def describe(key, include_pages):
     return result
 
 
+def studied_trips():
+    """Exact itinerary names only. A park or feature still resolves on its own."""
+    catalog = {row["id"]: row for row in load("docs/road-trips/catalog.json")["trips"]}
+    names = {}
+    for file in sorted((ROOT / FIELD).glob("*/study.json")):
+        study = load(file)
+        trip = catalog.get(study.get("trip"))
+        # New research can precede a launch. Only join complete sets of game records.
+        if not trip or not trip["stops"] or not all(s.get("race") in PARKS and s.get("explore")
+                                                     for s in trip["stops"]):
+            continue
+        for name in (trip["id"], trip["name"], *study.get("tripAliases", [])):
+            key = normalized(name)
+            require(key not in names or names[key][1] == file, f"Ambiguous itinerary: {name}")
+            names[key] = (trip, file)
+    return names
+
+
+def describe_trip(trip, file, include_pages):
+    """Use race order and actual Explore codes, independent of administrative park units."""
+    units = {stop: unit["name"] for unit in load(file)["units"] for stop in unit["stops"]}
+    start = [f"docs/road-trips/research/trip/{trip['id']}/brief.md",
+             str(file.with_name("README.md").relative_to(ROOT)), str(file.relative_to(ROOT))]
+    require(all((ROOT / path).is_file() for path in start), "Missing trip references for " + trip["id"])
+    stops = []
+    for stop in trip["stops"]:
+        entry = describe(stop["race"], include_pages)
+        code = entry.get("exploreCode", entry["code"])
+        require(code == stop["explore"], "Mismatched Explore area for " + stop["id"])
+        stops.append(dict(entry, id=stop["id"], park=units[stop["id"]], exploreCode=code))
+    return dict(trip=trip["id"], name=trip["name"], start=start, world=LOCK["world"], stops=stops)
+
+
+def print_trip(trip, full):
+    print(trip["name"], "·", len(trip["stops"]), "local races and Explore areas")
+    for path in trip["start"]:
+        print(path)
+    seen = set()
+    for number, stop in enumerate(trip["stops"], 1):
+        print(f"{number:02} · {stop['park']} · {stop['code']} · {stop['race']} / {stop['exploreCode']} · {stop['explore']}")
+        paths = list(stop["start"])
+        if full:
+            for group in (*stop["files"].values(), *stop["support"].values()):
+                paths.extend(group)
+        for path in [*paths, *stop.get("pages", [])]:
+            if path not in seen:
+                print(" ", path)
+                seen.add(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("place", nargs="?", help="park, place, campground, trail or game code")
+    parser.add_argument("place", nargs="?", help="trip, park, place, campground, trail or game code")
     parser.add_argument("--site", help="look up one camp's site by displayed number, requires Node.js")
     parser.add_argument("--regional-sources", choices=DATA["regional_sources"],
                         help="show one park's rows from the shared regional survey register")
@@ -442,6 +499,10 @@ def main():
     elif args.site is not None:
         require(args.place and not (args.files or args.pages), "Use --site with a campground name.")
         result = site_info(identify(args.place), args.site)
+    elif args.place and (trip := studied_trips().get(normalized(args.place))):
+        result = describe_trip(*trip, args.pages)
+        if not args.json:
+            return print_trip(result, args.files)
     elif args.place:
         result = describe(identify(args.place), args.pages)
         if not args.json:

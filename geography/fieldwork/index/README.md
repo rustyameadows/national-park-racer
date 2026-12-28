@@ -6,12 +6,13 @@ Find a place here before surveying it again. The index follows each playable are
 
 For a visual search, run `node bible/serve.mjs` at the project root. [Open the local archive](http://127.0.0.1:4178/world/archive/), [find Skull Rock](http://127.0.0.1:4178/world/archive/?find=Skull%20Rock#lookup) or [look up Jumbo Rocks 14](http://127.0.0.1:4178/world/archive/?find=Jumbo%20Rocks%2014#lookup). It reads the same registers, asset catalogues and current campsite arrivals as the offline lookup.
 
-## Find a park, landmark or source
+## Find a trip, park, landmark or source
 
 Run from the repository root. The [reader](lookup.py) works offline with Python 3.9 or later. A specific campsite or a live atlas check also uses the game's Node.js modules.
 
 ```sh
 python3 -B geography/fieldwork/index/lookup.py
+python3 -B geography/fieldwork/index/lookup.py "California Dreaming"
 python3 -B geography/fieldwork/index/lookup.py "Skull Rock"
 python3 -B geography/fieldwork/index/lookup.py "Jumbo Rocks" --site 14
 python3 -B geography/fieldwork/index/lookup.py --source skull/roads32.json
@@ -19,6 +20,8 @@ python3 -B geography/fieldwork/index/lookup.py --regional-sources JOTR
 python3 -B geography/fieldwork/index/lookup.py JOTR --files
 python3 -B geography/fieldwork/index/lookup.py GRSM --json
 ```
+
+Use a complete trip name such as [California Dreamin’](../california-dreamin/README.md) or its alias “California Dreaming” to see all four local races, their parks, study files and Explore areas in driving order. On an itinerary, `--files` lists shared sources once. `--json` keeps each stop’s full inventory. For a proposed itinerary use [scout](../../../docs/road-trips/scout.py).
 
 A short result gives starting paths in each section. `--files` expands the study, build, runtime, verification and bible paths. `--json` includes them as arrays and lists the matching gameplay packs in part order. Add `--pages` for the actual park-specific binary files referenced by the catalogues. Shared textures, cast, engine and audio are separate. The [asset index](../../../docs/assets.md) covers the rest of a release.
 
